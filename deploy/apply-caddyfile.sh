@@ -10,14 +10,14 @@
 # It fetches the Caddyfile from the main branch, validates it, backs up the
 # current one, installs it and reloads Caddy. If validation or the reload
 # fails, the previous file is restored and Caddy keeps serving the old
-# config. Finally it checks all four sites answer. Safe to run again.
+# config. Finally it checks all five sites answer. Safe to run again.
 # ===========================================================================
 set -euo pipefail
 
 RAW="https://raw.githubusercontent.com/Vrier/compose/main/deploy/Caddyfile"
 CADDYFILE="${CADDYFILE:-/etc/caddy/Caddyfile}"
 NEW="/root/Caddyfile.new"
-SITES="www.tstephen.com slides.tstephen.com dace.tstephen.com compose.tstephen.com"
+SITES="www.tstephen.com slides.tstephen.com dace.tstephen.com compose.tstephen.com research.tstephen.com"
 
 [ "$(id -u)" -eq 0 ] || { echo "Run this as root."; exit 1; }
 command -v caddy >/dev/null || { echo "caddy is not installed."; exit 1; }
@@ -59,7 +59,7 @@ for s in $SITES; do
   echo "   $s -> $code"
   [ "$code" = "200" ] || fail=1
 done
-for s in www.tstephen.com slides.tstephen.com; do
+for s in www.tstephen.com slides.tstephen.com research.tstephen.com; do
   code="$(curl -s -o /dev/null -w '%{http_code}' "https://$s/.git/HEAD" || true)"
   echo "   $s/.git/HEAD -> $code (want 404)"
   [ "$code" = "404" ] || fail=1

@@ -196,9 +196,10 @@ rebuilds, and restarts the `compose` service — it does **not** touch Caddy.
 So changes to `deploy/Caddyfile` (e.g. the S47 security headers:
 `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`)
 do NOT take effect on push. `deploy/Caddyfile` is the whole server's config
-(www, slides, dace and compose — S68), so after a change apply it with the
+(www, slides, dace and compose — S68 — and research.tstephen.com for
+Vrier/Papers since 2026-12-08), so after a change apply it with the
 script, which validates, backs up, reloads, rolls back on failure and checks
-all four sites. From the Hetzner web console, as root (lowercase, no shifted
+all five sites. From the Hetzner web console, as root (lowercase, no shifted
 symbols — the console drops them):
 
 **[server]**

@@ -5,8 +5,8 @@
 #
 # This file is the ONLY source of truth for Caddy on the VPS. It is applied by
 # deploy/apply-caddyfile.sh (fetch + validate + reload, with rollback), never
-# by hand-editing on the server. Four sites live here, so a change for one of
-# them must keep the other three.
+# by hand-editing on the server. Five sites live here, so a change for one of
+# them must keep the other four.
 # ===========================================================================
 
 # Personal site — static clone of github.com/Vrier/vrier.github.io at
@@ -65,6 +65,25 @@ dace.tstephen.com {
 	root * /srv/dace/site
 	file_server {
 		hide .git .github
+	}
+	encode gzip
+}
+
+# Papers in progress — static clone of github.com/Vrier/Papers (a private
+# repo, fetched with a read-only deploy key) at /srv/papers, owned by
+# `compose`; that repo's Actions workflow resets it to main on every green
+# push. Public but unlisted: every response is marked noindex, and the
+# repo's scripts/ folder is not served.
+research.tstephen.com {
+	header {
+		Strict-Transport-Security "max-age=15768000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		X-Robots-Tag "noindex, nofollow"
+	}
+	root * /srv/papers
+	file_server {
+		hide .git .github scripts
 	}
 	encode gzip
 }
