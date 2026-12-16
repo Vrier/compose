@@ -51,8 +51,9 @@ Champollion's *Invitation to Formal Semantics*.
 One Hetzner VPS (167.233.233.109) runs PocketBase (pinned, `server/get-pocketbase.sh`)
 behind Caddy (auto-TLS). v1.2.0 (S44) is the FULL CONSOLIDATION on top of the
 §11 navigation & accounts redesign (N0–N7): ONE app entry at `/` — left
-sidebar (Worksheets/Continue/Author/Assign/Display/Guide & help/Account) with
-drill-in exercises column, right reference panel (Lexicon/Rules/Notes), ⌘K
+sidebar (Worksheets/Continue/Author/Assign/Progress & export/Guide &
+help/Account) with drill-in exercises column, right reference panel
+(Lexicon/Rules/Notes), a settings cog in the top-right corner (S89), ⌘K
 palette; three responsive bands (S55/v1.3.0, `useLayoutMode(760,1180)` in
 mobile.jsx): DESKTOP (>=1180) the three-column shell UNCHANGED; TABLET
 (760–1180) a full-width stage under a slim app-bar (.tb-bar) with a left NAV
