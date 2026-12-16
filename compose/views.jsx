@@ -21,11 +21,15 @@ function layoutTree(root, density) {
   const nodes = [], edges = [];
   (function collect(node) {
     const p = pos[node.id];
-    const px = PADX + p.gx * LEAF_GAP, py = PADY + p.depth * LEVEL_GAP;
+    // S89: leaves sit at the middle of their columns, so the margin left of
+    // the first leaf equals the one right of the last; at PADX + gx * GAP
+    // the width (2 PADX + n GAP) left a whole gap spare on the right, and
+    // every tree was drawn left of centre
+    const px = PADX + (p.gx + 0.5) * LEAF_GAP, py = PADY + p.depth * LEVEL_GAP;
     nodes.push({ node, px, py });
     for (const c of node.children || []) {
       const cp = pos[c.id];
-      edges.push({ x1: px, y1: py + 18, x2: PADX + cp.gx * LEAF_GAP, y2: PADY + cp.depth * LEVEL_GAP - 4, parentId: node.id, childId: c.id });
+      edges.push({ x1: px, y1: py + 18, x2: PADX + (cp.gx + 0.5) * LEAF_GAP, y2: PADY + cp.depth * LEVEL_GAP - 4, parentId: node.id, childId: c.id });
       collect(c);
     }
   })(root);
