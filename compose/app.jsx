@@ -1133,6 +1133,9 @@ function App() {
   React.useEffect(() => { if (!isTablet) setDrawer(null); }, [isTablet]);
   const [collapseResolved, setCollapseResolved] = useState(() => load('lc2-collapse', false));
   const [autoNN, setAutoNN] = useState(() => load('lc2-auto-nn', false));
+  // S89: on by default; the steady emphasis and the three-ripple beacon on
+  // nodes that are ready to compose (themes.css, .tree-wrap.hl-ready)
+  const [highlightReady, setHighlightReady] = useState(() => load('lc2-highlight-ready', true));
   const [autoCompose, setAutoCompose] = useState(() => load('lc2-auto-compose', false));
   const [exporting, setExporting] = useState(false);
   const [editorInit, setEditorInit] = useState(null); // { text, key } | null
@@ -1220,6 +1223,7 @@ function App() {
   }
   useEffect(() => { save('lc2-collapse', collapseResolved); }, [collapseResolved]);
   useEffect(() => { save('lc2-auto-nn', autoNN); }, [autoNN]);
+  useEffect(() => { save('lc2-highlight-ready', highlightReady); }, [highlightReady]);
   useEffect(() => { save('lc2-auto-compose', autoCompose); }, [autoCompose]);
   useEffect(() => { document.documentElement.setAttribute('data-dark', darkMode ? 'true' : 'false'); save('lc2-dark', darkMode); }, [darkMode]);
   const [loadErr, setLoadErr] = useState(null);
@@ -2120,7 +2124,7 @@ function App() {
   const _teacherDefault = teacherMode && !allowedMap[allowKey]
     ? { fa: true, pm: true, nn: true, pa: true }
     : {};
-  const allowed = Object.assign({}, _baseAllowed, _teacherDefault, { showSpans: true, collapseResolved, autoNN, autoCompose }, _baseAllowed.qr ? { pa: true } : {});
+  const allowed = Object.assign({}, _baseAllowed, _teacherDefault, { showSpans: true, collapseResolved, autoNN, autoCompose, highlightReady }, _baseAllowed.qr ? { pa: true } : {});
   function setAllowed(next) { if (teacherMode) setAllowedMap((m) => ({ ...m, [allowKey]: next })); }
   function toggleRule(key) { const a = { ...allowed }; a[key] = !a[key]; setAllowed(a); }
   function toggleShift(key) { const sh = { ...allowed.shift, [key]: !allowed.shift[key] }; setAllowed({ ...allowed, shift: sh }); }
@@ -2979,6 +2983,7 @@ function App() {
               </div>
             </div>
             <div className="sp-kicker">Derivations</div>
+            {settingsSwitch('Highlight nodes ready to compose', highlightReady, () => setHighlightReady((v) => !v), 'hl')}
             {settingsSwitch('Auto-resolve non-branching', autoNN, () => setAutoNN((v) => !v), 'nn')}
             {!isStudentBuild && settingsSwitch('Auto-apply composition rules', autoCompose, () => setAutoCompose((v) => !v), 'compose')}
             {settingsSwitch('Collapse resolved subtrees', collapseResolved, () => setCollapseResolved((v) => !v), 'collapse')}
@@ -3754,6 +3759,10 @@ function App() {
             <label className="settings-row">
               <span className="settings-label">Dark mode</span>
               <button className={'beh-toggle' + (darkMode ? ' on' : '')} role="switch" aria-checked={darkMode} onClick={() => setDarkMode((d) => !d)}><span className="beh-knob" /></button>
+            </label>
+            <label className="settings-row">
+              <span className="settings-label">Highlight nodes ready to compose</span>
+              <button className={'beh-toggle' + (highlightReady ? ' on' : '')} role="switch" aria-checked={highlightReady} onClick={() => setHighlightReady(v => !v)}><span className="beh-knob" /></button>
             </label>
             <label className="settings-row">
               <span className="settings-label">High contrast</span>
