@@ -104,7 +104,9 @@ body {
   overflow: hidden;
 }
 .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
-button, input, select, textarea { font-weight: inherit; }
+/* S89: form controls take the app's type (browsers give them their own
+   sans and 400); a control that names its own font still wins */
+button, input, select, textarea { font-family: inherit; font-weight: inherit; }
 ::selection { background: var(--accent-soft); }
 
 /* subtle paper grain via layered gradients */
