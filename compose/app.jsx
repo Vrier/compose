@@ -2677,36 +2677,11 @@ function App() {
                   <button type="button" className={'sb-row' + (page === 'dash' ? ' on' : '')} onClick={() => setPage('dash')}><span className="sb-ico" aria-hidden="true">◈</span><span className="sb-row-label">My versions</span></button>
                 </div>
               ))}
-              {sbSection('display', '◐', 'Display', null, (
+              {/* S89: the display switches moved under the settings cog in the
+                  top-right corner; the section keeps the progress and export
+                  actions (key 'display' kept, so a stored open section holds) */}
+              {sbSection('display', '⤓', 'Progress & export', null, (
                 <div className="sb-display">
-                  <label className="settings-row">
-                    <span className="settings-label">Dark mode</span>
-                    <button className={'beh-toggle' + (darkMode ? ' on' : '')} role="switch" aria-checked={darkMode} onClick={() => setDarkMode((d) => !d)}><span className="beh-knob" /></button>
-                  </label>
-                  <label className="settings-row">
-                    <span className="settings-label">High contrast</span>
-                    <button className={'beh-toggle' + (highContrast ? ' on' : '')} role="switch" aria-checked={highContrast} onClick={() => setHighContrast((v) => !v)}><span className="beh-knob" /></button>
-                  </label>
-                  <label className="settings-row">
-                    <span className="settings-label">Auto-resolve non-branching</span>
-                    <button className={'beh-toggle' + (autoNN ? ' on' : '')} role="switch" aria-checked={autoNN} onClick={() => setAutoNN((v) => !v)}><span className="beh-knob" /></button>
-                  </label>
-                  {!isStudentBuild && <label className="settings-row">
-                    <span className="settings-label">Auto-apply composition rules</span>
-                    <button className={'beh-toggle' + (autoCompose ? ' on' : '')} role="switch" aria-checked={autoCompose} onClick={() => setAutoCompose((v) => !v)}><span className="beh-knob" /></button>
-                  </label>}
-                  <label className="settings-row">
-                    <span className="settings-label">Collapse resolved subtrees</span>
-                    <button className={'beh-toggle' + (collapseResolved ? ' on' : '')} role="switch" aria-checked={collapseResolved} onClick={() => setCollapseResolved((v) => !v)}><span className="beh-knob" /></button>
-                  </label>
-                  <div className="settings-row settings-layout-row">
-                    <span className="settings-label">Layout</span>
-                    <div className="seg-mini">
-                      <button className={'seg-mini-btn' + (getForceLayout() == null ? ' on' : '')} onClick={() => setForceLayout(null)}>Auto</button>
-                      <button className={'seg-mini-btn' + (getForceLayout() === 'mobile' ? ' on' : '')} onClick={() => setForceLayout('mobile')}>Mobile</button>
-                    </div>
-                  </div>
-                  <div className="sb-kicker sb-actions-kicker">Actions</div>
                   <button type="button" className="sb-row" onClick={() => setPage('progress')}><span className="sb-ico" aria-hidden="true">✓</span><span className="sb-row-label">Progress summary</span><span className="sb-row-note">{doneCount}/{probCount}</span></button>
                   <button type="button" className="sb-row" onClick={() => composeExportProgress()}><span className="sb-ico" aria-hidden="true">⤓</span><span className="sb-row-label">Save progress to a file</span></button>
                   <button type="button" className="sb-row" onClick={() => { if (progressFileInput.current) progressFileInput.current.click(); }}><span className="sb-ico" aria-hidden="true">⤒</span><span className="sb-row-label">Restore progress from a file…</span></button>
@@ -2791,8 +2766,8 @@ function App() {
           onClick={() => drillOut('author')}>✎</button>}
         {isFullBuild && tier === 'instructor' && <button type="button" className={'rail-btn' + (sidebarExpanded && navSection === 'assign' ? ' on' : '')} title="Assign & share" aria-label="Assign & share"
           onClick={() => drillOut('assign')}>☑</button>}
-        <button type="button" className={'rail-btn' + (sidebarExpanded && navSection === 'display' ? ' on' : '')} title="Display" aria-label="Display options"
-          onClick={() => drillOut('display')}>◐</button>
+        <button type="button" className={'rail-btn' + (sidebarExpanded && navSection === 'display' ? ' on' : '')} title="Progress & export" aria-label="Progress & export"
+          onClick={() => drillOut('display')}>⤓</button>
         {isFullBuild && <button type="button" className={'rail-btn' + (sidebarExpanded && navSection === 'help' ? ' on' : '')} title="Guide & help" aria-label="Guide & help"
           onClick={() => drillOut('help')}>ⓘ</button>}
         <div className="rail-spacer" />
@@ -2932,7 +2907,8 @@ function App() {
   }
 
   // ---- S89: settings cog + popover --------------------------------------
-  // The same switches as the sidebar's Display section and the phone's Menu
+  // The display switches (since S89 the sidebar keeps only the progress and
+  // export actions; the phone's Menu tab keeps its own switches as well).
   // tab, gathered under the cog in the top-right corner. Non-modal
   // role=dialog: Esc closes and returns focus to the cog; a pointer or focus
   // outside closes it.
@@ -3245,7 +3221,7 @@ function App() {
       <div className="pal-scrim kbd-scrim" onClick={() => setShortcutsOpen(false)}>
         <div className="kbd-modal" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" onClick={(e) => e.stopPropagation()}>
           <div className="kbd-title">Keyboard shortcuts</div>
-          <div className="kbd-sub">Display options are under the cog in the top-right corner, and in the sidebar's Display section.</div>
+          <div className="kbd-sub">Display options are under the cog in the top-right corner.</div>
           {rows.map((r) => (
             <div className="kbd-row" key={r.label}>
               <span className="kbd-label">{r.label}</span>
@@ -3761,16 +3737,16 @@ function App() {
               <button className={'beh-toggle' + (darkMode ? ' on' : '')} role="switch" aria-checked={darkMode} onClick={() => setDarkMode((d) => !d)}><span className="beh-knob" /></button>
             </label>
             <label className="settings-row">
-              <span className="settings-label">Highlight nodes ready to compose</span>
-              <button className={'beh-toggle' + (highlightReady ? ' on' : '')} role="switch" aria-checked={highlightReady} onClick={() => setHighlightReady(v => !v)}><span className="beh-knob" /></button>
-            </label>
-            <label className="settings-row">
               <span className="settings-label">High contrast</span>
               <button className={'beh-toggle' + (highContrast ? ' on' : '')} role="switch" aria-checked={highContrast} onClick={() => setHighContrast((v) => !v)}><span className="beh-knob" /></button>
             </label>
             <label className="settings-row">
               <span className="settings-label">Auto-resolve non-branching</span>
               <button className={'beh-toggle' + (autoNN ? ' on' : '')} role="switch" aria-checked={autoNN} onClick={() => setAutoNN(v => !v)}><span className="beh-knob" /></button>
+            </label>
+            <label className="settings-row">
+              <span className="settings-label">Highlight nodes ready to compose</span>
+              <button className={'beh-toggle' + (highlightReady ? ' on' : '')} role="switch" aria-checked={highlightReady} onClick={() => setHighlightReady(v => !v)}><span className="beh-knob" /></button>
             </label>
             <label className="settings-row">
               <span className="settings-label">Collapse resolved subtrees</span>

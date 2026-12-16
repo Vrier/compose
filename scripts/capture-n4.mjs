@@ -154,7 +154,7 @@ if (SCENE === 'shortcuts') {
   await page.keyboard.press('Enter'); await sleep(300);
   check('palette action opens the shortcuts dialog', await has('.kbd-modal'));
   check('palette closed by the action', !(await has('.pal')));
-  check('display-options note present', (await text('.kbd-sub') || '').includes("Display options now live"));
+  check('display-options note present', (await text('.kbd-sub') || '').includes("under the cog"));
   check('shortcut rows present (5, or 6 with the author-gated \u2318E row)', await page.evaluate(() => [5, 6].includes(document.querySelectorAll('.kbd-row').length)));
   await shot('n4-shortcuts.png');
   await ctrlK();                                                  // palette over the dialog
