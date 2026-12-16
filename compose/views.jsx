@@ -1079,7 +1079,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
 
           return (
         <div className="tree-zoom" style={{ width: layout.width * zoom, height: (layout.height + extraHTotal) * zoom }}>
-        <div className="tree-wrap" role="group" aria-label={'Derivation tree' + (problem && problem.sentence ? ' for: ' + problem.sentence : '')} ref={wrapRef} style={{ width: layout.width, height: layout.height + extraHTotal, transform: 'scale(' + zoom + ')', transformOrigin: 'top left', '--tree-zoom': zoom }}>
+        <div className={'tree-wrap' + (allow.highlightReady !== false ? ' hl-ready' : '')} role="group" aria-label={'Derivation tree' + (problem && problem.sentence ? ' for: ' + problem.sentence : '')} ref={wrapRef} style={{ width: layout.width, height: layout.height + extraHTotal, transform: 'scale(' + zoom + ')', transformOrigin: 'top left', '--tree-zoom': zoom }}>
           <svg className="tree-svg" aria-hidden="true" width={layout.width} height={layout.height + extraHTotal}>
             {layout.edges.map((e, i) => {
               const pn = nodeById[e.parentId], cn = nodeById[e.childId];
@@ -1181,7 +1181,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                     return <><span className="node-meaning"><Notation ast={m.term} /></span>
                       <span className="node-type-badge"><TypeBadge type={m.type} /></span></>;
                   }
-                  if (!leaf && !m) return <span className="node-meaning pending">{avail ? 'ready — select' : 'awaiting children'}</span>;
+                  if (!leaf && !m) return <span className={'node-meaning pending' + (avail ? ' is-ready' : '')}>{avail ? 'ready' : 'awaiting children'}</span>;
                   return null;
                 })()}
               </div>
