@@ -1023,9 +1023,10 @@ kbd { font-family: var(--mono); font-size: 0.88em; background: var(--panel-2); b
   --bad-soft:       oklch(0.72 0.18 22 / 0.16);
 }
 
-/* (retired settings-dropdown shell removed S41 — the old top-bar settings
-   menu is gone; Display settings live in the sidebar/Menu now. The
-   .settings-row / .settings-label rules below are still used there.) */
+/* (retired settings-dropdown shell removed S41.) Display settings live in
+   the sidebar's Display section, the phone's Menu tab and, since S89, the
+   settings cog in the top-right corner (sp-*, at the end of this file); the
+   .settings-row / .settings-label rules below serve all three. */
 .settings-row {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   cursor: pointer;
@@ -2588,4 +2589,62 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
   }
   /* the only purely decorative loop: the pulse on an available node */
   .node-box.available::after { animation: none !important; opacity: 0.3 !important; }
+}
+
+/* =========================================================================
+   S89 — settings cog in the top-right corner + its popover (sp-*).
+   Desktop: .app-corner is fixed to the window's corner, above the reference
+   panel's tab row (which leaves room for it) and below every modal scrim
+   (modal-backdrop 50, palette 60). Tablet and phone: the cog sits inline at
+   the right end of the top bar.
+   ========================================================================= */
+.app-corner { position: fixed; top: 3px; right: 6px; z-index: 45; }
+.app:not(.is-mobile):not(.is-tablet) .rp-tabs-row { padding-right: 44px; }
+.app:not(.is-mobile):not(.is-tablet) .rp-reopen { padding-top: 48px; }
+/* the editor page's header and a narrow doc page's crumb row run to the
+   window's right edge */
+.app:not(.is-mobile):not(.is-tablet) .fe-header-right { padding-right: 42px; }
+.app:not(.is-mobile):not(.is-tablet) .doc-crumb-row { padding-right: 24px; }
+.cog-wrap { position: relative; display: inline-flex; flex: none; }
+.cog-btn {
+  width: 34px; height: 32px; display: inline-grid; place-items: center;
+  border: 1px solid transparent; border-radius: 8px; background: transparent;
+  color: var(--muted); cursor: pointer; padding: 0; font: inherit;
+  transition: color .12s, background .12s, border-color .12s;
+}
+.cog-btn svg { transition: transform .3s ease; }
+.cog-btn:hover { color: var(--accent-ink); background: var(--panel-2); }
+.cog-btn:hover svg, .cog-btn.on svg { transform: rotate(45deg); }
+.cog-btn.on { color: var(--accent-ink); background: var(--accent-soft); border-color: var(--accent); }
+.cog-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.app-corner .cog-btn { background: var(--panel); }
+.app-corner .cog-btn:hover { background: var(--panel-2); }
+.app-corner .cog-btn.on { background: var(--accent-soft); }
+.is-tablet .cog-btn { width: 40px; height: 38px; border-color: var(--line); background: var(--panel); border-radius: 9px; }
+.is-mobile .cog-btn { width: 40px; height: 44px; }
+.settings-pop {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 46;
+  width: 300px; max-width: calc(100vw - 16px);
+  box-sizing: border-box; padding: 12px 16px 10px;
+  background: var(--panel); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow);
+  animation: palPop .14s ease-out; text-align: left;
+}
+.sp-title { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+.sp-kicker {
+  font-size: 10.5px; letter-spacing: .11em; text-transform: uppercase;
+  color: var(--faint-text); margin: 12px 0 2px;
+}
+.settings-pop .sp-row { padding: 7px 0; cursor: default; }
+.settings-pop .settings-label { font-size: 13.5px; }
+.sp-foot { border-top: 1px solid var(--line-soft, var(--line)); margin-top: 8px; padding-top: 8px; }
+.sp-link {
+  border: 0; background: transparent; padding: 4px 0; font: inherit; font-size: 13px;
+  color: var(--accent-ink); cursor: pointer; text-decoration: underline; text-underline-offset: 2px;
+}
+.sp-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .cog-btn svg { transition: none; }
+  .cog-btn:hover svg, .cog-btn.on svg { transform: none; }
+  .settings-pop { animation: none; }
 }

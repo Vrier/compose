@@ -1167,6 +1167,34 @@ function App() {
   // { x, y, items: [{ glyph, label, act }] } | null. Escape / click-away
   // closes it; rows with no items keep the browser's own menu.
   const [ctxMenu, setCtxMenu] = useState(null);
+  // S89: the settings cog in the top-right corner (desktop: fixed to the
+  // window's corner; tablet and phone: the right end of the top bar). One
+  // cog is mounted at a time, so one pair of refs serves every layout.
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const settingsBtnRef = useRef(null);
+  const settingsPopRef = useRef(null);
+  useEffect(() => {
+    if (!settingsOpen) return;
+    const pop = settingsPopRef.current;
+    if (pop) { const first = pop.querySelector('button:not([disabled])'); if (first) first.focus(); }
+    const inside = (el) => !!el && ((settingsPopRef.current && settingsPopRef.current.contains(el)) || (settingsBtnRef.current && settingsBtnRef.current.contains(el)));
+    function onDown(e) { if (!inside(e.target)) setSettingsOpen(false); }
+    function onKey(e) {
+      if (e.key !== 'Escape') return;
+      e.preventDefault(); e.stopPropagation();
+      setSettingsOpen(false);
+      if (settingsBtnRef.current) settingsBtnRef.current.focus();
+    }
+    function onFocusIn(e) { if (!inside(e.target)) setSettingsOpen(false); }
+    document.addEventListener('pointerdown', onDown, true);
+    document.addEventListener('keydown', onKey, true);
+    document.addEventListener('focusin', onFocusIn);
+    return () => {
+      document.removeEventListener('pointerdown', onDown, true);
+      document.removeEventListener('keydown', onKey, true);
+      document.removeEventListener('focusin', onFocusIn);
+    };
+  }, [settingsOpen]);
   // S44: on-demand curated library — fetched worksheet files (key → {title,
   // text}), the per-key fetch status, and a worksheet key waiting to open
   // once its fetch lands in LIB.
@@ -2899,6 +2927,73 @@ function App() {
     );
   }
 
+  // ---- S89: settings cog + popover --------------------------------------
+  // The same switches as the sidebar's Display section and the phone's Menu
+  // tab, gathered under the cog in the top-right corner. Non-modal
+  // role=dialog: Esc closes and returns focus to the cog; a pointer or focus
+  // outside closes it.
+  function settingsSwitch(label, on, toggle, id) {
+    return (
+      <div className="settings-row sp-row" key={id}>
+        <span className="settings-label" id={'sp-' + id}>{label}</span>
+        <button type="button" className={'beh-toggle' + (on ? ' on' : '')} role="switch" aria-checked={on}
+          aria-labelledby={'sp-' + id} onClick={toggle}><span className="beh-knob" /></button>
+      </div>
+    );
+  }
+  function toggleTeacherMode() {
+    setTeacherMode((m) => {
+      const next = !m;
+      if (next) {
+        const cur = allowedMap[allowKey] || exerciseDefaults;
+        setAllowedMap((am) => ({ ...am, [allowKey]: Object.assign({}, cur, {}) }));
+      }
+      return next;
+    });
+  }
+  function renderSettingsCog() {
+    const altLayout = isMobile ? 'desktop' : 'mobile';
+    return (
+      <span className="cog-wrap">
+        <button type="button" ref={settingsBtnRef} className={'cog-btn' + (settingsOpen ? ' on' : '')}
+          title="Settings" aria-label="Settings" aria-haspopup="dialog" aria-expanded={settingsOpen}
+          aria-controls={settingsOpen ? 'settings-pop' : undefined}
+          onClick={() => setSettingsOpen((v) => !v)}>
+          {/* gear outline after Feather's "settings" icon (MIT) */}
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+        {settingsOpen && (
+          <div className="settings-pop" id="settings-pop" role="dialog" aria-label="Settings" ref={settingsPopRef}>
+            <div className="sp-title">Settings</div>
+            <div className="sp-kicker">Appearance</div>
+            {settingsSwitch('Dark mode', darkMode, () => setDarkMode((d) => !d), 'dark')}
+            {settingsSwitch('High contrast', highContrast, () => setHighContrast((v) => !v), 'contrast')}
+            <div className="settings-row sp-row">
+              <span className="settings-label" id="sp-layout">Layout</span>
+              <div className="seg-mini" role="group" aria-labelledby="sp-layout">
+                <button type="button" className={'seg-mini-btn' + (getForceLayout() == null ? ' on' : '')} aria-pressed={getForceLayout() == null} onClick={() => setForceLayout(null)}>Auto</button>
+                <button type="button" className={'seg-mini-btn' + (getForceLayout() === altLayout ? ' on' : '')} aria-pressed={getForceLayout() === altLayout} onClick={() => setForceLayout(altLayout)}>{altLayout === 'mobile' ? 'Mobile' : 'Desktop'}</button>
+              </div>
+            </div>
+            <div className="sp-kicker">Derivations</div>
+            {settingsSwitch('Auto-resolve non-branching', autoNN, () => setAutoNN((v) => !v), 'nn')}
+            {!isStudentBuild && settingsSwitch('Auto-apply composition rules', autoCompose, () => setAutoCompose((v) => !v), 'compose')}
+            {settingsSwitch('Collapse resolved subtrees', collapseResolved, () => setCollapseResolved((v) => !v), 'collapse')}
+            {!isStudentBuild && settingsSwitch('Teacher mode', teacherMode, toggleTeacherMode, 'teacher')}
+            {!isMobile && (
+              <div className="sp-foot">
+                <button type="button" className="sp-link" onClick={() => { setSettingsOpen(false); setShortcutsOpen(true); }}>Keyboard shortcuts</button>
+              </div>
+            )}
+          </div>
+        )}
+      </span>
+    );
+  }
+
   // ---- S55: tablet adaptive-drawer chrome --------------------------------
   // A slim app-bar over a full-width stage. The menu button opens the nav
   // drawer (sidebar sections + the drill-in exercises list + foot actions);
@@ -2932,6 +3027,7 @@ function App() {
         <button type="button" className={'tb-btn tb-ref' + (drawer === 'ref' ? ' on' : '')} aria-label="Open reference panel"
           title="Reference — Lexicon, Rules, Notes" onClick={() => setDrawer(drawer === 'ref' ? null : 'ref')}>
           <span aria-hidden="true">{'\uD835\uDC53'}</span><span className="tb-ref-label">Reference</span></button>
+        {renderSettingsCog()}
       </div>
     );
   }
@@ -3022,6 +3118,7 @@ function App() {
   function paletteActionRows(q) {
     const rows = [
       { glyph: '⌘', label: 'Keyboard shortcuts', kicker: 'action', hay: 'keyboard shortcuts keys', act: () => setShortcutsOpen(true) },
+      { glyph: '⚙', label: 'Settings', kicker: 'action', hay: 'settings preferences options display dark mode contrast layout teacher', act: () => setSettingsOpen(true) },
     ];
     if (tier === 'instructor' && hosted && hosted.versionId) {
       rows.push({ glyph: '⇗', label: 'Share this worksheet · code + QR', kicker: 'action', hay: 'share unlock code qr version link students', act: () => shareVersionById(hosted.versionId) });
@@ -3143,7 +3240,7 @@ function App() {
       <div className="pal-scrim kbd-scrim" onClick={() => setShortcutsOpen(false)}>
         <div className="kbd-modal" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" onClick={(e) => e.stopPropagation()}>
           <div className="kbd-title">Keyboard shortcuts</div>
-          <div className="kbd-sub">Display options now live in the sidebar's Display section.</div>
+          <div className="kbd-sub">Display options are under the cog in the top-right corner, and in the sidebar's Display section.</div>
           {rows.map((r) => (
             <div className="kbd-row" key={r.label}>
               <span className="kbd-label">{r.label}</span>
@@ -3348,6 +3445,7 @@ function App() {
             <button type="button" className="mb-arrow" disabled={flatIdx < 0 || flatIdx >= flatNav.length - 1} onClick={() => gotoFlat(1)} aria-label="Next exercise">›</button>
           </div>
         )}
+        {renderSettingsCog()}
       </div>
     );
   }
@@ -3872,6 +3970,7 @@ function App() {
       {!isMobile && <a className="skip-link" href="#main">Skip to content</a>}
 
       {isTablet && renderTabletBar()}
+      {!isMobile && !isTablet && <div className="app-corner">{renderSettingsCog()}</div>}
 
       <div className={'app-main' + (isMobile ? ' app-main-mobile' : '') + (isTablet ? ' app-main-tablet' : '')}>
         {!isMobile && !isTablet && renderSidebar()}
