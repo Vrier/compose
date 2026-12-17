@@ -1196,10 +1196,13 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                   /* S81: a node that cannot be clicked was a plain div
                      carrying aria-label, which is what axe reports as
                      aria-prohibited-attr: a generic element has no role that
-                     a name can attach to. role="group" is a container role
-                     that does take a name, and claims no interactivity the
-                     node does not have. */
-                  role={clickable ? 'button' : 'group'}
+                     a name can attach to. S90: every node can now take focus
+                     (the arrow keys reach it), and a focusable group is not
+                     a role meant for focus, so a node that cannot be clicked
+                     is a disabled button: named, focusable, and announced as
+                     unavailable. */
+                  role="button"
+                  aria-disabled={clickable ? undefined : 'true'}
                   tabIndex={!isCollapsed && node.id === rovingFocusId ? 0 : -1}
                   data-nodeid={node.id}
                   onFocus={() => { if (rovingId !== node.id) setRovingId(node.id); }}
