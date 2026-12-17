@@ -406,7 +406,9 @@ button, input, select, textarea { font-family: inherit; font-weight: inherit; }
   border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg);
   padding: 0 14px; transition: border-color .15s, box-shadow .15s;
 }
-.entry:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+/* S90: the field draws the focus ring itself (an accent edge and a soft
+   halo, following its rounded corners); the input inside draws none */
+.entry:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft); }
 .entry.ok { border-color: var(--good); box-shadow: 0 0 0 3px var(--good-soft); }
 .entry.err { border-color: var(--bad); box-shadow: 0 0 0 3px var(--bad-soft); }
 .entry input {
@@ -432,15 +434,19 @@ button, input, select, textarea { font-family: inherit; font-weight: inherit; }
 .palette .grp { display: flex; gap: 4px; }
 .palette .sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px; }
 .sym-key {
-  font-family: 'Spectral', serif; font-size: 17px; min-width: 34px; height: 32px;
+  font-family: 'Spectral', serif; font-size: 17px; min-width: 34px; height: 40px;
   border: var(--bw) solid var(--line); background: var(--panel-2); border-radius: 8px;
-  cursor: pointer; color: var(--ink); transition: all .12s; display: grid; place-items: center;
-  position: relative;
+  cursor: pointer; color: var(--ink); transition: all .12s;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 2px 6px; line-height: 1.1; position: relative;
 }
 .sym-key:hover { border-color: var(--accent); background: var(--accent-soft); }
 /* S81: the hint now carries the typed alias rather than a Ctrl code, so it
    has to be readable. 8px was decoration; 9.5px is legible and still fits. */
-.sym-key .hint { position: absolute; bottom: -1px; right: 2px; font-size: 9.5px; color: var(--faint-text); font-family: 'IBM Plex Mono', monospace; }
+/* S90: the alias sits on its own line under the symbol, inside the key,
+   which widens to fit it ("lambda", "forall" and "exists" overran the 34px
+   key from its bottom-right corner) */
+.sym-key .hint { margin-top: 2px; font-size: 9.5px; line-height: 1; color: var(--faint-text); font-family: 'IBM Plex Mono', monospace; white-space: nowrap; }
 .palette-tip { font-size: 11px; color: var(--muted); padding: 2px 8px; border: var(--bw) dashed var(--line); border-radius: 6px; white-space: nowrap; display: flex; align-items: center; gap: 4px; }
 kbd { font-family: var(--mono); font-size: 0.88em; background: var(--panel-2); border: var(--bw) solid var(--line); border-bottom: 2px solid var(--line); border-radius: 3px; padding: 0px 4px; color: var(--ink); }
 
@@ -1698,7 +1704,7 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .node-box:focus-visible, .rule-card:focus-visible, .shift-card:focus-visible,
 .qr-handle:focus-visible,
 .btn:focus-visible, .btn-ghost:focus-visible, .zoom-btn:focus-visible,
-.sym-key:focus-visible, .entry input:focus-visible {
+.sym-key:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
