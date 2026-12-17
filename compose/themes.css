@@ -1144,7 +1144,7 @@ details[open] > .fc-chapter-head::before { transform: rotate(90deg); }
 .rule-opt input { position: absolute; opacity: 0; pointer-events: none; }
 .ro-box { flex: 0 0 auto; width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--line); margin-top: 1px; display: grid; place-items: center; transition: all .15s; }
 .rule-opt.on .ro-box { background: var(--accent); border-color: var(--accent); }
-.rule-opt.on .ro-box::after { content: '✓'; color: white; font-size: 13px; }
+.rule-opt.on .ro-box::after { content: '✓'; color: var(--on-accent); font-size: 13px; }
 .ro-text { display: flex; flex-direction: column; gap: 2px; }
 .ro-name { font-size: 14.5px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
 .ro-grp { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--faint-text); }
@@ -2670,3 +2670,30 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 }
 /* a PNG export catches a frame: leave the ripple out of it */
 .tree-wrap.png-export .node-box.available::after { display: none; }
+
+/* S90: the Non-branching Node rule while Auto-resolve non-branching is on.
+   It never needs choosing, so it reads as faded. In the chooser the card is
+   an inactive control (aria-disabled), drawn at reduced opacity; in the
+   Rules tab the entries are text, so they fade by tint and a dashed border
+   and keep their contrast. */
+.rule-card.auto-faded { opacity: .55; cursor: default; border-style: dashed; box-shadow: none; }
+.rule-card.auto-faded:hover { transform: none; box-shadow: none; border-color: var(--line); }
+.rc-auto { display: block; margin-top: 4px; font-size: 12px; font-style: italic; color: var(--muted); }
+.rsv-rule-card.auto-faded, .rule-opt.auto-faded {
+  background: transparent; border-style: dashed; box-shadow: none;
+}
+.rsv-rule-card.auto-faded .rsv-name, .rsv-rule-card.auto-faded .rsv-rule-desc,
+.rsv-rule-card.auto-faded .rsv-rule-when, .rsv-rule-card.auto-faded .rsv-when-label,
+.rule-opt.auto-faded .ro-name,
+.rule-opt.auto-faded .ro-desc { color: var(--muted); }
+.rsv-rule-card.auto-faded .rsv-abbr { background: var(--panel-2); color: var(--muted); }
+.rsv-auto-tag {
+  margin-left: auto; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted); border: var(--bw) solid var(--line); border-radius: 999px; padding: 1px 8px;
+}
+
+/* S90: the Rules tab's rule badges set white on --good (and on --select for
+   the shifters); in dark mode both are light, white on them about 2.5:1.
+   Dark ink there, as for --on-accent (S89). */
+:root[data-dark="true"] .rsv-abbr { color: oklch(0.17 0.02 150); }
+:root[data-dark="true"] .rsv-rule-card.auto-faded .rsv-abbr { color: var(--muted); }

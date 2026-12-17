@@ -51,13 +51,17 @@ function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly }
         ['pa','Predicate Abstraction','PA','At a λ-binder (LP) node, abstracts over trace variable x₀n to produce a predicate of type ⟨e,t⟩.','After Quantifier Raising: select the LP node, choose PA, then enter λx₀n.[inner meaning].'],
         ['ifa','Intensional Function Application','IFA','One sister has type ⟨⟨s,σ⟩,τ⟩ — it takes the intension of its sister, wrapping it as λw₀.β. Applies to attitude verbs (believes, seeks) and modal heads.','Select the parent once both children have meanings. IFA fires when a head requires an intensional argument ⟨s,σ⟩.']]
         .filter(([k]) => allowed[k])
-        .map(([k,name,abbr,desc,when]) => (
-          <div key={k} className="rsv-rule-card">
-            <div className="rsv-rule-hdr"><span className="rsv-abbr">{abbr}</span><span className="rsv-name">{name}</span></div>
+        .map(([k,name,abbr,desc,when]) => {
+          // S90: Auto-resolve non-branching does this rule's work
+          const auto = k === 'nn' && allowed.autoNN;
+          return (
+          <div key={k} className={'rsv-rule-card' + (auto ? ' auto-faded' : '')}>
+            <div className="rsv-rule-hdr"><span className="rsv-abbr">{abbr}</span><span className="rsv-name">{name}</span>{auto && <span className="rsv-auto-tag">Automatic</span>}</div>
             <div className="rsv-rule-desc">{desc}</div>
-            <div className="rsv-rule-when"><span className="rsv-when-label">How to use:</span> {when}</div>
+            <div className="rsv-rule-when"><span className="rsv-when-label">How to use:</span> {auto ? 'Applied automatically while Auto-resolve non-branching is on (the settings cog, top right).' : when}</div>
           </div>
-        ))}
+          );
+        })}
       {window.LCData.SHIFTERS.some(s => allowed.shift && allowed.shift[s.key]) && <>
         <div className="rsv-section-head">Type-shifting</div>
         {window.LCData.SHIFTERS.filter(s => allowed.shift && allowed.shift[s.key]).map(s => (
@@ -85,9 +89,9 @@ function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly }
         ['pa','Predicate Abstraction','λ-abstract over a trace’s index (movement / QR).'],
         ['ifa','Intensional Function Application','Head of type ⟨⟨s,σ⟩,τ⟩ takes the intension λw₀.β of its sister — for modals, attitude verbs, intensional objects.']
       ].map(([k,name,desc]) => (
-        <label key={k} className={'rule-opt'+(allowed[k]?' on':'')}>
+        <label key={k} className={'rule-opt'+(allowed[k]?' on':'')+(k === 'nn' && allowed.autoNN ? ' auto-faded' : '')}>
           <input type="checkbox" checked={!!allowed[k]} onChange={() => toggleRule(k)} />
-          <span className="ro-box" /><span className="ro-text"><span className="ro-name">{name}</span><span className="ro-desc">{desc}</span></span>
+          <span className="ro-box" /><span className="ro-text"><span className="ro-name">{name}</span><span className="ro-desc">{desc}{k === 'nn' && allowed.autoNN ? ' Applied automatically while Auto-resolve non-branching is on.' : ''}</span></span>
         </label>
       ))}
       <label className={'rule-opt'+(allowed.qr?' on':'')}>

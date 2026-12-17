@@ -1382,19 +1382,24 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                 {rules.map((entry) => {
                   const rej = rejected[entry.key];
                   const reasonId = 'rc-reason-' + entry.key;
+                  // S90: with Auto-resolve non-branching on, a one-daughter
+                  // node resolves as soon as its daughter does, so the card is
+                  // never the one to pick: faded, unavailable, and saying why
+                  const autoNN = allow.autoNN && entry.key === 'nn' && !rej;
                   return (
-                    <button key={entry.key} className={'rule-card' + (rej ? ' rejected' : '')}
+                    <button key={entry.key} className={'rule-card' + (rej ? ' rejected' : '') + (autoNN ? ' auto-faded' : '')}
                       /* refused rules are marked, so the ✕ and the red are not
                          the only carriers of the refusal */
-                      aria-disabled={rej ? 'true' : undefined}
+                      aria-disabled={rej || autoNN ? 'true' : undefined}
                       aria-describedby={rej ? reasonId : undefined}
-                      onClick={() => pickRule(entry)}>
+                      onClick={() => { if (!autoNN) pickRule(entry); }}>
                       <span className="rc-name">
                         <span className="rc-mark" aria-hidden="true">{rej ? '✕' : ''}</span>
                         {rej && <span className="sr-only">Does not apply. </span>}
                         {entry.name} <span className="rc-abbr">{entry.abbr}</span>
                       </span>
                       <span className="rc-desc" id={rej ? reasonId : undefined}>{rej || entry.desc}</span>
+                      {autoNN && <span className="rc-auto">Applied automatically: Auto-resolve non-branching is on.</span>}
                     </button>
                   );
                 })}
