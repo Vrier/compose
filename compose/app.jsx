@@ -2112,6 +2112,7 @@ function App() {
       if (e.metaKey || e.ctrlKey || e.altKey || modal || palette || shortcutsOpen || unlockOpen || page !== 'practice') return;
       if (e.key === 'j' || e.key === 'J') { e.preventDefault(); gotoFlat(-1); }
       else if (e.key === 'k' || e.key === 'K') { e.preventDefault(); gotoFlat(1); }
+      else if ((e.key === 't' || e.key === 'T') && focusTree()) { e.preventDefault(); }
     }
     window.addEventListener('keydown', onNavKey);
     return () => window.removeEventListener('keydown', onNavKey);
@@ -3209,6 +3210,13 @@ function App() {
       </div>
     );
   }
+  // S90: put focus on the tree's one Tab stop (views.jsx, rovingFocusId)
+  function focusTree() {
+    const el = document.querySelector('.tree-wrap [data-nodeid][tabindex="0"]');
+    if (!el) return false;
+    el.focus();
+    return true;
+  }
   function renderShortcuts() {
     if (!shortcutsOpen || isMobile) return null;
     const rows = [
@@ -3216,6 +3224,11 @@ function App() {
       { label: 'Collapse or expand the sidebar', keys: '⌘\\ / Ctrl+\\' },
       ...(canAuthor ? [{ label: 'Open the worksheet editor', keys: '⌘E / Ctrl+E' }] : []),
       { label: 'Previous / next exercise', keys: 'J / K' },
+      { label: 'Go to the derivation tree', keys: 'T' },
+      { label: 'Move between nodes in the tree', keys: '← ↑ → ↓ · Home' },
+      { label: 'Next / previous node ready to compose', keys: 'N / Shift+N' },
+      { label: 'Compose the focused node', keys: 'Enter / Space' },
+      { label: 'Raise the focused quantifier', keys: 'R' },
       { label: 'Move, open and dismiss in the palette', keys: '↑ ↓ ↵ esc' },
       { label: 'Activate a focused sidebar row', keys: 'Enter / Space' },
     ];
@@ -3955,6 +3968,7 @@ function App() {
       <input ref={progressFileInput} type="file" accept=".json,application/json" style={{ display: 'none' }}
         onChange={(e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) composeImportProgress(f); }} />
       {!isMobile && <a className="skip-link" href="#main">Skip to content</a>}
+      {!isMobile && page === 'practice' && <a className="skip-link" href="#main" onClick={(e) => { if (focusTree()) e.preventDefault(); }}>Skip to the derivation</a>}
 
       {isTablet && renderTabletBar()}
       {!isMobile && !isTablet && <div className="app-corner">{renderSettingsCog()}</div>}

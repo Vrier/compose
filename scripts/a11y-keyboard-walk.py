@@ -127,8 +127,21 @@ with sync_playwright() as p:
     log(focus_row("Gandalf loves every hobbit."), "exercise row focusable by keyboard")
     press(pg, "Enter", 700)
     log(pg.locator(NODE).count() > 0, "worksheet opened with the keyboard")
-    log(tabbable(pg, NODE + "[aria-label*='ready to compose']"),
-        "every ready node is in the tab order")
+    # S90: the tree is one Tab stop (roving tabindex); the arrows and N
+    # reach the rest. So: exactly one node in the tab order, a ready one, and
+    # N from it visits every ready node.
+    stops = pg.evaluate("""() => Array.from(document.querySelectorAll('.tree-wrap [data-nodeid]'))
+             .filter(e => e.tabIndex >= 0).map(e => e.getAttribute('aria-label') || '')""")
+    log(len(stops) == 1 and "ready to compose" in stops[0],
+        "the tree is one tab stop, on a ready node")
+    ready = pg.evaluate("""() => Array.from(document.querySelectorAll('.tree-wrap [aria-label*="ready to compose"]'))
+             .map(e => e.getAttribute('data-nodeid'))""")
+    pg.evaluate("() => document.querySelector('.tree-wrap [data-nodeid][tabindex=\"0\"]').focus()")
+    seen = set()
+    for _ in range(len(ready) + 1):
+        seen.add(pg.evaluate("() => document.activeElement.getAttribute('data-nodeid')"))
+        press(pg, "n", 60)
+    log(set(ready) <= seen, f"N visits every ready node ({len(ready)})")
 
     raised = False
     stuck = set()

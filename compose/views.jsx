@@ -423,6 +423,66 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     return out;
   }, [allow.collapseResolved, getMeaning, effectiveMeanings, layout, parentMap, solution]);
 
+  // ---- S90: keyboard movement in the tree (roving tabindex) --------------
+  // The tree is one Tab stop: the node in rovingId (the node last focused,
+  // else the first node ready to compose, else the root) has tabIndex 0 and
+  // every other node -1, so each stays reachable by the arrows and by
+  // focus(). Arrows go by the drawing: up to the mother, down to the first
+  // daughter, left and right to the neighbour at the same depth; Home goes
+  // to the root; N and Shift+N to the next and previous ready node in
+  // reading order. Collapsed nodes are skipped.
+  const [rovingId, setRovingId] = useState(null);
+  const treeNav = React.useMemo(() => {
+    const parent = {}, kids = {}, depthOf = {}, byDepth = [], order = [], xOf = {}, byId = {};
+    layout.nodes.forEach(({ node, px }) => { xOf[node.id] = px; byId[node.id] = node; });
+    (function walk(n, d, p) {
+      if (!n) return;
+      parent[n.id] = p; depthOf[n.id] = d; order.push(n.id);
+      (byDepth[d] = byDepth[d] || []).push(n.id);
+      kids[n.id] = (n.children || []).map((c) => c.id);
+      (n.children || []).forEach((c) => walk(c, d + 1, n.id));
+    })(root, 0, null);
+    byDepth.forEach((row) => row.sort((a, b) => (xOf[a] || 0) - (xOf[b] || 0)));
+    return { parent, kids, depthOf, byDepth, order, byId };
+  }, [root, layout]);
+  const navOk = (id) => !!id && treeNav.depthOf[id] !== undefined && !(allow.collapseResolved && collapsedSet.has(id));
+  const rovingFocusId = (() => {
+    if (navOk(rovingId)) return rovingId;
+    if (selected && selected.node && navOk(selected.node.id)) return selected.node.id;
+    const ready = treeNav.order.find((id) => navOk(id) && treeNav.byId[id] && isAvailable(treeNav.byId[id]));
+    return ready || (root && root.id);
+  })();
+  function focusTreeNode(id) {
+    if (!id) return;
+    setRovingId(id);
+    const el = document.querySelector('.tree-wrap [data-nodeid="' + id + '"]');
+    if (el && el.focus) el.focus();
+  }
+  function treeNavTarget(e, id) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return null;
+    const { parent, kids, depthOf, byDepth, order, byId } = treeNav;
+    const step = (row, dir) => {
+      let i = row.indexOf(id) + dir;
+      while (i >= 0 && i < row.length && !navOk(row[i])) i += dir;
+      return i >= 0 && i < row.length ? row[i] : null;
+    };
+    switch (e.key) {
+      case 'ArrowUp': { let p = parent[id]; while (p && !navOk(p)) p = parent[p]; return p || null; }
+      case 'ArrowDown': return (kids[id] || []).find(navOk) || null;
+      case 'ArrowLeft': return step(byDepth[depthOf[id]] || [], -1);
+      case 'ArrowRight': return step(byDepth[depthOf[id]] || [], 1);
+      case 'Home': return root && navOk(root.id) ? root.id : null;
+      case 'n': case 'N': {
+        const ready = order.filter((x) => navOk(x) && byId[x] && isAvailable(byId[x]));
+        if (!ready.length) return null;
+        const at = order.indexOf(id);
+        if (e.shiftKey) { const before = ready.filter((x) => order.indexOf(x) < at); return before.length ? before[before.length - 1] : ready[ready.length - 1]; }
+        return ready.find((x) => order.indexOf(x) > at) || ready[0];
+      }
+      default: return null;
+    }
+  }
+
   const rootMeaning = getMeaning(root);
   const rootDone = rootMeaning && E.typeToStr(rootMeaning.type) === 't';
   const allNodesDone = layout.nodes.every(({ node }) => getMeaning(node) || (node.word && /^\d+$/.test(node.word)) || isMarkerLeaf(node));
@@ -1083,7 +1143,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
 
           return (
         <div className="tree-zoom" style={{ width: layout.width * zoom, height: (layout.height + extraHTotal) * zoom }}>
-        <div className={'tree-wrap' + (allow.highlightReady !== false ? ' hl-ready' : '')} role="group" aria-label={'Derivation tree' + (problem && problem.sentence ? ' for: ' + problem.sentence : '')} ref={wrapRef} style={{ width: layout.width, height: layout.height + extraHTotal, transform: 'scale(' + zoom + ')', transformOrigin: 'top left', '--tree-zoom': zoom }}>
+        <span id="tree-keys-hint" className="sr-only">Arrow keys move between nodes. N goes to the next node ready to compose, Shift and N to the previous one. Enter or Space composes a ready node.</span>
+        <div className={'tree-wrap' + (allow.highlightReady !== false ? ' hl-ready' : '')} role="group" aria-label={'Derivation tree' + (problem && problem.sentence ? ' for: ' + problem.sentence : '')} aria-describedby="tree-keys-hint" ref={wrapRef} style={{ width: layout.width, height: layout.height + extraHTotal, transform: 'scale(' + zoom + ')', transformOrigin: 'top left', '--tree-zoom': zoom }}>
           <svg className="tree-svg" aria-hidden="true" width={layout.width} height={layout.height + extraHTotal}>
             {layout.edges.map((e, i) => {
               const pn = nodeById[e.parentId], cn = nodeById[e.childId];
@@ -1139,11 +1200,15 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                      that does take a name, and claims no interactivity the
                      node does not have. */
                   role={clickable ? 'button' : 'group'}
-                  tabIndex={clickable ? 0 : -1}
+                  tabIndex={!isCollapsed && node.id === rovingFocusId ? 0 : -1}
                   data-nodeid={node.id}
+                  onFocus={() => { if (rovingId !== node.id) setRovingId(node.id); }}
                   aria-label={nodeA11yLabel(node, m, leaf, avail, shiftable, tok)}
                   aria-pressed={clickable ? !!sel : undefined}
                   onKeyDown={(e) => {
+                    const to = treeNavTarget(e, node.id);
+                    if (to) { e.preventDefault(); e.stopPropagation(); focusTreeNode(to); return; }
+                    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home'].includes(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); return; }
                     if (clickable && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); lastPickedRef.current = node.id; pickNode(node); return; }
                     // S81: R raises a quantifier from the keyboard
                     if ((e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.metaKey && !e.altKey && isRaisable(node)) {

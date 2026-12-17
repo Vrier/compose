@@ -31,10 +31,10 @@ valid entry; anything else should be quoted.
 |---|--------|----------------------|-------|
 | 1 | Load `/?code=RRJ87W` | Page title "COMPOSE"; language English | |
 | 2 | Reach the exercise list, open *Gandalf loves every hobbit* | The row is a button and reads the sentence | |
-| 3 | Tab into the tree | "Derivation tree for: Gandalf loves every hobbit, group" | |
-| 4 | Reach an unresolved branch node | "Node VP. awaiting children, group" | |
-| 5 | Reach a resolved leaf | "Leaf loves. denotation lambda y lambda x dot love of x and y, type e to e to t, group" — the term as words, no glyph names | |
-| 6 | Reach a node that is ready | "Node DP. ready to compose, press Enter to choose a rule, button" | |
+| 3 | Press T (or Tab to "Skip to the derivation" and press Enter) | "Derivation tree for: Gandalf loves every hobbit, group", the key hint ("Arrow keys move between nodes …"), then the first ready node | |
+| 4 | Arrow up to an unresolved branch node | "Node VP. awaiting children, group" | |
+| 5 | Arrow down to a resolved leaf | "Leaf loves. denotation lambda y lambda x dot love of x and y, type e to e to t, group" — the term as words, no glyph names | |
+| 6 | Press N to reach a node that is ready | "Node DP. ready to compose, press Enter to choose a rule, button" | |
 | 7 | Press Enter | The dialog is entered and named "Choose a composition rule for DP"; focus lands on the first rule | |
 | 8 | Move through the rules | Each reads name, abbreviation, description | |
 | 9 | Choose a rule that does not apply | The card reads "Does not apply." before its name, reports itself as disabled, and the reason is read: "Function Application combines exactly two sisters; this node has 1." | |
