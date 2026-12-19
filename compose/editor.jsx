@@ -194,6 +194,7 @@ function generateJSON(state) {
           if (Array.isArray(it.targets) && it.targets.filter(Boolean).length) o.targets = it.targets.filter(Boolean);
           if (Array.isArray(it.hints) && it.hints.filter(Boolean).length) o.hints = it.hints.filter(Boolean);
           if (it.targetsMode === 'any') o.targetsMode = 'any';
+          if (it.composes === false) o.composes = false;
           if ((it.section || '').trim()) o.reading = { section: it.section.trim() };
           return o;
         }),
@@ -239,6 +240,7 @@ function parseFromText(text) {
         targets: p.targets ? p.targets.slice() : undefined,
         hints: Array.isArray(p.hints) && p.hints.length ? p.hints.slice() : undefined,
         targetsMode: p.targetsMode === 'any' ? 'any' : undefined,
+        composes: p.composes === false ? false : undefined,
       })),
     }));
     // Recover the reading companion + per-exercise section anchors (native JSON only).
@@ -615,6 +617,13 @@ function ExercisesPanel({ groups, setGroups, trialSet, onTest, sections }) {
                     preview = sol[r.id] ? { ok: true, term: sol[r.id].term, type: sol[r.id].type } : { ok: false };
                   } catch { preview = { err: true }; }
                 }
+                // S91: does the tree compose under the worksheet's rules? (the
+                // same search as the red X in the workspace)
+                let noCompose = null;
+                if (item.tree.trim() && trialSet && window.LCData && window.LCData.compositionReach) {
+                  try { noCompose = window.LCData.compositionReach(F.parseTree(item.tree), trialSet, window.LCData.defaultAllowed(trialSet)).failures.length > 0; } catch { noCompose = null; }
+                }
+                const markedNc = item.composes === false;
                 // expected-answer check against the auto-derived term (teacher convenience)
                 let expCheck = null;
                 const expRaw = (item.expected || '').trim();
@@ -632,7 +641,10 @@ function ExercisesPanel({ groups, setGroups, trialSet, onTest, sections }) {
                         onChange={e => updTree(i, k, { instructions: e.target.value })} spellCheck={false} />
                       <div className="fe-tree-actions">
                         {preview && preview.ok && <span className="fe-tree-ok" title="Auto-derives"><Notation ast={preview.term} /> : <TypeBadge type={preview.type} /></span>}
-                        {preview && !preview.ok && !preview.err && <span className="fe-tree-note" title="Won't auto-derive — student will reach the mismatch">⚠ mismatch</span>}
+                        {preview && !preview.ok && !preview.err && !noCompose && <span className="fe-tree-note" title="Won't auto-derive — student will reach the mismatch">⚠ mismatch</span>}
+                        {noCompose && markedNc && <span className="fe-tree-nc" title="Does not compose under this worksheet's rules, as marked: the student sees a red X where composition stops">✕ does not compose</span>}
+                        {noCompose && !markedNc && <span className="fe-type-err" title="No rule, type shift or raising this worksheet allows composes this tree. Tick Does not compose if that is intended.">⚠ does not compose</span>}
+                        {noCompose === false && markedNc && <span className="fe-type-err" title="Marked as not composing, but a derivation this worksheet allows composes it.">⚠ composes</span>}
                         {preview && preview.err && <span className="fe-type-err" title="Tree parse error">⊘ parse error</span>}
                         <button className="fe-test-btn" disabled={!item.tree.trim() || !trialSet} onClick={() => onTest(item.tree, trialSet)} title="Test in workspace">▶ Test</button>
                         <button className="fe-gt-btn" onClick={() => dupTree(i, k)} title="Duplicate this derivation">⧉</button>
@@ -653,6 +665,10 @@ function ExercisesPanel({ groups, setGroups, trialSet, onTest, sections }) {
                       </div>
                       <input className="fe-note-input" value={item.note || ''} placeholder="Teacher note (optional)…"
                         onChange={e => updTree(i, k, { note: e.target.value })} spellCheck={false} />
+                      <label className="fe-nc-field" title="A structure designed not to compose: the student sees a red X where composition stops, and the derivation is done there.">
+                        <input type="checkbox" checked={markedNc} onChange={e => updTree(i, k, { composes: e.target.checked ? false : undefined })} />
+                        <span>Does not compose</span>
+                      </label>
                       <details className="fe-hints-det">
                         <summary className="fe-hints-sum">💡 Hints{Array.isArray(item.hints) && item.hints.filter(Boolean).length ? ' (' + item.hints.filter(Boolean).length + ')' : ''}</summary>
                         <textarea className="fe-hints-ta mono" rows={3} spellCheck={false}

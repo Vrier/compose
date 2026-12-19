@@ -2139,6 +2139,17 @@ function App() {
     : {};
   const allowed = Object.assign({}, _baseAllowed, _teacherDefault, { showSpans: true, collapseResolved, autoNN, autoCompose, highlightReady }, _baseAllowed.qr ? { pa: true } : {});
   function setAllowed(next) { if (teacherMode) setAllowedMap((m) => ({ ...m, [allowKey]: next })); }
+  // S91: the trees of this worksheet that do not compose under the rules in
+  // force; a solved one is marked in red in the exercise list.
+  const noComposeKeys = React.useMemo(() => {
+    const out = {};
+    if (!set || set.idiom || !window.LCData.compositionReach) return out;
+    for (const g of groups) if (g.kind === 'tree') for (const p of g.problems) {
+      try { if (window.LCData.compositionReach(window.LCFormat.parseTree(p.tree), set, allowed).failures.length) out[keyOf(g, p)] = true; } catch (e) {}
+    }
+    return out;
+    // eslint-disable-next-line
+  }, [set, custom, fileKey, JSON.stringify([allowed.fa, allowed.pm, allowed.nn, allowed.pa, allowed.ifa, allowed.fc, allowed.qr, allowed.shift])]);
   function toggleRule(key) { const a = { ...allowed }; a[key] = !a[key]; setAllowed(a); }
   function toggleShift(key) { const sh = { ...allowed.shift, [key]: !allowed.shift[key] }; setAllowed({ ...allowed, shift: sh }); }
   const shiftOnCount = window.LCData.SHIFTERS.filter((s) => allowed.shift && allowed.shift[s.key]).length;
@@ -2212,9 +2223,9 @@ function App() {
               const k = keyOf(g, p);
               const active = gi === sel.gi && pi === sel.pi;
               return (
-                <div key={p.id} className={'nav-item'+(active?' active':'')+(progress[k]?' done':'')}
+                <div key={p.id} className={'nav-item'+(active?' active':'')+(progress[k]?' done':'')+(progress[k] && noComposeKeys[k]?' nc':'')}
                   onClick={() => pick(gi, pi)}>
-                  <span className="nav-check">✓</span>
+                  <span className="nav-check">{progress[k] && noComposeKeys[k] ? '✕' : '✓'}</span>
                   <span className="gloss lx">{navLabel(g, p)}</span>
                 </div>
               );
@@ -2845,10 +2856,11 @@ function App() {
                 const k = keyOf(g, p);
                 const active = gi === sel.gi && pi === sel.pi;
                 return (
-                  <button type="button" key={p.id} className={'colx-item' + (active ? ' on' : '') + (progress[k] ? ' done' : '')}
+                  <button type="button" key={p.id} className={'colx-item' + (active ? ' on' : '') + (progress[k] ? ' done' : '') + (progress[k] && noComposeKeys[k] ? ' nc' : '')}
                     aria-current={active ? 'true' : undefined}
+                    aria-label={progress[k] && noComposeKeys[k] ? navLabel(g, p) + ', does not compose, done' : undefined}
                     onClick={() => setSel({ gi, pi })}>
-                    <span className="colx-ring" aria-hidden="true">{progress[k] ? '✓' : ''}</span>
+                    <span className="colx-ring" aria-hidden="true">{progress[k] ? (noComposeKeys[k] ? '✕' : '✓') : ''}</span>
                     <span className="colx-gloss lx">{navLabel(g, p)}</span>
                   </button>
                 );

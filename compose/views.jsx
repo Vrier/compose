@@ -440,6 +440,20 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     return realChildren(node).every((c) => getMeaning(c));
   }, [getMeaning, realChildren]);
 
+  // S91: a structure that does not compose. A node that no rule, type shift
+  // or raising the worksheet allows can give a meaning, though each of its
+  // daughters can have one (LCFormat.compositionReach), shows a red X once
+  // its daughters are resolved; the exercise is then done, and the stage
+  // turns red. The check covers every legal option below the node, so the X
+  // marks the structure and never a choice another legal choice would avoid.
+  const allowSig = JSON.stringify([allow.fa, allow.pm, allow.nn, allow.pa, allow.ifa, allow.fc, allow.qr, allow.shift]);
+  const reachInfo = React.useMemo(() => {
+    if (isIdiom || !D.compositionReach) return null;
+    try { return D.compositionReach(root, set, allow); } catch (e) { return null; }
+  }, [root, set, allowSig]);
+  const failSet = React.useMemo(() => new Set(reachInfo ? reachInfo.failures : []), [reachInfo]);
+  const stuckHere = (node) => failSet.has(node.id) && !getMeaning(node) && realChildren(node).length > 0 && realChildren(node).every((c) => getMeaning(c));
+
   // which node IDs are under a resolved ancestor (for collapseResolved)
   const collapsedSet = React.useMemo(() => {
     if (!allow.collapseResolved) return new Set();
@@ -647,6 +661,14 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     } catch (e) { return null; }
   }, [answerTiles, chosen]);
 
+  const stuckNode = (layout.nodes.find(({ node }) => stuckHere(node)) || {}).node || null;
+  const stuckName = stuckNode ? (stuckNode.label || spanOf(stuckNode, 4) || 'this node') : '';
+  useEffect(() => {
+    if (!stuckNode) return;
+    setLive('This does not compose: no rule, type shift or raising this worksheet allows gives ' + stuckName + ' a meaning. The exercise is complete.');
+    onComplete && onComplete();
+    // eslint-disable-next-line
+  }, [stuckNode && stuckNode.id]);
   const rootMeaning = getMeaning(root);
   // A Lambda Calculator tree is done when its root has a meaning, of any type.
   const rootDone = rootMeaning && (isLCSet || E.typeToStr(rootMeaning.type) === 't');
@@ -1190,7 +1212,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const sentence = problem.gloss || treeGloss(root);
 
   return (
-    <div className={'stage' + (phone ? ' phone-stage' : '') + (focusMode ? ' focus-mode' : '')}>
+    <div className={'stage' + (phone ? ' phone-stage' : '') + (focusMode ? ' focus-mode' : '') + (stuckNode ? ' stage-no-compose' : '')}>
       <div className="prob-head">
         <div className="prob-eyebrow">
           <span>Derivation</span>
@@ -1362,6 +1384,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             const isCollapsed = allow.collapseResolved && collapsedSet.has(node.id);
             const dim = !leaf && !avail && !m && !sel;
             const altLeaf = leaf && needsEntry(node);
+            const stuck = !leaf && stuckHere(node);
+            if (stuck) cls.push('no-compose');
             const clickable = !isCollapsed && (mapMode || (!leaf && (avail || m)) || (leaf && (shiftable || altLeaf)));
             const extraY = nodeExtraY[node.id] || 0;
             return (
@@ -1396,7 +1420,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                   tabIndex={!isCollapsed && node.id === rovingFocusId ? 0 : -1}
                   data-nodeid={node.id}
                   onFocus={() => { if (rovingId !== node.id) setRovingId(node.id); }}
-                  aria-label={nodeA11yLabel(node, m, leaf, avail, shiftable, tok) + (mapMode ? '. Opens in the focus view' : '')}
+                  aria-label={nodeA11yLabel(node, m, leaf, avail, shiftable, tok) + (stuck ? '. This does not compose' : '') + (mapMode ? '. Opens in the focus view' : '')}
                   aria-pressed={clickable ? !!sel : undefined}
                   onKeyDown={(e) => {
                     const to = treeNavTarget(e, node.id);
@@ -1445,6 +1469,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                     return <><span className="node-meaning"><Notation ast={m.term} /></span>
                       <span className="node-type-badge"><TypeBadge type={m.type} /></span></>;
                   }
+                  if (stuck) return <span className="node-nocompose" aria-hidden="true"><span className="nc-x">✕</span><span className="nc-text">This does not compose</span></span>;
                   if (!leaf && !m) return <span className={'node-meaning pending' + (avail ? ' is-ready' : '')}>{avail ? 'ready' : 'awaiting children'}</span>;
                   if (altLeaf && !m) return <span className="node-meaning pending is-ready">choose an entry</span>;
                   return null;
@@ -1522,7 +1547,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           return <FocusPager title={title} sub={sub} disabled={!readyIds.length || (readyIds.length === 1 && i === 0)}
             onPrev={() => stepReady(-1)} onNext={() => stepReady(1)} />;
         })()}
-        {!selected && !qrPick && !allDone && !focusMode && (
+        {stuckNode && !selected && !qrPick && (
+          <Feedback kind="bad">This does not compose. No rule, type shift or raising this worksheet allows gives ⟨{stuckName}⟩ a meaning{problem.composes === false ? ', as the worksheet intends' : ''}. Select the node to see why each rule fails.</Feedback>
+        )}
+        {!stuckNode && !selected && !qrPick && !allDone && !focusMode && (
           <div className="dock-hint">
             {mapMode ? 'Tap a node to work on it.'
               : availCount > 0 ? 'Select a highlighted node to compute its meaning.'
@@ -1602,6 +1630,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                derivation the student is reasoning about from a screen reader. */
             <div role="dialog" aria-labelledby="rule-chooser-label" className="rule-chooser">
               <div className="dock-label" id="rule-chooser-label">Choose a composition rule for ⟨{selected.node.label || '•'}⟩</div>
+              {stuckHere(selected.node) && <Feedback kind="bad">This node does not compose: every rule below is refused, and no type shift or raising this worksheet allows changes that.</Feedback>}
               <div className="rule-row">
                 {rules.map((entry) => {
                   const rej = rejected[entry.key];

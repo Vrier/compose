@@ -2813,3 +2813,17 @@ button.fk-card:hover { border-color: var(--accent); }
 .tiles-toggle.on { color: var(--accent-ink); border-color: var(--accent); background: var(--accent-soft); }
 @media (pointer: coarse) { .tile, .tile-key { height: 44px; min-width: 44px; } }
 .stage.phone-stage .tile { font-size: 19px; }
+
+/* ---- S91: a structure that does not compose ----------------------------- */
+.node-box.no-compose { border-color: var(--bad); box-shadow: 0 0 0 3px var(--bad-soft); }
+.node-nocompose { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--bad); margin-top: 2px; }
+.node-nocompose .nc-x { font-size: 48px; line-height: 0.9; font-weight: 700; }
+.node-nocompose .nc-text { font-size: 12px; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; }
+.stage.stage-no-compose .canvas { background: color-mix(in oklab, var(--bad-soft) 55%, transparent); transition: background 0.4s; }
+.stage.stage-no-compose .prob-eyebrow { color: var(--bad); }
+.nav-item.nc .nav-check { background: var(--bad); border-color: var(--bad); color: white; }
+.colx-item.nc .colx-ring { border-color: var(--bad); background: var(--bad); color: var(--on-bad, white); }
+.colx-item.nc .colx-gloss { color: color-mix(in oklab, var(--bad) 70%, var(--ink)); }
+.fe-tree-nc { color: var(--bad); font-weight: 600; font-size: 12.5px; }
+.fe-nc-field { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); cursor: pointer; }
+

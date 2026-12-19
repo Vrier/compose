@@ -765,6 +765,74 @@
     return top.length ? top[0].map : null;
   }
 
+  /* ---- structures that do not compose (S91) ----------------------------- */
+  // Which nodes of a tree some derivation the worksheet allows can give a
+  // meaning: every rule `allow` admits, as the views admit them (FA, PM, NN
+  // and IFA unless switched off, Predicate Abstraction unless switched off,
+  // Function Composition when on); any chain of up to two allowed type shifts
+  // at any node; Quantifier Raising where allowed, read at the level of types
+  // (a node of type ⟨⟨σ,t⟩,t⟩ may leave its trace, of type σ); and every entry
+  // of a word. The search asks only whether a composition exists, so it runs
+  // the rules on placeholder terms and keeps types. It errs towards finding
+  // one: raising is credited without a landing site.
+  // A failure point is a node that no such derivation composes although each
+  // of its daughters can be composed: the structure itself fails there.
+  // Returns { reach: nodeId → [type], failures: [nodeId] }.
+  function compositionReach(root, set, allow) {
+    const out = { reach: {}, failures: [] };
+    if (!root || (set && set.idiom === 'aps')) return out;
+    const a = allow || {};
+    const ruleOn = (k) => a[k] !== false;
+    const shifts = SHIFTERS.filter((op) => a.shift && a.shift[op.key]);
+    const idxTypes = indexTypes(set, root);
+    const CAP = 24;
+    const add = (map, t) => { if (t == null) return; const k = E.typeToStr(t); if (!(k in map) && Object.keys(map).length < CAP) map[k] = t; };
+    const shiftOut = (op, t) => (op.computeOutput ? cleanType(op.computeOutput(t)) : op.matchPred ? 't' : E.parseType(op.output));
+    const close = (map) => {
+      for (let depth = 0; depth < 2; depth++) for (const t of Object.values(map)) for (const op of shifts) if (typeMatches(t, op)) add(map, shiftOut(op, t));
+      if (a.qr) for (const t of Object.values(map)) if (isFun(t) && isFun(t.from) && t.to === 't' && t.from.to === 't') add(map, t.from.from);
+      return map;
+    };
+    const ph = (t) => ({ term: E.Sym('φ'), type: t });
+    const some = (map) => Object.keys(map).length > 0;
+    function visit(node) {
+      const got = {};
+      if (!node.children || !node.children.length) {
+        const m = node.word ? leafMeaning(set, node, idxTypes) : null;
+        if (m) (m.alts ? m.alts.map((x) => x.type) : [m.type]).forEach((t) => add(got, t));
+        out.reach[node.id] = Object.values(close(got));
+        return got;
+      }
+      const idxChild = node.children.find((c) => indexOf(set, c) !== null);
+      const realKids = node.children.filter((c) => indexOf(set, c) === null && !isVacuous(set, c));
+      const lambdaLabel = (node.label || '').match(/^\u03bb(\d+)$/);
+      const paIdx = (idxChild && realKids.length === 1) ? indexOf(set, idxChild) : (lambdaLabel && node.children.length === 1) ? lambdaLabel[1] : null;
+      let kids;
+      if (paIdx) {
+        const inner = visit(idxChild ? realKids[0] : node.children[0]);
+        kids = [inner];
+        if (a.pa !== false) for (const t of Object.values(inner)) add(got, cleanType({ from: refreshVars(idxTypes[paIdx] || 'e', {}), to: refreshVars(t, {}) }));
+      } else {
+        kids = realKids.map(visit);
+        if (kids.length === 1 && ruleOn('nn')) Object.values(kids[0]).forEach((t) => add(got, t));
+        if (kids.length === 2) {
+          for (const l of Object.values(kids[0])) for (const r of Object.values(kids[1])) {
+            const L = ph(l), R = ph(r);
+            if (ruleOn('fa')) { const x = tryFA(L, R); if (x) add(got, x.type); const y = tryFA(R, L); if (y) add(got, y.type); }
+            if (ruleOn('pm')) { const x = tryPM(L, R); if (x) add(got, x.type); }
+            if (ruleOn('ifa')) { const x = tryIFA(L, R); if (x) add(got, x.type); }
+            if (a.fc) { const x = tryFC(L, R); if (x) add(got, x.type); }
+          }
+        }
+      }
+      if (!some(got) && kids.length && kids.every(some)) out.failures.push(node.id);
+      out.reach[node.id] = Object.values(close(got));
+      return got;
+    }
+    visit(root);
+    return out;
+  }
+
   /* ---- the aps idiom (S86) ---------------------------------------------- */
   // Altshuler, Parsons & Schwarzschild, A Course in Semantics (2019), §3.10,
   // §4.8 and §5.4. An LF tree is translated into SL (engine.js, "SL" section) by
@@ -1276,6 +1344,8 @@
           section: (item.reading && item.reading.section) || item.section || '',
           hints: Array.isArray(item.hints) ? item.hints.filter((h) => typeof h === 'string' && h.trim()) : undefined,
           targetsMode: item.targetsMode === 'any' ? 'any' : undefined,
+          // S91: the author's mark for a structure designed not to compose
+          composes: item.composes === false ? false : undefined,
           targets: tgts.length ? tgts : undefined });
       });
       set.groups.push(group);
@@ -1599,7 +1669,7 @@
     candidateRulesFor, slLeaf, slCategory, SL_CAT_NAME, SL_RULES, raisableSL, landingSitesSL, applyQRSL, splitTarget,
     // Lambda Calculator files (S91)
     isLC, parseIn, printIn, traceOf, treeIndexOf: indexOf, isVacuous, indexTypes, leafMeaning, candidateFC,
-    readType, typeAlphaEqual, conversionStep, LBD_MESSAGE };
+    readType, typeAlphaEqual, conversionStep, LBD_MESSAGE, compositionReach };
   if (typeof window !== 'undefined') window.LCFormat = LCFORMAT_API;
   if (typeof module !== 'undefined' && module.exports) module.exports = LCFORMAT_API;
 })();

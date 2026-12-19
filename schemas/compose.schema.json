@@ -388,6 +388,10 @@
           "deprecated": true,
           "description": "Deprecated alias — use targets (array)."
         },
+        "composes": {
+          "type": "boolean",
+          "description": "false marks a structure designed not to compose (S91): the app shows a red X where composition stops and counts the derivation done there, and the editor warns when the tree in fact composes. Leave it out for a tree that composes."
+        },
         "targetsMode": {
           "enum": [
             "all",
