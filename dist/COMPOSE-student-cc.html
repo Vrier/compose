@@ -2724,63 +2724,129 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
    =========================================================================== */
 .stage.focus-mode .prob-eyebrow { display: none; }
 .stage.focus-mode .prob-head { padding-bottom: 0; }
-.focus-shell { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: 4px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
-.focus-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.focus-path { display: flex; align-items: center; flex-wrap: wrap; min-width: 0; font-size: 17px; }
-.fp-step { min-width: 44px; height: 44px; padding: 0 8px; border: 0; background: none; color: var(--muted); font-style: italic; font-size: 17px; cursor: pointer; border-radius: 8px; }
-.fp-step:hover { color: var(--ink); background: var(--panel-2); }
-.fp-sep, .fp-gap { color: var(--faint-text); font-size: 15px; padding: 0 2px; }
-.fp-here { font-style: italic; font-weight: 700; padding: 0 8px; }
-.focus-whole { flex: none; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 10px 4px 6px; border: var(--bw) solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--ink-soft); font-size: 13px; cursor: pointer; }
-.mini-tree line { stroke: var(--faint); stroke-width: 1; }
-.mini-tree .mt-done { fill: var(--good); }
-.mini-tree .mt-ready { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
-.mini-tree .mt-wait { fill: var(--panel); stroke: var(--faint); stroke-width: 1.2; }
-.mini-tree .mt-leaf { fill: var(--faint); }
-.mini-tree .mt-ring { fill: none; stroke: var(--accent); stroke-width: 1.3; }
+.focus-shell { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: 0 12px 14px; display: flex; flex-direction: column; }
 
-.focus-body { flex: 1 0 auto; display: flex; flex-direction: column; padding-top: 6px; }
-/* centred while there is room, from the top once there is not (auto margins
-   collapse; justify-content: center would push the card over the path) */
-.focus-body > :first-child { margin-top: auto; }
-.focus-body > :last-child { margin-bottom: auto; }
-.focus-mother { align-self: center; width: min(100%, 300px); box-sizing: border-box; border: 2px solid var(--line); border-radius: 14px; background: var(--panel); padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 8px; }
-.focus-mother.fm-ready { border-color: var(--accent); background: var(--accent-soft); }
-.focus-mother.fm-done { border-color: var(--good); }
-.fm-head { display: flex; align-items: baseline; gap: 8px; }
-.fm-label { font-style: italic; font-weight: 700; font-size: 22px; }
-.fm-span { flex: 1; min-width: 0; font-size: 15px; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fm-status { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
-.fm-ready .fm-status { color: var(--accent-ink); font-weight: 600; }
-.fm-slot { min-height: 46px; display: flex; align-items: center; justify-content: center; border: 1.5px dashed var(--accent); border-radius: 9px; background: color-mix(in oklab, var(--panel) 60%, transparent); font-style: italic; font-size: 15px; color: var(--accent-ink); }
-.fm-wait { font-size: 14px; font-style: italic; color: var(--muted); line-height: 1.4; }
-.fm-meaning, .fc-meaning { font-size: 19px; line-height: 1.4; overflow-wrap: anywhere; }
-.fc-meaning { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; font-size: 17px; }
-.fm-meaning .fc-meaning { font-size: 19px; }
-.fc-meaning .ty { font-size: 14px; }
-.fc-rule { font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; color: var(--on-good, white); background: var(--good); border-radius: 5px; padding: 1px 6px; font-style: normal; }
-.fm-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.fm-act { min-height: 44px; font-size: 14px; }
+/* S94: the map strip (mobile.jsx TreeMap), kept in view while the stage scrolls */
+.ft-mapbar { position: sticky; top: 0; z-index: 4; padding: 4px 0 6px; background: var(--bg); }
+.tmap { position: relative; border: var(--bw) solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; }
+.tmap-hit { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; display: block; text-align: left; }
+.tmap-hit svg { position: absolute; left: 0; top: 0; display: block; }
+.tmap .tm-edge { stroke: var(--faint); stroke-width: 1; }
+.tmap .tm-edge.tm-route { stroke: var(--accent); stroke-width: 2.2; }
+.tmap .tm-node rect { fill: var(--panel); stroke: var(--faint); stroke-width: 1.1; }
+.tmap .tm-node text { font-family: inherit; font-size: 9.5px; font-style: italic; font-weight: 500; fill: var(--muted); }
+.tmap .tm-node.tm-done rect { fill: var(--panel); stroke: var(--good); stroke-width: 1.3; }
+.tmap .tm-node.tm-done text { fill: var(--ink); }
+.tmap .tm-node.tm-ready rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.7; }
+.tmap .tm-node.tm-ready text { fill: var(--accent-ink); font-weight: 700; }
+.tmap .tm-node.tm-focus rect { stroke-width: 2.4; }
+.tmap .tm-node.tm-stuck rect { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 1.7; }
+.tmap .tm-node.tm-stuck text { fill: var(--bad); font-weight: 700; }
+.tmap circle.tm-node.tm-stuck { fill: var(--bad); stroke: var(--bad); }
+.tmap circle.tm-node { fill: var(--panel); stroke: var(--faint); stroke-width: 1.2; }
+.tmap circle.tm-node.tm-done { fill: var(--good); stroke: var(--good); }
+.tmap circle.tm-node.tm-ready { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.6; }
+.tmap .tm-word { font-family: inherit; font-size: 9px; fill: var(--ink-soft); }
+.tmap .tm-leafdot { fill: var(--faint); }
+.tmap-frame { position: absolute; box-sizing: border-box; border: 1.5px solid var(--accent); border-radius: 9px; background: color-mix(in oklab, var(--accent) 9%, transparent); pointer-events: none; transition: left .25s ease, top .25s ease, width .25s ease, height .25s ease; }
+.tmap-expand { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; display: grid; place-items: center; border: var(--bw) solid var(--line); border-radius: 9px; background: var(--panel-2); color: var(--ink); cursor: pointer; z-index: 2; }
+.tmap-expand::after { content: ''; position: absolute; inset: -6px; }
+.tmap-hit:focus-visible, .tmap-expand:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 
-.focus-edges { display: block; width: min(100%, 360px); height: 30px; align-self: center; }
-.focus-edges line { stroke: var(--faint); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.focus-kids { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.focus-kids.fk-n1 { grid-template-columns: minmax(0, 220px); justify-content: center; }
-.focus-kids.fk-n3, .focus-kids.fk-n4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.fk-card { position: relative; min-height: 96px; box-sizing: border-box; text-align: left; font: inherit; color: var(--ink); background: var(--panel); border: var(--bw) solid var(--line); border-radius: 12px; padding: 10px 12px 10px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-button.fk-card { cursor: pointer; padding-right: 26px; }
-button.fk-card:hover { border-color: var(--accent); }
-.fk-card.fk-done { border-color: var(--good); }
-.fk-card.fk-ready { border: 2px solid var(--accent); background: var(--accent-soft); }
-.fk-card.fk-leaf { background: var(--panel-2); }
-.fk-card.fk-index { min-height: 0; align-items: center; justify-content: center; color: var(--muted); }
-.fk-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.fk-label { font-style: italic; font-weight: 700; font-size: 19px; }
-.fk-word { font-weight: 600; font-size: 17px; }
-.fk-span { font-size: 14px; color: var(--ink-soft); }
-.fk-status { font-size: 13px; color: var(--muted); font-style: italic; }
-.fk-status.fk-ready { color: var(--accent-ink); font-weight: 600; font-style: normal; }
-.fk-go { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); font-size: 20px; color: var(--faint-text); }
+/* S94: the focus view as a piece of the tree (mobile.jsx FocusStage). It
+   reuses the tree's .node-box, .node-meaning, .node-type-badge and
+   .node-rule-tag, at reading size. */
+.ft-tree { position: relative; display: flex; flex-direction: column; align-items: stretch; padding-top: 4px; width: 100%; }
+.ft-tree .node-box { padding: 6px 13px 5px; text-align: center; font: inherit; color: var(--ink); display: inline-flex; flex-direction: column; align-items: center; min-width: 52px; }
+.ft-tree .node-box .node-label { font-size: 18px; line-height: 1.15; }
+.ft-tree .node-box .node-span-label { font-size: 11.5px; max-width: 130px; color: var(--muted); }
+.ft-tree .node-box .node-word { font-size: 17px; line-height: 1.25; }
+.ft-tree .node-box.done .node-label, .ft-tree .node-box.done .node-span-label { color: var(--ink); }
+.ft-tree .node-meaning { font-size: 16px; margin-top: 5px; max-width: calc(100% - 6px); overflow-wrap: anywhere; text-align: center; }
+.ft-tree .node-type-badge { font-size: 12.5px; margin-top: 2px; }
+.ft-tree .node-meaning.pending { font-size: 13px; padding: 2px 9px; }
+.ft-tree .node-rule-tag { font-size: 10.5px; top: -11px; right: -10px; }
+.ft-tree .shift-dot { top: -10px; left: -10px; }
+.ft-focus { display: flex; flex-direction: column; align-items: center; position: relative; z-index: 1; }
+.ft-focus.has-up { margin-top: 44px; }
+.ft-focus:not(.has-up) { margin-top: 12px; } /* the root: room for its rule tag under the map */
+.ft-focus .node-box { min-width: 86px; padding: 8px 16px 7px; }
+.ft-focus .node-box .node-label { font-size: 21px; font-weight: 600; }
+.ft-focus .node-box .node-span-label { font-size: 12px; max-width: 170px; }
+.ft-focus .node-box.available { border-width: 2px; }
+
+/* above: the mother and the nearest sisters, faded and dashed */
+.ft-up { position: absolute; left: 0; right: 0; top: 4px; height: 92px; }
+.ft-up-lines { position: absolute; left: 0; top: 0; width: 100%; height: 62px; overflow: visible; }
+.ft-up-lines line { stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+.ft-at { position: absolute; transform: translateX(-50%); }
+.ft-ghost { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 28px; box-sizing: border-box; padding: 0 9px; border: 1.5px dashed var(--line); border-radius: 8px; background: var(--panel); color: var(--muted); font: inherit; font-size: 14px; font-style: italic; position: relative; white-space: nowrap; }
+button.ft-ghost { cursor: pointer; }
+button.ft-ghost::after { content: ''; position: absolute; inset: -8px -4px; }
+button.ft-ghost:hover { border-style: solid; color: var(--ink); }
+.ft-ghost.ftg-leaf { font-style: normal; font-weight: 600; color: var(--muted); background: var(--panel-2); border-style: dashed; }
+.ft-ghost.ftg-ready { border-color: var(--accent); color: var(--accent-ink); background: color-mix(in oklab, var(--accent-soft) 60%, var(--panel)); }
+.ft-ghost.ftg-done { border-color: color-mix(in oklab, var(--good) 70%, var(--line)); }
+.ft-ghost sub { font-size: .7em; }
+.ft-ghost.ftg-stuck { border-color: var(--bad); color: var(--bad); background: var(--bad-soft); }
+.ft-ghost.ftg-choose { border-color: var(--accent); color: var(--accent-ink); }
+.ft-tree .node-nocompose .nc-x { font-size: 40px; }
+
+/* below: the daughters in columns, each with its own daughters faded */
+.ft-fan { display: block; width: 100%; height: 30px; }
+.ft-fan line { stroke: var(--line); stroke-width: 1.75; vector-effect: non-scaling-stroke; }
+.ft-fan.ft-fan-ghost { height: 20px; margin-top: 4px; }
+.ft-fan.ft-fan-ghost line { stroke-width: 1.4; stroke-dasharray: 4 4; }
+.ft-kids { display: grid; column-gap: 8px; align-items: start; }
+.ft-col { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.ft-col.node-leaf .node-box { background: var(--panel-2); }
+.ft-grand { display: grid; width: 100%; justify-items: center; }
+.ft-grand-cell { display: flex; justify-content: center; min-width: 0; }
+.ft-grand .ft-ghost { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+/* the move: the piece slides in from the side the new node lies on */
+@keyframes ftFromBelow { from { transform: translateY(42px); opacity: .2; } to { transform: none; opacity: 1; } }
+@keyframes ftFromAbove { from { transform: translateY(-42px); opacity: .2; } to { transform: none; opacity: 1; } }
+@keyframes ftFromRight { from { transform: translateX(44px); opacity: .2; } to { transform: none; opacity: 1; } }
+@keyframes ftFromLeft { from { transform: translateX(-44px); opacity: .2; } to { transform: none; opacity: 1; } }
+.ft-tree.ft-enter-down { animation: ftFromBelow .26s ease-out; }
+.ft-tree.ft-enter-up { animation: ftFromAbove .26s ease-out; }
+.ft-tree.ft-enter-right { animation: ftFromRight .24s ease-out; }
+.ft-tree.ft-enter-left { animation: ftFromLeft .24s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .ft-tree.ft-enter-down, .ft-tree.ft-enter-up, .ft-tree.ft-enter-right, .ft-tree.ft-enter-left { animation: none; }
+  .tmap-frame { transition: none; }
+}
+
+/* a short screen: a lower strip and a tighter stage and dock */
+.tmap.tmap-compact .tm-node text { font-size: 8.5px; }
+.tmap.tmap-compact .tm-word { font-size: 8.5px; }
+.ft-tree.ft-compact .ft-fan { height: 20px; }
+.ft-tree.ft-compact .ft-fan.ft-fan-ghost { height: 16px; }
+.ft-tree.ft-compact .ft-focus .node-box { padding: 6px 14px 5px; }
+.ft-tree.ft-compact .ft-focus .node-box .node-label { font-size: 19px; }
+.ft-tree.ft-compact .node-meaning { font-size: 15px; margin-top: 4px; }
+@media (max-height: 760px) {
+  .stage.focus-mode .dock { gap: 8px; padding-top: 10px; padding-bottom: 10px; }
+  .stage.focus-mode .fpg-btn { width: 44px; height: 44px; }
+  .stage.focus-mode .rule-chooser .rule-card { min-height: 48px; padding: 6px 4px; }
+  .stage.focus-mode .rule-chooser .rule-card .rc-name { font-size: 11.5px; }
+  .stage.focus-mode .prob-head { padding-top: 8px; }
+}
+
+/* the node's own actions, in the dock */
+.focus-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.focus-act { min-height: 44px; font-size: 14px; }
+
+/* a short screen: the header's buttons fold into a menu */
+.app.is-mobile .prob-head-row.ph-folded { flex-wrap: nowrap; align-items: flex-start; }
+.app.is-mobile .prob-head-row.ph-folded .prob-title { flex: 1 1 auto; min-width: 0; }
+.ph-more { position: relative; flex: none; }
+.ph-more-btn { list-style: none; min-width: 44px; min-height: 36px; padding: 0 8px; display: grid; place-items: center; font-size: 20px; line-height: 1; cursor: pointer; }
+.ph-more-btn::after { content: ''; position: absolute; inset: -4px 0; }
+.ph-more-btn::-webkit-details-marker { display: none; }
+.ph-more-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 8px; min-width: 210px; background: var(--panel); border: var(--bw) solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+.ph-more-menu .btn-ghost { justify-content: flex-start; text-align: left; min-height: 44px; }
 
 .focus-back { position: absolute; left: 12px; top: 10px; z-index: 5; min-height: 40px; padding: 0 14px; border: var(--bw) solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: var(--shadow-sm); }
 
@@ -2840,11 +2906,8 @@ button.fk-card:hover { border-color: var(--accent); }
 .colx-item.nc .colx-gloss { color: color-mix(in oklab, var(--bad) 70%, var(--ink)); }
 .fe-tree-nc { color: var(--bad); font-weight: 600; font-size: 12.5px; }
 .fe-nc-field { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); cursor: pointer; }
-/* S91: the red X in the phone's focus view */
-.focus-mother.fm-nocompose { border-color: var(--bad); background: var(--bad-soft); }
-.fm-slot.fm-nocompose-slot { border-color: var(--bad); color: var(--bad); font-weight: 600; gap: 8px; }
-.fm-nocompose-slot .nc-x { font-size: 34px; line-height: 1; font-weight: 700; }
-.fk-card.fk-ready .fk-status.fk-ready, .fk-card .fk-status.fk-ready { color: var(--accent-ink); }
+/* S91: the red X in the phone's focus view: since S94 the focus view uses
+   the tree's own .node-box.no-compose and .node-nocompose (mobile.jsx) */
 
 
 
@@ -7894,53 +7957,172 @@ function Sheet({ title, side, onClose, children, footer, className }) {
     footer != null && /* @__PURE__ */ React.createElement("div", { className: "sheet-foot" }, footer)
   ));
 }
-function MiniTree({ layout, statusOf, focusId }) {
-  if (!layout || !layout.nodes || !layout.nodes.length) return null;
-  const W = 72, H = 34;
-  const xs = layout.nodes.map((n) => n.px), ys = layout.nodes.map((n) => n.py);
-  const minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs);
-  const minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
-  const spanX = Math.max(maxX - minX, 1), spanY = Math.max(maxY - minY, 1);
-  const s = Math.min((W - 12) / spanX, (H - 12) / spanY);
-  const ox = (W - spanX * s) / 2, oy = (H - spanY * s) / 2;
-  const at = {};
-  layout.nodes.forEach((n) => {
-    at[n.node.id] = [ox + (n.px - minX) * s, oy + (n.py - minY) * s];
+function treeMapGeometry(layout, W, compact) {
+  const nodes = layout.nodes;
+  const ys = Array.from(new Set(nodes.map((n) => n.py))).sort((a, b) => a - b);
+  const R = ys.length;
+  const row = {};
+  ys.forEach((y, i) => {
+    row[y] = i;
   });
-  return /* @__PURE__ */ React.createElement("svg", { className: "mini-tree", width: W, height: H, viewBox: "0 0 " + W + " " + H, "aria-hidden": "true", focusable: "false" }, layout.edges.map((e, i) => {
-    const a = at[e.parentId], b = at[e.childId];
-    return a && b ? /* @__PURE__ */ React.createElement("line", { key: i, x1: a[0], y1: a[1], x2: b[0], y2: b[1] }) : null;
-  }), layout.nodes.map(({ node }) => {
-    const p = at[node.id];
-    const st = statusOf(node);
-    return /* @__PURE__ */ React.createElement(React.Fragment, { key: node.id }, /* @__PURE__ */ React.createElement("circle", { className: "mt-" + st, cx: p[0], cy: p[1], r: node.id === focusId ? 3.6 : 2.6 }), node.id === focusId && /* @__PURE__ */ React.createElement("circle", { className: "mt-ring", cx: p[0], cy: p[1], r: 6 }));
-  }));
+  const xs = nodes.map((n) => n.px);
+  const minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs);
+  const padL = 18, padR = 46;
+  const span = Math.max(maxX - minX, 1);
+  const usable = Math.max(W - padL - padR, 60);
+  const sx = (x) => maxX === minX ? padL + usable / 2 : padL + (x - minX) / span * usable;
+  let minDx = Infinity, minLeafDx = Infinity;
+  const byRow = {};
+  nodes.forEach((n) => {
+    (byRow[row[n.py]] = byRow[row[n.py]] || []).push(n);
+  });
+  Object.keys(byRow).forEach((r) => {
+    const list = byRow[r].slice().sort((a, b) => a.px - b.px);
+    for (let i = 1; i < list.length; i++) {
+      const d = sx(list[i].px) - sx(list[i - 1].px);
+      minDx = Math.min(minDx, d);
+      const leafA = !list[i].node.children || !list[i].node.children.length;
+      const leafB = !list[i - 1].node.children || !list[i - 1].node.children.length;
+      if (leafA && leafB) minLeafDx = Math.min(minLeafDx, d);
+    }
+  });
+  const leafCount = nodes.filter((n) => !n.node.children || !n.node.children.length).length;
+  const HMAX = compact ? 108 : 136, boxH = compact ? 13 : 15, padT = compact ? 7 : 9, padB = compact ? 7 : 9;
+  const pitchMax = compact ? 16 : 19, pitchMin = compact ? 14 : 16.5;
+  const pitchLabels = R > 1 ? Math.min(pitchMax, (HMAX - padT - padB - boxH) / (R - 1)) : pitchMax;
+  let mode = pitchLabels >= pitchMin && minDx >= 27 ? "labels" : "dots";
+  const words = mode === "labels" && leafCount <= 8 && minLeafDx >= 34 && minDx >= 27;
+  const dotPitch = compact ? 10 : 13;
+  const pitch = mode === "labels" ? pitchLabels : R > 1 ? Math.min(dotPitch, (HMAX - padT - padB - 8) / (R - 1)) : dotPitch;
+  const top = mode === "labels" ? padT + boxH / 2 : padT + 4;
+  const H = Math.round(top + (R - 1) * pitch + (mode === "labels" ? boxH / 2 : 4) + padB);
+  const pos = {};
+  nodes.forEach((n) => {
+    const leaf = !n.node.children || !n.node.children.length;
+    const label = leaf ? "" : String(n.node.label || "\u2022");
+    const bw = mode === "labels" ? leaf ? words ? 40 : 6 : Math.max(24, 8 + 6.4 * Array.from(label).length) : 8;
+    const bh = mode === "labels" ? leaf ? words ? 11 : 6 : boxH : 8;
+    pos[n.node.id] = { x: sx(n.px), y: top + row[n.py] * pitch, leaf, label, bw: compact && !leaf && mode === "labels" ? bw - 2 : bw, bh, node: n.node };
+  });
+  return { pos, H, mode, words };
+}
+function TreeMap({ layout, statusOf, focusId, routeIds, frameIds, onPick, onExpand, focusName, compact }) {
+  const boxRef = React.useRef(null);
+  const [W, setW] = React.useState(358);
+  React.useLayoutEffect(() => {
+    const el = boxRef.current;
+    if (!el) return void 0;
+    const measure = () => {
+      const w = el.clientWidth;
+      if (w) setW((old) => Math.abs(old - w) > 1 ? w : old);
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return void 0;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const g = React.useMemo(() => layout && layout.nodes && layout.nodes.length ? treeMapGeometry(layout, W, compact) : null, [layout, W, compact]);
+  if (!g) return null;
+  const route = new Set(routeIds || []);
+  const parentOf = {};
+  layout.edges.forEach((e) => {
+    if (e.parentId && e.childId) parentOf[e.childId] = e.parentId;
+  });
+  const wordOf = (node) => {
+    const w = String(node.word || "");
+    const tr = w.match(/^t_?(\d+)$/i);
+    const t = tr ? "t" + tr[1] : w.replace(/_/g, " ");
+    return Array.from(t).length > 9 ? Array.from(t).slice(0, 8).join("") + "\u2026" : t;
+  };
+  let fx0 = Infinity, fy0 = Infinity, fx1 = -Infinity, fy1 = -Infinity;
+  (frameIds || []).forEach((id) => {
+    const p = g.pos[id];
+    if (!p) return;
+    fx0 = Math.min(fx0, p.x - p.bw / 2);
+    fx1 = Math.max(fx1, p.x + p.bw / 2);
+    fy0 = Math.min(fy0, p.y - p.bh / 2);
+    fy1 = Math.max(fy1, p.y + p.bh / 2);
+  });
+  const frame = isFinite(fx0) ? { left: fx0 - 6, top: fy0 - 5, width: fx1 - fx0 + 12, height: fy1 - fy0 + 10 } : null;
+  function pick(e) {
+    if (e.detail === 0) {
+      onExpand();
+      return;
+    }
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    let best = null, bestD = Infinity;
+    Object.keys(g.pos).forEach((id) => {
+      const p = g.pos[id];
+      const d = Math.hypot(p.x - x, (p.y - y) * 1.4);
+      if (d < bestD) {
+        bestD = d;
+        best = id;
+      }
+    });
+    if (!best) return;
+    const target = g.pos[best].leaf ? parentOf[best] : best;
+    if (target) onPick(target);
+  }
+  return /* @__PURE__ */ React.createElement("div", { className: "tmap tmap-" + g.mode + (compact ? " tmap-compact" : ""), ref: boxRef, style: { height: g.H } }, /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      className: "tmap-hit",
+      onClick: pick,
+      "aria-label": "Map of the tree, with " + focusName + " marked. Tap a node to go to it; Enter opens the whole tree."
+    },
+    /* @__PURE__ */ React.createElement("svg", { width: W, height: g.H, "aria-hidden": "true", focusable: "false" }, layout.edges.map((e, i) => {
+      const a = g.pos[e.parentId], b = g.pos[e.childId];
+      if (!a || !b) return null;
+      const on = route.has(e.childId) && route.has(e.parentId);
+      return /* @__PURE__ */ React.createElement(
+        "line",
+        {
+          key: i,
+          className: on ? "tm-edge tm-route" : "tm-edge",
+          x1: a.x,
+          y1: a.y + a.bh / 2,
+          x2: b.x,
+          y2: b.y - b.bh / 2
+        }
+      );
+    }), Object.keys(g.pos).map((id) => {
+      const p = g.pos[id];
+      const st = statusOf(p.node);
+      const cls = "tm-node tm-" + st + (id === focusId ? " tm-focus" : "");
+      if (p.leaf) {
+        return g.words ? /* @__PURE__ */ React.createElement("text", { key: id, className: "tm-word", x: p.x, y: p.y + 3.5, textAnchor: "middle" }, wordOf(p.node)) : /* @__PURE__ */ React.createElement("circle", { key: id, className: "tm-leafdot", cx: p.x, cy: p.y, r: g.mode === "labels" ? 2.2 : 2 });
+      }
+      if (g.mode === "dots") return /* @__PURE__ */ React.createElement("circle", { key: id, className: cls, cx: p.x, cy: p.y, r: id === focusId ? 4.6 : 3.6 });
+      return /* @__PURE__ */ React.createElement("g", { key: id, className: cls }, /* @__PURE__ */ React.createElement("rect", { x: p.x - p.bw / 2, y: p.y - p.bh / 2, width: p.bw, height: p.bh, rx: "3.5" }), /* @__PURE__ */ React.createElement("text", { x: p.x, y: p.y + (compact ? 3 : 3.4), textAnchor: "middle" }, p.label));
+    })),
+    frame && /* @__PURE__ */ React.createElement("span", { className: "tmap-frame", "aria-hidden": "true", style: frame })
+  ), /* @__PURE__ */ React.createElement("button", { type: "button", className: "tmap-expand", onClick: onExpand, "aria-label": "Open the whole tree", title: "Whole tree" }, /* @__PURE__ */ React.createElement("svg", { width: "18", height: "18", viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("path", { d: "M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" }))));
 }
 function FocusStage({
   self,
-  path,
+  mother,
   daughters,
   layout,
   statusOf,
+  routeIds,
   onGo,
   onWhole,
   onShift,
-  onReset,
-  canRaise,
-  onRaise,
   onSwipe,
   onKeyNav,
-  showLeaves
+  showLeaves,
+  highlightReady,
+  moveDir,
+  location,
+  compact
 }) {
   const swipe = React.useRef(null);
   const suppressClick = React.useRef(false);
   const n = self.node;
-  const word = (d) => d.trace ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("i", null, "t"), /* @__PURE__ */ React.createElement("sub", null, d.trace)) : d.label;
-  const meaning = (m) => m ? /* @__PURE__ */ React.createElement("span", { className: "fc-meaning" }, /* @__PURE__ */ React.createElement(Notation, { ast: m.term }), /* @__PURE__ */ React.createElement(TypeBadge, { type: m.type })) : null;
-  const ruleTag = (m) => m && m.rule && m.rule !== "lex" ? /* @__PURE__ */ React.createElement("span", { className: "fc-rule" }, m.rule) : null;
-  const crumbs = path.length > 2 ? [path[0], null].concat(path.slice(-1)) : path;
   const kids = daughters.filter((d) => !d.marker);
-  const statusText = self.stuck ? "does not compose" : self.status === "done" ? "composed" : self.status === "ready" ? "ready" : "waiting";
   function onPointerDown(e) {
     if (e.pointerType === "mouse") return;
     swipe.current = { x: e.clientX, y: e.clientY };
@@ -7957,6 +8139,55 @@ function FocusStage({
       }, 350);
       onSwipe(dx < 0 ? 1 : -1);
     }
+  }
+  const word = (d) => d.trace ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("i", null, "t"), /* @__PURE__ */ React.createElement("sub", null, d.trace)) : d.index ? d.index : /* @__PURE__ */ React.createElement(Notation, { src: d.label });
+  const chip = (d) => {
+    if (d.index) return null;
+    if (d.stuck) return /* @__PURE__ */ React.createElement("span", { className: "node-nocompose", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("span", { className: "nc-x" }, "\u2715"), /* @__PURE__ */ React.createElement("span", { className: "nc-text" }, "This does not compose"));
+    if (d.altLeaf && !d.m) return /* @__PURE__ */ React.createElement("span", { className: "node-meaning pending is-ready" }, "choose an entry");
+    if (d.m && (!d.leaf || showLeaves)) {
+      return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "node-meaning" }, /* @__PURE__ */ React.createElement(Notation, { ast: d.m.term })), /* @__PURE__ */ React.createElement("span", { className: "node-type-badge" }, /* @__PURE__ */ React.createElement(TypeBadge, { type: d.m.type })));
+    }
+    if (!d.leaf && !d.m) return /* @__PURE__ */ React.createElement("span", { className: "node-meaning pending" + (d.status === "ready" ? " is-ready" : "") }, d.status === "ready" ? "ready" : "awaiting children");
+    return null;
+  };
+  const boxClass = (d, extra) => {
+    const c = ["node-box"];
+    if (d.status === "ready" && !d.stuck) c.push("available");
+    if (d.stuck) c.push("no-compose");
+    if (d.altLeaf && !d.m) c.push("available");
+    if (d.m && !d.leaf) c.push("done");
+    if (d.leaf && (d.shiftable || d.m && d.m.shifted)) c.push(d.m && d.m.shifted ? "shifted" : "shiftable");
+    if (extra) c.push(extra);
+    return c.join(" ");
+  };
+  const boxInner = (d) => /* @__PURE__ */ React.createElement(React.Fragment, null, d.m && !d.m.shifted && !d.leaf && d.m.rule && d.m.rule !== "lex" && /* @__PURE__ */ React.createElement("span", { className: "node-rule-tag" }, d.m.rule), d.m && d.m.shifted && /* @__PURE__ */ React.createElement("span", { className: "node-rule-tag shift-tag" }, d.m.rule), d.leaf ? /* @__PURE__ */ React.createElement("span", { className: "node-word" + (d.index ? " node-index" : "") }, word(d)) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "node-label" }, d.label), /* @__PURE__ */ React.createElement("span", { className: "node-span-label" }, d.span)));
+  const ghost = (g, extraClass) => {
+    const face = g.leaf ? g.trace ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("i", null, "t"), /* @__PURE__ */ React.createElement("sub", null, g.trace)) : g.index || g.label : g.label;
+    const cls = "ft-ghost ftg-" + g.status + (g.leaf ? " ftg-leaf" : "") + (extraClass ? " " + extraClass : "");
+    if (g.leaf) return /* @__PURE__ */ React.createElement("span", { key: g.id, className: cls, "aria-hidden": "true" }, face);
+    return /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        key: g.id,
+        type: "button",
+        className: cls,
+        onClick: () => onGo(g.id),
+        "aria-label": "Go to " + g.label + (g.span ? ", " + g.span : "") + (g.status === "ready" ? ", ready" : g.status === "done" ? ", composed" : "")
+      },
+      face
+    );
+  };
+  let up = null;
+  if (mother) {
+    const sibs = mother.kids.filter((k) => !k.marker);
+    const at = sibs.findIndex((k) => k.isFocus);
+    const leftSis = at > 0 ? sibs[at - 1] : null;
+    const rightSis = at > -1 && at < sibs.length - 1 ? sibs[at + 1] : null;
+    const LX = 13, RX = 87, FX = 50;
+    const xs = [FX].concat(leftSis ? [LX] : [], rightSis ? [RX] : []);
+    const MX = xs.reduce((a, b) => a + b, 0) / xs.length;
+    up = /* @__PURE__ */ React.createElement("div", { className: "ft-up", "aria-label": "Above this node", role: "group" }, /* @__PURE__ */ React.createElement("svg", { className: "ft-up-lines", viewBox: "0 0 100 62", preserveAspectRatio: "none", "aria-hidden": "true", focusable: "false" }, /* @__PURE__ */ React.createElement("line", { x1: MX, y1: "28", x2: FX, y2: "46" }), leftSis && /* @__PURE__ */ React.createElement("line", { x1: MX, y1: "28", x2: LX, y2: "62" }), rightSis && /* @__PURE__ */ React.createElement("line", { x1: MX, y1: "28", x2: RX, y2: "62" })), /* @__PURE__ */ React.createElement("span", { className: "ft-at", style: { left: MX + "%", top: 0 } }, ghost(mother, "ft-mother")), leftSis && /* @__PURE__ */ React.createElement("span", { className: "ft-at", style: { left: LX + "%", top: 62 } }, ghost(leftSis, "ft-sister")), rightSis && /* @__PURE__ */ React.createElement("span", { className: "ft-at", style: { left: RX + "%", top: 62 } }, ghost(rightSis, "ft-sister")));
   }
   return /* @__PURE__ */ React.createElement(
     "div",
@@ -7975,24 +8206,43 @@ function FocusStage({
       },
       onKeyDown: onKeyNav
     },
-    /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, "Focus view: one node and its daughters. N goes to the next node ready to compose, Shift and N to the previous one, U to the mother."),
-    /* @__PURE__ */ React.createElement("div", { className: "focus-top" }, /* @__PURE__ */ React.createElement("nav", { className: "focus-path", "aria-label": "Path to this node" }, crumbs.map((p, i) => p ? /* @__PURE__ */ React.createElement(React.Fragment, { key: p.id }, /* @__PURE__ */ React.createElement(
-      "button",
+    /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, "Focus view: one node and its daughters, with the map of the tree above. N goes to the next node ready to compose, Shift and N to the previous one, U to the mother."),
+    /* @__PURE__ */ React.createElement("div", { className: "ft-mapbar" }, /* @__PURE__ */ React.createElement(
+      TreeMap,
       {
-        className: "fp-step",
-        onClick: () => onGo(p.id),
-        "aria-label": "Go up to " + (p.label || "node") + (p.span ? ", " + p.span : "")
+        layout,
+        statusOf,
+        focusId: n.id,
+        routeIds,
+        frameIds: [n.id].concat(kids.map((d) => d.node.id)),
+        onPick: onGo,
+        onExpand: onWhole,
+        focusName: (self.label || "the node") + (self.span ? ", " + self.span : ""),
+        compact
+      }
+    )),
+    /* @__PURE__ */ React.createElement(
+      "div",
+      {
+        key: n.id,
+        className: "ft-tree tree-wrap" + (highlightReady ? " hl-ready" : "") + (compact ? " ft-compact" : "") + " ft-enter-" + (moveDir || "none"),
+        "data-focus-label": self.label,
+        "data-focus-span": self.span
       },
-      p.label || "\u2022"
-    ), /* @__PURE__ */ React.createElement("span", { className: "fp-sep", "aria-hidden": "true" }, "\u203A")) : /* @__PURE__ */ React.createElement(React.Fragment, { key: "gap" + i }, /* @__PURE__ */ React.createElement("span", { className: "fp-gap", "aria-hidden": "true" }, "\u2026"), /* @__PURE__ */ React.createElement("span", { className: "fp-sep", "aria-hidden": "true" }, "\u203A"))), /* @__PURE__ */ React.createElement("span", { className: "fp-here", "aria-current": "location" }, n.label || "\u2022")), /* @__PURE__ */ React.createElement("button", { className: "focus-whole", onClick: onWhole }, /* @__PURE__ */ React.createElement(MiniTree, { layout, statusOf, focusId: n.id }), /* @__PURE__ */ React.createElement("span", null, "Whole tree"))),
-    /* @__PURE__ */ React.createElement("div", { className: "focus-body" }, /* @__PURE__ */ React.createElement("section", { className: "focus-mother fm-" + self.status + (self.stuck ? " fm-nocompose" : ""), "aria-labelledby": "focus-mother-head" }, /* @__PURE__ */ React.createElement("div", { className: "fm-head", id: "focus-mother-head" }, /* @__PURE__ */ React.createElement("span", { className: "fm-label" }, n.label || "\u2022"), /* @__PURE__ */ React.createElement("span", { className: "fm-span" }, self.span), /* @__PURE__ */ React.createElement("span", { className: "fm-status" }, ruleTag(self.m), /* @__PURE__ */ React.createElement("span", null, statusText))), self.m ? /* @__PURE__ */ React.createElement("div", { className: "fm-meaning" }, meaning(self.m)) : self.stuck ? /* @__PURE__ */ React.createElement("div", { className: "fm-slot fm-nocompose-slot" }, /* @__PURE__ */ React.createElement("span", { className: "nc-x", "aria-hidden": "true" }, "\u2715"), /* @__PURE__ */ React.createElement("span", null, "This does not compose")) : self.status === "ready" ? /* @__PURE__ */ React.createElement("div", { className: "fm-slot" }, "its meaning goes here") : kids.some((d) => d.altLeaf && !d.m) ? /* @__PURE__ */ React.createElement("div", { className: "fm-wait" }, "Choose an entry for ", kids.filter((d) => d.altLeaf && !d.m).map((d) => d.label).join(" and "), ": tap the word below.") : /* @__PURE__ */ React.createElement("div", { className: "fm-wait" }, "Waiting for ", self.waitingFor.join(" and ") || "its daughters", ". Tap a daughter to go to it."), (self.m || canRaise) && /* @__PURE__ */ React.createElement("div", { className: "fm-actions" }, self.m && self.shiftable && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost fm-act", onClick: () => onShift(n) }, "\u21C5 Type-shift"), self.m && self.m.shifted && !self.shiftable && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost fm-act", onClick: () => onShift(n) }, "Undo shift"), canRaise && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost fm-act", onClick: onRaise }, "\u2912 Raise"), self.m && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost fm-act", onClick: () => onReset(n) }, "\u21BA Reset this node"))), kids.length > 0 && /* @__PURE__ */ React.createElement("svg", { className: "focus-edges", viewBox: "0 0 100 20", preserveAspectRatio: "none", "aria-hidden": "true", focusable: "false" }, kids.map((d, i) => /* @__PURE__ */ React.createElement("line", { key: d.node.id, x1: "50", y1: "0", x2: (i + 0.5) * 100 / kids.length, y2: "20" }))), /* @__PURE__ */ React.createElement("div", { className: "focus-kids fk-n" + Math.min(kids.length, 4) }, kids.map((d) => {
-      const body = /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "fk-head" }, /* @__PURE__ */ React.createElement("span", { className: d.leaf ? "fk-word" : "fk-label" }, d.index ? "index " + d.index : word(d)), ruleTag(d.m)), !d.leaf && /* @__PURE__ */ React.createElement("span", { className: "fk-span" }, d.span), d.m && (!d.leaf || showLeaves) && meaning(d.m), !d.m && !d.leaf && /* @__PURE__ */ React.createElement("span", { className: "fk-status fk-" + d.status }, d.stuck ? "does not compose" : d.status === "ready" ? "ready" : "waiting"), !d.m && d.altLeaf && /* @__PURE__ */ React.createElement("span", { className: "fk-status fk-ready" }, "choose an entry"), !d.leaf && /* @__PURE__ */ React.createElement("span", { className: "fk-go", "aria-hidden": "true" }, "\u203A"), d.leaf && (d.shiftable || d.m && d.m.shifted) && /* @__PURE__ */ React.createElement("span", { className: "fk-go", "aria-hidden": "true" }, "\u21C5"));
-      const cls = "fk-card fk-" + d.status + (d.leaf ? " fk-leaf" : "") + (d.index ? " fk-index" : "");
-      if (!d.leaf) return /* @__PURE__ */ React.createElement("button", { key: d.node.id, className: cls, onClick: () => onGo(d.node.id), "aria-label": "Go to " + d.a11y }, body);
-      if (d.altLeaf) return /* @__PURE__ */ React.createElement("button", { key: d.node.id, className: cls, onClick: () => onShift(d.node), "aria-label": d.a11y + ". Choose an entry" }, body);
-      if (d.shiftable || d.m && d.m.shifted) return /* @__PURE__ */ React.createElement("button", { key: d.node.id, className: cls, onClick: () => onShift(d.node), "aria-label": d.a11y + (d.shiftable ? ". Choose a type-shift" : ". Undo the type-shift") }, body);
-      return /* @__PURE__ */ React.createElement("div", { key: d.node.id, className: cls, role: "group", "aria-label": d.a11y }, body);
-    })))
+      /* @__PURE__ */ React.createElement("p", { className: "sr-only", "aria-live": "polite" }, location),
+      up,
+      /* @__PURE__ */ React.createElement("div", { className: "ft-focus" + (mother ? " has-up" : ""), role: "group", "aria-label": self.a11y }, /* @__PURE__ */ React.createElement("div", { className: "node-box-wrap" }, /* @__PURE__ */ React.createElement("div", { className: boxClass(self, "ft-focus-box") }, boxInner(self))), chip(self)),
+      kids.length > 0 && /* @__PURE__ */ React.createElement("svg", { className: "ft-fan", viewBox: "0 0 100 30", preserveAspectRatio: "none", "aria-hidden": "true", focusable: "false" }, kids.map((d, i) => /* @__PURE__ */ React.createElement("line", { key: d.node.id, x1: "50", y1: "0", x2: (i + 0.5) * 100 / kids.length, y2: "30" }))),
+      /* @__PURE__ */ React.createElement("div", { className: "ft-kids", style: { gridTemplateColumns: "repeat(" + Math.max(kids.length, 1) + ", minmax(0, 1fr))" } }, kids.map((d) => {
+        const grand = (d.kids || []).filter((g) => !g.marker);
+        let box;
+        if (!d.leaf) box = /* @__PURE__ */ React.createElement("button", { type: "button", className: boxClass(d), onClick: () => onGo(d.node.id), "aria-label": "Go to " + d.a11y }, boxInner(d));
+        else if (d.altLeaf) box = /* @__PURE__ */ React.createElement("button", { type: "button", className: boxClass(d), onClick: () => onShift(d.node), "aria-label": d.a11y }, boxInner(d));
+        else if (d.shiftable || d.m && d.m.shifted) box = /* @__PURE__ */ React.createElement("button", { type: "button", className: boxClass(d), onClick: () => onShift(d.node), "aria-label": d.a11y + (d.shiftable ? ". Choose a type-shift" : ". Undo the type-shift") }, boxInner(d), d.shiftable && /* @__PURE__ */ React.createElement("span", { className: "shift-dot", "aria-hidden": "true" }, "\u21C5"));
+        else box = /* @__PURE__ */ React.createElement("div", { className: boxClass(d), role: "group", "aria-label": d.a11y }, boxInner(d));
+        return /* @__PURE__ */ React.createElement("div", { key: d.node.id, className: "ft-col" + (d.leaf ? " node-leaf" : "") }, /* @__PURE__ */ React.createElement("div", { className: "node-box-wrap" }, box), chip(d), grand.length > 0 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("svg", { className: "ft-fan ft-fan-ghost", viewBox: "0 0 100 22", preserveAspectRatio: "none", "aria-hidden": "true", focusable: "false" }, grand.map((g, i) => /* @__PURE__ */ React.createElement("line", { key: g.id, x1: "50", y1: "0", x2: (i + 0.5) * 100 / grand.length, y2: "22" }))), /* @__PURE__ */ React.createElement("div", { className: "ft-grand", style: { gridTemplateColumns: "repeat(" + grand.length + ", minmax(0, 1fr))" } }, grand.map((g) => /* @__PURE__ */ React.createElement("span", { key: g.id, className: "ft-grand-cell" }, ghost(g))))));
+      }))
+    )
   );
 }
 function FocusPager({ title, sub, onPrev, onNext, disabled }) {
@@ -8190,7 +8440,7 @@ function TileTray({ tiles, value, onChange, fieldRef, touch }) {
     apply(T.deleteBack(value, s, en), e.detail !== 0);
   }), touch && key(keyboard ? "Hide the keyboard" : "Type with the keyboard", "\u2328", toggleKeyboard, { "aria-pressed": keyboard, className: "tile-key" + (keyboard ? " on" : "") })), drag && /* @__PURE__ */ React.createElement("div", { className: "tile-ghost tile", style: { left: drag.x, top: drag.y }, "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("span", { className: "lx", dangerouslySetInnerHTML: { __html: tileFaceHTML(drag.tile) } })), drag && drag.hit && /* @__PURE__ */ React.createElement("div", { className: "tile-drop", style: { left: drag.hit.left, top: drag.hit.top, height: drag.hit.height }, "aria-hidden": "true" }));
 }
-Object.assign(window, { MiniTree, FocusStage, FocusPager, TileTray, isCoarsePointer });
+Object.assign(window, { TreeMap, FocusStage, FocusPager, TileTray, isCoarsePointer });
 
 </script>
 <script>
@@ -8743,7 +8993,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         setVal("");
         setRejected({});
       }
-    } else if (selected && (selected.mode === "compose" || selected.node.id === focusNode.id)) {
+    } else if (selected && selected.mode === "compose") {
       setSelected(null);
       setChosen(null);
     }
@@ -8766,14 +9016,89 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       index: leaf && tok.index ? tok.index : null,
       trace: leaf && tok.trace && !tok.pronoun ? tok.trace : null,
       marker: leaf && isMarkerLeaf(n),
-      status: m ? "done" : avail ? "ready" : leaf ? "leaf" : "wait",
+      status: m ? "done" : avail || !leaf && needsChoiceBelow(n) ? "ready" : leaf ? "leaf" : "wait",
       label: leaf ? String(n.word || "") : n.label || "\u2022",
       span: leaf ? "" : spanOf(n, 5),
-      a11y: nodeA11yLabel(n, m, leaf, avail, shiftable, tok),
-      waitingFor: leaf ? [] : realChildren(n).filter((c) => !getMeaning(c)).map((c) => c.label || c.word || "\u2022")
+      a11y: nodeA11yLabel(n, m, leaf, avail, shiftable, tok) + (!leaf && stuckHere(n) ? ". This does not compose" : "") + (leaf && needsEntry(n) && !m ? ". Choose an entry" : ""),
+      waitingFor: leaf ? [] : realChildren(n).filter((c) => !getMeaning(c)).map((c) => c.label || c.word || "\u2022"),
+      kids: leaf ? [] : n.children.map(ghostInfo)
     };
   }
-  const focusStatusOf = (n) => isBranchingNode(n) ? getMeaning(n) ? "done" : isAvailable(n) ? "ready" : "wait" : "leaf";
+  const focusStatusOf = (n) => isBranchingNode(n) ? getMeaning(n) ? "done" : stuckHere(n) ? "stuck" : isAvailable(n) || needsChoiceBelow(n) ? "ready" : "wait" : needsEntry(n) && !getMeaning(n) ? "choose" : "leaf";
+  function ghostInfo(n) {
+    const leaf = !n.children || !n.children.length;
+    const tok = leafToken(n.word || "", set);
+    return {
+      id: n.id,
+      leaf,
+      status: focusStatusOf(n),
+      label: leaf ? String(n.word || "").replace(/_/g, " ") : n.label || "\u2022",
+      span: leaf ? "" : spanOf(n, 4),
+      trace: leaf && tok.trace && !tok.pronoun ? tok.trace : null,
+      index: leaf && tok.index ? tok.index : null,
+      marker: leaf && isMarkerLeaf(n)
+    };
+  }
+  const focusMother = (() => {
+    const pid = focusNode && treeNav.parent[focusNode.id];
+    const pn = pid && treeNav.byId[pid];
+    if (!pn) return null;
+    return Object.assign(ghostInfo(pn), { kids: pn.children.map((c) => Object.assign(ghostInfo(c), { isFocus: c.id === focusNode.id })) });
+  })();
+  const focusRoute = (() => {
+    const out = [];
+    let p = focusNode && focusNode.id;
+    while (p) {
+      out.unshift(p);
+      p = treeNav.parent[p];
+    }
+    return out;
+  })();
+  const prevFocusRef = useRef(null);
+  const focusMoveDir = React.useMemo(() => {
+    const prev = prevFocusRef.current, cur = focusNode && focusNode.id;
+    prevFocusRef.current = cur;
+    if (!prev || !cur || prev === cur || !treeNav.byId[prev]) return "none";
+    const above = (a, b) => {
+      let p = treeNav.parent[b];
+      while (p) {
+        if (p === a) return true;
+        p = treeNav.parent[p];
+      }
+      return false;
+    };
+    if (above(prev, cur)) return "down";
+    if (above(cur, prev)) return "up";
+    return treeNav.order.indexOf(cur) > treeNav.order.indexOf(prev) ? "right" : "left";
+  }, [focusNode && focusNode.id]);
+  const focusLocation = (() => {
+    if (!focusNode) return "";
+    const names = focusRoute.slice(0, -1).reverse().map((id) => treeNav.byId[id].label || "node");
+    const here = (focusNode.label || "node") + ", " + spanOf(focusNode, 6);
+    return "Now at " + here + (names.length ? ", inside " + names.join(" inside ") : ", the root") + ".";
+  })();
+  const [shortScreen, setShortScreen] = useState(() => {
+    try {
+      return window.matchMedia("(max-height: 760px)").matches;
+    } catch (e) {
+      return false;
+    }
+  });
+  useEffect(() => {
+    let mq;
+    try {
+      mq = window.matchMedia("(max-height: 760px)");
+    } catch (e) {
+      return void 0;
+    }
+    const on = () => setShortScreen(mq.matches);
+    if (mq.addEventListener) mq.addEventListener("change", on);
+    else if (mq.addListener) mq.addListener(on);
+    return () => {
+      if (mq.removeEventListener) mq.removeEventListener("change", on);
+      else if (mq.removeListener) mq.removeListener(on);
+    };
+  }, []);
   function focusKeys(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const tag = e.target && e.target.tagName;
@@ -9379,37 +9704,43 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   ]);
   const availCount = layout.nodes.filter(({ node }) => isAvailable(node)).length;
   const sentence = problem.gloss || treeGloss(root);
-  return /* @__PURE__ */ React.createElement("div", { className: "stage" + (phone ? " phone-stage" : "") + (focusMode ? " focus-mode" : "") + (stuckNode ? " stage-no-compose" : "") }, /* @__PURE__ */ React.createElement("div", { className: "prob-head" }, /* @__PURE__ */ React.createElement("div", { className: "prob-eyebrow" }, /* @__PURE__ */ React.createElement("span", null, "Derivation")), /* @__PURE__ */ React.createElement("div", { className: "prob-head-row" }, /* @__PURE__ */ React.createElement("h2", { className: "prob-title" }, sentence ? /* @__PURE__ */ React.createElement(React.Fragment, null, '"', sentence, '"') : /* @__PURE__ */ React.createElement("span", { className: "q" }, "Compute the meaning")), problem.targets && problem.targets.length >= 1 && !LC_ASSESSMENT && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost tc-toggle" + (showTC ? " on" : ""), title: showTC ? "Hide target truth conditions" : "Show target truth conditions", onClick: () => setShowTC((v) => !v) }, "\u{1F441} Truth conditions"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost reset-deriv-btn", title: "Reset this derivation", onClick: () => {
-    if (hasScopes) {
-      setScopeFb(null);
-    } else {
-      setSingleFb(null);
-    }
-    if (onResetExercise) onResetExercise();
-    else onSetMeanings({});
-    setSelected(null);
-    setFb(null);
-    setFocusId(null);
-  } }, "\u21BA Reset"), (teacherMode || allDone && !LC_ASSESSMENT) && solution[root.id] && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost latex-btn", title: "Copy this derivation as LaTeX (forest) \u2014 paste into a handout or paper", onClick: copyLaTeX }, latexCopied ? "\u2713 Copied" : "\u2398 Copy LaTeX"), hintList && /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      className: "btn-ghost hint-btn",
-      title: "Reveal the next hint",
-      disabled: hintStage > hintList.length || hintStage === hintList.length && LC_ASSESSMENT,
-      onClick: () => {
-        if (hintStage < hintList.length) {
-          setLive("Hint " + (hintStage + 1) + " of " + hintList.length + ". " + hintList[hintStage]);
-          setHintStage(hintStage + 1);
-        } else {
-          revealSolution();
-          setHintStage(hintStage + 1);
-          setLive("The worked solution is now filled in.");
-        }
+  return /* @__PURE__ */ React.createElement("div", { className: "stage" + (phone ? " phone-stage" : "") + (focusMode ? " focus-mode" : "") + (stuckNode ? " stage-no-compose" : "") }, /* @__PURE__ */ React.createElement("div", { className: "prob-head" }, /* @__PURE__ */ React.createElement("div", { className: "prob-eyebrow" }, /* @__PURE__ */ React.createElement("span", null, "Derivation")), /* @__PURE__ */ React.createElement("div", { className: "prob-head-row" + (focusMode && shortScreen ? " ph-folded" : "") }, /* @__PURE__ */ React.createElement("h2", { className: "prob-title" }, sentence ? /* @__PURE__ */ React.createElement(React.Fragment, null, '"', sentence, '"') : /* @__PURE__ */ React.createElement("span", { className: "q" }, "Compute the meaning")), (() => {
+    const headActions = /* @__PURE__ */ React.createElement(React.Fragment, null, problem.targets && problem.targets.length >= 1 && !LC_ASSESSMENT && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost tc-toggle" + (showTC ? " on" : ""), title: showTC ? "Hide target truth conditions" : "Show target truth conditions", onClick: () => setShowTC((v) => !v) }, "\u{1F441} Truth conditions"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost reset-deriv-btn", title: "Reset this derivation", onClick: () => {
+      if (hasScopes) {
+        setScopeFb(null);
+      } else {
+        setSingleFb(null);
       }
-    },
-    "\u{1F4A1} ",
-    hintStage < hintList.length ? "Hint (" + (hintStage + 1) + "/" + hintList.length + ")" : hintStage === hintList.length ? "Show answer" : "Answer shown"
-  ), teacherMode && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost reveal-soln-btn", title: "Fill in the full worked solution (teacher answer key)", onClick: revealSolution }, "\u{1F511} Reveal solution"), slotHistory.length > 0 && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost reset-deriv-btn", title: "Undo the last Quantifier Raising \u2014 restores the tree and the compositions you had before raising", onClick: undoQR }, "\u21B6 Undo raise")), hintList && hintStage > 0 && /* @__PURE__ */ React.createElement("div", { className: "hint-list" }, hintList.slice(0, Math.min(hintStage, hintList.length)).map((h, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "feedback info hint-item" }, /* @__PURE__ */ React.createElement("span", { className: "fi" }, "\u{1F4A1}"), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("b", null, "Hint ", i + 1, "."), " ", h)))), /* @__PURE__ */ React.createElement("div", { className: "prob-instr" }, problem.instructions && /* @__PURE__ */ React.createElement("span", { className: "prob-sent-text" }, problem.instructions), hasScopes ? /* @__PURE__ */ React.createElement("div", { className: "scope-targets" }, problem.targets.map((t, i) => {
+      if (onResetExercise) onResetExercise();
+      else onSetMeanings({});
+      setSelected(null);
+      setFb(null);
+      setFocusId(null);
+    } }, "\u21BA Reset"), (teacherMode || allDone && !LC_ASSESSMENT) && solution[root.id] && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost latex-btn", title: "Copy this derivation as LaTeX (forest) \u2014 paste into a handout or paper", onClick: copyLaTeX }, latexCopied ? "\u2713 Copied" : "\u2398 Copy LaTeX"), hintList && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        className: "btn-ghost hint-btn",
+        title: "Reveal the next hint",
+        disabled: hintStage > hintList.length || hintStage === hintList.length && LC_ASSESSMENT,
+        onClick: () => {
+          if (hintStage < hintList.length) {
+            setLive("Hint " + (hintStage + 1) + " of " + hintList.length + ". " + hintList[hintStage]);
+            setHintStage(hintStage + 1);
+          } else {
+            revealSolution();
+            setHintStage(hintStage + 1);
+            setLive("The worked solution is now filled in.");
+          }
+        }
+      },
+      "\u{1F4A1} ",
+      hintStage < hintList.length ? "Hint (" + (hintStage + 1) + "/" + hintList.length + ")" : hintStage === hintList.length ? "Show answer" : "Answer shown"
+    ), teacherMode && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost reveal-soln-btn", title: "Fill in the full worked solution (teacher answer key)", onClick: revealSolution }, "\u{1F511} Reveal solution"), slotHistory.length > 0 && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost reset-deriv-btn", title: "Undo the last Quantifier Raising \u2014 restores the tree and the compositions you had before raising", onClick: undoQR }, "\u21B6 Undo raise"));
+    if (!(focusMode && shortScreen)) return headActions;
+    return /* @__PURE__ */ React.createElement("details", { className: "ph-more", onClick: (e) => {
+      if (e.target.closest && e.target.closest(".ph-more-menu button")) e.currentTarget.removeAttribute("open");
+    } }, /* @__PURE__ */ React.createElement("summary", { className: "btn-ghost ph-more-btn", "aria-label": "More: truth conditions, reset, hints" }, "\u22EF"), /* @__PURE__ */ React.createElement("div", { className: "ph-more-menu" }, headActions));
+  })()), hintList && hintStage > 0 && /* @__PURE__ */ React.createElement("div", { className: "hint-list" }, hintList.slice(0, Math.min(hintStage, hintList.length)).map((h, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "feedback info hint-item" }, /* @__PURE__ */ React.createElement("span", { className: "fi" }, "\u{1F4A1}"), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("b", null, "Hint ", i + 1, "."), " ", h)))), /* @__PURE__ */ React.createElement("div", { className: "prob-instr" }, problem.instructions && /* @__PURE__ */ React.createElement("span", { className: "prob-sent-text" }, problem.instructions), hasScopes ? /* @__PURE__ */ React.createElement("div", { className: "scope-targets" }, problem.targets.map((t, i) => {
     const done = completedTargets.has(i);
     const active = activeTargetIdx === i;
     const { label, sublabel, formula } = parseScopeTarget(t);
@@ -9440,31 +9771,24 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     FocusStage,
     {
       self: focusInfo(focusNode),
-      path: (() => {
-        const out = [];
-        let p = treeNav.parent[focusNode.id];
-        while (p) {
-          const pn = treeNav.byId[p];
-          out.unshift({ id: p, label: pn.label || "\u2022", span: spanOf(pn, 5) });
-          p = treeNav.parent[p];
-        }
-        return out;
-      })(),
+      mother: focusMother,
       daughters: (focusNode.children || []).map(focusInfo),
       layout,
       statusOf: focusStatusOf,
+      routeIds: focusRoute,
       onGo: goFocus,
       onWhole: () => setPhoneView("whole"),
       onShift: (n) => {
         focusIntoDockRef.current = true;
         pickNode(n);
       },
-      onReset: resetNode,
-      canRaise: isRaisable(focusNode),
-      onRaise: () => startQRPick(focusNode),
       onSwipe: stepReady,
       onKeyNav: focusKeys,
-      showLeaves: showLeaves !== false
+      showLeaves: showLeaves !== false,
+      highlightReady: allow.highlightReady !== false,
+      moveDir: focusMoveDir,
+      location: focusLocation,
+      compact: shortScreen
     }
   ) : /* @__PURE__ */ React.createElement("div", { className: "canvas-shell" }, phone && /* @__PURE__ */ React.createElement("button", { className: "focus-back", onClick: () => setPhoneView("focus") }, "Focus view"), /* @__PURE__ */ React.createElement("div", { className: "zoom-controls", role: "group", "aria-label": "Zoom" }, /* @__PURE__ */ React.createElement("button", { className: "zoom-btn", title: "Zoom out", onClick: () => zoomButton(-1) }, "\u2212"), /* @__PURE__ */ React.createElement("button", { className: "zoom-btn zoom-level", title: "Fit the whole tree to view", onClick: fitTree }, Math.round(zoom * 100), "%"), /* @__PURE__ */ React.createElement("button", { className: "zoom-btn", title: "Zoom in", onClick: () => zoomButton(1) }, "+")), /* @__PURE__ */ React.createElement(
     "div",
@@ -9692,6 +10016,22 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       );
     })(),
     stuckNode && !selected && !qrPick && /* @__PURE__ */ React.createElement(Feedback, { kind: "bad" }, "This does not compose. No rule, type shift or raising this worksheet allows gives \u27E8", stuckName, "\u27E9 a meaning", problem.composes === false ? ", as the worksheet intends" : "", ". Select the node to see why each rule fails."),
+    focusMode && !qrPick && !chosen && (!selected || selected.mode === "compose") && (() => {
+      const fm = getMeaning(focusNode);
+      const canShift = !!(fm && allowedShiftsFor(fm.type).length > 0);
+      const acts = [];
+      if (fm && canShift) acts.push(/* @__PURE__ */ React.createElement("button", { key: "sh", className: "btn-ghost focus-act", onClick: () => {
+        focusIntoDockRef.current = true;
+        pickNode(focusNode);
+      } }, "\u21C5 Type-shift"));
+      if (fm && fm.shifted && !canShift) acts.push(/* @__PURE__ */ React.createElement("button", { key: "un", className: "btn-ghost focus-act", onClick: () => {
+        focusIntoDockRef.current = true;
+        pickNode(focusNode);
+      } }, "Undo shift"));
+      if (isRaisable(focusNode)) acts.push(/* @__PURE__ */ React.createElement("button", { key: "qr", className: "btn-ghost focus-act", onClick: () => startQRPick(focusNode) }, "\u2912 Raise"));
+      if (fm) acts.push(/* @__PURE__ */ React.createElement("button", { key: "rs", className: "btn-ghost focus-act", onClick: () => resetNode(focusNode) }, "\u21BA Reset this node"));
+      return acts.length ? /* @__PURE__ */ React.createElement("div", { className: "focus-acts", role: "group", "aria-label": "Actions for " + (focusNode.label || "this node") }, acts) : null;
+    })(),
     !stuckNode && !selected && !qrPick && !allDone && !focusMode && /* @__PURE__ */ React.createElement("div", { className: "dock-hint" }, mapMode ? "Tap a node to work on it." : availCount > 0 ? "Select a highlighted node to compute its meaning." : "Work bottom-up \u2014 the next node lights up once its children are resolved."),
     allDone && !hasScopes && !hasSingleTarget && /* @__PURE__ */ React.createElement(Feedback, { kind: "good" }, "Derivation complete \u2014 the root meaning is computed. Pick the next exercise on the left."),
     allDone && hasSingleTarget && !hasScopes && singleFb && singleFb.ok && !singleFb.targetError && /* @__PURE__ */ React.createElement(Feedback, { kind: "good" }, "\u2713 Correct derivation \u2014 the meaning matches the target."),
