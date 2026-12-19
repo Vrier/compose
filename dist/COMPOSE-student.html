@@ -2720,7 +2720,7 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 
 /* ===========================================================================
    S92: the phone's focus view (mobile.jsx FocusStage) and tile answers
-   (TileAnswer). Touch targets are 44 px or more.
+   (TileTray). Touch targets are 44 px or more.
    =========================================================================== */
 .stage.focus-mode .prob-eyebrow { display: none; }
 .stage.focus-mode .prob-head { padding-bottom: 0; }
@@ -2809,25 +2809,24 @@ button.fk-card:hover { border-color: var(--accent); }
 .stage.focus-mode .rule-chooser .rc-auto { display: none; }
 .stage.focus-mode .rule-chooser > .dock-hint { display: none; }
 
-/* tiles */
-.tile-answer { display: flex; flex-direction: column; gap: 10px; }
-.tile-entry-row { display: flex; gap: 8px; align-items: stretch; }
-.tile-slot { flex: 1; min-width: 0; min-height: 52px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px 8px; border: 2px solid var(--accent); border-radius: 10px; background: var(--panel); }
-.tile-slot.err { border-color: var(--bad); background: var(--bad-soft); }
-.tile-slot.ok { border-color: var(--good); }
-.tile-empty { color: var(--muted); font-style: italic; font-size: 15px; padding-left: 4px; }
-.tile-caret { width: 2px; height: 26px; background: var(--accent); animation: tile-blink 1.1s steps(1) infinite; }
-@keyframes tile-blink { 50% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .tile-caret { animation: none; } }
-.tile-del { flex: none; width: 52px; border: var(--bw) solid var(--line); border-radius: 10px; background: var(--panel-2); font-size: 20px; color: var(--ink); cursor: pointer; }
-.tile-del:disabled { opacity: .45; cursor: default; }
-.tile-tray { display: flex; flex-wrap: wrap; gap: 8px; }
-.tile { min-width: 44px; height: 44px; box-sizing: border-box; padding: 0 10px; border: var(--bw) solid var(--line); border-radius: 9px; background: var(--panel-2); color: var(--ink); font-size: 19px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+/* S93: answer tiles under the field (mobile.jsx TileTray), any layout */
+.tile-tray-wrap { display: flex; flex-direction: column; gap: 8px; }
+.tile-tray { display: flex; flex-wrap: wrap; gap: 6px; }
+.tile { min-width: 40px; height: 40px; box-sizing: border-box; padding: 0 10px; border: var(--bw) solid var(--line); border-radius: 9px; background: var(--panel-2); color: var(--ink); font-size: 18px; cursor: grab; display: inline-flex; align-items: center; justify-content: center; touch-action: none; user-select: none; -webkit-user-select: none; }
 .tile:hover { border-color: var(--accent); }
-.tile.tile-placed { min-width: 0; height: 36px; padding: 0 6px; font-size: 17px; background: var(--panel); border-color: var(--select); }
-.tile-actions { display: flex; gap: 8px; }
-.tile-check { flex: 1; min-height: 48px; font-size: 16px; }
-.tile-type, .tile-back { min-height: 48px; padding: 0 12px; font-size: 14px; }
+.tile:active { cursor: grabbing; }
+.tile-binder { background: var(--accent-soft); }
+.tile-functor .tile-brackets { color: var(--muted); margin-left: 1px; }
+.tile-group, .tile-symbol { min-width: 40px; }
+.tile-keys { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.tile-key { min-width: 44px; height: 40px; padding: 0 10px; border: var(--bw) solid var(--line); border-radius: 9px; background: var(--panel); color: var(--ink); font-size: 17px; cursor: pointer; }
+.tile-key.on { background: var(--accent-soft); border-color: var(--accent); }
+.tile-key-word { font-size: 13px; color: var(--ink-soft); }
+.tile-ghost { position: fixed; z-index: 1000; pointer-events: none; transform: translate(-50%, -130%); box-shadow: var(--shadow-sm); border-color: var(--accent); }
+.tile-drop { position: fixed; z-index: 999; width: 2px; background: var(--accent); pointer-events: none; }
+.tiles-toggle.on { color: var(--accent-ink); border-color: var(--accent); background: var(--accent-soft); }
+@media (pointer: coarse) { .tile, .tile-key { height: 44px; min-width: 44px; } }
+.stage.phone-stage .tile { font-size: 19px; }
 
 
 /* ===========================================================================
@@ -4988,32 +4987,45 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
 </script>
 <script>
 /* ===========================================================================
-   COMPOSE — tiles for building an answer on a phone (S92).
+   COMPOSE — answer tiles (S92, reworked S93).
 
-   On a phone the step that asks for the β-reduced result (or the modified
-   predicate, the abstraction, a written-out translation) offers tiles in
-   place of the keyboard: the pieces of the unreduced term and of the result,
-   each once, to be tapped in order. The phone keyboard then never covers the
-   tree, and no symbol has to be found on it. Typing stays available.
+   A step that asks for a result (the β-reduced term, the modified predicate,
+   the abstraction, an aps translation written out) can show tiles under the
+   answer field: the pieces of the unreduced term and of the result. A tile is
+   tapped (or clicked) to insert it at the cursor, or dragged to a place in the
+   field; the field stays an ordinary text field, so typing works throughout.
+   A predicate tile brings its brackets and leaves the cursor between them,
+   and a binder tile brings its dot, so brackets and dots are never placed by
+   hand; ⇥ steps out past the next closing bracket. On by default on a phone,
+   where the field then keeps the phone keyboard down until it is asked for.
 
-   Pure functions over the engine's printed form, so they can be tested
-   without a browser (test/a11y.mjs, section C):
-     tokens(s)               the printed term cut into tiles: a binder with its
-                             variable (λx, ∀y), a name, a symbol, a bracket
-     tileSet(sources, more)  the tiles to offer: every token of the sources and
-                             of `more` (the result), once each, ordered binders,
-                             names, variables, symbols, brackets
-     names(terms, E)         where the notation prints a name differently from
-                             the name the parser reads (H&K's evaluation world
-                             w0 is printed w), the printed form mapped to the
-                             name, so a tile can show one and mean the other
-     join(tiles, names)      the tiles as text the parser reads, with a space
-                             only where two names would otherwise run together
-     speak(tile)             a tile's spoken name for its aria-label
+   Pure functions over the engine's printed form, tested without a browser in
+   test/a11y.mjs, section C:
+     tokens(s)                the printed term in pieces: a binder with its
+                              variable (λx), a name, a symbol, a bracket
+     names(terms, E)          where the notation prints a name differently from
+                              the name the parser reads (hk prints the
+                              evaluation world w0 as w): printed → name
+     palette(sources, more, names)
+                              the tiles for a step, once each, in the order
+                              binders, predicates, names, symbols, brackets:
+                              { key, kind, face, insert, caret, spoken }
+     insert(value, s, e, tile)  the field after a tile goes in at the selection
+                              s..e: { value, caret }; a space is added only
+                              where two names would run together
+     stepOut(value, s)        the cursor past the next closing bracket
+     deleteBack(value, s, e)  ⌫ by pieces: after a closing bracket it steps
+                              inside; then a name, a symbol, a binder with its
+                              dot, and an emptied predicate with its brackets
+     plan(printed, palette)   the taps that build `printed` from its palette
+                              (for the test): tile keys, and 'out' for ⇥
+     speak(token)             a piece's spoken name
    =========================================================================== */
 (function () {
   const BINDERS = { 'λ': 'lambda', '∀': 'for all', '∃': 'exists', 'ι': 'iota' };
   const NAME = /^[A-Za-z][A-Za-z0-9_'‘’′]*/;
+  const WORD_END = /[A-Za-z0-9_'‘’′]$/;
+  const WORD_START = /^[A-Za-z0-9_]/;
   const SYMBOLS = {
     '∧': 'and', '∨': 'or', '¬': 'not', '→': 'implies', '↔': 'if and only if',
     '=': 'equals', '≠': 'not equal', '<': 'less than', '>': 'greater than',
@@ -5022,7 +5034,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     '(': 'open bracket', ')': 'close bracket', '[': 'open square bracket',
     ']': 'close square bracket', ',': 'comma', '.': 'dot', ':': 'colon',
   };
-  const PUNCT = '()[].,:';
+  const BINARY = '∧∨→↔=≠<>≤⊆⊕⊓&';
 
   function tokens(s) {
     const out = [];
@@ -5045,25 +5057,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     }
     return out;
   }
-
-  function kind(t) {
-    if (BINDERS[Array.from(t)[0]]) return 0;
-    if (/^[A-Za-z]/.test(t)) return /^[A-Za-z][0-9'‘’′]*$/.test(t) ? 2 : 1;
-    if (/^[0-9]/.test(t)) return 2;
-    if (PUNCT.indexOf(t) > -1) return 4;
-    return 3;
-  }
-
-  function tileSet(sources, more) {
-    const seen = new Map();
-    const add = (s) => tokens(s).forEach((t) => { if (!seen.has(t)) seen.set(t, seen.size); });
-    (sources || []).forEach(add);
-    (more || []).forEach(add);
-    ['(', ')'].forEach((t) => { if (!seen.has(t)) seen.set(t, seen.size); });
-    // brackets keep their pairs together, in a fixed order
-    const rank = (t) => (kind(t) === 4 ? PUNCT.indexOf(t) : seen.get(t));
-    return Array.from(seen.keys()).sort((a, b) => (kind(a) - kind(b)) || (rank(a) - rank(b)));
-  }
+  const isBinder = (t) => !!BINDERS[Array.from(t)[0]] && Array.from(t).length > 1;
+  const isName = (t) => /^[A-Za-z0-9]/.test(t);
 
   function names(terms, E) {
     const out = {};
@@ -5079,34 +5074,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       let printed = n;
       try { printed = E.toStr({ t: 'sym', name: n }); } catch (e) { printed = n; }
       if (printed === n || seen.has(printed)) return;
-      // only where the printed name reads back as some other name: the
-      // aps quantifier symbols print as No, The and read back as themselves
+      // only where the printed name reads back as some other name: the aps
+      // quantifier symbols print as No, The and read back as themselves
       let r = null;
       try { r = E.tryParse(printed); } catch (e) { r = null; }
       if (r && r.ok && r.ast && r.ast.t === 'sym' && r.ast.name !== n) out[printed] = n;
     });
     return out;
   }
-
-  function value(t, map) {
-    if (!map) return t;
-    const first = Array.from(t)[0];
-    if (BINDERS[first] && t.length > first.length) {
-      const v = t.slice(first.length);
-      return first + (map[v] || v);
-    }
-    return map[t] || t;
-  }
-
-  function join(tiles, map) {
-    let out = '';
-    for (const tile of tiles || []) {
-      const t = value(tile, map);
-      if (out && /[A-Za-z0-9_'‘’′]$/.test(out) && /^[A-Za-z0-9_]/.test(t)) out += ' ';
-      out += t;
-    }
-    return out;
-  }
+  const valueOf = (t, map) => (map && map[t]) || t;
 
   function sayName(n) {
     const S = typeof window !== 'undefined' && window.LCSpeech;
@@ -5119,7 +5095,115 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     return sayName(t);
   }
 
-  const API = { tokens, tileSet, names, join, speak };
+  function palette(sources, more, map) {
+    const found = new Map();
+    let n = 0;
+    const add = (key, tile) => { if (!found.has(key)) found.set(key, Object.assign({ key, order: n++ }, tile)); };
+    (sources || []).concat(more || []).forEach((s) => {
+      const t = tokens(s);
+      t.forEach((tok, i) => {
+        const prev = t[i - 1], next = t[i + 1];
+        if (isBinder(tok)) {
+          // a binder brings what follows it in the printed term: a dot, or in
+          // the aps notation the colon of [∃x: …]
+          const first = Array.from(tok)[0], v = tok.slice(first.length);
+          const after = next === ':' ? ': ' : '.';
+          add('b:' + tok, { kind: 'binder', face: tok + (after === '.' ? '' : ':'), insert: first + valueOf(v, map) + after, spoken: speak(tok) });
+        } else if (isName(tok)) {
+          if (next === '(') add('f:' + tok, { kind: 'functor', face: tok, insert: valueOf(tok, map) + '()', caret: -1, spoken: speak(tok) + ', with brackets' });
+          else add('n:' + tok, { kind: 'name', face: tok, insert: valueOf(tok, map), spoken: speak(tok) });
+        } else if (tok === '(') {
+          if (!(prev && isName(prev))) add('g:()', { kind: 'group', face: '( )', insert: '()', caret: -1, spoken: 'brackets' });
+        } else if (tok === '[') {
+          add('g:[]', { kind: 'group', face: '[ ]', insert: '[]', caret: -1, spoken: 'square brackets' });
+        } else if (tok === ')' || tok === ']') {
+          // brought by their predicate or pair
+        } else if ((tok === '.' || tok === ':') && prev && isBinder(prev)) {
+          // brought by its binder
+        } else {
+          const ins = tok === ',' ? ', ' : tok === ':' ? ': ' : BINARY.indexOf(tok) > -1 ? ' ' + tok + ' ' : tok;
+          add('o:' + tok, { kind: 'symbol', face: tok, insert: ins, spoken: speak(tok) });
+        }
+      });
+    });
+    const rank = { binder: 0, functor: 1, name: 2, symbol: 3, group: 4 };
+    return Array.from(found.values()).sort((a, b) => (rank[a.kind] - rank[b.kind]) || (a.order - b.order));
+  }
+
+  function insert(value, s, e, tile) {
+    value = String(value || '');
+    if (s == null) s = value.length;
+    if (e == null) e = s;
+    let before = value.slice(0, s), after = value.slice(e);
+    let ins = tile.insert;
+    let caret = ins.length + (tile.caret || 0);
+    if (/ $/.test(before) && /^ /.test(ins)) { ins = ins.slice(1); caret--; }
+    if (WORD_END.test(before) && WORD_START.test(ins)) { ins = ' ' + ins; caret++; }
+    if (WORD_END.test(ins) && !tile.caret && WORD_START.test(after)) ins += ' ';
+    if (/ $/.test(ins) && /^ /.test(after)) after = after.slice(1);
+    return { value: before + ins + after, caret: before.length + caret };
+  }
+
+  function stepOut(value, s) {
+    const rest = String(value || '').slice(s);
+    const m = rest.search(/[)\]]/);
+    return m < 0 ? String(value || '').length : s + m + 1;
+  }
+
+  function deleteBack(value, s, e) {
+    value = String(value || '');
+    if (s == null) s = value.length;
+    if (e == null) e = s;
+    if (e > s) return { value: value.slice(0, s) + value.slice(e), caret: s };
+    if (s === 0) return { value, caret: 0 };
+    const before = value.slice(0, s), after = value.slice(s);
+    let m;
+    // a closing bracket belongs to its predicate or pair: step inside it
+    if (/[)\]]$/.test(before)) return { value, caret: s - 1 };
+    if ((m = before.match(/[A-Za-z][A-Za-z0-9_'‘’′]*\($/)) && /^\)/.test(after)) return { value: before.slice(0, -m[0].length) + after.slice(1), caret: s - m[0].length };
+    if (/[(\[]$/.test(before) && /^[)\]]/.test(after)) return { value: before.slice(0, -1) + after.slice(1), caret: s - 1 };
+    if ((m = before.match(/[λ∀∃ι][A-Za-z][A-Za-z0-9_'‘’′]*(\.|: )$/))) return { value: before.slice(0, -m[0].length) + after, caret: s - m[0].length };
+    if ((m = before.match(/ ?[∧∨→↔=≠<>≤⊆⊕⊓&] $/)) || (m = before.match(/[,:] $/))) return { value: before.slice(0, -m[0].length) + after, caret: s - m[0].length };
+    if ((m = before.match(/[A-Za-z][A-Za-z0-9_'‘’′]*$/))) return { value: before.slice(0, -m[0].length) + after, caret: s - m[0].length };
+    const chars = Array.from(before);
+    const last = chars.pop();
+    return { value: chars.join('') + after, caret: s - last.length };
+  }
+
+  function plan(printed, pal) {
+    const t = tokens(printed);
+    const by = {};
+    pal.forEach((p) => { by[p.key] = p; });
+    const out = [];
+    for (let i = 0; i < t.length; i++) {
+      const tok = t[i], prev = t[i - 1], next = t[i + 1];
+      if (isBinder(tok)) { out.push('b:' + tok); if (next === '.' || next === ':') i++; }
+      else if (isName(tok)) {
+        if (next === '(') { out.push('f:' + tok); i++; }
+        else out.push('n:' + tok);
+      }
+      else if (tok === '(') out.push('g:()');
+      else if (tok === '[') out.push('g:[]');
+      else if (tok === ')' || tok === ']') out.push('out');
+      else out.push('o:' + tok);
+    }
+    const missing = out.filter((k) => k !== 'out' && !by[k]);
+    return { steps: out, missing };
+  }
+
+  function build(steps, pal) {
+    const by = {};
+    pal.forEach((p) => { by[p.key] = p; });
+    let value = '', caret = 0;
+    for (const k of steps) {
+      if (k === 'out') { caret = stepOut(value, caret); continue; }
+      const r = insert(value, caret, caret, by[k]);
+      value = r.value; caret = r.caret;
+    }
+    return value;
+  }
+
+  const API = { tokens, names, palette, insert, stepOut, deleteBack, plan, build, speak };
   if (typeof window !== 'undefined') window.LCTiles = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })();
@@ -7249,36 +7333,199 @@ function FocusStage({
 function FocusPager({ title, sub, onPrev, onNext, disabled }) {
   return /* @__PURE__ */ React.createElement("div", { className: "focus-pager" }, /* @__PURE__ */ React.createElement("button", { className: "fpg-btn", onClick: onPrev, disabled, "aria-label": "Previous node ready to compose" }, "\u2039"), /* @__PURE__ */ React.createElement("div", { className: "fpg-text", "aria-live": "off" }, /* @__PURE__ */ React.createElement("div", { className: "fpg-title" }, title), sub && /* @__PURE__ */ React.createElement("div", { className: "fpg-sub" }, sub)), /* @__PURE__ */ React.createElement("button", { className: "fpg-btn", onClick: onNext, disabled, "aria-label": "Next node ready to compose" }, "\u203A"));
 }
-function tileFaceHTML(t) {
+function tileFaceHTML(tile) {
   const E = window.LC;
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const t = tile.face;
   const first = Array.from(t)[0];
   const isName = (s) => /^[A-Za-z][A-Za-z0-9_'‘’′]*$/.test(s);
+  let html = esc(t);
   try {
-    if ("\u03BB\u2200\u2203\u03B9".indexOf(first) > -1 && isName(t.slice(first.length))) return esc(first) + E.toHTML({ t: "sym", name: t.slice(first.length) });
-    if (isName(t)) return E.toHTML({ t: "sym", name: t });
+    if (tile.kind === "binder" && isName(t.slice(first.length))) html = esc(first) + E.toHTML({ t: "sym", name: t.slice(first.length) });
+    else if (isName(t)) html = E.toHTML({ t: "sym", name: t });
   } catch (e) {
   }
-  return esc(t);
+  if (tile.kind === "functor") html += '<span class="tile-brackets">( )</span>';
+  return html;
 }
-function TileAnswer({ tiles, placed, onChange, onCheck, onType, onBack, status }) {
+function isCoarsePointer() {
+  try {
+    return window.matchMedia("(pointer: coarse)").matches;
+  } catch (e) {
+    return false;
+  }
+}
+function TileTray({ tiles, value, onChange, fieldRef, touch }) {
   const T = window.LCTiles;
-  const trayRef = React.useRef(null);
+  const [keyboard, setKeyboard] = React.useState(false);
+  const [drag, setDrag] = React.useState(null);
+  const dragRef = React.useRef(null);
+  const suppressClick = React.useRef(false);
+  const input = () => fieldRef.current ? fieldRef.current.querySelector("input") : null;
   React.useEffect(() => {
-    const el = trayRef.current && trayRef.current.querySelector("button");
-    if (el) el.focus({ preventScroll: true });
+    const el = input();
+    if (!el) return;
+    if (touch && !keyboard) el.setAttribute("inputmode", "none");
+    else el.removeAttribute("inputmode");
+  });
+  React.useEffect(() => () => {
+    const el = input();
+    if (el) el.removeAttribute("inputmode");
   }, []);
-  const add = (t) => onChange(placed.concat([t]));
-  const removeAt = (i) => onChange(placed.slice(0, i).concat(placed.slice(i + 1)));
-  const spoken = placed.map((t) => T.speak(t)).join(" ");
-  return /* @__PURE__ */ React.createElement("div", { className: "tile-answer", onKeyDown: (e) => {
-    if (e.key === "Backspace" && placed.length) {
-      e.preventDefault();
-      onChange(placed.slice(0, -1));
+  function selection() {
+    const el = input();
+    if (!el || el.selectionStart == null) return [value.length, value.length];
+    return [el.selectionStart, el.selectionEnd];
+  }
+  const pending = React.useRef(null);
+  const place = (caret, refocus) => {
+    const el = input();
+    if (!el) return;
+    if (refocus) el.focus({ preventScroll: true });
+    try {
+      el.setSelectionRange(caret, caret);
+    } catch (e) {
     }
-  } }, /* @__PURE__ */ React.createElement("div", { className: "tile-entry-row" }, /* @__PURE__ */ React.createElement("div", { className: "tile-slot " + (status || ""), role: "group", "aria-label": placed.length ? "Your answer: " + spoken : "Your answer is empty" }, placed.length === 0 && /* @__PURE__ */ React.createElement("span", { className: "tile-empty" }, "Tap the tiles in order"), placed.map((t, i) => /* @__PURE__ */ React.createElement("button", { key: i, className: "tile tile-placed", onClick: () => removeAt(i), "aria-label": "Remove " + T.speak(t) }, /* @__PURE__ */ React.createElement("span", { className: "lx", "aria-hidden": "true", dangerouslySetInnerHTML: { __html: tileFaceHTML(t) } }))), /* @__PURE__ */ React.createElement("span", { className: "tile-caret", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("button", { className: "tile-del", onClick: () => onChange(placed.slice(0, -1)), disabled: !placed.length, "aria-label": "Delete the last tile" }, "\u232B")), /* @__PURE__ */ React.createElement("div", { className: "tile-tray", role: "group", "aria-label": "Tiles", ref: trayRef }, tiles.map((t) => /* @__PURE__ */ React.createElement("button", { key: t, className: "tile", onClick: () => add(t), "aria-label": T.speak(t) }, /* @__PURE__ */ React.createElement("span", { className: "lx", "aria-hidden": "true", dangerouslySetInnerHTML: { __html: tileFaceHTML(t) } })))), /* @__PURE__ */ React.createElement("div", { className: "tile-actions" }, /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary tile-check", onClick: onCheck, disabled: !placed.length }, "Check answer"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost tile-type", onClick: onType }, "\u2328 Type it"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost tile-back", onClick: onBack }, "Back")));
+  };
+  React.useLayoutEffect(() => {
+    const p = pending.current;
+    if (!p) return;
+    pending.current = null;
+    place(p.caret, p.refocus);
+  }, [value]);
+  function apply(r, refocus) {
+    if (r.value === value) {
+      place(r.caret, refocus);
+      return;
+    }
+    pending.current = { caret: r.caret, refocus };
+    onChange(r.value);
+  }
+  const put = (tile, at, refocus) => {
+    const [s, e] = at != null ? [at, at] : selection();
+    apply(T.insert(value, s, e, tile), refocus);
+  };
+  const moveTo = (caret) => apply({ value, caret: Math.max(0, Math.min(value.length, caret)) }, true);
+  function dropAt(x, y) {
+    const el = input();
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    if (x < r.left - 8 || x > r.right + 8 || y < r.top - 16 || y > r.bottom + 16) return null;
+    const cs = getComputedStyle(el);
+    const c = dropAt.canvas || (dropAt.canvas = document.createElement("canvas"));
+    const ctx = c.getContext("2d");
+    ctx.font = cs.font || cs.fontStyle + " " + cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+    const padL = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.borderLeftWidth) || 0);
+    const rel = x - r.left - padL + el.scrollLeft;
+    const chars = Array.from(value);
+    let acc = "", pos = 0, best = 0, bestW = 0, bestD = Infinity;
+    for (let i = 0; i <= chars.length; i++) {
+      const w = ctx.measureText(acc).width;
+      if (Math.abs(w - rel) < bestD) {
+        bestD = Math.abs(w - rel);
+        best = pos;
+        bestW = w;
+      }
+      if (i < chars.length) {
+        acc += chars[i];
+        pos += chars[i].length;
+      }
+    }
+    return { idx: best, left: r.left + padL + bestW - el.scrollLeft, top: r.top + 6, height: r.height - 12 };
+  }
+  function onPointerDown(e, tile) {
+    if (e.button != null && e.button !== 0) return;
+    dragRef.current = { tile, x0: e.clientX, y0: e.clientY, id: e.pointerId, active: false };
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch (err) {
+    }
+  }
+  function onPointerMove(e) {
+    const d = dragRef.current;
+    if (!d || d.id !== e.pointerId) return;
+    if (!d.active && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 8) return;
+    d.active = true;
+    setDrag({ tile: d.tile, x: e.clientX, y: e.clientY, hit: dropAt(e.clientX, e.clientY) });
+  }
+  function onPointerUp(e) {
+    const d = dragRef.current;
+    dragRef.current = null;
+    if (!d || !d.active) return;
+    suppressClick.current = true;
+    setTimeout(() => {
+      suppressClick.current = false;
+    }, 400);
+    const hit = dropAt(e.clientX, e.clientY);
+    setDrag(null);
+    if (hit) put(d.tile, hit.idx, true);
+  }
+  function onClick(e, tile) {
+    if (suppressClick.current) {
+      suppressClick.current = false;
+      return;
+    }
+    put(tile, null, e.detail !== 0);
+  }
+  function toggleKeyboard() {
+    const el = input();
+    const next = !keyboard;
+    setKeyboard(next);
+    if (!el) return;
+    if (next) {
+      el.removeAttribute("inputmode");
+      el.blur();
+      el.focus();
+    } else {
+      el.setAttribute("inputmode", "none");
+      el.blur();
+    }
+  }
+  const key = (label, text, onPress, extra) => /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      className: "tile-key",
+      "aria-label": label,
+      onMouseDown: (e) => e.preventDefault(),
+      onClick: (e) => onPress(e),
+      ...extra || {}
+    },
+    text
+  );
+  const cur = () => selection()[0];
+  const prevLen = (p) => {
+    const ch = Array.from(value.slice(0, p)).pop();
+    return ch ? ch.length : 0;
+  };
+  const nextLen = (p) => {
+    const ch = Array.from(value.slice(p))[0];
+    return ch ? ch.length : 0;
+  };
+  return /* @__PURE__ */ React.createElement("div", { className: "tile-tray-wrap" }, /* @__PURE__ */ React.createElement("div", { className: "tile-tray", role: "group", "aria-label": "Answer tiles, inserted at the cursor" }, tiles.map((t) => /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      key: t.key,
+      type: "button",
+      className: "tile tile-" + t.kind,
+      "aria-label": t.spoken,
+      onMouseDown: (e) => e.preventDefault(),
+      onPointerDown: (e) => onPointerDown(e, t),
+      onPointerMove,
+      onPointerUp,
+      onPointerCancel: () => {
+        dragRef.current = null;
+        setDrag(null);
+      },
+      onClick: (e) => onClick(e, t)
+    },
+    /* @__PURE__ */ React.createElement("span", { className: "lx", "aria-hidden": "true", dangerouslySetInnerHTML: { __html: tileFaceHTML(t) } })
+  ))), /* @__PURE__ */ React.createElement("div", { className: "tile-keys", role: "group", "aria-label": "Cursor and deleting" }, touch && key("Move the cursor left", "\u25C0", () => moveTo(cur() - prevLen(cur()))), touch && key("Move the cursor right", "\u25B6", () => moveTo(cur() + nextLen(cur()))), key("Step out of the brackets", /* @__PURE__ */ React.createElement(React.Fragment, null, "\u21E5", /* @__PURE__ */ React.createElement("span", { className: "tile-key-word" }, " out")), () => moveTo(T.stepOut(value, cur()))), key("Delete", "\u232B", (e) => {
+    const [s, en] = selection();
+    apply(T.deleteBack(value, s, en), e.detail !== 0);
+  }), touch && key(keyboard ? "Hide the keyboard" : "Type with the keyboard", "\u2328", toggleKeyboard, { "aria-pressed": keyboard, className: "tile-key" + (keyboard ? " on" : "") })), drag && /* @__PURE__ */ React.createElement("div", { className: "tile-ghost tile", style: { left: drag.x, top: drag.y }, "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("span", { className: "lx", dangerouslySetInnerHTML: { __html: tileFaceHTML(drag.tile) } })), drag && drag.hit && /* @__PURE__ */ React.createElement("div", { className: "tile-drop", style: { left: drag.hit.left, top: drag.hit.top, height: drag.hit.height }, "aria-hidden": "true" }));
 }
-Object.assign(window, { MiniTree, FocusStage, FocusPager, TileAnswer });
+Object.assign(window, { MiniTree, FocusStage, FocusPager, TileTray, isCoarsePointer });
 
 </script>
 <script>
@@ -7317,7 +7564,7 @@ function leafToken(word) {
   if (/^\d+$/.test(word)) return { index: word };
   return { word };
 }
-function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone }) {
+function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles }) {
   const anyTargets = problem.targetsMode === "any" && !!(problem.targets && problem.targets.length);
   const hasScopes = !anyTargets && !!(problem.targets && problem.targets.length > 1);
   const hasSingleTarget = anyTargets || !!(problem.targets && problem.targets.length === 1);
@@ -7703,31 +7950,17 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         return null;
     }
   }
-  const readPref = (k, d) => {
-    try {
-      return localStorage.getItem(k) || d;
-    } catch (e) {
-      return d;
-    }
-  };
-  const writePref = (k, v) => {
-    try {
-      localStorage.setItem(k, v);
-    } catch (e) {
-    }
-  };
-  const [phoneView, setPhoneViewState] = useState(() => readPref("lc2-phone-tree", "focus"));
-  const [answerMode, setAnswerModeState] = useState(() => readPref("lc2-answer-input", "tiles"));
-  const setAnswerMode = (v) => {
-    setAnswerModeState(v);
-    writePref("lc2-answer-input", v);
-  };
+  const [phoneView, setPhoneViewState] = useState("focus");
   const focusMode = !!phone && phoneView === "focus";
   focusModeRef.current = focusMode;
   const [focusId, setFocusId] = useState(null);
   useEffect(() => {
     setFocusId(null);
-  }, [problem.id, activeTargetIdx]);
+    setPhoneViewState("focus");
+  }, [problem.id]);
+  useEffect(() => {
+    setFocusId(null);
+  }, [activeTargetIdx]);
   const readyIds = treeNav.order.filter((id) => treeNav.byId[id] && isAvailable(treeNav.byId[id]));
   const isBranchingNode = (n) => !!(n && n.children && n.children.length);
   const focusNode = focusId && isBranchingNode(treeNav.byId[focusId]) && treeNav.byId[focusId] || (readyIds.length ? treeNav.byId[readyIds[0]] : root);
@@ -7749,7 +7982,6 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       setQrPick(null);
     }
     setPhoneViewState(v);
-    writePref("lc2-phone-tree", v);
   }
   const mapMode = !!phone && !focusMode;
   function openInFocus(node) {
@@ -7848,12 +8080,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       }
     }
   }
-  const [tiles, setTiles] = useState([]);
-  useEffect(() => {
-    setTiles([]);
-  }, [chosen]);
-  const tileSet = React.useMemo(() => {
-    if (!phone || !chosen || !selected || !window.LCTiles) return null;
+  const entryRef = useRef(null);
+  const coarse = isCoarsePointer();
+  const tilePalette = React.useMemo(() => {
+    if (!answerTiles || !chosen || !selected || !window.LCTiles) return null;
     try {
       const T = window.LCTiles;
       const answer = chosen.idiom ? chosen.result.term : E.prettifyVars(E.normalize(chosen.result.term));
@@ -7867,16 +8097,15 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       });
       else if (chosen.isPA) sources.push(chosen.result.inner);
       else sources.push(chosen.raw || chosen.result.term);
-      return { tiles: T.tileSet(sources.map((t) => E.toStr(t)), [E.toStr(answer)]), names: T.names([answer].concat(sources), E) };
+      const extras = ["()"];
+      if (chosen.isPM) extras.push("\u2227");
+      if (chosen.isPA) extras.push("\u03BBx" + chosen.idx);
+      const more = LC_ASSESSMENT ? extras : [E.toStr(answer)].concat(extras);
+      return T.palette(sources.map((t) => E.toStr(t)), more, T.names([answer].concat(sources), E));
     } catch (e) {
       return null;
     }
-  }, [phone, chosen]);
-  function setTilesAndVal(next) {
-    setTiles(next);
-    setVal(window.LCTiles.join(next, tileSet && tileSet.names));
-    if (fb && fb.kind === "bad") setFb(null);
-  }
+  }, [answerTiles, chosen]);
   const rootMeaning = getMeaning(root);
   const rootDone = rootMeaning && E.typeToStr(rootMeaning.type) === "t";
   const allNodesDone = layout.nodes.every(({ node }) => getMeaning(node) || node.word && /^\d+$/.test(node.word) || isMarkerLeaf(node));
@@ -8783,24 +9012,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       );
     })(),
     selected && !qrPick && chosen && (() => {
-      return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, chosen.rule.name, " \u2014 ", chosen.idiom ? "write the translation" : chosen.isPA ? "enter the \u03BB-abstraction over x\u2080" + chosen.idx : chosen.isPM ? "write the modified predicate" : "apply \u03B2-reduction"), /* @__PURE__ */ React.createElement("div", { className: "compose-line" }, chosen.idiom ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "daughters \u2192"), realChildren(selected.node).map((c, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: c.id }, i > 0 && /* @__PURE__ */ React.createElement("span", { className: "lead" }, ","), /* @__PURE__ */ React.createElement("span", { className: "lead", style: { fontStyle: "italic" } }, c.word || c.label), /* @__PURE__ */ React.createElement(Notation, { ast: getMeaning(c).term }))), /* @__PURE__ */ React.createElement("span", { className: "lead", style: { marginLeft: 6 } }, chosen.rule.desc)) : chosen.isPM ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "conjoin the sisters \u2192"), /* @__PURE__ */ React.createElement("span", { className: "pm-sisters" }, /* @__PURE__ */ React.createElement(Notation, { ast: chosen.sisters[0].term }), /* @__PURE__ */ React.createElement("span", { className: "pm-op" }, "\u2293"), /* @__PURE__ */ React.createElement(Notation, { ast: chosen.sisters[1].term }))) : chosen.isPA ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "abstract over the index ", /* @__PURE__ */ React.createElement("b", null, chosen.idx), " in \u2192"), /* @__PURE__ */ React.createElement(Notation, { ast: chosen.result.inner }), /* @__PURE__ */ React.createElement("span", { className: "lead", style: { marginLeft: 6 } }, "i.e. bind x\u2080", chosen.idx, " with \u03BB")) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "combine \u2192"), /* @__PURE__ */ React.createElement(Notation, { ast: chosen.raw || chosen.result.term }))), phone && answerMode === "tiles" && tileSet ? /* @__PURE__ */ React.createElement(
-        TileAnswer,
-        {
-          tiles: tileSet.tiles,
-          placed: tiles,
-          onChange: setTilesAndVal,
-          onCheck: check,
-          status: fb ? fb.kind === "good" ? "ok" : "err" : "",
-          onType: () => setAnswerMode("type"),
-          onBack: () => {
-            if (selected.pa) {
-              setSelected(null);
-            }
-            setChosen(null);
-            setFb(null);
-          }
-        }
-      ) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "entry-row" }, /* @__PURE__ */ React.createElement(
+      return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, chosen.rule.name, " \u2014 ", chosen.idiom ? "write the translation" : chosen.isPA ? "enter the \u03BB-abstraction over x\u2080" + chosen.idx : chosen.isPM ? "write the modified predicate" : "apply \u03B2-reduction"), /* @__PURE__ */ React.createElement("div", { className: "compose-line" }, chosen.idiom ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "daughters \u2192"), realChildren(selected.node).map((c, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: c.id }, i > 0 && /* @__PURE__ */ React.createElement("span", { className: "lead" }, ","), /* @__PURE__ */ React.createElement("span", { className: "lead", style: { fontStyle: "italic" } }, c.word || c.label), /* @__PURE__ */ React.createElement(Notation, { ast: getMeaning(c).term }))), /* @__PURE__ */ React.createElement("span", { className: "lead", style: { marginLeft: 6 } }, chosen.rule.desc)) : chosen.isPM ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "conjoin the sisters \u2192"), /* @__PURE__ */ React.createElement("span", { className: "pm-sisters" }, /* @__PURE__ */ React.createElement(Notation, { ast: chosen.sisters[0].term }), /* @__PURE__ */ React.createElement("span", { className: "pm-op" }, "\u2293"), /* @__PURE__ */ React.createElement(Notation, { ast: chosen.sisters[1].term }))) : chosen.isPA ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "abstract over the index ", /* @__PURE__ */ React.createElement("b", null, chosen.idx), " in \u2192"), /* @__PURE__ */ React.createElement(Notation, { ast: chosen.result.inner }), /* @__PURE__ */ React.createElement("span", { className: "lead", style: { marginLeft: 6 } }, "i.e. bind x\u2080", chosen.idx, " with \u03BB")) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "combine \u2192"), /* @__PURE__ */ React.createElement(Notation, { ast: chosen.raw || chosen.result.term }))), /* @__PURE__ */ React.createElement("div", { className: "entry-row", ref: entryRef }, /* @__PURE__ */ React.createElement(
         ExpressionInput,
         {
           value: val,
@@ -8808,20 +9020,16 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           onSubmit: check,
           apiRef: api,
           autoFocus: true,
-          placeholder: chosen.idiom ? chosen.rule.key === "relpro" ? "Enter \u03BBx.\u2026" : "Enter the translation, e.g. [\u2203x: \u2026](\u2026)" : chosen.isPA ? "Enter \u03BBx\u2080" + chosen.idx + ".[\u2026]" : chosen.isPM ? "Enter the modified predicate \u03BBx.[ \u2026 ]" : "Enter the \u03B2-reduced result\u2026",
+          placeholder: tilePalette && coarse ? "Tap or drag the tiles, or \u2328 to type" : chosen.idiom ? chosen.rule.key === "relpro" ? "Enter \u03BBx.\u2026" : "Enter the translation, e.g. [\u2203x: \u2026](\u2026)" : chosen.isPA ? "Enter \u03BBx\u2080" + chosen.idx + ".[\u2026]" : chosen.isPM ? "Enter the modified predicate \u03BBx.[ \u2026 ]" : "Enter the \u03B2-reduced result\u2026",
           status: fb ? fb.kind === "good" ? "ok" : "err" : ""
         }
-      ), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", onClick: check }, "Check answer")), /* @__PURE__ */ React.createElement("div", { className: "dock-tools" }, /* @__PURE__ */ React.createElement(SymbolPalette, { enabledOps: allowed && allowed.ops, idiom: isIdiom ? set.idiom : null, onInsert: (t) => api.current && api.current.insert(t) }), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }), phone && tileSet && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => {
-        setTiles([]);
-        setVal("");
-        setAnswerMode("tiles");
-      } }, "Use tiles"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => {
+      ), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", onClick: check }, "Check answer")), tilePalette && /* @__PURE__ */ React.createElement(TileTray, { tiles: tilePalette, value: val, onChange: setVal, fieldRef: entryRef, touch: coarse }), /* @__PURE__ */ React.createElement("div", { className: "dock-tools" }, !(phone && tilePalette) && /* @__PURE__ */ React.createElement(SymbolPalette, { enabledOps: allowed && allowed.ops, idiom: isIdiom ? set.idiom : null, onInsert: (t) => api.current && api.current.insert(t) }), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }), onToggleAnswerTiles && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost tiles-toggle" + (answerTiles ? " on" : ""), "aria-pressed": !!answerTiles, onClick: onToggleAnswerTiles }, "\u25A6 Tiles"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => {
         if (selected.pa) {
           setSelected(null);
         }
         setChosen(null);
         setFb(null);
-      } }, "Back"))), fb && /* @__PURE__ */ React.createElement(Feedback, { kind: fb.kind }, fb.msg));
+      } }, "Back")), fb && /* @__PURE__ */ React.createElement(Feedback, { kind: fb.kind }, fb.msg));
     })()
   ));
 }
@@ -12771,6 +12979,22 @@ function App() {
   }, [isTablet]);
   const [collapseResolved, setCollapseResolved] = useState(() => load("lc2-collapse", false));
   const [autoNN, setAutoNN] = useState(() => load("lc2-auto-nn", false));
+  const [answerTilesPref, setAnswerTilesPref] = useState(() => {
+    try {
+      return localStorage.getItem("lc2-answer-tiles");
+    } catch (e) {
+      return null;
+    }
+  });
+  const answerTiles = answerTilesPref ? answerTilesPref === "on" : isMobile;
+  function toggleAnswerTiles() {
+    const next = answerTiles ? "off" : "on";
+    setAnswerTilesPref(next);
+    try {
+      localStorage.setItem("lc2-answer-tiles", next);
+    } catch (e) {
+    }
+  }
   const [highlightReady, setHighlightReady] = useState(() => load("lc2-highlight-ready", true));
   const [autoCompose, setAutoCompose] = useState(() => load("lc2-auto-compose", false));
   const [exporting, setExporting] = useState(false);
@@ -13853,6 +14077,8 @@ function App() {
           allowed,
           teacherMode,
           phone: isMobile,
+          answerTiles,
+          onToggleAnswerTiles: toggleAnswerTiles,
           density: t.spacing,
           showLeaves: t.leaves,
           onSetMeanings: (obj) => updWork(k, { meanings: obj }),
@@ -14602,7 +14828,7 @@ function App() {
         onClick: () => setSettingsOpen((v) => !v)
       },
       /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 24 24", width: "18", height: "18", "aria-hidden": "true", focusable: "false", fill: "none", stroke: "currentColor", strokeWidth: "1.7", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("circle", { cx: "12", cy: "12", r: "3" }), /* @__PURE__ */ React.createElement("path", { d: "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" }))
-    ), settingsOpen && /* @__PURE__ */ React.createElement("div", { className: "settings-pop", id: "settings-pop", role: "dialog", "aria-label": "Settings", ref: settingsPopRef }, /* @__PURE__ */ React.createElement("div", { className: "sp-title" }, "Settings"), /* @__PURE__ */ React.createElement("div", { className: "sp-kicker" }, "Appearance"), settingsSwitch("Dark mode", darkMode, () => setDarkMode((d) => !d), "dark"), settingsSwitch("High contrast", highContrast, () => setHighContrast((v) => !v), "contrast"), /* @__PURE__ */ React.createElement("div", { className: "settings-row sp-row" }, /* @__PURE__ */ React.createElement("span", { className: "settings-label", id: "sp-layout" }, "Layout"), /* @__PURE__ */ React.createElement("div", { className: "seg-mini", role: "group", "aria-labelledby": "sp-layout" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "seg-mini-btn" + (getForceLayout() == null ? " on" : ""), "aria-pressed": getForceLayout() == null, onClick: () => setForceLayout(null) }, "Auto"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "seg-mini-btn" + (getForceLayout() === altLayout ? " on" : ""), "aria-pressed": getForceLayout() === altLayout, onClick: () => setForceLayout(altLayout) }, altLayout === "mobile" ? "Mobile" : "Desktop"))), /* @__PURE__ */ React.createElement("div", { className: "sp-kicker" }, "Derivations"), settingsSwitch("Highlight nodes ready to compose", highlightReady, () => setHighlightReady((v) => !v), "hl"), settingsSwitch("Auto-resolve non-branching", autoNN, () => setAutoNN((v) => !v), "nn"), !isStudentBuild && settingsSwitch("Auto-apply composition rules", autoCompose, () => setAutoCompose((v) => !v), "compose"), settingsSwitch("Collapse resolved subtrees", collapseResolved, () => setCollapseResolved((v) => !v), "collapse"), !isStudentBuild && settingsSwitch("Teacher mode", teacherMode, toggleTeacherMode, "teacher"), !isMobile && /* @__PURE__ */ React.createElement("div", { className: "sp-foot" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "sp-link", onClick: () => {
+    ), settingsOpen && /* @__PURE__ */ React.createElement("div", { className: "settings-pop", id: "settings-pop", role: "dialog", "aria-label": "Settings", ref: settingsPopRef }, /* @__PURE__ */ React.createElement("div", { className: "sp-title" }, "Settings"), /* @__PURE__ */ React.createElement("div", { className: "sp-kicker" }, "Appearance"), settingsSwitch("Dark mode", darkMode, () => setDarkMode((d) => !d), "dark"), settingsSwitch("High contrast", highContrast, () => setHighContrast((v) => !v), "contrast"), /* @__PURE__ */ React.createElement("div", { className: "settings-row sp-row" }, /* @__PURE__ */ React.createElement("span", { className: "settings-label", id: "sp-layout" }, "Layout"), /* @__PURE__ */ React.createElement("div", { className: "seg-mini", role: "group", "aria-labelledby": "sp-layout" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "seg-mini-btn" + (getForceLayout() == null ? " on" : ""), "aria-pressed": getForceLayout() == null, onClick: () => setForceLayout(null) }, "Auto"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "seg-mini-btn" + (getForceLayout() === altLayout ? " on" : ""), "aria-pressed": getForceLayout() === altLayout, onClick: () => setForceLayout(altLayout) }, altLayout === "mobile" ? "Mobile" : "Desktop"))), /* @__PURE__ */ React.createElement("div", { className: "sp-kicker" }, "Derivations"), settingsSwitch("Highlight nodes ready to compose", highlightReady, () => setHighlightReady((v) => !v), "hl"), settingsSwitch("Auto-resolve non-branching", autoNN, () => setAutoNN((v) => !v), "nn"), settingsSwitch("Answer tiles", answerTiles, toggleAnswerTiles, "tiles"), !isStudentBuild && settingsSwitch("Auto-apply composition rules", autoCompose, () => setAutoCompose((v) => !v), "compose"), settingsSwitch("Collapse resolved subtrees", collapseResolved, () => setCollapseResolved((v) => !v), "collapse"), !isStudentBuild && settingsSwitch("Teacher mode", teacherMode, toggleTeacherMode, "teacher"), !isMobile && /* @__PURE__ */ React.createElement("div", { className: "sp-foot" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "sp-link", onClick: () => {
       setSettingsOpen(false);
       setShortcutsOpen(true);
     } }, "Keyboard shortcuts"))));
@@ -15250,7 +15476,7 @@ function App() {
         setAllowedMap((am) => ({ ...am, [allowKey]: Object.assign({}, cur, {}) }));
       }
       return next;
-    }) }, /* @__PURE__ */ React.createElement("span", { className: "beh-knob" }))), /* @__PURE__ */ React.createElement("label", { className: "settings-row" }, /* @__PURE__ */ React.createElement("span", { className: "settings-label" }, "Dark mode"), /* @__PURE__ */ React.createElement("button", { className: "beh-toggle" + (darkMode ? " on" : ""), role: "switch", "aria-checked": darkMode, onClick: () => setDarkMode((d) => !d) }, /* @__PURE__ */ React.createElement("span", { className: "beh-knob" }))), /* @__PURE__ */ React.createElement("label", { className: "settings-row" }, /* @__PURE__ */ React.createElement("span", { className: "settings-label" }, "High contrast"), /* @__PURE__ */ React.createElement("button", { className: "beh-toggle" + (highContrast ? " on" : ""), role: "switch", "aria-checked": highContrast, onClick: () => setHighContrast((v) => !v) }, /* @__PURE__ */ React.createElement("span", { className: "beh-knob" }))), /* @__PURE__ */ React.createElement("label", { className: "settings-row" }, /* @__PURE__ */ React.createElement("span", { className: "settings-label" }, "Auto-resolve non-branching"), /* @__PURE__ */ React.createElement("button", { className: "beh-toggle" + (autoNN ? " on" : ""), role: "switch", "aria-checked": autoNN, onClick: () => setAutoNN((v) => !v) }, /* @__PURE__ */ React.createElement("span", { className: "beh-knob" }))), /* @__PURE__ */ React.createElement("label", { className: "settings-row" }, /* @__PURE__ */ React.createElement("span", { className: "settings-label" }, "Highlight nodes ready to compose"), /* @__PURE__ */ React.createElement("button", { className: "beh-toggle" + (highlightReady ? " on" : ""), role: "switch", "aria-checked": highlightReady, onClick: () => setHighlightReady((v) => !v) }, /* @__PURE__ */ React.createElement("span", { className: "beh-knob" }))), /* @__PURE__ */ React.createElement("label", { className: "settings-row" }, /* @__PURE__ */ React.createElement("span", { className: "settings-label" }, "Collapse resolved subtrees"), /* @__PURE__ */ React.createElement("button", { className: "beh-toggle" + (collapseResolved ? " on" : ""), role: "switch", "aria-checked": collapseResolved, onClick: () => setCollapseResolved((v) => !v) }, /* @__PURE__ */ React.createElement("span", { className: "beh-knob" }))), /* @__PURE__ */ React.createElement("div", { className: "settings-row settings-layout-row" }, /* @__PURE__ */ React.createElement("span", { className: "settings-label" }, "Layout"), /* @__PURE__ */ React.createElement("div", { className: "seg-mini" }, /* @__PURE__ */ React.createElement("button", { className: "seg-mini-btn" + (getForceLayout() == null ? " on" : ""), onClick: () => setForceLayout(null) }, "Auto"), /* @__PURE__ */ React.createElement("button", { className: "seg-mini-btn" + (getForceLayout() === "desktop" ? " on" : ""), onClick: () => setForceLayout("desktop") }, "Desktop")))), mbRow("save-prog", "\u2913", "Save progress to a file", null, () => composeExportProgress()), mbRow("restore-prog", "\u2912", "Restore progress from a file\u2026", null, () => {
+    }) }, /* @__PURE__ */ React.createElement("span", { className: "beh-knob" }))), /* @__PURE__ */ React.createElement("label", { className: "settings-row" }, /* @__PURE__ */ React.createElement("span", { className: "settings-label" }, "Dark mode"), /* @__PURE__ */ React.createElement("button", { className: "beh-toggle" + (darkMode ? " on" : ""), role: "switch", "aria-checked": darkMode, onClick: () => setDarkMode((d) => !d) }, /* @__PURE__ */ React.createElement("span", { className: "beh-knob" }))), /* @__PURE__ */ React.createElement("label", { className: "settings-row" }, /* @__PURE__ */ React.createElement("span", { className: "settings-label" }, "High contrast"), /* @__PURE__ */ React.createElement("button", { className: "beh-toggle" + (highContrast ? " on" : ""), role: "switch", "aria-checked": highContrast, onClick: () => setHighContrast((v) => !v) }, /* @__PURE__ */ React.createElement("span", { className: "beh-knob" }))), /* @__PURE__ */ React.createElement("label", { className: "settings-row" }, /* @__PURE__ */ React.createElement("span", { className: "settings-label" }, "Auto-resolve non-branching"), /* @__PURE__ */ React.createElement("button", { className: "beh-toggle" + (autoNN ? " on" : ""), role: "switch", "aria-checked": autoNN, onClick: () => setAutoNN((v) => !v) }, /* @__PURE__ */ React.createElement("span", { className: "beh-knob" }))), /* @__PURE__ */ React.createElement("label", { className: "settings-row" }, /* @__PURE__ */ React.createElement("span", { className: "settings-label" }, "Answer tiles"), /* @__PURE__ */ React.createElement("button", { className: "beh-toggle" + (answerTiles ? " on" : ""), role: "switch", "aria-checked": answerTiles, onClick: toggleAnswerTiles }, /* @__PURE__ */ React.createElement("span", { className: "beh-knob" }))), /* @__PURE__ */ React.createElement("label", { className: "settings-row" }, /* @__PURE__ */ React.createElement("span", { className: "settings-label" }, "Highlight nodes ready to compose"), /* @__PURE__ */ React.createElement("button", { className: "beh-toggle" + (highlightReady ? " on" : ""), role: "switch", "aria-checked": highlightReady, onClick: () => setHighlightReady((v) => !v) }, /* @__PURE__ */ React.createElement("span", { className: "beh-knob" }))), /* @__PURE__ */ React.createElement("label", { className: "settings-row" }, /* @__PURE__ */ React.createElement("span", { className: "settings-label" }, "Collapse resolved subtrees"), /* @__PURE__ */ React.createElement("button", { className: "beh-toggle" + (collapseResolved ? " on" : ""), role: "switch", "aria-checked": collapseResolved, onClick: () => setCollapseResolved((v) => !v) }, /* @__PURE__ */ React.createElement("span", { className: "beh-knob" }))), /* @__PURE__ */ React.createElement("div", { className: "settings-row settings-layout-row" }, /* @__PURE__ */ React.createElement("span", { className: "settings-label" }, "Layout"), /* @__PURE__ */ React.createElement("div", { className: "seg-mini" }, /* @__PURE__ */ React.createElement("button", { className: "seg-mini-btn" + (getForceLayout() == null ? " on" : ""), onClick: () => setForceLayout(null) }, "Auto"), /* @__PURE__ */ React.createElement("button", { className: "seg-mini-btn" + (getForceLayout() === "desktop" ? " on" : ""), onClick: () => setForceLayout("desktop") }, "Desktop")))), mbRow("save-prog", "\u2913", "Save progress to a file", null, () => composeExportProgress()), mbRow("restore-prog", "\u2912", "Restore progress from a file\u2026", null, () => {
       if (progressFileInput.current) progressFileInput.current.click();
     }), mbRow("export-png", "\u29C9", exporting ? "Rendering\u2026" : "Export derivation (PNG)", null, () => {
       mbGoTab("derive");
