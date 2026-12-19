@@ -46,7 +46,7 @@ function leafToken(word) {
 }
 
 /* ---- TreeView ---------------------------------------------------------- */
-function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone }) {
+function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles }) {
   // ---- scope-target support (declared first so the working tree can key off it) ----
   // W14 (review 2.5): targetsMode 'any' means any one target completes the
   // derivation (equivalent formulations / either scope acceptable) — graded
@@ -495,17 +495,14 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   // the rules in the dock. The node in focus is focusId, else the first ready
   // node, else the root. A ready node in focus is selected for composing by
   // itself; once it is composed the focus moves to its mother if she is
-  // ready, else to the next ready node. The view and the way of entering a
-  // result are remembered on the device (lc2-phone-tree, lc2-answer-input).
-  const readPref = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
-  const writePref = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-  const [phoneView, setPhoneViewState] = useState(() => readPref('lc2-phone-tree', 'focus'));
-  const [answerMode, setAnswerModeState] = useState(() => readPref('lc2-answer-input', 'tiles'));
-  const setAnswerMode = (v) => { setAnswerModeState(v); writePref('lc2-answer-input', v); };
+  // ready, else to the next ready node. Every derivation opens in the focus
+  // view (S93); Whole tree is a map for the derivation in hand.
+  const [phoneView, setPhoneViewState] = useState('focus');
   const focusMode = !!phone && phoneView === 'focus';
   focusModeRef.current = focusMode;
   const [focusId, setFocusId] = useState(null);
-  useEffect(() => { setFocusId(null); }, [problem.id, activeTargetIdx]);
+  useEffect(() => { setFocusId(null); setPhoneViewState('focus'); }, [problem.id]);
+  useEffect(() => { setFocusId(null); }, [activeTargetIdx]);
   const readyIds = treeNav.order.filter((id) => treeNav.byId[id] && isAvailable(treeNav.byId[id]));
   const isBranchingNode = (n) => !!(n && n.children && n.children.length);
   const focusNode = (focusId && isBranchingNode(treeNav.byId[focusId]) && treeNav.byId[focusId])
@@ -520,7 +517,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   }
   function setPhoneView(v) {
     if (v === 'whole') { setSelected(null); setChosen(null); setQrPick(null); }
-    setPhoneViewState(v); writePref('lc2-phone-tree', v);
+    setPhoneViewState(v);
   }
   // On a phone the whole tree is a map: a node tapped there opens the focus
   // view on it (a leaf, on its mother).
@@ -597,11 +594,13 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     else if (e.key === 'u' || e.key === 'U') { const p = treeNav.parent[focusNode.id]; if (p) { e.preventDefault(); goFocus(p); } }
   }
 
-  // ---- S92: tiles for the result, on a phone -----------------------------
-  const [tiles, setTiles] = useState([]);
-  useEffect(() => { setTiles([]); }, [chosen]);
-  const tileSet = React.useMemo(() => {
-    if (!phone || !chosen || !selected || !window.LCTiles) return null;
+  // ---- S93: answer tiles under the field (mobile.jsx TileTray) ------------
+  // The pieces of the unreduced term and of the result, for any layout when
+  // the Answer tiles setting is on (app.jsx; on by default on a phone).
+  const entryRef = useRef(null);
+  const coarse = isCoarsePointer();
+  const tilePalette = React.useMemo(() => {
+    if (!answerTiles || !chosen || !selected || !window.LCTiles) return null;
     try {
       const T = window.LCTiles;
       const answer = chosen.idiom ? chosen.result.term : E.prettifyVars(E.normalize(chosen.result.term));
@@ -610,14 +609,17 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       else if (chosen.isPM) (chosen.sisters || []).forEach((x) => { if (x) sources.push(x.term); });
       else if (chosen.isPA) sources.push(chosen.result.inner);
       else sources.push(chosen.raw || chosen.result.term);
-      return { tiles: T.tileSet(sources.map((t) => E.toStr(t)), [E.toStr(answer)]), names: T.names([answer].concat(sources), E) };
+      // what the rule adds: the conjunction of Predicate Modification, the
+      // binder of Predicate Abstraction, brackets to group
+      const extras = ['()'];
+      if (chosen.isPM) extras.push('∧');
+      if (chosen.isPA) extras.push('λx' + chosen.idx);
+      // in an assessment the result's own pieces are left out, as every other
+      // reveal is (LC_ASSESSMENT)
+      const more = LC_ASSESSMENT ? extras : [E.toStr(answer)].concat(extras);
+      return T.palette(sources.map((t) => E.toStr(t)), more, T.names([answer].concat(sources), E));
     } catch (e) { return null; }
-  }, [phone, chosen]);
-  function setTilesAndVal(next) {
-    setTiles(next);
-    setVal(window.LCTiles.join(next, tileSet && tileSet.names));
-    if (fb && fb.kind === 'bad') setFb(null);
-  }
+  }, [answerTiles, chosen]);
 
   const rootMeaning = getMeaning(root);
   const rootDone = rootMeaning && E.typeToStr(rootMeaning.type) === 't';
@@ -1605,25 +1607,19 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                       </>
               }
             </div>
-            {phone && answerMode === 'tiles' && tileSet ? (
-              <TileAnswer tiles={tileSet.tiles} placed={tiles} onChange={setTilesAndVal} onCheck={check}
-                status={fb ? (fb.kind === 'good' ? 'ok' : 'err') : ''}
-                onType={() => setAnswerMode('type')}
-                onBack={() => { if (selected.pa) { setSelected(null); } setChosen(null); setFb(null); }} />
-            ) : (<>
-            <div className="entry-row">
+            <div className="entry-row" ref={entryRef}>
               <ExpressionInput value={val} onChange={setVal} onSubmit={check} apiRef={api} autoFocus
-                placeholder={chosen.idiom ? (chosen.rule.key === 'relpro' ? 'Enter λx.…' : 'Enter the translation, e.g. [∃x: …](…)') : chosen.isPA ? 'Enter λx₀'+chosen.idx+'.[…]' : chosen.isPM ? 'Enter the modified predicate λx.[ … ]' : 'Enter the β-reduced result…'}
+                placeholder={tilePalette && coarse ? 'Tap or drag the tiles, or ⌨ to type' : chosen.idiom ? (chosen.rule.key === 'relpro' ? 'Enter λx.…' : 'Enter the translation, e.g. [∃x: …](…)') : chosen.isPA ? 'Enter λx₀'+chosen.idx+'.[…]' : chosen.isPM ? 'Enter the modified predicate λx.[ … ]' : 'Enter the β-reduced result…'}
                 status={fb ? (fb.kind === 'good' ? 'ok' : 'err') : ''} />
               <button className="btn btn-primary" onClick={check}>Check answer</button>
             </div>
+            {tilePalette && <TileTray tiles={tilePalette} value={val} onChange={setVal} fieldRef={entryRef} touch={coarse} />}
             <div className="dock-tools">
-              <SymbolPalette enabledOps={allowed && allowed.ops} idiom={isIdiom ? set.idiom : null} onInsert={(t) => api.current && api.current.insert(t)} />
+              {!(phone && tilePalette) && <SymbolPalette enabledOps={allowed && allowed.ops} idiom={isIdiom ? set.idiom : null} onInsert={(t) => api.current && api.current.insert(t)} />}
               <span style={{ flex: 1 }} />
-              {phone && tileSet && <button className="btn-ghost" onClick={() => { setTiles([]); setVal(''); setAnswerMode('tiles'); }}>Use tiles</button>}
+              {onToggleAnswerTiles && <button className={'btn-ghost tiles-toggle' + (answerTiles ? ' on' : '')} aria-pressed={!!answerTiles} onClick={onToggleAnswerTiles}>▦ Tiles</button>}
               <button className="btn-ghost" onClick={() => { if (selected.pa) { setSelected(null); } setChosen(null); setFb(null); }}>Back</button>
             </div>
-            </>)}
             {fb && <Feedback kind={fb.kind}>{fb.msg}</Feedback>}
           </>);
         })()}

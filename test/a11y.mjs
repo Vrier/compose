@@ -10,11 +10,12 @@
      B. ASCII ALIASES — a term typed with ASCII aliases must parse to the same
         term as one typed with the symbols, since the Ctrl shortcuts in the
         palette are unreliable on Windows and Linux.
-     C. TILES (S92) — on a phone a result can be built from tiles in place
-        of typing (compose/tiles.js). Every meaning the solver gives any node
-        of any worksheet, printed in its worksheet's notation, cut into tiles
-        and joined again, must read back as the same term; and each tile has a
-        spoken name with none of the glyphs.
+     C. ANSWER TILES (S92, S93) — a result can be built from tiles under the
+        answer field (compose/tiles.js). Every meaning the solver gives any
+        node of any worksheet, printed in its worksheet's notation, must be
+        buildable from its tiles by taps and ⇥ alone and read back as the same
+        term; each tile has a spoken name with none of the glyphs; and the
+        field editing (brackets with a predicate, ⇥, ⌫ by pieces) behaves.
 
    No external dependencies.
    =========================================================================== */
@@ -117,11 +118,14 @@ for (const [ascii, unicode] of ALIASES) {
   } else pass++;
 }
 
-/* ---- C. tiles rebuild every solved meaning ------------------------------ */
-// The tiles for a step are the tokens of the unreduced term and of the result;
-// what matters is that the result itself can be spelt with them. A name the
-// notation prints in another spelling (hk prints the evaluation world w0 as
-// w) is mapped back by T.names, so the tile shows w and the answer reads w0.
+/* ---- C. answer tiles build every solved meaning -------------------------- */
+// The tiles for a step come from the unreduced term and the result. What
+// matters is that the result can be built with them by taps and ⇥ alone:
+// LCTiles.plan gives the taps for a printed term, LCTiles.build replays them
+// through the same insert/stepOut the tray uses, and the text must read back
+// as the same term. A name the notation prints in another spelling (hk prints
+// the evaluation world w0 as w) is mapped back by LCTiles.names, so the tile
+// shows w and inserts w0.
 let tileTerms = 0, tileWorksheets = 0;
 const tileFails = [];
 for (const file of fs.readdirSync(path.join(SRC, 'exercises')).filter((f) => f.endsWith('.compose.json')).sort()) {
@@ -139,36 +143,54 @@ for (const file of fs.readdirSync(path.join(SRC, 'exercises')).filter((f) => f.e
         if (!m || !m.term) continue;
         const shown = set.idiom ? m.term : E.prettifyVars(E.normalize(m.term));
         const printed = E.toStr(shown);
-        const tiles = T.tokens(printed);
-        const back = T.join(tiles, T.names(shown, E));
-        const r = E.tryParse(back, set.idiom ? nota : undefined);
+        const pal = T.palette([printed], [], T.names(shown, E));
+        const pl = T.plan(printed, pal);
         tileTerms++;
+        if (pl.missing.length) { tileFails.push(`${key} ${p.id} ${id}: no tile for ${pl.missing.join(' ')} in ${printed}`); continue; }
+        const built = T.build(pl.steps, pal);
+        const r = E.tryParse(built, set.idiom ? nota : undefined);
         if (!r.ok || !E.equivACη(r.ast, shown)) {
-          tileFails.push(`${key} ${p.id} ${id}: ${printed} -> ${back} ${r.ok ? '(not the same term)' : '(' + r.error + ')'}`);
+          tileFails.push(`${key} ${p.id} ${id}: ${printed} -> ${built} ${r.ok ? '(not the same term)' : '(' + r.error + ')'}`);
         }
-        for (const t of T.tileSet([printed], [])) {
-          const sp = T.speak(t);
-          if (!sp || GLYPHS.test(sp)) tileFails.push(`tile ${t} has no spoken name: ${sp}`);
-        }
+        for (const t of pal) if (!t.spoken || GLYPHS.test(t.spoken)) tileFails.push(`tile ${t.face} has no spoken name: ${t.spoken}`);
       }
     }
   });
 }
 if (tileFails.length) fails.push(...tileFails.slice(0, 20));
 else pass++;
-// the evaluation world: shown as w in hk, read back as w0
+// the evaluation world: shown as w in hk, inserted as w0
 E.withNotation('hk', () => {
   const t = E.parse('loyal(w0, x)');
-  const tiles = T.tokens(E.toStr(t));
-  eq('hk world tile face', tiles.join(' '), 'loyal ( w , x )');
-  eq('hk world tile value', T.join(tiles, T.names(t, E)), 'loyal(w0,x)');
+  const pal = T.palette([E.toStr(t)], [], T.names(t, E));
+  eq('hk world tile', pal.map((x) => x.face + '=' + x.insert).join(' '), 'loyal=loyal() w=w0 x=x ,=, ');
 });
-eq('tile order', T.tileSet(['(λxλy.greet(y, x))(f)'], ['λy.greet(y, f)']).join(' '), 'λx λy greet y x f ( ) . ,');
-eq('tile speech', ['λx1', '∧', '(', 'greet'].map(T.speak).join(' | '), 'lambda x one | and | open bracket | greet');
+// the palette for "(λxλy.greet(y, x))(f)" reduced to "λy.greet(y, f)"
+eq('tile palette', T.palette(['(λxλy.greet(y, x))(f)'], ['λy.greet(y, f)']).map((x) => x.face).join(' '), 'λx λy greet y x f , ( )');
+eq('tile speech', T.palette(['λx1.greet(x1, f) ∧ ¬p'], []).map((x) => x.spoken).join(' | '), 'lambda x one | greet, with brackets | x one | f | p | comma | and | not');
+// editing in the field: brackets come with a predicate, ⇥ steps out, ⌫ by pieces
+{
+  const pal = T.palette(['λx.mischievous(x) ∧ hobbit(x)'], []);
+  const by = Object.fromEntries(pal.map((x) => [x.key, x]));
+  let v = '', c = 0;
+  const tap = (k) => { const r = T.insert(v, c, c, by[k]); v = r.value; c = r.caret; };
+  tap('b:λx'); tap('f:mischievous'); tap('n:x');
+  eq('predicate brings its brackets', v.slice(0, c) + '|' + v.slice(c), 'λx.mischievous(x|)');
+  c = T.stepOut(v, c); tap('o:∧'); tap('f:hobbit'); tap('n:x');
+  eq('step out, then on', v, 'λx.mischievous(x) ∧ hobbit(x)');
+  const back = [];
+  c = v.length;
+  for (let i = 0; i < 4; i++) { const r = T.deleteBack(v, c, c); v = r.value; c = r.caret; back.push(v.slice(0, c) + '|' + v.slice(c)); }
+  eq('delete by pieces', back.join(' ; '), 'λx.mischievous(x) ∧ hobbit(x|) ; λx.mischievous(x) ∧ hobbit(|) ; λx.mischievous(x) ∧ | ; λx.mischievous(x)|');
+  eq('no names run together', T.insert('[No', 3, 3, { insert: 'x' }).value, '[No x');
+  const sl = T.palette(['[∃x: Bottle(x)](Fell(x))'], []);
+  eq('aps binder brings its colon', sl.filter((x) => x.kind === 'binder').map((x) => x.face + '=' + x.insert).join(' '), '∃x:=∃x: ');
+  eq('aps binder deleted whole', T.deleteBack('[∃x: ', 5, 5).value, '[');
+}
 
 if (fails.length) {
   console.log(`✗ a11y suite: ${fails.length} failed, ${pass} passed\n`);
   for (const f of fails) console.log('  ✗ ' + f);
   process.exit(1);
 }
-console.log(`✓ a11y suite OK — ${pass} checks (spoken terms and types, ASCII aliases; tiles rebuild ${tileTerms} solved meanings in ${tileWorksheets} worksheets)`);
+console.log(`✓ a11y suite OK — ${pass} checks (spoken terms and types, ASCII aliases; tiles build ${tileTerms} solved meanings in ${tileWorksheets} worksheets)`);

@@ -158,10 +158,11 @@ function Sheet({ title, side, onClose, children, footer, className }) {
    ready node. The whole tree stays one tap away. TreeView (views.jsx) owns
    the state; these components only draw it.
 
-   The tile answer is for the step that asks for a result: the pieces of the
-   unreduced term and of the result, once each, tapped in order, so the phone
-   keyboard never covers the tree. Typing stays one tap away. The pieces come
-   from LCTiles (tiles.js).
+   The tile tray (S93, TileTray below) helps with the step that asks for a
+   result: the pieces of the unreduced term and of the result, tapped or
+   dragged into the answer field, which stays a text field. A setting (on by
+   default on a phone, off elsewhere) in app.jsx turns it on. The pieces and
+   the editing come from LCTiles (tiles.js).
    =========================================================================== */
 
 /* A thumbnail of the whole tree, one dot per node: filled when composed,
@@ -318,61 +319,173 @@ function FocusPager({ title, sub, onPrev, onNext, disabled }) {
 }
 
 /* A tile's face: a name as the term printer draws it (italic variables,
-   subscript indices, the notation's own spelling), anything else as text. */
-function tileFaceHTML(t) {
+   subscript indices, the notation's own spelling), a predicate with its
+   brackets, anything else as text. */
+function tileFaceHTML(tile) {
   const E = window.LC;
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const t = tile.face;
   const first = Array.from(t)[0];
   const isName = (s) => /^[A-Za-z][A-Za-z0-9_'‘’′]*$/.test(s);
+  let html = esc(t);
   try {
-    if ('λ∀∃ι'.indexOf(first) > -1 && isName(t.slice(first.length))) return esc(first) + E.toHTML({ t: 'sym', name: t.slice(first.length) });
-    if (isName(t)) return E.toHTML({ t: 'sym', name: t });
-  } catch (e) { /* plain text below */ }
-  return esc(t);
+    if (tile.kind === 'binder' && isName(t.slice(first.length))) html = esc(first) + E.toHTML({ t: 'sym', name: t.slice(first.length) });
+    else if (isName(t)) html = E.toHTML({ t: 'sym', name: t });
+  } catch (e) { /* plain text */ }
+  if (tile.kind === 'functor') html += '<span class="tile-brackets">( )</span>';
+  return html;
 }
 
-/* Builds an answer from tiles. `placed` is the list of tiles in order; each
-   placed tile removes itself when tapped. */
-function TileAnswer({ tiles, placed, onChange, onCheck, onType, onBack, status }) {
+function isCoarsePointer() {
+  try { return window.matchMedia('(pointer: coarse)').matches; } catch (e) { return false; }
+}
+
+/* Answer tiles under the answer field (S93). A tile is tapped or clicked to
+   go in at the cursor, or dragged to a place in the field; the field stays a
+   text field, so typing works throughout. `fieldRef` holds the entry row; the
+   input is found inside it, so ExpressionInput needs no change. On a touch
+   screen the field keeps the phone keyboard down (inputmode none) until ⌨
+   asks for it, and ◀ ▶ move the cursor. ⇥ steps out of brackets, ⌫ deletes by
+   pieces. Editing is LCTiles (tiles.js). */
+function TileTray({ tiles, value, onChange, fieldRef, touch }) {
   const T = window.LCTiles;
-  const trayRef = React.useRef(null);
+  const [keyboard, setKeyboard] = React.useState(false);
+  const [drag, setDrag] = React.useState(null);
+  const dragRef = React.useRef(null);
+  const suppressClick = React.useRef(false);
+  const input = () => (fieldRef.current ? fieldRef.current.querySelector('input') : null);
+
   React.useEffect(() => {
-    const el = trayRef.current && trayRef.current.querySelector('button');
-    if (el) el.focus({ preventScroll: true });
-  }, []);
-  const add = (t) => onChange(placed.concat([t]));
-  const removeAt = (i) => onChange(placed.slice(0, i).concat(placed.slice(i + 1)));
-  const spoken = placed.map((t) => T.speak(t)).join(' ');
+    const el = input();
+    if (!el) return;
+    if (touch && !keyboard) el.setAttribute('inputmode', 'none'); else el.removeAttribute('inputmode');
+  });
+  React.useEffect(() => () => { const el = input(); if (el) el.removeAttribute('inputmode'); }, []);
+
+  function selection() {
+    const el = input();
+    if (!el || el.selectionStart == null) return [value.length, value.length];
+    return [el.selectionStart, el.selectionEnd];
+  }
+  // The cursor is placed as soon as the new value is in the field, before the
+  // next keystroke can arrive (a frame later, a typed letter could land
+  // after the brackets).
+  const pending = React.useRef(null);
+  const place = (caret, refocus) => {
+    const el = input();
+    if (!el) return;
+    if (refocus) el.focus({ preventScroll: true });
+    try { el.setSelectionRange(caret, caret); } catch (e) { /* not focusable */ }
+  };
+  React.useLayoutEffect(() => {
+    const p = pending.current;
+    if (!p) return;
+    pending.current = null;
+    place(p.caret, p.refocus);
+  }, [value]);
+  function apply(r, refocus) {
+    if (r.value === value) { place(r.caret, refocus); return; }
+    pending.current = { caret: r.caret, refocus };
+    onChange(r.value);
+  }
+  const put = (tile, at, refocus) => {
+    const [s, e] = at != null ? [at, at] : selection();
+    apply(T.insert(value, s, e, tile), refocus);
+  };
+  const moveTo = (caret) => apply({ value, caret: Math.max(0, Math.min(value.length, caret)) }, true);
+
+  // where in the field a point falls: the nearest place between characters
+  function dropAt(x, y) {
+    const el = input();
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    if (x < r.left - 8 || x > r.right + 8 || y < r.top - 16 || y > r.bottom + 16) return null;
+    const cs = getComputedStyle(el);
+    const c = dropAt.canvas || (dropAt.canvas = document.createElement('canvas'));
+    const ctx = c.getContext('2d');
+    ctx.font = cs.font || (cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily);
+    const padL = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.borderLeftWidth) || 0);
+    const rel = x - r.left - padL + el.scrollLeft;
+    const chars = Array.from(value);
+    let acc = '', pos = 0, best = 0, bestW = 0, bestD = Infinity;
+    for (let i = 0; i <= chars.length; i++) {
+      const w = ctx.measureText(acc).width;
+      if (Math.abs(w - rel) < bestD) { bestD = Math.abs(w - rel); best = pos; bestW = w; }
+      if (i < chars.length) { acc += chars[i]; pos += chars[i].length; }
+    }
+    return { idx: best, left: r.left + padL + bestW - el.scrollLeft, top: r.top + 6, height: r.height - 12 };
+  }
+
+  function onPointerDown(e, tile) {
+    if (e.button != null && e.button !== 0) return;
+    dragRef.current = { tile, x0: e.clientX, y0: e.clientY, id: e.pointerId, active: false };
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* old browser */ }
+  }
+  function onPointerMove(e) {
+    const d = dragRef.current;
+    if (!d || d.id !== e.pointerId) return;
+    if (!d.active && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 8) return;
+    d.active = true;
+    setDrag({ tile: d.tile, x: e.clientX, y: e.clientY, hit: dropAt(e.clientX, e.clientY) });
+  }
+  function onPointerUp(e) {
+    const d = dragRef.current;
+    dragRef.current = null;
+    if (!d || !d.active) return;
+    suppressClick.current = true;
+    setTimeout(() => { suppressClick.current = false; }, 400);
+    const hit = dropAt(e.clientX, e.clientY);
+    setDrag(null);
+    if (hit) put(d.tile, hit.idx, true);
+  }
+  function onClick(e, tile) {
+    if (suppressClick.current) { suppressClick.current = false; return; }
+    put(tile, null, e.detail !== 0);
+  }
+  function toggleKeyboard() {
+    const el = input();
+    const next = !keyboard;
+    setKeyboard(next);
+    if (!el) return;
+    if (next) { el.removeAttribute('inputmode'); el.blur(); el.focus(); }
+    else { el.setAttribute('inputmode', 'none'); el.blur(); }
+  }
+  const key = (label, text, onPress, extra) => (
+    <button type="button" className="tile-key" aria-label={label} onMouseDown={(e) => e.preventDefault()}
+      onClick={(e) => onPress(e)} {...(extra || {})}>{text}</button>
+  );
+  const cur = () => selection()[0];
+  const prevLen = (p) => { const ch = Array.from(value.slice(0, p)).pop(); return ch ? ch.length : 0; };
+  const nextLen = (p) => { const ch = Array.from(value.slice(p))[0]; return ch ? ch.length : 0; };
+
   return (
-    <div className="tile-answer" onKeyDown={(e) => {
-      if (e.key === 'Backspace' && placed.length) { e.preventDefault(); onChange(placed.slice(0, -1)); }
-    }}>
-      <div className="tile-entry-row">
-        <div className={'tile-slot ' + (status || '')} role="group" aria-label={placed.length ? 'Your answer: ' + spoken : 'Your answer is empty'}>
-          {placed.length === 0 && <span className="tile-empty">Tap the tiles in order</span>}
-          {placed.map((t, i) => (
-            <button key={i} className="tile tile-placed" onClick={() => removeAt(i)} aria-label={'Remove ' + T.speak(t)}>
-              <span className="lx" aria-hidden="true" dangerouslySetInnerHTML={{ __html: tileFaceHTML(t) }} />
-            </button>
-          ))}
-          <span className="tile-caret" aria-hidden="true" />
-        </div>
-        <button className="tile-del" onClick={() => onChange(placed.slice(0, -1))} disabled={!placed.length} aria-label="Delete the last tile">⌫</button>
-      </div>
-      <div className="tile-tray" role="group" aria-label="Tiles" ref={trayRef}>
+    <div className="tile-tray-wrap">
+      <div className="tile-tray" role="group" aria-label="Answer tiles, inserted at the cursor">
         {tiles.map((t) => (
-          <button key={t} className="tile" onClick={() => add(t)} aria-label={T.speak(t)}>
+          <button key={t.key} type="button" className={'tile tile-' + t.kind} aria-label={t.spoken}
+            onMouseDown={(e) => e.preventDefault()}
+            onPointerDown={(e) => onPointerDown(e, t)} onPointerMove={onPointerMove} onPointerUp={onPointerUp}
+            onPointerCancel={() => { dragRef.current = null; setDrag(null); }}
+            onClick={(e) => onClick(e, t)}>
             <span className="lx" aria-hidden="true" dangerouslySetInnerHTML={{ __html: tileFaceHTML(t) }} />
           </button>
         ))}
       </div>
-      <div className="tile-actions">
-        <button className="btn btn-primary tile-check" onClick={onCheck} disabled={!placed.length}>Check answer</button>
-        <button className="btn-ghost tile-type" onClick={onType}>⌨ Type it</button>
-        <button className="btn-ghost tile-back" onClick={onBack}>Back</button>
+      <div className="tile-keys" role="group" aria-label="Cursor and deleting">
+        {touch && key('Move the cursor left', '◀', () => moveTo(cur() - prevLen(cur())))}
+        {touch && key('Move the cursor right', '▶', () => moveTo(cur() + nextLen(cur())))}
+        {key('Step out of the brackets', <>⇥<span className="tile-key-word"> out</span></>, () => moveTo(T.stepOut(value, cur())))}
+        {key('Delete', '⌫', (e) => { const [s, en] = selection(); apply(T.deleteBack(value, s, en), e.detail !== 0); })}
+        {touch && key(keyboard ? 'Hide the keyboard' : 'Type with the keyboard', '⌨', toggleKeyboard, { 'aria-pressed': keyboard, className: 'tile-key' + (keyboard ? ' on' : '') })}
       </div>
+      {drag && (
+        <div className="tile-ghost tile" style={{ left: drag.x, top: drag.y }} aria-hidden="true">
+          <span className="lx" dangerouslySetInnerHTML={{ __html: tileFaceHTML(drag.tile) }} />
+        </div>
+      )}
+      {drag && drag.hit && <div className="tile-drop" style={{ left: drag.hit.left, top: drag.hit.top, height: drag.hit.height }} aria-hidden="true" />}
     </div>
   );
 }
 
-Object.assign(window, { MiniTree, FocusStage, FocusPager, TileAnswer });
+Object.assign(window, { MiniTree, FocusStage, FocusPager, TileTray, isCoarsePointer });

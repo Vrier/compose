@@ -1135,6 +1135,16 @@ function App() {
   React.useEffect(() => { if (!isTablet) setDrawer(null); }, [isTablet]);
   const [collapseResolved, setCollapseResolved] = useState(() => load('lc2-collapse', false));
   const [autoNN, setAutoNN] = useState(() => load('lc2-auto-nn', false));
+  // S93: answer tiles under the answer field. Kept per device ('on'/'off',
+  // un-namespaced like lc2-force-layout); unset means on for a phone, off
+  // elsewhere, so the default follows the layout until a choice is made.
+  const [answerTilesPref, setAnswerTilesPref] = useState(() => { try { return localStorage.getItem('lc2-answer-tiles'); } catch (e) { return null; } });
+  const answerTiles = answerTilesPref ? answerTilesPref === 'on' : isMobile;
+  function toggleAnswerTiles() {
+    const next = answerTiles ? 'off' : 'on';
+    setAnswerTilesPref(next);
+    try { localStorage.setItem('lc2-answer-tiles', next); } catch (e) { /* private mode */ }
+  }
   // S89: on by default; the steady emphasis and the three-ripple beacon on
   // nodes that are ready to compose (themes.css, .tree-wrap.hl-ready)
   const [highlightReady, setHighlightReady] = useState(() => load('lc2-highlight-ready', true));
@@ -2156,7 +2166,7 @@ function App() {
     if (group.kind === 'tree') {
       const meanings = (work[k] && work[k].meanings) || {};
       const lf = (work[k] && work[k].lf) || {};
-      return <TreeView key={k} set={set} problem={problem} meanings={meanings} allowed={allowed} teacherMode={teacherMode} phone={isMobile}
+      return <TreeView key={k} set={set} problem={problem} meanings={meanings} allowed={allowed} teacherMode={teacherMode} phone={isMobile} answerTiles={answerTiles} onToggleAnswerTiles={toggleAnswerTiles}
         density={t.spacing} showLeaves={t.leaves}
         onSetMeanings={(obj) => updWork(k, { meanings: obj })}
         lf={lf}
@@ -2964,6 +2974,7 @@ function App() {
             <div className="sp-kicker">Derivations</div>
             {settingsSwitch('Highlight nodes ready to compose', highlightReady, () => setHighlightReady((v) => !v), 'hl')}
             {settingsSwitch('Auto-resolve non-branching', autoNN, () => setAutoNN((v) => !v), 'nn')}
+            {settingsSwitch('Answer tiles', answerTiles, toggleAnswerTiles, 'tiles')}
             {!isStudentBuild && settingsSwitch('Auto-apply composition rules', autoCompose, () => setAutoCompose((v) => !v), 'compose')}
             {settingsSwitch('Collapse resolved subtrees', collapseResolved, () => setCollapseResolved((v) => !v), 'collapse')}
             {!isStudentBuild && settingsSwitch('Teacher mode', teacherMode, toggleTeacherMode, 'teacher')}
@@ -3758,6 +3769,10 @@ function App() {
             <label className="settings-row">
               <span className="settings-label">Auto-resolve non-branching</span>
               <button className={'beh-toggle' + (autoNN ? ' on' : '')} role="switch" aria-checked={autoNN} onClick={() => setAutoNN(v => !v)}><span className="beh-knob" /></button>
+            </label>
+            <label className="settings-row">
+              <span className="settings-label">Answer tiles</span>
+              <button className={'beh-toggle' + (answerTiles ? ' on' : '')} role="switch" aria-checked={answerTiles} onClick={toggleAnswerTiles}><span className="beh-knob" /></button>
             </label>
             <label className="settings-row">
               <span className="settings-label">Highlight nodes ready to compose</span>

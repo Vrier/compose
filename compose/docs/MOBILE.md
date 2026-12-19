@@ -55,17 +55,26 @@ writes the key and dispatches a `resize` so the hook re-evaluates in-tab.
   order; swipe or the arrows) over compact rule buttons. Composing a node moves
   the focus to its mother if she is ready, else to the next ready node. In the
   whole tree on a phone, tapping a node opens it in the focus view. Keys: N and
-  Shift+N step through the ready nodes, U goes to the mother. The choice of
-  view is kept per device in `localStorage['lc2-phone-tree']`.
-- **Tile answers** (S92, `TileAnswer` in `mobile.jsx`, tokens from
+  Shift+N step through the ready nodes, U goes to the mother. Every
+  derivation opens in the focus view (S93); Whole tree lasts for the
+  derivation in hand.
+- **Answer tiles** (S92, reworked S93; `TileTray` in `mobile.jsx`, editing in
   `tiles.js`) — a step that asks for a result (β-reduction, Predicate
-  Modification, Predicate Abstraction, an aps translation written out) offers
-  the tokens of the unreduced term and of the result as tiles, so the phone
-  keyboard never covers the tree. `LCTiles.names` maps a name the notation
-  prints differently (hk's `w0` as `w`) back to the parser's name. **Type it**
-  falls back to the input and palette; the choice is kept in
-  `localStorage['lc2-answer-input']`. `test/a11y.mjs` section C rebuilds every
-  solved meaning in the library from its tiles.
+  Modification, Predicate Abstraction, an aps translation written out) shows
+  the pieces of the unreduced term and of the result under the answer field,
+  which stays an ordinary text field. A tile is tapped or clicked to go in at
+  the cursor, or dragged (pointer events, so touch and mouse alike) to a place
+  in the field. A predicate tile inserts `name()` with the cursor between the
+  brackets, a binder tile `λx.` (in the aps notation `∃x: `); **⇥ out** steps
+  past the next closing bracket and ⌫ deletes by pieces. On a touch screen the
+  field has `inputmode="none"` until **⌨** asks for the keyboard, and ◀ ▶
+  move the cursor; the symbol palette gives way to the tiles on a phone.
+  `LCTiles.names` maps a name the notation prints differently (hk's `w0` as
+  `w`) back to the parser's. The **Answer tiles** setting (Display, both
+  settings panels, and **▦ Tiles** in the dock) is kept per device in
+  `localStorage['lc2-answer-tiles']`; unset, it is on for a phone and off
+  elsewhere. `test/a11y.mjs` section C builds every solved meaning in the
+  library from its tiles by taps and ⇥ alone.
 - The derivation canvas (the whole tree), compose dock, and symbol palette are
   the **same** `views.jsx` components, restyled under `.app.is-mobile` in
   `themes.css` (44px touch targets, 16px input to stop iOS zoom, palette as an
@@ -77,6 +86,6 @@ writes the key and dispatches a `resize` so the hook re-evaluates in-tab.
 |---|---|
 | `useIsMobile`, `Sheet`, `MobileTabBar`, `setForceLayout` | `mobile.jsx` |
 | Focus view, pager, thumbnail, tile answer (S92) | `mobile.jsx`, state in `views.jsx` `TreeView` |
-| Tile tokens, spoken tile names | `tiles.js` |
+| Answer tiles: pieces, insertion, ⇥, ⌫, spoken names | `tiles.js` |
 | Layout branch, tab wiring, sheets, slim top bar | `app.jsx` |
 | `.app.is-mobile …` responsive rules | `themes.css` (bottom section) |
