@@ -2156,7 +2156,7 @@ function App() {
     if (group.kind === 'tree') {
       const meanings = (work[k] && work[k].meanings) || {};
       const lf = (work[k] && work[k].lf) || {};
-      return <TreeView key={k} set={set} problem={problem} meanings={meanings} allowed={allowed} teacherMode={teacherMode}
+      return <TreeView key={k} set={set} problem={problem} meanings={meanings} allowed={allowed} teacherMode={teacherMode} phone={isMobile}
         density={t.spacing} showLeaves={t.leaves}
         onSetMeanings={(obj) => updWork(k, { meanings: obj })}
         lf={lf}

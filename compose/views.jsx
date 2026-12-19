@@ -46,7 +46,7 @@ function leafToken(word) {
 }
 
 /* ---- TreeView ---------------------------------------------------------- */
-function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode }) {
+function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone }) {
   // ---- scope-target support (declared first so the working tree can key off it) ----
   // W14 (review 2.5): targetsMode 'any' means any one target completes the
   // derivation (equivalent formulations / either scope acceptable) — graded
@@ -125,6 +125,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   // stays; this is the second way in. {nodeId, label, bindIdx, sites:[{id,label,gloss}]}
   const [qrPick, setQrPick] = useState(null);
   const [live, setLive] = useState('');     // S81: one-shot screen-reader announcement
+  const focusModeRef = useRef(false);       // S92: the phone's focus view is showing
+  const focusIntoDockRef = useRef(false);   // S92: move keyboard focus into the dock once
   const focusAfterRef = useRef(null);       // S81: node to focus once the tree has re-rendered
   // Assessment mode (W3): a hosted version can be served with
   // assignment.mode === 'assessment' — every reveal-the-answer affordance
@@ -138,6 +140,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   // a rule is chosen the ExpressionInput's own autoFocus takes over.
   useEffect(() => {
     if (selected && !chosen && dockRef.current) {
+      // S92: the focus view selects its ready node by itself; focus follows
+      // only once the student has acted (moved, or composed a node)
+      if (focusModeRef.current && !focusIntoDockRef.current) return;
+      focusIntoDockRef.current = false;
       const el = dockRef.current.querySelector('button, input');
       if (el) el.focus();
     } else if (!selected && lastPickedRef.current) {
@@ -333,6 +339,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       focusAfterRef.current = 'qrlp-' + qrIdx;
       lastPickedRef.current = null;
       setQrPick(null);
+      if (focusModeRef.current) setFocusId(null);
       setLive('Raised ' + qrPick.label + ' to ' + (site ? site.label : 'the clause') +
               '; trace t' + qrIdx + ' inserted. Focus is on the new lambda binder node, ' +
               'which Predicate Abstraction resolves.');
@@ -481,6 +488,135 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       }
       default: return null;
     }
+  }
+
+  // ---- S92: the phone's focus view ---------------------------------------
+  // One node and its daughters at reading size (mobile.jsx FocusStage), with
+  // the rules in the dock. The node in focus is focusId, else the first ready
+  // node, else the root. A ready node in focus is selected for composing by
+  // itself; once it is composed the focus moves to its mother if she is
+  // ready, else to the next ready node. The view and the way of entering a
+  // result are remembered on the device (lc2-phone-tree, lc2-answer-input).
+  const readPref = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
+  const writePref = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const [phoneView, setPhoneViewState] = useState(() => readPref('lc2-phone-tree', 'focus'));
+  const [answerMode, setAnswerModeState] = useState(() => readPref('lc2-answer-input', 'tiles'));
+  const setAnswerMode = (v) => { setAnswerModeState(v); writePref('lc2-answer-input', v); };
+  const focusMode = !!phone && phoneView === 'focus';
+  focusModeRef.current = focusMode;
+  const [focusId, setFocusId] = useState(null);
+  useEffect(() => { setFocusId(null); }, [problem.id, activeTargetIdx]);
+  const readyIds = treeNav.order.filter((id) => treeNav.byId[id] && isAvailable(treeNav.byId[id]));
+  const isBranchingNode = (n) => !!(n && n.children && n.children.length);
+  const focusNode = (focusId && isBranchingNode(treeNav.byId[focusId]) && treeNav.byId[focusId])
+    || (readyIds.length ? treeNav.byId[readyIds[0]] : root);
+  const focusStatus = getMeaning(focusNode) ? 'done' : isAvailable(focusNode) ? 'ready' : 'wait';
+  const wasReadyRef = useRef(null);
+  const autoMovedRef = useRef(null);
+  function goFocus(id) {
+    autoMovedRef.current = null; wasReadyRef.current = null;
+    focusIntoDockRef.current = true;
+    setFocusId(id); setFb(null); setQrPick(null);
+  }
+  function setPhoneView(v) {
+    if (v === 'whole') { setSelected(null); setChosen(null); setQrPick(null); }
+    setPhoneViewState(v); writePref('lc2-phone-tree', v);
+  }
+  // On a phone the whole tree is a map: a node tapped there opens the focus
+  // view on it (a leaf, on its mother).
+  const mapMode = !!phone && !focusMode;
+  function openInFocus(node) {
+    const id = isBranchingNode(node) ? node.id : treeNav.parent[node.id];
+    if (!id) return;
+    setPhoneView('focus'); goFocus(id);
+  }
+  function stepReady(dir) {
+    if (!readyIds.length) return;
+    const order = treeNav.order, at = order.indexOf(focusNode.id);
+    let to;
+    if (dir > 0) to = readyIds.find((x) => order.indexOf(x) > at) || readyIds[0];
+    else { const before = readyIds.filter((x) => order.indexOf(x) < at); to = before.length ? before[before.length - 1] : readyIds[readyIds.length - 1]; }
+    goFocus(to);
+  }
+  function focusAdvanceTarget(id) {
+    let p = treeNav.parent[id];
+    while (p) {
+      const pn = treeNav.byId[p];
+      if (isAvailable(pn)) return p;
+      if (!getMeaning(pn)) break;
+      p = treeNav.parent[p];
+    }
+    const order = treeNav.order, at = order.indexOf(id);
+    return readyIds.find((x) => order.indexOf(x) > at) || readyIds[0] || (getMeaning(root) ? root.id : null);
+  }
+  useEffect(() => {
+    if (!focusMode || !focusNode) return;
+    const id = focusNode.id;
+    if (focusStatus === 'ready') { wasReadyRef.current = id; return; }
+    if (focusStatus !== 'done') return;
+    if (wasReadyRef.current !== id && autoMovedRef.current !== id) return;
+    wasReadyRef.current = null;
+    const next = focusAdvanceTarget(id);
+    if (next && next !== id) { autoMovedRef.current = next; focusIntoDockRef.current = true; setFocusId(next); }
+  }, [focusMode, focusNode && focusNode.id, focusStatus]);
+  useEffect(() => {
+    if (!focusMode || !focusNode) return;
+    if (focusStatus === 'ready') {
+      if (!(selected && selected.node.id === focusNode.id && selected.mode === 'compose')) {
+        setSelected({ node: focusNode, mode: 'compose' });
+        setChosen(null); setVal(''); setRejected({});
+      }
+    } else if (selected && (selected.mode === 'compose' || selected.node.id === focusNode.id)) {
+      setSelected(null); setChosen(null);
+    }
+  }, [focusMode, focusNode && focusNode.id, focusStatus, !selected]);
+  function focusInfo(n) {
+    const leaf = !n.children || !n.children.length;
+    const tok = leafToken(n.word || '');
+    const m = getMeaning(n);
+    const avail = isAvailable(n);
+    const shiftable = !!(m && allowedShiftsFor(m.type).length > 0);
+    return {
+      node: n, leaf, m, shiftable,
+      index: leaf && tok.index ? tok.index : null,
+      trace: leaf && tok.trace ? tok.trace : null,
+      marker: leaf && isMarkerLeaf(n),
+      status: m ? 'done' : avail ? 'ready' : leaf ? 'leaf' : 'wait',
+      label: leaf ? String(n.word || '') : (n.label || '•'),
+      span: leaf ? '' : spanOf(n, 5),
+      a11y: nodeA11yLabel(n, m, leaf, avail, shiftable, tok),
+      waitingFor: leaf ? [] : realChildren(n).filter((c) => !getMeaning(c)).map((c) => c.label || c.word || '•'),
+    };
+  }
+  const focusStatusOf = (n) => (isBranchingNode(n) ? (getMeaning(n) ? 'done' : isAvailable(n) ? 'ready' : 'wait') : 'leaf');
+  function focusKeys(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = e.target && e.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (e.key === 'n' || e.key === 'N') { e.preventDefault(); stepReady(e.shiftKey ? -1 : 1); }
+    else if (e.key === 'u' || e.key === 'U') { const p = treeNav.parent[focusNode.id]; if (p) { e.preventDefault(); goFocus(p); } }
+  }
+
+  // ---- S92: tiles for the result, on a phone -----------------------------
+  const [tiles, setTiles] = useState([]);
+  useEffect(() => { setTiles([]); }, [chosen]);
+  const tileSet = React.useMemo(() => {
+    if (!phone || !chosen || !selected || !window.LCTiles) return null;
+    try {
+      const T = window.LCTiles;
+      const answer = chosen.idiom ? chosen.result.term : E.prettifyVars(E.normalize(chosen.result.term));
+      const sources = [];
+      if (chosen.idiom) realChildren(selected.node).forEach((c) => { const m = getMeaning(c); if (m) sources.push(m.term); });
+      else if (chosen.isPM) (chosen.sisters || []).forEach((x) => { if (x) sources.push(x.term); });
+      else if (chosen.isPA) sources.push(chosen.result.inner);
+      else sources.push(chosen.raw || chosen.result.term);
+      return { tiles: T.tileSet(sources.map((t) => E.toStr(t)), [E.toStr(answer)]), names: T.names([answer].concat(sources), E) };
+    } catch (e) { return null; }
+  }, [phone, chosen]);
+  function setTilesAndVal(next) {
+    setTiles(next);
+    setVal(window.LCTiles.join(next, tileSet && tileSet.names));
+    if (fb && fb.kind === 'bad') setFb(null);
   }
 
   const rootMeaning = getMeaning(root);
@@ -748,7 +884,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
-  }, []);
+  }, [focusMode]); // S92: the canvas is not mounted in the focus view
 
   // ---- fit-to-view: default zoom + pan so the WHOLE tree is visible -------
   const fitTree = React.useCallback(() => {
@@ -769,7 +905,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   React.useLayoutEffect(() => {
     const id = requestAnimationFrame(fitTree);
     return () => cancelAnimationFrame(id);
-  }, [problem.id, fitTree]);
+  }, [problem.id, fitTree, focusMode]);
 
   function pickNode(node) {
     setLive('');
@@ -1017,7 +1153,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const sentence = problem.gloss || treeGloss(root);
 
   return (
-    <div className="stage">
+    <div className={'stage' + (phone ? ' phone-stage' : '') + (focusMode ? ' focus-mode' : '')}>
       <div className="prob-head">
         <div className="prob-eyebrow">
           <span>Derivation</span>
@@ -1033,7 +1169,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             if (hasScopes) { setScopeFb(null); }
             else { setSingleFb(null); }
             if (onResetExercise) onResetExercise(); else onSetMeanings({});
-            setSelected(null); setFb(null);
+            setSelected(null); setFb(null); setFocusId(null);
           }}>↺ Reset</button>
           {(teacherMode || (allDone && !LC_ASSESSMENT)) && solution[root.id] && (
             <button className="btn-ghost latex-btn" title="Copy this derivation as LaTeX (forest) — paste into a handout or paper" onClick={copyLaTeX}>{latexCopied ? '✓ Copied' : '⎘ Copy LaTeX'}</button>
@@ -1109,7 +1245,23 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         </div>
       </div>
 
+      {focusMode ? (
+        <FocusStage
+          self={focusInfo(focusNode)}
+          path={(() => { const out = []; let p = treeNav.parent[focusNode.id]; while (p) { const pn = treeNav.byId[p]; out.unshift({ id: p, label: pn.label || '•', span: spanOf(pn, 5) }); p = treeNav.parent[p]; } return out; })()}
+          daughters={(focusNode.children || []).map(focusInfo)}
+          layout={layout} statusOf={focusStatusOf}
+          onGo={goFocus} onWhole={() => setPhoneView('whole')}
+          onShift={(n) => { focusIntoDockRef.current = true; pickNode(n); }}
+          onReset={resetNode}
+          canRaise={isRaisable(focusNode)} onRaise={() => startQRPick(focusNode)}
+          onSwipe={stepReady} onKeyNav={focusKeys}
+          showLeaves={showLeaves !== false} />
+      ) : (
       <div className="canvas-shell">
+        {phone && (
+          <button className="focus-back" onClick={() => setPhoneView('focus')}>Focus view</button>
+        )}
         <div className="zoom-controls" role="group" aria-label="Zoom">
           <button className="zoom-btn" title="Zoom out" onClick={() => zoomButton(-1)}>−</button>
           <button className="zoom-btn zoom-level" title="Fit the whole tree to view" onClick={fitTree}>{Math.round(zoom * 100)}%</button>
@@ -1172,7 +1324,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             if (shiftable) cls.push('shiftable'); if (m && m.shifted) cls.push('shifted');
             const isCollapsed = allow.collapseResolved && collapsedSet.has(node.id);
             const dim = !leaf && !avail && !m && !sel;
-            const clickable = !isCollapsed && ((!leaf && (avail || m)) || (leaf && shiftable));
+            const clickable = !isCollapsed && (mapMode || (!leaf && (avail || m)) || (leaf && shiftable));
             const extraY = nodeExtraY[node.id] || 0;
             return (
               <div key={node.id} className={'tree-node' + (dim ? ' node-locked' : '')}
@@ -1206,19 +1358,19 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                   tabIndex={!isCollapsed && node.id === rovingFocusId ? 0 : -1}
                   data-nodeid={node.id}
                   onFocus={() => { if (rovingId !== node.id) setRovingId(node.id); }}
-                  aria-label={nodeA11yLabel(node, m, leaf, avail, shiftable, tok)}
+                  aria-label={nodeA11yLabel(node, m, leaf, avail, shiftable, tok) + (mapMode ? '. Opens in the focus view' : '')}
                   aria-pressed={clickable ? !!sel : undefined}
                   onKeyDown={(e) => {
                     const to = treeNavTarget(e, node.id);
                     if (to) { e.preventDefault(); e.stopPropagation(); focusTreeNode(to); return; }
                     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home'].includes(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); return; }
-                    if (clickable && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); lastPickedRef.current = node.id; pickNode(node); return; }
+                    if (clickable && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); if (mapMode) { openInFocus(node); return; } lastPickedRef.current = node.id; pickNode(node); return; }
                     // S81: R raises a quantifier from the keyboard
                     if ((e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.metaKey && !e.altKey && isRaisable(node)) {
                       e.preventDefault(); e.stopPropagation(); lastPickedRef.current = node.id; startQRPick(node);
                     }
                   }}
-                  onClick={(e) => { if (clickable) { e.stopPropagation(); lastPickedRef.current = node.id; pickNode(node); } }}>
+                  onClick={(e) => { if (clickable) { e.stopPropagation(); if (mapMode) { openInFocus(node); return; } lastPickedRef.current = node.id; pickNode(node); } }}>
                   {m && !m.shifted && !leaf && m.rule && m.rule !== 'lex' && <span className="node-rule-tag">{m.rule}</span>}
                   {shiftable && !sel && <span className="shift-dot" title="Type-shiftable">⇅</span>}
                   {leaf
@@ -1265,6 +1417,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         })()}
       </div>
       </div>
+      )}
 
       <div className="dock" ref={dockRef}
         onKeyDown={(e) => {
@@ -1272,7 +1425,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           e.stopPropagation();
           if (qrPick) { cancelQRPick(); }
           else if (chosen) { if (selected && selected.pa) setSelected(null); setChosen(null); setFb(null); }
-          else if (selected) { setSelected(null); setFb(null); setRejected({}); }
+          else if (selected && !(focusMode && selected.mode === 'compose')) { setSelected(null); setFb(null); setRejected({}); }
         }}>
         {/* S81: both regions are always present, so a screen reader is
             already watching them when their text changes. */}
@@ -1319,9 +1472,19 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           </>
         )}
 
-        {!selected && !qrPick && !allDone && (
+        {focusMode && !qrPick && !chosen && (() => {
+          const i = readyIds.indexOf(focusNode.id);
+          const title = <><i className="fpg-node">{focusNode.label || '•'}</i> <span className="fpg-span">{spanOf(focusNode, 5)}</span></>;
+          const sub = i > -1 ? 'ready node ' + (i + 1) + ' of ' + readyIds.length
+            : readyIds.length ? readyIds.length + (readyIds.length === 1 ? ' node is' : ' nodes are') + ' ready: use the arrows'
+            : allDone ? 'every node is composed' : '';
+          return <FocusPager title={title} sub={sub} disabled={!readyIds.length || (readyIds.length === 1 && i === 0)}
+            onPrev={() => stepReady(-1)} onNext={() => stepReady(1)} />;
+        })()}
+        {!selected && !qrPick && !allDone && !focusMode && (
           <div className="dock-hint">
-            {availCount > 0 ? 'Select a highlighted node to compute its meaning.'
+            {mapMode ? 'Tap a node to work on it.'
+              : availCount > 0 ? 'Select a highlighted node to compute its meaning.'
               : 'Work bottom-up — the next node lights up once its children are resolved.'}
           </div>
         )}
@@ -1403,7 +1566,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                     </button>
                   );
                 })}
-                <button className="btn-ghost" style={{ alignSelf: 'center' }} onClick={() => { setSelected(null); setFb(null); setRejected({}); }}>Cancel</button>
+                {!focusMode && <button className="btn-ghost" style={{ alignSelf: 'center' }} onClick={() => { setSelected(null); setFb(null); setRejected({}); }}>Cancel</button>}
               </div>
               <div className="dock-hint" style={{ fontSize: 13 }}>Pick the rule you think applies — invalid choices are marked in red with the reason.</div>
               {fb && <Feedback kind={fb.kind}>{fb.msg}</Feedback>}
@@ -1442,6 +1605,12 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                       </>
               }
             </div>
+            {phone && answerMode === 'tiles' && tileSet ? (
+              <TileAnswer tiles={tileSet.tiles} placed={tiles} onChange={setTilesAndVal} onCheck={check}
+                status={fb ? (fb.kind === 'good' ? 'ok' : 'err') : ''}
+                onType={() => setAnswerMode('type')}
+                onBack={() => { if (selected.pa) { setSelected(null); } setChosen(null); setFb(null); }} />
+            ) : (<>
             <div className="entry-row">
               <ExpressionInput value={val} onChange={setVal} onSubmit={check} apiRef={api} autoFocus
                 placeholder={chosen.idiom ? (chosen.rule.key === 'relpro' ? 'Enter λx.…' : 'Enter the translation, e.g. [∃x: …](…)') : chosen.isPA ? 'Enter λx₀'+chosen.idx+'.[…]' : chosen.isPM ? 'Enter the modified predicate λx.[ … ]' : 'Enter the β-reduced result…'}
@@ -1451,9 +1620,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             <div className="dock-tools">
               <SymbolPalette enabledOps={allowed && allowed.ops} idiom={isIdiom ? set.idiom : null} onInsert={(t) => api.current && api.current.insert(t)} />
               <span style={{ flex: 1 }} />
-
+              {phone && tileSet && <button className="btn-ghost" onClick={() => { setTiles([]); setVal(''); setAnswerMode('tiles'); }}>Use tiles</button>}
               <button className="btn-ghost" onClick={() => { if (selected.pa) { setSelected(null); } setChosen(null); setFb(null); }}>Back</button>
             </div>
+            </>)}
             {fb && <Feedback kind={fb.kind}>{fb.msg}</Feedback>}
           </>);
         })()}

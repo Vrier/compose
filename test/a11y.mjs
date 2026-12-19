@@ -10,6 +10,11 @@
      B. ASCII ALIASES — a term typed with ASCII aliases must parse to the same
         term as one typed with the symbols, since the Ctrl shortcuts in the
         palette are unreliable on Windows and Linux.
+     C. TILES (S92) — on a phone a result can be built from tiles in place
+        of typing (compose/tiles.js). Every meaning the solver gives any node
+        of any worksheet, printed in its worksheet's notation, cut into tiles
+        and joined again, must read back as the same term; and each tile has a
+        spoken name with none of the glyphs.
 
    No external dependencies.
    =========================================================================== */
@@ -24,7 +29,9 @@ globalThis.window = globalThis;
 const load = (f) => vm.runInThisContext(fs.readFileSync(path.join(SRC, f), 'utf8'), { filename: f });
 load('engine.js');
 load('speech.js');
-const E = window.LC, S = window.LCSpeech;
+load('tiles.js');
+load('lcformat.js');
+const E = window.LC, S = window.LCSpeech, T = window.LCTiles, F = window.LCFormat;
 
 let pass = 0;
 const fails = [];
@@ -110,9 +117,58 @@ for (const [ascii, unicode] of ALIASES) {
   } else pass++;
 }
 
+/* ---- C. tiles rebuild every solved meaning ------------------------------ */
+// The tiles for a step are the tokens of the unreduced term and of the result;
+// what matters is that the result itself can be spelt with them. A name the
+// notation prints in another spelling (hk prints the evaluation world w0 as
+// w) is mapped back by T.names, so the tile shows w and the answer reads w0.
+let tileTerms = 0, tileWorksheets = 0;
+const tileFails = [];
+for (const file of fs.readdirSync(path.join(SRC, 'exercises')).filter((f) => f.endsWith('.compose.json')).sort()) {
+  const key = file.replace('.compose.json', '');
+  const set = F.parseFile(fs.readFileSync(path.join(SRC, 'exercises', file), 'utf8'), key);
+  const nota = set.notation || 'cc';
+  tileWorksheets++;
+  E.withNotation(nota, () => {
+    for (const g of set.groups || []) for (const p of g.problems || []) {
+      if (p.kind !== 'tree' || !p.tree) continue;
+      let res;
+      try { res = F.solveTree(F.parseTree(p.tree), set); } catch (e) { continue; }
+      for (const id in res) {
+        const m = res[id];
+        if (!m || !m.term) continue;
+        const shown = set.idiom ? m.term : E.prettifyVars(E.normalize(m.term));
+        const printed = E.toStr(shown);
+        const tiles = T.tokens(printed);
+        const back = T.join(tiles, T.names(shown, E));
+        const r = E.tryParse(back, set.idiom ? nota : undefined);
+        tileTerms++;
+        if (!r.ok || !E.equivACη(r.ast, shown)) {
+          tileFails.push(`${key} ${p.id} ${id}: ${printed} -> ${back} ${r.ok ? '(not the same term)' : '(' + r.error + ')'}`);
+        }
+        for (const t of T.tileSet([printed], [])) {
+          const sp = T.speak(t);
+          if (!sp || GLYPHS.test(sp)) tileFails.push(`tile ${t} has no spoken name: ${sp}`);
+        }
+      }
+    }
+  });
+}
+if (tileFails.length) fails.push(...tileFails.slice(0, 20));
+else pass++;
+// the evaluation world: shown as w in hk, read back as w0
+E.withNotation('hk', () => {
+  const t = E.parse('loyal(w0, x)');
+  const tiles = T.tokens(E.toStr(t));
+  eq('hk world tile face', tiles.join(' '), 'loyal ( w , x )');
+  eq('hk world tile value', T.join(tiles, T.names(t, E)), 'loyal(w0,x)');
+});
+eq('tile order', T.tileSet(['(λxλy.greet(y, x))(f)'], ['λy.greet(y, f)']).join(' '), 'λx λy greet y x f ( ) . ,');
+eq('tile speech', ['λx1', '∧', '(', 'greet'].map(T.speak).join(' | '), 'lambda x one | and | open bracket | greet');
+
 if (fails.length) {
   console.log(`✗ a11y suite: ${fails.length} failed, ${pass} passed\n`);
   for (const f of fails) console.log('  ✗ ' + f);
   process.exit(1);
 }
-console.log(`✓ a11y suite OK — ${pass} checks (spoken terms and types, ASCII aliases)`);
+console.log(`✓ a11y suite OK — ${pass} checks (spoken terms and types, ASCII aliases; tiles rebuild ${tileTerms} solved meanings in ${tileWorksheets} worksheets)`);

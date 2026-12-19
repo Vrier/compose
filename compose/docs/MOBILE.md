@@ -47,15 +47,36 @@ writes the key and dispatches a `resize` so the hook re-evaluates in-tab.
   desktop-style recents) → Author (editor, scratchpad, 📝 Notes, import) →
   Assign & share → Display (toggles + save/restore progress + ⧉ Export PNG,
   which returns to Derive before exporting) → Guide & help → Account.
-- The center derivation canvas, compose dock, and symbol palette are the **same**
-  `views.jsx` components, restyled under `.app.is-mobile` in `themes.css`
-  (44px touch targets, 16px input to stop iOS zoom, palette as an on-screen
-  keyboard).
+- **Focus view** (S92, `TreeView` with `phone`, drawn by `FocusStage` in
+  `mobile.jsx`) — the Derive tab shows one node and its daughters at reading
+  size, the path from the root (`.focus-path`) and a `MiniTree` thumbnail
+  that opens the whole tree. A ready node in focus is selected for composing
+  by itself, so the dock holds a `FocusPager` (the ready nodes, in reading
+  order; swipe or the arrows) over compact rule buttons. Composing a node moves
+  the focus to its mother if she is ready, else to the next ready node. In the
+  whole tree on a phone, tapping a node opens it in the focus view. Keys: N and
+  Shift+N step through the ready nodes, U goes to the mother. The choice of
+  view is kept per device in `localStorage['lc2-phone-tree']`.
+- **Tile answers** (S92, `TileAnswer` in `mobile.jsx`, tokens from
+  `tiles.js`) — a step that asks for a result (β-reduction, Predicate
+  Modification, Predicate Abstraction, an aps translation written out) offers
+  the tokens of the unreduced term and of the result as tiles, so the phone
+  keyboard never covers the tree. `LCTiles.names` maps a name the notation
+  prints differently (hk's `w0` as `w`) back to the parser's name. **Type it**
+  falls back to the input and palette; the choice is kept in
+  `localStorage['lc2-answer-input']`. `test/a11y.mjs` section C rebuilds every
+  solved meaning in the library from its tiles.
+- The derivation canvas (the whole tree), compose dock, and symbol palette are
+  the **same** `views.jsx` components, restyled under `.app.is-mobile` in
+  `themes.css` (44px touch targets, 16px input to stop iOS zoom, palette as an
+  on-screen keyboard).
 
 ## Where to look
 
 | Concern | File |
 |---|---|
 | `useIsMobile`, `Sheet`, `MobileTabBar`, `setForceLayout` | `mobile.jsx` |
+| Focus view, pager, thumbnail, tile answer (S92) | `mobile.jsx`, state in `views.jsx` `TreeView` |
+| Tile tokens, spoken tile names | `tiles.js` |
 | Layout branch, tab wiring, sheets, slim top bar | `app.jsx` |
 | `.app.is-mobile …` responsive rules | `themes.css` (bottom section) |

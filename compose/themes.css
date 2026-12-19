@@ -2703,3 +2703,114 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
    Dark ink there, as for --on-accent (S89). */
 :root[data-dark="true"] .rsv-abbr { color: oklch(0.17 0.02 150); }
 :root[data-dark="true"] .rsv-rule-card.auto-faded .rsv-abbr { color: var(--muted); }
+
+/* ===========================================================================
+   S92: the phone's focus view (mobile.jsx FocusStage) and tile answers
+   (TileAnswer). Touch targets are 44 px or more.
+   =========================================================================== */
+.stage.focus-mode .prob-eyebrow { display: none; }
+.stage.focus-mode .prob-head { padding-bottom: 0; }
+.focus-shell { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: 4px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+.focus-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.focus-path { display: flex; align-items: center; flex-wrap: wrap; min-width: 0; font-size: 17px; }
+.fp-step { min-width: 44px; height: 44px; padding: 0 8px; border: 0; background: none; color: var(--muted); font-style: italic; font-size: 17px; cursor: pointer; border-radius: 8px; }
+.fp-step:hover { color: var(--ink); background: var(--panel-2); }
+.fp-sep, .fp-gap { color: var(--faint-text); font-size: 15px; padding: 0 2px; }
+.fp-here { font-style: italic; font-weight: 700; padding: 0 8px; }
+.focus-whole { flex: none; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 10px 4px 6px; border: var(--bw) solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--ink-soft); font-size: 13px; cursor: pointer; }
+.mini-tree line { stroke: var(--faint); stroke-width: 1; }
+.mini-tree .mt-done { fill: var(--good); }
+.mini-tree .mt-ready { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+.mini-tree .mt-wait { fill: var(--panel); stroke: var(--faint); stroke-width: 1.2; }
+.mini-tree .mt-leaf { fill: var(--faint); }
+.mini-tree .mt-ring { fill: none; stroke: var(--accent); stroke-width: 1.3; }
+
+.focus-body { flex: 1 0 auto; display: flex; flex-direction: column; padding-top: 6px; }
+/* centred while there is room, from the top once there is not (auto margins
+   collapse; justify-content: center would push the card over the path) */
+.focus-body > :first-child { margin-top: auto; }
+.focus-body > :last-child { margin-bottom: auto; }
+.focus-mother { align-self: center; width: min(100%, 300px); box-sizing: border-box; border: 2px solid var(--line); border-radius: 14px; background: var(--panel); padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 8px; }
+.focus-mother.fm-ready { border-color: var(--accent); background: var(--accent-soft); }
+.focus-mother.fm-done { border-color: var(--good); }
+.fm-head { display: flex; align-items: baseline; gap: 8px; }
+.fm-label { font-style: italic; font-weight: 700; font-size: 22px; }
+.fm-span { flex: 1; min-width: 0; font-size: 15px; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fm-status { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.fm-ready .fm-status { color: var(--accent-ink); font-weight: 600; }
+.fm-slot { min-height: 46px; display: flex; align-items: center; justify-content: center; border: 1.5px dashed var(--accent); border-radius: 9px; background: color-mix(in oklab, var(--panel) 60%, transparent); font-style: italic; font-size: 15px; color: var(--accent-ink); }
+.fm-wait { font-size: 14px; font-style: italic; color: var(--muted); line-height: 1.4; }
+.fm-meaning, .fc-meaning { font-size: 19px; line-height: 1.4; overflow-wrap: anywhere; }
+.fc-meaning { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; font-size: 17px; }
+.fm-meaning .fc-meaning { font-size: 19px; }
+.fc-meaning .ty { font-size: 14px; }
+.fc-rule { font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; color: var(--on-good, white); background: var(--good); border-radius: 5px; padding: 1px 6px; font-style: normal; }
+.fm-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.fm-act { min-height: 44px; font-size: 14px; }
+
+.focus-edges { display: block; width: min(100%, 360px); height: 30px; align-self: center; }
+.focus-edges line { stroke: var(--faint); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.focus-kids { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.focus-kids.fk-n1 { grid-template-columns: minmax(0, 220px); justify-content: center; }
+.focus-kids.fk-n3, .focus-kids.fk-n4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fk-card { position: relative; min-height: 96px; box-sizing: border-box; text-align: left; font: inherit; color: var(--ink); background: var(--panel); border: var(--bw) solid var(--line); border-radius: 12px; padding: 10px 12px 10px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+button.fk-card { cursor: pointer; padding-right: 26px; }
+button.fk-card:hover { border-color: var(--accent); }
+.fk-card.fk-done { border-color: var(--good); }
+.fk-card.fk-ready { border: 2px solid var(--accent); background: var(--accent-soft); }
+.fk-card.fk-leaf { background: var(--panel-2); }
+.fk-card.fk-index { min-height: 0; align-items: center; justify-content: center; color: var(--muted); }
+.fk-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.fk-label { font-style: italic; font-weight: 700; font-size: 19px; }
+.fk-word { font-weight: 600; font-size: 17px; }
+.fk-span { font-size: 14px; color: var(--ink-soft); }
+.fk-status { font-size: 13px; color: var(--muted); font-style: italic; }
+.fk-status.fk-ready { color: var(--accent-ink); font-weight: 600; font-style: normal; }
+.fk-go { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); font-size: 20px; color: var(--faint-text); }
+
+.focus-back { position: absolute; left: 12px; top: 10px; z-index: 5; min-height: 40px; padding: 0 14px; border: var(--bw) solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: var(--shadow-sm); }
+
+/* the dock in the focus view: a pager, then compact rule buttons */
+.focus-pager { display: flex; align-items: center; gap: 10px; }
+.fpg-btn { flex: none; width: 46px; height: 46px; border: var(--bw) solid var(--line); border-radius: 10px; background: var(--panel-2); color: var(--ink); font-size: 22px; cursor: pointer; }
+.fpg-btn:disabled { opacity: .4; cursor: default; }
+.fpg-text { flex: 1; min-width: 0; text-align: center; }
+.fpg-title { font-size: 18px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fpg-node { font-weight: 700; }
+.fpg-span { font-size: 15px; color: var(--ink-soft); }
+.fpg-sub { font-size: 13px; color: var(--accent-ink); }
+.stage.focus-mode .dock { gap: 10px; padding-top: 12px; padding-bottom: 12px; border-radius: 16px 16px 0 0; max-height: 62%; overflow-y: auto; }
+.stage.phone-stage .dock > .dock-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; }
+.stage.phone-stage .dock > .compose-line { font-size: 18px; padding: 8px 12px; gap: 8px; }
+.stage.focus-mode .rule-chooser .rule-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.stage.focus-mode .rule-chooser > .dock-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.stage.focus-mode .rule-chooser .rule-card { flex: 1 1 96px; min-width: 0; min-height: 56px; padding: 8px 6px; align-items: center; justify-content: center; text-align: center; gap: 2px; }
+.stage.focus-mode .rule-chooser .rule-card .rc-name { flex-direction: column; gap: 1px; font-size: 12.5px; font-weight: 500; color: var(--ink-soft); line-height: 1.2; }
+.stage.focus-mode .rule-chooser .rule-card .rc-abbr { order: -1; font-size: 17px; font-weight: 700; color: var(--ink); background: none; padding: 0; letter-spacing: 0.04em; }
+.stage.focus-mode .rule-chooser .rule-card .rc-desc { display: none; }
+.stage.focus-mode .rule-chooser .rule-card.rejected { flex-basis: 100%; order: 9; }
+.stage.focus-mode .rule-chooser .rule-card.rejected .rc-name { flex-direction: row; gap: 6px; }
+.stage.focus-mode .rule-chooser .rule-card.rejected .rc-abbr { order: 0; font-size: 14px; }
+.stage.focus-mode .rule-chooser .rule-card.rejected .rc-desc { display: block; font-size: 13px; }
+.stage.focus-mode .rule-chooser .rc-auto { display: none; }
+.stage.focus-mode .rule-chooser > .dock-hint { display: none; }
+
+/* tiles */
+.tile-answer { display: flex; flex-direction: column; gap: 10px; }
+.tile-entry-row { display: flex; gap: 8px; align-items: stretch; }
+.tile-slot { flex: 1; min-width: 0; min-height: 52px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px 8px; border: 2px solid var(--accent); border-radius: 10px; background: var(--panel); }
+.tile-slot.err { border-color: var(--bad); background: var(--bad-soft); }
+.tile-slot.ok { border-color: var(--good); }
+.tile-empty { color: var(--muted); font-style: italic; font-size: 15px; padding-left: 4px; }
+.tile-caret { width: 2px; height: 26px; background: var(--accent); animation: tile-blink 1.1s steps(1) infinite; }
+@keyframes tile-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tile-caret { animation: none; } }
+.tile-del { flex: none; width: 52px; border: var(--bw) solid var(--line); border-radius: 10px; background: var(--panel-2); font-size: 20px; color: var(--ink); cursor: pointer; }
+.tile-del:disabled { opacity: .45; cursor: default; }
+.tile-tray { display: flex; flex-wrap: wrap; gap: 8px; }
+.tile { min-width: 44px; height: 44px; box-sizing: border-box; padding: 0 10px; border: var(--bw) solid var(--line); border-radius: 9px; background: var(--panel-2); color: var(--ink); font-size: 19px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.tile:hover { border-color: var(--accent); }
+.tile.tile-placed { min-width: 0; height: 36px; padding: 0 6px; font-size: 17px; background: var(--panel); border-color: var(--select); }
+.tile-actions { display: flex; gap: 8px; }
+.tile-check { flex: 1; min-height: 48px; font-size: 16px; }
+.tile-type, .tile-back { min-height: 48px; padding: 0 12px; font-size: 14px; }

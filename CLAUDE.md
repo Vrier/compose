@@ -60,7 +60,9 @@ mobile.jsx): DESKTOP (>=1180) the three-column shell UNCHANGED; TABLET
 drawer (renderSidebarBody + the drill-in renderExColumn) and a right REFERENCE
 drawer (renderMobileReference), both `Sheet side=left|right` slide-overs with a
 backdrop, never narrowing the stage; PHONE (<760) the bottom tab bar (Derive ·
-Exercises · Reference · Menu, mb-* classes) — the old chip row is gone,
+Exercises · Reference · Menu, mb-* classes; since S92 the Derive tab draws a
+focus view of one node and its daughters, and results are built from tiles,
+compose/docs/MOBILE.md) — the old chip row is gone,
 worksheet-switching lives on the Derive header + Exercises tab, Unlock in the
 Menu tab. Guide & help rows render the doc pages IN-APP
 (page:'doc' fetches the standalone page's <main>). The curated
