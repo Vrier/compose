@@ -1,0 +1,25 @@
+Default typing conventions
+
+single letter identifiers
+
+use rule function application
+use rule function composition
+
+define runs : Lx.Px
+define sees : LyLx.Rxy
+define Ann : a
+define not : Lp.~p
+
+exercise semantic types
+title Types
+directions Give the types.
+
+Lx.Px
+LyLx.Ryx
+Rab
+
+exercise tree
+title Composition
+directions Compose by Function Composition.
+
+[Ann [not runs]]

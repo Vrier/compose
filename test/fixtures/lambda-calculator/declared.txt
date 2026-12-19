@@ -1,0 +1,83 @@
+# A worksheet in the Lambda Calculator's plain-text exercise format, written
+# for COMPOSE's test suite (test/lambda-calculator.mjs). It exercises the
+# conventions COMPOSE reads from such files.
+
+Lambda Calculator conventions
+
+constants of type e : a b c ann bo
+constants of type n : k
+constants of type <e,t> : sleep dog cat happy
+constants of type <e*e,t> : like see
+constants of type <e,<n,t>> : height-at-least
+constants of type <'a,t> : nice
+variables of type e : x-z
+variables of type n : d
+variables of type <e,t> : P Q X Y
+variables of type <'a,'b> : f
+variables of type <'a'r,'r> : M
+
+multiple letter identifiers
+
+use rule function application
+use rule non-branching nodes
+use rule predicate modification
+use rule lambda abstraction
+
+define Ann : ann
+define Bo : bo
+define sleeps : Lx.sleep(x)
+define dog : Lx.dog(x)
+define happy : Lx.happy(x)
+define likes : LyLx.like(x,y)
+define sees : Ly.Lx.see(x,y)
+define every : LP.LQ.Ax[P(x) -> Q(x)]
+define every : LP.LR.Ly.Ax[P(x) -> R(x)(y)]
+define a : LP.LQ.Ex[P(x) & Q(x)]
+define not : Lp_t.~p
+define tall : Ld.Lx.height-at-least(x,d)
+define most : LP.LQ.[|P ^^ Q| >= k*|P|]
+define subset-every : LP.LQ.{x | P(x)} << {x | Q(x)}
+define no-set : LP.LQ.P ^^ Q = \emptyset
+define both : LP.LQ.P VV Q != \emptyset
+define part : Ly.Lx.x <: y + y
+define some : LX.LY. Ex. X x & Y x
+define apply : LX.X[a]
+define glad : Lx.H\APPY(x)
+define \alpha : Lx_e.P_<e,t>(x)
+define geach : Lf.Lg_<'c,'a>.Lz_'c.f(g(z))
+define cont : LM.M(La.a)
+define nice : nice
+
+exercise semantic types
+points per exercise 5
+title Semantic types
+directions Give the type of each expression, as in {Lx.sleep(x)},
+directions which has type <e,t>.
+
+Lx.like(x,a)
+instructions
+instructions Here the binder's variable has a type of its own.
+Lg_<e,e>.g(a)
+
+exercise lambda conversion
+title Lambda conversion
+directions Simplify one conversion at a time.
+
+[Lx.Ly.like(x,y) & sleep(x)] (a) (b)
+[Lx.Ey.see(y,x)] (y)
+sleep(a)
+
+exercise tree
+title Trees
+directions Compute the meaning of each tree.
+
+[.S Ann sleeps]
+[.S Ann [.VP (is) happy]]
+[.S [.DP every dog] [.VP likes Bo]]
+[.S Bo [.VP likes [.DP every dog]]]
+[.NP dog [who_1 [.S t_1 sleeps]]]
+[.S he_2 sleeps]
+[.NP dog [which<e>_3 [.S Bo [.VP likes t<e>_3]]]]
+[.S Ann sleeps=Lx.dog(x);]
+[.S [.DP_1 a dog] [.V^0 sleeps]]
+[.S Ann [.NP nice dog]]
