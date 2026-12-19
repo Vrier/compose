@@ -38,7 +38,18 @@ function layoutTree(root, density) {
 
 /* leaf words that carry no independent meaning (function words spelled out
    only in the tree, traces, indices) still need a displayable token */
-function leafToken(word) {
+function leafToken(word, set) {
+  // S91: a tree read from a Lambda Calculator file has that program's leaf
+  // conventions (LCFormat "tree conventions"): pronouns with indices, relative
+  // pronouns that bind an index, words in round brackets that are vacuous.
+  if (set && D.isLC && D.isLC(set)) {
+    const tr = D.traceOf(set, word);
+    if (tr) { const base = word.match(/^[A-Za-z]+/)[0]; return base.toLowerCase() === 't' ? { trace: tr.idx } : { pronoun: base, trace: tr.idx }; }
+    const ix = D.treeIndexOf(set, { word, children: [] });
+    if (ix !== null) { const rel = word.match(/^([A-Za-z]+)(?:<.+>)?_/); return rel ? { index: ix, relative: rel[1] } : { index: ix }; }
+    if (D.isVacuous(set, { word, children: [] })) return { word, vacuous: true };
+    return { word };
+  }
   const tm = word.match(/^t_?(\d+)$/i);
   if (tm) return { trace: tm[1] };
   if (/^\d+$/.test(word)) return { index: word };
@@ -173,7 +184,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   // Plain-text description of a node for screen readers.
   function nodeA11yLabel(node, m, leaf, avail, shiftable, tok) {
     const name = leaf
-      ? (tok.trace ? 'trace t' + tok.trace : tok.index ? 'index ' + tok.index : String(node.word || ''))
+      ? (tok.pronoun ? tok.pronoun + ' ' + tok.trace : tok.trace ? 'trace t' + tok.trace : tok.relative ? tok.relative + ', index ' + tok.index : tok.index ? 'index ' + tok.index : String(node.word || ''))
       : (node.label || 'phrase');
     const bits = [(leaf ? 'Leaf ' : 'Node ') + name];
     if (m) {
@@ -188,6 +199,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       if (m.shifted) bits.push('type-shifted');
     } else if (!leaf) {
       bits.push(avail ? 'ready to compose, press Enter to choose a rule' : 'awaiting children');
+    } else if (avail) {
+      bits.push('this word has several entries, press Enter to choose one');
+    } else if (tok.vacuous) {
+      bits.push('vacuous, takes no part in the composition');
     }
     if (shiftable) bits.push('type-shiftable');
     return bits.join('. ');
@@ -385,31 +400,42 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const resolveNode = (nodeId, meaning) =>
     effectiveSetMeanings(Object.assign({}, effectiveMeanings, { [nodeId]: meaning }));
 
+  // S91: a worksheet read from a Lambda Calculator file is read, and printed
+  // for an answer, by that program's conventions (LCFormat.parseIn/printIn).
+  const isLCSet = !!(D.isLC && D.isLC(set));
+  const parseHere = (src) => (D.parseIn ? D.parseIn(set, src) : E.tryParse(src));
+  const printHere = (term) => (D.printIn ? D.printIn(set, term) : E.toStr(term));
+  const idxTypes = React.useMemo(() => (D.indexTypes ? D.indexTypes(set, root) : {}), [set, root]);
+  // A leaf whose word has several entries waits for the student's choice.
+  const needsEntry = (node) => (!node.children || !node.children.length) && !!(solution[node.id] && solution[node.id].alts);
+
   // dynamic meaning: a student-set meaning (incl. shifts) wins; leaves fall
   // back to the lexical / trace meaning computed by the solver.
   const getMeaning = useCallback((node) => {
     if (effectiveMeanings[node.id]) return effectiveMeanings[node.id];
-    if (!node.children || node.children.length === 0) return solution[node.id] || null;
+    if (!node.children || node.children.length === 0) return (solution[node.id] && !solution[node.id].alts) ? solution[node.id] : null;
     return null;
   }, [effectiveMeanings, solution]);
 
+  const indexOfChild = (c) => (D.treeIndexOf ? D.treeIndexOf(set, c) : ((c.word && /^\d+$/.test(c.word)) ? c.word : null));
+  const isVacuousLeaf = (c) => !!(D.isVacuous && D.isVacuous(set, c));
   const isPA = useCallback((node) => {
     if (isIdiom) return undefined; // the book's raising adds no binder node
-    const idx = (node.children || []).find((c) => c.word && /^\d+$/.test(c.word));
-    const real = (node.children || []).filter((c) => !(c.word && /^\d+$/.test(c.word)));
-    if (idx && real.length === 1) return { idx: idx.word, child: real[0] };
+    const idx = (node.children || []).find((c) => indexOfChild(c) !== null);
+    const real = (node.children || []).filter((c) => indexOfChild(c) === null && !isVacuousLeaf(c));
+    if (idx && real.length === 1) return { idx: indexOfChild(idx), child: real[0] };
     const lm = (node.label || '').match(/^\u03bb(\d+)$/);
     if (lm && node.children && node.children.length === 1) return { idx: lm[1], child: node.children[0] };
-  }, []);
+  }, [set]);
 
   const realChildren = useCallback((node) => {
     const pa = isPA(node);
     if (pa) return [pa.child];
-    return (node.children || []).filter((c) => !(c.word && /^\d+$/.test(c.word)) && !isMarkerLeaf(c));
+    return (node.children || []).filter((c) => indexOfChild(c) === null && !isVacuousLeaf(c) && !isMarkerLeaf(c));
   }, [isPA, set]);
 
   const isAvailable = useCallback((node) => {
-    if (!node.children || node.children.length === 0) return false;
+    if (!node.children || node.children.length === 0) return needsEntry(node) && !getMeaning(node);
     if (getMeaning(node)) return false;
     return realChildren(node).every((c) => getMeaning(c));
   }, [getMeaning, realChildren]);
@@ -622,8 +648,9 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   }, [answerTiles, chosen]);
 
   const rootMeaning = getMeaning(root);
-  const rootDone = rootMeaning && E.typeToStr(rootMeaning.type) === 't';
-  const allNodesDone = layout.nodes.every(({ node }) => getMeaning(node) || (node.word && /^\d+$/.test(node.word)) || isMarkerLeaf(node));
+  // A Lambda Calculator tree is done when its root has a meaning, of any type.
+  const rootDone = rootMeaning && (isLCSet || E.typeToStr(rootMeaning.type) === 't');
+  const allNodesDone = layout.nodes.every(({ node }) => getMeaning(node) || indexOfChild(node) !== null || isVacuousLeaf(node) || isMarkerLeaf(node));
 
   /* S80: the "label: formula" split must not swallow a definedness condition.
      An H&K-style target is written  φ : ψ , which the engine parses to
@@ -640,7 +667,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     if (!labelPart) return false;
     const binder = /[λ∀∃ι]\s*[A-Za-z]|\b[LAEI][a-z]['’ 0-9]*\s*[.[]/;
     if (!binder.test(labelPart) && labelPart.indexOf('∂') === -1) return false;
-    return E.tryParse(labelPart).ok;
+    return parseHere(labelPart).ok;
   }
   function parseScopeTarget(str) {
     if (!str) return { label: '', sublabel: '', term: null };
@@ -660,7 +687,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const subMatch = labelPart.match(/\((linear|inverse|bound|free|deictic|unbound)\)\s*$/i);
     const sublabel = subMatch ? subMatch[1].toLowerCase() : '';
     const label = labelPart.replace(/\s*\([^)]*\)\s*$/, '').trim();
-    const r = E.tryParse(formula);
+    const r = parseHere(formula);
     return { label, sublabel, formula, term: r.ok ? r.ast : null };
   }
 
@@ -926,6 +953,11 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       setChosen(null); setVal(''); setFb(null); setRejected({});
       return;
     }
+    if (leaf && needsEntry(node)) {
+      setSelected({ node, mode: 'lex', alts: solution[node.id].alts });
+      setChosen(null); setVal(''); setFb(null); setRejected({});
+      return;
+    }
     if (leaf || !isAvailable(node)) return;
     setSelected({ node, mode: 'compose' });
     setChosen(null); setVal(''); setFb(null); setRejected({});
@@ -944,16 +976,19 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     // Predicate Abstraction may resolve it — never Non-branching Node.
     const kids = realChildren(node).map(getMeaning);
     const all = pa ? [] : D.candidateRules(kids);
+    // S91: Function Composition, on a Lambda Calculator worksheet that asks for it
+    if (!pa && allow.fc && D.candidateFC) all.push(D.candidateFC(kids));
     const rules = all.filter((r) => allow[r.key] !== false);
     if (pa && allow.pa !== false) {
       const child = getMeaning(pa.child);
       if (child) {
         const rawTerm = E.Lam('x' + pa.idx, child.term);
         const paTerm = E.normalize(rawTerm);
-        const paType = { from: 'e', to: child.type };
+        const from = idxTypes[pa.idx] || 'e';
+        const paType = { from, to: child.type };
         rules.unshift({ key: 'pa', abbr: 'PA', name: 'Predicate Abstraction', ok: true,
           isPA: true, paData: pa, result: { term: paTerm, type: paType, raw: rawTerm, inner: child.term },
-          desc: 'At this λ-binder (LP λ' + pa.idx + ') node, abstract over the trace variable x₀' + pa.idx + ' to form a predicate of type ⟨e,t⟩.' });
+          desc: 'At this λ-binder (LP λ' + pa.idx + ') node, abstract over the trace variable x₀' + pa.idx + ' to form a predicate of type ' + E.typeToStr({ from, to: 't' }) + '.' });
       }
     }
     return rules;
@@ -1083,7 +1118,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     if (chosen.idiom) { checkIdiom(); return; }
     const node = selected.node;
     const target = chosen.result;
-    const parsed = E.tryParse(val);
+    const parsed = parseHere(val);
     if (!parsed.ok) { setFb({ kind: 'bad', msg: 'Could not read that expression — check brackets and operators.' }); return; }
     const stuNorm = E.normalize(parsed.ast);
     if (E.equivACη(stuNorm, target.term)) {
@@ -1104,7 +1139,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     }
   }
   function reveal() {
-    setVal(E.toStr(E.normalize(chosen.result.term)));
+    setVal(printHere(E.normalize(chosen.result.term)));
     requestAnimationFrame(() => api.current && api.current.focus());
   }
 
@@ -1313,7 +1348,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             })}
           </svg>
           {layout.nodes.map(({ node, px, py }) => {
-            const tok = leafToken(node.word || '');
+            const tok = leafToken(node.word || '', set);
             const leaf = !node.children || node.children.length === 0;
             const isIndex = leaf && tok.index;
             const m = getMeaning(node);
@@ -1326,7 +1361,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             if (shiftable) cls.push('shiftable'); if (m && m.shifted) cls.push('shifted');
             const isCollapsed = allow.collapseResolved && collapsedSet.has(node.id);
             const dim = !leaf && !avail && !m && !sel;
-            const clickable = !isCollapsed && (mapMode || (!leaf && (avail || m)) || (leaf && shiftable));
+            const altLeaf = leaf && needsEntry(node);
+            const clickable = !isCollapsed && (mapMode || (!leaf && (avail || m)) || (leaf && (shiftable || altLeaf)));
             const extraY = nodeExtraY[node.id] || 0;
             return (
               <div key={node.id} className={'tree-node' + (dim ? ' node-locked' : '')}
@@ -1376,8 +1412,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                   {m && !m.shifted && !leaf && m.rule && m.rule !== 'lex' && <span className="node-rule-tag">{m.rule}</span>}
                   {shiftable && !sel && <span className="shift-dot" title="Type-shiftable">⇅</span>}
                   {leaf
-                    ? (tok.trace ? <span className="node-word"><i>t</i><sub>{tok.trace}</sub></span>
-                      : isIndex ? <span className={`node-word node-index${node.id.startsWith('qridx-') ? ' qr-index' : ''}`}>{tok.index}</span>
+                    ? (tok.pronoun ? <span className="node-word">{tok.pronoun}<sub>{tok.trace}</sub></span>
+                      : tok.trace ? <span className="node-word"><i>t</i><sub>{tok.trace}</sub></span>
+                      : isIndex ? <span className={`node-word node-index${node.id.startsWith('qridx-') ? ' qr-index' : ''}`}>{tok.relative ? <>{tok.relative}<sub>{tok.index}</sub></> : tok.index}</span>
+                      : tok.vacuous ? <span className="node-word node-vacuous">{node.word}</span>
                       : <span className="node-word"><Notation src={node.word} /></span>)
                     : qrDrag && qrDrag.nodeId === node.id
                       ? <span className="node-label qr-trace-preview">t<sub>{qrDrag.bindIdx != null ? qrDrag.bindIdx : (root.__qrIndex||0)+1}</sub></span>
@@ -1408,6 +1446,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                       <span className="node-type-badge"><TypeBadge type={m.type} /></span></>;
                   }
                   if (!leaf && !m) return <span className={'node-meaning pending' + (avail ? ' is-ready' : '')}>{avail ? 'ready' : 'awaiting children'}</span>;
+                  if (altLeaf && !m) return <span className="node-meaning pending is-ready">choose an entry</span>;
                   return null;
                 })()}
               </div>
@@ -1515,6 +1554,26 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           </>
         )}
 
+        {selected && !qrPick && selected.mode === 'lex' && (
+          <>
+            <div className="dock-label">Choose the entry for ⟨{selected.node.word}⟩ <span className="dock-sub">the worksheet defines this word {selected.alts.length} times</span></div>
+            <div className="rule-row">
+              {selected.alts.map((a, i) => (
+                <button key={i} className="rule-card lex-card"
+                  onClick={() => {
+                    resolveNode(selected.node.id, { term: a.term, type: a.type, rule: 'lex', alt: i });
+                    setLive('Entry ' + (i + 1) + ' chosen for ' + selected.node.word + '.');
+                    setSelected(null); setFb(null);
+                  }}>
+                  <span className="rc-name"><Notation ast={a.term} /></span>
+                  <span className="rc-desc"><TypeBadge type={a.type} /></span>
+                </button>
+              ))}
+              <button className="btn-ghost" style={{ alignSelf: 'center' }} onClick={() => { setSelected(null); setFb(null); }}>Cancel</button>
+            </div>
+          </>
+        )}
+
         {selected && !qrPick && selected.mode === 'shift' && (
           <>
             <div className="dock-label">Type-shift ⟨{selected.node.label || (selected.node.word) || '•'}⟩ <span className="dock-sub">current type <TypeBadge type={selected.m.type} /></span></div>
@@ -1608,14 +1667,14 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
               }
             </div>
             <div className="entry-row" ref={entryRef}>
-              <ExpressionInput value={val} onChange={setVal} onSubmit={check} apiRef={api} autoFocus
+              <ExpressionInput value={val} onChange={setVal} onSubmit={check} apiRef={api} autoFocus syntax={set && set.syntax}
                 placeholder={tilePalette && coarse ? 'Tap or drag the tiles, or ⌨ to type' : chosen.idiom ? (chosen.rule.key === 'relpro' ? 'Enter λx.…' : 'Enter the translation, e.g. [∃x: …](…)') : chosen.isPA ? 'Enter λx₀'+chosen.idx+'.[…]' : chosen.isPM ? 'Enter the modified predicate λx.[ … ]' : 'Enter the β-reduced result…'}
                 status={fb ? (fb.kind === 'good' ? 'ok' : 'err') : ''} />
               <button className="btn btn-primary" onClick={check}>Check answer</button>
             </div>
             {tilePalette && <TileTray tiles={tilePalette} value={val} onChange={setVal} fieldRef={entryRef} touch={coarse} />}
             <div className="dock-tools">
-              {!(phone && tilePalette) && <SymbolPalette enabledOps={allowed && allowed.ops} idiom={isIdiom ? set.idiom : null} onInsert={(t) => api.current && api.current.insert(t)} />}
+              {!(phone && tilePalette) && <SymbolPalette enabledOps={allowed && allowed.ops} idiom={isIdiom ? set.idiom : null} syntax={set && set.syntax} onInsert={(t) => api.current && api.current.insert(t)} />}
               <span style={{ flex: 1 }} />
               {onToggleAnswerTiles && <button className={'btn-ghost tiles-toggle' + (answerTiles ? ' on' : '')} aria-pressed={!!answerTiles} onClick={onToggleAnswerTiles}>▦ Tiles</button>}
               <button className="btn-ghost" onClick={() => { if (selected.pa) { setSelected(null); } setChosen(null); setFb(null); }}>Back</button>
@@ -1628,7 +1687,167 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   );
 }
 
-Object.assign(window, { TreeView, layoutTree });
+/* ---- S91: the Lambda Calculator's other two kinds of exercise ---------- */
+// A semantic-types exercise asks for the type of an expression; a
+// lambda-conversion exercise asks for its reduction, one conversion at a time,
+// with an alphabetic variant first wherever a conversion would capture a
+// variable (LCFormat.conversionStep). Both come from Lambda Calculator files
+// and keep their work in the same store as a derivation:
+// { answer, done } for a type, { steps: [source, …], done } for a conversion.
+const lcAssessment = () => { try { const a = window.COMPOSE_CONFIG && window.COMPOSE_CONFIG.assignment; return !!(a && a.mode === 'assessment'); } catch (err) { return false; } };
+// a type as the Lambda Calculator writes it: <e,t>, <'a,t>, e*e
+function typeToLC(t) {
+  if (typeof t === 'string') return t;
+  if (!t) return '';
+  if (t.var) return "'" + t.var;
+  if (t.prod) return typeToLC(t.prod[0]) + '*' + typeToLC(t.prod[1]);
+  return '<' + typeToLC(t.from) + ',' + typeToLC(t.to) + '>';
+}
+function LCExerciseHead({ eyebrow, title, group, problem, onReset }) {
+  return (
+    <div className="prob-head">
+      <div className="prob-eyebrow"><span>{eyebrow}</span></div>
+      <div className="prob-head-row">
+        <h2 className="prob-title"><span className="q">{title}</span></h2>
+        {onReset && <button className="btn-ghost reset-deriv-btn" title="Reset this exercise" onClick={onReset}>↺ Reset</button>}
+      </div>
+      {(group && group.directions) || problem.gloss ? (
+        <div className="prob-instr">
+          {group && group.directions && <span className="prob-sent-text">{group.directions}</span>}
+          {problem.gloss && <span className="prob-sent-text"> {problem.gloss}</span>}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+function TypesView({ set, group, problem, work, onWork, onComplete, teacherMode }) {
+  const parsed = React.useMemo(() => D.parseIn(set, problem.src), [set, problem.src]);
+  const done = !!(work && work.done);
+  const [val, setVal] = useState((work && work.answer) || '');
+  const [fb, setFb] = useState(null);
+  useEffect(() => { setVal((work && work.answer) || ''); setFb(null); }, [problem.id]);
+  const typed = D.readType(val);
+  function check() {
+    if (!typed) { setFb({ kind: 'bad', msg: 'Could not read that type. Write it as <e,t>, as et, or with a type variable as <\'a,t>.' }); return; }
+    if (!problem.answerType) { setFb({ kind: 'info', msg: 'COMPOSE could not work out the type of this expression' + (problem.err ? ' (' + problem.err + ')' : '') + ', so it cannot check an answer.' }); return; }
+    if (D.typeAlphaEqual(typed, problem.answerType)) {
+      onWork({ answer: val, done: true });
+      setFb({ kind: 'good', msg: 'Correct. The expression has type ' + E.typeToStr(problem.answerType) + '.' });
+      onComplete && onComplete();
+    } else {
+      onWork({ answer: val, done });
+      setFb({ kind: 'bad', msg: 'That is not the type of this expression.' });
+    }
+  }
+  return (
+    <div className="stage lcx-stage">
+      <LCExerciseHead eyebrow="Semantic type" title="Give the type of the expression" group={group} problem={problem}
+        onReset={() => { onWork({ answer: '', done: false }); setVal(''); setFb(null); }} />
+      <div className="canvas lcx-canvas">
+        <div className="expr-stack">
+          <div className="expr-line start">
+            {parsed.ok ? <Notation ast={parsed.ast} /> : <span className="lx">{problem.src}</span>}
+          </div>
+          {!parsed.ok && <Feedback kind="info">COMPOSE could not read this expression: {parsed.error}</Feedback>}
+          {done && !fb && <Feedback kind="good">Solved. The expression has type {problem.answerType ? <TypeBadge type={problem.answerType} /> : null}.</Feedback>}
+        </div>
+      </div>
+      <div className="dock">
+        <div className="dock-label">Type</div>
+        <div className="entry-row">
+          <div className={'entry ' + (fb ? (fb.kind === 'good' ? 'ok' : fb.kind === 'bad' ? 'err' : '') : '')}>
+            <input value={val} placeholder="<e,t>" aria-label="Type of the expression" spellCheck={false} autoCapitalize="off" autoComplete="off"
+              onChange={(e) => setVal(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); check(); } }} />
+            {typed && <span className="live"><TypeBadge type={typed} /></span>}
+          </div>
+          <button className="btn btn-primary" onClick={check}>Check</button>
+          {teacherMode && !lcAssessment() && problem.answerType && (
+            <button className="btn-ghost" onClick={() => setVal(typeToLC(problem.answerType))}>Show the answer</button>
+          )}
+        </div>
+        {fb && <Feedback kind={fb.kind}>{fb.msg}</Feedback>}
+        <div className="sr-only" aria-live="polite">{fb ? fb.msg : ''}</div>
+      </div>
+    </div>
+  );
+}
+function ConversionView({ set, group, problem, work, onWork, onComplete, teacherMode }) {
+  const start = React.useMemo(() => { const r = D.parseIn(set, problem.src); return r.ok ? r.ast : null; }, [set, problem.src]);
+  const steps = (work && Array.isArray(work.steps)) ? work.steps : [];
+  const done = !!(work && work.done);
+  // the expressions reached: the exercise, then each accepted step
+  const chain = React.useMemo(() => {
+    const out = start ? [start] : [];
+    for (const st of steps) { const r = D.parseIn(set, st); if (r.ok) out.push(r.ast); }
+    return out;
+  }, [start, steps.join('\n'), set]);
+  const current = chain[chain.length - 1];
+  const [val, setVal] = useState('');
+  const [fb, setFb] = useState(null);
+  const api = useRef(null);
+  useEffect(() => { setVal(''); setFb(null); }, [problem.id]);
+  function check() {
+    if (!current) return;
+    const r = D.parseIn(set, val);
+    if (!r.ok) { setFb({ kind: 'bad', msg: 'Could not read that expression — check brackets and operators.' }); return; }
+    const res = D.conversionStep(current, r.ast);
+    if (!res.ok) { setFb({ kind: 'bad', msg: res.msg }); return; }
+    onWork({ steps: res.kind === 'same' ? steps : steps.concat(val.trim()), done: !!res.done });
+    setVal(''); setFb({ kind: 'good', msg: res.msg });
+    if (res.done) onComplete && onComplete();
+    else requestAnimationFrame(() => api.current && api.current.focus());
+  }
+  // the next step, for the instructor: an alphabetic variant where the first
+  // redex would capture a variable, else its conversion
+  function showNext() {
+    if (!current) return;
+    const paths = E.redexPaths(current);
+    if (!paths.length) { setVal(D.printIn(set, current)); return; }
+    const p0 = paths[0];
+    const next = E.betaCaptures(E.nodeAt(current, p0)) ? E.alphaVariantAt(current, p0) : E.reduceAt(current, p0);
+    setVal(D.printIn(set, next));
+    requestAnimationFrame(() => api.current && api.current.focus());
+  }
+  const reset = () => { onWork({ steps: [], done: false }); setVal(''); setFb(null); };
+  return (
+    <div className="stage lcx-stage">
+      <LCExerciseHead eyebrow="Lambda conversion" title="Simplify the expression one lambda conversion at a time" group={group} problem={problem} onReset={reset} />
+      <div className="canvas lcx-canvas">
+        <div className="expr-stack" aria-label="Conversion steps">
+          {!start && <Feedback kind="info">COMPOSE could not read this expression: {problem.err || problem.src}</Feedback>}
+          {chain.map((t, i) => (
+            <React.Fragment key={i}>
+              {i > 0 && <div className="expr-conn" aria-hidden="true" />}
+              <div className={'expr-line' + (i === 0 ? ' start' : '')}>
+                <span className="step-no">{i === 0 ? 'start' : i}</span>
+                <Notation ast={t} />
+              </div>
+            </React.Fragment>
+          ))}
+          {done && <><div className="expr-conn" aria-hidden="true" /><Feedback kind="good">Done. No lambda conversion remains.</Feedback></>}
+        </div>
+      </div>
+      {!done && current && (
+        <div className="dock">
+          <div className="dock-label">Next expression</div>
+          <div className="entry-row">
+            <ExpressionInput value={val} onChange={setVal} onSubmit={check} apiRef={api} syntax={set && set.syntax}
+              placeholder="The expression after one conversion"
+              status={fb ? (fb.kind === 'good' ? 'ok' : fb.kind === 'bad' ? 'err' : '') : ''} />
+            <button className="btn btn-primary" onClick={check}>Check</button>
+            {teacherMode && !lcAssessment() && <button className="btn-ghost" onClick={showNext}>Show the next step</button>}
+          </div>
+          <SymbolPalette syntax={set && set.syntax} enabledOps={set && set.config && set.config.ops} onInsert={(t) => api.current && api.current.insert(t)} />
+          {fb && <Feedback kind={fb.kind}>{fb.msg}</Feedback>}
+        </div>
+      )}
+      <div className="sr-only" aria-live="polite">{fb ? fb.msg : ''}</div>
+    </div>
+  );
+}
+
+Object.assign(window, { TreeView, layoutTree, TypesView, ConversionView });
 
 /* span: collect leaf words under a node as a compact string */
 function spanOf(node, maxWords) {

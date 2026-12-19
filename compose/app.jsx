@@ -1982,7 +1982,7 @@ function App() {
     // eslint-disable-next-line
   }, []);
 
-  const groups = (custom ? [{ id: 'custom', kind: 'tree', title: 'Custom', problems: [custom.problem] }] : (set ? set.groups : [])).filter(g => g.kind === 'tree');
+  const groups = (custom ? [{ id: 'custom', kind: 'tree', title: 'Custom', problems: [custom.problem] }] : (set ? set.groups : [])).filter(isShownGroup);
 
   // ---- S10/W15: deep links — #gid.pid (optionally #setKey/gid.pid) --------
   const applyHash = useCallback((hash) => {
@@ -1993,7 +1993,7 @@ function App() {
     const [, hkey, gid, pid] = m;
     const entry = hkey ? LIB.find((l) => l.key === hkey) : (LIB.find((l) => l.key === fileKey) || LIB[0]);
     if (!entry) return;
-    const gs = entry.set.groups.filter((g) => g.kind === 'tree');
+    const gs = entry.set.groups.filter(isShownGroup);
     const gi = gs.findIndex((g) => g.id === gid);
     if (gi < 0) return;
     const pi = gs[gi].problems.findIndex((pb) => pb.id === pid);
@@ -2035,7 +2035,7 @@ function App() {
         cacheBust: true,
         style: { transform: 'none', transformOrigin: 'top left', margin: pad + 'px', overflow: 'visible' },
       });
-      const base = (problem && (problem.gloss || treeSummary(problem.tree))) || 'derivation';
+      const base = (problem && problemSummary(problem, set)) || 'derivation';
       const safe = String(base).replace(/[^a-z0-9]+/gi, '-').toLowerCase().replace(/^-+|-+$/g, '') || 'derivation';
       const a = document.createElement('a');
       a.href = dataUrl; a.download = 'compose-' + safe + '.png';
@@ -2174,10 +2174,16 @@ function App() {
         onComplete={() => markDone(group, problem)}
         onResetExercise={() => updWork(k, { meanings: {}, lf: {} })} />;
     }
-    // only tree exercises remain
+    // S91: the Lambda Calculator's type and conversion exercises
+    if (group.kind === 'types' || group.kind === 'conversion') {
+      const View = group.kind === 'types' ? TypesView : ConversionView;
+      return <View key={k} set={set} group={group} problem={problem} work={work[k] || {}} teacherMode={teacherMode}
+        onWork={(patch) => updWork(k, patch)}
+        onComplete={() => markDone(group, problem)} />;
+    }
   }
 
-  function navLabel(g, p) { return p.gloss || treeSummary(p.tree); }
+  function navLabel(g, p) { return problemSummary(p, set); }
 
   // Lexicon filtered to the words present in the current tree (shared by the
   // desktop right column and the mobile Lexicon sheet).
@@ -2307,7 +2313,7 @@ function App() {
   function openRecent(r) {
     const l = LIB.find((x) => x.key === r.ws);
     if (!l) return;
-    const gs = l.set.groups.filter((g) => g.kind === 'tree');
+    const gs = l.set.groups.filter(isShownGroup);
     const dot = String(r.ex || '').indexOf('.');
     const gid = dot > 0 ? r.ex.slice(0, dot) : '', pid = dot > 0 ? r.ex.slice(dot + 1) : '';
     let gi = gs.findIndex((g) => g.id === gid); if (gi < 0) gi = 0;
@@ -2654,7 +2660,7 @@ function App() {
                   {recents.slice(0, 6).map((r) => {
                     const l = LIB.find((x) => x.key === r.ws);
                     if (!l) return null;
-                    const gs = l.set.groups.filter((g) => g.kind === 'tree');
+                    const gs = l.set.groups.filter(isShownGroup);
                     const dot = String(r.ex || '').indexOf('.');
                     const gid = dot > 0 ? r.ex.slice(0, dot) : '', pid = dot > 0 ? r.ex.slice(dot + 1) : '';
                     const g = gs.find((x) => x.id === gid);
@@ -2895,7 +2901,7 @@ function App() {
   }
   function renderPracticeHead() {
     if (!hasContent || !group || !problem) return null;
-    const gloss = problem.gloss || treeSummary(problem.tree) || 'Exercise';
+    const gloss = problemSummary(problem, set) || 'Exercise';
     const crumb = custom ? 'Custom exercise' : [collectionOf(lib), lib ? lib.title : null].filter(Boolean).join(' · ');
     return (
       <div className="practice-head">
@@ -3133,7 +3139,7 @@ function App() {
       push('Continue', recents.slice(0, 6).map((r) => {
         const l = LIB.find((x) => x.key === r.ws);
         if (!l) return null;
-        const gs = l.set.groups.filter((g) => g.kind === 'tree');
+        const gs = l.set.groups.filter(isShownGroup);
         const dot = String(r.ex || '').indexOf('.');
         const gid = dot > 0 ? r.ex.slice(0, dot) : '', pid = dot > 0 ? r.ex.slice(dot + 1) : '';
         const g = gs.find((x) => x.id === gid);
@@ -3708,7 +3714,7 @@ function App() {
               {recents.slice(0, 6).map((r) => {
                 const l = LIB.find((x) => x.key === r.ws);
                 if (!l) return null;
-                const gs = l.set.groups.filter((g) => g.kind === 'tree');
+                const gs = l.set.groups.filter(isShownGroup);
                 const dot = String(r.ex || '').indexOf('.');
                 const gid = dot > 0 ? r.ex.slice(0, dot) : '', pid = dot > 0 ? r.ex.slice(dot + 1) : '';
                 const g = gs.find((x) => x.id === gid);
@@ -4232,8 +4238,25 @@ function App() {
   );
 }
 
+// S91: exercise groups the app shows. Lambda Calculator files add type and
+// conversion exercises to the tree exercises of every worksheet.
+const SHOWN_EXERCISE_KINDS = ['tree', 'types', 'conversion'];
+function isShownGroup(g) { return !!g && SHOWN_EXERCISE_KINDS.indexOf(g.kind) !== -1; }
+// a label for an exercise: its instructions, else the words of its tree or its expression
+function problemSummary(p, set) {
+  if (!p) return '';
+  if (p.gloss) return p.gloss;
+  if (p.tree) return treeSummary(p.tree);
+  if (p.src) {
+    try { const r = window.LCFormat.parseIn(set, p.src); if (r.ok) return window.LC.toStr(r.ast); } catch (e) {}
+    return p.src;
+  }
+  return '';
+}
 function treeSummary(src) {
-  // pull the leaf words in order for a readable gloss
+  // pull the leaf words in order for a readable gloss (S91: leaving out an
+  // entry written in the tree, word=entry;, and the types on traces and indices)
+  src = String(src || '').replace(/=[^;]*;/g, '').replace(/<[^\]\[\s]*>/g, '');
   const words = (src.match(/[A-Za-z][A-Za-z0-9_'’-]*/g) || []).filter((w) => !/^(S|DP|NP|VP|V|N|D|PP|P|AP|A|CP|C|LP|AgentP|Agent|ThemeP|Theme|Adv|AdvP|Neg|NegP|QP|Q|TP|T)$/.test(w));
   const s = words.slice(0, 6).join(' ');
   return s + (words.length > 6 ? '…' : '');

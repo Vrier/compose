@@ -21,12 +21,14 @@ function load(key, fallback) { try { const v = localStorage.getItem(LC_NS + key)
 function save(key, val) { try { localStorage.setItem(LC_NS + key, JSON.stringify(val)); } catch (e) {} }
 
 /* render a parsed AST (or source string) as journal-style HTML */
-function Notation({ ast, src, type, className }) {
+function Notation({ ast, src, type, className, syntax }) {
   const node = React.useMemo(() => {
     if (ast) return ast;
+    // S91: a worksheet read from a Lambda Calculator file reads by that program's conventions
+    if (src != null && syntax === 'lc') { const r = E.tryParse(src, undefined, { syntax: 'lc' }); return r.ok ? r.ast : null; }
     if (src != null) { try { return E.parse(E.asciiToUnicode(src)); } catch (e) { return null; } }
     return null;
-  }, [ast, src]);
+  }, [ast, src, syntax]);
   const html = React.useMemo(
     () => (node ? E.toHTML(node) : '<span class="lx-const">' + (src || '') + '</span>'),
     [node, src]);
@@ -81,11 +83,20 @@ const DOMAIN_OPS = [
   { key: 'bot',     g: '⊥', group: 'Presupposition', label: 'Definite falsity (⊥)' },
 ];
 const DEFAULT_OPS = Object.fromEntries(DOMAIN_OPS.map((o) => [o.key, true]));
+// S91: the palette for a worksheet read from a Lambda Calculator file shows
+// that program's spellings (L A E I for the binders, V for ∨, << for ⊆, …).
+const LC_PALETTE_GROUPS = [
+  { keys: [{ g: 'λ', alias: 'L', ins: 'λ' }, { g: '∀', alias: 'A', ins: '∀' }, { g: '∃', alias: 'E', ins: '∃' }, { g: 'ι', alias: 'I', ins: 'ι' }] },
+  { keys: [{ g: '∧', alias: '&', ins: '∧' }, { g: '∨', alias: 'V', ins: '∨' }, { g: '¬', alias: '~', ins: '¬' }, { g: '→', alias: '->', ins: '→' }, { g: '↔', alias: '<->', ins: '↔' }, { g: '≠', alias: '!=', ins: '≠' }] },
+  { label: 'Sets', keys: [{ g: '⊆', alias: '<<', ins: '⊆' }, { g: '∩', alias: '^^', ins: '∩' }, { g: '∪', alias: 'VV', ins: '∪' }, { g: '∅', alias: '\\emptyset', ins: '∅' }] },
+  { label: 'Mereology', tag: 'mereology', keys: [{ g: '⊕', alias: '+', ins: '⊕', op: 'oplus' }, { g: '≤', alias: '<:', ins: '≤', op: 'leq' }] },
+  { keys: [{ g: '[', ins: '[' }, { g: ']', ins: ']' }, { g: '(', ins: '(' }, { g: ')', ins: ')' }] },
+];
 // A gateable palette key is shown only when its operator is enabled. Keys with
 // no `op` (logical constants, brackets) are always shown.
-function SymbolPalette({ onInsert, enabledOps, idiom }) {
+function SymbolPalette({ onInsert, enabledOps, idiom, syntax }) {
   const isOn = (op) => !op || !enabledOps || enabledOps[op] !== false;
-  const groups = (idiom === 'aps' ? SL_PALETTE_GROUPS : PALETTE_GROUPS)
+  const groups = (idiom === 'aps' ? SL_PALETTE_GROUPS : syntax === 'lc' ? LC_PALETTE_GROUPS : PALETTE_GROUPS)
     .map((grp) => ({ ...grp, keys: grp.keys.filter((k) => isOn(k.op)) }))
     .filter((grp) => grp.keys.length > 0);
   const keyBtn = (s) => (
@@ -113,7 +124,7 @@ function SymbolPalette({ onInsert, enabledOps, idiom }) {
 
 /* expression input with live unicode preview + parse feedback.
    exposes an imperative-ish API via a ref object {insert} */
-function ExpressionInput({ value, onChange, onSubmit, placeholder, status, apiRef, autoFocus }) {
+function ExpressionInput({ value, onChange, onSubmit, placeholder, status, apiRef, autoFocus, syntax }) {
   const inputRef = useRef(null);
   useEffect(() => {
     if (apiRef) apiRef.current = {
@@ -129,7 +140,7 @@ function ExpressionInput({ value, onChange, onSubmit, placeholder, status, apiRe
   }, [value, onChange, apiRef]);
   useEffect(() => { if (autoFocus && inputRef.current) inputRef.current.focus(); }, [autoFocus]);
 
-  const live = value ? E.asciiToUnicode(value) : '';
+  const live = value ? (syntax === 'lc' ? E.lcToUnicode(value) : E.asciiToUnicode(value)) : '';
   const showLive = live && live !== value;
   // Ctrl/⌘ + key → insert the real unicode symbol at the cursor
   const CTRL_MAP = { l:'λ', a:'∀', e:'∃', i:'ι', n:'¬', m:'→', b:'↔', '7':'∧', '\\':'∨', '.':'·', d:'∂', o:'⊕' };
@@ -156,7 +167,7 @@ function ExpressionInput({ value, onChange, onSubmit, placeholder, status, apiRe
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={handleKey}
       />
-      {showLive && <span className="live lx"><Notation src={value} /></span>}
+      {showLive && <span className="live lx"><Notation src={value} syntax={syntax} /></span>}
     </div>
   );
 }
@@ -172,4 +183,4 @@ function Feedback({ kind, children }) {
   );
 }
 
-Object.assign(window, { Notation, TypeBadge, SymbolPalette, ExpressionInput, Feedback, PALETTE_GROUPS, SL_PALETTE_GROUPS, DOMAIN_OPS, DEFAULT_OPS });
+Object.assign(window, { Notation, TypeBadge, SymbolPalette, ExpressionInput, Feedback, PALETTE_GROUPS, SL_PALETTE_GROUPS, LC_PALETTE_GROUPS, DOMAIN_OPS, DEFAULT_OPS });
