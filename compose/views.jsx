@@ -696,32 +696,31 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     else if (e.key === 'u' || e.key === 'U') { const p = treeNav.parent[focusNode.id]; if (p) { e.preventDefault(); goFocus(p); } }
   }
 
-  // ---- S93: answer tiles under the field (mobile.jsx TileTray) ------------
-  // The pieces of the unreduced term and of the result, for any layout when
-  // the Answer tiles setting is on (app.jsx; on by default on a phone).
+  // ---- answer tiles: the pieces of the formula (S93, S95; mobile.jsx) ----
+  // The formula the step starts from, as the compose line shows it, becomes
+  // selectable when the Answer tiles setting is on (app.jsx; on by default on
+  // a phone). Only those formulas offer pieces: nothing comes from the result,
+  // and what the result adds (∧, a new binder) is typed.
   const entryRef = useRef(null);
   const coarse = isCoarsePointer();
-  const tilePalette = React.useMemo(() => {
+  const pieceSources = (() => {
+    if (!chosen || !selected) return [];
+    if (chosen.idiom) return realChildren(selected.node).map((c) => { const m = getMeaning(c); return m ? m.term : null; });
+    if (chosen.isPM) return (chosen.sisters || []).map((x) => (x ? x.term : null));
+    if (chosen.isPA) return [chosen.result.inner];
+    return [chosen.raw || chosen.result.term];
+  });
+  const pieceModels = React.useMemo(() => {
     if (!answerTiles || !chosen || !selected || !window.LCTiles) return null;
     try {
       const T = window.LCTiles;
-      const answer = chosen.idiom ? chosen.result.term : E.prettifyVars(E.normalize(chosen.result.term));
-      const sources = [];
-      if (chosen.idiom) realChildren(selected.node).forEach((c) => { const m = getMeaning(c); if (m) sources.push(m.term); });
-      else if (chosen.isPM) (chosen.sisters || []).forEach((x) => { if (x) sources.push(x.term); });
-      else if (chosen.isPA) sources.push(chosen.result.inner);
-      else sources.push(chosen.raw || chosen.result.term);
-      // what the rule adds: the conjunction of Predicate Modification, the
-      // binder of Predicate Abstraction, brackets to group
-      const extras = ['()'];
-      if (chosen.isPM) extras.push('∧');
-      if (chosen.isPA) extras.push('λx' + chosen.idx);
-      // in an assessment the result's own pieces are left out, as every other
-      // reveal is (LC_ASSESSMENT)
-      const more = LC_ASSESSMENT ? extras : [E.toStr(answer)].concat(extras);
-      return T.palette(sources.map((t) => E.toStr(t)), more, T.names([answer].concat(sources), E));
+      const srcs = pieceSources();
+      const map = T.names(srcs.filter(Boolean), E);
+      return srcs.map((t) => (t ? T.model(t, E, map) : null));
     } catch (e) { return null; }
   }, [answerTiles, chosen]);
+  const pieces = usePieces({ models: pieceModels, value: val, onChange: setVal, fieldRef: entryRef, touch: coarse });
+  const formulaAt = (k, ast) => (pieces && pieceModels && pieceModels[k] ? pieces.formula(k) : <Notation ast={ast} />);
 
   const stuckNode = (layout.nodes.find(({ node }) => stuckHere(node)) || {}).node || null;
   const stuckName = stuckNode ? (stuckNode.label || spanOf(stuckNode, 4) || 'this node') : '';
@@ -1758,36 +1757,36 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                       <React.Fragment key={c.id}>
                         {i > 0 && <span className="lead">,</span>}
                         <span className="lead" style={{ fontStyle: 'italic' }}>{c.word || c.label}</span>
-                        <Notation ast={getMeaning(c).term} />
+                        {formulaAt(i, getMeaning(c).term)}
                       </React.Fragment>
                     ))}
                     <span className="lead" style={{ marginLeft: 6 }}>{chosen.rule.desc}</span></>
               : chosen.isPM
                 ? <><span className="lead">conjoin the sisters →</span>
                     <span className="pm-sisters">
-                      <Notation ast={chosen.sisters[0].term} />
-                      <span className="pm-op">⊓</span>
-                      <Notation ast={chosen.sisters[1].term} />
+                      {formulaAt(0, chosen.sisters[0].term)}
+                      <span className="pm-op" aria-hidden={pieces ? 'true' : undefined}>⊓</span>
+                      {formulaAt(1, chosen.sisters[1].term)}
                     </span></>
                 : chosen.isPA
                     ? <><span className="lead">abstract over the index <b>{chosen.idx}</b> in →</span>
-                        <Notation ast={chosen.result.inner} />
+                        {formulaAt(0, chosen.result.inner)}
                         <span className="lead" style={{marginLeft:6}}>i.e. bind x₀{chosen.idx} with λ</span></>
                     : <>
                         <span className="lead">combine →</span>
-                        <Notation ast={chosen.raw || chosen.result.term} />
+                        {formulaAt(0, chosen.raw || chosen.result.term)}
                       </>
               }
             </div>
             <div className="entry-row" ref={entryRef}>
               <ExpressionInput value={val} onChange={setVal} onSubmit={check} apiRef={api} autoFocus syntax={set && set.syntax}
-                placeholder={tilePalette && coarse ? 'Tap or drag the tiles, or ⌨ to type' : chosen.idiom ? (chosen.rule.key === 'relpro' ? 'Enter λx.…' : 'Enter the translation, e.g. [∃x: …](…)') : chosen.isPA ? 'Enter λx₀'+chosen.idx+'.[…]' : chosen.isPM ? 'Enter the modified predicate λx.[ … ]' : 'Enter the β-reduced result…'}
+                placeholder={pieces && coarse ? 'Drag pieces here, or ⌨ to type' : chosen.idiom ? (chosen.rule.key === 'relpro' ? 'Enter λx.…' : 'Enter the translation, e.g. [∃x: …](…)') : chosen.isPA ? 'Enter λx₀'+chosen.idx+'.[…]' : chosen.isPM ? 'Enter the modified predicate λx.[ … ]' : 'Enter the β-reduced result…'}
                 status={fb ? (fb.kind === 'good' ? 'ok' : 'err') : ''} />
               <button className="btn btn-primary" onClick={check}>Check answer</button>
             </div>
-            {tilePalette && <TileTray tiles={tilePalette} value={val} onChange={setVal} fieldRef={entryRef} touch={coarse} />}
+            {pieces && pieces.keys}
             <div className="dock-tools">
-              {!(phone && tilePalette) && <SymbolPalette enabledOps={allowed && allowed.ops} idiom={isIdiom ? set.idiom : null} syntax={set && set.syntax} onInsert={(t) => api.current && api.current.insert(t)} />}
+              <SymbolPalette enabledOps={allowed && allowed.ops} idiom={isIdiom ? set.idiom : null} syntax={set && set.syntax} onInsert={(t) => api.current && api.current.insert(t)} />
               <span style={{ flex: 1 }} />
               {onToggleAnswerTiles && <button className={'btn-ghost tiles-toggle' + (answerTiles ? ' on' : '')} aria-pressed={!!answerTiles} onClick={onToggleAnswerTiles}>▦ Tiles</button>}
               <button className="btn-ghost" onClick={() => { if (selected.pa) { setSelected(null); } setChosen(null); setFb(null); }}>Back</button>

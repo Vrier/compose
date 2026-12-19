@@ -10,12 +10,16 @@
      B. ASCII ALIASES — a term typed with ASCII aliases must parse to the same
         term as one typed with the symbols, since the Ctrl shortcuts in the
         palette are unreliable on Windows and Linux.
-     C. ANSWER TILES (S92, S93) — a result can be built from tiles under the
-        answer field (compose/tiles.js). Every meaning the solver gives any
-        node of any worksheet, printed in its worksheet's notation, must be
-        buildable from its tiles by taps and ⇥ alone and read back as the same
-        term; each tile has a spoken name with none of the glyphs; and the
-        field editing (brackets with a predicate, ⇥, ⌫ by pieces) behaves.
+     C. ANSWER TILES (S92, S93, S95) — the pieces of the formula a step
+        starts from (compose/tiles.js). For every node the solver composes in
+        any worksheet, from its daughters' meanings printed in the
+        worksheet's notation: every piece comes from those formulas and none
+        from the result; every sub-term a selection can take reads back as
+        that sub-term; the result can be built from the pieces, ⇥ and typing
+        what the formulas lack, and reads back as the same term; each piece
+        has a spoken name with none of the glyphs; and selecting (a piece,
+        widening, covering) and the field editing (brackets with a
+        predicate, ⇥, ⌫ by pieces) behave.
 
    No external dependencies.
    =========================================================================== */
@@ -118,74 +122,146 @@ for (const [ascii, unicode] of ALIASES) {
   } else pass++;
 }
 
-/* ---- C. answer tiles build every solved meaning -------------------------- */
-// The tiles for a step come from the unreduced term and the result. What
-// matters is that the result can be built with them by taps and ⇥ alone:
-// LCTiles.plan gives the taps for a printed term, LCTiles.build replays them
-// through the same insert/stepOut the tray uses, and the text must read back
-// as the same term. A name the notation prints in another spelling (hk prints
-// the evaluation world w0 as w) is mapped back by LCTiles.names, so the tile
-// shows w and inserts w0.
-let tileTerms = 0, tileWorksheets = 0;
-const tileFails = [];
+/* ---- C. the pieces of the formula ---------------------------------------- */
+// For each composed node, the formulas the step starts from are its
+// daughters' meanings (the dock shows them, or their unreduced application).
+// A student builds the result from their pieces, ⇥, and typing whatever the
+// formulas lack; `assemble` plays that student, through the same insert and
+// stepOut the tray uses. A name the notation prints in another spelling (hk
+// prints the evaluation world w0 as w) is mapped back by LCTiles.names, so
+// the piece shows w and inserts w0.
+function assemble(printed, models) {
+  const avail = new Map();
+  for (const M of models) M.toks.forEach((t, i) => {
+    const p = T.pieceAt(M, i);
+    if (!p || p.kind === 'piece') return;
+    const key = p.kind[0] + ':' + M.toks[p.kind === 'binder' ? p.a : i].text;
+    if (!avail.has(key)) avail.set(key, p);
+  });
+  const t = T.tokens(printed);
+  let value = '', caret = 0, typed = 0;
+  const put = (piece) => { const r = T.insert(value, caret, caret, piece); value = r.value; caret = r.caret; };
+  const type = (insert, c) => { typed++; put({ insert, caret: c }); };
+  const isBinder = (x) => /^[λ∀∃ι]./u.test(x);
+  for (let i = 0; i < t.length; i++) {
+    const tok = t[i], next = t[i + 1];
+    if (isBinder(tok)) {
+      const p = avail.get('b:' + tok);
+      const want = next === ':' ? ': ' : '.';
+      if (p && p.insert.endsWith(want)) put(p); else type(tok + want);
+      if (next === '.' || next === ':') i++;
+    } else if (/^[A-Za-z0-9]/.test(tok)) {
+      if (next === '(') {
+        const p = avail.get('f:' + tok) || avail.get('n:' + tok);
+        if (p && p.kind === 'functor') put(p);
+        else { if (p) put(p); else type(tok); type('()', -1); }
+        i++;
+      } else { const p = avail.get('n:' + tok) || avail.get('f:' + tok); if (p && p.kind === 'name') put(p); else if (p) { put({ insert: p.insert.replace(/\(\)$/, '') }); } else type(tok); }
+    } else if (tok === ')' || tok === ']') caret = T.stepOut(value, caret);
+    else if (tok === '(' || tok === '[') type(tok + (tok === '(' ? ')' : ']'), -1);
+    else if ('∧∨→↔=≠<>≤⊆⊕⊓&'.includes(tok)) { const p = avail.get('s:' + tok); if (p) put(p); else type(' ' + tok + ' '); }
+    else if (tok === ',' || tok === ':') type(tok + ' ');
+    else { const p = avail.get('s:' + tok); if (p) put(p); else type(tok); }
+  }
+  return { value, typed };
+}
+let pieceSteps = 0, pieceWorksheets = 0, pieceSpans = 0, needTyping = 0;
+const pieceFails = [];
 for (const file of fs.readdirSync(path.join(SRC, 'exercises')).filter((f) => f.endsWith('.compose.json')).sort()) {
   const key = file.replace('.compose.json', '');
   const set = F.parseFile(fs.readFileSync(path.join(SRC, 'exercises', file), 'utf8'), key);
   const nota = set.notation || 'cc';
-  tileWorksheets++;
+  const read = (src) => E.tryParse(src, set.idiom ? nota : undefined);
+  pieceWorksheets++;
   E.withNotation(nota, () => {
     for (const g of set.groups || []) for (const p of g.problems || []) {
       if (p.kind !== 'tree' || !p.tree) continue;
-      let res;
-      try { res = F.solveTree(F.parseTree(p.tree), set); } catch (e) { continue; }
-      for (const id in res) {
-        const m = res[id];
-        if (!m || !m.term) continue;
+      let root, res;
+      try { root = F.parseTree(p.tree); res = F.solveTree(root, set); } catch (e) { continue; }
+      (function walk(n) {
+        (n.children || []).forEach(walk);
+        const m = res[n.id];
+        const kids = (n.children || []).map((c) => res[c.id]).filter((x) => x && x.term);
+        if (!m || !m.term || !kids.length) return;
+        const srcs = kids.map((x) => x.term);
+        const map = T.names(srcs, E);
+        let models;
+        try { models = srcs.map((t) => T.model(t, E, map)); } catch (e) { pieceFails.push(`${key} ${p.id} ${n.id}: no model (${e.message})`); return; }
+        const srcText = new Set();
+        for (const M of models) for (const t of M.toks) srcText.add(t.text);
+        for (const M of models) {
+          M.toks.forEach((t, i) => {
+            const pc = T.pieceAt(M, i);
+            // nothing a piece puts in is missing from the formula on screen
+            for (const x of T.tokens(pc.insert)) {
+              const shown = Object.keys(map).find((k) => map[k] === x) || x;
+              if (!srcText.has(shown) && !srcText.has(x) && !/^[.:()\[\],]$/.test(x)) pieceFails.push(`${key} ${p.id} ${n.id}: piece ${pc.insert} brings ${x}, not in ${M.text}`);
+            }
+            if (!pc.spoken || GLYPHS.test(pc.spoken)) pieceFails.push(`${key} ${p.id}: piece ${pc.insert} has no spoken name: ${pc.spoken}`);
+          });
+          for (const sp of M.spans) {
+            if (!sp.ast) continue;
+            pieceSpans++;
+            const pc = T.pieceOf(M, sp.a, sp.b);
+            if (pc.kind !== 'piece') continue;
+            const r = read(pc.insert);
+            if (!r.ok || !E.equivACη(r.ast, sp.ast)) pieceFails.push(`${key} ${p.id} ${n.id}: the piece ${pc.insert} of ${M.text} ${r.ok ? 'is another term' : 'does not read (' + r.error + ')'}`);
+            if (!pc.spoken || GLYPHS.test(pc.spoken)) pieceFails.push(`${key} ${p.id}: piece ${pc.insert} has no spoken name: ${pc.spoken}`);
+          }
+        }
         const shown = set.idiom ? m.term : E.prettifyVars(E.normalize(m.term));
         const printed = E.toStr(shown);
-        const pal = T.palette([printed], [], T.names(shown, E));
-        const pl = T.plan(printed, pal);
-        tileTerms++;
-        if (pl.missing.length) { tileFails.push(`${key} ${p.id} ${id}: no tile for ${pl.missing.join(' ')} in ${printed}`); continue; }
-        const built = T.build(pl.steps, pal);
-        const r = E.tryParse(built, set.idiom ? nota : undefined);
-        if (!r.ok || !E.equivACη(r.ast, shown)) {
-          tileFails.push(`${key} ${p.id} ${id}: ${printed} -> ${built} ${r.ok ? '(not the same term)' : '(' + r.error + ')'}`);
-        }
-        for (const t of pal) if (!t.spoken || GLYPHS.test(t.spoken)) tileFails.push(`tile ${t.face} has no spoken name: ${t.spoken}`);
-      }
+        const built = assemble(printed, models);
+        pieceSteps++;
+        if (built.typed) needTyping++;
+        const r = read(built.value);
+        if (!r.ok || !E.equivACη(r.ast, shown)) pieceFails.push(`${key} ${p.id} ${n.id}: ${printed} -> ${built.value} ${r.ok ? '(not the same term)' : '(' + r.error + ')'}`);
+      })(root);
     }
   });
 }
-if (tileFails.length) fails.push(...tileFails.slice(0, 20));
+if (pieceFails.length) fails.push(...pieceFails.slice(0, 20));
 else pass++;
+// a piece and its widening, in the order the taps give them
+E.withNotation('cc', () => {
+  const M = T.model(E.parse('(λxλy.greet(y, x))(f)'), E, {});
+  const chain = (i) => { const out = []; let s = T.pieceAt(M, i); out.push(s.insert); while ((s = T.grow(M, s.a, s.b))) out.push(T.pieceOf(M, s.a, s.b).insert); return out.join(' → '); };
+  eq('widening from a predicate', chain(4), 'greet() → greet(y, x) → λxλy.greet(y, x) → (λxλy.greet(y, x)) → (λxλy.greet(y, x))(f)');
+  eq('widening from a binder', chain(1), 'λx. → λxλy.greet(y, x) → (λxλy.greet(y, x)) → (λxλy.greet(y, x))(f)');
+  const pm = T.model(E.parse('λx.wizard(x) ∧ drink(x)'), E, {});
+  const c = T.cover(pm, 2, 2, 7, 7);
+  eq('shift-click covers both', T.pieceOf(pm, c.a, c.b).insert, 'wizard(x) ∧ drink(x)');
+  eq('a piece is spoken as its term', T.pieceOf(pm, c.a, c.b).spoken, 'wizard of x and drink of x');
+  eq('the operator piece', T.pieceAt(pm, 6).insert, ' ∧ ');
+});
 // the evaluation world: shown as w in hk, inserted as w0
 E.withNotation('hk', () => {
   const t = E.parse('loyal(w0, x)');
-  const pal = T.palette([E.toStr(t)], [], T.names(t, E));
-  eq('hk world tile', pal.map((x) => x.face + '=' + x.insert).join(' '), 'loyal=loyal() w=w0 x=x ,=, ');
+  const M = T.model(t, E, T.names(t, E));
+  eq('hk world piece', M.toks.map((x, i) => x.text + '=' + T.pieceAt(M, i).insert).join(' '), 'loyal=loyal() (=loyal(w0, x) w=w0 ,=loyal(w0, x) x=x )=loyal(w0, x)');
 });
-// the palette for "(λxλy.greet(y, x))(f)" reduced to "λy.greet(y, f)"
-eq('tile palette', T.palette(['(λxλy.greet(y, x))(f)'], ['λy.greet(y, f)']).map((x) => x.face).join(' '), 'λx λy greet y x f , ( )');
-eq('tile speech', T.palette(['λx1.greet(x1, f) ∧ ¬p'], []).map((x) => x.spoken).join(' | '), 'lambda x one | greet, with brackets | x one | f | p | comma | and | not');
+// the aps notation: a binder brings its colon, the restrictor in brackets is a piece
+E.withNotation('aps', () => {
+  const r = E.tryParse('[∃x: Bottle(x)](Fell(x))', 'aps');
+  const M = T.model(r.ast, E, {});
+  eq('aps binder brings its colon', T.pieceAt(M, 1).insert, '∃x: ');
+  eq('aps restrictor is a piece', T.pieceAt(M, 0).insert, '[∃x: Bottle(x)]');
+  eq('aps binder deleted whole', T.deleteBack('[∃x: ', 5, 5).value, '[');
+});
 // editing in the field: brackets come with a predicate, ⇥ steps out, ⌫ by pieces
 {
-  const pal = T.palette(['λx.mischievous(x) ∧ hobbit(x)'], []);
-  const by = Object.fromEntries(pal.map((x) => [x.key, x]));
+  const M = E.withNotation('cc', () => T.model(E.parse('λx.mischievous(x) ∧ hobbit(x)'), E, {}));
   let v = '', c = 0;
-  const tap = (k) => { const r = T.insert(v, c, c, by[k]); v = r.value; c = r.caret; };
-  tap('b:λx'); tap('f:mischievous'); tap('n:x');
+  const tap = (i) => { const r = T.insert(v, c, c, T.pieceAt(M, i)); v = r.value; c = r.caret; };
+  tap(0); tap(2); tap(4);
   eq('predicate brings its brackets', v.slice(0, c) + '|' + v.slice(c), 'λx.mischievous(x|)');
-  c = T.stepOut(v, c); tap('o:∧'); tap('f:hobbit'); tap('n:x');
+  c = T.stepOut(v, c); tap(6); tap(7); tap(9);
   eq('step out, then on', v, 'λx.mischievous(x) ∧ hobbit(x)');
   const back = [];
   c = v.length;
   for (let i = 0; i < 4; i++) { const r = T.deleteBack(v, c, c); v = r.value; c = r.caret; back.push(v.slice(0, c) + '|' + v.slice(c)); }
   eq('delete by pieces', back.join(' ; '), 'λx.mischievous(x) ∧ hobbit(x|) ; λx.mischievous(x) ∧ hobbit(|) ; λx.mischievous(x) ∧ | ; λx.mischievous(x)|');
   eq('no names run together', T.insert('[No', 3, 3, { insert: 'x' }).value, '[No x');
-  const sl = T.palette(['[∃x: Bottle(x)](Fell(x))'], []);
-  eq('aps binder brings its colon', sl.filter((x) => x.kind === 'binder').map((x) => x.face + '=' + x.insert).join(' '), '∃x:=∃x: ');
-  eq('aps binder deleted whole', T.deleteBack('[∃x: ', 5, 5).value, '[');
 }
 
 if (fails.length) {
@@ -193,4 +269,4 @@ if (fails.length) {
   for (const f of fails) console.log('  ✗ ' + f);
   process.exit(1);
 }
-console.log(`✓ a11y suite OK — ${pass} checks (spoken terms and types, ASCII aliases; tiles build ${tileTerms} solved meanings in ${tileWorksheets} worksheets)`);
+console.log(`✓ a11y suite OK — ${pass} checks (spoken terms and types, ASCII aliases; formula pieces: ${pieceSteps} steps in ${pieceWorksheets} worksheets built from their formulas' pieces, ${needTyping} of them with something typed; ${pieceSpans} sub-term pieces read back)`);

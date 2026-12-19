@@ -72,23 +72,37 @@ writes the key and dispatches a `resize` so the hook re-evaluates in-tab.
   Whole tree lasts for the derivation in hand. Below 760 px of height
   (`shortScreen`) the strip, stage and dock are tighter and the header's
   buttons fold into a ⋯ menu (`.ph-more`).
-- **Answer tiles** (S92, reworked S93; `TileTray` in `mobile.jsx`, editing in
-  `tiles.js`) — a step that asks for a result (β-reduction, Predicate
-  Modification, Predicate Abstraction, an aps translation written out) shows
-  the pieces of the unreduced term and of the result under the answer field,
-  which stays an ordinary text field. A tile is tapped or clicked to go in at
-  the cursor, or dragged (pointer events, so touch and mouse alike) to a place
-  in the field. A predicate tile inserts `name()` with the cursor between the
-  brackets, a binder tile `λx.` (in the aps notation `∃x: `); **⇥ out** steps
-  past the next closing bracket and ⌫ deletes by pieces. On a touch screen the
-  field has `inputmode="none"` until **⌨** asks for the keyboard, and ◀ ▶
-  move the cursor; the symbol palette gives way to the tiles on a phone.
+- **Answer tiles** (S92, reworked S93, the pieces of the formula since S95;
+  `usePieces` in `mobile.jsx`, the piece model and editing in `tiles.js`). A
+  step that asks for a result (β-reduction, Predicate Modification, Predicate
+  Abstraction, an aps translation written out) makes the formula it starts
+  from selectable where the compose line shows it: the unreduced term, the two
+  sisters, the sentence to abstract over, the daughters. A tap or click selects
+  the piece under it (a binder with its dot, a predicate with its brackets, a
+  name, an operator, else the smallest stretch round the token); a tap on the
+  selection widens it to the sub-term or bracketed group around it, up to the
+  whole formula, and the next tap clears it; shift-click covers from the
+  selection to the click. The selection is dragged (pointer events, so touch
+  and mouse alike) to a place in the answer field, or put in at the cursor
+  with **↓ put in**. Nothing comes from the result: what it adds (the ∧ of
+  Predicate Modification, the new binder of Predicate Abstraction, the
+  brackets of an aps quantifier) is typed, so the symbol palette stays on a
+  phone too. The field stays an ordinary text field; **⇥ out** steps past the
+  next closing bracket and ⌫ deletes by pieces. On a touch screen the field
+  has `inputmode="none"` until **⌨** asks for the keyboard, and ◀ ▶ move the
+  cursor. Tokens without a space between them stay on one line
+  (`.pc-word`). The keyboard: one tab stop per formula, ← → Home End move,
+  Enter selects and widens, Escape clears a selection (and otherwise leaves the
+  step, as before). `LCTiles.model` finds where each sub-term prints by
+  printing the formula with the sub-term swapped for a placeholder;
   `LCTiles.names` maps a name the notation prints differently (hk's `w0` as
   `w`) back to the parser's. The **Answer tiles** setting (Display, both
   settings panels, and **▦ Tiles** in the dock) is kept per device in
   `localStorage['lc2-answer-tiles']`; unset, it is on for a phone and off
-  elsewhere. `test/a11y.mjs` section C builds every solved meaning in the
-  library from its tiles by taps and ⇥ alone.
+  elsewhere. `test/a11y.mjs` section C checks every composition step in the
+  library: no piece brings anything the formulas lack, every sub-term piece
+  reads back as itself, and the result can be built from the pieces, ⇥ and
+  typing.
 - The derivation canvas (the whole tree), compose dock, and symbol palette are
   the **same** `views.jsx` components, restyled under `.app.is-mobile` in
   `themes.css` (44px touch targets, 16px input to stop iOS zoom, palette as an
@@ -100,6 +114,6 @@ writes the key and dispatches a `resize` so the hook re-evaluates in-tab.
 |---|---|
 | `useIsMobile`, `Sheet`, `MobileTabBar`, `setForceLayout` | `mobile.jsx` |
 | Focus view, map strip, pager, answer tiles (S92–S94) | `mobile.jsx`, state in `views.jsx` `TreeView` |
-| Answer tiles: pieces, insertion, ⇥, ⌫, spoken names | `tiles.js` |
+| Answer tiles: the piece model, widening, insertion, ⇥, ⌫, spoken names | `tiles.js` |
 | Layout branch, tab wiring, sheets, slim top bar | `app.jsx` |
 | `.app.is-mobile …` responsive rules | `themes.css` (bottom section) |
