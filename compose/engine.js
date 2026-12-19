@@ -12,7 +12,8 @@
      {t:'quant',q, v, body} q: ∀ ∃ ι        quantifier / iota
    The 'aps' notation (S86) reads and prints the symbolic logic SL of
    Altshuler, Parsons & Schwarzschild 2019 over these same nodes; see the
-   "SL" section below.
+   "SL" section below. The Lambda Calculator's reader (S91) reads the same
+   nodes with that program's conventions; see "the Lambda Calculator reader".
    ========================================================================= */
 (function () {
   'use strict';
@@ -32,9 +33,109 @@
   // ---- tokenizer ----------------------------------------------------------
   // Operates on UNICODE input (callers convert ASCII shortcuts first).
   const BINDERS = { 'λ': 'lam', '∀': '∀', '∃': '∃', 'ι': 'ι' };
+
+  // ---- the Lambda Calculator reader (S91) ----------------------------------
+  // Files in the Lambda Calculator's plain-text exercise format, and answers
+  // typed in a worksheet read from one, are read by that program's own
+  // conventions (its wiki, "Exercise File Format" and "A Note on Operator
+  // Precedence"). tryParse(src, mode, { syntax: 'lc', single }) sets _lc for
+  // the one call; every other reading is unchanged. Under it:
+  //   identifiers have several letters and stop at an unescaped capital A, E,
+  //     I or L, which are binders; \A \E \I \L \V write the letters themselves;
+  //     a binder's variable is a whole identifier (λQ, Lx', LV);
+  //   x_e, X_<e,t> and k_'a give an identifier a type (tok.ty, kept on the node
+  //     as Sym.ty and Lam/Quant.vt for type inference);
+  //   brackets group and never delimit a quantifier's scope;
+  //   f[a] and juxtaposition (X x) are application;
+  //   {x | φ} is a set, read as its characteristic function;
+  //   << <<< !<< >> >>> !>> ^^ VV != >= <= <: + are ⊆ ⊊ ⊄ ⊇ ⊋ ⊅ ∩ ∪ ≠ ≥ ≤ ≤ ⊕,
+  //     ^ is ∧, and * between two operands is multiplication (·);
+  //   \alpha … \Omega name Greek letters and \emptyset is ∅.
+  // With `single` (the file's "single letter identifiers"), an identifier is
+  // one letter with its primes, so Pabc is P(a,b,c).
+  let _lc = null;
+  const LC_GREEK = { alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ε', zeta: 'ζ', eta: 'η', theta: 'θ',
+    iota: 'ι', kappa: 'κ', lambda: 'λ', mu: 'μ', nu: 'ν', xi: 'ξ', omicron: 'ο', pi: 'π', rho: 'ρ', sigma: 'σ',
+    tau: 'τ', upsilon: 'υ', phi: 'φ', chi: 'χ', psi: 'ψ', omega: 'ω', Gamma: 'Γ', Delta: 'Δ', Theta: 'Θ',
+    Lambda: 'Λ', Xi: 'Ξ', Pi: 'Π', Sigma: 'Σ', Upsilon: 'Υ', Phi: 'Φ', Psi: 'Ψ', Omega: 'Ω', emptyset: '∅' };
+  // \alpha → α in any text of a Lambda Calculator file (expressions, trees, directions)
+  function lcGreek(str) { return String(str).replace(/\\([A-Za-z]+)/g, (m, n) => LC_GREEK[n] || m); }
+  // An escaped capital (\A) is held as a private-use character until the
+  // identifier that contains it is read, so no later rule takes it for a binder.
+  const LC_ESC = 0xE000;
+  const lcIsEsc = (c) => !!c && c.charCodeAt(0) > LC_ESC + 64 && c.charCodeAt(0) <= LC_ESC + 90;
+  const lcUnesc = (s) => s.replace(/[\uE041-\uE05A]/g, (c) => String.fromCharCode(c.charCodeAt(0) - LC_ESC));
+  function lcToUnicode(str) {
+    let s = lcGreek(str);
+    s = s.replace(/\\([A-Z])/g, (m, c) => String.fromCharCode(LC_ESC + c.charCodeAt(0)));
+    // a type annotation (X_<e,<e,t>>) is set aside, so its >> is not read as ⊇
+    const held = [];
+    let out = '';
+    for (let i = 0; i < s.length; i++) {
+      if (s[i] === '_' && s[i + 1] === '<') {
+        let d = 0, j = i + 1;
+        for (; j < s.length; j++) { if (s[j] === '<') d++; else if (s[j] === '>' && --d === 0) break; }
+        if (j < s.length) { held.push(s.slice(i, j + 1)); out += '\uF8FF' + (held.length - 1) + '\uF8FE'; i = j; continue; }
+      }
+      out += s[i];
+    }
+    return lcOps(out).replace(/\uF8FF(\d+)\uF8FE/g, (m, k) => held[+k]);
+  }
+  function lcOps(s) {
+    return s.replace(/<->/g, '↔').replace(/->/g, '→')
+      .replace(/!<</g, '⊄').replace(/<<</g, '⊊').replace(/<</g, '⊆')
+      .replace(/!>>/g, '⊅').replace(/>>>/g, '⊋').replace(/>>/g, '⊇')
+      .replace(/\^\^/g, '∩').replace(/\bVV\b/g, '∪')
+      .replace(/!=/g, '≠').replace(/>=/g, '≥').replace(/<=/g, '≤').replace(/<:/g, '≤')
+      .replace(/&/g, '∧').replace(/\^/g, '∧').replace(/~/g, '¬').replace(/\+/g, '⊕');
+  }
+  // Print a term so that the Lambda Calculator reader reads it back: a capital
+  // A, E, I or L inside a longer identifier is escaped (HUGG\ING).
+  function lcEscape(str) {
+    return String(str).replace(/[A-Za-z0-9'’\-]+/g, (w) => (w.length > 1 ? w.replace(/[AEIL]/g, '\\$&') : w));
+  }
+
   function tokenize(src) {
     const toks = [];
     let i = 0;
+    // LC: a type annotation on an identifier (x_e, X_<e,t>, k_'a) at pos: its length, or 0
+    const annLen = (pos) => {
+      if (!_lc || src[pos] !== '_') return 0;
+      const c1 = src[pos + 1] || '';
+      if (c1 === '<' || c1 === '⟨') {
+        let d = 0;
+        for (let j = pos + 1; j < src.length; j++) {
+          if (src[j] === '<' || src[j] === '⟨') d++;
+          else if (src[j] === '>' || src[j] === '⟩') { d--; if (d === 0) return j + 1 - pos; }
+        }
+        return 0;
+      }
+      if (c1 === "'" && /[A-Za-z]/.test(src[pos + 2] || '')) return 3;
+      if (/[a-z]/.test(c1) && !/[A-Za-z0-9_'’-]/.test(src[pos + 2] || '')) return 2;
+      return 0;
+    };
+    const readAnn = () => {
+      const n = annLen(i); if (!n) return null;
+      const s = src.slice(i + 1, i + n); i += n;
+      try { return lcCurry(parseType(s.replace(/⟨/g, '<').replace(/⟩/g, '>'))); } catch (e) { throw new ParseError('Unreadable type “' + s + '”'); }
+    };
+    // LC: an identifier from position i. `first` lets a binder's variable begin
+    // with a capital binder letter (LV); later capitals A E I L end it.
+    const lcStart = (c) => !!c && (/[A-Za-z]/.test(c) || lcIsEsc(c) || (/\p{L}/u.test(c) && !'λι'.includes(c)));
+    const readLcIdent = () => {
+      let j = i + 1;
+      if (_lc.single) { while (j < src.length && /['’0-9]/.test(src[j])) j++; }
+      else {
+        while (j < src.length) {
+          const c = src[j];
+          if (c === '_') { if (annLen(j)) break; j++; continue; }
+          if (/[AEIL]/.test(c)) break;
+          if (/[A-Za-z0-9'’-]/.test(c) || lcIsEsc(c) || (/\p{L}/u.test(c) && !'λι'.includes(c))) { j++; continue; }
+          break;
+        }
+      }
+      const v = lcUnesc(src.slice(i, j)); i = j; return v;
+    };
     // Binder letters in the Lambda-Calculator ASCII convention:
     //   L = λ, A = ∀, E = ∃, I = ι.  A binder is one of these uppercase
     //   letters immediately followed by a (single-letter) bound variable.
@@ -47,12 +148,27 @@
     while (i < src.length) {
       const c = src[i];
       if (/\s/.test(c)) { i++; continue; }
+      if (_lc) {
+        if (c === '{' || c === '}') { toks.push({ k: c }); i++; continue; }
+        if (c === '⊑') { toks.push({ k: 'op', v: '≤' }); i++; continue; }   // the Lambda Calculator's ⊑ is parthood
+        if (c === '·') { toks.push({ k: 'op', v: '·' }); i++; continue; }
+        if (c === '∅') { toks.push({ k: 'id', v: '∅' }); i++; continue; }
+        if ('λ∀∃ι'.includes(c) || ('LAEI'.includes(c) && lcStart(src[i + 1]))) {
+          toks.push({ k: 'binder', v: { L: 'λ', A: '∀', E: '∃', I: 'ι' }[c] || c }); i++;
+          while (i < src.length && /\s/.test(src[i])) i++;
+          if (lcStart(src[i])) { const v = readLcIdent(); toks.push({ k: 'var', v, ty: readAnn() }); }
+          continue;
+        }
+        if (lcStart(c)) { const v = readLcIdent(); toks.push({ k: 'id', v, ty: readAnn() }); continue; }
+      }
       if (c === '-' && src[i + 1] === '>') { toks.push({ k: 'op', v: '→' }); i += 2; continue; }
       if (c === '<' && src[i + 1] === '-' && src[i + 2] === '>') { toks.push({ k: 'op', v: '↔' }); i += 3; continue; }
       // temporal-logic comparison operators (Chapter 12): precedence < / >, inclusion ⊆
       if (c === '<') { toks.push({ k: 'op', v: '<' }); i++; continue; }
       if (c === '>') { toks.push({ k: 'op', v: '>' }); i++; continue; }
       if (c === '⊆' || c === '⊑') { toks.push({ k: 'op', v: '⊆' }); i++; continue; }
+      // S91: the Lambda Calculator's set relations and operations, and ≥
+      if ('⊊⊄⊇⊋⊅∩∪≥'.includes(c)) { toks.push({ k: 'op', v: c }); i++; continue; }
       // mereology operators (Chapter 10): parthood ≤ (e×e→t), sum ⊕ (e×e→e)
       if (c === '≤') { toks.push({ k: 'op', v: '≤' }); i++; continue; }
       if (c === '⊕') { toks.push({ k: 'op', v: '⊕' }); i++; continue; }
@@ -112,6 +228,9 @@
     return toks;
   }
 
+  // comparisons (one level) and the operators that bind tighter than them
+  const CMP_OPS = ['=', '≠', '<', '>', '⊆', '≤', '≥', '⊊', '⊄', '⊇', '⊋', '⊅'];
+  const TIGHT_OPS = ['⊕', '∩', '∪', '·'];
   function ParseError(msg) { this.message = msg; this.name = 'ParseError'; }
   ParseError.prototype = Object.create(Error.prototype);
 
@@ -163,16 +282,18 @@
     }
     function parseCmp() {
       let l = parseOplus();
-      if (peek() && peek().k === 'op' && (peek().v === '=' || peek().v === '≠' || peek().v === '<' || peek().v === '>' || peek().v === '⊆' || peek().v === '≤')) {
+      if (peek() && peek().k === 'op' && CMP_OPS.includes(peek().v)) {
         const op = next().v; return Bin(op, l, parseOplus());
       }
       return l;
     }
-    // ⊕ (mereological sum, Ch.10) — left-associative so f⊕s⊕n works
+    // ⊕ (mereological sum, Ch.10) — left-associative so f⊕s⊕n works. S91: the
+    // set operations ∩ ∪ and (Lambda Calculator files) multiplication, written *
+    // between two operands, sit at the same level, above the comparisons.
     function parseOplus() {
       let l = parseNeg();
-      while (peek() && peek().k === 'op' && peek().v === '⊕') {
-        next(); l = Bin('⊕', l, parseNeg());
+      while (peek() && ((peek().k === 'op' && TIGHT_OPS.includes(peek().v)) || (_lc && peek().k === 'star'))) {
+        const t = next(); l = Bin(t.k === 'star' ? '·' : t.v, l, parseNeg());
       }
       return l;
     }
@@ -180,14 +301,17 @@
       if (peek() && peek().k === 'neg') { next(); return Not(parseNeg()); }
       return parseApp();
     }
+    // LC: an operand that can follow a function with no bracket (X x, P a b)
+    const jux = (t) => !!t && (t.k === 'var' || t.k === '{' || (t.k === 'id' && t.v !== 'V'));
     function parseApp() {
       let head = parseAtom();
-      // trailing applications: f(a)(b), [..](a)
-      while (peek() && peek().k === '(') {
-        next();
+      // trailing applications: f(a)(b), [..](a); LC also f[a] and X x
+      while (peek() && (peek().k === '(' || (_lc && (peek().k === '[' || jux(peek()))))) {
+        if (_lc && jux(peek())) { head = App(head, parseAtom()); continue; }
+        const close = next().k === '(' ? ')' : ']';
         const args = [parseExpr()];
         while (peek() && peek().k === ',') { next(); args.push(parseExpr()); }
-        expect(')');
+        expect(close);
         for (const a of args) head = App(head, a);
       }
       return head;
@@ -195,22 +319,23 @@
     function parseBinderChain() {
       const b = next(); // binder token
       if (!peek() || peek().k !== 'var') throw new ParseError('Expected variable after binder');
-      const v = next().v;
+      const vtok = next(); const v = vtok.v;
       // H&K partial function: λx : φ . ψ — a definedness condition after the colon
       let dom = null;
       if (b.v === 'λ' && peek() && peek().k === 'colon') { next(); dom = parseExpr(); }
       // chain another binder, or read body
       let body;
       if (peek() && peek().k === 'binder') body = parseBinderChain();
-      else if (b.v !== 'λ' && peek() && peek().k === '[') {
+      else if (b.v !== 'λ' && !_lc && peek() && peek().k === '[') {
         // Scope-delimiting bracket: ∀x[φ], ∃y[φ], ιz[φ] — the quantifier's scope
         // is exactly the bracketed expression (standard textbook notation), so a
         // following operator (∧, →, …) attaches OUTSIDE the quantifier.
         body = parseAtom();
       }
       else { if (peek() && peek().k === '.') next(); body = parseExpr(); }
-      if (b.v === 'λ') return Lam(v, body, dom);
-      return Quant(b.v, v, body);
+      const bound = b.v === 'λ' ? Lam(v, body, dom) : Quant(b.v, v, body);
+      if (vtok.ty) bound.vt = vtok.ty;          // LC: Lx_e — the variable's declared type
+      return bound;
     }
     function parseAtom() {
       const t = peek();
@@ -229,12 +354,20 @@
       if (t.k === 'op' && (t.v === '⊕' || t.v === '>')) { next(); return Gsum(parseAtom()); }
       if (t.k === '(') { next(); const e = parseExpr(); expect(')'); return e; }
       if (t.k === '[') { next(); const e = parseExpr(); expect(']'); return e; }
+      // LC: {x | φ}, the set of x such that φ, read as its characteristic function
+      if (t.k === '{') {
+        next(); const vt = next();
+        if (!vt || (vt.k !== 'id' && vt.k !== 'var')) throw new ParseError('Expected a variable after {');
+        expect('bar'); const body = parseExpr(); expect('}');
+        const set = Lam(vt.v, body); if (vt.ty) set.vt = vt.ty; return set;
+      }
       if (t.k === 'id') {
         // |·| written function-style: card(e) or #(e) → cardinality node
-        if ((t.v === 'card' || t.v === '#') && toks[p + 1] && toks[p + 1].k === '(') {
+        // (not in Lambda Calculator files, where card is a constant like any other)
+        if (!_lc && (t.v === 'card' || t.v === '#') && toks[p + 1] && toks[p + 1].k === '(') {
           next(); next(); const inner = parseExpr(); expect(')'); return Card(inner);
         }
-        next(); return Sym(t.v);
+        next(); const sym = Sym(t.v); if (t.ty) sym.ty = t.ty; return sym;
       }
       throw new ParseError('Unexpected token');
     }
@@ -342,6 +475,58 @@
     return clone;
   }
   function betaStep(e) { const p = findRedex(e); return p ? reduceAt(e, p) : null; }
+  // S91 (lambda-conversion exercises): every redex, as paths in leftmost-outermost order
+  function redexPaths(e, at = [], out = []) {
+    if (!e || typeof e !== 'object') return out;
+    if (e.t === 'app' && e.fn.t === 'lam') out.push(at);
+    for (const k of ['fn', 'arg', 'dom', 'body', 'cond', 'e', 'l', 'r']) if (e[k] && typeof e[k] === 'object') redexPaths(e[k], at.concat(k), out);
+    return out;
+  }
+  const nodeAt = (e, path) => path.reduce((n, k) => n[k], e);
+  // Would converting the redex (λv.body)(arg) capture a free variable of arg?
+  // That is, does a binder in body that binds a free variable of arg have a
+  // free occurrence of v in its scope? The reducer renames such a binder by
+  // itself; the Lambda Calculator asks for the alphabetic variant first.
+  // The redex at path with every binder that would capture renamed: the
+  // alphabetic variant the Lambda Calculator asks for before the conversion.
+  function alphaVariantAt(e, path) {
+    const redex = nodeAt(e, path), lam = redex.fn, fvArg = freeVars(redex.arg);
+    const names = new Set([...fvArg, ...freeVars(lam.body), lam.v]);
+    (function collect(n) { if (!n || typeof n !== 'object') return; if (n.v) names.add(n.v); for (const k of ['fn', 'arg', 'dom', 'body', 'cond', 'e', 'l', 'r']) collect(n[k]); })(lam.body);
+    function walk(n) {
+      if (!n || typeof n !== 'object') return n;
+      if (n.t === 'lam' || n.t === 'quant') {
+        if (n.v === lam.v) return n;
+        let v = n.v, body = n.body, dom = n.dom;
+        if (fvArg.has(v) && (freeVars(body).has(lam.v) || (dom && freeVars(dom).has(lam.v)))) {
+          const nv = freshName(v, names); names.add(nv);
+          body = subst(body, v, Sym(nv)); if (dom) dom = subst(dom, v, Sym(nv)); v = nv;
+        }
+        body = walk(body); if (dom) dom = walk(dom);
+        return n.t === 'lam' ? Lam(v, body, dom) : Quant(n.q, v, body);
+      }
+      const c = Object.assign({}, n);
+      for (const k of ['fn', 'arg', 'cond', 'e', 'l', 'r']) if (c[k] && typeof c[k] === 'object') c[k] = walk(c[k]);
+      return c;
+    }
+    const variant = App(Lam(lam.v, walk(lam.body), lam.dom ? walk(lam.dom) : undefined), redex.arg);
+    const put = (n, p) => { if (!p.length) return variant; const c = Object.assign({}, n); c[p[0]] = put(n[p[0]], p.slice(1)); return c; };
+    return put(e, path);
+  }
+  function betaCaptures(redex) {
+    const lam = redex.fn, fvArg = freeVars(redex.arg);
+    function walk(n) {
+      if (!n || typeof n !== 'object') return false;
+      if (n.t === 'lam' || n.t === 'quant') {
+        if (n.v === lam.v) return false;                       // v is shadowed below here
+        if (fvArg.has(n.v) && (freeVars(n.body).has(lam.v) || (n.dom && freeVars(n.dom).has(lam.v)))) return true;
+        return walk(n.dom) || walk(n.body);
+      }
+      for (const k of ['fn', 'arg', 'cond', 'e', 'l', 'r']) if (n[k] && walk(n[k])) return true;
+      return false;
+    }
+    return walk(lam.body) || (lam.dom ? walk(lam.dom) : false);
+  }
   // ---- boolean identity laws (Chapter 11): φ∧⊤≡φ, φ∨⊥≡φ, φ∧⊥≡⊥, … --------
   // Applied after β-normalisation so a Quantifier-Closure result like
   // ∃e[bark(e) ∧ agent(e,s) ∧ ⊤] collapses to ∃e[bark(e) ∧ agent(e,s)].
@@ -699,11 +884,15 @@
         if (src[i] === '>' || src[i] === '⟩') i++;
         return { from: left, to: right };
       }
-      if (c === "'" ) { i++; let j = i; while (j < src.length && /[A-Za-z]/.test(src[j])) j++; const n = src.slice(i, j); i = j; return { var: n }; }
-      // sequence of single-letter atoms like "et" → <e,t>
-      let j = i; while (j < src.length && /[a-zA-Z]/.test(src[j])) j++;
-      const run = src.slice(i, j); i = j;
-      if (run.length === 1) return run;
+      // sequence of atoms like "et" → <e,t>; a type variable 'a is one atom, so
+      // the Lambda Calculator's <'a'r,'r> is <<'a,'r>,'r> (S91)
+      const run = [];
+      while (i < src.length && (/[a-zA-Z]/.test(src[i]) || src[i] === "'")) {
+        if (src[i] === "'") { i++; let j = i; while (j < src.length && /[A-Za-z]/.test(src[j])) j++; run.push({ var: src.slice(i, j) }); i = j; }
+        else run.push(src[i++]);
+      }
+      if (run.length === 0) return undefined;
+      if (run.length === 1) return run[0];
       // expand run "et" → <e,t> right-assoc
       let t = run[run.length - 1];
       for (let k = run.length - 2; k >= 0; k--) t = { from: run[k], to: t };
@@ -713,10 +902,18 @@
       ws();
       let left = atom();
       ws();
-      if (src[i] === '*') { i++; const right = atom(); return { prod: [left, right] }; }
+      if (src[i] === '*' || src[i] === '×') { i++; const right = type(); return { prod: [left, right] }; }
       return left;
     }
     const r = type(); return r;
+  }
+  // S91: the Lambda Calculator types an n-place predicate ⟨σ×τ,ρ⟩; terms here are
+  // curried (R(a,b) is R(a)(b)), so the type is read as ⟨σ,⟨τ,ρ⟩⟩.
+  function lcCurry(t) {
+    if (t == null || typeof t === 'string' || t.var) return t;
+    if (t.prod) return { prod: [lcCurry(t.prod[0]), lcCurry(t.prod[1])] };
+    if (t.from && t.from.prod) return lcCurry({ from: t.from.prod[0], to: { from: t.from.prod[1], to: t.to } });
+    return { from: lcCurry(t.from), to: lcCurry(t.to) };
   }
   function typeToHTML(t) {
     if (typeof t === 'string') return '<span class="ty-atom">' + t + '</span>';
@@ -750,8 +947,8 @@
       case 'sym': case 'app': return 5;
       case 'not': return 4;
       case 'bin':
-        if (e.op === '=' || e.op === '≠' || e.op === '<' || e.op === '>' || e.op === '⊆' || e.op === '≤') return 3;
-        if (e.op === '⊕' || e.op === '⊓') return 4; // ⊕ and ⊓ bind tighter than comparison
+        if (CMP_OPS.includes(e.op)) return 3;
+        if (TIGHT_OPS.includes(e.op) || e.op === '⊓') return 4; // ⊕ ∩ ∪ · and ⊓ bind tighter than comparison
         if (e.op === '∧') return 2;
         if (e.op === '∨') return 2;
         if (e.op === '→') return 1;
@@ -906,6 +1103,7 @@
     if (_disp === 'hk' && name === 'w0') return 'w';
     if (name === '⊤') return '\\top ';
     if (name === '⊥') return '\\bot ';
+    if (name === '∅') return '\\emptyset ';
     const nm = name.match(/^([A-Za-z]+)(\d+)$/);
     if (nm) {
       const base = nm[1].length === 1 ? nm[1] : '\\mathit{' + latexEscape(nm[1]) + '}';
@@ -915,7 +1113,9 @@
     return '\\mathit{' + latexEscape(name) + '}';
   }
   const LATEX_OPS = { '∧': '\\land', '∨': '\\lor', '→': '\\rightarrow', '↔': '\\leftrightarrow',
-    '=': '=', '≠': '\\neq', '<': '<', '>': '>', '⊆': '\\subseteq', '≤': '\\leq', '⊕': '\\oplus', '⊓': '\\sqcap' };
+    '=': '=', '≠': '\\neq', '<': '<', '>': '>', '⊆': '\\subseteq', '≤': '\\leq', '⊕': '\\oplus', '⊓': '\\sqcap',
+    '≥': '\\geq', '⊊': '\\subsetneq', '⊄': '\\not\\subseteq', '⊇': '\\supseteq', '⊋': '\\supsetneq', '⊅': '\\not\\supseteq',
+    '∩': '\\cap', '∪': '\\cup', '·': '\\cdot' };
   function toLaTeX(e, parentPrec = -1, mode) {
     if (typeof mode === 'string') return withNotation(mode, () => toLaTeX(e, parentPrec));
     if (_disp === 'aps') return slPrint(e, SL_TEX);
@@ -994,7 +1194,14 @@
   // safe parse → returns {ok, ast, error}. `mode` (S86, optional) reads the
   // source in that notation whatever the current default is; loaders pass the
   // worksheet's own notation so parsing never depends on what is on screen.
-  function tryParse(src, mode) {
+  // S91: `opts.syntax === 'lc'` reads it as the Lambda Calculator does (see
+  // "the Lambda Calculator reader"); opts.single for single letter identifiers.
+  function tryParse(src, mode, opts) {
+    if (opts && opts.syntax === 'lc') {
+      const prev = _lc; _lc = { single: !!opts.single };
+      try { return withNotation(mode, () => { try { return { ok: true, ast: parseCore(lcToUnicode(src)) }; } catch (e) { return { ok: false, error: e.message || 'Parse error' }; } }); }
+      finally { _lc = prev; }
+    }
     return withNotation(mode, () => {
       try { return { ok: true, ast: parse(asciiToUnicode(src)) }; }
       catch (e) { return { ok: false, error: e.message || 'Parse error' }; }
@@ -1286,6 +1493,8 @@ const LC_API = {
     // SL, the 'aps' notation (S86)
     parseSL, slToStr, slUnfold, slQuantSym, slQuantLabel, slIsQuantSym, slIsPrefix, slIsQuantified, slNeg, slIsNeg,
     freeVars, subst, betaStep, normalize, normalizeInfo, simplifyBool, isNormal, findRedex, reduceAt, floatDef,
+    // the Lambda Calculator reader and its exercises (S91)
+    lcToUnicode, lcGreek, lcEscape, lcCurry, redexPaths, nodeAt, betaCaptures, alphaVariantAt,
     toLaTeX, typeToLaTeX,
     alphaEqual, alphaEqualAC, equiv, prettifyVars, etaReduce, equivACη,
     parseType, typeToHTML, typeToStr, typeEqual, isFun,

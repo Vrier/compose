@@ -17,6 +17,10 @@
     '>': 'is greater than', '⊆': 'is a subset of', '≤': 'is part of',
     '⊕': 'joined with',
     '⊓': 'conjoined with',   // S86: the book's predicate conjunction (PredCon)
+    // S91: the Lambda Calculator's set relations and operations, ≥ and multiplication
+    '≥': 'is at least', '⊊': 'is a proper subset of', '⊄': 'is not a subset of',
+    '⊇': 'is a superset of', '⊋': 'is a proper superset of', '⊅': 'is not a superset of',
+    '∩': 'intersected with', '∪': 'united with', '·': 'times',
   };
   // S86: the restricted quantifiers of the aps idiom, [Q u: φ] and [Q u: φ](ψ).
   // Stored as an application of a quantifier symbol (§∀ §∃ §No §The); spoken
@@ -38,7 +42,7 @@
   const QUANT = { '∀': 'for all', '∃': 'there is some', 'ι': 'the unique' };
   const QUANT_JOIN = { '∀': ', ', '∃': ' such that ', 'ι': ' such that ' };
   const CONST = {
-    '⊤': 'true', '⊥': 'false', '∗': 'star', '⊓': 'meet', '∂': 'presupposing',
+    '⊤': 'true', '⊥': 'false', '∗': 'star', '⊓': 'meet', '∂': 'presupposing', '∅': 'the empty set',
   };
 
   /* A name is spoken letter-plus-digits ("x1" -> "x one") so a trace index is
