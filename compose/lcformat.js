@@ -28,6 +28,11 @@
   /* ---- type variables + unification ------------------------------------- */
   let _tvc = 0;
   const fresh = () => ({ tv: ++_tvc });
+  // S91: a type variable that stands for a declared or displayed polymorphic
+  // type ('a, or α on a chip). It unifies like any other, but survives
+  // grounding, so polymorphism outlives composition (the Lambda Calculator's
+  // "Polymorphism"); an ordinary variable left over still grounds to t.
+  const freshKeep = () => ({ tv: ++_tvc, keep: true });
   const isProd = (t) => t && typeof t === 'object' && t.prod;
   const isFun = (t) => t && typeof t === 'object' && t.from !== undefined;
   const isTv = (t) => t && typeof t === 'object' && t.tv !== undefined;
@@ -49,7 +54,7 @@
   }
   function unify(a, b, sub) {
     a = walk(a, sub); b = walk(b, sub);
-    if (isTv(a)) { if (isTv(b) && b.tv === a.tv) return true; if (occurs(a.tv, b, sub)) return false; sub[a.tv] = b; return true; }
+    if (isTv(a)) { if (isTv(b) && b.tv === a.tv) return true; if (isTv(b) && a.keep && !b.keep) { sub[b.tv] = a; return true; } if (occurs(a.tv, b, sub)) return false; sub[a.tv] = b; return true; }
     if (isTv(b)) { if (occurs(b.tv, a, sub)) return false; sub[b.tv] = a; return true; }
     if (typeof a === 'string' || typeof b === 'string') return a === b;
     if (isProd(a) && isProd(b)) return unify(a.prod[0], b.prod[0], sub) && unify(a.prod[1], b.prod[1], sub);
@@ -59,9 +64,23 @@
 
   /* ---- type inference over a term --------------------------------------- */
   // typeEnv: declared variable/constant letter → type (no products)
-  function inferType(term, typeEnv) {
+  // opts.lc (S91, Lambda Calculator files): a bound variable with no declared
+  // type is polymorphic, where elsewhere it grounds to t with the rest.
+  function inferType(term, typeEnv, opts) {
     const sub = {};
     const predEnv = {};
+    const lc = !!(opts && opts.lc);
+    // a declared or annotated type with variables ('a): one fresh variable per
+    // name within this term, kept through grounding
+    const instMap = {};
+    const inst = (t) => {
+      if (t == null || typeof t === 'string') return t;
+      if (t.var) return instMap[t.var] || (instMap[t.var] = freshKeep());
+      if (isProd(t)) return { prod: [inst(t.prod[0]), inst(t.prod[1])] };
+      if (isFun(t)) return { from: inst(t.from), to: inst(t.to) };
+      return t;
+    };
+    const boundType = (t) => (t.vt ? inst(t.vt) : typeEnv[t.v] !== undefined ? inst(typeEnv[t.v]) : (lc ? freshKeep() : fresh()));
     function infer(t, ctx) {
       switch (t.t) {
         case 'sym': {
@@ -74,12 +93,14 @@
             return { from: { from: 'e', to: 't' }, to: { from: { from: 'e', to: 't' }, to: 't' } };
           }
           if (ctx[n] !== undefined) return ctx[n];
-          if (typeEnv[n] !== undefined) return typeEnv[n];
+          if (t.ty) return inst(t.ty);                // LC: x_e, X_<e,t>
+          if (typeEnv[n] !== undefined) return inst(typeEnv[n]);
+          if (n === '∅') return { from: freshKeep(), to: 't' };   // the empty set, of any sort
           if (predEnv[n] !== undefined) return predEnv[n];
           return (predEnv[n] = fresh());
         }
         case 'lam': {
-          const vt = typeEnv[t.v] !== undefined ? typeEnv[t.v] : fresh();
+          const vt = boundType(t);
           const bt = infer(t.body, Object.assign({}, ctx, { [t.v]: vt }));
           return { from: vt, to: bt };
         }
@@ -133,7 +154,7 @@
         case 'bin': {
           const l = infer(t.l, ctx), r = infer(t.r, ctx);
           if (t.op === '=' || t.op === '≠') { if (!unify(l, r, sub)) throw new Error('= on mismatched types'); return 't'; }
-          if (t.op === '<' || t.op === '>') {
+          if (t.op === '<' || t.op === '>' || t.op === '≥') {
             // ordered comparison: times (i) or numbers (n) — operands share one ordered sort
             const s = fresh();
             if (!unify(l, s, sub) || !unify(r, s, sub)) throw new Error(t.op + ' expects two terms of one ordered sort');
@@ -142,9 +163,32 @@
             return 't';
           }
           if (t.op === '⊆') {
-            // temporal inclusion: both operands are times (type i)
-            if (!unify(l, 'i', sub) || !unify(r, 'i', sub)) throw new Error('⊆ expects two times (type i)');
+            // temporal inclusion: two times (type i); S91, also the inclusion of
+            // one set ⟨σ,t⟩ in another (Lambda Calculator files)
+            const s2 = fresh();
+            if (!unify(l, s2, sub) || !unify(r, s2, sub)) throw new Error('⊆ expects two terms of one type');
+            const rs = walk(s2, sub);
+            if (isTv(rs)) { unify(rs, 'i', sub); return 't'; }
+            if (rs !== 'i' && !(isFun(rs) && walk(rs.to, sub) === 't') && !(isFun(rs) && isTv(walk(rs.to, sub)) && unify(rs.to, 't', sub)))
+              throw new Error('⊆ expects two times (type i) or two sets');
             return 't';
+          }
+          if (t.op === '⊊' || t.op === '⊄' || t.op === '⊇' || t.op === '⊋' || t.op === '⊅') {
+            // S91: the other set relations, between two sets ⟨σ,t⟩ of one sort
+            const cs = fresh();
+            if (!unify(l, { from: cs, to: 't' }, sub) || !unify(r, { from: cs, to: 't' }, sub)) throw new Error(t.op + ' relates two sets of one sort');
+            return 't';
+          }
+          if (t.op === '∩' || t.op === '∪') {
+            // S91: intersection and union of two sets ⟨σ,t⟩ of one sort
+            const cs = fresh();
+            if (!unify(l, { from: cs, to: 't' }, sub) || !unify(r, { from: cs, to: 't' }, sub)) throw new Error(t.op + ' joins two sets of one sort');
+            return walk({ from: cs, to: 't' }, sub);
+          }
+          if (t.op === '·') {
+            // S91: multiplication of two numbers (Lambda Calculator files, k*|P|)
+            if (!unify(l, 'n', sub) || !unify(r, 'n', sub)) throw new Error('multiplication expects two numbers (type n)');
+            return 'n';
           }
           if (t.op === '≤') {
             // mereological parthood (Ch.10), sort-polymorphic: σ × σ → t for one
@@ -172,7 +216,7 @@
           if (!unify(l, 't', sub) || !unify(r, 't', sub)) throw new Error(t.op + ' on non-truth type'); return 't';
         }
         case 'quant': {
-          const vt = typeEnv[t.v] !== undefined ? typeEnv[t.v] : fresh();
+          const vt = boundType(t);
           const b = infer(t.body, Object.assign({}, ctx, { [t.v]: vt }));
           if (!unify(b, 't', sub)) throw new Error(t.q + ' body must be a truth value');
           return t.q === 'ι' ? vt : 't';
@@ -186,7 +230,7 @@
   // remaining unconstrained type variables in this corpus are always the
   // result of an atomic predication → default them to truth-type t.
   function groundT(t) {
-    if (isTv(t)) return 't';
+    if (isTv(t)) return t.keep ? t : 't';
     if (typeof t === 'string') return t;
     if (isProd(t)) return { prod: [groundT(t.prod[0]), groundT(t.prod[1])] };
     if (isFun(t)) return { from: groundT(t.from), to: groundT(t.to) };
@@ -201,11 +245,12 @@
     if (isFun(t)) return { from: prettify(t.from, map), to: prettify(t.to, map) };
     return t;
   }
-  // strip display vars back to fresh tvs (so two lexical items don't share α)
+  // strip display vars back to fresh tvs (so two lexical items don't share α);
+  // S91: kept through grounding, so a polymorphic result stays polymorphic
   function refreshVars(t, map) {
     if (t == null) return t;
     if (typeof t === 'string') return t;
-    if (t.var) { if (!map[t.var]) map[t.var] = fresh(); return map[t.var]; }
+    if (t.var) { if (!map[t.var]) map[t.var] = freshKeep(); return map[t.var]; }
     if (isProd(t)) return { prod: [refreshVars(t.prod[0], map), refreshVars(t.prod[1], map)] };
     if (isFun(t)) return { from: refreshVars(t.from, map), to: refreshVars(t.to, map) };
     return t;
@@ -269,9 +314,37 @@
     }
     return null;
   }
+  // S91: Function Composition, the Lambda Calculator's `use rule function
+  // composition` (offered only on a worksheet that asks for it): sisters of
+  // types ⟨β,γ⟩ and ⟨α,β⟩ give λx.f(g(x)) of type ⟨α,γ⟩.
+  function tryFC(l, r) {
+    for (const [f, g, order] of [[l, r, 'lr'], [r, l, 'rl']]) {
+      const sub = {}; const ft = refreshVars(f.type, {}), gt = refreshVars(g.type, {});
+      if (isFun(ft) && isFun(gt) && unify(ft.from, gt.to, sub)) {
+        const v = 'x';
+        const avoid = new Set([...E.freeVars(f.term), ...E.freeVars(g.term)]);
+        let vn = v, k = 0; while (avoid.has(vn)) vn = v + (++k);
+        const raw = E.Lam(vn, E.App(f.term, E.App(g.term, E.Sym(vn))));
+        const ni = normInfo(raw);
+        const out = { term: ni.term, type: cleanType({ from: walk(gt.from, sub), to: walk(ft.to, sub) }), raw, order };
+        if (!ni.complete) out.incomplete = true;
+        return out;
+      }
+    }
+    return null;
+  }
+  const FC_RULE = { key: 'fc', name: 'Function Composition', abbr: 'FC', desc: 'Compose two function sisters ⟨β,γ⟩ and ⟨α,β⟩ into λx.f(g(x)), of type ⟨α,γ⟩.' };
+  function candidateFC(children) {
+    const twoTyped = children.length === 2 && children[0] && children[1] && children[0].type != null && children[1].type != null;
+    const fc = twoTyped ? tryFC(children[0], children[1]) : null;
+    if (fc) return Object.assign({}, FC_RULE, { ok: true, result: { term: fc.term, type: fc.type, raw: fc.raw }, raw: fc.raw });
+    return Object.assign({}, FC_RULE, { ok: false, reason: twoTyped
+      ? 'Function Composition needs one sister of type ⟨β,γ⟩ and the other of type ⟨α,β⟩.'
+      : 'Function Composition combines exactly two sisters; this node has ' + children.length + '.' });
+  }
   // Auto-solver: only the rule(s) that actually fire. IFA is tried only when FA
   // does not apply (intensional repair).
-  function applicable(children) {
+  function applicable(children, opts) {
     // children: [{term,type}]  → list of {key,name,abbr,desc,result:{term,type}}
     const out = [];
     if (children.length === 1) {
@@ -298,6 +371,10 @@
       if (ifa) out.push({ key: 'ifa', name: 'Intensional Function Application', abbr: 'IFA',
         desc: 'Apply an intension-seeking head ⟨⟨s,σ⟩,τ⟩ to the intension λẇ.β of its sister.',
         raw: ifa.raw, result: { term: ifa.term, type: ifa.type } });
+    }
+    if (opts && opts.fc && !out.length) {
+      const fc = tryFC(l, r);
+      if (fc) out.push(Object.assign({}, FC_RULE, { order: fc.order, raw: fc.raw, result: { term: fc.term, type: fc.type } }));
     }
     return out;
   }
@@ -482,35 +559,133 @@
         return { id: 'k' + (_nid++), label, children };
       }
       let j = i;
-      while (j < src.length && !/\s/.test(src[j]) && src[j] !== ']' && src[j] !== '[') j++;
+      while (j < src.length && !/\s/.test(src[j]) && src[j] !== ']' && src[j] !== '[' && src[j] !== '=') j++;
       const word = src.slice(i, j); i = j;
+      // S91: an entry given in the tree, word=entry; (Lambda Calculator files)
+      if (src[i] === '=') {
+        const end = src.indexOf(';', i);
+        const entry = src.slice(i + 1, end < 0 ? src.length : end).trim();
+        i = end < 0 ? src.length : end + 1;
+        return { id: 'k' + (_nid++), word, entry, children: [] };
+      }
       return { id: 'k' + (_nid++), word, children: [] };
     }
     return node();
   }
 
+  /* ---- tree conventions (S91) ------------------------------------------- */
+  // A COMPOSE tree writes a trace t1 or t_1 (the variable x1, of type e) and a
+  // bare index 1 (Predicate Abstraction over x1). A tree read from a Lambda
+  // Calculator file (set.syntax 'lc') follows that program's conventions
+  // (wiki, "Exercise File Format", Tree Exercises): a trace or an indexed
+  // pronoun (t_1, he_1, him_2, …) denotes the variable of its index, of type e
+  // unless it carries a type (t_1<et>, t<n>_1); a relative pronoun with an
+  // index (who_1, which_1, that_1, what_1, such_1; typed, which<e>_3) and a
+  // bare index (1; typed, 1<n>) bind that index by Predicate Abstraction, over
+  // the index's type; a word in round brackets, (is), is vacuous and takes no
+  // part in the composition.
+  const LC_PRONOUN = /^(t|he|she|it|him|her|himself|herself|itself|his|hers|its|theirs)(<.+>)?(_?)(\d+)(<.+>)?$/i;
+  const LC_INDEX = /^(?:(?:that|what|which|who|such)(<.+>)?_)?(\d+)(<.+>)?$/i;
+  const isLC = (set) => !!(set && set.syntax === 'lc');
+  const isLeaf = (n) => !!n && !!n.word && !(n.children && n.children.length);
+  const lcTypeOf = (str) => { if (!str) return null; try { return E.lcCurry(E.parseType(str)); } catch (e) { return null; } };
+  // a trace or indexed pronoun: { idx, type|null }, or null
+  function traceOf(set, word) {
+    if (!word) return null;
+    if (!isLC(set)) { const m = word.match(/^t_?(\d+)$/i); return m ? { idx: m[1], type: null } : null; }
+    const m = word.match(LC_PRONOUN);
+    if (!m || (m[1].toLowerCase() !== 't' && m[3] !== '_')) return null;
+    return { idx: m[4], type: lcTypeOf(m[2] || m[5]) };
+  }
+  // the index a leaf binds by Predicate Abstraction, or null
+  function indexOf(set, node) {
+    if (!isLeaf(node)) return null;
+    if (!isLC(set)) return /^\d+$/.test(node.word) ? node.word : null;
+    const m = node.word.match(LC_INDEX); return m ? m[2] : null;
+  }
+  function isVacuous(set, node) { return isLC(set) && isLeaf(node) && /^\(.+\)$/.test(node.word); }
+  // index → the type written on any trace, pronoun or index of that index in the tree
+  function indexTypes(set, root) {
+    const out = {};
+    if (!isLC(set)) return out;
+    (function scan(n) {
+      if (!n) return;
+      if (isLeaf(n)) {
+        const tr = traceOf(set, n.word); if (tr && tr.type && !out[tr.idx]) out[tr.idx] = tr.type;
+        const m = indexOf(set, n) !== null ? n.word.match(LC_INDEX) : null;
+        const it = m ? lcTypeOf(m[1] || m[3]) : null; if (it && !out[m[2]]) out[m[2]] = it;
+      }
+      (n.children || []).forEach(scan);
+    })(root);
+    return out;
+  }
+  // an entry written in the tree (word=entry;), read once per worksheet
+  const _inline = new WeakMap();
+  function inlineEntry(set, src) {
+    let c = _inline.get(set); if (!c) { c = {}; _inline.set(set, c); }
+    if (c[src]) return c[src];
+    let term = null, type = null, err = null;
+    const pr = parseIn(set, src);
+    if (pr.ok) { term = pr.ast; try { type = inferType(term, set.typeEnv || {}, { lc: isLC(set) }); } catch (e) { err = e.message; } }
+    else err = pr.error;
+    return (c[src] = { words: [], src, term, type, err });
+  }
+  // The meaning of a leaf, {term, type, rule}, or null. A word defined more
+  // than once (Lambda Calculator files) also gets `alts`, its readable entries,
+  // and `alt`, the one `choice` picks (default the first); the student chooses.
+  function leafMeaning(set, node, idxTypes, choice) {
+    const w = node.word;
+    const tr = traceOf(set, w);
+    if (tr) return { term: E.Sym('x' + tr.idx), type: tr.type || (idxTypes && idxTypes[tr.idx]) || 'e', rule: 'trace' };
+    if (indexOf(set, node) !== null || isVacuous(set, node)) return null;   // binder index or vacuous word — not a meaning
+    if (node.entry != null) { const lx = inlineEntry(set, node.entry); return lx.term && lx.type ? { term: lx.term, type: lx.type, rule: 'lex' } : null; }
+    const alts = set.lexAlts && set.lexAlts[w] ? set.lexAlts[w].filter((a) => a.term && a.type) : null;
+    if (alts && alts.length > 1) {
+      const alt = Math.max(0, Math.min(choice || 0, alts.length - 1));
+      return { term: alts[alt].term, type: alts[alt].type, rule: 'lex', alts, alt };
+    }
+    const lx = set.lex[w];
+    if (lx && lx.term) return { term: lx.term, type: lx.type, rule: 'lex' };
+    return null;
+  }
+
   /* ---- solver: compute meaning of a whole tree -------------------------- */
   // Returns map nodeId → {term, type, rule} for every computable node
-  // (leaves included, so the UI can read any node's target meaning).
+  // (leaves included, so the UI can read any node's target meaning). Where a
+  // word has several entries, the first choice of entries that composes the
+  // root is the one returned.
   function solveTree(root, set) {
     if (set && set.idiom === 'aps') return solveTreeSL(root, set);
-    const result = {};
-    function leaf(node) {
-      const w = node.word;
-      const tm = w.match(/^t_?(\d+)$/i);
-      if (tm) return (result[node.id] = { term: E.Sym('x' + tm[1]), type: 'e', rule: 'trace' });
-      if (/^\d+$/.test(w)) return null;          // bare index — not a meaning
-      const lx = set.lex[w];
-      if (lx && lx.term) return (result[node.id] = { term: lx.term, type: lx.type, rule: 'lex' });
+    const idxTypes = indexTypes(set, root);
+    const altLeaves = [];
+    (function scan(n) {
+      if (!n.children || !n.children.length) { const m = n.word ? leafMeaning(set, n, idxTypes) : null; if (m && m.alts) altLeaves.push({ id: n.id, n: m.alts.length }); }
+      else n.children.forEach(scan);
+    })(root);
+    if (!altLeaves.length) return solveOnce(root, set, idxTypes, {});
+    const choice = {};
+    let first = null, tries = 0;
+    function search(k) {
+      if (tries > 512) return null;
+      if (k === altLeaves.length) { tries++; const r = solveOnce(root, set, idxTypes, choice); if (!first) first = r; return r[root.id] ? r : null; }
+      for (let i = 0; i < altLeaves[k].n; i++) { choice[altLeaves[k].id] = i; const r = search(k + 1); if (r) return r; }
       return null;
     }
+    return search(0) || first;
+  }
+  function solveOnce(root, set, idxTypes, choice) {
+    const result = {};
+    const fc = !!(set && set.config && set.config.fc);
     function solve(node) {
-      if (!node.children || node.children.length === 0) return leaf(node);
+      if (!node.children || node.children.length === 0) {
+        const m = node.word ? leafMeaning(set, node, idxTypes, choice[node.id]) : null;
+        return m ? (result[node.id] = m) : null;
+      }
       // Predicate Abstraction node:  [.LP i  S ]  (or any label with a numeric first child)
-      const idxChild = node.children.find((c) => c.word && /^\d+$/.test(c.word));
-      const realKids = node.children.filter((c) => !(c.word && /^\d+$/.test(c.word)));
+      const idxChild = node.children.find((c) => indexOf(set, c) !== null);
+      const realKids = node.children.filter((c) => indexOf(set, c) === null && !isVacuous(set, c));
       const lambdaLabel = (node.label || '').match(/^\u03bb(\d+)$/);
-      const paIdx = (idxChild && realKids.length === 1) ? idxChild.word
+      const paIdx = (idxChild && realKids.length === 1) ? indexOf(set, idxChild)
                   : (lambdaLabel && node.children.length === 1) ? lambdaLabel[1] : null;
       const paChild = paIdx ? (idxChild ? realKids[0] : node.children[0]) : null;
       if (paIdx && paChild) {
@@ -520,13 +695,13 @@
         const rawTerm = E.Lam(vname, inner.term);
         const ni = normInfo(rawTerm);
         const paRes = { term: ni.term, raw: rawTerm, idx: paIdx,
-          type: cleanType({ from: 'e', to: refreshVars(inner.type, {}) }), rule: 'PA' };
+          type: cleanType({ from: refreshVars(idxTypes[paIdx] || 'e', {}), to: refreshVars(inner.type, {}) }), rule: 'PA' };
         if (!ni.complete) paRes.incomplete = true;
         return (result[node.id] = paRes);
       }
       const kids = realKids.map(solve);
       if (kids.some((k) => !k || k.type == null)) return null;
-      const rules = applicable(kids);
+      const rules = applicable(kids, { fc });
       if (rules.length === 0) return null;
       const chosen = rules[0];
       const solved = { term: chosen.result.term, type: chosen.result.type, raw: chosen.raw, rule: chosen.abbr || chosen.key };
@@ -534,7 +709,60 @@
       return (result[node.id] = solved);
     }
     solve(root);
+    // S91: on a Lambda Calculator worksheet a polymorphic node may satisfy
+    // several rules (two sisters of type ⟨'a,t⟩: FA either way, and PM; the
+    // program asks which). When the first choice everywhere leaves the root
+    // without a meaning, search the other choices for one that composes it.
+    if (!result[root.id] && isLC(set)) { const found = searchRules(root, set, idxTypes, choice, fc); if (found) return found; }
     return result;
+  }
+  function searchRules(root, set, idxTypes, choice, fc) {
+    const CAP = 24;
+    function alts(node) {
+      if (!node.children || node.children.length === 0) {
+        const m = node.word ? leafMeaning(set, node, idxTypes, choice[node.id]) : null;
+        return m ? [{ m, map: { [node.id]: m } }] : [];
+      }
+      const idxChild = node.children.find((c) => indexOf(set, c) !== null);
+      const realKids = node.children.filter((c) => indexOf(set, c) === null && !isVacuous(set, c));
+      const lambdaLabel = (node.label || '').match(/^\u03bb(\d+)$/);
+      const paIdx = (idxChild && realKids.length === 1) ? indexOf(set, idxChild) : (lambdaLabel && node.children.length === 1) ? lambdaLabel[1] : null;
+      const out = [];
+      if (paIdx) {
+        for (const inner of alts(idxChild ? realKids[0] : node.children[0])) {
+          if (inner.m.type == null) continue;
+          const rawTerm = E.Lam('x' + paIdx, inner.m.term), ni = normInfo(rawTerm);
+          const m = { term: ni.term, raw: rawTerm, idx: paIdx, type: cleanType({ from: refreshVars(idxTypes[paIdx] || 'e', {}), to: refreshVars(inner.m.type, {}) }), rule: 'PA' };
+          out.push({ m, map: Object.assign({}, inner.map, { [node.id]: m }) });
+        }
+        return out;
+      }
+      let combos = [{ ms: [], map: {} }];
+      for (const k of realKids) {
+        const ka = alts(k); if (!ka.length) return [];
+        const next = [];
+        for (const c of combos) for (const a of ka) { if (next.length < CAP) next.push({ ms: c.ms.concat(a.m), map: Object.assign({}, c.map, a.map) }); }
+        combos = next;
+      }
+      for (const c of combos) {
+        if (c.ms.some((m) => m.type == null)) continue;
+        const rules = applicable(c.ms, { fc });
+        // Function Application the other way round, which applicable() leaves out
+        if (c.ms.length === 2) {
+          const fa = rules.find((r) => r.key === 'fa');
+          const rev = fa ? (fa.order === 'lr' ? tryFA(c.ms[1], c.ms[0]) : null) : null;
+          if (rev) rules.push({ key: 'fa', abbr: 'FA', raw: rev.raw, result: { term: rev.term, type: rev.type } });
+        }
+        for (const r of rules) {
+          if (out.length >= CAP) break;
+          const m = { term: r.result.term, type: r.result.type, raw: r.raw, rule: r.abbr || r.key };
+          out.push({ m, map: Object.assign({}, c.map, { [node.id]: m }) });
+        }
+      }
+      return out;
+    }
+    const top = alts(root);
+    return top.length ? top[0].map : null;
   }
 
   /* ---- the aps idiom (S86) ---------------------------------------------- */
@@ -804,6 +1032,11 @@
   function parseFile(text, fallbackTitle, opts) {
     const collect = !!(opts && opts.collect);
     const t = (text || '').trim();
+    // S91: the Lambda Calculator's binary saved-work file is not an exercise file
+    if (t.slice(0, 12) === 'LAMBDA-UPENN') {
+      if (collect) return { set: null, diagnostics: [{ level: 'error', path: '', message: LBD_MESSAGE }] };
+      throw new Error(LBD_MESSAGE);
+    }
     if (t.charAt(0) === '{') {
       if (collect) {
         // Diagnostics mode (W13a): JSON is the only hosted format — report
@@ -1057,17 +1290,45 @@
     return collect ? { set, diagnostics } : set;
   }
 
+  /* ---- Lambda Calculator files (S91) ------------------------------------ */
+  // The plain-text exercise format of the Lambda Calculator (Champollion,
+  // Tauberer & Romero 2007), as its wiki states it (nyusemantics/
+  // LambdaCalculatorPublic, "Exercise File Format"): typing conventions,
+  // lexical entries, rule directives and three kinds of exercise (semantic
+  // types, lambda conversion, tree). A set read from one has syntax 'lc', and
+  // its expressions, entries written in its trees and the answers typed in it
+  // are read by the engine's Lambda Calculator reader (parseIn). COMPOSE adds
+  // a `target` directive (a target formula for the next tree).
+  const LC_DEFAULT_TYPES = [['e', 'a-e', true], ['<e,t>', 'P-Q', true], ['<e*e,t>', 'R-S', true], ['e', 'u-z', false], ['<e,t>', 'U-Z', false]];
+  const LC_DIRECTIVE = /^(constants|variables|define|use rule|multiple letter|single letter|points per exercise|exercise|title|directions|instructions|target)\b/i;
+  const LBD_MESSAGE = 'This is a Lambda Calculator saved-work file (.lbd), which keeps a student\u2019s answers in that program\u2019s own binary format. COMPOSE opens the Lambda Calculator\u2019s plain-text exercise files (.txt).';
+  const lcOpts = (set) => (isLC(set) ? { syntax: 'lc', single: !!set.singleLetter } : undefined);
+  // Read an expression the way the worksheet reads it (its notation, and the
+  // Lambda Calculator's conventions for a set read from one of its files).
+  function parseIn(set, src) { return E.tryParse(src, set ? set.notation : undefined, lcOpts(set)); }
+  // Print a term so that the worksheet's reader reads it back.
+  function printIn(set, term) { const s = E.toStr(term, -1, set ? set.notation : undefined); return isLC(set) ? E.lcEscape(s) : s; }
+  const SUB_DIGITS = '₀₁₂₃₄₅₆₇₈₉', SUP_DIGITS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  // a tree line: Greek names, and a label's _1 and ^0 shown as subscript and superscript
+  const lcTreeLine = (str) => E.lcGreek(str).replace(/\[\.([^\s\[\]]+)/g, (m, lab) => '[.' + lab
+    .replace(/_(\d+)/g, (x, d) => d.split('').map((c) => SUB_DIGITS[+c]).join(''))
+    .replace(/\^(\d+)/g, (x, d) => d.split('').map((c) => SUP_DIGITS[+c]).join('')));
   function parseDSL(text, fallbackTitle) {
-    const set = { id: '', subtitle: '', title: fallbackTitle || '', typeEnv: {}, constEnv: {}, lex: {}, lexList: [],
-      rules: [], multiLetter: false, groups: [], displayHints: {} };
-    const lines = text.split(/\r?\n/);
-    let group = null, pendingInstr = null, pendingTargets = [], seenContent = false;
+    const set = { id: '', subtitle: '', title: '', typeEnv: {}, constEnv: {}, lex: {}, lexList: [], lexAlts: {},
+      rules: [], multiLetter: false, singleLetter: false, groups: [], displayHints: {}, syntax: 'lc' };
+    // old Mac files end their lines with a bare CR
+    const lines = text.split(/\r\n|\r|\n/);
+    let group = null, pendingInstr = null, pendingTargets = [], seenContent = false, points = null, declared = false;
 
     const setType = (typeStr, listStr, hint, isConst) => {
-      let t; try { t = E.parseType(typeStr.replace(/⟨/g, '<').replace(/⟩/g, '>').trim()); } catch (e) { return; }
-      if (containsProd(t)) return;            // leave product-typed predicates to inference
+      let t; try { t = E.lcCurry(E.parseType(typeStr.replace(/⟨/g, '<').replace(/⟩/g, '>').trim())); } catch (e) { return; }
+      if (t == null) return;
       for (const sym of expandList(listStr)) { set.typeEnv[sym] = t; if (isConst) set.constEnv[sym] = t; if (hint) set.displayHints[sym] = hint; }
     };
+    // The default typing conventions hold until the file declares its own.
+    for (const [ty, list, isConst] of LC_DEFAULT_TYPES) setType(ty, list, null, isConst);
+    // Directions and instructions may hold Greek names and {expressions}, shown in the notation.
+    const lcText = (str) => E.lcGreek(str).replace(/\{([^{}]+)\}/g, (m, src) => { const pr = parseIn(set, src); return pr.ok ? E.toStr(pr.ast) : src; });
 
     for (let raw of lines) {
       const line = raw.replace(/\s+$/, '');
@@ -1075,42 +1336,38 @@
       if (!trimmed) continue;
       if (trimmed.startsWith('#')) continue;
 
-      // id / subtitle (first two content lines before any directive)
-      if (!seenContent && !/^(constants|variables|define|use rule|multiple|exercise|title|directions|instructions|target)\b/i.test(trimmed) && trimmed[0] !== '[') {
+      // the title (and a COMPOSE subtitle): the content lines before any directive
+      if (!seenContent && !LC_DIRECTIVE.test(trimmed) && trimmed[0] !== '[') {
         if (!set.id) { set.id = trimmed; continue; }
         if (!set.subtitle && !group) { set.subtitle = trimmed; continue; }
       }
 
       let m;
-      if ((m = trimmed.match(/^constants of type\s+(.+?)\s*:\s*(.+)$/i))) {
+      if ((m = trimmed.match(/^(constants|variables) of type\s+(.+?)\s*:\s*(.*)$/i))) {
         seenContent = true;
-        let listPart = m[2], hint = null;
+        if (!declared) { set.typeEnv = {}; set.constEnv = {}; declared = true; }   // the first declaration clears the defaults
+        let listPart = m[3], hint = null;
         const hm = listPart.match(/;\s*display as:\s*(.+)$/i);
         if (hm) { hint = hm[1].trim(); listPart = listPart.slice(0, hm.index); }
-        setType(m[1], listPart, hint, true);
+        setType(m[2], listPart, hint, m[1].toLowerCase() === 'constants');
         continue;
       }
-      if ((m = trimmed.match(/^variables of type\s+(.+?)\s*:\s*(.+)$/i))) {
-        seenContent = true;
-        let listPart = m[2], hint = null;
-        const hm = listPart.match(/;\s*display as:\s*(.+)$/i);
-        if (hm) { hint = hm[1].trim(); listPart = listPart.slice(0, hm.index); }
-        setType(m[1], listPart, hint, false);
-        continue;
-      }
-      if (/^multiple letter identifiers/i.test(trimmed)) { set.multiLetter = true; seenContent = true; continue; }
+      if (/^multiple letter identifiers\b/i.test(trimmed)) { set.multiLetter = true; set.singleLetter = false; seenContent = true; continue; }
+      if (/^single letter identifiers\b/i.test(trimmed)) { set.singleLetter = true; set.multiLetter = false; seenContent = true; continue; }
+      if ((m = trimmed.match(/^points per exercise\b\s*(.*)$/i))) { const n = parseFloat(m[1]); points = isFinite(n) ? n : null; seenContent = true; continue; }
       if ((m = trimmed.match(/^use rule\s+(.+)$/i))) { set.rules.push(m[1].trim().toLowerCase()); seenContent = true; continue; }
       if ((m = trimmed.match(/^define\s+(.+?)\s*:\s*(.+)$/i))) {
         seenContent = true;
-        const words = m[1].split(',').map((w) => w.trim()).filter(Boolean);
+        const words = m[1].split(',').map((w) => E.lcGreek(w.trim())).filter(Boolean);
         const src = m[2].trim();
         let term = null, type = null, err = null;
-        const pr = E.tryParse(src, 'cc');      // the legacy DSL is always the core language
-        if (pr.ok) { term = pr.ast; try { type = inferType(term, set.typeEnv); } catch (e) { err = e.message; } }
+        const pr = parseIn(set, src);
+        if (pr.ok) { term = pr.ast; try { type = inferType(term, set.typeEnv, { lc: true }); } catch (e) { err = e.message; } }
         else err = pr.error;
         const entry = { words, src, term, type, err, hint: set.displayHints[words[0]] || null };
         set.lexList.push(entry);
-        for (const w of words) set.lex[w] = entry;
+        // A word may have several entries; the student chooses at the leaf.
+        for (const w of words) { (set.lexAlts[w] = set.lexAlts[w] || []).push(entry); if (!set.lex[w]) set.lex[w] = entry; }
         continue;
       }
       if ((m = trimmed.match(/^exercise\s+(.+)$/i))) {
@@ -1121,29 +1378,112 @@
         set.groups.push(group); pendingInstr = null; pendingTargets = [];
         continue;
       }
-      if ((m = trimmed.match(/^title\s+(.+)$/i))) { if (group) group.title = m[1].trim(); seenContent = true; continue; }
-      if ((m = trimmed.match(/^directions\s+(.+)$/i))) { if (group) group.directions = m[1].trim(); seenContent = true; continue; }
-      if ((m = trimmed.match(/^instructions\s+(.+)$/i))) { pendingInstr = m[1].trim(); seenContent = true; continue; }
+      if ((m = trimmed.match(/^title\b\s*(.*)$/i))) { if (group && m[1].trim()) group.title = E.lcGreek(m[1].trim()); seenContent = true; continue; }
+      // directions and instructions run over as many lines as repeat the directive
+      if ((m = trimmed.match(/^directions\b\s*(.*)$/i))) { if (group && m[1].trim()) group.directions = (group.directions ? group.directions + ' ' : '') + m[1].trim(); seenContent = true; continue; }
+      if ((m = trimmed.match(/^instructions\b\s*(.*)$/i))) { if (m[1].trim()) pendingInstr = (pendingInstr ? pendingInstr + ' ' : '') + m[1].trim(); seenContent = true; continue; }
       if ((m = trimmed.match(/^target\s+(.+)$/i))) { (pendingTargets = pendingTargets || []).push(m[1].trim()); seenContent = true; continue; }
 
-      // otherwise: a problem line in the current group
+      // otherwise: a problem line in the current group (a bracketed line is a
+      // tree only in a tree exercise; a conversion exercise often starts with [)
       if (group) {
         seenContent = true;
-        if (group.kind === 'tree' || trimmed[0] === '[') {
-          group.problems.push({ id: group.id + 'p' + group.problems.length, kind: 'tree', tree: trimmed, gloss: pendingInstr || '', targets: pendingTargets && pendingTargets.length ? [...pendingTargets] : undefined });
+        const base = { id: group.id + 'p' + group.problems.length, gloss: pendingInstr ? lcText(pendingInstr) : '' };
+        if (points != null) base.points = points;
+        if (group.kind === 'tree') {
+          group.problems.push(Object.assign(base, { kind: 'tree', tree: lcTreeLine(trimmed), targets: pendingTargets && pendingTargets.length ? [...pendingTargets] : undefined }));
         } else if (group.kind === 'types') {
-          const pr = E.tryParse(trimmed, 'cc');
-          let ans = null; if (pr.ok) { try { ans = inferType(pr.ast, set.typeEnv); } catch (e) {} }
-          group.problems.push({ id: group.id + 'p' + group.problems.length, kind: 'types', src: trimmed, answerType: ans, gloss: pendingInstr || '' });
+          const pr = parseIn(set, trimmed);
+          let ans = null, err = pr.ok ? null : pr.error;
+          if (pr.ok) { try { ans = inferType(pr.ast, set.typeEnv, { lc: true }); } catch (e) { err = e.message; } }
+          group.problems.push(Object.assign(base, { kind: 'types', src: trimmed, answerType: ans, err }));
         } else {
-          group.problems.push({ id: group.id + 'p' + group.problems.length, kind: 'conversion', src: trimmed, gloss: pendingInstr || '' });
+          const pr = parseIn(set, trimmed);
+          group.problems.push(Object.assign(base, { kind: 'conversion', src: trimmed, err: pr.ok ? null : pr.error }));
         }
         pendingInstr = null; pendingTargets = [];
       }
     }
-    if (!set.title) set.title = set.id || 'Exercise set';
+    for (const g of set.groups) g.directions = lcText(g.directions);
+    set.title = set.id || fallbackTitle || 'Exercise set';
+    // The rules the file allows (all but Function Composition when it names none)
+    const has = (re) => set.rules.some((r) => re.test(r));
+    const named = set.rules.length > 0;
+    set.config = Object.assign(rulesToConfig({ composition: {
+      functionApplication: !named || has(/^function application/),
+      predicateModification: !named || has(/predicate modification/),
+      nonBranchingNodes: !named || has(/non-?branching/),
+      predicateAbstraction: !named || has(/lambda abstraction|predicate abstraction/),
+      intensionalFunctionApplication: !named || has(/intensional function application/),
+    } }, E.lcToUnicode(text)), { fc: has(/function composition/) });
     return set;
   }
+
+  /* ---- answers to type and conversion exercises (S91) ------------------- */
+  // A type the student typed: <e,t>, et, ⟨e,t⟩, <'a,t>, e*e. Returns the type or null.
+  function readType(str) {
+    const src = String(str || '').trim().replace(/⟨/g, '<').replace(/⟩/g, '>').replace(/×/g, '*');
+    if (!src) return null;
+    try {
+      const t = E.parseType(src);
+      if (t == null) return null;
+      // the whole string has to be one type: printing it back must account for every letter
+      const letters = (x) => (x.replace(/[^A-Za-z]/g, ''));
+      const back = (u) => (typeof u === 'string' ? u : u.var ? u.var : u.prod ? back(u.prod[0]) + back(u.prod[1]) : back(u.from) + back(u.to));
+      return letters(back(t)) === letters(src) ? t : null;
+    } catch (e) { return null; }
+  }
+  // Types equal up to a one-to-one renaming of their type variables.
+  function typeAlphaEqual(a, b, m1 = {}, m2 = {}) {
+    if (a == null || b == null) return false;
+    if (typeof a === 'string' || typeof b === 'string') return a === b;
+    if (a.var || b.var) {
+      if (!a.var || !b.var) return false;
+      if (m1[a.var] === undefined && m2[b.var] === undefined) { m1[a.var] = b.var; m2[b.var] = a.var; return true; }
+      return m1[a.var] === b.var && m2[b.var] === a.var;
+    }
+    if (a.prod || b.prod) return !!(a.prod && b.prod) && typeAlphaEqual(a.prod[0], b.prod[0], m1, m2) && typeAlphaEqual(a.prod[1], b.prod[1], m1, m2);
+    return isFun(a) && isFun(b) && typeAlphaEqual(a.from, b.from, m1, m2) && typeAlphaEqual(a.to, b.to, m1, m2);
+  }
+  // One step of a lambda-conversion exercise, done as the Lambda Calculator
+  // asks: one conversion at a time, and an alphabetic variant first wherever a
+  // conversion would capture a variable. `current` is the expression reached,
+  // `answer` the student's next expression. Returns {ok, kind, msg[, done]}:
+  //   kind 'step'    one conversion of a redex
+  //   kind 'variant' an alphabetic variant that a capturing redex needs
+  //   kind 'same'    the expression unchanged, where it has no redex
+  function conversionStep(current, answer) {
+    const redexes = E.redexPaths(current);
+    if (!redexes.length) {
+      if (E.alphaEqual(answer, current)) return { ok: true, kind: 'same', done: true, msg: 'Correct. No lambda conversion applies to this expression.' };
+      return { ok: false, msg: 'No lambda conversion applies to this expression; enter it as it stands.' };
+    }
+    let capturing = false;
+    for (const path of redexes) {
+      const redex = E.nodeAt(current, path);
+      const captures = E.betaCaptures(redex);
+      if (captures) capturing = true;
+      const reduced = E.reduceAt(current, path);
+      if (E.alphaEqual(answer, reduced)) {
+        if (captures) return { ok: false, msg: 'This conversion would capture a variable. First enter an alphabetic variant that renames the bound variable.' };
+        return { ok: true, kind: 'step', done: E.isNormal(answer), msg: E.isNormal(answer) ? 'Correct. The expression is fully reduced.' : 'Correct. One lambda conversion done.' };
+      }
+    }
+    if (capturing && E.alphaEqual(answer, current) && E.toStr(answer) !== E.toStr(current)) {
+      // an alphabetic variant counts when it removes a capture
+      const still = E.redexPaths(answer).filter((p) => E.betaCaptures(E.nodeAt(answer, p))).length;
+      const before = redexes.filter((p) => E.betaCaptures(E.nodeAt(current, p))).length;
+      if (still < before) return { ok: true, kind: 'variant', done: false, msg: 'Correct. An alphabetic variant; now the conversion captures no variable.' };
+      return { ok: false, msg: 'That is an alphabetic variant, but the conversion would still capture a variable.' };
+    }
+    if (E.alphaEqual(answer, current)) return { ok: false, msg: 'That is the expression unchanged. Perform one lambda conversion.' };
+    try {
+      const nf = E.normalize(current);
+      if (E.alphaEqual(answer, nf) || E.equivACη(answer, current)) return { ok: false, msg: 'That expression is equivalent, but it is more than one lambda conversion away. Perform one conversion at a time.' };
+    } catch (e) {}
+    return { ok: false, msg: 'That is not a lambda conversion of the current expression.' };
+  }
+
   function containsProd(t) { if (isProd(t)) return true; if (isFun(t)) return containsProd(t.from) || containsProd(t.to); return false; }
 
 
@@ -1256,7 +1596,10 @@
   // Universal module footer (W13f): mirror of engine.js.
   const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, applicable, candidateRules, inferType, expandList, refreshVars, SHIFTERS, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, applyQR, derivationToLaTeX,
     // the aps idiom (S86)
-    candidateRulesFor, slLeaf, slCategory, SL_CAT_NAME, SL_RULES, raisableSL, landingSitesSL, applyQRSL, splitTarget };
+    candidateRulesFor, slLeaf, slCategory, SL_CAT_NAME, SL_RULES, raisableSL, landingSitesSL, applyQRSL, splitTarget,
+    // Lambda Calculator files (S91)
+    isLC, parseIn, printIn, traceOf, treeIndexOf: indexOf, isVacuous, indexTypes, leafMeaning, candidateFC,
+    readType, typeAlphaEqual, conversionStep, LBD_MESSAGE };
   if (typeof window !== 'undefined') window.LCFormat = LCFORMAT_API;
   if (typeof module !== 'undefined' && module.exports) module.exports = LCFORMAT_API;
 })();

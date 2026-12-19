@@ -91,6 +91,10 @@
     allSNodes: F.allSNodes,
     isDominatedBy: F.isDominatedBy,
     applyQR: F.applyQR,
+    // Lambda Calculator files (S91)
+    isLC: F.isLC, parseIn: F.parseIn, printIn: F.printIn, traceOf: F.traceOf, treeIndexOf: F.treeIndexOf,
+    isVacuous: F.isVacuous, indexTypes: F.indexTypes, candidateFC: F.candidateFC,
+    readType: F.readType, typeAlphaEqual: F.typeAlphaEqual, conversionStep: F.conversionStep,
     defaultAllowed(set) {
       const k = (set && set.id) || (set && set.key) || '';
       const allOff = () => Object.fromEntries(F.SHIFTERS.map(s => [s.key, false]));
