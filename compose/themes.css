@@ -2861,15 +2861,23 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
 .stage.focus-mode .rule-chooser .rc-auto { display: none; }
 .stage.focus-mode .rule-chooser > .dock-hint { display: none; }
 
-/* S93: answer tiles under the field (mobile.jsx TileTray), any layout */
-.tile-tray-wrap { display: flex; flex-direction: column; gap: 8px; }
-.tile-tray { display: flex; flex-wrap: wrap; gap: 6px; }
-.tile { min-width: 40px; height: 40px; box-sizing: border-box; padding: 0 10px; border: var(--bw) solid var(--line); border-radius: 9px; background: var(--panel-2); color: var(--ink); font-size: 18px; cursor: grab; display: inline-flex; align-items: center; justify-content: center; touch-action: none; user-select: none; -webkit-user-select: none; }
-.tile:hover { border-color: var(--accent); }
-.tile:active { cursor: grabbing; }
-.tile-binder { background: var(--accent-soft); }
-.tile-functor .tile-brackets { color: var(--muted); margin-left: 1px; }
-.tile-group, .tile-symbol { min-width: 40px; }
+/* S93, S95: answer tiles, the pieces of the formula (mobile.jsx usePieces),
+   any layout. The formula in the compose line is selectable token by token;
+   the keys sit under the answer field; the ghost follows a drag. */
+.pc-formula { display: inline; }
+.pc-tok { font: inherit; color: inherit; background: none; border: 0; margin: 0; padding: 3px 0; line-height: inherit; cursor: pointer; border-radius: 4px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.pc-tok:hover { background: var(--accent-soft); }
+.pc-tok:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pc-word { white-space: nowrap; }
+.pc-gap { white-space: pre-wrap; }
+.pc-tok.pc-sel, .pc-gap.pc-sel { background: var(--accent-soft); box-shadow: 0 2px 0 var(--accent); border-radius: 0; }
+.pc-tok.pc-sel.pc-first { border-top-left-radius: 5px; border-bottom-left-radius: 5px; }
+.pc-tok.pc-sel.pc-last { border-top-right-radius: 5px; border-bottom-right-radius: 5px; }
+.pc-tray { display: flex; flex-direction: column; gap: 8px; }
+.tile { min-width: 40px; height: 40px; box-sizing: border-box; padding: 0 10px; border: var(--bw) solid var(--line); border-radius: 9px; background: var(--panel-2); color: var(--ink); font-size: 18px; display: inline-flex; align-items: center; justify-content: center; }
+.tile-brackets { color: var(--muted); margin-left: 1px; }
+.tile-key:disabled { opacity: 0.45; cursor: default; }
+@media (pointer: coarse) { .pc-tok { padding: 7px 1px; } .pc-formula { font-size: 1.1em; } }
 .tile-keys { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 .tile-key { min-width: 44px; height: 40px; padding: 0 10px; border: var(--bw) solid var(--line); border-radius: 9px; background: var(--panel); color: var(--ink); font-size: 17px; cursor: pointer; }
 .tile-key.on { background: var(--accent-soft); border-color: var(--accent); }
@@ -2877,8 +2885,7 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
 .tile-ghost { position: fixed; z-index: 1000; pointer-events: none; transform: translate(-50%, -130%); box-shadow: var(--shadow-sm); border-color: var(--accent); }
 .tile-drop { position: fixed; z-index: 999; width: 2px; background: var(--accent); pointer-events: none; }
 .tiles-toggle.on { color: var(--accent-ink); border-color: var(--accent); background: var(--accent-soft); }
-@media (pointer: coarse) { .tile, .tile-key { height: 44px; min-width: 44px; } }
-.stage.phone-stage .tile { font-size: 19px; }
+@media (pointer: coarse) { .tile-key { height: 44px; min-width: 44px; } }
 
 /* ---- S91: a structure that does not compose ----------------------------- */
 .node-box.no-compose { border-color: var(--bad); box-shadow: 0 0 0 3px var(--bad-soft); }
