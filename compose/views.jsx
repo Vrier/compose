@@ -606,7 +606,9 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         setSelected({ node: focusNode, mode: 'compose' });
         setChosen(null); setVal(''); setRejected({});
       }
-    } else if (selected && (selected.mode === 'compose' || selected.node.id === focusNode.id)) {
+    } else if (selected && selected.mode === 'compose') {
+      // S94: only a stale compose selection goes; the shift or view panel of
+      // a composed node in focus stays open
       setSelected(null); setChosen(null);
     }
   }, [focusMode, focusNode && focusNode.id, focusStatus, !selected]);
@@ -624,14 +626,68 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       index: leaf && tok.index ? tok.index : null,
       trace: leaf && tok.trace && !tok.pronoun ? tok.trace : null,
       marker: leaf && isMarkerLeaf(n),
-      status: m ? 'done' : avail ? 'ready' : leaf ? 'leaf' : 'wait',
+      status: m ? 'done' : (avail || (!leaf && needsChoiceBelow(n))) ? 'ready' : leaf ? 'leaf' : 'wait',
       label: leaf ? String(n.word || '') : (n.label || '•'),
       span: leaf ? '' : spanOf(n, 5),
-      a11y: nodeA11yLabel(n, m, leaf, avail, shiftable, tok),
+      a11y: nodeA11yLabel(n, m, leaf, avail, shiftable, tok) + (!leaf && stuckHere(n) ? '. This does not compose' : '') + (leaf && needsEntry(n) && !m ? '. Choose an entry' : ''),
       waitingFor: leaf ? [] : realChildren(n).filter((c) => !getMeaning(c)).map((c) => c.label || c.word || '•'),
+      kids: leaf ? [] : n.children.map(ghostInfo),
     };
   }
-  const focusStatusOf = (n) => (isBranchingNode(n) ? (getMeaning(n) ? 'done' : isAvailable(n) ? 'ready' : 'wait') : 'leaf');
+  // S94: 'stuck' (S91's red X) and a word waiting for its entry show in the map and the faded neighbours
+  const focusStatusOf = (n) => (isBranchingNode(n)
+    ? (getMeaning(n) ? 'done' : stuckHere(n) ? 'stuck' : (isAvailable(n) || needsChoiceBelow(n)) ? 'ready' : 'wait')
+    : (needsEntry(n) && !getMeaning(n) ? 'choose' : 'leaf'));
+  // S94: a neighbour drawn faded round the focus (mother, sister, granddaughter)
+  function ghostInfo(n) {
+    const leaf = !n.children || !n.children.length;
+    const tok = leafToken(n.word || '', set);
+    return {
+      id: n.id, leaf, status: focusStatusOf(n),
+      label: leaf ? String(n.word || '').replace(/_/g, ' ') : (n.label || '•'),
+      span: leaf ? '' : spanOf(n, 4),
+      trace: leaf && tok.trace && !tok.pronoun ? tok.trace : null,
+      index: leaf && tok.index ? tok.index : null,
+      marker: leaf && isMarkerLeaf(n),
+    };
+  }
+  const focusMother = (() => {
+    const pid = focusNode && treeNav.parent[focusNode.id];
+    const pn = pid && treeNav.byId[pid];
+    if (!pn) return null;
+    return Object.assign(ghostInfo(pn), { kids: pn.children.map((c) => Object.assign(ghostInfo(c), { isFocus: c.id === focusNode.id })) });
+  })();
+  const focusRoute = (() => {
+    const out = [];
+    let p = focusNode && focusNode.id;
+    while (p) { out.unshift(p); p = treeNav.parent[p]; }
+    return out;
+  })();
+  // which way the focus moved, for the slide (mobile.jsx FocusStage)
+  const prevFocusRef = useRef(null);
+  const focusMoveDir = React.useMemo(() => {
+    const prev = prevFocusRef.current, cur = focusNode && focusNode.id;
+    prevFocusRef.current = cur;
+    if (!prev || !cur || prev === cur || !treeNav.byId[prev]) return 'none';
+    const above = (a, b) => { let p = treeNav.parent[b]; while (p) { if (p === a) return true; p = treeNav.parent[p]; } return false; };
+    if (above(prev, cur)) return 'down';
+    if (above(cur, prev)) return 'up';
+    return treeNav.order.indexOf(cur) > treeNav.order.indexOf(prev) ? 'right' : 'left';
+  }, [focusNode && focusNode.id]);
+  const focusLocation = (() => {
+    if (!focusNode) return '';
+    const names = focusRoute.slice(0, -1).reverse().map((id) => treeNav.byId[id].label || 'node');
+    const here = (focusNode.label || 'node') + ', ' + spanOf(focusNode, 6);
+    return 'Now at ' + here + (names.length ? ', inside ' + names.join(' inside ') : ', the root') + '.';
+  })();
+  // S94: on a short screen the focus view folds the header's buttons into a menu
+  const [shortScreen, setShortScreen] = useState(() => { try { return window.matchMedia('(max-height: 760px)').matches; } catch (e) { return false; } });
+  useEffect(() => {
+    let mq; try { mq = window.matchMedia('(max-height: 760px)'); } catch (e) { return undefined; }
+    const on = () => setShortScreen(mq.matches);
+    if (mq.addEventListener) mq.addEventListener('change', on); else if (mq.addListener) mq.addListener(on);
+    return () => { if (mq.removeEventListener) mq.removeEventListener('change', on); else if (mq.removeListener) mq.removeListener(on); };
+  }, []);
   function focusKeys(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const tag = e.target && e.target.tagName;
@@ -1223,8 +1279,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         <div className="prob-eyebrow">
           <span>Derivation</span>
         </div>
-        <div className="prob-head-row">
+        <div className={'prob-head-row' + (focusMode && shortScreen ? ' ph-folded' : '')}>
           <h2 className="prob-title">{sentence ? <>"{sentence}"</> : <span className="q">Compute the meaning</span>}</h2>
+          {(() => {
+            const headActions = (<>
           {problem.targets && problem.targets.length >= 1 && !LC_ASSESSMENT && (
             <button className={'btn-ghost tc-toggle'+(showTC?' on':'')} title={showTC ? 'Hide target truth conditions' : 'Show target truth conditions'} onClick={() => setShowTC(v => !v)}>
               👁 Truth conditions
@@ -1260,6 +1318,16 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           {slotHistory.length > 0 && (
             <button className="btn-ghost reset-deriv-btn" title="Undo the last Quantifier Raising — restores the tree and the compositions you had before raising" onClick={undoQR}>↶ Undo raise</button>
           )}
+            </>);
+            // S94: a short screen in the focus view has no room for this row
+            if (!(focusMode && shortScreen)) return headActions;
+            return (
+              <details className="ph-more" onClick={(e) => { if (e.target.closest && e.target.closest('.ph-more-menu button')) e.currentTarget.removeAttribute('open'); }}>
+                <summary className="btn-ghost ph-more-btn" aria-label="More: truth conditions, reset, hints">⋯</summary>
+                <div className="ph-more-menu">{headActions}</div>
+              </details>
+            );
+          })()}
         </div>
         {hintList && hintStage > 0 && (
           <div className="hint-list">
@@ -1313,15 +1381,14 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       {focusMode ? (
         <FocusStage
           self={focusInfo(focusNode)}
-          path={(() => { const out = []; let p = treeNav.parent[focusNode.id]; while (p) { const pn = treeNav.byId[p]; out.unshift({ id: p, label: pn.label || '•', span: spanOf(pn, 5) }); p = treeNav.parent[p]; } return out; })()}
+          mother={focusMother}
           daughters={(focusNode.children || []).map(focusInfo)}
-          layout={layout} statusOf={focusStatusOf}
+          layout={layout} statusOf={focusStatusOf} routeIds={focusRoute}
           onGo={goFocus} onWhole={() => setPhoneView('whole')}
           onShift={(n) => { focusIntoDockRef.current = true; pickNode(n); }}
-          onReset={resetNode}
-          canRaise={isRaisable(focusNode)} onRaise={() => startQRPick(focusNode)}
           onSwipe={stepReady} onKeyNav={focusKeys}
-          showLeaves={showLeaves !== false} />
+          showLeaves={showLeaves !== false} highlightReady={allow.highlightReady !== false}
+          moveDir={focusMoveDir} location={focusLocation} compact={shortScreen} />
       ) : (
       <div className="canvas-shell">
         {phone && (
@@ -1556,6 +1623,17 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         {stuckNode && !selected && !qrPick && (
           <Feedback kind="bad">This does not compose. No rule, type shift or raising this worksheet allows gives ⟨{stuckName}⟩ a meaning{problem.composes === false ? ', as the worksheet intends' : ''}. Select the node to see why each rule fails.</Feedback>
         )}
+        {focusMode && !qrPick && !chosen && (!selected || selected.mode === 'compose') && (() => {
+          // S94: what can be done to the node in focus, here in the dock
+          const fm = getMeaning(focusNode);
+          const canShift = !!(fm && allowedShiftsFor(fm.type).length > 0);
+          const acts = [];
+          if (fm && canShift) acts.push(<button key="sh" className="btn-ghost focus-act" onClick={() => { focusIntoDockRef.current = true; pickNode(focusNode); }}>⇅ Type-shift</button>);
+          if (fm && fm.shifted && !canShift) acts.push(<button key="un" className="btn-ghost focus-act" onClick={() => { focusIntoDockRef.current = true; pickNode(focusNode); }}>Undo shift</button>);
+          if (isRaisable(focusNode)) acts.push(<button key="qr" className="btn-ghost focus-act" onClick={() => startQRPick(focusNode)}>⤒ Raise</button>);
+          if (fm) acts.push(<button key="rs" className="btn-ghost focus-act" onClick={() => resetNode(focusNode)}>↺ Reset this node</button>);
+          return acts.length ? <div className="focus-acts" role="group" aria-label={'Actions for ' + (focusNode.label || 'this node')}>{acts}</div> : null;
+        })()}
         {!stuckNode && !selected && !qrPick && !allDone && !focusMode && (
           <div className="dock-hint">
             {mapMode ? 'Tap a node to work on it.'

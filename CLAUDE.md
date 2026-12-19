@@ -61,7 +61,8 @@ drawer (renderSidebarBody + the drill-in renderExColumn) and a right REFERENCE
 drawer (renderMobileReference), both `Sheet side=left|right` slide-overs with a
 backdrop, never narrowing the stage; PHONE (<760) the bottom tab bar (Derive ·
 Exercises · Reference · Menu, mb-* classes; since S92 the Derive tab draws a
-focus view of one node and its daughters, and an Answer tiles setting, on by
+focus view of one node and its daughters as a piece of the tree under a map
+strip of the whole tree (S94), and an Answer tiles setting, on by
 default on a phone, puts tiles under the answer field in any layout,
 compose/docs/MOBILE.md) — the old chip row is gone,
 worksheet-switching lives on the Derive header + Exercises tab, Unlock in the

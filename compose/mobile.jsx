@@ -152,8 +152,9 @@ function Sheet({ title, side, onClose, children, footer, className }) {
 
    A tree drawn whole on a phone is shrunk until its nodes are hard to hit
    (a four-leaf tree fits a 390 px screen at about 39%). The focus view shows
-   one node and its daughters at reading size instead, with the path to it, a
-   thumbnail of the whole tree, and the composition rules in the dock below.
+   one node and its daughters at reading size instead, drawn as a piece of the
+   tree with its neighbours faded round it (S94), under a map strip of the
+   whole tree, and the composition rules in the dock below.
    Composing a node moves on to its mother when she is ready, else to the next
    ready node. The whole tree stays one tap away. TreeView (views.jsx) owns
    the state; these components only draw it.
@@ -165,53 +166,165 @@ function Sheet({ title, side, onClose, children, footer, className }) {
    the editing come from LCTiles (tiles.js).
    =========================================================================== */
 
-/* A thumbnail of the whole tree, one dot per node: filled when composed,
-   outlined in the accent when ready, ringed where the focus is. */
-function MiniTree({ layout, statusOf, focusId }) {
-  if (!layout || !layout.nodes || !layout.nodes.length) return null;
-  const W = 72, H = 34;
-  const xs = layout.nodes.map((n) => n.px), ys = layout.nodes.map((n) => n.py);
+/* ---- S94: the map strip ---------------------------------------------------
+   The whole tree in miniature above the focus view, drawn from the tree's own
+   layout: node labels in boxes coloured as in the tree (ready, composed,
+   waiting), the words under them, the route from the root to the node in
+   focus in the accent colour, and a frame round what the focus view shows.
+   A tree too crowded for labels drops the words, then the labels (dots).
+   The strip is one control: a tap goes to the nearest node (a word, to its
+   mother); Enter, or the corner button, opens the whole tree. */
+function treeMapGeometry(layout, W, compact) {
+  const nodes = layout.nodes;
+  const ys = Array.from(new Set(nodes.map((n) => n.py))).sort((a, b) => a - b);
+  const R = ys.length;
+  const row = {}; ys.forEach((y, i) => { row[y] = i; });
+  const xs = nodes.map((n) => n.px);
   const minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs);
-  const minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
-  const spanX = Math.max(maxX - minX, 1), spanY = Math.max(maxY - minY, 1);
-  const s = Math.min((W - 12) / spanX, (H - 12) / spanY);
-  const ox = (W - spanX * s) / 2, oy = (H - spanY * s) / 2;
-  const at = {};
-  layout.nodes.forEach((n) => { at[n.node.id] = [ox + (n.px - minX) * s, oy + (n.py - minY) * s]; });
+  const padL = 18, padR = 46;
+  const span = Math.max(maxX - minX, 1);
+  const usable = Math.max(W - padL - padR, 60);
+  const sx = (x) => (maxX === minX ? padL + usable / 2 : padL + (x - minX) / span * usable);
+  // the smallest gap between neighbours on one row decides how much is drawn
+  let minDx = Infinity, minLeafDx = Infinity;
+  const byRow = {};
+  nodes.forEach((n) => { (byRow[row[n.py]] = byRow[row[n.py]] || []).push(n); });
+  Object.keys(byRow).forEach((r) => {
+    const list = byRow[r].slice().sort((a, b) => a.px - b.px);
+    for (let i = 1; i < list.length; i++) {
+      const d = sx(list[i].px) - sx(list[i - 1].px);
+      minDx = Math.min(minDx, d);
+      const leafA = !list[i].node.children || !list[i].node.children.length;
+      const leafB = !list[i - 1].node.children || !list[i - 1].node.children.length;
+      if (leafA && leafB) minLeafDx = Math.min(minLeafDx, d);
+    }
+  });
+  const leafCount = nodes.filter((n) => !n.node.children || !n.node.children.length).length;
+  // a short screen (compact) gets a lower strip with smaller boxes
+  const HMAX = compact ? 108 : 136, boxH = compact ? 13 : 15, padT = compact ? 7 : 9, padB = compact ? 7 : 9;
+  const pitchMax = compact ? 16 : 19, pitchMin = compact ? 14 : 16.5;
+  const pitchLabels = R > 1 ? Math.min(pitchMax, (HMAX - padT - padB - boxH) / (R - 1)) : pitchMax;
+  let mode = (pitchLabels >= pitchMin && minDx >= 27) ? 'labels' : 'dots';
+  const words = mode === 'labels' && leafCount <= 8 && minLeafDx >= 34 && minDx >= 27;
+  const dotPitch = compact ? 10 : 13;
+  const pitch = mode === 'labels' ? pitchLabels : (R > 1 ? Math.min(dotPitch, (HMAX - padT - padB - 8) / (R - 1)) : dotPitch);
+  const top = mode === 'labels' ? padT + boxH / 2 : padT + 4;
+  const H = Math.round(top + (R - 1) * pitch + (mode === 'labels' ? boxH / 2 : 4) + padB);
+  const pos = {};
+  nodes.forEach((n) => {
+    const leaf = !n.node.children || !n.node.children.length;
+    const label = leaf ? '' : String(n.node.label || '•');
+    const bw = mode === 'labels' ? (leaf ? (words ? 40 : 6) : Math.max(24, 8 + 6.4 * Array.from(label).length)) : 8;
+    const bh = mode === 'labels' ? (leaf ? (words ? 11 : 6) : boxH) : 8;
+    pos[n.node.id] = { x: sx(n.px), y: top + row[n.py] * pitch, leaf, label, bw: compact && !leaf && mode === 'labels' ? bw - 2 : bw, bh, node: n.node };
+  });
+  return { pos, H, mode, words };
+}
+
+function TreeMap({ layout, statusOf, focusId, routeIds, frameIds, onPick, onExpand, focusName, compact }) {
+  const boxRef = React.useRef(null);
+  const [W, setW] = React.useState(358);
+  React.useLayoutEffect(() => {
+    const el = boxRef.current;
+    if (!el) return undefined;
+    const measure = () => { const w = el.clientWidth; if (w) setW((old) => (Math.abs(old - w) > 1 ? w : old)); };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const g = React.useMemo(() => (layout && layout.nodes && layout.nodes.length ? treeMapGeometry(layout, W, compact) : null), [layout, W, compact]);
+  if (!g) return null;
+  const route = new Set(routeIds || []);
+  const parentOf = {};
+  layout.edges.forEach((e) => { if (e.parentId && e.childId) parentOf[e.childId] = e.parentId; });
+  const wordOf = (node) => {
+    const w = String(node.word || '');
+    const tr = w.match(/^t_?(\d+)$/i);
+    const t = tr ? 't' + tr[1] : w.replace(/_/g, ' ');
+    // (a word is cut to nine characters so neighbours do not run together)
+    return Array.from(t).length > 9 ? Array.from(t).slice(0, 8).join('') + '…' : t;
+  };
+  // the frame: the node in focus and its daughters
+  let fx0 = Infinity, fy0 = Infinity, fx1 = -Infinity, fy1 = -Infinity;
+  (frameIds || []).forEach((id) => {
+    const p = g.pos[id];
+    if (!p) return;
+    fx0 = Math.min(fx0, p.x - p.bw / 2); fx1 = Math.max(fx1, p.x + p.bw / 2);
+    fy0 = Math.min(fy0, p.y - p.bh / 2); fy1 = Math.max(fy1, p.y + p.bh / 2);
+  });
+  const frame = isFinite(fx0) ? { left: fx0 - 6, top: fy0 - 5, width: fx1 - fx0 + 12, height: fy1 - fy0 + 10 } : null;
+
+  function pick(e) {
+    if (e.detail === 0) { onExpand(); return; }
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    let best = null, bestD = Infinity;
+    Object.keys(g.pos).forEach((id) => {
+      const p = g.pos[id];
+      const d = Math.hypot(p.x - x, (p.y - y) * 1.4);
+      if (d < bestD) { bestD = d; best = id; }
+    });
+    if (!best) return;
+    const target = g.pos[best].leaf ? parentOf[best] : best;
+    if (target) onPick(target);
+  }
+
   return (
-    <svg className="mini-tree" width={W} height={H} viewBox={'0 0 ' + W + ' ' + H} aria-hidden="true" focusable="false">
-      {layout.edges.map((e, i) => {
-        const a = at[e.parentId], b = at[e.childId];
-        return a && b ? <line key={i} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} /> : null;
-      })}
-      {layout.nodes.map(({ node }) => {
-        const p = at[node.id];
-        const st = statusOf(node);
-        return (
-          <React.Fragment key={node.id}>
-            <circle className={'mt-' + st} cx={p[0]} cy={p[1]} r={node.id === focusId ? 3.6 : 2.6} />
-            {node.id === focusId && <circle className="mt-ring" cx={p[0]} cy={p[1]} r={6} />}
-          </React.Fragment>
-        );
-      })}
-    </svg>
+    <div className={'tmap tmap-' + g.mode + (compact ? ' tmap-compact' : '')} ref={boxRef} style={{ height: g.H }}>
+      <button type="button" className="tmap-hit" onClick={pick}
+        aria-label={'Map of the tree, with ' + focusName + ' marked. Tap a node to go to it; Enter opens the whole tree.'}>
+        <svg width={W} height={g.H} aria-hidden="true" focusable="false">
+          {layout.edges.map((e, i) => {
+            const a = g.pos[e.parentId], b = g.pos[e.childId];
+            if (!a || !b) return null;
+            const on = route.has(e.childId) && route.has(e.parentId);
+            return <line key={i} className={on ? 'tm-edge tm-route' : 'tm-edge'}
+              x1={a.x} y1={a.y + a.bh / 2} x2={b.x} y2={b.y - b.bh / 2} />;
+          })}
+          {Object.keys(g.pos).map((id) => {
+            const p = g.pos[id];
+            const st = statusOf(p.node);
+            const cls = 'tm-node tm-' + st + (id === focusId ? ' tm-focus' : '');
+            if (p.leaf) {
+              return g.words
+                ? <text key={id} className="tm-word" x={p.x} y={p.y + 3.5} textAnchor="middle">{wordOf(p.node)}</text>
+                : <circle key={id} className="tm-leafdot" cx={p.x} cy={p.y} r={g.mode === 'labels' ? 2.2 : 2} />;
+            }
+            if (g.mode === 'dots') return <circle key={id} className={cls} cx={p.x} cy={p.y} r={id === focusId ? 4.6 : 3.6} />;
+            return (
+              <g key={id} className={cls}>
+                <rect x={p.x - p.bw / 2} y={p.y - p.bh / 2} width={p.bw} height={p.bh} rx="3.5" />
+                <text x={p.x} y={p.y + (compact ? 3 : 3.4)} textAnchor="middle">{p.label}</text>
+              </g>
+            );
+          })}
+        </svg>
+        {frame && <span className="tmap-frame" aria-hidden="true" style={frame} />}
+      </button>
+      <button type="button" className="tmap-expand" onClick={onExpand} aria-label="Open the whole tree" title="Whole tree">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>
+      </button>
+    </div>
   );
 }
 
-/* One node and its daughters. `self` and each of `daughters` is
-   { node, leaf, index, trace, marker, m, status, label, span, shiftable,
-     a11y, waitingFor } from TreeView's focusInfo. */
-function FocusStage({ self, path, daughters, layout, statusOf, onGo, onWhole, onShift, onReset,
-  canRaise, onRaise, onSwipe, onKeyNav, showLeaves }) {
+/* ---- S94: the focus view, drawn as a piece of the tree --------------------
+   The node in focus and its daughters use the tree's own boxes, rule tags,
+   meaning chips, types and ready pills (the classes of views.jsx), at reading
+   size. Round them, faded and dashed: the mother and the nearest sister on
+   each side above, and the granddaughters below; a tap on one goes there.
+   The map strip sits on top. On a move the piece slides in from the side the
+   new node lies on (not under reduced motion). TreeView owns the state:
+   `self` and each daughter are focusInfo records, `mother` a ghost record
+   with its daughters (`kids`, the one in focus marked isFocus). */
+function FocusStage({ self, mother, daughters, layout, statusOf, routeIds, onGo, onWhole, onShift,
+  onSwipe, onKeyNav, showLeaves, highlightReady, moveDir, location, compact }) {
   const swipe = React.useRef(null);
   const suppressClick = React.useRef(false);
   const n = self.node;
-  const word = (d) => (d.trace ? <><i>t</i><sub>{d.trace}</sub></> : d.label);
-  const meaning = (m) => (m ? <span className="fc-meaning"><Notation ast={m.term} /><TypeBadge type={m.type} /></span> : null);
-  const ruleTag = (m) => (m && m.rule && m.rule !== 'lex' ? <span className="fc-rule">{m.rule}</span> : null);
-  const crumbs = path.length > 2 ? [path[0], null].concat(path.slice(-1)) : path;
   const kids = daughters.filter((d) => !d.marker);
-  const statusText = self.stuck ? 'does not compose' : self.status === 'done' ? 'composed' : self.status === 'ready' ? 'ready' : 'waiting';
 
   function onPointerDown(e) {
     if (e.pointerType === 'mouse') return;
@@ -228,81 +341,122 @@ function FocusStage({ self, path, daughters, layout, statusOf, onGo, onWhole, on
     }
   }
 
+  const word = (d) => (d.trace ? <><i>t</i><sub>{d.trace}</sub></> : d.index ? d.index : <Notation src={d.label} />);
+  const chip = (d) => {
+    if (d.index) return null;
+    // S91: the red X where no rule, shift or raising composes the node
+    if (d.stuck) return <span className="node-nocompose" aria-hidden="true"><span className="nc-x">✕</span><span className="nc-text">This does not compose</span></span>;
+    if (d.altLeaf && !d.m) return <span className="node-meaning pending is-ready">choose an entry</span>;
+    if (d.m && (!d.leaf || showLeaves)) {
+      return <><span className="node-meaning"><Notation ast={d.m.term} /></span>
+        <span className="node-type-badge"><TypeBadge type={d.m.type} /></span></>;
+    }
+    if (!d.leaf && !d.m) return <span className={'node-meaning pending' + (d.status === 'ready' ? ' is-ready' : '')}>{d.status === 'ready' ? 'ready' : 'awaiting children'}</span>;
+    return null;
+  };
+  const boxClass = (d, extra) => {
+    const c = ['node-box'];
+    if (d.status === 'ready' && !d.stuck) c.push('available');
+    if (d.stuck) c.push('no-compose');
+    if (d.altLeaf && !d.m) c.push('available');
+    if (d.m && !d.leaf) c.push('done');
+    if (d.leaf && (d.shiftable || (d.m && d.m.shifted))) c.push(d.m && d.m.shifted ? 'shifted' : 'shiftable');
+    if (extra) c.push(extra);
+    return c.join(' ');
+  };
+  const boxInner = (d) => (
+    <>
+      {d.m && !d.m.shifted && !d.leaf && d.m.rule && d.m.rule !== 'lex' && <span className="node-rule-tag">{d.m.rule}</span>}
+      {d.m && d.m.shifted && <span className="node-rule-tag shift-tag">{d.m.rule}</span>}
+      {d.leaf
+        ? <span className={'node-word' + (d.index ? ' node-index' : '')}>{word(d)}</span>
+        : <><span className="node-label">{d.label}</span><span className="node-span-label">{d.span}</span></>}
+    </>
+  );
+  const ghost = (g, extraClass) => {
+    const face = g.leaf ? (g.trace ? <><i>t</i><sub>{g.trace}</sub></> : (g.index || g.label)) : g.label;
+    const cls = 'ft-ghost ftg-' + g.status + (g.leaf ? ' ftg-leaf' : '') + (extraClass ? ' ' + extraClass : '');
+    if (g.leaf) return <span key={g.id} className={cls} aria-hidden="true">{face}</span>;
+    return (
+      <button key={g.id} type="button" className={cls} onClick={() => onGo(g.id)}
+        aria-label={'Go to ' + g.label + (g.span ? ', ' + g.span : '') + (g.status === 'ready' ? ', ready' : g.status === 'done' ? ', composed' : '')}>
+        {face}
+      </button>
+    );
+  };
+
+  // above: the mother, and the nearest sister on each side
+  let up = null;
+  if (mother) {
+    const sibs = mother.kids.filter((k) => !k.marker);
+    const at = sibs.findIndex((k) => k.isFocus);
+    const leftSis = at > 0 ? sibs[at - 1] : null;
+    const rightSis = at > -1 && at < sibs.length - 1 ? sibs[at + 1] : null;
+    const LX = 13, RX = 87, FX = 50;
+    const xs = [FX].concat(leftSis ? [LX] : [], rightSis ? [RX] : []);
+    const MX = xs.reduce((a, b) => a + b, 0) / xs.length;
+    up = (
+      <div className="ft-up" aria-label="Above this node" role="group">
+        <svg className="ft-up-lines" viewBox="0 0 100 62" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <line x1={MX} y1="28" x2={FX} y2="46" />
+          {leftSis && <line x1={MX} y1="28" x2={LX} y2="62" />}
+          {rightSis && <line x1={MX} y1="28" x2={RX} y2="62" />}
+        </svg>
+        <span className="ft-at" style={{ left: MX + '%', top: 0 }}>{ghost(mother, 'ft-mother')}</span>
+        {leftSis && <span className="ft-at" style={{ left: LX + '%', top: 62 }}>{ghost(leftSis, 'ft-sister')}</span>}
+        {rightSis && <span className="ft-at" style={{ left: RX + '%', top: 62 }}>{ghost(rightSis, 'ft-sister')}</span>}
+      </div>
+    );
+  }
+
   return (
     <div className="focus-shell" onPointerDown={onPointerDown} onPointerUp={onPointerUp}
       onPointerCancel={() => { swipe.current = null; }}
       onClickCapture={(e) => { if (suppressClick.current) { e.stopPropagation(); e.preventDefault(); } }}
       onKeyDown={onKeyNav}>
-      <span className="sr-only">Focus view: one node and its daughters. N goes to the next node ready to compose, Shift and N to the previous one, U to the mother.</span>
-      <div className="focus-top">
-        <nav className="focus-path" aria-label="Path to this node">
-          {crumbs.map((p, i) => (p
-            ? <React.Fragment key={p.id}>
-                <button className="fp-step" onClick={() => onGo(p.id)}
-                  aria-label={'Go up to ' + (p.label || 'node') + (p.span ? ', ' + p.span : '')}>{p.label || '•'}</button>
-                <span className="fp-sep" aria-hidden="true">›</span>
-              </React.Fragment>
-            : <React.Fragment key={'gap' + i}><span className="fp-gap" aria-hidden="true">…</span><span className="fp-sep" aria-hidden="true">›</span></React.Fragment>))}
-          <span className="fp-here" aria-current="location">{n.label || '•'}</span>
-        </nav>
-        <button className="focus-whole" onClick={onWhole}>
-          <MiniTree layout={layout} statusOf={statusOf} focusId={n.id} />
-          <span>Whole tree</span>
-        </button>
+      <span className="sr-only">Focus view: one node and its daughters, with the map of the tree above. N goes to the next node ready to compose, Shift and N to the previous one, U to the mother.</span>
+      <div className="ft-mapbar">
+        <TreeMap layout={layout} statusOf={statusOf} focusId={n.id} routeIds={routeIds}
+          frameIds={[n.id].concat(kids.map((d) => d.node.id))} onPick={onGo} onExpand={onWhole}
+          focusName={(self.label || 'the node') + (self.span ? ', ' + self.span : '')} compact={compact} />
       </div>
-
-      <div className="focus-body">
-        <section className={'focus-mother fm-' + self.status + (self.stuck ? ' fm-nocompose' : '')} aria-labelledby="focus-mother-head">
-          <div className="fm-head" id="focus-mother-head">
-            <span className="fm-label">{n.label || '•'}</span>
-            <span className="fm-span">{self.span}</span>
-            <span className="fm-status">{ruleTag(self.m)}<span>{statusText}</span></span>
-          </div>
-          {self.m
-            ? <div className="fm-meaning">{meaning(self.m)}</div>
-            : self.stuck
-              ? <div className="fm-slot fm-nocompose-slot"><span className="nc-x" aria-hidden="true">✕</span><span>This does not compose</span></div>
-            : self.status === 'ready'
-              ? <div className="fm-slot">its meaning goes here</div>
-              : kids.some((d) => d.altLeaf && !d.m)
-                ? <div className="fm-wait">Choose an entry for {kids.filter((d) => d.altLeaf && !d.m).map((d) => d.label).join(' and ')}: tap the word below.</div>
-                : <div className="fm-wait">Waiting for {self.waitingFor.join(' and ') || 'its daughters'}. Tap a daughter to go to it.</div>}
-          {(self.m || canRaise) && (
-            <div className="fm-actions">
-              {self.m && self.shiftable && <button className="btn-ghost fm-act" onClick={() => onShift(n)}>⇅ Type-shift</button>}
-              {self.m && self.m.shifted && !self.shiftable && <button className="btn-ghost fm-act" onClick={() => onShift(n)}>Undo shift</button>}
-              {canRaise && <button className="btn-ghost fm-act" onClick={onRaise}>⤒ Raise</button>}
-              {self.m && <button className="btn-ghost fm-act" onClick={() => onReset(n)}>↺ Reset this node</button>}
-            </div>
-          )}
-        </section>
-
+      <div key={n.id} className={'ft-tree tree-wrap' + (highlightReady ? ' hl-ready' : '') + (compact ? ' ft-compact' : '') + ' ft-enter-' + (moveDir || 'none')}
+        data-focus-label={self.label} data-focus-span={self.span}>
+        <p className="sr-only" aria-live="polite">{location}</p>
+        {up}
+        <div className={'ft-focus' + (mother ? ' has-up' : '')} role="group" aria-label={self.a11y}>
+          <div className="node-box-wrap"><div className={boxClass(self, 'ft-focus-box')}>{boxInner(self)}</div></div>
+          {chip(self)}
+        </div>
         {kids.length > 0 && (
-          <svg className="focus-edges" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-            {kids.map((d, i) => <line key={d.node.id} x1="50" y1="0" x2={(i + 0.5) * 100 / kids.length} y2="20" />)}
+          <svg className="ft-fan" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            {kids.map((d, i) => <line key={d.node.id} x1="50" y1="0" x2={(i + 0.5) * 100 / kids.length} y2="30" />)}
           </svg>
         )}
-        <div className={'focus-kids fk-n' + Math.min(kids.length, 4)}>
+        <div className="ft-kids" style={{ gridTemplateColumns: 'repeat(' + Math.max(kids.length, 1) + ', minmax(0, 1fr))' }}>
           {kids.map((d) => {
-            const body = (
-              <>
-                <span className="fk-head">
-                  <span className={d.leaf ? 'fk-word' : 'fk-label'}>{d.index ? 'index ' + d.index : word(d)}</span>
-                  {ruleTag(d.m)}
-                </span>
-                {!d.leaf && <span className="fk-span">{d.span}</span>}
-                {d.m && (!d.leaf || showLeaves) && meaning(d.m)}
-                {!d.m && !d.leaf && <span className={'fk-status fk-' + d.status}>{d.stuck ? 'does not compose' : d.status === 'ready' ? 'ready' : 'waiting'}</span>}
-                {!d.m && d.altLeaf && <span className="fk-status fk-ready">choose an entry</span>}
-                {!d.leaf && <span className="fk-go" aria-hidden="true">›</span>}
-                {d.leaf && (d.shiftable || (d.m && d.m.shifted)) && <span className="fk-go" aria-hidden="true">⇅</span>}
-              </>
+            const grand = (d.kids || []).filter((g) => !g.marker);
+            let box;
+            if (!d.leaf) box = <button type="button" className={boxClass(d)} onClick={() => onGo(d.node.id)} aria-label={'Go to ' + d.a11y}>{boxInner(d)}</button>;
+            else if (d.altLeaf) box = <button type="button" className={boxClass(d)} onClick={() => onShift(d.node)} aria-label={d.a11y}>{boxInner(d)}</button>;
+            else if (d.shiftable || (d.m && d.m.shifted)) box = <button type="button" className={boxClass(d)} onClick={() => onShift(d.node)} aria-label={d.a11y + (d.shiftable ? '. Choose a type-shift' : '. Undo the type-shift')}>{boxInner(d)}{d.shiftable && <span className="shift-dot" aria-hidden="true">⇅</span>}</button>;
+            else box = <div className={boxClass(d)} role="group" aria-label={d.a11y}>{boxInner(d)}</div>;
+            return (
+              <div key={d.node.id} className={'ft-col' + (d.leaf ? ' node-leaf' : '')}>
+                <div className="node-box-wrap">{box}</div>
+                {chip(d)}
+                {grand.length > 0 && (
+                  <>
+                    <svg className="ft-fan ft-fan-ghost" viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                      {grand.map((g, i) => <line key={g.id} x1="50" y1="0" x2={(i + 0.5) * 100 / grand.length} y2="22" />)}
+                    </svg>
+                    <div className="ft-grand" style={{ gridTemplateColumns: 'repeat(' + grand.length + ', minmax(0, 1fr))' }}>
+                      {grand.map((g) => <span key={g.id} className="ft-grand-cell">{ghost(g)}</span>)}
+                    </div>
+                  </>
+                )}
+              </div>
             );
-            const cls = 'fk-card fk-' + d.status + (d.leaf ? ' fk-leaf' : '') + (d.index ? ' fk-index' : '');
-            if (!d.leaf) return <button key={d.node.id} className={cls} onClick={() => onGo(d.node.id)} aria-label={'Go to ' + d.a11y}>{body}</button>;
-            if (d.altLeaf) return <button key={d.node.id} className={cls} onClick={() => onShift(d.node)} aria-label={d.a11y + '. Choose an entry'}>{body}</button>;
-            if (d.shiftable || (d.m && d.m.shifted)) return <button key={d.node.id} className={cls} onClick={() => onShift(d.node)} aria-label={d.a11y + (d.shiftable ? '. Choose a type-shift' : '. Undo the type-shift')}>{body}</button>;
-            return <div key={d.node.id} className={cls} role="group" aria-label={d.a11y}>{body}</div>;
           })}
         </div>
       </div>
@@ -494,4 +648,4 @@ function TileTray({ tiles, value, onChange, fieldRef, touch }) {
   );
 }
 
-Object.assign(window, { MiniTree, FocusStage, FocusPager, TileTray, isCoarsePointer });
+Object.assign(window, { TreeMap, FocusStage, FocusPager, TileTray, isCoarsePointer });

@@ -47,17 +47,31 @@ writes the key and dispatches a `resize` so the hook re-evaluates in-tab.
   desktop-style recents) → Author (editor, scratchpad, 📝 Notes, import) →
   Assign & share → Display (toggles + save/restore progress + ⧉ Export PNG,
   which returns to Derive before exporting) → Guide & help → Account.
-- **Focus view** (S92, `TreeView` with `phone`, drawn by `FocusStage` in
-  `mobile.jsx`) — the Derive tab shows one node and its daughters at reading
-  size, the path from the root (`.focus-path`) and a `MiniTree` thumbnail
-  that opens the whole tree. A ready node in focus is selected for composing
-  by itself, so the dock holds a `FocusPager` (the ready nodes, in reading
-  order; swipe or the arrows) over compact rule buttons. Composing a node moves
-  the focus to its mother if she is ready, else to the next ready node. In the
-  whole tree on a phone, tapping a node opens it in the focus view. Keys: N and
-  Shift+N step through the ready nodes, U goes to the mother. Every
-  derivation opens in the focus view (S93); Whole tree lasts for the
-  derivation in hand.
+- **Focus view** (S92, redrawn S94; `TreeView` with `phone`, drawn by
+  `FocusStage` and `TreeMap` in `mobile.jsx`) — the Derive tab shows one node
+  and its daughters as a piece of the tree, with the tree's own classes
+  (`.node-box`, `.node-meaning`, `.node-type-badge`, `.node-rule-tag`, the
+  `hl-ready` look) at reading size. Faded and dashed round it (`.ft-ghost`):
+  the mother and the nearest sister on each side above (`focusMother`), the
+  granddaughters below (`focusInfo(...).kids`); a tap on one moves there. Over
+  it, sticky, the **map strip**: the tree's own layout scaled into the strip,
+  node labels coloured as in the tree, the words under them, the route from
+  the root (`focusRoute`) in the accent colour and a frame round the node and
+  its daughters. A crowded tree drops the words, then the labels (dots). The
+  strip is one control: a tap goes to the nearest node (a word, to its mother),
+  Enter or the corner button opens the whole tree, where a tapped node opens in
+  the focus view. A move slides the piece in from the side the new node lies
+  on (`focusMoveDir`; none under reduced motion) and is announced in a live
+  region (`focusLocation`). A ready node in focus is selected for composing by
+  itself, so the dock holds a `FocusPager` (the ready nodes, in reading order;
+  swipe or the arrows) over compact rule buttons, and under the pager the
+  composed node's own actions (`.focus-acts`: Type-shift or Undo shift, Raise,
+  Reset this node). Composing a node moves the focus to its mother if she is
+  ready, else to the next ready node. Keys: N and Shift+N step through the
+  ready nodes, U goes to the mother. Every derivation opens in the focus view;
+  Whole tree lasts for the derivation in hand. Below 760 px of height
+  (`shortScreen`) the strip, stage and dock are tighter and the header's
+  buttons fold into a ⋯ menu (`.ph-more`).
 - **Answer tiles** (S92, reworked S93; `TileTray` in `mobile.jsx`, editing in
   `tiles.js`) — a step that asks for a result (β-reduction, Predicate
   Modification, Predicate Abstraction, an aps translation written out) shows
@@ -85,7 +99,7 @@ writes the key and dispatches a `resize` so the hook re-evaluates in-tab.
 | Concern | File |
 |---|---|
 | `useIsMobile`, `Sheet`, `MobileTabBar`, `setForceLayout` | `mobile.jsx` |
-| Focus view, pager, thumbnail, tile answer (S92) | `mobile.jsx`, state in `views.jsx` `TreeView` |
+| Focus view, map strip, pager, answer tiles (S92–S94) | `mobile.jsx`, state in `views.jsx` `TreeView` |
 | Answer tiles: pieces, insertion, ⇥, ⌫, spoken names | `tiles.js` |
 | Layout branch, tab wiring, sheets, slim top bar | `app.jsx` |
 | `.app.is-mobile …` responsive rules | `themes.css` (bottom section) |

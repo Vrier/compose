@@ -2710,63 +2710,129 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
    =========================================================================== */
 .stage.focus-mode .prob-eyebrow { display: none; }
 .stage.focus-mode .prob-head { padding-bottom: 0; }
-.focus-shell { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: 4px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
-.focus-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.focus-path { display: flex; align-items: center; flex-wrap: wrap; min-width: 0; font-size: 17px; }
-.fp-step { min-width: 44px; height: 44px; padding: 0 8px; border: 0; background: none; color: var(--muted); font-style: italic; font-size: 17px; cursor: pointer; border-radius: 8px; }
-.fp-step:hover { color: var(--ink); background: var(--panel-2); }
-.fp-sep, .fp-gap { color: var(--faint-text); font-size: 15px; padding: 0 2px; }
-.fp-here { font-style: italic; font-weight: 700; padding: 0 8px; }
-.focus-whole { flex: none; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 10px 4px 6px; border: var(--bw) solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--ink-soft); font-size: 13px; cursor: pointer; }
-.mini-tree line { stroke: var(--faint); stroke-width: 1; }
-.mini-tree .mt-done { fill: var(--good); }
-.mini-tree .mt-ready { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
-.mini-tree .mt-wait { fill: var(--panel); stroke: var(--faint); stroke-width: 1.2; }
-.mini-tree .mt-leaf { fill: var(--faint); }
-.mini-tree .mt-ring { fill: none; stroke: var(--accent); stroke-width: 1.3; }
+.focus-shell { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: 0 12px 14px; display: flex; flex-direction: column; }
 
-.focus-body { flex: 1 0 auto; display: flex; flex-direction: column; padding-top: 6px; }
-/* centred while there is room, from the top once there is not (auto margins
-   collapse; justify-content: center would push the card over the path) */
-.focus-body > :first-child { margin-top: auto; }
-.focus-body > :last-child { margin-bottom: auto; }
-.focus-mother { align-self: center; width: min(100%, 300px); box-sizing: border-box; border: 2px solid var(--line); border-radius: 14px; background: var(--panel); padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 8px; }
-.focus-mother.fm-ready { border-color: var(--accent); background: var(--accent-soft); }
-.focus-mother.fm-done { border-color: var(--good); }
-.fm-head { display: flex; align-items: baseline; gap: 8px; }
-.fm-label { font-style: italic; font-weight: 700; font-size: 22px; }
-.fm-span { flex: 1; min-width: 0; font-size: 15px; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fm-status { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
-.fm-ready .fm-status { color: var(--accent-ink); font-weight: 600; }
-.fm-slot { min-height: 46px; display: flex; align-items: center; justify-content: center; border: 1.5px dashed var(--accent); border-radius: 9px; background: color-mix(in oklab, var(--panel) 60%, transparent); font-style: italic; font-size: 15px; color: var(--accent-ink); }
-.fm-wait { font-size: 14px; font-style: italic; color: var(--muted); line-height: 1.4; }
-.fm-meaning, .fc-meaning { font-size: 19px; line-height: 1.4; overflow-wrap: anywhere; }
-.fc-meaning { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; font-size: 17px; }
-.fm-meaning .fc-meaning { font-size: 19px; }
-.fc-meaning .ty { font-size: 14px; }
-.fc-rule { font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; color: var(--on-good, white); background: var(--good); border-radius: 5px; padding: 1px 6px; font-style: normal; }
-.fm-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.fm-act { min-height: 44px; font-size: 14px; }
+/* S94: the map strip (mobile.jsx TreeMap), kept in view while the stage scrolls */
+.ft-mapbar { position: sticky; top: 0; z-index: 4; padding: 4px 0 6px; background: var(--bg); }
+.tmap { position: relative; border: var(--bw) solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; }
+.tmap-hit { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; display: block; text-align: left; }
+.tmap-hit svg { position: absolute; left: 0; top: 0; display: block; }
+.tmap .tm-edge { stroke: var(--faint); stroke-width: 1; }
+.tmap .tm-edge.tm-route { stroke: var(--accent); stroke-width: 2.2; }
+.tmap .tm-node rect { fill: var(--panel); stroke: var(--faint); stroke-width: 1.1; }
+.tmap .tm-node text { font-family: inherit; font-size: 9.5px; font-style: italic; font-weight: 500; fill: var(--muted); }
+.tmap .tm-node.tm-done rect { fill: var(--panel); stroke: var(--good); stroke-width: 1.3; }
+.tmap .tm-node.tm-done text { fill: var(--ink); }
+.tmap .tm-node.tm-ready rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.7; }
+.tmap .tm-node.tm-ready text { fill: var(--accent-ink); font-weight: 700; }
+.tmap .tm-node.tm-focus rect { stroke-width: 2.4; }
+.tmap .tm-node.tm-stuck rect { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 1.7; }
+.tmap .tm-node.tm-stuck text { fill: var(--bad); font-weight: 700; }
+.tmap circle.tm-node.tm-stuck { fill: var(--bad); stroke: var(--bad); }
+.tmap circle.tm-node { fill: var(--panel); stroke: var(--faint); stroke-width: 1.2; }
+.tmap circle.tm-node.tm-done { fill: var(--good); stroke: var(--good); }
+.tmap circle.tm-node.tm-ready { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.6; }
+.tmap .tm-word { font-family: inherit; font-size: 9px; fill: var(--ink-soft); }
+.tmap .tm-leafdot { fill: var(--faint); }
+.tmap-frame { position: absolute; box-sizing: border-box; border: 1.5px solid var(--accent); border-radius: 9px; background: color-mix(in oklab, var(--accent) 9%, transparent); pointer-events: none; transition: left .25s ease, top .25s ease, width .25s ease, height .25s ease; }
+.tmap-expand { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; display: grid; place-items: center; border: var(--bw) solid var(--line); border-radius: 9px; background: var(--panel-2); color: var(--ink); cursor: pointer; z-index: 2; }
+.tmap-expand::after { content: ''; position: absolute; inset: -6px; }
+.tmap-hit:focus-visible, .tmap-expand:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 
-.focus-edges { display: block; width: min(100%, 360px); height: 30px; align-self: center; }
-.focus-edges line { stroke: var(--faint); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.focus-kids { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.focus-kids.fk-n1 { grid-template-columns: minmax(0, 220px); justify-content: center; }
-.focus-kids.fk-n3, .focus-kids.fk-n4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.fk-card { position: relative; min-height: 96px; box-sizing: border-box; text-align: left; font: inherit; color: var(--ink); background: var(--panel); border: var(--bw) solid var(--line); border-radius: 12px; padding: 10px 12px 10px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-button.fk-card { cursor: pointer; padding-right: 26px; }
-button.fk-card:hover { border-color: var(--accent); }
-.fk-card.fk-done { border-color: var(--good); }
-.fk-card.fk-ready { border: 2px solid var(--accent); background: var(--accent-soft); }
-.fk-card.fk-leaf { background: var(--panel-2); }
-.fk-card.fk-index { min-height: 0; align-items: center; justify-content: center; color: var(--muted); }
-.fk-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.fk-label { font-style: italic; font-weight: 700; font-size: 19px; }
-.fk-word { font-weight: 600; font-size: 17px; }
-.fk-span { font-size: 14px; color: var(--ink-soft); }
-.fk-status { font-size: 13px; color: var(--muted); font-style: italic; }
-.fk-status.fk-ready { color: var(--accent-ink); font-weight: 600; font-style: normal; }
-.fk-go { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); font-size: 20px; color: var(--faint-text); }
+/* S94: the focus view as a piece of the tree (mobile.jsx FocusStage). It
+   reuses the tree's .node-box, .node-meaning, .node-type-badge and
+   .node-rule-tag, at reading size. */
+.ft-tree { position: relative; display: flex; flex-direction: column; align-items: stretch; padding-top: 4px; width: 100%; }
+.ft-tree .node-box { padding: 6px 13px 5px; text-align: center; font: inherit; color: var(--ink); display: inline-flex; flex-direction: column; align-items: center; min-width: 52px; }
+.ft-tree .node-box .node-label { font-size: 18px; line-height: 1.15; }
+.ft-tree .node-box .node-span-label { font-size: 11.5px; max-width: 130px; color: var(--muted); }
+.ft-tree .node-box .node-word { font-size: 17px; line-height: 1.25; }
+.ft-tree .node-box.done .node-label, .ft-tree .node-box.done .node-span-label { color: var(--ink); }
+.ft-tree .node-meaning { font-size: 16px; margin-top: 5px; max-width: calc(100% - 6px); overflow-wrap: anywhere; text-align: center; }
+.ft-tree .node-type-badge { font-size: 12.5px; margin-top: 2px; }
+.ft-tree .node-meaning.pending { font-size: 13px; padding: 2px 9px; }
+.ft-tree .node-rule-tag { font-size: 10.5px; top: -11px; right: -10px; }
+.ft-tree .shift-dot { top: -10px; left: -10px; }
+.ft-focus { display: flex; flex-direction: column; align-items: center; position: relative; z-index: 1; }
+.ft-focus.has-up { margin-top: 44px; }
+.ft-focus:not(.has-up) { margin-top: 12px; } /* the root: room for its rule tag under the map */
+.ft-focus .node-box { min-width: 86px; padding: 8px 16px 7px; }
+.ft-focus .node-box .node-label { font-size: 21px; font-weight: 600; }
+.ft-focus .node-box .node-span-label { font-size: 12px; max-width: 170px; }
+.ft-focus .node-box.available { border-width: 2px; }
+
+/* above: the mother and the nearest sisters, faded and dashed */
+.ft-up { position: absolute; left: 0; right: 0; top: 4px; height: 92px; }
+.ft-up-lines { position: absolute; left: 0; top: 0; width: 100%; height: 62px; overflow: visible; }
+.ft-up-lines line { stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+.ft-at { position: absolute; transform: translateX(-50%); }
+.ft-ghost { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 28px; box-sizing: border-box; padding: 0 9px; border: 1.5px dashed var(--line); border-radius: 8px; background: var(--panel); color: var(--muted); font: inherit; font-size: 14px; font-style: italic; position: relative; white-space: nowrap; }
+button.ft-ghost { cursor: pointer; }
+button.ft-ghost::after { content: ''; position: absolute; inset: -8px -4px; }
+button.ft-ghost:hover { border-style: solid; color: var(--ink); }
+.ft-ghost.ftg-leaf { font-style: normal; font-weight: 600; color: var(--muted); background: var(--panel-2); border-style: dashed; }
+.ft-ghost.ftg-ready { border-color: var(--accent); color: var(--accent-ink); background: color-mix(in oklab, var(--accent-soft) 60%, var(--panel)); }
+.ft-ghost.ftg-done { border-color: color-mix(in oklab, var(--good) 70%, var(--line)); }
+.ft-ghost sub { font-size: .7em; }
+.ft-ghost.ftg-stuck { border-color: var(--bad); color: var(--bad); background: var(--bad-soft); }
+.ft-ghost.ftg-choose { border-color: var(--accent); color: var(--accent-ink); }
+.ft-tree .node-nocompose .nc-x { font-size: 40px; }
+
+/* below: the daughters in columns, each with its own daughters faded */
+.ft-fan { display: block; width: 100%; height: 30px; }
+.ft-fan line { stroke: var(--line); stroke-width: 1.75; vector-effect: non-scaling-stroke; }
+.ft-fan.ft-fan-ghost { height: 20px; margin-top: 4px; }
+.ft-fan.ft-fan-ghost line { stroke-width: 1.4; stroke-dasharray: 4 4; }
+.ft-kids { display: grid; column-gap: 8px; align-items: start; }
+.ft-col { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.ft-col.node-leaf .node-box { background: var(--panel-2); }
+.ft-grand { display: grid; width: 100%; justify-items: center; }
+.ft-grand-cell { display: flex; justify-content: center; min-width: 0; }
+.ft-grand .ft-ghost { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+/* the move: the piece slides in from the side the new node lies on */
+@keyframes ftFromBelow { from { transform: translateY(42px); opacity: .2; } to { transform: none; opacity: 1; } }
+@keyframes ftFromAbove { from { transform: translateY(-42px); opacity: .2; } to { transform: none; opacity: 1; } }
+@keyframes ftFromRight { from { transform: translateX(44px); opacity: .2; } to { transform: none; opacity: 1; } }
+@keyframes ftFromLeft { from { transform: translateX(-44px); opacity: .2; } to { transform: none; opacity: 1; } }
+.ft-tree.ft-enter-down { animation: ftFromBelow .26s ease-out; }
+.ft-tree.ft-enter-up { animation: ftFromAbove .26s ease-out; }
+.ft-tree.ft-enter-right { animation: ftFromRight .24s ease-out; }
+.ft-tree.ft-enter-left { animation: ftFromLeft .24s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .ft-tree.ft-enter-down, .ft-tree.ft-enter-up, .ft-tree.ft-enter-right, .ft-tree.ft-enter-left { animation: none; }
+  .tmap-frame { transition: none; }
+}
+
+/* a short screen: a lower strip and a tighter stage and dock */
+.tmap.tmap-compact .tm-node text { font-size: 8.5px; }
+.tmap.tmap-compact .tm-word { font-size: 8.5px; }
+.ft-tree.ft-compact .ft-fan { height: 20px; }
+.ft-tree.ft-compact .ft-fan.ft-fan-ghost { height: 16px; }
+.ft-tree.ft-compact .ft-focus .node-box { padding: 6px 14px 5px; }
+.ft-tree.ft-compact .ft-focus .node-box .node-label { font-size: 19px; }
+.ft-tree.ft-compact .node-meaning { font-size: 15px; margin-top: 4px; }
+@media (max-height: 760px) {
+  .stage.focus-mode .dock { gap: 8px; padding-top: 10px; padding-bottom: 10px; }
+  .stage.focus-mode .fpg-btn { width: 44px; height: 44px; }
+  .stage.focus-mode .rule-chooser .rule-card { min-height: 48px; padding: 6px 4px; }
+  .stage.focus-mode .rule-chooser .rule-card .rc-name { font-size: 11.5px; }
+  .stage.focus-mode .prob-head { padding-top: 8px; }
+}
+
+/* the node's own actions, in the dock */
+.focus-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.focus-act { min-height: 44px; font-size: 14px; }
+
+/* a short screen: the header's buttons fold into a menu */
+.app.is-mobile .prob-head-row.ph-folded { flex-wrap: nowrap; align-items: flex-start; }
+.app.is-mobile .prob-head-row.ph-folded .prob-title { flex: 1 1 auto; min-width: 0; }
+.ph-more { position: relative; flex: none; }
+.ph-more-btn { list-style: none; min-width: 44px; min-height: 36px; padding: 0 8px; display: grid; place-items: center; font-size: 20px; line-height: 1; cursor: pointer; }
+.ph-more-btn::after { content: ''; position: absolute; inset: -4px 0; }
+.ph-more-btn::-webkit-details-marker { display: none; }
+.ph-more-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 8px; min-width: 210px; background: var(--panel); border: var(--bw) solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+.ph-more-menu .btn-ghost { justify-content: flex-start; text-align: left; min-height: 44px; }
 
 .focus-back { position: absolute; left: 12px; top: 10px; z-index: 5; min-height: 40px; padding: 0 14px; border: var(--bw) solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: var(--shadow-sm); }
 
@@ -2826,9 +2892,6 @@ button.fk-card:hover { border-color: var(--accent); }
 .colx-item.nc .colx-gloss { color: color-mix(in oklab, var(--bad) 70%, var(--ink)); }
 .fe-tree-nc { color: var(--bad); font-weight: 600; font-size: 12.5px; }
 .fe-nc-field { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); cursor: pointer; }
-/* S91: the red X in the phone's focus view */
-.focus-mother.fm-nocompose { border-color: var(--bad); background: var(--bad-soft); }
-.fm-slot.fm-nocompose-slot { border-color: var(--bad); color: var(--bad); font-weight: 600; gap: 8px; }
-.fm-nocompose-slot .nc-x { font-size: 34px; line-height: 1; font-weight: 700; }
-.fk-card.fk-ready .fk-status.fk-ready, .fk-card .fk-status.fk-ready { color: var(--accent-ink); }
+/* S91: the red X in the phone's focus view: since S94 the focus view uses
+   the tree's own .node-box.no-compose and .node-nocompose (mobile.jsx) */
 
