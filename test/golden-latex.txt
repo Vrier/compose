@@ -1220,7 +1220,7 @@ ch7.6-pron | g0p1 | \mathit{love}(x_{1}, a)
 ch7.6-pron | g0p2 | UNSOLVED
 ch7.6-pron | g1p0 | \forall x.\mathit{dwarf}(x) \rightarrow \mathit{trust}(x, x_{1})
 ch7.6-pron | g1p1 | \mathit{ranger}(\mathit{st}) \land \lnot \mathit{trust}(\mathit{st}, \mathit{st})
-ch7.6-pron | g1p2 | UNSOLVED
+ch7.6-pron | g1p2 | \exists x.\mathit{wizard}(x) \land \mathit{love}(x, f) \land \mathit{fear}(x, x_{1})
 ch8.1-defn | g0p0 | \mathit{carry}(f, \iota x.\mathit{ring}(x))
 ch8.1-defn | g0p0 | F | % ============================================================
 ch8.1-defn | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com

@@ -339,7 +339,7 @@
         },
         {
           "sentence": "Some wizard who loves Frodo fears himself.",
-          "tree": "[.S [.DP [.D some ] [.NP [.NP wizard ] [.CP [.C who ] [.S [.DP t1 ] [.VP [.V loves ] [.DP Frodo ] ] ] ] ] ] [.VP [.V fears ] [.DP himself1 ] ] ]",
+          "tree": "[.S [.DP [.D some ] [.NP [.NP wizard ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP [.V loves ] [.DP Frodo ] ] ] ] ] ] ] [.VP [.V fears ] [.DP himself1 ] ] ]",
           "targets": [
             "∃x[wizard(x) ∧ love(x,f) ∧ fear(x,x)]"
           ],

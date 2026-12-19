@@ -95,6 +95,7 @@
     isLC: F.isLC, parseIn: F.parseIn, printIn: F.printIn, traceOf: F.traceOf, treeIndexOf: F.treeIndexOf,
     isVacuous: F.isVacuous, indexTypes: F.indexTypes, candidateFC: F.candidateFC,
     readType: F.readType, typeAlphaEqual: F.typeAlphaEqual, conversionStep: F.conversionStep,
+    compositionReach: F.compositionReach,
     defaultAllowed(set) {
       const k = (set && set.id) || (set && set.key) || '';
       const allOff = () => Object.fromEntries(F.SHIFTERS.map(s => [s.key, false]));
@@ -116,7 +117,7 @@
       if (k === 'ch7-adjts')   return base({ pm:false, pa:false, shift: only('mod') });
       if (k === 'ch7-relcl')   return base({ pm:true,  pa:true,  shift: allOff() });
       if (k === 'ch7-objraise')return base({ pm:true,  pa:true,  shift: allOff(), qr:true });
-      if (k === 'ch7-objts')   return base({ pm:true,  pa:false, shift: only('raiseO','raiseS'), qr:false, autoNN:true });
+      if (k === 'ch7-objts')   return base({ pm:true,  pa:true,  shift: only('raiseO','raiseS'), qr:false, autoNN:true });   // S91: PA for the relative clause, as the worksheet's own rules have it
       if (k === 'ch7-pron')    return base({ pm:true,  pa:true,  shift: allOff(), qr:true });
       // Chapter 8 — definite descriptions
       if (k === 'ch8-poss')    return base({ pm:false, pa:true,  shift: allOff(), qr:true });

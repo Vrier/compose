@@ -324,7 +324,7 @@
         },
         {
           "sentence": "Every hobbit who travels fears some evil creature.",
-          "tree": "[.S [.DP [.D every ] [.NP [.NP hobbit ] [.CP [.C who ] [.S [.DP t1 ] [.VP travels ] ] ] ] ] [.VP [.V fears ] [.DP [.D some ] [.NP [.AP evil ] [.NP creature ] ] ] ] ]",
+          "tree": "[.S [.DP [.D every ] [.NP [.NP hobbit ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP travels ] ] ] ] ] ] [.VP [.V fears ] [.DP [.D some ] [.NP [.AP evil ] [.NP creature ] ] ] ] ]",
           "targets": [
             "every > some (linear): ∀x[hobbit(x) ∧ travel(x) → ∃y[evil(y) ∧ creature(y) ∧ fear(x,y)]]",
             "some > every (inverse): ∃y[evil(y) ∧ creature(y) ∧ ∀x[hobbit(x) ∧ travel(x) → fear(x,y)]]"
