@@ -199,6 +199,14 @@ denotation, a teacher-only note, and hints (one per line, revealed in order).
 <b>▶ Test</b> solves the tree with the engine and shows the computed root
 meaning and type; the expected field shows ✓ if they match, ✕ if not.
 <b>▶ Load into app</b> loads the worksheet as a student would see it.</p>
+<p>A derivation can be designed not to compose, as when a sentence shows
+an argument with no slot to fill. Tick <b>Does not compose</b> on it. In the
+workspace, a tree that no rule, type shift or raising the worksheet allows can
+compose shows a large red X saying <b>This does not compose</b> at the node
+where composition stops, once that node's daughters are resolved; the exercise
+then counts as done and turns red. The editor checks the tick against the
+worksheet's rules: <b>⚠ does not compose</b> on an unticked tree that fails,
+<b>⚠ composes</b> on a ticked tree that composes.</p>
 
 <figure class="guide-fig"><img src="/guide/editor-derivation.jpg" alt="An exercise with a tested tree and validated expected denotation" loading="lazy" />
 <figcaption>A tested derivation: the engine computed <code>run(f) : t</code> for the tree, matching the expected denotation (✓).</figcaption></figure>

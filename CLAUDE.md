@@ -134,7 +134,7 @@ scripts/capture-walkthroughs.mjs); `/about/` = citation page; `/_/` = PB
 admin. Worksheets are shared through unlock codes or `.compose.json` files
 only. Instructor content lives in the `versions` collection (bundle JSON),
 validated on save by the real engine running inside PB's goja VM. Deploys:
-push to `main` → GitHub Actions runs all nine test suites → SSH →
+push to `main` → GitHub Actions runs all ten test suites → SSH →
 `deploy/deploy.sh` (pull, build, restart). PB data lives in
 `/srv/compose-data`, never touched by deploys; nightly PB zips + Hetzner
 Backups (restore drill passed 2026-07-11, `deploy/restore-drill.sh`). See
@@ -223,6 +223,21 @@ conventions.
   repository: `node tools/lambda-calculator/compat.mjs <dir>` measures a
   checkout of github.com/nyusemantics/LambdaCalculatorPublic (its wiki holds
   the files).
+
+## Structures that do not compose
+
+`LCFormat.compositionReach(root, set, allow)` (S91) finds the nodes no
+derivation the rules in `allow` admit can compose although their daughters
+can be: it tries every allowed rule, up to two allowed type shifts at any
+node, raising where allowed (at the level of types: a ⟨⟨σ,t⟩,t⟩ node may leave
+a trace of type σ) and every entry of a word, and keeps types only. `TreeView`
+shows a red X with "This does not compose" at such a node once its daughters
+are resolved, marks the derivation done and turns the stage red; the exercise
+lists mark it red; the editor checks the `composes: false` mark against it.
+`test/no-composition.mjs` (in `npm test`) requires every library tree to
+compose under its worksheet's own rules unless marked `composes: false`, and
+tests the search. Keep it green: a false X tells a student that a correct
+derivation fails.
 
 ## Linglib cross-check
 
