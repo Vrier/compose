@@ -2826,4 +2826,9 @@ button.fk-card:hover { border-color: var(--accent); }
 .colx-item.nc .colx-gloss { color: color-mix(in oklab, var(--bad) 70%, var(--ink)); }
 .fe-tree-nc { color: var(--bad); font-weight: 600; font-size: 12.5px; }
 .fe-nc-field { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); cursor: pointer; }
+/* S91: the red X in the phone's focus view */
+.focus-mother.fm-nocompose { border-color: var(--bad); background: var(--bad-soft); }
+.fm-slot.fm-nocompose-slot { border-color: var(--bad); color: var(--bad); font-weight: 600; gap: 8px; }
+.fm-nocompose-slot .nc-x { font-size: 34px; line-height: 1; font-weight: 700; }
+.fk-card.fk-ready .fk-status.fk-ready, .fk-card .fk-status.fk-ready { color: var(--accent-ink); }
 

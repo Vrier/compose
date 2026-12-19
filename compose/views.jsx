@@ -543,8 +543,11 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const [focusId, setFocusId] = useState(null);
   useEffect(() => { setFocusId(null); setPhoneViewState('focus'); }, [problem.id]);
   useEffect(() => { setFocusId(null); }, [activeTargetIdx]);
-  const readyIds = treeNav.order.filter((id) => treeNav.byId[id] && isAvailable(treeNav.byId[id]));
   const isBranchingNode = (n) => !!(n && n.children && n.children.length);
+  // S91: a word with several entries is chosen from its mother, so the
+  // mother is where the work is ready
+  const needsChoiceBelow = (n) => isBranchingNode(n) && n.children.some((c) => needsEntry(c) && !getMeaning(c));
+  const readyIds = treeNav.order.filter((id) => { const n = treeNav.byId[id]; return isBranchingNode(n) && (isAvailable(n) || needsChoiceBelow(n)); });
   const focusNode = (focusId && isBranchingNode(treeNav.byId[focusId]) && treeNav.byId[focusId])
     || (readyIds.length ? treeNav.byId[readyIds[0]] : root);
   const focusStatus = getMeaning(focusNode) ? 'done' : isAvailable(focusNode) ? 'ready' : 'wait';
@@ -609,14 +612,17 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   }, [focusMode, focusNode && focusNode.id, focusStatus, !selected]);
   function focusInfo(n) {
     const leaf = !n.children || !n.children.length;
-    const tok = leafToken(n.word || '');
+    const tok = leafToken(n.word || '', set);
     const m = getMeaning(n);
     const avail = isAvailable(n);
     const shiftable = !!(m && allowedShiftsFor(m.type).length > 0);
     return {
       node: n, leaf, m, shiftable,
+      // S91: a word with several entries waits for a choice; a node that
+      // does not compose shows the red X here too
+      altLeaf: leaf && needsEntry(n), stuck: !leaf && stuckHere(n),
       index: leaf && tok.index ? tok.index : null,
-      trace: leaf && tok.trace ? tok.trace : null,
+      trace: leaf && tok.trace && !tok.pronoun ? tok.trace : null,
       marker: leaf && isMarkerLeaf(n),
       status: m ? 'done' : avail ? 'ready' : leaf ? 'leaf' : 'wait',
       label: leaf ? String(n.word || '') : (n.label || '•'),

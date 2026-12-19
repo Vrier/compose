@@ -211,7 +211,7 @@ function FocusStage({ self, path, daughters, layout, statusOf, onGo, onWhole, on
   const ruleTag = (m) => (m && m.rule && m.rule !== 'lex' ? <span className="fc-rule">{m.rule}</span> : null);
   const crumbs = path.length > 2 ? [path[0], null].concat(path.slice(-1)) : path;
   const kids = daughters.filter((d) => !d.marker);
-  const statusText = self.status === 'done' ? 'composed' : self.status === 'ready' ? 'ready' : 'waiting';
+  const statusText = self.stuck ? 'does not compose' : self.status === 'done' ? 'composed' : self.status === 'ready' ? 'ready' : 'waiting';
 
   function onPointerDown(e) {
     if (e.pointerType === 'mouse') return;
@@ -252,7 +252,7 @@ function FocusStage({ self, path, daughters, layout, statusOf, onGo, onWhole, on
       </div>
 
       <div className="focus-body">
-        <section className={'focus-mother fm-' + self.status} aria-labelledby="focus-mother-head">
+        <section className={'focus-mother fm-' + self.status + (self.stuck ? ' fm-nocompose' : '')} aria-labelledby="focus-mother-head">
           <div className="fm-head" id="focus-mother-head">
             <span className="fm-label">{n.label || '•'}</span>
             <span className="fm-span">{self.span}</span>
@@ -260,9 +260,13 @@ function FocusStage({ self, path, daughters, layout, statusOf, onGo, onWhole, on
           </div>
           {self.m
             ? <div className="fm-meaning">{meaning(self.m)}</div>
+            : self.stuck
+              ? <div className="fm-slot fm-nocompose-slot"><span className="nc-x" aria-hidden="true">✕</span><span>This does not compose</span></div>
             : self.status === 'ready'
               ? <div className="fm-slot">its meaning goes here</div>
-              : <div className="fm-wait">Waiting for {self.waitingFor.join(' and ') || 'its daughters'}. Tap a daughter to go to it.</div>}
+              : kids.some((d) => d.altLeaf && !d.m)
+                ? <div className="fm-wait">Choose an entry for {kids.filter((d) => d.altLeaf && !d.m).map((d) => d.label).join(' and ')}: tap the word below.</div>
+                : <div className="fm-wait">Waiting for {self.waitingFor.join(' and ') || 'its daughters'}. Tap a daughter to go to it.</div>}
           {(self.m || canRaise) && (
             <div className="fm-actions">
               {self.m && self.shiftable && <button className="btn-ghost fm-act" onClick={() => onShift(n)}>⇅ Type-shift</button>}
@@ -288,13 +292,15 @@ function FocusStage({ self, path, daughters, layout, statusOf, onGo, onWhole, on
                 </span>
                 {!d.leaf && <span className="fk-span">{d.span}</span>}
                 {d.m && (!d.leaf || showLeaves) && meaning(d.m)}
-                {!d.m && !d.leaf && <span className={'fk-status fk-' + d.status}>{d.status === 'ready' ? 'ready' : 'waiting'}</span>}
+                {!d.m && !d.leaf && <span className={'fk-status fk-' + d.status}>{d.stuck ? 'does not compose' : d.status === 'ready' ? 'ready' : 'waiting'}</span>}
+                {!d.m && d.altLeaf && <span className="fk-status fk-ready">choose an entry</span>}
                 {!d.leaf && <span className="fk-go" aria-hidden="true">›</span>}
                 {d.leaf && (d.shiftable || (d.m && d.m.shifted)) && <span className="fk-go" aria-hidden="true">⇅</span>}
               </>
             );
             const cls = 'fk-card fk-' + d.status + (d.leaf ? ' fk-leaf' : '') + (d.index ? ' fk-index' : '');
             if (!d.leaf) return <button key={d.node.id} className={cls} onClick={() => onGo(d.node.id)} aria-label={'Go to ' + d.a11y}>{body}</button>;
+            if (d.altLeaf) return <button key={d.node.id} className={cls} onClick={() => onShift(d.node)} aria-label={d.a11y + '. Choose an entry'}>{body}</button>;
             if (d.shiftable || (d.m && d.m.shifted)) return <button key={d.node.id} className={cls} onClick={() => onShift(d.node)} aria-label={d.a11y + (d.shiftable ? '. Choose a type-shift' : '. Undo the type-shift')}>{body}</button>;
             return <div key={d.node.id} className={cls} role="group" aria-label={d.a11y}>{body}</div>;
           })}
