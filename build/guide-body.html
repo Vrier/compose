@@ -434,6 +434,24 @@ library worksheets it has already fetched (service worker; /dash is never
 cached). Worksheets themselves travel as <code>.compose.json</code> files,
 which load on any COMPOSE page straight from disk.</p>
 
+<h3 id="lambda-calculator">Lambda Calculator files</h3>
+<p>The plain-text exercise files of the
+<a href="http://lambdacalculator.com/">Lambda Calculator</a> (<code>.txt</code>)
+open in the app in the same way, from <b>Open a file…</b> or by dropping
+them onto the window. COMPOSE reads them by that program's own conventions:
+its typing declarations and default typing, its ASCII spellings (<code>L</code>,
+<code>A</code>, <code>E</code>, <code>I</code> for the binders, <code>V</code>
+for disjunction, <code>x_e</code> for a typed variable, <code>&lt;&lt;</code>
+and <code>^^</code> for the set relations), its tree conventions (indexed
+pronouns, relative pronouns that bind an index, words in round brackets that
+are vacuous), a word defined more than once, between whose entries the student
+chooses at the leaf, and its three kinds of exercise: semantic types, lambda
+conversion one step at a time, and trees. The Lambda Calculator's saved-work
+files (<code>.lbd</code>) are its own binary format and do not open. Two
+things a Lambda Calculator file can ask for are not in COMPOSE yet: lexical
+entries the student writes for a word the file leaves undefined, and hosting,
+since a hosted version takes <code>.compose.json</code> worksheets only.</p>
+
 <p class="about-foot">Invite codes and questions: <a href="/about/">/about</a> ·
 <a href="https://github.com/Vrier/compose">source repository</a></p>
 </div>

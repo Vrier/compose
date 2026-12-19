@@ -109,8 +109,9 @@ written by new tools (the parser's diagnostics mode flags them): `den` → use
 (or `items`), `target` → `targets`, `directions` → `instructions`, item-level
 `section` → `reading.section`.
 
-> Legacy Lambda-Calculator `.lbd`/`.txt` DSL files still load — COMPOSE detects
-> the format automatically (a leading `{` means JSON).
+> Lambda Calculator `.txt` exercise files also load (a leading `{` means JSON;
+> anything else is read as a Lambda Calculator file). See § Lambda Calculator
+> files below.
 
 **Hosted limits.** When a companion bundle is saved to the hosted service it
 must pass full validation (every denotation type-checked, every tree and
@@ -266,3 +267,71 @@ A bundle groups multiple exercise sets under a different textbook. Drop a `.comp
 | `exercises[]` | One entry per worksheet (parallel to `.compose.json` files). Each must have a `key` (string), a `title`, and either `content` (an inline `.compose.json` object, preferred) or `text` (a JSON string — legacy double-encoding). `worksheets[]` is the forward-looking canonical spelling and is accepted today. |
 
 > **Tip:** Use the built-in Exercise Editor (teacher mode → File picker → ✎ Create a new exercise) to draft individual exercise sets, then export them as `.compose.json` and embed them as the `content` field of each `exercises[]` entry.
+
+---
+
+## Lambda Calculator files
+
+COMPOSE opens the plain-text exercise files of the Lambda Calculator
+(Champollion, Tauberer & Romero 2007) and reads them by that program's own
+conventions, as its wiki states them (github.com/nyusemantics/LambdaCalculatorPublic,
+"Exercise File Format", "Special Symbols", "A Note on Operator Precedence").
+`parseFile` hands any text that is not JSON to `parseDSL` (`lcformat.js`),
+which returns a set with `syntax: 'lc'`. The format is read only: the editor
+imports a file's trees and entries as before, and hosted versions take JSON.
+
+**Directives.** The first line is the title. `constants of type T : …` and
+`variables of type T : …` declare types; until the first of them the default
+conventions hold (constants `a-e` e, `P-Q` ⟨e,t⟩, `R-S` ⟨e×e,t⟩; variables
+`u-z` e, `U-Z` ⟨e,t⟩), and the first clears the defaults. A type is written
+`<e,t>`, `<et>`, `<e*e,t>` (a product, read curried: ⟨e,⟨e,t⟩⟩) or with
+type variables `'a` (`<'a'r,'r>` is ⟨⟨α,r⟩,r⟩). `define w, w2 : …` gives one
+or more words an entry; a word defined more than once keeps every entry
+(`set.lexAlts`), and the student chooses one at the leaf. `use rule …` names
+the rules a tree may use (all but Function Composition when the file names
+none; `use rule function composition` adds it). `multiple letter identifiers`,
+`single letter identifiers`, `points per exercise N` (kept on each problem as
+`points`), `exercise semantic types | lambda conversion | tree`, `title`,
+`directions` and `instructions` (both may run over several lines, and an
+expression in `{…}` is shown in the notation) are read; a `target` line is a
+COMPOSE addition giving the next tree a target. Lines may end in LF, CRLF or
+a bare CR.
+
+**Expressions** are read by the engine's Lambda Calculator reader
+(`E.tryParse(src, notation, { syntax: 'lc', single })`; in the views
+`LCFormat.parseIn(set, src)`, which also reads the student's answers):
+identifiers have several letters and stop at an unescaped capital A, E, I or
+L, the binders (`\A \E \I \L \V` write the letters); a binder's variable is a
+whole identifier; `x_e`, `X_<e,t>`, `k_'a` give an identifier a type; brackets
+only group, so a binder's scope runs as far right as it can; `f[a]` and `X x`
+are application; `{x | φ}` is a set (its characteristic function);
+`<< <<< !<< >> >>> !>> ^^ VV != >= <= <: + ^` are ⊆ ⊊ ⊄ ⊇ ⊋ ⊅ ∩ ∪ ≠ ≥ ≤ ≤ ⊕
+∧, `*` between two operands is multiplication (type n), `card` is an ordinary
+constant, and `\alpha` … `\Omega` and `\emptyset` are Greek letters and ∅. A
+declared type variable is polymorphic within an entry, and an untyped bound
+variable is polymorphic too.
+
+**Trees.** A trace or indexed pronoun (`t_1`, `he_1`, `him_2`, …) is the
+variable of its index, of type e unless it carries a type (`t_1<et>`,
+`t<n>_1`); a relative pronoun with an index (`who_1`, `which<e>_3`) or a bare
+index (`1`, `1<n>`) binds it by Predicate Abstraction over the index's type;
+a word in round brackets, `(is)`, is vacuous; `word=entry;` gives a word an
+entry in that tree; a label's `_1` and `^0` show as subscript and superscript.
+A tree is done when its root has a meaning, of any type. Where a node
+satisfies more than one rule (polymorphic sisters), the solver tries the
+others when the first leaves the root without a meaning.
+
+**Exercises.** A semantic-types exercise (`kind: 'types'`, with `answerType`)
+asks for the type; the answer is read by `readType` (`<e,t>`, `et`, `<'a,t>`)
+and checked up to a renaming of type variables. A lambda-conversion exercise
+(`kind: 'conversion'`) is reduced one conversion at a time, and where a
+conversion would capture a variable the student first gives an alphabetic
+variant (`conversionStep`). Both have views in `views.jsx` (`TypesView`,
+`ConversionView`).
+
+**Not read.** The Lambda Calculator's saved-work files (`.lbd`, a binary
+format beginning `LAMBDA-UPENN`) are refused with a message. Lexical entries
+that the student writes for a word the file leaves undefined are not offered
+yet. `tools/lambda-calculator/compat.mjs <dir>` reports how the program's
+public files fare; `test/lambda-calculator.mjs` holds the checks.
+

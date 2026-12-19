@@ -134,7 +134,7 @@ scripts/capture-walkthroughs.mjs); `/about/` = citation page; `/_/` = PB
 admin. Worksheets are shared through unlock codes or `.compose.json` files
 only. Instructor content lives in the `versions` collection (bundle JSON),
 validated on save by the real engine running inside PB's goja VM. Deploys:
-push to `main` → GitHub Actions runs all eight test suites → SSH →
+push to `main` → GitHub Actions runs all nine test suites → SSH →
 `deploy/deploy.sh` (pull, build, restart). PB data lives in
 `/srv/compose-data`, never touched by deploys; nightly PB zips + Hetzner
 Backups (restore drill passed 2026-07-11, `deploy/restore-drill.sh`). See
@@ -197,6 +197,32 @@ in the Claude project as `claude/aps-idiom-design.md`.
   (`SL_PALETTE_GROUPS`), the Rules tab (`modals.jsx`), Entering symbols
   (`app.jsx`) and speech (`speech.js`) follow the book. Not yet: raising in
   the book's form, categories in place of types on the badges.
+
+## Lambda Calculator files
+
+COMPOSE opens the plain-text exercise files of the Lambda Calculator (S91):
+`parseFile` hands anything that is not JSON to `parseDSL`, which returns a set
+with `syntax: 'lc'`. `compose/FORMAT.md` § Lambda Calculator files has the
+conventions.
+
+- The engine's Lambda Calculator reader (`engine.js`, "the Lambda Calculator
+  reader") runs only when `tryParse` is called with `{ syntax: 'lc' }`; every
+  other reading is unchanged. In `lcformat.js` and the views, read and print
+  through `parseIn(set, src)` and `printIn(set, term)`, so a student's answer
+  in such a worksheet is read the same way.
+- The tree conventions (`traceOf`, `treeIndexOf`, `isVacuous`, `indexTypes`,
+  `leafMeaning`) are shared by `solveTree` and `TreeView`, and fall back to the
+  default conventions for every other worksheet. A word defined more than once
+  keeps every entry in `set.lexAlts`; the student chooses one at the leaf.
+- Type and conversion exercises have their own views (`TypesView`,
+  `ConversionView` in `views.jsx`); the app shows the groups `isShownGroup`
+  admits (`app.jsx`). Worksheets in JSON still have tree exercises only.
+- `test/lambda-calculator.mjs` (in `npm test`) checks the reader, the file,
+  the trees and the two exercise checkers on fixtures written for it in
+  `test/fixtures/lambda-calculator/`. The program's own files are not in the
+  repository: `node tools/lambda-calculator/compat.mjs <dir>` measures a
+  checkout of github.com/nyusemantics/LambdaCalculatorPublic (its wiki holds
+  the files).
 
 ## Linglib cross-check
 
