@@ -1004,6 +1004,9 @@ ch6.1-fa | i-d3 | \mathit{near}(g, w)
 ch6.1-fa | i-d1 | \lnot \mathit{fight}(f)
 ch6.1-fa | i-d2 | \lnot \mathit{hobbit}(n)
 ch6.1-fa | i-d3 | \lnot \mathit{in}(n, w)
+ch6.1-fa | i-d1 | \mathit{brave}(\mathit{pi}) \land \mathit{hobbit}(\mathit{pi})
+ch6.1-fa | i-d2 | UNSOLVED
+ch6.1-fa | i-d3 | UNSOLVED
 ch6.2-quant | g0p0 | \forall x.\mathit{beautiful}(x)
 ch6.2-quant | g0p0 | F | % ============================================================
 ch6.2-quant | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
@@ -1043,6 +1046,8 @@ ch6.2-quant | g3p1 | \forall x.\mathit{hobbit}(x) \rightarrow \lnot \mathit{love
 ch6.2-quant | g3p2 | \exists x.\mathit{elf}(x) \land \lnot \mathit{trust}(x, n)
 ch6.2-quant | g3p3 | \lnot (\forall x.\mathit{hobbit}(x) \rightarrow \mathit{love}(x, g))
 ch6.2-quant | g3p4 | \lnot (\exists x.\mathit{elf}(x) \land \mathit{trust}(x, n))
+ch6.2-quant | i-d1 | \lambda x.\mathit{hobbit}(x) \land \mathit{sleep}(x)
+ch6.2-quant | i-d2 | UNSOLVED
 ch7.1-adj | i-d1 | \mathit{mischievous}(\mathit{pi}) \land \mathit{hobbit}(\mathit{pi})
 ch7.1-adj | i-d1 | F | % ============================================================
 ch7.1-adj | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com

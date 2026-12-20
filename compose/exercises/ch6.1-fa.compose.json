@@ -10,7 +10,8 @@
     "variables": {
       "e": "x y z",
       "et": "X Y Z P Q R F G H",
-      "t": "p q"
+      "t": "p q",
+      "<e,<e,t>>": "S T"
     }
   },
   "lexicon": [
@@ -279,6 +280,30 @@
         "not"
       ],
       "denotation": "LP.Lx.~P(x)"
+    },
+    {
+      "words": [
+        "proud"
+      ],
+      "denotation": "Ly.Lx.proud(x,y)"
+    },
+    {
+      "words": [
+        "of"
+      ],
+      "denotation": "Ly.Lx.of(x,y)"
+    },
+    {
+      "words": [
+        "'s"
+      ],
+      "denotation": "Ly.LS.Lx.S(y)(x)"
+    },
+    {
+      "words": [
+        "sword"
+      ],
+      "denotation": "Lx.sword(x)"
     }
   ],
   "rules": {
@@ -547,10 +572,56 @@
         }
       ],
       "id": "g5"
+    },
+    {
+      "title": "F. Type mismatches",
+      "instructions": "Each tree has a type mismatch: two sisters whose denotations are \"not of the right types for any composition rule to combine them\" (Coppock & Champollion, §7.2). Compose bottom-up with the rules of this worksheet until a node cannot be composed. The red X marks that node and completes the derivation. Find the node and the two types that clash.",
+      "items": [
+        {
+          "id": "d1",
+          "sentence": "Pippin is a brave hobbit.",
+          "composes": false,
+          "tree": "[.S [.DP Pippin ] [.VP [.V is ] [.NP [.D a ] [.NP [.AP brave ] [.NP hobbit ] ] ] ] ]",
+          "reading": {
+            "section": "type-mismatches"
+          },
+          "hints": [
+            "brave and hobbit are both ⟨e,t⟩. Coppock & Champollion ask the same of Alex is a Norwegian millionaire (§6.4, Exercise 10).",
+            "Neither ⟨e,t⟩ sister takes the other as its argument, so Function Application cannot combine them at NP. Predicate Modification (§7.2) combines two ⟨e,t⟩ sisters; the Adjectives & Predicate Modification worksheet has it."
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Bilbo is proud of Frodo.",
+          "composes": false,
+          "tree": "[.S [.DP Bilbo ] [.VP [.V is ] [.AP [.A proud ] [.PP [.P of ] [.DP Frodo ] ] ] ] ]",
+          "reading": {
+            "section": "type-mismatches"
+          },
+          "hints": [
+            "In this worksheet of has the type of with, ⟨e,⟨e,t⟩⟩: the assumption §6.4, Exercise 12 asks about. The PP of Frodo is then ⟨e,t⟩.",
+            "proud is ⟨e,⟨e,t⟩⟩ and expects an individual, and the PP is a predicate, so AP cannot be composed. The book's of is λx.x, of type ⟨e,e⟩ (§6.4), which leaves the PP of type e."
+          ]
+        },
+        {
+          "id": "d3",
+          "sentence": "Frodo's sword",
+          "composes": false,
+          "tree": "[.DP [.DPgen [.DP Frodo ] [.Poss 's ] ] [.NP sword ] ]",
+          "reading": {
+            "section": "type-mismatches"
+          },
+          "hints": [
+            "'s takes the possessor and then a relation of type ⟨e,⟨e,t⟩⟩, so a relational noun such as sister would compose by Function Application alone (chapter 6 appendix, Exercise 1).",
+            "sword is a sortal noun of type ⟨e,t⟩, and DPgen expects a relation. The book asks at which node Blake's car goes wrong (chapter 6 appendix, Exercise 2); here it is the top DP."
+          ]
+        }
+      ],
+      "id": "g6"
     }
   ],
   "reading": {
     "format": "latex",
-    "markdown": "# Chapter 6 · Function Application\n\nMeanings combine in one way: a function meets its argument. Each word\ntranslates into the typed lambda calculus, every node carries a type, and two\ncomposition rules do the rest.\n\n## 6.1 Function Application\n\nTwo basic types: `e` for individuals, `t` for truth values. A one-place\npredicate is `⟨e,t⟩`.\n\n**FA** (§6.1): a branching node whose daughters are of type `⟨a,b⟩` and `a`\ndenotes the result of applying the first to the second, type `b`. **NN**: a\nnode with a single daughter inherits that daughter's denotation.\n\nGroup A: an intransitive verb `⟨e,t⟩` meets a subject name `e` directly.\n\n## 6.2 Transitive and ditransitive verbs\n\nA transitive verb is `⟨e,⟨e,t⟩⟩` and takes its object first. The object\nsaturates the inner λ, the subject the outer one. A ditransitive verb is\n`⟨e,⟨e,⟨e,t⟩⟩⟩` and peels off three arguments in turn, innermost first.\n\nGroup B: *the ring* is treated as a single individual of type `e`; definite\ndescriptions arrive in §8.\n\n## 6.2.2 The copula and predication\n\n*is* and the article *a* are each `λX . X`, type `⟨⟨e,t⟩,⟨e,t⟩⟩`. They pass a\npredicate up the tree untouched, so the predicate applies to the subject.\n\nGroup C: a predicate adjective composes the same way.\n\n## 6.2.3 Prepositions\n\nA preposition is a relation between individuals, `⟨e,⟨e,t⟩⟩`, like a transitive\nverb. It combines with its complement to form a predicate, which the copula\nrelays to the subject.\n\nGroup D: the group B shape with the copula on top.\n\n## 6.3 Negation\n\nPredicate negation is `⟨⟨e,t⟩,⟨e,t⟩⟩`: `λP . λx . ¬P(x)`, the complement of the\npredicate it applies to.\n\nGroup E: *doesn't* negates a verb phrase; *not* after the copula negates a\npredicate nominal or a PP.\n"
+    "markdown": "# Chapter 6 · Function Application\n\nMeanings combine in one way: a function meets its argument. Each word\ntranslates into the typed lambda calculus, every node carries a type, and two\ncomposition rules do the rest.\n\n## 6.1 Function Application\n\nTwo basic types: `e` for individuals, `t` for truth values. A one-place\npredicate is `⟨e,t⟩`.\n\n**FA** (§6.1): a branching node whose daughters are of type `⟨a,b⟩` and `a`\ndenotes the result of applying the first to the second, type `b`. **NN**: a\nnode with a single daughter inherits that daughter's denotation.\n\nGroup A: an intransitive verb `⟨e,t⟩` meets a subject name `e` directly.\n\n## 6.2 Transitive and ditransitive verbs\n\nA transitive verb is `⟨e,⟨e,t⟩⟩` and takes its object first. The object\nsaturates the inner λ, the subject the outer one. A ditransitive verb is\n`⟨e,⟨e,⟨e,t⟩⟩⟩` and peels off three arguments in turn, innermost first.\n\nGroup B: *the ring* is treated as a single individual of type `e`; definite\ndescriptions arrive in §8.\n\n## 6.2.2 The copula and predication\n\n*is* and the article *a* are each `λX . X`, type `⟨⟨e,t⟩,⟨e,t⟩⟩`. They pass a\npredicate up the tree untouched, so the predicate applies to the subject.\n\nGroup C: a predicate adjective composes the same way.\n\n## 6.2.3 Prepositions\n\nA preposition is a relation between individuals, `⟨e,⟨e,t⟩⟩`, like a transitive\nverb. It combines with its complement to form a predicate, which the copula\nrelays to the subject.\n\nGroup D: the group B shape with the copula on top.\n\n## 6.3 Negation\n\nPredicate negation is `⟨⟨e,t⟩,⟨e,t⟩⟩`: `λP . λx . ¬P(x)`, the complement of the\npredicate it applies to.\n\nGroup E: *doesn't* negates a verb phrase; *not* after the copula negates a\npredicate nominal or a PP.\n\n## Type mismatches\n\nA type mismatch is a node whose daughters are \"not of the right types for any\ncomposition rule to combine them\" (§7.2). Section and exercise numbers in this\nsection follow the draft of 2 September 2026. With Function Application alone,\ntwo `⟨e,t⟩` sisters are one (§6.4, Exercise 10), and so is a relation meeting a\npredicate: *proud* with an *of* typed like *with* (§6.4, Exercise 12), and a\nrelational *'s* with a sortal noun (chapter 6 appendix, Exercise 2).\n\nGroup F: compose bottom-up. The red X marks the node where composition stops and\ncompletes the derivation; the entry for *of* here is the one Exercise 12 asks\nabout, and the book's own *of* is `λx . x`, type `⟨e,e⟩`.\n"
   }
 }

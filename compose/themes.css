@@ -229,6 +229,9 @@ button, input, select, textarea { font-family: inherit; font-weight: inherit; }
 .stage { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .prob-head { padding: 22px 36px 6px; flex-shrink: 0; }
 .prob-eyebrow { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-ink); font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* S97: a derivation designed not to compose says so, with its instructions */
+.prob-eyebrow.eb-mismatch { color: var(--bad); }
+.prob-sent-text.mismatch-note { display: block; color: var(--ink); font-size: 14px; line-height: 1.5; margin: 4px 0 8px; max-width: 62ch; }
 .ref-link { font-size: 12px; letter-spacing: 0; text-transform: none; font-weight: 600; color: var(--muted); text-decoration: none; padding: 3px 9px; border: var(--bw) solid var(--line); border-radius: 999px; transition: color .15s, border-color .15s, background .15s; white-space: nowrap; cursor: pointer; font-family: inherit; }
 .ref-link:hover { color: var(--accent-ink); border-color: var(--accent); background: var(--accent-soft); }
 .prob-title { font-size: 27px; font-weight: 600; letter-spacing: -0.015em; margin: 6px 0 0; }

@@ -453,6 +453,23 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   }, [root, set, allowSig]);
   const failSet = React.useMemo(() => new Set(reachInfo ? reachInfo.failures : []), [reachInfo]);
   const stuckHere = (node) => failSet.has(node.id) && !getMeaning(node) && realChildren(node).length > 0 && realChildren(node).every((c) => getMeaning(c));
+  // S97: the solver tries every rule, whatever the worksheet allows. Where the
+  // worksheet's rules stop (the X), the worked solution keeps no meaning at
+  // that node or above it, so Show answer and the LaTeX copy stop there too.
+  const shownSolution = React.useMemo(() => {
+    if (!failSet.size) return solution;
+    const blocked = new Set();
+    for (const id of failSet) { let p = id; while (p) { blocked.add(p); p = parentMap[p]; } }
+    const out = {};
+    for (const id in solution) if (!blocked.has(id)) out[id] = solution[id];
+    return out;
+  }, [solution, failSet, parentMap]);
+  // S97: a structure designed not to compose is a type mismatch, and says so
+  const mismatchGroup = problem && problem.composes === false && set && set.groups
+    ? set.groups.find((g) => g.problems && g.problems.indexOf(problem) > -1) : null;
+  const mismatchNote = problem && problem.composes === false
+    ? ((mismatchGroup && mismatchGroup.directions) || 'This tree has a type mismatch. Compose it as far as the rules allow, and find the node where they stop.')
+    : '';
 
   // which node IDs are under a resolved ancestor (for collapseResolved)
   const collapsedSet = React.useMemo(() => {
@@ -811,7 +828,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   useEffect(() => { setHintStage(0); setLatexCopied(false); }, [problem]);
   function copyLaTeX() {
     try {
-      const tex = window.LCFormat.derivationToLaTeX(root, solution, { sentence: problem.gloss || '' });
+      const tex = window.LCFormat.derivationToLaTeX(root, shownSolution, { sentence: problem.gloss || '' });
       navigator.clipboard.writeText(tex).then(() => { setLatexCopied(true); setTimeout(() => setLatexCopied(false), 1800); });
     } catch (err) { window.alert('LaTeX export failed: ' + (err && err.message)); }
   }
@@ -908,7 +925,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   // Teacher answer key: fill every node with its pre-solved meaning.
   function revealSolution() {
     const all = {};
-    for (const id in solution) { if (solution[id]) all[id] = solution[id]; }
+    for (const id in shownSolution) { if (shownSolution[id]) all[id] = shownSolution[id]; }
     effectiveSetMeanings(all);
     setSelected(null); setFb(null);
     if (hasScopes) setScopeFb(null); else setSingleFb(null);
@@ -1275,8 +1292,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   return (
     <div className={'stage' + (phone ? ' phone-stage' : '') + (focusMode ? ' focus-mode' : '') + (stuckNode ? ' stage-no-compose' : '')}>
       <div className="prob-head">
-        <div className="prob-eyebrow">
-          <span>Derivation</span>
+        <div className={'prob-eyebrow' + (mismatchNote ? ' eb-mismatch' : '')}>
+          <span>{mismatchNote ? 'Type mismatch' : 'Derivation'}</span>
         </div>
         <div className={'prob-head-row' + (focusMode && shortScreen ? ' ph-folded' : '')}>
           <h2 className="prob-title">{sentence ? <>"{sentence}"</> : <span className="q">Compute the meaning</span>}</h2>
@@ -1293,7 +1310,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             if (onResetExercise) onResetExercise(); else onSetMeanings({});
             setSelected(null); setFb(null); setFocusId(null);
           }}>↺ Reset</button>
-          {(teacherMode || (allDone && !LC_ASSESSMENT)) && solution[root.id] && (
+          {(teacherMode || (allDone && !LC_ASSESSMENT)) && shownSolution[root.id] && (
             <button className="btn-ghost latex-btn" title="Copy this derivation as LaTeX (forest) — paste into a handout or paper" onClick={copyLaTeX}>{latexCopied ? '✓ Copied' : '⎘ Copy LaTeX'}</button>
           )}
           {hintList && (
@@ -1328,6 +1345,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             );
           })()}
         </div>
+        {mismatchNote && <p className="prob-sent-text mismatch-note">{mismatchNote}</p>}
         {hintList && hintStage > 0 && (
           <div className="hint-list">
             {hintList.slice(0, Math.min(hintStage, hintList.length)).map((h, i) => (

@@ -281,6 +281,19 @@
         "No"
       ],
       "denotation": "LX.LY.~Ex[X(x) & Y(x)]"
+    },
+    {
+      "words": [
+        "likes",
+        "like"
+      ],
+      "denotation": "Ly.Lx.like(x,y)"
+    },
+    {
+      "words": [
+        "somebody"
+      ],
+      "denotation": "LP.Ex[P(x)]"
     }
   ],
   "rules": {
@@ -431,10 +444,43 @@
           }
         }
       ]
+    },
+    {
+      "title": "E. Type mismatches",
+      "instructions": "Each tree has a type mismatch: two sisters whose denotations are \"not of the right types for any composition rule to combine them\" (Coppock & Champollion, §7.2). Compose bottom-up with the rules of this worksheet until a node cannot be composed. The red X marks that node and completes the derivation. Find the node and the two types that clash.",
+      "items": [
+        {
+          "id": "d1",
+          "sentence": "A hobbit sleeps.",
+          "composes": false,
+          "tree": "[.S [.DP [.D a ] [.NP hobbit ] ] [.VP sleeps ] ]",
+          "reading": {
+            "section": "type-mismatches"
+          },
+          "hints": [
+            "Here a is the predicative article λX.X of the copula items, so the subject DP is ⟨e,t⟩, like the VP. The book's case is A singer smiled (§6.6.2; §6.4, Exercise 9).",
+            "Neither ⟨e,t⟩ sister takes the other as its argument. Coppock & Champollion's way out is a quantificational a, like some in this worksheet (§6.6.2). Predicate Modification, from chapter 7, would combine the two but gives the wrong meaning."
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Sam likes somebody.",
+          "composes": false,
+          "tree": "[.S [.DP Sam ] [.VP [.V likes ] [.DP somebody ] ] ]",
+          "reading": {
+            "section": "type-mismatches"
+          },
+          "hints": [
+            "likes is ⟨e,⟨e,t⟩⟩ and somebody is ⟨⟨e,t⟩,t⟩. The sentence is the book's own example (§6.6.4).",
+            "The verb expects an individual and the quantifier a predicate, so neither takes the other: the Problem of Quantifiers in Object Position (§6.6.4). RAISE-O and Quantifier Raising solve it, in the worksheets on object type-shifting and on quantifiers in object position."
+          ]
+        }
+      ],
+      "id": "g5"
     }
   ],
   "reading": {
     "format": "latex",
-    "markdown": "# Chapter 6 · Quantifiers\n\nA name denotes an individual, type `e`. No single individual is *everyone*, so\nquantifiers live one type up, as functions over predicates.\n\n## 6.4 Generalised quantifiers\n\nA quantifier is a property of properties, type `⟨⟨e,t⟩,t⟩`: it takes a\nverb-phrase meaning `⟨e,t⟩` and returns a truth value. *everything* ↝\n`λP . ∀x[P(x)]`, *something* ↝ `λP . ∃x[P(x)]`, *nothing* ↝ `λP . ¬∃x[P(x)]`.\n\nGroup A: these are complete quantifiers, so each applies to the predicate\ndirectly by FA.\n\n## 6.4.2 Quantificational determiners\n\nA determiner builds a quantifier out of a noun, type `⟨⟨e,t⟩,⟨⟨e,t⟩,t⟩⟩`,\ntaking the restrictor noun first and the scope predicate second: *every* ↝\n`λX . λY . ∀x[X(x) → Y(x)]`, *some* ↝ `λX . λY . ∃x[X(x) ∧ Y(x)]`, *no* ↝\n`λX . λY . ¬∃x[X(x) ∧ Y(x)]`. *every* joins restrictor to scope with →, *some*\nand *no* with ∧. The restrictor-scope split is the core of generalised\nquantifier theory: a determiner relates two sets.\n\nGroup B: the determiner combines with the noun to give a `⟨⟨e,t⟩,t⟩`\nquantifier, which then takes the VP.\n\nGroup C: the same recipe with a transitive verb and with a predicate nominal.\nOnly the consumed VP changes.\n\n## 6.6 Negation and scope ambiguity\n\nA quantifier and negation can stand in either scope relation. Sentential\nnegation sits above the clause and gives `¬∀`; VP negation sits inside it and\ngives `∀¬`. A scope ambiguity is one string with two logical forms.\n\nGroup D: COMPOSE supplies a separate tree per reading, so derive the one the\nitem names.\n"
+    "markdown": "# Chapter 6 · Quantifiers\n\nA name denotes an individual, type `e`. No single individual is *everyone*, so\nquantifiers live one type up, as functions over predicates.\n\n## 6.4 Generalised quantifiers\n\nA quantifier is a property of properties, type `⟨⟨e,t⟩,t⟩`: it takes a\nverb-phrase meaning `⟨e,t⟩` and returns a truth value. *everything* ↝\n`λP . ∀x[P(x)]`, *something* ↝ `λP . ∃x[P(x)]`, *nothing* ↝ `λP . ¬∃x[P(x)]`.\n\nGroup A: these are complete quantifiers, so each applies to the predicate\ndirectly by FA.\n\n## 6.4.2 Quantificational determiners\n\nA determiner builds a quantifier out of a noun, type `⟨⟨e,t⟩,⟨⟨e,t⟩,t⟩⟩`,\ntaking the restrictor noun first and the scope predicate second: *every* ↝\n`λX . λY . ∀x[X(x) → Y(x)]`, *some* ↝ `λX . λY . ∃x[X(x) ∧ Y(x)]`, *no* ↝\n`λX . λY . ¬∃x[X(x) ∧ Y(x)]`. *every* joins restrictor to scope with →, *some*\nand *no* with ∧. The restrictor-scope split is the core of generalised\nquantifier theory: a determiner relates two sets.\n\nGroup B: the determiner combines with the noun to give a `⟨⟨e,t⟩,t⟩`\nquantifier, which then takes the VP.\n\nGroup C: the same recipe with a transitive verb and with a predicate nominal.\nOnly the consumed VP changes.\n\n## 6.6 Negation and scope ambiguity\n\nA quantifier and negation can stand in either scope relation. Sentential\nnegation sits above the clause and gives `¬∀`; VP negation sits inside it and\ngives `∀¬`. A scope ambiguity is one string with two logical forms.\n\nGroup D: COMPOSE supplies a separate tree per reading, so derive the one the\nitem names.\n\n## Type mismatches\n\nA type mismatch is a node whose daughters are \"not of the right types for any\ncomposition rule to combine them\" (§7.2). Section numbers in this section follow\nthe draft of 2 September 2026. The predicative *a* leaves a subject of type\n`⟨e,t⟩` beside a VP of type `⟨e,t⟩` (§6.6.2), and a quantifier in object\nposition meets a transitive verb that expects an individual, the Problem of\nQuantifiers in Object Position (§6.6.4).\n\nGroup E: compose bottom-up. The red X marks the node where composition stops and\ncompletes the derivation.\n"
   }
 }

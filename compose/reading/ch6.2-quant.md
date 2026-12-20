@@ -35,3 +35,15 @@ gives `∀¬`. A scope ambiguity is one string with two logical forms.
 
 Group D: COMPOSE supplies a separate tree per reading, so derive the one the
 item names.
+
+## Type mismatches
+
+A type mismatch is a node whose daughters are "not of the right types for any
+composition rule to combine them" (§7.2). Section numbers in this section follow
+the draft of 2 September 2026. The predicative *a* leaves a subject of type
+`⟨e,t⟩` beside a VP of type `⟨e,t⟩` (§6.6.2), and a quantifier in object
+position meets a transitive verb that expects an individual, the Problem of
+Quantifiers in Object Position (§6.6.4).
+
+Group E: compose bottom-up. The red X marks the node where composition stops and
+completes the derivation.

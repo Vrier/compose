@@ -243,6 +243,9 @@ button, input, select, textarea { font-family: inherit; font-weight: inherit; }
 .stage { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .prob-head { padding: 22px 36px 6px; flex-shrink: 0; }
 .prob-eyebrow { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-ink); font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* S97: a derivation designed not to compose says so, with its instructions */
+.prob-eyebrow.eb-mismatch { color: var(--bad); }
+.prob-sent-text.mismatch-note { display: block; color: var(--ink); font-size: 14px; line-height: 1.5; margin: 4px 0 8px; max-width: 62ch; }
 .ref-link { font-size: 12px; letter-spacing: 0; text-transform: none; font-weight: 600; color: var(--muted); text-decoration: none; padding: 3px 9px; border: var(--bw) solid var(--line); border-radius: 999px; transition: color .15s, border-color .15s, background .15s; white-space: nowrap; cursor: pointer; font-family: inherit; }
 .ref-link:hover { color: var(--accent-ink); border-color: var(--accent); background: var(--accent-soft); }
 .prob-title { font-size: 27px; font-weight: 600; letter-spacing: -0.015em; margin: 6px 0 0; }
@@ -9305,6 +9308,22 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   }, [root, set, allowSig]);
   const failSet = React.useMemo(() => new Set(reachInfo ? reachInfo.failures : []), [reachInfo]);
   const stuckHere = (node) => failSet.has(node.id) && !getMeaning(node) && realChildren(node).length > 0 && realChildren(node).every((c) => getMeaning(c));
+  const shownSolution = React.useMemo(() => {
+    if (!failSet.size) return solution;
+    const blocked = /* @__PURE__ */ new Set();
+    for (const id of failSet) {
+      let p = id;
+      while (p) {
+        blocked.add(p);
+        p = parentMap[p];
+      }
+    }
+    const out = {};
+    for (const id in solution) if (!blocked.has(id)) out[id] = solution[id];
+    return out;
+  }, [solution, failSet, parentMap]);
+  const mismatchGroup = problem && problem.composes === false && set && set.groups ? set.groups.find((g) => g.problems && g.problems.indexOf(problem) > -1) : null;
+  const mismatchNote = problem && problem.composes === false ? mismatchGroup && mismatchGroup.directions || "This tree has a type mismatch. Compose it as far as the rules allow, and find the node where they stop." : "";
   const collapsedSet = React.useMemo(() => {
     if (!allow.collapseResolved) return /* @__PURE__ */ new Set();
     const resolvedParents = new Set(layout.nodes.filter(({ node }) => node.children && node.children.length > 0 && !!getMeaning(node)).map(({ node }) => node.id));
@@ -9695,7 +9714,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   }, [problem]);
   function copyLaTeX() {
     try {
-      const tex = window.LCFormat.derivationToLaTeX(root, solution, { sentence: problem.gloss || "" });
+      const tex = window.LCFormat.derivationToLaTeX(root, shownSolution, { sentence: problem.gloss || "" });
       navigator.clipboard.writeText(tex).then(() => {
         setLatexCopied(true);
         setTimeout(() => setLatexCopied(false), 1800);
@@ -9796,8 +9815,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   }
   function revealSolution() {
     const all = {};
-    for (const id in solution) {
-      if (solution[id]) all[id] = solution[id];
+    for (const id in shownSolution) {
+      if (shownSolution[id]) all[id] = shownSolution[id];
     }
     effectiveSetMeanings(all);
     setSelected(null);
@@ -10194,7 +10213,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   ]);
   const availCount = layout.nodes.filter(({ node }) => isAvailable(node)).length;
   const sentence = problem.gloss || treeGloss(root);
-  return /* @__PURE__ */ React.createElement("div", { className: "stage" + (phone ? " phone-stage" : "") + (focusMode ? " focus-mode" : "") + (stuckNode ? " stage-no-compose" : "") }, /* @__PURE__ */ React.createElement("div", { className: "prob-head" }, /* @__PURE__ */ React.createElement("div", { className: "prob-eyebrow" }, /* @__PURE__ */ React.createElement("span", null, "Derivation")), /* @__PURE__ */ React.createElement("div", { className: "prob-head-row" + (focusMode && shortScreen ? " ph-folded" : "") }, /* @__PURE__ */ React.createElement("h2", { className: "prob-title" }, sentence ? /* @__PURE__ */ React.createElement(React.Fragment, null, '"', sentence, '"') : /* @__PURE__ */ React.createElement("span", { className: "q" }, "Compute the meaning")), (() => {
+  return /* @__PURE__ */ React.createElement("div", { className: "stage" + (phone ? " phone-stage" : "") + (focusMode ? " focus-mode" : "") + (stuckNode ? " stage-no-compose" : "") }, /* @__PURE__ */ React.createElement("div", { className: "prob-head" }, /* @__PURE__ */ React.createElement("div", { className: "prob-eyebrow" + (mismatchNote ? " eb-mismatch" : "") }, /* @__PURE__ */ React.createElement("span", null, mismatchNote ? "Type mismatch" : "Derivation")), /* @__PURE__ */ React.createElement("div", { className: "prob-head-row" + (focusMode && shortScreen ? " ph-folded" : "") }, /* @__PURE__ */ React.createElement("h2", { className: "prob-title" }, sentence ? /* @__PURE__ */ React.createElement(React.Fragment, null, '"', sentence, '"') : /* @__PURE__ */ React.createElement("span", { className: "q" }, "Compute the meaning")), (() => {
     const headActions = /* @__PURE__ */ React.createElement(React.Fragment, null, problem.targets && problem.targets.length >= 1 && !LC_ASSESSMENT && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost tc-toggle" + (showTC ? " on" : ""), title: showTC ? "Hide target truth conditions" : "Show target truth conditions", onClick: () => setShowTC((v) => !v) }, "\u{1F441} Truth conditions"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost reset-deriv-btn", title: "Reset this derivation", onClick: () => {
       if (hasScopes) {
         setScopeFb(null);
@@ -10206,7 +10225,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       setSelected(null);
       setFb(null);
       setFocusId(null);
-    } }, "\u21BA Reset"), (teacherMode || allDone && !LC_ASSESSMENT) && solution[root.id] && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost latex-btn", title: "Copy this derivation as LaTeX (forest) \u2014 paste into a handout or paper", onClick: copyLaTeX }, latexCopied ? "\u2713 Copied" : "\u2398 Copy LaTeX"), hintList && /* @__PURE__ */ React.createElement(
+    } }, "\u21BA Reset"), (teacherMode || allDone && !LC_ASSESSMENT) && shownSolution[root.id] && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost latex-btn", title: "Copy this derivation as LaTeX (forest) \u2014 paste into a handout or paper", onClick: copyLaTeX }, latexCopied ? "\u2713 Copied" : "\u2398 Copy LaTeX"), hintList && /* @__PURE__ */ React.createElement(
       "button",
       {
         className: "btn-ghost hint-btn",
@@ -10230,7 +10249,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     return /* @__PURE__ */ React.createElement("details", { className: "ph-more", onClick: (e) => {
       if (e.target.closest && e.target.closest(".ph-more-menu button")) e.currentTarget.removeAttribute("open");
     } }, /* @__PURE__ */ React.createElement("summary", { className: "btn-ghost ph-more-btn", "aria-label": "More: truth conditions, reset, hints" }, "\u22EF"), /* @__PURE__ */ React.createElement("div", { className: "ph-more-menu" }, headActions));
-  })()), hintList && hintStage > 0 && /* @__PURE__ */ React.createElement("div", { className: "hint-list" }, hintList.slice(0, Math.min(hintStage, hintList.length)).map((h, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "feedback info hint-item" }, /* @__PURE__ */ React.createElement("span", { className: "fi" }, "\u{1F4A1}"), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("b", null, "Hint ", i + 1, "."), " ", h)))), /* @__PURE__ */ React.createElement("div", { className: "prob-instr" }, problem.instructions && /* @__PURE__ */ React.createElement("span", { className: "prob-sent-text" }, problem.instructions), hasScopes ? /* @__PURE__ */ React.createElement("div", { className: "scope-targets" }, problem.targets.map((t, i) => {
+  })()), mismatchNote && /* @__PURE__ */ React.createElement("p", { className: "prob-sent-text mismatch-note" }, mismatchNote), hintList && hintStage > 0 && /* @__PURE__ */ React.createElement("div", { className: "hint-list" }, hintList.slice(0, Math.min(hintStage, hintList.length)).map((h, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "feedback info hint-item" }, /* @__PURE__ */ React.createElement("span", { className: "fi" }, "\u{1F4A1}"), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("b", null, "Hint ", i + 1, "."), " ", h)))), /* @__PURE__ */ React.createElement("div", { className: "prob-instr" }, problem.instructions && /* @__PURE__ */ React.createElement("span", { className: "prob-sent-text" }, problem.instructions), hasScopes ? /* @__PURE__ */ React.createElement("div", { className: "scope-targets" }, problem.targets.map((t, i) => {
     const done = completedTargets.has(i);
     const active = activeTargetIdx === i;
     const { label, sublabel, formula } = parseScopeTarget(t);

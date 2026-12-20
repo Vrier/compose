@@ -46,3 +46,16 @@ predicate it applies to.
 
 Group E: *doesn't* negates a verb phrase; *not* after the copula negates a
 predicate nominal or a PP.
+
+## Type mismatches
+
+A type mismatch is a node whose daughters are "not of the right types for any
+composition rule to combine them" (§7.2). Section and exercise numbers in this
+section follow the draft of 2 September 2026. With Function Application alone,
+two `⟨e,t⟩` sisters are one (§6.4, Exercise 10), and so is a relation meeting a
+predicate: *proud* with an *of* typed like *with* (§6.4, Exercise 12), and a
+relational *'s* with a sortal noun (chapter 6 appendix, Exercise 2).
+
+Group F: compose bottom-up. The red X marks the node where composition stops and
+completes the derivation; the entry for *of* here is the one Exercise 12 asks
+about, and the book's own *of* is `λx . x`, type `⟨e,e⟩`.

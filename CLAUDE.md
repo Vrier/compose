@@ -239,7 +239,11 @@ lists mark it red; the editor checks the `composes: false` mark against it.
 `test/no-composition.mjs` (in `npm test`) requires every library tree to
 compose under its worksheet's own rules unless marked `composes: false`, and
 tests the search. Keep it green: a false X tells a student that a correct
-derivation fails.
+derivation fails. A derivation marked `composes: false` is headed "Type
+mismatch" with its group's instructions under the title, and the worked
+solution stops at the X (S97, `shownSolution` in `TreeView`: `solveTree` tries
+every rule whatever the worksheet allows). The C&C chapter 6 worksheets carry
+such groups from the book's own cases: ch6.1-fa group F, ch6.2-quant group E.
 
 ## Linglib cross-check
 
