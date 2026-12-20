@@ -14,8 +14,9 @@ and branches its render:
 - **> 760px** (or `…=== 'desktop'`) → desktop 3-column chrome
 - empty string / unset → automatic, based on `window.innerWidth`
 
-The override is set from the **Display** section (desktop sidebar and the
-phone Menu tab, `Layout` segment). `setForceLayout()` in `mobile.jsx`
+The override is set by the `Layout` segment of the settings (Automatic,
+Phone, Desktop; S98), the one settings body `renderSettingsBody` in `app.jsx`,
+shown by the cog's pop-up and, on a phone, by Menu → Settings in a sheet. `setForceLayout()` in `mobile.jsx`
 writes the key and dispatches a `resize` so the hook re-evaluates in-tab.
 
 ## Mobile UI pieces (all in `mobile.jsx` + `app.jsx`)
@@ -44,9 +45,10 @@ writes the key and dispatches a `resize` so the hook re-evaluates in-tab.
   both expandable IN PLACE via `mbExpanded`, versions with an inline ⌗ share
   and an ✎ editor row / Your progress / ⊕ Unlock / Unlocked with ✕ remove
   split-rows / instructor Full-library rows with ⌗) → Continue (two-line
-  desktop-style recents) → Author (editor, scratchpad, 📝 Notes, import) →
-  Assign & share → Display (toggles + save/restore progress + ⧉ Export PNG,
-  which returns to Derive before exporting) → Guide & help → Account.
+  desktop-style recents) → Author (editor, scratchpad, ¶ Reading editor,
+  import) → Assign & share → Settings (one row; the settings body in a sheet,
+  S98) → Progress & files (save/restore progress + ⧉ Export PNG, which returns
+  to Derive before exporting) → Guide & help (Student help first) → Account.
 - **Focus view** (S92, redrawn S94; `TreeView` with `phone`, drawn by
   `FocusStage` and `TreeMap` in `mobile.jsx`) — the Derive tab shows one node
   and its daughters as a piece of the tree, with the tree's own classes

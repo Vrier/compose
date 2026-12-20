@@ -1277,8 +1277,8 @@ function App() {
   // the centre column with a breadcrumb, back button and an
   // "open standalone" affordance.
   const DOC_PAGES = [
-    { path: '/guide/', title: 'Instructor guide', glyph: '\u25c6', hay: 'guide instructor hosting authoring' },
     { path: '/help/', title: 'Student help', glyph: '?', hay: 'help student rules symbols grading' },
+    { path: '/guide/', title: 'Instructor guide', glyph: '\u25c6', hay: 'guide instructor hosting authoring' },
     { path: '/help/guides/', title: 'Worked walkthroughs', glyph: '\u25b7', hay: 'help videos walkthrough derivation guides' },
     { path: '/files/', title: 'Downloads & site map', glyph: '\u2913', hay: 'files downloads site map worksheets json' },
     { path: '/about/', title: 'About & how to cite', glyph: '\u00a7', hay: 'about cite citation credits accounts' },
@@ -2366,7 +2366,7 @@ function App() {
     const paperKeys = composePapersKeySet();
     const cols = [];
     const loose = LIB.filter((l) => !l.user && !l.classSlug && !l.ownSlug && !paperKeys.has(l.key) && !CH.some((ch) => inCh(l, ch)));
-    if (loose.length) cols.push({ id: '__loose', label: (ASSIGNMENT && ASSIGNMENT.title) || 'Worksheets', items: loose });
+    if (loose.length) cols.push({ id: '__loose', label: (ASSIGNMENT && ASSIGNMENT.title) || 'Other worksheets', items: loose });
     CH.forEach((ch) => {
       const items = LIB.filter((l) => !l.user && !paperKeys.has(l.key) && inCh(l, ch));
       if (items.length) cols.push({ id: ch.prefix, label: ch.title, items, family: ch.family || null });
@@ -2520,6 +2520,9 @@ function App() {
                     const FAMS = { cc: 'Coppock & Champollion', hk: 'Heim & Kratzer', aps: 'Altshuler, Parsons & Schwarzschild' };
                     const activeFam = activeCol ? activeCol.family : null;
                     const out = []; const seenFam = {};
+                    // S98: a lone loose collection lists its worksheets directly,
+                    // without a second "Worksheets" header under Worksheets
+                    if (cols.length === 1 && cols[0].id === '__loose' && !(ASSIGNMENT && ASSIGNMENT.title)) return cols[0].items.map((l) => renderWsRow(l));
                     cols.forEach((c) => {
                       if (!c.family) { out.push(renderColl(c)); return; }
                       if (seenFam[c.family]) return;
@@ -2694,8 +2697,8 @@ function App() {
                   <button type="button" className={'sb-row' + (page === 'editor' ? ' on' : '')} onClick={() => openEditorSurface()}><span className="sb-ico" aria-hidden="true">✎</span><span className="sb-row-label">Worksheet editor</span><span className="sb-row-note">page</span></button>
                   <button type="button" className={'sb-row' + (page === 'scratch' ? ' on' : '')}
                     aria-current={page === 'scratch' ? 'true' : undefined}
-                    onClick={() => openScratchpad()}><span className="sb-ico" aria-hidden="true">♪</span><span className="sb-row-label">Scratchpad</span><span className="sb-row-note">free</span></button>
-                  <button type="button" className="sb-row" onClick={() => setModal('reading')}><span className="sb-ico" aria-hidden="true">📝</span><span className="sb-row-label">Notes</span></button>
+                    onClick={() => openScratchpad()}><span className="sb-ico" aria-hidden="true">✐</span><span className="sb-row-label">Scratchpad</span><span className="sb-row-note">free</span></button>
+                  <button type="button" className="sb-row" onClick={() => setModal('reading')}><span className="sb-ico" aria-hidden="true">¶</span><span className="sb-row-label">Reading editor</span></button>
                   <button type="button" className="sb-row" onClick={() => { setLoadErr(null); if (fileInput.current) fileInput.current.click(); }}><span className="sb-ico" aria-hidden="true">↑</span><span className="sb-row-label">Import worksheet…</span></button>
                 </div>
               ))}
@@ -2962,8 +2965,35 @@ function App() {
       return next;
     });
   }
+  // S98: the one settings body, shown by the cog's pop-up and, on a phone, by
+  // the Menu's Settings row in a sheet. Layout names all three choices.
+  function renderSettingsBody() {
+    const lay = getForceLayout();
+    const layBtn = (val, label) => (
+      <button type="button" className={'seg-mini-btn' + (lay === val ? ' on' : '')} aria-pressed={lay === val} onClick={() => setForceLayout(val)}>{label}</button>
+    );
+    return (
+      <>
+        <div className="sp-kicker">Appearance</div>
+        {settingsSwitch('Dark mode', darkMode, () => setDarkMode((d) => !d), 'dark')}
+        {settingsSwitch('High contrast', highContrast, () => setHighContrast((v) => !v), 'contrast')}
+        <div className="settings-row sp-row">
+          <span className="settings-label" id="sp-layout">Layout</span>
+          <div className="seg-mini" role="group" aria-labelledby="sp-layout">
+            {layBtn(null, 'Automatic')}{layBtn('mobile', 'Phone')}{layBtn('desktop', 'Desktop')}
+          </div>
+        </div>
+        <div className="sp-kicker">Derivations</div>
+        {settingsSwitch('Highlight nodes ready to compose', highlightReady, () => setHighlightReady((v) => !v), 'hl')}
+        {settingsSwitch('Auto-resolve non-branching', autoNN, () => setAutoNN((v) => !v), 'nn')}
+        {settingsSwitch('Answer tiles', answerTiles, toggleAnswerTiles, 'tiles')}
+        {!isStudentBuild && settingsSwitch('Auto-apply composition rules', autoCompose, () => setAutoCompose((v) => !v), 'compose')}
+        {settingsSwitch('Collapse resolved subtrees', collapseResolved, () => setCollapseResolved((v) => !v), 'collapse')}
+        {!isStudentBuild && settingsSwitch('Teacher mode', teacherMode, toggleTeacherMode, 'teacher')}
+      </>
+    );
+  }
   function renderSettingsCog() {
-    const altLayout = isMobile ? 'desktop' : 'mobile';
     return (
       <span className="cog-wrap">
         <button type="button" ref={settingsBtnRef} className={'cog-btn' + (settingsOpen ? ' on' : '')}
@@ -2979,23 +3009,7 @@ function App() {
         {settingsOpen && (
           <div className="settings-pop" id="settings-pop" role="dialog" aria-label="Settings" ref={settingsPopRef}>
             <div className="sp-title">Settings</div>
-            <div className="sp-kicker">Appearance</div>
-            {settingsSwitch('Dark mode', darkMode, () => setDarkMode((d) => !d), 'dark')}
-            {settingsSwitch('High contrast', highContrast, () => setHighContrast((v) => !v), 'contrast')}
-            <div className="settings-row sp-row">
-              <span className="settings-label" id="sp-layout">Layout</span>
-              <div className="seg-mini" role="group" aria-labelledby="sp-layout">
-                <button type="button" className={'seg-mini-btn' + (getForceLayout() == null ? ' on' : '')} aria-pressed={getForceLayout() == null} onClick={() => setForceLayout(null)}>Auto</button>
-                <button type="button" className={'seg-mini-btn' + (getForceLayout() === altLayout ? ' on' : '')} aria-pressed={getForceLayout() === altLayout} onClick={() => setForceLayout(altLayout)}>{altLayout === 'mobile' ? 'Mobile' : 'Desktop'}</button>
-              </div>
-            </div>
-            <div className="sp-kicker">Derivations</div>
-            {settingsSwitch('Highlight nodes ready to compose', highlightReady, () => setHighlightReady((v) => !v), 'hl')}
-            {settingsSwitch('Auto-resolve non-branching', autoNN, () => setAutoNN((v) => !v), 'nn')}
-            {settingsSwitch('Answer tiles', answerTiles, toggleAnswerTiles, 'tiles')}
-            {!isStudentBuild && settingsSwitch('Auto-apply composition rules', autoCompose, () => setAutoCompose((v) => !v), 'compose')}
-            {settingsSwitch('Collapse resolved subtrees', collapseResolved, () => setCollapseResolved((v) => !v), 'collapse')}
-            {!isStudentBuild && settingsSwitch('Teacher mode', teacherMode, toggleTeacherMode, 'teacher')}
+            {renderSettingsBody()}
             {!isMobile && (
               <div className="sp-foot">
                 <button type="button" className="sp-link" onClick={() => { setSettingsOpen(false); setShortcutsOpen(true); }}>Keyboard shortcuts</button>
@@ -3118,7 +3132,7 @@ function App() {
     ];
     if (canAuthor) {
       rows.push({ glyph: '✎', label: 'Worksheet editor', kicker: '⌘E', hay: 'editor new worksheet author', act: () => openEditorSurface() });
-      rows.push({ glyph: '♪', label: 'Scratchpad', kicker: 'page', hay: 'scratchpad free composition', act: () => openScratchpad() });
+      rows.push({ glyph: '✐', label: 'Scratchpad', kicker: 'page', hay: 'scratchpad free composition', act: () => openScratchpad() });
     }
     if (tier === 'instructor') rows.push({ glyph: '◈', label: 'My versions', kicker: 'page', hay: 'dash versions hosting account', act: () => setPage('dash') });
     if (isFullBuild) {
@@ -3752,8 +3766,8 @@ function App() {
             <div>
               {mbKicker('✎', 'Author')}
               {mbRow('editor', '✎', 'Worksheet editor', null, () => openEditorSurface())}
-              {mbRow('scratch', '♪', 'Scratchpad', 'free', () => mbPush('scratch'))}
-              {mbRow('notes', '📝', 'Notes', null, () => { setSheet(null); setModal('reading'); })}
+              {mbRow('scratch', '✐', 'Scratchpad', 'free', () => mbPush('scratch'))}
+              {mbRow('notes', '¶', 'Reading editor', null, () => { setSheet(null); setModal('reading'); })}
               {mbRow('import', '↑', 'Import worksheet…', null, () => { setLoadErr(null); if (fileInput.current) fileInput.current.click(); })}
             </div>
           )}
@@ -3767,47 +3781,12 @@ function App() {
             </div>
           )}
 
-          {/* 5. Display -- the settings toggles + progress/export actions */}
-          {mbKicker('◐', 'Display')}
-          <div className="mb-settings">
-            {!isStudentBuild && (
-              <label className="settings-row">
-                <span className="settings-label">Teacher mode</span>
-                <button className={'beh-toggle' + (teacherMode ? ' on' : '')} role="switch" aria-checked={teacherMode} onClick={() => setTeacherMode((m) => { const next = !m; if (next) { const cur = allowedMap[allowKey] || exerciseDefaults; setAllowedMap((am) => ({ ...am, [allowKey]: Object.assign({}, cur, {}) })); } return next; })}><span className="beh-knob" /></button>
-              </label>
-            )}
-            <label className="settings-row">
-              <span className="settings-label">Dark mode</span>
-              <button className={'beh-toggle' + (darkMode ? ' on' : '')} role="switch" aria-checked={darkMode} onClick={() => setDarkMode((d) => !d)}><span className="beh-knob" /></button>
-            </label>
-            <label className="settings-row">
-              <span className="settings-label">High contrast</span>
-              <button className={'beh-toggle' + (highContrast ? ' on' : '')} role="switch" aria-checked={highContrast} onClick={() => setHighContrast((v) => !v)}><span className="beh-knob" /></button>
-            </label>
-            <label className="settings-row">
-              <span className="settings-label">Auto-resolve non-branching</span>
-              <button className={'beh-toggle' + (autoNN ? ' on' : '')} role="switch" aria-checked={autoNN} onClick={() => setAutoNN(v => !v)}><span className="beh-knob" /></button>
-            </label>
-            <label className="settings-row">
-              <span className="settings-label">Answer tiles</span>
-              <button className={'beh-toggle' + (answerTiles ? ' on' : '')} role="switch" aria-checked={answerTiles} onClick={toggleAnswerTiles}><span className="beh-knob" /></button>
-            </label>
-            <label className="settings-row">
-              <span className="settings-label">Highlight nodes ready to compose</span>
-              <button className={'beh-toggle' + (highlightReady ? ' on' : '')} role="switch" aria-checked={highlightReady} onClick={() => setHighlightReady(v => !v)}><span className="beh-knob" /></button>
-            </label>
-            <label className="settings-row">
-              <span className="settings-label">Collapse resolved subtrees</span>
-              <button className={'beh-toggle' + (collapseResolved ? ' on' : '')} role="switch" aria-checked={collapseResolved} onClick={() => setCollapseResolved(v => !v)}><span className="beh-knob" /></button>
-            </label>
-            <div className="settings-row settings-layout-row">
-              <span className="settings-label">Layout</span>
-              <div className="seg-mini">
-                <button className={'seg-mini-btn' + (getForceLayout() == null ? ' on' : '')} onClick={() => setForceLayout(null)}>Auto</button>
-                <button className={'seg-mini-btn' + (getForceLayout() === 'desktop' ? ' on' : '')} onClick={() => setForceLayout('desktop')}>Desktop</button>
-              </div>
-            </div>
-          </div>
+          {/* 5. Settings (S98): the cog's settings, in a sheet; one body for both */}
+          {mbKicker('◐', 'Settings')}
+          {mbRow('settings', '⚙', 'Appearance and derivations', null, () => setSheet('settings'))}
+
+          {/* 6. Progress and files */}
+          {mbKicker('⤓', 'Progress & files')}
           {mbRow('save-prog', '⤓', 'Save progress to a file', null, () => composeExportProgress())}
           {mbRow('restore-prog', '⤒', 'Restore progress from a file…', null, () => { if (progressFileInput.current) progressFileInput.current.click(); })}
           {/* S59: the Menu tab never mounts the stage, so exporting from
@@ -3820,7 +3799,7 @@ function App() {
             setTimeout(go, 50);
           }, { disabled: exporting })}
 
-          {/* 6. Guide & help */}
+          {/* 7. Guide & help */}
           {isFullBuild && (
             <div>
               {mbKicker('ⓘ', 'Guide & help')}
@@ -4068,6 +4047,11 @@ function App() {
       {isTablet && renderTabletDrawers()}
 
       {(isMobile || isTablet) && sheet === 'ws' && renderWsSheet()}
+      {(isMobile || isTablet) && sheet === 'settings' && (
+        <Sheet title="Settings" side="bottom" className="sheet-list mb-settings-sheet" onClose={() => setSheet(null)}>
+          <div className="settings-pop settings-in-sheet" role="group" aria-label="Settings">{renderSettingsBody()}</div>
+        </Sheet>
+      )}
 
       {ctxMenu && !isMobile && (
         <div className="ctx-overlay" onMouseDown={() => setCtxMenu(null)}
