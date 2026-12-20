@@ -20,8 +20,9 @@
                               variable, a name, a symbol, a bracket), the
                               second with character offsets { text, s, e }
      names(terms, E)          where the notation prints a name differently from
-                              the name the parser reads (hk prints the
-                              evaluation world w0 as w): printed → name
+                              the name the parser reads: printed → name (since
+                              S97 the hk notation reads its plain w back as the
+                              world w0, so that needs no entry here)
      model(term, E, names)    the formula as printed, its tokens, and the spans
                               a selection can take: every sub-term that prints
                               in one stretch, and every bracketed group that

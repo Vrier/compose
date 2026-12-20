@@ -228,6 +228,10 @@
     return toks;
   }
 
+  // S97: the H&K notation prints the evaluation world w0 as plain w (symHTML,
+  // toStr), so in that notation plain w is read back as w0. Bound worlds are
+  // w', w'' and keep their names.
+  const hkWorld = (name) => (_disp === 'hk' && name === 'w' ? 'w0' : name);
   // comparisons (one level) and the operators that bind tighter than them
   const CMP_OPS = ['=', '≠', '<', '>', '⊆', '≤', '≥', '⊊', '⊄', '⊇', '⊋', '⊅'];
   const TIGHT_OPS = ['⊕', '∩', '∪', '·'];
@@ -319,7 +323,7 @@
     function parseBinderChain() {
       const b = next(); // binder token
       if (!peek() || peek().k !== 'var') throw new ParseError('Expected variable after binder');
-      const vtok = next(); const v = vtok.v;
+      const vtok = next(); const v = hkWorld(vtok.v);
       // H&K partial function: λx : φ . ψ — a definedness condition after the colon
       let dom = null;
       if (b.v === 'λ' && peek() && peek().k === 'colon') { next(); dom = parseExpr(); }
@@ -367,7 +371,7 @@
         if (!_lc && (t.v === 'card' || t.v === '#') && toks[p + 1] && toks[p + 1].k === '(') {
           next(); next(); const inner = parseExpr(); expect(')'); return Card(inner);
         }
-        next(); const sym = Sym(t.v); if (t.ty) sym.ty = t.ty; return sym;
+        next(); const sym = Sym(hkWorld(t.v)); if (t.ty) sym.ty = t.ty; return sym;
       }
       throw new ParseError('Unexpected token');
     }

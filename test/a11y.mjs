@@ -285,7 +285,11 @@ E.withNotation('cc', () => {
 E.withNotation('hk', () => {
   const t = E.parse('loyal(w0, x)');
   const M = T.model(t, E, T.names(t, E));
-  eq('hk world piece', M.toks.map((x, i) => x.text + '=' + T.pieceAt(M, i).insert).join(' '), 'loyal=loyal() (=loyal(w0, x) w=w0 ,=loyal(w0, x) x=x )=loyal(w0, x)');
+  // S97: the H&K notation reads plain w back as the world w0, so a piece
+  // inserts what is shown
+  eq('hk world piece', M.toks.map((x, i) => x.text + '=' + T.pieceAt(M, i).insert).join(' '), 'loyal=loyal() (=loyal(w, x) w=w ,=loyal(w, x) x=x )=loyal(w, x)');
+  const back = E.tryParse(T.pieceAt(M, 1).insert, 'hk');
+  eq('hk world piece reads back as w0', back.ok && E.alphaEqual(back.ast, t), true);
 });
 // the aps notation: a binder brings its colon, the restrictor in brackets is a piece
 E.withNotation('aps', () => {
