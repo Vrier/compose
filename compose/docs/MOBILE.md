@@ -72,37 +72,50 @@ writes the key and dispatches a `resize` so the hook re-evaluates in-tab.
   Whole tree lasts for the derivation in hand. Below 760 px of height
   (`shortScreen`) the strip, stage and dock are tighter and the header's
   buttons fold into a ⋯ menu (`.ph-more`).
-- **Answer tiles** (S92, reworked S93, the pieces of the formula since S95;
-  `usePieces` in `mobile.jsx`, the piece model and editing in `tiles.js`). A
-  step that asks for a result (β-reduction, Predicate Modification, Predicate
-  Abstraction, an aps translation written out) makes the formula it starts
-  from selectable where the compose line shows it: the unreduced term, the two
-  sisters, the sentence to abstract over, the daughters. A tap or click selects
-  the piece under it (a binder with its dot, a predicate with its brackets, a
-  name, an operator, else the smallest stretch round the token); a tap on the
-  selection widens it to the sub-term or bracketed group around it, up to the
-  whole formula, and the next tap clears it; shift-click covers from the
-  selection to the click. The selection is dragged (pointer events, so touch
-  and mouse alike) to a place in the answer field, or put in at the cursor
-  with **↓ put in**. Nothing comes from the result: what it adds (the ∧ of
-  Predicate Modification, the new binder of Predicate Abstraction, the
-  brackets of an aps quantifier) is typed, so the symbol palette stays on a
-  phone too. The field stays an ordinary text field; **⇥ out** steps past the
-  next closing bracket and ⌫ deletes by pieces. On a touch screen the field
-  has `inputmode="none"` until **⌨** asks for the keyboard, and ◀ ▶ move the
-  cursor. Tokens without a space between them stay on one line
-  (`.pc-word`). The keyboard: one tab stop per formula, ← → Home End move,
-  Enter selects and widens, Escape clears a selection (and otherwise leaves the
-  step, as before). `LCTiles.model` finds where each sub-term prints by
-  printing the formula with the sub-term swapped for a placeholder;
-  `LCTiles.names` maps a name the notation prints differently (hk's `w0` as
-  `w`) back to the parser's. The **Answer tiles** setting (Display, both
-  settings panels, and **▦ Tiles** in the dock) is kept per device in
-  `localStorage['lc2-answer-tiles']`; unset, it is on for a phone and off
-  elsewhere. `test/a11y.mjs` section C checks every composition step in the
-  library: no piece brings anything the formulas lack, every sub-term piece
-  reads back as itself, and the result can be built from the pieces, ⇥ and
-  typing.
+- **Answer tiles** (S92, reworked S93, the pieces of the formula since S95,
+  the answer arranged in place since S96; `usePieces` and `PieceAnswer` in
+  `mobile.jsx`, the models and editing in `tiles.js`). A step that asks for a
+  result (β-reduction, Predicate Modification, Predicate Abstraction, an aps
+  translation written out) makes the formula it starts from selectable where
+  the compose line shows it: the unreduced term, the two sisters, the sentence
+  to abstract over, the daughters. A tap or click selects the piece under it (a
+  binder with its dot, a predicate with its brackets, a name, an operator, else
+  the smallest stretch round the token); a tap on the selection widens it to
+  the sub-term or bracketed group around it, up to the whole formula, and the
+  next tap clears it; shift-click covers from the selection to the click.
+  **The answer** is drawn as the formula is (`PieceAnswer`, `.pa-answer`), from
+  the text of the answer field, which stays in the page out of sight
+  (`.entry-row.pc-on > .entry`): the field is what the keyboard types into,
+  what the screen reader reads and what is checked, and the drawing shows its
+  cursor and selection. A piece of the formula is dragged to a place in the
+  answer (the nearest token edge, by the drawn tokens' `data-s`/`data-e`), put
+  in by a tap on its place, or put in at the cursor with **↓ put in**. In the
+  answer a tap places the cursor or selects a piece (`LCTiles.loose`, the
+  answer read by its shape since it need not parse yet; a tap on the selection
+  widens it), and a piece is dragged to another place (`moveSpan`) or out of
+  the answer to take it away (`removeSpan`, the ghost marked ✕). Empty
+  brackets draw a slot (`.pa-slot`) to drop the argument in. Nothing comes
+  from the result: what it adds (the ∧ of Predicate Modification, the new
+  binder of Predicate Abstraction, the brackets of an aps quantifier) is typed
+  at the cursor, and `& ~ -> \lambda` become their symbols as typed
+  (`convertTyped`, once the next character is typed, so `\lambda` is not
+  taken for `\l`); the symbol palette stays on a phone too. **⇥ out** steps
+  past the next closing bracket and ⌫ deletes the selection or by pieces. On a
+  touch screen the field has `inputmode="none"` until **⌨** asks for the
+  keyboard, and ◀ ▶ move the cursor. Tokens without a space between them stay
+  on one line (`.pc-word`). The keyboard: one tab stop per formula, ← → Home
+  End move, Enter selects and widens, Escape clears a selection (and otherwise
+  leaves the step, as before); in the answer, the field's own editing.
+  `LCTiles.model` finds where each sub-term prints by printing the formula
+  with the sub-term swapped for a placeholder; `LCTiles.names` maps a name the
+  notation prints differently (hk's `w0` as `w`) back to the parser's. The
+  **Answer tiles** setting (Display, both settings panels, and **▦ Tiles** in
+  the dock) is kept per device in `localStorage['lc2-answer-tiles']`; unset,
+  it is on for a phone and off elsewhere. `test/a11y.mjs` section C checks
+  every composition step in the library: no piece brings anything the
+  formulas lack, every sub-term piece reads back as itself, the result can be
+  built from the pieces, ⇥ and typing, and every piece of every printed result
+  keeps its brackets with their pairs when moved or removed.
 - The derivation canvas (the whole tree), compose dock, and symbol palette are
   the **same** `views.jsx` components, restyled under `.app.is-mobile` in
   `themes.css` (44px touch targets, 16px input to stop iOS zoom, palette as an
@@ -113,7 +126,7 @@ writes the key and dispatches a `resize` so the hook re-evaluates in-tab.
 | Concern | File |
 |---|---|
 | `useIsMobile`, `Sheet`, `MobileTabBar`, `setForceLayout` | `mobile.jsx` |
-| Focus view, map strip, pager, answer tiles (S92–S94) | `mobile.jsx`, state in `views.jsx` `TreeView` |
-| Answer tiles: the piece model, widening, insertion, ⇥, ⌫, spoken names | `tiles.js` |
+| Focus view, map strip, pager, answer tiles (S92–S96) | `mobile.jsx`, state in `views.jsx` `TreeView` |
+| Answer tiles: the piece models (formula and answer), widening, moving, insertion, ⇥, ⌫, typed symbols, spoken names | `tiles.js` |
 | Layout branch, tab wiring, sheets, slim top bar | `app.jsx` |
 | `.app.is-mobile …` responsive rules | `themes.css` (bottom section) |

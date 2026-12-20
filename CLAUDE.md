@@ -64,8 +64,8 @@ Exercises · Reference · Menu, mb-* classes; since S92 the Derive tab draws a
 focus view of one node and its daughters as a piece of the tree under a map
 strip of the whole tree (S94), and an Answer tiles setting, on by
 default on a phone, makes the formula a step starts from selectable in any
-layout, its pieces dragged or put into the answer field and the rest typed
-(S95), compose/docs/MOBILE.md) — the old chip row is gone,
+layout, its pieces dragged into an answer drawn as a formula and arranged in
+place there, the rest typed (S95, S96), compose/docs/MOBILE.md) — the old chip row is gone,
 worksheet-switching lives on the Derive header + Exercises tab, Unlock in the
 Menu tab. Guide & help rows render the doc pages IN-APP
 (page:'doc' fetches the standalone page's <main>). The curated

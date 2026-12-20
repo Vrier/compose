@@ -2888,6 +2888,31 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
 .pc-tok.pc-sel.pc-first { border-top-left-radius: 5px; border-bottom-left-radius: 5px; }
 .pc-tok.pc-sel.pc-last { border-top-right-radius: 5px; border-bottom-right-radius: 5px; }
 .pc-tray { display: flex; flex-direction: column; gap: 8px; }
+/* S96: the answer, drawn as the formula is and arranged in place (mobile.jsx
+   PieceAnswer). The answer field stays underneath, out of sight, as the field
+   the keyboard and the screen reader use. */
+.entry-row.pc-on { position: relative; }
+.entry-row.pc-on > .entry { position: absolute; left: 14px; top: 10px; width: 2px; height: 2px; min-width: 0; padding: 0; border: 0; opacity: 0; overflow: hidden; pointer-events: none; }
+.entry-row.pc-on > .entry input { font-size: 16px; caret-color: transparent; }
+.entry-row.pc-on > .entry .live { display: none; }
+.pa-answer { flex: 1; min-width: 220px; min-height: 50px; box-sizing: border-box; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); padding: 10px 14px; font-size: 19px; line-height: 1.6; color: var(--ink); cursor: text; touch-action: none; user-select: none; -webkit-user-select: none; transition: border-color .15s, box-shadow .15s; overflow-wrap: anywhere; }
+.pa-answer.focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft); }
+.pa-answer.ok { border-color: var(--good); box-shadow: 0 0 0 3px var(--good-soft); }
+.pa-answer.err { border-color: var(--bad); box-shadow: 0 0 0 3px var(--bad-soft); }
+.pa-tok { border-radius: 4px; padding: 2px 0; cursor: grab; }
+.pa-gap { white-space: pre-wrap; }
+.pa-tok.pa-sel, .pa-gap.pa-sel { background: var(--accent-soft); box-shadow: 0 2px 0 var(--accent); }
+.pa-tok.pa-dragging, .pa-gap.pa-dragging { opacity: 0.35; }
+.pa-slot { display: inline-block; min-width: 0.85em; height: 1.05em; margin: 0 2px; box-sizing: border-box; border: 1.5px dashed var(--line); border-radius: 4px; vertical-align: -0.12em; text-align: center; }
+.pa-slot .pa-caret { height: 0.9em; vertical-align: top; margin: 1px 0 0; }
+.pa-placeholder { color: var(--muted); font-style: italic; font-size: 16px; margin-left: 4px; }
+.pa-caret { display: inline-block; width: 2px; height: 1.15em; margin: 0 -1px; vertical-align: text-bottom; background: var(--muted); opacity: 0.55; }
+.pa-caret.on { background: var(--accent); opacity: 1; animation: paBlink 1.06s steps(1) infinite; }
+@keyframes paBlink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pa-caret.on { animation: none; } }
+.tile-ghost.pa-out { border-color: var(--bad); opacity: 0.85; }
+.pa-out-mark { color: var(--bad); margin-left: 8px; font-size: 14px; }
+@media (pointer: coarse) { .pa-tok { padding: 6px 0; } }
 .tile { min-width: 40px; height: 40px; box-sizing: border-box; padding: 0 10px; border: var(--bw) solid var(--line); border-radius: 9px; background: var(--panel-2); color: var(--ink); font-size: 18px; display: inline-flex; align-items: center; justify-content: center; }
 .tile-brackets { color: var(--muted); margin-left: 1px; }
 .tile-key:disabled { opacity: 0.45; cursor: default; }
@@ -5332,6 +5357,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
                               inside; then a name, a symbol, a binder with its
                               dot, and an emptied predicate with its brackets
      speak(token)             a token's spoken name
+   The answer as pieces (S96), for arranging it in place:
+     loose(text)              an answer being built, read by its shape: its
+                              tokens and the spans a selection can take
+     loosePiece(L, i)         the piece a tap on token i selects
+     offsets(L, a, b), tokensIn(L, s, e)   tokens ↔ character offsets
+     removeSpan(value, s, e)  the answer without s..e { value, caret, map }
+     moveSpan(value, s, e, at)  s..e moved to the place at
+     convertTyped(value, caret, toUnicode)  & ~ -> \lambda … become their
+                              symbols once the next character is typed
    =========================================================================== */
 (function () {
   const BINDERS = { 'λ': 'lambda', '∀': 'for all', '∃': 'exists', 'ι': 'iota' };
@@ -5582,7 +5616,116 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     return x ? { a: x.a, b: x.b } : { a: 0, b: M.toks.length - 1 };
   }
 
-  const API = { tokens, tokensAt, names, model, pieceAt, pieceOf, grow, cover, insert, stepOut, deleteBack, speak };
+  // ---- the answer as pieces (S96) ------------------------------------------
+  // The answer is arranged in place: its pieces are selected, widened, moved
+  // and removed. An answer being built need not read as a term yet, so its
+  // pieces come from its shape alone: a binder with its dot or colon and the
+  // rest of its bracket, a predicate with its brackets, a bracketed group, an
+  // operator, a name, the whole.
+  function loose(text) {
+    text = String(text || '');
+    const toks = tokensAt(text);
+    const spans = [];
+    const add = (a, b) => { if (a <= b && !spans.some((x) => x.a === a && x.b === b)) spans.push({ a, b }); };
+    const close = new Array(toks.length).fill(-1), open = new Array(toks.length).fill(-1);
+    const stack = [];
+    toks.forEach((t, i) => {
+      if (t.text === '(' || t.text === '[') stack.push(i);
+      else if ((t.text === ')' || t.text === ']') && stack.length) { const o = stack.pop(); close[o] = i; open[i] = o; }
+    });
+    const endOfGroup = (i) => { // the last token before the bracket that closes the group i is in
+      let depth = 0;
+      for (let k = i; k < toks.length; k++) {
+        const t = toks[k].text;
+        if (t === '(' || t === '[') depth++;
+        else if (t === ')' || t === ']') { if (depth === 0) return k - 1; depth--; }
+      }
+      return toks.length - 1;
+    };
+    toks.forEach((t, i) => {
+      if (close[i] > -1) {
+        add(i, close[i]);
+        // a predicate or a quantifier with its brackets, and what it applies to
+        let a = i, b = close[i];
+        if (i > 0 && (isName(toks[i - 1].text) || toks[i - 1].text === '∂')) a = i - 1;
+        else if (i > 0 && open[i - 1] > -1) a = open[i - 1];
+        while (b + 1 < toks.length && close[b + 1] > -1 && toks[b + 1].text === '(') { b = close[b + 1]; add(a, b); }
+        add(a, close[i]);
+        add(a, b);
+      }
+      if (isBinder(t.text)) {
+        const n = toks[i + 1] && toks[i + 1].text;
+        add(i, n === '.' || n === ':' ? i + 1 : i);
+        add(i, endOfGroup(i));
+      }
+      if (BINARY.indexOf(t.text) > -1) {
+        add(i, i);
+        // the whole conjunction (or other chain) inside its bracket
+        let a = i, b = i, depth = 0;
+        for (a = i - 1; a >= 0; a--) { const x = toks[a].text; if (x === ')' || x === ']') depth++; else if (x === '(' || x === '[') { if (!depth) break; depth--; } else if (!depth && (x === '.' || x === ':')) break; }
+        depth = 0;
+        for (b = i + 1; b < toks.length; b++) { const x = toks[b].text; if (x === '(' || x === '[') depth++; else if (x === ')' || x === ']') { if (!depth) break; depth--; } }
+        add(a + 1, b - 1);
+      }
+      if ('()[]'.indexOf(t.text) < 0) add(i, i); // a bracket goes with its pair
+    });
+    if (toks.length) add(0, toks.length - 1);
+    spans.sort((x, y) => (x.b - x.a) - (y.b - y.a) || x.a - y.a);
+    return { text, toks, spans, open, close };
+  }
+  // the piece a tap on token i of the answer selects
+  function loosePiece(L, i) {
+    const t = L.toks[i] && L.toks[i].text;
+    if (t == null) return null;
+    const prev = L.toks[i - 1] && L.toks[i - 1].text, next = L.toks[i + 1] && L.toks[i + 1].text;
+    if (isBinder(t)) return { a: i, b: next === '.' || next === ':' ? i + 1 : i };
+    if ((t === '.' || t === ':') && prev && isBinder(prev)) return { a: i - 1, b: i };
+    if ((isName(t) || t === '∂') && next === '(' && L.close[i + 1] > -1) return { a: i, b: L.close[i + 1] };
+    if (L.close[i] > -1) return { a: i, b: L.close[i] };
+    if (L.open[i] > -1) return { a: L.open[i], b: i };
+    return { a: i, b: i };
+  }
+  // character offsets of the pieces a..b, and back
+  const offsets = (L, a, b) => [L.toks[a].s, L.toks[b].e];
+  function tokensIn(L, s, e) {
+    let a = -1, b = -1;
+    L.toks.forEach((t, i) => { if (t.s >= s && t.e <= e) { if (a < 0) a = i; b = i; } });
+    return a < 0 ? null : { a, b };
+  }
+  // take s..e out of the answer, with the space beside it when it leaves two
+  function removeSpan(value, s, e) {
+    value = String(value || '');
+    let a = s, b = e;
+    if (value[a - 1] === ' ' && (value[b] === ' ' || b >= value.length)) a--;
+    else if (a === 0 && value[b] === ' ') b++;
+    const out = value.slice(0, a) + value.slice(b);
+    const map = (o) => (o <= a ? o : o >= b ? o - (b - a) : a);
+    return { value: out, caret: a, map };
+  }
+  // move s..e to the place `at` (an offset in the answer as it is)
+  function moveSpan(value, s, e, at) {
+    value = String(value || '');
+    if (at >= s && at <= e) return { value, caret: e };
+    const piece = value.slice(s, e).trim();
+    const r = removeSpan(value, s, e);
+    const lone = tokens(piece);
+    const ins = lone.length === 1 && BINARY.indexOf(lone[0]) > -1 ? ' ' + piece + ' ' : piece;
+    const p = r.map(at);
+    return insert(r.value, p, p, { insert: ins });
+  }
+  // the ASCII ways of typing a symbol (& ~ -> <-> \lambda …) become the symbol
+  // as soon as the character after them is typed: never while a word is still
+  // being typed, so \lambda is not taken for \l
+  function convertTyped(value, caret, toUnicode) {
+    value = String(value || '');
+    const last = value[caret - 1];
+    if (!toUnicode || (last && /[A-Za-z0-9_]/.test(last))) return { value, caret };
+    const out = toUnicode(value);
+    if (out === value) return { value, caret };
+    return { value: out, caret: toUnicode(value.slice(0, caret)).length };
+  }
+
+  const API = { tokens, tokensAt, names, model, pieceAt, pieceOf, grow, cover, insert, stepOut, deleteBack, speak, loose, loosePiece, offsets, tokensIn, removeSpan, moveSpan, convertTyped };
   if (typeof window !== 'undefined') window.LCTiles = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })();
@@ -8359,8 +8502,77 @@ function isCoarsePointer() {
     return false;
   }
 }
-function usePieces({ models, value, onChange, fieldRef, touch }) {
+function PieceAnswer({ value, input, status, placeholder, boxRef, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, dragSpan }) {
+  const [, setTick] = React.useState(0);
+  React.useEffect(() => {
+    const bump = () => setTick((t) => t + 1);
+    document.addEventListener("selectionchange", bump);
+    const el2 = input();
+    const evs = ["select", "keyup", "focus", "blur", "input", "mouseup"];
+    if (el2) evs.forEach((ev) => el2.addEventListener(ev, bump));
+    return () => {
+      document.removeEventListener("selectionchange", bump);
+      if (el2) evs.forEach((ev) => el2.removeEventListener(ev, bump));
+    };
+  }, []);
   const T = window.LCTiles;
+  const el = input();
+  const focused = !!el && document.activeElement === el;
+  let s = el && el.selectionStart != null ? el.selectionStart : value.length;
+  let e = el && el.selectionEnd != null ? el.selectionEnd : s;
+  if (s > value.length || e > value.length) s = e = value.length;
+  const range = e > s;
+  const toks = T.tokensAt(value);
+  const esc = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const out = [];
+  let caretDone = range;
+  const caret = (k) => /* @__PURE__ */ React.createElement("span", { key: "c" + k, className: "pa-caret" + (focused ? " on" : "") });
+  const inDrag = (a, b) => dragSpan && a >= dragSpan[0] && b <= dragSpan[1];
+  const piece = (a, b, i) => {
+    const text = value.slice(a, b);
+    const sel = range && a >= s && b <= e;
+    const cls = (i == null ? "pa-gap" : "pa-tok") + (sel ? " pa-sel" : "") + (inDrag(a, b) ? " pa-dragging" : "");
+    const data = i == null ? {} : { "data-i": i, "data-s": a, "data-e": b };
+    if (!caretDone && s >= a && s < b) {
+      caretDone = true;
+      if (s === a) return [caret(a), /* @__PURE__ */ React.createElement("span", { key: a, className: cls, ...data, dangerouslySetInnerHTML: { __html: i == null ? esc(text) : pieceTokHTML(text) } })];
+      return [/* @__PURE__ */ React.createElement("span", { key: a, className: cls + " pa-split", ...data }, text.slice(0, s - a), caret(a), text.slice(s - a))];
+    }
+    return [/* @__PURE__ */ React.createElement("span", { key: a, className: cls, ...data, dangerouslySetInnerHTML: { __html: i == null ? esc(text) : pieceTokHTML(text) } })];
+  };
+  let at = 0;
+  toks.forEach((t, i) => {
+    if (t.s > at) out.push(...piece(at, t.s, null));
+    const prev = toks[i - 1];
+    if (prev && prev.e === t.s && (prev.text === "(" && t.text === ")" || prev.text === "[" && t.text === "]")) {
+      const here = !caretDone && s === t.s;
+      if (here) caretDone = true;
+      out.push(/* @__PURE__ */ React.createElement("span", { key: "slot" + t.s, className: "pa-slot", "data-s": t.s, "data-e": t.s }, here && caret("slot")));
+    }
+    out.push(...piece(t.s, t.e, i));
+    at = t.e;
+  });
+  if (at < value.length) out.push(...piece(at, value.length, null));
+  if (!caretDone) out.push(caret("end"));
+  return /* @__PURE__ */ React.createElement(
+    "div",
+    {
+      ref: boxRef,
+      className: "pa-answer lx" + (status ? " " + status : "") + (focused ? " focus" : ""),
+      "aria-hidden": "true",
+      onMouseDown: (ev) => ev.preventDefault(),
+      onPointerDown,
+      onPointerMove,
+      onPointerUp,
+      onPointerCancel
+    },
+    !value && /* @__PURE__ */ React.createElement("span", { className: "pa-placeholder" }, placeholder),
+    out
+  );
+}
+function usePieces({ models, value, onChange, fieldRef, touch, syntax }) {
+  const T = window.LCTiles;
+  const E = window.LC;
   const active = !!(T && models && models.some(Boolean));
   const [sel, setSel] = React.useState(null);
   const [focusTok, setFocusTok] = React.useState(null);
@@ -8371,7 +8583,8 @@ function usePieces({ models, value, onChange, fieldRef, touch }) {
   const suppressClick = React.useRef(false);
   const pending = React.useRef(null);
   const tokRefs = React.useRef({});
-  const input = () => fieldRef.current ? fieldRef.current.querySelector("input") : null;
+  const ansRef = React.useRef(null);
+  const input = () => fieldRef.current ? fieldRef.current.querySelector(".entry input") : null;
   React.useEffect(() => {
     setSel(null);
     setFocusTok(null);
@@ -8390,14 +8603,14 @@ function usePieces({ models, value, onChange, fieldRef, touch }) {
   function selection() {
     const el = input();
     if (!el || el.selectionStart == null) return [value.length, value.length];
-    return [el.selectionStart, el.selectionEnd];
+    return [Math.min(el.selectionStart, value.length), Math.min(el.selectionEnd, value.length)];
   }
-  const place = (caret, refocus) => {
+  const place = (a, refocus, b) => {
     const el = input();
     if (!el) return;
-    if (refocus) el.focus({ preventScroll: true });
+    if (refocus || document.activeElement !== el) el.focus({ preventScroll: true });
     try {
-      el.setSelectionRange(caret, caret);
+      el.setSelectionRange(a, b == null ? a : b);
     } catch (e) {
     }
   };
@@ -8405,7 +8618,7 @@ function usePieces({ models, value, onChange, fieldRef, touch }) {
     const p = pending.current;
     if (!p) return;
     pending.current = null;
-    place(p.caret, p.refocus);
+    place(p.caret, p.refocus, p.end);
   }, [value]);
   function apply(r, refocus) {
     if (r.value === value) {
@@ -8420,39 +8633,41 @@ function usePieces({ models, value, onChange, fieldRef, touch }) {
     apply(T.insert(value, s, e, piece), refocus);
   };
   const moveTo = (caret) => apply({ value, caret: Math.max(0, Math.min(value.length, caret)) }, true);
-  function dropAt(x, y) {
+  function onType(v) {
     const el = input();
-    if (!el) return null;
-    const r = el.getBoundingClientRect();
-    if (x < r.left - 8 || x > r.right + 8 || y < r.top - 16 || y > r.bottom + 16) return null;
-    const cs = getComputedStyle(el);
-    const c = dropAt.canvas || (dropAt.canvas = document.createElement("canvas"));
-    const ctx = c.getContext("2d");
-    ctx.font = cs.font || cs.fontStyle + " " + cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
-    const padL = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.borderLeftWidth) || 0);
-    const rel = x - r.left - padL + el.scrollLeft;
-    const chars = Array.from(value);
-    let acc = "", pos = 0, best = 0, bestW = 0, bestD = Infinity;
-    for (let i = 0; i <= chars.length; i++) {
-      const w = ctx.measureText(acc).width;
-      if (Math.abs(w - rel) < bestD) {
-        bestD = Math.abs(w - rel);
-        best = pos;
-        bestW = w;
+    const c = el && el.selectionStart != null ? el.selectionStart : v.length;
+    const conv = syntax === "lc" ? E.lcToUnicode : E.asciiToUnicode;
+    const r = T.convertTyped(v, c, conv);
+    if (r.value !== v) pending.current = { caret: r.caret, refocus: false };
+    onChange(r.value);
+  }
+  function dropAt(x, y, force) {
+    const box = ansRef.current;
+    if (!box) return null;
+    const r = box.getBoundingClientRect();
+    if (!force && (x < r.left - 12 || x > r.right + 12 || y < r.top - 24 || y > r.bottom + 24)) return null;
+    const els = box.querySelectorAll("[data-s]");
+    const pad = parseFloat(getComputedStyle(box).paddingLeft) || 10;
+    if (!els.length) return { idx: value.length, left: r.left + pad, top: r.top + 8, height: Math.max(20, r.height - 16) };
+    let best = null;
+    els.forEach((tok) => {
+      const tr = tok.getBoundingClientRect();
+      const dy = Math.max(0, Math.abs((tr.top + tr.bottom) / 2 - y) - tr.height / 2);
+      const a = +tok.dataset.s, b = +tok.dataset.e;
+      const edges = a === b ? [[(tr.left + tr.right) / 2, a]] : [[tr.left, a], [tr.right, b]];
+      for (const [xx, o] of edges) {
+        const d = Math.abs(xx - x) + 3 * dy;
+        if (!best || d < best.d) best = { d, idx: o, left: xx, top: tr.top, height: tr.height };
       }
-      if (i < chars.length) {
-        acc += chars[i];
-        pos += chars[i].length;
-      }
-    }
-    return { idx: best, left: r.left + padL + bestW - el.scrollLeft, top: r.top + 6, height: r.height - 12 };
+    });
+    return best;
   }
   const pieceFor = (s) => s && models[s.src] ? T.pieceOf(models[s.src], s.a, s.b) : null;
   const inside = (s, src, i) => !!(s && s.src === src && i >= s.a && i <= s.b);
   function choose(next) {
     setSel(next);
     const p = pieceFor(next);
-    setSaid(p ? "Selected: " + p.spoken + "." : "Nothing selected.");
+    setSaid(p ? "Selected: " + p.spoken + ". Drag it into the answer, tap its place there, or put it in." : "Nothing selected.");
   }
   function tapToken(src, i, shift) {
     const M = models[src];
@@ -8470,16 +8685,49 @@ function usePieces({ models, value, onChange, fieldRef, touch }) {
     const p = T.pieceAt(M, i);
     choose(p ? { src, a: p.a, b: p.b } : null);
   }
-  function putSelected(refocus) {
+  function putSelected(refocus, at) {
     const p = pieceFor(sel);
     if (!p) return;
-    put(p, null, refocus);
+    put(p, at, refocus);
     setSel(null);
     setSaid("Put in: " + p.spoken + ".");
   }
-  function onPointerDown(e, src, i) {
+  function tapAnswer(i, x, y) {
+    if (sel) {
+      const hit = dropAt(x, y, true);
+      putSelected(true, hit ? hit.idx : null);
+      return;
+    }
+    if (i == null) {
+      const hit = dropAt(x, y, true);
+      place(hit ? hit.idx : value.length, true);
+      return;
+    }
+    const L = T.loose(value);
+    const [s, e] = selection();
+    const t = L.toks[i];
+    if (!t) return;
+    if (e > s && t.s >= s && t.e <= e) {
+      const cur2 = T.tokensIn(L, s, e);
+      const g = cur2 && T.grow(L, cur2.a, cur2.b);
+      if (g) {
+        const [a2, b2] = T.offsets(L, g.a, g.b);
+        place(a2, true, b2);
+      } else place(e, true);
+      return;
+    }
+    const p = T.loosePiece(L, i);
+    const [a, b] = T.offsets(L, p.a, p.b);
+    place(a, true, b);
+  }
+  function onPointerDown(e, origin, src, i) {
     if (e.button != null && e.button !== 0) return;
-    dragRef.current = { src, i, x0: e.clientX, y0: e.clientY, id: e.pointerId, active: false };
+    suppressClick.current = false;
+    if (origin === "ans") {
+      const t = e.target.closest && e.target.closest("[data-i]");
+      i = t ? +t.dataset.i : null;
+    }
+    dragRef.current = { origin, src, i, x0: e.clientX, y0: e.clientY, id: e.pointerId, active: false };
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch (err) {
@@ -8490,33 +8738,70 @@ function usePieces({ models, value, onChange, fieldRef, touch }) {
     if (!d || d.id !== e.pointerId) return;
     if (!d.active && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 8) return;
     if (!d.active) {
-      d.active = true;
-      if (inside(sel, d.src, d.i)) d.sel = sel;
-      else {
-        const p = T.pieceAt(models[d.src], d.i);
-        d.sel = { src: d.src, a: p.a, b: p.b };
-        setSel(d.sel);
+      if (d.origin === "ans" && d.i == null) {
+        dragRef.current = null;
+        return;
       }
-      d.piece = pieceFor(d.sel);
+      d.active = true;
+      if (d.origin === "src") {
+        if (inside(sel, d.src, d.i)) d.sel = sel;
+        else {
+          const p = T.pieceAt(models[d.src], d.i);
+          d.sel = { src: d.src, a: p.a, b: p.b };
+          setSel(d.sel);
+        }
+        d.piece = pieceFor(d.sel);
+        d.html = pieceHTML(models[d.src], d.sel.a, d.sel.b, d.piece);
+      } else {
+        const L = T.loose(value);
+        const [s, en] = selection();
+        const t = L.toks[d.i];
+        let span;
+        if (en > s && t.s >= s && t.e <= en) {
+          const c2 = T.tokensIn(L, s, en);
+          span = c2 ? T.offsets(L, c2.a, c2.b) : [s, en];
+        } else {
+          const p = T.loosePiece(L, d.i);
+          span = T.offsets(L, p.a, p.b);
+        }
+        d.span = span;
+        const c = T.tokensIn(L, span[0], span[1]);
+        d.html = c ? pieceHTML(L, c.a, c.b) : "";
+        place(span[0], false, span[1]);
+      }
     }
-    setDrag({ sel: d.sel, piece: d.piece, x: e.clientX, y: e.clientY, hit: dropAt(e.clientX, e.clientY) });
+    const hit = dropAt(e.clientX, e.clientY);
+    setDrag({ origin: d.origin, html: d.html, span: d.span, x: e.clientX, y: e.clientY, hit });
   }
   function onPointerUp(e) {
     const d = dragRef.current;
     dragRef.current = null;
-    if (!d || !d.active) return;
+    if (!d) return;
+    if (!d.active) {
+      if (d.origin === "ans") tapAnswer(d.i, e.clientX, e.clientY);
+      return;
+    }
     suppressClick.current = true;
-    setTimeout(() => {
-      suppressClick.current = false;
-    }, 400);
     const hit = dropAt(e.clientX, e.clientY);
     setDrag(null);
-    if (hit && d.piece) {
-      put(d.piece, hit.idx, true);
-      setSel(null);
-      setSaid("Put in: " + d.piece.spoken + ".");
+    if (d.origin === "src") {
+      if (hit && d.piece) {
+        put(d.piece, hit.idx, true);
+        setSel(null);
+        setSaid("Put in: " + d.piece.spoken + ".");
+      }
+      return;
+    }
+    if (hit) apply(T.moveSpan(value, d.span[0], d.span[1], hit.idx), true);
+    else {
+      apply(T.removeSpan(value, d.span[0], d.span[1]), true);
+      setSaid("Taken out of the answer.");
     }
   }
+  const cancel = () => {
+    dragRef.current = null;
+    setDrag(null);
+  };
   function onClick(e, src, i) {
     if (suppressClick.current) {
       suppressClick.current = false;
@@ -8579,13 +8864,10 @@ function usePieces({ models, value, onChange, fieldRef, touch }) {
           "aria-pressed": on,
           onMouseDown: (e) => e.preventDefault(),
           onFocus: () => setFocusTok({ src, i }),
-          onPointerDown: (e) => onPointerDown(e, src, i),
+          onPointerDown: (e) => onPointerDown(e, "src", src, i),
           onPointerMove,
           onPointerUp,
-          onPointerCancel: () => {
-            dragRef.current = null;
-            setDrag(null);
-          },
+          onPointerCancel: cancel,
           onClick: (e) => onClick(e, src, i),
           onKeyDown: (e) => onKeyDown(e, src, i),
           dangerouslySetInnerHTML: { __html: pieceTokHTML(t.text) }
@@ -8606,6 +8888,21 @@ function usePieces({ models, value, onChange, fieldRef, touch }) {
     out.push(/* @__PURE__ */ React.createElement("span", { key: "wend", className: "pc-word" }, run));
     return /* @__PURE__ */ React.createElement("span", { className: "pc-formula lx", role: "group", "aria-label": "The formula, in pieces: select a piece, then drag it into the answer or put it in with the put in key" }, out);
   }
+  const answer = (opts) => /* @__PURE__ */ React.createElement(
+    PieceAnswer,
+    {
+      value,
+      input,
+      status: opts && opts.status,
+      boxRef: ansRef,
+      placeholder: opts && opts.placeholder || "Drag pieces of the formula here",
+      dragSpan: drag && drag.origin === "ans" ? drag.span : null,
+      onPointerDown: (e) => onPointerDown(e, "ans"),
+      onPointerMove,
+      onPointerUp,
+      onPointerCancel: cancel
+    }
+  );
   const key = (label, text, onPress, extra) => /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -8627,14 +8924,14 @@ function usePieces({ models, value, onChange, fieldRef, touch }) {
     const ch = Array.from(value.slice(p))[0];
     return ch ? ch.length : 0;
   };
-  const dm = drag && models[drag.sel.src];
-  const keys = /* @__PURE__ */ React.createElement("div", { className: "pc-tray" }, /* @__PURE__ */ React.createElement("div", { className: "tile-keys", role: "group", "aria-label": "Putting pieces in, the cursor and deleting" }, key("Put the selected piece in at the cursor", /* @__PURE__ */ React.createElement(React.Fragment, null, "\u2193", /* @__PURE__ */ React.createElement("span", { className: "tile-key-word" }, " put in")), (e) => putSelected(e.detail !== 0), { disabled: !sel, className: "tile-key pc-put" }), touch && key("Move the cursor left", "\u25C0", () => moveTo(cur() - prevLen(cur()))), touch && key("Move the cursor right", "\u25B6", () => moveTo(cur() + nextLen(cur()))), key("Step out of the brackets", /* @__PURE__ */ React.createElement(React.Fragment, null, "\u21E5", /* @__PURE__ */ React.createElement("span", { className: "tile-key-word" }, " out")), () => moveTo(T.stepOut(value, cur()))), key("Delete", "\u232B", (e) => {
+  const del = (e) => {
     const [s, en] = selection();
-    apply(T.deleteBack(value, s, en), e.detail !== 0);
-  }), touch && key(keyboard ? "Hide the keyboard" : "Type with the keyboard", "\u2328", toggleKeyboard, { "aria-pressed": keyboard, className: "tile-key" + (keyboard ? " on" : "") })), /* @__PURE__ */ React.createElement("span", { className: "sr-only", "aria-live": "polite" }, said), drag && dm && /* @__PURE__ */ React.createElement("div", { className: "tile-ghost tile", style: { left: drag.x, top: drag.y }, "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("span", { className: "lx", dangerouslySetInnerHTML: { __html: pieceHTML(dm, drag.sel.a, drag.sel.b, drag.piece) } })), drag && drag.hit && /* @__PURE__ */ React.createElement("div", { className: "tile-drop", style: { left: drag.hit.left, top: drag.hit.top, height: drag.hit.height }, "aria-hidden": "true" }));
-  return { formula, keys };
+    apply(en > s ? T.removeSpan(value, s, en) : T.deleteBack(value, s, en), e.detail !== 0);
+  };
+  const keys = /* @__PURE__ */ React.createElement("div", { className: "pc-tray" }, /* @__PURE__ */ React.createElement("div", { className: "tile-keys", role: "group", "aria-label": "Putting pieces in, the cursor and deleting" }, key("Put the selected piece in at the cursor", /* @__PURE__ */ React.createElement(React.Fragment, null, "\u2193", /* @__PURE__ */ React.createElement("span", { className: "tile-key-word" }, " put in")), (e) => putSelected(e.detail !== 0), { disabled: !sel, className: "tile-key pc-put" }), touch && key("Move the cursor left", "\u25C0", () => moveTo(cur() - prevLen(cur()))), touch && key("Move the cursor right", "\u25B6", () => moveTo(cur() + nextLen(cur()))), key("Step out of the brackets", /* @__PURE__ */ React.createElement(React.Fragment, null, "\u21E5", /* @__PURE__ */ React.createElement("span", { className: "tile-key-word" }, " out")), () => moveTo(T.stepOut(value, cur()))), key("Delete", "\u232B", del), touch && key(keyboard ? "Hide the keyboard" : "Type with the keyboard", "\u2328", toggleKeyboard, { "aria-pressed": keyboard, className: "tile-key" + (keyboard ? " on" : "") })), /* @__PURE__ */ React.createElement("span", { className: "sr-only", "aria-live": "polite" }, said), drag && /* @__PURE__ */ React.createElement("div", { className: "tile-ghost tile" + (drag.origin === "ans" && !drag.hit ? " pa-out" : ""), style: { left: drag.x, top: drag.y }, "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("span", { className: "lx", dangerouslySetInnerHTML: { __html: drag.html } }), drag.origin === "ans" && !drag.hit && /* @__PURE__ */ React.createElement("span", { className: "pa-out-mark" }, "\u2715")), drag && drag.hit && /* @__PURE__ */ React.createElement("div", { className: "tile-drop", style: { left: drag.hit.left, top: drag.hit.top, height: drag.hit.height }, "aria-hidden": "true" }));
+  return { formula, answer, keys, onType };
 }
-Object.assign(window, { TreeMap, FocusStage, FocusPager, usePieces, isCoarsePointer });
+Object.assign(window, { TreeMap, FocusStage, FocusPager, PieceAnswer, usePieces, isCoarsePointer });
 
 </script>
 <script>
@@ -9331,7 +9628,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       return null;
     }
   }, [answerTiles, chosen]);
-  const pieces = usePieces({ models: pieceModels, value: val, onChange: setVal, fieldRef: entryRef, touch: coarse });
+  const pieces = usePieces({ models: pieceModels, value: val, onChange: setVal, fieldRef: entryRef, touch: coarse, syntax: set && set.syntax });
   const formulaAt = (k, ast) => pieces && pieceModels && pieceModels[k] ? pieces.formula(k) : /* @__PURE__ */ React.createElement(Notation, { ast });
   const stuckNode = (layout.nodes.find(({ node }) => stuckHere(node)) || {}).node || null;
   const stuckName = stuckNode ? stuckNode.label || spanOf(stuckNode, 4) || "this node" : "";
@@ -10295,16 +10592,16 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       );
     })(),
     selected && !qrPick && chosen && (() => {
-      return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, chosen.rule.name, " \u2014 ", chosen.idiom ? "write the translation" : chosen.isPA ? "enter the \u03BB-abstraction over x\u2080" + chosen.idx : chosen.isPM ? "write the modified predicate" : "apply \u03B2-reduction"), /* @__PURE__ */ React.createElement("div", { className: "compose-line" }, chosen.idiom ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "daughters \u2192"), realChildren(selected.node).map((c, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: c.id }, i > 0 && /* @__PURE__ */ React.createElement("span", { className: "lead" }, ","), /* @__PURE__ */ React.createElement("span", { className: "lead", style: { fontStyle: "italic" } }, c.word || c.label), formulaAt(i, getMeaning(c).term))), /* @__PURE__ */ React.createElement("span", { className: "lead", style: { marginLeft: 6 } }, chosen.rule.desc)) : chosen.isPM ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "conjoin the sisters \u2192"), /* @__PURE__ */ React.createElement("span", { className: "pm-sisters" }, formulaAt(0, chosen.sisters[0].term), /* @__PURE__ */ React.createElement("span", { className: "pm-op", "aria-hidden": pieces ? "true" : void 0 }, "\u2293"), formulaAt(1, chosen.sisters[1].term))) : chosen.isPA ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "abstract over the index ", /* @__PURE__ */ React.createElement("b", null, chosen.idx), " in \u2192"), formulaAt(0, chosen.result.inner), /* @__PURE__ */ React.createElement("span", { className: "lead", style: { marginLeft: 6 } }, "i.e. bind x\u2080", chosen.idx, " with \u03BB")) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "combine \u2192"), formulaAt(0, chosen.raw || chosen.result.term))), /* @__PURE__ */ React.createElement("div", { className: "entry-row", ref: entryRef }, /* @__PURE__ */ React.createElement(
+      return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, chosen.rule.name, " \u2014 ", chosen.idiom ? "write the translation" : chosen.isPA ? "enter the \u03BB-abstraction over x\u2080" + chosen.idx : chosen.isPM ? "write the modified predicate" : "apply \u03B2-reduction"), /* @__PURE__ */ React.createElement("div", { className: "compose-line" }, chosen.idiom ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "daughters \u2192"), realChildren(selected.node).map((c, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: c.id }, i > 0 && /* @__PURE__ */ React.createElement("span", { className: "lead" }, ","), /* @__PURE__ */ React.createElement("span", { className: "lead", style: { fontStyle: "italic" } }, c.word || c.label), formulaAt(i, getMeaning(c).term))), /* @__PURE__ */ React.createElement("span", { className: "lead", style: { marginLeft: 6 } }, chosen.rule.desc)) : chosen.isPM ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "conjoin the sisters \u2192"), /* @__PURE__ */ React.createElement("span", { className: "pm-sisters" }, formulaAt(0, chosen.sisters[0].term), /* @__PURE__ */ React.createElement("span", { className: "pm-op", "aria-hidden": pieces ? "true" : void 0 }, "\u2293"), formulaAt(1, chosen.sisters[1].term))) : chosen.isPA ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "abstract over the index ", /* @__PURE__ */ React.createElement("b", null, chosen.idx), " in \u2192"), formulaAt(0, chosen.result.inner), /* @__PURE__ */ React.createElement("span", { className: "lead", style: { marginLeft: 6 } }, "i.e. bind x\u2080", chosen.idx, " with \u03BB")) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "combine \u2192"), formulaAt(0, chosen.raw || chosen.result.term))), /* @__PURE__ */ React.createElement("div", { className: "entry-row" + (pieces ? " pc-on" : ""), ref: entryRef }, pieces && pieces.answer({ status: fb ? fb.kind === "good" ? "ok" : "err" : "" }), /* @__PURE__ */ React.createElement(
         ExpressionInput,
         {
           value: val,
-          onChange: setVal,
+          onChange: pieces ? pieces.onType : setVal,
           onSubmit: check,
           apiRef: api,
           autoFocus: true,
           syntax: set && set.syntax,
-          placeholder: pieces && coarse ? "Drag pieces here, or \u2328 to type" : chosen.idiom ? chosen.rule.key === "relpro" ? "Enter \u03BBx.\u2026" : "Enter the translation, e.g. [\u2203x: \u2026](\u2026)" : chosen.isPA ? "Enter \u03BBx\u2080" + chosen.idx + ".[\u2026]" : chosen.isPM ? "Enter the modified predicate \u03BBx.[ \u2026 ]" : "Enter the \u03B2-reduced result\u2026",
+          placeholder: pieces ? "The answer, drawn above: drag pieces of the formula in, or type" : chosen.idiom ? chosen.rule.key === "relpro" ? "Enter \u03BBx.\u2026" : "Enter the translation, e.g. [\u2203x: \u2026](\u2026)" : chosen.isPA ? "Enter \u03BBx\u2080" + chosen.idx + ".[\u2026]" : chosen.isPM ? "Enter the modified predicate \u03BBx.[ \u2026 ]" : "Enter the \u03B2-reduced result\u2026",
           status: fb ? fb.kind === "good" ? "ok" : "err" : ""
         }
       ), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", onClick: check }, "Check answer")), pieces && pieces.keys, /* @__PURE__ */ React.createElement("div", { className: "dock-tools" }, /* @__PURE__ */ React.createElement(SymbolPalette, { enabledOps: allowed && allowed.ops, idiom: isIdiom ? set.idiom : null, syntax: set && set.syntax, onInsert: (t) => api.current && api.current.insert(t) }), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }), onToggleAnswerTiles && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost tiles-toggle" + (answerTiles ? " on" : ""), "aria-pressed": !!answerTiles, onClick: onToggleAnswerTiles }, "\u25A6 Tiles"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => {

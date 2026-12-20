@@ -719,7 +719,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       return srcs.map((t) => (t ? T.model(t, E, map) : null));
     } catch (e) { return null; }
   }, [answerTiles, chosen]);
-  const pieces = usePieces({ models: pieceModels, value: val, onChange: setVal, fieldRef: entryRef, touch: coarse });
+  const pieces = usePieces({ models: pieceModels, value: val, onChange: setVal, fieldRef: entryRef, touch: coarse, syntax: set && set.syntax });
   const formulaAt = (k, ast) => (pieces && pieceModels && pieceModels[k] ? pieces.formula(k) : <Notation ast={ast} />);
 
   const stuckNode = (layout.nodes.find(({ node }) => stuckHere(node)) || {}).node || null;
@@ -1778,9 +1778,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                       </>
               }
             </div>
-            <div className="entry-row" ref={entryRef}>
-              <ExpressionInput value={val} onChange={setVal} onSubmit={check} apiRef={api} autoFocus syntax={set && set.syntax}
-                placeholder={pieces && coarse ? 'Drag pieces here, or ⌨ to type' : chosen.idiom ? (chosen.rule.key === 'relpro' ? 'Enter λx.…' : 'Enter the translation, e.g. [∃x: …](…)') : chosen.isPA ? 'Enter λx₀'+chosen.idx+'.[…]' : chosen.isPM ? 'Enter the modified predicate λx.[ … ]' : 'Enter the β-reduced result…'}
+            <div className={'entry-row' + (pieces ? ' pc-on' : '')} ref={entryRef}>
+              {pieces && pieces.answer({ status: fb ? (fb.kind === 'good' ? 'ok' : 'err') : '' })}
+              <ExpressionInput value={val} onChange={pieces ? pieces.onType : setVal} onSubmit={check} apiRef={api} autoFocus syntax={set && set.syntax}
+                placeholder={pieces ? 'The answer, drawn above: drag pieces of the formula in, or type' : chosen.idiom ? (chosen.rule.key === 'relpro' ? 'Enter λx.…' : 'Enter the translation, e.g. [∃x: …](…)') : chosen.isPA ? 'Enter λx₀'+chosen.idx+'.[…]' : chosen.isPM ? 'Enter the modified predicate λx.[ … ]' : 'Enter the β-reduced result…'}
                 status={fb ? (fb.kind === 'good' ? 'ok' : 'err') : ''} />
               <button className="btn btn-primary" onClick={check}>Check answer</button>
             </div>

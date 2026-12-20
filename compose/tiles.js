@@ -42,6 +42,15 @@
                               inside; then a name, a symbol, a binder with its
                               dot, and an emptied predicate with its brackets
      speak(token)             a token's spoken name
+   The answer as pieces (S96), for arranging it in place:
+     loose(text)              an answer being built, read by its shape: its
+                              tokens and the spans a selection can take
+     loosePiece(L, i)         the piece a tap on token i selects
+     offsets(L, a, b), tokensIn(L, s, e)   tokens ↔ character offsets
+     removeSpan(value, s, e)  the answer without s..e { value, caret, map }
+     moveSpan(value, s, e, at)  s..e moved to the place at
+     convertTyped(value, caret, toUnicode)  & ~ -> \lambda … become their
+                              symbols once the next character is typed
    =========================================================================== */
 (function () {
   const BINDERS = { 'λ': 'lambda', '∀': 'for all', '∃': 'exists', 'ι': 'iota' };
@@ -292,7 +301,116 @@
     return x ? { a: x.a, b: x.b } : { a: 0, b: M.toks.length - 1 };
   }
 
-  const API = { tokens, tokensAt, names, model, pieceAt, pieceOf, grow, cover, insert, stepOut, deleteBack, speak };
+  // ---- the answer as pieces (S96) ------------------------------------------
+  // The answer is arranged in place: its pieces are selected, widened, moved
+  // and removed. An answer being built need not read as a term yet, so its
+  // pieces come from its shape alone: a binder with its dot or colon and the
+  // rest of its bracket, a predicate with its brackets, a bracketed group, an
+  // operator, a name, the whole.
+  function loose(text) {
+    text = String(text || '');
+    const toks = tokensAt(text);
+    const spans = [];
+    const add = (a, b) => { if (a <= b && !spans.some((x) => x.a === a && x.b === b)) spans.push({ a, b }); };
+    const close = new Array(toks.length).fill(-1), open = new Array(toks.length).fill(-1);
+    const stack = [];
+    toks.forEach((t, i) => {
+      if (t.text === '(' || t.text === '[') stack.push(i);
+      else if ((t.text === ')' || t.text === ']') && stack.length) { const o = stack.pop(); close[o] = i; open[i] = o; }
+    });
+    const endOfGroup = (i) => { // the last token before the bracket that closes the group i is in
+      let depth = 0;
+      for (let k = i; k < toks.length; k++) {
+        const t = toks[k].text;
+        if (t === '(' || t === '[') depth++;
+        else if (t === ')' || t === ']') { if (depth === 0) return k - 1; depth--; }
+      }
+      return toks.length - 1;
+    };
+    toks.forEach((t, i) => {
+      if (close[i] > -1) {
+        add(i, close[i]);
+        // a predicate or a quantifier with its brackets, and what it applies to
+        let a = i, b = close[i];
+        if (i > 0 && (isName(toks[i - 1].text) || toks[i - 1].text === '∂')) a = i - 1;
+        else if (i > 0 && open[i - 1] > -1) a = open[i - 1];
+        while (b + 1 < toks.length && close[b + 1] > -1 && toks[b + 1].text === '(') { b = close[b + 1]; add(a, b); }
+        add(a, close[i]);
+        add(a, b);
+      }
+      if (isBinder(t.text)) {
+        const n = toks[i + 1] && toks[i + 1].text;
+        add(i, n === '.' || n === ':' ? i + 1 : i);
+        add(i, endOfGroup(i));
+      }
+      if (BINARY.indexOf(t.text) > -1) {
+        add(i, i);
+        // the whole conjunction (or other chain) inside its bracket
+        let a = i, b = i, depth = 0;
+        for (a = i - 1; a >= 0; a--) { const x = toks[a].text; if (x === ')' || x === ']') depth++; else if (x === '(' || x === '[') { if (!depth) break; depth--; } else if (!depth && (x === '.' || x === ':')) break; }
+        depth = 0;
+        for (b = i + 1; b < toks.length; b++) { const x = toks[b].text; if (x === '(' || x === '[') depth++; else if (x === ')' || x === ']') { if (!depth) break; depth--; } }
+        add(a + 1, b - 1);
+      }
+      if ('()[]'.indexOf(t.text) < 0) add(i, i); // a bracket goes with its pair
+    });
+    if (toks.length) add(0, toks.length - 1);
+    spans.sort((x, y) => (x.b - x.a) - (y.b - y.a) || x.a - y.a);
+    return { text, toks, spans, open, close };
+  }
+  // the piece a tap on token i of the answer selects
+  function loosePiece(L, i) {
+    const t = L.toks[i] && L.toks[i].text;
+    if (t == null) return null;
+    const prev = L.toks[i - 1] && L.toks[i - 1].text, next = L.toks[i + 1] && L.toks[i + 1].text;
+    if (isBinder(t)) return { a: i, b: next === '.' || next === ':' ? i + 1 : i };
+    if ((t === '.' || t === ':') && prev && isBinder(prev)) return { a: i - 1, b: i };
+    if ((isName(t) || t === '∂') && next === '(' && L.close[i + 1] > -1) return { a: i, b: L.close[i + 1] };
+    if (L.close[i] > -1) return { a: i, b: L.close[i] };
+    if (L.open[i] > -1) return { a: L.open[i], b: i };
+    return { a: i, b: i };
+  }
+  // character offsets of the pieces a..b, and back
+  const offsets = (L, a, b) => [L.toks[a].s, L.toks[b].e];
+  function tokensIn(L, s, e) {
+    let a = -1, b = -1;
+    L.toks.forEach((t, i) => { if (t.s >= s && t.e <= e) { if (a < 0) a = i; b = i; } });
+    return a < 0 ? null : { a, b };
+  }
+  // take s..e out of the answer, with the space beside it when it leaves two
+  function removeSpan(value, s, e) {
+    value = String(value || '');
+    let a = s, b = e;
+    if (value[a - 1] === ' ' && (value[b] === ' ' || b >= value.length)) a--;
+    else if (a === 0 && value[b] === ' ') b++;
+    const out = value.slice(0, a) + value.slice(b);
+    const map = (o) => (o <= a ? o : o >= b ? o - (b - a) : a);
+    return { value: out, caret: a, map };
+  }
+  // move s..e to the place `at` (an offset in the answer as it is)
+  function moveSpan(value, s, e, at) {
+    value = String(value || '');
+    if (at >= s && at <= e) return { value, caret: e };
+    const piece = value.slice(s, e).trim();
+    const r = removeSpan(value, s, e);
+    const lone = tokens(piece);
+    const ins = lone.length === 1 && BINARY.indexOf(lone[0]) > -1 ? ' ' + piece + ' ' : piece;
+    const p = r.map(at);
+    return insert(r.value, p, p, { insert: ins });
+  }
+  // the ASCII ways of typing a symbol (& ~ -> <-> \lambda …) become the symbol
+  // as soon as the character after them is typed: never while a word is still
+  // being typed, so \lambda is not taken for \l
+  function convertTyped(value, caret, toUnicode) {
+    value = String(value || '');
+    const last = value[caret - 1];
+    if (!toUnicode || (last && /[A-Za-z0-9_]/.test(last))) return { value, caret };
+    const out = toUnicode(value);
+    if (out === value) return { value, caret };
+    return { value: out, caret: toUnicode(value.slice(0, caret)).length };
+  }
+
+  const API = { tokens, tokensAt, names, model, pieceAt, pieceOf, grow, cover, insert, stepOut, deleteBack, speak, loose, loosePiece, offsets, tokensIn, removeSpan, moveSpan, convertTyped };
   if (typeof window !== 'undefined') window.LCTiles = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })();

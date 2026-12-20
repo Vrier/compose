@@ -222,6 +222,53 @@ for (const file of fs.readdirSync(path.join(SRC, 'exercises')).filter((f) => f.e
 }
 if (pieceFails.length) fails.push(...pieceFails.slice(0, 20));
 else pass++;
+// the answer arranged in place (S96): every piece a tap selects in a printed
+// result, and every span it widens to, has its brackets balanced, so moving
+// or removing one never splits a bracket from its pair
+const balanced = (x) => { let d = 0; for (const ch of x) { if (ch === '(' || ch === '[') d++; else if (ch === ')' || ch === ']') { d--; if (d < 0) return false; } } return d === 0; };
+let looseChecked = 0;
+const looseFails = [];
+for (const file of fs.readdirSync(path.join(SRC, 'exercises')).filter((f) => f.endsWith('.compose.json')).sort()) {
+  const key = file.replace('.compose.json', '');
+  const set = F.parseFile(fs.readFileSync(path.join(SRC, 'exercises', file), 'utf8'), key);
+  E.withNotation(set.notation || 'cc', () => {
+    for (const g of set.groups || []) for (const p of g.problems || []) {
+      if (p.kind !== 'tree' || !p.tree) continue;
+      let res;
+      try { res = F.solveTree(F.parseTree(p.tree), set); } catch (e) { continue; }
+      for (const id in res) {
+        if (!res[id] || !res[id].term) continue;
+        const printed = E.toStr(set.idiom ? res[id].term : E.prettifyVars(E.normalize(res[id].term)));
+        const L = T.loose(printed);
+        for (const sp of L.spans) {
+          looseChecked++;
+          const [a, b] = T.offsets(L, sp.a, sp.b);
+          if (!balanced(printed.slice(a, b))) looseFails.push(`${key} ${p.id}: the span ${printed.slice(a, b)} of ${printed}`);
+          else if (!balanced(T.removeSpan(printed, a, b).value)) looseFails.push(`${key} ${p.id}: removing ${printed.slice(a, b)} from ${printed}`);
+        }
+        L.toks.forEach((t, i) => { const q = T.loosePiece(L, i); if (!L.spans.some((x) => x.a === q.a && x.b === q.b)) looseFails.push(`${key} ${p.id}: the piece at ${t.text} of ${printed} is no span`); });
+      }
+    }
+  });
+}
+if (looseFails.length) fails.push(...looseFails.slice(0, 10)); else pass++;
+{
+  const v = 'λx.mischievous(x) ∧ hobbit(x)';
+  const L = T.loose(v);
+  const chain = (i) => { const out = []; let q = T.loosePiece(L, i); out.push(v.slice(...T.offsets(L, q.a, q.b))); while ((q = T.grow(L, q.a, q.b))) out.push(v.slice(...T.offsets(L, q.a, q.b))); return out.join(' → '); };
+  eq('answer: a predicate with its brackets, widening', chain(7), 'hobbit(x) → mischievous(x) ∧ hobbit(x) → λx.mischievous(x) ∧ hobbit(x)');
+  eq('answer: a binder with its dot', chain(0), 'λx. → λx.mischievous(x) ∧ hobbit(x)');
+  eq('answer: an unfinished answer still has pieces', (() => { const u = 'λx.run(f'; const M = T.loose(u); return M.toks.map((t, i) => { const q = T.loosePiece(M, i); return u.slice(...T.offsets(M, q.a, q.b)); }).join(' | '); })(), 'λx. | λx. | run | ( | f');
+  eq('answer: move the binder to the front', T.moveSpan('hobbit(x) ∧ λx.', 12, 15, 0).value, 'λx.hobbit(x) ∧');
+  eq('answer: move an operator between two terms', T.moveSpan('p q ∧', 4, 5, 1).value, 'p ∧ q');
+  eq('answer: a move inside itself changes nothing', T.moveSpan('run(f)', 0, 6, 3).value, 'run(f)');
+  eq('answer: remove takes the space with it', T.removeSpan('run(f) x', 7, 8).value + ' | ' + T.removeSpan('x run(f)', 0, 1).value + ' | ' + T.removeSpan('p ∧ q', 2, 3).value, 'run(f) | run(f) | p q');
+  const conv = (x, c) => JSON.stringify(T.convertTyped(x, c, E.asciiToUnicode));
+  eq('typed & becomes ∧ at once', conv('p &', 3), '{"value":"p ∧","caret":3}');
+  eq('typed -> becomes → with the cursor kept', conv('p -> q', 4), '{"value":"p → q","caret":3}');
+  eq('a word being typed is left alone', conv('\\lambda', 7), '{"value":"\\\\lambda","caret":7}');
+}
+
 // a piece and its widening, in the order the taps give them
 E.withNotation('cc', () => {
   const M = T.model(E.parse('(λxλy.greet(y, x))(f)'), E, {});
@@ -269,4 +316,4 @@ if (fails.length) {
   for (const f of fails) console.log('  ✗ ' + f);
   process.exit(1);
 }
-console.log(`✓ a11y suite OK — ${pass} checks (spoken terms and types, ASCII aliases; formula pieces: ${pieceSteps} steps in ${pieceWorksheets} worksheets built from their formulas' pieces, ${needTyping} of them with something typed; ${pieceSpans} sub-term pieces read back)`);
+console.log(`✓ a11y suite OK — ${pass} checks (spoken terms and types, ASCII aliases; formula pieces: ${pieceSteps} steps in ${pieceWorksheets} worksheets built from their formulas' pieces, ${needTyping} of them with something typed; ${pieceSpans} sub-term pieces read back; ${looseChecked} answer spans balanced)`);

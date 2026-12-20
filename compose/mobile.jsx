@@ -509,23 +509,99 @@ function isCoarsePointer() {
   try { return window.matchMedia('(pointer: coarse)').matches; } catch (e) { return false; }
 }
 
-/* Pieces of the formula (S95; S93's tile tray before it). The formula a step
-   starts from, as the dock shows it, becomes selectable: a tap (or click)
-   selects the piece under it, a tap on the selection widens it to the part
-   of the formula around it, shift-click selects from the selection to the
-   click. The selection is dragged into the answer field or put in at the
-   cursor with ↓. Only the formula offers pieces; whatever the result adds is
-   typed. The field stays a text field throughout. `fieldRef` holds the entry
-   row; the input is found inside it, so ExpressionInput needs no change. On a
-   touch screen the field keeps the phone keyboard down (inputmode none) until
-   ⌨ asks for it, and ◀ ▶ move the cursor; ⇥ steps out of brackets, ⌫
-   deletes by pieces. The piece model and the editing are LCTiles (tiles.js).
-
-   A hook, since the formula sits in the dock's compose line and the keys
-   under the field: it returns { formula(i), keys }, or null when the setting
-   is off. `models` are LCTiles.model()s, one per formula on the line. */
-function usePieces({ models, value, onChange, fieldRef, touch }) {
+/* The answer, arranged in place (S96). Drawn as the formula above is drawn,
+   from the text of the answer field, which stays in the page (hidden, still
+   the one the screen reader and the keyboard use, and the one checked): its
+   cursor and its selection are drawn here, typing lands at the cursor, and
+   the pointer works on the drawing (usePieces). Each token carries its
+   character offsets (data-s, data-e) for the drop place. */
+function PieceAnswer({ value, input, status, placeholder, boxRef, onPointerDown, onPointerMove, onPointerUp, onPointerCancel, dragSpan }) {
+  const [, setTick] = React.useState(0);
+  React.useEffect(() => {
+    const bump = () => setTick((t) => t + 1);
+    document.addEventListener('selectionchange', bump);
+    const el = input();
+    const evs = ['select', 'keyup', 'focus', 'blur', 'input', 'mouseup'];
+    if (el) evs.forEach((ev) => el.addEventListener(ev, bump));
+    return () => { document.removeEventListener('selectionchange', bump); if (el) evs.forEach((ev) => el.removeEventListener(ev, bump)); };
+  }, []);
   const T = window.LCTiles;
+  const el = input();
+  const focused = !!el && document.activeElement === el;
+  let s = el && el.selectionStart != null ? el.selectionStart : value.length;
+  let e = el && el.selectionEnd != null ? el.selectionEnd : s;
+  if (s > value.length || e > value.length) s = e = value.length;
+  const range = e > s;
+  const toks = T.tokensAt(value);
+  const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const out = [];
+  let caretDone = range;
+  const caret = (k) => <span key={'c' + k} className={'pa-caret' + (focused ? ' on' : '')} />;
+  const inDrag = (a, b) => dragSpan && a >= dragSpan[0] && b <= dragSpan[1];
+  // a stretch of the text from a to b: a token (typeset) or the space between
+  const piece = (a, b, i) => {
+    const text = value.slice(a, b);
+    const sel = range && a >= s && b <= e;
+    const cls = (i == null ? 'pa-gap' : 'pa-tok') + (sel ? ' pa-sel' : '') + (inDrag(a, b) ? ' pa-dragging' : '');
+    const data = i == null ? {} : { 'data-i': i, 'data-s': a, 'data-e': b };
+    if (!caretDone && s >= a && s < b) {
+      caretDone = true;
+      if (s === a) return [caret(a), <span key={a} className={cls} {...data} dangerouslySetInnerHTML={{ __html: i == null ? esc(text) : pieceTokHTML(text) }} />];
+      return [<span key={a} className={cls + ' pa-split'} {...data}>{text.slice(0, s - a)}{caret(a)}{text.slice(s - a)}</span>];
+    }
+    return [<span key={a} className={cls} {...data} dangerouslySetInnerHTML={{ __html: i == null ? esc(text) : pieceTokHTML(text) }} />];
+  };
+  let at = 0;
+  toks.forEach((t, i) => {
+    if (t.s > at) out.push(...piece(at, t.s, null));
+    // empty brackets show a slot to drop the argument in, with the cursor
+    // in it when it is there
+    const prev = toks[i - 1];
+    if (prev && prev.e === t.s && ((prev.text === '(' && t.text === ')') || (prev.text === '[' && t.text === ']'))) {
+      const here = !caretDone && s === t.s;
+      if (here) caretDone = true;
+      out.push(<span key={'slot' + t.s} className="pa-slot" data-s={t.s} data-e={t.s}>{here && caret('slot')}</span>);
+    }
+    out.push(...piece(t.s, t.e, i));
+    at = t.e;
+  });
+  if (at < value.length) out.push(...piece(at, value.length, null));
+  if (!caretDone) out.push(caret('end'));
+  return (
+    <div ref={boxRef} className={'pa-answer lx' + (status ? ' ' + status : '') + (focused ? ' focus' : '')} aria-hidden="true"
+      onMouseDown={(ev) => ev.preventDefault()}
+      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerCancel}>
+      {!value && <span className="pa-placeholder">{placeholder}</span>}
+      {out}
+    </div>
+  );
+}
+
+/* Pieces of the formula (S95), arranged in the answer (S96). The formula a
+   step starts from, as the dock shows it, becomes selectable: a tap (or
+   click) selects the piece under it, a tap on the selection widens it to the
+   part of the formula around it, shift-click selects from the selection to
+   the click. The selection is dragged into the answer, put in at the cursor
+   with ↓, or put in by a tap on its place in the answer. The answer is drawn
+   as the formula is (PieceAnswer): a tap there places the cursor or selects a
+   piece of the answer (a tap on the selection widens it), and a piece of the
+   answer is dragged to another place or out of the answer to take it away.
+   Only the formula offers pieces; whatever the result adds is typed, at the
+   cursor, and & ~ -> \lambda become their symbols as they are typed. The
+   answer field stays in the page underneath: `fieldRef` holds the entry row
+   and the input is found inside it, so ExpressionInput needs no change. On a
+   touch screen it keeps the phone keyboard down (inputmode none) until ⌨
+   asks for it, and ◀ ▶ move the cursor; ⇥ steps out of brackets, ⌫ deletes
+   the selection or the piece before the cursor. The models and the editing
+   are LCTiles (tiles.js).
+
+   A hook, since the formula sits in the dock's compose line and the answer
+   and keys below it: it returns { formula(i), answer(opts), keys, onType },
+   or null when the setting is off. `models` are LCTiles.model()s, one per
+   formula on the line. */
+function usePieces({ models, value, onChange, fieldRef, touch, syntax }) {
+  const T = window.LCTiles;
+  const E = window.LC;
   const active = !!(T && models && models.some(Boolean));
   const [sel, setSel] = React.useState(null);
   const [focusTok, setFocusTok] = React.useState(null);
@@ -536,7 +612,8 @@ function usePieces({ models, value, onChange, fieldRef, touch }) {
   const suppressClick = React.useRef(false);
   const pending = React.useRef(null);
   const tokRefs = React.useRef({});
-  const input = () => (fieldRef.current ? fieldRef.current.querySelector('input') : null);
+  const ansRef = React.useRef(null);
+  const input = () => (fieldRef.current ? fieldRef.current.querySelector('.entry input') : null);
 
   React.useEffect(() => { setSel(null); setFocusTok(null); setSaid(''); }, [models]);
   React.useEffect(() => {
@@ -549,22 +626,21 @@ function usePieces({ models, value, onChange, fieldRef, touch }) {
   function selection() {
     const el = input();
     if (!el || el.selectionStart == null) return [value.length, value.length];
-    return [el.selectionStart, el.selectionEnd];
+    return [Math.min(el.selectionStart, value.length), Math.min(el.selectionEnd, value.length)];
   }
-  // The cursor is placed as soon as the new value is in the field, before the
-  // next keystroke can arrive (a frame later, a typed letter could land
-  // after the brackets).
-  const place = (caret, refocus) => {
+  // The cursor (or a selection) is placed as soon as the new value is in the
+  // field, before the next keystroke can arrive.
+  const place = (a, refocus, b) => {
     const el = input();
     if (!el) return;
-    if (refocus) el.focus({ preventScroll: true });
-    try { el.setSelectionRange(caret, caret); } catch (e) { /* not focusable */ }
+    if (refocus || document.activeElement !== el) el.focus({ preventScroll: true });
+    try { el.setSelectionRange(a, b == null ? a : b); } catch (e) { /* not focusable */ }
   };
   React.useLayoutEffect(() => {
     const p = pending.current;
     if (!p) return;
     pending.current = null;
-    place(p.caret, p.refocus);
+    place(p.caret, p.refocus, p.end);
   }, [value]);
   function apply(r, refocus) {
     if (r.value === value) { place(r.caret, refocus); return; }
@@ -576,27 +652,38 @@ function usePieces({ models, value, onChange, fieldRef, touch }) {
     apply(T.insert(value, s, e, piece), refocus);
   };
   const moveTo = (caret) => apply({ value, caret: Math.max(0, Math.min(value.length, caret)) }, true);
-
-  // where in the field a point falls: the nearest place between characters
-  function dropAt(x, y) {
+  // typing in the field: & ~ -> \lambda … become their symbols as typed
+  function onType(v) {
     const el = input();
-    if (!el) return null;
-    const r = el.getBoundingClientRect();
-    if (x < r.left - 8 || x > r.right + 8 || y < r.top - 16 || y > r.bottom + 16) return null;
-    const cs = getComputedStyle(el);
-    const c = dropAt.canvas || (dropAt.canvas = document.createElement('canvas'));
-    const ctx = c.getContext('2d');
-    ctx.font = cs.font || (cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily);
-    const padL = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.borderLeftWidth) || 0);
-    const rel = x - r.left - padL + el.scrollLeft;
-    const chars = Array.from(value);
-    let acc = '', pos = 0, best = 0, bestW = 0, bestD = Infinity;
-    for (let i = 0; i <= chars.length; i++) {
-      const w = ctx.measureText(acc).width;
-      if (Math.abs(w - rel) < bestD) { bestD = Math.abs(w - rel); best = pos; bestW = w; }
-      if (i < chars.length) { acc += chars[i]; pos += chars[i].length; }
-    }
-    return { idx: best, left: r.left + padL + bestW - el.scrollLeft, top: r.top + 6, height: r.height - 12 };
+    const c = el && el.selectionStart != null ? el.selectionStart : v.length;
+    const conv = syntax === 'lc' ? E.lcToUnicode : E.asciiToUnicode;
+    const r = T.convertTyped(v, c, conv);
+    if (r.value !== v) pending.current = { caret: r.caret, refocus: false };
+    onChange(r.value);
+  }
+
+  // the place in the answer nearest a point: the edge of a token
+  function dropAt(x, y, force) {
+    const box = ansRef.current;
+    if (!box) return null;
+    const r = box.getBoundingClientRect();
+    if (!force && (x < r.left - 12 || x > r.right + 12 || y < r.top - 24 || y > r.bottom + 24)) return null;
+    const els = box.querySelectorAll('[data-s]');
+    const pad = parseFloat(getComputedStyle(box).paddingLeft) || 10;
+    if (!els.length) return { idx: value.length, left: r.left + pad, top: r.top + 8, height: Math.max(20, r.height - 16) };
+    let best = null;
+    els.forEach((tok) => {
+      const tr = tok.getBoundingClientRect();
+      const dy = Math.max(0, Math.abs((tr.top + tr.bottom) / 2 - y) - tr.height / 2);
+      const a = +tok.dataset.s, b = +tok.dataset.e;
+      // an empty slot is one place, at its middle
+      const edges = a === b ? [[(tr.left + tr.right) / 2, a]] : [[tr.left, a], [tr.right, b]];
+      for (const [xx, o] of edges) {
+        const d = Math.abs(xx - x) + 3 * dy;
+        if (!best || d < best.d) best = { d, idx: o, left: xx, top: tr.top, height: tr.height };
+      }
+    });
+    return best;
   }
 
   const pieceFor = (s) => (s && models[s.src] ? T.pieceOf(models[s.src], s.a, s.b) : null);
@@ -604,7 +691,7 @@ function usePieces({ models, value, onChange, fieldRef, touch }) {
   function choose(next) {
     setSel(next);
     const p = pieceFor(next);
-    setSaid(p ? 'Selected: ' + p.spoken + '.' : 'Nothing selected.');
+    setSaid(p ? 'Selected: ' + p.spoken + '. Drag it into the answer, tap its place there, or put it in.' : 'Nothing selected.');
   }
   function tapToken(src, i, shift) {
     const M = models[src];
@@ -618,17 +705,39 @@ function usePieces({ models, value, onChange, fieldRef, touch }) {
     const p = T.pieceAt(M, i);
     choose(p ? { src, a: p.a, b: p.b } : null);
   }
-  function putSelected(refocus) {
+  function putSelected(refocus, at) {
     const p = pieceFor(sel);
     if (!p) return;
-    put(p, null, refocus);
+    put(p, at, refocus);
     setSel(null);
     setSaid('Put in: ' + p.spoken + '.');
   }
+  // a tap in the answer: put the selected piece of the formula there, or
+  // select a piece of the answer (widening the selection), or place the cursor
+  function tapAnswer(i, x, y) {
+    if (sel) { const hit = dropAt(x, y, true); putSelected(true, hit ? hit.idx : null); return; }
+    if (i == null) { const hit = dropAt(x, y, true); place(hit ? hit.idx : value.length, true); return; }
+    const L = T.loose(value);
+    const [s, e] = selection();
+    const t = L.toks[i];
+    if (!t) return;
+    if (e > s && t.s >= s && t.e <= e) {
+      const cur = T.tokensIn(L, s, e);
+      const g = cur && T.grow(L, cur.a, cur.b);
+      if (g) { const [a, b] = T.offsets(L, g.a, g.b); place(a, true, b); }
+      else place(e, true);
+      return;
+    }
+    const p = T.loosePiece(L, i);
+    const [a, b] = T.offsets(L, p.a, p.b);
+    place(a, true, b);
+  }
 
-  function onPointerDown(e, src, i) {
+  function onPointerDown(e, origin, src, i) {
     if (e.button != null && e.button !== 0) return;
-    dragRef.current = { src, i, x0: e.clientX, y0: e.clientY, id: e.pointerId, active: false };
+    suppressClick.current = false; // a click after a drag comes before any new press
+    if (origin === 'ans') { const t = e.target.closest && e.target.closest('[data-i]'); i = t ? +t.dataset.i : null; }
+    dragRef.current = { origin, src, i, x0: e.clientX, y0: e.clientY, id: e.pointerId, active: false };
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* old browser */ }
   }
   function onPointerMove(e) {
@@ -636,24 +745,50 @@ function usePieces({ models, value, onChange, fieldRef, touch }) {
     if (!d || d.id !== e.pointerId) return;
     if (!d.active && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 8) return;
     if (!d.active) {
+      if (d.origin === 'ans' && d.i == null) { dragRef.current = null; return; }
       d.active = true;
-      // a drag takes the selection when it starts on it, else the piece under it
-      if (inside(sel, d.src, d.i)) d.sel = sel;
-      else { const p = T.pieceAt(models[d.src], d.i); d.sel = { src: d.src, a: p.a, b: p.b }; setSel(d.sel); }
-      d.piece = pieceFor(d.sel);
+      if (d.origin === 'src') {
+        // a drag takes the selection when it starts on it, else the piece under it
+        if (inside(sel, d.src, d.i)) d.sel = sel;
+        else { const p = T.pieceAt(models[d.src], d.i); d.sel = { src: d.src, a: p.a, b: p.b }; setSel(d.sel); }
+        d.piece = pieceFor(d.sel);
+        d.html = pieceHTML(models[d.src], d.sel.a, d.sel.b, d.piece);
+      } else {
+        // a piece of the answer: the selection when it starts on it
+        const L = T.loose(value);
+        const [s, en] = selection();
+        const t = L.toks[d.i];
+        let span;
+        if (en > s && t.s >= s && t.e <= en) { const c = T.tokensIn(L, s, en); span = c ? T.offsets(L, c.a, c.b) : [s, en]; }
+        else { const p = T.loosePiece(L, d.i); span = T.offsets(L, p.a, p.b); }
+        d.span = span;
+        const c = T.tokensIn(L, span[0], span[1]);
+        d.html = c ? pieceHTML(L, c.a, c.b) : '';
+        place(span[0], false, span[1]);
+      }
     }
-    setDrag({ sel: d.sel, piece: d.piece, x: e.clientX, y: e.clientY, hit: dropAt(e.clientX, e.clientY) });
+    const hit = dropAt(e.clientX, e.clientY);
+    setDrag({ origin: d.origin, html: d.html, span: d.span, x: e.clientX, y: e.clientY, hit });
   }
   function onPointerUp(e) {
     const d = dragRef.current;
     dragRef.current = null;
-    if (!d || !d.active) return;
+    if (!d) return;
+    if (!d.active) {
+      if (d.origin === 'ans') tapAnswer(d.i, e.clientX, e.clientY);
+      return;
+    }
     suppressClick.current = true;
-    setTimeout(() => { suppressClick.current = false; }, 400);
     const hit = dropAt(e.clientX, e.clientY);
     setDrag(null);
-    if (hit && d.piece) { put(d.piece, hit.idx, true); setSel(null); setSaid('Put in: ' + d.piece.spoken + '.'); }
+    if (d.origin === 'src') {
+      if (hit && d.piece) { put(d.piece, hit.idx, true); setSel(null); setSaid('Put in: ' + d.piece.spoken + '.'); }
+      return;
+    }
+    if (hit) apply(T.moveSpan(value, d.span[0], d.span[1], hit.idx), true);
+    else { apply(T.removeSpan(value, d.span[0], d.span[1]), true); setSaid('Taken out of the answer.'); }
   }
+  const cancel = () => { dragRef.current = null; setDrag(null); };
   function onClick(e, src, i) {
     if (suppressClick.current) { suppressClick.current = false; return; }
     tapToken(src, i, e.shiftKey);
@@ -689,8 +824,8 @@ function usePieces({ models, value, onChange, fieldRef, touch }) {
           className={'pc-tok' + (on ? ' pc-sel' : '') + (on && i === sel.a ? ' pc-first' : '') + (on && i === sel.b ? ' pc-last' : '')}
           tabIndex={isStop(src, i) ? 0 : -1} aria-label={T.speak(t.text)} aria-pressed={on}
           onMouseDown={(e) => e.preventDefault()} onFocus={() => setFocusTok({ src, i })}
-          onPointerDown={(e) => onPointerDown(e, src, i)} onPointerMove={onPointerMove} onPointerUp={onPointerUp}
-          onPointerCancel={() => { dragRef.current = null; setDrag(null); }}
+          onPointerDown={(e) => onPointerDown(e, 'src', src, i)} onPointerMove={onPointerMove} onPointerUp={onPointerUp}
+          onPointerCancel={cancel}
           onClick={(e) => onClick(e, src, i)} onKeyDown={(e) => onKeyDown(e, src, i)}
           dangerouslySetInnerHTML={{ __html: pieceTokHTML(t.text) }} />
       );
@@ -713,6 +848,12 @@ function usePieces({ models, value, onChange, fieldRef, touch }) {
       <span className="pc-formula lx" role="group" aria-label="The formula, in pieces: select a piece, then drag it into the answer or put it in with the put in key">{out}</span>
     );
   }
+  const answer = (opts) => (
+    <PieceAnswer value={value} input={input} status={opts && opts.status} boxRef={ansRef}
+      placeholder={(opts && opts.placeholder) || 'Drag pieces of the formula here'}
+      dragSpan={drag && drag.origin === 'ans' ? drag.span : null}
+      onPointerDown={(e) => onPointerDown(e, 'ans')} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={cancel} />
+  );
 
   const key = (label, text, onPress, extra) => (
     <button type="button" className="tile-key" aria-label={label} onMouseDown={(e) => e.preventDefault()}
@@ -721,7 +862,7 @@ function usePieces({ models, value, onChange, fieldRef, touch }) {
   const cur = () => selection()[0];
   const prevLen = (p) => { const ch = Array.from(value.slice(0, p)).pop(); return ch ? ch.length : 0; };
   const nextLen = (p) => { const ch = Array.from(value.slice(p))[0]; return ch ? ch.length : 0; };
-  const dm = drag && models[drag.sel.src];
+  const del = (e) => { const [s, en] = selection(); apply(en > s ? T.removeSpan(value, s, en) : T.deleteBack(value, s, en), e.detail !== 0); };
   const keys = (
     <div className="pc-tray">
       <div className="tile-keys" role="group" aria-label="Putting pieces in, the cursor and deleting">
@@ -729,19 +870,20 @@ function usePieces({ models, value, onChange, fieldRef, touch }) {
         {touch && key('Move the cursor left', '◀', () => moveTo(cur() - prevLen(cur())))}
         {touch && key('Move the cursor right', '▶', () => moveTo(cur() + nextLen(cur())))}
         {key('Step out of the brackets', <>⇥<span className="tile-key-word"> out</span></>, () => moveTo(T.stepOut(value, cur())))}
-        {key('Delete', '⌫', (e) => { const [s, en] = selection(); apply(T.deleteBack(value, s, en), e.detail !== 0); })}
+        {key('Delete', '⌫', del)}
         {touch && key(keyboard ? 'Hide the keyboard' : 'Type with the keyboard', '⌨', toggleKeyboard, { 'aria-pressed': keyboard, className: 'tile-key' + (keyboard ? ' on' : '') })}
       </div>
       <span className="sr-only" aria-live="polite">{said}</span>
-      {drag && dm && (
-        <div className="tile-ghost tile" style={{ left: drag.x, top: drag.y }} aria-hidden="true">
-          <span className="lx" dangerouslySetInnerHTML={{ __html: pieceHTML(dm, drag.sel.a, drag.sel.b, drag.piece) }} />
+      {drag && (
+        <div className={'tile-ghost tile' + (drag.origin === 'ans' && !drag.hit ? ' pa-out' : '')} style={{ left: drag.x, top: drag.y }} aria-hidden="true">
+          <span className="lx" dangerouslySetInnerHTML={{ __html: drag.html }} />
+          {drag.origin === 'ans' && !drag.hit && <span className="pa-out-mark">✕</span>}
         </div>
       )}
       {drag && drag.hit && <div className="tile-drop" style={{ left: drag.hit.left, top: drag.hit.top, height: drag.hit.height }} aria-hidden="true" />}
     </div>
   );
-  return { formula, keys };
+  return { formula, answer, keys, onType };
 }
 
-Object.assign(window, { TreeMap, FocusStage, FocusPager, usePieces, isCoarsePointer });
+Object.assign(window, { TreeMap, FocusStage, FocusPager, PieceAnswer, usePieces, isCoarsePointer });

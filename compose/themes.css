@@ -2874,6 +2874,31 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
 .pc-tok.pc-sel.pc-first { border-top-left-radius: 5px; border-bottom-left-radius: 5px; }
 .pc-tok.pc-sel.pc-last { border-top-right-radius: 5px; border-bottom-right-radius: 5px; }
 .pc-tray { display: flex; flex-direction: column; gap: 8px; }
+/* S96: the answer, drawn as the formula is and arranged in place (mobile.jsx
+   PieceAnswer). The answer field stays underneath, out of sight, as the field
+   the keyboard and the screen reader use. */
+.entry-row.pc-on { position: relative; }
+.entry-row.pc-on > .entry { position: absolute; left: 14px; top: 10px; width: 2px; height: 2px; min-width: 0; padding: 0; border: 0; opacity: 0; overflow: hidden; pointer-events: none; }
+.entry-row.pc-on > .entry input { font-size: 16px; caret-color: transparent; }
+.entry-row.pc-on > .entry .live { display: none; }
+.pa-answer { flex: 1; min-width: 220px; min-height: 50px; box-sizing: border-box; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); padding: 10px 14px; font-size: 19px; line-height: 1.6; color: var(--ink); cursor: text; touch-action: none; user-select: none; -webkit-user-select: none; transition: border-color .15s, box-shadow .15s; overflow-wrap: anywhere; }
+.pa-answer.focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft); }
+.pa-answer.ok { border-color: var(--good); box-shadow: 0 0 0 3px var(--good-soft); }
+.pa-answer.err { border-color: var(--bad); box-shadow: 0 0 0 3px var(--bad-soft); }
+.pa-tok { border-radius: 4px; padding: 2px 0; cursor: grab; }
+.pa-gap { white-space: pre-wrap; }
+.pa-tok.pa-sel, .pa-gap.pa-sel { background: var(--accent-soft); box-shadow: 0 2px 0 var(--accent); }
+.pa-tok.pa-dragging, .pa-gap.pa-dragging { opacity: 0.35; }
+.pa-slot { display: inline-block; min-width: 0.85em; height: 1.05em; margin: 0 2px; box-sizing: border-box; border: 1.5px dashed var(--line); border-radius: 4px; vertical-align: -0.12em; text-align: center; }
+.pa-slot .pa-caret { height: 0.9em; vertical-align: top; margin: 1px 0 0; }
+.pa-placeholder { color: var(--muted); font-style: italic; font-size: 16px; margin-left: 4px; }
+.pa-caret { display: inline-block; width: 2px; height: 1.15em; margin: 0 -1px; vertical-align: text-bottom; background: var(--muted); opacity: 0.55; }
+.pa-caret.on { background: var(--accent); opacity: 1; animation: paBlink 1.06s steps(1) infinite; }
+@keyframes paBlink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pa-caret.on { animation: none; } }
+.tile-ghost.pa-out { border-color: var(--bad); opacity: 0.85; }
+.pa-out-mark { color: var(--bad); margin-left: 8px; font-size: 14px; }
+@media (pointer: coarse) { .pa-tok { padding: 6px 0; } }
 .tile { min-width: 40px; height: 40px; box-sizing: border-box; padding: 0 10px; border: var(--bw) solid var(--line); border-radius: 9px; background: var(--panel-2); color: var(--ink); font-size: 18px; display: inline-flex; align-items: center; justify-content: center; }
 .tile-brackets { color: var(--muted); margin-left: 1px; }
 .tile-key:disabled { opacity: 0.45; cursor: default; }
