@@ -144,6 +144,19 @@ function roundTripCheck() {
         const back = E.parse(E.asciiToUnicode(E.toStr(r.term)));
         if (!E.alphaEqual(back, r.term) && !E.alphaEqualAC(back, r.term)) fails.push(`${file}/${p.id}: ${E.toStr(r.term)}`);
       } catch (e) { fails.push(`${file}/${p.id}: reparse threw — ${e.message}`); }
+      // S101: a worksheet with a notation of its own shows every node in it, and
+      // a student types back what is shown; every solved node, leaves and
+      // steps included, has to read back in that notation (hk12: w for w0).
+      if (set.notation) {
+        let sol = {}; try { const root = F.parseTree(p.tree); sol = F.solveTree(root, set); } catch { sol = {}; }
+        for (const [id, m] of Object.entries(sol)) {
+          if (!m || !m.term) continue;
+          checked++;
+          const shown = E.toStr(m.term, -1, set.notation);
+          const back = E.tryParse(shown, set.notation);
+          if (!back.ok || !(E.alphaEqual(back.ast, m.term) || E.alphaEqualAC(back.ast, m.term))) fails.push(`${file}/${p.id} node ${id} in ${set.notation} notation: shown ${shown}, read back ${back.ok ? E.toStr(back.ast) : back.error}`);
+        }
+      }
     }
   }
   if (fails.length) {
