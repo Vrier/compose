@@ -2968,6 +2968,139 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
 .view-sheet-body .settings-row:last-child { border-bottom: 0; }
 .view-sheet-body .settings-label { font-size: 15px; }
 
+/* =========================================================================
+   S100 — the sidebar in two zones (desktop and the tablet drawer) and the
+   phone Menu as pages. Top zone: Resume, search, the library. Pinned foot:
+   Progress, For instructors, Help, Settings, the account; Help, For
+   instructors and the account open a pop-up beside the sidebar.
+   ========================================================================= */
+.sb-resume-wrap { padding: 12px 12px 0; }
+.sb-resume, .mb-resume {
+  display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box;
+  padding: 9px 12px; border: var(--bw) solid var(--accent); border-radius: 10px;
+  background: var(--accent-soft); color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+}
+.sb-resume:hover { filter: brightness(1.02); }
+.sb-resume-main, .mb-resume-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sb-resume-kicker, .mb-resume-kicker {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 9.5px;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--accent-ink);
+}
+.sb-resume-label, .mb-resume-label { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-resume-sub, .mb-resume-sub { font-size: 11.5px; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-resume-caret, .mb-resume-caret { flex: none; font-size: 18px; color: var(--accent-ink); }
+.sb-body > .sb-search-wrap { border-bottom: 0; padding-bottom: 6px; }
+.sb-scroll > div > .sb-kicker:first-child { padding-top: 6px; }
+
+.sb-nav {
+  position: relative; flex: none; display: flex; flex-direction: column; gap: 1px;
+  padding: 6px 6px 4px; border-top: var(--bw) solid var(--line); background: var(--panel-2);
+}
+.sb-nav-row {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 34px;
+  padding: 6px 10px; border: 0; border-radius: 8px; background: transparent; cursor: pointer;
+  font-family: inherit; font-size: 13.5px; color: var(--ink); text-align: left;
+}
+.sb-nav-row:hover { background: var(--panel); color: var(--accent-ink); }
+.sb-nav-row.open, .sb-nav-row.on { background: color-mix(in oklab, var(--accent) 16%, var(--panel)); color: var(--ink); }
+.sb-nav-glyph { width: 18px; flex: none; text-align: center; font-size: 13px; opacity: .85; }
+.sb-nav-title { flex: 1; min-width: 0; }
+.sb-nav-extra { flex: none; white-space: nowrap; font-size: 11px; color: var(--faint-text); }
+.sb-nav-row.on .sb-nav-extra, .sb-nav-row.open .sb-nav-extra { color: var(--ink-soft); }
+.sb-nav-caret { flex: none; font-size: 15px; color: var(--faint); width: 10px; text-align: center; }
+/* the Settings cog as one of the foot's rows */
+.sb-nav .cog-wrap { display: flex; }
+.sb-nav .cog-btn.with-label {
+  width: 100%; height: auto; min-height: 34px; padding: 6px 10px; gap: 10px; justify-content: flex-start;
+  border-radius: 8px; font-size: 13.5px; color: var(--ink);
+}
+.sb-nav .cog-btn.with-label svg { width: 16px; height: 16px; margin: 0 1px; flex: none; }
+.sb-nav .cog-btn.with-label:hover { background: var(--panel); color: var(--accent-ink); }
+.sb-nav .cog-btn.with-label.on { background: color-mix(in oklab, var(--accent) 16%, var(--panel)); border-color: transparent; color: var(--ink); }
+.sb-nav .cog-btn.with-label:hover svg, .sb-nav .cog-btn.with-label.on svg { transform: none; }
+.sb-nav .cog-wrap.cog-up .settings-pop { left: 280px; bottom: 10px; }
+.sb-acct {
+  display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 4px;
+  padding: 8px 10px; border: 0; border-top: var(--bw) solid var(--line-soft); border-radius: 0;
+  background: transparent; cursor: pointer; font: inherit; color: var(--ink); text-align: left;
+}
+.sb-acct:hover, .sb-acct.open { background: var(--panel); }
+.sb-acct-av, .mb-acct-av {
+  flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent); color: var(--on-accent, #fff); font-size: 12px; font-weight: 600;
+}
+.sb-acct-av.anon, .mb-acct-av.anon { background: transparent; color: var(--muted); border: 1.5px dashed var(--line); font-weight: 400; }
+.sb-acct-main, .mb-acct-main { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+.sb-acct-name, .mb-acct-name { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-acct-sub, .mb-acct-sub { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-acct-av.anon + .sb-acct-main .sb-acct-sub, .mb-acct-av.anon + .mb-acct-main .mb-acct-sub { color: var(--accent-ink); }
+.sb-foot:empty { display: none; }
+.sb-nav + .sb-foot { padding: 4px 12px 6px; border-top: 0; background: var(--panel-2); }
+
+.foot-pop {
+  position: fixed; z-index: 47; width: 260px; max-width: calc(100vw - 16px); box-sizing: border-box;
+  overflow-y: auto; padding: 6px 0 8px; background: var(--panel); color: var(--ink);
+  border: var(--bw) solid var(--line); border-radius: 12px; box-shadow: var(--shadow);
+  animation: palPop .14s ease-out; text-align: left;
+}
+.foot-pop.inline { position: absolute; left: 6px; right: 6px; bottom: calc(100% + 6px); width: auto; max-height: 60vh; }
+.foot-pop-title {
+  padding: 6px 16px 4px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 9.5px;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--faint-text);
+}
+.foot-pop-kicker { padding: 8px 16px 2px; font-size: 10px; letter-spacing: .11em; text-transform: uppercase; color: var(--muted); }
+.foot-pop-sep { height: 0; margin: 6px 12px; border-top: var(--bw) solid var(--line-soft); }
+.foot-pop .sb-row { font-size: 13px; }
+.foot-pop .sb-id-card { margin-top: 4px; }
+.foot-pop .sb-empty-note { padding-top: 2px; }
+@media (prefers-reduced-motion: reduce) { .foot-pop { animation: none; } }
+.sb-rail .foot-pop { text-align: left; }
+
+/* phone: the Menu root, its pages, the title switch, All worksheets */
+.mb-acct {
+  display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); margin: 14px 16px 10px;
+  padding: 10px 14px; min-height: 56px; box-sizing: border-box;
+  border: var(--bw) solid var(--line-soft); border-radius: 12px; background: var(--panel);
+  font: inherit; color: var(--ink); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.mb-acct:active { background: var(--accent-soft); }
+.mb-acct-av { width: 36px; height: 36px; font-size: 14px; }
+.mb-acct-name { font-size: 15px; }
+.mb-acct-sub { font-size: 12px; white-space: normal; }
+.mb-resume { width: calc(100% - 32px); margin: 0 16px; min-height: 64px; padding: 11px 14px; border-radius: 12px; -webkit-tap-highlight-color: transparent; }
+.mb-resume-label { font-size: 16px; }
+.mb-resume-sub { font-size: 12.5px; }
+.mb-resume-caret { font-size: 22px; }
+.mb-menu-list { margin-top: 16px; border-top: var(--bw) solid var(--line-soft); }
+.mb-menu-list > .mb-row { border-bottom: var(--bw) solid var(--line-soft); background: var(--panel); color: var(--ink); font-size: 15px; }
+.mb-menu-list .mb-row-glyph { display: flex; justify-content: center; }
+.mb-page { padding-bottom: 20px; }
+.mb-page > .mb-row { border-bottom: var(--bw) solid var(--line-soft); }
+.mb-unlock-btn {
+  display: block; width: calc(100% - 32px); margin: 2px 16px 4px; min-height: 46px;
+  border: var(--bw) solid var(--accent); border-radius: 10px; background: var(--accent-soft);
+  color: var(--accent-ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.mb-th-back {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 32px; margin: -4px 0 0 -6px; padding: 0 6px;
+  border: 0; border-radius: 7px; background: transparent; font: inherit; font-size: 13.5px;
+  color: var(--accent-ink); cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.mb-th-back:active { background: var(--accent-soft); }
+.mb-ws-title-row { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.mb-ws-caret {
+  flex: none; font-size: 11px; line-height: 1; color: var(--accent-ink);
+  border: var(--bw) solid var(--line); border-radius: 6px; padding: 3px 5px;
+}
+.mb-th-back:focus-visible, .mb-acct:focus-visible, .mb-resume:focus-visible, .mb-unlock-btn:focus-visible,
+.sb-resume:focus-visible, .sb-nav-row:focus-visible, .sb-acct:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* S100: the derivation header's buttons keep to one line each; the row wraps */
+.prob-head-row { flex-wrap: wrap; row-gap: 8px; }
+.prob-head-row > .btn-ghost, .prob-head-row .view-btn, .prob-head-row .png-btn { white-space: nowrap; flex: none; }
+/* and View, PNG, Copy LaTeX and Hint take the size of Truth conditions and Reset */
+.app:not(.is-mobile) .prob-head-row .view-btn, .app:not(.is-mobile) .prob-head-row .png-btn,
+.app:not(.is-mobile) .prob-head-row .latex-btn, .app:not(.is-mobile) .prob-head-row .hint-btn { font-size: 12px; padding: 3px 10px; }
+
 
 /* ===========================================================================
    lingdown.css — typesetting for the lingdown engine. Themable via --ld-*
@@ -14022,6 +14155,7 @@ function composeImportProgress(file, onDone) {
     window.location.reload();
   });
 }
+const GEAR_PATH = "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z";
 function PhoneInterstitial({ onContinue }) {
   const url = window.location.href;
   const a = window.COMPOSE_CONFIG && window.COMPOSE_CONFIG.assignment || {};
@@ -14850,6 +14984,8 @@ function App() {
   const [mbQuery, setMbQuery] = useState("");
   const [mbFootCopied, setMbFootCopied] = useState(false);
   const [mbExpanded, setMbExpanded] = useState(null);
+  const MB_TO_MENU = { tab: "menu", label: "Menu" };
+  const [mbBackTo, setMbBackTo] = useState(MB_TO_MENU);
   const [ctxMenu, setCtxMenu] = useState(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const settingsBtnRef = useRef(null);
@@ -14995,6 +15131,37 @@ function App() {
   }, []);
   const tier = !isFullBuild || !auth ? "anon" : auth.record && auth.record.role === "instructor" ? "instructor" : "account";
   const canAuthor = !isStudentBuild || tier === "instructor" || BID === "hosted-root";
+  const showInstr = canAuthor && (!isFullBuild || tier === "instructor");
+  const GUIDE_PAGE = DOC_PAGES.find((d) => d.path === "/guide/");
+  const HELP_PAGES = DOC_PAGES.filter((d) => d !== GUIDE_PAGE);
+  const [footPop, setFootPop] = useState(null);
+  useEffect(() => {
+    if (!footPop) return;
+    const inside = (el) => !!el && !!el.closest && !!(el.closest(".foot-pop") || el.closest('[data-foot-pop="' + footPop.id + '"]'));
+    function onDown(e) {
+      if (!inside(e.target)) setFootPop(null);
+    }
+    function onFocusIn(e) {
+      if (!inside(e.target)) setFootPop(null);
+    }
+    function onKey(e) {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      const id = footPop.id;
+      setFootPop(null);
+      const b = document.querySelector('[data-foot-pop="' + id + '"]');
+      if (b) b.focus();
+    }
+    document.addEventListener("pointerdown", onDown, true);
+    document.addEventListener("focusin", onFocusIn);
+    document.addEventListener("keydown", onKey, true);
+    return () => {
+      document.removeEventListener("pointerdown", onDown, true);
+      document.removeEventListener("focusin", onFocusIn);
+      document.removeEventListener("keydown", onKey, true);
+    };
+  }, [footPop]);
   useEffect(() => {
     if (!isFullBuild || !auth || !auth.token) return;
     fetch("/api/collections/users/auth-refresh", { method: "POST", headers: { Authorization: auth.token } }).then(async (r) => {
@@ -16087,24 +16254,146 @@ function App() {
     setRailCollapsed(false);
     if (section) setNavSection(section);
   }
-  function sbLink(id, glyph, title, extra, onClick, current) {
-    return /* @__PURE__ */ React.createElement("div", { className: "sb-sec", key: id }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-sec-head sb-link" + (current ? " open" : ""), "aria-current": current ? "page" : void 0, onClick }, /* @__PURE__ */ React.createElement("span", { className: "sb-sec-glyph", "aria-hidden": "true" }, glyph), /* @__PURE__ */ React.createElement("span", { className: "sb-sec-title" }, title), extra ? /* @__PURE__ */ React.createElement("span", { className: "sb-sec-extra" }, extra) : null, /* @__PURE__ */ React.createElement("span", { className: "sb-sec-caret", "aria-hidden": "true" }, "\u203A")));
+  function toggleFootPop(id, e) {
+    if (footPop && footPop.id === id) {
+      setFootPop(null);
+      return;
+    }
+    setSettingsOpen(false);
+    if (isTablet) {
+      setFootPop({ id, inline: true });
+      return;
+    }
+    const r = e.currentTarget.getBoundingClientRect();
+    const sb = e.currentTarget.closest(".sidebar");
+    const left = Math.round((sb ? sb.getBoundingClientRect().right : r.right) + 8);
+    const bottom = Math.max(8, Math.round(window.innerHeight - r.bottom - 4));
+    setFootPop({ id, left, bottom });
   }
-  function sbSection(id, glyph, title, extra, body) {
-    const open = navSection === id;
-    return /* @__PURE__ */ React.createElement("div", { className: "sb-sec", key: id }, /* @__PURE__ */ React.createElement(
+  function footRow(id, glyph, title, extra, onClick, o) {
+    const opts = o || {};
+    const open = !!(opts.pop && footPop && footPop.id === id);
+    return /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
-        className: "sb-sec-head" + (open ? " open" : ""),
-        "aria-expanded": open,
-        onClick: () => setNavSection(open ? "" : id)
+        key: id,
+        className: "sb-nav-row" + (open ? " open" : "") + (opts.current ? " on" : ""),
+        "data-foot-pop": opts.pop ? id : void 0,
+        "aria-expanded": opts.pop ? open : void 0,
+        "aria-controls": open ? "foot-pop-" + id : void 0,
+        "aria-current": opts.current ? "page" : void 0,
+        onClick
       },
-      /* @__PURE__ */ React.createElement("span", { className: "sb-sec-glyph", "aria-hidden": "true" }, glyph),
-      /* @__PURE__ */ React.createElement("span", { className: "sb-sec-title" }, title),
-      extra ? /* @__PURE__ */ React.createElement("span", { className: "sb-sec-extra" }, extra) : null,
-      /* @__PURE__ */ React.createElement("span", { className: "sb-sec-caret", "aria-hidden": "true" }, open ? "\u25BE" : "\u25B8")
-    ), open && /* @__PURE__ */ React.createElement("div", { className: "sb-sec-body" }, body));
+      /* @__PURE__ */ React.createElement("span", { className: "sb-nav-glyph", "aria-hidden": "true" }, glyph),
+      /* @__PURE__ */ React.createElement("span", { className: "sb-nav-title" }, title),
+      extra ? /* @__PURE__ */ React.createElement("span", { className: "sb-nav-extra" }, extra) : null,
+      /* @__PURE__ */ React.createElement("span", { className: "sb-nav-caret", "aria-hidden": "true" }, "\u203A")
+    );
+  }
+  function footItem(key, glyph, label, act, on) {
+    return /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        key,
+        className: "sb-row" + (on ? " on" : ""),
+        "aria-current": on ? "page" : void 0,
+        onClick: () => {
+          setFootPop(null);
+          if (isTablet) setDrawer(null);
+          act();
+        }
+      },
+      /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, glyph),
+      /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, label)
+    );
+  }
+  function renderFootPop(id, title, body) {
+    if (!footPop || footPop.id !== id) return null;
+    const style = footPop.inline ? void 0 : { left: footPop.left + "px", bottom: footPop.bottom + "px", maxHeight: "calc(100vh - " + (footPop.bottom + 12) + "px)" };
+    return /* @__PURE__ */ React.createElement("div", { className: "foot-pop" + (footPop.inline ? " inline" : ""), id: "foot-pop-" + id, role: "group", "aria-label": title, style }, /* @__PURE__ */ React.createElement("div", { className: "foot-pop-title" }, title), body);
+  }
+  function renderFootPops() {
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, renderFootPop("help", "Help", HELP_PAGES.map((d) => footItem(d.path, d.glyph, d.title, () => openDoc(d.path), page === "doc" && docPath === d.path))), showInstr && renderFootPop("instr", "For instructors", /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "foot-pop-kicker" }, "Author"), footItem("editor", "\u270E", "Worksheet editor", () => openEditorSurface(), page === "editor"), footItem("scratch", "\u2710", "Scratchpad", () => openScratchpad(), page === "scratch"), footItem("reading", "\xB6", "Reading editor", () => setModal("reading")), footItem("import", "\u2191", "Import worksheet\u2026", () => {
+      setLoadErr(null);
+      if (fileInput.current) fileInput.current.click();
+    }), isFullBuild && tier === "instructor" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "foot-pop-kicker" }, "Classes"), footItem("assign", "\u2611", "Assign & share", () => setPage("assign"), page === "assign"), footItem("dash", "\u25C8", "My versions", () => setPage("dash"), page === "dash")), isFullBuild && GUIDE_PAGE && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "foot-pop-sep" }), footItem("guide", GUIDE_PAGE.glyph, GUIDE_PAGE.title, () => openDoc(GUIDE_PAGE.path), page === "doc" && docPath === GUIDE_PAGE.path)))), isFullBuild && renderFootPop("account", "Account", tier === "anon" ? /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "sb-empty-note" }, "Everything works without an account. An account keeps your unlocks and progress on every device, and an invite code makes it an instructor account."), /* @__PURE__ */ React.createElement("div", { className: "sb-account-btns" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary sb-signin-btn", onClick: () => {
+      setFootPop(null);
+      setDrawer(null);
+      setSigninMode("login");
+      setPage("signin");
+    } }, "Sign in"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost sb-signin-btn", onClick: () => {
+      setFootPop(null);
+      setDrawer(null);
+      setSigninMode("register");
+      setPage("signin");
+    } }, "Create an account"))) : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "sb-id-card" }, /* @__PURE__ */ React.createElement("div", { className: "sb-id-email" }, auth.record && auth.record.email || "Signed in"), /* @__PURE__ */ React.createElement("div", { className: "sb-id-meta" }, /* @__PURE__ */ React.createElement("span", { className: "sb-tier-badge" }, tier === "instructor" ? "instructor" : "student"))), footItem("signout", "\u2192", "Sign out", () => {
+      setAuth(null);
+      setPage("practice");
+    }))));
+  }
+  function accountIdent() {
+    const anon = tier === "anon";
+    const email = auth && auth.record && auth.record.email || "";
+    const name = auth && auth.record && auth.record.name || "";
+    return {
+      anon,
+      initial: anon ? "" : (name || email || "?").trim().charAt(0).toUpperCase() || "?",
+      main: anon ? "Not signed in" : name || email || "Signed in",
+      sub: anon ? "Sign in to sync unlocks and progress" : (tier === "instructor" ? "Instructor" : "Student") + " \xB7 signed in"
+    };
+  }
+  function renderAccountRow() {
+    const id = accountIdent();
+    const open = !!(footPop && footPop.id === "account");
+    return /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: "sb-acct" + (open ? " open" : ""),
+        "data-foot-pop": "account",
+        "aria-expanded": open,
+        "aria-controls": open ? "foot-pop-account" : void 0,
+        onClick: (e) => toggleFootPop("account", e)
+      },
+      /* @__PURE__ */ React.createElement("span", { className: "sb-acct-av" + (id.anon ? " anon" : ""), "aria-hidden": "true" }, id.anon ? "\u25C9" : id.initial),
+      /* @__PURE__ */ React.createElement("span", { className: "sb-acct-main" }, /* @__PURE__ */ React.createElement("span", { className: "sb-acct-name" }, id.main), /* @__PURE__ */ React.createElement("span", { className: "sb-acct-sub" }, id.sub)),
+      /* @__PURE__ */ React.createElement("span", { className: "sb-nav-caret", "aria-hidden": "true" }, "\u203A")
+    );
+  }
+  function resumeTarget() {
+    for (const r of Array.isArray(recents) ? recents : []) {
+      const l = LIB.find((x) => x.key === r.ws);
+      if (!l) continue;
+      const gs = l.set.groups.filter(isShownGroup);
+      const dot = String(r.ex || "").indexOf(".");
+      const gid = dot > 0 ? r.ex.slice(0, dot) : "", pid = dot > 0 ? r.ex.slice(dot + 1) : "";
+      let n = 0, count = 0, g = null, p = null;
+      gs.forEach((x) => x.problems.forEach((y) => {
+        count++;
+        if (x.id === gid && y.id === pid) {
+          g = x;
+          p = y;
+          n = count;
+        }
+      }));
+      return { r, l, g, p, n, count };
+    }
+    return null;
+  }
+  function resumeNow(t2) {
+    const isOpen = !custom && page === "practice" && t2.l.key === fileKey && group && problem && t2.g && t2.g.id === group.id && t2.p && t2.p.id === problem.id;
+    if (isOpen) {
+      if (!focusTree()) setExOpen(true);
+      return;
+    }
+    openRecent(t2.r);
+  }
+  function renderResumeRow() {
+    const t2 = resumeTarget();
+    if (!t2) return null;
+    return /* @__PURE__ */ React.createElement("div", { className: "sb-resume-wrap" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-resume", onClick: () => resumeNow(t2) }, /* @__PURE__ */ React.createElement("span", { className: "sb-resume-main" }, /* @__PURE__ */ React.createElement("span", { className: "sb-resume-kicker" }, "Resume"), /* @__PURE__ */ React.createElement("span", { className: "sb-resume-label lx" }, t2.p ? navLabel(t2.g, t2.p) : t2.l.title), /* @__PURE__ */ React.createElement("span", { className: "sb-resume-sub" }, t2.l.title, t2.p ? " \xB7 " + t2.n + " of " + t2.count : "")), /* @__PURE__ */ React.createElement("span", { className: "sb-resume-caret", "aria-hidden": "true" }, "\u203A")));
   }
   function sidebarCollections() {
     const CH = window.LCData && window.LCData.CHAPTERS || [];
@@ -16179,7 +16468,7 @@ function App() {
       ];
     }
     const entry = isFullBuild && !l.classSlug ? composeCuratedForWorksheet(l.key) : null;
-    return ctxCodeItems(entry).concat(canAuthor ? [{ glyph: "\u270E", label: "Copy to editor", act: () => ctxCopyToEditor(l.key, l.title) }] : []);
+    return ctxCodeItems(entry).concat(showInstr ? [{ glyph: "\u270E", label: "Copy to editor", act: () => ctxCopyToEditor(l.key, l.title) }] : []);
   }
   function renderWsRow(l) {
     const active = !custom && l.key === fileKey;
@@ -16200,23 +16489,11 @@ function App() {
       /* @__PURE__ */ React.createElement("span", { className: "sb-ws-caret", "aria-hidden": "true" }, "\u203A")
     );
   }
-  function renderSidebarBody() {
+  function renderLibrary() {
     const cols = sidebarCollections();
     const activeCol = cols.find((c) => c.items.some((l) => !custom && l.key === fileKey));
     const openId = openColl != null ? openColl : activeCol ? activeCol.id : cols[0] && cols[0].id;
-    const q = navQuery.trim().toLowerCase();
-    const results = q ? LIB.filter((l) => (l.title || "").toLowerCase().includes(q)).slice(0, 24) : null;
-    const wsTotal = LIB.length;
-    return /* @__PURE__ */ React.createElement("div", { className: "sb-body" }, isFullBuild && /* @__PURE__ */ React.createElement("div", { className: "sb-search-wrap" }, /* @__PURE__ */ React.createElement("div", { className: "sb-search" }, /* @__PURE__ */ React.createElement("span", { className: "sb-search-glyph", "aria-hidden": "true" }, "\u2315"), /* @__PURE__ */ React.createElement(
-      "input",
-      {
-        ref: searchRef,
-        value: navQuery,
-        onChange: (e) => setNavQuery(e.target.value),
-        "aria-label": "Search worksheets",
-        placeholder: "Search worksheets\u2026"
-      }
-    ), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-kbd", title: "Command palette (\u2318K)", "aria-label": "Open the command palette", onClick: () => openPalette() }, "\u2318K"))), /* @__PURE__ */ React.createElement("div", { className: "sb-scroll" }, results ? /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "sb-kicker" }, results.length, " ", results.length === 1 ? "result" : "results"), results.map((l) => renderWsRow(l)), results.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "sb-empty-note" }, "Nothing matches \u201C", navQuery.trim(), "\u201D. Try a chapter number, or a phrase from a worksheet title.")) : /* @__PURE__ */ React.createElement("div", null, sbSection("library", "\u274F", "Worksheets", wsTotal + (wsTotal === 1 ? " worksheet" : " worksheets"), /* @__PURE__ */ React.createElement("div", null, (() => {
+    return /* @__PURE__ */ React.createElement("div", null, (() => {
       const renderColl = (c) => {
         const ce = isFullBuild ? composeCuratedForPrefix(c.id) || (["cc", "hk", "papers"].indexOf(c.id) !== -1 ? composeCuratedByKey(c.id) : null) : null;
         return /* @__PURE__ */ React.createElement("div", { key: c.id }, /* @__PURE__ */ React.createElement("div", { className: "sb-coll-row" }, /* @__PURE__ */ React.createElement(
@@ -16288,10 +16565,7 @@ function App() {
         );
       });
       return out;
-    })(), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-row", onClick: () => {
-      setLoadErr(null);
-      setModal("files");
-    } }, /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, "\u2191"), /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, "Open a file\u2026")), isFullBuild && tier !== "anon" && classes && classes.length > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "sb-kicker" }, "My classes"), classes.map((c) => {
+    })(), isFullBuild && tier !== "anon" && classes && classes.length > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "sb-kicker" }, "My classes"), classes.map((c) => {
       const items = classLib.filter((l) => l.classSlug === c.slug);
       const cid = "class:" + c.slug;
       return /* @__PURE__ */ React.createElement("div", { key: cid }, /* @__PURE__ */ React.createElement(
@@ -16341,7 +16615,7 @@ function App() {
       {
         type: "button",
         className: "sb-row",
-        onContextMenu: (ev) => openCtxMenu(ev, ctxCodeItems(e).concat(e.kind === "worksheet" && canAuthor ? [{ glyph: "\u270E", label: "Copy to editor", act: () => ctxCopyToEditor(e.key, e.title) }] : [])),
+        onContextMenu: (ev) => openCtxMenu(ev, ctxCodeItems(e).concat(e.kind === "worksheet" && showInstr ? [{ glyph: "\u270E", label: "Copy to editor", act: () => ctxCopyToEditor(e.key, e.title) }] : [])),
         onClick: () => openCuratedEntry(e)
       },
       /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, "\u2317"),
@@ -16381,64 +16655,31 @@ function App() {
         },
         "\u2317"
       ));
-    })))), sbSection("continue", "\u21BB", "Continue", recents.length ? String(recents.length) : null, /* @__PURE__ */ React.createElement("div", null, recents.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "sb-empty-note" }, "Open an exercise and it appears here, most recent first."), recents.slice(0, 6).map((r) => {
-      const l = LIB.find((x) => x.key === r.ws);
-      if (!l) return null;
-      const gs = l.set.groups.filter(isShownGroup);
-      const dot = String(r.ex || "").indexOf(".");
-      const gid = dot > 0 ? r.ex.slice(0, dot) : "", pid = dot > 0 ? r.ex.slice(dot + 1) : "";
-      const g = gs.find((x) => x.id === gid);
-      const p = g && g.problems.find((x) => x.id === pid);
-      return /* @__PURE__ */ React.createElement("button", { type: "button", key: r.ws + "/" + r.ex, className: "sb-row", onClick: () => openRecent(r) }, /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, "\u25B8"), /* @__PURE__ */ React.createElement("span", { className: "sb-recent-main" }, /* @__PURE__ */ React.createElement("span", { className: "sb-recent-label lx" }, p ? navLabel(g, p) : l.title), /* @__PURE__ */ React.createElement("span", { className: "sb-recent-sub" }, l.title)), /* @__PURE__ */ React.createElement("span", { className: "sb-recent-at" }, relTime(r.at)));
-    }))), canAuthor && sbSection("author", "\u270E", "Author", null, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-row" + (page === "editor" ? " on" : ""), onClick: () => openEditorSurface() }, /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, "\u270E"), /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, "Worksheet editor"), /* @__PURE__ */ React.createElement("span", { className: "sb-row-note" }, "page")), /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        className: "sb-row" + (page === "scratch" ? " on" : ""),
-        "aria-current": page === "scratch" ? "true" : void 0,
-        onClick: () => openScratchpad()
-      },
-      /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, "\u2710"),
-      /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, "Scratchpad"),
-      /* @__PURE__ */ React.createElement("span", { className: "sb-row-note" }, "free")
-    ), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-row", onClick: () => setModal("reading") }, /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, "\xB6"), /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, "Reading editor")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-row", onClick: () => {
+    })), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-row", onClick: () => {
       setLoadErr(null);
-      if (fileInput.current) fileInput.current.click();
-    } }, /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, "\u2191"), /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, "Import worksheet\u2026")))), isFullBuild && tier === "instructor" && sbSection("assign", "\u2611", "Assign & share", null, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(
-      "button",
+      setModal("files");
+    } }, /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, "\u2191"), /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, "Open a file\u2026")));
+  }
+  function renderSidebarBody() {
+    const q = navQuery.trim().toLowerCase();
+    const results = q ? LIB.filter((l) => (l.title || "").toLowerCase().includes(q)).slice(0, 24) : null;
+    const instrOpen = !!(footPop && footPop.id === "instr");
+    const instrOn = ["editor", "scratch", "assign", "dash"].indexOf(page) !== -1 || page === "doc" && GUIDE_PAGE && docPath === GUIDE_PAGE.path;
+    const helpOn = page === "doc" && !(GUIDE_PAGE && docPath === GUIDE_PAGE.path);
+    return /* @__PURE__ */ React.createElement("div", { className: "sb-body" }, renderResumeRow(), isFullBuild && /* @__PURE__ */ React.createElement("div", { className: "sb-search-wrap" }, /* @__PURE__ */ React.createElement("div", { className: "sb-search" }, /* @__PURE__ */ React.createElement("span", { className: "sb-search-glyph", "aria-hidden": "true" }, "\u2315"), /* @__PURE__ */ React.createElement(
+      "input",
       {
-        type: "button",
-        className: "sb-row" + (page === "assign" ? " on" : ""),
-        "aria-current": page === "assign" ? "true" : void 0,
-        onClick: () => setPage("assign")
-      },
-      /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, "\u2611"),
-      /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, "Choose what a class sees"),
-      /* @__PURE__ */ React.createElement("span", { className: "sb-row-note" }, "page")
-    ), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-row" + (page === "dash" ? " on" : ""), onClick: () => setPage("dash") }, /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, "\u25C8"), /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, "My versions")))), sbLink("progress", "\u2713", "Progress", grandSolved + " solved", () => setPage("progress"), page === "progress"), isFullBuild && sbSection("help", "\u24D8", "Guide & help", null, /* @__PURE__ */ React.createElement("div", null, DOC_PAGES.map((d) => {
-      const on = page === "doc" && docPath === d.path;
-      return /* @__PURE__ */ React.createElement(
-        "button",
-        {
-          type: "button",
-          key: d.path,
-          className: "sb-row" + (on ? " on" : ""),
-          "aria-current": on ? "true" : void 0,
-          onClick: () => openDoc(d.path)
-        },
-        /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, d.glyph),
-        /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, d.title)
-      );
-    }))), isFullBuild && sbSection("account", "\u25C9", tier === "anon" ? "Account" : "Account \xB7 " + (tier === "instructor" ? "instructor" : "student"), null, tier === "anon" ? /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "sb-empty-note" }, "Everything works without an account \u2014 an account only keeps your unlocks and progress. An invite code turns it into an instructor account."), /* @__PURE__ */ React.createElement("div", { className: "sb-account-btns" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary sb-signin-btn", onClick: () => {
-      setSigninMode("login");
-      setPage("signin");
-    } }, "Sign in"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost sb-signin-btn", onClick: () => {
-      setSigninMode("register");
-      setPage("signin");
-    } }, "Create an account"))) : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "sb-id-card" }, /* @__PURE__ */ React.createElement("div", { className: "sb-id-email" }, auth.record && auth.record.email || "Signed in"), /* @__PURE__ */ React.createElement("div", { className: "sb-id-meta" }, /* @__PURE__ */ React.createElement("span", { className: "sb-tier-badge" }, tier === "instructor" ? "instructor" : "student"))), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-row", onClick: () => {
-      setAuth(null);
-      setPage("practice");
-    } }, /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, "\u2192"), /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, "Sign out")))))), /* @__PURE__ */ React.createElement("div", { className: "sb-foot" }, !isStudentBuild && /* @__PURE__ */ React.createElement(
+        ref: searchRef,
+        value: navQuery,
+        onChange: (e) => setNavQuery(e.target.value),
+        "aria-label": "Search worksheets",
+        placeholder: "Search worksheets\u2026"
+      }
+    ), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-kbd", title: "Command palette (\u2318K)", "aria-label": "Open the command palette", onClick: () => openPalette() }, "\u2318K"))), /* @__PURE__ */ React.createElement("div", { className: "sb-scroll" }, results ? /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "sb-kicker" }, results.length, " ", results.length === 1 ? "result" : "results"), results.map((l) => renderWsRow(l)), results.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "sb-empty-note" }, "Nothing matches \u201C", navQuery.trim(), "\u201D. Try a chapter number, or a phrase from a worksheet title.")) : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "sb-kicker" }, "Library"), renderLibrary())), /* @__PURE__ */ React.createElement("div", { className: "sb-nav" }, footRow("progress", "\u2713", "Progress", grandSolved + " solved", () => {
+      setFootPop(null);
+      setDrawer(null);
+      setPage("progress");
+    }, { current: page === "progress" }), showInstr && footRow("instr", "\u270E", "For instructors", null, (e) => toggleFootPop("instr", e), { pop: true, current: instrOn && !instrOpen }), isFullBuild && footRow("help", "\u24D8", "Help", null, (e) => toggleFootPop("help", e), { pop: true, current: helpOn }), !isTablet && renderSettingsCog({ up: true, label: "Settings" }), isFullBuild && renderAccountRow(), renderFootPops()), (!isStudentBuild || BUILD.version) && /* @__PURE__ */ React.createElement("div", { className: "sb-foot" }, !isStudentBuild && /* @__PURE__ */ React.createElement(
       "button",
       {
         className: "mode-toggle" + (teacherMode ? " teacher" : " student"),
@@ -16455,9 +16696,24 @@ function App() {
       /* @__PURE__ */ React.createElement("span", { className: "mode-label" }, "Student"),
       /* @__PURE__ */ React.createElement("span", { className: "mode-knob" }),
       /* @__PURE__ */ React.createElement("span", { className: "mode-label" }, "Teacher")
-    ), !isTablet && renderSettingsCog({ up: true, label: "Settings" }), /* @__PURE__ */ React.createElement("span", { className: "sb-version", title: (BUILD.label || "COMPOSE") + (BUILD.date ? " \xB7 " + BUILD.date : "") }, BUILD.version ? "v" + BUILD.version : "")));
+    ), /* @__PURE__ */ React.createElement("span", { className: "sb-version", title: (BUILD.label || "COMPOSE") + (BUILD.date ? " \xB7 " + BUILD.date : "") }, BUILD.version ? "v" + BUILD.version : "")));
   }
   function renderRail() {
+    const t2 = resumeTarget();
+    const railPop = (id, glyph, title) => /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: "rail-btn" + (footPop && footPop.id === id ? " on" : ""),
+        title,
+        "aria-label": title,
+        "data-foot-pop": id,
+        "aria-expanded": !!(footPop && footPop.id === id),
+        "aria-controls": footPop && footPop.id === id ? "foot-pop-" + id : void 0,
+        onClick: (e) => toggleFootPop(id, e)
+      },
+      glyph
+    );
     return /* @__PURE__ */ React.createElement("div", { className: "sb-rail" }, /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -16472,7 +16728,7 @@ function App() {
       "button",
       {
         type: "button",
-        className: "rail-btn" + (sidebarExpanded && navSection === "library" ? " on" : ""),
+        className: "rail-btn",
         title: "All worksheets",
         "aria-label": "All worksheets",
         onClick: () => drillOut("library")
@@ -16491,36 +16747,16 @@ function App() {
         }
       },
       "\u2630"
-    ), /* @__PURE__ */ React.createElement(
+    ), t2 && /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
-        className: "rail-btn" + (sidebarExpanded && navSection === "continue" ? " on" : ""),
-        title: "Continue",
-        "aria-label": "Continue \u2014 recent exercises",
-        onClick: () => drillOut("continue")
+        className: "rail-btn",
+        title: "Resume: " + (t2.p ? navLabel(t2.g, t2.p) : t2.l.title),
+        "aria-label": "Resume: " + (t2.p ? navLabel(t2.g, t2.p) : t2.l.title),
+        onClick: () => resumeNow(t2)
       },
       "\u21BB"
-    ), canAuthor && /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        className: "rail-btn" + (sidebarExpanded && navSection === "author" ? " on" : ""),
-        title: "Author",
-        "aria-label": "Author",
-        onClick: () => drillOut("author")
-      },
-      "\u270E"
-    ), isFullBuild && tier === "instructor" && /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        className: "rail-btn" + (sidebarExpanded && navSection === "assign" ? " on" : ""),
-        title: "Assign & share",
-        "aria-label": "Assign & share",
-        onClick: () => drillOut("assign")
-      },
-      "\u2611"
     ), /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -16531,27 +16767,7 @@ function App() {
         onClick: () => setPage("progress")
       },
       "\u2713"
-    ), isFullBuild && /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        className: "rail-btn" + (sidebarExpanded && navSection === "help" ? " on" : ""),
-        title: "Guide & help",
-        "aria-label": "Guide & help",
-        onClick: () => drillOut("help")
-      },
-      "\u24D8"
-    ), /* @__PURE__ */ React.createElement("div", { className: "rail-spacer" }), renderSettingsCog({ up: true, rail: true }), isFullBuild && /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        className: "rail-btn" + (sidebarExpanded && navSection === "account" ? " on" : ""),
-        title: "Account",
-        "aria-label": "Account",
-        onClick: () => drillOut("account")
-      },
-      "\u25C9"
-    ));
+    ), showInstr && railPop("instr", "\u270E", "For instructors"), isFullBuild && railPop("help", "\u24D8", "Help"), /* @__PURE__ */ React.createElement("div", { className: "rail-spacer" }), renderSettingsCog({ up: true, rail: true }), isFullBuild && railPop("account", "\u25C9", "Account"), renderFootPops());
   }
   function renderSidebar() {
     return /* @__PURE__ */ React.createElement("nav", { className: "sidebar" + (sidebarExpanded ? "" : " rail"), "aria-label": "Main" }, /* @__PURE__ */ React.createElement("div", { className: "sb-head" }, /* @__PURE__ */ React.createElement("span", { className: "sb-glyph", "aria-hidden": "true" }, "\u03BB"), sidebarExpanded && /* @__PURE__ */ React.createElement("div", { className: "sb-brand" }, /* @__PURE__ */ React.createElement("div", { className: "sb-wordmark" }, "Compose"), /* @__PURE__ */ React.createElement("div", { className: "sb-domain" }, "compose.tstephen.com")), /* @__PURE__ */ React.createElement(
@@ -16704,7 +16920,7 @@ function App() {
         "aria-controls": settingsOpen ? "settings-pop" : void 0,
         onClick: () => setSettingsOpen((v) => !v)
       },
-      /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 24 24", width: "18", height: "18", "aria-hidden": "true", focusable: "false", fill: "none", stroke: "currentColor", strokeWidth: "1.7", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("circle", { cx: "12", cy: "12", r: "3" }), /* @__PURE__ */ React.createElement("path", { d: "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" })),
+      /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 24 24", width: "18", height: "18", "aria-hidden": "true", focusable: "false", fill: "none", stroke: "currentColor", strokeWidth: "1.7", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("circle", { cx: "12", cy: "12", r: "3" }), /* @__PURE__ */ React.createElement("path", { d: GEAR_PATH })),
       o.label && /* @__PURE__ */ React.createElement("span", { className: "cog-label" }, o.label)
     ), settingsOpen && /* @__PURE__ */ React.createElement("div", { className: "settings-pop", id: "settings-pop", role: "dialog", "aria-label": "Settings", ref: settingsPopRef }, /* @__PURE__ */ React.createElement("div", { className: "sp-title" }, "Settings"), renderSettingsBody(), !isMobile && /* @__PURE__ */ React.createElement("div", { className: "sp-foot" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "sp-link", onClick: () => {
       setSettingsOpen(false);
@@ -16713,7 +16929,7 @@ function App() {
   }
   function renderTabletBar() {
     const pushed = page !== "practice";
-    const title = pushed ? page === "doc" ? (DOC_PAGES.find((d) => d.path === docPath) || {}).title || "Guide & help" : MB_TITLES[page] || "COMPOSE" : custom ? "Custom exercise" : lib ? lib.title : "No worksheet";
+    const title = pushed ? page === "doc" ? (DOC_PAGES.find((d) => d.path === docPath) || {}).title || "Help" : MB_TITLES[page] || "COMPOSE" : custom ? "Custom exercise" : lib ? lib.title : "No worksheet";
     const crumb = pushed ? null : custom ? "Scratch" : collectionOf(lib) || null;
     return /* @__PURE__ */ React.createElement("div", { className: "tb-bar" }, /* @__PURE__ */ React.createElement(
       "button",
@@ -16815,15 +17031,18 @@ function App() {
   }
   function palettePageRows(q) {
     const rows = [
-      { glyph: "\u2713", label: "Your progress", kicker: "page", hay: "progress solved score summary", act: () => setPage("progress") }
+      { glyph: "\u2713", label: "Progress", kicker: "page", hay: "progress solved score summary save restore file", act: () => setPage("progress") }
     ];
-    if (canAuthor) {
+    if (showInstr) {
       rows.push({ glyph: "\u270E", label: "Worksheet editor", kicker: "\u2318E", hay: "editor new worksheet author", act: () => openEditorSurface() });
       rows.push({ glyph: "\u2710", label: "Scratchpad", kicker: "page", hay: "scratchpad free composition", act: () => openScratchpad() });
     }
-    if (tier === "instructor") rows.push({ glyph: "\u25C8", label: "My versions", kicker: "page", hay: "dash versions hosting account", act: () => setPage("dash") });
+    if (tier === "instructor") {
+      rows.push({ glyph: "\u2611", label: "Assign & share", kicker: "page", hay: "assign share class students choose", act: () => setPage("assign") });
+      rows.push({ glyph: "\u25C8", label: "My versions", kicker: "page", hay: "dash versions hosting account", act: () => setPage("dash") });
+    }
     if (isFullBuild) {
-      DOC_PAGES.forEach((d) => rows.push({ glyph: d.glyph, label: d.title, kicker: "page", hay: d.hay, act: () => openDoc(d.path) }));
+      (showInstr ? DOC_PAGES : HELP_PAGES).forEach((d) => rows.push({ glyph: d.glyph, label: d.title, kicker: "page", hay: d.hay, act: () => openDoc(d.path) }));
     }
     return q ? rows.filter((r) => (r.label + " " + r.hay).toLowerCase().includes(q)) : rows;
   }
@@ -16858,7 +17077,7 @@ function App() {
       }
     };
     if (!q) {
-      push("Continue", recents.slice(0, 6).map((r) => {
+      push("Recent", recents.slice(0, 6).map((r) => {
         const l = LIB.find((x) => x.key === r.ws);
         if (!l) return null;
         const gs = l.set.groups.filter(isShownGroup);
@@ -16959,7 +17178,7 @@ function App() {
     const rows = [
       { label: "Search / jump to anything", keys: "\u2318K / Ctrl+K" },
       { label: "Collapse or expand the sidebar", keys: "\u2318\\ / Ctrl+\\" },
-      ...canAuthor ? [{ label: "Open the worksheet editor", keys: "\u2318E / Ctrl+E" }] : [],
+      ...showInstr ? [{ label: "Open the worksheet editor", keys: "\u2318E / Ctrl+E" }] : [],
       { label: "Previous / next exercise", keys: "J / K" },
       { label: "Go to the derivation tree", keys: "T" },
       { label: "Move between nodes in the tree", keys: "\u2190 \u2191 \u2192 \u2193 \xB7 Home" },
@@ -17013,9 +17232,13 @@ function App() {
   function renderDocPage() {
     const meta = DOC_PAGES.find((d) => d.path === docPath) || { title: "Page" };
     const ent = docCache.current[docPath] || { status: "loading" };
-    return /* @__PURE__ */ React.createElement("div", { className: "page-view doc-view" }, /* @__PURE__ */ React.createElement("div", { className: "doc-inner" }, /* @__PURE__ */ React.createElement("div", { className: "page-crumb-row doc-crumb-row" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "page-back", onClick: () => setPage("practice"), title: "Back to practice", "aria-label": "Back to practice" }, "\u2039"), /* @__PURE__ */ React.createElement("span", { className: "page-crumb" }, "Guide & help \xB7 ", meta.title), /* @__PURE__ */ React.createElement("a", { className: "doc-standalone", href: docPath, target: "_blank", rel: "noopener" }, "open standalone \u2197")), ent.status === "ready" ? /* @__PURE__ */ React.createElement("div", { className: "doc-embed", onClick: docLinkClick, dangerouslySetInnerHTML: { __html: ent.html } }) : ent.status === "error" ? /* @__PURE__ */ React.createElement("div", { className: "doc-fallback" }, "This page could not be loaded here. ", /* @__PURE__ */ React.createElement("a", { href: docPath }, "Open it as its own page instead.")) : /* @__PURE__ */ React.createElement("div", { className: "doc-fallback" }, "Loading\u2026")));
+    return /* @__PURE__ */ React.createElement("div", { className: "page-view doc-view" }, /* @__PURE__ */ React.createElement("div", { className: "doc-inner" }, /* @__PURE__ */ React.createElement("div", { className: "page-crumb-row doc-crumb-row" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "page-back", onClick: () => setPage("practice"), title: "Back to practice", "aria-label": "Back to practice" }, "\u2039"), /* @__PURE__ */ React.createElement("span", { className: "page-crumb" }, meta === GUIDE_PAGE ? "For instructors" : "Help", " \xB7 ", meta.title), /* @__PURE__ */ React.createElement("a", { className: "doc-standalone", href: docPath, target: "_blank", rel: "noopener" }, "open standalone \u2197")), ent.status === "ready" ? /* @__PURE__ */ React.createElement("div", { className: "doc-embed", onClick: docLinkClick, dangerouslySetInnerHTML: { __html: ent.html } }) : ent.status === "error" ? /* @__PURE__ */ React.createElement("div", { className: "doc-fallback" }, "This page could not be loaded here. ", /* @__PURE__ */ React.createElement("a", { href: docPath }, "Open it as its own page instead.")) : /* @__PURE__ */ React.createElement("div", { className: "doc-fallback" }, "Loading\u2026")));
   }
   function renderPageView() {
+    if (isMobile && page === "library") return renderMbLibrary();
+    if (isMobile && page === "help") return renderMbHelp();
+    if (isMobile && page === "instructors") return renderMbInstructors();
+    if (isMobile && page === "account") return renderMbAccount();
     if (page === "signin" || (page === "dash" || page === "assign") && tier !== "instructor") {
       return /* @__PURE__ */ React.createElement(
         SigninPage,
@@ -17094,7 +17317,11 @@ function App() {
     }
     return null;
   }
-  const MB_TITLES = { signin: "Account", dash: "My versions", assign: "Assign & share", progress: "Your progress", editor: "Worksheet editor", scratch: "Scratchpad" };
+  const MB_TITLES = { signin: "Account", account: "Account", library: "Worksheets", help: "Help & about", instructors: "For instructors", dash: "My versions", assign: "Assign & share", progress: "Progress", editor: "Worksheet editor", scratch: "Scratchpad" };
+  const MB_ONLY_PAGES = ["library", "help", "instructors", "account"];
+  React.useEffect(() => {
+    if (!isMobile && MB_ONLY_PAGES.indexOf(page) !== -1) setPage("practice");
+  }, [isMobile, page]);
   function mbGoTab(id) {
     setModal(null);
     setSheet(null);
@@ -17102,20 +17329,40 @@ function App() {
     setPage("practice");
     setMtab(id);
   }
-  function mbPush(pg) {
+  React.useEffect(() => {
+    if (page === "practice") setMbBackTo(MB_TO_MENU);
+  }, [page]);
+  function mbLeave(tab) {
+    setSheet(null);
+    setMbQuery("");
+    setMbBackTo(MB_TO_MENU);
+    setPage("practice");
+    setMtab(tab);
+  }
+  function mbPush(pg, back) {
     setSheet(null);
     setUnlockOpen(false);
+    setMbBackTo(back || MB_TO_MENU);
     setPage(pg);
   }
   function mbBack() {
+    const b = mbBackTo || MB_TO_MENU;
+    if (b.page) {
+      setMbBackTo(b.parent || MB_TO_MENU);
+      setPage(b.page);
+      return;
+    }
+    setMbBackTo(MB_TO_MENU);
     setPage("practice");
-    setMtab("menu");
+    setMtab(b.tab || "menu");
   }
+  const MB_TO_HELP = { page: "help", label: "Help & about", tab: "menu" };
+  const MB_TO_INSTR = { page: "instructors", label: "For instructors", tab: "menu" };
+  const MB_TO_LIB = { page: "library", label: "Worksheets", tab: "menu" };
   function mbOpenWorksheet(key) {
+    const dest = mbBackTo && mbBackTo.tab === "derive" ? "derive" : "exercises";
     openWorksheetKey(key);
-    setSheet(null);
-    setMbQuery("");
-    setMtab("derive");
+    mbLeave(dest);
   }
   function mbCollections() {
     const cols = sidebarCollections().map((c) => ({ id: c.id, label: c.label, items: c.items, family: c.family || null }));
@@ -17127,13 +17374,22 @@ function App() {
     if (isFullBuild && tier === "instructor" && ownVersions && ownVersions.length) {
       ownVersions.forEach((v) => {
         const items = ownedLib.filter((l) => l.ownSlug === v.slug);
-        if (items.length) cols.push({ id: "own:" + v.slug, label: v.title, items });
+        cols.push({ id: "own:" + v.slug, label: v.title, items, own: v });
       });
     }
     return cols;
   }
   function renderMobileDeriveHead() {
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-dhead" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-ws-btn", onClick: () => setSheet("ws"), title: "Switch worksheet" }, /* @__PURE__ */ React.createElement("span", { className: "mb-ws-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-ws-kicker" }, custom ? "Scratch" : collectionOf(lib) || "Worksheets"), /* @__PURE__ */ React.createElement("span", { className: "mb-ws-title" }, custom ? "Custom exercise" : lib ? lib.title : "No worksheet")), /* @__PURE__ */ React.createElement("span", { className: "mb-ws-switch", "aria-hidden": "true" }, "switch \u25BE")), hasContent && flatNav.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "mb-exnav", role: "group", "aria-label": "Exercise navigation" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-arrow", disabled: flatIdx <= 0, onClick: () => gotoFlat(-1), "aria-label": "Previous exercise" }, "\u2039"), /* @__PURE__ */ React.createElement("span", { className: "mb-score" }, doneCount, "/", probCount), /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-arrow", disabled: flatIdx < 0 || flatIdx >= flatNav.length - 1, onClick: () => gotoFlat(1), "aria-label": "Next exercise" }, "\u203A")), renderSettingsCog());
+    return /* @__PURE__ */ React.createElement("div", { className: "mb-dhead" }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: "mb-ws-btn",
+        onClick: () => mbPush("library", { tab: "derive", label: "Derive" }),
+        "aria-label": "Worksheet: " + (custom ? "Custom exercise" : lib ? lib.title : "none") + ". Switch worksheet"
+      },
+      /* @__PURE__ */ React.createElement("span", { className: "mb-ws-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-ws-kicker" }, custom ? "Scratch" : collectionOf(lib) || "Worksheets"), /* @__PURE__ */ React.createElement("span", { className: "mb-ws-title-row" }, /* @__PURE__ */ React.createElement("span", { className: "mb-ws-title" }, custom ? "Custom exercise" : lib ? lib.title : "No worksheet"), /* @__PURE__ */ React.createElement("span", { className: "mb-ws-caret", "aria-hidden": "true" }, "\u25BE")))
+    ), hasContent && flatNav.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "mb-exnav", role: "group", "aria-label": "Exercise navigation" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-arrow", disabled: flatIdx <= 0, onClick: () => gotoFlat(-1), "aria-label": "Previous exercise" }, "\u2039"), /* @__PURE__ */ React.createElement("span", { className: "mb-score" }, doneCount, "/", probCount), /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-arrow", disabled: flatIdx < 0 || flatIdx >= flatNav.length - 1, onClick: () => gotoFlat(1), "aria-label": "Next exercise" }, "\u203A")), renderSettingsCog());
   }
   function renderMobileExercises() {
     const codeRows = (() => {
@@ -17183,7 +17439,7 @@ function App() {
       );
       return null;
     })();
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-view mb-exview" }, /* @__PURE__ */ React.createElement("div", { className: "mb-tab-head" }, /* @__PURE__ */ React.createElement("div", { className: "mb-th-kicker" }, custom ? "Scratch" : collectionOf(lib) || "Worksheets"), /* @__PURE__ */ React.createElement("div", { className: "mb-th-row" }, /* @__PURE__ */ React.createElement("div", { className: "mb-th-title" }, custom ? "Custom exercise" : lib ? lib.title : "No worksheet"), probCount > 0 && /* @__PURE__ */ React.createElement("span", { className: "mb-th-score" }, doneCount, "/", probCount))), /* @__PURE__ */ React.createElement("div", { className: "mb-scroll mb-ex" }, hasContent ? renderExercisesScroll(() => setMtab("derive")) : /* @__PURE__ */ React.createElement("div", { className: "empty-note" }, "No worksheet open yet \u2014 tap the worksheet title on the Derive tab, or Menu \u2192 Switch worksheet.")), hasContent && !custom && /* @__PURE__ */ React.createElement("div", { className: "mb-ex-foot" }, codeRows, /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-row", onClick: resetAllProgress, title: "Clear all progress for this worksheet" }, /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, "\u21BA"), /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, "Reset all derivations"))));
+    return /* @__PURE__ */ React.createElement("div", { className: "mb-view mb-exview" }, /* @__PURE__ */ React.createElement("div", { className: "mb-tab-head" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-th-back", onClick: () => mbPush("library", { tab: "exercises", label: "Exercises" }) }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2039"), "All worksheets"), /* @__PURE__ */ React.createElement("div", { className: "mb-th-row" }, /* @__PURE__ */ React.createElement("div", { className: "mb-th-title" }, custom ? "Custom exercise" : lib ? lib.title : "No worksheet"), probCount > 0 && /* @__PURE__ */ React.createElement("span", { className: "mb-th-score" }, doneCount, "/", probCount))), /* @__PURE__ */ React.createElement("div", { className: "mb-scroll mb-ex" }, hasContent ? renderExercisesScroll(() => setMtab("derive")) : /* @__PURE__ */ React.createElement("div", { className: "empty-note" }, "No worksheet is open. All worksheets, above, lists the library.")), hasContent && !custom && /* @__PURE__ */ React.createElement("div", { className: "mb-ex-foot" }, codeRows, /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-row", onClick: resetAllProgress, title: "Clear all progress for this worksheet" }, /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, "\u21BA"), /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, "Reset all derivations"))));
   }
   function renderMobileReference() {
     const tab = refTab === "notes" && !hasReading ? "lexicon" : refTab === "rules" || refTab === "notes" ? refTab : "lexicon";
@@ -17260,112 +17516,66 @@ function App() {
   function mbKicker(glyph, label) {
     return /* @__PURE__ */ React.createElement("div", { className: "mb-kicker" }, /* @__PURE__ */ React.createElement("span", { className: "mb-kicker-glyph", "aria-hidden": "true" }, glyph), label);
   }
+  function gearSvg(size) {
+    return /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 24 24", width: size || 18, height: size || 18, "aria-hidden": "true", focusable: "false", fill: "none", stroke: "currentColor", strokeWidth: "1.7", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("circle", { cx: "12", cy: "12", r: "3" }), /* @__PURE__ */ React.createElement("path", { d: GEAR_PATH }));
+  }
   function renderMobileMenu() {
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-view mb-menu" }, /* @__PURE__ */ React.createElement("div", { className: "mb-scroll" }, mbKicker("\u274F", "Worksheets"), mbRow("ws", "\u274F", "Switch worksheet", custom ? "custom" : lib ? lib.title : null, () => setSheet("ws")), isFullBuild && tier !== "anon" && classes && classes.length > 0 && /* @__PURE__ */ React.createElement("div", null, mbKicker("\u274F", "My classes"), classes.map((c) => {
-      const items = classLib.filter((l) => l.classSlug === c.slug);
-      const cid = "class:" + c.slug;
-      const open = mbExpanded === cid;
-      return /* @__PURE__ */ React.createElement("div", { key: cid }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-row", "aria-expanded": open, onClick: () => setMbExpanded(open ? null : cid) }, /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, "\u274F"), /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, c.title), /* @__PURE__ */ React.createElement("span", { className: "mb-row-note" }, items.length + (items.length === 1 ? " worksheet" : " worksheets")), /* @__PURE__ */ React.createElement("span", { className: "mb-row-caret", "aria-hidden": "true" }, open ? "\u25BE" : "\u25B8")), open && items.map((l) => mbWsRow(l, true)), open && items.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "empty-note" }, "This class has no worksheets yet."), open && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-row mb-leave-row mb-sub", onClick: () => leaveClass(c) }, /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, "\u2715"), /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, "Leave this class\u2026")));
-    })), isFullBuild && tier === "instructor" && ownVersions && ownVersions.length > 0 && /* @__PURE__ */ React.createElement("div", null, mbKicker("\u25C8", "My versions"), ownVersions.map((v) => {
-      const items = ownedLib.filter((l) => l.ownSlug === v.slug);
-      const oid = "own:" + v.slug;
-      const open = mbExpanded === oid;
-      return /* @__PURE__ */ React.createElement("div", { key: oid }, /* @__PURE__ */ React.createElement("div", { className: "mb-row-split" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-row", "aria-expanded": open, onClick: () => setMbExpanded(open ? null : oid) }, /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, "\u25C8"), /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, v.title), /* @__PURE__ */ React.createElement("span", { className: "mb-row-note" }, items.length + (items.length === 1 ? " worksheet" : " worksheets")), /* @__PURE__ */ React.createElement("span", { className: "mb-row-caret", "aria-hidden": "true" }, open ? "\u25BE" : "\u25B8")), /* @__PURE__ */ React.createElement(
-        "button",
-        {
-          type: "button",
-          className: "mb-row-side",
-          title: "Unlock code for \u201C" + v.title + "\u201D \u2014 code + QR",
-          "aria-label": "Unlock code for " + v.title,
-          onClick: () => shareVersionById(v.id)
-        },
-        "\u2317"
-      )), open && items.map((l) => mbWsRow(l, true)), open && items.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "empty-note" }, "This version has no worksheets yet."), open && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-row mb-sub", onClick: () => openHostedEditor(v) }, /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, "\u270E"), /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, "Edit in worksheet editor")));
-    })), isFullBuild && mbRow("unlock", "\u2295", "Unlock with a code", null, () => {
-      setSheet(null);
-      setUnlockOpen(true);
-    }), isFullBuild && unlockedEntries.length > 0 && /* @__PURE__ */ React.createElement("div", null, mbKicker("\u2317", "Unlocked"), unlockedEntries.map((e) => /* @__PURE__ */ React.createElement("div", { className: "mb-row-split", key: "unl:" + e.key }, mbRow("unl:" + e.key, "\u2317", e.title, null, () => {
-      openCuratedEntry(e);
-      setSheet(null);
-      setMtab("derive");
-    }), /* @__PURE__ */ React.createElement(
+    const id = accountIdent();
+    const t2 = resumeTarget();
+    return /* @__PURE__ */ React.createElement("div", { className: "mb-view mb-menu" }, /* @__PURE__ */ React.createElement("div", { className: "mb-scroll" }, isFullBuild && /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
-        className: "mb-row-side",
-        title: "Remove from your list (the code unlocks it again any time)",
-        "aria-label": "Remove " + e.title + " from your list",
-        onClick: () => removeUnlocked(e.key)
-      },
-      "\u2715"
-    )))), isFullBuild && tier === "instructor" && /* @__PURE__ */ React.createElement("div", null, mbKicker("\u{1F4D6}", "Full library"), [["cc", "Coppock & Champollion"], ["hk", "Heim & Kratzer"], ["aps", "Altshuler, Parsons & Schwarzschild"], ["papers", "Classic papers"]].map(([fk, label]) => {
-      const fe = composeCuratedByKey(fk);
-      return /* @__PURE__ */ React.createElement("div", { className: "mb-row-split", key: "lib:" + fk }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-row", onClick: () => {
-        if (fe) {
-          applyCuratedEntry(fe);
-          setSheet(null);
-          setMtab("derive");
+        className: "mb-acct",
+        onClick: () => {
+          if (id.anon) {
+            setSigninMode("login");
+            mbPush("signin");
+          } else mbPush("account");
         }
-      } }, /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, "\u{1F4D6}"), /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, label)), fe && /* @__PURE__ */ React.createElement(
-        "button",
-        {
-          type: "button",
-          className: "mb-row-side",
-          title: "Unlock code for the whole " + label + " collection \u2014 code + QR",
-          "aria-label": "Unlock code for " + label,
-          onClick: () => setCodeEntry(fe)
-        },
-        "\u2317"
-      ));
-    })), recents.length > 0 && /* @__PURE__ */ React.createElement("div", null, mbKicker("\u21BB", "Continue"), recents.slice(0, 6).map((r) => {
-      const l = LIB.find((x) => x.key === r.ws);
-      if (!l) return null;
-      const gs = l.set.groups.filter(isShownGroup);
-      const dot = String(r.ex || "").indexOf(".");
-      const gid = dot > 0 ? r.ex.slice(0, dot) : "", pid = dot > 0 ? r.ex.slice(dot + 1) : "";
-      const g = gs.find((x) => x.id === gid);
-      const pb = g && g.problems.find((x) => x.id === pid);
-      return /* @__PURE__ */ React.createElement(
-        "button",
-        {
-          type: "button",
-          key: "rec:" + r.ws + "/" + r.ex,
-          className: "mb-row",
-          onClick: () => {
-            openRecent(r);
-            setSheet(null);
-            setMtab("derive");
-          }
-        },
-        /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, "\u25B8"),
-        /* @__PURE__ */ React.createElement("span", { className: "mb-recent-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-recent-label lx" }, pb ? navLabel(g, pb) : l.title), /* @__PURE__ */ React.createElement("span", { className: "mb-recent-sub" }, l.title)),
-        /* @__PURE__ */ React.createElement("span", { className: "mb-recent-at" }, relTime(r.at))
-      );
-    })), canAuthor && /* @__PURE__ */ React.createElement("div", null, mbKicker("\u270E", "Author"), mbRow("editor", "\u270E", "Worksheet editor", null, () => openEditorSurface()), mbRow("scratch", "\u2710", "Scratchpad", "free", () => mbPush("scratch")), mbRow("notes", "\xB6", "Reading editor", null, () => {
-      setSheet(null);
-      setModal("reading");
-    }), mbRow("import", "\u2191", "Import worksheet\u2026", null, () => {
+      },
+      /* @__PURE__ */ React.createElement("span", { className: "mb-acct-av" + (id.anon ? " anon" : ""), "aria-hidden": "true" }, id.anon ? "\u25C9" : id.initial),
+      /* @__PURE__ */ React.createElement("span", { className: "mb-acct-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-acct-name" }, id.main), /* @__PURE__ */ React.createElement("span", { className: "mb-acct-sub" }, id.sub)),
+      /* @__PURE__ */ React.createElement("span", { className: "mb-row-caret", "aria-hidden": "true" }, "\u203A")
+    ), t2 && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-resume", onClick: () => {
+      openRecent(t2.r);
+      mbLeave("derive");
+    } }, /* @__PURE__ */ React.createElement("span", { className: "mb-resume-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-resume-kicker" }, "Resume"), /* @__PURE__ */ React.createElement("span", { className: "mb-resume-label lx" }, t2.p ? navLabel(t2.g, t2.p) : t2.l.title), /* @__PURE__ */ React.createElement("span", { className: "mb-resume-sub" }, t2.l.title, t2.p ? " \xB7 " + t2.n + " of " + t2.count : "")), /* @__PURE__ */ React.createElement("span", { className: "mb-resume-caret", "aria-hidden": "true" }, "\u203A")), /* @__PURE__ */ React.createElement("div", { className: "mb-menu-list" }, mbRow("ws", "\u274F", "Worksheets", custom ? "Custom exercise" : lib ? lib.title : null, () => mbPush("library")), mbRow("progress", "\u2713", "Progress", grandSolved + " solved", () => mbPush("progress")), showInstr && mbRow("instr", "\u270E", "For instructors", null, () => mbPush("instructors")), isFullBuild && mbRow("help", "\u24D8", "Help & about", null, () => mbPush("help")), mbRow("settings", gearSvg(17), "Settings", null, () => setSheet("settings"))), /* @__PURE__ */ React.createElement("div", { className: "mb-stamp" }, BUILD.label || "COMPOSE", BUILD.version ? " \xB7 v" + BUILD.version : "", BUILD.date ? " \xB7 " + BUILD.date : "")));
+  }
+  function renderMbHelp() {
+    return /* @__PURE__ */ React.createElement("div", { className: "mb-page" }, HELP_PAGES.map((d) => mbRow("doc" + d.path, d.glyph, d.title, null, () => {
+      setMbBackTo(MB_TO_HELP);
+      openDoc(d.path);
+    })));
+  }
+  function renderMbInstructors() {
+    return /* @__PURE__ */ React.createElement("div", { className: "mb-page" }, mbKicker("\u270E", "Author"), mbRow("editor", "\u270E", "Worksheet editor", null, () => openEditorSurface()), mbRow("scratch", "\u2710", "Scratchpad", null, () => mbPush("scratch", MB_TO_INSTR)), mbRow("notes", "\xB6", "Reading editor", null, () => setModal("reading")), mbRow("import", "\u2191", "Import worksheet\u2026", null, () => {
       setLoadErr(null);
       if (fileInput.current) fileInput.current.click();
-    })), isFullBuild && tier === "instructor" && /* @__PURE__ */ React.createElement("div", null, mbKicker("\u2611", "Assign & share"), mbRow("assign", "\u2611", "Choose what a class sees", null, () => mbPush("assign")), mbRow("dash", "\u25C8", "My versions", null, () => mbPush("dash"))), mbKicker("\u25D0", "Settings"), mbRow("settings", "\u2699", "Appearance and layout", null, () => setSheet("settings")), mbKicker("\u2713", "Progress"), mbRow("progress", "\u2713", "Your progress", grandSolved + " solved", () => mbPush("progress")), isFullBuild && /* @__PURE__ */ React.createElement("div", null, mbKicker("\u24D8", "Guide & help"), DOC_PAGES.map((d) => mbRow("doc" + d.path, d.glyph, d.title, null, () => {
-      setSheet(null);
-      setUnlockOpen(false);
-      openDoc(d.path);
-    }))), isFullBuild && /* @__PURE__ */ React.createElement("div", null, mbKicker("\u25C9", tier === "anon" ? "Account" : "Account \xB7 " + (tier === "instructor" ? "instructor" : "student")), /* @__PURE__ */ React.createElement("div", { className: "mb-account" }, tier === "anon" ? /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "mb-account-note" }, "Everything works without an account. Signing in only adds keeping: unlocks and progress follow you between devices."), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary mb-signin-btn", onClick: () => {
-      setSigninMode("login");
-      mbPush("signin");
-    } }, "Sign in or create an account")) : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "mb-id" }, /* @__PURE__ */ React.createElement("span", { className: "mb-id-avatar", "aria-hidden": "true" }, "\u25C9"), /* @__PURE__ */ React.createElement("span", { className: "mb-id-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-id-email" }, auth.record && auth.record.email || "Signed in"), /* @__PURE__ */ React.createElement("span", { className: "mb-id-tier" }, tier === "instructor" ? "Instructor" : "Practice account")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-signout", onClick: () => {
+    }), isFullBuild && tier === "instructor" && /* @__PURE__ */ React.createElement("div", null, mbKicker("\u2611", "Classes"), mbRow("assign", "\u2611", "Assign & share", null, () => mbPush("assign", MB_TO_INSTR)), mbRow("dash", "\u25C8", "My versions", null, () => mbPush("dash", MB_TO_INSTR))), isFullBuild && GUIDE_PAGE && /* @__PURE__ */ React.createElement("div", null, mbKicker(GUIDE_PAGE.glyph, "Guide"), mbRow("guide", GUIDE_PAGE.glyph, GUIDE_PAGE.title, null, () => {
+      setMbBackTo(MB_TO_INSTR);
+      openDoc(GUIDE_PAGE.path);
+    })));
+  }
+  function renderMbAccount() {
+    if (tier === "anon") {
+      return /* @__PURE__ */ React.createElement("div", { className: "mb-page mb-account" }, /* @__PURE__ */ React.createElement("div", { className: "mb-account-note" }, "Everything works without an account. An account keeps your unlocks and progress on every device."), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary mb-signin-btn", onClick: () => {
+        setSigninMode("login");
+        mbPush("signin");
+      } }, "Sign in or create an account"));
+    }
+    return /* @__PURE__ */ React.createElement("div", { className: "mb-page mb-account" }, /* @__PURE__ */ React.createElement("div", { className: "mb-id" }, /* @__PURE__ */ React.createElement("span", { className: "mb-id-avatar", "aria-hidden": "true" }, accountIdent().initial), /* @__PURE__ */ React.createElement("span", { className: "mb-id-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-id-email" }, auth.record && auth.record.email || "Signed in"), /* @__PURE__ */ React.createElement("span", { className: "mb-id-tier" }, tier === "instructor" ? "Instructor" : "Student")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-signout", onClick: () => {
       setAuth(null);
-      setPage("practice");
-    } }, "Sign out"))))), /* @__PURE__ */ React.createElement("div", { className: "mb-stamp" }, BUILD.label || "COMPOSE", BUILD.version ? " \xB7 v" + BUILD.version : "", BUILD.date ? " \xB7 " + BUILD.date : "")));
+      mbLeave("menu");
+    } }, "Sign out")));
   }
   function mbPageTitle() {
-    if (page === "doc") return (DOC_PAGES.find((d) => d.path === docPath) || {}).title || "Guide & help";
+    if (page === "doc") return (DOC_PAGES.find((d) => d.path === docPath) || {}).title || "Help";
     return MB_TITLES[page] || "";
   }
   function renderMobileMain() {
     if (page !== "practice") {
-      return /* @__PURE__ */ React.createElement("div", { className: "mb-view mb-push" }, /* @__PURE__ */ React.createElement("div", { className: "mb-push-head" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-push-back", onClick: mbBack }, "\u2039 Menu"), /* @__PURE__ */ React.createElement("span", { className: "mb-push-title" }, mbPageTitle()), /* @__PURE__ */ React.createElement("span", { className: "mb-push-pad", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", { className: "mb-push-body" }, renderPageView()));
+      return /* @__PURE__ */ React.createElement("div", { className: "mb-view mb-push" }, /* @__PURE__ */ React.createElement("div", { className: "mb-push-head" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-push-back", onClick: mbBack }, "\u2039 ", mbBackTo && mbBackTo.label || "Menu"), /* @__PURE__ */ React.createElement("span", { className: "mb-push-title" }, mbPageTitle()), /* @__PURE__ */ React.createElement("span", { className: "mb-push-pad", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", { className: "mb-push-body" }, renderPageView()));
     }
     if (mtab === "derive") return /* @__PURE__ */ React.createElement(React.Fragment, null, renderMobileDeriveHead(), renderCenter());
     if (mtab === "exercises") return renderMobileExercises();
@@ -17381,7 +17591,7 @@ function App() {
       { id: "menu", glyph: "\u22EF", label: "Menu" }
     ];
     return /* @__PURE__ */ React.createElement("div", { className: "mb-foot mb-foot-slim" }, /* @__PURE__ */ React.createElement("nav", { className: "mb-tabbar", role: "tablist", "aria-label": "Main tabs" }, tabs.map((tb) => {
-      const on = pushed ? tb.id === "menu" : mtab === tb.id;
+      const on = pushed ? tb.id === (mbBackTo && mbBackTo.tab || "menu") : mtab === tb.id;
       return /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -17397,7 +17607,7 @@ function App() {
       );
     })));
   }
-  function renderWsSheet() {
+  function renderMbLibrary() {
     const q = mbQuery.trim().toLowerCase();
     const results = q ? LIB.filter((l) => (l.title || "").toLowerCase().includes(q)).slice(0, 24) : null;
     const cols = mbCollections();
@@ -17416,7 +17626,7 @@ function App() {
       /* @__PURE__ */ React.createElement("span", { className: "mb-coll-caret", "aria-hidden": "true" }, openId === c.id ? "\u25BE" : "\u25B8"),
       /* @__PURE__ */ React.createElement("span", { className: "mb-coll-label" }, c.label),
       /* @__PURE__ */ React.createElement("span", { className: "mb-coll-count" }, c.items.length)
-    ), openId === c.id && c.items.map((l) => mbWsRow(l)), openId === c.id && c.klass && c.items.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "empty-note" }, "This class has no worksheets yet."), openId === c.id && c.klass && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-row mb-leave-row", onClick: () => leaveClass(c.klass) }, /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, "\u2715"), /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, "Leave this class\u2026")));
+    ), openId === c.id && c.items.map((l) => mbWsRow(l)), openId === c.id && c.klass && c.items.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "empty-note" }, "This class has no worksheets yet."), openId === c.id && c.klass && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-row mb-leave-row", onClick: () => leaveClass(c.klass) }, /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, "\u2715"), /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, "Leave this class\u2026")), openId === c.id && c.own && c.items.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "empty-note" }, "This version has no worksheets yet."), openId === c.id && c.own && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-row", onClick: () => shareVersionById(c.own.id) }, /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, "\u2317"), /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, "Code & QR")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-row", onClick: () => openHostedEditor(c.own) }, /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, "\u270E"), /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, "Edit in worksheet editor"))));
     const grouped = [];
     const seenFam = {};
     cols.forEach((c) => {
@@ -17445,10 +17655,7 @@ function App() {
         ), famOpen && /* @__PURE__ */ React.createElement("div", { className: "mb-fam-body" }, famCols.map(renderColl)))
       );
     });
-    return /* @__PURE__ */ React.createElement(Sheet, { title: "Switch worksheet", side: "bottom", className: "sheet-list mb-ws-sheet", onClose: () => {
-      setSheet(null);
-      setMbQuery("");
-    } }, /* @__PURE__ */ React.createElement("div", { className: "mb-ws-list" }, /* @__PURE__ */ React.createElement("div", { className: "mb-search" }, /* @__PURE__ */ React.createElement("span", { className: "mb-search-glyph", "aria-hidden": "true" }, "\u2315"), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "mb-page mb-ws-list" }, /* @__PURE__ */ React.createElement("div", { className: "mb-search" }, /* @__PURE__ */ React.createElement("span", { className: "mb-search-glyph", "aria-hidden": "true" }, "\u2315"), /* @__PURE__ */ React.createElement(
       "input",
       {
         value: mbQuery,
@@ -17456,11 +17663,44 @@ function App() {
         "aria-label": "Search worksheets",
         placeholder: "Search worksheets\u2026"
       }
-    )), results ? /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "mb-kicker" }, results.length, " ", results.length === 1 ? "result" : "results"), results.map((l) => mbWsRow(l)), results.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "empty-note" }, "Nothing matches \u201C", mbQuery.trim(), "\u201D. Try a chapter number, or a phrase from a worksheet title.")) : /* @__PURE__ */ React.createElement("div", null, grouped), /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-row", onClick: () => {
+    )), isFullBuild && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-unlock-btn", onClick: () => {
       setSheet(null);
+      setUnlockOpen(true);
+    } }, "\u2295 Unlock with a code"), results ? /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "mb-kicker" }, results.length, " ", results.length === 1 ? "result" : "results"), results.map((l) => mbWsRow(l)), results.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "empty-note" }, "Nothing matches \u201C", mbQuery.trim(), "\u201D. Try a chapter number, or a phrase from a worksheet title.")) : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "mb-kicker" }, "Library"), cols.length === 1 && cols[0].id === "__loose" && !(ASSIGNMENT && ASSIGNMENT.title) ? cols[0].items.map((l) => mbWsRow(l)) : grouped), !results && isFullBuild && unlockedEntries.length > 0 && /* @__PURE__ */ React.createElement("div", null, mbKicker("\u2317", "Unlocked"), unlockedEntries.map((e) => /* @__PURE__ */ React.createElement("div", { className: "mb-row-split", key: "unl:" + e.key }, mbRow("unl:" + e.key, "\u2317", e.title, null, () => {
+      openCuratedEntry(e);
+      mbLeave("exercises");
+    }), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: "mb-row-side",
+        title: "Remove from your list (the code unlocks it again any time)",
+        "aria-label": "Remove " + e.title + " from your list",
+        onClick: () => removeUnlocked(e.key)
+      },
+      "\u2715"
+    )))), !results && isFullBuild && tier === "instructor" && /* @__PURE__ */ React.createElement("div", null, mbKicker("\u{1F4D6}", "Full library"), [["cc", "Coppock & Champollion"], ["hk", "Heim & Kratzer"], ["aps", "Altshuler, Parsons & Schwarzschild"], ["papers", "Classic papers"]].map(([fk, label]) => {
+      const fe = composeCuratedByKey(fk);
+      return /* @__PURE__ */ React.createElement("div", { className: "mb-row-split", key: "lib:" + fk }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-row", onClick: () => {
+        if (fe) {
+          applyCuratedEntry(fe);
+          mbLeave("exercises");
+        }
+      } }, /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, "\u{1F4D6}"), /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, label)), fe && /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          className: "mb-row-side",
+          title: "Unlock code for the whole " + label + " collection \u2014 code + QR",
+          "aria-label": "Unlock code for " + label,
+          onClick: () => setCodeEntry(fe)
+        },
+        "\u2317"
+      ));
+    })), /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-row", onClick: () => {
       setLoadErr(null);
       if (fileInput.current) fileInput.current.click();
-    } }, /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, "\u2191"), /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, "Open a file\u2026"))));
+    } }, /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, "\u2191"), /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, "Open a file\u2026")));
   }
   return /* @__PURE__ */ React.createElement(
     "div",
@@ -17567,7 +17807,6 @@ function App() {
     ))),
     isMobile && renderMobileFoot(),
     isTablet && renderTabletDrawers(),
-    (isMobile || isTablet) && sheet === "ws" && renderWsSheet(),
     (isMobile || isTablet) && sheet === "settings" && /* @__PURE__ */ React.createElement(Sheet, { title: "Settings", side: "bottom", className: "sheet-list mb-settings-sheet", onClose: () => setSheet(null) }, /* @__PURE__ */ React.createElement("div", { className: "settings-pop settings-in-sheet", role: "group", "aria-label": "Settings" }, renderSettingsBody())),
     ctxMenu && !isMobile && /* @__PURE__ */ React.createElement(
       "div",

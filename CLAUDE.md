@@ -51,8 +51,10 @@ Champollion's *Invitation to Formal Semantics*.
 One Hetzner VPS (167.233.233.109) runs PocketBase (pinned, `server/get-pocketbase.sh`)
 behind Caddy (auto-TLS). v1.2.0 (S44) is the FULL CONSOLIDATION on top of the
 §11 navigation & accounts redesign (N0–N7): ONE app entry at `/` — left
-sidebar (Worksheets/Continue/Author/Assign/Progress/Guide &
-help/Account, Settings in its foot, S99) with drill-in exercises column, right
+sidebar in two zones (S100: Resume, search and the library on top; a pinned
+foot of Progress, For instructors (a signed-in instructor's only, `showInstr`),
+Help, Settings and the account, the last three opening pop-ups beside the
+sidebar) with drill-in exercises column, right
 reference panel (Lexicon/Rules/Notes), the derivation switches in a View menu
 in the tree's header (S99), ⌘K
 palette; three responsive bands (S55/v1.3.0, `useLayoutMode(760,1180)` in
@@ -67,8 +69,10 @@ strip of the whole tree (S94), and an Answer tiles setting, on by
 default on a phone, makes the formula a step starts from selectable in any
 layout, its pieces dragged into an answer drawn as a formula and arranged in
 place there, the rest typed (S95, S96), compose/docs/MOBILE.md) — the old chip row is gone,
-worksheet-switching lives on the Derive header + Exercises tab, Unlock in the
-Menu tab. Guide & help rows render the doc pages IN-APP
+the Menu tab is a short list of pushed pages (S100: Worksheets, Progress, For
+instructors, Help & about, Settings), and the worksheet title in the Derive
+header and ‹ All worksheets in the Exercises tab open the Worksheets page,
+which holds Unlock. Help rows render the doc pages IN-APP
 (page:'doc' fetches the standalone page's <main>). The curated
 library is loaded ON DEMAND by the root app: build/assemble.mjs embeds a
 manifest (`window.COMPOSE_LIBRARY`, families→chapters→worksheet keys+titles,
@@ -123,8 +127,9 @@ only, never email. Shared helpers: `pb_hooks/dace_lib.js`.
 Routes: `/` = THE app (demo worksheet + on-demand library, S13/S44);
 `/cc` `/hk` `/aps` `/papers` + 25 chapter pages + `/editor` = tiny REDIRECT STUBS
 (S44, `<!--compose-stub-->` marker, noindex) → `/?code=<fixed code>` and
-`/?editor=1` (the in-app editor is open to ANON as the sandbox — authoring
-surfaces show for everyone on the root; hosting stays instructor-only);
+`/?editor=1` (the in-app editor is open to ANON as the sandbox at that
+address; since S100 the authoring rows show only to a signed-in instructor,
+and hosting stays instructor-only);
 `/v/:slug` = per-version student pages, kept as the no-account path
 (server-side template substitution, isolated localStorage via `island`);
 `/dash/` = legacy instructor dashboard (notes editing); `/edit/:id` =

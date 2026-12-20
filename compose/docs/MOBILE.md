@@ -21,36 +21,44 @@ writes the key and dispatches a `resize` so the hook re-evaluates in-tab.
 
 ## Mobile UI pieces (all in `mobile.jsx` + `app.jsx`)
 
-- **Derive header** (`mb-dhead`) — collection kicker + worksheet title (tap →
-  the switch sheet) and ‹ / › steppers over `flatNav`.
+- **Derive header** (`mb-dhead`): collection kicker, then the worksheet title
+  with a ▾, which is the switch (tap → the Worksheets page, back to Derive,
+  S100), and ‹ / › steppers over `flatNav`.
 - **Bottom tab bar** (`renderMobileFoot`, S55 slim four-tab bar) — Derive ⋔ ·
   Exercises ☰ · Reference 𝑓 · Menu ⋯. No chip row (retired in S55).
-- **Switch-worksheet sheet** (`renderWsSheet`, S59) — a bottom `Sheet` that is
-  the desktop worksheet browser at phone size: a `.mb-search` box on top
-  (local `mbQuery` state, never the desktop `navQuery`; non-empty → flat
-  filtered rows, desktop search semantics), else the sidebar hierarchy —
-  textbook families (`mb-fam-head`, caret + total) containing chapter
-  collections (`mb-coll-head`), loose collections, classes (with the Leave
-  row + empty note) and own versions — driven by the SAME `openFam`/`openColl`
-  state and activeCol/activeFam fallbacks as `renderSidebarBody`, so phone and
-  desktop remember the same place. `↑ Open a file…` stays at the foot.
-- **Exercises tab** (`renderMobileExercises`) — the exercise list over a
+- **Worksheets page** (`renderMbLibrary`, S100; the S59 switch sheet as a
+  pushed page): the desktop worksheet browser at phone size. A `.mb-search`
+  box (local `mbQuery` state, never the desktop `navQuery`; non-empty → flat
+  filtered rows, desktop search semantics) and ⊕ Unlock with a code on top,
+  then the sidebar hierarchy: textbook families (`mb-fam-head`, caret +
+  total) containing chapter collections (`mb-coll-head`), loose collections
+  (a lone one lists its worksheets directly), classes (with the Leave row +
+  empty note) and own versions (Code & QR, Edit in worksheet editor), driven
+  by the SAME `openFam`/`openColl` state and activeCol/activeFam fallbacks as
+  the sidebar's `renderLibrary`, so phone and desktop remember the same place.
+  Below: Unlocked (✕ removes), an instructor's Full library rows with ⌗, and
+  `↑ Open a file…`. A worksheet chosen here opens its Exercises tab; chosen
+  from the Derive header, the derivation.
+- **Exercises tab** (`renderMobileExercises`): `‹ All worksheets` (→ the
+  Worksheets page, back to Exercises, S100) above the title, then the exercise list over a
   pinned foot bar (`.mb-ex-foot`, S59) mirroring the desktop `colx-foot`
   rules: curated worksheet → `⌗ Code · XXXXXX` (tap copies, ✓ feedback) +
   `▦ QR & link` (CuratedCodeModal); an instructor's own hosted worksheet →
   one `⌗ Code & QR` row (VersionShareModal); class worksheets and /v builds →
   no code rows; `↺ Reset all derivations` below.
-- **Menu tab** (`renderMobileMenu`, S56 order + S59 parity) — parallels the
-  desktop sidebar: Worksheets (Switch worksheet / My classes / My versions —
-  both expandable IN PLACE via `mbExpanded`, versions with an inline ⌗ share
-  and an ✎ editor row / ⊕ Unlock / Unlocked with ✕ remove
-  split-rows / instructor Full-library rows with ⌗) → Continue (two-line
-  desktop-style recents) → Author (editor, scratchpad, ¶ Reading editor,
-  import) → Assign & share → Settings (one row, Appearance and layout; the
-  settings body in a sheet, S98) → Progress (Your progress, the page with
-  saving and restoring a file, S99) → Guide & help (Student help first) →
-  Account. The derivation switches are in the View menu of the tree's header
-  (a sheet on a phone), beside ⧉, the PNG export (S99).
+- **Menu tab** (`renderMobileMenu`, S100): a short list. The account card on
+  top (signed out → the sign-in page; signed in → the Account page with Sign
+  out), the Resume card (`resumeTarget`, the most recent exercise; → Derive),
+  then one row per page: Worksheets (`library`), Progress, For instructors
+  (`instructors`; only when `showInstr`: a signed-in instructor on the site,
+  always on the offline builds), Help & about (`help`) and Settings (the
+  settings body in a sheet, S98). Pushed pages (`mbPush(page, back)`) carry a
+  back control named after where they came from (`mbBackTo`: a tab, or a
+  parent page, so a help page opened from Help & about goes back there) and
+  the tab bar marks that tab. `help`, `instructors`, `account` and `library`
+  are phone pages; a wider layout falls back to the derivation. The
+  derivation switches are in the View menu of the tree's header (a sheet on
+  a phone), beside ⧉, the PNG export (S99).
 - **Focus view** (S92, redrawn S94; `TreeView` with `phone`, drawn by
   `FocusStage` and `TreeMap` in `mobile.jsx`) — the Derive tab shows one node
   and its daughters as a piece of the tree, with the tree's own classes

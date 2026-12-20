@@ -99,6 +99,9 @@ function composeImportProgress(file, onDone) {
   });
 }
 
+// gear outline after Feather's "settings" icon (MIT): the cog and the phone Menu
+const GEAR_PATH = 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z';
+
 function PhoneInterstitial({ onContinue }) {
   const url = window.location.href;
   const a = (window.COMPOSE_CONFIG && window.COMPOSE_CONFIG.assignment) || {};
@@ -1122,7 +1125,7 @@ function App() {
   const isTablet = layoutMode === 'tablet';
   // ---- N6 (S34): mobile chrome — bottom tabs + sheets ---------------------
   // mtab: which of the four bottom tabs is active (Derive is the stage).
-  // sheet: 'ws' (switch-worksheet bottom sheet) | null; the unlock sheet
+  // sheet: 'settings' (the phone's settings sheet) | null; the unlock sheet
   // reuses the N5 unlockOpen state (same dialog, restyled as a sheet).
   const [mtab, setMtab] = useState('derive');
   const [sheet, setSheet] = useState(null);
@@ -1178,6 +1181,10 @@ function App() {
   const [mbQuery, setMbQuery] = useState('');
   const [mbFootCopied, setMbFootCopied] = useState(false);
   const [mbExpanded, setMbExpanded] = useState(null);
+  // S100: where a pushed phone page's back control goes: a tab, or a parent
+  // page (a help page opened from Help & about goes back there).
+  const MB_TO_MENU = { tab: 'menu', label: 'Menu' };
+  const [mbBackTo, setMbBackTo] = useState(MB_TO_MENU);
   // S46: right-click context menu on sidebar worksheet/chapter rows —
   // { x, y, items: [{ glyph, label, act }] } | null. Escape / click-away
   // closes it; rows with no items keep the browser's own menu.
@@ -1313,6 +1320,37 @@ function App() {
   // standalone /editor page is a redirect stub) — authoring surfaces are
   // open to everyone on the root; saving to the server stays instructor-only.
   const canAuthor = !isStudentBuild || tier === 'instructor' || BID === 'hosted-root';
+  // S100: the instructor tools (authoring, classes, the Instructor guide) are
+  // shown on the site only to a signed-in instructor; the offline builds, which
+  // have no accounts, keep them. canAuthor still decides whether the editor
+  // works, so the /?editor=1 sandbox stays open.
+  const showInstr = canAuthor && (!isFullBuild || tier === 'instructor');
+  const GUIDE_PAGE = DOC_PAGES.find((d) => d.path === '/guide/');
+  const HELP_PAGES = DOC_PAGES.filter((d) => d !== GUIDE_PAGE);
+  // S100: the sidebar foot's pop-ups (Help, For instructors, Account): one
+  // open at a time, beside the sidebar on desktop and above the foot in the
+  // tablet drawer. Outside press, focus leaving and Escape close it.
+  const [footPop, setFootPop] = useState(null);
+  useEffect(() => {
+    if (!footPop) return;
+    const inside = (el) => !!el && !!el.closest && !!(el.closest('.foot-pop') || el.closest('[data-foot-pop="' + footPop.id + '"]'));
+    function onDown(e) { if (!inside(e.target)) setFootPop(null); }
+    function onFocusIn(e) { if (!inside(e.target)) setFootPop(null); }
+    function onKey(e) {
+      if (e.key !== 'Escape') return;
+      e.preventDefault(); e.stopPropagation();
+      const id = footPop.id; setFootPop(null);
+      const b = document.querySelector('[data-foot-pop="' + id + '"]'); if (b) b.focus();
+    }
+    document.addEventListener('pointerdown', onDown, true);
+    document.addEventListener('focusin', onFocusIn);
+    document.addEventListener('keydown', onKey, true);
+    return () => {
+      document.removeEventListener('pointerdown', onDown, true);
+      document.removeEventListener('focusin', onFocusIn);
+      document.removeEventListener('keydown', onKey, true);
+    };
+  }, [footPop]);
   useEffect(() => {
     // Validate the persisted token ONCE on boot. auth-refresh counts toward
     // the *:auth rate budget (5/min), so never call it anywhere else.
@@ -2116,6 +2154,7 @@ function App() {
         setRailCollapsed((v) => !v);
         return;
       }
+      // S100: the shortcut still opens the editor sandbox; it is listed only for an instructor
       if ((e.metaKey || e.ctrlKey) && (e.key === 'e' || e.key === 'E') && canAuthor) {
         e.preventDefault(); closePalette(); setShortcutsOpen(false); openEditorSurface(); return;
       }
@@ -2344,31 +2383,164 @@ function App() {
     setExOpen(false); setRailCollapsed(false);
     if (section) setNavSection(section);
   }
-  // S99: a sidebar destination in a section head's style, opening a page
-  function sbLink(id, glyph, title, extra, onClick, current) {
+  // S100: the sidebar is two zones. Top, scrolling: Resume, search and the
+  // library. Foot, pinned: Progress, For instructors, Help, Settings and the
+  // account, each opening a page or a pop-up and never closing the library.
+  function toggleFootPop(id, e) {
+    if (footPop && footPop.id === id) { setFootPop(null); return; }
+    setSettingsOpen(false);
+    if (isTablet) { setFootPop({ id, inline: true }); return; }
+    const r = e.currentTarget.getBoundingClientRect();
+    const sb = e.currentTarget.closest('.sidebar');
+    const left = Math.round((sb ? sb.getBoundingClientRect().right : r.right) + 8);
+    const bottom = Math.max(8, Math.round(window.innerHeight - r.bottom - 4));
+    setFootPop({ id, left, bottom });
+  }
+  function footRow(id, glyph, title, extra, onClick, o) {
+    const opts = o || {};
+    const open = !!(opts.pop && footPop && footPop.id === id);
     return (
-      <div className="sb-sec" key={id}>
-        <button type="button" className={'sb-sec-head sb-link' + (current ? ' open' : '')} aria-current={current ? 'page' : undefined} onClick={onClick}>
-          <span className="sb-sec-glyph" aria-hidden="true">{glyph}</span>
-          <span className="sb-sec-title">{title}</span>
-          {extra ? <span className="sb-sec-extra">{extra}</span> : null}
-          <span className="sb-sec-caret" aria-hidden="true">›</span>
-        </button>
+      <button type="button" key={id} className={'sb-nav-row' + (open ? ' open' : '') + (opts.current ? ' on' : '')}
+        data-foot-pop={opts.pop ? id : undefined}
+        aria-expanded={opts.pop ? open : undefined}
+        aria-controls={open ? 'foot-pop-' + id : undefined}
+        aria-current={opts.current ? 'page' : undefined}
+        onClick={onClick}>
+        <span className="sb-nav-glyph" aria-hidden="true">{glyph}</span>
+        <span className="sb-nav-title">{title}</span>
+        {extra ? <span className="sb-nav-extra">{extra}</span> : null}
+        <span className="sb-nav-caret" aria-hidden="true">›</span>
+      </button>
+    );
+  }
+  function footItem(key, glyph, label, act, on) {
+    return (
+      <button type="button" key={key} className={'sb-row' + (on ? ' on' : '')} aria-current={on ? 'page' : undefined}
+        onClick={() => { setFootPop(null); if (isTablet) setDrawer(null); act(); }}>
+        <span className="sb-ico" aria-hidden="true">{glyph}</span>
+        <span className="sb-row-label">{label}</span>
+      </button>
+    );
+  }
+  function renderFootPop(id, title, body) {
+    if (!footPop || footPop.id !== id) return null;
+    const style = footPop.inline ? undefined
+      : { left: footPop.left + 'px', bottom: footPop.bottom + 'px', maxHeight: 'calc(100vh - ' + (footPop.bottom + 12) + 'px)' };
+    return (
+      <div className={'foot-pop' + (footPop.inline ? ' inline' : '')} id={'foot-pop-' + id} role="group" aria-label={title} style={style}>
+        <div className="foot-pop-title">{title}</div>
+        {body}
       </div>
     );
   }
-  function sbSection(id, glyph, title, extra, body) {
-    const open = navSection === id;
+  function renderFootPops() {
     return (
-      <div className="sb-sec" key={id}>
-        <button type="button" className={'sb-sec-head' + (open ? ' open' : '')} aria-expanded={open}
-          onClick={() => setNavSection(open ? '' : id)}>
-          <span className="sb-sec-glyph" aria-hidden="true">{glyph}</span>
-          <span className="sb-sec-title">{title}</span>
-          {extra ? <span className="sb-sec-extra">{extra}</span> : null}
-          <span className="sb-sec-caret" aria-hidden="true">{open ? '▾' : '▸'}</span>
+      <React.Fragment>
+        {renderFootPop('help', 'Help', HELP_PAGES.map((d) => footItem(d.path, d.glyph, d.title, () => openDoc(d.path), page === 'doc' && docPath === d.path)))}
+        {showInstr && renderFootPop('instr', 'For instructors', (
+          <React.Fragment>
+            <div className="foot-pop-kicker">Author</div>
+            {footItem('editor', '✎', 'Worksheet editor', () => openEditorSurface(), page === 'editor')}
+            {footItem('scratch', '✐', 'Scratchpad', () => openScratchpad(), page === 'scratch')}
+            {footItem('reading', '¶', 'Reading editor', () => setModal('reading'))}
+            {footItem('import', '↑', 'Import worksheet…', () => { setLoadErr(null); if (fileInput.current) fileInput.current.click(); })}
+            {isFullBuild && tier === 'instructor' && (
+              <React.Fragment>
+                <div className="foot-pop-kicker">Classes</div>
+                {footItem('assign', '☑', 'Assign & share', () => setPage('assign'), page === 'assign')}
+                {footItem('dash', '◈', 'My versions', () => setPage('dash'), page === 'dash')}
+              </React.Fragment>
+            )}
+            {isFullBuild && GUIDE_PAGE && (
+              <React.Fragment>
+                <div className="foot-pop-sep" />
+                {footItem('guide', GUIDE_PAGE.glyph, GUIDE_PAGE.title, () => openDoc(GUIDE_PAGE.path), page === 'doc' && docPath === GUIDE_PAGE.path)}
+              </React.Fragment>
+            )}
+          </React.Fragment>
+        ))}
+        {isFullBuild && renderFootPop('account', 'Account', tier === 'anon' ? (
+          <div>
+            <div className="sb-empty-note">Everything works without an account. An account keeps your unlocks and progress on every device, and an invite code makes it an instructor account.</div>
+            <div className="sb-account-btns">
+              <button type="button" className="btn btn-primary sb-signin-btn" onClick={() => { setFootPop(null); setDrawer(null); setSigninMode('login'); setPage('signin'); }}>Sign in</button>
+              <button type="button" className="btn-ghost sb-signin-btn" onClick={() => { setFootPop(null); setDrawer(null); setSigninMode('register'); setPage('signin'); }}>Create an account</button>
+            </div>
+          </div>
+        ) : (
+          <div>
+            <div className="sb-id-card">
+              <div className="sb-id-email">{(auth.record && auth.record.email) || 'Signed in'}</div>
+              <div className="sb-id-meta">
+                <span className="sb-tier-badge">{tier === 'instructor' ? 'instructor' : 'student'}</span>
+              </div>
+            </div>
+            {footItem('signout', '→', 'Sign out', () => { setAuth(null); setPage('practice'); })}
+          </div>
+        ))}
+      </React.Fragment>
+    );
+  }
+  function accountIdent() {
+    const anon = tier === 'anon';
+    const email = (auth && auth.record && auth.record.email) || '';
+    const name = (auth && auth.record && auth.record.name) || '';
+    return {
+      anon,
+      initial: anon ? '' : ((name || email || '?').trim().charAt(0).toUpperCase() || '?'),
+      main: anon ? 'Not signed in' : (name || email || 'Signed in'),
+      sub: anon ? 'Sign in to sync unlocks and progress' : (tier === 'instructor' ? 'Instructor' : 'Student') + ' · signed in',
+    };
+  }
+  function renderAccountRow() {
+    const id = accountIdent();
+    const open = !!(footPop && footPop.id === 'account');
+    return (
+      <button type="button" className={'sb-acct' + (open ? ' open' : '')} data-foot-pop="account"
+        aria-expanded={open} aria-controls={open ? 'foot-pop-account' : undefined}
+        onClick={(e) => toggleFootPop('account', e)}>
+        <span className={'sb-acct-av' + (id.anon ? ' anon' : '')} aria-hidden="true">{id.anon ? '◉' : id.initial}</span>
+        <span className="sb-acct-main">
+          <span className="sb-acct-name">{id.main}</span>
+          <span className="sb-acct-sub">{id.sub}</span>
+        </span>
+        <span className="sb-nav-caret" aria-hidden="true">›</span>
+      </button>
+    );
+  }
+  // S100: the one Resume row (it replaces the Continue list): the most recent
+  // exercise, with its worksheet and its place in it.
+  function resumeTarget() {
+    for (const r of (Array.isArray(recents) ? recents : [])) {
+      const l = LIB.find((x) => x.key === r.ws);
+      if (!l) continue;
+      const gs = l.set.groups.filter(isShownGroup);
+      const dot = String(r.ex || '').indexOf('.');
+      const gid = dot > 0 ? r.ex.slice(0, dot) : '', pid = dot > 0 ? r.ex.slice(dot + 1) : '';
+      let n = 0, count = 0, g = null, p = null;
+      gs.forEach((x) => x.problems.forEach((y) => { count++; if (x.id === gid && y.id === pid) { g = x; p = y; n = count; } }));
+      return { r, l, g, p, n, count };
+    }
+    return null;
+  }
+  function resumeNow(t) {
+    const isOpen = !custom && page === 'practice' && t.l.key === fileKey && group && problem && t.g && t.g.id === group.id && t.p && t.p.id === problem.id;
+    if (isOpen) { if (!focusTree()) setExOpen(true); return; }
+    openRecent(t.r);
+  }
+  function renderResumeRow() {
+    const t = resumeTarget();
+    if (!t) return null;
+    return (
+      <div className="sb-resume-wrap">
+        <button type="button" className="sb-resume" onClick={() => resumeNow(t)}>
+          <span className="sb-resume-main">
+            <span className="sb-resume-kicker">Resume</span>
+            <span className="sb-resume-label lx">{t.p ? navLabel(t.g, t.p) : t.l.title}</span>
+            <span className="sb-resume-sub">{t.l.title}{t.p ? ' · ' + t.n + ' of ' + t.count : ''}</span>
+          </span>
+          <span className="sb-resume-caret" aria-hidden="true">›</span>
         </button>
-        {open && <div className="sb-sec-body">{body}</div>}
       </div>
     );
   }
@@ -2454,7 +2626,7 @@ function App() {
     }
     // class worksheets carry no code a student may share — omit those items
     const entry = isFullBuild && !l.classSlug ? composeCuratedForWorksheet(l.key) : null;
-    return ctxCodeItems(entry).concat(canAuthor
+    return ctxCodeItems(entry).concat(showInstr
       ? [{ glyph: '✎', label: 'Copy to editor', act: () => ctxCopyToEditor(l.key, l.title) }]
       : []);
   }
@@ -2473,15 +2645,194 @@ function App() {
       </button>
     );
   }
-  function renderSidebarBody() {
+  function renderLibrary() {
     const cols = sidebarCollections();
     const activeCol = cols.find((c) => c.items.some((l) => !custom && l.key === fileKey));
     const openId = openColl != null ? openColl : (activeCol ? activeCol.id : (cols[0] && cols[0].id));
+    return (
+            <div>
+              {(() => {
+                // one chapter/collection block — used at top level and
+                // nested inside a family (S53)
+                const renderColl = (c) => {
+                  const ce = isFullBuild
+                    ? (composeCuratedForPrefix(c.id)
+                      || (['cc', 'hk', 'papers'].indexOf(c.id) !== -1 ? composeCuratedByKey(c.id) : null))
+                    : null;
+                  return (
+                    <div key={c.id}>
+                      <div className="sb-coll-row">
+                        <button type="button" className="sb-coll-head" aria-expanded={openId === c.id}
+                          onContextMenu={(e) => openCtxMenu(e, ctxCodeItems(ce))}
+                          onClick={() => setOpenColl(openId === c.id ? '' : c.id)}>
+                          <span className="sb-coll-caret" aria-hidden="true">{openId === c.id ? '▾' : '▸'}</span>
+                          <span className="sb-coll-label">{c.label}</span>
+                          <span className="sb-coll-count">{c.items.length}</span>
+                        </button>
+                        {ce && <button type="button" className="sb-code-btn" title={'Unlock code for “' + c.label + '” — code + QR'}
+                          aria-label={'Unlock code for ' + c.label} onClick={() => setCodeEntry(ce)}>⌗</button>}
+                      </div>
+                      {openId === c.id && c.items.map((l) => renderWsRow(l))}
+                    </div>
+                  );
+                };
+                // S53: chapter collections in a textbook family (cc, hk, aps) nest
+                // under one family dropdown; the loose demo, Classic papers,
+                // bundles and My worksheets stay top-level.
+                const FAMS = { cc: 'Coppock & Champollion', hk: 'Heim & Kratzer', aps: 'Altshuler, Parsons & Schwarzschild' };
+                const activeFam = activeCol ? activeCol.family : null;
+                const out = []; const seenFam = {};
+                // S98: a lone loose collection lists its worksheets directly,
+                // without a second "Worksheets" header under Worksheets
+                if (cols.length === 1 && cols[0].id === '__loose' && !(ASSIGNMENT && ASSIGNMENT.title)) return cols[0].items.map((l) => renderWsRow(l));
+                cols.forEach((c) => {
+                  if (!c.family) { out.push(renderColl(c)); return; }
+                  if (seenFam[c.family]) return;
+                  seenFam[c.family] = true;
+                  const fk = c.family;
+                  const famCols = cols.filter((x) => x.family === fk);
+                  const famOpen = (openFam != null ? openFam : activeFam) === fk;
+                  const total = famCols.reduce((a, x) => a + x.items.length, 0);
+                  const fce = isFullBuild ? composeCuratedByKey(fk) : null;
+                  const fLabel = FAMS[fk] || fk;
+                  out.push(
+                    <div key={'fam:' + fk}>
+                      <div className="sb-coll-row">
+                        <button type="button" className="sb-coll-head sb-fam-head" aria-expanded={famOpen}
+                          onContextMenu={(e) => openCtxMenu(e, ctxCodeItems(fce))}
+                          onClick={() => setOpenFam(famOpen ? '' : fk)}>
+                          <span className="sb-coll-caret" aria-hidden="true">{famOpen ? '▾' : '▸'}</span>
+                          <span className="sb-coll-label">{fLabel}</span>
+                          <span className="sb-coll-count">{total}</span>
+                        </button>
+                        {fce && <button type="button" className="sb-code-btn" title={'Unlock code for “' + fLabel + '” — code + QR'}
+                          aria-label={'Unlock code for ' + fLabel} onClick={() => setCodeEntry(fce)}>⌗</button>}
+                      </div>
+                      {famOpen && <div className="sb-fam-body">{famCols.map(renderColl)}</div>}
+                    </div>
+                  );
+                });
+                return out;
+              })()}
+              {isFullBuild && tier !== 'anon' && classes && classes.length > 0 && (
+                <div>
+                  <div className="sb-kicker">My classes</div>
+                  {classes.map((c) => {
+                    const items = classLib.filter((l) => l.classSlug === c.slug);
+                    const cid = 'class:' + c.slug;
+                    return (
+                      <div key={cid}>
+                        <button type="button" className="sb-coll-head" aria-expanded={openId === cid}
+                          onClick={() => setOpenColl(openId === cid ? '' : cid)}>
+                          <span className="sb-coll-caret" aria-hidden="true">{openId === cid ? '▾' : '▸'}</span>
+                          <span className="sb-coll-label">{c.title}</span>
+                          <span className="sb-coll-count">{items.length}</span>
+                        </button>
+                        {openId === cid && items.map((l) => renderWsRow(l))}
+                        {openId === cid && items.length === 0 && <div className="sb-empty-note">This class has no worksheets yet.</div>}
+                        {openId === cid && (
+                          <button type="button" className="sb-row sb-leave-row" title="Remove this class from your list" onClick={() => leaveClass(c)}>
+                            <span className="sb-ico" aria-hidden="true">✕</span>
+                            <span className="sb-row-label">Leave this class…</span>
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              {isFullBuild && tier === 'instructor' && ownVersions && ownVersions.length > 0 && (
+                <div>
+                  {/* S58: the instructor's own hosted versions as
+                      collapsible sidebar rows — right-click a heading or
+                      a worksheet row for share code / QR / edit */}
+                  <div className="sb-kicker">My versions</div>
+                  {ownVersions.map((v) => {
+                    const items = ownedLib.filter((l) => l.ownSlug === v.slug);
+                    const oid = 'own:' + v.slug;
+                    return (
+                      <div key={oid}>
+                        <div className="sb-coll-row">
+                          <button type="button" className="sb-coll-head" aria-expanded={openId === oid}
+                            onContextMenu={(e) => openCtxMenu(e, [
+                              { glyph: '⌗', label: 'Share code', act: () => shareVersionById(v.id) },
+                              { glyph: '▦', label: 'QR & link', act: () => shareVersionById(v.id) },
+                              { glyph: '✎', label: 'Edit in worksheet editor', act: () => openHostedEditor(v) },
+                            ])}
+                            onClick={() => setOpenColl(openId === oid ? '' : oid)}>
+                            <span className="sb-coll-caret" aria-hidden="true">{openId === oid ? '▾' : '▸'}</span>
+                            <span className="sb-coll-label">{v.title}</span>
+                            <span className="sb-coll-count">{items.length}</span>
+                          </button>
+                          <button type="button" className="sb-code-btn" title={'Unlock code for “' + v.title + '” — code + QR'}
+                            aria-label={'Unlock code for ' + v.title} onClick={() => shareVersionById(v.id)}>⌗</button>
+                        </div>
+                        {openId === oid && items.map((l) => renderWsRow(l))}
+                        {openId === oid && items.length === 0 && <div className="sb-empty-note">This version has no worksheets yet.</div>}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              {isFullBuild && (
+                <div className="sb-unlock-wrap">
+                  <button type="button" className="sb-unlock-btn" onClick={() => setUnlockOpen(true)}>⊕ Unlock with a code</button>
+                </div>
+              )}
+              {isFullBuild && unlockedEntries.length > 0 && (
+                <div>
+                  {/* S43: sets this visitor unlocked with a curated code —
+                      the anon/student replacement for the old always-on
+                      Full-library links */}
+                  <div className="sb-kicker">Unlocked</div>
+                  {unlockedEntries.map((e) => (
+                    <div className="sb-row-split" key={e.key}>
+                      <button type="button" className="sb-row"
+                        onContextMenu={(ev) => openCtxMenu(ev, ctxCodeItems(e).concat(e.kind === 'worksheet' && showInstr ? [{ glyph: '✎', label: 'Copy to editor', act: () => ctxCopyToEditor(e.key, e.title) }] : []))}
+                        onClick={() => openCuratedEntry(e)}><span className="sb-ico" aria-hidden="true">⌗</span><span className="sb-row-label">{e.title}</span></button>
+                      <button type="button" className="sb-code-x" title="Remove from your list (the code unlocks it again any time)"
+                        aria-label={'Remove ' + e.title + ' from your list'} onClick={() => removeUnlocked(e.key)}>✕</button>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {isFullBuild && tier === 'instructor' && (
+                <div>
+                  {/* S43/S44: the always-visible library rows are
+                      instructor-only; since S44 they load the collection
+                      IN-APP (adding it to Unlocked) — the /cc /hk /papers
+                      pages are redirect stubs now */}
+                  <div className="sb-kicker">Full library</div>
+                  {[['cc', 'Coppock & Champollion'], ['hk', 'Heim & Kratzer'], ['aps', 'Altshuler, Parsons & Schwarzschild'], ['papers', 'Classic papers']].map(([fk, label]) => {
+                    const fe = composeCuratedByKey(fk);
+                    return (
+                      <div className="sb-row-split" key={fk}>
+                        <button type="button" className="sb-row"
+                          onContextMenu={(ev) => openCtxMenu(ev, ctxCodeItems(fe))}
+                          onClick={() => { if (fe) applyCuratedEntry(fe); }}><span className="sb-ico" aria-hidden="true">📖</span><span className="sb-row-label">{label}</span></button>
+                        {fe && <button type="button" className="sb-code-btn" title={'Unlock code for the whole ' + label + ' collection — code + QR'}
+                          aria-label={'Unlock code for ' + label} onClick={() => setCodeEntry(fe)}>⌗</button>}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              <button type="button" className="sb-row" onClick={() => { setLoadErr(null); setModal('files'); }}>
+                <span className="sb-ico" aria-hidden="true">↑</span>
+                <span className="sb-row-label">Open a file…</span>
+              </button>
+            </div>
+    );
+  }
+  function renderSidebarBody() {
     const q = navQuery.trim().toLowerCase();
     const results = q ? LIB.filter((l) => (l.title || '').toLowerCase().includes(q)).slice(0, 24) : null;
-    const wsTotal = LIB.length;
+    const instrOpen = !!(footPop && footPop.id === 'instr');
+    const instrOn = ['editor', 'scratch', 'assign', 'dash'].indexOf(page) !== -1 || (page === 'doc' && GUIDE_PAGE && docPath === GUIDE_PAGE.path);
+    const helpOn = page === 'doc' && !(GUIDE_PAGE && docPath === GUIDE_PAGE.path);
     return (
       <div className="sb-body">
+        {renderResumeRow()}
         {isFullBuild && (
           <div className="sb-search-wrap">
             <div className="sb-search">
@@ -2501,312 +2852,70 @@ function App() {
             </div>
           ) : (
             <div>
-              {sbSection('library', '❏', 'Worksheets', wsTotal + (wsTotal === 1 ? ' worksheet' : ' worksheets'), (
-                <div>
-                  {(() => {
-                    // one chapter/collection block — used at top level and
-                    // nested inside a family (S53)
-                    const renderColl = (c) => {
-                      const ce = isFullBuild
-                        ? (composeCuratedForPrefix(c.id)
-                          || (['cc', 'hk', 'papers'].indexOf(c.id) !== -1 ? composeCuratedByKey(c.id) : null))
-                        : null;
-                      return (
-                        <div key={c.id}>
-                          <div className="sb-coll-row">
-                            <button type="button" className="sb-coll-head" aria-expanded={openId === c.id}
-                              onContextMenu={(e) => openCtxMenu(e, ctxCodeItems(ce))}
-                              onClick={() => setOpenColl(openId === c.id ? '' : c.id)}>
-                              <span className="sb-coll-caret" aria-hidden="true">{openId === c.id ? '▾' : '▸'}</span>
-                              <span className="sb-coll-label">{c.label}</span>
-                              <span className="sb-coll-count">{c.items.length}</span>
-                            </button>
-                            {ce && <button type="button" className="sb-code-btn" title={'Unlock code for “' + c.label + '” — code + QR'}
-                              aria-label={'Unlock code for ' + c.label} onClick={() => setCodeEntry(ce)}>⌗</button>}
-                          </div>
-                          {openId === c.id && c.items.map((l) => renderWsRow(l))}
-                        </div>
-                      );
-                    };
-                    // S53: chapter collections in a textbook family (cc, hk, aps) nest
-                    // under one family dropdown; the loose demo, Classic papers,
-                    // bundles and My worksheets stay top-level.
-                    const FAMS = { cc: 'Coppock & Champollion', hk: 'Heim & Kratzer', aps: 'Altshuler, Parsons & Schwarzschild' };
-                    const activeFam = activeCol ? activeCol.family : null;
-                    const out = []; const seenFam = {};
-                    // S98: a lone loose collection lists its worksheets directly,
-                    // without a second "Worksheets" header under Worksheets
-                    if (cols.length === 1 && cols[0].id === '__loose' && !(ASSIGNMENT && ASSIGNMENT.title)) return cols[0].items.map((l) => renderWsRow(l));
-                    cols.forEach((c) => {
-                      if (!c.family) { out.push(renderColl(c)); return; }
-                      if (seenFam[c.family]) return;
-                      seenFam[c.family] = true;
-                      const fk = c.family;
-                      const famCols = cols.filter((x) => x.family === fk);
-                      const famOpen = (openFam != null ? openFam : activeFam) === fk;
-                      const total = famCols.reduce((a, x) => a + x.items.length, 0);
-                      const fce = isFullBuild ? composeCuratedByKey(fk) : null;
-                      const fLabel = FAMS[fk] || fk;
-                      out.push(
-                        <div key={'fam:' + fk}>
-                          <div className="sb-coll-row">
-                            <button type="button" className="sb-coll-head sb-fam-head" aria-expanded={famOpen}
-                              onContextMenu={(e) => openCtxMenu(e, ctxCodeItems(fce))}
-                              onClick={() => setOpenFam(famOpen ? '' : fk)}>
-                              <span className="sb-coll-caret" aria-hidden="true">{famOpen ? '▾' : '▸'}</span>
-                              <span className="sb-coll-label">{fLabel}</span>
-                              <span className="sb-coll-count">{total}</span>
-                            </button>
-                            {fce && <button type="button" className="sb-code-btn" title={'Unlock code for “' + fLabel + '” — code + QR'}
-                              aria-label={'Unlock code for ' + fLabel} onClick={() => setCodeEntry(fce)}>⌗</button>}
-                          </div>
-                          {famOpen && <div className="sb-fam-body">{famCols.map(renderColl)}</div>}
-                        </div>
-                      );
-                    });
-                    return out;
-                  })()}
-                  <button type="button" className="sb-row" onClick={() => { setLoadErr(null); setModal('files'); }}>
-                    <span className="sb-ico" aria-hidden="true">↑</span>
-                    <span className="sb-row-label">Open a file…</span>
-                  </button>
-                  {isFullBuild && tier !== 'anon' && classes && classes.length > 0 && (
-                    <div>
-                      <div className="sb-kicker">My classes</div>
-                      {classes.map((c) => {
-                        const items = classLib.filter((l) => l.classSlug === c.slug);
-                        const cid = 'class:' + c.slug;
-                        return (
-                          <div key={cid}>
-                            <button type="button" className="sb-coll-head" aria-expanded={openId === cid}
-                              onClick={() => setOpenColl(openId === cid ? '' : cid)}>
-                              <span className="sb-coll-caret" aria-hidden="true">{openId === cid ? '▾' : '▸'}</span>
-                              <span className="sb-coll-label">{c.title}</span>
-                              <span className="sb-coll-count">{items.length}</span>
-                            </button>
-                            {openId === cid && items.map((l) => renderWsRow(l))}
-                            {openId === cid && items.length === 0 && <div className="sb-empty-note">This class has no worksheets yet.</div>}
-                            {openId === cid && (
-                              <button type="button" className="sb-row sb-leave-row" title="Remove this class from your list" onClick={() => leaveClass(c)}>
-                                <span className="sb-ico" aria-hidden="true">✕</span>
-                                <span className="sb-row-label">Leave this class…</span>
-                              </button>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                  {isFullBuild && tier === 'instructor' && ownVersions && ownVersions.length > 0 && (
-                    <div>
-                      {/* S58: the instructor's own hosted versions as
-                          collapsible sidebar rows — right-click a heading or
-                          a worksheet row for share code / QR / edit */}
-                      <div className="sb-kicker">My versions</div>
-                      {ownVersions.map((v) => {
-                        const items = ownedLib.filter((l) => l.ownSlug === v.slug);
-                        const oid = 'own:' + v.slug;
-                        return (
-                          <div key={oid}>
-                            <div className="sb-coll-row">
-                              <button type="button" className="sb-coll-head" aria-expanded={openId === oid}
-                                onContextMenu={(e) => openCtxMenu(e, [
-                                  { glyph: '⌗', label: 'Share code', act: () => shareVersionById(v.id) },
-                                  { glyph: '▦', label: 'QR & link', act: () => shareVersionById(v.id) },
-                                  { glyph: '✎', label: 'Edit in worksheet editor', act: () => openHostedEditor(v) },
-                                ])}
-                                onClick={() => setOpenColl(openId === oid ? '' : oid)}>
-                                <span className="sb-coll-caret" aria-hidden="true">{openId === oid ? '▾' : '▸'}</span>
-                                <span className="sb-coll-label">{v.title}</span>
-                                <span className="sb-coll-count">{items.length}</span>
-                              </button>
-                              <button type="button" className="sb-code-btn" title={'Unlock code for “' + v.title + '” — code + QR'}
-                                aria-label={'Unlock code for ' + v.title} onClick={() => shareVersionById(v.id)}>⌗</button>
-                            </div>
-                            {openId === oid && items.map((l) => renderWsRow(l))}
-                            {openId === oid && items.length === 0 && <div className="sb-empty-note">This version has no worksheets yet.</div>}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                  {isFullBuild && (
-                    <div className="sb-unlock-wrap">
-                      <button type="button" className="sb-unlock-btn" onClick={() => setUnlockOpen(true)}>⊕ Unlock with a code</button>
-                    </div>
-                  )}
-                  {isFullBuild && unlockedEntries.length > 0 && (
-                    <div>
-                      {/* S43: sets this visitor unlocked with a curated code —
-                          the anon/student replacement for the old always-on
-                          Full-library links */}
-                      <div className="sb-kicker">Unlocked</div>
-                      {unlockedEntries.map((e) => (
-                        <div className="sb-row-split" key={e.key}>
-                          <button type="button" className="sb-row"
-                            onContextMenu={(ev) => openCtxMenu(ev, ctxCodeItems(e).concat(e.kind === 'worksheet' && canAuthor ? [{ glyph: '✎', label: 'Copy to editor', act: () => ctxCopyToEditor(e.key, e.title) }] : []))}
-                            onClick={() => openCuratedEntry(e)}><span className="sb-ico" aria-hidden="true">⌗</span><span className="sb-row-label">{e.title}</span></button>
-                          <button type="button" className="sb-code-x" title="Remove from your list (the code unlocks it again any time)"
-                            aria-label={'Remove ' + e.title + ' from your list'} onClick={() => removeUnlocked(e.key)}>✕</button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  {isFullBuild && tier === 'instructor' && (
-                    <div>
-                      {/* S43/S44: the always-visible library rows are
-                          instructor-only; since S44 they load the collection
-                          IN-APP (adding it to Unlocked) — the /cc /hk /papers
-                          pages are redirect stubs now */}
-                      <div className="sb-kicker">Full library</div>
-                      {[['cc', 'Coppock & Champollion'], ['hk', 'Heim & Kratzer'], ['aps', 'Altshuler, Parsons & Schwarzschild'], ['papers', 'Classic papers']].map(([fk, label]) => {
-                        const fe = composeCuratedByKey(fk);
-                        return (
-                          <div className="sb-row-split" key={fk}>
-                            <button type="button" className="sb-row"
-                              onContextMenu={(ev) => openCtxMenu(ev, ctxCodeItems(fe))}
-                              onClick={() => { if (fe) applyCuratedEntry(fe); }}><span className="sb-ico" aria-hidden="true">📖</span><span className="sb-row-label">{label}</span></button>
-                            {fe && <button type="button" className="sb-code-btn" title={'Unlock code for the whole ' + label + ' collection — code + QR'}
-                              aria-label={'Unlock code for ' + label} onClick={() => setCodeEntry(fe)}>⌗</button>}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              ))}
-              {sbSection('continue', '↻', 'Continue', recents.length ? String(recents.length) : null, (
-                <div>
-                  {recents.length === 0 && <div className="sb-empty-note">Open an exercise and it appears here, most recent first.</div>}
-                  {recents.slice(0, 6).map((r) => {
-                    const l = LIB.find((x) => x.key === r.ws);
-                    if (!l) return null;
-                    const gs = l.set.groups.filter(isShownGroup);
-                    const dot = String(r.ex || '').indexOf('.');
-                    const gid = dot > 0 ? r.ex.slice(0, dot) : '', pid = dot > 0 ? r.ex.slice(dot + 1) : '';
-                    const g = gs.find((x) => x.id === gid);
-                    const p = g && g.problems.find((x) => x.id === pid);
-                    return (
-                      <button type="button" key={r.ws + '/' + r.ex} className="sb-row" onClick={() => openRecent(r)}>
-                        <span className="sb-ico" aria-hidden="true">▸</span>
-                        <span className="sb-recent-main">
-                          <span className="sb-recent-label lx">{p ? navLabel(g, p) : l.title}</span>
-                          <span className="sb-recent-sub">{l.title}</span>
-                        </span>
-                        <span className="sb-recent-at">{relTime(r.at)}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              ))}
-              {canAuthor && sbSection('author', '✎', 'Author', null, (
-                <div>
-                  <button type="button" className={'sb-row' + (page === 'editor' ? ' on' : '')} onClick={() => openEditorSurface()}><span className="sb-ico" aria-hidden="true">✎</span><span className="sb-row-label">Worksheet editor</span><span className="sb-row-note">page</span></button>
-                  <button type="button" className={'sb-row' + (page === 'scratch' ? ' on' : '')}
-                    aria-current={page === 'scratch' ? 'true' : undefined}
-                    onClick={() => openScratchpad()}><span className="sb-ico" aria-hidden="true">✐</span><span className="sb-row-label">Scratchpad</span><span className="sb-row-note">free</span></button>
-                  <button type="button" className="sb-row" onClick={() => setModal('reading')}><span className="sb-ico" aria-hidden="true">¶</span><span className="sb-row-label">Reading editor</span></button>
-                  <button type="button" className="sb-row" onClick={() => { setLoadErr(null); if (fileInput.current) fileInput.current.click(); }}><span className="sb-ico" aria-hidden="true">↑</span><span className="sb-row-label">Import worksheet…</span></button>
-                </div>
-              ))}
-              {isFullBuild && tier === 'instructor' && sbSection('assign', '☑', 'Assign & share', null, (
-                <div>
-                  <button type="button" className={'sb-row' + (page === 'assign' ? ' on' : '')}
-                    aria-current={page === 'assign' ? 'true' : undefined}
-                    onClick={() => setPage('assign')}><span className="sb-ico" aria-hidden="true">☑</span><span className="sb-row-label">Choose what a class sees</span><span className="sb-row-note">page</span></button>
-                  <button type="button" className={'sb-row' + (page === 'dash' ? ' on' : '')} onClick={() => setPage('dash')}><span className="sb-ico" aria-hidden="true">◈</span><span className="sb-row-label">My versions</span></button>
-                </div>
-              ))}
-              {/* S99: one Progress page (per worksheet, save and restore a file);
-                  the derivation's PNG export sits by the tree */}
-              {sbLink('progress', '✓', 'Progress', grandSolved + ' solved', () => setPage('progress'), page === 'progress')}
-              {isFullBuild && sbSection('help', 'ⓘ', 'Guide & help', null, (
-                <div>
-                  {DOC_PAGES.map((d) => {
-                    const on = page === 'doc' && docPath === d.path;
-                    return (
-                      <button type="button" key={d.path} className={'sb-row' + (on ? ' on' : '')}
-                        aria-current={on ? 'true' : undefined}
-                        onClick={() => openDoc(d.path)}>
-                        <span className="sb-ico" aria-hidden="true">{d.glyph}</span>
-                        <span className="sb-row-label">{d.title}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              ))}
-              {isFullBuild && sbSection('account', '◉', tier === 'anon' ? 'Account' : 'Account · ' + (tier === 'instructor' ? 'instructor' : 'student'), null, (
-                tier === 'anon' ? (
-                  <div>
-                    <div className="sb-empty-note">Everything works without an account — an account only keeps your unlocks and progress. An invite code turns it into an instructor account.</div>
-                    <div className="sb-account-btns">
-                      <button type="button" className="btn btn-primary sb-signin-btn" onClick={() => { setSigninMode('login'); setPage('signin'); }}>Sign in</button>
-                      <button type="button" className="btn-ghost sb-signin-btn" onClick={() => { setSigninMode('register'); setPage('signin'); }}>Create an account</button>
-                    </div>
-                  </div>
-                ) : (
-                  <div>
-                    <div className="sb-id-card">
-                      <div className="sb-id-email">{(auth.record && auth.record.email) || 'Signed in'}</div>
-                      <div className="sb-id-meta">
-                        <span className="sb-tier-badge">{tier === 'instructor' ? 'instructor' : 'student'}</span>
-                      </div>
-                    </div>
-                    <button type="button" className="sb-row" onClick={() => { setAuth(null); setPage('practice'); }}><span className="sb-ico" aria-hidden="true">→</span><span className="sb-row-label">Sign out</span></button>
-                  </div>
-                )
-              ))}
+              <div className="sb-kicker">Library</div>
+              {renderLibrary()}
             </div>
           )}
         </div>
-        <div className="sb-foot">
-          {!isStudentBuild && (
-            <button className={'mode-toggle' + (teacherMode ? ' teacher' : ' student')}
-              title={teacherMode ? 'Teacher mode — click to switch to student view' : 'Student mode — click to enable teacher mode'}
-              onClick={() => setTeacherMode((m) => {
-                const next = !m;
-                if (next) {
-                  const cur = allowedMap[allowKey] || exerciseDefaults;
-                  setAllowedMap((am) => ({ ...am, [allowKey]: Object.assign({}, cur, {}) }));
-                }
-                return next;
-              })}>
-              <span className="mode-label">Student</span>
-              <span className="mode-knob" />
-              <span className="mode-label">Teacher</span>
-            </button>
-          )}
+        <div className="sb-nav">
+          {footRow('progress', '✓', 'Progress', grandSolved + ' solved', () => { setFootPop(null); setDrawer(null); setPage('progress'); }, { current: page === 'progress' })}
+          {showInstr && footRow('instr', '✎', 'For instructors', null, (e) => toggleFootPop('instr', e), { pop: true, current: instrOn && !instrOpen })}
+          {isFullBuild && footRow('help', 'ⓘ', 'Help', null, (e) => toggleFootPop('help', e), { pop: true, current: helpOn })}
           {!isTablet && renderSettingsCog({ up: true, label: 'Settings' })}
-          <span className="sb-version" title={(BUILD.label || 'COMPOSE') + (BUILD.date ? ' · ' + BUILD.date : '')}>{BUILD.version ? 'v' + BUILD.version : ''}</span>
+          {isFullBuild && renderAccountRow()}
+          {renderFootPops()}
         </div>
+        {(!isStudentBuild || BUILD.version) && (
+          <div className="sb-foot">
+            {!isStudentBuild && (
+              <button className={'mode-toggle' + (teacherMode ? ' teacher' : ' student')}
+                title={teacherMode ? 'Teacher mode — click to switch to student view' : 'Student mode — click to enable teacher mode'}
+                onClick={() => setTeacherMode((m) => {
+                  const next = !m;
+                  if (next) {
+                    const cur = allowedMap[allowKey] || exerciseDefaults;
+                    setAllowedMap((am) => ({ ...am, [allowKey]: Object.assign({}, cur, {}) }));
+                  }
+                  return next;
+                })}>
+                <span className="mode-label">Student</span>
+                <span className="mode-knob" />
+                <span className="mode-label">Teacher</span>
+              </button>
+            )}
+            <span className="sb-version" title={(BUILD.label || 'COMPOSE') + (BUILD.date ? ' · ' + BUILD.date : '')}>{BUILD.version ? 'v' + BUILD.version : ''}</span>
+          </div>
+        )}
       </div>
     );
   }
   function renderRail() {
+    const t = resumeTarget();
+    const railPop = (id, glyph, title) => (
+      <button type="button" className={'rail-btn' + (footPop && footPop.id === id ? ' on' : '')} title={title} aria-label={title}
+        data-foot-pop={id} aria-expanded={!!(footPop && footPop.id === id)} aria-controls={footPop && footPop.id === id ? 'foot-pop-' + id : undefined}
+        onClick={(e) => toggleFootPop(id, e)}>{glyph}</button>
+    );
     return (
       <div className="sb-rail">
-        {/* one icon per sidebar section, same gating as the expanded sidebar
-            (S36 owner request): every destination reachable from the rail */}
+        {/* one icon per destination, gated as in the expanded sidebar (S36,
+            S100): every destination is reachable from the rail */}
         <button type="button" className="rail-btn" title="Search everything (⌘K)" aria-label="Search everything (⌘K)"
           onClick={() => openPalette()}>⌕</button>
-        <button type="button" className={'rail-btn' + (sidebarExpanded && navSection === 'library' ? ' on' : '')} title="All worksheets" aria-label="All worksheets"
+        <button type="button" className="rail-btn" title="All worksheets" aria-label="All worksheets"
           onClick={() => drillOut('library')}>❏</button>
         {hasContent && <button type="button" className={'rail-btn' + (exOpen && page === 'practice' ? ' on' : '')} title="Exercises in this worksheet" aria-label="Exercises in this worksheet"
           onClick={() => { setPage('practice'); setExOpen(true); }}>☰</button>}
-        <button type="button" className={'rail-btn' + (sidebarExpanded && navSection === 'continue' ? ' on' : '')} title="Continue" aria-label="Continue — recent exercises"
-          onClick={() => drillOut('continue')}>↻</button>
-        {canAuthor && <button type="button" className={'rail-btn' + (sidebarExpanded && navSection === 'author' ? ' on' : '')} title="Author" aria-label="Author"
-          onClick={() => drillOut('author')}>✎</button>}
-        {isFullBuild && tier === 'instructor' && <button type="button" className={'rail-btn' + (sidebarExpanded && navSection === 'assign' ? ' on' : '')} title="Assign & share" aria-label="Assign & share"
-          onClick={() => drillOut('assign')}>☑</button>}
+        {t && <button type="button" className="rail-btn" title={'Resume: ' + (t.p ? navLabel(t.g, t.p) : t.l.title)} aria-label={'Resume: ' + (t.p ? navLabel(t.g, t.p) : t.l.title)}
+          onClick={() => resumeNow(t)}>↻</button>}
         <button type="button" className={'rail-btn' + (page === 'progress' ? ' on' : '')} title="Progress" aria-label="Progress"
           onClick={() => setPage('progress')}>✓</button>
-        {isFullBuild && <button type="button" className={'rail-btn' + (sidebarExpanded && navSection === 'help' ? ' on' : '')} title="Guide & help" aria-label="Guide & help"
-          onClick={() => drillOut('help')}>ⓘ</button>}
+        {showInstr && railPop('instr', '✎', 'For instructors')}
+        {isFullBuild && railPop('help', 'ⓘ', 'Help')}
         <div className="rail-spacer" />
         {renderSettingsCog({ up: true, rail: true })}
-        {isFullBuild && <button type="button" className={'rail-btn' + (sidebarExpanded && navSection === 'account' ? ' on' : '')} title="Account" aria-label="Account"
-          onClick={() => drillOut('account')}>◉</button>}
+        {isFullBuild && railPop('account', '◉', 'Account')}
+        {renderFootPops()}
       </div>
     );
   }
@@ -3009,7 +3118,7 @@ function App() {
           {/* gear outline after Feather's "settings" icon (MIT) */}
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="12" cy="12" r="3" />
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            <path d={GEAR_PATH} />
           </svg>
           {o.label && <span className="cog-label">{o.label}</span>}
         </button>
@@ -3037,7 +3146,7 @@ function App() {
   function renderTabletBar() {
     const pushed = page !== 'practice';
     const title = pushed
-      ? (page === 'doc' ? ((DOC_PAGES.find((d) => d.path === docPath) || {}).title || 'Guide & help') : (MB_TITLES[page] || 'COMPOSE'))
+      ? (page === 'doc' ? ((DOC_PAGES.find((d) => d.path === docPath) || {}).title || 'Help') : (MB_TITLES[page] || 'COMPOSE'))
       : (custom ? 'Custom exercise' : (lib ? lib.title : 'No worksheet'));
     const crumb = pushed ? null : (custom ? 'Scratch' : (collectionOf(lib) || null));
     return (
@@ -3135,17 +3244,20 @@ function App() {
   }
   function palettePageRows(q) {
     const rows = [
-      { glyph: '✓', label: 'Your progress', kicker: 'page', hay: 'progress solved score summary', act: () => setPage('progress') },
+      { glyph: '✓', label: 'Progress', kicker: 'page', hay: 'progress solved score summary save restore file', act: () => setPage('progress') },
     ];
-    if (canAuthor) {
+    if (showInstr) {
       rows.push({ glyph: '✎', label: 'Worksheet editor', kicker: '⌘E', hay: 'editor new worksheet author', act: () => openEditorSurface() });
       rows.push({ glyph: '✐', label: 'Scratchpad', kicker: 'page', hay: 'scratchpad free composition', act: () => openScratchpad() });
     }
-    if (tier === 'instructor') rows.push({ glyph: '◈', label: 'My versions', kicker: 'page', hay: 'dash versions hosting account', act: () => setPage('dash') });
+    if (tier === 'instructor') {
+      rows.push({ glyph: '☑', label: 'Assign & share', kicker: 'page', hay: 'assign share class students choose', act: () => setPage('assign') });
+      rows.push({ glyph: '◈', label: 'My versions', kicker: 'page', hay: 'dash versions hosting account', act: () => setPage('dash') });
+    }
     if (isFullBuild) {
       // N7/A1: doc pages open in-app (the standalone URLs stay reachable from
       // the doc view's "open standalone" affordance).
-      DOC_PAGES.forEach((d) => rows.push({ glyph: d.glyph, label: d.title, kicker: 'page', hay: d.hay, act: () => openDoc(d.path) }));
+      (showInstr ? DOC_PAGES : HELP_PAGES).forEach((d) => rows.push({ glyph: d.glyph, label: d.title, kicker: 'page', hay: d.hay, act: () => openDoc(d.path) }));
     }
     return q ? rows.filter((r) => (r.label + ' ' + r.hay).toLowerCase().includes(q)) : rows;
   }
@@ -3169,7 +3281,7 @@ function App() {
     const rows = [];
     const push = (head, items) => { if (items.length) { rows.push({ head }); items.forEach((r) => rows.push(r)); } };
     if (!q) {
-      push('Continue', recents.slice(0, 6).map((r) => {
+      push('Recent', recents.slice(0, 6).map((r) => {
         const l = LIB.find((x) => x.key === r.ws);
         if (!l) return null;
         const gs = l.set.groups.filter(isShownGroup);
@@ -3272,7 +3384,7 @@ function App() {
     const rows = [
       { label: 'Search / jump to anything', keys: '⌘K / Ctrl+K' },
       { label: 'Collapse or expand the sidebar', keys: '⌘\\ / Ctrl+\\' },
-      ...(canAuthor ? [{ label: 'Open the worksheet editor', keys: '⌘E / Ctrl+E' }] : []),
+      ...(showInstr ? [{ label: 'Open the worksheet editor', keys: '⌘E / Ctrl+E' }] : []),
       { label: 'Previous / next exercise', keys: 'J / K' },
       { label: 'Go to the derivation tree', keys: 'T' },
       { label: 'Move between nodes in the tree', keys: '← ↑ → ↓ · Home' },
@@ -3395,7 +3507,7 @@ function App() {
         <div className="doc-inner">
           <div className="page-crumb-row doc-crumb-row">
             <button type="button" className="page-back" onClick={() => setPage('practice')} title="Back to practice" aria-label="Back to practice">‹</button>
-            <span className="page-crumb">Guide &amp; help · {meta.title}</span>
+            <span className="page-crumb">{meta === GUIDE_PAGE ? 'For instructors' : 'Help'} · {meta.title}</span>
             <a className="doc-standalone" href={docPath} target="_blank" rel="noopener">open standalone ↗</a>
           </div>
           {ent.status === 'ready'
@@ -3408,6 +3520,10 @@ function App() {
     );
   }
   function renderPageView() {
+    if (isMobile && page === 'library') return renderMbLibrary();
+    if (isMobile && page === 'help') return renderMbHelp();
+    if (isMobile && page === 'instructors') return renderMbInstructors();
+    if (isMobile && page === 'account') return renderMbAccount();
     if (page === 'signin' || ((page === 'dash' || page === 'assign') && tier !== 'instructor')) {
       return <SigninPage key={signinMode} initialMode={signinMode}
         onBack={() => setPage('practice')}
@@ -3448,14 +3564,32 @@ function App() {
      pushed views with a title + back row. Copy and metrics follow the mobile
      prototype; the secondary pages reuse the N2/N4/N5 page components.
      ========================================================================= */
-  const MB_TITLES = { signin: 'Account', dash: 'My versions', assign: 'Assign & share', progress: 'Your progress', editor: 'Worksheet editor', scratch: 'Scratchpad' };
+  const MB_TITLES = { signin: 'Account', account: 'Account', library: 'Worksheets', help: 'Help & about', instructors: 'For instructors', dash: 'My versions', assign: 'Assign & share', progress: 'Progress', editor: 'Worksheet editor', scratch: 'Scratchpad' };
+  // S100: the phone's own list pages; any other layout shows the derivation
+  const MB_ONLY_PAGES = ['library', 'help', 'instructors', 'account'];
+  React.useEffect(() => { if (!isMobile && MB_ONLY_PAGES.indexOf(page) !== -1) setPage('practice'); }, [isMobile, page]);
   function mbGoTab(id) {
     setModal(null); setSheet(null); setUnlockOpen(false);
     setPage('practice'); setMtab(id);
   }
-  function mbPush(pg) { setSheet(null); setUnlockOpen(false); setPage(pg); }
-  function mbBack() { setPage('practice'); setMtab('menu'); }
-  function mbOpenWorksheet(key) { openWorksheetKey(key); setSheet(null); setMbQuery(''); setMtab('derive'); }
+  React.useEffect(() => { if (page === 'practice') setMbBackTo(MB_TO_MENU); }, [page]);
+  // S100: leave a phone list page for a tab (a worksheet or exercise chosen)
+  function mbLeave(tab) { setSheet(null); setMbQuery(''); setMbBackTo(MB_TO_MENU); setPage('practice'); setMtab(tab); }
+  function mbPush(pg, back) { setSheet(null); setUnlockOpen(false); setMbBackTo(back || MB_TO_MENU); setPage(pg); }
+  function mbBack() {
+    const b = mbBackTo || MB_TO_MENU;
+    if (b.page) { setMbBackTo(b.parent || MB_TO_MENU); setPage(b.page); return; }
+    setMbBackTo(MB_TO_MENU); setPage('practice'); setMtab(b.tab || 'menu');
+  }
+  const MB_TO_HELP = { page: 'help', label: 'Help & about', tab: 'menu' };
+  const MB_TO_INSTR = { page: 'instructors', label: 'For instructors', tab: 'menu' };
+  const MB_TO_LIB = { page: 'library', label: 'Worksheets', tab: 'menu' };
+  // S100: a worksheet chosen on the Worksheets page opens its exercises, as
+  // on the desktop; chosen from the Derive header, it opens the derivation
+  function mbOpenWorksheet(key) {
+    const dest = (mbBackTo && mbBackTo.tab === 'derive') ? 'derive' : 'exercises';
+    openWorksheetKey(key); mbLeave(dest);
+  }
   function mbCollections() {
     // The sidebar's collections plus My classes — the switch sheet shows the
     // same data the desktop Worksheets section does.
@@ -3466,10 +3600,10 @@ function App() {
       });
     }
     if (isFullBuild && tier === 'instructor' && ownVersions && ownVersions.length) {
-      // S58: owned versions group in the switch sheet like classes do
+      // S58: owned versions group in the library like classes do
       ownVersions.forEach((v) => {
         const items = ownedLib.filter((l) => l.ownSlug === v.slug);
-        if (items.length) cols.push({ id: 'own:' + v.slug, label: v.title, items });
+        cols.push({ id: 'own:' + v.slug, label: v.title, items, own: v });
       });
     }
     return cols;
@@ -3477,12 +3611,15 @@ function App() {
   function renderMobileDeriveHead() {
     return (
       <div className="mb-dhead">
-        <button type="button" className="mb-ws-btn" onClick={() => setSheet('ws')} title="Switch worksheet">
+        <button type="button" className="mb-ws-btn" onClick={() => mbPush('library', { tab: 'derive', label: 'Derive' })}
+          aria-label={'Worksheet: ' + (custom ? 'Custom exercise' : (lib ? lib.title : 'none')) + '. Switch worksheet'}>
           <span className="mb-ws-main">
             <span className="mb-ws-kicker">{custom ? 'Scratch' : (collectionOf(lib) || 'Worksheets')}</span>
-            <span className="mb-ws-title">{custom ? 'Custom exercise' : (lib ? lib.title : 'No worksheet')}</span>
+            <span className="mb-ws-title-row">
+              <span className="mb-ws-title">{custom ? 'Custom exercise' : (lib ? lib.title : 'No worksheet')}</span>
+              <span className="mb-ws-caret" aria-hidden="true">▾</span>
+            </span>
           </span>
-          <span className="mb-ws-switch" aria-hidden="true">switch ▾</span>
         </button>
         {hasContent && flatNav.length > 0 && (
           <div className="mb-exnav" role="group" aria-label="Exercise navigation">
@@ -3531,7 +3668,9 @@ function App() {
     return (
       <div className="mb-view mb-exview">
         <div className="mb-tab-head">
-          <div className="mb-th-kicker">{custom ? 'Scratch' : (collectionOf(lib) || 'Worksheets')}</div>
+          <button type="button" className="mb-th-back" onClick={() => mbPush('library', { tab: 'exercises', label: 'Exercises' })}>
+            <span aria-hidden="true">‹</span>All worksheets
+          </button>
           <div className="mb-th-row">
             <div className="mb-th-title">{custom ? 'Custom exercise' : (lib ? lib.title : 'No worksheet')}</div>
             {probCount > 0 && <span className="mb-th-score">{doneCount}/{probCount}</span>}
@@ -3540,7 +3679,7 @@ function App() {
         <div className="mb-scroll mb-ex">
           {hasContent
             ? renderExercisesScroll(() => setMtab('derive'))
-            : <div className="empty-note">No worksheet open yet — tap the worksheet title on the Derive tab, or Menu → Switch worksheet.</div>}
+            : <div className="empty-note">No worksheet is open. All worksheets, above, lists the library.</div>}
         </div>
         {hasContent && !custom && (
           <div className="mb-ex-foot">
@@ -3619,12 +3758,6 @@ function App() {
       </button>
     );
   }
-  // S56: the phone Menu mirrors the DESKTOP sidebar (renderSidebarBody):
-  // same section ORDER and same section GLYPHS, Account LAST. Each kicker
-  // carries the desktop section glyph via .mb-kicker-glyph. This is the phone
-  // list (not a fork of the desktop rail), but its structure parallels it:
-  // Worksheets / Continue / Author / Assign & share / Display / Guide & help
-  // / Account.
   function mbKicker(glyph, label) {
     return (
       <div className="mb-kicker">
@@ -3632,211 +3765,111 @@ function App() {
       </div>
     );
   }
+  function gearSvg(size) {
+    return (
+      <svg viewBox="0 0 24 24" width={size || 18} height={size || 18} aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="3" />
+        <path d={GEAR_PATH} />
+      </svg>
+    );
+  }
+  // S100: the phone Menu is a short list of pages: the account, Resume, then
+  // Worksheets, Progress, For instructors (an instructor's), Help & about and
+  // Settings. Each opens a pushed page with a back control (Settings a sheet).
   function renderMobileMenu() {
+    const id = accountIdent();
+    const t = resumeTarget();
     return (
       <div className="mb-view mb-menu">
         <div className="mb-scroll">
-          {/* 1. Worksheets -- matches the desktop 'library' section. S59:
-              same ROW ORDER as the desktop sidebar (switch / classes /
-              versions / progress / unlock / unlocked / full library);
-              classes + versions expand IN PLACE (caret) to their worksheet
-              rows -- the inline ⌗ is the phone's stand-in for right-click. */}
-          {mbKicker('❏', 'Worksheets')}
-          {mbRow('ws', '❏', 'Switch worksheet', custom ? 'custom' : (lib ? lib.title : null), () => setSheet('ws'))}
-          {isFullBuild && tier !== 'anon' && classes && classes.length > 0 && (
-            <div>
-              {mbKicker('❏', 'My classes')}
-              {classes.map((c) => {
-                const items = classLib.filter((l) => l.classSlug === c.slug);
-                const cid = 'class:' + c.slug;
-                const open = mbExpanded === cid;
-                return (
-                  <div key={cid}>
-                    <button type="button" className="mb-row" aria-expanded={open} onClick={() => setMbExpanded(open ? null : cid)}>
-                      <span className="mb-row-glyph" aria-hidden="true">❏</span>
-                      <span className="mb-row-label">{c.title}</span>
-                      <span className="mb-row-note">{items.length + (items.length === 1 ? ' worksheet' : ' worksheets')}</span>
-                      <span className="mb-row-caret" aria-hidden="true">{open ? '▾' : '▸'}</span>
-                    </button>
-                    {open && items.map((l) => mbWsRow(l, true))}
-                    {open && items.length === 0 && <div className="empty-note">This class has no worksheets yet.</div>}
-                    {open && (
-                      <button type="button" className="mb-row mb-leave-row mb-sub" onClick={() => leaveClass(c)}>
-                        <span className="mb-row-glyph" aria-hidden="true">✕</span>
-                        <span className="mb-row-label">Leave this class…</span>
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-          {isFullBuild && tier === 'instructor' && ownVersions && ownVersions.length > 0 && (
-            <div>
-              {/* S58/S59: own hosted versions — expandable like classes, plus
-                  an ✎ editor row and the inline ⌗ share button */}
-              {mbKicker('◈', 'My versions')}
-              {ownVersions.map((v) => {
-                const items = ownedLib.filter((l) => l.ownSlug === v.slug);
-                const oid = 'own:' + v.slug;
-                const open = mbExpanded === oid;
-                return (
-                  <div key={oid}>
-                    <div className="mb-row-split">
-                      <button type="button" className="mb-row" aria-expanded={open} onClick={() => setMbExpanded(open ? null : oid)}>
-                        <span className="mb-row-glyph" aria-hidden="true">◈</span>
-                        <span className="mb-row-label">{v.title}</span>
-                        <span className="mb-row-note">{items.length + (items.length === 1 ? ' worksheet' : ' worksheets')}</span>
-                        <span className="mb-row-caret" aria-hidden="true">{open ? '▾' : '▸'}</span>
-                      </button>
-                      <button type="button" className="mb-row-side" title={'Unlock code for “' + v.title + '” — code + QR'}
-                        aria-label={'Unlock code for ' + v.title} onClick={() => shareVersionById(v.id)}>⌗</button>
-                    </div>
-                    {open && items.map((l) => mbWsRow(l, true))}
-                    {open && items.length === 0 && <div className="empty-note">This version has no worksheets yet.</div>}
-                    {open && (
-                      <button type="button" className="mb-row mb-sub" onClick={() => openHostedEditor(v)}>
-                        <span className="mb-row-glyph" aria-hidden="true">✎</span>
-                        <span className="mb-row-label">Edit in worksheet editor</span>
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-          {isFullBuild && mbRow('unlock', '⊕', 'Unlock with a code', null, () => { setSheet(null); setUnlockOpen(true); })}
-          {isFullBuild && unlockedEntries.length > 0 && (
-            <div>
-              {mbKicker('⌗', 'Unlocked')}
-              {unlockedEntries.map((e) => (
-                <div className="mb-row-split" key={'unl:' + e.key}>
-                  {mbRow('unl:' + e.key, '⌗', e.title, null, () => { openCuratedEntry(e); setSheet(null); setMtab('derive'); })}
-                  <button type="button" className="mb-row-side" title="Remove from your list (the code unlocks it again any time)"
-                    aria-label={'Remove ' + e.title + ' from your list'} onClick={() => removeUnlocked(e.key)}>✕</button>
-                </div>
-              ))}
-            </div>
-          )}
-          {isFullBuild && tier === 'instructor' && (
-            <div>
-              {/* S59: instructor Full-library rows — same gating and glyphs
-                  as the desktop sidebar block (tap = load in-app, ⌗ = code) */}
-              {mbKicker('📖', 'Full library')}
-              {[['cc', 'Coppock & Champollion'], ['hk', 'Heim & Kratzer'], ['aps', 'Altshuler, Parsons & Schwarzschild'], ['papers', 'Classic papers']].map(([fk, label]) => {
-                const fe = composeCuratedByKey(fk);
-                return (
-                  <div className="mb-row-split" key={'lib:' + fk}>
-                    <button type="button" className="mb-row" onClick={() => { if (fe) { applyCuratedEntry(fe); setSheet(null); setMtab('derive'); } }}>
-                      <span className="mb-row-glyph" aria-hidden="true">📖</span>
-                      <span className="mb-row-label">{label}</span>
-                    </button>
-                    {fe && <button type="button" className="mb-row-side" title={'Unlock code for the whole ' + label + ' collection — code + QR'}
-                      aria-label={'Unlock code for ' + label} onClick={() => setCodeEntry(fe)}>⌗</button>}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {/* 2. Continue -- matches the desktop 'continue' section */}
-          {recents.length > 0 && (
-            <div>
-              {mbKicker('↻', 'Continue')}
-              {recents.slice(0, 6).map((r) => {
-                const l = LIB.find((x) => x.key === r.ws);
-                if (!l) return null;
-                const gs = l.set.groups.filter(isShownGroup);
-                const dot = String(r.ex || '').indexOf('.');
-                const gid = dot > 0 ? r.ex.slice(0, dot) : '', pid = dot > 0 ? r.ex.slice(dot + 1) : '';
-                const g = gs.find((x) => x.id === gid);
-                const pb = g && g.problems.find((x) => x.id === pid);
-                // S59: two-line recents, mirroring the desktop sb-recent rows
-                return (
-                  <button type="button" key={'rec:' + r.ws + '/' + r.ex} className="mb-row"
-                    onClick={() => { openRecent(r); setSheet(null); setMtab('derive'); }}>
-                    <span className="mb-row-glyph" aria-hidden="true">▸</span>
-                    <span className="mb-recent-main">
-                      <span className="mb-recent-label lx">{pb ? navLabel(g, pb) : l.title}</span>
-                      <span className="mb-recent-sub">{l.title}</span>
-                    </span>
-                    <span className="mb-recent-at">{relTime(r.at)}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          {/* 3. Author -- desktop-gated on canAuthor */}
-          {canAuthor && (
-            <div>
-              {mbKicker('✎', 'Author')}
-              {mbRow('editor', '✎', 'Worksheet editor', null, () => openEditorSurface())}
-              {mbRow('scratch', '✐', 'Scratchpad', 'free', () => mbPush('scratch'))}
-              {mbRow('notes', '¶', 'Reading editor', null, () => { setSheet(null); setModal('reading'); })}
-              {mbRow('import', '↑', 'Import worksheet…', null, () => { setLoadErr(null); if (fileInput.current) fileInput.current.click(); })}
-            </div>
-          )}
-
-          {/* 4. Assign & share -- instructor only, matches the desktop 'assign' section */}
-          {isFullBuild && tier === 'instructor' && (
-            <div>
-              {mbKicker('☑', 'Assign & share')}
-              {mbRow('assign', '☑', 'Choose what a class sees', null, () => mbPush('assign'))}
-              {mbRow('dash', '◈', 'My versions', null, () => mbPush('dash'))}
-            </div>
-          )}
-
-          {/* 5. Settings (S98): the cog's settings, in a sheet; one body for both */}
-          {mbKicker('◐', 'Settings')}
-          {mbRow('settings', '⚙', 'Appearance and layout', null, () => setSheet('settings'))}
-
-          {/* 6. Progress (S99): one page, with saving and restoring a file */}
-          {mbKicker('✓', 'Progress')}
-          {mbRow('progress', '✓', 'Your progress', grandSolved + ' solved', () => mbPush('progress'))}
-
-          {/* 7. Guide & help */}
           {isFullBuild && (
-            <div>
-              {mbKicker('ⓘ', 'Guide & help')}
-              {/* S37: pushed in-app doc views (page:'doc'), same as the
-                  desktop sidebar -- these rows used to leave the app */}
-              {DOC_PAGES.map((d) => mbRow('doc' + d.path, d.glyph, d.title, null, () => { setSheet(null); setUnlockOpen(false); openDoc(d.path); }))}
-            </div>
+            <button type="button" className="mb-acct"
+              onClick={() => { if (id.anon) { setSigninMode('login'); mbPush('signin'); } else mbPush('account'); }}>
+              <span className={'mb-acct-av' + (id.anon ? ' anon' : '')} aria-hidden="true">{id.anon ? '◉' : id.initial}</span>
+              <span className="mb-acct-main">
+                <span className="mb-acct-name">{id.main}</span>
+                <span className="mb-acct-sub">{id.sub}</span>
+              </span>
+              <span className="mb-row-caret" aria-hidden="true">›</span>
+            </button>
           )}
-
-          {/* 7. Account -- LAST, matching the desktop 'account' section */}
-          {isFullBuild && (
-            <div>
-              {mbKicker('◉', tier === 'anon' ? 'Account' : 'Account · ' + (tier === 'instructor' ? 'instructor' : 'student'))}
-              <div className="mb-account">
-                {tier === 'anon' ? (
-                  <div>
-                    <div className="mb-account-note">Everything works without an account. Signing in only adds keeping: unlocks and progress follow you between devices.</div>
-                    <button type="button" className="btn btn-primary mb-signin-btn" onClick={() => { setSigninMode('login'); mbPush('signin'); }}>Sign in or create an account</button>
-                  </div>
-                ) : (
-                  <div>
-                    <div className="mb-id">
-                      <span className="mb-id-avatar" aria-hidden="true">◉</span>
-                      <span className="mb-id-main">
-                        <span className="mb-id-email">{(auth.record && auth.record.email) || 'Signed in'}</span>
-                        <span className="mb-id-tier">{tier === 'instructor' ? 'Instructor' : 'Practice account'}</span>
-                      </span>
-                      <button type="button" className="mb-signout" onClick={() => { setAuth(null); setPage('practice'); }}>Sign out</button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
+          {t && (
+            <button type="button" className="mb-resume" onClick={() => { openRecent(t.r); mbLeave('derive'); }}>
+              <span className="mb-resume-main">
+                <span className="mb-resume-kicker">Resume</span>
+                <span className="mb-resume-label lx">{t.p ? navLabel(t.g, t.p) : t.l.title}</span>
+                <span className="mb-resume-sub">{t.l.title}{t.p ? ' · ' + t.n + ' of ' + t.count : ''}</span>
+              </span>
+              <span className="mb-resume-caret" aria-hidden="true">›</span>
+            </button>
           )}
+          <div className="mb-menu-list">
+            {mbRow('ws', '❏', 'Worksheets', custom ? 'Custom exercise' : (lib ? lib.title : null), () => mbPush('library'))}
+            {mbRow('progress', '✓', 'Progress', grandSolved + ' solved', () => mbPush('progress'))}
+            {showInstr && mbRow('instr', '✎', 'For instructors', null, () => mbPush('instructors'))}
+            {isFullBuild && mbRow('help', 'ⓘ', 'Help & about', null, () => mbPush('help'))}
+            {mbRow('settings', gearSvg(17), 'Settings', null, () => setSheet('settings'))}
+          </div>
           <div className="mb-stamp">{BUILD.label || 'COMPOSE'}{BUILD.version ? ' · v' + BUILD.version : ''}{BUILD.date ? ' · ' + BUILD.date : ''}</div>
         </div>
       </div>
     );
   }
+  function renderMbHelp() {
+    return (
+      <div className="mb-page">
+        {HELP_PAGES.map((d) => mbRow('doc' + d.path, d.glyph, d.title, null, () => { setMbBackTo(MB_TO_HELP); openDoc(d.path); }))}
+      </div>
+    );
+  }
+  function renderMbInstructors() {
+    return (
+      <div className="mb-page">
+        {mbKicker('✎', 'Author')}
+        {mbRow('editor', '✎', 'Worksheet editor', null, () => openEditorSurface())}
+        {mbRow('scratch', '✐', 'Scratchpad', null, () => mbPush('scratch', MB_TO_INSTR))}
+        {mbRow('notes', '¶', 'Reading editor', null, () => setModal('reading'))}
+        {mbRow('import', '↑', 'Import worksheet…', null, () => { setLoadErr(null); if (fileInput.current) fileInput.current.click(); })}
+        {isFullBuild && tier === 'instructor' && (
+          <div>
+            {mbKicker('☑', 'Classes')}
+            {mbRow('assign', '☑', 'Assign & share', null, () => mbPush('assign', MB_TO_INSTR))}
+            {mbRow('dash', '◈', 'My versions', null, () => mbPush('dash', MB_TO_INSTR))}
+          </div>
+        )}
+        {isFullBuild && GUIDE_PAGE && (
+          <div>
+            {mbKicker(GUIDE_PAGE.glyph, 'Guide')}
+            {mbRow('guide', GUIDE_PAGE.glyph, GUIDE_PAGE.title, null, () => { setMbBackTo(MB_TO_INSTR); openDoc(GUIDE_PAGE.path); })}
+          </div>
+        )}
+      </div>
+    );
+  }
+  function renderMbAccount() {
+    if (tier === 'anon') {
+      return (
+        <div className="mb-page mb-account">
+          <div className="mb-account-note">Everything works without an account. An account keeps your unlocks and progress on every device.</div>
+          <button type="button" className="btn btn-primary mb-signin-btn" onClick={() => { setSigninMode('login'); mbPush('signin'); }}>Sign in or create an account</button>
+        </div>
+      );
+    }
+    return (
+      <div className="mb-page mb-account">
+        <div className="mb-id">
+          <span className="mb-id-avatar" aria-hidden="true">{accountIdent().initial}</span>
+          <span className="mb-id-main">
+            <span className="mb-id-email">{(auth.record && auth.record.email) || 'Signed in'}</span>
+            <span className="mb-id-tier">{tier === 'instructor' ? 'Instructor' : 'Student'}</span>
+          </span>
+          <button type="button" className="mb-signout" onClick={() => { setAuth(null); mbLeave('menu'); }}>Sign out</button>
+        </div>
+      </div>
+    );
+  }
   function mbPageTitle() {
-    if (page === 'doc') return (DOC_PAGES.find((d) => d.path === docPath) || {}).title || 'Guide & help';
+    if (page === 'doc') return (DOC_PAGES.find((d) => d.path === docPath) || {}).title || 'Help';
     return MB_TITLES[page] || '';
   }
   function renderMobileMain() {
@@ -3844,7 +3877,7 @@ function App() {
       return (
         <div className="mb-view mb-push">
           <div className="mb-push-head">
-            <button type="button" className="mb-push-back" onClick={mbBack}>‹ Menu</button>
+            <button type="button" className="mb-push-back" onClick={mbBack}>‹ {(mbBackTo && mbBackTo.label) || 'Menu'}</button>
             <span className="mb-push-title">{mbPageTitle()}</span>
             <span className="mb-push-pad" aria-hidden="true" />
           </div>
@@ -3874,7 +3907,7 @@ function App() {
       <div className="mb-foot mb-foot-slim">
         <nav className="mb-tabbar" role="tablist" aria-label="Main tabs">
           {tabs.map((tb) => {
-            const on = pushed ? tb.id === 'menu' : mtab === tb.id;
+            const on = pushed ? tb.id === ((mbBackTo && mbBackTo.tab) || 'menu') : mtab === tb.id;
             return (
               <button key={tb.id} type="button" role="tab" aria-selected={on}
                 className={'mb-tab' + (on ? ' on' : '')} onClick={() => mbGoTab(tb.id)}>
@@ -3887,8 +3920,10 @@ function App() {
       </div>
     );
   }
-  function renderWsSheet() {
-    // S59: the switch sheet is the desktop worksheet browser, phone-sized.
+  function renderMbLibrary() {
+    // S100: the phone's Worksheets page (the S59 switch sheet as a page): the
+    // desktop library, phone-sized, with Unlock, the unlocked sets, an
+    // instructor's full library and Open a file.
     // A local search query (mbQuery -- deliberately NOT the desktop navQuery)
     // filters LIB exactly like the sidebar search; an empty query shows the
     // desktop hierarchy -- textbook families > chapter collections, loose
@@ -3918,6 +3953,19 @@ function App() {
             <span className="mb-row-label">Leave this class…</span>
           </button>
         )}
+        {openId === c.id && c.own && c.items.length === 0 && <div className="empty-note">This version has no worksheets yet.</div>}
+        {openId === c.id && c.own && (
+          <React.Fragment>
+            <button type="button" className="mb-row" onClick={() => shareVersionById(c.own.id)}>
+              <span className="mb-row-glyph" aria-hidden="true">⌗</span>
+              <span className="mb-row-label">Code &amp; QR</span>
+            </button>
+            <button type="button" className="mb-row" onClick={() => openHostedEditor(c.own)}>
+              <span className="mb-row-glyph" aria-hidden="true">✎</span>
+              <span className="mb-row-label">Edit in worksheet editor</span>
+            </button>
+          </React.Fragment>
+        )}
       </div>
     );
     const grouped = []; const seenFam = {};
@@ -3942,31 +3990,64 @@ function App() {
       );
     });
     return (
-      <Sheet title="Switch worksheet" side="bottom" className="sheet-list mb-ws-sheet" onClose={() => { setSheet(null); setMbQuery(''); }}>
-        <div className="mb-ws-list">
-          <div className="mb-search">
-            <span className="mb-search-glyph" aria-hidden="true">⌕</span>
-            <input value={mbQuery} onChange={(e) => setMbQuery(e.target.value)}
-              aria-label="Search worksheets" placeholder="Search worksheets…" />
-          </div>
-          {results ? (
-            <div>
-              <div className="mb-kicker">{results.length} {results.length === 1 ? 'result' : 'results'}</div>
-              {results.map((l) => mbWsRow(l))}
-              {results.length === 0 && <div className="empty-note">Nothing matches “{mbQuery.trim()}”. Try a chapter number, or a phrase from a worksheet title.</div>}
-            </div>
-          ) : (
-            <div>{grouped}</div>
-          )}
-          <button type="button" className="mb-row" onClick={() => { setSheet(null); setLoadErr(null); if (fileInput.current) fileInput.current.click(); }}>
-            <span className="mb-row-glyph" aria-hidden="true">↑</span>
-            <span className="mb-row-label">Open a file…</span>
-          </button>
+      <div className="mb-page mb-ws-list">
+        <div className="mb-search">
+          <span className="mb-search-glyph" aria-hidden="true">⌕</span>
+          <input value={mbQuery} onChange={(e) => setMbQuery(e.target.value)}
+            aria-label="Search worksheets" placeholder="Search worksheets…" />
         </div>
-      </Sheet>
+        {isFullBuild && (
+          <button type="button" className="mb-unlock-btn" onClick={() => { setSheet(null); setUnlockOpen(true); }}>⊕ Unlock with a code</button>
+        )}
+        {results ? (
+          <div>
+            <div className="mb-kicker">{results.length} {results.length === 1 ? 'result' : 'results'}</div>
+            {results.map((l) => mbWsRow(l))}
+            {results.length === 0 && <div className="empty-note">Nothing matches “{mbQuery.trim()}”. Try a chapter number, or a phrase from a worksheet title.</div>}
+          </div>
+        ) : (
+          <div>
+            <div className="mb-kicker">Library</div>
+            {cols.length === 1 && cols[0].id === '__loose' && !(ASSIGNMENT && ASSIGNMENT.title) ? cols[0].items.map((l) => mbWsRow(l)) : grouped}
+          </div>
+        )}
+        {!results && isFullBuild && unlockedEntries.length > 0 && (
+          <div>
+            {mbKicker('⌗', 'Unlocked')}
+            {unlockedEntries.map((e) => (
+              <div className="mb-row-split" key={'unl:' + e.key}>
+                {mbRow('unl:' + e.key, '⌗', e.title, null, () => { openCuratedEntry(e); mbLeave('exercises'); })}
+                <button type="button" className="mb-row-side" title="Remove from your list (the code unlocks it again any time)"
+                  aria-label={'Remove ' + e.title + ' from your list'} onClick={() => removeUnlocked(e.key)}>✕</button>
+              </div>
+            ))}
+          </div>
+        )}
+        {!results && isFullBuild && tier === 'instructor' && (
+          <div>
+            {mbKicker('📖', 'Full library')}
+            {[['cc', 'Coppock & Champollion'], ['hk', 'Heim & Kratzer'], ['aps', 'Altshuler, Parsons & Schwarzschild'], ['papers', 'Classic papers']].map(([fk, label]) => {
+              const fe = composeCuratedByKey(fk);
+              return (
+                <div className="mb-row-split" key={'lib:' + fk}>
+                  <button type="button" className="mb-row" onClick={() => { if (fe) { applyCuratedEntry(fe); mbLeave('exercises'); } }}>
+                    <span className="mb-row-glyph" aria-hidden="true">📖</span>
+                    <span className="mb-row-label">{label}</span>
+                  </button>
+                  {fe && <button type="button" className="mb-row-side" title={'Unlock code for the whole ' + label + ' collection — code + QR'}
+                    aria-label={'Unlock code for ' + label} onClick={() => setCodeEntry(fe)}>⌗</button>}
+                </div>
+              );
+            })}
+          </div>
+        )}
+        <button type="button" className="mb-row" onClick={() => { setLoadErr(null); if (fileInput.current) fileInput.current.click(); }}>
+          <span className="mb-row-glyph" aria-hidden="true">↑</span>
+          <span className="mb-row-label">Open a file…</span>
+        </button>
+      </div>
     );
   }
-
   return (
     <div className={'app' + (isMobile ? ' is-mobile' : '') + (isTablet ? ' is-tablet' : '')}
       onDragOver={!hasContent ? (e) => { e.preventDefault(); } : undefined}
@@ -4041,7 +4122,6 @@ function App() {
 
       {isTablet && renderTabletDrawers()}
 
-      {(isMobile || isTablet) && sheet === 'ws' && renderWsSheet()}
       {(isMobile || isTablet) && sheet === 'settings' && (
         <Sheet title="Settings" side="bottom" className="sheet-list mb-settings-sheet" onClose={() => setSheet(null)}>
           <div className="settings-pop settings-in-sheet" role="group" aria-label="Settings">{renderSettingsBody()}</div>

@@ -2953,3 +2953,136 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
 .view-sheet-body .settings-row { padding: 10px 0; border-bottom: var(--bw) solid var(--line-soft); }
 .view-sheet-body .settings-row:last-child { border-bottom: 0; }
 .view-sheet-body .settings-label { font-size: 15px; }
+
+/* =========================================================================
+   S100 — the sidebar in two zones (desktop and the tablet drawer) and the
+   phone Menu as pages. Top zone: Resume, search, the library. Pinned foot:
+   Progress, For instructors, Help, Settings, the account; Help, For
+   instructors and the account open a pop-up beside the sidebar.
+   ========================================================================= */
+.sb-resume-wrap { padding: 12px 12px 0; }
+.sb-resume, .mb-resume {
+  display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box;
+  padding: 9px 12px; border: var(--bw) solid var(--accent); border-radius: 10px;
+  background: var(--accent-soft); color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+}
+.sb-resume:hover { filter: brightness(1.02); }
+.sb-resume-main, .mb-resume-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sb-resume-kicker, .mb-resume-kicker {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 9.5px;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--accent-ink);
+}
+.sb-resume-label, .mb-resume-label { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-resume-sub, .mb-resume-sub { font-size: 11.5px; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-resume-caret, .mb-resume-caret { flex: none; font-size: 18px; color: var(--accent-ink); }
+.sb-body > .sb-search-wrap { border-bottom: 0; padding-bottom: 6px; }
+.sb-scroll > div > .sb-kicker:first-child { padding-top: 6px; }
+
+.sb-nav {
+  position: relative; flex: none; display: flex; flex-direction: column; gap: 1px;
+  padding: 6px 6px 4px; border-top: var(--bw) solid var(--line); background: var(--panel-2);
+}
+.sb-nav-row {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 34px;
+  padding: 6px 10px; border: 0; border-radius: 8px; background: transparent; cursor: pointer;
+  font-family: inherit; font-size: 13.5px; color: var(--ink); text-align: left;
+}
+.sb-nav-row:hover { background: var(--panel); color: var(--accent-ink); }
+.sb-nav-row.open, .sb-nav-row.on { background: color-mix(in oklab, var(--accent) 16%, var(--panel)); color: var(--ink); }
+.sb-nav-glyph { width: 18px; flex: none; text-align: center; font-size: 13px; opacity: .85; }
+.sb-nav-title { flex: 1; min-width: 0; }
+.sb-nav-extra { flex: none; white-space: nowrap; font-size: 11px; color: var(--faint-text); }
+.sb-nav-row.on .sb-nav-extra, .sb-nav-row.open .sb-nav-extra { color: var(--ink-soft); }
+.sb-nav-caret { flex: none; font-size: 15px; color: var(--faint); width: 10px; text-align: center; }
+/* the Settings cog as one of the foot's rows */
+.sb-nav .cog-wrap { display: flex; }
+.sb-nav .cog-btn.with-label {
+  width: 100%; height: auto; min-height: 34px; padding: 6px 10px; gap: 10px; justify-content: flex-start;
+  border-radius: 8px; font-size: 13.5px; color: var(--ink);
+}
+.sb-nav .cog-btn.with-label svg { width: 16px; height: 16px; margin: 0 1px; flex: none; }
+.sb-nav .cog-btn.with-label:hover { background: var(--panel); color: var(--accent-ink); }
+.sb-nav .cog-btn.with-label.on { background: color-mix(in oklab, var(--accent) 16%, var(--panel)); border-color: transparent; color: var(--ink); }
+.sb-nav .cog-btn.with-label:hover svg, .sb-nav .cog-btn.with-label.on svg { transform: none; }
+.sb-nav .cog-wrap.cog-up .settings-pop { left: 280px; bottom: 10px; }
+.sb-acct {
+  display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 4px;
+  padding: 8px 10px; border: 0; border-top: var(--bw) solid var(--line-soft); border-radius: 0;
+  background: transparent; cursor: pointer; font: inherit; color: var(--ink); text-align: left;
+}
+.sb-acct:hover, .sb-acct.open { background: var(--panel); }
+.sb-acct-av, .mb-acct-av {
+  flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent); color: var(--on-accent, #fff); font-size: 12px; font-weight: 600;
+}
+.sb-acct-av.anon, .mb-acct-av.anon { background: transparent; color: var(--muted); border: 1.5px dashed var(--line); font-weight: 400; }
+.sb-acct-main, .mb-acct-main { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+.sb-acct-name, .mb-acct-name { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-acct-sub, .mb-acct-sub { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-acct-av.anon + .sb-acct-main .sb-acct-sub, .mb-acct-av.anon + .mb-acct-main .mb-acct-sub { color: var(--accent-ink); }
+.sb-foot:empty { display: none; }
+.sb-nav + .sb-foot { padding: 4px 12px 6px; border-top: 0; background: var(--panel-2); }
+
+.foot-pop {
+  position: fixed; z-index: 47; width: 260px; max-width: calc(100vw - 16px); box-sizing: border-box;
+  overflow-y: auto; padding: 6px 0 8px; background: var(--panel); color: var(--ink);
+  border: var(--bw) solid var(--line); border-radius: 12px; box-shadow: var(--shadow);
+  animation: palPop .14s ease-out; text-align: left;
+}
+.foot-pop.inline { position: absolute; left: 6px; right: 6px; bottom: calc(100% + 6px); width: auto; max-height: 60vh; }
+.foot-pop-title {
+  padding: 6px 16px 4px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 9.5px;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--faint-text);
+}
+.foot-pop-kicker { padding: 8px 16px 2px; font-size: 10px; letter-spacing: .11em; text-transform: uppercase; color: var(--muted); }
+.foot-pop-sep { height: 0; margin: 6px 12px; border-top: var(--bw) solid var(--line-soft); }
+.foot-pop .sb-row { font-size: 13px; }
+.foot-pop .sb-id-card { margin-top: 4px; }
+.foot-pop .sb-empty-note { padding-top: 2px; }
+@media (prefers-reduced-motion: reduce) { .foot-pop { animation: none; } }
+.sb-rail .foot-pop { text-align: left; }
+
+/* phone: the Menu root, its pages, the title switch, All worksheets */
+.mb-acct {
+  display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); margin: 14px 16px 10px;
+  padding: 10px 14px; min-height: 56px; box-sizing: border-box;
+  border: var(--bw) solid var(--line-soft); border-radius: 12px; background: var(--panel);
+  font: inherit; color: var(--ink); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.mb-acct:active { background: var(--accent-soft); }
+.mb-acct-av { width: 36px; height: 36px; font-size: 14px; }
+.mb-acct-name { font-size: 15px; }
+.mb-acct-sub { font-size: 12px; white-space: normal; }
+.mb-resume { width: calc(100% - 32px); margin: 0 16px; min-height: 64px; padding: 11px 14px; border-radius: 12px; -webkit-tap-highlight-color: transparent; }
+.mb-resume-label { font-size: 16px; }
+.mb-resume-sub { font-size: 12.5px; }
+.mb-resume-caret { font-size: 22px; }
+.mb-menu-list { margin-top: 16px; border-top: var(--bw) solid var(--line-soft); }
+.mb-menu-list > .mb-row { border-bottom: var(--bw) solid var(--line-soft); background: var(--panel); color: var(--ink); font-size: 15px; }
+.mb-menu-list .mb-row-glyph { display: flex; justify-content: center; }
+.mb-page { padding-bottom: 20px; }
+.mb-page > .mb-row { border-bottom: var(--bw) solid var(--line-soft); }
+.mb-unlock-btn {
+  display: block; width: calc(100% - 32px); margin: 2px 16px 4px; min-height: 46px;
+  border: var(--bw) solid var(--accent); border-radius: 10px; background: var(--accent-soft);
+  color: var(--accent-ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.mb-th-back {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 32px; margin: -4px 0 0 -6px; padding: 0 6px;
+  border: 0; border-radius: 7px; background: transparent; font: inherit; font-size: 13.5px;
+  color: var(--accent-ink); cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.mb-th-back:active { background: var(--accent-soft); }
+.mb-ws-title-row { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.mb-ws-caret {
+  flex: none; font-size: 11px; line-height: 1; color: var(--accent-ink);
+  border: var(--bw) solid var(--line); border-radius: 6px; padding: 3px 5px;
+}
+.mb-th-back:focus-visible, .mb-acct:focus-visible, .mb-resume:focus-visible, .mb-unlock-btn:focus-visible,
+.sb-resume:focus-visible, .sb-nav-row:focus-visible, .sb-acct:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* S100: the derivation header's buttons keep to one line each; the row wraps */
+.prob-head-row { flex-wrap: wrap; row-gap: 8px; }
+.prob-head-row > .btn-ghost, .prob-head-row .view-btn, .prob-head-row .png-btn { white-space: nowrap; flex: none; }
+/* and View, PNG, Copy LaTeX and Hint take the size of Truth conditions and Reset */
+.app:not(.is-mobile) .prob-head-row .view-btn, .app:not(.is-mobile) .prob-head-row .png-btn,
+.app:not(.is-mobile) .prob-head-row .latex-btn, .app:not(.is-mobile) .prob-head-row .hint-btn { font-size: 12px; padding: 3px 10px; }

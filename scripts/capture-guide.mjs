@@ -108,9 +108,9 @@ if (SCENE === 'student') {
   await page.goto(B + '/', { waitUntil: 'networkidle2' });
   await sleep(1200);
   await shot('root-starter');
-  // the sign-in page, reached from the sidebar's Account section (S46:
-  // the sidebar boots expanded — open the section head directly)
-  await clickText('.sb-sec-head', 'Account');
+  // the sign-in page, reached from the account row at the foot of the
+  // sidebar (S100: it opens a pop-up with Sign in and Create an account)
+  await clickText('.sb-acct', 'Not signed in');
   await sleep(400);
   await clickText('.sb-signin-btn', 'Sign in');
   await page.waitForSelector('.si-card', { timeout: 8000 });
