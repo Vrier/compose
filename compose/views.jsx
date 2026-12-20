@@ -57,7 +57,7 @@ function leafToken(word, set) {
 }
 
 /* ---- TreeView ---------------------------------------------------------- */
-function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles }) {
+function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles, viewSwitches, onExportPng, exporting }) {
   // ---- scope-target support (declared first so the working tree can key off it) ----
   // W14 (review 2.5): targetsMode 'any' means any one target completes the
   // derivation (equivalent formulations / either scope acceptable) — graded
@@ -464,6 +464,18 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     for (const id in solution) if (!blocked.has(id)) out[id] = solution[id];
     return out;
   }, [solution, failSet, parentMap]);
+  // S99: the View menu (the derivation switches, from app.jsx's viewSwitches)
+  const [viewOpen, setViewOpen] = useState(false);
+  const viewRef = useRef(null);
+  useEffect(() => {
+    if (!viewOpen) return;
+    const away = (e) => { if (viewRef.current && !viewRef.current.contains(e.target)) setViewOpen(false); };
+    const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); setViewOpen(false); const b = viewRef.current && viewRef.current.querySelector('.view-btn'); if (b) b.focus(); } };
+    document.addEventListener('mousedown', away);
+    document.addEventListener('touchstart', away, { passive: true });
+    document.addEventListener('keydown', esc, true);
+    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('touchstart', away); document.removeEventListener('keydown', esc, true); };
+  }, [viewOpen]);
   // S97: a structure designed not to compose is a type mismatch, and says so
   const mismatchGroup = problem && problem.composes === false && set && set.groups
     ? set.groups.find((g) => g.problems && g.problems.indexOf(problem) > -1) : null;
@@ -1310,8 +1322,29 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             if (onResetExercise) onResetExercise(); else onSetMeanings({});
             setSelected(null); setFb(null); setFocusId(null);
           }}>↺ Reset</button>
+          {viewSwitches && viewSwitches.length > 0 && (
+            <span className="view-wrap" ref={viewRef}>
+              <button type="button" className={'btn-ghost view-btn' + (viewOpen ? ' on' : '')} aria-haspopup="true" aria-expanded={viewOpen}
+                title="View: how the tree is shown and worked" onClick={() => setViewOpen((v) => !v)}>◐ View <span aria-hidden="true">▾</span></button>
+              {viewOpen && (() => {
+                const rows = viewSwitches.map((sw) => (
+                  <div className="settings-row" key={sw.id}>
+                    <span className="settings-label" id={'vw-' + sw.id}>{sw.label}</span>
+                    <button type="button" className={'beh-toggle' + (sw.on ? ' on' : '')} role="switch" aria-checked={!!sw.on}
+                      aria-labelledby={'vw-' + sw.id} onClick={sw.toggle}><span className="beh-knob" /></button>
+                  </div>
+                ));
+                // a phone shows the View menu as a sheet, as it does the settings
+                if (phone && typeof Sheet !== 'undefined') { const Sh = Sheet; return <Sh title="View" side="bottom" className="sheet-list view-sheet" onClose={() => setViewOpen(false)}><div className="view-sheet-body">{rows}</div></Sh>; }
+                return <div className="view-pop" role="group" aria-label="View">{rows}</div>;
+              })()}
+            </span>
+          )}
           {(teacherMode || (allDone && !LC_ASSESSMENT)) && shownSolution[root.id] && (
             <button className="btn-ghost latex-btn" title="Copy this derivation as LaTeX (forest) — paste into a handout or paper" onClick={copyLaTeX}>{latexCopied ? '✓ Copied' : '⎘ Copy LaTeX'}</button>
+          )}
+          {onExportPng && (
+            <button type="button" className="btn-ghost png-btn" disabled={exporting} title="Save the derivation as it stands as a picture (PNG)" aria-label="Save the derivation as a picture (PNG)" onClick={onExportPng}>{exporting ? 'Rendering…' : (phone ? '⧉' : '⧉ PNG')}</button>
           )}
           {hintList && (
             <button className="btn-ghost hint-btn" title="Reveal the next hint"

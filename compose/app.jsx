@@ -2178,6 +2178,7 @@ function App() {
       const meanings = (work[k] && work[k].meanings) || {};
       const lf = (work[k] && work[k].lf) || {};
       return <TreeView key={k} set={set} problem={problem} meanings={meanings} allowed={allowed} teacherMode={teacherMode} phone={isMobile} answerTiles={answerTiles} onToggleAnswerTiles={toggleAnswerTiles}
+        viewSwitches={viewSwitches()} onExportPng={exportDerivation} exporting={exporting}
         density={t.spacing} showLeaves={t.leaves}
         onSetMeanings={(obj) => updWork(k, { meanings: obj })}
         lf={lf}
@@ -2342,6 +2343,19 @@ function App() {
   function drillOut(section) {
     setExOpen(false); setRailCollapsed(false);
     if (section) setNavSection(section);
+  }
+  // S99: a sidebar destination in a section head's style, opening a page
+  function sbLink(id, glyph, title, extra, onClick, current) {
+    return (
+      <div className="sb-sec" key={id}>
+        <button type="button" className={'sb-sec-head sb-link' + (current ? ' open' : '')} aria-current={current ? 'page' : undefined} onClick={onClick}>
+          <span className="sb-sec-glyph" aria-hidden="true">{glyph}</span>
+          <span className="sb-sec-title">{title}</span>
+          {extra ? <span className="sb-sec-extra">{extra}</span> : null}
+          <span className="sb-sec-caret" aria-hidden="true">›</span>
+        </button>
+      </div>
+    );
   }
   function sbSection(id, glyph, title, extra, body) {
     const open = navSection === id;
@@ -2616,13 +2630,6 @@ function App() {
                       })}
                     </div>
                   )}
-                  <button type="button" className={'sb-row' + (page === 'progress' ? ' on' : '')}
-                    aria-current={page === 'progress' ? 'true' : undefined}
-                    onClick={() => setPage('progress')}>
-                    <span className="sb-ico" aria-hidden="true">✓</span>
-                    <span className="sb-row-label">Your progress</span>
-                    <span className="sb-row-note">{grandSolved} solved</span>
-                  </button>
                   {isFullBuild && (
                     <div className="sb-unlock-wrap">
                       <button type="button" className="sb-unlock-btn" onClick={() => setUnlockOpen(true)}>⊕ Unlock with a code</button>
@@ -2710,17 +2717,9 @@ function App() {
                   <button type="button" className={'sb-row' + (page === 'dash' ? ' on' : '')} onClick={() => setPage('dash')}><span className="sb-ico" aria-hidden="true">◈</span><span className="sb-row-label">My versions</span></button>
                 </div>
               ))}
-              {/* S89: the display switches moved under the settings cog in the
-                  top-right corner; the section keeps the progress and export
-                  actions (key 'display' kept, so a stored open section holds) */}
-              {sbSection('display', '⤓', 'Progress & export', null, (
-                <div className="sb-display">
-                  <button type="button" className="sb-row" onClick={() => setPage('progress')}><span className="sb-ico" aria-hidden="true">✓</span><span className="sb-row-label">Progress summary</span><span className="sb-row-note">{doneCount}/{probCount}</span></button>
-                  <button type="button" className="sb-row" onClick={() => composeExportProgress()}><span className="sb-ico" aria-hidden="true">⤓</span><span className="sb-row-label">Save progress to a file</span></button>
-                  <button type="button" className="sb-row" onClick={() => { if (progressFileInput.current) progressFileInput.current.click(); }}><span className="sb-ico" aria-hidden="true">⤒</span><span className="sb-row-label">Restore progress from a file…</span></button>
-                  <button type="button" className="sb-row" disabled={exporting} onClick={exportDerivation}><span className="sb-ico" aria-hidden="true">⧉</span><span className="sb-row-label">{exporting ? 'Rendering…' : 'Export derivation (PNG)'}</span></button>
-                </div>
-              ))}
+              {/* S99: one Progress page (per worksheet, save and restore a file);
+                  the derivation's PNG export sits by the tree */}
+              {sbLink('progress', '✓', 'Progress', grandSolved + ' solved', () => setPage('progress'), page === 'progress')}
               {isFullBuild && sbSection('help', 'ⓘ', 'Guide & help', null, (
                 <div>
                   {DOC_PAGES.map((d) => {
@@ -2777,6 +2776,7 @@ function App() {
               <span className="mode-label">Teacher</span>
             </button>
           )}
+          {!isTablet && renderSettingsCog({ up: true, label: 'Settings' })}
           <span className="sb-version" title={(BUILD.label || 'COMPOSE') + (BUILD.date ? ' · ' + BUILD.date : '')}>{BUILD.version ? 'v' + BUILD.version : ''}</span>
         </div>
       </div>
@@ -2799,11 +2799,12 @@ function App() {
           onClick={() => drillOut('author')}>✎</button>}
         {isFullBuild && tier === 'instructor' && <button type="button" className={'rail-btn' + (sidebarExpanded && navSection === 'assign' ? ' on' : '')} title="Assign & share" aria-label="Assign & share"
           onClick={() => drillOut('assign')}>☑</button>}
-        <button type="button" className={'rail-btn' + (sidebarExpanded && navSection === 'display' ? ' on' : '')} title="Progress & export" aria-label="Progress & export"
-          onClick={() => drillOut('display')}>⤓</button>
+        <button type="button" className={'rail-btn' + (page === 'progress' ? ' on' : '')} title="Progress" aria-label="Progress"
+          onClick={() => setPage('progress')}>✓</button>
         {isFullBuild && <button type="button" className={'rail-btn' + (sidebarExpanded && navSection === 'help' ? ' on' : '')} title="Guide & help" aria-label="Guide & help"
           onClick={() => drillOut('help')}>ⓘ</button>}
         <div className="rail-spacer" />
+        {renderSettingsCog({ up: true, rail: true })}
         {isFullBuild && <button type="button" className={'rail-btn' + (sidebarExpanded && navSection === 'account' ? ' on' : '')} title="Account" aria-label="Account"
           onClick={() => drillOut('account')}>◉</button>}
       </div>
@@ -2906,8 +2907,6 @@ function App() {
                 );
                 return null;
               })()}
-              <button type="button" className="sb-row" onClick={() => setPage('progress')}><span className="sb-ico" aria-hidden="true">✓</span><span className="sb-row-label">Progress summary</span><span className="sb-row-note">{doneCount}/{probCount}</span></button>
-              <button type="button" className="sb-row" onClick={() => composeExportProgress()}><span className="sb-ico" aria-hidden="true">⤓</span><span className="sb-row-label">Save progress to a file</span></button>
               <button type="button" className="sb-row" onClick={resetAllProgress} title="Clear all progress for this worksheet"><span className="sb-ico" aria-hidden="true">↺</span><span className="sb-row-label">Reset all derivations</span></button>
             </div>
           )}
@@ -2983,20 +2982,27 @@ function App() {
             {layBtn(null, 'Automatic')}{layBtn('mobile', 'Phone')}{layBtn('desktop', 'Desktop')}
           </div>
         </div>
-        <div className="sp-kicker">Derivations</div>
-        {settingsSwitch('Highlight nodes ready to compose', highlightReady, () => setHighlightReady((v) => !v), 'hl')}
-        {settingsSwitch('Auto-resolve non-branching', autoNN, () => setAutoNN((v) => !v), 'nn')}
-        {settingsSwitch('Answer tiles', answerTiles, toggleAnswerTiles, 'tiles')}
-        {!isStudentBuild && settingsSwitch('Auto-apply composition rules', autoCompose, () => setAutoCompose((v) => !v), 'compose')}
-        {settingsSwitch('Collapse resolved subtrees', collapseResolved, () => setCollapseResolved((v) => !v), 'collapse')}
         {!isStudentBuild && settingsSwitch('Teacher mode', teacherMode, toggleTeacherMode, 'teacher')}
+        <div className="sp-note">The switches for derivations are in the <b>View</b> menu above the tree.</div>
       </>
     );
   }
-  function renderSettingsCog() {
+  // S99: the derivation switches, shown by the View menu in the tree's header
+  function viewSwitches() {
+    const out = [
+      { id: 'hl', label: 'Highlight nodes ready to compose', on: highlightReady, toggle: () => setHighlightReady((v) => !v) },
+      { id: 'nn', label: 'Auto-resolve non-branching', on: autoNN, toggle: () => setAutoNN((v) => !v) },
+      { id: 'tiles', label: 'Answer tiles', on: answerTiles, toggle: toggleAnswerTiles },
+    ];
+    if (!isStudentBuild) out.push({ id: 'compose', label: 'Auto-apply composition rules', on: autoCompose, toggle: () => setAutoCompose((v) => !v) });
+    out.push({ id: 'collapse', label: 'Collapse resolved subtrees', on: collapseResolved, toggle: () => setCollapseResolved((v) => !v) });
+    return out;
+  }
+  function renderSettingsCog(opts) {
+    const o = opts || {};
     return (
-      <span className="cog-wrap">
-        <button type="button" ref={settingsBtnRef} className={'cog-btn' + (settingsOpen ? ' on' : '')}
+      <span className={'cog-wrap' + (o.up ? ' cog-up' : '') + (o.label ? ' cog-labelled' : '')}>
+        <button type="button" ref={settingsBtnRef} className={'cog-btn' + (o.label ? ' with-label' : '') + (o.rail ? ' rail-btn' : '') + (settingsOpen ? ' on' : '')}
           title="Settings" aria-label="Settings" aria-haspopup="dialog" aria-expanded={settingsOpen}
           aria-controls={settingsOpen ? 'settings-pop' : undefined}
           onClick={() => setSettingsOpen((v) => !v)}>
@@ -3005,6 +3011,7 @@ function App() {
             <circle cx="12" cy="12" r="3" />
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
           </svg>
+          {o.label && <span className="cog-label">{o.label}</span>}
         </button>
         {settingsOpen && (
           <div className="settings-pop" id="settings-pop" role="dialog" aria-label="Settings" ref={settingsPopRef}>
@@ -3698,7 +3705,6 @@ function App() {
               })}
             </div>
           )}
-          {mbRow('progress', '✓', 'Your progress', grandSolved + ' solved', () => mbPush('progress'))}
           {isFullBuild && mbRow('unlock', '⊕', 'Unlock with a code', null, () => { setSheet(null); setUnlockOpen(true); })}
           {isFullBuild && unlockedEntries.length > 0 && (
             <div>
@@ -3783,21 +3789,11 @@ function App() {
 
           {/* 5. Settings (S98): the cog's settings, in a sheet; one body for both */}
           {mbKicker('◐', 'Settings')}
-          {mbRow('settings', '⚙', 'Appearance and derivations', null, () => setSheet('settings'))}
+          {mbRow('settings', '⚙', 'Appearance and layout', null, () => setSheet('settings'))}
 
-          {/* 6. Progress and files */}
-          {mbKicker('⤓', 'Progress & files')}
-          {mbRow('save-prog', '⤓', 'Save progress to a file', null, () => composeExportProgress())}
-          {mbRow('restore-prog', '⤒', 'Restore progress from a file…', null, () => { if (progressFileInput.current) progressFileInput.current.click(); })}
-          {/* S59: the Menu tab never mounts the stage, so exporting from
-              here first returns to Derive and waits for the tree to mount
-              (exportDerivation itself explains if there is no exercise) */}
-          {mbRow('export-png', '⧉', exporting ? 'Rendering…' : 'Export derivation (PNG)', null, () => {
-            mbGoTab('derive');
-            let tries = 0;
-            const go = () => { if (document.querySelector('.tree-wrap') || tries++ > 20) exportDerivation(); else setTimeout(go, 50); };
-            setTimeout(go, 50);
-          }, { disabled: exporting })}
+          {/* 6. Progress (S99): one page, with saving and restoring a file */}
+          {mbKicker('✓', 'Progress')}
+          {mbRow('progress', '✓', 'Your progress', grandSolved + ' solved', () => mbPush('progress'))}
 
           {/* 7. Guide & help */}
           {isFullBuild && (
@@ -3983,7 +3979,6 @@ function App() {
       {!isMobile && page === 'practice' && <a className="skip-link" href="#main" onClick={(e) => { if (focusTree()) e.preventDefault(); }}>Skip to the derivation</a>}
 
       {isTablet && renderTabletBar()}
-      {!isMobile && !isTablet && <div className="app-corner">{renderSettingsCog()}</div>}
 
       <div className={'app-main' + (isMobile ? ' app-main-mobile' : '') + (isTablet ? ' app-main-tablet' : '')}>
         {!isMobile && !isTablet && renderSidebar()}

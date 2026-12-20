@@ -47,7 +47,7 @@ valid entry; anything else should be quoted.
 | 16 | Confirm where focus landed | The new binder node | |
 | 17 | Finish the derivation | On the last step: "Correct derivation. The meaning matches the target." | |
 | 18 | Activate Undo raise | "Raise undone. The tree and the compositions you had before the raise are restored." | |
-| 19 | Open the settings cog (top-right corner), switch High contrast on | The switch reports its state both ways | |
+| 19 | Open Settings (the sidebar's foot; on a phone the header's cog), switch High contrast on | The switch reports its state both ways | |
 | 20 | With the OS "reduce motion" setting on, repeat steps 6 to 15 | Nothing animates; no announcement is lost | |
 
 ## What counts as a failure

@@ -43,12 +43,14 @@ writes the key and dispatches a `resize` so the hook re-evaluates in-tab.
 - **Menu tab** (`renderMobileMenu`, S56 order + S59 parity) — parallels the
   desktop sidebar: Worksheets (Switch worksheet / My classes / My versions —
   both expandable IN PLACE via `mbExpanded`, versions with an inline ⌗ share
-  and an ✎ editor row / Your progress / ⊕ Unlock / Unlocked with ✕ remove
+  and an ✎ editor row / ⊕ Unlock / Unlocked with ✕ remove
   split-rows / instructor Full-library rows with ⌗) → Continue (two-line
   desktop-style recents) → Author (editor, scratchpad, ¶ Reading editor,
-  import) → Assign & share → Settings (one row; the settings body in a sheet,
-  S98) → Progress & files (save/restore progress + ⧉ Export PNG, which returns
-  to Derive before exporting) → Guide & help (Student help first) → Account.
+  import) → Assign & share → Settings (one row, Appearance and layout; the
+  settings body in a sheet, S98) → Progress (Your progress, the page with
+  saving and restoring a file, S99) → Guide & help (Student help first) →
+  Account. The derivation switches are in the View menu of the tree's header
+  (a sheet on a phone), beside ⧉, the PNG export (S99).
 - **Focus view** (S92, redrawn S94; `TreeView` with `phone`, drawn by
   `FocusStage` and `TreeMap` in `mobile.jsx`) — the Derive tab shows one node
   and its daughters as a piece of the tree, with the tree's own classes

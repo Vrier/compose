@@ -2608,13 +2608,10 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
    (modal-backdrop 50, palette 60). Tablet and phone: the cog sits inline at
    the right end of the top bar.
    ========================================================================= */
+/* S99: no corner cog on desktop; it sits in the sidebar's foot (and the rail) */
 .app-corner { position: fixed; top: 3px; right: 6px; z-index: 45; }
-.app:not(.is-mobile):not(.is-tablet) .rp-tabs-row { padding-right: 44px; }
-.app:not(.is-mobile):not(.is-tablet) .rp-reopen { padding-top: 48px; }
 /* the editor page's header and a narrow doc page's crumb row run to the
    window's right edge */
-.app:not(.is-mobile):not(.is-tablet) .fe-header-right { padding-right: 42px; }
-.app:not(.is-mobile):not(.is-tablet) .doc-crumb-row { padding-right: 24px; }
 .cog-wrap { position: relative; display: inline-flex; flex: none; }
 .cog-btn {
   width: 34px; height: 32px; display: inline-grid; place-items: center;
@@ -2948,6 +2945,28 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
 .settings-in-sheet .seg-mini-btn { padding: 6px 10px; }
 .settings-in-sheet .settings-row { padding: 9px 0; }
 .settings-in-sheet .settings-label { font-size: 15px; }
+/* S99: the cog in the sidebar foot (labelled) and on the rail, opening upwards */
+/* above the page, so the sidebar's own overflow does not clip it */
+.cog-wrap.cog-up .settings-pop { position: fixed; top: auto; bottom: 56px; left: 10px; right: auto; z-index: 47; }
+.sidebar.rail .cog-wrap.cog-up .settings-pop { left: 66px; bottom: 12px; }
+.cog-btn.with-label { width: auto; padding: 0 10px 0 8px; gap: 6px; display: inline-flex; align-items: center; font: inherit; font-size: 13px; color: var(--ink); }
+.cog-btn.with-label .cog-label { font-weight: 500; }
+.cog-btn.rail-btn { width: 40px; height: 40px; }
+.sidebar.rail .cog-wrap { align-self: center; }
+.sb-foot .cog-wrap { flex: none; }
+.sp-note { font-size: 12.5px; color: var(--muted); line-height: 1.45; margin: 8px 0 2px; }
+/* S99: a sidebar destination styled as a section head */
+.sb-sec-head.sb-link .sb-sec-caret { font-size: 15px; }
+/* S99: the View menu in the derivation header */
+.view-wrap { position: relative; display: inline-flex; }
+.view-btn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); }
+.view-pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 44; width: 300px; max-width: calc(100vw - 24px); box-sizing: border-box; padding: 8px 14px; background: var(--panel); border: var(--bw) solid var(--line); border-radius: 12px; box-shadow: var(--shadow-lg, 0 10px 30px rgba(0,0,0,.14)); }
+.view-pop .settings-row { padding: 7px 0; gap: 12px; }
+.view-pop .settings-label { font-size: 14px; }
+.view-sheet-body { padding: 4px 16px 16px; }
+.view-sheet-body .settings-row { padding: 10px 0; border-bottom: var(--bw) solid var(--line-soft); }
+.view-sheet-body .settings-row:last-child { border-bottom: 0; }
+.view-sheet-body .settings-label { font-size: 15px; }
 
 
 /* ===========================================================================
@@ -8991,7 +9010,7 @@ function leafToken(word, set) {
   if (/^\d+$/.test(word)) return { index: word };
   return { word };
 }
-function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles }) {
+function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles, viewSwitches, onExportPng, exporting }) {
   const anyTargets = problem.targetsMode === "any" && !!(problem.targets && problem.targets.length);
   const hasScopes = !anyTargets && !!(problem.targets && problem.targets.length > 1);
   const hasSingleTarget = anyTargets || !!(problem.targets && problem.targets.length === 1);
@@ -9326,6 +9345,30 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     for (const id in solution) if (!blocked.has(id)) out[id] = solution[id];
     return out;
   }, [solution, failSet, parentMap]);
+  const [viewOpen, setViewOpen] = useState(false);
+  const viewRef = useRef(null);
+  useEffect(() => {
+    if (!viewOpen) return;
+    const away = (e) => {
+      if (viewRef.current && !viewRef.current.contains(e.target)) setViewOpen(false);
+    };
+    const esc = (e) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        setViewOpen(false);
+        const b = viewRef.current && viewRef.current.querySelector(".view-btn");
+        if (b) b.focus();
+      }
+    };
+    document.addEventListener("mousedown", away);
+    document.addEventListener("touchstart", away, { passive: true });
+    document.addEventListener("keydown", esc, true);
+    return () => {
+      document.removeEventListener("mousedown", away);
+      document.removeEventListener("touchstart", away);
+      document.removeEventListener("keydown", esc, true);
+    };
+  }, [viewOpen]);
   const mismatchGroup = problem && problem.composes === false && set && set.groups ? set.groups.find((g) => g.problems && g.problems.indexOf(problem) > -1) : null;
   const mismatchNote = problem && problem.composes === false ? mismatchGroup && mismatchGroup.directions || "This tree has a type mismatch. Compose it as far as the rules allow, and find the node where they stop." : "";
   const collapsedSet = React.useMemo(() => {
@@ -10229,7 +10272,37 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       setSelected(null);
       setFb(null);
       setFocusId(null);
-    } }, "\u21BA Reset"), (teacherMode || allDone && !LC_ASSESSMENT) && shownSolution[root.id] && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost latex-btn", title: "Copy this derivation as LaTeX (forest) \u2014 paste into a handout or paper", onClick: copyLaTeX }, latexCopied ? "\u2713 Copied" : "\u2398 Copy LaTeX"), hintList && /* @__PURE__ */ React.createElement(
+    } }, "\u21BA Reset"), viewSwitches && viewSwitches.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "view-wrap", ref: viewRef }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: "btn-ghost view-btn" + (viewOpen ? " on" : ""),
+        "aria-haspopup": "true",
+        "aria-expanded": viewOpen,
+        title: "View: how the tree is shown and worked",
+        onClick: () => setViewOpen((v) => !v)
+      },
+      "\u25D0 View ",
+      /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u25BE")
+    ), viewOpen && (() => {
+      const rows = viewSwitches.map((sw) => /* @__PURE__ */ React.createElement("div", { className: "settings-row", key: sw.id }, /* @__PURE__ */ React.createElement("span", { className: "settings-label", id: "vw-" + sw.id }, sw.label), /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          className: "beh-toggle" + (sw.on ? " on" : ""),
+          role: "switch",
+          "aria-checked": !!sw.on,
+          "aria-labelledby": "vw-" + sw.id,
+          onClick: sw.toggle
+        },
+        /* @__PURE__ */ React.createElement("span", { className: "beh-knob" })
+      )));
+      if (phone && typeof Sheet !== "undefined") {
+        const Sh = Sheet;
+        return /* @__PURE__ */ React.createElement(Sh, { title: "View", side: "bottom", className: "sheet-list view-sheet", onClose: () => setViewOpen(false) }, /* @__PURE__ */ React.createElement("div", { className: "view-sheet-body" }, rows));
+      }
+      return /* @__PURE__ */ React.createElement("div", { className: "view-pop", role: "group", "aria-label": "View" }, rows);
+    })()), (teacherMode || allDone && !LC_ASSESSMENT) && shownSolution[root.id] && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost latex-btn", title: "Copy this derivation as LaTeX (forest) \u2014 paste into a handout or paper", onClick: copyLaTeX }, latexCopied ? "\u2713 Copied" : "\u2398 Copy LaTeX"), onExportPng && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost png-btn", disabled: exporting, title: "Save the derivation as it stands as a picture (PNG)", "aria-label": "Save the derivation as a picture (PNG)", onClick: onExportPng }, exporting ? "Rendering\u2026" : phone ? "\u29C9" : "\u29C9 PNG"), hintList && /* @__PURE__ */ React.createElement(
       "button",
       {
         className: "btn-ghost hint-btn",
@@ -15854,6 +15927,9 @@ function App() {
           phone: isMobile,
           answerTiles,
           onToggleAnswerTiles: toggleAnswerTiles,
+          viewSwitches: viewSwitches(),
+          onExportPng: exportDerivation,
+          exporting,
           density: t.spacing,
           showLeaves: t.leaves,
           onSetMeanings: (obj) => updWork(k, { meanings: obj }),
@@ -16007,6 +16083,9 @@ function App() {
     setExOpen(false);
     setRailCollapsed(false);
     if (section) setNavSection(section);
+  }
+  function sbLink(id, glyph, title, extra, onClick, current) {
+    return /* @__PURE__ */ React.createElement("div", { className: "sb-sec", key: id }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-sec-head sb-link" + (current ? " open" : ""), "aria-current": current ? "page" : void 0, onClick }, /* @__PURE__ */ React.createElement("span", { className: "sb-sec-glyph", "aria-hidden": "true" }, glyph), /* @__PURE__ */ React.createElement("span", { className: "sb-sec-title" }, title), extra ? /* @__PURE__ */ React.createElement("span", { className: "sb-sec-extra" }, extra) : null, /* @__PURE__ */ React.createElement("span", { className: "sb-sec-caret", "aria-hidden": "true" }, "\u203A")));
   }
   function sbSection(id, glyph, title, extra, body) {
     const open = navSection === id;
@@ -16254,18 +16333,7 @@ function App() {
         },
         "\u2317"
       )), openId === oid && items.map((l) => renderWsRow(l)), openId === oid && items.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "sb-empty-note" }, "This version has no worksheets yet."));
-    })), /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        className: "sb-row" + (page === "progress" ? " on" : ""),
-        "aria-current": page === "progress" ? "true" : void 0,
-        onClick: () => setPage("progress")
-      },
-      /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, "\u2713"),
-      /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, "Your progress"),
-      /* @__PURE__ */ React.createElement("span", { className: "sb-row-note" }, grandSolved, " solved")
-    ), isFullBuild && /* @__PURE__ */ React.createElement("div", { className: "sb-unlock-wrap" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-unlock-btn", onClick: () => setUnlockOpen(true) }, "\u2295 Unlock with a code")), isFullBuild && unlockedEntries.length > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "sb-kicker" }, "Unlocked"), unlockedEntries.map((e) => /* @__PURE__ */ React.createElement("div", { className: "sb-row-split", key: e.key }, /* @__PURE__ */ React.createElement(
+    })), isFullBuild && /* @__PURE__ */ React.createElement("div", { className: "sb-unlock-wrap" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-unlock-btn", onClick: () => setUnlockOpen(true) }, "\u2295 Unlock with a code")), isFullBuild && unlockedEntries.length > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "sb-kicker" }, "Unlocked"), unlockedEntries.map((e) => /* @__PURE__ */ React.createElement("div", { className: "sb-row-split", key: e.key }, /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -16344,9 +16412,7 @@ function App() {
       /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, "\u2611"),
       /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, "Choose what a class sees"),
       /* @__PURE__ */ React.createElement("span", { className: "sb-row-note" }, "page")
-    ), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-row" + (page === "dash" ? " on" : ""), onClick: () => setPage("dash") }, /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, "\u25C8"), /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, "My versions")))), sbSection("display", "\u2913", "Progress & export", null, /* @__PURE__ */ React.createElement("div", { className: "sb-display" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-row", onClick: () => setPage("progress") }, /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, "\u2713"), /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, "Progress summary"), /* @__PURE__ */ React.createElement("span", { className: "sb-row-note" }, doneCount, "/", probCount)), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-row", onClick: () => composeExportProgress() }, /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, "\u2913"), /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, "Save progress to a file")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-row", onClick: () => {
-      if (progressFileInput.current) progressFileInput.current.click();
-    } }, /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, "\u2912"), /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, "Restore progress from a file\u2026")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-row", disabled: exporting, onClick: exportDerivation }, /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, "\u29C9"), /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, exporting ? "Rendering\u2026" : "Export derivation (PNG)")))), isFullBuild && sbSection("help", "\u24D8", "Guide & help", null, /* @__PURE__ */ React.createElement("div", null, DOC_PAGES.map((d) => {
+    ), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-row" + (page === "dash" ? " on" : ""), onClick: () => setPage("dash") }, /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, "\u25C8"), /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, "My versions")))), sbLink("progress", "\u2713", "Progress", grandSolved + " solved", () => setPage("progress"), page === "progress"), isFullBuild && sbSection("help", "\u24D8", "Guide & help", null, /* @__PURE__ */ React.createElement("div", null, DOC_PAGES.map((d) => {
       const on = page === "doc" && docPath === d.path;
       return /* @__PURE__ */ React.createElement(
         "button",
@@ -16386,7 +16452,7 @@ function App() {
       /* @__PURE__ */ React.createElement("span", { className: "mode-label" }, "Student"),
       /* @__PURE__ */ React.createElement("span", { className: "mode-knob" }),
       /* @__PURE__ */ React.createElement("span", { className: "mode-label" }, "Teacher")
-    ), /* @__PURE__ */ React.createElement("span", { className: "sb-version", title: (BUILD.label || "COMPOSE") + (BUILD.date ? " \xB7 " + BUILD.date : "") }, BUILD.version ? "v" + BUILD.version : "")));
+    ), !isTablet && renderSettingsCog({ up: true, label: "Settings" }), /* @__PURE__ */ React.createElement("span", { className: "sb-version", title: (BUILD.label || "COMPOSE") + (BUILD.date ? " \xB7 " + BUILD.date : "") }, BUILD.version ? "v" + BUILD.version : "")));
   }
   function renderRail() {
     return /* @__PURE__ */ React.createElement("div", { className: "sb-rail" }, /* @__PURE__ */ React.createElement(
@@ -16456,12 +16522,12 @@ function App() {
       "button",
       {
         type: "button",
-        className: "rail-btn" + (sidebarExpanded && navSection === "display" ? " on" : ""),
-        title: "Progress & export",
-        "aria-label": "Progress & export",
-        onClick: () => drillOut("display")
+        className: "rail-btn" + (page === "progress" ? " on" : ""),
+        title: "Progress",
+        "aria-label": "Progress",
+        onClick: () => setPage("progress")
       },
-      "\u2913"
+      "\u2713"
     ), isFullBuild && /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -16472,7 +16538,7 @@ function App() {
         onClick: () => drillOut("help")
       },
       "\u24D8"
-    ), /* @__PURE__ */ React.createElement("div", { className: "rail-spacer" }), isFullBuild && /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("div", { className: "rail-spacer" }), renderSettingsCog({ up: true, rail: true }), isFullBuild && /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -16562,7 +16628,7 @@ function App() {
         /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, shareBusy ? "\u2026" : "Code & QR")
       );
       return null;
-    })(), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-row", onClick: () => setPage("progress") }, /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, "\u2713"), /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, "Progress summary"), /* @__PURE__ */ React.createElement("span", { className: "sb-row-note" }, doneCount, "/", probCount)), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-row", onClick: () => composeExportProgress() }, /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, "\u2913"), /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, "Save progress to a file")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-row", onClick: resetAllProgress, title: "Clear all progress for this worksheet" }, /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, "\u21BA"), /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, "Reset all derivations"))));
+    })(), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-row", onClick: resetAllProgress, title: "Clear all progress for this worksheet" }, /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, "\u21BA"), /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, "Reset all derivations"))));
   }
   function renderPracticeHead() {
     if (!hasContent || !group || !problem) return null;
@@ -16608,15 +16674,26 @@ function App() {
   function renderSettingsBody() {
     const lay = getForceLayout();
     const layBtn = (val, label) => /* @__PURE__ */ React.createElement("button", { type: "button", className: "seg-mini-btn" + (lay === val ? " on" : ""), "aria-pressed": lay === val, onClick: () => setForceLayout(val) }, label);
-    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "sp-kicker" }, "Appearance"), settingsSwitch("Dark mode", darkMode, () => setDarkMode((d) => !d), "dark"), settingsSwitch("High contrast", highContrast, () => setHighContrast((v) => !v), "contrast"), /* @__PURE__ */ React.createElement("div", { className: "settings-row sp-row" }, /* @__PURE__ */ React.createElement("span", { className: "settings-label", id: "sp-layout" }, "Layout"), /* @__PURE__ */ React.createElement("div", { className: "seg-mini", role: "group", "aria-labelledby": "sp-layout" }, layBtn(null, "Automatic"), layBtn("mobile", "Phone"), layBtn("desktop", "Desktop"))), /* @__PURE__ */ React.createElement("div", { className: "sp-kicker" }, "Derivations"), settingsSwitch("Highlight nodes ready to compose", highlightReady, () => setHighlightReady((v) => !v), "hl"), settingsSwitch("Auto-resolve non-branching", autoNN, () => setAutoNN((v) => !v), "nn"), settingsSwitch("Answer tiles", answerTiles, toggleAnswerTiles, "tiles"), !isStudentBuild && settingsSwitch("Auto-apply composition rules", autoCompose, () => setAutoCompose((v) => !v), "compose"), settingsSwitch("Collapse resolved subtrees", collapseResolved, () => setCollapseResolved((v) => !v), "collapse"), !isStudentBuild && settingsSwitch("Teacher mode", teacherMode, toggleTeacherMode, "teacher"));
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "sp-kicker" }, "Appearance"), settingsSwitch("Dark mode", darkMode, () => setDarkMode((d) => !d), "dark"), settingsSwitch("High contrast", highContrast, () => setHighContrast((v) => !v), "contrast"), /* @__PURE__ */ React.createElement("div", { className: "settings-row sp-row" }, /* @__PURE__ */ React.createElement("span", { className: "settings-label", id: "sp-layout" }, "Layout"), /* @__PURE__ */ React.createElement("div", { className: "seg-mini", role: "group", "aria-labelledby": "sp-layout" }, layBtn(null, "Automatic"), layBtn("mobile", "Phone"), layBtn("desktop", "Desktop"))), !isStudentBuild && settingsSwitch("Teacher mode", teacherMode, toggleTeacherMode, "teacher"), /* @__PURE__ */ React.createElement("div", { className: "sp-note" }, "The switches for derivations are in the ", /* @__PURE__ */ React.createElement("b", null, "View"), " menu above the tree."));
   }
-  function renderSettingsCog() {
-    return /* @__PURE__ */ React.createElement("span", { className: "cog-wrap" }, /* @__PURE__ */ React.createElement(
+  function viewSwitches() {
+    const out = [
+      { id: "hl", label: "Highlight nodes ready to compose", on: highlightReady, toggle: () => setHighlightReady((v) => !v) },
+      { id: "nn", label: "Auto-resolve non-branching", on: autoNN, toggle: () => setAutoNN((v) => !v) },
+      { id: "tiles", label: "Answer tiles", on: answerTiles, toggle: toggleAnswerTiles }
+    ];
+    if (!isStudentBuild) out.push({ id: "compose", label: "Auto-apply composition rules", on: autoCompose, toggle: () => setAutoCompose((v) => !v) });
+    out.push({ id: "collapse", label: "Collapse resolved subtrees", on: collapseResolved, toggle: () => setCollapseResolved((v) => !v) });
+    return out;
+  }
+  function renderSettingsCog(opts) {
+    const o = opts || {};
+    return /* @__PURE__ */ React.createElement("span", { className: "cog-wrap" + (o.up ? " cog-up" : "") + (o.label ? " cog-labelled" : "") }, /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
         ref: settingsBtnRef,
-        className: "cog-btn" + (settingsOpen ? " on" : ""),
+        className: "cog-btn" + (o.label ? " with-label" : "") + (o.rail ? " rail-btn" : "") + (settingsOpen ? " on" : ""),
         title: "Settings",
         "aria-label": "Settings",
         "aria-haspopup": "dialog",
@@ -16624,7 +16701,8 @@ function App() {
         "aria-controls": settingsOpen ? "settings-pop" : void 0,
         onClick: () => setSettingsOpen((v) => !v)
       },
-      /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 24 24", width: "18", height: "18", "aria-hidden": "true", focusable: "false", fill: "none", stroke: "currentColor", strokeWidth: "1.7", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("circle", { cx: "12", cy: "12", r: "3" }), /* @__PURE__ */ React.createElement("path", { d: "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" }))
+      /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 24 24", width: "18", height: "18", "aria-hidden": "true", focusable: "false", fill: "none", stroke: "currentColor", strokeWidth: "1.7", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("circle", { cx: "12", cy: "12", r: "3" }), /* @__PURE__ */ React.createElement("path", { d: "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" })),
+      o.label && /* @__PURE__ */ React.createElement("span", { className: "cog-label" }, o.label)
     ), settingsOpen && /* @__PURE__ */ React.createElement("div", { className: "settings-pop", id: "settings-pop", role: "dialog", "aria-label": "Settings", ref: settingsPopRef }, /* @__PURE__ */ React.createElement("div", { className: "sp-title" }, "Settings"), renderSettingsBody(), !isMobile && /* @__PURE__ */ React.createElement("div", { className: "sp-foot" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "sp-link", onClick: () => {
       setSettingsOpen(false);
       setShortcutsOpen(true);
@@ -17200,7 +17278,7 @@ function App() {
         },
         "\u2317"
       )), open && items.map((l) => mbWsRow(l, true)), open && items.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "empty-note" }, "This version has no worksheets yet."), open && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-row mb-sub", onClick: () => openHostedEditor(v) }, /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, "\u270E"), /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, "Edit in worksheet editor")));
-    })), mbRow("progress", "\u2713", "Your progress", grandSolved + " solved", () => mbPush("progress")), isFullBuild && mbRow("unlock", "\u2295", "Unlock with a code", null, () => {
+    })), isFullBuild && mbRow("unlock", "\u2295", "Unlock with a code", null, () => {
       setSheet(null);
       setUnlockOpen(true);
     }), isFullBuild && unlockedEntries.length > 0 && /* @__PURE__ */ React.createElement("div", null, mbKicker("\u2317", "Unlocked"), unlockedEntries.map((e) => /* @__PURE__ */ React.createElement("div", { className: "mb-row-split", key: "unl:" + e.key }, mbRow("unl:" + e.key, "\u2317", e.title, null, () => {
@@ -17266,17 +17344,7 @@ function App() {
     }), mbRow("import", "\u2191", "Import worksheet\u2026", null, () => {
       setLoadErr(null);
       if (fileInput.current) fileInput.current.click();
-    })), isFullBuild && tier === "instructor" && /* @__PURE__ */ React.createElement("div", null, mbKicker("\u2611", "Assign & share"), mbRow("assign", "\u2611", "Choose what a class sees", null, () => mbPush("assign")), mbRow("dash", "\u25C8", "My versions", null, () => mbPush("dash"))), mbKicker("\u25D0", "Settings"), mbRow("settings", "\u2699", "Appearance and derivations", null, () => setSheet("settings")), mbKicker("\u2913", "Progress & files"), mbRow("save-prog", "\u2913", "Save progress to a file", null, () => composeExportProgress()), mbRow("restore-prog", "\u2912", "Restore progress from a file\u2026", null, () => {
-      if (progressFileInput.current) progressFileInput.current.click();
-    }), mbRow("export-png", "\u29C9", exporting ? "Rendering\u2026" : "Export derivation (PNG)", null, () => {
-      mbGoTab("derive");
-      let tries = 0;
-      const go = () => {
-        if (document.querySelector(".tree-wrap") || tries++ > 20) exportDerivation();
-        else setTimeout(go, 50);
-      };
-      setTimeout(go, 50);
-    }, { disabled: exporting }), isFullBuild && /* @__PURE__ */ React.createElement("div", null, mbKicker("\u24D8", "Guide & help"), DOC_PAGES.map((d) => mbRow("doc" + d.path, d.glyph, d.title, null, () => {
+    })), isFullBuild && tier === "instructor" && /* @__PURE__ */ React.createElement("div", null, mbKicker("\u2611", "Assign & share"), mbRow("assign", "\u2611", "Choose what a class sees", null, () => mbPush("assign")), mbRow("dash", "\u25C8", "My versions", null, () => mbPush("dash"))), mbKicker("\u25D0", "Settings"), mbRow("settings", "\u2699", "Appearance and layout", null, () => setSheet("settings")), mbKicker("\u2713", "Progress"), mbRow("progress", "\u2713", "Your progress", grandSolved + " solved", () => mbPush("progress")), isFullBuild && /* @__PURE__ */ React.createElement("div", null, mbKicker("\u24D8", "Guide & help"), DOC_PAGES.map((d) => mbRow("doc" + d.path, d.glyph, d.title, null, () => {
       setSheet(null);
       setUnlockOpen(false);
       openDoc(d.path);
@@ -17436,7 +17504,6 @@ function App() {
       if (focusTree()) e.preventDefault();
     } }, "Skip to the derivation"),
     isTablet && renderTabletBar(),
-    !isMobile && !isTablet && /* @__PURE__ */ React.createElement("div", { className: "app-corner" }, renderSettingsCog()),
     /* @__PURE__ */ React.createElement("div", { className: "app-main" + (isMobile ? " app-main-mobile" : "") + (isTablet ? " app-main-tablet" : "") }, !isMobile && !isTablet && renderSidebar(), !isMobile && !isTablet && page === "practice" && hasContent && exOpen && renderExColumn(), /* @__PURE__ */ React.createElement("main", { id: "main", className: "col-center" }, isMobile ? renderMobileMain() : isTablet ? page === "practice" ? renderCenter() : renderPageView() : page === "practice" ? /* @__PURE__ */ React.createElement(React.Fragment, null, renderPracticeHead(), renderCenter()) : renderPageView()), !isMobile && !isTablet && page === "practice" && (panelOpen ? (() => {
       const panelTab = refTab === "notes" && !hasReading ? "lexicon" : refTab;
       return /* @__PURE__ */ React.createElement("aside", { className: "col col-right rp-panel", "aria-label": "Reference panel" }, /* @__PURE__ */ React.createElement("div", { className: "rp-tabs-row" }, /* @__PURE__ */ React.createElement("div", { className: "rp-tabs", role: "tablist", "aria-label": "Reference panel tabs" }, /* @__PURE__ */ React.createElement(

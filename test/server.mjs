@@ -277,8 +277,10 @@ async function main() {
 
   // W11 — student resilience surfaces compiled into served pages (S9)
   page = (await req('GET', `/v/${SLUG}`, { raw: true })).text;
-  contains('progress summary shipped to students', page, 'Progress summary');
-  contains('progress export shipped to students', page, 'Save progress to a file');
+  // S99: one Progress page (its heading, Your progress) holds the summary and
+  // the save-to-file export
+  contains('progress summary shipped to students', page, 'Your progress');
+  contains('progress export shipped to students', page, 'Save to a file');
   contains('phone interstitial shipped to students', page, 'phone-gate');
 
   // W16 — scratchpad + PWA (S11)
