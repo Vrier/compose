@@ -166,9 +166,14 @@ const LC_PALETTE_GROUPS = [
 ];
 // A gateable palette key is shown only when its operator is enabled. Keys with
 // no `op` (logical constants, brackets) are always shown.
-function SymbolPalette({ onInsert, enabledOps, idiom, syntax }) {
+// S106: on a touch screen the palette also has the variables and the
+// punctuation an answer adds, so a step rarely needs the phone's keyboard.
+const TOUCH_KEYS = { keys: [{ g: 'x', ins: 'x' }, { g: 'y', ins: 'y' }, { g: 'z', ins: 'z' }, { g: '.', ins: '.' }, { g: ',', ins: ', ' }, { g: '=', ins: '=' }] };
+const TOUCH_KEYS_SL = { keys: [{ g: 'x', ins: 'x' }, { g: 'y', ins: 'y' }, { g: 'z', ins: 'z' }, { g: ',', ins: ', ' }, { g: '=', ins: '=' }] };
+function SymbolPalette({ onInsert, enabledOps, idiom, syntax, touch }) {
   const isOn = (op) => !op || !enabledOps || enabledOps[op] !== false;
-  const groups = (idiom === 'aps' ? SL_PALETTE_GROUPS : syntax === 'lc' ? LC_PALETTE_GROUPS : PALETTE_GROUPS)
+  const base = idiom === 'aps' ? SL_PALETTE_GROUPS : syntax === 'lc' ? LC_PALETTE_GROUPS : PALETTE_GROUPS;
+  const groups = (touch ? base.concat([idiom === 'aps' ? TOUCH_KEYS_SL : TOUCH_KEYS]) : base)
     .map((grp) => ({ ...grp, keys: grp.keys.filter((k) => isOn(k.op)) }))
     .filter((grp) => grp.keys.length > 0);
   const keyBtn = (s) => (

@@ -118,8 +118,17 @@ The same body has a Tree switch off the phone, **Mouse wheel zooms the tree**
   (`convertTyped`, once the next character is typed, so `\lambda` is not
   taken for `\l`); the symbol palette stays on a phone too. **⇥ out** steps
   past the next closing bracket and ⌫ deletes the selection or by pieces. On a
-  touch screen the field has `inputmode="none"` until **⌨** asks for the
-  keyboard, and ◀ ▶ move the cursor. Tokens without a space between them stay
+  touch screen the field has `inputmode="none"` until a tap on the answer's
+  free space or **⌨** asks for the keyboard (S106, `showKeyboard` in
+  `usePieces`); it then stays up while pieces are dragged, and goes when the
+  field loses focus or the visual viewport grows back (the phone's own key).
+  While it is up, `html.kb-up` fits the app to the visual viewport (`--vvh`,
+  `--vvt`), hides the phone's header, sentence, focus view and tab bar, and
+  puts the palette in one row that scrolls. A touch on the answer calls
+  `preventDefault` on its pointerdown, so no mousedown lands beside the moved
+  dock and takes the focus. On a touch screen the palette also has x y z . , =
+  (`TOUCH_KEYS` in components.jsx), seven keys a row on a phone. ◀ ▶ move the
+  cursor. Tokens without a space between them stay
   on one line (`.pc-word`). The keyboard: one tab stop per formula, ← → Home
   End move, Enter selects and widens, Escape clears a selection (and otherwise
   leaves the step, as before); in the answer, the field's own editing.

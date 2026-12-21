@@ -3189,6 +3189,33 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
 .tree-wrap .node-meaning { max-width: 220px; box-sizing: border-box; overflow-wrap: anywhere; text-align: center; }
 .tree-wrap .node-meaning.pending { max-width: 100px; line-height: 1.25; }
 
+/* =========================================================================
+   S106 — the phone keyboard and the answer pieces. While the keyboard is up
+   (html.kb-up, set by usePieces in mobile.jsx) the app is fitted to the part
+   of the screen the keyboard leaves (--vvh high, --vvt from the top of the
+   page), the phone's header, the sentence and the focus view step aside, and
+   the dock (the formula, the answer and its keys) has the room. The palette
+   becomes one row that scrolls sideways.
+   ========================================================================= */
+html.kb-up .app.is-mobile, html.kb-up .app.is-tablet {
+  position: fixed; left: 0; right: 0; top: var(--vvt, 0px);
+  height: var(--vvh, 100vh); min-height: 0; overflow: hidden;
+}
+html.kb-up .app.is-mobile > .mb-foot,
+html.kb-up .app.is-mobile .mb-dhead,
+html.kb-up .app.is-mobile .stage.phone-stage > .prob-head,
+html.kb-up .app.is-mobile .stage.phone-stage > .focus-shell { display: none; }
+html.kb-up .app.is-mobile .stage.phone-stage > .dock {
+  max-height: none; flex: 1; min-height: 0; overflow-y: auto; border-radius: 0;
+}
+html.kb-up .app.is-mobile .dock-tools .palette,
+html.kb-up .app.is-tablet .dock-tools .palette { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44px; min-width: 44px; height: 40px; }
+/* the keys in a grid of seven a row, whatever group they belong to */
+.app.is-mobile .dock-tools .palette { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.app.is-mobile .dock-tools .palette .grp { display: contents; }
+.app.is-mobile .dock-tools .palette .sym-key { min-width: 0; }
+
 
 /* ===========================================================================
    lingdown.css — typesetting for the lingdown engine. Themable via --ld-*
@@ -8265,9 +8292,12 @@ const LC_PALETTE_GROUPS = [
   { label: "Mereology", tag: "mereology", keys: [{ g: "\u2295", alias: "+", ins: "\u2295", op: "oplus" }, { g: "\u2264", alias: "<:", ins: "\u2264", op: "leq" }] },
   { keys: [{ g: "[", ins: "[" }, { g: "]", ins: "]" }, { g: "(", ins: "(" }, { g: ")", ins: ")" }] }
 ];
-function SymbolPalette({ onInsert, enabledOps, idiom, syntax }) {
+const TOUCH_KEYS = { keys: [{ g: "x", ins: "x" }, { g: "y", ins: "y" }, { g: "z", ins: "z" }, { g: ".", ins: "." }, { g: ",", ins: ", " }, { g: "=", ins: "=" }] };
+const TOUCH_KEYS_SL = { keys: [{ g: "x", ins: "x" }, { g: "y", ins: "y" }, { g: "z", ins: "z" }, { g: ",", ins: ", " }, { g: "=", ins: "=" }] };
+function SymbolPalette({ onInsert, enabledOps, idiom, syntax, touch }) {
   const isOn = (op) => !op || !enabledOps || enabledOps[op] !== false;
-  const groups = (idiom === "aps" ? SL_PALETTE_GROUPS : syntax === "lc" ? LC_PALETTE_GROUPS : PALETTE_GROUPS).map((grp) => ({ ...grp, keys: grp.keys.filter((k) => isOn(k.op)) })).filter((grp) => grp.keys.length > 0);
+  const base = idiom === "aps" ? SL_PALETTE_GROUPS : syntax === "lc" ? LC_PALETTE_GROUPS : PALETTE_GROUPS;
+  const groups = (touch ? base.concat([idiom === "aps" ? TOUCH_KEYS_SL : TOUCH_KEYS]) : base).map((grp) => ({ ...grp, keys: grp.keys.filter((k) => isOn(k.op)) })).filter((grp) => grp.keys.length > 0);
   const keyBtn = (s) => /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -8906,6 +8936,69 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax }) {
   const tokRefs = React.useRef({});
   const ansRef = React.useRef(null);
   const input = () => fieldRef.current ? fieldRef.current.querySelector(".entry input") : null;
+  const raisingRef = React.useRef(false);
+  const shrunkRef = React.useRef(false);
+  function showKeyboard(on) {
+    const el = input();
+    setKeyboard(on);
+    if (!el) return;
+    raisingRef.current = true;
+    if (on) {
+      el.removeAttribute("inputmode");
+      el.blur();
+      el.focus({ preventScroll: true });
+    } else {
+      el.setAttribute("inputmode", "none");
+      el.blur();
+    }
+    raisingRef.current = false;
+  }
+  React.useEffect(() => {
+    const row = fieldRef.current;
+    if (!row || !touch || !active) return;
+    const onOut = () => {
+      if (raisingRef.current) return;
+      setTimeout(() => {
+        const el = input();
+        if (el && document.activeElement === el) return;
+        setKeyboard(false);
+      }, 0);
+    };
+    row.addEventListener("focusout", onOut);
+    return () => row.removeEventListener("focusout", onOut);
+  }, [active, touch]);
+  React.useEffect(() => {
+    const vv = window.visualViewport;
+    const root = document.documentElement;
+    if (!(keyboard && touch && active)) return;
+    root.classList.add("kb-up");
+    shrunkRef.current = false;
+    const fit = () => {
+      const h = vv ? vv.height : window.innerHeight;
+      root.style.setProperty("--vvh", Math.round(h) + "px");
+      root.style.setProperty("--vvt", Math.round(vv ? vv.offsetTop : 0) + "px");
+      const full = window.innerHeight;
+      if (h < full * 0.85) shrunkRef.current = true;
+      else if (shrunkRef.current && h > full * 0.92) {
+        shrunkRef.current = false;
+        showKeyboard(false);
+      }
+    };
+    fit();
+    if (vv) {
+      vv.addEventListener("resize", fit);
+      vv.addEventListener("scroll", fit);
+    }
+    return () => {
+      if (vv) {
+        vv.removeEventListener("resize", fit);
+        vv.removeEventListener("scroll", fit);
+      }
+      root.classList.remove("kb-up");
+      root.style.removeProperty("--vvh");
+      root.style.removeProperty("--vvt");
+    };
+  }, [keyboard, touch, active]);
   React.useEffect(() => {
     setSel(null);
     setFocusTok(null);
@@ -9021,6 +9114,7 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax }) {
     }
     if (i == null) {
       const hit = dropAt(x, y, true);
+      if (touch && !keyboard) showKeyboard(true);
       place(hit ? hit.idx : value.length, true);
       return;
     }
@@ -9047,6 +9141,7 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax }) {
     if (origin === "ans") {
       const t = e.target.closest && e.target.closest("[data-i]");
       i = t ? +t.dataset.i : null;
+      if (e.pointerType === "touch") e.preventDefault();
     }
     dragRef.current = { origin, src, i, x0: e.clientX, y0: e.clientY, id: e.pointerId, active: false };
     try {
@@ -9150,18 +9245,7 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax }) {
     }
   }
   function toggleKeyboard() {
-    const el = input();
-    const next = !keyboard;
-    setKeyboard(next);
-    if (!el) return;
-    if (next) {
-      el.removeAttribute("inputmode");
-      el.blur();
-      el.focus();
-    } else {
-      el.setAttribute("inputmode", "none");
-      el.blur();
-    }
+    showKeyboard(!keyboard);
   }
   if (!active) return null;
   const firstSrc = models.findIndex(Boolean);
@@ -11206,7 +11290,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           placeholder: pieces ? "The answer, drawn above: drag pieces of the formula in, or type" : chosen.idiom ? chosen.rule.key === "relpro" ? "Enter \u03BBx.\u2026" : "Enter the translation, e.g. [\u2203x: \u2026](\u2026)" : chosen.isPA ? "Enter \u03BBx\u2080" + chosen.idx + ".[\u2026]" : chosen.isPM ? "Enter the modified predicate \u03BBx.[ \u2026 ]" : "Enter the \u03B2-reduced result\u2026",
           status: fb ? fb.kind === "good" ? "ok" : "err" : ""
         }
-      ), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", onClick: check }, "Check answer")), pieces && pieces.keys, /* @__PURE__ */ React.createElement("div", { className: "dock-tools" }, /* @__PURE__ */ React.createElement(SymbolPalette, { enabledOps: allowed && allowed.ops, idiom: isIdiom ? set.idiom : null, syntax: set && set.syntax, onInsert: (t) => api.current && api.current.insert(t) }), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }), onToggleAnswerTiles && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost tiles-toggle" + (answerTiles ? " on" : ""), "aria-pressed": !!answerTiles, onClick: onToggleAnswerTiles }, "\u25A6 Tiles"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => {
+      ), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", onClick: check }, "Check answer")), pieces && pieces.keys, /* @__PURE__ */ React.createElement("div", { className: "dock-tools" }, /* @__PURE__ */ React.createElement(SymbolPalette, { enabledOps: allowed && allowed.ops, idiom: isIdiom ? set.idiom : null, syntax: set && set.syntax, touch: coarse, onInsert: (t) => api.current && api.current.insert(t) }), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }), onToggleAnswerTiles && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost tiles-toggle" + (answerTiles ? " on" : ""), "aria-pressed": !!answerTiles, onClick: onToggleAnswerTiles }, "\u25A6 Tiles"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => {
         if (selected.pa) {
           setSelected(null);
         }

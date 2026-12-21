@@ -590,8 +590,8 @@ function PieceAnswer({ value, input, status, placeholder, boxRef, onPointerDown,
    cursor, and & ~ -> \lambda become their symbols as they are typed. The
    answer field stays in the page underneath: `fieldRef` holds the entry row
    and the input is found inside it, so ExpressionInput needs no change. On a
-   touch screen it keeps the phone keyboard down (inputmode none) until ⌨
-   asks for it, and ◀ ▶ move the cursor; ⇥ steps out of brackets, ⌫ deletes
+   touch screen it keeps the phone keyboard down (inputmode none) until a tap
+   on the answer's free space or ⌨ asks for it (S106), and ◀ ▶ move the cursor; ⇥ steps out of brackets, ⌫ deletes
    the selection or the piece before the cursor. The models and the editing
    are LCTiles (tiles.js).
 
@@ -614,6 +614,55 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax }) {
   const tokRefs = React.useRef({});
   const ansRef = React.useRef(null);
   const input = () => (fieldRef.current ? fieldRef.current.querySelector('.entry input') : null);
+  // S106: the phone keyboard. It stays down while pieces are dragged and comes
+  // up when the answer is tapped to type (or with ⌨); it stays up while
+  // pieces are dragged too, and goes when the phone's own key hides it or the
+  // answer loses focus. While it is up the page is fitted to the part of the
+  // screen the keyboard leaves (html.kb-up, --vvh, --vvt; themes.css S106).
+  const raisingRef = React.useRef(false);
+  const shrunkRef = React.useRef(false);
+  function showKeyboard(on) {
+    const el = input();
+    setKeyboard(on);
+    if (!el) return;
+    raisingRef.current = true;
+    if (on) { el.removeAttribute('inputmode'); el.blur(); el.focus({ preventScroll: true }); }
+    else { el.setAttribute('inputmode', 'none'); el.blur(); }
+    raisingRef.current = false;
+  }
+  React.useEffect(() => {
+    const row = fieldRef.current;
+    if (!row || !touch || !active) return;
+    const onOut = () => {
+      if (raisingRef.current) return;
+      setTimeout(() => { const el = input(); if (el && document.activeElement === el) return; setKeyboard(false); }, 0);
+    };
+    row.addEventListener('focusout', onOut);
+    return () => row.removeEventListener('focusout', onOut);
+  }, [active, touch]);
+  React.useEffect(() => {
+    const vv = window.visualViewport;
+    const root = document.documentElement;
+    if (!(keyboard && touch && active)) return;
+    root.classList.add('kb-up');
+    shrunkRef.current = false;
+    const fit = () => {
+      const h = vv ? vv.height : window.innerHeight;
+      root.style.setProperty('--vvh', Math.round(h) + 'px');
+      root.style.setProperty('--vvt', Math.round(vv ? vv.offsetTop : 0) + 'px');
+      // the keyboard came up and has gone again by the phone's own key
+      const full = window.innerHeight;
+      if (h < full * 0.85) shrunkRef.current = true;
+      else if (shrunkRef.current && h > full * 0.92) { shrunkRef.current = false; showKeyboard(false); }
+    };
+    fit();
+    if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+    return () => {
+      if (vv) { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); }
+      root.classList.remove('kb-up');
+      root.style.removeProperty('--vvh'); root.style.removeProperty('--vvt');
+    };
+  }, [keyboard, touch, active]);
 
   React.useEffect(() => { setSel(null); setFocusTok(null); setSaid(''); }, [models]);
   React.useEffect(() => {
@@ -716,7 +765,13 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax }) {
   // select a piece of the answer (widening the selection), or place the cursor
   function tapAnswer(i, x, y) {
     if (sel) { const hit = dropAt(x, y, true); putSelected(true, hit ? hit.idx : null); return; }
-    if (i == null) { const hit = dropAt(x, y, true); place(hit ? hit.idx : value.length, true); return; }
+    if (i == null) {
+      // a tap on the answer's free space places the cursor there to type
+      const hit = dropAt(x, y, true);
+      if (touch && !keyboard) showKeyboard(true);
+      place(hit ? hit.idx : value.length, true);
+      return;
+    }
     const L = T.loose(value);
     const [s, e] = selection();
     const t = L.toks[i];
@@ -736,7 +791,13 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax }) {
   function onPointerDown(e, origin, src, i) {
     if (e.button != null && e.button !== 0) return;
     suppressClick.current = false; // a click after a drag comes before any new press
-    if (origin === 'ans') { const t = e.target.closest && e.target.closest('[data-i]'); i = t ? +t.dataset.i : null; }
+    if (origin === 'ans') {
+      const t = e.target.closest && e.target.closest('[data-i]'); i = t ? +t.dataset.i : null;
+      // S106: no mouse events after a touch here. A tap that brings the
+      // keyboard up moves the dock, and its mousedown would land beside the
+      // answer and take the focus (and the keyboard) away again.
+      if (e.pointerType === 'touch') e.preventDefault();
+    }
     dragRef.current = { origin, src, i, x0: e.clientX, y0: e.clientY, id: e.pointerId, active: false };
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* old browser */ }
   }
@@ -802,14 +863,7 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax }) {
     else if (e.key === 'End') go(M.toks.length - 1);
     else if (e.key === 'Escape' && sel) { e.preventDefault(); e.stopPropagation(); choose(null); } // else the dock's Escape goes back
   }
-  function toggleKeyboard() {
-    const el = input();
-    const next = !keyboard;
-    setKeyboard(next);
-    if (!el) return;
-    if (next) { el.removeAttribute('inputmode'); el.blur(); el.focus(); }
-    else { el.setAttribute('inputmode', 'none'); el.blur(); }
-  }
+  function toggleKeyboard() { showKeyboard(!keyboard); }
   if (!active) return null;
 
   const firstSrc = models.findIndex(Boolean);

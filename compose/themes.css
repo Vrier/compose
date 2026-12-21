@@ -3174,3 +3174,30 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
 .tree-wrap .tree-node { width: max-content; }
 .tree-wrap .node-meaning { max-width: 220px; box-sizing: border-box; overflow-wrap: anywhere; text-align: center; }
 .tree-wrap .node-meaning.pending { max-width: 100px; line-height: 1.25; }
+
+/* =========================================================================
+   S106 — the phone keyboard and the answer pieces. While the keyboard is up
+   (html.kb-up, set by usePieces in mobile.jsx) the app is fitted to the part
+   of the screen the keyboard leaves (--vvh high, --vvt from the top of the
+   page), the phone's header, the sentence and the focus view step aside, and
+   the dock (the formula, the answer and its keys) has the room. The palette
+   becomes one row that scrolls sideways.
+   ========================================================================= */
+html.kb-up .app.is-mobile, html.kb-up .app.is-tablet {
+  position: fixed; left: 0; right: 0; top: var(--vvt, 0px);
+  height: var(--vvh, 100vh); min-height: 0; overflow: hidden;
+}
+html.kb-up .app.is-mobile > .mb-foot,
+html.kb-up .app.is-mobile .mb-dhead,
+html.kb-up .app.is-mobile .stage.phone-stage > .prob-head,
+html.kb-up .app.is-mobile .stage.phone-stage > .focus-shell { display: none; }
+html.kb-up .app.is-mobile .stage.phone-stage > .dock {
+  max-height: none; flex: 1; min-height: 0; overflow-y: auto; border-radius: 0;
+}
+html.kb-up .app.is-mobile .dock-tools .palette,
+html.kb-up .app.is-tablet .dock-tools .palette { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44px; min-width: 44px; height: 40px; }
+/* the keys in a grid of seven a row, whatever group they belong to */
+.app.is-mobile .dock-tools .palette { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.app.is-mobile .dock-tools .palette .grp { display: contents; }
+.app.is-mobile .dock-tools .palette .sym-key { min-width: 0; }

@@ -2034,7 +2034,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             </div>
             {pieces && pieces.keys}
             <div className="dock-tools">
-              <SymbolPalette enabledOps={allowed && allowed.ops} idiom={isIdiom ? set.idiom : null} syntax={set && set.syntax} onInsert={(t) => api.current && api.current.insert(t)} />
+              <SymbolPalette enabledOps={allowed && allowed.ops} idiom={isIdiom ? set.idiom : null} syntax={set && set.syntax} touch={coarse} onInsert={(t) => api.current && api.current.insert(t)} />
               <span style={{ flex: 1 }} />
               {onToggleAnswerTiles && <button className={'btn-ghost tiles-toggle' + (answerTiles ? ' on' : '')} aria-pressed={!!answerTiles} onClick={onToggleAnswerTiles}>▦ Tiles</button>}
               <button className="btn-ghost" onClick={() => { if (selected.pa) { setSelected(null); } setChosen(null); setFb(null); }}>Back</button>

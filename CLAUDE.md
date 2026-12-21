@@ -75,7 +75,9 @@ focus view of one node and its daughters as a piece of the tree under a map
 strip of the whole tree (S94), and an Answer tiles setting, on by
 default on a phone, makes the formula a step starts from selectable in any
 layout, its pieces dragged into an answer drawn as a formula and arranged in
-place there, the rest typed (S95, S96), compose/docs/MOBILE.md) — the old chip row is gone,
+place there, the rest typed (S95, S96; S106: a tap on the answer's free
+space brings up the keyboard, which stays up while pieces are dragged, and the
+page fits the space above it), compose/docs/MOBILE.md) — the old chip row is gone,
 the Menu tab is a short list of pushed pages (S100: Worksheets, Progress, For
 instructors, Help & about, Settings), and the worksheet title in the Derive
 header and ‹ All worksheets in the Exercises tab open the Worksheets page,
