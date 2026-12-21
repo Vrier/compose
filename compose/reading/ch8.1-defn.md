@@ -57,4 +57,4 @@ individual gives the non-reflexive one. In *Boromir's king will love him until
 he dies* the set fixes each pronoun's referent lexically, a device with no counterpart
 in the book:
 `him-B` and `he-B` ↝ `b`, `him-K` and `he-K` ↝ `ιy.[poss(b,y) ∧ king(y)]`, so
-the four target readings are the four resolutions of the two pronouns.
+the four items are the four resolutions of the two pronouns.

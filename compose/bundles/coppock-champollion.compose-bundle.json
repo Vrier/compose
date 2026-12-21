@@ -3014,7 +3014,7 @@
                 "sentence": "Legolas doesn't trust some brave dwarf.",
                 "tree": "[.S [.DP Legolas ] [.VP [.Neg doesnt ] [.VP [.V trusts ] [.DP [.D some ] [.NP [.AP brave ] [.NP dwarf ] ] ] ] ] ]",
                 "targets": [
-                  "∃x[brave(x) ∧ dwarf(x) ∧ ¬trust(l,x)]"
+                  "¬∃x[brave(x) ∧ dwarf(x) ∧ trust(l,x)]"
                 ],
                 "reading": {
                   "section": "6.6.4"
@@ -3975,7 +3975,7 @@
           },
           {
             "title": "D. Bound and free readings",
-            "instructions": "A possessive pronoun is free, with its value supplied by context, or bound by raising and abstraction. Derive both readings where the item allows.",
+            "instructions": "A pronoun is free, with its value supplied by context, or bound by an abstraction. The brackets after a sentence give the reading to derive.",
             "items": [
               {
                 "sentence": "Galadriel admires her hair.",
@@ -3988,24 +3988,66 @@
                 }
               },
               {
-                "sentence": "Boromir's sword kills every Uruk-hai who hunts him.",
-                "tree": "[.S [.DP [.DP Boromir ] [.NP [.Poss 's ] [.NP sword ] ] ] [.VP [.V kills ] [.DP [.D every ] [.NP [.NP uruk-hai ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP [.V hunts ] [.DP him1 ] ] ] ] ] ] ] ] ]",
+                "id": "sword-free",
+                "sentence": "Boromir's sword kills every Uruk-hai who hunts him. (him = Boromir)",
+                "tree": "[.S [.DP [.DP Boromir ] [.NP [.Poss 's ] [.NP sword ] ] ] [.VP [.V kills ] [.DP [.D every ] [.NP [.NP uruk-hai ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP [.V hunts ] [.DP him-B ] ] ] ] ] ] ] ] ]",
                 "targets": [
-                  "Boromir kills every Uruk who hunts him (free): ∀x[uruk(x) ∧ hunt(x,b) → kill(b,x)]",
-                  "Boromir kills every Uruk who hunts himself (bound): ∀x[uruk(x) ∧ hunt(x,x) → kill(b,x)]"
+                  "∀x[uruk(x) ∧ hunt(x,b) → kill(ιy.poss(b,y) ∧ sword(y), x)]"
                 ],
                 "reading": {
                   "section": "8.3.3"
                 }
               },
               {
-                "sentence": "Boromir's king will love him until he dies.",
+                "id": "sword-bound",
+                "sentence": "Boromir's sword kills every Uruk-hai who hunts him. (him bound by the relative clause)",
+                "tree": "[.S [.DP [.DP Boromir ] [.NP [.Poss 's ] [.NP sword ] ] ] [.VP [.V kills ] [.DP [.D every ] [.NP [.NP uruk-hai ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP [.V hunts ] [.DP him1 ] ] ] ] ] ] ] ] ]",
+                "targets": [
+                  "∀x[uruk(x) ∧ hunt(x,x) → kill(ιy.poss(b,y) ∧ sword(y), x)]"
+                ],
+                "reading": {
+                  "section": "8.3.3"
+                }
+              },
+              {
+                "id": "king-bb",
+                "sentence": "Boromir's king will love him until he dies. (him = Boromir, he = Boromir)",
                 "tree": "[.S [.S [.DP [.DP Boromir ] [.NP [.Poss 's ] [.NP king ] ] ] [.VP [.V will ] [.VP [.V loves ] [.DP him-B ] ] ] ] [.PP [.P until ] [.S [.DP he-B ] [.VP dies ] ] ] ]",
                 "targets": [
-                  "him = Boromir, he = Boromir: love(ιy.poss(b,y) ∧ king(y), b) ∧ until(die(b))",
-                  "him = Boromir, he = the king: love(ιy.poss(b,y) ∧ king(y), b) ∧ until(die(ιy.poss(b,y) ∧ king(y)))",
-                  "him = the king, he = Boromir: love(ιy.poss(b,y) ∧ king(y), ιy.poss(b,y) ∧ king(y)) ∧ until(die(b))",
-                  "him = the king, he = the king: love(ιy.poss(b,y) ∧ king(y), ιy.poss(b,y) ∧ king(y)) ∧ until(die(ιy.poss(b,y) ∧ king(y)))"
+                  "love(ιy.poss(b,y) ∧ king(y), b) ∧ until(die(b))"
+                ],
+                "reading": {
+                  "section": "8.3.3"
+                }
+              },
+              {
+                "id": "king-bk",
+                "sentence": "Boromir's king will love him until he dies. (him = Boromir, he = the king)",
+                "tree": "[.S [.S [.DP [.DP Boromir ] [.NP [.Poss 's ] [.NP king ] ] ] [.VP [.V will ] [.VP [.V loves ] [.DP him-B ] ] ] ] [.PP [.P until ] [.S [.DP he-K ] [.VP dies ] ] ] ]",
+                "targets": [
+                  "love(ιy.poss(b,y) ∧ king(y), b) ∧ until(die(ιy.poss(b,y) ∧ king(y)))"
+                ],
+                "reading": {
+                  "section": "8.3.3"
+                }
+              },
+              {
+                "id": "king-kb",
+                "sentence": "Boromir's king will love him until he dies. (him = the king, he = Boromir)",
+                "tree": "[.S [.S [.DP [.DP Boromir ] [.NP [.Poss 's ] [.NP king ] ] ] [.VP [.V will ] [.VP [.V loves ] [.DP him-K ] ] ] ] [.PP [.P until ] [.S [.DP he-B ] [.VP dies ] ] ] ]",
+                "targets": [
+                  "love(ιy.poss(b,y) ∧ king(y), ιy.poss(b,y) ∧ king(y)) ∧ until(die(b))"
+                ],
+                "reading": {
+                  "section": "8.3.3"
+                }
+              },
+              {
+                "id": "king-kk",
+                "sentence": "Boromir's king will love him until he dies. (him = the king, he = the king)",
+                "tree": "[.S [.S [.DP [.DP Boromir ] [.NP [.Poss 's ] [.NP king ] ] ] [.VP [.V will ] [.VP [.V loves ] [.DP him-K ] ] ] ] [.PP [.P until ] [.S [.DP he-K ] [.VP dies ] ] ] ]",
+                "targets": [
+                  "love(ιy.poss(b,y) ∧ king(y), ιy.poss(b,y) ∧ king(y)) ∧ until(die(ιy.poss(b,y) ∧ king(y)))"
                 ],
                 "reading": {
                   "section": "8.3.3"
@@ -4016,7 +4058,7 @@
         ],
         "reading": {
           "format": "latex",
-          "markdown": "# Chapter 8 · Presupposition: definites and possessives\n\nChapter 8 extends undefinedness past type t, asking whether expressions of type\ne can be undefined too, with the definite determiner and possessives as the\nprimary cases (§8.3).\n\n## 8.3.1 The definite determiner\n\nA definite description conveys existence and uniqueness. Russell (1905) makes\nboth entailed content: *The princess smokes* is\n`∃x[princess(x) ∧ ∀y[princess(y) → x=y] ∧ smokes(x)]`. Strawson (1950), after\nFrege, holds that with no king of France the question of truth or falsity does\nnot arise. The book formalises the Frege/Strawson view, on which a successful\ndescription denotes an individual, like a proper name, and is type e.\n\n**the** (§8.3.1): `λP . ιx.P(x)`, type `⟨⟨e,t⟩,e⟩`. The iota operator `ιx.P(x)`\nis a type-e expression denoting the unique satisfier of P where there is\nexactly one, and the undefined individual `m_e` otherwise.\n\nGroup A: *the ring* is `ιx.ring(x)`, and the description fills the verb's\nindividual argument. *rightful* is non-intersective, type `⟨⟨e,t⟩,⟨e,t⟩⟩`, and\ncomposes with the noun by FA before ι applies (§7.1). In the third item a\nrelative clause joins the noun by PM, and *the* applies to the assembled\npredicate.\n\n## 8.3.3 Possessives\n\nPossessives trigger presuppositions: *Blake loves Alex's sister* presupposes\nthat Alex has a sister, and the inference survives the projection test under\nnegation.\n\nThe book treats *sister* as a relational noun of type `⟨e,⟨e,t⟩⟩` with\n`'s ↝ λy . λR . λx . R(y)(x)`, and shifts a possessive in argument position by a\nsilent iota type-shift, so the uniqueness presupposition comes from that shift.\n\nEngine note: this set compresses the route into one lexical step,\n`⟦'s⟧ = λP . λx . ιy.[poss(x,y) ∧ P(y)]`, type `⟨⟨e,t⟩,⟨e,e⟩⟩`, with a sortal\nnoun, an unanalysed possession relation `poss` added by this set, and ι built in. The\n`⟨e,e⟩` possessive applies directly to the possessor, so the whole DP is type e\nwith no article.\n\nGroup B: a pronominal possessor is a free variable, `his₁` and `my₁` ↝ `x₁`,\nits value supplied by the discourse context.\n\nGroup C: *will* and *shall* are identity functions in this set and *until* adds\na conjunct `until(q)`. Tense and aspect are chapter 11, intensionality\nchapter 12.\n\n### Free and bound readings\n\nPronouns, like logical variables, are either free or bound, and the two\nreadings differ in truth conditions.\n\nGroup D: on the free reading the possessor index comes from the assignment, so\n`her₁` assigned to Galadriel gives the reflexive reading and any other salient\nindividual gives the non-reflexive one. In *Boromir's king will love him until\nhe dies* the set fixes each pronoun's referent lexically, a device with no counterpart\nin the book:\n`him-B` and `he-B` ↝ `b`, `him-K` and `he-K` ↝ `ιy.[poss(b,y) ∧ king(y)]`, so\nthe four target readings are the four resolutions of the two pronouns.\n"
+          "markdown": "# Chapter 8 · Presupposition: definites and possessives\n\nChapter 8 extends undefinedness past type t, asking whether expressions of type\ne can be undefined too, with the definite determiner and possessives as the\nprimary cases (§8.3).\n\n## 8.3.1 The definite determiner\n\nA definite description conveys existence and uniqueness. Russell (1905) makes\nboth entailed content: *The princess smokes* is\n`∃x[princess(x) ∧ ∀y[princess(y) → x=y] ∧ smokes(x)]`. Strawson (1950), after\nFrege, holds that with no king of France the question of truth or falsity does\nnot arise. The book formalises the Frege/Strawson view, on which a successful\ndescription denotes an individual, like a proper name, and is type e.\n\n**the** (§8.3.1): `λP . ιx.P(x)`, type `⟨⟨e,t⟩,e⟩`. The iota operator `ιx.P(x)`\nis a type-e expression denoting the unique satisfier of P where there is\nexactly one, and the undefined individual `m_e` otherwise.\n\nGroup A: *the ring* is `ιx.ring(x)`, and the description fills the verb's\nindividual argument. *rightful* is non-intersective, type `⟨⟨e,t⟩,⟨e,t⟩⟩`, and\ncomposes with the noun by FA before ι applies (§7.1). In the third item a\nrelative clause joins the noun by PM, and *the* applies to the assembled\npredicate.\n\n## 8.3.3 Possessives\n\nPossessives trigger presuppositions: *Blake loves Alex's sister* presupposes\nthat Alex has a sister, and the inference survives the projection test under\nnegation.\n\nThe book treats *sister* as a relational noun of type `⟨e,⟨e,t⟩⟩` with\n`'s ↝ λy . λR . λx . R(y)(x)`, and shifts a possessive in argument position by a\nsilent iota type-shift, so the uniqueness presupposition comes from that shift.\n\nEngine note: this set compresses the route into one lexical step,\n`⟦'s⟧ = λP . λx . ιy.[poss(x,y) ∧ P(y)]`, type `⟨⟨e,t⟩,⟨e,e⟩⟩`, with a sortal\nnoun, an unanalysed possession relation `poss` added by this set, and ι built in. The\n`⟨e,e⟩` possessive applies directly to the possessor, so the whole DP is type e\nwith no article.\n\nGroup B: a pronominal possessor is a free variable, `his₁` and `my₁` ↝ `x₁`,\nits value supplied by the discourse context.\n\nGroup C: *will* and *shall* are identity functions in this set and *until* adds\na conjunct `until(q)`. Tense and aspect are chapter 11, intensionality\nchapter 12.\n\n### Free and bound readings\n\nPronouns, like logical variables, are either free or bound, and the two\nreadings differ in truth conditions.\n\nGroup D: on the free reading the possessor index comes from the assignment, so\n`her₁` assigned to Galadriel gives the reflexive reading and any other salient\nindividual gives the non-reflexive one. In *Boromir's king will love him until\nhe dies* the set fixes each pronoun's referent lexically, a device with no counterpart\nin the book:\n`him-B` and `he-B` ↝ `b`, `him-K` and `he-K` ↝ `ιy.[poss(b,y) ∧ king(y)]`, so\nthe four items are the four resolutions of the two pronouns.\n"
         }
       }
     },

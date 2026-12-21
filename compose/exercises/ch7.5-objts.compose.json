@@ -282,7 +282,7 @@
           "sentence": "Legolas doesn't trust some brave dwarf.",
           "tree": "[.S [.DP Legolas ] [.VP [.Neg doesnt ] [.VP [.V trusts ] [.DP [.D some ] [.NP [.AP brave ] [.NP dwarf ] ] ] ] ] ]",
           "targets": [
-            "∃x[brave(x) ∧ dwarf(x) ∧ ¬trust(l,x)]"
+            "¬∃x[brave(x) ∧ dwarf(x) ∧ trust(l,x)]"
           ],
           "reading": {
             "section": "6.6.4"

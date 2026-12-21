@@ -175,13 +175,9 @@ const OBJ = '[.S Frodo [.VP likes [.DP every hobbit ] ] ]';
 }
 
 /* ---- D. meanings and targets ---------------------------------------------- */
-// Targets no derivation reaches, for the owner to settle (PLAN.md, S111). Take
-// a line out when its worksheet is mended.
-const KNOWN = [
-  'ch7.5-objts | Legolas doesn\'t trust some brave dwarf. | 0',
-  'ch8.1-defn | Boromir\'s sword kills every Uruk-hai who hunts him. | 0', 'ch8.1-defn | Boromir\'s sword kills every Uruk-hai who hunts him. | 1',
-  'ch8.1-defn | Boromir\'s king will love him until he dies. | 1', 'ch8.1-defn | Boromir\'s king will love him until he dies. | 2', 'ch8.1-defn | Boromir\'s king will love him until he dies. | 3',
-];
+// Targets no derivation reaches, waiting for the owner's decision: none since
+// S112. A line is `worksheet | sentence | which target`.
+const KNOWN = [];
 const unreached = []; let nTargets = 0, nMeanings = 0;
 for (const { key, text } of library) {
   const set = F.parseJSON(JSON.parse(text)), allow = A.allowedOn(set), st = open(text);
