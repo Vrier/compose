@@ -3201,3 +3201,11 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
 .app.is-mobile .dock-tools .palette { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .app.is-mobile .dock-tools .palette .grp { display: contents; }
 .app.is-mobile .dock-tools .palette .sym-key { min-width: 0; }
+   S107 — the words in the tree (§13 P1). The phrase under a node's label,
+   the type under its formula and the rule's tag were 10, 11 and 9.5px, so at
+   the reading zoom of 80% they came to 8–9px. The layout measures the phrase
+   at 12px and up to 150px (views.jsx, nodeWidthOf).
+   ========================================================================= */
+.tree-wrap .node-span-label { font-size: 12px; max-width: 150px; color: var(--muted); }
+.tree-wrap .node-type-badge { font-size: 12px; }
+.tree-wrap .node-rule-tag { font-size: 10.5px; }

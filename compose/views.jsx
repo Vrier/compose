@@ -168,13 +168,13 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     // box, the formula (19.6px a line, with its padding), the type below it
     const h = 40 + 5 + (lines ? lines * 19.6 + 6 : 22) + 5 + 16;
     const ty = sol && (sol.type || (sol.alts && sol.alts[0] && sol.alts[0].type));
-    if (ty) { try { type = treeTextWidth(treeHtmlText(E.typeToHTML(typeof ty === 'string' ? E.parseType(ty) : ty)), '11px Spectral, Georgia, serif') + 8; } catch (e) {} }
+    if (ty) { try { type = treeTextWidth(treeHtmlText(E.typeToHTML(typeof ty === 'string' ? E.parseType(ty) : ty)), '12px Spectral, Georgia, serif') + 8; } catch (e) {} }
     if (leaf) {
       const box = treeTextWidth(String(node.word || ''), '600 16px Spectral, Georgia, serif') + 32;
       return { w: Math.max(box, formula, type), h };
     }
     const label = treeTextWidth(String(node.label || '•'), 'italic 13px Spectral, Georgia, serif') + 32;
-    const span = Math.min(120, treeTextWidth(spanOf(node, 4), 'italic 10px Spectral, Georgia, serif')) + 32;
+    const span = Math.min(150, treeTextWidth(spanOf(node, 4), 'italic 12px Spectral, Georgia, serif')) + 32;
     const pending = 100; // "awaiting children" wraps at this width
     return { w: Math.max(label, span, pending, formula, type), h };
   }, [solution, fontsReady]);
@@ -1138,6 +1138,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   // the stage brings the first node ready to compose into view. The zoom
   // level button shows the whole tree, however small that makes it.
   const READ_ZOOM = 0.8;
+  // S107: a small tree grows to fill a large stage, up to this
+  const GROW_ZOOM = 1.25;
   // the zoom the whole tree was last shown at, while it is still shown so: the
   // percentage button then goes back to the reading size
   const [wholeZ, setWholeZ] = useState(null);
@@ -1148,8 +1150,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const lw = layout.width, lh = layout.height;
     if (!cw || !ch || !lw || !lh) return;
     const pad = 48; // breathing room around the tree
-    const fz = Math.min((cw - pad) / lw, (ch - pad) / lh, 1);
-    const z = Math.max(whole ? 0.15 : READ_ZOOM, Math.min(1, fz));
+    const fz = Math.min((cw - pad) / lw, (ch - pad) / lh);
+    const z = Math.max(whole ? 0.15 : READ_ZOOM, Math.min(GROW_ZOOM, fz));
     setZoom(z);
     setWholeZ(whole ? z : null);
     requestAnimationFrame(() => {

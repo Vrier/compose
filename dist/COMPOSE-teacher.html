@@ -3215,6 +3215,14 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
 .app.is-mobile .dock-tools .palette { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .app.is-mobile .dock-tools .palette .grp { display: contents; }
 .app.is-mobile .dock-tools .palette .sym-key { min-width: 0; }
+   S107 — the words in the tree (§13 P1). The phrase under a node's label,
+   the type under its formula and the rule's tag were 10, 11 and 9.5px, so at
+   the reading zoom of 80% they came to 8–9px. The layout measures the phrase
+   at 12px and up to 150px (views.jsx, nodeWidthOf).
+   ========================================================================= */
+.tree-wrap .node-span-label { font-size: 12px; max-width: 150px; color: var(--muted); }
+.tree-wrap .node-type-badge { font-size: 12px; }
+.tree-wrap .node-rule-tag { font-size: 10.5px; }
 
 
 /* ===========================================================================
@@ -9495,7 +9503,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const ty = sol && (sol.type || sol.alts && sol.alts[0] && sol.alts[0].type);
     if (ty) {
       try {
-        type = treeTextWidth(treeHtmlText(E.typeToHTML(typeof ty === "string" ? E.parseType(ty) : ty)), "11px Spectral, Georgia, serif") + 8;
+        type = treeTextWidth(treeHtmlText(E.typeToHTML(typeof ty === "string" ? E.parseType(ty) : ty)), "12px Spectral, Georgia, serif") + 8;
       } catch (e) {
       }
     }
@@ -9504,7 +9512,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       return { w: Math.max(box, formula, type), h };
     }
     const label = treeTextWidth(String(node.label || "\u2022"), "italic 13px Spectral, Georgia, serif") + 32;
-    const span = Math.min(120, treeTextWidth(spanOf(node, 4), "italic 10px Spectral, Georgia, serif")) + 32;
+    const span = Math.min(150, treeTextWidth(spanOf(node, 4), "italic 12px Spectral, Georgia, serif")) + 32;
     const pending = 100;
     return { w: Math.max(label, span, pending, formula, type), h };
   }, [solution, fontsReady]);
@@ -10440,6 +10448,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     };
   }, [focusMode]);
   const READ_ZOOM = 0.8;
+  const GROW_ZOOM = 1.25;
   const [wholeZ, setWholeZ] = useState(null);
   const fitTree = React.useCallback((opts) => {
     const whole = !!(opts && opts.whole);
@@ -10449,8 +10458,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const lw = layout.width, lh = layout.height;
     if (!cw || !ch || !lw || !lh) return;
     const pad = 48;
-    const fz = Math.min((cw - pad) / lw, (ch - pad) / lh, 1);
-    const z = Math.max(whole ? 0.15 : READ_ZOOM, Math.min(1, fz));
+    const fz = Math.min((cw - pad) / lw, (ch - pad) / lh);
+    const z = Math.max(whole ? 0.15 : READ_ZOOM, Math.min(GROW_ZOOM, fz));
     setZoom(z);
     setWholeZ(whole ? z : null);
     requestAnimationFrame(() => {
