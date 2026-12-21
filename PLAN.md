@@ -363,6 +363,7 @@ Suites: regression 3730+331, schema 46+2, latex 1657, notes 124, server 219; che
 - **2026-12-21 — S100 (§12 N9 and N10: the sidebar in two zones, the phone Menu as pages, the instructor tools for instructors; on branch `s100-sidebar-menu-pages`).** The owner approved the mock-ups (the Claude design canvas "COMPOSE navigation: sidebar and phone Menu") and asked for the build. DONE: (a) **Desktop sidebar** (`renderSidebarBody`): the accordion (`sbSection`, `sbLink`) is gone. Top zone: a **Resume** card (`resumeTarget`: the most recent exercise, its worksheet and its place, "1 of 4"; `resumeNow` opens it, or focuses the tree when it is already open), the search box and the **library** (`renderLibrary`, the old Worksheets body unchanged: families, chapters, My classes, My versions, ⊕ Unlock with a code, Unlocked, an instructor's Full library), ending with Open a file. Pinned foot (`.sb-nav`, `footRow`): Progress ("N solved", the page), **For instructors**, **Help**, Settings (the cog as a row; its pop-up opens beside the sidebar) and an **account row** (`renderAccountRow`: "Not signed in · Sign in to sync unlocks and progress", or the initial, the address and the role). For instructors, Help and the account open a pop-up beside the sidebar (`footPop`, `renderFootPops`; `position: fixed` at the row's height; in the tablet drawer it opens above the foot, `.foot-pop.inline`); an outside press, focus leaving and Escape close it, Escape returning focus to its row. Help lists the doc pages less the Instructor guide; For instructors groups Author (Worksheet editor, Scratchpad, Reading editor, Import worksheet…), Classes (Assign & share, My versions; an instructor on the site) and the Instructor guide; the account pop-up has Sign in / Create an account, or the address with Sign out. The rail follows: search, worksheets, exercises, ↻ Resume, ✓ Progress, ✎ For instructors, ⓘ Help, the cog, ◉ Account (the last three as pop-ups). Continue's list is the palette's Recent group. (b) **The instructor gate** (`showInstr = canAuthor && (!isFullBuild || tier === 'instructor')`): on the site the authoring rows, Assign & share, My versions and the Instructor guide show only to a signed-in instructor, in the sidebar, the rail, the phone Menu, the palette, the shortcuts list and the right-click Copy to editor; the offline builds, which have no accounts, keep them. `canAuthor` still decides whether the editor works: `/?editor=1` (and `/editor`'s redirect) and ⌘E still open the sandbox. (c) **Phone Menu as pages** (`renderMobileMenu`): the account card (→ sign-in, or the Account page with Sign out), the Resume card (→ Derive), then Worksheets (`library`, the S59 switch sheet as a page, `renderMbLibrary`: search, ⊕ Unlock, the library, Unlocked, an instructor's Full library, Open a file; own versions with Code & QR and Edit), Progress, For instructors (`instructors`), Help & about (`help`) and Settings (the sheet). `mbPush(page, back)` records where a page came from (`mbBackTo`): the back control is named after it, the tab bar marks its tab, and a help page opened from Help & about goes back there. The Derive header's title, with a ▾, is the worksheet switch (→ Worksheets, back to Derive; a worksheet chosen there opens the derivation), and the Exercises tab has **‹ All worksheets** above the title (a worksheet chosen from the Menu or Exercises opens its exercises). The phone pages fall back to the derivation in a wider layout; the switch sheet (`sheet === 'ws'`) is gone. (d) Doc pages' crumb reads Help (For instructors for the guide). The derivation header's buttons keep to one line each and the row wraps (with a Hint button, View ▾, ⧉ PNG and Hint each broke onto two lines since S99), and View, PNG, Copy LaTeX and Hint take the size of Truth conditions and Reset on desktop and tablet. Help, instructor guide (the editor's two ways in, the foot, For instructors), `compose/docs/MOBILE.md` and CLAUDE.md follow; `test/server.mjs` checks the new copy; `scripts/capture-guide.mjs` opens the sign-in page from the account row, and the guide's screenshots are regenerated (pages, student, mobile, tablet, editor). `npm test` green. Headless Chrome on the local server build, signed out and as an instructor (a stored identity): desktop (Resume, the foot, each pop-up beside the sidebar, Escape and an outside press closing them, Help's page marking Help, Settings beside the sidebar, the rail and its pop-ups), tablet (the drawer's foot, Help above it), phone (Menu, Worksheets and back, Help & about → a page → back twice, All worksheets from Exercises and the title from Derive with their tabs marked, For instructors → Scratchpad → back).
 - **2026-12-21 — S101 (hk12-intensions: plain w read as the evaluation world w0 in the H&K notation; on branch `s101-hk12-world`, rebased from `s97-hk12-world`, which was written on S96 before the S97–S100 sessions).** OWNER ASK: fix the bug S92 found and left in §10. CAUSE: the H&K notation prints the evaluation world `w0` as plain `w` (`symHTML`, `toStr`), but the parser read `w` as a name of its own, so in hk12 every step whose result holds the world refused the form shown on screen and took only `w0` (answer tiles were unaffected: `LCTiles.names` maps `w` back). Since S91 the tree view reads answers in the worksheet's notation (`parseIn`), so the fix is in the parser: in the H&K notation (`_disp === 'hk'`) a plain `w`, free or bound, is read as `w0` (`hkWorld` in `engine.js`); bound worlds are `w'`, `w''` and keep their names, and no H&K worksheet uses a plain `w` otherwise. REGRESSION LINE: `test/regression.mjs`'s round trip now also prints every solved node, leaves and steps included, in its worksheet's own notation and reads it back in that notation (4,636 terms, was 335 roots); on the old engine it fails on 48 hk12 nodes, now none. Answer tiles now put in the `w` that is shown, since it reads back as `w0` (`LCTiles.names` no longer maps it; `test/a11y.mjs`'s hk world piece updated, with a check that it reads back as `w0`). Checked in the student build: hk12 "Jan is loyal", the VP step typed as `Lx.loyal(w,x)` is accepted. All ten suites green.
 - **2026-12-21 — S102 (§12 N11, the rest: one icon set for the navigation; on branch `s101-icons`, rebased onto S101 and renumbered, since the hk12 fix landed on `main` as S101 while this was open).** The owner asked for the next step after merging S100 (#14). DONE: (a) `ICONS`, `Icon` and `ico(name, size)` in `app.jsx`: 36 outlines, 34 of them from Feather (feathericons.com, The MIT License, Copyright (c) 2013-2023 Cole Bemis; the about page credits it), drawn at stroke 1.8 in the text's colour, `aria-hidden`; "tree" (the Derive tab) and "accessibility" are drawn in the same style, since Feather has neither; the settings cog uses the set's gear. (b) Every icon of the navigation is one of them in place of a text glyph or an emoji (📖): the sidebar foot (Progress check-circle, For instructors briefcase, Help help-circle, Settings, the signed-out account user), the foot's pop-ups (editor edit-3, scratchpad edit, reading editor align-left, import upload, Assign & share users, My versions globe, Instructor guide map, Sign out log-out; the help pages life-buoy, play-circle, download, info, accessibility), the library (search, the code buttons hash, Unlock with a code unlock, the unlocked sets unlock, remove x, Full library book, Open a file folder, Leave this class x), the exercise column's foot (code hash, QR grid, reset rotate-ccw), the rail (search, layers, list, play for Resume, check-circle, briefcase, help-circle, the cog, user), the tablet bar (menu, book-open for Reference), the right-click menu, the ⌘K palette's rows and search, and on the phone the Menu, its pages and kickers, the Worksheets page, the Exercises foot and the tab bar (tree, list, book-open, more-horizontal). Status marks (the ✓ and ✕ rings of solved exercises) and the derivation header stay as they were. (c) `test/a11y.mjs` checks that every icon name the app uses is in the set (it caught `upload`, missing from the first draft). Help and the instructor guide name the controls without the old symbols; `compose/docs/MOBILE.md` and CLAUDE.md follow; the guide's screenshots are regenerated. `npm test` green. Headless Chrome, signed in as an instructor (a stored identity) with the Coppock & Champollion collection unlocked: the sidebar and its pop-ups, the rail, the right-click menu, the palette, the tablet bar, the phone Menu, Worksheets page, For instructors page and Exercises tab, in the parchment theme, dark and high contrast.
+- **2026-12-21 — S103 (a legibility and overflow review of the whole UI, and its clear-cut fixes; on branch `s103-ui-review`).** The owner asked, after merging S102 (#15), for a full review of how legible the UI is, whether any box lets its text overflow, and where information could be shown more clearly. §13 has the method, what was clean, the ten fixes and seven proposals (P1–P7) for the owner. The fixes: `lingdown.css` (`.ld-deriv-row` flex-wraps), `lingdown.js` (superscripts in code spans), `reader.jsx` (contents numbers for numbered sections only, italics for `*…*`), `reading-editor.css` (contents numbers in the muted ink), `themes.css` (the S103 block: two-line titles and sentences, the wrapping crumb and progress sub-lines, the darker shift tags, 40px phone targets), and the guide's sentence on where the editor opens. `npm test` green; the re-run of the 102 screens finds no spill, no text cut without its "…", nothing off-screen and no contrast failure; the titles still ended with "…" are the ones longer than two lines.
 
 ## 9. Decisions that must be made by the project owner (not by agents)
 
@@ -437,7 +438,7 @@ docs sweep, link audit, release v1.1. Prototype fidelity rules: copy tokens
 and copy exactly; recreate in existing React/CSS patterns; keep keyboard/aria
 parity with S13.5.
 
-## 12. Navigation clarity (S98 audit; major changes proposed, awaiting the owner)
+## 12. Navigation clarity (S98 audit; built S99–S102)
 
 Audit of the live menus and settings (21 December 2026, desktop 1440px, tablet
 1000px, phone 390px). The quick fixes are in S98. What is left:
@@ -490,3 +491,77 @@ as an instructor. (3) Continue becomes one Resume row. (4) Build N8 (done,
 S99), then mock up N9 and N10. (5) The mock-ups approved; N9 and N10 built
 (S100), with the For instructors group of N11; N11's icon set followed (S102).
 The §12 plan is complete.
+
+## 13. Legibility and overflow review (S103, 21 December 2026)
+
+**Method.** A script opened every main screen at 1440×900, 1280×720,
+1000×800, 820×1180, 390×844 and 320×640 in the parchment theme, and at
+1280×720 and 390×844 in dark and in high contrast (102 screens: the demo,
+Montague's PTQ with the rule dock open, its Rules and Notes, H&K ch. 12,
+Altshuler, Parsons & Schwarzschild §3.2, the type-mismatch group of C&C 6.1,
+Progress, help, sign-in, the unlock dialog; on the phone also the Menu, the
+Worksheets page, Exercises and Reference; the editor and the scratchpad
+separately). On each it recorded text that spills its box, text cut with or
+without "…", anything past the right edge, sideways scrolling, text under
+11px, phone controls under 40px, and axe-core's colour-contrast and
+target-size rules; then the screenshots were read.
+
+**Clean.** No text spills its box, nothing runs off the screen and no page
+scrolls sideways at any width from 320 to 1440. All text passes WCAG AA
+contrast in the three themes except the two fixed below.
+
+**Fixed (S103).**
+1. A reading's derivation lines (Montague's PTQ notes) printed the formula
+   over its type in the Notes panel and on the phone: the row was a grid
+   whose first column shrank under the formula. The type now drops under a
+   formula that leaves it no room, and a formula wider than the panel scrolls.
+2. The exercise lists cut sentences: "Every man loves a woman (surface sc…"
+   and "(inverse sco…" hid the words that tell the two apart. Sentences now
+   take two lines, on the desktop column and the phone.
+3. Worksheet and chapter titles were cut in the sidebar, the Resume card and
+   the phone's Worksheets page ("Montague's PTQ · A: The Exte…"): two lines.
+4. The phone's Derive header cut the worksheet title to a word or two
+   ("Getting Start…" at 320, "Translation and Quanti…" at 390): two lines.
+5. The phone's Progress cards cut their own sub-lines ("in the worksheet you
+   have …"), and the desktop crumb above a derivation cut the worksheet title
+   ("… A: THE EXTE…"): both wrap.
+6. Contrast: the numbers in a reading's contents (3.8:1) now use the muted
+   ink (6.6:1); the white Lift/Lower tags in the Rules list (3.6:1) sit on a
+   darker blue.
+7. A reading's contents showed section ids where a number belongs
+   ("credits", "type-mismatches") and literal asterisks ("The verb *be*"):
+   unnumbered sections show no number, and the asterisks are italics.
+8. `^w`, `^w'` and `^{…}` in a reading's code spans printed a caret (13
+   places in hk1, hk5, hk9, hk12: "⟦Jan is loyal⟧^w"): they are superscripts.
+9. Phone controls under 40px: the derivation header's buttons, ‹ All
+   worksheets and the unlock sheet's ✕ reach 40px.
+10. The instructor guide said the editor opens on the worksheet loaded in the
+    app; it opens on its last draft. The guide now says so and points to
+    Copy to editor.
+
+**Proposed, for the owner.**
+- **P1 · The tree's words are small.** The words under a node's label are
+  10px, and the fit-to-stage zoom goes as low as 44% (the type-mismatch tree
+  "Pippin is a brave hobbit" at 1440) and 67% (any tree at 1280×720 with the
+  dock open), so they render at 4–7px. Options: a floor on the zoom (about
+  80%) with the stage scrolling past it; the words at 11–12px; small trees
+  grown to fill a large stage (a portrait tablet shows a three-node tree at
+  100% in a mostly empty stage).
+- **P2 · Small laptops.** At 1280×720 the sidebar (272px), the exercise
+  column (272px) and the dock (about 210px tall) leave the tree about 330px of
+  height. Options: the exercise column hides while a node is selected below
+  about 1360px; or a compact dock (the rule cards in one row).
+- **P3 · An unlocked set is listed twice**, in the library by book and under
+  Unlocked, which exists for its ✕. Option: the ✕ on the library row, and no
+  Unlocked list.
+- **P4 · "Other worksheets"** names the Getting Started demo once another
+  collection is present. Option: "Getting started", or the demo pinned at the
+  top of the library.
+- **P5 · Small metadata.** Counts, notes, crumbs and kickers are 9–10.5px
+  across the sidebar, the exercise column, the reading and the phone's tab
+  labels. Option: an 11px floor for anything that carries information.
+- **P6 · Symbols and emoji left over** in the derivation header (👁 Truth
+  conditions, ↺ Reset, ◐ View, which falls back to another font, ⧉ PNG,
+  💡 Hint) and the editor (📝 Notes, 💡 Hints). Option: the S102 icon set.
+- **P7 · The editor's header** carries nine buttons, and at 1440 its status
+  reads "Draft — kept in…". Option: group Import/.json/Clear under one menu.

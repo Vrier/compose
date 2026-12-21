@@ -83,7 +83,7 @@
 
 /* ======================== DERIVATION =================================== */
 .ld-deriv { font-family: var(--ld-mono); margin: 10px 0 16px; border-left: 2px solid var(--ld-line); padding-left: 14px; overflow-x: auto; }
-.ld-deriv-row { display: grid; grid-template-columns: minmax(0, 1fr) max-content; align-items: baseline; column-gap: 24px; padding: 3px 0; font-size: 13px; }
+.ld-deriv-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 24px; row-gap: 1px; padding: 3px 0; font-size: 13px; } /* S103: was a grid whose first column shrank under the formula, so a long formula ran over its type */
 .ld-deriv-e { color: var(--ld-ink); white-space: nowrap; }
 .ld-deriv-t { color: var(--ld-muted); font-size: 12px; flex: 0 0 auto; }
 .ld-deriv-t::before { content: ': '; color: var(--ld-faint); }

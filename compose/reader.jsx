@@ -152,7 +152,7 @@ function ReaderPanel({ set, section, onClose, embedded }) {
       <div className="rd-block">
         <button className="rd-block-bar" onClick={() => setOutlineOpen((o) => !o)}>
           <span className="rd-block-name">Contents</span>
-          {activeIdx >= 0 && <span className="rd-synced">§{sections[activeIdx].key}</span>}
+          {activeIdx >= 0 && /^\d/.test(sections[activeIdx].key) && <span className="rd-synced">§{sections[activeIdx].key}</span>}
           <span style={{ flex: 1 }} />
           <span className="rd-caret">{outlineOpen ? '▾' : '▸'}</span>
         </button>
@@ -160,8 +160,8 @@ function ReaderPanel({ set, section, onClose, embedded }) {
           <div className="rd-toc">
             {sections.length ? sections.map((s, i) => (
               <div key={s.key + i} className={'rd-toc-item' + (i === activeIdx ? ' active' : '')} onClick={() => scrollToSection(s.key, true)}>
-                <span className="rd-toc-no">{s.key}</span>
-                <span className="rd-toc-t">{s.title.replace(/^\s*§?\s*[0-9.]+\s*/, '')}</span>
+                <span className="rd-toc-no">{/^\d/.test(s.key) ? s.key : ''}</span>
+                <span className="rd-toc-t">{s.title.replace(/^\s*§?\s*[0-9.]+\s*/, '').split(/(\*[^*]+\*)/).map((part, j) => (/^\*[^*]+\*$/.test(part) ? <em key={j}>{part.slice(1, -1)}</em> : part))}</span>
               </div>
             )) : <div className="rd-empty-s">No sections.</div>}
           </div>

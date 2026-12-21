@@ -3121,6 +3121,41 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
 .sb-nav-glyph, .sb-ico, .mb-row-glyph { opacity: .85; }
 .tb-menu { padding: 0 10px; }
 
+/* =========================================================================
+   S103 — UI review fixes: nothing a reader needs is cut off with "…"
+   (titles and sentences wrap to two lines), the crumb wraps, the shift tags
+   and the contents numbers meet AA contrast, and the phone's small controls
+   reach a 40px target.
+   ========================================================================= */
+/* sentences in the exercise lists: two lines, so "(surface scope)" and
+   "(inverse scope)" both show */
+.colx-gloss, .nav-item .gloss {
+  white-space: normal; overflow: hidden; text-overflow: clip;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; line-height: 1.35;
+}
+/* worksheet and chapter titles in the sidebar and the phone's library */
+.sb-scroll .sb-row-label, .sb-coll-label, .mb-ws-list .mb-row-label, .sb-resume-sub, .mb-resume-sub {
+  white-space: normal; overflow: hidden; text-overflow: clip;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; line-height: 1.3;
+}
+.sb-scroll .sb-row, .sb-coll-head { align-items: flex-start; }
+.sb-scroll .sb-row .sb-ico { margin-top: 2px; }
+.sb-ws-row .sb-ws-dot, .sb-ws-row .sb-row-note, .sb-ws-row .sb-ws-caret, .sb-coll-head .sb-coll-caret, .sb-coll-head .sb-coll-count { margin-top: 3px; }
+.mb-ws-row { align-items: center; }
+/* the phone's Derive header: the worksheet title on up to two lines */
+.mb-ws-title { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; line-height: 1.2; text-overflow: clip; }
+.mb-ws-title-row { align-items: flex-end; }
+/* the progress cards' sub-lines and the desktop crumb wrap */
+.pg-stat-sub { white-space: normal; text-overflow: clip; overflow: visible; line-height: 1.35; }
+.ph-crumb { white-space: normal; text-overflow: clip; line-height: 1.5; }
+/* the shift tags (Lift, Lower) in the rules: white on a darker blue (was 3.6:1) */
+:root:not([data-dark="true"]):not([data-theme="hc"]) .rsv-abbr-shift { background: color-mix(in oklab, var(--select) 78%, black); }
+/* phone: the small controls reach a 40px target */
+.app.is-mobile .tc-toggle, .app.is-mobile .reset-deriv-btn, .app.is-mobile .view-btn, .app.is-mobile .png-btn, .app.is-mobile .hint-btn { min-height: 40px; }
+.mb-th-back { min-height: 40px; }
+.app.is-mobile .ul-x { min-width: 40px; min-height: 40px; font-size: 15px; }
+.mb-ws-list > .mb-search { margin-bottom: 10px; }
+
 
 /* ===========================================================================
    lingdown.css — typesetting for the lingdown engine. Themable via --ld-*
@@ -3207,7 +3242,7 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
 
 /* ======================== DERIVATION =================================== */
 .ld-deriv { font-family: var(--ld-mono); margin: 10px 0 16px; border-left: 2px solid var(--ld-line); padding-left: 14px; overflow-x: auto; }
-.ld-deriv-row { display: grid; grid-template-columns: minmax(0, 1fr) max-content; align-items: baseline; column-gap: 24px; padding: 3px 0; font-size: 13px; }
+.ld-deriv-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 24px; row-gap: 1px; padding: 3px 0; font-size: 13px; } /* S103: was a grid whose first column shrank under the formula, so a long formula ran over its type */
 .ld-deriv-e { color: var(--ld-ink); white-space: nowrap; }
 .ld-deriv-t { color: var(--ld-muted); font-size: 12px; flex: 0 0 auto; }
 .ld-deriv-t::before { content: ': '; color: var(--ld-faint); }
@@ -3402,7 +3437,7 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
 .rd-toc-item { display: flex; align-items: baseline; gap: 8px; padding: 6px 8px; border-radius: 7px; cursor: pointer; }
 .rd-toc-item:hover { background: var(--panel-2); }
 .rd-toc-item.active { background: var(--accent-soft); }
-.rd-toc-no { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--faint); flex: 0 0 auto; }
+.rd-toc-no { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); flex: 0 0 auto; min-width: 1.5em; } /* S103: was --faint, 3.8:1 */
 .rd-toc-item.active .rd-toc-no { color: var(--accent-ink); }
 .rd-toc-t { font-size: 12.5px; color: var(--ink-soft); line-height: 1.3; }
 .rd-toc-item.active .rd-toc-t { color: var(--ink); font-weight: 600; }
@@ -12293,7 +12328,9 @@ window.__composeDefaultVars = defaultVars;
     s = s.replace(/\\llbracket([\s\S]+?)\\rrbracket/g, (m, c) => hold('<span class="ld-math">⟦' + mathHtml(c.trim()) + '⟧</span>'));
     s = s.replace(/\\(?:den|sv)\{([^{}]*)\}/g, (m, c) => hold('<span class="ld-math">⟦' + mathHtml(c.trim()) + '⟧</span>'));
     s = s.replace(/\\textipa\{([^{}]*)\}/g, (m, c) => hold(tipaHtml(c)));
-    s = s.replace(/`([^`]+)`/g, (m, c) => hold('<code>' + escapeHtml(c) + '</code>'));
+    // S103: in a code span, ^w, ^w' and ^{…} are superscripts (⟦α⟧^w), as they read
+    const supIn = (h) => h.replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>').replace(/\^([A-Za-z0-9]+'*)/g, '<sup>$1</sup>');
+    s = s.replace(/`([^`]+)`/g, (m, c) => hold('<code>' + supIn(escapeHtml(c)) + '</code>'));
     // \href{#g.p}{label} — deep link into a derivation (S10 anchors)
     s = s.replace(/\\href\{#([^}]*)\}\{([^}]*)\}/g, (m, tgt, label) =>
       hold('<a class="ld-deriv-link" href="#' + escapeHtml(tgt) + '">' + escapeHtml(label || tgt) + '</a>'));
@@ -13449,7 +13486,7 @@ function ReaderPanel({ set, section, onClose, embedded }) {
     setTimeout(() => m.classList.remove("ld-flash"), 1300);
   }
   const activeIdx = sections.findIndex((s) => s.key === section);
-  return /* @__PURE__ */ React.createElement("div", { className: embedded ? "rd-embed" : "rd-panel" }, !embedded && /* @__PURE__ */ React.createElement("div", { className: "rd-head" }, /* @__PURE__ */ React.createElement("div", { className: "rd-bk" }, /* @__PURE__ */ React.createElement("span", { className: "rd-bk-t" }, "Notes"), /* @__PURE__ */ React.createElement("span", { className: "rd-bk-s" }, set.title || "")), /* @__PURE__ */ React.createElement("button", { className: "rd-x", onClick: onClose, title: "Close", "aria-label": "Close" }, "\u2715")), /* @__PURE__ */ React.createElement("div", { className: "rd-block" }, /* @__PURE__ */ React.createElement("button", { className: "rd-block-bar", onClick: () => setOutlineOpen((o) => !o) }, /* @__PURE__ */ React.createElement("span", { className: "rd-block-name" }, "Contents"), activeIdx >= 0 && /* @__PURE__ */ React.createElement("span", { className: "rd-synced" }, "\xA7", sections[activeIdx].key), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }), /* @__PURE__ */ React.createElement("span", { className: "rd-caret" }, outlineOpen ? "\u25BE" : "\u25B8")), outlineOpen && /* @__PURE__ */ React.createElement("div", { className: "rd-toc" }, sections.length ? sections.map((s, i) => /* @__PURE__ */ React.createElement("div", { key: s.key + i, className: "rd-toc-item" + (i === activeIdx ? " active" : ""), onClick: () => scrollToSection(s.key, true) }, /* @__PURE__ */ React.createElement("span", { className: "rd-toc-no" }, s.key), /* @__PURE__ */ React.createElement("span", { className: "rd-toc-t" }, s.title.replace(/^\s*§?\s*[0-9.]+\s*/, "")))) : /* @__PURE__ */ React.createElement("div", { className: "rd-empty-s" }, "No sections."))), /* @__PURE__ */ React.createElement("div", { className: "rd-readwrap" }, /* @__PURE__ */ React.createElement("div", { className: "rd-scroll", ref: scrollRef, onMouseUp }, !md.trim() && /* @__PURE__ */ React.createElement("div", { className: "rd-empty" }, "This set has no notes attached. Add them in ", /* @__PURE__ */ React.createElement("b", null, "Tools \u25B8 Notes"), "."), /* @__PURE__ */ React.createElement("div", { className: "rd-doc-host", ref: docRef }), pop && /* @__PURE__ */ React.createElement("div", { className: "rd-selpop", style: { left: pop.x, top: pop.y }, onMouseDown: (e) => e.preventDefault() }, HL_PALETTE.map((p) => /* @__PURE__ */ React.createElement("button", { key: p.key, className: "rd-sw", style: { background: p.css }, title: "Highlight", onClick: () => addHl(p.key, false) })), /* @__PURE__ */ React.createElement("button", { className: "rd-note-btn", title: "Highlight & add note", onClick: () => addHl("y", true) }, "\u270E")))), /* @__PURE__ */ React.createElement("div", { className: "rd-block rd-block-saved" }, /* @__PURE__ */ React.createElement("button", { className: "rd-block-bar", onClick: () => setSavedOpen((s) => !s) }, /* @__PURE__ */ React.createElement("span", { className: "rd-block-name" }, "Saved"), /* @__PURE__ */ React.createElement("span", { className: "rd-count2" }, annot.hls.length), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }), /* @__PURE__ */ React.createElement("span", { className: "rd-caret" }, savedOpen ? "\u25BE" : "\u25B8")), savedOpen && /* @__PURE__ */ React.createElement("div", { className: "rd-saved-list" }, annot.hls.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "rd-empty-s" }, "Select text in the notes to highlight or annotate it."), annot.hls.map((h) => /* @__PURE__ */ React.createElement("div", { key: h.id, className: "rd-saved-item" }, /* @__PURE__ */ React.createElement("span", { className: "rd-saved-bar", style: { background: paletteCss(h.color) } }), /* @__PURE__ */ React.createElement("div", { className: "rd-saved-body", onClick: () => jumpToMark(h.id) }, /* @__PURE__ */ React.createElement("div", { className: "rd-saved-q" }, "\u201C", h.quote.length > 70 ? h.quote.slice(0, 70) + "\u2026" : h.quote, "\u201D"), h.note ? /* @__PURE__ */ React.createElement("div", { className: "rd-saved-note" }, h.note) : null), /* @__PURE__ */ React.createElement("div", { className: "rd-saved-acts" }, /* @__PURE__ */ React.createElement("button", { title: h.note ? "Edit note" : "Add note", onClick: () => {
+  return /* @__PURE__ */ React.createElement("div", { className: embedded ? "rd-embed" : "rd-panel" }, !embedded && /* @__PURE__ */ React.createElement("div", { className: "rd-head" }, /* @__PURE__ */ React.createElement("div", { className: "rd-bk" }, /* @__PURE__ */ React.createElement("span", { className: "rd-bk-t" }, "Notes"), /* @__PURE__ */ React.createElement("span", { className: "rd-bk-s" }, set.title || "")), /* @__PURE__ */ React.createElement("button", { className: "rd-x", onClick: onClose, title: "Close", "aria-label": "Close" }, "\u2715")), /* @__PURE__ */ React.createElement("div", { className: "rd-block" }, /* @__PURE__ */ React.createElement("button", { className: "rd-block-bar", onClick: () => setOutlineOpen((o) => !o) }, /* @__PURE__ */ React.createElement("span", { className: "rd-block-name" }, "Contents"), activeIdx >= 0 && /^\d/.test(sections[activeIdx].key) && /* @__PURE__ */ React.createElement("span", { className: "rd-synced" }, "\xA7", sections[activeIdx].key), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }), /* @__PURE__ */ React.createElement("span", { className: "rd-caret" }, outlineOpen ? "\u25BE" : "\u25B8")), outlineOpen && /* @__PURE__ */ React.createElement("div", { className: "rd-toc" }, sections.length ? sections.map((s, i) => /* @__PURE__ */ React.createElement("div", { key: s.key + i, className: "rd-toc-item" + (i === activeIdx ? " active" : ""), onClick: () => scrollToSection(s.key, true) }, /* @__PURE__ */ React.createElement("span", { className: "rd-toc-no" }, /^\d/.test(s.key) ? s.key : ""), /* @__PURE__ */ React.createElement("span", { className: "rd-toc-t" }, s.title.replace(/^\s*§?\s*[0-9.]+\s*/, "").split(/(\*[^*]+\*)/).map((part, j) => /^\*[^*]+\*$/.test(part) ? /* @__PURE__ */ React.createElement("em", { key: j }, part.slice(1, -1)) : part)))) : /* @__PURE__ */ React.createElement("div", { className: "rd-empty-s" }, "No sections."))), /* @__PURE__ */ React.createElement("div", { className: "rd-readwrap" }, /* @__PURE__ */ React.createElement("div", { className: "rd-scroll", ref: scrollRef, onMouseUp }, !md.trim() && /* @__PURE__ */ React.createElement("div", { className: "rd-empty" }, "This set has no notes attached. Add them in ", /* @__PURE__ */ React.createElement("b", null, "Tools \u25B8 Notes"), "."), /* @__PURE__ */ React.createElement("div", { className: "rd-doc-host", ref: docRef }), pop && /* @__PURE__ */ React.createElement("div", { className: "rd-selpop", style: { left: pop.x, top: pop.y }, onMouseDown: (e) => e.preventDefault() }, HL_PALETTE.map((p) => /* @__PURE__ */ React.createElement("button", { key: p.key, className: "rd-sw", style: { background: p.css }, title: "Highlight", onClick: () => addHl(p.key, false) })), /* @__PURE__ */ React.createElement("button", { className: "rd-note-btn", title: "Highlight & add note", onClick: () => addHl("y", true) }, "\u270E")))), /* @__PURE__ */ React.createElement("div", { className: "rd-block rd-block-saved" }, /* @__PURE__ */ React.createElement("button", { className: "rd-block-bar", onClick: () => setSavedOpen((s) => !s) }, /* @__PURE__ */ React.createElement("span", { className: "rd-block-name" }, "Saved"), /* @__PURE__ */ React.createElement("span", { className: "rd-count2" }, annot.hls.length), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }), /* @__PURE__ */ React.createElement("span", { className: "rd-caret" }, savedOpen ? "\u25BE" : "\u25B8")), savedOpen && /* @__PURE__ */ React.createElement("div", { className: "rd-saved-list" }, annot.hls.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "rd-empty-s" }, "Select text in the notes to highlight or annotate it."), annot.hls.map((h) => /* @__PURE__ */ React.createElement("div", { key: h.id, className: "rd-saved-item" }, /* @__PURE__ */ React.createElement("span", { className: "rd-saved-bar", style: { background: paletteCss(h.color) } }), /* @__PURE__ */ React.createElement("div", { className: "rd-saved-body", onClick: () => jumpToMark(h.id) }, /* @__PURE__ */ React.createElement("div", { className: "rd-saved-q" }, "\u201C", h.quote.length > 70 ? h.quote.slice(0, 70) + "\u2026" : h.quote, "\u201D"), h.note ? /* @__PURE__ */ React.createElement("div", { className: "rd-saved-note" }, h.note) : null), /* @__PURE__ */ React.createElement("div", { className: "rd-saved-acts" }, /* @__PURE__ */ React.createElement("button", { title: h.note ? "Edit note" : "Add note", onClick: () => {
     setNoteId(h.id);
     setNoteText(h.note || "");
   } }, "\u270E"), /* @__PURE__ */ React.createElement("button", { title: "Remove", onClick: () => removeHl(h.id) }, "\u2715")))))), noteId && /* @__PURE__ */ React.createElement("div", { className: "rd-note-overlay", onMouseDown: (e) => {

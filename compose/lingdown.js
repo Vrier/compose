@@ -171,7 +171,9 @@
     s = s.replace(/\\llbracket([\s\S]+?)\\rrbracket/g, (m, c) => hold('<span class="ld-math">⟦' + mathHtml(c.trim()) + '⟧</span>'));
     s = s.replace(/\\(?:den|sv)\{([^{}]*)\}/g, (m, c) => hold('<span class="ld-math">⟦' + mathHtml(c.trim()) + '⟧</span>'));
     s = s.replace(/\\textipa\{([^{}]*)\}/g, (m, c) => hold(tipaHtml(c)));
-    s = s.replace(/`([^`]+)`/g, (m, c) => hold('<code>' + escapeHtml(c) + '</code>'));
+    // S103: in a code span, ^w, ^w' and ^{…} are superscripts (⟦α⟧^w), as they read
+    const supIn = (h) => h.replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>').replace(/\^([A-Za-z0-9]+'*)/g, '<sup>$1</sup>');
+    s = s.replace(/`([^`]+)`/g, (m, c) => hold('<code>' + supIn(escapeHtml(c)) + '</code>'));
     // \href{#g.p}{label} — deep link into a derivation (S10 anchors)
     s = s.replace(/\\href\{#([^}]*)\}\{([^}]*)\}/g, (m, tgt, label) =>
       hold('<a class="ld-deriv-link" href="#' + escapeHtml(tgt) + '">' + escapeHtml(label || tgt) + '</a>'));
