@@ -3483,6 +3483,34 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
 .fe-targets-set label { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ink-soft); min-width: 0; }
 .app.is-mobile .fe-targets-mode { min-height: 40px; font-size: 16px; }
 
+/* ---- S114: what goes with what ------------------------------------------
+   links.js says which parts of the formulas belong together; useLinks and
+   Notation set data-lk on them while they are pointed at. Two colours, each
+   with an underline of its own so that neither rests on colour alone: a is
+   solid, b (the second sister of Predicate Modification and its like) is
+   dashed. Neither is used for anything else: green, orange, red and blue say
+   how far a node is. Nothing here changes a width, so a formula never moves. */
+:root { --link-a: oklch(0.5 0.17 318); --link-b: oklch(0.48 0.09 215); }
+:root[data-theme="studio"] { --link-b: oklch(0.5 0.1 85); }
+:root[data-dark="true"] { --link-a: oklch(0.8 0.13 318); --link-b: oklch(0.8 0.1 225); }
+:root[data-theme="studio"][data-dark="true"] { --link-b: oklch(0.84 0.12 90); }
+:root[data-theme="hc"] { --link-a: #7a1fa8; --link-b: #00585f; }
+:root[data-theme="hc"][data-dark="true"] { --link-a: #dba6ff; --link-b: #6fe0ea; }
+.lk { transition: background-color .12s; }
+.lk[data-lk] { --lk: var(--link-a); background-color: color-mix(in oklab, var(--lk) 18%, var(--panel)); border-bottom: 1.5px solid var(--lk); }
+.lk[data-lk="b"] { --lk: var(--link-b); border-bottom-style: dashed; }
+/* the raise handle takes the corner the rule's tag has on other nodes */
+.node-rule-tag.tag-left { right: auto; left: -9px; }
+.node-box[data-lk], .ft-ghost[data-lk] { --lk: var(--link-a); outline: 2px solid var(--lk); outline-offset: 2px; }
+.node-box[data-lk="b"], .ft-ghost[data-lk="b"] { --lk: var(--link-b); outline-style: dashed; }
+.pc-tok.lk[data-lk] { border-bottom: 0; box-shadow: 0 1.5px 0 var(--lk); border-radius: 0; }
+.link-note-at { position: relative; height: 0; z-index: 25; pointer-events: none; }
+.link-note { position: absolute; left: 18px; bottom: 10px; max-width: min(560px, calc(100% - 36px)); padding: 5px 11px; border-radius: 8px;
+  font-size: 13px; line-height: 1.4; color: var(--ink); background: var(--panel); border: 1px solid var(--line-soft); border-left: 3px solid var(--link-a); box-shadow: var(--shadow-sm); }
+.link-note[hidden] { display: none; }
+@media (max-width: 760px) { .link-note { left: 10px; bottom: 8px; max-width: calc(100% - 20px); } }
+@media print { .lk[data-lk] { background: none; border-bottom: 0; } .link-note { display: none; } }
+
 
 /* ===========================================================================
    lingdown.css — typesetting for the lingdown engine. Themable via --ld-*
@@ -4601,8 +4629,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { COMPOSE_
     return cand;
   }
 
+  // S114: a node may carry an origin mark `o` (links.js: the word it came from).
+  // The rewriting functions below build new nodes, and each hands the mark on
+  // through here. A term without marks, which is every term outside links.js,
+  // passes through untouched.
+  const keepO = (r, e) => (e && e.o !== undefined && r && typeof r === 'object' && r.o === undefined ? Object.assign({}, r, { o: e.o }) : r);
   // substitute value for free occurrences of varName in e (capture-avoiding)
-  function subst(e, varName, value) {
+  function subst(e, varName, value) { return keepO(substRaw(e, varName, value), e); }
+  function substRaw(e, varName, value) {
     switch (e.t) {
       case 'sym': return e.name === varName ? value : e;
       case 'app': return App(subst(e.fn, varName, value), subst(e.arg, varName, value));
@@ -4723,7 +4757,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { COMPOSE_
   // ∃e[bark(e) ∧ agent(e,s) ∧ ⊤] collapses to ∃e[bark(e) ∧ agent(e,s)].
   // Pure simplification (never introduces a β-redex), so it is sound to run
   // once, bottom-up, at the end of normalize.
-  function simplifyBool(e) {
+  function simplifyBool(e) { return keepO(simplifyBoolRaw(e), e); }
+  function simplifyBoolRaw(e) {
     if (!e || typeof e !== 'object') return e;
     const T = (x) => x && x.t === 'sym' && x.name === '⊤';
     const F = (x) => x && x.t === 'sym' && x.name === '⊥';
@@ -4758,7 +4793,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { COMPOSE_
   // handled in alphaEqualAC. Source order is preserved (no sort) so a derived sum
   // reads in the order it was composed.
   function flattenOplus(e) { return (e && e.t === 'bin' && e.op === '⊕') ? [...flattenOplus(e.l), ...flattenOplus(e.r)] : [e]; }
-  function simplifyOplus(e) {
+  function simplifyOplus(e) { return keepO(simplifyOplusRaw(e), e); }
+  function simplifyOplusRaw(e) {
     if (!e || typeof e !== 'object') return e;
     switch (e.t) {
       case 'bin': {
@@ -4789,7 +4825,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { COMPOSE_
   // conditions — mirroring how simplifyOplus flattens ⊕. It is projection-LITE: a
   // condition cannot escape a binder of one of its free variables (kept inside).
   // Treated opaquely, like ∂: carried and merged, never decided.
-  function floatDef(e) {
+  function floatDef(e) { return keepO(floatDefRaw(e), e); }
+  function floatDefRaw(e) {
     if (!e || typeof e !== 'object') return e;
     switch (e.t) {
       case 'def': {
@@ -4872,7 +4909,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { COMPOSE_
     if (r.t === 'sym' && r.name === v && !freeVars(l).has(v)) return l;
     return null;
   }
-  function simplifyEq(e) {
+  function simplifyEq(e) { return keepO(simplifyEqRaw(e), e); }
+  function simplifyEqRaw(e) {
     if (!e || typeof e !== 'object') return e;
     switch (e.t) {
       case 'quant': {
@@ -5153,6 +5191,33 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { COMPOSE_
     }
     return 5;
   }
+  // S114: the linked printer (toLinkedHTML) prints what toHTML prints, with each
+  // token in a span that says what it is linked to: data-b, the binder it is or
+  // is bound by (numbered in the order they are printed, so an outermost λ is
+  // 1); data-n, on a binder, the variable it binds; data-v, the name of a free
+  // variable; data-o, the origin mark of its node. A long formula may break
+  // after a connective (wbr) before it breaks inside a name. Outside it `_lk` is null and the output is toHTML's, unchanged.
+  let _lk = null;
+  const isVarName = (n) => /^[A-Za-z]['‘’′]?$/.test(n) || /^[A-Za-z]\d+$/.test(n);
+  const lkAttr = (k, v) => ' data-' + k + '="' + esc(String(v)).replace(/"/g, '&quot;') + '"';
+  const lkTok = (html, e, extra) => (_lk ? '<span class="lk"' + (extra || '') + (e && e.o !== undefined ? lkAttr('o', e.o) : '') + '>' + html + '</span>' : html);
+  function lkSym(name, e) {
+    if (!_lk) return symHTML(name);
+    const b = _lk.env.get(name);
+    return lkTok(symHTML(name), e, b !== undefined ? lkAttr('b', b) : isVarName(name) ? lkAttr('v', name) : '');
+  }
+  // the binders `list` (each { v, e, html }), then what they scope over
+  function lkBind(list, inner) {
+    if (!_lk) return list.map((x) => x.html).join('') + inner();
+    const old = _lk.env; let out = '';
+    _lk.env = new Map(old);
+    for (const x of list) { _lk.env.set(x.v, ++_lk.n); out += lkTok(x.html, x.e, lkAttr('b', _lk.n) + lkAttr('n', x.v)); }
+    try { return out + inner(); } finally { _lk.env = old; }
+  }
+  function toLinkedHTML(e, mode) {
+    const old = _lk; _lk = { env: new Map(), n: 0 };
+    try { return toHTML(e, -1, mode); } finally { _lk = old; }
+  }
   function symHTML(name) {
     // H&K intensional notation: the evaluation world w0 is written plain w (the
     // matrix world of ⟦·⟧^w); bound worlds stay w', w''. Only in hk mode.
@@ -5199,56 +5264,51 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { COMPOSE_
   }
   function toHTML(e, parentPrec = -1, mode) {
     return withNotation(mode, () => {
-      if (_disp === 'aps') return slPrint(e, SL_HTML);
+      if (_disp === 'aps') return _lk ? slLinked(e) : slPrint(e, SL_HTML);
       let s = render(e);
-      if (prec(e) < parentPrec) s = '<span class="lx-paren">(</span>' + s + '<span class="lx-paren">)</span>';
+      if (prec(e) < parentPrec) s = lkTok('<span class="lx-paren">(</span>', e) + s + lkTok('<span class="lx-paren">)</span>', e);
       return s;
     });
   }
+  const LP = '<span class="lx-paren">(</span>', RP = '<span class="lx-paren">)</span>', DOT = '<span class="lx-dot">.</span>';
   function render(e) {
+    const op = (cls, g) => lkTok('<span class="lx-op lx-' + cls + '">' + g + '</span>', e);
+    const T = (html) => lkTok(html, e);
     switch (e.t) {
-      case 'sym': return symHTML(e.name);
+      case 'sym': return lkSym(e.name, e);
       case 'app': {
         const { head, args } = spine(e);
         if (head.t === 'sym') {
           // predicate / function application: name(arg, arg)
-          return symHTML(head.name) + '<span class="lx-paren">(</span>' +
-            args.map((a) => toHTML(a, -1)).join('<span class="lx-comma">, </span>') +
-            '<span class="lx-paren">)</span>';
+          return lkSym(head.name, head) + T(LP) +
+            args.map((a) => toHTML(a, -1)).join(T('<span class="lx-comma">, </span>')) +
+            T(RP);
         }
         // (complex)(arg)(arg)
-        return toHTML(head, 5) + args.map((a) => '<span class="lx-paren">(</span>' + toHTML(a, -1) + '<span class="lx-paren">)</span>').join('');
+        return toHTML(head, 5) + args.map((a) => T(LP) + toHTML(a, -1) + T(RP)).join('');
       }
-      case 'not': return '<span class="lx-op lx-neg">¬</span>' + toHTML(e.e, 4);
-      case 'star': return '<span class="lx-op lx-star">∗</span>' + toHTML(e.e, 5);
-      case 'partial': return '<span class="lx-op lx-partial">∂</span><span class="lx-paren">(</span>' + toHTML(e.e, 0) + '<span class="lx-paren">)</span>';
-      case 'gsum': return '<span class="lx-op lx-gsum">⊕</span>' + toHTML(e.e, 5);
-      case 'card': return '<span class="lx-op lx-card">|</span>' + toHTML(e.e, 0) + '<span class="lx-op lx-card">|</span>';
+      case 'not': return op('neg', '¬') + toHTML(e.e, 4);
+      case 'star': return op('star', '∗') + toHTML(e.e, 5);
+      case 'partial': return op('partial', '∂') + T(LP) + toHTML(e.e, 0) + T(RP);
+      case 'gsum': return op('gsum', '⊕') + toHTML(e.e, 5);
+      case 'card': return op('card', '|') + toHTML(e.e, 0) + op('card', '|');
       case 'def': {
         // hk: H&K colon — "ψ defined iff φ" shown as φ : ψ (never reverts to ∂∧).
         // cc: the C&C ∂(φ) ∧ ψ form.
-        if (_disp === 'hk') return '<span class="lx-presup">' + toHTML(e.cond, 3) + '</span><span class="lx-colon"> : </span>' + toHTML(e.e, 0);
-        return render(Bin('∧', Partial(e.cond), e.e));
+        if (_disp === 'hk') return '<span class="lx-presup">' + toHTML(e.cond, 3) + '</span>' + T('<span class="lx-colon"> : </span>') + toHTML(e.e, 0);
+        return render(keepO(Bin('∧', keepO(Partial(e.cond), e), e.e), e));
       }
-      case 'bin': {
-        const op = e.op;
-        return toHTML(e.l, prec(e) + (op === '→' || op === '↔' ? 1 : 0)) +
-          '<span class="lx-op lx-' + opClass(op) + '">' + opGlyph(op) + '</span>' +
-          toHTML(e.r, prec(e));
-      }
+      case 'bin': return toHTML(e.l, prec(e) + (e.op === '→' || e.op === '↔' ? 1 : 0)) + op(opClass(e.op), opGlyph(e.op)) + (_lk ? '<wbr>' : '') + toHTML(e.r, prec(e));
       case 'lam': {
         // partial λ (H&K): λx : φ . ψ
-        if (e.dom) return '<span class="lx-binder">λ' + varNoItalic(e.v) + '</span><span class="lx-colon"> : </span>' + toHTML(e.dom, 1) + '<span class="lx-dot"> . </span>' + toHTML(e.body, 0);
+        if (e.dom) return lkBind([{ v: e.v, e, html: '<span class="lx-binder">λ' + varNoItalic(e.v) + '</span>' }], () => T('<span class="lx-colon"> : </span>') + toHTML(e.dom, 1) + T('<span class="lx-dot"> . </span>') + toHTML(e.body, 0));
         // gather lambda chain (stop at a partial λ)
         let chain = [], cur = e;
-        while (cur.t === 'lam' && !cur.dom) { chain.push(cur.v); cur = cur.body; }
-        return '<span class="lx-binder">' + chain.map((v) => 'λ' + varNoItalic(v)).join('') + '</span>' +
-          '<span class="lx-dot">.</span>' + toHTML(cur, 0);
+        while (cur.t === 'lam' && !cur.dom) { chain.push(cur); cur = cur.body; }
+        if (_lk) return lkBind(chain.map((n) => ({ v: n.v, e: n, html: '<span class="lx-binder">λ' + varNoItalic(n.v) + '</span>' })), () => lkTok(DOT, chain[chain.length - 1]) + toHTML(cur, 0));
+        return '<span class="lx-binder">' + chain.map((n) => 'λ' + varNoItalic(n.v)).join('') + '</span>' + DOT + toHTML(cur, 0);
       }
-      case 'quant': {
-        const g = { '∀': '∀', '∃': '∃', 'ι': 'ι' }[e.q];
-        return '<span class="lx-binder">' + g + varNoItalic(e.v) + '</span><span class="lx-dot">.</span>' + toHTML(e.body, 0);
-      }
+      case 'quant': return lkBind([{ v: e.v, e, html: '<span class="lx-binder">' + e.q + varNoItalic(e.v) + '</span>' }], () => T(DOT) + toHTML(e.body, 0));
     }
     return '';
   }
@@ -5547,6 +5607,26 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { COMPOSE_
     }
     return k.core(e);     // a node SL does not have: show it in the core notation
   }
+  // S114: slPrint(e, SL_HTML) for the linked printer
+  function slLinked(e) {
+    const T = (html, at) => lkTok(html, at || e), K = SL_HTML;
+    const q = (at, sym, v) => ({ v, e: at, html: K.q(slQuantLabel(sym), v) });
+    switch (e.t) {
+      case 'sym': { const l = slQuantLabel(e.name); return l !== undefined ? T(K.sym(l)) : lkSym(e.name, e); }
+      case 'lam': return slIsNeg(e) ? T(K.neg) : e.dom ? K.core(e) : lkBind([{ v: e.v, e, html: K.lam(e.v) }], () => slLinked(e.body));
+      case 'not': return T(K.neg) + ((e.e.t === 'bin' && (e.e.op === '∧' || e.e.op === '⊓')) ? slLinked(e.e) : T(K.lp) + slLinked(e.e) + T(K.rp));
+      case 'bin': return (e.op !== '∧' && e.op !== '⊓') ? K.core(e) : T(K.lp) + slLinked(e.l) + T(e.op === '∧' ? K.and : K.cap) + slLinked(e.r) + T(K.rp);
+      case 'app': {
+        if (slIsQuantified(e)) {
+          const d = e.fn, u = d.arg.v;
+          return T(K.lb, d) + lkBind([q(d, d.fn.name, u)], () => slLinked(d.arg.body) + T(K.rb, d) + T(K.lp) + slLinked(e.arg.v === u ? e.arg.body : subst(e.arg.body, e.arg.v, Sym(u))) + T(K.rp));
+        }
+        if (slIsPrefix(e)) return T(K.lb) + lkBind([q(e, e.fn.name, e.arg.v)], () => slLinked(e.arg.body) + T(K.rb));
+        return ((e.fn.t === 'lam' && !slIsNeg(e.fn)) ? T(K.lp) + slLinked(e.fn) + T(K.rp) : slLinked(e.fn)) + T(K.lp) + slLinked(e.arg) + T(K.rp);
+      }
+    }
+    return K.core(e);
+  }
   function slToStr(e, abbrev) { return slPrint(e, SL_STR, !!abbrev); }
 
   // SL → the core language, by the definition of each symbol.
@@ -5689,7 +5769,7 @@ const LC_API = {
     toLaTeX, typeToLaTeX,
     alphaEqual, alphaEqualAC, equiv, prettifyVars, etaReduce, equivACη,
     parseType, typeToHTML, typeToStr, typeEqual, isFun,
-    toHTML, toStr,
+    toHTML, toLinkedHTML, toStr,
   };
 if (typeof window !== 'undefined') window.LC = LC_API;
 if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
@@ -6045,6 +6125,21 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     })(term, []);
     return out;
   }
+  // S114: which binder each token of the formula is bound by, as the linked
+  // printer numbers them: { b, n } by the place of the token. The two print the
+  // same names in the same order; where they do not (No x is one binder and two
+  // tokens) nothing is linked.
+  function boundIn(term, toks, E) {
+    const named = [], out = {};
+    if (!E.toLinkedHTML) return out;
+    E.toLinkedHTML(term).split('<span class="lk"').slice(1).forEach((h) => {
+      const at = h.indexOf('>'), a = h.slice(0, at), text = h.slice(at + 1).replace(/<[^>]*>/g, '').trim();
+      if (/^[A-Za-z0-9λ∀∃ι]/.test(text)) named.push({ b: (a.match(/data-b="(\d+)"/) || [])[1], n: (a.match(/data-n="([^"]*)"/) || [])[1] });
+    });
+    const mine = toks.map((t, i) => i).filter((i) => isName(toks[i].text) || isBinder(toks[i].text));
+    if (mine.length === named.length) mine.forEach((i, k) => { if (named[k].b) out[i] = named[k]; });
+    return out;
+  }
   function model(term, E, map) {
     const text = E.toStr(term);
     const toks = tokensAt(text);
@@ -6100,7 +6195,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       }
     });
     spans.sort((x, y) => (x.b - x.a) - (y.b - y.a) || x.a - y.a);
-    return { text, toks, spans, map: map || {} };
+    let bound = {};
+    try { bound = boundIn(term, toks, E); } catch (e) { bound = {}; }
+    return { text, toks, spans, map: map || {}, bound };
   }
 
   function smallest(M, a, b, strict) {
@@ -8732,6 +8829,378 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
 </script>
 <script>
 /* ===========================================================================
+   COMPOSE — what goes with what in a derivation (S114)
+
+   The tree shows a formula at every node, and this file says how the parts of
+   one belong to the parts of another, so that pointing at one can light the
+   others. Three questions are answered:
+
+     what binds a variable      the λ or the quantifier and the variables it
+                                binds; for a variable that is free at a node,
+                                the λ higher up that binds it
+     where a phrase goes        a quantifier phrase, the index and the trace it
+                                left when it was raised, and the part of every
+                                formula above that came from it
+     what a composition did     the slot of the function, the argument, and the
+                                argument in the result
+
+   `model` runs the derivation again with each word's meaning marked with the
+   id of its leaf (the mark `o` on a term's nodes, which the engine hands on
+   through substitution). The formula a node shows can be the student's own
+   wording of the same meaning, so the marked term is laid against it (`align`)
+   and the shown term takes the marks. Where the two cannot be laid together
+   the node's formula carries its own id throughout, and nothing is claimed
+   about it.
+
+   A link is { kind, say, boxes: [{ id, c }], marks: [{ id, part, c, … }] }: what
+   it is in words (with two colours, `key` has the words that name each), the
+   node boxes to ring and the tokens to light, c being 'a' or 'b'. A mark picks
+   tokens by the leaf they came from (`under`, a node id, with what their
+   quantifiers bind), by binder (`b` its number, `bn` its variable), by free
+   variable (`v`), or takes the whole formula (`all`). E.toLinkedHTML
+   writes what a token is on the token, and `paint` finds them there.
+
+   Kept free of React so test/links.mjs can load it.
+   =========================================================================== */
+(function () {
+  const E = window.LC, F = window.LCFormat;
+  const isLeaf = (n) => !n.children || !n.children.length;
+  const KIDS = ['fn', 'arg', 'dom', 'body', 'cond', 'e', 'l', 'r'];
+  const isTerm = (x) => !!x && typeof x === 'object' && !!x.t;
+  const mapKids = (t, f) => { const c = Object.assign({}, t); for (const k of KIDS) if (isTerm(c[k])) c[k] = f(c[k]); return c; };
+
+  /* ---- marks --------------------------------------------------------------- */
+  const mark = (t, id) => { const c = mapKids(t, (x) => mark(x, id)); c.o = id; return c; };
+  // what a rule itself put in carries the id of the node it applied at; an
+  // application rebuilt on the way takes the mark of its function
+  const fill = (t, id) => { const c = mapKids(t, (x) => fill(x, id)); if (c.o === undefined) c.o = c.t === 'app' ? c.fn.o : id; return c; };
+
+  /* ---- laying a marked term against the term shown -------------------------- */
+  const AC = ['∧', '∨', '⊕', '⊓'], SWAP = ['=', '≠', '↔'];
+  const flat = (t, op) => (t.t === 'bin' && t.op === op ? flat(t.l, op).concat(flat(t.r, op)) : [t]);
+  const opsOf = (t, op) => (t.t === 'bin' && t.op === op ? opsOf(t.l, op).concat([t.o], opsOf(t.r, op)) : []);
+  // t marked, s shown: s with the marks of t, or null. Bound variables may be
+  // named differently and the members of a conjunction may come in any order.
+  function align(t, s, to, from) {
+    to = to || new Map(); from = from || new Map();
+    if (!t || !s || t.t !== s.t) return null;
+    const kids = (names) => {
+      const c = Object.assign({}, s, { o: t.o });
+      for (const k of names) { if (!t[k] && !s[k]) continue; const x = align(t[k], s[k], to, from); if (!x) return null; c[k] = x; }
+      return c;
+    };
+    switch (t.t) {
+      case 'sym': return (to.has(t.name) ? to.get(t.name) === s.name : t.name === s.name && !from.has(s.name)) ? Object.assign({}, s, { o: t.o }) : null;
+      case 'lam': case 'quant': {
+        if (t.q !== s.q || !t.dom !== !s.dom) return null;
+        const to2 = new Map(to).set(t.v, s.v), from2 = new Map(from).set(s.v, t.v), old = from.get(s.v);
+        if (old !== undefined && old !== t.v) to2.forEach((v, k) => { if (v === s.v && k !== t.v) to2.set(k, null); });
+        const c = Object.assign({}, s, { o: t.o });
+        for (const k of ['dom', 'body']) if (t[k]) { c[k] = align(t[k], s[k], to2, from2); if (!c[k]) return null; }
+        return c;
+      }
+      case 'bin': {
+        if (t.op !== s.op) return null;
+        if (AC.indexOf(t.op) === -1) {
+          const as = kids(['l', 'r']);
+          if (as || SWAP.indexOf(t.op) === -1) return as;
+          const l = align(t.r, s.l, to, from), r = l && align(t.l, s.r, to, from);
+          return r ? Object.assign({}, s, { l, r, o: t.o }) : null;
+        }
+        const T = flat(t, t.op), S = flat(s, t.op), ops = opsOf(t, t.op);
+        if (T.length !== S.length) return null;
+        const got = [], used = T.map(() => false);
+        const place = (i) => {
+          if (i === S.length) return true;
+          for (let j = 0; j < T.length; j++) {
+            const at = (i + j) % T.length;                     // its own place first
+            if (used[at]) continue;
+            const x = align(T[at], S[i], to, from);
+            if (!x) continue;
+            used[at] = true; got[i] = x;
+            if (place(i + 1)) return true;
+            used[at] = false;
+          }
+          return false;
+        };
+        if (!place(0)) return null;
+        let i = 0, k = 0;
+        const build = (x) => { if (!(x.t === 'bin' && x.op === t.op)) return got[i++]; const l = build(x.l), o = ops[k++], r = build(x.r); return Object.assign({}, x, { l, r, o }); };
+        return build(s);
+      }
+      default: return kids(KIDS);
+    }
+  }
+  // λx.f(x) and f are one answer to the checker
+  const eta = (t) => {
+    const c = mapKids(t, eta);
+    return c.t === 'lam' && !c.dom && c.body.t === 'app' && c.body.arg.t === 'sym' && c.body.arg.name === c.v && !E.freeVars(c.body.fn).has(c.v) ? c.body.fn : c;
+  };
+  const lay = (t, s) => align(t, s) || align(eta(t), s) || null;
+
+  /* ---- the derivation, marked ----------------------------------------------- */
+  const sub = (n) => String(n).replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[d]);
+  const nameOf = (v) => (v === 'w0' ? 'w' : sub(v));
+  // a phrase in words: a trace is t₁, an index is nothing, and the variable the
+  // book writes on a determiner (some_x) or a reflexive is left off
+  function wordsOf(set, n) {
+    if (!isLeaf(n)) return n.children.reduce((a, c) => a.concat(wordsOf(set, c)), []);
+    const w = String(n.word || ''), t = w.match(/^t_?(\d+)$/i);
+    if (!w || /^\d+$/.test(w)) return [];
+    return [t ? 't' + sub(t[1]) : (set && set.idiom ? w.replace(/_[A-Za-z]['’]?$/, '') : w).replace(/_/g, ' ')];
+  }
+  // the index a daughter carries, and the index of a trace or an indexed pronoun
+  const indexOf = (set, n) => (isLeaf(n) && n.word ? F.treeIndexOf(set, n) : null);
+  const traceIx = (set, n) => { if (!isLeaf(n) || !n.word) return null; const t = F.traceOf(set, n.word); return t ? String(t.idx) : null; };
+
+  function model(set, root, meaningOf) {
+    const M = { set, root, at: {}, lost: 0 };
+    const idiom = !!(set && set.idiom);
+    (function visit(node, parent) {
+      const rec = M.at[node.id] = { id: node.id, node, parent: parent ? parent.id : null, leaf: isLeaf(node), parts: [], kids: [] };
+      (node.children || []).forEach((c) => visit(c, node));
+      const m = meaningOf(node);
+      if (!idiom && !rec.leaf) {
+        const idx = node.children.find((c) => indexOf(set, c) !== null);
+        const real = node.children.filter((c) => indexOf(set, c) === null && !(F.isVacuous && F.isVacuous(set, c)));
+        const lm = (node.label || '').match(/^λ(\d+)$/);
+        if (idx && real.length === 1) rec.pa = { idx: String(indexOf(set, idx)), leaf: idx.id, child: real[0].id };
+        else if (lm && node.children.length === 1) rec.pa = { idx: lm[1], leaf: null, child: node.children[0].id };
+        rec.kids = real.map((c) => c.id);
+      } else if (!rec.leaf) rec.kids = node.children.filter((c) => meaningOf(c)).map((c) => c.id);
+      if (!m || !m.term) return;
+      const base = m.shifted && m.baseMeaning ? m.baseMeaning : m;
+      const show = (made, term) => { const got = made && lay(made, term); if (!got) M.lost++; return got || mark(term, node.id); };
+      rec.type = m.type; rec.rule = base.rule;
+      const top = (id) => { const p = M.at[id].parts; return p.length ? p[p.length - 1].term : null; };
+      let made = null;
+      if (rec.leaf) made = mark(base.term, node.id);
+      else if (rec.pa) { const c = top(rec.pa.child); if (c) made = fill(E.normalize(E.Lam('x' + rec.pa.idx, c)), node.id); }
+      else {
+        const marked = (c) => { const r = M.at[c.id], t = r && top(c.id); return t ? Object.assign({}, meaningOf(c), { term: t, type: r.type }) : meaningOf(c); };
+        const kids = rec.kids.map((id) => M.at[id].node);
+        let rules = [];
+        try { rules = idiom ? F.candidateRulesFor(set, node, marked) : F.candidateRules(kids.map(marked)); if (!idiom && base.rule === 'FC') rules.push(F.candidateFC(kids.map(marked))); } catch (e) { rules = []; }
+        const r = rules.find((x) => x.ok && x.abbr === base.rule);
+        if (r) {
+          made = fill(r.result.term, node.id); rec.name = r.name;
+          const raw = r.raw || (r.result && r.result.raw);
+          if (rec.kids.length === 2 && raw && raw.t === 'app') {
+            const f = rec.kids.findIndex((id) => raw.fn === top(id));
+            if (f > -1) { rec.fn = rec.kids[f]; rec.arg = rec.kids[1 - f]; }
+          }
+        }
+      }
+      const chain = m.shifted && m.baseMeaning ? (m.shiftChain && m.shiftChain.length ? m.shiftChain : [{ term: m.term, type: m.type, op: m.op }]) : [];
+      rec.parts.push({ part: chain.length ? 'b' : 'm', term: show(made, base.term) });
+      let type = base.type;
+      chain.forEach((s, i) => {
+        const op = F.SHIFTERS.find((x) => x.key === s.op), prev = rec.parts[rec.parts.length - 1].term;
+        let t = null;
+        try { t = op ? fill(F.applyShift(op, prev, type).term, node.id) : null; } catch (e) { t = null; }
+        rec.parts.push({ part: 's' + i, term: show(t, s.term) });
+        type = s.type;
+      });
+    })(root, null);
+    return M;
+  }
+
+  // The marked term a node shows: part 'm' (its meaning), 'b' and 's0', 's1' …
+  // (the meaning before a type shift, and each shift in turn).
+  const termAt = (M, id, part) => { const r = M && M.at[id], p = r && r.parts.find((x) => x.part === part); return p ? p.term : null; };
+
+  /* ---- walking the tree ------------------------------------------------------ */
+  const up = (M, id) => { const out = []; let p = M.at[id] && M.at[id].parent; while (p) { out.push(p); p = M.at[p].parent; } return out; };
+  const within = (M, id, top) => { let p = id; while (p) { if (p === top) return true; p = M.at[p] && M.at[p].parent; } return false; };
+  const hasFree = (rec, v) => rec.parts.some((p) => E.freeVars(p.term).has(v));
+  // is there anything in the term that came from under the node `top`?
+  const holds = (M, t, top) => (t.o !== undefined && within(M, t.o, top)) || KIDS.some((k) => isTerm(t[k]) && holds(M, t[k], top));
+  const lastPart = (r) => r.parts[r.parts.length - 1];
+  const say = (M, id) => '“' + wordsOf(M.set, M.at[id].node).join(' ') + '”';
+  // the nearest node over `id` that abstracts over the index i
+  const binderOver = (M, id, i) => up(M, id).find((p) => M.at[p].pa && M.at[p].pa.idx === i) || null;
+
+  // The variable v from the node `top` down: every formula it is free in, and
+  // the words (traces, pronouns) it comes from. A node with no meaning yet is
+  // passed through; one that has v bound ends the search below it.
+  function freeUnder(M, top, v) {
+    const out = { boxes: [], marks: [] };
+    (function go(n) {
+      const r = M.at[n.id], free = hasFree(r, v);
+      if (r.parts.length && !free) return;
+      if (free) { out.marks.push({ id: n.id, part: '*', v, c: 'a' }); if (r.leaf) out.boxes.push({ id: n.id, c: 'a' }); }
+      (n.children || []).forEach(go);
+    })(M.at[top].node);
+    return out;
+  }
+  // The same for the node P that abstracts over an index: with the index, and
+  // the λ it gives once P is composed.
+  function boundBy(M, P) {
+    const { idx, leaf, child } = M.at[P].pa, v = 'x' + idx, c = freeUnder(M, child, v), p = M.at[P].parts[0];
+    c.words = c.boxes.length;
+    if (leaf) c.boxes.unshift({ id: leaf, c: 'a' });
+    const lam = p && p.term.t === 'lam';
+    if (lam) c.marks.push({ id: P, part: p.part, b: 1, c: 'a' });
+    return Object.assign(c, { v, slot: 'λ' + nameOf(lam ? p.term.v : v), idx });
+  }
+
+  /* ---- the links ------------------------------------------------------------- */
+  const quantifies = (t) => !!t && t.to === 't' && !!t.from && t.from.from === 'e' && t.from.to === 't';
+  // The node that abstracts over the index a raised phrase left: its sister.
+  function raisedOver(M, id) {
+    const r = M.at[id], p = r && r.parent && M.at[r.parent];
+    if (!p || p.pa || p.kids.length !== 2 || p.kids.indexOf(id) === -1) return null;
+    const P = p.kids.find((k) => k !== id);
+    if (!M.at[P].pa) return null;
+    return /^qrlp-/.test(P) || quantifies(r.type) || p.arg === P || p.fn === P ? P : null;
+  }
+  // In the book's trees (the aps idiom) the phrase carries its variable on the
+  // determiner, [some_x bottle], and its sister holds the variable.
+  function indexedOver(M, id) {
+    const r = M.at[id], p = r && r.parent && M.at[r.parent];
+    if (!(M.set && M.set.idiom) || !p || p.kids.length !== 2 || !r.parts.length) return null;
+    const t = lastPart(r).term, sister = p.kids.find((k) => k !== id);
+    return E.slIsPrefix(t) ? { v: t.arg.v, sister } : null;
+  }
+  // Where a phrase goes: its index and traces, and its part of what is above.
+  function phraseLink(M, id) {
+    const r = M.at[id]; if (!r) return null;
+    const P = raisedOver(M, id), I = P ? null : indexedOver(M, id);
+    if (!P && !I && !quantifies(r.type)) return null;
+    const c = P ? boundBy(M, P) : I ? freeUnder(M, I.sister, I.v) : { boxes: [], marks: [] };
+    const above = up(M, id).filter((a) => M.at[a].parts.some((p) => holds(M, p.term, id))).map((a) => ({ id: a, part: '*', under: id, c: 'a' }));
+    if (!P && !c.boxes.length && !above.length) return null;
+    const trace = P && c.boxes.some((b) => traceIx(M.set, M.at[b.id].node) === c.idx);
+    const bit = P ? (trace ? ' left the trace t' + sub(c.idx) + ', which the index ' + c.idx + ' binds' : ' goes with the index ' + c.idx) : c.boxes.length ? ' binds ' + nameOf(I.v) : '';
+    return { kind: 'phrase', id, boxes: [{ id, c: 'a' }].concat(c.boxes), marks: above.concat(c.marks),
+      say: say(M, id) + bit + (above.length ? (bit ? '. Its' : ': its') + ' part of the formulas above is marked.' : '.') };
+  }
+  // What a composition did.
+  function stepLink(M, id) {
+    const r = M.at[id]; if (!r || r.leaf || !r.parts.length) return null;
+    const last = (k) => lastPart(M.at[k]);
+    if (r.pa) {
+      const c = boundBy(M, id);
+      return { kind: 'step', id, boxes: c.boxes, marks: c.marks, say: 'Predicate Abstraction: ' + c.slot + ' binds ' + nameOf(c.v) + ' in the formula below.' };
+    }
+    if (r.kids.length !== 2 || !r.kids.every((k) => M.at[k].parts.length)) return null;
+    const rule = r.name || r.rule;
+    if (r.fn) {
+      const f = last(r.fn), slot = f.term.t === 'lam' ? 'λ' + nameOf(f.term.v) : null;
+      return { kind: 'step', id, boxes: [{ id: r.arg, c: 'a' }],
+        marks: [{ id: r.arg, part: last(r.arg).part, all: true, c: 'a' }, { id, part: '*', under: r.arg, c: 'a' }].concat(slot ? [{ id: r.fn, part: f.part, b: 1, c: 'a' }] : []),
+        say: rule + ': ' + say(M, r.arg) + (slot ? ' fills the slot ' + slot + ' of ' : ' is the argument of ') + say(M, r.fn) + '.' };
+    }
+    const cs = ['a', 'b'];
+    return { kind: 'step', id, boxes: r.kids.map((k, i) => ({ id: k, c: cs[i] })),
+      marks: r.kids.map((k, i) => ({ id: k, part: last(k).part, all: true, c: cs[i] })).concat(r.kids.map((k, i) => ({ id, part: '*', under: k, c: cs[i] }))),
+      say: rule + ': a part from ' + say(M, r.kids[0]) + ' and a part from ' + say(M, r.kids[1]) + '.',
+      key: r.kids.map((k, i) => ({ text: say(M, k), c: cs[i] })) };
+  }
+  // The link of a node: where it goes for a phrase, a trace or an index, what
+  // was done there for any other node. `step` asks for the second only.
+  function nodeLink(M, id, step) {
+    const r = M && M.at[id]; if (!r) return null;
+    if (step) return stepLink(M, id);
+    if (r.leaf) {
+      const own = r.parent && M.at[r.parent].pa && M.at[r.parent].pa.leaf === id ? r.parent : null;
+      const t = r.parts.length && r.parts[0].term, i = own ? null : traceIx(M.set, r.node) || ((t && t.t === 'sym' && t.name.match(/^x(\d+)$/)) || [])[1];
+      const P = own || (i ? binderOver(M, id, i) : null);
+      if (P) {
+        const g = M.at[P].parent, S = g && M.at[g].kids.find((k) => raisedOver(M, k) === P);
+        if (S) return phraseLink(M, S);
+        const c = boundBy(M, P);
+        return { kind: 'binding', id, boxes: c.boxes, marks: c.marks, say: 'The index ' + c.idx + ' binds ' + nameOf(c.v) + '.' };
+      }
+    }
+    return phraseLink(M, id) || stepLink(M, id);
+  }
+  // The link of a variable or a binder in a formula. `tok` is what the token
+  // says of itself: { id, part, b, v, o, text, n }, text the binder as printed
+  // and n how many variables it binds there.
+  function varLink(M, tok) {
+    const r = M && M.at[tok.id]; if (!r) return null;
+    if (tok.b) {
+      const q = !/^λ/.test(tok.text), marks = [{ id: tok.id, part: tok.part, b: tok.b, c: 'a' }];
+      // the phrase a quantifier came from, or else its word
+      const from = q && tok.o !== tok.id && M.at[tok.o] && M.at[tok.o].leaf && within(M, tok.o, tok.id) ? tok.o : null;
+      const src = from && ([from].concat(up(M, from)).find((id) => id !== tok.id && within(M, id, tok.id) && (raisedOver(M, id) || indexedOver(M, id) || quantifies(M.at[id].type))) || from);
+      return { kind: 'binding', id: tok.id, boxes: src ? [{ id: src, c: 'a' }] : [], marks,
+        say: tok.text + ' binds ' + (tok.n ? (tok.n === 1 ? 'one occurrence' : tok.n + ' occurrences') + ' of ' + tok.text.replace(/^(λ|∀|∃|ι|[A-Za-z]+ )/, '') : 'nothing') + ' here' + (src ? ', and comes from ' + say(M, src) : '') + '.' };
+    }
+    const v = tok.v, ix = v && (v.match(/^x(\d+)$/) || [])[1];
+    if (!v || !hasFree(r, v)) return null;
+    // a single letter is a variable of the book's trees and may be a constant elsewhere
+    const typed = !!(M.set && M.set.idiom && M.set.typeEnv && M.set.typeEnv[v] !== undefined && (M.set.constEnv || {})[v] === undefined);
+    if (!typed && v !== 'w0' && !/\d$/.test(v)) return null;
+    const P = ix ? binderOver(M, tok.id, ix) : null;
+    if (P) { const c = boundBy(M, P); return { kind: 'binding', id: tok.id, boxes: c.boxes, marks: c.marks, say: nameOf(v) + ' is free here, and ' + (M.at[P].parts.length ? c.slot : 'the index ' + ix) + ' binds it higher up.' }; }
+    // up to the last node it is free in, and the binder in the node over that
+    let top = tok.id; for (const p of up(M, tok.id)) { const q = M.at[p]; if (q.parts.length && !hasFree(q, v)) break; top = p; }
+    const over = M.at[top].parent, c = freeUnder(M, top, v);
+    if (over && M.at[over].parts.length) c.marks.push({ id: over, part: M.at[over].parts[0].part, bn: v, c: 'a' });
+    return { kind: 'binding', id: tok.id, boxes: c.boxes, marks: c.marks, say: nameOf(v) + (over && M.at[over].parts.length ? ' is free here, and is bound higher up.' : v === 'w0' ? ' is free: it is the world the sentence is evaluated in.' : ' is free: nothing in the tree binds it.') };
+  }
+
+  /* ---- on the page ------------------------------------------------------------ */
+  // Drawn by setting data-lk on what is there already, so that lighting a link
+  // never redraws a formula under the pointer.
+  const clear = (el) => { if (el) el.querySelectorAll('[data-lk]').forEach((x) => x.removeAttribute('data-lk')); };
+  // which tokens of one formula a mark picks; a token is { b, n, v, o }
+  function lit(M, k, toks) {
+    let bs = null;
+    if (k.b) bs = [String(k.b)];
+    if (k.bn) { const t = toks.find((x) => x.n === k.bn); bs = t ? [t.b] : []; }
+    const from = (t) => !!k.under && t.o !== null && t.o !== undefined && within(M, t.o, k.under);
+    if (k.under) bs = toks.filter((t) => t.n && from(t)).map((t) => t.b);
+    return toks.map((t) => !!k.all || (!!k.v && t.v === k.v) || from(t) || (!!bs && !!t.b && bs.indexOf(t.b) !== -1));
+  }
+  function paint(el, M, link) {
+    clear(el);
+    if (!el || !link) return 0;
+    let n = 0;
+    const put = (x, c) => { if (!x.hasAttribute('data-lk')) { x.setAttribute('data-lk', c); n++; } };
+    const boxes = {}; link.boxes.forEach((b) => { boxes[b.id] = b.c; });
+    el.querySelectorAll('[data-lkbox]').forEach((x) => { const c = boxes[x.getAttribute('data-lkbox')]; if (c) put(x, c); });
+    el.querySelectorAll('[data-fn]').forEach((x) => {
+      const id = x.getAttribute('data-fn'), part = x.getAttribute('data-part');
+      for (const k of link.marks) {
+        if (k.id !== id || (k.part !== '*' && k.part !== part)) continue;
+        const toks = Array.from(x.querySelectorAll('.lk'));
+        lit(M, k, toks.map((t) => ({ b: t.getAttribute('data-b'), n: t.getAttribute('data-n'), v: t.getAttribute('data-v'), o: t.getAttribute('data-o') })))
+          .forEach((yes, i) => { if (yes) put(toks[i], k.c); });
+      }
+    });
+    return n;
+  }
+  // the token of a formula at a point: the one under it, or for a finger the
+  // nearest variable or binder within reach
+  function tokenNear(formula, x, y, reach, which) {
+    let best = null, d0 = reach;
+    formula.querySelectorAll(which || '.lk[data-b], .lk[data-v]').forEach((t) => {
+      for (const r of t.getClientRects()) {
+        const d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+        if (d < d0) { d0 = d; best = t; }
+      }
+    });
+    return best;
+  }
+  // what a token says of itself, for varLink
+  function readToken(t) {
+    const f = t.closest('[data-fn]'), b = t.getAttribute('data-b'), scope = f || t.closest('.lx');
+    const same = b ? Array.from(scope.querySelectorAll('.lk[data-b="' + b + '"]')) : [];
+    return { id: f && f.getAttribute('data-fn'), part: f && f.getAttribute('data-part'), b: b ? Number(b) : 0, v: t.getAttribute('data-v'),
+      o: same.length ? same[0].getAttribute('data-o') : t.getAttribute('data-o'), text: same.length ? same[0].textContent.replace(/[.:]\s*$/, '').trim() : '', n: Math.max(0, same.length - 1) };
+  }
+
+  const LINKS_API = { model, termAt, nodeLink, varLink, lit, paint, clear, tokenNear, readToken, align, mark, within };
+  if (typeof window !== 'undefined') window.ComposeLinks = LINKS_API;
+  if (typeof module !== 'undefined' && module.exports) module.exports = LINKS_API;
+})();
+
+</script>
+<script>
+/* ===========================================================================
    COMPOSE — the worksheet editor's model (S110)
 
    Everything the editor knows about a worksheet that is not a view: how a file
@@ -9866,6 +10335,41 @@ function save(key, val) {
   } catch (e) {
   }
 }
+const linksOff = () => document.documentElement.getAttribute("data-links") === "off";
+(function pointAtBinders() {
+  if (typeof document === "undefined") return;
+  let lit = [], touch = false;
+  const off = () => {
+    lit.forEach((x) => x.removeAttribute("data-lk"));
+    lit = [];
+  };
+  const light = (t) => {
+    off();
+    const at = t && !linksOff() && !t.closest("[data-fn]") && t.closest(".lx");
+    if (!at) return;
+    lit = Array.from(at.querySelectorAll('.lk[data-b="' + t.getAttribute("data-b") + '"]'));
+    lit.forEach((x) => x.setAttribute("data-lk", "a"));
+  };
+  const el = (e) => e.target && e.target.closest ? e.target : null;
+  document.addEventListener("pointerdown", (e) => {
+    touch = e.pointerType === "touch";
+    if (!touch) off();
+  }, true);
+  document.addEventListener("pointerover", (e) => {
+    if (e.pointerType === "touch" || !el(e)) return;
+    const t = e.buttons ? null : e.target.closest(".lk[data-b]");
+    if (t || lit.length) light(t);
+  });
+  document.addEventListener("click", (e) => {
+    if (!touch || !el(e)) return;
+    const f = e.target.closest(".lx");
+    if (f && !f.closest('[data-fn], button, a, [role="button"]') && !e.target.closest("button")) {
+      light(window.ComposeLinks.tokenNear(f, e.clientX, e.clientY, 26, ".lk[data-b]"));
+      return;
+    }
+    if (lit.length) off();
+  });
+})();
 function Notation({ ast, src, type, className, syntax, mode }) {
   const node = React.useMemo(() => {
     if (ast) return ast;
@@ -9883,7 +10387,7 @@ function Notation({ ast, src, type, className, syntax, mode }) {
     return null;
   }, [ast, src, syntax]);
   const html = React.useMemo(
-    () => node ? mode ? E.withNotation(mode, () => E.toHTML(node)) : E.toHTML(node) : '<span class="lx-const">' + (src || "") + "</span>",
+    () => node ? E.toLinkedHTML(node, mode) : '<span class="lx-const">' + (src || "") + "</span>",
     [node, src, mode]
   );
   const spoken = React.useMemo(() => {
@@ -10378,11 +10882,12 @@ function FocusStage({
   }
   const word = (d) => d.trace ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("i", null, "t"), /* @__PURE__ */ React.createElement("sub", null, d.trace)) : d.index ? d.index : /* @__PURE__ */ React.createElement(Notation, { src: d.label });
   const chip = (d) => {
+    const shown = d.linked || { part: void 0, term: d.m && d.m.term };
     if (d.index) return null;
     if (d.stuck) return /* @__PURE__ */ React.createElement("span", { className: "node-nocompose", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("span", { className: "nc-x" }, "\u2715"), /* @__PURE__ */ React.createElement("span", { className: "nc-text" }, "This does not compose"));
     if (d.altLeaf && !d.m) return /* @__PURE__ */ React.createElement("span", { className: "node-meaning pending is-ready" }, d.toWrite ? "write its entry" : "choose an entry");
     if (d.m && (!d.leaf || showLeaves)) {
-      return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "node-meaning" }, /* @__PURE__ */ React.createElement(Notation, { ast: d.m.term })), /* @__PURE__ */ React.createElement("span", { className: "node-type-badge" }, /* @__PURE__ */ React.createElement(TypeBadge, { type: d.m.type })));
+      return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "node-meaning", "data-fn": d.node.id, "data-part": shown.part }, /* @__PURE__ */ React.createElement(Notation, { ast: shown.term })), /* @__PURE__ */ React.createElement("span", { className: "node-type-badge" }, /* @__PURE__ */ React.createElement(TypeBadge, { type: d.m.type })));
     }
     if (!d.leaf && !d.m) return /* @__PURE__ */ React.createElement("span", { className: "node-meaning pending" + (d.status === "ready" ? " is-ready" : "") }, d.status === "ready" ? "ready" : "awaiting children");
     return null;
@@ -10402,12 +10907,13 @@ function FocusStage({
   const ghost = (g, extraClass) => {
     const face = g.leaf ? g.trace ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("i", null, "t"), /* @__PURE__ */ React.createElement("sub", null, g.trace)) : g.index || g.label : g.label;
     const cls = "ft-ghost ftg-" + g.status + (g.leaf ? " ftg-leaf" : "") + (extraClass ? " " + extraClass : "");
-    if (g.leaf) return /* @__PURE__ */ React.createElement("span", { key: g.id, className: cls, "aria-hidden": "true" }, face);
+    if (g.leaf) return /* @__PURE__ */ React.createElement("span", { key: g.id, "data-lkbox": g.id, className: cls, "aria-hidden": "true" }, face);
     return /* @__PURE__ */ React.createElement(
       "button",
       {
         key: g.id,
         type: "button",
+        "data-lkbox": g.id,
         className: cls,
         onClick: () => onGo(g.id),
         "aria-label": "Go to " + g.label + (g.span ? ", " + g.span : "") + (g.status === "ready" ? ", ready" : g.status === "done" ? ", composed" : "")
@@ -10468,15 +10974,15 @@ function FocusStage({
       },
       /* @__PURE__ */ React.createElement("p", { className: "sr-only", "aria-live": "polite" }, location),
       up,
-      /* @__PURE__ */ React.createElement("div", { className: "ft-focus" + (mother ? " has-up" : ""), role: "group", "aria-label": self.a11y }, /* @__PURE__ */ React.createElement("div", { className: "node-box-wrap" }, /* @__PURE__ */ React.createElement("div", { className: boxClass(self, "ft-focus-box") }, boxInner(self))), chip(self)),
+      /* @__PURE__ */ React.createElement("div", { className: "ft-focus" + (mother ? " has-up" : ""), role: "group", "aria-label": self.a11y }, /* @__PURE__ */ React.createElement("div", { className: "node-box-wrap" }, /* @__PURE__ */ React.createElement("div", { className: boxClass(self, "ft-focus-box"), "data-lkbox": n.id }, boxInner(self))), chip(self)),
       kids.length > 0 && /* @__PURE__ */ React.createElement("svg", { className: "ft-fan", viewBox: "0 0 100 30", preserveAspectRatio: "none", "aria-hidden": "true", focusable: "false" }, kids.map((d, i) => /* @__PURE__ */ React.createElement("line", { key: d.node.id, x1: "50", y1: "0", x2: (i + 0.5) * 100 / kids.length, y2: "30" }))),
       /* @__PURE__ */ React.createElement("div", { className: "ft-kids", style: { gridTemplateColumns: "repeat(" + Math.max(kids.length, 1) + ", minmax(0, 1fr))" } }, kids.map((d) => {
         const grand = (d.kids || []).filter((g) => !g.marker);
         let box;
-        if (!d.leaf) box = /* @__PURE__ */ React.createElement("button", { type: "button", className: boxClass(d), onClick: () => onGo(d.node.id), "aria-label": "Go to " + d.a11y }, boxInner(d));
-        else if (d.altLeaf) box = /* @__PURE__ */ React.createElement("button", { type: "button", className: boxClass(d), onClick: () => onShift(d.node), "aria-label": d.a11y }, boxInner(d));
-        else if (d.shiftable || d.m && d.m.shifted) box = /* @__PURE__ */ React.createElement("button", { type: "button", className: boxClass(d), onClick: () => onShift(d.node), "aria-label": d.a11y + (d.shiftable ? ". Choose a type-shift" : ". Undo the type-shift") }, boxInner(d), d.shiftable && /* @__PURE__ */ React.createElement("span", { className: "shift-dot", "aria-hidden": "true" }, "\u21C5"));
-        else box = /* @__PURE__ */ React.createElement("div", { className: boxClass(d), role: "group", "aria-label": d.a11y }, boxInner(d));
+        if (!d.leaf) box = /* @__PURE__ */ React.createElement("button", { type: "button", "data-lkbox": d.node.id, className: boxClass(d), onClick: () => onGo(d.node.id), "aria-label": "Go to " + d.a11y }, boxInner(d));
+        else if (d.altLeaf) box = /* @__PURE__ */ React.createElement("button", { type: "button", "data-lkbox": d.node.id, className: boxClass(d), onClick: () => onShift(d.node), "aria-label": d.a11y }, boxInner(d));
+        else if (d.shiftable || d.m && d.m.shifted) box = /* @__PURE__ */ React.createElement("button", { type: "button", "data-lkbox": d.node.id, className: boxClass(d), onClick: () => onShift(d.node), "aria-label": d.a11y + (d.shiftable ? ". Choose a type-shift" : ". Undo the type-shift") }, boxInner(d), d.shiftable && /* @__PURE__ */ React.createElement("span", { className: "shift-dot", "aria-hidden": "true" }, "\u21C5"));
+        else box = /* @__PURE__ */ React.createElement("div", { "data-lkbox": d.node.id, className: boxClass(d), role: "group", "aria-label": d.a11y }, boxInner(d));
         return /* @__PURE__ */ React.createElement("div", { key: d.node.id, className: "ft-col" + (d.leaf ? " node-leaf" : "") }, /* @__PURE__ */ React.createElement("div", { className: "node-box-wrap" }, box), chip(d), grand.length > 0 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("svg", { className: "ft-fan ft-fan-ghost", viewBox: "0 0 100 22", preserveAspectRatio: "none", "aria-hidden": "true", focusable: "false" }, grand.map((g, i) => /* @__PURE__ */ React.createElement("line", { key: g.id, x1: "50", y1: "0", x2: (i + 0.5) * 100 / grand.length, y2: "22" }))), /* @__PURE__ */ React.createElement("div", { className: "ft-grand", style: { gridTemplateColumns: "repeat(" + grand.length + ", minmax(0, 1fr))" } }, grand.map((g) => /* @__PURE__ */ React.createElement("span", { key: g.id, className: "ft-grand-cell" }, ghost(g))))));
       }))
     )
@@ -10916,7 +11422,7 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax, free }) {
     const M = models && models[src];
     if (!M) return null;
     const tok = (t, i) => {
-      const on = inside(sel, src, i);
+      const on = inside(sel, src, i), bd = M.bound && M.bound[i];
       return /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -10925,7 +11431,8 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax, free }) {
           ref: (el) => {
             tokRefs.current[src + ":" + i] = el;
           },
-          className: "pc-tok" + (on ? " pc-sel" : "") + (on && i === sel.a ? " pc-first" : "") + (on && i === sel.b ? " pc-last" : ""),
+          "data-b": bd ? bd.b : void 0,
+          className: "pc-tok" + (bd ? " lk" : "") + (on ? " pc-sel" : "") + (on && i === sel.a ? " pc-first" : "") + (on && i === sel.b ? " pc-last" : ""),
           tabIndex: isStop(src, i) ? 0 : -1,
           "aria-label": T.speak(t.text),
           "aria-pressed": on,
@@ -11099,6 +11606,152 @@ function leafToken(word, set) {
   if (/^\d+$/.test(word)) return { index: word };
   return { word };
 }
+function sayIn(line, stage, link) {
+  line.hidden = !link;
+  line.textContent = "";
+  if (!link) return;
+  let at = 0;
+  for (const k of link.key || []) {
+    const i = link.say.indexOf(k.text, at);
+    if (i === -1) continue;
+    line.append(link.say.slice(at, i));
+    const w = document.createElement("span");
+    w.className = "lk";
+    w.setAttribute("data-lk", k.c);
+    w.textContent = k.text;
+    line.append(w);
+    at = i + k.text.length;
+  }
+  line.append(link.say.slice(at));
+  const room = stage && stage.querySelector(".canvas, .ft-tree"), foot = line.parentNode;
+  if (!room) return;
+  const map = stage.querySelector(".ft-mapbar");
+  const top = map ? map.getBoundingClientRect().bottom - line.offsetHeight - 14 : room.getBoundingClientRect().top;
+  const lit = Array.from(room.querySelectorAll("[data-lk]")).map((x) => x.getBoundingClientRect());
+  let best = null;
+  for (const [side, high] of [["left", false], ["right", false], ["left", true]]) {
+    line.style.left = side === "left" ? "" : "auto";
+    line.style.right = side === "left" ? "" : "18px";
+    line.style.bottom = high ? Math.round(foot.getBoundingClientRect().top - top - line.offsetHeight - 10) + "px" : "";
+    const n = line.getBoundingClientRect(), hit = lit.filter((r) => r.left < n.right && r.right > n.left && r.top < n.bottom + 4 && r.bottom > n.top - 4).length;
+    if (!best || hit < best.hit) best = { hit, css: line.style.cssText };
+    if (!hit) break;
+  }
+  line.style.cssText = best.css;
+}
+function useLinks({ model, busy, stage, note, announce }) {
+  const L = window.ComposeLinks;
+  const now = useRef(null);
+  const latest = useRef({});
+  latest.current = { model, busy, announce };
+  const draw = () => {
+    const el = stage.current, M = latest.current.model;
+    let link = null;
+    if (now.current && M && !latest.current.busy) {
+      try {
+        link = now.current.tok ? L.varLink(M, now.current.tok) : L.nodeLink(M, now.current.node, now.current.step);
+      } catch (e) {
+        link = null;
+      }
+    }
+    if (!link) now.current = null;
+    if (el) L.paint(el, M, link);
+    if (note.current) sayIn(note.current, el, link);
+    return link;
+  };
+  const set = (spec) => {
+    if (!spec && !now.current) return null;
+    now.current = spec;
+    return draw();
+  };
+  useEffect(() => {
+    if (now.current) draw();
+  });
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    let touch = false;
+    const same = (a, b) => !!a && !!b && a.by === b.by && a.node === b.node && !a.step === !b.step && JSON.stringify(a.tok) === JSON.stringify(b.tok);
+    const at = (t, by) => {
+      if (!t || !t.closest || !latest.current.model) return null;
+      const v = t.closest(".lk[data-b], .lk[data-v]");
+      if (v && v.closest("[data-fn]")) return { by, tok: L.readToken(v) };
+      const box = t.closest("[data-lkbox]");
+      return box ? { by, node: box.getAttribute("data-lkbox"), step: !!t.closest(".node-rule-tag") } : null;
+    };
+    const over = (e) => {
+      if (e.pointerType === "touch") return;
+      const s = e.buttons ? null : at(e.target, "hover");
+      if (!s && now.current && now.current.by === "key") return;
+      if (!same(s, now.current)) set(s);
+    };
+    const leave = (e) => {
+      if (e.pointerType !== "touch" && now.current && now.current.by === "hover") set(null);
+    };
+    const down = (e) => {
+      touch = e.pointerType === "touch";
+      if (now.current && now.current.by === "tap" && !el.contains(e.target)) set(null);
+    };
+    const click = (e) => {
+      if (!touch) return;
+      const f = e.target.closest && e.target.closest("[data-fn]"), node = e.target.closest && e.target.closest("[data-lkbox], button");
+      const v = f ? L.tokenNear(f, e.clientX, e.clientY, 26) : node ? null : L.tokenNear(el, e.clientX, e.clientY, 14, "[data-fn] .lk[data-b], [data-fn] .lk[data-v]");
+      const goes = e.target.closest && e.target.closest(".ft-tree button, .phone-stage .tree-wrap:not(.ft-tree) [data-lkbox]");
+      set(v ? { by: "tap", tok: L.readToken(v) } : goes ? null : at(e.target, "tap"));
+    };
+    const focus = (e) => {
+      let seen = false;
+      try {
+        seen = e.target.matches("[data-lkbox]") && e.target.matches(":focus-visible");
+      } catch (x) {
+        seen = false;
+      }
+      if (seen && !touch) set(at(e.target, "key"));
+    };
+    const blur = () => {
+      if (now.current && now.current.by === "key") set(null);
+    };
+    el.addEventListener("pointerover", over);
+    el.addEventListener("pointerleave", leave);
+    el.addEventListener("click", click);
+    el.addEventListener("focusin", focus);
+    el.addEventListener("focusout", blur);
+    document.addEventListener("pointerdown", down, true);
+    return () => {
+      el.removeEventListener("pointerover", over);
+      el.removeEventListener("pointerleave", leave);
+      el.removeEventListener("click", click);
+      el.removeEventListener("focusin", focus);
+      el.removeEventListener("focusout", blur);
+      document.removeEventListener("pointerdown", down, true);
+    };
+  }, []);
+  const step = (id) => {
+    const el = stage.current;
+    if (!el || !latest.current.model) return false;
+    const seen = /* @__PURE__ */ new Set(), toks = [];
+    el.querySelectorAll("[data-fn]").forEach((f) => {
+      if (f.getAttribute("data-fn") !== id) return;
+      f.querySelectorAll(".lk[data-n], .lk[data-v]").forEach((t) => {
+        const k = f.getAttribute("data-part") + (t.getAttribute("data-n") ? "b" + t.getAttribute("data-b") : "v" + t.getAttribute("data-v"));
+        if (!seen.has(k)) {
+          seen.add(k);
+          toks.push(L.readToken(t));
+        }
+      });
+    });
+    const was = now.current && now.current.tok ? toks.findIndex((t) => JSON.stringify(t) === JSON.stringify(now.current.tok)) : -1;
+    for (let k = 1; k <= toks.length; k++) {
+      const link = set({ by: "key", tok: toks[(was + k + toks.length) % toks.length] });
+      if (link) {
+        latest.current.announce(link.say);
+        return true;
+      }
+    }
+    return false;
+  };
+  return { step };
+}
 function entryRefusal(res, entry, set) {
   const F = window.LCFormat, word = String(entry.words[0]).replace(/_/g, " ");
   const list = (xs) => xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1];
@@ -11264,7 +11917,7 @@ function readingVerdict(problem, set, found, v, way, base) {
   if (v.kind === "route") return { tone: "warn", title: "This is " + name + ".", text: way.route === "mixed" ? "It uses raising and type shifting together, so it fills neither line." : "It uses neither raising nor type shifting, so it fills neither line.", next: "Try another way" };
   return { tone: "bad", title: "This is none of the readings.", text: "The derivation is complete, and its meaning is not one this exercise asks for.", next: "Try another way" };
 }
-function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles, viewSwitches, onExportPng, exporting, wheelZoom, entries }) {
+function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles, viewSwitches, onExportPng, exporting, wheelZoom, entries, links }) {
   const anyTargets = problem.targetsMode === "any" && !!(problem.targets && problem.targets.length);
   const Rd = window.ComposeReadings;
   const hasReadings = Rd.has(problem);
@@ -11672,6 +12325,17 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     }
     return null;
   }, [effectiveMeanings, solution, entries && entries.written]);
+  const linkModel = React.useMemo(() => {
+    if (links === false) return null;
+    try {
+      return window.ComposeLinks.model(set, root, getMeaning);
+    } catch (e) {
+      return null;
+    }
+  }, [links, set, root, getMeaning]);
+  const linkedTerm = (id, part, term) => linkModel && window.ComposeLinks.termAt(linkModel, id, part) || term;
+  const stageRef = useRef(null), linkNoteRef = useRef(null);
+  const linkKeys = useLinks({ model: linkModel, busy: !!(qrDrag || qrPick), stage: stageRef, note: linkNoteRef, announce: setLive });
   const indexOfChild = (c) => D.treeIndexOf ? D.treeIndexOf(set, c) : c.word && /^\d+$/.test(c.word) ? c.word : null;
   const isVacuousLeaf = (c) => !!(D.isVacuous && D.isVacuous(set, c));
   const isPA = useCallback((node) => {
@@ -11925,6 +12589,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       setChosen(null);
     }
   }, [focusMode, focusNode && focusNode.id, focusStatus, !selected]);
+  function focusLinked(n) {
+    const r = linkModel && linkModel.at[n.id];
+    return r && r.parts.length ? r.parts[r.parts.length - 1] : null;
+  }
   function focusInfo(n) {
     const leaf = !n.children || !n.children.length;
     const tok = leafToken(n.word || "", set);
@@ -11936,6 +12604,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       leaf,
       m,
       shiftable,
+      linked: m ? focusLinked(n) : null,
       // S91: a word with several entries waits for a choice; a node that
       // does not compose shows the red X here too
       altLeaf: leaf && needsEntry(n),
@@ -12034,7 +12703,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     if (e.key === "n" || e.key === "N") {
       e.preventDefault();
       stepReady(e.shiftKey ? -1 : 1);
-    } else if (e.key === "u" || e.key === "U") {
+    } else if ((e.key === "b" || e.key === "B") && linkKeys.step(focusNode.id)) e.preventDefault();
+    else if (e.key === "u" || e.key === "U") {
       const p = treeNav.parent[focusNode.id];
       if (p) {
         e.preventDefault();
@@ -12767,7 +13437,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const toWriteCount = new Set(layout.nodes.filter(({ node }) => !getMeaning(node) && writeEntryOf(node)).map(({ node }) => window.LCFormat.entryKey(writeEntryOf(node)))).size;
   const sentence = problem.gloss || treeGloss(root);
   const allFound = !!store && Rd.count(problem, store.found) === Rd.total(problem);
-  return /* @__PURE__ */ React.createElement("div", { className: "stage" + (phone ? " phone-stage" : "") + (focusMode ? " focus-mode" : "") + (stuckNode ? " stage-no-compose" : "") }, /* @__PURE__ */ React.createElement("div", { className: "prob-head" }, /* @__PURE__ */ React.createElement("div", { className: "prob-eyebrow" + (mismatchNote ? " eb-mismatch" : "") }, /* @__PURE__ */ React.createElement("span", null, mismatchNote ? "Type mismatch" : "Derivation")), /* @__PURE__ */ React.createElement("div", { className: "prob-head-row" + (focusMode && shortScreen ? " ph-folded" : "") }, /* @__PURE__ */ React.createElement("h2", { className: "prob-title" }, sentence ? /* @__PURE__ */ React.createElement(React.Fragment, null, '"', sentence, '"') : /* @__PURE__ */ React.createElement("span", { className: "q" }, "Compute the meaning")), (() => {
+  return /* @__PURE__ */ React.createElement("div", { ref: stageRef, className: "stage" + (phone ? " phone-stage" : "") + (focusMode ? " focus-mode" : "") + (stuckNode ? " stage-no-compose" : "") }, /* @__PURE__ */ React.createElement("div", { className: "prob-head" }, /* @__PURE__ */ React.createElement("div", { className: "prob-eyebrow" + (mismatchNote ? " eb-mismatch" : "") }, /* @__PURE__ */ React.createElement("span", null, mismatchNote ? "Type mismatch" : "Derivation")), /* @__PURE__ */ React.createElement("div", { className: "prob-head-row" + (focusMode && shortScreen ? " ph-folded" : "") }, /* @__PURE__ */ React.createElement("h2", { className: "prob-title" }, sentence ? /* @__PURE__ */ React.createElement(React.Fragment, null, '"', sentence, '"') : /* @__PURE__ */ React.createElement("span", { className: "q" }, "Compute the meaning")), (() => {
     const headActions = /* @__PURE__ */ React.createElement(React.Fragment, null, problem.targets && problem.targets.length >= 1 && !LC_ASSESSMENT && (teacherMode || !(hasReadings && problem.targetsShown === "count")) && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost tc-toggle" + (showTC ? " on" : ""), title: showTC ? "Hide target truth conditions" : "Show target truth conditions", onClick: () => setShowTC((v) => !v) }, icoL("eye"), "Truth conditions"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost reset-deriv-btn", title: store && store.found.length ? allFound ? "Reset this derivation and the readings found" : "Reset this derivation. The readings found stay." : "Reset this derivation", onClick: () => {
       setSingleFb(null);
       setShowing(null);
@@ -12959,7 +13629,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             className: "tree-node" + (dim ? " node-locked" : ""),
             style: { left: px, top: py + extraY, opacity: isCollapsed ? 0.16 : 1, pointerEvents: isCollapsed ? "none" : void 0, transition: qrDrag ? void 0 : "opacity 0.35s" }
           },
-          m && m.shifted && m.baseMeaning && !leaf && extraY > 0 && /* @__PURE__ */ React.createElement("div", { className: "shift-above-box", style: { position: "absolute", bottom: "100%", left: "50%", transform: "translateX(-50%)", marginBottom: 4 } }, (m.shiftChain && m.shiftChain.length > 1 ? [...m.shiftChain].reverse() : [{ term: m.term, type: m.type, rule: m.rule }]).map((step, si) => /* @__PURE__ */ React.createElement(React.Fragment, { key: si }, /* @__PURE__ */ React.createElement("span", { className: "node-meaning shift-top" }, /* @__PURE__ */ React.createElement(Notation, { ast: step.term })), /* @__PURE__ */ React.createElement("span", { className: "node-type-badge shift-top-type" }, /* @__PURE__ */ React.createElement(TypeBadge, { type: step.type })), /* @__PURE__ */ React.createElement("div", { className: "shift-uparrow" }, "\u21D1", /* @__PURE__ */ React.createElement("span", { className: "shift-op-name" }, step.rule))))),
+          m && m.shifted && m.baseMeaning && !leaf && extraY > 0 && /* @__PURE__ */ React.createElement("div", { className: "shift-above-box", style: { position: "absolute", bottom: "100%", left: "50%", transform: "translateX(-50%)", marginBottom: 4 } }, (m.shiftChain && m.shiftChain.length > 1 ? [...m.shiftChain].reverse() : [{ term: m.term, type: m.type, rule: m.rule }]).map((step, si) => /* @__PURE__ */ React.createElement(React.Fragment, { key: si }, /* @__PURE__ */ React.createElement("span", { className: "node-meaning shift-top", "data-fn": node.id, "data-part": "s" + ((m.shiftChain ? m.shiftChain.length : 1) - 1 - si) }, /* @__PURE__ */ React.createElement(Notation, { ast: linkedTerm(node.id, "s" + ((m.shiftChain ? m.shiftChain.length : 1) - 1 - si), step.term) })), /* @__PURE__ */ React.createElement("span", { className: "node-type-badge shift-top-type" }, /* @__PURE__ */ React.createElement(TypeBadge, { type: step.type })), /* @__PURE__ */ React.createElement("div", { className: "shift-uparrow" }, "\u21D1", /* @__PURE__ */ React.createElement("span", { className: "shift-op-name" }, step.rule))))),
           /* @__PURE__ */ React.createElement("div", { className: "node-box-wrap" }, qrCand && /* @__PURE__ */ React.createElement("span", { className: "qr-cand-slot", "aria-hidden": "true" }, qrMovedLabel), /* @__PURE__ */ React.createElement(
             "div",
             {
@@ -12968,6 +13638,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
               "aria-disabled": clickable ? void 0 : "true",
               tabIndex: !isCollapsed && node.id === rovingFocusId ? 0 : -1,
               "data-nodeid": node.id,
+              "data-lkbox": node.id,
               onFocus: () => {
                 if (rovingId !== node.id) setRovingId(node.id);
               },
@@ -12996,6 +13667,11 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                   pickNode(node);
                   return;
                 }
+                if ((e.key === "b" || e.key === "B") && !e.ctrlKey && !e.metaKey && !e.altKey && linkKeys.step(node.id)) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  return;
+                }
                 if ((e.key === "r" || e.key === "R") && !e.ctrlKey && !e.metaKey && !e.altKey && isRaisable(node)) {
                   e.preventDefault();
                   e.stopPropagation();
@@ -13015,7 +13691,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                 }
               }
             },
-            m && !m.shifted && !leaf && m.rule && m.rule !== "lex" && /* @__PURE__ */ React.createElement("span", { className: "node-rule-tag" }, m.rule),
+            m && !m.shifted && !leaf && m.rule && m.rule !== "lex" && /* @__PURE__ */ React.createElement("span", { className: "node-rule-tag" + (isRaisable(node) && !(shiftable && !sel) ? " tag-left" : "") }, m.rule),
             shiftable && !sel && /* @__PURE__ */ React.createElement("span", { className: "shift-dot", title: "Type-shiftable" }, "\u21C5"),
             leaf ? tok.pronoun ? /* @__PURE__ */ React.createElement("span", { className: "node-word" }, tok.pronoun, /* @__PURE__ */ React.createElement("sub", null, tok.trace)) : tok.trace ? /* @__PURE__ */ React.createElement("span", { className: "node-word" }, /* @__PURE__ */ React.createElement("i", null, "t"), /* @__PURE__ */ React.createElement("sub", null, tok.trace)) : isIndex ? /* @__PURE__ */ React.createElement("span", { className: `node-word node-index${node.id.startsWith("qridx-") ? " qr-index" : ""}` }, tok.relative ? /* @__PURE__ */ React.createElement(React.Fragment, null, tok.relative, /* @__PURE__ */ React.createElement("sub", null, tok.index)) : tok.index) : tok.vacuous ? /* @__PURE__ */ React.createElement("span", { className: "node-word node-vacuous" }, node.word) : /* @__PURE__ */ React.createElement("span", { className: "node-word" }, /* @__PURE__ */ React.createElement(Notation, { src: node.word })) : qrDrag && qrDrag.nodeId === node.id && !inPreview ? /* @__PURE__ */ React.createElement("span", { className: "node-label qr-trace-preview" }, "t", /* @__PURE__ */ React.createElement("sub", null, qrDrag.bindIdx != null ? qrDrag.bindIdx : (root.__qrIndex || 0) + 1)) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "node-label" }, node.label || "\u2022"), allow.showSpans && !m && /* @__PURE__ */ React.createElement("span", { className: "node-span-label" }, spanOf(node, 4)))
           ), isRaisable(node) && !qrDrag && /* @__PURE__ */ React.createElement(
@@ -13035,9 +13711,9 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             if (isIndex) return null;
             if (m && (!leaf || showLeaves !== false)) {
               if (m.shifted && m.baseMeaning) {
-                return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "node-meaning shift-base" }, /* @__PURE__ */ React.createElement(Notation, { ast: m.baseMeaning.term })), /* @__PURE__ */ React.createElement("span", { className: "node-type-badge node-type-base" }, /* @__PURE__ */ React.createElement(TypeBadge, { type: m.baseMeaning.type })));
+                return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "node-meaning shift-base", "data-fn": node.id, "data-part": "b" }, /* @__PURE__ */ React.createElement(Notation, { ast: linkedTerm(node.id, "b", m.baseMeaning.term) })), /* @__PURE__ */ React.createElement("span", { className: "node-type-badge node-type-base" }, /* @__PURE__ */ React.createElement(TypeBadge, { type: m.baseMeaning.type })));
               }
-              return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "node-meaning" }, /* @__PURE__ */ React.createElement(Notation, { ast: m.term })), /* @__PURE__ */ React.createElement("span", { className: "node-type-badge" }, /* @__PURE__ */ React.createElement(TypeBadge, { type: m.type })));
+              return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "node-meaning", "data-fn": node.id, "data-part": "m" }, /* @__PURE__ */ React.createElement(Notation, { ast: linkedTerm(node.id, "m", m.term) })), /* @__PURE__ */ React.createElement("span", { className: "node-type-badge" }, /* @__PURE__ */ React.createElement(TypeBadge, { type: m.type })));
             }
             if (reopened || inPreview && !m) return null;
             if (stuck) return /* @__PURE__ */ React.createElement("span", { className: "node-nocompose", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("span", { className: "nc-x" }, "\u2715"), /* @__PURE__ */ React.createElement("span", { className: "nc-text" }, "This does not compose"));
@@ -13048,7 +13724,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         );
       })));
     })()
-  )), /* @__PURE__ */ React.createElement(
+  )), /* @__PURE__ */ React.createElement("div", { className: "link-note-at" }, /* @__PURE__ */ React.createElement("div", { className: "link-note", ref: linkNoteRef, "aria-hidden": "true", hidden: true })), /* @__PURE__ */ React.createElement(
     "div",
     {
       className: "dock",
@@ -17604,6 +18280,7 @@ function App() {
     }
   }
   const [highlightReady, setHighlightReady] = useState(() => load("lc2-highlight-ready", true));
+  const [showLinks, setShowLinks] = useState(() => load("lc2-links", true));
   const [autoCompose, setAutoCompose] = useState(() => load("lc2-auto-compose", false));
   const [exporting, setExporting] = useState(false);
   const [editorInit, setEditorInit] = useState(null);
@@ -17695,6 +18372,10 @@ function App() {
   useEffect(() => {
     save("lc2-highlight-ready", highlightReady);
   }, [highlightReady]);
+  useEffect(() => {
+    document.documentElement.setAttribute("data-links", showLinks ? "on" : "off");
+    save("lc2-links", showLinks);
+  }, [showLinks]);
   useEffect(() => {
     save("lc2-auto-compose", autoCompose);
   }, [autoCompose]);
@@ -18762,6 +19443,7 @@ function App() {
           phone: isMobile,
           answerTiles,
           onToggleAnswerTiles: toggleAnswerTiles,
+          links: showLinks,
           viewSwitches: viewSwitches(),
           onExportPng: exportDerivation,
           exporting,
@@ -19590,6 +20272,7 @@ function App() {
   function viewSwitches() {
     const out = [
       { id: "hl", label: "Highlight nodes ready to compose", on: highlightReady, toggle: () => setHighlightReady((v) => !v) },
+      { id: "links", label: isMobile ? "Light up linked parts on a tap" : "Light up linked parts on hover", on: showLinks, toggle: () => setShowLinks((v) => !v) },
       { id: "nn", label: "Auto-resolve non-branching", on: autoNN, toggle: () => setAutoNN((v) => !v) },
       { id: "tiles", label: "Answer tiles", on: answerTiles, toggle: toggleAnswerTiles }
     ];

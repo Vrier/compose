@@ -344,12 +344,14 @@ function FocusStage({ self, mother, daughters, layout, statusOf, routeIds, onGo,
 
   const word = (d) => (d.trace ? <><i>t</i><sub>{d.trace}</sub></> : d.index ? d.index : <Notation src={d.label} />);
   const chip = (d) => {
+    // S114: the formula with the marks the links read (useLinks in views.jsx)
+    const shown = d.linked || { part: undefined, term: d.m && d.m.term };
     if (d.index) return null;
     // S91: the red X where no rule, shift or raising composes the node
     if (d.stuck) return <span className="node-nocompose" aria-hidden="true"><span className="nc-x">✕</span><span className="nc-text">This does not compose</span></span>;
     if (d.altLeaf && !d.m) return <span className="node-meaning pending is-ready">{d.toWrite ? 'write its entry' : 'choose an entry'}</span>;
     if (d.m && (!d.leaf || showLeaves)) {
-      return <><span className="node-meaning"><Notation ast={d.m.term} /></span>
+      return <><span className="node-meaning" data-fn={d.node.id} data-part={shown.part}><Notation ast={shown.term} /></span>
         <span className="node-type-badge"><TypeBadge type={d.m.type} /></span></>;
     }
     if (!d.leaf && !d.m) return <span className={'node-meaning pending' + (d.status === 'ready' ? ' is-ready' : '')}>{d.status === 'ready' ? 'ready' : 'awaiting children'}</span>;
@@ -378,9 +380,9 @@ function FocusStage({ self, mother, daughters, layout, statusOf, routeIds, onGo,
   const ghost = (g, extraClass) => {
     const face = g.leaf ? (g.trace ? <><i>t</i><sub>{g.trace}</sub></> : (g.index || g.label)) : g.label;
     const cls = 'ft-ghost ftg-' + g.status + (g.leaf ? ' ftg-leaf' : '') + (extraClass ? ' ' + extraClass : '');
-    if (g.leaf) return <span key={g.id} className={cls} aria-hidden="true">{face}</span>;
+    if (g.leaf) return <span key={g.id} data-lkbox={g.id} className={cls} aria-hidden="true">{face}</span>;
     return (
-      <button key={g.id} type="button" className={cls} onClick={() => onGo(g.id)}
+      <button key={g.id} type="button" data-lkbox={g.id} className={cls} onClick={() => onGo(g.id)}
         aria-label={'Go to ' + g.label + (g.span ? ', ' + g.span : '') + (g.status === 'ready' ? ', ready' : g.status === 'done' ? ', composed' : '')}>
         {face}
       </button>
@@ -427,7 +429,7 @@ function FocusStage({ self, mother, daughters, layout, statusOf, routeIds, onGo,
         <p className="sr-only" aria-live="polite">{location}</p>
         {up}
         <div className={'ft-focus' + (mother ? ' has-up' : '')} role="group" aria-label={self.a11y}>
-          <div className="node-box-wrap"><div className={boxClass(self, 'ft-focus-box')}>{boxInner(self)}</div></div>
+          <div className="node-box-wrap"><div className={boxClass(self, 'ft-focus-box')} data-lkbox={n.id}>{boxInner(self)}</div></div>
           {chip(self)}
         </div>
         {kids.length > 0 && (
@@ -439,10 +441,10 @@ function FocusStage({ self, mother, daughters, layout, statusOf, routeIds, onGo,
           {kids.map((d) => {
             const grand = (d.kids || []).filter((g) => !g.marker);
             let box;
-            if (!d.leaf) box = <button type="button" className={boxClass(d)} onClick={() => onGo(d.node.id)} aria-label={'Go to ' + d.a11y}>{boxInner(d)}</button>;
-            else if (d.altLeaf) box = <button type="button" className={boxClass(d)} onClick={() => onShift(d.node)} aria-label={d.a11y}>{boxInner(d)}</button>;
-            else if (d.shiftable || (d.m && d.m.shifted)) box = <button type="button" className={boxClass(d)} onClick={() => onShift(d.node)} aria-label={d.a11y + (d.shiftable ? '. Choose a type-shift' : '. Undo the type-shift')}>{boxInner(d)}{d.shiftable && <span className="shift-dot" aria-hidden="true">⇅</span>}</button>;
-            else box = <div className={boxClass(d)} role="group" aria-label={d.a11y}>{boxInner(d)}</div>;
+            if (!d.leaf) box = <button type="button" data-lkbox={d.node.id} className={boxClass(d)} onClick={() => onGo(d.node.id)} aria-label={'Go to ' + d.a11y}>{boxInner(d)}</button>;
+            else if (d.altLeaf) box = <button type="button" data-lkbox={d.node.id} className={boxClass(d)} onClick={() => onShift(d.node)} aria-label={d.a11y}>{boxInner(d)}</button>;
+            else if (d.shiftable || (d.m && d.m.shifted)) box = <button type="button" data-lkbox={d.node.id} className={boxClass(d)} onClick={() => onShift(d.node)} aria-label={d.a11y + (d.shiftable ? '. Choose a type-shift' : '. Undo the type-shift')}>{boxInner(d)}{d.shiftable && <span className="shift-dot" aria-hidden="true">⇅</span>}</button>;
+            else box = <div data-lkbox={d.node.id} className={boxClass(d)} role="group" aria-label={d.a11y}>{boxInner(d)}</div>;
             return (
               <div key={d.node.id} className={'ft-col' + (d.leaf ? ' node-leaf' : '')}>
                 <div className="node-box-wrap">{box}</div>
@@ -874,10 +876,10 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax, free }) {
     const M = models && models[src];
     if (!M) return null;
     const tok = (t, i) => {
-      const on = inside(sel, src, i);
+      const on = inside(sel, src, i), bd = M.bound && M.bound[i];
       return (
-        <button key={i} type="button" ref={(el) => { tokRefs.current[src + ':' + i] = el; }}
-          className={'pc-tok' + (on ? ' pc-sel' : '') + (on && i === sel.a ? ' pc-first' : '') + (on && i === sel.b ? ' pc-last' : '')}
+        <button key={i} type="button" ref={(el) => { tokRefs.current[src + ':' + i] = el; }} data-b={bd ? bd.b : undefined}
+          className={'pc-tok' + (bd ? ' lk' : '') + (on ? ' pc-sel' : '') + (on && i === sel.a ? ' pc-first' : '') + (on && i === sel.b ? ' pc-last' : '')}
           tabIndex={isStop(src, i) ? 0 : -1} aria-label={T.speak(t.text)} aria-pressed={on}
           onMouseDown={(e) => e.preventDefault()} onFocus={() => setFocusTok({ src, i })}
           onPointerDown={(e) => onPointerDown(e, 'src', src, i)} onPointerMove={onPointerMove} onPointerUp={onPointerUp}

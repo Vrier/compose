@@ -3468,3 +3468,31 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
 .fe-targets-set { display: flex; flex-wrap: wrap; gap: 5px 14px; padding-top: 2px; }
 .fe-targets-set label { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ink-soft); min-width: 0; }
 .app.is-mobile .fe-targets-mode { min-height: 40px; font-size: 16px; }
+
+/* ---- S114: what goes with what ------------------------------------------
+   links.js says which parts of the formulas belong together; useLinks and
+   Notation set data-lk on them while they are pointed at. Two colours, each
+   with an underline of its own so that neither rests on colour alone: a is
+   solid, b (the second sister of Predicate Modification and its like) is
+   dashed. Neither is used for anything else: green, orange, red and blue say
+   how far a node is. Nothing here changes a width, so a formula never moves. */
+:root { --link-a: oklch(0.5 0.17 318); --link-b: oklch(0.48 0.09 215); }
+:root[data-theme="studio"] { --link-b: oklch(0.5 0.1 85); }
+:root[data-dark="true"] { --link-a: oklch(0.8 0.13 318); --link-b: oklch(0.8 0.1 225); }
+:root[data-theme="studio"][data-dark="true"] { --link-b: oklch(0.84 0.12 90); }
+:root[data-theme="hc"] { --link-a: #7a1fa8; --link-b: #00585f; }
+:root[data-theme="hc"][data-dark="true"] { --link-a: #dba6ff; --link-b: #6fe0ea; }
+.lk { transition: background-color .12s; }
+.lk[data-lk] { --lk: var(--link-a); background-color: color-mix(in oklab, var(--lk) 18%, var(--panel)); border-bottom: 1.5px solid var(--lk); }
+.lk[data-lk="b"] { --lk: var(--link-b); border-bottom-style: dashed; }
+/* the raise handle takes the corner the rule's tag has on other nodes */
+.node-rule-tag.tag-left { right: auto; left: -9px; }
+.node-box[data-lk], .ft-ghost[data-lk] { --lk: var(--link-a); outline: 2px solid var(--lk); outline-offset: 2px; }
+.node-box[data-lk="b"], .ft-ghost[data-lk="b"] { --lk: var(--link-b); outline-style: dashed; }
+.pc-tok.lk[data-lk] { border-bottom: 0; box-shadow: 0 1.5px 0 var(--lk); border-radius: 0; }
+.link-note-at { position: relative; height: 0; z-index: 25; pointer-events: none; }
+.link-note { position: absolute; left: 18px; bottom: 10px; max-width: min(560px, calc(100% - 36px)); padding: 5px 11px; border-radius: 8px;
+  font-size: 13px; line-height: 1.4; color: var(--ink); background: var(--panel); border: 1px solid var(--line-soft); border-left: 3px solid var(--link-a); box-shadow: var(--shadow-sm); }
+.link-note[hidden] { display: none; }
+@media (max-width: 760px) { .link-note { left: 10px; bottom: 8px; max-width: calc(100% - 20px); } }
+@media print { .lk[data-lk] { background: none; border-bottom: 0; } .link-note { display: none; } }

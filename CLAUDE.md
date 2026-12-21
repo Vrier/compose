@@ -153,7 +153,7 @@ scripts/capture-walkthroughs.mjs); `/about/` = citation page; `/_/` = PB
 admin. Worksheets are shared through unlock codes or `.compose.json` files
 only. Instructor content lives in the `versions` collection (bundle JSON),
 validated on save by the real engine running inside PB's goja VM. Deploys:
-push to `main` → GitHub Actions runs all thirteen test suites → SSH →
+push to `main` → GitHub Actions runs all fourteen test suites → SSH →
 `deploy/deploy.sh` (pull, build, restart). PB data lives in
 `/srv/compose-data`, never touched by deploys; nightly PB zips + Hetzner
 Backups (restore drill passed 2026-07-11, `deploy/restore-drill.sh`). See
@@ -296,6 +296,32 @@ what the next derivation starts from, `slots` and `tally` what is shown.
 - `onComplete` runs when every slot is filled, so the exercise is solved then.
 - `test/readings.mjs` (in `npm test`) derives both readings of every such
   sentence in the library, in both orders.
+
+## What goes with what
+
+Pointing at a part of the tree lights what belongs with it (S114): a variable and
+its binder, a quantifier phrase with its trace, its index and its part of the
+formulas above, or a composition step. Nothing is lit until then.
+
+- `compose/links.js` (plain JS, after `readings.js`) holds the logic. `model` runs
+  the derivation again with every node of a word's term marked `o`, the id of its
+  leaf, and lays the result against the formula shown (`align`), which may be the
+  student's own wording. `nodeLink` and `varLink` say what to light and put it in
+  words; `paint` lights it by setting `data-lk`.
+- The engine hands `o` on through `subst`, the simplifiers and `floatDef`
+  (`keepO`). A new rewriting function has to do the same, or its formulas lose
+  their links; `test/links.mjs` requires that none in the library does.
+- `E.toLinkedHTML` prints what `toHTML` prints with each token in a
+  `<span class="lk">` that says what it is bound by (`data-b`, `data-n`), whether
+  it is free (`data-v`) and where it came from (`data-o`). A change to `render`
+  or `slPrint` has to keep the two in step, which the suite checks.
+- `Notation` uses it, so binders light in every formula it draws (the readings in
+  the Notes tab are typeset separately). In the tree
+  `useLinks` (views.jsx) does the lighting: a formula there carries `data-fn` (the
+  node) and `data-part` (`m`, or `b`, `s0`, `s1` … round a type shift), a node box
+  `data-lkbox`.
+- Two colours, `--link-a` (solid underline) and `--link-b` (dashed), used for
+  nothing else. The switch is in the View menu (`lc2-links`).
 
 ## Entries the student writes
 

@@ -95,6 +95,37 @@ function save(key, val) { try { localStorage.setItem(LC_NS + key, JSON.stringify
 
 /* render a parsed AST (or source string) as journal-style HTML */
 // `mode` prints in a notation other than the open worksheet's (the editor, S110)
+/* S114: point at a variable or its binder in any formula and the two light up
+   together (E.toLinkedHTML writes which token is bound by which). The formulas
+   of the tree are left to TreeView (useLinks), which also follows a variable
+   from node to node. Lit by setting an attribute, never by drawing again. */
+const linksOff = () => document.documentElement.getAttribute('data-links') === 'off';
+(function pointAtBinders() {
+  if (typeof document === 'undefined') return;
+  let lit = [], touch = false;
+  const off = () => { lit.forEach((x) => x.removeAttribute('data-lk')); lit = []; };
+  const light = (t) => {
+    off();
+    const at = t && !linksOff() && !t.closest('[data-fn]') && t.closest('.lx');
+    if (!at) return;
+    lit = Array.from(at.querySelectorAll('.lk[data-b="' + t.getAttribute('data-b') + '"]'));
+    lit.forEach((x) => x.setAttribute('data-lk', 'a'));
+  };
+  const el = (e) => (e.target && e.target.closest ? e.target : null);
+  document.addEventListener('pointerdown', (e) => { touch = e.pointerType === 'touch'; if (!touch) off(); }, true);
+  document.addEventListener('pointerover', (e) => {
+    if (e.pointerType === 'touch' || !el(e)) return;
+    const t = e.buttons ? null : e.target.closest('.lk[data-b]');
+    if (t || lit.length) light(t);
+  });
+  document.addEventListener('click', (e) => {
+    if (!touch || !el(e)) return;
+    const f = e.target.closest('.lx');
+    if (f && !f.closest('[data-fn], button, a, [role="button"]') && !e.target.closest('button')) { light(window.ComposeLinks.tokenNear(f, e.clientX, e.clientY, 26, '.lk[data-b]')); return; }
+    if (lit.length) off();
+  });
+})();
+
 function Notation({ ast, src, type, className, syntax, mode }) {
   const node = React.useMemo(() => {
     if (ast) return ast;
@@ -104,7 +135,7 @@ function Notation({ ast, src, type, className, syntax, mode }) {
     return null;
   }, [ast, src, syntax]);
   const html = React.useMemo(
-    () => (node ? (mode ? E.withNotation(mode, () => E.toHTML(node)) : E.toHTML(node)) : '<span class="lx-const">' + (src || '') + '</span>'),
+    () => (node ? E.toLinkedHTML(node, mode) : '<span class="lx-const">' + (src || '') + '</span>'),
     [node, src, mode]);
   // S81: the glyphs are an image of a term as far as a screen reader is
   // concerned. role="img" with a spoken label replaces the symbol soup, and

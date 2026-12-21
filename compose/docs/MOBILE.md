@@ -64,6 +64,11 @@ The same body has a Tree switch off the phone, **Mouse wheel zooms the tree**
   are phone pages; a wider layout falls back to the derivation. The
   derivation switches are in the View menu of the tree's header (a sheet on
   a phone), beside ⧉, the PNG export (S99).
+- **What goes with what** (S114, `useLinks` in views.jsx) — a tap lights a
+  variable with its binder, or the step at the node in focus. The nearest
+  variable within 26px of the finger is taken. A tap on another node goes there
+  and lights nothing. The caption stands at the foot, or over the map where the
+  foot would cover what is lit.
 - **Focus view** (S92, redrawn S94; `TreeView` with `phone`, drawn by
   `FocusStage` and `TreeMap` in `mobile.jsx`) — the Derive tab shows one node
   and its daughters as a piece of the tree, with the tree's own classes

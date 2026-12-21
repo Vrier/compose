@@ -98,6 +98,129 @@ function leafToken(word, set) {
   return { word };
 }
 
+/* ---- S114: what goes with what ------------------------------------------ */
+// Pointing at a node or at a variable in the tree lights what goes with it
+// (links.js says what that is). A mouse lights by hovering, a finger by a tap,
+// the keyboard by moving to a node, and B steps through the binders and the
+// free variables of the node's formula. Nothing is lit until then. The marks
+// are attributes set on what React drew, put back after it draws again, so
+// lighting a link redraws nothing. `stage` holds the tree, `note` the line
+// that says in words what is lit.
+// The line that says what is lit. The names of the two sisters carry the two
+// colours, and the line stands in the corner where it covers least of what is lit.
+function sayIn(line, stage, link) {
+  line.hidden = !link;
+  line.textContent = '';
+  if (!link) return;
+  let at = 0;
+  for (const k of link.key || []) {
+    const i = link.say.indexOf(k.text, at); if (i === -1) continue;
+    line.append(link.say.slice(at, i));
+    const w = document.createElement('span'); w.className = 'lk'; w.setAttribute('data-lk', k.c); w.textContent = k.text; line.append(w);
+    at = i + k.text.length;
+  }
+  line.append(link.say.slice(at));
+  const room = stage && stage.querySelector('.canvas, .ft-tree'), foot = line.parentNode;
+  if (!room) return;
+  const map = stage.querySelector('.ft-mapbar');              // on a phone the top corner is over the map
+  const top = map ? map.getBoundingClientRect().bottom - line.offsetHeight - 14 : room.getBoundingClientRect().top;
+  const lit = Array.from(room.querySelectorAll('[data-lk]')).map((x) => x.getBoundingClientRect());
+  let best = null;
+  for (const [side, high] of [['left', false], ['right', false], ['left', true]]) {
+    line.style.left = side === 'left' ? '' : 'auto'; line.style.right = side === 'left' ? '' : '18px';
+    line.style.bottom = high ? Math.round(foot.getBoundingClientRect().top - top - line.offsetHeight - 10) + 'px' : '';
+    const n = line.getBoundingClientRect(), hit = lit.filter((r) => r.left < n.right && r.right > n.left && r.top < n.bottom + 4 && r.bottom > n.top - 4).length;
+    if (!best || hit < best.hit) best = { hit, css: line.style.cssText };
+    if (!hit) break;
+  }
+  line.style.cssText = best.css;
+}
+function useLinks({ model, busy, stage, note, announce }) {
+  const L = window.ComposeLinks;
+  const now = useRef(null);          // { node, step } or { tok }, with `by`: hover, tap or key
+  const latest = useRef({});
+  latest.current = { model, busy, announce };
+  const draw = () => {
+    const el = stage.current, M = latest.current.model;
+    let link = null;
+    if (now.current && M && !latest.current.busy) { try { link = now.current.tok ? L.varLink(M, now.current.tok) : L.nodeLink(M, now.current.node, now.current.step); } catch (e) { link = null; } }
+    if (!link) now.current = null;
+    if (el) L.paint(el, M, link);
+    if (note.current) sayIn(note.current, el, link);
+    return link;
+  };
+  const set = (spec) => { if (!spec && !now.current) return null; now.current = spec; return draw(); };
+  useEffect(() => { if (now.current) draw(); });
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    let touch = false;
+    const same = (a, b) => !!a && !!b && a.by === b.by && a.node === b.node && !a.step === !b.step && JSON.stringify(a.tok) === JSON.stringify(b.tok);
+    const at = (t, by) => {
+      if (!t || !t.closest || !latest.current.model) return null;
+      const v = t.closest('.lk[data-b], .lk[data-v]');
+      if (v && v.closest('[data-fn]')) return { by, tok: L.readToken(v) };
+      const box = t.closest('[data-lkbox]');
+      return box ? { by, node: box.getAttribute('data-lkbox'), step: !!t.closest('.node-rule-tag') } : null;
+    };
+    const over = (e) => {
+      if (e.pointerType === 'touch') return;
+      const s = e.buttons ? null : at(e.target, 'hover');
+      if (!s && now.current && now.current.by === 'key') return;
+      if (!same(s, now.current)) set(s);
+    };
+    const leave = (e) => { if (e.pointerType !== 'touch' && now.current && now.current.by === 'hover') set(null); };
+    const down = (e) => {
+      touch = e.pointerType === 'touch';
+      if (now.current && now.current.by === 'tap' && !el.contains(e.target)) set(null);
+    };
+    const click = (e) => {
+      if (!touch) return;
+      // a finger beside a formula means the formula, unless it is on a node
+      const f = e.target.closest && e.target.closest('[data-fn]'), node = e.target.closest && e.target.closest('[data-lkbox], button');
+      const v = f ? L.tokenNear(f, e.clientX, e.clientY, 26) : node ? null : L.tokenNear(el, e.clientX, e.clientY, 14, '[data-fn] .lk[data-b], [data-fn] .lk[data-v]');
+      // on a phone a tap on another node goes there, and that is all it does
+      const goes = e.target.closest && e.target.closest('.ft-tree button, .phone-stage .tree-wrap:not(.ft-tree) [data-lkbox]');
+      set(v ? { by: 'tap', tok: L.readToken(v) } : goes ? null : at(e.target, 'tap'));
+    };
+    const focus = (e) => {
+      let seen = false;
+      try { seen = e.target.matches('[data-lkbox]') && e.target.matches(':focus-visible'); } catch (x) { seen = false; }
+      if (seen && !touch) set(at(e.target, 'key'));
+    };
+    const blur = () => { if (now.current && now.current.by === 'key') set(null); };
+    el.addEventListener('pointerover', over); el.addEventListener('pointerleave', leave);
+    el.addEventListener('click', click); el.addEventListener('focusin', focus); el.addEventListener('focusout', blur);
+    document.addEventListener('pointerdown', down, true);
+    return () => {
+      el.removeEventListener('pointerover', over); el.removeEventListener('pointerleave', leave);
+      el.removeEventListener('click', click); el.removeEventListener('focusin', focus); el.removeEventListener('focusout', blur);
+      document.removeEventListener('pointerdown', down, true);
+    };
+    // eslint-disable-next-line
+  }, []);
+  // B: the next binder or free variable of this node's formula
+  const step = (id) => {
+    const el = stage.current;
+    if (!el || !latest.current.model) return false;
+    const seen = new Set(), toks = [];
+    el.querySelectorAll('[data-fn]').forEach((f) => {
+      if (f.getAttribute('data-fn') !== id) return;
+      f.querySelectorAll('.lk[data-n], .lk[data-v]').forEach((t) => {
+        const k = f.getAttribute('data-part') + (t.getAttribute('data-n') ? 'b' + t.getAttribute('data-b') : 'v' + t.getAttribute('data-v'));
+        if (!seen.has(k)) { seen.add(k); toks.push(L.readToken(t)); }
+      });
+    });
+    const was = now.current && now.current.tok ? toks.findIndex((t) => JSON.stringify(t) === JSON.stringify(now.current.tok)) : -1;
+    for (let k = 1; k <= toks.length; k++) {
+      const link = set({ by: 'key', tok: toks[(was + k + toks.length) % toks.length] });
+      if (link) { latest.current.announce(link.say); return true; }
+    }
+    return false;
+  };
+  return { step };
+}
+
 /* ---- TreeView ---------------------------------------------------------- */
 /* ---- S109: entries the student writes ----------------------------------- */
 // A worksheet marks a lexicon entry "studentWrites": its words have no meaning
@@ -293,7 +416,7 @@ function readingVerdict(problem, set, found, v, way, base) {
   return { tone: 'bad', title: 'This is none of the readings.', text: 'The derivation is complete, and its meaning is not one this exercise asks for.', next: 'Try another way' };
 }
 
-function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles, viewSwitches, onExportPng, exporting, wheelZoom, entries }) {
+function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles, viewSwitches, onExportPng, exporting, wheelZoom, entries, links }) {
   // ---- targets (declared first so the working tree can key off them) ----
   // W14 (review 2.5): targetsMode 'any' means any one target completes the
   // derivation (equivalent formulations / either scope acceptable) — graded
@@ -741,6 +864,16 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     return null;
   }, [effectiveMeanings, solution, entries && entries.written]);
 
+  // S114: the derivation as it stands with each part of a formula marked with
+  // the word it came from (links.js), and the lighting of what goes with what
+  const linkModel = React.useMemo(() => {
+    if (links === false) return null;
+    try { return window.ComposeLinks.model(set, root, getMeaning); } catch (e) { return null; }
+  }, [links, set, root, getMeaning]);
+  const linkedTerm = (id, part, term) => (linkModel && window.ComposeLinks.termAt(linkModel, id, part)) || term;
+  const stageRef = useRef(null), linkNoteRef = useRef(null);
+  const linkKeys = useLinks({ model: linkModel, busy: !!(qrDrag || qrPick), stage: stageRef, note: linkNoteRef, announce: setLive });
+
   const indexOfChild = (c) => (D.treeIndexOf ? D.treeIndexOf(set, c) : ((c.word && /^\d+$/.test(c.word)) ? c.word : null));
   const isVacuousLeaf = (c) => !!(D.isVacuous && D.isVacuous(set, c));
   const isPA = useCallback((node) => {
@@ -965,6 +1098,11 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       setSelected(null); setChosen(null);
     }
   }, [focusMode, focusNode && focusNode.id, focusStatus, !selected]);
+  // S114: the meanings with the marks links.js reads, and the part shown
+  function focusLinked(n) {
+    const r = linkModel && linkModel.at[n.id];
+    return r && r.parts.length ? r.parts[r.parts.length - 1] : null;
+  }
   function focusInfo(n) {
     const leaf = !n.children || !n.children.length;
     const tok = leafToken(n.word || '', set);
@@ -972,7 +1110,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const avail = isAvailable(n);
     const shiftable = !!(m && allowedShiftsFor(m.type).length > 0);
     return {
-      node: n, leaf, m, shiftable,
+      node: n, leaf, m, shiftable, linked: m ? focusLinked(n) : null,
       // S91: a word with several entries waits for a choice; a node that
       // does not compose shows the red X here too
       altLeaf: leaf && needsEntry(n), toWrite: leaf && !!writeEntryOf(n), stuck: !leaf && stuckHere(n),
@@ -1046,6 +1184,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const tag = e.target && e.target.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
     if (e.key === 'n' || e.key === 'N') { e.preventDefault(); stepReady(e.shiftKey ? -1 : 1); }
+    else if ((e.key === 'b' || e.key === 'B') && linkKeys.step(focusNode.id)) e.preventDefault();
     else if (e.key === 'u' || e.key === 'U') { const p = treeNav.parent[focusNode.id]; if (p) { e.preventDefault(); goFocus(p); } }
   }
 
@@ -1747,7 +1886,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const allFound = !!store && Rd.count(problem, store.found) === Rd.total(problem);
 
   return (
-    <div className={'stage' + (phone ? ' phone-stage' : '') + (focusMode ? ' focus-mode' : '') + (stuckNode ? ' stage-no-compose' : '')}>
+    <div ref={stageRef} className={'stage' + (phone ? ' phone-stage' : '') + (focusMode ? ' focus-mode' : '') + (stuckNode ? ' stage-no-compose' : '')}>
       <div className="prob-head">
         <div className={'prob-eyebrow' + (mismatchNote ? ' eb-mismatch' : '')}>
           <span>{mismatchNote ? 'Type mismatch' : 'Derivation'}</span>
@@ -1956,7 +2095,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                       : [{ term: m.term, type: m.type, rule: m.rule }]
                     ).map((step, si) => (
                       <React.Fragment key={si}>
-                        <span className="node-meaning shift-top"><Notation ast={step.term} /></span>
+                        <span className="node-meaning shift-top" data-fn={node.id} data-part={'s' + ((m.shiftChain ? m.shiftChain.length : 1) - 1 - si)}><Notation ast={linkedTerm(node.id, 's' + ((m.shiftChain ? m.shiftChain.length : 1) - 1 - si), step.term)} /></span>
                         <span className="node-type-badge shift-top-type"><TypeBadge type={step.type} /></span>
                         <div className="shift-uparrow">⇑<span className="shift-op-name">{step.rule}</span></div>
                       </React.Fragment>
@@ -1977,7 +2116,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                   role="button"
                   aria-disabled={clickable ? undefined : 'true'}
                   tabIndex={!isCollapsed && node.id === rovingFocusId ? 0 : -1}
-                  data-nodeid={node.id}
+                  data-nodeid={node.id} data-lkbox={node.id}
                   onFocus={() => { if (rovingId !== node.id) setRovingId(node.id); }}
                   aria-label={nodeA11yLabel(node, m, leaf, avail, shiftable, tok) + (stuck ? '. This does not compose' : '') + (mapMode ? '. Opens in the focus view' : '')}
                   aria-pressed={clickable ? !!sel : undefined}
@@ -1986,13 +2125,15 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                     if (to) { e.preventDefault(); e.stopPropagation(); focusTreeNode(to); return; }
                     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home'].includes(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); return; }
                     if (clickable && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); if (mapMode) { openInFocus(node); return; } lastPickedRef.current = node.id; pickNode(node); return; }
+                    // S114: B steps through what the node's formula binds
+                    if ((e.key === 'b' || e.key === 'B') && !e.ctrlKey && !e.metaKey && !e.altKey && linkKeys.step(node.id)) { e.preventDefault(); e.stopPropagation(); return; }
                     // S81: R raises a quantifier from the keyboard
                     if ((e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.metaKey && !e.altKey && isRaisable(node)) {
                       e.preventDefault(); e.stopPropagation(); lastPickedRef.current = node.id; startQRPick(node);
                     }
                   }}
                   onClick={(e) => { if (clickable) { e.stopPropagation(); if (mapMode) { openInFocus(node); return; } lastPickedRef.current = node.id; pickNode(node); } }}>
-                  {m && !m.shifted && !leaf && m.rule && m.rule !== 'lex' && <span className="node-rule-tag">{m.rule}</span>}
+                  {m && !m.shifted && !leaf && m.rule && m.rule !== 'lex' && <span className={'node-rule-tag' + (isRaisable(node) && !(shiftable && !sel) ? ' tag-left' : '')}>{m.rule}</span>}
                   {shiftable && !sel && <span className="shift-dot" title="Type-shiftable">⇅</span>}
                   {leaf
                     ? (tok.pronoun ? <span className="node-word">{tok.pronoun}<sub>{tok.trace}</sub></span>
@@ -2021,11 +2162,11 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                     if (m.shifted && m.baseMeaning) {
                       // base meaning below the node box (shift result is rendered above inside node-box)
                       return <>
-                        <span className="node-meaning shift-base"><Notation ast={m.baseMeaning.term} /></span>
+                        <span className="node-meaning shift-base" data-fn={node.id} data-part="b"><Notation ast={linkedTerm(node.id, 'b', m.baseMeaning.term)} /></span>
                         <span className="node-type-badge node-type-base"><TypeBadge type={m.baseMeaning.type} /></span>
                       </>;
                     }
-                    return <><span className="node-meaning"><Notation ast={m.term} /></span>
+                    return <><span className="node-meaning" data-fn={node.id} data-part="m"><Notation ast={linkedTerm(node.id, 'm', m.term)} /></span>
                       <span className="node-type-badge"><TypeBadge type={m.type} /></span></>;
                   }
                   if (reopened || (inPreview && !m)) return null;
@@ -2045,6 +2186,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       </div>
       )}
 
+      <div className="link-note-at"><div className="link-note" ref={linkNoteRef} aria-hidden="true" hidden /></div>
       <div className="dock" ref={dockRef}
         onKeyDown={(e) => {
           if (e.key !== 'Escape') return;

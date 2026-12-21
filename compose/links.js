@@ -1,0 +1,369 @@
+/* ===========================================================================
+   COMPOSE — what goes with what in a derivation (S114)
+
+   The tree shows a formula at every node, and this file says how the parts of
+   one belong to the parts of another, so that pointing at one can light the
+   others. Three questions are answered:
+
+     what binds a variable      the λ or the quantifier and the variables it
+                                binds; for a variable that is free at a node,
+                                the λ higher up that binds it
+     where a phrase goes        a quantifier phrase, the index and the trace it
+                                left when it was raised, and the part of every
+                                formula above that came from it
+     what a composition did     the slot of the function, the argument, and the
+                                argument in the result
+
+   `model` runs the derivation again with each word's meaning marked with the
+   id of its leaf (the mark `o` on a term's nodes, which the engine hands on
+   through substitution). The formula a node shows can be the student's own
+   wording of the same meaning, so the marked term is laid against it (`align`)
+   and the shown term takes the marks. Where the two cannot be laid together
+   the node's formula carries its own id throughout, and nothing is claimed
+   about it.
+
+   A link is { kind, say, boxes: [{ id, c }], marks: [{ id, part, c, … }] }: what
+   it is in words (with two colours, `key` has the words that name each), the
+   node boxes to ring and the tokens to light, c being 'a' or 'b'. A mark picks
+   tokens by the leaf they came from (`under`, a node id, with what their
+   quantifiers bind), by binder (`b` its number, `bn` its variable), by free
+   variable (`v`), or takes the whole formula (`all`). E.toLinkedHTML
+   writes what a token is on the token, and `paint` finds them there.
+
+   Kept free of React so test/links.mjs can load it.
+   =========================================================================== */
+(function () {
+  const E = window.LC, F = window.LCFormat;
+  const isLeaf = (n) => !n.children || !n.children.length;
+  const KIDS = ['fn', 'arg', 'dom', 'body', 'cond', 'e', 'l', 'r'];
+  const isTerm = (x) => !!x && typeof x === 'object' && !!x.t;
+  const mapKids = (t, f) => { const c = Object.assign({}, t); for (const k of KIDS) if (isTerm(c[k])) c[k] = f(c[k]); return c; };
+
+  /* ---- marks --------------------------------------------------------------- */
+  const mark = (t, id) => { const c = mapKids(t, (x) => mark(x, id)); c.o = id; return c; };
+  // what a rule itself put in carries the id of the node it applied at; an
+  // application rebuilt on the way takes the mark of its function
+  const fill = (t, id) => { const c = mapKids(t, (x) => fill(x, id)); if (c.o === undefined) c.o = c.t === 'app' ? c.fn.o : id; return c; };
+
+  /* ---- laying a marked term against the term shown -------------------------- */
+  const AC = ['∧', '∨', '⊕', '⊓'], SWAP = ['=', '≠', '↔'];
+  const flat = (t, op) => (t.t === 'bin' && t.op === op ? flat(t.l, op).concat(flat(t.r, op)) : [t]);
+  const opsOf = (t, op) => (t.t === 'bin' && t.op === op ? opsOf(t.l, op).concat([t.o], opsOf(t.r, op)) : []);
+  // t marked, s shown: s with the marks of t, or null. Bound variables may be
+  // named differently and the members of a conjunction may come in any order.
+  function align(t, s, to, from) {
+    to = to || new Map(); from = from || new Map();
+    if (!t || !s || t.t !== s.t) return null;
+    const kids = (names) => {
+      const c = Object.assign({}, s, { o: t.o });
+      for (const k of names) { if (!t[k] && !s[k]) continue; const x = align(t[k], s[k], to, from); if (!x) return null; c[k] = x; }
+      return c;
+    };
+    switch (t.t) {
+      case 'sym': return (to.has(t.name) ? to.get(t.name) === s.name : t.name === s.name && !from.has(s.name)) ? Object.assign({}, s, { o: t.o }) : null;
+      case 'lam': case 'quant': {
+        if (t.q !== s.q || !t.dom !== !s.dom) return null;
+        const to2 = new Map(to).set(t.v, s.v), from2 = new Map(from).set(s.v, t.v), old = from.get(s.v);
+        if (old !== undefined && old !== t.v) to2.forEach((v, k) => { if (v === s.v && k !== t.v) to2.set(k, null); });
+        const c = Object.assign({}, s, { o: t.o });
+        for (const k of ['dom', 'body']) if (t[k]) { c[k] = align(t[k], s[k], to2, from2); if (!c[k]) return null; }
+        return c;
+      }
+      case 'bin': {
+        if (t.op !== s.op) return null;
+        if (AC.indexOf(t.op) === -1) {
+          const as = kids(['l', 'r']);
+          if (as || SWAP.indexOf(t.op) === -1) return as;
+          const l = align(t.r, s.l, to, from), r = l && align(t.l, s.r, to, from);
+          return r ? Object.assign({}, s, { l, r, o: t.o }) : null;
+        }
+        const T = flat(t, t.op), S = flat(s, t.op), ops = opsOf(t, t.op);
+        if (T.length !== S.length) return null;
+        const got = [], used = T.map(() => false);
+        const place = (i) => {
+          if (i === S.length) return true;
+          for (let j = 0; j < T.length; j++) {
+            const at = (i + j) % T.length;                     // its own place first
+            if (used[at]) continue;
+            const x = align(T[at], S[i], to, from);
+            if (!x) continue;
+            used[at] = true; got[i] = x;
+            if (place(i + 1)) return true;
+            used[at] = false;
+          }
+          return false;
+        };
+        if (!place(0)) return null;
+        let i = 0, k = 0;
+        const build = (x) => { if (!(x.t === 'bin' && x.op === t.op)) return got[i++]; const l = build(x.l), o = ops[k++], r = build(x.r); return Object.assign({}, x, { l, r, o }); };
+        return build(s);
+      }
+      default: return kids(KIDS);
+    }
+  }
+  // λx.f(x) and f are one answer to the checker
+  const eta = (t) => {
+    const c = mapKids(t, eta);
+    return c.t === 'lam' && !c.dom && c.body.t === 'app' && c.body.arg.t === 'sym' && c.body.arg.name === c.v && !E.freeVars(c.body.fn).has(c.v) ? c.body.fn : c;
+  };
+  const lay = (t, s) => align(t, s) || align(eta(t), s) || null;
+
+  /* ---- the derivation, marked ----------------------------------------------- */
+  const sub = (n) => String(n).replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[d]);
+  const nameOf = (v) => (v === 'w0' ? 'w' : sub(v));
+  // a phrase in words: a trace is t₁, an index is nothing, and the variable the
+  // book writes on a determiner (some_x) or a reflexive is left off
+  function wordsOf(set, n) {
+    if (!isLeaf(n)) return n.children.reduce((a, c) => a.concat(wordsOf(set, c)), []);
+    const w = String(n.word || ''), t = w.match(/^t_?(\d+)$/i);
+    if (!w || /^\d+$/.test(w)) return [];
+    return [t ? 't' + sub(t[1]) : (set && set.idiom ? w.replace(/_[A-Za-z]['’]?$/, '') : w).replace(/_/g, ' ')];
+  }
+  // the index a daughter carries, and the index of a trace or an indexed pronoun
+  const indexOf = (set, n) => (isLeaf(n) && n.word ? F.treeIndexOf(set, n) : null);
+  const traceIx = (set, n) => { if (!isLeaf(n) || !n.word) return null; const t = F.traceOf(set, n.word); return t ? String(t.idx) : null; };
+
+  function model(set, root, meaningOf) {
+    const M = { set, root, at: {}, lost: 0 };
+    const idiom = !!(set && set.idiom);
+    (function visit(node, parent) {
+      const rec = M.at[node.id] = { id: node.id, node, parent: parent ? parent.id : null, leaf: isLeaf(node), parts: [], kids: [] };
+      (node.children || []).forEach((c) => visit(c, node));
+      const m = meaningOf(node);
+      if (!idiom && !rec.leaf) {
+        const idx = node.children.find((c) => indexOf(set, c) !== null);
+        const real = node.children.filter((c) => indexOf(set, c) === null && !(F.isVacuous && F.isVacuous(set, c)));
+        const lm = (node.label || '').match(/^λ(\d+)$/);
+        if (idx && real.length === 1) rec.pa = { idx: String(indexOf(set, idx)), leaf: idx.id, child: real[0].id };
+        else if (lm && node.children.length === 1) rec.pa = { idx: lm[1], leaf: null, child: node.children[0].id };
+        rec.kids = real.map((c) => c.id);
+      } else if (!rec.leaf) rec.kids = node.children.filter((c) => meaningOf(c)).map((c) => c.id);
+      if (!m || !m.term) return;
+      const base = m.shifted && m.baseMeaning ? m.baseMeaning : m;
+      const show = (made, term) => { const got = made && lay(made, term); if (!got) M.lost++; return got || mark(term, node.id); };
+      rec.type = m.type; rec.rule = base.rule;
+      const top = (id) => { const p = M.at[id].parts; return p.length ? p[p.length - 1].term : null; };
+      let made = null;
+      if (rec.leaf) made = mark(base.term, node.id);
+      else if (rec.pa) { const c = top(rec.pa.child); if (c) made = fill(E.normalize(E.Lam('x' + rec.pa.idx, c)), node.id); }
+      else {
+        const marked = (c) => { const r = M.at[c.id], t = r && top(c.id); return t ? Object.assign({}, meaningOf(c), { term: t, type: r.type }) : meaningOf(c); };
+        const kids = rec.kids.map((id) => M.at[id].node);
+        let rules = [];
+        try { rules = idiom ? F.candidateRulesFor(set, node, marked) : F.candidateRules(kids.map(marked)); if (!idiom && base.rule === 'FC') rules.push(F.candidateFC(kids.map(marked))); } catch (e) { rules = []; }
+        const r = rules.find((x) => x.ok && x.abbr === base.rule);
+        if (r) {
+          made = fill(r.result.term, node.id); rec.name = r.name;
+          const raw = r.raw || (r.result && r.result.raw);
+          if (rec.kids.length === 2 && raw && raw.t === 'app') {
+            const f = rec.kids.findIndex((id) => raw.fn === top(id));
+            if (f > -1) { rec.fn = rec.kids[f]; rec.arg = rec.kids[1 - f]; }
+          }
+        }
+      }
+      const chain = m.shifted && m.baseMeaning ? (m.shiftChain && m.shiftChain.length ? m.shiftChain : [{ term: m.term, type: m.type, op: m.op }]) : [];
+      rec.parts.push({ part: chain.length ? 'b' : 'm', term: show(made, base.term) });
+      let type = base.type;
+      chain.forEach((s, i) => {
+        const op = F.SHIFTERS.find((x) => x.key === s.op), prev = rec.parts[rec.parts.length - 1].term;
+        let t = null;
+        try { t = op ? fill(F.applyShift(op, prev, type).term, node.id) : null; } catch (e) { t = null; }
+        rec.parts.push({ part: 's' + i, term: show(t, s.term) });
+        type = s.type;
+      });
+    })(root, null);
+    return M;
+  }
+
+  // The marked term a node shows: part 'm' (its meaning), 'b' and 's0', 's1' …
+  // (the meaning before a type shift, and each shift in turn).
+  const termAt = (M, id, part) => { const r = M && M.at[id], p = r && r.parts.find((x) => x.part === part); return p ? p.term : null; };
+
+  /* ---- walking the tree ------------------------------------------------------ */
+  const up = (M, id) => { const out = []; let p = M.at[id] && M.at[id].parent; while (p) { out.push(p); p = M.at[p].parent; } return out; };
+  const within = (M, id, top) => { let p = id; while (p) { if (p === top) return true; p = M.at[p] && M.at[p].parent; } return false; };
+  const hasFree = (rec, v) => rec.parts.some((p) => E.freeVars(p.term).has(v));
+  // is there anything in the term that came from under the node `top`?
+  const holds = (M, t, top) => (t.o !== undefined && within(M, t.o, top)) || KIDS.some((k) => isTerm(t[k]) && holds(M, t[k], top));
+  const lastPart = (r) => r.parts[r.parts.length - 1];
+  const say = (M, id) => '“' + wordsOf(M.set, M.at[id].node).join(' ') + '”';
+  // the nearest node over `id` that abstracts over the index i
+  const binderOver = (M, id, i) => up(M, id).find((p) => M.at[p].pa && M.at[p].pa.idx === i) || null;
+
+  // The variable v from the node `top` down: every formula it is free in, and
+  // the words (traces, pronouns) it comes from. A node with no meaning yet is
+  // passed through; one that has v bound ends the search below it.
+  function freeUnder(M, top, v) {
+    const out = { boxes: [], marks: [] };
+    (function go(n) {
+      const r = M.at[n.id], free = hasFree(r, v);
+      if (r.parts.length && !free) return;
+      if (free) { out.marks.push({ id: n.id, part: '*', v, c: 'a' }); if (r.leaf) out.boxes.push({ id: n.id, c: 'a' }); }
+      (n.children || []).forEach(go);
+    })(M.at[top].node);
+    return out;
+  }
+  // The same for the node P that abstracts over an index: with the index, and
+  // the λ it gives once P is composed.
+  function boundBy(M, P) {
+    const { idx, leaf, child } = M.at[P].pa, v = 'x' + idx, c = freeUnder(M, child, v), p = M.at[P].parts[0];
+    c.words = c.boxes.length;
+    if (leaf) c.boxes.unshift({ id: leaf, c: 'a' });
+    const lam = p && p.term.t === 'lam';
+    if (lam) c.marks.push({ id: P, part: p.part, b: 1, c: 'a' });
+    return Object.assign(c, { v, slot: 'λ' + nameOf(lam ? p.term.v : v), idx });
+  }
+
+  /* ---- the links ------------------------------------------------------------- */
+  const quantifies = (t) => !!t && t.to === 't' && !!t.from && t.from.from === 'e' && t.from.to === 't';
+  // The node that abstracts over the index a raised phrase left: its sister.
+  function raisedOver(M, id) {
+    const r = M.at[id], p = r && r.parent && M.at[r.parent];
+    if (!p || p.pa || p.kids.length !== 2 || p.kids.indexOf(id) === -1) return null;
+    const P = p.kids.find((k) => k !== id);
+    if (!M.at[P].pa) return null;
+    return /^qrlp-/.test(P) || quantifies(r.type) || p.arg === P || p.fn === P ? P : null;
+  }
+  // In the book's trees (the aps idiom) the phrase carries its variable on the
+  // determiner, [some_x bottle], and its sister holds the variable.
+  function indexedOver(M, id) {
+    const r = M.at[id], p = r && r.parent && M.at[r.parent];
+    if (!(M.set && M.set.idiom) || !p || p.kids.length !== 2 || !r.parts.length) return null;
+    const t = lastPart(r).term, sister = p.kids.find((k) => k !== id);
+    return E.slIsPrefix(t) ? { v: t.arg.v, sister } : null;
+  }
+  // Where a phrase goes: its index and traces, and its part of what is above.
+  function phraseLink(M, id) {
+    const r = M.at[id]; if (!r) return null;
+    const P = raisedOver(M, id), I = P ? null : indexedOver(M, id);
+    if (!P && !I && !quantifies(r.type)) return null;
+    const c = P ? boundBy(M, P) : I ? freeUnder(M, I.sister, I.v) : { boxes: [], marks: [] };
+    const above = up(M, id).filter((a) => M.at[a].parts.some((p) => holds(M, p.term, id))).map((a) => ({ id: a, part: '*', under: id, c: 'a' }));
+    if (!P && !c.boxes.length && !above.length) return null;
+    const trace = P && c.boxes.some((b) => traceIx(M.set, M.at[b.id].node) === c.idx);
+    const bit = P ? (trace ? ' left the trace t' + sub(c.idx) + ', which the index ' + c.idx + ' binds' : ' goes with the index ' + c.idx) : c.boxes.length ? ' binds ' + nameOf(I.v) : '';
+    return { kind: 'phrase', id, boxes: [{ id, c: 'a' }].concat(c.boxes), marks: above.concat(c.marks),
+      say: say(M, id) + bit + (above.length ? (bit ? '. Its' : ': its') + ' part of the formulas above is marked.' : '.') };
+  }
+  // What a composition did.
+  function stepLink(M, id) {
+    const r = M.at[id]; if (!r || r.leaf || !r.parts.length) return null;
+    const last = (k) => lastPart(M.at[k]);
+    if (r.pa) {
+      const c = boundBy(M, id);
+      return { kind: 'step', id, boxes: c.boxes, marks: c.marks, say: 'Predicate Abstraction: ' + c.slot + ' binds ' + nameOf(c.v) + ' in the formula below.' };
+    }
+    if (r.kids.length !== 2 || !r.kids.every((k) => M.at[k].parts.length)) return null;
+    const rule = r.name || r.rule;
+    if (r.fn) {
+      const f = last(r.fn), slot = f.term.t === 'lam' ? 'λ' + nameOf(f.term.v) : null;
+      return { kind: 'step', id, boxes: [{ id: r.arg, c: 'a' }],
+        marks: [{ id: r.arg, part: last(r.arg).part, all: true, c: 'a' }, { id, part: '*', under: r.arg, c: 'a' }].concat(slot ? [{ id: r.fn, part: f.part, b: 1, c: 'a' }] : []),
+        say: rule + ': ' + say(M, r.arg) + (slot ? ' fills the slot ' + slot + ' of ' : ' is the argument of ') + say(M, r.fn) + '.' };
+    }
+    const cs = ['a', 'b'];
+    return { kind: 'step', id, boxes: r.kids.map((k, i) => ({ id: k, c: cs[i] })),
+      marks: r.kids.map((k, i) => ({ id: k, part: last(k).part, all: true, c: cs[i] })).concat(r.kids.map((k, i) => ({ id, part: '*', under: k, c: cs[i] }))),
+      say: rule + ': a part from ' + say(M, r.kids[0]) + ' and a part from ' + say(M, r.kids[1]) + '.',
+      key: r.kids.map((k, i) => ({ text: say(M, k), c: cs[i] })) };
+  }
+  // The link of a node: where it goes for a phrase, a trace or an index, what
+  // was done there for any other node. `step` asks for the second only.
+  function nodeLink(M, id, step) {
+    const r = M && M.at[id]; if (!r) return null;
+    if (step) return stepLink(M, id);
+    if (r.leaf) {
+      const own = r.parent && M.at[r.parent].pa && M.at[r.parent].pa.leaf === id ? r.parent : null;
+      const t = r.parts.length && r.parts[0].term, i = own ? null : traceIx(M.set, r.node) || ((t && t.t === 'sym' && t.name.match(/^x(\d+)$/)) || [])[1];
+      const P = own || (i ? binderOver(M, id, i) : null);
+      if (P) {
+        const g = M.at[P].parent, S = g && M.at[g].kids.find((k) => raisedOver(M, k) === P);
+        if (S) return phraseLink(M, S);
+        const c = boundBy(M, P);
+        return { kind: 'binding', id, boxes: c.boxes, marks: c.marks, say: 'The index ' + c.idx + ' binds ' + nameOf(c.v) + '.' };
+      }
+    }
+    return phraseLink(M, id) || stepLink(M, id);
+  }
+  // The link of a variable or a binder in a formula. `tok` is what the token
+  // says of itself: { id, part, b, v, o, text, n }, text the binder as printed
+  // and n how many variables it binds there.
+  function varLink(M, tok) {
+    const r = M && M.at[tok.id]; if (!r) return null;
+    if (tok.b) {
+      const q = !/^λ/.test(tok.text), marks = [{ id: tok.id, part: tok.part, b: tok.b, c: 'a' }];
+      // the phrase a quantifier came from, or else its word
+      const from = q && tok.o !== tok.id && M.at[tok.o] && M.at[tok.o].leaf && within(M, tok.o, tok.id) ? tok.o : null;
+      const src = from && ([from].concat(up(M, from)).find((id) => id !== tok.id && within(M, id, tok.id) && (raisedOver(M, id) || indexedOver(M, id) || quantifies(M.at[id].type))) || from);
+      return { kind: 'binding', id: tok.id, boxes: src ? [{ id: src, c: 'a' }] : [], marks,
+        say: tok.text + ' binds ' + (tok.n ? (tok.n === 1 ? 'one occurrence' : tok.n + ' occurrences') + ' of ' + tok.text.replace(/^(λ|∀|∃|ι|[A-Za-z]+ )/, '') : 'nothing') + ' here' + (src ? ', and comes from ' + say(M, src) : '') + '.' };
+    }
+    const v = tok.v, ix = v && (v.match(/^x(\d+)$/) || [])[1];
+    if (!v || !hasFree(r, v)) return null;
+    // a single letter is a variable of the book's trees and may be a constant elsewhere
+    const typed = !!(M.set && M.set.idiom && M.set.typeEnv && M.set.typeEnv[v] !== undefined && (M.set.constEnv || {})[v] === undefined);
+    if (!typed && v !== 'w0' && !/\d$/.test(v)) return null;
+    const P = ix ? binderOver(M, tok.id, ix) : null;
+    if (P) { const c = boundBy(M, P); return { kind: 'binding', id: tok.id, boxes: c.boxes, marks: c.marks, say: nameOf(v) + ' is free here, and ' + (M.at[P].parts.length ? c.slot : 'the index ' + ix) + ' binds it higher up.' }; }
+    // up to the last node it is free in, and the binder in the node over that
+    let top = tok.id; for (const p of up(M, tok.id)) { const q = M.at[p]; if (q.parts.length && !hasFree(q, v)) break; top = p; }
+    const over = M.at[top].parent, c = freeUnder(M, top, v);
+    if (over && M.at[over].parts.length) c.marks.push({ id: over, part: M.at[over].parts[0].part, bn: v, c: 'a' });
+    return { kind: 'binding', id: tok.id, boxes: c.boxes, marks: c.marks, say: nameOf(v) + (over && M.at[over].parts.length ? ' is free here, and is bound higher up.' : v === 'w0' ? ' is free: it is the world the sentence is evaluated in.' : ' is free: nothing in the tree binds it.') };
+  }
+
+  /* ---- on the page ------------------------------------------------------------ */
+  // Drawn by setting data-lk on what is there already, so that lighting a link
+  // never redraws a formula under the pointer.
+  const clear = (el) => { if (el) el.querySelectorAll('[data-lk]').forEach((x) => x.removeAttribute('data-lk')); };
+  // which tokens of one formula a mark picks; a token is { b, n, v, o }
+  function lit(M, k, toks) {
+    let bs = null;
+    if (k.b) bs = [String(k.b)];
+    if (k.bn) { const t = toks.find((x) => x.n === k.bn); bs = t ? [t.b] : []; }
+    const from = (t) => !!k.under && t.o !== null && t.o !== undefined && within(M, t.o, k.under);
+    if (k.under) bs = toks.filter((t) => t.n && from(t)).map((t) => t.b);
+    return toks.map((t) => !!k.all || (!!k.v && t.v === k.v) || from(t) || (!!bs && !!t.b && bs.indexOf(t.b) !== -1));
+  }
+  function paint(el, M, link) {
+    clear(el);
+    if (!el || !link) return 0;
+    let n = 0;
+    const put = (x, c) => { if (!x.hasAttribute('data-lk')) { x.setAttribute('data-lk', c); n++; } };
+    const boxes = {}; link.boxes.forEach((b) => { boxes[b.id] = b.c; });
+    el.querySelectorAll('[data-lkbox]').forEach((x) => { const c = boxes[x.getAttribute('data-lkbox')]; if (c) put(x, c); });
+    el.querySelectorAll('[data-fn]').forEach((x) => {
+      const id = x.getAttribute('data-fn'), part = x.getAttribute('data-part');
+      for (const k of link.marks) {
+        if (k.id !== id || (k.part !== '*' && k.part !== part)) continue;
+        const toks = Array.from(x.querySelectorAll('.lk'));
+        lit(M, k, toks.map((t) => ({ b: t.getAttribute('data-b'), n: t.getAttribute('data-n'), v: t.getAttribute('data-v'), o: t.getAttribute('data-o') })))
+          .forEach((yes, i) => { if (yes) put(toks[i], k.c); });
+      }
+    });
+    return n;
+  }
+  // the token of a formula at a point: the one under it, or for a finger the
+  // nearest variable or binder within reach
+  function tokenNear(formula, x, y, reach, which) {
+    let best = null, d0 = reach;
+    formula.querySelectorAll(which || '.lk[data-b], .lk[data-v]').forEach((t) => {
+      for (const r of t.getClientRects()) {
+        const d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+        if (d < d0) { d0 = d; best = t; }
+      }
+    });
+    return best;
+  }
+  // what a token says of itself, for varLink
+  function readToken(t) {
+    const f = t.closest('[data-fn]'), b = t.getAttribute('data-b'), scope = f || t.closest('.lx');
+    const same = b ? Array.from(scope.querySelectorAll('.lk[data-b="' + b + '"]')) : [];
+    return { id: f && f.getAttribute('data-fn'), part: f && f.getAttribute('data-part'), b: b ? Number(b) : 0, v: t.getAttribute('data-v'),
+      o: same.length ? same[0].getAttribute('data-o') : t.getAttribute('data-o'), text: same.length ? same[0].textContent.replace(/[.:]\s*$/, '').trim() : '', n: Math.max(0, same.length - 1) };
+  }
+
+  const LINKS_API = { model, termAt, nodeLink, varLink, lit, paint, clear, tokenNear, readToken, align, mark, within };
+  if (typeof window !== 'undefined') window.ComposeLinks = LINKS_API;
+  if (typeof module !== 'undefined' && module.exports) module.exports = LINKS_API;
+})();

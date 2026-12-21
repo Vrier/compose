@@ -1153,6 +1153,9 @@ function App() {
   // S89: on by default; the steady emphasis and the three-ripple beacon on
   // nodes that are ready to compose (themes.css, .tree-wrap.hl-ready)
   const [highlightReady, setHighlightReady] = useState(() => load('lc2-highlight-ready', true));
+  // S114: pointing at a part of a formula lights what goes with it (links.js);
+  // the attribute is what the formulas outside the tree go by (Notation)
+  const [showLinks, setShowLinks] = useState(() => load('lc2-links', true));
   const [autoCompose, setAutoCompose] = useState(() => load('lc2-auto-compose', false));
   const [exporting, setExporting] = useState(false);
   const [editorInit, setEditorInit] = useState(null); // { text, key, fresh? } | null
@@ -1248,6 +1251,7 @@ function App() {
   useEffect(() => { save('lc2-collapse', collapseResolved); }, [collapseResolved]);
   useEffect(() => { save('lc2-auto-nn', autoNN); }, [autoNN]);
   useEffect(() => { save('lc2-highlight-ready', highlightReady); }, [highlightReady]);
+  useEffect(() => { document.documentElement.setAttribute('data-links', showLinks ? 'on' : 'off'); save('lc2-links', showLinks); }, [showLinks]);
   useEffect(() => { save('lc2-auto-compose', autoCompose); }, [autoCompose]);
   useEffect(() => { document.documentElement.setAttribute('data-dark', darkMode ? 'true' : 'false'); save('lc2-dark', darkMode); }, [darkMode]);
   const [loadErr, setLoadErr] = useState(null);
@@ -2249,7 +2253,7 @@ function App() {
     if (group.kind === 'tree') {
       const meanings = (work[k] && work[k].meanings) || {};
       const lf = (work[k] && work[k].lf) || {};
-      return <TreeView key={k} set={set} problem={problem} meanings={meanings} allowed={allowed} teacherMode={asTeacher} phone={isMobile} answerTiles={answerTiles} onToggleAnswerTiles={toggleAnswerTiles}
+      return <TreeView key={k} set={set} problem={problem} meanings={meanings} allowed={allowed} teacherMode={asTeacher} phone={isMobile} answerTiles={answerTiles} onToggleAnswerTiles={toggleAnswerTiles} links={showLinks}
         viewSwitches={viewSwitches()} onExportPng={exportDerivation} exporting={exporting} wheelZoom={wheelZoom}
         density={t.spacing} showLeaves={t.leaves}
         onSetMeanings={(obj) => updWork(k, { meanings: obj })}
@@ -3180,6 +3184,7 @@ function App() {
   function viewSwitches() {
     const out = [
       { id: 'hl', label: 'Highlight nodes ready to compose', on: highlightReady, toggle: () => setHighlightReady((v) => !v) },
+      { id: 'links', label: isMobile ? 'Light up linked parts on a tap' : 'Light up linked parts on hover', on: showLinks, toggle: () => setShowLinks((v) => !v) },
       { id: 'nn', label: 'Auto-resolve non-branching', on: autoNN, toggle: () => setAutoNN((v) => !v) },
       { id: 'tiles', label: 'Answer tiles', on: answerTiles, toggle: toggleAnswerTiles },
     ];

@@ -414,8 +414,14 @@
     return cand;
   }
 
+  // S114: a node may carry an origin mark `o` (links.js: the word it came from).
+  // The rewriting functions below build new nodes, and each hands the mark on
+  // through here. A term without marks, which is every term outside links.js,
+  // passes through untouched.
+  const keepO = (r, e) => (e && e.o !== undefined && r && typeof r === 'object' && r.o === undefined ? Object.assign({}, r, { o: e.o }) : r);
   // substitute value for free occurrences of varName in e (capture-avoiding)
-  function subst(e, varName, value) {
+  function subst(e, varName, value) { return keepO(substRaw(e, varName, value), e); }
+  function substRaw(e, varName, value) {
     switch (e.t) {
       case 'sym': return e.name === varName ? value : e;
       case 'app': return App(subst(e.fn, varName, value), subst(e.arg, varName, value));
@@ -536,7 +542,8 @@
   // ∃e[bark(e) ∧ agent(e,s) ∧ ⊤] collapses to ∃e[bark(e) ∧ agent(e,s)].
   // Pure simplification (never introduces a β-redex), so it is sound to run
   // once, bottom-up, at the end of normalize.
-  function simplifyBool(e) {
+  function simplifyBool(e) { return keepO(simplifyBoolRaw(e), e); }
+  function simplifyBoolRaw(e) {
     if (!e || typeof e !== 'object') return e;
     const T = (x) => x && x.t === 'sym' && x.name === '⊤';
     const F = (x) => x && x.t === 'sym' && x.name === '⊥';
@@ -571,7 +578,8 @@
   // handled in alphaEqualAC. Source order is preserved (no sort) so a derived sum
   // reads in the order it was composed.
   function flattenOplus(e) { return (e && e.t === 'bin' && e.op === '⊕') ? [...flattenOplus(e.l), ...flattenOplus(e.r)] : [e]; }
-  function simplifyOplus(e) {
+  function simplifyOplus(e) { return keepO(simplifyOplusRaw(e), e); }
+  function simplifyOplusRaw(e) {
     if (!e || typeof e !== 'object') return e;
     switch (e.t) {
       case 'bin': {
@@ -602,7 +610,8 @@
   // conditions — mirroring how simplifyOplus flattens ⊕. It is projection-LITE: a
   // condition cannot escape a binder of one of its free variables (kept inside).
   // Treated opaquely, like ∂: carried and merged, never decided.
-  function floatDef(e) {
+  function floatDef(e) { return keepO(floatDefRaw(e), e); }
+  function floatDefRaw(e) {
     if (!e || typeof e !== 'object') return e;
     switch (e.t) {
       case 'def': {
@@ -685,7 +694,8 @@
     if (r.t === 'sym' && r.name === v && !freeVars(l).has(v)) return l;
     return null;
   }
-  function simplifyEq(e) {
+  function simplifyEq(e) { return keepO(simplifyEqRaw(e), e); }
+  function simplifyEqRaw(e) {
     if (!e || typeof e !== 'object') return e;
     switch (e.t) {
       case 'quant': {
@@ -966,6 +976,33 @@
     }
     return 5;
   }
+  // S114: the linked printer (toLinkedHTML) prints what toHTML prints, with each
+  // token in a span that says what it is linked to: data-b, the binder it is or
+  // is bound by (numbered in the order they are printed, so an outermost λ is
+  // 1); data-n, on a binder, the variable it binds; data-v, the name of a free
+  // variable; data-o, the origin mark of its node. A long formula may break
+  // after a connective (wbr) before it breaks inside a name. Outside it `_lk` is null and the output is toHTML's, unchanged.
+  let _lk = null;
+  const isVarName = (n) => /^[A-Za-z]['‘’′]?$/.test(n) || /^[A-Za-z]\d+$/.test(n);
+  const lkAttr = (k, v) => ' data-' + k + '="' + esc(String(v)).replace(/"/g, '&quot;') + '"';
+  const lkTok = (html, e, extra) => (_lk ? '<span class="lk"' + (extra || '') + (e && e.o !== undefined ? lkAttr('o', e.o) : '') + '>' + html + '</span>' : html);
+  function lkSym(name, e) {
+    if (!_lk) return symHTML(name);
+    const b = _lk.env.get(name);
+    return lkTok(symHTML(name), e, b !== undefined ? lkAttr('b', b) : isVarName(name) ? lkAttr('v', name) : '');
+  }
+  // the binders `list` (each { v, e, html }), then what they scope over
+  function lkBind(list, inner) {
+    if (!_lk) return list.map((x) => x.html).join('') + inner();
+    const old = _lk.env; let out = '';
+    _lk.env = new Map(old);
+    for (const x of list) { _lk.env.set(x.v, ++_lk.n); out += lkTok(x.html, x.e, lkAttr('b', _lk.n) + lkAttr('n', x.v)); }
+    try { return out + inner(); } finally { _lk.env = old; }
+  }
+  function toLinkedHTML(e, mode) {
+    const old = _lk; _lk = { env: new Map(), n: 0 };
+    try { return toHTML(e, -1, mode); } finally { _lk = old; }
+  }
   function symHTML(name) {
     // H&K intensional notation: the evaluation world w0 is written plain w (the
     // matrix world of ⟦·⟧^w); bound worlds stay w', w''. Only in hk mode.
@@ -1012,56 +1049,51 @@
   }
   function toHTML(e, parentPrec = -1, mode) {
     return withNotation(mode, () => {
-      if (_disp === 'aps') return slPrint(e, SL_HTML);
+      if (_disp === 'aps') return _lk ? slLinked(e) : slPrint(e, SL_HTML);
       let s = render(e);
-      if (prec(e) < parentPrec) s = '<span class="lx-paren">(</span>' + s + '<span class="lx-paren">)</span>';
+      if (prec(e) < parentPrec) s = lkTok('<span class="lx-paren">(</span>', e) + s + lkTok('<span class="lx-paren">)</span>', e);
       return s;
     });
   }
+  const LP = '<span class="lx-paren">(</span>', RP = '<span class="lx-paren">)</span>', DOT = '<span class="lx-dot">.</span>';
   function render(e) {
+    const op = (cls, g) => lkTok('<span class="lx-op lx-' + cls + '">' + g + '</span>', e);
+    const T = (html) => lkTok(html, e);
     switch (e.t) {
-      case 'sym': return symHTML(e.name);
+      case 'sym': return lkSym(e.name, e);
       case 'app': {
         const { head, args } = spine(e);
         if (head.t === 'sym') {
           // predicate / function application: name(arg, arg)
-          return symHTML(head.name) + '<span class="lx-paren">(</span>' +
-            args.map((a) => toHTML(a, -1)).join('<span class="lx-comma">, </span>') +
-            '<span class="lx-paren">)</span>';
+          return lkSym(head.name, head) + T(LP) +
+            args.map((a) => toHTML(a, -1)).join(T('<span class="lx-comma">, </span>')) +
+            T(RP);
         }
         // (complex)(arg)(arg)
-        return toHTML(head, 5) + args.map((a) => '<span class="lx-paren">(</span>' + toHTML(a, -1) + '<span class="lx-paren">)</span>').join('');
+        return toHTML(head, 5) + args.map((a) => T(LP) + toHTML(a, -1) + T(RP)).join('');
       }
-      case 'not': return '<span class="lx-op lx-neg">¬</span>' + toHTML(e.e, 4);
-      case 'star': return '<span class="lx-op lx-star">∗</span>' + toHTML(e.e, 5);
-      case 'partial': return '<span class="lx-op lx-partial">∂</span><span class="lx-paren">(</span>' + toHTML(e.e, 0) + '<span class="lx-paren">)</span>';
-      case 'gsum': return '<span class="lx-op lx-gsum">⊕</span>' + toHTML(e.e, 5);
-      case 'card': return '<span class="lx-op lx-card">|</span>' + toHTML(e.e, 0) + '<span class="lx-op lx-card">|</span>';
+      case 'not': return op('neg', '¬') + toHTML(e.e, 4);
+      case 'star': return op('star', '∗') + toHTML(e.e, 5);
+      case 'partial': return op('partial', '∂') + T(LP) + toHTML(e.e, 0) + T(RP);
+      case 'gsum': return op('gsum', '⊕') + toHTML(e.e, 5);
+      case 'card': return op('card', '|') + toHTML(e.e, 0) + op('card', '|');
       case 'def': {
         // hk: H&K colon — "ψ defined iff φ" shown as φ : ψ (never reverts to ∂∧).
         // cc: the C&C ∂(φ) ∧ ψ form.
-        if (_disp === 'hk') return '<span class="lx-presup">' + toHTML(e.cond, 3) + '</span><span class="lx-colon"> : </span>' + toHTML(e.e, 0);
-        return render(Bin('∧', Partial(e.cond), e.e));
+        if (_disp === 'hk') return '<span class="lx-presup">' + toHTML(e.cond, 3) + '</span>' + T('<span class="lx-colon"> : </span>') + toHTML(e.e, 0);
+        return render(keepO(Bin('∧', keepO(Partial(e.cond), e), e.e), e));
       }
-      case 'bin': {
-        const op = e.op;
-        return toHTML(e.l, prec(e) + (op === '→' || op === '↔' ? 1 : 0)) +
-          '<span class="lx-op lx-' + opClass(op) + '">' + opGlyph(op) + '</span>' +
-          toHTML(e.r, prec(e));
-      }
+      case 'bin': return toHTML(e.l, prec(e) + (e.op === '→' || e.op === '↔' ? 1 : 0)) + op(opClass(e.op), opGlyph(e.op)) + (_lk ? '<wbr>' : '') + toHTML(e.r, prec(e));
       case 'lam': {
         // partial λ (H&K): λx : φ . ψ
-        if (e.dom) return '<span class="lx-binder">λ' + varNoItalic(e.v) + '</span><span class="lx-colon"> : </span>' + toHTML(e.dom, 1) + '<span class="lx-dot"> . </span>' + toHTML(e.body, 0);
+        if (e.dom) return lkBind([{ v: e.v, e, html: '<span class="lx-binder">λ' + varNoItalic(e.v) + '</span>' }], () => T('<span class="lx-colon"> : </span>') + toHTML(e.dom, 1) + T('<span class="lx-dot"> . </span>') + toHTML(e.body, 0));
         // gather lambda chain (stop at a partial λ)
         let chain = [], cur = e;
-        while (cur.t === 'lam' && !cur.dom) { chain.push(cur.v); cur = cur.body; }
-        return '<span class="lx-binder">' + chain.map((v) => 'λ' + varNoItalic(v)).join('') + '</span>' +
-          '<span class="lx-dot">.</span>' + toHTML(cur, 0);
+        while (cur.t === 'lam' && !cur.dom) { chain.push(cur); cur = cur.body; }
+        if (_lk) return lkBind(chain.map((n) => ({ v: n.v, e: n, html: '<span class="lx-binder">λ' + varNoItalic(n.v) + '</span>' })), () => lkTok(DOT, chain[chain.length - 1]) + toHTML(cur, 0));
+        return '<span class="lx-binder">' + chain.map((n) => 'λ' + varNoItalic(n.v)).join('') + '</span>' + DOT + toHTML(cur, 0);
       }
-      case 'quant': {
-        const g = { '∀': '∀', '∃': '∃', 'ι': 'ι' }[e.q];
-        return '<span class="lx-binder">' + g + varNoItalic(e.v) + '</span><span class="lx-dot">.</span>' + toHTML(e.body, 0);
-      }
+      case 'quant': return lkBind([{ v: e.v, e, html: '<span class="lx-binder">' + e.q + varNoItalic(e.v) + '</span>' }], () => T(DOT) + toHTML(e.body, 0));
     }
     return '';
   }
@@ -1360,6 +1392,26 @@
     }
     return k.core(e);     // a node SL does not have: show it in the core notation
   }
+  // S114: slPrint(e, SL_HTML) for the linked printer
+  function slLinked(e) {
+    const T = (html, at) => lkTok(html, at || e), K = SL_HTML;
+    const q = (at, sym, v) => ({ v, e: at, html: K.q(slQuantLabel(sym), v) });
+    switch (e.t) {
+      case 'sym': { const l = slQuantLabel(e.name); return l !== undefined ? T(K.sym(l)) : lkSym(e.name, e); }
+      case 'lam': return slIsNeg(e) ? T(K.neg) : e.dom ? K.core(e) : lkBind([{ v: e.v, e, html: K.lam(e.v) }], () => slLinked(e.body));
+      case 'not': return T(K.neg) + ((e.e.t === 'bin' && (e.e.op === '∧' || e.e.op === '⊓')) ? slLinked(e.e) : T(K.lp) + slLinked(e.e) + T(K.rp));
+      case 'bin': return (e.op !== '∧' && e.op !== '⊓') ? K.core(e) : T(K.lp) + slLinked(e.l) + T(e.op === '∧' ? K.and : K.cap) + slLinked(e.r) + T(K.rp);
+      case 'app': {
+        if (slIsQuantified(e)) {
+          const d = e.fn, u = d.arg.v;
+          return T(K.lb, d) + lkBind([q(d, d.fn.name, u)], () => slLinked(d.arg.body) + T(K.rb, d) + T(K.lp) + slLinked(e.arg.v === u ? e.arg.body : subst(e.arg.body, e.arg.v, Sym(u))) + T(K.rp));
+        }
+        if (slIsPrefix(e)) return T(K.lb) + lkBind([q(e, e.fn.name, e.arg.v)], () => slLinked(e.arg.body) + T(K.rb));
+        return ((e.fn.t === 'lam' && !slIsNeg(e.fn)) ? T(K.lp) + slLinked(e.fn) + T(K.rp) : slLinked(e.fn)) + T(K.lp) + slLinked(e.arg) + T(K.rp);
+      }
+    }
+    return K.core(e);
+  }
   function slToStr(e, abbrev) { return slPrint(e, SL_STR, !!abbrev); }
 
   // SL → the core language, by the definition of each symbol.
@@ -1502,7 +1554,7 @@ const LC_API = {
     toLaTeX, typeToLaTeX,
     alphaEqual, alphaEqualAC, equiv, prettifyVars, etaReduce, equivACη,
     parseType, typeToHTML, typeToStr, typeEqual, isFun,
-    toHTML, toStr,
+    toHTML, toLinkedHTML, toStr,
   };
 if (typeof window !== 'undefined') window.LC = LC_API;
 if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;

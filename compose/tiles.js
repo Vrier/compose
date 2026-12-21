@@ -185,6 +185,21 @@
     })(term, []);
     return out;
   }
+  // S114: which binder each token of the formula is bound by, as the linked
+  // printer numbers them: { b, n } by the place of the token. The two print the
+  // same names in the same order; where they do not (No x is one binder and two
+  // tokens) nothing is linked.
+  function boundIn(term, toks, E) {
+    const named = [], out = {};
+    if (!E.toLinkedHTML) return out;
+    E.toLinkedHTML(term).split('<span class="lk"').slice(1).forEach((h) => {
+      const at = h.indexOf('>'), a = h.slice(0, at), text = h.slice(at + 1).replace(/<[^>]*>/g, '').trim();
+      if (/^[A-Za-z0-9λ∀∃ι]/.test(text)) named.push({ b: (a.match(/data-b="(\d+)"/) || [])[1], n: (a.match(/data-n="([^"]*)"/) || [])[1] });
+    });
+    const mine = toks.map((t, i) => i).filter((i) => isName(toks[i].text) || isBinder(toks[i].text));
+    if (mine.length === named.length) mine.forEach((i, k) => { if (named[k].b) out[i] = named[k]; });
+    return out;
+  }
   function model(term, E, map) {
     const text = E.toStr(term);
     const toks = tokensAt(text);
@@ -240,7 +255,9 @@
       }
     });
     spans.sort((x, y) => (x.b - x.a) - (y.b - y.a) || x.a - y.a);
-    return { text, toks, spans, map: map || {} };
+    let bound = {};
+    try { bound = boundIn(term, toks, E); } catch (e) { bound = {}; }
+    return { text, toks, spans, map: map || {}, bound };
   }
 
   function smallest(M, a, b, strict) {
