@@ -1322,7 +1322,7 @@
    *   reading?:{format:string, markdown:string}}} ParsedSet
    * @typedef {{id:string, kind:'tree', title:string, directions:string, problems:Problem[]}} Group
    * @typedef {{id:string, kind:'tree', tree:string, gloss:string, expected:string,
-   *   note:string, section:string, hints?:string[], targetsMode?:'any', targets?:string[]}} Problem
+   *   note:string, section:string, hints?:string[], targetsMode?:'any', targetsShown?:'count', targetsRoutes?:'both', targets?:string[]}} Problem
    */
   // Native COMPOSE exercise format (JSON). See FORMAT.md and
   // schemas/compose.schema.json. Second use: opts = { collect: true } turns on
@@ -1452,6 +1452,8 @@
           if (typeof item.id === 'string' && STABLE_ID_RE.test(item.id)) iid = item.id;
           else diag('warn', ipath + '.id', 'invalid id (allowed: 1–32 chars of A–Z a–z 0–9 _ -) — positional fallback used');
         } else diag('warn', ipath, 'missing stable id — inserting or reordering derivations will scramble saved student progress');
+        if (item.targetsShown !== undefined && item.targetsShown !== 'names' && item.targetsShown !== 'count') diag('warn', ipath + '.targetsShown', 'must be "names" or "count"; read as "names"');
+        if (item.targetsRoutes !== undefined && item.targetsRoutes !== 'any' && item.targetsRoutes !== 'both') diag('warn', ipath + '.targetsRoutes', 'must be "any" or "both"; read as "any"');
         const tgts = Array.isArray(item.targets) ? item.targets.filter(Boolean) : (item.target ? [item.target] : []);
         if (collect) {
           const treeSrc = String(item.tree || '').trim();
@@ -1473,6 +1475,9 @@
           section: (item.reading && item.reading.section) || item.section || '',
           hints: Array.isArray(item.hints) ? item.hints.filter((h) => typeof h === 'string' && h.trim()) : undefined,
           targetsMode: item.targetsMode === 'any' ? 'any' : undefined,
+          // S113: what a student sees of the readings to find, and how each is derived
+          targetsShown: item.targetsShown === 'count' ? 'count' : undefined,
+          targetsRoutes: item.targetsRoutes === 'both' ? 'both' : undefined,
           // S91: the author's mark for a structure designed not to compose
           composes: item.composes === false ? false : undefined,
           targets: tgts.length ? tgts : undefined });

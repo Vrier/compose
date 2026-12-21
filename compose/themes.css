@@ -236,22 +236,6 @@ button, input, select, textarea { font-family: inherit; font-weight: inherit; }
 .ref-link:hover { color: var(--accent-ink); border-color: var(--accent); background: var(--accent-soft); }
 .prob-title { font-size: 27px; font-weight: 600; letter-spacing: -0.015em; margin: 6px 0 0; }
 .prob-title .q { color: var(--faint-text); font-weight: 500; }
-/* scope target checkboxes */
-.scope-targets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.scope-cb {
-  display: flex; align-items: center; gap: 7px;
-  background: var(--panel-2); border: 1.5px solid var(--line);
-  border-radius: 8px; padding: 5px 12px; cursor: pointer; font-size: 13px;
-  color: var(--ink-soft); transition: border-color 0.15s, background 0.15s;
-}
-.scope-cb:hover { border-color: var(--accent); }
-.scope-cb.active { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
-.scope-cb.done { border-color: var(--good); background: color-mix(in oklab, var(--good) 10%, transparent); color: var(--ink); }
-.scope-cb-box { font-size: 15px; color: var(--accent-ink); }
-.scope-cb.done .scope-cb-box { color: var(--good); }
-.scope-cb-text { display: flex; flex-direction: column; gap: 1px; text-align: left; }
-.scope-cb-sub { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-family: inherit; }
-.scope-cb-formula { font-size: 12px; color: var(--ink-soft); font-family: 'IBM Plex Mono', monospace; margin-top: 3px; line-height: 1.4; white-space: normal; }
 .prob-targets { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; }
 .prob-target-line {
   font-size: 12.5px; color: var(--ink-soft); font-family: 'IBM Plex Mono', monospace;
@@ -3444,3 +3428,43 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
 /* the sentence over a derivation takes two lines before it is cut: the reading
    to derive stands in brackets at its end */
 .ph-gloss { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.25; }
+
+/* ---- S113: readings to find ------------------------------------------------- */
+.readings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr)); gap: 8px 10px; margin-top: 8px; }
+.reading { min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 3px; padding: 7px 11px; border: 1.5px dashed color-mix(in oklab, var(--muted) 55%, var(--panel)); border-radius: 10px; background: transparent; color: var(--ink); font: inherit; text-align: left; }
+.reading.done { border: 1.5px solid color-mix(in oklab, var(--good) 48%, var(--panel)); background: var(--panel); }
+.reading.on { box-shadow: 0 0 0 2px var(--accent); }
+.reading-head { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 9px; min-width: 0; }
+.reading-ring { flex: none; width: 17px; height: 17px; box-sizing: border-box; display: grid; place-items: center; border: 1.6px solid var(--muted); border-radius: 50%; font-size: 11px; font-weight: 700; line-height: 1; color: var(--panel); }
+.reading-ring.on { border-color: color-mix(in oklab, var(--good) 82%, var(--ink)); background: color-mix(in oklab, var(--good) 82%, var(--ink)); }
+.reading-name { font-size: 15px; font-weight: 600; }
+.reading-tag { font-size: 11.5px; color: var(--muted); }
+.reading-formula .lx-var, .reading-formula .lx-const, .reading-formula .lx-comma { overflow-wrap: normal; }
+.reading-formula { min-width: 0; overflow-wrap: break-word; font-size: 14px; line-height: 1.4; }
+.reading-how { font-size: 13px; line-height: 1.4; color: var(--muted); overflow-wrap: break-word; }
+.reading.done .reading-how { color: var(--ink-soft); }
+.reading-show { margin-left: auto; flex: none; min-height: 26px; padding: 1px 10px; border: 1.5px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--accent-ink); font: inherit; font-size: 13px; cursor: pointer; }
+.reading-show:hover, .reading-show.on { border-color: var(--accent); background: var(--accent-soft); }
+.reading-line { display: flex; align-items: center; gap: 8px; min-height: 27px; }
+.reading-line .reading-ring { width: 15px; height: 15px; font-size: 10px; }
+.reading-by { flex: 1; min-width: 0; line-height: 1.35; }
+.reading-route { font-size: 13px; font-weight: 600; }
+.readings.compact { display: flex; flex-wrap: wrap; gap: 6px; }
+.readings.compact .reading { flex: 1 1 0; min-width: 128px; min-height: 40px; justify-content: center; padding: 4px 11px; }
+.readings.compact > .reading:not(:has(.reading-line)) { flex-direction: row; justify-content: flex-start; align-items: center; gap: 8px; }
+.readings.compact button.reading { cursor: pointer; }
+.readings.compact .reading-line { min-height: 34px; }
+.readings.compact .reading-show { min-height: 32px; }
+.reading-says { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.reading-says .feedback { flex: 1 1 280px; margin: 0; }
+.reading-next { flex: none; }
+.app.is-mobile .reading-next { min-height: 44px; }
+.ex-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ex-text > .colx-gloss, .nav-item .ex-text > .gloss { flex: none; }
+.colx-tally { display: flex; align-items: center; gap: 7px; margin-top: 3px; font-size: 12px; color: var(--muted); }
+.colx-tally-bar { width: 54px; height: 4px; border-radius: 3px; overflow: hidden; background: color-mix(in oklab, var(--muted) 28%, var(--panel)); }
+.colx-tally-bar > span { display: block; height: 100%; background: color-mix(in oklab, var(--good) 82%, var(--ink)); }
+.colx-item.on .colx-tally, .nav-item.active .colx-tally { color: var(--ink-soft); }
+.fe-targets-set { display: flex; flex-wrap: wrap; gap: 5px 14px; padding-top: 2px; }
+.fe-targets-set label { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ink-soft); min-width: 0; }
+.app.is-mobile .fe-targets-mode { min-height: 40px; font-size: 16px; }

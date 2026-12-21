@@ -846,52 +846,59 @@ ch13.4-attitudes | g1p0 | \forall w'.\mathit{boul}(w_{0}, f, w') \rightarrow \ma
 ch13.4-attitudes | g1p1 | \forall w'.\mathit{boul}(w_{0}, g, w') \rightarrow \mathit{find}(w', f, \iota x.\mathit{ring}(w', x))
 ch13.4-attitudes | g2p0 | \forall w'.\mathit{acc}(w_{0}, w') \rightarrow (\forall w.\mathit{dox}(w', g, w) \rightarrow \mathit{ride}(w, f))
 ch13.4-attitudes | g2p1 | \forall w'.\mathit{dox}(w_{0}, g, w') \rightarrow (\forall w.\mathit{acc}(w', w) \rightarrow \mathit{sing}(w, s))
-ch13.5-dere | g0p0 | \forall w'.\mathit{dox}(w_{0}, g, w') \rightarrow (\exists x.\mathit{dragon}(w', x) \land \mathit{ride}(w', x))
-ch13.5-dere | g0p0 | F | % ============================================================
-ch13.5-dere | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
-ch13.5-dere | g0p0 | F | % Requires in your document preamble:
-ch13.5-dere | g0p0 | F | %   \usepackage{forest}
-ch13.5-dere | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
-ch13.5-dere | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
-ch13.5-dere | g0p0 | F | % ============================================================
-ch13.5-dere | g0p0 | F | % "Gandalf believes a dragon rides. (de dicto — no particular dragon)"
-ch13.5-dere | g0p0 | F | \begin{forest}
-ch13.5-dere | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
-ch13.5-dere | g0p0 | F |   [{\cnode{S} \\ {$\forall w'.\mathit{dox}(w_{0}, g, w') \rightarrow (\exists x.\mathit{dragon}(w', x) \land \mathit{ride}(w', x))$} \\ {\footnotesize $t$} \\ \crule{FA}}
-ch13.5-dere | g0p0 | F |     [{\cnode{DP} \\ {$g$} \\ {\footnotesize $e$} \\ \crule{NN}}
-ch13.5-dere | g0p0 | F |       [{\textit{Gandalf} \\ {$g$} \\ {\footnotesize $e$}}]
-ch13.5-dere | g0p0 | F |     ]
-ch13.5-dere | g0p0 | F |     [{\cnode{VP} \\ {$\lambda x.\forall w'.\mathit{dox}(w_{0}, x, w') \rightarrow (\exists x.\mathit{dragon}(w', x) \land \mathit{ride}(w', x))$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{IFA}}
-ch13.5-dere | g0p0 | F |       [{\cnode{V} \\ {$\lambda p \lambda x.\forall w'.\mathit{dox}(w_{0}, x, w') \rightarrow p(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,\langle e,t\rangle\rangle$} \\ \crule{NN}}
-ch13.5-dere | g0p0 | F |         [{\textit{believes} \\ {$\lambda p \lambda x.\forall w'.\mathit{dox}(w_{0}, x, w') \rightarrow p(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,\langle e,t\rangle\rangle$}}]
-ch13.5-dere | g0p0 | F |       ]
-ch13.5-dere | g0p0 | F |       [{\cnode{CP} \\ {$\exists x.\mathit{dragon}(w_{0}, x) \land \mathit{ride}(w_{0}, x)$} \\ {\footnotesize $t$} \\ \crule{NN}}
-ch13.5-dere | g0p0 | F |         [{\cnode{S} \\ {$\exists x.\mathit{dragon}(w_{0}, x) \land \mathit{ride}(w_{0}, x)$} \\ {\footnotesize $t$} \\ \crule{FA}}
-ch13.5-dere | g0p0 | F |           [{\cnode{DP} \\ {$\lambda Y.\exists x.\mathit{dragon}(w_{0}, x) \land Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,t\rangle$} \\ \crule{FA}}
-ch13.5-dere | g0p0 | F |             [{\cnode{D} \\ {$\lambda X \lambda Y.\exists x.X(x) \land Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle$} \\ \crule{NN}}
-ch13.5-dere | g0p0 | F |               [{\textit{a} \\ {$\lambda X \lambda Y.\exists x.X(x) \land Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle$}}]
-ch13.5-dere | g0p0 | F |             ]
-ch13.5-dere | g0p0 | F |             [{\cnode{NP} \\ {$\lambda x.\mathit{dragon}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
-ch13.5-dere | g0p0 | F |               [{\textit{dragon} \\ {$\lambda x.\mathit{dragon}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
-ch13.5-dere | g0p0 | F |             ]
-ch13.5-dere | g0p0 | F |           ]
-ch13.5-dere | g0p0 | F |           [{\cnode{VP} \\ {$\lambda x.\mathit{ride}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
-ch13.5-dere | g0p0 | F |             [{\textit{rides} \\ {$\lambda x.\mathit{ride}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
-ch13.5-dere | g0p0 | F |           ]
-ch13.5-dere | g0p0 | F |         ]
-ch13.5-dere | g0p0 | F |       ]
-ch13.5-dere | g0p0 | F |     ]
-ch13.5-dere | g0p0 | F |   ]
-ch13.5-dere | g0p0 | F | \end{forest}
-ch13.5-dere | g0p0 | F | 
-ch13.5-dere | g0p1 | \forall w'.\mathit{boul}(w_{0}, f, w') \rightarrow (\exists x.\mathit{elf}(w', x) \land \mathit{sing}(w', x))
-ch13.5-dere | g0p2 | \forall w'.\mathit{dox}(w_{0}, s, w') \rightarrow (\forall x.\mathit{hobbit}(w', x) \rightarrow \mathit{find}(w', x, \iota x.\mathit{ring}(w', x)))
-ch13.5-dere | g1p0 | \forall w'.\mathit{dox}(w_{0}, g, w') \rightarrow (\exists x.\mathit{dragon}(w', x) \land \mathit{ride}(w', x))
-ch13.5-dere | g1p1 | \forall w'.\mathit{boul}(w_{0}, f, w') \rightarrow (\exists x.\mathit{elf}(w', x) \land \mathit{sing}(w', x))
-ch13.5-dere | g1p2 | \forall w'.\mathit{dox}(w_{0}, s, w') \rightarrow (\exists x.\mathit{hobbit}(w', x) \land \mathit{find}(w', x, \iota x.\mathit{ring}(w', x)))
-ch13.5-dere | g2p0 | \forall w'.\mathit{acc}(w_{0}, w') \rightarrow \mathit{ride}(w', f)
-ch13.5-dere | g2p1 | \forall w'.\mathit{acc}(w_{0}, w') \rightarrow (\exists x.\mathit{hobbit}(w', x) \land \mathit{find}(w', x, \iota x.\mathit{ring}(w', x)))
-ch13.5-dere | g2p2 | \forall w'.\mathit{acc}(w_{0}, w') \rightarrow (\exists x.\mathit{hobbit}(w', x) \land \mathit{find}(w', x, \iota x.\mathit{ring}(w', x)))
+ch13.5-dere | i-every-hobbit | \forall w'.\mathit{dox}(w_{0}, s, w') \rightarrow (\forall x.\mathit{hobbit}(w', x) \rightarrow \mathit{find}(w', x, \iota x.\mathit{ring}(w', x)))
+ch13.5-dere | i-every-hobbit | F | % ============================================================
+ch13.5-dere | i-every-hobbit | F | % COMPOSE derivation export — compose.tstephen.com
+ch13.5-dere | i-every-hobbit | F | % Requires in your document preamble:
+ch13.5-dere | i-every-hobbit | F | %   \usepackage{forest}
+ch13.5-dere | i-every-hobbit | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+ch13.5-dere | i-every-hobbit | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+ch13.5-dere | i-every-hobbit | F | % ============================================================
+ch13.5-dere | i-every-hobbit | F | % "Sam believes every hobbit finds the ring. (de dicto)"
+ch13.5-dere | i-every-hobbit | F | \begin{forest}
+ch13.5-dere | i-every-hobbit | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+ch13.5-dere | i-every-hobbit | F |   [{\cnode{S} \\ {$\forall w'.\mathit{dox}(w_{0}, s, w') \rightarrow (\forall x.\mathit{hobbit}(w', x) \rightarrow \mathit{find}(w', x, \iota x.\mathit{ring}(w', x)))$} \\ {\footnotesize $t$} \\ \crule{FA}}
+ch13.5-dere | i-every-hobbit | F |     [{\cnode{DP} \\ {$s$} \\ {\footnotesize $e$} \\ \crule{NN}}
+ch13.5-dere | i-every-hobbit | F |       [{\textit{Sam} \\ {$s$} \\ {\footnotesize $e$}}]
+ch13.5-dere | i-every-hobbit | F |     ]
+ch13.5-dere | i-every-hobbit | F |     [{\cnode{VP} \\ {$\lambda x.\forall w'.\mathit{dox}(w_{0}, x, w') \rightarrow (\forall x.\mathit{hobbit}(w', x) \rightarrow \mathit{find}(w', x, \iota x.\mathit{ring}(w', x)))$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{IFA}}
+ch13.5-dere | i-every-hobbit | F |       [{\cnode{V} \\ {$\lambda p \lambda x.\forall w'.\mathit{dox}(w_{0}, x, w') \rightarrow p(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,\langle e,t\rangle\rangle$} \\ \crule{NN}}
+ch13.5-dere | i-every-hobbit | F |         [{\textit{believes} \\ {$\lambda p \lambda x.\forall w'.\mathit{dox}(w_{0}, x, w') \rightarrow p(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,\langle e,t\rangle\rangle$}}]
+ch13.5-dere | i-every-hobbit | F |       ]
+ch13.5-dere | i-every-hobbit | F |       [{\cnode{CP} \\ {$\forall x.\mathit{hobbit}(w_{0}, x) \rightarrow \mathit{find}(w_{0}, x, \iota x.\mathit{ring}(w_{0}, x))$} \\ {\footnotesize $t$} \\ \crule{NN}}
+ch13.5-dere | i-every-hobbit | F |         [{\cnode{S} \\ {$\forall x.\mathit{hobbit}(w_{0}, x) \rightarrow \mathit{find}(w_{0}, x, \iota x.\mathit{ring}(w_{0}, x))$} \\ {\footnotesize $t$} \\ \crule{FA}}
+ch13.5-dere | i-every-hobbit | F |           [{\cnode{DP} \\ {$\lambda Y.\forall x.\mathit{hobbit}(w_{0}, x) \rightarrow Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,t\rangle$} \\ \crule{FA}}
+ch13.5-dere | i-every-hobbit | F |             [{\cnode{D} \\ {$\lambda X \lambda Y.\forall x.X(x) \rightarrow Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle$} \\ \crule{NN}}
+ch13.5-dere | i-every-hobbit | F |               [{\textit{every} \\ {$\lambda X \lambda Y.\forall x.X(x) \rightarrow Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle$}}]
+ch13.5-dere | i-every-hobbit | F |             ]
+ch13.5-dere | i-every-hobbit | F |             [{\cnode{NP} \\ {$\lambda x.\mathit{hobbit}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+ch13.5-dere | i-every-hobbit | F |               [{\textit{hobbit} \\ {$\lambda x.\mathit{hobbit}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+ch13.5-dere | i-every-hobbit | F |             ]
+ch13.5-dere | i-every-hobbit | F |           ]
+ch13.5-dere | i-every-hobbit | F |           [{\cnode{VP} \\ {$\lambda x.\mathit{find}(w_{0}, x, \iota x.\mathit{ring}(w_{0}, x))$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{FA}}
+ch13.5-dere | i-every-hobbit | F |             [{\cnode{V} \\ {$\lambda y \lambda x.\mathit{find}(w_{0}, x, y)$} \\ {\footnotesize $\langle e,\langle e,t\rangle\rangle$} \\ \crule{NN}}
+ch13.5-dere | i-every-hobbit | F |               [{\textit{finds} \\ {$\lambda y \lambda x.\mathit{find}(w_{0}, x, y)$} \\ {\footnotesize $\langle e,\langle e,t\rangle\rangle$}}]
+ch13.5-dere | i-every-hobbit | F |             ]
+ch13.5-dere | i-every-hobbit | F |             [{\cnode{DP} \\ {$\iota x.\mathit{ring}(w_{0}, x)$} \\ {\footnotesize $e$} \\ \crule{FA}}
+ch13.5-dere | i-every-hobbit | F |               [{\cnode{D} \\ {$\lambda X.\iota x.X(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$} \\ \crule{NN}}
+ch13.5-dere | i-every-hobbit | F |                 [{\textit{the} \\ {$\lambda X.\iota x.X(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$}}]
+ch13.5-dere | i-every-hobbit | F |               ]
+ch13.5-dere | i-every-hobbit | F |               [{\cnode{NP} \\ {$\lambda x.\mathit{ring}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+ch13.5-dere | i-every-hobbit | F |                 [{\textit{ring} \\ {$\lambda x.\mathit{ring}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+ch13.5-dere | i-every-hobbit | F |               ]
+ch13.5-dere | i-every-hobbit | F |             ]
+ch13.5-dere | i-every-hobbit | F |           ]
+ch13.5-dere | i-every-hobbit | F |         ]
+ch13.5-dere | i-every-hobbit | F |       ]
+ch13.5-dere | i-every-hobbit | F |     ]
+ch13.5-dere | i-every-hobbit | F |   ]
+ch13.5-dere | i-every-hobbit | F | \end{forest}
+ch13.5-dere | i-every-hobbit | F | 
+ch13.5-dere | i-frodo-rides | \forall w'.\mathit{acc}(w_{0}, w') \rightarrow \mathit{ride}(w', f)
+ch13.5-dere | i-a-hobbit | \forall w'.\mathit{dox}(w_{0}, s, w') \rightarrow (\exists x.\mathit{hobbit}(w', x) \land \mathit{find}(w', x, \iota x.\mathit{ring}(w', x)))
+ch13.5-dere | i-dragon | \forall w'.\mathit{dox}(w_{0}, g, w') \rightarrow (\exists x.\mathit{dragon}(w', x) \land \mathit{ride}(w', x))
+ch13.5-dere | i-elf | \forall w'.\mathit{boul}(w_{0}, f, w') \rightarrow (\exists x.\mathit{elf}(w', x) \land \mathit{sing}(w', x))
+ch13.5-dere | i-necessarily | \forall w'.\mathit{acc}(w_{0}, w') \rightarrow (\exists x.\mathit{hobbit}(w', x) \land \mathit{find}(w', x, \iota x.\mathit{ring}(w', x)))
 ch13.6-worlds-times | g0p0 | \mathit{dawn} = t_{1} \land \partial(t_{1} < \mathit{now}) \land (\exists t'.t' \subseteq t_{1} \land \mathit{ride}(w_{0}, t', f))
 ch13.6-worlds-times | g0p0 | F | % ============================================================
 ch13.6-worlds-times | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
@@ -1267,7 +1274,6 @@ ch8.1-defn | g2p1 | \mathit{slay}(\iota x.\mathit{balrog}(x), \iota x.\mathit{wi
 ch8.1-defn | g2p2 | \mathit{flee}(\iota x.\mathit{fellowship}(x), \iota y.\mathit{poss}(w, y) \land \mathit{kingdom}(y))
 ch8.1-defn | g3p0 | \mathit{admire}(w, \iota y.\mathit{poss}(x_{1}, y) \land \mathit{hair}(y))
 ch8.1-defn | i-sword-free | UNSOLVED
-ch8.1-defn | i-sword-bound | UNSOLVED
 ch8.1-defn | i-king-bb | \mathit{love}(\iota y.\mathit{poss}(b, y) \land \mathit{king}(y), b) \land \mathit{until}(\mathit{die}(b))
 ch8.1-defn | i-king-bk | \mathit{love}(\iota y.\mathit{poss}(b, y) \land \mathit{king}(y), b) \land \mathit{until}(\mathit{die}(\iota y.\mathit{poss}(b, y) \land \mathit{king}(y)))
 ch8.1-defn | i-king-kb | \mathit{love}(\iota y.\mathit{poss}(b, y) \land \mathit{king}(y), \iota y.\mathit{poss}(b, y) \land \mathit{king}(y)) \land \mathit{until}(\mathit{die}(b))

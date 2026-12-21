@@ -153,7 +153,7 @@ scripts/capture-walkthroughs.mjs); `/about/` = citation page; `/_/` = PB
 admin. Worksheets are shared through unlock codes or `.compose.json` files
 only. Instructor content lives in the `versions` collection (bundle JSON),
 validated on save by the real engine running inside PB's goja VM. Deploys:
-push to `main` → GitHub Actions runs all twelve test suites → SSH →
+push to `main` → GitHub Actions runs all thirteen test suites → SSH →
 `deploy/deploy.sh` (pull, build, restart). PB data lives in
 `/srv/compose-data`, never touched by deploys; nightly PB zips + Hetzner
 Backups (restore drill passed 2026-07-11, `deploy/restore-drill.sh`). See
@@ -270,6 +270,32 @@ clause with another label has no landing site. The raised phrase takes the index
 `LCFormat.raiseIndex` gives it (S111): that of a pronoun it c-commands where it
 stands, which it then binds, and otherwise one nothing in the tree uses, since
 Predicate Abstraction binds every variable of its index under the landing site.
+
+A raise clears the meaning of every node over the new trace
+(`ComposeReadings.afterRaise`, S113): it was worked out with the phrase in place.
+
+## Sentences with more than one reading
+
+A derivation with several targets, all wanted, has readings to find (S113). The
+student chooses none beforehand: a finished derivation fills the slot of the
+reading it gives. `compose/readings.js` (plain JS, after `exercises.js`) holds
+the logic: `open`/`pack` read and write the work, `judge` says which reading a
+derivation gives, `wayOf` how it was reached (a route and a sentence), `keptOf`
+what the next derivation starts from, `slots` and `tally` what is shown.
+
+- The readings found are kept in the derivation's `meanings` under `__found`,
+  each with its own tree and meanings; `__now` marks the derivation in hand once
+  it is entered there. Work stored before S113 (`__scopes`, `__done`) is read by
+  `open` and written back in the new form.
+- `showing` in `TreeView` puts a reading that was found on the stage, to look at
+  only: `effectiveSetMeanings` does nothing, and nothing can be raised, shifted
+  or reset.
+- `targetsShown: "count"` gives only the number of readings; `targetsRoutes:
+  "both"` asks for each by raising and by the Argument raising shifts
+  (`Authoring.routeIssues` tells the author when a route is missing).
+- `onComplete` runs when every slot is filled, so the exercise is solved then.
+- `test/readings.mjs` (in `npm test`) derives both readings of every such
+  sentence in the library, in both orders.
 
 ## Entries the student writes
 

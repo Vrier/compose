@@ -550,6 +550,12 @@ function DerivationRow({ item, id, set, allow, lex, sections, drawn, labels, onC
     // eslint-disable-next-line
   }, [look, nTargets]);
   const checks = React.useMemo(() => (set && !marked ? Authoring.checkTargets(JSON.parse(targets), set, found, item.targetsMode) : []), [targets, found, item.targetsMode, set, marked]);
+  // S113: where each reading is asked for by raising and by type shifting
+  const routes = React.useMemo(() => {
+    if (!set || !found || !nTargets || item.targetsMode === 'any' || item.targetsRoutes !== 'both' || set.idiom === 'aps') return [];
+    try { return Authoring.routeIssues(item.tree, set, allow, JSON.parse(targets).filter(Boolean), { targets: ['x', 'y'], budget: 200 }); } catch (e) { return []; }
+    // eslint-disable-next-line
+  }, [found, targets, item.targetsMode, item.targetsRoutes]);
   const outOfReach = checks.length === 1 && !!checks[0].issue && checks[0].issue.kind === 'unreached';
   // Put a meaning among the targets: in place of the only one when that one is
   // out of reach, and beside the others otherwise. Two readings get names.
@@ -604,7 +610,8 @@ function DerivationRow({ item, id, set, allow, lex, sections, drawn, labels, onC
         </div>
       )}
       <div className="fe-tree-meta">
-        {!marked && <TargetRows id={id} targets={item.targets || []} checks={checks} mode={item.targetsMode} set={set} onChange={onChange} />}
+        {!marked && <TargetRows id={id} targets={item.targets || []} checks={checks} item={item} set={set} onChange={onChange} />}
+        {routes.length > 0 && <div className="fe-msgs">{routes.map((x) => <FeIssue key={x.kind} issue={x} onFix={onFix} />)}</div>}
         {(item.expected || '').trim() && (
           // the check an author could write before targets could be edited
           <div className="fe-exp-field">
@@ -647,8 +654,8 @@ function DerivationRow({ item, id, set, allow, lex, sections, drawn, labels, onC
 // The meanings a derivation has to reach. A target is kept as the file writes
 // it, "name: formula"; a row edits the two halves, and holds what is typed
 // until it differs from what the file would give back.
-function TargetRows({ id, targets, checks, mode, set, onChange }) {
-  const many = targets.length > 1;
+function TargetRows({ id, targets, checks, item, set, onChange }) {
+  const many = targets.length > 1, mode = item.targetsMode;
   const upd = (i, str) => onChange({ targets: targets.map((t, k) => (k === i ? str : t)) });
   return (
     <div className="fe-targets" role="group" aria-label={many ? 'Readings to derive' : 'Target meaning'}>
@@ -665,6 +672,20 @@ function TargetRows({ id, targets, checks, mode, set, onChange }) {
         <button type="button" className="fe-msg-fix" onClick={() => onChange({ targets: targets.concat('') })}>{targets.length ? '+ Add a reading' : '+ Write a target'}</button>
       </div>
       {targets.map((t, i) => <TargetRow key={i} id={id + '-t' + i} src={t} many={many} check={checks[i]} set={set} n={i + 1} onChange={(s) => upd(i, s)} onDelete={() => onChange({ targets: targets.filter((_, k) => k !== i) })} />)}
+      {many && mode !== 'any' && (
+        <div className="fe-targets-set">
+          <label><span>Students see</span>
+            <select className="fe-targets-mode" value={item.targetsShown === 'count' ? 'count' : 'names'} onChange={(e) => onChange({ targetsShown: e.target.value === 'count' ? 'count' : undefined })}>
+              <option value="names">the names of the readings</option>
+              <option value="count">how many readings there are</option>
+            </select></label>
+          {!(set && set.idiom === 'aps') && <label><span>Each is derived</span>
+            <select className="fe-targets-mode" value={item.targetsRoutes === 'both' ? 'both' : 'any'} onChange={(e) => onChange({ targetsRoutes: e.target.value === 'both' ? 'both' : undefined })}>
+              <option value="any">by any route</option>
+              <option value="both">by raising and by type shifting</option>
+            </select></label>}
+        </div>
+      )}
     </div>
   );
 }

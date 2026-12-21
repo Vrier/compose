@@ -53,6 +53,8 @@ function checkDerivation(d, file, p) {
   if (d.targets !== undefined && !isStrArr(d.targets)) err(file, `${p}.targets`, 'must be an array of strings');
   if (d.hints !== undefined && !isStrArr(d.hints)) err(file, `${p}.hints`, 'must be an array of strings');
   if (d.targetsMode !== undefined && d.targetsMode !== 'all' && d.targetsMode !== 'any') err(file, `${p}.targetsMode`, 'must be "all" or "any"');
+  if (d.targetsShown !== undefined && d.targetsShown !== 'names' && d.targetsShown !== 'count') err(file, `${p}.targetsShown`, 'must be "names" or "count"');
+  if (d.targetsRoutes !== undefined && d.targetsRoutes !== 'any' && d.targetsRoutes !== 'both') err(file, `${p}.targetsRoutes`, 'must be "any" or "both"');
   if (d.reading !== undefined) {
     if (!isObj(d.reading)) err(file, `${p}.reading`, 'must be an object');
     else if (d.reading.section !== undefined && !isStr(d.reading.section)) err(file, `${p}.reading.section`, 'must be a string');

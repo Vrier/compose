@@ -540,8 +540,8 @@
       ]
     },
     {
-      "title": "D. Bound and free readings",
-      "instructions": "A pronoun is free, with its value supplied by context, or bound by an abstraction. The brackets after a sentence give the reading to derive.",
+      "title": "D. Readings of pronouns",
+      "instructions": "A free pronoun takes its value from the context. The brackets after a sentence give the reading to derive.",
       "items": [
         {
           "sentence": "Galadriel admires her hair.",
@@ -559,17 +559,6 @@
           "tree": "[.S [.DP [.DP Boromir ] [.NP [.Poss 's ] [.NP sword ] ] ] [.VP [.V kills ] [.DP [.D every ] [.NP [.NP uruk-hai ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP [.V hunts ] [.DP him-B ] ] ] ] ] ] ] ] ]",
           "targets": [
             "∀x[uruk(x) ∧ hunt(x,b) → kill(ιy.poss(b,y) ∧ sword(y), x)]"
-          ],
-          "reading": {
-            "section": "8.3.3"
-          }
-        },
-        {
-          "id": "sword-bound",
-          "sentence": "Boromir's sword kills every Uruk-hai who hunts him. (him = the Uruk-hai)",
-          "tree": "[.S [.DP [.DP Boromir ] [.NP [.Poss 's ] [.NP sword ] ] ] [.VP [.V kills ] [.DP [.D every ] [.NP [.NP uruk-hai ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP [.V hunts ] [.DP him1 ] ] ] ] ] ] ] ] ]",
-          "targets": [
-            "∀x[uruk(x) ∧ hunt(x,x) → kill(ιy.poss(b,y) ∧ sword(y), x)]"
           ],
           "reading": {
             "section": "8.3.3"

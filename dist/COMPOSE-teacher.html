@@ -250,22 +250,6 @@ button, input, select, textarea { font-family: inherit; font-weight: inherit; }
 .ref-link:hover { color: var(--accent-ink); border-color: var(--accent); background: var(--accent-soft); }
 .prob-title { font-size: 27px; font-weight: 600; letter-spacing: -0.015em; margin: 6px 0 0; }
 .prob-title .q { color: var(--faint-text); font-weight: 500; }
-/* scope target checkboxes */
-.scope-targets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.scope-cb {
-  display: flex; align-items: center; gap: 7px;
-  background: var(--panel-2); border: 1.5px solid var(--line);
-  border-radius: 8px; padding: 5px 12px; cursor: pointer; font-size: 13px;
-  color: var(--ink-soft); transition: border-color 0.15s, background 0.15s;
-}
-.scope-cb:hover { border-color: var(--accent); }
-.scope-cb.active { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
-.scope-cb.done { border-color: var(--good); background: color-mix(in oklab, var(--good) 10%, transparent); color: var(--ink); }
-.scope-cb-box { font-size: 15px; color: var(--accent-ink); }
-.scope-cb.done .scope-cb-box { color: var(--good); }
-.scope-cb-text { display: flex; flex-direction: column; gap: 1px; text-align: left; }
-.scope-cb-sub { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-family: inherit; }
-.scope-cb-formula { font-size: 12px; color: var(--ink-soft); font-family: 'IBM Plex Mono', monospace; margin-top: 3px; line-height: 1.4; white-space: normal; }
 .prob-targets { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; }
 .prob-target-line {
   font-size: 12.5px; color: var(--ink-soft); font-family: 'IBM Plex Mono', monospace;
@@ -3458,6 +3442,46 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
 /* the sentence over a derivation takes two lines before it is cut: the reading
    to derive stands in brackets at its end */
 .ph-gloss { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.25; }
+
+/* ---- S113: readings to find ------------------------------------------------- */
+.readings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr)); gap: 8px 10px; margin-top: 8px; }
+.reading { min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 3px; padding: 7px 11px; border: 1.5px dashed color-mix(in oklab, var(--muted) 55%, var(--panel)); border-radius: 10px; background: transparent; color: var(--ink); font: inherit; text-align: left; }
+.reading.done { border: 1.5px solid color-mix(in oklab, var(--good) 48%, var(--panel)); background: var(--panel); }
+.reading.on { box-shadow: 0 0 0 2px var(--accent); }
+.reading-head { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 9px; min-width: 0; }
+.reading-ring { flex: none; width: 17px; height: 17px; box-sizing: border-box; display: grid; place-items: center; border: 1.6px solid var(--muted); border-radius: 50%; font-size: 11px; font-weight: 700; line-height: 1; color: var(--panel); }
+.reading-ring.on { border-color: color-mix(in oklab, var(--good) 82%, var(--ink)); background: color-mix(in oklab, var(--good) 82%, var(--ink)); }
+.reading-name { font-size: 15px; font-weight: 600; }
+.reading-tag { font-size: 11.5px; color: var(--muted); }
+.reading-formula .lx-var, .reading-formula .lx-const, .reading-formula .lx-comma { overflow-wrap: normal; }
+.reading-formula { min-width: 0; overflow-wrap: break-word; font-size: 14px; line-height: 1.4; }
+.reading-how { font-size: 13px; line-height: 1.4; color: var(--muted); overflow-wrap: break-word; }
+.reading.done .reading-how { color: var(--ink-soft); }
+.reading-show { margin-left: auto; flex: none; min-height: 26px; padding: 1px 10px; border: 1.5px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--accent-ink); font: inherit; font-size: 13px; cursor: pointer; }
+.reading-show:hover, .reading-show.on { border-color: var(--accent); background: var(--accent-soft); }
+.reading-line { display: flex; align-items: center; gap: 8px; min-height: 27px; }
+.reading-line .reading-ring { width: 15px; height: 15px; font-size: 10px; }
+.reading-by { flex: 1; min-width: 0; line-height: 1.35; }
+.reading-route { font-size: 13px; font-weight: 600; }
+.readings.compact { display: flex; flex-wrap: wrap; gap: 6px; }
+.readings.compact .reading { flex: 1 1 0; min-width: 128px; min-height: 40px; justify-content: center; padding: 4px 11px; }
+.readings.compact > .reading:not(:has(.reading-line)) { flex-direction: row; justify-content: flex-start; align-items: center; gap: 8px; }
+.readings.compact button.reading { cursor: pointer; }
+.readings.compact .reading-line { min-height: 34px; }
+.readings.compact .reading-show { min-height: 32px; }
+.reading-says { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.reading-says .feedback { flex: 1 1 280px; margin: 0; }
+.reading-next { flex: none; }
+.app.is-mobile .reading-next { min-height: 44px; }
+.ex-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ex-text > .colx-gloss, .nav-item .ex-text > .gloss { flex: none; }
+.colx-tally { display: flex; align-items: center; gap: 7px; margin-top: 3px; font-size: 12px; color: var(--muted); }
+.colx-tally-bar { width: 54px; height: 4px; border-radius: 3px; overflow: hidden; background: color-mix(in oklab, var(--muted) 28%, var(--panel)); }
+.colx-tally-bar > span { display: block; height: 100%; background: color-mix(in oklab, var(--good) 82%, var(--ink)); }
+.colx-item.on .colx-tally, .nav-item.active .colx-tally { color: var(--ink-soft); }
+.fe-targets-set { display: flex; flex-wrap: wrap; gap: 5px 14px; padding-top: 2px; }
+.fe-targets-set label { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ink-soft); min-width: 0; }
+.app.is-mobile .fe-targets-mode { min-height: 40px; font-size: 16px; }
 
 
 /* ===========================================================================
@@ -7578,7 +7602,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
    *   reading?:{format:string, markdown:string}}} ParsedSet
    * @typedef {{id:string, kind:'tree', title:string, directions:string, problems:Problem[]}} Group
    * @typedef {{id:string, kind:'tree', tree:string, gloss:string, expected:string,
-   *   note:string, section:string, hints?:string[], targetsMode?:'any', targets?:string[]}} Problem
+   *   note:string, section:string, hints?:string[], targetsMode?:'any', targetsShown?:'count', targetsRoutes?:'both', targets?:string[]}} Problem
    */
   // Native COMPOSE exercise format (JSON). See FORMAT.md and
   // schemas/compose.schema.json. Second use: opts = { collect: true } turns on
@@ -7708,6 +7732,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
           if (typeof item.id === 'string' && STABLE_ID_RE.test(item.id)) iid = item.id;
           else diag('warn', ipath + '.id', 'invalid id (allowed: 1–32 chars of A–Z a–z 0–9 _ -) — positional fallback used');
         } else diag('warn', ipath, 'missing stable id — inserting or reordering derivations will scramble saved student progress');
+        if (item.targetsShown !== undefined && item.targetsShown !== 'names' && item.targetsShown !== 'count') diag('warn', ipath + '.targetsShown', 'must be "names" or "count"; read as "names"');
+        if (item.targetsRoutes !== undefined && item.targetsRoutes !== 'any' && item.targetsRoutes !== 'both') diag('warn', ipath + '.targetsRoutes', 'must be "any" or "both"; read as "any"');
         const tgts = Array.isArray(item.targets) ? item.targets.filter(Boolean) : (item.target ? [item.target] : []);
         if (collect) {
           const treeSrc = String(item.tree || '').trim();
@@ -7729,6 +7755,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
           section: (item.reading && item.reading.section) || item.section || '',
           hints: Array.isArray(item.hints) ? item.hints.filter((h) => typeof h === 'string' && h.trim()) : undefined,
           targetsMode: item.targetsMode === 'any' ? 'any' : undefined,
+          // S113: what a student sees of the readings to find, and how each is derived
+          targetsShown: item.targetsShown === 'count' ? 'count' : undefined,
+          targetsRoutes: item.targetsRoutes === 'both' ? 'both' : undefined,
           // S91: the author's mark for a structure designed not to compose
           composes: item.composes === false ? false : undefined,
           targets: tgts.length ? tgts : undefined });
@@ -8520,6 +8549,189 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
 </script>
 <script>
 /* ===========================================================================
+   COMPOSE — sentences with more than one reading (S113)
+
+   A derivation with several targets, all of them wanted, asks for each reading
+   of one tree. The student raises and shifts as they see fit, and whichever
+   reading the derivation reaches is the one found: there is no reading to
+   choose before deriving it. This file holds what that takes apart from the
+   views: how the work is stored, which slot a finished derivation fills, how
+   it was reached, and what is kept for the next one. Kept free of React so
+   test/readings.mjs can load it.
+
+   The work of such a derivation is stored where any other's is, in its
+   `meanings` and `lf`:
+
+     meanings    the derivation in hand, node id → meaning, and beside it
+       __found   [{ t, route, tree, meanings }], the readings found: the place
+                 of the target, how it was reached ('raise', 'shift', 'mixed'
+                 or 'plain'), and the finished derivation (`tree` is null when
+                 nothing was raised)
+       __now     the place in __found of the derivation in hand, once it has
+                 been entered there and until it is changed
+     lf          { trees: { single }, history: { single } }, the raised tree of
+                 the derivation in hand, as for every other derivation
+   =========================================================================== */
+(function () {
+  const F = window.LCFormat;
+  const isLeaf = (n) => !n.children || !n.children.length;
+  const OWN = ['__found', '__now', '__scopes', '__done'];
+  const ROUTES = ['raise', 'shift'];
+  // the type shifts that fix scope; Closure and the noun-phrase shifts do not
+  const SCOPE_SHIFTS = F.SHIFTERS.filter((s) => s.group === 'Argument raising').map((s) => s.key);
+
+  const targetsOf = (problem) => ((problem && problem.targets) || []);
+  const has = (problem) => targetsOf(problem).length > 1 && problem.targetsMode !== 'any';
+  const byBoth = (problem) => problem.targetsRoutes === 'both';
+  const total = (problem) => targetsOf(problem).length * (byBoth(problem) ? ROUTES.length : 1);
+
+  /* ---- the tree ----------------------------------------------------------- */
+  const isRaise = (n) => /^qrs-/.test(String(n.id)) && n.children.length === 2;
+  const chainOf = (m) => (m && m.shifted ? (m.shiftChain && m.shiftChain.length ? m.shiftChain : [{ op: m.op, rule: m.rule }]) : []);
+  // The words under a node, with a gap where a phrase was raised from. An index
+  // and a binder that raising put there are not words.
+  function wordsOf(n) {
+    if (isLeaf(n)) return /^qrt-/.test(String(n.id)) ? ['_'] : /^qridx-/.test(String(n.id)) || !n.word ? [] : [String(n.word).replace(/_/g, ' ')];
+    return n.children.reduce((a, c) => a.concat(wordsOf(c)), []);
+  }
+  const phrase = (n) => wordsOf(n).join(' ');
+
+  // How a derivation was reached: { route, raises: [{ phrase, over }], shifts:
+  // [{ names, on }], how }. The raises are told from the lowest landing site up,
+  // which is an order that gives the tree, whatever order the student took.
+  function wayOf(base, tree, meanings) {
+    const raises = [], shifts = [], root = tree || base;
+    (function walk(n) {
+      (n.children || []).forEach(walk);
+      const ops = chainOf(meanings && meanings[n.id]).filter((s) => SCOPE_SHIFTS.indexOf(s.op) !== -1);
+      if (ops.length) shifts.push({ names: ops.map((s) => (F.SHIFTERS.find((x) => x.key === s.op) || {}).name || s.rule), on: phrase(n) });
+      if (!isRaise(n)) return;
+      const dp = n.children[0], sister = n.children[1], clause = sister.children && sister.children[1];
+      const sites = F.allSNodes(base).filter((s) => F.isDominatedBy(base, s.id, dp.id)).length;
+      raises.push({ phrase: phrase(dp), over: clause && isRaise(clause) ? '' : clause && sites > 1 ? phrase(clause) : null });
+    })(root);
+    const how = raises.map((r, i) => (i ? 'then ' + r.phrase + (r.over === '' ? ' over it' : ' raised') : r.phrase + ' raised') + (r.over ? ' over ⟨' + r.over + '⟩' : ''))
+      .concat(shifts.map((s) => s.names.join(', then ') + ' on ' + s.on)).join(', ');
+    return { raises, shifts, how: how || 'composed as it stands', route: raises.length ? (shifts.length ? 'mixed' : 'raise') : shifts.length ? 'shift' : 'plain' };
+  }
+
+  // What stays for the next derivation: the nodes that were composed before
+  // anything was raised or shifted at them or below them. A derivation that
+  // raised and shifted nothing would stay whole, and be the same one again: it
+  // keeps what raising a quantifier phrase leaves, so its phrases stay.
+  const isGQ = (m) => { const t = m && m.type; return !!t && typeof t === 'object' && t.to === 't' && !!t.from && t.from.to === 't'; };
+  function keptOf(base, tree, meanings) {
+    const out = {}, now = tree || base;
+    (function walk(n) {
+      const m = meanings[n.id], cur = F.findNodeById(now, n.id);
+      const kids = (n.children || []).map(walk).every(Boolean);
+      const same = !!cur && (cur.children || []).length === (n.children || []).length && (cur.children || []).every((c, i) => c.id === n.children[i].id);
+      if (!kids || !same || (m && m.shifted)) return false;
+      if (isLeaf(n)) { if (m) out[n.id] = m; return true; }
+      if (!m) return false;
+      out[n.id] = m;
+      return true;
+    })(base);
+    if (out[base.id]) {
+      let any = false;
+      (function walk(n) {
+        if (isLeaf(n)) return false;
+        const over = n.children.map(walk).some(Boolean);
+        if (over) { delete out[n.id]; any = true; }
+        return over || isGQ(out[n.id]) && F.isDominatedBy(base, base.id, n.id);
+      })(base);
+      if (!any) delete out[base.id];
+    }
+    return out;
+  }
+
+  // The nodes a raise leaves as they were: every node but those over a trace
+  // it put in. Their meanings were worked out with the phrase in place.
+  function afterRaise(before, after, meanings) {
+    const old = {}, out = {};
+    (function ids(n) { old[n.id] = true; (n.children || []).forEach(ids); })(before);
+    (function walk(n) {
+      const moved = (n.children || []).map(walk).some(Boolean) || (/^qrt-/.test(String(n.id)) && !old[n.id]);
+      if (!moved && meanings[n.id]) out[n.id] = meanings[n.id];
+      return moved;
+    })(after);
+    return out;
+  }
+
+  /* ---- the store ---------------------------------------------------------- */
+  // Before S113 the student chose a reading first, and each had its own
+  // derivation: meanings.__scopes[i], lf.trees[i], and __done, the readings
+  // confirmed. Those become readings found, and an unfinished one the
+  // derivation in hand.
+  function open(problem, meanings, lf) {
+    const ms = meanings || {}, trees = (lf && lf.trees) || {}, history = (lf && lf.history) || {};
+    if (!ms.__scopes && !ms.__done) {
+      const now = {};
+      Object.keys(ms).forEach((k) => { if (OWN.indexOf(k) === -1) now[k] = ms[k]; });
+      const found = (ms.__found || []).filter((f) => f && f.t < targetsOf(problem).length);
+      return { now, found, at: ms.__now !== undefined && found[ms.__now] ? ms.__now : null, lf: lf || {}, upgraded: false };
+    }
+    const base = F.parseTree(problem.tree), scopes = ms.__scopes || [], done = ms.__done || [];
+    const some = (m) => !!m && Object.keys(m).length > 0;
+    const found = done.filter((t) => t < targetsOf(problem).length && some(scopes[t]))
+      .map((t) => ({ t, tree: trees[t] || null, meanings: scopes[t], route: wayOf(base, trees[t], scopes[t]).route }));
+    const i = scopes.findIndex((m, t) => done.indexOf(t) === -1 && (some(m) || trees[t]));
+    return { now: i === -1 ? {} : scopes[i] || {}, found, at: null, upgraded: true,
+      lf: i === -1 ? {} : { trees: { single: trees[i] || null }, history: { single: history[i] || [] } } };
+  }
+  const pack = (now, found, at) => Object.assign({}, now, found.length ? { __found: found } : {}, at !== null && at !== undefined ? { __now: at } : {});
+
+  /* ---- the slots ---------------------------------------------------------- */
+  const filled = (problem, found, t, route) => found.some((f) => f.t === t && (!byBoth(problem) || f.route === route));
+  // Which reading a finished derivation gives:
+  //   { kind: 'new', t, unchecked }  it fills a slot that is open; `unchecked`
+  //                                  when the target cannot be compared
+  //   { kind: 'again', t, at }       a reading there already is
+  //   { kind: 'route', t }           a reading, by neither route on its own
+  //   { kind: 'none' }               no reading of this exercise
+  function judge(problem, set, found, term, route) {
+    const got = targetsOf(problem).map((x) => F.meetsTarget(term, F.readTarget(set, x).term));
+    const open1 = (t) => !filled(problem, found, t, route);
+    const hits = got.map((g, t) => (g === true ? t : -1)).filter((t) => t !== -1);
+    if (hits.length) {
+      if (byBoth(problem) && ROUTES.indexOf(route) === -1) return { kind: 'route', t: hits[0] };
+      const t = hits.find(open1);
+      if (t !== undefined) return { kind: 'new', t };
+      return { kind: 'again', t: hits[0], at: found.findIndex((f) => f.t === hits[0] && (!byBoth(problem) || f.route === route)) };
+    }
+    const blind = got.findIndex((g, t) => g === 'target-error' && open1(t));
+    return blind === -1 ? { kind: 'none' } : { kind: 'new', t: blind, unchecked: true };
+  }
+  // `every > some (linear)` is shown as its name and a small tag
+  const nameOf = (problem, set, t) => { const r = F.readTarget(set, targetsOf(problem)[t]); return r.label.replace(/\s*\([^)]*\)\s*$/, '').trim() || r.formula; };
+  // One slot for each reading, in the order of the file; where only their
+  // number is given, in the order they were found, and the open ones unnamed.
+  function slots(problem, set, found) {
+    const n = targetsOf(problem).length, all = Array.from({ length: n }, (_, t) => t), hidden = problem.targetsShown === 'count';
+    const seen = found.map((f) => f.t).filter((t, i, a) => a.indexOf(t) === i);
+    const order = hidden ? seen.concat(all.filter((t) => seen.indexOf(t) === -1)) : all;
+    return order.map((t, k) => {
+      const mine = found.map((f, at) => Object.assign({ at }, f)).filter((f) => f.t === t), known = !hidden || mine.length > 0;
+      const lines = byBoth(problem) ? ROUTES.map((route) => { const hit = mine.find((f) => f.route === route); return { route, at: hit ? hit.at : null }; }) : null;
+      const r = known ? F.readTarget(set, targetsOf(problem)[t]) : null;
+      return { t: known ? t : null, name: known ? nameOf(problem, set, t) : 'Reading ' + (k + 1), tag: r ? r.sublabel : '', formula: r ? r.formula : '', term: r ? r.term : null, at: mine.length ? mine[0].at : null, lines, done: lines ? lines.every((l) => l.at !== null) : mine.length > 0 };
+    });
+  }
+  const count = (problem, found) => slotsOf(problem).filter(([t, route]) => filled(problem, found, t, route)).length;
+  const slotsOf = (problem) => targetsOf(problem).reduce((a, _, t) => a.concat(byBoth(problem) ? ROUTES.map((r) => [t, r]) : [[t, null]]), []);
+  // for the lists: { got, of }, or null for any other derivation
+  function tally(problem, work) {
+    if (!has(problem)) return null;
+    const ms = (work && work.meanings) || {};
+    return { got: count(problem, open(problem, ms, work && work.lf).found), of: total(problem) };
+  }
+
+  window.ComposeReadings = { has, byBoth, total, count, tally, open, pack, judge, slots, nameOf, wayOf, keptOf, afterRaise, ROUTES, SCOPE_SHIFTS };
+})();
+
+</script>
+<script>
+/* ===========================================================================
    COMPOSE — the worksheet editor's model (S110)
 
    Everything the editor knows about a worksheet that is not a view: how a file
@@ -8689,7 +8901,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       id: it.id, instructions: text(it.sentence || it.instructions || it.gloss), tree: text(it.tree),
       expected: text(it.expected), note: text(it.note),
       targets: tgts.length ? tgts.slice() : undefined, hints: lines(it.hints).length ? lines(it.hints) : undefined,
-      targetsMode: it.targetsMode === 'any' ? 'any' : undefined, composes: it.composes === false ? false : undefined,
+      targetsMode: it.targetsMode === 'any' ? 'any' : undefined, targetsShown: it.targetsShown === 'count' ? 'count' : undefined, targetsRoutes: it.targetsRoutes === 'both' ? 'both' : undefined, composes: it.composes === false ? false : undefined,
       section: text((it.reading && it.reading.section) || it.section) || undefined,
     });
   }
@@ -8698,7 +8910,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   const itemFields = (t) => clean({
     id: t.id, instructions: text(t.instructions), tree: text(t.tree), expected: text(t.expected), note: text(t.note),
     targets: written(t.targets).length ? written(t.targets) : undefined, hints: lines(t.hints).length ? lines(t.hints) : undefined,
-    targetsMode: t.targetsMode === 'any' ? 'any' : undefined, composes: t.composes === false ? false : undefined, section: text(t.section) || undefined,
+    targetsMode: t.targetsMode === 'any' ? 'any' : undefined, targetsShown: t.targetsShown === 'count' ? 'count' : undefined, targetsRoutes: t.targetsRoutes === 'both' ? 'both' : undefined, composes: t.composes === false ? false : undefined, section: text(t.section) || undefined,
   });
   // `at` is the place in the exercise of a derivation the file gave no id.
   // Students' saved work is keyed by that place, so it goes without an id until
@@ -8713,7 +8925,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     out[sentenceKey(src)] = f.instructions || undefined;
     out.expected = f.expected || undefined;
     out.note = f.note || undefined;
-    out.targets = f.targets; out.hints = f.hints; out.targetsMode = f.targetsMode; out.composes = f.composes;
+    out.targets = f.targets; out.hints = f.hints; out.targetsMode = f.targetsMode; out.targetsShown = f.targetsShown; out.targetsRoutes = f.targetsRoutes; out.composes = f.composes;
     const reading = Object.assign({}, src && src.reading, { section: f.section });
     out.reading = f.section || Object.keys(without(src && src.reading, ['section'])).length ? clean(reading) : undefined;
     return clean(out);
@@ -9024,6 +9236,35 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     })(root);
     const linear = !given && ranked.every((q, i) => q.i === i), inverse = !given && ranked.every((q, i) => q.i === ranked.length - 1 - i);
     return ranked.map((q) => q.word).join(' > ') + (linear ? ' (linear)' : inverse ? ' (inverse)' : '');
+  }
+  // S113: where each reading is asked for by raising and by type shifting, the
+  // routes that do not reach it: { at: place of the target, route, off }, `off`
+  // when the worksheet allows no such step at all.
+  function routesMissing(src, set, allow, targets, opts) {
+    const scopal = Sh.filter((s) => s.group === 'Argument raising').map((s) => s.key), out = [];
+    const without1 = {}; Object.keys(allow.shift || {}).forEach((k) => { without1[k] = allow.shift[k] && scopal.indexOf(k) === -1; });
+    const can = { raise: !!allow.qr, shift: scopal.some((k) => allow.shift && allow.shift[k]) };
+    const via = { raise: Object.assign({}, allow, { shift: without1 }), shift: Object.assign({}, allow, { qr: false }) };
+    for (const route of ['raise', 'shift']) {
+      const found = can[route] ? meaningsOf(src, set, via[route], opts) : { list: [], complete: true };
+      if (!found.complete) continue;
+      (targets || []).forEach((t, at) => {
+        const term = F.readTarget(set, t).term;
+        if (term && !found.list.some((m) => F.meetsTarget(m.term, term) === true)) out.push({ at, route, off: !can[route] });
+      });
+    }
+    return out;
+  }
+  // The same as messages, each with the switch that would help.
+  function routeIssues(src, set, allow, targets, opts) {
+    const missing = routesMissing(src, set, allow, targets, opts), out = [];
+    const shiftOn = (k) => !!(allow.shift && allow.shift[k]), offer = ['raiseO', 'raiseS'].filter((k) => !shiftOn(k)).map((k) => { const s = Sh.find((x) => x.key === k); return { label: 'Switch ' + s.name + ' on', shift: k }; });
+    const named = (route) => listOf(missing.filter((m) => m.route === route).map((m) => { const r = F.readTarget(set, targets[m.at]); return '“' + (r.label.replace(/\s*\([^)]*\)\s*$/, '') || r.formula) + '”'; }));
+    const of = (route) => missing.filter((m) => m.route === route);
+    if (of('raise').length) out.push(of('raise')[0].off ? { kind: 'noraise', level: 'error', msg: 'The readings are asked for by raising, and Quantifier Raising is switched off for this worksheet.', fixes: [{ label: 'Switch it on', rules: ['qr'] }] }
+      : { kind: 'noraise', level: 'error', msg: 'Raising on its own does not reach ' + named('raise') + '.' });
+    if (of('shift').length) out.push(Object.assign({ kind: 'noshift', level: 'error', msg: of('shift')[0].off ? 'The readings are asked for by type shifting, and RaiseO and RaiseS are switched off for this worksheet.' : 'Type shifting on its own does not reach ' + named('shift') + '.' }, offer.length ? { fixes: offer } : {}));
+    return out;
   }
   const writeTarget = (label, formula) => (text(label) ? text(label).replace(/:/g, '') + ': ' : '') + text(formula);
 
@@ -9524,7 +9765,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   window.ComposeAuthoring = {
     STD_E_CONSTS, defaultVars, normType, typeValid, genId, emptyTree, emptyGroup, emptyState, allOps, SL_COMP_KEYS,
     openWorksheet, writeWorksheet, generateJSON, worksheetSet, placeIn, allowedOn, opsOf, idiomOf, hasBuiltInRules, hasContent, signature,
-    meaningsOf, printMeaning, scopeName, writeTarget, checkTargets, checkBrackets, diagnoseTree, diagnoseRow, nearestWord, replaceWord,
+    meaningsOf, printMeaning, scopeName, writeTarget, checkTargets, routesMissing, routeIssues, checkBrackets, diagnoseTree, diagnoseRow, nearestWord, replaceWord,
     treeSpans, treePicture, treePlaces, pathAtCaret, chooseNode, joinNodes, renameNode, liftNode, dropNodes, labelsIn,
   };
 })();
@@ -10979,35 +11220,81 @@ function LexiconWriteRow({ set, entry, entries, answerKey }) {
     }
   ), /* @__PURE__ */ React.createElement("div", { className: "lex-write-foot" }, /* @__PURE__ */ React.createElement(EntryType, { set, src }), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost lex-check", onClick: () => entries.submit(k) }, "Check entry")), entries.written[k] && /* @__PURE__ */ React.createElement("button", { type: "button", className: "lex-change", onClick: () => entries.close(k) }, "Keep the entry as it was"), fb && /* @__PURE__ */ React.createElement(Feedback, { kind: fb.kind }, fb.msg), answerKey && /* @__PURE__ */ React.createElement("div", { className: "lex-key" }, "Answer key: ", /* @__PURE__ */ React.createElement(Notation, { ast: entry.term })));
 }
+const ROUTE_NAME = { raise: "By raising", shift: "By type shifting" };
+function ReadingSlots({ slots, found, base, notation, compact, showing, onShow, formulas }) {
+  const Rd = window.ComposeReadings;
+  const how = (at) => Rd.wayOf(base, found[at].tree, found[at].meanings).how;
+  const show = (at, name) => /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      className: "reading-show" + (showing === at ? " on" : ""),
+      "aria-pressed": showing === at,
+      "aria-label": (showing === at ? "Close the derivation of " : "Show the derivation of ") + name,
+      onClick: () => onShow(showing === at ? null : at)
+    },
+    showing === at ? "Close" : "Show"
+  );
+  const ring = (on) => /* @__PURE__ */ React.createElement("span", { className: "reading-ring" + (on ? " on" : ""), "aria-hidden": "true" }, on ? "\u2713" : "");
+  return /* @__PURE__ */ React.createElement("div", { className: "readings" + (compact ? " compact" : ""), role: "group", "aria-label": "Readings to find" }, slots.map((s, i) => {
+    const got = s.at !== null;
+    if (compact && !s.lines) {
+      const body = /* @__PURE__ */ React.createElement(React.Fragment, null, ring(s.done), /* @__PURE__ */ React.createElement("span", { className: "reading-name" }, s.name));
+      return got ? /* @__PURE__ */ React.createElement("button", { key: i, type: "button", className: "reading done" + (showing === s.at ? " on" : ""), "aria-pressed": showing === s.at, "aria-label": s.name + ", found. " + (showing === s.at ? "Close" : "Show") + " its derivation", onClick: () => onShow(showing === s.at ? null : s.at) }, body) : /* @__PURE__ */ React.createElement("div", { key: i, className: "reading" }, body, /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, ", not found yet"));
+    }
+    return /* @__PURE__ */ React.createElement("div", { key: i, className: "reading" + (s.done ? " done" : "") + (got && showing !== null && found[showing] && found[showing].t === s.t ? " on" : "") }, /* @__PURE__ */ React.createElement("div", { className: "reading-head" }, ring(s.done), /* @__PURE__ */ React.createElement("span", { className: "reading-name" }, s.name), s.tag && /* @__PURE__ */ React.createElement("span", { className: "reading-tag" }, s.tag), got && !s.lines && show(s.at, s.name)), (got && !s.lines || formulas) && s.term && !compact && /* @__PURE__ */ React.createElement("div", { className: "reading-formula" }, /* @__PURE__ */ React.createElement(Notation, { ast: s.term, mode: notation })), !s.lines ? /* @__PURE__ */ React.createElement("div", { className: "reading-how" }, got ? how(s.at) : "not found yet") : s.lines.map((l) => /* @__PURE__ */ React.createElement("div", { key: l.route, className: "reading-line" }, ring(l.at !== null), /* @__PURE__ */ React.createElement("span", { className: "reading-by" }, /* @__PURE__ */ React.createElement("span", { className: "reading-route" }, ROUTE_NAME[l.route]), !compact && /* @__PURE__ */ React.createElement(React.Fragment, null, l.at !== null ? ": " : " ", /* @__PURE__ */ React.createElement("span", { className: "reading-how" }, l.at !== null ? how(l.at) : "not found yet"))), compact && l.at === null && /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, "not found yet"), l.at !== null && show(l.at, s.name + " " + ROUTE_NAME[l.route].toLowerCase()))));
+  }));
+}
+function readingVerdict(problem, set, found, v, way, base) {
+  const Rd = window.ComposeReadings, name = v.t !== void 0 ? Rd.nameOf(problem, set, v.t) : "", both = Rd.byBoth(problem);
+  const of = Rd.total(problem), left = of - Rd.count(problem, found);
+  const NUM = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"], word = (n) => NUM[n] || String(n);
+  const first = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  if (v.kind === "new" || v.kind === "found") {
+    const rest = v.kind === "new" ? left - 1 : left;
+    if (v.unchecked) return { tone: "warn", title: "Derivation complete.", text: "This target could not be checked. Tell your instructor.", next: rest ? "Derive another reading" : "" };
+    return {
+      tone: "good",
+      title: "Reading found: " + name + ".",
+      text: !rest ? both ? "Every reading is found by both routes." : of === 2 ? "Both readings are found." : "All " + word(of) + " readings are found." : first(word(rest)) + (both ? rest === 1 ? " line is" : " lines are" : rest === 1 ? " reading is" : " readings are") + " left.",
+      next: !rest ? "" : both ? "Go on" : of === 2 ? "Derive the other reading" : "Derive another reading"
+    };
+  }
+  if (v.kind === "again") return { tone: "warn", title: "This is " + name + " again.", text: "You found it before: " + Rd.wayOf(base, found[v.at].tree, found[v.at].meanings).how + ".", next: left ? "Try another way" : "Start again" };
+  if (v.kind === "route") return { tone: "warn", title: "This is " + name + ".", text: way.route === "mixed" ? "It uses raising and type shifting together, so it fills neither line." : "It uses neither raising nor type shifting, so it fills neither line.", next: "Try another way" };
+  return { tone: "bad", title: "This is none of the readings.", text: "The derivation is complete, and its meaning is not one this exercise asks for.", next: "Try another way" };
+}
 function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles, viewSwitches, onExportPng, exporting, wheelZoom, entries }) {
   const anyTargets = problem.targetsMode === "any" && !!(problem.targets && problem.targets.length);
-  const hasScopes = !anyTargets && !!(problem.targets && problem.targets.length > 1);
+  const Rd = window.ComposeReadings;
+  const hasReadings = Rd.has(problem);
   const hasSingleTarget = anyTargets || !!(problem.targets && problem.targets.length === 1);
-  const [activeTargetIdx, setActiveTargetIdx] = useState(0);
+  const [showing, setShowing] = useState(null);
+  const store = React.useMemo(() => hasReadings ? Rd.open(problem, meanings, lf) : null, [hasReadings, problem, meanings, lf]);
+  const shown = store && showing !== null ? store.found[showing] || null : null;
+  useEffect(() => {
+    if (!store || !store.upgraded) return;
+    onSetMeanings(Rd.pack(store.now, store.found, null));
+    if (onLfChange) onLfChange(store.lf);
+  }, [store]);
   const [singleFb, setSingleFb] = useState(null);
   const [zoom, setZoom] = useState(1);
   useEffect(() => {
-    setActiveTargetIdx(0);
+    setShowing(null);
     setSingleFb(null);
   }, [problem.id]);
-  const lfState = lf || {};
-  const slotKey = hasScopes ? String(activeTargetIdx) : "single";
+  const lfState = shown ? { trees: { single: shown.tree } } : (store ? store.lf : lf) || {};
+  const slotKey = "single";
   const slotTree = lfState.trees && lfState.trees[slotKey] || null;
   const slotHistory = lfState.history && lfState.history[slotKey] || [];
   const writeSlot = (nextTree, nextHistory) => {
-    if (!onLfChange) return;
+    if (!onLfChange || shown) return;
     onLfChange({
       trees: Object.assign({}, lfState.trees, { [slotKey]: nextTree }),
       history: Object.assign({}, lfState.history, { [slotKey]: nextHistory })
     });
   };
-  const activeProblemTree = React.useMemo(() => {
-    if (hasScopes && problem.scopeTrees && problem.scopeTrees[activeTargetIdx]) {
-      return problem.scopeTrees[activeTargetIdx];
-    }
-    return problem.tree;
-  }, [problem.id, activeTargetIdx, hasScopes]);
-  const baseTree = React.useMemo(() => D.parseTree(activeProblemTree), [activeProblemTree]);
+  const baseTree = React.useMemo(() => D.parseTree(problem.tree), [problem.tree]);
   const { root, solution } = React.useMemo(() => {
     const r = slotTree || baseTree;
     return { root: r, solution: D.solveTree(r, set) };
@@ -11165,7 +11452,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     return null;
   };
   const isRaisable = (node) => {
-    if (!allow.qr) return false;
+    if (!allow.qr || shown) return false;
     const bindingExercise = !!(problem.targets && problem.targets.length > 1);
     const bindIdx = bindingExercise ? freePronounIndexIn(root) : null;
     const m = getMeaning(node);
@@ -11360,20 +11647,9 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       setLive("That landing site is not legal.");
     }
   }
-  const scopeMeaningsArr = hasScopes ? [meanings.__scopes && meanings.__scopes[0] || {}, meanings.__scopes && meanings.__scopes[1] || {}] : [{}, {}];
-  const completedTargets = new Set(hasScopes && Array.isArray(meanings.__done) ? meanings.__done : []);
-  const setCompletedTarget = (idx) => {
-    const done = Array.from(/* @__PURE__ */ new Set([...Array.isArray(meanings.__done) ? meanings.__done : [], idx]));
-    onSetMeanings({ ...meanings, __done: done });
-  };
-  const effectiveMeanings = hasScopes ? scopeMeaningsArr[activeTargetIdx] || {} : meanings;
-  const effectiveSetMeanings = hasScopes ? (obj) => {
-    const cur = scopeMeaningsArr[activeTargetIdx] || {};
-    const nextMap = typeof obj === "function" ? obj(cur) : obj;
-    const nextScopes = [scopeMeaningsArr[0], scopeMeaningsArr[1]];
-    nextScopes[activeTargetIdx] = nextMap;
-    onSetMeanings({ ...meanings, __scopes: nextScopes });
-  } : onSetMeanings;
+  const effectiveMeanings = shown ? shown.meanings : store ? store.now : meanings;
+  const effectiveSetMeanings = shown ? () => {
+  } : store ? (obj) => onSetMeanings(Rd.pack(typeof obj === "function" ? obj(store.now) : obj, store.found, null)) : onSetMeanings;
   const resolveNode = (nodeId, meaning) => effectiveSetMeanings(Object.assign({}, effectiveMeanings, { [nodeId]: meaning }));
   const isLCSet = !!(D.isLC && D.isLC(set));
   const parseHere = (src) => D.parseIn ? D.parseIn(set, src) : E.tryParse(src);
@@ -11563,9 +11839,6 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     setFocusId(null);
     setPhoneViewState("focus");
   }, [problem.id]);
-  useEffect(() => {
-    setFocusId(null);
-  }, [activeTargetIdx]);
   const isBranchingNode = (n) => !!(n && n.children && n.children.length);
   const needsChoiceBelow = (n) => isBranchingNode(n) && n.children.some((c) => needsEntry(c) && !getMeaning(c));
   const readyIds = treeNav.order.filter((id) => {
@@ -11821,7 +12094,6 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   function matchesTarget(meaning, targetStr) {
     return meaning ? window.LCFormat.meetsTarget(meaning.term, parseScopeTarget(targetStr).term) : false;
   }
-  const [scopeFb, setScopeFb] = useState(null);
   const [latexCopied, setLatexCopied] = useState(false);
   const hintList = !LC_ASSESSMENT && Array.isArray(problem.hints) && problem.hints.length ? problem.hints : null;
   const [hintStage, setHintStage] = useState(0);
@@ -11841,55 +12113,67 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     }
   }
   const allDone = allNodesDone && rootDone;
+  const way = React.useMemo(() => store && allDone && !shown ? Rd.wayOf(baseTree, slotTree, effectiveMeanings) : null, [store, allDone, shown, baseTree, slotTree]);
+  const verdict = React.useMemo(() => {
+    if (!way || !rootMeaning) return null;
+    if (store.at !== null) return { kind: "found", t: store.found[store.at].t, unchecked: !!store.found[store.at].unchecked };
+    return Rd.judge(problem, set, store.found, rootMeaning.term, way.route);
+  }, [way, rootMeaning, store, problem, set]);
   useEffect(() => {
-    if (!allDone) return;
-    if (!hasScopes && !hasSingleTarget) {
+    if (!verdict || verdict.kind !== "new") return;
+    const found = store.found.concat([Object.assign({ t: verdict.t, route: way.route, tree: slotTree, meanings: effectiveMeanings }, verdict.unchecked ? { unchecked: true } : {})]);
+    onSetMeanings(Rd.pack(store.now, found, found.length - 1));
+    if (Rd.count(problem, found) === Rd.total(problem) && onComplete) onComplete();
+  }, [verdict]);
+  function deriveAgain() {
+    onSetMeanings(Rd.pack(Rd.keptOf(baseTree, slotTree, effectiveMeanings), store.found, null));
+    if (onLfChange) onLfChange({});
+    setSelected(null);
+    setFocusId(null);
+    setQrPick(null);
+    setFb(null);
+    setLive("The tree is as it was before raising and shifting. What was composed before that is kept.");
+  }
+  function showReading(at) {
+    setShowing(at);
+    setSelected(null);
+    setChosen(null);
+    setFb(null);
+    setQrPick(null);
+    setFocusId(null);
+    setLive(at === null ? "Back to the derivation in hand." : "");
+  }
+  useEffect(() => {
+    if (!allDone || hasReadings) return;
+    if (!hasSingleTarget) {
       onComplete && onComplete();
       return;
     }
-    if (hasSingleTarget && !hasScopes) {
-      let matched2 = false;
-      if (anyTargets) {
-        for (const t of problem.targets) {
-          const m = matchesTarget(rootMeaning, t);
-          if (m === true) {
-            matched2 = true;
-            break;
-          }
-          if (m === "target-error") matched2 = "target-error";
+    let matched = false;
+    if (anyTargets) {
+      for (const t of problem.targets) {
+        const m = matchesTarget(rootMeaning, t);
+        if (m === true) {
+          matched = true;
+          break;
         }
-      } else {
-        matched2 = matchesTarget(rootMeaning, problem.targets[0]);
+        if (m === "target-error") matched = "target-error";
       }
-      if (matched2 === "target-error") {
-        setSingleFb({ ok: true, targetError: true });
-        onComplete && onComplete();
-      } else if (matched2) {
-        setSingleFb({ ok: true });
-        onComplete && onComplete();
-      } else {
-        setSingleFb({ ok: false, msg: "That is a complete derivation, but the result doesn't match the intended meaning. Check which element you applied the type shift to." });
-      }
-      return;
+    } else {
+      matched = matchesTarget(rootMeaning, problem.targets[0]);
     }
-    const targets = problem.targets;
-    const matched = matchesTarget(rootMeaning, targets[activeTargetIdx]);
-    if (matched) {
-      setCompletedTarget(activeTargetIdx);
-      setScopeFb({ kind: "good", idx: activeTargetIdx, targetError: matched === "target-error" });
+    if (matched === "target-error") {
+      setSingleFb({ ok: true, targetError: true });
+      onComplete && onComplete();
+    } else if (matched) {
+      setSingleFb({ ok: true });
       onComplete && onComplete();
     } else {
-      const otherIdx = targets.findIndex((t, i) => i !== activeTargetIdx && matchesTarget(rootMeaning, t) === true);
-      if (otherIdx > -1) {
-        const { label } = parseScopeTarget(targets[otherIdx]);
-        setScopeFb({ kind: "wrong-scope", msg: 'You derived the "' + label + '" reading \u2014 select that checkbox to confirm it, or reset and try the other scope.' });
-      } else {
-        setScopeFb({ kind: "bad", msg: "Derivation complete, but the root meaning doesn't match the target scope reading. Try resetting and checking your composition." });
-      }
+      setSingleFb({ ok: false, msg: "That is a complete derivation, but the result doesn't match the intended meaning. Check which element you applied the type shift to." });
     }
   }, [allDone]);
   useEffect(() => {
-    if (!allow.autoNN) return;
+    if (!allow.autoNN || shown) return;
     const work = Object.assign({}, effectiveMeanings);
     const localGet = (n) => work[n.id] || (!n.children || !n.children.length ? getMeaning(n) : null);
     let again = true, changed = false, guard = 0;
@@ -11911,9 +12195,9 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     if (changed) effectiveSetMeanings(work);
   }, [effectiveMeanings, allow.autoNN, layout, solution, entries && entries.written]);
   const allowedShiftsFor = useCallback((type) => {
-    if (type == null) return [];
+    if (type == null || shown) return [];
     return D.applicableShifts(type).filter((s) => allow.shift && allow.shift[s.key]);
-  }, [allow]);
+  }, [allow, shown]);
   function clearFrom(nodeId, base) {
     const next = Object.assign({}, base);
     let id = parentMap[nodeId];
@@ -11938,18 +12222,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     effectiveSetMeanings(all);
     setSelected(null);
     setFb(null);
-    if (hasScopes) setScopeFb(null);
-    else setSingleFb(null);
+    setSingleFb(null);
   }
   function applyQRTree(newTree) {
-    const allIds = /* @__PURE__ */ new Set();
-    (function collect(n) {
-      allIds.add(n.id);
-      (n.children || []).forEach(collect);
-    })(newTree);
-    const keptMeanings = Object.fromEntries(
-      Object.entries(effectiveMeanings).filter(([id]) => allIds.has(id))
-    );
+    const keptMeanings = Rd.afterRaise(root, newTree, effectiveMeanings);
     const snapshot = { tree: slotTree, meanings: effectiveMeanings };
     writeSlot(newTree, [...slotHistory, snapshot]);
     effectiveSetMeanings(keptMeanings);
@@ -12212,7 +12488,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     if (m) {
       const shifts = allowedShiftsFor(m.type);
       const canShift = shifts.length > 0;
-      if (canShift || m.shifted) {
+      if ((canShift || m.shifted) && !shown) {
         setSelected({ node, mode: "shift", m, shifts: canShift ? shifts : [] });
       } else {
         setSelected({ node, mode: "view", m });
@@ -12443,6 +12719,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     setVal(printHere(E.normalize(chosen.result.term)));
     requestAnimationFrame(() => api.current && api.current.focus());
   }
+  const shownHow = shown ? Rd.wayOf(baseTree, shown.tree, shown.meanings).how : "";
+  const verdictSays = verdict && readingVerdict(problem, set, store.found, verdict, way, baseTree);
   const announce = React.useMemo(() => {
     const txt = (m, fallback) => typeof m === "string" ? m : fallback;
     if (live) return { kind: "info", text: live };
@@ -12451,16 +12729,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       const lead = fb.kind === "good" ? "Correct. " : fb.kind === "bad" ? "Not accepted. " : "";
       return { kind: fb.kind, text: lead + txt(fb.msg, "") };
     }
-    if (allDone && hasScopes && scopeFb) {
-      if (scopeFb.kind === "good" && scopeFb.targetError) {
-        return { kind: "info", text: "Derivation complete, but this target could not be checked. Tell your instructor." };
-      }
-      if (scopeFb.kind === "good") {
-        const label = parseScopeTarget(problem.targets[scopeFb.idx]).label;
-        return { kind: "good", text: "Correct. The " + label + " scope reading is confirmed." + (completedTargets.size === problem.targets.length ? " Both readings derived." : " Select the other checkbox to derive the second reading.") };
-      }
-      return { kind: "bad", text: txt(scopeFb.msg, "That reading does not match the target.") };
-    }
+    if (shown) return { kind: "info", text: "Looking at a reading you found: " + Rd.nameOf(problem, set, shown.t) + ". " + shownHow + "." };
+    if (verdict) return { kind: verdictSays.tone === "good" ? "good" : verdictSays.tone === "bad" ? "bad" : "info", text: verdictSays.title + " " + verdictSays.text };
     if (allDone && hasSingleTarget && singleFb) {
       if (singleFb.ok && singleFb.targetError) {
         return { kind: "info", text: "Derivation complete, but the target could not be checked. Tell your instructor." };
@@ -12487,24 +12757,24 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     allNodesDone,
     rootDone,
     rootMeaning,
-    hasScopes,
-    scopeFb,
+    verdict,
+    shown,
     hasSingleTarget,
     singleFb,
-    problem,
-    completedTargets
+    problem
   ]);
   const availCount = layout.nodes.filter(({ node }) => isAvailable(node)).length;
   const toWriteCount = new Set(layout.nodes.filter(({ node }) => !getMeaning(node) && writeEntryOf(node)).map(({ node }) => window.LCFormat.entryKey(writeEntryOf(node)))).size;
   const sentence = problem.gloss || treeGloss(root);
+  const allFound = !!store && Rd.count(problem, store.found) === Rd.total(problem);
   return /* @__PURE__ */ React.createElement("div", { className: "stage" + (phone ? " phone-stage" : "") + (focusMode ? " focus-mode" : "") + (stuckNode ? " stage-no-compose" : "") }, /* @__PURE__ */ React.createElement("div", { className: "prob-head" }, /* @__PURE__ */ React.createElement("div", { className: "prob-eyebrow" + (mismatchNote ? " eb-mismatch" : "") }, /* @__PURE__ */ React.createElement("span", null, mismatchNote ? "Type mismatch" : "Derivation")), /* @__PURE__ */ React.createElement("div", { className: "prob-head-row" + (focusMode && shortScreen ? " ph-folded" : "") }, /* @__PURE__ */ React.createElement("h2", { className: "prob-title" }, sentence ? /* @__PURE__ */ React.createElement(React.Fragment, null, '"', sentence, '"') : /* @__PURE__ */ React.createElement("span", { className: "q" }, "Compute the meaning")), (() => {
-    const headActions = /* @__PURE__ */ React.createElement(React.Fragment, null, problem.targets && problem.targets.length >= 1 && !LC_ASSESSMENT && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost tc-toggle" + (showTC ? " on" : ""), title: showTC ? "Hide target truth conditions" : "Show target truth conditions", onClick: () => setShowTC((v) => !v) }, icoL("eye"), "Truth conditions"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost reset-deriv-btn", title: "Reset this derivation", onClick: () => {
-      if (hasScopes) {
-        setScopeFb(null);
-      } else {
-        setSingleFb(null);
-      }
-      if (onResetExercise) onResetExercise();
+    const headActions = /* @__PURE__ */ React.createElement(React.Fragment, null, problem.targets && problem.targets.length >= 1 && !LC_ASSESSMENT && (teacherMode || !(hasReadings && problem.targetsShown === "count")) && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost tc-toggle" + (showTC ? " on" : ""), title: showTC ? "Hide target truth conditions" : "Show target truth conditions", onClick: () => setShowTC((v) => !v) }, icoL("eye"), "Truth conditions"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost reset-deriv-btn", title: store && store.found.length ? allFound ? "Reset this derivation and the readings found" : "Reset this derivation. The readings found stay." : "Reset this derivation", onClick: () => {
+      setSingleFb(null);
+      setShowing(null);
+      if (store && store.found.length && !allFound) {
+        onSetMeanings(Rd.pack({}, store.found, null));
+        if (onLfChange) onLfChange({});
+      } else if (onResetExercise) onResetExercise();
       else onSetMeanings({});
       setSelected(null);
       setFb(null);
@@ -12540,7 +12810,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         return /* @__PURE__ */ React.createElement(Sh, { title: "View", side: "bottom", className: "sheet-list view-sheet", onClose: () => setViewOpen(false) }, /* @__PURE__ */ React.createElement("div", { className: "view-sheet-body" }, rows));
       }
       return /* @__PURE__ */ React.createElement("div", { className: "view-pop", role: "group", "aria-label": "View" }, rows);
-    })()), (teacherMode || allDone && !LC_ASSESSMENT) && shownSolution[root.id] && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost latex-btn", title: "Copy this derivation as LaTeX (forest) \u2014 paste into a handout or paper", onClick: copyLaTeX }, latexCopied ? "\u2713 Copied" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("copy"), "Copy LaTeX")), onExportPng && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost png-btn", disabled: exporting, title: "Save the derivation as it stands as a picture (PNG)", "aria-label": "Save the derivation as a picture (PNG)", onClick: onExportPng }, exporting ? "Rendering\u2026" : phone ? ico("image", 16) : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("image"), "PNG")), hintList && /* @__PURE__ */ React.createElement(
+    })()), (teacherMode || allDone && !LC_ASSESSMENT) && shownSolution[root.id] && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost latex-btn", title: "Copy this derivation as LaTeX (forest) \u2014 paste into a handout or paper", onClick: copyLaTeX }, latexCopied ? "\u2713 Copied" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("copy"), "Copy LaTeX")), onExportPng && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost png-btn", disabled: exporting, title: "Save the derivation as it stands as a picture (PNG)", "aria-label": "Save the derivation as a picture (PNG)", onClick: onExportPng }, exporting ? "Rendering\u2026" : phone ? ico("image", 16) : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("image"), "PNG")), hintList && !shown && /* @__PURE__ */ React.createElement(
       "button",
       {
         className: "btn-ghost hint-btn",
@@ -12559,39 +12829,24 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       },
       icoL("lightbulb"),
       hintStage < hintList.length ? "Hint (" + (hintStage + 1) + "/" + hintList.length + ")" : hintStage === hintList.length ? "Show answer" : "Answer shown"
-    ), teacherMode && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost reveal-soln-btn", title: "Fill in the full worked solution (teacher answer key)", onClick: revealSolution }, icoL("key"), "Reveal solution"), slotHistory.length > 0 && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost reset-deriv-btn", title: "Undo the last Quantifier Raising \u2014 restores the tree and the compositions you had before raising", onClick: undoQR }, icoL("corner-up-left"), "Undo raise"));
+    ), teacherMode && !shown && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost reveal-soln-btn", title: "Fill in the full worked solution (teacher answer key)", onClick: revealSolution }, icoL("key"), "Reveal solution"), slotHistory.length > 0 && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost reset-deriv-btn", title: "Undo the last Quantifier Raising \u2014 restores the tree and the compositions you had before raising", onClick: undoQR }, icoL("corner-up-left"), "Undo raise"));
     if (!(focusMode && shortScreen)) return headActions;
     return /* @__PURE__ */ React.createElement("details", { className: "ph-more", onClick: (e) => {
       if (e.target.closest && e.target.closest(".ph-more-menu button")) e.currentTarget.removeAttribute("open");
     } }, /* @__PURE__ */ React.createElement("summary", { className: "btn-ghost ph-more-btn", "aria-label": "More: truth conditions, reset, hints" }, "\u22EF"), /* @__PURE__ */ React.createElement("div", { className: "ph-more-menu" }, headActions));
-  })()), mismatchNote && /* @__PURE__ */ React.createElement("p", { className: "prob-sent-text mismatch-note" }, mismatchNote), hintList && hintStage > 0 && /* @__PURE__ */ React.createElement("div", { className: "hint-list" }, hintList.slice(0, Math.min(hintStage, hintList.length)).map((h, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "feedback info hint-item" }, /* @__PURE__ */ React.createElement("span", { className: "fi" }, ico("lightbulb", 16)), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("b", null, "Hint ", i + 1, "."), " ", h)))), /* @__PURE__ */ React.createElement("div", { className: "prob-instr" }, problem.instructions && /* @__PURE__ */ React.createElement("span", { className: "prob-sent-text" }, problem.instructions), hasScopes ? /* @__PURE__ */ React.createElement("div", { className: "scope-targets" }, problem.targets.map((t, i) => {
-    const done = completedTargets.has(i);
-    const active = activeTargetIdx === i;
-    const { label, sublabel, formula } = parseScopeTarget(t);
-    return /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        key: i,
-        className: "scope-cb" + (active ? " active" : "") + (done ? " done" : ""),
-        onClick: () => {
-          if (i === activeTargetIdx) return;
-          if (problem.scopeTrees && problem.scopeTrees[i] !== problem.scopeTrees[activeTargetIdx]) {
-            if (!(completedTargets && completedTargets.has(i))) {
-              const scopeMeans = meanings.__scopes ? [...meanings.__scopes] : [{}, {}];
-              scopeMeans[i] = {};
-              onSetMeanings({ ...meanings, __scopes: scopeMeans });
-            }
-          }
-          setActiveTargetIdx(i);
-          setScopeFb(null);
-          setSelected(null);
-          setFb(null);
-        }
-      },
-      /* @__PURE__ */ React.createElement("span", { className: "scope-cb-box" }, done ? "\u2713" : active ? "\u25C9" : "\u25CB"),
-      /* @__PURE__ */ React.createElement("span", { className: "scope-cb-text" }, /* @__PURE__ */ React.createElement("span", { className: "scope-cb-label" }, label || t), sublabel && /* @__PURE__ */ React.createElement("span", { className: "scope-cb-sub" }, sublabel), showTC && !LC_ASSESSMENT && formula && /* @__PURE__ */ React.createElement("span", { className: "scope-cb-formula" }, formula))
-    );
-  })) : problem.targets && problem.targets.length === 1 && showTC && !LC_ASSESSMENT ? /* @__PURE__ */ React.createElement("div", { className: "prob-targets" }, /* @__PURE__ */ React.createElement("div", { className: "prob-target-line" }, problem.targets[0])) : null)), focusMode ? /* @__PURE__ */ React.createElement(
+  })()), mismatchNote && /* @__PURE__ */ React.createElement("p", { className: "prob-sent-text mismatch-note" }, mismatchNote), hintList && hintStage > 0 && /* @__PURE__ */ React.createElement("div", { className: "hint-list" }, hintList.slice(0, Math.min(hintStage, hintList.length)).map((h, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "feedback info hint-item" }, /* @__PURE__ */ React.createElement("span", { className: "fi" }, ico("lightbulb", 16)), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("b", null, "Hint ", i + 1, "."), " ", h)))), /* @__PURE__ */ React.createElement("div", { className: "prob-instr" }, problem.instructions && /* @__PURE__ */ React.createElement("span", { className: "prob-sent-text" }, problem.instructions), store ? /* @__PURE__ */ React.createElement(
+    ReadingSlots,
+    {
+      slots: Rd.slots(problem, set, store.found),
+      found: store.found,
+      base: baseTree,
+      notation: set && set.notation,
+      compact: !!phone,
+      showing: shown ? showing : null,
+      onShow: showReading,
+      formulas: showTC && !LC_ASSESSMENT
+    }
+  ) : problem.targets && problem.targets.length === 1 && showTC && !LC_ASSESSMENT ? /* @__PURE__ */ React.createElement("div", { className: "prob-targets" }, /* @__PURE__ */ React.createElement("div", { className: "prob-target-line" }, problem.targets[0])) : null)), focusMode ? /* @__PURE__ */ React.createElement(
     FocusStage,
     {
       self: focusInfo(focusNode),
@@ -12894,19 +13149,18 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         } }, "Write the entry for \u27E8", String(c.word).replace(/_/g, " "), "\u27E9"));
       }
       if (isRaisable(focusNode)) acts.push(/* @__PURE__ */ React.createElement("button", { key: "qr", className: "btn-ghost focus-act", onClick: () => startQRPick(focusNode) }, "\u2912 Raise"));
-      if (fm) acts.push(/* @__PURE__ */ React.createElement("button", { key: "rs", className: "btn-ghost focus-act", onClick: () => resetNode(focusNode) }, "\u21BA Reset this node"));
+      if (fm && !shown) acts.push(/* @__PURE__ */ React.createElement("button", { key: "rs", className: "btn-ghost focus-act", onClick: () => resetNode(focusNode) }, "\u21BA Reset this node"));
       return acts.length ? /* @__PURE__ */ React.createElement("div", { className: "focus-acts", role: "group", "aria-label": "Actions for " + (focusNode.label || "this node") }, acts) : null;
     })(),
     !stuckNode && !selected && !qrPick && !allDone && !focusMode && /* @__PURE__ */ React.createElement("div", { className: "dock-hint" }, mapMode ? "Tap a node to work on it." : toWriteCount > 0 ? toWriteCount > 1 ? toWriteCount + " words have no entry yet. Select one to write it." : "One word has no entry yet. Select it to write its entry." : availCount > 0 ? "Select a highlighted node to compute its meaning." : "Work bottom-up \u2014 the next node lights up once its children are resolved."),
-    allDone && !hasScopes && !hasSingleTarget && /* @__PURE__ */ React.createElement(Feedback, { kind: "good" }, "Derivation complete \u2014 the root meaning is computed. Pick the next exercise on the left."),
-    allDone && hasSingleTarget && !hasScopes && singleFb && singleFb.ok && !singleFb.targetError && /* @__PURE__ */ React.createElement(Feedback, { kind: "good" }, "\u2713 Correct derivation \u2014 the meaning matches the target."),
-    allDone && hasSingleTarget && !hasScopes && singleFb && singleFb.ok && singleFb.targetError && /* @__PURE__ */ React.createElement(Feedback, { kind: "warn" }, "Derivation complete, but the target could not be checked \u2014 tell your instructor."),
-    allDone && hasSingleTarget && !hasScopes && singleFb && !singleFb.ok && /* @__PURE__ */ React.createElement(Feedback, { kind: "bad" }, singleFb.msg),
-    allDone && hasScopes && scopeFb && scopeFb.kind === "good" && scopeFb.targetError && /* @__PURE__ */ React.createElement(Feedback, { kind: "warn" }, "Derivation complete, but this target could not be checked \u2014 tell your instructor."),
-    allDone && hasScopes && scopeFb && scopeFb.kind === "good" && !scopeFb.targetError && /* @__PURE__ */ React.createElement(Feedback, { kind: "good" }, "\u2713 ", parseScopeTarget(problem.targets[scopeFb.idx]).label, " scope reading confirmed!", completedTargets.size === problem.targets.length ? " Both readings derived \u2014 well done." : " Select the other checkbox to derive the second reading."),
-    allDone && hasScopes && scopeFb && scopeFb.kind !== "good" && /* @__PURE__ */ React.createElement(Feedback, { kind: "bad" }, scopeFb.msg),
+    allDone && !hasReadings && !hasSingleTarget && /* @__PURE__ */ React.createElement(Feedback, { kind: "good" }, "Derivation complete \u2014 the root meaning is computed. Pick the next exercise on the left."),
+    allDone && hasSingleTarget && singleFb && singleFb.ok && !singleFb.targetError && /* @__PURE__ */ React.createElement(Feedback, { kind: "good" }, "\u2713 Correct derivation \u2014 the meaning matches the target."),
+    allDone && hasSingleTarget && singleFb && singleFb.ok && singleFb.targetError && /* @__PURE__ */ React.createElement(Feedback, { kind: "warn" }, "Derivation complete, but the target could not be checked \u2014 tell your instructor."),
+    allDone && hasSingleTarget && singleFb && !singleFb.ok && /* @__PURE__ */ React.createElement(Feedback, { kind: "bad" }, singleFb.msg),
+    verdict && !qrPick && /* @__PURE__ */ React.createElement("div", { className: "reading-says" }, /* @__PURE__ */ React.createElement(Feedback, { kind: verdictSays.tone }, /* @__PURE__ */ React.createElement("b", null, verdictSays.title), " ", verdictSays.text), verdictSays.next && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary reading-next", onClick: deriveAgain }, verdictSays.next)),
+    shown && !selected && /* @__PURE__ */ React.createElement("div", { className: "reading-says" }, /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, /* @__PURE__ */ React.createElement("b", null, Rd.nameOf(problem, set, shown.t), ":"), " ", shownHow, ". This is the derivation you found."), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary reading-next", onClick: () => showReading(null) }, "Back to the derivation")),
     allNodesDone && !rootDone && rootMeaning && (isIdiom ? /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, "All nodes are translated, but the sentence is not a formula. A node lower down took a rule that leaves a quantifier with no scope; reset and choose again.") : /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, "All nodes resolved, but the root is type ", /* @__PURE__ */ React.createElement(TypeBadge, { type: rootMeaning.type }), " \u2014 apply Existential Closure (EC) or another operation to reach type ", /* @__PURE__ */ React.createElement("span", { className: "lx" }, "t"), " before the exercise completes.")),
-    selected && !qrPick && selected.mode === "view" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, "\u27E8", selected.node.label || selected.node.word || "\u2022", "\u27E9 \xB7 resolved by ", /* @__PURE__ */ React.createElement("span", { style: { color: "var(--good)", fontWeight: 600 } }, selected.m.rule)), /* @__PURE__ */ React.createElement("div", { className: "compose-line", style: { fontSize: 18 } }, /* @__PURE__ */ React.createElement(Notation, { ast: selected.m.term }), /* @__PURE__ */ React.createElement(TypeBadge, { type: selected.m.type })), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10 } }, writeEntryOf(selected.node) ? /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => openWriter(selected.node) }, "Change the entry") : /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => resetNode(selected.node) }, "\u21BA Reset this node"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => {
+    selected && !qrPick && selected.mode === "view" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, "\u27E8", selected.node.label || selected.node.word || "\u2022", "\u27E9 \xB7 resolved by ", /* @__PURE__ */ React.createElement("span", { style: { color: "var(--good)", fontWeight: 600 } }, selected.m.rule)), /* @__PURE__ */ React.createElement("div", { className: "compose-line", style: { fontSize: 18 } }, /* @__PURE__ */ React.createElement(Notation, { ast: selected.m.term }), /* @__PURE__ */ React.createElement(TypeBadge, { type: selected.m.type })), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10 } }, shown ? null : writeEntryOf(selected.node) ? /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => openWriter(selected.node) }, "Change the entry") : /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => resetNode(selected.node) }, "\u21BA Reset this node"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => {
       setSelected(null);
       setFb(null);
     } }, "Close"))),
@@ -13728,6 +13982,14 @@ function DerivationRow({ item, id, set, allow, lex, sections, drawn, labels, onC
     }
   }, [look, nTargets]);
   const checks = React.useMemo(() => set && !marked ? Authoring.checkTargets(JSON.parse(targets), set, found, item.targetsMode) : [], [targets, found, item.targetsMode, set, marked]);
+  const routes = React.useMemo(() => {
+    if (!set || !found || !nTargets || item.targetsMode === "any" || item.targetsRoutes !== "both" || set.idiom === "aps") return [];
+    try {
+      return Authoring.routeIssues(item.tree, set, allow, JSON.parse(targets).filter(Boolean), { targets: ["x", "y"], budget: 200 });
+    } catch (e) {
+      return [];
+    }
+  }, [found, targets, item.targetsMode, item.targetsRoutes]);
   const outOfReach = checks.length === 1 && !!checks[0].issue && checks[0].issue.kind === "unreached";
   function useMeanings(ms) {
     const keep = checks.map((c, i) => ({ ...c, src: item.targets[i] })).filter((c) => c.formula && !outOfReach);
@@ -13767,7 +14029,7 @@ function DerivationRow({ item, id, set, allow, lex, sections, drawn, labels, onC
       onChange: (e) => onChange({ tree: e.target.value }),
       spellCheck: false
     }
-  ), drawn && has && /* @__PURE__ */ React.createElement(TreeDrawing, { src: item.tree, set, allow, caret, labels, onEdit: (tree) => onChange({ tree }) }), (issues.length > 0 || shown.length > 0) && /* @__PURE__ */ React.createElement("div", { className: "fe-msgs", id: id + "-msg" }, shown.slice(0, nearN).map(meaningRow), nearN > 1 && !shown.slice(0, nearN).some((m, i) => targeted(i)) && /* @__PURE__ */ React.createElement("div", { className: "fe-msg info" }, /* @__PURE__ */ React.createElement("span", { className: "fe-msg-fixes" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: () => useMeanings(shown.slice(0, nearN)) }, nearN === 2 ? "Use both readings" : "Use all " + nearN))), shown.length > nearN && /* @__PURE__ */ React.createElement("details", { className: "fe-means-more" }, /* @__PURE__ */ React.createElement("summary", null, shown.length - nearN, " more by type-shifting a noun phrase"), shown.slice(nearN).map((m, i) => meaningRow(m, nearN + i))), issues.map((x, n) => /* @__PURE__ */ React.createElement(FeIssue, { key: x.kind + n, issue: x, onFix }))), /* @__PURE__ */ React.createElement("div", { className: "fe-tree-meta" }, !marked && /* @__PURE__ */ React.createElement(TargetRows, { id, targets: item.targets || [], checks, mode: item.targetsMode, set, onChange }), (item.expected || "").trim() && // the check an author could write before targets could be edited
+  ), drawn && has && /* @__PURE__ */ React.createElement(TreeDrawing, { src: item.tree, set, allow, caret, labels, onEdit: (tree) => onChange({ tree }) }), (issues.length > 0 || shown.length > 0) && /* @__PURE__ */ React.createElement("div", { className: "fe-msgs", id: id + "-msg" }, shown.slice(0, nearN).map(meaningRow), nearN > 1 && !shown.slice(0, nearN).some((m, i) => targeted(i)) && /* @__PURE__ */ React.createElement("div", { className: "fe-msg info" }, /* @__PURE__ */ React.createElement("span", { className: "fe-msg-fixes" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: () => useMeanings(shown.slice(0, nearN)) }, nearN === 2 ? "Use both readings" : "Use all " + nearN))), shown.length > nearN && /* @__PURE__ */ React.createElement("details", { className: "fe-means-more" }, /* @__PURE__ */ React.createElement("summary", null, shown.length - nearN, " more by type-shifting a noun phrase"), shown.slice(nearN).map((m, i) => meaningRow(m, nearN + i))), issues.map((x, n) => /* @__PURE__ */ React.createElement(FeIssue, { key: x.kind + n, issue: x, onFix }))), /* @__PURE__ */ React.createElement("div", { className: "fe-tree-meta" }, !marked && /* @__PURE__ */ React.createElement(TargetRows, { id, targets: item.targets || [], checks, item, set, onChange }), routes.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "fe-msgs" }, routes.map((x) => /* @__PURE__ */ React.createElement(FeIssue, { key: x.kind, issue: x, onFix }))), (item.expected || "").trim() && // the check an author could write before targets could be edited
   /* @__PURE__ */ React.createElement("div", { className: "fe-exp-field" }, /* @__PURE__ */ React.createElement("span", { className: "fe-exp-label" }, "Expected"), /* @__PURE__ */ React.createElement(
     "input",
     {
@@ -13809,8 +14071,8 @@ function DerivationRow({ item, id, set, allow, lex, sections, drawn, labels, onC
     sections.map((s) => /* @__PURE__ */ React.createElement("option", { key: s.key, value: s.key }, s.key, " \xB7 ", s.title.replace(/^\s*§?\s*[0-9.]+\s*/, "").slice(0, 22)))
   ))));
 }
-function TargetRows({ id, targets, checks, mode, set, onChange }) {
-  const many = targets.length > 1;
+function TargetRows({ id, targets, checks, item, set, onChange }) {
+  const many = targets.length > 1, mode = item.targetsMode;
   const upd = (i, str) => onChange({ targets: targets.map((t, k) => k === i ? str : t) });
   return /* @__PURE__ */ React.createElement("div", { className: "fe-targets", role: "group", "aria-label": many ? "Readings to derive" : "Target meaning" }, /* @__PURE__ */ React.createElement("div", { className: "fe-targets-head" }, /* @__PURE__ */ React.createElement("span", { className: "fe-exp-label" }, many ? "Readings" : "Target"), !targets.length && /* @__PURE__ */ React.createElement("span", { className: "fe-targets-none" }, "None, so any finished derivation counts as solved."), many && /* @__PURE__ */ React.createElement(
     "select",
@@ -13822,7 +14084,7 @@ function TargetRows({ id, targets, checks, mode, set, onChange }) {
     },
     /* @__PURE__ */ React.createElement("option", { value: "all" }, "the student derives each one"),
     /* @__PURE__ */ React.createElement("option", { value: "any" }, "any one of them is enough")
-  ), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: () => onChange({ targets: targets.concat("") }) }, targets.length ? "+ Add a reading" : "+ Write a target")), targets.map((t, i) => /* @__PURE__ */ React.createElement(TargetRow, { key: i, id: id + "-t" + i, src: t, many, check: checks[i], set, n: i + 1, onChange: (s) => upd(i, s), onDelete: () => onChange({ targets: targets.filter((_, k) => k !== i) }) })));
+  ), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: () => onChange({ targets: targets.concat("") }) }, targets.length ? "+ Add a reading" : "+ Write a target")), targets.map((t, i) => /* @__PURE__ */ React.createElement(TargetRow, { key: i, id: id + "-t" + i, src: t, many, check: checks[i], set, n: i + 1, onChange: (s) => upd(i, s), onDelete: () => onChange({ targets: targets.filter((_, k) => k !== i) }) })), many && mode !== "any" && /* @__PURE__ */ React.createElement("div", { className: "fe-targets-set" }, /* @__PURE__ */ React.createElement("label", null, /* @__PURE__ */ React.createElement("span", null, "Students see"), /* @__PURE__ */ React.createElement("select", { className: "fe-targets-mode", value: item.targetsShown === "count" ? "count" : "names", onChange: (e) => onChange({ targetsShown: e.target.value === "count" ? "count" : void 0 }) }, /* @__PURE__ */ React.createElement("option", { value: "names" }, "the names of the readings"), /* @__PURE__ */ React.createElement("option", { value: "count" }, "how many readings there are"))), !(set && set.idiom === "aps") && /* @__PURE__ */ React.createElement("label", null, /* @__PURE__ */ React.createElement("span", null, "Each is derived"), /* @__PURE__ */ React.createElement("select", { className: "fe-targets-mode", value: item.targetsRoutes === "both" ? "both" : "any", onChange: (e) => onChange({ targetsRoutes: e.target.value === "both" ? "both" : void 0 }) }, /* @__PURE__ */ React.createElement("option", { value: "any" }, "by any route"), /* @__PURE__ */ React.createElement("option", { value: "both" }, "by raising and by type shifting")))));
 }
 function TargetRow({ id, src, many, check, set, n, onChange, onDelete }) {
   const split = () => {
@@ -18535,6 +18797,11 @@ function App() {
   function navLabel(g, p) {
     return problemSummary(p, set);
   }
+  function readingTally(p, k, active) {
+    const n = !progress[k] && window.ComposeReadings.tally(p, work[k]);
+    if (!n || !active && !n.got) return null;
+    return /* @__PURE__ */ React.createElement("span", { className: "colx-tally" }, /* @__PURE__ */ React.createElement("span", { className: "colx-tally-bar", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("span", { style: { width: 100 * n.got / n.of + "%" } })), n.got, " of ", n.of, " ", window.ComposeReadings.byBoth(p) ? "lines filled" : "readings found");
+  }
   const filteredLex = React.useMemo(() => {
     if (!set) return [];
     if (!(problem && problem.tree)) return set.lexList;
@@ -18567,7 +18834,7 @@ function App() {
           onClick: () => pick(gi, pi)
         },
         /* @__PURE__ */ React.createElement("span", { className: "nav-check" }, progress[k] && noComposeKeys[k] ? "\u2715" : "\u2713"),
-        /* @__PURE__ */ React.createElement("span", { className: "gloss lx" }, navLabel(g, p))
+        /* @__PURE__ */ React.createElement("span", { className: "ex-text" }, /* @__PURE__ */ React.createElement("span", { className: "gloss lx" }, navLabel(g, p)), readingTally(p, k, active))
       );
     }))), /* @__PURE__ */ React.createElement("div", { style: { height: 8 } }));
   }
@@ -19225,7 +19492,7 @@ function App() {
           onClick: () => setSel({ gi, pi })
         },
         /* @__PURE__ */ React.createElement("span", { className: "colx-ring", "aria-hidden": "true" }, progress[k] ? noComposeKeys[k] ? "\u2715" : "\u2713" : ""),
-        /* @__PURE__ */ React.createElement("span", { className: "colx-gloss lx" }, navLabel(g, p))
+        /* @__PURE__ */ React.createElement("span", { className: "ex-text" }, /* @__PURE__ */ React.createElement("span", { className: "colx-gloss lx" }, navLabel(g, p)), readingTally(p, k, active))
       );
     })))), !custom && /* @__PURE__ */ React.createElement("div", { className: "colx-foot" }, (() => {
       if (!isFullBuild || !lib || custom) return null;

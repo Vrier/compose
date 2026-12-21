@@ -3974,8 +3974,8 @@
             ]
           },
           {
-            "title": "D. Bound and free readings",
-            "instructions": "A pronoun is free, with its value supplied by context, or bound by an abstraction. The brackets after a sentence give the reading to derive.",
+            "title": "D. Readings of pronouns",
+            "instructions": "A free pronoun takes its value from the context. The brackets after a sentence give the reading to derive.",
             "items": [
               {
                 "sentence": "Galadriel admires her hair.",
@@ -3993,17 +3993,6 @@
                 "tree": "[.S [.DP [.DP Boromir ] [.NP [.Poss 's ] [.NP sword ] ] ] [.VP [.V kills ] [.DP [.D every ] [.NP [.NP uruk-hai ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP [.V hunts ] [.DP him-B ] ] ] ] ] ] ] ] ]",
                 "targets": [
                   "∀x[uruk(x) ∧ hunt(x,b) → kill(ιy.poss(b,y) ∧ sword(y), x)]"
-                ],
-                "reading": {
-                  "section": "8.3.3"
-                }
-              },
-              {
-                "id": "sword-bound",
-                "sentence": "Boromir's sword kills every Uruk-hai who hunts him. (him = the Uruk-hai)",
-                "tree": "[.S [.DP [.DP Boromir ] [.NP [.Poss 's ] [.NP sword ] ] ] [.VP [.V kills ] [.DP [.D every ] [.NP [.NP uruk-hai ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP [.V hunts ] [.DP him1 ] ] ] ] ] ] ] ] ]",
-                "targets": [
-                  "∀x[uruk(x) ∧ hunt(x,x) → kill(ιy.poss(b,y) ∧ sword(y), x)]"
                 ],
                 "reading": {
                   "section": "8.3.3"
@@ -11220,28 +11209,23 @@
         },
         "exercises": [
           {
-            "title": "A. De dicto readings (IFA without QR across the attitude verb)",
-            "instructions": "For the de dicto reading, apply IFA directly to combine the attitude verb with the embedded clause. Any quantifier inside the embedded clause is interpreted inside the belief or desire worlds. There is no commitment to the existence of the object in the actual world w0.",
+            "title": "A. De dicto readings (IFA without QR)",
+            "instructions": "For the de dicto reading, apply IFA directly to combine the attitude verb, or “necessarily”, with the embedded clause. Any quantifier inside the embedded clause is interpreted inside the worlds of the belief, the desire or the necessity. There is no commitment to the existence of the object in the actual world w0.",
             "items": [
               {
-                "sentence": "Gandalf believes a dragon rides. (de dicto — no particular dragon)",
-                "tree": "[.S [.DP Gandalf ] [.VP [.V believes ] [.CP [.S [.DP [.D a ] [.NP dragon ] ] [.VP rides ] ] ] ] ]",
-                "targets": [
-                  "∀w'[dox(w0)(g,w') → ∃x[dragon(w',x) ∧ ride(w',x)]]"
-                ]
-              },
-              {
-                "sentence": "Frodo wants some elf to sing. (de dicto — any elf in desire worlds)",
-                "tree": "[.S [.DP Frodo ] [.VP [.V wants ] [.CP [.S [.DP [.D some ] [.NP elf ] ] [.VP sings ] ] ] ] ]",
-                "targets": [
-                  "∀w'[boul(w0)(f,w') → ∃x[elf(w',x) ∧ sing(w',x)]]"
-                ]
-              },
-              {
+                "id": "every-hobbit",
                 "sentence": "Sam believes every hobbit finds the ring. (de dicto)",
                 "tree": "[.S [.DP Sam ] [.VP [.V believes ] [.CP [.S [.DP [.D every ] [.NP hobbit ] ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ] ] ] ]",
                 "targets": [
                   "∀w'[dox(w0)(s,w') → ∀x[hobbit(w',x) → find(w',x,ιz[ring(w',z)])]]"
+                ]
+              },
+              {
+                "id": "frodo-rides",
+                "sentence": "Necessarily, Frodo rides. — apply IFA directly (de dicto / wide scope necessity)",
+                "tree": "[.IP [.Adv necessarily ] [.S [.DP Frodo ] [.VP rides ] ] ]",
+                "targets": [
+                  "∀w'[acc(w0)(w') → ride(w',f)]"
                 ]
               }
             ]
@@ -11251,20 +11235,7 @@
             "instructions": "For the de re reading, QR the object DP to sentence level, above the attitude verb, before applying IFA. The raised DP is interpreted in the evaluation world w0, and the trace inside the embedded clause is a rigid individual that the attitude is about. Existential quantification over w0-individuals appears in outermost position, outside the attitude.",
             "items": [
               {
-                "sentence": "Gandalf believes a dragon rides. (de re — a particular actual dragon)",
-                "tree": "[.S [.DP Gandalf ] [.VP [.V believes ] [.CP [.S [.DP [.D a ] [.NP dragon ] ] [.VP rides ] ] ] ] ]",
-                "targets": [
-                  "∃x[dragon(w0,x) ∧ ∀w'[dox(w0)(g,w') → ride(w',x)]]"
-                ]
-              },
-              {
-                "sentence": "Frodo wants some elf to sing. (de re — a particular actual elf)",
-                "tree": "[.S [.DP Frodo ] [.VP [.V wants ] [.CP [.S [.DP [.D some ] [.NP elf ] ] [.VP sings ] ] ] ] ]",
-                "targets": [
-                  "∃x[elf(w0,x) ∧ ∀w'[boul(w0)(f,w') → sing(w',x)]]"
-                ]
-              },
-              {
+                "id": "a-hobbit",
                 "sentence": "Sam believes a hobbit finds the ring. (de re — a particular actual hobbit)",
                 "tree": "[.S [.DP Sam ] [.VP [.V believes ] [.CP [.S [.DP [.D a ] [.NP hobbit ] ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ] ] ] ]",
                 "targets": [
@@ -11274,28 +11245,34 @@
             ]
           },
           {
-            "title": "C. Comparing the readings",
-            "instructions": "Two derivations of one sentence, with two different truth conditions. Compare the de dicto target, on which the object exists in the attitude worlds, with the de re target, on which it exists in the actual world w0. A sentence is de re ambiguous when QR of a DP can land either inside or outside the intensional operator's scope.",
+            "title": "C. Two readings of one sentence",
+            "instructions": "Derive both readings of each sentence. On the de dicto reading the object exists in the attitude worlds, and on the de re reading it exists in the actual world w0. A sentence is ambiguous in this way when QR of a DP can land either inside or outside the scope of the intensional operator.",
             "items": [
               {
-                "sentence": "Necessarily, Frodo rides. — apply IFA directly (de dicto / wide scope necessity)",
-                "tree": "[.IP [.Adv necessarily ] [.S [.DP Frodo ] [.VP rides ] ] ]",
+                "id": "dragon",
+                "sentence": "Gandalf believes a dragon rides.",
+                "tree": "[.S [.DP Gandalf ] [.VP [.V believes ] [.CP [.S [.DP [.D a ] [.NP dragon ] ] [.VP rides ] ] ] ] ]",
                 "targets": [
-                  "∀w'[acc(w0)(w') → ride(w',f)]"
+                  "de dicto: ∀w'[dox(w0)(g,w') → ∃x[dragon(w',x) ∧ ride(w',x)]]",
+                  "de re: ∃x[dragon(w0,x) ∧ ∀w'[dox(w0)(g,w') → ride(w',x)]]"
                 ]
               },
               {
-                "sentence": "Necessarily some hobbit finds the ring. (de dicto — QR inside necessity scope)",
-                "tree": "[.IP [.Adv necessarily ] [.S [.DP [.D some ] [.NP hobbit ] ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ] ]",
+                "id": "elf",
+                "sentence": "Frodo wants some elf to sing.",
+                "tree": "[.S [.DP Frodo ] [.VP [.V wants ] [.CP [.S [.DP [.D some ] [.NP elf ] ] [.VP sings ] ] ] ] ]",
                 "targets": [
-                  "∀w'[acc(w0)(w') → ∃x[hobbit(w',x) ∧ find(w',x,ιz[ring(w',z)])]]"
+                  "de dicto: ∀w'[boul(w0)(f,w') → ∃x[elf(w',x) ∧ sing(w',x)]]",
+                  "de re: ∃x[elf(w0,x) ∧ ∀w'[boul(w0)(f,w') → sing(w',x)]]"
                 ]
               },
               {
-                "sentence": "Necessarily some hobbit finds the ring. (de re — QR above necessity scope)",
+                "id": "necessarily",
+                "sentence": "Necessarily some hobbit finds the ring.",
                 "tree": "[.IP [.Adv necessarily ] [.S [.DP [.D some ] [.NP hobbit ] ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ] ]",
                 "targets": [
-                  "∃x[hobbit(w0,x) ∧ ∀w'[acc(w0)(w') → find(w',x,ιz[ring(w',z)])]]"
+                  "de dicto: ∀w'[acc(w0)(w') → ∃x[hobbit(w',x) ∧ find(w',x,ιz[ring(w',z)])]]",
+                  "de re: ∃x[hobbit(w0,x) ∧ ∀w'[acc(w0)(w') → find(w',x,ιz[ring(w',z)])]]"
                 ]
               }
             ]

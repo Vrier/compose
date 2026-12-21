@@ -2269,6 +2269,15 @@ function App() {
   }
 
   function navLabel(g, p) { return problemSummary(p, set); }
+  // S113: how many of a sentence's readings are found, in the exercise lists,
+  // from when it is open or begun until it is solved
+  function readingTally(p, k, active) {
+    const n = !progress[k] && window.ComposeReadings.tally(p, work[k]);
+    if (!n || (!active && !n.got)) return null;
+    return (
+      <span className="colx-tally"><span className="colx-tally-bar" aria-hidden="true"><span style={{ width: (100 * n.got / n.of) + '%' }} /></span>{n.got} of {n.of} {window.ComposeReadings.byBoth(p) ? 'lines filled' : 'readings found'}</span>
+    );
+  }
 
   // Lexicon filtered to the words present in the current tree (shared by the
   // desktop right column and the mobile Lexicon sheet).
@@ -2311,7 +2320,7 @@ function App() {
                 <div key={p.id} className={'nav-item'+(active?' active':'')+(progress[k]?' done':'')+(progress[k] && noComposeKeys[k]?' nc':'')}
                   onClick={() => pick(gi, pi)}>
                   <span className="nav-check">{progress[k] && noComposeKeys[k] ? '✕' : '✓'}</span>
-                  <span className="gloss lx">{navLabel(g, p)}</span>
+                  <span className="ex-text"><span className="gloss lx">{navLabel(g, p)}</span>{readingTally(p, k, active)}</span>
                 </div>
               );
             })}
@@ -3042,7 +3051,7 @@ function App() {
                     aria-label={progress[k] && noComposeKeys[k] ? navLabel(g, p) + ', does not compose, done' : undefined}
                     onClick={() => setSel({ gi, pi })}>
                     <span className="colx-ring" aria-hidden="true">{progress[k] ? (noComposeKeys[k] ? '✕' : '✓') : ''}</span>
-                    <span className="colx-gloss lx">{navLabel(g, p)}</span>
+                    <span className="ex-text"><span className="colx-gloss lx">{navLabel(g, p)}</span>{readingTally(p, k, active)}</span>
                   </button>
                 );
               })}

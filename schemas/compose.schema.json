@@ -385,7 +385,7 @@
           "items": {
             "type": "string"
           },
-          "description": "Accepted goal denotations, each optionally prefixed \"label: formula\". Two targets on one derivation mean a scope-ambiguous item requiring both readings (see targetsMode)."
+          "description": "Accepted goal denotations, each optionally prefixed \"label: formula\". Several targets on one derivation are readings of one tree, each to be found (see targetsMode)."
         },
         "target": {
           "type": "string",
@@ -401,7 +401,21 @@
             "all",
             "any"
           ],
-          "description": "Whether all targets are required (\"all\", default — two targets mean both scope readings) or any single one suffices (\"any\" — equivalent formulations / either scope acceptable)."
+          "description": "Whether every target is asked for (\"all\", default: each is a reading to find) or any single one suffices (\"any\" — equivalent formulations / either scope acceptable)."
+        },
+        "targetsShown": {
+          "enum": [
+            "names",
+            "count"
+          ],
+          "description": "With several targets, all wanted: what a student sees of the readings at the start, their names (default) or only how many there are."
+        },
+        "targetsRoutes": {
+          "enum": [
+            "any",
+            "both"
+          ],
+          "description": "With several targets, all wanted: \"both\" asks for each reading twice, once by raising and once by type shifting (RaiseO, RaiseS). The default accepts any derivation."
         },
         "hints": {
           "type": "array",

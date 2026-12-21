@@ -228,46 +228,114 @@ function LexiconWriteRow({ set, entry, entries, answerKey }) {
   );
 }
 
+/* ---- S113: readings to find ---------------------------------------------- */
+const ROUTE_NAME = { raise: 'By raising', shift: 'By type shifting' };
+// The readings of an exercise, each found or still open. A phone draws them in
+// one row of small tabs.
+function ReadingSlots({ slots, found, base, notation, compact, showing, onShow, formulas }) {
+  const Rd = window.ComposeReadings;
+  const how = (at) => Rd.wayOf(base, found[at].tree, found[at].meanings).how;
+  const show = (at, name) => (
+    <button type="button" className={'reading-show' + (showing === at ? ' on' : '')} aria-pressed={showing === at}
+      aria-label={(showing === at ? 'Close the derivation of ' : 'Show the derivation of ') + name} onClick={() => onShow(showing === at ? null : at)}>{showing === at ? 'Close' : 'Show'}</button>
+  );
+  const ring = (on) => <span className={'reading-ring' + (on ? ' on' : '')} aria-hidden="true">{on ? '✓' : ''}</span>;
+  return (
+    <div className={'readings' + (compact ? ' compact' : '')} role="group" aria-label="Readings to find">
+      {slots.map((s, i) => {
+        const got = s.at !== null;
+        if (compact && !s.lines) {
+          const body = <React.Fragment>{ring(s.done)}<span className="reading-name">{s.name}</span></React.Fragment>;
+          return got
+            ? <button key={i} type="button" className={'reading done' + (showing === s.at ? ' on' : '')} aria-pressed={showing === s.at} aria-label={s.name + ', found. ' + (showing === s.at ? 'Close' : 'Show') + ' its derivation'} onClick={() => onShow(showing === s.at ? null : s.at)}>{body}</button>
+            : <div key={i} className="reading">{body}<span className="sr-only">, not found yet</span></div>;
+        }
+        return (
+          <div key={i} className={'reading' + (s.done ? ' done' : '') + (got && showing !== null && found[showing] && found[showing].t === s.t ? ' on' : '')}>
+            <div className="reading-head">
+              {ring(s.done)}
+              <span className="reading-name">{s.name}</span>
+              {s.tag && <span className="reading-tag">{s.tag}</span>}
+              {got && !s.lines && show(s.at, s.name)}
+            </div>
+            {((got && !s.lines) || formulas) && s.term && !compact && <div className="reading-formula"><Notation ast={s.term} mode={notation} /></div>}
+            {!s.lines ? <div className="reading-how">{got ? how(s.at) : 'not found yet'}</div>
+              : s.lines.map((l) => (
+                <div key={l.route} className="reading-line">
+                  {ring(l.at !== null)}
+                  <span className="reading-by"><span className="reading-route">{ROUTE_NAME[l.route]}</span>{!compact && <React.Fragment>{l.at !== null ? ': ' : ' '}<span className="reading-how">{l.at !== null ? how(l.at) : 'not found yet'}</span></React.Fragment>}</span>
+                  {compact && l.at === null && <span className="sr-only">not found yet</span>}
+                  {l.at !== null && show(l.at, s.name + ' ' + ROUTE_NAME[l.route].toLowerCase())}
+                </div>
+              ))}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+// What the dock says about a finished derivation, and the button beside it.
+function readingVerdict(problem, set, found, v, way, base) {
+  const Rd = window.ComposeReadings, name = v.t !== undefined ? Rd.nameOf(problem, set, v.t) : '', both = Rd.byBoth(problem);
+  const of = Rd.total(problem), left = of - Rd.count(problem, found);
+  const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'], word = (n) => NUM[n] || String(n);
+  const first = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  if (v.kind === 'new' || v.kind === 'found') {
+    const rest = v.kind === 'new' ? left - 1 : left;       // a new one is entered a moment later
+    if (v.unchecked) return { tone: 'warn', title: 'Derivation complete.', text: 'This target could not be checked. Tell your instructor.', next: rest ? 'Derive another reading' : '' };
+    return { tone: 'good', title: 'Reading found: ' + name + '.',
+      text: !rest ? (both ? 'Every reading is found by both routes.' : of === 2 ? 'Both readings are found.' : 'All ' + word(of) + ' readings are found.')
+        : first(word(rest)) + (both ? (rest === 1 ? ' line is' : ' lines are') : rest === 1 ? ' reading is' : ' readings are') + ' left.',
+      next: !rest ? '' : both ? 'Go on' : of === 2 ? 'Derive the other reading' : 'Derive another reading' };
+  }
+  if (v.kind === 'again') return { tone: 'warn', title: 'This is ' + name + ' again.', text: 'You found it before: ' + Rd.wayOf(base, found[v.at].tree, found[v.at].meanings).how + '.', next: left ? 'Try another way' : 'Start again' };
+  if (v.kind === 'route') return { tone: 'warn', title: 'This is ' + name + '.', text: way.route === 'mixed' ? 'It uses raising and type shifting together, so it fills neither line.' : 'It uses neither raising nor type shifting, so it fills neither line.', next: 'Try another way' };
+  return { tone: 'bad', title: 'This is none of the readings.', text: 'The derivation is complete, and its meaning is not one this exercise asks for.', next: 'Try another way' };
+}
+
 function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles, viewSwitches, onExportPng, exporting, wheelZoom, entries }) {
-  // ---- scope-target support (declared first so the working tree can key off it) ----
+  // ---- targets (declared first so the working tree can key off them) ----
   // W14 (review 2.5): targetsMode 'any' means any one target completes the
   // derivation (equivalent formulations / either scope acceptable) — graded
-  // like a single target against the whole list. Default 'all' keeps the
-  // two-targets-⇒-both-readings checkbox flow.
+  // like a single target against the whole list. The default asks for each.
   const anyTargets = problem.targetsMode === 'any' && !!(problem.targets && problem.targets.length);
-  const hasScopes = !anyTargets && !!(problem.targets && problem.targets.length > 1);
+  // S113: several targets, all wanted, are readings to find (readings.js). None
+  // is chosen beforehand; a finished derivation fills the slot of the reading
+  // it gives, and one that was found can be looked at again (`showing`).
+  const Rd = window.ComposeReadings;
+  const hasReadings = Rd.has(problem);
   const hasSingleTarget = anyTargets || !!(problem.targets && problem.targets.length === 1);
-  const [activeTargetIdx, setActiveTargetIdx] = useState(0);
+  const [showing, setShowing] = useState(null);
+  const store = React.useMemo(() => (hasReadings ? Rd.open(problem, meanings, lf) : null), [hasReadings, problem, meanings, lf]);
+  const shown = store && showing !== null ? store.found[showing] || null : null;
+  // work from before S113 is written back in its new form once
+  useEffect(() => {
+    if (!store || !store.upgraded) return;
+    onSetMeanings(Rd.pack(store.now, store.found, null));
+    if (onLfChange) onLfChange(store.lf);
+    // eslint-disable-next-line
+  }, [store]);
   const [singleFb, setSingleFb] = useState(null); // {ok, msg} for single-target check
   const [zoom, setZoom] = useState(1);
-  useEffect(() => { setActiveTargetIdx(0); setSingleFb(null); }, [problem.id]);
+  useEffect(() => { setShowing(null); setSingleFb(null); }, [problem.id]);
 
-  // ---- per-reading LF trees + QR history --------------------------------
-  // lf = { trees: { '0': tree, '1': tree, single: tree }, history: { slot: [{tree, meanings}] } }
-  // Each scope reading keeps its OWN raised tree so raising for one reading
-  // never disturbs a derivation already completed under the other.
-  const lfState = lf || {};
-  const slotKey = hasScopes ? String(activeTargetIdx) : 'single';
+  // ---- the raised tree + QR history --------------------------------------
+  // lf = { trees: { single: tree }, history: { single: [{tree, meanings}] } }
+  // A reading that was found keeps its own tree (readings.js).
+  const lfState = shown ? { trees: { single: shown.tree } } : (store ? store.lf : lf) || {};
+  const slotKey = 'single';
   const slotTree = (lfState.trees && lfState.trees[slotKey]) || null;
   const slotHistory = (lfState.history && lfState.history[slotKey]) || [];
   const writeSlot = (nextTree, nextHistory) => {
-    if (!onLfChange) return;
+    if (!onLfChange || shown) return;
     onLfChange({
       trees: Object.assign({}, lfState.trees, { [slotKey]: nextTree }),
       history: Object.assign({}, lfState.history, { [slotKey]: nextHistory }),
     });
   };
 
-  // Parse the base tree ONCE per problem so node ids stay stable across scope
-  // switches. If the problem supplies scopeTrees (per-reading alternate trees),
-  // use the one for the active reading; otherwise fall back to problem.tree.
-  const activeProblemTree = React.useMemo(() => {
-    if (hasScopes && problem.scopeTrees && problem.scopeTrees[activeTargetIdx]) {
-      return problem.scopeTrees[activeTargetIdx];
-    }
-    return problem.tree;
-  }, [problem.id, activeTargetIdx, hasScopes]);
-  const baseTree = React.useMemo(() => D.parseTree(activeProblemTree), [activeProblemTree]);
+  // Parse the base tree ONCE per problem so node ids stay stable.
+  const baseTree = React.useMemo(() => D.parseTree(problem.tree), [problem.tree]);
   const { root, solution } = React.useMemo(() => {
     const r = slotTree || baseTree;
     return { root: r, solution: D.solveTree(r, set) };
@@ -437,7 +505,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   // Plain function — always fresh; checks getMeaning (student+lexical) plus solution
   // fallback for single-child NN nodes so handle appears without forcing NN step.
   const isRaisable = (node) => {
-    if (!allow.qr) return false;
+    if (!allow.qr || shown) return false;
     // Binding case: a referential (type-e) DP may raise to bind a coindexed
     // free pronoun — only offered in multi-reading (bound/unbound) exercises.
     const bindingExercise = !!(problem.targets && problem.targets.length > 1);
@@ -637,36 +705,16 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   }
 
 
-  // ---- scope-target support -----------------------------------------------
-  // (hasScopes / activeTargetIdx are declared at the top of the component so
-  //  the per-reading working tree can be selected before the layout is built.)
-
-  // Parallel scope derivations + completion are persisted INSIDE the meanings
-  // prop (reserved keys __scopes / __done) so they survive exercise switches.
-  const scopeMeaningsArr = hasScopes
-    ? [(meanings.__scopes && meanings.__scopes[0]) || {}, (meanings.__scopes && meanings.__scopes[1]) || {}]
-    : [{}, {}];
-  const completedTargets = new Set(hasScopes && Array.isArray(meanings.__done) ? meanings.__done : []);
-  const setCompletedTarget = (idx) => {
-    const done = Array.from(new Set([...(Array.isArray(meanings.__done) ? meanings.__done : []), idx]));
-    onSetMeanings({ ...meanings, __done: done });
-  };
-
-  // When hasScopes, use the persisted per-target meanings instead of the flat map
-  const effectiveMeanings = hasScopes ? (scopeMeaningsArr[activeTargetIdx] || {}) : meanings;
-  const effectiveSetMeanings = hasScopes
-    ? (obj) => {
-        const cur = scopeMeaningsArr[activeTargetIdx] || {};
-        const nextMap = typeof obj === 'function' ? obj(cur) : obj;
-        const nextScopes = [scopeMeaningsArr[0], scopeMeaningsArr[1]];
-        nextScopes[activeTargetIdx] = nextMap;
-        onSetMeanings({ ...meanings, __scopes: nextScopes });
-      }
+  // ---- the meanings of the derivation on the stage -------------------------
+  // A derivation with readings to find keeps them beside its node meanings
+  // (readings.js); any other one is the flat map. A reading looked at again is
+  // not worked on.
+  const effectiveMeanings = shown ? shown.meanings : store ? store.now : meanings;
+  const effectiveSetMeanings = shown ? () => {} : store
+    ? (obj) => onSetMeanings(Rd.pack(typeof obj === 'function' ? obj(store.now) : obj, store.found, null))
     : onSetMeanings;
 
-  // Resolve a node's meaning through the active map (flat, or the current scope
-  // target's map). All compose/PA/shift paths go through this so multi-reading
-  // derivations update correctly.
+  // Resolve a node's meaning. All compose/PA/shift paths go through this.
   const resolveNode = (nodeId, meaning) =>
     effectiveSetMeanings(Object.assign({}, effectiveMeanings, { [nodeId]: meaning }));
 
@@ -848,7 +896,6 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   focusModeRef.current = focusMode;
   const [focusId, setFocusId] = useState(null);
   useEffect(() => { setFocusId(null); setPhoneViewState('focus'); }, [problem.id]);
-  useEffect(() => { setFocusId(null); }, [activeTargetIdx]);
   const isBranchingNode = (n) => !!(n && n.children && n.children.length);
   // S91: a word with several entries is chosen from its mother, so the
   // mother is where the work is ready
@@ -1071,7 +1118,6 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     return meaning ? window.LCFormat.meetsTarget(meaning.term, parseScopeTarget(targetStr).term) : false;
   }
 
-  const [scopeFb, setScopeFb] = useState(null);
   // S10/W15: LaTeX copy + staged hints
   const [latexCopied, setLatexCopied] = useState(false);
   const hintList = (!LC_ASSESSMENT && Array.isArray(problem.hints) && problem.hints.length) ? problem.hints : null;
@@ -1085,54 +1131,62 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   }
   const allDone = allNodesDone && rootDone;
 
+  // S113: which reading the derivation on the stage gives. Once it is entered
+  // among those found, `store.at` says which it is until it is changed.
+  const way = React.useMemo(() => (store && allDone && !shown ? Rd.wayOf(baseTree, slotTree, effectiveMeanings) : null), [store, allDone, shown, baseTree, slotTree]);
+  const verdict = React.useMemo(() => {
+    if (!way || !rootMeaning) return null;
+    if (store.at !== null) return { kind: 'found', t: store.found[store.at].t, unchecked: !!store.found[store.at].unchecked };
+    return Rd.judge(problem, set, store.found, rootMeaning.term, way.route);
+  }, [way, rootMeaning, store, problem, set]);
   useEffect(() => {
-    if (!allDone) return;
-    if (!hasScopes && !hasSingleTarget) { onComplete && onComplete(); return; }
-    if (hasSingleTarget && !hasScopes) {
-      // Single-target: check derivation matches
-      let matched = false;
-      if (anyTargets) {
-        for (const t of problem.targets) {
-          const m = matchesTarget(rootMeaning, t);
-          if (m === true) { matched = true; break; }
-          if (m === 'target-error') matched = 'target-error';
-        }
-      } else {
-        matched = matchesTarget(rootMeaning, problem.targets[0]);
+    if (!verdict || verdict.kind !== 'new') return;
+    const found = store.found.concat([Object.assign({ t: verdict.t, route: way.route, tree: slotTree, meanings: effectiveMeanings }, verdict.unchecked ? { unchecked: true } : {})]);
+    onSetMeanings(Rd.pack(store.now, found, found.length - 1));
+    if (Rd.count(problem, found) === Rd.total(problem) && onComplete) onComplete();
+    // eslint-disable-next-line
+  }, [verdict]);
+  // Back to the tree as it was given, with what was composed before anything
+  // was raised or shifted.
+  function deriveAgain() {
+    onSetMeanings(Rd.pack(Rd.keptOf(baseTree, slotTree, effectiveMeanings), store.found, null));
+    if (onLfChange) onLfChange({});
+    setSelected(null); setFocusId(null); setQrPick(null);
+    setFb(null); setLive('The tree is as it was before raising and shifting. What was composed before that is kept.');
+  }
+  function showReading(at) {
+    setShowing(at); setSelected(null); setChosen(null); setFb(null); setQrPick(null); setFocusId(null);
+    setLive(at === null ? 'Back to the derivation in hand.' : '');
+  }
+
+  useEffect(() => {
+    if (!allDone || hasReadings) return;
+    if (!hasSingleTarget) { onComplete && onComplete(); return; }
+    // Single-target: check derivation matches
+    let matched = false;
+    if (anyTargets) {
+      for (const t of problem.targets) {
+        const m = matchesTarget(rootMeaning, t);
+        if (m === true) { matched = true; break; }
+        if (m === 'target-error') matched = 'target-error';
       }
-      if (matched === 'target-error') {
-        setSingleFb({ ok: true, targetError: true });
-        onComplete && onComplete();
-      } else if (matched) {
-        setSingleFb({ ok: true });
-        onComplete && onComplete();
-      } else {
-        setSingleFb({ ok: false, msg: 'That is a complete derivation, but the result doesn\'t match the intended meaning. Check which element you applied the type shift to.' });
-      }
-      return;
+    } else {
+      matched = matchesTarget(rootMeaning, problem.targets[0]);
     }
-    const targets = problem.targets;
-    const matched = matchesTarget(rootMeaning, targets[activeTargetIdx]);
-    if (matched) {
-      setCompletedTarget(activeTargetIdx);
-      setScopeFb({ kind: 'good', idx: activeTargetIdx, targetError: matched === 'target-error' });
+    if (matched === 'target-error') {
+      setSingleFb({ ok: true, targetError: true });
+      onComplete && onComplete();
+    } else if (matched) {
+      setSingleFb({ ok: true });
       onComplete && onComplete();
     } else {
-      // Check if it matches a different target (strict true — a broken other
-      // target must not masquerade as the other scope reading)
-      const otherIdx = targets.findIndex((t, i) => i !== activeTargetIdx && matchesTarget(rootMeaning, t) === true);
-      if (otherIdx > -1) {
-        const { label } = parseScopeTarget(targets[otherIdx]);
-        setScopeFb({ kind: 'wrong-scope', msg: 'You derived the "' + label + '" reading — select that checkbox to confirm it, or reset and try the other scope.' });
-      } else {
-        setScopeFb({ kind: 'bad', msg: 'Derivation complete, but the root meaning doesn\'t match the target scope reading. Try resetting and checking your composition.' });
-      }
+      setSingleFb({ ok: false, msg: 'That is a complete derivation, but the result doesn\'t match the intended meaning. Check which element you applied the type shift to.' });
     }
   }, [allDone]);
 
   // auto-propagate non-branching nodes (single real child) when enabled
   useEffect(() => {
-    if (!allow.autoNN) return;
+    if (!allow.autoNN || shown) return;
     const work = Object.assign({}, effectiveMeanings);
     const localGet = (n) => work[n.id] || ((!n.children || !n.children.length) ? getMeaning(n) : null); // a word still without an entry gives nothing
     let again = true, changed = false, guard = 0;
@@ -1151,9 +1205,9 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   }, [effectiveMeanings, allow.autoNN, layout, solution, entries && entries.written]);
 
   const allowedShiftsFor = useCallback((type) => {
-    if (type == null) return [];
+    if (type == null || shown) return [];
     return D.applicableShifts(type).filter((s) => allow.shift && allow.shift[s.key]);
-  }, [allow]);
+  }, [allow, shown]);
 
   // Type-shifts are offered wherever they are applicable (the node's type
   // matches) AND the shift has been enabled in the exercise's settings — no
@@ -1179,19 +1233,17 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     for (const id in shownSolution) { if (shownSolution[id]) all[id] = shownSolution[id]; }
     effectiveSetMeanings(all);
     setSelected(null); setFb(null);
-    if (hasScopes) setScopeFb(null); else setSingleFb(null);
+    setSingleFb(null);
   }
 
   // ---- Quantifier Raising: apply / undo, preserving prior compositions ----
   // After QR the tree is restructured but most node ids survive (the moved DP
-  // and the clause it lands in keep their ids). We keep every meaning whose
-  // node still exists, so already-finished sub-derivations are NOT thrown away.
+  // and the clause it lands in keep their ids). Finished sub-derivations stay,
+  // the raised phrase's own among them. A node over the new trace is composed
+  // again (S113): its meaning was worked out with the phrase in place, and
+  // Predicate Abstraction over it would bind nothing.
   function applyQRTree(newTree) {
-    const allIds = new Set();
-    (function collect(n) { allIds.add(n.id); (n.children || []).forEach(collect); })(newTree);
-    const keptMeanings = Object.fromEntries(
-      Object.entries(effectiveMeanings).filter(([id]) => allIds.has(id))
-    );
+    const keptMeanings = Rd.afterRaise(root, newTree, effectiveMeanings);
     // snapshot the pre-QR state for this reading so the raise can be undone
     const snapshot = { tree: slotTree, meanings: effectiveMeanings };
     writeSlot(newTree, [...slotHistory, snapshot]);
@@ -1455,7 +1507,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     if (m) {
       const shifts = allowedShiftsFor(m.type);
       const canShift = shifts.length > 0;
-      if (canShift || m.shifted) {
+      if ((canShift || m.shifted) && !shown) {
         setSelected({ node, mode: 'shift', m, shifts: canShift ? shifts : [] });
       } else {
         setSelected({ node, mode: 'view', m });
@@ -1658,6 +1710,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
      announcement is computed as plain text from the same conditions rather
      than scraped from the rendered nodes. A refusal is urgent and goes to
      role="alert"; everything else is polite and goes to role="status". */
+  const shownHow = shown ? Rd.wayOf(baseTree, shown.tree, shown.meanings).how : '';
+  const verdictSays = verdict && readingVerdict(problem, set, store.found, verdict, way, baseTree);
   const announce = React.useMemo(() => {
     const txt = (m, fallback) => (typeof m === 'string' ? m : fallback);
     if (live) return { kind: 'info', text: live };
@@ -1666,18 +1720,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       const lead = fb.kind === 'good' ? 'Correct. ' : fb.kind === 'bad' ? 'Not accepted. ' : '';
       return { kind: fb.kind, text: lead + txt(fb.msg, '') };
     }
-    if (allDone && hasScopes && scopeFb) {
-      if (scopeFb.kind === 'good' && scopeFb.targetError) {
-        return { kind: 'info', text: 'Derivation complete, but this target could not be checked. Tell your instructor.' };
-      }
-      if (scopeFb.kind === 'good') {
-        const label = parseScopeTarget(problem.targets[scopeFb.idx]).label;
-        return { kind: 'good', text: 'Correct. The ' + label + ' scope reading is confirmed.'
-          + (completedTargets.size === problem.targets.length
-             ? ' Both readings derived.' : ' Select the other checkbox to derive the second reading.') };
-      }
-      return { kind: 'bad', text: txt(scopeFb.msg, 'That reading does not match the target.') };
-    }
+    if (shown) return { kind: 'info', text: 'Looking at a reading you found: ' + Rd.nameOf(problem, set, shown.t) + '. ' + shownHow + '.' };
+    if (verdict) return { kind: verdictSays.tone === 'good' ? 'good' : verdictSays.tone === 'bad' ? 'bad' : 'info', text: verdictSays.title + ' ' + verdictSays.text };
     if (allDone && hasSingleTarget && singleFb) {
       if (singleFb.ok && singleFb.targetError) {
         return { kind: 'info', text: 'Derivation complete, but the target could not be checked. Tell your instructor.' };
@@ -1694,12 +1738,13 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         : 'All nodes are resolved, but the root is type ' + ty + '. Apply Existential Closure or another operation to reach type t.' };
     }
     return { kind: '', text: '' };
-  }, [live, fb, writeFb, allDone, allNodesDone, rootDone, rootMeaning, hasScopes, scopeFb,
-      hasSingleTarget, singleFb, problem, completedTargets]);
+  }, [live, fb, writeFb, allDone, allNodesDone, rootDone, rootMeaning, verdict, shown,
+      hasSingleTarget, singleFb, problem]);
 
   const availCount = layout.nodes.filter(({ node }) => isAvailable(node)).length;
   const toWriteCount = new Set(layout.nodes.filter(({ node }) => !getMeaning(node) && writeEntryOf(node)).map(({ node }) => window.LCFormat.entryKey(writeEntryOf(node)))).size;
   const sentence = problem.gloss || treeGloss(root);
+  const allFound = !!store && Rd.count(problem, store.found) === Rd.total(problem);
 
   return (
     <div className={'stage' + (phone ? ' phone-stage' : '') + (focusMode ? ' focus-mode' : '') + (stuckNode ? ' stage-no-compose' : '')}>
@@ -1711,15 +1756,16 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           <h2 className="prob-title">{sentence ? <>"{sentence}"</> : <span className="q">Compute the meaning</span>}</h2>
           {(() => {
             const headActions = (<>
-          {problem.targets && problem.targets.length >= 1 && !LC_ASSESSMENT && (
+          {problem.targets && problem.targets.length >= 1 && !LC_ASSESSMENT && (teacherMode || !(hasReadings && problem.targetsShown === 'count')) && (
             <button className={'btn-ghost tc-toggle'+(showTC?' on':'')} title={showTC ? 'Hide target truth conditions' : 'Show target truth conditions'} onClick={() => setShowTC(v => !v)}>
               {icoL('eye')}Truth conditions
             </button>
           )}
-          <button className="btn-ghost reset-deriv-btn" title="Reset this derivation" onClick={() => {
-            if (hasScopes) { setScopeFb(null); }
-            else { setSingleFb(null); }
-            if (onResetExercise) onResetExercise(); else onSetMeanings({});
+          <button className="btn-ghost reset-deriv-btn" title={store && store.found.length ? (allFound ? 'Reset this derivation and the readings found' : 'Reset this derivation. The readings found stay.') : 'Reset this derivation'} onClick={() => {
+            setSingleFb(null); setShowing(null);
+            // the readings found stay until they all are
+            if (store && store.found.length && !allFound) { onSetMeanings(Rd.pack({}, store.found, null)); if (onLfChange) onLfChange({}); }
+            else if (onResetExercise) onResetExercise(); else onSetMeanings({});
             setSelected(null); setFb(null); setFocusId(null);
           }}>{icoL('rotate-ccw')}Reset</button>
           {viewSwitches && viewSwitches.length > 0 && (
@@ -1746,7 +1792,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           {onExportPng && (
             <button type="button" className="btn-ghost png-btn" disabled={exporting} title="Save the derivation as it stands as a picture (PNG)" aria-label="Save the derivation as a picture (PNG)" onClick={onExportPng}>{exporting ? 'Rendering…' : (phone ? ico('image', 16) : <>{icoL('image')}PNG</>)}</button>
           )}
-          {hintList && (
+          {hintList && !shown && (
             <button className="btn-ghost hint-btn" title="Reveal the next hint"
               disabled={hintStage > hintList.length || (hintStage === hintList.length && LC_ASSESSMENT)}
               onClick={() => {
@@ -1761,7 +1807,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
               {icoL('lightbulb')}{hintStage < hintList.length ? 'Hint (' + (hintStage + 1) + '/' + hintList.length + ')' : hintStage === hintList.length ? 'Show answer' : 'Answer shown'}
             </button>
           )}
-          {teacherMode && (
+          {teacherMode && !shown && (
             <button className="btn-ghost reveal-soln-btn" title="Fill in the full worked solution (teacher answer key)" onClick={revealSolution}>{icoL('key')}Reveal solution</button>
           )}
           {slotHistory.length > 0 && (
@@ -1788,38 +1834,9 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         )}
         <div className="prob-instr">
           {problem.instructions && <span className="prob-sent-text">{problem.instructions}</span>}
-          {hasScopes ? (
-            <div className="scope-targets">
-              {problem.targets.map((t, i) => {
-                const done = completedTargets.has(i);
-                const active = activeTargetIdx === i;
-                const { label, sublabel, formula } = parseScopeTarget(t);
-                return (
-                  <button key={i} className={'scope-cb' + (active ? ' active' : '') + (done ? ' done' : '')}
-                    onClick={() => {
-                      if (i === activeTargetIdx) return;
-                      // If scopeTrees differ, the node IDs change — don't carry meanings across
-                      if (problem.scopeTrees && problem.scopeTrees[i] !== problem.scopeTrees[activeTargetIdx]) {
-                        // only clear if no completed work yet
-                        if (!(completedTargets && completedTargets.has(i))) {
-                          const scopeMeans = meanings.__scopes ? [...meanings.__scopes] : [{},{}];
-                          scopeMeans[i] = {};
-                          onSetMeanings({ ...meanings, __scopes: scopeMeans });
-                        }
-                      }
-                      setActiveTargetIdx(i); setScopeFb(null);
-                      setSelected(null); setFb(null);
-                    }}>
-                    <span className="scope-cb-box">{done ? '✓' : active ? '◉' : '○'}</span>
-                    <span className="scope-cb-text">
-                      <span className="scope-cb-label">{label || t}</span>
-                      {sublabel && <span className="scope-cb-sub">{sublabel}</span>}
-                      {showTC && !LC_ASSESSMENT && formula && <span className="scope-cb-formula">{formula}</span>}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+          {store ? (
+            <ReadingSlots slots={Rd.slots(problem, set, store.found)} found={store.found} base={baseTree} notation={set && set.notation} compact={!!phone}
+              showing={shown ? showing : null} onShow={showReading} formulas={showTC && !LC_ASSESSMENT} />
           ) : problem.targets && problem.targets.length === 1 && showTC && !LC_ASSESSMENT ? (
             <div className="prob-targets">
               <div className="prob-target-line">{problem.targets[0]}</div>
@@ -2108,7 +2125,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             acts.push(<button key={'w' + c.id} className="btn-ghost focus-act" onClick={() => { focusIntoDockRef.current = true; openWriter(c); }}>Write the entry for ⟨{String(c.word).replace(/_/g, ' ')}⟩</button>);
           }
           if (isRaisable(focusNode)) acts.push(<button key="qr" className="btn-ghost focus-act" onClick={() => startQRPick(focusNode)}>⤒ Raise</button>);
-          if (fm) acts.push(<button key="rs" className="btn-ghost focus-act" onClick={() => resetNode(focusNode)}>↺ Reset this node</button>);
+          if (fm && !shown) acts.push(<button key="rs" className="btn-ghost focus-act" onClick={() => resetNode(focusNode)}>↺ Reset this node</button>);
           return acts.length ? <div className="focus-acts" role="group" aria-label={'Actions for ' + (focusNode.label || 'this node')}>{acts}</div> : null;
         })()}
         {!stuckNode && !selected && !qrPick && !allDone && !focusMode && (
@@ -2119,13 +2136,22 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
               : 'Work bottom-up — the next node lights up once its children are resolved.'}
           </div>
         )}
-        {allDone && !hasScopes && !hasSingleTarget && <Feedback kind="good">Derivation complete — the root meaning is computed. Pick the next exercise on the left.</Feedback>}
-        {allDone && hasSingleTarget && !hasScopes && singleFb && singleFb.ok && !singleFb.targetError && <Feedback kind="good">✓ Correct derivation — the meaning matches the target.</Feedback>}
-        {allDone && hasSingleTarget && !hasScopes && singleFb && singleFb.ok && singleFb.targetError && <Feedback kind="warn">Derivation complete, but the target could not be checked — tell your instructor.</Feedback>}
-        {allDone && hasSingleTarget && !hasScopes && singleFb && !singleFb.ok && <Feedback kind="bad">{singleFb.msg}</Feedback>}
-        {allDone && hasScopes && scopeFb && scopeFb.kind === 'good' && scopeFb.targetError && <Feedback kind="warn">Derivation complete, but this target could not be checked — tell your instructor.</Feedback>}
-        {allDone && hasScopes && scopeFb && scopeFb.kind === 'good' && !scopeFb.targetError && <Feedback kind="good">✓ {parseScopeTarget(problem.targets[scopeFb.idx]).label} scope reading confirmed!{completedTargets.size === problem.targets.length ? ' Both readings derived — well done.' : ' Select the other checkbox to derive the second reading.'}</Feedback>}
-        {allDone && hasScopes && scopeFb && scopeFb.kind !== 'good' && <Feedback kind="bad">{scopeFb.msg}</Feedback>}
+        {allDone && !hasReadings && !hasSingleTarget && <Feedback kind="good">Derivation complete — the root meaning is computed. Pick the next exercise on the left.</Feedback>}
+        {allDone && hasSingleTarget && singleFb && singleFb.ok && !singleFb.targetError && <Feedback kind="good">✓ Correct derivation — the meaning matches the target.</Feedback>}
+        {allDone && hasSingleTarget && singleFb && singleFb.ok && singleFb.targetError && <Feedback kind="warn">Derivation complete, but the target could not be checked — tell your instructor.</Feedback>}
+        {allDone && hasSingleTarget && singleFb && !singleFb.ok && <Feedback kind="bad">{singleFb.msg}</Feedback>}
+        {verdict && !qrPick && (
+          <div className="reading-says">
+            <Feedback kind={verdictSays.tone}><b>{verdictSays.title}</b> {verdictSays.text}</Feedback>
+            {verdictSays.next && <button type="button" className="btn btn-primary reading-next" onClick={deriveAgain}>{verdictSays.next}</button>}
+          </div>
+        )}
+        {shown && !selected && (
+          <div className="reading-says">
+            <Feedback kind="info"><b>{Rd.nameOf(problem, set, shown.t)}:</b> {shownHow}. This is the derivation you found.</Feedback>
+            <button type="button" className="btn btn-primary reading-next" onClick={() => showReading(null)}>Back to the derivation</button>
+          </div>
+        )}
         {allNodesDone && !rootDone && rootMeaning && (isIdiom
           ? <Feedback kind="info">All nodes are translated, but the sentence is not a formula. A node lower down took a rule that leaves a quantifier with no scope; reset and choose again.</Feedback>
           : <Feedback kind="info">All nodes resolved, but the root is type <TypeBadge type={rootMeaning.type} /> — apply Existential Closure (EC) or another operation to reach type <span className="lx">t</span> before the exercise completes.</Feedback>)}
@@ -2138,7 +2164,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
               <TypeBadge type={selected.m.type} />
             </div>
             <div style={{display:'flex',gap:10}}>
-              {writeEntryOf(selected.node) ? <button className="btn-ghost" onClick={() => openWriter(selected.node)}>Change the entry</button> : <button className="btn-ghost" onClick={() => resetNode(selected.node)}>↺ Reset this node</button>}
+              {shown ? null : writeEntryOf(selected.node) ? <button className="btn-ghost" onClick={() => openWriter(selected.node)}>Change the entry</button> : <button className="btn-ghost" onClick={() => resetNode(selected.node)}>↺ Reset this node</button>}
               <button className="btn-ghost" onClick={() => { setSelected(null); setFb(null); }}>Close</button>
             </div>
           </>

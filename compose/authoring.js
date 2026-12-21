@@ -168,7 +168,7 @@
       id: it.id, instructions: text(it.sentence || it.instructions || it.gloss), tree: text(it.tree),
       expected: text(it.expected), note: text(it.note),
       targets: tgts.length ? tgts.slice() : undefined, hints: lines(it.hints).length ? lines(it.hints) : undefined,
-      targetsMode: it.targetsMode === 'any' ? 'any' : undefined, composes: it.composes === false ? false : undefined,
+      targetsMode: it.targetsMode === 'any' ? 'any' : undefined, targetsShown: it.targetsShown === 'count' ? 'count' : undefined, targetsRoutes: it.targetsRoutes === 'both' ? 'both' : undefined, composes: it.composes === false ? false : undefined,
       section: text((it.reading && it.reading.section) || it.section) || undefined,
     });
   }
@@ -177,7 +177,7 @@
   const itemFields = (t) => clean({
     id: t.id, instructions: text(t.instructions), tree: text(t.tree), expected: text(t.expected), note: text(t.note),
     targets: written(t.targets).length ? written(t.targets) : undefined, hints: lines(t.hints).length ? lines(t.hints) : undefined,
-    targetsMode: t.targetsMode === 'any' ? 'any' : undefined, composes: t.composes === false ? false : undefined, section: text(t.section) || undefined,
+    targetsMode: t.targetsMode === 'any' ? 'any' : undefined, targetsShown: t.targetsShown === 'count' ? 'count' : undefined, targetsRoutes: t.targetsRoutes === 'both' ? 'both' : undefined, composes: t.composes === false ? false : undefined, section: text(t.section) || undefined,
   });
   // `at` is the place in the exercise of a derivation the file gave no id.
   // Students' saved work is keyed by that place, so it goes without an id until
@@ -192,7 +192,7 @@
     out[sentenceKey(src)] = f.instructions || undefined;
     out.expected = f.expected || undefined;
     out.note = f.note || undefined;
-    out.targets = f.targets; out.hints = f.hints; out.targetsMode = f.targetsMode; out.composes = f.composes;
+    out.targets = f.targets; out.hints = f.hints; out.targetsMode = f.targetsMode; out.targetsShown = f.targetsShown; out.targetsRoutes = f.targetsRoutes; out.composes = f.composes;
     const reading = Object.assign({}, src && src.reading, { section: f.section });
     out.reading = f.section || Object.keys(without(src && src.reading, ['section'])).length ? clean(reading) : undefined;
     return clean(out);
@@ -503,6 +503,35 @@
     })(root);
     const linear = !given && ranked.every((q, i) => q.i === i), inverse = !given && ranked.every((q, i) => q.i === ranked.length - 1 - i);
     return ranked.map((q) => q.word).join(' > ') + (linear ? ' (linear)' : inverse ? ' (inverse)' : '');
+  }
+  // S113: where each reading is asked for by raising and by type shifting, the
+  // routes that do not reach it: { at: place of the target, route, off }, `off`
+  // when the worksheet allows no such step at all.
+  function routesMissing(src, set, allow, targets, opts) {
+    const scopal = Sh.filter((s) => s.group === 'Argument raising').map((s) => s.key), out = [];
+    const without1 = {}; Object.keys(allow.shift || {}).forEach((k) => { without1[k] = allow.shift[k] && scopal.indexOf(k) === -1; });
+    const can = { raise: !!allow.qr, shift: scopal.some((k) => allow.shift && allow.shift[k]) };
+    const via = { raise: Object.assign({}, allow, { shift: without1 }), shift: Object.assign({}, allow, { qr: false }) };
+    for (const route of ['raise', 'shift']) {
+      const found = can[route] ? meaningsOf(src, set, via[route], opts) : { list: [], complete: true };
+      if (!found.complete) continue;
+      (targets || []).forEach((t, at) => {
+        const term = F.readTarget(set, t).term;
+        if (term && !found.list.some((m) => F.meetsTarget(m.term, term) === true)) out.push({ at, route, off: !can[route] });
+      });
+    }
+    return out;
+  }
+  // The same as messages, each with the switch that would help.
+  function routeIssues(src, set, allow, targets, opts) {
+    const missing = routesMissing(src, set, allow, targets, opts), out = [];
+    const shiftOn = (k) => !!(allow.shift && allow.shift[k]), offer = ['raiseO', 'raiseS'].filter((k) => !shiftOn(k)).map((k) => { const s = Sh.find((x) => x.key === k); return { label: 'Switch ' + s.name + ' on', shift: k }; });
+    const named = (route) => listOf(missing.filter((m) => m.route === route).map((m) => { const r = F.readTarget(set, targets[m.at]); return '“' + (r.label.replace(/\s*\([^)]*\)\s*$/, '') || r.formula) + '”'; }));
+    const of = (route) => missing.filter((m) => m.route === route);
+    if (of('raise').length) out.push(of('raise')[0].off ? { kind: 'noraise', level: 'error', msg: 'The readings are asked for by raising, and Quantifier Raising is switched off for this worksheet.', fixes: [{ label: 'Switch it on', rules: ['qr'] }] }
+      : { kind: 'noraise', level: 'error', msg: 'Raising on its own does not reach ' + named('raise') + '.' });
+    if (of('shift').length) out.push(Object.assign({ kind: 'noshift', level: 'error', msg: of('shift')[0].off ? 'The readings are asked for by type shifting, and RaiseO and RaiseS are switched off for this worksheet.' : 'Type shifting on its own does not reach ' + named('shift') + '.' }, offer.length ? { fixes: offer } : {}));
+    return out;
   }
   const writeTarget = (label, formula) => (text(label) ? text(label).replace(/:/g, '') + ': ' : '') + text(formula);
 
@@ -1003,7 +1032,7 @@
   window.ComposeAuthoring = {
     STD_E_CONSTS, defaultVars, normType, typeValid, genId, emptyTree, emptyGroup, emptyState, allOps, SL_COMP_KEYS,
     openWorksheet, writeWorksheet, generateJSON, worksheetSet, placeIn, allowedOn, opsOf, idiomOf, hasBuiltInRules, hasContent, signature,
-    meaningsOf, printMeaning, scopeName, writeTarget, checkTargets, checkBrackets, diagnoseTree, diagnoseRow, nearestWord, replaceWord,
+    meaningsOf, printMeaning, scopeName, writeTarget, checkTargets, routesMissing, routeIssues, checkBrackets, diagnoseTree, diagnoseRow, nearestWord, replaceWord,
     treeSpans, treePicture, treePlaces, pathAtCaret, chooseNode, joinNodes, renameNode, liftNode, dropNodes, labelsIn,
   };
 })();
