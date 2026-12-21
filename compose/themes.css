@@ -3162,3 +3162,15 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
 .fe-footer-hint .ic { vertical-align: -0.15em; color: var(--warn, #b5762f); }
 /* on a phone the derivation header's buttons keep to their words, so they fit one row; PNG stays an icon */
 .app.is-mobile .prob-head-row .ic-l { display: none; }
+
+/* =========================================================================
+   S105 — reading the tree on the desktop: the layout measures each node
+   (views.jsx, layoutTree), so a formula wraps at the column's width; the
+   fit never shrinks a tree below 80%; the stage follows the work; a scroll
+   moves the tree and a pinch (or ⌘/Ctrl and scroll) zooms it.
+   ========================================================================= */
+/* a node near the right edge of the tree keeps its own width: an absolute
+   box is otherwise squeezed to the room left between it and the edge */
+.tree-wrap .tree-node { width: max-content; }
+.tree-wrap .node-meaning { max-width: 220px; box-sizing: border-box; overflow-wrap: anywhere; text-align: center; }
+.tree-wrap .node-meaning.pending { max-width: 100px; line-height: 1.25; }

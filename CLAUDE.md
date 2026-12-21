@@ -59,7 +59,11 @@ sidebar; S102, S104: the interface draws one icon set, `ICONS`/`Icon`/`ico()`/
 name the app uses is in it and that no pictographic emoji is left outside the
 legacy /dash) with drill-in exercises column, right
 reference panel (Lexicon/Rules/Notes), the derivation switches in a View menu
-in the tree's header (S99), ⌘K
+in the tree's header (S99); the tree (S105, `layoutTree` in views.jsx) is laid
+out from each node's measured width with formulas wrapped at 220px, opens at
+80% or more and scrolls, glides to the node being worked on and the next one,
+and zooms on a pinch or ⌘/Ctrl+wheel (Settings → Mouse wheel zooms the tree,
+`lc2-wheel-zoom`), ⌘K
 palette; three responsive bands (S55/v1.3.0, `useLayoutMode(760,1180)` in
 mobile.jsx): DESKTOP (>=1180) the three-column shell UNCHANGED; TABLET
 (760–1180) a full-width stage under a slim app-bar (.tb-bar) with a left NAV

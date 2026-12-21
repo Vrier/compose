@@ -6,34 +6,76 @@ const D = window.LCData;
 const E = window.LC;
 
 /* ---- tree layout ------------------------------------------------------- */
-function layoutTree(root, density) {
-  const P = { compact: { gx: 158, gy: 136 }, regular: { gx: 196, gy: 156 }, roomy: { gx: 240, gy: 178 } }[density || 'regular'];
-  const LEAF_GAP = P.gx, LEVEL_GAP = P.gy, PADX = 34, PADY = 80;
-  let leafCursor = 0, maxDepth = 0;
-  const pos = {};
-  (function assign(node, depth) {
+// S105: columns as wide as what they hold. Each node is measured (its label or
+// word, the words it spans, and the formula it ends with, which wraps at
+// NODE_MAX), each subtree takes the width its nodes need, and a parent sits
+// over its daughters. Until S105 every leaf had a fixed column (196px at the
+// regular density), so a tree's width followed its number of words, however
+// short they were, and a big tree was shrunk past reading to fit the stage.
+const NODE_MAX = 220;
+let _treeMeasure = null;
+function treeTextWidth(text, font) {
+  if (!text) return 0;
+  try {
+    if (!_treeMeasure) _treeMeasure = document.createElement('canvas').getContext('2d');
+    _treeMeasure.font = font;
+    return _treeMeasure.measureText(text).width;
+  } catch (e) { return String(text).length * 8; }
+}
+let _treeHtmlBox = null;
+function treeHtmlText(html) {
+  try {
+    if (!_treeHtmlBox) _treeHtmlBox = document.createElement('div');
+    _treeHtmlBox.innerHTML = html;
+    return _treeHtmlBox.textContent || '';
+  } catch (e) { return String(html).replace(/<[^>]*>/g, ''); }
+}
+function layoutTree(root, density, sizeOf) {
+  const P = { compact: { gap: 14, gy: 136 }, regular: { gap: 24, gy: 156 }, roomy: { gap: 40, gy: 178 } }[density || 'regular'];
+  const GAP = P.gap, LEVEL_GAP = P.gy, PADX = 34, PADY = 80;
+  const own = {}, W = {}, tallest = [];
+  let maxDepth = 0;
+  (function measure(node, depth) {
     maxDepth = Math.max(maxDepth, depth);
-    if (!node.children || node.children.length === 0) { pos[node.id] = { gx: leafCursor++, depth }; return pos[node.id].gx; }
-    const xs = node.children.map((c) => assign(c, depth + 1));
-    pos[node.id] = { gx: (Math.min(...xs) + Math.max(...xs)) / 2, depth };
-    return pos[node.id].gx;
+    const sz = sizeOf ? sizeOf(node) : 172;
+    own[node.id] = Math.max(46, typeof sz === 'number' ? sz : sz.w);
+    // a level is as tall as its tallest node needs (a formula wrapped to four
+    // lines pushes the level below down), and never less than LEVEL_GAP
+    tallest[depth] = Math.max(tallest[depth] || 0, typeof sz === 'number' ? 0 : (sz.h || 0));
+    const kids = node.children || [];
+    let sum = 0;
+    kids.forEach((c, i) => { sum += measure(c, depth + 1) + (i ? GAP : 0); });
+    W[node.id] = Math.max(own[node.id], sum);
+    return W[node.id];
   })(root, 0);
+  const pos = {};
+  (function place(node, left, depth) {
+    const kids = node.children || [];
+    if (!kids.length) { pos[node.id] = { x: left + W[node.id] / 2, depth }; return; }
+    let sum = 0;
+    kids.forEach((c, i) => { sum += W[c.id] + (i ? GAP : 0); });
+    let x = left + (W[node.id] - sum) / 2;
+    kids.forEach((c) => { place(c, x, depth + 1); x += W[c.id] + GAP; });
+    const mid = (pos[kids[0].id].x + pos[kids[kids.length - 1].id].x) / 2;
+    // over its daughters, but inside its own subtree's column
+    const half = own[node.id] / 2;
+    pos[node.id] = { x: Math.min(Math.max(mid, left + half), left + W[node.id] - half), depth };
+  })(root, PADX, 0);
+  const levelY = [PADY];
+  for (let d = 1; d <= maxDepth; d++) levelY[d] = levelY[d - 1] + Math.max(LEVEL_GAP, (tallest[d - 1] || 0) + 26);
   const nodes = [], edges = [];
   (function collect(node) {
     const p = pos[node.id];
-    // S89: leaves sit at the middle of their columns, so the margin left of
-    // the first leaf equals the one right of the last; at PADX + gx * GAP
-    // the width (2 PADX + n GAP) left a whole gap spare on the right, and
-    // every tree was drawn left of centre
-    const px = PADX + (p.gx + 0.5) * LEAF_GAP, py = PADY + p.depth * LEVEL_GAP;
-    nodes.push({ node, px, py });
+    const px = p.x, py = levelY[p.depth];
+    nodes.push({ node, px, py, w: own[node.id] });
     for (const c of node.children || []) {
       const cp = pos[c.id];
-      edges.push({ x1: px, y1: py + 18, x2: PADX + (cp.gx + 0.5) * LEAF_GAP, y2: PADY + cp.depth * LEVEL_GAP - 4, parentId: node.id, childId: c.id });
+      edges.push({ x1: px, y1: py + 18, x2: cp.x, y2: levelY[cp.depth] - 4, parentId: node.id, childId: c.id });
       collect(c);
     }
   })(root);
-  return { nodes, edges, width: PADX * 2 + Math.max(1, leafCursor) * LEAF_GAP, height: PADY * 2 + (maxDepth + 1) * LEVEL_GAP + 64 };
+  const lastGap = Math.max(LEVEL_GAP, (tallest[maxDepth] || 0) + 26);
+  return { nodes, edges, width: PADX * 2 + W[root.id], height: levelY[maxDepth] + lastGap + PADY + 64 };
 }
 
 /* leaf words that carry no independent meaning (function words spelled out
@@ -57,7 +99,7 @@ function leafToken(word, set) {
 }
 
 /* ---- TreeView ---------------------------------------------------------- */
-function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles, viewSwitches, onExportPng, exporting }) {
+function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles, viewSwitches, onExportPng, exporting, wheelZoom }) {
   // ---- scope-target support (declared first so the working tree can key off it) ----
   // W14 (review 2.5): targetsMode 'any' means any one target completes the
   // derivation (equivalent formulations / either scope acceptable) — graded
@@ -101,7 +143,42 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const r = slotTree || baseTree;
     return { root: r, solution: D.solveTree(r, set) };
   }, [slotTree, baseTree, set]);
-  const layout = React.useMemo(() => layoutTree(root, density), [root, density]);
+  // S105: each node's width, from what it shows: its word or label and the
+  // words it spans, and the formula it will carry (known from the solution, so
+  // the tree does not move as the derivation fills in)
+  const [fontsReady, setFontsReady] = useState(() => !!(document.fonts && document.fonts.status === 'loaded'));
+  useEffect(() => {
+    if (fontsReady || !document.fonts || !document.fonts.ready) return;
+    let live = true;
+    document.fonts.ready.then(() => { if (live) setFontsReady(true); });
+    return () => { live = false; };
+  }, [fontsReady]);
+  const nodeWidthOf = React.useMemo(() => (node) => {
+    const leaf = !node.children || node.children.length === 0;
+    const sol = solution[node.id];
+    const term = sol && (sol.term || (sol.alts && sol.alts[0] && sol.alts[0].term));
+    let formula = 0, type = 0, lines = 0;
+    if (term) {
+      try {
+        const tw = treeTextWidth(treeHtmlText(E.toHTML(term)), '14.5px Spectral, Georgia, serif') + 24;
+        formula = Math.min(NODE_MAX, tw);
+        lines = Math.max(1, Math.ceil((tw - 24) / (NODE_MAX - 24)));
+      } catch (e) {}
+    }
+    // box, the formula (19.6px a line, with its padding), the type below it
+    const h = 40 + 5 + (lines ? lines * 19.6 + 6 : 22) + 5 + 16;
+    const ty = sol && (sol.type || (sol.alts && sol.alts[0] && sol.alts[0].type));
+    if (ty) { try { type = treeTextWidth(treeHtmlText(E.typeToHTML(typeof ty === 'string' ? E.parseType(ty) : ty)), '11px Spectral, Georgia, serif') + 8; } catch (e) {} }
+    if (leaf) {
+      const box = treeTextWidth(String(node.word || ''), '600 16px Spectral, Georgia, serif') + 32;
+      return { w: Math.max(box, formula, type), h };
+    }
+    const label = treeTextWidth(String(node.label || '•'), 'italic 13px Spectral, Georgia, serif') + 32;
+    const span = Math.min(120, treeTextWidth(spanOf(node, 4), 'italic 10px Spectral, Georgia, serif')) + 32;
+    const pending = 100; // "awaiting children" wraps at this width
+    return { w: Math.max(label, span, pending, formula, type), h };
+  }, [solution, fontsReady]);
+  const layout = React.useMemo(() => layoutTree(root, density, nodeWidthOf), [root, density, nodeWidthOf]);
   const parentMap = React.useMemo(() => {
     const pm = {};
     (function walk(n) { for (const c of n.children || []) { pm[c.id] = n.id; walk(c); } })(root);
@@ -160,7 +237,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     } else if (!selected && lastPickedRef.current) {
       const back = document.querySelector('[data-nodeid="' + lastPickedRef.current + '"]');
       lastPickedRef.current = null;
-      if (back && back.focus) back.focus();
+      if (back && back.focus) back.focus({ preventScroll: true }); // S105: the stage follows by itself
     }
   }, [selected, chosen]);
 
@@ -171,7 +248,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     if (!id) return;
     focusAfterRef.current = null;
     const el = document.querySelector('[data-nodeid="' + id + '"]');
-    if (el && el.focus) el.focus();
+    if (el && el.focus) el.focus({ preventScroll: true });
+    requestAnimationFrame(() => revealNodes([id]));
   }, [root]);
 
   // S81: opening the landing-site list puts focus on the first site.
@@ -532,7 +610,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     if (!id) return;
     setRovingId(id);
     const el = document.querySelector('.tree-wrap [data-nodeid="' + id + '"]');
-    if (el && el.focus) el.focus();
+    if (el && el.focus) el.focus({ preventScroll: true });
+    revealNodes([id]); // S105: a smooth move in place of the browser's jump
   }
   function treeNavTarget(e, id) {
     if (e.ctrlKey || e.metaKey || e.altKey) return null;
@@ -1016,37 +1095,148 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   }
   // Attach a non-passive wheel listener so preventDefault works (React's
   // synthetic wheel handler is passive and would warn / no-op on preventDefault).
+  // S105: a scroll (two fingers on a trackpad, the wheel of a mouse) moves the
+  // tree, as in a map; a pinch, which the browser sends as a wheel event with
+  // Ctrl held, or ⌘/Ctrl and the wheel, zooms. The Settings switch "Mouse
+  // wheel zooms the tree" brings back the wheel zooming.
+  const wheelZoomRef = useRef(!!wheelZoom);
+  wheelZoomRef.current = !!wheelZoom;
   useEffect(() => {
     const el = canvasRef.current; if (!el) return;
     const onWheel = (e) => {
+      if (!(e.ctrlKey || e.metaKey || wheelZoomRef.current)) return; // the canvas scrolls
       e.preventDefault();
-      const factor = Math.pow(e.ctrlKey ? 0.99 : 0.9975, e.deltaY);
+      // A trackpad pinch arrives as ctrl+wheel with small deltas; a mouse
+      // wheel's notch is about 100. Each is capped, so one notch zooms by
+      // about a fifth whichever way it comes.
+      const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+      const factor = e.ctrlKey ? Math.pow(0.99, Math.max(-20, Math.min(20, dy)))
+        : Math.pow(0.9975, Math.max(-80, Math.min(80, dy)));
       zoomAt(e.clientX, e.clientY, factor);
     };
+    // Safari sends a trackpad pinch as gesture events
+    let lastScale = 1;
+    const onGestureStart = (e) => { e.preventDefault(); lastScale = 1; };
+    const onGestureChange = (e) => {
+      e.preventDefault();
+      const f = e.scale / (lastScale || 1); lastScale = e.scale;
+      if (isFinite(f) && f > 0) zoomAt(e.clientX, e.clientY, f);
+    };
     el.addEventListener('wheel', onWheel, { passive: false });
-    return () => el.removeEventListener('wheel', onWheel);
+    el.addEventListener('gesturestart', onGestureStart, { passive: false });
+    el.addEventListener('gesturechange', onGestureChange, { passive: false });
+    return () => {
+      el.removeEventListener('wheel', onWheel);
+      el.removeEventListener('gesturestart', onGestureStart);
+      el.removeEventListener('gesturechange', onGestureChange);
+    };
   }, [focusMode]); // S92: the canvas is not mounted in the focus view
 
-  // ---- fit-to-view: default zoom + pan so the WHOLE tree is visible -------
-  const fitTree = React.useCallback(() => {
+  // ---- fit-to-view ---------------------------------------------------------
+  // S105: a new exercise opens fitted to the stage, but never below READ_ZOOM,
+  // where the words under the nodes stay readable; a bigger tree scrolls, and
+  // the stage brings the first node ready to compose into view. The zoom
+  // level button shows the whole tree, however small that makes it.
+  const READ_ZOOM = 0.8;
+  // the zoom the whole tree was last shown at, while it is still shown so: the
+  // percentage button then goes back to the reading size
+  const [wholeZ, setWholeZ] = useState(null);
+  const fitTree = React.useCallback((opts) => {
+    const whole = !!(opts && opts.whole);
     const canvas = canvasRef.current; if (!canvas) return;
     const cw = canvas.clientWidth, ch = canvas.clientHeight;
     const lw = layout.width, lh = layout.height;
     if (!cw || !ch || !lw || !lh) return;
     const pad = 48; // breathing room around the tree
     const fz = Math.min((cw - pad) / lw, (ch - pad) / lh, 1);
-    const z = Math.max(0.15, Math.min(1, fz));
+    const z = Math.max(whole ? 0.15 : READ_ZOOM, Math.min(1, fz));
     setZoom(z);
+    setWholeZ(whole ? z : null);
     requestAnimationFrame(() => {
       canvas.scrollLeft = Math.max(0, (lw * z - cw) / 2);
       canvas.scrollTop = 0;
+      if (!whole && z > fz + 0.001) requestAnimationFrame(() => revealReady(true));
     });
   }, [layout.width, layout.height]);
   // Re-fit whenever the exercise (or its layout footprint) changes.
   React.useLayoutEffect(() => {
-    const id = requestAnimationFrame(fitTree);
+    const id = requestAnimationFrame(() => fitTree());
     return () => cancelAnimationFrame(id);
   }, [problem.id, fitTree, focusMode]);
+
+  // ---- S105: the stage follows the work -----------------------------------
+  // A node chosen, and the node that comes up next, are brought into view with
+  // their daughters, clear of the canvas's edges and of the dock below it.
+  function revealNodes(ids, instant) {
+    const canvas = canvasRef.current; if (!canvas || !ids || !ids.length) return;
+    const cr = canvas.getBoundingClientRect();
+    let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+    for (const id of ids) {
+      const el = canvas.querySelector('.tree-wrap [data-nodeid="' + id + '"]');
+      const box = el && (el.closest('.tree-node') || el);
+      if (!box) continue;
+      const rr = box.getBoundingClientRect();
+      l = Math.min(l, rr.left); t = Math.min(t, rr.top); r = Math.max(r, rr.right); b = Math.max(b, rr.bottom);
+    }
+    if (l === Infinity) return;
+    const m = 32;
+    const vl = cr.left + m, vt = cr.top + m, vr = cr.right - m, vb = cr.bottom - m;
+    let dx = 0, dy = 0;
+    if (r - l > vr - vl) dx = (l + r) / 2 - (vl + vr) / 2;
+    else if (l < vl) dx = l - vl; else if (r > vr) dx = r - vr;
+    if (b - t > vb - vt) dy = t - vt;
+    else if (t < vt) dy = t - vt; else if (b > vb) dy = b - vb;
+    // keep the nodes clear of the zoom controls in the stage's corner
+    const zc = canvas.parentNode && canvas.parentNode.querySelector(':scope > .zoom-controls');
+    const zr = zc && zc.getBoundingClientRect();
+    if (zr && zr.width && l - dx < zr.right + 8 && r - dx > zr.left - 8 && t - dy < zr.bottom + 8) {
+      const down = t - (zr.bottom + 8); // dy that puts the top under the controls
+      const left = r - (zr.left - 8); // dx that puts the right edge before them
+      if (b - down <= vb) dy = Math.min(dy, down);
+      else if (l - left >= vl) dx = Math.max(dx, left);
+    }
+    if (Math.abs(dx) < 2 && Math.abs(dy) < 2) return;
+    const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    canvas.scrollBy({ left: dx, top: dy, behavior: instant || reduce ? 'auto' : 'smooth' });
+  }
+  const withDaughters = (node) => [node.id].concat((node.children || []).map((c) => c.id));
+  function revealReady(instant) {
+    const ready = layout.nodes.find(({ node }) => isAvailable(node));
+    if (ready) revealNodes(withDaughters(ready.node), instant);
+  }
+  // a node chosen: it and its daughters, once the dock has taken its height
+  const lastSelRef = useRef(null);
+  useEffect(() => {
+    if (!selected || focusMode) return;
+    lastSelRef.current = selected.node.id;
+    const ids = withDaughters(selected.node);
+    let id2 = 0;
+    const id1 = requestAnimationFrame(() => { id2 = requestAnimationFrame(() => revealNodes(ids)); });
+    return () => { cancelAnimationFrame(id1); cancelAnimationFrame(id2); };
+  }, [selected && selected.node.id, focusMode]);
+  // the node that comes up next: the mother of the node just composed when it
+  // is ready, else the ready node nearest to it, so the stage moves no further
+  // than the work does (and not at all when that node is already in view)
+  const readyKey = layout.nodes.filter(({ node }) => isAvailable(node)).map(({ node }) => node.id).join(',');
+  const readyKeyRef = useRef(readyKey);
+  useEffect(() => {
+    const before = readyKeyRef.current;
+    readyKeyRef.current = readyKey;
+    if (before === readyKey || selected || focusMode || !readyKey) return;
+    const ready = readyKey.split(',');
+    const mother = lastSelRef.current && parentMap[lastSelRef.current];
+    let next = null;
+    if (mother && ready.indexOf(mother) !== -1) next = layout.nodes.find(({ node }) => node.id === mother);
+    if (!next) {
+      const from = lastSelRef.current && layout.nodes.find(({ node }) => node.id === lastSelRef.current);
+      const cands = layout.nodes.filter(({ node }) => ready.indexOf(node.id) !== -1);
+      next = from ? cands.reduce((a, c) => (Math.hypot(c.px - from.px, c.py - from.py) < Math.hypot(a.px - from.px, a.py - from.py) ? c : a), cands[0]) : cands[0];
+    }
+    if (!next) return;
+    let id2 = 0;
+    const id1 = requestAnimationFrame(() => { id2 = requestAnimationFrame(() => revealNodes(withDaughters(next.node))); });
+    return () => { cancelAnimationFrame(id1); cancelAnimationFrame(id2); };
+  }, [readyKey]);
 
   function pickNode(node) {
     setLive('');
@@ -1446,7 +1636,13 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         )}
         <div className="zoom-controls" role="group" aria-label="Zoom">
           <button className="zoom-btn" title="Zoom out" onClick={() => zoomButton(-1)}>−</button>
-          <button className="zoom-btn zoom-level" title="Fit the whole tree to view" onClick={fitTree}>{Math.round(zoom * 100)}%</button>
+          {(() => {
+            const inWhole = wholeZ != null && Math.abs(zoom - wholeZ) < 0.002;
+            return (
+              <button className="zoom-btn zoom-level" title={inWhole ? 'Back to the reading size' : 'Show the whole tree'}
+                onClick={() => fitTree(inWhole ? undefined : { whole: true })}>{Math.round(zoom * 100)}%</button>
+            );
+          })()}
           <button className="zoom-btn" title="Zoom in" onClick={() => zoomButton(1)}>+</button>
         </div>
         <div className={'canvas' + (panning ? ' panning' : '')} ref={canvasRef}

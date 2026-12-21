@@ -18,6 +18,9 @@ The override is set by the `Layout` segment of the settings (Automatic,
 Phone, Desktop; S98), the one settings body `renderSettingsBody` in `app.jsx`,
 shown by the cog's pop-up and, on a phone, by Menu → Settings in a sheet. `setForceLayout()` in `mobile.jsx`
 writes the key and dispatches a `resize` so the hook re-evaluates in-tab.
+The same body has a Tree switch off the phone, **Mouse wheel zooms the tree**
+(S105, `lc2-wheel-zoom`, off by default: a scroll moves the tree and a pinch or
+⌘/Ctrl with the wheel zooms it); the phone's focus view has no wheel.
 
 ## Mobile UI pieces (all in `mobile.jsx` + `app.jsx`)
 

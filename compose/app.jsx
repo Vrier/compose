@@ -1137,6 +1137,9 @@ function App() {
   React.useEffect(() => { if (!isTablet) setDrawer(null); }, [isTablet]);
   const [collapseResolved, setCollapseResolved] = useState(() => load('lc2-collapse', false));
   const [autoNN, setAutoNN] = useState(() => load('lc2-auto-nn', false));
+  // S105: off, a scroll moves the tree and a pinch zooms it; on, the wheel zooms
+  const [wheelZoom, setWheelZoom] = useState(() => load('lc2-wheel-zoom', false));
+  useEffect(() => { save('lc2-wheel-zoom', wheelZoom); }, [wheelZoom]);
   // S93: answer tiles under the answer field. Kept per device ('on'/'off',
   // un-namespaced like lc2-force-layout); unset means on for a phone, off
   // elsewhere, so the default follows the layout until a choice is made.
@@ -2216,7 +2219,7 @@ function App() {
       const meanings = (work[k] && work[k].meanings) || {};
       const lf = (work[k] && work[k].lf) || {};
       return <TreeView key={k} set={set} problem={problem} meanings={meanings} allowed={allowed} teacherMode={teacherMode} phone={isMobile} answerTiles={answerTiles} onToggleAnswerTiles={toggleAnswerTiles}
-        viewSwitches={viewSwitches()} onExportPng={exportDerivation} exporting={exporting}
+        viewSwitches={viewSwitches()} onExportPng={exportDerivation} exporting={exporting} wheelZoom={wheelZoom}
         density={t.spacing} showLeaves={t.leaves}
         onSetMeanings={(obj) => updWork(k, { meanings: obj })}
         lf={lf}
@@ -3091,6 +3094,9 @@ function App() {
           </div>
         </div>
         {!isStudentBuild && settingsSwitch('Teacher mode', teacherMode, toggleTeacherMode, 'teacher')}
+        {!isMobile && <div className="sp-kicker">Tree</div>}
+        {!isMobile && settingsSwitch('Mouse wheel zooms the tree', wheelZoom, () => setWheelZoom((v) => !v), 'wheel')}
+        {!isMobile && <div className="sp-note">Otherwise a scroll moves the tree, and a pinch or ⌘/Ctrl with the wheel zooms it.</div>}
         <div className="sp-note">The switches for derivations are in the <b>View</b> menu above the tree.</div>
       </>
     );
