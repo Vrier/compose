@@ -4254,7 +4254,7 @@
         "domain": {
           "multiLetterNames": true,
           "constants": {
-            "e": "f s g n a b l m o w"
+            "e": "f s g n a b l m o w bi st pi tm el sr mr"
           },
           "variables": {
             "e": "x y z Z",
@@ -4712,7 +4712,7 @@
         "domain": {
           "multiLetterNames": true,
           "constants": {
-            "e": "f s g n a b l m o w"
+            "e": "f s g n a b l m o w bi st pi tm el sr mr"
           },
           "variables": {
             "e": "x y z",
@@ -5103,7 +5103,7 @@
         "domain": {
           "multiLetterNames": true,
           "constants": {
-            "e": "f s g n a b l m o w"
+            "e": "f s g n a b l m o w bi st pi tm el sr mr"
           },
           "variables": {
             "e": "x y z",
@@ -6080,7 +6080,7 @@
         "domain": {
           "multiLetterNames": true,
           "constants": {
-            "e": "f s g n a b l m o w",
+            "e": "f s g n a b l m o w bi st pi tm el sr mr",
             "<e,<e,t>>": "carry guard read find"
           },
           "variables": {
@@ -8375,7 +8375,7 @@
         "domain": {
           "multiLetterNames": true,
           "constants": {
-            "e": "f s g n a b l m o w",
+            "e": "f s g n a b l m o w bi st pi tm el sr mr",
             "i": "now dawn dusk noon"
           },
           "variables": {
@@ -8751,7 +8751,7 @@
         "domain": {
           "multiLetterNames": true,
           "constants": {
-            "e": "f s g n a b l m o w",
+            "e": "f s g n a b l m o w bi st pi tm el sr mr",
             "i": "now dawn dusk noon"
           },
           "variables": {
@@ -9358,7 +9358,7 @@
         "domain": {
           "multiLetterNames": true,
           "constants": {
-            "e": "f s g n a b l m o w"
+            "e": "f s g n a b l m o ga bi st pi tm el sr mr"
           },
           "variables": {
             "e": "x y z",
@@ -9421,7 +9421,7 @@
             "words": [
               "Galadriel"
             ],
-            "denotation": "w"
+            "denotation": "ga"
           },
           {
             "words": [
@@ -9749,7 +9749,7 @@
         "domain": {
           "multiLetterNames": true,
           "constants": {
-            "e": "f s g n a b l m o w"
+            "e": "f s g n a b l m o ga bi st pi tm el sr mr"
           },
           "variables": {
             "e": "x y z",
@@ -9812,7 +9812,7 @@
             "words": [
               "Galadriel"
             ],
-            "denotation": "w"
+            "denotation": "ga"
           },
           {
             "words": [
@@ -10133,7 +10133,7 @@
         "domain": {
           "multiLetterNames": true,
           "constants": {
-            "e": "f s g n a b l m o w"
+            "e": "f s g n a b l m o ga bi st pi tm el sr mr"
           },
           "variables": {
             "e": "x y z",
@@ -10196,7 +10196,7 @@
             "words": [
               "Galadriel"
             ],
-            "denotation": "w"
+            "denotation": "ga"
           },
           {
             "words": [
@@ -10503,7 +10503,7 @@
         "domain": {
           "multiLetterNames": true,
           "constants": {
-            "e": "f s g n a b l m o w"
+            "e": "f s g n a b l m o ga bi st pi tm el sr mr"
           },
           "variables": {
             "e": "x y z",
@@ -10566,7 +10566,7 @@
             "words": [
               "Galadriel"
             ],
-            "denotation": "w"
+            "denotation": "ga"
           },
           {
             "words": [
@@ -10880,7 +10880,7 @@
         "domain": {
           "multiLetterNames": true,
           "constants": {
-            "e": "f s g n a b l m o w"
+            "e": "f s g n a b l m o ga bi st pi tm el sr mr"
           },
           "variables": {
             "e": "x y z",
@@ -10943,7 +10943,7 @@
             "words": [
               "Galadriel"
             ],
-            "denotation": "w"
+            "denotation": "ga"
           },
           {
             "words": [
@@ -11271,7 +11271,7 @@
         "domain": {
           "multiLetterNames": true,
           "constants": {
-            "e": "f s g n a b",
+            "e": "f s g n a b l m ga bi st pi tm el sr mr",
             "i": "now dawn dusk"
           },
           "variables": {
@@ -11337,7 +11337,7 @@
             "words": [
               "Galadriel"
             ],
-            "denotation": "w"
+            "denotation": "ga"
           },
           {
             "words": [

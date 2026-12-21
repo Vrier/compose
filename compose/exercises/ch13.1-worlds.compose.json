@@ -5,7 +5,7 @@
   "domain": {
     "multiLetterNames": true,
     "constants": {
-      "e": "f s g n a b l m o w"
+      "e": "f s g n a b l m o ga bi st pi tm el sr mr"
     },
     "variables": {
       "e": "x y z",
@@ -68,7 +68,7 @@
       "words": [
         "Galadriel"
       ],
-      "denotation": "w"
+      "denotation": "ga"
     },
     {
       "words": [
