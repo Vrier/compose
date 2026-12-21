@@ -3141,3 +3141,24 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
 .mb-th-back { min-height: 40px; }
 .app.is-mobile .ul-x { min-width: 40px; min-height: 40px; font-size: 15px; }
 .mb-ws-list > .mb-search { margin-bottom: 10px; }
+
+/* =========================================================================
+   S104 — the icon set beyond the navigation: the derivation header, hints,
+   feedback, the editor, the reading editor, the share and QR dialogs, the
+   versions page, the files dialog, the progress page. `icoL` puts an icon
+   before a button's text; an icon-only button centres its icon.
+   ========================================================================= */
+.ic-l { margin-right: 6px; vertical-align: -0.17em; }
+.feedback .fi { display: inline-flex; align-items: center; min-height: 1.3em; }
+.feedback.warn { background: color-mix(in oklab, var(--warn, #b5762f) 12%, var(--panel)); color: var(--ink); }
+.feedback.warn .fi { color: var(--warn, #b5762f); }
+.hint-item .fi { color: var(--accent-ink); }
+.fe-gt-btn, .ue-btn, .rd-note-btn, .rd-saved-acts button { display: inline-grid; place-items: center; padding: 0; }
+.fc-icon, .ue-folder, .emp-ico, .ffs-icon, .re-ttl .ico { display: inline-flex; align-items: center; justify-content: center; }
+.fc-ch-label { display: inline-flex; align-items: center; }
+.fe-tree-note, .fe-type-err, .re-badge.warn { display: inline-flex; align-items: center; }
+.fe-sec-field .lab { display: inline-flex; align-items: center; }
+.fe-hints-sum .ic { vertical-align: -0.17em; }
+.fe-footer-hint .ic { vertical-align: -0.15em; color: var(--warn, #b5762f); }
+/* on a phone the derivation header's buttons keep to their words, so they fit one row; PNG stays an icon */
+.app.is-mobile .prob-head-row .ic-l { display: none; }

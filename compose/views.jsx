@@ -1313,7 +1313,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             const headActions = (<>
           {problem.targets && problem.targets.length >= 1 && !LC_ASSESSMENT && (
             <button className={'btn-ghost tc-toggle'+(showTC?' on':'')} title={showTC ? 'Hide target truth conditions' : 'Show target truth conditions'} onClick={() => setShowTC(v => !v)}>
-              👁 Truth conditions
+              {icoL('eye')}Truth conditions
             </button>
           )}
           <button className="btn-ghost reset-deriv-btn" title="Reset this derivation" onClick={() => {
@@ -1321,11 +1321,11 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             else { setSingleFb(null); }
             if (onResetExercise) onResetExercise(); else onSetMeanings({});
             setSelected(null); setFb(null); setFocusId(null);
-          }}>↺ Reset</button>
+          }}>{icoL('rotate-ccw')}Reset</button>
           {viewSwitches && viewSwitches.length > 0 && (
             <span className="view-wrap" ref={viewRef}>
               <button type="button" className={'btn-ghost view-btn' + (viewOpen ? ' on' : '')} aria-haspopup="true" aria-expanded={viewOpen}
-                title="View: how the tree is shown and worked" onClick={() => setViewOpen((v) => !v)}>◐ View <span aria-hidden="true">▾</span></button>
+                title="View: how the tree is shown and worked" onClick={() => setViewOpen((v) => !v)}>{icoL('sliders')}View <span aria-hidden="true">▾</span></button>
               {viewOpen && (() => {
                 const rows = viewSwitches.map((sw) => (
                   <div className="settings-row" key={sw.id}>
@@ -1341,10 +1341,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             </span>
           )}
           {(teacherMode || (allDone && !LC_ASSESSMENT)) && shownSolution[root.id] && (
-            <button className="btn-ghost latex-btn" title="Copy this derivation as LaTeX (forest) — paste into a handout or paper" onClick={copyLaTeX}>{latexCopied ? '✓ Copied' : '⎘ Copy LaTeX'}</button>
+            <button className="btn-ghost latex-btn" title="Copy this derivation as LaTeX (forest) — paste into a handout or paper" onClick={copyLaTeX}>{latexCopied ? '✓ Copied' : <>{icoL('copy')}Copy LaTeX</>}</button>
           )}
           {onExportPng && (
-            <button type="button" className="btn-ghost png-btn" disabled={exporting} title="Save the derivation as it stands as a picture (PNG)" aria-label="Save the derivation as a picture (PNG)" onClick={onExportPng}>{exporting ? 'Rendering…' : (phone ? '⧉' : '⧉ PNG')}</button>
+            <button type="button" className="btn-ghost png-btn" disabled={exporting} title="Save the derivation as it stands as a picture (PNG)" aria-label="Save the derivation as a picture (PNG)" onClick={onExportPng}>{exporting ? 'Rendering…' : (phone ? ico('image', 16) : <>{icoL('image')}PNG</>)}</button>
           )}
           {hintList && (
             <button className="btn-ghost hint-btn" title="Reveal the next hint"
@@ -1358,14 +1358,14 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                   setLive('The worked solution is now filled in.');
                 }
               }}>
-              💡 {hintStage < hintList.length ? 'Hint (' + (hintStage + 1) + '/' + hintList.length + ')' : hintStage === hintList.length ? 'Show answer' : 'Answer shown'}
+              {icoL('lightbulb')}{hintStage < hintList.length ? 'Hint (' + (hintStage + 1) + '/' + hintList.length + ')' : hintStage === hintList.length ? 'Show answer' : 'Answer shown'}
             </button>
           )}
           {teacherMode && (
-            <button className="btn-ghost reveal-soln-btn" title="Fill in the full worked solution (teacher answer key)" onClick={revealSolution}>🔑 Reveal solution</button>
+            <button className="btn-ghost reveal-soln-btn" title="Fill in the full worked solution (teacher answer key)" onClick={revealSolution}>{icoL('key')}Reveal solution</button>
           )}
           {slotHistory.length > 0 && (
-            <button className="btn-ghost reset-deriv-btn" title="Undo the last Quantifier Raising — restores the tree and the compositions you had before raising" onClick={undoQR}>↶ Undo raise</button>
+            <button className="btn-ghost reset-deriv-btn" title="Undo the last Quantifier Raising — restores the tree and the compositions you had before raising" onClick={undoQR}>{icoL('corner-up-left')}Undo raise</button>
           )}
             </>);
             // S94: a short screen in the focus view has no room for this row
@@ -1382,7 +1382,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         {hintList && hintStage > 0 && (
           <div className="hint-list">
             {hintList.slice(0, Math.min(hintStage, hintList.length)).map((h, i) => (
-              <div key={i} className="feedback info hint-item"><span className="fi">💡</span><span><b>Hint {i + 1}.</b> {h}</span></div>
+              <div key={i} className="feedback info hint-item"><span className="fi">{ico('lightbulb', 16)}</span><span><b>Hint {i + 1}.</b> {h}</span></div>
             ))}
           </div>
         )}
@@ -1693,9 +1693,9 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         )}
         {allDone && !hasScopes && !hasSingleTarget && <Feedback kind="good">Derivation complete — the root meaning is computed. Pick the next exercise on the left.</Feedback>}
         {allDone && hasSingleTarget && !hasScopes && singleFb && singleFb.ok && !singleFb.targetError && <Feedback kind="good">✓ Correct derivation — the meaning matches the target.</Feedback>}
-        {allDone && hasSingleTarget && !hasScopes && singleFb && singleFb.ok && singleFb.targetError && <Feedback kind="info">⚠ Derivation complete, but the target could not be checked — tell your instructor.</Feedback>}
+        {allDone && hasSingleTarget && !hasScopes && singleFb && singleFb.ok && singleFb.targetError && <Feedback kind="warn">Derivation complete, but the target could not be checked — tell your instructor.</Feedback>}
         {allDone && hasSingleTarget && !hasScopes && singleFb && !singleFb.ok && <Feedback kind="bad">{singleFb.msg}</Feedback>}
-        {allDone && hasScopes && scopeFb && scopeFb.kind === 'good' && scopeFb.targetError && <Feedback kind="info">⚠ Derivation complete, but this target could not be checked — tell your instructor.</Feedback>}
+        {allDone && hasScopes && scopeFb && scopeFb.kind === 'good' && scopeFb.targetError && <Feedback kind="warn">Derivation complete, but this target could not be checked — tell your instructor.</Feedback>}
         {allDone && hasScopes && scopeFb && scopeFb.kind === 'good' && !scopeFb.targetError && <Feedback kind="good">✓ {parseScopeTarget(problem.targets[scopeFb.idx]).label} scope reading confirmed!{completedTargets.size === problem.targets.length ? ' Both readings derived — well done.' : ' Select the other checkbox to derive the second reading.'}</Feedback>}
         {allDone && hasScopes && scopeFb && scopeFb.kind !== 'good' && <Feedback kind="bad">{scopeFb.msg}</Feedback>}
         {allNodesDone && !rootDone && rootMeaning && (isIdiom

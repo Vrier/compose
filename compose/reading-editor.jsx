@@ -240,7 +240,7 @@ html,body{margin:0;background:oklch(0.961 0.013 78);}
 function AutogenPanel({ result, onApply, onClose }) {
   const badge = (it) => {
     if (it.status === 'ok') return <span className="re-badge ok">✓ derives to target</span>;
-    if (it.status === 'mismatch') return <span className="re-badge warn">⚠ derives, target differs</span>;
+    if (it.status === 'mismatch') return <span className="re-badge warn">{icoL('alert-triangle', 12)}derives, target differs</span>;
     if (it.status === 'no-target') return <span className="re-badge warn">no target given</span>;
     if (it.status === 'underivable') return <span className="re-badge warn">needs a type-shift · check in app</span>;
     if (it.status === 'parse-error') return <span className="re-badge err">⊘ parse error</span>;
@@ -342,13 +342,13 @@ function ReadingEditor({ markdown, onChange, onClose, onApplyAutogen, title, sta
     <div className="modal-backdrop re-backdrop" onClick={onClose}>
       <div className="modal re-modal" onClick={(e) => e.stopPropagation()}>
         <div className="re-head">
-          <span className="re-ttl"><span className="ico">📝</span>Notes</span>
+          <span className="re-ttl"><span className="ico">{ico('file-text', 16)}</span>Notes</span>
           <span className="re-sub">{standalone ? 'standalone draft — send to the exercise editor when ready' : (title ? '“' + title + '”' : 'notes attached to this set')}</span>
           <span className="sp" />
           <div className="re-actions">
-            <button className="btn-ghost" onClick={exportMd}>⬇ .md</button>
-            <button className="btn-ghost" onClick={exportHtml}>⬇ .html</button>
-            <button className="btn btn-primary" onClick={runAutogen} title="Generate exercises from the tree + deriv/lexicon blocks in these notes">⚙ Auto-generate exercises</button>
+            <button className="btn-ghost" onClick={exportMd}>{icoL('download')}.md</button>
+            <button className="btn-ghost" onClick={exportHtml}>{icoL('download')}.html</button>
+            <button className="btn btn-primary" onClick={runAutogen} title="Generate exercises from the tree + deriv/lexicon blocks in these notes">{icoL('zap')}Auto-generate exercises</button>
             <button className="icon-btn" onClick={onClose} aria-label="Close">✕</button>
           </div>
         </div>

@@ -99,57 +99,7 @@ function composeImportProgress(file, onDone) {
   });
 }
 
-// gear outline after Feather's "settings" icon (MIT): the cog and the phone Menu
-const GEAR_PATH = 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z';
-
-// S102: one icon set for the navigation (the sidebar, the rail, the phone
-// Menu and tab bar, the ⌘K palette, the right-click menu): Feather's outlines
-// (feathericons.com, The MIT License, Copyright (c) 2013-2023 Cole Bemis),
-// drawn in the text's colour. "tree" and "accessibility" are drawn here in
-// the same style; Feather has neither.
-const ICONS = {
-  'accessibility': '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="7" r="1"/><path d="M7.5 10 12 11l4.5-1M12 11v3.5m0 0-2.5 4m2.5-4 2.5 4"/>',
-  'align-left': '<line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/>',
-  'book': '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
-  'book-open': '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
-  'briefcase': '<rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
-  'check-circle': '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
-  'command': '<path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/>',
-  'download': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
-  'edit': '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
-  'edit-3': '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
-  'folder': '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
-  'globe': '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
-  'grid': '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
-  'hash': '<line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/>',
-  'help-circle': '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
-  'info': '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
-  'layers': '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
-  'life-buoy': '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="4.93" y1="4.93" x2="9.17" y2="9.17"/><line x1="14.83" y1="14.83" x2="19.07" y2="19.07"/><line x1="14.83" y1="9.17" x2="19.07" y2="4.93"/><line x1="4.93" y1="19.07" x2="9.17" y2="14.83"/>',
-  'list': '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
-  'log-in': '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>',
-  'log-out': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
-  'map': '<polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>',
-  'menu': '<line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>',
-  'more-horizontal': '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
-  'play': '<polygon points="5 3 19 12 5 21 5 3"/>',
-  'play-circle': '<circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/>',
-  'rotate-ccw': '<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>',
-  'search': '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
-  'settings': '<circle cx="12" cy="12" r="3"/><path d="' + GEAR_PATH + '"/>',
-  'share': '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>',
-  'tree': '<circle cx="12" cy="4.5" r="2.5"/><circle cx="5" cy="19.5" r="2.5"/><circle cx="19" cy="19.5" r="2.5"/><path d="M10.9 6.8 6.1 17.2M13.1 6.8l4.8 10.4"/>',
-  'unlock': '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
-  'upload': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
-  'user': '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
-  'users': '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
-  'x': '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
-};
-function Icon({ name, size, className }) {
-  const s = size || 16;
-  return <svg className={'ic' + (className ? ' ' + className : '')} viewBox="0 0 24 24" width={s} height={s} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: ICONS[name] || '' }} />;
-}
-function ico(name, size) { return <Icon name={name} size={size} />; }
+// S104: the icon set (ICONS, Icon, ico, icoL) lives in components.jsx, loaded first
 
 function PhoneInterstitial({ onContinue }) {
   const url = window.location.href;
@@ -164,8 +114,8 @@ function PhoneInterstitial({ onContinue }) {
         the trees get cramped on a phone screen.</p>
         <p>Your progress stays in the browser you use, so open this link on the
         machine where you plan to work:</p>
-        <a className="btn btn-primary phone-gate-btn" href={'mailto:?subject=' + encodeURIComponent('COMPOSE: ' + (a.title || 'worksheets')) + '&body=' + encodeURIComponent(url)}>✉ Email this link to yourself</a>
-        <button className="btn-ghost phone-gate-btn" onClick={() => { navigator.clipboard && navigator.clipboard.writeText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }); }}>{copied ? '✓ Copied' : '⧉ Copy the link'}</button>
+        <a className="btn btn-primary phone-gate-btn" href={'mailto:?subject=' + encodeURIComponent('COMPOSE: ' + (a.title || 'worksheets')) + '&body=' + encodeURIComponent(url)}>{icoL('mail')}Email this link to yourself</a>
+        <button className="btn-ghost phone-gate-btn" onClick={() => { navigator.clipboard && navigator.clipboard.writeText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }); }}>{copied ? '✓ Copied' : <>{icoL('copy')}Copy the link</>}</button>
         <button className="btn-ghost phone-gate-continue" onClick={onContinue}>Continue on this phone anyway →</button>
       </div>
     </div>
@@ -389,17 +339,17 @@ function VersionShareModal({ v, onClose, token, onCode }) {
           <span className="vd-share-code-kicker">Unlock code — students sign in and enter this</span>
           <div className="vd-share-code-row">
             <span className="vd-share-code-big mono">{code || '—'}</span>
-            <button type="button" className="btn btn-primary" onClick={copyCode} disabled={!code}>{copiedCode ? '✓ Copied' : '⧉ Copy code'}</button>
-            {token ? <button type="button" className="btn-ghost" onClick={newCode} disabled={busyCode} title="Generate a new code — the old one stops working">{busyCode ? '…' : '↻ New code'}</button> : null}
+            <button type="button" className="btn btn-primary" onClick={copyCode} disabled={!code}>{copiedCode ? '✓ Copied' : <>{icoL('copy')}Copy code</>}</button>
+            {token ? <button type="button" className="btn-ghost" onClick={newCode} disabled={busyCode} title="Generate a new code — the old one stops working">{busyCode ? '…' : <>{icoL('refresh-cw')}New code</>}</button> : null}
           </div>
         </div>
         <div className="vd-share-or">or share the no-account link</div>
         {window.QRCode ? <canvas ref={canvasRef} className="vd-qr" width={300} height={300} /> : null}
         <div className="vd-share-url mono">{url}</div>
         <div className="vd-share-actions">
-          <button className="btn btn-primary" onClick={copy}>{copied ? '✓ Copied' : '⧉ Copy link'}</button>
-          {window.QRCode ? <button className="btn-ghost" onClick={downloadPng}>⬇ QR as PNG</button> : null}
-          {window.QRCode ? <button className="btn-ghost" onClick={printHandout}>🖨 Print A4 handout</button> : null}
+          <button className="btn btn-primary" onClick={copy}>{copied ? '✓ Copied' : <>{icoL('copy')}Copy link</>}</button>
+          {window.QRCode ? <button className="btn-ghost" onClick={downloadPng}>{icoL('download')}QR as PNG</button> : null}
+          {window.QRCode ? <button className="btn-ghost" onClick={printHandout}>{icoL('printer')}Print A4 handout</button> : null}
           <button className="btn-ghost" onClick={onClose}>Close</button>
         </div>
         <div className="vd-share-note">Links are live: editing the version updates what students see at this same URL — printed QR codes stay valid.</div>
@@ -553,11 +503,11 @@ function CuratedCodeModal({ entry, onClose }) {
         {window.QRCode ? <canvas ref={canvasRef} className="vd-qr" width={300} height={300} /> : null}
         <div className="vd-share-url mono">{url}</div>
         <div className="vd-share-actions">
-          <button className="btn btn-primary" onClick={() => copy(url, setCopiedUrl)}>{copiedUrl ? '\u2713 Copied' : '\u29c9 Copy link'}</button>
-          {window.QRCode ? <button className="btn-ghost" onClick={downloadPng}>⬇ QR as PNG</button> : null}
+          <button className="btn btn-primary" onClick={() => copy(url, setCopiedUrl)}>{copiedUrl ? '\u2713 Copied' : <>{icoL('copy')}Copy link</>}</button>
+          {window.QRCode ? <button className="btn-ghost" onClick={downloadPng}>{icoL('download')}QR as PNG</button> : null}
           <button className="btn-ghost" onClick={onClose}>Close</button>
         </div>
-        <div className="vd-share-note">Students can also type the code into “⊕ Unlock with a code” on any COMPOSE page — the {kindLabel} then appears in their sidebar, and their progress in it is kept.</div>
+        <div className="vd-share-note">Students can also type the code into “Unlock with a code” on any COMPOSE page — the {kindLabel} then appears in their sidebar, and their progress in it is kept.</div>
       </div>
     </div>
   );
@@ -689,7 +639,7 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
           </div>
           <div className="vd-head-actions">
             <button type="button" className="btn btn-primary" onClick={create}>+ New version</button>
-            <button type="button" className="btn-ghost" title="Start a version from a .compose-bundle.json file" onClick={() => { if (bundleNewRef.current) bundleNewRef.current.click(); }}>⬆ New from bundle…</button>
+            <button type="button" className="btn-ghost" title="Start a version from a .compose-bundle.json file" onClick={() => { if (bundleNewRef.current) bundleNewRef.current.click(); }}>{icoL('upload')}New from bundle…</button>
           </div>
         </div>
         {err && <div className="vd-err" onClick={() => setErr(null)} title="Click to dismiss">{err}</div>}
@@ -719,7 +669,7 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
                     </div>
                     <div className="vd-row-meta">
                       <a className="vd-slug mono" href={'/v/' + v.slug} target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()}>/v/{v.slug}</a>
-                      <button type="button" className="vd-link-btn" onClick={(e) => { e.stopPropagation(); copy(v.id + ':url', window.location.origin + '/v/' + v.slug); }}>{copiedWhat === v.id + ':url' ? '✓ copied' : '⧉ copy link'}</button>
+                      <button type="button" className="vd-link-btn" onClick={(e) => { e.stopPropagation(); copy(v.id + ':url', window.location.origin + '/v/' + v.slug); }}>{copiedWhat === v.id + ':url' ? '✓ copied' : <>{icoL('copy', 12)}copy link</>}</button>
                       <span className="vd-sep" aria-hidden="true">·</span>
                       <span>{sheets.length} worksheet{sheets.length === 1 ? '' : 's'}, {derivN} derivation{derivN === 1 ? '' : 's'}</span>
                       <span className="vd-sep" aria-hidden="true">·</span>
@@ -729,9 +679,9 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
                     </div>
                   </div>
                   <div className="vd-row-actions" onClick={(e) => e.stopPropagation()}>
-                    {onEdit && <button type="button" className="vd-btn" title="Open this version's worksheets in the in-app editor" onClick={() => onEdit(v)}>✎ Edit</button>}
-                    {onAssign && <button type="button" className="vd-btn" title="Choose which worksheets this class sees (Assign & share)" onClick={() => onAssign(v.id)}>☑ Assign</button>}
-                    <button type="button" className="vd-btn" title="Share: QR code, link, printable handout" onClick={() => setSharing(v)}>⇗ Share</button>
+                    {onEdit && <button type="button" className="vd-btn" title="Open this version's worksheets in the in-app editor" onClick={() => onEdit(v)}>{icoL('edit-3', 13)}Edit</button>}
+                    {onAssign && <button type="button" className="vd-btn" title="Choose which worksheets this class sees (Assign & share)" onClick={() => onAssign(v.id)}>{icoL('users', 13)}Assign</button>}
+                    <button type="button" className="vd-btn" title="Share: QR code, link, printable handout" onClick={() => setSharing(v)}>{icoL('share', 13)}Share</button>
                     <button type="button" className="vd-btn vd-del" title="Delete this version" onClick={() => del(v)}>✕</button>
                   </div>
                 </div>
@@ -743,21 +693,21 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
                           <div className="vd-ws-title">{w.title}</div>
                           <div className="vd-ws-meta"><span className="mono">{w.key}</span><span className="vd-sep" aria-hidden="true">·</span><span>{w.n} derivation{w.n === 1 ? '' : 's'}</span></div>
                         </div>
-                        {onEdit && <button type="button" className="vd-btn" title="Edit this worksheet in the app editor" onClick={() => onEdit(v, w.key)}>✎ Edit</button>}
+                        {onEdit && <button type="button" className="vd-btn" title="Edit this worksheet in the app editor" onClick={() => onEdit(v, w.key)}>{icoL('edit-3', 13)}Edit</button>}
                       </div>
                     ))}
-                    {sheets.length === 0 && <div className="vd-ws-none">No worksheets yet — open the editor and “☁ Save to server”, or import a bundle below.</div>}
+                    {sheets.length === 0 && <div className="vd-ws-none">No worksheets yet — open the editor and choose Save to server, or import a bundle below.</div>}
                     <div className="vd-row-foot">
                       <div className="vd-code-box">
                         <span className="vd-code-kicker">Unlock code</span>
                         <span className="vd-code mono">{v.unlockCode || '—'}</span>
-                        <button type="button" className="vd-btn" title="Copy the unlock code" onClick={() => copy(v.id + ':code', v.unlockCode || '')}>{copiedWhat === v.id + ':code' ? '✓ copied' : '⧉ Copy'}</button>
-                        <button type="button" className="vd-btn" disabled={busyId === v.id} title="Generate a new code — the old one stops working" onClick={() => newCode(v)}>{busyId === v.id ? '…' : '↻ New code'}</button>
+                        <button type="button" className="vd-btn" title="Copy the unlock code" onClick={() => copy(v.id + ':code', v.unlockCode || '')}>{copiedWhat === v.id + ':code' ? '✓ copied' : <>{icoL('copy', 13)}Copy</>}</button>
+                        <button type="button" className="vd-btn" disabled={busyId === v.id} title="Generate a new code — the old one stops working" onClick={() => newCode(v)}>{busyId === v.id ? '…' : <>{icoL('refresh-cw', 13)}New code</>}</button>
                       </div>
                       <span className="vd-flex" />
                       <span className="vd-notes-state">{(v.notes || '').trim() ? 'Notes ●' : 'No notes'}</span>
-                      <button type="button" className="vd-btn" title="Download the companion bundle as a file" onClick={() => window.composeDownload((v.slug || 'version') + '.compose-bundle.json', JSON.stringify(v.bundle, null, 2), 'application/json')}>⬇ bundle.json</button>
-                      <button type="button" className="vd-btn" title="Import a bundle file (replaces this version's worksheets)" onClick={() => { importForRef.current = v; if (bundleReplaceRef.current) bundleReplaceRef.current.click(); }}>⬆ Replace bundle…</button>
+                      <button type="button" className="vd-btn" title="Download the companion bundle as a file" onClick={() => window.composeDownload((v.slug || 'version') + '.compose-bundle.json', JSON.stringify(v.bundle, null, 2), 'application/json')}>{icoL('download', 13)}bundle.json</button>
+                      <button type="button" className="vd-btn" title="Import a bundle file (replaces this version's worksheets)" onClick={() => { importForRef.current = v; if (bundleReplaceRef.current) bundleReplaceRef.current.click(); }}>{icoL('upload', 13)}Replace bundle…</button>
                     </div>
                   </div>
                 )}
@@ -1082,8 +1032,8 @@ function AssignPage({ token, initialVersionId, catalogue, onBack, onAuthGone }) 
                 <div className="as-code-row">
                   <span className="as-code mono">{v.unlockCode || '—'}</span>
                   <button type="button" className="vd-btn" title="Copy the unlock code"
-                    onClick={() => { navigator.clipboard.writeText(v.unlockCode || '').then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }); }}>{copied ? '✓ copied' : '⧉ Copy'}</button>
-                  <button type="button" className="vd-btn" disabled={busyCode} title="Generate a new code — the old one stops working" onClick={newCode}>{busyCode ? '…' : '↻ New code'}</button>
+                    onClick={() => { navigator.clipboard.writeText(v.unlockCode || '').then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }); }}>{copied ? '✓ copied' : <>{icoL('copy', 13)}Copy</>}</button>
+                  <button type="button" className="vd-btn" disabled={busyCode} title="Generate a new code — the old one stops working" onClick={newCode}>{busyCode ? '…' : <>{icoL('refresh-cw')}New code</>}</button>
                 </div>
                 <div className="as-code-note">Students sign in and enter this code — the class then appears in their “My classes”. The student link keeps working too:</div>
                 <div className="as-link-row">
@@ -1778,7 +1728,7 @@ function App() {
     const newBundle = {
       id, title: bundle.title || 'Loaded textbook',
       authors: bundle.authors || '',
-      chapters: bundle.chapters || [{ prefix: id, label: '📚', title: bundle.title || 'Loaded textbook' }],
+      chapters: bundle.chapters || [{ prefix: id, label: '', title: bundle.title || 'Loaded textbook' }],
       sets
     };
     setBundles(prev => [...prev, newBundle]);
@@ -2253,8 +2203,8 @@ function App() {
               ? 'Load the worksheet your instructor shared with you — a .compose.json worksheet or a .compose-bundle.json bundle — to begin.'
               : 'Author a worksheet in the exercise editor, or import one to begin.'}</p>
             <div className="empty-stage-actions">
-              <button className="btn btn-primary" onClick={() => { setLoadErr(null); if (fileInput.current) fileInput.current.click(); }}>⤓ Load a worksheet</button>
-              {!isStudentBuild && <button className="btn-ghost" onClick={newUserExercise}>✎ New worksheet</button>}
+              <button className="btn btn-primary" onClick={() => { setLoadErr(null); if (fileInput.current) fileInput.current.click(); }}>{icoL('folder')}Load a worksheet</button>
+              {!isStudentBuild && <button className="btn-ghost" onClick={newUserExercise}>{icoL('plus')}New worksheet</button>}
             </div>
             <div className="empty-stage-hint">You can also drag a file anywhere onto this window.</div>
           </div>
@@ -3090,7 +3040,7 @@ function App() {
           {tier === 'instructor' && hosted && hosted.versionId && (
             <button type="button" className="ph-share-btn" disabled={shareBusy}
               title="Share this hosted worksheet — unlock code + QR" aria-label="Share · code + QR"
-              onClick={() => shareVersionById(hosted.versionId)}>{shareBusy ? '⟳ …' : '⇗ Share · code + QR'}</button>
+              onClick={() => shareVersionById(hosted.versionId)}>{shareBusy ? '⟳ …' : <>{icoL('share')}Share · code + QR</>}</button>
           )}
         </div>
       </div>
@@ -3480,8 +3430,8 @@ function App() {
               <div className="pg-sub">A derivation counts as solved once every node carries a meaning and the root matches the target. Nothing here is graded or sent to your instructor.</div>
             </div>
             <div className="pg-head-actions">
-              <button type="button" className="btn-ghost pg-btn" onClick={() => composeExportProgress()}>⤓ Save to a file</button>
-              <button type="button" className="btn-ghost pg-btn" onClick={() => { if (progressFileInput.current) progressFileInput.current.click(); }}>⤒ Restore…</button>
+              <button type="button" className="btn-ghost pg-btn" onClick={() => composeExportProgress()}>{icoL('download')}Save to a file</button>
+              <button type="button" className="btn-ghost pg-btn" onClick={() => { if (progressFileInput.current) progressFileInput.current.click(); }}>{icoL('upload')}Restore…</button>
             </div>
           </div>
           <div className="pg-stats">
@@ -3510,7 +3460,7 @@ function App() {
               <div className="pg-none">
                 <div className="pg-none-title">No worksheets unlocked yet</div>
                 <div className="pg-none-sub">Enter the code your instructor gave you and the worksheet — and your progress through it — appears here.</div>
-                {isFullBuild && <button type="button" className="btn-ghost pg-unlock" onClick={() => setUnlockOpen(true)}>⊕ Unlock with a code</button>}
+                {isFullBuild && <button type="button" className="btn-ghost pg-unlock" onClick={() => setUnlockOpen(true)}>{icoL('unlock')}Unlock with a code</button>}
               </div>
             )}
           </div>
@@ -4203,7 +4153,7 @@ function App() {
                     return (
                       <div key={l.key} className={'file-card'+(active?' fc-active':'')}
                         onClick={() => { setCustom(null); setFileKey(l.key); setSel({ gi: 0, pi: 0 }); setModal(null); }}>
-                        <span className="fc-icon">{active ? '📖' : '📘'}</span>
+                        <span className="fc-icon">{active ? ico('book-open', 15) : ico('book', 15)}</span>
                         <div style={{ flex: 1 }}><div className="fc-title">{l.title}</div>
                           <div className="fc-meta">{counts} derivations · {l.set.lexList.length} entries</div></div>
                       </div>
@@ -4216,7 +4166,7 @@ function App() {
                     return (
                       <details key={ch.prefix} className="fc-chapter" open={chActive || undefined}>
                         <summary className="fc-chapter-head">
-                          <span className="fc-ch-label">{ch.label}</span>{ch.title}
+                          <span className="fc-ch-label">{ch.label || ico('layers', 14)}</span>{ch.title}
                           <span className="fc-ch-count">{chLibs.length} worksheets</span>
                         </summary>
                         {chLibs.map(l => {
@@ -4225,7 +4175,7 @@ function App() {
                           return (
                             <div key={l.key} className={'file-card fc-indent'+(active?' fc-active':'')}
                               onClick={() => { setCustom(null); setFileKey(l.key); setSel({ gi: 0, pi: 0 }); setModal(null); }}>
-                              <span className="fc-icon">{active ? '📖' : '📘'}</span>
+                              <span className="fc-icon">{active ? ico('book-open', 15) : ico('book', 15)}</span>
                               <div style={{ flex: 1 }}><div className="fc-title">{l.title}</div>
                                 <div className="fc-meta">{counts} derivations · {l.set.lexList.length} entries</div></div>
                             </div>
@@ -4240,7 +4190,7 @@ function App() {
                     return (
                       <details key={b.id} className="fc-chapter" open={bActive||undefined}>
                         <summary className="fc-chapter-head">
-                          <span className="fc-ch-label">📚</span>{b.title}
+                          <span className="fc-ch-label">{ico('layers', 14)}</span>{b.title}
                           <span className="fc-ch-count">{bSets.length} worksheets</span>
                           <button className="fc-remove" title="Remove bundle" onClick={(e)=>removeBundle(b.id,e)}>✕</button>
                         </summary>
@@ -4251,7 +4201,7 @@ function App() {
                           return (
                             <div key={l.key} className={'file-card fc-indent'+(active?' fc-active':'')}
                               onClick={()=>{setCustom(null);setFileKey(l.key);setSel({gi:0,pi:0});setModal(null);}}>
-                              <span className="fc-icon">{active?'📖':'📘'}</span>
+                              <span className="fc-icon">{active ? ico('book-open', 15) : ico('book', 15)}</span>
                               <div style={{flex:1}}><div className="fc-title">{l.title}</div>
                                 <div className="fc-meta">{counts} derivations · {l.set.lexList.length} entries</div></div>
                             </div>
@@ -4276,7 +4226,7 @@ function App() {
               })()}
             </div>
             <div className={'files-foot-slim' + (loadErr ? ' err' : '')}>
-              <span className="ffs-icon">⤓</span>
+              <span className="ffs-icon">{ico('upload', 16)}</span>
               {loadErr
                 ? <span className="ffs-err">{loadErr}</span>
                 : isStudentBuild
@@ -4323,7 +4273,7 @@ function App() {
 
       {editorMin && !modal && page !== 'editor' && canAuthor && (
         <button className="editor-min-pill" title="Reopen the worksheet editor" onClick={() => openEditorSurface()}>
-          <span className="emp-ico">✎</span>
+          <span className="emp-ico">{ico('edit-3', 16)}</span>
           <span className="emp-text">
             <span className="emp-title">{editorMin.title}</span>
             <span className="emp-sub">Exercise editor · tap to open</span>

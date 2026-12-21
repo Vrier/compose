@@ -317,10 +317,18 @@ E.withNotation('aps', () => {
 
 // ---- S102: every icon the app names is in its icon set ---------------------
 {
-  const app = fs.readFileSync(path.join(SRC, 'app.jsx'), 'utf8');
-  const block = app.slice(app.indexOf('const ICONS = {'), app.indexOf('\n};', app.indexOf('const ICONS = {')));
+  // S104: the set lives in components.jsx and every .jsx file draws from it
+  const comp = fs.readFileSync(path.join(SRC, 'components.jsx'), 'utf8');
+  const block = comp.slice(comp.indexOf('const ICONS = {'), comp.indexOf('\n};', comp.indexOf('const ICONS = {')));
   const have = new Set([...block.matchAll(/^  '([a-z0-9-]+)':/gm)].map((m) => m[1]));
-  const used = new Set([...app.matchAll(/\bico\('([a-z0-9-]+)'/g), ...app.matchAll(/<Icon name="([a-z0-9-]+)"/g)].map((m) => m[1]));
+  const all = fs.readdirSync(SRC).filter((f) => f.endsWith('.jsx')).map((f) => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n');
+  const used = new Set([...all.matchAll(/\bicoL?\('([a-z0-9-]+)'/g), ...all.matchAll(/<Icon name="([a-z0-9-]+)"/g)].map((m) => m[1]));
+  // and no pictographic emoji is left in the interface (the legacy /dash page aside)
+  const EMOJI = /[\u{1F300}-\u{1FAFF}]/u;
+  const withEmoji = fs.readdirSync(SRC).filter((f) => f.endsWith('.jsx') && f !== 'dash.jsx')
+    .flatMap((f) => fs.readFileSync(path.join(SRC, f), 'utf8').split('\n').map((l, i) => [f, i + 1, l]))
+    .filter(([, , l]) => EMOJI.test(l) && !/^\s*(\/\/|\*|\/\*)/.test(l)).map(([f, n]) => f + ':' + n);
+  eq('no pictographic emoji in the interface', withEmoji.join(', '), '');
   const missing = [...used].filter((n) => !have.has(n)).sort();
   eq('icon set has ' + have.size + ' icons, every one the app names', missing.join(', '), '');
   eq('icons used', used.size > 20, true);

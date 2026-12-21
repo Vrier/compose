@@ -146,7 +146,7 @@ if (SCENE === 'student') {
   // ⌘E → the editor page, then a clean sheet
   await page.keyboard.down('Control'); await page.keyboard.press('e'); await page.keyboard.up('Control');
   await page.waitForSelector('.fe-title-input', { timeout: 8000 });
-  await clickText('button', '✕ Clear');
+  await clickText('button', 'Clear');
   await sleep(400);
   await setVal('.fe-title-input', 0, 'Week 3 — Transitive verbs');
   await clickText('button.fe-vt-toggle', 'Constants');

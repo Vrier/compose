@@ -176,7 +176,7 @@ function ReaderPanel({ set, section, onClose, embedded }) {
           {pop && (
             <div className="rd-selpop" style={{ left: pop.x, top: pop.y }} onMouseDown={(e) => e.preventDefault()}>
               {HL_PALETTE.map((p) => (<button key={p.key} className="rd-sw" style={{ background: p.css }} title="Highlight" onClick={() => addHl(p.key, false)} />))}
-              <button className="rd-note-btn" title="Highlight & add note" onClick={() => addHl('y', true)}>✎</button>
+              <button className="rd-note-btn" title="Highlight & add note" aria-label="Highlight and add a note" onClick={() => addHl('y', true)}>{ico('edit-3', 14)}</button>
             </div>
           )}
         </div>
@@ -200,7 +200,7 @@ function ReaderPanel({ set, section, onClose, embedded }) {
                   {h.note ? <div className="rd-saved-note">{h.note}</div> : null}
                 </div>
                 <div className="rd-saved-acts">
-                  <button title={h.note ? 'Edit note' : 'Add note'} onClick={() => { setNoteId(h.id); setNoteText(h.note || ''); }}>✎</button>
+                  <button title={h.note ? 'Edit note' : 'Add note'} aria-label={h.note ? 'Edit note' : 'Add note'} onClick={() => { setNoteId(h.id); setNoteText(h.note || ''); }}>{ico('edit-3', 13)}</button>
                   <button title="Remove" onClick={() => removeHl(h.id)}>✕</button>
                 </div>
               </div>

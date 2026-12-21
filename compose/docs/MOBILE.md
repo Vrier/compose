@@ -31,7 +31,7 @@ writes the key and dispatches a `resize` so the hook re-evaluates in-tab.
 - **Worksheets page** (`renderMbLibrary`, S100; the S59 switch sheet as a
   pushed page): the desktop worksheet browser at phone size. A `.mb-search`
   box (local `mbQuery` state, never the desktop `navQuery`; non-empty → flat
-  filtered rows, desktop search semantics) and ⊕ Unlock with a code on top,
+  filtered rows, desktop search semantics) and Unlock with a code on top,
   then the sidebar hierarchy: textbook families (`mb-fam-head`, caret +
   total) containing chapter collections (`mb-coll-head`), loose collections
   (a lone one lists its worksheets directly), classes (with the Leave row +

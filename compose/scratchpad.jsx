@@ -88,7 +88,7 @@ function ScratchpadPanel({ onClose, onLaunch, onPromote }) {
       <div className="scratch-inner">
         <div className="page-crumb-row">
           <button type="button" className="page-back" onClick={onClose} title="Back to practice" aria-label="Back to practice">‹</button>
-          <span className="page-crumb">Author · Scratchpad</span>
+          <span className="page-crumb">For instructors · Scratchpad</span>
         </div>
         <div className="scratch-head">
           <div className="pg-kicker">Scratchpad</div>
@@ -128,8 +128,8 @@ function ScratchpadPanel({ onClose, onLaunch, onPromote }) {
           <div className="scratch-actions">
             <button className="btn btn-primary" disabled={!trial || !treeSrc.trim() || (treeStatus && treeStatus.kind === 'err')} onClick={compose}>Compose ▶</button>
             <span style={{ flex: 1 }} />
-            {onPromote && <button className="btn-ghost" title="Open this scratchpad as a worksheet in the editor" onClick={() => onPromote(scratchJSON())}>✎ Promote to worksheet</button>}
-            <button className="btn-ghost" title="Download as a .compose.json worksheet" onClick={() => window.composeDownload('scratchpad.compose.json', scratchJSON(), 'application/json')}>⬇ .json</button>
+            {onPromote && <button className="btn-ghost" title="Open this scratchpad as a worksheet in the editor" onClick={() => onPromote(scratchJSON())}>{icoL('edit-3')}Promote to worksheet</button>}
+            <button className="btn-ghost" title="Download as a .compose.json worksheet" onClick={() => window.composeDownload('scratchpad.compose.json', scratchJSON(), 'application/json')}>{icoL('download')}.json</button>
           </div>
         </div>
       </div>

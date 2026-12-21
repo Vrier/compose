@@ -603,7 +603,7 @@ function ExercisesPanel({ groups, setGroups, trialSet, onTest, sections }) {
               <div className="fe-group-tools">
                 <button className="fe-gt-btn" disabled={i === 0} onClick={() => moveGroup(i, -1)} title="Move exercise up">↑</button>
                 <button className="fe-gt-btn" disabled={i === groups.length - 1} onClick={() => moveGroup(i, 1)} title="Move exercise down">↓</button>
-                <button className="fe-gt-btn" onClick={() => dupGroup(i)} title="Duplicate exercise">⧉</button>
+                <button className="fe-gt-btn" onClick={() => dupGroup(i)} title="Duplicate exercise" aria-label="Duplicate exercise">{ico('copy', 13)}</button>
                 <button className="fe-gt-btn fe-gt-del" onClick={() => delGroup(i)} title="Remove exercise">×</button>
               </div>
             </div>
@@ -641,13 +641,13 @@ function ExercisesPanel({ groups, setGroups, trialSet, onTest, sections }) {
                         onChange={e => updTree(i, k, { instructions: e.target.value })} spellCheck={false} />
                       <div className="fe-tree-actions">
                         {preview && preview.ok && <span className="fe-tree-ok" title="Auto-derives"><Notation ast={preview.term} /> : <TypeBadge type={preview.type} /></span>}
-                        {preview && !preview.ok && !preview.err && !noCompose && <span className="fe-tree-note" title="Won't auto-derive — student will reach the mismatch">⚠ mismatch</span>}
+                        {preview && !preview.ok && !preview.err && !noCompose && <span className="fe-tree-note" title="Won't auto-derive — student will reach the mismatch">{icoL('alert-triangle', 12)}mismatch</span>}
                         {noCompose && markedNc && <span className="fe-tree-nc" title="Does not compose under this worksheet's rules, as marked: the student sees a red X where composition stops">✕ does not compose</span>}
-                        {noCompose && !markedNc && <span className="fe-type-err" title="No rule, type shift or raising this worksheet allows composes this tree. Tick Does not compose if that is intended.">⚠ does not compose</span>}
-                        {noCompose === false && markedNc && <span className="fe-type-err" title="Marked as not composing, but a derivation this worksheet allows composes it.">⚠ composes</span>}
+                        {noCompose && !markedNc && <span className="fe-type-err" title="No rule, type shift or raising this worksheet allows composes this tree. Tick Does not compose if that is intended.">{icoL('alert-triangle', 12)}does not compose</span>}
+                        {noCompose === false && markedNc && <span className="fe-type-err" title="Marked as not composing, but a derivation this worksheet allows composes it.">{icoL('alert-triangle', 12)}composes</span>}
                         {preview && preview.err && <span className="fe-type-err" title="Tree parse error">⊘ parse error</span>}
-                        <button className="fe-test-btn" disabled={!item.tree.trim() || !trialSet} onClick={() => onTest(item.tree, trialSet)} title="Test in workspace">▶ Test</button>
-                        <button className="fe-gt-btn" onClick={() => dupTree(i, k)} title="Duplicate this derivation">⧉</button>
+                        <button className="fe-test-btn" disabled={!item.tree.trim() || !trialSet} onClick={() => onTest(item.tree, trialSet)} title="Test in workspace">{icoL('play', 12)}Test</button>
+                        <button className="fe-gt-btn" onClick={() => dupTree(i, k)} title="Duplicate this derivation" aria-label="Duplicate this derivation">{ico('copy', 13)}</button>
                         <button className="fe-del-btn" onClick={() => delTree(i, k)} title="Remove derivation">×</button>
                       </div>
                     </div>
@@ -670,7 +670,7 @@ function ExercisesPanel({ groups, setGroups, trialSet, onTest, sections }) {
                         <span>Does not compose</span>
                       </label>
                       <details className="fe-hints-det">
-                        <summary className="fe-hints-sum">💡 Hints{Array.isArray(item.hints) && item.hints.filter(Boolean).length ? ' (' + item.hints.filter(Boolean).length + ')' : ''}</summary>
+                        <summary className="fe-hints-sum">{icoL('lightbulb', 13)}Hints{Array.isArray(item.hints) && item.hints.filter(Boolean).length ? ' (' + item.hints.filter(Boolean).length + ')' : ''}</summary>
                         <textarea className="fe-hints-ta mono" rows={3} spellCheck={false}
                           placeholder={'One hint per line, revealed in order.\nThe final stage offers "Show answer" (hidden when the version is an assessment).'}
                           value={(item.hints || []).join('\n')}
@@ -679,11 +679,11 @@ function ExercisesPanel({ groups, setGroups, trialSet, onTest, sections }) {
                       {Array.isArray(item.targets) && item.targets.filter(Boolean).map((t, ti) => {
                         const str = String(t); const c = str.indexOf(':');
                         const ok = E.tryParse((c > -1 ? str.slice(c + 1) : str).trim()).ok;
-                        return ok ? null : <span key={'tgt' + ti} className="fe-type-err" title={'Target does not parse — the grader cannot check answers against it: ' + str}>⚠ target {ti + 1} unparseable</span>;
+                        return ok ? null : <span key={'tgt' + ti} className="fe-type-err" title={'Target does not parse — the grader cannot check answers against it: ' + str}>{icoL('alert-triangle', 12)}target {ti + 1} unparseable</span>;
                       })}
                       {sections && sections.length > 0 && (
                         <span className="fe-sec-field">
-                          <span className="lab">📝 §</span>
+                          <span className="lab">{icoL('file-text', 13)}§</span>
                           <select className="fe-sec-sel" value={item.section || ''} title="Link this exercise to a notes section"
                             onChange={e => updTree(i, k, { section: e.target.value })}>
                             <option value="">— none —</option>
@@ -882,29 +882,29 @@ function FileEditor({ onClose, onLaunch, onSaveToLibrary, onLoadIntoApp, onMinim
             <button className={'btn-ghost fe-save-lib-btn' + (savedFlash ? ' saved' : '')} onClick={saveToLibrary}
               disabled={!trialSet || groups.every(g => g.trees.every(t => !t.tree.trim()))}
               title="Save into My worksheets so you can name, group, reuse and export it">
-              {savedFlash ? '✓ Saved' : (editKey ? '↺ Update in library' : '⤓ Save to library')}
+              {savedFlash ? '✓ Saved' : (editKey ? <>{icoL('refresh-cw')}Update in library</> : <>{icoL('save')}Save to library</>)}
             </button>
             <button className="btn btn-primary fe-load-app-btn" onClick={loadIntoApp}
               disabled={!trialSet || groups.every(g => g.trees.every(t => !t.tree.trim()))}
-              title="Load this worksheet into the app as a selectable exercise and open it for testing">▶ Load into app</button>
-            <button className="btn-ghost" onClick={() => setShowReading(true)} title="Attach or edit notes (Markdown) and link sections to exercises">📝 Notes{reading.markdown && reading.markdown.trim() ? <span className="fe-reading-dot" /> : null}</button>
-            <button className="btn-ghost fe-import-btn" onClick={doImport}>⬆ Import</button>
-            <button className="btn-ghost fe-export-btn" onClick={doExport}>⬇ .json</button>
+              title="Load this worksheet into the app as a selectable exercise and open it for testing">{icoL('play')}Load into app</button>
+            <button className="btn-ghost" onClick={() => setShowReading(true)} title="Attach or edit notes (Markdown) and link sections to exercises">{icoL('file-text')}Notes{reading.markdown && reading.markdown.trim() ? <span className="fe-reading-dot" /> : null}</button>
+            <button className="btn-ghost fe-import-btn" onClick={doImport}>{icoL('upload')}Import</button>
+            <button className="btn-ghost fe-export-btn" onClick={doExport}>{icoL('download')}.json</button>
             {hosted && (
               <button className="btn-primary fe-export-btn" onClick={saveToServer} disabled={srvBusy}
                 title={'Save this worksheet into the hosted version "' + hosted.title + '" — students see the change immediately'}>
-                {srvBusy ? '⟳ Saving…' : '☁ Save to server'}
+                {srvBusy ? '⟳ Saving…' : <>{icoL('upload-cloud')}Save to server</>}
               </button>
             )}
             {canShare && onShare && (
               <button className="btn-primary fe-share-btn" disabled={shareBusy || (!hosted && groups.every(g => g.trees.every(t => !t.tree.trim())))}
                 onClick={() => onShare({ text: generateJSON(state), title })}
                 title={hosted ? 'Show this version\'s unlock code and QR to share with students' : 'Host this worksheet now and get its unlock code + QR — one click'}>
-                {shareBusy ? '⟳ …' : (hosted ? '⇗ Share · code + QR' : '⇗ Host & get code')}
+                {shareBusy ? '⟳ …' : <>{icoL('share')}{hosted ? 'Share · code + QR' : 'Host & get code'}</>}
               </button>
             )}
             {srvMsg && <span className={srvMsg.kind === 'ok' ? 'fe-srv-ok' : 'fe-srv-err'} onClick={() => setSrvMsg(null)}>{srvMsg.msg}</span>}
-            <button className="btn-ghost" onClick={() => { setState(emptyState()); setEditKey(null); }}>✕ Clear</button>
+            <button className="btn-ghost" onClick={() => { setState(emptyState()); setEditKey(null); }}>{icoL('trash-2')}Clear</button>
             <button className="icon-btn" onClick={minimize} aria-label="Minimise editor" title="Minimise — keep editing later from the floating tab">–</button>
             <button className="icon-btn" onClick={onClose} aria-label="Close">✕</button>
           </div>
@@ -931,7 +931,7 @@ function FileEditor({ onClose, onLaunch, onSaveToLibrary, onLoadIntoApp, onMinim
 
         {/* Footer */}
         <div className="fe-footer">
-          <span className="fe-footer-hint">Export to share; import to load. All exercises are live-previewed — ⚠ means a useful teaching mismatch, ✕ is a parse error.</span>
+          <span className="fe-footer-hint">Export to share; import to load. All exercises are live-previewed: {ico('alert-triangle', 12)} marks a useful teaching mismatch, ✕ a parse error.</span>
           <span style={{ flex: 1 }} />
           <button className="btn-ghost" onClick={onClose}>Close</button>
           <button className="btn btn-primary" disabled={!trialSet || groups.every(g => g.trees.every(t => !t.tree.trim()))}
@@ -981,7 +981,7 @@ function UserExerciseManager({ items, fileKey, custom, instructor, onOpen, onRen
     return (
       <div key={it.key} className="ue-row">
         <div className={'file-card fc-indent ue-item' + (active ? ' fc-active' : '')}>
-        <span className="fc-icon" style={{ cursor: 'pointer' }} onClick={() => onOpen(it.key)}>{active ? '📖' : '✎'}</span>
+        <span className="fc-icon" style={{ cursor: 'pointer' }} onClick={() => onOpen(it.key)}>{active ? ico('book-open', 15) : ico('edit-3', 15)}</span>
         <div style={{ flex: 1, minWidth: 0 }} onClick={() => { if (!isRen) onOpen(it.key); }}>
           {isRen
             ? <input className="ue-rename" autoFocus value={draft}
@@ -997,9 +997,9 @@ function UserExerciseManager({ items, fileKey, custom, instructor, onOpen, onRen
             {groupNames.map(g => <option key={g} value={g}>{g}</option>)}
             <option value="__new__">＋ New group…</option>
           </select>
-          <button className="ue-btn" title="Download .compose.json" onClick={() => exportJson(it)}>⬇</button>
-          <button className="ue-btn" title="Rename" onClick={() => { setRenaming(it.key); setDraft(it.title); }}>✎</button>
-          <button className="ue-btn" title="Edit in exercise editor" onClick={() => onEdit(it.key)}>✐</button>
+          <button className="ue-btn" title="Download .compose.json" aria-label="Download .compose.json" onClick={() => exportJson(it)}>{ico('download', 14)}</button>
+          <button className="ue-btn" title="Rename" aria-label="Rename" onClick={() => { setRenaming(it.key); setDraft(it.title); }}>{ico('edit-3', 14)}</button>
+          <button className="ue-btn" title="Edit in exercise editor" aria-label="Edit in exercise editor" onClick={() => onEdit(it.key)}>{ico('edit', 14)}</button>
           <button className="fc-remove" title="Delete" onClick={() => onDelete(it.key)}>✕</button>
         </div>}
         </div>
@@ -1010,7 +1010,7 @@ function UserExerciseManager({ items, fileKey, custom, instructor, onOpen, onRen
   return (
     <div className="fc-chapter ue-chapter">
       <div className="ue-head">
-        <span className="fc-ch-label">✎</span>My worksheets
+        <span className="fc-ch-label">{ico('edit-3', 14)}</span>My worksheets
         <span className="fc-ch-count">{items.length}</span>
         {instructor && <span className="ue-head-actions">
           <button className="ue-new-btn" title="Author a new worksheet" onClick={onNew}>+ New</button>
@@ -1025,7 +1025,7 @@ function UserExerciseManager({ items, fileKey, custom, instructor, onOpen, onRen
         const anyActive = list.some(it => !custom && it.key === fileKey);
         return (
           <details key={g} className="ue-group" open={anyActive || undefined}>
-            <summary className="ue-group-head"><span className="ue-folder">📁</span>{g}<span className="fc-ch-count">{list.length}</span></summary>
+            <summary className="ue-group-head"><span className="ue-folder">{ico('folder', 14)}</span>{g}<span className="fc-ch-count">{list.length}</span></summary>
             {list.map(renderItem)}
           </details>
         );
