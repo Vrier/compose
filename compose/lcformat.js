@@ -1203,6 +1203,13 @@
     const r = formula ? read(formula) : { ok: false, error: 'the meaning is missing' };
     return { label, sublabel: sub ? sub[1].toLowerCase() : '', formula, term: r.ok ? r.ast : null, err: r.ok ? null : r.error };
   }
+  // S116: how a student's answer at a node stands to the meaning wanted there.
+  // 'ok', 'reduce' (the meaning is right and a β-redex is left in the answer:
+  // carrying out the reduction is the exercise) or 'no'.
+  function judgeAnswer(answer, wanted) {
+    if (!E.equivACη(E.normalize(answer), wanted)) return 'no';
+    return E.isNormal(answer) ? 'ok' : 'reduce';
+  }
   // Does a derived meaning meet a target? true, false, or 'target-error' when
   // the target itself is of no use (it does not parse, or does not normalise).
   function meetsTarget(term, target) {
@@ -1862,7 +1869,7 @@
   // Universal module footer (W13f): mirror of engine.js.
   const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, applicable, candidateRules, inferType, expandList, refreshVars, SHIFTERS, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, applyQR, derivationToLaTeX,
     // the aps idiom (S86)
-    candidateRulesFor, slLeaf, slCategory, SL_CAT_NAME, SL_RULES, raisableSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, rootTypes, raiseIndex,
+    candidateRulesFor, slLeaf, slCategory, SL_CAT_NAME, SL_RULES, raisableSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
     // Lambda Calculator files (S91)
     isLC, parseIn, printIn, traceOf, treeIndexOf: indexOf, isVacuous, indexTypes, leafMeaning, candidateFC,
     readType, typeAlphaEqual, conversionStep, LBD_MESSAGE, compositionReach,

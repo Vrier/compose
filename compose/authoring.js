@@ -1034,6 +1034,13 @@
   // of the worksheet, which its instructor may have edited: the library's
   // worksheet of the same key is another one, and never stands in for it.
   const sheetsIn = (bundle) => ((bundle && (bundle.worksheets || bundle.exercises)) || []).filter((w) => w && w.key);
+  // S116: the editor's history with a worksheet's key in every step of that
+  // worksheet. An undo step without it would save the worksheet a second time.
+  // `doc` tells the worksheets in one history apart.
+  function keyed(history, doc, editKey) {
+    const put = (n) => (n.doc === doc ? { ...n, editKey } : n);
+    return { ...history, now: put(history.now), past: history.past.map(put), future: history.future.map(put) };
+  }
   function assignedRows(bundle) {
     return sheetsIn(bundle).map((w) => ({ key: w.key, title: w.title || w.key, text: typeof w.text === 'string' ? w.text : JSON.stringify(w.content) }));
   }
@@ -1056,6 +1063,6 @@
     openWorksheet, writeWorksheet, generateJSON, worksheetSet, placeIn, allowedOn, opsOf, idiomOf, hasBuiltInRules, hasContent, signature,
     meaningsOf, printMeaning, scopeName, writeTarget, checkTargets, routesMissing, routeIssues, checkBrackets, diagnoseTree, diagnoseRow, nearestWord, replaceWord,
     treeSpans, treePicture, treePlaces, pathAtCaret, chooseNode, joinNodes, renameNode, liftNode, dropNodes, labelsIn,
-    assignedRows, assignedBundle,
+    assignedRows, assignedBundle, keyed,
   };
 })();

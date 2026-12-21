@@ -251,7 +251,9 @@ read off the targets, or off the tree where nothing is targeted. Phrases (*the
 cats*, *wizard who drinks*) end in e or ⟨e,t⟩; a clause that still wants a closure
 shift is not done without it. Formulas are compared by `alphaEqual` and
 `alphaEqualAC` (engine.js), which match a variable with its binder in both terms
-(`sameVar`). `test/grading.mjs` (in `npm test`) finishes every library derivation
+(`sameVar`). `LCFormat.judgeAnswer`
+(S116) sends back an answer that is right and still has a β-redex in it.
+`test/grading.mjs` (in `npm test`) finishes every library derivation
 and compares the grader with a second one written there: run it after any change
 to either.
 

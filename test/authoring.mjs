@@ -332,5 +332,16 @@ ok(/not valid JSON/.test(A.openWorksheet('{"compose": 1,').error) && /set of wor
   ok(old.exercises === undefined && old.worksheets.length === 2 && old.title === 'Class', 'a bundle that lists its worksheets under exercises is written with worksheets');
 }
 
+/* ---- H. The key of a saved worksheet, and undo (S116) ----------------------- */
+{
+  const step = (doc, editKey, title) => ({ doc, editKey, state: { title } });
+  const h = { now: step('b', null, 'B2'), past: [step('a', 'ka', 'A'), step('b', null, 'B1')], future: [step('b', null, 'B3')], typing: null };
+  const k = A.keyed(h, 'b', 'kb');
+  ok(k.now.editKey === 'kb' && k.past[1].editKey === 'kb' && k.future[0].editKey === 'kb', 'every step of a saved worksheet has its key, so undo never saves a second copy');
+  ok(k.past[0].editKey === 'ka' && k.past[0] === h.past[0], 'a worksheet it replaced keeps its own');
+  ok(A.keyed(h, 'a', 'z').now.editKey === null && A.keyed(h, 'a', 'z').past[0].editKey === 'z', 'a save that ends after its worksheet was replaced gives the key to that worksheet');
+  ok(k.now.state.title === 'B2' && h.now.editKey === null, 'and nothing else changes');
+}
+
 if (fails.length) { console.error('✗ authoring suite: ' + fails.length + ' of ' + n + ' checks failed\n    - ' + fails.join('\n    - ')); process.exit(1); }
 console.log('✓ authoring suite OK — ' + n + ' checks (' + library.length + ' worksheets round-trip, ' + looked + ' library trees read, ' + nTargets + ' targets against ' + nMeanings + ' meanings found, ' + drawn + ' trees drawn and edited, the messages and their repairs)');

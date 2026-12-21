@@ -205,6 +205,7 @@ button, input, select, textarea { font-family: inherit; font-weight: inherit; }
   border-radius: 8px; cursor: pointer; color: var(--ink-soft);
   font-size: 14px; transition: background .12s; position: relative;
 }
+.nav-item { width: 100%; border: 0; background: transparent; font-family: inherit; text-align: left; }
 .nav-item:hover { background: var(--panel-2); }
 .file-btn-kicker { color: var(--ink-soft); font-weight: 500; }
 .file-btn-caret { opacity: .55; font-size: 10px; }
@@ -1924,7 +1925,9 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 
 /* The practice header now carries the gloss; hide the stage's duplicate title
    on desktop only (mobile keeps its own layout untouched in N1). */
-.app:not(.is-mobile) .col-center .prob-title { display: none; }
+.app:not(.is-mobile):not(.is-tablet) .col-center .prob-title { display: none; }
+/* S116: the tablet has no practice header, so the sentence stands over the tree */
+.app.is-tablet .prob-title { font-size: 20px; line-height: 1.25; margin-top: 0; flex: 1 1 260px; }
 
 /* ---- focus (S13.5 parity) ------------------------------------------------------ */
 .sb-row:focus-visible, .sb-sec-head:focus-visible, .sb-coll-head:focus-visible,

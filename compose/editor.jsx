@@ -782,7 +782,7 @@ function ExercisesPanel({ groups, setGroups, trialSet, allow, lex, onTest, onFix
 // changes saved nowhere else is put aside when something replaces it.
 const FE_DRAFT = 'lc2-fe-state', FE_SAVED = 'lc2-fe-saved', FE_ASIDE = 'lc2-fe-aside';
 const FE_UNDO_MAX = 100;
-let feHistory = null;       // { past, future, editKey } of the draft in FE_DRAFT
+let feHistory = null;       // { past, future, doc } of the draft in FE_DRAFT
 const draftName = (state) => (state.title || '').trim() || 'Untitled worksheet';
 const isUnsaved = (state) => Authoring.hasContent(state) && Authoring.signature(state) !== load(FE_SAVED, null);
 
@@ -793,10 +793,10 @@ function useDraft({ initialText, initialKey, fresh }) {
     if (opened && opened.state || fresh) {
       const state = fresh ? emptyState() : opened.state;
       const aside = kept && isUnsaved(kept) && Authoring.signature(kept) !== Authoring.signature(state) ? kept : null;
-      return { now: { state, editKey: initialKey || null }, past: [], future: [], opened: true, aside };
+      return { now: { state, editKey: initialKey || null, doc: genId() }, past: [], future: [], opened: true, aside };
     }
     const h = feHistory || { past: [], future: [] };
-    return { now: { state: kept || emptyState(), editKey: opened ? null : initialKey || null }, past: h.past, future: h.future, error: opened && opened.error };
+    return { now: { state: kept || emptyState(), editKey: opened ? null : initialKey || null, doc: h.doc || genId() }, past: h.past, future: h.future, error: opened && opened.error };
   });
   const [h, setH] = useState(first);
   const [aside, setAsideRaw] = useState(() => first.aside || load(FE_ASIDE, null));
@@ -804,7 +804,7 @@ function useDraft({ initialText, initialKey, fresh }) {
   const [notice, setNotice] = useState(() => (first.aside ? { kind: 'aside', name: draftName(first.aside) } : first.error ? { kind: 'text', msg: first.error } : null));
   const markSaved = (state) => save(FE_SAVED, Authoring.signature(state));
   useEffect(() => { if (first.opened) markSaved(first.now.state); if (first.aside) save(FE_ASIDE, first.aside); }, []);
-  useEffect(() => { save(FE_DRAFT, h.now.state); feHistory = { past: h.past, future: h.future }; }, [h]);
+  useEffect(() => { save(FE_DRAFT, h.now.state); feHistory = { past: h.past, future: h.future, doc: h.now.doc }; }, [h]);
 
   // One step per action; a run of typing in one field is one step.
   function change(fn) {
@@ -821,7 +821,8 @@ function useDraft({ initialText, initialKey, fresh }) {
     if (notice && notice.undo) setNotice(null);          // its Undo would undo this edit instead
     change((n) => ({ ...n, state: typeof v === 'function' ? v(n.state) : v }));
   };
-  const setEditKey = (editKey) => setH((x) => ({ ...x, now: { ...x.now, editKey } }));
+  // The key the worksheet was saved under
+  const setEditKey = (editKey, doc = h.now.doc) => setH((x) => Authoring.keyed(x, doc, editKey));
   const undo = () => setH((x) => (x.past.length ? { now: x.past[x.past.length - 1], past: x.past.slice(0, -1), future: [x.now].concat(x.future) } : x));
   const redo = () => setH((x) => (x.future.length ? { now: x.future[0], past: x.past.concat([x.now]), future: x.future.slice(1) } : x));
   // Put another worksheet in the editor: one undo step, and the draft it
@@ -829,14 +830,14 @@ function useDraft({ initialText, initialKey, fresh }) {
   function replace(state, msg) {
     const old = h.now.state, keep = isUnsaved(old);
     if (keep) setAside(old);
-    change(() => ({ state, editKey: null }));
+    change(() => ({ state, editKey: null, doc: genId() }));
     markSaved(state);
     setNotice(msg ? { kind: 'text', msg, undo: Authoring.hasContent(old) } : Authoring.hasContent(old) ? { kind: 'replaced', name: draftName(old), undo: true } : null);
   }
   function backToAside() {
     if (!aside) return;
     const old = h.now.state, st = aside;
-    change(() => ({ state: st, editKey: null }));
+    change(() => ({ state: st, editKey: null, doc: genId() }));
     setAside(isUnsaved(old) ? old : null);
     save(FE_SAVED, null);
     setNotice(null);
@@ -963,6 +964,11 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
     draft.markSaved(state);
     const key = onLoadIntoApp({ title: t, text, editKey });
     if (key) setEditKey(key); else save(FE_SAVED, null);
+  }
+  // Host & get code gives the worksheet its key in the new version (S116)
+  async function share() {
+    const key = await onShare({ text: generateJSON(state), title, editKey });
+    if (key) { setEditKey(key); draft.markSaved(state); }
   }
   // the draft put aside is a local one, whatever the editor was opened on
   function goBack() { draft.backToAside(); if (hosted && onLeaveHosted) onLeaveHosted(); }
@@ -1111,7 +1117,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
             )}
             {canShare && onShare && (
               <button className="btn-primary fe-share-btn" disabled={shareBusy || (!hosted && noTrees)}
-                onClick={() => onShare({ text: generateJSON(state), title })}
+                onClick={share}
                 title={hosted ? 'Show this version\'s unlock code and QR to share with students' : 'Host this worksheet now and get its unlock code + QR — one click'}>
                 {shareBusy ? '⟳ …' : <>{icoL('share')}{hosted ? 'Share · code + QR' : 'Host & get code'}</>}
               </button>

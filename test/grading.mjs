@@ -11,6 +11,9 @@
         every step of the library: the answer with its binders renamed has to
         pass, and with one variable put under another binder it has to pass
         exactly when the second opinion says so.
+     C. REDUCED — LCFormat.judgeAnswer accepts every step's answer as the app
+        prints it, and sends the formula the step starts from back to be
+        reduced wherever there is something to reduce (S116).
 
    No external dependencies.
    =========================================================================== */
@@ -72,7 +75,7 @@ function slips(term) {
 }
 
 /* ---- the library ----------------------------------------------------------- */
-let finished = 0, phrases = 0, steps = 0, tried = 0;
+let finished = 0, phrases = 0, steps = 0, tried = 0, unreduced = 0;
 for (const f of fs.readdirSync(EX).filter((x) => x.endsWith('.compose.json')).sort()) {
   const set = F.parseFile(fs.readFileSync(path.join(EX, f), 'utf8'), f);
   if (set.idiom) continue;
@@ -92,11 +95,17 @@ for (const f of fs.readdirSync(EX).filter((x) => x.endsWith('.compose.json')).so
       if (!m || !m.term || !m.raw) continue;
       const answer = E.normalize(m.raw), other = renamed(answer);
       steps++;
+      const typed = E.tryParse(E.toStr(answer), set.notation);
+      ok(F.judgeAnswer(answer, m.term) === 'ok' && typed.ok && F.judgeAnswer(typed.ast, m.term) === 'ok', name + ': the reduced answer is refused', E.toStr(answer));
+      const reducible = !E.isNormal(m.raw);
+      ok(F.judgeAnswer(m.raw, m.term) === (reducible ? 'reduce' : 'ok'), name + ': the unreduced answer is accepted', E.toStr(m.raw));
+      if (reducible) unreduced++;
       ok(E.equivACη(other, answer) && E.equivACη(answer, other), name + ': renaming the binders is refused', E.toStr(other));
       for (const s of slips(other)) { tried++; const want = same(s, answer); ok(E.equivACη(s, answer) === want && E.equivACη(answer, s) === want, name + (want ? ': refused' : ': accepted wrongly'), E.toStr(s) + '  for  ' + E.toStr(answer)); }
     }
   }
 }
+ok(unreduced > 500, 'the library has steps to reduce', unreduced);
 ok(phrases >= 35, 'the library has its phrases', phrases);
 
 /* ---- chosen cases ---------------------------------------------------------- */
@@ -113,5 +122,9 @@ ok(!eq('Lx.fear(x, Iy.orc(x))', 'Lx.fear(x, Ix.orc(x))') && eq('Lx.fear(x, Iy.or
 ok(!eq('Ax[elf(x) -> Ex[hobbit(x) & love(x,x)]]', 'Ax[elf(x) -> Ey[hobbit(y) & love(x,y)]]'), 'a captured variable is another formula');
 ok(!eq('Lx.f(x,y)', 'Ly.f(y,y)') && !eq('Lx.f(x,y)', 'Lx.f(x,z)') && eq('Lx.f(x,y)', 'Lz.f(z,y)'), 'a free variable is itself and no other');
 
+const judge = (a, b) => F.judgeAnswer(E.tryParse(a).ast, E.tryParse(b).ast);
+ok(judge('(Lx.run(x))(f)', 'run(f)') === 'reduce' && judge('run(f)', 'run(f)') === 'ok' && judge('(Lx.run(x))(g)', 'run(f)') === 'no', 'an unreduced answer is told apart from a wrong one');
+ok(judge('Lx.[(Ly.cat(y))(x) & grey(x)]', 'Lx.[cat(x) & grey(x)]') === 'reduce' && judge('Lz.[grey(z) & cat(z)]', 'Lx.[cat(x) & grey(x)]') === 'ok' && judge('cat', 'Lx.cat(x)') === 'ok', 'a redex inside the answer counts, and a predicate by its name is reduced');
+
 if (fails.length) { console.error('✗ grading suite: ' + fails.length + ' of ' + n + ' checks failed\n    - ' + fails.slice(0, 25).join('\n    - ')); process.exit(1); }
-console.log('✓ grading suite OK — ' + n + ' checks (' + finished + ' library derivations can be finished, ' + phrases + ' of them phrases; ' + steps + ' answers with their binders renamed, ' + tried + ' with a variable misplaced)');
+console.log('✓ grading suite OK — ' + n + ' checks (' + finished + ' library derivations can be finished, ' + phrases + ' of them phrases; ' + steps + ' answers with their binders renamed, ' + tried + ' with a variable misplaced, ' + unreduced + ' left unreduced)');

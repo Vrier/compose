@@ -1825,18 +1825,19 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const target = chosen.result;
     const parsed = parseHere(val);
     if (!parsed.ok) { setFb({ kind: 'bad', msg: 'Could not read that expression — check brackets and operators.' }); return; }
-    const stuNorm = E.normalize(parsed.ast);
-    if (E.equivACη(stuNorm, target.term)) {
+    const judged = window.LCFormat.judgeAnswer(parsed.ast, target.term);
+    if (judged === 'ok') {
       // Preserve the student's own variable choices / bare-predicate form
-      const studentTerm = E.isNormal(parsed.ast) ? parsed.ast : stuNorm;
-      const resolved = { term: studentTerm, type: target.type, rule: chosen.rule.abbr };
+      const resolved = { term: parsed.ast, type: target.type, rule: chosen.rule.abbr };
       resolveNode(node.id, resolved);
       setSelected(null); setChosen(null); setVal('');
       setFb({ kind: 'good', msg: 'Correct — node resolved by ' + chosen.rule.name + '.' });
+    } else if (judged === 'reduce') {
+      setFb({ kind: 'bad', msg: 'The meaning is right, but a function is still applied to its argument. Put the argument in for the variable (β-reduction) and write the result.' });
     } else if (chosen.isPA) {
       setFb({ kind: 'bad', msg: 'Not quite. Form λx₀' + chosen.idx + '.[inner meaning], abstracting over the trace variable x₀' + chosen.idx + '.' });
     } else if (!E.isNormal(parsed.ast)) {
-      setFb({ kind: 'bad', msg: 'Keep going — that still contains a β-redex. Reduce it fully.' });
+      setFb({ kind: 'bad', msg: 'Not equivalent yet, and a function is still applied to its argument. Check which variable the argument replaces, and reduce it fully.' });
     } else if (chosen.isPM) {
       setFb({ kind: 'bad', msg: 'Not quite. Predicate Modification gives λx.[ A(x) ∧ B(x) ] — conjoin the two sisters under one variable.' });
     } else {

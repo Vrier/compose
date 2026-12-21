@@ -1882,13 +1882,16 @@ function App() {
   // but hasn't hosted yet. Creates a version from the current worksheet bundle
   // (same versions-create path as My versions), sets the hosted context so a
   // later ☁ Save keeps working, and opens the Share dialog straight on the
-  // new code + QR. `text` is the worksheet's generated .compose.json.
-  async function hostAndShare({ text, title }) {
+  // new code + QR. `text` is the worksheet's generated .compose.json. Returns
+  // the key the worksheet has in the version, which the editor keeps so that a
+  // later save finds it (S116).
+  async function hostAndShare({ text, title, editKey }) {
     if (tier !== 'instructor' || !auth || !auth.token) return;
     let obj = null;
     try { obj = JSON.parse(text); } catch (e) { window.alert('This worksheet is not ready to host yet — finish it and try again.'); return; }
     const wsTitle = (obj && obj.title) || title || 'My worksheet';
-    const key = window.composeSlug(wsTitle) + '-' + Math.random().toString(36).slice(2, 6);
+    const key = editKey || window.composeSlug(wsTitle) + '-' + Math.random().toString(36).slice(2, 6);
+    let done = null;
     const bundle = { compose_bundle: 1, title: wsTitle, chapters: [], worksheets: [{ key, title: wsTitle, content: obj }] };
     setShareBusy(true);
     try {
@@ -1900,9 +1903,11 @@ function App() {
       if (!r.ok || !v || !v.id) throw new Error((v && (v.message || v.error)) || ('request failed (' + r.status + ')'));
       setHosted({ versionId: v.id, slug: v.slug, mode: v.mode || 'practice', title: v.title });
       setShareVersion(v);
+      done = key;
       refreshOwnVersions(); // S58: the fresh version appears under My versions
     } catch (e) { window.alert('Host & get code failed: ' + (e.message || 'unknown error')); }
     setShareBusy(false);
+    return done;
   }
 
   // S43: curated unlocks — write-through to the shared localStorage list so
@@ -2319,11 +2324,13 @@ function App() {
               const k = keyOf(g, p);
               const active = gi === sel.gi && pi === sel.pi;
               return (
-                <div key={p.id} className={'nav-item'+(active?' active':'')+(progress[k]?' done':'')+(progress[k] && noComposeKeys[k]?' nc':'')}
+                <button type="button" key={p.id} className={'nav-item'+(active?' active':'')+(progress[k]?' done':'')+(progress[k] && noComposeKeys[k]?' nc':'')}
+                  aria-current={active ? 'true' : undefined}
                   onClick={() => pick(gi, pi)}>
-                  <span className="nav-check">{progress[k] && noComposeKeys[k] ? '✕' : '✓'}</span>
+                  <span className="nav-check" aria-hidden="true">{progress[k] && noComposeKeys[k] ? '✕' : '✓'}</span>
                   <span className="ex-text"><span className="gloss lx">{navLabel(g, p)}</span>{readingTally(p, k, active)}</span>
-                </div>
+                  {progress[k] && <span className="sr-only">{noComposeKeys[k] ? ', does not compose, done' : ', solved'}</span>}
+                </button>
               );
             })}
           </div>
@@ -3275,7 +3282,7 @@ function App() {
       <ExerciseEditor key={editorSeq} asPage={asPage} onClose={() => { closeEditorSurface(); setEditorInit(null); setEditorMin(null); setHosted(null); }}
         hosted={hosted} onLeaveHosted={() => setHosted(null)} hostedToken={auth && auth.token}
         canShare={tier === 'instructor' && !!auth} shareBusy={shareBusy}
-        onShare={({ text, title }) => { if (hosted && hosted.versionId) shareVersionById(hosted.versionId); else hostAndShare({ text, title }); }}
+        onShare={(w) => { if (hosted && hosted.versionId) { shareVersionById(hosted.versionId); return null; } return hostAndShare(w); }}
         initialText={editorInit && editorInit.text} initialKey={editorInit && editorInit.key} fresh={!!(editorInit && editorInit.fresh)}
         onSaveToLibrary={({ title, text, editKey }) => saveUserExercise({ title, text, editKey })}
         onMinimize={({ title, editKey }) => { setEditorMin({ title: (title || '').trim() || 'Untitled exercise', key: editKey || null }); setEditorInit({ text: null, key: editKey || null }); closeEditorSurface(); }}

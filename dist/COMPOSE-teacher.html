@@ -219,6 +219,7 @@ button, input, select, textarea { font-family: inherit; font-weight: inherit; }
   border-radius: 8px; cursor: pointer; color: var(--ink-soft);
   font-size: 14px; transition: background .12s; position: relative;
 }
+.nav-item { width: 100%; border: 0; background: transparent; font-family: inherit; text-align: left; }
 .nav-item:hover { background: var(--panel-2); }
 .file-btn-kicker { color: var(--ink-soft); font-weight: 500; }
 .file-btn-caret { opacity: .55; font-size: 10px; }
@@ -1938,7 +1939,9 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 
 /* The practice header now carries the gloss; hide the stage's duplicate title
    on desktop only (mobile keeps its own layout untouched in N1). */
-.app:not(.is-mobile) .col-center .prob-title { display: none; }
+.app:not(.is-mobile):not(.is-tablet) .col-center .prob-title { display: none; }
+/* S116: the tablet has no practice header, so the sentence stands over the tree */
+.app.is-tablet .prob-title { font-size: 20px; line-height: 1.25; margin-top: 0; flex: 1 1 260px; }
 
 /* ---- focus (S13.5 parity) ------------------------------------------------------ */
 .sb-row:focus-visible, .sb-sec-head:focus-visible, .sb-coll-head:focus-visible,
@@ -7583,6 +7586,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     const r = formula ? read(formula) : { ok: false, error: 'the meaning is missing' };
     return { label, sublabel: sub ? sub[1].toLowerCase() : '', formula, term: r.ok ? r.ast : null, err: r.ok ? null : r.error };
   }
+  // S116: how a student's answer at a node stands to the meaning wanted there.
+  // 'ok', 'reduce' (the meaning is right and a β-redex is left in the answer:
+  // carrying out the reduction is the exercise) or 'no'.
+  function judgeAnswer(answer, wanted) {
+    if (!E.equivACη(E.normalize(answer), wanted)) return 'no';
+    return E.isNormal(answer) ? 'ok' : 'reduce';
+  }
   // Does a derived meaning meet a target? true, false, or 'target-error' when
   // the target itself is of no use (it does not parse, or does not normalise).
   function meetsTarget(term, target) {
@@ -8242,7 +8252,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   // Universal module footer (W13f): mirror of engine.js.
   const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, applicable, candidateRules, inferType, expandList, refreshVars, SHIFTERS, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, applyQR, derivationToLaTeX,
     // the aps idiom (S86)
-    candidateRulesFor, slLeaf, slCategory, SL_CAT_NAME, SL_RULES, raisableSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, rootTypes, raiseIndex,
+    candidateRulesFor, slLeaf, slCategory, SL_CAT_NAME, SL_RULES, raisableSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
     // Lambda Calculator files (S91)
     isLC, parseIn, printIn, traceOf, treeIndexOf: indexOf, isVacuous, indexTypes, leafMeaning, candidateFC,
     readType, typeAlphaEqual, conversionStep, LBD_MESSAGE, compositionReach,
@@ -10265,6 +10275,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   // of the worksheet, which its instructor may have edited: the library's
   // worksheet of the same key is another one, and never stands in for it.
   const sheetsIn = (bundle) => ((bundle && (bundle.worksheets || bundle.exercises)) || []).filter((w) => w && w.key);
+  // S116: the editor's history with a worksheet's key in every step of that
+  // worksheet. An undo step without it would save the worksheet a second time.
+  // `doc` tells the worksheets in one history apart.
+  function keyed(history, doc, editKey) {
+    const put = (n) => (n.doc === doc ? { ...n, editKey } : n);
+    return { ...history, now: put(history.now), past: history.past.map(put), future: history.future.map(put) };
+  }
   function assignedRows(bundle) {
     return sheetsIn(bundle).map((w) => ({ key: w.key, title: w.title || w.key, text: typeof w.text === 'string' ? w.text : JSON.stringify(w.content) }));
   }
@@ -10287,7 +10304,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     openWorksheet, writeWorksheet, generateJSON, worksheetSet, placeIn, allowedOn, opsOf, idiomOf, hasBuiltInRules, hasContent, signature,
     meaningsOf, printMeaning, scopeName, writeTarget, checkTargets, routesMissing, routeIssues, checkBrackets, diagnoseTree, diagnoseRow, nearestWord, replaceWord,
     treeSpans, treePicture, treePlaces, pathAtCaret, chooseNode, joinNodes, renameNode, liftNode, dropNodes, labelsIn,
-    assignedRows, assignedBundle,
+    assignedRows, assignedBundle, keyed,
   };
 })();
 
@@ -13420,19 +13437,20 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       setFb({ kind: "bad", msg: "Could not read that expression \u2014 check brackets and operators." });
       return;
     }
-    const stuNorm = E.normalize(parsed.ast);
-    if (E.equivAC\u03B7(stuNorm, target.term)) {
-      const studentTerm = E.isNormal(parsed.ast) ? parsed.ast : stuNorm;
-      const resolved = { term: studentTerm, type: target.type, rule: chosen.rule.abbr };
+    const judged = window.LCFormat.judgeAnswer(parsed.ast, target.term);
+    if (judged === "ok") {
+      const resolved = { term: parsed.ast, type: target.type, rule: chosen.rule.abbr };
       resolveNode(node.id, resolved);
       setSelected(null);
       setChosen(null);
       setVal("");
       setFb({ kind: "good", msg: "Correct \u2014 node resolved by " + chosen.rule.name + "." });
+    } else if (judged === "reduce") {
+      setFb({ kind: "bad", msg: "The meaning is right, but a function is still applied to its argument. Put the argument in for the variable (\u03B2-reduction) and write the result." });
     } else if (chosen.isPA) {
       setFb({ kind: "bad", msg: "Not quite. Form \u03BBx\u2080" + chosen.idx + ".[inner meaning], abstracting over the trace variable x\u2080" + chosen.idx + "." });
     } else if (!E.isNormal(parsed.ast)) {
-      setFb({ kind: "bad", msg: "Keep going \u2014 that still contains a \u03B2-redex. Reduce it fully." });
+      setFb({ kind: "bad", msg: "Not equivalent yet, and a function is still applied to its argument. Check which variable the argument replaces, and reduce it fully." });
     } else if (chosen.isPM) {
       setFb({ kind: "bad", msg: "Not quite. Predicate Modification gives \u03BBx.[ A(x) \u2227 B(x) ] \u2014 conjoin the two sisters under one variable." });
     } else {
@@ -14969,10 +14987,10 @@ function useDraft({ initialText, initialKey, fresh }) {
     if (opened && opened.state || fresh) {
       const state = fresh ? emptyState() : opened.state;
       const aside2 = kept && isUnsaved(kept) && Authoring.signature(kept) !== Authoring.signature(state) ? kept : null;
-      return { now: { state, editKey: initialKey || null }, past: [], future: [], opened: true, aside: aside2 };
+      return { now: { state, editKey: initialKey || null, doc: genId() }, past: [], future: [], opened: true, aside: aside2 };
     }
     const h2 = feHistory || { past: [], future: [] };
-    return { now: { state: kept || emptyState(), editKey: opened ? null : initialKey || null }, past: h2.past, future: h2.future, error: opened && opened.error };
+    return { now: { state: kept || emptyState(), editKey: opened ? null : initialKey || null, doc: h2.doc || genId() }, past: h2.past, future: h2.future, error: opened && opened.error };
   });
   const [h, setH] = useState(first);
   const [aside, setAsideRaw] = useState(() => first.aside || load(FE_ASIDE, null));
@@ -14988,7 +15006,7 @@ function useDraft({ initialText, initialKey, fresh }) {
   }, []);
   useEffect(() => {
     save(FE_DRAFT, h.now.state);
-    feHistory = { past: h.past, future: h.future };
+    feHistory = { past: h.past, future: h.future, doc: h.now.doc };
   }, [h]);
   function change(fn) {
     const el = document.activeElement, t = Date.now();
@@ -15004,20 +15022,20 @@ function useDraft({ initialText, initialKey, fresh }) {
     if (notice && notice.undo) setNotice(null);
     change((n) => ({ ...n, state: typeof v === "function" ? v(n.state) : v }));
   };
-  const setEditKey = (editKey) => setH((x) => ({ ...x, now: { ...x.now, editKey } }));
+  const setEditKey = (editKey, doc = h.now.doc) => setH((x) => Authoring.keyed(x, doc, editKey));
   const undo = () => setH((x) => x.past.length ? { now: x.past[x.past.length - 1], past: x.past.slice(0, -1), future: [x.now].concat(x.future) } : x);
   const redo = () => setH((x) => x.future.length ? { now: x.future[0], past: x.past.concat([x.now]), future: x.future.slice(1) } : x);
   function replace(state, msg) {
     const old = h.now.state, keep = isUnsaved(old);
     if (keep) setAside(old);
-    change(() => ({ state, editKey: null }));
+    change(() => ({ state, editKey: null, doc: genId() }));
     markSaved(state);
     setNotice(msg ? { kind: "text", msg, undo: Authoring.hasContent(old) } : Authoring.hasContent(old) ? { kind: "replaced", name: draftName(old), undo: true } : null);
   }
   function backToAside() {
     if (!aside) return;
     const old = h.now.state, st = aside;
-    change(() => ({ state: st, editKey: null }));
+    change(() => ({ state: st, editKey: null, doc: genId() }));
     setAside(isUnsaved(old) ? old : null);
     save(FE_SAVED, null);
     setNotice(null);
@@ -15161,6 +15179,13 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
     const key = onLoadIntoApp({ title: t, text, editKey });
     if (key) setEditKey(key);
     else save(FE_SAVED, null);
+  }
+  async function share() {
+    const key = await onShare({ text: generateJSON(state), title, editKey });
+    if (key) {
+      setEditKey(key);
+      draft.markSaved(state);
+    }
   }
   function goBack() {
     draft.backToAside();
@@ -15314,7 +15339,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
     {
       className: "btn-primary fe-share-btn",
       disabled: shareBusy || !hosted && noTrees,
-      onClick: () => onShare({ text: generateJSON(state), title }),
+      onClick: share,
       title: hosted ? "Show this version's unlock code and QR to share with students" : "Host this worksheet now and get its unlock code + QR \u2014 one click"
     },
     shareBusy ? "\u27F3 \u2026" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("share"), hosted ? "Share \xB7 code + QR" : "Host & get code")
@@ -19103,7 +19128,7 @@ function App() {
     }
     setShareBusy(false);
   }
-  async function hostAndShare({ text, title }) {
+  async function hostAndShare({ text, title, editKey }) {
     if (tier !== "instructor" || !auth || !auth.token) return;
     let obj = null;
     try {
@@ -19113,7 +19138,8 @@ function App() {
       return;
     }
     const wsTitle = obj && obj.title || title || "My worksheet";
-    const key = window.composeSlug(wsTitle) + "-" + Math.random().toString(36).slice(2, 6);
+    const key = editKey || window.composeSlug(wsTitle) + "-" + Math.random().toString(36).slice(2, 6);
+    let done = null;
     const bundle = { compose_bundle: 1, title: wsTitle, chapters: [], worksheets: [{ key, title: wsTitle, content: obj }] };
     setShareBusy(true);
     try {
@@ -19126,11 +19152,13 @@ function App() {
       if (!r.ok || !v || !v.id) throw new Error(v && (v.message || v.error) || "request failed (" + r.status + ")");
       setHosted({ versionId: v.id, slug: v.slug, mode: v.mode || "practice", title: v.title });
       setShareVersion(v);
+      done = key;
       refreshOwnVersions();
     } catch (e) {
       window.alert("Host & get code failed: " + (e.message || "unknown error"));
     }
     setShareBusy(false);
+    return done;
   }
   function addUnlocked(key) {
     const cur = composeReadUnlocked();
@@ -19561,14 +19589,17 @@ function App() {
       const k = keyOf(g, p);
       const active = gi === sel.gi && pi === sel.pi;
       return /* @__PURE__ */ React.createElement(
-        "div",
+        "button",
         {
+          type: "button",
           key: p.id,
           className: "nav-item" + (active ? " active" : "") + (progress[k] ? " done" : "") + (progress[k] && noComposeKeys[k] ? " nc" : ""),
+          "aria-current": active ? "true" : void 0,
           onClick: () => pick(gi, pi)
         },
-        /* @__PURE__ */ React.createElement("span", { className: "nav-check" }, progress[k] && noComposeKeys[k] ? "\u2715" : "\u2713"),
-        /* @__PURE__ */ React.createElement("span", { className: "ex-text" }, /* @__PURE__ */ React.createElement("span", { className: "gloss lx" }, navLabel(g, p)), readingTally(p, k, active))
+        /* @__PURE__ */ React.createElement("span", { className: "nav-check", "aria-hidden": "true" }, progress[k] && noComposeKeys[k] ? "\u2715" : "\u2713"),
+        /* @__PURE__ */ React.createElement("span", { className: "ex-text" }, /* @__PURE__ */ React.createElement("span", { className: "gloss lx" }, navLabel(g, p)), readingTally(p, k, active)),
+        progress[k] && /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, noComposeKeys[k] ? ", does not compose, done" : ", solved")
       );
     }))), /* @__PURE__ */ React.createElement("div", { style: { height: 8 } }));
   }
@@ -20402,9 +20433,12 @@ function App() {
         hostedToken: auth && auth.token,
         canShare: tier === "instructor" && !!auth,
         shareBusy,
-        onShare: ({ text, title }) => {
-          if (hosted && hosted.versionId) shareVersionById(hosted.versionId);
-          else hostAndShare({ text, title });
+        onShare: (w) => {
+          if (hosted && hosted.versionId) {
+            shareVersionById(hosted.versionId);
+            return null;
+          }
+          return hostAndShare(w);
         },
         initialText: editorInit && editorInit.text,
         initialKey: editorInit && editorInit.key,
