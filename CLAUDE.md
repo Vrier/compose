@@ -315,9 +315,17 @@ editor's model; `editor.jsx` is its views.
   shifts any node up to twice, where the worksheet allows it, with terms where
   `compositionReach` keeps types. The editor offers these as targets, and
   `checkTargets` reports a target none of them meets. `test/authoring.mjs` runs
-  it on the library: every target is reached but those in its `KNOWN` list.
+  it on the library: every target is reached (`KNOWN` is empty since S112).
 - A target is read and compared in one place, `LCFormat.readTarget` and
   `meetsTarget`, by the workspace, the editor and the server's validator.
+- The tree is drawn under its text (S112: `TreeDrawing` in `editor.jsx`). The
+  text stays the only copy: `treeSpans` reads it as `parseTree` does and keeps
+  where each node stands, an edit (`joinNodes`, `renameNode`, `liftNode`,
+  `dropNodes`) replaces those characters and no others, and the drawing is read
+  back from the result. `treePicture` gives each node its type and state from
+  `compositionReach`, `treePlaces` its position. Half-typed text is a list of
+  pieces, never an error. `test/authoring.mjs` compares `treeSpans` with
+  `parseTree` and runs every edit on every library tree; keep the two in step.
 - `useDraft` holds the draft, its undo steps and the one draft put aside
   (`lc2-fe-state`, `lc2-fe-saved`, `lc2-fe-aside`). Anything that replaces the
   draft goes through `replace`, or through `openInEditor` in `app.jsx`, which

@@ -229,7 +229,23 @@ key under the student’s field.</p>
 <code>[.S [.DP Frodo ] [.VP runs ] ]</code>, whose leaves are lexicon words.
 Optional fields per derivation: a display sentence, one or more
 <b>targets</b>, a teacher-only note, and hints (one per line, revealed in
-order). The tree is checked as you type, under the rules ticked on the left.
+order).</p>
+<p>The tree is drawn under its text as you type, with the type of each node.
+The drawing changes the text too. Select a node to rename it, to put a node
+over it, or to take it away; <b>Remove only this node</b> leaves its daughters
+in its place. To join words or phrases that stand next to each other, select
+one and then its neighbour, and choose the label to join them under, so a tree
+can be started by typing the words of the sentence. Where a node has just two
+daughters, hold Shift to select both. A red dashed node is one where
+composition stops, or a word whose entry is missing. An orange border marks the
+node that needs a phrase raised or a type shifted, and its type is the one it
+then has. The node the cursor is in is ringed. With the keyboard, the arrow
+keys move through the drawing, Enter selects, Delete deletes and Escape lets
+go. Undo takes back an edit made either way, and <b>Draw the trees</b>, over
+the exercises, switches the drawings off.</p>
+<figure class="guide-fig"><img src="/guide/editor-drawing.jpg" alt="A tree drawn under its text, with a node selected and the bar that changes it" loading="lazy" />
+<figcaption>The drawn tree with its VP selected. The bar under it puts a node over the VP, renames it, or takes it away.</figcaption></figure>
+<p>The tree is checked as you type, under the rules ticked on the left.
 When it composes, the lines under it show each meaning a student can derive for
 the whole tree under those rules, raising and type shifts included. Otherwise a
 line says what stands in the way, with a button that repairs it where there is

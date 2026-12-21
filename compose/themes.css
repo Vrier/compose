@@ -3400,3 +3400,47 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
 .fe-targets-mode { font: inherit; font-size: 12.5px; padding: 3px 6px; border: 1.5px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--ink); min-height: 26px; max-width: 100%; }
 .fe-means-ty { white-space: nowrap; }
 .app.is-mobile .fe-target .fe-exp-input { font-size: 16px; }
+
+/* ---- S112: the tree drawn in the editor ------------------------------------- */
+.fe-draw-switch { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink-soft); cursor: pointer; }
+.fe-draw-switch input { accent-color: var(--accent); cursor: pointer; margin: 0; }
+.fe-draw { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.fe-draw-box { overflow: auto; max-height: 500px; background: var(--bg); border: 1.5px solid var(--line-soft); border-radius: 9px; }
+.fe-draw-in { position: relative; min-width: 100%; }
+.fe-draw-in svg { position: absolute; inset: 0; display: block; }
+.fe-draw-in line { stroke: color-mix(in oklab, var(--muted) 60%, var(--bg)); stroke-width: 1.5; }
+.fe-draw-node {
+  position: absolute; transform: translateX(-50%); min-width: 36px; padding: 0 10px; box-sizing: border-box; white-space: nowrap;
+  font: 600 14px/1 Spectral, Georgia, serif; color: var(--ink); background: var(--panel); border: 1.5px solid var(--line); border-radius: 8px; cursor: pointer;
+}
+.fe-draw-node.phrase { font-style: italic; }
+.fe-draw-node.ok { border-color: color-mix(in oklab, var(--good) 62%, var(--panel)); }
+.fe-draw-node.moved { border-color: var(--accent); }
+.fe-draw-node.stops, .fe-draw-node.unread { border: 2px dashed var(--bad); background: var(--bad-soft); }
+.fe-draw-node.here { box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 4.5px color-mix(in oklab, var(--accent) 55%, transparent); }
+.fe-draw-node:hover { background: var(--accent-soft); }
+.fe-draw-node.on { background: var(--accent-ink); border-color: var(--accent-ink); border-style: solid; color: var(--panel); }
+.fe-draw-node:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.fe-draw-type { position: absolute; transform: translateX(-50%); width: max-content; max-width: 118px; text-align: center; font: italic 500 11.5px/14px Spectral, Georgia, serif; color: var(--muted); pointer-events: none; }
+.fe-draw-type.moved { color: var(--accent-ink); }
+.fe-draw-bar { display: flex; flex-direction: column; gap: 7px; padding: 9px 11px; background: var(--accent-soft); border: 1.5px solid color-mix(in oklab, var(--accent) 45%, var(--line)); border-radius: 9px; }
+.fe-draw-line { display: grid; grid-template-columns: 70px minmax(0, 1fr); align-items: baseline; gap: 5px 6px; }
+.fe-draw-set { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.fe-draw-lab { font-size: 13px; font-weight: 600; color: var(--ink); }
+.fe-draw-chip, .fe-draw-act { font: 600 13.5px/1.2 Spectral, Georgia, serif; min-height: 27px; padding: 2px 8px; border: 1.5px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--accent-ink); cursor: pointer; }
+.fe-draw-chip { font-style: italic; min-width: 32px; padding: 2px 6px; }
+.fe-draw-chip.quiet { font-weight: 500; color: var(--ink-soft); }
+.fe-draw-act { font-weight: 500; color: var(--ink-soft); }
+.fe-draw-act.del { color: color-mix(in oklab, var(--bad) 80%, var(--ink)); }
+.fe-draw-chip:hover, .fe-draw-act:hover { border-color: var(--accent); }
+.fe-draw-name { font: italic 600 13.5px/1.2 Spectral, Georgia, serif; width: 64px; min-height: 27px; box-sizing: border-box; padding: 2px 8px; border: 1.5px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--ink); }
+.fe-draw-name.word { font-style: normal; width: 150px; }
+.fe-draw-name:focus { outline: none; border-color: var(--accent); }
+.app.is-mobile .fe-draw-chip, .app.is-mobile .fe-draw-act, .app.is-mobile .fe-draw-name { min-height: 40px; }
+.app.is-mobile .fe-draw-chip { min-width: 44px; }
+.app.is-mobile .fe-draw-name { font-size: 16px; }
+.app.is-mobile .fe-draw-line { grid-template-columns: minmax(0, 1fr); }
+.app.is-mobile .fe-draw-set { gap: 6px; }
+/* the sentence over a derivation takes two lines before it is cut: the reading
+   to derive stands in brackets at its end */
+.ph-gloss { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.25; }

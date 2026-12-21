@@ -13,7 +13,7 @@
        mobile    mobile-view (390×760, forced mobile layout)
        tablet    tablet-view (820×1180, real tablet band — nav drawer)
        editor    editor-page, editor-lexicon, editor-derivation,
-                 editor-notes                              (root, Ctrl+E)
+                 editor-drawing, editor-notes                              (root, Ctrl+E)
    =========================================================================== */
 import puppeteer from 'puppeteer';
 import { spawn } from 'node:child_process';
@@ -181,6 +181,19 @@ if (SCENE === 'student') {
   await sleep(700);
   await scrollToSel('.fe-group-title');
   await shot('editor-derivation');
+  // the tree drawn under its text, with a node selected (S112)
+  await clickText('button', '+ Add derivation');
+  await setVal('.fe-tree-inst', 0, 'Frodo runs.');
+  await setVal('.fe-tree-inst', 1, 'Frodo greets Frodo.');
+  await setVal('textarea[placeholder^="[.S"]', 1, '[.S [.DP Frodo ] [.VP greets [.DP Frodo ] ] ]');
+  await sleep(400);
+  await page.evaluate(() => { const row = document.querySelectorAll('.fe-tree-item')[1]; [...row.querySelectorAll('.fe-draw-node')].find((n) => n.textContent === 'VP').click(); });
+  await sleep(400);
+  await page.evaluate(() => document.querySelectorAll('.fe-tree-item')[1].scrollIntoView({ block: 'start' }));
+  await sleep(300);
+  const drawEl = (await page.$$('.fe-tree-item'))[1];
+  await drawEl.screenshot({ path: `${OUT}/editor-drawing.jpg`, type: 'jpeg', quality: 82 });
+  console.log('  captured editor-drawing');
   // the two-pane notes editor
   await clickText('button', 'Notes');
   await sleep(700);

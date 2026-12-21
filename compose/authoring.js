@@ -802,6 +802,188 @@
     out.issues.push(extra || { kind: 'stops', level: target ? 'warn' : 'info', msg: at ? 'Translation stops at ' + (at.label ? code(at.label) : nodeName(at)) + (kids.length ? ': ' + listOf(kids) : '') + '.' : 'The tree has no translation.' });
   }
 
+  /* ---- the tree drawn (S112) ---------------------------------------------- */
+  // The editor draws a tree from its text and edits the text through the
+  // drawing. An edit replaces the characters of the nodes it is about and
+  // leaves the rest of the text, its line breaks included, as the author typed
+  // it. A node is named by its path: '0.1' is the second daughter of the first
+  // piece. The text may be half typed, so it is read as a list of pieces.
+
+  // F.parseTree, keeping where each node stands in the text. The whole of a
+  // finished tree is one piece, and its nodes have the ids parseTree gives.
+  function treeSpans(src) {
+    const s = String(src === undefined || src === null ? '' : src), roots = [];
+    let i = 0, nid = 0;
+    const ws = () => { while (i < s.length && /\s/.test(s[i])) i++; };
+    function node(path) {
+      ws();
+      const start = i;
+      if (s[i] === '[') {
+        i++;
+        let label = null, labelAt = [i, i];
+        ws();
+        if (s[i] === '.') { const a = i; i++; while (i < s.length && !/[\s\][]/.test(s[i])) i++; label = s.slice(a + 1, i); labelAt = [a, i]; }
+        const children = [];
+        ws();
+        while (i < s.length && s[i] !== ']') { children.push(node(path + '.' + children.length)); ws(); }
+        const closed = s[i] === ']';
+        if (closed) i++;
+        return { id: 'k' + (nid++), label, children, path, start, end: i, labelAt, closed };
+      }
+      while (i < s.length && !/[\s\][=]/.test(s[i])) i++;
+      const word = s.slice(start, i), wordAt = [start, i];
+      if (s[i] === '=') {
+        const end = s.indexOf(';', i), entry = s.slice(i + 1, end < 0 ? s.length : end).trim();
+        i = end < 0 ? s.length : end + 1;
+        return { id: 'k' + (nid++), word, entry, children: [], path, start, end: i, wordAt };
+      }
+      return { id: 'k' + (nid++), word, children: [], path, start, end: i, wordAt };
+    }
+    ws();
+    while (i < s.length) { if (s[i] === ']') i++; else roots.push(node(String(roots.length))); ws(); }
+    return roots;
+  }
+  const upOf = (path) => path.split('.').slice(0, -1).join('.');
+  const placeOf = (path) => +path.split('.').pop();
+  function nodeAt(roots, path) {
+    let list = roots, n = null;
+    for (const k of path.split('.')) { n = list && list[+k]; if (!n) return null; list = n.children; }
+    return n;
+  }
+  const sistersOf = (roots, path) => { const up = upOf(path); return up ? (nodeAt(roots, up) || { children: [] }).children : roots; };
+
+  // What choosing a node does to the choice. A second node joins the first when
+  // the two are next to each other and there is something to join: under a node
+  // with two daughters there is not, and the choice moves. `more` (Shift) joins
+  // any two sisters with what is between them.
+  function chooseNode(roots, chosen, path, more) {
+    if (chosen.indexOf(path) !== -1) {
+      if (chosen.length === 1) return [];
+      const k = placeOf(path), a = placeOf(chosen[0]), z = placeOf(chosen[chosen.length - 1]);
+      return k === a ? chosen.slice(1) : k === z ? chosen.slice(0, -1) : [path];
+    }
+    if (!chosen.length || upOf(chosen[0]) !== upOf(path)) return [path];
+    const sisters = sistersOf(roots, path), at = chosen.map(placeOf).concat(placeOf(path)), a = Math.min.apply(null, at), z = Math.max.apply(null, at);
+    const next = z - a === chosen.length;
+    if (!more && (!next || (upOf(path) && sisters.length <= 2))) return [path];
+    return sisters.slice(a, z + 1).map((n) => n.path);
+  }
+
+  const cleanLabel = (s) => String(s || '').replace(/[\s.[\]]+/g, '');
+  const cleanWord = (s) => String(s || '').replace(/[\s=[\]]+/g, '').replace(/^\.+/, '');
+  // The edits. Each gives { src, chosen }: the new text, and the paths to have
+  // chosen after it.
+  function joinNodes(src, chosen, label) {
+    const roots = treeSpans(src), a = nodeAt(roots, chosen[0]), z = nodeAt(roots, chosen[chosen.length - 1]), l = cleanLabel(label);
+    if (!a || !z) return { src, chosen };
+    return { src: src.slice(0, a.start) + '[' + (l ? '.' + l + ' ' : '') + src.slice(a.start, z.end) + ' ]' + src.slice(z.end), chosen: [chosen[0]] };
+  }
+  // A new label for a node, or a new word for a leaf. An empty one is no change.
+  function renameNode(src, path, name) {
+    const n = nodeAt(treeSpans(src), path), to = n && (n.word !== undefined ? cleanWord(name) : cleanLabel(name));
+    if (!n || !to) return { src, chosen: [path] };
+    if (n.word !== undefined) return { src: src.slice(0, n.wordAt[0]) + to + src.slice(n.wordAt[1]), chosen: [path] };
+    const rest = src.slice(n.labelAt[1]);
+    return { src: src.slice(0, n.labelAt[0]) + '.' + to + (/^[\s\]]/.test(rest) || !rest ? '' : ' ') + rest, chosen: [path] };
+  }
+  // Take a node away and leave its daughters in its place.
+  function liftNode(src, path) {
+    const n = nodeAt(treeSpans(src), path);
+    if (!n || !n.children.length) return { src, chosen: [path] };
+    return { src: src.slice(0, n.start) + src.slice(n.children[0].start, n.children[n.children.length - 1].end) + src.slice(n.end), chosen: [] };
+  }
+  // Take nodes away with all that is under them, and with a mother that would
+  // be left with nothing.
+  function dropNodes(src, chosen) {
+    const roots = treeSpans(src);
+    let at = chosen.slice();
+    while (at.length && upOf(at[0]) && sistersOf(roots, at[0]).length === at.length) at = [upOf(at[0])];
+    const a = nodeAt(roots, at[0]), z = nodeAt(roots, at[at.length - 1]);
+    if (!a || !z) return { src, chosen: [] };
+    const before = src.slice(0, a.start), after = src.slice(z.end);
+    const out = /\s$/.test(before) || !before ? before + after.replace(/^[ \t]+/, '') : before + after;
+    return { src: out.trim() ? out : '', chosen: [] };
+  }
+  // The node the caret stands in: the smallest one that holds it.
+  function pathAtCaret(roots, at) {
+    let hit = null;
+    (function walk(list) { for (const n of list) if (n.start <= at && at <= n.end) { hit = n.path; walk(n.children); return; } })(roots);
+    return hit;
+  }
+
+  // The labels offered: those the worksheet uses most, filled up with the usual
+  // ones, always in one order.
+  const LABEL_ORDER = ['S', 'TP', 'IP', 'CP', 'DP', 'NP', 'VP', 'vP', 'AP', 'PP', 'D', 'N', 'V', 'A', 'P', 'C', 'T', 'Neg'];
+  const LABEL_USUAL = ['S', 'DP', 'NP', 'VP', 'AP', 'CP'];
+  function labelsIn(trees, most) {
+    const n = {}, max = most || 8;
+    for (const src of trees) (function walk(list) { for (const x of list) { if (x.label && /^\p{L}[\p{L}′']{0,6}$/u.test(x.label)) n[x.label] = (n[x.label] || 0) + 1; walk(x.children); } })(treeSpans(src));
+    const used = Object.keys(n).sort((a, b) => n[b] - n[a]).slice(0, max);
+    for (const l of LABEL_USUAL) if (used.length < 6 && used.indexOf(l) === -1) used.push(l);
+    const rank = (l) => { const k = LABEL_ORDER.indexOf(l); return k === -1 ? LABEL_ORDER.length : k; };
+    return used.map((l, k) => [l, rank(l), k]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map((x) => x[0]);
+  }
+
+  /* treePicture(src, set, allow) → { roots, nodes }: every node of the text,
+     mothers first, as { path, node, name, type, state }. `state` is
+       'ok'      it has a meaning, of type `type`
+       'moved'   its daughters have meanings, and it has one once a phrase is
+                 raised or a type shifted: the place where that is needed
+       'stops'   its daughters have meanings and it has none
+       'unread'  a word with no entry that can be read
+       ''        nothing to say yet
+     The types are those of LCFormat.compositionReach, which the red X in the
+     app and the editor's messages read too. */
+  function treePicture(src, set, allow) {
+    const roots = treeSpans(src), nodes = [];
+    const none = { reach: {}, failures: [] };
+    for (const root of roots) {
+      let full = none, plain = none, sol = null;
+      try {
+        if (set && set.idiom === 'aps') sol = F.solveTree(root, set) || {};
+        else if (set) { full = F.compositionReach(root, set, allow); plain = F.compositionReach(root, set, Object.assign({}, allow, { qr: false, shift: {} })); }
+      } catch (e) { /* half typed: draw it without types */ }
+      const has = (n) => (sol ? !!sol[n.id] : !!(full.reach[n.id] && full.reach[n.id].length));
+      (function walk(n) {
+        const leaf = isLeaf(n), direct = plain.reach[n.id], any = direct && direct.length ? direct : full.reach[n.id];
+        const silent = leaf && set && (set.idiom === 'aps' ? !!F.slLeaf(n, set) : F.treeIndexOf(set, n) !== null || F.isVacuous(set, n));
+        let state = '';
+        if (!set) state = '';
+        else if (leaf && n.word !== undefined) state = has(n) ? 'ok' : silent ? '' : 'unread';
+        else if (has(n)) state = sol || (direct && direct.length) || n.children.some((c) => (plain.reach[c.id] || []).length === 0 && has(c)) ? 'ok' : 'moved';
+        else if (!leaf && n.closed !== false && (sol ? n.children.every((c) => has(c) || isLeaf(c)) : full.failures.indexOf(n.id) !== -1)) state = 'stops';
+        nodes.push({ path: n.path, node: n, name: n.word !== undefined ? n.word : n.label || '', type: !sol && any && any.length ? typeStr(any[0]) : '', state });
+        n.children.forEach(walk);
+      })(root);
+    }
+    return { roots, nodes };
+  }
+
+  /* Where the nodes go: the words on one line at the foot, in the order of the
+     sentence, and each node over its daughters. `sizeOf(p)` gives the width a
+     node of the picture needs. → { at: { path: { x, y } }, edges, width, height } */
+  function treePlaces(picture, sizeOf, opts) {
+    const o = Object.assign({ gap: 12, apart: 26, row: 60, foot: 46 }, opts), by = {}, at = {}, edges = [];
+    picture.nodes.forEach((p) => { by[p.path] = sizeOf(p); });
+    const high = (n) => (n.children.length ? 1 + Math.max.apply(null, n.children.map(high)) : 0);
+    const kidsWide = (n) => n.children.reduce((a, c) => a + wide(c), 0) + o.gap * Math.max(0, n.children.length - 1);
+    const wide = (n) => Math.max(by[n.path], kidsWide(n));
+    const top = Math.max.apply(null, [0].concat(picture.roots.map(high)));
+    let x = 0;
+    (function place(list, left, gap) {
+      for (const n of list) {
+        const W = wide(n), k = n.children;
+        place(k, left + (W - kidsWide(n)) / 2, o.gap);
+        const half = by[n.path] / 2, mid = k.length ? (at[k[0].path].x + at[k[k.length - 1].path].x) / 2 : left + W / 2;
+        at[n.path] = { x: Math.min(Math.max(mid, left + half), left + W - half), y: (top - high(n)) * o.row };
+        k.forEach((c) => edges.push([n.path, c.path]));
+        left += W + gap;
+        x = Math.max(x, left - gap);
+      }
+    })(picture.roots, 0, o.apart);
+    return { at, edges, width: x, height: top * o.row + o.foot };
+  }
+
   // What is wrong with a row of the lexicon: { level, msg, fixes? } or null.
   function diagnoseRow(row, i, lex, set) {
     const w = text(row.word).split(',')[0].trim(), den = text(row.den);
@@ -822,5 +1004,6 @@
     STD_E_CONSTS, defaultVars, normType, typeValid, genId, emptyTree, emptyGroup, emptyState, allOps, SL_COMP_KEYS,
     openWorksheet, writeWorksheet, generateJSON, worksheetSet, placeIn, allowedOn, opsOf, idiomOf, hasBuiltInRules, hasContent, signature,
     meaningsOf, printMeaning, scopeName, writeTarget, checkTargets, checkBrackets, diagnoseTree, diagnoseRow, nearestWord, replaceWord,
+    treeSpans, treePicture, treePlaces, pathAtCaret, chooseNode, joinNodes, renameNode, liftNode, dropNodes, labelsIn,
   };
 })();

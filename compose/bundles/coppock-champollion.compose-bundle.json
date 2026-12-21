@@ -4000,7 +4000,7 @@
               },
               {
                 "id": "sword-bound",
-                "sentence": "Boromir's sword kills every Uruk-hai who hunts him. (him bound by the relative clause)",
+                "sentence": "Boromir's sword kills every Uruk-hai who hunts him. (him = the Uruk-hai)",
                 "tree": "[.S [.DP [.DP Boromir ] [.NP [.Poss 's ] [.NP sword ] ] ] [.VP [.V kills ] [.DP [.D every ] [.NP [.NP uruk-hai ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP [.V hunts ] [.DP him1 ] ] ] ] ] ] ] ] ]",
                 "targets": [
                   "∀x[uruk(x) ∧ hunt(x,x) → kill(ιy.poss(b,y) ∧ sword(y), x)]"

@@ -396,11 +396,132 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, tria
   );
 }
 
+/* ---- the tree drawn (S112) ------------------------------------------------- */
+// The derivation's tree, drawn from its text under it. Choosing a node, or
+// nodes next to each other, opens a bar that changes the text through
+// Authoring's edits; what is drawn is always read back from the text.
+const DRAW_WORD = { moved: 'after raising or a type shift', stops: 'composition stops here', unread: 'no entry in the lexicon can be read for it' };
+// Break a long type after its commas.
+const typeLines = (s) => s.split(',').map((x, i) => <React.Fragment key={i}>{i > 0 && <React.Fragment>,<wbr /></React.Fragment>}{x}</React.Fragment>);
+function TreeDrawing({ src, set, allow, caret, labels, onEdit }) {
+  const picture = React.useMemo(() => Authoring.treePicture(src, set, allow), [src, set, allow]);
+  const { roots, nodes } = picture;
+  // the choice belongs to the text it was made on; other edits drop it
+  const [pick, setPick] = useState({ src: null, chosen: [] });
+  const chosen = pick.src === src ? pick.chosen : [];
+  const [focus, setFocus] = useState('0');
+  const [typed, setTyped] = useState(null);            // what the name field holds while it is no name yet
+  const boxRef = React.useRef(null);
+  const [W, setW] = useState(0);
+  const PAD = 12, phone = !!(boxRef.current && boxRef.current.closest('.is-mobile'));
+  React.useLayoutEffect(() => {
+    const el = boxRef.current;
+    if (!el) return undefined;
+    const measure = () => setW(el.clientWidth);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const places = React.useMemo(() => {
+    const TYPE_MAX = 118, levels = nodes.reduce((a, p) => Math.max(a, p.path.split('.').length), 1);
+    let lines = 1;
+    const sized = {};
+    for (const p of nodes) {
+      const name = treeTextWidth(p.name || '·', '600 14px Spectral, Georgia, serif') + 22, ty = p.type ? treeTextWidth(p.type, 'italic 11.5px Spectral, Georgia, serif') + 6 : 0;
+      lines = Math.max(lines, Math.ceil(ty / TYPE_MAX));
+      sized[p.path] = Math.ceil(Math.max(phone ? 44 : 36, name, Math.min(TYPE_MAX, ty)));
+    }
+    const h = phone ? 34 : 27, under = 14 * lines + 2;
+    const put = (apart) => ({ h, under, ...Authoring.treePlaces(picture, (p) => sized[p.path], { gap: 10, apart, row: h + under + (levels > 7 ? 9 : 17), foot: h + under + 2 }) });
+    const free = put(26);
+    return free.width + PAD * 2 > W ? put(10) : free;           // pieces close up before the drawing scrolls
+  }, [picture, phone, W]);
+  const inner = places.width + PAD * 2, left = Math.max(PAD, (W - places.width) / 2);
+  const here = caret === null || caret === undefined ? null : Authoring.pathAtCaret(roots, caret);
+  const stop = nodes.some((p) => p.path === focus) ? focus : '0';      // the one node Tab reaches
+  const one = chosen.length === 1 ? nodes.find((p) => p.path === chosen[0]) : null;
+  const leaf = one && one.node.word !== undefined;
+
+  // a drawing wider than its box follows the caret in the text
+  useEffect(() => {
+    const box = boxRef.current, el = here && !chosen.length && box ? box.querySelector('[data-path="' + here + '"]') : null;
+    if (!el) return;
+    const x = el.offsetLeft - box.clientWidth / 2, y = el.offsetTop, h = el.offsetHeight;
+    if (Math.abs(x - box.scrollLeft) > box.clientWidth / 2 - el.offsetWidth) box.scrollLeft = x;
+    if (y < box.scrollTop || y + h * 2 > box.scrollTop + box.clientHeight) box.scrollTop = y - box.clientHeight / 2;
+    // eslint-disable-next-line
+  }, [here, places]);
+
+  const choose = (path, more) => { setTyped(null); setFocus(path); setPick({ src, chosen: Authoring.chooseNode(roots, chosen, path, more) }); };
+  const edit = (r) => { setPick(r); if (r.chosen[0]) setFocus(r.chosen[0]); if (r.src !== src) onEdit(r.src); };
+  function onKey(e, path) {
+    const list = path.split('.'), k = +list.pop(), up = list.join('.'), at = (q) => nodes.some((p) => p.path === q) && q;
+    const row = (d) => { const same = nodes.filter((p) => p.path.split('.').length === list.length + 1), i = same.findIndex((p) => p.path === path); return same[i + d] && same[i + d].path; };
+    const to = e.key === 'ArrowUp' ? at(up) : e.key === 'ArrowDown' ? at(path + '.0') : e.key === 'ArrowLeft' ? (e.shiftKey ? at(up ? up + '.' + (k - 1) : String(k - 1)) : row(-1)) : e.key === 'ArrowRight' ? (e.shiftKey ? at(up ? up + '.' + (k + 1) : String(k + 1)) : row(1)) : null;
+    if (e.key === 'Escape' && chosen.length) { e.preventDefault(); e.stopPropagation(); setPick({ src, chosen: [] }); return; }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && chosen.indexOf(path) !== -1) { e.preventDefault(); edit(Authoring.dropNodes(src, chosen)); return; }
+    if (/^Arrow/.test(e.key)) e.preventDefault();
+    if (!to) return;
+    if (e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && chosen.indexOf(to) === -1) choose(to, true);
+    setFocus(to);
+    const el = boxRef.current && boxRef.current.querySelector('[data-path="' + to + '"]');
+    if (el) el.focus();
+  }
+  const say = (p) => [p.name ? (p.node.word !== undefined ? 'word ' : '') + p.name : 'node with no label', p.type && 'type ' + p.type, DRAW_WORD[p.state]].filter(Boolean).join(', ');
+  const chips = (act, cls) => labels.filter((l) => !cls || !one || l !== one.name).map((l) => <button key={l} type="button" className={'fe-draw-chip' + (cls || '')} onClick={() => { setTyped(null); act(l); }}>{l}</button>);
+  return (
+    <div className="fe-draw">
+      <div className="fe-draw-box" ref={boxRef} role="group" aria-label="The tree, drawn">
+        <div className="fe-draw-in" style={{ width: Math.max(inner, W || inner), height: places.height + PAD * 2 }}>
+          <svg aria-hidden="true" width={Math.max(inner, W || inner)} height={places.height + PAD * 2}>
+            {places.edges.map(([a, b]) => {
+              const p = places.at[a], c = places.at[b], up = nodes.find((x) => x.path === a);
+              return <line key={b} x1={left + p.x} y1={PAD + p.y + places.h + (up && up.type ? places.under : 1)} x2={left + c.x} y2={PAD + c.y} />;
+            })}
+          </svg>
+          {nodes.map((p) => {
+            const at = places.at[p.path], on = chosen.indexOf(p.path) !== -1;
+            return (
+              <React.Fragment key={p.path}>
+                <button type="button" data-path={p.path} className={'fe-draw-node ' + (p.node.word !== undefined ? 'word' : 'phrase') + (p.state ? ' ' + p.state : '') + (on ? ' on' : '') + (here === p.path && !chosen.length ? ' here' : '')}
+                  style={{ left: left + at.x, top: PAD + at.y, height: places.h }} aria-pressed={on} aria-label={say(p)} title={DRAW_WORD[p.state] ? upperFirst(DRAW_WORD[p.state]) : undefined} tabIndex={p.path === stop ? 0 : -1}
+                  onFocus={() => setFocus(p.path)} onKeyDown={(e) => onKey(e, p.path)} onClick={(e) => choose(p.path, e.shiftKey)}>{p.name || '·'}</button>
+                {p.type && <span className={'fe-draw-type' + (p.state === 'moved' ? ' moved' : '')} aria-hidden="true" style={{ left: left + at.x, top: PAD + at.y + places.h }}>{typeLines(p.type)}</span>}
+              </React.Fragment>
+            );
+          })}
+        </div>
+      </div>
+      {roots.length > 1 && <div className="fe-msg info"><span className="fe-msg-ico">{ico('info', 13)}</span><span className="fe-msg-text">{upperFirst(roots.length < 11 ? ['two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][roots.length - 2] : roots.length)} pieces to join. Choose neighbours in the drawing and put a node over them.</span></div>}
+      {chosen.length > 0 && (
+        <div className="fe-draw-bar" role="group" aria-label={one ? 'Change ' + (one.name || 'this node') : 'Change the ' + chosen.length + ' chosen nodes'} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); const f = chosen[0]; setPick({ src, chosen: [] }); const el = boxRef.current.querySelector('[data-path="' + f + '"]'); if (el) el.focus(); } }}>
+          <div className="fe-draw-line"><span className="fe-draw-lab">{one ? 'Put over it' : 'Join under'}</span><span className="fe-draw-set">{chips((l) => edit(Authoring.joinNodes(src, chosen, l)))}</span></div>
+          {one && (
+            <div className="fe-draw-line"><span className="fe-draw-lab">{leaf ? 'Word' : 'Rename to'}</span><span className="fe-draw-set">
+              <input className={'fe-draw-name' + (leaf ? ' word' : '')} value={typed !== null ? typed : one.name} aria-label={leaf ? 'Word' : 'Label'} spellCheck={false} autoCapitalize="off" autoCorrect="off"
+                onChange={(e) => { const v = e.target.value, r = Authoring.renameNode(src, one.path, v), got = Authoring.treePicture(r.src).nodes.find((p) => p.path === one.path); setTyped(got && got.name === v ? null : v); edit(r); }}
+                onBlur={() => setTyped(null)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }} />
+              {!leaf && chips((l) => edit(Authoring.renameNode(src, one.path, l)), ' quiet')}
+            </span></div>
+          )}
+          <div className="fe-draw-set">
+            {one && !leaf && one.node.children.length > 0 && <button type="button" className="fe-draw-act" onClick={() => edit(Authoring.liftNode(src, one.path))}>Remove only this node</button>}
+            <button type="button" className="fe-draw-act del" onClick={() => edit(Authoring.dropNodes(src, chosen))}>{one ? (leaf || !one.node.children.length ? 'Delete' : 'Delete it and its words') : 'Delete ' + (chosen.length === 2 ? 'both' : 'all ' + chosen.length)}</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+const upperFirst = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
+
 /* ---- ExercisesPanel ------------------------------------------------------- */
 // One derivation: its sentence, its tree and what the tree comes to under the
 // worksheet's rules (S110: Authoring.diagnoseTree, worked out again only when
 // the tree, its marks, the lexicon or the rules change).
-function DerivationRow({ item, id, set, allow, lex, sections, onChange, onFix, onTest, onDuplicate, onDelete }) {
+function DerivationRow({ item, id, set, allow, lex, sections, drawn, labels, onChange, onFix, onTest, onDuplicate, onDelete }) {
   const targets = JSON.stringify(item.targets || []);
   const look = React.useMemo(() => {
     if (!set) return null;
@@ -410,6 +531,7 @@ function DerivationRow({ item, id, set, allow, lex, sections, onChange, onFix, o
     // eslint-disable-next-line
   }, [item.tree, item.composes, targets, set, allow]);
   const has = !!item.tree.trim(), marked = item.composes === false;
+  const [caret, setCaret] = useState(null);            // where the text is being edited, while it is
   const means = !!(look && look.ok && !marked && !look.stops);
   const lone = means ? { term: look.term, type: look.type, shifts: [], raised: 0 } : null;      // while nothing else is known
   const notation = set ? set.notation : undefined;
@@ -453,7 +575,7 @@ function DerivationRow({ item, id, set, allow, lex, sections, onChange, onFix, o
         : <button type="button" className="fe-msg-fix" onClick={() => useMeanings([m])}>{outOfReach ? 'Use this instead' : checks.some((c) => c.formula) ? 'Use this too' : 'Use this meaning'}</button>)}
     </div>
   );
-  const issues = none ? [{ kind: 'notree', level: 'info', msg: 'No tree yet. The worksheet leaves this derivation out until it has one.' }] : ((look && look.issues) || []).filter((x) => !(x.kind === 'byhand' && shown.length));
+  const issues = none ? [{ kind: 'notree', level: 'info', msg: 'No tree yet. The worksheet leaves this derivation out until it has one.' }] : ((look && look.issues) || []).filter((x) => !(x.kind === 'byhand' && shown.length) && !(x.kind === 'nobracket' && drawn));      // the drawing says it
   return (
     <div className="fe-tree-item">
       <div className="fe-tree-row">
@@ -468,7 +590,9 @@ function DerivationRow({ item, id, set, allow, lex, sections, onChange, onFix, o
       </div>
       <textarea className="fe-tree-input mono" value={item.tree} rows={2} aria-label="Tree" aria-describedby={issues.length || shown.length ? id + '-msg' : undefined}
         placeholder="[.S [.DP Frodo ] [.VP runs ] ]"
+        onSelect={e => setCaret(e.currentTarget.selectionStart)} onBlur={() => setCaret(null)}
         onChange={e => onChange({ tree: e.target.value })} spellCheck={false} />
+      {drawn && has && <TreeDrawing src={item.tree} set={set} allow={allow} caret={caret} labels={labels} onEdit={(tree) => onChange({ tree })} />}
       {(issues.length > 0 || shown.length > 0) && (
         <div className="fe-msgs" id={id + '-msg'}>
           {shown.slice(0, nearN).map(meaningRow)}
@@ -583,13 +707,20 @@ function ExercisesPanel({ groups, setGroups, trialSet, allow, lex, onTest, onFix
     const trees = x.trees.slice(); trees.splice(k + 1, 0, copy);
     return { ...x, trees };
   })); }
+  // S112: the drawings, shown unless switched off in this browser
+  const [drawn, setDrawn] = useState(() => load('lc2-fe-draw', true) !== false);
+  const flipDrawn = () => { save('lc2-fe-draw', !drawn); setDrawn(!drawn); };
+  const labels = React.useMemo(() => Authoring.labelsIn(groups.reduce((a, g) => a.concat(g.trees.map((t) => t.tree)), [])), [groups]);
   function updTree(i, k, patch) { setGroups(g => g.map((x, j) => j === i ? { ...x, trees: x.trees.map((t, m) => m === k ? { ...t, ...patch } : t) } : x)); }
 
   return (
     <div className="fe-ex-panel">
       <div className="fe-panel-head">
         <span>Exercises</span>
-        <button className="fe-add-btn" onClick={addGroup}>+ Add exercise</button>
+        <div className="fe-lex-head-actions">
+          <label className="fe-draw-switch"><input type="checkbox" checked={drawn} onChange={flipDrawn} />Draw the trees</label>
+          <button className="fe-add-btn" onClick={addGroup}>+ Add exercise</button>
+        </div>
       </div>
       <div className="fe-groups">
         {groups.map((g, i) => (
@@ -610,7 +741,7 @@ function ExercisesPanel({ groups, setGroups, trialSet, allow, lex, onTest, onFix
               onChange={e => updGroup(i, { instructions: e.target.value })} />
             <div className="fe-trees">
               {g.trees.map((item, k) => (
-                <DerivationRow key={item.id || k} id={'fe-d-' + i + '-' + k} item={item} set={trialSet} allow={allow} lex={lex} sections={sections}
+                <DerivationRow key={item.id || k} id={'fe-d-' + i + '-' + k} item={item} set={trialSet} allow={allow} lex={lex} sections={sections} drawn={drawn} labels={labels}
                   onChange={(patch) => updTree(i, k, patch)}
                   onFix={(f) => { if (f.src !== undefined) updTree(i, k, { tree: f.src }); else onFix(f); }}
                   onTest={() => onTest(i, k)} onDuplicate={() => dupTree(i, k)} onDelete={() => delTree(i, k)} />

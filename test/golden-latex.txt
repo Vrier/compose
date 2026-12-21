@@ -1266,8 +1266,12 @@ ch8.1-defn | g2p0 | \lnot \mathit{pass}(\iota x.\mathit{balrog}(x))
 ch8.1-defn | g2p1 | \mathit{slay}(\iota x.\mathit{balrog}(x), \iota x.\mathit{wise}(x) \land \mathit{wizard}(x))
 ch8.1-defn | g2p2 | \mathit{flee}(\iota x.\mathit{fellowship}(x), \iota y.\mathit{poss}(w, y) \land \mathit{kingdom}(y))
 ch8.1-defn | g3p0 | \mathit{admire}(w, \iota y.\mathit{poss}(x_{1}, y) \land \mathit{hair}(y))
-ch8.1-defn | g3p1 | UNSOLVED
-ch8.1-defn | g3p2 | \mathit{love}(\iota y.\mathit{poss}(b, y) \land \mathit{king}(y), b) \land \mathit{until}(\mathit{die}(b))
+ch8.1-defn | i-sword-free | UNSOLVED
+ch8.1-defn | i-sword-bound | UNSOLVED
+ch8.1-defn | i-king-bb | \mathit{love}(\iota y.\mathit{poss}(b, y) \land \mathit{king}(y), b) \land \mathit{until}(\mathit{die}(b))
+ch8.1-defn | i-king-bk | \mathit{love}(\iota y.\mathit{poss}(b, y) \land \mathit{king}(y), b) \land \mathit{until}(\mathit{die}(\iota y.\mathit{poss}(b, y) \land \mathit{king}(y)))
+ch8.1-defn | i-king-kb | \mathit{love}(\iota y.\mathit{poss}(b, y) \land \mathit{king}(y), \iota y.\mathit{poss}(b, y) \land \mathit{king}(y)) \land \mathit{until}(\mathit{die}(b))
+ch8.1-defn | i-king-kk | \mathit{love}(\iota y.\mathit{poss}(b, y) \land \mathit{king}(y), \iota y.\mathit{poss}(b, y) \land \mathit{king}(y)) \land \mathit{until}(\mathit{die}(\iota y.\mathit{poss}(b, y) \land \mathit{king}(y)))
 ch8.4-definedness | g0p0 | \partial(\mathit{card}_{2}(\lambda x.\mathit{tower}(x))) \land \lnot (\exists x.\mathit{tower}(x) \land \mathit{white}(x))
 ch8.4-definedness | g0p0 | F | % ============================================================
 ch8.4-definedness | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com

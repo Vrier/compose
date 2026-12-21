@@ -34,7 +34,7 @@ const load = (f) => vm.runInThisContext(fs.readFileSync(path.join(SRC, f), 'utf8
 const E = window.LC, F = window.LCFormat, D = window.LCData, A = window.ComposeAuthoring;
 
 let n = 0; const fails = [];
-const ok = (cond, name, extra) => { n++; if (!cond) fails.push(name + (extra !== undefined ? '\n      ' + String(extra).slice(0, 400) : '')); };
+const ok = (cond, name, extra) => { n++; if (!cond) fails.push(name + (extra !== undefined ? '\n      ' + String(extra).slice(0, 400) : '')); return !!cond; };
 const stored = (state) => JSON.parse(JSON.stringify(state));
 const open = (text) => { const r = A.openWorksheet(typeof text === 'string' ? text : JSON.stringify(text)); if (r.error) throw new Error(r.error); return stored(r.state); };
 const EX = path.join(SRC, 'exercises');
@@ -234,7 +234,70 @@ ok(JSON.stringify(unreached) === JSON.stringify(KNOWN), 'every target is reached
   ok(F.allSNodes(F.parseTree('[.IP necessarily [.S [.DP a ] b ] ]')).length === 2 && F.allSNodes(F.parseTree('[.t [.T a ] b ]')).length === 1, 'IP and t are clauses a phrase can raise to');
 }
 
-/* ---- E. files ------------------------------------------------------------- */
+/* ---- E. the tree drawn (S112) --------------------------------------------- */
+let drawn = 0;
+{
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const bare = (n) => ({ id: n.id, ...(n.word !== undefined ? { word: n.word } : { label: n.label }), ...(n.entry !== undefined ? { entry: n.entry } : {}), children: n.children.map(bare) });
+  const flat = (list) => list.reduce((a, n) => a.concat([n], flat(n.children)), []);
+  const one = (src) => { const r = A.treeSpans(src); return r.length === 1 ? bare(r[0]) : null; };
+  for (const { key, text } of library) {
+    const set = F.parseJSON(JSON.parse(text)), allow = A.allowedOn(set);
+    for (const g of set.groups) for (const p of g.problems) {
+      drawn++;
+      const src = p.tree, name = key + ' | ' + p.gloss, roots = A.treeSpans(src), nodes = flat(roots), want = F.parseTree(src);
+      if (!ok(same(one(src), bare(want)), name + ': the drawing reads the tree the app reads')) { if (roots.length !== 1) continue; }
+      ok(nodes.every((n) => (n.word !== undefined ? src.slice(n.wordAt[0], n.wordAt[1]) === n.word : src[n.start] === '[' && src[n.end - 1] === ']' && (n.label === null || src.slice(n.labelAt[0], n.labelAt[1]) === '.' + n.label))), name + ': every node knows where it stands');
+      // the drawing marks what the messages say
+      const pic = A.treePicture(src, set, allow), look = A.diagnoseTree(src, set, allow, { composes: p.composes }), stops = pic.nodes.filter((x) => x.state === 'stops');
+      ok(stops.length > 0 === !!look.stops || set.idiom === 'aps', name + ': a node is marked where composition stops', stops.map((x) => x.name).join());
+      ok(!pic.nodes.some((x) => x.state === 'unread'), name + ': no word is marked unread', pic.nodes.filter((x) => x.state === 'unread').map((x) => x.name).join());
+      if (look.ok && !look.stops && set.idiom !== 'aps' && !look.issues.length) ok(pic.nodes[0].state === 'ok' || pic.nodes[0].state === 'moved', name + ': the top has a type');
+      // places: nodes side by side do not overlap, and words stand in order
+      const w = (x) => 30 + x.name.length * 8, at = A.treePlaces(pic, w), lines = {};
+      pic.nodes.forEach((x) => { const y = at.at[x.path].y; (lines[y] = lines[y] || []).push([at.at[x.path].x - w(x) / 2, at.at[x.path].x + w(x) / 2]); });
+      ok(Object.values(lines).every((l) => l.sort((a, b) => a[0] - b[0]).every((b, i) => b[0] >= -0.01 && b[1] <= at.width + 0.01 && (!i || b[0] >= l[i - 1][1]))), name + ': nodes do not overlap');
+      const words = nodes.filter((n) => n.word !== undefined).map((n) => at.at[n.path].x);
+      ok(words.every((x, i) => !i || x > words[i - 1]), name + ': the words stand in order');
+      // an edit changes its node and no other character
+      for (const x of nodes) {
+        const r = A.renameNode(src, x.path, x.word !== undefined ? x.word : x.label || 'X'); if (x.label !== null) ok(r.src === src, name + ': a node given its own name changes nothing', r.src);
+        const j = A.joinNodes(src, [x.path], 'QP'), top = A.treeSpans(j.src), back = A.liftNode(j.src, x.path).src;
+        ok(top.length === 1 && flat(top).length === nodes.length + 1 && back === src, name + ': a node put over another is taken away again', back);
+      }
+      const leaf = nodes.filter((n) => n.word !== undefined).pop();
+      let left = src; for (let k = 0; k < 40 && left; k++) { const l = flat(A.treeSpans(left)).filter((n) => !n.children.length).pop(); left = A.dropNodes(left, [l.path]).src; }
+      ok(left === '', name + ': deleting every word leaves nothing', left);
+      ok(flat(A.treeSpans(A.dropNodes(src, [leaf.path]).src)).every((n) => n.word !== undefined || n.children.length), name + ': no empty bracket is left behind');
+    }
+  }
+  // half-typed text: every beginning of a tree is drawn, and nothing throws
+  const st = stored(base); st.lex[1].type = 'e'; st.behaviour.qr = true; st.lex.push({ word: 'some', den: 'LP.LQ.Ex[P(x) & Q(x)]' }, { word: 'elf', den: 'Lx.elf(x)' });
+  const set = A.worksheetSet({ ...st, groups: [] }), allow = A.allowedOn(set), T = '[.S [.DP every hobbit ]\n   [.VP likes [.DP some elf ] ] ]';
+  const states = (src, a) => A.treePicture(src, set, a || allow).nodes.map((x) => x.name + (x.state ? ':' + x.state : '')).join(' ');
+  for (let k = 0; k <= T.length; k++) { const pic = A.treePicture(T.slice(0, k), set, allow); A.treePlaces(pic, () => 40); ok(pic.nodes.every((x) => x.state !== 'stops'), 'half a tree has not failed yet: ' + T.slice(0, k)); }
+  ok(A.treePicture(']] [', set, allow).nodes.length === 1 && A.treePicture('', set, allow).nodes.length === 0 && A.treePicture(T, null, {}).nodes.length === 9, 'and neither do odd ones');
+  ok(states(T) === 'S:ok DP:ok every:ok hobbit:ok VP:moved likes:ok DP:ok some:ok elf:ok', 'a node that needs raising is told apart', states(T));
+  ok(/VP:stops/.test(states(T, { ...allow, qr: false })) && /S(?!:)/.test(states(T, { ...allow, qr: false })), 'and stops without it', states(T, { ...allow, qr: false }));
+  ok(/hobit:unread/.test(states('[.DP every hobit ]')) && !/stops/.test(states('[.DP every hobit ]')), 'a word with no entry is marked, and not what is over it');
+  // choosing
+  const roots = A.treeSpans(T), loose = A.treeSpans('every hobbit likes Frodo'), pick = (r, ...ps) => ps.reduce((c, p) => A.chooseNode(r, c, p), []).join();
+  ok(pick(roots, '0.0', '0.1') === '0.1' && A.chooseNode(roots, ['0.0'], '0.1', true).join() === '0.0,0.1', 'of two daughters one is chosen, or both with Shift');
+  ok(pick(loose, '0', '1') === '0,1' && pick(loose, '0', '1', '2') === '0,1,2' && pick(loose, '1', '0') === '0,1' && pick(loose, '0', '2') === '2' && A.chooseNode(loose, ['0'], '3', true).length === 4, 'neighbours are chosen together');
+  ok(pick(loose, '0', '0') === '' && pick(loose, '0', '1', '2', '2') === '0,1' && pick(loose, '0', '1', '2', '0') === '1,2' && pick(loose, '0', '1', '2', '1') === '1' && pick(roots, '0.0', '0.1.0') === '0.1.0', 'and let go');
+  // a sentence joined into a tree
+  let r = A.joinNodes('every hobbit likes Frodo', ['2', '3'], 'VP'); r = A.joinNodes(r.src, ['0', '1'], 'DP'); r = A.joinNodes(r.src, ['0', '1'], 'S');
+  ok(r.src === '[.S [.DP every hobbit ] [.VP likes Frodo ] ]' && r.chosen.join() === '0', 'words are joined into a tree', r.src);
+  ok(A.renameNode(T, '0.1', ' V.P[ ').src === T && A.renameNode(T, '0.1', '').src === T && A.renameNode(T, '0.1', 'AP').src === T.replace('.VP', '.AP') && A.renameNode('[a b]', '0', 'S').src === '[.S a b]' && A.renameNode('[[a] b]', '0', 'S').src === '[.S [a] b]', 'a label is written without what would break the brackets', A.renameNode('[[a] b]', '0', 'S').src);
+  ok(A.renameNode(T, '0.1.0', 'se es=').src === T.replace('likes', 'sees') && A.renameNode('[.S likes=Lx.x; b ]', '0.0', 'sees').src === '[.S sees=Lx.x; b ]', 'and so is a word');
+  ok(A.liftNode(T, '0.1').src === '[.S [.DP every hobbit ]\n   likes [.DP some elf ] ]' && A.liftNode(T, '0.1.0').src === T, 'a node taken away leaves its daughters and the line breaks');
+  ok(A.dropNodes(T, ['0.1']).src === '[.S [.DP every hobbit ]\n   ]' && A.dropNodes(T, ['0.0.0', '0.0.1']).src === '[.S [.VP likes [.DP some elf ] ] ]'.replace('.S ', '.S \n   '), 'and one deleted takes its words with it', JSON.stringify(A.dropNodes(T, ['0.0.0', '0.0.1']).src));
+  const at = (s) => A.pathAtCaret(roots, T.indexOf(s) + 1);
+  ok(at('hobbit') === '0.0.1' && at('.VP') === '0.1' && at('.S') === '0' && A.pathAtCaret(A.treeSpans('a b'), 9) === null, 'the caret finds its node');
+  ok(same(A.labelsIn([]), ['S', 'CP', 'DP', 'NP', 'VP', 'AP']) && A.labelsIn(['[.IP a [.vP b c ] ]', '[.IP a b ]']).join() === 'S,IP,DP,NP,VP,vP' && A.labelsIn(['[.IP a b ]']).length === 6, 'the labels offered are those in use, then the usual ones', A.labelsIn(['[.IP a [.vP b c ] ]', '[.IP a b ]']).join());
+}
+
+/* ---- F. files ------------------------------------------------------------- */
 ok(/not valid JSON/.test(A.openWorksheet('{"compose": 1,').error) && /set of worksheets/.test(A.openWorksheet('{"compose_bundle":1}').error) && /no lexicon and no exercises/.test(A.openWorksheet('{"a":1}').error)
   && /no exercises/.test(A.openWorksheet('A shopping list').error) && /empty/.test(A.openWorksheet(' ').error), 'a file that is no worksheet is refused with the reason');
 {
@@ -250,4 +313,4 @@ ok(/not valid JSON/.test(A.openWorksheet('{"compose": 1,').error) && /set of wor
 }
 
 if (fails.length) { console.error('✗ authoring suite: ' + fails.length + ' of ' + n + ' checks failed\n    - ' + fails.join('\n    - ')); process.exit(1); }
-console.log('✓ authoring suite OK — ' + n + ' checks (' + library.length + ' worksheets round-trip, ' + looked + ' library trees read, ' + nTargets + ' targets against ' + nMeanings + ' meanings found, the messages and their repairs)');
+console.log('✓ authoring suite OK — ' + n + ' checks (' + library.length + ' worksheets round-trip, ' + looked + ' library trees read, ' + nTargets + ' targets against ' + nMeanings + ' meanings found, ' + drawn + ' trees drawn and edited, the messages and their repairs)');
