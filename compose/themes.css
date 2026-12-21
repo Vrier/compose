@@ -3086,3 +3086,23 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
 /* and View, PNG, Copy LaTeX and Hint take the size of Truth conditions and Reset */
 .app:not(.is-mobile) .prob-head-row .view-btn, .app:not(.is-mobile) .prob-head-row .png-btn,
 .app:not(.is-mobile) .prob-head-row .latex-btn, .app:not(.is-mobile) .prob-head-row .hint-btn { font-size: 12px; padding: 3px 10px; }
+
+/* =========================================================================
+   S102 — one icon set (Feather outlines, `Icon` in app.jsx) for the
+   navigation: the sidebar and rail, the foot's pop-ups, the exercise column's
+   foot, the tablet bar, the ⌘K palette, the right-click menu, the phone Menu,
+   its pages and the tab bar. An icon draws in the text's colour.
+   ========================================================================= */
+.ic { display: inline-block; flex: none; vertical-align: -0.16em; }
+.sb-ico, .sb-nav-glyph, .mb-row-glyph, .ctx-ico, .pal-row .pal-ico, .pal-glyph,
+.sb-search-glyph, .mb-search-glyph, .mb-tab-glyph {
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.mb-kicker-glyph { display: inline-flex; align-items: center; justify-content: center; vertical-align: -0.1em; }
+.sb-code-btn, .sb-code-x { display: inline-grid; place-items: center; }
+.mb-row-side { display: inline-grid; place-items: center; }
+.sb-unlock-btn { display: flex; align-items: center; justify-content: center; gap: 7px; }
+.mb-unlock-btn { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.mb-tab-glyph { height: 22px; }
+.sb-nav-glyph, .sb-ico, .mb-row-glyph { opacity: .85; }
+.tb-menu { padding: 0 10px; }

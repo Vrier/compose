@@ -24,8 +24,10 @@ writes the key and dispatches a `resize` so the hook re-evaluates in-tab.
 - **Derive header** (`mb-dhead`): collection kicker, then the worksheet title
   with a ▾, which is the switch (tap → the Worksheets page, back to Derive,
   S100), and ‹ / › steppers over `flatNav`.
-- **Bottom tab bar** (`renderMobileFoot`, S55 slim four-tab bar) — Derive ⋔ ·
-  Exercises ☰ · Reference 𝑓 · Menu ⋯. No chip row (retired in S55).
+- **Bottom tab bar** (`renderMobileFoot`, S55 slim four-tab bar) — Derive ·
+  Exercises · Reference · Menu, with the tree, list, open-book and three-dot
+  icons of the navigation's one icon set (S102, `Icon` in `app.jsx`). No chip
+  row (retired in S55).
 - **Worksheets page** (`renderMbLibrary`, S100; the S59 switch sheet as a
   pushed page): the desktop worksheet browser at phone size. A `.mb-search`
   box (local `mbQuery` state, never the desktop `navQuery`; non-empty → flat

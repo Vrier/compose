@@ -102,6 +102,55 @@ function composeImportProgress(file, onDone) {
 // gear outline after Feather's "settings" icon (MIT): the cog and the phone Menu
 const GEAR_PATH = 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z';
 
+// S102: one icon set for the navigation (the sidebar, the rail, the phone
+// Menu and tab bar, the ⌘K palette, the right-click menu): Feather's outlines
+// (feathericons.com, The MIT License, Copyright (c) 2013-2023 Cole Bemis),
+// drawn in the text's colour. "tree" and "accessibility" are drawn here in
+// the same style; Feather has neither.
+const ICONS = {
+  'accessibility': '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="7" r="1"/><path d="M7.5 10 12 11l4.5-1M12 11v3.5m0 0-2.5 4m2.5-4 2.5 4"/>',
+  'align-left': '<line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/>',
+  'book': '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+  'book-open': '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  'briefcase': '<rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+  'check-circle': '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+  'command': '<path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/>',
+  'download': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  'edit': '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
+  'edit-3': '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+  'folder': '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+  'globe': '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+  'grid': '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
+  'hash': '<line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/>',
+  'help-circle': '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+  'info': '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
+  'layers': '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+  'life-buoy': '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="4.93" y1="4.93" x2="9.17" y2="9.17"/><line x1="14.83" y1="14.83" x2="19.07" y2="19.07"/><line x1="14.83" y1="9.17" x2="19.07" y2="4.93"/><line x1="4.93" y1="19.07" x2="9.17" y2="14.83"/>',
+  'list': '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
+  'log-in': '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>',
+  'log-out': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+  'map': '<polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>',
+  'menu': '<line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>',
+  'more-horizontal': '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+  'play': '<polygon points="5 3 19 12 5 21 5 3"/>',
+  'play-circle': '<circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/>',
+  'rotate-ccw': '<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>',
+  'search': '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+  'settings': '<circle cx="12" cy="12" r="3"/><path d="' + GEAR_PATH + '"/>',
+  'share': '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>',
+  'tree': '<circle cx="12" cy="4.5" r="2.5"/><circle cx="5" cy="19.5" r="2.5"/><circle cx="19" cy="19.5" r="2.5"/><path d="M10.9 6.8 6.1 17.2M13.1 6.8l4.8 10.4"/>',
+  'unlock': '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
+  'upload': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+  'user': '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  'users': '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  'x': '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+};
+function Icon({ name, size, className }) {
+  const s = size || 16;
+  return <svg className={'ic' + (className ? ' ' + className : '')} viewBox="0 0 24 24" width={s} height={s} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: ICONS[name] || '' }} />;
+}
+function ico(name, size) { return <Icon name={name} size={size} />; }
+
 function PhoneInterstitial({ onContinue }) {
   const url = window.location.href;
   const a = (window.COMPOSE_CONFIG && window.COMPOSE_CONFIG.assignment) || {};
@@ -1284,12 +1333,12 @@ function App() {
   // the centre column with a breadcrumb, back button and an
   // "open standalone" affordance.
   const DOC_PAGES = [
-    { path: '/help/', title: 'Student help', glyph: '?', hay: 'help student rules symbols grading' },
-    { path: '/guide/', title: 'Instructor guide', glyph: '\u25c6', hay: 'guide instructor hosting authoring' },
-    { path: '/help/guides/', title: 'Worked walkthroughs', glyph: '\u25b7', hay: 'help videos walkthrough derivation guides' },
-    { path: '/files/', title: 'Downloads & site map', glyph: '\u2913', hay: 'files downloads site map worksheets json' },
-    { path: '/about/', title: 'About & how to cite', glyph: '\u00a7', hay: 'about cite citation credits accounts' },
-    { path: '/accessibility/', title: 'Accessibility', glyph: '\u263c', hay: 'accessibility wcag screen reader keyboard contrast conformance' },
+    { path: '/help/', title: 'Student help', glyph: ico('life-buoy'), hay: 'help student rules symbols grading' },
+    { path: '/guide/', title: 'Instructor guide', glyph: ico('map'), hay: 'guide instructor hosting authoring' },
+    { path: '/help/guides/', title: 'Worked walkthroughs', glyph: ico('play-circle'), hay: 'help videos walkthrough derivation guides' },
+    { path: '/files/', title: 'Downloads & site map', glyph: ico('download'), hay: 'files downloads site map worksheets json' },
+    { path: '/about/', title: 'About & how to cite', glyph: ico('info'), hay: 'about cite citation credits accounts' },
+    { path: '/accessibility/', title: 'Accessibility', glyph: ico('accessibility'), hay: 'accessibility wcag screen reader keyboard contrast conformance' },
   ];
   const [docPath, setDocPath] = useState(null);
   const [, setDocTick] = useState(0); // bump when a fetch settles
@@ -2440,15 +2489,15 @@ function App() {
         {showInstr && renderFootPop('instr', 'For instructors', (
           <React.Fragment>
             <div className="foot-pop-kicker">Author</div>
-            {footItem('editor', '✎', 'Worksheet editor', () => openEditorSurface(), page === 'editor')}
-            {footItem('scratch', '✐', 'Scratchpad', () => openScratchpad(), page === 'scratch')}
-            {footItem('reading', '¶', 'Reading editor', () => setModal('reading'))}
-            {footItem('import', '↑', 'Import worksheet…', () => { setLoadErr(null); if (fileInput.current) fileInput.current.click(); })}
+            {footItem('editor', ico('edit-3'), 'Worksheet editor', () => openEditorSurface(), page === 'editor')}
+            {footItem('scratch', ico('edit'), 'Scratchpad', () => openScratchpad(), page === 'scratch')}
+            {footItem('reading', ico('align-left'), 'Reading editor', () => setModal('reading'))}
+            {footItem('import', ico('upload'), 'Import worksheet…', () => { setLoadErr(null); if (fileInput.current) fileInput.current.click(); })}
             {isFullBuild && tier === 'instructor' && (
               <React.Fragment>
                 <div className="foot-pop-kicker">Classes</div>
-                {footItem('assign', '☑', 'Assign & share', () => setPage('assign'), page === 'assign')}
-                {footItem('dash', '◈', 'My versions', () => setPage('dash'), page === 'dash')}
+                {footItem('assign', ico('users'), 'Assign & share', () => setPage('assign'), page === 'assign')}
+                {footItem('dash', ico('globe'), 'My versions', () => setPage('dash'), page === 'dash')}
               </React.Fragment>
             )}
             {isFullBuild && GUIDE_PAGE && (
@@ -2475,7 +2524,7 @@ function App() {
                 <span className="sb-tier-badge">{tier === 'instructor' ? 'instructor' : 'student'}</span>
               </div>
             </div>
-            {footItem('signout', '→', 'Sign out', () => { setAuth(null); setPage('practice'); })}
+            {footItem('signout', ico('log-out'), 'Sign out', () => { setAuth(null); setPage('practice'); })}
           </div>
         ))}
       </React.Fragment>
@@ -2499,7 +2548,7 @@ function App() {
       <button type="button" className={'sb-acct' + (open ? ' open' : '')} data-foot-pop="account"
         aria-expanded={open} aria-controls={open ? 'foot-pop-account' : undefined}
         onClick={(e) => toggleFootPop('account', e)}>
-        <span className={'sb-acct-av' + (id.anon ? ' anon' : '')} aria-hidden="true">{id.anon ? '◉' : id.initial}</span>
+        <span className={'sb-acct-av' + (id.anon ? ' anon' : '')} aria-hidden="true">{id.anon ? ico('user', 15) : id.initial}</span>
         <span className="sb-acct-main">
           <span className="sb-acct-name">{id.main}</span>
           <span className="sb-acct-sub">{id.sub}</span>
@@ -2581,8 +2630,8 @@ function App() {
   function ctxCodeItems(entry) {
     if (!entry) return [];
     return [
-      { glyph: '⌗', label: 'Share code', act: () => setCodeEntry(entry) },
-      { glyph: '▦', label: 'QR & link', act: () => setCodeEntry(entry) },
+      { glyph: ico('hash', 14), label: 'Share code', act: () => setCodeEntry(entry) },
+      { glyph: ico('grid', 14), label: 'QR & link', act: () => setCodeEntry(entry) },
     ];
   }
   // "Copy to editor": load the worksheet's JSON, retitle it "… (copy)" and
@@ -2619,15 +2668,15 @@ function App() {
       if (!v) return [];
       const rawKey = l.key.split(':').slice(2).join(':');
       return [
-        { glyph: '⌗', label: 'Share code', act: () => shareVersionById(l.versionId) },
-        { glyph: '▦', label: 'QR & link', act: () => shareVersionById(l.versionId) },
-        { glyph: '✎', label: 'Edit this worksheet', act: () => openHostedEditor(v, rawKey) },
+        { glyph: ico('hash', 14), label: 'Share code', act: () => shareVersionById(l.versionId) },
+        { glyph: ico('grid', 14), label: 'QR & link', act: () => shareVersionById(l.versionId) },
+        { glyph: ico('edit-3', 14), label: 'Edit this worksheet', act: () => openHostedEditor(v, rawKey) },
       ];
     }
     // class worksheets carry no code a student may share — omit those items
     const entry = isFullBuild && !l.classSlug ? composeCuratedForWorksheet(l.key) : null;
     return ctxCodeItems(entry).concat(showInstr
-      ? [{ glyph: '✎', label: 'Copy to editor', act: () => ctxCopyToEditor(l.key, l.title) }]
+      ? [{ glyph: ico('edit-3', 14), label: 'Copy to editor', act: () => ctxCopyToEditor(l.key, l.title) }]
       : []);
   }
   function renderWsRow(l) {
@@ -2670,7 +2719,7 @@ function App() {
                           <span className="sb-coll-count">{c.items.length}</span>
                         </button>
                         {ce && <button type="button" className="sb-code-btn" title={'Unlock code for “' + c.label + '” — code + QR'}
-                          aria-label={'Unlock code for ' + c.label} onClick={() => setCodeEntry(ce)}>⌗</button>}
+                          aria-label={'Unlock code for ' + c.label} onClick={() => setCodeEntry(ce)}>{ico('hash', 13)}</button>}
                       </div>
                       {openId === c.id && c.items.map((l) => renderWsRow(l))}
                     </div>
@@ -2706,7 +2755,7 @@ function App() {
                           <span className="sb-coll-count">{total}</span>
                         </button>
                         {fce && <button type="button" className="sb-code-btn" title={'Unlock code for “' + fLabel + '” — code + QR'}
-                          aria-label={'Unlock code for ' + fLabel} onClick={() => setCodeEntry(fce)}>⌗</button>}
+                          aria-label={'Unlock code for ' + fLabel} onClick={() => setCodeEntry(fce)}>{ico('hash', 13)}</button>}
                       </div>
                       {famOpen && <div className="sb-fam-body">{famCols.map(renderColl)}</div>}
                     </div>
@@ -2732,7 +2781,7 @@ function App() {
                         {openId === cid && items.length === 0 && <div className="sb-empty-note">This class has no worksheets yet.</div>}
                         {openId === cid && (
                           <button type="button" className="sb-row sb-leave-row" title="Remove this class from your list" onClick={() => leaveClass(c)}>
-                            <span className="sb-ico" aria-hidden="true">✕</span>
+                            <span className="sb-ico" aria-hidden="true">{ico('x', 14)}</span>
                             <span className="sb-row-label">Leave this class…</span>
                           </button>
                         )}
@@ -2755,9 +2804,9 @@ function App() {
                         <div className="sb-coll-row">
                           <button type="button" className="sb-coll-head" aria-expanded={openId === oid}
                             onContextMenu={(e) => openCtxMenu(e, [
-                              { glyph: '⌗', label: 'Share code', act: () => shareVersionById(v.id) },
-                              { glyph: '▦', label: 'QR & link', act: () => shareVersionById(v.id) },
-                              { glyph: '✎', label: 'Edit in worksheet editor', act: () => openHostedEditor(v) },
+                              { glyph: ico('hash', 14), label: 'Share code', act: () => shareVersionById(v.id) },
+                              { glyph: ico('grid', 14), label: 'QR & link', act: () => shareVersionById(v.id) },
+                              { glyph: ico('edit-3', 14), label: 'Edit in worksheet editor', act: () => openHostedEditor(v) },
                             ])}
                             onClick={() => setOpenColl(openId === oid ? '' : oid)}>
                             <span className="sb-coll-caret" aria-hidden="true">{openId === oid ? '▾' : '▸'}</span>
@@ -2765,7 +2814,7 @@ function App() {
                             <span className="sb-coll-count">{items.length}</span>
                           </button>
                           <button type="button" className="sb-code-btn" title={'Unlock code for “' + v.title + '” — code + QR'}
-                            aria-label={'Unlock code for ' + v.title} onClick={() => shareVersionById(v.id)}>⌗</button>
+                            aria-label={'Unlock code for ' + v.title} onClick={() => shareVersionById(v.id)}>{ico('hash', 13)}</button>
                         </div>
                         {openId === oid && items.map((l) => renderWsRow(l))}
                         {openId === oid && items.length === 0 && <div className="sb-empty-note">This version has no worksheets yet.</div>}
@@ -2776,7 +2825,7 @@ function App() {
               )}
               {isFullBuild && (
                 <div className="sb-unlock-wrap">
-                  <button type="button" className="sb-unlock-btn" onClick={() => setUnlockOpen(true)}>⊕ Unlock with a code</button>
+                  <button type="button" className="sb-unlock-btn" onClick={() => setUnlockOpen(true)}>{ico('unlock', 14)}<span>Unlock with a code</span></button>
                 </div>
               )}
               {isFullBuild && unlockedEntries.length > 0 && (
@@ -2788,10 +2837,10 @@ function App() {
                   {unlockedEntries.map((e) => (
                     <div className="sb-row-split" key={e.key}>
                       <button type="button" className="sb-row"
-                        onContextMenu={(ev) => openCtxMenu(ev, ctxCodeItems(e).concat(e.kind === 'worksheet' && showInstr ? [{ glyph: '✎', label: 'Copy to editor', act: () => ctxCopyToEditor(e.key, e.title) }] : []))}
-                        onClick={() => openCuratedEntry(e)}><span className="sb-ico" aria-hidden="true">⌗</span><span className="sb-row-label">{e.title}</span></button>
+                        onContextMenu={(ev) => openCtxMenu(ev, ctxCodeItems(e).concat(e.kind === 'worksheet' && showInstr ? [{ glyph: ico('edit-3', 14), label: 'Copy to editor', act: () => ctxCopyToEditor(e.key, e.title) }] : []))}
+                        onClick={() => openCuratedEntry(e)}><span className="sb-ico" aria-hidden="true">{ico('unlock', 14)}</span><span className="sb-row-label">{e.title}</span></button>
                       <button type="button" className="sb-code-x" title="Remove from your list (the code unlocks it again any time)"
-                        aria-label={'Remove ' + e.title + ' from your list'} onClick={() => removeUnlocked(e.key)}>✕</button>
+                        aria-label={'Remove ' + e.title + ' from your list'} onClick={() => removeUnlocked(e.key)}>{ico('x', 14)}</button>
                     </div>
                   ))}
                 </div>
@@ -2809,16 +2858,16 @@ function App() {
                       <div className="sb-row-split" key={fk}>
                         <button type="button" className="sb-row"
                           onContextMenu={(ev) => openCtxMenu(ev, ctxCodeItems(fe))}
-                          onClick={() => { if (fe) applyCuratedEntry(fe); }}><span className="sb-ico" aria-hidden="true">📖</span><span className="sb-row-label">{label}</span></button>
+                          onClick={() => { if (fe) applyCuratedEntry(fe); }}><span className="sb-ico" aria-hidden="true">{ico('book', 14)}</span><span className="sb-row-label">{label}</span></button>
                         {fe && <button type="button" className="sb-code-btn" title={'Unlock code for the whole ' + label + ' collection — code + QR'}
-                          aria-label={'Unlock code for ' + label} onClick={() => setCodeEntry(fe)}>⌗</button>}
+                          aria-label={'Unlock code for ' + label} onClick={() => setCodeEntry(fe)}>{ico('hash', 13)}</button>}
                       </div>
                     );
                   })}
                 </div>
               )}
               <button type="button" className="sb-row" onClick={() => { setLoadErr(null); setModal('files'); }}>
-                <span className="sb-ico" aria-hidden="true">↑</span>
+                <span className="sb-ico" aria-hidden="true">{ico('folder', 14)}</span>
                 <span className="sb-row-label">Open a file…</span>
               </button>
             </div>
@@ -2836,7 +2885,7 @@ function App() {
         {isFullBuild && (
           <div className="sb-search-wrap">
             <div className="sb-search">
-              <span className="sb-search-glyph" aria-hidden="true">⌕</span>
+              <span className="sb-search-glyph" aria-hidden="true">{ico('search', 14)}</span>
               <input ref={searchRef} value={navQuery} onChange={(e) => setNavQuery(e.target.value)}
                 aria-label="Search worksheets" placeholder="Search worksheets…" />
               <button type="button" className="sb-kbd" title="Command palette (⌘K)" aria-label="Open the command palette" onClick={() => openPalette()}>⌘K</button>
@@ -2858,9 +2907,9 @@ function App() {
           )}
         </div>
         <div className="sb-nav">
-          {footRow('progress', '✓', 'Progress', grandSolved + ' solved', () => { setFootPop(null); setDrawer(null); setPage('progress'); }, { current: page === 'progress' })}
-          {showInstr && footRow('instr', '✎', 'For instructors', null, (e) => toggleFootPop('instr', e), { pop: true, current: instrOn && !instrOpen })}
-          {isFullBuild && footRow('help', 'ⓘ', 'Help', null, (e) => toggleFootPop('help', e), { pop: true, current: helpOn })}
+          {footRow('progress', ico('check-circle'), 'Progress', grandSolved + ' solved', () => { setFootPop(null); setDrawer(null); setPage('progress'); }, { current: page === 'progress' })}
+          {showInstr && footRow('instr', ico('briefcase'), 'For instructors', null, (e) => toggleFootPop('instr', e), { pop: true, current: instrOn && !instrOpen })}
+          {isFullBuild && footRow('help', ico('help-circle'), 'Help', null, (e) => toggleFootPop('help', e), { pop: true, current: helpOn })}
           {!isTablet && renderSettingsCog({ up: true, label: 'Settings' })}
           {isFullBuild && renderAccountRow()}
           {renderFootPops()}
@@ -2901,20 +2950,20 @@ function App() {
         {/* one icon per destination, gated as in the expanded sidebar (S36,
             S100): every destination is reachable from the rail */}
         <button type="button" className="rail-btn" title="Search everything (⌘K)" aria-label="Search everything (⌘K)"
-          onClick={() => openPalette()}>⌕</button>
+          onClick={() => openPalette()}>{ico('search', 18)}</button>
         <button type="button" className="rail-btn" title="All worksheets" aria-label="All worksheets"
-          onClick={() => drillOut('library')}>❏</button>
+          onClick={() => drillOut('library')}>{ico('layers', 18)}</button>
         {hasContent && <button type="button" className={'rail-btn' + (exOpen && page === 'practice' ? ' on' : '')} title="Exercises in this worksheet" aria-label="Exercises in this worksheet"
-          onClick={() => { setPage('practice'); setExOpen(true); }}>☰</button>}
+          onClick={() => { setPage('practice'); setExOpen(true); }}>{ico('list', 18)}</button>}
         {t && <button type="button" className="rail-btn" title={'Resume: ' + (t.p ? navLabel(t.g, t.p) : t.l.title)} aria-label={'Resume: ' + (t.p ? navLabel(t.g, t.p) : t.l.title)}
-          onClick={() => resumeNow(t)}>↻</button>}
+          onClick={() => resumeNow(t)}>{ico('play', 17)}</button>}
         <button type="button" className={'rail-btn' + (page === 'progress' ? ' on' : '')} title="Progress" aria-label="Progress"
-          onClick={() => setPage('progress')}>✓</button>
-        {showInstr && railPop('instr', '✎', 'For instructors')}
-        {isFullBuild && railPop('help', 'ⓘ', 'Help')}
+          onClick={() => setPage('progress')}>{ico('check-circle', 18)}</button>
+        {showInstr && railPop('instr', ico('briefcase', 18), 'For instructors')}
+        {isFullBuild && railPop('help', ico('help-circle', 18), 'Help')}
         <div className="rail-spacer" />
         {renderSettingsCog({ up: true, rail: true })}
-        {isFullBuild && railPop('account', '◉', 'Account')}
+        {isFullBuild && railPop('account', ico('user', 18), 'Account')}
         {renderFootPops()}
       </div>
     );
@@ -2996,12 +3045,12 @@ function App() {
                   <React.Fragment>
                     <button type="button" className="sb-row" title="Copy the unlock code — entering it on any COMPOSE page adds this set to the sidebar"
                       onClick={() => { try { navigator.clipboard.writeText(entry.code); } catch (e) {} setFootCopied(true); setTimeout(() => setFootCopied(false), 1500); }}>
-                      <span className="sb-ico" aria-hidden="true">⌗</span>
+                      <span className="sb-ico" aria-hidden="true">{ico('hash', 14)}</span>
                       <span className="sb-row-label">{footCopied ? '✓ Code copied' : 'Code · '}{!footCopied && <span className="mono">{entry.code}</span>}</span>
                     </button>
                     <button type="button" className="sb-row" title="QR code that unlocks this worksheet — scan or project it"
                       onClick={() => setCodeEntry(entry)}>
-                      <span className="sb-ico" aria-hidden="true">▦</span>
+                      <span className="sb-ico" aria-hidden="true">{ico('grid', 14)}</span>
                       <span className="sb-row-label">QR &amp; link</span>
                     </button>
                   </React.Fragment>
@@ -3010,13 +3059,13 @@ function App() {
                 if (tier === 'instructor' && vid) return (
                   <button type="button" className="sb-row" disabled={shareBusy} title="Unlock code + QR for this hosted worksheet"
                     onClick={() => shareVersionById(vid)}>
-                    <span className="sb-ico" aria-hidden="true">⌗</span>
+                    <span className="sb-ico" aria-hidden="true">{ico('hash', 14)}</span>
                     <span className="sb-row-label">{shareBusy ? '…' : 'Code & QR'}</span>
                   </button>
                 );
                 return null;
               })()}
-              <button type="button" className="sb-row" onClick={resetAllProgress} title="Clear all progress for this worksheet"><span className="sb-ico" aria-hidden="true">↺</span><span className="sb-row-label">Reset all derivations</span></button>
+              <button type="button" className="sb-row" onClick={resetAllProgress} title="Clear all progress for this worksheet"><span className="sb-ico" aria-hidden="true">{ico('rotate-ccw', 14)}</span><span className="sb-row-label">Reset all derivations</span></button>
             </div>
           )}
       </aside>
@@ -3115,11 +3164,7 @@ function App() {
           title="Settings" aria-label="Settings" aria-haspopup="dialog" aria-expanded={settingsOpen}
           aria-controls={settingsOpen ? 'settings-pop' : undefined}
           onClick={() => setSettingsOpen((v) => !v)}>
-          {/* gear outline after Feather's "settings" icon (MIT) */}
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="12" r="3" />
-            <path d={GEAR_PATH} />
-          </svg>
+          {ico('settings', 18)}
           {o.label && <span className="cog-label">{o.label}</span>}
         </button>
         {settingsOpen && (
@@ -3152,7 +3197,7 @@ function App() {
     return (
       <div className="tb-bar">
         <button type="button" className="tb-btn tb-menu" aria-label="Open navigation" title="Menu"
-          onClick={() => setDrawer(drawer === 'nav' ? null : 'nav')}>{'\u2630'}</button>
+          onClick={() => setDrawer(drawer === 'nav' ? null : 'nav')}>{ico('menu', 20)}</button>
         <div className="tb-title-wrap">
           {crumb && <span className="tb-crumb">{crumb}</span>}
           <span className="tb-title lx">{title}</span>
@@ -3169,7 +3214,7 @@ function App() {
         )}
         <button type="button" className={'tb-btn tb-ref' + (drawer === 'ref' ? ' on' : '')} aria-label="Open reference panel"
           title="Reference — Lexicon, Rules, Notes" onClick={() => setDrawer(drawer === 'ref' ? null : 'ref')}>
-          <span aria-hidden="true">{'\uD835\uDC53'}</span><span className="tb-ref-label">Reference</span></button>
+          {ico('book-open', 17)}<span className="tb-ref-label">Reference</span></button>
         {renderSettingsCog()}
       </div>
     );
@@ -3228,7 +3273,7 @@ function App() {
     LIB.forEach((l) => {
       const coll = collectionOf(l) || 'Worksheets';
       if (q && !((l.title || '') + ' ' + coll).toLowerCase().includes(q)) return;
-      out.push({ glyph: '❏', label: l.title, kicker: coll, act: () => openWorksheetKey(l.key) });
+      out.push({ glyph: ico('layers', 15), label: l.title, kicker: coll, act: () => openWorksheetKey(l.key) });
     });
     return out;
   }
@@ -3238,21 +3283,21 @@ function App() {
     groups.forEach((g, gi) => g.problems.forEach((p, pi) => {
       const label = navLabel(g, p) || '';
       if (q && !label.toLowerCase().includes(q)) return;
-      out.push({ glyph: '☰', label, kicker: 'exercise', act: () => { setPage('practice'); setSel({ gi, pi }); setExOpen(true); } });
+      out.push({ glyph: ico('list', 15), label, kicker: 'exercise', act: () => { setPage('practice'); setSel({ gi, pi }); setExOpen(true); } });
     }));
     return out;
   }
   function palettePageRows(q) {
     const rows = [
-      { glyph: '✓', label: 'Progress', kicker: 'page', hay: 'progress solved score summary save restore file', act: () => setPage('progress') },
+      { glyph: ico('check-circle', 15), label: 'Progress', kicker: 'page', hay: 'progress solved score summary save restore file', act: () => setPage('progress') },
     ];
     if (showInstr) {
-      rows.push({ glyph: '✎', label: 'Worksheet editor', kicker: '⌘E', hay: 'editor new worksheet author', act: () => openEditorSurface() });
-      rows.push({ glyph: '✐', label: 'Scratchpad', kicker: 'page', hay: 'scratchpad free composition', act: () => openScratchpad() });
+      rows.push({ glyph: ico('edit-3', 15), label: 'Worksheet editor', kicker: '⌘E', hay: 'editor new worksheet author', act: () => openEditorSurface() });
+      rows.push({ glyph: ico('edit', 15), label: 'Scratchpad', kicker: 'page', hay: 'scratchpad free composition', act: () => openScratchpad() });
     }
     if (tier === 'instructor') {
-      rows.push({ glyph: '☑', label: 'Assign & share', kicker: 'page', hay: 'assign share class students choose', act: () => setPage('assign') });
-      rows.push({ glyph: '◈', label: 'My versions', kicker: 'page', hay: 'dash versions hosting account', act: () => setPage('dash') });
+      rows.push({ glyph: ico('users', 15), label: 'Assign & share', kicker: 'page', hay: 'assign share class students choose', act: () => setPage('assign') });
+      rows.push({ glyph: ico('globe', 15), label: 'My versions', kicker: 'page', hay: 'dash versions hosting account', act: () => setPage('dash') });
     }
     if (isFullBuild) {
       // N7/A1: doc pages open in-app (the standalone URLs stay reachable from
@@ -3263,16 +3308,16 @@ function App() {
   }
   function paletteActionRows(q) {
     const rows = [
-      { glyph: '⌘', label: 'Keyboard shortcuts', kicker: 'action', hay: 'keyboard shortcuts keys', act: () => setShortcutsOpen(true) },
-      { glyph: '⚙', label: 'Settings', kicker: 'action', hay: 'settings preferences options display dark mode contrast layout teacher', act: () => setSettingsOpen(true) },
+      { glyph: ico('command', 15), label: 'Keyboard shortcuts', kicker: 'action', hay: 'keyboard shortcuts keys', act: () => setShortcutsOpen(true) },
+      { glyph: ico('settings', 15), label: 'Settings', kicker: 'action', hay: 'settings preferences options display dark mode contrast layout teacher', act: () => setSettingsOpen(true) },
     ];
     if (tier === 'instructor' && hosted && hosted.versionId) {
-      rows.push({ glyph: '⇗', label: 'Share this worksheet · code + QR', kicker: 'action', hay: 'share unlock code qr version link students', act: () => shareVersionById(hosted.versionId) });
+      rows.push({ glyph: ico('share', 15), label: 'Share this worksheet · code + QR', kicker: 'action', hay: 'share unlock code qr version link students', act: () => shareVersionById(hosted.versionId) });
     }
     if (isFullBuild) {
-      rows.push({ glyph: '⊕', label: 'Unlock a worksheet set', kicker: 'action', hay: 'unlock code class enrol redeem worksheet set', act: () => setUnlockOpen(true) });
-      if (tier === 'anon') rows.push({ glyph: '◉', label: 'Sign in or create an account', kicker: 'action', hay: 'sign in account register', act: () => { setSigninMode('login'); setPage('signin'); } });
-      else rows.push({ glyph: '→', label: 'Sign out', kicker: 'action', hay: 'sign out log out', act: () => { setAuth(null); setPage('practice'); } });
+      rows.push({ glyph: ico('unlock', 15), label: 'Unlock a worksheet set', kicker: 'action', hay: 'unlock code class enrol redeem worksheet set', act: () => setUnlockOpen(true) });
+      if (tier === 'anon') rows.push({ glyph: ico('log-in', 15), label: 'Sign in or create an account', kicker: 'action', hay: 'sign in account register', act: () => { setSigninMode('login'); setPage('signin'); } });
+      else rows.push({ glyph: ico('log-out', 15), label: 'Sign out', kicker: 'action', hay: 'sign out log out', act: () => { setAuth(null); setPage('practice'); } });
     }
     return q ? rows.filter((r) => (r.label + ' ' + r.hay).toLowerCase().includes(q)) : rows;
   }
@@ -3289,7 +3334,7 @@ function App() {
         const gid = dot > 0 ? r.ex.slice(0, dot) : '', pid = dot > 0 ? r.ex.slice(dot + 1) : '';
         const g = gs.find((x) => x.id === gid);
         const pb = g && g.problems.find((x) => x.id === pid);
-        return { glyph: '☰', label: pb ? navLabel(g, pb) : l.title, kicker: relTime(r.at), act: () => openRecent(r) };
+        return { glyph: ico('play', 14), label: pb ? navLabel(g, pb) : l.title, kicker: relTime(r.at), act: () => openRecent(r) };
       }).filter(Boolean));
       push('Go to', palettePageRows(''));
       push('Actions', paletteActionRows(''));
@@ -3328,7 +3373,7 @@ function App() {
       <div className="pal-scrim" onClick={() => closePalette()}>
         <div className="pal" role="dialog" aria-modal="true" aria-label="Search and jump to anything" onClick={(e) => e.stopPropagation()}>
           <div className="pal-search">
-            <span className="pal-glyph" aria-hidden="true">⌕</span>
+            <span className="pal-glyph" aria-hidden="true">{ico('search', 16)}</span>
             <input ref={paletteRef} value={paletteQ}
               onChange={(e) => { setPaletteQ(e.target.value); setPaletteIdx(0); }}
               onKeyDown={onPaletteKey}
@@ -3645,12 +3690,12 @@ function App() {
         <React.Fragment>
           <button type="button" className="mb-row" title="Copy the unlock code — entering it on any COMPOSE page adds this set to the worksheet list"
             onClick={() => { try { navigator.clipboard.writeText(entry.code).catch(() => {}); } catch (e) {} setMbFootCopied(true); setTimeout(() => setMbFootCopied(false), 1500); }}>
-            <span className="mb-row-glyph" aria-hidden="true">⌗</span>
+            <span className="mb-row-glyph" aria-hidden="true">{ico('hash', 18)}</span>
             <span className="mb-row-label">{mbFootCopied ? '✓ Code copied' : 'Code · '}{!mbFootCopied && <span className="mono">{entry.code}</span>}</span>
           </button>
           <button type="button" className="mb-row" title="QR code that unlocks this worksheet — scan or project it"
             onClick={() => setCodeEntry(entry)}>
-            <span className="mb-row-glyph" aria-hidden="true">▦</span>
+            <span className="mb-row-glyph" aria-hidden="true">{ico('grid', 18)}</span>
             <span className="mb-row-label">QR &amp; link</span>
           </button>
         </React.Fragment>
@@ -3659,7 +3704,7 @@ function App() {
       if (tier === 'instructor' && vid) return (
         <button type="button" className="mb-row" disabled={shareBusy} title="Unlock code + QR for this hosted worksheet"
           onClick={() => shareVersionById(vid)}>
-          <span className="mb-row-glyph" aria-hidden="true">⌗</span>
+          <span className="mb-row-glyph" aria-hidden="true">{ico('hash', 18)}</span>
           <span className="mb-row-label">{shareBusy ? '…' : 'Code & QR'}</span>
         </button>
       );
@@ -3685,7 +3730,7 @@ function App() {
           <div className="mb-ex-foot">
             {codeRows}
             <button type="button" className="mb-row" onClick={resetAllProgress} title="Clear all progress for this worksheet">
-              <span className="mb-row-glyph" aria-hidden="true">↺</span>
+              <span className="mb-row-glyph" aria-hidden="true">{ico('rotate-ccw', 18)}</span>
               <span className="mb-row-label">Reset all derivations</span>
             </button>
           </div>
@@ -3765,14 +3810,6 @@ function App() {
       </div>
     );
   }
-  function gearSvg(size) {
-    return (
-      <svg viewBox="0 0 24 24" width={size || 18} height={size || 18} aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="12" r="3" />
-        <path d={GEAR_PATH} />
-      </svg>
-    );
-  }
   // S100: the phone Menu is a short list of pages: the account, Resume, then
   // Worksheets, Progress, For instructors (an instructor's), Help & about and
   // Settings. Each opens a pushed page with a back control (Settings a sheet).
@@ -3785,7 +3822,7 @@ function App() {
           {isFullBuild && (
             <button type="button" className="mb-acct"
               onClick={() => { if (id.anon) { setSigninMode('login'); mbPush('signin'); } else mbPush('account'); }}>
-              <span className={'mb-acct-av' + (id.anon ? ' anon' : '')} aria-hidden="true">{id.anon ? '◉' : id.initial}</span>
+              <span className={'mb-acct-av' + (id.anon ? ' anon' : '')} aria-hidden="true">{id.anon ? ico('user', 18) : id.initial}</span>
               <span className="mb-acct-main">
                 <span className="mb-acct-name">{id.main}</span>
                 <span className="mb-acct-sub">{id.sub}</span>
@@ -3804,11 +3841,11 @@ function App() {
             </button>
           )}
           <div className="mb-menu-list">
-            {mbRow('ws', '❏', 'Worksheets', custom ? 'Custom exercise' : (lib ? lib.title : null), () => mbPush('library'))}
-            {mbRow('progress', '✓', 'Progress', grandSolved + ' solved', () => mbPush('progress'))}
-            {showInstr && mbRow('instr', '✎', 'For instructors', null, () => mbPush('instructors'))}
-            {isFullBuild && mbRow('help', 'ⓘ', 'Help & about', null, () => mbPush('help'))}
-            {mbRow('settings', gearSvg(17), 'Settings', null, () => setSheet('settings'))}
+            {mbRow('ws', ico('layers', 18), 'Worksheets', custom ? 'Custom exercise' : (lib ? lib.title : null), () => mbPush('library'))}
+            {mbRow('progress', ico('check-circle', 18), 'Progress', grandSolved + ' solved', () => mbPush('progress'))}
+            {showInstr && mbRow('instr', ico('briefcase', 18), 'For instructors', null, () => mbPush('instructors'))}
+            {isFullBuild && mbRow('help', ico('help-circle', 18), 'Help & about', null, () => mbPush('help'))}
+            {mbRow('settings', ico('settings', 18), 'Settings', null, () => setSheet('settings'))}
           </div>
           <div className="mb-stamp">{BUILD.label || 'COMPOSE'}{BUILD.version ? ' · v' + BUILD.version : ''}{BUILD.date ? ' · ' + BUILD.date : ''}</div>
         </div>
@@ -3825,21 +3862,21 @@ function App() {
   function renderMbInstructors() {
     return (
       <div className="mb-page">
-        {mbKicker('✎', 'Author')}
-        {mbRow('editor', '✎', 'Worksheet editor', null, () => openEditorSurface())}
-        {mbRow('scratch', '✐', 'Scratchpad', null, () => mbPush('scratch', MB_TO_INSTR))}
-        {mbRow('notes', '¶', 'Reading editor', null, () => setModal('reading'))}
-        {mbRow('import', '↑', 'Import worksheet…', null, () => { setLoadErr(null); if (fileInput.current) fileInput.current.click(); })}
+        {mbKicker(ico('edit-3', 12), 'Author')}
+        {mbRow('editor', ico('edit-3', 18), 'Worksheet editor', null, () => openEditorSurface())}
+        {mbRow('scratch', ico('edit', 18), 'Scratchpad', null, () => mbPush('scratch', MB_TO_INSTR))}
+        {mbRow('notes', ico('align-left', 18), 'Reading editor', null, () => setModal('reading'))}
+        {mbRow('import', ico('upload', 18), 'Import worksheet…', null, () => { setLoadErr(null); if (fileInput.current) fileInput.current.click(); })}
         {isFullBuild && tier === 'instructor' && (
           <div>
-            {mbKicker('☑', 'Classes')}
-            {mbRow('assign', '☑', 'Assign & share', null, () => mbPush('assign', MB_TO_INSTR))}
-            {mbRow('dash', '◈', 'My versions', null, () => mbPush('dash', MB_TO_INSTR))}
+            {mbKicker(ico('users', 12), 'Classes')}
+            {mbRow('assign', ico('users', 18), 'Assign & share', null, () => mbPush('assign', MB_TO_INSTR))}
+            {mbRow('dash', ico('globe', 18), 'My versions', null, () => mbPush('dash', MB_TO_INSTR))}
           </div>
         )}
         {isFullBuild && GUIDE_PAGE && (
           <div>
-            {mbKicker(GUIDE_PAGE.glyph, 'Guide')}
+            {mbKicker(ico('map', 12), 'Guide')}
             {mbRow('guide', GUIDE_PAGE.glyph, GUIDE_PAGE.title, null, () => { setMbBackTo(MB_TO_INSTR); openDoc(GUIDE_PAGE.path); })}
           </div>
         )}
@@ -3898,10 +3935,10 @@ function App() {
     // now just the four-destination tab bar, giving the tree more room.
     const pushed = page !== 'practice';
     const tabs = [
-      { id: 'derive', glyph: '⋔', label: 'Derive' },
-      { id: 'exercises', glyph: '☰', label: 'Exercises' },
-      { id: 'reference', glyph: '𝑓', label: 'Reference' },
-      { id: 'menu', glyph: '⋯', label: 'Menu' },
+      { id: 'derive', glyph: ico('tree', 21), label: 'Derive' },
+      { id: 'exercises', glyph: ico('list', 21), label: 'Exercises' },
+      { id: 'reference', glyph: ico('book-open', 21), label: 'Reference' },
+      { id: 'menu', glyph: ico('more-horizontal', 21), label: 'Menu' },
     ];
     return (
       <div className="mb-foot mb-foot-slim">
@@ -3949,7 +3986,7 @@ function App() {
         {openId === c.id && c.klass && c.items.length === 0 && <div className="empty-note">This class has no worksheets yet.</div>}
         {openId === c.id && c.klass && (
           <button type="button" className="mb-row mb-leave-row" onClick={() => leaveClass(c.klass)}>
-            <span className="mb-row-glyph" aria-hidden="true">✕</span>
+            <span className="mb-row-glyph" aria-hidden="true">{ico('x', 18)}</span>
             <span className="mb-row-label">Leave this class…</span>
           </button>
         )}
@@ -3957,7 +3994,7 @@ function App() {
         {openId === c.id && c.own && (
           <React.Fragment>
             <button type="button" className="mb-row" onClick={() => shareVersionById(c.own.id)}>
-              <span className="mb-row-glyph" aria-hidden="true">⌗</span>
+              <span className="mb-row-glyph" aria-hidden="true">{ico('hash', 18)}</span>
               <span className="mb-row-label">Code &amp; QR</span>
             </button>
             <button type="button" className="mb-row" onClick={() => openHostedEditor(c.own)}>
@@ -3992,12 +4029,12 @@ function App() {
     return (
       <div className="mb-page mb-ws-list">
         <div className="mb-search">
-          <span className="mb-search-glyph" aria-hidden="true">⌕</span>
+          <span className="mb-search-glyph" aria-hidden="true">{ico('search', 16)}</span>
           <input value={mbQuery} onChange={(e) => setMbQuery(e.target.value)}
             aria-label="Search worksheets" placeholder="Search worksheets…" />
         </div>
         {isFullBuild && (
-          <button type="button" className="mb-unlock-btn" onClick={() => { setSheet(null); setUnlockOpen(true); }}>⊕ Unlock with a code</button>
+          <button type="button" className="mb-unlock-btn" onClick={() => { setSheet(null); setUnlockOpen(true); }}>{ico('unlock', 17)}<span>Unlock with a code</span></button>
         )}
         {results ? (
           <div>
@@ -4013,36 +4050,36 @@ function App() {
         )}
         {!results && isFullBuild && unlockedEntries.length > 0 && (
           <div>
-            {mbKicker('⌗', 'Unlocked')}
+            {mbKicker(ico('unlock', 12), 'Unlocked')}
             {unlockedEntries.map((e) => (
               <div className="mb-row-split" key={'unl:' + e.key}>
-                {mbRow('unl:' + e.key, '⌗', e.title, null, () => { openCuratedEntry(e); mbLeave('exercises'); })}
+                {mbRow('unl:' + e.key, ico('unlock', 18), e.title, null, () => { openCuratedEntry(e); mbLeave('exercises'); })}
                 <button type="button" className="mb-row-side" title="Remove from your list (the code unlocks it again any time)"
-                  aria-label={'Remove ' + e.title + ' from your list'} onClick={() => removeUnlocked(e.key)}>✕</button>
+                  aria-label={'Remove ' + e.title + ' from your list'} onClick={() => removeUnlocked(e.key)}>{ico('x', 14)}</button>
               </div>
             ))}
           </div>
         )}
         {!results && isFullBuild && tier === 'instructor' && (
           <div>
-            {mbKicker('📖', 'Full library')}
+            {mbKicker(ico('book', 12), 'Full library')}
             {[['cc', 'Coppock & Champollion'], ['hk', 'Heim & Kratzer'], ['aps', 'Altshuler, Parsons & Schwarzschild'], ['papers', 'Classic papers']].map(([fk, label]) => {
               const fe = composeCuratedByKey(fk);
               return (
                 <div className="mb-row-split" key={'lib:' + fk}>
                   <button type="button" className="mb-row" onClick={() => { if (fe) { applyCuratedEntry(fe); mbLeave('exercises'); } }}>
-                    <span className="mb-row-glyph" aria-hidden="true">📖</span>
+                    <span className="mb-row-glyph" aria-hidden="true">{ico('book', 18)}</span>
                     <span className="mb-row-label">{label}</span>
                   </button>
                   {fe && <button type="button" className="mb-row-side" title={'Unlock code for the whole ' + label + ' collection — code + QR'}
-                    aria-label={'Unlock code for ' + label} onClick={() => setCodeEntry(fe)}>⌗</button>}
+                    aria-label={'Unlock code for ' + label} onClick={() => setCodeEntry(fe)}>{ico('hash', 13)}</button>}
                 </div>
               );
             })}
           </div>
         )}
         <button type="button" className="mb-row" onClick={() => { setLoadErr(null); if (fileInput.current) fileInput.current.click(); }}>
-          <span className="mb-row-glyph" aria-hidden="true">↑</span>
+          <span className="mb-row-glyph" aria-hidden="true">{ico('folder', 18)}</span>
           <span className="mb-row-label">Open a file…</span>
         </button>
       </div>

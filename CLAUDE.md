@@ -54,7 +54,9 @@ behind Caddy (auto-TLS). v1.2.0 (S44) is the FULL CONSOLIDATION on top of the
 sidebar in two zones (S100: Resume, search and the library on top; a pinned
 foot of Progress, For instructors (a signed-in instructor's only, `showInstr`),
 Help, Settings and the account, the last three opening pop-ups beside the
-sidebar) with drill-in exercises column, right
+sidebar; S102: the navigation draws one icon set, `ICONS`/`Icon`/`ico()` in
+app.jsx, Feather outlines, and test/a11y.mjs checks every name the app uses is
+in it) with drill-in exercises column, right
 reference panel (Lexicon/Rules/Notes), the derivation switches in a View menu
 in the tree's header (S99), ⌘K
 palette; three responsive bands (S55/v1.3.0, `useLayoutMode(760,1180)` in

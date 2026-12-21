@@ -315,6 +315,17 @@ E.withNotation('aps', () => {
   eq('no names run together', T.insert('[No', 3, 3, { insert: 'x' }).value, '[No x');
 }
 
+// ---- S102: every icon the app names is in its icon set ---------------------
+{
+  const app = fs.readFileSync(path.join(SRC, 'app.jsx'), 'utf8');
+  const block = app.slice(app.indexOf('const ICONS = {'), app.indexOf('\n};', app.indexOf('const ICONS = {')));
+  const have = new Set([...block.matchAll(/^  '([a-z0-9-]+)':/gm)].map((m) => m[1]));
+  const used = new Set([...app.matchAll(/\bico\('([a-z0-9-]+)'/g), ...app.matchAll(/<Icon name="([a-z0-9-]+)"/g)].map((m) => m[1]));
+  const missing = [...used].filter((n) => !have.has(n)).sort();
+  eq('icon set has ' + have.size + ' icons, every one the app names', missing.join(', '), '');
+  eq('icons used', used.size > 20, true);
+}
+
 if (fails.length) {
   console.log(`✗ a11y suite: ${fails.length} failed, ${pass} passed\n`);
   for (const f of fails) console.log('  ✗ ' + f);

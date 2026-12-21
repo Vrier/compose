@@ -245,7 +245,8 @@ this tradition.</p>
 <h2>Source</h2>
 <p>COMPOSE is open source: <a href="https://github.com/Vrier/compose">github.com/Vrier/compose</a> (MIT).
 It runs on <a href="https://pocketbase.io">PocketBase</a> behind
-<a href="https://caddyserver.com">Caddy</a>.</p>
+<a href="https://caddyserver.com">Caddy</a>. Its navigation icons are from
+<a href="https://feathericons.com">Feather</a> (MIT, © Cole Bemis).</p>
 <div class="about-foot">© ${COMPOSE_DATE} Thomas Stephen · <a href="/">Open the app</a> · <a href="/dash/">Instructor dashboard</a></div>
 </main>
 </body>
