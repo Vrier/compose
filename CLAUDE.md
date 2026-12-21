@@ -153,7 +153,7 @@ scripts/capture-walkthroughs.mjs); `/about/` = citation page; `/_/` = PB
 admin. Worksheets are shared through unlock codes or `.compose.json` files
 only. Instructor content lives in the `versions` collection (bundle JSON),
 validated on save by the real engine running inside PB's goja VM. Deploys:
-push to `main` → GitHub Actions runs all eleven test suites → SSH →
+push to `main` → GitHub Actions runs all twelve test suites → SSH →
 `deploy/deploy.sh` (pull, build, restart). PB data lives in
 `/srv/compose-data`, never touched by deploys; nightly PB zips + Hetzner
 Backups (restore drill passed 2026-07-11, `deploy/restore-drill.sh`). See
@@ -277,6 +277,40 @@ meaning comes from `getMeaning`, never from `solution`, or an unwritten entry
 leaks. `test/student-entries.mjs` (in `npm test`) checks the mark, the refusals
 and that every library entry accepts itself. Not yet: words a Lambda Calculator
 file leaves undefined, which have no key.
+
+## The worksheet editor
+
+`compose/authoring.js` (S110, plain JS, loaded after `exercises.js`) is the
+editor's model; `editor.jsx` is its views.
+
+- `openWorksheet(text)` → the editor's state, `writeWorksheet(state)` → the
+  file. Each lexicon row, exercise and derivation keeps its source object
+  (`src`) and the rest of the file is kept as `base`; an untouched part is
+  written back as it was read, and a touched part is its source with the edited
+  fields replaced. A new field of the format therefore survives editing before
+  the editor knows of it. To make the editor edit a field, add it to `rowOf` /
+  `itemOf` / `groupOf`, to the matching `…Fields`, and to the matching `write…`.
+- An exercise or derivation with no id is keyed by its place (`g0`, `g0p1`), so
+  it goes without an id until it is moved: an edit must not detach saved work.
+- `worksheetSet(state)` is `parseJSON` of the written file. The previews, the
+  messages and Test all read it; there is no second reading of a worksheet. The
+  rules shown are the rules in force: `LCData.defaultAllowed` fixes those of the
+  library's worksheets by id, and a worksheet whose rules are changed drops such
+  an id so that its own rules hold.
+- `diagnoseTree(src, set, allow, { composes, targets, lex })` says what is wrong
+  with a tree, and `diagnoseRow` with a lexicon entry. A message is a sentence
+  with notation in backticks, a level (`error`, `warn`, `info`) and its `fixes`;
+  `applyFix` in `editor.jsx` carries out the ones that are not a new tree.
+- `useDraft` holds the draft, its undo steps and the one draft put aside
+  (`lc2-fe-state`, `lc2-fe-saved`, `lc2-fe-aside`). Anything that replaces the
+  draft goes through `replace`, or through `openInEditor` in `app.jsx`, which
+  gives the editor a new key.
+- Test (`launchCustom` in `app.jsx`) opens the whole worksheet as a custom set
+  with `test: true`: the student's view even in teacher mode (`asTeacher`), keys
+  under `custom<n>/`, dropped at the next launch and never counted.
+- `test/authoring.mjs` (in `npm test`) round-trips every library worksheet,
+  compares the switches with the rules the app applies, and checks every message
+  and that its repair repairs.
 
 ## Linglib cross-check
 

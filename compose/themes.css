@@ -595,16 +595,16 @@ kbd { font-family: var(--mono); font-size: 0.88em; background: var(--panel-2); b
   display: flex; flex-direction: column;
 }
 .fe-header {
-  display: flex; align-items: center; gap: 12px; padding: 16px 20px 14px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px 20px 14px;
   border-bottom: var(--bw) solid var(--line-soft); flex-shrink: 0;
 }
-.fe-header-left { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; }
+.fe-header-left { flex: 1 1 260px; display: flex; align-items: center; gap: 12px; min-width: 0; }
 .fe-title-input {
   font-size: 19px; font-weight: 600; color: var(--ink); background: transparent;
   border: none; outline: none; flex: 1; min-width: 0; font-family: inherit;
 }
 .fe-title-input::placeholder { color: var(--faint-text); }
-.fe-header-right { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+.fe-header-right { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; align-items: center; }
 .fe-import-btn, .fe-export-btn { font-size: 13px !important; }
 .fe-load-app-btn { font-size: 13px !important; padding: 6px 12px !important; }
 /* minimized-editor floating pill */
@@ -658,15 +658,16 @@ kbd { font-family: var(--mono); font-size: 0.88em; background: var(--panel-2); b
 }
 .fe-rule-label { font-size: 12.5px; }
 .fe-shift-group { margin-left: 2px; }
-.fe-shift-grp-hdr {
-  display: flex; align-items: center; gap: 5px; width: 100%;
+.fe-shift-grp-hdr { display: flex; align-items: center; gap: 2px; width: 100%; }
+.fe-sg-open {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px;
   background: none; border: none; cursor: pointer; padding: 4px 6px; border-radius: 7px;
-  font-size: 12.5px; color: var(--ink-soft); text-align: left;
+  font: inherit; font-size: 12.5px; color: var(--ink-soft); text-align: left;
 }
-.fe-shift-grp-hdr:hover { background: var(--hover); }
+.fe-sg-open:hover, .fe-sg-all:hover { background: var(--hover); }
 .fe-sg-name { flex: 1; }
 .fe-sg-count { font-size: 11px; color: var(--accent-ink); background: var(--accent-soft); padding: 1px 6px; border-radius: 99px; }
-.fe-sg-all { font-size: 12px; font-weight: 700; background: none; border: none; cursor: pointer; color: var(--accent); padding: 0 3px; }
+.fe-sg-all { font-size: 12px; font-weight: 700; background: none; border: none; cursor: pointer; color: var(--accent-ink); padding: 0; width: 24px; height: 24px; border-radius: 6px; flex: none; }
 .fe-sg-arrow { font-size: 10px; color: var(--faint); }
 .fe-shift-row {
   display: flex; align-items: center; gap: 7px; padding: 3px 8px 3px 20px;
@@ -807,13 +808,13 @@ kbd { font-family: var(--mono); font-size: 0.88em; background: var(--panel-2); b
 /* --- per-exercise expected answer + notes --- */
 .fe-tree-meta { display: flex; flex-direction: column; gap: 4px; margin-top: 5px; }
 .fe-exp-field { display: flex; align-items: center; gap: 6px; }
-.fe-exp-label { font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--faint-text); flex-shrink: 0; width: 54px; }
+.fe-exp-label { font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--faint-text); flex-shrink: 0; width: 64px; }
 .fe-exp-input, .fe-note-input {
   flex: 1; min-width: 0; background: var(--panel-2); border: var(--bw) solid var(--line-soft);
   border-radius: 6px; padding: 4px 8px; font-size: 12px; color: var(--ink-soft); outline: none;
 }
 .fe-exp-input:focus, .fe-note-input:focus { border-color: var(--accent); background: var(--panel); }
-.fe-note-input { margin-left: 60px; }
+.fe-note-input { margin-left: 70px; }
 .fe-exp-tick { color: var(--good); font-weight: 700; font-size: 13px; flex-shrink: 0; }
 .fe-exp-diff { color: var(--warn, #b5762f); font-weight: 700; font-size: 13px; flex-shrink: 0; }
 
@@ -847,7 +848,7 @@ kbd { font-family: var(--mono); font-size: 0.88em; background: var(--panel-2); b
   background: var(--panel); border-bottom: var(--bw) solid var(--line-soft);
 }
 .fe-group-title {
-  flex: 1; background: none; border: none; outline: none; font-size: 14px; font-weight: 600;
+  flex: 1; min-width: 0; background: none; border: none; outline: none; font-size: 14px; font-weight: 600;
   color: var(--ink); font-family: inherit;
 }
 .fe-group-title::placeholder { color: var(--faint-text); font-weight: 500; }
@@ -860,12 +861,13 @@ kbd { font-family: var(--mono); font-size: 0.88em; background: var(--panel-2); b
 .fe-tree-item:last-child { border-bottom: none; }
 .fe-tree-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .fe-tree-inst {
-  flex: 1; background: none; border: none; outline: none; font-size: 13px;
+  flex: 1; min-width: 0; background: none; border: none; outline: none; font-size: 13px;
   color: var(--ink-soft); font-family: inherit;
 }
 .fe-tree-inst::placeholder { color: var(--faint-text); }
 .fe-tree-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-.fe-tree-ok { font-size: 11px; color: var(--good-ink || var(--good)); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fe-tree-ok { display: flex; align-items: baseline; gap: 8px; font-size: 14px; line-height: 1.45; color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
+.fe-tree-ok .fe-msg-ico { color: var(--good); font-weight: 700; font-size: 13px; }
 .fe-tree-note { font-size: 11px; color: var(--muted); }
 .fe-test-btn {
   background: none; border: 1.5px solid var(--line); border-radius: 6px; padding: 2px 9px;
@@ -3320,3 +3322,57 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
 @media (max-height: 800px) { .entry-writer .palette-tip { display: none; } }
 .app.is-mobile .lex-check, .app.is-mobile .lex-change { min-height: 40px; }
 @media (prefers-reduced-motion: reduce) { .todo-pill, .todo-dot, .lex-cue { animation: none; } }
+
+/* ---- S110: the editor says what is wrong, and can go back ------------------- */
+.fe-msgs { display: flex; flex-direction: column; gap: 5px; margin: 6px 0 2px; }
+.fe-msg { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 13px; line-height: 1.45; color: var(--ink-soft); }
+.fe-msg-ico { flex: none; align-self: flex-start; display: inline-grid; place-items: center; height: 1.45em; color: var(--muted); }
+.fe-msg.error .fe-msg-ico { color: var(--bad); }
+.fe-msg.warn .fe-msg-ico { color: var(--warn, #b5762f); }
+.fe-msg-text { flex: 0 1 auto; min-width: 0; max-width: calc(100% - 24px); overflow-wrap: anywhere; }
+.fe-msg-fixes { display: inline-flex; flex-wrap: wrap; gap: 5px 6px; }
+.fe-msg code, .fe-msg-fix code { font-family: 'IBM Plex Mono', monospace; font-size: 0.94em; }
+.fe-msg-text code { background: color-mix(in oklab, var(--ink) 7%, transparent); padding: 0 4px; border-radius: 4px; }
+.fe-msg-fix {
+  flex: none; border: 1.5px solid var(--line); border-radius: 7px; background: var(--panel);
+  color: var(--accent-ink); font: inherit; font-size: 12.5px; padding: 2px 9px; min-height: 26px; cursor: pointer;
+}
+.fe-msg-fix:hover { border-color: var(--accent); background: var(--accent-soft); }
+.fe-lex-row > .fe-msg { grid-column: 1 / -1; padding: 0 2px 2px; }
+.fe-lex-kind { font-size: 12.5px; color: var(--muted); font-style: italic; padding: 5px 2px; }
+.fe-writes-btn:disabled { opacity: 0.3; cursor: default; }
+.fe-notice {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 20px; flex-shrink: 0;
+  font-size: 13.5px; color: var(--ink-soft); background: var(--accent-soft); border-bottom: var(--bw) solid var(--line);
+}
+.fe-notice .fe-msg-ico { align-self: center; color: var(--accent-ink); }
+.fe-notice .fe-msg-text { flex: 0 1 auto; }
+.fe-notice-x { flex: none; width: 26px; height: 26px; display: grid; place-items: center; margin-left: auto; border: 0; border-radius: 7px; background: none; color: var(--muted); cursor: pointer; }
+.fe-notice-x:hover { color: var(--ink); background: var(--hover); }
+.fe-undo { display: inline-flex; gap: 4px; }
+.fe-undo .icon-btn { margin-left: 0; display: grid; place-items: center; }
+.fe-undo .icon-btn:disabled { opacity: 0.35; cursor: default; }
+.fe-undo .icon-btn:disabled:hover { border-color: var(--line); }
+.fe-tree-input { field-sizing: content; min-height: 52px; max-height: 14em; }
+.fe-group-dir { min-height: 36px; field-sizing: content; max-height: 16em; line-height: 1.45; }
+.fe-group-dir::placeholder { color: var(--faint-text); }
+.fe-group-dir:focus { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.app.is-mobile .fe-msg-fix, .app.is-mobile .fe-notice-x, .fe-modal .fe-msg-fix { min-height: 34px; }
+.test-rows { display: flex; flex-wrap: wrap; gap: 6px 8px; padding: 10px 14px 12px; border-bottom: var(--bw) solid var(--line-soft); }
+.test-rows-note { flex: 1 1 100%; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+/* the editor on a phone (.fe-modal): one column, the palette in one row */
+.app.is-mobile .fe-body { display: flex; flex-direction: column; overflow-y: auto; }
+.app.is-mobile .fe-body > * { overflow: visible; flex: none; border-right: 0; border-bottom: var(--bw) solid var(--line-soft); }
+.app.is-mobile .fe-body > .fe-rules-panel { order: 3; }
+.app.is-mobile .fe-header { padding: 12px 14px 10px; gap: 8px; }
+.app.is-mobile .fe-header-left { flex-basis: 100%; }
+.app.is-mobile .fe-header-right { justify-content: flex-start; gap: 6px; }
+.app.is-mobile .fe-header-right .btn-ghost, .app.is-mobile .fe-load-app-btn { font-size: 13px !important; padding: 6px 10px !important; }
+.app.is-mobile .fe-lex-row { grid-template-columns: 1fr 1.5fr 56px 28px 24px; }
+.app.is-mobile .fe-lex-header { grid-template-columns: 1fr 1.5fr 56px 28px 24px; }
+.app.is-mobile .fe-palette-bar { padding: 6px 12px; }
+.app.is-mobile .fe-palette-bar .palette, .app.is-mobile .fe-palette-bar .palette .grp { display: flex; flex-wrap: nowrap; flex: none; width: auto; }
+.app.is-mobile .fe-header-right .icon-btn { margin-left: 0; }
+.app.is-mobile .fe-footer { padding: 8px 14px; justify-content: flex-end; }
+.app.is-mobile .fe-footer-hint { display: none; }
+.app.is-mobile .fe-group-title, .app.is-mobile .fe-tree-input, .app.is-mobile .fe-lex-word, .app.is-mobile .fe-lex-den { font-size: 16px; }

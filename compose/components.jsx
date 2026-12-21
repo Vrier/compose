@@ -26,6 +26,7 @@ const ICONS = {
   'command': '<path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/>',
   'copy': '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
   'corner-up-left': '<polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/>',
+  'corner-up-right': '<polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/>',
   'download': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
   'edit': '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
   'edit-3': '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
@@ -93,7 +94,8 @@ function load(key, fallback) { try { const v = localStorage.getItem(LC_NS + key)
 function save(key, val) { try { localStorage.setItem(LC_NS + key, JSON.stringify(val)); } catch (e) {} }
 
 /* render a parsed AST (or source string) as journal-style HTML */
-function Notation({ ast, src, type, className, syntax }) {
+// `mode` prints in a notation other than the open worksheet's (the editor, S110)
+function Notation({ ast, src, type, className, syntax, mode }) {
   const node = React.useMemo(() => {
     if (ast) return ast;
     // S91: a worksheet read from a Lambda Calculator file reads by that program's conventions
@@ -102,8 +104,8 @@ function Notation({ ast, src, type, className, syntax }) {
     return null;
   }, [ast, src, syntax]);
   const html = React.useMemo(
-    () => (node ? E.toHTML(node) : '<span class="lx-const">' + (src || '') + '</span>'),
-    [node, src]);
+    () => (node ? (mode ? E.withNotation(mode, () => E.toHTML(node)) : E.toHTML(node)) : '<span class="lx-const">' + (src || '') + '</span>'),
+    [node, src, mode]);
   // S81: the glyphs are an image of a term as far as a screen reader is
   // concerned. role="img" with a spoken label replaces the symbol soup, and
   // is a role that permits a name (a bare span with aria-label is not).

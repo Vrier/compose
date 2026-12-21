@@ -1,0 +1,664 @@
+/* ===========================================================================
+   COMPOSE — the worksheet editor's model (S110)
+
+   Everything the editor knows about a worksheet that is not a view: how a file
+   becomes the editor's state, how the state becomes a file again, the set a
+   student would get from it, and what is wrong with a tree. Kept free of React
+   so test/authoring.mjs can load it.
+
+   Two rules hold here:
+
+     1. A part of a file the author has not touched is written back exactly as
+        it was read. Each row, exercise and derivation keeps its source object
+        (`src`), the rest of the file is kept as `base`, and a touched part is
+        its source with the edited fields replaced. A field this module has
+        never heard of therefore survives.
+     2. Previews and Test use `worksheetSet`, the set the app builds from the
+        written file. There is no second reading of the worksheet.
+   =========================================================================== */
+(function () {
+  const F = window.LCFormat;
+  const E = window.LC;
+  const Sh = F.SHIFTERS;
+  const clean = (o) => { const out = {}; for (const k of Object.keys(o)) if (o[k] !== undefined) out[k] = o[k]; return out; };
+  const alike = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const without = (o, keys) => { const out = {}; for (const k of Object.keys(o || {})) if (keys.indexOf(k) === -1) out[k] = o[k]; return out; };
+  const text = (s) => String(s === undefined || s === null ? '' : s).trim();
+
+  // W13c: stable ids, generated at creation time so that live edits never
+  // scramble student progress keys (see FORMAT.md).
+  const genId = () => Math.random().toString(36).slice(2, 8);
+
+  /* ---- types and declarations -------------------------------------------- */
+  // Author-editable variable conventions. Each row binds a set of letters to a
+  // semantic type. Defaults follow Coppock & Champollion's extensional
+  // fragment; authors can add events (v), worlds (s), times (i), and so on.
+  function defaultVars() {
+    return [
+      { letters: 'x y z', type: 'e' },
+      { letters: 'X Y Z P Q R F G H', type: '<e,t>' },
+      { letters: 'p q', type: 't' },
+    ];
+  }
+  const normType = (s) => (s || '').replace(/⟨/g, '<').replace(/⟩/g, '>').trim();
+  function typeValid(s) { const t = normType(s); if (!t) return false; try { E.parseType(t); return true; } catch (e) { return false; } }
+
+  const STD_E_CONSTS = 'a b c d f g h i j k l m n o p q r s';
+  const STD_E = STD_E_CONSTS.split(' ');
+  const BARE = /^[A-Za-z][A-Za-z0-9_]*$/;
+
+  // Constant declarations by type: the standard e-letters (a new worksheet's,
+  // or a file that declares them all), the author's rows, and the constants
+  // typed in the lexicon's Type column, which override both.
+  function buildConstMap(consts, lex, std) {
+    const byType = std === false ? {} : { e: STD_E.slice() };
+    for (const { letters, type } of (consts || [])) {
+      const ls = text(letters), ty = normType(type);
+      if (!ls || !ty || !typeValid(ty)) continue;
+      (byType[ty] = byType[ty] || []).push(...ls.split(/\s+/));
+    }
+    for (const l of (lex || [])) {
+      const ty = normType(text(l.type)), den = text(l.den);
+      if (!ty || !typeValid(ty) || !BARE.test(den)) continue;
+      for (const k of Object.keys(byType)) if (F.expandList(byType[k].join(' ')).indexOf(den) !== -1) byType[k] = F.expandList(byType[k].join(' ')).filter((s) => s !== den);
+      (byType[ty] = byType[ty] || []).push(den);
+    }
+    const out = {};
+    for (const ty of Object.keys(byType)) {
+      const u = [...new Set(byType[ty])].filter(Boolean);
+      if (u.length) out[ty] = u.join(' ');
+    }
+    return out;
+  }
+  // Variable rows → { typeString: "letters" }, merging rows of one type.
+  function buildVarMap(vars) {
+    const out = {};
+    for (const { letters, type } of (vars || [])) {
+      const ls = text(letters), ty = normType(type);
+      if (!ls || !ty || !typeValid(ty)) continue;
+      out[ty] = out[ty] ? out[ty] + ' ' + ls : ls;
+    }
+    return out;
+  }
+  // A file's declaration map → editor rows, one per type it can read.
+  function declRows(map) {
+    if (!map || typeof map !== 'object') return [];
+    return Object.keys(map).map((type) => ({ letters: text(map[type]), type: normType(type) })).filter((r) => r.letters && r.type);
+  }
+  function constRows(map) {
+    const rows = declRows(map), e = rows.find((r) => r.type === 'e');
+    const have = e ? F.expandList(e.letters) : [];
+    if (!STD_E.every((s) => have.indexOf(s) !== -1)) return { rows, std: false };
+    const own = have.filter((s) => STD_E.indexOf(s) === -1).join(' ');
+    return { rows: rows.map((r) => (r === e ? { letters: own, type: 'e' } : r)).filter((r) => r.letters), std: true };
+  }
+
+  /* ---- rules -------------------------------------------------------------- */
+  const COMP_KEYS = { fa: 'functionApplication', pm: 'predicateModification', nn: 'nonBranchingNodes', pa: 'predicateAbstraction', ifa: 'intensionalFunctionApplication' };
+  const SL_COMP_KEYS = { merge: 'merge', predcon: 'predCon', idx: 'indexedDaughter', conj: 'conjunction', relpro: 'relPro', evex: 'evExist', nn: 'nonBranchingNodes' };
+  const OP_KEYS = ['star', 'oplus', 'leq', 'partial', 'top', 'bot'];
+  const allOps = () => Object.fromEntries(OP_KEYS.map((k) => [k, true]));
+  // LCData.defaultAllowed fixes the rules of the library's own worksheets by
+  // id; for those the file's `rules` are not what the student gets.
+  function hasBuiltInRules(id) {
+    const D = window.LCData;
+    return !!(id && D && !D.defaultAllowed({ id, config: { fromFile: true } }).fromFile);
+  }
+  // What a file's rules come to: the switches the editor shows.
+  function rulesOf(j) {
+    const r = (j && j.rules) || {}, idiom = j && j.idiom === 'aps' ? 'aps' : undefined;
+    const cfg = F.rulesToConfig(r, '', idiom);
+    const on = !idiom && hasBuiltInRules(j && j.id) ? Object.assign({}, cfg, { shift: {} }, window.LCData.defaultAllowed({ id: j.id, config: cfg })) : cfg;
+    const rules = {};
+    for (const k of Object.keys(idiom ? SL_COMP_KEYS : COMP_KEYS)) rules[k] = !!on[k];
+    // Domain operators are left to the worksheet's content until the author
+    // or the file sets them (rulesToConfig infers them).
+    const explicit = r.operators || r.mereologyOperators !== undefined || r.presuppositionOperators !== undefined;
+    rules.ops = !idiom && explicit ? Object.assign({}, cfg.ops) : null;
+    return {
+      rules,
+      shifts: Object.fromEntries(Sh.map((s) => [s.key, !!(on.shift && on.shift[s.key])])),
+      behaviour: { qr: !!on.qr, autoNN: !!cfg.autoNN },
+    };
+  }
+  function writeRules(state) {
+    const { rules, shifts, behaviour } = state, idiom = idiomOf(state), src = (state.base && state.base.rules) || {};
+    const composition = Object.assign({}, src.composition);
+    const keys = idiom ? SL_COMP_KEYS : COMP_KEYS;
+    for (const k of Object.keys(keys)) composition[keys[k]] = !!(rules && rules[k]);
+    const out = Object.assign({}, src, { composition });
+    if (idiom) return out;
+    out.typeShifts = Object.keys(shifts || {}).filter((k) => shifts[k]);
+    out.quantifierRaising = !!(behaviour && behaviour.qr);
+    out.autoResolveNonBranching = !!(behaviour && behaviour.autoNN);
+    if (rules && rules.ops) out.operators = Object.assign(allOps(), rules.ops);
+    return out;
+  }
+  const idiomOf = (state) => (state && state.base && state.base.idiom === 'aps' ? 'aps' : undefined);
+  // The domain operators in force, whether set or read off the content.
+  function opsOf(state) {
+    if (state.rules && state.rules.ops) return state.rules.ops;
+    const j = writeWorksheet(state);
+    return F.rulesToConfig(j.rules, JSON.stringify([j.lexicon, j.exercises, j.domain]), idiomOf(state)).ops;
+  }
+
+  /* ---- lexicon ------------------------------------------------------------ */
+  function rowOf(e) {
+    const words = Array.isArray(e.words) ? e.words.join(',') : text(e.words || e.word);
+    return clean({ word: words, den: text(e.denotation || e.den), studentWrites: e.studentWrites === true ? true : undefined, kind: e.kind });
+  }
+  const rowFields = (r) => clean({ word: r.word, den: r.den, studentWrites: r.studentWrites ? true : undefined, kind: r.kind });
+  function writeRow(row) {
+    if (row.src && alike(rowFields(row), rowOf(row.src))) return row.src;
+    const out = { words: row.word.split(',').map((w) => w.trim()).filter(Boolean) };
+    if (row.kind === undefined) out.denotation = row.den.trim();
+    Object.assign(out, without(row.src, ['words', 'word', 'denotation', 'den', 'studentWrites']));
+    if (row.studentWrites) out.studentWrites = true;
+    return out;
+  }
+
+  /* ---- exercises ---------------------------------------------------------- */
+  const listKey = (g) => (g.derivations ? 'derivations' : g.items || !g.trees ? 'items' : 'trees');
+  const sentenceKey = (it) => (it && it.sentence === undefined && it.instructions !== undefined ? 'instructions' : it && it.sentence === undefined && it.gloss !== undefined ? 'gloss' : 'sentence');
+  const lines = (a) => (Array.isArray(a) ? a.filter((h) => typeof h === 'string' && h.trim()) : []);
+  function itemOf(it) {
+    const tgts = Array.isArray(it.targets) ? it.targets.filter(Boolean) : it.target ? [it.target] : [];
+    return clean({
+      id: it.id, instructions: text(it.sentence || it.instructions || it.gloss), tree: text(it.tree),
+      expected: text(it.expected), note: text(it.note),
+      targets: tgts.length ? tgts.slice() : undefined, hints: lines(it.hints).length ? lines(it.hints) : undefined,
+      targetsMode: it.targetsMode === 'any' ? 'any' : undefined, composes: it.composes === false ? false : undefined,
+      section: text((it.reading && it.reading.section) || it.section) || undefined,
+    });
+  }
+  const itemFields = (t) => clean({
+    id: t.id, instructions: text(t.instructions), tree: text(t.tree), expected: text(t.expected), note: text(t.note),
+    targets: (t.targets || []).filter(Boolean).length ? t.targets.filter(Boolean) : undefined, hints: lines(t.hints).length ? lines(t.hints) : undefined,
+    targetsMode: t.targetsMode === 'any' ? 'any' : undefined, composes: t.composes === false ? false : undefined, section: text(t.section) || undefined,
+  });
+  // `at` is the place in the exercise of a derivation the file gave no id.
+  // Students' saved work is keyed by that place, so it goes without an id until
+  // it is moved.
+  function writeItem(t, k) {
+    const f = itemFields(t), src = t.src, byPlace = !!src && src.id === undefined && t.at === k;
+    if (byPlace) delete f.id;
+    if (src && alike(f, itemOf(src))) return src;
+    const out = Object.assign(src ? {} : { id: undefined, tree: undefined }, without(src, ['target', 'section']));
+    out.id = byPlace ? undefined : f.id || genId();
+    out.tree = f.tree;
+    out[sentenceKey(src)] = f.instructions || undefined;
+    out.expected = f.expected || undefined;
+    out.note = f.note || undefined;
+    out.targets = f.targets; out.hints = f.hints; out.targetsMode = f.targetsMode; out.composes = f.composes;
+    const reading = Object.assign({}, src && src.reading, { section: f.section });
+    out.reading = f.section || Object.keys(without(src && src.reading, ['section'])).length ? clean(reading) : undefined;
+    return clean(out);
+  }
+  const groupHead = (g) => ({ id: g.id, title: text(g.title), instructions: text(g.instructions) });
+  const groupOf = (g) => groupHead({ id: g.id, title: g.title, instructions: g.instructions || g.directions });
+  const isWritten = (t) => !!(text(t.tree) || t.src && !text(t.src.tree));
+  function writeGroup(g, i) {
+    const items = g.trees.filter(isWritten).map(writeItem);
+    const src = g.src, head = groupHead(g);
+    if (src && src.id === undefined && head.id === 'g' + i) delete head.id;
+    if (src && alike(clean(head), clean(groupOf(src)))) return Object.assign({}, src, { [listKey(src)]: items });
+    const out = Object.assign(src ? {} : { id: undefined, title: undefined, instructions: undefined }, without(src, ['directions']));
+    out.id = g.id || genId();
+    out.title = text(g.title) || 'Exercises';
+    out.instructions = text(g.instructions) || undefined;
+    out[src ? listKey(src) : 'items'] = items;
+    return clean(out);
+  }
+
+  /* ---- the whole worksheet ------------------------------------------------ */
+  const emptyTree = () => ({ id: genId(), instructions: '', tree: '', expected: '', note: '' });
+  const emptyGroup = () => ({ id: genId(), title: '', instructions: '', trees: [emptyTree()] });
+  function emptyState() {
+    return {
+      title: '', lex: [{ word: '', den: '' }], groups: [emptyGroup()],
+      vars: defaultVars(), consts: [], std: true,
+      rules: { fa: true, pm: true, nn: true, pa: false, ifa: false, ops: allOps() },
+      shifts: Object.fromEntries(Sh.map((s) => [s.key, false])),
+      behaviour: { qr: false, autoNN: false },
+      reading: { markdown: '' },
+    };
+  }
+
+  function fromJSON(j) {
+    const dom = j.domain || {}, c = constRows(dom.constants);
+    const groups = (j.exercises || []).map((g, i) => Object.assign(groupOf(g), {
+      // an exercise with no id is keyed by its place, so it takes that key as
+      // its id: students' saved work stays where it is
+      id: g.id || 'g' + i,
+      src: Object.assign({}, g, { [listKey(g)]: [] }),
+      trees: (g[listKey(g)] || []).map((it, k) => Object.assign(itemOf(it), it.id ? { src: it } : { id: genId(), at: k, src: it })),
+    }));
+    const lex = (j.lexicon || []).map((e) => Object.assign(rowOf(e), { src: e }));
+    const reading = j.reading && typeof j.reading.markdown === 'string' ? { markdown: j.reading.markdown, src: without(j.reading, ['markdown']) } : { markdown: '' };
+    return Object.assign({
+      // everything else in the file, in its own order; null holds a place
+      base: Object.assign({}, j, { lexicon: null, exercises: null }, reading.src ? { reading: null } : {}),
+      title: text(j.title),
+      lex: lex.length ? lex : [{ word: '', den: '' }],
+      groups: groups.length ? groups : [emptyGroup()],
+      vars: declRows(dom.variables), consts: c.rows, std: c.std, reading,
+    }, rulesOf(j));
+  }
+
+  // A Lambda Calculator file is rewritten as a COMPOSE worksheet: its entries
+  // printed in COMPOSE's notation, its declarations as rows. The previews then
+  // show whether each tree survives; what cannot be carried over is reported.
+  function fromLC(set) {
+    const trees = set.groups.filter((g) => g.kind === 'tree');
+    const other = set.groups.filter((g) => g.kind !== 'tree').reduce((n, g) => n + g.problems.length, 0);
+    const dot = (g) => trees.indexOf(g);
+    const rowsOf = (env, skip) => {
+      const by = {};
+      for (const sym of Object.keys(env)) {
+        if (skip && skip[sym] !== undefined) continue;
+        let ty; try { ty = E.typeToStr(env[sym]).replace(/⟨/g, '<').replace(/⟩/g, '>'); E.parseType(ty); } catch (e) { continue; }
+        if (/[^a-z<>,]/.test(ty)) continue;       // a type variable or a product
+        (by[ty] = by[ty] || []).push(sym);
+      }
+      return Object.keys(by).map((type) => ({ letters: by[type].join(' '), type }));
+    };
+    const consts = constRows(Object.fromEntries(rowsOf(set.constEnv).map((r) => [r.type, r.letters])));
+    const st = Object.assign(emptyState(), {
+      title: set.title || '',
+      lex: set.lexList.map((e) => ({ word: (e.words || []).join(','), den: e.term ? E.toStr(e.term) : e.src || '' })),
+      groups: trees.map((g) => ({
+        id: genId(), title: g.title || 'Exercise ' + (dot(g) + 1), instructions: g.directions || '',
+        trees: g.problems.map((p) => ({ id: genId(), instructions: p.gloss || '', tree: p.tree || '', expected: '', note: p.note || '', targets: p.targets ? p.targets.slice() : undefined })),
+      })),
+      vars: rowsOf(set.typeEnv, set.constEnv), consts: consts.rows, std: consts.std, reading: { markdown: '' },
+    });
+    const cfg = set.config || {};
+    st.rules = { fa: cfg.fa !== false, pm: !!cfg.pm, nn: cfg.nn !== false, pa: !!cfg.pa, ifa: !!cfg.ifa, ops: null };
+    st.shifts = Object.fromEntries(Sh.map((s) => [s.key, !!(cfg.shift && cfg.shift[s.key])]));
+    st.behaviour = { qr: !!cfg.qr, autoNN: false };
+    if (!st.vars.length) st.vars = defaultVars();
+    if (!st.lex.length) st.lex = [{ word: '', den: '' }];
+    if (!st.groups.length) st.groups = [emptyGroup()];
+    st.leftOut = other;
+    return st;
+  }
+
+  // The text of a file → { state } or { error }, the error a sentence to show.
+  function openWorksheet(src) {
+    const t = text(src);
+    if (!t) return { error: 'The file is empty.' };
+    let j = null;
+    try { j = JSON.parse(t); } catch (e) { if (t.charAt(0) === '{') return { error: 'The file is not valid JSON: ' + e.message }; }
+    if (j && typeof j === 'object') {
+      if (j.compose_bundle !== undefined) return { error: 'The file holds a set of worksheets. The editor opens one worksheet at a time.' };
+      if (!Array.isArray(j.exercises) && !Array.isArray(j.lexicon)) return { error: 'The file has no lexicon and no exercises, so it is not a COMPOSE worksheet.' };
+      try { return { state: fromJSON(j) }; } catch (e) { return { error: 'The worksheet could not be read: ' + e.message }; }
+    }
+    let set; try { set = F.parseFile(src); } catch (e) { return { error: e.message }; }
+    if (!set.lexList.length && !set.groups.some((g) => g.problems.length)) return { error: 'The file holds no exercises COMPOSE can read.' };
+    const state = fromLC(set), leftOut = state.leftOut;
+    delete state.leftOut;
+    return leftOut ? { state, leftOut } : { state };
+  }
+
+  function writeWorksheet(state) {
+    const base = state.base, b = base || {};
+    const out = base ? Object.assign({}, base) : { compose: 1, title: '', domain: null, lexicon: null, rules: null, exercises: null };
+    if (!base || text(state.title) !== text(b.title)) out.title = text(state.title) || 'Custom Exercise';
+
+    const dom = b.domain || {}, was = constRows(dom.constants);
+    const constants = buildConstMap(state.consts, state.lex, state.std);
+    const rowsWanted = state.vars && (state.vars.length || base) ? state.vars : defaultVars();
+    const variables = buildVarMap(rowsWanted);
+    const domain = base ? Object.assign({}, dom) : { multiLetterNames: true };
+    if (!base || !alike(constants, buildConstMap(was.rows, [], was.std))) domain.constants = constants;
+    if (!base || !alike(variables, buildVarMap(declRows(dom.variables)))) domain.variables = variables;
+    if (b.domain || Object.keys(domain).length) out.domain = domain;
+
+    out.lexicon = state.lex.filter((l) => l.src && alike(rowFields(l), rowOf(l.src)) || text(l.word) && (text(l.den) || l.kind !== undefined)).map(writeRow);
+    out.exercises = state.groups.map(writeGroup);
+
+    const now = { rules: state.rules, shifts: state.shifts, behaviour: state.behaviour };
+    if (!base || !alike(comparable(now), comparable(rulesOf(b)))) {
+      out.rules = writeRules(state);
+      // the app fixes the rules of a library worksheet by its id, so a changed
+      // set of rules needs the worksheet to be its own
+      if (hasBuiltInRules(b.id)) delete out.id;
+    }
+
+    const md = (state.reading && state.reading.markdown) || '', rsrc = state.reading && state.reading.src;
+    if (md.trim()) out.reading = Object.assign({}, rsrc || { format: 'latex' }, { markdown: md });
+    else if (rsrc) delete out.reading;
+    return out;
+  }
+  // rules, shifts and behaviour in a fixed order, off and absent alike
+  function comparable(r) {
+    const on = (o) => Object.keys(o || {}).filter((k) => k !== 'ops' && o[k]).sort();
+    return [on(r.rules), on(r.shifts), on(r.behaviour), r.rules && r.rules.ops ? OP_KEYS.map((k) => r.rules.ops[k] !== false) : null];
+  }
+  const generateJSON = (state) => JSON.stringify(writeWorksheet(state), null, 2);
+
+  // The set a student gets from the worksheet as it stands.
+  function worksheetSet(state) {
+    try { return F.parseJSON(writeWorksheet(state), text(state.title)); } catch (e) { return null; }
+  }
+  // Where a derivation of the state stands in that set (writeGroup leaves out
+  // derivations with no tree): { group, problem } as positions, or null.
+  function placeIn(state, i, k) {
+    const g = state.groups[i], t = g && g.trees[k];
+    if (!t || !text(t.tree)) return null;
+    return { group: i, problem: g.trees.slice(0, k).filter(isWritten).length };
+  }
+
+  // The rules in force on that set, as the app applies them (raising a
+  // quantifier brings Predicate Abstraction with it).
+  function allowedOn(set) {
+    const a = window.LCData.defaultAllowed(set);
+    return a.qr ? Object.assign({}, a, { pa: true }) : a;
+  }
+
+  // Two states with one signature write the same worksheet and show the same
+  // editor: what a saved draft is compared with.
+  function signature(state) {
+    const s = JSON.stringify([text(state.title), state.lex.map((l) => [rowFields(l), text(l.type)]), state.groups.map((g) => [groupHead(g), g.trees.map(itemFields)]),
+      state.vars, state.consts, comparable(state), (state.reading && state.reading.markdown) || '']);
+    let h = 5381;
+    for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return s.length + ':' + (h >>> 0).toString(36);
+  }
+
+  const hasContent = (state) => !!(text(state.title) || state.lex.some((l) => text(l.word) || text(l.den)) || state.groups.some((g) => text(g.title) || text(g.instructions) || g.trees.some((t) => text(t.tree) || text(t.instructions))) || state.reading && text(state.reading.markdown));
+
+  /* ---- what is wrong ------------------------------------------------------ */
+  // Messages are sentences in which `…` marks notation, to be set in the mono
+  // face. Each of its `fixes` is { label, src } with a repaired tree, or an
+  // action the editor carries out: { label, add: [words] }, { label, entry:
+  // word }, { label, rules: [keys] }, { label, shift: key }, { label, typeOf: word, type }.
+
+  const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+  const count = (n) => NUM[n] || String(n);
+  const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const code = (s) => '`' + String(s).replace(/`/g, '') + '`';
+  const listOf = (xs) => (xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);
+
+  // Brackets, read character by character (F.parseTree tolerates a missing or
+  // an extra bracket, so it never reports one).
+  function checkBrackets(src) {
+    const s = src, open = [];
+    let i = 0, end = -1;
+    const ws = () => { while (i < s.length && /\s/.test(s[i])) i++; };
+    ws();
+    if (s[i] !== '[') {
+      const rest = s.slice(i).trim();
+      if (!/[\s[\]]/.test(rest)) return null;                 // a single word is a tree
+      return { kind: 'nobracket', msg: 'A tree starts with a bracket, as in `[.S Frodo runs ]`.' };
+    }
+    for (; i < s.length; i++) {
+      if (s[i] === '[') { const m = s.slice(i).match(/^\[\s*(\.[^\s[\]]*)?/); open.push({ at: i, name: '[' + (m[1] || '') }); }
+      else if (s[i] === ']') { open.pop(); if (!open.length) { end = i + 1; break; } }
+    }
+    if (open.length) {
+      const names = open.map((o) => code(o.name)).slice(0, 4), n = open.length;
+      return { kind: 'closing', n, msg: n === 1 ? 'One closing bracket is missing: ' + names[0] + ' is still open.' : upper(count(n)) + ' closing brackets are missing: ' + listOf(names) + (n > 4 ? ' and others' : '') + ' are still open.',
+        fixes: [{ label: n === 1 ? 'Close it' : 'Close them', src: s.replace(/\s+$/, '') + ' ]'.repeat(n) }] };
+    }
+    const rest = s.slice(end).trim();
+    if (!rest) return null;
+    if (/^[\]\s]+$/.test(rest)) {
+      const n = rest.replace(/\s/g, '').length;
+      return { kind: 'extra', n, msg: n === 1 ? 'There is one closing bracket too many at the end.' : 'There are ' + count(n) + ' closing brackets too many at the end.', fixes: [{ label: n === 1 ? 'Remove it' : 'Remove them', src: s.slice(0, end) }] };
+    }
+    const cut = rest.length > 24 ? rest.slice(0, 24).trim() + '…' : rest;
+    return { kind: 'after', msg: 'The brackets close before the end, so ' + code(cut) + ' is left out of the tree. A closing bracket comes too early.' };
+  }
+
+  const isLeaf = (n) => !n.children || !n.children.length;
+  const yieldOf = (n) => (isLeaf(n) ? (n.word ? [n.word] : []) : n.children.reduce((a, c) => a.concat(yieldOf(c)), []));
+  // a node as the author would point at it: its words, or its label when they are many
+  function nodeName(n) {
+    const y = yieldOf(n);
+    return code(y.length && y.length <= 4 ? y.join(' ') : n.label || y.slice(0, 3).join(' ') + ' …');
+  }
+
+  // Distance with transpositions, capped: enough to tell a slip from another word.
+  function editDistance(a, b) {
+    const d = [];
+    for (let i = 0; i <= a.length; i++) { d[i] = [i]; for (let j = 1; j <= b.length; j++) d[i][j] = i ? 0 : j; }
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+    return d[a.length][b.length];
+  }
+  function nearestWord(w, words) {
+    let best = null, bd = Infinity;
+    for (const x of words) {
+      if (x === w) continue;
+      const d = x.toLowerCase() === w.toLowerCase() ? 0 : editDistance(w.toLowerCase(), x.toLowerCase());
+      const cap = Math.min(w.length, x.length) <= 3 ? 0 : Math.min(w.length, x.length) <= 5 ? 1 : 2;
+      if (d <= cap && d < bd) { best = x; bd = d; }
+    }
+    return best;
+  }
+  // The tree's source with one word put in place of another, labels untouched.
+  function replaceWord(src, from, to) {
+    return src.replace(/(\[\s*\.[^\s[\]]*)|([^\s[\]]+)/g, (m, label, word) => (label !== undefined ? label : word === from ? to : m));
+  }
+  // A word that follows a bracket turned into that node's label.
+  function labelWord(src, word) {
+    return src.replace(/\[\s*([^\s.[\]][^\s[\]]*)(?=\s)/g, (m, w) => (w === word ? '[.' + w : m));
+  }
+
+  const typeStr = (t) => E.typeToStr(t);
+  const an = (t) => 'has type ' + code(t);
+
+  // What the tree's words are, before any composing.
+  function checkWords(root, set) {
+    const unknown = [], noden = [], unread = [], other = [];
+    const seen = {}, sl = set.idiom === 'aps';
+    (function walk(n) {
+      if (!isLeaf(n)) { n.children.forEach(walk); return; }
+      const w = n.word;
+      if (w === undefined) { other.push({ kind: 'bare', msg: (n.label ? code(n.label) : 'A bracket') + ' has nothing under it.' }); return; }
+      if (!w || seen[w]) return;
+      seen[w] = true;
+      if (/^\./.test(w)) { other.push({ kind: 'label', msg: code(w) + ' is a label with no bracket of its own, as in ' + code('[' + w + ' … ]') + '.' }); return; }
+      if (sl) {
+        const lx = set.lex[w];
+        if (F.slLeaf(n, set)) return;
+        if (lx) { (text(lx.src) ? unread : noden).push({ word: w, err: lx.err }); return; }
+        const m = w.match(/^(.+)_([A-Za-z][A-Za-z0-9'’]*)$/), b = m && set.lex[m[1]];
+        if (b && b.err) { (text(b.src) ? unread : noden).push({ word: m[1], err: b.err }); return; }
+        if (b) { other.push({ kind: 'index', msg: 'The index of ' + code(w) + ' is not a declared variable. Variable types, under the lexicon, declares ' + code(m[2]) + '.' }); return; }
+        const base = m && set.typeEnv[m[2]] !== undefined ? m[1] : w;
+        unknown.push({ word: base, shown: w });
+        return;
+      }
+      if (F.traceOf(set, w) || F.treeIndexOf(set, n) !== null || F.isVacuous(set, n) || n.entry != null) return;
+      const lx = set.lex[w];
+      if (!lx) unknown.push({ word: w, shown: w });
+      else if (!lx.term || !lx.type) (text(lx.src) ? unread : noden).push({ word: w, err: lx.err });
+    })(root);
+    return { unknown, noden, unread, other };
+  }
+
+  const RULE_NAME = { fa: 'Function Application', pm: 'Predicate Modification', nn: 'Non-Branching Nodes', pa: 'Predicate Abstraction', ifa: 'Intensional Function Application' };
+  const BASIC = ['fa', 'pm', 'nn', 'pa', 'ifa'];
+
+  // Which switched-off rules the tree needs: turn on everything in `pool`,
+  // then take away what is not needed. null when they do not help.
+  function needed(root, set, allow, pool) {
+    const on = (picked) => {
+      const a = Object.assign({}, allow, { shift: Object.assign({}, allow.shift) });
+      for (const p of picked) { if (p.shift) a.shift[p.shift] = true; else a[p.rule] = true; }
+      if (a.qr) a.pa = true;
+      return a;
+    };
+    const works = (picked) => F.compositionReach(root, set, on(picked)).failures.length === 0;
+    if (!pool.length || !works(pool)) return null;
+    let picked = pool.slice();
+    for (const p of pool.slice().reverse()) { const less = picked.filter((x) => x !== p); if (less.length && works(less)) picked = less; }
+    return picked;
+  }
+  const offRules = (allow) => BASIC.filter((k) => !allow[k]).map((rule) => ({ rule, name: RULE_NAME[rule] }));
+  const offShifts = (allow) => Sh.filter((s) => !(allow.shift && allow.shift[s.key])).map((s) => ({ shift: s.key, name: s.name }));
+  const QR = { rule: 'qr', name: 'Quantifier Raising' };
+
+  // The lowest node at which composition stops, in a sentence.
+  function whereItStops(root, reach) {
+    let at = null;
+    (function walk(n) { if (at || isLeaf(n)) return; n.children.forEach(walk); if (!at && reach.failures.indexOf(n.id) !== -1) at = n; })(root);
+    if (!at) return null;
+    const first = (n) => { const r = reach.reach[n.id]; return r && r.length ? typeStr(r[0]) : null; };
+    const kids = at.children.filter((c) => first(c));
+    const name = at.label ? code(at.label) : nodeName(at);
+    if (kids.length === 1) return { node: at, msg: 'Composition stops at ' + name + ': ' + nodeName(kids[0]) + ' ' + an(first(kids[0])) + ', and no rule of this worksheet carries it up.' };
+    return { node: at, msg: 'Composition stops at ' + name + ': ' + listOf(kids.map((k) => nodeName(k) + ' ' + an(first(k)))) + '.' };
+  }
+
+  const isUndeclared = (e, set) => !!(e && e.term && e.term.t === 'sym' && set.typeEnv[e.term.name] === undefined);
+  function undeclaredIn(node, set) {
+    for (const w of yieldOf(node)) if (isUndeclared(set.lex[w], set)) return { word: w, name: set.lex[w].term.name };
+    return null;
+  }
+
+  /* diagnoseTree(src, set, allow, { composes, lex, targets }) →
+       { ok, term, type, issues: [{ kind, level, msg, fixes? }], stops }
+     `level` is 'error' (the tree cannot be used as it is), 'warn' (it does not
+     do what it says) or 'info'. `stops` is true when composition stops. */
+  function diagnoseTree(src, set, allow, opts) {
+    const out = { ok: false, issues: [], stops: false };
+    const marked = !!(opts && opts.composes === false) && set && set.idiom !== 'aps';
+    if (!text(src) || !set) return out;
+    const br = checkBrackets(src);
+    if (br) { out.issues.push(Object.assign({ level: 'error' }, br)); return out; }
+    const root = F.parseTree(text(src));
+    const w = checkWords(root, set);
+    // a row with no denotation is not in the file yet; it is in the editor
+    const rows = ((opts && opts.lex) || []).reduce((a, r) => a.concat(text(r.word).split(',').map((x) => x.trim()).filter(Boolean)), []);
+    w.unknown = w.unknown.filter((u) => { if (rows.indexOf(u.word) === -1) return true; w.noden.push(u); return false; });
+    const words = set.lexList.reduce((a, e) => a.concat(e.words), []).concat(rows);
+    for (const o of w.other) out.issues.push(Object.assign({ level: 'error' }, o));
+    // `[S [.DP …` : the first word after a bracket, unknown, with sisters
+    const asLabel = {};
+    (function walk(n) {
+      if (isLeaf(n)) return;
+      const c = n.children[0];
+      if (!n.label && n.children.length > 1 && c.word && /^[A-Z][A-Za-z]{0,3}[′']?\d*$/.test(c.word) && w.unknown.some((u) => u.word === c.word)) asLabel[c.word] = true;
+      n.children.forEach(walk);
+    })(root);
+    const labels = w.unknown.filter((u) => asLabel[u.word]).map((u) => u.word);
+    if (labels.length) {
+      const one = labels.length === 1;
+      out.issues.push({ kind: 'label', level: 'error', words: labels, msg: listOf(labels.slice(0, 4).map(code)) + (one ? ' has no dot, so it is read as a word.' : ' have no dot, so they are read as words.') + ' A label is written ' + code('[.' + labels[0]) + '.',
+        fixes: [{ label: one ? 'Make it a label' : 'Make them labels', src: labels.reduce((x, l) => labelWord(x, l), src) }] });
+    }
+    // a slip for a word the lexicon has gets a line to itself; the rest share one
+    const plain = [];
+    for (const u of w.unknown) {
+      if (asLabel[u.word]) continue;
+      const near = nearestWord(u.word, words);
+      if (!near) { plain.push(u.word); continue; }
+      out.issues.push({ kind: 'unknown', level: 'error', words: [u.word], near, msg: code(u.word) + ' is not in the lexicon.',
+        fixes: [{ label: 'Use ' + code(near), src: replaceWord(src, u.shown, u.shown === u.word ? near : near + u.shown.slice(u.word.length)) }, { label: 'Add ' + code(u.word), add: [u.word] }] });
+    }
+    if (plain.length) out.issues.push({ kind: 'unknown', level: 'error', words: plain, msg: (plain.length > 6 ? plain.slice(0, 6).map(code).join(', ') + ' and ' + count(plain.length - 6) + ' more' : listOf(plain.map(code))) + (plain.length === 1 ? ' is' : ' are') + ' not in the lexicon.',
+      fixes: [{ label: plain.length === 1 ? 'Add it' : 'Add them', add: plain }] });
+    w.noden.forEach((u) => out.issues.push({ kind: 'noden', level: 'error', word: u.word, msg: code(u.word) + ' has no denotation yet.', fixes: [{ label: 'Go to the entry', entry: u.word }] }));
+    w.unread.forEach((u) => out.issues.push({ kind: 'unread', level: 'error', word: u.word, msg: 'The entry for ' + code(u.word) + ' cannot be read: ' + String(u.err || 'no type').replace(/\.$/, '') + '.', fixes: [{ label: 'Go to the entry', entry: u.word }] }));
+    if (out.issues.length) return out;
+
+    const sol = F.solveTree(root, set);
+    if (sol[root.id]) { out.ok = true; out.term = sol[root.id].term; out.type = sol[root.id].type; }
+    if (set.idiom === 'aps') { diagnoseSL(root, set, sol, out, opts); return out; }
+
+    const reach = F.compositionReach(root, set, allow);
+    if (reach.failures.length) {
+      out.stops = true;
+      const stop = whereItStops(root, reach);
+      const at = stop && stop.node, wide = at && at.children.filter((c) => F.treeIndexOf(set, c) === null && !F.isVacuous(set, c)).length;
+      if (wide > 2) {
+        out.issues.push({ kind: 'daughters', level: marked ? 'info' : 'error', msg: (at.label ? code(at.label) : nodeName(at)) + ' has ' + count(wide) + ' daughters. A rule composes one daughter or two.' });
+        return out;
+      }
+      if (marked) { out.issues.push({ kind: 'stops', level: 'info', msg: stop ? stop.msg : 'The tree does not compose.' }); return out; }
+      const basic = needed(root, set, allow, offRules(allow));
+      const more = basic || needed(root, set, allow, offRules(allow).concat(allow.qr ? [] : [QR]));
+      if (more) {
+        const names = more.map((r) => r.name);
+        out.issues.push({ kind: 'ruleoff', level: 'warn', rules: more.map((r) => r.rule),
+          msg: 'This tree needs ' + listOf(names) + ', which ' + (more.length === 1 ? 'is' : 'are') + ' switched off for this worksheet.',
+          fixes: [{ label: 'Switch ' + (more.length === 1 ? 'it' : 'them') + ' on', rules: more.map((r) => r.rule) }] });
+        return out;
+      }
+      const shifts = needed(root, set, allow, offShifts(allow));
+      // a constant nobody declared is read as type t, the usual cause
+      const loose = undeclaredIn(at || root, set);
+      if (loose) {
+        out.issues.push({ kind: 'undeclared', level: 'error', word: loose.word, msg: (stop ? stop.msg + ' ' : '') + code(loose.name) + ' is not a declared constant, so the type of ' + code(loose.word) + ' is a guess.', fixes: [{ label: 'Make ' + code(loose.word) + ' type e', typeOf: loose.word, type: 'e' }] });
+        return out;
+      }
+      out.issues.push({ kind: 'stops', level: 'warn', msg: (stop ? stop.msg : 'The tree does not compose.') + ' If that is intended, tick Does not compose.' });
+      if (shifts && shifts.length === 1) out.issues.push({ kind: 'shiftoff', level: 'info', rules: shifts.map((r) => r.shift), msg: 'It composes with the type shift ' + shifts[0].name + ', which is switched off.', fixes: [{ label: 'Switch it on', shift: shifts[0].shift }] });
+      return out;
+    }
+    if (marked) { out.issues.push({ kind: 'composes', level: 'warn', msg: 'The tree is marked Does not compose, and this worksheet’s rules compose it.' }); }
+    if (!out.ok) {
+      // the search composes it by raising or by a type shift, which the preview does not try
+      const fails = (x) => F.compositionReach(root, set, Object.assign({}, allow, x)).failures.length > 0;
+      const both = fails({ qr: false, shift: {} }), byQR = both && allow.qr && fails({ qr: false }), byShift = both && !byQR && fails({ shift: {} });
+      const used = byShift ? needed(root, set, Object.assign({}, allow, { shift: {} }), Sh.filter((x) => allow.shift && allow.shift[x.key]).map((x) => ({ shift: x.key, name: x.name }))) : null;
+      out.issues.push({ kind: 'byhand', level: 'info', via: byQR ? 'raising' : byShift ? 'shift' : both ? 'either' : undefined,
+        msg: byQR ? 'The tree composes once a quantifier is raised.'
+          : byShift ? 'The tree composes with ' + (used && used.length === 1 ? 'the type shift ' + used[0].name : 'a type shift') + '.'
+          : both ? 'The tree composes once a quantifier is raised or a type is shifted.'
+          : 'The tree composes, and its meaning is not worked out here in advance.' });
+    }
+    return out;
+  }
+
+  // The same questions in the aps idiom, whose solver follows the worksheet's
+  // rules. There a structure with no translation is an exercise of its own and
+  // needs no mark; it is a fault only where a target is given.
+  function diagnoseSL(root, set, sol, out, opts) {
+    if (out.ok) return;
+    out.stops = true;
+    const target = !!(opts && (opts.targets || []).filter(Boolean).length);
+    const off = Object.keys(F.SL_RULES).filter((k) => !set.config[k]);
+    const solves = (keys) => { const s2 = Object.assign({}, set, { config: Object.assign({}, set.config, Object.fromEntries(keys.map((k) => [k, true]))) }); return !!F.solveTree(root, s2)[root.id]; };
+    let extra = null;
+    if (off.length && solves(off)) {
+      let picked = off;
+      for (const k of off) { const less = picked.filter((x) => x !== k); if (less.length && solves(less)) picked = less; }
+      extra = { kind: 'ruleoff', level: target ? 'warn' : 'info', rules: picked, msg: 'This tree needs ' + listOf(picked.map((k) => F.SL_RULES[k].name)) + ', which ' + (picked.length === 1 ? 'is' : 'are') + ' switched off for this worksheet.', fixes: [{ label: 'Switch ' + (picked.length === 1 ? 'it' : 'them') + ' on', rules: picked }] };
+    }
+    let at = null;
+    const done = (n) => !!sol[n.id] || isLeaf(n);
+    (function walk(n) { if (at || isLeaf(n)) return; n.children.forEach(walk); if (!at && !sol[n.id] && n.children.every(done)) at = n; })(root);
+    const cat = (n) => { const m = sol[n.id], c = m && F.slCategory(m); return c ? nodeName(n) + ' is ' + F.SL_CAT_NAME[c] : null; };
+    const kids = at ? at.children.map(cat).filter(Boolean) : [];
+    out.issues.push(extra || { kind: 'stops', level: target ? 'warn' : 'info', msg: at ? 'Translation stops at ' + (at.label ? code(at.label) : nodeName(at)) + (kids.length ? ': ' + listOf(kids) : '') + '.' : 'The tree has no translation.' });
+  }
+
+  // What is wrong with a row of the lexicon: { level, msg, fixes? } or null.
+  function diagnoseRow(row, i, lex, set) {
+    const w = text(row.word).split(',')[0].trim(), den = text(row.den);
+    if (!w || row.kind !== undefined) return null;
+    if (!den) return row.studentWrites ? { kind: 'nokey', level: 'error', msg: 'Students write this entry, so it needs a denotation to be checked against.' } : null;
+    const ws = text(row.word).split(',').map((x) => x.trim()).filter(Boolean);
+    const e = set && set.lexList.find((x) => x.src === den && x.words[0] === w);
+    if (e && e.err) return { kind: 'unread', level: 'error', msg: 'This denotation cannot be read: ' + String(e.err).replace(/\.$/, '') + '.' };
+    const later = lex.slice(i + 1).find((r) => (text(r.den) || r.kind !== undefined) && text(r.word).split(',').some((x) => ws.indexOf(x.trim()) !== -1));
+    if (later) { const dup = ws.find((x) => text(later.word).split(',').some((y) => y.trim() === x)); return { kind: 'twice', level: 'warn', msg: code(dup) + ' has another entry further down, and that one is used.' }; }
+    if (set && set.idiom !== 'aps' && isUndeclared(e, set) && !text(row.type)) {
+      return { kind: 'undeclared', level: 'warn', msg: code(e.term.name) + ' is not a declared constant, so its type is a guess.', fixes: [{ label: 'Make it type e', type: 'e' }] };
+    }
+    return null;
+  }
+
+  window.ComposeAuthoring = {
+    STD_E_CONSTS, defaultVars, normType, typeValid, genId, emptyTree, emptyGroup, emptyState, allOps, SL_COMP_KEYS,
+    openWorksheet, writeWorksheet, generateJSON, worksheetSet, placeIn, allowedOn, opsOf, idiomOf, hasBuiltInRules, hasContent, signature,
+    checkBrackets, diagnoseTree, diagnoseRow, nearestWord, replaceWord,
+  };
+})();

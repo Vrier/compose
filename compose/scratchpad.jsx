@@ -2,9 +2,9 @@
    COMPOSE — Scratchpad (S11/W16; a page since S37)
    Free composition with an ad-hoc lexicon and tree: no worksheet, no target.
    For lectures ("what if we type *every* this way?") and quick research
-   checks. Builds an in-memory trial set via the editor's buildSet mechanism
-   (window.__composeBuildSet) and launches the ordinary derivation UI through
-   the same `custom`-set path the editor uses.
+   checks. Reads the worksheet it would save (scratchJSON) into a set in memory
+   and launches the ordinary derivation UI through the same `custom`-set path
+   the editor uses.
 
    S37: rendered as a proper page in the app shell (page:'scratch') — crumb
    kicker + back affordance like every other non-practice page; the old
@@ -12,7 +12,7 @@
    shell shows this same view pushed, with its own back row.
 
    Globals reused (shared babel scope): React hooks, E (engine), F (LCFormat),
-   window.__composeBuildSet / __composeDefaultVars (editor.jsx),
+   window.__composeDefaultVars (editor.jsx),
    window.composeDownload / composeSlug (export.jsx).
    =========================================================================== */
 
@@ -27,11 +27,10 @@ function ScratchpadPanel({ onClose, onLaunch, onPromote }) {
   const [lex, setLex] = React.useState(() => SCRATCH_STARTER.map((r) => ({ ...r })));
   const [treeSrc, setTreeSrc] = React.useState('[.S [.DP every hobbit ] [.VP runs ] ]');
 
-  // trial set rebuilt on every edit (same mechanism as the editor's preview)
+  // the set is rebuilt on every edit, with every rule and type shift on
   const trial = React.useMemo(() => {
-    try { return window.__composeBuildSet(lex.map((r) => ({ word: r.word, den: r.den })), window.__composeDefaultVars(), []); }
-    catch (e) { return null; }
-  }, [lex]);
+    try { return F.parseJSON(JSON.parse(scratchJSON())); } catch (e) { return null; }
+  }, [lex, treeSrc]);
 
   const rowStatus = (r) => {
     if (!r.word.trim() || !r.den.trim()) return null;
@@ -76,11 +75,7 @@ function ScratchpadPanel({ onClose, onLaunch, onPromote }) {
     let root;
     try { root = F.parseTree(treeSrc); } catch (e) { window.alert('Tree does not parse: ' + e.message); return; }
     const problem = { id: 'scratch', kind: 'tree', tree: treeSrc.trim(), gloss: 'Scratchpad' };
-    const allOn = Object.fromEntries(F.SHIFTERS.map((s) => [s.key, true]));
-    const allowed = { fa: true, pm: true, nn: true, pa: true, ifa: true, qr: true, autoNN: false,
-      autoCompose: false, collapseResolved: false, showSpans: true, faHint: false, shift: allOn, ops: undefined };
-    trial.id = 'scratchpad'; trial.title = 'Scratchpad';
-    onLaunch({ set: trial, problem, allowed });
+    onLaunch({ set: trial, problem });
   }
 
   return (

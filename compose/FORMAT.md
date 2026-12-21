@@ -54,7 +54,7 @@ to a worksheet file to get editor autocomplete and validation in VS Code.
     {
       "id": "intrans",
       "title": "A. Intransitive verbs",
-      "instructions": "optional directions shown under the title",
+      "instructions": "optional; shown under the title of a derivation marked \"composes\": false",
       "items": [
         {
           "id": "frodo-runs",
@@ -80,10 +80,10 @@ to a worksheet file to get editor autocomplete and validation in VS Code.
 | `rules.composition` | Which composition rules are offered. `functionApplication` and `nonBranchingNodes` default on. |
 | `rules.typeShifts` | Array of enabled type-shifter keys: `lift`, `ident`, `iota`, `aop`, `be`, `lower`, `mod`, `modpred`, `ec-e` (EC over individuals), `ec-v` (EC over events), `ec-i` (EC over times), `ec` (polymorphic EC), `raiseO`, `raiseS`. |
 | `rules.quantifierRaising` | Enable drag-and-drop QR. |
-| `rules.autoResolveNonBranching` | Auto-collapse non-branching nodes. |
+| `rules.autoResolveNonBranching` | Resolve non-branching nodes for the student as soon as their daughter is resolved. Absent or false leaves the choice to the student's View menu. |
 | `rules.operators` | Per-key gating of the domain-operator palette: `{ "star": true, "oplus": true, "leq": true, "partial": false, "top": false, "bot": false }`. Authoritative when present; the legacy grouped flags `mereologyOperators` / `presuppositionOperators` are honoured when explicitly set. When neither is present, availability is **inferred from the worksheet content** — a group is enabled only if its symbols (∗ ⊕ ≤ / ∂ ⊤ ⊥, Unicode or command forms) appear in the lexicon, exercises, or domain, so students only see palette keys their worksheet actually uses (S14.2). |
 | `exercises[].items[]` | Each item is one tree (a **derivation**; `derivations` is the forward-looking spelling of the list and is accepted today). `tree` uses bracket notation `[.Label child child]`; a leaf is a lexicon word, a trace is `t_1`, an index leaf is a bare number. `sentence` is the title shown to the student; `targets` (optional) are the accepted goal denotations — give two for a scope-ambiguous item to require both readings. |
-| `id` (on exercises and items) | Optional **stable id** (1–32 chars of `A–Z a–z 0–9 _ -`). Student progress is keyed by these ids. **Without stable ids, inserting or reordering content silently re-attaches every student's saved progress to the wrong derivations** — critical for hosted worksheets, where links are live. The editor generates ids automatically. |
+| `id` (on exercises and items) | Optional **stable id** (1–32 chars of `A–Z a–z 0–9 _ -`). Student progress is keyed by these ids. **Without stable ids, inserting or reordering content silently re-attaches every student's saved progress to the wrong derivations** — critical for hosted worksheets, where links are live. The editor gives an id to everything it adds or moves, and leaves an exercise or derivation without one as it is while it keeps its place, so that saved work stays attached. |
 | `notation` | `"cc"` (Coppock & Champollion, default) or `"hk"` (Heim & Kratzer) rendering conventions. |
 | `idiom` | Which rules compose the trees and which logic is read and printed. Absent: the default idiom described above. `"aps"`: the rules of translation of Altshuler, Parsons & Schwarzschild; see **Idioms** below. An idiom sets its own notation. |
 | `reading` | Optional embedded reading companion: `{ "format": "latex", "markdown": "…" }` — a Markdown skeleton with LaTeX linguistics content (expex/linguex/gb4e examples, qtree/forest trees, `\llbracket…\rrbracket`, `$…$` math, tipa; see `docs/SKILL-chapters-to-notes.md` §3). `"lingdown"` is accepted as a legacy format value. Items anchor to its `##` sections via `"reading": { "section": "…" }`. |

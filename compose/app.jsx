@@ -1155,7 +1155,10 @@ function App() {
   const [highlightReady, setHighlightReady] = useState(() => load('lc2-highlight-ready', true));
   const [autoCompose, setAutoCompose] = useState(() => load('lc2-auto-compose', false));
   const [exporting, setExporting] = useState(false);
-  const [editorInit, setEditorInit] = useState(null); // { text, key } | null
+  const [editorInit, setEditorInit] = useState(null); // { text, key, fresh? } | null
+  // S110: a worksheet opened while the editor is on screen needs a new editor
+  const [editorSeq, setEditorSeq] = useState(0);
+  function openInEditor(init) { setEditorInit(init); setEditorSeq((n) => n + 1); openEditorSurface(); }
   // S40: hosted editing context — set when the in-app editor opens on a
   // hosted version's worksheet (My versions ✎ Edit, or a /?edit=<id> link
   // from a retired /edit/:id bookmark). Cleared when a local edit starts or
@@ -1838,7 +1841,7 @@ function App() {
     setUserFiles([]);
     if (keys.has(fileKey)) { setFileKey(BUILTIN[0] ? BUILTIN[0].key : null); setSel({ gi: 0, pi: 0 }); }
   }
-  function newUserExercise() { setHosted(null); setEditorInit({ text: null, key: null }); openEditorSurface(); }
+  function newUserExercise() { setHosted(null); openInEditor({ text: null, key: null, fresh: true }); }
   // ---- hosted instructor actions (S40; formerly the /edit/:id page) ------
   // ✎ Edit on My versions opens one of the version's worksheets in the
   // IN-APP editor page with the hosted context set; the editor's
@@ -1851,14 +1854,12 @@ function App() {
     const w = (wsKey ? list.find((x) => x && x.key === wsKey) : list[0]) || null;
     const text = w ? (typeof w.text === 'string' ? w.text : JSON.stringify(w.content)) : null;
     setHosted({ versionId: v.id, slug: v.slug, mode: v.mode || 'practice', title: v.title });
-    setEditorInit({ text, key: w ? w.key : null });
-    openEditorSurface();
+    openInEditor({ text, key: w ? w.key : null, fresh: text === null });
   }
   function editUserExercise(key) {
     const f = userFiles.find((x) => x.key === key);
     setHosted(null);
-    setEditorInit({ text: f ? f.text : null, key });
-    openEditorSurface();
+    openInEditor({ text: f ? f.text : null, key });
   }
 
   // S41: open the Share dialog (code + QR) for a hosted version the instructor
@@ -2022,7 +2023,22 @@ function App() {
     // eslint-disable-next-line
   }, []);
 
-  const groups = (custom ? [{ id: 'custom', kind: 'tree', title: 'Custom', problems: [custom.problem] }] : (set ? set.groups : [])).filter(isShownGroup);
+  // A custom set is one the library does not hold: the scratchpad's one tree, or
+  // the editor's worksheet under Test (S110), which keeps its exercises and is
+  // shown as a student gets it. Each launch starts with no work done.
+  const customRun = useRef(0);
+  const customName = custom ? (custom.title || 'Custom exercise') : null;
+  const single = !!(custom && custom.problem);      // the scratchpad's one tree
+  const leaveCustom = () => { setCustom(null); setSel({ gi: 0, pi: 0 }); };
+  const asTeacher = teacherMode && !(custom && custom.test);
+  function launchCustom(c, at) {
+    const drop = (m) => Object.fromEntries(Object.entries(m).filter(([k]) => !/^custom\d*\//.test(k)));
+    setWork(drop); setProgress(drop);
+    customRun.current += 1;
+    setCustom({ ...c, run: customRun.current });
+    setSel(at);
+  }
+  const groups = (single ? [{ id: 'custom', kind: 'tree', title: 'Custom', problems: [custom.problem] }] : (set ? set.groups : [])).filter(isShownGroup);
 
   // ---- S10/W15: deep links — #gid.pid (optionally #setKey/gid.pid) --------
   const applyHash = useCallback((hash) => {
@@ -2088,13 +2104,14 @@ function App() {
     }
   }
 
-  const keyOf = (g, p) => (custom ? 'custom' : (set ? set.key : 'none')) + '/' + g.id + '/' + p.id;
+  const scopeKey = custom ? 'custom' + (custom.run || '') : (set ? set.key : 'none');
+  const keyOf = (g, p) => scopeKey + '/' + g.id + '/' + p.id;
   const curKey = (group && problem) ? keyOf(group, problem) : null;
   const markDone = useCallback((g, p) => setProgress((pr) => ({ ...pr, [keyOf(g, p)]: true })), [custom, fileKey]);
   const updWork = useCallback((k, patch) => setWork((w) => ({ ...w, [k]: { ...(w[k] || {}), ...patch } })), []);
   // S109: the entries a student writes serve the whole worksheet, so they are
   // kept beside its derivations, under a key no exercise can have.
-  const entriesKey = (custom ? 'custom' : (set ? set.key : 'none')) + '/__lex';
+  const entriesKey = scopeKey + '/__lex';
   const studentEntries = useStudentEntries({ set, storeKey: entriesKey, saved: work[entriesKey] && work[entriesKey].entries, onSave: (entries) => updWork(entriesKey, { entries }) });
   // a word chosen in the tree brings up its row in the Lexicon tab (on a
   // desktop, where the panel sits beside the tree)
@@ -2111,7 +2128,7 @@ function App() {
   const probCount = groups.reduce((a, g) => a + g.problems.length, 0);
   // N4: island-wide solved count (progress keys are set-key/group/problem;
   // scratch derivations land under custom/ and stay out of the tally)
-  const grandSolved = Object.keys(progress).filter((k) => progress[k] && k.indexOf('custom/') !== 0).length;
+  const grandSolved = Object.keys(progress).filter((k) => progress[k] && !/^custom\d*\//.test(k)).length;
 
   // Flattened exercise order for one-tap prev/next on mobile
   const flatNav = [];
@@ -2185,15 +2202,15 @@ function App() {
 
   const allowKey = custom ? 'custom' : (set ? set.key : 'none');
   const exerciseDefaults = set ? window.LCData.defaultAllowed(set) : {};
-  const _baseAllowed = teacherMode ? (allowedMap[allowKey] || exerciseDefaults) : exerciseDefaults;
+  const _baseAllowed = asTeacher ? (allowedMap[allowKey] || exerciseDefaults) : exerciseDefaults;
   // In teacher mode: if no custom settings yet, enable all base composition rules by default.
   // IFA follows the exercise default (only ch13 has it on by default).
   // If the teacher HAS saved custom settings (allowedMap[allowKey] exists), use those exactly.
-  const _teacherDefault = teacherMode && !allowedMap[allowKey]
+  const _teacherDefault = asTeacher && !allowedMap[allowKey]
     ? { fa: true, pm: true, nn: true, pa: true }
     : {};
-  const allowed = Object.assign({}, _baseAllowed, _teacherDefault, { showSpans: true, collapseResolved, autoNN, autoCompose, highlightReady }, _baseAllowed.qr ? { pa: true } : {});
-  function setAllowed(next) { if (teacherMode) setAllowedMap((m) => ({ ...m, [allowKey]: next })); }
+  const allowed = Object.assign({}, _baseAllowed, _teacherDefault, { showSpans: true, collapseResolved, autoNN: autoNN || !!(set && set.config && set.config.autoNN), autoCompose, highlightReady }, _baseAllowed.qr ? { pa: true } : {});
+  function setAllowed(next) { if (asTeacher) setAllowedMap((m) => ({ ...m, [allowKey]: next })); }
   // S91: the trees of this worksheet that do not compose under the rules in
   // force; a solved one is marked in red in the exercise list.
   const noComposeKeys = React.useMemo(() => {
@@ -2232,7 +2249,7 @@ function App() {
     if (group.kind === 'tree') {
       const meanings = (work[k] && work[k].meanings) || {};
       const lf = (work[k] && work[k].lf) || {};
-      return <TreeView key={k} set={set} problem={problem} meanings={meanings} allowed={allowed} teacherMode={teacherMode} phone={isMobile} answerTiles={answerTiles} onToggleAnswerTiles={toggleAnswerTiles}
+      return <TreeView key={k} set={set} problem={problem} meanings={meanings} allowed={allowed} teacherMode={asTeacher} phone={isMobile} answerTiles={answerTiles} onToggleAnswerTiles={toggleAnswerTiles}
         viewSwitches={viewSwitches()} onExportPng={exportDerivation} exporting={exporting} wheelZoom={wheelZoom}
         density={t.spacing} showLeaves={t.leaves}
         onSetMeanings={(obj) => updWork(k, { meanings: obj })}
@@ -2245,7 +2262,7 @@ function App() {
     // S91: the Lambda Calculator's type and conversion exercises
     if (group.kind === 'types' || group.kind === 'conversion') {
       const View = group.kind === 'types' ? TypesView : ConversionView;
-      return <View key={k} set={set} group={group} problem={problem} work={work[k] || {}} teacherMode={teacherMode}
+      return <View key={k} set={set} group={group} problem={problem} work={work[k] || {}} teacherMode={asTeacher}
         onWork={(patch) => updWork(k, patch)}
         onComplete={() => markDone(group, problem)} />;
     }
@@ -2263,17 +2280,28 @@ function App() {
     return set.lexList.filter(e => e.words.some(w => treeWords.has(w.toLowerCase())));
   }, [set, problem]);
 
+  // S110: a worksheet under Test, at the head of its list of exercises
+  function testRows() {
+    return (
+      <div className="test-rows">
+        <span className="test-rows-note">This is the worksheet as a student gets it. Nothing done here is kept.</span>
+        <button type="button" className="btn-ghost" onClick={() => openEditorSurface()}>{icoL('edit-3', 13)}Back to the editor</button>
+        <button type="button" className="btn-ghost" onClick={leaveCustom}>Leave the test</button>
+      </div>
+    );
+  }
   function renderExercisesScroll(onNavigate) {
     const pick = (gi, pi) => { setSel({ gi, pi }); if (onNavigate) onNavigate(); };
     return (
       <div className="col-scroll">
-        {custom && (
+        {single && (
           <div className="nav-group">
             <div className="nav-item active"><span className="nav-check">✓</span><span className="gloss lx">{treeSummary(custom.problem.tree) || 'Custom tree'}</span></div>
-            <button className="btn-ghost" style={{ margin: '8px', width: 'calc(100% - 16px)' }} onClick={() => { setCustom(null); setSel({ gi: 0, pi: 0 }); if (onNavigate) onNavigate(); }}>← Back to library</button>
+            <button className="btn-ghost" style={{ margin: '8px', width: 'calc(100% - 16px)' }} onClick={() => { leaveCustom(); if (onNavigate) onNavigate(); }}>← Back to library</button>
           </div>
         )}
-        {!custom && groups.map((g, gi) => (
+        {custom && !single && testRows()}
+        {!single && groups.map((g, gi) => (
           <div className="nav-group" key={g.id}>
             <div className="nav-group-title">{g.title || g.id}</div>
             {g.problems.map((p, pi) => {
@@ -2309,7 +2337,7 @@ function App() {
         {filteredLex.map((e, i) => {
           if (!studentEntries || !e.studentWrites || !e.term || !e.type) return renderLexEntry(e, i);
           const k = window.LCFormat.entryKey(e);
-          if (studentEntries.isOpen(k)) return <LexiconWriteRow key={curKey + '|' + k} set={set} entry={e} entries={studentEntries} answerKey={teacherMode} />;
+          if (studentEntries.isOpen(k)) return <LexiconWriteRow key={curKey + '|' + k} set={set} entry={e} entries={studentEntries} answerKey={asTeacher} />;
           const w = studentEntries.written[k];
           return renderLexEntry({ words: e.words, term: w.term, type: w.type }, i,
             <button type="button" className="lex-change" onClick={() => { studentEntries.open(k); studentEntries.ask(k, true); }} aria-label={'Change your entry for ' + e.words.join(', ')}>Your entry · Change</button>);
@@ -2640,8 +2668,7 @@ function App() {
         obj.title = (obj.title || fallbackTitle || key) + ' (copy)';
         out = JSON.stringify(obj, null, 2);
       } catch (e) {}
-      setHosted(null); setEditorInit({ text: out, key: null });
-      openEditorSurface();
+      setHosted(null); openInEditor({ text: out, key: null });
     };
     if (text) { finish(text); return; }
     fetch('/files/worksheets/' + key + '.compose.json', { credentials: 'same-origin' })
@@ -2985,21 +3012,22 @@ function App() {
           <span className="colx-back" aria-hidden="true">‹</span>
           <span className="colx-head-text">
             <span className="colx-kicker">All worksheets</span>
-            <span className="colx-title">{custom ? 'Custom exercise' : (lib ? lib.title : 'No worksheet')}</span>
+            <span className="colx-title">{custom ? customName : (lib ? lib.title : 'No worksheet')}</span>
           </span>
           <span className="colx-score">{doneCount}/{probCount}</span>
         </button>
         <div className="col-scroll colx-scroll">
-          {custom && (
+          {single && (
             <div>
               <button type="button" className="colx-item on" aria-current="true">
                 <span className="colx-ring" aria-hidden="true">✓</span>
                 <span className="colx-gloss lx">{treeSummary(custom.problem.tree) || 'Custom tree'}</span>
               </button>
-              <button className="btn-ghost" style={{ margin: '8px 12px', width: 'calc(100% - 24px)' }} onClick={() => { setCustom(null); setSel({ gi: 0, pi: 0 }); }}>← Back to library</button>
+              <button className="btn-ghost" style={{ margin: '8px 12px', width: 'calc(100% - 24px)' }} onClick={leaveCustom}>← Back to library</button>
             </div>
           )}
-          {!custom && groups.map((g, gi) => (
+          {custom && !single && testRows()}
+          {!single && groups.map((g, gi) => (
             <div key={g.id}>
               <div className="colx-group">
                 <span className="colx-group-title">{g.title || g.id}</span>
@@ -3030,7 +3058,7 @@ function App() {
                   version share dialog; class worksheets (students never see
                   the code) and /v pages get no code buttons at all. */}
               {(() => {
-                if (!isFullBuild || !lib) return null;
+                if (!isFullBuild || !lib || custom) return null;
                 const entry = composeCuratedForWorksheet(lib.key);
                 if (entry) return (
                   <React.Fragment>
@@ -3065,7 +3093,7 @@ function App() {
   function renderPracticeHead() {
     if (!hasContent || !group || !problem) return null;
     const gloss = problemSummary(problem, set) || 'Exercise';
-    const crumb = custom ? 'Custom exercise' : [collectionOf(lib), lib ? lib.title : null].filter(Boolean).join(' · ');
+    const crumb = custom ? (custom.test ? 'Test · ' : '') + customName : [collectionOf(lib), lib ? lib.title : null].filter(Boolean).join(' · ');
     return (
       <div className="practice-head">
         <div className="ph-main">
@@ -3186,8 +3214,8 @@ function App() {
     const pushed = page !== 'practice';
     const title = pushed
       ? (page === 'doc' ? ((DOC_PAGES.find((d) => d.path === docPath) || {}).title || 'Help') : (MB_TITLES[page] || 'COMPOSE'))
-      : (custom ? 'Custom exercise' : (lib ? lib.title : 'No worksheet'));
-    const crumb = pushed ? null : (custom ? 'Scratch' : (collectionOf(lib) || null));
+      : (custom ? customName : (lib ? lib.title : 'No worksheet'));
+    const crumb = pushed ? null : (custom ? (custom.test ? 'Test' : 'Scratch') : (collectionOf(lib) || null));
     return (
       <div className="tb-bar">
         <button type="button" className="tb-btn tb-menu" aria-label="Open navigation" title="Menu"
@@ -3232,11 +3260,11 @@ function App() {
 
   function renderEditorSurface(asPage) {
     return (
-      <ExerciseEditor asPage={asPage} onClose={() => { closeEditorSurface(); setEditorInit(null); setEditorMin(null); setHosted(null); }} baseSet={set}
-        hosted={hosted} hostedToken={auth && auth.token}
+      <ExerciseEditor key={editorSeq} asPage={asPage} onClose={() => { closeEditorSurface(); setEditorInit(null); setEditorMin(null); setHosted(null); }}
+        hosted={hosted} onLeaveHosted={() => setHosted(null)} hostedToken={auth && auth.token}
         canShare={tier === 'instructor' && !!auth} shareBusy={shareBusy}
         onShare={({ text, title }) => { if (hosted && hosted.versionId) shareVersionById(hosted.versionId); else hostAndShare({ text, title }); }}
-        initialText={editorInit && editorInit.text} initialKey={editorInit && editorInit.key}
+        initialText={editorInit && editorInit.text} initialKey={editorInit && editorInit.key} fresh={!!(editorInit && editorInit.fresh)}
         onSaveToLibrary={({ title, text, editKey }) => saveUserExercise({ title, text, editKey })}
         onMinimize={({ title, editKey }) => { setEditorMin({ title: (title || '').trim() || 'Untitled exercise', key: editKey || null }); setEditorInit({ text: null, key: editKey || null }); closeEditorSurface(); }}
         onLoadIntoApp={({ title, text, editKey }) => {
@@ -3248,10 +3276,10 @@ function App() {
           }
           return key;
         }}
-        onLaunch={({ set: cset, problem: cprob, allowed: callowed }) => {
-          setCustom({ set: cset, problem: cprob });
-          if (callowed) setAllowedMap(m => ({ ...m, [cset.id || 'editor']: callowed }));
-          setSel({ gi: 0, pi: 0 }); closeEditorSurface();
+        onTest={({ set: cset, group: gid, problem: pid, title }) => {
+          const gs = cset.groups.filter(isShownGroup), gi = Math.max(0, gs.findIndex((g) => g.id === gid));
+          launchCustom({ set: cset, title, test: true }, { gi, pi: Math.max(0, gs[gi].problems.findIndex((p) => p.id === pid)) });
+          closeEditorSurface(); if (isMobile) setMtab('derive');
         }} />
     );
   }
@@ -3479,7 +3507,7 @@ function App() {
             </div>
           </div>
           <div className="pg-stats">
-            <div className="pg-stat"><div className="pg-stat-label">Solved</div><div className="pg-stat-value">{doneCount} / {probCount}</div><div className="pg-stat-sub">{custom ? 'Custom exercise' : (lib ? lib.title : 'No worksheet')}</div></div>
+            <div className="pg-stat"><div className="pg-stat-label">Solved</div><div className="pg-stat-value">{doneCount} / {probCount}</div><div className="pg-stat-sub">{custom ? customName : (lib ? lib.title : 'No worksheet')}</div></div>
             <div className="pg-stat"><div className="pg-stat-label">Still open</div><div className="pg-stat-value">{Math.max(0, probCount - doneCount)}</div><div className="pg-stat-sub">in the worksheet you have open</div></div>
             <div className="pg-stat"><div className="pg-stat-label">Worksheets</div><div className="pg-stat-value">{rows.length}</div><div className="pg-stat-sub">{rows.length ? 'across all collections' : 'nothing here yet'}</div></div>
           </div>
@@ -3587,12 +3615,11 @@ function App() {
     if (page === 'scratch' && window.ScratchpadPanel) {
       const SP = window.ScratchpadPanel;
       return <SP onClose={() => setPage('practice')}
-        onLaunch={({ set: cset, problem: cprob, allowed: callowed }) => {
-          setCustom({ set: cset, problem: cprob });
-          if (callowed) setAllowedMap((m) => ({ ...m, [cset.id || 'scratchpad']: callowed }));
-          setSel({ gi: 0, pi: 0 }); setPage('practice'); setMtab('derive');
+        onLaunch={({ set: cset, problem: cprob }) => {
+          launchCustom({ set: cset, problem: cprob, title: 'Scratchpad' }, { gi: 0, pi: 0 });
+          setPage('practice'); setMtab('derive');
         }}
-        onPromote={canAuthor ? ((text) => { setHosted(null); setEditorInit({ text, key: null }); openEditorSurface(); }) : null} />;
+        onPromote={canAuthor ? ((text) => { setHosted(null); openInEditor({ text, key: null }); }) : null} />;
     }
     return null;
   }
@@ -3651,11 +3678,11 @@ function App() {
     return (
       <div className="mb-dhead">
         <button type="button" className="mb-ws-btn" onClick={() => mbPush('library', { tab: 'derive', label: 'Derive' })}
-          aria-label={'Worksheet: ' + (custom ? 'Custom exercise' : (lib ? lib.title : 'none')) + '. Switch worksheet'}>
+          aria-label={'Worksheet: ' + (custom ? customName : (lib ? lib.title : 'none')) + '. Switch worksheet'}>
           <span className="mb-ws-main">
-            <span className="mb-ws-kicker">{custom ? 'Scratch' : (collectionOf(lib) || 'Worksheets')}</span>
+            <span className="mb-ws-kicker">{custom ? (custom.test ? 'Test' : 'Scratch') : (collectionOf(lib) || 'Worksheets')}</span>
             <span className="mb-ws-title-row">
-              <span className="mb-ws-title">{custom ? 'Custom exercise' : (lib ? lib.title : 'No worksheet')}</span>
+              <span className="mb-ws-title">{custom ? customName : (lib ? lib.title : 'No worksheet')}</span>
               <span className="mb-ws-caret" aria-hidden="true">▾</span>
             </span>
           </span>
@@ -3667,7 +3694,10 @@ function App() {
             <button type="button" className="mb-arrow" disabled={flatIdx < 0 || flatIdx >= flatNav.length - 1} onClick={() => gotoFlat(1)} aria-label="Next exercise">›</button>
           </div>
         )}
-        {renderSettingsCog()}
+        {/* S110: under Test the way back to the editor takes the cog's place (Settings is in the Menu tab) */}
+        {custom && custom.test
+          ? <button type="button" className="cog-btn" onClick={() => openEditorSurface()} aria-label="Back to the worksheet editor" title="Back to the worksheet editor">{ico('edit-3', 18)}</button>
+          : renderSettingsCog()}
       </div>
     );
   }
@@ -3678,7 +3708,7 @@ function App() {
     // and /v builds -> no code rows. Reset all sits below (moved out of the
     // scroll so the order matches the desktop foot).
     const codeRows = (() => {
-      if (!isFullBuild || !lib) return null;
+      if (!isFullBuild || !lib || custom) return null;
       const entry = composeCuratedForWorksheet(lib.key);
       if (entry) return (
         <React.Fragment>
@@ -3711,7 +3741,7 @@ function App() {
             <span aria-hidden="true">‹</span>All worksheets
           </button>
           <div className="mb-th-row">
-            <div className="mb-th-title">{custom ? 'Custom exercise' : (lib ? lib.title : 'No worksheet')}</div>
+            <div className="mb-th-title">{custom ? customName : (lib ? lib.title : 'No worksheet')}</div>
             {probCount > 0 && <span className="mb-th-score">{doneCount}/{probCount}</span>}
           </div>
         </div>
@@ -3748,11 +3778,11 @@ function App() {
         <div className="mb-ref-body" role="tabpanel" id="mb-ref-panel" aria-labelledby={'mb-ref-tab-' + tab}>
           {tab === 'rules' ? (
             <div className="rp-rules">
-              <div className="rp-rules-intro">{teacherMode
-                ? <React.Fragment>Choose which rules and type-shifts are active for <b>{custom ? 'this custom exercise' : (lib && lib.title)}</b>.</React.Fragment>
+              <div className="rp-rules-intro">{asTeacher
+                ? <React.Fragment>Choose which rules and type-shifts are active for <b>{custom ? customName : (lib && lib.title)}</b>.</React.Fragment>
                 : 'Rules available in this exercise. Instructors can switch these on or off in the editor.'}</div>
-              <RulesContent allowed={allowed} setAllowed={setAllowed} toggleRule={toggleRule} toggleShift={toggleShift} readOnly={!teacherMode} />
-              {teacherMode && <div className="rp-rules-foot"><button type="button" className="btn-ghost" onClick={() => setAllowedMap((m) => { const n = { ...m }; delete n[allowKey]; return n; })}>Reset to defaults</button></div>}
+              <RulesContent allowed={allowed} setAllowed={setAllowed} toggleRule={toggleRule} toggleShift={toggleShift} readOnly={!asTeacher} />
+              {asTeacher && <div className="rp-rules-foot"><button type="button" className="btn-ghost" onClick={() => setAllowedMap((m) => { const n = { ...m }; delete n[allowKey]; return n; })}>Reset to defaults</button></div>}
             </div>
           ) : tab === 'notes' && hasReading && window.ReaderPanel
             ? (() => { const RP = window.ReaderPanel; return <RP set={readingSet} section={problem && problem.section} embedded />; })()
@@ -3835,7 +3865,7 @@ function App() {
             </button>
           )}
           <div className="mb-menu-list">
-            {mbRow('ws', ico('layers', 18), 'Worksheets', custom ? 'Custom exercise' : (lib ? lib.title : null), () => mbPush('library'))}
+            {mbRow('ws', ico('layers', 18), 'Worksheets', custom ? customName : (lib ? lib.title : null), () => mbPush('library'))}
             {mbRow('progress', ico('check-circle', 18), 'Progress', grandSolved + ' solved', () => mbPush('progress'))}
             {showInstr && mbRow('instr', ico('briefcase', 18), 'For instructors', null, () => mbPush('instructors'))}
             {isFullBuild && mbRow('help', ico('help-circle', 18), 'Help & about', null, () => mbPush('help'))}
@@ -4130,11 +4160,11 @@ function App() {
             <div className="rp-body" role="tabpanel" id="rp-tabpanel" aria-labelledby={'rp-tab-' + panelTab}>
               {panelTab === 'rules' ? (
                 <div className="rp-rules">
-                  <div className="rp-rules-intro">{teacherMode
-                    ? <React.Fragment>Choose which rules and type-shifts are active for <b>{custom ? 'this custom exercise' : (lib && lib.title)}</b>.</React.Fragment>
+                  <div className="rp-rules-intro">{asTeacher
+                    ? <React.Fragment>Choose which rules and type-shifts are active for <b>{custom ? customName : (lib && lib.title)}</b>.</React.Fragment>
                     : 'Rules available in this exercise. Instructors can switch these on or off in the editor.'}</div>
-                  <RulesContent allowed={allowed} setAllowed={setAllowed} toggleRule={toggleRule} toggleShift={toggleShift} readOnly={!teacherMode} />
-                  {teacherMode && <div className="rp-rules-foot"><button type="button" className="btn-ghost" onClick={() => setAllowedMap((m) => { const n = { ...m }; delete n[allowKey]; return n; })}>Reset to defaults</button></div>}
+                  <RulesContent allowed={allowed} setAllowed={setAllowed} toggleRule={toggleRule} toggleShift={toggleShift} readOnly={!asTeacher} />
+                  {asTeacher && <div className="rp-rules-foot"><button type="button" className="btn-ghost" onClick={() => setAllowedMap((m) => { const n = { ...m }; delete n[allowKey]; return n; })}>Reset to defaults</button></div>}
                 </div>
               ) : panelTab === 'notes' && hasReading && window.ReaderPanel
                 ? (() => { const RP = window.ReaderPanel; return <RP set={readingSet} section={problem && problem.section} embedded />; })()
@@ -4313,10 +4343,11 @@ function App() {
         const ReadingStandalone = window.ReadingEditorStandalone;
         return <ReadingStandalone
           onClose={() => setModal(null)}
-          onCreateSet={(text) => { setHosted(null); setEditorInit({ text, key: null }); openEditorSurface(); }} />;
+          onCreateSet={(text) => { setHosted(null); openInEditor({ text, key: null }); }} />;
       })()}
 
-      {editorMin && !modal && page !== 'editor' && canAuthor && (
+      {/* on a phone the pill would sit on the tab bar: Test has its own way back, and Menu holds the editor */}
+      {editorMin && !modal && page !== 'editor' && canAuthor && !isMobile && (
         <button className="editor-min-pill" title="Reopen the worksheet editor" onClick={() => openEditorSurface()}>
           <span className="emp-ico">{ico('edit-3', 16)}</span>
           <span className="emp-text">

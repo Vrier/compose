@@ -4,34 +4,17 @@
      • Left:   composition rules + type shifts + behaviour toggles
      • Centre: lexicon entries with live type inference
      • Right:  exercise groups with bracketed trees
-   Export generates a shareable .lbd file; import loads one back.
+   How a file becomes the editor's state and back, and what is wrong with a
+   tree, are in authoring.js (S110); this file is the views.
    =========================================================================== */
 
 const F  = window.LCFormat;
 const Sh = F.SHIFTERS;
+const Authoring = window.ComposeAuthoring;
+const { defaultVars, normType, typeValid, genId, emptyGroup, emptyTree, emptyState, generateJSON } = Authoring;
 /* `E` (window.LC engine) is already declared globally by components.jsx. */
 
 /* ---- helpers -------------------------------------------------------------- */
-const STD_DECLS = [
-  'multiple letter identifiers',
-  'constants of type e : a b c d f g h i j k l m n o p q r s',
-  'variables of type e : x y z',
-  'variables of type <e,t> : X Y Z P Q R F G H',
-  'variables of type t : p q',
-  'variables of type v : v',
-].join('\n');
-
-// Author-editable variable conventions. Each row binds a set of letters to a
-// semantic type. Defaults follow Coppock & Champollion's extensional fragment;
-// authors can add events (v), worlds (s), times (i), generalised quantifiers
-// (⟨⟨e,t⟩,t⟩), etc. in the editor.
-function defaultVars() {
-  return [
-    { letters: 'x y z', type: 'e' },
-    { letters: 'X Y Z P Q R F G H', type: '<e,t>' },
-    { letters: 'p q', type: 't' },
-  ];
-}
 // Quick-add presets surfaced as chips in the editor.
 const VAR_PRESETS = [
   { label: 'Events',        letters: 'e e\u2032 e\u2033', type: 'v' },
@@ -41,9 +24,6 @@ const VAR_PRESETS = [
   { label: 'Gen. quantifier ⟨⟨e,t⟩,t⟩', letters: 'T U', type: '<<e,t>,t>' },
   { label: 'Quant. det ⟨⟨e,t⟩,⟨⟨e,t⟩,t⟩⟩', letters: 'D', type: '<<e,t>,<<e,t>,t>>' },
 ];
-const normType = (s) => (s || '').replace(/⟨/g, '<').replace(/⟩/g, '>').trim();
-function typeValid(s) { const t = normType(s); if (!t) return false; try { E.parseType(t); return true; } catch (e) { return false; } }
-
 // Curated type menu for the variable-types dropdown (value is engine notation).
 const TYPE_OPTIONS = [
   { v: 'e', l: 'e — entity' },
@@ -97,212 +77,33 @@ const LEX_TEMPLATES = [
   ] },
 ];
 
-const STD_E_CONSTS = 'a b c d f g h i j k l m n o p q r s';
-
-// Collect constant declarations: standard e-letters + author-declared rows +
-// lexicon type-declared constants (a bare-symbol denotation with an explicit
-// type). Lexicon declarations OVERRIDE the panel and the standard defaults.
-function buildConstMap(consts, lex) {
-  const byType = { e: STD_E_CONSTS.split(/\s+/) };
-  for (const { letters, type } of (consts || [])) {
-    const ls = (letters || '').trim(); const ty = normType(type);
-    if (!ls || !ty || !typeValid(ty)) continue;
-    (byType[ty] = byType[ty] || []).push(...ls.split(/\s+/));
-  }
-  // lexicon overrides: row.type set + denotation is a single bare identifier
-  for (const l of (lex || [])) {
-    const ty = normType((l.type || '').trim());
-    const den = (l.den || '').trim();
-    if (ty && typeValid(ty) && /^[A-Za-z][A-Za-z0-9_]*$/.test(den)) {
-      for (const k of Object.keys(byType)) byType[k] = byType[k].filter((s) => s !== den);
-      (byType[ty] = byType[ty] || []).push(den);
-    }
-  }
-  const out = {};
-  for (const [ty, syms] of Object.entries(byType)) {
-    const u = [...new Set(syms)].filter(Boolean);
-    if (u.length) out[ty] = u.join(' ');
-  }
-  return out;
+// The words an author adds from a tree: a common one comes with its entry.
+function newRow(word, set) {
+  const plain = !set || (set.notation === 'cc' && !set.idiom);
+  const t = plain && LEX_TEMPLATES.reduce((a, g) => a.concat(g.items), []).find((it) => it.word.split(',').indexOf(word) !== -1);
+  return { word, den: t ? t.den : '' };
 }
 
-// Build engine declaration lines from author constants, variables, and lexicon
-// type-overrides (so the live trial set's type badges reflect declarations).
-function declsFromDomain(vars, consts, lex) {
-  const lines = ['multiple letter identifiers'];
-  const cmap = buildConstMap(consts, lex);
-  for (const [ty, syms] of Object.entries(cmap)) lines.push('constants of type ' + ty + ' : ' + syms);
-  for (const { letters, type } of (vars && vars.length ? vars : defaultVars())) {
-    const ls = (letters || '').trim(); const ty = normType(type);
-    if (!ls || !ty || !typeValid(ty)) continue;
-    lines.push('variables of type ' + ty + ' : ' + ls);
-  }
-  return lines.join('\n');
+// A message whose `…` marks notation.
+function CodeText({ children }) {
+  return String(children).split('`').map((x, i) => (i % 2 ? <code key={i}>{x}</code> : <React.Fragment key={i}>{x}</React.Fragment>));
 }
-
-function buildSet(lex, vars, consts) {
-  const lines = ['editor', 'Custom', declsFromDomain(vars, consts, lex)];
-  for (const { word, den } of lex)
-    if (word.trim() && den.trim()) lines.push('define ' + word.trim() + ' : ' + den.trim());
-  try { return F.parseFile(lines.join('\n'), 'Custom'); } catch { return null; }
+function FeIssue({ issue, onFix, id }) {
+  return (
+    <div className={'fe-msg ' + issue.level} id={id}>
+      <span className="fe-msg-ico">{ico(issue.level === 'info' ? 'info' : 'alert-triangle', 13)}</span>
+      <span className="fe-msg-text"><CodeText>{issue.msg}</CodeText></span>
+      {issue.fixes && <span className="fe-msg-fixes">{issue.fixes.map((f) => (
+        <button key={f.label} type="button" className="fe-msg-fix" onClick={() => onFix(f)}><CodeText>{f.label}</CodeText></button>
+      ))}</span>}
+    </div>
+  );
 }
-
-function generateJSON(state) {
-  const { title, lex, groups, rules, shifts, behaviour, vars, consts } = state;
-  // Author variable rows → { typeString: "letters" }, merging duplicate types.
-  const varObj = {};
-  for (const { letters, type } of (vars && vars.length ? vars : defaultVars())) {
-    const ls = (letters || '').trim(); const ty = normType(type);
-    if (!ls || !ty || !typeValid(ty)) continue;
-    varObj[ty] = varObj[ty] ? (varObj[ty] + ' ' + ls) : ls;
-  }
-  if (!Object.keys(varObj).length) { varObj['e'] = 'x y z'; varObj['t'] = 'p q'; }
-  const out = {
-    compose: 1,
-    title: title || 'Custom Exercise',
-    domain: {
-      multiLetterNames: true,
-      constants: buildConstMap(consts, lex),
-      variables: varObj,
-    },
-    lexicon: lex
-      .filter((l) => l.word.trim() && l.den.trim())
-      .map((l) => Object.assign({ words: l.word.split(',').map((w) => w.trim()).filter(Boolean), denotation: l.den.trim() }, l.studentWrites ? { studentWrites: true } : {})),
-    rules: {
-      composition: {
-        functionApplication: !!rules.fa,
-        predicateModification: !!rules.pm,
-        nonBranchingNodes: !!rules.nn,
-        predicateAbstraction: !!rules.pa,
-        intensionalFunctionApplication: !!rules.ifa,
-      },
-      typeShifts: Object.keys(shifts || {}).filter((k) => shifts[k]),
-      quantifierRaising: !!(behaviour && behaviour.qr),
-      autoResolveNonBranching: !!(behaviour && behaviour.autoNN),
-      operators: (rules && rules.ops) ? { ...DEFAULT_OPS, ...rules.ops } : { ...DEFAULT_OPS },
-    },
-    exercises: groups.map((g) => ({
-      id: g.id || genId(),
-      title: g.title || 'Exercises',
-      items: g.trees
-        .filter((it) => (it.tree || '').trim())
-        .map((it) => {
-          const o = { id: it.id || genId(), tree: it.tree.trim() };
-          if ((it.instructions || '').trim()) o.sentence = it.instructions.trim();
-          if ((it.expected || '').trim()) o.expected = it.expected.trim();
-          if ((it.note || '').trim()) o.note = it.note.trim();
-          if (Array.isArray(it.targets) && it.targets.filter(Boolean).length) o.targets = it.targets.filter(Boolean);
-          if (Array.isArray(it.hints) && it.hints.filter(Boolean).length) o.hints = it.hints.filter(Boolean);
-          if (it.targetsMode === 'any') o.targetsMode = 'any';
-          if (it.composes === false) o.composes = false;
-          if ((it.section || '').trim()) o.reading = { section: it.section.trim() };
-          return o;
-        }),
-    })),
-  };
-  // A reading companion (Markdown skeleton + LaTeX, S14) travels inside the set JSON so it
-  // loads with the set and survives export + import. Exercises anchor to its
-  // ## sections via each item's reading.section.
-  if (state.reading && (state.reading.markdown || '').trim()) out.reading = { format: 'latex', markdown: state.reading.markdown };
-  return JSON.stringify(out, null, 2);
-}
-
-function parseFromText(text) {
-  try {
-    const set = F.parseFile(text);
-    // Recover author variable rows from the JSON domain when present.
-    let vars = null;
-    let consts = [];
-    try {
-      const j = JSON.parse(text);
-      const vmap = j && j.domain && j.domain.variables;
-      if (vmap && typeof vmap === 'object') {
-        vars = Object.entries(vmap)
-          .map(([type, letters]) => ({ letters: String(letters || '').trim(), type: normType(type) }))
-          .filter(r => r.letters && r.type);
-      }
-      const cmap = j && j.domain && j.domain.constants;
-      if (cmap && typeof cmap === 'object') {
-        const STD = new Set(STD_E_CONSTS.split(/\s+/));
-        for (const [type, letters] of Object.entries(cmap)) {
-          const ty = normType(type);
-          const ls = String(letters || '').split(/\s+/).filter(x => x && !(ty === 'e' && STD.has(x)));
-          if (ls.length) consts.push({ letters: ls.join(' '), type: ty });
-        }
-      }
-    } catch (e) { /* legacy .lbd/.txt — fall back below */ }
-    const lex = set.lexList.map(e => Object.assign({ word: (e.words || []).join(',') || '', den: e.src || '' }, e.studentWrites ? { studentWrites: true } : {}));
-    const groups = set.groups.filter(g => g.kind === 'tree').map(g => ({
-      title: g.title || '',
-      trees: (g.problems || []).map(p => ({
-        instructions: p.gloss || p.instructions || '', tree: p.tree || '',
-        expected: p.expected || '', note: p.note || '',
-        targets: p.targets ? p.targets.slice() : undefined,
-        hints: Array.isArray(p.hints) && p.hints.length ? p.hints.slice() : undefined,
-        targetsMode: p.targetsMode === 'any' ? 'any' : undefined,
-        composes: p.composes === false ? false : undefined,
-      })),
-    }));
-    // Recover the reading companion + per-exercise section anchors (native JSON only).
-    let reading = { markdown: '' };
-    try {
-      const jj = JSON.parse(text);
-      if (jj && jj.reading && typeof jj.reading.markdown === 'string') reading = { markdown: jj.reading.markdown };
-      if (jj && Array.isArray(jj.exercises)) jj.exercises.forEach((ge, gi) => {
-        if (groups[gi] && typeof ge.id === 'string') groups[gi].id = ge.id;
-        (ge.derivations || ge.items || []).forEach((it, ii) => {
-          const sec = it && it.reading && it.reading.section;
-          if (sec && groups[gi] && groups[gi].trees[ii]) groups[gi].trees[ii].section = sec;
-          if (it && typeof it.id === 'string' && groups[gi] && groups[gi].trees[ii]) groups[gi].trees[ii].id = it.id;
-        });
-      });
-    } catch (e) {}
-    // W13c: every group/item leaves the editor with a stable id — files that
-    // never had ids gain them on their first edit (additive; old files on disk
-    // are untouched until re-exported).
-    groups.forEach(g => { if (!g.id) g.id = genId(); (g.trees || []).forEach(t => { if (!t.id) t.id = genId(); }); });
-    // Recover rule config: native JSON files carry set.config; legacy files fall back to sensible defaults.
-    const cfg = set.config || null;
-    const rules = cfg
-      ? { fa: cfg.fa, pm: cfg.pm, nn: cfg.nn, pa: cfg.pa, ifa: !!cfg.ifa, ops: { ...DEFAULT_OPS, ...(cfg.ops || {}) } }
-      : { fa: true, pm: true, nn: true, pa: false, ifa: false, ops: { ...DEFAULT_OPS } };
-    const shifts = cfg && cfg.shift
-      ? Object.fromEntries(Sh.map(s => [s.key, !!cfg.shift[s.key]]))
-      : Object.fromEntries(Sh.map(s => [s.key, false]));
-    const behaviour = cfg
-      ? { qr: !!cfg.qr, autoNN: !!cfg.autoNN }
-      : { qr: false, autoNN: false };
-    return {
-      title: set.title || 'Imported',
-      lex: lex.length ? lex : [{ word: '', den: '' }],
-      groups: groups.length ? groups : [emptyGroup()],
-      rules, shifts, behaviour,
-      vars: (vars && vars.length) ? vars : defaultVars(),
-      consts,
-      reading,
-    };
-  } catch { return null; }
-}
-
-// W13c: stable ids — generated at creation time so hosted live edits never
-// scramble student progress keys (see FORMAT.md).
-const genId = () => Math.random().toString(36).slice(2, 8);
-const emptyGroup  = () => ({ id: genId(), title: '', trees: [{ id: genId(), instructions: '', tree: '', expected: '', note: '' }] });
-const emptyState  = () => ({
-  title: '', lex: [{ word: '', den: '' }],
-  groups: [emptyGroup()],
-  vars: defaultVars(),  consts: [],
-  rules: { fa: true, pm: true, nn: true, pa: false, ifa: false, ops: { ...DEFAULT_OPS } },
-  shifts: Object.fromEntries(Sh.map(s => [s.key, false])),
-  behaviour: { qr: false, autoNN: false },
-  reading: { markdown: '' },
-});
 
 /* ---- RulesPanel ----------------------------------------------------------- */
-function RulesPanel({ rules, shifts, behaviour, setRules, setShifts, setBehaviour }) {
-  const ops = (rules && rules.ops) || DEFAULT_OPS;
-  const setOp = (key, val) => setRules(r => ({ ...r, ops: { ...DEFAULT_OPS, ...((r && r.ops) || {}), [key]: val } }));
-  const COMP = [
+function RulesPanel({ rules, shifts, behaviour, ops, idiom, setRules, setShifts, setBehaviour }) {
+  const setOp = (key, val) => setRules(r => ({ ...r, ops: { ...ops, [key]: val } }));
+  const COMP = idiom === 'aps' ? Object.keys(F.SL_RULES).map((k) => ({ key: k, label: F.SL_RULES[k].name })).concat({ key: 'nn', label: 'Non-Branching Nodes' }) : [
     { key: 'fa', label: 'Function Application', abbr: 'FA' },
     { key: 'pm', label: 'Predicate Modification', abbr: 'PM' },
     { key: 'nn', label: 'Non-Branching Nodes', abbr: 'NN' },
@@ -322,26 +123,32 @@ function RulesPanel({ rules, shifts, behaviour, setRules, setShifts, setBehaviou
   return (
     <div className="fe-rules-panel">
       <div className="fe-section-head">Composition Rules</div>
-      {COMP.map(c => (
-        <label key={c.key} className={'fe-rule-row' + (rules[c.key] ? ' on' : '')}>
-          <input type="checkbox" checked={!!rules[c.key]} onChange={e => setRules(r => ({ ...r, [c.key]: e.target.checked }))} />
-          <span className="fe-rule-abbr">{c.abbr}</span>
-          <span className="fe-rule-label">{c.label}</span>
-        </label>
-      ))}
+      {COMP.map(c => {
+        // raising a quantifier brings Predicate Abstraction with it (app.jsx, `allowed`)
+        const forced = c.key === 'pa' && behaviour.qr, on = !!rules[c.key] || forced;
+        return (
+          <label key={c.key} className={'fe-rule-row' + (on ? ' on' : '')} title={forced ? 'Quantifier Raising needs Predicate Abstraction, so it is on.' : undefined}>
+            <input type="checkbox" checked={on} disabled={forced} onChange={e => setRules(r => ({ ...r, [c.key]: e.target.checked }))} />
+            {c.abbr && <span className="fe-rule-abbr">{c.abbr}</span>}
+            <span className="fe-rule-label">{c.label}</span>
+          </label>
+        );
+      })}
 
+      {idiom === 'aps' && <div className="fe-dom-hint">This worksheet is composed by the rules of <i>A Course in Semantics</i>, which has no type shifts and no raising.</div>}
+      {idiom !== 'aps' && <React.Fragment>
       <div className="fe-section-head" style={{ marginTop: 16 }}>Type Shifting</div>
       {Object.entries(shGroups).map(([grp, list]) => {
         const onN = list.filter(s => shifts[s.key]).length;
         return (
           <div key={grp} className="fe-shift-group">
-            <div className="fe-shift-grp-hdr" role="button" tabIndex={0}
-              onClick={() => setOpenGrps(o => ({ ...o, [grp]: !o[grp] }))}
-              onKeyDown={ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); setOpenGrps(o => ({ ...o, [grp]: !o[grp] })); } }}>
-              <span className="fe-sg-name">{grp}</span>
-              <span className="fe-sg-count">{onN}/{list.length}</span>
-              <button className="fe-sg-all" onClick={ev => { ev.stopPropagation(); const allOn = onN === list.length; setShifts(sh => { const n = { ...sh }; list.forEach(s => n[s.key] = !allOn); return n; }); }}>{onN === list.length ? '−' : '+'}</button>
-              <span className="fe-sg-arrow">{openGrps[grp] ? '▾' : '▸'}</span>
+            <div className="fe-shift-grp-hdr">
+              <button type="button" className="fe-sg-open" aria-expanded={!!openGrps[grp]} onClick={() => setOpenGrps(o => ({ ...o, [grp]: !o[grp] }))}>
+                <span className="fe-sg-name">{grp}</span>
+                <span className="fe-sg-count">{onN}/{list.length}</span>
+                <span className="fe-sg-arrow" aria-hidden="true">{openGrps[grp] ? '▾' : '▸'}</span>
+              </button>
+              <button type="button" className="fe-sg-all" aria-label={(onN === list.length ? 'Switch off all: ' : 'Switch on all: ') + grp} title={onN === list.length ? 'Switch all off' : 'Switch all on'} onClick={() => { const allOn = onN === list.length; setShifts(sh => { const n = { ...sh }; list.forEach(s => n[s.key] = !allOn); return n; }); }}>{onN === list.length ? '−' : '+'}</button>
             </div>
             {openGrps[grp] && list.map(s => (
               <label key={s.key} className={'fe-shift-row' + (shifts[s.key] ? ' on' : '')}>
@@ -362,12 +169,12 @@ function RulesPanel({ rules, shifts, behaviour, setRules, setShifts, setBehaviou
       ))}
 
       <div className="fe-section-head" style={{ marginTop: 16 }}>Domain operators</div>
-      <div className="fe-dom-hint">Only operators enabled here appear in the symbol palette — both in this editor and in the exercise.</div>
+      <div className="fe-dom-hint">The symbol palette shows the operators ticked here, in this editor and in the worksheet.{rules.ops ? '' : ' They follow what the worksheet uses until a box is changed.'}</div>
       {['Mereology', 'Presupposition'].map(grp => (
         <div key={grp} className="fe-dom-grp">
           <div className="fe-dom-grp-head">{grp}</div>
           {DOMAIN_OPS.filter(o => o.group === grp).map(o => {
-            const on = !ops || ops[o.key] !== false;
+            const on = ops[o.key] !== false;
             return (
               <label key={o.key} className={'fe-rule-row' + (on ? ' on' : '')}>
                 <input type="checkbox" checked={on} onChange={e => setOp(o.key, e.target.checked)} />
@@ -378,6 +185,7 @@ function RulesPanel({ rules, shifts, behaviour, setRules, setShifts, setBehaviou
           })}
         </div>
       ))}
+      </React.Fragment>}
     </div>
   );
 }
@@ -412,11 +220,11 @@ function VarTypesPanel({ vars, setVars }) {
               <span className="fe-vt-colon">:</span>
               {isCustom
                 ? <span className="fe-vt-custom">
-                    <input className="fe-vt-type mono" value={r.type} placeholder="<e,t>" autoFocus
+                    <input className="fe-vt-type mono" value={r.type} placeholder="<e,t>" autoFocus={!!r.custom}
                       onChange={e => upd(i, { type: e.target.value })} spellCheck={false} />
                     <button className="fe-vt-back" title="Pick from the list" onClick={() => upd(i, { type: 'e', custom: false })}>☰</button>
                   </span>
-                : <select className="fe-vt-sel" value={nt || 'e'}
+                : <select className="fe-vt-sel" value={nt || 'e'} aria-label={'Type of ' + (r.letters || 'this row')}
                     onChange={e => { const val = e.target.value; if (val === '__custom__') upd(i, { custom: true, type: '' }); else upd(i, { type: val, custom: false }); }}>
                     {TYPE_OPTIONS.map(o => <option key={o.v} value={o.v}>{o.l}</option>)}
                     <option value="__custom__">Custom…</option>
@@ -441,7 +249,7 @@ function VarTypesPanel({ vars, setVars }) {
 }
 
 /* ---- ConstTypesPanel: author-editable constant declarations ------------- */
-function ConstTypesPanel({ consts, setConsts }) {
+function ConstTypesPanel({ consts, setConsts, std }) {
   const rows = consts && consts.length ? consts : [];
   const [open, setOpen] = useState(false);
   function upd(i, patch) { setConsts(v => v.map((r, j) => j === i ? { ...r, ...patch } : r)); }
@@ -469,11 +277,11 @@ function ConstTypesPanel({ consts, setConsts }) {
               <span className="fe-vt-colon">:</span>
               {isCustom
                 ? <span className="fe-vt-custom">
-                    <input className="fe-vt-type mono" value={r.type} placeholder="<e,t>" autoFocus
+                    <input className="fe-vt-type mono" value={r.type} placeholder="<e,t>" autoFocus={!!r.custom}
                       onChange={e => upd(i, { type: e.target.value })} spellCheck={false} />
                     <button className="fe-vt-back" title="Pick from the list" onClick={() => upd(i, { type: 'e', custom: false })}>☰</button>
                   </span>
-                : <select className="fe-vt-sel" value={nt || 'e'}
+                : <select className="fe-vt-sel" value={nt || 'e'} aria-label={'Type of ' + (r.letters || 'this row')}
                     onChange={e => { const val = e.target.value; if (val === '__custom__') upd(i, { custom: true, type: '' }); else upd(i, { type: val, custom: false }); }}>
                     {TYPE_OPTIONS.map(o => <option key={o.v} value={o.v}>{o.l}</option>)}
                     <option value="__custom__">Custom…</option>
@@ -487,14 +295,23 @@ function ConstTypesPanel({ consts, setConsts }) {
       <div className="fe-vt-actions">
         <button className="fe-vt-add" onClick={() => add('', 'e')}>+ Add constant</button>
       </div>
-      <div className="fe-vt-hint">Declare non-default constants and their types — e.g. <code>R : &lt;s,&lt;s,t&gt;&gt;</code>. Single letters <code>a–s</code> are entities by default. A type set in the lexicon’s Type column overrides this.</div>
+      <div className="fe-vt-hint">Declare constants and their types, as in <code>R : &lt;s,&lt;s,t&gt;&gt;</code>. {std === false ? 'This worksheet declares only the constants listed here.' : <React.Fragment>The letters <code>a</code> to <code>s</code> (without <code>e</code>) are entities already.</React.Fragment>} A type set in the lexicon’s Type column overrides this.</div>
       </>)}
     </div>
   );
 }
 
 /* ---- LexiconPanel --------------------------------------------------------- */
-function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, trialSet }) {
+function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, trialSet, goTo }) {
+  // S110: a message on a tree sends the author to the entry it is about
+  const tableRef = React.useRef(null);
+  React.useEffect(() => {
+    if (!goTo || !goTo.n) return;
+    const i = lex.findIndex((r) => r.word.split(',').some((w) => w.trim() === goTo.word));
+    const el = i >= 0 && tableRef.current && tableRef.current.querySelector('[data-row="' + i + '"] .fe-lex-den');
+    if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus({ preventScroll: true }); }
+    // eslint-disable-next-line
+  }, [goTo && goTo.n]);
 
   function addRow()    { setLex(l => [...l, { word: '', den: '' }]); }
   function delRow(i)   { setLex(l => l.filter((_, j) => j !== i)); }
@@ -537,59 +354,153 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, trialSet 
           <button className="fe-add-btn" onClick={addRow}>+ Add entry</button>
         </div>
       </div>
-      <div className="fe-lex-table">
+      <div className="fe-lex-table" ref={tableRef}>
         <div className="fe-lex-header">
           <span>Word(s)</span><span>Denotation</span><span className="fe-lh-type">Type</span><span></span><span></span>
         </div>
         {lex.map((row, i) => {
           const w0 = row.word.split(',')[0].trim();
           const entry = trialSet && w0 && row.den.trim() ? trialSet.lex[w0] : null;
+          const issue = Authoring.diagnoseRow(row, i, lex, trialSet);
+          const bad = issue && issue.level === 'error';
           return (
-            <div key={i} className={'fe-lex-row' + (entry && !entry.err ? ' ok' : '') + (entry && entry.err ? ' err' : '')}>
+            <div key={i} data-row={i} className={'fe-lex-row' + (entry && !bad ? ' ok' : '') + (bad ? ' err' : '')}>
               <input className="fe-lex-word mono" value={row.word} placeholder="e.g. runs,run"
                 onChange={e => setWord(i, e.target.value)} spellCheck={false} />
-              <input className="fe-lex-den mono" value={row.den} placeholder="e.g. Lx.run(x)"
-                onChange={e => setDen(i, e.target.value)} spellCheck={false} />
+              {row.kind !== undefined
+                ? <span className="fe-lex-kind">{row.kind}, translated by its rule</span>
+                : <input className="fe-lex-den mono" value={row.den} placeholder="e.g. Lx.run(x)" aria-describedby={issue ? 'fe-row-msg-' + i : undefined}
+                    onChange={e => setDen(i, e.target.value)} spellCheck={false} />}
               <div className="fe-lex-type">
-                <input className="fe-lex-typein mono" value={row.type || ''}
-                  placeholder={entry && !entry.err ? E.typeToStr(entry.type) : 'type'}
+                <input className="fe-lex-typein mono" value={row.type || ''} disabled={row.kind !== undefined}
+                  placeholder={entry && !entry.err && entry.type ? E.typeToStr(entry.type) : 'type'}
                   title="Declare this entry's type. For a bare-constant denotation this registers the constant at that type, overriding the Constants panel."
                   onChange={e => setType(i, e.target.value)} spellCheck={false} />
-                {entry && entry.err && <span className="fe-type-err" title={entry.err}>✕</span>}
               </div>
               {/* S109: leave the entry for the student to write */}
-              <button type="button" className={'fe-writes-btn' + (row.studentWrites ? ' on' : '')} aria-pressed={!!row.studentWrites}
+              <button type="button" className={'fe-writes-btn' + (row.studentWrites ? ' on' : '')} aria-pressed={!!row.studentWrites} disabled={!!(trialSet && trialSet.idiom === 'aps')}
                 aria-label={'Students write the entry for ' + (w0 || 'this word')}
                 title={row.studentWrites ? 'Students write this entry. Press to give it to them instead.' : 'Leave this entry for students to write'}
                 onClick={() => setWrites(i, !row.studentWrites)}>{ico('edit-3', 15)}</button>
               <button className="fe-del-btn" onClick={() => delRow(i)} title="Remove">×</button>
-              {row.studentWrites && <div className="fe-lex-writes">Students write this entry. The denotation above is the answer key.</div>}
+              {row.studentWrites && !(issue && issue.kind === 'nokey') && <div className="fe-lex-writes">Students write this entry. The denotation above is the answer key.</div>}
+              {issue && <FeIssue issue={issue} id={'fe-row-msg-' + i} onFix={(f) => { if (f.type) setType(i, f.type); }} />}
             </div>
           );
         })}
       </div>
       <div className="fe-lex-hint">Separate synonyms with commas: <code>runs,run</code>. Use <code>L</code>=λ, <code>A</code>=∀, <code>E</code>=∃, <code>&amp;</code>=∧, <code>V</code>=∨, <code>~</code>=¬, <code>-&gt;</code>=→. The pencil leaves an entry for students to write.</div>
-      <ConstTypesPanel consts={consts} setConsts={setConsts} />
+      <ConstTypesPanel consts={consts} setConsts={setConsts} std={std} />
       <VarTypesPanel vars={vars} setVars={setVars} />
     </div>
   );
 }
 
 /* ---- ExercisesPanel ------------------------------------------------------- */
-function ExercisesPanel({ groups, setGroups, trialSet, onTest, sections }) {
+// One derivation: its sentence, its tree and what the tree comes to under the
+// worksheet's rules (S110: Authoring.diagnoseTree, worked out again only when
+// the tree, its marks, the lexicon or the rules change).
+function DerivationRow({ item, id, set, allow, lex, sections, onChange, onFix, onTest, onDuplicate, onDelete }) {
+  const targets = JSON.stringify(item.targets || []);
+  const look = React.useMemo(() => {
+    if (!set) return null;
+    try { return Authoring.diagnoseTree(item.tree, set, allow, { composes: item.composes, targets: JSON.parse(targets), lex }); }
+    catch (e) { return { ok: false, issues: [{ kind: 'read', level: 'error', msg: 'The tree could not be read: ' + e.message }] }; }
+    // `lex` is in step with `set`
+    // eslint-disable-next-line
+  }, [item.tree, item.composes, targets, set, allow]);
+  const has = !!item.tree.trim(), marked = item.composes === false;
+  const means = !!(look && look.ok && !marked && !look.stops);
+  const notation = set ? set.notation : undefined;
+  // expected-answer check against the auto-derived term (teacher convenience)
+  let expCheck = null;
+  const expRaw = (item.expected || '').trim();
+  if (expRaw && look && look.ok) {
+    const pr = E.tryParse(expRaw, notation);
+    try { expCheck = !pr.ok ? 'bad' : E.equivACη(pr.ast, look.term) ? 'match' : 'diff'; } catch (e) { expCheck = 'bad'; }
+  }
+  const hints = (item.hints || []).filter(Boolean).length;
+  const none = !has && (item.instructions || '').trim();
+  const issues = none ? [{ kind: 'notree', level: 'info', msg: 'No tree yet. The worksheet leaves this derivation out until it has one.' }] : (look && look.issues) || [];
+  return (
+    <div className="fe-tree-item">
+      <div className="fe-tree-row">
+        <input className="fe-tree-inst" value={item.instructions} placeholder="Sentence / instructions (optional)…"
+          onChange={e => onChange({ instructions: e.target.value })} spellCheck={false} />
+        <div className="fe-tree-actions">
+          {look && look.stops && marked && <span className="fe-tree-nc" title="Does not compose under this worksheet's rules, as marked: the student sees a red X where composition stops">✕ does not compose</span>}
+          <button className="fe-test-btn" disabled={!has || !set} onClick={onTest} title="Open the worksheet at this derivation, as a student gets it">{icoL('play', 12)}Test</button>
+          <button className="fe-gt-btn" onClick={onDuplicate} title="Duplicate this derivation" aria-label="Duplicate this derivation">{ico('copy', 13)}</button>
+          <button className="fe-del-btn" onClick={onDelete} title="Remove derivation" aria-label="Remove derivation">×</button>
+        </div>
+      </div>
+      <textarea className="fe-tree-input mono" value={item.tree} rows={2} aria-label="Tree" aria-describedby={issues.length || means ? id + '-msg' : undefined}
+        placeholder="[.S [.DP Frodo ] [.VP runs ] ]"
+        onChange={e => onChange({ tree: e.target.value })} spellCheck={false} />
+      {(issues.length > 0 || means) && (
+        <div className="fe-msgs" id={id + '-msg'}>
+          {means && <div className="fe-tree-ok"><span className="fe-msg-ico" title="The tree composes to this meaning">✓</span><span><Notation ast={look.term} mode={notation} /> : <TypeBadge type={look.type} /></span></div>}
+          {issues.map((x, n) => <FeIssue key={x.kind + n} issue={x} onFix={onFix} />)}
+        </div>
+      )}
+      <div className="fe-tree-meta">
+        <div className="fe-exp-field">
+          <span className="fe-exp-label">Expected</span>
+          <input className="fe-exp-input mono" value={item.expected || ''} placeholder="intended root denotation (optional)"
+            onChange={e => onChange({ expected: e.target.value })} spellCheck={false} />
+          {expCheck === 'match' && <span className="fe-exp-tick" title="Matches the auto-derived meaning">✓</span>}
+          {expCheck === 'diff' && <span className="fe-exp-diff" title="Differs from the auto-derived meaning">≠</span>}
+          {expCheck === 'bad' && <span className="fe-type-err" title="Could not parse this expression">✕</span>}
+        </div>
+        <input className="fe-note-input" value={item.note || ''} placeholder="Teacher note (optional)…"
+          onChange={e => onChange({ note: e.target.value })} spellCheck={false} />
+        {!(set && set.idiom === 'aps') && (
+          <label className="fe-nc-field" title="A structure designed not to compose: the student sees a red X where composition stops, and the derivation is done there.">
+            <input type="checkbox" checked={marked} onChange={e => onChange({ composes: e.target.checked ? false : undefined })} />
+            <span>Does not compose</span>
+          </label>
+        )}
+        <details className="fe-hints-det">
+          <summary className="fe-hints-sum">{icoL('lightbulb', 13)}Hints{hints ? ' (' + hints + ')' : ''}</summary>
+          <textarea className="fe-hints-ta mono" rows={3} spellCheck={false}
+            placeholder={'One hint per line, revealed in order.\nThe final stage offers "Show answer" (hidden when the version is an assessment).'}
+            value={(item.hints || []).join('\n')}
+            onChange={e => onChange({ hints: e.target.value.split('\n') })} />
+        </details>
+        {(item.targets || []).filter(Boolean).map((t, ti) => {
+          const str = String(t), c = str.indexOf(':');
+          const formula = notation === 'aps' ? F.splitTarget(str, 'aps').formula : (c > -1 ? str.slice(c + 1) : str).trim();
+          return E.tryParse(formula, notation).ok ? null : <FeIssue key={'tgt' + ti} onFix={() => {}} issue={{ level: 'error', msg: 'Target ' + (ti + 1) + ' cannot be read, so no answer can be checked against it: `' + str + '`' }} />;
+        })}
+        {sections && sections.length > 0 && (
+          <span className="fe-sec-field">
+            <span className="lab">{icoL('file-text', 13)}§</span>
+            <select className="fe-sec-sel" value={item.section || ''} title="Link this exercise to a notes section" aria-label="Notes section"
+              onChange={e => onChange({ section: e.target.value })}>
+              <option value="">— none —</option>
+              {sections.map(s => <option key={s.key} value={s.key}>{s.key} · {s.title.replace(/^\s*§?\s*[0-9.]+\s*/, '').slice(0, 22)}</option>)}
+            </select>
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ExercisesPanel({ groups, setGroups, trialSet, allow, lex, onTest, onFix, sections }) {
   function addGroup()  { setGroups(g => [...g, emptyGroup()]); }
   function delGroup(i) { setGroups(g => g.filter((_, j) => j !== i)); }
   function updGroup(i, patch) { setGroups(g => g.map((x, j) => j === i ? { ...x, ...patch } : x)); }
   function moveGroup(i, dir) { setGroups(g => { const j = i + dir; if (j < 0 || j >= g.length) return g; const n = g.slice(); const [it] = n.splice(i, 1); n.splice(j, 0, it); return n; }); }
-  function dupGroup(i) { setGroups(g => { const n = g.slice(); const copy = JSON.parse(JSON.stringify(g[i])); copy.title = (g[i].title || 'Group') + ' (copy)'; copy.id = genId(); copy.trees = (copy.trees || []).map(t => ({ ...t, id: genId() })); n.splice(i + 1, 0, copy); return n; }); }
-  function addTree(i)  { setGroups(g => g.map((x, j) => j === i ? { ...x, trees: [...x.trees, { id: genId(), instructions: '', tree: '', expected: '', note: '' }] } : x)); }
+  function dupGroup(i) { setGroups(g => { const n = g.slice(); const copy = JSON.parse(JSON.stringify(g[i])); copy.title = (g[i].title || 'Group') + ' (copy)'; copy.id = genId(); copy.trees = (copy.trees || []).map(t => ({ ...t, id: genId(), at: undefined })); n.splice(i + 1, 0, copy); return n; }); }
+  function addTree(i)  { setGroups(g => g.map((x, j) => j === i ? { ...x, trees: [...x.trees, emptyTree()] } : x)); }
   function delTree(i, k) { setGroups(g => g.map((x, j) => j === i ? { ...x, trees: x.trees.filter((_, m) => m !== k) } : x)); }
   // duplicate a single derivation (the exercise a student solves): insert a
   // fresh-id copy right after the original so it appears in the list, editable.
   function dupTree(i, k) { setGroups(g => g.map((x, j) => {
     if (j !== i) return x;
     const src = x.trees[k];
-    const copy = { ...JSON.parse(JSON.stringify(src)), id: genId() };
+    const copy = { ...JSON.parse(JSON.stringify(src)), id: genId(), at: undefined };
     const trees = x.trees.slice(); trees.splice(k + 1, 0, copy);
     return { ...x, trees };
   })); }
@@ -603,105 +514,28 @@ function ExercisesPanel({ groups, setGroups, trialSet, onTest, sections }) {
       </div>
       <div className="fe-groups">
         {groups.map((g, i) => (
-          <div key={i} className="fe-group">
+          <div key={g.id || i} className="fe-group">
             <div className="fe-group-hdr">
               <input className="fe-group-title" value={g.title} placeholder="Exercise title…"
                 onChange={e => updGroup(i, { title: e.target.value })} />
               <div className="fe-group-tools">
-                <button className="fe-gt-btn" disabled={i === 0} onClick={() => moveGroup(i, -1)} title="Move exercise up">↑</button>
-                <button className="fe-gt-btn" disabled={i === groups.length - 1} onClick={() => moveGroup(i, 1)} title="Move exercise down">↓</button>
+                <button className="fe-gt-btn" disabled={i === 0} onClick={() => moveGroup(i, -1)} title="Move exercise up" aria-label="Move exercise up">↑</button>
+                <button className="fe-gt-btn" disabled={i === groups.length - 1} onClick={() => moveGroup(i, 1)} title="Move exercise down" aria-label="Move exercise down">↓</button>
                 <button className="fe-gt-btn" onClick={() => dupGroup(i)} title="Duplicate exercise" aria-label="Duplicate exercise">{ico('copy', 13)}</button>
-                <button className="fe-gt-btn fe-gt-del" onClick={() => delGroup(i)} title="Remove exercise">×</button>
+                <button className="fe-gt-btn fe-gt-del" onClick={() => delGroup(i)} title="Remove exercise" aria-label="Remove exercise">×</button>
               </div>
             </div>
+            <textarea className="fe-group-dir" value={g.instructions || ''} rows={1} aria-label="Instructions for this exercise"
+              placeholder="Instructions, shown with a type mismatch (optional)…"
+              title="Kept with the exercise. Students see them above a derivation marked Does not compose; the app does not show them with other derivations."
+              onChange={e => updGroup(i, { instructions: e.target.value })} />
             <div className="fe-trees">
-              {g.trees.map((item, k) => {
-                let preview = null;
-                if (item.tree.trim() && trialSet) {
-                  try {
-                    const r = F.parseTree(item.tree);
-                    const sol = F.solveTree(r, trialSet);
-                    preview = sol[r.id] ? { ok: true, term: sol[r.id].term, type: sol[r.id].type } : { ok: false };
-                  } catch { preview = { err: true }; }
-                }
-                // S91: does the tree compose under the worksheet's rules? (the
-                // same search as the red X in the workspace)
-                let noCompose = null;
-                if (item.tree.trim() && trialSet && window.LCData && window.LCData.compositionReach) {
-                  try { noCompose = window.LCData.compositionReach(F.parseTree(item.tree), trialSet, window.LCData.defaultAllowed(trialSet)).failures.length > 0; } catch { noCompose = null; }
-                }
-                const markedNc = item.composes === false;
-                // expected-answer check against the auto-derived term (teacher convenience)
-                let expCheck = null;
-                const expRaw = (item.expected || '').trim();
-                if (expRaw && preview && preview.ok) {
-                  try {
-                    const pr = E.tryParse(expRaw);
-                    if (!pr.ok) expCheck = { kind: 'bad' };
-                    else expCheck = { kind: (E.equivACη ? E.equivACη(pr.ast, preview.term) : E.equiv(pr.ast, preview.term)) ? 'match' : 'diff' };
-                  } catch (e) { expCheck = { kind: 'bad' }; }
-                }
-                return (
-                  <div key={k} className="fe-tree-item">
-                    <div className="fe-tree-row">
-                      <input className="fe-tree-inst" value={item.instructions} placeholder="Sentence / instructions (optional)…"
-                        onChange={e => updTree(i, k, { instructions: e.target.value })} spellCheck={false} />
-                      <div className="fe-tree-actions">
-                        {preview && preview.ok && <span className="fe-tree-ok" title="Auto-derives"><Notation ast={preview.term} /> : <TypeBadge type={preview.type} /></span>}
-                        {preview && !preview.ok && !preview.err && !noCompose && <span className="fe-tree-note" title="Won't auto-derive — student will reach the mismatch">{icoL('alert-triangle', 12)}mismatch</span>}
-                        {noCompose && markedNc && <span className="fe-tree-nc" title="Does not compose under this worksheet's rules, as marked: the student sees a red X where composition stops">✕ does not compose</span>}
-                        {noCompose && !markedNc && <span className="fe-type-err" title="No rule, type shift or raising this worksheet allows composes this tree. Tick Does not compose if that is intended.">{icoL('alert-triangle', 12)}does not compose</span>}
-                        {noCompose === false && markedNc && <span className="fe-type-err" title="Marked as not composing, but a derivation this worksheet allows composes it.">{icoL('alert-triangle', 12)}composes</span>}
-                        {preview && preview.err && <span className="fe-type-err" title="Tree parse error">⊘ parse error</span>}
-                        <button className="fe-test-btn" disabled={!item.tree.trim() || !trialSet} onClick={() => onTest(item.tree, trialSet)} title="Test in workspace">{icoL('play', 12)}Test</button>
-                        <button className="fe-gt-btn" onClick={() => dupTree(i, k)} title="Duplicate this derivation" aria-label="Duplicate this derivation">{ico('copy', 13)}</button>
-                        <button className="fe-del-btn" onClick={() => delTree(i, k)} title="Remove derivation">×</button>
-                      </div>
-                    </div>
-                    <textarea className="fe-tree-input mono" value={item.tree} rows={2}
-                      placeholder="[.S [.DP Frodo ] [.VP runs ] ]"
-                      onChange={e => updTree(i, k, { tree: e.target.value })} spellCheck={false} />
-                    <div className="fe-tree-meta">
-                      <div className="fe-exp-field">
-                        <span className="fe-exp-label">Expected</span>
-                        <input className="fe-exp-input mono" value={item.expected || ''} placeholder="intended root denotation (optional)"
-                          onChange={e => updTree(i, k, { expected: e.target.value })} spellCheck={false} />
-                        {expCheck && expCheck.kind === 'match' && <span className="fe-exp-tick" title="Matches the auto-derived meaning">✓</span>}
-                        {expCheck && expCheck.kind === 'diff' && <span className="fe-exp-diff" title="Differs from the auto-derived meaning">≠</span>}
-                        {expCheck && expCheck.kind === 'bad' && <span className="fe-type-err" title="Could not parse this expression">✕</span>}
-                      </div>
-                      <input className="fe-note-input" value={item.note || ''} placeholder="Teacher note (optional)…"
-                        onChange={e => updTree(i, k, { note: e.target.value })} spellCheck={false} />
-                      <label className="fe-nc-field" title="A structure designed not to compose: the student sees a red X where composition stops, and the derivation is done there.">
-                        <input type="checkbox" checked={markedNc} onChange={e => updTree(i, k, { composes: e.target.checked ? false : undefined })} />
-                        <span>Does not compose</span>
-                      </label>
-                      <details className="fe-hints-det">
-                        <summary className="fe-hints-sum">{icoL('lightbulb', 13)}Hints{Array.isArray(item.hints) && item.hints.filter(Boolean).length ? ' (' + item.hints.filter(Boolean).length + ')' : ''}</summary>
-                        <textarea className="fe-hints-ta mono" rows={3} spellCheck={false}
-                          placeholder={'One hint per line, revealed in order.\nThe final stage offers "Show answer" (hidden when the version is an assessment).'}
-                          value={(item.hints || []).join('\n')}
-                          onChange={e => updTree(i, k, { hints: e.target.value.split('\n') })} />
-                      </details>
-                      {Array.isArray(item.targets) && item.targets.filter(Boolean).map((t, ti) => {
-                        const str = String(t); const c = str.indexOf(':');
-                        const ok = E.tryParse((c > -1 ? str.slice(c + 1) : str).trim()).ok;
-                        return ok ? null : <span key={'tgt' + ti} className="fe-type-err" title={'Target does not parse — the grader cannot check answers against it: ' + str}>{icoL('alert-triangle', 12)}target {ti + 1} unparseable</span>;
-                      })}
-                      {sections && sections.length > 0 && (
-                        <span className="fe-sec-field">
-                          <span className="lab">{icoL('file-text', 13)}§</span>
-                          <select className="fe-sec-sel" value={item.section || ''} title="Link this exercise to a notes section"
-                            onChange={e => updTree(i, k, { section: e.target.value })}>
-                            <option value="">— none —</option>
-                            {sections.map(s => <option key={s.key} value={s.key}>{s.key} · {s.title.replace(/^\s*§?\s*[0-9.]+\s*/, '').slice(0, 22)}</option>)}
-                          </select>
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
+              {g.trees.map((item, k) => (
+                <DerivationRow key={item.id || k} id={'fe-d-' + i + '-' + k} item={item} set={trialSet} allow={allow} lex={lex} sections={sections}
+                  onChange={(patch) => updTree(i, k, patch)}
+                  onFix={(f) => { if (f.src !== undefined) updTree(i, k, { tree: f.src }); else onFix(f); }}
+                  onTest={() => onTest(i, k)} onDuplicate={() => dupTree(i, k)} onDelete={() => delTree(i, k)} />
+              ))}
             </div>
             <button className="fe-add-tree-btn" onClick={() => addTree(i)}>+ Add derivation</button>
           </div>
@@ -711,16 +545,80 @@ function ExercisesPanel({ groups, setGroups, trialSet, onTest, sections }) {
   );
 }
 
-/* ---- FileEditor (main) ---------------------------------------------------- */
-function FileEditor({ onClose, onLaunch, onSaveToLibrary, onLoadIntoApp, onMinimize, initialText, initialKey, asPage, hosted, hostedToken, canShare, shareBusy, onShare }) {
-  const [state, setState] = useState(() => {
-    if (initialText != null) { const p = parseFromText(initialText); if (p) return p; }
-    const saved = load('lc2-fe-state', null);
-    return saved || emptyState();
+/* ---- the draft ------------------------------------------------------------- */
+// S110. The draft is kept in this browser; its history of undo steps lasts as
+// long as the app is open, so it survives Test and Minimise. A draft with
+// changes saved nowhere else is put aside when something replaces it.
+const FE_DRAFT = 'lc2-fe-state', FE_SAVED = 'lc2-fe-saved', FE_ASIDE = 'lc2-fe-aside';
+const FE_UNDO_MAX = 100;
+let feHistory = null;       // { past, future, editKey } of the draft in FE_DRAFT
+const draftName = (state) => (state.title || '').trim() || 'Untitled worksheet';
+const isUnsaved = (state) => Authoring.hasContent(state) && Authoring.signature(state) !== load(FE_SAVED, null);
+
+function useDraft({ initialText, initialKey, fresh }) {
+  const [first] = useState(() => {
+    const kept = load(FE_DRAFT, null);
+    const opened = initialText != null ? Authoring.openWorksheet(initialText) : null;
+    if (opened && opened.state || fresh) {
+      const state = fresh ? emptyState() : opened.state;
+      const aside = kept && isUnsaved(kept) && Authoring.signature(kept) !== Authoring.signature(state) ? kept : null;
+      return { now: { state, editKey: initialKey || null }, past: [], future: [], opened: true, aside };
+    }
+    const h = feHistory || { past: [], future: [] };
+    return { now: { state: kept || emptyState(), editKey: opened ? null : initialKey || null }, past: h.past, future: h.future, error: opened && opened.error };
   });
-  const [editKey, setEditKey] = useState(initialKey || null);
+  const [h, setH] = useState(first);
+  const [aside, setAsideRaw] = useState(() => first.aside || load(FE_ASIDE, null));
+  const setAside = (st) => { setAsideRaw(st); save(FE_ASIDE, st); };
+  const [notice, setNotice] = useState(() => (first.aside ? { kind: 'aside', name: draftName(first.aside) } : first.error ? { kind: 'text', msg: first.error } : null));
+  const markSaved = (state) => save(FE_SAVED, Authoring.signature(state));
+  useEffect(() => { if (first.opened) markSaved(first.now.state); if (first.aside) save(FE_ASIDE, first.aside); }, []);
+  useEffect(() => { save(FE_DRAFT, h.now.state); feHistory = { past: h.past, future: h.future }; }, [h]);
+
+  // One step per action; a run of typing in one field is one step.
+  function change(fn) {
+    const el = document.activeElement, t = Date.now();
+    const typing = el && /^(INPUT|TEXTAREA)$/.test(el.tagName) && el.type !== 'checkbox' ? { el, t } : null;
+    setH((x) => {
+      const now = fn(x.now);
+      if (now === x.now) return x;
+      const join = typing && x.typing && x.typing.el === el && t - x.typing.t < 1500;
+      return { now, past: join ? x.past : x.past.concat([x.now]).slice(-FE_UNDO_MAX), future: [], typing };
+    });
+  }
+  const setState = (v) => {
+    if (notice && notice.undo) setNotice(null);          // its Undo would undo this edit instead
+    change((n) => ({ ...n, state: typeof v === 'function' ? v(n.state) : v }));
+  };
+  const setEditKey = (editKey) => setH((x) => ({ ...x, now: { ...x.now, editKey } }));
+  const undo = () => setH((x) => (x.past.length ? { now: x.past[x.past.length - 1], past: x.past.slice(0, -1), future: [x.now].concat(x.future) } : x));
+  const redo = () => setH((x) => (x.future.length ? { now: x.future[0], past: x.past.concat([x.now]), future: x.future.slice(1) } : x));
+  // Put another worksheet in the editor: one undo step, and the draft it
+  // replaces is put aside if it is saved nowhere else.
+  function replace(state, msg) {
+    const old = h.now.state, keep = isUnsaved(old);
+    if (keep) setAside(old);
+    change(() => ({ state, editKey: null }));
+    markSaved(state);
+    setNotice(msg ? { kind: 'text', msg, undo: Authoring.hasContent(old) } : Authoring.hasContent(old) ? { kind: 'replaced', name: draftName(old), undo: true } : null);
+  }
+  function backToAside() {
+    if (!aside) return;
+    const old = h.now.state, st = aside;
+    change(() => ({ state: st, editKey: null }));
+    setAside(isUnsaved(old) ? old : null);
+    save(FE_SAVED, null);
+    setNotice(null);
+  }
+  return { state: h.now.state, editKey: h.now.editKey, setState, setEditKey, undo, redo, canUndo: h.past.length > 0, canRedo: h.future.length > 0, replace, aside, backToAside, notice, setNotice, markSaved };
+}
+
+/* ---- FileEditor (main) ---------------------------------------------------- */
+function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimize, initialText, initialKey, fresh, asPage, hosted, onLeaveHosted, hostedToken, canShare, shareBusy, onShare }) {
+  const draft = useDraft({ initialText, initialKey, fresh });
+  const { state, setState, editKey, setEditKey, undo, redo } = draft;
   const [savedFlash, setSavedFlash] = useState(false);
-  // S108 (§13 P7): Import, the .json download and Clear in one File menu
+  // S108 (§13 P7): New, Import and the .json download in one File menu
   const [fileOpen, setFileOpen] = useState(false);
   const fileRef = React.useRef(null);
   React.useEffect(() => {
@@ -742,11 +640,10 @@ function FileEditor({ onClose, onLaunch, onSaveToLibrary, onLoadIntoApp, onMinim
         items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus();
       }}>{icoL(glyph)}{label}</button>
   );
-  useEffect(() => { save('lc2-fe-state', state); }, [state]);
 
   const { title, lex, groups, rules, shifts, behaviour } = state;
   const set = p => setState(s => ({ ...s, ...p }));
-  const vars = state.vars && state.vars.length ? state.vars : defaultVars();
+  const vars = state.vars && (state.vars.length || state.base) ? state.vars : defaultVars();
   const consts = state.consts || [];
   const reading = state.reading || { markdown: '' };
   const [showReading, setShowReading] = useState(false);
@@ -759,9 +656,9 @@ function FileEditor({ onClose, onLaunch, onSaveToLibrary, onLoadIntoApp, onMinim
         ? res.lexicon.map(e => ({ word: e.word, den: e.den, ...(e.constType ? { type: e.constType } : {}) }))
         : s.lex;
       const groups2 = (res.groups || []).map(g => ({
-        title: g.title || 'Exercises',
+        id: genId(), title: g.title || 'Exercises', instructions: '',
         trees: (g.items || []).map(it => ({
-          instructions: it.sentence || '', tree: it.tree, expected: it.target || '',
+          id: genId(), instructions: it.sentence || '', tree: it.tree, expected: it.target || '',
           targets: it.target ? [it.target] : undefined, note: '', section: g.section || '',
         })),
       }));
@@ -774,7 +671,44 @@ function FileEditor({ onClose, onLaunch, onSaveToLibrary, onLoadIntoApp, onMinim
     });
   }
 
-  const trialSet = React.useMemo(() => buildSet(lex, vars, consts), [lex, vars, consts]);
+  // The set a student gets from this worksheet, its exercises aside: every
+  // preview, type and message reads it (S110).
+  const trialSet = React.useMemo(() => Authoring.worksheetSet({ ...state, groups: [] }), [state.base, lex, state.vars, state.consts, state.std, rules, shifts, behaviour]);
+  const allow = React.useMemo(() => (trialSet ? Authoring.allowedOn(trialSet) : {}), [trialSet]);
+  const ops = React.useMemo(() => Authoring.opsOf(state), [state]);
+  const idiom = Authoring.idiomOf(state);
+  const noTrees = groups.every(g => g.trees.every(t => !t.tree.trim()));
+  const [goTo, setGoTo] = useState({ word: null, n: 0 });
+
+  // Undo and redo, wherever the focus is in the editor. The notes editor and
+  // fields outside the editor keep the browser's own.
+  const rootRef = React.useRef(null);
+  React.useEffect(() => {
+    if (showReading) return;
+    const onKey = (e) => {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
+      const k = e.key.toLowerCase(), back = k === 'z' && !e.shiftKey, fwd = (k === 'z' && e.shiftKey) || (k === 'y' && !e.shiftKey);
+      if (!back && !fwd) return;
+      const el = document.activeElement, field = el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+      if (field && rootRef.current && !rootRef.current.contains(el)) return;
+      e.preventDefault();
+      if (back) undo(); else redo();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  });
+
+  // The repairs offered beside a message (Authoring.diagnoseTree)
+  function applyFix(f) {
+    if (f.add) {
+      setState(s => ({ ...s, lex: s.lex.filter((l) => l.word.trim() || l.den.trim()).concat(f.add.map((w) => newRow(w, trialSet))) }));
+      const open = f.add.find((w) => !newRow(w, trialSet).den) || f.add[0];
+      setGoTo((g) => ({ word: open, n: g.n + 1 }));
+    } else if (f.entry) setGoTo((g) => ({ word: f.entry, n: g.n + 1 }));
+    else if (f.typeOf) setState(s => ({ ...s, lex: s.lex.map((l) => (l.word.split(',').some((w) => w.trim() === f.typeOf) ? { ...l, type: f.type } : l)) }));
+    else if (f.shift) setState(s => ({ ...s, shifts: { ...s.shifts, [f.shift]: true } }));
+    else if (f.rules) setState(s => ({ ...s, rules: { ...s.rules, ...Object.fromEntries(f.rules.filter((k) => k !== 'qr').map((k) => [k, true])) }, behaviour: f.rules.indexOf('qr') !== -1 ? { ...s.behaviour, qr: true } : s.behaviour }));
+  }
 
   // Save into the in-app library (My worksheets)
   function saveToLibrary() {
@@ -782,7 +716,8 @@ function FileEditor({ onClose, onLaunch, onSaveToLibrary, onLoadIntoApp, onMinim
     const text = generateJSON(state);
     const t = (title || '').trim() || 'Untitled exercise';
     const key = onSaveToLibrary({ title: t, text, editKey });
-    if (key) setEditKey(key);
+    if (!key) return;
+    setEditKey(key); draft.markSaved(state);
     setSavedFlash(true);
     clearTimeout(saveToLibrary._t);
     saveToLibrary._t = setTimeout(() => setSavedFlash(false), 1700);
@@ -794,9 +729,12 @@ function FileEditor({ onClose, onLaunch, onSaveToLibrary, onLoadIntoApp, onMinim
     if (!onLoadIntoApp) return;
     const text = generateJSON(state);
     const t = (title || '').trim() || 'Untitled exercise';
+    draft.markSaved(state);
     const key = onLoadIntoApp({ title: t, text, editKey });
-    if (key) setEditKey(key);
+    if (key) setEditKey(key); else save(FE_SAVED, null);
   }
+  // the draft put aside is a local one, whatever the editor was opened on
+  function goBack() { draft.backToAside(); if (hosted && onLeaveHosted) onLeaveHosted(); }
   function minimize() {
     if (onMinimize) onMinimize({ title: (title || '').trim() || 'Untitled exercise', editKey });
     else onClose();
@@ -826,7 +764,8 @@ function FileEditor({ onClose, onLaunch, onSaveToLibrary, onLoadIntoApp, onMinim
       if (!key) key = window.composeSlug(obj.title || 'worksheet') + '-' + Math.random().toString(36).slice(2, 6);
       const entry = { key, title: obj.title || key, content: obj };
       const idx = list.findIndex((w) => w && w.key === key);
-      if (idx >= 0) list[idx] = entry; else list.push(entry);
+      // whatever else the bundle keeps with the worksheet stays with it
+      if (idx >= 0) { const { text: _t, ...kept } = list[idx]; list[idx] = { ...kept, ...entry }; } else list.push(entry);
       bundle.engineVersion = (window.LC && window.LC.VERSION) || undefined; // W14: grader-version provenance
       const pr = await fetch('/api/collections/versions/records/' + H.versionId, {
         method: 'PATCH', headers: { Authorization: hostedToken, 'Content-Type': 'application/json' },
@@ -836,8 +775,8 @@ function FileEditor({ onClose, onLaunch, onSaveToLibrary, onLoadIntoApp, onMinim
         let j = null; try { j = await pr.json(); } catch (e2) {}
         throw new Error((j && (j.error || j.message)) || ('request failed (' + pr.status + ')'));
       }
-      setEditKey(key);
-      setSrvMsg({ kind: 'ok', msg: 'Saved — live for students at /v/' + H.slug });
+      setEditKey(key); draft.markSaved(state);
+      setSrvMsg({ kind: 'ok', msg: (idx >= 0 ? 'Saved' : 'Added as a new worksheet') + ', live for students at /v/' + H.slug });
     } catch (err) {
       setSrvMsg({ kind: 'err', msg: 'Save to server failed: ' + (err.message || 'unknown error') });
     }
@@ -852,6 +791,7 @@ function FileEditor({ onClose, onLaunch, onSaveToLibrary, onLoadIntoApp, onMinim
     a.href = URL.createObjectURL(blob);
     a.download = (title || 'exercise').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.compose.json';
     a.click();
+    draft.markSaved(state);
   }
   // Import
   function doImport() {
@@ -860,26 +800,24 @@ function FileEditor({ onClose, onLaunch, onSaveToLibrary, onLoadIntoApp, onMinim
     inp.onchange = async () => {
       const file = inp.files[0]; if (!file) return;
       const text = await file.text();
-      const parsed = parseFromText(text);
-      if (parsed) {
-        setState(parsed);
-      }
-      else alert('Could not parse that file — check the format and try again.');
+      const got = Authoring.openWorksheet(text);
+      if (got.error) { draft.setNotice({ kind: 'text', msg: '“' + file.name + '” was not opened. ' + got.error }); return; }
+      const n = got.leftOut;
+      draft.replace(got.state, n ? 'This Lambda Calculator file was rewritten as a COMPOSE worksheet. ' + (n === 1 ? 'One exercise' : n + ' exercises') + ' on types and conversion ' + (n === 1 ? 'was' : 'were') + ' left out.' : undefined);
     };
     inp.click();
   }
 
-  function testTree(tree, set) {
-    if (!set || !tree.trim()) return;
-    const problem = { id: 'custom-test', kind: 'tree', tree, gloss: '' };
-    onLaunch({ set, problem });
-    if (onMinimize) onMinimize({ title: (title || '').trim() || 'Untitled exercise', editKey });
+  // The worksheet as a student gets it, open at one derivation.
+  function test(i, k) {
+    const place = Authoring.placeIn(state, i, k), set = Authoring.worksheetSet(state);
+    const g = place && set && set.groups[place.group], p = g && g.problems[place.problem];
+    if (!p) return;
+    onTest({ set, group: g.id, problem: p.id, title: draftName(state) });
+    if (onMinimize) onMinimize({ title: draftName(state), editKey });
   }
-
-  // Build allowed from editor state for launching
-  function launchAllowed() {
-    const shift = Object.fromEntries(Sh.map(s => [s.key, !!shifts[s.key]]));
-    return { ...rules, shift, qr: behaviour.qr, autoNN: behaviour.autoNN, autoCompose: false, collapseResolved: false, showSpans: false };
+  function testFirst() {
+    for (let i = 0; i < groups.length; i++) for (let k = 0; k < groups[i].trees.length; k++) if (groups[i].trees[k].tree.trim()) return test(i, k);
   }
 
   /* N2 (S30): the editor renders either as the classic modal (mobile) or as a
@@ -909,23 +847,28 @@ function FileEditor({ onClose, onLaunch, onSaveToLibrary, onLoadIntoApp, onMinim
           </div>
           <div className="fe-header-right">
             <button className={'btn-ghost fe-save-lib-btn' + (savedFlash ? ' saved' : '')} onClick={saveToLibrary}
-              disabled={!trialSet || groups.every(g => g.trees.every(t => !t.tree.trim()))}
+              disabled={!trialSet || noTrees}
               title="Save into My worksheets so you can name, group, reuse and export it">
               {savedFlash ? '✓ Saved' : (editKey ? <>{icoL('refresh-cw')}Update in library</> : <>{icoL('save')}Save to library</>)}
             </button>
             <button className="btn btn-primary fe-load-app-btn" onClick={loadIntoApp}
-              disabled={!trialSet || groups.every(g => g.trees.every(t => !t.tree.trim()))}
+              disabled={!trialSet || noTrees}
               title="Load this worksheet into the app as a selectable exercise and open it for testing">{icoL('play')}Load into app</button>
             <button className="btn-ghost" onClick={() => setShowReading(true)} title="Attach or edit notes (Markdown) and link sections to exercises">{icoL('file-text')}Notes{reading.markdown && reading.markdown.trim() ? <span className="fe-reading-dot" /> : null}</button>
+            <span className="fe-undo">
+              <button type="button" className="icon-btn" onClick={undo} disabled={!draft.canUndo} aria-label="Undo" title="Undo (⌘Z)">{ico('corner-up-left', 15)}</button>
+              <button type="button" className="icon-btn" onClick={redo} disabled={!draft.canRedo} aria-label="Redo" title="Redo (⇧⌘Z)">{ico('corner-up-right', 15)}</button>
+            </span>
             <span className="fe-file-wrap" ref={fileRef}>
               <button type="button" className={'btn-ghost fe-file-btn' + (fileOpen ? ' on' : '')} aria-haspopup="menu" aria-expanded={fileOpen}
-                title="Import a worksheet, download this one as .json, or clear the editor" onClick={() => setFileOpen((v) => !v)}>{icoL('folder')}File <span aria-hidden="true">▾</span></button>
+                title="Start a new worksheet, import one, or download this one as .json" onClick={() => setFileOpen((v) => !v)}>{icoL('folder')}File <span aria-hidden="true">▾</span></button>
               {fileOpen && (
                 <div className="fe-file-menu" role="menu" aria-label="File">
+                  {fileItem('New worksheet', 'plus', () => draft.replace(emptyState()))}
                   {fileItem('Import a worksheet…', 'upload', doImport)}
                   {fileItem('Download as .json', 'download', doExport)}
-                  <div className="fe-file-sep" role="separator" />
-                  {fileItem('Clear the editor', 'trash-2', () => { setState(emptyState()); setEditKey(null); }, 'danger')}
+                  {draft.aside && <div className="fe-file-sep" role="separator" />}
+                  {draft.aside && fileItem('Go back to “' + draftName(draft.aside).slice(0, 28) + '”', 'corner-up-left', goBack)}
                 </div>
               )}
             </span>
@@ -936,7 +879,7 @@ function FileEditor({ onClose, onLaunch, onSaveToLibrary, onLoadIntoApp, onMinim
               </button>
             )}
             {canShare && onShare && (
-              <button className="btn-primary fe-share-btn" disabled={shareBusy || (!hosted && groups.every(g => g.trees.every(t => !t.tree.trim())))}
+              <button className="btn-primary fe-share-btn" disabled={shareBusy || (!hosted && noTrees)}
                 onClick={() => onShare({ text: generateJSON(state), title })}
                 title={hosted ? 'Show this version\'s unlock code and QR to share with students' : 'Host this worksheet now and get its unlock code + QR — one click'}>
                 {shareBusy ? '⟳ …' : <>{icoL('share')}{hosted ? 'Share · code + QR' : 'Host & get code'}</>}
@@ -948,35 +891,43 @@ function FileEditor({ onClose, onLaunch, onSaveToLibrary, onLoadIntoApp, onMinim
           </div>
         </div>
 
+        {draft.notice && (
+          <div className="fe-notice" role="status">
+            <span className="fe-msg-ico">{ico('info', 14)}</span>
+            <span className="fe-msg-text">{draft.notice.kind === 'aside' ? 'Your draft “' + draft.notice.name + '” had unsaved changes, so it was put aside.'
+              : draft.notice.kind === 'replaced' ? '“' + draft.notice.name + '” was replaced.' : draft.notice.msg}</span>
+            {draft.notice.kind === 'aside' && <button type="button" className="fe-msg-fix" onClick={goBack}>Go back to it</button>}
+            {draft.notice.undo && <button type="button" className="fe-msg-fix" onClick={() => { undo(); draft.setNotice(null); }}>Undo</button>}
+            <button type="button" className="fe-notice-x" aria-label="Dismiss" onClick={() => draft.setNotice(null)}>{ico('x', 13)}</button>
+          </div>
+        )}
+
         {/* Body */}
         <div className="fe-body">
-          <RulesPanel rules={rules} shifts={shifts} behaviour={behaviour}
+          <RulesPanel rules={rules} shifts={shifts} behaviour={behaviour} ops={ops} idiom={idiom}
             setRules={v => set({ rules: typeof v === 'function' ? v(rules) : v })}
             setShifts={v => set({ shifts: typeof v === 'function' ? v(shifts) : v })}
             setBehaviour={v => set({ behaviour: typeof v === 'function' ? v(behaviour) : v })} />
           <LexiconPanel lex={lex} setLex={v => set({ lex: typeof v === 'function' ? v(lex) : v })}
             vars={vars} setVars={v => set({ vars: typeof v === 'function' ? v(vars) : v })}
             consts={consts} setConsts={v => set({ consts: typeof v === 'function' ? v(consts) : v })}
-            trialSet={trialSet} />
+            std={state.std} trialSet={trialSet} goTo={goTo} />
           <ExercisesPanel groups={groups} setGroups={v => set({ groups: typeof v === 'function' ? v(groups) : v })}
-            trialSet={trialSet} onTest={testTree} sections={sections} />
+            trialSet={trialSet} allow={allow} lex={lex} onTest={test} onFix={applyFix} sections={sections} />
         </div>
 
         {/* Symbol palette — inserts into whichever denotation / tree / expected field is focused */}
         <div className="fe-palette-bar">
-          <SymbolPalette enabledOps={rules.ops} onInsert={insertSym} />
+          <SymbolPalette enabledOps={ops} onInsert={insertSym} />
         </div>
 
         {/* Footer */}
         <div className="fe-footer">
-          <span className="fe-footer-hint">Export to share; import to load. All exercises are live-previewed: {ico('alert-triangle', 12)} marks a useful teaching mismatch, ✕ a parse error.</span>
+          <span className="fe-footer-hint">Trees are checked as you type, under this worksheet’s rules. Test opens the worksheet as students get it.</span>
           <span style={{ flex: 1 }} />
           <button className="btn-ghost" onClick={onClose}>Close</button>
-          <button className="btn btn-primary" disabled={!trialSet || groups.every(g => g.trees.every(t => !t.tree.trim()))}
-            onClick={() => {
-              const problem = groups.flatMap(g => g.trees).find(t => t.tree.trim());
-              if (problem) testTree(problem.tree, trialSet);
-            }}>Open first tree →</button>
+          <button className="btn btn-primary" disabled={!trialSet || noTrees}
+            title="Open the worksheet at its first derivation, as a student gets it" onClick={testFirst}>{icoL('play')}Test worksheet</button>
         </div>
 
         {showReading && ReadingEditorC && (
@@ -986,10 +937,10 @@ function FileEditor({ onClose, onLaunch, onSaveToLibrary, onLoadIntoApp, onMinim
         )}
     </React.Fragment>
   );
-  if (asPage) return <div className="fe-page">{body}</div>;
+  if (asPage) return <div className="fe-page" ref={rootRef}>{body}</div>;
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal fe-modal" onClick={e => e.stopPropagation()}>{body}</div>
+      <div className="modal fe-modal" ref={rootRef} onClick={e => e.stopPropagation()}>{body}</div>
     </div>
   );
 }
@@ -1075,12 +1026,7 @@ function UserExerciseManager({ items, fileKey, custom, instructor, onOpen, onRen
 window.UserExerciseManager = UserExerciseManager;
 
 /* ---- Top-level ExerciseEditor --------------------------------------------- */
-function ExerciseEditor({ onClose, onLaunch, baseSet, onSaveToLibrary, onLoadIntoApp, onMinimize, initialText, initialKey, asPage, hosted, hostedToken, canShare, shareBusy, onShare }) {
-  return <FileEditor onClose={onClose} onSaveToLibrary={onSaveToLibrary} onLoadIntoApp={onLoadIntoApp} onMinimize={onMinimize}
-        initialText={initialText} initialKey={initialKey} asPage={asPage} hosted={hosted} hostedToken={hostedToken}
-        canShare={canShare} shareBusy={shareBusy} onShare={onShare}
-        onLaunch={p => { onLaunch(p); }} />;
-}
+function ExerciseEditor(props) { return <FileEditor {...props} />; }
 
 window.ExerciseEditor = ExerciseEditor;
 // Build a complete .compose.json (string) from an auto-generate result + reading
@@ -1093,9 +1039,9 @@ function autogenToComposeJSON(res, markdown, title) {
     ? res.lexicon.map(e => ({ word: e.word, den: e.den, ...(e.constType ? { type: e.constType } : {}) }))
     : base.lex;
   const groups = (res.groups || []).map(g => ({
-    title: g.title || 'Exercises',
+    id: genId(), title: g.title || 'Exercises', instructions: '',
     trees: (g.items || []).map(it => ({
-      instructions: it.sentence || '', tree: it.tree, expected: it.target || '',
+      id: genId(), instructions: it.sentence || '', tree: it.tree, expected: it.target || '',
       targets: it.target ? [it.target] : undefined, note: '', section: g.section || '',
     })),
   }));
@@ -1106,10 +1052,10 @@ function autogenToComposeJSON(res, markdown, title) {
     shifts: res.events ? { ...base.shifts, 'ec-v': true, ec: true } : base.shifts,
     reading: { markdown: markdown || '' },
   };
-  return generateJSON(state, null);
+  return generateJSON(state);
 }
 window.composeAutogenToJSON = autogenToComposeJSON;
-// Exposed so the reading editor's auto-generate can validate trees against the
-// same trial set the exercise editor uses.
-window.__composeBuildSet = buildSet;
+// Exposed so the reading editor's auto-generate can check its trees against a
+// set built the way the editor builds one.
+window.__composeBuildSet = (lex, vars, consts) => Authoring.worksheetSet({ ...emptyState(), lex, vars, consts });
 window.__composeDefaultVars = defaultVars;
