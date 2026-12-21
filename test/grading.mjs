@@ -1,0 +1,117 @@
+/* ===========================================================================
+   COMPOSE — grading: what finishes a derivation, and what counts as the same
+   formula (S115)
+
+     A. FINISHING — a derivation is done when its root has type t or the type
+        its answer has (LCFormat.rootTypes). Every library derivation that
+        composes has a meaning that finishes it, phrases included, and a tree
+        that still wants a closure step is not done without it.
+     B. THE SAME FORMULA — E.equivACη is compared with a second opinion written
+        here (variables as distances to their binders, conjuncts sorted) on
+        every step of the library: the answer with its binders renamed has to
+        pass, and with one variable put under another binder it has to pass
+        exactly when the second opinion says so.
+
+   No external dependencies.
+   =========================================================================== */
+import fs from 'node:fs';
+import vm from 'node:vm';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const SRC = path.join(HERE, '..', 'compose'), EX = path.join(SRC, 'exercises');
+globalThis.window = globalThis;
+window.LC_FILES = {}; window.LC_ORDER = [];
+['engine.js', 'lcformat.js', 'exercises.js', 'authoring.js'].forEach((f) => vm.runInThisContext(fs.readFileSync(path.join(SRC, f), 'utf8'), { filename: f }));
+const E = window.LC, F = window.LCFormat, A = window.ComposeAuthoring;
+
+let n = 0; const fails = [];
+const ok = (c, name, extra) => { n++; if (!c) fails.push(name + (extra !== undefined ? '\n      ' + String(extra).slice(0, 400) : '')); };
+const ty = (t) => E.typeToStr(t);
+
+/* ---- the second opinion on two formulas ------------------------------------ */
+const PARTS = ['fn', 'arg', 'dom', 'body', 'l', 'r', 'cond', 'e'];
+function canon(e, env = []) {
+  const sorted = (op, xs) => '<' + op + xs.sort().join(',') + '>';
+  switch (e.t) {
+    case 'sym': { const i = env.lastIndexOf(e.name); return i >= 0 ? '#' + (env.length - 1 - i) : e.name; }
+    case 'app': return '(' + canon(e.fn, env) + ' ' + canon(e.arg, env) + ')';
+    case 'lam': return 'λ' + (e.dom ? '{' + canon(e.dom, [...env, e.v]) + '}' : '') + '.' + canon(e.body, [...env, e.v]);
+    case 'quant': return e.q + '.[' + canon(e.body, [...env, e.v]) + ']';
+    case 'def': return canon({ t: 'bin', op: '∧', l: { t: 'partial', e: e.cond }, r: e.e }, env);
+    case 'bin': {
+      if ('∧∨⊕'.includes(e.op)) { const flat = (x) => (x.t === 'bin' && x.op === e.op ? [...flat(x.l), ...flat(x.r)] : [x]); return sorted(e.op, flat(e).map((x) => canon(x, env))); }
+      const l = canon(e.l, env), r = canon(e.r, env);
+      return e.op === '=' || e.op === '≠' ? sorted(e.op, [l, r]) : '<' + l + e.op + r + '>';
+    }
+    default: return e.t + '(' + canon(e.e, env) + ')';
+  }
+}
+const same = (a, b) => canon(E.etaReduce(E.normalize(a))) === canon(E.etaReduce(E.normalize(b)));
+// the formula with every binder given a name of its own
+function renamed(term) {
+  let k = 0;
+  return (function go(e, env) {
+    const o = { ...e }, inner = e.v ? { ...env, [e.v]: 'q' + (k++) } : env;
+    if (e.t === 'sym' && env[e.name]) o.name = env[e.name];
+    if (e.v) o.v = inner[e.v];
+    for (const p of PARTS) if (e[p] && typeof e[p] === 'object') o[p] = go(e[p], inner);
+    return o;
+  })(term, {});
+}
+// each way of putting one variable under another of the binders over it
+function slips(term) {
+  const out = [];
+  (function walk(e, env, at) {
+    if (e.t === 'sym' && env.includes(e.name)) for (const v of env) if (v !== e.name) out.push([at, v]);
+    const inner = e.v ? [...env, e.v] : env;
+    for (const p of PARTS) if (e[p] && typeof e[p] === 'object') walk(e[p], inner, [...at, p]);
+  })(term, [], []);
+  return out.map(([at, v]) => { const c = JSON.parse(JSON.stringify(term)); let x = c; for (const p of at) x = x[p]; x.name = v; return c; });
+}
+
+/* ---- the library ----------------------------------------------------------- */
+let finished = 0, phrases = 0, steps = 0, tried = 0;
+for (const f of fs.readdirSync(EX).filter((x) => x.endsWith('.compose.json')).sort()) {
+  const set = F.parseFile(fs.readFileSync(path.join(EX, f), 'utf8'), f);
+  if (set.idiom) continue;
+  E.setNotation(set.notation || 'cc');
+  const allow = A.allowedOn(set);
+  for (const p of set.groups.flatMap((g) => g.problems)) {
+    if (!p.tree || p.composes === false) continue;
+    const name = f.replace('.compose.json', '') + ' ' + p.id + ' ' + (p.gloss || '');
+    const types = F.rootTypes(set, p, allow), targets = (p.targets || []).map((t) => F.readTarget(set, t).term);
+    const list = A.meaningsOf(p.tree, set, allow, { targets: p.targets || [] }).list;
+    const done = (m) => types.includes(ty(m.type));
+    ok(targets.length ? targets.every((t) => list.some((m) => done(m) && F.meetsTarget(m.term, t) === true)) : list.some(done), name + ' cannot be finished', types.join(' or ') + '; found ' + list.map((m) => ty(m.type)).join(', '));
+    finished++; if (types.length > 1) phrases++;
+    const root = F.parseTree(p.tree), solved = F.solveTree(root, set);
+    for (const id in solved) {
+      const m = solved[id];
+      if (!m || !m.term || !m.raw) continue;
+      const answer = E.normalize(m.raw), other = renamed(answer);
+      steps++;
+      ok(E.equivACη(other, answer) && E.equivACη(answer, other), name + ': renaming the binders is refused', E.toStr(other));
+      for (const s of slips(other)) { tried++; const want = same(s, answer); ok(E.equivACη(s, answer) === want && E.equivACη(answer, s) === want, name + (want ? ': refused' : ': accepted wrongly'), E.toStr(s) + '  for  ' + E.toStr(answer)); }
+    }
+  }
+}
+ok(phrases >= 35, 'the library has its phrases', phrases);
+
+/* ---- chosen cases ---------------------------------------------------------- */
+E.setNotation('cc');
+const ws = (items) => F.parseFile(JSON.stringify({ compose: 1, title: 'T', domain: { constants: { e: 'm' }, variables: { e: 'x y z', v: "e e'", '<e,t>': 'P Q', '<v,t>': 'V' } },
+  lexicon: [{ words: ['Mia'], denotation: 'm' }, { words: ['cat'], denotation: 'Lx.cat(x)' }, { words: ['runs'], denotation: 'Lx.Le.run(e,x)' }], exercises: [{ title: 'A', items }] }), 'T');
+const goal = (item, shift) => { const set = ws([item]); return F.rootTypes(set, set.groups[0].problems[0], { shift: shift || {} }).join(' '); };
+ok(goal({ tree: '[.NP cat ]', targets: ['Lx.cat(x)'] }) === 't ⟨e,t⟩', 'a phrase ends in the type of its target');
+ok(goal({ tree: '[.NP cat ]' }) === 't ⟨e,t⟩' && goal({ tree: '[.DP Mia ]' }) === 't e', 'and with no target in its own');
+ok(goal({ tree: '[.S Mia runs ]', targets: ['Ee[run(e,m)]'] }, { 'ec-v': true }) === 't', 'a clause with an event to close ends in t');
+ok(goal({ tree: '[.S Mia runs ]' }, { 'ec-v': true }) === 't' && goal({ tree: '[.S Mia runs ]' }) === 't ⟨v,t⟩', 'with no target it waits for closure only where the worksheet has it');
+const eq = (a, b) => E.equivACη(E.tryParse(a).ast, E.tryParse(b).ast) && E.equivACη(E.tryParse(b).ast, E.tryParse(a).ast);
+ok(!eq('Lx.fear(x, Iy.orc(x))', 'Lx.fear(x, Ix.orc(x))') && eq('Lx.fear(x, Iy.orc(y))', 'Lx.fear(x, Ix.orc(x))'), 'a binder that reuses a letter binds its own variable');
+ok(!eq('Ax[elf(x) -> Ex[hobbit(x) & love(x,x)]]', 'Ax[elf(x) -> Ey[hobbit(y) & love(x,y)]]'), 'a captured variable is another formula');
+ok(!eq('Lx.f(x,y)', 'Ly.f(y,y)') && !eq('Lx.f(x,y)', 'Lx.f(x,z)') && eq('Lx.f(x,y)', 'Lz.f(z,y)'), 'a free variable is itself and no other');
+
+if (fails.length) { console.error('✗ grading suite: ' + fails.length + ' of ' + n + ' checks failed\n    - ' + fails.slice(0, 25).join('\n    - ')); process.exit(1); }
+console.log('✓ grading suite OK — ' + n + ' checks (' + finished + ' library derivations can be finished, ' + phrases + ' of them phrases; ' + steps + ' answers with their binders renamed, ' + tried + ' with a variable misplaced)');

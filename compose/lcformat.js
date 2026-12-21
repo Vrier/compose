@@ -1223,6 +1223,32 @@
     } catch (e) { return false; }
   }
 
+  // S115: the types the root of a finished derivation may have, as strings. A
+  // sentence ends in type t; a phrase (*wizard who drinks*, *the cats*) ends in
+  // the type of its target. Where no target gives a type, a phrase ends in the type
+  // its tree has, unless the worksheet allows a closure shift (EC, Quantifier
+  // Closure) there: then the derivation is waiting for that step.
+  function rootTypes(set, problem, allow) {
+    const out = ['t'];
+    if (!set || set.idiom) return out;
+    const add = (t) => { const s = t == null ? '' : E.typeToStr(t); if (s && out.indexOf(s) === -1) out.push(s); };
+    const targets = (problem && problem.targets) || [];
+    let typed = false;
+    for (const str of targets) {
+      let { term } = readTarget(set, str);
+      while (term && term.t === 'def') term = term.e; // presupposition : value has the type of the value
+      try { if (term) { add(inferType(term, set.typeEnv || {})); typed = true; } } catch (e) { /* no type of its own */ }
+    }
+    if (!typed && problem && problem.tree) {
+      try {
+        const root = parseTree(problem.tree), m = solveTree(root, set)[root.id];
+        const on = (allow && allow.shift) || {};
+        if (m && m.type != null && !applicableShifts(m.type).some((s) => s.group === 'Closure' && on[s.key])) add(m.type);
+      } catch (e) { /* t alone */ }
+    }
+    return out;
+  }
+
   /* ---- whole-file parser ------------------------------------------------ */
   // Dispatches on content: a leading "{" means the native COMPOSE JSON format;
   // anything else is parsed as the legacy Lambda-Calculator DSL.
@@ -1836,7 +1862,7 @@
   // Universal module footer (W13f): mirror of engine.js.
   const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, applicable, candidateRules, inferType, expandList, refreshVars, SHIFTERS, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, applyQR, derivationToLaTeX,
     // the aps idiom (S86)
-    candidateRulesFor, slLeaf, slCategory, SL_CAT_NAME, SL_RULES, raisableSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, raiseIndex,
+    candidateRulesFor, slLeaf, slCategory, SL_CAT_NAME, SL_RULES, raisableSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, rootTypes, raiseIndex,
     // Lambda Calculator files (S91)
     isLC, parseIn, printIn, traceOf, treeIndexOf: indexOf, isVacuous, indexTypes, leafMeaning, candidateFC,
     readType, typeAlphaEqual, conversionStep, LBD_MESSAGE, compositionReach,

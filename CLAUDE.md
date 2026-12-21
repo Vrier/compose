@@ -153,7 +153,7 @@ scripts/capture-walkthroughs.mjs); `/about/` = citation page; `/_/` = PB
 admin. Worksheets are shared through unlock codes or `.compose.json` files
 only. Instructor content lives in the `versions` collection (bundle JSON),
 validated on save by the real engine running inside PB's goja VM. Deploys:
-push to `main` → GitHub Actions runs all fourteen test suites → SSH →
+push to `main` → GitHub Actions runs all fifteen test suites → SSH →
 `deploy/deploy.sh` (pull, build, restart). PB data lives in
 `/srv/compose-data`, never touched by deploys; nightly PB zips + Hetzner
 Backups (restore drill passed 2026-07-11, `deploy/restore-drill.sh`). See
@@ -242,6 +242,22 @@ conventions.
   repository: `node tools/lambda-calculator/compat.mjs <dir>` measures a
   checkout of github.com/nyusemantics/LambdaCalculatorPublic (its wiki holds
   the files).
+
+## When a derivation is finished
+
+A tree is done when every node has a meaning and its root has type t or the type
+of the answer (S115): `LCFormat.rootTypes(set, problem, allow)` gives the types,
+read off the targets, or off the tree where nothing is targeted. Phrases (*the
+cats*, *wizard who drinks*) end in e or ⟨e,t⟩; a clause that still wants a closure
+shift is not done without it. Formulas are compared by `alphaEqual` and
+`alphaEqualAC` (engine.js), which match a variable with its binder in both terms
+(`sameVar`). `test/grading.mjs` (in `npm test`) finishes every library derivation
+and compares the grader with a second one written there: run it after any change
+to either.
+
+Assign & share saves a hosted version through `assignedRows` and `assignedBundle`
+(authoring.js): a worksheet already in the version is the version's own copy, and
+the library's worksheet of the same key never stands in for it.
 
 ## Structures that do not compose
 

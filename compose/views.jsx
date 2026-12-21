@@ -528,6 +528,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const canvasRef = useRef(null);
   const wrapRef = useRef(null);
   const dockRef = useRef(null);          // a11y (S13.5): dock focus target
+  const answerSaysRef = useRef(null);    // S115: the feedback under the answer
   const lastPickedRef = useRef(null);    // a11y: node to refocus when the dock closes
   const [qrDrag, setQrDrag] = useState(null); // {nodeId, label, x, y, dropTarget}
   // S81 (SC 2.5.7, 2.1.1): the keyboard route to Quantifier Raising. The drag
@@ -1229,7 +1230,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   }, [stuckNode && stuckNode.id]);
   const rootMeaning = getMeaning(root);
   // A Lambda Calculator tree is done when its root has a meaning, of any type.
-  const rootDone = rootMeaning && (isLCSet || E.typeToStr(rootMeaning.type) === 't');
+  // Any other tree is done at type t, or at the type its answer has (S115): a
+  // worksheet asks for phrases too, and those end in ⟨e,t⟩ or e.
+  const goalTypes = React.useMemo(() => window.LCFormat.rootTypes(set, problem, allow), [set, problem, allowed]);
+  const rootDone = rootMeaning && (isLCSet || goalTypes.indexOf(E.typeToStr(rootMeaning.type)) !== -1);
   const allNodesDone = layout.nodes.every(({ node }) => getMeaning(node) || indexOfChild(node) !== null || isVacuousLeaf(node) || isMarkerLeaf(node));
 
   /* S80: the "label: formula" split must not swallow a definedness condition.
@@ -1839,6 +1843,12 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       setFb({ kind: 'bad', msg: 'Not equivalent yet. Check which variable each argument replaces.' });
     }
   }
+  // S115: a refusal is brought into the dock's view, which on a phone (and more
+  // so with its keyboard up) may be shorter than what it holds.
+  useEffect(() => {
+    const el = answerSaysRef.current;
+    if (el && fb && chosen) el.scrollIntoView({ block: 'nearest' });
+  }, [fb, chosen]);
   function reveal() {
     setVal(printHere(E.normalize(chosen.result.term)));
     requestAnimationFrame(() => api.current && api.current.focus());
@@ -1851,6 +1861,11 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
      role="alert"; everything else is polite and goes to role="status". */
   const shownHow = shown ? Rd.wayOf(baseTree, shown.tree, shown.meanings).how : '';
   const verdictSays = verdict && readingVerdict(problem, set, store.found, verdict, way, baseTree);
+  // S115: the type the answer has, and what can still bring the root to it
+  const goalType = E.parseType(goalTypes[goalTypes.length - 1]);
+  const rootShifts = allNodesDone && !rootDone && rootMeaning ? allowedShiftsFor(rootMeaning.type) : [];
+  const rootNext = !rootShifts.length ? 'Look at the steps below it: one of them can be done another way.'
+    : 'Apply a type shift to it' + (rootShifts.some((s) => /^ec/.test(s.key)) ? ', such as Existential Closure (EC).' : rootShifts.some((s) => s.key === 'qc') ? ', such as Quantifier Closure.' : '.');
   const announce = React.useMemo(() => {
     const txt = (m, fallback) => (typeof m === 'string' ? m : fallback);
     if (live) return { kind: 'info', text: live };
@@ -1874,7 +1889,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       try { ty = window.LCSpeech ? window.LCSpeech.typeToSpeech(rootMeaning.type) : E.typeToStr(rootMeaning.type); } catch (e) { ty = ''; }
       return { kind: 'info', text: isIdiom
         ? 'All nodes are translated, but the sentence is not a formula. A node lower down took a rule that leaves a quantifier with no scope; reset and choose again.'
-        : 'All nodes are resolved, but the root is type ' + ty + '. Apply Existential Closure or another operation to reach type t.' };
+        : 'All nodes are resolved, but the root is type ' + ty + ', and the answer is type ' + (window.LCSpeech ? window.LCSpeech.typeToSpeech(goalType) : E.typeToStr(goalType)) + '. ' + rootNext };
     }
     return { kind: '', text: '' };
   }, [live, fb, writeFb, allDone, allNodesDone, rootDone, rootMeaning, verdict, shown,
@@ -2296,7 +2311,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         )}
         {allNodesDone && !rootDone && rootMeaning && (isIdiom
           ? <Feedback kind="info">All nodes are translated, but the sentence is not a formula. A node lower down took a rule that leaves a quantifier with no scope; reset and choose again.</Feedback>
-          : <Feedback kind="info">All nodes resolved, but the root is type <TypeBadge type={rootMeaning.type} /> — apply Existential Closure (EC) or another operation to reach type <span className="lx">t</span> before the exercise completes.</Feedback>)}
+          : <Feedback kind="info">All nodes resolved, but the root is type <TypeBadge type={rootMeaning.type} />, and the answer is type <TypeBadge type={goalType} />. {rootNext}</Feedback>)}
 
         {selected && !qrPick && selected.mode === 'view' && (
           <>
@@ -2469,6 +2484,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                 status={fb ? (fb.kind === 'good' ? 'ok' : 'err') : ''} />
               <button className="btn btn-primary" onClick={check}>Check answer</button>
             </div>
+            {/* S115: under the answer, above the keys. Below them it was out of sight on a phone. */}
+            {fb && <div className="answer-says" ref={answerSaysRef}><Feedback kind={fb.kind}>{fb.msg}</Feedback></div>}
             {pieces && pieces.keys}
             <div className="dock-tools">
               <SymbolPalette enabledOps={allowed && allowed.ops} idiom={isIdiom ? set.idiom : null} syntax={set && set.syntax} touch={coarse} onInsert={(t) => api.current && api.current.insert(t)} />
@@ -2476,7 +2493,6 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
               {onToggleAnswerTiles && <button className={'btn-ghost tiles-toggle' + (answerTiles ? ' on' : '')} aria-pressed={!!answerTiles} onClick={onToggleAnswerTiles}>▦ Tiles</button>}
               <button className="btn-ghost" onClick={() => { if (selected.pa) { setSelected(null); } setChosen(null); setFb(null); }}>Back</button>
             </div>
-            {fb && <Feedback kind={fb.kind}>{fb.msg}</Feedback>}
           </>);
         })()}
       </div>

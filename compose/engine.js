@@ -773,14 +773,10 @@
   }
 
   // ---- alpha equivalence --------------------------------------------------
-  function alphaEqual(a, b, env = new Map()) {
+  function alphaEqual(a, b, env = []) {
     if (a.t !== b.t) return false;
     switch (a.t) {
-      case 'sym': {
-        const m = env.get(a.name);
-        if (m !== undefined) return m === b.name;     // both bound: must map
-        return a.name === b.name && !revHas(env, b.name); // both free same name
-      }
+      case 'sym': return sameVar(a.name, b.name, env);
       case 'app': return alphaEqual(a.fn, b.fn, env) && alphaEqual(a.arg, b.arg, env);
       case 'not': return alphaEqual(a.e, b.e, env);
       case 'star': return alphaEqual(a.e, b.e, env);
@@ -791,22 +787,33 @@
       case 'bin': return a.op === b.op && alphaEqual(a.l, b.l, env) && alphaEqual(a.r, b.r, env);
       case 'lam': {
         if (!!a.dom !== !!b.dom) return false;
-        const e2 = new Map(env); e2.set(a.v, b.v);
+        const e2 = env.concat([[a.v, b.v]]);
         if (a.dom && !alphaEqual(a.dom, b.dom, e2)) return false;
         return alphaEqual(a.body, b.body, e2);
       }
       case 'quant': {
         if (a.q !== b.q) return false;
-        const e2 = new Map(env); e2.set(a.v, b.v); return alphaEqual(a.body, b.body, e2);
+        const e2 = env.concat([[a.v, b.v]]); return alphaEqual(a.body, b.body, e2);
       }
     }
     return false;
   }
-  function revHas(env, name) { for (const v of env.values()) if (v === name) return true; return false; }
+  // The binders passed on the way down, outermost first, as [name in a, name in
+  // b]. Two names stand for the same variable when the nearest binder of each is
+  // the same pair, or when neither is bound and the names agree (S115: read from
+  // a's side alone, λx.f(x, ιy.g(x)) passed for λx.f(x, ιx.g(x)), since x led to
+  // x whichever of b's two binders was meant).
+  function sameVar(x, y, env) {
+    for (let i = env.length - 1; i >= 0; i--) {
+      const inA = env[i][0] === x, inB = env[i][1] === y;
+      if (inA || inB) return inA && inB;
+    }
+    return x === y;
+  }
 
   // like alphaEqual, but ∧ and ∨ are treated as commutative at every depth
   // (so a student's Predicate Modification answer is accepted in either order)
-  function alphaEqualAC(a, b, env = new Map()) {
+  function alphaEqualAC(a, b, env = []) {
     // H&K partial functions: Def(φ,ψ) ≡ ∂(φ) ∧ ψ for ANSWER-MATCHING only — a
     // colon-style (H&K) derivation validates against a ∂-style (C&C) target and
     // vice versa. Display is governed separately by notation mode; this rewrite
@@ -817,11 +824,7 @@
     }
     if (a.t !== b.t) return false;
     switch (a.t) {
-      case 'sym': {
-        const m = env.get(a.name);
-        if (m !== undefined) return m === b.name;
-        return a.name === b.name && !revHas(env, b.name);
-      }
+      case 'sym': return sameVar(a.name, b.name, env);
       case 'app': return alphaEqualAC(a.fn, b.fn, env) && alphaEqualAC(a.arg, b.arg, env);
       case 'not': return alphaEqualAC(a.e, b.e, env);
       case 'star': return alphaEqualAC(a.e, b.e, env);
@@ -858,8 +861,8 @@
         }
         return alphaEqualAC(a.l, b.l, env) && alphaEqualAC(a.r, b.r, env);
       }
-      case 'lam': { if (!!a.dom !== !!b.dom) return false; const e2 = new Map(env); e2.set(a.v, b.v); if (a.dom && !alphaEqualAC(a.dom, b.dom, e2)) return false; return alphaEqualAC(a.body, b.body, e2); }
-      case 'quant': { if (a.q !== b.q) return false; const e2 = new Map(env); e2.set(a.v, b.v); return alphaEqualAC(a.body, b.body, e2); }
+      case 'lam': { if (!!a.dom !== !!b.dom) return false; const e2 = env.concat([[a.v, b.v]]); if (a.dom && !alphaEqualAC(a.dom, b.dom, e2)) return false; return alphaEqualAC(a.body, b.body, e2); }
+      case 'quant': { if (a.q !== b.q) return false; const e2 = env.concat([[a.v, b.v]]); return alphaEqualAC(a.body, b.body, e2); }
     }
     return false;
   }
@@ -874,10 +877,10 @@
     } catch (e) { return false; }
   }
   // allow commutativity of ∧/∨ (one level, recursive)
-  function alphaEqualMod(a, b, env = new Map()) {
+  function alphaEqualMod(a, b, env = []) {
     if (a.t === 'bin' && b.t === 'bin' && a.op === b.op && (a.op === '∧' || a.op === '∨')) {
-      if (alphaEqual(a.l, b.l, new Map(env)) && alphaEqual(a.r, b.r, new Map(env))) return true;
-      if (alphaEqual(a.l, b.r, new Map(env)) && alphaEqual(a.r, b.l, new Map(env))) return true;
+      if (alphaEqual(a.l, b.l, env) && alphaEqual(a.r, b.r, env)) return true;
+      if (alphaEqual(a.l, b.r, env) && alphaEqual(a.r, b.l, env)) return true;
     }
     return false;
   }
@@ -1529,7 +1532,7 @@
           // only simplify xN-style vars (single-letter base + digits)
           else if (/^[a-z]\d+$/.test(oldV) && !env.has(oldV)) newV = pickSimple(oldV);
           else usedNames.add(newV); // reserve even non-prettified bound vars so inner binders can't steal the name
-          const newEnv = new Map(env); newEnv.set(oldV, newV);
+          const newEnv = env; newEnv.set(oldV, newV);
           const newBody = walk(e.body, newEnv);
           const newDom = e.dom ? walk(e.dom, newEnv) : undefined;
           return e.t === 'lam' ? Lam(newV, newBody, newDom) : Quant(e.q, newV, newBody);

@@ -312,5 +312,25 @@ ok(/not valid JSON/.test(A.openWorksheet('{"compose": 1,').error) && /set of wor
   ok(A.signature(old) === A.signature(stored(old)) && A.signature(old) !== A.signature({ ...old, title: 'New' }), 'a signature follows what is written');
 }
 
+/* ---- G. Assign & share (S115) ---------------------------------------------- */
+{
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const sheet = (t) => ({ compose: 1, title: t, exercises: [{ title: t }] });
+  const loaded = { compose_bundle: 1, title: 'Class', subtitle: 'kept', chapters: [{ prefix: 'ch7', title: 'Seven' }, { prefix: 'ch9', title: 'Nine' }],
+    worksheets: [{ key: 'ch7.1-adj', title: 'Edited', content: sheet('EDITED BY INSTRUCTOR'), extra: 1 }, { key: 'ch9-x', title: 'Nine', text: JSON.stringify(sheet('Nine')) }] };
+  const rows = A.assignedRows(loaded), lib = { key: 'ch7.3-relcl', title: 'Relatives', text: JSON.stringify(sheet('Relatives')) };
+  ok(rows.length === 2 && /EDITED BY INSTRUCTOR/.test(rows[0].text) && rows[1].title === 'Nine', 'a row is the version’s own copy');
+  const saved = A.assignedBundle(loaded, loaded, [rows[0], lib], 'Class');
+  ok(same(saved.worksheets[0], loaded.worksheets[0]) && same(saved.worksheets[1], lib) && saved.worksheets.length === 2, 'adding a worksheet keeps the edited one, entry and all', JSON.stringify(saved.worksheets));
+  ok(saved.subtitle === 'kept' && same(saved.chapters, [loaded.chapters[0]]), 'the bundle keeps its other fields, and the chapters that still have a worksheet');
+  const libCopy = { key: 'ch7.1-adj', title: 'Library', text: JSON.stringify(sheet('Library')) };
+  ok(/EDITED/.test(JSON.stringify(A.assignedBundle(loaded, loaded, [libCopy], 'Class').worksheets)), 'the library’s worksheet of the same key does not take its place');
+  const current = JSON.parse(JSON.stringify(loaded)); current.worksheets[0].content = sheet('EDITED AGAIN'); current.worksheets.push({ key: 'new', title: 'New', content: sheet('New') });
+  const late = A.assignedBundle(current, loaded, [rows[0]], 'Class');
+  ok(late.worksheets.map((w) => w.key).join() === 'ch7.1-adj,new' && /EDITED AGAIN/.test(JSON.stringify(late)), 'what was edited or added elsewhere since the page opened stays', JSON.stringify(late.worksheets.map((w) => w.key)));
+  const old = A.assignedBundle({ compose_bundle: 1, exercises: loaded.worksheets }, { exercises: loaded.worksheets }, rows, 'Class');
+  ok(old.exercises === undefined && old.worksheets.length === 2 && old.title === 'Class', 'a bundle that lists its worksheets under exercises is written with worksheets');
+}
+
 if (fails.length) { console.error('✗ authoring suite: ' + fails.length + ' of ' + n + ' checks failed\n    - ' + fails.join('\n    - ')); process.exit(1); }
 console.log('✓ authoring suite OK — ' + n + ' checks (' + library.length + ' worksheets round-trip, ' + looked + ' library trees read, ' + nTargets + ' targets against ' + nMeanings + ' meanings found, ' + drawn + ' trees drawn and edited, the messages and their repairs)');

@@ -1029,10 +1029,33 @@
     return null;
   }
 
+  /* ---- Assign & share (S115) ---------------------------------------------- */
+  // The worksheets of a hosted version, as rows. A row is the version's own copy
+  // of the worksheet, which its instructor may have edited: the library's
+  // worksheet of the same key is another one, and never stands in for it.
+  const sheetsIn = (bundle) => ((bundle && (bundle.worksheets || bundle.exercises)) || []).filter((w) => w && w.key);
+  function assignedRows(bundle) {
+    return sheetsIn(bundle).map((w) => ({ key: w.key, title: w.title || w.key, text: typeof w.text === 'string' ? w.text : JSON.stringify(w.content) }));
+  }
+  // The bundle to save. `current` is the version's bundle on the server now,
+  // `loaded` the one the page was drawn from and `rows` the selection, in order.
+  // A worksheet the version has is kept entry and all, one added elsewhere since
+  // the page was drawn stays, and so does whatever else the bundle holds.
+  function assignedBundle(current, loaded, rows, title) {
+    const now = sheetsIn(current), before = sheetsIn(loaded), at = (list, key) => list.find((w) => w.key === key);
+    const worksheets = rows.map((r) => at(now, r.key) || at(before, r.key) || { key: r.key, title: r.title, text: r.text })
+      .concat(now.filter((w) => !at(before, w.key) && !rows.some((r) => r.key === w.key)));
+    const { exercises: _old, ...rest } = current || {};
+    const covers = (c, k) => k === c.prefix || k.indexOf(c.prefix + '.') === 0 || k.indexOf(c.prefix + '-') === 0;
+    const chapters = (Array.isArray(rest.chapters) ? rest.chapters : []).filter((c) => c && c.prefix && worksheets.some((w) => covers(c, w.key)));
+    return { ...rest, compose_bundle: 1, title: rest.title || title, chapters, worksheets };
+  }
+
   window.ComposeAuthoring = {
     STD_E_CONSTS, defaultVars, normType, typeValid, genId, emptyTree, emptyGroup, emptyState, allOps, SL_COMP_KEYS,
     openWorksheet, writeWorksheet, generateJSON, worksheetSet, placeIn, allowedOn, opsOf, idiomOf, hasBuiltInRules, hasContent, signature,
     meaningsOf, printMeaning, scopeName, writeTarget, checkTargets, routesMissing, routeIssues, checkBrackets, diagnoseTree, diagnoseRow, nearestWord, replaceWord,
     treeSpans, treePicture, treePlaces, pathAtCaret, chooseNode, joinNodes, renameNode, liftNode, dropNodes, labelsIn,
+    assignedRows, assignedBundle,
   };
 })();

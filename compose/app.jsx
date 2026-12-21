@@ -832,14 +832,10 @@ function AssignPage({ token, initialVersionId, catalogue, onBack, onAuthGone }) 
     } catch (e) { return 0; }
   }
   function selectionFrom(version) {
-    const list = (version.bundle && (version.bundle.worksheets || version.bundle.exercises)) || [];
-    return list.map((w) => {
-      if (!w || !w.key) return null;
-      const cat = catalogue.find((c) => c.key === w.key);
-      if (cat) return { key: cat.key, title: cat.title, text: cat.text, n: cat.n };
-      const text = typeof w.text === 'string' ? w.text : JSON.stringify(w.content);
-      return { key: w.key, title: w.title || w.key, text: text, n: derivCountOf(text), extra: true };
-    }).filter(Boolean);
+    // S115: always the version's own copy (it may have been edited); `extra` only
+    // says that the catalogue has no worksheet of that key to list it under
+    return window.ComposeAuthoring.assignedRows(version.bundle)
+      .map((r) => ({ ...r, n: derivCountOf(r.text), extra: !catalogue.some((c) => c.key === r.key) }));
   }
   function pick(version) { setVid(version.id); setSel(selectionFrom(version)); setSaveState(null); setErr(null); }
   useEffect(() => {
@@ -856,19 +852,21 @@ function AssignPage({ token, initialVersionId, catalogue, onBack, onAuthGone }) 
   const selKeys = new Set((sel || []).map((x) => x.key));
   function toggle(item) {
     setSaveState(null);
-    setSel((s) => selKeys.has(item.key) ? (s || []).filter((x) => x.key !== item.key) : [...(s || []), item]);
+    // ticking a worksheet again brings back the version's own copy
+    const own = v && selectionFrom(v).find((x) => x.key === item.key);
+    setSel((s) => selKeys.has(item.key) ? (s || []).filter((x) => x.key !== item.key) : [...(s || []), own || item]);
   }
   async function save() {
     if (!v || !sel) return;
     setSaveState('saving'); setErr(null);
     try {
-      const bundle = {
-        compose_bundle: 1, title: v.title, chapters: [],
-        worksheets: sel.map((it) => ({ key: it.key, title: it.title, text: it.text })),
-        engineVersion: (window.LC && window.LC.VERSION) || undefined,
-      };
+      // the version as it is now: it may have been edited since the page opened
+      const now = await api('GET', '/api/collections/versions/records/' + v.id);
+      const bundle = window.ComposeAuthoring.assignedBundle(now.bundle, v.bundle, sel, v.title);
+      bundle.engineVersion = (window.LC && window.LC.VERSION) || undefined;
       const j = await api('PATCH', '/api/collections/versions/records/' + v.id, { bundle: bundle });
       setVersions((list) => (list || []).map((x) => x.id === v.id ? j : x));
+      setSel(selectionFrom(j));
       setSaveState('saved');
     } catch (e) { setSaveState(null); setErr('Save failed: ' + e.message); }
   }

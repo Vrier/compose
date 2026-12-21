@@ -4991,14 +4991,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { COMPOSE_
   }
 
   // ---- alpha equivalence --------------------------------------------------
-  function alphaEqual(a, b, env = new Map()) {
+  function alphaEqual(a, b, env = []) {
     if (a.t !== b.t) return false;
     switch (a.t) {
-      case 'sym': {
-        const m = env.get(a.name);
-        if (m !== undefined) return m === b.name;     // both bound: must map
-        return a.name === b.name && !revHas(env, b.name); // both free same name
-      }
+      case 'sym': return sameVar(a.name, b.name, env);
       case 'app': return alphaEqual(a.fn, b.fn, env) && alphaEqual(a.arg, b.arg, env);
       case 'not': return alphaEqual(a.e, b.e, env);
       case 'star': return alphaEqual(a.e, b.e, env);
@@ -5009,22 +5005,33 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { COMPOSE_
       case 'bin': return a.op === b.op && alphaEqual(a.l, b.l, env) && alphaEqual(a.r, b.r, env);
       case 'lam': {
         if (!!a.dom !== !!b.dom) return false;
-        const e2 = new Map(env); e2.set(a.v, b.v);
+        const e2 = env.concat([[a.v, b.v]]);
         if (a.dom && !alphaEqual(a.dom, b.dom, e2)) return false;
         return alphaEqual(a.body, b.body, e2);
       }
       case 'quant': {
         if (a.q !== b.q) return false;
-        const e2 = new Map(env); e2.set(a.v, b.v); return alphaEqual(a.body, b.body, e2);
+        const e2 = env.concat([[a.v, b.v]]); return alphaEqual(a.body, b.body, e2);
       }
     }
     return false;
   }
-  function revHas(env, name) { for (const v of env.values()) if (v === name) return true; return false; }
+  // The binders passed on the way down, outermost first, as [name in a, name in
+  // b]. Two names stand for the same variable when the nearest binder of each is
+  // the same pair, or when neither is bound and the names agree (S115: read from
+  // a's side alone, λx.f(x, ιy.g(x)) passed for λx.f(x, ιx.g(x)), since x led to
+  // x whichever of b's two binders was meant).
+  function sameVar(x, y, env) {
+    for (let i = env.length - 1; i >= 0; i--) {
+      const inA = env[i][0] === x, inB = env[i][1] === y;
+      if (inA || inB) return inA && inB;
+    }
+    return x === y;
+  }
 
   // like alphaEqual, but ∧ and ∨ are treated as commutative at every depth
   // (so a student's Predicate Modification answer is accepted in either order)
-  function alphaEqualAC(a, b, env = new Map()) {
+  function alphaEqualAC(a, b, env = []) {
     // H&K partial functions: Def(φ,ψ) ≡ ∂(φ) ∧ ψ for ANSWER-MATCHING only — a
     // colon-style (H&K) derivation validates against a ∂-style (C&C) target and
     // vice versa. Display is governed separately by notation mode; this rewrite
@@ -5035,11 +5042,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { COMPOSE_
     }
     if (a.t !== b.t) return false;
     switch (a.t) {
-      case 'sym': {
-        const m = env.get(a.name);
-        if (m !== undefined) return m === b.name;
-        return a.name === b.name && !revHas(env, b.name);
-      }
+      case 'sym': return sameVar(a.name, b.name, env);
       case 'app': return alphaEqualAC(a.fn, b.fn, env) && alphaEqualAC(a.arg, b.arg, env);
       case 'not': return alphaEqualAC(a.e, b.e, env);
       case 'star': return alphaEqualAC(a.e, b.e, env);
@@ -5076,8 +5079,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { COMPOSE_
         }
         return alphaEqualAC(a.l, b.l, env) && alphaEqualAC(a.r, b.r, env);
       }
-      case 'lam': { if (!!a.dom !== !!b.dom) return false; const e2 = new Map(env); e2.set(a.v, b.v); if (a.dom && !alphaEqualAC(a.dom, b.dom, e2)) return false; return alphaEqualAC(a.body, b.body, e2); }
-      case 'quant': { if (a.q !== b.q) return false; const e2 = new Map(env); e2.set(a.v, b.v); return alphaEqualAC(a.body, b.body, e2); }
+      case 'lam': { if (!!a.dom !== !!b.dom) return false; const e2 = env.concat([[a.v, b.v]]); if (a.dom && !alphaEqualAC(a.dom, b.dom, e2)) return false; return alphaEqualAC(a.body, b.body, e2); }
+      case 'quant': { if (a.q !== b.q) return false; const e2 = env.concat([[a.v, b.v]]); return alphaEqualAC(a.body, b.body, e2); }
     }
     return false;
   }
@@ -5092,10 +5095,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { COMPOSE_
     } catch (e) { return false; }
   }
   // allow commutativity of ∧/∨ (one level, recursive)
-  function alphaEqualMod(a, b, env = new Map()) {
+  function alphaEqualMod(a, b, env = []) {
     if (a.t === 'bin' && b.t === 'bin' && a.op === b.op && (a.op === '∧' || a.op === '∨')) {
-      if (alphaEqual(a.l, b.l, new Map(env)) && alphaEqual(a.r, b.r, new Map(env))) return true;
-      if (alphaEqual(a.l, b.r, new Map(env)) && alphaEqual(a.r, b.l, new Map(env))) return true;
+      if (alphaEqual(a.l, b.l, env) && alphaEqual(a.r, b.r, env)) return true;
+      if (alphaEqual(a.l, b.r, env) && alphaEqual(a.r, b.l, env)) return true;
     }
     return false;
   }
@@ -5747,7 +5750,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { COMPOSE_
           // only simplify xN-style vars (single-letter base + digits)
           else if (/^[a-z]\d+$/.test(oldV) && !env.has(oldV)) newV = pickSimple(oldV);
           else usedNames.add(newV); // reserve even non-prettified bound vars so inner binders can't steal the name
-          const newEnv = new Map(env); newEnv.set(oldV, newV);
+          const newEnv = env; newEnv.set(oldV, newV);
           const newBody = walk(e.body, newEnv);
           const newDom = e.dom ? walk(e.dom, newEnv) : undefined;
           return e.t === 'lam' ? Lam(newV, newBody, newDom) : Quant(e.q, newV, newBody);
@@ -7603,6 +7606,32 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     } catch (e) { return false; }
   }
 
+  // S115: the types the root of a finished derivation may have, as strings. A
+  // sentence ends in type t; a phrase (*wizard who drinks*, *the cats*) ends in
+  // the type of its target. Where no target gives a type, a phrase ends in the type
+  // its tree has, unless the worksheet allows a closure shift (EC, Quantifier
+  // Closure) there: then the derivation is waiting for that step.
+  function rootTypes(set, problem, allow) {
+    const out = ['t'];
+    if (!set || set.idiom) return out;
+    const add = (t) => { const s = t == null ? '' : E.typeToStr(t); if (s && out.indexOf(s) === -1) out.push(s); };
+    const targets = (problem && problem.targets) || [];
+    let typed = false;
+    for (const str of targets) {
+      let { term } = readTarget(set, str);
+      while (term && term.t === 'def') term = term.e; // presupposition : value has the type of the value
+      try { if (term) { add(inferType(term, set.typeEnv || {})); typed = true; } } catch (e) { /* no type of its own */ }
+    }
+    if (!typed && problem && problem.tree) {
+      try {
+        const root = parseTree(problem.tree), m = solveTree(root, set)[root.id];
+        const on = (allow && allow.shift) || {};
+        if (m && m.type != null && !applicableShifts(m.type).some((s) => s.group === 'Closure' && on[s.key])) add(m.type);
+      } catch (e) { /* t alone */ }
+    }
+    return out;
+  }
+
   /* ---- whole-file parser ------------------------------------------------ */
   // Dispatches on content: a leading "{" means the native COMPOSE JSON format;
   // anything else is parsed as the legacy Lambda-Calculator DSL.
@@ -8216,7 +8245,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   // Universal module footer (W13f): mirror of engine.js.
   const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, applicable, candidateRules, inferType, expandList, refreshVars, SHIFTERS, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, applyQR, derivationToLaTeX,
     // the aps idiom (S86)
-    candidateRulesFor, slLeaf, slCategory, SL_CAT_NAME, SL_RULES, raisableSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, raiseIndex,
+    candidateRulesFor, slLeaf, slCategory, SL_CAT_NAME, SL_RULES, raisableSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, rootTypes, raiseIndex,
     // Lambda Calculator files (S91)
     isLC, parseIn, printIn, traceOf, treeIndexOf: indexOf, isVacuous, indexTypes, leafMeaning, candidateFC,
     readType, typeAlphaEqual, conversionStep, LBD_MESSAGE, compositionReach,
@@ -10234,11 +10263,34 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     return null;
   }
 
+  /* ---- Assign & share (S115) ---------------------------------------------- */
+  // The worksheets of a hosted version, as rows. A row is the version's own copy
+  // of the worksheet, which its instructor may have edited: the library's
+  // worksheet of the same key is another one, and never stands in for it.
+  const sheetsIn = (bundle) => ((bundle && (bundle.worksheets || bundle.exercises)) || []).filter((w) => w && w.key);
+  function assignedRows(bundle) {
+    return sheetsIn(bundle).map((w) => ({ key: w.key, title: w.title || w.key, text: typeof w.text === 'string' ? w.text : JSON.stringify(w.content) }));
+  }
+  // The bundle to save. `current` is the version's bundle on the server now,
+  // `loaded` the one the page was drawn from and `rows` the selection, in order.
+  // A worksheet the version has is kept entry and all, one added elsewhere since
+  // the page was drawn stays, and so does whatever else the bundle holds.
+  function assignedBundle(current, loaded, rows, title) {
+    const now = sheetsIn(current), before = sheetsIn(loaded), at = (list, key) => list.find((w) => w.key === key);
+    const worksheets = rows.map((r) => at(now, r.key) || at(before, r.key) || { key: r.key, title: r.title, text: r.text })
+      .concat(now.filter((w) => !at(before, w.key) && !rows.some((r) => r.key === w.key)));
+    const { exercises: _old, ...rest } = current || {};
+    const covers = (c, k) => k === c.prefix || k.indexOf(c.prefix + '.') === 0 || k.indexOf(c.prefix + '-') === 0;
+    const chapters = (Array.isArray(rest.chapters) ? rest.chapters : []).filter((c) => c && c.prefix && worksheets.some((w) => covers(c, w.key)));
+    return { ...rest, compose_bundle: 1, title: rest.title || title, chapters, worksheets };
+  }
+
   window.ComposeAuthoring = {
     STD_E_CONSTS, defaultVars, normType, typeValid, genId, emptyTree, emptyGroup, emptyState, allOps, SL_COMP_KEYS,
     openWorksheet, writeWorksheet, generateJSON, worksheetSet, placeIn, allowedOn, opsOf, idiomOf, hasBuiltInRules, hasContent, signature,
     meaningsOf, printMeaning, scopeName, writeTarget, checkTargets, routesMissing, routeIssues, checkBrackets, diagnoseTree, diagnoseRow, nearestWord, replaceWord,
     treeSpans, treePicture, treePlaces, pathAtCaret, chooseNode, joinNodes, renameNode, liftNode, dropNodes, labelsIn,
+    assignedRows, assignedBundle,
   };
 })();
 
@@ -12028,6 +12080,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const canvasRef = useRef(null);
   const wrapRef = useRef(null);
   const dockRef = useRef(null);
+  const answerSaysRef = useRef(null);
   const lastPickedRef = useRef(null);
   const [qrDrag, setQrDrag] = useState(null);
   const [qrPick, setQrPick] = useState(null);
@@ -12758,7 +12811,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     onComplete && onComplete();
   }, [stuckNode && stuckNode.id]);
   const rootMeaning = getMeaning(root);
-  const rootDone = rootMeaning && (isLCSet || E.typeToStr(rootMeaning.type) === "t");
+  const goalTypes = React.useMemo(() => window.LCFormat.rootTypes(set, problem, allow), [set, problem, allowed]);
+  const rootDone = rootMeaning && (isLCSet || goalTypes.indexOf(E.typeToStr(rootMeaning.type)) !== -1);
   const allNodesDone = layout.nodes.every(({ node }) => getMeaning(node) || indexOfChild(node) !== null || isVacuousLeaf(node) || isMarkerLeaf(node));
   function parseScopeTarget(str) {
     const t = window.LCFormat.readTarget(set, str);
@@ -13388,12 +13442,19 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       setFb({ kind: "bad", msg: "Not equivalent yet. Check which variable each argument replaces." });
     }
   }
+  useEffect(() => {
+    const el = answerSaysRef.current;
+    if (el && fb && chosen) el.scrollIntoView({ block: "nearest" });
+  }, [fb, chosen]);
   function reveal() {
     setVal(printHere(E.normalize(chosen.result.term)));
     requestAnimationFrame(() => api.current && api.current.focus());
   }
   const shownHow = shown ? Rd.wayOf(baseTree, shown.tree, shown.meanings).how : "";
   const verdictSays = verdict && readingVerdict(problem, set, store.found, verdict, way, baseTree);
+  const goalType = E.parseType(goalTypes[goalTypes.length - 1]);
+  const rootShifts = allNodesDone && !rootDone && rootMeaning ? allowedShiftsFor(rootMeaning.type) : [];
+  const rootNext = !rootShifts.length ? "Look at the steps below it: one of them can be done another way." : "Apply a type shift to it" + (rootShifts.some((s) => /^ec/.test(s.key)) ? ", such as Existential Closure (EC)." : rootShifts.some((s) => s.key === "qc") ? ", such as Quantifier Closure." : ".");
   const announce = React.useMemo(() => {
     const txt = (m, fallback) => typeof m === "string" ? m : fallback;
     if (live) return { kind: "info", text: live };
@@ -13419,7 +13480,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       } catch (e) {
         ty = "";
       }
-      return { kind: "info", text: isIdiom ? "All nodes are translated, but the sentence is not a formula. A node lower down took a rule that leaves a quantifier with no scope; reset and choose again." : "All nodes are resolved, but the root is type " + ty + ". Apply Existential Closure or another operation to reach type t." };
+      return { kind: "info", text: isIdiom ? "All nodes are translated, but the sentence is not a formula. A node lower down took a rule that leaves a quantifier with no scope; reset and choose again." : "All nodes are resolved, but the root is type " + ty + ", and the answer is type " + (window.LCSpeech ? window.LCSpeech.typeToSpeech(goalType) : E.typeToStr(goalType)) + ". " + rootNext };
     }
     return { kind: "", text: "" };
   }, [
@@ -13838,7 +13899,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     allDone && hasSingleTarget && singleFb && !singleFb.ok && /* @__PURE__ */ React.createElement(Feedback, { kind: "bad" }, singleFb.msg),
     verdict && !qrPick && /* @__PURE__ */ React.createElement("div", { className: "reading-says" }, /* @__PURE__ */ React.createElement(Feedback, { kind: verdictSays.tone }, /* @__PURE__ */ React.createElement("b", null, verdictSays.title), " ", verdictSays.text), verdictSays.next && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary reading-next", onClick: deriveAgain }, verdictSays.next)),
     shown && !selected && /* @__PURE__ */ React.createElement("div", { className: "reading-says" }, /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, /* @__PURE__ */ React.createElement("b", null, Rd.nameOf(problem, set, shown.t), ":"), " ", shownHow, ". This is the derivation you found."), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary reading-next", onClick: () => showReading(null) }, "Back to the derivation")),
-    allNodesDone && !rootDone && rootMeaning && (isIdiom ? /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, "All nodes are translated, but the sentence is not a formula. A node lower down took a rule that leaves a quantifier with no scope; reset and choose again.") : /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, "All nodes resolved, but the root is type ", /* @__PURE__ */ React.createElement(TypeBadge, { type: rootMeaning.type }), " \u2014 apply Existential Closure (EC) or another operation to reach type ", /* @__PURE__ */ React.createElement("span", { className: "lx" }, "t"), " before the exercise completes.")),
+    allNodesDone && !rootDone && rootMeaning && (isIdiom ? /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, "All nodes are translated, but the sentence is not a formula. A node lower down took a rule that leaves a quantifier with no scope; reset and choose again.") : /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, "All nodes resolved, but the root is type ", /* @__PURE__ */ React.createElement(TypeBadge, { type: rootMeaning.type }), ", and the answer is type ", /* @__PURE__ */ React.createElement(TypeBadge, { type: goalType }), ". ", rootNext)),
     selected && !qrPick && selected.mode === "view" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, "\u27E8", selected.node.label || selected.node.word || "\u2022", "\u27E9 \xB7 resolved by ", /* @__PURE__ */ React.createElement("span", { style: { color: "var(--good)", fontWeight: 600 } }, selected.m.rule)), /* @__PURE__ */ React.createElement("div", { className: "compose-line", style: { fontSize: 18 } }, /* @__PURE__ */ React.createElement(Notation, { ast: selected.m.term }), /* @__PURE__ */ React.createElement(TypeBadge, { type: selected.m.type })), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10 } }, shown ? null : writeEntryOf(selected.node) ? /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => openWriter(selected.node) }, "Change the entry") : /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => resetNode(selected.node) }, "\u21BA Reset this node"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => {
       setSelected(null);
       setFb(null);
@@ -13935,13 +13996,13 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           placeholder: pieces ? "The answer, drawn above: drag pieces of the formula in, or type" : chosen.idiom ? chosen.rule.key === "relpro" ? "Enter \u03BBx.\u2026" : "Enter the translation, e.g. [\u2203x: \u2026](\u2026)" : chosen.isPA ? "Enter \u03BBx\u2080" + chosen.idx + ".[\u2026]" : chosen.isPM ? "Enter the modified predicate \u03BBx.[ \u2026 ]" : "Enter the \u03B2-reduced result\u2026",
           status: fb ? fb.kind === "good" ? "ok" : "err" : ""
         }
-      ), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", onClick: check }, "Check answer")), pieces && pieces.keys, /* @__PURE__ */ React.createElement("div", { className: "dock-tools" }, /* @__PURE__ */ React.createElement(SymbolPalette, { enabledOps: allowed && allowed.ops, idiom: isIdiom ? set.idiom : null, syntax: set && set.syntax, touch: coarse, onInsert: (t) => api.current && api.current.insert(t) }), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }), onToggleAnswerTiles && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost tiles-toggle" + (answerTiles ? " on" : ""), "aria-pressed": !!answerTiles, onClick: onToggleAnswerTiles }, "\u25A6 Tiles"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => {
+      ), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", onClick: check }, "Check answer")), fb && /* @__PURE__ */ React.createElement("div", { className: "answer-says", ref: answerSaysRef }, /* @__PURE__ */ React.createElement(Feedback, { kind: fb.kind }, fb.msg)), pieces && pieces.keys, /* @__PURE__ */ React.createElement("div", { className: "dock-tools" }, /* @__PURE__ */ React.createElement(SymbolPalette, { enabledOps: allowed && allowed.ops, idiom: isIdiom ? set.idiom : null, syntax: set && set.syntax, touch: coarse, onInsert: (t) => api.current && api.current.insert(t) }), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }), onToggleAnswerTiles && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost tiles-toggle" + (answerTiles ? " on" : ""), "aria-pressed": !!answerTiles, onClick: onToggleAnswerTiles }, "\u25A6 Tiles"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => {
         if (selected.pa) {
           setSelected(null);
         }
         setChosen(null);
         setFb(null);
-      } }, "Back")), fb && /* @__PURE__ */ React.createElement(Feedback, { kind: fb.kind }, fb.msg));
+      } }, "Back")));
     })()
   ));
 }
@@ -18051,14 +18112,7 @@ function AssignPage({ token, initialVersionId, catalogue, onBack, onAuthGone }) 
     }
   }
   function selectionFrom(version) {
-    const list = version.bundle && (version.bundle.worksheets || version.bundle.exercises) || [];
-    return list.map((w) => {
-      if (!w || !w.key) return null;
-      const cat = catalogue.find((c) => c.key === w.key);
-      if (cat) return { key: cat.key, title: cat.title, text: cat.text, n: cat.n };
-      const text = typeof w.text === "string" ? w.text : JSON.stringify(w.content);
-      return { key: w.key, title: w.title || w.key, text, n: derivCountOf(text), extra: true };
-    }).filter(Boolean);
+    return window.ComposeAuthoring.assignedRows(version.bundle).map((r) => ({ ...r, n: derivCountOf(r.text), extra: !catalogue.some((c) => c.key === r.key) }));
   }
   function pick(version) {
     setVid(version.id);
@@ -18084,22 +18138,20 @@ function AssignPage({ token, initialVersionId, catalogue, onBack, onAuthGone }) 
   const selKeys = new Set((sel || []).map((x) => x.key));
   function toggle(item) {
     setSaveState(null);
-    setSel((s) => selKeys.has(item.key) ? (s || []).filter((x) => x.key !== item.key) : [...s || [], item]);
+    const own = v && selectionFrom(v).find((x) => x.key === item.key);
+    setSel((s) => selKeys.has(item.key) ? (s || []).filter((x) => x.key !== item.key) : [...s || [], own || item]);
   }
   async function save2() {
     if (!v || !sel) return;
     setSaveState("saving");
     setErr(null);
     try {
-      const bundle = {
-        compose_bundle: 1,
-        title: v.title,
-        chapters: [],
-        worksheets: sel.map((it) => ({ key: it.key, title: it.title, text: it.text })),
-        engineVersion: window.LC && window.LC.VERSION || void 0
-      };
+      const now = await api("GET", "/api/collections/versions/records/" + v.id);
+      const bundle = window.ComposeAuthoring.assignedBundle(now.bundle, v.bundle, sel, v.title);
+      bundle.engineVersion = window.LC && window.LC.VERSION || void 0;
       const j = await api("PATCH", "/api/collections/versions/records/" + v.id, { bundle });
       setVersions((list) => (list || []).map((x) => x.id === v.id ? j : x));
+      setSel(selectionFrom(j));
       setSaveState("saved");
     } catch (e) {
       setSaveState(null);
