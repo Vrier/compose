@@ -458,12 +458,12 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     return false;
   };
   // Index a raised DP should carry: a referential binder reuses the pronoun's
-  // index (so PA binds both trace and pronoun); a quantifier gets a fresh one.
+  // index (so PA binds both trace and pronoun); a quantifier's is raiseIndex.
   const qrIndexFor = (node) => {
     const m = getMeaning(node) || solution[node.id];
     const bindIdx = freePronounIndexIn(root);
     if (m && m.type === 'e' && bindIdx != null) return parseInt(bindIdx, 10);
-    return (root.__qrIndex || 0) + 1;
+    return window.LCFormat.raiseIndex(set, root, node.id);
   };
 
   // All S-nodes (shown as branch hints when QR is on)
@@ -1057,61 +1057,18 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
      library, so every real label is untouched: "no > every",
      "every > some (inverse)", "inverse scope (¬ > ∀)", "de re",
      "him = the king, he = Boromir". */
-  function labelIsFormula(labelPart) {
-    if (!labelPart) return false;
-    const binder = /[λ∀∃ι]\s*[A-Za-z]|\b[LAEI][a-z]['’ 0-9]*\s*[.[]/;
-    if (!binder.test(labelPart) && labelPart.indexOf('∂') === -1) return false;
-    return parseHere(labelPart).ok;
-  }
+  // S111: read and graded in lcformat.js, as the editor's own check does it
   function parseScopeTarget(str) {
-    if (!str) return { label: '', sublabel: '', term: null };
-    let labelPart, formula;
-    if (isIdiom) {
-      // S86: every SL quantifier holds a colon; a label ends at the first colon
-      // outside square brackets.
-      const sp = window.LCFormat.splitTarget(str, set.notation);
-      labelPart = sp.label; formula = sp.formula;
-    } else {
-      const colon = str.indexOf(':');
-      const split = colon > -1 && !labelIsFormula(str.slice(0, colon).trim());
-      labelPart = split ? str.slice(0, colon).trim() : '';
-      formula = split ? str.slice(colon + 1).trim() : str.trim();
-    }
-    // Extract (linear) or (inverse) from label: "every > some (linear)"
-    const subMatch = labelPart.match(/\((linear|inverse|bound|free|deictic|unbound)\)\s*$/i);
-    const sublabel = subMatch ? subMatch[1].toLowerCase() : '';
-    const label = labelPart.replace(/\s*\([^)]*\)\s*$/, '').trim();
-    const r = parseHere(formula);
-    return { label, sublabel, formula, term: r.ok ? r.ast : null };
+    const t = window.LCFormat.readTarget(set, str);
+    return { ...t, label: t.label.replace(/\s*\([^)]*\)\s*$/, '').trim() };
   }
 
   // W13d/e: returns true (match), false (no match), or the truthy string
-  // 'target-error' — the target itself is unusable (unparseable, or its
-  // normalization tripped the step cap). 'target-error' counts as matched for
-  // progress, but the UI must show a visible warning instead of a green tick.
+  // 'target-error' (the target itself is unusable). 'target-error' counts as
+  // matched for progress, but the UI must show a visible warning instead of a
+  // green tick.
   function matchesTarget(meaning, targetStr) {
-    if (!meaning) return false;
-    const { term } = parseScopeTarget(targetStr);
-    if (!term) return 'target-error'; // unparseable target — never silently pass
-    try {
-      const nD = E.normalizeInfo(meaning.term);
-      const nT = E.normalizeInfo(term);
-      if (!nT.complete) return 'target-error'; // runaway target term — cannot grade against junk
-      if (!nD.complete) return false;          // runaway derivation term — grade as non-match
-      const normD = nD.term;
-      const normT = nT.term;
-      if (E.alphaEqualAC(normD, normT)) return true;
-      // αβη + AC: also accept η-variants, e.g. ∗(λx.hobbit(x))(x) ≡ ∗hobbit(x)
-      if (E.equivACη(meaning.term, term)) return true;
-      // Fallback: compare canonical string forms (handles prettification
-      // differences). LOAD-BEARING (W14, review 1.6): some equivalences are
-      // caught ONLY here, so grading correctness is coupled to printer output
-      // — any toStr/prettifyVars change can flip grades. The golden suite
-      // regresses this; retiring it requires extending equivACη first.
-      const sD = E.toStr(E.prettifyVars(normD));
-      const sT = E.toStr(E.prettifyVars(normT));
-      return sD === sT;
-    } catch { return false; }
+    return meaning ? window.LCFormat.meetsTarget(meaning.term, parseScopeTarget(targetStr).term) : false;
   }
 
   const [scopeFb, setScopeFb] = useState(null);

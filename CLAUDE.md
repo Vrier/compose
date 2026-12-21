@@ -262,6 +262,15 @@ solution stops at the X (S97, `shownSolution` in `TreeView`: `solveTree` tries
 every rule whatever the worksheet allows). The C&C chapter 6 worksheets carry
 such groups from the book's own cases: ch6.1-fa group F, ch6.2-quant group E.
 
+## Raising
+
+A phrase raises to any clause above it: `allSNodes` goes by label
+(`CLAUSE_LABELS`: S, IP, TP, t, CP and the tense and aspect projections), so a
+clause with another label has no landing site. The raised phrase takes the index
+`LCFormat.raiseIndex` gives it (S111): that of a pronoun it c-commands where it
+stands, which it then binds, and otherwise one nothing in the tree uses, since
+Predicate Abstraction binds every variable of its index under the landing site.
+
 ## Entries the student writes
 
 A lexicon entry marked `"studentWrites": true` (S109) is left for the student:
@@ -301,6 +310,14 @@ editor's model; `editor.jsx` is its views.
   with a tree, and `diagnoseRow` with a lexicon entry. A message is a sentence
   with notation in backticks, a level (`error`, `warn`, `info`) and its `fixes`;
   `applyFix` in `editor.jsx` carries out the ones that are not a new tree.
+- `meaningsOf(src, set, allow, { targets })` (S111) finds every meaning a
+  student can derive for a tree: it raises any quantifier to any clause and
+  shifts any node up to twice, where the worksheet allows it, with terms where
+  `compositionReach` keeps types. The editor offers these as targets, and
+  `checkTargets` reports a target none of them meets. `test/authoring.mjs` runs
+  it on the library: every target is reached but those in its `KNOWN` list.
+- A target is read and compared in one place, `LCFormat.readTarget` and
+  `meetsTarget`, by the workspace, the editor and the server's validator.
 - `useDraft` holds the draft, its undo steps and the one draft put aside
   (`lc2-fe-state`, `lc2-fe-saved`, `lc2-fe-aside`). Anything that replaces the
   draft goes through `replace`, or through `openInEditor` in `app.jsx`, which

@@ -411,17 +411,49 @@ function DerivationRow({ item, id, set, allow, lex, sections, onChange, onFix, o
   }, [item.tree, item.composes, targets, set, allow]);
   const has = !!item.tree.trim(), marked = item.composes === false;
   const means = !!(look && look.ok && !marked && !look.stops);
+  const lone = means ? { term: look.term, type: look.type, shifts: [], raised: 0 } : null;      // while nothing else is known
   const notation = set ? set.notation : undefined;
-  // expected-answer check against the auto-derived term (teacher convenience)
-  let expCheck = null;
-  const expRaw = (item.expected || '').trim();
-  if (expRaw && look && look.ok) {
-    const pr = E.tryParse(expRaw, notation);
-    try { expCheck = !pr.ok ? 'bad' : E.equivACη(pr.ast, look.term) ? 'match' : 'diff'; } catch (e) { expCheck = 'bad'; }
+  // S111: every meaning a student could give the tree under these rules, and
+  // the targets checked against them, as the app will check an answer
+  const nTargets = (item.targets || []).length > 1;
+  const found = React.useMemo(() => {
+    if (!set || !look || marked || !has || look.issues.some((x) => x.level === 'error') || look.stops) return null;
+    try {
+      const r = Authoring.meaningsOf(item.tree, set, allow, { targets: nTargets ? ['x', 'y'] : [], budget: 120 });
+      const near = r.list.filter((m) => !m.far).map((m) => ({ ...m, name: '' })), far = r.list.filter((m) => m.far);
+      if (near.length > 1) near.forEach((m) => { m.name = Authoring.scopeName(item.tree, set, m.term); });
+      near.sort((a, b) => /linear/.test(b.name) - /linear/.test(a.name));      // surface scope first
+      return { list: near.concat(far), near: near.length, complete: r.complete };
+    } catch (e) { return null; }
+    // eslint-disable-next-line
+  }, [look, nTargets]);
+  const checks = React.useMemo(() => (set && !marked ? Authoring.checkTargets(JSON.parse(targets), set, found, item.targetsMode) : []), [targets, found, item.targetsMode, set, marked]);
+  const outOfReach = checks.length === 1 && !!checks[0].issue && checks[0].issue.kind === 'unreached';
+  // Put a meaning among the targets: in place of the only one when that one is
+  // out of reach, and beside the others otherwise. Two readings get names.
+  function useMeanings(ms) {
+    const keep = checks.map((c, i) => ({ ...c, src: item.targets[i] })).filter((c) => c.formula && !outOfReach);
+    const rows = keep.map((c) => ({ label: c.label, formula: c.formula, src: c.src, m: found.list[c.met] })).concat(ms.map((m) => ({ label: '', formula: Authoring.printMeaning(set, m.term), m })));
+    onChange({ targets: rows.map((r) => {
+      const label = r.label || (rows.length > 1 && r.m && r.m.name) || '';
+      return r.src && label === r.label ? r.src : Authoring.writeTarget(label, r.formula);
+    }) });
   }
   const hints = (item.hints || []).filter(Boolean).length;
   const none = !has && (item.instructions || '').trim();
-  const issues = none ? [{ kind: 'notree', level: 'info', msg: 'No tree yet. The worksheet leaves this derivation out until it has one.' }] : (look && look.issues) || [];
+  const shown = found && found.list.length ? found.list : lone ? [lone] : [];
+  const nearN = found && found.list.length ? found.near : shown.length;
+  const targeted = (i) => checks.some((c) => c.met === i);
+  const meaningRow = (m, i) => (
+    <div key={i} className="fe-tree-ok">
+      <span className="fe-msg-ico" title="A meaning the tree can have under this worksheet's rules">✓</span>
+      <span className="fe-means"><Notation ast={m.term} mode={notation} /> <span className="fe-means-ty">: <TypeBadge type={m.type} /></span>
+        {(m.raised > 0 || m.shifts.length > 0) && <span className="fe-means-by">{m.raised > 0 && m.shifts.length > 0 ? 'by raising and a type shift' : m.raised > 0 ? 'by raising' : 'by a type shift'}</span>}</span>
+      {found && (targeted(i) ? <span className="fe-means-tag">target</span>
+        : <button type="button" className="fe-msg-fix" onClick={() => useMeanings([m])}>{outOfReach ? 'Use this instead' : checks.some((c) => c.formula) ? 'Use this too' : 'Use this meaning'}</button>)}
+    </div>
+  );
+  const issues = none ? [{ kind: 'notree', level: 'info', msg: 'No tree yet. The worksheet leaves this derivation out until it has one.' }] : ((look && look.issues) || []).filter((x) => !(x.kind === 'byhand' && shown.length));
   return (
     <div className="fe-tree-item">
       <div className="fe-tree-row">
@@ -434,24 +466,30 @@ function DerivationRow({ item, id, set, allow, lex, sections, onChange, onFix, o
           <button className="fe-del-btn" onClick={onDelete} title="Remove derivation" aria-label="Remove derivation">×</button>
         </div>
       </div>
-      <textarea className="fe-tree-input mono" value={item.tree} rows={2} aria-label="Tree" aria-describedby={issues.length || means ? id + '-msg' : undefined}
+      <textarea className="fe-tree-input mono" value={item.tree} rows={2} aria-label="Tree" aria-describedby={issues.length || shown.length ? id + '-msg' : undefined}
         placeholder="[.S [.DP Frodo ] [.VP runs ] ]"
         onChange={e => onChange({ tree: e.target.value })} spellCheck={false} />
-      {(issues.length > 0 || means) && (
+      {(issues.length > 0 || shown.length > 0) && (
         <div className="fe-msgs" id={id + '-msg'}>
-          {means && <div className="fe-tree-ok"><span className="fe-msg-ico" title="The tree composes to this meaning">✓</span><span><Notation ast={look.term} mode={notation} /> : <TypeBadge type={look.type} /></span></div>}
+          {shown.slice(0, nearN).map(meaningRow)}
+          {nearN > 1 && !shown.slice(0, nearN).some((m, i) => targeted(i)) && <div className="fe-msg info"><span className="fe-msg-fixes"><button type="button" className="fe-msg-fix" onClick={() => useMeanings(shown.slice(0, nearN))}>{nearN === 2 ? 'Use both readings' : 'Use all ' + nearN}</button></span></div>}
+          {shown.length > nearN && (
+            <details className="fe-means-more"><summary>{shown.length - nearN} more by type-shifting a noun phrase</summary>{shown.slice(nearN).map((m, i) => meaningRow(m, nearN + i))}</details>
+          )}
           {issues.map((x, n) => <FeIssue key={x.kind + n} issue={x} onFix={onFix} />)}
         </div>
       )}
       <div className="fe-tree-meta">
-        <div className="fe-exp-field">
-          <span className="fe-exp-label">Expected</span>
-          <input className="fe-exp-input mono" value={item.expected || ''} placeholder="intended root denotation (optional)"
-            onChange={e => onChange({ expected: e.target.value })} spellCheck={false} />
-          {expCheck === 'match' && <span className="fe-exp-tick" title="Matches the auto-derived meaning">✓</span>}
-          {expCheck === 'diff' && <span className="fe-exp-diff" title="Differs from the auto-derived meaning">≠</span>}
-          {expCheck === 'bad' && <span className="fe-type-err" title="Could not parse this expression">✕</span>}
-        </div>
+        {!marked && <TargetRows id={id} targets={item.targets || []} checks={checks} mode={item.targetsMode} set={set} onChange={onChange} />}
+        {(item.expected || '').trim() && (
+          // the check an author could write before targets could be edited
+          <div className="fe-exp-field">
+            <span className="fe-exp-label">Expected</span>
+            <input className="fe-exp-input mono" value={item.expected} aria-label="Expected meaning"
+              onChange={e => onChange({ expected: e.target.value })} spellCheck={false} />
+            <button type="button" className="fe-msg-fix" onClick={() => onChange({ targets: (item.targets || []).concat(item.expected.trim()), expected: '' })}>Make it a target</button>
+          </div>
+        )}
         <input className="fe-note-input" value={item.note || ''} placeholder="Teacher note (optional)…"
           onChange={e => onChange({ note: e.target.value })} spellCheck={false} />
         {!(set && set.idiom === 'aps') && (
@@ -467,11 +505,6 @@ function DerivationRow({ item, id, set, allow, lex, sections, onChange, onFix, o
             value={(item.hints || []).join('\n')}
             onChange={e => onChange({ hints: e.target.value.split('\n') })} />
         </details>
-        {(item.targets || []).filter(Boolean).map((t, ti) => {
-          const str = String(t), c = str.indexOf(':');
-          const formula = notation === 'aps' ? F.splitTarget(str, 'aps').formula : (c > -1 ? str.slice(c + 1) : str).trim();
-          return E.tryParse(formula, notation).ok ? null : <FeIssue key={'tgt' + ti} onFix={() => {}} issue={{ level: 'error', msg: 'Target ' + (ti + 1) + ' cannot be read, so no answer can be checked against it: `' + str + '`' }} />;
-        })}
         {sections && sections.length > 0 && (
           <span className="fe-sec-field">
             <span className="lab">{icoL('file-text', 13)}§</span>
@@ -483,6 +516,52 @@ function DerivationRow({ item, id, set, allow, lex, sections, onChange, onFix, o
           </span>
         )}
       </div>
+    </div>
+  );
+}
+
+// The meanings a derivation has to reach. A target is kept as the file writes
+// it, "name: formula"; a row edits the two halves, and holds what is typed
+// until it differs from what the file would give back.
+function TargetRows({ id, targets, checks, mode, set, onChange }) {
+  const many = targets.length > 1;
+  const upd = (i, str) => onChange({ targets: targets.map((t, k) => (k === i ? str : t)) });
+  return (
+    <div className="fe-targets" role="group" aria-label={many ? 'Readings to derive' : 'Target meaning'}>
+      <div className="fe-targets-head">
+        <span className="fe-exp-label">{many ? 'Readings' : 'Target'}</span>
+        {!targets.length && <span className="fe-targets-none">None, so any finished derivation counts as solved.</span>}
+        {many && (
+          <select className="fe-targets-mode" value={mode === 'any' ? 'any' : 'all'} aria-label="Which readings the student derives"
+            onChange={(e) => onChange({ targetsMode: e.target.value === 'any' ? 'any' : undefined })}>
+            <option value="all">the student derives each one</option>
+            <option value="any">any one of them is enough</option>
+          </select>
+        )}
+        <button type="button" className="fe-msg-fix" onClick={() => onChange({ targets: targets.concat('') })}>{targets.length ? '+ Add a reading' : '+ Write a target'}</button>
+      </div>
+      {targets.map((t, i) => <TargetRow key={i} id={id + '-t' + i} src={t} many={many} check={checks[i]} set={set} n={i + 1} onChange={(s) => upd(i, s)} onDelete={() => onChange({ targets: targets.filter((_, k) => k !== i) })} />)}
+    </div>
+  );
+}
+function TargetRow({ id, src, many, check, set, n, onChange, onDelete }) {
+  const split = () => { const r = F.readTarget(set, src); return { label: r.label, formula: r.formula }; };
+  const [draft, setDraft] = useState(split);
+  const typed = Authoring.writeTarget(draft.label, draft.formula);
+  const live = typed === src || typed === Authoring.writeTarget(split().label, split().formula) ? draft : split();
+  const put = (p) => { const d = { ...live, ...p }; setDraft(d); onChange(Authoring.writeTarget(d.label, d.formula)); };
+  const issue = check && check.issue, named = many || !!live.label;
+  return (
+    <div className="fe-target">
+      <div className={'fe-target-row' + (named ? ' named' : '')}>
+        {named && <input className="fe-exp-input fe-target-name" value={live.label} placeholder="name, as in every > some" aria-label={'Name of reading ' + n} spellCheck={false} onChange={(e) => put({ label: e.target.value })} />}
+        <textarea className="fe-exp-input fe-target-formula mono" rows={1} value={live.formula} placeholder="the meaning to derive" aria-label={(many ? 'Meaning of reading ' : 'Target meaning ') + n} aria-describedby={issue ? id : undefined} spellCheck={false}
+          onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
+          onChange={(e) => put({ formula: e.target.value.replace(/\s*\n\s*/g, ' ') })} onBlur={() => { const u = E.asciiToUnicode(live.formula); if (u !== live.formula && E.tryParse(live.formula, set && set.notation).ok) put({ formula: u }); }} />
+        {check && check.met !== -1 && <span className="fe-exp-tick" title="A derivation this worksheet allows reaches this meaning">✓</span>}
+        <button type="button" className="fe-del-btn" onClick={onDelete} aria-label={'Remove target ' + n} title="Remove">×</button>
+      </div>
+      {issue && <FeIssue issue={issue} id={id} onFix={() => {}} />}
     </div>
   );
 }

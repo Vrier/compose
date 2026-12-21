@@ -12,7 +12,11 @@
         and changing one changes what the app applies.
      C. MESSAGES — each fault is named for what it is, each repair offered
         repairs it, and no library tree is reported as faulty.
-     D. FILES — other files open or are refused with a reason.
+     D. MEANINGS — the search finds, under each worksheet's rules, every target
+        of the library but the ones listed here as known faults; a meaning it
+        offers is read back as itself; targets are checked with the grader's
+        own functions; a scope reading is named as the library names it.
+     E. FILES — other files open or are refused with a reason.
 
    No external dependencies.
    =========================================================================== */
@@ -170,7 +174,71 @@ const OBJ = '[.S Frodo [.VP likes [.DP every hobbit ] ] ]';
   ok(JSON.stringify(kind) === JSON.stringify(['undeclared', 'twice', 'unread', 'nokey', null, null]), 'rows are told what is wrong with them', JSON.stringify(kind));
 }
 
-/* ---- D. files ------------------------------------------------------------- */
+/* ---- D. meanings and targets ---------------------------------------------- */
+// Targets no derivation reaches, for the owner to settle (PLAN.md, S111). Take
+// a line out when its worksheet is mended.
+const KNOWN = [
+  'ch7.5-objts | Legolas doesn\'t trust some brave dwarf. | 0',
+  'ch8.1-defn | Boromir\'s sword kills every Uruk-hai who hunts him. | 0', 'ch8.1-defn | Boromir\'s sword kills every Uruk-hai who hunts him. | 1',
+  'ch8.1-defn | Boromir\'s king will love him until he dies. | 1', 'ch8.1-defn | Boromir\'s king will love him until he dies. | 2', 'ch8.1-defn | Boromir\'s king will love him until he dies. | 3',
+];
+const unreached = []; let nTargets = 0, nMeanings = 0;
+for (const { key, text } of library) {
+  const set = F.parseJSON(JSON.parse(text)), allow = A.allowedOn(set), st = open(text);
+  // names are entities, and no entry is unreadable, doubled or left to a guess
+  const bad = st.lex.map((r, i) => [r, A.diagnoseRow(r, i, st.lex, A.worksheetSet({ ...st, groups: [] }))]).filter((x) => x[1]);
+  ok(!bad.length, key + ': its lexicon has nothing to report', bad.map(([r, d]) => r.word + ': ' + d.msg).join(' | '));
+  for (const e of set.lexList) if (!set.idiom && e.term && e.term.t === 'sym' && /^[A-Z][a-z]+$/.test(e.words[0])) ok(E.typeToStr(e.type) === 'e', key + ': ' + e.words[0] + ' is an entity', E.typeToStr(e.type));
+  for (const g of set.groups) for (const p of g.problems) {
+    const found = A.meaningsOf(p.tree, set, allow, { targets: p.targets });
+    for (const m of found.list) {
+      nMeanings++;
+      const back = F.readTarget(set, A.printMeaning(set, m.term));
+      ok(back.term && !back.label && F.meetsTarget(m.term, back.term) === true, key + ': a meaning offered is read back', A.printMeaning(set, m.term));
+    }
+    const near = found.list.filter((m) => !m.far);
+    A.checkTargets(p.targets, set, found, p.targetsMode).forEach((c, i) => {
+      nTargets++;
+      if (c.met === -1) { unreached.push([key, p.gloss, i].join(' | ')); return; }
+      ok(!c.issue, key + ': a target with nothing to report', p.gloss + ' ' + (c.issue && c.issue.msg));
+      const named = /^\w+ > \w+( \((linear|inverse)\))?$/.test(c.label) && near.length > 1 && A.scopeName(p.tree, set, found.list[c.met].term);
+      if (named) ok(named === c.label || named.replace(/ \(.*/, '') === c.label, key + ': the reading is named as the library names it', named + ' / ' + c.label);
+    });
+  }
+}
+ok(JSON.stringify(unreached) === JSON.stringify(KNOWN), 'every target is reached but the known ones', unreached.filter((x) => KNOWN.indexOf(x) === -1).concat(KNOWN.filter((x) => unreached.indexOf(x) === -1).map((x) => 'now reached: ' + x)).join('\n      '));
+{
+  const st = stored(base); st.lex[1].type = 'e'; st.behaviour.qr = true; st.lex.push({ word: 'some', den: 'LP.LQ.Ex[P(x) & Q(x)]' }, { word: 'elf', den: 'Lx.elf(x)' });
+  const set = A.worksheetSet({ ...st, groups: [] }), allow = A.allowedOn(set), T = '[.S [.DP every hobbit ] [.VP likes [.DP some elf ] ] ]';
+  const found = A.meaningsOf(T, set, allow), names = found.list.map((m) => A.scopeName(T, set, m.term)).sort();
+  ok(found.complete && JSON.stringify(names) === '["every > some (linear)","some > every (inverse)"]', 'a scope sentence has its two readings, named', JSON.stringify(names));
+  ok(A.meaningsOf(T, set, { ...allow, qr: false }).list.length === 0 && A.meaningsOf(T, set, { ...allow, qr: false, shift: { raiseO: true } }).list.length === 1, 'and none, or one, under narrower rules');
+  const chk = (ts, mode) => A.checkTargets(ts, set, found, mode).map((c) => (c.issue ? c.issue.kind : c.met >= 0 ? 'ok' : 'none')).join();
+  const lin = 'Ax[hobbit(x) -> Ey[elf(y) & like(x,y)]]', inv = 'Ey[elf(y) & Ax[hobbit(x) -> like(x,y)]]';
+  ok(chk(['a: ' + lin, 'b: ' + inv]) === 'ok,ok' && chk([lin]) === 'ok', 'targets that are reached');
+  ok(chk([lin, 'b: ' + inv]) === 'unnamed,ok' && chk([lin, inv], 'any') === 'ok,ok', 'a reading with no name shows its formula, unless any one will do');
+  ok(chk(['a: ' + lin, 'b: ' + lin]) === 'ok,twice' && chk(['run(f']) === 'unread' && chk(['run(f)']) === 'unreached' && chk(['']) === 'none', 'and the other faults');
+  ok(/has type `⟨e,t⟩`, and the tree has type `t`/.test(A.checkTargets(['Lx.run(x)'], set, found)[0].issue.msg), 'a target of another type is told so');
+  ok(A.writeTarget(' every > some: ', ' run(f) ') === 'every > some: run(f)' && A.writeTarget('', 'run(f)') === 'run(f)', 'a target is written as the file has it');
+  const s2 = stored(st); s2.groups[0].trees[0] = { id: 'a', tree: T, instructions: '', targets: ['', 'x: ', 'a: ' + lin], targetsMode: 'any' };
+  const it = A.writeWorksheet(s2).exercises[0].items[0]; ok(JSON.stringify(it.targets) === JSON.stringify(['a: ' + lin]) && it.targetsMode === 'any', 'a row with no meaning yet is not written', JSON.stringify(it.targets));
+}
+{ // a presupposition's colon is not a label's
+  const hk = F.parseJSON(JSON.parse(library.find((w) => w.key === 'hk4-definites').text)), t = F.readTarget(hk, '∃x[cat(x) ∧ ∀y[cat(y) → y=x]] : ιx.cat(x)');
+  ok(t.term && !t.label && F.readTarget(hk, 'the cat: ιx.cat(x)').label === 'the cat', 'a presupposition is part of the meaning');
+  ok(F.meetsTarget(t.term, null) === 'target-error', 'a target that cannot be read never passes');
+}
+{ // the index a raised phrase carries
+  const pron = F.parseJSON(JSON.parse(library.find((w) => w.key === 'ch7.6-pron').text));
+  const idx = (tree, find) => { const r = F.parseTree(tree); let id = null; (function w(n) { if (n.label === 'DP' && JSON.stringify(n).indexOf('"' + find + '"') !== -1 && id === null) id = n.id; (n.children || []).forEach(w); })(r); return F.raiseIndex(pron, r, id); };
+  ok(idx('[.S [.DP [.D every ] [.NP dwarf ] ] [.VP [.V trusts ] [.DP themselves1 ] ] ]', 'every') === 1, 'a phrase over a pronoun binds it');
+  ok(idx('[.S [.DP he1 ] [.VP [.V fears ] [.DP [.D no ] [.NP creature ] ] ] ]', 'no') === 2, 'a phrase that crosses a pronoun leaves it free');
+  ok(idx('[.S [.DP [.D every ] [.NP [.NP dwarf ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP [.V trusts ] [.DP himself1 ] ] ] ] ] ] ] [.VP [.V fears ] [.DP [.D no ] [.NP creature ] ] ] ]', 'no') === 2, 'an index bound already is not used again');
+  ok(idx('[.S [.DP Frodo ] [.VP [.V fears ] [.DP [.D no ] [.NP creature ] ] ] ]', 'no') === 1, 'and otherwise the first index free');
+  ok(F.allSNodes(F.parseTree('[.IP necessarily [.S [.DP a ] b ] ]')).length === 2 && F.allSNodes(F.parseTree('[.t [.T a ] b ]')).length === 1, 'IP and t are clauses a phrase can raise to');
+}
+
+/* ---- E. files ------------------------------------------------------------- */
 ok(/not valid JSON/.test(A.openWorksheet('{"compose": 1,').error) && /set of worksheets/.test(A.openWorksheet('{"compose_bundle":1}').error) && /no lexicon and no exercises/.test(A.openWorksheet('{"a":1}').error)
   && /no exercises/.test(A.openWorksheet('A shopping list').error) && /empty/.test(A.openWorksheet(' ').error), 'a file that is no worksheet is refused with the reason');
 {
@@ -186,4 +254,4 @@ ok(/not valid JSON/.test(A.openWorksheet('{"compose": 1,').error) && /set of wor
 }
 
 if (fails.length) { console.error('✗ authoring suite: ' + fails.length + ' of ' + n + ' checks failed\n    - ' + fails.join('\n    - ')); process.exit(1); }
-console.log('✓ authoring suite OK — ' + n + ' checks (' + library.length + ' worksheets round-trip, ' + looked + ' library trees read, the messages and their repairs)');
+console.log('✓ authoring suite OK — ' + n + ' checks (' + library.length + ' worksheets round-trip, ' + looked + ' library trees read, ' + nTargets + ' targets against ' + nMeanings + ' meanings found, the messages and their repairs)');

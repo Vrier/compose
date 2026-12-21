@@ -374,7 +374,7 @@
         },
         "expected": {
           "type": "string",
-          "description": "Author convenience: intended root denotation, checked in the editor preview."
+          "description": "A meaning noted by the author, from before the editor could set targets; it plays no part in grading. The editor offers to make it a target."
         },
         "note": {
           "type": "string",

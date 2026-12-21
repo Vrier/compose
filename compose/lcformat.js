@@ -1185,6 +1185,44 @@
     return at > -1 ? { label: text.slice(0, at).trim(), formula: text.slice(at + 1).trim() } : { label: '', formula: text.trim() };
   }
 
+  // S111: a target as the grader reads it: { label, sublabel, formula, term, err }.
+  // A label ends at the first colon, but in the H&K notation a formula may hold
+  // one of its own (∃x[cat(x)] : ιx.cat(x), a presupposition and a value), so a
+  // left half that is a formula with a binder or ∂ in it is not a label.
+  function readTarget(set, str) {
+    const notation = set && set.notation, text = String(str || '').trim();
+    const read = (src) => parseIn(set, src);
+    let label = '', formula = text;
+    const sp = splitTarget(text, notation);
+    if (notation === 'aps') { label = sp.label; formula = sp.formula; }
+    else if (sp.label || text.indexOf(':') === 0) {
+      const binds = /[λ∀∃ι]\s*[A-Za-z]|\b[LAEI][a-z]['’ 0-9]*\s*[.[]/.test(sp.label) || sp.label.indexOf('∂') !== -1;
+      if (!(binds && read(sp.label).ok)) { label = sp.label; formula = sp.formula; }
+    }
+    const sub = label.match(/\((linear|inverse|bound|free|deictic|unbound)\)\s*$/i);
+    const r = formula ? read(formula) : { ok: false, error: 'the meaning is missing' };
+    return { label, sublabel: sub ? sub[1].toLowerCase() : '', formula, term: r.ok ? r.ast : null, err: r.ok ? null : r.error };
+  }
+  // Does a derived meaning meet a target? true, false, or 'target-error' when
+  // the target itself is of no use (it does not parse, or does not normalise).
+  function meetsTarget(term, target) {
+    if (!target) return 'target-error';               // never silently passed
+    try {
+      const nD = E.normalizeInfo(term), nT = E.normalizeInfo(target);
+      if (!nT.complete) return 'target-error';
+      if (!nD.complete) return false;
+      if (E.alphaEqualAC(nD.term, nT.term)) return true;
+      // αβη + AC: also accept η-variants, e.g. ∗(λx.hobbit(x))(x) ≡ ∗hobbit(x)
+      if (E.equivACη(term, target)) return true;
+      // Fallback: compare canonical string forms (handles prettification
+      // differences). LOAD-BEARING (W14, review 1.6): some equivalences are
+      // caught ONLY here, so grading correctness is coupled to printer output:
+      // any toStr/prettifyVars change can flip grades. The golden suite
+      // regresses this; retiring it requires extending equivACη first.
+      return E.toStr(E.prettifyVars(nD.term)) === E.toStr(E.prettifyVars(nT.term));
+    } catch (e) { return false; }
+  }
+
   /* ---- whole-file parser ------------------------------------------------ */
   // Dispatches on content: a leading "{" means the native COMPOSE JSON format;
   // anything else is parsed as the legacy Lambda-Calculator DSL.
@@ -1425,15 +1463,8 @@
             } catch (ex) { diag('error', ipath + '.tree', 'tree does not parse: ' + ex.message); }
           }
           tgts.forEach((ts, ti) => {
-            // mirror the grader's parseScopeTarget: formula is after the first
-            // colon; a trailing "(label)" lives in the label part, not the formula.
-            const str = String(ts);
-            const colon = str.indexOf(':');
-            // S86: every SL quantifier holds a colon, so in the aps notation the
-            // label ends at the first colon outside square brackets (splitTarget).
-            const formula = set.notation === 'aps' ? splitTarget(str, 'aps').formula : (colon > -1 ? str.slice(colon + 1) : str).trim();
-            const r = E.tryParse(formula, set.notation);
-            if (!r.ok) diag('error', ipath + '.targets[' + ti + ']', 'target does not parse — the grader could not check answers against it: ' + (r.error || ''));
+            const r = readTarget(set, ts);
+            if (!r.term) diag('error', ipath + '.targets[' + ti + ']', 'target does not parse — the grader could not check answers against it: ' + (r.err || ''));
           });
         }
         group.problems.push({ id: iid ? 'i-' + iid : group.id + 'p' + pi, kind: 'tree', tree: String(item.tree || '').trim(),
@@ -1671,7 +1702,8 @@
   // Clause-level labels a quantifier may raise to. Besides S/CP we include the
   // Chapter-12 functional projections (vP, AspP, PerfP, ModP, TenseP), so a
   // quantified subject/object can raise to the top of a tense/aspect tree.
-  const CLAUSE_LABELS = ['S', 'CP', 'vP', 'AspP', 'PerfP', 'ModP', 'TenseP'];
+  // S111: IP (C&C chapter 13) and t (the PTQ worksheets) are clauses too
+  const CLAUSE_LABELS = ['S', 'IP', 'TP', 't', 'CP', 'vP', 'AspP', 'PerfP', 'ModP', 'TenseP'];
   function allSNodes(root) {
     // All clause nodes (actual clause nodes, not LP binder nodes)
     const out = [];
@@ -1687,6 +1719,41 @@
     const anc = findNodeById(root, ancestorId);
     if (!anc || anc.id === nodeId) return false;
     return !!findNodeById(anc, nodeId);
+  }
+  // S111: the index a raised quantifier carries. Predicate Abstraction binds
+  // every variable of that index under the landing site, so it is the index of
+  // a pronoun the phrase c-commands where it stands (the bound reading: every
+  // dwarf trusts themselves₁), and otherwise one nothing in the tree uses. A
+  // phrase that crosses a pronoun leaves it free (He₁ fears no evil creature).
+  function raiseIndex(set, root, nodeId) {
+    const used = new Set(), pronouns = [], path = [];
+    let found = null;
+    (function walk(n, up, binders) {
+      const here = up.concat(n);
+      if (n.id === nodeId) found = here;
+      if (!n.children || !n.children.length) {
+        const w = n.word || '', bare = w.match(/^\d+$/), tr = traceOf(set, w);
+        if (bare) used.add(w);
+        else if (tr) used.add(String(tr.idx));
+        else if (set && set.lex[w] && set.lex[w].term) for (const v of E.freeVars(set.lex[w].term)) {
+          const m = v.match(/^x(\d+)$/);
+          if (m) { used.add(m[1]); if (binders.indexOf(m[1]) === -1) pronouns.push({ idx: m[1], at: here }); }
+        }
+        return;
+      }
+      const idx = n.children.find((c) => c.word && /^\d+$/.test(c.word));
+      const inner = idx ? binders.concat(idx.word) : binders;
+      n.children.forEach((c) => walk(c, here, inner));
+    })(root, path, []);
+    if (found) {
+      let k = found.length - 2;                       // the first branching node over the phrase
+      while (k >= 0 && found[k].children.length === 1) k--;
+      const p = k >= 0 && pronouns.find((q) => q.at.indexOf(found[k]) !== -1 && q.at.indexOf(found[k + 1]) === -1);
+      if (p) return parseInt(p.idx, 10);
+    }
+    let i = 1;
+    while (used.has(String(i))) i++;
+    return i;
   }
   function applyQR(root, dpId, targetSId, index) {
     const tree = JSON.parse(JSON.stringify(root));
@@ -1764,7 +1831,7 @@
   // Universal module footer (W13f): mirror of engine.js.
   const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, applicable, candidateRules, inferType, expandList, refreshVars, SHIFTERS, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, applyQR, derivationToLaTeX,
     // the aps idiom (S86)
-    candidateRulesFor, slLeaf, slCategory, SL_CAT_NAME, SL_RULES, raisableSL, landingSitesSL, applyQRSL, splitTarget,
+    candidateRulesFor, slLeaf, slCategory, SL_CAT_NAME, SL_RULES, raisableSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, raiseIndex,
     // Lambda Calculator files (S91)
     isLC, parseIn, printIn, traceOf, treeIndexOf: indexOf, isVacuous, indexTypes, leafMeaning, candidateFC,
     readType, typeAlphaEqual, conversionStep, LBD_MESSAGE, compositionReach,

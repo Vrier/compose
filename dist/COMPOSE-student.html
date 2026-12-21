@@ -3391,6 +3391,30 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
 .app.is-mobile .fe-footer-hint { display: none; }
 .app.is-mobile .fe-group-title, .app.is-mobile .fe-tree-input, .app.is-mobile .fe-lex-word, .app.is-mobile .fe-lex-den { font-size: 16px; }
 
+/* ---- S111: target meanings -------------------------------------------------- */
+.fe-means { min-width: 0; overflow-wrap: anywhere; }
+.fe-means-by { margin-left: 8px; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.fe-means-tag { flex: none; font-size: 12px; font-weight: 600; color: color-mix(in oklab, var(--good) 72%, var(--ink)); border: 1.5px solid color-mix(in oklab, var(--good) 45%, transparent); border-radius: 99px; padding: 0 9px; }
+.fe-means-more summary { font-size: 13px; color: var(--muted); cursor: pointer; padding: 2px 0; }
+.fe-means-more[open] { display: flex; flex-direction: column; gap: 5px; }
+.fe-targets { display: flex; flex-direction: column; gap: 5px; padding: 4px 0 2px; }
+.fe-targets-head { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; }
+.fe-targets-none { font-size: 13px; color: var(--muted); }
+.fe-target { display: flex; flex-direction: column; gap: 4px; }
+.fe-target-row { display: grid; grid-template-columns: minmax(0, 1fr) 18px 20px; align-items: center; gap: 5px 4px; }
+.fe-target-row .fe-exp-tick { grid-column: 2; }
+.fe-target-row .fe-del-btn { grid-column: 3; }
+.fe-target-row.named .fe-target-name { grid-column: 1 / 3; grid-row: 1; font-weight: 600; }
+.fe-target-row.named .fe-target-formula { grid-column: 1; grid-row: 2; }
+.fe-target-row.named .fe-exp-tick { grid-row: 2; }
+.fe-target-row.named .fe-del-btn { grid-row: 1; }
+.fe-target .fe-exp-input { font-size: 13px; width: 100%; }
+.fe-target-formula { field-sizing: content; resize: none; min-height: 29px; max-height: 8em; line-height: 1.45; font-family: 'IBM Plex Mono', monospace; }
+.fe-target + .fe-target { margin-top: 3px; }
+.fe-targets-mode { font: inherit; font-size: 12.5px; padding: 3px 6px; border: 1.5px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--ink); min-height: 26px; max-width: 100%; }
+.fe-means-ty { white-space: nowrap; }
+.app.is-mobile .fe-target .fe-exp-input { font-size: 16px; }
+
 
 /* ===========================================================================
    lingdown.css — typesetting for the lingdown engine. Themable via --ld-*
@@ -7373,6 +7397,44 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     return at > -1 ? { label: text.slice(0, at).trim(), formula: text.slice(at + 1).trim() } : { label: '', formula: text.trim() };
   }
 
+  // S111: a target as the grader reads it: { label, sublabel, formula, term, err }.
+  // A label ends at the first colon, but in the H&K notation a formula may hold
+  // one of its own (∃x[cat(x)] : ιx.cat(x), a presupposition and a value), so a
+  // left half that is a formula with a binder or ∂ in it is not a label.
+  function readTarget(set, str) {
+    const notation = set && set.notation, text = String(str || '').trim();
+    const read = (src) => parseIn(set, src);
+    let label = '', formula = text;
+    const sp = splitTarget(text, notation);
+    if (notation === 'aps') { label = sp.label; formula = sp.formula; }
+    else if (sp.label || text.indexOf(':') === 0) {
+      const binds = /[λ∀∃ι]\s*[A-Za-z]|\b[LAEI][a-z]['’ 0-9]*\s*[.[]/.test(sp.label) || sp.label.indexOf('∂') !== -1;
+      if (!(binds && read(sp.label).ok)) { label = sp.label; formula = sp.formula; }
+    }
+    const sub = label.match(/\((linear|inverse|bound|free|deictic|unbound)\)\s*$/i);
+    const r = formula ? read(formula) : { ok: false, error: 'the meaning is missing' };
+    return { label, sublabel: sub ? sub[1].toLowerCase() : '', formula, term: r.ok ? r.ast : null, err: r.ok ? null : r.error };
+  }
+  // Does a derived meaning meet a target? true, false, or 'target-error' when
+  // the target itself is of no use (it does not parse, or does not normalise).
+  function meetsTarget(term, target) {
+    if (!target) return 'target-error';               // never silently passed
+    try {
+      const nD = E.normalizeInfo(term), nT = E.normalizeInfo(target);
+      if (!nT.complete) return 'target-error';
+      if (!nD.complete) return false;
+      if (E.alphaEqualAC(nD.term, nT.term)) return true;
+      // αβη + AC: also accept η-variants, e.g. ∗(λx.hobbit(x))(x) ≡ ∗hobbit(x)
+      if (E.equivACη(term, target)) return true;
+      // Fallback: compare canonical string forms (handles prettification
+      // differences). LOAD-BEARING (W14, review 1.6): some equivalences are
+      // caught ONLY here, so grading correctness is coupled to printer output:
+      // any toStr/prettifyVars change can flip grades. The golden suite
+      // regresses this; retiring it requires extending equivACη first.
+      return E.toStr(E.prettifyVars(nD.term)) === E.toStr(E.prettifyVars(nT.term));
+    } catch (e) { return false; }
+  }
+
   /* ---- whole-file parser ------------------------------------------------ */
   // Dispatches on content: a leading "{" means the native COMPOSE JSON format;
   // anything else is parsed as the legacy Lambda-Calculator DSL.
@@ -7613,15 +7675,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
             } catch (ex) { diag('error', ipath + '.tree', 'tree does not parse: ' + ex.message); }
           }
           tgts.forEach((ts, ti) => {
-            // mirror the grader's parseScopeTarget: formula is after the first
-            // colon; a trailing "(label)" lives in the label part, not the formula.
-            const str = String(ts);
-            const colon = str.indexOf(':');
-            // S86: every SL quantifier holds a colon, so in the aps notation the
-            // label ends at the first colon outside square brackets (splitTarget).
-            const formula = set.notation === 'aps' ? splitTarget(str, 'aps').formula : (colon > -1 ? str.slice(colon + 1) : str).trim();
-            const r = E.tryParse(formula, set.notation);
-            if (!r.ok) diag('error', ipath + '.targets[' + ti + ']', 'target does not parse — the grader could not check answers against it: ' + (r.error || ''));
+            const r = readTarget(set, ts);
+            if (!r.term) diag('error', ipath + '.targets[' + ti + ']', 'target does not parse — the grader could not check answers against it: ' + (r.err || ''));
           });
         }
         group.problems.push({ id: iid ? 'i-' + iid : group.id + 'p' + pi, kind: 'tree', tree: String(item.tree || '').trim(),
@@ -7859,7 +7914,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   // Clause-level labels a quantifier may raise to. Besides S/CP we include the
   // Chapter-12 functional projections (vP, AspP, PerfP, ModP, TenseP), so a
   // quantified subject/object can raise to the top of a tense/aspect tree.
-  const CLAUSE_LABELS = ['S', 'CP', 'vP', 'AspP', 'PerfP', 'ModP', 'TenseP'];
+  // S111: IP (C&C chapter 13) and t (the PTQ worksheets) are clauses too
+  const CLAUSE_LABELS = ['S', 'IP', 'TP', 't', 'CP', 'vP', 'AspP', 'PerfP', 'ModP', 'TenseP'];
   function allSNodes(root) {
     // All clause nodes (actual clause nodes, not LP binder nodes)
     const out = [];
@@ -7875,6 +7931,41 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     const anc = findNodeById(root, ancestorId);
     if (!anc || anc.id === nodeId) return false;
     return !!findNodeById(anc, nodeId);
+  }
+  // S111: the index a raised quantifier carries. Predicate Abstraction binds
+  // every variable of that index under the landing site, so it is the index of
+  // a pronoun the phrase c-commands where it stands (the bound reading: every
+  // dwarf trusts themselves₁), and otherwise one nothing in the tree uses. A
+  // phrase that crosses a pronoun leaves it free (He₁ fears no evil creature).
+  function raiseIndex(set, root, nodeId) {
+    const used = new Set(), pronouns = [], path = [];
+    let found = null;
+    (function walk(n, up, binders) {
+      const here = up.concat(n);
+      if (n.id === nodeId) found = here;
+      if (!n.children || !n.children.length) {
+        const w = n.word || '', bare = w.match(/^\d+$/), tr = traceOf(set, w);
+        if (bare) used.add(w);
+        else if (tr) used.add(String(tr.idx));
+        else if (set && set.lex[w] && set.lex[w].term) for (const v of E.freeVars(set.lex[w].term)) {
+          const m = v.match(/^x(\d+)$/);
+          if (m) { used.add(m[1]); if (binders.indexOf(m[1]) === -1) pronouns.push({ idx: m[1], at: here }); }
+        }
+        return;
+      }
+      const idx = n.children.find((c) => c.word && /^\d+$/.test(c.word));
+      const inner = idx ? binders.concat(idx.word) : binders;
+      n.children.forEach((c) => walk(c, here, inner));
+    })(root, path, []);
+    if (found) {
+      let k = found.length - 2;                       // the first branching node over the phrase
+      while (k >= 0 && found[k].children.length === 1) k--;
+      const p = k >= 0 && pronouns.find((q) => q.at.indexOf(found[k]) !== -1 && q.at.indexOf(found[k + 1]) === -1);
+      if (p) return parseInt(p.idx, 10);
+    }
+    let i = 1;
+    while (used.has(String(i))) i++;
+    return i;
   }
   function applyQR(root, dpId, targetSId, index) {
     const tree = JSON.parse(JSON.stringify(root));
@@ -7952,7 +8043,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   // Universal module footer (W13f): mirror of engine.js.
   const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, applicable, candidateRules, inferType, expandList, refreshVars, SHIFTERS, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, applyQR, derivationToLaTeX,
     // the aps idiom (S86)
-    candidateRulesFor, slLeaf, slCategory, SL_CAT_NAME, SL_RULES, raisableSL, landingSitesSL, applyQRSL, splitTarget,
+    candidateRulesFor, slLeaf, slCategory, SL_CAT_NAME, SL_RULES, raisableSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, raiseIndex,
     // Lambda Calculator files (S91)
     isLC, parseIn, printIn, traceOf, treeIndexOf: indexOf, isVacuous, indexTypes, leafMeaning, candidateFC,
     readType, typeAlphaEqual, conversionStep, LBD_MESSAGE, compositionReach,
@@ -8409,6 +8500,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   const clean = (o) => { const out = {}; for (const k of Object.keys(o)) if (o[k] !== undefined) out[k] = o[k]; return out; };
   const alike = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const without = (o, keys) => { const out = {}; for (const k of Object.keys(o || {})) if (keys.indexOf(k) === -1) out[k] = o[k]; return out; };
+  const isLeaf = (n) => !n.children || !n.children.length;
   const text = (s) => String(s === undefined || s === null ? '' : s).trim();
 
   // W13c: stable ids, generated at creation time so that live edits never
@@ -8557,9 +8649,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       section: text((it.reading && it.reading.section) || it.section) || undefined,
     });
   }
+  // a row with no meaning in it yet, or only a name, is not a target
+  const written = (ts) => (ts || []).filter((x) => x && (x.indexOf(':') === -1 ? x.trim() : !/^[^:]*:\s*$/.test(x)));
   const itemFields = (t) => clean({
     id: t.id, instructions: text(t.instructions), tree: text(t.tree), expected: text(t.expected), note: text(t.note),
-    targets: (t.targets || []).filter(Boolean).length ? t.targets.filter(Boolean) : undefined, hints: lines(t.hints).length ? lines(t.hints) : undefined,
+    targets: written(t.targets).length ? written(t.targets) : undefined, hints: lines(t.hints).length ? lines(t.hints) : undefined,
     targetsMode: t.targetsMode === 'any' ? 'any' : undefined, composes: t.composes === false ? false : undefined, section: text(t.section) || undefined,
   });
   // `at` is the place in the exercise of a derivation the file gave no id.
@@ -8755,6 +8849,166 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
 
   const hasContent = (state) => !!(text(state.title) || state.lex.some((l) => text(l.word) || text(l.den)) || state.groups.some((g) => text(g.title) || text(g.instructions) || g.trees.some((t) => text(t.tree) || text(t.instructions))) || state.reading && text(state.reading.markdown));
 
+  /* ---- what a tree can mean ----------------------------------------------- */
+  // S111: every meaning the worksheet's rules give a tree, as a student could
+  // derive them: raising any quantifier to any clause (F.applyQR, with the
+  // index the app gives it) and shifting any node up to twice, where those are
+  // switched on. F.solveTree finds the one meaning that needs neither. Lists
+  // are kept short (KEEP meanings a node, TREES raised trees); when a limit or
+  // `budget` (ms) cuts the search, `complete` is false and a missing target
+  // proves nothing.
+  const KEEP = 14, TREES = 60, RAISES = 3;
+  const PRONOUN = /^(?:he|him|his|she|her|hers|it|its|they|them|their)(\d+)$/i;
+  const isGQ = (t) => E.isFun(t) && t.to === 't' && E.isFun(t.from) && t.from.to === 't';
+  const isIndex = (n) => !!n.word && /^\d+$/.test(n.word);
+  function addMeaning(list, m) {
+    const ty = E.typeToStr(m.type), str = E.toStr(m.term);
+    const i = list.findIndex((x) => x.ty === ty && (x.str === str || E.equivACη(x.term, m.term)));
+    if (i !== -1) { if (m.shifts.length < list[i].shifts.length) list[i] = Object.assign(m, { ty, str }); return null; }
+    const added = Object.assign(m, { ty, str });
+    list.push(added);
+    return added;
+  }
+  function nodeMeanings(root, set, allow, state) {
+    const ops = Sh.filter((s) => allow.shift && allow.shift[s.key]);
+    const short = (list) => { list.sort((a, b) => a.shifts.length - b.shifts.length); if (list.length > KEEP) state.complete = false; return list.slice(0, KEEP); };
+    function shifted(list) {
+      let front = list.slice();
+      for (let d = 0; d < 2 && ops.length; d++) {
+        const next = [];
+        for (const m of front) for (const op of F.applicableShifts(m.type)) {
+          if (ops.indexOf(op) === -1) continue;
+          try { const r = F.applyShift(op, m.term, m.type), a = addMeaning(list, { term: r.term, type: r.type, shifts: m.shifts.concat(op.key) }); if (a) next.push(a); } catch (e) { /* no such shift here */ }
+        }
+        front = next;
+      }
+      return short(list);
+    }
+    return (function visit(n) {
+      if (isLeaf(n)) { const m = n.word ? F.leafMeaning(set, n, {}) : null; return m && m.term && m.type ? shifted([Object.assign({ shifts: [] }, { term: m.term, type: m.type, ty: E.typeToStr(m.type), str: E.toStr(m.term) })]) : []; }
+      const idx = n.children.find(isIndex), kids = n.children.filter((c) => !isIndex(c)), out = [];
+      if (Date.now() > state.until) { state.complete = false; return []; }
+      if (idx && kids.length === 1) {
+        if (allow.pa === false) return [];
+        for (const m of visit(kids[0])) addMeaning(out, { term: E.normalize(E.Lam('x' + idx.word, m.term)), type: { from: 'e', to: m.type }, shifts: m.shifts });
+        return shifted(out);
+      }
+      const lists = kids.map(visit);
+      if (!lists.length || lists.length > 2 || lists.some((l) => !l.length)) return [];
+      const combine = (ms) => { for (const r of F.candidateRules(ms)) if (r.ok && allow[r.key] !== false) addMeaning(out, { term: r.result.term, type: r.result.type, shifts: ms.reduce((a, m) => a.concat(m.shifts), []) }); };
+      if (lists.length === 1) lists[0].forEach((m) => combine([m]));
+      else for (const a of lists[0]) for (const b of lists[1]) if (a.shifts.length + b.shifts.length <= 4) combine([a, b]);
+      return shifted(short(out));
+    })(root);
+  }
+  function pronounIn(n) {
+    if (n.word) { const m = n.word.match(PRONOUN); if (m) return m[1]; }
+    for (const c of n.children || []) { const r = pronounIn(c); if (r) return r; }
+    return null;
+  }
+  // → { list: [{ term, type, raised: n, shifts: [keys] }], complete }, the
+  // simplest derivation of each meaning first.
+  function meaningsOf(src, set, allow, opts) {
+    const o = opts || {}, state = { complete: true, until: Date.now() + (o.budget || 1e9) }, list = [];
+    if (!text(src) || !set) return { list, complete: false };
+    const root = F.parseTree(text(src));
+    if (set.idiom === 'aps') {          // the structures are given: nothing raises
+      const m = F.solveTree(root, set)[root.id];
+      return { list: m ? [{ term: m.term, type: m.type, raised: 0, shifts: [] }] : [], complete: true };
+    }
+    // a name may raise to bind a pronoun, where the exercise asks for more than one reading
+    const bind = (o.targets || []).filter(Boolean).length > 1 ? pronounIn(root) : null;
+    const queue = [{ tree: root, raised: 0 }], seen = {};
+    const shape = (t) => JSON.stringify(t, (k, v) => (k === 'id' ? undefined : v));
+    let done = 0;
+    while (queue.length) {
+      if (done >= TREES || Date.now() > state.until) { state.complete = false; break; }
+      const { tree, raised } = queue.shift();
+      done++;
+      for (const m of nodeMeanings(tree, set, allow, state)) if (!list.some((x) => x.ty === m.ty && (x.str === m.str || E.equivACη(x.term, m.term)))) list.push(Object.assign(m, { raised }));
+      if (!allow.qr) continue;
+      const sol = F.solveTree(tree, set), sites = F.allSNodes(tree), next = [];
+      (function walk(n, parent) {
+        const ty = sol[n.id] && sol[n.id].type, landed = parent && parent.children.some((c) => String(c.id).indexOf('qrlp') === 0);
+        if (parent && ty && !landed && parent.children.length > 1) {
+          const gq = isGQ(ty), name = ty === 'e' && n.label === 'DP' && bind && !pronounIn(n) && !F.findNodeById(tree, 'qrlp-' + bind);
+          if (gq || name) for (const s of sites) if (F.isDominatedBy(tree, s.id, n.id)) {
+            next.push(F.applyQR(tree, n.id, s.id, name ? parseInt(bind, 10) : F.raiseIndex(set, tree, n.id)));
+          }
+        }
+        (n.children || []).forEach((c) => walk(c, n));
+      })(tree, null);
+      for (const t of next) { const k = shape(t); if (seen[k]) continue; seen[k] = true; if (raised < RAISES) queue.push({ tree: t, raised: raised + 1 }); else state.complete = false; }
+    }
+    const cost = (m) => m.raised + m.shifts.length;
+    // a sentence is wanted where there is one, and otherwise the plainest result
+    const truth = list.filter((m) => m.type === 't'), least = Math.min.apply(null, list.map(cost));
+    const out = (truth.length ? truth : list.filter((m) => cost(m) === least)).sort((a, b) => cost(a) - cost(b));
+    // The type shifts of a noun phrase give a tree many meanings nobody is
+    // after: they are `far` when a plainer derivation is there.
+    const np = (m) => m.shifts.filter((k) => NP_SHIFTS.indexOf(k) !== -1).length;
+    out.forEach((m) => { m.far = np(m) > np(out[0]); });
+    return { list: out, complete: state.complete };
+  }
+  const NP_SHIFTS = Sh.filter((s) => s.group === 'NP type-shifting').map((s) => s.key);
+  // As it is written into a file: in the worksheet's notation, readable back.
+  const printMeaning = (set, term) => E.toStr(term, 0, set.notation);
+
+  // A name for one scope reading of the tree, in the library's form: "every >
+  // some (linear)". The quantified phrases are put in the order their nouns
+  // come up in the formula; '' when that does not tell them apart.
+  function scopeName(src, set, term) {
+    const root = F.parseTree(text(src)), sol = F.solveTree(root, set), found = [];
+    const names = (t, out) => { if (t && typeof t === 'object') { if (t.t === 'sym') out.push(t.name); Object.keys(t).forEach((k) => names(t[k], out)); } return out; };
+    (function walk(n) {
+      if (sol[n.id] && isGQ(sol[n.id].type)) {
+        const w = yieldOf(n)[0], consts = names(sol[n.id].term, []).filter((x) => !/^[xyzuvPQXY]\d*′*$/.test(x));
+        found.push({ word: String(w).replace(/[-_].*$/, '').toLowerCase(), consts });
+        return;
+      }
+      (n.children || []).forEach(walk);
+    })(root);
+    if (found.length < 2 || found.length > 3) return '';
+    const order = names(E.normalize(term), []);
+    const at = found.map((q) => Math.min.apply(null, q.consts.map((c) => order.indexOf(c)).filter((i) => i !== -1).concat(1e9)));
+    if (new Set(at).size !== at.length || at.indexOf(1e9) !== -1) return '';
+    const ranked = found.map((q, i) => ({ word: q.word, at: at[i], i })).sort((a, b) => a.at - b.at);
+    // a tree given with a phrase already raised: its order is not the sentence's
+    const given = (function any(n) {
+      const kids = n.children || [];
+      return kids.some((c) => sol[c.id] && isGQ(sol[c.id].type)) && kids.some((c) => (c.children || []).some(isIndex)) || kids.some(any);
+    })(root);
+    const linear = !given && ranked.every((q, i) => q.i === i), inverse = !given && ranked.every((q, i) => q.i === ranked.length - 1 - i);
+    return ranked.map((q) => q.word).join(' > ') + (linear ? ' (linear)' : inverse ? ' (inverse)' : '');
+  }
+  const writeTarget = (label, formula) => (text(label) ? text(label).replace(/:/g, '') + ': ' : '') + text(formula);
+
+  // Each target against the meanings found: { label, formula, term, met: index
+  // in `found.list` or -1, issue }, the issue in the form of diagnoseTree's.
+  function checkTargets(targets, set, found, mode) {
+    const list = targets || [], out = [], read = list.map((t) => F.readTarget(set, t)), many = read.filter((r) => r.formula).length > 1;
+    read.forEach((r, i) => {
+      const row = { label: r.label, formula: r.formula, term: r.term, met: -1, issue: null };
+      out.push(row);
+      if (!r.formula) return;
+      if (!r.term) { row.issue = { kind: 'unread', level: 'error', msg: 'This meaning cannot be read: ' + String(r.err || '').replace(/\.$/, '') + '.' }; return; }
+      const twin = read.findIndex((o, k) => k < i && o.term && F.meetsTarget(o.term, r.term) === true);
+      if (twin !== -1) { row.issue = { kind: 'twice', level: 'warn', msg: 'This is the meaning of target ' + (twin + 1) + ' again.' }; return; }
+      if (found && found.list.length) {
+        row.met = found.list.findIndex((m) => F.meetsTarget(m.term, r.term) === true);
+        if (row.met === -1) {
+          let ty = null; try { ty = E.typeToStr(F.inferType(r.term, set.typeEnv)); } catch (e) { /* no type to compare */ }
+          const own = E.typeToStr(found.list[0].type);
+          row.issue = !found.complete ? { kind: 'unsure', level: 'info', msg: 'The tree has too many derivations to go through them all here. Test shows whether one of them reaches this meaning.' }
+            : { kind: 'unreached', level: 'error', msg: 'No derivation this worksheet allows reaches this meaning.' + (ty && ty !== own ? ' It has type ' + code(ty) + ', and the tree has type ' + code(own) + '.' : '') };
+          return;
+        }
+      }
+      if (many && mode !== 'any' && !text(r.label)) row.issue = { kind: 'unnamed', level: 'warn', msg: 'Name this reading. Without a name, students see the formula in the list of readings.' };
+    });
+    return out;
+  }
+
   /* ---- what is wrong ------------------------------------------------------ */
   // Messages are sentences in which `…` marks notation, to be set in the mono
   // face. Each of its `fixes` is { label, src } with a repaired tree, or an
@@ -8798,7 +9052,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     return { kind: 'after', msg: 'The brackets close before the end, so ' + code(cut) + ' is left out of the tree. A closing bracket comes too early.' };
   }
 
-  const isLeaf = (n) => !n.children || !n.children.length;
   const yieldOf = (n) => (isLeaf(n) ? (n.word ? [n.word] : []) : n.children.reduce((a, c) => a.concat(yieldOf(c)), []));
   // a node as the author would point at it: its words, or its label when they are many
   function nodeName(n) {
@@ -9045,7 +9298,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   window.ComposeAuthoring = {
     STD_E_CONSTS, defaultVars, normType, typeValid, genId, emptyTree, emptyGroup, emptyState, allOps, SL_COMP_KEYS,
     openWorksheet, writeWorksheet, generateJSON, worksheetSet, placeIn, allowedOn, opsOf, idiomOf, hasBuiltInRules, hasContent, signature,
-    checkBrackets, diagnoseTree, diagnoseRow, nearestWord, replaceWord,
+    meaningsOf, printMeaning, scopeName, writeTarget, checkTargets, checkBrackets, diagnoseTree, diagnoseRow, nearestWord, replaceWord,
   };
 })();
 
@@ -10706,7 +10959,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const m = getMeaning(node) || solution[node.id];
     const bindIdx = freePronounIndexIn(root);
     if (m && m.type === "e" && bindIdx != null) return parseInt(bindIdx, 10);
-    return (root.__qrIndex || 0) + 1;
+    return window.LCFormat.raiseIndex(set, root, node.id);
   };
   const potentialDropZones = React.useMemo(() => {
     if (!allow.qr) return [];
@@ -11334,50 +11587,12 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const rootMeaning = getMeaning(root);
   const rootDone = rootMeaning && (isLCSet || E.typeToStr(rootMeaning.type) === "t");
   const allNodesDone = layout.nodes.every(({ node }) => getMeaning(node) || indexOfChild(node) !== null || isVacuousLeaf(node) || isMarkerLeaf(node));
-  function labelIsFormula(labelPart) {
-    if (!labelPart) return false;
-    const binder = /[λ∀∃ι]\s*[A-Za-z]|\b[LAEI][a-z]['’ 0-9]*\s*[.[]/;
-    if (!binder.test(labelPart) && labelPart.indexOf("\u2202") === -1) return false;
-    return parseHere(labelPart).ok;
-  }
   function parseScopeTarget(str) {
-    if (!str) return { label: "", sublabel: "", term: null };
-    let labelPart, formula;
-    if (isIdiom) {
-      const sp = window.LCFormat.splitTarget(str, set.notation);
-      labelPart = sp.label;
-      formula = sp.formula;
-    } else {
-      const colon = str.indexOf(":");
-      const split = colon > -1 && !labelIsFormula(str.slice(0, colon).trim());
-      labelPart = split ? str.slice(0, colon).trim() : "";
-      formula = split ? str.slice(colon + 1).trim() : str.trim();
-    }
-    const subMatch = labelPart.match(/\((linear|inverse|bound|free|deictic|unbound)\)\s*$/i);
-    const sublabel = subMatch ? subMatch[1].toLowerCase() : "";
-    const label = labelPart.replace(/\s*\([^)]*\)\s*$/, "").trim();
-    const r = parseHere(formula);
-    return { label, sublabel, formula, term: r.ok ? r.ast : null };
+    const t = window.LCFormat.readTarget(set, str);
+    return { ...t, label: t.label.replace(/\s*\([^)]*\)\s*$/, "").trim() };
   }
   function matchesTarget(meaning, targetStr) {
-    if (!meaning) return false;
-    const { term } = parseScopeTarget(targetStr);
-    if (!term) return "target-error";
-    try {
-      const nD = E.normalizeInfo(meaning.term);
-      const nT = E.normalizeInfo(term);
-      if (!nT.complete) return "target-error";
-      if (!nD.complete) return false;
-      const normD = nD.term;
-      const normT = nT.term;
-      if (E.alphaEqualAC(normD, normT)) return true;
-      if (E.equivAC\u03B7(meaning.term, term)) return true;
-      const sD = E.toStr(E.prettifyVars(normD));
-      const sT = E.toStr(E.prettifyVars(normT));
-      return sD === sT;
-    } catch {
-      return false;
-    }
+    return meaning ? window.LCFormat.meetsTarget(meaning.term, parseScopeTarget(targetStr).term) : false;
   }
   const [scopeFb, setScopeFb] = useState(null);
   const [latexCopied, setLatexCopied] = useState(false);
@@ -13124,20 +13339,40 @@ function DerivationRow({ item, id, set, allow, lex, sections, onChange, onFix, o
   }, [item.tree, item.composes, targets, set, allow]);
   const has = !!item.tree.trim(), marked = item.composes === false;
   const means = !!(look && look.ok && !marked && !look.stops);
+  const lone = means ? { term: look.term, type: look.type, shifts: [], raised: 0 } : null;
   const notation = set ? set.notation : void 0;
-  let expCheck = null;
-  const expRaw = (item.expected || "").trim();
-  if (expRaw && look && look.ok) {
-    const pr = E.tryParse(expRaw, notation);
+  const nTargets = (item.targets || []).length > 1;
+  const found = React.useMemo(() => {
+    if (!set || !look || marked || !has || look.issues.some((x) => x.level === "error") || look.stops) return null;
     try {
-      expCheck = !pr.ok ? "bad" : E.equivAC\u03B7(pr.ast, look.term) ? "match" : "diff";
+      const r = Authoring.meaningsOf(item.tree, set, allow, { targets: nTargets ? ["x", "y"] : [], budget: 120 });
+      const near = r.list.filter((m) => !m.far).map((m) => ({ ...m, name: "" })), far = r.list.filter((m) => m.far);
+      if (near.length > 1) near.forEach((m) => {
+        m.name = Authoring.scopeName(item.tree, set, m.term);
+      });
+      near.sort((a, b) => /linear/.test(b.name) - /linear/.test(a.name));
+      return { list: near.concat(far), near: near.length, complete: r.complete };
     } catch (e) {
-      expCheck = "bad";
+      return null;
     }
+  }, [look, nTargets]);
+  const checks = React.useMemo(() => set && !marked ? Authoring.checkTargets(JSON.parse(targets), set, found, item.targetsMode) : [], [targets, found, item.targetsMode, set, marked]);
+  const outOfReach = checks.length === 1 && !!checks[0].issue && checks[0].issue.kind === "unreached";
+  function useMeanings(ms) {
+    const keep = checks.map((c, i) => ({ ...c, src: item.targets[i] })).filter((c) => c.formula && !outOfReach);
+    const rows = keep.map((c) => ({ label: c.label, formula: c.formula, src: c.src, m: found.list[c.met] })).concat(ms.map((m) => ({ label: "", formula: Authoring.printMeaning(set, m.term), m })));
+    onChange({ targets: rows.map((r) => {
+      const label = r.label || rows.length > 1 && r.m && r.m.name || "";
+      return r.src && label === r.label ? r.src : Authoring.writeTarget(label, r.formula);
+    }) });
   }
   const hints = (item.hints || []).filter(Boolean).length;
   const none = !has && (item.instructions || "").trim();
-  const issues = none ? [{ kind: "notree", level: "info", msg: "No tree yet. The worksheet leaves this derivation out until it has one." }] : look && look.issues || [];
+  const shown = found && found.list.length ? found.list : lone ? [lone] : [];
+  const nearN = found && found.list.length ? found.near : shown.length;
+  const targeted = (i) => checks.some((c) => c.met === i);
+  const meaningRow = (m, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "fe-tree-ok" }, /* @__PURE__ */ React.createElement("span", { className: "fe-msg-ico", title: "A meaning the tree can have under this worksheet's rules" }, "\u2713"), /* @__PURE__ */ React.createElement("span", { className: "fe-means" }, /* @__PURE__ */ React.createElement(Notation, { ast: m.term, mode: notation }), " ", /* @__PURE__ */ React.createElement("span", { className: "fe-means-ty" }, ": ", /* @__PURE__ */ React.createElement(TypeBadge, { type: m.type })), (m.raised > 0 || m.shifts.length > 0) && /* @__PURE__ */ React.createElement("span", { className: "fe-means-by" }, m.raised > 0 && m.shifts.length > 0 ? "by raising and a type shift" : m.raised > 0 ? "by raising" : "by a type shift")), found && (targeted(i) ? /* @__PURE__ */ React.createElement("span", { className: "fe-means-tag" }, "target") : /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: () => useMeanings([m]) }, outOfReach ? "Use this instead" : checks.some((c) => c.formula) ? "Use this too" : "Use this meaning")));
+  const issues = none ? [{ kind: "notree", level: "info", msg: "No tree yet. The worksheet leaves this derivation out until it has one." }] : (look && look.issues || []).filter((x) => !(x.kind === "byhand" && shown.length));
   return /* @__PURE__ */ React.createElement("div", { className: "fe-tree-item" }, /* @__PURE__ */ React.createElement("div", { className: "fe-tree-row" }, /* @__PURE__ */ React.createElement(
     "input",
     {
@@ -13154,21 +13389,22 @@ function DerivationRow({ item, id, set, allow, lex, sections, onChange, onFix, o
       value: item.tree,
       rows: 2,
       "aria-label": "Tree",
-      "aria-describedby": issues.length || means ? id + "-msg" : void 0,
+      "aria-describedby": issues.length || shown.length ? id + "-msg" : void 0,
       placeholder: "[.S [.DP Frodo ] [.VP runs ] ]",
       onChange: (e) => onChange({ tree: e.target.value }),
       spellCheck: false
     }
-  ), (issues.length > 0 || means) && /* @__PURE__ */ React.createElement("div", { className: "fe-msgs", id: id + "-msg" }, means && /* @__PURE__ */ React.createElement("div", { className: "fe-tree-ok" }, /* @__PURE__ */ React.createElement("span", { className: "fe-msg-ico", title: "The tree composes to this meaning" }, "\u2713"), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement(Notation, { ast: look.term, mode: notation }), " : ", /* @__PURE__ */ React.createElement(TypeBadge, { type: look.type }))), issues.map((x, n) => /* @__PURE__ */ React.createElement(FeIssue, { key: x.kind + n, issue: x, onFix }))), /* @__PURE__ */ React.createElement("div", { className: "fe-tree-meta" }, /* @__PURE__ */ React.createElement("div", { className: "fe-exp-field" }, /* @__PURE__ */ React.createElement("span", { className: "fe-exp-label" }, "Expected"), /* @__PURE__ */ React.createElement(
+  ), (issues.length > 0 || shown.length > 0) && /* @__PURE__ */ React.createElement("div", { className: "fe-msgs", id: id + "-msg" }, shown.slice(0, nearN).map(meaningRow), nearN > 1 && !shown.slice(0, nearN).some((m, i) => targeted(i)) && /* @__PURE__ */ React.createElement("div", { className: "fe-msg info" }, /* @__PURE__ */ React.createElement("span", { className: "fe-msg-fixes" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: () => useMeanings(shown.slice(0, nearN)) }, nearN === 2 ? "Use both readings" : "Use all " + nearN))), shown.length > nearN && /* @__PURE__ */ React.createElement("details", { className: "fe-means-more" }, /* @__PURE__ */ React.createElement("summary", null, shown.length - nearN, " more by type-shifting a noun phrase"), shown.slice(nearN).map((m, i) => meaningRow(m, nearN + i))), issues.map((x, n) => /* @__PURE__ */ React.createElement(FeIssue, { key: x.kind + n, issue: x, onFix }))), /* @__PURE__ */ React.createElement("div", { className: "fe-tree-meta" }, !marked && /* @__PURE__ */ React.createElement(TargetRows, { id, targets: item.targets || [], checks, mode: item.targetsMode, set, onChange }), (item.expected || "").trim() && // the check an author could write before targets could be edited
+  /* @__PURE__ */ React.createElement("div", { className: "fe-exp-field" }, /* @__PURE__ */ React.createElement("span", { className: "fe-exp-label" }, "Expected"), /* @__PURE__ */ React.createElement(
     "input",
     {
       className: "fe-exp-input mono",
-      value: item.expected || "",
-      placeholder: "intended root denotation (optional)",
+      value: item.expected,
+      "aria-label": "Expected meaning",
       onChange: (e) => onChange({ expected: e.target.value }),
       spellCheck: false
     }
-  ), expCheck === "match" && /* @__PURE__ */ React.createElement("span", { className: "fe-exp-tick", title: "Matches the auto-derived meaning" }, "\u2713"), expCheck === "diff" && /* @__PURE__ */ React.createElement("span", { className: "fe-exp-diff", title: "Differs from the auto-derived meaning" }, "\u2260"), expCheck === "bad" && /* @__PURE__ */ React.createElement("span", { className: "fe-type-err", title: "Could not parse this expression" }, "\u2715")), /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: () => onChange({ targets: (item.targets || []).concat(item.expected.trim()), expected: "" }) }, "Make it a target")), /* @__PURE__ */ React.createElement(
     "input",
     {
       className: "fe-note-input",
@@ -13187,12 +13423,7 @@ function DerivationRow({ item, id, set, allow, lex, sections, onChange, onFix, o
       value: (item.hints || []).join("\n"),
       onChange: (e) => onChange({ hints: e.target.value.split("\n") })
     }
-  )), (item.targets || []).filter(Boolean).map((t, ti) => {
-    const str = String(t), c = str.indexOf(":");
-    const formula = notation === "aps" ? F.splitTarget(str, "aps").formula : (c > -1 ? str.slice(c + 1) : str).trim();
-    return E.tryParse(formula, notation).ok ? null : /* @__PURE__ */ React.createElement(FeIssue, { key: "tgt" + ti, onFix: () => {
-    }, issue: { level: "error", msg: "Target " + (ti + 1) + " cannot be read, so no answer can be checked against it: `" + str + "`" } });
-  }), sections && sections.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "fe-sec-field" }, /* @__PURE__ */ React.createElement("span", { className: "lab" }, icoL("file-text", 13), "\xA7"), /* @__PURE__ */ React.createElement(
+  )), sections && sections.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "fe-sec-field" }, /* @__PURE__ */ React.createElement("span", { className: "lab" }, icoL("file-text", 13), "\xA7"), /* @__PURE__ */ React.createElement(
     "select",
     {
       className: "fe-sec-sel",
@@ -13204,6 +13435,57 @@ function DerivationRow({ item, id, set, allow, lex, sections, onChange, onFix, o
     /* @__PURE__ */ React.createElement("option", { value: "" }, "\u2014 none \u2014"),
     sections.map((s) => /* @__PURE__ */ React.createElement("option", { key: s.key, value: s.key }, s.key, " \xB7 ", s.title.replace(/^\s*§?\s*[0-9.]+\s*/, "").slice(0, 22)))
   ))));
+}
+function TargetRows({ id, targets, checks, mode, set, onChange }) {
+  const many = targets.length > 1;
+  const upd = (i, str) => onChange({ targets: targets.map((t, k) => k === i ? str : t) });
+  return /* @__PURE__ */ React.createElement("div", { className: "fe-targets", role: "group", "aria-label": many ? "Readings to derive" : "Target meaning" }, /* @__PURE__ */ React.createElement("div", { className: "fe-targets-head" }, /* @__PURE__ */ React.createElement("span", { className: "fe-exp-label" }, many ? "Readings" : "Target"), !targets.length && /* @__PURE__ */ React.createElement("span", { className: "fe-targets-none" }, "None, so any finished derivation counts as solved."), many && /* @__PURE__ */ React.createElement(
+    "select",
+    {
+      className: "fe-targets-mode",
+      value: mode === "any" ? "any" : "all",
+      "aria-label": "Which readings the student derives",
+      onChange: (e) => onChange({ targetsMode: e.target.value === "any" ? "any" : void 0 })
+    },
+    /* @__PURE__ */ React.createElement("option", { value: "all" }, "the student derives each one"),
+    /* @__PURE__ */ React.createElement("option", { value: "any" }, "any one of them is enough")
+  ), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: () => onChange({ targets: targets.concat("") }) }, targets.length ? "+ Add a reading" : "+ Write a target")), targets.map((t, i) => /* @__PURE__ */ React.createElement(TargetRow, { key: i, id: id + "-t" + i, src: t, many, check: checks[i], set, n: i + 1, onChange: (s) => upd(i, s), onDelete: () => onChange({ targets: targets.filter((_, k) => k !== i) }) })));
+}
+function TargetRow({ id, src, many, check, set, n, onChange, onDelete }) {
+  const split = () => {
+    const r = F.readTarget(set, src);
+    return { label: r.label, formula: r.formula };
+  };
+  const [draft, setDraft] = useState(split);
+  const typed = Authoring.writeTarget(draft.label, draft.formula);
+  const live = typed === src || typed === Authoring.writeTarget(split().label, split().formula) ? draft : split();
+  const put = (p) => {
+    const d = { ...live, ...p };
+    setDraft(d);
+    onChange(Authoring.writeTarget(d.label, d.formula));
+  };
+  const issue = check && check.issue, named = many || !!live.label;
+  return /* @__PURE__ */ React.createElement("div", { className: "fe-target" }, /* @__PURE__ */ React.createElement("div", { className: "fe-target-row" + (named ? " named" : "") }, named && /* @__PURE__ */ React.createElement("input", { className: "fe-exp-input fe-target-name", value: live.label, placeholder: "name, as in every > some", "aria-label": "Name of reading " + n, spellCheck: false, onChange: (e) => put({ label: e.target.value }) }), /* @__PURE__ */ React.createElement(
+    "textarea",
+    {
+      className: "fe-exp-input fe-target-formula mono",
+      rows: 1,
+      value: live.formula,
+      placeholder: "the meaning to derive",
+      "aria-label": (many ? "Meaning of reading " : "Target meaning ") + n,
+      "aria-describedby": issue ? id : void 0,
+      spellCheck: false,
+      onKeyDown: (e) => {
+        if (e.key === "Enter") e.preventDefault();
+      },
+      onChange: (e) => put({ formula: e.target.value.replace(/\s*\n\s*/g, " ") }),
+      onBlur: () => {
+        const u = E.asciiToUnicode(live.formula);
+        if (u !== live.formula && E.tryParse(live.formula, set && set.notation).ok) put({ formula: u });
+      }
+    }
+  ), check && check.met !== -1 && /* @__PURE__ */ React.createElement("span", { className: "fe-exp-tick", title: "A derivation this worksheet allows reaches this meaning" }, "\u2713"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-del-btn", onClick: onDelete, "aria-label": "Remove target " + n, title: "Remove" }, "\xD7")), issue && /* @__PURE__ */ React.createElement(FeIssue, { issue, id, onFix: () => {
+  } }));
 }
 function ExercisesPanel({ groups, setGroups, trialSet, allow, lex, onTest, onFix, sections }) {
   function addGroup() {

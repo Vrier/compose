@@ -176,7 +176,8 @@ if (SCENE === 'student') {
   console.log('  captured editor-lexicon');
   await setVal('.fe-group-title', 0, 'A. Intransitives');
   await setVal('textarea[placeholder^="[.S"]', 0, '[.S [.DP Frodo ] [.VP runs ] ]');
-  await setVal('.fe-exp-input', 0, 'run(f)');
+  await sleep(300);
+  await clickText('.fe-tree-ok button', 'Use this meaning');
   await sleep(700);
   await scrollToSel('.fe-group-title');
   await shot('editor-derivation');

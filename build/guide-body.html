@@ -227,11 +227,11 @@ key under the student’s field.</p>
 <h3>Derivations</h3>
 <p>Right column: exercises. A derivation is a labelled-bracket tree, as in
 <code>[.S [.DP Frodo ] [.VP runs ] ]</code>, whose leaves are lexicon words.
-Optional fields per derivation: a display sentence, an <b>expected</b> root
-denotation, a teacher-only note, and hints (one per line, revealed in order).
-The tree is checked as you type, under the rules ticked on the left. When it
-composes, the line under it shows the meaning and type of the whole tree, and
-the expected field shows ✓ if the two match, ≠ if they differ. Otherwise the
+Optional fields per derivation: a display sentence, one or more
+<b>targets</b>, a teacher-only note, and hints (one per line, revealed in
+order). The tree is checked as you type, under the rules ticked on the left.
+When it composes, the lines under it show each meaning a student can derive for
+the whole tree under those rules, raising and type shifts included. Otherwise a
 line says what stands in the way, with a button that repairs it where there is
 one repair to make:</p>
 <table class="files-table">
@@ -242,8 +242,20 @@ one repair to make:</p>
 <tr><td>The entry for <code>sees</code> cannot be read.</td><td>Go to the entry</td></tr>
 <tr><td>This tree needs Predicate Modification, which is switched off for this worksheet.</td><td>Switch it on</td></tr>
 <tr><td>Composition stops at <code>VP</code>: <code>likes</code> has type ⟨e,⟨e,t⟩⟩ and <code>every hobbit</code> has type ⟨⟨e,t⟩,t⟩.</td><td></td></tr>
-<tr><td>The tree composes once a quantifier is raised.</td><td>None is needed: the student raises it, and the meaning is not worked out in advance</td></tr>
 </table>
+<p>A <b>target</b> is the meaning the student has to reach. Without one, any
+finished derivation counts as solved. <b>Use this meaning</b>, beside a meaning
+the tree can have, makes it the target; <b>+ Write a target</b> takes one you
+type. For a sentence with two scopes, <b>Use both readings</b> adds the two as
+targets with their names, such as <i>every &gt; some (linear)</i> and
+<i>some &gt; every (inverse)</i>, and the student derives each in turn. The menu
+over the readings can ask for any one of them. Give every reading a name: the
+student sees the names as a list, and a reading without one shows its formula.
+A target is compared with an answer up to the names of bound variables, β- and
+η-conversion and the order of conjuncts and disjuncts, so it can be written in
+any of those forms. ✓ marks a target that a derivation reaches. A target that
+none reaches, because of a slip in the formula, the tree, or the rules left
+switched on, is reported under it.</p>
 <p><b>▶ Test</b> opens the worksheet at that derivation as a student gets it,
 with its rules, its hints and targets, the entries left for students to write,
 and an empty tree each time. The other exercises are listed beside it.
@@ -264,8 +276,8 @@ fills the tree only up to the X. The Coppock &amp; Champollion worksheets for
 chapter 6 have such groups, from the book's own cases: Function Application,
 group F, and Quantifiers, group E.</p>
 
-<figure class="guide-fig"><img src="/guide/editor-derivation.jpg" alt="An exercise with a tested tree and validated expected denotation" loading="lazy" />
-<figcaption>A tested derivation: the engine computed <code>run(f) : t</code> for the tree, matching the expected denotation (✓).</figcaption></figure>
+<figure class="guide-fig"><img src="/guide/editor-derivation.jpg" alt="An exercise with a checked tree and its target meaning" loading="lazy" />
+<figcaption>A checked derivation: the tree means <code>run(f) : t</code>, and that meaning is its target (✓).</figcaption></figure>
 
 <h3>Notes</h3>
 <p>The <b>Reading editor</b> row under For instructors opens a two-pane editor: source on

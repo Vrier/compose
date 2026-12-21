@@ -23,6 +23,7 @@
   const clean = (o) => { const out = {}; for (const k of Object.keys(o)) if (o[k] !== undefined) out[k] = o[k]; return out; };
   const alike = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const without = (o, keys) => { const out = {}; for (const k of Object.keys(o || {})) if (keys.indexOf(k) === -1) out[k] = o[k]; return out; };
+  const isLeaf = (n) => !n.children || !n.children.length;
   const text = (s) => String(s === undefined || s === null ? '' : s).trim();
 
   // W13c: stable ids, generated at creation time so that live edits never
@@ -171,9 +172,11 @@
       section: text((it.reading && it.reading.section) || it.section) || undefined,
     });
   }
+  // a row with no meaning in it yet, or only a name, is not a target
+  const written = (ts) => (ts || []).filter((x) => x && (x.indexOf(':') === -1 ? x.trim() : !/^[^:]*:\s*$/.test(x)));
   const itemFields = (t) => clean({
     id: t.id, instructions: text(t.instructions), tree: text(t.tree), expected: text(t.expected), note: text(t.note),
-    targets: (t.targets || []).filter(Boolean).length ? t.targets.filter(Boolean) : undefined, hints: lines(t.hints).length ? lines(t.hints) : undefined,
+    targets: written(t.targets).length ? written(t.targets) : undefined, hints: lines(t.hints).length ? lines(t.hints) : undefined,
     targetsMode: t.targetsMode === 'any' ? 'any' : undefined, composes: t.composes === false ? false : undefined, section: text(t.section) || undefined,
   });
   // `at` is the place in the exercise of a derivation the file gave no id.
@@ -369,6 +372,166 @@
 
   const hasContent = (state) => !!(text(state.title) || state.lex.some((l) => text(l.word) || text(l.den)) || state.groups.some((g) => text(g.title) || text(g.instructions) || g.trees.some((t) => text(t.tree) || text(t.instructions))) || state.reading && text(state.reading.markdown));
 
+  /* ---- what a tree can mean ----------------------------------------------- */
+  // S111: every meaning the worksheet's rules give a tree, as a student could
+  // derive them: raising any quantifier to any clause (F.applyQR, with the
+  // index the app gives it) and shifting any node up to twice, where those are
+  // switched on. F.solveTree finds the one meaning that needs neither. Lists
+  // are kept short (KEEP meanings a node, TREES raised trees); when a limit or
+  // `budget` (ms) cuts the search, `complete` is false and a missing target
+  // proves nothing.
+  const KEEP = 14, TREES = 60, RAISES = 3;
+  const PRONOUN = /^(?:he|him|his|she|her|hers|it|its|they|them|their)(\d+)$/i;
+  const isGQ = (t) => E.isFun(t) && t.to === 't' && E.isFun(t.from) && t.from.to === 't';
+  const isIndex = (n) => !!n.word && /^\d+$/.test(n.word);
+  function addMeaning(list, m) {
+    const ty = E.typeToStr(m.type), str = E.toStr(m.term);
+    const i = list.findIndex((x) => x.ty === ty && (x.str === str || E.equivACη(x.term, m.term)));
+    if (i !== -1) { if (m.shifts.length < list[i].shifts.length) list[i] = Object.assign(m, { ty, str }); return null; }
+    const added = Object.assign(m, { ty, str });
+    list.push(added);
+    return added;
+  }
+  function nodeMeanings(root, set, allow, state) {
+    const ops = Sh.filter((s) => allow.shift && allow.shift[s.key]);
+    const short = (list) => { list.sort((a, b) => a.shifts.length - b.shifts.length); if (list.length > KEEP) state.complete = false; return list.slice(0, KEEP); };
+    function shifted(list) {
+      let front = list.slice();
+      for (let d = 0; d < 2 && ops.length; d++) {
+        const next = [];
+        for (const m of front) for (const op of F.applicableShifts(m.type)) {
+          if (ops.indexOf(op) === -1) continue;
+          try { const r = F.applyShift(op, m.term, m.type), a = addMeaning(list, { term: r.term, type: r.type, shifts: m.shifts.concat(op.key) }); if (a) next.push(a); } catch (e) { /* no such shift here */ }
+        }
+        front = next;
+      }
+      return short(list);
+    }
+    return (function visit(n) {
+      if (isLeaf(n)) { const m = n.word ? F.leafMeaning(set, n, {}) : null; return m && m.term && m.type ? shifted([Object.assign({ shifts: [] }, { term: m.term, type: m.type, ty: E.typeToStr(m.type), str: E.toStr(m.term) })]) : []; }
+      const idx = n.children.find(isIndex), kids = n.children.filter((c) => !isIndex(c)), out = [];
+      if (Date.now() > state.until) { state.complete = false; return []; }
+      if (idx && kids.length === 1) {
+        if (allow.pa === false) return [];
+        for (const m of visit(kids[0])) addMeaning(out, { term: E.normalize(E.Lam('x' + idx.word, m.term)), type: { from: 'e', to: m.type }, shifts: m.shifts });
+        return shifted(out);
+      }
+      const lists = kids.map(visit);
+      if (!lists.length || lists.length > 2 || lists.some((l) => !l.length)) return [];
+      const combine = (ms) => { for (const r of F.candidateRules(ms)) if (r.ok && allow[r.key] !== false) addMeaning(out, { term: r.result.term, type: r.result.type, shifts: ms.reduce((a, m) => a.concat(m.shifts), []) }); };
+      if (lists.length === 1) lists[0].forEach((m) => combine([m]));
+      else for (const a of lists[0]) for (const b of lists[1]) if (a.shifts.length + b.shifts.length <= 4) combine([a, b]);
+      return shifted(short(out));
+    })(root);
+  }
+  function pronounIn(n) {
+    if (n.word) { const m = n.word.match(PRONOUN); if (m) return m[1]; }
+    for (const c of n.children || []) { const r = pronounIn(c); if (r) return r; }
+    return null;
+  }
+  // → { list: [{ term, type, raised: n, shifts: [keys] }], complete }, the
+  // simplest derivation of each meaning first.
+  function meaningsOf(src, set, allow, opts) {
+    const o = opts || {}, state = { complete: true, until: Date.now() + (o.budget || 1e9) }, list = [];
+    if (!text(src) || !set) return { list, complete: false };
+    const root = F.parseTree(text(src));
+    if (set.idiom === 'aps') {          // the structures are given: nothing raises
+      const m = F.solveTree(root, set)[root.id];
+      return { list: m ? [{ term: m.term, type: m.type, raised: 0, shifts: [] }] : [], complete: true };
+    }
+    // a name may raise to bind a pronoun, where the exercise asks for more than one reading
+    const bind = (o.targets || []).filter(Boolean).length > 1 ? pronounIn(root) : null;
+    const queue = [{ tree: root, raised: 0 }], seen = {};
+    const shape = (t) => JSON.stringify(t, (k, v) => (k === 'id' ? undefined : v));
+    let done = 0;
+    while (queue.length) {
+      if (done >= TREES || Date.now() > state.until) { state.complete = false; break; }
+      const { tree, raised } = queue.shift();
+      done++;
+      for (const m of nodeMeanings(tree, set, allow, state)) if (!list.some((x) => x.ty === m.ty && (x.str === m.str || E.equivACη(x.term, m.term)))) list.push(Object.assign(m, { raised }));
+      if (!allow.qr) continue;
+      const sol = F.solveTree(tree, set), sites = F.allSNodes(tree), next = [];
+      (function walk(n, parent) {
+        const ty = sol[n.id] && sol[n.id].type, landed = parent && parent.children.some((c) => String(c.id).indexOf('qrlp') === 0);
+        if (parent && ty && !landed && parent.children.length > 1) {
+          const gq = isGQ(ty), name = ty === 'e' && n.label === 'DP' && bind && !pronounIn(n) && !F.findNodeById(tree, 'qrlp-' + bind);
+          if (gq || name) for (const s of sites) if (F.isDominatedBy(tree, s.id, n.id)) {
+            next.push(F.applyQR(tree, n.id, s.id, name ? parseInt(bind, 10) : F.raiseIndex(set, tree, n.id)));
+          }
+        }
+        (n.children || []).forEach((c) => walk(c, n));
+      })(tree, null);
+      for (const t of next) { const k = shape(t); if (seen[k]) continue; seen[k] = true; if (raised < RAISES) queue.push({ tree: t, raised: raised + 1 }); else state.complete = false; }
+    }
+    const cost = (m) => m.raised + m.shifts.length;
+    // a sentence is wanted where there is one, and otherwise the plainest result
+    const truth = list.filter((m) => m.type === 't'), least = Math.min.apply(null, list.map(cost));
+    const out = (truth.length ? truth : list.filter((m) => cost(m) === least)).sort((a, b) => cost(a) - cost(b));
+    // The type shifts of a noun phrase give a tree many meanings nobody is
+    // after: they are `far` when a plainer derivation is there.
+    const np = (m) => m.shifts.filter((k) => NP_SHIFTS.indexOf(k) !== -1).length;
+    out.forEach((m) => { m.far = np(m) > np(out[0]); });
+    return { list: out, complete: state.complete };
+  }
+  const NP_SHIFTS = Sh.filter((s) => s.group === 'NP type-shifting').map((s) => s.key);
+  // As it is written into a file: in the worksheet's notation, readable back.
+  const printMeaning = (set, term) => E.toStr(term, 0, set.notation);
+
+  // A name for one scope reading of the tree, in the library's form: "every >
+  // some (linear)". The quantified phrases are put in the order their nouns
+  // come up in the formula; '' when that does not tell them apart.
+  function scopeName(src, set, term) {
+    const root = F.parseTree(text(src)), sol = F.solveTree(root, set), found = [];
+    const names = (t, out) => { if (t && typeof t === 'object') { if (t.t === 'sym') out.push(t.name); Object.keys(t).forEach((k) => names(t[k], out)); } return out; };
+    (function walk(n) {
+      if (sol[n.id] && isGQ(sol[n.id].type)) {
+        const w = yieldOf(n)[0], consts = names(sol[n.id].term, []).filter((x) => !/^[xyzuvPQXY]\d*′*$/.test(x));
+        found.push({ word: String(w).replace(/[-_].*$/, '').toLowerCase(), consts });
+        return;
+      }
+      (n.children || []).forEach(walk);
+    })(root);
+    if (found.length < 2 || found.length > 3) return '';
+    const order = names(E.normalize(term), []);
+    const at = found.map((q) => Math.min.apply(null, q.consts.map((c) => order.indexOf(c)).filter((i) => i !== -1).concat(1e9)));
+    if (new Set(at).size !== at.length || at.indexOf(1e9) !== -1) return '';
+    const ranked = found.map((q, i) => ({ word: q.word, at: at[i], i })).sort((a, b) => a.at - b.at);
+    // a tree given with a phrase already raised: its order is not the sentence's
+    const given = (function any(n) {
+      const kids = n.children || [];
+      return kids.some((c) => sol[c.id] && isGQ(sol[c.id].type)) && kids.some((c) => (c.children || []).some(isIndex)) || kids.some(any);
+    })(root);
+    const linear = !given && ranked.every((q, i) => q.i === i), inverse = !given && ranked.every((q, i) => q.i === ranked.length - 1 - i);
+    return ranked.map((q) => q.word).join(' > ') + (linear ? ' (linear)' : inverse ? ' (inverse)' : '');
+  }
+  const writeTarget = (label, formula) => (text(label) ? text(label).replace(/:/g, '') + ': ' : '') + text(formula);
+
+  // Each target against the meanings found: { label, formula, term, met: index
+  // in `found.list` or -1, issue }, the issue in the form of diagnoseTree's.
+  function checkTargets(targets, set, found, mode) {
+    const list = targets || [], out = [], read = list.map((t) => F.readTarget(set, t)), many = read.filter((r) => r.formula).length > 1;
+    read.forEach((r, i) => {
+      const row = { label: r.label, formula: r.formula, term: r.term, met: -1, issue: null };
+      out.push(row);
+      if (!r.formula) return;
+      if (!r.term) { row.issue = { kind: 'unread', level: 'error', msg: 'This meaning cannot be read: ' + String(r.err || '').replace(/\.$/, '') + '.' }; return; }
+      const twin = read.findIndex((o, k) => k < i && o.term && F.meetsTarget(o.term, r.term) === true);
+      if (twin !== -1) { row.issue = { kind: 'twice', level: 'warn', msg: 'This is the meaning of target ' + (twin + 1) + ' again.' }; return; }
+      if (found && found.list.length) {
+        row.met = found.list.findIndex((m) => F.meetsTarget(m.term, r.term) === true);
+        if (row.met === -1) {
+          let ty = null; try { ty = E.typeToStr(F.inferType(r.term, set.typeEnv)); } catch (e) { /* no type to compare */ }
+          const own = E.typeToStr(found.list[0].type);
+          row.issue = !found.complete ? { kind: 'unsure', level: 'info', msg: 'The tree has too many derivations to go through them all here. Test shows whether one of them reaches this meaning.' }
+            : { kind: 'unreached', level: 'error', msg: 'No derivation this worksheet allows reaches this meaning.' + (ty && ty !== own ? ' It has type ' + code(ty) + ', and the tree has type ' + code(own) + '.' : '') };
+          return;
+        }
+      }
+      if (many && mode !== 'any' && !text(r.label)) row.issue = { kind: 'unnamed', level: 'warn', msg: 'Name this reading. Without a name, students see the formula in the list of readings.' };
+    });
+    return out;
+  }
+
   /* ---- what is wrong ------------------------------------------------------ */
   // Messages are sentences in which `…` marks notation, to be set in the mono
   // face. Each of its `fixes` is { label, src } with a repaired tree, or an
@@ -412,7 +575,6 @@
     return { kind: 'after', msg: 'The brackets close before the end, so ' + code(cut) + ' is left out of the tree. A closing bracket comes too early.' };
   }
 
-  const isLeaf = (n) => !n.children || !n.children.length;
   const yieldOf = (n) => (isLeaf(n) ? (n.word ? [n.word] : []) : n.children.reduce((a, c) => a.concat(yieldOf(c)), []));
   // a node as the author would point at it: its words, or its label when they are many
   function nodeName(n) {
@@ -659,6 +821,6 @@
   window.ComposeAuthoring = {
     STD_E_CONSTS, defaultVars, normType, typeValid, genId, emptyTree, emptyGroup, emptyState, allOps, SL_COMP_KEYS,
     openWorksheet, writeWorksheet, generateJSON, worksheetSet, placeIn, allowedOn, opsOf, idiomOf, hasBuiltInRules, hasContent, signature,
-    checkBrackets, diagnoseTree, diagnoseRow, nearestWord, replaceWord,
+    meaningsOf, printMeaning, scopeName, writeTarget, checkTargets, checkBrackets, diagnoseTree, diagnoseRow, nearestWord, replaceWord,
   };
 })();
