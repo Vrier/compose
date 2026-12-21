@@ -2554,7 +2554,9 @@ function App() {
     const paperKeys = composePapersKeySet();
     const cols = [];
     const loose = LIB.filter((l) => !l.user && !l.classSlug && !l.ownSlug && !paperKeys.has(l.key) && !CH.some((ch) => inCh(l, ch)));
-    if (loose.length) cols.push({ id: '__loose', label: (ASSIGNMENT && ASSIGNMENT.title) || 'Other worksheets', items: loose });
+    // S108 (§13 P4): the demo on its own is named for what it is
+    const onlyDemo = loose.length && loose.every((l) => /^sample-getting-started/.test(l.key || ''));
+    if (loose.length) cols.push({ id: '__loose', label: (ASSIGNMENT && ASSIGNMENT.title) || (onlyDemo ? 'Getting started' : 'Other worksheets'), items: loose });
     CH.forEach((ch) => {
       const items = LIB.filter((l) => !l.user && !paperKeys.has(l.key) && inCh(l, ch));
       if (items.length) cols.push({ id: ch.prefix, label: ch.title, items, family: ch.family || null });

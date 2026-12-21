@@ -322,7 +322,9 @@ if (SCENE === 'first') {
   await new Promise((r) => setTimeout(r, 700));
   await rec(4);
   // clean sheet, then author: title, two lexicon rows (live type-checking)
-  await act(() => center(null, `() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Clear')`), 'clear');
+  await act(() => center(null, `() => document.querySelector('.fe-file-btn')`), 'File menu');
+  await new Promise((r) => setTimeout(r, 300));
+  await act(() => center(null, `() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Clear the editor')`), 'clear');
   await rec(3);
   await typeInto(() => center(null, `() => document.querySelector('.fe-title-input')`), 'title', 'Week 1 — first derivations');
   await typeInto(() => center(null, `() => [...document.querySelectorAll('.fe-lex-word')].find(i => !i.value)`), 'lex word 1', 'Frodo');

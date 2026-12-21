@@ -291,7 +291,7 @@ button, input, select, textarea { font-family: inherit; font-weight: inherit; }
 /* ---- syntax tree ------------------------------------------------------- */
 .tree-wrap { position: relative; }
 .tree-svg { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
-.tree-svg line { stroke: var(--line); stroke-width: 1.75; }
+.tree-svg line, .tree-svg path { stroke: var(--line); stroke-width: 1.75; fill: none; }
 .tree-node {
   position: absolute; transform: translate(-50%, 0); z-index: 1;
   display: flex; flex-direction: column; align-items: center; gap: 5px;
@@ -3209,3 +3209,64 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
 .tree-wrap .node-span-label { font-size: 12px; max-width: 150px; color: var(--muted); }
 .tree-wrap .node-type-badge { font-size: 12px; }
 .tree-wrap .node-rule-tag { font-size: 10.5px; }
+
+/* =========================================================================
+   S108 — raising by drag. While a phrase is dragged, every clause it can land
+   on is ringed in dashes with a dotted slot at its upper left. Over one of
+   them the tree opens as the raise would leave it: the nodes glide to their
+   places, the phrase sits in a dotted slot, and the new clause and λ nodes
+   and their branches are dashed. Dropping away from every site raises
+   nothing.
+   ========================================================================= */
+.tree-wrap.qr-dragging .tree-node { transition: left .24s ease, top .24s ease, opacity .35s; }
+.tree-wrap.qr-dragging .tree-svg path { transition: d .24s ease; }
+.tree-wrap .node-box.qr-cand { outline: 2px dashed oklch(0.55 0.15 255); outline-offset: 4px; }
+.tree-wrap .qr-cand-slot {
+  position: absolute; right: calc(100% + 6px); bottom: calc(100% - 4px);
+  min-width: 40px; padding: 4px 8px; box-sizing: border-box;
+  border: 2px dotted oklch(0.55 0.15 255); border-radius: 8px;
+  pointer-events: none; text-align: center; white-space: nowrap;
+  color: oklch(0.45 0.13 255); font-size: 12px; font-style: italic; line-height: 1.2;
+  background: color-mix(in oklab, oklch(0.55 0.15 255) 8%, var(--panel));
+}
+.tree-wrap .node-box.qr-slot {
+  border: 2px dotted oklch(0.55 0.15 255) !important;
+  background: color-mix(in oklab, oklch(0.55 0.15 255) 12%, var(--panel)) !important;
+}
+.tree-wrap .node-box.qr-new { border-style: dashed !important; border-color: oklch(0.55 0.15 255) !important; background: var(--panel) !important; }
+.tree-wrap .node-box.qr-new, .tree-wrap .node-box.qr-slot { animation: qr-open .24s ease; }
+.tree-svg path.qr-new-edge { stroke: oklch(0.55 0.15 255); stroke-dasharray: 5 5; }
+@keyframes qr-open { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .tree-wrap.qr-dragging .tree-node, .tree-wrap.qr-dragging .tree-svg path { transition: none; }
+  .tree-wrap .node-box.qr-new, .tree-wrap .node-box.qr-slot { animation: none; }
+}
+
+/* =========================================================================
+   S108 (§13 P5) — an 11px floor for small text that carries information:
+   counts, notes, scores, crumbs, kickers, the rule abbreviations, the
+   version and the phone's tab labels. The selectors repeat the ones that set
+   the smaller sizes, so they win by coming later. Carets and other glyphs
+   keep their sizes.
+   ========================================================================= */
+.mb-tab-label, .sb-coll-count, .colx-group-count, .sb-kicker, .sb-row-note,
+.sb-version, .colx-kicker, .colx-score, .ph-crumb, .pg-stat-label, .mb-kicker,
+.tb-crumb, .page-crumb, .pg-kicker, .si-tiers-kicker, .sb-kbd, .mb-ws-kicker,
+.sb-resume-kicker, .mb-resume-kicker, .rsv-abbr, .rsv-section-head,
+.node-span-label { font-size: 11px; }
+.rule-card .rc-abbr, .mb-ref-tab .rp-count, .rp-tab .rp-count { font-size: 11px; }
+.stage.focus-mode .rule-chooser .rule-card .rc-abbr { font-size: 17px; }
+.stage.focus-mode .rule-chooser .rule-card.rejected .rc-abbr { font-size: 14px; }
+.tree-wrap .node-span-label { font-size: 12px; }
+.ft-tree .node-box .node-span-label { font-size: 11.5px; }
+.ft-focus .node-box .node-span-label { font-size: 12px; }
+
+/* S108 (§13 P7) — the worksheet editor's File menu (Import, .json, Clear) */
+.fe-file-wrap { position: relative; display: inline-flex; }
+.fe-file-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; min-width: 220px; padding: 6px; background: var(--panel); border: var(--bw) solid var(--line); border-radius: 12px; box-shadow: var(--shadow-lg, 0 10px 30px rgba(0,0,0,.14)); display: flex; flex-direction: column; }
+.fe-file-item { display: flex; align-items: center; gap: 0; width: 100%; text-align: left; padding: 9px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+.fe-file-item:hover, .fe-file-item:focus-visible { background: var(--panel-2); outline: none; }
+.fe-file-item.danger { color: var(--bad); }
+.fe-file-sep { height: 1px; background: var(--line); margin: 4px 6px; }
+.fe-file-btn.on { background: var(--panel-2); }
+.fe-page-status { white-space: nowrap; }

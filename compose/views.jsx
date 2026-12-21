@@ -346,12 +346,59 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     return potentialDropZones.filter(n => n.id !== qrDrag.nodeId && !(D.isDominatedBy ? D.isDominatedBy(root, qrDrag.nodeId, n.id) : false));
   }, [qrDrag, potentialDropZones, root, allow.qr]);
 
+  // S108: while a phrase is dragged over a landing site, the tree is drawn as
+  // the raise would leave it: the phrase in a dotted slot at the site, the new
+  // clause and λ nodes dashed, the trace in its old place, and no meanings on
+  // the nodes the raise reopens. Nodes keep their ids, so they glide there.
+  const qrFind = (n, id) => { if (!n) return null; if (n.id === id) return n; for (const c of n.children || []) { const f = qrFind(c, id); if (f) return f; } return null; };
+  // The same preview serves the keyboard route: the site under the pointer or
+  // with focus in the dock's list of landing sites (qrPick.hover).
+  const qrAim = qrDrag ? { nodeId: qrDrag.nodeId, target: qrDrag.dropTarget, bindIdx: qrDrag.bindIdx }
+    : qrPick ? { nodeId: qrPick.nodeId, target: qrPick.hover || null, bindIdx: qrPick.bindIdx } : null;
+  const qrSiteIds = qrDrag ? dropZones.map((z) => z.id) : qrPick ? qrPick.sites.map((x) => x.id) : [];
+  const qrMovedLabel = (() => { if (!qrAim) return ''; const n = qrFind(root, qrAim.nodeId); return (n && (n.label || n.word)) || (qrDrag && qrDrag.label) || 'DP'; })();
+  const qrPreview = React.useMemo(() => {
+    if (!qrAim || !qrAim.target) return null;
+    try {
+      const idx = qrAim.bindIdx != null ? qrAim.bindIdx : (root.__qrIndex || 0) + 1;
+      const t = D.applyQR(root, qrAim.nodeId, qrAim.target, idx);
+      const hide = new Set();
+      (function walk(n, anc) {
+        if (n.id === 'qrt-' + idx) anc.forEach((a) => hide.add(a));
+        (n.children || []).forEach((c) => walk(c, anc.concat(n.id)));
+      })(t, []);
+      return { root: t, idx, hide, fresh: new Set(['qrs-' + idx, 'qrlp-' + idx, 'qridx-' + idx]), moved: qrAim.nodeId };
+    } catch (e) { return null; }
+  }, [qrAim && qrAim.nodeId, qrAim && qrAim.target, root]);
+  const drawLayout = React.useMemo(() => (qrPreview ? layoutTree(qrPreview.root, density, nodeWidthOf) : layout), [qrPreview, layout, density, nodeWidthOf]);
   function startQRDrag(e, node) {
     e.preventDefault(); e.stopPropagation();
     const m = getMeaning(node);
     const bind = qrIndexFor(node);
-    setQrDrag({ nodeId: node.id, label: node.word || node.label || '•', x: e.clientX, y: e.clientY, dropTarget: null, meaning: m, bindIdx: bind });
+    setQrDrag({ nodeId: node.id, label: node.word || node.label || '•', x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, moved: false, dropTarget: null, meaning: m, bindIdx: bind });
+    // S108: the stage keeps the pointer for the whole drag, so a drag can run
+    // past its edge (which scrolls it) and end anywhere; and when no landing
+    // site is in view, the nearest one is brought in.
+    const canvas = canvasRef.current;
+    if (canvas) { try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* old browser */ } }
+    const sites = potentialDropZones.filter((n) => n.id !== node.id && !(D.isDominatedBy ? D.isDominatedBy(root, node.id, n.id) : false));
+    if (canvas && sites.length) {
+      const cr = canvas.getBoundingClientRect();
+      const boxOf = (id) => { const el = canvas.querySelector('.tree-wrap [data-nodeid="' + id + '"]'); return el ? el.getBoundingClientRect() : null; };
+      const seen = sites.some((z) => { const r = boxOf(z.id); return r && r.top >= cr.top && r.bottom <= cr.bottom && r.left >= cr.left && r.right <= cr.right; });
+      if (!seen) {
+        const from = layout.nodes.find((n) => n.node.id === node.id);
+        const near = sites.map((z) => layout.nodes.find((n) => n.node.id === z.id)).filter(Boolean)
+          .sort((a, b) => Math.hypot(a.px - from.px, a.py - from.py) - Math.hypot(b.px - from.px, b.py - from.py))[0];
+        if (near) requestAnimationFrame(() => revealNodes([near.node.id]));
+      }
+    }
   }
+  // S108: the sites are found where they are drawn. Over a site the tree
+  // opens a slot there (qrPreview), which moves the nodes, so the site held
+  // stays until another is clearly nearer, and a drop away from every site
+  // raises nothing.
+  const QR_REACH = 150, QR_HOLD = 40;
   function onQRPointerMove(e) {
     if (!qrDrag) return;
     const canvas = canvasRef.current; if (!canvas) return;
@@ -359,14 +406,20 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const wr = wrap ? wrap.getBoundingClientRect() : canvas.getBoundingClientRect();
     const cx = (e.clientX - wr.left) / zoom;
     const cy = (e.clientY - wr.top) / zoom;
+    const cur = qrDrag.dropTarget;
+    const at = (id) => {
+      const want = qrPreview && id === cur ? 'qrs-' + qrPreview.idx : id;
+      const ln = drawLayout.nodes.find((n) => n.node.id === want);
+      return ln ? Math.hypot(cx - ln.px, cy - (ln.py + 20)) : Infinity;
+    };
     let best = null, bestDist = Infinity;
     for (const dz of dropZones) {
-      const ln = layout.nodes.find(n => n.node.id === dz.id);
-      if (!ln) continue;
-      const d = Math.hypot(cx - ln.px, cy - ln.py);
+      const d = at(dz.id);
       if (d < bestDist) { bestDist = d; best = dz.id; }
     }
-    setQrDrag(prev => ({...prev, x: e.clientX, y: e.clientY, dropTarget: best || null }));
+    if (cur && best !== cur && at(cur) < bestDist + QR_HOLD) { best = cur; bestDist = at(cur); }
+    if (bestDist > QR_REACH) best = null;
+    setQrDrag(prev => ({...prev, x: e.clientX, y: e.clientY, moved: prev.moved || Math.hypot(e.clientX - prev.x0, e.clientY - prev.y0) > 6, dropTarget: best || null }));
     // Auto-scroll canvas when dragging near top or bottom edge
     if (canvas) {
       const rect = canvas.getBoundingClientRect();
@@ -377,6 +430,14 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   }
   function onQRPointerUp() {
     if (!qrDrag) return;
+    // a press on the handle without a drag opens the list of landing sites
+    // (the stage holds the pointer, so the handle gets no click of its own)
+    if (!qrDrag.moved) {
+      const n = qrFind(root, qrDrag.nodeId);
+      setQrDrag(null);
+      if (n) startQRPick(n);
+      return;
+    }
     if (qrDrag.dropTarget) {
       try {
         const qrIdx = qrDrag.bindIdx != null ? qrDrag.bindIdx : (root.__qrIndex || 0) + 1;
@@ -1651,7 +1712,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         onPointerDown={onCanvasPointerDown}
         onPointerMove={qrDrag ? onQRPointerMove : undefined}
         onPointerUp={qrDrag ? onQRPointerUp : undefined}
-        onPointerLeave={qrDrag ? onQRPointerUp : undefined}>
+        onPointerCancel={qrDrag ? () => setQrDrag(null) : undefined}>
 
         {/* drag ghost */}
         {qrDrag && <div className="qr-ghost" style={{ left: qrDrag.x, top: qrDrag.y }}>
@@ -1661,7 +1722,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         {(() => {
           const SHIFT_STEP_H = 82; // px per shift step (meaning + type + arrow)
           const nodeExtraY = {};
-          layout.nodes.forEach(({ node }) => {
+          drawLayout.nodes.forEach(({ node }) => {
             const m = getMeaning(node);
             const leaf = !node.children || node.children.length === 0;
             if (m && m.shifted && m.shiftChain && !leaf) {
@@ -1669,33 +1730,39 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             }
           });
           const nodeById = {};
-          layout.nodes.forEach(n => nodeById[n.node.id] = n);
+          drawLayout.nodes.forEach(n => nodeById[n.node.id] = n);
           const adjPy = (id, base) => base + (nodeExtraY[id] || 0);
           const extraHTotal = Object.values(nodeExtraY).reduce((a, b) => Math.max(a, b), 0);
 
           return (
-        <div className="tree-zoom" style={{ width: layout.width * zoom, height: (layout.height + extraHTotal) * zoom }}>
+        <div className="tree-zoom" style={{ width: drawLayout.width * zoom, height: (drawLayout.height + extraHTotal) * zoom }}>
         <span id="tree-keys-hint" className="sr-only">Arrow keys move between nodes. N goes to the next node ready to compose, Shift and N to the previous one. Enter or Space composes a ready node.</span>
-        <div className={'tree-wrap' + (allow.highlightReady !== false ? ' hl-ready' : '')} role="group" aria-label={'Derivation tree' + (problem && problem.sentence ? ' for: ' + problem.sentence : '')} aria-describedby="tree-keys-hint" ref={wrapRef} style={{ width: layout.width, height: layout.height + extraHTotal, transform: 'scale(' + zoom + ')', transformOrigin: 'top left', '--tree-zoom': zoom }}>
-          <svg className="tree-svg" aria-hidden="true" width={layout.width} height={layout.height + extraHTotal}>
-            {layout.edges.map((e, i) => {
+        <div className={'tree-wrap' + (allow.highlightReady !== false ? ' hl-ready' : '') + (qrDrag || qrPick ? ' qr-dragging' : '')} role="group" aria-label={'Derivation tree' + (problem && problem.sentence ? ' for: ' + problem.sentence : '')} aria-describedby="tree-keys-hint" ref={wrapRef} style={{ width: drawLayout.width, height: drawLayout.height + extraHTotal, transform: 'scale(' + zoom + ')', transformOrigin: 'top left', '--tree-zoom': zoom }}>
+          <svg className="tree-svg" aria-hidden="true" width={drawLayout.width} height={drawLayout.height + extraHTotal}>
+            {drawLayout.edges.map((e, i) => {
               const pn = nodeById[e.parentId], cn = nodeById[e.childId];
               const y1 = pn ? adjPy(e.parentId, pn.py) + 30 : e.y1;
               const y2 = cn ? adjPy(e.childId, cn.py) - 4 : e.y2;
+              // S108: a path, so its ends can glide with the nodes when a
+              // raise opens a slot (CSS transitions d where the browser can)
+              const d = 'M' + e.x1 + ' ' + y1 + 'L' + e.x2 + ' ' + y2;
+              const fresh = qrPreview && (qrPreview.fresh.has(e.parentId) || qrPreview.fresh.has(e.childId));
               return (
-                <line key={i} x1={e.x1} y1={y1} x2={e.x2} y2={y2}
-                  style={(allow.collapseResolved && e.parentId && collapsedSet.has(e.childId))
-                    ? { opacity: 0.11, transition: 'opacity 0.4s' }
-                    : { transition: 'opacity 0.4s' }} />
+                <path key={e.parentId + '>' + e.childId} d={d} className={fresh ? 'qr-new-edge' : undefined}
+                  style={Object.assign({ d: 'path("' + d + '")' }, (allow.collapseResolved && e.parentId && collapsedSet.has(e.childId))
+                    ? { opacity: 0.11 } : {})} />
               );
             })}
           </svg>
-          {layout.nodes.map(({ node, px, py }) => {
+          {drawLayout.nodes.map(({ node, px, py }) => {
             const tok = leafToken(node.word || '', set);
             const leaf = !node.children || node.children.length === 0;
             const isIndex = leaf && tok.index;
-            const m = getMeaning(node);
-            const avail = isAvailable(node);
+            // S108: in the raise preview the reopened nodes have no meaning yet
+            const inPreview = !!qrPreview;
+            const reopened = inPreview && (qrPreview.hide.has(node.id) || qrPreview.fresh.has(node.id));
+            const m = reopened ? null : getMeaning(node);
+            const avail = !inPreview && isAvailable(node);
             const sel = selected && selected.node.id === node.id;
             const shiftable = m && allowedShiftsFor(m.type).length > 0;
             const cls = ['node-box'];
@@ -1707,11 +1774,15 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             const altLeaf = leaf && needsEntry(node);
             const stuck = !leaf && stuckHere(node);
             if (stuck) cls.push('no-compose');
+            if (inPreview && node.id === qrPreview.moved) cls.push('qr-slot');
+            if (inPreview && qrPreview.fresh.has(node.id)) cls.push('qr-new');
+            const qrCand = !inPreview && qrSiteIds.indexOf(node.id) !== -1;
+            if (qrCand) cls.push('qr-cand');
             const clickable = !isCollapsed && (mapMode || (!leaf && (avail || m)) || (leaf && (shiftable || altLeaf)));
             const extraY = nodeExtraY[node.id] || 0;
             return (
               <div key={node.id} className={'tree-node' + (dim ? ' node-locked' : '')}
-                style={{ left: px, top: py + extraY, opacity: isCollapsed ? 0.16 : 1, pointerEvents: isCollapsed ? 'none' : undefined, transition: 'opacity 0.35s' }}>
+                style={{ left: px, top: py + extraY, opacity: isCollapsed ? 0.16 : 1, pointerEvents: isCollapsed ? 'none' : undefined, transition: qrDrag ? undefined : 'opacity 0.35s' }}>
                 {m && m.shifted && m.baseMeaning && !leaf && extraY > 0 && (
                   <div className="shift-above-box" style={{ position: 'absolute', bottom: '100%', left: '50%', transform: 'translateX(-50%)', marginBottom: 4 }}>
                     {(m.shiftChain && m.shiftChain.length > 1
@@ -1727,6 +1798,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                   </div>
                 )}
                 <div className="node-box-wrap">
+                {qrCand && <span className="qr-cand-slot" aria-hidden="true">{qrMovedLabel}</span>}
                 <div className={cls.join(' ')}
                   /* S81: a node that cannot be clicked was a plain div
                      carrying aria-label, which is what axe reports as
@@ -1762,7 +1834,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                       : isIndex ? <span className={`node-word node-index${node.id.startsWith('qridx-') ? ' qr-index' : ''}`}>{tok.relative ? <>{tok.relative}<sub>{tok.index}</sub></> : tok.index}</span>
                       : tok.vacuous ? <span className="node-word node-vacuous">{node.word}</span>
                       : <span className="node-word"><Notation src={node.word} /></span>)
-                    : qrDrag && qrDrag.nodeId === node.id
+                    : qrDrag && qrDrag.nodeId === node.id && !inPreview
                       ? <span className="node-label qr-trace-preview">t<sub>{qrDrag.bindIdx != null ? qrDrag.bindIdx : (root.__qrIndex||0)+1}</sub></span>
                       : <><span className="node-label">{node.label || '•'}</span>
                           {allow.showSpans && !m && <span className="node-span-label">{spanOf(node, 4)}</span>}
@@ -1774,7 +1846,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                 {isRaisable(node) && !qrDrag && (
                   <button className="qr-handle" aria-label={'Raise ' + (spanOf(node, 4) || node.word || node.label || 'this phrase') + ' (Quantifier Raising). Drag to a clause node, or press R on the node.'}
                     onPointerDown={e => startQRDrag(e, node)}
-                    onClick={(e) => { e.stopPropagation(); startQRPick(node); }}>&#x2912;</button>
+                    onClick={(e) => { e.stopPropagation(); if (e.detail === 0) startQRPick(node); /* Enter or Space; a press is handled on pointerup */ }}>&#x2912;</button>
                 )}
                 </div>
                 {(() => {
@@ -1790,6 +1862,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                     return <><span className="node-meaning"><Notation ast={m.term} /></span>
                       <span className="node-type-badge"><TypeBadge type={m.type} /></span></>;
                   }
+                  if (reopened || (inPreview && !m)) return null;
                   if (stuck) return <span className="node-nocompose" aria-hidden="true"><span className="nc-x">✕</span><span className="nc-text">This does not compose</span></span>;
                   if (!leaf && !m) return <span className={'node-meaning pending' + (avail ? ' is-ready' : '')}>{avail ? 'ready' : 'awaiting children'}</span>;
                   if (altLeaf && !m) return <span className="node-meaning pending is-ready">choose an entry</span>;
@@ -1848,7 +1921,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                 else if (e.key === 'End') { e.preventDefault(); btns[btns.length - 1].focus(); }
               }}>
               {qrPick.sites.map((site, si) => (
-                <button key={site.id} className="rule-card qr-site" onClick={() => commitQRPick(site.id)}>
+                <button key={site.id} className="rule-card qr-site" onClick={() => commitQRPick(site.id)}
+                  onMouseEnter={() => setQrPick((q) => (q ? Object.assign({}, q, { hover: site.id }) : q))}
+                  onMouseLeave={() => setQrPick((q) => (q && q.hover === site.id ? Object.assign({}, q, { hover: null }) : q))}
+                  onFocus={() => setQrPick((q) => (q ? Object.assign({}, q, { hover: site.id }) : q))}>
                   <span className="rc-name">{site.label} <span className="rc-abbr">{si + 1} of {qrPick.sites.length}</span></span>
                   <span className="rc-desc">{site.gloss || 'this clause'}</span>
                 </button>

@@ -713,6 +713,28 @@ function FileEditor({ onClose, onLaunch, onSaveToLibrary, onLoadIntoApp, onMinim
   });
   const [editKey, setEditKey] = useState(initialKey || null);
   const [savedFlash, setSavedFlash] = useState(false);
+  // S108 (§13 P7): Import, the .json download and Clear in one File menu
+  const [fileOpen, setFileOpen] = useState(false);
+  const fileRef = React.useRef(null);
+  React.useEffect(() => {
+    if (!fileOpen) return;
+    const away = (e) => { if (fileRef.current && !fileRef.current.contains(e.target)) setFileOpen(false); };
+    const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); setFileOpen(false); const b = fileRef.current && fileRef.current.querySelector('.fe-file-btn'); if (b) b.focus(); } };
+    document.addEventListener('mousedown', away);
+    document.addEventListener('keydown', esc, true);
+    const first = fileRef.current && fileRef.current.querySelector('[role="menuitem"]'); if (first) first.focus();
+    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc, true); };
+  }, [fileOpen]);
+  const fileItem = (label, glyph, act, cls) => (
+    <button type="button" role="menuitem" className={'fe-file-item' + (cls ? ' ' + cls : '')} onClick={() => { setFileOpen(false); act(); }}
+      onKeyDown={(e) => {
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        e.preventDefault();
+        const items = Array.from(e.currentTarget.parentNode.querySelectorAll('[role="menuitem"]'));
+        const i = items.indexOf(e.currentTarget);
+        items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus();
+      }}>{icoL(glyph)}{label}</button>
+  );
   useEffect(() => { save('lc2-fe-state', state); }, [state]);
 
   const { title, lex, groups, rules, shifts, behaviour } = state;
@@ -870,7 +892,7 @@ function FileEditor({ onClose, onLaunch, onSaveToLibrary, onLoadIntoApp, onMinim
                   <span className="fe-page-kicker-label">Worksheet editor{hosted ? ' · ' + hosted.title : ''}</span>
                   <span className={'fe-page-status' + (srvMsg ? (srvMsg.kind === 'ok' ? ' ok' : ' err') : (savedFlash ? ' ok' : ''))} role="status" aria-live="polite">
                     <span className="fe-status-dot" aria-hidden="true" />
-                    {srvMsg ? srvMsg.msg : (savedFlash ? 'Saved' : (editKey ? 'Editing a saved worksheet' : 'Draft — kept in this browser'))}
+                    {srvMsg ? srvMsg.msg : (savedFlash ? 'Saved' : (editKey ? 'Editing a saved worksheet' : 'Draft, kept in this browser'))}
                   </span>
                 </div>
               )}
@@ -888,8 +910,18 @@ function FileEditor({ onClose, onLaunch, onSaveToLibrary, onLoadIntoApp, onMinim
               disabled={!trialSet || groups.every(g => g.trees.every(t => !t.tree.trim()))}
               title="Load this worksheet into the app as a selectable exercise and open it for testing">{icoL('play')}Load into app</button>
             <button className="btn-ghost" onClick={() => setShowReading(true)} title="Attach or edit notes (Markdown) and link sections to exercises">{icoL('file-text')}Notes{reading.markdown && reading.markdown.trim() ? <span className="fe-reading-dot" /> : null}</button>
-            <button className="btn-ghost fe-import-btn" onClick={doImport}>{icoL('upload')}Import</button>
-            <button className="btn-ghost fe-export-btn" onClick={doExport}>{icoL('download')}.json</button>
+            <span className="fe-file-wrap" ref={fileRef}>
+              <button type="button" className={'btn-ghost fe-file-btn' + (fileOpen ? ' on' : '')} aria-haspopup="menu" aria-expanded={fileOpen}
+                title="Import a worksheet, download this one as .json, or clear the editor" onClick={() => setFileOpen((v) => !v)}>{icoL('folder')}File <span aria-hidden="true">▾</span></button>
+              {fileOpen && (
+                <div className="fe-file-menu" role="menu" aria-label="File">
+                  {fileItem('Import a worksheet…', 'upload', doImport)}
+                  {fileItem('Download as .json', 'download', doExport)}
+                  <div className="fe-file-sep" role="separator" />
+                  {fileItem('Clear the editor', 'trash-2', () => { setState(emptyState()); setEditKey(null); }, 'danger')}
+                </div>
+              )}
+            </span>
             {hosted && (
               <button className="btn-primary fe-export-btn" onClick={saveToServer} disabled={srvBusy}
                 title={'Save this worksheet into the hosted version "' + hosted.title + '" — students see the change immediately'}>
@@ -904,7 +936,6 @@ function FileEditor({ onClose, onLaunch, onSaveToLibrary, onLoadIntoApp, onMinim
               </button>
             )}
             {srvMsg && <span className={srvMsg.kind === 'ok' ? 'fe-srv-ok' : 'fe-srv-err'} onClick={() => setSrvMsg(null)}>{srvMsg.msg}</span>}
-            <button className="btn-ghost" onClick={() => { setState(emptyState()); setEditKey(null); }}>{icoL('trash-2')}Clear</button>
             <button className="icon-btn" onClick={minimize} aria-label="Minimise editor" title="Minimise — keep editing later from the floating tab">–</button>
             <button className="icon-btn" onClick={onClose} aria-label="Close">✕</button>
           </div>

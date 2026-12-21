@@ -61,7 +61,9 @@ legacy /dash) with drill-in exercises column, right
 reference panel (Lexicon/Rules/Notes), the derivation switches in a View menu
 in the tree's header (S99); the tree (S105, `layoutTree` in views.jsx) is laid
 out from each node's measured width with formulas wrapped at 220px, opens at
-80% or more and scrolls (a small tree grows to 125%, S107), glides to the node being worked on and the next one,
+80% or more and scrolls (a small tree grows to 125%, S107), glides to the node being worked on and the next one
+(S108: a raise shows every landing site with a dotted slot and, over one,
+draws the tree as the raise would leave it, `qrPreview`),
 and zooms on a pinch or ⌘/Ctrl+wheel (Settings → Mouse wheel zooms the tree,
 `lc2-wheel-zoom`), ⌘K
 palette; three responsive bands (S55/v1.3.0, `useLayoutMode(760,1180)` in

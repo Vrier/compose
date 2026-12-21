@@ -305,7 +305,7 @@ button, input, select, textarea { font-family: inherit; font-weight: inherit; }
 /* ---- syntax tree ------------------------------------------------------- */
 .tree-wrap { position: relative; }
 .tree-svg { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
-.tree-svg line { stroke: var(--line); stroke-width: 1.75; }
+.tree-svg line, .tree-svg path { stroke: var(--line); stroke-width: 1.75; fill: none; }
 .tree-node {
   position: absolute; transform: translate(-50%, 0); z-index: 1;
   display: flex; flex-direction: column; align-items: center; gap: 5px;
@@ -3224,6 +3224,67 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
 .tree-wrap .node-type-badge { font-size: 12px; }
 .tree-wrap .node-rule-tag { font-size: 10.5px; }
 
+/* =========================================================================
+   S108 — raising by drag. While a phrase is dragged, every clause it can land
+   on is ringed in dashes with a dotted slot at its upper left. Over one of
+   them the tree opens as the raise would leave it: the nodes glide to their
+   places, the phrase sits in a dotted slot, and the new clause and λ nodes
+   and their branches are dashed. Dropping away from every site raises
+   nothing.
+   ========================================================================= */
+.tree-wrap.qr-dragging .tree-node { transition: left .24s ease, top .24s ease, opacity .35s; }
+.tree-wrap.qr-dragging .tree-svg path { transition: d .24s ease; }
+.tree-wrap .node-box.qr-cand { outline: 2px dashed oklch(0.55 0.15 255); outline-offset: 4px; }
+.tree-wrap .qr-cand-slot {
+  position: absolute; right: calc(100% + 6px); bottom: calc(100% - 4px);
+  min-width: 40px; padding: 4px 8px; box-sizing: border-box;
+  border: 2px dotted oklch(0.55 0.15 255); border-radius: 8px;
+  pointer-events: none; text-align: center; white-space: nowrap;
+  color: oklch(0.45 0.13 255); font-size: 12px; font-style: italic; line-height: 1.2;
+  background: color-mix(in oklab, oklch(0.55 0.15 255) 8%, var(--panel));
+}
+.tree-wrap .node-box.qr-slot {
+  border: 2px dotted oklch(0.55 0.15 255) !important;
+  background: color-mix(in oklab, oklch(0.55 0.15 255) 12%, var(--panel)) !important;
+}
+.tree-wrap .node-box.qr-new { border-style: dashed !important; border-color: oklch(0.55 0.15 255) !important; background: var(--panel) !important; }
+.tree-wrap .node-box.qr-new, .tree-wrap .node-box.qr-slot { animation: qr-open .24s ease; }
+.tree-svg path.qr-new-edge { stroke: oklch(0.55 0.15 255); stroke-dasharray: 5 5; }
+@keyframes qr-open { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .tree-wrap.qr-dragging .tree-node, .tree-wrap.qr-dragging .tree-svg path { transition: none; }
+  .tree-wrap .node-box.qr-new, .tree-wrap .node-box.qr-slot { animation: none; }
+}
+
+/* =========================================================================
+   S108 (§13 P5) — an 11px floor for small text that carries information:
+   counts, notes, scores, crumbs, kickers, the rule abbreviations, the
+   version and the phone's tab labels. The selectors repeat the ones that set
+   the smaller sizes, so they win by coming later. Carets and other glyphs
+   keep their sizes.
+   ========================================================================= */
+.mb-tab-label, .sb-coll-count, .colx-group-count, .sb-kicker, .sb-row-note,
+.sb-version, .colx-kicker, .colx-score, .ph-crumb, .pg-stat-label, .mb-kicker,
+.tb-crumb, .page-crumb, .pg-kicker, .si-tiers-kicker, .sb-kbd, .mb-ws-kicker,
+.sb-resume-kicker, .mb-resume-kicker, .rsv-abbr, .rsv-section-head,
+.node-span-label { font-size: 11px; }
+.rule-card .rc-abbr, .mb-ref-tab .rp-count, .rp-tab .rp-count { font-size: 11px; }
+.stage.focus-mode .rule-chooser .rule-card .rc-abbr { font-size: 17px; }
+.stage.focus-mode .rule-chooser .rule-card.rejected .rc-abbr { font-size: 14px; }
+.tree-wrap .node-span-label { font-size: 12px; }
+.ft-tree .node-box .node-span-label { font-size: 11.5px; }
+.ft-focus .node-box .node-span-label { font-size: 12px; }
+
+/* S108 (§13 P7) — the worksheet editor's File menu (Import, .json, Clear) */
+.fe-file-wrap { position: relative; display: inline-flex; }
+.fe-file-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; min-width: 220px; padding: 6px; background: var(--panel); border: var(--bw) solid var(--line); border-radius: 12px; box-shadow: var(--shadow-lg, 0 10px 30px rgba(0,0,0,.14)); display: flex; flex-direction: column; }
+.fe-file-item { display: flex; align-items: center; gap: 0; width: 100%; text-align: left; padding: 9px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+.fe-file-item:hover, .fe-file-item:focus-visible { background: var(--panel-2); outline: none; }
+.fe-file-item.danger { color: var(--bad); }
+.fe-file-sep { height: 1px; background: var(--line); margin: 4px 6px; }
+.fe-file-btn.on { background: var(--panel-2); }
+.fe-page-status { white-space: nowrap; }
+
 
 /* ===========================================================================
    lingdown.css — typesetting for the lingdown engine. Themable via --ld-*
@@ -3496,9 +3557,9 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
 .rd-block-saved { border-bottom: 0; border-top: 1px solid var(--line); }
 .rd-block-bar { width: 100%; display: flex; align-items: center; gap: 8px; padding: 9px 13px; background: transparent; border: 0; cursor: pointer; text-align: left; }
 .rd-block-bar:hover { background: var(--panel-2); }
-.rd-block-name { font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
-.rd-synced { font-size: 10px; color: var(--accent-ink); background: var(--accent-soft); border-radius: 999px; padding: 2px 7px; font-family: 'IBM Plex Mono', monospace; }
-.rd-count2 { font-size: 10.5px; color: var(--faint); font-family: 'IBM Plex Mono', monospace; }
+.rd-block-name { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.rd-synced { font-size: 11px; color: var(--accent-ink); background: var(--accent-soft); border-radius: 999px; padding: 2px 7px; font-family: 'IBM Plex Mono', monospace; }
+.rd-count2 { font-size: 11px; color: var(--faint); font-family: 'IBM Plex Mono', monospace; }
 .rd-caret { font-size: 10px; color: var(--faint); }
 
 .rd-toc { max-height: 30vh; overflow: auto; padding: 4px 6px 8px; }
@@ -9660,13 +9721,70 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     if (!qrDrag || !allow.qr) return [];
     return potentialDropZones.filter((n) => n.id !== qrDrag.nodeId && !(D.isDominatedBy ? D.isDominatedBy(root, qrDrag.nodeId, n.id) : false));
   }, [qrDrag, potentialDropZones, root, allow.qr]);
+  const qrFind = (n, id) => {
+    if (!n) return null;
+    if (n.id === id) return n;
+    for (const c of n.children || []) {
+      const f = qrFind(c, id);
+      if (f) return f;
+    }
+    return null;
+  };
+  const qrAim = qrDrag ? { nodeId: qrDrag.nodeId, target: qrDrag.dropTarget, bindIdx: qrDrag.bindIdx } : qrPick ? { nodeId: qrPick.nodeId, target: qrPick.hover || null, bindIdx: qrPick.bindIdx } : null;
+  const qrSiteIds = qrDrag ? dropZones.map((z) => z.id) : qrPick ? qrPick.sites.map((x) => x.id) : [];
+  const qrMovedLabel = (() => {
+    if (!qrAim) return "";
+    const n = qrFind(root, qrAim.nodeId);
+    return n && (n.label || n.word) || qrDrag && qrDrag.label || "DP";
+  })();
+  const qrPreview = React.useMemo(() => {
+    if (!qrAim || !qrAim.target) return null;
+    try {
+      const idx = qrAim.bindIdx != null ? qrAim.bindIdx : (root.__qrIndex || 0) + 1;
+      const t = D.applyQR(root, qrAim.nodeId, qrAim.target, idx);
+      const hide = /* @__PURE__ */ new Set();
+      (function walk(n, anc) {
+        if (n.id === "qrt-" + idx) anc.forEach((a) => hide.add(a));
+        (n.children || []).forEach((c) => walk(c, anc.concat(n.id)));
+      })(t, []);
+      return { root: t, idx, hide, fresh: /* @__PURE__ */ new Set(["qrs-" + idx, "qrlp-" + idx, "qridx-" + idx]), moved: qrAim.nodeId };
+    } catch (e) {
+      return null;
+    }
+  }, [qrAim && qrAim.nodeId, qrAim && qrAim.target, root]);
+  const drawLayout = React.useMemo(() => qrPreview ? layoutTree(qrPreview.root, density, nodeWidthOf) : layout, [qrPreview, layout, density, nodeWidthOf]);
   function startQRDrag(e, node) {
     e.preventDefault();
     e.stopPropagation();
     const m = getMeaning(node);
     const bind = qrIndexFor(node);
-    setQrDrag({ nodeId: node.id, label: node.word || node.label || "\u2022", x: e.clientX, y: e.clientY, dropTarget: null, meaning: m, bindIdx: bind });
+    setQrDrag({ nodeId: node.id, label: node.word || node.label || "\u2022", x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, moved: false, dropTarget: null, meaning: m, bindIdx: bind });
+    const canvas = canvasRef.current;
+    if (canvas) {
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch (err) {
+      }
+    }
+    const sites = potentialDropZones.filter((n) => n.id !== node.id && !(D.isDominatedBy ? D.isDominatedBy(root, node.id, n.id) : false));
+    if (canvas && sites.length) {
+      const cr = canvas.getBoundingClientRect();
+      const boxOf = (id) => {
+        const el = canvas.querySelector('.tree-wrap [data-nodeid="' + id + '"]');
+        return el ? el.getBoundingClientRect() : null;
+      };
+      const seen = sites.some((z) => {
+        const r = boxOf(z.id);
+        return r && r.top >= cr.top && r.bottom <= cr.bottom && r.left >= cr.left && r.right <= cr.right;
+      });
+      if (!seen) {
+        const from = layout.nodes.find((n) => n.node.id === node.id);
+        const near = sites.map((z) => layout.nodes.find((n) => n.node.id === z.id)).filter(Boolean).sort((a, b) => Math.hypot(a.px - from.px, a.py - from.py) - Math.hypot(b.px - from.px, b.py - from.py))[0];
+        if (near) requestAnimationFrame(() => revealNodes([near.node.id]));
+      }
+    }
   }
+  const QR_REACH = 150, QR_HOLD = 40;
   function onQRPointerMove(e) {
     if (!qrDrag) return;
     const canvas = canvasRef.current;
@@ -9675,17 +9793,26 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const wr = wrap ? wrap.getBoundingClientRect() : canvas.getBoundingClientRect();
     const cx = (e.clientX - wr.left) / zoom;
     const cy = (e.clientY - wr.top) / zoom;
+    const cur = qrDrag.dropTarget;
+    const at = (id) => {
+      const want = qrPreview && id === cur ? "qrs-" + qrPreview.idx : id;
+      const ln = drawLayout.nodes.find((n) => n.node.id === want);
+      return ln ? Math.hypot(cx - ln.px, cy - (ln.py + 20)) : Infinity;
+    };
     let best = null, bestDist = Infinity;
     for (const dz of dropZones) {
-      const ln = layout.nodes.find((n) => n.node.id === dz.id);
-      if (!ln) continue;
-      const d = Math.hypot(cx - ln.px, cy - ln.py);
+      const d = at(dz.id);
       if (d < bestDist) {
         bestDist = d;
         best = dz.id;
       }
     }
-    setQrDrag((prev) => ({ ...prev, x: e.clientX, y: e.clientY, dropTarget: best || null }));
+    if (cur && best !== cur && at(cur) < bestDist + QR_HOLD) {
+      best = cur;
+      bestDist = at(cur);
+    }
+    if (bestDist > QR_REACH) best = null;
+    setQrDrag((prev) => ({ ...prev, x: e.clientX, y: e.clientY, moved: prev.moved || Math.hypot(e.clientX - prev.x0, e.clientY - prev.y0) > 6, dropTarget: best || null }));
     if (canvas) {
       const rect = canvas.getBoundingClientRect();
       const ZONE = 80, SPEED = 8;
@@ -9695,6 +9822,12 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   }
   function onQRPointerUp() {
     if (!qrDrag) return;
+    if (!qrDrag.moved) {
+      const n = qrFind(root, qrDrag.nodeId);
+      setQrDrag(null);
+      if (n) startQRPick(n);
+      return;
+    }
     if (qrDrag.dropTarget) {
       try {
         const qrIdx = qrDrag.bindIdx != null ? qrDrag.bindIdx : (root.__qrIndex || 0) + 1;
@@ -10983,13 +11116,13 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       onPointerDown: onCanvasPointerDown,
       onPointerMove: qrDrag ? onQRPointerMove : void 0,
       onPointerUp: qrDrag ? onQRPointerUp : void 0,
-      onPointerLeave: qrDrag ? onQRPointerUp : void 0
+      onPointerCancel: qrDrag ? () => setQrDrag(null) : void 0
     },
     qrDrag && /* @__PURE__ */ React.createElement("div", { className: "qr-ghost", style: { left: qrDrag.x, top: qrDrag.y } }, qrDrag.label),
     (() => {
       const SHIFT_STEP_H = 82;
       const nodeExtraY = {};
-      layout.nodes.forEach(({ node }) => {
+      drawLayout.nodes.forEach(({ node }) => {
         const m = getMeaning(node);
         const leaf = !node.children || node.children.length === 0;
         if (m && m.shifted && m.shiftChain && !leaf) {
@@ -10997,30 +11130,32 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         }
       });
       const nodeById = {};
-      layout.nodes.forEach((n) => nodeById[n.node.id] = n);
+      drawLayout.nodes.forEach((n) => nodeById[n.node.id] = n);
       const adjPy = (id, base) => base + (nodeExtraY[id] || 0);
       const extraHTotal = Object.values(nodeExtraY).reduce((a, b) => Math.max(a, b), 0);
-      return /* @__PURE__ */ React.createElement("div", { className: "tree-zoom", style: { width: layout.width * zoom, height: (layout.height + extraHTotal) * zoom } }, /* @__PURE__ */ React.createElement("span", { id: "tree-keys-hint", className: "sr-only" }, "Arrow keys move between nodes. N goes to the next node ready to compose, Shift and N to the previous one. Enter or Space composes a ready node."), /* @__PURE__ */ React.createElement("div", { className: "tree-wrap" + (allow.highlightReady !== false ? " hl-ready" : ""), role: "group", "aria-label": "Derivation tree" + (problem && problem.sentence ? " for: " + problem.sentence : ""), "aria-describedby": "tree-keys-hint", ref: wrapRef, style: { width: layout.width, height: layout.height + extraHTotal, transform: "scale(" + zoom + ")", transformOrigin: "top left", "--tree-zoom": zoom } }, /* @__PURE__ */ React.createElement("svg", { className: "tree-svg", "aria-hidden": "true", width: layout.width, height: layout.height + extraHTotal }, layout.edges.map((e, i) => {
+      return /* @__PURE__ */ React.createElement("div", { className: "tree-zoom", style: { width: drawLayout.width * zoom, height: (drawLayout.height + extraHTotal) * zoom } }, /* @__PURE__ */ React.createElement("span", { id: "tree-keys-hint", className: "sr-only" }, "Arrow keys move between nodes. N goes to the next node ready to compose, Shift and N to the previous one. Enter or Space composes a ready node."), /* @__PURE__ */ React.createElement("div", { className: "tree-wrap" + (allow.highlightReady !== false ? " hl-ready" : "") + (qrDrag || qrPick ? " qr-dragging" : ""), role: "group", "aria-label": "Derivation tree" + (problem && problem.sentence ? " for: " + problem.sentence : ""), "aria-describedby": "tree-keys-hint", ref: wrapRef, style: { width: drawLayout.width, height: drawLayout.height + extraHTotal, transform: "scale(" + zoom + ")", transformOrigin: "top left", "--tree-zoom": zoom } }, /* @__PURE__ */ React.createElement("svg", { className: "tree-svg", "aria-hidden": "true", width: drawLayout.width, height: drawLayout.height + extraHTotal }, drawLayout.edges.map((e, i) => {
         const pn = nodeById[e.parentId], cn = nodeById[e.childId];
         const y1 = pn ? adjPy(e.parentId, pn.py) + 30 : e.y1;
         const y2 = cn ? adjPy(e.childId, cn.py) - 4 : e.y2;
+        const d = "M" + e.x1 + " " + y1 + "L" + e.x2 + " " + y2;
+        const fresh = qrPreview && (qrPreview.fresh.has(e.parentId) || qrPreview.fresh.has(e.childId));
         return /* @__PURE__ */ React.createElement(
-          "line",
+          "path",
           {
-            key: i,
-            x1: e.x1,
-            y1,
-            x2: e.x2,
-            y2,
-            style: allow.collapseResolved && e.parentId && collapsedSet.has(e.childId) ? { opacity: 0.11, transition: "opacity 0.4s" } : { transition: "opacity 0.4s" }
+            key: e.parentId + ">" + e.childId,
+            d,
+            className: fresh ? "qr-new-edge" : void 0,
+            style: Object.assign({ d: 'path("' + d + '")' }, allow.collapseResolved && e.parentId && collapsedSet.has(e.childId) ? { opacity: 0.11 } : {})
           }
         );
-      })), layout.nodes.map(({ node, px, py }) => {
+      })), drawLayout.nodes.map(({ node, px, py }) => {
         const tok = leafToken(node.word || "", set);
         const leaf = !node.children || node.children.length === 0;
         const isIndex = leaf && tok.index;
-        const m = getMeaning(node);
-        const avail = isAvailable(node);
+        const inPreview = !!qrPreview;
+        const reopened = inPreview && (qrPreview.hide.has(node.id) || qrPreview.fresh.has(node.id));
+        const m = reopened ? null : getMeaning(node);
+        const avail = !inPreview && isAvailable(node);
         const sel = selected && selected.node.id === node.id;
         const shiftable = m && allowedShiftsFor(m.type).length > 0;
         const cls = ["node-box"];
@@ -11036,6 +11171,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         const altLeaf = leaf && needsEntry(node);
         const stuck = !leaf && stuckHere(node);
         if (stuck) cls.push("no-compose");
+        if (inPreview && node.id === qrPreview.moved) cls.push("qr-slot");
+        if (inPreview && qrPreview.fresh.has(node.id)) cls.push("qr-new");
+        const qrCand = !inPreview && qrSiteIds.indexOf(node.id) !== -1;
+        if (qrCand) cls.push("qr-cand");
         const clickable = !isCollapsed && (mapMode || !leaf && (avail || m) || leaf && (shiftable || altLeaf));
         const extraY = nodeExtraY[node.id] || 0;
         return /* @__PURE__ */ React.createElement(
@@ -11043,10 +11182,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           {
             key: node.id,
             className: "tree-node" + (dim ? " node-locked" : ""),
-            style: { left: px, top: py + extraY, opacity: isCollapsed ? 0.16 : 1, pointerEvents: isCollapsed ? "none" : void 0, transition: "opacity 0.35s" }
+            style: { left: px, top: py + extraY, opacity: isCollapsed ? 0.16 : 1, pointerEvents: isCollapsed ? "none" : void 0, transition: qrDrag ? void 0 : "opacity 0.35s" }
           },
           m && m.shifted && m.baseMeaning && !leaf && extraY > 0 && /* @__PURE__ */ React.createElement("div", { className: "shift-above-box", style: { position: "absolute", bottom: "100%", left: "50%", transform: "translateX(-50%)", marginBottom: 4 } }, (m.shiftChain && m.shiftChain.length > 1 ? [...m.shiftChain].reverse() : [{ term: m.term, type: m.type, rule: m.rule }]).map((step, si) => /* @__PURE__ */ React.createElement(React.Fragment, { key: si }, /* @__PURE__ */ React.createElement("span", { className: "node-meaning shift-top" }, /* @__PURE__ */ React.createElement(Notation, { ast: step.term })), /* @__PURE__ */ React.createElement("span", { className: "node-type-badge shift-top-type" }, /* @__PURE__ */ React.createElement(TypeBadge, { type: step.type })), /* @__PURE__ */ React.createElement("div", { className: "shift-uparrow" }, "\u21D1", /* @__PURE__ */ React.createElement("span", { className: "shift-op-name" }, step.rule))))),
-          /* @__PURE__ */ React.createElement("div", { className: "node-box-wrap" }, /* @__PURE__ */ React.createElement(
+          /* @__PURE__ */ React.createElement("div", { className: "node-box-wrap" }, qrCand && /* @__PURE__ */ React.createElement("span", { className: "qr-cand-slot", "aria-hidden": "true" }, qrMovedLabel), /* @__PURE__ */ React.createElement(
             "div",
             {
               className: cls.join(" "),
@@ -11103,7 +11242,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             },
             m && !m.shifted && !leaf && m.rule && m.rule !== "lex" && /* @__PURE__ */ React.createElement("span", { className: "node-rule-tag" }, m.rule),
             shiftable && !sel && /* @__PURE__ */ React.createElement("span", { className: "shift-dot", title: "Type-shiftable" }, "\u21C5"),
-            leaf ? tok.pronoun ? /* @__PURE__ */ React.createElement("span", { className: "node-word" }, tok.pronoun, /* @__PURE__ */ React.createElement("sub", null, tok.trace)) : tok.trace ? /* @__PURE__ */ React.createElement("span", { className: "node-word" }, /* @__PURE__ */ React.createElement("i", null, "t"), /* @__PURE__ */ React.createElement("sub", null, tok.trace)) : isIndex ? /* @__PURE__ */ React.createElement("span", { className: `node-word node-index${node.id.startsWith("qridx-") ? " qr-index" : ""}` }, tok.relative ? /* @__PURE__ */ React.createElement(React.Fragment, null, tok.relative, /* @__PURE__ */ React.createElement("sub", null, tok.index)) : tok.index) : tok.vacuous ? /* @__PURE__ */ React.createElement("span", { className: "node-word node-vacuous" }, node.word) : /* @__PURE__ */ React.createElement("span", { className: "node-word" }, /* @__PURE__ */ React.createElement(Notation, { src: node.word })) : qrDrag && qrDrag.nodeId === node.id ? /* @__PURE__ */ React.createElement("span", { className: "node-label qr-trace-preview" }, "t", /* @__PURE__ */ React.createElement("sub", null, qrDrag.bindIdx != null ? qrDrag.bindIdx : (root.__qrIndex || 0) + 1)) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "node-label" }, node.label || "\u2022"), allow.showSpans && !m && /* @__PURE__ */ React.createElement("span", { className: "node-span-label" }, spanOf(node, 4)))
+            leaf ? tok.pronoun ? /* @__PURE__ */ React.createElement("span", { className: "node-word" }, tok.pronoun, /* @__PURE__ */ React.createElement("sub", null, tok.trace)) : tok.trace ? /* @__PURE__ */ React.createElement("span", { className: "node-word" }, /* @__PURE__ */ React.createElement("i", null, "t"), /* @__PURE__ */ React.createElement("sub", null, tok.trace)) : isIndex ? /* @__PURE__ */ React.createElement("span", { className: `node-word node-index${node.id.startsWith("qridx-") ? " qr-index" : ""}` }, tok.relative ? /* @__PURE__ */ React.createElement(React.Fragment, null, tok.relative, /* @__PURE__ */ React.createElement("sub", null, tok.index)) : tok.index) : tok.vacuous ? /* @__PURE__ */ React.createElement("span", { className: "node-word node-vacuous" }, node.word) : /* @__PURE__ */ React.createElement("span", { className: "node-word" }, /* @__PURE__ */ React.createElement(Notation, { src: node.word })) : qrDrag && qrDrag.nodeId === node.id && !inPreview ? /* @__PURE__ */ React.createElement("span", { className: "node-label qr-trace-preview" }, "t", /* @__PURE__ */ React.createElement("sub", null, qrDrag.bindIdx != null ? qrDrag.bindIdx : (root.__qrIndex || 0) + 1)) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "node-label" }, node.label || "\u2022"), allow.showSpans && !m && /* @__PURE__ */ React.createElement("span", { className: "node-span-label" }, spanOf(node, 4)))
           ), isRaisable(node) && !qrDrag && /* @__PURE__ */ React.createElement(
             "button",
             {
@@ -11112,7 +11251,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
               onPointerDown: (e) => startQRDrag(e, node),
               onClick: (e) => {
                 e.stopPropagation();
-                startQRPick(node);
+                if (e.detail === 0) startQRPick(node);
               }
             },
             "\u2912"
@@ -11125,6 +11264,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
               }
               return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "node-meaning" }, /* @__PURE__ */ React.createElement(Notation, { ast: m.term })), /* @__PURE__ */ React.createElement("span", { className: "node-type-badge" }, /* @__PURE__ */ React.createElement(TypeBadge, { type: m.type })));
             }
+            if (reopened || inPreview && !m) return null;
             if (stuck) return /* @__PURE__ */ React.createElement("span", { className: "node-nocompose", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("span", { className: "nc-x" }, "\u2715"), /* @__PURE__ */ React.createElement("span", { className: "nc-text" }, "This does not compose"));
             if (!leaf && !m) return /* @__PURE__ */ React.createElement("span", { className: "node-meaning pending" + (avail ? " is-ready" : "") }, avail ? "ready" : "awaiting children");
             if (altLeaf && !m) return /* @__PURE__ */ React.createElement("span", { className: "node-meaning pending is-ready" }, "choose an entry");
@@ -11182,7 +11322,19 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           }
         }
       },
-      qrPick.sites.map((site, si) => /* @__PURE__ */ React.createElement("button", { key: site.id, className: "rule-card qr-site", onClick: () => commitQRPick(site.id) }, /* @__PURE__ */ React.createElement("span", { className: "rc-name" }, site.label, " ", /* @__PURE__ */ React.createElement("span", { className: "rc-abbr" }, si + 1, " of ", qrPick.sites.length)), /* @__PURE__ */ React.createElement("span", { className: "rc-desc" }, site.gloss || "this clause"))),
+      qrPick.sites.map((site, si) => /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          key: site.id,
+          className: "rule-card qr-site",
+          onClick: () => commitQRPick(site.id),
+          onMouseEnter: () => setQrPick((q) => q ? Object.assign({}, q, { hover: site.id }) : q),
+          onMouseLeave: () => setQrPick((q) => q && q.hover === site.id ? Object.assign({}, q, { hover: null }) : q),
+          onFocus: () => setQrPick((q) => q ? Object.assign({}, q, { hover: site.id }) : q)
+        },
+        /* @__PURE__ */ React.createElement("span", { className: "rc-name" }, site.label, " ", /* @__PURE__ */ React.createElement("span", { className: "rc-abbr" }, si + 1, " of ", qrPick.sites.length)),
+        /* @__PURE__ */ React.createElement("span", { className: "rc-desc" }, site.gloss || "this clause")
+      )),
       /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", style: { alignSelf: "center" }, onClick: cancelQRPick }, "Cancel")
     ), /* @__PURE__ */ React.createElement("div", { className: "dock-hint", style: { fontSize: 13 } }, "Arrow keys move between sites, Enter raises, Escape cancels. The trace stays where the phrase was.")),
     focusMode && !qrPick && !chosen && (() => {
@@ -12202,6 +12354,51 @@ function FileEditor({ onClose, onLaunch, onSaveToLibrary, onLoadIntoApp, onMinim
   });
   const [editKey, setEditKey] = useState(initialKey || null);
   const [savedFlash, setSavedFlash] = useState(false);
+  const [fileOpen, setFileOpen] = useState(false);
+  const fileRef = React.useRef(null);
+  React.useEffect(() => {
+    if (!fileOpen) return;
+    const away = (e) => {
+      if (fileRef.current && !fileRef.current.contains(e.target)) setFileOpen(false);
+    };
+    const esc = (e) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        setFileOpen(false);
+        const b = fileRef.current && fileRef.current.querySelector(".fe-file-btn");
+        if (b) b.focus();
+      }
+    };
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", esc, true);
+    const first = fileRef.current && fileRef.current.querySelector('[role="menuitem"]');
+    if (first) first.focus();
+    return () => {
+      document.removeEventListener("mousedown", away);
+      document.removeEventListener("keydown", esc, true);
+    };
+  }, [fileOpen]);
+  const fileItem = (label, glyph, act, cls) => /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      role: "menuitem",
+      className: "fe-file-item" + (cls ? " " + cls : ""),
+      onClick: () => {
+        setFileOpen(false);
+        act();
+      },
+      onKeyDown: (e) => {
+        if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+        e.preventDefault();
+        const items = Array.from(e.currentTarget.parentNode.querySelectorAll('[role="menuitem"]'));
+        const i = items.indexOf(e.currentTarget);
+        items[(i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length].focus();
+      }
+    },
+    icoL(glyph),
+    label
+  );
   useEffect(() => {
     save("lc2-fe-state", state);
   }, [state]);
@@ -12343,7 +12540,7 @@ function FileEditor({ onClose, onLaunch, onSaveToLibrary, onLoadIntoApp, onMinim
     const shift = Object.fromEntries(Sh.map((s) => [s.key, !!shifts[s.key]]));
     return { ...rules, shift, qr: behaviour.qr, autoNN: behaviour.autoNN, autoCompose: false, collapseResolved: false, showSpans: false };
   }
-  const body = /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "fe-header" }, asPage && /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-page-back", onClick: onClose, title: "Back to practice", "aria-label": "Back to practice" }, "\u2039"), /* @__PURE__ */ React.createElement("div", { className: "fe-header-left" }, /* @__PURE__ */ React.createElement("div", { className: "fe-header-title" }, asPage && /* @__PURE__ */ React.createElement("div", { className: "fe-page-kicker" }, /* @__PURE__ */ React.createElement("span", { className: "fe-page-kicker-label" }, "Worksheet editor", hosted ? " \xB7 " + hosted.title : ""), /* @__PURE__ */ React.createElement("span", { className: "fe-page-status" + (srvMsg ? srvMsg.kind === "ok" ? " ok" : " err" : savedFlash ? " ok" : ""), role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("span", { className: "fe-status-dot", "aria-hidden": "true" }), srvMsg ? srvMsg.msg : savedFlash ? "Saved" : editKey ? "Editing a saved worksheet" : "Draft \u2014 kept in this browser")), /* @__PURE__ */ React.createElement(
+  const body = /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "fe-header" }, asPage && /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-page-back", onClick: onClose, title: "Back to practice", "aria-label": "Back to practice" }, "\u2039"), /* @__PURE__ */ React.createElement("div", { className: "fe-header-left" }, /* @__PURE__ */ React.createElement("div", { className: "fe-header-title" }, asPage && /* @__PURE__ */ React.createElement("div", { className: "fe-page-kicker" }, /* @__PURE__ */ React.createElement("span", { className: "fe-page-kicker-label" }, "Worksheet editor", hosted ? " \xB7 " + hosted.title : ""), /* @__PURE__ */ React.createElement("span", { className: "fe-page-status" + (srvMsg ? srvMsg.kind === "ok" ? " ok" : " err" : savedFlash ? " ok" : ""), role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("span", { className: "fe-status-dot", "aria-hidden": "true" }), srvMsg ? srvMsg.msg : savedFlash ? "Saved" : editKey ? "Editing a saved worksheet" : "Draft, kept in this browser")), /* @__PURE__ */ React.createElement(
     "input",
     {
       className: "fe-title-input",
@@ -12370,7 +12567,23 @@ function FileEditor({ onClose, onLaunch, onSaveToLibrary, onLoadIntoApp, onMinim
     },
     icoL("play"),
     "Load into app"
-  ), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => setShowReading(true), title: "Attach or edit notes (Markdown) and link sections to exercises" }, icoL("file-text"), "Notes", reading.markdown && reading.markdown.trim() ? /* @__PURE__ */ React.createElement("span", { className: "fe-reading-dot" }) : null), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost fe-import-btn", onClick: doImport }, icoL("upload"), "Import"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost fe-export-btn", onClick: doExport }, icoL("download"), ".json"), hosted && /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => setShowReading(true), title: "Attach or edit notes (Markdown) and link sections to exercises" }, icoL("file-text"), "Notes", reading.markdown && reading.markdown.trim() ? /* @__PURE__ */ React.createElement("span", { className: "fe-reading-dot" }) : null), /* @__PURE__ */ React.createElement("span", { className: "fe-file-wrap", ref: fileRef }, /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      className: "btn-ghost fe-file-btn" + (fileOpen ? " on" : ""),
+      "aria-haspopup": "menu",
+      "aria-expanded": fileOpen,
+      title: "Import a worksheet, download this one as .json, or clear the editor",
+      onClick: () => setFileOpen((v) => !v)
+    },
+    icoL("folder"),
+    "File ",
+    /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u25BE")
+  ), fileOpen && /* @__PURE__ */ React.createElement("div", { className: "fe-file-menu", role: "menu", "aria-label": "File" }, fileItem("Import a worksheet\u2026", "upload", doImport), fileItem("Download as .json", "download", doExport), /* @__PURE__ */ React.createElement("div", { className: "fe-file-sep", role: "separator" }), fileItem("Clear the editor", "trash-2", () => {
+    setState(emptyState());
+    setEditKey(null);
+  }, "danger"))), hosted && /* @__PURE__ */ React.createElement(
     "button",
     {
       className: "btn-primary fe-export-btn",
@@ -12388,10 +12601,7 @@ function FileEditor({ onClose, onLaunch, onSaveToLibrary, onLoadIntoApp, onMinim
       title: hosted ? "Show this version's unlock code and QR to share with students" : "Host this worksheet now and get its unlock code + QR \u2014 one click"
     },
     shareBusy ? "\u27F3 \u2026" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("share"), hosted ? "Share \xB7 code + QR" : "Host & get code")
-  ), srvMsg && /* @__PURE__ */ React.createElement("span", { className: srvMsg.kind === "ok" ? "fe-srv-ok" : "fe-srv-err", onClick: () => setSrvMsg(null) }, srvMsg.msg), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => {
-    setState(emptyState());
-    setEditKey(null);
-  } }, icoL("trash-2"), "Clear"), /* @__PURE__ */ React.createElement("button", { className: "icon-btn", onClick: minimize, "aria-label": "Minimise editor", title: "Minimise \u2014 keep editing later from the floating tab" }, "\u2013"), /* @__PURE__ */ React.createElement("button", { className: "icon-btn", onClick: onClose, "aria-label": "Close" }, "\u2715"))), /* @__PURE__ */ React.createElement("div", { className: "fe-body" }, /* @__PURE__ */ React.createElement(
+  ), srvMsg && /* @__PURE__ */ React.createElement("span", { className: srvMsg.kind === "ok" ? "fe-srv-ok" : "fe-srv-err", onClick: () => setSrvMsg(null) }, srvMsg.msg), /* @__PURE__ */ React.createElement("button", { className: "icon-btn", onClick: minimize, "aria-label": "Minimise editor", title: "Minimise \u2014 keep editing later from the floating tab" }, "\u2013"), /* @__PURE__ */ React.createElement("button", { className: "icon-btn", onClick: onClose, "aria-label": "Close" }, "\u2715"))), /* @__PURE__ */ React.createElement("div", { className: "fe-body" }, /* @__PURE__ */ React.createElement(
     RulesPanel,
     {
       rules,
@@ -16871,7 +17081,8 @@ function App() {
     const paperKeys = composePapersKeySet();
     const cols = [];
     const loose = LIB.filter((l) => !l.user && !l.classSlug && !l.ownSlug && !paperKeys.has(l.key) && !CH.some((ch) => inCh(l, ch)));
-    if (loose.length) cols.push({ id: "__loose", label: ASSIGNMENT && ASSIGNMENT.title || "Other worksheets", items: loose });
+    const onlyDemo = loose.length && loose.every((l) => /^sample-getting-started/.test(l.key || ""));
+    if (loose.length) cols.push({ id: "__loose", label: ASSIGNMENT && ASSIGNMENT.title || (onlyDemo ? "Getting started" : "Other worksheets"), items: loose });
     CH.forEach((ch) => {
       const items = LIB.filter((l) => !l.user && !paperKeys.has(l.key) && inCh(l, ch));
       if (items.length) cols.push({ id: ch.prefix, label: ch.title, items, family: ch.family || null });
