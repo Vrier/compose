@@ -347,7 +347,7 @@ function FocusStage({ self, mother, daughters, layout, statusOf, routeIds, onGo,
     if (d.index) return null;
     // S91: the red X where no rule, shift or raising composes the node
     if (d.stuck) return <span className="node-nocompose" aria-hidden="true"><span className="nc-x">✕</span><span className="nc-text">This does not compose</span></span>;
-    if (d.altLeaf && !d.m) return <span className="node-meaning pending is-ready">choose an entry</span>;
+    if (d.altLeaf && !d.m) return <span className="node-meaning pending is-ready">{d.toWrite ? 'write its entry' : 'choose an entry'}</span>;
     if (d.m && (!d.leaf || showLeaves)) {
       return <><span className="node-meaning"><Notation ast={d.m.term} /></span>
         <span className="node-type-badge"><TypeBadge type={d.m.type} /></span></>;
@@ -360,6 +360,7 @@ function FocusStage({ self, mother, daughters, layout, statusOf, routeIds, onGo,
     if (d.status === 'ready' && !d.stuck) c.push('available');
     if (d.stuck) c.push('no-compose');
     if (d.altLeaf && !d.m) c.push('available');
+    if (d.toWrite && !d.m) c.push('to-write');
     if (d.m && !d.leaf) c.push('done');
     if (d.leaf && (d.shiftable || (d.m && d.m.shifted))) c.push(d.m && d.m.shifted ? 'shifted' : 'shiftable');
     if (extra) c.push(extra);
@@ -598,11 +599,12 @@ function PieceAnswer({ value, input, status, placeholder, boxRef, onPointerDown,
    A hook, since the formula sits in the dock's compose line and the answer
    and keys below it: it returns { formula(i), answer(opts), keys, onType },
    or null when the setting is off. `models` are LCTiles.model()s, one per
-   formula on the line. */
-function usePieces({ models, value, onChange, fieldRef, touch, syntax }) {
+   formula on the line. With `free` (S109, an entry the student writes) there
+   is no formula to take pieces from: the answer and its keys work alone. */
+function usePieces({ models, value, onChange, fieldRef, touch, syntax, free }) {
   const T = window.LCTiles;
   const E = window.LC;
-  const active = !!(T && models && models.some(Boolean));
+  const active = !!(T && (free || (models && models.some(Boolean))));
   const [sel, setSel] = React.useState(null);
   const [focusTok, setFocusTok] = React.useState(null);
   const [keyboard, setKeyboard] = React.useState(false);
@@ -866,10 +868,10 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax }) {
   function toggleKeyboard() { showKeyboard(!keyboard); }
   if (!active) return null;
 
-  const firstSrc = models.findIndex(Boolean);
+  const firstSrc = (models || []).findIndex(Boolean);
   const isStop = (src, i) => (focusTok ? focusTok.src === src && focusTok.i === i : src === firstSrc && i === 0);
   function formula(src) {
-    const M = models[src];
+    const M = models && models[src];
     if (!M) return null;
     const tok = (t, i) => {
       const on = inside(sel, src, i);
@@ -919,8 +921,8 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax }) {
   const del = (e) => { const [s, en] = selection(); apply(en > s ? T.removeSpan(value, s, en) : T.deleteBack(value, s, en), e.detail !== 0); };
   const keys = (
     <div className="pc-tray">
-      <div className="tile-keys" role="group" aria-label="Putting pieces in, the cursor and deleting">
-        {key('Put the selected piece in at the cursor', <>↓<span className="tile-key-word"> put in</span></>, (e) => putSelected(e.detail !== 0), { disabled: !sel, className: 'tile-key pc-put' })}
+      <div className="tile-keys" role="group" aria-label={free ? 'The cursor and deleting' : 'Putting pieces in, the cursor and deleting'}>
+        {!free && key('Put the selected piece in at the cursor', <>↓<span className="tile-key-word"> put in</span></>, (e) => putSelected(e.detail !== 0), { disabled: !sel, className: 'tile-key pc-put' })}
         {touch && key('Move the cursor left', '◀', () => moveTo(cur() - prevLen(cur())))}
         {touch && key('Move the cursor right', '▶', () => moveTo(cur() + nextLen(cur())))}
         {key('Step out of the brackets', <>⇥<span className="tile-key-word"> out</span></>, () => moveTo(T.stepOut(value, cur())))}

@@ -167,7 +167,7 @@ function generateJSON(state) {
     },
     lexicon: lex
       .filter((l) => l.word.trim() && l.den.trim())
-      .map((l) => ({ words: l.word.split(',').map((w) => w.trim()).filter(Boolean), denotation: l.den.trim() })),
+      .map((l) => Object.assign({ words: l.word.split(',').map((w) => w.trim()).filter(Boolean), denotation: l.den.trim() }, l.studentWrites ? { studentWrites: true } : {})),
     rules: {
       composition: {
         functionApplication: !!rules.fa,
@@ -231,7 +231,7 @@ function parseFromText(text) {
         }
       }
     } catch (e) { /* legacy .lbd/.txt — fall back below */ }
-    const lex = set.lexList.map(e => ({ word: (e.words || []).join(',') || '', den: e.src || '' }));
+    const lex = set.lexList.map(e => Object.assign({ word: (e.words || []).join(',') || '', den: e.src || '' }, e.studentWrites ? { studentWrites: true } : {}));
     const groups = set.groups.filter(g => g.kind === 'tree').map(g => ({
       title: g.title || '',
       trees: (g.problems || []).map(p => ({
@@ -500,6 +500,7 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, trialSet 
   function delRow(i)   { setLex(l => l.filter((_, j) => j !== i)); }
   function setWord(i, v) { setLex(l => l.map((r, j) => j === i ? { ...r, word: v } : r)); }
   function setDen(i, v)  { setLex(l => l.map((r, j) => j === i ? { ...r, den: v } : r)); }
+  function setWrites(i, v) { setLex(l => l.map((r, j) => j === i ? { ...r, studentWrites: v || undefined } : r)); }
   function setType(i, v) { setLex(l => l.map((r, j) => j === i ? { ...r, type: v } : r)); }
   function addEntries(items) {
     setLex(l => {
@@ -538,7 +539,7 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, trialSet 
       </div>
       <div className="fe-lex-table">
         <div className="fe-lex-header">
-          <span>Word(s)</span><span>Denotation</span><span className="fe-lh-type">Type</span><span></span>
+          <span>Word(s)</span><span>Denotation</span><span className="fe-lh-type">Type</span><span></span><span></span>
         </div>
         {lex.map((row, i) => {
           const w0 = row.word.split(',')[0].trim();
@@ -556,12 +557,18 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, trialSet 
                   onChange={e => setType(i, e.target.value)} spellCheck={false} />
                 {entry && entry.err && <span className="fe-type-err" title={entry.err}>✕</span>}
               </div>
+              {/* S109: leave the entry for the student to write */}
+              <button type="button" className={'fe-writes-btn' + (row.studentWrites ? ' on' : '')} aria-pressed={!!row.studentWrites}
+                aria-label={'Students write the entry for ' + (w0 || 'this word')}
+                title={row.studentWrites ? 'Students write this entry. Press to give it to them instead.' : 'Leave this entry for students to write'}
+                onClick={() => setWrites(i, !row.studentWrites)}>{ico('edit-3', 15)}</button>
               <button className="fe-del-btn" onClick={() => delRow(i)} title="Remove">×</button>
+              {row.studentWrites && <div className="fe-lex-writes">Students write this entry. The denotation above is the answer key.</div>}
             </div>
           );
         })}
       </div>
-      <div className="fe-lex-hint">Separate synonyms with commas: <code>runs,run</code>. Use <code>L</code>=λ, <code>A</code>=∀, <code>E</code>=∃, <code>&amp;</code>=∧, <code>V</code>=∨, <code>~</code>=¬, <code>-&gt;</code>=→</div>
+      <div className="fe-lex-hint">Separate synonyms with commas: <code>runs,run</code>. Use <code>L</code>=λ, <code>A</code>=∀, <code>E</code>=∃, <code>&amp;</code>=∧, <code>V</code>=∨, <code>~</code>=¬, <code>-&gt;</code>=→. The pencil leaves an entry for students to write.</div>
       <ConstTypesPanel consts={consts} setConsts={setConsts} />
       <VarTypesPanel vars={vars} setVars={setVars} />
     </div>

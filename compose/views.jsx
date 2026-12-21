@@ -99,7 +99,136 @@ function leafToken(word, set) {
 }
 
 /* ---- TreeView ---------------------------------------------------------- */
-function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles, viewSwitches, onExportPng, exporting, wheelZoom }) {
+/* ---- S109: entries the student writes ----------------------------------- */
+// A worksheet marks a lexicon entry "studentWrites": its words have no meaning
+// in the tree until the student writes the entry, checked against the
+// worksheet's denotation (LCFormat.checkEntry). The entry is written in the
+// dock, on choosing the word in the tree, or in its row in the Lexicon tab.
+// Both edit one draft, held here, so either can be left for the other.
+// `saved` is { entry key: source } from the work store; an entry that no
+// longer passes (the worksheet changed) goes back to being written.
+function entryRefusal(res, entry, set) {
+  const F = window.LCFormat, word = String(entry.words[0]).replace(/_/g, ' ');
+  const list = (xs) => (xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);
+  const ty = (t) => E.typeToStr(t);
+  switch (res.why) {
+    case 'empty': return 'Write the entry first.';
+    case 'read': return 'This cannot be read as a formula yet. Check the brackets and operators.';
+    case 'type': return 'The types inside this entry do not fit together: ' + res.error + '. The variables a worksheet declares have fixed types.';
+    case 'constants': return 'The form is right. This worksheet writes ' + (res.names.length > 1 ? 'its constants ' : 'the constant ') + list(res.names) + '.';
+    case 'unbound': return 'No λ or quantifier binds ' + list(res.names) + '.';
+    case 'letters': return 'This is equivalent to the intended entry, but its variables give it type ' + ty(res.type) + '. Choose variables declared with the types the entry needs.';
+    case 'othertype': return 'This entry has type ' + ty(res.type) + ', and ⟨' + word + '⟩ has another type here.';
+    default: return 'The type is right. The meaning differs from the one intended for ⟨' + word + '⟩.';
+  }
+}
+function useStudentEntries({ set, storeKey, saved, onSave }) {
+  const F = window.LCFormat;
+  const [ui, setUi] = useState({});              // storeKey|key → { draft, fb, hint, open }
+  const [cue, setCue] = useState({ key: null, n: 0 });          // light up the row in the Lexicon tab
+  const [request, setRequest] = useState({ key: null, n: 0 });  // open the word in the tree
+  const [accepted, setAccepted] = useState({ key: null, n: 0 });
+  const list = React.useMemo(() => (set ? set.lexList.filter((e) => e.studentWrites && e.term && e.type) : []), [set]);
+  const written = React.useMemo(() => {
+    const out = {};
+    for (const e of list) {
+      const k = F.entryKey(e), src = saved && saved[k];
+      if (!src) continue;
+      const r = F.checkEntry(set, e, src);
+      if (r.ok) out[k] = { term: r.term, type: r.type, src };
+    }
+    return out;
+  }, [list, set, saved]);
+  if (!list.length) return null;
+  const of = (key) => list.find((e) => F.entryKey(e) === key);
+  const at = (key) => ui[storeKey + '|' + key] || {};
+  const patch = (key, p) => setUi((u) => ({ ...u, [storeKey + '|' + key]: { ...(u[storeKey + '|' + key] || {}), ...p } }));
+  const draft = (key) => { const a = at(key); return a.draft !== undefined ? a.draft : (written[key] ? written[key].src : ''); };
+  return {
+    list, written, cue, request, accepted, draft,
+    fb: (key) => at(key).fb || null,
+    hint: (key) => at(key).hint || 0,
+    // an accepted entry stays in force while it is being rewritten
+    isOpen: (key) => !written[key] || !!at(key).open,
+    setDraft: (key, v) => patch(key, { draft: v, fb: null }),
+    open: (key) => patch(key, { open: true }),
+    close: (key) => patch(key, written[key] ? { open: false, draft: undefined, fb: null } : { fb: null }),
+    pointAt: (key) => setCue((c) => ({ key, n: c.n + 1 })),
+    ask: (key, toDock) => setRequest((c) => ({ key, toDock: !!toDock, n: c.n + 1 })),
+    submit: (key) => {
+      const src = draft(key), e = of(key), r = F.checkEntry(set, e, src);
+      if (!r.ok) { patch(key, { fb: { kind: r.why === 'constants' ? 'warn' : 'bad', msg: entryRefusal(r, e, set) } }); return false; }
+      onSave({ ...(saved || {}), [key]: src });
+      patch(key, { open: false, draft: undefined, fb: null });
+      setAccepted((c) => ({ key, n: c.n + 1 }));
+      return true;
+    },
+    // the type, then the λs, then the entry itself
+    nextHint: (key) => {
+      const e = of(key), stage = at(key).hint || 0, outline = F.entryOutline(e);
+      const next = stage + 1 === 2 && !outline ? 3 : stage + 1;
+      const own = set.syntax === 'lc' ? e.src : E.asciiToUnicode(e.src);
+      patch(key, next >= 3 ? { hint: 3, draft: F.checkEntry(set, e, own).ok ? own : F.printIn(set, e.term), fb: null } : { hint: next });
+    },
+  };
+}
+// The type of the entry as it stands, worked out from what is typed.
+function EntryType({ set, src }) {
+  const rd = React.useMemo(() => window.LCFormat.readEntry(set, src), [set, src]);
+  return (
+    <div className="ew-type" aria-live="polite">
+      <span className="ew-type-k">Type</span>
+      {rd.ok && !rd.bare ? <TypeBadge type={rd.type} />
+        : <span className="ew-type-none">{rd.ok ? 'unknown: ' + rd.bare + ' is not declared in this worksheet'
+          : rd.stage === 'type' ? 'the types do not fit together'
+          : rd.stage === 'read' ? 'shown once the formula can be read' : 'shown as you write'}</span>}
+    </div>
+  );
+}
+function EntryHints({ entries, k, entry }) {
+  const n = entries.hint(k), outline = window.LCFormat.entryOutline(entry);
+  if (!n) return null;
+  return (
+    <div className="ew-hints">
+      <div className="ew-hint">The entry has type <TypeBadge type={entry.type} />.</div>
+      {n >= 2 && outline && <div className="ew-hint">It starts <span className="lx">{outline}</span></div>}
+      {n >= 3 && <div className="ew-hint">The entry is filled in. Check it to use it in the tree.</div>}
+    </div>
+  );
+}
+const entryHintLabel = (entries, k, entry) => {
+  const n = entries.hint(k);
+  return n === 0 ? 'Hint' : n === 1 && window.LCFormat.entryOutline(entry) ? 'Show how it starts' : n < 3 ? 'Show the entry' : null;
+};
+// The entry's row in the Lexicon tab, while it is to be written.
+function LexiconWriteRow({ set, entry, entries, answerKey }) {
+  const k = window.LCFormat.entryKey(entry), src = entries.draft(k), fb = entries.fb(k);
+  const word = entry.words.join(', ').replace(/_/g, ' ');
+  const ref = useRef(null);
+  const cued = entries.cue.key === k ? entries.cue.n : 0;
+  useEffect(() => {
+    if (!cued || !ref.current) return;
+    const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    ref.current.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+  }, [cued]);
+  return (
+    <div className="lex-item lex-write" ref={ref} data-lexkey={k} onFocus={(e) => { if (e.target.tagName === 'INPUT') entries.ask(k); }}>
+      <span key={cued} className="lex-cue" aria-hidden="true" />
+      <div className="lex-word">{word}<span className="todo-pill">to write</span></div>
+      <ExpressionInput value={src} onChange={(v) => entries.setDraft(k, v)} onSubmit={() => entries.submit(k)} syntax={set.syntax}
+        placeholder={'Entry for ' + word} status={fb ? 'err' : ''} />
+      <div className="lex-write-foot">
+        <EntryType set={set} src={src} />
+        <button type="button" className="btn-ghost lex-check" onClick={() => entries.submit(k)}>Check entry</button>
+      </div>
+      {entries.written[k] && <button type="button" className="lex-change" onClick={() => entries.close(k)}>Keep the entry as it was</button>}
+      {fb && <Feedback kind={fb.kind}>{fb.msg}</Feedback>}
+      {answerKey && <div className="lex-key">Answer key: <Notation ast={entry.term} /></div>}
+    </div>
+  );
+}
+
+function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles, viewSwitches, onExportPng, exporting, wheelZoom, entries }) {
   // ---- scope-target support (declared first so the working tree can key off it) ----
   // W14 (review 2.5): targetsMode 'any' means any one target completes the
   // derivation (equivalent formulations / either scope acceptable) — graded
@@ -171,13 +300,14 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     if (ty) { try { type = treeTextWidth(treeHtmlText(E.typeToHTML(typeof ty === 'string' ? E.parseType(ty) : ty)), '12px Spectral, Georgia, serif') + 8; } catch (e) {} }
     if (leaf) {
       const box = treeTextWidth(String(node.word || ''), '600 16px Spectral, Georgia, serif') + 32;
-      return { w: Math.max(box, formula, type), h };
+      const wait = window.LCFormat.studentEntryOf(set, node) ? 100 : 0; // "write its entry"
+      return { w: Math.max(box, formula, type, wait), h };
     }
     const label = treeTextWidth(String(node.label || '•'), 'italic 13px Spectral, Georgia, serif') + 32;
     const span = Math.min(150, treeTextWidth(spanOf(node, 4), 'italic 12px Spectral, Georgia, serif')) + 32;
     const pending = 100; // "awaiting children" wraps at this width
     return { w: Math.max(label, span, pending, formula, type), h };
-  }, [solution, fontsReady]);
+  }, [solution, fontsReady, set]);
   const layout = React.useMemo(() => layoutTree(root, density, nodeWidthOf), [root, density, nodeWidthOf]);
   const parentMap = React.useMemo(() => {
     const pm = {};
@@ -228,6 +358,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   // a rule is chosen the ExpressionInput's own autoFocus takes over.
   useEffect(() => {
     if (selected && !chosen && dockRef.current) {
+      if (selected.from === 'panel') return; // S109: the student is typing in the Lexicon tab
       // S92: the focus view selects its ready node by itself; focus follows
       // only once the student has acted (moved, or composed a node)
       if (focusModeRef.current && !focusIntoDockRef.current) return;
@@ -278,7 +409,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     } else if (!leaf) {
       bits.push(avail ? 'ready to compose, press Enter to choose a rule' : 'awaiting children');
     } else if (avail) {
-      bits.push('this word has several entries, press Enter to choose one');
+      bits.push(writeEntryOf(node) ? 'this word has no entry yet, press Enter to write it' : 'this word has several entries, press Enter to choose one');
     } else if (tok.vacuous) {
       bits.push('vacuous, takes no part in the composition');
     }
@@ -546,15 +677,21 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const printHere = (term) => (D.printIn ? D.printIn(set, term) : E.toStr(term));
   const idxTypes = React.useMemo(() => (D.indexTypes ? D.indexTypes(set, root) : {}), [set, root]);
   // A leaf whose word has several entries waits for the student's choice.
-  const needsEntry = (node) => (!node.children || !node.children.length) && !!(solution[node.id] && solution[node.id].alts);
+  // S109: so does a leaf whose entry the student writes (useStudentEntries).
+  const writeEntryOf = (node) => (entries ? window.LCFormat.studentEntryOf(set, node) : null);
+  const writtenFor = (node) => { const e = writeEntryOf(node); return e ? entries.written[window.LCFormat.entryKey(e)] || null : null; };
+  const needsEntry = (node) => (!node.children || !node.children.length) && (!!(solution[node.id] && solution[node.id].alts) || !!writeEntryOf(node));
 
   // dynamic meaning: a student-set meaning (incl. shifts) wins; leaves fall
   // back to the lexical / trace meaning computed by the solver.
   const getMeaning = useCallback((node) => {
     if (effectiveMeanings[node.id]) return effectiveMeanings[node.id];
-    if (!node.children || node.children.length === 0) return (solution[node.id] && !solution[node.id].alts) ? solution[node.id] : null;
+    if (!node.children || node.children.length === 0) {
+      if (writeEntryOf(node)) { const w = writtenFor(node); return w ? { term: w.term, type: w.type, rule: 'lex' } : null; }
+      return (solution[node.id] && !solution[node.id].alts) ? solution[node.id] : null;
+    }
     return null;
-  }, [effectiveMeanings, solution]);
+  }, [effectiveMeanings, solution, entries && entries.written]);
 
   const indexOfChild = (c) => (D.treeIndexOf ? D.treeIndexOf(set, c) : ((c.word && /^\d+$/.test(c.word)) ? c.word : null));
   const isVacuousLeaf = (c) => !!(D.isVacuous && D.isVacuous(set, c));
@@ -791,14 +928,14 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       node: n, leaf, m, shiftable,
       // S91: a word with several entries waits for a choice; a node that
       // does not compose shows the red X here too
-      altLeaf: leaf && needsEntry(n), stuck: !leaf && stuckHere(n),
+      altLeaf: leaf && needsEntry(n), toWrite: leaf && !!writeEntryOf(n), stuck: !leaf && stuckHere(n),
       index: leaf && tok.index ? tok.index : null,
       trace: leaf && tok.trace && !tok.pronoun ? tok.trace : null,
       marker: leaf && isMarkerLeaf(n),
       status: m ? 'done' : (avail || (!leaf && needsChoiceBelow(n))) ? 'ready' : leaf ? 'leaf' : 'wait',
       label: leaf ? String(n.word || '') : (n.label || '•'),
       span: leaf ? '' : spanOf(n, 5),
-      a11y: nodeA11yLabel(n, m, leaf, avail, shiftable, tok) + (!leaf && stuckHere(n) ? '. This does not compose' : '') + (leaf && needsEntry(n) && !m ? '. Choose an entry' : ''),
+      a11y: nodeA11yLabel(n, m, leaf, avail, shiftable, tok) + (!leaf && stuckHere(n) ? '. This does not compose' : '') + (leaf && needsEntry(n) && !m ? (writeEntryOf(n) ? '. Write its entry' : '. Choose an entry') : ''),
       waitingFor: leaf ? [] : realChildren(n).filter((c) => !getMeaning(c)).map((c) => c.label || c.word || '•'),
       kids: leaf ? [] : n.children.map(ghostInfo),
     };
@@ -888,7 +1025,12 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       return srcs.map((t) => (t ? T.model(t, E, map) : null));
     } catch (e) { return null; }
   }, [answerTiles, chosen]);
-  const pieces = usePieces({ models: pieceModels, value: val, onChange: setVal, fieldRef: entryRef, touch: coarse, syntax: set && set.syntax });
+  // S109: an entry is written with the same drawn answer and keys, with no
+  // formula to take pieces from
+  const writing = selected && selected.mode === 'write' && !chosen && entries ? selected : null;
+  const pieces = usePieces({ models: writing ? null : pieceModels, free: !!(writing && answerTiles && window.LCTiles), fieldRef: entryRef, touch: coarse, syntax: set && set.syntax,
+    value: writing ? entries.draft(writing.k) : val, onChange: writing ? ((v) => entries.setDraft(writing.k, v)) : setVal });
+  const writeFb = writing ? entries.fb(writing.k) : null;
   const formulaAt = (k, ast) => (pieces && pieceModels && pieceModels[k] ? pieces.formula(k) : <Notation ast={ast} />);
 
   const stuckNode = (layout.nodes.find(({ node }) => stuckHere(node)) || {}).node || null;
@@ -1035,7 +1177,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   useEffect(() => {
     if (!allow.autoNN) return;
     const work = Object.assign({}, effectiveMeanings);
-    const localGet = (n) => work[n.id] || ((!n.children || !n.children.length) ? (solution[n.id] || null) : null);
+    const localGet = (n) => work[n.id] || ((!n.children || !n.children.length) ? getMeaning(n) : null); // a word still without an entry gives nothing
     let again = true, changed = false, guard = 0;
     while (again && guard++ < 50) {
       again = false;
@@ -1049,7 +1191,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       }
     }
     if (changed) effectiveSetMeanings(work);
-  }, [effectiveMeanings, allow.autoNN, layout, solution]);
+  }, [effectiveMeanings, allow.autoNN, layout, solution, entries && entries.written]);
 
   const allowedShiftsFor = useCallback((type) => {
     if (type == null) return [];
@@ -1301,11 +1443,57 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     return () => { cancelAnimationFrame(id1); cancelAnimationFrame(id2); };
   }, [readyKey]);
 
+  // S109: write the entry of a word, in the dock; the Lexicon tab shows its
+  // row. `from` is 'panel' when the row itself was entered, and then the
+  // keyboard focus stays there.
+  function openWriter(node, from) {
+    const entry = writeEntryOf(node);
+    if (!entry) return;
+    const k = window.LCFormat.entryKey(entry);
+    entries.open(k);
+    if (from !== 'panel') entries.pointAt(k);
+    setSelected({ node, mode: 'write', entry, k, from });
+    setChosen(null); setVal(''); setFb(null); setRejected({}); setQrPick(null);
+  }
+  const requestRef = useRef(entries ? entries.request.n : 0);
+  useEffect(() => {
+    if (!entries || entries.request.n === requestRef.current) return;
+    requestRef.current = entries.request.n;
+    const k = entries.request.key;
+    if (selected && selected.mode === 'write' && selected.k === k) return;
+    const hit = layout.nodes.find(({ node }) => { const e = writeEntryOf(node); return e && window.LCFormat.entryKey(e) === k; });
+    if (hit) openWriter(hit.node, entries.request.toDock ? undefined : 'panel');
+  }, [entries && entries.request.n]);
+  // accepted, from the dock or from the row: back to the tree
+  const acceptedRef = useRef(entries ? entries.accepted.n : 0);
+  useEffect(() => {
+    if (!entries || entries.accepted.n === acceptedRef.current) return;
+    acceptedRef.current = entries.accepted.n;
+    if (!(selected && selected.mode === 'write' && selected.k === entries.accepted.key)) return;
+    lastPickedRef.current = selected.node.id;
+    const word = String(selected.node.word).replace(/_/g, ' ');
+    setSelected(null);
+    setFb({ kind: 'good', msg: 'Entry accepted. ⟨' + word + '⟩ has this meaning throughout the worksheet.' });
+  }, [entries && entries.accepted.n]);
+  // feedback or a hint makes the dock taller: keep the word in view above it
+  const writeTall = writing ? (writeFb ? writeFb.msg : '') + '|' + entries.hint(writing.k) : '';
+  useEffect(() => {
+    if (!writing || focusMode) return;
+    let id2 = 0;
+    const id1 = requestAnimationFrame(() => { id2 = requestAnimationFrame(() => revealNodes([writing.node.id])); });
+    return () => { cancelAnimationFrame(id1); cancelAnimationFrame(id2); };
+  }, [writeTall]);
+  function closeWriter() {
+    if (selected && selected.mode === 'write') entries.close(selected.k);
+    setSelected(null); setFb(null);
+  }
+
   function pickNode(node) {
     setLive('');
     const leaf = !node.children || node.children.length === 0;
     const m = getMeaning(node);
     const pa = isPA(node);
+    if (leaf && writeEntryOf(node) && !m) { openWriter(node); return; }
     // a node that already has a meaning
     if (m) {
       const shifts = allowedShiftsFor(m.type);
@@ -1516,6 +1704,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const announce = React.useMemo(() => {
     const txt = (m, fallback) => (typeof m === 'string' ? m : fallback);
     if (live) return { kind: 'info', text: live };
+    if (writeFb) return { kind: 'bad', text: 'Not accepted. ' + writeFb.msg };
     if (fb) {
       const lead = fb.kind === 'good' ? 'Correct. ' : fb.kind === 'bad' ? 'Not accepted. ' : '';
       return { kind: fb.kind, text: lead + txt(fb.msg, '') };
@@ -1548,10 +1737,11 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         : 'All nodes are resolved, but the root is type ' + ty + '. Apply Existential Closure or another operation to reach type t.' };
     }
     return { kind: '', text: '' };
-  }, [live, fb, allDone, allNodesDone, rootDone, rootMeaning, hasScopes, scopeFb,
+  }, [live, fb, writeFb, allDone, allNodesDone, rootDone, rootMeaning, hasScopes, scopeFb,
       hasSingleTarget, singleFb, problem, completedTargets]);
 
   const availCount = layout.nodes.filter(({ node }) => isAvailable(node)).length;
+  const toWriteCount = new Set(layout.nodes.filter(({ node }) => !getMeaning(node) && writeEntryOf(node)).map(({ node }) => window.LCFormat.entryKey(writeEntryOf(node)))).size;
   const sentence = problem.gloss || treeGloss(root);
 
   return (
@@ -1774,6 +1964,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             const altLeaf = leaf && needsEntry(node);
             const stuck = !leaf && stuckHere(node);
             if (stuck) cls.push('no-compose');
+            const toWrite = altLeaf && !m && !!writeEntryOf(node);
+            if (toWrite) cls.push('to-write');
             if (inPreview && node.id === qrPreview.moved) cls.push('qr-slot');
             if (inPreview && qrPreview.fresh.has(node.id)) cls.push('qr-new');
             const qrCand = !inPreview && qrSiteIds.indexOf(node.id) !== -1;
@@ -1865,7 +2057,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                   if (reopened || (inPreview && !m)) return null;
                   if (stuck) return <span className="node-nocompose" aria-hidden="true"><span className="nc-x">✕</span><span className="nc-text">This does not compose</span></span>;
                   if (!leaf && !m) return <span className={'node-meaning pending' + (avail ? ' is-ready' : '')}>{avail ? 'ready' : 'awaiting children'}</span>;
-                  if (altLeaf && !m) return <span className="node-meaning pending is-ready">choose an entry</span>;
+                  if (altLeaf && !m) return <span className="node-meaning pending is-ready">{toWrite ? 'write its entry' : 'choose an entry'}</span>;
                   return null;
                 })()}
               </div>
@@ -1885,6 +2077,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           e.stopPropagation();
           if (qrPick) { cancelQRPick(); }
           else if (chosen) { if (selected && selected.pa) setSelected(null); setChosen(null); setFb(null); }
+          else if (selected && selected.mode === 'write') { closeWriter(); }
           else if (selected && !(focusMode && selected.mode === 'compose')) { setSelected(null); setFb(null); setRejected({}); }
         }}>
         {/* S81: both regions are always present, so a screen reader is
@@ -1954,6 +2147,9 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           const acts = [];
           if (fm && canShift) acts.push(<button key="sh" className="btn-ghost focus-act" onClick={() => { focusIntoDockRef.current = true; pickNode(focusNode); }}>⇅ Type-shift</button>);
           if (fm && fm.shifted && !canShift) acts.push(<button key="un" className="btn-ghost focus-act" onClick={() => { focusIntoDockRef.current = true; pickNode(focusNode); }}>Undo shift</button>);
+          for (const c of (focusNode.children || []).filter((c) => !getMeaning(c) && writeEntryOf(c))) {
+            acts.push(<button key={'w' + c.id} className="btn-ghost focus-act" onClick={() => { focusIntoDockRef.current = true; openWriter(c); }}>Write the entry for ⟨{String(c.word).replace(/_/g, ' ')}⟩</button>);
+          }
           if (isRaisable(focusNode)) acts.push(<button key="qr" className="btn-ghost focus-act" onClick={() => startQRPick(focusNode)}>⤒ Raise</button>);
           if (fm) acts.push(<button key="rs" className="btn-ghost focus-act" onClick={() => resetNode(focusNode)}>↺ Reset this node</button>);
           return acts.length ? <div className="focus-acts" role="group" aria-label={'Actions for ' + (focusNode.label || 'this node')}>{acts}</div> : null;
@@ -1961,6 +2157,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         {!stuckNode && !selected && !qrPick && !allDone && !focusMode && (
           <div className="dock-hint">
             {mapMode ? 'Tap a node to work on it.'
+              : toWriteCount > 0 ? (toWriteCount > 1 ? toWriteCount + ' words have no entry yet. Select one to write it.' : 'One word has no entry yet. Select it to write its entry.')
               : availCount > 0 ? 'Select a highlighted node to compute its meaning.'
               : 'Work bottom-up — the next node lights up once its children are resolved.'}
           </div>
@@ -1984,11 +2181,47 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
               <TypeBadge type={selected.m.type} />
             </div>
             <div style={{display:'flex',gap:10}}>
-              <button className="btn-ghost" onClick={() => resetNode(selected.node)}>↺ Reset this node</button>
+              {writeEntryOf(selected.node) ? <button className="btn-ghost" onClick={() => openWriter(selected.node)}>Change the entry</button> : <button className="btn-ghost" onClick={() => resetNode(selected.node)}>↺ Reset this node</button>}
               <button className="btn-ghost" onClick={() => { setSelected(null); setFb(null); }}>Close</button>
             </div>
           </>
         )}
+
+        {writing && !qrPick && (() => {
+          const { k, entry } = writing, src = entries.draft(k);
+          const word = String(writing.node.word).replace(/_/g, ' ');
+          const others = entry.words.filter((w) => w !== writing.node.word).map((w) => w.replace(/_/g, ' '));
+          const hintLabel = LC_ASSESSMENT ? null : entryHintLabel(entries, k, entry);
+          const vars = window.LCFormat.declaredVariables(set);
+          return (
+            <div className="entry-writer" role="group" aria-labelledby="entry-writer-label">
+              <div className="dock-label" id="entry-writer-label">Write the entry for <span className="ew-word">⟨{word}⟩</span>{others.length > 0 && <span className="dock-sub"> it serves {others.join(', ')} too</span>}</div>
+              <div className={'entry-row' + (pieces ? ' pc-on' : '')} ref={entryRef}>
+                {pieces && pieces.answer({ status: writeFb ? 'err' : '', placeholder: coarse ? 'Tap here to type, or use the keys below' : 'The entry, drawn as you type' })}
+                <ExpressionInput value={src} onChange={pieces ? pieces.onType : ((v) => entries.setDraft(k, v))} onSubmit={() => entries.submit(k)} apiRef={api}
+                  autoFocus={writing.from !== 'panel'} syntax={set && set.syntax} placeholder={'The entry for ' + word + ', a λ-term'} status={writeFb ? 'err' : ''} />
+                <button className="btn btn-primary" onClick={() => entries.submit(k)}>Check entry</button>
+              </div>
+              <div className="ew-info">
+                <EntryType set={set} src={src} />
+                {vars.length > 0 && (
+                  <div className="ew-vars">Variables {vars.map((v, i) => (
+                    <span key={i} className="ew-var"><span className="lx">{v.names.join(', ')}</span>: <TypeBadge type={v.type} /></span>
+                  ))}</div>
+                )}
+              </div>
+              {writeFb && <Feedback kind={writeFb.kind}>{writeFb.msg}</Feedback>}
+              {!LC_ASSESSMENT && <EntryHints entries={entries} k={k} entry={entry} />}
+              {pieces && pieces.keys}
+              <div className="dock-tools">
+                <SymbolPalette enabledOps={allowed && allowed.ops} idiom={null} syntax={set && set.syntax} touch={coarse} onInsert={(t) => api.current && api.current.insert(t)} />
+                <span style={{ flex: 1 }} />
+                {hintLabel && <button className="btn-ghost ew-hint-btn" onClick={() => { entries.nextHint(k); if (!coarse) requestAnimationFrame(() => api.current && api.current.focus()); }}>{icoL('lightbulb')}{hintLabel}</button>}
+                <button className="btn-ghost" onClick={closeWriter}>{entries.written[k] ? 'Keep the entry as it was' : 'Cancel'}</button>
+              </div>
+            </div>
+          );
+        })()}
 
         {selected && !qrPick && selected.mode === 'lex' && (
           <>
@@ -2022,6 +2255,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                 </button>
               ))}
               {selected.m.shifted && <button className="btn-ghost" style={{ alignSelf: 'center' }} onClick={revertShift}>Undo shift</button>}
+              {!selected.m.shifted && writeEntryOf(selected.node) && <button className="btn-ghost" style={{ alignSelf: 'center' }} onClick={() => openWriter(selected.node)}>Change the entry</button>}
               <button className="btn-ghost" style={{ alignSelf: 'center' }} onClick={() => { setSelected(null); setFb(null); }}>Cancel</button>
             </div>
             <div className="dock-hint" style={{ fontSize: 13 }}>A type-shift rewrites this node’s denotation in place, so it can combine with its sister.</div>

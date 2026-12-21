@@ -692,7 +692,7 @@ kbd { font-family: var(--mono); font-size: 0.88em; background: var(--panel-2); b
 .fe-add-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
 .fe-lex-table { display: flex; flex-direction: column; gap: 4px; }
 .fe-lex-header {
-  display: grid; grid-template-columns: 1fr 1.5fr 74px 22px;
+  display: grid; grid-template-columns: 1fr 1.5fr 74px 26px 22px;
   gap: 6px; padding: 4px; border: 1.5px solid transparent;
   font-size: 10.5px; color: var(--faint-text); letter-spacing: 0.04em; text-transform: uppercase;
 }
@@ -712,7 +712,7 @@ kbd { font-family: var(--mono); font-size: 0.88em; background: var(--panel-2); b
 .fe-vt-chev { margin-left: auto; font-size: 10px; color: var(--faint); }
 .fe-vt-toggle:hover .fe-vt-title { color: var(--accent); }
 .fe-lex-row {
-  display: grid; grid-template-columns: 1fr 1.5fr 74px 22px;
+  display: grid; grid-template-columns: 1fr 1.5fr 74px 26px 22px;
   gap: 6px; align-items: center; padding: 4px; border-radius: 8px; border: 1.5px solid transparent;
 }
 .fe-lex-row.ok { border-color: color-mix(in oklab, var(--good) 25%, transparent); }
@@ -3270,3 +3270,53 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
 .fe-file-sep { height: 1px; background: var(--line); margin: 4px 6px; }
 .fe-file-btn.on { background: var(--panel-2); }
 .fe-page-status { white-space: nowrap; }
+
+/* =========================================================================
+   S109 — entries the student writes. A word with no entry is a dashed box in
+   the tree with "write its entry" under it, its row in the Lexicon tab holds a
+   field, and the tab carries a "to write" count. The row and the count light
+   up three times when the exercise opens and when the word is chosen, then
+   stay marked; under reduced motion the marks alone carry it.
+   ========================================================================= */
+.todo-pill {
+  display: inline-block; padding: 1px 8px; border-radius: 999px; white-space: nowrap;
+  font-size: 11px; font-weight: 700; line-height: 1.5; letter-spacing: 0;
+  color: var(--accent-ink); background: var(--accent-soft); border: 1px solid var(--accent);
+  animation: todo-glow 1s ease-in-out 3;
+}
+.lex-word .todo-pill { margin-left: auto; animation: none; }
+.rp-reopen .todo-pill { margin-top: 10px; padding: 8px 1px; }
+@keyframes todo-glow { 50% { box-shadow: 0 0 0 5px color-mix(in oklab, var(--accent) 35%, transparent); } }
+.todo-dot { position: absolute; top: 4px; left: calc(50% + 10px); min-width: 17px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 17px; text-align: center; color: var(--on-accent); background: var(--accent); animation: todo-glow 1s ease-in-out 3; }
+.mb-tab, .tb-ref { position: relative; }
+.tb-ref .todo-dot { top: -6px; left: auto; right: -6px; }
+.tree-wrap .node-box.to-write, .tree-wrap.hl-ready .node-box.available.to-write { border-style: dashed; border-width: 2px; }
+.lex-item.lex-write { position: relative; border-left: 3px solid var(--accent); padding-left: 15px; }
+.lex-write > *:not(.lex-cue) { position: relative; }
+.lex-cue { position: absolute; inset: 0; pointer-events: none; background: var(--accent-soft); opacity: 0; animation: lex-cue 1s ease-in-out 3; }
+@keyframes lex-cue { 50% { opacity: 1; } }
+.lex-write .entry { margin-top: 8px; min-width: 0; }
+.lex-write .entry { flex-wrap: wrap; padding: 0 12px; }
+.lex-write .entry input { font-size: 15px; padding: 8px 0; flex: 1 1 100%; }
+.lex-write .entry .live { flex: 1 1 100%; max-width: none; padding: 0 0 8px; font-size: 15px; white-space: normal; }
+.lex-write-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.lex-write .feedback { margin-top: 8px; font-size: 13px; }
+.lex-check { flex: none; }
+.lex-change { margin-top: 5px; padding: 2px 0; border: 0; background: none; cursor: pointer; font: inherit; font-size: 12px; color: var(--accent-ink); text-decoration: underline; text-underline-offset: 2px; }
+.lex-key { margin-top: 8px; font-size: 13px; color: var(--muted); }
+.ew-type { display: flex; align-items: baseline; gap: 8px; font-size: 14px; min-height: 22px; }
+.ew-type-k { font-size: 12px; color: var(--muted); }
+.ew-type-none { font-size: 12.5px; color: var(--muted); font-style: italic; }
+.ew-info { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 18px; }
+.ew-word { text-transform: none; letter-spacing: 0; }
+.entry-writer { display: flex; flex-direction: column; gap: 10px; }
+.ew-vars { font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.ew-hints { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.fe-lex-writes { grid-column: 1 / -1; padding: 0 2px 2px; font-size: 12px; color: var(--accent-ink); }
+.fe-writes-btn { width: 26px; height: 26px; display: grid; place-items: center; padding: 0; border: 1.5px solid transparent; border-radius: 7px; background: none; color: var(--muted); cursor: pointer; }
+.fe-writes-btn:hover { border-color: var(--line); color: var(--ink); }
+.fe-writes-btn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); }
+.entry-row > .btn { min-height: 40px; }
+@media (max-height: 800px) { .entry-writer .palette-tip { display: none; } }
+.app.is-mobile .lex-check, .app.is-mobile .lex-change { min-height: 40px; }
+@media (prefers-reduced-motion: reduce) { .todo-pill, .todo-dot, .lex-cue { animation: none; } }

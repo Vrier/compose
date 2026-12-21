@@ -127,7 +127,10 @@ The same body has a Tree switch off the phone, **Mouse wheel zooms the tree**
   puts the palette in one row that scrolls. A touch on the answer calls
   `preventDefault` on its pointerdown, so no mousedown lands beside the moved
   dock and takes the focus. On a touch screen the palette also has x y z . , =
-  (`TOUCH_KEYS` in components.jsx), seven keys a row on a phone. ◀ ▶ move the
+  (`TOUCH_KEYS` in components.jsx), seven keys a row on a phone. An entry the
+  student writes (S109) uses the same drawn answer, keys and keyboard, with no
+  formula to take pieces from (`usePieces({ free })`); the focus view offers it
+  as a button in the dock, and Reference carries the count to write. ◀ ▶ move the
   cursor. Tokens without a space between them stay
   on one line (`.pc-word`). The keyboard: one tab stop per formula, ← → Home
   End move, Enter selects and widens, Escape clears a selection (and otherwise

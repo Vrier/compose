@@ -265,6 +265,10 @@
           ],
           "description": "aps idiom only: a word with no translation of its own, used by the rules Pronoun, RelPro and Conjunction. An entry with a kind carries no denotation."
         },
+        "studentWrites": {
+          "type": "boolean",
+          "description": "true leaves the entry for the student to write; the denotation is the answer key it is checked against (default idiom only)."
+        },
         "den": {
           "type": "string",
           "deprecated": true,

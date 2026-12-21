@@ -76,6 +76,7 @@ to a worksheet file to get editor autocomplete and validation in VS Code.
 | `domain.constants` / `domain.variables` | Maps a type (`e`, `t`, `v`, or a function type like `<e,t>`) to a space-separated list of symbols of that type. Ranges like `a-s` expand. |
 | `domain.multiLetterNames` | Allow identifiers longer than one letter (default `true`). |
 | `lexicon[]` | Each entry lists the surface `words` that share a `denotation` (a λ-term). `displayAs` optionally overrides how a symbol renders in the tree. ASCII `L`→λ, `A`→∀, `E`→∃, `i`/`ι`→ι are accepted in denotations. |
+| `lexicon[].studentWrites` | `true` leaves the entry for the student to write (S109). Its words have no meaning in the tree until an entry is accepted, and the `denotation` is the answer key: an entry passes when it is equivalent to it (α, β, η, the order of conjuncts and disjuncts) and has the same type. One accepted entry serves every tree of the worksheet and every word in `words`. The default idiom only; the aps idiom gives the entry and reports a warning. |
 | `rules.composition` | Which composition rules are offered. `functionApplication` and `nonBranchingNodes` default on. |
 | `rules.typeShifts` | Array of enabled type-shifter keys: `lift`, `ident`, `iota`, `aop`, `be`, `lower`, `mod`, `modpred`, `ec-e` (EC over individuals), `ec-v` (EC over events), `ec-i` (EC over times), `ec` (polymorphic EC), `raiseO`, `raiseS`. |
 | `rules.quantifierRaising` | Enable drag-and-drop QR. |

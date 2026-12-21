@@ -706,7 +706,7 @@ kbd { font-family: var(--mono); font-size: 0.88em; background: var(--panel-2); b
 .fe-add-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
 .fe-lex-table { display: flex; flex-direction: column; gap: 4px; }
 .fe-lex-header {
-  display: grid; grid-template-columns: 1fr 1.5fr 74px 22px;
+  display: grid; grid-template-columns: 1fr 1.5fr 74px 26px 22px;
   gap: 6px; padding: 4px; border: 1.5px solid transparent;
   font-size: 10.5px; color: var(--faint-text); letter-spacing: 0.04em; text-transform: uppercase;
 }
@@ -726,7 +726,7 @@ kbd { font-family: var(--mono); font-size: 0.88em; background: var(--panel-2); b
 .fe-vt-chev { margin-left: auto; font-size: 10px; color: var(--faint); }
 .fe-vt-toggle:hover .fe-vt-title { color: var(--accent); }
 .fe-lex-row {
-  display: grid; grid-template-columns: 1fr 1.5fr 74px 22px;
+  display: grid; grid-template-columns: 1fr 1.5fr 74px 26px 22px;
   gap: 6px; align-items: center; padding: 4px; border-radius: 8px; border: 1.5px solid transparent;
 }
 .fe-lex-row.ok { border-color: color-mix(in oklab, var(--good) 25%, transparent); }
@@ -3284,6 +3284,56 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
 .fe-file-sep { height: 1px; background: var(--line); margin: 4px 6px; }
 .fe-file-btn.on { background: var(--panel-2); }
 .fe-page-status { white-space: nowrap; }
+
+/* =========================================================================
+   S109 — entries the student writes. A word with no entry is a dashed box in
+   the tree with "write its entry" under it, its row in the Lexicon tab holds a
+   field, and the tab carries a "to write" count. The row and the count light
+   up three times when the exercise opens and when the word is chosen, then
+   stay marked; under reduced motion the marks alone carry it.
+   ========================================================================= */
+.todo-pill {
+  display: inline-block; padding: 1px 8px; border-radius: 999px; white-space: nowrap;
+  font-size: 11px; font-weight: 700; line-height: 1.5; letter-spacing: 0;
+  color: var(--accent-ink); background: var(--accent-soft); border: 1px solid var(--accent);
+  animation: todo-glow 1s ease-in-out 3;
+}
+.lex-word .todo-pill { margin-left: auto; animation: none; }
+.rp-reopen .todo-pill { margin-top: 10px; padding: 8px 1px; }
+@keyframes todo-glow { 50% { box-shadow: 0 0 0 5px color-mix(in oklab, var(--accent) 35%, transparent); } }
+.todo-dot { position: absolute; top: 4px; left: calc(50% + 10px); min-width: 17px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 17px; text-align: center; color: var(--on-accent); background: var(--accent); animation: todo-glow 1s ease-in-out 3; }
+.mb-tab, .tb-ref { position: relative; }
+.tb-ref .todo-dot { top: -6px; left: auto; right: -6px; }
+.tree-wrap .node-box.to-write, .tree-wrap.hl-ready .node-box.available.to-write { border-style: dashed; border-width: 2px; }
+.lex-item.lex-write { position: relative; border-left: 3px solid var(--accent); padding-left: 15px; }
+.lex-write > *:not(.lex-cue) { position: relative; }
+.lex-cue { position: absolute; inset: 0; pointer-events: none; background: var(--accent-soft); opacity: 0; animation: lex-cue 1s ease-in-out 3; }
+@keyframes lex-cue { 50% { opacity: 1; } }
+.lex-write .entry { margin-top: 8px; min-width: 0; }
+.lex-write .entry { flex-wrap: wrap; padding: 0 12px; }
+.lex-write .entry input { font-size: 15px; padding: 8px 0; flex: 1 1 100%; }
+.lex-write .entry .live { flex: 1 1 100%; max-width: none; padding: 0 0 8px; font-size: 15px; white-space: normal; }
+.lex-write-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.lex-write .feedback { margin-top: 8px; font-size: 13px; }
+.lex-check { flex: none; }
+.lex-change { margin-top: 5px; padding: 2px 0; border: 0; background: none; cursor: pointer; font: inherit; font-size: 12px; color: var(--accent-ink); text-decoration: underline; text-underline-offset: 2px; }
+.lex-key { margin-top: 8px; font-size: 13px; color: var(--muted); }
+.ew-type { display: flex; align-items: baseline; gap: 8px; font-size: 14px; min-height: 22px; }
+.ew-type-k { font-size: 12px; color: var(--muted); }
+.ew-type-none { font-size: 12.5px; color: var(--muted); font-style: italic; }
+.ew-info { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 18px; }
+.ew-word { text-transform: none; letter-spacing: 0; }
+.entry-writer { display: flex; flex-direction: column; gap: 10px; }
+.ew-vars { font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.ew-hints { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.fe-lex-writes { grid-column: 1 / -1; padding: 0 2px 2px; font-size: 12px; color: var(--accent-ink); }
+.fe-writes-btn { width: 26px; height: 26px; display: grid; place-items: center; padding: 0; border: 1.5px solid transparent; border-radius: 7px; background: none; color: var(--muted); cursor: pointer; }
+.fe-writes-btn:hover { border-color: var(--line); color: var(--ink); }
+.fe-writes-btn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); }
+.entry-row > .btn { min-height: 40px; }
+@media (max-height: 800px) { .entry-writer .palette-tip { display: none; } }
+.app.is-mobile .lex-check, .app.is-mobile .lex-change { min-height: 40px; }
+@media (prefers-reduced-motion: reduce) { .todo-pill, .todo-dot, .lex-cue { animation: none; } }
 
 
 /* ===========================================================================
@@ -6734,6 +6784,97 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     return null;
   }
 
+  /* ---- entries the student writes (S109) -------------------------------- */
+  // A lexicon entry marked "studentWrites" is left for the student: its words
+  // have no meaning in the tree until an entry is accepted, and the worksheet's
+  // denotation is the key it is checked against. The solver still reads the key.
+  // The name an accepted entry is saved under: the entry's first word, so that
+  // a synonym added later does not lose it.
+  const entryKey = (entry) => String((entry && entry.words && entry.words[0]) || '');
+  // The entry a leaf waits for, or null: not a trace, an index or a vacuous
+  // word, nor a leaf with an entry of its own in the tree.
+  function studentEntryOf(set, node) {
+    if (!set || !node || !node.word || (node.children && node.children.length)) return null;
+    if (node.entry != null || traceOf(set, node.word) || indexOf(set, node) !== null || isVacuous(set, node)) return null;
+    const lx = set.lex && Object.prototype.hasOwnProperty.call(set.lex, node.word) ? set.lex[node.word] : null;
+    return lx && lx.studentWrites && lx.term && lx.type ? lx : null;
+  }
+  // Read an entry as it is typed: { ok, term, type }, or { ok: false, stage }
+  // with stage 'empty', 'read' (not a term) or 'type' (its types clash, with
+  // `error`). `bare` names a lone undeclared symbol, whose type is unknown.
+  function readEntry(set, src) {
+    if (!String(src || '').trim()) return { ok: false, stage: 'empty' };
+    const pr = parseIn(set, src);
+    if (!pr.ok) return { ok: false, stage: 'read', error: pr.error };
+    let type;
+    try { type = inferType(pr.ast, set.typeEnv, isLC(set) ? { lc: true } : undefined); }
+    catch (ex) { return { ok: false, stage: 'type', term: pr.ast, error: ex.message }; }
+    const bare = pr.ast.t === 'sym' && set.typeEnv[pr.ast.name] === undefined && !/^\d+$/.test(pr.ast.name) ? pr.ast.name : null;
+    return { ok: true, term: pr.ast, type, bare };
+  }
+  const permutations = (xs) => (xs.length < 2 ? [xs] : xs.reduce((out, x, i) =>
+    out.concat(permutations(xs.slice(0, i).concat(xs.slice(i + 1))).map((r) => [x].concat(r))), []));
+  // Check an entry against its key. { ok: true, term, type } when it is
+  // equivalent (α, β, η, and the order of conjuncts and disjuncts) and of the
+  // same type; else { ok: false, why } with why one of
+  //   'empty' | 'read' | 'type' (types clash inside it, `error`)
+  //   'constants'  right but for the names of its constants (`names`, the key's)
+  //   'unbound'    a variable no λ or quantifier binds (`names`)
+  //   'letters'    equivalent, but its variables give it another type (`type`)
+  //   'othertype'  of another type than the key (`type`)
+  //   'meaning'    of the right type, with another meaning
+  function checkEntry(set, entry, src) {
+    const rd = readEntry(set, src);
+    if (!rd.ok) return { ok: false, why: rd.stage, error: rd.error };
+    const same = (t) => { try { return E.equivACη(E.normalize(t), E.normalize(entry.term)); } catch (ex) { return false; } };
+    const mine = E.freeVars(rd.term), keys = E.freeVars(entry.term);
+    // An undeclared constant takes its type from its use. An η-reduced entry
+    // (hobbit for λx.hobbit(x)) does not use it, so the key's use of it counts.
+    const env = Object.assign({}, set.typeEnv);
+    let type = rd.type;
+    try {
+      const opts = isLC(set) ? { lc: true } : undefined;
+      for (const c of keys) if (env[c] === undefined) env[c] = inferType(E.Lam(c, entry.term), set.typeEnv, opts).from;
+      type = inferType(rd.term, env, opts);
+    } catch (ex) { type = rd.type; }
+    const typed = E.typeEqual(type, entry.type);
+    if (same(rd.term)) {
+      if (!typed) return { ok: false, why: 'letters', type };
+      return { ok: true, term: E.isNormal(rd.term) ? rd.term : E.normalize(rd.term), type };
+    }
+    const extra = [...mine].filter((n) => !keys.has(n)), missing = [...keys].filter((n) => !mine.has(n));
+    if (extra.length && extra.length === missing.length && extra.length <= 3) {
+      for (const perm of permutations(missing)) {
+        let t = rd.term;
+        extra.forEach((n, i) => { t = E.subst(t, n, E.Sym('\u0001' + i)); });
+        perm.forEach((n, i) => { t = E.subst(t, '\u0001' + i, E.Sym(n)); });
+        if (same(t)) return { ok: false, why: 'constants', names: perm, wrote: extra };
+      }
+    }
+    const loose = extra.filter((n) => set.typeEnv[n] !== undefined && !(set.constEnv && set.constEnv[n] !== undefined));
+    if (loose.length) return { ok: false, why: 'unbound', names: loose };
+    return typed ? { ok: false, why: 'meaning', type } : { ok: false, why: 'othertype', type };
+  }
+  // The outline of an entry for a hint: its λs in order, or null without any.
+  function entryOutline(entry) {
+    const vs = [];
+    let t = entry && entry.term;
+    while (t && t.t === 'lam') { vs.push('λ' + t.v + '.'); t = t.body; }
+    return vs.length ? vs.join('') + ' …' : null;
+  }
+  // The variables the worksheet declares, by type: [{ type, names }]. A bound
+  // letter takes its type from here, so the student reads them as they write.
+  function declaredVariables(set) {
+    const by = new Map();
+    for (const n of Object.keys((set && set.typeEnv) || {})) {
+      if (set.constEnv && set.constEnv[n] !== undefined) continue;
+      const k = E.typeToStr(set.typeEnv[n]);
+      if (!by.has(k)) by.set(k, { type: set.typeEnv[n], names: [] });
+      by.get(k).names.push(n);
+    }
+    return [...by.values()];
+  }
+
   /* ---- solver: compute meaning of a whole tree -------------------------- */
   // Returns map nodeId → {term, type, rule} for every computable node
   // (leaves included, so the UI can read any node's target meaning). Where a
@@ -7358,6 +7499,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       }
       if (err) diag('error', 'lexicon[' + li + '].denotation', (words.join(', ') || '(no words)') + ': ' + err);
       const entry = { words, src, term, type, err, hint: display };
+      // S109: an entry the student writes; the denotation is the answer key.
+      if (e.studentWrites !== undefined && e.studentWrites !== false) {
+        const at = 'lexicon[' + li + '].studentWrites', who = words.join(', ') || '(no words)';
+        if (e.studentWrites !== true) diag('error', at, who + ': "studentWrites" is true or false');
+        else if (set.idiom === 'aps') diag('warn', at, who + ': "studentWrites" is not read in the aps idiom; the entry is given');
+        else if (!err) entry.studentWrites = true;
+      }
       set.lexList.push(entry);
       for (const w of words) set.lex[w] = entry;
     });
@@ -7754,7 +7902,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     candidateRulesFor, slLeaf, slCategory, SL_CAT_NAME, SL_RULES, raisableSL, landingSitesSL, applyQRSL, splitTarget,
     // Lambda Calculator files (S91)
     isLC, parseIn, printIn, traceOf, treeIndexOf: indexOf, isVacuous, indexTypes, leafMeaning, candidateFC,
-    readType, typeAlphaEqual, conversionStep, LBD_MESSAGE, compositionReach };
+    readType, typeAlphaEqual, conversionStep, LBD_MESSAGE, compositionReach,
+    // entries the student writes (S109)
+    entryKey, studentEntryOf, readEntry, checkEntry, entryOutline, declaredVariables };
   if (typeof window !== 'undefined') window.LCFormat = LCFORMAT_API;
   if (typeof module !== 'undefined' && module.exports) module.exports = LCFORMAT_API;
 })();
@@ -8788,7 +8938,7 @@ function FocusStage({
   const chip = (d) => {
     if (d.index) return null;
     if (d.stuck) return /* @__PURE__ */ React.createElement("span", { className: "node-nocompose", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("span", { className: "nc-x" }, "\u2715"), /* @__PURE__ */ React.createElement("span", { className: "nc-text" }, "This does not compose"));
-    if (d.altLeaf && !d.m) return /* @__PURE__ */ React.createElement("span", { className: "node-meaning pending is-ready" }, "choose an entry");
+    if (d.altLeaf && !d.m) return /* @__PURE__ */ React.createElement("span", { className: "node-meaning pending is-ready" }, d.toWrite ? "write its entry" : "choose an entry");
     if (d.m && (!d.leaf || showLeaves)) {
       return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "node-meaning" }, /* @__PURE__ */ React.createElement(Notation, { ast: d.m.term })), /* @__PURE__ */ React.createElement("span", { className: "node-type-badge" }, /* @__PURE__ */ React.createElement(TypeBadge, { type: d.m.type })));
     }
@@ -8800,6 +8950,7 @@ function FocusStage({
     if (d.status === "ready" && !d.stuck) c.push("available");
     if (d.stuck) c.push("no-compose");
     if (d.altLeaf && !d.m) c.push("available");
+    if (d.toWrite && !d.m) c.push("to-write");
     if (d.m && !d.leaf) c.push("done");
     if (d.leaf && (d.shiftable || d.m && d.m.shifted)) c.push(d.m && d.m.shifted ? "shifted" : "shiftable");
     if (extra) c.push(extra);
@@ -8990,10 +9141,10 @@ function PieceAnswer({ value, input, status, placeholder, boxRef, onPointerDown,
     out
   );
 }
-function usePieces({ models, value, onChange, fieldRef, touch, syntax }) {
+function usePieces({ models, value, onChange, fieldRef, touch, syntax, free }) {
   const T = window.LCTiles;
   const E = window.LC;
-  const active = !!(T && models && models.some(Boolean));
+  const active = !!(T && (free || models && models.some(Boolean)));
   const [sel, setSel] = React.useState(null);
   const [focusTok, setFocusTok] = React.useState(null);
   const [keyboard, setKeyboard] = React.useState(false);
@@ -9317,10 +9468,10 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax }) {
     showKeyboard(!keyboard);
   }
   if (!active) return null;
-  const firstSrc = models.findIndex(Boolean);
+  const firstSrc = (models || []).findIndex(Boolean);
   const isStop = (src, i) => focusTok ? focusTok.src === src && focusTok.i === i : src === firstSrc && i === 0;
   function formula(src) {
-    const M = models[src];
+    const M = models && models[src];
     if (!M) return null;
     const tok = (t, i) => {
       const on = inside(sel, src, i);
@@ -9402,7 +9553,7 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax }) {
     const [s, en] = selection();
     apply(en > s ? T.removeSpan(value, s, en) : T.deleteBack(value, s, en), e.detail !== 0);
   };
-  const keys = /* @__PURE__ */ React.createElement("div", { className: "pc-tray" }, /* @__PURE__ */ React.createElement("div", { className: "tile-keys", role: "group", "aria-label": "Putting pieces in, the cursor and deleting" }, key("Put the selected piece in at the cursor", /* @__PURE__ */ React.createElement(React.Fragment, null, "\u2193", /* @__PURE__ */ React.createElement("span", { className: "tile-key-word" }, " put in")), (e) => putSelected(e.detail !== 0), { disabled: !sel, className: "tile-key pc-put" }), touch && key("Move the cursor left", "\u25C0", () => moveTo(cur() - prevLen(cur()))), touch && key("Move the cursor right", "\u25B6", () => moveTo(cur() + nextLen(cur()))), key("Step out of the brackets", /* @__PURE__ */ React.createElement(React.Fragment, null, "\u21E5", /* @__PURE__ */ React.createElement("span", { className: "tile-key-word" }, " out")), () => moveTo(T.stepOut(value, cur()))), key("Delete", "\u232B", del), touch && key(keyboard ? "Hide the keyboard" : "Type with the keyboard", "\u2328", toggleKeyboard, { "aria-pressed": keyboard, className: "tile-key" + (keyboard ? " on" : "") })), /* @__PURE__ */ React.createElement("span", { className: "sr-only", "aria-live": "polite" }, said), drag && /* @__PURE__ */ React.createElement("div", { className: "tile-ghost tile" + (drag.origin === "ans" && !drag.hit ? " pa-out" : ""), style: { left: drag.x, top: drag.y }, "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("span", { className: "lx", dangerouslySetInnerHTML: { __html: drag.html } }), drag.origin === "ans" && !drag.hit && /* @__PURE__ */ React.createElement("span", { className: "pa-out-mark" }, "\u2715")), drag && drag.hit && /* @__PURE__ */ React.createElement("div", { className: "tile-drop", style: { left: drag.hit.left, top: drag.hit.top, height: drag.hit.height }, "aria-hidden": "true" }));
+  const keys = /* @__PURE__ */ React.createElement("div", { className: "pc-tray" }, /* @__PURE__ */ React.createElement("div", { className: "tile-keys", role: "group", "aria-label": free ? "The cursor and deleting" : "Putting pieces in, the cursor and deleting" }, !free && key("Put the selected piece in at the cursor", /* @__PURE__ */ React.createElement(React.Fragment, null, "\u2193", /* @__PURE__ */ React.createElement("span", { className: "tile-key-word" }, " put in")), (e) => putSelected(e.detail !== 0), { disabled: !sel, className: "tile-key pc-put" }), touch && key("Move the cursor left", "\u25C0", () => moveTo(cur() - prevLen(cur()))), touch && key("Move the cursor right", "\u25B6", () => moveTo(cur() + nextLen(cur()))), key("Step out of the brackets", /* @__PURE__ */ React.createElement(React.Fragment, null, "\u21E5", /* @__PURE__ */ React.createElement("span", { className: "tile-key-word" }, " out")), () => moveTo(T.stepOut(value, cur()))), key("Delete", "\u232B", del), touch && key(keyboard ? "Hide the keyboard" : "Type with the keyboard", "\u2328", toggleKeyboard, { "aria-pressed": keyboard, className: "tile-key" + (keyboard ? " on" : "") })), /* @__PURE__ */ React.createElement("span", { className: "sr-only", "aria-live": "polite" }, said), drag && /* @__PURE__ */ React.createElement("div", { className: "tile-ghost tile" + (drag.origin === "ans" && !drag.hit ? " pa-out" : ""), style: { left: drag.x, top: drag.y }, "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("span", { className: "lx", dangerouslySetInnerHTML: { __html: drag.html } }), drag.origin === "ans" && !drag.hit && /* @__PURE__ */ React.createElement("span", { className: "pa-out-mark" }, "\u2715")), drag && drag.hit && /* @__PURE__ */ React.createElement("div", { className: "tile-drop", style: { left: drag.hit.left, top: drag.hit.top, height: drag.hit.height }, "aria-hidden": "true" }));
   return { formula, answer, keys, onType };
 }
 Object.assign(window, { TreeMap, FocusStage, FocusPager, PieceAnswer, usePieces, isCoarsePointer });
@@ -9506,7 +9657,128 @@ function leafToken(word, set) {
   if (/^\d+$/.test(word)) return { index: word };
   return { word };
 }
-function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles, viewSwitches, onExportPng, exporting, wheelZoom }) {
+function entryRefusal(res, entry, set) {
+  const F = window.LCFormat, word = String(entry.words[0]).replace(/_/g, " ");
+  const list = (xs) => xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1];
+  const ty = (t) => E.typeToStr(t);
+  switch (res.why) {
+    case "empty":
+      return "Write the entry first.";
+    case "read":
+      return "This cannot be read as a formula yet. Check the brackets and operators.";
+    case "type":
+      return "The types inside this entry do not fit together: " + res.error + ". The variables a worksheet declares have fixed types.";
+    case "constants":
+      return "The form is right. This worksheet writes " + (res.names.length > 1 ? "its constants " : "the constant ") + list(res.names) + ".";
+    case "unbound":
+      return "No \u03BB or quantifier binds " + list(res.names) + ".";
+    case "letters":
+      return "This is equivalent to the intended entry, but its variables give it type " + ty(res.type) + ". Choose variables declared with the types the entry needs.";
+    case "othertype":
+      return "This entry has type " + ty(res.type) + ", and \u27E8" + word + "\u27E9 has another type here.";
+    default:
+      return "The type is right. The meaning differs from the one intended for \u27E8" + word + "\u27E9.";
+  }
+}
+function useStudentEntries({ set, storeKey, saved, onSave }) {
+  const F = window.LCFormat;
+  const [ui, setUi] = useState({});
+  const [cue, setCue] = useState({ key: null, n: 0 });
+  const [request, setRequest] = useState({ key: null, n: 0 });
+  const [accepted, setAccepted] = useState({ key: null, n: 0 });
+  const list = React.useMemo(() => set ? set.lexList.filter((e) => e.studentWrites && e.term && e.type) : [], [set]);
+  const written = React.useMemo(() => {
+    const out = {};
+    for (const e of list) {
+      const k = F.entryKey(e), src = saved && saved[k];
+      if (!src) continue;
+      const r = F.checkEntry(set, e, src);
+      if (r.ok) out[k] = { term: r.term, type: r.type, src };
+    }
+    return out;
+  }, [list, set, saved]);
+  if (!list.length) return null;
+  const of = (key) => list.find((e) => F.entryKey(e) === key);
+  const at = (key) => ui[storeKey + "|" + key] || {};
+  const patch = (key, p) => setUi((u) => ({ ...u, [storeKey + "|" + key]: { ...u[storeKey + "|" + key] || {}, ...p } }));
+  const draft = (key) => {
+    const a = at(key);
+    return a.draft !== void 0 ? a.draft : written[key] ? written[key].src : "";
+  };
+  return {
+    list,
+    written,
+    cue,
+    request,
+    accepted,
+    draft,
+    fb: (key) => at(key).fb || null,
+    hint: (key) => at(key).hint || 0,
+    // an accepted entry stays in force while it is being rewritten
+    isOpen: (key) => !written[key] || !!at(key).open,
+    setDraft: (key, v) => patch(key, { draft: v, fb: null }),
+    open: (key) => patch(key, { open: true }),
+    close: (key) => patch(key, written[key] ? { open: false, draft: void 0, fb: null } : { fb: null }),
+    pointAt: (key) => setCue((c) => ({ key, n: c.n + 1 })),
+    ask: (key, toDock) => setRequest((c) => ({ key, toDock: !!toDock, n: c.n + 1 })),
+    submit: (key) => {
+      const src = draft(key), e = of(key), r = F.checkEntry(set, e, src);
+      if (!r.ok) {
+        patch(key, { fb: { kind: r.why === "constants" ? "warn" : "bad", msg: entryRefusal(r, e, set) } });
+        return false;
+      }
+      onSave({ ...saved || {}, [key]: src });
+      patch(key, { open: false, draft: void 0, fb: null });
+      setAccepted((c) => ({ key, n: c.n + 1 }));
+      return true;
+    },
+    // the type, then the λs, then the entry itself
+    nextHint: (key) => {
+      const e = of(key), stage = at(key).hint || 0, outline = F.entryOutline(e);
+      const next = stage + 1 === 2 && !outline ? 3 : stage + 1;
+      const own = set.syntax === "lc" ? e.src : E.asciiToUnicode(e.src);
+      patch(key, next >= 3 ? { hint: 3, draft: F.checkEntry(set, e, own).ok ? own : F.printIn(set, e.term), fb: null } : { hint: next });
+    }
+  };
+}
+function EntryType({ set, src }) {
+  const rd = React.useMemo(() => window.LCFormat.readEntry(set, src), [set, src]);
+  return /* @__PURE__ */ React.createElement("div", { className: "ew-type", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("span", { className: "ew-type-k" }, "Type"), rd.ok && !rd.bare ? /* @__PURE__ */ React.createElement(TypeBadge, { type: rd.type }) : /* @__PURE__ */ React.createElement("span", { className: "ew-type-none" }, rd.ok ? "unknown: " + rd.bare + " is not declared in this worksheet" : rd.stage === "type" ? "the types do not fit together" : rd.stage === "read" ? "shown once the formula can be read" : "shown as you write"));
+}
+function EntryHints({ entries, k, entry }) {
+  const n = entries.hint(k), outline = window.LCFormat.entryOutline(entry);
+  if (!n) return null;
+  return /* @__PURE__ */ React.createElement("div", { className: "ew-hints" }, /* @__PURE__ */ React.createElement("div", { className: "ew-hint" }, "The entry has type ", /* @__PURE__ */ React.createElement(TypeBadge, { type: entry.type }), "."), n >= 2 && outline && /* @__PURE__ */ React.createElement("div", { className: "ew-hint" }, "It starts ", /* @__PURE__ */ React.createElement("span", { className: "lx" }, outline)), n >= 3 && /* @__PURE__ */ React.createElement("div", { className: "ew-hint" }, "The entry is filled in. Check it to use it in the tree."));
+}
+const entryHintLabel = (entries, k, entry) => {
+  const n = entries.hint(k);
+  return n === 0 ? "Hint" : n === 1 && window.LCFormat.entryOutline(entry) ? "Show how it starts" : n < 3 ? "Show the entry" : null;
+};
+function LexiconWriteRow({ set, entry, entries, answerKey }) {
+  const k = window.LCFormat.entryKey(entry), src = entries.draft(k), fb = entries.fb(k);
+  const word = entry.words.join(", ").replace(/_/g, " ");
+  const ref = useRef(null);
+  const cued = entries.cue.key === k ? entries.cue.n : 0;
+  useEffect(() => {
+    if (!cued || !ref.current) return;
+    const reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    ref.current.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+  }, [cued]);
+  return /* @__PURE__ */ React.createElement("div", { className: "lex-item lex-write", ref, "data-lexkey": k, onFocus: (e) => {
+    if (e.target.tagName === "INPUT") entries.ask(k);
+  } }, /* @__PURE__ */ React.createElement("span", { key: cued, className: "lex-cue", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("div", { className: "lex-word" }, word, /* @__PURE__ */ React.createElement("span", { className: "todo-pill" }, "to write")), /* @__PURE__ */ React.createElement(
+    ExpressionInput,
+    {
+      value: src,
+      onChange: (v) => entries.setDraft(k, v),
+      onSubmit: () => entries.submit(k),
+      syntax: set.syntax,
+      placeholder: "Entry for " + word,
+      status: fb ? "err" : ""
+    }
+  ), /* @__PURE__ */ React.createElement("div", { className: "lex-write-foot" }, /* @__PURE__ */ React.createElement(EntryType, { set, src }), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost lex-check", onClick: () => entries.submit(k) }, "Check entry")), entries.written[k] && /* @__PURE__ */ React.createElement("button", { type: "button", className: "lex-change", onClick: () => entries.close(k) }, "Keep the entry as it was"), fb && /* @__PURE__ */ React.createElement(Feedback, { kind: fb.kind }, fb.msg), answerKey && /* @__PURE__ */ React.createElement("div", { className: "lex-key" }, "Answer key: ", /* @__PURE__ */ React.createElement(Notation, { ast: entry.term })));
+}
+function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles, viewSwitches, onExportPng, exporting, wheelZoom, entries }) {
   const anyTargets = problem.targetsMode === "any" && !!(problem.targets && problem.targets.length);
   const hasScopes = !anyTargets && !!(problem.targets && problem.targets.length > 1);
   const hasSingleTarget = anyTargets || !!(problem.targets && problem.targets.length === 1);
@@ -9573,13 +9845,14 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     }
     if (leaf) {
       const box = treeTextWidth(String(node.word || ""), "600 16px Spectral, Georgia, serif") + 32;
-      return { w: Math.max(box, formula, type), h };
+      const wait = window.LCFormat.studentEntryOf(set, node) ? 100 : 0;
+      return { w: Math.max(box, formula, type, wait), h };
     }
     const label = treeTextWidth(String(node.label || "\u2022"), "italic 13px Spectral, Georgia, serif") + 32;
     const span = Math.min(150, treeTextWidth(spanOf(node, 4), "italic 12px Spectral, Georgia, serif")) + 32;
     const pending = 100;
     return { w: Math.max(label, span, pending, formula, type), h };
-  }, [solution, fontsReady]);
+  }, [solution, fontsReady, set]);
   const layout = React.useMemo(() => layoutTree(root, density, nodeWidthOf), [root, density, nodeWidthOf]);
   const parentMap = React.useMemo(() => {
     const pm = {};
@@ -9629,6 +9902,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const [showTC, setShowTC] = useState(false);
   useEffect(() => {
     if (selected && !chosen && dockRef.current) {
+      if (selected.from === "panel") return;
       if (focusModeRef.current && !focusIntoDockRef.current) return;
       focusIntoDockRef.current = false;
       const el = dockRef.current.querySelector("button, input");
@@ -9666,7 +9940,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     } else if (!leaf) {
       bits.push(avail ? "ready to compose, press Enter to choose a rule" : "awaiting children");
     } else if (avail) {
-      bits.push("this word has several entries, press Enter to choose one");
+      bits.push(writeEntryOf(node) ? "this word has no entry yet, press Enter to write it" : "this word has several entries, press Enter to choose one");
     } else if (tok.vacuous) {
       bits.push("vacuous, takes no part in the composition");
     }
@@ -9904,12 +10178,23 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const parseHere = (src) => D.parseIn ? D.parseIn(set, src) : E.tryParse(src);
   const printHere = (term) => D.printIn ? D.printIn(set, term) : E.toStr(term);
   const idxTypes = React.useMemo(() => D.indexTypes ? D.indexTypes(set, root) : {}, [set, root]);
-  const needsEntry = (node) => (!node.children || !node.children.length) && !!(solution[node.id] && solution[node.id].alts);
+  const writeEntryOf = (node) => entries ? window.LCFormat.studentEntryOf(set, node) : null;
+  const writtenFor = (node) => {
+    const e = writeEntryOf(node);
+    return e ? entries.written[window.LCFormat.entryKey(e)] || null : null;
+  };
+  const needsEntry = (node) => (!node.children || !node.children.length) && (!!(solution[node.id] && solution[node.id].alts) || !!writeEntryOf(node));
   const getMeaning = useCallback((node) => {
     if (effectiveMeanings[node.id]) return effectiveMeanings[node.id];
-    if (!node.children || node.children.length === 0) return solution[node.id] && !solution[node.id].alts ? solution[node.id] : null;
+    if (!node.children || node.children.length === 0) {
+      if (writeEntryOf(node)) {
+        const w = writtenFor(node);
+        return w ? { term: w.term, type: w.type, rule: "lex" } : null;
+      }
+      return solution[node.id] && !solution[node.id].alts ? solution[node.id] : null;
+    }
     return null;
-  }, [effectiveMeanings, solution]);
+  }, [effectiveMeanings, solution, entries && entries.written]);
   const indexOfChild = (c) => D.treeIndexOf ? D.treeIndexOf(set, c) : c.word && /^\d+$/.test(c.word) ? c.word : null;
   const isVacuousLeaf = (c) => !!(D.isVacuous && D.isVacuous(set, c));
   const isPA = useCallback((node) => {
@@ -10180,6 +10465,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       // S91: a word with several entries waits for a choice; a node that
       // does not compose shows the red X here too
       altLeaf: leaf && needsEntry(n),
+      toWrite: leaf && !!writeEntryOf(n),
       stuck: !leaf && stuckHere(n),
       index: leaf && tok.index ? tok.index : null,
       trace: leaf && tok.trace && !tok.pronoun ? tok.trace : null,
@@ -10187,7 +10473,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       status: m ? "done" : avail || !leaf && needsChoiceBelow(n) ? "ready" : leaf ? "leaf" : "wait",
       label: leaf ? String(n.word || "") : n.label || "\u2022",
       span: leaf ? "" : spanOf(n, 5),
-      a11y: nodeA11yLabel(n, m, leaf, avail, shiftable, tok) + (!leaf && stuckHere(n) ? ". This does not compose" : "") + (leaf && needsEntry(n) && !m ? ". Choose an entry" : ""),
+      a11y: nodeA11yLabel(n, m, leaf, avail, shiftable, tok) + (!leaf && stuckHere(n) ? ". This does not compose" : "") + (leaf && needsEntry(n) && !m ? writeEntryOf(n) ? ". Write its entry" : ". Choose an entry" : ""),
       waitingFor: leaf ? [] : realChildren(n).filter((c) => !getMeaning(c)).map((c) => c.label || c.word || "\u2022"),
       kids: leaf ? [] : n.children.map(ghostInfo)
     };
@@ -10305,7 +10591,17 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       return null;
     }
   }, [answerTiles, chosen]);
-  const pieces = usePieces({ models: pieceModels, value: val, onChange: setVal, fieldRef: entryRef, touch: coarse, syntax: set && set.syntax });
+  const writing = selected && selected.mode === "write" && !chosen && entries ? selected : null;
+  const pieces = usePieces({
+    models: writing ? null : pieceModels,
+    free: !!(writing && answerTiles && window.LCTiles),
+    fieldRef: entryRef,
+    touch: coarse,
+    syntax: set && set.syntax,
+    value: writing ? entries.draft(writing.k) : val,
+    onChange: writing ? (v) => entries.setDraft(writing.k, v) : setVal
+  });
+  const writeFb = writing ? entries.fb(writing.k) : null;
   const formulaAt = (k, ast) => pieces && pieceModels && pieceModels[k] ? pieces.formula(k) : /* @__PURE__ */ React.createElement(Notation, { ast });
   const stuckNode = (layout.nodes.find(({ node }) => stuckHere(node)) || {}).node || null;
   const stuckName = stuckNode ? stuckNode.label || spanOf(stuckNode, 4) || "this node" : "";
@@ -10432,7 +10728,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   useEffect(() => {
     if (!allow.autoNN) return;
     const work = Object.assign({}, effectiveMeanings);
-    const localGet = (n) => work[n.id] || (!n.children || !n.children.length ? solution[n.id] || null : null);
+    const localGet = (n) => work[n.id] || (!n.children || !n.children.length ? getMeaning(n) : null);
     let again = true, changed = false, guard = 0;
     while (again && guard++ < 50) {
       again = false;
@@ -10450,7 +10746,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       }
     }
     if (changed) effectiveSetMeanings(work);
-  }, [effectiveMeanings, allow.autoNN, layout, solution]);
+  }, [effectiveMeanings, allow.autoNN, layout, solution, entries && entries.written]);
   const allowedShiftsFor = useCallback((type) => {
     if (type == null) return [];
     return D.applicableShifts(type).filter((s) => allow.shift && allow.shift[s.key]);
@@ -10689,11 +10985,67 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       cancelAnimationFrame(id2);
     };
   }, [readyKey]);
+  function openWriter(node, from) {
+    const entry = writeEntryOf(node);
+    if (!entry) return;
+    const k = window.LCFormat.entryKey(entry);
+    entries.open(k);
+    if (from !== "panel") entries.pointAt(k);
+    setSelected({ node, mode: "write", entry, k, from });
+    setChosen(null);
+    setVal("");
+    setFb(null);
+    setRejected({});
+    setQrPick(null);
+  }
+  const requestRef = useRef(entries ? entries.request.n : 0);
+  useEffect(() => {
+    if (!entries || entries.request.n === requestRef.current) return;
+    requestRef.current = entries.request.n;
+    const k = entries.request.key;
+    if (selected && selected.mode === "write" && selected.k === k) return;
+    const hit = layout.nodes.find(({ node }) => {
+      const e = writeEntryOf(node);
+      return e && window.LCFormat.entryKey(e) === k;
+    });
+    if (hit) openWriter(hit.node, entries.request.toDock ? void 0 : "panel");
+  }, [entries && entries.request.n]);
+  const acceptedRef = useRef(entries ? entries.accepted.n : 0);
+  useEffect(() => {
+    if (!entries || entries.accepted.n === acceptedRef.current) return;
+    acceptedRef.current = entries.accepted.n;
+    if (!(selected && selected.mode === "write" && selected.k === entries.accepted.key)) return;
+    lastPickedRef.current = selected.node.id;
+    const word = String(selected.node.word).replace(/_/g, " ");
+    setSelected(null);
+    setFb({ kind: "good", msg: "Entry accepted. \u27E8" + word + "\u27E9 has this meaning throughout the worksheet." });
+  }, [entries && entries.accepted.n]);
+  const writeTall = writing ? (writeFb ? writeFb.msg : "") + "|" + entries.hint(writing.k) : "";
+  useEffect(() => {
+    if (!writing || focusMode) return;
+    let id2 = 0;
+    const id1 = requestAnimationFrame(() => {
+      id2 = requestAnimationFrame(() => revealNodes([writing.node.id]));
+    });
+    return () => {
+      cancelAnimationFrame(id1);
+      cancelAnimationFrame(id2);
+    };
+  }, [writeTall]);
+  function closeWriter() {
+    if (selected && selected.mode === "write") entries.close(selected.k);
+    setSelected(null);
+    setFb(null);
+  }
   function pickNode(node) {
     setLive("");
     const leaf = !node.children || node.children.length === 0;
     const m = getMeaning(node);
     const pa = isPA(node);
+    if (leaf && writeEntryOf(node) && !m) {
+      openWriter(node);
+      return;
+    }
     if (m) {
       const shifts = allowedShiftsFor(m.type);
       const canShift = shifts.length > 0;
@@ -10931,6 +11283,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const announce = React.useMemo(() => {
     const txt = (m, fallback) => typeof m === "string" ? m : fallback;
     if (live) return { kind: "info", text: live };
+    if (writeFb) return { kind: "bad", text: "Not accepted. " + writeFb.msg };
     if (fb) {
       const lead = fb.kind === "good" ? "Correct. " : fb.kind === "bad" ? "Not accepted. " : "";
       return { kind: fb.kind, text: lead + txt(fb.msg, "") };
@@ -10966,6 +11319,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   }, [
     live,
     fb,
+    writeFb,
     allDone,
     allNodesDone,
     rootDone,
@@ -10978,6 +11332,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     completedTargets
   ]);
   const availCount = layout.nodes.filter(({ node }) => isAvailable(node)).length;
+  const toWriteCount = new Set(layout.nodes.filter(({ node }) => !getMeaning(node) && writeEntryOf(node)).map(({ node }) => window.LCFormat.entryKey(writeEntryOf(node)))).size;
   const sentence = problem.gloss || treeGloss(root);
   return /* @__PURE__ */ React.createElement("div", { className: "stage" + (phone ? " phone-stage" : "") + (focusMode ? " focus-mode" : "") + (stuckNode ? " stage-no-compose" : "") }, /* @__PURE__ */ React.createElement("div", { className: "prob-head" }, /* @__PURE__ */ React.createElement("div", { className: "prob-eyebrow" + (mismatchNote ? " eb-mismatch" : "") }, /* @__PURE__ */ React.createElement("span", null, mismatchNote ? "Type mismatch" : "Derivation")), /* @__PURE__ */ React.createElement("div", { className: "prob-head-row" + (focusMode && shortScreen ? " ph-folded" : "") }, /* @__PURE__ */ React.createElement("h2", { className: "prob-title" }, sentence ? /* @__PURE__ */ React.createElement(React.Fragment, null, '"', sentence, '"') : /* @__PURE__ */ React.createElement("span", { className: "q" }, "Compute the meaning")), (() => {
     const headActions = /* @__PURE__ */ React.createElement(React.Fragment, null, problem.targets && problem.targets.length >= 1 && !LC_ASSESSMENT && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost tc-toggle" + (showTC ? " on" : ""), title: showTC ? "Hide target truth conditions" : "Show target truth conditions", onClick: () => setShowTC((v) => !v) }, icoL("eye"), "Truth conditions"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost reset-deriv-btn", title: "Reset this derivation", onClick: () => {
@@ -11171,6 +11526,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         const altLeaf = leaf && needsEntry(node);
         const stuck = !leaf && stuckHere(node);
         if (stuck) cls.push("no-compose");
+        const toWrite = altLeaf && !m && !!writeEntryOf(node);
+        if (toWrite) cls.push("to-write");
         if (inPreview && node.id === qrPreview.moved) cls.push("qr-slot");
         if (inPreview && qrPreview.fresh.has(node.id)) cls.push("qr-new");
         const qrCand = !inPreview && qrSiteIds.indexOf(node.id) !== -1;
@@ -11267,7 +11624,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             if (reopened || inPreview && !m) return null;
             if (stuck) return /* @__PURE__ */ React.createElement("span", { className: "node-nocompose", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("span", { className: "nc-x" }, "\u2715"), /* @__PURE__ */ React.createElement("span", { className: "nc-text" }, "This does not compose"));
             if (!leaf && !m) return /* @__PURE__ */ React.createElement("span", { className: "node-meaning pending" + (avail ? " is-ready" : "") }, avail ? "ready" : "awaiting children");
-            if (altLeaf && !m) return /* @__PURE__ */ React.createElement("span", { className: "node-meaning pending is-ready" }, "choose an entry");
+            if (altLeaf && !m) return /* @__PURE__ */ React.createElement("span", { className: "node-meaning pending is-ready" }, toWrite ? "write its entry" : "choose an entry");
             return null;
           })()
         );
@@ -11287,6 +11644,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           if (selected && selected.pa) setSelected(null);
           setChosen(null);
           setFb(null);
+        } else if (selected && selected.mode === "write") {
+          closeWriter();
         } else if (selected && !(focusMode && selected.mode === "compose")) {
           setSelected(null);
           setFb(null);
@@ -11365,11 +11724,17 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         focusIntoDockRef.current = true;
         pickNode(focusNode);
       } }, "Undo shift"));
+      for (const c of (focusNode.children || []).filter((c2) => !getMeaning(c2) && writeEntryOf(c2))) {
+        acts.push(/* @__PURE__ */ React.createElement("button", { key: "w" + c.id, className: "btn-ghost focus-act", onClick: () => {
+          focusIntoDockRef.current = true;
+          openWriter(c);
+        } }, "Write the entry for \u27E8", String(c.word).replace(/_/g, " "), "\u27E9"));
+      }
       if (isRaisable(focusNode)) acts.push(/* @__PURE__ */ React.createElement("button", { key: "qr", className: "btn-ghost focus-act", onClick: () => startQRPick(focusNode) }, "\u2912 Raise"));
       if (fm) acts.push(/* @__PURE__ */ React.createElement("button", { key: "rs", className: "btn-ghost focus-act", onClick: () => resetNode(focusNode) }, "\u21BA Reset this node"));
       return acts.length ? /* @__PURE__ */ React.createElement("div", { className: "focus-acts", role: "group", "aria-label": "Actions for " + (focusNode.label || "this node") }, acts) : null;
     })(),
-    !stuckNode && !selected && !qrPick && !allDone && !focusMode && /* @__PURE__ */ React.createElement("div", { className: "dock-hint" }, mapMode ? "Tap a node to work on it." : availCount > 0 ? "Select a highlighted node to compute its meaning." : "Work bottom-up \u2014 the next node lights up once its children are resolved."),
+    !stuckNode && !selected && !qrPick && !allDone && !focusMode && /* @__PURE__ */ React.createElement("div", { className: "dock-hint" }, mapMode ? "Tap a node to work on it." : toWriteCount > 0 ? toWriteCount > 1 ? toWriteCount + " words have no entry yet. Select one to write it." : "One word has no entry yet. Select it to write its entry." : availCount > 0 ? "Select a highlighted node to compute its meaning." : "Work bottom-up \u2014 the next node lights up once its children are resolved."),
     allDone && !hasScopes && !hasSingleTarget && /* @__PURE__ */ React.createElement(Feedback, { kind: "good" }, "Derivation complete \u2014 the root meaning is computed. Pick the next exercise on the left."),
     allDone && hasSingleTarget && !hasScopes && singleFb && singleFb.ok && !singleFb.targetError && /* @__PURE__ */ React.createElement(Feedback, { kind: "good" }, "\u2713 Correct derivation \u2014 the meaning matches the target."),
     allDone && hasSingleTarget && !hasScopes && singleFb && singleFb.ok && singleFb.targetError && /* @__PURE__ */ React.createElement(Feedback, { kind: "warn" }, "Derivation complete, but the target could not be checked \u2014 tell your instructor."),
@@ -11378,10 +11743,33 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     allDone && hasScopes && scopeFb && scopeFb.kind === "good" && !scopeFb.targetError && /* @__PURE__ */ React.createElement(Feedback, { kind: "good" }, "\u2713 ", parseScopeTarget(problem.targets[scopeFb.idx]).label, " scope reading confirmed!", completedTargets.size === problem.targets.length ? " Both readings derived \u2014 well done." : " Select the other checkbox to derive the second reading."),
     allDone && hasScopes && scopeFb && scopeFb.kind !== "good" && /* @__PURE__ */ React.createElement(Feedback, { kind: "bad" }, scopeFb.msg),
     allNodesDone && !rootDone && rootMeaning && (isIdiom ? /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, "All nodes are translated, but the sentence is not a formula. A node lower down took a rule that leaves a quantifier with no scope; reset and choose again.") : /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, "All nodes resolved, but the root is type ", /* @__PURE__ */ React.createElement(TypeBadge, { type: rootMeaning.type }), " \u2014 apply Existential Closure (EC) or another operation to reach type ", /* @__PURE__ */ React.createElement("span", { className: "lx" }, "t"), " before the exercise completes.")),
-    selected && !qrPick && selected.mode === "view" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, "\u27E8", selected.node.label || selected.node.word || "\u2022", "\u27E9 \xB7 resolved by ", /* @__PURE__ */ React.createElement("span", { style: { color: "var(--good)", fontWeight: 600 } }, selected.m.rule)), /* @__PURE__ */ React.createElement("div", { className: "compose-line", style: { fontSize: 18 } }, /* @__PURE__ */ React.createElement(Notation, { ast: selected.m.term }), /* @__PURE__ */ React.createElement(TypeBadge, { type: selected.m.type })), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10 } }, /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => resetNode(selected.node) }, "\u21BA Reset this node"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => {
+    selected && !qrPick && selected.mode === "view" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, "\u27E8", selected.node.label || selected.node.word || "\u2022", "\u27E9 \xB7 resolved by ", /* @__PURE__ */ React.createElement("span", { style: { color: "var(--good)", fontWeight: 600 } }, selected.m.rule)), /* @__PURE__ */ React.createElement("div", { className: "compose-line", style: { fontSize: 18 } }, /* @__PURE__ */ React.createElement(Notation, { ast: selected.m.term }), /* @__PURE__ */ React.createElement(TypeBadge, { type: selected.m.type })), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10 } }, writeEntryOf(selected.node) ? /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => openWriter(selected.node) }, "Change the entry") : /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => resetNode(selected.node) }, "\u21BA Reset this node"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => {
       setSelected(null);
       setFb(null);
     } }, "Close"))),
+    writing && !qrPick && (() => {
+      const { k, entry } = writing, src = entries.draft(k);
+      const word = String(writing.node.word).replace(/_/g, " ");
+      const others = entry.words.filter((w) => w !== writing.node.word).map((w) => w.replace(/_/g, " "));
+      const hintLabel = LC_ASSESSMENT ? null : entryHintLabel(entries, k, entry);
+      const vars = window.LCFormat.declaredVariables(set);
+      return /* @__PURE__ */ React.createElement("div", { className: "entry-writer", role: "group", "aria-labelledby": "entry-writer-label" }, /* @__PURE__ */ React.createElement("div", { className: "dock-label", id: "entry-writer-label" }, "Write the entry for ", /* @__PURE__ */ React.createElement("span", { className: "ew-word" }, "\u27E8", word, "\u27E9"), others.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "dock-sub" }, " it serves ", others.join(", "), " too")), /* @__PURE__ */ React.createElement("div", { className: "entry-row" + (pieces ? " pc-on" : ""), ref: entryRef }, pieces && pieces.answer({ status: writeFb ? "err" : "", placeholder: coarse ? "Tap here to type, or use the keys below" : "The entry, drawn as you type" }), /* @__PURE__ */ React.createElement(
+        ExpressionInput,
+        {
+          value: src,
+          onChange: pieces ? pieces.onType : (v) => entries.setDraft(k, v),
+          onSubmit: () => entries.submit(k),
+          apiRef: api,
+          autoFocus: writing.from !== "panel",
+          syntax: set && set.syntax,
+          placeholder: "The entry for " + word + ", a \u03BB-term",
+          status: writeFb ? "err" : ""
+        }
+      ), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", onClick: () => entries.submit(k) }, "Check entry")), /* @__PURE__ */ React.createElement("div", { className: "ew-info" }, /* @__PURE__ */ React.createElement(EntryType, { set, src }), vars.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "ew-vars" }, "Variables ", vars.map((v, i) => /* @__PURE__ */ React.createElement("span", { key: i, className: "ew-var" }, /* @__PURE__ */ React.createElement("span", { className: "lx" }, v.names.join(", ")), ": ", /* @__PURE__ */ React.createElement(TypeBadge, { type: v.type }))))), writeFb && /* @__PURE__ */ React.createElement(Feedback, { kind: writeFb.kind }, writeFb.msg), !LC_ASSESSMENT && /* @__PURE__ */ React.createElement(EntryHints, { entries, k, entry }), pieces && pieces.keys, /* @__PURE__ */ React.createElement("div", { className: "dock-tools" }, /* @__PURE__ */ React.createElement(SymbolPalette, { enabledOps: allowed && allowed.ops, idiom: null, syntax: set && set.syntax, touch: coarse, onInsert: (t) => api.current && api.current.insert(t) }), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }), hintLabel && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost ew-hint-btn", onClick: () => {
+        entries.nextHint(k);
+        if (!coarse) requestAnimationFrame(() => api.current && api.current.focus());
+      } }, icoL("lightbulb"), hintLabel), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: closeWriter }, entries.written[k] ? "Keep the entry as it was" : "Cancel")));
+    })(),
     selected && !qrPick && selected.mode === "lex" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, "Choose the entry for \u27E8", selected.node.word, "\u27E9 ", /* @__PURE__ */ React.createElement("span", { className: "dock-sub" }, "the worksheet defines this word ", selected.alts.length, " times")), /* @__PURE__ */ React.createElement("div", { className: "rule-row" }, selected.alts.map((a, i) => /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -11400,7 +11788,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       setSelected(null);
       setFb(null);
     } }, "Cancel"))),
-    selected && !qrPick && selected.mode === "shift" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, "Type-shift \u27E8", selected.node.label || selected.node.word || "\u2022", "\u27E9 ", /* @__PURE__ */ React.createElement("span", { className: "dock-sub" }, "current type ", /* @__PURE__ */ React.createElement(TypeBadge, { type: selected.m.type }))), /* @__PURE__ */ React.createElement("div", { className: "rule-row" }, selected.shifts.length === 0 && /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, "No type-shifting operations are enabled for a node of this type."), selected.shifts.map((op) => /* @__PURE__ */ React.createElement("button", { key: op.key, className: "rule-card shift-card", onClick: () => applyShift(op) }, /* @__PURE__ */ React.createElement("span", { className: "rc-name" }, op.name, " ", /* @__PURE__ */ React.createElement("span", { className: "rc-abbr shift-abbr" }, shiftArrow(op, selected.m && selected.m.type))), /* @__PURE__ */ React.createElement("span", { className: "rc-desc" }, op.desc))), selected.m.shifted && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", style: { alignSelf: "center" }, onClick: revertShift }, "Undo shift"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", style: { alignSelf: "center" }, onClick: () => {
+    selected && !qrPick && selected.mode === "shift" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, "Type-shift \u27E8", selected.node.label || selected.node.word || "\u2022", "\u27E9 ", /* @__PURE__ */ React.createElement("span", { className: "dock-sub" }, "current type ", /* @__PURE__ */ React.createElement(TypeBadge, { type: selected.m.type }))), /* @__PURE__ */ React.createElement("div", { className: "rule-row" }, selected.shifts.length === 0 && /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, "No type-shifting operations are enabled for a node of this type."), selected.shifts.map((op) => /* @__PURE__ */ React.createElement("button", { key: op.key, className: "rule-card shift-card", onClick: () => applyShift(op) }, /* @__PURE__ */ React.createElement("span", { className: "rc-name" }, op.name, " ", /* @__PURE__ */ React.createElement("span", { className: "rc-abbr shift-abbr" }, shiftArrow(op, selected.m && selected.m.type))), /* @__PURE__ */ React.createElement("span", { className: "rc-desc" }, op.desc))), selected.m.shifted && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", style: { alignSelf: "center" }, onClick: revertShift }, "Undo shift"), !selected.m.shifted && writeEntryOf(selected.node) && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", style: { alignSelf: "center" }, onClick: () => openWriter(selected.node) }, "Change the entry"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", style: { alignSelf: "center" }, onClick: () => {
       setSelected(null);
       setFb(null);
     } }, "Cancel")), /* @__PURE__ */ React.createElement("div", { className: "dock-hint", style: { fontSize: 13 } }, "A type-shift rewrites this node\u2019s denotation in place, so it can combine with its sister.")),
@@ -11807,7 +12195,7 @@ function generateJSON(state) {
       constants: buildConstMap(consts, lex),
       variables: varObj
     },
-    lexicon: lex.filter((l) => l.word.trim() && l.den.trim()).map((l) => ({ words: l.word.split(",").map((w) => w.trim()).filter(Boolean), denotation: l.den.trim() })),
+    lexicon: lex.filter((l) => l.word.trim() && l.den.trim()).map((l) => Object.assign({ words: l.word.split(",").map((w) => w.trim()).filter(Boolean), denotation: l.den.trim() }, l.studentWrites ? { studentWrites: true } : {})),
     rules: {
       composition: {
         functionApplication: !!rules.fa,
@@ -11863,7 +12251,7 @@ function parseFromText(text) {
       }
     } catch (e) {
     }
-    const lex = set.lexList.map((e) => ({ word: (e.words || []).join(",") || "", den: e.src || "" }));
+    const lex = set.lexList.map((e) => Object.assign({ word: (e.words || []).join(",") || "", den: e.src || "" }, e.studentWrites ? { studentWrites: true } : {}));
     const groups = set.groups.filter((g) => g.kind === "tree").map((g) => ({
       title: g.title || "",
       trees: (g.problems || []).map((p) => ({
@@ -12122,6 +12510,9 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, trialSet 
   function setDen(i, v) {
     setLex((l) => l.map((r, j) => j === i ? { ...r, den: v } : r));
   }
+  function setWrites(i, v) {
+    setLex((l) => l.map((r, j) => j === i ? { ...r, studentWrites: v || void 0 } : r));
+  }
   function setType(i, v) {
     setLex((l) => l.map((r, j) => j === i ? { ...r, type: v } : r));
   }
@@ -12155,7 +12546,7 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, trialSet 
     },
     /* @__PURE__ */ React.createElement("span", { className: "fe-tpl-word mono" }, it.word.split(",")[0]),
     /* @__PURE__ */ React.createElement("span", { className: "fe-tpl-den mono" }, it.den)
-  )))))), /* @__PURE__ */ React.createElement("button", { className: "fe-add-btn", onClick: addRow }, "+ Add entry"))), /* @__PURE__ */ React.createElement("div", { className: "fe-lex-table" }, /* @__PURE__ */ React.createElement("div", { className: "fe-lex-header" }, /* @__PURE__ */ React.createElement("span", null, "Word(s)"), /* @__PURE__ */ React.createElement("span", null, "Denotation"), /* @__PURE__ */ React.createElement("span", { className: "fe-lh-type" }, "Type"), /* @__PURE__ */ React.createElement("span", null)), lex.map((row, i) => {
+  )))))), /* @__PURE__ */ React.createElement("button", { className: "fe-add-btn", onClick: addRow }, "+ Add entry"))), /* @__PURE__ */ React.createElement("div", { className: "fe-lex-table" }, /* @__PURE__ */ React.createElement("div", { className: "fe-lex-header" }, /* @__PURE__ */ React.createElement("span", null, "Word(s)"), /* @__PURE__ */ React.createElement("span", null, "Denotation"), /* @__PURE__ */ React.createElement("span", { className: "fe-lh-type" }, "Type"), /* @__PURE__ */ React.createElement("span", null), /* @__PURE__ */ React.createElement("span", null)), lex.map((row, i) => {
     const w0 = row.word.split(",")[0].trim();
     const entry = trialSet && w0 && row.den.trim() ? trialSet.lex[w0] : null;
     return /* @__PURE__ */ React.createElement("div", { key: i, className: "fe-lex-row" + (entry && !entry.err ? " ok" : "") + (entry && entry.err ? " err" : "") }, /* @__PURE__ */ React.createElement(
@@ -12186,8 +12577,19 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, trialSet 
         onChange: (e) => setType(i, e.target.value),
         spellCheck: false
       }
-    ), entry && entry.err && /* @__PURE__ */ React.createElement("span", { className: "fe-type-err", title: entry.err }, "\u2715")), /* @__PURE__ */ React.createElement("button", { className: "fe-del-btn", onClick: () => delRow(i), title: "Remove" }, "\xD7"));
-  })), /* @__PURE__ */ React.createElement("div", { className: "fe-lex-hint" }, "Separate synonyms with commas: ", /* @__PURE__ */ React.createElement("code", null, "runs,run"), ". Use ", /* @__PURE__ */ React.createElement("code", null, "L"), "=\u03BB, ", /* @__PURE__ */ React.createElement("code", null, "A"), "=\u2200, ", /* @__PURE__ */ React.createElement("code", null, "E"), "=\u2203, ", /* @__PURE__ */ React.createElement("code", null, "&"), "=\u2227, ", /* @__PURE__ */ React.createElement("code", null, "V"), "=\u2228, ", /* @__PURE__ */ React.createElement("code", null, "~"), "=\xAC, ", /* @__PURE__ */ React.createElement("code", null, "->"), "=\u2192"), /* @__PURE__ */ React.createElement(ConstTypesPanel, { consts, setConsts }), /* @__PURE__ */ React.createElement(VarTypesPanel, { vars, setVars }));
+    ), entry && entry.err && /* @__PURE__ */ React.createElement("span", { className: "fe-type-err", title: entry.err }, "\u2715")), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: "fe-writes-btn" + (row.studentWrites ? " on" : ""),
+        "aria-pressed": !!row.studentWrites,
+        "aria-label": "Students write the entry for " + (w0 || "this word"),
+        title: row.studentWrites ? "Students write this entry. Press to give it to them instead." : "Leave this entry for students to write",
+        onClick: () => setWrites(i, !row.studentWrites)
+      },
+      ico("edit-3", 15)
+    ), /* @__PURE__ */ React.createElement("button", { className: "fe-del-btn", onClick: () => delRow(i), title: "Remove" }, "\xD7"), row.studentWrites && /* @__PURE__ */ React.createElement("div", { className: "fe-lex-writes" }, "Students write this entry. The denotation above is the answer key."));
+  })), /* @__PURE__ */ React.createElement("div", { className: "fe-lex-hint" }, "Separate synonyms with commas: ", /* @__PURE__ */ React.createElement("code", null, "runs,run"), ". Use ", /* @__PURE__ */ React.createElement("code", null, "L"), "=\u03BB, ", /* @__PURE__ */ React.createElement("code", null, "A"), "=\u2200, ", /* @__PURE__ */ React.createElement("code", null, "E"), "=\u2203, ", /* @__PURE__ */ React.createElement("code", null, "&"), "=\u2227, ", /* @__PURE__ */ React.createElement("code", null, "V"), "=\u2228, ", /* @__PURE__ */ React.createElement("code", null, "~"), "=\xAC, ", /* @__PURE__ */ React.createElement("code", null, "->"), "=\u2192. The pencil leaves an entry for students to write."), /* @__PURE__ */ React.createElement(ConstTypesPanel, { consts, setConsts }), /* @__PURE__ */ React.createElement(VarTypesPanel, { vars, setVars }));
 }
 function ExercisesPanel({ groups, setGroups, trialSet, onTest, sections }) {
   function addGroup() {
@@ -16638,6 +17040,17 @@ function App() {
   const curKey = group && problem ? keyOf(group, problem) : null;
   const markDone = useCallback((g, p) => setProgress((pr) => ({ ...pr, [keyOf(g, p)]: true })), [custom, fileKey]);
   const updWork = useCallback((k, patch) => setWork((w) => ({ ...w, [k]: { ...w[k] || {}, ...patch } })), []);
+  const entriesKey = (custom ? "custom" : set ? set.key : "none") + "/__lex";
+  const studentEntries = useStudentEntries({ set, storeKey: entriesKey, saved: work[entriesKey] && work[entriesKey].entries, onSave: (entries) => updWork(entriesKey, { entries }) });
+  const entryCueN = studentEntries ? studentEntries.cue.n : 0;
+  const entryCueRef = useRef(entryCueN);
+  useEffect(() => {
+    if (entryCueN === entryCueRef.current) return;
+    entryCueRef.current = entryCueN;
+    if (!entryCueN || isMobile || isTablet) return;
+    setRefTab("lexicon");
+    setPanelOpen(true);
+  }, [entryCueN]);
   const doneCount = groups.reduce((a, g) => a + g.problems.filter((p) => progress[keyOf(g, p)]).length, 0);
   const probCount = groups.reduce((a, g) => a + g.problems.length, 0);
   const grandSolved = Object.keys(progress).filter((k) => progress[k] && k.indexOf("custom/") !== 0).length;
@@ -16783,6 +17196,7 @@ function App() {
           density: t.spacing,
           showLeaves: t.leaves,
           onSetMeanings: (obj) => updWork(k, { meanings: obj }),
+          entries: studentEntries,
           lf,
           onLfChange: (nextLf) => updWork(k, { lf: nextLf }),
           onComplete: () => markDone(group, problem),
@@ -16844,8 +17258,29 @@ function App() {
       );
     }))), /* @__PURE__ */ React.createElement("div", { style: { height: 8 } }));
   }
+  const lexTodo = studentEntries ? filteredLex.filter((e) => e.studentWrites && e.term && e.type && !studentEntries.written[window.LCFormat.entryKey(e)]).length : 0;
+  const lexCount = lexTodo ? /* @__PURE__ */ React.createElement("span", { className: "todo-pill", key: curKey }, lexTodo, " to write") : /* @__PURE__ */ React.createElement("span", { className: "rp-count" }, filteredLex.length);
   function renderLexiconScroll() {
-    return /* @__PURE__ */ React.createElement("div", { className: "col-scroll" }, filteredLex.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "empty-note" }, "No entries for the current tree."), filteredLex.map((e, i) => /* @__PURE__ */ React.createElement("div", { className: "lex-item", key: i }, /* @__PURE__ */ React.createElement("div", { className: "lex-word" }, e.words.join(", "), e.type && /* @__PURE__ */ React.createElement("span", { className: "lex-type" }, /* @__PURE__ */ React.createElement(TypeBadge, { type: e.type }))), e.term && /* @__PURE__ */ React.createElement("div", { className: "lex-den" }, /* @__PURE__ */ React.createElement(Notation, { ast: e.term })), !e.term && e.kind && /* @__PURE__ */ React.createElement("div", { className: "lex-den", style: { fontSize: 13, color: "var(--muted)" } }, e.kind === "pronoun" ? "Pronoun: translates as its index" : e.kind === "relative" ? "Relative pronoun: read by RelPro" : "Read by Conjunction"))), /* @__PURE__ */ React.createElement("div", { className: "lex-kbd-ref" }, /* @__PURE__ */ React.createElement("div", { className: "panel-head", style: { marginTop: 8 } }, "Entering symbols"), /* @__PURE__ */ React.createElement("div", { className: "ref-row" }, (set && set.idiom === "aps" ? SL_REF_KEYS : REF_KEYS).map((r) => /* @__PURE__ */ React.createElement("div", { className: "ref-key", key: r.g }, /* @__PURE__ */ React.createElement("span", { className: "g" }, r.g), r.n, /* @__PURE__ */ React.createElement("span", { className: "k" }, r.k)))), /* @__PURE__ */ React.createElement("div", { style: { padding: "0 18px 22px", fontSize: 12.5, color: "var(--muted)", lineHeight: 1.5 } }, set && set.idiom === "aps" ? /* @__PURE__ */ React.createElement(React.Fragment, null, "Write a quantifier as ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "[exists x: Dish(x)]"), "; ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "^"), ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "&"), ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "~"), " and the words ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "forall"), ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "exists"), ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "lambda"), " convert as you type.") : /* @__PURE__ */ React.createElement(React.Fragment, null, "Type binder letters before a variable (", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "Lx"), " \u2192 \u03BBx). ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "&"), ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "~"), ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "->"), " convert as you type."))));
+    return /* @__PURE__ */ React.createElement("div", { className: "col-scroll" }, filteredLex.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "empty-note" }, "No entries for the current tree."), filteredLex.map((e, i) => {
+      if (!studentEntries || !e.studentWrites || !e.term || !e.type) return renderLexEntry(e, i);
+      const k = window.LCFormat.entryKey(e);
+      if (studentEntries.isOpen(k)) return /* @__PURE__ */ React.createElement(LexiconWriteRow, { key: curKey + "|" + k, set, entry: e, entries: studentEntries, answerKey: teacherMode });
+      const w = studentEntries.written[k];
+      return renderLexEntry(
+        { words: e.words, term: w.term, type: w.type },
+        i,
+        /* @__PURE__ */ React.createElement("button", { type: "button", className: "lex-change", onClick: () => {
+          studentEntries.open(k);
+          studentEntries.ask(k, true);
+        }, "aria-label": "Change your entry for " + e.words.join(", ") }, "Your entry \xB7 Change")
+      );
+    }), renderLexKeys());
+  }
+  function renderLexEntry(e, i, foot) {
+    return /* @__PURE__ */ React.createElement("div", { className: "lex-item", key: i }, /* @__PURE__ */ React.createElement("div", { className: "lex-word" }, e.words.join(", "), e.type && /* @__PURE__ */ React.createElement("span", { className: "lex-type" }, /* @__PURE__ */ React.createElement(TypeBadge, { type: e.type }))), e.term && /* @__PURE__ */ React.createElement("div", { className: "lex-den" }, /* @__PURE__ */ React.createElement(Notation, { ast: e.term })), !e.term && e.kind && /* @__PURE__ */ React.createElement("div", { className: "lex-den", style: { fontSize: 13, color: "var(--muted)" } }, e.kind === "pronoun" ? "Pronoun: translates as its index" : e.kind === "relative" ? "Relative pronoun: read by RelPro" : "Read by Conjunction"), foot);
+  }
+  function renderLexKeys() {
+    return /* @__PURE__ */ React.createElement("div", { className: "lex-kbd-ref" }, /* @__PURE__ */ React.createElement("div", { className: "panel-head", style: { marginTop: 8 } }, "Entering symbols"), /* @__PURE__ */ React.createElement("div", { className: "ref-row" }, (set && set.idiom === "aps" ? SL_REF_KEYS : REF_KEYS).map((r) => /* @__PURE__ */ React.createElement("div", { className: "ref-key", key: r.g }, /* @__PURE__ */ React.createElement("span", { className: "g" }, r.g), r.n, /* @__PURE__ */ React.createElement("span", { className: "k" }, r.k)))), /* @__PURE__ */ React.createElement("div", { style: { padding: "0 18px 22px", fontSize: 12.5, color: "var(--muted)", lineHeight: 1.5 } }, set && set.idiom === "aps" ? /* @__PURE__ */ React.createElement(React.Fragment, null, "Write a quantifier as ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "[exists x: Dish(x)]"), "; ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "^"), ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "&"), ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "~"), " and the words ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "forall"), ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "exists"), ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "lambda"), " convert as you type.") : /* @__PURE__ */ React.createElement(React.Fragment, null, "Type binder letters before a variable (", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "Lx"), " \u2192 \u03BBx). ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "&"), ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "~"), ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "->"), " convert as you type.")));
   }
   function relTime(t0) {
     const sec = (Date.now() - t0) / 1e3;
@@ -16922,8 +17357,8 @@ function App() {
     setExOpen(true);
   }
   function resetAllProgress() {
-    if (!window.confirm("Reset all derivation progress for this worksheet?")) return;
-    const keys = /* @__PURE__ */ new Set();
+    if (!window.confirm("Reset all derivation progress for this worksheet?" + (studentEntries && Object.keys(studentEntries.written).length ? " The entries you wrote go too." : ""))) return;
+    const keys = /* @__PURE__ */ new Set([entriesKey]);
     groups.forEach((g) => g.problems.forEach((p) => keys.add(keyOf(g, p))));
     setWork((w) => Object.fromEntries(Object.entries(w).filter(([k]) => !keys.has(k))));
     setProgress((pr) => Object.fromEntries(Object.entries(pr).filter(([k]) => !keys.has(k))));
@@ -17632,7 +18067,8 @@ function App() {
         onClick: () => setDrawer(drawer === "ref" ? null : "ref")
       },
       ico("book-open", 17),
-      /* @__PURE__ */ React.createElement("span", { className: "tb-ref-label" }, "Reference")
+      /* @__PURE__ */ React.createElement("span", { className: "tb-ref-label" }, "Reference"),
+      lexTodo > 0 && /* @__PURE__ */ React.createElement("span", { className: "todo-dot", key: curKey }, lexTodo, /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " to write"))
     ), renderSettingsCog());
   }
   function renderTabletDrawers() {
@@ -18136,7 +18572,7 @@ function App() {
         onClick: () => setRefTab("lexicon")
       },
       "Lexicon ",
-      /* @__PURE__ */ React.createElement("span", { className: "rp-count" }, filteredLex.length)
+      lexCount
     ), /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -18281,7 +18717,8 @@ function App() {
           onClick: () => mbGoTab(tb.id)
         },
         /* @__PURE__ */ React.createElement("span", { className: "mb-tab-glyph", "aria-hidden": "true" }, tb.glyph),
-        /* @__PURE__ */ React.createElement("span", { className: "mb-tab-label" }, tb.label)
+        /* @__PURE__ */ React.createElement("span", { className: "mb-tab-label" }, tb.label),
+        tb.id === "reference" && lexTodo > 0 && /* @__PURE__ */ React.createElement("span", { className: "todo-dot", key: curKey }, lexTodo, /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " to write"))
       );
     })));
   }
@@ -18439,7 +18876,7 @@ function App() {
           onClick: () => openPanelTab("lexicon")
         },
         "Lexicon ",
-        /* @__PURE__ */ React.createElement("span", { className: "rp-count" }, filteredLex.length)
+        lexCount
       ), /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -18481,7 +18918,8 @@ function App() {
         "aria-label": "Open the reference panel (Lexicon, Rules, Notes)",
         onClick: () => touchPanel(true)
       },
-      "\u2039 Lexicon \xB7 Rules \xB7 Notes"
+      "\u2039 Lexicon \xB7 Rules \xB7 Notes",
+      lexTodo > 0 && /* @__PURE__ */ React.createElement("span", { className: "todo-pill", key: curKey }, lexTodo, " to write")
     ))),
     isMobile && renderMobileFoot(),
     isTablet && renderTabletDrawers(),

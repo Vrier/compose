@@ -2092,6 +2092,20 @@ function App() {
   const curKey = (group && problem) ? keyOf(group, problem) : null;
   const markDone = useCallback((g, p) => setProgress((pr) => ({ ...pr, [keyOf(g, p)]: true })), [custom, fileKey]);
   const updWork = useCallback((k, patch) => setWork((w) => ({ ...w, [k]: { ...(w[k] || {}), ...patch } })), []);
+  // S109: the entries a student writes serve the whole worksheet, so they are
+  // kept beside its derivations, under a key no exercise can have.
+  const entriesKey = (custom ? 'custom' : (set ? set.key : 'none')) + '/__lex';
+  const studentEntries = useStudentEntries({ set, storeKey: entriesKey, saved: work[entriesKey] && work[entriesKey].entries, onSave: (entries) => updWork(entriesKey, { entries }) });
+  // a word chosen in the tree brings up its row in the Lexicon tab (on a
+  // desktop, where the panel sits beside the tree)
+  const entryCueN = studentEntries ? studentEntries.cue.n : 0;
+  const entryCueRef = useRef(entryCueN);
+  useEffect(() => {
+    if (entryCueN === entryCueRef.current) return;
+    entryCueRef.current = entryCueN;
+    if (!entryCueN || isMobile || isTablet) return;
+    setRefTab('lexicon'); setPanelOpen(true);
+  }, [entryCueN]);
 
   const doneCount = groups.reduce((a, g) => a + g.problems.filter((p) => progress[keyOf(g, p)]).length, 0);
   const probCount = groups.reduce((a, g) => a + g.problems.length, 0);
@@ -2222,6 +2236,7 @@ function App() {
         viewSwitches={viewSwitches()} onExportPng={exportDerivation} exporting={exporting} wheelZoom={wheelZoom}
         density={t.spacing} showLeaves={t.leaves}
         onSetMeanings={(obj) => updWork(k, { meanings: obj })}
+        entries={studentEntries}
         lf={lf}
         onLfChange={(nextLf) => updWork(k, { lf: nextLf })}
         onComplete={() => markDone(group, problem)}
@@ -2282,11 +2297,29 @@ function App() {
     );
   }
 
+  // S109: entries of this tree the student has still to write
+  const lexTodo = studentEntries ? filteredLex.filter((e) => e.studentWrites && e.term && e.type && !studentEntries.written[window.LCFormat.entryKey(e)]).length : 0;
+  const lexCount = lexTodo
+    ? <span className="todo-pill" key={curKey}>{lexTodo} to write</span>
+    : <span className="rp-count">{filteredLex.length}</span>;
   function renderLexiconScroll() {
     return (
       <div className="col-scroll">
         {filteredLex.length === 0 && <div className="empty-note">No entries for the current tree.</div>}
-        {filteredLex.map((e, i) => (
+        {filteredLex.map((e, i) => {
+          if (!studentEntries || !e.studentWrites || !e.term || !e.type) return renderLexEntry(e, i);
+          const k = window.LCFormat.entryKey(e);
+          if (studentEntries.isOpen(k)) return <LexiconWriteRow key={curKey + '|' + k} set={set} entry={e} entries={studentEntries} answerKey={teacherMode} />;
+          const w = studentEntries.written[k];
+          return renderLexEntry({ words: e.words, term: w.term, type: w.type }, i,
+            <button type="button" className="lex-change" onClick={() => { studentEntries.open(k); studentEntries.ask(k, true); }} aria-label={'Change your entry for ' + e.words.join(', ')}>Your entry · Change</button>);
+        })}
+        {renderLexKeys()}
+      </div>
+    );
+  }
+  function renderLexEntry(e, i, foot) {
+    return (
           <div className="lex-item" key={i}>
             <div className="lex-word">{e.words.join(', ')}
               {e.type && <span className="lex-type"><TypeBadge type={e.type} /></span>}</div>
@@ -2295,8 +2328,12 @@ function App() {
               e.kind === 'pronoun' ? 'Pronoun: translates as its index'
               : e.kind === 'relative' ? 'Relative pronoun: read by RelPro'
               : 'Read by Conjunction'}</div>}
+            {foot}
           </div>
-        ))}
+    );
+  }
+  function renderLexKeys() {
+    return (
         <div className="lex-kbd-ref">
           <div className="panel-head" style={{ marginTop: 8 }}>Entering symbols</div>
           <div className="ref-row">
@@ -2308,7 +2345,6 @@ function App() {
               : <>Type binder letters before a variable (<span className="mono">Lx</span> → λx). <span className="mono">&amp;</span>, <span className="mono">~</span>, <span className="mono">-&gt;</span> convert as you type.</>}
           </div>
         </div>
-      </div>
     );
   }
 
@@ -2375,8 +2411,8 @@ function App() {
     setCustom(null); setFileKey(r.ws); setSel({ gi, pi }); setExOpen(true);
   }
   function resetAllProgress() {
-    if (!window.confirm('Reset all derivation progress for this worksheet?')) return;
-    const keys = new Set(); groups.forEach((g) => g.problems.forEach((p) => keys.add(keyOf(g, p))));
+    if (!window.confirm('Reset all derivation progress for this worksheet?' + (studentEntries && Object.keys(studentEntries.written).length ? ' The entries you wrote go too.' : ''))) return;
+    const keys = new Set([entriesKey]); groups.forEach((g) => g.problems.forEach((p) => keys.add(keyOf(g, p))));
     setWork((w) => Object.fromEntries(Object.entries(w).filter(([k]) => !keys.has(k))));
     setProgress((pr) => Object.fromEntries(Object.entries(pr).filter(([k]) => !keys.has(k))));
   }
@@ -3172,7 +3208,7 @@ function App() {
         )}
         <button type="button" className={'tb-btn tb-ref' + (drawer === 'ref' ? ' on' : '')} aria-label="Open reference panel"
           title="Reference — Lexicon, Rules, Notes" onClick={() => setDrawer(drawer === 'ref' ? null : 'ref')}>
-          {ico('book-open', 17)}<span className="tb-ref-label">Reference</span></button>
+          {ico('book-open', 17)}<span className="tb-ref-label">Reference</span>{lexTodo > 0 && <span className="todo-dot" key={curKey}>{lexTodo}<span className="sr-only"> to write</span></span>}</button>
         {renderSettingsCog()}
       </div>
     );
@@ -3703,7 +3739,7 @@ function App() {
         <div className="mb-ref-tabs" role="tablist" aria-label="Reference tabs">
           <button type="button" role="tab" id="mb-ref-tab-lexicon" aria-selected={tab === 'lexicon'} aria-controls="mb-ref-panel"
             className={'mb-ref-tab' + (tab === 'lexicon' ? ' on' : '')} onClick={() => setRefTab('lexicon')}>
-            Lexicon <span className="rp-count">{filteredLex.length}</span></button>
+            Lexicon {lexCount}</button>
           <button type="button" role="tab" id="mb-ref-tab-rules" aria-selected={tab === 'rules'} aria-controls="mb-ref-panel"
             className={'mb-ref-tab' + (tab === 'rules' ? ' on' : '')} onClick={() => setRefTab('rules')}>Rules</button>
           {hasReading && <button type="button" role="tab" id="mb-ref-tab-notes" aria-selected={tab === 'notes'} aria-controls="mb-ref-panel"
@@ -3908,6 +3944,7 @@ function App() {
                 className={'mb-tab' + (on ? ' on' : '')} onClick={() => mbGoTab(tb.id)}>
                 <span className="mb-tab-glyph" aria-hidden="true">{tb.glyph}</span>
                 <span className="mb-tab-label">{tb.label}</span>
+                {tb.id === 'reference' && lexTodo > 0 && <span className="todo-dot" key={curKey}>{lexTodo}<span className="sr-only"> to write</span></span>}
               </button>
             );
           })}
@@ -4082,7 +4119,7 @@ function App() {
               <div className="rp-tabs" role="tablist" aria-label="Reference panel tabs">
                 <button type="button" role="tab" id="rp-tab-lexicon" aria-selected={panelTab === 'lexicon'} aria-controls="rp-tabpanel"
                   className={'rp-tab' + (panelTab === 'lexicon' ? ' on' : '')} onClick={() => openPanelTab('lexicon')}>
-                  Lexicon <span className="rp-count">{filteredLex.length}</span></button>
+                  Lexicon {lexCount}</button>
                 <button type="button" role="tab" id="rp-tab-rules" aria-selected={panelTab === 'rules'} aria-controls="rp-tabpanel"
                   className={'rp-tab' + (panelTab === 'rules' ? ' on' : '')} onClick={() => openPanelTab('rules')}>Rules</button>
                 {hasReading && <button type="button" role="tab" id="rp-tab-notes" aria-selected={panelTab === 'notes'} aria-controls="rp-tabpanel"
@@ -4108,7 +4145,7 @@ function App() {
         })() : (
           <button type="button" className="rp-reopen" title="Open the reference panel"
             aria-label="Open the reference panel (Lexicon, Rules, Notes)"
-            onClick={() => touchPanel(true)}>‹ Lexicon · Rules · Notes</button>
+            onClick={() => touchPanel(true)}>‹ Lexicon · Rules · Notes{lexTodo > 0 && <span className="todo-pill" key={curKey}>{lexTodo} to write</span>}</button>
         ))}
 
       </div>

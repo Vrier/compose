@@ -649,6 +649,97 @@
     return null;
   }
 
+  /* ---- entries the student writes (S109) -------------------------------- */
+  // A lexicon entry marked "studentWrites" is left for the student: its words
+  // have no meaning in the tree until an entry is accepted, and the worksheet's
+  // denotation is the key it is checked against. The solver still reads the key.
+  // The name an accepted entry is saved under: the entry's first word, so that
+  // a synonym added later does not lose it.
+  const entryKey = (entry) => String((entry && entry.words && entry.words[0]) || '');
+  // The entry a leaf waits for, or null: not a trace, an index or a vacuous
+  // word, nor a leaf with an entry of its own in the tree.
+  function studentEntryOf(set, node) {
+    if (!set || !node || !node.word || (node.children && node.children.length)) return null;
+    if (node.entry != null || traceOf(set, node.word) || indexOf(set, node) !== null || isVacuous(set, node)) return null;
+    const lx = set.lex && Object.prototype.hasOwnProperty.call(set.lex, node.word) ? set.lex[node.word] : null;
+    return lx && lx.studentWrites && lx.term && lx.type ? lx : null;
+  }
+  // Read an entry as it is typed: { ok, term, type }, or { ok: false, stage }
+  // with stage 'empty', 'read' (not a term) or 'type' (its types clash, with
+  // `error`). `bare` names a lone undeclared symbol, whose type is unknown.
+  function readEntry(set, src) {
+    if (!String(src || '').trim()) return { ok: false, stage: 'empty' };
+    const pr = parseIn(set, src);
+    if (!pr.ok) return { ok: false, stage: 'read', error: pr.error };
+    let type;
+    try { type = inferType(pr.ast, set.typeEnv, isLC(set) ? { lc: true } : undefined); }
+    catch (ex) { return { ok: false, stage: 'type', term: pr.ast, error: ex.message }; }
+    const bare = pr.ast.t === 'sym' && set.typeEnv[pr.ast.name] === undefined && !/^\d+$/.test(pr.ast.name) ? pr.ast.name : null;
+    return { ok: true, term: pr.ast, type, bare };
+  }
+  const permutations = (xs) => (xs.length < 2 ? [xs] : xs.reduce((out, x, i) =>
+    out.concat(permutations(xs.slice(0, i).concat(xs.slice(i + 1))).map((r) => [x].concat(r))), []));
+  // Check an entry against its key. { ok: true, term, type } when it is
+  // equivalent (α, β, η, and the order of conjuncts and disjuncts) and of the
+  // same type; else { ok: false, why } with why one of
+  //   'empty' | 'read' | 'type' (types clash inside it, `error`)
+  //   'constants'  right but for the names of its constants (`names`, the key's)
+  //   'unbound'    a variable no λ or quantifier binds (`names`)
+  //   'letters'    equivalent, but its variables give it another type (`type`)
+  //   'othertype'  of another type than the key (`type`)
+  //   'meaning'    of the right type, with another meaning
+  function checkEntry(set, entry, src) {
+    const rd = readEntry(set, src);
+    if (!rd.ok) return { ok: false, why: rd.stage, error: rd.error };
+    const same = (t) => { try { return E.equivACη(E.normalize(t), E.normalize(entry.term)); } catch (ex) { return false; } };
+    const mine = E.freeVars(rd.term), keys = E.freeVars(entry.term);
+    // An undeclared constant takes its type from its use. An η-reduced entry
+    // (hobbit for λx.hobbit(x)) does not use it, so the key's use of it counts.
+    const env = Object.assign({}, set.typeEnv);
+    let type = rd.type;
+    try {
+      const opts = isLC(set) ? { lc: true } : undefined;
+      for (const c of keys) if (env[c] === undefined) env[c] = inferType(E.Lam(c, entry.term), set.typeEnv, opts).from;
+      type = inferType(rd.term, env, opts);
+    } catch (ex) { type = rd.type; }
+    const typed = E.typeEqual(type, entry.type);
+    if (same(rd.term)) {
+      if (!typed) return { ok: false, why: 'letters', type };
+      return { ok: true, term: E.isNormal(rd.term) ? rd.term : E.normalize(rd.term), type };
+    }
+    const extra = [...mine].filter((n) => !keys.has(n)), missing = [...keys].filter((n) => !mine.has(n));
+    if (extra.length && extra.length === missing.length && extra.length <= 3) {
+      for (const perm of permutations(missing)) {
+        let t = rd.term;
+        extra.forEach((n, i) => { t = E.subst(t, n, E.Sym('\u0001' + i)); });
+        perm.forEach((n, i) => { t = E.subst(t, '\u0001' + i, E.Sym(n)); });
+        if (same(t)) return { ok: false, why: 'constants', names: perm, wrote: extra };
+      }
+    }
+    const loose = extra.filter((n) => set.typeEnv[n] !== undefined && !(set.constEnv && set.constEnv[n] !== undefined));
+    if (loose.length) return { ok: false, why: 'unbound', names: loose };
+    return typed ? { ok: false, why: 'meaning', type } : { ok: false, why: 'othertype', type };
+  }
+  // The outline of an entry for a hint: its λs in order, or null without any.
+  function entryOutline(entry) {
+    const vs = [];
+    let t = entry && entry.term;
+    while (t && t.t === 'lam') { vs.push('λ' + t.v + '.'); t = t.body; }
+    return vs.length ? vs.join('') + ' …' : null;
+  }
+  // The variables the worksheet declares, by type: [{ type, names }]. A bound
+  // letter takes its type from here, so the student reads them as they write.
+  function declaredVariables(set) {
+    const by = new Map();
+    for (const n of Object.keys((set && set.typeEnv) || {})) {
+      if (set.constEnv && set.constEnv[n] !== undefined) continue;
+      const k = E.typeToStr(set.typeEnv[n]);
+      if (!by.has(k)) by.set(k, { type: set.typeEnv[n], names: [] });
+      by.get(k).names.push(n);
+    }
+    return [...by.values()];
+  }
+
   /* ---- solver: compute meaning of a whole tree -------------------------- */
   // Returns map nodeId → {term, type, rule} for every computable node
   // (leaves included, so the UI can read any node's target meaning). Where a
@@ -1273,6 +1364,13 @@
       }
       if (err) diag('error', 'lexicon[' + li + '].denotation', (words.join(', ') || '(no words)') + ': ' + err);
       const entry = { words, src, term, type, err, hint: display };
+      // S109: an entry the student writes; the denotation is the answer key.
+      if (e.studentWrites !== undefined && e.studentWrites !== false) {
+        const at = 'lexicon[' + li + '].studentWrites', who = words.join(', ') || '(no words)';
+        if (e.studentWrites !== true) diag('error', at, who + ': "studentWrites" is true or false');
+        else if (set.idiom === 'aps') diag('warn', at, who + ': "studentWrites" is not read in the aps idiom; the entry is given');
+        else if (!err) entry.studentWrites = true;
+      }
       set.lexList.push(entry);
       for (const w of words) set.lex[w] = entry;
     });
@@ -1669,7 +1767,9 @@
     candidateRulesFor, slLeaf, slCategory, SL_CAT_NAME, SL_RULES, raisableSL, landingSitesSL, applyQRSL, splitTarget,
     // Lambda Calculator files (S91)
     isLC, parseIn, printIn, traceOf, treeIndexOf: indexOf, isVacuous, indexTypes, leafMeaning, candidateFC,
-    readType, typeAlphaEqual, conversionStep, LBD_MESSAGE, compositionReach };
+    readType, typeAlphaEqual, conversionStep, LBD_MESSAGE, compositionReach,
+    // entries the student writes (S109)
+    entryKey, studentEntryOf, readEntry, checkEntry, entryOutline, declaredVariables };
   if (typeof window !== 'undefined') window.LCFormat = LCFORMAT_API;
   if (typeof module !== 'undefined' && module.exports) module.exports = LCFORMAT_API;
 })();

@@ -153,7 +153,7 @@ scripts/capture-walkthroughs.mjs); `/about/` = citation page; `/_/` = PB
 admin. Worksheets are shared through unlock codes or `.compose.json` files
 only. Instructor content lives in the `versions` collection (bundle JSON),
 validated on save by the real engine running inside PB's goja VM. Deploys:
-push to `main` → GitHub Actions runs all ten test suites → SSH →
+push to `main` → GitHub Actions runs all eleven test suites → SSH →
 `deploy/deploy.sh` (pull, build, restart). PB data lives in
 `/srv/compose-data`, never touched by deploys; nightly PB zips + Hetzner
 Backups (restore drill passed 2026-07-11, `deploy/restore-drill.sh`). See
@@ -261,6 +261,22 @@ mismatch" with its group's instructions under the title, and the worked
 solution stops at the X (S97, `shownSolution` in `TreeView`: `solveTree` tries
 every rule whatever the worksheet allows). The C&C chapter 6 worksheets carry
 such groups from the book's own cases: ch6.1-fa group F, ch6.2-quant group E.
+
+## Entries the student writes
+
+A lexicon entry marked `"studentWrites": true` (S109) is left for the student:
+its words have no meaning in the tree until an entry is accepted, and the
+worksheet's denotation is the key. The logic is in `lcformat.js`
+(`studentEntryOf`, `readEntry`, `checkEntry`, `entryOutline`); `solveTree` and
+`compositionReach` still read the key. In `views.jsx`, `useStudentEntries`
+(called in `app.jsx`) holds the draft, the feedback and the hints, so the dock
+(`mode: 'write'` in `TreeView`) and the row in the Lexicon tab
+(`LexiconWriteRow`) edit one draft. Accepted sources are kept in the work store
+under `<worksheet>/__lex` and checked again on loading. In the views a leaf's
+meaning comes from `getMeaning`, never from `solution`, or an unwritten entry
+leaks. `test/student-entries.mjs` (in `npm test`) checks the mark, the refusals
+and that every library entry accepts itself. Not yet: words a Lambda Calculator
+file leaves undefined, which have no key.
 
 ## Linglib cross-check
 
