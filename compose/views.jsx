@@ -230,13 +230,15 @@ function useLinks({ model, busy, stage, note, announce }) {
 // Both edit one draft, held here, so either can be left for the other.
 // `saved` is { entry key: source } from the work store; an entry that no
 // longer passes (the worksheet changed) goes back to being written.
-function entryRefusal(res, entry, set) {
+// the variable of a trace as the formulas print it: x₁
+const traceName = (i) => 'x' + String(i).replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[d]);
+function entryRefusal(res, entry, set, src) {
   const F = window.LCFormat, word = String(entry.words[0]).replace(/_/g, ' ');
   const list = (xs) => (xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);
   const ty = (t) => E.typeToStr(t);
   switch (res.why) {
     case 'empty': return 'Write the entry first.';
-    case 'read': return 'This cannot be read as a formula yet. Check the brackets and operators.';
+    case 'read': return window.ComposeFeedback.unreadable(set, src) || window.ComposeFeedback.GENERAL;
     case 'type': return 'The types inside this entry do not fit together: ' + res.error + '. The variables a worksheet declares have fixed types.';
     case 'constants': return 'The form is right. This worksheet writes ' + (res.names.length > 1 ? 'its constants ' : 'the constant ') + list(res.names) + '.';
     case 'unbound': return 'No λ or quantifier binds ' + list(res.names) + '.';
@@ -280,7 +282,7 @@ function useStudentEntries({ set, storeKey, saved, onSave }) {
     ask: (key, toDock) => setRequest((c) => ({ key, toDock: !!toDock, n: c.n + 1 })),
     submit: (key) => {
       const src = draft(key), e = of(key), r = F.checkEntry(set, e, src);
-      if (!r.ok) { patch(key, { fb: { kind: r.why === 'constants' ? 'warn' : 'bad', msg: entryRefusal(r, e, set) } }); return false; }
+      if (!r.ok) { patch(key, { fb: { kind: r.why === 'constants' ? 'warn' : 'bad', msg: entryRefusal(r, e, set, src) } }); return false; }
       onSave({ ...(saved || {}), [key]: src });
       patch(key, { open: false, draft: undefined, fb: null });
       setAccepted((c) => ({ key, n: c.n + 1 }));
@@ -1746,7 +1748,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         const paType = { from, to: child.type };
         rules.unshift({ key: 'pa', abbr: 'PA', name: 'Predicate Abstraction', ok: true,
           isPA: true, paData: pa, result: { term: paTerm, type: paType, raw: rawTerm, inner: child.term },
-          desc: 'At this λ-binder (LP λ' + pa.idx + ') node, abstract over the trace variable x₀' + pa.idx + ' to form a predicate of type ' + E.typeToStr({ from, to: 't' }) + '.' });
+          desc: 'At this λ-binder (LP λ' + pa.idx + ') node, abstract over the trace variable ' + traceName(pa.idx) + ' to form a predicate of type ' + E.typeToStr({ from, to: 't' }) + '.' });
       }
     }
     return rules;
@@ -1857,7 +1859,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const target = chosen.result;
     const parsed = E.tryParse(val, set.notation);
     if (!parsed.ok) {
-      setFb({ kind: 'bad', msg: 'Could not read that as a formula of SL. Check the brackets; a quantifier is written [∃x: …] and ⊓ can be typed as ^.' });
+      setFb({ kind: 'bad', msg: window.ComposeFeedback.unreadable(set, val) + ' A quantifier is written [∃x: …], and ⊓ can be typed as ^.' });
       return;
     }
     if (!E.equivACη(parsed.ast, target.term)) {
@@ -1880,8 +1882,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     if (chosen.idiom) { checkIdiom(); return; }
     const node = selected.node;
     const target = chosen.result;
-    const parsed = parseHere(val);
-    if (!parsed.ok) { setFb({ kind: 'bad', msg: 'Could not read that expression — check brackets and operators.' }); return; }
+    // S120: why an answer cannot be read, and what is wrong with one that can
+    const Fbk = window.ComposeFeedback, src = isLCSet ? val : Fbk.tidy(val, target.term);
+    const parsed = parseHere(src);
+    if (!parsed.ok) { setFb({ kind: 'bad', msg: Fbk.unreadable(set, src) }); return; }
     const judged = window.LCFormat.judgeAnswer(parsed.ast, target.term);
     if (judged === 'ok') {
       // Preserve the student's own variable choices / bare-predicate form
@@ -1889,10 +1893,19 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       resolveNode(node.id, resolved);
       setSelected(null); setChosen(null); setVal('');
       setFb({ kind: 'good', msg: 'Correct — node resolved by ' + chosen.rule.name + '.' });
-    } else if (judged === 'reduce') {
+      return;
+    }
+    if (judged === 'reduce') {
       setFb({ kind: 'bad', msg: 'The meaning is right, but a function is still applied to its argument. Put the argument in for the variable (β-reduction) and write the result.' });
+      return;
+    }
+    const found = LC_ASSESSMENT ? null : Fbk.diagnose(set, parsed.ast, target.term, {
+      rule: chosen.isPA ? 'PA' : chosen.isPM ? 'PM' : chosen.rule.abbr, raw: chosen.raw, type: target.type, traces: idxTypes,
+      sisters: chosen.isPM ? chosen.sisters.map((x) => x.term) : null, inner: chosen.isPA ? chosen.result.inner : null, v: chosen.isPA ? 'x' + chosen.idx : null });
+    if (found) {
+      setFb({ kind: 'bad', msg: found.msg });
     } else if (chosen.isPA) {
-      setFb({ kind: 'bad', msg: 'Not quite. Form λx₀' + chosen.idx + '.[inner meaning], abstracting over the trace variable x₀' + chosen.idx + '.' });
+      setFb({ kind: 'bad', msg: 'Not quite. Form λ' + traceName(chosen.idx) + '.[inner meaning], abstracting over the trace variable ' + traceName(chosen.idx) + '.' });
     } else if (!E.isNormal(parsed.ast)) {
       setFb({ kind: 'bad', msg: 'Not equivalent yet, and a function is still applied to its argument. Check which variable the argument replaces, and reduce it fully.' });
     } else if (chosen.isPM) {
@@ -2523,7 +2536,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
 
         {selected && !qrPick && chosen && (() => {
             return (<>
-            <div className="dock-label">{chosen.rule.name} — {chosen.idiom ? 'write the translation' : chosen.isPA ? 'enter the λ-abstraction over x₀' + chosen.idx : chosen.isPM ? 'write the modified predicate' : 'apply β-reduction'}</div>
+            <div className="dock-label">{chosen.rule.name} — {chosen.idiom ? 'write the translation' : chosen.isPA ? 'enter the λ-abstraction over ' + traceName(chosen.idx) : chosen.isPM ? 'write the modified predicate' : 'apply β-reduction'}</div>
             <div className="compose-line">
               {chosen.idiom
                 ? <><span className="lead">daughters →</span>
@@ -2545,7 +2558,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                 : chosen.isPA
                     ? <><span className="lead">abstract over the index <b>{chosen.idx}</b> in →</span>
                         {formulaAt(0, chosen.result.inner)}
-                        <span className="lead" style={{marginLeft:6}}>i.e. bind x₀{chosen.idx} with λ</span></>
+                        <span className="lead" style={{marginLeft:6}}>i.e. bind {traceName(chosen.idx)} with λ</span></>
                     : <>
                         <span className="lead">combine →</span>
                         {formulaAt(0, chosen.raw || chosen.result.term)}
@@ -2555,7 +2568,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             <div className={'entry-row' + (pieces ? ' pc-on' : '')} ref={entryRef}>
               {pieces && pieces.answer({ status: fb ? (fb.kind === 'good' ? 'ok' : 'err') : '' })}
               <ExpressionInput value={val} onChange={pieces ? pieces.onType : setVal} onSubmit={check} apiRef={api} autoFocus syntax={set && set.syntax}
-                placeholder={pieces ? 'The answer, drawn above: drag pieces of the formula in, or type' : chosen.idiom ? (chosen.rule.key === 'relpro' ? 'Enter λx.…' : 'Enter the translation, e.g. [∃x: …](…)') : chosen.isPA ? 'Enter λx₀'+chosen.idx+'.[…]' : chosen.isPM ? 'Enter the modified predicate λx.[ … ]' : 'Enter the β-reduced result…'}
+                placeholder={pieces ? 'The answer, drawn above: drag pieces of the formula in, or type' : chosen.idiom ? (chosen.rule.key === 'relpro' ? 'Enter λx.…' : 'Enter the translation, e.g. [∃x: …](…)') : chosen.isPA ? 'Enter λ' + traceName(chosen.idx) + '.[…]' : chosen.isPM ? 'Enter the modified predicate λx.[ … ]' : 'Enter the β-reduced result…'}
                 status={fb ? (fb.kind === 'good' ? 'ok' : 'err') : ''} />
               <button className="btn btn-primary" onClick={check}>Check answer</button>
             </div>
@@ -2678,7 +2691,7 @@ function ConversionView({ set, group, problem, work, onWork, onComplete, teacher
   function check() {
     if (!current) return;
     const r = D.parseIn(set, val);
-    if (!r.ok) { setFb({ kind: 'bad', msg: 'Could not read that expression — check brackets and operators.' }); return; }
+    if (!r.ok) { setFb({ kind: 'bad', msg: window.ComposeFeedback.unreadable(set, val) }); return; }
     const res = D.conversionStep(current, r.ast);
     if (!res.ok) { setFb({ kind: 'bad', msg: res.msg }); return; }
     onWork({ steps: res.kind === 'same' ? steps : steps.concat(val.trim()), done: !!res.done });

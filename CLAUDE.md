@@ -156,7 +156,7 @@ scripts/capture-walkthroughs.mjs); `/about/` = citation page; `/_/` = PB
 admin. Worksheets are shared through unlock codes or `.compose.json` files
 only. Instructor content lives in the `versions` collection (bundle JSON),
 validated on save by the real engine running inside PB's goja VM. Deploys:
-push to `main` → GitHub Actions runs all fifteen test suites → SSH →
+push to `main` → GitHub Actions runs all sixteen test suites → SSH →
 `deploy/deploy.sh` (pull, build, restart). PB data lives in
 `/srv/compose-data`, never touched by deploys; nightly PB zips + Hetzner
 Backups (restore drill passed 2026-07-11, `deploy/restore-drill.sh`). See
@@ -266,6 +266,26 @@ readings.js). A derivation that holds one solves nothing and finds no reading.
 Assign & share saves a hosted version through `assignedRows` and `assignedBundle`
 (authoring.js): a worksheet already in the version is the version's own copy, and
 the library's worksheet of the same key never stands in for it.
+
+## What is wrong with an answer
+
+`compose/feedback.js` (S120, plain JS, after `exercises.js`) puts a refusal into
+words, with nothing written per exercise. `unreadable(set, src)` walks the tokens as
+the reader does and names the first that cannot come next. `diagnose(set, answer,
+wanted, step)` first looks for a step left half done (the function on its own, the
+variable still free, the argument in the wrong λ), then for one change to the
+student's own formula that makes it right, and then at names, numbers of arguments
+and types. It is null when it finds nothing, and the caller has a general message.
+
+- A message has to be true of the formula in front of it, and points at the place
+  without giving the repair. The type message is left out where the right answer
+  itself does not come out at the node's type (`typeOf`).
+- A change to the reader (`tokenize`, `parseCore`) has to be made in `walk` too:
+  `test/feedback.mjs` (in `npm test`) requires the two to agree on every library
+  answer with a symbol taken out or put in. `node test/feedback.mjs --show` prints
+  what is said for each kind of mistake.
+- Not covered: wrong answers in SL (the aps worksheets), and entries the student
+  writes, which have messages of their own (`entryRefusal`).
 
 ## Structures that do not compose
 

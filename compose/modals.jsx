@@ -48,7 +48,7 @@ function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly }
       {[['fa','Function Application','FA','A function of type ⟨A,B⟩ combines with its argument of type A, producing type B — the fundamental composition rule.','Select a parent node once both children have meanings; FA triggers when types compose correctly.'],
         ['pm','Predicate Modification','PM','Two sisters of the same predicate type ⟨A,t⟩ combine conjunctively: λx.[F(x) ∧ G(x)].','For intersective adjectives modifying nouns. Select the parent, choose PM, then enter the conjoined predicate.'],
         ['nn','Non-branching Node','NN','A single-child node automatically inherits its child’s meaning.','Articles, copulas, and bare labels resolve on their own — no input needed. Work upward from there.'],
-        ['pa','Predicate Abstraction','PA','At a λ-binder (LP) node, abstracts over trace variable x₀n to produce a predicate of type ⟨e,t⟩.','After Quantifier Raising: select the LP node, choose PA, then enter λx₀n.[inner meaning].'],
+        ['pa','Predicate Abstraction','PA','At a λ-binder (LP) node, abstracts over the variable of the trace, such as x₁, to produce a predicate of type ⟨e,t⟩.','After Quantifier Raising: select the LP node, choose PA, then enter λx₁.[inner meaning], with the index of the trace.'],
         ['ifa','Intensional Function Application','IFA','One sister has type ⟨⟨s,σ⟩,τ⟩ — it takes the intension of its sister, wrapping it as λw₀.β. Applies to attitude verbs (believes, seeks) and modal heads.','Select the parent once both children have meanings. IFA fires when a head requires an intensional argument ⟨s,σ⟩.']]
         .filter(([k]) => allowed[k])
         .map(([k,name,abbr,desc,when]) => {

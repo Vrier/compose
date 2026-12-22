@@ -211,10 +211,15 @@ exercise.</p>
 <p>Choosing an inapplicable rule is refused with the type-theoretic reason —
 for example: <i>"Both sisters must be predicates ⟨A,t⟩ of the same type A.
 The sisters are ⟨e,⟨e,t⟩⟩ and e."</i> That message tells you the two types the
-rule saw; compare them against the rule's condition in the table above. A
-near-miss answer gets a hint such as <i>"Not equivalent yet — check which
-variable each argument replaces"</i>: re-do the substitution slowly, one
-λ at a time, outermost first.</p>
+rule saw; compare them against the rule's condition in the table above.</p>
+<p>An answer that is refused comes back with a reason. One that cannot be read
+is told what stands in the way: a bracket that is never closed, two formulas side
+by side, a symbol there is none of. One that can be read and is not right is
+compared with the right answer, and where one change would mend it, the message
+points at the place, for example <i>"One connective is different. Compare the ∧
+in your answer with the formula above."</i> Where several things are different,
+the message is general: do the substitution again, one λ at a time, outermost
+first.</p>
 <p>Some exercises allow <b>raising</b>, <b>type shifting</b> or both. In those,
 when every rule is refused at a node that can still compose, a line above the
 rules says which of the two can help and offers the phrase to raise or the node
