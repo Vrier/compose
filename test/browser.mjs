@@ -122,6 +122,39 @@ const JOURNEYS = [
     must(await solved(p) === 1, 'the work is still there after a reload');
   }],
 
+  ['a reset undone', 'desk', async ({ p, base }) => {
+    const key = 'ch6.1-fa', set = sheet(key), steps = stepsOf(set, F.parseTree(set.groups[0].problems[0].tree));
+    await openSheet(p, base, key);
+    for (const s of steps.slice(0, -1)) await step(p, s);
+    const made = await count(p, '.tree-wrap .node-meaning[data-fn]');
+    const gone = () => until(p, (n) => document.querySelectorAll('.tree-wrap .node-meaning[data-fn]').length < n, made);
+    await click(p, '.reset-deriv-btn');
+    await gone();
+    await click(p, '.reset-notice button');
+    await until(p, (n) => document.querySelectorAll('.tree-wrap .node-meaning[data-fn]').length === n, made);
+    must(!(await count(p, '.reset-notice')), 'the notice goes once the work is back');
+    await click(p, '.reset-deriv-btn');
+    await gone();
+    await seen(p, '.reset-notice');
+    await step(p, steps[0]);
+    must(!(await count(p, '.reset-notice')), 'and goes with the first new step');
+    await p.reload();
+    await seen(p, '.tree-wrap [data-nodeid]');
+  }],
+
+  ['the unlock box by keyboard', 'desk', async ({ p, base, name }) => {
+    await p.goto(base + '/');
+    await click(p, '.sb-unlock-btn');
+    await seen(p, '.ul-dialog');
+    // Safari's Tab passes over buttons unless its owner sets it to stop there
+    for (const key of ['Tab', 'Shift+Tab']) for (let i = 0; i < 5; i++) {
+      await p.keyboard.press(name === 'webkit' ? 'Alt+' + key : key);
+      must(await p.evaluate(() => !!document.activeElement.closest('.ul-dialog')), key + ' stays in the box');
+    }
+    await p.keyboard.press('Escape');
+    must(!(await count(p, '.ul-dialog')), 'Escape closes it');
+  }],
+
   ['a phrase raised by dragging it', 'desk', async ({ p, base }) => {
     const key = 'ch7.4-objraise', set = sheet(key), pr = set.groups[0].problems[0], tree = F.parseTree(pr.tree);
     await openSheet(p, base, key);
@@ -250,6 +283,40 @@ const JOURNEYS = [
       await seen(s, '.tree-wrap [data-nodeid]');
       must(!(await s.locator('body').innerText()).includes('Not signed in'), 'the student is still signed in after a reload');
     } catch (e) { if (process.env.COMPOSE_SHOTS) await s.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'student.png') }); throw e; } finally { await context.close(); }
+  }],
+
+  ['a new instructor assigns from the whole library', 'desk', async ({ p, base }) => {
+    await p.goto(base + '/');
+    await p.evaluate(async (m) => {
+      const j = (u, b, t) => fetch(u, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, t ? { Authorization: t } : {}), body: JSON.stringify(b) }).then((r) => r.json());
+      await j('/api/compose/register', { email: m, password: 'longpassword1', inviteCode: 'COMPOSE-INVITE-2026' });
+      const a = await j('/api/collections/users/auth-with-password', { identity: m, password: 'longpassword1' });
+      await j('/api/collections/versions/records', { title: 'First class', bundle: { compose_bundle: 1, title: 'First class', chapters: [], worksheets: [] } }, a.token);
+      localStorage.setItem('lc2-auth', JSON.stringify({ token: a.token, record: a.record }));
+    }, email('library'));
+    await p.reload();
+    // My versions, by keyboard: the row opens and says so
+    await click(p, '[data-foot-pop="instr"]');
+    await click(p, '.foot-pop button:has-text("My versions")');
+    const caret = p.locator('.vd-caret').first();
+    await caret.waitFor();
+    await caret.focus();
+    await p.keyboard.press('Enter');
+    await seen(p, '.vd-code');
+    must(await caret.getAttribute('aria-expanded') === 'true', 'the row says that it is open');
+    await click(p, '.vd-btn:has-text("Assign")');
+    await seen(p, '.as-item');
+    must(await count(p, '.as-item') >= KEYS.length, 'the whole library is listed: ' + await count(p, '.as-item'));
+    for (const key of ['hk4-definites', 'ch7.3-relcl']) {
+      await p.locator('.as-filter input').fill(key);
+      await click(p, '.as-item');
+      await seen(p, '.as-item.on');
+    }
+    await click(p, '.as-save');
+    await seen(p, '.as-save:has-text("Saved")');
+    const bundle = await p.evaluate(async () => (await (await fetch('/api/collections/versions/records', { headers: { Authorization: JSON.parse(localStorage.getItem('lc2-auth')).token } })).json()).items[0].bundle);
+    must(bundle.worksheets.map((w) => w.key).join() === 'hk4-definites,ch7.3-relcl', 'both are in the version: ' + bundle.worksheets.map((w) => w.key).join());
+    must(JSON.stringify(bundle.worksheets[1].content || JSON.parse(bundle.worksheets[1].text)) === JSON.stringify(JSON.parse(fs.readFileSync(path.join(EX, 'ch7.3-relcl.compose.json'), 'utf8'))), 'as the library has it');
   }],
 
   ['one worksheet edited in two tabs', 'desk', async ({ p, base, context, watch }) => {

@@ -418,6 +418,16 @@ function readingVerdict(problem, set, found, v, way, base) {
   return { tone: 'bad', title: 'This is none of the readings.', text: 'The derivation is complete, and its meaning is not one this exercise asks for.', next: 'Try another way' };
 }
 
+/* S129: said after a Reset, with the way back. It goes with the next step. */
+function ResetNotice({ what, onUndo }) {
+  return (
+    <div className="reset-notice" role="status">
+      <span>The {what} is reset.</span>
+      <button type="button" className="btn-ghost" onClick={onUndo}>{icoL('corner-up-left')}Undo</button>
+    </div>
+  );
+}
+
 /* S123: which exercise this is, and a bar for how many are solved. The two are
    kept apart: a count such as 1/10 reads as the place one is at. */
 function ExercisePlace({ nav }) {
@@ -867,9 +877,13 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   // (readings.js); any other one is the flat map. A reading looked at again is
   // not worked on.
   const effectiveMeanings = shown ? shown.meanings : store ? store.now : meanings;
-  const effectiveSetMeanings = shown ? () => {} : store
+  // S129: the work a Reset took away, until the student takes a step of the new
+  // derivation. Nodes that resolve on their own are no step of theirs.
+  const [beforeReset, setBeforeReset] = useState(null);
+  const putMeanings = shown ? () => {} : store
     ? (obj) => onSetMeanings(Rd.pack(typeof obj === 'function' ? obj(store.now) : obj, store.found, null))
     : onSetMeanings;
+  const effectiveSetMeanings = (obj) => { if (!shown) setBeforeReset(null); putMeanings(obj); };
 
   // Resolve a node's meaning. All compose/PA/shift paths go through this.
   const resolveNode = (nodeId, meaning) =>
@@ -1424,7 +1438,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         if (cm) { work[node.id] = { term: cm.term, type: cm.type, rule: 'NN', auto: true }; again = true; changed = true; }
       }
     }
-    if (changed) effectiveSetMeanings(work);
+    if (changed) putMeanings(work);
   }, [effectiveMeanings, allow.autoNN, layout, solution, entries && entries.written]);
 
   const allowedShiftsFor = useCallback((type) => {
@@ -1463,6 +1477,17 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     if (store && store.found.length && !allFound) { onSetMeanings(Rd.pack({}, store.found, null)); if (onLfChange) onLfChange({}); }
     else if (onResetExercise) onResetExercise(); else onSetMeanings({});
     setSelected(null); setFb(null); setFocusId(null);
+  }
+
+  function resetByHand() {
+    const had = Object.keys(meanings || {}).length > 0 || slotHistory.length > 0;
+    startAgain();
+    setBeforeReset(had ? { meanings, lf: lf || {} } : null);
+  }
+  function undoReset() {
+    onSetMeanings(beforeReset.meanings); if (onLfChange) onLfChange(beforeReset.lf);
+    setBeforeReset(null); setSelected(null); setFb(null); setFocusId(null);
+    setLive('Your work on this derivation is back.');
   }
 
   // ---- Quantifier Raising: apply / undo, preserving prior compositions ----
@@ -2018,7 +2043,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
               {icoL('eye')}Truth conditions
             </button>
           )}
-          <button className="btn-ghost reset-deriv-btn" title={store && store.found.length ? (allFound ? 'Reset this derivation and the readings found' : 'Reset this derivation. The readings found stay.') : 'Reset this derivation'} onClick={startAgain}>{icoL('rotate-ccw')}Reset</button>
+          <button className="btn-ghost reset-deriv-btn" title={store && store.found.length ? (allFound ? 'Reset this derivation and the readings found' : 'Reset this derivation. The readings found stay.') : 'Reset this derivation'} onClick={resetByHand}>{icoL('rotate-ccw')}Reset</button>
           {viewSwitches && viewSwitches.length > 0 && (
             <span className="view-wrap" ref={viewRef}>
               <button type="button" className={'btn-ghost view-btn' + (viewOpen ? ' on' : '')} aria-haspopup="true" aria-expanded={viewOpen}
@@ -2075,6 +2100,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             );
           })()}
         </div>
+        {beforeReset && !shown && <ResetNotice what="derivation" onUndo={undoReset} />}
         {mismatchNote && <p className="prob-sent-text mismatch-note">{mismatchNote}</p>}
         {hintList && hintStage > 0 && (
           <div className="hint-list">
@@ -2635,7 +2661,7 @@ function typeToLC(t) {
   if (t.prod) return typeToLC(t.prod[0]) + '*' + typeToLC(t.prod[1]);
   return '<' + typeToLC(t.from) + ',' + typeToLC(t.to) + '>';
 }
-function LCExerciseHead({ eyebrow, title, group, problem, onReset, exNav }) {
+function LCExerciseHead({ eyebrow, title, group, problem, onReset, onUndoReset, exNav }) {
   return (
     <div className="prob-head">
       <div className="prob-eyebrow"><span>{eyebrow}</span></div>
@@ -2643,6 +2669,7 @@ function LCExerciseHead({ eyebrow, title, group, problem, onReset, exNav }) {
         <ExerciseTurn nav={exNav}><h2 className="prob-title"><span className="q">{title}</span></h2></ExerciseTurn>
         {onReset && <button className="btn-ghost reset-deriv-btn" title="Reset this exercise" onClick={onReset}>↺ Reset</button>}
       </div>
+      {onUndoReset && <ResetNotice what="exercise" onUndo={onUndoReset} />}
       {(group && group.directions) || problem.gloss ? (
         <div className="prob-instr">
           {group && group.directions && <span className="prob-sent-text">{group.directions}</span>}
@@ -2657,9 +2684,11 @@ function TypesView({ set, group, problem, work, onWork, onComplete, teacherMode,
   const done = !!(work && work.done);
   const [val, setVal] = useState((work && work.answer) || '');
   const [fb, setFb] = useState(null);
-  useEffect(() => { setVal((work && work.answer) || ''); setFb(null); }, [problem.id]);
+  const [before, setBefore] = useState(null); // S129: what a Reset took away
+  useEffect(() => { setVal((work && work.answer) || ''); setFb(null); setBefore(null); }, [problem.id]);
   const typed = D.readType(val);
   function check() {
+    setBefore(null);
     if (!typed) { setFb({ kind: 'bad', msg: 'Could not read that type. Write it as <e,t>, as et, or with a type variable as <\'a,t>.' }); return; }
     if (!problem.answerType) { setFb({ kind: 'info', msg: 'COMPOSE could not work out the type of this expression' + (problem.err ? ' (' + problem.err + ')' : '') + ', so it cannot check an answer.' }); return; }
     if (D.typeAlphaEqual(typed, problem.answerType)) {
@@ -2674,7 +2703,8 @@ function TypesView({ set, group, problem, work, onWork, onComplete, teacherMode,
   return (
     <div className="stage lcx-stage">
       <LCExerciseHead exNav={exNav} eyebrow="Semantic type" title="Give the type of the expression" group={group} problem={problem}
-        onReset={() => { onWork({ answer: '', done: false }); setVal(''); setFb(null); }} />
+        onReset={() => { setBefore(val || done ? { answer: val, done } : null); onWork({ answer: '', done: false }); setVal(''); setFb(null); }}
+        onUndoReset={before && (() => { onWork(before); setVal(before.answer); setBefore(null); })} />
       <div className="canvas lcx-canvas">
         <div className="expr-stack">
           <div className="expr-line start">
@@ -2718,13 +2748,15 @@ function ConversionView({ set, group, problem, work, onWork, onComplete, teacher
   const [val, setVal] = useState('');
   const [fb, setFb] = useState(null);
   const api = useRef(null);
-  useEffect(() => { setVal(''); setFb(null); }, [problem.id]);
+  const [before, setBefore] = useState(null); // S129: what a Reset took away
+  useEffect(() => { setVal(''); setFb(null); setBefore(null); }, [problem.id]);
   function check() {
     if (!current) return;
     const r = D.parseIn(set, val);
     if (!r.ok) { setFb({ kind: 'bad', msg: window.ComposeFeedback.unreadable(set, val) }); return; }
     const res = D.conversionStep(current, r.ast);
     if (!res.ok) { setFb({ kind: 'bad', msg: res.msg }); return; }
+    setBefore(null);
     onWork({ steps: res.kind === 'same' ? steps : steps.concat(val.trim()), done: !!res.done });
     setVal(''); setFb({ kind: 'good', msg: res.msg });
     if (res.done) onComplete && onComplete();
@@ -2741,10 +2773,11 @@ function ConversionView({ set, group, problem, work, onWork, onComplete, teacher
     setVal(D.printIn(set, next));
     requestAnimationFrame(() => api.current && api.current.focus());
   }
-  const reset = () => { onWork({ steps: [], done: false }); setVal(''); setFb(null); };
+  const reset = () => { setBefore(steps.length ? { steps, done } : null); onWork({ steps: [], done: false }); setVal(''); setFb(null); };
   return (
     <div className="stage lcx-stage">
-      <LCExerciseHead exNav={exNav} eyebrow="Lambda conversion" title="Simplify the expression one lambda conversion at a time" group={group} problem={problem} onReset={reset} />
+      <LCExerciseHead exNav={exNav} eyebrow="Lambda conversion" title="Simplify the expression one lambda conversion at a time" group={group} problem={problem} onReset={reset}
+        onUndoReset={before && (() => { onWork(before); setBefore(null); setFb(null); })} />
       <div className="canvas lcx-canvas">
         <div className="expr-stack" aria-label="Conversion steps">
           {!start && <Feedback kind="info">COMPOSE could not read this expression: {problem.err || problem.src}</Feedback>}

@@ -659,7 +659,8 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
             return (
               <div className="vd-row" key={v.id}>
                 <div className="vd-row-head" onClick={() => setOpenId(isOpen ? null : v.id)}>
-                  <span className="vd-caret" aria-hidden="true">{isOpen ? '▾' : '▸'}</span>
+                  <button type="button" className="vd-caret" aria-expanded={isOpen} aria-label={'Worksheets and unlock code of ' + v.title}
+                    onClick={(e) => { e.stopPropagation(); setOpenId(isOpen ? null : v.id); }}><span aria-hidden="true">{isOpen ? '▾' : '▸'}</span></button>
                   <div className="vd-row-main">
                     <div className="vd-row-titleline">
                       <span className="vd-row-title">{v.title}</span>
@@ -732,6 +733,16 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
    the instructor Assign & share page. Prototype metrics: 392px dialog,
    assign columns 1 1 420px / 1 1 400px (right sunken).
    =========================================================================== */
+/* S129: Tab stays inside an open dialog, round from the last control to the first. */
+function keepTabIn(e, box) {
+  if (e.key !== 'Tab' || !box) return;
+  const f = [...box.querySelectorAll('button, textarea, select, input:not([tabindex="-1"]), a[href]')].filter((x) => !x.disabled && x.offsetParent !== null);
+  if (!f.length) return;
+  const at = document.activeElement, inside = box.contains(at);
+  if (e.shiftKey && (at === f[0] || !inside)) { e.preventDefault(); f[f.length - 1].focus(); }
+  else if (!e.shiftKey && (at === f[f.length - 1] || !inside)) { e.preventDefault(); f[0].focus(); }
+}
+
 function UnlockDialog({ token, initialCode, initialError, auto, onClose, onSignin, onRedeem, onCurated }) {
   const [code, setCode] = useState(initialCode || '');
   const [busy, setBusy] = useState(false);
@@ -770,7 +781,7 @@ function UnlockDialog({ token, initialCode, initialError, auto, onClose, onSigni
   }
   return (
     <div className="pal-scrim ul-scrim" onClick={onClose}>
-      <div className="ul-dialog" role="dialog" aria-modal="true" aria-label="Unlock a worksheet" onClick={(e) => e.stopPropagation()}>
+      <div className="ul-dialog" role="dialog" aria-modal="true" aria-label="Unlock a worksheet" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => keepTabIn(e, e.currentTarget)}>
         <div className="ul-head">
           <div className="ul-title">Unlock a worksheet</div>
           <button type="button" className="ul-x" aria-label="Close" onClick={onClose}>✕</button>
@@ -831,11 +842,7 @@ function FeedbackDialog({ context, onClose }) {
   }
   function onKeyDown(e) {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); return; }
-    if (e.key !== 'Tab' || !boxRef.current) return;
-    const f = [...boxRef.current.querySelectorAll('button, textarea, input:not([tabindex="-1"]), a[href]')].filter((x) => !x.disabled && x.offsetParent !== null);
-    if (!f.length) return;
-    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
-    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    keepTabIn(e, boxRef.current);
   }
   const rows = [['Worksheet', context.sheet], ['Exercise', context.exercise], ['COMPOSE version', context.version], ['Layout', context.layout], ['Browser', context.browser]].filter(([, v]) => v);
   return (
@@ -887,6 +894,7 @@ function AssignPage({ token, initialVersionId, catalogue, onBack, onAuthGone }) 
   const [versions, setVersions] = useState(null);
   const [err, setErr] = useState(null);
   const [vid, setVid] = useState(initialVersionId || null);
+  const vidRef = useRef(vid); vidRef.current = vid;
   const [sel, setSel] = useState(null); // ordered [{ key, title, text, n, extra }]
   const [filter, setFilter] = useState('');
   const [saveState, setSaveState] = useState(null); // null | 'saving' | 'saved'
@@ -928,11 +936,25 @@ function AssignPage({ token, initialVersionId, catalogue, onBack, onAuthGone }) 
   }, [versions]);
   const v = (versions || []).find((x) => x.id === vid) || null;
   const selKeys = new Set((sel || []).map((x) => x.key));
-  function toggle(item) {
+  const [fetching, setFetching] = useState(null); // the key of a library worksheet on its way
+  async function toggle(item) {
     setSaveState(null);
     // ticking a worksheet again brings back the version's own copy
     const own = v && selectionFrom(v).find((x) => x.key === item.key);
-    setSel((s) => selKeys.has(item.key) ? (s || []).filter((x) => x.key !== item.key) : [...(s || []), own || item]);
+    if (selKeys.has(item.key)) { setSel((s) => (s || []).filter((x) => x.key !== item.key)); return; }
+    let row = own || item;
+    if (!row.text) {
+      const at = vid;
+      setFetching(item.key); setErr(null);
+      try {
+        const r = await fetch('/files/worksheets/' + item.key + '.compose.json', { credentials: 'same-origin' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        row = { ...item, text: await r.text() };
+      } catch (e) { setErr('“' + item.title + '” could not be fetched. Check your connection and tick it again.'); setFetching(null); return; }
+      setFetching((k) => (k === item.key ? null : k));
+      if (vidRef.current !== at) return; // another version was opened meanwhile
+    }
+    setSel((s) => ((s || []).some((x) => x.key === row.key) ? s : [...(s || []), row]));
   }
   async function save() {
     if (!v || !sel) return;
@@ -999,7 +1021,7 @@ function AssignPage({ token, initialVersionId, catalogue, onBack, onAuthGone }) 
   const q = filter.trim().toLowerCase();
   const groups = [];
   catalogue.forEach((c) => {
-    if (q && !c.title.toLowerCase().includes(q)) return;
+    if (q && !(c.title + ' ' + c.coll + ' ' + c.key).toLowerCase().includes(q)) return;
     let g = groups.find((x) => x.label === c.coll);
     if (!g) { g = { label: c.coll, items: [] }; groups.push(g); }
     g.items.push(c);
@@ -1020,7 +1042,7 @@ function AssignPage({ token, initialVersionId, catalogue, onBack, onAuthGone }) 
               <span className="page-crumb">Assign &amp; share · {v.title}</span>
             </div>
             <h1 className="as-title">Choose what this class sees</h1>
-            <div className="as-sub">Pick from every worksheet you can reach. Students at the link see only your selection, in this order — never the full library.</div>
+            <div className="as-sub">Pick from the whole library and your own worksheets. Students at the link see only your selection, in this order — never the full library.</div>
           </div>
           <div className="as-head-actions">
             {versions && versions.length > 1 && (
@@ -1039,7 +1061,7 @@ function AssignPage({ token, initialVersionId, catalogue, onBack, onAuthGone }) 
         <div className="as-cols">
           <div className="as-left">
             <div className="as-col-head">
-              <span className="as-col-title">All worksheets you can reach</span>
+              <span className="as-col-title">The library and your worksheets</span>
               <div className="as-filter">
                 <span aria-hidden="true">⌕</span>
                 <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filter…" aria-label="Filter worksheets" />
@@ -1053,7 +1075,7 @@ function AssignPage({ token, initialVersionId, catalogue, onBack, onAuthGone }) 
                     const on = selKeys.has(c.key);
                     return (
                       <button type="button" key={c.key} className={'as-item' + (on ? ' on' : '')} role="checkbox" aria-checked={on} onClick={() => toggle(c)}>
-                        <span className={'as-box' + (on ? ' on' : '')} aria-hidden="true">{on ? '✓' : ''}</span>
+                        <span className={'as-box' + (on ? ' on' : '')} aria-hidden="true">{on ? '✓' : fetching === c.key ? '…' : ''}</span>
                         <span className="as-item-main">
                           <span className="as-item-title">{c.title}</span>
                           <span className="as-item-meta mono">{c.key}</span>
@@ -2599,13 +2621,21 @@ function App() {
   // reach here (built-ins + their own worksheets; enrolled classes are other
   // people's versions and stay out). Raw text comes from the entry itself
   // (user/bundle files) or the page's inline file map (built-ins).
-  const assignCatalogue = React.useMemo(() => LIB.map((l) => {
+  // S129: and the whole library, whose worksheets are fetched when one is ticked
+  // (`text` is null until then), under the library's own chapters.
+  const assignCatalogue = React.useMemo(() => {
+    const open = LIB.map((l) => {
     if (l.classSlug || l.ownSlug) return null; // S58: hosted-version copies stay out too
     const text = l.text || (window.LC_FILES && window.LC_FILES[l.key] && window.LC_FILES[l.key].text) || null;
     if (!text) return null;
     return { key: l.key, title: l.title, coll: collectionOf(l) || 'Worksheets',
-             n: l.set.groups.reduce((a, g) => a + g.problems.length, 0), text: text };
-  }).filter(Boolean), [LIB]);
+             n: l.set.groups.reduce((a, g) => a + g.problems.length, 0), text: text, mine: !!(l.user || l.bundleTitle) };
+    }).filter(Boolean);
+    const library = composeLibraryFamilies().flatMap((f) => (f.chapters || []).flatMap((c) => (c.worksheets || []).map((w) => ({ key: w.key, title: w.title, n: w.n, coll: c.title, text: null }))));
+    const listed = new Set(library.map((w) => w.key));
+    return open.filter((w) => w.mine || !listed.has(w.key))
+      .concat(library.filter((w) => !open.some((o) => o.mine && o.key === w.key)).map((w) => { const o = open.find((x) => x.key === w.key); return o ? { ...o, coll: w.coll } : w; }));
+  }, [LIB]);
   function openWorksheetKey(key, opts) {
     // S124: the worksheet restored on loading leaves the page alone, which an
     // /?edit= link may have turned to the editor at the same moment
@@ -3653,9 +3683,9 @@ function App() {
     ];
     return (
       <div className="pal-scrim kbd-scrim" onClick={() => setShortcutsOpen(false)}>
-        <div className="kbd-modal" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" onClick={(e) => e.stopPropagation()}>
+        <div className="kbd-modal" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => keepTabIn(e, e.currentTarget)}>
           <div className="kbd-title">Keyboard shortcuts</div>
-          <div className="kbd-sub">Display options are under the cog in the top-right corner.</div>
+          <div className="kbd-sub">Display options are in the View menu above the tree and under Settings.</div>
           {rows.map((r) => (
             <div className="kbd-row" key={r.label}>
               <span className="kbd-label">{r.label}</span>

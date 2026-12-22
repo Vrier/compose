@@ -120,7 +120,7 @@ export function buildParts(srcDir) {
       key: fk,
       title: FAMILY_TITLES[fk],
       chapters: curated.filter((e) => e.path.startsWith(fk + '/')).map((e) => {
-        const ch = { key: e.path, title: e.title, worksheets: e.keys.map((k) => ({ key: k, title: (LM[k] && LM[k].title) || k })) };
+        const ch = { key: e.path, title: e.title, worksheets: e.keys.map((k) => ({ key: k, title: (LM[k] && LM[k].title) || k, n: (LM[k] && LM[k].n) || 0 })) };
         if (e.prefix) ch.prefix = e.prefix;
         return ch;
       }),
@@ -213,9 +213,9 @@ export function libraryMap(srcDir) {
   for (const f of files) {
     const key = f.replace('.compose.json', '');
     const text = read(path.join(dir, f));
-    let title = key;
-    try { title = JSON.parse(text).title || key; } catch {}
-    lc[key] = { title, text };
+    let title = key, n = 0;
+    try { const w = JSON.parse(text); title = w.title || key; n = (w.exercises || []).reduce((a, g) => a + (g.items || g.derivations || g.trees || []).length, 0); } catch {}
+    lc[key] = { title, text, n };
   }
   return lc;
 }

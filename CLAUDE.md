@@ -267,12 +267,18 @@ shift is not done without it. Formulas are compared by `alphaEqual` and
 and compares the grader with a second one written there: run it after any change
 to either.
 
+Reset keeps what it took in `beforeReset` (S129, `TreeView`) until the student takes
+a step, so that Undo can put it back. A step goes through `effectiveSetMeanings`, which
+forgets it; what resolves on its own goes through `putMeanings`, which does not.
+
 A step filled in by Show answer is marked `given` (S119: `give` and `hasGiven` in
 readings.js). A derivation that holds one solves nothing and finds no reading.
 
 Assign & share saves a hosted version through `assignedRows` and `assignedBundle`
 (authoring.js): a worksheet already in the version is the version's own copy, and
-the library's worksheet of the same key never stands in for it.
+the library's worksheet of the same key never stands in for it. The page lists the
+whole library from the manifest (S129, `assignCatalogue`); a worksheet not yet loaded
+has `text: null` and is fetched when it is ticked.
 
 ## What is wrong with an answer
 

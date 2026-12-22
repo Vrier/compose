@@ -1599,6 +1599,9 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .ex-turn.long .ex-place { grid-area: 1 / 2; }
 .ex-turn.long .ex-turn-btn:last-child { grid-area: 1 / 3; }
 .ex-turn.long .prob-title { grid-area: 2 / 1 / auto / -1; text-align: center; }
+.reset-notice { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 6px 7px 6px 13px; border: var(--bw) solid var(--line); border-radius: 10px; background: var(--panel); font-size: 13.5px; color: var(--ink); width: fit-content; }
+.app.is-mobile .reset-notice { width: auto; justify-content: space-between; }
+.app.is-mobile .reset-notice .btn-ghost { min-height: 44px; }
 /* which exercise this is, over a bar for how many are solved */
 .ex-place { min-width: 0; font-size: 12.5px; line-height: 1.35; color: var(--ink-soft); white-space: nowrap; }
 .ex-place-at b { font-weight: 600; color: var(--ink); }
@@ -2107,7 +2110,8 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .vd-row:first-of-type { margin-top: 20px; }
 .vd-row-head { display: flex; align-items: center; gap: 14px; padding: 14px 16px; cursor: pointer; }
 .vd-row-head:hover { background: var(--panel-2); }
-.vd-caret { font-size: 10px; color: var(--faint); width: 10px; flex: none; }
+.vd-caret { font-size: 11px; color: var(--ink-soft); width: 28px; height: 28px; margin: 0 -8px 0 -9px; padding: 0; flex: none; border: 0; border-radius: 7px; background: none; font-family: inherit; cursor: pointer; }
+.vd-caret:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
 .vd-row-main { flex: 1; min-width: 0; }
 .vd-row-titleline { display: flex; align-items: baseline; gap: 9px; min-width: 0; }
 .vd-row-title { font-size: 16px; font-weight: 600; color: var(--ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -4243,7 +4247,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 </script>
 <script>
 window.COMPOSE_CURATED = [{"code":"PCZKJ5","kind":"worksheet","key":"aps3.2-quantifiers","title":"Translation and Quantificational Determiner Phrases (§3.2–3.3)","url":"/?code=PCZKJ5"},{"code":"8VDK3T","kind":"worksheet","key":"aps3.4-modifiers","title":"Modifiers, Relative Clauses, Coordination and Pronouns (§3.4–3.7)","url":"/?code=8VDK3T"},{"code":"KXJJAS","kind":"worksheet","key":"aps4.1-events","title":"Events and Thematic Roles (§4.1–4.2, §4.6)","url":"/?code=KXJJAS"},{"code":"6GCTXE","kind":"worksheet","key":"aps5.1-tense","title":"Tense and Aspect (§5.1–5.3)","url":"/?code=6GCTXE"},{"code":"VRAQC9","kind":"worksheet","key":"barwise-cooper","title":"Barwise & Cooper 1981: Generalized Quantifiers and Natural Language","url":"/?code=VRAQC9"},{"code":"ZTVEGQ","kind":"worksheet","key":"ch6.1-fa","title":"Function Application (§6.1–6.3)","url":"/?code=ZTVEGQ"},{"code":"6U82QI","kind":"worksheet","key":"ch6.2-quant","title":"Quantifiers (§6.4)","url":"/?code=6U82QI"},{"code":"MQ6GK7","kind":"worksheet","key":"ch7.1-adj","title":"Adjectives & Predicate Modification (§7.2)","url":"/?code=MQ6GK7"},{"code":"H4YJ6X","kind":"worksheet","key":"ch7.2-adjts","title":"Adjective Type-Shifting: MOD (§7.2)","url":"/?code=H4YJ6X"},{"code":"E7Z6MQ","kind":"worksheet","key":"ch7.3-relcl","title":"Relative Clauses (§7.3.1)","url":"/?code=E7Z6MQ"},{"code":"RRJ87W","kind":"worksheet","key":"ch7.4-objraise","title":"Quantifiers in Object Position (§7.3.2)","url":"/?code=RRJ87W"},{"code":"SEEXIN","kind":"worksheet","key":"ch7.5-objts","title":"Object Type-Shifting: RaiseO/S (§6.6.4, §7.4.1)","url":"/?code=SEEXIN"},{"code":"WWRUTM","kind":"worksheet","key":"ch7.6-pron","title":"Pronouns & Binding (§7.3.3)","url":"/?code=WWRUTM"},{"code":"PCAJPS","kind":"worksheet","key":"ch8.1-defn","title":"Definite Descriptions (§8.3.1, §8.3.3)","url":"/?code=PCAJPS"},{"code":"NAUB67","kind":"worksheet","key":"ch8.4-definedness","title":"Definedness Conditions: the ∂ operator (§8.1.1, §8.2.2)","url":"/?code=NAUB67"},{"code":"YJB8SZ","kind":"worksheet","key":"ch10-coord","title":"9.1 Coordination","url":"/?code=YJB8SZ"},{"code":"FHM2JD","kind":"worksheet","key":"ch10-cumulative","title":"9.4 Cumulative Readings","url":"/?code=FHM2JD"},{"code":"M7G23G","kind":"worksheet","key":"ch10-lift","title":"9.1 DP Coordination & Montague Lift","url":"/?code=M7G23G"},{"code":"JYHINY","kind":"worksheet","key":"ch10-mereology","title":"9.2 Mereology: Sums and Parthood","url":"/?code=JYHINY"},{"code":"4YPCFY","kind":"worksheet","key":"ch10-plural","title":"9.3 Plurals & the Star Operator","url":"/?code=4YPCFY"},{"code":"PH72N8","kind":"worksheet","key":"ch10.5-fragment","title":"9.5 The Full Fragment (L∗ with starred verbs)","url":"/?code=PH72N8"},{"code":"HNAWBH","kind":"worksheet","key":"ch11.1-dav","title":"Davidsonian Event Semantics (§10.1)","url":"/?code=HNAWBH"},{"code":"E4BW35","kind":"worksheet","key":"ch11.3-neodav","title":"Neo-Davidsonian Event Semantics (§10.1.1–10.2)","url":"/?code=E4BW35"},{"code":"M8IYND","kind":"worksheet","key":"ch11.4-continuation","title":"Event Quantifiers: the Continuation Approach (§10.3–10.5)","url":"/?code=M8IYND"},{"code":"XNX2G4","kind":"worksheet","key":"ch11.5-conjneg","title":"Conjunction & Negation in Event Semantics (§10.3–10.4)","url":"/?code=XNX2G4"},{"code":"4TC5QP","kind":"worksheet","key":"ch12.1-times","title":"Tense (§11.2.5)","url":"/?code=4TC5QP"},{"code":"X9TFD7","kind":"worksheet","key":"ch12.2-aspects","title":"The Perfect (§11.2.4)","url":"/?code=X9TFD7"},{"code":"KF6257","kind":"worksheet","key":"ch12.3-future","title":"The Future: WOLL, will & would (§11.2.5)","url":"/?code=KF6257"},{"code":"RDH6BD","kind":"worksheet","key":"ch13.1-worlds","title":"World-Indexed Predicates (§12.3.2)","url":"/?code=RDH6BD"},{"code":"M5M2YF","kind":"worksheet","key":"ch13.2-modals","title":"Modals: Necessity & Possibility (§12.4.4)","url":"/?code=M5M2YF"},{"code":"GCJDRA","kind":"worksheet","key":"ch13.3-intensional","title":"Intensional Transitive Verbs (§12.4.4)","url":"/?code=GCJDRA"},{"code":"XSFRSG","kind":"worksheet","key":"ch13.4-attitudes","title":"Propositional Attitudes (§12.5.2)","url":"/?code=XSFRSG"},{"code":"IESWEU","kind":"worksheet","key":"ch13.5-dere","title":"De dicto and de re (§12.6)","url":"/?code=IESWEU"},{"code":"KWBI86","kind":"worksheet","key":"ch13.6-worlds-times","title":"Worlds & Times Combined (§11–12)","url":"/?code=KWBI86"},{"code":"MVBT2Q","kind":"worksheet","key":"ch13.7-haveto","title":"Contextual Modal Base & Presupposition: have to (§12.5.1)","url":"/?code=MVBT2Q"},{"code":"KSVNS2","kind":"worksheet","key":"davidson-events","title":"Davidson 1967: The Logical Form of Action Sentences","url":"/?code=KSVNS2"},{"code":"KR8IQT","kind":"worksheet","key":"hk1-conventions","title":"Conventions: Types, ⟦·⟧, and =1 (§§1–2)","url":"/?code=KR8IQT"},{"code":"VWX3ZX","kind":"worksheet","key":"hk2-fa","title":"Function Application & Semantic Types (§2.1–2.4)","url":"/?code=VWX3ZX"},{"code":"26JYAT","kind":"worksheet","key":"hk4-definites","title":"Predicates, Modifiers & the Definite Article (§4.3–4.5)","url":"/?code=26JYAT"},{"code":"X4K47C","kind":"worksheet","key":"hk5-relatives","title":"Relative Clauses & Predicate Abstraction (§5.1–5.3)","url":"/?code=X4K47C"},{"code":"N58GCN","kind":"worksheet","key":"hk6-quantifiers","title":"Quantifiers: Their Semantic Type (§6.3–6.4, §6.7)","url":"/?code=N58GCN"},{"code":"X3BK7F","kind":"worksheet","key":"hk7-quantification","title":"Quantification & Grammar (§7.1–7.3, §7.5)","url":"/?code=X3BK7F"},{"code":"4PCZHW","kind":"worksheet","key":"hk9-pronouns","title":"Bound & Referential Pronouns (§9.1–9.2)","url":"/?code=4PCZHW"},{"code":"AVZ5MK","kind":"worksheet","key":"hk12-intensions","title":"First Steps Towards an Intensional Semantics (§12.1–12.3)","url":"/?code=AVZ5MK"},{"code":"XVCBZZ","kind":"worksheet","key":"krifka-telicity","title":"Krifka 1998: The Origins of Telicity","url":"/?code=XVCBZZ"},{"code":"UNGUKK","kind":"worksheet","key":"link-plurals","title":"Link 1983: The Logical Analysis of Plurals and Mass Terms","url":"/?code=UNGUKK"},{"code":"2HUWTH","kind":"worksheet","key":"montague-ptq","title":"Montague's PTQ · A: The Extensional Core","url":"/?code=2HUWTH"},{"code":"K8PCPI","kind":"worksheet","key":"montague-ptq-int","title":"Montague's PTQ · B: The Intensional Fragment (TY2)","url":"/?code=K8PCPI"},{"code":"KRAW8V","kind":"worksheet","key":"partee-rooth-conj","title":"Partee & Rooth 1983: Generalized Conjunction","url":"/?code=KRAW8V"},{"code":"6GEFQ4","kind":"worksheet","key":"partee-triangle","title":"Partee 1986: The Type-Shifting Triangle","url":"/?code=6GEFQ4"},{"code":"DXKHFU","kind":"chapter","key":"cc/ch6","title":"C&C §6 Function Application & Quantifiers","url":"/?code=DXKHFU","prefix":"ch6"},{"code":"QI753D","kind":"chapter","key":"cc/ch7","title":"C&C §7 Adjectives, Relatives & Pronouns","url":"/?code=QI753D","prefix":"ch7"},{"code":"U9INJS","kind":"chapter","key":"cc/ch8","title":"C&C §8 Definites & Possessives","url":"/?code=U9INJS","prefix":"ch8"},{"code":"JV5NKN","kind":"chapter","key":"cc/ch10","title":"C&C §9 Coordination & Plurals","url":"/?code=JV5NKN","prefix":"ch10"},{"code":"F7Q8Y7","kind":"chapter","key":"cc/ch11","title":"C&C §10 Event Semantics","url":"/?code=F7Q8Y7","prefix":"ch11"},{"code":"7N7UWF","kind":"chapter","key":"cc/ch12","title":"C&C §11 Tense & Aspect","url":"/?code=7N7UWF","prefix":"ch12"},{"code":"VYDXIG","kind":"chapter","key":"cc/ch13","title":"C&C §12 Intensional Semantics","url":"/?code=VYDXIG","prefix":"ch13"},{"code":"2U95R2","kind":"chapter","key":"hk/ch1","title":"H&K ch. 1 Conventions","url":"/?code=2U95R2","prefix":"hk1"},{"code":"IWAHYZ","kind":"chapter","key":"hk/ch2","title":"H&K ch. 2 Function Application","url":"/?code=IWAHYZ","prefix":"hk2"},{"code":"YPEQCQ","kind":"chapter","key":"hk/ch4","title":"H&K ch. 4 Definites","url":"/?code=YPEQCQ","prefix":"hk4"},{"code":"8IIRCE","kind":"chapter","key":"hk/ch5","title":"H&K ch. 5 Relative Clauses","url":"/?code=8IIRCE","prefix":"hk5"},{"code":"3FCWXC","kind":"chapter","key":"hk/ch6","title":"H&K ch. 6 Quantifiers","url":"/?code=3FCWXC","prefix":"hk6"},{"code":"AUY39C","kind":"chapter","key":"hk/ch7","title":"H&K ch. 7 Quantification","url":"/?code=AUY39C","prefix":"hk7"},{"code":"C64QMV","kind":"chapter","key":"hk/ch9","title":"H&K ch. 9 Pronouns","url":"/?code=C64QMV","prefix":"hk9"},{"code":"R53MVA","kind":"chapter","key":"hk/ch12","title":"H&K ch. 12 Intensions","url":"/?code=R53MVA","prefix":"hk12"},{"code":"4W3P64","kind":"chapter","key":"aps/ch3","title":"Altshuler et al. ch. 3 Sentences and Determiner Phrases","url":"/?code=4W3P64","prefix":"aps3"},{"code":"JGUS6F","kind":"chapter","key":"aps/ch4","title":"Altshuler et al. ch. 4 Events and States","url":"/?code=JGUS6F","prefix":"aps4"},{"code":"7S35IV","kind":"chapter","key":"aps/ch5","title":"Altshuler et al. ch. 5 Tense and Aspect","url":"/?code=7S35IV","prefix":"aps5"},{"code":"4UV9HE","kind":"chapter","key":"papers/partee","title":"Partee 1986: The Type-Shifting Triangle","url":"/?code=4UV9HE"},{"code":"JKTYCU","kind":"chapter","key":"papers/ptq","title":"Montague 1973: PTQ","url":"/?code=JKTYCU"},{"code":"QGAWIZ","kind":"chapter","key":"papers/krifka","title":"Krifka 1998: The Origins of Telicity","url":"/?code=QGAWIZ"},{"code":"TRGU6C","kind":"chapter","key":"papers/davidson","title":"Davidson 1967: Action Sentences","url":"/?code=TRGU6C"},{"code":"3IKHNW","kind":"chapter","key":"papers/partee-rooth","title":"Partee & Rooth 1983: Generalized Conjunction","url":"/?code=3IKHNW"},{"code":"Y97C9T","kind":"chapter","key":"papers/barwise-cooper","title":"Barwise & Cooper 1981: Generalized Quantifiers","url":"/?code=Y97C9T"},{"code":"SBG4MN","kind":"chapter","key":"papers/link","title":"Link 1983: Plurals and Mass Terms","url":"/?code=SBG4MN"},{"code":"KT6WF4","kind":"family","key":"cc","title":"Coppock & Champollion: Invitation to Formal Semantics","url":"/?code=KT6WF4"},{"code":"CETGZ4","kind":"family","key":"hk","title":"Heim & Kratzer: Semantics in Generative Grammar","url":"/?code=CETGZ4"},{"code":"JEF75G","kind":"family","key":"aps","title":"Altshuler, Parsons & Schwarzschild: A Course in Semantics","url":"/?code=JEF75G"},{"code":"QIPYVM","kind":"family","key":"papers","title":"Classic Papers","url":"/?code=QIPYVM"}];
-window.COMPOSE_LIBRARY = {"families":[{"key":"cc","title":"Coppock & Champollion: Invitation to Formal Semantics","chapters":[{"key":"cc/ch6","title":"C&C §6 Function Application & Quantifiers","worksheets":[{"key":"ch6.1-fa","title":"Function Application (§6.1–6.3)"},{"key":"ch6.2-quant","title":"Quantifiers (§6.4)"}],"prefix":"ch6"},{"key":"cc/ch7","title":"C&C §7 Adjectives, Relatives & Pronouns","worksheets":[{"key":"ch7.1-adj","title":"Adjectives & Predicate Modification (§7.2)"},{"key":"ch7.2-adjts","title":"Adjective Type-Shifting: MOD (§7.2)"},{"key":"ch7.3-relcl","title":"Relative Clauses (§7.3.1)"},{"key":"ch7.4-objraise","title":"Quantifiers in Object Position (§7.3.2)"},{"key":"ch7.5-objts","title":"Object Type-Shifting: RaiseO/S (§6.6.4, §7.4.1)"},{"key":"ch7.6-pron","title":"Pronouns & Binding (§7.3.3)"}],"prefix":"ch7"},{"key":"cc/ch8","title":"C&C §8 Definites & Possessives","worksheets":[{"key":"ch8.1-defn","title":"Definite Descriptions (§8.3.1, §8.3.3)"},{"key":"ch8.4-definedness","title":"Definedness Conditions: the ∂ operator (§8.1.1, §8.2.2)"}],"prefix":"ch8"},{"key":"cc/ch10","title":"C&C §9 Coordination & Plurals","worksheets":[{"key":"ch10-coord","title":"9.1 Coordination"},{"key":"ch10-cumulative","title":"9.4 Cumulative Readings"},{"key":"ch10-lift","title":"9.1 DP Coordination & Montague Lift"},{"key":"ch10-mereology","title":"9.2 Mereology: Sums and Parthood"},{"key":"ch10-plural","title":"9.3 Plurals & the Star Operator"},{"key":"ch10.5-fragment","title":"9.5 The Full Fragment (L∗ with starred verbs)"}],"prefix":"ch10"},{"key":"cc/ch11","title":"C&C §10 Event Semantics","worksheets":[{"key":"ch11.1-dav","title":"Davidsonian Event Semantics (§10.1)"},{"key":"ch11.3-neodav","title":"Neo-Davidsonian Event Semantics (§10.1.1–10.2)"},{"key":"ch11.4-continuation","title":"Event Quantifiers: the Continuation Approach (§10.3–10.5)"},{"key":"ch11.5-conjneg","title":"Conjunction & Negation in Event Semantics (§10.3–10.4)"}],"prefix":"ch11"},{"key":"cc/ch12","title":"C&C §11 Tense & Aspect","worksheets":[{"key":"ch12.1-times","title":"Tense (§11.2.5)"},{"key":"ch12.2-aspects","title":"The Perfect (§11.2.4)"},{"key":"ch12.3-future","title":"The Future: WOLL, will & would (§11.2.5)"}],"prefix":"ch12"},{"key":"cc/ch13","title":"C&C §12 Intensional Semantics","worksheets":[{"key":"ch13.1-worlds","title":"World-Indexed Predicates (§12.3.2)"},{"key":"ch13.2-modals","title":"Modals: Necessity & Possibility (§12.4.4)"},{"key":"ch13.3-intensional","title":"Intensional Transitive Verbs (§12.4.4)"},{"key":"ch13.4-attitudes","title":"Propositional Attitudes (§12.5.2)"},{"key":"ch13.5-dere","title":"De dicto and de re (§12.6)"},{"key":"ch13.6-worlds-times","title":"Worlds & Times Combined (§11–12)"},{"key":"ch13.7-haveto","title":"Contextual Modal Base & Presupposition: have to (§12.5.1)"}],"prefix":"ch13"}]},{"key":"hk","title":"Heim & Kratzer: Semantics in Generative Grammar","chapters":[{"key":"hk/ch1","title":"H&K ch. 1 Conventions","worksheets":[{"key":"hk1-conventions","title":"Conventions: Types, ⟦·⟧, and =1 (§§1–2)"}],"prefix":"hk1"},{"key":"hk/ch2","title":"H&K ch. 2 Function Application","worksheets":[{"key":"hk2-fa","title":"Function Application & Semantic Types (§2.1–2.4)"}],"prefix":"hk2"},{"key":"hk/ch4","title":"H&K ch. 4 Definites","worksheets":[{"key":"hk4-definites","title":"Predicates, Modifiers & the Definite Article (§4.3–4.5)"}],"prefix":"hk4"},{"key":"hk/ch5","title":"H&K ch. 5 Relative Clauses","worksheets":[{"key":"hk5-relatives","title":"Relative Clauses & Predicate Abstraction (§5.1–5.3)"}],"prefix":"hk5"},{"key":"hk/ch6","title":"H&K ch. 6 Quantifiers","worksheets":[{"key":"hk6-quantifiers","title":"Quantifiers: Their Semantic Type (§6.3–6.4, §6.7)"}],"prefix":"hk6"},{"key":"hk/ch7","title":"H&K ch. 7 Quantification","worksheets":[{"key":"hk7-quantification","title":"Quantification & Grammar (§7.1–7.3, §7.5)"}],"prefix":"hk7"},{"key":"hk/ch9","title":"H&K ch. 9 Pronouns","worksheets":[{"key":"hk9-pronouns","title":"Bound & Referential Pronouns (§9.1–9.2)"}],"prefix":"hk9"},{"key":"hk/ch12","title":"H&K ch. 12 Intensions","worksheets":[{"key":"hk12-intensions","title":"First Steps Towards an Intensional Semantics (§12.1–12.3)"}],"prefix":"hk12"}]},{"key":"aps","title":"Altshuler, Parsons & Schwarzschild: A Course in Semantics","chapters":[{"key":"aps/ch3","title":"Altshuler et al. ch. 3 Sentences and Determiner Phrases","worksheets":[{"key":"aps3.2-quantifiers","title":"Translation and Quantificational Determiner Phrases (§3.2–3.3)"},{"key":"aps3.4-modifiers","title":"Modifiers, Relative Clauses, Coordination and Pronouns (§3.4–3.7)"}],"prefix":"aps3"},{"key":"aps/ch4","title":"Altshuler et al. ch. 4 Events and States","worksheets":[{"key":"aps4.1-events","title":"Events and Thematic Roles (§4.1–4.2, §4.6)"}],"prefix":"aps4"},{"key":"aps/ch5","title":"Altshuler et al. ch. 5 Tense and Aspect","worksheets":[{"key":"aps5.1-tense","title":"Tense and Aspect (§5.1–5.3)"}],"prefix":"aps5"}]},{"key":"papers","title":"Classic Papers","chapters":[{"key":"papers/partee","title":"Partee 1986: The Type-Shifting Triangle","worksheets":[{"key":"partee-triangle","title":"Partee 1986: The Type-Shifting Triangle"}]},{"key":"papers/ptq","title":"Montague 1973: PTQ","worksheets":[{"key":"montague-ptq","title":"Montague's PTQ · A: The Extensional Core"},{"key":"montague-ptq-int","title":"Montague's PTQ · B: The Intensional Fragment (TY2)"}]},{"key":"papers/krifka","title":"Krifka 1998: The Origins of Telicity","worksheets":[{"key":"krifka-telicity","title":"Krifka 1998: The Origins of Telicity"}]},{"key":"papers/davidson","title":"Davidson 1967: Action Sentences","worksheets":[{"key":"davidson-events","title":"Davidson 1967: The Logical Form of Action Sentences"}]},{"key":"papers/partee-rooth","title":"Partee & Rooth 1983: Generalized Conjunction","worksheets":[{"key":"partee-rooth-conj","title":"Partee & Rooth 1983: Generalized Conjunction"}]},{"key":"papers/barwise-cooper","title":"Barwise & Cooper 1981: Generalized Quantifiers","worksheets":[{"key":"barwise-cooper","title":"Barwise & Cooper 1981: Generalized Quantifiers and Natural Language"}]},{"key":"papers/link","title":"Link 1983: Plurals and Mass Terms","worksheets":[{"key":"link-plurals","title":"Link 1983: The Logical Analysis of Plurals and Mass Terms"}]}]}]};
+window.COMPOSE_LIBRARY = {"families":[{"key":"cc","title":"Coppock & Champollion: Invitation to Formal Semantics","chapters":[{"key":"cc/ch6","title":"C&C §6 Function Application & Quantifiers","worksheets":[{"key":"ch6.1-fa","title":"Function Application (§6.1–6.3)","n":18},{"key":"ch6.2-quant","title":"Quantifiers (§6.4)","n":16}],"prefix":"ch6"},{"key":"cc/ch7","title":"C&C §7 Adjectives, Relatives & Pronouns","worksheets":[{"key":"ch7.1-adj","title":"Adjectives & Predicate Modification (§7.2)","n":9},{"key":"ch7.2-adjts","title":"Adjective Type-Shifting: MOD (§7.2)","n":9},{"key":"ch7.3-relcl","title":"Relative Clauses (§7.3.1)","n":9},{"key":"ch7.4-objraise","title":"Quantifiers in Object Position (§7.3.2)","n":6},{"key":"ch7.5-objts","title":"Object Type-Shifting: RaiseO/S (§6.6.4, §7.4.1)","n":6},{"key":"ch7.6-pron","title":"Pronouns & Binding (§7.3.3)","n":6}],"prefix":"ch7"},{"key":"cc/ch8","title":"C&C §8 Definites & Possessives","worksheets":[{"key":"ch8.1-defn","title":"Definite Descriptions (§8.3.1, §8.3.3)","n":13},{"key":"ch8.4-definedness","title":"Definedness Conditions: the ∂ operator (§8.1.1, §8.2.2)","n":6}],"prefix":"ch8"},{"key":"cc/ch10","title":"C&C §9 Coordination & Plurals","worksheets":[{"key":"ch10-coord","title":"9.1 Coordination","n":10},{"key":"ch10-cumulative","title":"9.4 Cumulative Readings","n":4},{"key":"ch10-lift","title":"9.1 DP Coordination & Montague Lift","n":5},{"key":"ch10-mereology","title":"9.2 Mereology: Sums and Parthood","n":9},{"key":"ch10-plural","title":"9.3 Plurals & the Star Operator","n":14},{"key":"ch10.5-fragment","title":"9.5 The Full Fragment (L∗ with starred verbs)","n":6}],"prefix":"ch10"},{"key":"cc/ch11","title":"C&C §10 Event Semantics","worksheets":[{"key":"ch11.1-dav","title":"Davidsonian Event Semantics (§10.1)","n":18},{"key":"ch11.3-neodav","title":"Neo-Davidsonian Event Semantics (§10.1.1–10.2)","n":21},{"key":"ch11.4-continuation","title":"Event Quantifiers: the Continuation Approach (§10.3–10.5)","n":17},{"key":"ch11.5-conjneg","title":"Conjunction & Negation in Event Semantics (§10.3–10.4)","n":9}],"prefix":"ch11"},{"key":"cc/ch12","title":"C&C §11 Tense & Aspect","worksheets":[{"key":"ch12.1-times","title":"Tense (§11.2.5)","n":9},{"key":"ch12.2-aspects","title":"The Perfect (§11.2.4)","n":3},{"key":"ch12.3-future","title":"The Future: WOLL, will & would (§11.2.5)","n":5}],"prefix":"ch12"},{"key":"cc/ch13","title":"C&C §12 Intensional Semantics","worksheets":[{"key":"ch13.1-worlds","title":"World-Indexed Predicates (§12.3.2)","n":9},{"key":"ch13.2-modals","title":"Modals: Necessity & Possibility (§12.4.4)","n":8},{"key":"ch13.3-intensional","title":"Intensional Transitive Verbs (§12.4.4)","n":6},{"key":"ch13.4-attitudes","title":"Propositional Attitudes (§12.5.2)","n":7},{"key":"ch13.5-dere","title":"De dicto and de re (§12.6)","n":6},{"key":"ch13.6-worlds-times","title":"Worlds & Times Combined (§11–12)","n":6},{"key":"ch13.7-haveto","title":"Contextual Modal Base & Presupposition: have to (§12.5.1)","n":6}],"prefix":"ch13"}]},{"key":"hk","title":"Heim & Kratzer: Semantics in Generative Grammar","chapters":[{"key":"hk/ch1","title":"H&K ch. 1 Conventions","worksheets":[{"key":"hk1-conventions","title":"Conventions: Types, ⟦·⟧, and =1 (§§1–2)","n":3}],"prefix":"hk1"},{"key":"hk/ch2","title":"H&K ch. 2 Function Application","worksheets":[{"key":"hk2-fa","title":"Function Application & Semantic Types (§2.1–2.4)","n":9}],"prefix":"hk2"},{"key":"hk/ch4","title":"H&K ch. 4 Definites","worksheets":[{"key":"hk4-definites","title":"Predicates, Modifiers & the Definite Article (§4.3–4.5)","n":7}],"prefix":"hk4"},{"key":"hk/ch5","title":"H&K ch. 5 Relative Clauses","worksheets":[{"key":"hk5-relatives","title":"Relative Clauses & Predicate Abstraction (§5.1–5.3)","n":9}],"prefix":"hk5"},{"key":"hk/ch6","title":"H&K ch. 6 Quantifiers","worksheets":[{"key":"hk6-quantifiers","title":"Quantifiers: Their Semantic Type (§6.3–6.4, §6.7)","n":9}],"prefix":"hk6"},{"key":"hk/ch7","title":"H&K ch. 7 Quantification","worksheets":[{"key":"hk7-quantification","title":"Quantification & Grammar (§7.1–7.3, §7.5)","n":10}],"prefix":"hk7"},{"key":"hk/ch9","title":"H&K ch. 9 Pronouns","worksheets":[{"key":"hk9-pronouns","title":"Bound & Referential Pronouns (§9.1–9.2)","n":7}],"prefix":"hk9"},{"key":"hk/ch12","title":"H&K ch. 12 Intensions","worksheets":[{"key":"hk12-intensions","title":"First Steps Towards an Intensional Semantics (§12.1–12.3)","n":7}],"prefix":"hk12"}]},{"key":"aps","title":"Altshuler, Parsons & Schwarzschild: A Course in Semantics","chapters":[{"key":"aps/ch3","title":"Altshuler et al. ch. 3 Sentences and Determiner Phrases","worksheets":[{"key":"aps3.2-quantifiers","title":"Translation and Quantificational Determiner Phrases (§3.2–3.3)","n":13},{"key":"aps3.4-modifiers","title":"Modifiers, Relative Clauses, Coordination and Pronouns (§3.4–3.7)","n":7}],"prefix":"aps3"},{"key":"aps/ch4","title":"Altshuler et al. ch. 4 Events and States","worksheets":[{"key":"aps4.1-events","title":"Events and Thematic Roles (§4.1–4.2, §4.6)","n":4}],"prefix":"aps4"},{"key":"aps/ch5","title":"Altshuler et al. ch. 5 Tense and Aspect","worksheets":[{"key":"aps5.1-tense","title":"Tense and Aspect (§5.1–5.3)","n":6}],"prefix":"aps5"}]},{"key":"papers","title":"Classic Papers","chapters":[{"key":"papers/partee","title":"Partee 1986: The Type-Shifting Triangle","worksheets":[{"key":"partee-triangle","title":"Partee 1986: The Type-Shifting Triangle","n":10}]},{"key":"papers/ptq","title":"Montague 1973: PTQ","worksheets":[{"key":"montague-ptq","title":"Montague's PTQ · A: The Extensional Core","n":11},{"key":"montague-ptq-int","title":"Montague's PTQ · B: The Intensional Fragment (TY2)","n":7}]},{"key":"papers/krifka","title":"Krifka 1998: The Origins of Telicity","worksheets":[{"key":"krifka-telicity","title":"Krifka 1998: The Origins of Telicity","n":7}]},{"key":"papers/davidson","title":"Davidson 1967: Action Sentences","worksheets":[{"key":"davidson-events","title":"Davidson 1967: The Logical Form of Action Sentences","n":4}]},{"key":"papers/partee-rooth","title":"Partee & Rooth 1983: Generalized Conjunction","worksheets":[{"key":"partee-rooth-conj","title":"Partee & Rooth 1983: Generalized Conjunction","n":4}]},{"key":"papers/barwise-cooper","title":"Barwise & Cooper 1981: Generalized Quantifiers","worksheets":[{"key":"barwise-cooper","title":"Barwise & Cooper 1981: Generalized Quantifiers and Natural Language","n":10}]},{"key":"papers/link","title":"Link 1983: Plurals and Mass Terms","worksheets":[{"key":"link-plurals","title":"Link 1983: The Logical Analysis of Plurals and Mass Terms","n":9}]}]}]};
 </script>
 <script>
 /* ===========================================================================
@@ -12507,6 +12511,9 @@ function readingVerdict(problem, set, found, v, way, base) {
   if (v.kind === "route") return { tone: "warn", title: "This is " + name + ".", text: way.route === "mixed" ? "It uses raising and type shifting together, so it fills neither line." : "It uses neither raising nor type shifting, so it fills neither line.", next: "Try another way" };
   return { tone: "bad", title: "This is none of the readings.", text: "The derivation is complete, and its meaning is not one this exercise asks for.", next: "Try another way" };
 }
+function ResetNotice({ what, onUndo }) {
+  return /* @__PURE__ */ React.createElement("div", { className: "reset-notice", role: "status" }, /* @__PURE__ */ React.createElement("span", null, "The ", what, " is reset."), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost", onClick: onUndo }, icoL("corner-up-left"), "Undo"));
+}
 function ExercisePlace({ nav }) {
   return /* @__PURE__ */ React.createElement("div", { className: "ex-place" }, /* @__PURE__ */ React.createElement("div", { className: "ex-place-at" }, /* @__PURE__ */ React.createElement("b", null, "Exercise ", nav.at, " of ", nav.of), nav.done && /* @__PURE__ */ React.createElement("span", { className: "ex-place-tick", title: "This exercise is solved" }, "\u2713", /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " solved"))), /* @__PURE__ */ React.createElement("div", { className: "ex-place-prog" }, /* @__PURE__ */ React.createElement("span", { className: "ex-place-bar", role: "progressbar", "aria-label": "Exercises solved", "aria-valuemin": 0, "aria-valuemax": nav.of, "aria-valuenow": nav.solved, "aria-valuetext": nav.solved + " of " + nav.of + " solved" }, /* @__PURE__ */ React.createElement("span", { style: { width: 100 * nav.solved / nav.of + "%" } })), /* @__PURE__ */ React.createElement("span", { className: "ex-place-n", "aria-hidden": "true" }, nav.solved, " solved")));
 }
@@ -12899,8 +12906,13 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     }
   }
   const effectiveMeanings = shown ? shown.meanings : store ? store.now : meanings;
-  const effectiveSetMeanings = shown ? () => {
+  const [beforeReset, setBeforeReset] = useState(null);
+  const putMeanings = shown ? () => {
   } : store ? (obj) => onSetMeanings(Rd.pack(typeof obj === "function" ? obj(store.now) : obj, store.found, null)) : onSetMeanings;
+  const effectiveSetMeanings = (obj) => {
+    if (!shown) setBeforeReset(null);
+    putMeanings(obj);
+  };
   const resolveNode = (nodeId, meaning) => effectiveSetMeanings(Object.assign({}, effectiveMeanings, { [nodeId]: meaning }));
   const isLCSet = !!(D.isLC && D.isLC(set));
   const parseHere = (src) => D.parseIn ? D.parseIn(set, src) : E.tryParse(src);
@@ -13516,7 +13528,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         }
       }
     }
-    if (changed) effectiveSetMeanings(work);
+    if (changed) putMeanings(work);
   }, [effectiveMeanings, allow.autoNN, layout, solution, entries && entries.written]);
   const allowedShiftsFor = useCallback((type) => {
     if (type == null || shown) return [];
@@ -13556,6 +13568,20 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     setSelected(null);
     setFb(null);
     setFocusId(null);
+  }
+  function resetByHand() {
+    const had = Object.keys(meanings || {}).length > 0 || slotHistory.length > 0;
+    startAgain();
+    setBeforeReset(had ? { meanings, lf: lf || {} } : null);
+  }
+  function undoReset() {
+    onSetMeanings(beforeReset.meanings);
+    if (onLfChange) onLfChange(beforeReset.lf);
+    setBeforeReset(null);
+    setSelected(null);
+    setFb(null);
+    setFocusId(null);
+    setLive("Your work on this derivation is back.");
   }
   function applyQRTree(newTree) {
     const keptMeanings = Rd.afterRaise(root, newTree, effectiveMeanings);
@@ -14131,7 +14157,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const sentence = problem.gloss || treeGloss(root);
   const allFound = !!store && Rd.count(problem, store.found) === Rd.total(problem);
   return /* @__PURE__ */ React.createElement("div", { ref: stageRef, className: "stage" + (phone ? " phone-stage" : "") + (focusMode ? " focus-mode" : "") + (stuckNode ? " stage-no-compose" : "") }, /* @__PURE__ */ React.createElement("div", { className: "prob-head" }, /* @__PURE__ */ React.createElement("div", { className: "prob-eyebrow" + (mismatchNote ? " eb-mismatch" : "") }, /* @__PURE__ */ React.createElement("span", null, mismatchNote ? "Type mismatch" : "Derivation")), /* @__PURE__ */ React.createElement("div", { className: "prob-head-row" + (focusMode && shortScreen ? " ph-folded" : "") }, /* @__PURE__ */ React.createElement(ExerciseTurn, { nav: exNav, long: String(sentence || "").length > (focusMode && shortScreen ? 26 : 50) }, /* @__PURE__ */ React.createElement("h2", { className: "prob-title" }, sentence ? /* @__PURE__ */ React.createElement(React.Fragment, null, '"', sentence, '"') : /* @__PURE__ */ React.createElement("span", { className: "q" }, "Compute the meaning"))), (() => {
-    const headActions = /* @__PURE__ */ React.createElement(React.Fragment, null, problem.targets && problem.targets.length >= 1 && !LC_ASSESSMENT && (teacherMode || !(hasReadings && problem.targetsShown === "count")) && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost tc-toggle" + (showTC ? " on" : ""), title: showTC ? "Hide target truth conditions" : "Show target truth conditions", onClick: () => setShowTC((v) => !v) }, icoL("eye"), "Truth conditions"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost reset-deriv-btn", title: store && store.found.length ? allFound ? "Reset this derivation and the readings found" : "Reset this derivation. The readings found stay." : "Reset this derivation", onClick: startAgain }, icoL("rotate-ccw"), "Reset"), viewSwitches && viewSwitches.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "view-wrap", ref: viewRef }, /* @__PURE__ */ React.createElement(
+    const headActions = /* @__PURE__ */ React.createElement(React.Fragment, null, problem.targets && problem.targets.length >= 1 && !LC_ASSESSMENT && (teacherMode || !(hasReadings && problem.targetsShown === "count")) && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost tc-toggle" + (showTC ? " on" : ""), title: showTC ? "Hide target truth conditions" : "Show target truth conditions", onClick: () => setShowTC((v) => !v) }, icoL("eye"), "Truth conditions"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost reset-deriv-btn", title: store && store.found.length ? allFound ? "Reset this derivation and the readings found" : "Reset this derivation. The readings found stay." : "Reset this derivation", onClick: resetByHand }, icoL("rotate-ccw"), "Reset"), viewSwitches && viewSwitches.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "view-wrap", ref: viewRef }, /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -14186,7 +14212,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     return /* @__PURE__ */ React.createElement("details", { className: "ph-more", onClick: (e) => {
       if (e.target.closest && e.target.closest(".ph-more-menu button")) e.currentTarget.removeAttribute("open");
     } }, /* @__PURE__ */ React.createElement("summary", { className: "btn-ghost ph-more-btn", "aria-label": "More: truth conditions, reset, hints" }, "\u22EF"), /* @__PURE__ */ React.createElement("div", { className: "ph-more-menu" }, headActions));
-  })()), mismatchNote && /* @__PURE__ */ React.createElement("p", { className: "prob-sent-text mismatch-note" }, mismatchNote), hintList && hintStage > 0 && /* @__PURE__ */ React.createElement("div", { className: "hint-list" }, hintList.slice(0, Math.min(hintStage, hintList.length)).map((h, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "feedback info hint-item" }, /* @__PURE__ */ React.createElement("span", { className: "fi" }, ico("lightbulb", 16)), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("b", null, "Hint ", i + 1, "."), " ", h)))), /* @__PURE__ */ React.createElement("div", { className: "prob-instr" }, problem.instructions && /* @__PURE__ */ React.createElement("span", { className: "prob-sent-text" }, problem.instructions), store ? /* @__PURE__ */ React.createElement(
+  })()), beforeReset && !shown && /* @__PURE__ */ React.createElement(ResetNotice, { what: "derivation", onUndo: undoReset }), mismatchNote && /* @__PURE__ */ React.createElement("p", { className: "prob-sent-text mismatch-note" }, mismatchNote), hintList && hintStage > 0 && /* @__PURE__ */ React.createElement("div", { className: "hint-list" }, hintList.slice(0, Math.min(hintStage, hintList.length)).map((h, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "feedback info hint-item" }, /* @__PURE__ */ React.createElement("span", { className: "fi" }, ico("lightbulb", 16)), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("b", null, "Hint ", i + 1, "."), " ", h)))), /* @__PURE__ */ React.createElement("div", { className: "prob-instr" }, problem.instructions && /* @__PURE__ */ React.createElement("span", { className: "prob-sent-text" }, problem.instructions), store ? /* @__PURE__ */ React.createElement(
     ReadingSlots,
     {
       slots: Rd.slots(problem, set, store.found),
@@ -14653,20 +14679,23 @@ function typeToLC(t) {
   if (t.prod) return typeToLC(t.prod[0]) + "*" + typeToLC(t.prod[1]);
   return "<" + typeToLC(t.from) + "," + typeToLC(t.to) + ">";
 }
-function LCExerciseHead({ eyebrow, title, group, problem, onReset, exNav }) {
-  return /* @__PURE__ */ React.createElement("div", { className: "prob-head" }, /* @__PURE__ */ React.createElement("div", { className: "prob-eyebrow" }, /* @__PURE__ */ React.createElement("span", null, eyebrow)), /* @__PURE__ */ React.createElement("div", { className: "prob-head-row" }, /* @__PURE__ */ React.createElement(ExerciseTurn, { nav: exNav }, /* @__PURE__ */ React.createElement("h2", { className: "prob-title" }, /* @__PURE__ */ React.createElement("span", { className: "q" }, title))), onReset && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost reset-deriv-btn", title: "Reset this exercise", onClick: onReset }, "\u21BA Reset")), group && group.directions || problem.gloss ? /* @__PURE__ */ React.createElement("div", { className: "prob-instr" }, group && group.directions && /* @__PURE__ */ React.createElement("span", { className: "prob-sent-text" }, group.directions), problem.gloss && /* @__PURE__ */ React.createElement("span", { className: "prob-sent-text" }, " ", problem.gloss)) : null);
+function LCExerciseHead({ eyebrow, title, group, problem, onReset, onUndoReset, exNav }) {
+  return /* @__PURE__ */ React.createElement("div", { className: "prob-head" }, /* @__PURE__ */ React.createElement("div", { className: "prob-eyebrow" }, /* @__PURE__ */ React.createElement("span", null, eyebrow)), /* @__PURE__ */ React.createElement("div", { className: "prob-head-row" }, /* @__PURE__ */ React.createElement(ExerciseTurn, { nav: exNav }, /* @__PURE__ */ React.createElement("h2", { className: "prob-title" }, /* @__PURE__ */ React.createElement("span", { className: "q" }, title))), onReset && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost reset-deriv-btn", title: "Reset this exercise", onClick: onReset }, "\u21BA Reset")), onUndoReset && /* @__PURE__ */ React.createElement(ResetNotice, { what: "exercise", onUndo: onUndoReset }), group && group.directions || problem.gloss ? /* @__PURE__ */ React.createElement("div", { className: "prob-instr" }, group && group.directions && /* @__PURE__ */ React.createElement("span", { className: "prob-sent-text" }, group.directions), problem.gloss && /* @__PURE__ */ React.createElement("span", { className: "prob-sent-text" }, " ", problem.gloss)) : null);
 }
 function TypesView({ set, group, problem, work, onWork, onComplete, teacherMode, exNav }) {
   const parsed = React.useMemo(() => D.parseIn(set, problem.src), [set, problem.src]);
   const done = !!(work && work.done);
   const [val, setVal] = useState(work && work.answer || "");
   const [fb, setFb] = useState(null);
+  const [before, setBefore] = useState(null);
   useEffect(() => {
     setVal(work && work.answer || "");
     setFb(null);
+    setBefore(null);
   }, [problem.id]);
   const typed = D.readType(val);
   function check() {
+    setBefore(null);
     if (!typed) {
       setFb({ kind: "bad", msg: "Could not read that type. Write it as <e,t>, as et, or with a type variable as <'a,t>." });
       return;
@@ -14693,10 +14722,16 @@ function TypesView({ set, group, problem, work, onWork, onComplete, teacherMode,
       group,
       problem,
       onReset: () => {
+        setBefore(val || done ? { answer: val, done } : null);
         onWork({ answer: "", done: false });
         setVal("");
         setFb(null);
-      }
+      },
+      onUndoReset: before && (() => {
+        onWork(before);
+        setVal(before.answer);
+        setBefore(null);
+      })
     }
   ), /* @__PURE__ */ React.createElement("div", { className: "canvas lcx-canvas" }, /* @__PURE__ */ React.createElement("div", { className: "expr-stack" }, /* @__PURE__ */ React.createElement("div", { className: "expr-line start" }, parsed.ok ? /* @__PURE__ */ React.createElement(Notation, { ast: parsed.ast }) : /* @__PURE__ */ React.createElement("span", { className: "lx" }, problem.src)), !parsed.ok && /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, "COMPOSE could not read this expression: ", parsed.error), done && !fb && /* @__PURE__ */ React.createElement(Feedback, { kind: "good" }, "Solved. The expression has type ", problem.answerType ? /* @__PURE__ */ React.createElement(TypeBadge, { type: problem.answerType }) : null, "."))), /* @__PURE__ */ React.createElement("div", { className: "dock" }, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, "Type"), /* @__PURE__ */ React.createElement("div", { className: "entry-row" }, /* @__PURE__ */ React.createElement("div", { className: "entry " + (fb ? fb.kind === "good" ? "ok" : fb.kind === "bad" ? "err" : "" : "") }, /* @__PURE__ */ React.createElement(
     "input",
@@ -14736,9 +14771,11 @@ function ConversionView({ set, group, problem, work, onWork, onComplete, teacher
   const [val, setVal] = useState("");
   const [fb, setFb] = useState(null);
   const api = useRef(null);
+  const [before, setBefore] = useState(null);
   useEffect(() => {
     setVal("");
     setFb(null);
+    setBefore(null);
   }, [problem.id]);
   function check() {
     if (!current) return;
@@ -14752,6 +14789,7 @@ function ConversionView({ set, group, problem, work, onWork, onComplete, teacher
       setFb({ kind: "bad", msg: res.msg });
       return;
     }
+    setBefore(null);
     onWork({ steps: res.kind === "same" ? steps : steps.concat(val.trim()), done: !!res.done });
     setVal("");
     setFb({ kind: "good", msg: res.msg });
@@ -14771,11 +14809,27 @@ function ConversionView({ set, group, problem, work, onWork, onComplete, teacher
     requestAnimationFrame(() => api.current && api.current.focus());
   }
   const reset = () => {
+    setBefore(steps.length ? { steps, done } : null);
     onWork({ steps: [], done: false });
     setVal("");
     setFb(null);
   };
-  return /* @__PURE__ */ React.createElement("div", { className: "stage lcx-stage" }, /* @__PURE__ */ React.createElement(LCExerciseHead, { exNav, eyebrow: "Lambda conversion", title: "Simplify the expression one lambda conversion at a time", group, problem, onReset: reset }), /* @__PURE__ */ React.createElement("div", { className: "canvas lcx-canvas" }, /* @__PURE__ */ React.createElement("div", { className: "expr-stack", "aria-label": "Conversion steps" }, !start && /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, "COMPOSE could not read this expression: ", problem.err || problem.src), chain.map((t, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: i }, i > 0 && /* @__PURE__ */ React.createElement("div", { className: "expr-conn", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("div", { className: "expr-line" + (i === 0 ? " start" : "") }, /* @__PURE__ */ React.createElement("span", { className: "step-no" }, i === 0 ? "start" : i), /* @__PURE__ */ React.createElement(Notation, { ast: t })))), done && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "expr-conn", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement(Feedback, { kind: "good" }, "Done. No lambda conversion remains.")))), !done && current && /* @__PURE__ */ React.createElement("div", { className: "dock" }, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, "Next expression"), /* @__PURE__ */ React.createElement("div", { className: "entry-row" }, /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { className: "stage lcx-stage" }, /* @__PURE__ */ React.createElement(
+    LCExerciseHead,
+    {
+      exNav,
+      eyebrow: "Lambda conversion",
+      title: "Simplify the expression one lambda conversion at a time",
+      group,
+      problem,
+      onReset: reset,
+      onUndoReset: before && (() => {
+        onWork(before);
+        setBefore(null);
+        setFb(null);
+      })
+    }
+  ), /* @__PURE__ */ React.createElement("div", { className: "canvas lcx-canvas" }, /* @__PURE__ */ React.createElement("div", { className: "expr-stack", "aria-label": "Conversion steps" }, !start && /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, "COMPOSE could not read this expression: ", problem.err || problem.src), chain.map((t, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: i }, i > 0 && /* @__PURE__ */ React.createElement("div", { className: "expr-conn", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("div", { className: "expr-line" + (i === 0 ? " start" : "") }, /* @__PURE__ */ React.createElement("span", { className: "step-no" }, i === 0 ? "start" : i), /* @__PURE__ */ React.createElement(Notation, { ast: t })))), done && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "expr-conn", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement(Feedback, { kind: "good" }, "Done. No lambda conversion remains.")))), !done && current && /* @__PURE__ */ React.createElement("div", { className: "dock" }, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, "Next expression"), /* @__PURE__ */ React.createElement("div", { className: "entry-row" }, /* @__PURE__ */ React.createElement(
     ExpressionInput,
     {
       value: val,
@@ -18653,7 +18707,20 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
     const sheets = sheetsOf(v);
     const derivN = sheets.reduce((a, w) => a + w.n, 0);
     const isOpen = openId === v.id;
-    return /* @__PURE__ */ React.createElement("div", { className: "vd-row", key: v.id }, /* @__PURE__ */ React.createElement("div", { className: "vd-row-head", onClick: () => setOpenId(isOpen ? null : v.id) }, /* @__PURE__ */ React.createElement("span", { className: "vd-caret", "aria-hidden": "true" }, isOpen ? "\u25BE" : "\u25B8"), /* @__PURE__ */ React.createElement("div", { className: "vd-row-main" }, /* @__PURE__ */ React.createElement("div", { className: "vd-row-titleline" }, /* @__PURE__ */ React.createElement("span", { className: "vd-row-title" }, v.title), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "vd-row", key: v.id }, /* @__PURE__ */ React.createElement("div", { className: "vd-row-head", onClick: () => setOpenId(isOpen ? null : v.id) }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: "vd-caret",
+        "aria-expanded": isOpen,
+        "aria-label": "Worksheets and unlock code of " + v.title,
+        onClick: (e) => {
+          e.stopPropagation();
+          setOpenId(isOpen ? null : v.id);
+        }
+      },
+      /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, isOpen ? "\u25BE" : "\u25B8")
+    ), /* @__PURE__ */ React.createElement("div", { className: "vd-row-main" }, /* @__PURE__ */ React.createElement("div", { className: "vd-row-titleline" }, /* @__PURE__ */ React.createElement("span", { className: "vd-row-title" }, v.title), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -18684,6 +18751,19 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
       }
     }
   ), /* @__PURE__ */ React.createElement("div", { className: "vd-foot" }, "The standalone dashboard at ", /* @__PURE__ */ React.createElement("a", { href: "/dash/" }, "/dash"), " keeps working \u2014 notes editing lives there for now.")));
+}
+function keepTabIn(e, box) {
+  if (e.key !== "Tab" || !box) return;
+  const f = [...box.querySelectorAll('button, textarea, select, input:not([tabindex="-1"]), a[href]')].filter((x) => !x.disabled && x.offsetParent !== null);
+  if (!f.length) return;
+  const at = document.activeElement, inside = box.contains(at);
+  if (e.shiftKey && (at === f[0] || !inside)) {
+    e.preventDefault();
+    f[f.length - 1].focus();
+  } else if (!e.shiftKey && (at === f[f.length - 1] || !inside)) {
+    e.preventDefault();
+    f[0].focus();
+  }
 }
 function UnlockDialog({ token, initialCode, initialError, auto, onClose, onSignin, onRedeem, onCurated }) {
   const [code, setCode] = useState(initialCode || "");
@@ -18729,7 +18809,7 @@ function UnlockDialog({ token, initialCode, initialError, auto, onClose, onSigni
     }
     setBusy(false);
   }
-  return /* @__PURE__ */ React.createElement("div", { className: "pal-scrim ul-scrim", onClick: onClose }, /* @__PURE__ */ React.createElement("div", { className: "ul-dialog", role: "dialog", "aria-modal": "true", "aria-label": "Unlock a worksheet", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("div", { className: "ul-head" }, /* @__PURE__ */ React.createElement("div", { className: "ul-title" }, "Unlock a worksheet"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "ul-x", "aria-label": "Close", onClick: onClose }, "\u2715")), /* @__PURE__ */ React.createElement("form", { onSubmit: submit }, /* @__PURE__ */ React.createElement("div", { className: "ul-sub" }, "Enter the code word from your instructor, a worksheet page, or a handout. Library codes work without an account; class codes need you to be signed in."), /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { className: "pal-scrim ul-scrim", onClick: onClose }, /* @__PURE__ */ React.createElement("div", { className: "ul-dialog", role: "dialog", "aria-modal": "true", "aria-label": "Unlock a worksheet", onClick: (e) => e.stopPropagation(), onKeyDown: (e) => keepTabIn(e, e.currentTarget) }, /* @__PURE__ */ React.createElement("div", { className: "ul-head" }, /* @__PURE__ */ React.createElement("div", { className: "ul-title" }, "Unlock a worksheet"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "ul-x", "aria-label": "Close", onClick: onClose }, "\u2715")), /* @__PURE__ */ React.createElement("form", { onSubmit: submit }, /* @__PURE__ */ React.createElement("div", { className: "ul-sub" }, "Enter the code word from your instructor, a worksheet page, or a handout. Library codes work without an account; class codes need you to be signed in."), /* @__PURE__ */ React.createElement(
     "input",
     {
       ref: inputRef,
@@ -18800,16 +18880,7 @@ function FeedbackDialog({ context, onClose }) {
       onClose();
       return;
     }
-    if (e.key !== "Tab" || !boxRef.current) return;
-    const f = [...boxRef.current.querySelectorAll('button, textarea, input:not([tabindex="-1"]), a[href]')].filter((x) => !x.disabled && x.offsetParent !== null);
-    if (!f.length) return;
-    if (e.shiftKey && document.activeElement === f[0]) {
-      e.preventDefault();
-      f[f.length - 1].focus();
-    } else if (!e.shiftKey && document.activeElement === f[f.length - 1]) {
-      e.preventDefault();
-      f[0].focus();
-    }
+    keepTabIn(e, boxRef.current);
   }
   const rows = [["Worksheet", context.sheet], ["Exercise", context.exercise], ["COMPOSE version", context.version], ["Layout", context.layout], ["Browser", context.browser]].filter(([, v]) => v);
   return /* @__PURE__ */ React.createElement("div", { className: "pal-scrim ul-scrim", onClick: onClose }, /* @__PURE__ */ React.createElement("div", { className: "ul-dialog fbk-dialog", ref: boxRef, role: "dialog", "aria-modal": "true", "aria-label": "Send feedback", onClick: (e) => e.stopPropagation(), onKeyDown }, /* @__PURE__ */ React.createElement("div", { className: "ul-head" }, /* @__PURE__ */ React.createElement("div", { className: "ul-title" }, "Send feedback"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "ul-x", "aria-label": "Close", onClick: onClose }, "\u2715")), state.sent ? /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "ul-msg ok", role: "status" }, "Your message has been sent. Thank you."), /* @__PURE__ */ React.createElement("button", { type: "button", ref: doneRef, className: "btn btn-primary ul-submit", onClick: onClose }, "Done")) : /* @__PURE__ */ React.createElement("form", { onSubmit: send, noValidate: true }, /* @__PURE__ */ React.createElement("div", { className: "ul-sub" }, "For Thomas Stephen, who runs COMPOSE. No account is needed."), /* @__PURE__ */ React.createElement("fieldset", { className: "fbk-kinds" }, /* @__PURE__ */ React.createElement("legend", { className: "sr-only" }, "What it is about"), [["problem", "A problem"], ["idea", "An idea"], ["other", "Something else"]].map(([k, label]) => /* @__PURE__ */ React.createElement("label", { key: k, className: "fbk-kind" + (d.kind === k ? " on" : "") }, /* @__PURE__ */ React.createElement("input", { type: "radio", name: "fbk-kind", checked: d.kind === k, onChange: () => put({ kind: k }) }), " ", label))), /* @__PURE__ */ React.createElement("label", { className: "fbk-label", htmlFor: "fbk-text" }, "Message"), /* @__PURE__ */ React.createElement(
@@ -18830,6 +18901,8 @@ function AssignPage({ token, initialVersionId, catalogue, onBack, onAuthGone }) 
   const [versions, setVersions] = useState(null);
   const [err, setErr] = useState(null);
   const [vid, setVid] = useState(initialVersionId || null);
+  const vidRef = useRef(vid);
+  vidRef.current = vid;
   const [sel, setSel] = useState(null);
   const [filter, setFilter] = useState("");
   const [saveState, setSaveState] = useState(null);
@@ -18885,10 +18958,32 @@ function AssignPage({ token, initialVersionId, catalogue, onBack, onAuthGone }) 
   }, [versions]);
   const v = (versions || []).find((x) => x.id === vid) || null;
   const selKeys = new Set((sel || []).map((x) => x.key));
-  function toggle(item) {
+  const [fetching, setFetching] = useState(null);
+  async function toggle(item) {
     setSaveState(null);
     const own = v && selectionFrom(v).find((x) => x.key === item.key);
-    setSel((s) => selKeys.has(item.key) ? (s || []).filter((x) => x.key !== item.key) : [...s || [], own || item]);
+    if (selKeys.has(item.key)) {
+      setSel((s) => (s || []).filter((x) => x.key !== item.key));
+      return;
+    }
+    let row = own || item;
+    if (!row.text) {
+      const at = vid;
+      setFetching(item.key);
+      setErr(null);
+      try {
+        const r = await fetch("/files/worksheets/" + item.key + ".compose.json", { credentials: "same-origin" });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        row = { ...item, text: await r.text() };
+      } catch (e) {
+        setErr("\u201C" + item.title + "\u201D could not be fetched. Check your connection and tick it again.");
+        setFetching(null);
+        return;
+      }
+      setFetching((k) => k === item.key ? null : k);
+      if (vidRef.current !== at) return;
+    }
+    setSel((s) => (s || []).some((x) => x.key === row.key) ? s : [...s || [], row]);
   }
   async function save2() {
     if (!v || !sel) return;
@@ -18934,7 +19029,7 @@ function AssignPage({ token, initialVersionId, catalogue, onBack, onAuthGone }) 
   const q = filter.trim().toLowerCase();
   const groups = [];
   catalogue.forEach((c) => {
-    if (q && !c.title.toLowerCase().includes(q)) return;
+    if (q && !(c.title + " " + c.coll + " " + c.key).toLowerCase().includes(q)) return;
     let g = groups.find((x) => x.label === c.coll);
     if (!g) {
       g = { label: c.coll, items: [] };
@@ -18947,7 +19042,7 @@ function AssignPage({ token, initialVersionId, catalogue, onBack, onAuthGone }) 
   const derivTotal = (sel || []).reduce((a, x) => a + (x.n || 0), 0);
   const savedKeys = (v.bundle && (v.bundle.worksheets || v.bundle.exercises) || []).map((w) => w && w.key).join("\n");
   const dirty = sel !== null && sel.map((x) => x.key).join("\n") !== savedKeys;
-  return /* @__PURE__ */ React.createElement("div", { className: "page-view as-wrap" }, /* @__PURE__ */ React.createElement("div", { className: "as-inner" }, /* @__PURE__ */ React.createElement("div", { className: "as-head" }, /* @__PURE__ */ React.createElement("div", { className: "as-head-main" }, /* @__PURE__ */ React.createElement("div", { className: "page-crumb-row" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "page-back", onClick: onBack, title: "Back to practice", "aria-label": "Back to practice" }, "\u2039"), /* @__PURE__ */ React.createElement("span", { className: "page-crumb" }, "Assign & share \xB7 ", v.title)), /* @__PURE__ */ React.createElement("h1", { className: "as-title" }, "Choose what this class sees"), /* @__PURE__ */ React.createElement("div", { className: "as-sub" }, "Pick from every worksheet you can reach. Students at the link see only your selection, in this order \u2014 never the full library.")), /* @__PURE__ */ React.createElement("div", { className: "as-head-actions" }, versions && versions.length > 1 && /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { className: "page-view as-wrap" }, /* @__PURE__ */ React.createElement("div", { className: "as-inner" }, /* @__PURE__ */ React.createElement("div", { className: "as-head" }, /* @__PURE__ */ React.createElement("div", { className: "as-head-main" }, /* @__PURE__ */ React.createElement("div", { className: "page-crumb-row" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "page-back", onClick: onBack, title: "Back to practice", "aria-label": "Back to practice" }, "\u2039"), /* @__PURE__ */ React.createElement("span", { className: "page-crumb" }, "Assign & share \xB7 ", v.title)), /* @__PURE__ */ React.createElement("h1", { className: "as-title" }, "Choose what this class sees"), /* @__PURE__ */ React.createElement("div", { className: "as-sub" }, "Pick from the whole library and your own worksheets. Students at the link see only your selection, in this order \u2014 never the full library.")), /* @__PURE__ */ React.createElement("div", { className: "as-head-actions" }, versions && versions.length > 1 && /* @__PURE__ */ React.createElement(
     "select",
     {
       className: "as-switch",
@@ -18959,9 +19054,9 @@ function AssignPage({ token, initialVersionId, catalogue, onBack, onAuthGone }) 
       }
     },
     versions.map((x) => /* @__PURE__ */ React.createElement("option", { key: x.id, value: x.id }, x.title))
-  ), /* @__PURE__ */ React.createElement("span", { className: "as-count" }, (sel || []).length, " of ", total, " selected"), /* @__PURE__ */ React.createElement("a", { className: "btn-ghost as-open", href: "/v/" + v.slug, target: "_blank", rel: "noopener" }, "Open as a student"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary as-save", disabled: !dirty || saveState === "saving", onClick: save2 }, saveState === "saving" ? "Saving\u2026" : saveState === "saved" && !dirty ? "\u2713 Saved" : "Save changes"))), err && /* @__PURE__ */ React.createElement("div", { className: "vd-err", onClick: () => setErr(null), title: "Click to dismiss" }, err), /* @__PURE__ */ React.createElement("div", { className: "as-cols" }, /* @__PURE__ */ React.createElement("div", { className: "as-left" }, /* @__PURE__ */ React.createElement("div", { className: "as-col-head" }, /* @__PURE__ */ React.createElement("span", { className: "as-col-title" }, "All worksheets you can reach"), /* @__PURE__ */ React.createElement("div", { className: "as-filter" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2315"), /* @__PURE__ */ React.createElement("input", { value: filter, onChange: (e) => setFilter(e.target.value), placeholder: "Filter\u2026", "aria-label": "Filter worksheets" }))), /* @__PURE__ */ React.createElement("div", { className: "as-left-scroll" }, groups.map((g) => /* @__PURE__ */ React.createElement("div", { key: g.label }, /* @__PURE__ */ React.createElement("div", { className: "as-group" }, /* @__PURE__ */ React.createElement("span", { className: "as-group-label" }, g.label), /* @__PURE__ */ React.createElement("span", { className: "as-group-note" }, g.items.length)), g.items.map((c) => {
+  ), /* @__PURE__ */ React.createElement("span", { className: "as-count" }, (sel || []).length, " of ", total, " selected"), /* @__PURE__ */ React.createElement("a", { className: "btn-ghost as-open", href: "/v/" + v.slug, target: "_blank", rel: "noopener" }, "Open as a student"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary as-save", disabled: !dirty || saveState === "saving", onClick: save2 }, saveState === "saving" ? "Saving\u2026" : saveState === "saved" && !dirty ? "\u2713 Saved" : "Save changes"))), err && /* @__PURE__ */ React.createElement("div", { className: "vd-err", onClick: () => setErr(null), title: "Click to dismiss" }, err), /* @__PURE__ */ React.createElement("div", { className: "as-cols" }, /* @__PURE__ */ React.createElement("div", { className: "as-left" }, /* @__PURE__ */ React.createElement("div", { className: "as-col-head" }, /* @__PURE__ */ React.createElement("span", { className: "as-col-title" }, "The library and your worksheets"), /* @__PURE__ */ React.createElement("div", { className: "as-filter" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2315"), /* @__PURE__ */ React.createElement("input", { value: filter, onChange: (e) => setFilter(e.target.value), placeholder: "Filter\u2026", "aria-label": "Filter worksheets" }))), /* @__PURE__ */ React.createElement("div", { className: "as-left-scroll" }, groups.map((g) => /* @__PURE__ */ React.createElement("div", { key: g.label }, /* @__PURE__ */ React.createElement("div", { className: "as-group" }, /* @__PURE__ */ React.createElement("span", { className: "as-group-label" }, g.label), /* @__PURE__ */ React.createElement("span", { className: "as-group-note" }, g.items.length)), g.items.map((c) => {
     const on = selKeys.has(c.key);
-    return /* @__PURE__ */ React.createElement("button", { type: "button", key: c.key, className: "as-item" + (on ? " on" : ""), role: "checkbox", "aria-checked": on, onClick: () => toggle(c) }, /* @__PURE__ */ React.createElement("span", { className: "as-box" + (on ? " on" : ""), "aria-hidden": "true" }, on ? "\u2713" : ""), /* @__PURE__ */ React.createElement("span", { className: "as-item-main" }, /* @__PURE__ */ React.createElement("span", { className: "as-item-title" }, c.title), /* @__PURE__ */ React.createElement("span", { className: "as-item-meta mono" }, c.key)), /* @__PURE__ */ React.createElement("span", { className: "as-badge" }, c.n, " derivation", c.n === 1 ? "" : "s"));
+    return /* @__PURE__ */ React.createElement("button", { type: "button", key: c.key, className: "as-item" + (on ? " on" : ""), role: "checkbox", "aria-checked": on, onClick: () => toggle(c) }, /* @__PURE__ */ React.createElement("span", { className: "as-box" + (on ? " on" : ""), "aria-hidden": "true" }, on ? "\u2713" : fetching === c.key ? "\u2026" : ""), /* @__PURE__ */ React.createElement("span", { className: "as-item-main" }, /* @__PURE__ */ React.createElement("span", { className: "as-item-title" }, c.title), /* @__PURE__ */ React.createElement("span", { className: "as-item-meta mono" }, c.key)), /* @__PURE__ */ React.createElement("span", { className: "as-badge" }, c.n, " derivation", c.n === 1 ? "" : "s"));
   }))), extras.length > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "as-group" }, /* @__PURE__ */ React.createElement("span", { className: "as-group-label" }, "Already in this version"), /* @__PURE__ */ React.createElement("span", { className: "as-group-note" }, "saved on the server")), extras.map((x) => /* @__PURE__ */ React.createElement("button", { type: "button", key: x.key, className: "as-item on", role: "checkbox", "aria-checked": "true", onClick: () => toggle(x) }, /* @__PURE__ */ React.createElement("span", { className: "as-box on", "aria-hidden": "true" }, "\u2713"), /* @__PURE__ */ React.createElement("span", { className: "as-item-main" }, /* @__PURE__ */ React.createElement("span", { className: "as-item-title" }, x.title), /* @__PURE__ */ React.createElement("span", { className: "as-item-meta mono" }, x.key)), /* @__PURE__ */ React.createElement("span", { className: "as-badge" }, x.n, " derivation", x.n === 1 ? "" : "s")))), groups.length === 0 && extras.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "as-none" }, "Nothing matches \u201C", filter.trim(), "\u201D."))), /* @__PURE__ */ React.createElement("div", { className: "as-right" }, /* @__PURE__ */ React.createElement("div", { className: "as-col-head" }, /* @__PURE__ */ React.createElement("span", { className: "as-col-title" }, "What students get"), /* @__PURE__ */ React.createElement("span", { className: "as-col-note" }, "in this order")), /* @__PURE__ */ React.createElement("div", { className: "as-right-scroll" }, /* @__PURE__ */ React.createElement("div", { className: "as-card" }, /* @__PURE__ */ React.createElement("div", { className: "as-card-head" }, "Their sidebar will show"), (sel || []).length > 0 ? /* @__PURE__ */ React.createElement("div", { className: "as-picked" }, (sel || []).map((x) => /* @__PURE__ */ React.createElement("div", { className: "as-picked-row", key: x.key }, /* @__PURE__ */ React.createElement("span", { className: "as-picked-ring", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "as-picked-main" }, /* @__PURE__ */ React.createElement("span", { className: "as-picked-title" }, x.title), /* @__PURE__ */ React.createElement("span", { className: "as-picked-key mono" }, x.key)), /* @__PURE__ */ React.createElement("span", { className: "as-picked-n" }, x.n, " derivation", x.n === 1 ? "" : "s"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "as-picked-x", title: "Remove from this class", "aria-label": "Remove " + x.title, onClick: () => toggle(x) }, "\u2715")))) : /* @__PURE__ */ React.createElement("div", { className: "as-none" }, "Nothing selected \u2014 students would see an empty worksheet list."), /* @__PURE__ */ React.createElement("div", { className: "as-card-foot" }, "Nothing else in the library is visible to them. ", derivTotal, " derivation", derivTotal === 1 ? "" : "s", " in total.", dirty ? " Unsaved changes \u2014 students still see the last saved list." : "")), /* @__PURE__ */ React.createElement("div", { className: "as-card as-code-card" }, /* @__PURE__ */ React.createElement("div", { className: "as-card-head" }, "Unlock code"), /* @__PURE__ */ React.createElement("div", { className: "as-code-row" }, /* @__PURE__ */ React.createElement("span", { className: "as-code mono" }, v.unlockCode || "\u2014"), /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -20519,18 +20614,27 @@ function App() {
       setSel({ gi: 0, pi: 0 });
     }
   }
-  const assignCatalogue = React.useMemo(() => LIB.map((l) => {
-    if (l.classSlug || l.ownSlug) return null;
-    const text = l.text || window.LC_FILES && window.LC_FILES[l.key] && window.LC_FILES[l.key].text || null;
-    if (!text) return null;
-    return {
-      key: l.key,
-      title: l.title,
-      coll: collectionOf(l) || "Worksheets",
-      n: l.set.groups.reduce((a, g) => a + g.problems.length, 0),
-      text
-    };
-  }).filter(Boolean), [LIB]);
+  const assignCatalogue = React.useMemo(() => {
+    const open = LIB.map((l) => {
+      if (l.classSlug || l.ownSlug) return null;
+      const text = l.text || window.LC_FILES && window.LC_FILES[l.key] && window.LC_FILES[l.key].text || null;
+      if (!text) return null;
+      return {
+        key: l.key,
+        title: l.title,
+        coll: collectionOf(l) || "Worksheets",
+        n: l.set.groups.reduce((a, g) => a + g.problems.length, 0),
+        text,
+        mine: !!(l.user || l.bundleTitle)
+      };
+    }).filter(Boolean);
+    const library = composeLibraryFamilies().flatMap((f) => (f.chapters || []).flatMap((c) => (c.worksheets || []).map((w) => ({ key: w.key, title: w.title, n: w.n, coll: c.title, text: null }))));
+    const listed = new Set(library.map((w) => w.key));
+    return open.filter((w) => w.mine || !listed.has(w.key)).concat(library.filter((w) => !open.some((o) => o.mine && o.key === w.key)).map((w) => {
+      const o = open.find((x) => x.key === w.key);
+      return o ? { ...o, coll: w.coll } : w;
+    }));
+  }, [LIB]);
   function openWorksheetKey(key, opts) {
     if (!(opts && opts.passive)) setPage("practice");
     setCustom(null);
@@ -21509,7 +21613,7 @@ function App() {
       { label: "Move, open and dismiss in the palette", keys: "\u2191 \u2193 \u21B5 esc" },
       { label: "Activate a focused sidebar row", keys: "Enter / Space" }
     ];
-    return /* @__PURE__ */ React.createElement("div", { className: "pal-scrim kbd-scrim", onClick: () => setShortcutsOpen(false) }, /* @__PURE__ */ React.createElement("div", { className: "kbd-modal", role: "dialog", "aria-modal": "true", "aria-label": "Keyboard shortcuts", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("div", { className: "kbd-title" }, "Keyboard shortcuts"), /* @__PURE__ */ React.createElement("div", { className: "kbd-sub" }, "Display options are under the cog in the top-right corner."), rows.map((r) => /* @__PURE__ */ React.createElement("div", { className: "kbd-row", key: r.label }, /* @__PURE__ */ React.createElement("span", { className: "kbd-label" }, r.label), /* @__PURE__ */ React.createElement("span", { className: "kbd-keys" }, r.keys))), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary kbd-done", onClick: () => setShortcutsOpen(false) }, "Done")));
+    return /* @__PURE__ */ React.createElement("div", { className: "pal-scrim kbd-scrim", onClick: () => setShortcutsOpen(false) }, /* @__PURE__ */ React.createElement("div", { className: "kbd-modal", role: "dialog", "aria-modal": "true", "aria-label": "Keyboard shortcuts", onClick: (e) => e.stopPropagation(), onKeyDown: (e) => keepTabIn(e, e.currentTarget) }, /* @__PURE__ */ React.createElement("div", { className: "kbd-title" }, "Keyboard shortcuts"), /* @__PURE__ */ React.createElement("div", { className: "kbd-sub" }, "Display options are in the View menu above the tree and under Settings."), rows.map((r) => /* @__PURE__ */ React.createElement("div", { className: "kbd-row", key: r.label }, /* @__PURE__ */ React.createElement("span", { className: "kbd-label" }, r.label), /* @__PURE__ */ React.createElement("span", { className: "kbd-keys" }, r.keys))), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary kbd-done", onClick: () => setShortcutsOpen(false) }, "Done")));
   }
   function renderProgressPage() {
     const rows = LIB.map((l) => {
