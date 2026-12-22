@@ -369,6 +369,18 @@ Feedback paragraph of /about (`build/server.mjs`). The form shows only on pages 
 server serves (`canSendFeedback`). A migration that touches the rate limits adds to
 the rules in force and assigns the whole object.
 
+## Games shared from Who's on my head?
+
+The game at https://www.tstephen.com/whos-on-my-head/ (repo Vrier/vrier.github.io,
+another origin) posts a finished game to `/api/whos/games` (S125:
+`server/pb_hooks/whos_games.pb.js`) when the player has switched on Share my games
+there, which is off by default. The hook keeps numbers and fixed words only, in the
+`whos_games` collection, which the admin dashboard alone reads.
+`node tools/whos-games/export.mjs` writes them to a file with the names filled in.
+The page offers the switch only while `GET /api/whos/games` says games are being
+taken. Something new kept goes in the hook, in the page's Shared games section and in
+the export.
+
 ## Sentences with more than one reading
 
 A derivation with several targets, all wanted, has readings to find (S113). The

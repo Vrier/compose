@@ -237,6 +237,10 @@ time, the address of the page, the browser, the account if there is one, and
 the network address the request came from. It is used to find faults and abuse.
 There are no analytics and no advertising. The app loads its fonts and
 everything else from this server.</p>
+<p>The same server keeps the games that players of
+<a href="https://www.tstephen.com/whos-on-my-head/">Who's on my head?</a>
+choose to share. They have nothing to do with COMPOSE or its accounts, and that
+page says what is kept.</p>
 <h2 id="feedback">Feedback</h2>
 <p>Anyone can <a href="/feedback/">send feedback</a>: a problem, an idea or a
 question, with no account. The form is also under <b>Help</b> in the app, and

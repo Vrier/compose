@@ -725,10 +725,38 @@ async function main() {
   contains('/feedback opens the form in the app', r.text, '/?feedback=1');
   r = await req('GET', '/api/settings', { token: TS });
   const limits = ((r.json && r.json.rateLimits && r.json.rateLimits.rules) || []).map((x) => x.label + ' ' + x.maxRequests + '/' + x.duration);
-  expect('the limits in force before are kept, and one is added', ['*:auth 8/60', 'POST /api/compose/register 5/60', 'POST /api/compose/register-student 5/60', 'POST /api/compose/redeem 10/60', 'POST /api/dace/register 5/60', 'POST /api/compose/feedback 10/60'].every((x) => limits.includes(x)) && limits.length === 6 && r.json.rateLimits.enabled, limits.join(', '));
+  expect('the limits in force before are kept, and the new ones are added', ['*:auth 8/60', 'POST /api/compose/register 5/60', 'POST /api/compose/register-student 5/60', 'POST /api/compose/redeem 10/60', 'POST /api/dace/register 5/60', 'POST /api/compose/feedback 10/60', 'POST /api/whos/games 10/60'].every((x) => limits.includes(x)) && limits.length === 7 && r.json.rateLimits.enabled, limits.join(', '));
   const sent = [];
   for (let i = 0; i < 12; i++) sent.push((await fb({ message: 'again ' + i })).status);
   expect('a flood of messages is stopped (429)', sent.includes(429), sent.join(' '));
+
+  // ---- Who's on my head? (S125): games people choose to share, from another origin
+  const whos = (over = {}, game = {}, token) => req('POST', '/api/whos/games', { token, body: { gid: 'abcdefabcdef01', mode: 'play', result: 'you', data: '2026-12', ...over,
+    game: { card: 12, mine: 340, truth: -1, first: 'you', temp: 2, only: 'all', repeats: false, log: [['ask', 0, 'y'], ['guess', 340, 'n']], yours: [['ask', 3, 's'], ['guess', 12, 'y']], ...game } } });
+  r = await req('GET', '/api/whos/games');
+  expect('the page is told that games are being taken, and nothing else', r.status === 200 && r.text.trim() === '{"taking":true}', r.text.slice(0, 160));
+  r = await whos({ note: 'Thomas' }, { name: 'Thomas', browser: 'x' }, TA);
+  expect('a game is taken', r.status === 200 && r.json.ok === true, r.text.slice(0, 160));
+  r = await whos({ result: 'it' });
+  expect('the same game finished again replaces it', r.status === 200, r.text.slice(0, 160));
+  r = await whos({ gid: 'abcdefabcdef02', mode: 'help', result: 'told' }, { mine: -1, truth: 77, first: 'unknown', yours: [] });
+  expect('and a real game played with its help', r.status === 200, r.text.slice(0, 160));
+  const bad = [];
+  for (const [o, g] of [[{ result: 'told' }], [{ gid: 'Thomas' }], [{}, { log: [['ask', 0, 'a name']] }], [{}, { log: [['ask', 'text', 'y']] }], [{}, { log: Array(61).fill(['ask', 1, 'y']) }], [{}, { only: 'anything' }]]) bad.push((await whos({ gid: 'abcdefabcdef03', ...o }, g)).status);
+  expect('anything that is not a game is refused', bad.every((x) => x === 400), bad.join(' '));
+  r = await req('GET', '/api/collections/whos_games/records?sort=created', { token: TS });
+  const games = (r.json && r.json.items) || [];
+  expect('the administrator reads the games', games.length === 2 && games[0].result === 'it' && games[1].game.truth === 77, r.text.slice(0, 400));
+  expect('only the numbers and fixed words are kept', games[0] && Object.keys(games[0].game).sort().join() === 'card,first,log,mine,only,repeats,temp,truth,yours' && !JSON.stringify(games).includes('Thomas') && !JSON.stringify(games).includes(AID), JSON.stringify(games[0]));
+  for (const t of [undefined, TA]) {
+    r = await req('GET', '/api/collections/whos_games/records', { token: t });
+    expect('nobody else lists the games', r.status === 403, r.status);
+  }
+  r = await fetch(B + '/api/whos/games', { method: 'OPTIONS', headers: { Origin: 'https://www.tstephen.com', 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'content-type' } });
+  expect('the page may send from its own address', ['*', 'https://www.tstephen.com'].includes(r.headers.get('access-control-allow-origin')), r.status + ' ' + r.headers.get('access-control-allow-origin'));
+  const flood = [];
+  for (let i = 0; i < 12; i++) flood.push((await whos({ gid: 'floodfloodflood' + i })).status);
+  expect('a flood of games is stopped (429)', flood.includes(429), flood.join(' '));
 
   // ---- S124: how much one account can store, and saves made over each other
   const mk = async (island, token = TSTU, user = STUID) => (await req('POST', '/api/collections/progress/records', { token, body: { user, island, data: { a: 1 } } })).status;
