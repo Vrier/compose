@@ -50,7 +50,7 @@ for (let n = 1, pages = 1; n <= pages; n++) {
   pages = r.totalPages;
   for (const { gid, mode, result, data, game: g, created } of r.items) {
     if (data !== current) other.add(data);
-    lines.push(JSON.stringify({ gid, created, mode, result, data, programs_player: player(mode === 'play' ? g.mine : g.truth), other_player: player(g.card), first: g.first, temp: g.temp, only: g.only, repeats: g.repeats, program_asked: asked(g.log), person_asked: asked(g.yours) }));
+    lines.push(JSON.stringify({ gid, created, mode, result, data, programs_player: player(mode === 'play' ? g.mine : g.truth), other_player: player(g.card), first: g.first, temp: g.temp, only: g.only, repeats: g.repeats, opened_prediction: g.hint ?? null, program_asked: asked(g.log), person_asked: asked(g.yours) }));
   }
 }
 fs.writeFileSync(out, lines.length ? lines.join('\n') + '\n' : '');

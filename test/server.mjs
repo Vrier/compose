@@ -741,13 +741,18 @@ async function main() {
   expect('the same game finished again replaces it', r.status === 200, r.text.slice(0, 160));
   r = await whos({ gid: 'abcdefabcdef02', mode: 'help', result: 'told' }, { mine: -1, truth: 77, first: 'unknown', yours: [] });
   expect('and a real game played with its help', r.status === 200, r.text.slice(0, 160));
+  await whos({ gid: 'abcdefabcdef04' }, { hint: true });
+  await whos({ gid: 'abcdefabcdef05' }, { hint: 'a name' });
+  r = await req('GET', '/api/collections/whos_games/records?sort=gid', { token: TS });
+  expect('whether the prediction was opened is kept, as yes, no or not said', ((r.json && r.json.items) || []).map((x) => x.game.hint).join() === ',,true,', r.text.slice(0, 300));
+  for (const x of ((r.json && r.json.items) || []).slice(2)) await req('DELETE', '/api/collections/whos_games/records/' + x.id, { token: TS });
   const bad = [];
   for (const [o, g] of [[{ result: 'told' }], [{ gid: 'Thomas' }], [{}, { log: [['ask', 0, 'a name']] }], [{}, { log: [['ask', 'text', 'y']] }], [{}, { log: Array(61).fill(['ask', 1, 'y']) }], [{}, { only: 'anything' }]]) bad.push((await whos({ gid: 'abcdefabcdef03', ...o }, g)).status);
   expect('anything that is not a game is refused', bad.every((x) => x === 400), bad.join(' '));
   r = await req('GET', '/api/collections/whos_games/records?sort=created', { token: TS });
   const games = (r.json && r.json.items) || [];
   expect('the administrator reads the games', games.length === 2 && games[0].result === 'it' && games[1].game.truth === 77, r.text.slice(0, 400));
-  expect('only the numbers and fixed words are kept', games[0] && Object.keys(games[0].game).sort().join() === 'card,first,log,mine,only,repeats,temp,truth,yours' && !JSON.stringify(games).includes('Thomas') && !JSON.stringify(games).includes(AID), JSON.stringify(games[0]));
+  expect('only the numbers and fixed words are kept', games[0] && Object.keys(games[0].game).sort().join() === 'card,first,hint,log,mine,only,repeats,temp,truth,yours' && !JSON.stringify(games).includes('Thomas') && !JSON.stringify(games).includes(AID), JSON.stringify(games[0]));
   for (const t of [undefined, TA]) {
     r = await req('GET', '/api/collections/whos_games/records', { token: t });
     expect('nobody else lists the games', r.status === 403, r.status);

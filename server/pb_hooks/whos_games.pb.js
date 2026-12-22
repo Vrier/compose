@@ -53,7 +53,7 @@ routerAdd('POST', '/api/whos/games', (e) => {
   r.set('mode', body.mode);
   r.set('result', body.result);
   r.set('data', body.data);
-  r.set('game', { card: g.card, mine: g.mine, truth: g.truth, first: g.first, temp: g.temp, only: g.only, repeats: g.repeats === true, log: log, yours: yours });
+  r.set('game', { card: g.card, mine: g.mine, truth: g.truth, first: g.first, temp: g.temp, only: g.only, repeats: g.repeats === true, hint: typeof g.hint === 'boolean' ? g.hint : null, log: log, yours: yours });
   $app.save(r);
   return e.json(200, { ok: true });
 }, $apis.bodyLimit(16 * 1024));

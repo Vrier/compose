@@ -16,7 +16,9 @@
      data     the version of the page's list of players and questions, which
               the numbers in `game` refer to
      game     { card, mine, truth, first, temp, only, repeats, log, yours }:
-              players by number, and the questions as [kind, number, answer]
+              players by number, and the questions as [kind, number, answer].
+              Since S127 also `hint`: whether the player opened Who it thinks
+              you are during the game (null in help mode and in older games)
 
    The rate limit is ADDED to the rules in force (see 1751700010_feedback.js).
    =========================================================================== */
