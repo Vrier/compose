@@ -163,7 +163,7 @@ function composeValidateBundleStruct(obj, byteSize) {
 }
 
 /* ---- Sign-in page (spec: centred 392px card, λ mark, two flows) ---------- */
-function SigninPage({ initialMode, onBack, onAuthed }) {
+function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
   const [mode, setMode] = useState(initialMode === 'register' ? 'register' : 'login');
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
@@ -199,9 +199,9 @@ function SigninPage({ initialMode, onBack, onAuthed }) {
 
   const tierRows = [
     { mark: '✓', cls: 'good', title: 'No account — everything works',
-      body: 'Derive, use the rules and notes, enter unlock codes, work through any worksheet. Nothing is saved server-side; progress and unlocks stay in this browser.' },
+      body: 'Derive, use the rules and notes, enter library codes, work through any worksheet. Nothing is saved server-side; progress and unlocks stay in this browser.' },
     { mark: '＋', cls: 'accent', title: 'Practice account',
-      body: 'Unlocks and progress are kept and follow you to any device you sign in on.' },
+      body: 'Opens the classes your instructor gives you a code for. Unlocks and progress are kept and follow you to any device you sign in on.' },
     { mark: '⌗', cls: 'accent', title: 'Instructor account — needs an invite code',
       body: 'Author worksheets, host versions, share links, QR codes and exports, and use the instructor tools (auto-resolve composition rules, reveal targets, rule overrides).' },
   ];
@@ -222,6 +222,7 @@ function SigninPage({ initialMode, onBack, onAuthed }) {
             <button type="button" role="tab" aria-selected={mode === 'login'} className={'si-tab' + (mode === 'login' ? ' on' : '')} onClick={() => { setMode('login'); setErr(null); }}>Log in</button>
             <button type="button" role="tab" aria-selected={mode === 'register'} className={'si-tab' + (mode === 'register' ? ' on' : '')} onClick={() => { setMode('register'); setErr(null); }}>Register</button>
           </div>
+          {classCode && <div className="si-class" role="status">Your class code <b className="mono">{classCode}</b> is kept. The class opens once {mode === 'register' ? 'your account is made' : 'you are logged in'}.</div>}
           <form onSubmit={submit}>
             <label className="si-label">Email
               <input className="si-input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@university.edu" required autoFocus />
@@ -229,7 +230,8 @@ function SigninPage({ initialMode, onBack, onAuthed }) {
             <label className="si-label">Password{mode === 'register' ? <span className="si-hint-inline"> — at least 10 characters</span> : null}
               <input className="si-input" type="password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="••••••••••" required minLength={mode === 'register' ? 10 : undefined} />
             </label>
-            {mode === 'register' && !showCode && (
+            {/* S118: not beside a class code, which a student would take it for */}
+            {mode === 'register' && !showCode && !classCode && (
               <button type="button" className="si-code-link" onClick={() => setShowCode(true)}>I have an invite code</button>
             )}
             {mode === 'register' && showCode && (
@@ -244,7 +246,7 @@ function SigninPage({ initialMode, onBack, onAuthed }) {
             </button>
           </form>
           {mode === 'register' && (
-            <div className="si-note">The server sends no email at all — no verification, no reset — so remember your password; only the administrator can reset it. Invite codes come from <a href="mailto:tmurrays@tcd.ie">tmurrays@tcd.ie</a>.</div>
+            <div className="si-note">The server sends no email at all — no verification, no reset — so remember your password; only the administrator can reset it.{classCode ? null : <> Invite codes come from <a href="mailto:tmurrays@tcd.ie">tmurrays@tcd.ie</a>.</>}</div>
           )}
         </div>
         <div className="si-tiers">
@@ -730,10 +732,10 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
    the instructor Assign & share page. Prototype metrics: 392px dialog,
    assign columns 1 1 420px / 1 1 400px (right sunken).
    =========================================================================== */
-function UnlockDialog({ token, initialCode, onClose, onSignin, onUnlocked, onCurated }) {
+function UnlockDialog({ token, initialCode, initialError, auto, onClose, onSignin, onRedeem, onCurated }) {
   const [code, setCode] = useState(initialCode || '');
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState(null); // { kind: 'ok' | 'err', msg }
+  const [result, setResult] = useState(initialError ? { kind: 'err', msg: initialError } : null); // { kind: 'ok' | 'err', msg }
   const [needSignin, setNeedSignin] = useState(false);
   const inputRef = useRef(null);
   useEffect(() => {
@@ -741,8 +743,10 @@ function UnlockDialog({ token, initialCode, onClose, onSignin, onUnlocked, onCur
     if (inputRef.current) inputRef.current.focus();
     return () => { try { if (opener && opener.focus) opener.focus(); } catch (e) {} };
   }, []);
+  // S118: a code that came with a link needs no second press
+  useEffect(() => { if (auto && initialCode) submit(); }, []);
   async function submit(ev) {
-    ev.preventDefault();
+    if (ev) ev.preventDefault();
     const c = code.trim().toUpperCase();
     if (!c || busy) return;
     // S43: curated library codes resolve client-side FIRST (they shadow
@@ -758,15 +762,9 @@ function UnlockDialog({ token, initialCode, onClose, onSignin, onUnlocked, onCur
     if (!token) { setNeedSignin(true); return; }
     setBusy(true); setResult(null);
     try {
-      const r = await fetch('/api/compose/redeem', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: token },
-        body: JSON.stringify({ code: c }),
-      });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.error || j.message || 'That code did not work — check it with your instructor.');
-      const title = (j.version && j.version.title) || 'the worksheet set';
-      setResult({ kind: 'ok', msg: (j.enrolled ? 'Unlocked — “' : 'Already unlocked — “') + title + '” is in My classes in the sidebar.' });
-      onUnlocked(j.version || null);
+      const got = await onRedeem(c, token);
+      if (got.opened) return;   // the class is on the stage, and the dialog closed
+      setResult({ kind: 'ok', msg: '“' + got.title + '” is in My classes. It has no worksheets yet.' });
     } catch (e) { setResult({ kind: 'err', msg: e.message || String(e) }); }
     setBusy(false);
   }
@@ -783,11 +781,12 @@ function UnlockDialog({ token, initialCode, onClose, onSignin, onUnlocked, onCur
             onChange={(e) => { setCode(e.target.value); if (result) setResult(null); if (needSignin) setNeedSignin(false); }}
             placeholder="e.g. Q7TPKX" aria-label="Unlock code" autoComplete="off" spellCheck="false" />
           {result && <div className={'ul-msg ' + result.kind} role={result.kind === 'err' ? 'alert' : 'status'}>{result.msg}</div>}
-          {needSignin && !result && <div className="ul-msg err" role="alert">No library set matches that code. If it's a class code from your instructor, sign in first and the unlock sticks to your account; if it's a library code, check the spelling.</div>}
+          {needSignin && !result && <div className="ul-msg" role="alert">This is no library code. If your instructor gave it to you for a class, create an account or log in, and the class opens. Otherwise check the spelling.</div>}
           {result && result.kind === 'ok'
             ? <button type="button" className="btn btn-primary ul-submit" onClick={onClose}>Done</button>
             : needSignin
-              ? <button type="button" className="btn btn-primary ul-submit" onClick={onSignin}>Sign in to unlock</button>
+              ? <><button type="button" className="btn btn-primary ul-submit" onClick={() => onSignin('register', code.trim().toUpperCase())}>Create an account</button>
+                <button type="button" className="btn-ghost ul-submit ul-login" onClick={() => onSignin('login', code.trim().toUpperCase())}>Log in</button></>
               : <button type="submit" className="btn btn-primary ul-submit" disabled={busy || !code.trim()}>{busy ? '…' : 'Unlock'}</button>}
           <div className="ul-foot"><span className="ul-foot-glyph" aria-hidden="true">⌗</span><span>{token
             ? 'Unlocks are kept on your account and follow you to any device you sign in on.'
@@ -1086,6 +1085,7 @@ function App() {
     return BUILTIN.find(b => b.key === saved) ? saved : first;
   });
   const [sel, setSel] = useState(() => load('lc2-sel', { gi: 0, pi: 0 }));
+  const initialSavedSel = useRef(sel);
   const [progress, setProgress] = useState(() => load('lc2-progress', {}));
   const [work, setWork] = useState(() => load('lc2-work', {}));
   const [modal, setModal] = useState(null); // 'files' | 'editor' | 'rules' | null
@@ -1463,13 +1463,63 @@ function App() {
   const classesFor = useRef(null);
   // slug → true (island write-back armed) | [keys] (import scheduled, not yet applied)
   const classIslandsIn = useRef({});
-  const refreshClasses = useCallback(() => {
-    if (!canSync) return;
-    fetch('/api/compose/my-classes', { headers: { Authorization: auth.token } })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => { if (j && Array.isArray(j.classes)) setClasses(j.classes); })
-      .catch(() => {}); // offline: keep whatever we have
-  }, [canSync, auth && auth.token]);
+  // S118: signing in with a class code asks twice, before the code is redeemed
+  // and after, and an answer overtaken by a later one is dropped.
+  const classesAsk = useRef({ n: 0, got: 0 });
+  const loadClasses = useCallback(async (token) => {
+    const n = ++classesAsk.current.n;
+    try {
+      const r = await fetch('/api/compose/my-classes', { headers: { Authorization: token } });
+      const j = r.ok ? await r.json() : null;
+      if (!j || !Array.isArray(j.classes)) return null;
+      if (n > classesAsk.current.got) { classesAsk.current.got = n; setClasses(j.classes); }
+      return j.classes;
+    } catch (e) { return null; } // offline: keep whatever we have
+  }, []);
+  const refreshClasses = useCallback(() => { if (canSync) loadClasses(auth.token); }, [canSync, auth && auth.token]);
+  // S118: the class code a student arrived with, kept while they register or log
+  // in, and over a reload of this tab
+  const [classCode, setClassCodeState] = useState(() => { try { return (isFullBuild && sessionStorage.getItem('lc2-class-code')) || ''; } catch (e) { return ''; } });
+  const setClassCode = useCallback((c) => {
+    setClassCodeState(c || '');
+    try { if (c) sessionStorage.setItem('lc2-class-code', c); else sessionStorage.removeItem('lc2-class-code'); } catch (e) {}
+  }, []);
+  const [unlockError, setUnlockError] = useState('');
+  const [unlockAuto, setUnlockAuto] = useState(false);
+  const [unlockSays, setUnlockSays] = useState('');
+  // Redeem a class code and open the first worksheet of the class, as a library
+  // code opens its own. Throws the server's reason when the code is refused.
+  async function redeemClass(code, token) {
+    const r = await fetch('/api/compose/redeem', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: token },
+      body: JSON.stringify({ code }),
+    }).catch(() => { throw new Error('The server could not be reached. Check your connection and press Unlock again.'); });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(r.status === 404 ? 'No class has the code ' + code + '. Check it with your instructor.' : j.error || j.message || 'That code did not work. Check it with your instructor.');
+    setClassCode('');
+    const v = j.version || {}, title = v.title || 'the class';
+    const mine = ((await loadClasses(token)) || []).find((c) => c.slug === v.slug);
+    const list = (mine && mine.bundle && (mine.bundle.worksheets || mine.bundle.exercises)) || [];
+    const first = list.find((w) => w && w.key);
+    setNavSection('library'); if (v.slug) setOpenColl('class:' + v.slug);
+    if (!first) return { title, opened: false };
+    closeUnlock(); setDrawer(null); setMtab('derive');
+    setPendingOpen({ key: 'class:' + v.slug + ':' + first.key, force: true });
+    setUnlockSays('Unlocked ' + title + '. Its first worksheet is open.');
+    return { title, opened: true };
+  }
+  function closeUnlock() { setUnlockOpen(false); setUnlockPrefill(''); setUnlockError(''); setUnlockAuto(false); }
+  function openUnlockWith(code, opts) {
+    setUnlockPrefill(code); setUnlockError((opts && opts.error) || ''); setUnlockAuto(!!(opts && opts.auto)); setUnlockOpen(true);
+  }
+  function signedIn(a) {
+    setAuth(a); setPage('practice'); setNavSection('account'); setMtab('menu');
+    if (!classCode) return;
+    redeemClass(classCode, a.token).then((got) => {
+      // a class with no worksheets yet: the dialog says so (redeeming twice is harmless)
+      if (!got.opened) openUnlockWith(classCode, { auto: true });
+    }).catch((e) => { setClassCode(''); openUnlockWith(classCode, { error: e.message || String(e) }); });
+  }
   useEffect(() => {
     if (!canSync || !authId) { setClasses(null); classesFor.current = null; classIslandsIn.current = {}; return; }
     if (classesFor.current === authId) return;
@@ -1509,7 +1559,7 @@ function App() {
   // modal until S37; the wrapper had no CSS left, so it rendered as a bare
   // in-flow card — the "odd popup".)
   function openScratchpad() {
-    setModal(null); setSheet(null); setUnlockOpen(false); setPage('scratch');
+    setModal(null); setSheet(null); closeUnlock(); setPage('scratch');
   }
   // user-loaded files compiled into library entries
   const userLib = React.useMemo(() => userFiles.map((f) => {
@@ -1939,7 +1989,7 @@ function App() {
   // app (until S44 this navigated to the set's static page).
   function applyCuratedEntry(entry) {
     addUnlocked(entry.key);
-    setUnlockOpen(false);
+    closeUnlock();
     openCuratedEntry(entry);
   }
   const unlockedEntries = React.useMemo(
@@ -1960,6 +2010,17 @@ function App() {
     }
     // eslint-disable-next-line
   }, [unlockedEntries]);
+  // S118: and the last-open worksheet of a class, which arrives with the
+  // classes: only while the page still shows what it fell back to, and never
+  // ahead of a class code that is about to open its own.
+  useEffect(() => {
+    const saved = initialSavedFile.current;
+    if (typeof saved !== 'string' || saved.indexOf('class:') !== 0 || classCode || pendingOpen) return;
+    if (!LIB.some((l) => l.key === saved)) return;
+    initialSavedFile.current = null;
+    if (page === 'practice' && !custom && fileKey === (BUILTIN[0] ? BUILTIN[0].key : null)) { openWorksheetKey(saved, { keepSel: true }); setSel(initialSavedSel.current); }
+    // eslint-disable-next-line
+  }, [LIB]);
   // A queued open fires as soon as its worksheet lands in LIB. Forced opens
   // (codes, ?ws, sidebar clicks) always switch to practice; the passive
   // reload-restore only applies while the user is still on the stage.
@@ -1986,8 +2047,12 @@ function App() {
     try { const u = new URL(window.location.href); u.searchParams.delete('code'); window.history.replaceState({}, '', u.pathname + (u.search || '') + u.hash); } catch (e) {}
     const entry = composeCuratedByCode(m[1]);
     if (entry) { applyCuratedEntry(entry); return; }
-    setUnlockPrefill(m[1].toUpperCase());
-    setUnlockOpen(true);
+    openUnlockWith(m[1].toUpperCase(), { auto: true });
+    // eslint-disable-next-line
+  }, []);
+  // S118: a reload in the middle of signing in: the code is still to be used
+  useEffect(() => {
+    if (classCode && !urlCodeSeenRef.current) openUnlockWith(classCode, { auto: true });
     // eslint-disable-next-line
   }, []);
   // S43/S44: ?ws=<key> — open a specific worksheet. Embedded sets open at
@@ -2179,7 +2244,7 @@ function App() {
         // README order: context menu → palette → unlock modal → shortcuts.
         if (ctxMenu) { e.preventDefault(); setCtxMenu(null); return; }
         if (palette) { e.preventDefault(); closePalette(); return; }
-        if (unlockOpen) { e.preventDefault(); setUnlockOpen(false); return; }
+        if (unlockOpen) { e.preventDefault(); setClassCode(''); closeUnlock(); return; }
         if (shortcutsOpen) { e.preventDefault(); setShortcutsOpen(false); return; }
         // S37: the remaining desktop modals (worksheet-file picker, export
         // assignment, notes editor) dismiss on Esc like the newer dialogs —
@@ -3611,9 +3676,9 @@ function App() {
     if (isMobile && page === 'instructors') return renderMbInstructors();
     if (isMobile && page === 'account') return renderMbAccount();
     if (page === 'signin' || ((page === 'dash' || page === 'assign') && tier !== 'instructor')) {
-      return <SigninPage key={signinMode} initialMode={signinMode}
-        onBack={() => setPage('practice')}
-        onAuthed={(a) => { setAuth(a); setPage('practice'); setNavSection('account'); setMtab('menu'); }} />;
+      return <SigninPage key={signinMode} initialMode={signinMode} classCode={classCode}
+        onBack={() => { setClassCode(''); setPage('practice'); }}
+        onAuthed={signedIn} />;
     }
     if (page === 'dash') {
       return <VersionsPage token={auth.token}
@@ -3654,13 +3719,13 @@ function App() {
   const MB_ONLY_PAGES = ['library', 'help', 'instructors', 'account'];
   React.useEffect(() => { if (!isMobile && MB_ONLY_PAGES.indexOf(page) !== -1) setPage('practice'); }, [isMobile, page]);
   function mbGoTab(id) {
-    setModal(null); setSheet(null); setUnlockOpen(false);
+    setModal(null); setSheet(null); closeUnlock();
     setPage('practice'); setMtab(id);
   }
   React.useEffect(() => { if (page === 'practice') setMbBackTo(MB_TO_MENU); }, [page]);
   // S100: leave a phone list page for a tab (a worksheet or exercise chosen)
   function mbLeave(tab) { setSheet(null); setMbQuery(''); setMbBackTo(MB_TO_MENU); setPage('practice'); setMtab(tab); }
-  function mbPush(pg, back) { setSheet(null); setUnlockOpen(false); setMbBackTo(back || MB_TO_MENU); setPage(pg); }
+  function mbPush(pg, back) { setSheet(null); closeUnlock(); setMbBackTo(back || MB_TO_MENU); setPage(pg); }
   function mbBack() {
     const b = mbBackTo || MB_TO_MENU;
     if (b.page) { setMbBackTo(b.parent || MB_TO_MENU); setPage(b.page); return; }
@@ -4338,12 +4403,13 @@ function App() {
       {!isMobile && renderShortcuts()}
       {unlockOpen && (
         <UnlockDialog token={isFullBuild && tier !== 'anon' && auth ? auth.token : null}
-          initialCode={unlockPrefill}
-          onClose={() => { setUnlockOpen(false); setUnlockPrefill(''); }}
-          onSignin={() => { setUnlockOpen(false); setSigninMode('login'); setPage('signin'); }}
-          onCurated={(entry) => applyCuratedEntry(entry)}
-          onUnlocked={(v) => { refreshClasses(); setNavSection('library'); if (v && v.slug) setOpenColl('class:' + v.slug); }} />
+          initialCode={unlockPrefill} initialError={unlockError} auto={unlockAuto}
+          onClose={() => { setClassCode(''); closeUnlock(); }}
+          onSignin={(mode, c) => { setClassCode(c); closeUnlock(); setSigninMode(mode); setPage('signin'); }}
+          onRedeem={redeemClass}
+          onCurated={(entry) => { setClassCode(''); applyCuratedEntry(entry); }} />
       )}
+      <div className="sr-only" role="status">{unlockSays}</div>
 
       {shareVersion && tier === 'instructor' && auth && (
         <VersionShareModal v={shareVersion} token={auth.token} onClose={() => setShareVersion(null)}

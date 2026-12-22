@@ -104,7 +104,10 @@ sent), invite-gated instructor registration; instructors manage versions on
 the in-app My versions + Assign & share pages and hand out per-version
 six-char **unlock codes** (`/api/compose/redeem` → enrollment; progress
 syncs per account); curated codes are checked client-side BEFORE the server
-redeem (curated shadows instructor codes). Role is a server-pinned privilege
+redeem (curated shadows instructor codes). A class code entered while
+signed out is kept through registering or logging in (S118: `classCode`,
+`signedIn`, `redeemClass` in app.jsx; sessionStorage `lc2-class-code`), then
+redeemed, and the first worksheet of the class opens. Role is a server-pinned privilege
 flag (S47: users_guard.pb.js re-asserts `role` from the stored record on every
 users update unless the caller is a superuser — no student self-promotion) and
 version HOSTING is instructor-only (versions.createRule requires

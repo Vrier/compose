@@ -2009,6 +2009,8 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .si-hint { display: block; font-size: 11px; color: var(--faint-text); margin-top: 5px; line-height: 1.45; }
 .si-err { background: var(--bad-soft); color: var(--bad); border-radius: 9px; padding: 9px 12px; margin: 10px 0; font-size: 13px; line-height: 1.45; }
 .si-submit { width: 100%; min-height: 36px; margin-top: 4px; border-radius: 9px !important; font-size: 13.5px !important; }
+.si-class { margin-bottom: 14px; padding: 9px 11px; border-radius: 9px; background: var(--accent-soft); color: var(--ink); font-size: 13px; line-height: 1.45; }
+.ul-login { margin-top: 8px; justify-content: center; }
 .si-note { margin-top: 12px; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
 .si-note a { color: var(--accent-ink); }
 .si-tiers { margin-top: 14px; border: var(--bw) solid var(--line); border-radius: 12px; background: var(--panel-2); overflow: hidden; }
@@ -2317,7 +2319,7 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 }
 .ul-input:focus { border-color: var(--accent); }
 .ul-input::placeholder { color: var(--faint-text); letter-spacing: normal; }
-.ul-msg { font-size: 12px; line-height: 1.45; margin-top: 8px; }
+.ul-msg { font-size: 12px; line-height: 1.45; margin-top: 8px; color: var(--ink-soft); }
 .ul-msg.err { color: var(--bad); }
 .ul-msg.ok { color: var(--good); }
 .ul-submit { width: 100%; min-height: 35px; margin-top: 12px; border-radius: 9px !important; font-size: 13px !important; }

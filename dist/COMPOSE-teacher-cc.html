@@ -2023,6 +2023,8 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .si-hint { display: block; font-size: 11px; color: var(--faint-text); margin-top: 5px; line-height: 1.45; }
 .si-err { background: var(--bad-soft); color: var(--bad); border-radius: 9px; padding: 9px 12px; margin: 10px 0; font-size: 13px; line-height: 1.45; }
 .si-submit { width: 100%; min-height: 36px; margin-top: 4px; border-radius: 9px !important; font-size: 13.5px !important; }
+.si-class { margin-bottom: 14px; padding: 9px 11px; border-radius: 9px; background: var(--accent-soft); color: var(--ink); font-size: 13px; line-height: 1.45; }
+.ul-login { margin-top: 8px; justify-content: center; }
 .si-note { margin-top: 12px; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
 .si-note a { color: var(--accent-ink); }
 .si-tiers { margin-top: 14px; border: var(--bw) solid var(--line); border-radius: 12px; background: var(--panel-2); overflow: hidden; }
@@ -2331,7 +2333,7 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 }
 .ul-input:focus { border-color: var(--accent); }
 .ul-input::placeholder { color: var(--faint-text); letter-spacing: normal; }
-.ul-msg { font-size: 12px; line-height: 1.45; margin-top: 8px; }
+.ul-msg { font-size: 12px; line-height: 1.45; margin-top: 8px; color: var(--ink-soft); }
 .ul-msg.err { color: var(--bad); }
 .ul-msg.ok { color: var(--good); }
 .ul-submit { width: 100%; min-height: 35px; margin-top: 12px; border-radius: 9px !important; font-size: 13px !important; }
@@ -17744,7 +17746,7 @@ function composeValidateBundleStruct(obj, byteSize) {
   });
   return errs;
 }
-function SigninPage({ initialMode, onBack, onAuthed }) {
+function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
   const [mode, setMode] = useState(initialMode === "register" ? "register" : "login");
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
@@ -17786,13 +17788,13 @@ function SigninPage({ initialMode, onBack, onAuthed }) {
       mark: "\u2713",
       cls: "good",
       title: "No account \u2014 everything works",
-      body: "Derive, use the rules and notes, enter unlock codes, work through any worksheet. Nothing is saved server-side; progress and unlocks stay in this browser."
+      body: "Derive, use the rules and notes, enter library codes, work through any worksheet. Nothing is saved server-side; progress and unlocks stay in this browser."
     },
     {
       mark: "\uFF0B",
       cls: "accent",
       title: "Practice account",
-      body: "Unlocks and progress are kept and follow you to any device you sign in on."
+      body: "Opens the classes your instructor gives you a code for. Unlocks and progress are kept and follow you to any device you sign in on."
     },
     {
       mark: "\u2317",
@@ -17807,7 +17809,7 @@ function SigninPage({ initialMode, onBack, onAuthed }) {
   } }, "Log in"), /* @__PURE__ */ React.createElement("button", { type: "button", role: "tab", "aria-selected": mode === "register", className: "si-tab" + (mode === "register" ? " on" : ""), onClick: () => {
     setMode("register");
     setErr(null);
-  } }, "Register")), /* @__PURE__ */ React.createElement("form", { onSubmit: submit }, /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Email", /* @__PURE__ */ React.createElement("input", { className: "si-input", type: "email", value: email, onChange: (e) => setEmail(e.target.value), placeholder: "you@university.edu", required: true, autoFocus: true })), /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Password", mode === "register" ? /* @__PURE__ */ React.createElement("span", { className: "si-hint-inline" }, " \u2014 at least 10 characters") : null, /* @__PURE__ */ React.createElement("input", { className: "si-input", type: "password", value: pw, onChange: (e) => setPw(e.target.value), placeholder: "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022", required: true, minLength: mode === "register" ? 10 : void 0 })), mode === "register" && !showCode && /* @__PURE__ */ React.createElement("button", { type: "button", className: "si-code-link", onClick: () => setShowCode(true) }, "I have an invite code"), mode === "register" && showCode && /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Instructor invite code ", /* @__PURE__ */ React.createElement("span", { className: "si-hint-inline" }, "\u2014 optional"), /* @__PURE__ */ React.createElement("input", { className: "si-input si-code-input mono", value: code, onChange: (e) => setCode(e.target.value), placeholder: "leave blank for a practice account" }), /* @__PURE__ */ React.createElement("span", { className: "si-hint" }, "With a code you get authoring, hosting, sharing and the instructor tools. Without one you get an account that keeps your unlocks and progress.")), err && /* @__PURE__ */ React.createElement("div", { className: "si-err", role: "alert" }, err), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary si-submit", disabled: busy }, busy ? "\u2026" : mode === "login" ? "Log in" : wantInvite ? "Create instructor account" : "Create practice account")), mode === "register" && /* @__PURE__ */ React.createElement("div", { className: "si-note" }, "The server sends no email at all \u2014 no verification, no reset \u2014 so remember your password; only the administrator can reset it. Invite codes come from ", /* @__PURE__ */ React.createElement("a", { href: "mailto:tmurrays@tcd.ie" }, "tmurrays@tcd.ie"), ".")), /* @__PURE__ */ React.createElement("div", { className: "si-tiers" }, /* @__PURE__ */ React.createElement("div", { className: "si-tiers-kicker" }, "What an account changes"), tierRows.map((t) => /* @__PURE__ */ React.createElement("div", { className: "si-tier", key: t.title }, /* @__PURE__ */ React.createElement("span", { className: "si-tier-mark " + t.cls, "aria-hidden": "true" }, t.mark), /* @__PURE__ */ React.createElement("div", { className: "si-tier-main" }, /* @__PURE__ */ React.createElement("div", { className: "si-tier-title" }, t.title), /* @__PURE__ */ React.createElement("div", { className: "si-tier-body" }, t.body)))))));
+  } }, "Register")), classCode && /* @__PURE__ */ React.createElement("div", { className: "si-class", role: "status" }, "Your class code ", /* @__PURE__ */ React.createElement("b", { className: "mono" }, classCode), " is kept. The class opens once ", mode === "register" ? "your account is made" : "you are logged in", "."), /* @__PURE__ */ React.createElement("form", { onSubmit: submit }, /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Email", /* @__PURE__ */ React.createElement("input", { className: "si-input", type: "email", value: email, onChange: (e) => setEmail(e.target.value), placeholder: "you@university.edu", required: true, autoFocus: true })), /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Password", mode === "register" ? /* @__PURE__ */ React.createElement("span", { className: "si-hint-inline" }, " \u2014 at least 10 characters") : null, /* @__PURE__ */ React.createElement("input", { className: "si-input", type: "password", value: pw, onChange: (e) => setPw(e.target.value), placeholder: "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022", required: true, minLength: mode === "register" ? 10 : void 0 })), mode === "register" && !showCode && !classCode && /* @__PURE__ */ React.createElement("button", { type: "button", className: "si-code-link", onClick: () => setShowCode(true) }, "I have an invite code"), mode === "register" && showCode && /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Instructor invite code ", /* @__PURE__ */ React.createElement("span", { className: "si-hint-inline" }, "\u2014 optional"), /* @__PURE__ */ React.createElement("input", { className: "si-input si-code-input mono", value: code, onChange: (e) => setCode(e.target.value), placeholder: "leave blank for a practice account" }), /* @__PURE__ */ React.createElement("span", { className: "si-hint" }, "With a code you get authoring, hosting, sharing and the instructor tools. Without one you get an account that keeps your unlocks and progress.")), err && /* @__PURE__ */ React.createElement("div", { className: "si-err", role: "alert" }, err), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary si-submit", disabled: busy }, busy ? "\u2026" : mode === "login" ? "Log in" : wantInvite ? "Create instructor account" : "Create practice account")), mode === "register" && /* @__PURE__ */ React.createElement("div", { className: "si-note" }, "The server sends no email at all \u2014 no verification, no reset \u2014 so remember your password; only the administrator can reset it.", classCode ? null : /* @__PURE__ */ React.createElement(React.Fragment, null, " Invite codes come from ", /* @__PURE__ */ React.createElement("a", { href: "mailto:tmurrays@tcd.ie" }, "tmurrays@tcd.ie"), "."))), /* @__PURE__ */ React.createElement("div", { className: "si-tiers" }, /* @__PURE__ */ React.createElement("div", { className: "si-tiers-kicker" }, "What an account changes"), tierRows.map((t) => /* @__PURE__ */ React.createElement("div", { className: "si-tier", key: t.title }, /* @__PURE__ */ React.createElement("span", { className: "si-tier-mark " + t.cls, "aria-hidden": "true" }, t.mark), /* @__PURE__ */ React.createElement("div", { className: "si-tier-main" }, /* @__PURE__ */ React.createElement("div", { className: "si-tier-title" }, t.title), /* @__PURE__ */ React.createElement("div", { className: "si-tier-body" }, t.body)))))));
 }
 function VersionShareModal({ v, onClose, token, onCode }) {
   const url = window.location.origin + "/v/" + v.slug;
@@ -18181,10 +18183,10 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
     }
   ), /* @__PURE__ */ React.createElement("div", { className: "vd-foot" }, "The standalone dashboard at ", /* @__PURE__ */ React.createElement("a", { href: "/dash/" }, "/dash"), " keeps working \u2014 notes editing lives there for now.")));
 }
-function UnlockDialog({ token, initialCode, onClose, onSignin, onUnlocked, onCurated }) {
+function UnlockDialog({ token, initialCode, initialError, auto, onClose, onSignin, onRedeem, onCurated }) {
   const [code, setCode] = useState(initialCode || "");
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState(null);
+  const [result, setResult] = useState(initialError ? { kind: "err", msg: initialError } : null);
   const [needSignin, setNeedSignin] = useState(false);
   const inputRef = useRef(null);
   useEffect(() => {
@@ -18197,8 +18199,11 @@ function UnlockDialog({ token, initialCode, onClose, onSignin, onUnlocked, onCur
       }
     };
   }, []);
+  useEffect(() => {
+    if (auto && initialCode) submit();
+  }, []);
   async function submit(ev) {
-    ev.preventDefault();
+    if (ev) ev.preventDefault();
     const c = code.trim().toUpperCase();
     if (!c || busy) return;
     const entry = composeCuratedByCode(c);
@@ -18214,16 +18219,9 @@ function UnlockDialog({ token, initialCode, onClose, onSignin, onUnlocked, onCur
     setBusy(true);
     setResult(null);
     try {
-      const r = await fetch("/api/compose/redeem", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: token },
-        body: JSON.stringify({ code: c })
-      });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.error || j.message || "That code did not work \u2014 check it with your instructor.");
-      const title = j.version && j.version.title || "the worksheet set";
-      setResult({ kind: "ok", msg: (j.enrolled ? "Unlocked \u2014 \u201C" : "Already unlocked \u2014 \u201C") + title + "\u201D is in My classes in the sidebar." });
-      onUnlocked(j.version || null);
+      const got = await onRedeem(c, token);
+      if (got.opened) return;
+      setResult({ kind: "ok", msg: "\u201C" + got.title + "\u201D is in My classes. It has no worksheets yet." });
     } catch (e) {
       setResult({ kind: "err", msg: e.message || String(e) });
     }
@@ -18245,7 +18243,7 @@ function UnlockDialog({ token, initialCode, onClose, onSignin, onUnlocked, onCur
       autoComplete: "off",
       spellCheck: "false"
     }
-  ), result && /* @__PURE__ */ React.createElement("div", { className: "ul-msg " + result.kind, role: result.kind === "err" ? "alert" : "status" }, result.msg), needSignin && !result && /* @__PURE__ */ React.createElement("div", { className: "ul-msg err", role: "alert" }, "No library set matches that code. If it's a class code from your instructor, sign in first and the unlock sticks to your account; if it's a library code, check the spelling."), result && result.kind === "ok" ? /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary ul-submit", onClick: onClose }, "Done") : needSignin ? /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary ul-submit", onClick: onSignin }, "Sign in to unlock") : /* @__PURE__ */ React.createElement("button", { type: "submit", className: "btn btn-primary ul-submit", disabled: busy || !code.trim() }, busy ? "\u2026" : "Unlock"), /* @__PURE__ */ React.createElement("div", { className: "ul-foot" }, /* @__PURE__ */ React.createElement("span", { className: "ul-foot-glyph", "aria-hidden": "true" }, "\u2317"), /* @__PURE__ */ React.createElement("span", null, token ? "Unlocks are kept on your account and follow you to any device you sign in on." : "Library unlocks are kept in this browser; sign in and they follow you to any device.")))));
+  ), result && /* @__PURE__ */ React.createElement("div", { className: "ul-msg " + result.kind, role: result.kind === "err" ? "alert" : "status" }, result.msg), needSignin && !result && /* @__PURE__ */ React.createElement("div", { className: "ul-msg", role: "alert" }, "This is no library code. If your instructor gave it to you for a class, create an account or log in, and the class opens. Otherwise check the spelling."), result && result.kind === "ok" ? /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary ul-submit", onClick: onClose }, "Done") : needSignin ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary ul-submit", onClick: () => onSignin("register", code.trim().toUpperCase()) }, "Create an account"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost ul-submit ul-login", onClick: () => onSignin("login", code.trim().toUpperCase()) }, "Log in")) : /* @__PURE__ */ React.createElement("button", { type: "submit", className: "btn btn-primary ul-submit", disabled: busy || !code.trim() }, busy ? "\u2026" : "Unlock"), /* @__PURE__ */ React.createElement("div", { className: "ul-foot" }, /* @__PURE__ */ React.createElement("span", { className: "ul-foot-glyph", "aria-hidden": "true" }, "\u2317"), /* @__PURE__ */ React.createElement("span", null, token ? "Unlocks are kept on your account and follow you to any device you sign in on." : "Library unlocks are kept in this browser; sign in and they follow you to any device.")))));
 }
 function AssignPage({ token, initialVersionId, catalogue, onBack, onAuthGone }) {
   const [versions, setVersions] = useState(null);
@@ -18442,6 +18440,7 @@ function App() {
     return BUILTIN.find((b) => b.key === saved) ? saved : first;
   });
   const [sel, setSel] = useState(() => load("lc2-sel", { gi: 0, pi: 0 }));
+  const initialSavedSel = useRef(sel);
   const [progress, setProgress] = useState(() => load("lc2-progress", {}));
   const [work, setWork] = useState(() => load("lc2-work", {}));
   const [modal, setModal] = useState(null);
@@ -18825,13 +18824,93 @@ function App() {
   const [assignFor, setAssignFor] = useState(null);
   const classesFor = useRef(null);
   const classIslandsIn = useRef({});
+  const classesAsk = useRef({ n: 0, got: 0 });
+  const loadClasses = useCallback(async (token) => {
+    const n = ++classesAsk.current.n;
+    try {
+      const r = await fetch("/api/compose/my-classes", { headers: { Authorization: token } });
+      const j = r.ok ? await r.json() : null;
+      if (!j || !Array.isArray(j.classes)) return null;
+      if (n > classesAsk.current.got) {
+        classesAsk.current.got = n;
+        setClasses(j.classes);
+      }
+      return j.classes;
+    } catch (e) {
+      return null;
+    }
+  }, []);
   const refreshClasses = useCallback(() => {
-    if (!canSync) return;
-    fetch("/api/compose/my-classes", { headers: { Authorization: auth.token } }).then((r) => r.ok ? r.json() : null).then((j) => {
-      if (j && Array.isArray(j.classes)) setClasses(j.classes);
-    }).catch(() => {
-    });
+    if (canSync) loadClasses(auth.token);
   }, [canSync, auth && auth.token]);
+  const [classCode, setClassCodeState] = useState(() => {
+    try {
+      return isFullBuild && sessionStorage.getItem("lc2-class-code") || "";
+    } catch (e) {
+      return "";
+    }
+  });
+  const setClassCode = useCallback((c) => {
+    setClassCodeState(c || "");
+    try {
+      if (c) sessionStorage.setItem("lc2-class-code", c);
+      else sessionStorage.removeItem("lc2-class-code");
+    } catch (e) {
+    }
+  }, []);
+  const [unlockError, setUnlockError] = useState("");
+  const [unlockAuto, setUnlockAuto] = useState(false);
+  const [unlockSays, setUnlockSays] = useState("");
+  async function redeemClass(code, token) {
+    const r = await fetch("/api/compose/redeem", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: token },
+      body: JSON.stringify({ code })
+    }).catch(() => {
+      throw new Error("The server could not be reached. Check your connection and press Unlock again.");
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(r.status === 404 ? "No class has the code " + code + ". Check it with your instructor." : j.error || j.message || "That code did not work. Check it with your instructor.");
+    setClassCode("");
+    const v = j.version || {}, title = v.title || "the class";
+    const mine = (await loadClasses(token) || []).find((c) => c.slug === v.slug);
+    const list = mine && mine.bundle && (mine.bundle.worksheets || mine.bundle.exercises) || [];
+    const first = list.find((w) => w && w.key);
+    setNavSection("library");
+    if (v.slug) setOpenColl("class:" + v.slug);
+    if (!first) return { title, opened: false };
+    closeUnlock();
+    setDrawer(null);
+    setMtab("derive");
+    setPendingOpen({ key: "class:" + v.slug + ":" + first.key, force: true });
+    setUnlockSays("Unlocked " + title + ". Its first worksheet is open.");
+    return { title, opened: true };
+  }
+  function closeUnlock() {
+    setUnlockOpen(false);
+    setUnlockPrefill("");
+    setUnlockError("");
+    setUnlockAuto(false);
+  }
+  function openUnlockWith(code, opts) {
+    setUnlockPrefill(code);
+    setUnlockError(opts && opts.error || "");
+    setUnlockAuto(!!(opts && opts.auto));
+    setUnlockOpen(true);
+  }
+  function signedIn(a) {
+    setAuth(a);
+    setPage("practice");
+    setNavSection("account");
+    setMtab("menu");
+    if (!classCode) return;
+    redeemClass(classCode, a.token).then((got) => {
+      if (!got.opened) openUnlockWith(classCode, { auto: true });
+    }).catch((e) => {
+      setClassCode("");
+      openUnlockWith(classCode, { error: e.message || String(e) });
+    });
+  }
   useEffect(() => {
     if (!canSync || !authId) {
       setClasses(null);
@@ -18878,7 +18957,7 @@ function App() {
   function openScratchpad() {
     setModal(null);
     setSheet(null);
-    setUnlockOpen(false);
+    closeUnlock();
     setPage("scratch");
   }
   const userLib = React.useMemo(() => userFiles.map((f) => {
@@ -19332,7 +19411,7 @@ function App() {
   }
   function applyCuratedEntry(entry) {
     addUnlocked(entry.key);
-    setUnlockOpen(false);
+    closeUnlock();
     openCuratedEntry(entry);
   }
   const unlockedEntries = React.useMemo(
@@ -19351,6 +19430,16 @@ function App() {
       setPendingOpen({ key: saved, force: false, keepSel: true });
     }
   }, [unlockedEntries]);
+  useEffect(() => {
+    const saved = initialSavedFile.current;
+    if (typeof saved !== "string" || saved.indexOf("class:") !== 0 || classCode || pendingOpen) return;
+    if (!LIB.some((l) => l.key === saved)) return;
+    initialSavedFile.current = null;
+    if (page === "practice" && !custom && fileKey === (BUILTIN[0] ? BUILTIN[0].key : null)) {
+      openWorksheetKey(saved, { keepSel: true });
+      setSel(initialSavedSel.current);
+    }
+  }, [LIB]);
   useEffect(() => {
     if (!pendingOpen) return;
     if (!LIB.some((l) => l.key === pendingOpen.key)) return;
@@ -19374,8 +19463,10 @@ function App() {
       applyCuratedEntry(entry);
       return;
     }
-    setUnlockPrefill(m[1].toUpperCase());
-    setUnlockOpen(true);
+    openUnlockWith(m[1].toUpperCase(), { auto: true });
+  }, []);
+  useEffect(() => {
+    if (classCode && !urlCodeSeenRef.current) openUnlockWith(classCode, { auto: true });
   }, []);
   useEffect(() => {
     if (urlCodeSeenRef.current) return;
@@ -19578,7 +19669,8 @@ function App() {
         }
         if (unlockOpen) {
           e.preventDefault();
-          setUnlockOpen(false);
+          setClassCode("");
+          closeUnlock();
           return;
         }
         if (shortcutsOpen) {
@@ -20857,13 +20949,12 @@ function App() {
         {
           key: signinMode,
           initialMode: signinMode,
-          onBack: () => setPage("practice"),
-          onAuthed: (a) => {
-            setAuth(a);
+          classCode,
+          onBack: () => {
+            setClassCode("");
             setPage("practice");
-            setNavSection("account");
-            setMtab("menu");
-          }
+          },
+          onAuthed: signedIn
         }
       );
     }
@@ -20934,7 +21025,7 @@ function App() {
   function mbGoTab(id) {
     setModal(null);
     setSheet(null);
-    setUnlockOpen(false);
+    closeUnlock();
     setPage("practice");
     setMtab(id);
   }
@@ -20950,7 +21041,7 @@ function App() {
   }
   function mbPush(pg, back) {
     setSheet(null);
-    setUnlockOpen(false);
+    closeUnlock();
     setMbBackTo(back || MB_TO_MENU);
     setPage(pg);
   }
@@ -21573,23 +21664,26 @@ function App() {
       {
         token: isFullBuild && tier !== "anon" && auth ? auth.token : null,
         initialCode: unlockPrefill,
+        initialError: unlockError,
+        auto: unlockAuto,
         onClose: () => {
-          setUnlockOpen(false);
-          setUnlockPrefill("");
+          setClassCode("");
+          closeUnlock();
         },
-        onSignin: () => {
-          setUnlockOpen(false);
-          setSigninMode("login");
+        onSignin: (mode, c) => {
+          setClassCode(c);
+          closeUnlock();
+          setSigninMode(mode);
           setPage("signin");
         },
-        onCurated: (entry) => applyCuratedEntry(entry),
-        onUnlocked: (v) => {
-          refreshClasses();
-          setNavSection("library");
-          if (v && v.slug) setOpenColl("class:" + v.slug);
+        onRedeem: redeemClass,
+        onCurated: (entry) => {
+          setClassCode("");
+          applyCuratedEntry(entry);
         }
       }
     ),
+    /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status" }, unlockSays),
     shareVersion && tier === "instructor" && auth && /* @__PURE__ */ React.createElement(
       VersionShareModal,
       {
