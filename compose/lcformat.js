@@ -856,6 +856,9 @@
     return top.length ? top[0].map : null;
   }
 
+  // the type a shift gives a node of type t
+  const shiftOutput = (op, t) => (op.computeOutput ? cleanType(op.computeOutput(t)) : op.matchPred ? 't' : E.parseType(op.output));
+
   /* ---- structures that do not compose (S91) ----------------------------- */
   // Which nodes of a tree some derivation the worksheet allows can give a
   // meaning: every rule `allow` admits, as the views admit them (FA, PM, NN
@@ -878,9 +881,8 @@
     const idxTypes = indexTypes(set, root);
     const CAP = 24;
     const add = (map, t) => { if (t == null) return; const k = E.typeToStr(t); if (!(k in map) && Object.keys(map).length < CAP) map[k] = t; };
-    const shiftOut = (op, t) => (op.computeOutput ? cleanType(op.computeOutput(t)) : op.matchPred ? 't' : E.parseType(op.output));
     const close = (map) => {
-      for (let depth = 0; depth < 2; depth++) for (const t of Object.values(map)) for (const op of shifts) if (typeMatches(t, op)) add(map, shiftOut(op, t));
+      for (let depth = 0; depth < 2; depth++) for (const t of Object.values(map)) for (const op of shifts) if (typeMatches(t, op)) add(map, shiftOutput(op, t));
       if (a.qr) for (const t of Object.values(map)) if (isFun(t) && isFun(t.from) && t.to === 't' && t.from.to === 't') add(map, t.from.from);
       return map;
     };
@@ -922,6 +924,81 @@
     }
     visit(root);
     return out;
+  }
+
+  // S117: where every rule is refused at a node whose daughters have meanings,
+  // what the worksheet allows that lets the node compose after all: the ids of
+  // the nodes under it that a type shift helps, and of the phrases that help
+  // when raised (one of type ⟨⟨σ,t⟩,t⟩ leaves a trace of type σ). `undo` has the
+  // nodes whose own type shift is in the way, where nothing else helps. All are
+  // empty where the worksheet allows neither. `at` reads the student's
+  // derivation: `typeOf(node)` is the type a node has, `raises(node)` says
+  // whether a phrase can raise, and `before(node)` is the type a shifted node
+  // had before its shifts. The daughters are tried first and the nodes under them only if
+  // no daughter helps; everything beside the way up stays as it is. Types only,
+  // as in compositionReach.
+  function waysOn(set, root, node, at, allow) {
+    const a = allow || {}, none = { shift: [], raise: [], undo: [] }, typeOf = at.typeOf;
+    const ops = SHIFTERS.filter((op) => a.shift && a.shift[op.key]);
+    if (!node || (set && set.idiom === 'aps') || (!ops.length && !a.qr)) return none;
+    const on = (k) => a[k] !== false, ph = (t) => ({ term: E.Sym('φ'), type: t });
+    const idxTypes = indexTypes(set, root);
+    const real = (n) => (n.children || []).filter((c) => indexOf(set, c) === null && !isVacuous(set, c));
+    const binder = (n) => {                     // the index a Predicate Abstraction node binds
+      const kids = n.children || [], idx = kids.find((c) => indexOf(set, c) !== null), lam = (n.label || '').match(/^\u03bb(\d+)$/);
+      return idx && real(n).length === 1 ? indexOf(set, idx) : lam && kids.length === 1 ? lam[1] : null;
+    };
+    // the types n can take when its daughters have one of these types each
+    const mother = (n, lists) => {
+      const out = [], b = binder(n);
+      if (b) return on('pa') ? lists[0].map((t) => cleanType({ from: refreshVars(idxTypes[b] || 'e', {}), to: refreshVars(t, {}) })) : [];
+      if (lists.length === 1) return on('nn') ? lists[0] : [];
+      if (lists.length !== 2) return [];
+      for (const l of lists[0]) for (const r of lists[1]) {
+        const L = ph(l), R = ph(r);
+        const put = (x) => { if (x && !out.some((t) => E.typeToStr(t) === E.typeToStr(x.type))) out.push(x.type); };
+        if (on('fa')) { put(tryFA(L, R)); put(tryFA(R, L)); }
+        if (on('pm')) put(tryPM(L, R));
+        if (on('ifa')) put(tryIFA(L, R));
+        if (a.fc) put(tryFC(L, R));
+      }
+      return out;
+    };
+    const step = (ts) => ts.flatMap((t) => ops.filter((op) => typeMatches(t, op)).map((op) => shiftOutput(op, t)));
+    const shifted = (from, n) => { let ts = from, all = []; for (let k = 0; k < n; k++) { ts = step(ts); all = all.concat(ts); } return all; };
+    const last = (p) => p[p.length - 1];
+    // does the node compose when the last node of the path has one of `types`?
+    // `also` lets one other daughter on the way take a shift as well
+    const works = (path, types, also) => {
+      let cur = types;
+      for (let k = path.length - 1; k > 0 && cur.length; k--) {
+        const up = path[k - 1];
+        const lists = real(up).map((c) => { if (c === path[k]) return cur; const t = typeOf(c); return t == null ? [] : also ? [t].concat(step([t])) : [t]; });
+        cur = lists.some((x) => !x.length) ? [] : mother(up, lists);
+      }
+      return cur.length > 0;
+    };
+    const levels = [];
+    for (let level = [[node]]; level.length;) {
+      level = level.flatMap((p) => real(p[p.length - 1]).map((c) => p.concat(c))).filter((p) => typeOf(last(p)) != null);
+      levels.push(level);
+    }
+    for (const level of levels) {
+      const out = { shift: [], raise: [], undo: [] };
+      const trace = (p) => { const t = typeOf(last(p)); return a.qr && at.raises(last(p)) && isFun(t) && isFun(t.from) ? [t.from.from] : []; };
+      const chain = (n) => (p) => shifted([typeOf(last(p))], n);
+      const pick = (list, typesOf, also) => level.filter((p) => { const ts = typesOf(p); return ts.length && works(p, ts, also); }).forEach((p) => list.push(last(p).id));
+      pick(out.shift, chain(1));
+      pick(out.raise, trace);
+      if (!out.shift.length) pick(out.shift, chain(2));
+      if (!out.shift.length && !out.raise.length) { pick(out.shift, chain(1), true); pick(out.raise, trace, true); }
+      if (out.shift.length || out.raise.length) return out;
+    }
+    for (const level of levels) {
+      const undo = level.filter((p) => { const t = at.before && at.before(last(p)); return t != null && works(p, [t].concat(shifted([t], 2))); });
+      if (undo.length) return { shift: [], raise: [], undo: undo.map((p) => last(p).id) };
+    }
+    return none;
   }
 
   /* ---- the aps idiom (S86) ---------------------------------------------- */
@@ -1872,7 +1949,7 @@
     candidateRulesFor, slLeaf, slCategory, SL_CAT_NAME, SL_RULES, raisableSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
     // Lambda Calculator files (S91)
     isLC, parseIn, printIn, traceOf, treeIndexOf: indexOf, isVacuous, indexTypes, leafMeaning, candidateFC,
-    readType, typeAlphaEqual, conversionStep, LBD_MESSAGE, compositionReach,
+    readType, typeAlphaEqual, conversionStep, LBD_MESSAGE, compositionReach, waysOn,
     // entries the student writes (S109)
     entryKey, studentEntryOf, readEntry, checkEntry, entryOutline, declaredVariables };
   if (typeof window !== 'undefined') window.LCFormat = LCFORMAT_API;

@@ -911,6 +911,50 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   }, [root, set, allowSig]);
   const failSet = React.useMemo(() => new Set(reachInfo ? reachInfo.failures : []), [reachInfo]);
   const stuckHere = (node) => failSet.has(node.id) && !getMeaning(node) && realChildren(node).length > 0 && realChildren(node).every((c) => getMeaning(c));
+  // S117: every rule at the node is refused, and a type shift or a raising the
+  // worksheet allows would let it compose (LCFormat.waysOn): once the student
+  // has tried each rule there, the dock says so and offers the nodes it can be
+  // done to. `spent` keeps the nodes tried that way, by the types they had, so
+  // the pointer is there again after a look elsewhere. Where the worksheet
+  // allows neither, nothing is said.
+  const [spent, setSpent] = useState({});
+  const lastRefusalRef = useRef('');
+  const wayRef = useRef(null);
+  const wayNode = selected && selected.mode === 'compose' && !chosen && !isIdiom && !LC_ASSESSMENT && !stuckHere(selected.node) ? selected.node : null;
+  const waySig = wayNode ? realChildren(wayNode).map((c) => { const m = getMeaning(c); return m ? E.typeToStr(m.type) : '?'; }).join(' ') : '';
+  const wayTried = !!wayNode && (() => {
+    const rules = rulesFor(wayNode);
+    if (rules.some((r) => r.ok)) return false;
+    return spent[wayNode.id] === waySig || rules.every((r) => rejected[r.key] || (allow.autoNN && r.key === 'nn'));
+  })();
+  const wayOn = React.useMemo(() => {
+    if (!wayTried) return null;
+    const landed = (n) => { const up = window.LCFormat.findParentOf(root, n.id); return !!up && up.children.some((c) => c !== n && isPA(c)); };
+    try {
+      const w = window.LCFormat.waysOn(set, root, wayNode, {
+        typeOf: (n) => { const m = getMeaning(n); return m ? m.type : null; },
+        before: (n) => { const m = getMeaning(n); return m && m.shifted && m.baseMeaning ? m.baseMeaning.type : null; },
+        raises: (n) => isRaisable(n) && !landed(n) && qrSitesFor(n).length > 0,
+      }, allow);
+      const at = (ids) => ids.map((id) => window.LCFormat.findNodeById(root, id)).filter(Boolean);
+      const out = { shift: at(w.shift), raise: at(w.raise), undo: at(w.undo) };
+      if (!out.shift.length && !out.raise.length && !out.undo.length) return null;
+      out.ids = new Set([...w.shift, ...w.raise, ...w.undo]);
+      out.says = out.undo.length ? 'Every rule is refused, but this node can still compose. The type shift below it gives a type no rule accepts here. Undo it, or choose another.'
+        : 'Every rule is refused, but this node can still compose. ' + (out.raise.length && out.shift.length ? 'Raise a phrase below it, which leaves a trace of another type, or shift the type of a node.'
+          : out.raise.length ? 'Raise a phrase below it: the trace it leaves has another type.' : 'Shift the type of a node below it, so that a rule accepts the types.');
+      return out;
+    } catch (e) { return null; }
+  }, [wayTried, wayNode && wayNode.id, waySig, root, allowSig]);
+  useEffect(() => {
+    if (!wayTried || spent[wayNode.id] === waySig) return;
+    setSpent((s) => Object.assign({}, s, { [wayNode.id]: waySig }));
+  }, [wayTried, wayNode && wayNode.id, waySig]);
+  useEffect(() => {
+    if (!wayOn) return;
+    setLive((lastRefusalRef.current + ' ' + wayOn.says).trim());
+    if (wayRef.current) wayRef.current.scrollIntoView({ block: 'nearest' });
+  }, [wayOn]);
   // S97: the solver tries every rule, whatever the worksheet allows. Where the
   // worksheet's rules stop (the X), the worked solution keeps no meaning at
   // that node or above it, so Show answer and the LaTeX copy stop there too.
@@ -1641,7 +1685,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   }
 
   function pickNode(node) {
-    setLive('');
+    setLive(''); lastRefusalRef.current = '';
     const leaf = !node.children || node.children.length === 0;
     const m = getMeaning(node);
     const pa = isPA(node);
@@ -1704,6 +1748,9 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       const nextRej = { ...rejected, [entry.key]: entry.reason };
       setRejected(nextRej);
       setFb(null);
+      // S117 (SC 4.1.3): the reason is on the card, and is said as well
+      lastRefusalRef.current = entry.name + ' does not apply. ' + (typeof entry.reason === 'string' ? entry.reason : '');
+      setLive(lastRefusalRef.current);
       // S86: the book gives some structures no translation. Such a derivation
       // has no target, and it is done once every rule at the node where the
       // translation stops has been tried and refused.
@@ -1716,6 +1763,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       }
       return;
     }
+    setLive('');          // a refusal said before gives way to what this rule brings
     if (isIdiom) {
       // S86: a step that writes the daughters' translations side by side
       // resolves on choosing the rule; a step that puts an index into the
@@ -2099,6 +2147,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             if (inPreview && qrPreview.fresh.has(node.id)) cls.push('qr-new');
             const qrCand = !inPreview && qrSiteIds.indexOf(node.id) !== -1;
             if (qrCand) cls.push('qr-cand');
+            if (wayOn && !qrPick && wayOn.ids.has(node.id)) cls.push('way-at');
             const clickable = !isCollapsed && (mapMode || (!leaf && (avail || m)) || (leaf && (shiftable || altLeaf)));
             const extraY = nodeExtraY[node.id] || 0;
             return (
@@ -2414,6 +2463,21 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             <div role="dialog" aria-labelledby="rule-chooser-label" className="rule-chooser">
               <div className="dock-label" id="rule-chooser-label">Choose a composition rule for ⟨{selected.node.label || '•'}⟩</div>
               {stuckHere(selected.node) && <Feedback kind="bad">This node does not compose: every rule below is refused, and no type shift or raising this worksheet allows changes that.</Feedback>}
+              {wayOn && (() => {
+                const name = (n) => <i>{(spanOf(n, 5) || n.word || n.label || '•').replace(/_/g, ' ')}</i>;
+                const act = (n, k, glyph, word, go) => <button type="button" key={k + n.id} className="btn-ghost focus-act way-act" onClick={go}>{glyph} {word} {name(n)}</button>;
+                const shift = (n) => () => { focusIntoDockRef.current = true; pickNode(n); };
+                return (
+                  <div className="way-on" ref={wayRef}>
+                    <Feedback kind="info">{wayOn.says}</Feedback>
+                    <div className="focus-acts" role="group" aria-label="Ways on">
+                      {wayOn.raise.map((n) => act(n, 'r', '⤒', 'Raise', () => startQRPick(n)))}
+                      {wayOn.shift.map((n) => act(n, 's', '⇅', 'Type-shift', shift(n)))}
+                      {wayOn.undo.map((n) => act(n, 'u', '⇅', 'Change the shift on', shift(n)))}
+                    </div>
+                  </div>
+                );
+              })()}
               <div className="rule-row">
                 {rules.map((entry) => {
                   const rej = rejected[entry.key];

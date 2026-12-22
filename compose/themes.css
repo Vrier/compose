@@ -2812,6 +2812,11 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
 /* the node's own actions, in the dock */
 .focus-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .focus-act { min-height: 44px; font-size: 14px; }
+/* S117: the nodes a type shift or a raising can be done to, where every rule is refused */
+.way-on { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.way-on .feedback { margin: 0; }
+.app:not(.is-mobile) .way-act { min-height: 34px; }
+.tree-wrap .node-box.way-at { outline: 2px dashed var(--accent); outline-offset: 4px; }
 
 /* a short screen: the header's buttons fold into a menu */
 .app.is-mobile .prob-head-row.ph-folded { flex-wrap: nowrap; align-items: flex-start; }

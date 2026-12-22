@@ -280,6 +280,17 @@ solution stops at the X (S97, `shownSolution` in `TreeView`: `solveTree` tries
 every rule whatever the worksheet allows). The C&C chapter 6 worksheets carry
 such groups from the book's own cases: ch6.1-fa group F, ch6.2-quant group E.
 
+## The way on when every rule is refused
+
+Once a student has tried every rule at a node and each is refused, the dock names
+what the worksheet allows that helps there (S117): a phrase to raise, a node to
+shift, or a shift to undo, each with a button (`wayOn` in `TreeView`).
+`LCFormat.waysOn(set, root, node, at, allow)` finds them, on types only, among the
+daughters first and then further down. It names nothing where the worksheet allows
+neither raising nor a shift, and a node that cannot compose keeps the red X.
+`test/no-composition.mjs` part C works every library derivation by the rules and
+these pointers alone, and requires each to be finished.
+
 ## Raising
 
 A phrase raises to any clause above it: `allSNodes` goes by label
