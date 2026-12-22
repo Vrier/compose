@@ -687,6 +687,37 @@ async function main() {
   r = await req('GET', '/api/dace/agreement', { token: TJ2 });
   expect('agreement needs dace_admin', r.status === 403, r.status);
 
+  // DACE — ratings from 1 to 7 and "better on another reading" (migration 1751700013)
+  r = await evt(TJ, JID, J('worry.oe', 'comp_that', '6'));
+  expect('a rating is accepted, and so is a verb key with a sense suffix', r.status === 200, r.text.slice(0, 200));
+  for (const bad of ['0', '8', '4.5', '']) {
+    r = await evt(TJ, JID, J('worry.oe', 'comp_that', bad));
+    expect('rating "' + bad + '" rejected', r.status === 400, r.status);
+  }
+  r = await evt(TJ, JID, { verb: 'worry.', feature: 'comp_that', kind: 'flag' });
+  expect('a bare dot in a verb key is rejected', r.status === 400, r.status);
+  r = await evt(TJ, JID, { verb: 'worry.oe', feature: 'comp_that', kind: 'reading' });
+  expect('reading event', r.status === 200, r.text.slice(0, 160));
+  r = await evt(TJ, JID, { verb: 'worry.oe', feature: 'epi_nec', kind: 'reading' });
+  r = await evt(TJ, JID, { verb: 'worry.oe', feature: 'epi_nec', kind: 'unreading' });
+  expect('unreading event', r.status === 200, r.text.slice(0, 160));
+  r = await evt(TJ, JID, { verb: 'worry.oe', kind: 'reading' });
+  expect('reading event without a feature rejected', r.status === 400, r.status);
+  r = await evt(TJ, JID, { verb: 'worry.oe', feature: 'comp_that', kind: 'reading', response: 'x' });
+  expect('reading event with a response rejected', r.status === 400, r.status);
+  r = await req('GET', `/api/collections/dace_judgements/records?filter=${encodeURIComponent("verb='worry.oe'")}`, { token: TJ });
+  const wd = (r.json && r.json.items && r.json.items[0] && r.json.items[0].data) || {};
+  expect('cache: the rating and the reading mark', wd.r && wd.r.comp_that === '6' && wd.alt && wd.alt.comp_that === true && !('epi_nec' in wd.alt), JSON.stringify(wd).slice(0, 300));
+  // one point apart agrees, two points don't; a rating and an old answer aren't compared
+  r = await evt(TJ, JID, J('worry.oe', 'comp_inf', '2'));
+  r = await evt(TJ, JID, J('worry.oe', 'ecm', '5'));
+  for (const [fk, resp] of [['comp_that', '7'], ['comp_inf', '4'], ['ecm', 'marginal']]) r = await evt(TJ2, J2ID, J('worry.oe', fk, resp));
+  r = await req('GET', '/api/dace/agreement', { token: TJ });
+  const ag7 = r.json || {};
+  expect('agreement on ratings: within one point, never across scales', ag7.cells_multi === 4 && ag7.agree === 2 && ag7.disagree === 2 && ag7.pairs[0].overlap === 4 && ag7.pairs[0].agree === 2, r.text.slice(0, 300));
+  r = await req('GET', '/api/dace/agreement.csv', { token: TJ, raw: true });
+  expect('agreement.csv on ratings', r.text.includes('\nworry.oe,comp_inf,4,2,0\n') && r.text.includes('\nworry.oe,comp_that,7,6,1\n') && !r.text.includes('worry.oe,ecm'), JSON.stringify(r.text.slice(0, 300)));
+
   // an account made a judge in the dashboard gets a code with its first event
   r = await req('GET', `/api/collections/users/records?filter=${encodeURIComponent("email='a@suite.org'")}`, { token: TS });
   const AID = r.json && r.json.items && r.json.items[0] && r.json.items[0].id;

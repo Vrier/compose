@@ -137,6 +137,11 @@ codes J01, J02 … (`users.judge_code`, pinned by users_guard) and a
 self-editable profile (`variety`, `linguist`, `consent_publish`,
 `profile_done`). `GET /api/dace/events.csv` / `judges.csv` export by code
 only, never email. Shared helpers: `pb_hooks/dace_lib.js`.
+Since migration 1751700013 a `response` may be a rating, `1` to `7`, and there
+are two more kinds, `reading` / `unreading` (the sentence is better on another
+reading; cached as `alt`). Agreement counts ratings within one point and never
+compares a rating with a three-point answer. Verb keys may end in a sense
+suffix (`worry.oe`).
 
 Routes: `/` = THE app (demo worksheet + on-demand library, S13/S44);
 `/cc` `/hk` `/aps` `/papers` + 25 chapter pages + `/editor` = tiny REDIRECT STUBS

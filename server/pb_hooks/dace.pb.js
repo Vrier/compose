@@ -32,7 +32,9 @@
      That judge's example sentences and nominals, in the DACE sidecar format.
    GET  /api/dace/agreement                        (dace_admin only)
      Cells with responses from two or more judges (Can't judge excluded):
-     totals, pairwise agreement, and the disagreements
+     totals, pairwise agreement, and the disagreements. Ratings (1–7) agree
+     within one point, other answers if equal; a rating is never compared
+     with an answer from before the 1–7 scale.
      { verb, feature, values: { <email>: <response> } }.
    GET  /api/dace/agreement.csv                    (dace_admin only)
      The same cells as CSV: verb, feature, one column per judge, agree (0/1).
@@ -91,12 +93,12 @@ onRecordCreateRequest((e) => {
   const lib = require(__hooks + '/dace_lib.js');
   const r = e.record;
   const kind = r.getString('kind'), fk = r.getString('feature'), resp = r.getString('response');
-  if (!/^[a-z][a-z0-9_'-]*$/.test(r.getString('verb'))) throw new BadRequestError('bad verb key');
-  if (['judge', 'flag', 'unflag', 'note'].includes(kind) && !/^[a-z][a-z0-9_]*$/.test(fk)) throw new BadRequestError(kind + ' events need a feature');
+  if (!/^[a-z][a-z0-9_'-]*(\.[a-z]+)?$/.test(r.getString('verb'))) throw new BadRequestError('bad verb key');
+  if (['judge', 'flag', 'unflag', 'reading', 'unreading', 'note'].includes(kind) && !/^[a-z][a-z0-9_]*$/.test(fk)) throw new BadRequestError(kind + ' events need a feature');
   if (['sentence', 'nominal'].includes(kind) && fk) throw new BadRequestError(kind + ' events have no feature');
   if (kind === 'judge' && !lib.RESPONSES.concat(['clear']).includes(resp)) throw new BadRequestError('response must be one of ' + lib.RESPONSES.join(', ') + ', clear');
   if (kind === 'judge' && resp !== 'clear' && !r.getString('item')) throw new BadRequestError('judge events need an item');
-  if (['flag', 'unflag'].includes(kind) && resp) throw new BadRequestError(kind + ' events have no response');
+  if (['flag', 'unflag', 'reading', 'unreading'].includes(kind) && resp) throw new BadRequestError(kind + ' events have no response');
   if (r.getBool('repeat') && kind !== 'judge') throw new BadRequestError('only judge events can be repeats');
   r.set('at', new DateTime()); // the server's clock, whatever the client sent
   if (!e.hasSuperuserAuth || !e.hasSuperuserAuth()) {
@@ -233,21 +235,21 @@ routerAdd('GET', '/api/dace/judges/{id}/annotations.json', (e) => {
 routerAdd('GET', '/api/dace/agreement', (e) => {
   if (!e.auth) return e.json(401, { error: 'sign in first' });
   if (!e.auth.getBool('dace_admin')) return e.json(403, { error: 'not a DACE admin' });
-  const { emails, cells } = require(__hooks + '/dace_lib.js').agreementCells($app);
+  const lib = require(__hooks + '/dace_lib.js');
+  const { emails, cells } = lib.agreementCells($app);
   let multi = 0, agree = 0;
   const disagreements = [];
   const pair = {}; // "a||b" → { overlap, agree }
   for (const c of Object.values(cells)) {
-    const es = Object.keys(c.values).sort();
-    if (es.length < 2) continue;
+    const pairs = lib.cellPairs(c.values);
+    if (!pairs.length) continue;
     multi++;
-    const vals = new Set(es.map((x) => c.values[x]));
-    if (vals.size === 1) agree++; else disagreements.push(c);
-    for (let i = 0; i < es.length; i++) for (let k = i + 1; k < es.length; k++) {
-      const pk = es[i] + '||' + es[k];
-      pair[pk] = pair[pk] || { a: es[i], b: es[k], overlap: 0, agree: 0 };
+    if (pairs.every((x) => x[2])) agree++; else disagreements.push(c);
+    for (const [a, b, ok] of pairs) {
+      const pk = a + '||' + b;
+      pair[pk] = pair[pk] || { a, b, overlap: 0, agree: 0 };
       pair[pk].overlap++;
-      if (c.values[es[i]] === c.values[es[k]]) pair[pk].agree++;
+      if (ok) pair[pk].agree++;
     }
   }
   disagreements.sort((x, y) => x.verb < y.verb ? -1 : x.verb > y.verb ? 1 : x.feature < y.feature ? -1 : 1);
@@ -261,12 +263,11 @@ routerAdd('GET', '/api/dace/agreement.csv', (e) => {
   const lib = require(__hooks + '/dace_lib.js');
   const q = lib.csvq;
   const { emails, cells } = lib.agreementCells($app);
-  const rows = Object.values(cells).filter((c) => Object.keys(c.values).length >= 2)
+  const rows = Object.values(cells).filter((c) => lib.cellPairs(c.values).length)
     .sort((x, y) => x.verb < y.verb ? -1 : x.verb > y.verb ? 1 : x.feature < y.feature ? -1 : 1);
   const lines = ['verb,feature,' + emails.map(q).join(',') + ',agree'];
   for (const c of rows) {
-    const vs = Object.values(c.values);
-    lines.push([q(c.verb), q(c.feature), ...emails.map((em) => q(c.values[em] === undefined ? '' : c.values[em])), new Set(vs).size === 1 ? '1' : '0'].join(','));
+    lines.push([q(c.verb), q(c.feature), ...emails.map((em) => q(c.values[em] === undefined ? '' : c.values[em])), lib.cellPairs(c.values).every((x) => x[2]) ? '1' : '0'].join(','));
   }
   e.response.header().set('Cache-Control', 'no-store');
   e.response.header().set('Content-Disposition', 'attachment; filename="dace_agreement.csv"');

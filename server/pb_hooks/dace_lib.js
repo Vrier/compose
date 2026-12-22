@@ -4,8 +4,10 @@
    plain .js file is a passive module, like compose_serve_lib.js).
    =========================================================================== */
 module.exports = {
-  RESPONSES: ['acceptable', 'marginal', 'unacceptable', 'cant_judge'],
-  KINDS: ['judge', 'flag', 'unflag', 'note', 'sentence', 'nominal'],
+  // 1–7 on the rated cards (since migration 1751700013); acceptable / unacceptable on
+  // the Yes / No card; marginal only in answers given before the 1–7 scale
+  RESPONSES: ['1', '2', '3', '4', '5', '6', '7', 'acceptable', 'marginal', 'unacceptable', 'cant_judge'],
+  KINDS: ['judge', 'flag', 'unflag', 'reading', 'unreading', 'note', 'sentence', 'nominal'],
   // the event log's CSV columns (events.csv and the per-judge judgements.csv)
   EVENT_COLUMNS: ['event_id', 'judge', 'verb', 'feature', 'kind', 'response', 'item', 'frame_v', 'sentence', 'gold', 'repeat', 'at'],
 
@@ -64,6 +66,8 @@ module.exports = {
         break;
       case 'flag': d.flags[fk] = true; break;
       case 'unflag': delete d.flags[fk]; break;
+      case 'reading': d.alt = d.alt || {}; d.alt[fk] = true; break; // better on another reading
+      case 'unreading': if (d.alt) delete d.alt[fk]; break;
       case 'note': if (resp) d.notes[fk] = resp; else delete d.notes[fk]; break;
       case 'sentence': if (resp) d.sentence = resp; else delete d.sentence; break;
       case 'nominal': if (resp) d.nominal = resp; else delete d.nominal; break;
@@ -89,6 +93,20 @@ module.exports = {
       for (const ev of page) fn(ev);
       if (page.length < PAGE) break;
     }
+  },
+
+  // Two answers can be compared only if they are on the same scale (both ratings, or
+  // both not). Ratings agree if they are at most one point apart; the rest, if equal.
+  isRating: function (x) { return /^[1-7]$/.test(String(x)); },
+  comparable: function (a, b) { return module.exports.isRating(a) === module.exports.isRating(b); },
+  agrees: function (a, b) { return module.exports.isRating(a) ? Math.abs(Number(a) - Number(b)) <= 1 : a === b; },
+  // one cell's comparable pairs of judges: [[emailA, emailB, agree], …]
+  cellPairs: function (values) {
+    const lib = module.exports, es = Object.keys(values).sort(), out = [];
+    for (let i = 0; i < es.length; i++) for (let k = i + 1; k < es.length; k++) {
+      if (lib.comparable(values[es[i]], values[es[k]])) out.push([es[i], es[k], lib.agrees(values[es[i]], values[es[k]])]);
+    }
+    return out;
   },
 
   // cell (verb|feature) → { verb, feature, values: { <email>: response } } over every
