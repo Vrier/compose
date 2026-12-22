@@ -260,6 +260,9 @@ shift is not done without it. Formulas are compared by `alphaEqual` and
 and compares the grader with a second one written there: run it after any change
 to either.
 
+A step filled in by Show answer is marked `given` (S119: `give` and `hasGiven` in
+readings.js). A derivation that holds one solves nothing and finds no reading.
+
 Assign & share saves a hosted version through `assignedRows` and `assignedBundle`
 (authoring.js): a worksheet already in the version is the version's own copy, and
 the library's worksheet of the same key never stands in for it.

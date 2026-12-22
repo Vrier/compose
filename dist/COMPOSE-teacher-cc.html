@@ -8902,6 +8902,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     return { now: i === -1 ? {} : scopes[i] || {}, found, at: null, upgraded: true,
       lf: i === -1 ? {} : { trees: { single: trees[i] || null }, history: { single: history[i] || [] } } };
   }
+  // S119: a step filled in by Show answer is marked `given`, also under a type
+  // shift put on it later. A derivation that holds one is not the student's own:
+  // it solves nothing and finds no reading. Working the step again takes the
+  // mark away. A word's own meaning is never a step.
+  const give = (solution, isStep) => {
+    const out = {};
+    Object.keys(solution).forEach((id) => { if (solution[id]) out[id] = isStep(id) ? Object.assign({}, solution[id], { given: true }) : solution[id]; });
+    return out;
+  };
+  const hasGiven = (meanings) => Object.keys(meanings || {}).some((id) => { const m = meanings[id]; return OWN.indexOf(id) === -1 && !!m && !!(m.given || (m.baseMeaning && m.baseMeaning.given)); });
   const pack = (now, found, at) => Object.assign({}, now, found.length ? { __found: found } : {}, at !== null && at !== undefined ? { __now: at } : {});
 
   /* ---- the slots ---------------------------------------------------------- */
@@ -8949,7 +8959,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     return { got: count(problem, open(problem, ms, work && work.lf).found), of: total(problem) };
   }
 
-  window.ComposeReadings = { has, byBoth, total, count, tally, open, pack, judge, slots, nameOf, wayOf, keptOf, afterRaise, ROUTES, SCOPE_SHIFTS };
+  window.ComposeReadings = { has, byBoth, total, count, tally, open, pack, judge, slots, nameOf, wayOf, keptOf, afterRaise, give, hasGiven, ROUTES, SCOPE_SHIFTS };
 })();
 
 </script>
@@ -12954,13 +12964,14 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   });
   const writeFb = writing ? entries.fb(writing.k) : null;
   const formulaAt = (k, ast) => pieces && pieceModels && pieceModels[k] ? pieces.formula(k) : /* @__PURE__ */ React.createElement(Notation, { ast });
+  const answerGiven = !shown && Rd.hasGiven(effectiveMeanings);
   const stuckNode = (layout.nodes.find(({ node }) => stuckHere(node)) || {}).node || null;
   const stuckName = stuckNode ? stuckNode.label || spanOf(stuckNode, 4) || "this node" : "";
   useEffect(() => {
     if (!stuckNode) return;
-    setLive("This does not compose: no rule, type shift or raising this worksheet allows gives " + stuckName + " a meaning. The exercise is complete.");
-    onComplete && onComplete();
-  }, [stuckNode && stuckNode.id]);
+    setLive("This does not compose: no rule, type shift or raising this worksheet allows gives " + stuckName + " a meaning." + (answerGiven ? "" : " The exercise is complete."));
+    if (!answerGiven && onComplete) onComplete();
+  }, [stuckNode && stuckNode.id, answerGiven]);
   const rootMeaning = getMeaning(root);
   const goalTypes = React.useMemo(() => window.LCFormat.rootTypes(set, problem, allow), [set, problem, allowed]);
   const rootDone = rootMeaning && (isLCSet || goalTypes.indexOf(E.typeToStr(rootMeaning.type)) !== -1);
@@ -12991,7 +13002,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     }
   }
   const allDone = allNodesDone && rootDone;
-  const way = React.useMemo(() => store && allDone && !shown ? Rd.wayOf(baseTree, slotTree, effectiveMeanings) : null, [store, allDone, shown, baseTree, slotTree]);
+  const way = React.useMemo(() => store && allDone && !shown && !answerGiven ? Rd.wayOf(baseTree, slotTree, effectiveMeanings) : null, [store, allDone, shown, answerGiven, baseTree, slotTree]);
   const verdict = React.useMemo(() => {
     if (!way || !rootMeaning) return null;
     if (store.at !== null) return { kind: "found", t: store.found[store.at].t, unchecked: !!store.found[store.at].unchecked };
@@ -13023,6 +13034,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   }
   useEffect(() => {
     if (!allDone || hasReadings) return;
+    if (answerGiven) {
+      setSingleFb(null);
+      return;
+    }
     if (!hasSingleTarget) {
       onComplete && onComplete();
       return;
@@ -13049,7 +13064,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     } else {
       setSingleFb({ ok: false, msg: "That is a complete derivation, but the result doesn't match the intended meaning. Check which element you applied the type shift to." });
     }
-  }, [allDone]);
+  }, [allDone, answerGiven]);
   useEffect(() => {
     if (!allow.autoNN || shown) return;
     const work = Object.assign({}, effectiveMeanings);
@@ -13093,14 +13108,23 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     setFb(null);
   }
   function revealSolution() {
-    const all = {};
-    for (const id in shownSolution) {
-      if (shownSolution[id]) all[id] = shownSolution[id];
-    }
-    effectiveSetMeanings(all);
+    const steps = new Set(layout.nodes.filter(({ node }) => node.children && node.children.length).map(({ node }) => node.id));
+    effectiveSetMeanings(Rd.give(shownSolution, (id) => steps.has(id)));
     setSelected(null);
     setFb(null);
     setSingleFb(null);
+  }
+  function startAgain() {
+    setSingleFb(null);
+    setShowing(null);
+    if (store && store.found.length && !allFound) {
+      onSetMeanings(Rd.pack({}, store.found, null));
+      if (onLfChange) onLfChange({});
+    } else if (onResetExercise) onResetExercise();
+    else onSetMeanings({});
+    setSelected(null);
+    setFb(null);
+    setFocusId(null);
   }
   function applyQRTree(newTree) {
     const keptMeanings = Rd.afterRaise(root, newTree, effectiveMeanings);
@@ -13621,6 +13645,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     }
     if (shown) return { kind: "info", text: "Looking at a reading you found: " + Rd.nameOf(problem, set, shown.t) + ". " + shownHow + "." };
     if (verdict) return { kind: verdictSays.tone === "good" ? "good" : verdictSays.tone === "bad" ? "bad" : "info", text: verdictSays.title + " " + verdictSays.text };
+    if (allDone && answerGiven) return { kind: "info", text: "This is the worked answer. It does not count as solving the exercise. Start again to work it out." };
     if (allDone && hasSingleTarget && singleFb) {
       if (singleFb.ok && singleFb.targetError) {
         return { kind: "info", text: "Derivation complete, but the target could not be checked. Tell your instructor." };
@@ -13644,6 +13669,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     fb,
     writeFb,
     allDone,
+    answerGiven,
     allNodesDone,
     rootDone,
     rootMeaning,
@@ -13658,18 +13684,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const sentence = problem.gloss || treeGloss(root);
   const allFound = !!store && Rd.count(problem, store.found) === Rd.total(problem);
   return /* @__PURE__ */ React.createElement("div", { ref: stageRef, className: "stage" + (phone ? " phone-stage" : "") + (focusMode ? " focus-mode" : "") + (stuckNode ? " stage-no-compose" : "") }, /* @__PURE__ */ React.createElement("div", { className: "prob-head" }, /* @__PURE__ */ React.createElement("div", { className: "prob-eyebrow" + (mismatchNote ? " eb-mismatch" : "") }, /* @__PURE__ */ React.createElement("span", null, mismatchNote ? "Type mismatch" : "Derivation")), /* @__PURE__ */ React.createElement("div", { className: "prob-head-row" + (focusMode && shortScreen ? " ph-folded" : "") }, /* @__PURE__ */ React.createElement("h2", { className: "prob-title" }, sentence ? /* @__PURE__ */ React.createElement(React.Fragment, null, '"', sentence, '"') : /* @__PURE__ */ React.createElement("span", { className: "q" }, "Compute the meaning")), (() => {
-    const headActions = /* @__PURE__ */ React.createElement(React.Fragment, null, problem.targets && problem.targets.length >= 1 && !LC_ASSESSMENT && (teacherMode || !(hasReadings && problem.targetsShown === "count")) && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost tc-toggle" + (showTC ? " on" : ""), title: showTC ? "Hide target truth conditions" : "Show target truth conditions", onClick: () => setShowTC((v) => !v) }, icoL("eye"), "Truth conditions"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost reset-deriv-btn", title: store && store.found.length ? allFound ? "Reset this derivation and the readings found" : "Reset this derivation. The readings found stay." : "Reset this derivation", onClick: () => {
-      setSingleFb(null);
-      setShowing(null);
-      if (store && store.found.length && !allFound) {
-        onSetMeanings(Rd.pack({}, store.found, null));
-        if (onLfChange) onLfChange({});
-      } else if (onResetExercise) onResetExercise();
-      else onSetMeanings({});
-      setSelected(null);
-      setFb(null);
-      setFocusId(null);
-    } }, icoL("rotate-ccw"), "Reset"), viewSwitches && viewSwitches.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "view-wrap", ref: viewRef }, /* @__PURE__ */ React.createElement(
+    const headActions = /* @__PURE__ */ React.createElement(React.Fragment, null, problem.targets && problem.targets.length >= 1 && !LC_ASSESSMENT && (teacherMode || !(hasReadings && problem.targetsShown === "count")) && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost tc-toggle" + (showTC ? " on" : ""), title: showTC ? "Hide target truth conditions" : "Show target truth conditions", onClick: () => setShowTC((v) => !v) }, icoL("eye"), "Truth conditions"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost reset-deriv-btn", title: store && store.found.length ? allFound ? "Reset this derivation and the readings found" : "Reset this derivation. The readings found stay." : "Reset this derivation", onClick: startAgain }, icoL("rotate-ccw"), "Reset"), viewSwitches && viewSwitches.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "view-wrap", ref: viewRef }, /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -13713,7 +13728,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           } else {
             revealSolution();
             setHintStage(hintStage + 1);
-            setLive("The worked solution is now filled in.");
+            setLive("The worked answer is now filled in. It does not count as solving the exercise.");
           }
         }
       },
@@ -14050,7 +14065,12 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       return acts.length ? /* @__PURE__ */ React.createElement("div", { className: "focus-acts", role: "group", "aria-label": "Actions for " + (focusNode.label || "this node") }, acts) : null;
     })(),
     !stuckNode && !selected && !qrPick && !allDone && !focusMode && /* @__PURE__ */ React.createElement("div", { className: "dock-hint" }, mapMode ? "Tap a node to work on it." : toWriteCount > 0 ? toWriteCount > 1 ? toWriteCount + " words have no entry yet. Select one to write it." : "One word has no entry yet. Select it to write its entry." : availCount > 0 ? "Select a highlighted node to compute its meaning." : "Work bottom-up \u2014 the next node lights up once its children are resolved."),
-    allDone && !hasReadings && !hasSingleTarget && /* @__PURE__ */ React.createElement(Feedback, { kind: "good" }, "Derivation complete \u2014 the root meaning is computed. Pick the next exercise on the left."),
+    answerGiven && (allDone || stuckNode) && !selected && !qrPick && /* @__PURE__ */ React.createElement("div", { className: "reading-says" }, /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, "This is the worked answer. It does not count as solving the exercise."), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary reading-next", onClick: () => {
+      startAgain();
+      setHintStage(0);
+      setLive("The derivation starts again.");
+    } }, "Start again")),
+    allDone && !answerGiven && !hasReadings && !hasSingleTarget && /* @__PURE__ */ React.createElement(Feedback, { kind: "good" }, "Derivation complete \u2014 the root meaning is computed. Pick the next exercise on the left."),
     allDone && hasSingleTarget && singleFb && singleFb.ok && !singleFb.targetError && /* @__PURE__ */ React.createElement(Feedback, { kind: "good" }, "\u2713 Correct derivation \u2014 the meaning matches the target."),
     allDone && hasSingleTarget && singleFb && singleFb.ok && singleFb.targetError && /* @__PURE__ */ React.createElement(Feedback, { kind: "warn" }, "Derivation complete, but the target could not be checked \u2014 tell your instructor."),
     allDone && hasSingleTarget && singleFb && !singleFb.ok && /* @__PURE__ */ React.createElement(Feedback, { kind: "bad" }, singleFb.msg),

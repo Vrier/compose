@@ -129,6 +129,16 @@
     return { now: i === -1 ? {} : scopes[i] || {}, found, at: null, upgraded: true,
       lf: i === -1 ? {} : { trees: { single: trees[i] || null }, history: { single: history[i] || [] } } };
   }
+  // S119: a step filled in by Show answer is marked `given`, also under a type
+  // shift put on it later. A derivation that holds one is not the student's own:
+  // it solves nothing and finds no reading. Working the step again takes the
+  // mark away. A word's own meaning is never a step.
+  const give = (solution, isStep) => {
+    const out = {};
+    Object.keys(solution).forEach((id) => { if (solution[id]) out[id] = isStep(id) ? Object.assign({}, solution[id], { given: true }) : solution[id]; });
+    return out;
+  };
+  const hasGiven = (meanings) => Object.keys(meanings || {}).some((id) => { const m = meanings[id]; return OWN.indexOf(id) === -1 && !!m && !!(m.given || (m.baseMeaning && m.baseMeaning.given)); });
   const pack = (now, found, at) => Object.assign({}, now, found.length ? { __found: found } : {}, at !== null && at !== undefined ? { __now: at } : {});
 
   /* ---- the slots ---------------------------------------------------------- */
@@ -176,5 +186,5 @@
     return { got: count(problem, open(problem, ms, work && work.lf).found), of: total(problem) };
   }
 
-  window.ComposeReadings = { has, byBoth, total, count, tally, open, pack, judge, slots, nameOf, wayOf, keptOf, afterRaise, ROUTES, SCOPE_SHIFTS };
+  window.ComposeReadings = { has, byBoth, total, count, tally, open, pack, judge, slots, nameOf, wayOf, keptOf, afterRaise, give, hasGiven, ROUTES, SCOPE_SHIFTS };
 })();

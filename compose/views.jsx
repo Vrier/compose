@@ -1264,14 +1264,16 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const writeFb = writing ? entries.fb(writing.k) : null;
   const formulaAt = (k, ast) => (pieces && pieceModels && pieceModels[k] ? pieces.formula(k) : <Notation ast={ast} />);
 
+  // S119: steps that Show answer filled in, on the stage now
+  const answerGiven = !shown && Rd.hasGiven(effectiveMeanings);
   const stuckNode = (layout.nodes.find(({ node }) => stuckHere(node)) || {}).node || null;
   const stuckName = stuckNode ? (stuckNode.label || spanOf(stuckNode, 4) || 'this node') : '';
   useEffect(() => {
     if (!stuckNode) return;
-    setLive('This does not compose: no rule, type shift or raising this worksheet allows gives ' + stuckName + ' a meaning. The exercise is complete.');
-    onComplete && onComplete();
+    setLive('This does not compose: no rule, type shift or raising this worksheet allows gives ' + stuckName + ' a meaning.' + (answerGiven ? '' : ' The exercise is complete.'));
+    if (!answerGiven && onComplete) onComplete();
     // eslint-disable-next-line
-  }, [stuckNode && stuckNode.id]);
+  }, [stuckNode && stuckNode.id, answerGiven]);
   const rootMeaning = getMeaning(root);
   // A Lambda Calculator tree is done when its root has a meaning, of any type.
   // Any other tree is done at type t, or at the type its answer has (S115): a
@@ -1320,7 +1322,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
 
   // S113: which reading the derivation on the stage gives. Once it is entered
   // among those found, `store.at` says which it is until it is changed.
-  const way = React.useMemo(() => (store && allDone && !shown ? Rd.wayOf(baseTree, slotTree, effectiveMeanings) : null), [store, allDone, shown, baseTree, slotTree]);
+  const way = React.useMemo(() => (store && allDone && !shown && !answerGiven ? Rd.wayOf(baseTree, slotTree, effectiveMeanings) : null), [store, allDone, shown, answerGiven, baseTree, slotTree]);
   const verdict = React.useMemo(() => {
     if (!way || !rootMeaning) return null;
     if (store.at !== null) return { kind: 'found', t: store.found[store.at].t, unchecked: !!store.found[store.at].unchecked };
@@ -1348,6 +1350,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
 
   useEffect(() => {
     if (!allDone || hasReadings) return;
+    if (answerGiven) { setSingleFb(null); return; }
     if (!hasSingleTarget) { onComplete && onComplete(); return; }
     // Single-target: check derivation matches
     let matched = false;
@@ -1369,7 +1372,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     } else {
       setSingleFb({ ok: false, msg: 'That is a complete derivation, but the result doesn\'t match the intended meaning. Check which element you applied the type shift to.' });
     }
-  }, [allDone]);
+  }, [allDone, answerGiven]);
 
   // auto-propagate non-branching nodes (single real child) when enabled
   useEffect(() => {
@@ -1416,11 +1419,17 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
 
   // Teacher answer key: fill every node with its pre-solved meaning.
   function revealSolution() {
-    const all = {};
-    for (const id in shownSolution) { if (shownSolution[id]) all[id] = shownSolution[id]; }
-    effectiveSetMeanings(all);
+    const steps = new Set(layout.nodes.filter(({ node }) => node.children && node.children.length).map(({ node }) => node.id));
+    effectiveSetMeanings(Rd.give(shownSolution, (id) => steps.has(id)));
     setSelected(null); setFb(null);
     setSingleFb(null);
+  }
+  // The derivation from the beginning; the readings found stay until all are.
+  function startAgain() {
+    setSingleFb(null); setShowing(null);
+    if (store && store.found.length && !allFound) { onSetMeanings(Rd.pack({}, store.found, null)); if (onLfChange) onLfChange({}); }
+    else if (onResetExercise) onResetExercise(); else onSetMeanings({});
+    setSelected(null); setFb(null); setFocusId(null);
   }
 
   // ---- Quantifier Raising: apply / undo, preserving prior compositions ----
@@ -1925,6 +1934,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     }
     if (shown) return { kind: 'info', text: 'Looking at a reading you found: ' + Rd.nameOf(problem, set, shown.t) + '. ' + shownHow + '.' };
     if (verdict) return { kind: verdictSays.tone === 'good' ? 'good' : verdictSays.tone === 'bad' ? 'bad' : 'info', text: verdictSays.title + ' ' + verdictSays.text };
+    if (allDone && answerGiven) return { kind: 'info', text: 'This is the worked answer. It does not count as solving the exercise. Start again to work it out.' };
     if (allDone && hasSingleTarget && singleFb) {
       if (singleFb.ok && singleFb.targetError) {
         return { kind: 'info', text: 'Derivation complete, but the target could not be checked. Tell your instructor.' };
@@ -1941,7 +1951,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         : 'All nodes are resolved, but the root is type ' + ty + ', and the answer is type ' + (window.LCSpeech ? window.LCSpeech.typeToSpeech(goalType) : E.typeToStr(goalType)) + '. ' + rootNext };
     }
     return { kind: '', text: '' };
-  }, [live, fb, writeFb, allDone, allNodesDone, rootDone, rootMeaning, verdict, shown,
+  }, [live, fb, writeFb, allDone, answerGiven, allNodesDone, rootDone, rootMeaning, verdict, shown,
       hasSingleTarget, singleFb, problem]);
 
   const availCount = layout.nodes.filter(({ node }) => isAvailable(node)).length;
@@ -1964,13 +1974,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
               {icoL('eye')}Truth conditions
             </button>
           )}
-          <button className="btn-ghost reset-deriv-btn" title={store && store.found.length ? (allFound ? 'Reset this derivation and the readings found' : 'Reset this derivation. The readings found stay.') : 'Reset this derivation'} onClick={() => {
-            setSingleFb(null); setShowing(null);
-            // the readings found stay until they all are
-            if (store && store.found.length && !allFound) { onSetMeanings(Rd.pack({}, store.found, null)); if (onLfChange) onLfChange({}); }
-            else if (onResetExercise) onResetExercise(); else onSetMeanings({});
-            setSelected(null); setFb(null); setFocusId(null);
-          }}>{icoL('rotate-ccw')}Reset</button>
+          <button className="btn-ghost reset-deriv-btn" title={store && store.found.length ? (allFound ? 'Reset this derivation and the readings found' : 'Reset this derivation. The readings found stay.') : 'Reset this derivation'} onClick={startAgain}>{icoL('rotate-ccw')}Reset</button>
           {viewSwitches && viewSwitches.length > 0 && (
             <span className="view-wrap" ref={viewRef}>
               <button type="button" className={'btn-ghost view-btn' + (viewOpen ? ' on' : '')} aria-haspopup="true" aria-expanded={viewOpen}
@@ -2004,7 +2008,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                   setHintStage(hintStage + 1);
                 } else {
                   revealSolution(); setHintStage(hintStage + 1);
-                  setLive('The worked solution is now filled in.');
+                  setLive('The worked answer is now filled in. It does not count as solving the exercise.');
                 }
               }}>
               {icoL('lightbulb')}{hintStage < hintList.length ? 'Hint (' + (hintStage + 1) + '/' + hintList.length + ')' : hintStage === hintList.length ? 'Show answer' : 'Answer shown'}
@@ -2343,7 +2347,13 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
               : 'Work bottom-up — the next node lights up once its children are resolved.'}
           </div>
         )}
-        {allDone && !hasReadings && !hasSingleTarget && <Feedback kind="good">Derivation complete — the root meaning is computed. Pick the next exercise on the left.</Feedback>}
+        {answerGiven && (allDone || stuckNode) && !selected && !qrPick && (
+          <div className="reading-says">
+            <Feedback kind="info">This is the worked answer. It does not count as solving the exercise.</Feedback>
+            <button type="button" className="btn btn-primary reading-next" onClick={() => { startAgain(); setHintStage(0); setLive('The derivation starts again.'); }}>Start again</button>
+          </div>
+        )}
+        {allDone && !answerGiven && !hasReadings && !hasSingleTarget && <Feedback kind="good">Derivation complete — the root meaning is computed. Pick the next exercise on the left.</Feedback>}
         {allDone && hasSingleTarget && singleFb && singleFb.ok && !singleFb.targetError && <Feedback kind="good">✓ Correct derivation — the meaning matches the target.</Feedback>}
         {allDone && hasSingleTarget && singleFb && singleFb.ok && singleFb.targetError && <Feedback kind="warn">Derivation complete, but the target could not be checked — tell your instructor.</Feedback>}
         {allDone && hasSingleTarget && singleFb && !singleFb.ok && <Feedback kind="bad">{singleFb.msg}</Feedback>}

@@ -196,5 +196,17 @@ ok(items === 18 && readings === 72, 'the library has its readings', items + ' ' 
   ok(diagnostics.filter((x) => /targetsRoutes|targetsShown/.test(x.path || JSON.stringify(x))).length === 2, 'a value that is neither is reported', JSON.stringify(diagnostics).slice(0, 300));
 }
 
+/* ---- a shown answer (S119) --------------------------------------------------- */
+{
+  const m = (x) => ({ term: E.tryParse(x).ast, type: 't', rule: 'FA' }), sol = { leaf: m('f'), vp: m('run'), s: m('run(f)') };
+  const given = R.give(sol, (id) => id !== 'leaf');
+  ok(given.vp.given && given.s.given && !given.leaf.given && !sol.s.given, 'the steps are marked, a word is not, and the solution is left as it was');
+  ok(R.hasGiven(given) && !R.hasGiven(sol) && !R.hasGiven({}) && !R.hasGiven(null), 'a derivation with a shown step is told from the student’s own');
+  ok(R.hasGiven({ ...given, s: sol.s }) && !R.hasGiven({ ...given, s: sol.s, vp: sol.vp }), 'it is the student’s own once every step is worked');
+  ok(R.hasGiven({ vp: { ...sol.vp, shifted: true, baseMeaning: given.vp } }), 'a shift put on a shown step does not make it the student’s');
+  ok(R.hasGiven(JSON.parse(JSON.stringify(given))), 'the mark is saved with the work');
+  ok(!R.hasGiven(R.pack(sol, [{ t: 0, meanings: given }], 0)), 'a reading found before is not looked into');
+}
+
 if (fails.length) { console.error('✗ readings suite: ' + fails.length + ' of ' + n + ' checks failed\n    - ' + fails.slice(0, 40).join('\n    - ')); process.exit(1); }
 console.log('✓ readings suite OK — ' + n + ' checks (' + items + ' library sentences with two readings, derived in both orders; the routes, the slots, the store and the settings)');
