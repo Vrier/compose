@@ -92,6 +92,55 @@ const THUMB = `<template id="__bundler_thumbnail">
   </svg>
 </template>`;
 
+/* ---- Light or dark, and the line shown while the app loads (S133) ---------
+   Both run before the app and in browsers the app cannot run in, so they are
+   written in old JavaScript and depend on nothing.
+
+   lookJS paints the page light or dark before anything is drawn: as chosen in
+   Settings (`lc2-look`: "light" | "dark" | "device"), and otherwise as the
+   device has it, following it when it changes. `lc2-dark` is the switch from
+   before S133: only a stored `true` was somebody's choice. `ns` is an
+   expression for the prefix of the stored names (LC_NS in components.jsx). */
+const APP_NS = "(function(){var a=window.COMPOSE_CONFIG&&window.COMPOSE_CONFIG.assignment;if(a&&a.island)return a.island+':';var b=window.COMPOSE_BUILD&&window.COMPOSE_BUILD.id;return b?'build-'+b+':':'';})()";
+export const lookJS = (ns = APP_NS) => `(function () {
+  var html = document.documentElement, ns = '', device = null;
+  try { ns = ${ns}; } catch (e) {}
+  function kept(k) { try { return JSON.parse(localStorage.getItem(ns + k)); } catch (e) { return null; } }
+  function isDark() {
+    var look = kept('lc2-look');
+    if (look === 'dark' || look === 'light') return look === 'dark';
+    if (!look && kept('lc2-dark') === true) return true;
+    return !!(device && device.matches);
+  }
+  function paint() {
+    var dark = isDark(), meta = document.querySelector('meta[name="theme-color"]');
+    html.setAttribute('data-dark', dark ? 'true' : 'false');
+    if (meta) meta.setAttribute('content', html.getAttribute('data-theme') === 'hc' ? (dark ? '#000000' : '#ffffff') : dark ? '#1c1410' : '#fdfaf4');
+  }
+  try { device = window.matchMedia('(prefers-color-scheme: dark)'); } catch (e) {}
+  if (kept('lc2-hc') === true) html.setAttribute('data-theme', 'hc');
+  paint();
+  if (device && device.addEventListener) device.addEventListener('change', paint);
+  window.composeLook = paint;
+})();`;
+/* the head of a page of text (/about, /help, /files …), which has the app's
+   colours and none of its scripts */
+export const lookHead = '<meta name="theme-color" content="#fdfaf4" />\n<script>\n' + lookJS("'build-hosted-root:'") + '\n</script>';
+
+/* What stands in #root until React draws the app: it comes with the first part
+   of the page, over the scripts. It appears after a moment, so that a quick
+   visit never sees it, and changes when the app does not start. */
+const BOOT = `<div id="root"><div class="boot"><div class="boot-mark" aria-hidden="true">\u03bb</div><p class="boot-says" role="status">Opening COMPOSE\u2026</p></div></div>
+<noscript><p class="boot-none">COMPOSE needs JavaScript. Switch it on for this page and reload.</p></noscript>`;
+const bootJS = `(function () {
+  var says = document.querySelector('.boot-says'), slow;
+  function tell(t) { if (says && says.isConnected !== false) says.textContent = t; }
+  slow = setTimeout(function () { tell('This is taking longer than usual. If nothing changes, check the connection and reload the page.'); }, 20000);
+  window.addEventListener('error', function (e) {
+    if (e && e.message) { clearTimeout(slow); tell('COMPOSE could not start in this browser. Reload the page, or try a newer version of Chrome, Edge, Firefox or Safari.'); }
+  });
+})();`;
+
 /* ---- buildParts --------------------------------------------------------- */
 export function buildParts(srcDir) {
   const css = ['themes.css', 'lingdown.css', 'reading-editor.css']
@@ -180,9 +229,11 @@ export function assemblePage(parts, { title, identityJS, libraryJS = '', extraHe
     '<head>',
     '<meta charset="UTF-8" />',
     '<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />',
+    '<meta name="theme-color" content="#fdfaf4" />',
     '<title>' + title + '</title>',
     headMeta || '',   // S15: description/OG/canonical/icon on hosted pages
     block(identityJS),
+    block(lookJS()),
     extraHeadJS ? block(extraHeadJS) : '',
     fonts,
     '<style>\n' + safe(parts.css) + '\n</style>',
@@ -190,7 +241,8 @@ export function assemblePage(parts, { title, identityJS, libraryJS = '', extraHe
     '</head>',
     '<body>',
     '<div class="app-grain"></div>',
-    '<div id="root"></div>',
+    BOOT,
+    block(bootJS),
     block(parts.reactProd),
     block(parts.reactDomProd),
     block(parts.htmlToImage),

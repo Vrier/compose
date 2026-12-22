@@ -60,31 +60,13 @@
     } catch (e) { /* skip unparseable */ }
   }
 
-  // pre-solve every tree so the UI can offer "reveal", validate answers, and
-  // know each node's target meaning without recomputing on every render.
-  function solveProblem(set, problem) {
-    if (problem.kind !== 'tree') return null;
-    const root = F.parseTree(problem.tree);
-    const solution = F.solveTree(root, set);
-    return { root, solution };
-  }
-
-  function ruleName(abbr) {
-    return { FA: 'Function Application', PM: 'Predicate Modification', NN: 'Non-branching Node',
-      PA: 'Predicate Abstraction', IFA: 'Intensional Function Application',
-      fa: 'Function Application', pm: 'Predicate Modification',
-      nn: 'Non-branching Node', ifa: 'Intensional Function Application' }[abbr] || abbr;
-  }
-
   window.LCData = {
     SETS, LIBRARY, ORDER, CHAPTERS,
     parseTree: F.parseTree,
     solveTree: F.solveTree,
-    solveProblem,
     applicable: F.applicable,
     candidateRules: F.candidateRules,
     inferType: F.inferType,
-    ruleName,
     SHIFTERS: F.SHIFTERS,
     applicableShifts: F.applicableShifts,
     applyShift: F.applyShift,

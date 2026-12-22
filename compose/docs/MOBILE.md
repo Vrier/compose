@@ -7,11 +7,12 @@ when the viewport is narrow — there is no `mobile.html` / `mobile-app.jsx` /
 
 ## How the switch works
 
-`mobile.jsx` exports a `useIsMobile(breakpoint = 760)` hook. `app.jsx` calls it
-and branches its render:
+`mobile.jsx` has the hook `useLayoutMode(760, 1180)`. `app.jsx` calls it and
+branches its render:
 
-- **≤ 760px** (or `localStorage['lc2-force-layout'] === 'mobile'`) → mobile chrome
-- **> 760px** (or `…=== 'desktop'`) → desktop 3-column chrome
+- **under 760px** (or `localStorage['lc2-force-layout'] === 'mobile'`) → the phone's layout
+- **760 to 1180px** → the tablet's
+- **1180px and over** (or `…=== 'desktop'`) → the desktop's three columns
 - empty string / unset → automatic, based on `window.innerWidth`
 
 The override is set by the `Layout` segment of the settings (Automatic,
@@ -176,7 +177,7 @@ The same body has a Tree switch off the phone, **Mouse wheel zooms the tree**
 
 | Concern | File |
 |---|---|
-| `useIsMobile`, `Sheet`, `MobileTabBar`, `setForceLayout` | `mobile.jsx` |
+| `useLayoutMode`, `Sheet`, `MobileTabBar`, `setForceLayout` | `mobile.jsx` |
 | Focus view, map strip, pager, answer tiles (S92–S96) | `mobile.jsx`, state in `views.jsx` `TreeView` |
 | Answer tiles: the piece models (formula and answer), widening, moving, insertion, ⇥, ⌫, typed symbols, spoken names | `tiles.js` |
 | Layout branch, tab wiring, sheets, slim top bar | `app.jsx` |

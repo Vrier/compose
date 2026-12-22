@@ -399,7 +399,6 @@
     return acc;
   }
 
-  let _fresh = 0;
   // preferred alternates when a name collides: x→y→z→u→v→w, then subscripts
   const VAR_ALTERNATES = { x: ['y','z','u','v','w'], y: ['z','u','v','w'], z: ['u','v','w'], e: ['d','s'], P: ['Q','R'], Q: ['R','S'] };
   function freshName(base, avoid) {

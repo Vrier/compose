@@ -289,6 +289,37 @@ const JOURNEYS = [
     } catch (e) { if (process.env.COMPOSE_SHOTS) await s.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'student.png') }); throw e; } finally { await context.close(); }
   }],
 
+  ['light or dark as the device has it', 'desk', async ({ p, base }) => {
+    const dark = () => p.evaluate(() => document.documentElement.getAttribute('data-dark') === 'true');
+    await p.emulateMedia({ colorScheme: 'dark' });
+    await p.goto(base + '/');
+    await seen(p, '.tree-wrap [data-nodeid]');
+    must(await dark(), 'a dark device gets the dark palette');
+    const [file] = await Promise.all([p.waitForEvent('download'), click(p, 'button:has-text("PNG")')]);
+    const corner = await p.evaluate(async (b64) => { const i = new Image(); i.src = 'data:image/png;base64,' + b64; await i.decode(); const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d'); g.drawImage(i, 0, 0); return g.getImageData(0, 0, 1, 1).data[0]; }, fs.readFileSync(await file.path()).toString('base64'));
+    must(corner > 200 && await dark(), 'the picture is on light paper, and the screen stays dark (' + corner + ')');
+    await p.emulateMedia({ colorScheme: 'light' });
+    await until(p, () => document.documentElement.getAttribute('data-dark') === 'false');
+    await click(p, '[aria-label="Settings"], .sb-nav-row:has-text("Settings")');
+    await click(p, '.seg-mini-btn:text-is("Dark")');
+    must(await dark(), 'Dark is chosen on a light device');
+    await p.goto(base + '/about/');
+    must(await dark(), 'and holds on the pages of text');
+    await p.emulateMedia({ media: 'print' });
+    must(await p.evaluate(() => { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = getComputedStyle(document.querySelector('.about-wrap p')).color; c.fillRect(0, 0, 1, 1); return c.getImageData(0, 0, 1, 1).data[0]; }) < 90, 'paper keeps dark ink');
+  }],
+
+  ['the line shown while the app loads', 'phone', async ({ p, base }) => {
+    const html = await (await fetch(base + '/')).text(), cut = html.indexOf('</script>', html.indexOf('id="root"')) + 9;
+    // the first part of the page, as it stands until the rest has arrived
+    await p.route('**/slowly', (r) => r.fulfill({ contentType: 'text/html', body: html.slice(0, cut) }));
+    await p.goto(base + '/slowly');
+    await seen(p, '.boot-says:has-text("Opening COMPOSE")');
+    await p.goto(base + '/');
+    await seen(p, '.fpg-node');
+    must(await count(p, '.boot') === 0, 'and gone once the app is there');
+  }],
+
   ['an account: a new password, then deleted', 'phone', async ({ p, base }) => {
     const me = email('leaver'), logIn = async (pw) => (await fetch(base + '/api/collections/users/auth-with-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identity: me, password: pw }) })).status;
     await p.goto(base + '/');

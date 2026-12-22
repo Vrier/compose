@@ -22,7 +22,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import esbuild from 'esbuild';
-import { buildParts, assemblePage, inlineLibraryJS, libraryMap, safe, IDENTITY_TOKEN, LIBRARY_TOKEN, ownFonts } from './assemble.mjs';
+import { buildParts, assemblePage, inlineLibraryJS, libraryMap, safe, IDENTITY_TOKEN, LIBRARY_TOKEN, ownFonts, lookHead } from './assemble.mjs';
 import { CC_CHAPTERS, HK_CHAPTERS, APS_CHAPTERS, PAPERS_PREFIXES, curatedTable } from './curated-map.mjs';
 import { createRequire } from 'node:module';
 const { COMPOSE_VERSION, COMPOSE_DATE } = createRequire(import.meta.url)('../compose/version.js');
@@ -160,6 +160,7 @@ const aboutPage = `<!DOCTYPE html>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>About COMPOSE</title>
+${lookHead}
 <meta name="description" content="What COMPOSE is, how to cite it, and the full library of hosted formal-semantics problem sets." />
 <link rel="icon" href="/icon.svg" type="image/svg+xml" />
 <style>
@@ -168,7 +169,7 @@ ${safe(parts.css)}
    body (themes.css sets html,body{height:100%} + body{overflow:hidden},
    which made long doc pages unscrollable — S17.2) */
 html, body { height: auto !important; overflow: auto !important; }
-.about-wrap { max-width: 680px; margin: 0 auto; padding: 40px 22px 60px; line-height: 1.65; }
+.about-wrap { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding: 40px 22px 60px; line-height: 1.65; }
 .about-wrap h1 { font-size: 32px; letter-spacing: .03em; margin-bottom: 4px; }
 .about-sub { color: var(--ink-soft); margin-bottom: 28px; }
 .about-wrap h2 { font-size: 19px; margin: 30px 0 8px; }
@@ -353,6 +354,7 @@ const dashPage = [
   '<meta charset="UTF-8" />',
   '<meta name="viewport" content="width=device-width, initial-scale=1.0" />',
   '<title>COMPOSE — Dashboard</title>',
+  lookHead,
   '<link rel="icon" href="/icon.svg" type="image/svg+xml" />',
   '<style>\n' + safe(parts.css) + '\n</style>',
   '</head>',
@@ -385,7 +387,6 @@ for (const f of ['version.js', 'engine.js', 'lcformat.js']) {
   console.log('  ' + ('pb_hooks/vendor/' + f).padEnd(32) + ' (vendored for goja validation)');
 }
 /* ---- 4c · /files — downloads + human site map (S14.1) ------------------- */
-const CHAPTER_TABLES = { cc: CC_CHAPTERS, hk: HK_CHAPTERS, aps: APS_CHAPTERS };
 const wsMeta = (key) => {
   try {
     const obj = JSON.parse(LIB[key].text);
@@ -414,6 +415,7 @@ const filesPage = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="description" content="Download COMPOSE worksheets and textbook bundles (.compose.json), and find every page on the site." />
 <title>Files &amp; site map — COMPOSE</title>
+${lookHead}
 <link rel="icon" href="/icon.svg" type="image/svg+xml" />
 <style>
 ${safe(parts.css)}
@@ -498,6 +500,7 @@ const docPage = (meta, body) => `<!DOCTYPE html>
 <link rel="canonical" href="https://compose.tstephen.com${meta.path}" />
 <link rel="icon" href="/icon.svg" type="image/svg+xml" />
 <title>${meta.title} — COMPOSE</title>
+${lookHead}
 <style>
 ${safe(parts.css)}
 /* doc pages are normal scrolling documents — undo the app's fixed-viewport

@@ -1,12 +1,7 @@
 /* ===========================================================================
-   COMPOSE — shared modal components (RulesModal + RulesContent)
-   Used by app.jsx in both desktop and mobile layouts (the UI is responsive —
-   there is no separate mobile shell). Defines window-global React components.
-
-   N3 (S31): the rule inventory itself lives in RulesContent so the desktop
-   right panel's Rules tab and the (mobile) RulesModal render the SAME
-   information from one source — student read-only cards, or the teacher
-   toggles when readOnly is false.
+   COMPOSE — RulesContent, the rule inventory of the Rules tab in every
+   layout: read-only cards for a student, or the teacher's switches when
+   readOnly is false.
    ========================================================================= */
 
 /* ---- RulesContent — the shared rule inventory ------------------------- */
@@ -127,25 +122,6 @@ function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly }
         );
       })}
 
-    </div>
-  );
-}
-
-/* ---- RulesModal component -------------------------------------------- */
-function RulesModal({ allowed, setAllowed, toggleRule, toggleShift, lib, custom, onClose, readOnly, onReset }) {
-  const label = custom ? 'this custom exercise' : (lib && lib.title);
-  return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal rules-modal" onClick={e => e.stopPropagation()}>
-        <h3>Rules available in this exercise</h3>
-        {!readOnly && <div className="sub">Choose which rules and type-shifts are active for <b>{label}</b>.</div>}
-        <RulesContent allowed={allowed} setAllowed={setAllowed} toggleRule={toggleRule} toggleShift={toggleShift} readOnly={readOnly} />
-        <div className="editor-foot">
-          {!readOnly && <button className="btn-ghost" onClick={() => onReset && onReset()}>Reset to defaults</button>}
-          <span style={{flex:1}} />
-          <button className="btn btn-primary" onClick={onClose}>Done</button>
-        </div>
-      </div>
     </div>
   );
 }

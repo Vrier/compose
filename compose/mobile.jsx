@@ -1,7 +1,7 @@
 /* ===========================================================================
    COMPOSE — mobile / responsive primitives
    Shared by ALL four builds (loaded before app.jsx). Nothing here is build-
-   specific: app.jsx decides WHEN to use these based on useIsMobile(). Keeping
+   specific: app.jsx decides WHEN to use these based on useLayoutMode(). Keeping
    the phone layout in the same codebase means every future edit to a view or
    style lands on desktop and mobile at once — no second build to maintain.
 
@@ -9,36 +9,8 @@
    (same global lexical environment as components.jsx / views.jsx).
    =========================================================================== */
 
-/* Reactive "are we on a phone-sized screen?" with a manual override.
-   The override (lc2-force-layout = 'mobile' | 'desktop') powers the
-   "Desktop site" / "Mobile site" switch in the More sheet / Settings. */
-function useIsMobile(breakpoint) {
-  const bp = breakpoint || 760;
-  const compute = () => {
-    let forced = null;
-    try { forced = localStorage.getItem('lc2-force-layout'); } catch (e) {}
-    if (forced === 'desktop') return false;
-    if (forced === 'mobile') return true;
-    const w = (typeof window !== 'undefined') ? window.innerWidth : 1200;
-    return w <= bp;
-  };
-  const [mobile, setMobile] = React.useState(compute);
-  React.useEffect(() => {
-    const on = () => setMobile(compute());
-    window.addEventListener('resize', on);
-    window.addEventListener('orientationchange', on);
-    window.addEventListener('storage', on); // sync across the force-layout toggle
-    return () => {
-      window.removeEventListener('resize', on);
-      window.removeEventListener('orientationchange', on);
-      window.removeEventListener('storage', on);
-    };
-  }, [bp]);
-  return mobile;
-}
-
 /* Read / set the layout override. Writing dispatches a storage-like event so
-   useIsMobile re-evaluates in the same tab (native 'storage' only fires in
+   useLayoutMode re-evaluates in the same tab (native 'storage' only fires in
    *other* tabs). */
 /* Three-way layout mode: 'phone' | 'tablet' | 'desktop'. The forced-layout
    override collapses to phone/desktop only (the More-sheet toggle offers those

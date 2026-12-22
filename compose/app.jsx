@@ -15,8 +15,6 @@ const REF_KEYS = [
 ];
 
 
-/* ---- RulesModal is defined in modals.jsx (shared with mobile) -- */
-
 /* ---------------------------------------------------------------------------
    Sanitize a persisted teacher rule-override map (lc2-allowed).
 
@@ -130,6 +128,20 @@ function PhoneInterstitial({ onContinue }) {
    The API is plain JSON, so these talk to PocketBase with fetch() — the main
    bundle does not carry the SDK (only /edit and /dash do).
    =========================================================================== */
+/* S133: the palette in its light form, as [property, value], for a part of the
+   page that is to be light on a dark screen. The page is turned light and back
+   before the browser draws anything. */
+function lightColours() {
+  const html = document.documentElement, was = html.getAttribute('data-dark');
+  if (was !== 'true') return [];
+  const names = new Set();
+  const read = (rules) => { for (const r of rules) { if (r.cssRules && !r.selectorText) read(r.cssRules); else if (r.selectorText && r.selectorText.startsWith(':root')) for (const p of r.style) if (p.startsWith('--')) names.add(p); } };
+  for (const sheet of document.styleSheets) { try { read(sheet.cssRules); } catch (e) { /* another site's sheet */ } }
+  html.setAttribute('data-dark', 'false');
+  const cs = getComputedStyle(html), out = [...names].filter((n) => !html.style.getPropertyValue(n)).map((n) => [n, cs.getPropertyValue(n)]);
+  html.setAttribute('data-dark', was);
+  return out.concat([['color', (out.find(([n]) => n === '--ink') || [])[1] || '#000']]);
+}
 function composeReadAuth() {
   try {
     const a = JSON.parse(window.localStorage.getItem('lc2-auth') || 'null');
@@ -1292,7 +1304,10 @@ function App() {
   // came for; the toggle preference still persists per build. (The old
   // hosted-teacher /edit/:id build id is retired — S40.)
   const [teacherMode, setTeacherMode] = useState(() => isStudentBuild ? false : load('lc2-teacher', ['hosted-sandbox'].includes(String((window.COMPOSE_BUILD || {}).id || ''))));
-  const [darkMode, setDarkMode] = useState(() => load('lc2-dark', false));
+  // S133: light, dark, or as the device has it. The page is painted by composeLook
+  // (lookJS in build/assemble.mjs), which also follows the device; before S133 a
+  // switch was stored as lc2-dark, and only `true` was a choice.
+  const [look, setLook] = useState(() => load('lc2-look', null) || (load('lc2-dark', false) ? 'dark' : 'device'));
   // ---- N3 (S31): right reference panel (Lexicon / Rules / Notes) --------
   // Open by default at viewports >=1180px, closed below; once the user
   // opens or closes it the choice is remembered (island-namespaced
@@ -1380,10 +1395,9 @@ function App() {
   const [footCopied, setFootCopied] = useState(false);
   // S59: phone-only UI state -- the switch sheet's local search query (kept
   // apart from the desktop navQuery on purpose), the Exercises-foot code-copy
-  // feedback, and which Menu class/version row is expanded in place.
+  // feedback.
   const [mbQuery, setMbQuery] = useState('');
   const [mbFootCopied, setMbFootCopied] = useState(false);
-  const [mbExpanded, setMbExpanded] = useState(null);
   // S100: where a pushed phone page's back control goes: a tab, or a parent
   // page (a help page opened from Help & about goes back there).
   const MB_TO_MENU = { tab: 'menu', label: 'Menu' };
@@ -1448,7 +1462,6 @@ function App() {
   useEffect(() => { save('lc2-highlight-ready', highlightReady); }, [highlightReady]);
   useEffect(() => { document.documentElement.setAttribute('data-links', showLinks ? 'on' : 'off'); save('lc2-links', showLinks); }, [showLinks]);
   useEffect(() => { save('lc2-auto-compose', autoCompose); }, [autoCompose]);
-  useEffect(() => { document.documentElement.setAttribute('data-dark', darkMode ? 'true' : 'false'); save('lc2-dark', darkMode); }, [darkMode]);
   const [loadErr, setLoadErr] = useState(null);
   const fileInput = useRef(null);
   const progressFileInput = useRef(null);            // W11: restore-progress picker
@@ -1904,8 +1917,9 @@ function App() {
   useEffect(() => {
     // S81: high contrast overrides the teacher-mode palette as well.
     document.documentElement.setAttribute('data-theme', highContrast ? 'hc' : (teacherMode ? 'studio' : theme));
-    save('lc2-theme', theme); save('lc2-hc', highContrast);
-  }, [theme, teacherMode, highContrast]);
+    save('lc2-theme', theme); save('lc2-hc', highContrast); save('lc2-look', look);
+    if (window.composeLook) window.composeLook();
+  }, [theme, teacherMode, highContrast, look]);
   useEffect(() => { document.documentElement.style.setProperty('--lx-scale', t.notation); }, [t.notation]);
   useEffect(() => { save('lc2-file', fileKey); }, [fileKey]);
   useEffect(() => { save('lc2-sel', sel); }, [sel]);
@@ -2367,11 +2381,16 @@ function App() {
     const el = document.querySelector('.tree-wrap');
     if (!el || !window.htmlToImage) { window.alert('Open an exercise tree first, then export.'); return; }
     setExporting(true);
+    let paper = [];
     try {
       el.classList.add('png-export');
+      // S133: a picture for a handout is on light paper, whatever the screen has:
+      // the tree alone takes the light colours while it is drawn
+      paper = lightColours();
+      for (const [k, v] of paper) el.style.setProperty(k, v);
       const w = parseFloat(el.style.width) || el.scrollWidth;
       const h = parseFloat(el.style.height) || el.scrollHeight;
-      const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#ffffff';
+      const bg = getComputedStyle(el).getPropertyValue('--bg').trim() || '#ffffff';
       const pad = 40;
       const dataUrl = await window.htmlToImage.toPng(el, {
         backgroundColor: bg,
@@ -2389,6 +2408,7 @@ function App() {
     } catch (e) {
       window.alert('Could not export image: ' + (e.message || String(e)));
     } finally {
+      for (const [k] of paper) el.style.removeProperty(k);
       el.classList.remove('png-export');
       setExporting(false);
     }
@@ -3469,7 +3489,14 @@ function App() {
     return (
       <>
         <div className="sp-kicker">Appearance</div>
-        {settingsSwitch('Dark mode', darkMode, () => setDarkMode((d) => !d), 'dark')}
+        <div className="settings-row sp-row">
+          <span className="settings-label" id="sp-look">Colours</span>
+          <div className="seg-mini" role="group" aria-labelledby="sp-look">
+            {[['device', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']].map(([v, label]) => (
+              <button type="button" key={v} className={'seg-mini-btn' + (look === v ? ' on' : '')} aria-pressed={look === v} onClick={() => setLook(v)}>{label}</button>
+            ))}
+          </div>
+        </div>
         {settingsSwitch('High contrast', highContrast, () => setHighContrast((v) => !v), 'contrast')}
         <div className="settings-row sp-row">
           <span className="settings-label" id="sp-layout">Layout</span>
@@ -3973,7 +4000,6 @@ function App() {
   }
   const MB_TO_HELP = { page: 'help', label: 'Help & about', tab: 'menu' };
   const MB_TO_INSTR = { page: 'instructors', label: 'For instructors', tab: 'menu' };
-  const MB_TO_LIB = { page: 'library', label: 'Worksheets', tab: 'menu' };
   // S100: a worksheet chosen on the Worksheets page opens its exercises, as
   // on the desktop; chosen from the Derive header, it opens the derivation
   function mbOpenWorksheet(key) {
@@ -4538,7 +4564,6 @@ function App() {
             <div className="list">
               {(() => {
                 const CHAPTERS = window.LCData.CHAPTERS || [];
-                const builtinKeys = new Set(BUILTIN.map(l => l.key));
                 const userItems = LIB.filter(l => l.user);
                 return (<>
                   {/* built-ins that belong to no chapter grouping (e.g. the

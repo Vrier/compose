@@ -166,6 +166,21 @@ Three layers, cheapest-first:
    `scp compose@167.233.233.109:/srv/compose-data/backups/$(ssh compose@167.233.233.109 ls -1t /srv/compose-data/backups | head -1) .`
    The irreplaceable data (instructor versions) is tiny; this takes seconds.
 
+**A check every morning (S133).** `.github/workflows/watch.yml` runs at 06:20 UTC:
+it asks whether the site answers, and runs `deploy/backup-check.sh` on the server,
+which wants a zip from the last 26 hours that is whole and holds a database that
+opens, and a tenth of the disk free. When something is wrong it opens an issue in
+the repository, assigned to the owner, and GitHub sends that on by email. The issue
+closes by itself once the check passes. It looks at layer 1 only: Hetzner's images
+and the manual copy are still for you to look at. To run it at once: GitHub →
+Actions → watch → Run workflow, or on the server `bash /srv/compose/deploy/backup-check.sh`.
+
+If it says there is no new backup: `journalctl -u compose --since yesterday | grep -i backup`
+on the server, then the admin dashboard → Settings → Backups, where one can be made by
+hand. If the disk is full: `du -xh / --max-depth=2 | sort -h | tail`.
+GitHub switches a schedule off after 60 days without a commit; it writes to you first,
+and one press on the Actions page switches it on again.
+
 **Optional alternative** (not required with layers 1–3): the original
 Storage Box nightly scp. `deploy/backup.sh` still supports it — write the
 target to /srv/compose-data/backup-target and add the 04:17 cron per the

@@ -166,7 +166,9 @@ suite → SSH → `deploy/deploy.sh` (pull, build, restart, `deploy/health.sh`) 
 a comparison of the live page with the build. A server that does not answer
 turns the run red (S122). PB data lives in
 `/srv/compose-data`, never touched by deploys; nightly PB zips + Hetzner
-Backups (restore drill passed 2026-07-11, `deploy/restore-drill.sh`). See
+Backups (restore drill passed 2026-07-11, `deploy/restore-drill.sh`), looked at every
+morning by `.github/workflows/watch.yml`, which opens an issue when the site does not
+answer or the night's backup is bad (S133, `deploy/backup-check.sh`). See
 DEPLOY.md for operations.
 
 Key gotchas (hard-won; see PLAN.md §8 session log for details): PB hook
@@ -345,6 +347,19 @@ next exercise is the filled one, with a green ring once the exercise is solved. 
 phone the derivation's buttons are one bar (`.deriv-bar`), so a button added to the row
 in `TreeView` needs an icon (`icoL`) and a short name. Labels are in ordinary letters
 where they can hold notation: capitals turn the β of β-reduction into a B.
+
+## Light or dark, and the first moment
+
+`lookJS` (build/assemble.mjs, S133) runs in the head of every page the build makes and
+sets `data-dark` before anything is drawn: as chosen in Settings (`lc2-look`: device,
+light or dark), and otherwise as the device has it. `window.composeLook()` paints again
+after a choice; nothing else sets the attribute.
+
+- The dark palettes stand in `@media screen`, so paper stays light. A new
+  `[data-dark="true"]` rule goes in there too.
+- `lightColours` (app.jsx) lends the tree the light palette while the PNG is made.
+- `BOOT` is what stands in `#root` until React draws: a line that it is opening, and
+  another when the scripts fail. Both scripts there are in old JavaScript on purpose.
 
 ## Releases
 
