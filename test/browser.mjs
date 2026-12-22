@@ -64,7 +64,7 @@ async function serve(port) {
 }
 
 /* ---- what a journey can do ------------------------------------------------ */
-const SIZES = { desk: { width: 1440, height: 900 }, tablet: { width: 820, height: 1180 }, phone: { width: 390, height: 844 } };
+const SIZES = { desk: { width: 1440, height: 900 }, tablet: { width: 820, height: 1180 }, phone: { width: 390, height: 844 }, sideways: { width: 844, height: 390 } };
 let checks = 0;
 const must = (cond, what) => { checks++; if (!cond) throw new Error(what); };
 const count = (p, sel) => p.locator(sel).count();
@@ -179,6 +179,23 @@ const JOURNEYS = [
     for (const tab of ['Exercises', 'Reference', 'Menu', 'Derive']) { await p.locator('.mb-tab:has-text("' + tab + '")').tap(); await seen(p, '.mb-tab.on:has-text("' + tab + '")'); await fits(p, 'the ' + tab + ' tab'); }
   }],
 
+  ['a phone held sideways', 'sideways', async ({ p, base }) => {
+    await p.goto(base + '/');
+    await seen(p, '.fpg-node');
+    await fits(p, 'the sideways phone');
+    const boxes = () => p.evaluate(() => ['.focus-shell', '.dock', '.mb-tabbar'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); }));
+    const beside = ([tree, dock]) => dock[0] >= tree[2] - 1 && tree[3] - tree[1] > 200 && dock[3] - dock[1] > 300;
+    must(beside(await boxes()), 'the dock stands beside the tree: ' + JSON.stringify(await boxes()));
+    for (const next of ['VP', 'S']) { await click(p, card('Non-branching')); await until(p, (l) => document.querySelector('.fpg-node').innerText.trim() === l, next); }
+    await click(p, card('Function Application'));
+    await p.locator('.dock input').first().fill('run(g)');
+    await click(p, 'button:has-text("Check answer")');
+    await seen(p, '.answer-says');
+    must(beside(await boxes()), 'and does while an answer is written');
+    await p.setViewportSize({ width: 390, height: 844 });
+    must(await p.locator('.dock input').first().inputValue() === 'run(g)', 'turning the phone keeps what is written');
+  }, { engines: ['chromium', 'webkit'] }], // Firefox cannot be told here that it is on a touch screen
+
   ['a large tree on a phone', 'phone', async ({ p, base }) => {
     await openSheet(p, base, 'ch13.5-dere');
     await seen(p, '.fpg-node');
@@ -233,6 +250,41 @@ const JOURNEYS = [
       await seen(s, '.tree-wrap [data-nodeid]');
       must(!(await s.locator('body').innerText()).includes('Not signed in'), 'the student is still signed in after a reload');
     } catch (e) { if (process.env.COMPOSE_SHOTS) await s.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'student.png') }); throw e; } finally { await context.close(); }
+  }],
+
+  ['one worksheet edited in two tabs', 'desk', async ({ p, base, context, watch }) => {
+    await p.goto(base + '/');
+    await p.evaluate(async ({ m, content }) => {
+      const j = (u, b, t) => fetch(u, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, t ? { Authorization: t } : {}), body: JSON.stringify(b) }).then((r) => r.json());
+      await j('/api/compose/register', { email: m, password: 'longpassword1', inviteCode: 'COMPOSE-INVITE-2026' });
+      const a = await j('/api/collections/users/auth-with-password', { identity: m, password: 'longpassword1' });
+      const v = await j('/api/collections/versions/records', { title: 'Two tabs', bundle: { compose_bundle: 1, title: 'Two tabs', chapters: [], worksheets: [{ key: 'tabs1', title: content.title, content }] } }, a.token);
+      localStorage.setItem('lc2-auth', JSON.stringify({ token: a.token, record: a.record }));
+      localStorage.setItem('test-version', v.id);
+    }, { m: email('tabs'), content: JSON.parse(fs.readFileSync(path.join(EX, 'ch6.1-fa.compose.json'), 'utf8')) });
+    const id = await p.evaluate(() => localStorage.getItem('test-version')), q = watch(await context.newPage());
+    q.setDefaultTimeout(15000);
+    const title = (page) => page.locator('.fe-title-input').first(), save = (page) => click(page, 'button:has-text("Save to server")');
+    for (const page of [p, q]) { await page.goto(base + '/?edit=' + id); await seen(page, 'button:has-text("Save to server")'); }
+    await title(p).fill('From the first tab');
+    await save(p);
+    await seen(p, '.fe-srv-ok');
+    await title(q).fill('From the second tab');
+    await save(q);
+    await seen(q, '.fe-conflict');
+    must(await title(q).inputValue() === 'From the second tab', 'the draft is still there');
+    await click(q, 'button:has-text("Open the saved one")');
+    await until(q, () => document.querySelector('.fe-title-input').value === 'From the first tab');
+    await title(q).fill('From the second tab, after looking');
+    await save(q);
+    await seen(q, '.fe-srv-ok');
+    await title(p).fill('From the first tab again');
+    await save(p);
+    await seen(p, '.fe-conflict');
+    await click(p, 'button:has-text("Save mine over it")');
+    await seen(p, '.fe-srv-ok');
+    const now = await p.evaluate(async (v) => (await (await fetch('/api/collections/versions/records/' + v, { headers: { Authorization: JSON.parse(localStorage.getItem('lc2-auth')).token } })).json()).bundle.worksheets.map((w) => w.title), id);
+    must(now.join() === 'From the first tab again', 'one worksheet, with the title chosen last: ' + now.join());
   }],
 
   ['the pages beside the app', 'desk', async ({ p, base }) => {
@@ -290,7 +342,7 @@ for (let i = 0; i < ENGINES.length; i++) {
     if (opts && opts.engines && !opts.engines.includes(name)) continue;
     ran++;
     const touch = size !== 'desk';
-    const context = await browser.newContext(Object.assign({ viewport: SIZES[size], hasTouch: touch, acceptDownloads: true, serviceWorkers: opts && opts.offline ? 'allow' : 'block' }, touch && size === 'phone' && name !== 'firefox' ? { isMobile: true } : {}));
+    const context = await browser.newContext(Object.assign({ viewport: SIZES[size], hasTouch: touch, acceptDownloads: true, serviceWorkers: opts && opts.offline ? 'allow' : 'block' }, ['phone', 'sideways'].includes(size) && name !== 'firefox' ? { isMobile: true } : {}));
     context.setDefaultTimeout(15000);
     const p = await context.newPage(), errors = [];
     const watch = (page) => {

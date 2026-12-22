@@ -246,7 +246,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
             </button>
           </form>
           {mode === 'register' && (
-            <div className="si-note">The server sends no email at all — no verification, no reset — so remember your password; only the administrator can reset it.{classCode ? null : <> Invite codes come from <a href="mailto:tmurrays@tcd.ie">tmurrays@tcd.ie</a>.</>}</div>
+            <div className="si-note">The server sends no email at all — no verification, no reset — so remember your password; only the administrator can reset it.{' '}The account keeps your email address, a hash of your password, which exercises you have solved and the classes you join. <a href="/about/#accounts" target="_blank" rel="noopener">What is stored</a>.{classCode ? null : <> Invite codes come from <a href="mailto:tmurrays@tcd.ie">tmurrays@tcd.ie</a>.</>}</div>
           )}
         </div>
         <div className="si-tiers">
@@ -942,7 +942,7 @@ function AssignPage({ token, initialVersionId, catalogue, onBack, onAuthGone }) 
       const now = await api('GET', '/api/collections/versions/records/' + v.id);
       const bundle = window.ComposeAuthoring.assignedBundle(now.bundle, v.bundle, sel, v.title);
       bundle.engineVersion = (window.LC && window.LC.VERSION) || undefined;
-      const j = await api('PATCH', '/api/collections/versions/records/' + v.id, { bundle: bundle });
+      const j = await api('PATCH', '/api/collections/versions/records/' + v.id, { bundle: bundle, basedOn: now.updated });
       setVersions((list) => (list || []).map((x) => x.id === v.id ? j : x));
       setSel(selectionFrom(j));
       setSaveState('saved');
@@ -1243,7 +1243,7 @@ function App() {
   // hosted version's worksheet (My versions ✎ Edit, or a /?edit=<id> link
   // from a retired /edit/:id bookmark). Cleared when a local edit starts or
   // the editor is closed outright; survives minimise so ☁ Save keeps working.
-  const [hosted, setHosted] = useState(null); // { versionId, slug, mode, title } | null
+  const [hosted, setHosted] = useState(null); // { versionId, slug, mode, title, base } | null; base: the copy on the server the draft goes back to (S124)
   const [editorMin, setEditorMin] = useState(null); // minimized editor: { title, key } | null
   // S41: one-click Share (code + QR) from an instructor's own worksheet.
   // shareVersion holds the version record whose code/QR the share dialog shows;
@@ -1807,7 +1807,8 @@ function App() {
       // version's empties the store, so what the visit opened is asked for once
       // more, through the worker, and kept for offline use
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        [window.location.pathname].concat(composeReadUnlocked().map((k) => '/files/worksheets/' + k + '.compose.json')).forEach((u) => { fetch(u).catch(() => {}); });
+        const fonts = performance.getEntriesByType('resource').map((r) => new URL(r.name)).filter((u) => u.origin === window.location.origin && u.pathname.startsWith('/fonts/')).map((u) => u.pathname);
+        [window.location.pathname].concat(composeReadUnlocked().map((k) => '/files/worksheets/' + k + '.compose.json'), fonts).forEach((u) => { fetch(u).catch(() => {}); });
       }, { once: true });
       navigator.serviceWorker.register('/sw.js').catch(() => {});
       const link = document.createElement('link');
@@ -1994,7 +1995,7 @@ function App() {
     const list = bundle.worksheets || bundle.exercises || [];
     const w = (wsKey ? list.find((x) => x && x.key === wsKey) : list[0]) || null;
     const text = w ? (typeof w.text === 'string' ? w.text : JSON.stringify(w.content)) : null;
-    setHosted({ versionId: v.id, slug: v.slug, mode: v.mode || 'practice', title: v.title });
+    setHosted({ versionId: v.id, slug: v.slug, mode: v.mode || 'practice', title: v.title, base: w ? { key: w.key, stamp: window.ComposeAuthoring.contentStamp(w) } : null });
     openInEditor({ text, key: w ? w.key : null, fresh: text === null });
   }
   function editUserExercise(key) {
@@ -2040,7 +2041,7 @@ function App() {
       });
       const v = await r.json().catch(() => null);
       if (!r.ok || !v || !v.id) throw new Error((v && (v.message || v.error)) || ('request failed (' + r.status + ')'));
-      setHosted({ versionId: v.id, slug: v.slug, mode: v.mode || 'practice', title: v.title });
+      setHosted({ versionId: v.id, slug: v.slug, mode: v.mode || 'practice', title: v.title, base: { key, stamp: window.ComposeAuthoring.contentStamp({ content: obj }) } });
       setShareVersion(v);
       done = key;
       refreshOwnVersions(); // S58: the fresh version appears under My versions
@@ -2116,7 +2117,7 @@ function App() {
   useEffect(() => {
     if (!pendingOpen) return;
     if (!LIB.some((l) => l.key === pendingOpen.key)) return;
-    if (pendingOpen.force || page === 'practice') openWorksheetKey(pendingOpen.key, { keepSel: pendingOpen.keepSel });
+    if (pendingOpen.force || page === 'practice') openWorksheetKey(pendingOpen.key, { keepSel: pendingOpen.keepSel, passive: !pendingOpen.force });
     setPendingOpen(null);
   }, [pendingOpen, LIB]);
 
@@ -2606,7 +2607,9 @@ function App() {
              n: l.set.groups.reduce((a, g) => a + g.problems.length, 0), text: text };
   }).filter(Boolean), [LIB]);
   function openWorksheetKey(key, opts) {
-    setPage('practice');
+    // S124: the worksheet restored on loading leaves the page alone, which an
+    // /?edit= link may have turned to the editor at the same moment
+    if (!(opts && opts.passive)) setPage('practice');
     setCustom(null); setFileKey(key); setExOpen(true); setNavQuery('');
     // S62: the passive reload-restore keeps the saved lc2-sel position (the
     // hash used to re-apply it; the bar is clean now). Fresh opens reset.
@@ -3447,7 +3450,7 @@ function App() {
   function renderEditorSurface(asPage) {
     return (
       <ExerciseEditor key={editorSeq} asPage={asPage} onClose={() => { closeEditorSurface(); setEditorInit(null); setEditorMin(null); setHosted(null); }}
-        hosted={hosted} onLeaveHosted={() => setHosted(null)} hostedToken={auth && auth.token}
+        hosted={hosted} onLeaveHosted={() => setHosted(null)} onHostedSaved={(base) => setHosted((h) => (h ? { ...h, base } : h))} onOpenHosted={openHostedEditor} hostedToken={auth && auth.token}
         canShare={tier === 'instructor' && !!auth} shareBusy={shareBusy}
         onShare={(w) => { if (hosted && hosted.versionId) { shareVersionById(hosted.versionId); return null; } return hostAndShare(w); }}
         initialText={editorInit && editorInit.text} initialKey={editorInit && editorInit.key} fresh={!!(editorInit && editorInit.fresh)}

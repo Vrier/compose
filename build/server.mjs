@@ -22,7 +22,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import esbuild from 'esbuild';
-import { buildParts, assemblePage, inlineLibraryJS, libraryMap, safe, IDENTITY_TOKEN, LIBRARY_TOKEN } from './assemble.mjs';
+import { buildParts, assemblePage, inlineLibraryJS, libraryMap, safe, IDENTITY_TOKEN, LIBRARY_TOKEN, ownFonts } from './assemble.mjs';
 import { CC_CHAPTERS, HK_CHAPTERS, APS_CHAPTERS, PAPERS_PREFIXES, curatedTable } from './curated-map.mjs';
 import { createRequire } from 'node:module';
 const { COMPOSE_VERSION, COMPOSE_DATE } = createRequire(import.meta.url)('../compose/version.js');
@@ -44,7 +44,9 @@ const qrLib = esbuild.buildSync({
 }).outputFiles[0].text;
 
 /* ---- 1 · The student substitution template ----------------------------- */
+const fonts = ownFonts();
 const template = assemblePage(parts, {
+  fonts: fonts.head,
   title: 'COMPOSE',
   identityJS: IDENTITY_TOKEN,
   libraryJS: LIBRARY_TOKEN, // truthy ⇒ the <script> block exists for substitution
@@ -82,6 +84,7 @@ const rootIdentityJS =
 // N2 (S30): site pages vendor the QR lib so the in-app "My versions" Share
 // modal can render codes (window.QRCode). /v/ pages don't get it.
 const rootPage = assemblePage(parts, {
+  fonts: fonts.head,
   title: 'COMPOSE',
   identityJS: rootIdentityJS,
   libraryJS: '',
@@ -218,7 +221,7 @@ the collection joins your sidebar. No account needed:</p>
 chapter pages, <code>/editor</code>) still work: they forward into the app,
 unlocking the right content as they land. <code>/aps</code> and its chapter
 pages forward the same way.</p>
-<h2>Accounts</h2>
+<h2 id="accounts">Accounts</h2>
 <p>Everything above works without an account — including the library's own
 unlock codes: every built-in worksheet, chapter and collection has a fixed
 six-character code (shown on its page in the app) that adds it to the
@@ -229,6 +232,11 @@ enrolled in. Instructor accounts additionally own the versions they host. The
 server sends no email of any kind: there is no address verification and no
 self-service password reset (a forgotten password is reset by the
 administrator).</p>
+<p>The server keeps a log of the requests it answers, for about five days: the
+time, the address of the page, the browser, the account if there is one, and
+the network address the request came from. It is used to find faults and abuse.
+There are no analytics and no advertising. The app loads its fonts and
+everything else from this server.</p>
 <h2 id="feedback">Feedback</h2>
 <p>Anyone can <a href="/feedback/">send feedback</a>: a problem, an idea or a
 question, with no account. The form is also under <b>Help</b> in the app, and
@@ -284,6 +292,17 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return;
   const p = url.pathname;
   if (p.startsWith('/dash') || p.startsWith('/edit') || p.startsWith('/_') || p.startsWith('/api')) return;
+  // S124: a font file never changes under its name
+  if (p.startsWith('/fonts/')) {
+    e.respondWith(caches.open(CACHE).then(async (cache) => {
+      const hit = await cache.match(e.request);
+      if (hit) return hit;
+      const net = await fetch(e.request);
+      if (net && net.ok) cache.put(e.request, net.clone());
+      return net;
+    }));
+    return;
+  }
   const cacheable = p === '/' || p === '/index.html' || p.startsWith('/v/') || p.startsWith('/about') || p.startsWith('/files/worksheets/') || p === '/manifest.json' || p === '/icon.svg';
   if (!cacheable) return;
   e.respondWith((async () => {
@@ -582,6 +601,8 @@ for (const asset of ['lingdown.css', 'lingdown.js']) {
 }
 console.log('  pb_public/lingdown.{css,js}         (reading-export assets)');
 write(path.join('pb_public', 'sw.js'), swJs);
+fs.mkdirSync(path.join(OUT, 'pb_public', 'fonts'), { recursive: true });
+for (const [name, from] of fonts.files) fs.copyFileSync(from, path.join(OUT, 'pb_public', 'fonts', name));
 write(path.join('pb_public', 'manifest.json'), manifestJson);
 write(path.join('pb_public', 'icon.svg'), iconSvg);
 console.log('\nServer templates + root instance + dash built into ' + OUT + '/');

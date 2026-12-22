@@ -605,6 +605,7 @@ kbd { font-family: var(--mono); font-size: 0.88em; background: var(--panel-2); b
 .fe-title-input::placeholder { color: var(--faint-text); }
 .fe-header-right { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; align-items: center; }
 .fe-import-btn, .fe-export-btn { font-size: 13px !important; }
+.fe-export-btn.btn-primary { border: 0; border-radius: 999px; padding: 6px 12px; font-family: inherit; font-weight: 600; cursor: pointer; }
 .fe-load-app-btn { font-size: 13px !important; padding: 6px 12px !important; }
 /* minimized-editor floating pill */
 .editor-min-pill {
@@ -1659,6 +1660,8 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 
 
 /* S4: editor save-to-server status */
+.fe-conflict { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 9px 16px; background: var(--accent-soft); border-bottom: var(--bw) solid var(--accent); color: var(--ink); font-size: 13.5px; }
+.fe-conflict > span { flex: 1 1 320px; }
 .fe-srv-ok { color: var(--good); font-size: 12.5px; cursor: pointer; }
 .fe-srv-err { color: var(--bad); font-size: 12.5px; cursor: pointer; max-width: 340px; }
 
@@ -3566,6 +3569,35 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
 .link-note[hidden] { display: none; }
 @media (max-width: 760px) { .link-note { left: 10px; bottom: 8px; max-width: calc(100% - 20px); } }
 @media print { .lk[data-lk] { background: none; border-bottom: 0; } .link-note { display: none; } }
+
+/* ---- S124: a phone held sideways ------------------------------------------
+   Wide and very low: the tree on the left and the dock on the right, the tabs
+   down the left edge, and no header (the Exercises tab leads to the worksheets
+   and the Menu to the settings). With the keyboard up the rules of html.kb-up
+   above hold. `sidewaysPhone` in mobile.jsx chooses the phone's layout here. */
+@media (orientation: landscape) and (max-height: 499px) and (min-width: 540px) {
+  html:not(.kb-up) .app.is-mobile { flex-direction: row; }
+  html:not(.kb-up) .app.is-mobile > .app-main { flex: 1; min-width: 0; }
+  html:not(.kb-up) .app.is-mobile > .mb-foot {
+    order: -1; flex: none; width: calc(66px + env(safe-area-inset-left, 0px)); height: 100%;
+    padding: 0 0 0 env(safe-area-inset-left, 0px); border-top: 0; border-right: var(--bw) solid var(--line);
+  }
+  html:not(.kb-up) .app.is-mobile .mb-tabbar { height: 100%; grid-template-columns: 1fr; grid-template-rows: repeat(4, 1fr); }
+  html:not(.kb-up) .app.is-mobile .mb-tab { min-width: 0; }
+  html:not(.kb-up) .app.is-mobile .mb-tab.on { box-shadow: inset 2px 0 0 var(--accent); }
+  html:not(.kb-up) .app.is-mobile .mb-dhead { display: none; }
+  html:not(.kb-up) .stage.phone-stage {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, 46%); grid-template-rows: auto minmax(0, 1fr);
+  }
+  /* the whole tree is for looking at: a tap on a node leads back to the focus view */
+  html:not(.kb-up) .stage.phone-stage:not(.focus-mode) { grid-template-columns: minmax(0, 1fr) 150px; }
+  html:not(.kb-up) .stage.phone-stage:not(.focus-mode) .prob-eyebrow:not(.eb-mismatch) { display: none; }
+  html:not(.kb-up) .stage.phone-stage > * { grid-column: 1; min-width: 0; }
+  html:not(.kb-up) .stage.phone-stage > .dock {
+    grid-column: 2; grid-row: 1 / -1; max-height: none; height: 100%; border-top: 0; border-radius: 0;
+    border-left: var(--bw) solid var(--line); box-shadow: none; padding-right: calc(14px + env(safe-area-inset-right, 0px));
+  }
+}
 
 
 /* ===========================================================================
@@ -10751,16 +10783,27 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     const put = (n) => (n.doc === doc ? { ...n, editKey } : n);
     return { ...history, now: put(history.now), past: history.past.map(put), future: history.future.map(put) };
   }
+  // S124: a worksheet's content as one string, whatever the order of its fields,
+  // to tell whether the copy on the server is still the one that was opened
+  function contentStamp(w) {
+    if (!w) return null;
+    let c = w.content;
+    if (c === undefined && typeof w.text === 'string') { try { c = JSON.parse(w.text); } catch (e) { return w.text; } }
+    const sorted = (x) => (Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, sorted(x[k])])) : x);
+    return JSON.stringify(sorted(c));
+  }
   function assignedRows(bundle) {
     return sheetsIn(bundle).map((w) => ({ key: w.key, title: w.title || w.key, text: typeof w.text === 'string' ? w.text : JSON.stringify(w.content) }));
   }
   // The bundle to save. `current` is the version's bundle on the server now,
   // `loaded` the one the page was drawn from and `rows` the selection, in order.
   // A worksheet the version has is kept entry and all, one added elsewhere since
-  // the page was drawn stays, and so does whatever else the bundle holds.
+  // the page was drawn stays, one taken out elsewhere stays out (S124), and
+  // whatever else the bundle holds is kept.
   function assignedBundle(current, loaded, rows, title) {
     const now = sheetsIn(current), before = sheetsIn(loaded), at = (list, key) => list.find((w) => w.key === key);
-    const worksheets = rows.map((r) => at(now, r.key) || at(before, r.key) || { key: r.key, title: r.title, text: r.text })
+    const gone = (key) => now.length > 0 && at(before, key) && !at(now, key);
+    const worksheets = rows.filter((r) => !gone(r.key)).map((r) => at(now, r.key) || at(before, r.key) || { key: r.key, title: r.title, text: r.text })
       .concat(now.filter((w) => !at(before, w.key) && !rows.some((r) => r.key === w.key)));
     const { exercises: _old, ...rest } = current || {};
     const covers = (c, k) => k === c.prefix || k.indexOf(c.prefix + '.') === 0 || k.indexOf(c.prefix + '-') === 0;
@@ -10773,7 +10816,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     openWorksheet, writeWorksheet, generateJSON, worksheetSet, placeIn, allowedOn, opsOf, idiomOf, hasBuiltInRules, hasContent, signature,
     meaningsOf, printMeaning, scopeName, writeTarget, checkTargets, routesMissing, routeIssues, checkBrackets, diagnoseTree, diagnoseRow, nearestWord, replaceWord,
     treeSpans, treePicture, treePlaces, pathAtCaret, chooseNode, joinNodes, renameNode, liftNode, dropNodes, labelsIn,
-    assignedRows, assignedBundle, keyed,
+    assignedRows, assignedBundle, contentStamp, keyed,
   };
 })();
 
@@ -11119,6 +11162,13 @@ function useIsMobile(breakpoint) {
   }, [bp]);
   return mobile;
 }
+function sidewaysPhone() {
+  try {
+    return window.innerHeight < 500 && window.innerWidth > window.innerHeight && Math.min(window.screen.width, window.screen.height) < 540 && window.matchMedia("(pointer: coarse)").matches;
+  } catch (e) {
+    return false;
+  }
+}
 function useLayoutMode(phoneBp, tabletBp) {
   const pbp = phoneBp || 760;
   const tbp = tabletBp || 1180;
@@ -11132,6 +11182,7 @@ function useLayoutMode(phoneBp, tabletBp) {
     if (forced === "mobile") return "phone";
     const w = typeof window !== "undefined" ? window.innerWidth : 1200;
     if (w <= pbp) return "phone";
+    if (w < tbp && sidewaysPhone()) return "phone";
     if (w < tbp) return "tablet";
     return "desktop";
   };
@@ -15612,7 +15663,7 @@ function useDraft({ initialText, initialKey, fresh }) {
   }
   return { state: h.now.state, editKey: h.now.editKey, setState, setEditKey, undo, redo, canUndo: h.past.length > 0, canRedo: h.future.length > 0, replace, aside, backToAside, notice, setNotice, markSaved };
 }
-function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimize, initialText, initialKey, fresh, asPage, hosted, onLeaveHosted, hostedToken, canShare, shareBusy, onShare }) {
+function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimize, initialText, initialKey, fresh, asPage, hosted, onLeaveHosted, onHostedSaved, onOpenHosted, hostedToken, canShare, shareBusy, onShare }) {
   const draft = useDraft({ initialText, initialKey, fresh });
   const { state, setState, editKey, setEditKey, undo, redo } = draft;
   const [savedFlash, setSavedFlash] = useState(false);
@@ -15767,7 +15818,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
   }
   const [srvMsg, setSrvMsg] = useState(null);
   const [srvBusy, setSrvBusy] = useState(false);
-  async function saveToServer() {
+  async function saveToServer(over) {
     const H = hosted;
     if (!H) return;
     if (!hostedToken) {
@@ -15792,6 +15843,12 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       if (!key) key = window.composeSlug(obj.title || "worksheet") + "-" + Math.random().toString(36).slice(2, 6);
       const entry = { key, title: obj.title || key, content: obj };
       const idx = list.findIndex((w) => w && w.key === key);
+      const stamp = window.ComposeAuthoring.contentStamp, theirs = idx >= 0 ? stamp(list[idx]) : null, mine = stamp({ content: obj });
+      if (over !== true && H.base && H.base.key === key && theirs !== null && theirs !== H.base.stamp && theirs !== mine) {
+        setSrvMsg({ kind: "conflict", msg: "Not saved: this worksheet has been changed on the server since you opened it, in another tab or on another computer.", version: v, key });
+        setSrvBusy(false);
+        return;
+      }
       if (idx >= 0) {
         const { text: _t, ...kept } = list[idx];
         list[idx] = { ...kept, ...entry };
@@ -15800,8 +15857,10 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       const pr = await fetch("/api/collections/versions/records/" + H.versionId, {
         method: "PATCH",
         headers: { Authorization: hostedToken, "Content-Type": "application/json" },
-        body: JSON.stringify({ bundle })
+        // the server refuses a save made over a version it has replaced meanwhile
+        body: JSON.stringify({ bundle, basedOn: v.updated })
       });
+      if (pr.status === 409) throw new Error("the version was being saved from somewhere else at the same moment. Save again.");
       if (!pr.ok) {
         let j = null;
         try {
@@ -15812,6 +15871,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       }
       setEditKey(key);
       draft.markSaved(state);
+      if (onHostedSaved) onHostedSaved({ key, stamp: mine });
       setSrvMsg({ kind: "ok", msg: (idx >= 0 ? "Saved" : "Added as a new worksheet") + ", live for students at /v/" + H.slug });
     } catch (err) {
       setSrvMsg({ kind: "err", msg: "Save to server failed: " + (err.message || "unknown error") });
@@ -15855,7 +15915,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
   function testFirst() {
     for (let i = 0; i < groups.length; i++) for (let k = 0; k < groups[i].trees.length; k++) if (groups[i].trees[k].tree.trim()) return test(i, k);
   }
-  const body = /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "fe-header" }, asPage && /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-page-back", onClick: onClose, title: "Back to practice", "aria-label": "Back to practice" }, "\u2039"), /* @__PURE__ */ React.createElement("div", { className: "fe-header-left" }, /* @__PURE__ */ React.createElement("div", { className: "fe-header-title" }, asPage && /* @__PURE__ */ React.createElement("div", { className: "fe-page-kicker" }, /* @__PURE__ */ React.createElement("span", { className: "fe-page-kicker-label" }, "Worksheet editor", hosted ? " \xB7 " + hosted.title : ""), /* @__PURE__ */ React.createElement("span", { className: "fe-page-status" + (srvMsg ? srvMsg.kind === "ok" ? " ok" : " err" : savedFlash ? " ok" : ""), role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("span", { className: "fe-status-dot", "aria-hidden": "true" }), srvMsg ? srvMsg.msg : savedFlash ? "Saved" : editKey ? "Editing a saved worksheet" : "Draft, kept in this browser")), /* @__PURE__ */ React.createElement(
+  const body = /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "fe-header" }, asPage && /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-page-back", onClick: onClose, title: "Back to practice", "aria-label": "Back to practice" }, "\u2039"), /* @__PURE__ */ React.createElement("div", { className: "fe-header-left" }, /* @__PURE__ */ React.createElement("div", { className: "fe-header-title" }, asPage && /* @__PURE__ */ React.createElement("div", { className: "fe-page-kicker" }, /* @__PURE__ */ React.createElement("span", { className: "fe-page-kicker-label" }, "Worksheet editor", hosted ? " \xB7 " + hosted.title : ""), /* @__PURE__ */ React.createElement("span", { className: "fe-page-status" + (srvMsg ? srvMsg.kind === "ok" ? " ok" : " err" : savedFlash ? " ok" : ""), role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("span", { className: "fe-status-dot", "aria-hidden": "true" }), srvMsg ? srvMsg.kind === "conflict" ? "Not saved" : srvMsg.msg : savedFlash ? "Saved" : editKey ? "Editing a saved worksheet" : "Draft, kept in this browser")), /* @__PURE__ */ React.createElement(
     "input",
     {
       className: "fe-title-input",
@@ -15899,7 +15959,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
     "button",
     {
       className: "btn-primary fe-export-btn",
-      onClick: saveToServer,
+      onClick: () => saveToServer(),
       disabled: srvBusy,
       title: 'Save this worksheet into the hosted version "' + hosted.title + '" \u2014 students see the change immediately'
     },
@@ -15913,7 +15973,32 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       title: hosted ? "Show this version's unlock code and QR to share with students" : "Host this worksheet now and get its unlock code + QR \u2014 one click"
     },
     shareBusy ? "\u27F3 \u2026" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("share"), hosted ? "Share \xB7 code + QR" : "Host & get code")
-  ), srvMsg && /* @__PURE__ */ React.createElement("span", { className: srvMsg.kind === "ok" ? "fe-srv-ok" : "fe-srv-err", onClick: () => setSrvMsg(null) }, srvMsg.msg), /* @__PURE__ */ React.createElement("button", { className: "icon-btn", onClick: minimize, "aria-label": "Minimise editor", title: "Minimise \u2014 keep editing later from the floating tab" }, "\u2013"), /* @__PURE__ */ React.createElement("button", { className: "icon-btn", onClick: onClose, "aria-label": "Close" }, "\u2715"))), draft.notice && /* @__PURE__ */ React.createElement("div", { className: "fe-notice", role: "status" }, /* @__PURE__ */ React.createElement("span", { className: "fe-msg-ico" }, ico("info", 14)), /* @__PURE__ */ React.createElement("span", { className: "fe-msg-text" }, draft.notice.kind === "aside" ? "Your draft \u201C" + draft.notice.name + "\u201D had unsaved changes, so it was put aside." : draft.notice.kind === "replaced" ? "\u201C" + draft.notice.name + "\u201D was replaced." : draft.notice.msg), draft.notice.kind === "aside" && /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: goBack }, "Go back to it"), draft.notice.undo && /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: () => {
+  ), srvMsg && srvMsg.kind !== "conflict" && /* @__PURE__ */ React.createElement("span", { className: srvMsg.kind === "ok" ? "fe-srv-ok" : "fe-srv-err", onClick: () => setSrvMsg(null) }, srvMsg.msg), /* @__PURE__ */ React.createElement("button", { className: "icon-btn", onClick: minimize, "aria-label": "Minimise editor", title: "Minimise \u2014 keep editing later from the floating tab" }, "\u2013"), /* @__PURE__ */ React.createElement("button", { className: "icon-btn", onClick: onClose, "aria-label": "Close" }, "\u2715"))), srvMsg && srvMsg.kind === "conflict" && /* @__PURE__ */ React.createElement("div", { className: "fe-conflict", role: "alert" }, /* @__PURE__ */ React.createElement("span", null, srvMsg.msg), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      className: "btn-ghost",
+      onClick: () => {
+        const m = srvMsg;
+        setSrvMsg(null);
+        if (onOpenHosted) onOpenHosted(m.version, m.key);
+      },
+      title: "Open the copy on the server. This draft stays under File."
+    },
+    "Open the saved one"
+  ), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      className: "btn-ghost",
+      onClick: () => {
+        setSrvMsg(null);
+        saveToServer(true);
+      },
+      title: "Replace the copy on the server with this draft"
+    },
+    "Save mine over it"
+  )), draft.notice && /* @__PURE__ */ React.createElement("div", { className: "fe-notice", role: "status" }, /* @__PURE__ */ React.createElement("span", { className: "fe-msg-ico" }, ico("info", 14)), /* @__PURE__ */ React.createElement("span", { className: "fe-msg-text" }, draft.notice.kind === "aside" ? "Your draft \u201C" + draft.notice.name + "\u201D had unsaved changes, so it was put aside." : draft.notice.kind === "replaced" ? "\u201C" + draft.notice.name + "\u201D was replaced." : draft.notice.msg), draft.notice.kind === "aside" && /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: goBack }, "Go back to it"), draft.notice.undo && /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: () => {
     undo();
     draft.setNotice(null);
   } }, "Undo"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-notice-x", "aria-label": "Dismiss", onClick: () => draft.setNotice(null) }, ico("x", 13))), /* @__PURE__ */ React.createElement("div", { className: "fe-body" }, /* @__PURE__ */ React.createElement(
@@ -18229,7 +18314,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
   } }, "Log in"), /* @__PURE__ */ React.createElement("button", { type: "button", role: "tab", "aria-selected": mode === "register", className: "si-tab" + (mode === "register" ? " on" : ""), onClick: () => {
     setMode("register");
     setErr(null);
-  } }, "Register")), classCode && /* @__PURE__ */ React.createElement("div", { className: "si-class", role: "status" }, "Your class code ", /* @__PURE__ */ React.createElement("b", { className: "mono" }, classCode), " is kept. The class opens once ", mode === "register" ? "your account is made" : "you are logged in", "."), /* @__PURE__ */ React.createElement("form", { onSubmit: submit }, /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Email", /* @__PURE__ */ React.createElement("input", { className: "si-input", type: "email", value: email, onChange: (e) => setEmail(e.target.value), placeholder: "you@university.edu", required: true, autoFocus: true })), /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Password", mode === "register" ? /* @__PURE__ */ React.createElement("span", { className: "si-hint-inline" }, " \u2014 at least 10 characters") : null, /* @__PURE__ */ React.createElement("input", { className: "si-input", type: "password", value: pw, onChange: (e) => setPw(e.target.value), placeholder: "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022", required: true, minLength: mode === "register" ? 10 : void 0 })), mode === "register" && !showCode && !classCode && /* @__PURE__ */ React.createElement("button", { type: "button", className: "si-code-link", onClick: () => setShowCode(true) }, "I have an invite code"), mode === "register" && showCode && /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Instructor invite code ", /* @__PURE__ */ React.createElement("span", { className: "si-hint-inline" }, "\u2014 optional"), /* @__PURE__ */ React.createElement("input", { className: "si-input si-code-input mono", value: code, onChange: (e) => setCode(e.target.value), placeholder: "leave blank for a practice account" }), /* @__PURE__ */ React.createElement("span", { className: "si-hint" }, "With a code you get authoring, hosting, sharing and the instructor tools. Without one you get an account that keeps your unlocks and progress.")), err && /* @__PURE__ */ React.createElement("div", { className: "si-err", role: "alert" }, err), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary si-submit", disabled: busy }, busy ? "\u2026" : mode === "login" ? "Log in" : wantInvite ? "Create instructor account" : "Create practice account")), mode === "register" && /* @__PURE__ */ React.createElement("div", { className: "si-note" }, "The server sends no email at all \u2014 no verification, no reset \u2014 so remember your password; only the administrator can reset it.", classCode ? null : /* @__PURE__ */ React.createElement(React.Fragment, null, " Invite codes come from ", /* @__PURE__ */ React.createElement("a", { href: "mailto:tmurrays@tcd.ie" }, "tmurrays@tcd.ie"), "."))), /* @__PURE__ */ React.createElement("div", { className: "si-tiers" }, /* @__PURE__ */ React.createElement("div", { className: "si-tiers-kicker" }, "What an account changes"), tierRows.map((t) => /* @__PURE__ */ React.createElement("div", { className: "si-tier", key: t.title }, /* @__PURE__ */ React.createElement("span", { className: "si-tier-mark " + t.cls, "aria-hidden": "true" }, t.mark), /* @__PURE__ */ React.createElement("div", { className: "si-tier-main" }, /* @__PURE__ */ React.createElement("div", { className: "si-tier-title" }, t.title), /* @__PURE__ */ React.createElement("div", { className: "si-tier-body" }, t.body)))))));
+  } }, "Register")), classCode && /* @__PURE__ */ React.createElement("div", { className: "si-class", role: "status" }, "Your class code ", /* @__PURE__ */ React.createElement("b", { className: "mono" }, classCode), " is kept. The class opens once ", mode === "register" ? "your account is made" : "you are logged in", "."), /* @__PURE__ */ React.createElement("form", { onSubmit: submit }, /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Email", /* @__PURE__ */ React.createElement("input", { className: "si-input", type: "email", value: email, onChange: (e) => setEmail(e.target.value), placeholder: "you@university.edu", required: true, autoFocus: true })), /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Password", mode === "register" ? /* @__PURE__ */ React.createElement("span", { className: "si-hint-inline" }, " \u2014 at least 10 characters") : null, /* @__PURE__ */ React.createElement("input", { className: "si-input", type: "password", value: pw, onChange: (e) => setPw(e.target.value), placeholder: "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022", required: true, minLength: mode === "register" ? 10 : void 0 })), mode === "register" && !showCode && !classCode && /* @__PURE__ */ React.createElement("button", { type: "button", className: "si-code-link", onClick: () => setShowCode(true) }, "I have an invite code"), mode === "register" && showCode && /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Instructor invite code ", /* @__PURE__ */ React.createElement("span", { className: "si-hint-inline" }, "\u2014 optional"), /* @__PURE__ */ React.createElement("input", { className: "si-input si-code-input mono", value: code, onChange: (e) => setCode(e.target.value), placeholder: "leave blank for a practice account" }), /* @__PURE__ */ React.createElement("span", { className: "si-hint" }, "With a code you get authoring, hosting, sharing and the instructor tools. Without one you get an account that keeps your unlocks and progress.")), err && /* @__PURE__ */ React.createElement("div", { className: "si-err", role: "alert" }, err), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary si-submit", disabled: busy }, busy ? "\u2026" : mode === "login" ? "Log in" : wantInvite ? "Create instructor account" : "Create practice account")), mode === "register" && /* @__PURE__ */ React.createElement("div", { className: "si-note" }, "The server sends no email at all \u2014 no verification, no reset \u2014 so remember your password; only the administrator can reset it.", " ", "The account keeps your email address, a hash of your password, which exercises you have solved and the classes you join. ", /* @__PURE__ */ React.createElement("a", { href: "/about/#accounts", target: "_blank", rel: "noopener" }, "What is stored"), ".", classCode ? null : /* @__PURE__ */ React.createElement(React.Fragment, null, " Invite codes come from ", /* @__PURE__ */ React.createElement("a", { href: "mailto:tmurrays@tcd.ie" }, "tmurrays@tcd.ie"), "."))), /* @__PURE__ */ React.createElement("div", { className: "si-tiers" }, /* @__PURE__ */ React.createElement("div", { className: "si-tiers-kicker" }, "What an account changes"), tierRows.map((t) => /* @__PURE__ */ React.createElement("div", { className: "si-tier", key: t.title }, /* @__PURE__ */ React.createElement("span", { className: "si-tier-mark " + t.cls, "aria-hidden": "true" }, t.mark), /* @__PURE__ */ React.createElement("div", { className: "si-tier-main" }, /* @__PURE__ */ React.createElement("div", { className: "si-tier-title" }, t.title), /* @__PURE__ */ React.createElement("div", { className: "si-tier-body" }, t.body)))))));
 }
 function VersionShareModal({ v, onClose, token, onCode }) {
   const url = window.location.origin + "/v/" + v.slug;
@@ -18816,7 +18901,7 @@ function AssignPage({ token, initialVersionId, catalogue, onBack, onAuthGone }) 
       const now = await api("GET", "/api/collections/versions/records/" + v.id);
       const bundle = window.ComposeAuthoring.assignedBundle(now.bundle, v.bundle, sel, v.title);
       bundle.engineVersion = window.LC && window.LC.VERSION || void 0;
-      const j = await api("PATCH", "/api/collections/versions/records/" + v.id, { bundle });
+      const j = await api("PATCH", "/api/collections/versions/records/" + v.id, { bundle, basedOn: now.updated });
       setVersions((list) => (list || []).map((x) => x.id === v.id ? j : x));
       setSel(selectionFrom(j));
       setSaveState("saved");
@@ -19648,7 +19733,8 @@ function App() {
     if (!hosted2 || !("serviceWorker" in navigator) || !(window.location.protocol === "https:" || window.location.hostname === "localhost")) return;
     try {
       navigator.serviceWorker.addEventListener("controllerchange", () => {
-        [window.location.pathname].concat(composeReadUnlocked().map((k) => "/files/worksheets/" + k + ".compose.json")).forEach((u) => {
+        const fonts = performance.getEntriesByType("resource").map((r) => new URL(r.name)).filter((u) => u.origin === window.location.origin && u.pathname.startsWith("/fonts/")).map((u) => u.pathname);
+        [window.location.pathname].concat(composeReadUnlocked().map((k) => "/files/worksheets/" + k + ".compose.json"), fonts).forEach((u) => {
           fetch(u).catch(() => {
           });
         });
@@ -19846,7 +19932,7 @@ function App() {
     const list = bundle.worksheets || bundle.exercises || [];
     const w = (wsKey ? list.find((x) => x && x.key === wsKey) : list[0]) || null;
     const text = w ? typeof w.text === "string" ? w.text : JSON.stringify(w.content) : null;
-    setHosted({ versionId: v.id, slug: v.slug, mode: v.mode || "practice", title: v.title });
+    setHosted({ versionId: v.id, slug: v.slug, mode: v.mode || "practice", title: v.title, base: w ? { key: w.key, stamp: window.ComposeAuthoring.contentStamp(w) } : null });
     openInEditor({ text, key: w ? w.key : null, fresh: text === null });
   }
   function editUserExercise(key) {
@@ -19889,7 +19975,7 @@ function App() {
       });
       const v = await r.json().catch(() => null);
       if (!r.ok || !v || !v.id) throw new Error(v && (v.message || v.error) || "request failed (" + r.status + ")");
-      setHosted({ versionId: v.id, slug: v.slug, mode: v.mode || "practice", title: v.title });
+      setHosted({ versionId: v.id, slug: v.slug, mode: v.mode || "practice", title: v.title, base: { key, stamp: window.ComposeAuthoring.contentStamp({ content: obj }) } });
       setShareVersion(v);
       done = key;
       refreshOwnVersions();
@@ -19955,7 +20041,7 @@ function App() {
   useEffect(() => {
     if (!pendingOpen) return;
     if (!LIB.some((l) => l.key === pendingOpen.key)) return;
-    if (pendingOpen.force || page === "practice") openWorksheetKey(pendingOpen.key, { keepSel: pendingOpen.keepSel });
+    if (pendingOpen.force || page === "practice") openWorksheetKey(pendingOpen.key, { keepSel: pendingOpen.keepSel, passive: !pendingOpen.force });
     setPendingOpen(null);
   }, [pendingOpen, LIB]);
   const urlCodeSeenRef = useRef(false);
@@ -20449,7 +20535,7 @@ function App() {
     };
   }).filter(Boolean), [LIB]);
   function openWorksheetKey(key, opts) {
-    setPage("practice");
+    if (!(opts && opts.passive)) setPage("practice");
     setCustom(null);
     setFileKey(key);
     setExOpen(true);
@@ -21201,6 +21287,8 @@ function App() {
         },
         hosted,
         onLeaveHosted: () => setHosted(null),
+        onHostedSaved: (base) => setHosted((h) => h ? { ...h, base } : h),
+        onOpenHosted: openHostedEditor,
         hostedToken: auth && auth.token,
         canShare: tier === "instructor" && !!auth,
         shareBusy,

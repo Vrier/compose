@@ -68,6 +68,23 @@ const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" crossorigin="anonymous" />`;
 
+/* S124: the hosted pages serve the same fonts themselves (from the @fontsource
+   packages, SIL Open Font License), so a visit tells Google nothing. The
+   single-file builds of dist/ keep the link: they have no server of their own.
+   Returns the @font-face rules and the files they need, [name, path]. */
+export function ownFonts() {
+  const faces = [['spectral', ['300', '400', '500', '600', '700', '400-italic', '500-italic', '600-italic']], ['ibm-plex-mono', ['400', '500', '600']]];
+  const files = new Map(), css = [];
+  for (const [pkg, weights] of faces) for (const w of weights) {
+    const dir = path.join(NM, '@fontsource', pkg);
+    css.push(read(path.join(dir, w + '.css')).replace(/\/\*[^*]*\*\/\s*/g, '')
+      .replace(/url\(\.\/files\/([\w-]+\.woff2)\) format\('woff2'\), url\([^)]*\) format\('woff'\)/g, (_, f) => { files.set(f, path.join(dir, 'files', f)); return "url(/fonts/" + f + ") format('woff2')"; }));
+  }
+  const out = css.join('\n');
+  if (/\.\/files\//.test(out) || !files.size) throw new Error('ownFonts: the @fontsource stylesheets are not in the form expected');
+  return { head: '<style>\n' + out + '\n</style>', files: [...files] };
+}
+
 const THUMB = `<template id="__bundler_thumbnail">
   <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
     <rect width="100" height="100" fill="#efe7d6" />
@@ -156,7 +173,7 @@ export function buildParts(srcDir) {
 }
 
 /* ---- assemblePage -------------------------------------------------------- */
-export function assemblePage(parts, { title, identityJS, libraryJS = '', extraHeadJS = '', headMeta = '' }) {
+export function assemblePage(parts, { title, identityJS, libraryJS = '', extraHeadJS = '', headMeta = '', fonts = FONTS }) {
   const out = [
     '<!DOCTYPE html>',
     '<html lang="en" data-theme="parchment">',
@@ -167,7 +184,7 @@ export function assemblePage(parts, { title, identityJS, libraryJS = '', extraHe
     headMeta || '',   // S15: description/OG/canonical/icon on hosted pages
     block(identityJS),
     extraHeadJS ? block(extraHeadJS) : '',
-    FONTS,
+    fonts,
     '<style>\n' + safe(parts.css) + '\n</style>',
     THUMB,
     '</head>',

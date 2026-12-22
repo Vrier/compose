@@ -344,6 +344,20 @@ Predicate Abstraction binds every variable of its index under the landing site.
 A raise clears the meaning of every node over the new trace
 (`ComposeReadings.afterRaise`, S113): it was worked out with the phrase in place.
 
+## Saves, storage and what is kept
+
+- A save of a hosted worksheet checks the copy on the server against the one the
+  editor opened (S124: `hosted.base`, `contentStamp` in authoring.js) and asks when
+  they differ. The request says which state of the version it was made from
+  (`basedOn`, the record's `updated`), and `versions.pb.js` answers 409 when that has
+  been replaced; a save that leaves it out goes through.
+- `limits.pb.js` holds an account to twelve progress records and keeps each with its
+  owner. `drafts` is closed (migration 1751700011): nothing used it.
+- The hosted pages serve their own fonts from `/fonts/` (`ownFonts` in
+  build/assemble.mjs, from the @fontsource packages); only `dist/` and an exported
+  reading still link Google's. /about, under Accounts, says what the server keeps: a
+  new thing stored goes there too, and into the note under the sign-up form.
+
 ## Feedback from anyone
 
 The Send feedback form (S121: `FeedbackDialog` in app.jsx, `/feedback/` and

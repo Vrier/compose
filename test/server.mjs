@@ -730,6 +730,35 @@ async function main() {
   for (let i = 0; i < 12; i++) sent.push((await fb({ message: 'again ' + i })).status);
   expect('a flood of messages is stopped (429)', sent.includes(429), sent.join(' '));
 
+  // ---- S124: how much one account can store, and saves made over each other
+  const mk = async (island, token = TSTU, user = STUID) => (await req('POST', '/api/collections/progress/records', { token, body: { user, island, data: { a: 1 } } })).status;
+  const made = [];
+  for (let i = 0; i < 14; i++) made.push(await mk('full' + i));
+  expect('an account cannot make progress records without end', made.filter((s) => s === 200).length <= 12 && made[13] === 400, made.join(' '));
+  r = await req('GET', '/api/collections/progress/records?perPage=50', { token: TSTU });
+  const mine = r.json.items || [];
+  expect('it has twelve at most, its own', mine.length === 12, mine.length);
+  r = await req('PATCH', `/api/collections/progress/records/${mine[0].id}`, { token: TSTU, body: { user: AID, data: { a: 2 } } });
+  expect('a progress record still saves', r.status === 200 && r.json.data.a === 2, r.text.slice(0, 160));
+  expect('and stays with the account that made it', r.json && r.json.user === STUID, r.text.slice(0, 160));
+  r = await req('POST', '/api/collections/drafts/records', { token: TSTU, body: { user: STUID, title: 'x', text: 'y' } });
+  expect('nobody writes to drafts', r.status === 403 || r.status === 400, r.status);
+
+  r = await req('GET', `/api/collections/versions/records/${VID}`, { token: TA });
+  const seenAt = r.json.updated, theBundle = r.json.bundle;
+  r = await req('PATCH', `/api/collections/versions/records/${VID}`, { token: TA, body: { bundle: theBundle, basedOn: seenAt } });
+  expect('a save made from the version as it is goes through', r.status === 200, r.text.slice(0, 160));
+  r = await req('PATCH', `/api/collections/versions/records/${VID}`, { token: TA, body: { bundle: theBundle, basedOn: seenAt } });
+  expect('one made from a state replaced since is refused (409)', r.status === 409, r.status + ' ' + r.text.slice(0, 160));
+  r = await req('PATCH', `/api/collections/versions/records/${VID}`, { token: TA, body: { bundle: theBundle } });
+  expect('one that does not say goes through, as before', r.status === 200, r.text.slice(0, 160));
+
+  // the fonts come from the site
+  r = await req('GET', '/', { raw: true });
+  expect('the app links no font from elsewhere', !/<link[^>]+(googleapis|gstatic)/.test(r.text.slice(0, r.text.indexOf('<body>'))) && r.text.includes('url(/fonts/spectral-latin-400-normal.woff2)'));
+  r = await req('GET', '/fonts/spectral-latin-400-normal.woff2', { raw: true });
+  expect('and serves them', r.status === 200 && r.text.startsWith('wOF2'), r.status);
+
   // S122 — the check deploy.sh ends with: an answer passes, silence is an error
   if (process.platform !== 'win32') {
     const health = (url) => { try { execFileSync('bash', [path.join(ROOT, 'deploy', 'health.sh'), url, '1'], { stdio: 'ignore' }); return 0; } catch (e) { return e.status; } };

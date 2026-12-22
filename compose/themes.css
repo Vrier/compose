@@ -591,6 +591,7 @@ kbd { font-family: var(--mono); font-size: 0.88em; background: var(--panel-2); b
 .fe-title-input::placeholder { color: var(--faint-text); }
 .fe-header-right { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; align-items: center; }
 .fe-import-btn, .fe-export-btn { font-size: 13px !important; }
+.fe-export-btn.btn-primary { border: 0; border-radius: 999px; padding: 6px 12px; font-family: inherit; font-weight: 600; cursor: pointer; }
 .fe-load-app-btn { font-size: 13px !important; padding: 6px 12px !important; }
 /* minimized-editor floating pill */
 .editor-min-pill {
@@ -1645,6 +1646,8 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 
 
 /* S4: editor save-to-server status */
+.fe-conflict { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 9px 16px; background: var(--accent-soft); border-bottom: var(--bw) solid var(--accent); color: var(--ink); font-size: 13.5px; }
+.fe-conflict > span { flex: 1 1 320px; }
 .fe-srv-ok { color: var(--good); font-size: 12.5px; cursor: pointer; }
 .fe-srv-err { color: var(--bad); font-size: 12.5px; cursor: pointer; max-width: 340px; }
 
@@ -3552,3 +3555,32 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
 .link-note[hidden] { display: none; }
 @media (max-width: 760px) { .link-note { left: 10px; bottom: 8px; max-width: calc(100% - 20px); } }
 @media print { .lk[data-lk] { background: none; border-bottom: 0; } .link-note { display: none; } }
+
+/* ---- S124: a phone held sideways ------------------------------------------
+   Wide and very low: the tree on the left and the dock on the right, the tabs
+   down the left edge, and no header (the Exercises tab leads to the worksheets
+   and the Menu to the settings). With the keyboard up the rules of html.kb-up
+   above hold. `sidewaysPhone` in mobile.jsx chooses the phone's layout here. */
+@media (orientation: landscape) and (max-height: 499px) and (min-width: 540px) {
+  html:not(.kb-up) .app.is-mobile { flex-direction: row; }
+  html:not(.kb-up) .app.is-mobile > .app-main { flex: 1; min-width: 0; }
+  html:not(.kb-up) .app.is-mobile > .mb-foot {
+    order: -1; flex: none; width: calc(66px + env(safe-area-inset-left, 0px)); height: 100%;
+    padding: 0 0 0 env(safe-area-inset-left, 0px); border-top: 0; border-right: var(--bw) solid var(--line);
+  }
+  html:not(.kb-up) .app.is-mobile .mb-tabbar { height: 100%; grid-template-columns: 1fr; grid-template-rows: repeat(4, 1fr); }
+  html:not(.kb-up) .app.is-mobile .mb-tab { min-width: 0; }
+  html:not(.kb-up) .app.is-mobile .mb-tab.on { box-shadow: inset 2px 0 0 var(--accent); }
+  html:not(.kb-up) .app.is-mobile .mb-dhead { display: none; }
+  html:not(.kb-up) .stage.phone-stage {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, 46%); grid-template-rows: auto minmax(0, 1fr);
+  }
+  /* the whole tree is for looking at: a tap on a node leads back to the focus view */
+  html:not(.kb-up) .stage.phone-stage:not(.focus-mode) { grid-template-columns: minmax(0, 1fr) 150px; }
+  html:not(.kb-up) .stage.phone-stage:not(.focus-mode) .prob-eyebrow:not(.eb-mismatch) { display: none; }
+  html:not(.kb-up) .stage.phone-stage > * { grid-column: 1; min-width: 0; }
+  html:not(.kb-up) .stage.phone-stage > .dock {
+    grid-column: 2; grid-row: 1 / -1; max-height: none; height: 100%; border-top: 0; border-radius: 0;
+    border-left: var(--bw) solid var(--line); box-shadow: none; padding-right: calc(14px + env(safe-area-inset-right, 0px));
+  }
+}

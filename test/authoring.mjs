@@ -328,6 +328,9 @@ ok(/not valid JSON/.test(A.openWorksheet('{"compose": 1,').error) && /set of wor
   const current = JSON.parse(JSON.stringify(loaded)); current.worksheets[0].content = sheet('EDITED AGAIN'); current.worksheets.push({ key: 'new', title: 'New', content: sheet('New') });
   const late = A.assignedBundle(current, loaded, [rows[0]], 'Class');
   ok(late.worksheets.map((w) => w.key).join() === 'ch7.1-adj,new' && /EDITED AGAIN/.test(JSON.stringify(late)), 'what was edited or added elsewhere since the page opened stays', JSON.stringify(late.worksheets.map((w) => w.key)));
+  const fewer = { ...loaded, worksheets: [loaded.worksheets[0]] };
+  ok(A.assignedBundle(fewer, loaded, rows.concat([lib]), 'Class').worksheets.map((w) => w.key).join() === 'ch7.1-adj,ch7.3-relcl', 'what was taken out elsewhere stays out (S124)');
+  ok(A.contentStamp({ content: { a: 1, b: [{ c: 2, d: 3 }] } }) === A.contentStamp({ text: '{"b":[{"d":3,"c":2}],"a":1}' }) && A.contentStamp({ content: { a: 1 } }) !== A.contentStamp({ content: { a: 2 } }), 'a worksheet is told from another by its content, not by the order of its fields (S124)');
   const old = A.assignedBundle({ compose_bundle: 1, exercises: loaded.worksheets }, { exercises: loaded.worksheets }, rows, 'Class');
   ok(old.exercises === undefined && old.worksheets.length === 2 && old.title === 'Class', 'a bundle that lists its worksheets under exercises is written with worksheets');
 }

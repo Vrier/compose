@@ -44,6 +44,10 @@ onRecordCreateRequest((e) => {
 /* Slug and opens are server-managed — strip them from client updates. */
 onRecordUpdateRequest((e) => {
   const orig = e.record.original();
+  // S124: a save says which state of the version it was made from; one made
+  // from a state that has been replaced since is refused
+  const basedOn = (e.requestInfo().body || {}).basedOn;
+  if (basedOn && String(basedOn) !== orig.getString('updated')) throw new ApiError(409, 'This version has been saved from somewhere else since.');
   e.record.set('slug', orig.getString('slug'));
   e.record.set('opens', orig.getInt('opens'));
   e.record.set('owner', orig.getString('owner'));

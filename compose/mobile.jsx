@@ -44,6 +44,12 @@ function useIsMobile(breakpoint) {
    override collapses to phone/desktop only (the More-sheet toggle offers those
    two). S55: tablet gets its own adaptive-drawer chrome between the phone
    breakpoint and the desktop three-column layout. */
+function sidewaysPhone() {
+  try {
+    return window.innerHeight < 500 && window.innerWidth > window.innerHeight
+      && Math.min(window.screen.width, window.screen.height) < 540 && window.matchMedia('(pointer: coarse)').matches;
+  } catch (e) { return false; }
+}
 function useLayoutMode(phoneBp, tabletBp) {
   const pbp = phoneBp || 760;
   const tbp = tabletBp || 1180;
@@ -54,6 +60,9 @@ function useLayoutMode(phoneBp, tabletBp) {
     if (forced === 'mobile') return 'phone';
     const w = (typeof window !== 'undefined') ? window.innerWidth : 1200;
     if (w <= pbp) return 'phone';
+    // S124: a phone held sideways is wide enough for the tablet's layout and
+    // far too low for it
+    if (w < tbp && sidewaysPhone()) return 'phone';
     if (w < tbp) return 'tablet';
     return 'desktop';
   };

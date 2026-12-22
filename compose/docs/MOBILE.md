@@ -27,6 +27,10 @@ The same body has a Tree switch off the phone, **Mouse wheel zooms the tree**
 - **Derive header** (`mb-dhead`): collection kicker, then the worksheet title
   with a ▾, which is the switch (tap → the Worksheets page, back to Derive,
   S100).
+- **Held sideways** (S124, `sidewaysPhone` in mobile.jsx): a touch screen under
+  500px high keeps the phone's layout, with the tree on the left, the dock on the
+  right and the tabs down the left edge (the last block of themes.css). The header
+  is hidden there. Turning the phone keeps what is being written.
 - **Exercise row** (`ExerciseTurn` in views.jsx, S123): 48px arrows over
   `flatNav` on either side of the sentence, with `ExercisePlace` between them:
   "Exercise 9 of 18" over a bar for how many are solved. The arrows stay in

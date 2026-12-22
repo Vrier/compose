@@ -846,7 +846,7 @@ function useDraft({ initialText, initialKey, fresh }) {
 }
 
 /* ---- FileEditor (main) ---------------------------------------------------- */
-function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimize, initialText, initialKey, fresh, asPage, hosted, onLeaveHosted, hostedToken, canShare, shareBusy, onShare }) {
+function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimize, initialText, initialKey, fresh, asPage, hosted, onLeaveHosted, onHostedSaved, onOpenHosted, hostedToken, canShare, shareBusy, onShare }) {
   const draft = useDraft({ initialText, initialKey, fresh });
   const { state, setState, editKey, setEditKey, undo, redo } = draft;
   const [savedFlash, setSavedFlash] = useState(false);
@@ -983,7 +983,10 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
   // in-app account token — the vendored-SDK path died with /edit/:id.
   const [srvMsg, setSrvMsg] = useState(null);
   const [srvBusy, setSrvBusy] = useState(false);
-  async function saveToServer() {
+  // S124: `hosted.base` is the copy on the server that this draft goes back to.
+  // Where the server has another by now (a second tab, another computer), the
+  // save stops and asks. `over` is the answer that this draft replaces it.
+  async function saveToServer(over) {
     const H = hosted;
     if (!H) return;
     if (!hostedToken) { setSrvMsg({ kind: 'err', msg: 'Not signed in — sign in and try again.' }); return; }
@@ -1001,18 +1004,27 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       if (!key) key = window.composeSlug(obj.title || 'worksheet') + '-' + Math.random().toString(36).slice(2, 6);
       const entry = { key, title: obj.title || key, content: obj };
       const idx = list.findIndex((w) => w && w.key === key);
+      const stamp = window.ComposeAuthoring.contentStamp, theirs = idx >= 0 ? stamp(list[idx]) : null, mine = stamp({ content: obj });
+      if (over !== true && H.base && H.base.key === key && theirs !== null && theirs !== H.base.stamp && theirs !== mine) {
+        setSrvMsg({ kind: 'conflict', msg: 'Not saved: this worksheet has been changed on the server since you opened it, in another tab or on another computer.', version: v, key });
+        setSrvBusy(false);
+        return;
+      }
       // whatever else the bundle keeps with the worksheet stays with it
       if (idx >= 0) { const { text: _t, ...kept } = list[idx]; list[idx] = { ...kept, ...entry }; } else list.push(entry);
       bundle.engineVersion = (window.LC && window.LC.VERSION) || undefined; // W14: grader-version provenance
       const pr = await fetch('/api/collections/versions/records/' + H.versionId, {
         method: 'PATCH', headers: { Authorization: hostedToken, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ bundle }),
+        // the server refuses a save made over a version it has replaced meanwhile
+        body: JSON.stringify({ bundle, basedOn: v.updated }),
       });
+      if (pr.status === 409) throw new Error('the version was being saved from somewhere else at the same moment. Save again.');
       if (!pr.ok) {
         let j = null; try { j = await pr.json(); } catch (e2) {}
         throw new Error((j && (j.error || j.message)) || ('request failed (' + pr.status + ')'));
       }
       setEditKey(key); draft.markSaved(state);
+      if (onHostedSaved) onHostedSaved({ key, stamp: mine });
       setSrvMsg({ kind: 'ok', msg: (idx >= 0 ? 'Saved' : 'Added as a new worksheet') + ', live for students at /v/' + H.slug });
     } catch (err) {
       setSrvMsg({ kind: 'err', msg: 'Save to server failed: ' + (err.message || 'unknown error') });
@@ -1074,7 +1086,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
                   <span className="fe-page-kicker-label">Worksheet editor{hosted ? ' · ' + hosted.title : ''}</span>
                   <span className={'fe-page-status' + (srvMsg ? (srvMsg.kind === 'ok' ? ' ok' : ' err') : (savedFlash ? ' ok' : ''))} role="status" aria-live="polite">
                     <span className="fe-status-dot" aria-hidden="true" />
-                    {srvMsg ? srvMsg.msg : (savedFlash ? 'Saved' : (editKey ? 'Editing a saved worksheet' : 'Draft, kept in this browser'))}
+                    {srvMsg ? (srvMsg.kind === 'conflict' ? 'Not saved' : srvMsg.msg) : (savedFlash ? 'Saved' : (editKey ? 'Editing a saved worksheet' : 'Draft, kept in this browser'))}
                   </span>
                 </div>
               )}
@@ -1110,7 +1122,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
               )}
             </span>
             {hosted && (
-              <button className="btn-primary fe-export-btn" onClick={saveToServer} disabled={srvBusy}
+              <button className="btn-primary fe-export-btn" onClick={() => saveToServer()} disabled={srvBusy}
                 title={'Save this worksheet into the hosted version "' + hosted.title + '" — students see the change immediately'}>
                 {srvBusy ? '⟳ Saving…' : <>{icoL('upload-cloud')}Save to server</>}
               </button>
@@ -1122,11 +1134,20 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
                 {shareBusy ? '⟳ …' : <>{icoL('share')}{hosted ? 'Share · code + QR' : 'Host & get code'}</>}
               </button>
             )}
-            {srvMsg && <span className={srvMsg.kind === 'ok' ? 'fe-srv-ok' : 'fe-srv-err'} onClick={() => setSrvMsg(null)}>{srvMsg.msg}</span>}
+            {srvMsg && srvMsg.kind !== 'conflict' && <span className={srvMsg.kind === 'ok' ? 'fe-srv-ok' : 'fe-srv-err'} onClick={() => setSrvMsg(null)}>{srvMsg.msg}</span>}
             <button className="icon-btn" onClick={minimize} aria-label="Minimise editor" title="Minimise — keep editing later from the floating tab">–</button>
             <button className="icon-btn" onClick={onClose} aria-label="Close">✕</button>
           </div>
         </div>
+        {srvMsg && srvMsg.kind === 'conflict' && (
+          <div className="fe-conflict" role="alert">
+            <span>{srvMsg.msg}</span>
+            <button type="button" className="btn-ghost" onClick={() => { const m = srvMsg; setSrvMsg(null); if (onOpenHosted) onOpenHosted(m.version, m.key); }}
+              title="Open the copy on the server. This draft stays under File.">Open the saved one</button>
+            <button type="button" className="btn-ghost" onClick={() => { setSrvMsg(null); saveToServer(true); }}
+              title="Replace the copy on the server with this draft">Save mine over it</button>
+          </div>
+        )}
 
         {draft.notice && (
           <div className="fe-notice" role="status">
