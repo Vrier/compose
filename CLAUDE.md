@@ -335,7 +335,16 @@ these pointers alone, and requires each to be finished.
 `ExercisePlace` (views.jsx, S123) says which exercise is open over a bar for how
 many are solved, in all three layouts; a bare count such as 1/10 reads as the place
 one is at, so none stands beside the arrows. On a phone `ExerciseTurn` puts it between
-large arrows on either side of the sentence (`exNav` in app.jsx).
+large arrows, over the sentence (`exNav` in app.jsx).
+
+## Buttons
+
+One family (S131, the last block of themes.css): rounded, 14 to 15px, semibold. Round
+buttons lead from one thing to the next (exercises, ready nodes), and the way on to the
+next exercise is the filled one, with a green ring once the exercise is solved. On a
+phone the derivation's buttons are one bar (`.deriv-bar`), so a button added to the row
+in `TreeView` needs an icon (`icoL`) and a short name. Labels are in ordinary letters
+where they can hold notation: capitals turn the β of β-reduction into a B.
 
 ## Releases
 

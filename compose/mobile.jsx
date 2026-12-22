@@ -481,12 +481,12 @@ function FocusStage({ self, mother, daughters, layout, statusOf, routeIds, onGo,
 function FocusPager({ title, sub, onPrev, onNext, disabled }) {
   return (
     <div className="focus-pager">
-      <button className="fpg-btn" onClick={onPrev} disabled={disabled} aria-label="Previous node ready to compose">‹</button>
+      <button className="fpg-btn" onClick={onPrev} disabled={disabled} aria-label="Previous node ready to compose">{ico('chevron-left', 22)}</button>
       <div className="fpg-text" aria-live="off">
         <div className="fpg-title">{title}</div>
         {sub && <div className="fpg-sub">{sub}</div>}
       </div>
-      <button className="fpg-btn" onClick={onNext} disabled={disabled} aria-label="Next node ready to compose">›</button>
+      <button className="fpg-btn" onClick={onNext} disabled={disabled} aria-label="Next node ready to compose">{ico('chevron-right', 22)}</button>
     </div>
   );
 }

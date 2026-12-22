@@ -442,7 +442,7 @@ function ExercisePlace({ nav }) {
   );
 }
 /* S123: a phone's way through the worksheet: large arrows on either side of the
-   sentence, and which exercise this is. The next arrow is filled once the
+   sentence, and which exercise this is. The next arrow has a ring once the
    exercise is solved. They stay where they are from one exercise to the next: a
    long sentence goes under them. */
 function ExerciseTurn({ nav, long, children }) {
@@ -2035,7 +2035,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           <span>{mismatchNote ? 'Type mismatch' : 'Derivation'}</span>
         </div>
         <div className={'prob-head-row' + (focusMode && shortScreen ? ' ph-folded' : '')}>
-          <ExerciseTurn nav={exNav} long={String(sentence || '').length > (focusMode && shortScreen ? 26 : 50)}><h2 className="prob-title">{sentence ? <>"{sentence}"</> : <span className="q">Compute the meaning</span>}</h2></ExerciseTurn>
+          <ExerciseTurn nav={exNav} long={String(sentence || '').length > (focusMode && shortScreen ? 26 : 34)}><h2 className="prob-title">{sentence ? sentence : <span className="q">Compute the meaning</span>}</h2></ExerciseTurn>
           {(() => {
             const headActions = (<>
           {problem.targets && problem.targets.length >= 1 && !LC_ASSESSMENT && (teacherMode || !(hasReadings && problem.targetsShown === 'count')) && (
@@ -2047,7 +2047,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           {viewSwitches && viewSwitches.length > 0 && (
             <span className="view-wrap" ref={viewRef}>
               <button type="button" className={'btn-ghost view-btn' + (viewOpen ? ' on' : '')} aria-haspopup="true" aria-expanded={viewOpen}
-                title="View: how the tree is shown and worked" onClick={() => setViewOpen((v) => !v)}>{icoL('sliders')}View <span aria-hidden="true">▾</span></button>
+                title="View: how the tree is shown and worked" onClick={() => setViewOpen((v) => !v)}>{icoL('sliders')}View<span className="view-caret" aria-hidden="true">{ico('chevron-down', 15)}</span></button>
               {viewOpen && (() => {
                 const rows = viewSwitches.map((sw) => (
                   <div className="settings-row" key={sw.id}>
@@ -2066,7 +2066,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             <button className="btn-ghost latex-btn" title="Copy this derivation as LaTeX (forest) — paste into a handout or paper" onClick={copyLaTeX}>{latexCopied ? '✓ Copied' : <>{icoL('copy')}Copy LaTeX</>}</button>
           )}
           {onExportPng && (
-            <button type="button" className="btn-ghost png-btn" disabled={exporting} title="Save the derivation as it stands as a picture (PNG)" aria-label="Save the derivation as a picture (PNG)" onClick={onExportPng}>{exporting ? 'Rendering…' : (phone ? ico('image', 16) : <>{icoL('image')}PNG</>)}</button>
+            <button type="button" className="btn-ghost png-btn" disabled={exporting} title="Save the derivation as it stands as a picture (PNG)" aria-label="Save the derivation as a picture (PNG)" onClick={onExportPng}>{exporting ? 'Rendering…' : <>{icoL('image')}{phone ? 'Picture' : 'PNG'}</>}</button>
           )}
           {hintList && !shown && (
             <button className="btn-ghost hint-btn" title="Reveal the next hint"
@@ -2091,7 +2091,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           )}
             </>);
             // S94: a short screen in the focus view has no room for this row
-            if (!(focusMode && shortScreen)) return headActions;
+            if (!(focusMode && shortScreen)) return <div className="deriv-bar">{headActions}</div>;
             return (
               <details className="ph-more" onClick={(e) => { if (e.target.closest && e.target.closest('.ph-more-menu button')) e.currentTarget.removeAttribute('open'); }}>
                 <summary className="btn-ghost ph-more-btn" aria-label="More: truth conditions, reset, hints">⋯</summary>
@@ -2406,7 +2406,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             acts.push(<button key={'w' + c.id} className="btn-ghost focus-act" onClick={() => { focusIntoDockRef.current = true; openWriter(c); }}>Write the entry for ⟨{String(c.word).replace(/_/g, ' ')}⟩</button>);
           }
           if (isRaisable(focusNode)) acts.push(<button key="qr" className="btn-ghost focus-act" onClick={() => startQRPick(focusNode)}>⤒ Raise</button>);
-          if (fm && !shown) acts.push(<button key="rs" className="btn-ghost focus-act" onClick={() => resetNode(focusNode)}>↺ Reset this node</button>);
+          if (fm && !shown) acts.push(<button key="rs" className="btn-ghost focus-act" onClick={() => resetNode(focusNode)}>{icoL('rotate-ccw')}Reset this node</button>);
           return acts.length ? <div className="focus-acts" role="group" aria-label={'Actions for ' + (focusNode.label || 'this node')}>{acts}</div> : null;
         })()}
         {!stuckNode && !selected && !qrPick && !allDone && !focusMode && (
@@ -2424,7 +2424,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           </div>
         )}
         {allDone && !answerGiven && !hasReadings && !hasSingleTarget && <Feedback kind="good">Derivation complete — the root meaning is computed. Pick the next exercise on the left.</Feedback>}
-        {allDone && hasSingleTarget && singleFb && singleFb.ok && !singleFb.targetError && <Feedback kind="good">✓ Correct derivation — the meaning matches the target.</Feedback>}
+        {allDone && hasSingleTarget && singleFb && singleFb.ok && !singleFb.targetError && <Feedback kind="good">Correct derivation — the meaning matches the target.</Feedback>}
         {allDone && hasSingleTarget && singleFb && singleFb.ok && singleFb.targetError && <Feedback kind="warn">Derivation complete, but the target could not be checked — tell your instructor.</Feedback>}
         {allDone && hasSingleTarget && singleFb && !singleFb.ok && <Feedback kind="bad">{singleFb.msg}</Feedback>}
         {verdict && !qrPick && (
@@ -2632,11 +2632,11 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             {/* S115: under the answer, above the keys. Below them it was out of sight on a phone. */}
             {fb && <div className="answer-says" ref={answerSaysRef}><Feedback kind={fb.kind}>{fb.msg}</Feedback></div>}
             {pieces && pieces.keys}
-            <div className="dock-tools">
+            <div className="dock-tools dt-answer">
               <SymbolPalette enabledOps={allowed && allowed.ops} idiom={isIdiom ? set.idiom : null} syntax={set && set.syntax} touch={coarse} onInsert={(t) => api.current && api.current.insert(t)} />
-              <span style={{ flex: 1 }} />
-              {onToggleAnswerTiles && <button className={'btn-ghost tiles-toggle' + (answerTiles ? ' on' : '')} aria-pressed={!!answerTiles} onClick={onToggleAnswerTiles}>▦ Tiles</button>}
-              <button className="btn-ghost" onClick={() => { if (selected.pa) { setSelected(null); } setChosen(null); setFb(null); }}>Back</button>
+              <span className="dock-space" style={{ flex: 1 }} />
+              {onToggleAnswerTiles && <button className={'btn-ghost tiles-toggle' + (answerTiles ? ' on' : '')} aria-pressed={!!answerTiles} onClick={onToggleAnswerTiles}>{icoL('grid')}Tiles</button>}
+              <button className="btn-ghost dock-back" onClick={() => { if (selected.pa) { setSelected(null); } setChosen(null); setFb(null); }}>Back</button>
             </div>
           </>);
         })()}
@@ -2667,7 +2667,7 @@ function LCExerciseHead({ eyebrow, title, group, problem, onReset, onUndoReset, 
       <div className="prob-eyebrow"><span>{eyebrow}</span></div>
       <div className="prob-head-row">
         <ExerciseTurn nav={exNav}><h2 className="prob-title"><span className="q">{title}</span></h2></ExerciseTurn>
-        {onReset && <button className="btn-ghost reset-deriv-btn" title="Reset this exercise" onClick={onReset}>↺ Reset</button>}
+        {onReset && <button className="btn-ghost reset-deriv-btn" title="Reset this exercise" onClick={onReset}>{icoL('rotate-ccw')}Reset</button>}
       </div>
       {onUndoReset && <ResetNotice what="exercise" onUndo={onUndoReset} />}
       {(group && group.directions) || problem.gloss ? (

@@ -242,7 +242,7 @@ with sync_playwright() as p:
         node = pg.locator(NODE + "[aria-label*='ready']").first
     node.focus(); pg.keyboard.press("Enter"); pg.wait_for_timeout(400)
     print("Enter on a focused node opens chooser:",
-          "CHOOSE A COMPOSITION RULE" in pg.inner_text("body"))
+          "CHOOSE A COMPOSITION RULE" in pg.inner_text("body").upper())
     print("role=dialog present when chooser open:", pg.locator("[role=dialog]").count() > 0)
     print("chooser has an accessible name:", bool(
         pg.evaluate("""() => { const d = document.querySelector('[role=dialog]'); if (!d) return '';
@@ -251,7 +251,7 @@ with sync_playwright() as p:
             const t = id && document.getElementById(id); return t ? t.textContent.trim() : ''; }""")))
     pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
     print("Escape closes chooser:",
-          "CHOOSE A COMPOSITION RULE" not in pg.inner_text("body"))
+          "CHOOSE A COMPOSITION RULE" not in pg.inner_text("body").upper())
     print("aria-live regions:", pg.locator("[aria-live]").count(),
           "| role=status:", pg.locator("[role=status]").count(),
           "| role=alert:", pg.locator("[role=alert]").count())

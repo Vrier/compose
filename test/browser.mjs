@@ -195,6 +195,10 @@ const JOURNEYS = [
     await fits(p, 'the phone layout');
     for (let i = 0; i < 6 && !(await count(p, '.pc-tok')); i++) { await seen(p, '.rule-card'); await click(p, card(await p.locator('.fpg-node').first().innerText().then((x) => /^S\b/.test(x)) ? 'Function Application' : 'Non-branching')); await p.waitForTimeout(400); }
     await seen(p, '.pc-tok');
+    // S131: every button of the answer step stands above the tabs, and part of the node is in view
+    const room = await p.evaluate(() => { const r = (q) => { const e = document.querySelector(q); return e && e.getBoundingClientRect(); }; const b = r('.dock-back'), t = r('.mb-tabbar'), n = r('.ft-focus .node-box'), d = r('.dock'); return { back: t.top - b.bottom, node: d.top - n.top, bar: document.querySelectorAll('.deriv-bar > *').length }; });
+    must(room.back >= 0, 'Back stands above the tabs (' + Math.round(room.back) + 'px)');
+    must(room.node >= 24, 'the node being worked on is in view (' + Math.round(room.node) + 'px)');
     // the pieces: the function's body, then its argument, put in one by one
     const input = p.locator('.dock input').first();
     await input.evaluate((el) => { const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(el, ''); el.dispatchEvent(new Event('input', { bubbles: true })); });

@@ -3320,8 +3320,8 @@ function App() {
         </div>
         <div className="ph-controls">
           <div className="ph-step" role="group" aria-label="Exercise navigation">
-            <button type="button" className="ph-arrow" disabled={flatIdx <= 0} onClick={() => gotoFlat(-1)} title="Previous exercise (J)" aria-label="Previous exercise (J)">‹</button>
-            <button type="button" className="ph-arrow" disabled={flatIdx < 0 || flatIdx >= flatNav.length - 1} onClick={() => gotoFlat(1)} title="Next exercise (K)" aria-label="Next exercise (K)">›</button>
+            <button type="button" className="ph-arrow" disabled={flatIdx <= 0} onClick={() => gotoFlat(-1)} title="Previous exercise (J)" aria-label="Previous exercise (J)">{ico('chevron-left', 20)}</button>
+            <button type="button" className="ph-arrow" disabled={flatIdx < 0 || flatIdx >= flatNav.length - 1} onClick={() => gotoFlat(1)} title="Next exercise (K)" aria-label="Next exercise (K)">{ico('chevron-right', 20)}</button>
           </div>
           {exPlace && <ExercisePlace nav={exPlace} />}
           {tier === 'instructor' && hosted && hosted.versionId && (
@@ -3445,9 +3445,9 @@ function App() {
         </div>
         {!pushed && hasContent && flatNav.length > 0 && (
           <div className="tb-step" role="group" aria-label="Exercise navigation">
-            <button type="button" className="tb-arrow" disabled={flatIdx <= 0} onClick={() => gotoFlat(-1)} title="Previous exercise (J)" aria-label="Previous exercise (J)">{'\u2039'}</button>
+            <button type="button" className="tb-arrow" disabled={flatIdx <= 0} onClick={() => gotoFlat(-1)} title="Previous exercise (J)" aria-label="Previous exercise (J)">{ico('chevron-left', 21)}</button>
             {exPlace && <ExercisePlace nav={exPlace} />}
-            <button type="button" className="tb-arrow" disabled={flatIdx < 0 || flatIdx >= flatNav.length - 1} onClick={() => gotoFlat(1)} title="Next exercise (K)" aria-label="Next exercise (K)">{'\u203a'}</button>
+            <button type="button" className="tb-arrow" disabled={flatIdx < 0 || flatIdx >= flatNav.length - 1} onClick={() => gotoFlat(1)} title="Next exercise (K)" aria-label="Next exercise (K)">{ico('chevron-right', 21)}</button>
           </div>
         )}
         {pushed && (
@@ -3903,7 +3903,7 @@ function App() {
             <span className="mb-ws-kicker">{custom ? (custom.test ? 'Test' : 'Scratch') : (collectionOf(lib) || 'Worksheets')}</span>
             <span className="mb-ws-title-row">
               <span className="mb-ws-title">{custom ? customName : (lib ? lib.title : 'No worksheet')}</span>
-              <span className="mb-ws-caret" aria-hidden="true">▾</span>
+              <span className="mb-ws-caret" aria-hidden="true">{ico('chevron-down', 18)}</span>
             </span>
           </span>
         </button>

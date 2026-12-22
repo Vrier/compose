@@ -25,17 +25,24 @@ The same body has a Tree switch off the phone, **Mouse wheel zooms the tree**
 ## Mobile UI pieces (all in `mobile.jsx` + `app.jsx`)
 
 - **Derive header** (`mb-dhead`): collection kicker, then the worksheet title
-  with a ▾, which is the switch (tap → the Worksheets page, back to Derive,
+  with a chevron, which is the switch (tap → the Worksheets page, back to Derive,
   S100).
 - **Held sideways** (S124, `sidewaysPhone` in mobile.jsx): a touch screen under
   500px high keeps the phone's layout, with the tree on the left, the dock on the
   right and the tabs down the left edge (the last block of themes.css). The header
   is hidden there. Turning the phone keeps what is being written.
-- **Exercise row** (`ExerciseTurn` in views.jsx, S123): 48px arrows over
-  `flatNav` on either side of the sentence, with `ExercisePlace` between them:
-  "Exercise 9 of 18" over a bar for how many are solved. The arrows stay in
-  place from one exercise to the next, so a long sentence goes under them; the
-  next one is filled once the exercise is solved. The tablet's app-bar and the
+- **Exercise row** (`ExerciseTurn` in views.jsx, S123, S131): round 48px arrows
+  over `flatNav` on either side of `ExercisePlace`, "Exercise 9 of 18" over a bar
+  for how many are solved, with the sentence under them. On a short screen the
+  sentence stands between the arrows. The next arrow is the filled one, and has
+  a green ring once the exercise is solved.
+- **The derivation's buttons** (`.deriv-bar`, S131): one bar, an icon over each
+  name. Five stand in a row; with six or more the bar has rows of three with the
+  icon beside the name. On a short screen they are in the ⋯ menu, as before. On
+  wider layouts `.deriv-bar` is `display: contents`.
+- **The answer's keys** (`.dt-answer`, S131): Tiles and Back are cells of the
+  same grid as the symbols and stand at the end of the last row where there is
+  room. The tablet's app-bar and the
   desktop header show the same `ExercisePlace`.
 - **Bottom tab bar** (`renderMobileFoot`, S55 slim four-tab bar) — Derive ·
   Exercises · Reference · Menu, with the tree, list, open-book and three-dot
@@ -73,7 +80,7 @@ The same body has a Tree switch off the phone, **Mouse wheel zooms the tree**
   the tab bar marks that tab. `help`, `instructors`, `account` and `library`
   are phone pages; a wider layout falls back to the derivation. The
   derivation switches are in the View menu of the tree's header (a sheet on
-  a phone), beside ⧉, the PNG export (S99).
+  a phone), beside Picture, the PNG export (S99).
 - **What goes with what** (S114, `useLinks` in views.jsx) — a tap lights a
   variable with its binder, or the step at the node in focus. The nearest
   variable within 26px of the finger is taken. A tap on another node goes there
@@ -153,7 +160,7 @@ The same body has a Tree switch off the phone, **Mouse wheel zooms the tree**
   `LCTiles.model` finds where each sub-term prints by printing the formula
   with the sub-term swapped for a placeholder; `LCTiles.names` maps a name the
   notation prints differently (hk's `w0` as `w`) back to the parser's. The
-  **Answer tiles** setting (Display, both settings panels, and **▦ Tiles** in
+  **Answer tiles** setting (Display, both settings panels, and **Tiles** in
   the dock) is kept per device in `localStorage['lc2-answer-tiles']`; unset,
   it is on for a phone and off elsewhere. `test/a11y.mjs` section C checks
   every composition step in the library: no piece brings anything the

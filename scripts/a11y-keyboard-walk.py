@@ -214,7 +214,7 @@ with sync_playwright() as p:
                     trace(f"{nid}: {picked}, typed {term}, accepted")
                 resolved = True
                 break
-            if "CHOOSE A COMPOSITION RULE" not in dock_text(pg):
+            if "CHOOSE A COMPOSITION RULE" not in dock_text(pg).upper():
                 trace(f"{nid}: {picked} applied, nothing to reduce")
                 resolved = True
                 break
