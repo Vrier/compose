@@ -23,6 +23,11 @@ www.tstephen.com {
 		X-Content-Type-Options "nosniff"
 		X-Frame-Options "SAMEORIGIN"
 	}
+	# A browser may keep a copy but asks whether it is still current before
+	# showing it, so a change shows on the next visit (S130). An unchanged file
+	# costs a 304. The fonts never change, so they are left out.
+	@revalidate not path /fonts/*
+	header @revalidate Cache-Control "no-cache"
 	# Visits to /whos-on-my-head/ (S126), read with deploy/visits.mjs. That page
 	# only: nothing else on this server has an access log. A line keeps the time,
 	# the page, the browser, the site that linked here (its name only) and the
