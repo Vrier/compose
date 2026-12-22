@@ -22,7 +22,7 @@ every derive-view text style in every palette.</li>
 <li><code>scripts/a11y-reflow.py</code> — the four states at 320&nbsp;px and at
 200% zoom.</li>
 </ul>
-<p>Last run 3 November 2026 against version 1.4.0, in Chromium 156 on Linux.
+<p>Last run 22 December 2026 against version 1.4.0, in Chromium 159 on Linux.
 Results: <b>zero axe violations</b> in all five states; the worksheet completes
 with the keyboard alone; <b>every measured text style clears 4.5:1</b> in all
 four palettes and in the high-contrast theme; no clipping or page-level
@@ -47,7 +47,7 @@ nodes, up to the mother, down to a daughter and across to a neighbour;
 <code>&lt;-&gt;</code>, <code>&amp;</code>, <code>~</code>), shown under each
 palette key, because the Ctrl shortcuts are reserved by some browsers.</li>
 <li>Animation stops under the operating system's reduce-motion setting, and a
-high-contrast theme is available under the settings cog, on by default if the system asks
+high-contrast theme is available under Settings, on by default if the system asks
 for more contrast.</li>
 </ul>
 
@@ -62,7 +62,7 @@ sequence is not yet confirmed.</li>
 <li>The tree is a diagram. It scrolls inside its own pane at narrow widths and
 at high zoom, which WCAG allows, but following a large derivation with a
 magnifier is still work.</li>
-<li>Roughly 660 contrast checks per run come back inconclusive rather than
+<li>Roughly 500 contrast checks per run come back inconclusive rather than
 passing. Almost all are axe declining to judge single characters and
 mathematical symbols; the styles behind them are measured by hand in the
 contrast script.</li>

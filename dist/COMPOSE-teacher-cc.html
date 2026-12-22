@@ -10,7 +10,7 @@ window.COMPOSE_CONFIG = {"role":"instructor","assignment":null};
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" crossorigin="anonymous" />
 <style>
 /* ===========================================================================
    COMPOSE — visual system
@@ -15327,7 +15327,7 @@ function DerivationRow({ item, id, set, allow, lex, sections, drawn, labels, onC
       className: "fe-hints-ta mono",
       rows: 3,
       spellCheck: false,
-      placeholder: 'One hint per line, revealed in order.\nThe final stage offers "Show answer" (hidden when the version is an assessment).',
+      placeholder: 'One hint per line, revealed in order.\nThe final stage offers "Show answer".',
       value: (item.hints || []).join("\n"),
       onChange: (e) => onChange({ hints: e.target.value.split("\n") })
     }
@@ -17387,12 +17387,12 @@ function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly }
   if (readOnly) return /* @__PURE__ */ React.createElement("div", { className: "rules-student-view" }, [
     ["fa", "Function Application", "FA", "A function of type \u27E8A,B\u27E9 combines with its argument of type A, producing type B \u2014 the fundamental composition rule.", "Select a parent node once both children have meanings; FA triggers when types compose correctly."],
     ["pm", "Predicate Modification", "PM", "Two sisters of the same predicate type \u27E8A,t\u27E9 combine conjunctively: \u03BBx.[F(x) \u2227 G(x)].", "For intersective adjectives modifying nouns. Select the parent, choose PM, then enter the conjoined predicate."],
-    ["nn", "Non-branching Node", "NN", "A single-child node automatically inherits its child\u2019s meaning.", "Articles, copulas, and bare labels resolve on their own \u2014 no input needed. Work upward from there."],
+    ["nn", "Non-branching Node", "NN", "A single-child node automatically inherits its child\u2019s meaning.", "Select a node with one daughter once the daughter has a meaning, then choose NN. Nothing has to be typed."],
     ["pa", "Predicate Abstraction", "PA", "At a \u03BB-binder (LP) node, abstracts over the variable of the trace, such as x\u2081, to produce a predicate of type \u27E8e,t\u27E9.", "After Quantifier Raising: select the LP node, choose PA, then enter \u03BBx\u2081.[inner meaning], with the index of the trace."],
     ["ifa", "Intensional Function Application", "IFA", "One sister has type \u27E8\u27E8s,\u03C3\u27E9,\u03C4\u27E9 \u2014 it takes the intension of its sister, wrapping it as \u03BBw\u2080.\u03B2. Applies to attitude verbs (believes, seeks) and modal heads.", "Select the parent once both children have meanings. IFA fires when a head requires an intensional argument \u27E8s,\u03C3\u27E9."]
   ].filter(([k]) => allowed[k]).map(([k, name, abbr, desc, when]) => {
     const auto = k === "nn" && allowed.autoNN;
-    return /* @__PURE__ */ React.createElement("div", { key: k, className: "rsv-rule-card" + (auto ? " auto-faded" : "") }, /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-hdr" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-abbr" }, abbr), /* @__PURE__ */ React.createElement("span", { className: "rsv-name" }, name), auto && /* @__PURE__ */ React.createElement("span", { className: "rsv-auto-tag" }, "Automatic")), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-desc" }, desc), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-when" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-when-label" }, "How to use:"), " ", auto ? "Applied automatically while Auto-resolve non-branching is on (the settings cog, top right)." : when));
+    return /* @__PURE__ */ React.createElement("div", { key: k, className: "rsv-rule-card" + (auto ? " auto-faded" : "") }, /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-hdr" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-abbr" }, abbr), /* @__PURE__ */ React.createElement("span", { className: "rsv-name" }, name), auto && /* @__PURE__ */ React.createElement("span", { className: "rsv-auto-tag" }, "Automatic")), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-desc" }, desc), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-when" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-when-label" }, "How to use:"), " ", auto ? "Applied automatically while Auto-resolve non-branching is on (the View menu, above the tree)." : when));
   }), window.LCData.SHIFTERS.some((s) => allowed.shift && allowed.shift[s.key]) && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "rsv-section-head" }, "Type-shifting"), window.LCData.SHIFTERS.filter((s) => allowed.shift && allowed.shift[s.key]).map((s) => /* @__PURE__ */ React.createElement("div", { key: s.key, className: "rsv-shift-card" }, /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-hdr" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-abbr rsv-abbr-shift" }, s.abbr || s.key.toUpperCase()), /* @__PURE__ */ React.createElement("span", { className: "rsv-name" }, s.name)), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-desc" }, s.desc)))), allowed.qr && /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-card" }, /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-hdr" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-abbr" }, "QR"), /* @__PURE__ */ React.createElement("span", { className: "rsv-name" }, "Quantifier Raising")), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-desc" }, "Moves a generalized-quantifier DP above an S node, leaving a coindexed trace and an LP binder for Predicate Abstraction."), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-when" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-when-label" }, "How to use:"), " Once a DP has a generalized-quantifier meaning, a drag handle appears. Drag it to the \u21D1 QR site above S.")));
   return /* @__PURE__ */ React.createElement("div", { className: "rules-body" }, /* @__PURE__ */ React.createElement("div", { className: "rules-sec-label" }, "Composition rules"), [
     ["fa", "Function Application", "Apply a function \u27E8A,B\u27E9 to its argument A."],
@@ -19593,8 +19593,14 @@ function App() {
   useEffect(() => {
     const b = window.COMPOSE_BUILD || {};
     const hosted2 = String(b.id || "").indexOf("hosted") === 0 && b.id !== "hosted-sandbox";
-    if (!hosted2 || !("serviceWorker" in navigator) || window.location.protocol !== "https:") return;
+    if (!hosted2 || !("serviceWorker" in navigator) || !(window.location.protocol === "https:" || window.location.hostname === "localhost")) return;
     try {
+      if (!navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => {
+        [window.location.pathname].concat(composeReadUnlocked().map((k) => "/files/worksheets/" + k + ".compose.json")).forEach((u) => {
+          fetch(u).catch(() => {
+          });
+        });
+      }, { once: true });
       navigator.serviceWorker.register("/sw.js").catch(() => {
       });
       const link = document.createElement("link");
@@ -22124,7 +22130,7 @@ function App() {
       /* @__PURE__ */ React.createElement("div", { className: "files-foot-slim" + (loadErr ? " err" : "") }, /* @__PURE__ */ React.createElement("span", { className: "ffs-icon" }, ico("upload", 16)), loadErr ? /* @__PURE__ */ React.createElement("span", { className: "ffs-err" }, loadErr) : isStudentBuild ? /* @__PURE__ */ React.createElement("span", null, "Drag a worksheet onto this panel, or ", /* @__PURE__ */ React.createElement("button", { className: "ffs-load-btn", onClick: () => {
         setLoadErr(null);
         if (fileInput.current) fileInput.current.click();
-      } }, "choose a file\u2026")) : /* @__PURE__ */ React.createElement("span", null, "Drag a ", /* @__PURE__ */ React.createElement("code", { className: "mono" }, ".compose.json"), " or ", /* @__PURE__ */ React.createElement("code", { className: "mono" }, ".compose-bundle.json"), " onto this panel to load it \u2014 or use ", /* @__PURE__ */ React.createElement("b", null, "Author \u2192 Import worksheet\u2026"), " in the sidebar."))
+      } }, "choose a file\u2026")) : /* @__PURE__ */ React.createElement("span", null, "Drag a ", /* @__PURE__ */ React.createElement("code", { className: "mono" }, ".compose.json"), " or ", /* @__PURE__ */ React.createElement("code", { className: "mono" }, ".compose-bundle.json"), " onto this panel to load it \u2014 or use ", /* @__PURE__ */ React.createElement("b", null, "For instructors \u2192 Import worksheet\u2026"), " in the sidebar."))
     )),
     modal === "editor" && renderEditorSurface(false),
     !isMobile && renderPalette(),

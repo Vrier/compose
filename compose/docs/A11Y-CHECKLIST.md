@@ -1,8 +1,8 @@
 # Assistive-technology checklist (S81)
 
 A manual pass over the derive view with a screen reader. Automated testing
-(axe-core, the keyboard walk, the contrast and reflow scripts) runs in CI and
-in `scripts/a11y-*.py`; this covers what only a person with a screen reader can
+(axe-core, the keyboard walk, the contrast and reflow scripts) is run by hand
+with `scripts/a11y-*.py`; this covers what only a person with a screen reader can
 judge, which is whether the announcements make sense in sequence.
 
 Worksheet throughout: **Quantifiers in Object Position**, code `RRJ87W`, item

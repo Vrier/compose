@@ -69,8 +69,8 @@ def answer_for_step(pg):
             try {
                 const E = window.LC;
                 const inner = E.normalize(E.parse(E.asciiToUnicode(src)));
-                const pa = ph.match(/λx₀(\\d+)/);
-                if (pa) return E.toStr(E.normalize(E.Lam('x' + pa[1], inner)));
+                const pa = ph.match(/λx([₀-₉]+)/); // S120: λx₁
+                if (pa) return E.toStr(E.normalize(E.Lam('x' + Array.from(pa[1], c => c.charCodeAt(0) - 0x2080).join(''), inner)));
                 return E.toStr(inner);
             } catch (e) { return 'PARSE_FAIL:' + src; }
         }"""

@@ -10,6 +10,7 @@
     "build": "node build.mjs",
     "build:server": "node build/server.mjs",
     "test": "node test/regression.mjs && node test/schema-check.mjs && node test/latex.mjs && node test/notes.mjs && node test/a11y.mjs && node test/linglib-rules.mjs && node test/idiom.mjs && node test/lambda-calculator.mjs && node test/no-composition.mjs && node test/student-entries.mjs && node test/authoring.mjs && node test/readings.mjs && node test/links.mjs && node test/grading.mjs && node test/feedback.mjs && node test/server.mjs",
+    "test:browser": "node test/browser.mjs",
     "test:update": "node test/regression.mjs --update && node test/latex.mjs --update",
     "bundle:cc": "node scripts/make-cc-bundle.mjs",
     "bundle:hk": "node scripts/make-hk-bundle.mjs",
@@ -18,6 +19,7 @@
   "devDependencies": {
     "esbuild": "0.23.0",
     "html-to-image": "1.11.11",
+    "playwright": "1.66.1",
     "pocketbase": "0.27.0",
     "qrcode": "1.5.4",
     "react": "18.3.1",

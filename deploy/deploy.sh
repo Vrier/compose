@@ -40,4 +40,5 @@ node build/server.mjs
 echo "== restart"
 sudo /usr/bin/systemctl restart compose
 sleep 2
-sudo /usr/bin/systemctl is-active compose >/dev/null && echo "== live: $(curl -fsS http://127.0.0.1:8090/api/health || echo 'HEALTH CHECK FAILED')"
+# S122: an update that leaves the server down ends in an error
+bash deploy/health.sh

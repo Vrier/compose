@@ -1,0 +1,314 @@
+/* ===========================================================================
+   COMPOSE — the site in a browser (S122).
+
+   Opens the built site, served by the pinned PocketBase over a throwaway
+   data directory, in the engines behind Chrome, Firefox and Safari, and does
+   what a visitor does: works exercises at desk, tablet and phone size, raises
+   a phrase, comes back later, opens every worksheet, registers, hands out a
+   class code and redeems it, reads the help pages and sends feedback. An
+   error in the page fails the run wherever it happens.
+
+     npm run test:browser                         all three engines
+     node test/browser.mjs firefox                one
+     node test/browser.mjs webkit --only phone    the journeys whose name has "phone"
+
+   The browsers come from `npx playwright install chromium firefox webkit`,
+   which is why this is not part of `npm test`. Needs server/pocketbase.
+   WebKit on Linux is Safari's engine and not Safari: fonts, the keyboard of
+   a phone and saving to the home screen are only seen on Apple's devices.
+
+   Waits are for something to appear, never for a time. A picture of a
+   journey that fails goes to the directory in COMPOSE_SHOTS, if it is set.
+   =========================================================================== */
+import { spawn, execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+import * as playwright from 'playwright';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(HERE, '..'), SERVER = path.join(ROOT, 'server');
+const EX = path.join(ROOT, 'compose', 'exercises'), PB = path.join(SERVER, 'pocketbase');
+const args = process.argv.slice(2), only = args.includes('--only') ? args[args.indexOf('--only') + 1] : '';
+const ENGINES = ['chromium', 'firefox', 'webkit'].filter((e) => !args.some((a) => ['chromium', 'firefox', 'webkit'].includes(a)) || args.includes(e));
+if (!fs.existsSync(PB)) { console.error('✗ browser suite: server/pocketbase is not there (run server/get-pocketbase.sh)'); process.exit(1); }
+
+/* ---- the answers, worked out by the engine itself ------------------------- */
+globalThis.window = globalThis;
+window.LC_FILES = {}; window.LC_ORDER = [];
+globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+['engine.js', 'lcformat.js', 'exercises.js'].forEach((f) => vm.runInThisContext(fs.readFileSync(path.join(ROOT, 'compose', f), 'utf8'), { filename: f }));
+const F = window.LCFormat;
+const CODES = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(ROOT, 'compose', 'curated-codes.json'), 'utf8')).entries.map((e) => [e.key, e.code]));
+const KEYS = fs.readdirSync(EX).filter((f) => f.endsWith('.compose.json')).map((f) => f.replace('.compose.json', '')).sort();
+const words = (n) => (n.children && n.children.length ? n.children.map(words).join(' ') : n.word || '');
+const RULE = { FA: 'Function Application', PM: 'Predicate Modification', NN: 'Non-branching', PA: 'Predicate Abstraction' };
+function stepsOf(set, tree) {
+  const sol = F.solveTree(tree, set), out = [];
+  (function go(n) { if (!n.children || !n.children.length) return; n.children.forEach(go); const m = sol[n.id]; if (m) out.push({ id: n.id, rule: RULE[m.rule], answer: F.printIn(set, m.term) }); })(tree);
+  return out;
+}
+
+/* ---- the server ----------------------------------------------------------- */
+async function serve(port) {
+  const data = fs.mkdtempSync(path.join(os.tmpdir(), 'compose-browser-'));
+  const child = spawn(PB, ['serve', '--http', '127.0.0.1:' + port, '--dir', data, '--hooksDir', './pb_hooks', '--migrationsDir', './pb_migrations', '--publicDir', './pb_public'], { cwd: SERVER, stdio: 'ignore' });
+  const stop = () => new Promise((done) => { child.once('exit', () => { fs.rmSync(data, { recursive: true, force: true }); done(); }); child.kill(); });
+  for (let i = 0; i < 80; i++) {
+    try { if ((await fetch('http://localhost:' + port + '/api/health')).ok) return stop; } catch (e) { /* not up yet */ }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  await stop();
+  throw new Error('the server did not come up');
+}
+
+/* ---- what a journey can do ------------------------------------------------ */
+const SIZES = { desk: { width: 1440, height: 900 }, tablet: { width: 820, height: 1180 }, phone: { width: 390, height: 844 } };
+let checks = 0;
+const must = (cond, what) => { checks++; if (!cond) throw new Error(what); };
+const count = (p, sel) => p.locator(sel).count();
+const seen = (p, sel) => p.locator(sel).first().waitFor({ state: 'visible' });
+const click = (p, sel) => p.locator(sel).first().click();
+const node = (id) => '.tree-wrap [data-nodeid="' + id + '"]';
+const card = (name) => '.rule-card:has-text("' + name + '")';
+// the tree glides after a step: where something stands once it stands still
+async function still(p, sel) {
+  let was = null;
+  for (let i = 0; i < 60; i++) { const b = await p.locator(sel).first().boundingBox(); if (b && was && Math.abs(b.x - was.x) + Math.abs(b.y - was.y) < 0.5) return b; was = b; await p.waitForTimeout(120); }
+  throw new Error(sel + ' does not come to rest');
+}
+const until = (p, fn, arg) => p.waitForFunction(fn, arg);
+const fits = async (p, where) => must(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), where + ' is wider than the screen');
+const openSheet = async (p, base, key) => { await p.goto(base + '/?code=' + CODES[key]); await until(p, (k) => (localStorage.getItem('lc2-unlocked') || '').includes(k), key); };
+async function step(p, s) {
+  await click(p, node(s.id));
+  await click(p, card(s.rule));
+  if (await count(p, '.dock input')) { await p.locator('.dock input').first().fill(s.answer); await p.keyboard.press('Enter'); }
+  await seen(p, '.tree-wrap .node-meaning[data-fn="' + s.id + '"]');
+}
+const solved = (p) => p.evaluate(() => Object.values(JSON.parse(localStorage.getItem('build-hosted-root:lc2-progress') || '{}')).filter(Boolean).length);
+const isSolved = async (p) => { await until(p, () => Object.values(JSON.parse(localStorage.getItem('build-hosted-root:lc2-progress') || '{}')).filter(Boolean).length === 1).catch(() => { throw new Error('the exercise is not solved'); }); checks++; };
+
+/* ---- the journeys --------------------------------------------------------- */
+const sheet = (key) => { const parsed = F.parseFile(fs.readFileSync(path.join(EX, key + '.compose.json'), 'utf8'), key + '.compose.json'); return parsed.set || parsed; };
+const problemOf = (set, words) => { for (const g of set.groups) for (const x of g.problems || []) if (x.tree && (x.gloss || x.sentence || '').includes(words)) return x; throw new Error('no exercise "' + words + '"'); };
+const email = (who) => who + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7) + '@example.com';
+async function register(p, address) {
+  await click(p, 'button:has-text("Create an account")');
+  await p.locator('.si-input[type=email]').fill(address);
+  await p.locator('.si-input[type=password]').fill('longpassword1');
+  await click(p, '.si-submit');
+  await until(p, () => !!JSON.parse(localStorage.getItem('lc2-auth') || '{}').token);
+}
+
+const JOURNEYS = [
+  ['a first exercise at a desk', 'desk', async ({ p, base }) => {
+    await p.goto(base + '/');
+    await seen(p, '.node-box:has(.node-label:text-is("S"))');
+    for (const l of ['DP', 'VP']) { await click(p, '.node-box:has(.node-label:text-is("' + l + '"))'); await click(p, card('Non-branching')); }
+    await click(p, '.node-box:has(.node-label:text-is("S"))');
+    await click(p, card('Function Application'));
+    await p.locator('.dock input').first().fill('run(f');
+    await p.keyboard.press('Enter');
+    await seen(p, '.answer-says');
+    must(await solved(p) === 0, 'an answer that cannot be read solves nothing');
+    await p.locator('.dock input').first().fill('');
+    await p.keyboard.type('run(f)');
+    await p.keyboard.press('Enter');
+    await isSolved(p);
+    await p.reload();
+    await seen(p, '.colx-item.done');
+    must(await solved(p) === 1, 'the work is still there after a reload');
+  }],
+
+  ['a phrase raised by dragging it', 'desk', async ({ p, base }) => {
+    const key = 'ch7.4-objraise', set = sheet(key), pr = set.groups[0].problems[0], tree = F.parseTree(pr.tree);
+    await openSheet(p, base, key);
+    const dp = (function find(n) { return words(n) === 'every hobbit' ? n : (n.children || []).map(find).find(Boolean); })(tree), id = dp.id;
+    for (const s of stepsOf(set, dp)) await step(p, s);
+    await p.locator('.qr-handle').first().hover();
+    const from = await still(p, '.qr-handle');
+    await p.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await p.mouse.down();
+    const site = node(F.allSNodes(tree)[0].id);
+    await p.mouse.move(from.x, from.y - 30, { steps: 4 });
+    const to = await still(p, site);
+    await p.mouse.move(to.x + to.width / 2, to.y + 10, { steps: 8 });
+    await seen(p, '.tree-wrap [data-nodeid^="qrs-"]'); // the tree as the raise would leave it
+    await p.mouse.up();
+    const raised = F.applyQR(tree, id, F.allSNodes(tree)[0].id, F.raiseIndex(set, tree, id));
+    await until(p, (n) => document.querySelectorAll('.tree-wrap [data-nodeid]').length === n, (function size(n) { return 1 + (n.children || []).reduce((s, c) => s + size(c), 0); })(raised));
+    for (const s of stepsOf(set, raised)) if (!(await count(p, '.tree-wrap .node-meaning[data-fn="' + s.id + '"]'))) await step(p, s);
+    await isSolved(p);
+  }],
+
+  ['an exercise on a tablet', 'tablet', async ({ p, base }) => {
+    const key = 'ch6.1-fa', set = sheet(key), pr = set.groups[0].problems[0];
+    await openSheet(p, base, key);
+    await fits(p, 'the tablet layout');
+    for (const s of stepsOf(set, F.parseTree(pr.tree))) await step(p, s);
+    await isSolved(p);
+    await click(p, '[aria-label="Open navigation"]');
+    await seen(p, '.colx-item, .sb-unlock-btn');
+    await p.keyboard.press('Escape');
+    await click(p, '[aria-label="Open reference panel"]');
+    await seen(p, 'text=Lexicon');
+  }],
+
+  ['an exercise on a phone', 'phone', async ({ p, base }) => {
+    await p.goto(base + '/');
+    await seen(p, '.fpg-node');
+    await fits(p, 'the phone layout');
+    for (let i = 0; i < 6 && !(await count(p, '.pc-tok')); i++) { await seen(p, '.rule-card'); await click(p, card(await p.locator('.fpg-node').first().innerText().then((x) => /^S\b/.test(x)) ? 'Function Application' : 'Non-branching')); await p.waitForTimeout(400); }
+    await seen(p, '.pc-tok');
+    // the pieces: the function's body, then its argument, put in one by one
+    const input = p.locator('.dock input').first();
+    await input.evaluate((el) => { const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(el, ''); el.dispatchEvent(new Event('input', { bubbles: true })); });
+    await p.locator('.pc-tok[aria-label]').first().tap();
+    await seen(p, '.pc-sel');
+    await p.locator('.pc-put').first().tap();
+    must((await input.inputValue()).length > 0, 'a piece put in is in the answer');
+    await input.fill('run(f)');
+    await click(p, 'button:has-text("Check answer")');
+    await isSolved(p);
+    for (const tab of ['Exercises', 'Reference', 'Menu', 'Derive']) { await p.locator('.mb-tab:has-text("' + tab + '")').tap(); await seen(p, '.mb-tab.on:has-text("' + tab + '")'); await fits(p, 'the ' + tab + ' tab'); }
+  }],
+
+  ['a large tree on a phone', 'phone', async ({ p, base }) => {
+    await openSheet(p, base, 'ch13.5-dere');
+    await seen(p, '.fpg-node');
+    await fits(p, 'a large tree on a phone');
+  }],
+
+  ['every worksheet opens', 'desk', async ({ p, base }) => {
+    for (const key of KEYS) {
+      await openSheet(p, base, key);
+      await p.locator('.colx-title').filter({ hasText: JSON.parse(fs.readFileSync(path.join(EX, key + '.compose.json'), 'utf8')).title }).first().waitFor().catch(() => { throw new Error(key + ' does not open'); });
+      await seen(p, '.tree-wrap [data-nodeid]').catch(() => { throw new Error(key + ' draws no tree'); });
+      checks++;
+    }
+  }],
+
+  ['the tree saved as a picture', 'desk', async ({ p, base }) => {
+    await p.goto(base + '/');
+    await seen(p, '.tree-wrap [data-nodeid]');
+    const [file] = await Promise.all([p.waitForEvent('download'), click(p, 'button:has-text("PNG")')]);
+    const bytes = fs.readFileSync(await file.path());
+    must(bytes.slice(1, 4).toString() === 'PNG' && bytes.length > 8000, 'the picture is a PNG with something on it (' + bytes.length + ' bytes)');
+  }],
+
+  ['a worksheet opened from a file', 'desk', async ({ p, base }) => {
+    await p.goto(base + '/');
+    const [chooser] = await Promise.all([p.waitForEvent('filechooser'), (async () => { await click(p, 'text=Open a file'); await click(p, '.ffs-load-btn'); })()]);
+    await chooser.setFiles(path.join(EX, 'ch6.1-fa.compose.json'));
+    await p.locator('.colx-title').filter({ hasText: 'ch6.1 fa' }).first().waitFor(); // named after the file
+    checks++;
+  }],
+
+  ['a class: register, share, join', 'desk', async ({ p, base, browser, watch }) => {
+    await p.goto(base + '/');
+    const address = email('teacher');
+    const reg = await p.evaluate(async (m) => { const r = await fetch('/api/compose/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: m, password: 'longpassword1', inviteCode: 'COMPOSE-INVITE-2026' }) }); return r.status; }, address);
+    must(reg === 200, 'an instructor registers');
+    const made = await p.evaluate(async ({ m, content }) => {
+      const j = (u, b, t) => fetch(u, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, t ? { Authorization: t } : {}), body: JSON.stringify(b) }).then((r) => r.json());
+      const a = await j('/api/collections/users/auth-with-password', { identity: m, password: 'longpassword1' });
+      const v = await j('/api/collections/versions/records', { title: 'Browser class', bundle: { compose_bundle: 1, title: 'Browser class', chapters: [], worksheets: [{ key: 'browser1', title: content.title, content }] } }, a.token);
+      return v.unlockCode;
+    }, { m: address, content: JSON.parse(fs.readFileSync(path.join(EX, 'ch6.1-fa.compose.json'), 'utf8')) });
+    must(/^[A-Z2-9]{6}$/.test(made || ''), 'the class has a code');
+    const context = await browser.newContext({ viewport: SIZES.desk }), s = watch(await context.newPage());
+    s.setDefaultTimeout(15000);
+    try {
+      await s.goto(base + '/?code=' + made);
+      await register(s, email('student'));
+      await s.locator('.colx-title').filter({ hasText: sheet('ch6.1-fa').title }).first().waitFor();
+      checks++;
+      await s.reload();
+      await seen(s, '.tree-wrap [data-nodeid]');
+      must(!(await s.locator('body').innerText()).includes('Not signed in'), 'the student is still signed in after a reload');
+    } catch (e) { if (process.env.COMPOSE_SHOTS) await s.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'student.png') }); throw e; } finally { await context.close(); }
+  }],
+
+  ['the pages beside the app', 'desk', async ({ p, base }) => {
+    for (const page of ['/help/', '/help/guides/', '/guide/', '/about/', '/files/', '/accessibility/']) {
+      const r = await p.goto(base + page);
+      must(r.ok() && (await p.locator('h1').count()) === 1, page + ' opens');
+      const broken = await p.evaluate(() => Promise.all([...document.images].map((i) => { i.loading = 'eager'; return i.decode().then(() => 0, () => i.src); })).then((l) => l.filter(Boolean)));
+      must(!broken.length, page + ' has pictures that do not load: ' + broken.join(', '));
+    }
+  }],
+
+  ['feedback sent on a phone', 'phone', async ({ p, base }) => {
+    await p.goto(base + '/feedback/');
+    await seen(p, '.fbk-dialog');
+    await fits(p, 'the feedback form');
+    await p.locator('.fbk-text').fill('Sent by the browser suite');
+    await click(p, '.fbk-dialog .ul-submit');
+    await seen(p, '.fbk-dialog .ul-msg.ok');
+  }],
+
+  ['the app without a connection', 'desk', async ({ p, base, context }) => {
+    await p.goto(base + '/?code=' + CODES['ch6.1-fa']);
+    await seen(p, '.colx-title:has-text("Function Application")');
+    // one visit is enough, as the guide says
+    await until(p, async (k) => !!(await caches.match('/')) && !!(await caches.match('/files/worksheets/' + k + '.compose.json')), 'ch6.1-fa');
+    await context.setOffline(true);
+    await p.goto(base + '/');
+    await seen(p, '.colx-title:has-text("Function Application")');
+    await seen(p, '.tree-wrap [data-nodeid]');
+    checks++;
+  }, { engines: ['chromium'], offline: true, expects: /ERR_INTERNET_DISCONNECTED|Failed to load resource/ }],
+
+  ['the worksheet editor', 'desk', async ({ p, base }) => {
+    await p.goto(base + '/?editor=1');
+    const entry = async (i, word, meaning) => { await p.locator('input[placeholder^="e.g. runs"]').nth(i).fill(word); await p.locator('input[placeholder^="e.g. Lx"]').nth(i).fill(meaning); };
+    await p.locator('input[placeholder^="e.g. runs"]').first().waitFor();
+    await entry(0, 'Frodo', 'f');
+    await click(p, 'button:has-text("Add entry")');
+    await entry(1, 'runs', 'Lx.run(x)');
+    await p.locator('.fe-tree-input').first().fill('[.S [.DP Frodo ] [.VP runs ] ]');
+    await seen(p, '.fe-tree-ok');
+    await click(p, '.fe-test-btn:not([disabled])');
+    await seen(p, '.tree-wrap [data-nodeid]');
+  }],
+];
+
+/* ---- run ------------------------------------------------------------------ */
+const failures = [];
+for (let i = 0; i < ENGINES.length; i++) {
+  const name = ENGINES[i], port = 8130 + i, base = 'http://localhost:' + port, stop = await serve(port);
+  const browser = await playwright[name].launch(), before = checks, t0 = Date.now(), shared = {};
+  let ran = 0;
+  for (const [title, size, run, opts] of JOURNEYS) {
+    if (only && !title.includes(only)) continue;
+    if (opts && opts.engines && !opts.engines.includes(name)) continue;
+    ran++;
+    const touch = size !== 'desk';
+    const context = await browser.newContext(Object.assign({ viewport: SIZES[size], hasTouch: touch, acceptDownloads: true, serviceWorkers: opts && opts.offline ? 'allow' : 'block' }, touch && size === 'phone' && name !== 'firefox' ? { isMobile: true } : {}));
+    context.setDefaultTimeout(15000);
+    const p = await context.newPage(), errors = [];
+    const watch = (page) => {
+      page.on('pageerror', (e) => errors.push(String(e).slice(0, 300)));
+      page.on('console', (m) => { if (m.type() === 'error' && !(opts && opts.expects && opts.expects.test(m.text()))) errors.push(m.text().slice(0, 300)); });
+      return page;
+    };
+    watch(p);
+    try {
+      await run({ p, base, context, browser, name, watch, shared });
+      must(!errors.length, 'errors in the page: ' + errors.join(' / '));
+    } catch (e) {
+      failures.push(name + ', ' + title + ': ' + String(e.message || e).split('\n').slice(0, 6).join('\n      ') + (errors.length ? '\n      errors in the page: ' + errors.join(' / ') : ''));
+      if (process.env.COMPOSE_SHOTS) await p.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, name + '-' + title.replace(/\W+/g, '-') + '.png') }).catch(() => {});
+    }
+    await context.close();
+  }
+  const version = browser.version();
+  await browser.close();
+  await stop();
+  console.log('  ' + name + ' ' + version + ': ' + ran + ' journeys, ' + (checks - before) + ' checks, ' + Math.round((Date.now() - t0) / 1000) + ' s');
+}
+failures.forEach((f) => console.error('  ✗ ' + f));
+console.log(failures.length ? '✗ browser suite: ' + failures.length + ' failed' : '✓ browser suite OK — ' + checks + ' checks');
+process.exit(failures.length ? 1 : 0);

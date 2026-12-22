@@ -156,8 +156,10 @@ scripts/capture-walkthroughs.mjs); `/about/` = citation page; `/_/` = PB
 admin. Worksheets are shared through unlock codes or `.compose.json` files
 only. Instructor content lives in the `versions` collection (bundle JSON),
 validated on save by the real engine running inside PB's goja VM. Deploys:
-push to `main` → GitHub Actions runs all sixteen test suites → SSH →
-`deploy/deploy.sh` (pull, build, restart). PB data lives in
+push to `main` → GitHub Actions runs all sixteen test suites and the browser
+suite → SSH → `deploy/deploy.sh` (pull, build, restart, `deploy/health.sh`) →
+a comparison of the live page with the build. A server that does not answer
+turns the run red (S122). PB data lives in
 `/srv/compose-data`, never touched by deploys; nightly PB zips + Hetzner
 Backups (restore drill passed 2026-07-11, `deploy/restore-drill.sh`). See
 DEPLOY.md for operations.
@@ -454,6 +456,24 @@ editor's model; `editor.jsx` is its views.
 - `test/authoring.mjs` (in `npm test`) round-trips every library worksheet,
   compares the switches with the rules the app applies, and checks every message
   and that its repair repairs.
+
+## The site in a browser
+
+`npm run test:browser` (S122, `test/browser.mjs`, outside `npm test`; GitHub runs
+both) opens the built site in the engines behind Chrome, Firefox and Safari and does
+what a visitor does. Each entry of `JOURNEYS` is a title, a size (`desk`, `tablet`,
+`phone`) and a function; an error in the page fails it.
+
+- Once: `npx playwright install chromium firefox webkit`, and `server/pocketbase`.
+  Build first: it tests `server/pb_public`. `node test/browser.mjs webkit --only phone`
+  runs some of it, and `COMPOSE_SHOTS=<dir>` keeps a picture of what failed.
+- The answers typed come from the engine (`stepsOf`), so a new worksheet needs
+  nothing here. Wait for something to appear, never for a time; the tree glides after
+  a step, so take a position with `still`.
+- WebKit on Linux is not Safari on a phone: that is still checked by hand.
+- The Accessibility page quotes `scripts/a11y-*.py` with a date and a browser. After a
+  change to the derive view run them (`python scripts/a11y-audit.py <address>/cc/`) and
+  bring the page up to date.
 
 ## Linglib cross-check
 

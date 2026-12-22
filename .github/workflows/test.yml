@@ -32,3 +32,20 @@ jobs:
 
       - name: Full test suite
         run: npm test
+
+      # S122: the built site in the engines behind Chrome, Firefox and Safari
+      - name: Install the browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: The site in a browser
+        env:
+          COMPOSE_SHOTS: ${{ runner.temp }}/shots
+        run: mkdir -p "$COMPOSE_SHOTS" && npm run test:browser
+
+      - name: Pictures of what failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-shots
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore

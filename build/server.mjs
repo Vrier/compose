@@ -205,11 +205,11 @@ demand through fixed six-character <b>unlock codes</b> — enter one in the app
 ("⊕ Unlock with a code"), or open its <code>/?code=…</code> link or QR, and
 the collection joins your sidebar. No account needed:</p>
 <ul>
-<li><a href="/?code=${CODE_BY_KEY.cc}">Coppock &amp; Champollion companion</a> (§6–§12, all worksheets) — code <code>${CODE_BY_KEY.cc}</code></li>
+<li><a href="/?code=${CODE_BY_KEY.cc}">Coppock &amp; Champollion companion</a> (§6–§13, all worksheets) — code <code>${CODE_BY_KEY.cc}</code></li>
 <li><a href="/?code=${CODE_BY_KEY.hk}">Heim &amp; Kratzer companion</a> — code <code>${CODE_BY_KEY.hk}</code></li>
 <li><a href="/?code=${CODE_BY_KEY.aps}">Altshuler, Parsons &amp; Schwarzschild companion</a> (chapters 3–5) — code <code>${CODE_BY_KEY.aps}</code></li>
 <li><a href="/?code=${CODE_BY_KEY.papers}">Classic papers</a> (Partee 1986, Partee &amp; Rooth 1983, Montague's PTQ, Davidson 1967, Krifka 1998, Barwise &amp; Cooper 1981, Link 1983) — code <code>${CODE_BY_KEY.papers}</code></li>
-<li>the worksheet editor is the app's <b>Author</b> section — author and export .compose.json worksheets without an account; to host worksheets for a class, instructors sign in — see the <a href="/guide/">guide</a></li>
+<li><a href="/editor/">/editor</a> — the worksheet editor: write and export .compose.json worksheets without an account. Signed-in instructors also find it under <b>For instructors</b>, with the pages for hosting worksheets for a class — see the <a href="/guide/">guide</a></li>
 <li><a href="/files/">/files</a> — download every worksheet and bundle as .compose.json, plus the full site map</li>
 <li><a href="/guide/">/guide</a> — the instructor guide: what students see, authoring, sharing codes, and hosting your own course (per-chapter codes are listed there)</li>
 <li><a href="/help/">/help</a> — student help: rules, symbols, grading, and worked derivation guides</li>
@@ -238,7 +238,7 @@ browser), which you can leave out. Problems can also be reported on
 <a href="https://github.com/Vrier/compose/issues">GitHub</a>.</p>
 <h2>Credits and lineage</h2>
 <p>The bundled worksheet library tracks Elizabeth Coppock &amp; Lucas
-Champollion's <em>Invitation to Formal Semantics</em> (§6–§12), Irene Heim &amp;
+Champollion's <em>Invitation to Formal Semantics</em> (§6–§13), Irene Heim &amp;
 Angelika Kratzer's <em>Semantics in Generative Grammar</em> and chapters 3–5 of
 Daniel Altshuler, Terence Parsons &amp; Roger Schwarzschild's <em>A Course in
 Semantics</em> (2019), plus a classic-papers shelf: Partee (1986), Partee &amp; Rooth (1983), Montague's PTQ (1973), Davidson
@@ -417,13 +417,13 @@ html, body { height: auto !important; overflow: auto !important; }
 self-contained problem set (domain, lexicon, rules, trees, targets, and the
 reading notes). These same files are what <a href="/">the app</a> loads when
 you unlock a collection with a code. Load one by hand on the starter page,
-adapt it in the app's <b>Author → Worksheet editor</b> (no account needed), or
+adapt it in the <a href="/editor/">worksheet editor</a> (no account needed), or
 use it as the template for your own set. The format is documented in
 <a href="https://github.com/Vrier/compose/blob/main/compose/FORMAT.md">FORMAT.md</a>.</p>
 
 <h3>Whole-book bundles</h3>
 <table class="files-table"><thead><tr><th>File</th><th>Contents</th></tr></thead><tbody>
-<tr><td><a href="/files/coppock-champollion.compose-bundle.json" download>coppock-champollion.compose-bundle.json</a></td><td>All Coppock &amp; Champollion worksheets (§6–§12) in one bundle</td></tr>
+<tr><td><a href="/files/coppock-champollion.compose-bundle.json" download>coppock-champollion.compose-bundle.json</a></td><td>All Coppock &amp; Champollion worksheets (§6–§13) in one bundle</td></tr>
 <tr><td><a href="/files/heim-kratzer.compose-bundle.json" download>heim-kratzer.compose-bundle.json</a></td><td>All Heim &amp; Kratzer worksheets in one bundle</td></tr>
 <tr><td><a href="/files/altshuler-parsons-schwarzschild.compose-bundle.json" download>altshuler-parsons-schwarzschild.compose-bundle.json</a></td><td>All Altshuler, Parsons &amp; Schwarzschild worksheets (chapters 3–5) in one bundle</td></tr>
 </tbody></table>

@@ -125,15 +125,22 @@ with sync_playwright() as p:
     # Drive to a state that shows everything at once: a resolved node (rule
     # tag, raise handle), a selected node, an available node, a refused rule
     # and the term entry with its primary button.
-    for _ in range(8):
-        ready = pg.locator(".tree-node", has_text="ready — select")
-        if ready.count() == 0:
+    # S122: a ready node says so in its name; one that has two daughters
+    # refuses the rule and is left alone
+    skip = set()
+    for _ in range(12):
+        ids = [i for i in pg.eval_on_selector_all(
+            ".tree-wrap [data-nodeid][aria-label*='ready to compose']", "ns => ns.map(n => n.dataset.nodeid)") if i not in skip]
+        if not ids:
             break
-        ready.first.locator(":scope > *").first.click(); pg.wait_for_timeout(220)
-        nn = pg.locator("button", has_text="Non-branching")
-        if nn.count() == 0 or "exactly one child" in nn.first.inner_text():
-            pg.get_by_role("button", name="Cancel").first.click(); break
-        pg.locator("button:has-text('inherits that child')").first.click(); pg.wait_for_timeout(220)
+        skip.add(ids[0])
+        pg.locator(f'.tree-wrap [data-nodeid="{ids[0]}"]').click()
+        pg.wait_for_timeout(300)
+        pg.locator(".dock .rule-card", has_text="Non-branching").first.click()
+        pg.wait_for_timeout(300)
+        if pg.locator(".dock .rule-card.rejected").count():
+            pg.get_by_role("button", name="Cancel").first.click()
+            pg.wait_for_timeout(200)
     pg.locator(".node-box[data-nodeid][aria-label^='Node DP. ready']").first.click(); pg.wait_for_timeout(260)
     pg.locator("button:has-text('Apply a function sister')").first.click(); pg.wait_for_timeout(320)
     pg.locator("input:visible").last.fill("λQ.∀z.hobbit(z)→Q(z)")

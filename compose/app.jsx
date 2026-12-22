@@ -1801,8 +1801,13 @@ function App() {
   useEffect(() => {
     const b = window.COMPOSE_BUILD || {};
     const hosted = String(b.id || '').indexOf('hosted') === 0 && b.id !== 'hosted-sandbox'; // (hosted-teacher retired S40)
-    if (!hosted || !('serviceWorker' in navigator) || window.location.protocol !== 'https:') return;
+    if (!hosted || !('serviceWorker' in navigator) || !(window.location.protocol === 'https:' || window.location.hostname === 'localhost')) return;
     try {
+      // S122: the worker starts after the first page has loaded, so what that
+      // visit opened is asked for once more, through it, and kept for offline use
+      if (!navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => {
+        [window.location.pathname].concat(composeReadUnlocked().map((k) => '/files/worksheets/' + k + '.compose.json')).forEach((u) => { fetch(u).catch(() => {}); });
+      }, { once: true });
       navigator.serviceWorker.register('/sw.js').catch(() => {});
       const link = document.createElement('link');
       link.rel = 'manifest'; link.href = '/manifest.json';
@@ -4484,7 +4489,7 @@ function App() {
                 ? <span className="ffs-err">{loadErr}</span>
                 : isStudentBuild
                   ? <span>Drag a worksheet onto this panel, or <button className="ffs-load-btn" onClick={() => { setLoadErr(null); if (fileInput.current) fileInput.current.click(); }}>choose a file…</button></span>
-                  : <span>Drag a <code className="mono">.compose.json</code> or <code className="mono">.compose-bundle.json</code> onto this panel to load it — or use <b>Author → Import worksheet…</b> in the sidebar.</span>}
+                  : <span>Drag a <code className="mono">.compose.json</code> or <code className="mono">.compose-bundle.json</code> onto this panel to load it — or use <b>For instructors → Import worksheet…</b> in the sidebar.</span>}
             </div>
           </div>
         </div>

@@ -191,6 +191,12 @@ full live-PocketBase suite) and, only if green, deploys. Verify: repo →
 Actions tab → the next push shows *test-and-deploy* ending in
 `== live: {"message":"API is healthy.`…
 
+**A red deploy run (S122).** `deploy.sh` ends with `deploy/health.sh`, which
+waits up to 30 seconds for the server to answer, and the workflow then compares
+the live page with the build. If either fails the run is red and the site may be
+down: look at `journalctl -u compose -n 50` on the server. To go back, revert the
+commit on `main` and push.
+
 **Caddy caveat (S47).** The auto-deploy (`deploy/deploy.sh`) pulls the repo,
 rebuilds, and restarts the `compose` service — it does **not** touch Caddy.
 So changes to `deploy/Caddyfile` (e.g. the S47 security headers:

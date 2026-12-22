@@ -85,18 +85,22 @@ def axe(pg, label):
 
 
 def solve_leaves(pg):
-    for _ in range(8):
-        ready = pg.locator(".tree-node", has_text="ready — select")
-        if ready.count() == 0:
+    # S122: a ready node says so in its name; one that has two daughters
+    # refuses the rule and is left alone
+    skip = set()
+    for _ in range(12):
+        ids = [i for i in pg.eval_on_selector_all(
+            ".tree-wrap [data-nodeid][aria-label*='ready to compose']", "ns => ns.map(n => n.dataset.nodeid)") if i not in skip]
+        if not ids:
             break
-        ready.first.locator(":scope > *").first.click()
+        skip.add(ids[0])
+        pg.locator(f'.tree-wrap [data-nodeid="{ids[0]}"]').click()
         pg.wait_for_timeout(300)
-        nn = pg.locator("button", has_text="Non-branching")
-        if nn.count() == 0 or "exactly one child" in nn.first.inner_text():
+        pg.locator(".dock .rule-card", has_text="Non-branching").first.click()
+        pg.wait_for_timeout(300)
+        if pg.locator(".dock .rule-card.rejected").count():
             pg.get_by_role("button", name="Cancel").first.click()
-            break
-        pg.locator(RULE_NN).first.click()
-        pg.wait_for_timeout(300)
+            pg.wait_for_timeout(200)
 
 
 def answer(pg, term):

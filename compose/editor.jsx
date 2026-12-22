@@ -632,7 +632,7 @@ function DerivationRow({ item, id, set, allow, lex, sections, drawn, labels, onC
         <details className="fe-hints-det">
           <summary className="fe-hints-sum">{icoL('lightbulb', 13)}Hints{hints ? ' (' + hints + ')' : ''}</summary>
           <textarea className="fe-hints-ta mono" rows={3} spellCheck={false}
-            placeholder={'One hint per line, revealed in order.\nThe final stage offers "Show answer" (hidden when the version is an assessment).'}
+            placeholder={'One hint per line, revealed in order.\nThe final stage offers "Show answer".'}
             value={(item.hints || []).join('\n')}
             onChange={e => onChange({ hints: e.target.value.split('\n') })} />
         </details>

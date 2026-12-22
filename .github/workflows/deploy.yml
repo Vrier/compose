@@ -1,10 +1,10 @@
 # ===========================================================================
 # COMPOSE — test + deploy on every push to main (S7/W8).
 #
-# Runs the FULL test suite (regression, schema, latex, notes, and the live
-# server suite against a real PocketBase fetched by the pin script), and
-# only then SSHes
-# to the VPS and runs deploy/deploy.sh (pull → build → restart).
+# Runs the FULL test suite (`npm test`, with the live server suite against a
+# real PocketBase fetched by the pin script, then `npm run test:browser`), and
+# only then SSHes to the VPS and runs deploy/deploy.sh (pull → build →
+# restart → health check). Ends by comparing the live page with the build.
 #
 # Required repository secret (Settings → Secrets and variables → Actions):
 #   DEPLOY_SSH_KEY — private half of the dedicated Actions→server keypair
@@ -41,6 +41,23 @@ jobs:
       - name: Full test suite (regression + schema + live server checks)
         run: npm test
 
+      # S122: the built site in the engines behind Chrome, Firefox and Safari
+      - name: Install the browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: The site in a browser
+        env:
+          COMPOSE_SHOTS: ${{ runner.temp }}/shots
+        run: mkdir -p "$COMPOSE_SHOTS" && npm run test:browser
+
+      - name: Pictures of what failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-shots
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore
+
       - name: Deploy over SSH
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
@@ -60,3 +77,12 @@ jobs:
               -o StrictHostKeyChecking=accept-new \
               compose@167.233.233.109 \
               'bash /srv/compose/deploy/deploy.sh'
+
+      # S122: the site as a visitor gets it, through Caddy, is the one built
+      # from this commit
+      - name: Check the live site
+        run: |
+          node build/server.mjs
+          bash deploy/health.sh https://compose.tstephen.com 30
+          curl -fsS --retry 3 https://compose.tstephen.com/ -o /tmp/live.html
+          cmp /tmp/live.html server/pb_public/index.html

@@ -730,6 +730,14 @@ async function main() {
   for (let i = 0; i < 12; i++) sent.push((await fb({ message: 'again ' + i })).status);
   expect('a flood of messages is stopped (429)', sent.includes(429), sent.join(' '));
 
+  // S122 — the check deploy.sh ends with: an answer passes, silence is an error
+  if (process.platform !== 'win32') {
+    const health = (url) => { try { execFileSync('bash', [path.join(ROOT, 'deploy', 'health.sh'), url, '1'], { stdio: 'ignore' }); return 0; } catch (e) { return e.status; } };
+    expect('deploy/health.sh passes a server that answers', health(B) === 0);
+    expect('deploy/health.sh fails where nothing answers', health('http://127.0.0.1:1') === 1);
+    expect('deploy/health.sh fails on a page that is no health answer', health(B + '/nowhere') === 1);
+  }
+
   // W6 — rate limiting LAST (burns the register budget on purpose)
   const codes = [];
   for (let i = 0; i < 7; i++) {
