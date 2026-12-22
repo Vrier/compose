@@ -218,6 +218,18 @@ bash /root/caddy-apply.sh
 Never `cp` the file over by hand: an older copy that lacks the slides or dace
 block takes those sites offline.
 
+**Visits to /whos-on-my-head/ (S126).** The www block logs visits to that page and
+to nothing else, in `/var/log/caddy/whos-visits.log`: the time, the page, the
+browser, the site that linked here and the network address without its last part.
+The script above also sets up `/etc/logrotate.d/caddy-visits`, which starts a new
+file each day and deletes those older than 90 days. To read the counts, as root:
+
+**[server]**
+
+```
+node /srv/compose/deploy/visits.mjs
+```
+
 ## 10 · Restore drill — perform once now, before real content exists
 
 A backup that has never been restored is a hope, not a backup. The drill is

@@ -26,6 +26,33 @@ echo "== 1/4  Fetching deploy/Caddyfile from GitHub"
 curl -fsSL -o "$NEW" "$RAW"
 grep -q "^compose.tstephen.com" "$NEW" || { echo "   the fetched file doesn't look like our Caddyfile; stopping."; exit 1; }
 
+# Validating opens the log files, and as root it would make them root's, which
+# Caddy could then not write to (S126). So they are made first, as Caddy's own.
+LOGS="$(grep -o '/var/log/caddy/[a-z.-]*' "$NEW" | sort -u || true)"
+for f in $LOGS; do
+  install -d -o caddy -g caddy -m 755 /var/log/caddy
+  [ -e "$f" ] || install -o caddy -g caddy -m 600 /dev/null "$f"
+  chown caddy:caddy "$f"
+done
+# A new file each day and none older than 90 days, also on days with no visits.
+if [ -n "$LOGS" ]; then
+  command -v logrotate >/dev/null || apt-get install -yq logrotate
+  cat > /etc/logrotate.d/caddy-visits <<'ROTATE'
+/var/log/caddy/whos-visits.log {
+	su caddy caddy
+	daily
+	rotate 90
+	maxage 90
+	dateext
+	missingok
+	ifempty
+	copytruncate
+	nocompress
+}
+ROTATE
+  chmod 644 /etc/logrotate.d/caddy-visits
+fi
+
 echo "== 2/4  Validating"
 if ! caddy validate --config "$NEW" --adapter caddyfile >/dev/null 2>&1; then
   caddy validate --config "$NEW" --adapter caddyfile || true

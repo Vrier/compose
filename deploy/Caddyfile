@@ -23,6 +23,42 @@ www.tstephen.com {
 		X-Content-Type-Options "nosniff"
 		X-Frame-Options "SAMEORIGIN"
 	}
+	# Visits to /whos-on-my-head/ (S126), read with deploy/visits.mjs. That page
+	# only: nothing else on this server has an access log. A line keeps the time,
+	# the page, the browser, the site that linked here (its name only) and the
+	# network address without its last part, for 90 days. The page says so under
+	# How it works, so a change here goes there too.
+	@uncounted not path /whos-on-my-head/
+	log_skip @uncounted
+	log_append from {header.Referer}
+	log_append browser {header.User-Agent}
+	log {
+		output file /var/log/caddy/whos-visits.log {
+			# logrotate cuts and deletes it by the day (apply-caddyfile.sh sets
+			# that up); Caddy would keep the file in use for as long as it is small.
+			roll_disabled
+		}
+		format filter {
+			fields {
+				request>remote_ip ip_mask {
+					ipv4 24
+					ipv6 48
+				}
+				request>client_ip ip_mask {
+					ipv4 24
+					ipv6 48
+				}
+				request>remote_port delete
+				request>uri regexp \?.* ""
+				request>headers delete
+				request>tls delete
+				resp_headers delete
+				user_id delete
+				from regexp ^([a-z]+://[^/?#]*).*$ $1
+			}
+			wrap json
+		}
+	}
 	root * /srv/www
 	file_server {
 		hide .git .github

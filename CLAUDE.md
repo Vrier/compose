@@ -381,6 +381,11 @@ The page offers the switch only while `GET /api/whos/games` says games are being
 taken. Something new kept goes in the hook, in the page's Shared games section and in
 the export.
 
+Visits to that page are logged by Caddy (S126: the www block of `deploy/Caddyfile`,
+applied by hand with `deploy/apply-caddyfile.sh`) and counted by
+`deploy/visits.mjs`; DEPLOY.md §9 has both. The page says what a line holds and that
+it goes after 90 days, so a change to the log goes there too.
+
 ## Sentences with more than one reading
 
 A derivation with several targets, all wanted, has readings to find (S113). The
