@@ -797,6 +797,85 @@ function UnlockDialog({ token, initialCode, initialError, auto, onClose, onSigni
   );
 }
 
+/* ---- Send feedback (S121) --------------------------------------------------
+   For anyone, with no account. What goes with the message is listed in full
+   and can be left out. An unsent message is kept while the page is open, so
+   closing the form to look something up loses nothing. */
+let feedbackDraft = { kind: 'problem', message: '', email: '', attach: true };
+function FeedbackDialog({ context, onClose }) {
+  const [d, setD] = useState(feedbackDraft);
+  const [state, setState] = useState({ busy: false, err: '', sent: false });
+  const boxRef = useRef(null), textRef = useRef(null), doneRef = useRef(null), trapRef = useRef(null);
+  const put = (x) => { feedbackDraft = Object.assign({}, feedbackDraft, x); setD(feedbackDraft); if (state.err) setState({ busy: false, err: '', sent: false }); };
+  useEffect(() => {
+    const opener = document.activeElement;
+    if (textRef.current) textRef.current.focus();
+    return () => { try { if (opener && opener.focus) opener.focus(); } catch (e) {} };
+  }, []);
+  useEffect(() => { if (state.sent && doneRef.current) doneRef.current.focus(); }, [state.sent]);
+  async function send(ev) {
+    ev.preventDefault();
+    if (state.busy) return;
+    if (!d.message.trim()) { setState({ busy: false, err: 'Write a message first.', sent: false }); if (textRef.current) textRef.current.focus(); return; }
+    setState({ busy: true, err: '', sent: false });
+    try {
+      const body = { kind: d.kind, message: d.message, email: d.email.trim(), website: trapRef.current ? trapRef.current.value : '' };
+      if (d.attach) body.context = context;
+      const r = await fetch('/api/compose/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+        .catch(() => { throw new Error('The server could not be reached. Your message is still here: check your connection and send it again.'); });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(r.status === 429 ? 'Many messages are arriving at once. Your message is still here: send it again in a minute.' : j.error || 'The message was not sent. It is still here: try again in a minute.');
+      feedbackDraft = { kind: 'problem', message: '', email: d.email, attach: d.attach };
+      setState({ busy: false, err: '', sent: true });
+    } catch (e) { setState({ busy: false, err: e.message || String(e), sent: false }); }
+  }
+  function onKeyDown(e) {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); return; }
+    if (e.key !== 'Tab' || !boxRef.current) return;
+    const f = [...boxRef.current.querySelectorAll('button, textarea, input:not([tabindex="-1"]), a[href]')].filter((x) => !x.disabled && x.offsetParent !== null);
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  }
+  const rows = [['Worksheet', context.sheet], ['Exercise', context.exercise], ['COMPOSE version', context.version], ['Layout', context.layout], ['Browser', context.browser]].filter(([, v]) => v);
+  return (
+    <div className="pal-scrim ul-scrim" onClick={onClose}>
+      <div className="ul-dialog fbk-dialog" ref={boxRef} role="dialog" aria-modal="true" aria-label="Send feedback" onClick={(e) => e.stopPropagation()} onKeyDown={onKeyDown}>
+        <div className="ul-head">
+          <div className="ul-title">Send feedback</div>
+          <button type="button" className="ul-x" aria-label="Close" onClick={onClose}>✕</button>
+        </div>
+        {state.sent ? (
+          <div>
+            <div className="ul-msg ok" role="status">Your message has been sent. Thank you.</div>
+            <button type="button" ref={doneRef} className="btn btn-primary ul-submit" onClick={onClose}>Done</button>
+          </div>
+        ) : (
+          <form onSubmit={send} noValidate>
+            <div className="ul-sub">For Thomas Stephen, who runs COMPOSE. No account is needed.</div>
+            <fieldset className="fbk-kinds"><legend className="sr-only">What it is about</legend>
+              {[['problem', 'A problem'], ['idea', 'An idea'], ['other', 'Something else']].map(([k, label]) => (
+                <label key={k} className={'fbk-kind' + (d.kind === k ? ' on' : '')}><input type="radio" name="fbk-kind" checked={d.kind === k} onChange={() => put({ kind: k })} /> {label}</label>
+              ))}
+            </fieldset>
+            <label className="fbk-label" htmlFor="fbk-text">Message</label>
+            <textarea id="fbk-text" ref={textRef} className="fbk-text" rows={5} maxLength={4000} value={d.message} onChange={(e) => put({ message: e.target.value })}
+              placeholder={d.kind === 'problem' ? 'What you did, what happened, and what you expected' : ''} />
+            <label className="fbk-label" htmlFor="fbk-email">Your email, if you would like a reply</label>
+            <input id="fbk-email" className="ul-input fbk-email" type="email" autoComplete="email" maxLength={200} value={d.email} onChange={(e) => put({ email: e.target.value })} />
+            <div className="fbk-trap" aria-hidden="true"><input ref={trapRef} type="text" name="website" tabIndex={-1} autoComplete="off" /></div>
+            <label className="fbk-attach"><input type="checkbox" checked={d.attach} onChange={(e) => put({ attach: e.target.checked })} /> Send these details with it</label>
+            <dl className={'fbk-details' + (d.attach ? '' : ' off')}>{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+            {state.err && <div className="ul-msg err" role="alert">{state.err}</div>}
+            <button type="submit" className="btn btn-primary ul-submit" disabled={state.busy}>{state.busy ? 'Sending…' : 'Send'}</button>
+            <div className="fbk-foot">Your account, if you have one, is not sent. Problems can also be reported on <a href="https://github.com/Vrier/compose/issues" target="_blank" rel="noopener noreferrer">GitHub</a>.</div>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /* ---- Assign & share page (instructor tier) --------------------------------
    Left column: checkboxes over every worksheet the instructor can reach
    (the same catalogue the app itself shows — built-ins + user worksheets).
@@ -1334,6 +1413,10 @@ function App() {
   const showInstr = canAuthor && (!isFullBuild || tier === 'instructor');
   const GUIDE_PAGE = DOC_PAGES.find((d) => d.path === '/guide/');
   const HELP_PAGES = DOC_PAGES.filter((d) => d !== GUIDE_PAGE);
+  // S121: the feedback form, on every page the server serves
+  const canSendFeedback = BID.indexOf('hosted') === 0 && /^https?:$/.test(window.location.protocol);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  function openFeedback() { setFootPop(null); setDrawer(null); setFeedbackOpen(true); }
   // S100: the sidebar foot's pop-ups (Help, For instructors, Account): one
   // open at a time, beside the sidebar on desktop and above the foot in the
   // tablet drawer. Outside press, focus leaving and Escape close it.
@@ -2067,6 +2150,14 @@ function App() {
     // eslint-disable-next-line
   }, []);
 
+  // S121: /?feedback=1, where /feedback/ and the footers of the pages lead
+  useEffect(() => {
+    if (!canSendFeedback || !/[?&]feedback=1/.test(window.location.search || '')) return;
+    try { const u = new URL(window.location.href); u.searchParams.delete('feedback'); window.history.replaceState({}, '', u.pathname + (u.search || '') + u.hash); } catch (e) {}
+    setFeedbackOpen(true);
+    // eslint-disable-next-line
+  }, []);
+
   // S44: /?editor=1 — where the retired standalone /editor sandbox redirects.
   // Opens the in-app editor for anyone, no account (the authoring surfaces
   // are open on the root; server hosting stays instructor-only).
@@ -2244,6 +2335,7 @@ function App() {
         // README order: context menu → palette → unlock modal → shortcuts.
         if (ctxMenu) { e.preventDefault(); setCtxMenu(null); return; }
         if (palette) { e.preventDefault(); closePalette(); return; }
+        if (feedbackOpen) { e.preventDefault(); setFeedbackOpen(false); return; }
         if (unlockOpen) { e.preventDefault(); setClassCode(''); closeUnlock(); return; }
         if (shortcutsOpen) { e.preventDefault(); setShortcutsOpen(false); return; }
         // S37: the remaining desktop modals (worksheet-file picker, export
@@ -2585,7 +2677,7 @@ function App() {
   function renderFootPops() {
     return (
       <React.Fragment>
-        {renderFootPop('help', 'Help', HELP_PAGES.map((d) => footItem(d.path, d.glyph, d.title, () => openDoc(d.path), page === 'doc' && docPath === d.path)))}
+        {renderFootPop('help', 'Help', HELP_PAGES.map((d) => footItem(d.path, d.glyph, d.title, () => openDoc(d.path), page === 'doc' && docPath === d.path)).concat(canSendFeedback ? [footItem('feedback', ico('message-square'), 'Send feedback', () => openFeedback())] : []))}
         {showInstr && renderFootPop('instr', 'For instructors', (
           <React.Fragment>
             <div className="foot-pop-kicker">Author</div>
@@ -3410,6 +3502,7 @@ function App() {
       // the doc view's "open standalone" affordance).
       (showInstr ? DOC_PAGES : HELP_PAGES).forEach((d) => rows.push({ glyph: d.glyph, label: d.title, kicker: 'page', hay: d.hay, act: () => openDoc(d.path) }));
     }
+    if (canSendFeedback) rows.push({ glyph: ico('message-square'), label: 'Send feedback', kicker: 'action', hay: 'feedback report problem bug idea contact', act: () => openFeedback() });
     return q ? rows.filter((r) => (r.label + ' ' + r.hay).toLowerCase().includes(q)) : rows;
   }
   function paletteActionRows(q) {
@@ -3964,6 +4057,7 @@ function App() {
     return (
       <div className="mb-page">
         {HELP_PAGES.map((d) => mbRow('doc' + d.path, d.glyph, d.title, null, () => { setMbBackTo(MB_TO_HELP); openDoc(d.path); }))}
+        {canSendFeedback && mbRow('feedback', ico('message-square', 18), 'Send feedback', null, () => openFeedback())}
       </div>
     );
   }
@@ -4410,6 +4504,13 @@ function App() {
           onCurated={(entry) => { setClassCode(''); applyCuratedEntry(entry); }} />
       )}
       <div className="sr-only" role="status">{unlockSays}</div>
+      {feedbackOpen && (
+        <FeedbackDialog onClose={() => setFeedbackOpen(false)} context={{
+          sheet: custom ? customName : (lib ? lib.title + ' (' + lib.key + ')' : ''),
+          exercise: problem ? (problem.gloss || '') + ' (' + (group ? group.id + '.' : '') + problem.id + ')' : '',
+          version: window.COMPOSE_VERSION || '', layout: isMobile ? 'phone' : isTablet ? 'tablet' : 'desktop',
+          browser: (navigator.userAgent || '').slice(0, 300) }} />
+      )}
 
       {shareVersion && tier === 'instructor' && auth && (
         <VersionShareModal v={shareVersion} token={auth.token} onClose={() => setShareVersion(null)}

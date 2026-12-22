@@ -114,6 +114,8 @@ const stubPage = (title, dest) => `<!DOCTYPE html>
 </html>
 `;
 const sandboxPage = stubPage('Editor sandbox', '/?editor=1');
+// S121: a short address for the feedback form, for print and for the page footers
+const feedbackPage = stubPage('Send feedback', '/?feedback=1');
 
 /* ---- 3b · Curated library entry points (S13) ----------------------------
    Stable, linkable, static pages: whole textbook bundles and per-chapter
@@ -227,6 +229,13 @@ enrolled in. Instructor accounts additionally own the versions they host. The
 server sends no email of any kind: there is no address verification and no
 self-service password reset (a forgotten password is reset by the
 administrator).</p>
+<h2 id="feedback">Feedback</h2>
+<p>Anyone can <a href="/feedback/">send feedback</a>: a problem, an idea or a
+question, with no account. The form is also under <b>Help</b> in the app, and
+keeps your message, your email address if you give one, and the details it
+lists (the worksheet and exercise open, the version, the layout and your
+browser), which you can leave out. Problems can also be reported on
+<a href="https://github.com/Vrier/compose/issues">GitHub</a>.</p>
 <h2>Credits and lineage</h2>
 <p>The bundled worksheet library tracks Elizabeth Coppock &amp; Lucas
 Champollion's <em>Invitation to Formal Semantics</em> (§6–§12), Irene Heim &amp;
@@ -247,7 +256,7 @@ this tradition.</p>
 It runs on <a href="https://pocketbase.io">PocketBase</a> behind
 <a href="https://caddyserver.com">Caddy</a>. Its navigation icons are from
 <a href="https://feathericons.com">Feather</a> (MIT, © Cole Bemis).</p>
-<div class="about-foot">© ${COMPOSE_DATE} Thomas Stephen · <a href="/">Open the app</a> · <a href="/dash/">Instructor dashboard</a></div>
+<div class="about-foot">© ${COMPOSE_DATE} Thomas Stephen · <a href="/">Open the app</a> · <a href="/feedback/">Send feedback</a> · <a href="/dash/">Instructor dashboard</a></div>
 </main>
 </body>
 </html>`;
@@ -433,6 +442,7 @@ ${OTHER_KEYS.length ? filesSection('Other worksheets', OTHER_KEYS) : ''}
 <li><a href="/help/">/help</a> — student reference: rules, symbols, grading · <a href="/help/guides/">/help/guides</a> — worked walkthroughs</li>
 <li><a href="/dash/">/dash</a> — instructor dashboard (invite-code registration): host your own versions</li>
 <li><a href="/about/">/about</a> — citation, credits, and how COMPOSE works</li>
+<li><a href="/feedback/">/feedback</a> — send a problem, an idea or a question</li>
 <li><a href="/files/">/files</a> — this page</li>
 </ul>
 <p>Old bookmarks to /cc, /hk, /papers, their chapter pages and /editor
@@ -533,6 +543,7 @@ write(path.join('pb_public', 'index.html'), rootPage);
 write(path.join('pb_public', 'dash', 'index.html'), dashPage);
 write(path.join('pb_public', 'about', 'index.html'), aboutPage);
 write(path.join('pb_public', 'editor', 'index.html'), sandboxPage);
+write(path.join('pb_public', 'feedback', 'index.html'), feedbackPage);
 write(path.join('pb_public', 'files', 'index.html'), filesPage);
 write(path.join('pb_public', 'guide', 'index.html'), guidePage);
 write(path.join('pb_public', 'help', 'index.html'), helpPage);

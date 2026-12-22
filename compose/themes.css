@@ -2323,6 +2323,28 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .ul-msg.err { color: var(--bad); }
 .ul-msg.ok { color: var(--good); }
 .ul-submit { width: 100%; min-height: 35px; margin-top: 12px; border-radius: 9px !important; font-size: 13px !important; }
+.fbk-dialog { max-width: 460px; max-height: calc(100dvh - 40px); overflow-y: auto; }
+.fbk-kinds { border: 0; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.fbk-kind { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 11px; border: var(--bw) solid var(--line); border-radius: 9px; font-size: 13px; cursor: pointer; color: var(--ink); }
+.fbk-kind.on { border-color: var(--accent); background: var(--accent-soft); }
+.fbk-kind input, .fbk-attach input { accent-color: var(--accent); margin: 0; }
+.fbk-label { display: block; margin-top: 13px; font-size: 12.5px; font-weight: 600; color: var(--ink); }
+.fbk-text { display: block; width: 100%; box-sizing: border-box; margin-top: 5px; padding: 9px 11px; border: var(--bw) solid var(--line); border-radius: 9px; background: var(--bg); color: var(--ink); font-family: inherit; font-size: 14px; line-height: 1.45; resize: vertical; }
+.fbk-text:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.fbk-text::placeholder { color: var(--faint-text); }
+.ul-input.fbk-email { margin-top: 5px; font-family: inherit; letter-spacing: normal; }
+.fbk-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.fbk-attach { display: flex; align-items: center; gap: 7px; margin-top: 13px; font-size: 13px; color: var(--ink); cursor: pointer; }
+.fbk-details { margin: 6px 0 0; padding: 8px 11px; border-radius: 9px; background: var(--panel-2); font-size: 11.5px; line-height: 1.5; color: var(--ink-soft); }
+.fbk-details.off { opacity: .55; text-decoration: line-through; }
+.fbk-details div { display: flex; gap: 8px; }
+.fbk-details dt { flex: 0 0 104px; }
+.fbk-details dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.fbk-foot { margin-top: 11px; font-size: 11.5px; line-height: 1.45; color: var(--ink-soft); }
+.fbk-foot a { color: var(--accent-ink); }
+.app.is-mobile .fbk-text, .app.is-mobile .fbk-email { font-size: 16px; }
+.app.is-mobile .fbk-kind { min-height: 44px; font-size: 14px; }
+.app.is-mobile .fbk-attach { min-height: 44px; margin-top: 6px; font-size: 14px; }
 .ul-foot { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; padding-top: 11px; border-top: var(--bw) solid var(--line-soft); }
 .ul-foot-glyph { font-size: 11px; color: var(--faint); flex: none; }
 .ul-foot span:last-child { font-size: 11.5px; color: var(--muted); line-height: 1.45; }

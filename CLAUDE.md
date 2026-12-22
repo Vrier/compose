@@ -329,6 +329,17 @@ Predicate Abstraction binds every variable of its index under the landing site.
 A raise clears the meaning of every node over the new trace
 (`ComposeReadings.afterRaise`, S113): it was worked out with the phrase in place.
 
+## Feedback from anyone
+
+The Send feedback form (S121: `FeedbackDialog` in app.jsx, `/feedback/` and
+`/?feedback=1`) posts to `/api/compose/feedback` (`server/pb_hooks/feedback.pb.js`),
+which needs no account and records none. Messages are in the `feedback` collection,
+which only the admin dashboard reads. The form lists every detail it sends, so a new
+one goes in three places: the form, the list of keys the hook keeps, and the
+Feedback paragraph of /about (`build/server.mjs`). The form shows only on pages the
+server serves (`canSendFeedback`). A migration that touches the rate limits adds to
+the rules in force and assigns the whole object.
+
 ## Sentences with more than one reading
 
 A derivation with several targets, all wanted, has readings to find (S113). The

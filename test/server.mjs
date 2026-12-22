@@ -696,6 +696,40 @@ async function main() {
   r = await req('GET', `/api/collections/users/records/${AID}`, { token: TS });
   expect('dashboard-made judge gets the next code (J03)', r.json && r.json.judge_code === 'J03', r.text.slice(0, 200));
 
+  // ---- feedback (S121): open to anyone, read by the administrator only
+  const fb = (body, token) => req('POST', '/api/compose/feedback', { body, token });
+  r = await fb({ kind: 'problem', message: '  The tree is cut off.  ', email: 'reader@suite.org', context: { sheet: 'hk1-conventions', layout: 'phone', secret: 'x', version: 7 } });
+  expect('feedback is taken without an account', r.status === 200 && r.json.ok === true, r.text.slice(0, 160));
+  r = await fb({ kind: 'nonsense', message: 'An idea' }, TA);
+  expect('and with one', r.status === 200, r.text.slice(0, 160));
+  r = await fb({ message: '   ' });
+  expect('an empty message is refused', r.status === 400 && /Write a message/.test(r.text), r.text.slice(0, 160));
+  r = await fb({ message: 'x'.repeat(4001) });
+  expect('a message over 4,000 characters is refused', r.status === 400 && /longer/.test(r.text), r.text.slice(0, 160));
+  r = await fb({ message: 'hello', email: 'not an address' });
+  expect('a broken email address is refused', r.status === 400 && /email/.test(r.text), r.text.slice(0, 160));
+  r = await fb({ message: 'buy this', website: 'spam.example' });
+  expect('a filled trap field is answered and not kept', r.status === 200, r.text.slice(0, 160));
+  r = await req('GET', '/api/collections/feedback/records?sort=created', { token: TS });
+  const kept = (r.json && r.json.items) || [];
+  expect('the administrator reads what was kept', kept.length === 2 && kept[0].message === 'The tree is cut off.' && kept[0].kind === 'problem' && kept[0].email === 'reader@suite.org' && kept[0].done === false, r.text.slice(0, 300));
+  expect('only the listed details are kept', kept[0] && JSON.stringify(kept[0].context) === '{"layout":"phone","sheet":"hk1-conventions"}' || JSON.stringify(kept[0].context) === '{"sheet":"hk1-conventions","layout":"phone"}', kept[0] && JSON.stringify(kept[0].context));
+  expect('nothing says who a signed-in sender was', kept[1] && kept[1].kind === 'other' && !JSON.stringify(kept[1]).includes('a@suite.org') && !JSON.stringify(kept[1]).includes(AID), JSON.stringify(kept[1]));
+  for (const t of [undefined, TA]) {
+    r = await req('GET', '/api/collections/feedback/records', { token: t });
+    expect('nobody else lists it', r.status === 403, r.status);
+    r = await req('POST', '/api/collections/feedback/records', { token: t, body: { kind: 'idea', message: 'round the route' } });
+    expect('nor writes to it past the route', r.status === 403 || r.status === 400, r.status);
+  }
+  r = await req('GET', '/feedback/', { raw: true });
+  contains('/feedback opens the form in the app', r.text, '/?feedback=1');
+  r = await req('GET', '/api/settings', { token: TS });
+  const limits = ((r.json && r.json.rateLimits && r.json.rateLimits.rules) || []).map((x) => x.label + ' ' + x.maxRequests + '/' + x.duration);
+  expect('the limits in force before are kept, and one is added', ['*:auth 8/60', 'POST /api/compose/register 5/60', 'POST /api/compose/register-student 5/60', 'POST /api/compose/redeem 10/60', 'POST /api/dace/register 5/60', 'POST /api/compose/feedback 10/60'].every((x) => limits.includes(x)) && limits.length === 6 && r.json.rateLimits.enabled, limits.join(', '));
+  const sent = [];
+  for (let i = 0; i < 12; i++) sent.push((await fb({ message: 'again ' + i })).status);
+  expect('a flood of messages is stopped (429)', sent.includes(429), sent.join(' '));
+
   // W6 — rate limiting LAST (burns the register budget on purpose)
   const codes = [];
   for (let i = 0; i < 7; i++) {

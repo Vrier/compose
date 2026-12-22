@@ -2337,6 +2337,28 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .ul-msg.err { color: var(--bad); }
 .ul-msg.ok { color: var(--good); }
 .ul-submit { width: 100%; min-height: 35px; margin-top: 12px; border-radius: 9px !important; font-size: 13px !important; }
+.fbk-dialog { max-width: 460px; max-height: calc(100dvh - 40px); overflow-y: auto; }
+.fbk-kinds { border: 0; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.fbk-kind { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 11px; border: var(--bw) solid var(--line); border-radius: 9px; font-size: 13px; cursor: pointer; color: var(--ink); }
+.fbk-kind.on { border-color: var(--accent); background: var(--accent-soft); }
+.fbk-kind input, .fbk-attach input { accent-color: var(--accent); margin: 0; }
+.fbk-label { display: block; margin-top: 13px; font-size: 12.5px; font-weight: 600; color: var(--ink); }
+.fbk-text { display: block; width: 100%; box-sizing: border-box; margin-top: 5px; padding: 9px 11px; border: var(--bw) solid var(--line); border-radius: 9px; background: var(--bg); color: var(--ink); font-family: inherit; font-size: 14px; line-height: 1.45; resize: vertical; }
+.fbk-text:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.fbk-text::placeholder { color: var(--faint-text); }
+.ul-input.fbk-email { margin-top: 5px; font-family: inherit; letter-spacing: normal; }
+.fbk-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.fbk-attach { display: flex; align-items: center; gap: 7px; margin-top: 13px; font-size: 13px; color: var(--ink); cursor: pointer; }
+.fbk-details { margin: 6px 0 0; padding: 8px 11px; border-radius: 9px; background: var(--panel-2); font-size: 11.5px; line-height: 1.5; color: var(--ink-soft); }
+.fbk-details.off { opacity: .55; text-decoration: line-through; }
+.fbk-details div { display: flex; gap: 8px; }
+.fbk-details dt { flex: 0 0 104px; }
+.fbk-details dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.fbk-foot { margin-top: 11px; font-size: 11.5px; line-height: 1.45; color: var(--ink-soft); }
+.fbk-foot a { color: var(--accent-ink); }
+.app.is-mobile .fbk-text, .app.is-mobile .fbk-email { font-size: 16px; }
+.app.is-mobile .fbk-kind { min-height: 44px; font-size: 14px; }
+.app.is-mobile .fbk-attach { min-height: 44px; margin-top: 6px; font-size: 14px; }
 .ul-foot { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; padding-top: 11px; border-top: var(--bw) solid var(--line-soft); }
 .ul-foot-glyph { font-size: 11px; color: var(--faint); flex: none; }
 .ul-foot span:last-child { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
@@ -10750,6 +10772,7 @@ const ICONS = {
   "list": '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
   "log-in": '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>',
   "log-out": '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+  "message-square": '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
   "mail": '<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>',
   "map": '<polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>',
   "menu": '<line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>',
@@ -18590,6 +18613,85 @@ function UnlockDialog({ token, initialCode, initialError, auto, onClose, onSigni
     }
   ), result && /* @__PURE__ */ React.createElement("div", { className: "ul-msg " + result.kind, role: result.kind === "err" ? "alert" : "status" }, result.msg), needSignin && !result && /* @__PURE__ */ React.createElement("div", { className: "ul-msg", role: "alert" }, "This is no library code. If your instructor gave it to you for a class, create an account or log in, and the class opens. Otherwise check the spelling."), result && result.kind === "ok" ? /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary ul-submit", onClick: onClose }, "Done") : needSignin ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary ul-submit", onClick: () => onSignin("register", code.trim().toUpperCase()) }, "Create an account"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost ul-submit ul-login", onClick: () => onSignin("login", code.trim().toUpperCase()) }, "Log in")) : /* @__PURE__ */ React.createElement("button", { type: "submit", className: "btn btn-primary ul-submit", disabled: busy || !code.trim() }, busy ? "\u2026" : "Unlock"), /* @__PURE__ */ React.createElement("div", { className: "ul-foot" }, /* @__PURE__ */ React.createElement("span", { className: "ul-foot-glyph", "aria-hidden": "true" }, "\u2317"), /* @__PURE__ */ React.createElement("span", null, token ? "Unlocks are kept on your account and follow you to any device you sign in on." : "Library unlocks are kept in this browser; sign in and they follow you to any device.")))));
 }
+let feedbackDraft = { kind: "problem", message: "", email: "", attach: true };
+function FeedbackDialog({ context, onClose }) {
+  const [d, setD] = useState(feedbackDraft);
+  const [state, setState] = useState({ busy: false, err: "", sent: false });
+  const boxRef = useRef(null), textRef = useRef(null), doneRef = useRef(null), trapRef = useRef(null);
+  const put = (x) => {
+    feedbackDraft = Object.assign({}, feedbackDraft, x);
+    setD(feedbackDraft);
+    if (state.err) setState({ busy: false, err: "", sent: false });
+  };
+  useEffect(() => {
+    const opener = document.activeElement;
+    if (textRef.current) textRef.current.focus();
+    return () => {
+      try {
+        if (opener && opener.focus) opener.focus();
+      } catch (e) {
+      }
+    };
+  }, []);
+  useEffect(() => {
+    if (state.sent && doneRef.current) doneRef.current.focus();
+  }, [state.sent]);
+  async function send(ev) {
+    ev.preventDefault();
+    if (state.busy) return;
+    if (!d.message.trim()) {
+      setState({ busy: false, err: "Write a message first.", sent: false });
+      if (textRef.current) textRef.current.focus();
+      return;
+    }
+    setState({ busy: true, err: "", sent: false });
+    try {
+      const body = { kind: d.kind, message: d.message, email: d.email.trim(), website: trapRef.current ? trapRef.current.value : "" };
+      if (d.attach) body.context = context;
+      const r = await fetch("/api/compose/feedback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => {
+        throw new Error("The server could not be reached. Your message is still here: check your connection and send it again.");
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(r.status === 429 ? "Many messages are arriving at once. Your message is still here: send it again in a minute." : j.error || "The message was not sent. It is still here: try again in a minute.");
+      feedbackDraft = { kind: "problem", message: "", email: d.email, attach: d.attach };
+      setState({ busy: false, err: "", sent: true });
+    } catch (e) {
+      setState({ busy: false, err: e.message || String(e), sent: false });
+    }
+  }
+  function onKeyDown(e) {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      onClose();
+      return;
+    }
+    if (e.key !== "Tab" || !boxRef.current) return;
+    const f = [...boxRef.current.querySelectorAll('button, textarea, input:not([tabindex="-1"]), a[href]')].filter((x) => !x.disabled && x.offsetParent !== null);
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) {
+      e.preventDefault();
+      f[f.length - 1].focus();
+    } else if (!e.shiftKey && document.activeElement === f[f.length - 1]) {
+      e.preventDefault();
+      f[0].focus();
+    }
+  }
+  const rows = [["Worksheet", context.sheet], ["Exercise", context.exercise], ["COMPOSE version", context.version], ["Layout", context.layout], ["Browser", context.browser]].filter(([, v]) => v);
+  return /* @__PURE__ */ React.createElement("div", { className: "pal-scrim ul-scrim", onClick: onClose }, /* @__PURE__ */ React.createElement("div", { className: "ul-dialog fbk-dialog", ref: boxRef, role: "dialog", "aria-modal": "true", "aria-label": "Send feedback", onClick: (e) => e.stopPropagation(), onKeyDown }, /* @__PURE__ */ React.createElement("div", { className: "ul-head" }, /* @__PURE__ */ React.createElement("div", { className: "ul-title" }, "Send feedback"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "ul-x", "aria-label": "Close", onClick: onClose }, "\u2715")), state.sent ? /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "ul-msg ok", role: "status" }, "Your message has been sent. Thank you."), /* @__PURE__ */ React.createElement("button", { type: "button", ref: doneRef, className: "btn btn-primary ul-submit", onClick: onClose }, "Done")) : /* @__PURE__ */ React.createElement("form", { onSubmit: send, noValidate: true }, /* @__PURE__ */ React.createElement("div", { className: "ul-sub" }, "For Thomas Stephen, who runs COMPOSE. No account is needed."), /* @__PURE__ */ React.createElement("fieldset", { className: "fbk-kinds" }, /* @__PURE__ */ React.createElement("legend", { className: "sr-only" }, "What it is about"), [["problem", "A problem"], ["idea", "An idea"], ["other", "Something else"]].map(([k, label]) => /* @__PURE__ */ React.createElement("label", { key: k, className: "fbk-kind" + (d.kind === k ? " on" : "") }, /* @__PURE__ */ React.createElement("input", { type: "radio", name: "fbk-kind", checked: d.kind === k, onChange: () => put({ kind: k }) }), " ", label))), /* @__PURE__ */ React.createElement("label", { className: "fbk-label", htmlFor: "fbk-text" }, "Message"), /* @__PURE__ */ React.createElement(
+    "textarea",
+    {
+      id: "fbk-text",
+      ref: textRef,
+      className: "fbk-text",
+      rows: 5,
+      maxLength: 4e3,
+      value: d.message,
+      onChange: (e) => put({ message: e.target.value }),
+      placeholder: d.kind === "problem" ? "What you did, what happened, and what you expected" : ""
+    }
+  ), /* @__PURE__ */ React.createElement("label", { className: "fbk-label", htmlFor: "fbk-email" }, "Your email, if you would like a reply"), /* @__PURE__ */ React.createElement("input", { id: "fbk-email", className: "ul-input fbk-email", type: "email", autoComplete: "email", maxLength: 200, value: d.email, onChange: (e) => put({ email: e.target.value }) }), /* @__PURE__ */ React.createElement("div", { className: "fbk-trap", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("input", { ref: trapRef, type: "text", name: "website", tabIndex: -1, autoComplete: "off" })), /* @__PURE__ */ React.createElement("label", { className: "fbk-attach" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: d.attach, onChange: (e) => put({ attach: e.target.checked }) }), " Send these details with it"), /* @__PURE__ */ React.createElement("dl", { className: "fbk-details" + (d.attach ? "" : " off") }, rows.map(([k, v]) => /* @__PURE__ */ React.createElement("div", { key: k }, /* @__PURE__ */ React.createElement("dt", null, k), /* @__PURE__ */ React.createElement("dd", null, v)))), state.err && /* @__PURE__ */ React.createElement("div", { className: "ul-msg err", role: "alert" }, state.err), /* @__PURE__ */ React.createElement("button", { type: "submit", className: "btn btn-primary ul-submit", disabled: state.busy }, state.busy ? "Sending\u2026" : "Send"), /* @__PURE__ */ React.createElement("div", { className: "fbk-foot" }, "Your account, if you have one, is not sent. Problems can also be reported on ", /* @__PURE__ */ React.createElement("a", { href: "https://github.com/Vrier/compose/issues", target: "_blank", rel: "noopener noreferrer" }, "GitHub"), "."))));
+}
 function AssignPage({ token, initialVersionId, catalogue, onBack, onAuthGone }) {
   const [versions, setVersions] = useState(null);
   const [err, setErr] = useState(null);
@@ -19024,6 +19126,13 @@ function App() {
   const showInstr = canAuthor && (!isFullBuild || tier === "instructor");
   const GUIDE_PAGE = DOC_PAGES.find((d) => d.path === "/guide/");
   const HELP_PAGES = DOC_PAGES.filter((d) => d !== GUIDE_PAGE);
+  const canSendFeedback = BID.indexOf("hosted") === 0 && /^https?:$/.test(window.location.protocol);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  function openFeedback() {
+    setFootPop(null);
+    setDrawer(null);
+    setFeedbackOpen(true);
+  }
   const [footPop, setFootPop] = useState(null);
   useEffect(() => {
     if (!footPop) return;
@@ -19833,6 +19942,16 @@ function App() {
     }
   }, []);
   useEffect(() => {
+    if (!canSendFeedback || !/[?&]feedback=1/.test(window.location.search || "")) return;
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.delete("feedback");
+      window.history.replaceState({}, "", u.pathname + (u.search || "") + u.hash);
+    } catch (e) {
+    }
+    setFeedbackOpen(true);
+  }, []);
+  useEffect(() => {
     if (!isFullBuild) return;
     if (!/[?&]editor=1/.test(window.location.search || "")) return;
     try {
@@ -20010,6 +20129,11 @@ function App() {
         if (palette) {
           e.preventDefault();
           closePalette();
+          return;
+        }
+        if (feedbackOpen) {
+          e.preventDefault();
+          setFeedbackOpen(false);
           return;
         }
         if (unlockOpen) {
@@ -20360,7 +20484,7 @@ function App() {
     return /* @__PURE__ */ React.createElement("div", { className: "foot-pop" + (footPop.inline ? " inline" : ""), id: "foot-pop-" + id, role: "group", "aria-label": title, style }, /* @__PURE__ */ React.createElement("div", { className: "foot-pop-title" }, title), body);
   }
   function renderFootPops() {
-    return /* @__PURE__ */ React.createElement(React.Fragment, null, renderFootPop("help", "Help", HELP_PAGES.map((d) => footItem(d.path, d.glyph, d.title, () => openDoc(d.path), page === "doc" && docPath === d.path))), showInstr && renderFootPop("instr", "For instructors", /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "foot-pop-kicker" }, "Author"), footItem("editor", ico("edit-3"), "Worksheet editor", () => openEditorSurface(), page === "editor"), footItem("scratch", ico("edit"), "Scratchpad", () => openScratchpad(), page === "scratch"), footItem("reading", ico("align-left"), "Reading editor", () => setModal("reading")), footItem("import", ico("upload"), "Import worksheet\u2026", () => {
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, renderFootPop("help", "Help", HELP_PAGES.map((d) => footItem(d.path, d.glyph, d.title, () => openDoc(d.path), page === "doc" && docPath === d.path)).concat(canSendFeedback ? [footItem("feedback", ico("message-square"), "Send feedback", () => openFeedback())] : [])), showInstr && renderFootPop("instr", "For instructors", /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "foot-pop-kicker" }, "Author"), footItem("editor", ico("edit-3"), "Worksheet editor", () => openEditorSurface(), page === "editor"), footItem("scratch", ico("edit"), "Scratchpad", () => openScratchpad(), page === "scratch"), footItem("reading", ico("align-left"), "Reading editor", () => setModal("reading")), footItem("import", ico("upload"), "Import worksheet\u2026", () => {
       setLoadErr(null);
       if (fileInput.current) fileInput.current.click();
     }), isFullBuild && tier === "instructor" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "foot-pop-kicker" }, "Classes"), footItem("assign", ico("users"), "Assign & share", () => setPage("assign"), page === "assign"), footItem("dash", ico("globe"), "My versions", () => setPage("dash"), page === "dash")), isFullBuild && GUIDE_PAGE && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "foot-pop-sep" }), footItem("guide", GUIDE_PAGE.glyph, GUIDE_PAGE.title, () => openDoc(GUIDE_PAGE.path), page === "doc" && docPath === GUIDE_PAGE.path)))), isFullBuild && renderFootPop("account", "Account", tier === "anon" ? /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "sb-empty-note" }, "Everything works without an account. An account keeps your unlocks and progress on every device, and an invite code makes it an instructor account."), /* @__PURE__ */ React.createElement("div", { className: "sb-account-btns" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary sb-signin-btn", onClick: () => {
@@ -21093,6 +21217,7 @@ function App() {
     if (isFullBuild) {
       (showInstr ? DOC_PAGES : HELP_PAGES).forEach((d) => rows.push({ glyph: d.glyph, label: d.title, kicker: "page", hay: d.hay, act: () => openDoc(d.path) }));
     }
+    if (canSendFeedback) rows.push({ glyph: ico("message-square"), label: "Send feedback", kicker: "action", hay: "feedback report problem bug idea contact", act: () => openFeedback() });
     return q ? rows.filter((r) => (r.label + " " + r.hay).toLowerCase().includes(q)) : rows;
   }
   function paletteActionRows(q) {
@@ -21588,7 +21713,7 @@ function App() {
     return /* @__PURE__ */ React.createElement("div", { className: "mb-page" }, HELP_PAGES.map((d) => mbRow("doc" + d.path, d.glyph, d.title, null, () => {
       setMbBackTo(MB_TO_HELP);
       openDoc(d.path);
-    })));
+    })), canSendFeedback && mbRow("feedback", ico("message-square", 18), "Send feedback", null, () => openFeedback()));
   }
   function renderMbInstructors() {
     return /* @__PURE__ */ React.createElement("div", { className: "mb-page" }, mbKicker(ico("edit-3", 12), "Author"), mbRow("editor", ico("edit-3", 18), "Worksheet editor", null, () => openEditorSurface()), mbRow("scratch", ico("edit", 18), "Scratchpad", null, () => mbPush("scratch", MB_TO_INSTR)), mbRow("notes", ico("align-left", 18), "Reading editor", null, () => setModal("reading")), mbRow("import", ico("upload", 18), "Import worksheet\u2026", null, () => {
@@ -22029,6 +22154,13 @@ function App() {
       }
     ),
     /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status" }, unlockSays),
+    feedbackOpen && /* @__PURE__ */ React.createElement(FeedbackDialog, { onClose: () => setFeedbackOpen(false), context: {
+      sheet: custom ? customName : lib ? lib.title + " (" + lib.key + ")" : "",
+      exercise: problem ? (problem.gloss || "") + " (" + (group ? group.id + "." : "") + problem.id + ")" : "",
+      version: window.COMPOSE_VERSION || "",
+      layout: isMobile ? "phone" : isTablet ? "tablet" : "desktop",
+      browser: (navigator.userAgent || "").slice(0, 300)
+    } }),
     shareVersion && tier === "instructor" && auth && /* @__PURE__ */ React.createElement(
       VersionShareModal,
       {
