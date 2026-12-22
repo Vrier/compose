@@ -142,7 +142,9 @@ Then in a browser: **https://compose.tstephen.com/_/** → log in → collection
 `invite_codes` → the seeded `COMPOSE-INVITE-2026` row → **change the code**
 to something private before telling anyone the dashboard exists. This admin
 UI is also where you reset a locked-out instructor's password (users →
-record → change password) — there is no email flow in V1, by design.
+record → change password) — there is no email flow in V1, by design. An
+account used for DACE is deleted there too, on request (S132): deleting the
+record deletes its judgements, so export them first if they are to be kept.
 
 ## 8 · Backups (DECIDED 2026-07-10: Hetzner Backups + nightly PB zips)
 

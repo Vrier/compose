@@ -378,6 +378,23 @@ A raise clears the meaning of every node over the new trace
   reading still link Google's. /about, under Accounts, says what the server keeps: a
   new thing stored goes there too, and into the note under the sign-up form.
 
+## One's own account
+
+`server/pb_hooks/own_account.pb.js` (S132) changes a password and deletes an account;
+both ask for the password. `AccountDialog` in app.jsx is the form for each, opened from
+the account menu, the phone's Account page and ⌘K.
+
+- `users.deleteRule` is null (migration 1751700014): PocketBase's own rule let an
+  account delete itself with no password, taking an instructor's versions and a judge's
+  DACE data with it. Everything that belongs to an account hangs on it by a relation with
+  `cascadeDelete`, so a new collection of that kind needs one too.
+- An instructor's account is refused while it owns versions, and one with DACE
+  judgements (or the `judge` or `dace_admin` flag) always: those are deleted by hand in
+  the dashboard.
+- A changed password ends every session, so the route answers with a new token.
+- /about says that a deleted account is out of the nightly backups within two weeks
+  (seven kept by PocketBase, seven by Hetzner). A copy kept longer has to be said there.
+
 ## Feedback from anyone
 
 The Send feedback form (S121: `FeedbackDialog` in app.jsx, `/feedback/` and

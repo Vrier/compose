@@ -229,9 +229,14 @@ sidebar of whoever enters it, account or not. An optional account (created from
 the app's sign-in page) stores: your email address, a password hash, your
 exercise progress, and — for class codes you redeem — which versions you are
 enrolled in. Instructor accounts additionally own the versions they host. The
-server sends no email of any kind: there is no address verification and no
-self-service password reset (a forgotten password is reset by the
-administrator).</p>
+server sends no email of any kind: there is no address verification, and a
+forgotten password is reset by the administrator.</p>
+<p>Signed in, you can change your password and delete your account from the
+account menu. Deleting it removes the address, the password hash, the progress
+and the enrolments from the server at once, and from its nightly backups within
+two weeks. An instructor deletes the hosted versions first, since their students
+lose the class with them. An account that is also used for
+<a href="https://dace.tstephen.com/">DACE</a> is deleted on request.</p>
 <p>The server keeps a log of the requests it answers, for about five days: the
 time, the address of the page, the browser, the account if there is one, and
 the network address the request came from. It is used to find faults and abuse.

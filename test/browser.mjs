@@ -289,6 +289,60 @@ const JOURNEYS = [
     } catch (e) { if (process.env.COMPOSE_SHOTS) await s.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'student.png') }); throw e; } finally { await context.close(); }
   }],
 
+  ['an account: a new password, then deleted', 'phone', async ({ p, base }) => {
+    const me = email('leaver'), logIn = async (pw) => (await fetch(base + '/api/collections/users/auth-with-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identity: me, password: pw }) })).status;
+    await p.goto(base + '/');
+    await p.locator('.mb-tab:has-text("Menu")').tap();
+    await p.locator('.mb-acct').tap();
+    await click(p, '.si-tab:has-text("Register")');
+    await p.locator('.si-input[type=email]').fill(me);
+    await p.locator('.si-input[type=password]').fill('longpassword1');
+    await click(p, '.si-submit');
+    await until(p, () => !!JSON.parse(localStorage.getItem('lc2-auth') || '{}').token);
+    const before = await p.evaluate(() => JSON.parse(localStorage.getItem('lc2-auth')).token);
+    await p.locator('.mb-acct').tap();
+    await p.locator('.mb-row:has-text("Change password")').tap();
+    await seen(p, '#acct-cur');
+    await fits(p, 'the password form');
+    await p.locator('#acct-cur').fill('longpassword1');
+    await p.locator('#acct-next').fill('otherpassword2');
+    await p.locator('#acct-again').fill('otherpassword3');
+    await click(p, 'button:has-text("Change password").ul-submit');
+    await seen(p, '#acct-err:has-text("different")');
+    await p.locator('#acct-again').fill('otherpassword2');
+    await click(p, 'button:has-text("Change password").ul-submit');
+    await seen(p, '.ul-msg.ok');
+    must(await p.evaluate((t) => JSON.parse(localStorage.getItem('lc2-auth')).token !== t, before), 'the new token is kept');
+    await click(p, '.ul-submit:has-text("Done")');
+    await p.reload();
+    await p.locator('.mb-tab:has-text("Menu")').tap();
+    await p.locator('.mb-acct:has-text("' + me + '")').tap();
+    await p.locator('.mb-row:has-text("Delete account")').tap();
+    await p.locator('#acct-cur').fill('otherpassword2');
+    await click(p, 'button:has-text("Delete my account")');
+    await seen(p, '.ul-msg.ok:has-text("deleted")');
+    await click(p, '.ul-submit:has-text("Done")');
+    await seen(p, '.mb-acct:has-text("Not signed in")');
+    must(!(await p.evaluate(() => localStorage.getItem('lc2-auth'))) && await logIn('otherpassword2') === 400, 'nobody is signed in, and the account is gone');
+  }],
+
+  ['an instructor with a class keeps the account', 'desk', async ({ p, base }) => {
+    await p.goto(base + '/');
+    await p.evaluate(async (m) => {
+      const j = (u, b, t) => fetch(u, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, t ? { Authorization: t } : {}), body: JSON.stringify(b) }).then((r) => r.json());
+      await j('/api/compose/register', { email: m, password: 'longpassword1', inviteCode: 'COMPOSE-INVITE-2026' });
+      const a = await j('/api/collections/users/auth-with-password', { identity: m, password: 'longpassword1' });
+      await j('/api/collections/versions/records', { title: 'Their class', bundle: { compose_bundle: 1, title: 'Their class', chapters: [], worksheets: [] } }, a.token);
+      localStorage.setItem('lc2-auth', JSON.stringify({ token: a.token, record: a.record }));
+    }, email('keeper'));
+    await p.reload();
+    await click(p, '.sb-acct:has-text("Instructor")');
+    await click(p, '.foot-pop .sb-row:has-text("Delete account")');
+    await click(p, 'button:has-text("Open My versions")');
+    await p.locator('.page-view').filter({ hasText: 'Their class' }).or(p.locator('.page-view input[value="Their class"]')).first().waitFor();
+    checks++;
+  }],
+
   ['a new instructor assigns from the whole library', 'desk', async ({ p, base }) => {
     await p.goto(base + '/');
     await p.evaluate(async (m) => {

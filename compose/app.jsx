@@ -225,10 +225,10 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
           {classCode && <div className="si-class" role="status">Your class code <b className="mono">{classCode}</b> is kept. The class opens once {mode === 'register' ? 'your account is made' : 'you are logged in'}.</div>}
           <form onSubmit={submit}>
             <label className="si-label">Email
-              <input className="si-input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@university.edu" required autoFocus />
+              <input className="si-input" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@university.edu" required autoFocus />
             </label>
             <label className="si-label">Password{mode === 'register' ? <span className="si-hint-inline"> — at least 10 characters</span> : null}
-              <input className="si-input" type="password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="••••••••••" required minLength={mode === 'register' ? 10 : undefined} />
+              <input className="si-input" type="password" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} value={pw} onChange={(e) => setPw(e.target.value)} placeholder="••••••••••" required minLength={mode === 'register' ? 10 : undefined} />
             </label>
             {/* S118: not beside a class code, which a student would take it for */}
             {mode === 'register' && !showCode && !classCode && (
@@ -246,7 +246,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
             </button>
           </form>
           {mode === 'register' && (
-            <div className="si-note">The server sends no email at all — no verification, no reset — so remember your password; only the administrator can reset it.{' '}The account keeps your email address, a hash of your password, which exercises you have solved and the classes you join. <a href="/about/#accounts" target="_blank" rel="noopener">What is stored</a>.{classCode ? null : <> Invite codes come from <a href="mailto:tmurrays@tcd.ie">tmurrays@tcd.ie</a>.</>}</div>
+            <div className="si-note">The server sends no email at all — no verification, no reset — so remember your password; if you forget it, only the administrator can reset it.{' '}The account keeps your email address, a hash of your password, which exercises you have solved and the classes you join, until you delete it. <a href="/about/#accounts" target="_blank" rel="noopener">What is stored</a>.{classCode ? null : <> Invite codes come from <a href="mailto:tmurrays@tcd.ie">tmurrays@tcd.ie</a>.</>}</div>
           )}
         </div>
         <div className="si-tiers">
@@ -883,6 +883,102 @@ function FeedbackDialog({ context, onClose }) {
   );
 }
 
+/* ---- Change password and delete account (S132) -----------------------------
+   The server asks for the password in both, and decides what may be deleted
+   (pb_hooks/own_account.pb.js); the reasons it can give are also said here
+   beforehand, so that nobody fills in a form that will be refused. */
+function AccountDialog({ kind, auth, versions, onClose, onChanged, onDeleted, onVersions, onAuthGone }) {
+  const rec = auth.record || {};
+  const [cur, setCur] = useState(''), [next, setNext] = useState(''), [again, setAgain] = useState('');
+  const [state, setState] = useState({ busy: false, err: '', at: '', done: false, reason: '' });
+  const boxRef = useRef(null), curRef = useRef(null), nextRef = useRef(null), againRef = useRef(null), doneRef = useRef(null);
+  const del = kind === 'delete';
+  const own = (versions || []).length;
+  const stop = !del ? '' : (rec.judge || rec.dace_admin || state.reason === 'judge') ? 'judge' : (own > 0 || state.reason === 'versions') ? 'versions' : '';
+  useEffect(() => {
+    const opener = document.activeElement;
+    const first = curRef.current || (boxRef.current && boxRef.current.querySelector('.ul-submit'));
+    if (first) first.focus();
+    return () => { try { if (opener && opener.isConnected && opener.focus) opener.focus(); } catch (e) {} };
+  }, []);
+  useEffect(() => { if ((state.done || stop) && doneRef.current) doneRef.current.focus(); }, [state.done, stop]);
+  const says = (err, at) => { setState({ busy: false, err, at, done: false, reason: '' }); const r = { current: curRef, password: del ? curRef : nextRef, again: againRef }[at]; if (r && r.current) r.current.focus(); };
+  const typing = (set) => (e) => { set(e.target.value); if (state.err) setState((s) => ({ ...s, err: '', at: '' })); };
+  async function send(ev) {
+    ev.preventDefault();
+    if (state.busy) return;
+    if (!cur) return says(del ? 'Enter your password.' : 'Enter your current password.', 'current');
+    if (!del && next.length < 10) return says('The new password needs at least 10 characters.', 'password');
+    if (!del && next !== again) return says('The new password and its repeat are different.', 'again');
+    setState({ busy: true, err: '', at: '', done: false, reason: '' });
+    let r, j;
+    try {
+      r = await fetch(del ? '/api/compose/delete-account' : '/api/compose/change-password', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: auth.token },
+        body: JSON.stringify(del ? { password: cur } : { current: cur, password: next }) });
+      j = await r.json().catch(() => ({}));
+    } catch (e) { return says('The server could not be reached. ' + (del ? 'The account has not been deleted.' : 'The password has not been changed.') + ' Check your connection and try again.', ''); }
+    if (r.status === 401) { onAuthGone(); return; }
+    if (r.status === 429) return says('Too many tries. Wait a minute and try again.', '');
+    if (r.status === 409) { setState({ busy: false, err: '', at: '', done: false, reason: j.reason || 'versions' }); return; }
+    if (!r.ok) return says(j.error || 'That did not work. Try again in a minute.', j.field || '');
+    if (del) { onDeleted(); setState({ busy: false, err: '', at: '', done: true, reason: '' }); return; }
+    onChanged(j.token);
+    setState({ busy: false, err: '', at: '', done: true, reason: '' });
+  }
+  const title = del ? 'Delete account' : 'Change password';
+  const field = (id, label, ref, value, set, at, auto) => (
+    <React.Fragment>
+      <label className="fbk-label" htmlFor={id}>{label}</label>
+      <input id={id} ref={ref} className="ul-input fbk-email" type="password" autoComplete={auto} value={value} onChange={typing(set)}
+        aria-invalid={state.at === at || undefined} aria-describedby={state.at === at && state.err ? 'acct-err' : undefined} />
+    </React.Fragment>
+  );
+  return (
+    <div className="pal-scrim ul-scrim" onClick={onClose}>
+      <div className="ul-dialog fbk-dialog" ref={boxRef} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); return; } keepTabIn(e, boxRef.current); }}>
+        <div className="ul-head">
+          <div className="ul-title">{title}</div>
+          <button type="button" className="ul-x" aria-label="Close" onClick={onClose}>✕</button>
+        </div>
+        {state.done ? (
+          <div>
+            <div className="ul-msg ok" role="status">{del ? 'Your account has been deleted.' : 'Your password has been changed. Other devices signed in to this account are signed out.'}</div>
+            {del && <div className="ul-sub">What you have solved in this browser is still here.</div>}
+            <button type="button" ref={doneRef} className="btn btn-primary ul-submit" onClick={onClose}>Done</button>
+          </div>
+        ) : stop === 'versions' ? (
+          <div role="status">
+            <div className="ul-sub acct-text">This account has versions of worksheets that classes may be using. Delete them under My versions first. Their students then lose the class. To keep a copy, save it there with <b>bundle.json</b> before you delete it.</div>
+            <button type="button" ref={doneRef} className="btn btn-primary ul-submit" onClick={onVersions}>Open My versions</button>
+          </div>
+        ) : stop === 'judge' ? (
+          <div role="status">
+            <div className="ul-sub acct-text">This account is also used for DACE, whose judgements are kept with it. To have it deleted, write to <a href="mailto:tmurrays@tcd.ie">tmurrays@tcd.ie</a>.</div>
+            <button type="button" ref={doneRef} className="btn btn-primary ul-submit" onClick={onClose}>Close</button>
+          </div>
+        ) : (
+          <form onSubmit={send} noValidate>
+            {del ? (
+              <div className="ul-sub acct-text">This deletes <b>{rec.email || 'your account'}</b> from the server, with the progress saved there and your place in any class. It cannot be undone. What you have solved in this browser stays in it.</div>
+            ) : (
+              <div className="ul-sub acct-text">For <b>{rec.email || 'your account'}</b>. The server sends no email, so a forgotten password can only be reset by the administrator.</div>
+            )}
+            <input className="sr-only" type="text" name="username" autoComplete="username" value={rec.email || ''} readOnly tabIndex={-1} aria-hidden="true" />
+            {field('acct-cur', del ? 'Your password' : 'Current password', curRef, cur, setCur, del ? 'password' : 'current', 'current-password')}
+            {!del && field('acct-next', 'New password, at least 10 characters', nextRef, next, setNext, 'password', 'new-password')}
+            {!del && field('acct-again', 'New password again', againRef, again, setAgain, 'again', 'new-password')}
+            {state.err && <div className="ul-msg err" id="acct-err" role="alert">{state.err}</div>}
+            <button type="submit" className={'btn btn-primary ul-submit' + (del ? ' acct-del' : '')} disabled={state.busy}>{state.busy ? '…' : del ? 'Delete my account' : 'Change password'}</button>
+            {del && <button type="button" className="btn-ghost ul-submit ul-login" onClick={onClose}>Keep the account</button>}
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /* ---- Assign & share page (instructor tier) --------------------------------
    Left column: checkboxes over every worksheet the instructor can reach
    (the same catalogue the app itself shows — built-ins + user worksheets).
@@ -1438,6 +1534,8 @@ function App() {
   // S121: the feedback form, on every page the server serves
   const canSendFeedback = BID.indexOf('hosted') === 0 && /^https?:$/.test(window.location.protocol);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [acctDialog, setAcctDialog] = useState(null); // S132: null | { kind: 'password' | 'delete', auth }
+  function openAcct(kind) { setFootPop(null); setDrawer(null); if (kind === 'delete') refreshOwnVersions(); setAcctDialog({ kind, auth }); }
   function openFeedback() { setFootPop(null); setDrawer(null); setFeedbackOpen(true); }
   // S100: the sidebar foot's pop-ups (Help, For instructors, Account): one
   // open at a time, beside the sidebar on desktop and above the foot in the
@@ -2759,7 +2857,9 @@ function App() {
                 <span className="sb-tier-badge">{tier === 'instructor' ? 'instructor' : 'student'}</span>
               </div>
             </div>
+            {footItem('password', ico('key'), 'Change password', () => openAcct('password'))}
             {footItem('signout', ico('log-out'), 'Sign out', () => { setAuth(null); setPage('practice'); })}
+            {footItem('delete-account', ico('trash-2'), 'Delete account', () => openAcct('delete'))}
           </div>
         ))}
       </React.Fragment>
@@ -3559,7 +3659,11 @@ function App() {
     if (isFullBuild) {
       rows.push({ glyph: ico('unlock', 15), label: 'Unlock a worksheet set', kicker: 'action', hay: 'unlock code class enrol redeem worksheet set', act: () => setUnlockOpen(true) });
       if (tier === 'anon') rows.push({ glyph: ico('log-in', 15), label: 'Sign in or create an account', kicker: 'action', hay: 'sign in account register', act: () => { setSigninMode('login'); setPage('signin'); } });
-      else rows.push({ glyph: ico('log-out', 15), label: 'Sign out', kicker: 'action', hay: 'sign out log out', act: () => { setAuth(null); setPage('practice'); } });
+      else {
+        rows.push({ glyph: ico('log-out', 15), label: 'Sign out', kicker: 'action', hay: 'sign out log out', act: () => { setAuth(null); setPage('practice'); } });
+        rows.push({ glyph: ico('key', 15), label: 'Change password', kicker: 'action', hay: 'change password account', act: () => openAcct('password') });
+        rows.push({ glyph: ico('trash-2', 15), label: 'Delete account', kicker: 'action', hay: 'delete remove account close', act: () => openAcct('delete') });
+      }
     }
     return q ? rows.filter((r) => (r.label + ' ' + r.hay).toLowerCase().includes(q)) : rows;
   }
@@ -4140,6 +4244,10 @@ function App() {
           </span>
           <button type="button" className="mb-signout" onClick={() => { setAuth(null); mbLeave('menu'); }}>Sign out</button>
         </div>
+        <div className="mb-acct-rows">
+          {mbRow('password', ico('key', 18), 'Change password', null, () => openAcct('password'))}
+          {mbRow('delete-account', ico('trash-2', 18), 'Delete account', null, () => openAcct('delete'))}
+        </div>
       </div>
     );
   }
@@ -4540,6 +4648,14 @@ function App() {
           onCurated={(entry) => { setClassCode(''); applyCuratedEntry(entry); }} />
       )}
       <div className="sr-only" role="status">{unlockSays}</div>
+      {acctDialog && (
+        <AccountDialog key={acctDialog.kind} kind={acctDialog.kind} auth={acctDialog.auth} versions={ownVersions}
+          onClose={() => setAcctDialog(null)}
+          onChanged={(token) => setAuth({ token, record: acctDialog.auth.record })}
+          onDeleted={() => { setAuth(null); if (isMobile) mbLeave('menu'); else setPage('practice'); }}
+          onVersions={() => { setAcctDialog(null); if (isMobile) mbPush('dash', { page: 'account', label: 'Account', tab: 'menu' }); else setPage('dash'); }}
+          onAuthGone={() => { setAcctDialog(null); setAuth(null); setSigninMode('login'); setPage('signin'); }} />
+      )}
       {feedbackOpen && (
         <FeedbackDialog onClose={() => setFeedbackOpen(false)} context={{
           sheet: custom ? customName : (lib ? lib.title + ' (' + lib.key + ')' : ''),

@@ -756,7 +756,7 @@ async function main() {
   contains('/feedback opens the form in the app', r.text, '/?feedback=1');
   r = await req('GET', '/api/settings', { token: TS });
   const limits = ((r.json && r.json.rateLimits && r.json.rateLimits.rules) || []).map((x) => x.label + ' ' + x.maxRequests + '/' + x.duration);
-  expect('the limits in force before are kept, and the new ones are added', ['*:auth 8/60', 'POST /api/compose/register 5/60', 'POST /api/compose/register-student 5/60', 'POST /api/compose/redeem 10/60', 'POST /api/dace/register 5/60', 'POST /api/compose/feedback 10/60', 'POST /api/whos/games 10/60'].every((x) => limits.includes(x)) && limits.length === 7 && r.json.rateLimits.enabled, limits.join(', '));
+  expect('the limits in force before are kept, and the new ones are added', ['*:auth 8/60', 'POST /api/compose/register 5/60', 'POST /api/compose/register-student 5/60', 'POST /api/compose/redeem 10/60', 'POST /api/dace/register 5/60', 'POST /api/compose/feedback 10/60', 'POST /api/whos/games 10/60', 'POST /api/compose/change-password 5/60', 'POST /api/compose/delete-account 5/60'].every((x) => limits.includes(x)) && limits.length === 9 && r.json.rateLimits.enabled, limits.join(', '));
   const sent = [];
   for (let i = 0; i < 12; i++) sent.push((await fb({ message: 'again ' + i })).status);
   expect('a flood of messages is stopped (429)', sent.includes(429), sent.join(' '));
@@ -818,6 +818,68 @@ async function main() {
   expect('the app links no font from elsewhere', !/<link[^>]+(googleapis|gstatic)/.test(r.text.slice(0, r.text.indexOf('<body>'))) && r.text.includes('url(/fonts/spectral-latin-400-normal.woff2)'));
   r = await req('GET', '/fonts/spectral-latin-400-normal.woff2', { raw: true });
   expect('and serves them', r.status === 200 && r.text.startsWith('wOF2'), r.status);
+
+  // ---- S132: a new password, and deleting one's own account. The accounts are
+  // made in the dashboard and signed in by impersonation, which spares the
+  // register and auth budgets.
+  const person = async (m, role) => {
+    const u = await req('POST', '/api/collections/users/records', { token: TS, body: { email: m, password: 'firstpassword', passwordConfirm: 'firstpassword', role } });
+    const t = await req('POST', '/api/collections/users/impersonate/' + u.json.id, { token: TS, body: {} });
+    return { id: u.json.id, token: t.json && t.json.token };
+  };
+  const standing = async (id) => (await req('GET', '/api/collections/users/records/' + id, { token: TS })).status === 200;
+  const pwTo = (t, b) => req('POST', '/api/compose/change-password', { token: t, body: b });
+  const goes = (t, b) => req('POST', '/api/compose/delete-account', { token: t, body: b });
+  const S1 = await person('leaver@suite.org', 'student'), I1 = await person('host@suite.org', 'instructor');
+  expect('two accounts to try it on', !!(S1.token && I1.token));
+
+  r = await pwTo(undefined, { current: 'firstpassword', password: 'secondpassword' });
+  expect('changing a password needs a signed-in account', r.status === 401, r.status);
+  r = await pwTo(TS, { current: 'SuitePass1234!', password: 'secondpassword' });
+  expect('and one of the site, so not the administrator\'s', r.status === 401, r.status);
+  r = await pwTo(S1.token, { current: 'notmypassword', password: 'secondpassword' });
+  expect('the current password has to be right', r.status === 400 && r.json.field === 'current', r.text);
+  r = await pwTo(S1.token, { current: 'firstpassword', password: 'short' });
+  expect('a new password has ten characters', r.status === 400 && r.json.field === 'password', r.text);
+  r = await pwTo(S1.token, { current: 'firstpassword', password: 'secondpassword' });
+  const T2 = r.json && r.json.token;
+  expect('the password is changed, and a new token comes back', r.status === 200 && !!T2, r.text.slice(0, 160));
+  r = await req('GET', '/api/compose/my-classes', { token: S1.token });
+  expect('sessions from before are over', r.status === 401, r.status);
+  r = await req('GET', '/api/compose/my-classes', { token: T2 });
+  expect('this one goes on', r.status === 200, r.status);
+
+  r = await req('DELETE', '/api/collections/users/records/' + S1.id, { token: T2 });
+  expect('no account deletes itself without its password', r.status === 403 && await standing(S1.id), r.status);
+  r = await req('POST', '/api/collections/progress/records', { token: T2, body: { user: S1.id, island: 'leaving', data: { a: 1 } } });
+  const kept132 = r.json && r.json.id;
+  r = await req('POST', '/api/collections/versions/records', { token: I1.token, body: { title: 'Kept class', bundle: bundleOf([{ key: 'k', title: 'K', content: ws('K') }]) } });
+  const KV = r.json && r.json.id;
+  r = await req('PATCH', '/api/collections/versions/records/' + KV, { token: I1.token, body: { published: true } });
+  r = await req('POST', '/api/compose/redeem', { token: T2, body: { code: r.json && r.json.unlockCode } });
+  expect('the student joins a class first', r.status === 200, r.text.slice(0, 160));
+  r = await goes(T2, { password: 'firstpassword' });
+  expect('the old password does not delete it', r.status === 400 && await standing(S1.id), r.text);
+  r = await goes(T2, { password: 'secondpassword' });
+  expect('the right one does', r.status === 200 && !(await standing(S1.id)), r.text);
+  r = await req('GET', '/api/collections/progress/records/' + kept132, { token: TS });
+  const gone132 = await req('GET', '/api/collections/enrollments/records?filter=' + encodeURIComponent("user='" + S1.id + "'"), { token: TS });
+  expect('its progress and its place in the class go with it', r.status === 404 && gone132.json.totalItems === 0, r.status + ' ' + gone132.text.slice(0, 120));
+
+  r = await goes(I1.token, { password: 'firstpassword' });
+  expect('an instructor with a version keeps the account', r.status === 409 && r.json.reason === 'versions' && r.json.versions === 1 && await standing(I1.id), r.text);
+  r = await req('DELETE', '/api/collections/versions/records/' + KV, { token: I1.token });
+  r = await goes(I1.token, { password: 'firstpassword' });
+  expect('and can delete it once the version is gone', r.status === 200 && !(await standing(I1.id)), r.text);
+  // the ordinary limit is five a minute; four tries are spent
+  const JD = await req('POST', '/api/collections/users/impersonate/' + J2ID, { token: TS, body: {} });
+  await req('PATCH', '/api/collections/users/records/' + J2ID, { token: TS, body: { judge: false, password: 'judgepassword', passwordConfirm: 'judgepassword' } });
+  const JT = await req('POST', '/api/collections/users/impersonate/' + J2ID, { token: TS, body: {} });
+  r = await goes(JT.json.token, { password: 'judgepassword' });
+  const evs = await req('GET', '/api/collections/dace_events/records?perPage=1&filter=' + encodeURIComponent("user='" + J2ID + "'"), { token: TS });
+  expect('an account with DACE judgements is left to the administrator', JD.status === 200 && r.status === 409 && r.json.reason === 'judge' && evs.json.totalItems > 0, r.text);
+  r = await goes(JT.json.token, { password: 'judgepassword' });
+  expect('the tries at deleting are limited', r.status === 429, r.status);
 
   // S122 — the check deploy.sh ends with: an answer passes, silence is an error
   if (process.platform !== 'win32') {

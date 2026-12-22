@@ -2379,7 +2379,7 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .ul-msg { font-size: 12px; line-height: 1.45; margin-top: 8px; color: var(--ink-soft); }
 .ul-msg.err { color: var(--bad); }
 .ul-msg.ok { color: var(--good); }
-.ul-submit { width: 100%; min-height: 35px; margin-top: 12px; border-radius: 9px !important; font-size: 13px !important; }
+.ul-submit { width: 100%; min-height: 40px; margin-top: 12px; border-radius: var(--radius) !important; font-size: 14.5px !important; }
 .fbk-dialog { max-width: 460px; max-height: calc(100dvh - 40px); overflow-y: auto; }
 .fbk-kinds { border: 0; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .fbk-kind { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 11px; border: var(--bw) solid var(--line); border-radius: 9px; font-size: 13px; cursor: pointer; color: var(--ink); }
@@ -3698,6 +3698,15 @@ html:not(.kb-up) .app.is-mobile .dt-answer .dock-back { grid-column: 7; }
   .app:not(.is-mobile):not(.is-tablet) .col-ex ~ .col-center:has(~ .col-right) .ph-gloss { margin: 0; font-size: 20px; }
   .app:not(.is-mobile):not(.is-tablet) .col-ex ~ .col-center:has(~ .col-right) .prob-head { padding-top: 14px; }
 }
+
+/* ---- S132: change password and delete account ------------------------------- */
+.acct-text { font-size: 13.5px; color: var(--ink-soft); }
+.acct-text b { color: var(--ink); overflow-wrap: anywhere; }
+.acct-text a { color: var(--accent-ink); }
+.btn-primary.acct-del { background: var(--bad); color: var(--panel); }
+:root[data-theme="hc"] .btn-primary.acct-del { color: #fff; }
+.mb-acct-rows { margin: 8px -16px 0; border-top: var(--bw) solid var(--line-soft); }
+.mb-acct-rows > .mb-row { border-bottom: var(--bw) solid var(--line-soft); font-size: 15px; color: var(--ink); }
 
 
 /* ===========================================================================
@@ -18462,7 +18471,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
   } }, "Log in"), /* @__PURE__ */ React.createElement("button", { type: "button", role: "tab", "aria-selected": mode === "register", className: "si-tab" + (mode === "register" ? " on" : ""), onClick: () => {
     setMode("register");
     setErr(null);
-  } }, "Register")), classCode && /* @__PURE__ */ React.createElement("div", { className: "si-class", role: "status" }, "Your class code ", /* @__PURE__ */ React.createElement("b", { className: "mono" }, classCode), " is kept. The class opens once ", mode === "register" ? "your account is made" : "you are logged in", "."), /* @__PURE__ */ React.createElement("form", { onSubmit: submit }, /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Email", /* @__PURE__ */ React.createElement("input", { className: "si-input", type: "email", value: email, onChange: (e) => setEmail(e.target.value), placeholder: "you@university.edu", required: true, autoFocus: true })), /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Password", mode === "register" ? /* @__PURE__ */ React.createElement("span", { className: "si-hint-inline" }, " \u2014 at least 10 characters") : null, /* @__PURE__ */ React.createElement("input", { className: "si-input", type: "password", value: pw, onChange: (e) => setPw(e.target.value), placeholder: "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022", required: true, minLength: mode === "register" ? 10 : void 0 })), mode === "register" && !showCode && !classCode && /* @__PURE__ */ React.createElement("button", { type: "button", className: "si-code-link", onClick: () => setShowCode(true) }, "I have an invite code"), mode === "register" && showCode && /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Instructor invite code ", /* @__PURE__ */ React.createElement("span", { className: "si-hint-inline" }, "\u2014 optional"), /* @__PURE__ */ React.createElement("input", { className: "si-input si-code-input mono", value: code, onChange: (e) => setCode(e.target.value), placeholder: "leave blank for a practice account" }), /* @__PURE__ */ React.createElement("span", { className: "si-hint" }, "With a code you get authoring, hosting, sharing and the instructor tools. Without one you get an account that keeps your unlocks and progress.")), err && /* @__PURE__ */ React.createElement("div", { className: "si-err", role: "alert" }, err), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary si-submit", disabled: busy }, busy ? "\u2026" : mode === "login" ? "Log in" : wantInvite ? "Create instructor account" : "Create practice account")), mode === "register" && /* @__PURE__ */ React.createElement("div", { className: "si-note" }, "The server sends no email at all \u2014 no verification, no reset \u2014 so remember your password; only the administrator can reset it.", " ", "The account keeps your email address, a hash of your password, which exercises you have solved and the classes you join. ", /* @__PURE__ */ React.createElement("a", { href: "/about/#accounts", target: "_blank", rel: "noopener" }, "What is stored"), ".", classCode ? null : /* @__PURE__ */ React.createElement(React.Fragment, null, " Invite codes come from ", /* @__PURE__ */ React.createElement("a", { href: "mailto:tmurrays@tcd.ie" }, "tmurrays@tcd.ie"), "."))), /* @__PURE__ */ React.createElement("div", { className: "si-tiers" }, /* @__PURE__ */ React.createElement("div", { className: "si-tiers-kicker" }, "What an account changes"), tierRows.map((t) => /* @__PURE__ */ React.createElement("div", { className: "si-tier", key: t.title }, /* @__PURE__ */ React.createElement("span", { className: "si-tier-mark " + t.cls, "aria-hidden": "true" }, t.mark), /* @__PURE__ */ React.createElement("div", { className: "si-tier-main" }, /* @__PURE__ */ React.createElement("div", { className: "si-tier-title" }, t.title), /* @__PURE__ */ React.createElement("div", { className: "si-tier-body" }, t.body)))))));
+  } }, "Register")), classCode && /* @__PURE__ */ React.createElement("div", { className: "si-class", role: "status" }, "Your class code ", /* @__PURE__ */ React.createElement("b", { className: "mono" }, classCode), " is kept. The class opens once ", mode === "register" ? "your account is made" : "you are logged in", "."), /* @__PURE__ */ React.createElement("form", { onSubmit: submit }, /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Email", /* @__PURE__ */ React.createElement("input", { className: "si-input", type: "email", autoComplete: "username", value: email, onChange: (e) => setEmail(e.target.value), placeholder: "you@university.edu", required: true, autoFocus: true })), /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Password", mode === "register" ? /* @__PURE__ */ React.createElement("span", { className: "si-hint-inline" }, " \u2014 at least 10 characters") : null, /* @__PURE__ */ React.createElement("input", { className: "si-input", type: "password", autoComplete: mode === "register" ? "new-password" : "current-password", value: pw, onChange: (e) => setPw(e.target.value), placeholder: "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022", required: true, minLength: mode === "register" ? 10 : void 0 })), mode === "register" && !showCode && !classCode && /* @__PURE__ */ React.createElement("button", { type: "button", className: "si-code-link", onClick: () => setShowCode(true) }, "I have an invite code"), mode === "register" && showCode && /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Instructor invite code ", /* @__PURE__ */ React.createElement("span", { className: "si-hint-inline" }, "\u2014 optional"), /* @__PURE__ */ React.createElement("input", { className: "si-input si-code-input mono", value: code, onChange: (e) => setCode(e.target.value), placeholder: "leave blank for a practice account" }), /* @__PURE__ */ React.createElement("span", { className: "si-hint" }, "With a code you get authoring, hosting, sharing and the instructor tools. Without one you get an account that keeps your unlocks and progress.")), err && /* @__PURE__ */ React.createElement("div", { className: "si-err", role: "alert" }, err), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary si-submit", disabled: busy }, busy ? "\u2026" : mode === "login" ? "Log in" : wantInvite ? "Create instructor account" : "Create practice account")), mode === "register" && /* @__PURE__ */ React.createElement("div", { className: "si-note" }, "The server sends no email at all \u2014 no verification, no reset \u2014 so remember your password; if you forget it, only the administrator can reset it.", " ", "The account keeps your email address, a hash of your password, which exercises you have solved and the classes you join, until you delete it. ", /* @__PURE__ */ React.createElement("a", { href: "/about/#accounts", target: "_blank", rel: "noopener" }, "What is stored"), ".", classCode ? null : /* @__PURE__ */ React.createElement(React.Fragment, null, " Invite codes come from ", /* @__PURE__ */ React.createElement("a", { href: "mailto:tmurrays@tcd.ie" }, "tmurrays@tcd.ie"), "."))), /* @__PURE__ */ React.createElement("div", { className: "si-tiers" }, /* @__PURE__ */ React.createElement("div", { className: "si-tiers-kicker" }, "What an account changes"), tierRows.map((t) => /* @__PURE__ */ React.createElement("div", { className: "si-tier", key: t.title }, /* @__PURE__ */ React.createElement("span", { className: "si-tier-mark " + t.cls, "aria-hidden": "true" }, t.mark), /* @__PURE__ */ React.createElement("div", { className: "si-tier-main" }, /* @__PURE__ */ React.createElement("div", { className: "si-tier-title" }, t.title), /* @__PURE__ */ React.createElement("div", { className: "si-tier-body" }, t.body)))))));
 }
 function VersionShareModal({ v, onClose, token, onCode }) {
   const url = window.location.origin + "/v/" + v.slug;
@@ -18994,6 +19003,111 @@ function FeedbackDialog({ context, onClose }) {
     }
   ), /* @__PURE__ */ React.createElement("label", { className: "fbk-label", htmlFor: "fbk-email" }, "Your email, if you would like a reply"), /* @__PURE__ */ React.createElement("input", { id: "fbk-email", className: "ul-input fbk-email", type: "email", autoComplete: "email", maxLength: 200, value: d.email, onChange: (e) => put({ email: e.target.value }) }), /* @__PURE__ */ React.createElement("div", { className: "fbk-trap", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("input", { ref: trapRef, type: "text", name: "website", tabIndex: -1, autoComplete: "off" })), /* @__PURE__ */ React.createElement("label", { className: "fbk-attach" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: d.attach, onChange: (e) => put({ attach: e.target.checked }) }), " Send these details with it"), /* @__PURE__ */ React.createElement("dl", { className: "fbk-details" + (d.attach ? "" : " off") }, rows.map(([k, v]) => /* @__PURE__ */ React.createElement("div", { key: k }, /* @__PURE__ */ React.createElement("dt", null, k), /* @__PURE__ */ React.createElement("dd", null, v)))), state.err && /* @__PURE__ */ React.createElement("div", { className: "ul-msg err", role: "alert" }, state.err), /* @__PURE__ */ React.createElement("button", { type: "submit", className: "btn btn-primary ul-submit", disabled: state.busy }, state.busy ? "Sending\u2026" : "Send"), /* @__PURE__ */ React.createElement("div", { className: "fbk-foot" }, "Your account, if you have one, is not sent. Problems can also be reported on ", /* @__PURE__ */ React.createElement("a", { href: "https://github.com/Vrier/compose/issues", target: "_blank", rel: "noopener noreferrer" }, "GitHub"), "."))));
 }
+function AccountDialog({ kind, auth, versions, onClose, onChanged, onDeleted, onVersions, onAuthGone }) {
+  const rec = auth.record || {};
+  const [cur, setCur] = useState(""), [next, setNext] = useState(""), [again, setAgain] = useState("");
+  const [state, setState] = useState({ busy: false, err: "", at: "", done: false, reason: "" });
+  const boxRef = useRef(null), curRef = useRef(null), nextRef = useRef(null), againRef = useRef(null), doneRef = useRef(null);
+  const del = kind === "delete";
+  const own = (versions || []).length;
+  const stop = !del ? "" : rec.judge || rec.dace_admin || state.reason === "judge" ? "judge" : own > 0 || state.reason === "versions" ? "versions" : "";
+  useEffect(() => {
+    const opener = document.activeElement;
+    const first = curRef.current || boxRef.current && boxRef.current.querySelector(".ul-submit");
+    if (first) first.focus();
+    return () => {
+      try {
+        if (opener && opener.isConnected && opener.focus) opener.focus();
+      } catch (e) {
+      }
+    };
+  }, []);
+  useEffect(() => {
+    if ((state.done || stop) && doneRef.current) doneRef.current.focus();
+  }, [state.done, stop]);
+  const says = (err, at) => {
+    setState({ busy: false, err, at, done: false, reason: "" });
+    const r = { current: curRef, password: del ? curRef : nextRef, again: againRef }[at];
+    if (r && r.current) r.current.focus();
+  };
+  const typing = (set) => (e) => {
+    set(e.target.value);
+    if (state.err) setState((s) => ({ ...s, err: "", at: "" }));
+  };
+  async function send(ev) {
+    ev.preventDefault();
+    if (state.busy) return;
+    if (!cur) return says(del ? "Enter your password." : "Enter your current password.", "current");
+    if (!del && next.length < 10) return says("The new password needs at least 10 characters.", "password");
+    if (!del && next !== again) return says("The new password and its repeat are different.", "again");
+    setState({ busy: true, err: "", at: "", done: false, reason: "" });
+    let r, j;
+    try {
+      r = await fetch(del ? "/api/compose/delete-account" : "/api/compose/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: auth.token },
+        body: JSON.stringify(del ? { password: cur } : { current: cur, password: next })
+      });
+      j = await r.json().catch(() => ({}));
+    } catch (e) {
+      return says("The server could not be reached. " + (del ? "The account has not been deleted." : "The password has not been changed.") + " Check your connection and try again.", "");
+    }
+    if (r.status === 401) {
+      onAuthGone();
+      return;
+    }
+    if (r.status === 429) return says("Too many tries. Wait a minute and try again.", "");
+    if (r.status === 409) {
+      setState({ busy: false, err: "", at: "", done: false, reason: j.reason || "versions" });
+      return;
+    }
+    if (!r.ok) return says(j.error || "That did not work. Try again in a minute.", j.field || "");
+    if (del) {
+      onDeleted();
+      setState({ busy: false, err: "", at: "", done: true, reason: "" });
+      return;
+    }
+    onChanged(j.token);
+    setState({ busy: false, err: "", at: "", done: true, reason: "" });
+  }
+  const title = del ? "Delete account" : "Change password";
+  const field = (id, label, ref, value, set, at, auto) => /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("label", { className: "fbk-label", htmlFor: id }, label), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      id,
+      ref,
+      className: "ul-input fbk-email",
+      type: "password",
+      autoComplete: auto,
+      value,
+      onChange: typing(set),
+      "aria-invalid": state.at === at || void 0,
+      "aria-describedby": state.at === at && state.err ? "acct-err" : void 0
+    }
+  ));
+  return /* @__PURE__ */ React.createElement("div", { className: "pal-scrim ul-scrim", onClick: onClose }, /* @__PURE__ */ React.createElement(
+    "div",
+    {
+      className: "ul-dialog fbk-dialog",
+      ref: boxRef,
+      role: "dialog",
+      "aria-modal": "true",
+      "aria-label": title,
+      onClick: (e) => e.stopPropagation(),
+      onKeyDown: (e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          onClose();
+          return;
+        }
+        keepTabIn(e, boxRef.current);
+      }
+    },
+    /* @__PURE__ */ React.createElement("div", { className: "ul-head" }, /* @__PURE__ */ React.createElement("div", { className: "ul-title" }, title), /* @__PURE__ */ React.createElement("button", { type: "button", className: "ul-x", "aria-label": "Close", onClick: onClose }, "\u2715")),
+    state.done ? /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "ul-msg ok", role: "status" }, del ? "Your account has been deleted." : "Your password has been changed. Other devices signed in to this account are signed out."), del && /* @__PURE__ */ React.createElement("div", { className: "ul-sub" }, "What you have solved in this browser is still here."), /* @__PURE__ */ React.createElement("button", { type: "button", ref: doneRef, className: "btn btn-primary ul-submit", onClick: onClose }, "Done")) : stop === "versions" ? /* @__PURE__ */ React.createElement("div", { role: "status" }, /* @__PURE__ */ React.createElement("div", { className: "ul-sub acct-text" }, "This account has versions of worksheets that classes may be using. Delete them under My versions first. Their students then lose the class. To keep a copy, save it there with ", /* @__PURE__ */ React.createElement("b", null, "bundle.json"), " before you delete it."), /* @__PURE__ */ React.createElement("button", { type: "button", ref: doneRef, className: "btn btn-primary ul-submit", onClick: onVersions }, "Open My versions")) : stop === "judge" ? /* @__PURE__ */ React.createElement("div", { role: "status" }, /* @__PURE__ */ React.createElement("div", { className: "ul-sub acct-text" }, "This account is also used for DACE, whose judgements are kept with it. To have it deleted, write to ", /* @__PURE__ */ React.createElement("a", { href: "mailto:tmurrays@tcd.ie" }, "tmurrays@tcd.ie"), "."), /* @__PURE__ */ React.createElement("button", { type: "button", ref: doneRef, className: "btn btn-primary ul-submit", onClick: onClose }, "Close")) : /* @__PURE__ */ React.createElement("form", { onSubmit: send, noValidate: true }, del ? /* @__PURE__ */ React.createElement("div", { className: "ul-sub acct-text" }, "This deletes ", /* @__PURE__ */ React.createElement("b", null, rec.email || "your account"), " from the server, with the progress saved there and your place in any class. It cannot be undone. What you have solved in this browser stays in it.") : /* @__PURE__ */ React.createElement("div", { className: "ul-sub acct-text" }, "For ", /* @__PURE__ */ React.createElement("b", null, rec.email || "your account"), ". The server sends no email, so a forgotten password can only be reset by the administrator."), /* @__PURE__ */ React.createElement("input", { className: "sr-only", type: "text", name: "username", autoComplete: "username", value: rec.email || "", readOnly: true, tabIndex: -1, "aria-hidden": "true" }), field("acct-cur", del ? "Your password" : "Current password", curRef, cur, setCur, del ? "password" : "current", "current-password"), !del && field("acct-next", "New password, at least 10 characters", nextRef, next, setNext, "password", "new-password"), !del && field("acct-again", "New password again", againRef, again, setAgain, "again", "new-password"), state.err && /* @__PURE__ */ React.createElement("div", { className: "ul-msg err", id: "acct-err", role: "alert" }, state.err), /* @__PURE__ */ React.createElement("button", { type: "submit", className: "btn btn-primary ul-submit" + (del ? " acct-del" : ""), disabled: state.busy }, state.busy ? "\u2026" : del ? "Delete my account" : "Change password"), del && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost ul-submit ul-login", onClick: onClose }, "Keep the account"))
+  ));
+}
 function AssignPage({ token, initialVersionId, catalogue, onBack, onAuthGone }) {
   const [versions, setVersions] = useState(null);
   const [err, setErr] = useState(null);
@@ -19454,6 +19568,13 @@ function App() {
   const HELP_PAGES = DOC_PAGES.filter((d) => d !== GUIDE_PAGE);
   const canSendFeedback = BID.indexOf("hosted") === 0 && /^https?:$/.test(window.location.protocol);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [acctDialog, setAcctDialog] = useState(null);
+  function openAcct(kind) {
+    setFootPop(null);
+    setDrawer(null);
+    if (kind === "delete") refreshOwnVersions();
+    setAcctDialog({ kind, auth });
+  }
   function openFeedback() {
     setFootPop(null);
     setDrawer(null);
@@ -20843,10 +20964,10 @@ function App() {
       setDrawer(null);
       setSigninMode("register");
       setPage("signin");
-    } }, "Create an account"))) : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "sb-id-card" }, /* @__PURE__ */ React.createElement("div", { className: "sb-id-email" }, auth.record && auth.record.email || "Signed in"), /* @__PURE__ */ React.createElement("div", { className: "sb-id-meta" }, /* @__PURE__ */ React.createElement("span", { className: "sb-tier-badge" }, tier === "instructor" ? "instructor" : "student"))), footItem("signout", ico("log-out"), "Sign out", () => {
+    } }, "Create an account"))) : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "sb-id-card" }, /* @__PURE__ */ React.createElement("div", { className: "sb-id-email" }, auth.record && auth.record.email || "Signed in"), /* @__PURE__ */ React.createElement("div", { className: "sb-id-meta" }, /* @__PURE__ */ React.createElement("span", { className: "sb-tier-badge" }, tier === "instructor" ? "instructor" : "student"))), footItem("password", ico("key"), "Change password", () => openAcct("password")), footItem("signout", ico("log-out"), "Sign out", () => {
       setAuth(null);
       setPage("practice");
-    }))));
+    }), footItem("delete-account", ico("trash-2"), "Delete account", () => openAcct("delete")))));
   }
   function accountIdent() {
     const anon = tier === "anon";
@@ -21582,10 +21703,14 @@ function App() {
         setSigninMode("login");
         setPage("signin");
       } });
-      else rows.push({ glyph: ico("log-out", 15), label: "Sign out", kicker: "action", hay: "sign out log out", act: () => {
-        setAuth(null);
-        setPage("practice");
-      } });
+      else {
+        rows.push({ glyph: ico("log-out", 15), label: "Sign out", kicker: "action", hay: "sign out log out", act: () => {
+          setAuth(null);
+          setPage("practice");
+        } });
+        rows.push({ glyph: ico("key", 15), label: "Change password", kicker: "action", hay: "change password account", act: () => openAcct("password") });
+        rows.push({ glyph: ico("trash-2", 15), label: "Delete account", kicker: "action", hay: "delete remove account close", act: () => openAcct("delete") });
+      }
     }
     return q ? rows.filter((r) => (r.label + " " + r.hay).toLowerCase().includes(q)) : rows;
   }
@@ -22082,7 +22207,7 @@ function App() {
     return /* @__PURE__ */ React.createElement("div", { className: "mb-page mb-account" }, /* @__PURE__ */ React.createElement("div", { className: "mb-id" }, /* @__PURE__ */ React.createElement("span", { className: "mb-id-avatar", "aria-hidden": "true" }, accountIdent().initial), /* @__PURE__ */ React.createElement("span", { className: "mb-id-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-id-email" }, auth.record && auth.record.email || "Signed in"), /* @__PURE__ */ React.createElement("span", { className: "mb-id-tier" }, tier === "instructor" ? "Instructor" : "Student")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-signout", onClick: () => {
       setAuth(null);
       mbLeave("menu");
-    } }, "Sign out")));
+    } }, "Sign out")), /* @__PURE__ */ React.createElement("div", { className: "mb-acct-rows" }, mbRow("password", ico("key", 18), "Change password", null, () => openAcct("password")), mbRow("delete-account", ico("trash-2", 18), "Delete account", null, () => openAcct("delete"))));
   }
   function mbPageTitle() {
     if (page === "doc") return (DOC_PAGES.find((d) => d.path === docPath) || {}).title || "Help";
@@ -22502,6 +22627,33 @@ function App() {
       }
     ),
     /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status" }, unlockSays),
+    acctDialog && /* @__PURE__ */ React.createElement(
+      AccountDialog,
+      {
+        key: acctDialog.kind,
+        kind: acctDialog.kind,
+        auth: acctDialog.auth,
+        versions: ownVersions,
+        onClose: () => setAcctDialog(null),
+        onChanged: (token) => setAuth({ token, record: acctDialog.auth.record }),
+        onDeleted: () => {
+          setAuth(null);
+          if (isMobile) mbLeave("menu");
+          else setPage("practice");
+        },
+        onVersions: () => {
+          setAcctDialog(null);
+          if (isMobile) mbPush("dash", { page: "account", label: "Account", tab: "menu" });
+          else setPage("dash");
+        },
+        onAuthGone: () => {
+          setAcctDialog(null);
+          setAuth(null);
+          setSigninMode("login");
+          setPage("signin");
+        }
+      }
+    ),
     feedbackOpen && /* @__PURE__ */ React.createElement(FeedbackDialog, { onClose: () => setFeedbackOpen(false), context: {
       sheet: custom ? customName : lib ? lib.title + " (" + lib.key + ")" : "",
       exercise: problem ? (problem.gloss || "") + " (" + (group ? group.id + "." : "") + problem.id + ")" : "",
