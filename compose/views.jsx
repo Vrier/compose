@@ -418,7 +418,38 @@ function readingVerdict(problem, set, found, v, way, base) {
   return { tone: 'bad', title: 'This is none of the readings.', text: 'The derivation is complete, and its meaning is not one this exercise asks for.', next: 'Try another way' };
 }
 
-function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles, viewSwitches, onExportPng, exporting, wheelZoom, entries, links }) {
+/* S123: which exercise this is, and a bar for how many are solved. The two are
+   kept apart: a count such as 1/10 reads as the place one is at. */
+function ExercisePlace({ nav }) {
+  return (
+    <div className="ex-place">
+      <div className="ex-place-at"><b>Exercise {nav.at} of {nav.of}</b>{nav.done && <span className="ex-place-tick" title="This exercise is solved">✓<span className="sr-only"> solved</span></span>}</div>
+      <div className="ex-place-prog">
+        <span className="ex-place-bar" role="progressbar" aria-label="Exercises solved" aria-valuemin={0} aria-valuemax={nav.of} aria-valuenow={nav.solved} aria-valuetext={nav.solved + ' of ' + nav.of + ' solved'}><span style={{ width: (100 * nav.solved / nav.of) + '%' }} /></span>
+        <span className="ex-place-n" aria-hidden="true">{nav.solved} solved</span>
+      </div>
+    </div>
+  );
+}
+/* S123: a phone's way through the worksheet: large arrows on either side of the
+   sentence, and which exercise this is. The next arrow is filled once the
+   exercise is solved. They stay where they are from one exercise to the next: a
+   long sentence goes under them. */
+function ExerciseTurn({ nav, long, children }) {
+  if (!nav) return children;
+  return (
+    <div className={'ex-turn' + (long ? ' long' : '')} role="group" aria-label="Exercise navigation">
+      <button type="button" className="ex-turn-btn" disabled={nav.at <= 1} onClick={() => nav.go(-1)} aria-label="Previous exercise">{ico('chevron-left', 26)}</button>
+      <div className="ex-turn-mid">
+        <ExercisePlace nav={nav} />
+        {children}
+      </div>
+      <button type="button" className={'ex-turn-btn' + (nav.done ? ' go' : '')} disabled={nav.at >= nav.of} onClick={() => nav.go(1)} aria-label="Next exercise">{ico('chevron-right', 26)}</button>
+    </div>
+  );
+}
+
+function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles, viewSwitches, onExportPng, exporting, wheelZoom, entries, links, exNav }) {
   // ---- targets (declared first so the working tree can key off them) ----
   // W14 (review 2.5): targetsMode 'any' means any one target completes the
   // derivation (equivalent formulations / either scope acceptable) — graded
@@ -1979,7 +2010,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           <span>{mismatchNote ? 'Type mismatch' : 'Derivation'}</span>
         </div>
         <div className={'prob-head-row' + (focusMode && shortScreen ? ' ph-folded' : '')}>
-          <h2 className="prob-title">{sentence ? <>"{sentence}"</> : <span className="q">Compute the meaning</span>}</h2>
+          <ExerciseTurn nav={exNav} long={String(sentence || '').length > (focusMode && shortScreen ? 26 : 50)}><h2 className="prob-title">{sentence ? <>"{sentence}"</> : <span className="q">Compute the meaning</span>}</h2></ExerciseTurn>
           {(() => {
             const headActions = (<>
           {problem.targets && problem.targets.length >= 1 && !LC_ASSESSMENT && (teacherMode || !(hasReadings && problem.targetsShown === 'count')) && (
@@ -2604,12 +2635,12 @@ function typeToLC(t) {
   if (t.prod) return typeToLC(t.prod[0]) + '*' + typeToLC(t.prod[1]);
   return '<' + typeToLC(t.from) + ',' + typeToLC(t.to) + '>';
 }
-function LCExerciseHead({ eyebrow, title, group, problem, onReset }) {
+function LCExerciseHead({ eyebrow, title, group, problem, onReset, exNav }) {
   return (
     <div className="prob-head">
       <div className="prob-eyebrow"><span>{eyebrow}</span></div>
       <div className="prob-head-row">
-        <h2 className="prob-title"><span className="q">{title}</span></h2>
+        <ExerciseTurn nav={exNav}><h2 className="prob-title"><span className="q">{title}</span></h2></ExerciseTurn>
         {onReset && <button className="btn-ghost reset-deriv-btn" title="Reset this exercise" onClick={onReset}>↺ Reset</button>}
       </div>
       {(group && group.directions) || problem.gloss ? (
@@ -2621,7 +2652,7 @@ function LCExerciseHead({ eyebrow, title, group, problem, onReset }) {
     </div>
   );
 }
-function TypesView({ set, group, problem, work, onWork, onComplete, teacherMode }) {
+function TypesView({ set, group, problem, work, onWork, onComplete, teacherMode, exNav }) {
   const parsed = React.useMemo(() => D.parseIn(set, problem.src), [set, problem.src]);
   const done = !!(work && work.done);
   const [val, setVal] = useState((work && work.answer) || '');
@@ -2642,7 +2673,7 @@ function TypesView({ set, group, problem, work, onWork, onComplete, teacherMode 
   }
   return (
     <div className="stage lcx-stage">
-      <LCExerciseHead eyebrow="Semantic type" title="Give the type of the expression" group={group} problem={problem}
+      <LCExerciseHead exNav={exNav} eyebrow="Semantic type" title="Give the type of the expression" group={group} problem={problem}
         onReset={() => { onWork({ answer: '', done: false }); setVal(''); setFb(null); }} />
       <div className="canvas lcx-canvas">
         <div className="expr-stack">
@@ -2673,7 +2704,7 @@ function TypesView({ set, group, problem, work, onWork, onComplete, teacherMode 
     </div>
   );
 }
-function ConversionView({ set, group, problem, work, onWork, onComplete, teacherMode }) {
+function ConversionView({ set, group, problem, work, onWork, onComplete, teacherMode, exNav }) {
   const start = React.useMemo(() => { const r = D.parseIn(set, problem.src); return r.ok ? r.ast : null; }, [set, problem.src]);
   const steps = (work && Array.isArray(work.steps)) ? work.steps : [];
   const done = !!(work && work.done);
@@ -2713,7 +2744,7 @@ function ConversionView({ set, group, problem, work, onWork, onComplete, teacher
   const reset = () => { onWork({ steps: [], done: false }); setVal(''); setFb(null); };
   return (
     <div className="stage lcx-stage">
-      <LCExerciseHead eyebrow="Lambda conversion" title="Simplify the expression one lambda conversion at a time" group={group} problem={problem} onReset={reset} />
+      <LCExerciseHead exNav={exNav} eyebrow="Lambda conversion" title="Simplify the expression one lambda conversion at a time" group={group} problem={problem} onReset={reset} />
       <div className="canvas lcx-canvas">
         <div className="expr-stack" aria-label="Conversion steps">
           {!start && <Feedback kind="info">COMPOSE could not read this expression: {problem.err || problem.src}</Feedback>}
@@ -2748,7 +2779,7 @@ function ConversionView({ set, group, problem, work, onWork, onComplete, teacher
   );
 }
 
-Object.assign(window, { TreeView, layoutTree, TypesView, ConversionView });
+Object.assign(window, { ExercisePlace, TreeView, layoutTree, TypesView, ConversionView });
 
 /* span: collect leaf words under a node as a compact string */
 function spanOf(node, maxWords) {

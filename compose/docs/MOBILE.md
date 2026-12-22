@@ -26,7 +26,13 @@ The same body has a Tree switch off the phone, **Mouse wheel zooms the tree**
 
 - **Derive header** (`mb-dhead`): collection kicker, then the worksheet title
   with a ▾, which is the switch (tap → the Worksheets page, back to Derive,
-  S100), and ‹ / › steppers over `flatNav`.
+  S100).
+- **Exercise row** (`ExerciseTurn` in views.jsx, S123): 48px arrows over
+  `flatNav` on either side of the sentence, with `ExercisePlace` between them:
+  "Exercise 9 of 18" over a bar for how many are solved. The arrows stay in
+  place from one exercise to the next, so a long sentence goes under them; the
+  next one is filled once the exercise is solved. The tablet's app-bar and the
+  desktop header show the same `ExercisePlace`.
 - **Bottom tab bar** (`renderMobileFoot`, S55 slim four-tab bar) — Derive ·
   Exercises · Reference · Menu, with the tree, list, open-book and three-dot
   icons of the navigation's one icon set (S102, `Icon` in `app.jsx`). No chip

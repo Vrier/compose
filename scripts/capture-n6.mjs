@@ -187,7 +187,7 @@ if (SCENE === 'solve') {
   await solveNode('VP', 'NN');
   await solveNode('DP', 'NN');
   await solveNode('S', 'FA', 'run(f)');
-  const score = await text('.mb-score');
+  const score = await text('.ex-place-at');
   check('derivation solved on mobile (score 1/…)', /^1\//.test(score || ''), score);
   const solved = await page.evaluate(() => {
     for (let i = 0; i < localStorage.length; i++) {

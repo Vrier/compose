@@ -319,6 +319,19 @@ neither raising nor a shift, and a node that cannot compose keeps the red X.
 `test/no-composition.mjs` part C works every library derivation by the rules and
 these pointers alone, and requires each to be finished.
 
+## Which exercise, and how many solved
+
+`ExercisePlace` (views.jsx, S123) says which exercise is open over a bar for how
+many are solved, in all three layouts; a bare count such as 1/10 reads as the place
+one is at, so none stands beside the arrows. On a phone `ExerciseTurn` puts it between
+large arrows on either side of the sentence (`exNav` in app.jsx).
+
+## Releases
+
+The version is stated in `compose/version.js`, `package.json` and `CITATION.cff`, and
+`test/schema-check.mjs` compares them (S123). Zenodo reads `CITATION.cff` when a
+GitHub release is published, so set `date-released` to that day first.
+
 ## Raising
 
 A phrase raises to any clause above it: `allSNodes` goes by label

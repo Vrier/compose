@@ -2309,6 +2309,10 @@ function App() {
     if (n) setSel({ gi: n.gi, pi: n.pi });
   };
 
+  // S123: on a phone the way to the next exercise stands beside its sentence
+  const exPlace = flatIdx >= 0 ? { at: flatIdx + 1, of: flatNav.length, solved: doneCount, done: !!(curKey && progress[curKey]), go: gotoFlat } : null;
+  const exNav = isMobile ? exPlace : null;
+
   // ---- N1: recents (Continue) + rail state + J/K + Ctrl+\ ----------------
   useEffect(() => {
     if (custom || !set || !group || !problem) return;
@@ -2419,7 +2423,7 @@ function App() {
     if (group.kind === 'tree') {
       const meanings = (work[k] && work[k].meanings) || {};
       const lf = (work[k] && work[k].lf) || {};
-      return <TreeView key={k} set={set} problem={problem} meanings={meanings} allowed={allowed} teacherMode={asTeacher} phone={isMobile} answerTiles={answerTiles} onToggleAnswerTiles={toggleAnswerTiles} links={showLinks}
+      return <TreeView key={k} set={set} problem={problem} meanings={meanings} allowed={allowed} teacherMode={asTeacher} phone={isMobile} exNav={exNav} answerTiles={answerTiles} onToggleAnswerTiles={toggleAnswerTiles} links={showLinks}
         viewSwitches={viewSwitches()} onExportPng={exportDerivation} exporting={exporting} wheelZoom={wheelZoom}
         density={t.spacing} showLeaves={t.leaves}
         onSetMeanings={(obj) => updWork(k, { meanings: obj })}
@@ -2432,7 +2436,7 @@ function App() {
     // S91: the Lambda Calculator's type and conversion exercises
     if (group.kind === 'types' || group.kind === 'conversion') {
       const View = group.kind === 'types' ? TypesView : ConversionView;
-      return <View key={k} set={set} group={group} problem={problem} work={work[k] || {}} teacherMode={asTeacher}
+      return <View exNav={exNav} key={k} set={set} group={group} problem={problem} work={work[k] || {}} teacherMode={asTeacher}
         onWork={(patch) => updWork(k, patch)}
         onComplete={() => markDone(group, problem)} />;
     }
@@ -3286,7 +3290,7 @@ function App() {
             <button type="button" className="ph-arrow" disabled={flatIdx <= 0} onClick={() => gotoFlat(-1)} title="Previous exercise (J)" aria-label="Previous exercise (J)">‹</button>
             <button type="button" className="ph-arrow" disabled={flatIdx < 0 || flatIdx >= flatNav.length - 1} onClick={() => gotoFlat(1)} title="Next exercise (K)" aria-label="Next exercise (K)">›</button>
           </div>
-          <span className="ph-score">{doneCount}/{probCount} solved</span>
+          {exPlace && <ExercisePlace nav={exPlace} />}
           {tier === 'instructor' && hosted && hosted.versionId && (
             <button type="button" className="ph-share-btn" disabled={shareBusy}
               title="Share this hosted worksheet — unlock code + QR" aria-label="Share · code + QR"
@@ -3409,7 +3413,7 @@ function App() {
         {!pushed && hasContent && flatNav.length > 0 && (
           <div className="tb-step" role="group" aria-label="Exercise navigation">
             <button type="button" className="tb-arrow" disabled={flatIdx <= 0} onClick={() => gotoFlat(-1)} title="Previous exercise (J)" aria-label="Previous exercise (J)">{'\u2039'}</button>
-            <span className="tb-score">{doneCount}/{probCount}</span>
+            {exPlace && <ExercisePlace nav={exPlace} />}
             <button type="button" className="tb-arrow" disabled={flatIdx < 0 || flatIdx >= flatNav.length - 1} onClick={() => gotoFlat(1)} title="Next exercise (K)" aria-label="Next exercise (K)">{'\u203a'}</button>
           </div>
         )}
@@ -3870,13 +3874,6 @@ function App() {
             </span>
           </span>
         </button>
-        {hasContent && flatNav.length > 0 && (
-          <div className="mb-exnav" role="group" aria-label="Exercise navigation">
-            <button type="button" className="mb-arrow" disabled={flatIdx <= 0} onClick={() => gotoFlat(-1)} aria-label="Previous exercise">‹</button>
-            <span className="mb-score">{doneCount}/{probCount}</span>
-            <button type="button" className="mb-arrow" disabled={flatIdx < 0 || flatIdx >= flatNav.length - 1} onClick={() => gotoFlat(1)} aria-label="Next exercise">›</button>
-          </div>
-        )}
         {/* S110: under Test the way back to the editor takes the cog's place (Settings is in the Menu tab) */}
         {custom && custom.test
           ? <button type="button" className="cog-btn" onClick={() => openEditorSurface()} aria-label="Back to the worksheet editor" title="Back to the worksheet editor">{ico('edit-3', 18)}</button>

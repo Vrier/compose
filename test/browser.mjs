@@ -172,6 +172,10 @@ const JOURNEYS = [
     await input.fill('run(f)');
     await click(p, 'button:has-text("Check answer")');
     await isSolved(p);
+    // S123: the place and the number solved are told apart
+    await p.locator('[aria-label="Next exercise"]').tap();
+    await seen(p, '.ex-place-at:has-text("Exercise 2 of 4")');
+    must(await p.locator('.ex-place-bar').first().getAttribute('aria-valuetext') === '1 of 4 solved', 'the bar counts what is solved');
     for (const tab of ['Exercises', 'Reference', 'Menu', 'Derive']) { await p.locator('.mb-tab:has-text("' + tab + '")').tap(); await seen(p, '.mb-tab.on:has-text("' + tab + '")'); await fits(p, 'the ' + tab + ' tab'); }
   }],
 

@@ -1363,7 +1363,6 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .tb-arrow { width: 34px; height: 36px; border: 0; background: transparent; color: var(--ink-soft); cursor: pointer; font-size: 15px; font-family: inherit; }
 .tb-arrow:hover:not(:disabled) { color: var(--accent-ink); background: var(--panel-2); }
 .tb-arrow:disabled { opacity: .34; cursor: default; }
-.tb-score { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--accent-ink); min-width: 38px; text-align: center; }
 .tb-ref-label { font-size: 13.5px; font-weight: 600; }
 /* the drawers reuse the Sheet chrome; give their bodies a comfortable pad
    and let the reused columns fill the drawer height */
@@ -1417,14 +1416,6 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 }
 .mb-ws-title { font-size: 14.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mb-ws-switch { flex: none; font-size: 10px; color: var(--faint-text); }
-.mb-exnav { flex: none; display: flex; align-items: center; gap: 1px; }
-.mb-arrow {
-  width: 38px; height: 44px; border: 0; background: transparent; color: var(--ink-soft);
-  font-size: 19px; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent;
-}
-.mb-arrow:active { color: var(--accent-ink); }
-.mb-arrow:disabled { opacity: .32; }
-.mb-score { font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: var(--accent-ink); min-width: 34px; text-align: center; }
 
 /* ---- N6: tab views (Exercises / Reference / Menu / pushed) -------------- */
 .mb-view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -1536,7 +1527,7 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 
 /* focus parity (S13.5) for the N6 chrome */
 .mb-tab:focus-visible, .mb-row:focus-visible,
-.mb-ws-btn:focus-visible, .mb-arrow:focus-visible, .mb-ref-tab:focus-visible,
+.mb-ws-btn:focus-visible, .ex-turn-btn:focus-visible, .mb-ref-tab:focus-visible,
 .mb-push-back:focus-visible, .mb-signout:focus-visible, .mb-signin-btn:focus-visible,
 .sheet-close:focus-visible {
   outline: 2px solid var(--accent); outline-offset: -2px;
@@ -1600,6 +1591,40 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .app.is-mobile .prob-eyebrow { font-size: 11px; flex-wrap: wrap; }
 .app.is-mobile .prob-head-row { flex-wrap: wrap; gap: 8px 10px; align-items: center; }
 .app.is-mobile .prob-title { font-size: 18px; flex: 1 1 100%; }
+/* S123: the way to the next exercise, on either side of the sentence */
+.ex-turn { flex: 1 1 100%; min-width: 0; display: flex; align-items: flex-start; gap: 10px; }
+.ex-turn.long { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: 5px 10px; }
+.ex-turn.long .ex-turn-mid { display: contents; }
+.ex-turn.long .ex-place { grid-area: 1 / 2; }
+.ex-turn.long .ex-turn-btn:last-child { grid-area: 1 / 3; }
+.ex-turn.long .prob-title { grid-area: 2 / 1 / auto / -1; text-align: center; }
+/* which exercise this is, over a bar for how many are solved */
+.ex-place { min-width: 0; font-size: 12.5px; line-height: 1.35; color: var(--ink-soft); white-space: nowrap; }
+.ex-place-at b { font-weight: 600; color: var(--ink); }
+.ex-place-tick { margin-left: 5px; font-weight: 700; color: var(--accent-ink); }
+.ex-place-prog { display: flex; align-items: center; gap: 7px; }
+.ex-place-bar { flex: 1 1 auto; min-width: 36px; height: 6px; border-radius: 4px; overflow: hidden; background: color-mix(in oklab, var(--muted) 30%, var(--panel)); }
+.ex-place-bar > span { display: block; height: 100%; background: color-mix(in oklab, var(--good) 82%, var(--ink)); transition: width .3s ease; }
+.ex-place-n { flex: none; font-size: 11.5px; }
+.tb-step .ex-place { padding: 2px 8px; text-align: center; }
+.ph-controls .ex-place { min-width: 132px; }
+.ex-turn .ex-place { width: 100%; max-width: 230px; margin: 0 auto; }
+.ex-turn .ex-place-at { font-size: 15px; }
+.ex-turn .ex-place-bar { height: 8px; }
+.ex-turn .ex-place-n { font-size: 13px; }
+.ex-turn-mid { flex: 1; min-width: 0; text-align: center; }
+.ex-turn .prob-title { margin-top: 4px; overflow-wrap: anywhere; }
+.ex-turn-btn {
+  flex: none; width: 48px; height: 48px; display: grid; place-items: center; padding: 0;
+  border: var(--bw) solid var(--accent); border-radius: 12px; background: var(--accent-soft); color: var(--accent-ink);
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.ex-turn-btn svg { stroke-width: 2.4; }
+.ex-turn-btn:active { background: color-mix(in oklab, var(--accent) 26%, var(--panel)); }
+.ex-turn-btn.go { background: var(--accent); color: var(--on-accent); }
+.ex-turn-btn:disabled { border-color: var(--line); background: transparent; color: var(--faint-text); opacity: .45; }
+.ph-folded .ex-turn { flex: 1 1 auto; column-gap: 8px; }
+.ph-folded .ex-turn .prob-title { font-size: 17px; line-height: 1.3; }
 .app.is-mobile .prob-instr { font-size: 13.5px; }
 .app.is-mobile .dock { padding-left: 14px; padding-right: 14px; }
 .app.is-mobile .dock-tools { gap: 8px; }
@@ -1935,7 +1960,6 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .ph-arrow:hover:not(:disabled) { color: var(--accent-ink); background: var(--panel-2); }
 .ph-arrow:disabled { opacity: .35; cursor: default; }
 .ph-arrow + .ph-arrow { border-left: var(--bw) solid var(--line); }
-.ph-score { font-size: 12px; color: var(--muted); padding-left: 4px; white-space: nowrap; }
 
 /* The practice header now carries the gloss; hide the stage's duplicate title
    on desktop only (mobile keeps its own layout untouched in N1). */
@@ -10790,6 +10814,8 @@ const ICONS = {
   "list": '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
   "log-in": '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>',
   "log-out": '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+  "chevron-left": '<path d="M15 18l-6-6 6-6"/>',
+  "chevron-right": '<path d="M9 18l6-6-6-6"/>',
   "message-square": '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
   "mail": '<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>',
   "map": '<polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>',
@@ -12433,7 +12459,14 @@ function readingVerdict(problem, set, found, v, way, base) {
   if (v.kind === "route") return { tone: "warn", title: "This is " + name + ".", text: way.route === "mixed" ? "It uses raising and type shifting together, so it fills neither line." : "It uses neither raising nor type shifting, so it fills neither line.", next: "Try another way" };
   return { tone: "bad", title: "This is none of the readings.", text: "The derivation is complete, and its meaning is not one this exercise asks for.", next: "Try another way" };
 }
-function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles, viewSwitches, onExportPng, exporting, wheelZoom, entries, links }) {
+function ExercisePlace({ nav }) {
+  return /* @__PURE__ */ React.createElement("div", { className: "ex-place" }, /* @__PURE__ */ React.createElement("div", { className: "ex-place-at" }, /* @__PURE__ */ React.createElement("b", null, "Exercise ", nav.at, " of ", nav.of), nav.done && /* @__PURE__ */ React.createElement("span", { className: "ex-place-tick", title: "This exercise is solved" }, "\u2713", /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " solved"))), /* @__PURE__ */ React.createElement("div", { className: "ex-place-prog" }, /* @__PURE__ */ React.createElement("span", { className: "ex-place-bar", role: "progressbar", "aria-label": "Exercises solved", "aria-valuemin": 0, "aria-valuemax": nav.of, "aria-valuenow": nav.solved, "aria-valuetext": nav.solved + " of " + nav.of + " solved" }, /* @__PURE__ */ React.createElement("span", { style: { width: 100 * nav.solved / nav.of + "%" } })), /* @__PURE__ */ React.createElement("span", { className: "ex-place-n", "aria-hidden": "true" }, nav.solved, " solved")));
+}
+function ExerciseTurn({ nav, long, children }) {
+  if (!nav) return children;
+  return /* @__PURE__ */ React.createElement("div", { className: "ex-turn" + (long ? " long" : ""), role: "group", "aria-label": "Exercise navigation" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "ex-turn-btn", disabled: nav.at <= 1, onClick: () => nav.go(-1), "aria-label": "Previous exercise" }, ico("chevron-left", 26)), /* @__PURE__ */ React.createElement("div", { className: "ex-turn-mid" }, /* @__PURE__ */ React.createElement(ExercisePlace, { nav }), children), /* @__PURE__ */ React.createElement("button", { type: "button", className: "ex-turn-btn" + (nav.done ? " go" : ""), disabled: nav.at >= nav.of, onClick: () => nav.go(1), "aria-label": "Next exercise" }, ico("chevron-right", 26)));
+}
+function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles, viewSwitches, onExportPng, exporting, wheelZoom, entries, links, exNav }) {
   const anyTargets = problem.targetsMode === "any" && !!(problem.targets && problem.targets.length);
   const Rd = window.ComposeReadings;
   const hasReadings = Rd.has(problem);
@@ -14049,7 +14082,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const toWriteCount = new Set(layout.nodes.filter(({ node }) => !getMeaning(node) && writeEntryOf(node)).map(({ node }) => window.LCFormat.entryKey(writeEntryOf(node)))).size;
   const sentence = problem.gloss || treeGloss(root);
   const allFound = !!store && Rd.count(problem, store.found) === Rd.total(problem);
-  return /* @__PURE__ */ React.createElement("div", { ref: stageRef, className: "stage" + (phone ? " phone-stage" : "") + (focusMode ? " focus-mode" : "") + (stuckNode ? " stage-no-compose" : "") }, /* @__PURE__ */ React.createElement("div", { className: "prob-head" }, /* @__PURE__ */ React.createElement("div", { className: "prob-eyebrow" + (mismatchNote ? " eb-mismatch" : "") }, /* @__PURE__ */ React.createElement("span", null, mismatchNote ? "Type mismatch" : "Derivation")), /* @__PURE__ */ React.createElement("div", { className: "prob-head-row" + (focusMode && shortScreen ? " ph-folded" : "") }, /* @__PURE__ */ React.createElement("h2", { className: "prob-title" }, sentence ? /* @__PURE__ */ React.createElement(React.Fragment, null, '"', sentence, '"') : /* @__PURE__ */ React.createElement("span", { className: "q" }, "Compute the meaning")), (() => {
+  return /* @__PURE__ */ React.createElement("div", { ref: stageRef, className: "stage" + (phone ? " phone-stage" : "") + (focusMode ? " focus-mode" : "") + (stuckNode ? " stage-no-compose" : "") }, /* @__PURE__ */ React.createElement("div", { className: "prob-head" }, /* @__PURE__ */ React.createElement("div", { className: "prob-eyebrow" + (mismatchNote ? " eb-mismatch" : "") }, /* @__PURE__ */ React.createElement("span", null, mismatchNote ? "Type mismatch" : "Derivation")), /* @__PURE__ */ React.createElement("div", { className: "prob-head-row" + (focusMode && shortScreen ? " ph-folded" : "") }, /* @__PURE__ */ React.createElement(ExerciseTurn, { nav: exNav, long: String(sentence || "").length > (focusMode && shortScreen ? 26 : 50) }, /* @__PURE__ */ React.createElement("h2", { className: "prob-title" }, sentence ? /* @__PURE__ */ React.createElement(React.Fragment, null, '"', sentence, '"') : /* @__PURE__ */ React.createElement("span", { className: "q" }, "Compute the meaning"))), (() => {
     const headActions = /* @__PURE__ */ React.createElement(React.Fragment, null, problem.targets && problem.targets.length >= 1 && !LC_ASSESSMENT && (teacherMode || !(hasReadings && problem.targetsShown === "count")) && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost tc-toggle" + (showTC ? " on" : ""), title: showTC ? "Hide target truth conditions" : "Show target truth conditions", onClick: () => setShowTC((v) => !v) }, icoL("eye"), "Truth conditions"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost reset-deriv-btn", title: store && store.found.length ? allFound ? "Reset this derivation and the readings found" : "Reset this derivation. The readings found stay." : "Reset this derivation", onClick: startAgain }, icoL("rotate-ccw"), "Reset"), viewSwitches && viewSwitches.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "view-wrap", ref: viewRef }, /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -14572,10 +14605,10 @@ function typeToLC(t) {
   if (t.prod) return typeToLC(t.prod[0]) + "*" + typeToLC(t.prod[1]);
   return "<" + typeToLC(t.from) + "," + typeToLC(t.to) + ">";
 }
-function LCExerciseHead({ eyebrow, title, group, problem, onReset }) {
-  return /* @__PURE__ */ React.createElement("div", { className: "prob-head" }, /* @__PURE__ */ React.createElement("div", { className: "prob-eyebrow" }, /* @__PURE__ */ React.createElement("span", null, eyebrow)), /* @__PURE__ */ React.createElement("div", { className: "prob-head-row" }, /* @__PURE__ */ React.createElement("h2", { className: "prob-title" }, /* @__PURE__ */ React.createElement("span", { className: "q" }, title)), onReset && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost reset-deriv-btn", title: "Reset this exercise", onClick: onReset }, "\u21BA Reset")), group && group.directions || problem.gloss ? /* @__PURE__ */ React.createElement("div", { className: "prob-instr" }, group && group.directions && /* @__PURE__ */ React.createElement("span", { className: "prob-sent-text" }, group.directions), problem.gloss && /* @__PURE__ */ React.createElement("span", { className: "prob-sent-text" }, " ", problem.gloss)) : null);
+function LCExerciseHead({ eyebrow, title, group, problem, onReset, exNav }) {
+  return /* @__PURE__ */ React.createElement("div", { className: "prob-head" }, /* @__PURE__ */ React.createElement("div", { className: "prob-eyebrow" }, /* @__PURE__ */ React.createElement("span", null, eyebrow)), /* @__PURE__ */ React.createElement("div", { className: "prob-head-row" }, /* @__PURE__ */ React.createElement(ExerciseTurn, { nav: exNav }, /* @__PURE__ */ React.createElement("h2", { className: "prob-title" }, /* @__PURE__ */ React.createElement("span", { className: "q" }, title))), onReset && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost reset-deriv-btn", title: "Reset this exercise", onClick: onReset }, "\u21BA Reset")), group && group.directions || problem.gloss ? /* @__PURE__ */ React.createElement("div", { className: "prob-instr" }, group && group.directions && /* @__PURE__ */ React.createElement("span", { className: "prob-sent-text" }, group.directions), problem.gloss && /* @__PURE__ */ React.createElement("span", { className: "prob-sent-text" }, " ", problem.gloss)) : null);
 }
-function TypesView({ set, group, problem, work, onWork, onComplete, teacherMode }) {
+function TypesView({ set, group, problem, work, onWork, onComplete, teacherMode, exNav }) {
   const parsed = React.useMemo(() => D.parseIn(set, problem.src), [set, problem.src]);
   const done = !!(work && work.done);
   const [val, setVal] = useState(work && work.answer || "");
@@ -14606,6 +14639,7 @@ function TypesView({ set, group, problem, work, onWork, onComplete, teacherMode 
   return /* @__PURE__ */ React.createElement("div", { className: "stage lcx-stage" }, /* @__PURE__ */ React.createElement(
     LCExerciseHead,
     {
+      exNav,
       eyebrow: "Semantic type",
       title: "Give the type of the expression",
       group,
@@ -14635,7 +14669,7 @@ function TypesView({ set, group, problem, work, onWork, onComplete, teacherMode 
     }
   ), typed && /* @__PURE__ */ React.createElement("span", { className: "live" }, /* @__PURE__ */ React.createElement(TypeBadge, { type: typed }))), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", onClick: check }, "Check"), teacherMode && !lcAssessment() && problem.answerType && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => setVal(typeToLC(problem.answerType)) }, "Show the answer")), fb && /* @__PURE__ */ React.createElement(Feedback, { kind: fb.kind }, fb.msg), /* @__PURE__ */ React.createElement("div", { className: "sr-only", "aria-live": "polite" }, fb ? fb.msg : "")));
 }
-function ConversionView({ set, group, problem, work, onWork, onComplete, teacherMode }) {
+function ConversionView({ set, group, problem, work, onWork, onComplete, teacherMode, exNav }) {
   const start = React.useMemo(() => {
     const r = D.parseIn(set, problem.src);
     return r.ok ? r.ast : null;
@@ -14693,7 +14727,7 @@ function ConversionView({ set, group, problem, work, onWork, onComplete, teacher
     setVal("");
     setFb(null);
   };
-  return /* @__PURE__ */ React.createElement("div", { className: "stage lcx-stage" }, /* @__PURE__ */ React.createElement(LCExerciseHead, { eyebrow: "Lambda conversion", title: "Simplify the expression one lambda conversion at a time", group, problem, onReset: reset }), /* @__PURE__ */ React.createElement("div", { className: "canvas lcx-canvas" }, /* @__PURE__ */ React.createElement("div", { className: "expr-stack", "aria-label": "Conversion steps" }, !start && /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, "COMPOSE could not read this expression: ", problem.err || problem.src), chain.map((t, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: i }, i > 0 && /* @__PURE__ */ React.createElement("div", { className: "expr-conn", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("div", { className: "expr-line" + (i === 0 ? " start" : "") }, /* @__PURE__ */ React.createElement("span", { className: "step-no" }, i === 0 ? "start" : i), /* @__PURE__ */ React.createElement(Notation, { ast: t })))), done && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "expr-conn", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement(Feedback, { kind: "good" }, "Done. No lambda conversion remains.")))), !done && current && /* @__PURE__ */ React.createElement("div", { className: "dock" }, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, "Next expression"), /* @__PURE__ */ React.createElement("div", { className: "entry-row" }, /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { className: "stage lcx-stage" }, /* @__PURE__ */ React.createElement(LCExerciseHead, { exNav, eyebrow: "Lambda conversion", title: "Simplify the expression one lambda conversion at a time", group, problem, onReset: reset }), /* @__PURE__ */ React.createElement("div", { className: "canvas lcx-canvas" }, /* @__PURE__ */ React.createElement("div", { className: "expr-stack", "aria-label": "Conversion steps" }, !start && /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, "COMPOSE could not read this expression: ", problem.err || problem.src), chain.map((t, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: i }, i > 0 && /* @__PURE__ */ React.createElement("div", { className: "expr-conn", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("div", { className: "expr-line" + (i === 0 ? " start" : "") }, /* @__PURE__ */ React.createElement("span", { className: "step-no" }, i === 0 ? "start" : i), /* @__PURE__ */ React.createElement(Notation, { ast: t })))), done && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "expr-conn", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement(Feedback, { kind: "good" }, "Done. No lambda conversion remains.")))), !done && current && /* @__PURE__ */ React.createElement("div", { className: "dock" }, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, "Next expression"), /* @__PURE__ */ React.createElement("div", { className: "entry-row" }, /* @__PURE__ */ React.createElement(
     ExpressionInput,
     {
       value: val,
@@ -14706,7 +14740,7 @@ function ConversionView({ set, group, problem, work, onWork, onComplete, teacher
     }
   ), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", onClick: check }, "Check"), teacherMode && !lcAssessment() && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: showNext }, "Show the next step")), /* @__PURE__ */ React.createElement(SymbolPalette, { syntax: set && set.syntax, enabledOps: set && set.config && set.config.ops, onInsert: (t) => api.current && api.current.insert(t) }), fb && /* @__PURE__ */ React.createElement(Feedback, { kind: fb.kind }, fb.msg)), /* @__PURE__ */ React.createElement("div", { className: "sr-only", "aria-live": "polite" }, fb ? fb.msg : ""));
 }
-Object.assign(window, { TreeView, layoutTree, TypesView, ConversionView });
+Object.assign(window, { ExercisePlace, TreeView, layoutTree, TypesView, ConversionView });
 function spanOf(node, maxWords) {
   const words = [];
   (function walk(n) {
@@ -20123,6 +20157,8 @@ function App() {
     const n = flatNav[flatIdx + delta];
     if (n) setSel({ gi: n.gi, pi: n.pi });
   };
+  const exPlace = flatIdx >= 0 ? { at: flatIdx + 1, of: flatNav.length, solved: doneCount, done: !!(curKey && progress[curKey]), go: gotoFlat } : null;
+  const exNav = isMobile ? exPlace : null;
   useEffect(() => {
     if (custom || !set || !group || !problem) return;
     const wsKey = set.key, ex = group.id + "." + problem.id;
@@ -20254,6 +20290,7 @@ function App() {
           allowed,
           teacherMode: asTeacher,
           phone: isMobile,
+          exNav,
           answerTiles,
           onToggleAnswerTiles: toggleAnswerTiles,
           links: showLinks,
@@ -20277,6 +20314,7 @@ function App() {
       return /* @__PURE__ */ React.createElement(
         View,
         {
+          exNav,
           key: k,
           set,
           group,
@@ -21043,7 +21081,7 @@ function App() {
     if (!hasContent || !group || !problem) return null;
     const gloss = problemSummary(problem, set) || "Exercise";
     const crumb = custom ? (custom.test ? "Test \xB7 " : "") + customName : [collectionOf(lib), lib ? lib.title : null].filter(Boolean).join(" \xB7 ");
-    return /* @__PURE__ */ React.createElement("div", { className: "practice-head" }, /* @__PURE__ */ React.createElement("div", { className: "ph-main" }, /* @__PURE__ */ React.createElement("div", { className: "ph-crumb" }, crumb), /* @__PURE__ */ React.createElement("h1", { className: "ph-gloss lx" }, gloss)), /* @__PURE__ */ React.createElement("div", { className: "ph-controls" }, /* @__PURE__ */ React.createElement("div", { className: "ph-step", role: "group", "aria-label": "Exercise navigation" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "ph-arrow", disabled: flatIdx <= 0, onClick: () => gotoFlat(-1), title: "Previous exercise (J)", "aria-label": "Previous exercise (J)" }, "\u2039"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "ph-arrow", disabled: flatIdx < 0 || flatIdx >= flatNav.length - 1, onClick: () => gotoFlat(1), title: "Next exercise (K)", "aria-label": "Next exercise (K)" }, "\u203A")), /* @__PURE__ */ React.createElement("span", { className: "ph-score" }, doneCount, "/", probCount, " solved"), tier === "instructor" && hosted && hosted.versionId && /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "practice-head" }, /* @__PURE__ */ React.createElement("div", { className: "ph-main" }, /* @__PURE__ */ React.createElement("div", { className: "ph-crumb" }, crumb), /* @__PURE__ */ React.createElement("h1", { className: "ph-gloss lx" }, gloss)), /* @__PURE__ */ React.createElement("div", { className: "ph-controls" }, /* @__PURE__ */ React.createElement("div", { className: "ph-step", role: "group", "aria-label": "Exercise navigation" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "ph-arrow", disabled: flatIdx <= 0, onClick: () => gotoFlat(-1), title: "Previous exercise (J)", "aria-label": "Previous exercise (J)" }, "\u2039"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "ph-arrow", disabled: flatIdx < 0 || flatIdx >= flatNav.length - 1, onClick: () => gotoFlat(1), title: "Next exercise (K)", "aria-label": "Next exercise (K)" }, "\u203A")), exPlace && /* @__PURE__ */ React.createElement(ExercisePlace, { nav: exPlace }), tier === "instructor" && hosted && hosted.versionId && /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -21132,7 +21170,7 @@ function App() {
         onClick: () => setDrawer(drawer === "nav" ? null : "nav")
       },
       ico("menu", 20)
-    ), /* @__PURE__ */ React.createElement("div", { className: "tb-title-wrap" }, crumb && /* @__PURE__ */ React.createElement("span", { className: "tb-crumb" }, crumb), /* @__PURE__ */ React.createElement("span", { className: "tb-title lx" }, title)), !pushed && hasContent && flatNav.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "tb-step", role: "group", "aria-label": "Exercise navigation" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "tb-arrow", disabled: flatIdx <= 0, onClick: () => gotoFlat(-1), title: "Previous exercise (J)", "aria-label": "Previous exercise (J)" }, "\u2039"), /* @__PURE__ */ React.createElement("span", { className: "tb-score" }, doneCount, "/", probCount), /* @__PURE__ */ React.createElement("button", { type: "button", className: "tb-arrow", disabled: flatIdx < 0 || flatIdx >= flatNav.length - 1, onClick: () => gotoFlat(1), title: "Next exercise (K)", "aria-label": "Next exercise (K)" }, "\u203A")), pushed && /* @__PURE__ */ React.createElement("button", { type: "button", className: "tb-btn tb-back", onClick: () => setPage("practice"), title: "Back to derivations" }, "\u2039", " Derive"), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("div", { className: "tb-title-wrap" }, crumb && /* @__PURE__ */ React.createElement("span", { className: "tb-crumb" }, crumb), /* @__PURE__ */ React.createElement("span", { className: "tb-title lx" }, title)), !pushed && hasContent && flatNav.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "tb-step", role: "group", "aria-label": "Exercise navigation" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "tb-arrow", disabled: flatIdx <= 0, onClick: () => gotoFlat(-1), title: "Previous exercise (J)", "aria-label": "Previous exercise (J)" }, "\u2039"), exPlace && /* @__PURE__ */ React.createElement(ExercisePlace, { nav: exPlace }), /* @__PURE__ */ React.createElement("button", { type: "button", className: "tb-arrow", disabled: flatIdx < 0 || flatIdx >= flatNav.length - 1, onClick: () => gotoFlat(1), title: "Next exercise (K)", "aria-label": "Next exercise (K)" }, "\u203A")), pushed && /* @__PURE__ */ React.createElement("button", { type: "button", className: "tb-btn tb-back", onClick: () => setPage("practice"), title: "Back to derivations" }, "\u2039", " Derive"), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -21583,7 +21621,7 @@ function App() {
         "aria-label": "Worksheet: " + (custom ? customName : lib ? lib.title : "none") + ". Switch worksheet"
       },
       /* @__PURE__ */ React.createElement("span", { className: "mb-ws-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-ws-kicker" }, custom ? custom.test ? "Test" : "Scratch" : collectionOf(lib) || "Worksheets"), /* @__PURE__ */ React.createElement("span", { className: "mb-ws-title-row" }, /* @__PURE__ */ React.createElement("span", { className: "mb-ws-title" }, custom ? customName : lib ? lib.title : "No worksheet"), /* @__PURE__ */ React.createElement("span", { className: "mb-ws-caret", "aria-hidden": "true" }, "\u25BE")))
-    ), hasContent && flatNav.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "mb-exnav", role: "group", "aria-label": "Exercise navigation" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-arrow", disabled: flatIdx <= 0, onClick: () => gotoFlat(-1), "aria-label": "Previous exercise" }, "\u2039"), /* @__PURE__ */ React.createElement("span", { className: "mb-score" }, doneCount, "/", probCount), /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-arrow", disabled: flatIdx < 0 || flatIdx >= flatNav.length - 1, onClick: () => gotoFlat(1), "aria-label": "Next exercise" }, "\u203A")), custom && custom.test ? /* @__PURE__ */ React.createElement("button", { type: "button", className: "cog-btn", onClick: () => openEditorSurface(), "aria-label": "Back to the worksheet editor", title: "Back to the worksheet editor" }, ico("edit-3", 18)) : renderSettingsCog());
+    ), custom && custom.test ? /* @__PURE__ */ React.createElement("button", { type: "button", className: "cog-btn", onClick: () => openEditorSurface(), "aria-label": "Back to the worksheet editor", title: "Back to the worksheet editor" }, ico("edit-3", 18)) : renderSettingsCog());
   }
   function renderMobileExercises() {
     const codeRows = (() => {

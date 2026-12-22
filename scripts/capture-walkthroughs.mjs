@@ -19,7 +19,7 @@
      pm     — "mischievous hobbit" (ch7.1-adj, opened in the root app via
               its unlock code — S44): a look at the Rules tab (S46: no
               auto-open), then FA refused with the reason, then PM
-     editor — sidebar Author → the editor PAGE: title, two lexicon rows, a
+     editor — For instructors → the editor PAGE: title, two lexicon rows, a
               tree with the live ✓ badge, ▶ Load into app  (for /guide)
      host   — THROWAWAY local PocketBase: in-app sign-in → My versions →
               expand the row → copy the unlock code → the ⇗ Share dialog
@@ -38,7 +38,8 @@ fs.mkdirSync(OUTDIR, { recursive: true });
 
 const PORT = 8113;
 let srv, DATA = null;
-if (SCENE === 'host') {
+const SIGNED = SCENE === 'host' || SCENE === 'editor'; // S100: the editor's row is a signed-in instructor's
+if (SIGNED) {
   const os = await import('node:os');
   const path = await import('node:path');
   DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'compose-wt-pb-'));
@@ -56,7 +57,8 @@ for (let i = 0; i < 40; i++) {
 /* host scene: seed an instructor + one hosted version over the API BEFORE
    recording starts — the video shows the UI flow, not the seeding */
 const EMAIL = 'a.instructor@university.edu', PW = 'correct-horse-battery';
-if (SCENE === 'host') {
+let AUTH = '';
+if (SIGNED) {
   let r = await fetch(`http://127.0.0.1:${PORT}/api/compose/register`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email: EMAIL, password: PW, inviteCode: 'COMPOSE-INVITE-2026' }),
@@ -66,7 +68,8 @@ if (SCENE === 'host') {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ identity: EMAIL, password: PW }),
   });
-  const { token } = await r.json();
+  const { token, record } = await r.json();
+  AUTH = JSON.stringify({ token, record });
   const ws = (key) => ({ key, title: JSON.parse(fs.readFileSync(`compose/exercises/${key}.compose.json`, 'utf8')).title,
     content: JSON.parse(fs.readFileSync(`compose/exercises/${key}.compose.json`, 'utf8')) });
   r = await fetch(`http://127.0.0.1:${PORT}/api/collections/versions/records`, {
@@ -145,7 +148,7 @@ const refTab = (label) => center(null, `() => [...document.querySelectorAll('.rp
    rail (panelOpen defaults true only >=1360px). Expand it before touching a
    tab. */
 const reopenBtn = () => center(null, `() => document.querySelector('.rp-reopen')`);
-const sbRow = (text) => center(null, `() => [...document.querySelectorAll('.sb-row')].find(b => b.textContent.includes(${JSON.stringify(text)}))`);
+const sbRow = (text) => center(null, `() => [...document.querySelectorAll('.foot-pop button')].find(b => b.textContent.includes(${JSON.stringify(text)}))`);
 
 /* move to a target, then RE-RESOLVE it just before clicking — layout can
    shift (zoom-to-fit, dock opening) between the query and the click */
@@ -312,11 +315,13 @@ if (SCENE === 'first') {
   // S44: /editor/ is a stub that opens the editor straight away — start on
   // the root instead so the scene still shows the sidebar Author route.
   await page.goto(B + '/', { waitUntil: 'networkidle2' });
+  await page.evaluate((a) => localStorage.setItem('lc2-auth', a), AUTH);
+  await page.reload({ waitUntil: 'networkidle2' });
   await new Promise((r) => setTimeout(r, 1000));
   await installCursor();
   await rec(4);
-  // sidebar → Author → Worksheet editor (the editor PAGE)
-  await act(() => center(null, `() => document.querySelector('.rail-btn[title="Author"]') || [...document.querySelectorAll('.sb-sec-head')].find(h => h.textContent.includes('Author'))`), 'Author');
+  // sidebar → For instructors → Worksheet editor (the editor PAGE)
+  await act(() => center(null, `() => document.querySelector('[data-foot-pop="instr"]')`), 'For instructors');
   await rec(3);
   await act(() => sbRow('Worksheet editor'), 'Worksheet editor row');
   await new Promise((r) => setTimeout(r, 700));
@@ -352,7 +357,7 @@ if (SCENE === 'first') {
   await new Promise((r) => setTimeout(r, 900));
   await installCursor();
   await rec(4);
-  await act(() => center(null, `() => document.querySelector('.rail-btn[title="Account"]') || [...document.querySelectorAll('.sb-sec-head')].find(h => h.textContent.includes('Account'))`), 'Account section');
+  await act(() => center(null, `() => document.querySelector('[data-foot-pop="account"]')`), 'Account row');
   await rec(4);
   await act(() => center(null, `() => [...document.querySelectorAll('.sb-signin-btn')].find(b => b.textContent.trim() === 'Sign in')`), 'Sign in');
   await new Promise((r) => setTimeout(r, 700));
@@ -362,8 +367,8 @@ if (SCENE === 'first') {
   await act(() => center(null, `() => document.querySelector('.si-submit')`), 'log in');
   await new Promise((r) => setTimeout(r, 1400));
   await rec(6); // back in practice, Account section open with the identity card
-  // S40: My versions lives only under Assign & share now — open that section
-  await act(() => center(null, `() => [...document.querySelectorAll('.sb-sec-head')].find(b => b.textContent.includes('Assign & share'))`), 'Assign & share section');
+  // S100: My versions is under For instructors, in the sidebar's foot
+  await act(() => center(null, `() => document.querySelector('[data-foot-pop="instr"]')`), 'For instructors');
   await new Promise((r) => setTimeout(r, 600));
   await act(() => sbRow('My versions'), 'My versions row');
   await new Promise((r) => setTimeout(r, 900));

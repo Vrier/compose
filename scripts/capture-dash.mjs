@@ -87,14 +87,10 @@ await page.goto(B + '/', { waitUntil: 'networkidle2' });
 await page.evaluate((a) => localStorage.setItem('lc2-auth', a), JSON.stringify({ token: auth.token, record: auth.record }));
 await page.reload({ waitUntil: 'networkidle2' });
 await sleep(900);
-// sidebar → Assign & share → My versions (S40: the Account section no
-// longer duplicates the My-versions row); expand the row for the code
-await page.evaluate(() => { // S46: the sidebar boots expanded (rail only when collapsed by hand)
-  const b = document.querySelector('.rail-btn[title="Assign & share"]')
-    || [...document.querySelectorAll('.sb-sec-head')].find((h) => h.textContent.includes('Assign & share'));
-  if (b) b.click(); });
+// S100: For instructors, in the sidebar's foot, opens a pop-up with the pages
+await page.click('[data-foot-pop="instr"]');
 await sleep(400);
-await clickText('.sb-row', 'My versions');
+await clickText('.foot-pop button', 'My versions');
 await page.waitForSelector('.vd-row', { timeout: 10000 });
 await page.click('.vd-row-head');
 await page.waitForSelector('.vd-code', { timeout: 8000 });
