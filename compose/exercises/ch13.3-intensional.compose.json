@@ -334,7 +334,7 @@
           ]
         },
         {
-          "sentence": "Sam seeks the ring.",
+          "sentence": "Sam seeks a ring.",
           "tree": "[.S [.DP Sam ] [.VP [.V seeks ] [.NP ring ] ] ]",
           "targets": [
             "seek(w0,s,λw.λz.ring(w,z))"

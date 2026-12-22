@@ -1,6 +1,6 @@
 {
   "name": "compose",
-  "version": "0.1.0",
+  "version": "1.5.0",
   "private": true,
   "description": "COMPOSE — an engine and problem-set builder for teaching compositional semantics.",
   "author": "Thomas Stephen",

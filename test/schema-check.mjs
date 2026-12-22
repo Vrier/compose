@@ -160,6 +160,14 @@ for (const f of (fs.existsSync(fxDir) ? fs.readdirSync(fxDir) : []).filter((f) =
   catch (e) { err(f, '', 'not valid JSON: ' + e.message); }
 }
 
+// S123: one version number, in the three places that state it.
+{
+  const root = path.join(HERE, '..'), read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+  const v = (read('compose/version.js').match(/COMPOSE_VERSION = '([^']+)'/) || [])[1];
+  if (JSON.parse(read('package.json')).version !== v) err('package.json', 'version', `must be ${v}, as in compose/version.js`);
+  if ((read('CITATION.cff').match(/^version: (\S+)$/m) || [])[1] !== v) err('CITATION.cff', 'version', `must be ${v}, as in compose/version.js`);
+}
+
 if (errors.length) {
   console.error(`✗ SCHEMA CHECK: ${errors.length} violation(s):\n`);
   for (const e of errors.slice(0, 40)) console.error('  ' + e);

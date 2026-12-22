@@ -1,5 +1,23 @@
 /* ===========================================================================
    COMPOSE — the ONE canonical version string (S8/W9).
+   1.5.0 (S83-S123, 2026-12-22): the version of the arXiv paper.
+     Library: a companion to Altshuler, Parsons & Schwarzschild in the book's
+       own rules of translation and logic; type mismatches and sentences with
+       several readings to find; 50 worksheets, 429 derivations.
+     Deriving: a phone view of one node at a time with the formula's pieces to
+       drag, a tree laid out from its measured width, raising with a preview,
+       lexical entries the student writes, and binders, traces and quantifier
+       phrases that light up together.
+     Feedback: a refused answer says what is wrong with it, a node no rule
+       composes says so, and one that needs a raise or a shift points to it. A
+       shown answer solves nothing.
+     Authoring: an editor that keeps the whole file, draws the tree, finds the
+       meanings a tree can have and says what is wrong.
+     Files: the Lambda Calculator's exercise files open and run.
+     Checks: composition rules against Linglib's Lean definitions; sixteen
+       suites, and the site in the engines of Chrome, Firefox and Safari.
+     Site: feedback from anyone, a class code kept through sign-up, offline
+       use from the first visit.
    1.4.0 (S81, 2026-11-03): WCAG 2.2 AA pass over the derive view.
      a11y-1 Quantifier Raising without a pointer: a Raise entry in the chooser
        and R on a focused node open a landing-site list driven by the arrow
@@ -43,10 +61,10 @@
    1.2.0 (S44): full consolidation — the root app loads the curated library
    on demand; /cc /hk /papers /editor are redirect stubs into the app.
    Loaded first in every page's script chain; required by the build scripts
-   and (via the vendored copy) by the PocketBase serving hooks. Bump here and
-   nowhere else.
+   and (via the vendored copy) by the PocketBase serving hooks. Bump here, in
+   package.json and in CITATION.cff (test/schema-check.mjs compares them).
    =========================================================================== */
-const COMPOSE_VERSION = '1.4.0';
+const COMPOSE_VERSION = '1.5.0';
 const COMPOSE_DATE = '2026';
 if (typeof window !== 'undefined') { window.COMPOSE_VERSION = COMPOSE_VERSION; window.COMPOSE_DATE = COMPOSE_DATE; }
 if (typeof module !== 'undefined' && module.exports) module.exports = { COMPOSE_VERSION, COMPOSE_DATE };

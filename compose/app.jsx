@@ -1803,9 +1803,10 @@ function App() {
     const hosted = String(b.id || '').indexOf('hosted') === 0 && b.id !== 'hosted-sandbox'; // (hosted-teacher retired S40)
     if (!hosted || !('serviceWorker' in navigator) || !(window.location.protocol === 'https:' || window.location.hostname === 'localhost')) return;
     try {
-      // S122: the worker starts after the first page has loaded, so what that
-      // visit opened is asked for once more, through it, and kept for offline use
-      if (!navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => {
+      // S122: the worker starts after the first page has loaded, and a new
+      // version's empties the store, so what the visit opened is asked for once
+      // more, through the worker, and kept for offline use
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
         [window.location.pathname].concat(composeReadUnlocked().map((k) => '/files/worksheets/' + k + '.compose.json')).forEach((u) => { fetch(u).catch(() => {}); });
       }, { once: true });
       navigator.serviceWorker.register('/sw.js').catch(() => {});

@@ -5,7 +5,7 @@
   "domain": {
     "multiLetterNames": true,
     "constants": {
-      "e": "f s g n a b l m o w bi st pi tm el sr mr x1 x2 r"
+      "e": "f s g n a b l m o w bi st pi tm el sr mr rv x1 x2 r"
     },
     "variables": {
       "e": "x y z",
@@ -266,7 +266,7 @@
       "words": [
         "Rivendell"
       ],
-      "denotation": "w"
+      "denotation": "rv"
     },
     {
       "words": [
@@ -510,11 +510,11 @@
             "section": "6.2.3"
           },
           "targets": [
-            "near(g, w)"
+            "near(g, rv)"
           ],
           "hints": [
             "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application — one sister denotes a function whose type matches the other sister.",
-            "At the root, the sisters denote g and λx.near(x, w). Combine them and β-reduce."
+            "At the root, the sisters denote g and λx.near(x, rv). Combine them and β-reduce."
           ],
           "id": "d3"
         }
@@ -562,11 +562,11 @@
             "section": "6.3"
           },
           "targets": [
-            "¬in(n, w)"
+            "¬in(n, rv)"
           ],
           "hints": [
             "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application — one sister denotes a function whose type matches the other sister.",
-            "At the root, the sisters denote n and λx.¬in(x, w). Combine them and β-reduce."
+            "At the root, the sisters denote n and λx.¬in(x, rv). Combine them and β-reduce."
           ],
           "id": "d3"
         }

@@ -56,5 +56,5 @@ Group D: on the free reading the possessor index comes from the assignment, so
 individual gives the non-reflexive one. In *Boromir's king will love him until
 he dies* the set fixes each pronoun's referent lexically, a device with no counterpart
 in the book:
-`him-B` and `he-B` ↝ `b`, `him-K` and `he-K` ↝ `ιy.[poss(b,y) ∧ king(y)]`, so
-the four items are the four resolutions of the two pronouns.
+`him-B` and `he-B` ↝ `b`, `he-K` ↝ `ιy.[poss(b,y) ∧ king(y)]`. In both items
+*him* is Boromir, and they differ in the value of *he*.

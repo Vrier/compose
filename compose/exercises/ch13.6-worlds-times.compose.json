@@ -229,8 +229,8 @@
     },
     {
       "words": [
-        "wants",
-        "want"
+        "hopes",
+        "hope"
       ],
       "denotation": "Lp.Lx.Aw'[boul(w0)(x,w') -> p(w')]"
     }
@@ -295,8 +295,8 @@
           ]
         },
         {
-          "sentence": "Frodo wants to ride at dawn.",
-          "tree": "[.S [.DP Frodo ] [.VP [.V wants ] [.CP [.TenseP [.TenseP [.Tense PAST ] [.AspP [.Asp PFV ] [.vP [.DP Frodo ] [.VP rides ] ] ] ] [.PP [.P at ] [.DP dawn ] ] ] ] ] ]",
+          "sentence": "Frodo hopes he rode at dawn.",
+          "tree": "[.S [.DP Frodo ] [.VP [.V hopes ] [.CP [.TenseP [.TenseP [.Tense PAST ] [.AspP [.Asp PFV ] [.vP [.DP Frodo ] [.VP rides ] ] ] ] [.PP [.P at ] [.DP dawn ] ] ] ] ] ]",
           "targets": [
             "∀w'[boul(w0)(f,w') → dawn=t1 ∧ ∂(t1<now) ∧ ∃t'[t'⊆t1 ∧ ride(w',t',f)]]"
           ]

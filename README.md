@@ -99,6 +99,7 @@ and `IMPLEMENTATION.md`.
 ## Citation & credits
 
 See [compose.tstephen.com/about](https://compose.tstephen.com/about/) for
-citation formats. COMPOSE is written in homage to the Lambda Calculator
-(Champollion, Tauberer & Romero). The bundled content is original paraphrase
-tracking the cited textbooks — nothing is reproduced from them. MIT licensed.
+citation formats, or `CITATION.cff`. COMPOSE is written in homage to the Lambda Calculator
+(Champollion, Tauberer & Romero). The bundled notes follow the cited textbooks
+in their own words and quote them briefly, with section references. MIT
+licensed.

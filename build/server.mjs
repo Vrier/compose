@@ -242,8 +242,9 @@ Champollion's <em>Invitation to Formal Semantics</em> (§6–§13), Irene Heim &
 Angelika Kratzer's <em>Semantics in Generative Grammar</em> and chapters 3–5 of
 Daniel Altshuler, Terence Parsons &amp; Roger Schwarzschild's <em>A Course in
 Semantics</em> (2019), plus a classic-papers shelf: Partee (1986), Partee &amp; Rooth (1983), Montague's PTQ (1973), Davidson
-(1967), Krifka (1998), Barwise &amp; Cooper (1981) and Link (1983). Textbook
-companions are original paraphrase — nothing is reproduced from the textbooks.
+(1967), Krifka (1998), Barwise &amp; Cooper (1981) and Link (1983). The textbook
+companions follow the books in their own words and quote them briefly, with
+section references. The exercises are marked with the sections they practise.
 Paper companions quote sparingly and with attribution: their notes contain only
 short attributed quotes (from the papers or published presentations of them),
 the papers' own numbered definitions, and explicitly flagged notes on how this

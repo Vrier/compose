@@ -368,7 +368,7 @@
           ]
         },
         {
-          "sentence": "It is epistemically possible that an elf finds the ring.",
+          "sentence": "It is epistemically possible that the elf finds the ring.",
           "tree": "[.IP [.Adv possibly_epist ] [.S [.DP [.D the ] [.NP elf ] ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ] ]",
           "targets": [
             "∃w'[epist_acc(w0)(w') ∧ find(w',ιx[elf(w',x)],ιz[ring(w',z)])]"
