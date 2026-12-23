@@ -441,29 +441,25 @@ function ExercisePlace({ nav }) {
     </div>
   );
 }
-/* S123: a phone's way through the worksheet: large arrows on either side of the
-   sentence, and which exercise this is. The next arrow has a ring once the
-   exercise is solved. They stay where they are from one exercise to the next: a
-   long sentence goes under them. */
-function ExerciseTurn({ nav, long, children }) {
+/* The sentence: the first heading of the page on a phone, where the exercise is
+   the whole of it. */
+function ProbTitle({ phone, children }) {
+  return phone ? <h1 className="prob-title">{children}</h1> : <h2 className="prob-title">{children}</h2>;
+}
+/* S135: over a phone's tree, the sentence and which exercise it is. The way to
+   another exercise is the worksheet's list, so that the tree and the choosing
+   never share a screen. */
+function ExerciseLine({ nav, long, children }) {
   if (!nav) return children;
-  return (
-    <div className={'ex-turn' + (long ? ' long' : '')} role="group" aria-label="Exercise navigation">
-      <button type="button" className="ex-turn-btn" disabled={nav.at <= 1} onClick={() => nav.go(-1)} aria-label="Previous exercise">{ico('chevron-left', 26)}</button>
-      <div className="ex-turn-mid">
-        <ExercisePlace nav={nav} />
-        {children}
-      </div>
-      <button type="button" className={'ex-turn-btn' + (nav.done ? ' go' : '')} disabled={nav.at >= nav.of} onClick={() => nav.go(1)} aria-label="Next exercise">{ico('chevron-right', 26)}</button>
-    </div>
-  );
+  return <div className={'ex-line' + (long ? ' long' : '')}><ExercisePlace nav={nav} />{children}</div>;
 }
 
 /* S135: on a phone a finished exercise leads on, from the dock: to the next one,
    and from the last one back to the worksheet. */
-function ExerciseOn({ nav }) {
-  if (nav.at < nav.of) return <div className="ex-on"><button type="button" className="btn btn-primary" onClick={() => nav.go(1)}>Next exercise</button></div>;
-  return nav.list ? <div className="ex-on"><button type="button" className="btn btn-primary" onClick={nav.list}>{nav.solved >= nav.of ? 'All ' + nav.of + ' solved: back to the worksheet' : 'Back to the worksheet'}</button></div> : null;
+function ExerciseOn({ nav, quiet }) {
+  const look = quiet ? 'btn-ghost' : 'btn btn-primary';
+  if (nav.at < nav.of) return <div className="ex-on"><button type="button" className={look} onClick={() => nav.go(1)}>Next exercise</button></div>;
+  return nav.list ? <div className="ex-on"><button type="button" className={look} onClick={nav.list}>{nav.solved >= nav.of ? 'All ' + nav.of + ' solved: back to the worksheet' : 'Back to the worksheet'}</button></div> : null;
 }
 
 function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles, viewSwitches, onExportPng, exporting, wheelZoom, entries, links, exNav }) {
@@ -2042,7 +2038,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           <span>{mismatchNote ? 'Type mismatch' : 'Derivation'}</span>
         </div>
         <div className={'prob-head-row' + (focusMode && shortScreen ? ' ph-folded' : '')}>
-          <ExerciseTurn nav={exNav} long={String(sentence || '').length > (focusMode && shortScreen ? 26 : 34)}><h2 className="prob-title">{sentence ? sentence : <span className="q">Compute the meaning</span>}</h2></ExerciseTurn>
+          <ExerciseLine nav={exNav} long={String(sentence || '').length > 34}><ProbTitle phone={phone}>{sentence ? sentence : <span className="q">Compute the meaning</span>}</ProbTitle></ExerciseLine>
           {(() => {
             const headActions = (<>
           {problem.targets && problem.targets.length >= 1 && !LC_ASSESSMENT && (teacherMode || !(hasReadings && problem.targetsShown === 'count')) && (
@@ -2428,6 +2424,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           <div className="reading-says">
             <Feedback kind="info">This is the worked answer. It does not count as solving the exercise.</Feedback>
             <button type="button" className="btn btn-primary reading-next" onClick={() => { startAgain(); setHintStage(0); setLive('The derivation starts again.'); }}>Start again</button>
+            {exNav && <ExerciseOn nav={exNav} quiet />}
           </div>
         )}
         {allDone && !answerGiven && !hasReadings && !hasSingleTarget && <Feedback kind="good">Derivation complete — the root meaning is computed.{phone ? '' : ' Pick the next exercise on the left.'}</Feedback>}
@@ -2674,7 +2671,7 @@ function LCExerciseHead({ eyebrow, title, group, problem, onReset, onUndoReset, 
     <div className="prob-head">
       <div className="prob-eyebrow"><span>{eyebrow}</span></div>
       <div className="prob-head-row">
-        <ExerciseTurn nav={exNav}><h2 className="prob-title"><span className="q">{title}</span></h2></ExerciseTurn>
+        <ExerciseLine nav={exNav}><ProbTitle phone={!!exNav}><span className="q">{title}</span></ProbTitle></ExerciseLine>
         {onReset && <button className="btn-ghost reset-deriv-btn" title="Reset this exercise" onClick={onReset}>{icoL('rotate-ccw')}Reset</button>}
       </div>
       {onUndoReset && <ResetNotice what="exercise" onUndo={onUndoReset} />}

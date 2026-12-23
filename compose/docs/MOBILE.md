@@ -56,7 +56,9 @@ The same body has a Tree switch off the phone, **Mouse wheel zooms the tree**
   end the code, QR & link and Reset all.
 - **An exercise** has no tabs under it. Reference (`sheet` 'reference') brings
   `renderMobileReference` up over it in a `Sheet`, so the tree stays mounted and
-  what is being written is kept. A finished exercise ends in Next exercise, or in
+  what is being written is kept. The tree and the choosing of an exercise never
+  share a screen: the list is the way to another exercise, and it comes back with
+  the one just left in view. A finished exercise ends in Next exercise, or in
   the way back to the worksheet after the last (`ExerciseOn` in views.jsx).
 - **Tabs**: Home, Progress and Menu (`renderMobileFoot`), on every page but the
   exercise.
@@ -64,11 +66,10 @@ The same body has a Tree switch off the phone, **Mouse wheel zooms the tree**
   500px high keeps the phone's layout, with the tree on the left, the dock on the
   right and the tabs down the left edge (the last block of themes.css). The header
   is hidden there. Turning the phone keeps what is being written.
-- **Exercise row** (`ExerciseTurn` in views.jsx, S123, S131): round 48px arrows
-  over `flatNav` on either side of `ExercisePlace`, "Exercise 9 of 18" over a bar
-  for how many are solved, with the sentence under them. On a short screen the
-  sentence stands between the arrows. The next arrow is the filled one, and has
-  a green ring once the exercise is solved.
+- **Exercise line** (`ExerciseLine` in views.jsx, S123, S135): `ExercisePlace` on
+  one line, "Exercise 9 of 18" beside a bar for how many are solved, with the
+  sentence under it as the heading of the page. The round arrows that stood on
+  either side until S135 looked like those of the ready nodes in the dock.
 - **The derivation's buttons** (`.deriv-bar`, S131): one bar, an icon over each
   name. Five stand in a row; with six or more the bar has rows of three with the
   icon beside the name. On a short screen they are in the ⋯ menu, as before. On

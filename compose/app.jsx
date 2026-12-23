@@ -2464,9 +2464,9 @@ function App() {
     if (n) setSel({ gi: n.gi, pi: n.pi });
   };
 
-  // S123: on a phone the way to the next exercise stands beside its sentence
+  // S123: which exercise this is, and how many are solved
   const exPlace = flatIdx >= 0 ? { at: flatIdx + 1, of: flatNav.length, solved: doneCount, done: !!(curKey && progress[curKey]), go: gotoFlat } : null;
-  // S135: and from the last one back to the worksheet
+  // S135: on a phone the finished exercise leads to the next one, and the last back to the worksheet
   const exNav = isMobile && exPlace ? Object.assign({ list: single || (custom && custom.test) ? null : () => mbShow('sheet') }, exPlace) : null;
 
   // ---- N1: recents (Continue) + rail state + J/K + Ctrl+\ ----------------
@@ -4053,17 +4053,30 @@ function App() {
     return () => window.removeEventListener('popstate', onPop);
     // eslint-disable-next-line
   }, []);
-  // a new place is announced by its heading, and a list comes back as it was left
+  // a new place is announced by its heading, and a list comes back as it was
+  // left, with the exercise one comes from in view
   const mbFirst = useRef(true);
+  const mbLast = useRef(null);       // the exercise last on the screen
   React.useLayoutEffect(() => {
     if (!isMobile) return;
     const el = document.querySelector('.mb-scroll[data-keep]');
-    if (el) el.scrollTop = mbScrolls.current[el.getAttribute('data-keep')] || 0;
+    if (el) {
+      el.scrollTop = mbScrolls.current[el.getAttribute('data-keep')] || 0;
+      const row = mbLast.current && el.querySelector('.mb-exrow[data-k="' + CSS.escape(mbLast.current) + '"]');
+      if (row) { const r = row.getBoundingClientRect(), v = el.getBoundingClientRect(); if (r.top < v.top || r.bottom > v.bottom) el.scrollTop += r.top - v.top - (v.height - r.height) / 2; }
+    }
     if (mbFirst.current) { mbFirst.current = false; return; }
     if (mbOver) return;
     const h = document.querySelector('.mb-h, .mb-push-title, .phone-stage .prob-title');
     if (h) { h.setAttribute('tabindex', '-1'); try { h.focus({ preventScroll: true }); } catch (e) { /* gone again */ } }
   }, [isMobile, page, mtab, docPath]);
+  useEffect(() => {
+    if (!isMobile || page !== 'practice' || mtab !== 'derive') return;
+    const was = mbLast.current; mbLast.current = curKey;
+    if (!was || was === curKey || document.activeElement !== document.body) return;
+    const h = document.querySelector('.phone-stage .prob-title');   // Next exercise is gone, and the focus with it
+    if (h) { h.setAttribute('tabindex', '-1'); try { h.focus({ preventScroll: true }); } catch (e) { /* gone again */ } }
+  }, [isMobile, page, mtab, curKey]);
   // what a code unlocked is said until Home is left
   const wasHome = useRef(false);
   useEffect(() => { const on = mbHere === 'home'; if (wasHome.current && !on && !mbOver) setUnlockSays(''); if (!mbOver) wasHome.current = on; }, [mbHere]);
@@ -4212,7 +4225,7 @@ function App() {
                   const k = keyOf(g, p), done = !!progress[k], nc = done && noComposeKeys[k], begun = !done && mbBegun(k), here = next && next.key === k;
                   n += 1;
                   return (
-                    <button type="button" key={p.id} className={'mb-exrow' + (done ? ' done' : '') + (nc ? ' nc' : '') + (begun ? ' begun' : '') + (here ? ' here' : '')}
+                    <button type="button" key={p.id} data-k={k} className={'mb-exrow' + (done ? ' done' : '') + (nc ? ' nc' : '') + (begun ? ' begun' : '') + (here ? ' here' : '')}
                       onClick={() => { setSel({ gi, pi }); mbShow('derive'); }}>
                       <span className="mb-exnum" aria-hidden="true">{done ? (nc ? '✕' : '✓') : n}</span>
                       <span className="sr-only">Exercise {n}: </span>

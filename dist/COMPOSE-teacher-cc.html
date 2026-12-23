@@ -1407,7 +1407,7 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .app.is-mobile .ul-submit { min-height: 46px; }
 
 /* focus parity (S13.5) for the N6 chrome */
-.mb-tab:focus-visible, .mb-row:focus-visible, .ex-turn-btn:focus-visible, .mb-ref-tab:focus-visible, .mb-signout:focus-visible, .mb-signin-btn:focus-visible,
+.mb-tab:focus-visible, .mb-row:focus-visible, .mb-ref-tab:focus-visible, .mb-signout:focus-visible, .mb-signin-btn:focus-visible,
 .sheet-close:focus-visible {
   outline: 2px solid var(--accent); outline-offset: -2px;
 }
@@ -1468,14 +1468,10 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .app.is-mobile .prob-eyebrow { font-size: 11px; flex-wrap: wrap; }
 .app.is-mobile .prob-head-row { flex-wrap: wrap; gap: 8px 10px; align-items: center; }
 .app.is-mobile .prob-title { font-size: 18px; flex: 1 1 100%; }
-/* S123, S131: the way to the next exercise, on either side of which one this is,
-   over the sentence */
-.ex-turn { flex: 1 1 100%; min-width: 0; display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; gap: 7px 14px; }
-.ex-turn-mid { display: contents; }
-.ex-turn .ex-place { grid-area: 1 / 2; }
-.ex-turn-btn:last-child { grid-area: 1 / 3; }
-.app.is-mobile .ex-turn .prob-title { grid-area: 2 / 1 / auto / -1; margin: 0; text-align: center; font-size: 23px; line-height: 1.25; letter-spacing: -.005em; overflow-wrap: anywhere; }
-.app.is-mobile .ex-turn.long .prob-title { font-size: 19px; line-height: 1.3; }
+/* S135: which exercise this is, on one line over the sentence */
+.ex-line { flex: 1 1 100%; min-width: 0; }
+.app.is-mobile .ex-line .prob-title { margin: 6px 0 0; text-align: center; font-size: 23px; line-height: 1.25; letter-spacing: -.005em; overflow-wrap: anywhere; }
+.app.is-mobile .ex-line.long .prob-title { font-size: 19px; line-height: 1.3; }
 .reset-notice { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 6px 7px 6px 13px; border: var(--bw) solid var(--line); border-radius: 10px; background: var(--panel); font-size: 13.5px; color: var(--ink); width: fit-content; }
 .app.is-mobile .reset-notice { width: auto; justify-content: space-between; }
 .app.is-mobile .reset-notice .btn-ghost { min-height: 44px; }
@@ -1494,29 +1490,14 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .ph-controls .ex-place-bar { height: 8px; }
 .ph-controls .ex-place-n { font-size: 13.5px; }
 .ph-controls .ex-place-at b { font-weight: 700; }
-.ex-turn .ex-place { width: 100%; text-align: center; }
-.ex-turn .ex-place-at { font-size: clamp(16.5px, 5.1vw, 20px); line-height: 1.2; margin-bottom: 5px; }
-.ex-turn .ex-place-at b { font-weight: 700; }
-.ex-turn .ex-place-bar { height: 10px; border-radius: 5px; }
-.ex-turn .ex-place-n { font-size: 14.5px; }
-.ex-turn-btn {
-  flex: none; width: 48px; height: 48px; display: grid; place-items: center; padding: 0;
-  border: var(--bw) solid transparent; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink);
-  cursor: pointer; -webkit-tap-highlight-color: transparent;
-}
-.ex-turn-btn svg { stroke-width: 2.4; }
-.ex-turn-btn:last-child { background: var(--accent); color: var(--on-accent); }
-.ex-turn-btn:active { background: color-mix(in oklab, var(--accent) 26%, var(--panel)); color: var(--accent-ink); }
-/* solved: a ring round the way on */
-.ex-turn-btn.go { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5.5px var(--good); }
-.ex-turn-btn:disabled { background: color-mix(in oklab, var(--ink) 6%, transparent); color: var(--faint-text); opacity: .55; }
-/* a short screen: the sentence stands between the arrows */
-.ph-folded .ex-turn { flex: 1 1 auto; column-gap: 8px; }
-.ph-folded .ex-turn:not(.long) .ex-turn-mid { display: block; min-width: 0; text-align: center; grid-area: 1 / 2; }
-.app.is-mobile .ph-folded .ex-turn .prob-title { font-size: 17px; line-height: 1.3; }
-.ph-folded .ex-turn .ex-place-at { font-size: 16px; margin-bottom: 1px; }
-.ph-folded .ex-turn .ex-place-bar { height: 8px; }
-.ph-folded .ex-turn .ex-place-n { font-size: 13px; }
+.ex-line .ex-place { display: flex; align-items: center; gap: 12px; }
+.ex-line .ex-place-at { flex: none; font-size: 15px; }
+.ex-line .ex-place-prog { flex: 1 1 auto; min-width: 0; gap: 9px; }
+.ex-line .ex-place-bar { height: 8px; }
+.ex-line .ex-place-n { font-size: 14px; }
+/* a short screen: the menu of the derivation's buttons stands beside them */
+.ph-folded .ex-line { flex: 1 1 auto; }
+.app.is-mobile .ph-folded .ex-line .prob-title { margin-top: 3px; font-size: 18px; line-height: 1.3; }
 .app.is-mobile .prob-instr { font-size: 13.5px; }
 .app.is-mobile .dock { padding-left: 14px; padding-right: 14px; }
 .app.is-mobile .dock-tools { gap: 8px; }
@@ -3470,7 +3451,7 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
 @media (min-height: 761px) and (max-height: 820px) {
   .app.is-mobile .deriv-bar .btn-ghost { min-height: 46px; gap: 1px; padding-top: 2px; padding-bottom: 3px; }
   .app.is-mobile .deriv-bar .ic-l { width: 17px; height: 17px; }
-  .app.is-mobile .ex-turn .prob-title { font-size: 21px; }
+  .app.is-mobile .ex-line .prob-title { font-size: 21px; }
   .stage.focus-mode .dock { gap: 7px; padding-top: 8px; padding-bottom: 8px; }
   .stage.phone-stage .dock .entry-row .btn-primary { min-height: 44px; padding: 8px; }
   .stage.phone-stage .dock .pa-answer { min-height: 46px; padding-top: 7px; padding-bottom: 7px; }
@@ -3503,7 +3484,7 @@ html:not(.kb-up) .app.is-mobile .dt-answer .dock-back { grid-column: 7; }
   html:not(.kb-up) .app.is-mobile .dt-answer .tiles-toggle { grid-column: 4 / span 3; }
   html:not(.kb-up) .app.is-mobile .dt-answer .dock-back { grid-column: 7 / span 2; }
 }
-:root[data-theme="hc"] .ex-turn-btn, :root[data-theme="hc"] .ph-arrow, :root[data-theme="hc"] .tb-arrow, :root[data-theme="hc"] .fpg-btn { border: var(--bw) solid var(--line); }
+:root[data-theme="hc"] .ph-arrow, :root[data-theme="hc"] .tb-arrow, :root[data-theme="hc"] .fpg-btn { border: var(--bw) solid var(--line); }
 /* a small laptop with both columns open: the buttons and the head take less height */
 @media (max-width: 1340px) {
   .app:not(.is-mobile):not(.is-tablet) .col-ex ~ .col-center:has(~ .col-right) .prob-head-row { gap: 6px; }
@@ -3656,7 +3637,7 @@ button.mb-group-head { cursor: pointer; }
 html.kb-up .sheet-backdrop { inset: auto; left: 0; right: 0; top: var(--vvt, 0); height: var(--vvh, 100%); }
 @media (orientation: landscape) and (max-height: 499px) { .mb-ref-sheet { height: 94vh; height: 94dvh; } }
 .ex-on { display: flex; flex-direction: column; gap: 8px; }
-.ex-on .btn { width: 100%; }
+.ex-on .btn, .ex-on .btn-ghost { width: 100%; min-height: 44px; }
 
 
 /* ===========================================================================
@@ -12563,13 +12544,17 @@ function ResetNotice({ what, onUndo }) {
 function ExercisePlace({ nav }) {
   return /* @__PURE__ */ React.createElement("div", { className: "ex-place" }, /* @__PURE__ */ React.createElement("div", { className: "ex-place-at" }, /* @__PURE__ */ React.createElement("b", null, "Exercise ", nav.at, " of ", nav.of), nav.done && /* @__PURE__ */ React.createElement("span", { className: "ex-place-tick", title: "This exercise is solved" }, "\u2713", /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " solved"))), /* @__PURE__ */ React.createElement("div", { className: "ex-place-prog" }, /* @__PURE__ */ React.createElement("span", { className: "ex-place-bar", role: "progressbar", "aria-label": "Exercises solved", "aria-valuemin": 0, "aria-valuemax": nav.of, "aria-valuenow": nav.solved, "aria-valuetext": nav.solved + " of " + nav.of + " solved" }, /* @__PURE__ */ React.createElement("span", { style: { width: 100 * nav.solved / nav.of + "%" } })), /* @__PURE__ */ React.createElement("span", { className: "ex-place-n", "aria-hidden": "true" }, nav.solved, " solved")));
 }
-function ExerciseTurn({ nav, long, children }) {
-  if (!nav) return children;
-  return /* @__PURE__ */ React.createElement("div", { className: "ex-turn" + (long ? " long" : ""), role: "group", "aria-label": "Exercise navigation" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "ex-turn-btn", disabled: nav.at <= 1, onClick: () => nav.go(-1), "aria-label": "Previous exercise" }, ico("chevron-left", 26)), /* @__PURE__ */ React.createElement("div", { className: "ex-turn-mid" }, /* @__PURE__ */ React.createElement(ExercisePlace, { nav }), children), /* @__PURE__ */ React.createElement("button", { type: "button", className: "ex-turn-btn" + (nav.done ? " go" : ""), disabled: nav.at >= nav.of, onClick: () => nav.go(1), "aria-label": "Next exercise" }, ico("chevron-right", 26)));
+function ProbTitle({ phone, children }) {
+  return phone ? /* @__PURE__ */ React.createElement("h1", { className: "prob-title" }, children) : /* @__PURE__ */ React.createElement("h2", { className: "prob-title" }, children);
 }
-function ExerciseOn({ nav }) {
-  if (nav.at < nav.of) return /* @__PURE__ */ React.createElement("div", { className: "ex-on" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary", onClick: () => nav.go(1) }, "Next exercise"));
-  return nav.list ? /* @__PURE__ */ React.createElement("div", { className: "ex-on" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary", onClick: nav.list }, nav.solved >= nav.of ? "All " + nav.of + " solved: back to the worksheet" : "Back to the worksheet")) : null;
+function ExerciseLine({ nav, long, children }) {
+  if (!nav) return children;
+  return /* @__PURE__ */ React.createElement("div", { className: "ex-line" + (long ? " long" : "") }, /* @__PURE__ */ React.createElement(ExercisePlace, { nav }), children);
+}
+function ExerciseOn({ nav, quiet }) {
+  const look = quiet ? "btn-ghost" : "btn btn-primary";
+  if (nav.at < nav.of) return /* @__PURE__ */ React.createElement("div", { className: "ex-on" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: look, onClick: () => nav.go(1) }, "Next exercise"));
+  return nav.list ? /* @__PURE__ */ React.createElement("div", { className: "ex-on" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: look, onClick: nav.list }, nav.solved >= nav.of ? "All " + nav.of + " solved: back to the worksheet" : "Back to the worksheet")) : null;
 }
 function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles, viewSwitches, onExportPng, exporting, wheelZoom, entries, links, exNav }) {
   const anyTargets = problem.targetsMode === "any" && !!(problem.targets && problem.targets.length);
@@ -14206,7 +14191,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const toWriteCount = new Set(layout.nodes.filter(({ node }) => !getMeaning(node) && writeEntryOf(node)).map(({ node }) => window.LCFormat.entryKey(writeEntryOf(node)))).size;
   const sentence = problem.gloss || treeGloss(root);
   const allFound = !!store && Rd.count(problem, store.found) === Rd.total(problem);
-  return /* @__PURE__ */ React.createElement("div", { ref: stageRef, className: "stage" + (phone ? " phone-stage" : "") + (focusMode ? " focus-mode" : "") + (stuckNode ? " stage-no-compose" : "") }, /* @__PURE__ */ React.createElement("div", { className: "prob-head" }, /* @__PURE__ */ React.createElement("div", { className: "prob-eyebrow" + (mismatchNote ? " eb-mismatch" : "") }, /* @__PURE__ */ React.createElement("span", null, mismatchNote ? "Type mismatch" : "Derivation")), /* @__PURE__ */ React.createElement("div", { className: "prob-head-row" + (focusMode && shortScreen ? " ph-folded" : "") }, /* @__PURE__ */ React.createElement(ExerciseTurn, { nav: exNav, long: String(sentence || "").length > (focusMode && shortScreen ? 26 : 34) }, /* @__PURE__ */ React.createElement("h2", { className: "prob-title" }, sentence ? sentence : /* @__PURE__ */ React.createElement("span", { className: "q" }, "Compute the meaning"))), (() => {
+  return /* @__PURE__ */ React.createElement("div", { ref: stageRef, className: "stage" + (phone ? " phone-stage" : "") + (focusMode ? " focus-mode" : "") + (stuckNode ? " stage-no-compose" : "") }, /* @__PURE__ */ React.createElement("div", { className: "prob-head" }, /* @__PURE__ */ React.createElement("div", { className: "prob-eyebrow" + (mismatchNote ? " eb-mismatch" : "") }, /* @__PURE__ */ React.createElement("span", null, mismatchNote ? "Type mismatch" : "Derivation")), /* @__PURE__ */ React.createElement("div", { className: "prob-head-row" + (focusMode && shortScreen ? " ph-folded" : "") }, /* @__PURE__ */ React.createElement(ExerciseLine, { nav: exNav, long: String(sentence || "").length > 34 }, /* @__PURE__ */ React.createElement(ProbTitle, { phone }, sentence ? sentence : /* @__PURE__ */ React.createElement("span", { className: "q" }, "Compute the meaning"))), (() => {
     const headActions = /* @__PURE__ */ React.createElement(React.Fragment, null, problem.targets && problem.targets.length >= 1 && !LC_ASSESSMENT && (teacherMode || !(hasReadings && problem.targetsShown === "count")) && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost tc-toggle" + (showTC ? " on" : ""), title: showTC ? "Hide target truth conditions" : "Show target truth conditions", onClick: () => setShowTC((v) => !v) }, icoL("eye"), "Truth conditions"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost reset-deriv-btn", title: store && store.found.length ? allFound ? "Reset this derivation and the readings found" : "Reset this derivation. The readings found stay." : "Reset this derivation", onClick: resetByHand }, icoL("rotate-ccw"), "Reset"), viewSwitches && viewSwitches.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "view-wrap", ref: viewRef }, /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -14592,7 +14577,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       startAgain();
       setHintStage(0);
       setLive("The derivation starts again.");
-    } }, "Start again")),
+    } }, "Start again"), exNav && /* @__PURE__ */ React.createElement(ExerciseOn, { nav: exNav, quiet: true })),
     allDone && !answerGiven && !hasReadings && !hasSingleTarget && /* @__PURE__ */ React.createElement(Feedback, { kind: "good" }, "Derivation complete \u2014 the root meaning is computed.", phone ? "" : " Pick the next exercise on the left."),
     allDone && hasSingleTarget && singleFb && singleFb.ok && !singleFb.targetError && /* @__PURE__ */ React.createElement(Feedback, { kind: "good" }, "Correct derivation \u2014 the meaning matches the target."),
     allDone && hasSingleTarget && singleFb && singleFb.ok && singleFb.targetError && /* @__PURE__ */ React.createElement(Feedback, { kind: "warn" }, "Derivation complete, but the target could not be checked \u2014 tell your instructor."),
@@ -14731,7 +14716,7 @@ function typeToLC(t) {
   return "<" + typeToLC(t.from) + "," + typeToLC(t.to) + ">";
 }
 function LCExerciseHead({ eyebrow, title, group, problem, onReset, onUndoReset, exNav }) {
-  return /* @__PURE__ */ React.createElement("div", { className: "prob-head" }, /* @__PURE__ */ React.createElement("div", { className: "prob-eyebrow" }, /* @__PURE__ */ React.createElement("span", null, eyebrow)), /* @__PURE__ */ React.createElement("div", { className: "prob-head-row" }, /* @__PURE__ */ React.createElement(ExerciseTurn, { nav: exNav }, /* @__PURE__ */ React.createElement("h2", { className: "prob-title" }, /* @__PURE__ */ React.createElement("span", { className: "q" }, title))), onReset && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost reset-deriv-btn", title: "Reset this exercise", onClick: onReset }, icoL("rotate-ccw"), "Reset")), onUndoReset && /* @__PURE__ */ React.createElement(ResetNotice, { what: "exercise", onUndo: onUndoReset }), group && group.directions || problem.gloss ? /* @__PURE__ */ React.createElement("div", { className: "prob-instr" }, group && group.directions && /* @__PURE__ */ React.createElement("span", { className: "prob-sent-text" }, group.directions), problem.gloss && /* @__PURE__ */ React.createElement("span", { className: "prob-sent-text" }, " ", problem.gloss)) : null);
+  return /* @__PURE__ */ React.createElement("div", { className: "prob-head" }, /* @__PURE__ */ React.createElement("div", { className: "prob-eyebrow" }, /* @__PURE__ */ React.createElement("span", null, eyebrow)), /* @__PURE__ */ React.createElement("div", { className: "prob-head-row" }, /* @__PURE__ */ React.createElement(ExerciseLine, { nav: exNav }, /* @__PURE__ */ React.createElement(ProbTitle, { phone: !!exNav }, /* @__PURE__ */ React.createElement("span", { className: "q" }, title))), onReset && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost reset-deriv-btn", title: "Reset this exercise", onClick: onReset }, icoL("rotate-ccw"), "Reset")), onUndoReset && /* @__PURE__ */ React.createElement(ResetNotice, { what: "exercise", onUndo: onUndoReset }), group && group.directions || problem.gloss ? /* @__PURE__ */ React.createElement("div", { className: "prob-instr" }, group && group.directions && /* @__PURE__ */ React.createElement("span", { className: "prob-sent-text" }, group.directions), problem.gloss && /* @__PURE__ */ React.createElement("span", { className: "prob-sent-text" }, " ", problem.gloss)) : null);
 }
 function TypesView({ set, group, problem, work, onWork, onComplete, teacherMode, exNav }) {
   const parsed = React.useMemo(() => D.parseIn(set, problem.src), [set, problem.src]);
@@ -22074,10 +22059,18 @@ function App() {
     return () => window.removeEventListener("popstate", onPop);
   }, []);
   const mbFirst = useRef(true);
+  const mbLast = useRef(null);
   React.useLayoutEffect(() => {
     if (!isMobile) return;
     const el = document.querySelector(".mb-scroll[data-keep]");
-    if (el) el.scrollTop = mbScrolls.current[el.getAttribute("data-keep")] || 0;
+    if (el) {
+      el.scrollTop = mbScrolls.current[el.getAttribute("data-keep")] || 0;
+      const row = mbLast.current && el.querySelector('.mb-exrow[data-k="' + CSS.escape(mbLast.current) + '"]');
+      if (row) {
+        const r = row.getBoundingClientRect(), v = el.getBoundingClientRect();
+        if (r.top < v.top || r.bottom > v.bottom) el.scrollTop += r.top - v.top - (v.height - r.height) / 2;
+      }
+    }
     if (mbFirst.current) {
       mbFirst.current = false;
       return;
@@ -22092,6 +22085,20 @@ function App() {
       }
     }
   }, [isMobile, page, mtab, docPath]);
+  useEffect(() => {
+    if (!isMobile || page !== "practice" || mtab !== "derive") return;
+    const was = mbLast.current;
+    mbLast.current = curKey;
+    if (!was || was === curKey || document.activeElement !== document.body) return;
+    const h = document.querySelector(".phone-stage .prob-title");
+    if (h) {
+      h.setAttribute("tabindex", "-1");
+      try {
+        h.focus({ preventScroll: true });
+      } catch (e) {
+      }
+    }
+  }, [isMobile, page, mtab, curKey]);
   const wasHome = useRef(false);
   useEffect(() => {
     const on = mbHere === "home";
@@ -22228,6 +22235,7 @@ function App() {
         {
           type: "button",
           key: p.id,
+          "data-k": k,
           className: "mb-exrow" + (done ? " done" : "") + (nc ? " nc" : "") + (begun ? " begun" : "") + (here ? " here" : ""),
           onClick: () => {
             setSel({ gi, pi });

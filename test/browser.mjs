@@ -240,7 +240,8 @@ const JOURNEYS = [
     must(await count(p, '.mb-exrow') === 6, 'with its exercises');
     await p.locator('.mb-exrow').nth(1).tap();
     await place('.ex-place-at:has-text("Exercise 2 of 6")', 'an exercise opens from the list');
-    must(!(await count(p, '.mb-tabbar')), 'and has the whole screen');
+    must(!(await count(p, '.mb-tabbar')) && !(await count(p, '[aria-label="Next exercise"], [aria-label="Previous exercise"]')), 'and has the whole screen, the choosing left to the list');
+    must(await count(p, 'h1') === 1, 'its sentence is the heading of the page');
     must((await p.locator('.mb-dhead .mb-back').getAttribute('aria-label')) === 'Back to ' + sheetTitle, 'the way back is named');
     await p.locator('.mb-top-btn:has-text("Reference")').tap();
     await place('.mb-ref-sheet .lex-item', 'the lexicon comes up over the exercise');
@@ -286,6 +287,28 @@ const JOURNEYS = [
     await seen(p, '.mb-ref-sheet');
     await p.locator('.sheet-close').tap();
     must(await p.locator('.dock input').first().inputValue() === 'run(', 'a look at the lexicon keeps what is being written');
+    // the worked answer leads on too, and a long list comes back with the exercise in view
+    await p.goto(base + '/?code=' + CODES['ch6.1-fa']);
+    await p.locator('.mb-exrow').nth(1).tap();
+    await seen(p, '.ex-place-at:has-text("Exercise 2 of")');
+    for (let i = 0; i < 9 && !(await count(p, '.ex-on')); i++) {
+      const more = p.locator('.ph-more-btn');
+      if (await more.count()) await more.tap();
+      await p.locator('.hint-btn').tap();
+      await p.waitForTimeout(150);
+    }
+    await p.locator('.ex-on button:has-text("Next exercise")').tap();
+    await place('.ex-place-at:has-text("Exercise 3 of")', 'the worked answer leads on to the next exercise');
+    must(await p.evaluate(() => document.activeElement.className) === 'prob-title', 'whose sentence has the focus');
+    await p.locator('.mb-back').tap();
+    await p.locator('.mb-scroll').evaluate((e) => { e.scrollTop = 0; });
+    await p.locator('.mb-exrow').first().tap();
+    const last = (await p.locator('.ex-place-at').innerText()).match(/of (\d+)/)[1], far = sheet('ch6.1-fa').groups.filter((x) => x.problems.length).pop();
+    await p.evaluate((h) => { location.hash = h; }, '#' + far.id + '.' + far.problems[far.problems.length - 1].id);
+    await seen(p, '.ex-place-at:has-text("Exercise ' + last + ' of ' + last + '")');
+    await p.locator('.mb-back').tap();
+    await seen(p, '.mb-sheet');
+    must(await p.locator('.mb-exrow').nth(+last - 1).evaluate((e) => { const r = e.getBoundingClientRect(), v = e.closest('.mb-scroll').getBoundingClientRect(); return r.top >= v.top && r.bottom <= v.bottom + 1; }), 'the list comes back with the exercise in view');
     // links: a worksheet's code opens the worksheet, a link to an exercise the exercise
     await p.goto(base + '/?code=' + CODES['ch7.5-objts']);
     await place('.mb-sheet-title:text-is("' + sheet('ch7.5-objts').title + '")', 'the code of a worksheet opens it');
