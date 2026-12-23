@@ -781,6 +781,10 @@ function ExercisesPanel({ groups, setGroups, trialSet, allow, lex, onTest, onFix
 // long as the app is open, so it survives Test and Minimise. A draft with
 // changes saved nowhere else is put aside when something replaces it.
 const FE_DRAFT = 'lc2-fe-state', FE_SAVED = 'lc2-fe-saved', FE_ASIDE = 'lc2-fe-aside';
+// S137: what the draft in FE_DRAFT is tied to: { doc, editKey, hosted, user }. It is
+// read only while `doc` is the draft's own id, so a draft that replaces another
+// starts with no ties.
+const FE_LINK = 'lc2-fe-link';
 const FE_UNDO_MAX = 100;
 let feHistory = null;       // { past, future, doc } of the draft in FE_DRAFT
 const draftName = (state) => (state.title || '').trim() || 'Untitled worksheet';
@@ -796,7 +800,11 @@ function useDraft({ initialText, initialKey, fresh }) {
       return { now: { state, editKey: initialKey || null, doc: genId() }, past: [], future: [], opened: true, aside };
     }
     const h = feHistory || { past: [], future: [] };
-    return { now: { state: kept || emptyState(), editKey: opened ? null : initialKey || null, doc: h.doc || genId() }, past: h.past, future: h.future, error: opened && opened.error };
+    // S137: the kept draft comes back with its id and the key it was saved under,
+    // after a reload too, so that a later save finds the worksheet it came from
+    const link = load(FE_LINK, null), doc = h.doc || (link && link.doc) || genId();
+    const linked = !opened && link && link.doc === doc ? link.editKey : null;
+    return { now: { state: kept || emptyState(), editKey: opened ? null : initialKey || linked || null, doc }, past: h.past, future: h.future, error: opened && opened.error };
   });
   const [h, setH] = useState(first);
   const [aside, setAsideRaw] = useState(() => first.aside || load(FE_ASIDE, null));
@@ -842,13 +850,27 @@ function useDraft({ initialText, initialKey, fresh }) {
     save(FE_SAVED, null);
     setNotice(null);
   }
-  return { state: h.now.state, editKey: h.now.editKey, setState, setEditKey, undo, redo, canUndo: h.past.length > 0, canRedo: h.future.length > 0, replace, aside, backToAside, notice, setNotice, markSaved };
+  return { state: h.now.state, editKey: h.now.editKey, doc: h.now.doc, setState, setEditKey, undo, redo, canUndo: h.past.length > 0, canRedo: h.future.length > 0, replace, aside, backToAside, notice, setNotice, markSaved };
 }
 
 /* ---- FileEditor (main) ---------------------------------------------------- */
-function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimize, initialText, initialKey, fresh, asPage, hosted, onLeaveHosted, onHostedSaved, onOpenHosted, hostedToken, canShare, shareBusy, onShare }) {
+function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimize, initialText, initialKey, fresh, asPage, hosted, onLeaveHosted, onHostedSaved, onOpenHosted, onRestoreHosted, hostedUser, hostedToken, canShare, shareBusy, onShare }) {
   const draft = useDraft({ initialText, initialKey, fresh });
   const { state, setState, editKey, setEditKey, undo, redo } = draft;
+  // S137: a draft that is a hosted worksheet stays one. The app holds `hosted`
+  // only while the page is open and drops it when the editor closes, so the tie
+  // is kept beside the draft and handed back when the same draft, for the same
+  // account, is opened again. Without it the editor offered Host & get code on a
+  // worksheet a class already had, and made a second version of it.
+  useEffect(() => {
+    const was = load(FE_LINK, null);
+    if (!hosted && onRestoreHosted && was && was.hosted && was.doc === draft.doc && was.user && was.user === hostedUser) onRestoreHosted(was.hosted);
+  }, []);
+  useEffect(() => {
+    const was = load(FE_LINK, null), same = was && was.doc === draft.doc;
+    const tie = hosted ? { hosted, user: hostedUser || null } : same ? { hosted: was.hosted || null, user: was.user || null } : { hosted: null, user: null };
+    save(FE_LINK, { doc: draft.doc, editKey: editKey || null, ...tie });
+  }, [draft.doc, editKey, hosted, hostedUser]);
   const [savedFlash, setSavedFlash] = useState(false);
   // S108 (§13 P7): New, Import and the .json download in one File menu
   const [fileOpen, setFileOpen] = useState(false);
@@ -995,6 +1017,15 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       const text = generateJSON(state);
       const obj = JSON.parse(text);
       const vr = await fetch('/api/collections/versions/records/' + H.versionId, { headers: { Authorization: hostedToken } });
+      if (vr.status === 404) {
+        // S137: the version is gone (deleted, or another account's): the draft is a draft again
+        save(FE_LINK, { doc: draft.doc, editKey: null, hosted: null, user: null });
+        setEditKey(null);
+        if (onLeaveHosted) onLeaveHosted();
+        setSrvMsg({ kind: 'err', msg: 'Not saved: this version is no longer on the server. The worksheet is kept here as a draft, and Host & get code makes a new version of it.' });
+        setSrvBusy(false);
+        return;
+      }
       if (!vr.ok) throw new Error('could not load the version (' + vr.status + ')');
       const v = await vr.json();
       const bundle = (v.bundle && v.bundle.compose_bundle) ? v.bundle : { compose_bundle: 1, title: v.title, chapters: [], worksheets: [] };

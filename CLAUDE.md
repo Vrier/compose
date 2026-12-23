@@ -299,6 +299,9 @@ and types. It is null when it finds nothing, and the caller has a general messag
   `test/feedback.mjs` (in `npm test`) requires the two to agree on every library
   answer with a symbol taken out or put in. `node test/feedback.mjs --show` prints
   what is said for each kind of mistake.
+- `unmatched(set, term, targets, allow)` (S137) is the line for a finished
+  derivation that means none of the targets: it names raising or a shift only where
+  the worksheet allows it, and a pronoun or trace left free.
 - Not covered: wrong answers in SL (the aps worksheets), and entries the student
   writes, which have messages of their own (`entryRefusal`).
 
@@ -567,7 +570,12 @@ editor's model; `editor.jsx` is its views.
   pieces, never an error. `test/authoring.mjs` compares `treeSpans` with
   `parseTree` and runs every edit on every library tree; keep the two in step.
 - `useDraft` holds the draft, its undo steps and the one draft put aside
-  (`lc2-fe-state`, `lc2-fe-saved`, `lc2-fe-aside`). Anything that replaces the
+  (`lc2-fe-state`, `lc2-fe-saved`, `lc2-fe-aside`). What the draft is tied to is
+  kept beside it in `lc2-fe-link` (S137: its id, the key it is saved under, the
+  hosted version and the account), and `FileEditor` hands the hosted version back
+  to the app when the same draft is opened again. A new way of opening a hosted
+  worksheet needs nothing more; a new way of replacing the draft has to give it a
+  new id, as `replace` does. Anything that replaces the
   draft goes through `replace`, or through `openInEditor` in `app.jsx`, which
   gives the editor a new key.
 - Test (`launchCustom` in `app.jsx`) opens the whole worksheet as a custom set

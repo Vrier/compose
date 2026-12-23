@@ -1431,7 +1431,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       setSingleFb({ ok: true });
       onComplete && onComplete();
     } else {
-      setSingleFb({ ok: false, msg: 'That is a complete derivation, but the result doesn\'t match the intended meaning. Check which element you applied the type shift to.' });
+      // S137: what the worksheet allows that gives another meaning, or the variable left free
+      setSingleFb({ ok: false, msg: window.ComposeFeedback.unmatched(set, rootMeaning.term, problem.targets, allow) });
     }
   }, [allDone, answerGiven]);
 

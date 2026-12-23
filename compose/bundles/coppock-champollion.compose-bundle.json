@@ -4718,7 +4718,7 @@
               {
                 "id": "g1p0",
                 "sentence": "Frodo rides and sings.",
-                "tree": "[.S [.DP Frodo ] [.VP [.ConjP [.Conj andVP ] [.VP rides ] ] [.VP sings ] ] ]",
+                "tree": "[.S [.DP Frodo ] [.VP [.VP rides ] [.ConjP [.Conj andVP ] [.VP sings ] ] ] ]",
                 "targets": [
                   "ride(f) ∧ sing(f)"
                 ]
@@ -4726,7 +4726,7 @@
               {
                 "id": "g1p1",
                 "sentence": "Gandalf sings or rests.",
-                "tree": "[.S [.DP Gandalf ] [.VP [.ConjP [.Conj orVP ] [.VP sings ] ] [.VP rests ] ] ]",
+                "tree": "[.S [.DP Gandalf ] [.VP [.VP sings ] [.ConjP [.Conj orVP ] [.VP rests ] ] ] ]",
                 "targets": [
                   "sing(g) ∨ rest(g)"
                 ]
@@ -4734,7 +4734,7 @@
               {
                 "id": "g1p2",
                 "sentence": "Sam rides and guards the ring.",
-                "tree": "[.S [.DP Sam ] [.VP [.ConjP [.Conj andVP ] [.VP rides ] ] [.VP [.V guards ] [.DP [.D the ] [.NP ring ] ] ] ] ]",
+                "tree": "[.S [.DP Sam ] [.VP [.VP rides ] [.ConjP [.Conj andVP ] [.VP [.V guards ] [.DP [.D the ] [.NP ring ] ] ] ] ] ]",
                 "targets": [
                   "ride(s) ∧ guard(s,ιz[ring(z)])"
                 ]
@@ -4749,7 +4749,7 @@
               {
                 "id": "g2p0",
                 "sentence": "Frodo carries and guards the ring.",
-                "tree": "[.S [.DP Frodo ] [.VP [.V [.ConjP [.Conj andV ] [.V carries ] ] [.V guards ] ] [.DP [.D the ] [.NP ring ] ] ] ]",
+                "tree": "[.S [.DP Frodo ] [.VP [.V [.V carries ] [.ConjP [.Conj andV ] [.V guards ] ] ] [.DP [.D the ] [.NP ring ] ] ] ]",
                 "targets": [
                   "carry(f,ιz[ring(z)]) ∧ guard(f,ιz[ring(z)])"
                 ]
@@ -4757,7 +4757,7 @@
               {
                 "id": "g2p1",
                 "sentence": "Sam finds and reads the map.",
-                "tree": "[.S [.DP Sam ] [.VP [.V [.ConjP [.Conj andV ] [.V finds ] ] [.V reads ] ] [.DP [.D the ] [.NP map ] ] ] ]",
+                "tree": "[.S [.DP Sam ] [.VP [.V [.V finds ] [.ConjP [.Conj andV ] [.V reads ] ] ] [.DP [.D the ] [.NP map ] ] ] ]",
                 "targets": [
                   "find(s,ιz[map(z)]) ∧ read(s,ιz[map(z)])"
                 ]
@@ -4780,7 +4780,7 @@
               {
                 "id": "g3p1",
                 "sentence": "Frodo rides and sings. (Ex 6 — schema reduces to andVP)",
-                "tree": "[.S [.DP Frodo ] [.VP [.ConjP [.Conj genAnd ] [.VP rides ] ] [.VP sings ] ] ]",
+                "tree": "[.S [.DP Frodo ] [.VP [.VP rides ] [.ConjP [.Conj genAnd ] [.VP sings ] ] ] ]",
                 "targets": [
                   "ride(f) ∧ sing(f)"
                 ]

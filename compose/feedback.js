@@ -301,5 +301,29 @@
     try { return { type: F.inferType(a, env, opts) }; } catch (e) { return { clash: true }; }
   }
 
-  window.ComposeFeedback = { unreadable, tidy, diagnose, typeOf, GENERAL };
+  // S137: a derivation that is finished and means something none of the targets
+  // does. The line said to check a type shift whatever the worksheet had; it now
+  // names what the worksheet allows that gives another meaning, and a pronoun or
+  // trace left free, which is the usual reason where a binder had to be raised.
+  // `targets` are the exercise's own strings.
+  function unmatched(set, term, targets, allow) {
+    const lead = 'That is a complete derivation, but the result doesn\u2019t match the intended meaning. ';
+    const a = allow || {}, shifts = Object.keys(a.shift || {}).some((k) => a.shift[k]);
+    let free = null;
+    try {
+      const wanted = new Set();
+      for (const str of targets || []) { const t = F.readTarget(set, str).term; if (t) E.freeVars(t).forEach((v) => wanted.add(v)); }
+      E.freeVars(term).forEach((v) => { if (!free && /^x\d+$/.test(v) && !wanted.has(v)) free = v; });
+    } catch (e) { free = null; }
+    if (free) {
+      const name = free.replace(/\d/g, (d) => '\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089'[d]);
+      return lead + '\u201c' + name + '\u201d is free in it: nothing binds it.' + (a.qr ? ' A phrase raised above it would.' : '');
+    }
+    if (a.qr && shifts) return lead + 'Another derivation gives it: look at which phrase is raised and where it lands, and at which node is shifted.';
+    if (a.qr) return lead + 'Another derivation gives it: look at which phrase is raised, and where it lands.';
+    if (shifts) return lead + 'Check which element you applied the type shift to.';
+    return lead + 'One of the steps below the root can be done another way.';
+  }
+
+  window.ComposeFeedback = { unreadable, tidy, diagnose, typeOf, unmatched, GENERAL };
 })();

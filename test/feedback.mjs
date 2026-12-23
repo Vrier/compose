@@ -166,5 +166,21 @@ ok(F.isLC(lc) && B.unreadable(lc, 'Lx.laugh(x') === 'A “(” is never closed.'
 const aps = F.parseFile(fs.readFileSync(path.join(EX, fs.readdirSync(EX).find((x) => /^aps/.test(x))), 'utf8'), 'aps');
 ok(B.unreadable(aps, '[∃x: Cat(x)](Run(x)') === 'A “(” is never closed.' && /^SL has no “→”/.test(B.unreadable(aps, 'A → B')) && B.unreadable(aps, '[∃x: Cat(x)](Run(x))') === null, 'an SL worksheet', B.unreadable(aps, 'A → B'));
 
+/* ---- D. a finished derivation that means something else (S137) -------------- */
+{
+  const sheetOf = (key) => { const r = F.parseFile(fs.readFileSync(path.join(EX, key + '.compose.json'), 'utf8'), key); return r.set || r; };
+  const said = (key, gi, pi) => { const set = sheetOf(key), pr = set.groups[gi].problems[pi], root = F.parseTree(pr.tree), m = F.solveTree(root, set)[root.id]; return m ? B.unmatched(set, m.term, pr.targets, window.LCData.defaultAllowed(set)) : null; };
+  const pron = said('ch7.6-pron', 1, 0), dere = said('ch13.5-dere', 1, 0);
+  ok(pron && /\u201cx\u2081\u201d is free in it/.test(pron) && /raised above it/.test(pron) && !/type shift/.test(pron), 'a pronoun left free is named, where no shift is allowed', pron);
+  ok(dere && /which phrase is raised/.test(dere) && !/type shift/.test(dere), 'raising is named where the worksheet has no shifts', dere);
+  const t0 = t('run(f)');
+  ok(/type shift/.test(B.unmatched(null, t0, [], { shift: { lift: true } })) && !/raised/.test(B.unmatched(null, t0, [], { shift: { lift: true } })), 'a shift is named where only shifts are allowed');
+  ok(/raised and where it lands, and at which node is shifted/.test(B.unmatched(null, t0, [], { qr: true, shift: { raiseO: true } })), 'both, where both are allowed');
+  ok(/another way/.test(B.unmatched(null, t0, [], {})) && !/shift|raised/.test(B.unmatched(null, t0, [], {})), 'neither, where neither is');
+  // a pronoun the target leaves free is no fault (ch8.1, Galadriel admires her hair)
+  const g = sheetOf('ch8.1-defn'), gp = g.groups[3].problems[0], gr = F.parseTree(gp.tree), gm = F.solveTree(gr, g)[gr.id];
+  ok(gm && !/is free in it/.test(B.unmatched(g, gm.term, gp.targets, { qr: true })), 'a variable the target has free is not named');
+}
+
 if (fails.length) { console.error('✗ feedback suite: ' + fails.length + ' of ' + n + ' checks failed\n    - ' + fails.slice(0, 25).join('\n    - ')); process.exit(1); }
 console.log('✓ feedback suite OK — ' + n + ' checks (' + steps + ' library steps; ' + broken + ' unreadable answers, ' + own + ' with a reason of their own; ' + wrong + ' wrong ones, ' + named + ' with the mistake named)');

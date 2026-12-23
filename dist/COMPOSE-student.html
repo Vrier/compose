@@ -2218,9 +2218,6 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .app.is-mobile .fbk-text, .app.is-mobile .fbk-email { font-size: 16px; }
 .app.is-mobile .fbk-kind { min-height: 44px; font-size: 14px; }
 .app.is-mobile .fbk-attach { min-height: 44px; margin-top: 6px; font-size: 14px; }
-.ul-foot { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; padding-top: 11px; border-top: var(--bw) solid var(--line-soft); }
-.ul-foot-glyph { font-size: 11px; color: var(--faint); flex: none; }
-.ul-foot span:last-child { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
 
 /* sidebar: unlock affordance + class rows */
 .sb-unlock-wrap { padding: 8px 14px 2px; }
@@ -9228,7 +9225,31 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     try { return { type: F.inferType(a, env, opts) }; } catch (e) { return { clash: true }; }
   }
 
-  window.ComposeFeedback = { unreadable, tidy, diagnose, typeOf, GENERAL };
+  // S137: a derivation that is finished and means something none of the targets
+  // does. The line said to check a type shift whatever the worksheet had; it now
+  // names what the worksheet allows that gives another meaning, and a pronoun or
+  // trace left free, which is the usual reason where a binder had to be raised.
+  // `targets` are the exercise's own strings.
+  function unmatched(set, term, targets, allow) {
+    const lead = 'That is a complete derivation, but the result doesn\u2019t match the intended meaning. ';
+    const a = allow || {}, shifts = Object.keys(a.shift || {}).some((k) => a.shift[k]);
+    let free = null;
+    try {
+      const wanted = new Set();
+      for (const str of targets || []) { const t = F.readTarget(set, str).term; if (t) E.freeVars(t).forEach((v) => wanted.add(v)); }
+      E.freeVars(term).forEach((v) => { if (!free && /^x\d+$/.test(v) && !wanted.has(v)) free = v; });
+    } catch (e) { free = null; }
+    if (free) {
+      const name = free.replace(/\d/g, (d) => '\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089'[d]);
+      return lead + '\u201c' + name + '\u201d is free in it: nothing binds it.' + (a.qr ? ' A phrase raised above it would.' : '');
+    }
+    if (a.qr && shifts) return lead + 'Another derivation gives it: look at which phrase is raised and where it lands, and at which node is shifted.';
+    if (a.qr) return lead + 'Another derivation gives it: look at which phrase is raised, and where it lands.';
+    if (shifts) return lead + 'Check which element you applied the type shift to.';
+    return lead + 'One of the steps below the root can be done another way.';
+  }
+
+  window.ComposeFeedback = { unreadable, tidy, diagnose, typeOf, unmatched, GENERAL };
 })();
 
 </script>
@@ -13570,7 +13591,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       setSingleFb({ ok: true });
       onComplete && onComplete();
     } else {
-      setSingleFb({ ok: false, msg: "That is a complete derivation, but the result doesn't match the intended meaning. Check which element you applied the type shift to." });
+      setSingleFb({ ok: false, msg: window.ComposeFeedback.unmatched(set, rootMeaning.term, problem.targets, allow) });
     }
   }, [allDone, answerGiven]);
   useEffect(() => {
@@ -15714,6 +15735,7 @@ function ExercisesPanel({ groups, setGroups, trialSet, allow, lex, onTest, onFix
   ))), /* @__PURE__ */ React.createElement("button", { className: "fe-add-tree-btn", onClick: () => addTree(i) }, "+ Add derivation")))));
 }
 const FE_DRAFT = "lc2-fe-state", FE_SAVED = "lc2-fe-saved", FE_ASIDE = "lc2-fe-aside";
+const FE_LINK = "lc2-fe-link";
 const FE_UNDO_MAX = 100;
 let feHistory = null;
 const draftName = (state) => (state.title || "").trim() || "Untitled worksheet";
@@ -15728,7 +15750,9 @@ function useDraft({ initialText, initialKey, fresh }) {
       return { now: { state, editKey: initialKey || null, doc: genId() }, past: [], future: [], opened: true, aside: aside2 };
     }
     const h2 = feHistory || { past: [], future: [] };
-    return { now: { state: kept || emptyState(), editKey: opened ? null : initialKey || null, doc: h2.doc || genId() }, past: h2.past, future: h2.future, error: opened && opened.error };
+    const link = load(FE_LINK, null), doc = h2.doc || link && link.doc || genId();
+    const linked = !opened && link && link.doc === doc ? link.editKey : null;
+    return { now: { state: kept || emptyState(), editKey: opened ? null : initialKey || linked || null, doc }, past: h2.past, future: h2.future, error: opened && opened.error };
   });
   const [h, setH] = useState(first);
   const [aside, setAsideRaw] = useState(() => first.aside || load(FE_ASIDE, null));
@@ -15778,11 +15802,20 @@ function useDraft({ initialText, initialKey, fresh }) {
     save(FE_SAVED, null);
     setNotice(null);
   }
-  return { state: h.now.state, editKey: h.now.editKey, setState, setEditKey, undo, redo, canUndo: h.past.length > 0, canRedo: h.future.length > 0, replace, aside, backToAside, notice, setNotice, markSaved };
+  return { state: h.now.state, editKey: h.now.editKey, doc: h.now.doc, setState, setEditKey, undo, redo, canUndo: h.past.length > 0, canRedo: h.future.length > 0, replace, aside, backToAside, notice, setNotice, markSaved };
 }
-function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimize, initialText, initialKey, fresh, asPage, hosted, onLeaveHosted, onHostedSaved, onOpenHosted, hostedToken, canShare, shareBusy, onShare }) {
+function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimize, initialText, initialKey, fresh, asPage, hosted, onLeaveHosted, onHostedSaved, onOpenHosted, onRestoreHosted, hostedUser, hostedToken, canShare, shareBusy, onShare }) {
   const draft = useDraft({ initialText, initialKey, fresh });
   const { state, setState, editKey, setEditKey, undo, redo } = draft;
+  useEffect(() => {
+    const was = load(FE_LINK, null);
+    if (!hosted && onRestoreHosted && was && was.hosted && was.doc === draft.doc && was.user && was.user === hostedUser) onRestoreHosted(was.hosted);
+  }, []);
+  useEffect(() => {
+    const was = load(FE_LINK, null), same = was && was.doc === draft.doc;
+    const tie = hosted ? { hosted, user: hostedUser || null } : same ? { hosted: was.hosted || null, user: was.user || null } : { hosted: null, user: null };
+    save(FE_LINK, { doc: draft.doc, editKey: editKey || null, ...tie });
+  }, [draft.doc, editKey, hosted, hostedUser]);
   const [savedFlash, setSavedFlash] = useState(false);
   const [fileOpen, setFileOpen] = useState(false);
   const fileRef = React.useRef(null);
@@ -15948,6 +15981,14 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       const text = generateJSON(state);
       const obj = JSON.parse(text);
       const vr = await fetch("/api/collections/versions/records/" + H.versionId, { headers: { Authorization: hostedToken } });
+      if (vr.status === 404) {
+        save(FE_LINK, { doc: draft.doc, editKey: null, hosted: null, user: null });
+        setEditKey(null);
+        if (onLeaveHosted) onLeaveHosted();
+        setSrvMsg({ kind: "err", msg: "Not saved: this version is no longer on the server. The worksheet is kept here as a draft, and Host & get code makes a new version of it." });
+        setSrvBusy(false);
+        return;
+      }
       if (!vr.ok) throw new Error("could not load the version (" + vr.status + ")");
       const v = await vr.json();
       const bundle = v.bundle && v.bundle.compose_bundle ? v.bundle : { compose_bundle: 1, title: v.title, chapters: [], worksheets: [] };
@@ -18424,7 +18465,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
       mark: "\uFF0B",
       cls: "accent",
       title: "Practice account",
-      body: "Opens the classes your instructor gives you a code for. Unlocks and progress are kept and follow you to any device you sign in on."
+      body: "Opens the classes your instructor gives you a code for. Your classes and progress are kept and follow you to any device you sign in on."
     },
     {
       mark: "\u2317",
@@ -18439,7 +18480,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
   } }, "Log in"), /* @__PURE__ */ React.createElement("button", { type: "button", role: "tab", "aria-selected": mode === "register", className: "si-tab" + (mode === "register" ? " on" : ""), onClick: () => {
     setMode("register");
     setErr(null);
-  } }, "Register")), classCode && /* @__PURE__ */ React.createElement("div", { className: "si-class", role: "status" }, "Your class code ", /* @__PURE__ */ React.createElement("b", { className: "mono" }, classCode), " is kept. The class opens once ", mode === "register" ? "your account is made" : "you are logged in", "."), /* @__PURE__ */ React.createElement("form", { onSubmit: submit }, /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Email", /* @__PURE__ */ React.createElement("input", { className: "si-input", type: "email", autoComplete: "username", value: email, onChange: (e) => setEmail(e.target.value), placeholder: "you@university.edu", required: true, autoFocus: true })), /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Password", mode === "register" ? /* @__PURE__ */ React.createElement("span", { className: "si-hint-inline" }, " \u2014 at least 10 characters") : null, /* @__PURE__ */ React.createElement("input", { className: "si-input", type: "password", autoComplete: mode === "register" ? "new-password" : "current-password", value: pw, onChange: (e) => setPw(e.target.value), placeholder: "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022", required: true, minLength: mode === "register" ? 10 : void 0 })), mode === "register" && !showCode && !classCode && /* @__PURE__ */ React.createElement("button", { type: "button", className: "si-code-link", onClick: () => setShowCode(true) }, "I have an invite code"), mode === "register" && showCode && /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Instructor invite code ", /* @__PURE__ */ React.createElement("span", { className: "si-hint-inline" }, "\u2014 optional"), /* @__PURE__ */ React.createElement("input", { className: "si-input si-code-input mono", value: code, onChange: (e) => setCode(e.target.value), placeholder: "leave blank for a practice account" }), /* @__PURE__ */ React.createElement("span", { className: "si-hint" }, "With a code you get authoring, hosting, sharing and the instructor tools. Without one you get an account that keeps your unlocks and progress.")), err && /* @__PURE__ */ React.createElement("div", { className: "si-err", role: "alert" }, err), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary si-submit", disabled: busy }, busy ? "\u2026" : mode === "login" ? "Log in" : wantInvite ? "Create instructor account" : "Create practice account")), mode === "register" && /* @__PURE__ */ React.createElement("div", { className: "si-note" }, "The server sends no email at all \u2014 no verification, no reset \u2014 so remember your password; if you forget it, only the administrator can reset it.", " ", "The account keeps your email address, a hash of your password, which exercises you have solved and the classes you join, until you delete it. ", /* @__PURE__ */ React.createElement("a", { href: "/about/#accounts", target: "_blank", rel: "noopener" }, "What is stored"), ".", classCode ? null : /* @__PURE__ */ React.createElement(React.Fragment, null, " Invite codes come from ", /* @__PURE__ */ React.createElement("a", { href: "mailto:tmurrays@tcd.ie" }, "tmurrays@tcd.ie"), "."))), /* @__PURE__ */ React.createElement("div", { className: "si-tiers" }, /* @__PURE__ */ React.createElement("div", { className: "si-tiers-kicker" }, "What an account changes"), tierRows.map((t) => /* @__PURE__ */ React.createElement("div", { className: "si-tier", key: t.title }, /* @__PURE__ */ React.createElement("span", { className: "si-tier-mark " + t.cls, "aria-hidden": "true" }, t.mark), /* @__PURE__ */ React.createElement("div", { className: "si-tier-main" }, /* @__PURE__ */ React.createElement("div", { className: "si-tier-title" }, t.title), /* @__PURE__ */ React.createElement("div", { className: "si-tier-body" }, t.body)))))));
+  } }, "Register")), classCode && /* @__PURE__ */ React.createElement("div", { className: "si-class", role: "status" }, "Your class code ", /* @__PURE__ */ React.createElement("b", { className: "mono" }, classCode), " is kept. The class opens once ", mode === "register" ? "your account is made" : "you are logged in", "."), /* @__PURE__ */ React.createElement("form", { onSubmit: submit }, /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Email", /* @__PURE__ */ React.createElement("input", { className: "si-input", type: "email", autoComplete: "username", value: email, onChange: (e) => setEmail(e.target.value), placeholder: "you@university.edu", required: true, autoFocus: true })), /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Password", mode === "register" ? /* @__PURE__ */ React.createElement("span", { className: "si-hint-inline" }, " \u2014 at least 10 characters") : null, /* @__PURE__ */ React.createElement("input", { className: "si-input", type: "password", autoComplete: mode === "register" ? "new-password" : "current-password", value: pw, onChange: (e) => setPw(e.target.value), placeholder: "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022", required: true, minLength: mode === "register" ? 10 : void 0 })), mode === "register" && !showCode && !classCode && /* @__PURE__ */ React.createElement("button", { type: "button", className: "si-code-link", onClick: () => setShowCode(true) }, "I have an invite code"), mode === "register" && showCode && /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Instructor invite code ", /* @__PURE__ */ React.createElement("span", { className: "si-hint-inline" }, "\u2014 optional"), /* @__PURE__ */ React.createElement("input", { className: "si-input si-code-input mono", value: code, onChange: (e) => setCode(e.target.value), placeholder: "leave blank for a practice account" }), /* @__PURE__ */ React.createElement("span", { className: "si-hint" }, "With a code you get authoring, hosting, sharing and the instructor tools. Without one you get an account that keeps your classes and progress.")), err && /* @__PURE__ */ React.createElement("div", { className: "si-err", role: "alert" }, err), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary si-submit", disabled: busy }, busy ? "\u2026" : mode === "login" ? "Log in" : wantInvite ? "Create instructor account" : "Create practice account")), mode === "register" && /* @__PURE__ */ React.createElement("div", { className: "si-note" }, "The server sends no email at all \u2014 no verification, no reset \u2014 so remember your password; if you forget it, only the administrator can reset it.", " ", "The account keeps your email address, a hash of your password, which exercises you have solved and the classes you join, until you delete it. ", /* @__PURE__ */ React.createElement("a", { href: "/about/#accounts", target: "_blank", rel: "noopener" }, "What is stored"), ".", classCode ? null : /* @__PURE__ */ React.createElement(React.Fragment, null, " Invite codes come from ", /* @__PURE__ */ React.createElement("a", { href: "mailto:tmurrays@tcd.ie" }, "tmurrays@tcd.ie"), "."))), /* @__PURE__ */ React.createElement("div", { className: "si-tiers" }, /* @__PURE__ */ React.createElement("div", { className: "si-tiers-kicker" }, "What an account changes"), tierRows.map((t) => /* @__PURE__ */ React.createElement("div", { className: "si-tier", key: t.title }, /* @__PURE__ */ React.createElement("span", { className: "si-tier-mark " + t.cls, "aria-hidden": "true" }, t.mark), /* @__PURE__ */ React.createElement("div", { className: "si-tier-main" }, /* @__PURE__ */ React.createElement("div", { className: "si-tier-title" }, t.title), /* @__PURE__ */ React.createElement("div", { className: "si-tier-body" }, t.body)))))));
 }
 function VersionShareModal({ v, onClose, token, onCode }) {
   const url = window.location.origin + "/v/" + v.slug;
@@ -18911,7 +18952,7 @@ function UnlockDialog({ token, initialCode, initialError, auto, onClose, onSigni
       autoComplete: "off",
       spellCheck: "false"
     }
-  ), result && /* @__PURE__ */ React.createElement("div", { className: "ul-msg " + result.kind, role: result.kind === "err" ? "alert" : "status" }, result.msg), needSignin && !result && /* @__PURE__ */ React.createElement("div", { className: "ul-msg", role: "alert" }, "This is no library code. If your instructor gave it to you for a class, create an account or log in, and the class opens. Otherwise check the spelling."), result && result.kind === "ok" ? /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary ul-submit", onClick: onClose }, "Done") : needSignin ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary ul-submit", onClick: () => onSignin("register", code.trim().toUpperCase()) }, "Create an account"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost ul-submit ul-login", onClick: () => onSignin("login", code.trim().toUpperCase()) }, "Log in")) : /* @__PURE__ */ React.createElement("button", { type: "submit", className: "btn btn-primary ul-submit", disabled: busy || !code.trim() }, busy ? "\u2026" : "Unlock"), /* @__PURE__ */ React.createElement("div", { className: "ul-foot" }, /* @__PURE__ */ React.createElement("span", { className: "ul-foot-glyph", "aria-hidden": "true" }, "\u2317"), /* @__PURE__ */ React.createElement("span", null, token ? "Unlocks are kept on your account and follow you to any device you sign in on." : "Library unlocks are kept in this browser; sign in and they follow you to any device.")))));
+  ), result && /* @__PURE__ */ React.createElement("div", { className: "ul-msg " + result.kind, role: result.kind === "err" ? "alert" : "status" }, result.msg), needSignin && !result && /* @__PURE__ */ React.createElement("div", { className: "ul-msg", role: "alert" }, "This is no library code. If your instructor gave it to you for a class, create an account or log in, and the class opens. Otherwise check the spelling."), result && result.kind === "ok" ? /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary ul-submit", onClick: onClose }, "Done") : needSignin ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary ul-submit", onClick: () => onSignin("register", code.trim().toUpperCase()) }, "Create an account"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost ul-submit ul-login", onClick: () => onSignin("login", code.trim().toUpperCase()) }, "Log in")) : /* @__PURE__ */ React.createElement("button", { type: "submit", className: "btn btn-primary ul-submit", disabled: busy || !code.trim() }, busy ? "\u2026" : "Unlock"))));
 }
 let feedbackDraft = { kind: "problem", message: "", email: "", attach: true };
 function FeedbackDialog({ context, onClose }) {
@@ -20998,7 +21039,7 @@ function App() {
     return /* @__PURE__ */ React.createElement(React.Fragment, null, renderFootPop("help", "Help", HELP_PAGES.map((d) => footItem(d.path, d.glyph, d.title, () => openDoc(d.path), page === "doc" && docPath === d.path)).concat(canSendFeedback ? [footItem("feedback", ico("message-square"), "Send feedback", () => openFeedback())] : [])), showInstr && renderFootPop("instr", "For instructors", /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "foot-pop-kicker" }, "Author"), footItem("editor", ico("edit-3"), "Worksheet editor", () => openEditorSurface(), page === "editor"), footItem("scratch", ico("edit"), "Scratchpad", () => openScratchpad(), page === "scratch"), footItem("reading", ico("align-left"), "Reading editor", () => setModal("reading")), footItem("import", ico("upload"), "Import worksheet\u2026", () => {
       setLoadErr(null);
       if (fileInput.current) fileInput.current.click();
-    }), isFullBuild && tier === "instructor" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "foot-pop-kicker" }, "Classes"), footItem("assign", ico("users"), "Assign & share", () => setPage("assign"), page === "assign"), footItem("dash", ico("globe"), "My versions", () => setPage("dash"), page === "dash")), isFullBuild && GUIDE_PAGE && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "foot-pop-sep" }), footItem("guide", GUIDE_PAGE.glyph, GUIDE_PAGE.title, () => openDoc(GUIDE_PAGE.path), page === "doc" && docPath === GUIDE_PAGE.path)))), isFullBuild && renderFootPop("account", "Account", tier === "anon" ? /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "sb-empty-note" }, "Everything works without an account. An account keeps your unlocks and progress on every device, and an invite code makes it an instructor account."), /* @__PURE__ */ React.createElement("div", { className: "sb-account-btns" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary sb-signin-btn", onClick: () => {
+    }), isFullBuild && tier === "instructor" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "foot-pop-kicker" }, "Classes"), footItem("assign", ico("users"), "Assign & share", () => setPage("assign"), page === "assign"), footItem("dash", ico("globe"), "My versions", () => setPage("dash"), page === "dash")), isFullBuild && GUIDE_PAGE && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "foot-pop-sep" }), footItem("guide", GUIDE_PAGE.glyph, GUIDE_PAGE.title, () => openDoc(GUIDE_PAGE.path), page === "doc" && docPath === GUIDE_PAGE.path)))), isFullBuild && renderFootPop("account", "Account", tier === "anon" ? /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "sb-empty-note" }, "Everything works without an account. An account keeps your classes and progress on every device, and an invite code makes it an instructor account."), /* @__PURE__ */ React.createElement("div", { className: "sb-account-btns" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary sb-signin-btn", onClick: () => {
       setFootPop(null);
       setDrawer(null);
       setSigninMode("login");
@@ -21021,7 +21062,7 @@ function App() {
       anon,
       initial: anon ? "" : (name || email || "?").trim().charAt(0).toUpperCase() || "?",
       main: anon ? "Not signed in" : name || email || "Signed in",
-      sub: anon ? "Sign in to sync unlocks and progress" : (tier === "instructor" ? "Instructor" : "Student") + " \xB7 signed in"
+      sub: anon ? "Sign in to sync your progress" : (tier === "instructor" ? "Instructor" : "Student") + " \xB7 signed in"
     };
   }
   function renderAccountRow() {
@@ -21658,6 +21699,10 @@ function App() {
         onHostedSaved: (base) => setHosted((h) => h ? { ...h, base } : h),
         onOpenHosted: openHostedEditor,
         hostedToken: auth && auth.token,
+        onRestoreHosted: (h) => {
+          if (tier === "instructor" && auth) setHosted(h);
+        },
+        hostedUser: auth && auth.record ? auth.record.id : null,
         canShare: tier === "instructor" && !!auth,
         shareBusy,
         onShare: (w) => {
@@ -22427,7 +22472,7 @@ function App() {
   }
   function renderMbAccount() {
     if (tier === "anon") {
-      return /* @__PURE__ */ React.createElement("div", { className: "mb-page mb-account" }, /* @__PURE__ */ React.createElement("div", { className: "mb-account-note" }, "Everything works without an account. An account keeps your unlocks and progress on every device."), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary mb-signin-btn", onClick: () => {
+      return /* @__PURE__ */ React.createElement("div", { className: "mb-page mb-account" }, /* @__PURE__ */ React.createElement("div", { className: "mb-account-note" }, "Everything works without an account. An account keeps your classes and progress on every device."), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary mb-signin-btn", onClick: () => {
         setSigninMode("login");
         mbPush("signin");
       } }, "Sign in or create an account"));

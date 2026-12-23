@@ -192,7 +192,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
     { mark: '✓', cls: 'good', title: 'No account — everything works',
       body: 'Derive, use the rules and notes, enter library codes, work through any worksheet. Nothing is saved server-side; progress and unlocks stay in this browser.' },
     { mark: '＋', cls: 'accent', title: 'Practice account',
-      body: 'Opens the classes your instructor gives you a code for. Unlocks and progress are kept and follow you to any device you sign in on.' },
+      body: 'Opens the classes your instructor gives you a code for. Your classes and progress are kept and follow you to any device you sign in on.' },
     { mark: '⌗', cls: 'accent', title: 'Instructor account — needs an invite code',
       body: 'Author worksheets, host versions, share links, QR codes and exports, and use the instructor tools (auto-resolve composition rules, reveal targets, rule overrides).' },
   ];
@@ -228,7 +228,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
             {mode === 'register' && showCode && (
               <label className="si-label">Instructor invite code <span className="si-hint-inline">— optional</span>
                 <input className="si-input si-code-input mono" value={code} onChange={(e) => setCode(e.target.value)} placeholder="leave blank for a practice account" />
-                <span className="si-hint">With a code you get authoring, hosting, sharing and the instructor tools. Without one you get an account that keeps your unlocks and progress.</span>
+                <span className="si-hint">With a code you get authoring, hosting, sharing and the instructor tools. Without one you get an account that keeps your classes and progress.</span>
               </label>
             )}
             {err && <div className="si-err" role="alert">{err}</div>}
@@ -807,9 +807,6 @@ function UnlockDialog({ token, initialCode, initialError, auto, onClose, onSigni
               ? <><button type="button" className="btn btn-primary ul-submit" onClick={() => onSignin('register', code.trim().toUpperCase())}>Create an account</button>
                 <button type="button" className="btn-ghost ul-submit ul-login" onClick={() => onSignin('login', code.trim().toUpperCase())}>Log in</button></>
               : <button type="submit" className="btn btn-primary ul-submit" disabled={busy || !code.trim()}>{busy ? '…' : 'Unlock'}</button>}
-          <div className="ul-foot"><span className="ul-foot-glyph" aria-hidden="true">⌗</span><span>{token
-            ? 'Unlocks are kept on your account and follow you to any device you sign in on.'
-            : 'Library unlocks are kept in this browser; sign in and they follow you to any device.'}</span></div>
         </form>
       </div>
     </div>
@@ -2880,7 +2877,7 @@ function App() {
         ))}
         {isFullBuild && renderFootPop('account', 'Account', tier === 'anon' ? (
           <div>
-            <div className="sb-empty-note">Everything works without an account. An account keeps your unlocks and progress on every device, and an invite code makes it an instructor account.</div>
+            <div className="sb-empty-note">Everything works without an account. An account keeps your classes and progress on every device, and an invite code makes it an instructor account.</div>
             <div className="sb-account-btns">
               <button type="button" className="btn btn-primary sb-signin-btn" onClick={() => { setFootPop(null); setDrawer(null); setSigninMode('login'); setPage('signin'); }}>Sign in</button>
               <button type="button" className="btn-ghost sb-signin-btn" onClick={() => { setFootPop(null); setDrawer(null); setSigninMode('register'); setPage('signin'); }}>Create an account</button>
@@ -2910,7 +2907,7 @@ function App() {
       anon,
       initial: anon ? '' : ((name || email || '?').trim().charAt(0).toUpperCase() || '?'),
       main: anon ? 'Not signed in' : (name || email || 'Signed in'),
-      sub: anon ? 'Sign in to sync unlocks and progress' : (tier === 'instructor' ? 'Instructor' : 'Student') + ' · signed in',
+      sub: anon ? 'Sign in to sync your progress' : (tier === 'instructor' ? 'Instructor' : 'Student') + ' · signed in',
     };
   }
   function renderAccountRow() {
@@ -3644,6 +3641,7 @@ function App() {
     return (
       <ExerciseEditor key={editorSeq} asPage={asPage} onClose={() => { closeEditorSurface(); setEditorInit(null); setEditorMin(null); setHosted(null); }}
         hosted={hosted} onLeaveHosted={() => setHosted(null)} onHostedSaved={(base) => setHosted((h) => (h ? { ...h, base } : h))} onOpenHosted={openHostedEditor} hostedToken={auth && auth.token}
+        onRestoreHosted={(h) => { if (tier === 'instructor' && auth) setHosted(h); }} hostedUser={auth && auth.record ? auth.record.id : null}
         canShare={tier === 'instructor' && !!auth} shareBusy={shareBusy}
         onShare={(w) => { if (hosted && hosted.versionId) { shareVersionById(hosted.versionId); return null; } return hostAndShare(w); }}
         initialText={editorInit && editorInit.text} initialKey={editorInit && editorInit.key} fresh={!!(editorInit && editorInit.fresh)}
@@ -4445,7 +4443,7 @@ function App() {
     if (tier === 'anon') {
       return (
         <div className="mb-page mb-account">
-          <div className="mb-account-note">Everything works without an account. An account keeps your unlocks and progress on every device.</div>
+          <div className="mb-account-note">Everything works without an account. An account keeps your classes and progress on every device.</div>
           <button type="button" className="btn btn-primary mb-signin-btn" onClick={() => { setSigninMode('login'); mbPush('signin'); }}>Sign in or create an account</button>
         </div>
       );

@@ -192,13 +192,13 @@ ch10-coord | g0p0 | F | \end{forest}
 ch10-coord | g0p0 | F | 
 ch10-coord | g0p1 | \mathit{rest}(f) \lor \mathit{sing}(g)
 ch10-coord | g0p2 | \mathit{guard}(a, \iota x.\mathit{ring}(x)) \land \mathit{read}(s, \iota x.\mathit{map}(x))
-ch10-coord | g1p0 | \mathit{sing}(f) \land \mathit{ride}(f)
-ch10-coord | g1p1 | \mathit{rest}(g) \lor \mathit{sing}(g)
-ch10-coord | g1p2 | \mathit{guard}(s, \iota x.\mathit{ring}(x)) \land \mathit{ride}(s)
-ch10-coord | g2p0 | \mathit{guard}(f, \iota x.\mathit{ring}(x)) \land \mathit{carry}(f, \iota x.\mathit{ring}(x))
-ch10-coord | g2p1 | \mathit{read}(s, \iota x.\mathit{map}(x)) \land \mathit{find}(s, \iota x.\mathit{map}(x))
+ch10-coord | g1p0 | \mathit{ride}(f) \land \mathit{sing}(f)
+ch10-coord | g1p1 | \mathit{sing}(g) \lor \mathit{rest}(g)
+ch10-coord | g1p2 | \mathit{ride}(s) \land \mathit{guard}(s, \iota x.\mathit{ring}(x))
+ch10-coord | g2p0 | \mathit{carry}(f, \iota x.\mathit{ring}(x)) \land \mathit{guard}(f, \iota x.\mathit{ring}(x))
+ch10-coord | g2p1 | \mathit{find}(s, \iota x.\mathit{map}(x)) \land \mathit{read}(s, \iota x.\mathit{map}(x))
 ch10-coord | g3p0 | UNSOLVED
-ch10-coord | g3p1 | \mathit{sing}(f) \land \mathit{ride}(f)
+ch10-coord | g3p1 | \mathit{ride}(f) \land \mathit{sing}(f)
 ch10-cumulative | g0p0 | {\ast}\mathit{carry}(\iota x.{\ast}(\lambda x.\mathit{hobbit}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{hobbit}(x))(y) \rightarrow y \leq x))(\iota x.{\ast}(\lambda x.\mathit{ring}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{ring}(x))(y) \rightarrow y \leq x))
 ch10-cumulative | g0p0 | F | % ============================================================
 ch10-cumulative | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com

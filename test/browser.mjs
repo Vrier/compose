@@ -627,6 +627,17 @@ const JOURNEYS = [
     await seen(p, '.fe-srv-ok');
     const now = await p.evaluate(async (v) => (await (await fetch('/api/collections/versions/records/' + v, { headers: { Authorization: JSON.parse(localStorage.getItem('lc2-auth')).token } })).json()).bundle.worksheets.map((w) => w.title), id);
     must(now.join() === 'From the first tab again', 'one worksheet, with the title chosen last: ' + now.join());
+    // S137: closed, reloaded and opened again by the editor's plain address, the
+    // draft is still that hosted worksheet, and a save goes to the same one
+    await p.goto(base + '/?editor=1');
+    await seen(p, 'button:has-text("Save to server")');
+    must(!(await count(p, 'button:has-text("Host & get code")')), 'a hosted worksheet is not offered for hosting again');
+    must(await title(p).inputValue() === 'From the first tab again', 'the draft is the one that was open');
+    await title(p).fill('After a reload');
+    await save(p);
+    await seen(p, '.fe-srv-ok');
+    const after = await p.evaluate(async (v) => (await (await fetch('/api/collections/versions/records/' + v, { headers: { Authorization: JSON.parse(localStorage.getItem('lc2-auth')).token } })).json()).bundle.worksheets.map((w) => w.content.title), id);
+    must(after.join() === 'After a reload', 'still one worksheet after a reload: ' + after.join());
   }],
 
   ['the pages beside the app', 'desk', async ({ p, base }) => {
