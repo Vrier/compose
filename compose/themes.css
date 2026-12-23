@@ -3493,8 +3493,9 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
   min-height: 54px; padding: 4px 6px; border: 0; border-radius: 0; background: var(--panel); font-size: 14px; line-height: 1.15; white-space: nowrap;
 }
 .app.is-mobile .deriv-bar .view-wrap > .btn-ghost { width: 100%; }
-.app.is-mobile .deriv-bar .btn-ghost.on { background: var(--accent-soft); }
-.app.is-mobile .deriv-bar .btn-ghost:active { background: var(--accent-soft); }
+/* over the panel: in the dark the soft accent is see-through, and the bar behind it is the line's colour */
+.app.is-mobile .deriv-bar .btn-ghost.on { background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--panel); }
+.app.is-mobile .deriv-bar .btn-ghost:active { background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--panel); }
 .app.is-mobile .deriv-bar .btn-ghost:focus-visible { outline-offset: -3px; }
 .app.is-mobile .deriv-bar .ic-l { width: 20px; height: 20px; margin: 0; vertical-align: 0; color: var(--accent-ink); }
 .app.is-mobile .deriv-bar .view-caret { display: none; }

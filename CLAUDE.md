@@ -55,7 +55,7 @@ sidebar in two zones (S100: Resume, search and the library on top; a pinned
 foot of Progress, For instructors (a signed-in instructor's only, `showInstr`),
 Help, Settings and the account, the last three opening pop-ups beside the
 sidebar; S102, S104: the interface draws one icon set, `ICONS`/`Icon`/`ico()`/
-`icoL()` in components.jsx, Feather outlines, and test/a11y.mjs checks every
+`icoL()` in components.jsx, Feather outlines and ⟦ ⟧ for truth conditions, and test/a11y.mjs checks every
 name the app uses is in it and that no pictographic emoji is left outside the
 legacy /dash) with drill-in exercises column, right
 reference panel (Lexicon/Rules/Notes), the derivation switches in a View menu

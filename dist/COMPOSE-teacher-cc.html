@@ -3531,8 +3531,9 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
   min-height: 54px; padding: 4px 6px; border: 0; border-radius: 0; background: var(--panel); font-size: 14px; line-height: 1.15; white-space: nowrap;
 }
 .app.is-mobile .deriv-bar .view-wrap > .btn-ghost { width: 100%; }
-.app.is-mobile .deriv-bar .btn-ghost.on { background: var(--accent-soft); }
-.app.is-mobile .deriv-bar .btn-ghost:active { background: var(--accent-soft); }
+/* over the panel: in the dark the soft accent is see-through, and the bar behind it is the line's colour */
+.app.is-mobile .deriv-bar .btn-ghost.on { background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--panel); }
+.app.is-mobile .deriv-bar .btn-ghost:active { background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--panel); }
 .app.is-mobile .deriv-bar .btn-ghost:focus-visible { outline-offset: -3px; }
 .app.is-mobile .deriv-bar .ic-l { width: 20px; height: 20px; margin: 0; vertical-align: 0; color: var(--accent-ink); }
 .app.is-mobile .deriv-bar .view-caret { display: none; }
@@ -11402,10 +11403,10 @@ const ICONS = {
   "copy": '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
   "corner-up-left": '<polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/>',
   "corner-up-right": '<polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/>',
+  "denotation": '<path d="M9 3H3.5v18H9M6.7 3v18M15 3h5.5v18H15M17.3 3v18"/>',
   "download": '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
   "edit": '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
   "edit-3": '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
-  "eye": '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
   "file-text": '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>',
   "folder": '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
   "globe": '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
@@ -14791,7 +14792,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const sentence = problem.gloss || treeGloss(root);
   const allFound = !!store && Rd.count(problem, store.found) === Rd.total(problem);
   return /* @__PURE__ */ React.createElement("div", { ref: stageRef, className: "stage" + (phone ? " phone-stage" : "") + (focusMode ? " focus-mode" : "") + (stuckNode ? " stage-no-compose" : "") }, /* @__PURE__ */ React.createElement("div", { className: "prob-head" }, /* @__PURE__ */ React.createElement("div", { className: "prob-eyebrow" + (mismatchNote ? " eb-mismatch" : "") }, /* @__PURE__ */ React.createElement("span", null, mismatchNote ? "Type mismatch" : "Derivation")), /* @__PURE__ */ React.createElement("div", { className: "prob-head-row" + (focusMode && shortScreen ? " ph-folded" : "") }, /* @__PURE__ */ React.createElement(ExerciseLine, { nav: exNav, long: String(sentence || "").length > 34 }, /* @__PURE__ */ React.createElement(ProbTitle, { phone }, sentence ? sentence : /* @__PURE__ */ React.createElement("span", { className: "q" }, "Compute the meaning"))), (() => {
-    const headActions = /* @__PURE__ */ React.createElement(React.Fragment, null, problem.targets && problem.targets.length >= 1 && !LC_ASSESSMENT && (teacherMode || !(hasReadings && problem.targetsShown === "count")) && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost tc-toggle" + (showTC ? " on" : ""), title: showTC ? "Hide target truth conditions" : "Show target truth conditions", onClick: () => setShowTC((v) => !v) }, icoL("eye"), "Truth conditions"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost reset-deriv-btn", title: store && store.found.length ? allFound ? "Reset this derivation and the readings found" : "Reset this derivation. The readings found stay." : "Reset this derivation", onClick: resetByHand }, icoL("rotate-ccw"), "Reset"), viewSwitches && viewSwitches.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "view-wrap", ref: viewRef }, /* @__PURE__ */ React.createElement(
+    const headActions = /* @__PURE__ */ React.createElement(React.Fragment, null, problem.targets && problem.targets.length >= 1 && !LC_ASSESSMENT && (teacherMode || !(hasReadings && problem.targetsShown === "count")) && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost tc-toggle" + (showTC ? " on" : ""), title: showTC ? "Hide target truth conditions" : "Show target truth conditions", onClick: () => setShowTC((v) => !v) }, icoL("denotation"), "Truth conditions"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost reset-deriv-btn", title: store && store.found.length ? allFound ? "Reset this derivation and the readings found" : "Reset this derivation. The readings found stay." : "Reset this derivation", onClick: resetByHand }, icoL("rotate-ccw"), "Reset"), viewSwitches && viewSwitches.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "view-wrap", ref: viewRef }, /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",

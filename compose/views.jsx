@@ -2100,7 +2100,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             const headActions = (<>
           {problem.targets && problem.targets.length >= 1 && !LC_ASSESSMENT && (teacherMode || !(hasReadings && problem.targetsShown === 'count')) && (
             <button className={'btn-ghost tc-toggle'+(showTC?' on':'')} title={showTC ? 'Hide target truth conditions' : 'Show target truth conditions'} onClick={() => setShowTC(v => !v)}>
-              {icoL('eye')}Truth conditions
+              {icoL('denotation')}Truth conditions
             </button>
           )}
           <button className="btn-ghost reset-deriv-btn" title={store && store.found.length ? (allFound ? 'Reset this derivation and the readings found' : 'Reset this derivation. The readings found stay.') : 'Reset this derivation'} onClick={resetByHand}>{icoL('rotate-ccw')}Reset</button>
