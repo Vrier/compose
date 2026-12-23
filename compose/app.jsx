@@ -886,13 +886,13 @@ function FeedbackDialog({ context, onClose }) {
           <form onSubmit={send} noValidate>
             <div className="ul-sub">For Thomas Stephen, who runs COMPOSE. No account is needed.</div>
             <fieldset className="fbk-kinds"><legend className="sr-only">What it is about</legend>
-              {[['problem', 'A problem'], ['idea', 'An idea'], ['other', 'Something else']].map(([k, label]) => (
+              {[['problem', 'A problem'], ['idea', 'A feature request'], ['other', 'Other feedback']].map(([k, label]) => (
                 <label key={k} className={'fbk-kind' + (d.kind === k ? ' on' : '')}><input type="radio" name="fbk-kind" checked={d.kind === k} onChange={() => put({ kind: k })} /> {label}</label>
               ))}
             </fieldset>
             <label className="fbk-label" htmlFor="fbk-text">Message</label>
             <textarea id="fbk-text" ref={textRef} className="fbk-text" rows={5} maxLength={4000} value={d.message} onChange={(e) => put({ message: e.target.value })}
-              placeholder={d.kind === 'problem' ? 'What you did, what happened, and what you expected' : ''} />
+              placeholder={d.kind === 'problem' ? 'What you did, what happened, and what you expected' : d.kind === 'idea' ? 'What you would like to be able to do, and what it would help with' : ''} />
             <label className="fbk-label" htmlFor="fbk-email">Your email, if you would like a reply</label>
             <input id="fbk-email" className="ul-input fbk-email" type="email" autoComplete="email" maxLength={200} value={d.email} onChange={(e) => put({ email: e.target.value })} />
             <div className="fbk-trap" aria-hidden="true"><input ref={trapRef} type="text" name="website" tabIndex={-1} autoComplete="off" /></div>
@@ -903,6 +903,149 @@ function FeedbackDialog({ context, onClose }) {
             <div className="fbk-foot">Your account, if you have one, is not sent. Problems can also be reported on <a href="https://github.com/Vrier/compose/issues" target="_blank" rel="noopener noreferrer">GitHub</a>.</div>
           </form>
         )}
+      </div>
+    </div>
+  );
+}
+
+/* ---- Feedback received (S145) ----------------------------------------------
+   What the form above brought in, for the account that runs COMPOSE
+   (users.feedback_admin; the routes are in pb_hooks/feedback.pb.js). A message
+   is new, planned or done, and may have a note. */
+const FBK_STATES = [['new', 'New'], ['planned', 'Planned'], ['done', 'Done']];
+const FBK_KINDS = [['', 'Everything'], ['problem', 'Problems'], ['idea', 'Requests'], ['other', 'Other']];
+const FBK_KIND = { problem: 'Problem', idea: 'Feature request', other: 'Other' };
+// the reader's own mail program, with the message quoted under an empty line
+function feedbackReply(m) {
+  const said = m.message.length > 1200 ? m.message.slice(0, 1200) + ' …' : m.message;
+  const body = '\n\nOn ' + feedbackDay(m.created) + ' you wrote:\n' + said.split('\n').map((l) => '> ' + l).join('\n');
+  return 'mailto:' + encodeURIComponent(m.email).replace(/%40/g, '@') + '?subject=' + encodeURIComponent('Your message about COMPOSE') + '&body=' + encodeURIComponent(body.replace(/\n/g, '\r\n'));
+}
+function feedbackDay(created) {
+  const d = new Date(String(created).replace(' ', 'T'));
+  return isNaN(d) ? '' : d.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+function FeedbackMessage({ m, onState, onNote }) {
+  const [note, setNote] = useState(null); // the draft while it is being written
+  const [saving, setSaving] = useState(false);
+  const c = m.context || {};
+  const sent = [c.version && 'version ' + c.version, c.layout].filter(Boolean).join(', ');
+  const noteId = 'fbr-note-' + m.id;
+  return (
+    <article className={'fbr' + (m.fresh ? ' fresh' : '')} aria-label={(FBK_KIND[m.kind] || 'Message') + ', ' + feedbackDay(m.created)}>
+      <div className="fbr-top">
+        <span className={'fbr-kind ' + m.kind}>{FBK_KIND[m.kind] || m.kind}</span>
+        <span className="fbr-day">{feedbackDay(m.created)}</span>
+        {m.fresh && <span className="fbr-fresh">Unread</span>}
+      </div>
+      <p className="fbr-text">{m.message}</p>
+      {(c.sheet || c.exercise || sent || m.email) && (
+        <dl className="fbr-details">
+          {m.email && <div><dt>From</dt><dd>{m.email}</dd></div>}
+          {c.sheet && <div><dt>Worksheet</dt><dd>{c.sheet}</dd></div>}
+          {c.exercise && <div><dt>Exercise</dt><dd>{c.exercise}</dd></div>}
+          {(sent || c.browser) && <div><dt>Sent with</dt><dd>{sent}{c.browser && <details><summary>Browser</summary>{c.browser}</details>}</dd></div>}
+        </dl>
+      )}
+      {note === null ? (m.note && <div className="fbr-note"><b>Note</b> {m.note}</div>) : (
+        <form className="fbr-write" onSubmit={(e) => { e.preventDefault(); setSaving(true); onNote(m, note).then((ok) => { setSaving(false); if (ok) setNote(null); }); }}>
+          <label className="fbk-label" htmlFor={noteId}>Note, which only you see</label>
+          <textarea id={noteId} className="fbk-text" rows={2} maxLength={2000} value={note} autoFocus onChange={(e) => setNote(e.target.value)} />
+          <div className="fbr-acts">
+            <button type="submit" className="btn-ghost pg-btn" disabled={saving}>{saving ? 'Saving…' : 'Save note'}</button>
+            <button type="button" className="btn-ghost pg-btn" onClick={() => setNote(null)}>Cancel</button>
+          </div>
+        </form>
+      )}
+      <div className="fbr-acts">
+        <span className="seg-mini" role="group" aria-label="What becomes of it">
+          {FBK_STATES.map(([k, label]) => <button type="button" key={k} className={'seg-mini-btn' + (m.state === k ? ' on' : '')} aria-pressed={m.state === k} onClick={() => { if (m.state !== k) onState(m, k); }}>{label}</button>)}
+        </span>
+        {m.email && <a className="btn-ghost pg-btn" href={feedbackReply(m)}>{icoL('mail')}Reply</a>}
+        {note === null && <button type="button" className="btn-ghost pg-btn" onClick={() => setNote(m.note || '')}>{icoL('edit-3')}{m.note ? 'Change note' : 'Add a note'}</button>}
+      </div>
+    </article>
+  );
+}
+function FeedbackPage({ token, onBack, onAuthGone, onCount }) {
+  const [state, setState] = useState('new');
+  const [kind, setKind] = useState('');
+  const [got, setGot] = useState(null);   // null | { items, more, counts }
+  const [err, setErr] = useState('');
+  const [moved, setMoved] = useState(null); // the last change of state, to take back
+  const ask = useRef(0);
+  const saidRef = useRef(null);
+  async function api(method, path, body) {
+    const r = await fetch('/api/compose/feedback' + path, { method, headers: Object.assign({ Authorization: token }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined })
+      .catch(() => { throw new Error('The server could not be reached. Check your connection and try again.'); });
+    if (r.status === 401) { onAuthGone(); throw new Error('Signed out. Sign in again.'); }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'The server did not answer as it should (' + r.status + ').');
+    return j;
+  }
+  function took(counts) { if (onCount) onCount(counts.new); }
+  async function load(skip) {
+    const mine = ++ask.current;
+    try {
+      const j = await api('GET', '?state=' + state + '&kind=' + kind + '&skip=' + skip);
+      if (mine !== ask.current) return;
+      const items = j.items.map((m) => Object.assign({}, m, { fresh: !m.seen }));
+      setErr('');
+      setGot((g) => ({ items: skip && g ? g.items.concat(items.filter((m) => !g.items.some((x) => x.id === m.id))) : items, more: j.more, counts: j.counts }));
+      took(j.counts);
+      const ids = items.filter((m) => m.fresh).map((m) => m.id);
+      if (ids.length) api('POST', '/seen', { ids }).catch(() => {});
+    } catch (e) { if (mine === ask.current) setErr(e.message); }
+  }
+  useEffect(() => { setGot((g) => g && { items: null, more: false, counts: g.counts }); load(0); }, [state, kind]);
+  async function change(m, body) {
+    const j = await api('PATCH', '/' + m.id, body);
+    setErr(''); took(j.counts);
+    return j;
+  }
+  function moveTo(m, to) {
+    const from = m.state;
+    change(m, { state: to }).then((j) => {
+      setGot((g) => ({ items: g.items.filter((x) => x.id !== m.id), more: g.more, counts: j.counts }));
+      setMoved({ m: Object.assign({}, m, { state: to }), from });
+      if (saidRef.current) saidRef.current.focus();
+    }).catch((e) => setErr(e.message));
+  }
+  function takeBack() {
+    const { m, from } = moved;
+    change(m, { state: from }).then(() => { setMoved(null); load(0); }).catch((e) => setErr(e.message));
+  }
+  function write(m, note) {
+    return change(m, { note }).then((j) => {
+      setGot((g) => Object.assign({}, g, { items: g.items.map((x) => (x.id === m.id ? Object.assign({}, x, { note: j.item.note }) : x)) }));
+      return true;
+    }).catch((e) => { setErr(e.message); return false; });
+  }
+  const label = (k) => FBK_STATES.find((x) => x[0] === k)[1];
+  const n = got && got.counts;
+  return (
+    <div className="page-view pg-wrap">
+      <div className="pg-inner fbr-page">
+        <div className="page-crumb-row">
+          <button type="button" className="page-back" onClick={onBack} title="Back to practice" aria-label="Back to practice">‹</button>
+          <span className="page-crumb">Worksheets · Feedback received</span>
+        </div>
+        <h1 className="pg-title">Feedback received</h1>
+        <div className="pg-sub">What the Send feedback form has brought in. Only your account opens this page.</div>
+        <div className="fbr-filters">
+          <span className="seg-mini" role="group" aria-label="Which messages">
+            {FBK_STATES.map(([k, l]) => <button type="button" key={k} className={'seg-mini-btn' + (state === k ? ' on' : '')} aria-pressed={state === k} onClick={() => { setMoved(null); setState(k); }}>{l}{n ? ' ' + n[k] : ''}</button>)}
+          </span>
+          <select className="fbr-kinds" aria-label="Which kind" value={kind} onChange={(e) => { setMoved(null); setKind(e.target.value); }}>
+            {FBK_KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          </select>
+        </div>
+        {err && <div className="ul-msg err" role="alert">{err} <button type="button" className="btn-ghost pg-btn" onClick={() => load(0)}>Try again</button></div>}
+        {moved && <div className="fbr-moved" ref={saidRef} tabIndex={-1} role="status">Moved to {label(moved.m.state)}. <button type="button" className="btn-ghost pg-btn" onClick={takeBack}>{icoL('rotate-ccw')}Undo</button></div>}
+        {!got || !got.items ? (!err && <div className="fbr-none">Loading…</div>)
+          : got.items.length ? got.items.map((m) => <FeedbackMessage key={m.id} m={m} onState={moveTo} onNote={write} />)
+          : <div className="fbr-none">{(state === 'new' ? 'Nothing new' : state === 'planned' ? 'Nothing planned' : 'Nothing done yet') + (kind ? ' of this kind.' : '.')}</div>}
+        {got && got.items && got.more && <button type="button" className="btn-ghost pg-btn fbr-more" onClick={() => load(got.items.length)}>Show more</button>}
       </div>
     </div>
   );
@@ -1584,6 +1727,16 @@ function App() {
   const canSendFeedback = BID.indexOf('hosted') === 0 && /^https?:$/.test(window.location.protocol);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [acctDialog, setAcctDialog] = useState(null); // S132: null | { kind: 'password' | 'delete', auth }
+  // S145: what the form brings in, for the account that runs COMPOSE
+  const seesFeedback = tier !== 'anon' && !!(auth.record && auth.record.feedback_admin);
+  const [newFeedback, setNewFeedback] = useState(0);
+  const newNote = newFeedback ? newFeedback + ' new' : null;
+  useEffect(() => {
+    if (!seesFeedback) { setNewFeedback(0); return; }
+    fetch('/api/compose/feedback/count', { headers: { Authorization: auth.token } })
+      .then((r) => (r.ok ? r.json() : null)).then((j) => { if (j) setNewFeedback(j.new); }).catch(() => {});
+    // eslint-disable-next-line
+  }, [seesFeedback, auth && auth.record && auth.record.id]);
   function openAcct(kind) { setFootPop(null); setDrawer(null); if (kind === 'delete') refreshOwnVersions(); setAcctDialog({ kind, auth }); }
   function openFeedback() { setFootPop(null); setDrawer(null); setFeedbackOpen(true); }
   // S100: the sidebar foot's pop-ups (Help, For instructors, Account): one
@@ -2359,6 +2512,14 @@ function App() {
     if (!canSendFeedback || !/[?&]feedback=1/.test(window.location.search || '')) return;
     try { const u = new URL(window.location.href); u.searchParams.delete('feedback'); window.history.replaceState(window.history.state, '', u.pathname + (u.search || '') + u.hash); } catch (e) {}
     setFeedbackOpen(true);
+    // eslint-disable-next-line
+  }, []);
+
+  // S145: /?received=1, where the morning's issue on GitHub leads
+  useEffect(() => {
+    if (!isFullBuild || !/[?&]received=1/.test(window.location.search || '')) return;
+    try { const u = new URL(window.location.href); u.searchParams.delete('received'); window.history.replaceState(window.history.state, '', u.pathname + (u.search || '') + u.hash); } catch (e) {}
+    if (isMobile) mbPush('received'); else setPage('received');
     // eslint-disable-next-line
   }, []);
 
@@ -3341,6 +3502,7 @@ function App() {
         <div className="sb-nav">
           {footRow('progress', ico('check-circle'), 'Progress', grandSolved + ' solved', () => { setFootPop(null); setDrawer(null); setPage('progress'); }, { current: page === 'progress' })}
           {showInstr && footRow('instr', ico('briefcase'), 'For instructors', null, (e) => toggleFootPop('instr', e), { pop: true, current: instrOn && !instrOpen })}
+          {seesFeedback && footRow('received', ico('inbox'), 'Feedback received', newNote, () => { setFootPop(null); setDrawer(null); setPage('received'); }, { current: page === 'received' })}
           {isFullBuild && footRow('help', ico('help-circle'), 'Help', null, (e) => toggleFootPop('help', e), { pop: true, current: helpOn })}
           {!isTablet && renderSettingsCog({ up: true, label: 'Settings' })}
           {isFullBuild && renderAccountRow()}
@@ -3392,6 +3554,8 @@ function App() {
         <button type="button" className={'rail-btn' + (page === 'progress' ? ' on' : '')} title="Progress" aria-label="Progress"
           onClick={() => setPage('progress')}>{ico('check-circle', 18)}</button>
         {showInstr && railPop('instr', ico('briefcase', 18), 'For instructors')}
+        {seesFeedback && <button type="button" className={'rail-btn' + (page === 'received' ? ' on' : '')} title="Feedback received" aria-label={'Feedback received' + (newNote ? ', ' + newNote : '')}
+          onClick={() => setPage('received')}>{ico('inbox', 18)}</button>}
         {isFullBuild && railPop('help', ico('help-circle', 18), 'Help')}
         <div className="rail-spacer" />
         {renderSettingsCog({ up: true, rail: true })}
@@ -3771,6 +3935,7 @@ function App() {
       // the doc view's "open standalone" affordance).
       (showInstr ? DOC_PAGES : HELP_PAGES).forEach((d) => rows.push({ glyph: d.glyph, label: d.title, kicker: 'page', hay: d.hay, act: () => openDoc(d.path) }));
     }
+    if (seesFeedback) rows.push({ glyph: ico('inbox', 15), label: 'Feedback received', kicker: 'page', hay: 'feedback received messages requests problems inbox', act: () => setPage('received') });
     if (canSendFeedback) rows.push({ glyph: ico('message-square'), label: 'Send feedback', kicker: 'action', hay: 'feedback report problem bug idea contact', act: () => openFeedback() });
     return q ? rows.filter((r) => (r.label + ' ' + r.hay).toLowerCase().includes(q)) : rows;
   }
@@ -4048,10 +4213,10 @@ function App() {
     if (isMobile && page === 'help') return renderMbHelp();
     if (isMobile && page === 'instructors') return renderMbInstructors();
     if (isMobile && page === 'account') return renderMbAccount();
-    if (page === 'signin' || ((page === 'dash' || page === 'assign') && tier !== 'instructor')) {
+    if (page === 'signin' || ((page === 'dash' || page === 'assign') && tier !== 'instructor') || (page === 'received' && tier === 'anon')) {
       return <SigninPage key={signinMode} initialMode={signinMode} classCode={classCode}
         onBack={() => { setClassCode(''); setPage('practice'); }}
-        onAuthed={signedIn} />;
+        onAuthed={(a) => { const to = page; signedIn(a); if (to === 'received') setPage('received'); }} />;
     }
     if (page === 'dash') {
       return <VersionsPage token={auth.token}
@@ -4065,6 +4230,11 @@ function App() {
       return <AssignPage token={auth.token} initialVersionId={assignFor} catalogue={assignCatalogue}
         onBack={() => setPage('practice')}
         onAuthGone={() => { setAuth(null); setSigninMode('login'); setPage('signin'); }} />;
+    }
+    if (page === 'received') {
+      if (!seesFeedback) return <div className="page-view pg-wrap"><div className="pg-inner"><h1 className="pg-title">Feedback received</h1><div className="pg-sub">This page is for the account that runs COMPOSE. To send a message, open Help and then Send feedback.</div></div></div>;
+      return <FeedbackPage token={auth.token} onBack={() => setPage('practice')} onCount={setNewFeedback}
+        onAuthGone={() => { setAuth(null); setSigninMode('login'); }} />;
     }
     if (page === 'progress') return renderProgressPage();
     if (page === 'doc') return renderDocPage();
@@ -4093,7 +4263,7 @@ function App() {
      the tabs. An exercise has no tabs: Lexicon, Rules and Notes come up over it,
      so that nothing being written is lost.
      ========================================================================= */
-  const MB_TITLES = { signin: 'Account', account: 'Account', codes: 'Codes you have used', notes: 'Notes', help: 'Help & about', instructors: 'For instructors', dash: 'My versions', assign: 'Assign & share', progress: 'Progress', editor: 'Worksheet editor', scratch: 'Scratchpad' };
+  const MB_TITLES = { signin: 'Account', account: 'Account', codes: 'Codes you have used', notes: 'Notes', help: 'Help & about', instructors: 'For instructors', dash: 'My versions', assign: 'Assign & share', received: 'Feedback received', progress: 'Progress', editor: 'Worksheet editor', scratch: 'Scratchpad' };
   // S100: the phone's own pages; any other layout shows the derivation
   const MB_ONLY_PAGES = ['codes', 'notes', 'help', 'instructors', 'account'];
   React.useEffect(() => { if (!isMobile && MB_ONLY_PAGES.indexOf(page) !== -1) setPage('practice'); }, [isMobile, page]);
@@ -4459,8 +4629,10 @@ function App() {
           )}
           <div className="mb-card mb-inset">
             {showInstr && mbRow('instr', ico('briefcase', 18), 'For instructors', null, () => mbPush('instructors'))}
+            {seesFeedback && mbRow('received', ico('inbox', 18), 'Feedback received', newNote, () => mbPush('received'))}
             {isFullBuild && mbRow('help', ico('help-circle', 18), 'Help & about', null, () => mbPush('help'))}
             {mbRow('settings', ico('settings', 18), 'Settings', null, () => setSheet('settings'))}
+            {canSendFeedback && mbRow('feedback', ico('message-square', 18), 'Feedback and requests', null, () => openFeedback())}
           </div>
           <div className="mb-stamp">{BUILD.label || 'COMPOSE'}{BUILD.version ? ' · v' + BUILD.version : ''}{BUILD.date ? ' · ' + BUILD.date : ''}</div>
         </div>

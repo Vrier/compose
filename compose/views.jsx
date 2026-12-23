@@ -2393,7 +2393,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                   }}
                   onClick={(e) => { if (clickable) { e.stopPropagation(); if (mapMode) { openInFocus(node); return; } lastPickedRef.current = node.id; pickNode(node); } }}>
                   {m && !m.shifted && !leaf && m.rule && m.rule !== 'lex' && <span className={'node-rule-tag' + (isRaisable(node) && !(shiftable && !sel) ? ' tag-left' : '')}>{m.rule}</span>}
-                  {shiftable && !sel && <span className="shift-dot" data-card="shift">⇅</span>}
+                  {shiftable && !sel && <span className="shift-dot" data-card="shift">{ico('type-shift', 14)}</span>}
                   {leaf
                     ? (tok.pronoun ? <span className="node-word">{tok.pronoun}<sub>{tok.trace}</sub></span>
                       : tok.trace ? <span className="node-word"><i>t</i><sub>{tok.trace}</sub></span>
@@ -2412,7 +2412,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                 {isRaisable(node) && !qrDrag && (
                   <button className="qr-handle" data-card="raising" aria-label={'Raise ' + (spanOf(node, 4) || node.word || node.label || 'this phrase') + ' (Quantifier Raising). Drag to a clause node, or press R on the node.'}
                     onPointerDown={e => startQRDrag(e, node)}
-                    onClick={(e) => { e.stopPropagation(); if (e.detail === 0) startQRPick(node); /* Enter or Space; a press is handled on pointerup */ }}>&#x2912;</button>
+                    onClick={(e) => { e.stopPropagation(); if (e.detail === 0) startQRPick(node); /* Enter or Space; a press is handled on pointerup */ }}>{ico('raise', 17)}</button>
                 )}
                 </div>
                 {(() => {
@@ -2520,12 +2520,12 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           const fm = getMeaning(focusNode);
           const canShift = !!(fm && allowedShiftsFor(fm.type).length > 0);
           const acts = [];
-          if (fm && canShift) acts.push(<button key="sh" className="btn-ghost focus-act" onClick={() => { focusIntoDockRef.current = true; pickNode(focusNode); }}>⇅ Type-shift</button>);
+          if (fm && canShift) acts.push(<button key="sh" className="btn-ghost focus-act" onClick={() => { focusIntoDockRef.current = true; pickNode(focusNode); }}>{icoL('type-shift')}Type-shift</button>);
           if (fm && fm.shifted && !canShift) acts.push(<button key="un" className="btn-ghost focus-act" onClick={() => { focusIntoDockRef.current = true; pickNode(focusNode); }}>Undo shift</button>);
           for (const c of (focusNode.children || []).filter((c) => !getMeaning(c) && writeEntryOf(c))) {
             acts.push(<button key={'w' + c.id} className="btn-ghost focus-act" onClick={() => { focusIntoDockRef.current = true; openWriter(c); }}>Write the entry for ⟨{String(c.word).replace(/_/g, ' ')}⟩</button>);
           }
-          if (isRaisable(focusNode)) acts.push(<button key="qr" className="btn-ghost focus-act" onClick={() => startQRPick(focusNode)}>⤒ Raise</button>);
+          if (isRaisable(focusNode)) acts.push(<button key="qr" className="btn-ghost focus-act" onClick={() => startQRPick(focusNode)}>{icoL('raise')}Raise</button>);
           if (fm && !shown) acts.push(<button key="rs" className="btn-ghost focus-act" onClick={() => resetNode(focusNode)}>{icoL('rotate-ccw')}Reset this node</button>);
           return acts.length ? <div className="focus-acts" role="group" aria-label={'Actions for ' + (focusNode.label || 'this node')}>{acts}</div> : null;
         })()}
@@ -2667,15 +2667,15 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
               {stuckHere(selected.node) && <Feedback kind="bad">This node does not compose: every rule below is refused, and no type shift or raising this worksheet allows changes that.</Feedback>}
               {wayOn && (() => {
                 const name = (n) => <i>{(spanOf(n, 5) || n.word || n.label || '•').replace(/_/g, ' ')}</i>;
-                const act = (n, k, glyph, word, go) => <button type="button" key={k + n.id} className="btn-ghost focus-act way-act" onClick={go}>{glyph} {word} {name(n)}</button>;
+                const act = (n, k, glyph, word, go) => <button type="button" key={k + n.id} className="btn-ghost focus-act way-act" onClick={go}>{icoL(glyph)}{word} {name(n)}</button>;
                 const shift = (n) => () => { focusIntoDockRef.current = true; pickNode(n); };
                 return (
                   <div className="way-on" ref={wayRef}>
                     <Feedback kind="info"><Glossed text={wayOn.says} /></Feedback>
                     <div className="focus-acts" role="group" aria-label="Ways on">
-                      {wayOn.raise.map((n) => act(n, 'r', '⤒', 'Raise', () => startQRPick(n)))}
-                      {wayOn.shift.map((n) => act(n, 's', '⇅', 'Type-shift', shift(n)))}
-                      {wayOn.undo.map((n) => act(n, 'u', '⇅', 'Change the shift on', shift(n)))}
+                      {wayOn.raise.map((n) => act(n, 'r', 'raise', 'Raise', () => startQRPick(n)))}
+                      {wayOn.shift.map((n) => act(n, 's', 'type-shift', 'Type-shift', shift(n)))}
+                      {wayOn.undo.map((n) => act(n, 'u', 'type-shift', 'Change the shift on', shift(n)))}
                     </div>
                   </div>
                 );

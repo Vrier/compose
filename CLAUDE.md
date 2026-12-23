@@ -53,7 +53,7 @@ behind Caddy (auto-TLS). v1.2.0 (S44) is the FULL CONSOLIDATION on top of the
 §11 navigation & accounts redesign (N0–N7): ONE app entry at `/` — left
 sidebar in two zones (S100: Resume, search and the library on top; a pinned
 foot of Progress, For instructors (a signed-in instructor's only, `showInstr`),
-Help, Settings and the account, the last three opening pop-ups beside the
+Feedback received (the owner's only, S145), Help, Settings and the account, the last three opening pop-ups beside the
 sidebar; S102, S104: the interface draws one icon set, `ICONS`/`Icon`/`ico()`/
 `icoL()` in components.jsx, Feather outlines and ⟦ ⟧ for truth conditions, and test/a11y.mjs checks every
 name the app uses is in it and that no pictographic emoji is left outside the
@@ -447,11 +447,25 @@ the account menu, the phone's Account page and ⌘K.
 The Send feedback form (S121: `FeedbackDialog` in app.jsx, `/feedback/` and
 `/?feedback=1`) posts to `/api/compose/feedback` (`server/pb_hooks/feedback.pb.js`),
 which needs no account and records none. Messages are in the `feedback` collection,
-which only the admin dashboard reads. The form lists every detail it sends, so a new
-one goes in three places: the form, the list of keys the hook keeps, and the
-Feedback paragraph of /about (`build/server.mjs`). The form shows only on pages the
+which has no API rule. The form lists every detail it sends, so a new
+one goes in four places: the form, the list of keys the hook keeps, the
+Feedback paragraph of /about (`build/server.mjs`), and the page below. The form shows only on pages the
 server serves (`canSendFeedback`). A migration that touches the rate limits adds to
 the rules in force and assigns the whole object.
+
+**Feedback received** (S145: `FeedbackPage` in app.jsx, `/?received=1`) is where the
+owner reads the messages: a row in the sidebar's foot and in the phone's Menu, with how
+many are new. A message is new, planned or done, and may have a note.
+
+- It is for accounts with `users.feedback_admin` (`seesFeedback`), which only the admin
+  dashboard sets: `users_guard.pb.js` pins it, and migration 1751700015 set it for the
+  owner's account. Every route behind the page asks `mayRead` (`feedback_lib.js`).
+- `seen` is a thing apart from the state: a message has been on that account's screen.
+  Every morning `watch.yml` counts those that have not (`deploy/feedback-count.sh`, on
+  the server) and `deploy/feedback-nudge.sh` opens an issue with the number, which
+  GitHub sends on by email, and closes it when none is left. The repository is public:
+  the issue and the log may hold the number and nothing else.
+- The server sends no email, and the site says so.
 
 ## Games shared from Who's on my head?
 

@@ -449,7 +449,7 @@ function FocusStage({ self, mother, daughters, layout, statusOf, routeIds, onGo,
             let box;
             if (!d.leaf) box = <button type="button" data-lkbox={d.node.id} className={boxClass(d)} onClick={() => onGo(d.node.id)} aria-label={'Go to ' + d.a11y}>{boxInner(d)}</button>;
             else if (d.altLeaf) box = <button type="button" data-lkbox={d.node.id} className={boxClass(d)} onClick={() => onShift(d.node)} aria-label={d.a11y}>{boxInner(d)}</button>;
-            else if (d.shiftable || (d.m && d.m.shifted)) box = <button type="button" data-lkbox={d.node.id} className={boxClass(d)} onClick={() => onShift(d.node)} aria-label={d.a11y + (d.shiftable ? '. Choose a type-shift' : '. Undo the type-shift')}>{boxInner(d)}{d.shiftable && <span className="shift-dot" aria-hidden="true">⇅</span>}</button>;
+            else if (d.shiftable || (d.m && d.m.shifted)) box = <button type="button" data-lkbox={d.node.id} className={boxClass(d)} onClick={() => onShift(d.node)} aria-label={d.a11y + (d.shiftable ? '. Choose a type-shift' : '. Undo the type-shift')}>{boxInner(d)}{d.shiftable && <span className="shift-dot" aria-hidden="true">{ico('type-shift', 14)}</span>}</button>;
             else box = <div data-lkbox={d.node.id} className={boxClass(d)} role="group" aria-label={d.a11y}>{boxInner(d)}</div>;
             return (
               <div key={d.node.id} className={'ft-col' + (d.leaf ? ' node-leaf' : '')}>

@@ -93,7 +93,9 @@ The same body has a Tree switch off the phone, **Mouse wheel zooms the tree**
 - **Menu** (`renderMobileMenu`): the account card (signed out → the sign-in page;
   signed in → the Account page), For instructors (`instructors`; only when
   `showInstr`: a signed-in instructor on the site, always on the offline builds),
-  Help & about (`help`) and Settings (the settings body in a sheet, S98). Pushed
+  Feedback received (`received`; the owner's only, S145), Help & about (`help`),
+  Settings (the settings body in a sheet, S98) and Feedback and
+  requests (the form of S121, where the page can send it; S145). Pushed
   pages (`mbPush(page, back)`) carry a back control named after where they came
   from (`mbBackTo`: a tab, or a parent page). `codes`, `notes`, `help`,
   `instructors` and `account` are phone pages; a wider layout falls back to the

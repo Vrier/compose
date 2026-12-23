@@ -146,6 +146,22 @@ record → change password) — there is no email flow in V1, by design. An
 account used for DACE is deleted there too, on request (S132): deleting the
 record deletes its judgements, so export them first if they are to be kept.
 
+## 7b · Reading the feedback (S145)
+
+Messages from the Send feedback form are on the **Feedback received** page of the app:
+in the sidebar on a computer, in the Menu on a phone. The page opens for accounts with
+`feedback_admin` ticked. The update that brought it ticked it for tom.stephen64@gmail.com,
+if that is an instructor's account; for another account: admin dashboard → `users` → the
+record → tick `feedback_admin` → Save, and reload the app.
+
+**The nudge.** `.github/workflows/watch.yml` counts every morning at 06:20 UTC how many
+messages have not been opened, and opens an issue that gives the number, assigned to the
+owner; GitHub sends that on by email when its notifications are set to (GitHub → Settings →
+Notifications → Participating, @mentions and custom → Email). It closes the issue on the
+next morning on which none is left. The repository is public, so neither the issue nor the
+log says anything of the messages. To run it at once: GitHub → Actions → watch → Run
+workflow.
+
 ## 8 · Backups (DECIDED 2026-07-10: Hetzner Backups + nightly PB zips)
 
 Three layers, cheapest-first:

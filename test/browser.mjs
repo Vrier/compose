@@ -51,8 +51,10 @@ function stepsOf(set, tree) {
 }
 
 /* ---- the server ----------------------------------------------------------- */
+const ADMIN = { identity: 'suite@compose.test', password: 'SuitePass1234!' };
 async function serve(port) {
   const data = fs.mkdtempSync(path.join(os.tmpdir(), 'compose-browser-'));
+  execFileSync(PB, ['superuser', 'upsert', ADMIN.identity, ADMIN.password, '--dir', data], { stdio: 'ignore' });
   const child = spawn(PB, ['serve', '--http', '127.0.0.1:' + port, '--dir', data, '--hooksDir', './pb_hooks', '--migrationsDir', './pb_migrations', '--publicDir', './pb_public'], { cwd: SERVER, stdio: 'ignore' });
   const stop = () => new Promise((done) => { child.once('exit', () => { fs.rmSync(data, { recursive: true, force: true }); done(); }); child.kill(); });
   for (let i = 0; i < 80; i++) {
@@ -884,6 +886,62 @@ const JOURNEYS = [
     await p.locator('.fbk-text').fill('Sent by the browser suite');
     await click(p, '.fbk-dialog .ul-submit');
     await seen(p, '.fbk-dialog .ul-msg.ok');
+    await click(p, '.fbk-dialog .ul-submit');
+    // S145: and from the Menu, for a request
+    await p.locator('.mb-tab:has-text("Menu")').tap();
+    await p.locator('button:has-text("Feedback and requests")').tap();
+    await p.locator('.fbk-kind:has-text("A feature request")').tap();
+    await seen(p, '.fbk-kind.on:has-text("A feature request")');
+    await fits(p, 'the form for a request');
+    await p.locator('.fbk-text').fill('A request from the browser suite');
+    await click(p, '.fbk-dialog .ul-submit');
+    await seen(p, '.fbk-dialog .ul-msg.ok');
+  }],
+
+  // S145: the owner reads it, says what becomes of it, and takes that back
+  ['feedback received', 'phone', async ({ p, base, browser, watch }) => {
+    const j = (u, b, t, method) => fetch(base + u, { method: method || 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, t ? { Authorization: t } : {}), body: JSON.stringify(b) }).then((r) => r.json());
+    const m = email('owner'), said = 'For the owner ' + m;
+    await j('/api/compose/register', { email: m, password: 'longpassword1', inviteCode: 'COMPOSE-INVITE-2026' });
+    // signing in is held to eight a minute, and the journeys before this one signed in too
+    const signIn = async (who, b) => { for (let i = 0; i < 14; i++) { const got = await j('/api/collections/' + who + '/auth-with-password', b); if (got.token) return got; await new Promise((ok) => setTimeout(ok, 5000)); } throw new Error('could not sign in'); };
+    const a = await signIn('users', { identity: m, password: 'longpassword1' });
+    await j('/api/compose/feedback', { kind: 'idea', message: said + '\nand a second line', email: 'reader@example.com', context: { sheet: 'A worksheet', layout: 'phone' } });
+    const enter = async (q) => { await q.goto(base + '/'); await q.evaluate((x) => localStorage.setItem('lc2-auth', JSON.stringify(x)), { token: a.token, record: a.record }); };
+    await enter(p);
+    await p.goto(base + '/?received=1');
+    await seen(p, '.pg-sub:has-text("for the account that runs COMPOSE")');
+    must(!(await count(p, '.fbr')), 'an instructor without the mark reads nothing');
+    const admin = await signIn('_superusers', ADMIN);
+    a.record = await j('/api/collections/users/records/' + a.record.id, { feedback_admin: true }, admin.token, 'PATCH');
+    await enter(p);
+    await p.goto(base + '/');
+    await p.locator('.mb-tab:has-text("Menu")').tap();
+    await seen(p, '.mb-row:has-text("Feedback received"):has-text("new")');
+    await p.locator('.mb-row:has-text("Feedback received")').tap();
+    const mine = '.fbr:has-text("' + said + '")';
+    await seen(p, mine);
+    await fits(p, 'the feedback received');
+    must(/^mailto:reader@example\.com\?subject=.*and%20a%20second%20line/.test(await p.locator(mine + ' a:has-text("Reply")').getAttribute('href')), 'Reply opens the mail program with the message quoted');
+    await p.locator(mine + ' button:has-text("Add a note")').tap();
+    await p.locator(mine + ' textarea').fill('for the spring');
+    await p.locator(mine + ' button:has-text("Save note")').tap();
+    await seen(p, mine + ' .fbr-note:has-text("for the spring")');
+    await p.locator(mine + ' .seg-mini-btn:has-text("Planned")').tap();
+    await seen(p, '.fbr-moved:has-text("Moved to Planned")');
+    must(!(await count(p, mine)), 'it has left the new ones');
+    await p.locator('.fbr-moved button').tap();
+    await seen(p, mine);
+    await p.locator(mine + ' .seg-mini-btn:has-text("Done")').tap();
+    await seen(p, '.fbr-moved:has-text("Moved to Done")');
+    // on a computer it stands in the sidebar, and is where it was put
+    const c = await browser.newContext({ viewport: SIZES.desk }), q = watch(await c.newPage());
+    await enter(q);
+    await q.goto(base + '/');
+    await click(q, '.sb-nav-row:has-text("Feedback received")');
+    await click(q, '.fbr-filters .seg-mini-btn:has-text("Done")');
+    await seen(q, mine + ' .fbr-note:has-text("for the spring")');
+    await c.close();
   }],
 
   ['the app without a connection', 'desk', async ({ p, base, context }) => {

@@ -6,6 +6,11 @@
 # fails it opens an issue for the owner, which GitHub sends on by email; while
 # that issue is open it says no more, and when all is well again it closes it.
 #
+# A second job (S145) asks how many messages from the feedback form have not been
+# read (deploy/feedback-count.sh) and opens an issue that gives the number
+# (deploy/feedback-nudge.sh). The log and the issue are public: neither may hold
+# anything of a message.
+#
 # GitHub switches a schedule off after 60 days with no commit to the
 # repository, and writes to the owner before it does.
 # ===========================================================================
@@ -79,3 +84,34 @@ jobs:
           for n in $(gh issue list --state open --limit 200 --json number,title --jq '.[] | select(.title == env.TITLE) | .number'); do
             gh issue close "$n" --comment "The check passes again."
           done
+
+  feedback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: How many messages are unread
+        id: count
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          set -o pipefail
+          mkdir -p ~/.ssh
+          # base64 or raw, as in deploy.yml
+          if ! { printf '%s' "$DEPLOY_SSH_KEY" | base64 -d > ~/.ssh/deploy_key 2>/dev/null \
+                 && grep -q 'BEGIN OPENSSH PRIVATE KEY' ~/.ssh/deploy_key; }; then
+            printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          fi
+          chmod 600 ~/.ssh/deploy_key
+          n=$(ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 \
+              compose@167.233.233.109 'bash /srv/compose/deploy/feedback-count.sh')
+          echo "$n unread"
+          echo "n=$n" >> "$GITHUB_OUTPUT"
+
+      - name: Say so in an issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          N: ${{ steps.count.outputs.n }}
+        run: bash deploy/feedback-nudge.sh "$N"

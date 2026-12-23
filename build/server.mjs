@@ -250,11 +250,12 @@ everything else from this server.</p>
 choose to share. They have nothing to do with COMPOSE or its accounts, and that
 page says what is kept.</p>
 <h2 id="feedback">Feedback</h2>
-<p>Anyone can <a href="/feedback/">send feedback</a>: a problem, an idea or a
-question, with no account. The form is also under <b>Help</b> in the app, and
-keeps your message, your email address if you give one, and the details it
-lists (the worksheet and exercise open, the version, the layout and your
-browser), which you can leave out. Problems can also be reported on
+<p>Anyone can <a href="/feedback/">send feedback</a>: a problem, a feature
+request or a question, with no account. The form is also under <b>Help</b> in the
+app and, on a phone, in the <b>Menu</b>. The server keeps your message, your email
+address if you give one, and the details the form lists (the worksheet and exercise
+open, the version, the layout and your browser), which you can leave out. Only Thomas
+Stephen reads them, and keeps a note of what is to be done. Problems can also be reported on
 <a href="https://github.com/Vrier/compose/issues">GitHub</a>.</p>
 <h2>Credits and lineage</h2>
 <p>The bundled worksheet library tracks Elizabeth Coppock &amp; Lucas
@@ -475,7 +476,7 @@ ${OTHER_KEYS.length ? filesSection('Other worksheets', OTHER_KEYS) : ''}
 <li><a href="/help/">/help</a> — student reference: rules, symbols, grading · <a href="/help/guides/">/help/guides</a> — worked walkthroughs</li>
 <li><a href="/dash/">/dash</a> — instructor dashboard (invite-code registration): host your own versions</li>
 <li><a href="/about/">/about</a> — citation, credits, and how COMPOSE works</li>
-<li><a href="/feedback/">/feedback</a> — send a problem, an idea or a question</li>
+<li><a href="/feedback/">/feedback</a> — send a problem, a feature request or a question</li>
 <li><a href="/files/">/files</a> — this page</li>
 </ul>
 <p>Old bookmarks to /cc, /hk, /papers, their chapter pages and /editor

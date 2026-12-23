@@ -746,7 +746,7 @@ async function main() {
   expect('a filled trap field is answered and not kept', r.status === 200, r.text.slice(0, 160));
   r = await req('GET', '/api/collections/feedback/records?sort=created', { token: TS });
   const kept = (r.json && r.json.items) || [];
-  expect('the administrator reads what was kept', kept.length === 2 && kept[0].message === 'The tree is cut off.' && kept[0].kind === 'problem' && kept[0].email === 'reader@suite.org' && kept[0].done === false, r.text.slice(0, 300));
+  expect('the administrator reads what was kept', kept.length === 2 && kept[0].message === 'The tree is cut off.' && kept[0].kind === 'problem' && kept[0].email === 'reader@suite.org' && kept[0].state === 'new' && kept[0].seen === false, r.text.slice(0, 300));
   expect('only the listed details are kept', kept[0] && JSON.stringify(kept[0].context) === '{"layout":"phone","sheet":"hk1-conventions"}' || JSON.stringify(kept[0].context) === '{"sheet":"hk1-conventions","layout":"phone"}', kept[0] && JSON.stringify(kept[0].context));
   expect('nothing says who a signed-in sender was', kept[1] && kept[1].kind === 'other' && !JSON.stringify(kept[1]).includes('a@suite.org') && !JSON.stringify(kept[1]).includes(AID), JSON.stringify(kept[1]));
   for (const t of [undefined, TA]) {
@@ -763,6 +763,58 @@ async function main() {
   const sent = [];
   for (let i = 0; i < 12; i++) sent.push((await fb({ message: 'again ' + i })).status);
   expect('a flood of messages is stopped (429)', sent.includes(429), sent.join(' '));
+
+  // ---- the Feedback received page (S145): for the account with feedback_admin
+  const count = () => execFileSync('bash', [path.join(ROOT, 'deploy', 'feedback-count.sh'), path.join(DATA, 'data.db')], { encoding: 'utf8' }).trim();
+  for (const t of [undefined, TA]) {
+    for (const [m, u] of [['GET', ''], ['GET', '/count'], ['POST', '/seen'], ['PATCH', '/' + kept[0].id]]) {
+      r = await req(m, '/api/compose/feedback' + u, { token: t, body: m === 'GET' ? undefined : { state: 'done', ids: [kept[0].id] } });
+      expect('nobody else reads or changes it: ' + m + ' ' + u, r.status === 403 && !r.text.includes('cut off'), r.status + ' ' + r.text.slice(0, 160));
+    }
+  }
+  r = await req('PATCH', `/api/collections/users/records/${AID}`, { token: TA, body: { feedback_admin: true } });
+  r = await req('GET', '/api/compose/feedback', { token: TA });
+  expect('nobody gives it to himself', r.status === 403, r.status);
+  await req('PATCH', `/api/collections/users/records/${AID}`, { token: TS, body: { feedback_admin: true } });
+  r = await req('GET', '/api/compose/feedback', { token: TA });
+  const all = (r.json && r.json.items) || [];
+  expect('the account that may reads it, the newest first', r.status === 200 && all.length > 2 && all[all.length - 1].id === kept[0].id && r.json.counts.new === all.length && r.json.more === false, r.text.slice(0, 300));
+  expect('with the details that came with it', all.length > 0 && all[all.length - 1].context.sheet === 'hk1-conventions' && all[all.length - 1].email === 'reader@suite.org', JSON.stringify(all[all.length - 1]));
+  expect('the look from outside counts what has not been seen', count() === String(all.length), count());
+  r = await req('GET', '/api/compose/feedback?kind=problem', { token: TA });
+  expect('one kind by itself', r.json && r.json.items.length === 1 && r.json.items[0].kind === 'problem', r.text.slice(0, 200));
+  r = await req('GET', '/api/compose/feedback?skip=2', { token: TA });
+  expect('the next ones', r.json && r.json.items.length === all.length - 2 && r.json.items[0].id === all[2].id, r.text.slice(0, 200));
+  r = await req('PATCH', '/api/compose/feedback/' + kept[0].id, { token: TA, body: { state: 'planned', note: ' look at it on Monday ' } });
+  expect('a message is planned, with a note', r.status === 200 && r.json.item.state === 'planned' && r.json.item.note === 'look at it on Monday' && r.json.counts.planned === 1, r.text.slice(0, 300));
+  expect('what was dealt with counts as seen', count() === String(all.length - 1), count());
+  r = await req('PATCH', '/api/compose/feedback/' + kept[0].id, { token: TA, body: { state: 'lost' } });
+  expect('there is no other state', r.status === 400, r.status);
+  r = await req('PATCH', '/api/compose/feedback/' + kept[0].id, { token: TA, body: { message: 'rewritten', state: 'done' } });
+  expect('the message itself stays as it was sent', r.status === 200 && r.json.item.message === 'The tree is cut off.' && r.json.item.note === 'look at it on Monday', r.text.slice(0, 200));
+  await req('POST', '/api/compose/feedback/seen', { token: TA, body: { ids: all.map((x) => x.id).concat('nosuchmessage01') } });
+  r = await req('GET', '/api/compose/feedback/count', { token: TA });
+  expect('seen ones stay new until they are dealt with, and are not counted again', r.json && r.json.new === all.length - 1 && count() === '0', r.text + ' ' + count());
+  await req('PATCH', `/api/collections/users/records/${AID}`, { token: TS, body: { feedback_admin: false } });
+
+  // the issue that gives their number, with a stand-in for GitHub
+  {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'compose-gh-')), log = path.join(dir, 'log'), open = path.join(dir, 'open');
+    // `gh api <issues>?state=open` answers with the open issue; anything else is written down
+    fs.writeFileSync(path.join(dir, 'gh'), '#!/bin/bash\ncase "$2" in *state=open*) cat "' + open + '" 2>/dev/null; exit 0;; esac\nprintf "%s\\n" "$*" >> "' + log + '"\n', { mode: 0o755 });
+    const nudge = (n, was) => {
+      fs.writeFileSync(open, was || ''); fs.writeFileSync(log, '');
+      try { execFileSync('bash', [path.join(ROOT, 'deploy', 'feedback-nudge.sh'), n], { env: { ...process.env, PATH: dir + ':' + process.env.PATH, OWNER: 'Someone', GITHUB_REPOSITORY: 'o/r' }, stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { return 'failed'; }
+      return fs.readFileSync(log, 'utf8');
+    };
+    expect('no message, no issue', nudge('0') === '');
+    expect('one message opens one', /title=1 new message from the COMPOSE feedback form/.test(nudge('1')) && /@Someone/.test(nudge('1')) && /received=1/.test(nudge('1')));
+    expect('an open issue that says so is left alone', nudge('3', '12 3') === '' && nudge('2', '12 3') === '');
+    expect('more of them are said in it', /issues\/12 .*title=5 new messages/.test(nudge('5', '12 3')) && /issues\/12\/comments/.test(nudge('5', '12 3')) && !/assignees/.test(nudge('5', '12 3')));
+    expect('none left closes it', /issues\/12 .*state=closed/.test(nudge('0', '12 3')));
+    expect('anything but a number is refused', nudge('the feedback could not be counted') === 'failed' && nudge('') === 'failed');
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 
   // ---- Who's on my head? (S125): games people choose to share, from another origin
   const whos = (over = {}, game = {}, token) => req('POST', '/api/whos/games', { token, body: { gid: 'abcdefabcdef01', mode: 'play', result: 'you', data: '2026-12', ...over,
