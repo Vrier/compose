@@ -497,7 +497,7 @@
     const FA  = { key: 'fa',  name: 'Function Application',             abbr: 'FA',  desc: 'Apply a function sister ⟨A,B⟩ to its argument sister of type A, giving type B.' };
     const PM  = { key: 'pm',  name: 'Predicate Modification',           abbr: 'PM',  desc: 'Conjoin two sister predicates of the same type ⟨A,t⟩ pointwise: λx.[F(x) ∧ G(x)].' };
     const NN  = { key: 'nn',  name: 'Non-branching Node',               abbr: 'NN',  desc: 'A node with one child inherits that child’s meaning unchanged.' };
-    const IFA = { key: 'ifa', name: 'Intensional Function Application', abbr: 'IFA', desc: 'Compose an intension-seeking head ⟨⟨s,σ⟩,τ⟩ with the intension λw₀.β of its sister (type σ), giving type τ. The sister’s meaning is wrapped as λw₀.β before application (Heim & Kratzer 1998, §13).' };
+    const IFA = { key: 'ifa', name: 'Intensional Function Application', abbr: 'IFA', desc: 'Compose an intension-seeking head ⟨⟨s,σ⟩,τ⟩ with the intension λw₀.β of its sister (type σ), giving type τ. The sister’s meaning is wrapped as λw₀.β before application (Heim & Kratzer 1998, §12.3).' };
     const n = children.length;
     const tyStr = (c) => (c && c.type != null) ? E.typeToStr(c.type) : '?';
     const twoTyped = n === 2 && children[0] && children[1] && children[0].type != null && children[1].type != null;
@@ -574,8 +574,9 @@
   }
 
   /* ---- tree conventions (S91) ------------------------------------------- */
-  // A COMPOSE tree writes a trace t1 or t_1 (the variable x1, of type e) and a
-  // bare index 1 (Predicate Abstraction over x1). A tree read from a Lambda
+  // A COMPOSE tree writes a trace t1 or t_1 (the variable x1, of type e; S147:
+  // of another type where one is written, t_1<s>) and a bare index 1
+  // (Predicate Abstraction over the variable of that index). A tree read from a Lambda
   // Calculator file (set.syntax 'lc') follows that program's conventions
   // (wiki, "Exercise File Format", Tree Exercises): a trace or an indexed
   // pronoun (t_1, he_1, him_2, …) denotes the variable of its index, of type e
@@ -589,10 +590,28 @@
   const isLC = (set) => !!(set && set.syntax === 'lc');
   const isLeaf = (n) => !!n && !!n.word && !(n.children && n.children.length);
   const lcTypeOf = (str) => { if (!str) return null; try { return E.lcCurry(E.parseType(str)); } catch (e) { return null; } };
+  // S147: a COMPOSE tree gives a trace another type by writing the type after it,
+  // t_1<s> or t_2<s,t>; its index takes that type everywhere in the tree. A
+  // world pronoun is w_1<s>, the variable of index 1 where no phrase has moved.
+  const TYPED_LEAF = /^(t|w)_?(\d+)<(.*)>$/i;
+  // the type written on a leaf, or null where it is no whole type
+  function writtenType(src) {
+    let depth = 0;
+    for (const c of src) { if (c === '<') depth++; if (c === '>' && --depth < 0) return null; }
+    if (depth || !/^[A-Za-z<>,\s]+$/.test(src)) return null;
+    const whole = (t) => (typeof t === 'string' ? /^[a-z]$/i.test(t) : isFun(t) && whole(t.from) && whole(t.to));
+    const t = lcTypeOf(src.length === 1 ? src : '<' + src + '>');
+    return t && whole(t) ? t : null;
+  }
   // a trace or indexed pronoun: { idx, type|null }, or null
   function traceOf(set, word) {
     if (!word) return null;
-    if (!isLC(set)) { const m = word.match(/^t_?(\d+)$/i); return m ? { idx: m[1], type: null } : null; }
+    if (!isLC(set)) {
+      const m = word.match(/^t_?(\d+)$/i);
+      if (m) return { idx: m[1], type: null };
+      const w = word.match(TYPED_LEAF), ty = w && !(set && set.idiom) ? writtenType(w[3]) : null;
+      return ty && (w[1].toLowerCase() === 't' || ty === 's') ? { idx: w[2], type: ty } : null;
+    }
     const m = word.match(LC_PRONOUN);
     if (!m || (m[1].toLowerCase() !== 't' && m[3] !== '_')) return null;
     return { idx: m[4], type: lcTypeOf(m[2] || m[5]) };
@@ -603,16 +622,48 @@
     if (!isLC(set)) return /^\d+$/.test(node.word) ? node.word : null;
     const m = node.word.match(LC_INDEX); return m ? m[2] : null;
   }
+  // The variable of an index, which its traces mean and Predicate Abstraction
+  // binds: x₁, and in a COMPOSE tree w₁ for a world and p₁ for a proposition.
+  // Index 0 keeps x, since w0 is the world of evaluation; so does an index whose
+  // variable the worksheet has declared as a constant.
+  function indexVar(set, idx, type) {
+    const l = isLC(set) || type == null ? 'x' : type === 's' ? 'w' : isFun(type) && type.from === 's' && type.to === 't' ? 'p' : 'x';
+    return (l === 'x' || /^0+$/.test(idx) || (set && set.constEnv && set.constEnv[l + idx] !== undefined) ? 'x' : l) + idx;
+  }
+  // a leaf as it is shown: without the type written on it
+  function plainLeaf(word) {
+    const m = String(word || '').match(TYPED_LEAF);
+    return !m ? String(word || '') : m[1].toLowerCase() === 't' ? 't_' + m[2] : m[1] + m[2].replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[d]);
+  }
+  // What is wrong with the types written in a tree, in words: a type that cannot
+  // be read, and an index given two types.
+  function typedLeafIssues(set, root) {
+    const out = [], seen = {};
+    if (isLC(set) || (set && set.idiom)) return out;
+    (function scan(n) {
+      if (isLeaf(n)) {
+        const m = n.word.match(TYPED_LEAF), tr = m && traceOf(set, n.word);
+        if (m && !tr) out.push({ word: n.word, msg: m[1].toLowerCase() === 'w' && writtenType(m[3]) ? '`' + n.word + '` is a world pronoun, so its type is `<s>`.' : 'The type on `' + n.word + '` cannot be read. A trace of a world is `t_1<s>`, and of a proposition `t_1<s,t>`.' });
+        if (tr) {
+          const ty = E.typeToStr(tr.type);
+          if (seen[tr.idx] === undefined) seen[tr.idx] = ty;
+          else if (seen[tr.idx] !== ty) out.push({ word: n.word, msg: 'The index ' + tr.idx + ' has two types in this tree, ' + seen[tr.idx] + ' and ' + ty + '.' });
+        }
+      }
+      (n.children || []).forEach(scan);
+    })(root);
+    return out;
+  }
   function isVacuous(set, node) { return isLC(set) && isLeaf(node) && /^\(.+\)$/.test(node.word); }
   // index → the type written on any trace, pronoun or index of that index in the tree
   function indexTypes(set, root) {
     const out = {};
-    if (!isLC(set)) return out;
+    if (set && set.idiom) return out;
     (function scan(n) {
       if (!n) return;
       if (isLeaf(n)) {
         const tr = traceOf(set, n.word); if (tr && tr.type && !out[tr.idx]) out[tr.idx] = tr.type;
-        const m = indexOf(set, n) !== null ? n.word.match(LC_INDEX) : null;
+        const m = isLC(set) && indexOf(set, n) !== null ? n.word.match(LC_INDEX) : null;
         const it = m ? lcTypeOf(m[1] || m[3]) : null; if (it && !out[m[2]]) out[m[2]] = it;
       }
       (n.children || []).forEach(scan);
@@ -636,7 +687,7 @@
   function leafMeaning(set, node, idxTypes, choice) {
     const w = node.word;
     const tr = traceOf(set, w);
-    if (tr) return { term: E.Sym('x' + tr.idx), type: tr.type || (idxTypes && idxTypes[tr.idx]) || 'e', rule: 'trace' };
+    if (tr) { const type = tr.type || (idxTypes && idxTypes[tr.idx]) || 'e'; return { term: E.Sym(indexVar(set, tr.idx, type)), type, rule: 'trace' }; }
     if (indexOf(set, node) !== null || isVacuous(set, node)) return null;   // binder index or vacuous word — not a meaning
     if (node.entry != null) { const lx = inlineEntry(set, node.entry); return lx.term && lx.type ? { term: lx.term, type: lx.type, rule: 'lex' } : null; }
     const alts = set.lexAlts && set.lexAlts[w] ? set.lexAlts[w].filter((a) => a.term && a.type) : null;
@@ -782,7 +833,7 @@
       if (paIdx && paChild) {
         const inner = solve(paChild);
         if (!inner || inner.type == null) return null;
-        const vname = 'x' + paIdx;
+        const vname = indexVar(set, paIdx, idxTypes[paIdx]);
         const rawTerm = E.Lam(vname, inner.term);
         const ni = normInfo(rawTerm);
         const paRes = { term: ni.term, raw: rawTerm, idx: paIdx,
@@ -822,7 +873,7 @@
       if (paIdx) {
         for (const inner of alts(idxChild ? realKids[0] : node.children[0])) {
           if (inner.m.type == null) continue;
-          const rawTerm = E.Lam('x' + paIdx, inner.m.term), ni = normInfo(rawTerm);
+          const rawTerm = E.Lam(indexVar(set, paIdx, idxTypes[paIdx]), inner.m.term), ni = normInfo(rawTerm);
           const m = { term: ni.term, raw: rawTerm, idx: paIdx, type: cleanType({ from: refreshVars(idxTypes[paIdx] || 'e', {}), to: refreshVars(inner.m.type, {}) }), rule: 'PA' };
           out.push({ m, map: Object.assign({}, inner.map, { [node.id]: m }) });
         }
@@ -1584,6 +1635,7 @@
             try {
               const troot = parseTree(treeSrc);
               if (set.idiom === 'aps') for (const bad of slUnreadLeaves(troot, set)) diag('error', ipath + '.tree', 'leaf "' + bad + '" has no translation: it is not in the lexicon, not a declared variable, and not a lexicon word with a declared variable as its index');
+              for (const x of typedLeafIssues(set, troot)) diag('error', ipath + '.tree', x.msg.replace(/`/g, ''));
             } catch (ex) { diag('error', ipath + '.tree', 'tree does not parse: ' + ex.message); }
           }
           tgts.forEach((ts, ti) => {
@@ -1936,7 +1988,7 @@
       if (node.children && node.children.length) {
         parts.push('\\cnode{' + latexTextEscape(node.label || '·') + '}');
       } else {
-        parts.push('\\textit{' + latexTextEscape(node.word || node.label || '') + '}');
+        parts.push('\\textit{' + latexTextEscape((node.word && plainLeaf(node.word)) || node.label || '') + '}');
       }
       if (m && m.term != null) {
         parts.push('{$' + E.toLaTeX(m.term) + '$}');
@@ -1960,7 +2012,7 @@
     // the aps idiom (S86)
     candidateRulesFor, slLeaf, slCategory, SL_CAT_NAME, SL_RULES, raisableSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
     // Lambda Calculator files (S91)
-    isLC, parseIn, printIn, traceOf, treeIndexOf: indexOf, isVacuous, indexTypes, leafMeaning, candidateFC,
+    isLC, parseIn, printIn, traceOf, treeIndexOf: indexOf, isVacuous, indexTypes, indexVar, plainLeaf, typedLeafIssues, leafMeaning, candidateFC,
     readType, typeAlphaEqual, conversionStep, LBD_MESSAGE, compositionReach, waysOn,
     // entries the student writes (S109)
     entryKey, studentEntryOf, readEntry, checkEntry, entryOutline, declaredVariables };

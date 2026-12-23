@@ -115,7 +115,7 @@
   // book writes on a determiner (some_x) or a reflexive is left off
   function wordsOf(set, n) {
     if (!isLeaf(n)) return n.children.reduce((a, c) => a.concat(wordsOf(set, c)), []);
-    const w = String(n.word || ''), t = w.match(/^t_?(\d+)$/i);
+    const w = F.plainLeaf(n.word), t = w.match(/^t_?(\d+)$/i);
     if (!w || /^\d+$/.test(w)) return [];
     return [t ? 't' + sub(t[1]) : (set && set.idiom ? w.replace(/_[A-Za-z]['’]?$/, '') : w).replace(/_/g, ' ')];
   }
@@ -124,7 +124,7 @@
   const traceIx = (set, n) => { if (!isLeaf(n) || !n.word) return null; const t = F.traceOf(set, n.word); return t ? String(t.idx) : null; };
 
   function model(set, root, meaningOf) {
-    const M = { set, root, at: {}, lost: 0 };
+    const M = { set, root, at: {}, lost: 0 }, idxTypes = F.indexTypes(set, root);
     const idiom = !!(set && set.idiom);
     (function visit(node, parent) {
       const rec = M.at[node.id] = { id: node.id, node, parent: parent ? parent.id : null, leaf: isLeaf(node), parts: [], kids: [] };
@@ -136,6 +136,7 @@
         const lm = (node.label || '').match(/^λ(\d+)$/);
         if (idx && real.length === 1) rec.pa = { idx: String(indexOf(set, idx)), leaf: idx.id, child: real[0].id };
         else if (lm && node.children.length === 1) rec.pa = { idx: lm[1], leaf: null, child: node.children[0].id };
+        if (rec.pa) rec.pa.v = F.indexVar(set, rec.pa.idx, idxTypes[rec.pa.idx]);   // the variable of the index (S147)
         rec.kids = real.map((c) => c.id);
       } else if (!rec.leaf) rec.kids = node.children.filter((c) => meaningOf(c)).map((c) => c.id);
       if (!m || !m.term) return;
@@ -145,7 +146,7 @@
       const top = (id) => { const p = M.at[id].parts; return p.length ? p[p.length - 1].term : null; };
       let made = null;
       if (rec.leaf) made = mark(base.term, node.id);
-      else if (rec.pa) { const c = top(rec.pa.child); if (c) made = fill(E.normalize(E.Lam('x' + rec.pa.idx, c)), node.id); }
+      else if (rec.pa) { const c = top(rec.pa.child); if (c) made = fill(E.normalize(E.Lam(rec.pa.v, c)), node.id); }
       else {
         const marked = (c) => { const r = M.at[c.id], t = r && top(c.id); return t ? Object.assign({}, meaningOf(c), { term: t, type: r.type }) : meaningOf(c); };
         const kids = rec.kids.map((id) => M.at[id].node);
@@ -206,7 +207,7 @@
   // The same for the node P that abstracts over an index: with the index, and
   // the λ it gives once P is composed.
   function boundBy(M, P) {
-    const { idx, leaf, child } = M.at[P].pa, v = 'x' + idx, c = freeUnder(M, child, v), p = M.at[P].parts[0];
+    const { idx, leaf, child, v } = M.at[P].pa, c = freeUnder(M, child, v), p = M.at[P].parts[0];
     c.words = c.boxes.length;
     if (leaf) c.boxes.unshift({ id: leaf, c: 'a' });
     const lam = p && p.term.t === 'lam';
@@ -304,12 +305,12 @@
       return { kind: 'binding', id: tok.id, boxes: src ? [{ id: src, c: 'a' }] : [], marks,
         say: tok.text + ' binds ' + (tok.n ? (tok.n === 1 ? 'one occurrence' : tok.n + ' occurrences') + ' of ' + tok.text.replace(/^(λ|∀|∃|ι|[A-Za-z]+ )/, '') : 'nothing') + ' here' + (src ? ', and comes from ' + say(M, src) : '') + '.' };
     }
-    const v = tok.v, ix = v && (v.match(/^x(\d+)$/) || [])[1];
+    const v = tok.v, ix = v && (v.match(/^[xwp](\d+)$/) || [])[1];
     if (!v || !hasFree(r, v)) return null;
     // a single letter is a variable of the book's trees and may be a constant elsewhere
     const typed = !!(M.set && M.set.idiom && M.set.typeEnv && M.set.typeEnv[v] !== undefined && (M.set.constEnv || {})[v] === undefined);
     if (!typed && v !== 'w0' && !/\d$/.test(v)) return null;
-    const P = ix ? binderOver(M, tok.id, ix) : null;
+    const over1 = ix ? binderOver(M, tok.id, ix) : null, P = over1 && M.at[over1].pa.v === v ? over1 : null;
     if (P) { const c = boundBy(M, P); return { kind: 'binding', id: tok.id, boxes: c.boxes, marks: c.marks, say: nameOf(v) + ' is free here, and ' + (M.at[P].parts.length ? c.slot : 'the index ' + ix) + ' binds it higher up.' }; }
     // up to the last node it is free in, and the binder in the node over that
     let top = tok.id; for (const p of up(M, tok.id)) { const q = M.at[p]; if (q.parts.length && !hasFree(q, v)) break; top = p; }

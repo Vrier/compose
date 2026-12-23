@@ -247,7 +247,7 @@ function TreeMap({ layout, statusOf, focusId, routeIds, frameIds, onPick, onExpa
   const parentOf = {};
   layout.edges.forEach((e) => { if (e.parentId && e.childId) parentOf[e.childId] = e.parentId; });
   const wordOf = (node) => {
-    const w = String(node.word || '');
+    const w = window.LCFormat.plainLeaf(node.word);
     const tr = w.match(/^t_?(\d+)$/i);
     const t = tr ? 't' + tr[1] : w.replace(/_/g, ' ');
     // (a word is cut to nine characters so neighbours do not run together)

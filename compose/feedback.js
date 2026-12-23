@@ -292,7 +292,7 @@
   // letter that has no declared type. `traces`: { index: type } for x₁, x₂ …
   function typeOf(set, a, w, type, traces) {
     const env = Object.assign({}, set.typeEnv), opts = F.isLC(set) ? { lc: true } : undefined;
-    for (const x of nodesOf(a).concat(nodesOf(w))) { const m = /^x(\d+)$/.exec(x.e.v || (x.e.t === 'sym' && x.e.name) || ''); if (m && env[m[0]] === undefined) env[m[0]] = (traces && traces[m[1]]) || 'e'; }
+    for (const x of nodesOf(a).concat(nodesOf(w))) { const m = /^[xwp](\d+)$/.exec(x.e.v || (x.e.t === 'sym' && x.e.name) || ''), ty = m && ((traces && traces[m[1]]) || 'e'); if (m && env[m[0]] === undefined && F.indexVar(set, m[1], ty) === m[0]) env[m[0]] = ty; }
     if (nodesOf(a).some((x) => x.e.v && env[x.e.v] === undefined)) return null;
     try {
       for (const c of E.freeVars(w)) if (env[c] === undefined) env[c] = F.inferType(E.Lam(c, w), env, opts).from;
@@ -313,7 +313,7 @@
     try {
       const wanted = new Set();
       for (const str of targets || []) { const t = F.readTarget(set, str).term; if (t) E.freeVars(t).forEach((v) => wanted.add(v)); }
-      E.freeVars(term).forEach((v) => { if (!free && /^x\d+$/.test(v) && !wanted.has(v)) free = v; });
+      E.freeVars(term).forEach((v) => { if (!free && /^[xwp]\d+$/.test(v) && v !== 'w0' && !wanted.has(v)) free = v; });
     } catch (e) { free = null; }
     if (free) {
       const name = free.replace(/\d/g, (d) => '\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089'[d]);

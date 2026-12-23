@@ -167,7 +167,7 @@ scripts/capture-walkthroughs.mjs); `/about/` = citation page; `/_/` = PB
 admin. Worksheets are shared through unlock codes or `.compose.json` files
 only. Instructor content lives in the `versions` collection (bundle JSON),
 validated on save by the real engine running inside PB's goja VM. Deploys:
-push to `main` → GitHub Actions runs all seventeen test suites and the browser
+push to `main` → GitHub Actions runs all eighteen test suites and the browser
 suite → SSH → `deploy/deploy.sh` (pull, build, restart, `deploy/health.sh`) →
 a comparison of the live page with the build. A server that does not answer
 turns the run red (S122). PB data lives in
@@ -260,6 +260,23 @@ conventions.
   repository: `node tools/lambda-calculator/compat.mjs <dir>` measures a
   checkout of github.com/nyusemantics/LambdaCalculatorPublic (its wiki holds
   the files).
+
+## Traces with a type
+
+A trace is of type e unless the tree writes another after it (S147): `t_1<s>`,
+`t_1<s,t>`, and `w_1<s>` for a world pronoun. `compose/FORMAT.md` § Typed traces has the
+format.
+
+- `LCFormat.traceOf` reads the leaf, `indexTypes(set, root)` gives each index its type,
+  and `indexVar(set, idx, type)` names its variable (x₁, w₁, p₁). Never write `'x' + idx`:
+  a trace, its binder, the links and the feedback have to agree on the name.
+- `plainLeaf(word)` is the word as shown, without the type. Anything that prints a leaf
+  goes through it.
+- `typedLeafIssues` puts what is wrong with a written type into words, for the editor and
+  for the check a hosted save goes through.
+- Raising leaves a trace of type e, whatever is raised.
+- `test/typed-traces.mjs` (in `npm test`) works overt world variables, interrogatives and
+  a high trace; `test/browser.mjs` has a journey.
 
 ## When a derivation is finished
 

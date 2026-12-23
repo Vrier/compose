@@ -185,6 +185,34 @@ const JOURNEYS = [
     await isSolved(p);
   }],
 
+  // S147: a worksheet with world variables, served in the place of a library one
+  ['world variables, abstracted over', 'desk', async ({ p, base }) => {
+    const key = 'hk12-intensions', file = { compose: 1, id: 'typed', title: 'World variables', notation: 'hk',
+      domain: { multiLetterNames: true, constants: { e: 'ida' }, variables: { e: 'x y z', s: "w0 w w' w''", et: 'X Y' } },
+      lexicon: [{ words: ['a'], denotation: 'LX.LY.Ex[X(x) & Y(x)]' }, { words: ['rival'], denotation: 'Lw.Lx.rival(w,x)' }, { words: ['resigned'], denotation: 'Lw.Lx.resign(w,x)' }],
+      rules: { composition: { functionApplication: true, predicateAbstraction: true } },
+      exercises: [{ id: 'g', title: 'A', derivations: [{ id: 'd', sentence: 'A rival resigned.', tree: '[.CP 1 [.TP [.DP a [.NP rival w_1<s> ] ] [.VP resigned t_1<s> ] ] ]', targets: ['Lw.Ex[rival(w,x) & resign(w,x)]'] }] }] };
+    const set = F.parseJSON(file), tree = F.parseTree(set.groups[0].problems[0].tree), steps = stepsOf(set, tree);
+    await p.route('**/files/worksheets/' + key + '.compose.json', (r) => r.fulfill({ json: file }));
+    await openSheet(p, base, key);
+    await seen(p, node(steps[0].id));
+    const words1 = await p.locator('.tree-wrap .node-word').allInnerTexts();
+    must(words1.some((w) => w.replace(/\s/g, '') === 'w1') && words1.some((w) => w.replace(/\s/g, '') === 't1') && !words1.some((w) => w.includes('<')), 'the leaves are w₁ and t₁, without their types: ' + words1.join(' | '));
+    for (const s of steps.slice(0, -1)) await step(p, s);
+    const top = steps[steps.length - 1];
+    await click(p, node(top.id));
+    await click(p, card('Predicate Abstraction'));
+    must((await p.locator('.dock').innerText()).includes('w₁'), 'the abstraction is over w₁');
+    await p.locator('.dock input').first().fill('λw1.∃x[rival(w1,x) ∧ resign(w0,x)]');
+    await p.keyboard.press('Enter');
+    await seen(p, '.answer-says');
+    must(await solved(p) === 0, 'a world left out of the abstraction is sent back');
+    await p.locator('.dock input').first().fill(top.answer);
+    await p.keyboard.press('Enter');
+    await isSolved(p);
+    must((await p.locator('.tree-wrap:not(.tree-probe) .node-type-badge').allInnerTexts()).some((t) => t.replace(/\s/g, '') === '⟨s,t⟩'), 'the clause denotes a proposition');
+  }],
+
   // S139: the card on what is pointed at, kept once its ring has closed
   ['a card on a composed node', 'desk', async ({ p, base }) => {
     const S = '.node-box:has(.node-label:text-is("S"))', none = () => until(p, () => !document.querySelector('.lcard'));

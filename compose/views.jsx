@@ -121,8 +121,10 @@ function leafToken(word, set) {
     if (D.isVacuous(set, { word, children: [] })) return { word, vacuous: true };
     return { word };
   }
-  const tm = word.match(/^t_?(\d+)$/i);
-  if (tm) return { trace: tm[1] };
+  // S147: t_1<s> is a trace with its type written on it, w_1<s> a world pronoun
+  const tm = set && D.traceOf ? D.traceOf(set, word) : null, um = !tm && word.match(/^t_?(\d+)$/i);
+  if (tm) return /^w/i.test(word) ? { pronoun: 'w', trace: tm.idx } : { trace: tm.idx };
+  if (um) return { trace: um[1] };
   if (/^\d+$/.test(word)) return { index: word };
   return { word };
 }
@@ -307,8 +309,8 @@ const WAITING_CARD = JSON.stringify({ k: 'Waiting', t: 'Awaiting children', s: '
 // Both edit one draft, held here, so either can be left for the other.
 // `saved` is { entry key: source } from the work store; an entry that no
 // longer passes (the worksheet changed) goes back to being written.
-// the variable of a trace as the formulas print it: x₁
-const traceName = (i) => 'x' + String(i).replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[d]);
+// the variable of a trace (LCFormat.indexVar) as the formulas print it: x₁, w₁
+const traceName = (v) => String(v).replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[d]);
 function entryRefusal(res, entry, set, src) {
   const F = window.LCFormat, word = String(entry.words[0]).replace(/_/g, ' ');
   const list = (xs) => (xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);
@@ -621,7 +623,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const ty = sol && (sol.type || (sol.alts && sol.alts[0] && sol.alts[0].type));
     if (ty) { try { type = treeTextWidth(treeHtmlText(E.typeToHTML(typeof ty === 'string' ? E.parseType(ty) : ty)), '12px Spectral, Georgia, serif') + 8; } catch (e) {} }
     if (leaf) {
-      const box = treeTextWidth(String(node.word || ''), '600 16px Spectral, Georgia, serif') + 32;
+      const box = treeTextWidth(window.LCFormat.plainLeaf(node.word), '600 16px Spectral, Georgia, serif') + 32;
       const wait = window.LCFormat.studentEntryOf(set, node) ? 100 : 0; // "write its entry"
       return { w: Math.max(box, formula, type, wait), h };
     }
@@ -1010,6 +1012,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const stageRef = useRef(null), linkNoteRef = useRef(null);
   const linkKeys = useLinks({ model: linkModel, busy: !!(qrDrag || qrPick), stage: stageRef, note: linkNoteRef, announce: setLive, notes: !!hasNotes, onReference });
 
+  const indexVar = (idx) => (D.indexVar ? D.indexVar(set, idx, idxTypes[idx]) : 'x' + idx);   // S147
   const indexOfChild = (c) => (D.treeIndexOf ? D.treeIndexOf(set, c) : ((c.word && /^\d+$/.test(c.word)) ? c.word : null));
   const isVacuousLeaf = (c) => !!(D.isVacuous && D.isVacuous(set, c));
   const isPA = useCallback((node) => {
@@ -1300,7 +1303,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       trace: leaf && tok.trace && !tok.pronoun ? tok.trace : null,
       marker: leaf && isMarkerLeaf(n),
       status: m ? 'done' : (avail || (!leaf && needsChoiceBelow(n))) ? 'ready' : leaf ? 'leaf' : 'wait',
-      label: leaf ? String(n.word || '') : (n.label || '•'),
+      label: leaf ? window.LCFormat.plainLeaf(n.word) : (n.label || '•'),
       span: leaf ? '' : spanOf(n, 5),
       a11y: nodeA11yLabel(n, m, leaf, avail, shiftable, tok) + (!leaf && stuckHere(n) ? '. This does not compose' : '') + (leaf && needsEntry(n) && !m ? (writeEntryOf(n) ? '. Write its entry' : '. Choose an entry') : ''),
       waitingFor: leaf ? [] : realChildren(n).filter((c) => !getMeaning(c)).map((c) => c.label || c.word || '•'),
@@ -1317,7 +1320,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const tok = leafToken(n.word || '', set);
     return {
       id: n.id, leaf, status: focusStatusOf(n),
-      label: leaf ? String(n.word || '').replace(/_/g, ' ') : (n.label || '•'),
+      label: leaf ? window.LCFormat.plainLeaf(n.word).replace(/_/g, ' ') : (n.label || '•'),
       span: leaf ? '' : spanOf(n, 4),
       trace: leaf && tok.trace && !tok.pronoun ? tok.trace : null,
       index: leaf && tok.index ? tok.index : null,
@@ -1909,13 +1912,13 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     if (pa && allow.pa !== false) {
       const child = getMeaning(pa.child);
       if (child) {
-        const rawTerm = E.Lam('x' + pa.idx, child.term);
+        const from = idxTypes[pa.idx] || 'e', v = indexVar(pa.idx);
+        const rawTerm = E.Lam(v, child.term);
         const paTerm = E.normalize(rawTerm);
-        const from = idxTypes[pa.idx] || 'e';
         const paType = { from, to: child.type };
         rules.unshift({ key: 'pa', abbr: 'PA', name: 'Predicate Abstraction', ok: true,
           isPA: true, paData: pa, result: { term: paTerm, type: paType, raw: rawTerm, inner: child.term },
-          desc: 'At this λ-binder (LP λ' + pa.idx + ') node, abstract over the trace variable ' + traceName(pa.idx) + ' to form a predicate of type ' + E.typeToStr({ from, to: 't' }) + '.' });
+          desc: 'At this λ-binder (LP λ' + pa.idx + ') node, abstract over the trace variable ' + traceName(v) + ' to form a predicate of type ' + E.typeToStr({ from, to: 't' }) + '.' });
       }
     }
     return rules;
@@ -2068,11 +2071,11 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     }
     const found = LC_ASSESSMENT ? null : Fbk.diagnose(set, parsed.ast, target.term, {
       rule: chosen.isPA ? 'PA' : chosen.isPM ? 'PM' : chosen.rule.abbr, raw: chosen.raw, type: target.type, traces: idxTypes,
-      sisters: chosen.isPM ? chosen.sisters.map((x) => x.term) : null, inner: chosen.isPA ? chosen.result.inner : null, v: chosen.isPA ? 'x' + chosen.idx : null });
+      sisters: chosen.isPM ? chosen.sisters.map((x) => x.term) : null, inner: chosen.isPA ? chosen.result.inner : null, v: chosen.isPA ? indexVar(chosen.idx) : null });
     if (found) {
       setFb({ kind: 'bad', msg: found.msg });
     } else if (chosen.isPA) {
-      setFb({ kind: 'bad', msg: 'Not quite. Form λ' + traceName(chosen.idx) + '.[inner meaning], abstracting over the trace variable ' + traceName(chosen.idx) + '.' });
+      setFb({ kind: 'bad', msg: 'Not quite. Form λ' + traceName(indexVar(chosen.idx)) + '.[inner meaning], abstracting over the trace variable ' + traceName(indexVar(chosen.idx)) + '.' });
     } else if (!E.isNormal(parsed.ast)) {
       setFb({ kind: 'bad', msg: 'Not equivalent yet, and a function is still applied to its argument. Check which variable the argument replaces, and reduce it fully.' });
     } else if (chosen.isPM) {
@@ -2567,7 +2570,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
 
         {selected && !qrPick && selected.mode === 'view' && (
           <>
-            <div className="dock-label">⟨{selected.node.label || selected.node.word || '•'}⟩ · resolved by <span style={{color:'var(--good)',fontWeight:600}}>{selected.m.rule}</span></div>
+            <div className="dock-label">⟨{selected.node.label || window.LCFormat.plainLeaf(selected.node.word) || '•'}⟩ · resolved by <span style={{color:'var(--good)',fontWeight:600}}>{selected.m.rule}</span></div>
             <div className="compose-line" style={{fontSize:18}}>
               <Notation ast={selected.m.term} />
               <TypeBadge type={selected.m.type} />
@@ -2637,7 +2640,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
 
         {selected && !qrPick && selected.mode === 'shift' && (
           <>
-            <div className="dock-label">Type-shift ⟨{selected.node.label || (selected.node.word) || '•'}⟩ <span className="dock-sub">current type <TypeBadge type={selected.m.type} /></span></div>
+            <div className="dock-label">Type-shift ⟨{selected.node.label || window.LCFormat.plainLeaf(selected.node.word) || '•'}⟩ <span className="dock-sub">current type <TypeBadge type={selected.m.type} /></span></div>
             <div className="rule-row">
               {selected.shifts.length === 0 && <Feedback kind="info">No type-shifting operations are enabled for a node of this type.</Feedback>}
               {selected.shifts.map((op) => (
@@ -2715,7 +2718,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
 
         {selected && !qrPick && chosen && (() => {
             return (<>
-            <div className="dock-label">{chosen.rule.name} — {chosen.idiom ? 'write the translation' : chosen.isPA ? 'enter the λ-abstraction over ' + traceName(chosen.idx) : chosen.isPM ? 'write the modified predicate' : 'apply β-reduction'}</div>
+            <div className="dock-label">{chosen.rule.name} — {chosen.idiom ? 'write the translation' : chosen.isPA ? 'enter the λ-abstraction over ' + traceName(indexVar(chosen.idx)) : chosen.isPM ? 'write the modified predicate' : 'apply β-reduction'}</div>
             <div className="compose-line">
               {chosen.idiom
                 ? <><span className="lead">daughters →</span>
@@ -2737,7 +2740,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                 : chosen.isPA
                     ? <><span className="lead">abstract over the index <b>{chosen.idx}</b> in →</span>
                         {formulaAt(0, chosen.result.inner)}
-                        <span className="lead" style={{marginLeft:6}}>i.e. bind {traceName(chosen.idx)} with λ</span></>
+                        <span className="lead" style={{marginLeft:6}}>i.e. bind {traceName(indexVar(chosen.idx))} with λ</span></>
                     : <>
                         <span className="lead">combine →</span>
                         {formulaAt(0, chosen.raw || chosen.result.term)}
@@ -2747,7 +2750,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             <div className={'entry-row' + (pieces ? ' pc-on' : '')} ref={entryRef}>
               {pieces && pieces.answer({ status: fb ? (fb.kind === 'good' ? 'ok' : 'err') : '' })}
               <ExpressionInput value={val} onChange={pieces ? pieces.onType : setVal} onSubmit={check} apiRef={api} autoFocus syntax={set && set.syntax}
-                placeholder={pieces ? 'The answer, drawn above: drag pieces of the formula in, or type' : chosen.idiom ? (chosen.rule.key === 'relpro' ? 'Enter λx.…' : 'Enter the translation, e.g. [∃x: …](…)') : chosen.isPA ? 'Enter λ' + traceName(chosen.idx) + '.[…]' : chosen.isPM ? 'Enter the modified predicate λx.[ … ]' : 'Enter the β-reduced result…'}
+                placeholder={pieces ? 'The answer, drawn above: drag pieces of the formula in, or type' : chosen.idiom ? (chosen.rule.key === 'relpro' ? 'Enter λx.…' : 'Enter the translation, e.g. [∃x: …](…)') : chosen.isPA ? 'Enter λ' + traceName(indexVar(chosen.idx)) + '.[…]' : chosen.isPM ? 'Enter the modified predicate λx.[ … ]' : 'Enter the β-reduced result…'}
                 status={fb ? (fb.kind === 'good' ? 'ok' : 'err') : ''} />
               <button className="btn btn-primary" onClick={check}>Check answer</button>
             </div>
@@ -2941,7 +2944,7 @@ function spanOf(node, maxWords) {
   const words = [];
   (function walk(n) {
     if (!n.children || !n.children.length) {
-      const w = n.word || ''; if (!w || /^\d+$/.test(w)) return;
+      const w = window.LCFormat.plainLeaf(n.word); if (!w || /^\d+$/.test(w)) return;
       if (/^t_?\d+$/i.test(w)) { words.push('t'); return; }
       words.push(w);
     } else { (n.children || []).forEach(walk); }
@@ -2967,8 +2970,8 @@ function treeGloss(root) {
   const words = [];
   (function walk(n) {
     if (!n.children || n.children.length === 0) {
-      const w = n.word || '';
-      if (w && !/^\d+$/.test(w) && !/^t_?\d+$/i.test(w)) words.push(w.replace(/-/g, ' '));
+      const w = window.LCFormat.plainLeaf(n.word);
+      if (w && !/^\d+$/.test(w) && !/^[tw]_?[\d₀-₉]+$/i.test(w)) words.push(w.replace(/-/g, ' '));
       return;
     }
     n.children.forEach(walk);

@@ -407,13 +407,14 @@
       }
       return short(list);
     }
+    const idxTypes = F.indexTypes(set, root);
     return (function visit(n) {
-      if (isLeaf(n)) { const m = n.word ? F.leafMeaning(set, n, {}) : null; return m && m.term && m.type ? shifted([Object.assign({ shifts: [] }, { term: m.term, type: m.type, ty: E.typeToStr(m.type), str: E.toStr(m.term) })]) : []; }
+      if (isLeaf(n)) { const m = n.word ? F.leafMeaning(set, n, idxTypes) : null; return m && m.term && m.type ? shifted([Object.assign({ shifts: [] }, { term: m.term, type: m.type, ty: E.typeToStr(m.type), str: E.toStr(m.term) })]) : []; }
       const idx = n.children.find(isIndex), kids = n.children.filter((c) => !isIndex(c)), out = [];
       if (Date.now() > state.until) { state.complete = false; return []; }
       if (idx && kids.length === 1) {
         if (allow.pa === false) return [];
-        for (const m of visit(kids[0])) addMeaning(out, { term: E.normalize(E.Lam('x' + idx.word, m.term)), type: { from: 'e', to: m.type }, shifts: m.shifts });
+        for (const m of visit(kids[0])) addMeaning(out, { term: E.normalize(E.Lam(F.indexVar(set, idx.word, idxTypes[idx.word]), m.term)), type: { from: idxTypes[idx.word] || 'e', to: m.type }, shifts: m.shifts });
         return shifted(out);
       }
       const lists = kids.map(visit);
@@ -647,6 +648,9 @@
   function checkWords(root, set) {
     const unknown = [], noden = [], unread = [], other = [];
     const seen = {}, sl = set.idiom === 'aps';
+    // S147: a type written on a trace that cannot be read, or two for one index
+    const typed = F.typedLeafIssues(set, root), mistyped = new Set(typed.map((x) => x.word));
+    for (const x of typed) if (!other.some((o) => o.msg === x.msg)) other.push({ kind: 'trace-type', msg: x.msg });
     (function walk(n) {
       if (!isLeaf(n)) { n.children.forEach(walk); return; }
       const w = n.word;
@@ -665,6 +669,7 @@
         unknown.push({ word: base, shown: w });
         return;
       }
+      if (mistyped.has(w)) return;
       if (F.traceOf(set, w) || F.treeIndexOf(set, n) !== null || F.isVacuous(set, n) || n.entry != null) return;
       const lx = set.lex[w];
       if (!lx) unknown.push({ word: w, shown: w });

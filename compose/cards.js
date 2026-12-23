@@ -42,7 +42,7 @@
     intension: { title: 'Intension', text: 'A [[function]] from possible worlds, of a [[type]] ⟨s,σ⟩: what an expression means in each world.' },
     bind: { title: 'Binding', text: 'A λ or a quantifier binds the occurrences of its variable in the formula that follows it. A bound variable takes its value from its binder. A variable that nothing binds is [[free]].' },
     free: { title: 'Free variable', text: 'An occurrence of a variable that no λ and no quantifier of the formula [[binds|bind]]. A [[trace]] and a pronoun stay free until a node higher in the tree binds them.' },
-    trace: { title: 'Trace', text: 'What a phrase leaves where it stood when it is [[raised|raising]]. The trace tₙ means the variable xₙ, of type e.' },
+    trace: { title: 'Trace', text: 'What a phrase leaves where it stood when it is [[raised|raising]]. The trace tₙ means the variable xₙ, of type e. The trace of a world means wₙ, of type s, and the trace of a proposition pₙ, of type ⟨s,t⟩.' },
     index: { title: 'Index', text: 'The numeral beside the clause a phrase is [[raised|raising]] to. The node over the two [[binds|bind]] the variable with that number, which is the variable of the [[trace]].' },
     raising: { title: 'Quantifier Raising', text: 'Moves a quantifier phrase to a clause above it. The phrase leaves a [[trace]], and an [[index]] with the number of the trace stands beside the clause.' },
   };
@@ -159,15 +159,15 @@
         def: rule ? pieces(rule.text) : null, step: stepOf(M, r), foot: foot(true) };
     }
     const at = spec && spec.node && M.at[spec.node], word = at && at.leaf ? String(at.node.word || '') : '';
-    const tr = word ? F.traceOf(M.set, word) : null, ix = word ? F.treeIndexOf(M.set, at.node) : null, isIx = ix !== null && ix !== undefined;
+    const tr = word ? F.traceOf(M.set, word) : null, pro = !!tr && /^w/i.test(word), trName = tr ? (pro ? 'w' : 't') + sub(tr.idx) : '', ix = word ? F.treeIndexOf(M.set, at.node) : null, isIx = ix !== null && ix !== undefined;
     if (link.kind === 'phrase') {
       const own = M.at[link.id], words = (link.say.match(/^“[^”]*”/) || [''])[0];
-      return { kicker: tr ? 'Trace' : isIx ? 'Index' : 'Phrase',
-        title: tr ? 't' + sub(tr.idx) : isIx ? String(ix) : words || (own && own.node.label) || '',
+      return { kicker: pro ? 'World pronoun' : tr ? 'Trace' : isIx ? 'Index' : 'Phrase',
+        title: tr ? trName : isIx ? String(ix) : words || (own && own.node.label) || '',
         say: sentence(link.say, link.key), def: null, step: null, foot: foot(false) };
     }
     const tok = spec && spec.tok;
-    return { kicker: 'Binding', title: tok ? (tok.b ? tok.text : nameOf(tok.v || '')) : tr ? 't' + sub(tr.idx) : isIx ? 'Index ' + ix : '',
+    return { kicker: 'Binding', title: tok ? (tok.b ? tok.text : nameOf(tok.v || '')) : tr ? trName : isIx ? 'Index ' + ix : '',
       say: sentence(link.say, link.key), def: null, step: null, foot: foot(false) };
   }
   // The card of a type, read as a type badge prints it.

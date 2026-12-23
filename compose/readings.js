@@ -41,7 +41,7 @@
   // The words under a node, with a gap where a phrase was raised from. An index
   // and a binder that raising put there are not words.
   function wordsOf(n) {
-    if (isLeaf(n)) return /^qrt-/.test(String(n.id)) ? ['_'] : /^qridx-/.test(String(n.id)) || !n.word ? [] : [String(n.word).replace(/_/g, ' ')];
+    if (isLeaf(n)) return /^qrt-/.test(String(n.id)) ? ['_'] : /^qridx-/.test(String(n.id)) || !n.word ? [] : [F.plainLeaf(n.word).replace(/_/g, ' ')];
     return n.children.reduce((a, c) => a.concat(wordsOf(c)), []);
   }
   const phrase = (n) => wordsOf(n).join(' ');

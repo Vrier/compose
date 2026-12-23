@@ -358,7 +358,7 @@
         "tree": {
           "type": "string",
           "minLength": 1,
-          "description": "Labeled-bracket tree: [.Label child child]. A leaf is a lexicon word, a trace is t_1, an index leaf is a bare number."
+          "description": "Labeled-bracket tree: [.Label child child]. A leaf is a lexicon word, a trace is t_1 (of type e, or of the type written after it: t_1<s>), a world pronoun is w_1<s>, an index leaf is a bare number."
         },
         "sentence": {
           "type": "string",
