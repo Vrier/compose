@@ -167,8 +167,8 @@ connection.</p>
 <thead><tr><th>Method</th><th>Behaviour</th></tr></thead>
 <tbody>
 <tr><td><b>An unlock code</b></td><td>For hosted material you control (a <em>version</em>, <a href="#hosting">below</a>). Students enter the six-character code once, and register or log in when asked; the class then opens at its first worksheet, stays in their sidebar under <b>My classes</b>, and their progress syncs to their account. You can change the content after distribution. Hosting a version is instructor-only — students can register, redeem codes and sync progress, but cannot publish hosted material.</td></tr>
-<tr><td><b>A library code / QR / link</b></td><td>Every built-in worksheet, chapter and whole collection has a fixed six-character code — no account needed on either side. Students enter it under “Unlock with a code” (or scan the QR / open the link, which encodes <code>/?code=CODE</code>): the content is fetched into the app, opens immediately, and stays in their sidebar under <b>Unlocked</b>. Students don’t see the full library by default, so the code is how you point a class at exactly the right shelf. Find the codes in the app: a worksheet’s <b>Code</b> and <b>QR &amp; link</b> rows at the foot of its exercise list, the code button (#) beside chapter headings and the Full-library rows (instructor sidebar) — or simply right-click any worksheet or chapter row in the sidebar: a small menu offers <b>Share code</b>, <b>QR &amp; link</b> and, on a worksheet row for an instructor, <b>Copy to editor</b>. Your own hosted versions’ sidebar rows offer the same right-click share menu — there it carries the version’s <em>unlock code</em>, with <b>Edit</b> opening the hosted editor instead of Copy to editor. The whole-collection codes: C&amp;C <code>KT6WF4</code>, H&amp;K <code>CETGZ4</code>, papers <code>QIPYVM</code>. Chapter codes: <code>cc/ch6 DXKHFU</code> · <code>cc/ch7 QI753D</code> · <code>cc/ch8 U9INJS</code> · <code>cc/ch10 JV5NKN</code> · <code>cc/ch11 F7Q8Y7</code> · <code>cc/ch12 7N7UWF</code> · <code>cc/ch13 VYDXIG</code> · <code>hk/ch1 2U95R2</code> · <code>hk/ch2 IWAHYZ</code> · <code>hk/ch4 YPEQCQ</code> · <code>hk/ch5 8IIRCE</code> · <code>hk/ch6 3FCWXC</code> · <code>hk/ch7 AUY39C</code> · <code>hk/ch9 C64QMV</code> · <code>hk/ch12 R53MVA</code> · <code>papers/partee 4UV9HE</code> · <code>papers/ptq JKTYCU</code> · <code>papers/krifka QGAWIZ</code> · <code>papers/davidson TRGU6C</code> · <code>papers/partee-rooth 3IKHNW</code> · <code>papers/barwise-cooper Y97C9T</code> · <code>papers/link SBG4MN</code>.</td></tr>
-<tr><td><code>/v/&lt;slug&gt;</code></td><td>A version’s direct student link: the same content the unlock code enrols students in, without an account. Progress stays in that browser only. Kept for handout/QR distribution and as the no-account path; a printed link keeps working alongside the code.</td></tr>
+<tr><td><b>A library code / QR / link</b></td><td>Every built-in worksheet, chapter and whole collection has a fixed six-character code — no account needed on either side. Students enter it under “Unlock with a code” (or scan the QR / open the link, which encodes <code>/?code=CODE</code>): the content is fetched into the app, opens immediately, and stays in their sidebar under <b>Unlocked</b>. Students don’t see the full library by default, so the code is how you point a class at exactly the right shelf; a student who searches for a library worksheet by its title, chapter or book does find it and can open it. Find the codes in the app: a worksheet’s <b>Code</b> and <b>QR &amp; link</b> rows at the foot of its exercise list, the code button (#) beside chapter headings and the Full-library rows (instructor sidebar) — or simply right-click any worksheet or chapter row in the sidebar: a small menu offers <b>Share code</b>, <b>QR &amp; link</b> and, on a worksheet row for an instructor, <b>Copy to editor</b>. Your own hosted versions’ sidebar rows offer the same right-click share menu — there it carries the version’s <em>unlock code</em>, with <b>Edit</b> opening the hosted editor instead of Copy to editor. The whole-collection codes: C&amp;C <code>KT6WF4</code>, H&amp;K <code>CETGZ4</code>, papers <code>QIPYVM</code>. Chapter codes: <code>cc/ch6 DXKHFU</code> · <code>cc/ch7 QI753D</code> · <code>cc/ch8 U9INJS</code> · <code>cc/ch10 JV5NKN</code> · <code>cc/ch11 F7Q8Y7</code> · <code>cc/ch12 7N7UWF</code> · <code>cc/ch13 VYDXIG</code> · <code>hk/ch1 2U95R2</code> · <code>hk/ch2 IWAHYZ</code> · <code>hk/ch4 YPEQCQ</code> · <code>hk/ch5 8IIRCE</code> · <code>hk/ch6 3FCWXC</code> · <code>hk/ch7 AUY39C</code> · <code>hk/ch9 C64QMV</code> · <code>hk/ch12 R53MVA</code> · <code>papers/partee 4UV9HE</code> · <code>papers/ptq JKTYCU</code> · <code>papers/krifka QGAWIZ</code> · <code>papers/davidson TRGU6C</code> · <code>papers/partee-rooth 3IKHNW</code> · <code>papers/barwise-cooper Y97C9T</code> · <code>papers/link SBG4MN</code>.</td></tr>
+<tr><td><code>/v/&lt;slug&gt;</code></td><td>A version’s direct student link: the same content the unlock code enrols students in, without an account. Progress stays in that browser only. This is the link and QR code the Share dialog gives under <b>Without an account</b>; a printed one keeps working alongside the code.</td></tr>
 </tbody>
 </table>
 
@@ -457,7 +457,9 @@ for a hosted worksheet — or <b>⇗ Host &amp; get code</b> for one not hosted
 yet, which creates the version for you — and the same ⇗ Share button sits
 above a hosted worksheet’s derivation. Every entry point opens the share
 dialog, which leads with the unlock code (⧉ Copy, ↻ New code) and carries
-the QR code, the <code>/v/</code> link and a printable handout below.</p>
+a link, its QR code and a printable handout below. A switch says what the
+link and the QR code open: the class <b>with an account</b>, which is shown
+first, or the worksheets <b>without an account</b>.</p>
 
 <figure class="guide-fig"><video controls muted playsinline loop preload="metadata" src="/guide/wt-host.mp4"></video>
 <figcaption>The instructor side, recorded end to end: signing in, the My versions page, copying the unlock code, the ⇗ Share dialog that leads with the code, and choosing the class content on the Assign &amp; share page.</figcaption></figure>
@@ -525,11 +527,15 @@ enter it in the sidebar’s “Unlock with a code” row (on a phone, on Home). 
 
 <p><em>The ⇗ Share dialog</em> (on the My versions row, in the editor
 header, or above a hosted worksheet’s derivation) is the one complete
-share surface: the unlock code first, then the direct
-<code>/v/&lt;slug&gt;</code> link as text, a QR code, a PNG download and a
-printable A4 handout. The link and QR work without any account — use them
-where accounts are not wanted; progress then stays in each student’s
-browser instead of on an account, and enrolment counts are not tracked.</p>
+share surface: the unlock code first, then a link as text, its QR code, a
+PNG download and a printable A4 handout. The switch above the QR code
+chooses the link. <b>With an account</b>, shown first, gives
+<code>/?code=CODE</code>: a student who scans or opens it signs in, creating
+the free account if needed, and is in the class as if the code had been
+typed. A new code stops that link and its QR code. <b>Without an account</b>
+gives the direct <code>/v/&lt;slug&gt;</code> link: use it where accounts are
+not wanted; progress then stays in each student’s browser, and the student
+is not counted in the class.</p>
 
 <h3>What the student link opens</h3>
 <p><code>/v/&lt;slug&gt;</code> serves the same app, loaded with the

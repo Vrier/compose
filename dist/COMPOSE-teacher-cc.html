@@ -1987,9 +1987,11 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .vd-notes-state { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
 .vd-foot { margin-top: 20px; font-size: 12px; color: var(--faint-text); text-align: center; }
 .vd-foot a { color: var(--accent-ink); }
-.vd-share { max-width: 420px; text-align: center; border-radius: 13px; }
-.vd-share-title { margin: 0 0 14px; font-size: 20px; }
-.vd-qr { border-radius: 8px; background: #fff; }
+/* S138: the box has its own margins and scrolls when the window is lower than it;
+   the QR code is drawn at 300px for the PNG and shown as large as the height allows */
+.vd-share { max-width: 480px; max-height: 92vh; text-align: center; border-radius: 13px; box-sizing: border-box; padding: 0 22px 18px; overflow-y: auto; }
+.modal .vd-share-title, .vd-share-title { margin: 0 0 14px; padding: 20px 0 0; font-size: 20px; }
+.vd-qr { flex: none; align-self: center; border-radius: 8px; background: #fff; width: clamp(170px, 30vh, 300px) !important; height: auto !important; aspect-ratio: 1; }
 .vd-share-url { font-size: 13px; margin: 12px 0; word-break: break-all; color: var(--muted); }
 .vd-share-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 10px; }
 .vd-share-note { margin-top: 8px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
@@ -2000,6 +2002,19 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .vd-share-code-row { display: flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .vd-share-code-big { font-size: 30px; font-weight: 700; letter-spacing: 0.14em; color: var(--ink); }
 .vd-share-or { margin: 10px 0 8px; font-size: 12px; color: var(--muted); }
+/* S138: a library worksheet among the results of a search: its chapter under its title */
+.ws-lib-label { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left; }
+.ws-lib-ch { display: block; margin-top: 1px; font-size: 11px; font-weight: 400; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* on the phone's Home: a book where a worksheet of one's own has its ring */
+.mb-lib-ico { flex: none; display: grid; place-items: center; width: 30px; color: var(--muted); }
+.mb-page-says.mb-lib-says { margin: 0 0 8px; padding: 0 18px; }
+/* S138: which of the two links the QR carries */
+.vd-share-how { display: flex; flex-direction: column; align-items: center; margin: 4px 0 12px; }
+.vd-share-how .vd-share-or { margin: 8px 0 7px; }
+.vd-share-how .seg-mini-btn { padding: 6px 12px; }
+.vd-share-how .seg-mini-btn:disabled { opacity: .5; cursor: default; }
+.vd-share-how .seg-mini-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.vd-share-what { margin: 0 0 12px; font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
 .ph-share-btn, .fe-share-btn {
   font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
   padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--accent);
@@ -3405,6 +3420,50 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
     grid-column: 2; grid-row: 1 / -1; max-height: none; height: 100%; border-top: 0; border-radius: 0;
     border-left: var(--bw) solid var(--line); box-shadow: none; padding-right: calc(14px + env(safe-area-inset-right, 0px));
   }
+}
+
+/* S138: a page that scrolls is positioned, so that the labels placed out of sight
+   in it (.sr-only) scroll with it. Without this they stood where the page's end
+   would be, the app itself became a little higher than the screen, and a drag
+   past the end of a worksheet's page lifted the tabs off the foot. */
+.mb-scroll, .mb-push-body { position: relative; }
+
+/* ---- S138: a low and narrow window ------------------------------------------
+   A desk's page read at 400% is some 360 by 225: the phone's layout with next
+   to no height. The bars across the top and the foot took most of it, and the
+   tree and the step shared what was left with nothing to scroll. Here, as on a
+   phone held sideways, the tabs, or an exercise's way back and reference, stand
+   down the left edge, without their names; and the exercise is one column that
+   scrolls, the tree at its own height and the step under it. A phone held
+   upright is taller than this even with its bars showing, and with the keyboard
+   up the rules of html.kb-up hold. */
+@media (max-height: 420px) and (max-width: 539.98px) {
+  html:not(.kb-up) .app.is-mobile { flex-direction: row; }
+  html:not(.kb-up) .app.is-mobile > .app-main { flex: 1; min-width: 0; }
+  html:not(.kb-up) .app.is-mobile > .mb-foot {
+    order: -1; flex: none; width: 48px; height: 100%; padding: 0; overflow-y: auto; scrollbar-width: none;
+    border-top: 0; border-right: var(--bw) solid var(--line);
+  }
+  html:not(.kb-up) .app.is-mobile .mb-tabbar { min-height: 100%; grid-template-columns: 1fr; grid-template-rows: repeat(3, 1fr); }
+  html:not(.kb-up) .app.is-mobile .mb-tab { min-width: 0; min-height: 44px; padding: 0; justify-content: center; }
+  html:not(.kb-up) .app.is-mobile .mb-tab-label,
+  html:not(.kb-up) .mb-derive .mb-back-to,
+  html:not(.kb-up) .mb-derive .mb-top-btn > span:not(.todo-dot) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  html:not(.kb-up) .app.is-mobile .mb-tab.on { box-shadow: inset 2px 0 0 var(--accent); }
+  html:not(.kb-up) .mb-derive { flex-direction: row; }
+  html:not(.kb-up) .mb-derive > .mb-dhead {
+    flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 6px; width: 48px; min-height: 0; padding: 4px 2px;
+    overflow-y: auto; scrollbar-width: none; border-bottom: 0; border-right: var(--bw) solid var(--line);
+  }
+  html:not(.kb-up) .mb-derive .mb-back { flex: none; justify-content: center; padding: 0; }
+  html:not(.kb-up) .mb-derive .mb-top-btn { min-height: 44px; padding: 0; border-radius: 12px; }
+  /* positioned, so that what is placed out of sight inside it scrolls with it */
+  html:not(.kb-up) .app.is-mobile .stage.phone-stage { overflow-y: auto; position: relative; }
+  html:not(.kb-up) .app.is-mobile .stage.phone-stage > * { flex: none; }
+  html:not(.kb-up) .app.is-mobile .stage.phone-stage > .focus-shell { overflow: visible; }
+  html:not(.kb-up) .app.is-mobile .stage.phone-stage > .dock { max-height: none; overflow: visible; }
+  /* a box that rises from the foot of the page is as high as the window at most */
+  .ul-dialog { max-height: 100dvh; overflow-y: auto; }
 }
 
 /* ---- S131: the buttons ------------------------------------------------------
@@ -18486,10 +18545,12 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
   } }, "Register")), classCode && /* @__PURE__ */ React.createElement("div", { className: "si-class", role: "status" }, "Your class code ", /* @__PURE__ */ React.createElement("b", { className: "mono" }, classCode), " is kept. The class opens once ", mode === "register" ? "your account is made" : "you are logged in", "."), /* @__PURE__ */ React.createElement("form", { onSubmit: submit }, /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Email", /* @__PURE__ */ React.createElement("input", { className: "si-input", type: "email", autoComplete: "username", value: email, onChange: (e) => setEmail(e.target.value), placeholder: "you@university.edu", required: true, autoFocus: true })), /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Password", mode === "register" ? /* @__PURE__ */ React.createElement("span", { className: "si-hint-inline" }, " \u2014 at least 10 characters") : null, /* @__PURE__ */ React.createElement("input", { className: "si-input", type: "password", autoComplete: mode === "register" ? "new-password" : "current-password", value: pw, onChange: (e) => setPw(e.target.value), placeholder: "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022", required: true, minLength: mode === "register" ? 10 : void 0 })), mode === "register" && !showCode && !classCode && /* @__PURE__ */ React.createElement("button", { type: "button", className: "si-code-link", onClick: () => setShowCode(true) }, "I have an invite code"), mode === "register" && showCode && /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Instructor invite code ", /* @__PURE__ */ React.createElement("span", { className: "si-hint-inline" }, "\u2014 optional"), /* @__PURE__ */ React.createElement("input", { className: "si-input si-code-input mono", value: code, onChange: (e) => setCode(e.target.value), placeholder: "leave blank for a practice account" }), /* @__PURE__ */ React.createElement("span", { className: "si-hint" }, "With a code you get authoring, hosting, sharing and the instructor tools. Without one you get an account that keeps your classes and progress.")), err && /* @__PURE__ */ React.createElement("div", { className: "si-err", role: "alert" }, err), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary si-submit", disabled: busy }, busy ? "\u2026" : mode === "login" ? "Log in" : wantInvite ? "Create instructor account" : "Create practice account")), mode === "register" && /* @__PURE__ */ React.createElement("div", { className: "si-note" }, "The server sends no email at all \u2014 no verification, no reset \u2014 so remember your password; if you forget it, only the administrator can reset it.", " ", "The account keeps your email address, a hash of your password, which exercises you have solved and the classes you join, until you delete it. ", /* @__PURE__ */ React.createElement("a", { href: "/about/#accounts", target: "_blank", rel: "noopener" }, "What is stored"), ".", classCode ? null : /* @__PURE__ */ React.createElement(React.Fragment, null, " Invite codes come from ", /* @__PURE__ */ React.createElement("a", { href: "mailto:tmurrays@tcd.ie" }, "tmurrays@tcd.ie"), "."))), /* @__PURE__ */ React.createElement("div", { className: "si-tiers" }, /* @__PURE__ */ React.createElement("div", { className: "si-tiers-kicker" }, "What an account changes"), tierRows.map((t) => /* @__PURE__ */ React.createElement("div", { className: "si-tier", key: t.title }, /* @__PURE__ */ React.createElement("span", { className: "si-tier-mark " + t.cls, "aria-hidden": "true" }, t.mark), /* @__PURE__ */ React.createElement("div", { className: "si-tier-main" }, /* @__PURE__ */ React.createElement("div", { className: "si-tier-title" }, t.title), /* @__PURE__ */ React.createElement("div", { className: "si-tier-body" }, t.body)))))));
 }
 function VersionShareModal({ v, onClose, token, onCode }) {
-  const url = window.location.origin + "/v/" + v.slug;
   const canvasRef = useRef(null);
   const [copied, setCopied] = useState(false);
   const [code, setCode] = useState(v.unlockCode || "");
+  const [how, setHow] = useState("account");
+  const withAccount = how === "account" && !!code;
+  const url = window.location.origin + (withAccount ? "/?code=" + code : "/v/" + v.slug);
   const [copiedCode, setCopiedCode] = useState(false);
   const [busyCode, setBusyCode] = useState(false);
   async function newCode() {
@@ -18529,7 +18590,7 @@ function VersionShareModal({ v, onClose, token, onCode }) {
     if (!canvasRef.current) return;
     const a = document.createElement("a");
     a.href = canvasRef.current.toDataURL("image/png");
-    a.download = "compose-" + v.slug + "-qr.png";
+    a.download = "compose-" + v.slug + (withAccount ? "-class" : "") + "-qr.png";
     a.click();
   }
   function printHandout() {
@@ -18540,7 +18601,7 @@ function VersionShareModal({ v, onClose, token, onCode }) {
       window.alert("Pop-up blocked \u2014 allow pop-ups to print the handout.");
       return;
     }
-    w.document.write('<!DOCTYPE html><html><head><title></title><style>@page { size: A4; margin: 25mm; }body { font-family: Georgia, serif; color: #222; text-align: center; margin: 0; }h1 { font-size: 28pt; margin: 22mm 0 4mm; font-weight: 600; }.url { font-family: monospace; font-size: 15pt; margin: 0 0 14mm; word-break: break-all; }img { width: 100mm; height: 100mm; }.foot { margin-top: 14mm; font-size: 11pt; color: #666; }<\/style></head><body><h1></h1><div class="url"></div><img src="' + png + '" alt="QR code" /><div class="foot">Scan the code or type the address. Your progress is saved in your own browser \u2014 use the same device and browser to continue.</div></body></html>');
+    w.document.write('<!DOCTYPE html><html><head><title></title><style>@page { size: A4; margin: 25mm; }body { font-family: Georgia, serif; color: #222; text-align: center; margin: 0; }h1 { font-size: 28pt; margin: 22mm 0 4mm; font-weight: 600; }.url { font-family: monospace; font-size: 15pt; margin: 0 0 14mm; word-break: break-all; }img { width: 100mm; height: 100mm; }.foot { margin-top: 14mm; font-size: 11pt; color: #666; }<\/style></head><body><h1></h1><div class="url"></div><img src="' + png + '" alt="QR code" /><div class="foot">' + (withAccount ? "Scan the code or type the address, then sign in or create a free account. Your progress is kept on your account and follows you to any device." : "Scan the code or type the address. Your progress is saved in your own browser \u2014 use the same device and browser to continue.") + "</div></body></html>");
     const doc = w.document;
     doc.title = "COMPOSE \u2014 " + v.title;
     doc.querySelector("h1").textContent = v.title;
@@ -18549,7 +18610,7 @@ function VersionShareModal({ v, onClose, token, onCode }) {
     w.focus();
     setTimeout(() => w.print(), 250);
   }
-  return /* @__PURE__ */ React.createElement("div", { className: "modal-backdrop", onClick: onClose }, /* @__PURE__ */ React.createElement("div", { className: "modal vd-share", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("h3", { className: "vd-share-title" }, v.title), /* @__PURE__ */ React.createElement("div", { className: "vd-share-code" }, /* @__PURE__ */ React.createElement("span", { className: "vd-share-code-kicker" }, "Unlock code \u2014 students sign in and enter this"), /* @__PURE__ */ React.createElement("div", { className: "vd-share-code-row" }, /* @__PURE__ */ React.createElement("span", { className: "vd-share-code-big mono" }, code || "\u2014"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary", onClick: copyCode, disabled: !code }, copiedCode ? "\u2713 Copied" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("copy"), "Copy code")), token ? /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost", onClick: newCode, disabled: busyCode, title: "Generate a new code \u2014 the old one stops working" }, busyCode ? "\u2026" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("refresh-cw"), "New code")) : null)), /* @__PURE__ */ React.createElement("div", { className: "vd-share-or" }, "or share the no-account link"), window.QRCode ? /* @__PURE__ */ React.createElement("canvas", { ref: canvasRef, className: "vd-qr", width: 300, height: 300 }) : null, /* @__PURE__ */ React.createElement("div", { className: "vd-share-url mono" }, url), /* @__PURE__ */ React.createElement("div", { className: "vd-share-actions" }, /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", onClick: copy }, copied ? "\u2713 Copied" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("copy"), "Copy link")), window.QRCode ? /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: downloadPng }, icoL("download"), "QR as PNG") : null, window.QRCode ? /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: printHandout }, icoL("printer"), "Print A4 handout") : null, /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: onClose }, "Close")), /* @__PURE__ */ React.createElement("div", { className: "vd-share-note" }, "Links are live: editing the version updates what students see at this same URL \u2014 printed QR codes stay valid.")));
+  return /* @__PURE__ */ React.createElement("div", { className: "modal-backdrop", onClick: onClose }, /* @__PURE__ */ React.createElement("div", { className: "modal vd-share", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("h3", { className: "vd-share-title" }, v.title), /* @__PURE__ */ React.createElement("div", { className: "vd-share-code" }, /* @__PURE__ */ React.createElement("span", { className: "vd-share-code-kicker" }, "Unlock code \u2014 students sign in and enter this"), /* @__PURE__ */ React.createElement("div", { className: "vd-share-code-row" }, /* @__PURE__ */ React.createElement("span", { className: "vd-share-code-big mono" }, code || "\u2014"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary", onClick: copyCode, disabled: !code }, copiedCode ? "\u2713 Copied" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("copy"), "Copy code")), token ? /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost", onClick: newCode, disabled: busyCode, title: "Generate a new code \u2014 the old one stops working" }, busyCode ? "\u2026" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("refresh-cw"), "New code")) : null)), /* @__PURE__ */ React.createElement("div", { className: "vd-share-how" }, /* @__PURE__ */ React.createElement("span", { className: "vd-share-or", id: "vd-share-how-label" }, "Link and QR code open the class"), /* @__PURE__ */ React.createElement("div", { className: "seg-mini", role: "group", "aria-labelledby": "vd-share-how-label" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "seg-mini-btn" + (withAccount ? " on" : ""), "aria-pressed": withAccount, disabled: !code, onClick: () => setHow("account") }, "With an account"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "seg-mini-btn" + (withAccount ? "" : " on"), "aria-pressed": !withAccount, onClick: () => setHow("open") }, "Without an account"))), window.QRCode ? /* @__PURE__ */ React.createElement("canvas", { ref: canvasRef, className: "vd-qr", width: 300, height: 300, role: "img", "aria-label": "QR code for " + url }) : null, /* @__PURE__ */ React.createElement("div", { className: "vd-share-url mono" }, url), /* @__PURE__ */ React.createElement("div", { className: "vd-share-what", role: "status" }, withAccount ? "Students scan or open this, sign in, and the class is on their account. Their progress follows them to any device." : "Opens the worksheets with no sign-in. Progress stays in that one browser, and the student is not counted in the class."), /* @__PURE__ */ React.createElement("div", { className: "vd-share-actions" }, /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", onClick: copy }, copied ? "\u2713 Copied" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("copy"), "Copy link")), window.QRCode ? /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: downloadPng }, icoL("download"), "QR as PNG") : null, window.QRCode ? /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: printHandout }, icoL("printer"), "Print A4 handout") : null, /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: onClose }, "Close")), /* @__PURE__ */ React.createElement("div", { className: "vd-share-note" }, withAccount ? "What you change in the version reaches students through this same link. A new code stops this link and its QR code; students already in the class stay in it." : "What you change in the version reaches students at this same address, so a printed QR code stays good.")));
 }
 function composeCuratedRegistry() {
   return typeof window !== "undefined" && Array.isArray(window.COMPOSE_CURATED) ? window.COMPOSE_CURATED : [];
@@ -20387,6 +20448,32 @@ function App() {
     () => unlocked.map((k) => composeCuratedByKey(k)).filter(Boolean),
     [unlocked]
   );
+  const libraryIndex = React.useMemo(() => {
+    const out = [];
+    if (!isFullBuild) return out;
+    composeLibraryFamilies().forEach((f) => (f.chapters || []).forEach((c) => (c.worksheets || []).forEach((w) => {
+      const entry = composeCuratedForWorksheet(w.key);
+      if (entry) out.push({ key: w.key, title: w.title, n: w.n, chapter: c.title, entry, hay: (w.title + " " + c.title + " " + f.title).toLowerCase() });
+    })));
+    return out;
+  }, []);
+  const libraryHay = React.useMemo(() => {
+    const m = {};
+    libraryIndex.forEach((w) => {
+      m[w.key] = w.hay;
+    });
+    return m;
+  }, [libraryIndex]);
+  function searchWorksheets(q) {
+    const have = {};
+    const mine = LIB.filter((l) => {
+      have[l.key] = true;
+      return ((l.title || "") + " " + (collectionOf(l) || "") + " " + (libraryHay[l.key] || "")).toLowerCase().includes(q);
+    });
+    const found = libraryIndex.filter((w) => !have[w.key] && w.hay.includes(q));
+    const own = (w) => w.title.toLowerCase().includes(q);
+    return { mine, library: found.filter(own).concat(found.filter((w) => !own(w))) };
+  }
   useEffect(() => {
     if (!isFullBuild) return;
     const keys = [];
@@ -21386,7 +21473,7 @@ function App() {
   }
   function renderSidebarBody() {
     const q = navQuery.trim().toLowerCase();
-    const results = q ? LIB.filter((l) => (l.title || "").toLowerCase().includes(q)).slice(0, 24) : null;
+    const results = q ? searchWorksheets(q) : null;
     const instrOpen = !!(footPop && footPop.id === "instr");
     const instrOn = ["editor", "scratch", "assign", "dash"].indexOf(page) !== -1 || page === "doc" && GUIDE_PAGE && docPath === GUIDE_PAGE.path;
     const helpOn = page === "doc" && !(GUIDE_PAGE && docPath === GUIDE_PAGE.path);
@@ -21399,7 +21486,19 @@ function App() {
         "aria-label": "Search worksheets",
         placeholder: "Search worksheets\u2026"
       }
-    ), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-kbd", title: "Command palette (\u2318K)", "aria-label": "Open the command palette", onClick: () => openPalette() }, "\u2318K"))), /* @__PURE__ */ React.createElement("div", { className: "sb-scroll" }, results ? /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "sb-kicker" }, results.length, " ", results.length === 1 ? "result" : "results"), results.map((l) => renderWsRow(l)), results.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "sb-empty-note" }, "Nothing matches \u201C", navQuery.trim(), "\u201D. Try a chapter number, or a phrase from a worksheet title.")) : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "sb-kicker" }, "Library"), renderLibrary())), /* @__PURE__ */ React.createElement("div", { className: "sb-nav" }, footRow("progress", ico("check-circle"), "Progress", grandSolved + " solved", () => {
+    ), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-kbd", title: "Command palette (\u2318K)", "aria-label": "Open the command palette", onClick: () => openPalette() }, "\u2318K"))), /* @__PURE__ */ React.createElement("div", { className: "sb-scroll" }, results ? /* @__PURE__ */ React.createElement("div", null, (results.mine.length > 0 || results.library.length === 0) && /* @__PURE__ */ React.createElement("div", { className: "sb-kicker" }, results.mine.length, " ", results.mine.length === 1 ? "result" : "results"), results.mine.slice(0, 24).map((l) => renderWsRow(l)), results.library.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "sb-kicker" }, "Library \xB7 ", results.library.length), results.library.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "sb-empty-note" }, "Open to everyone. Opening one adds it to your list."), results.library.slice(0, 24).map((w) => /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        key: "lib:" + w.key,
+        className: "sb-row sb-ws-row",
+        onClick: () => applyCuratedEntry(w.entry)
+      },
+      /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, ico("book", 14)),
+      /* @__PURE__ */ React.createElement("span", { className: "ws-lib-label" }, /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, w.title), /* @__PURE__ */ React.createElement("span", { className: "ws-lib-ch" }, w.chapter)),
+      /* @__PURE__ */ React.createElement("span", { className: "sb-row-note" }, w.n),
+      /* @__PURE__ */ React.createElement("span", { className: "sb-ws-caret", "aria-hidden": "true" }, "\u203A")
+    )), results.mine.length + results.library.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "sb-empty-note" }, "Nothing matches \u201C", navQuery.trim(), "\u201D. Try a chapter number, or a phrase from a worksheet title.")) : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "sb-kicker" }, "Library"), renderLibrary())), /* @__PURE__ */ React.createElement("div", { className: "sb-nav" }, footRow("progress", ico("check-circle"), "Progress", grandSolved + " solved", () => {
       setFootPop(null);
       setDrawer(null);
       setPage("progress");
@@ -21750,10 +21849,13 @@ function App() {
     const out = [];
     LIB.forEach((l) => {
       const coll = collectionOf(l) || "Worksheets";
-      if (q && !((l.title || "") + " " + coll).toLowerCase().includes(q)) return;
+      if (q && !((l.title || "") + " " + coll + " " + (libraryHay[l.key] || "")).toLowerCase().includes(q)) return;
       out.push({ glyph: ico("layers", 15), label: l.title, kicker: coll, act: () => openWorksheetKey(l.key) });
     });
     return out;
+  }
+  function paletteLibraryRows(q) {
+    return searchWorksheets(q).library.map((w) => ({ glyph: ico("book", 15), label: w.title, kicker: w.chapter, act: () => applyCuratedEntry(w.entry) }));
   }
   function paletteExerciseRows(q) {
     const out = [];
@@ -21841,6 +21943,7 @@ function App() {
       return rows;
     }
     push("Worksheets", paletteWorksheetRows(q));
+    push("Library", paletteLibraryRows(q));
     push("Exercises in this worksheet", paletteExerciseRows(q));
     push("Pages", palettePageRows(q));
     push("Actions", paletteActionRows(q));
@@ -22291,7 +22394,7 @@ function App() {
         mbPush("scratch", MB_TO_INSTR);
       } else mbShow(hasContent ? "sheet" : "home");
     };
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-dhead" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-back", onClick: back, "aria-label": "Back to " + to }, /* @__PURE__ */ React.createElement("span", { className: "mb-back-ico", "aria-hidden": "true" }, ico("chevron-left", 24)), /* @__PURE__ */ React.createElement("span", { className: "mb-back-to" }, to)), custom && custom.test && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-top-btn", onClick: () => openEditorSurface() }, ico("edit-3", 19), /* @__PURE__ */ React.createElement("span", null, "Editor")), hasContent && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-top-btn", "aria-haspopup": "dialog", onClick: () => setSheet("reference"), title: "Lexicon, Rules, Notes" }, ico("book-open", 19), /* @__PURE__ */ React.createElement("span", null, "Reference"), lexTodo > 0 && /* @__PURE__ */ React.createElement("span", { className: "todo-dot", key: curKey }, lexTodo, /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " to write"))));
+    return /* @__PURE__ */ React.createElement("div", { className: "mb-dhead" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-back", onClick: back, "aria-label": "Back to " + to, title: "Back to " + to }, /* @__PURE__ */ React.createElement("span", { className: "mb-back-ico", "aria-hidden": "true" }, ico("chevron-left", 24)), /* @__PURE__ */ React.createElement("span", { className: "mb-back-to" }, to)), custom && custom.test && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-top-btn", onClick: () => openEditorSurface() }, ico("edit-3", 19), /* @__PURE__ */ React.createElement("span", null, "Editor")), hasContent && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-top-btn", "aria-haspopup": "dialog", onClick: () => setSheet("reference"), title: "Lexicon, Rules, Notes" }, ico("book-open", 19), /* @__PURE__ */ React.createElement("span", null, "Reference"), lexTodo > 0 && /* @__PURE__ */ React.createElement("span", { className: "todo-dot", key: curKey }, lexTodo, /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " to write"))));
   }
   function renderMobileSheet() {
     const codeRows = (() => {
@@ -22513,6 +22616,7 @@ function App() {
         key: tb.id,
         type: "button",
         "aria-current": at === tb.id ? "page" : void 0,
+        title: tb.label,
         className: "mb-tab" + (at === tb.id ? " on" : ""),
         onClick: tb.go
       },
@@ -22523,7 +22627,7 @@ function App() {
   const MB_FAMS = { cc: "Coppock & Champollion", hk: "Heim & Kratzer", aps: "Altshuler, Parsons & Schwarzschild" };
   function renderMobileHome() {
     const q = mbQuery.trim().toLowerCase();
-    const results = q ? LIB.filter((l) => ((l.title || "") + " " + (collectionOf(l) || "")).toLowerCase().includes(q)).slice(0, 30) : null;
+    const results = q ? searchWorksheets(q) : null, found = results ? results.mine.length + results.library.length : 0;
     const cols = mbCollections(), total = cols.reduce((a, c) => a + c.items.length, 0);
     const all = total <= 8;
     const activeCol = cols.find((c) => c.items.some((l) => !custom && l.key === fileKey));
@@ -22557,7 +22661,7 @@ function App() {
     } }, ico("user", 18), /* @__PURE__ */ React.createElement("span", null, "Sign in"))), !cont && grandSolved === 0 && /* @__PURE__ */ React.createElement("p", { className: "mb-home-says" }, "Each exercise is a sentence with its tree. Work out what every node means, from the words up to the sentence.", ASSIGNMENT ? " Your work is kept in this browser, so come back on this device to go on with it." : ""), unlockSays && /* @__PURE__ */ React.createElement("div", { className: "mb-said" }, ico("unlock", 17), /* @__PURE__ */ React.createElement("span", null, unlockSays)), cont && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-cont", onClick: () => mbOpen(cont) }, /* @__PURE__ */ React.createElement("span", { className: "mb-cont-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-over" }, cont.visited ? "Continue" : "Next exercise"), /* @__PURE__ */ React.createElement("span", { className: "mb-cont-ex lx" }, navLabel(cont.g, cont.p)), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-note" }, cont.l.title, " \xB7 exercise ", cont.n, " of ", cont.of)), /* @__PURE__ */ React.createElement("span", { className: "mb-cont-go", "aria-hidden": "true" }, ico("chevron-right", 24))), start && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-cont", onClick: () => openWorksheetKey(start.key) }, /* @__PURE__ */ React.createElement("span", { className: "mb-cont-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-over" }, "Start here"), /* @__PURE__ */ React.createElement("span", { className: "mb-cont-ex" }, start.title), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-note" }, mbTally(start).of, " exercises")), /* @__PURE__ */ React.createElement("span", { className: "mb-cont-go", "aria-hidden": "true" }, ico("chevron-right", 24))), isFullBuild && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost mb-unlock-btn", onClick: () => {
       setSheet(null);
       setUnlockOpen(true);
-    } }, ico("unlock", 17), /* @__PURE__ */ React.createElement("span", null, "Unlock with a code")), total > 8 && /* @__PURE__ */ React.createElement("div", { className: "mb-search" }, /* @__PURE__ */ React.createElement("span", { className: "mb-search-glyph", "aria-hidden": "true" }, ico("search", 17)), /* @__PURE__ */ React.createElement("input", { type: "search", value: mbQuery, onChange: (e) => setMbQuery(e.target.value), "aria-label": "Search worksheets", placeholder: "Search worksheets" })), results ? /* @__PURE__ */ React.createElement("section", { className: "mb-shelf", "aria-label": "Search results" }, /* @__PURE__ */ React.createElement("h2", { className: "mb-shelf-name", role: "status" }, results.length === 0 ? "Nothing matches \u201C" + mbQuery.trim() + "\u201D" : results.length + (results.length === 1 ? " worksheet" : " worksheets")), results.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "mb-card" }, results.map((l) => mbWsRow(l, collectionOf(l) === l.title ? null : collectionOf(l))))) : /* @__PURE__ */ React.createElement(React.Fragment, null, !start && shelves.map((s, i) => /* @__PURE__ */ React.createElement("section", { className: "mb-shelf", key: s.f + i, "aria-label": MB_FAMS[s.f] || void 0 }, /* @__PURE__ */ React.createElement("h2", { className: "mb-shelf-name" }, MB_FAMS[s.f] || (s.f === "class" ? s.cols.length > 1 ? "Your classes" : "Your class" : i === 0 ? "Worksheets" : "More worksheets")), s.cols.map(group2))), LIB.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "empty-note" }, "No worksheets yet. Open a file, or unlock some with a code."), isFullBuild && tier === "instructor" && /* @__PURE__ */ React.createElement("section", { className: "mb-shelf", "aria-label": "Full library" }, /* @__PURE__ */ React.createElement("h2", { className: "mb-shelf-name" }, "Full library"), /* @__PURE__ */ React.createElement("div", { className: "mb-card" }, [["cc", MB_FAMS.cc], ["hk", MB_FAMS.hk], ["aps", MB_FAMS.aps], ["papers", "Classic papers"]].map(([fk, label]) => {
+    } }, ico("unlock", 17), /* @__PURE__ */ React.createElement("span", null, "Unlock with a code")), (total > 8 || libraryIndex.length > 0) && /* @__PURE__ */ React.createElement("div", { className: "mb-search" }, /* @__PURE__ */ React.createElement("span", { className: "mb-search-glyph", "aria-hidden": "true" }, ico("search", 17)), /* @__PURE__ */ React.createElement("input", { type: "search", value: mbQuery, onChange: (e) => setMbQuery(e.target.value), "aria-label": "Search worksheets", placeholder: libraryIndex.length > 0 ? "Search worksheets and the library" : "Search worksheets" })), results ? /* @__PURE__ */ React.createElement("section", { className: "mb-shelf", "aria-label": "Search results" }, /* @__PURE__ */ React.createElement("h2", { className: "mb-shelf-name", role: "status" }, found === 0 ? "Nothing matches \u201C" + mbQuery.trim() + "\u201D" : found + (found === 1 ? " worksheet" : " worksheets")), results.mine.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "mb-card" }, results.mine.slice(0, 30).map((l) => mbWsRow(l, collectionOf(l) === l.title ? null : collectionOf(l)))), results.library.length > 0 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("h2", { className: "mb-shelf-name" }, results.mine.length > 0 ? "In the library" : "From the library"), /* @__PURE__ */ React.createElement("p", { className: "mb-page-says mb-lib-says" }, "Open to everyone. Opening one adds it to your worksheets."), /* @__PURE__ */ React.createElement("div", { className: "mb-card" }, results.library.slice(0, 30).map((w) => /* @__PURE__ */ React.createElement("button", { type: "button", key: "lib:" + w.key, className: "mb-wsrow", onClick: () => applyCuratedEntry(w.entry) }, /* @__PURE__ */ React.createElement("span", { className: "mb-lib-ico", "aria-hidden": "true" }, ico("book", 20)), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-over" }, w.chapter), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-title" }, w.title), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-note" }, w.n + (w.n === 1 ? " exercise" : " exercises"))), /* @__PURE__ */ React.createElement("span", { className: "mb-caret", "aria-hidden": "true" }, ico("chevron-right", 18))))))) : /* @__PURE__ */ React.createElement(React.Fragment, null, !start && shelves.map((s, i) => /* @__PURE__ */ React.createElement("section", { className: "mb-shelf", key: s.f + i, "aria-label": MB_FAMS[s.f] || void 0 }, /* @__PURE__ */ React.createElement("h2", { className: "mb-shelf-name" }, MB_FAMS[s.f] || (s.f === "class" ? s.cols.length > 1 ? "Your classes" : "Your class" : i === 0 ? "Worksheets" : "More worksheets")), s.cols.map(group2))), LIB.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "empty-note" }, "No worksheets yet. Open a file, or unlock some with a code."), isFullBuild && tier === "instructor" && /* @__PURE__ */ React.createElement("section", { className: "mb-shelf", "aria-label": "Full library" }, /* @__PURE__ */ React.createElement("h2", { className: "mb-shelf-name" }, "Full library"), /* @__PURE__ */ React.createElement("div", { className: "mb-card" }, [["cc", MB_FAMS.cc], ["hk", MB_FAMS.hk], ["aps", MB_FAMS.aps], ["papers", "Classic papers"]].map(([fk, label]) => {
       const fe = composeCuratedByKey(fk);
       return /* @__PURE__ */ React.createElement("div", { className: "mb-row-split", key: "lib:" + fk }, mbRow("lib:" + fk, ico("book", 18), label, null, () => {
         if (fe) applyCuratedEntry(fe);

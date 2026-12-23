@@ -1949,9 +1949,11 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .vd-notes-state { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
 .vd-foot { margin-top: 20px; font-size: 12px; color: var(--faint-text); text-align: center; }
 .vd-foot a { color: var(--accent-ink); }
-.vd-share { max-width: 420px; text-align: center; border-radius: 13px; }
-.vd-share-title { margin: 0 0 14px; font-size: 20px; }
-.vd-qr { border-radius: 8px; background: #fff; }
+/* S138: the box has its own margins and scrolls when the window is lower than it;
+   the QR code is drawn at 300px for the PNG and shown as large as the height allows */
+.vd-share { max-width: 480px; max-height: 92vh; text-align: center; border-radius: 13px; box-sizing: border-box; padding: 0 22px 18px; overflow-y: auto; }
+.modal .vd-share-title, .vd-share-title { margin: 0 0 14px; padding: 20px 0 0; font-size: 20px; }
+.vd-qr { flex: none; align-self: center; border-radius: 8px; background: #fff; width: clamp(170px, 30vh, 300px) !important; height: auto !important; aspect-ratio: 1; }
 .vd-share-url { font-size: 13px; margin: 12px 0; word-break: break-all; color: var(--muted); }
 .vd-share-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 10px; }
 .vd-share-note { margin-top: 8px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
@@ -1962,6 +1964,19 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .vd-share-code-row { display: flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .vd-share-code-big { font-size: 30px; font-weight: 700; letter-spacing: 0.14em; color: var(--ink); }
 .vd-share-or { margin: 10px 0 8px; font-size: 12px; color: var(--muted); }
+/* S138: a library worksheet among the results of a search: its chapter under its title */
+.ws-lib-label { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left; }
+.ws-lib-ch { display: block; margin-top: 1px; font-size: 11px; font-weight: 400; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* on the phone's Home: a book where a worksheet of one's own has its ring */
+.mb-lib-ico { flex: none; display: grid; place-items: center; width: 30px; color: var(--muted); }
+.mb-page-says.mb-lib-says { margin: 0 0 8px; padding: 0 18px; }
+/* S138: which of the two links the QR carries */
+.vd-share-how { display: flex; flex-direction: column; align-items: center; margin: 4px 0 12px; }
+.vd-share-how .vd-share-or { margin: 8px 0 7px; }
+.vd-share-how .seg-mini-btn { padding: 6px 12px; }
+.vd-share-how .seg-mini-btn:disabled { opacity: .5; cursor: default; }
+.vd-share-how .seg-mini-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.vd-share-what { margin: 0 0 12px; font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
 .ph-share-btn, .fe-share-btn {
   font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
   padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--accent);
@@ -3367,6 +3382,50 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
     grid-column: 2; grid-row: 1 / -1; max-height: none; height: 100%; border-top: 0; border-radius: 0;
     border-left: var(--bw) solid var(--line); box-shadow: none; padding-right: calc(14px + env(safe-area-inset-right, 0px));
   }
+}
+
+/* S138: a page that scrolls is positioned, so that the labels placed out of sight
+   in it (.sr-only) scroll with it. Without this they stood where the page's end
+   would be, the app itself became a little higher than the screen, and a drag
+   past the end of a worksheet's page lifted the tabs off the foot. */
+.mb-scroll, .mb-push-body { position: relative; }
+
+/* ---- S138: a low and narrow window ------------------------------------------
+   A desk's page read at 400% is some 360 by 225: the phone's layout with next
+   to no height. The bars across the top and the foot took most of it, and the
+   tree and the step shared what was left with nothing to scroll. Here, as on a
+   phone held sideways, the tabs, or an exercise's way back and reference, stand
+   down the left edge, without their names; and the exercise is one column that
+   scrolls, the tree at its own height and the step under it. A phone held
+   upright is taller than this even with its bars showing, and with the keyboard
+   up the rules of html.kb-up hold. */
+@media (max-height: 420px) and (max-width: 539.98px) {
+  html:not(.kb-up) .app.is-mobile { flex-direction: row; }
+  html:not(.kb-up) .app.is-mobile > .app-main { flex: 1; min-width: 0; }
+  html:not(.kb-up) .app.is-mobile > .mb-foot {
+    order: -1; flex: none; width: 48px; height: 100%; padding: 0; overflow-y: auto; scrollbar-width: none;
+    border-top: 0; border-right: var(--bw) solid var(--line);
+  }
+  html:not(.kb-up) .app.is-mobile .mb-tabbar { min-height: 100%; grid-template-columns: 1fr; grid-template-rows: repeat(3, 1fr); }
+  html:not(.kb-up) .app.is-mobile .mb-tab { min-width: 0; min-height: 44px; padding: 0; justify-content: center; }
+  html:not(.kb-up) .app.is-mobile .mb-tab-label,
+  html:not(.kb-up) .mb-derive .mb-back-to,
+  html:not(.kb-up) .mb-derive .mb-top-btn > span:not(.todo-dot) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  html:not(.kb-up) .app.is-mobile .mb-tab.on { box-shadow: inset 2px 0 0 var(--accent); }
+  html:not(.kb-up) .mb-derive { flex-direction: row; }
+  html:not(.kb-up) .mb-derive > .mb-dhead {
+    flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 6px; width: 48px; min-height: 0; padding: 4px 2px;
+    overflow-y: auto; scrollbar-width: none; border-bottom: 0; border-right: var(--bw) solid var(--line);
+  }
+  html:not(.kb-up) .mb-derive .mb-back { flex: none; justify-content: center; padding: 0; }
+  html:not(.kb-up) .mb-derive .mb-top-btn { min-height: 44px; padding: 0; border-radius: 12px; }
+  /* positioned, so that what is placed out of sight inside it scrolls with it */
+  html:not(.kb-up) .app.is-mobile .stage.phone-stage { overflow-y: auto; position: relative; }
+  html:not(.kb-up) .app.is-mobile .stage.phone-stage > * { flex: none; }
+  html:not(.kb-up) .app.is-mobile .stage.phone-stage > .focus-shell { overflow: visible; }
+  html:not(.kb-up) .app.is-mobile .stage.phone-stage > .dock { max-height: none; overflow: visible; }
+  /* a box that rises from the foot of the page is as high as the window at most */
+  .ul-dialog { max-height: 100dvh; overflow-y: auto; }
 }
 
 /* ---- S131: the buttons ------------------------------------------------------

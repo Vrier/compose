@@ -43,7 +43,10 @@ The same body has a Tree switch off the phone, **Mouse wheel zooms the tree**
 - **Home**: the name of the site or of the class; the card for the exercise in
   hand (`mbContinue`: the last one visited while it is unsolved, else the next
   unsolved one of that worksheet), or Start here on a first visit; Unlock with a
-  code; a search box once there are more than eight worksheets; then the
+  code; a search box (S138: always where there is a library to find, as on the
+  site, and otherwise once there are more than eight worksheets; its results are
+  the visitor's own worksheets and, under their own heading, the library's that
+  are not on Home yet, `searchWorksheets`); then the
   worksheets, a card for each class or chapter under the name of its book, one
   open at a time (all of them with eight or fewer). A row has a ring for what is
   solved and says it in words (`mbWsRow`). Below: an instructor's Full library,
@@ -66,6 +69,15 @@ The same body has a Tree switch off the phone, **Mouse wheel zooms the tree**
   500px high keeps the phone's layout, with the tree on the left, the dock on the
   right and the tabs down the left edge (the last block of themes.css). The header
   is hidden there. Turning the phone keeps what is being written.
+- **A low and narrow window** (S138, the block before the buttons in themes.css):
+  under 421px high and under 540px wide, which is a desk's page at 400% (some 360
+  by 225). As when held sideways, the tabs, or an exercise's way back and
+  reference, go down the left edge, here without their names; and the exercise is
+  one column that scrolls, the tree at its own height and the dock under it. A
+  phone held upright is taller than this with its bars showing. The stage is
+  `position: relative` there, and so are `.mb-scroll` and `.mb-push-body`
+  everywhere: a page that scrolls must hold the labels placed out of sight in it
+  (`.sr-only`), or they make the app itself higher than the screen.
 - **Exercise line** (`ExerciseLine` in views.jsx, S123, S135): `ExercisePlace` on
   one line, "Exercise 9 of 18" beside a bar for how many are solved, with the
   sentence under it as the heading of the page. The round arrows that stood on

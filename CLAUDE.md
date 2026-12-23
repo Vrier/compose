@@ -585,12 +585,33 @@ editor's model; `editor.jsx` is its views.
   compares the switches with the rules the app applies, and checks every message
   and that its repair repairs.
 
+## Finding a worksheet (S138)
+
+The library is public: its codes are on About and its titles are in the page's
+manifest (`window.COMPOSE_LIBRARY`). So the search of the sidebar, the palette and the
+phone's Home find its worksheets for anyone, under **Library**, whether they
+are in the list or not, and opening one does what its code does (`applyCuratedEntry`).
+`searchWorksheets(q)` in app.jsx gives `{ mine, library }`: `mine` is what `LIB` holds,
+matched on title, collection and, for a library worksheet, chapter and book; `library`
+is the rest of the manifest, title matches first. A class and an instructor's version
+reach the search through `LIB` alone, so only those who have them find them. Keep it
+so: nothing that is not in the manifest or in `LIB` may be listed.
+
+## The Share box (S138)
+
+`VersionShareModal` gives one link and its QR code, of two: **With an account**, shown
+first, is `/?code=CODE`, which signs the student in and puts the class on the account;
+**Without an account** is `/v/<slug>`. A new code stops the first, and the box says
+so. The canvas is drawn at 300px for the PNG and shown smaller by CSS on a low screen;
+the box scrolls when the window is lower than it.
+
 ## The site in a browser
 
 `npm run test:browser` (S122, `test/browser.mjs`, outside `npm test`; GitHub runs
 both) opens the built site in the engines behind Chrome, Firefox and Safari and does
 what a visitor does. Each entry of `JOURNEYS` is a title, a size (`desk`, `tablet`,
-`phone`) and a function; an error in the page fails it.
+`phone`, `sideways`, or `low` for a desk's page at 400%) and a function; an error in
+the page fails it.
 
 - Once: `npx playwright install chromium firefox webkit`, and `server/pocketbase`.
   Build first: it tests `server/pb_public`. `node test/browser.mjs webkit --only phone`

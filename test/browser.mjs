@@ -64,7 +64,7 @@ async function serve(port) {
 }
 
 /* ---- what a journey can do ------------------------------------------------ */
-const SIZES = { desk: { width: 1440, height: 900 }, tablet: { width: 820, height: 1180 }, phone: { width: 390, height: 844 }, sideways: { width: 844, height: 390 } };
+const SIZES = { desk: { width: 1440, height: 900 }, tablet: { width: 820, height: 1180 }, phone: { width: 390, height: 844 }, sideways: { width: 844, height: 390 }, low: { width: 360, height: 225 } };
 let checks = 0;
 const must = (cond, what) => { checks++; if (!cond) throw new Error(what); };
 const count = (p, sel) => p.locator(sel).count();
@@ -443,6 +443,14 @@ const JOURNEYS = [
       await s.reload();
       await seen(s, '.tree-wrap [data-nodeid]');
       must(!(await s.locator('body').innerText()).includes('Not signed in'), 'the student is still signed in after a reload');
+      // S138: a search finds the class for the student in it, and for no one else
+      // (the class arrives after the page and opens its worksheet, which empties the search)
+      await s.locator('.colx-title').filter({ hasText: sheet('ch6.1-fa').title }).first().waitFor();
+      await s.locator('.sb-search input').fill('browser class');
+      await seen(s, '.sb-kicker:has-text("2 results")');
+      await p.locator('.sb-search input').fill('browser class');
+      await seen(p, '.sb-empty-note:has-text("Nothing matches")');
+      must(!(await count(p, '.sb-scroll .sb-ws-row')), 'a visitor outside the class does not find it');
     } catch (e) { if (process.env.COMPOSE_SHOTS) await s.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'student.png') }); throw e; } finally { await context.close(); }
     // S135: the same on a phone, and the class's own page
     const pocket = await browser.newContext({ viewport: SIZES.phone, hasTouch: true }), q = watch(await pocket.newPage());
@@ -638,6 +646,112 @@ const JOURNEYS = [
     await seen(p, '.fe-srv-ok');
     const after = await p.evaluate(async (v) => (await (await fetch('/api/collections/versions/records/' + v, { headers: { Authorization: JSON.parse(localStorage.getItem('lc2-auth')).token } })).json()).bundle.worksheets.map((w) => w.content.title), id);
     must(after.join() === 'After a reload', 'still one worksheet after a reload: ' + after.join());
+    // S138: the Share box gives the link with the code first, and the one without an account on asking
+    await click(p, '.fe-share-btn');
+    await seen(p, '.vd-share .vd-share-url');
+    const code = (await p.locator('.vd-share-code-big').innerText()).trim(), link = () => p.locator('.vd-share-url').innerText(), drawn = () => p.locator('.vd-qr').evaluate((c) => c.toDataURL());
+    must(/^[A-Z2-9]{6}$/.test(code) && (await link()) === base + '/?code=' + code, 'the link carries the code: ' + (await link()));
+    const first = await drawn();
+    await click(p, '.vd-share button:has-text("Without an account")');
+    await until(p, () => /\/v\/[a-z0-9]+$/.test(document.querySelector('.vd-share-url').innerText));
+    must((await drawn()) !== first, 'the QR code is drawn again for the other link');
+    await click(p, '.vd-share button:has-text("With an account")');
+    must((await link()) === base + '/?code=' + code && (await drawn()) === first, 'and back');
+    const box = await p.locator('.vd-share').boundingBox(), close = await p.locator('.vd-share button:has-text("Close")').boundingBox();
+    must(close.y + close.height <= box.y + box.height + 1, 'the whole box is in view at a desk');
+  }],
+
+  ['the library found by a search', 'desk', async ({ p, base }) => {
+    const title = 'Relative Clauses (§7.3.1)', key = KEYS.find((k) => sheet(k).title === title);
+    must(!!key, 'the library has "' + title + '"');
+    await p.goto(base + '/');
+    await seen(p, '.tree-wrap [data-nodeid]');
+    const box = p.locator('.sb-search input');
+    await box.fill('relative clauses');
+    await seen(p, '.sb-kicker:has-text("Library")');
+    must((await p.locator('.sb-scroll .sb-ws-row').first().innerText()).includes(title), 'a title that matches comes first');
+    must(!(await p.evaluate(() => localStorage.getItem('lc2-unlocked') || '')).includes(key), 'finding it does not add it');
+    await click(p, '.sb-scroll .sb-ws-row:has-text("' + title + '")');
+    await until(p, (k) => (localStorage.getItem('lc2-unlocked') || '').includes(k), key);
+    await p.locator('.colx-title').filter({ hasText: title }).first().waitFor();
+    // it is one of the visitor's own from here on
+    await box.fill('relative clauses');
+    await seen(p, '.sb-kicker:has-text("1 result")');
+    checks++;
+    // a book's name finds its worksheets, and the palette has them too
+    await box.fill('heim');
+    await until(p, () => document.querySelectorAll('.sb-scroll .sb-ws-row').length === 8);
+    await p.keyboard.press('ControlOrMeta+k');
+    await p.locator('.pal input').fill('partee');
+    await seen(p, '.pal-head:has-text("Library")');
+    await p.keyboard.press('Enter');
+    await until(p, () => (localStorage.getItem('lc2-unlocked') || '').includes('partee'));
+    checks++;
+  }],
+
+  ['the library found on a phone', 'phone', async ({ p, base }) => {
+    await p.goto(base + '/');
+    await seen(p, '.mb-home');
+    await p.locator('.mb-search input').fill('barwise');
+    await seen(p, '.mb-shelf-name:has-text("library")');
+    await fits(p, 'the search of the library');
+    await p.locator('.mb-shelf[aria-label="Search results"] .mb-wsrow').first().tap();
+    await until(p, () => (localStorage.getItem('lc2-unlocked') || '').includes('barwise'));
+    await seen(p, '.mb-sheet-title:has-text("Barwise")');
+    // it is on Home from then on
+    await p.locator('.mb-back').first().tap();
+    await seen(p, '.mb-home .mb-wsrow:has-text("Barwise")');
+    checks++;
+    // S138: a worksheet's page cannot be dragged off the screen (labels out of sight made the app higher than it)
+    await p.locator('.mb-home .mb-wsrow:has-text("Barwise")').tap();
+    await seen(p, '.mb-sheet .mb-exrow');
+    must(await p.evaluate(() => { const a = document.querySelector('.app'); a.scrollTop = 400; return a.scrollTop; }) === 0, 'the app itself does not scroll under a worksheet');
+  }],
+
+  ['a low window, as at 400%', 'low', async ({ p, base }) => {
+    await p.goto(base + '/');
+    await seen(p, '.mb-home');
+    await fits(p, 'the low window');
+    const at = (edge) => p.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(), stage = document.querySelector('.stage'), app = document.querySelector('.app');
+      return { right: r.right, height: r.height, more: stage ? stage.scrollHeight - stage.clientHeight : 0, page: app.scrollHeight - app.clientHeight, high: window.innerHeight }; }, edge);
+    const home = await at('.mb-tabbar');
+    must(home.right <= 60 && home.height >= home.high - 2 && home.page <= 0, 'the tabs stand down the left edge: ' + JSON.stringify(home));
+    await click(p, '.mb-cont');
+    await seen(p, '.mb-sheet');
+    await click(p, '.mb-go');
+    await seen(p, '.fpg-node');
+    const was = await at('.mb-dhead');
+    must(was.right <= 60 && was.height >= was.high - 2, 'the way back and the reference stand down the left edge: ' + JSON.stringify(was));
+    must(was.more > 100 && was.page <= 0, 'the exercise scrolls and the page around it does not: ' + JSON.stringify(was));
+    // by keyboard alone: whatever has the focus is in view
+    // (the tree above grows by a line as a step lands, so a button may stand a little
+    // lower than where the focus found it: enough of it shows to see where the focus is)
+    const inView = () => until(p, () => { const r = document.activeElement.getBoundingClientRect(); return document.activeElement !== document.body && Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0) >= 24 && r.left >= -1 && r.right <= window.innerWidth + 1; }).then(() => true, () => false);
+    const tabTo = async (name) => { await still(p, '.rule-card'); for (let i = 0; i < 40; i++) { await p.keyboard.press('Tab'); if (await p.evaluate((n) => document.activeElement.tagName === 'BUTTON' && (document.activeElement.innerText || '').includes(n), name)) { must(await inView(), name + ' has the focus out of view: ' + await p.evaluate(() => JSON.stringify(document.activeElement.getBoundingClientRect()))); return; } } throw new Error('Tab does not reach ' + name); };
+    for (const next of ['VP', 'S']) { await tabTo('Non-branching'); await p.keyboard.press('Enter'); await until(p, (l) => document.querySelector('.fpg-node').innerText.trim() === l, next); }
+    await tabTo('Function Application');
+    await p.keyboard.press('Enter');
+    await until(p, () => document.activeElement.tagName === 'INPUT');
+    // (the field itself lies under the answer as it is drawn, so its height is what is looked at)
+    must(await until(p, () => { const r = document.activeElement.getBoundingClientRect(); return r.top >= -1 && r.bottom <= window.innerHeight + 1; }).then(() => true, () => false), 'the answer has the focus in view');
+    await p.keyboard.type('run(f)');
+    await p.keyboard.press('Enter');
+    await isSolved(p);
+    // the way back is there, and the worksheet's page scrolls to its last row
+    await click(p, '.mb-dhead .mb-back');
+    await seen(p, '.mb-sheet');
+    const last = p.locator('.mb-sheet .mb-row:has-text("Reset all derivations")');
+    await last.scrollIntoViewIfNeeded();
+    const foot = await last.boundingBox();
+    must(foot.y >= 0 && foot.y + foot.height <= 226, 'Reset all derivations can be scrolled to: ' + JSON.stringify(foot));
+    await fits(p, 'a worksheet in the low window');
+    // and the unlock box is no higher than the window
+    await click(p, '.mb-back');
+    await seen(p, '.mb-home');
+    await p.locator('.mb-unlock-btn').scrollIntoViewIfNeeded();
+    await click(p, '.mb-unlock-btn');
+    const ul = await still(p, '.ul-dialog');
+    must(ul.y >= -1 && ul.y + ul.height <= 226, 'the unlock box is in the window: ' + JSON.stringify(ul));
   }],
 
   ['the pages beside the app', 'desk', async ({ p, base }) => {
@@ -694,7 +808,7 @@ for (let i = 0; i < ENGINES.length; i++) {
     if (only && !title.includes(only)) continue;
     if (opts && opts.engines && !opts.engines.includes(name)) continue;
     ran++;
-    const touch = size !== 'desk';
+    const touch = size !== 'desk' && size !== 'low'; // `low` is a desk's page at 400%
     const context = await browser.newContext(Object.assign({ viewport: SIZES[size], hasTouch: touch, acceptDownloads: true, serviceWorkers: opts && opts.offline ? 'allow' : 'block' }, ['phone', 'sideways'].includes(size) && name !== 'firefox' ? { isMobile: true } : {}));
     context.setDefaultTimeout(15000);
     const p = await context.newPage(), errors = [];

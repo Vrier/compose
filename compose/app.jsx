@@ -260,13 +260,20 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
 /* ---- Share modal (ported from dash.jsx; QR renders when the vendored
    window.QRCode is present — build/server.mjs adds it to site pages) ------- */
 function VersionShareModal({ v, onClose, token, onCode }) {
-  const url = window.location.origin + '/v/' + v.slug;
   const canvasRef = useRef(null);
   const [copied, setCopied] = useState(false);
   // S41: the share dialog is the one place instructors reach a version's
   // unlock code + QR in one click from their own worksheet. Code is shown
   // big and copyable; regenerate is available when a token is passed.
   const [code, setCode] = useState(v.unlockCode || '');
+  // S138: the link and the QR are one of two. With an account (the one shown
+  // first) they carry the code, /?code=CODE: the student signs in and is in
+  // the class, as if the code had been typed. Without one they are the /v/
+  // page, where progress stays in that browser. A version with no code has
+  // only the second.
+  const [how, setHow] = useState('account');
+  const withAccount = how === 'account' && !!code;
+  const url = window.location.origin + (withAccount ? '/?code=' + code : '/v/' + v.slug);
   const [copiedCode, setCopiedCode] = useState(false);
   const [busyCode, setBusyCode] = useState(false);
   async function newCode() {
@@ -296,7 +303,7 @@ function VersionShareModal({ v, onClose, token, onCode }) {
     if (!canvasRef.current) return;
     const a = document.createElement('a');
     a.href = canvasRef.current.toDataURL('image/png');
-    a.download = 'compose-' + v.slug + '-qr.png';
+    a.download = 'compose-' + v.slug + (withAccount ? '-class' : '') + '-qr.png';
     a.click();
   }
   function printHandout() {
@@ -314,7 +321,9 @@ function VersionShareModal({ v, onClose, token, onCode }) {
       '</style></head><body>' +
       '<h1></h1><div class="url"></div>' +
       '<img src="' + png + '" alt="QR code" />' +
-      '<div class="foot">Scan the code or type the address. Your progress is saved in your own browser — use the same device and browser to continue.</div>' +
+      '<div class="foot">' + (withAccount
+        ? 'Scan the code or type the address, then sign in or create a free account. Your progress is kept on your account and follows you to any device.'
+        : 'Scan the code or type the address. Your progress is saved in your own browser — use the same device and browser to continue.') + '</div>' +
       '</body></html>');
     const doc = w.document;
     doc.title = 'COMPOSE — ' + v.title;
@@ -336,16 +345,27 @@ function VersionShareModal({ v, onClose, token, onCode }) {
             {token ? <button type="button" className="btn-ghost" onClick={newCode} disabled={busyCode} title="Generate a new code — the old one stops working">{busyCode ? '…' : <>{icoL('refresh-cw')}New code</>}</button> : null}
           </div>
         </div>
-        <div className="vd-share-or">or share the no-account link</div>
-        {window.QRCode ? <canvas ref={canvasRef} className="vd-qr" width={300} height={300} /> : null}
+        <div className="vd-share-how">
+          <span className="vd-share-or" id="vd-share-how-label">Link and QR code open the class</span>
+          <div className="seg-mini" role="group" aria-labelledby="vd-share-how-label">
+            <button type="button" className={'seg-mini-btn' + (withAccount ? ' on' : '')} aria-pressed={withAccount} disabled={!code} onClick={() => setHow('account')}>With an account</button>
+            <button type="button" className={'seg-mini-btn' + (withAccount ? '' : ' on')} aria-pressed={!withAccount} onClick={() => setHow('open')}>Without an account</button>
+          </div>
+        </div>
+        {window.QRCode ? <canvas ref={canvasRef} className="vd-qr" width={300} height={300} role="img" aria-label={'QR code for ' + url} /> : null}
         <div className="vd-share-url mono">{url}</div>
+        <div className="vd-share-what" role="status">{withAccount
+          ? 'Students scan or open this, sign in, and the class is on their account. Their progress follows them to any device.'
+          : 'Opens the worksheets with no sign-in. Progress stays in that one browser, and the student is not counted in the class.'}</div>
         <div className="vd-share-actions">
           <button className="btn btn-primary" onClick={copy}>{copied ? '✓ Copied' : <>{icoL('copy')}Copy link</>}</button>
           {window.QRCode ? <button className="btn-ghost" onClick={downloadPng}>{icoL('download')}QR as PNG</button> : null}
           {window.QRCode ? <button className="btn-ghost" onClick={printHandout}>{icoL('printer')}Print A4 handout</button> : null}
           <button className="btn-ghost" onClick={onClose}>Close</button>
         </div>
-        <div className="vd-share-note">Links are live: editing the version updates what students see at this same URL — printed QR codes stay valid.</div>
+        <div className="vd-share-note">{withAccount
+          ? 'What you change in the version reaches students through this same link. A new code stops this link and its QR code; students already in the class stay in it.'
+          : 'What you change in the version reaches students at this same address, so a printed QR code stays good.'}</div>
       </div>
     </div>
   );
@@ -2232,6 +2252,31 @@ function App() {
   }
   const unlockedEntries = React.useMemo(
     () => unlocked.map((k) => composeCuratedByKey(k)).filter(Boolean), [unlocked]);
+  // S138: the library is public (its codes are on About and its titles are in
+  // the page's manifest), so a search finds its worksheets for anyone, in the
+  // list or out of it. Opening one found this way does what its code does. A
+  // class and an instructor's version are found only by those who have them:
+  // they reach the search through LIB and nowhere else.
+  const libraryIndex = React.useMemo(() => {
+    const out = [];
+    if (!isFullBuild) return out;
+    composeLibraryFamilies().forEach((f) => (f.chapters || []).forEach((c) => (c.worksheets || []).forEach((w) => {
+      const entry = composeCuratedForWorksheet(w.key);
+      if (entry) out.push({ key: w.key, title: w.title, n: w.n, chapter: c.title, entry, hay: (w.title + ' ' + c.title + ' ' + f.title).toLowerCase() });
+    })));
+    return out;
+  }, []);
+  const libraryHay = React.useMemo(() => { const m = {}; libraryIndex.forEach((w) => { m[w.key] = w.hay; }); return m; }, [libraryIndex]);
+  // what a search of the worksheets gives: `mine` are in the list already,
+  // `library` are the library's that are not
+  function searchWorksheets(q) {
+    const have = {};
+    const mine = LIB.filter((l) => { have[l.key] = true; return ((l.title || '') + ' ' + (collectionOf(l) || '') + ' ' + (libraryHay[l.key] || '')).toLowerCase().includes(q); });
+    // a match in the worksheet's own title comes before one in its chapter's or its book's
+    const found = libraryIndex.filter((w) => !have[w.key] && w.hay.includes(q));
+    const own = (w) => w.title.toLowerCase().includes(q);
+    return { mine, library: found.filter(own).concat(found.filter((w) => !own(w))) };
+  }
   // S44: keep every unlocked scope loaded (fetches are cached per key), and
   // restore the last-open curated worksheet after a reload (lc2-file points
   // at a key that is no longer embedded in the page).
@@ -3245,7 +3290,7 @@ function App() {
   }
   function renderSidebarBody() {
     const q = navQuery.trim().toLowerCase();
-    const results = q ? LIB.filter((l) => (l.title || '').toLowerCase().includes(q)).slice(0, 24) : null;
+    const results = q ? searchWorksheets(q) : null;
     const instrOpen = !!(footPop && footPop.id === 'instr');
     const instrOn = ['editor', 'scratch', 'assign', 'dash'].indexOf(page) !== -1 || (page === 'doc' && GUIDE_PAGE && docPath === GUIDE_PAGE.path);
     const helpOn = page === 'doc' && !(GUIDE_PAGE && docPath === GUIDE_PAGE.path);
@@ -3265,9 +3310,20 @@ function App() {
         <div className="sb-scroll">
           {results ? (
             <div>
-              <div className="sb-kicker">{results.length} {results.length === 1 ? 'result' : 'results'}</div>
-              {results.map((l) => renderWsRow(l))}
-              {results.length === 0 && <div className="sb-empty-note">Nothing matches “{navQuery.trim()}”. Try a chapter number, or a phrase from a worksheet title.</div>}
+              {(results.mine.length > 0 || results.library.length === 0) && <div className="sb-kicker">{results.mine.length} {results.mine.length === 1 ? 'result' : 'results'}</div>}
+              {results.mine.slice(0, 24).map((l) => renderWsRow(l))}
+              {results.library.length > 0 && <div className="sb-kicker">Library · {results.library.length}</div>}
+              {results.library.length > 0 && <div className="sb-empty-note">Open to everyone. Opening one adds it to your list.</div>}
+              {results.library.slice(0, 24).map((w) => (
+                <button type="button" key={'lib:' + w.key} className="sb-row sb-ws-row"
+                  onClick={() => applyCuratedEntry(w.entry)}>
+                  <span className="sb-ico" aria-hidden="true">{ico('book', 14)}</span>
+                  <span className="ws-lib-label"><span className="sb-row-label">{w.title}</span><span className="ws-lib-ch">{w.chapter}</span></span>
+                  <span className="sb-row-note">{w.n}</span>
+                  <span className="sb-ws-caret" aria-hidden="true">›</span>
+                </button>
+              ))}
+              {results.mine.length + results.library.length === 0 && <div className="sb-empty-note">Nothing matches “{navQuery.trim()}”. Try a chapter number, or a phrase from a worksheet title.</div>}
             </div>
           ) : (
             <div>
@@ -3674,10 +3730,13 @@ function App() {
     const out = [];
     LIB.forEach((l) => {
       const coll = collectionOf(l) || 'Worksheets';
-      if (q && !((l.title || '') + ' ' + coll).toLowerCase().includes(q)) return;
+      if (q && !((l.title || '') + ' ' + coll + ' ' + (libraryHay[l.key] || '')).toLowerCase().includes(q)) return;
       out.push({ glyph: ico('layers', 15), label: l.title, kicker: coll, act: () => openWorksheetKey(l.key) });
     });
     return out;
+  }
+  function paletteLibraryRows(q) {
+    return searchWorksheets(q).library.map((w) => ({ glyph: ico('book', 15), label: w.title, kicker: w.chapter, act: () => applyCuratedEntry(w.entry) }));
   }
   function paletteExerciseRows(q) {
     const out = [];
@@ -3754,6 +3813,7 @@ function App() {
     // Grouped results in the README's order:
     // Worksheets · Exercises in this worksheet · Pages · Actions.
     push('Worksheets', paletteWorksheetRows(q));
+    push('Library', paletteLibraryRows(q));
     push('Exercises in this worksheet', paletteExerciseRows(q));
     push('Pages', palettePageRows(q));
     push('Actions', paletteActionRows(q));
@@ -4180,7 +4240,7 @@ function App() {
     const back = () => { if (single) { leaveCustom(); setMtab('home'); mbPush('scratch', MB_TO_INSTR); } else mbShow(hasContent ? 'sheet' : 'home'); };
     return (
       <div className="mb-dhead">
-        <button type="button" className="mb-back" onClick={back} aria-label={'Back to ' + to}>
+        <button type="button" className="mb-back" onClick={back} aria-label={'Back to ' + to} title={'Back to ' + to}>
           <span className="mb-back-ico" aria-hidden="true">{ico('chevron-left', 24)}</span>
           <span className="mb-back-to">{to}</span>
         </button>
@@ -4502,7 +4562,7 @@ function App() {
       <div className="mb-foot">
         <nav className="mb-tabbar" aria-label="Main">
           {tabs.map((tb) => (
-            <button key={tb.id} type="button" aria-current={at === tb.id ? 'page' : undefined}
+            <button key={tb.id} type="button" aria-current={at === tb.id ? 'page' : undefined} title={tb.label}
               className={'mb-tab' + (at === tb.id ? ' on' : '')} onClick={tb.go}>
               <span className="mb-tab-glyph" aria-hidden="true">{tb.glyph}</span>
               <span className="mb-tab-label">{tb.label}</span>
@@ -4518,7 +4578,7 @@ function App() {
   // time; with few worksheets they are all in view.
   function renderMobileHome() {
     const q = mbQuery.trim().toLowerCase();
-    const results = q ? LIB.filter((l) => ((l.title || '') + ' ' + (collectionOf(l) || '')).toLowerCase().includes(q)).slice(0, 30) : null;
+    const results = q ? searchWorksheets(q) : null, found = results ? results.mine.length + results.library.length : 0;
     const cols = mbCollections(), total = cols.reduce((a, c) => a + c.items.length, 0);
     const all = total <= 8;
     const activeCol = cols.find((c) => c.items.some((l) => !custom && l.key === fileKey));
@@ -4590,16 +4650,34 @@ function App() {
             </button>
           )}
           {isFullBuild && <button type="button" className="btn-ghost mb-unlock-btn" onClick={() => { setSheet(null); setUnlockOpen(true); }}>{ico('unlock', 17)}<span>Unlock with a code</span></button>}
-          {total > 8 && (
+          {(total > 8 || libraryIndex.length > 0) && (
             <div className="mb-search">
               <span className="mb-search-glyph" aria-hidden="true">{ico('search', 17)}</span>
-              <input type="search" value={mbQuery} onChange={(e) => setMbQuery(e.target.value)} aria-label="Search worksheets" placeholder="Search worksheets" />
+              <input type="search" value={mbQuery} onChange={(e) => setMbQuery(e.target.value)} aria-label="Search worksheets" placeholder={libraryIndex.length > 0 ? 'Search worksheets and the library' : 'Search worksheets'} />
             </div>
           )}
           {results ? (
             <section className="mb-shelf" aria-label="Search results">
-              <h2 className="mb-shelf-name" role="status">{results.length === 0 ? 'Nothing matches “' + mbQuery.trim() + '”' : results.length + (results.length === 1 ? ' worksheet' : ' worksheets')}</h2>
-              {results.length > 0 && <div className="mb-card">{results.map((l) => mbWsRow(l, collectionOf(l) === l.title ? null : collectionOf(l)))}</div>}
+              <h2 className="mb-shelf-name" role="status">{found === 0 ? 'Nothing matches “' + mbQuery.trim() + '”' : found + (found === 1 ? ' worksheet' : ' worksheets')}</h2>
+              {results.mine.length > 0 && <div className="mb-card">{results.mine.slice(0, 30).map((l) => mbWsRow(l, collectionOf(l) === l.title ? null : collectionOf(l)))}</div>}
+              {/* S138: the library's, which anyone may open; one opened is on Home from then on */}
+              {results.library.length > 0 && (
+                <React.Fragment>
+                  <h2 className="mb-shelf-name">{results.mine.length > 0 ? 'In the library' : 'From the library'}</h2>
+                  <p className="mb-page-says mb-lib-says">Open to everyone. Opening one adds it to your worksheets.</p>
+                  <div className="mb-card">{results.library.slice(0, 30).map((w) => (
+                    <button type="button" key={'lib:' + w.key} className="mb-wsrow" onClick={() => applyCuratedEntry(w.entry)}>
+                      <span className="mb-lib-ico" aria-hidden="true">{ico('book', 20)}</span>
+                      <span className="mb-wsrow-main">
+                        <span className="mb-over">{w.chapter}</span>
+                        <span className="mb-wsrow-title">{w.title}</span>
+                        <span className="mb-wsrow-note">{w.n + (w.n === 1 ? ' exercise' : ' exercises')}</span>
+                      </span>
+                      <span className="mb-caret" aria-hidden="true">{ico('chevron-right', 18)}</span>
+                    </button>
+                  ))}</div>
+                </React.Fragment>
+              )}
             </section>
           ) : (
             <React.Fragment>

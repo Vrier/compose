@@ -207,7 +207,8 @@ system: rules of translation into its symbolic logic, graded the same way.</p>
 starter page opens with a sample worksheet; the built-in library loads on
 demand through fixed six-character <b>unlock codes</b> — enter one in the app
 ("⊕ Unlock with a code"), or open its <code>/?code=…</code> link or QR, and
-the collection joins your sidebar. No account needed:</p>
+the collection joins your sidebar. A single worksheet can also be found by
+searching for its title, chapter or book in the app. No account needed:</p>
 <ul>
 <li><a href="/?code=${CODE_BY_KEY.cc}">Coppock &amp; Champollion companion</a> (§6–§13, all worksheets) — code <code>${CODE_BY_KEY.cc}</code></li>
 <li><a href="/?code=${CODE_BY_KEY.hk}">Heim &amp; Kratzer companion</a> — code <code>${CODE_BY_KEY.hk}</code></li>
