@@ -94,10 +94,12 @@
   },
   "exercises": [
     {
+      "id": "g0",
       "title": "A. Extensional clauses (FA) (§12.1)",
       "instructions": "Each embedded sentence is extensional by itself, denoting a truth value (type t) at the evaluation world w. Compose by Function Application. Predicates carry the world: ⟦loyal⟧^w = λx.loyal(w,x).",
       "items": [
         {
+          "id": "g0p0",
           "sentence": "Jan is loyal.",
           "tree": "[.S [.DP Jan ] [.VP [.V is ] [.AP loyal ] ] ]",
           "targets": [
@@ -108,6 +110,7 @@
           }
         },
         {
+          "id": "g0p1",
           "sentence": "Dick is deceitful.",
           "tree": "[.S [.DP Dick ] [.VP [.V is ] [.AP deceitful ] ] ]",
           "targets": [
@@ -120,10 +123,12 @@
       ]
     },
     {
+      "id": "g1",
       "title": "B. Attitude reports via IFA (§12.3)",
       "instructions": "An attitude verb wants a proposition ⟨s,t⟩, but the embedded clause supplies only a truth value t, so FA is stuck. Intensional Functional Application feeds the verb the clause's intension λw'.⟦clause⟧^w'. The embedded clause is then evaluated at the belief-worlds w'.",
       "items": [
         {
+          "id": "g1p0",
           "sentence": "Mary believes Jan is loyal.",
           "tree": "[.S [.DP Mary ] [.VP [.V believes ] [.S [.DP Jan ] [.VP [.V is ] [.AP loyal ] ] ] ] ]",
           "targets": [
@@ -134,6 +139,7 @@
           }
         },
         {
+          "id": "g1p1",
           "sentence": "Mary believes Dick is deceitful.",
           "tree": "[.S [.DP Mary ] [.VP [.V believes ] [.S [.DP Dick ] [.VP [.V is ] [.AP deceitful ] ] ] ] ]",
           "targets": [
@@ -144,6 +150,7 @@
           }
         },
         {
+          "id": "g1p2",
           "sentence": "Mary thinks Jan is happy.",
           "tree": "[.S [.DP Mary ] [.VP [.V thinks ] [.S [.DP Jan ] [.VP [.V is ] [.AP happy ] ] ] ] ]",
           "targets": [
@@ -156,10 +163,12 @@
       ]
     },
     {
+      "id": "g2",
       "title": "C. Other attitude verbs (§12.3)",
       "instructions": "The same IFA mechanism handles every attitude verb, with only the accessibility relation changing. Each quantifies over the worlds compatible with the subject's attitude in w. H&K's ch. 12 triple is believe/know/hope; \"think\" is this set's addition on the same pattern.",
       "items": [
         {
+          "id": "g2p0",
           "sentence": "Mary hopes Jan is happy.",
           "tree": "[.S [.DP Mary ] [.VP [.V hopes ] [.S [.DP Jan ] [.VP [.V is ] [.AP happy ] ] ] ] ]",
           "targets": [
@@ -170,6 +179,7 @@
           }
         },
         {
+          "id": "g2p1",
           "sentence": "Dick believes Mary is happy.",
           "tree": "[.S [.DP Dick ] [.VP [.V believes ] [.S [.DP Mary ] [.VP [.V is ] [.AP happy ] ] ] ] ]",
           "targets": [

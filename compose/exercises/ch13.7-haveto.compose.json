@@ -128,10 +128,12 @@
   },
   "exercises": [
     {
+      "id": "g0",
       "title": "A. have to: a contextual modal base (book eq. 55)",
       "instructions": "The modal verb \"have to\" is unambiguously deontic in flavour, while the rules in force vary with context (the rules of the country, the rules of the house). The book models this with a free variable R of type ⟨s,⟨s,t⟩⟩ whose value the context supplies, a relation between worlds: have_to_bare ↝ λp.∀w′[R(ẇ)(w′) → p(w′)]. R(ẇ)(w′) says w′ conforms to the contextually relevant rules in force at the evaluation world ẇ. The modal takes the intension of its clausal sister by IFA, as necessarily does.",
       "items": [
         {
+          "id": "g0p0",
           "sentence": "Frodo has to ride. (context-supplied rules, no presupposition)",
           "tree": "[.ModP [.Mod have_to_bare ] [.S [.DP Frodo ] [.VP rides ] ] ]",
           "targets": [
@@ -139,6 +141,7 @@
           ]
         },
         {
+          "id": "g0p1",
           "sentence": "Gandalf has to guard the gate. (context-supplied rules)",
           "tree": "[.ModP [.Mod have_to_bare ] [.S [.DP Gandalf ] [.VP [.V guards ] [.DP [.D the ] [.NP gate ] ] ] ] ]",
           "targets": [
@@ -148,10 +151,12 @@
       ]
     },
     {
+      "id": "g1",
       "title": "B. Presupposing that R is deontic (the ∂ extension)",
       "instructions": "The bare entry in A places no constraints on R, so context could supply any relation. The book notes that a presupposition that R is of a deontic nature could be added in a system supporting the ∂ operator: have_to ↝ λp.[∂(deontic(R)) ∧ ∀w′[R(ẇ)(w′) → p(w′)]]. The ∂(deontic(R)) conjunct presupposes, without asserting, that the contextual relation is a genuinely deontic one. Compare the result with A, where the presuppositional ∂ conjunct is the only difference.",
       "items": [
         {
+          "id": "g1p0",
           "sentence": "Frodo has to ride. (presupposing R is deontic)",
           "tree": "[.ModP [.Mod have_to ] [.S [.DP Frodo ] [.VP rides ] ] ]",
           "targets": [
@@ -159,6 +164,7 @@
           ]
         },
         {
+          "id": "g1p1",
           "sentence": "Gandalf has to guard the gate. (presupposing R is deontic)",
           "tree": "[.ModP [.Mod have_to ] [.S [.DP Gandalf ] [.VP [.V guards ] [.DP [.D the ] [.NP gate ] ] ] ] ]",
           "targets": [
@@ -168,10 +174,12 @@
       ]
     },
     {
+      "id": "g2",
       "title": "C. allowed to: the existential deontic dual",
       "instructions": "Deontic possibility (permission) is the existential dual of deontic necessity (obligation), over the same contextual modal base R: allowed_to ↝ λp.[∂(deontic(R)) ∧ ∃w′[R(ẇ)(w′) ∧ p(w′)]]. The presupposition is identical and the force flips from ∀…→ to ∃…∧. \"Have to\" and \"allowed to\" relate as duals exactly as necessarily and possibly do.",
       "items": [
         {
+          "id": "g2p0",
           "sentence": "Frodo is allowed to ride.",
           "tree": "[.ModP [.Mod allowed_to ] [.S [.DP Frodo ] [.VP rides ] ] ]",
           "targets": [
@@ -179,6 +187,7 @@
           ]
         },
         {
+          "id": "g2p1",
           "sentence": "Sam is allowed to guard the gate.",
           "tree": "[.ModP [.Mod allowed_to ] [.S [.DP Sam ] [.VP [.V guards ] [.DP [.D the ] [.NP gate ] ] ] ] ]",
           "targets": [

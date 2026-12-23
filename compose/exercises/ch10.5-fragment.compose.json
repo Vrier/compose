@@ -206,10 +206,12 @@
   },
   "exercises": [
     {
+      "id": "g0",
       "title": "A. Starred verbs and distributivity over sums",
       "instructions": "Once plural individuals live in the domain, a verb like smoke holds of a sum whenever it holds of each atom, so the fragment stars every verb: smokes ↝ λx.∗smoke(x) (§9.5.4). Form the plural subject with andE (λyλz.z⊕y), which sums two entities, and apply the starred verb. ∗smoke(mx⊕l) is true just in case Maxine and LaVerne both smoke, so the star delivers the distributive reading with no separate distributivity operator.",
       "items": [
         {
+          "id": "g0p0",
           "sentence": "Maxine and LaVerne smoke.",
           "tree": "[.S [.DP [.DP Maxine ] [.Coord' [.Coord andE ] [.DP LaVerne ] ] ] [.VP smoke ] ]",
           "targets": [
@@ -217,6 +219,7 @@
           ]
         },
         {
+          "id": "g0p1",
           "sentence": "Maxine, LaVerne and Patty drink.",
           "tree": "[.S [.DP [.DP Maxine ] [.Coord' [.Coord andE ] [.DP [.DP LaVerne ] [.Coord' [.Coord andE ] [.DP Patty ] ] ] ] ] [.VP drink ] ]",
           "targets": [
@@ -226,10 +229,12 @@
       ]
     },
     {
+      "id": "g1",
       "title": "B. Starred transitive verbs",
       "instructions": "Transitive verbs are starred too: caught ↝ λyλx.∗catch(x,y), own ↝ λyλx.∗own(x,y) (§9.5.4). The object is taken first, then the subject, giving a flat ∗catch(subject, object). With singular arguments the star is vacuous, and the entry is uniform across singular and plural.",
       "items": [
         {
+          "id": "g1p0",
           "sentence": "Maxine caught Sue.",
           "tree": "[.S [.DP Maxine ] [.VP [.V caught ] [.DP Sue ] ] ]",
           "targets": [
@@ -237,6 +242,7 @@
           ]
         },
         {
+          "id": "g1p1",
           "sentence": "Maxine and LaVerne caught Mary.",
           "tree": "[.S [.DP [.DP Maxine ] [.Coord' [.Coord andE ] [.DP LaVerne ] ] ] [.VP [.V caught ] [.DP Mary ] ] ]",
           "targets": [
@@ -246,10 +252,12 @@
       ]
     },
     {
+      "id": "g2",
       "title": "C. The plural morpheme with a starred verb",
       "instructions": "Combine the pieces: the plural noun is [.N singer ] + [.Pl -s ] (-s ↝ λP.∗P), the silent ∅D ↝ λPλQ.∃x[P(x) ∧ Q(x)] turns it into a quantifier, and the starred verb supplies the predicate. \"Some singers smoke\" quantifies existentially over singer-sums that smoke.",
       "items": [
         {
+          "id": "g2p0",
           "sentence": "Some singers smoke.",
           "tree": "[.S [.DP [.D some ] [.NP [.N singer ] [.Pl -s ] ] ] [.VP smoke ] ]",
           "targets": [
@@ -259,10 +267,12 @@
       ]
     },
     {
+      "id": "g3",
       "title": "D. Cumulative readings via the relational star (Exercise 41)",
       "instructions": "The relational star generalises ∗ to two-place predicates: ∗own holds of a pair of sums when they divide into atom-pairs each standing in the own-relation (entries 39–41). \"Maxine, LaVerne and Patty own four toothbrushes\" has a cumulative reading, on which four toothbrushes are owned in total. The object \"four toothbrushes\" is ∅D(four ⊓ ∗toothbrush), a quantifier; let it take scope over the starred verb, either by applying RaiseO to the verb so the object combines in situ or by raising the object. The result is the book's (41).",
       "items": [
         {
+          "id": "g3p0",
           "sentence": "Maxine, LaVerne and Patty own four toothbrushes. (cumulative)",
           "tree": "[.S [.DP [.DP Maxine ] [.Coord' [.Coord andE ] [.DP [.DP LaVerne ] [.Coord' [.Coord andE ] [.DP Patty ] ] ] ] ] [.VP [.V own ] [.DP [.D ∅D ] [.NP [.Card four ] [.NP [.N toothbrush ] [.Pl -s ] ] ] ] ] ]",
           "targets": [

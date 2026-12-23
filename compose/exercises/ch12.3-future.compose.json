@@ -219,10 +219,12 @@
   },
   "exercises": [
     {
+      "id": "g0",
       "title": "A. WOLL: the future as an aspectual operator",
       "instructions": "Following Abusch (1997), the English future is not a tense. An underlying modal-like head WOLL ↝ λP⟨i,t⟩λt.∃t′[t<t′ ∧ P(t′)] sits in a Mod(al) projection between Tense and Asp, taking an event-time predicate and shifting the event after the reference time t. Compose vP → ModP (WOLL) → TenseP, then close the open reference time with EC. Aspect is set aside here (no Asp layer), matching the book's Figure 12.2.",
       "items": [
         {
+          "id": "g0p0",
           "sentence": "Frodo will forge the sword. (ignoring aspect)",
           "tree": "[.TenseP [.Tense PRESENT ] [.ModP [.Mod WOLL ] [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ]",
           "targets": [
@@ -230,6 +232,7 @@
           ]
         },
         {
+          "id": "g0p1",
           "sentence": "Gandalf will read the map. (ignoring aspect)",
           "tree": "[.TenseP [.Tense PRESENT ] [.ModP [.Mod WOLL ] [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ]",
           "targets": [
@@ -239,10 +242,12 @@
       ]
     },
     {
+      "id": "g1",
       "title": "B. will = PRES + WOLL, with perfective aspect",
       "instructions": "\"Will\" is the present-tense form of WOLL. Stack Tense > Mod > Asp > vP, so the future composes with viewpoint aspect. PFV puts the event time inside the shifted time t′. This is the book's Exercise 7: I will mail the letter with perfective aspect.",
       "items": [
         {
+          "id": "g1p0",
           "sentence": "Frodo will forge the sword. (perfective)",
           "tree": "[.TenseP [.Tense PRESENT ] [.ModP [.Mod WOLL ] [.AspP [.Asp PFV ] [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ]",
           "targets": [
@@ -252,10 +257,12 @@
       ]
     },
     {
+      "id": "g2",
       "title": "C. would = PAST + WOLL",
       "instructions": "\"Would\" is the past-tense form of the same WOLL head, which is the evidence that the future is a modal combining with either present or past morphology. With PAST the reference time t1 is presupposed past (∂(t1<now)), and WOLL still shifts the event after it. \"At dawn\" fixes t1, so the result is type t with no EC. This is the book's Exercise 8: At 5pm, I would mail the letter.",
       "items": [
         {
+          "id": "g2p0",
           "sentence": "At dawn, Frodo would forge the sword.",
           "tree": "[.TenseP [.TenseP [.Tense PAST ] [.ModP [.Mod WOLL ] [.AspP [.Asp PFV ] [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ] [.PP [.P at ] [.DP dawn ] ] ]",
           "targets": [
@@ -263,6 +270,7 @@
           ]
         },
         {
+          "id": "g2p1",
           "sentence": "At dusk, Gandalf would read the map.",
           "tree": "[.TenseP [.TenseP [.Tense PAST ] [.ModP [.Mod WOLL ] [.AspP [.Asp PFV ] [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] ] [.PP [.P at ] [.DP dusk ] ] ]",
           "targets": [

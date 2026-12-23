@@ -123,10 +123,12 @@
   },
   "exercises": [
     {
+      "id": "g0",
       "title": "A. Referential pronouns as free variables (§9.1)",
       "instructions": "A pronoun she₁ denotes g(1), the individual the assignment maps its index to. With a free index the denotation is an open term, a free variable x₁ = g(1), made definite only by the utterance context.",
       "items": [
         {
+          "id": "g0p0",
           "sentence": "She smokes.",
           "tree": "[.S [.DP she1 ] [.VP smokes ] ]",
           "targets": [
@@ -137,6 +139,7 @@
           }
         },
         {
+          "id": "g0p1",
           "sentence": "He left.",
           "tree": "[.S [.DP he1 ] [.VP left ] ]",
           "targets": [
@@ -147,6 +150,7 @@
           }
         },
         {
+          "id": "g0p2",
           "sentence": "John likes her.",
           "tree": "[.S [.DP John ] [.VP [.V likes ] [.DP her2 ] ] ]",
           "targets": [
@@ -159,10 +163,12 @@
       ]
     },
     {
+      "id": "g1",
       "title": "B. Co-reference: a free pronoun with a name (§9.2)",
       "instructions": "On the co-reference LF the reflexive is composed as a free pronoun himself₁; with no movement the denotation is the open term blame(j,x₁), true iff John blamed g(1). The context maps 1 to John. H&K run §9.2 on \"John hates his father\", where both LFs are fine; the reflexive here is a fragment-friendly stand-in, and chapter 10's Condition A, bracketed here, demands the bound LF.",
       "items": [
         {
+          "id": "g1p0",
           "sentence": "John blamed himself. (co-reference LF)",
           "tree": "[.S [.DP John ] [.VP [.V blamed ] [.DP himself1 ] ] ]",
           "targets": [
@@ -175,10 +181,12 @@
       ]
     },
     {
+      "id": "g2",
       "title": "C. Binding: movement and Predicate Abstraction (§9.2)",
       "instructions": "On the binding LF the antecedent raises, leaving a trace co-indexed with the pronoun, and PA binds both. The denotation is the closed term blame(j,j), with no dependence on the assignment. A quantifier antecedent allows only this LF.",
       "items": [
         {
+          "id": "g2p0",
           "sentence": "John blamed himself. (binding LF)",
           "tree": "[.S [.DP John ] [.LP 1 [.S [.DP t1 ] [.VP [.V blamed ] [.DP himself1 ] ] ] ] ]",
           "targets": [
@@ -189,6 +197,7 @@
           }
         },
         {
+          "id": "g2p1",
           "sentence": "Every woman blamed herself.",
           "tree": "[.S [.DP [.D every ] [.NP woman ] ] [.LP 1 [.S [.DP t1 ] [.VP [.V blamed ] [.DP herself1 ] ] ] ] ]",
           "targets": [
@@ -199,6 +208,7 @@
           }
         },
         {
+          "id": "g2p2",
           "sentence": "No man likes himself.",
           "tree": "[.S [.DP [.D no ] [.NP man ] ] [.LP 1 [.S [.DP t1 ] [.VP [.V likes ] [.DP himself1 ] ] ] ] ]",
           "targets": [

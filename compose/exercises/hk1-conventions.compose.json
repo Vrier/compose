@@ -50,10 +50,12 @@
   },
   "exercises": [
     {
+      "id": "g0",
       "title": "A. Individuals and characteristic functions",
       "instructions": "Before any composition rules: a name denotes an individual (type e), and a predicate denotes a characteristic function (type ⟨e,t⟩), written with =1. These two leaf denotations are the atoms everything else is built from. The reading carries the full notation key.",
       "items": [
         {
+          "id": "g0p0",
           "sentence": "Ann",
           "tree": "[.DP [.N Ann ] ]",
           "targets": [
@@ -64,6 +66,7 @@
           }
         },
         {
+          "id": "g0p1",
           "sentence": "cat",
           "tree": "[.NP [.N cat ] ]",
           "targets": [
@@ -74,6 +77,7 @@
           }
         },
         {
+          "id": "g0p2",
           "sentence": "Ann smokes.",
           "tree": "[.S [.DP [.N Ann ] ] [.VP [.V smokes ] ] ]",
           "targets": [

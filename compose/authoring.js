@@ -181,7 +181,7 @@
   });
   // `at` is the place in the exercise of a derivation the file gave no id.
   // Students' saved work is keyed by that place, so it goes without an id until
-  // it is moved.
+  // it is moved, and is then given the key it had as its id (S134).
   function writeItem(t, k) {
     const f = itemFields(t), src = t.src, byPlace = !!src && src.id === undefined && t.at === k;
     if (byPlace) delete f.id;
@@ -234,7 +234,7 @@
       // its id: students' saved work stays where it is
       id: g.id || 'g' + i,
       src: Object.assign({}, g, { [listKey(g)]: [] }),
-      trees: (g[listKey(g)] || []).map((it, k) => Object.assign(itemOf(it), it.id ? { src: it } : { id: genId(), at: k, src: it })),
+      trees: (g[listKey(g)] || []).map((it, k) => Object.assign(itemOf(it), it.id ? { src: it } : { id: (g.id || 'g' + i) + 'p' + k, at: k, src: it })),
     }));
     const lex = (j.lexicon || []).map((e) => Object.assign(rowOf(e), { src: e }));
     const reading = j.reading && typeof j.reading.markdown === 'string' ? { markdown: j.reading.markdown, src: without(j.reading, ['markdown']) } : { markdown: '' };

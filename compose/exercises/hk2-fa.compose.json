@@ -98,10 +98,12 @@
   },
   "exercises": [
     {
+      "id": "g0",
       "title": "A. Intransitive verbs: FA, types e and ⟨e,t⟩ (§2.1)",
       "instructions": "A name denotes an individual (type e); an intransitive verb denotes a characteristic function (type ⟨e,t⟩). Functional Application feeds the subject to the verb. The copula \"is\" is vacuous (λX.X), strictly §4.1's entry and previewed here; chapter 2's own fragment stops at names and (in)transitive verbs.",
       "items": [
         {
+          "id": "g0p0",
           "sentence": "Ann smokes.",
           "tree": "[.S [.NP [.N Ann ] ] [.VP [.V smokes ] ] ]",
           "targets": [
@@ -112,6 +114,7 @@
           }
         },
         {
+          "id": "g0p1",
           "sentence": "Maria works.",
           "tree": "[.S [.NP [.N Maria ] ] [.VP [.V works ] ] ]",
           "targets": [
@@ -122,6 +125,7 @@
           }
         },
         {
+          "id": "g0p2",
           "sentence": "Ann is boring.",
           "tree": "[.S [.NP [.N Ann ] ] [.VP [.V is ] [.AP boring ] ] ]",
           "targets": [
@@ -134,10 +138,12 @@
       ]
     },
     {
+      "id": "g1",
       "title": "B. Transitive verbs: Schönfinkelisation (§2.3)",
       "instructions": "A transitive verb is a Schönfinkelised (curried) function of type ⟨e,⟨e,t⟩⟩ that takes its object first, then its subject. FA applies twice: verb with object, then VP with subject.",
       "items": [
         {
+          "id": "g1p0",
           "sentence": "Ann likes Jan.",
           "tree": "[.S [.NP Ann ] [.VP [.V likes ] [.NP Jan ] ] ]",
           "targets": [
@@ -148,6 +154,7 @@
           }
         },
         {
+          "id": "g1p1",
           "sentence": "Jan knows Maria.",
           "tree": "[.S [.NP Jan ] [.VP [.V knows ] [.NP Maria ] ] ]",
           "targets": [
@@ -158,6 +165,7 @@
           }
         },
         {
+          "id": "g1p2",
           "sentence": "Maria likes Ann.",
           "tree": "[.S [.NP Maria ] [.VP [.V likes ] [.NP Ann ] ] ]",
           "targets": [
@@ -170,10 +178,12 @@
       ]
     },
     {
+      "id": "g2",
       "title": "C. Sentential connectives (§2.4)",
       "instructions": "Negation (\"it is not the case that\") is type ⟨t,t⟩ and sentential \"and\" is type ⟨t,⟨t,t⟩⟩. They take whole sentences (type t) as arguments.",
       "items": [
         {
+          "id": "g2p0",
           "sentence": "It is not the case that Jan smokes.",
           "tree": "[.S [.Neg not ] [.S [.NP Jan ] [.VP smokes ] ] ]",
           "targets": [
@@ -184,6 +194,7 @@
           }
         },
         {
+          "id": "g2p1",
           "sentence": "Jan works, and it is not the case that Jan smokes.",
           "tree": "[.S [.S [.NP Jan ] [.VP works ] ] [.Cnj [.Con and ] [.S [.Neg not ] [.S [.NP Jan ] [.VP smokes ] ] ] ] ]",
           "targets": [
@@ -194,6 +205,7 @@
           }
         },
         {
+          "id": "g2p2",
           "sentence": "Ann smokes, and Maria works.",
           "tree": "[.S [.S [.NP Ann ] [.VP smokes ] ] [.Cnj [.Con and ] [.S [.NP Maria ] [.VP works ] ] ] ]",
           "targets": [

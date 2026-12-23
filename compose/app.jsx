@@ -476,6 +476,23 @@ function composePapersKeySet() {
   } catch (e) {}
 })();
 
+/* S134: the library's exercises were given ids in the form of the keys they had
+   ("g0p2"), which this app reads as those keys. A page left open from before
+   reads such an id in a worksheet it fetches as "i-g0p2" and saves there, so
+   what is found under that key goes to the right one, unless there is something
+   already. Can go once no such page can be open. */
+function composePlaceKeys(store) {
+  if (!store || typeof store !== 'object') return store;
+  let out = store;
+  for (const k of Object.keys(store)) {
+    const m = /^(.*\/)([^/]+)\/i-(\2p\d+)$/.exec(k);
+    if (!m || (m[1] + m[2] + '/' + m[3]) in store) continue;
+    if (out === store) out = { ...store };
+    out[m[1] + m[2] + '/' + m[3]] = store[k]; delete out[k];
+  }
+  return out;
+}
+
 /* ---- Curated code + QR dialog (S43) ---------------------------------------
    One dialog for every registry entry — a worksheet's footer buttons, a
    chapter's ⌗ on the collection heading, a family's ⌗ on the Full-library
@@ -1295,8 +1312,8 @@ function App() {
   });
   const [sel, setSel] = useState(() => load('lc2-sel', { gi: 0, pi: 0 }));
   const initialSavedSel = useRef(sel);
-  const [progress, setProgress] = useState(() => load('lc2-progress', {}));
-  const [work, setWork] = useState(() => load('lc2-work', {}));
+  const [progress, setProgress] = useState(() => composePlaceKeys(load('lc2-progress', {})));
+  const [work, setWork] = useState(() => composePlaceKeys(load('lc2-work', {})));
   const [modal, setModal] = useState(null); // 'files' | 'editor' | 'rules' | null
   const [custom, setCustom] = useState(null); // {set, problem}
   const [allowedMap, setAllowedMap] = useState(() => sanitizeAllowedMap(load('lc2-allowed', {})));

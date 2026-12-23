@@ -131,10 +131,12 @@
   },
   "exercises": [
     {
+      "id": "g0",
       "title": "A. Predicate Modification (§4.3)",
       "instructions": "Two ⟨e,t⟩ sisters cannot combine by Functional Application. Predicate Modification conjoins them: ⟦gray cat⟧ = λx. gray(x)=1 ∧ cat(x)=1. The copula \"is\" and the article \"a\" are vacuous (λX.X).",
       "items": [
         {
+          "id": "g0p0",
           "sentence": "gray cat",
           "tree": "[.NP [.AP gray ] [.NP cat ] ]",
           "reading": {
@@ -142,6 +144,7 @@
           }
         },
         {
+          "id": "g0p1",
           "sentence": "Julius is a gray cat.",
           "tree": "[.S [.DP Julius ] [.VP [.V is ] [.DP [.D a ] [.NP [.AP gray ] [.NP cat ] ] ] ] ]",
           "targets": [
@@ -152,6 +155,7 @@
           }
         },
         {
+          "id": "g0p2",
           "sentence": "Kaline is a cat in Texas.",
           "tree": "[.S [.DP Kaline ] [.VP [.V is ] [.DP [.D a ] [.NP [.NP cat ] [.PP [.P in ] [.DP Texas ] ] ] ] ] ]",
           "targets": [
@@ -164,10 +168,12 @@
       ]
     },
     {
+      "id": "g1",
       "title": "B. The definite article (§4.4)",
       "instructions": "Following Frege, \"the\" is a partial function: ⟦the⟧ = λf : ∃!x[f(x)=1] . ιx[f(x)=1]. The condition after the colon is presupposed, a unique satisfier; the value after the dot is that individual. In a sentence the presupposition projects to the top.",
       "items": [
         {
+          "id": "g1p0",
           "sentence": "the cat",
           "tree": "[.DP [.D the ] [.NP cat ] ]",
           "targets": [
@@ -178,6 +184,7 @@
           }
         },
         {
+          "id": "g1p1",
           "sentence": "The cat is gray.",
           "tree": "[.S [.DP [.D the ] [.NP cat ] ] [.VP [.V is ] [.AP gray ] ] ]",
           "targets": [
@@ -190,10 +197,12 @@
       ]
     },
     {
+      "id": "g2",
       "title": "C. Modifiers in definite descriptions (§4.5)",
       "instructions": "PM builds the modified predicate first, and \"the\" then takes it as argument, so the uniqueness presupposition concerns gray cats. Embedding the description as an argument projects the presupposition through the predicate.",
       "items": [
         {
+          "id": "g2p0",
           "sentence": "the gray cat",
           "tree": "[.DP [.D the ] [.NP [.AP gray ] [.NP cat ] ] ]",
           "targets": [
@@ -204,6 +213,7 @@
           }
         },
         {
+          "id": "g2p1",
           "sentence": "The gray cat is fond of Joe.",
           "tree": "[.S [.DP [.D the ] [.NP [.AP gray ] [.NP cat ] ] ] [.VP [.V is ] [.AP [.A fond ] [.PP [.P of ] [.DP Joe ] ] ] ] ]",
           "targets": [

@@ -458,10 +458,12 @@
   },
   "exercises": [
     {
+      "id": "g0",
       "title": "A. Definite descriptions",
       "instructions": "The article \"the\" is the iota operator λP.ιx.P(x) and picks out the unique satisfier of P. Items 2 and 3 add a non-intersective adjective and a relative clause.",
       "items": [
         {
+          "id": "g0p0",
           "sentence": "Frodo carries the ring.",
           "tree": "[.S [.DP Frodo ] [.VP [.V carries ] [.DP [.D the ] [.NP ring ] ] ] ]",
           "reading": {
@@ -469,6 +471,7 @@
           }
         },
         {
+          "id": "g0p1",
           "sentence": "Legolas trusts the rightful king.",
           "tree": "[.S [.DP Legolas ] [.VP [.V trusts ] [.DP [.D the ] [.NP [.AP rightful ] [.NP king ] ] ] ] ]",
           "reading": {
@@ -476,6 +479,7 @@
           }
         },
         {
+          "id": "g0p2",
           "sentence": "The elf who trusts Gimli is in Moria.",
           "tree": "[.S [.DP [.D the ] [.NP [.NP elf ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP [.V trusts ] [.DP Gimli ] ] ] ] ] ] ] [.VP [.V is ] [.PP [.P in ] [.DP Moria ] ] ] ]",
           "reading": {
@@ -485,10 +489,12 @@
       ]
     },
     {
+      "id": "g1",
       "title": "B. Possessives",
       "instructions": "A possessive is λP.λx.ιy.[poss(x,y) ∧ P(y)], so \"Strider's sword\" picks out the unique object standing in the possession relation to Strider. Items 2 and 3 use pronouns as possessors.",
       "items": [
         {
+          "id": "g1p0",
           "sentence": "Boromir's sword.",
           "tree": "[.NP [.DP Boromir ] [.NP [.Poss 's ] [.NP sword ] ] ]",
           "reading": {
@@ -496,6 +502,7 @@
           }
         },
         {
+          "id": "g1p1",
           "sentence": "his bow.",
           "tree": "[.NP [.DP he1 ] [.NP [.Poss 's ] [.NP bow ] ] ]",
           "reading": {
@@ -503,6 +510,7 @@
           }
         },
         {
+          "id": "g1p2",
           "sentence": "my axe.",
           "tree": "[.NP [.DP my1 ] [.NP [.Poss 's ] [.NP axe ] ] ]",
           "reading": {
@@ -512,10 +520,12 @@
       ]
     },
     {
+      "id": "g2",
       "title": "C. Definites in context",
       "instructions": "The word \"shall\" is the identity function in this set; tense and aspect come in chapter 11. The last item adds a possessive definite DP.",
       "items": [
         {
+          "id": "g2p0",
           "sentence": "The Balrog shall not pass.",
           "tree": "[.S [.DP [.D the ] [.NP Balrog ] ] [.VP [.V shall ] [.VP [.Neg not ] [.VP pass ] ] ] ]",
           "reading": {
@@ -523,6 +533,7 @@
           }
         },
         {
+          "id": "g2p1",
           "sentence": "The Balrog slays the wise wizard.",
           "tree": "[.S [.DP [.D the ] [.NP Balrog ] ] [.VP [.V slays ] [.DP [.D the ] [.NP [.AP wise ] [.NP wizard ] ] ] ] ]",
           "reading": {
@@ -530,6 +541,7 @@
           }
         },
         {
+          "id": "g2p2",
           "sentence": "The fellowship flees to Galadriel's kingdom.",
           "tree": "[.S [.DP [.D the ] [.NP fellowship ] ] [.VP [.V flees-to ] [.DP [.DP Galadriel ] [.NP [.Poss 's ] [.NP kingdom ] ] ] ] ]",
           "reading": {
@@ -539,10 +551,12 @@
       ]
     },
     {
+      "id": "g3",
       "title": "D. Readings of pronouns",
       "instructions": "A free pronoun takes its value from the context. The brackets after a sentence give the reading to derive.",
       "items": [
         {
+          "id": "g3p0",
           "sentence": "Galadriel admires her hair.",
           "tree": "[.S [.DP Galadriel ] [.VP [.V admires ] [.DP [.DP her1 ] [.NP [.Poss 's ] [.NP hair ] ] ] ] ]",
           "targets": [

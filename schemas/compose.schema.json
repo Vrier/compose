@@ -208,7 +208,7 @@
     "stableId": {
       "type": "string",
       "pattern": "^[A-Za-z0-9_-]{1,32}$",
-      "description": "Stable identifier used in student progress keys. Without stable ids, inserting or reordering content silently re-attaches saved student progress to the wrong derivations."
+      "description": "Stable identifier used in student progress keys, once in the worksheet for an exercise and once in the exercise for a derivation. Without stable ids, inserting or reordering content silently re-attaches saved student progress to the wrong derivations."
     },
     "typeMap": {
       "type": "object",

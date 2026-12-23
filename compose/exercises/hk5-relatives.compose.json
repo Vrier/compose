@@ -160,10 +160,12 @@
   },
   "exercises": [
     {
+      "id": "g0",
       "title": "A. Subject-gap relatives (§5.1–5.2)",
       "instructions": "A relative clause is an intersective modifier of type ⟨e,t⟩ and combines with the head noun by Predicate Modification. The trace t₁ denotes a variable, and Predicate Abstraction over its index turns the clause into a property. The relative pronoun is vacuous (λX.X).",
       "items": [
         {
+          "id": "g0p0",
           "sentence": "which is empty",
           "tree": "[.CP [.C which ] [.LP 1 [.S [.DP t1 ] [.VP [.V is ] [.AP empty ] ] ] ] ]",
           "targets": [
@@ -174,6 +176,7 @@
           }
         },
         {
+          "id": "g0p1",
           "sentence": "house which is empty",
           "tree": "[.NP [.NP house ] [.CP [.C which ] [.LP 1 [.S [.DP t1 ] [.VP [.V is ] [.AP empty ] ] ] ] ] ]",
           "targets": [
@@ -184,6 +187,7 @@
           }
         },
         {
+          "id": "g0p2",
           "sentence": "man who is available",
           "tree": "[.NP [.NP man ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP [.V is ] [.AP available ] ] ] ] ] ]",
           "targets": [
@@ -196,10 +200,12 @@
       ]
     },
     {
+      "id": "g1",
       "title": "B. Object-gap relatives and Predicate Abstraction (§5.2.3)",
       "instructions": "With the trace in object position, the value λx. John abandoned x is that of no subtree, so Predicate Abstraction is essential. PA abstracts over the trace index once the subject and verb have composed around the trace.",
       "items": [
         {
+          "id": "g1p0",
           "sentence": "which John abandoned t",
           "tree": "[.CP [.C which ] [.LP 1 [.S [.DP John ] [.VP [.V abandoned ] [.DP t1 ] ] ] ] ]",
           "targets": [
@@ -210,6 +216,7 @@
           }
         },
         {
+          "id": "g1p1",
           "sentence": "picture which John abandoned t",
           "tree": "[.NP [.NP picture ] [.CP [.C which ] [.LP 1 [.S [.DP John ] [.VP [.V abandoned ] [.DP t1 ] ] ] ] ] ]",
           "targets": [
@@ -220,6 +227,7 @@
           }
         },
         {
+          "id": "g1p2",
           "sentence": "movie which Mary saw t",
           "tree": "[.NP [.NP movie ] [.CP [.C which ] [.LP 1 [.S [.DP Mary ] [.VP [.V saw ] [.DP t1 ] ] ] ] ] ]",
           "targets": [
@@ -232,10 +240,12 @@
       ]
     },
     {
+      "id": "g2",
       "title": "C. Relatives in full DPs (§5.1, §5.3)",
       "instructions": "The modified noun feeds a determiner. With \"the\" (chapter 4's partial function) the uniqueness presupposition now concerns the relative-clause-restricted set. With a quantifier, the relative clause restricts the quantifier's domain.",
       "items": [
         {
+          "id": "g2p0",
           "sentence": "The house which is empty is available.",
           "tree": "[.S [.DP [.D the ] [.NP [.NP house ] [.CP [.C which ] [.LP 1 [.S [.DP t1 ] [.VP [.V is ] [.AP empty ] ] ] ] ] ] ] [.VP [.V is ] [.AP available ] ] ]",
           "targets": [
@@ -246,6 +256,7 @@
           }
         },
         {
+          "id": "g2p1",
           "sentence": "Every picture which John abandoned is expensive.",
           "tree": "[.S [.DP [.D every ] [.NP [.NP picture ] [.CP [.C which ] [.LP 1 [.S [.DP John ] [.VP [.V abandoned ] [.DP t1 ] ] ] ] ] ] ] [.VP [.V is ] [.AP expensive ] ] ]",
           "targets": [
@@ -256,6 +267,7 @@
           }
         },
         {
+          "id": "g2p2",
           "sentence": "No movie which Mary saw is expensive.",
           "tree": "[.S [.DP [.D no ] [.NP [.NP movie ] [.CP [.C which ] [.LP 1 [.S [.DP Mary ] [.VP [.V saw ] [.DP t1 ] ] ] ] ] ] ] [.VP [.V is ] [.AP expensive ] ] ]",
           "targets": [

@@ -176,10 +176,12 @@
   },
   "exercises": [
     {
+      "id": "g0",
       "title": "A. VP conjunction with one shared event",
       "instructions": "On the event-predicate approach (§10.5.1) a VP is a set of events ⟨v,t⟩. Conjunction follows the Partee & Rooth schema at that type: andVP ↝ λQ.λP.λe.[P(e) ∧ Q(e)], type ⟨⟨v,t⟩,⟨⟨v,t⟩,⟨v,t⟩⟩⟩. The Coord head applies to the right conjunct by FA, then to the left conjunct by FA, giving one event predicate. The Agent head joins by Predicate Modification and Existential Closure binds the single event. The prediction is one event that is both a smoking and a drinking.",
       "items": [
         {
+          "id": "g0p0",
           "sentence": "Frodo smoked and drank.",
           "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP smokeE ] [.CoordP [.Coord andVP ] [.VP drinkE ] ] ] ]",
           "targets": [
@@ -187,6 +189,7 @@
           ]
         },
         {
+          "id": "g0p1",
           "sentence": "Gandalf sang and slept.",
           "tree": "[.S [.AgentP [.Agent Agent ] [.DP Gandalf ] ] [.VP [.VP singE ] [.CoordP [.Coord andVP ] [.VP sleepE ] ] ] ]",
           "targets": [
@@ -194,6 +197,7 @@
           ]
         },
         {
+          "id": "g0p2",
           "sentence": "Sam ran and sang.",
           "tree": "[.S [.AgentP [.Agent Agent ] [.DP Sam ] ] [.VP [.VP runE ] [.CoordP [.Coord andVP ] [.VP singE ] ] ] ]",
           "targets": [
@@ -203,10 +207,12 @@
       ]
     },
     {
+      "id": "g1",
       "title": "B. The single-event prediction",
       "instructions": "Add a manner adverb to each conjunct. The single-event entry forces both predicates onto the same event, so the derivation makes one event both slow and quick. This is the textbook's argument (Exercise 3) that VP-and cannot denote a single shared event; the continuation fragment of §10.5.2 hands each conjunct its own event quantifier.",
       "items": [
         {
+          "id": "g1p0",
           "sentence": "Frodo smoked slowly and drank quickly.",
           "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP [.AdvP slowly ] [.VP smokeE ] ] [.CoordP [.Coord andVP ] [.VP [.AdvP quickly ] [.VP drinkE ] ] ] ] ]",
           "targets": [
@@ -217,10 +223,12 @@
       ]
     },
     {
+      "id": "g2",
       "title": "C. VP-internal negation",
       "instructions": "notVP ↝ λP.λe.¬P(e), type ⟨⟨v,t⟩,⟨v,t⟩⟩, maps the verb's event set to its complement. The Agent head then joins by Predicate Modification and Existential Closure binds the event. The result asserts only that some event by the subject is not a barking, true whenever Spot did anything besides barking. The textbook rejects this reading (tree 70).",
       "items": [
         {
+          "id": "g2p0",
           "sentence": "Spot didn't bark.",
           "tree": "[.S [.AgentP [.Agent Agent ] [.DP Spot ] ] [.VP [.Neg notVP ] [.VP barkE ] ] ]",
           "targets": [
@@ -229,6 +237,7 @@
           "note": "Too weak: true whenever Spot does anything that is not a barking."
         },
         {
+          "id": "g2p1",
           "sentence": "Frodo didn't sing.",
           "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.Neg notVP ] [.VP singE ] ] ]",
           "targets": [
@@ -239,10 +248,12 @@
       ]
     },
     {
+      "id": "g3",
       "title": "D. Negation above the event quantifier",
       "instructions": "The attested reading needs negation to scope above the existential event quantifier. Build the clause down to an event predicate ⟨v,t⟩, with the Agent joining by Predicate Modification; apply Existential Closure first to reach a truth value ∃e[…], and only then apply sentential negation not ↝ λp.¬p by Function Application. The result, ¬∃e[…], says there is no such event, which is what \"Spot didn't bark\" means.",
       "items": [
         {
+          "id": "g3p0",
           "sentence": "Spot didn't bark.",
           "tree": "[.S [.Neg not ] [.S [.AgentP [.Agent Agent ] [.DP Spot ] ] [.VP barkE ] ] ]",
           "targets": [
@@ -250,6 +261,7 @@
           ]
         },
         {
+          "id": "g3p1",
           "sentence": "Frodo didn't love Sam.",
           "tree": "[.S [.Neg not ] [.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP loveE ] [.ThemeP [.Theme Theme ] [.DP Sam ] ] ] ] ]",
           "targets": [
@@ -257,6 +269,7 @@
           ]
         },
         {
+          "id": "g3p2",
           "sentence": "Gandalf didn't sing.",
           "tree": "[.S [.Neg not ] [.S [.AgentP [.Agent Agent ] [.DP Gandalf ] ] [.VP singE ] ] ]",
           "targets": [

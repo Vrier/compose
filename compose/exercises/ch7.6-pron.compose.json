@@ -287,10 +287,12 @@
   },
   "exercises": [
     {
+      "id": "g0",
       "title": "A. Free pronouns",
       "instructions": "A free pronoun denotes a contextually supplied individual of type e, its value given by the assignment function.",
       "items": [
         {
+          "id": "g0p0",
           "sentence": "He is a king.",
           "tree": "[.S [.DP he1 ] [.VP [.V is ] [.NP [.D a ] [.NP king ] ] ] ]",
           "reading": {
@@ -298,6 +300,7 @@
           }
         },
         {
+          "id": "g0p1",
           "sentence": "He loves Aragorn.",
           "tree": "[.S [.DP he1 ] [.VP [.V loves ] [.DP Aragorn ] ] ]",
           "reading": {
@@ -305,6 +308,7 @@
           }
         },
         {
+          "id": "g0p2",
           "sentence": "He fears no evil creature.",
           "tree": "[.S [.DP he1 ] [.VP [.V fears ] [.DP [.D no ] [.NP [.AP evil ] [.NP creature ] ] ] ] ]",
           "reading": {
@@ -314,10 +318,12 @@
       ]
     },
     {
+      "id": "g1",
       "title": "B. Reflexive pronouns",
       "instructions": "A reflexive pronoun is bound by its antecedent through Quantifier Raising and Predicate Abstraction. Raise the antecedent DP and abstract over the co-indexed trace.",
       "items": [
         {
+          "id": "g1p0",
           "sentence": "Every dwarf trusts themself.",
           "tree": "[.S [.DP [.D every ] [.NP dwarf ] ] [.VP [.V trusts ] [.DP themselves1 ] ] ]",
           "targets": [
@@ -328,6 +334,7 @@
           }
         },
         {
+          "id": "g1p1",
           "sentence": "Strider is a ranger who doesn't trust himself.",
           "tree": "[.S [.DP Strider ] [.VP [.V is ] [.NP [.D a ] [.NP [.NP ranger ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP [.Neg doesnt ] [.VP [.V trusts ] [.DP himself1 ] ] ] ] ] ] ] ] ] ]",
           "targets": [
@@ -338,6 +345,7 @@
           }
         },
         {
+          "id": "g1p2",
           "sentence": "Some wizard who loves Frodo fears himself.",
           "tree": "[.S [.DP [.D some ] [.NP [.NP wizard ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP [.V loves ] [.DP Frodo ] ] ] ] ] ] ] [.VP [.V fears ] [.DP himself1 ] ] ]",
           "targets": [

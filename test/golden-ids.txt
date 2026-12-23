@@ -1,0 +1,429 @@
+aps3.2-quantifiers/A/i-d1	Bruce sang.
+aps3.2-quantifiers/A/i-d2	Jack visited Jill.
+aps3.2-quantifiers/A/i-d3	Jill visited Jack.
+aps3.2-quantifiers/B/i-d1	No computer crashed.
+aps3.2-quantifiers/B/i-d2	Some bottle fell.
+aps3.2-quantifiers/B/i-d3	Every giraffe saw Agatha.
+aps3.2-quantifiers/B/i-d4	Henry opened the bottle.
+aps3.2-quantifiers/C/i-d1	Some person liked every dish.
+aps3.2-quantifiers/C/i-d2	Some person liked every dish.
+aps3.2-quantifiers/D/i-d1	Jack didn’t sing.
+aps3.2-quantifiers/D/i-d2	Every character didn’t survive.
+aps3.2-quantifiers/D/i-d3	Every character didn’t survive.
+aps3.2-quantifiers/E/i-d1	Some bottle fell.
+aps3.4-modifiers/A/i-d1	Jack sang quietly.
+aps3.4-modifiers/A/i-d2	Jack discussed a wedding in Boston.
+aps3.4-modifiers/B/i-d1	Jack met every actor who Sue likes.
+aps3.4-modifiers/C/i-d1	Maria sings and Fred dances.
+aps3.4-modifiers/D/i-d1	Every musician nominated herself.
+aps3.4-modifiers/D/i-d2	She smiled.
+aps3.4-modifiers/E/i-d1	Jack met every actor who Sue likes.
+aps4.1-events/A/i-d1	Jill called Jack.
+aps4.1-events/B/i-d1	Jack discussed a wedding in Boston.
+aps4.1-events/C/i-d1	Every tourist smiled.
+aps4.1-events/C/i-d2	Every tourist smiled.
+aps5.1-tense/A/i-d1	Jack fell.
+aps5.1-tense/A/i-d2	Jack fell.
+aps5.1-tense/B/i-d1	Jack was falling.
+aps5.1-tense/C/i-d1	Jack has spoken.
+aps5.1-tense/D/i-d1	Jack didn’t fall.
+aps5.1-tense/D/i-d2	Jack didn’t fall.
+barwise-cooper/g1/i-d1	Every man walks.
+barwise-cooper/g1/i-d2	A student walks.
+barwise-cooper/g1/i-d3	The king walks.
+barwise-cooper/g2/i-d1	every is conservative.
+barwise-cooper/g2/i-d2	No solution is perfect.
+barwise-cooper/g2/i-d3	No solution is a perfect solution.
+barwise-cooper/g3/i-d1	Every solution is a solution.
+barwise-cooper/g3/i-d2	No computer is a computer.
+barwise-cooper/g4/i-d1	There is a new problem.
+barwise-cooper/g4/i-d2	#There is every linguistics student.
+ch10-coord/g0/g0p0	Frodo sings and Gandalf rides.
+ch10-coord/g0/g0p1	Frodo rests or Gandalf sings.
+ch10-coord/g0/g0p2	Aragorn guards the ring and Sam reads the map.
+ch10-coord/g1/g1p0	Frodo rides and sings.
+ch10-coord/g1/g1p1	Gandalf sings or rests.
+ch10-coord/g1/g1p2	Sam rides and guards the ring.
+ch10-coord/g2/g2p0	Frodo carries and guards the ring.
+ch10-coord/g2/g2p1	Sam finds and reads the map.
+ch10-coord/g3/g3p0	Frodo and Sam smoke. (Ex 5 — lift each conjunct)
+ch10-coord/g3/g3p1	Frodo rides and sings. (Ex 6 — schema reduces to andVP)
+ch10-cumulative/g0/g0p0	The hobbits carried the rings. (cumulative)
+ch10-cumulative/g0/g0p1	The elves read the maps. (cumulative)
+ch10-cumulative/g1/g1p0	Every hobbit carried every ring. (distributive)
+ch10-cumulative/g1/g1p1	The hobbits carried the rings. (cumulative — theSUPR + cum_carry)
+ch10-lift/g0/g0p0	Every hobbit and some elf ride.
+ch10-lift/g0/g0p1	Some dwarf or every elf sings.
+ch10-lift/g1/g1p0	Frodo and every hobbit ride.
+ch10-lift/g1/g1p1	Sam and some elf guard the ring.
+ch10-lift/g1/g1p2	Gandalf or every dwarf sings.
+ch10-mereology/g0/g0p0	Frodo and Sam (the sum f⊕s).
+ch10-mereology/g0/g0p1	Frodo, Sam and Aragorn (the sum f⊕s⊕a).
+ch10-mereology/g0/g0p2	Gandalf and Aragorn carry the ring (collective subject).
+ch10-mereology/g1/g1p0	Frodo is part of Frodo and Sam. (f ≤ f⊕s)
+ch10-mereology/g1/g1p1	Sam and Gandalf carry the sword together; Frodo is part of their sum.
+ch10-mereology/g2/g2p0	Frodo and Sam are two. (|f⊕s| = 2)
+ch10-mereology/g2/g2p1	Frodo, Sam and Gandalf are three. (|f⊕s⊕g| = 3)
+ch10-mereology/g3/g3p0	Two hobbits ride.
+ch10-mereology/g3/g3p1	Three elves sing.
+ch10-plural/g0/g0p0	hobbits (∗hobbit)
+ch10-plural/g0/g0p1	elves (∗elf)
+ch10-plural/g0/g0p2	dwarves (∗dwarf)
+ch10-plural/g1/g1p0	the hobbits
+ch10-plural/g1/g1p1	the elves
+ch10-plural/g2/g2p0	The hobbits ride.
+ch10-plural/g2/g2p1	The elves sing.
+ch10-plural/g3/g3p0	singers ( [singer -s] = ∗singer )
+ch10-plural/g3/g3p1	Frodo and Sam are singers. (32b)
+ch10-plural/g3/g3p2	Some singers met. (31b)
+ch10-plural/g3/g3p3	Frodo, Sam and Pippin met. (31a)
+ch10-plural/g4/g4p0	theSUM singers met.
+ch10-plural/g4/g4p1	theSUM two singers met. (the over-summing problem)
+ch10-plural/g5/g5p0	Two singers met.
+ch10.5-fragment/g0/g0p0	Maxine and LaVerne smoke.
+ch10.5-fragment/g0/g0p1	Maxine, LaVerne and Patty drink.
+ch10.5-fragment/g1/g1p0	Maxine caught Sue.
+ch10.5-fragment/g1/g1p1	Maxine and LaVerne caught Mary.
+ch10.5-fragment/g2/g2p0	Some singers smoke.
+ch10.5-fragment/g3/g3p0	Maxine, LaVerne and Patty own four toothbrushes. (cumulative)
+ch11.1-dav/g0/g0p0	Frodo runs.
+ch11.1-dav/g0/g0p1	Gandalf sings.
+ch11.1-dav/g0/g0p2	Sam sleeps.
+ch11.1-dav/g1/g1p0	Frodo loves Sam.
+ch11.1-dav/g1/g1p1	Aragorn helps Boromir.
+ch11.1-dav/g1/g1p2	Gimli fears Sauron.
+ch11.1-dav/g2/g2p0	Every hobbit runs.
+ch11.1-dav/g2/g2p1	Some elf fears Sauron.
+ch11.1-dav/g2/g2p2	No dwarf helps Frodo.
+ch11.1-dav/g3/g3p0	Frodo loves every elf.
+ch11.1-dav/g3/g3p1	Aragorn helps some dwarf.
+ch11.1-dav/g3/g3p2	Gandalf fears no orc.
+ch11.1-dav/g4/g4p0	Every hobbit loves some elf.
+ch11.1-dav/g4/g4p1	Some dwarf helps every hobbit.
+ch11.1-dav/g4/g4p2	Every dwarf fears some orc.
+ch11.1-dav/g5/g5p0	Aragorn fears the orc.
+ch11.1-dav/g5/g5p1	Frodo loves Sam's horse.
+ch11.1-dav/g5/g5p2	Gandalf helps the hobbit who sleeps.
+ch11.3-neodav/g0/g0p0	Frodo runs.
+ch11.3-neodav/g0/g0p1	Gandalf sings.
+ch11.3-neodav/g0/g0p2	Sam sleeps.
+ch11.3-neodav/g1/g1p0	Frodo loves Sam.
+ch11.3-neodav/g1/g1p1	Aragorn helps Boromir.
+ch11.3-neodav/g1/g1p2	Gimli fears Sauron.
+ch11.3-neodav/g2/g2p0	Frodo runs quickly.
+ch11.3-neodav/g2/g2p1	Gandalf sings slowly.
+ch11.3-neodav/g2/g2p2	Frodo loves Sam slowly.
+ch11.3-neodav/g3/g3p0	Every hobbit runs.
+ch11.3-neodav/g3/g3p1	Some elf helps Frodo.
+ch11.3-neodav/g3/g3p2	No brave dwarf runs.
+ch11.3-neodav/g4/g4p0	Frodo loves every elf.
+ch11.3-neodav/g4/g4p1	Aragorn helps some brave dwarf.
+ch11.3-neodav/g4/g4p2	Frodo helps no brave orc.
+ch11.3-neodav/g5/g5p0	Every hobbit loves some elf.
+ch11.3-neodav/g5/g5p1	Some dwarf helps every hobbit.
+ch11.3-neodav/g5/g5p2	Every brave hobbit loves some elf.
+ch11.3-neodav/g6/g6p0	Frodo runs in Mordor.
+ch11.3-neodav/g6/g6p1	Aragorn loves Sam's horse.
+ch11.3-neodav/g6/g6p2	Frodo loves Sam in Mordor.
+ch11.4-continuation/g0/g0p0	Frodo runs.
+ch11.4-continuation/g0/g0p1	Gandalf sings.
+ch11.4-continuation/g0/g0p2	Sam sleeps.
+ch11.4-continuation/g1/g1p0	Frodo loves Sam.
+ch11.4-continuation/g1/g1p1	Aragorn helps Boromir.
+ch11.4-continuation/g1/g1p2	Gimli fears Sauron.
+ch11.4-continuation/g2/g2p0	Frodo runs slowly.
+ch11.4-continuation/g2/g2p1	Gandalf sings loudly.
+ch11.4-continuation/g2/g2p2	Frodo runs in Mordor.
+ch11.4-continuation/g3/g3p0	No dog barks.
+ch11.4-continuation/g3/g3p1	Every hobbit sings.
+ch11.4-continuation/g3/g3p2	Frodo loves every elf.
+ch11.4-continuation/g4/g4p0	Frodo smoked and drank.
+ch11.4-continuation/g4/g4p1	Frodo smoked slowly and drank quickly.
+ch11.4-continuation/g5/g5p0	Sam didn't sleep.
+ch11.4-continuation/g5/g5p1	Frodo didn't love Sam.
+ch11.4-continuation/g5/g5p2	Gandalf didn't sing loudly.
+ch11.5-conjneg/g0/g0p0	Frodo smoked and drank.
+ch11.5-conjneg/g0/g0p1	Gandalf sang and slept.
+ch11.5-conjneg/g0/g0p2	Sam ran and sang.
+ch11.5-conjneg/g1/g1p0	Frodo smoked slowly and drank quickly.
+ch11.5-conjneg/g2/g2p0	Spot didn't bark.
+ch11.5-conjneg/g2/g2p1	Frodo didn't sing.
+ch11.5-conjneg/g3/g3p0	Spot didn't bark.
+ch11.5-conjneg/g3/g3p1	Frodo didn't love Sam.
+ch11.5-conjneg/g3/g3p2	Gandalf didn't sing.
+ch12.1-times/g0/g0p0	Frodo forged the sword.
+ch12.1-times/g0/g0p1	Gandalf read the map.
+ch12.1-times/g1/g1p0	Frodo is forging the sword.
+ch12.1-times/g1/g1p1	Gandalf is reading the map.
+ch12.1-times/g2/g2p0	At dawn, Frodo forged the sword.
+ch12.1-times/g2/g2p1	At dusk, Gandalf read the map.
+ch12.1-times/g3/g3p0	At dawn, Frodo was forging the sword.
+ch12.1-times/g3/g3p1	At dusk, Gandalf was reading the map.
+ch12.1-times/g4/g4p0	Frodo forges the sword. (simple present)
+ch12.2-aspects/g0/g0p0	At dawn, Frodo had forged the sword.
+ch12.2-aspects/g1/g1p0	Frodo has forged the sword.
+ch12.2-aspects/g2/g2p0	Gandalf has been reading the map.
+ch12.3-future/g0/g0p0	Frodo will forge the sword. (ignoring aspect)
+ch12.3-future/g0/g0p1	Gandalf will read the map. (ignoring aspect)
+ch12.3-future/g1/g1p0	Frodo will forge the sword. (perfective)
+ch12.3-future/g2/g2p0	At dawn, Frodo would forge the sword.
+ch12.3-future/g2/g2p1	At dusk, Gandalf would read the map.
+ch13.1-worlds/g0/g0p0	Frodo rides.
+ch13.1-worlds/g0/g0p1	Gandalf sings.
+ch13.1-worlds/g0/g0p2	Aragorn rests.
+ch13.1-worlds/g1/g1p0	Frodo finds the ring.
+ch13.1-worlds/g1/g1p1	Gandalf reads the map.
+ch13.1-worlds/g1/g1p2	Sam sees the gate.
+ch13.1-worlds/g2/g2p0	Every hobbit rides.
+ch13.1-worlds/g2/g2p1	Some elf sings.
+ch13.1-worlds/g2/g2p2	Gandalf finds some ring.
+ch13.2-modals/g0/g0p0	Necessarily, Frodo rides.
+ch13.2-modals/g0/g0p1	Necessarily, Gandalf sings.
+ch13.2-modals/g0/g0p2	Necessarily, Frodo finds the ring.
+ch13.2-modals/g1/g1p0	Possibly, Aragorn rests.
+ch13.2-modals/g1/g1p1	Possibly, Gandalf finds the ring.
+ch13.2-modals/g2/g2p0	It is obligatory that Frodo guards the gate. (deontic)
+ch13.2-modals/g2/g2p1	It is metaphysically possible that Sam sings. (metaphysical)
+ch13.2-modals/g2/g2p2	It is epistemically possible that the elf finds the ring.
+ch13.3-intensional/g0/g0p0	Frodo finds the ring.
+ch13.3-intensional/g0/g0p1	Gandalf sees the dragon.
+ch13.3-intensional/g1/g1p0	Frodo seeks a dragon.
+ch13.3-intensional/g1/g1p1	Sam seeks a ring.
+ch13.3-intensional/g2/g2p0	Frodo finds a dragon. (existential import — QR the object DP)
+ch13.3-intensional/g2/g2p1	Frodo seeks a dragon. (no existential import — IFA)
+ch13.4-attitudes/g0/g0p0	Gandalf believes Frodo rides.
+ch13.4-attitudes/g0/g0p1	Frodo believes Sam sings.
+ch13.4-attitudes/g0/g0p2	Sam believes Gandalf reads the map.
+ch13.4-attitudes/g1/g1p0	Frodo wants Sam to sing.
+ch13.4-attitudes/g1/g1p1	Gandalf wants Frodo to find the ring.
+ch13.4-attitudes/g2/g2p0	Necessarily, Gandalf believes Frodo rides.
+ch13.4-attitudes/g2/g2p1	Gandalf believes Sam necessarily sings.
+ch13.5-dere/g0/i-every-hobbit	Sam believes every hobbit finds the ring. (de dicto)
+ch13.5-dere/g0/i-frodo-rides	Necessarily, Frodo rides. — apply IFA directly (de dicto / wide scope necessity)
+ch13.5-dere/g1/i-a-hobbit	Sam believes a hobbit finds the ring. (de re — a particular actual hobbit)
+ch13.5-dere/g2/i-dragon	Gandalf believes a dragon rides.
+ch13.5-dere/g2/i-elf	Frodo wants some elf to sing.
+ch13.5-dere/g2/i-necessarily	Necessarily some hobbit finds the ring.
+ch13.6-worlds-times/g0/g0p0	At dawn, Frodo rode.
+ch13.6-worlds-times/g0/g0p1	At dusk, Gandalf read the map.
+ch13.6-worlds-times/g1/g1p0	Necessarily, at dawn, Frodo rode.
+ch13.6-worlds-times/g1/g1p1	Possibly, at dusk, Gandalf read the map.
+ch13.6-worlds-times/g2/g2p0	Gandalf believes Frodo rode at dawn.
+ch13.6-worlds-times/g2/g2p1	Frodo hopes he rode at dawn.
+ch13.7-haveto/g0/g0p0	Frodo has to ride. (context-supplied rules, no presupposition)
+ch13.7-haveto/g0/g0p1	Gandalf has to guard the gate. (context-supplied rules)
+ch13.7-haveto/g1/g1p0	Frodo has to ride. (presupposing R is deontic)
+ch13.7-haveto/g1/g1p1	Gandalf has to guard the gate. (presupposing R is deontic)
+ch13.7-haveto/g2/g2p0	Frodo is allowed to ride.
+ch13.7-haveto/g2/g2p1	Sam is allowed to guard the gate.
+ch6.1-fa/g1/i-d1	Frodo runs.
+ch6.1-fa/g1/i-d2	Strider hikes.
+ch6.1-fa/g1/i-d3	Sam gardens.
+ch6.1-fa/g2/i-d1	Bilbo loves Frodo.
+ch6.1-fa/g2/i-d2	Frodo trusts Sam.
+ch6.1-fa/g2/i-d3	Gandalf gives Frodo Sam.
+ch6.1-fa/g3/i-d1	Frodo is a hobbit.
+ch6.1-fa/g3/i-d2	Gandalf is a wizard.
+ch6.1-fa/g3/i-d3	Sam is brave.
+ch6.1-fa/g4/i-d1	Sam is with Frodo.
+ch6.1-fa/g4/i-d2	Sauron is in Mordor.
+ch6.1-fa/g4/i-d3	Gandalf is near Rivendell.
+ch6.1-fa/g5/i-d1	Frodo doesn't fight.
+ch6.1-fa/g5/i-d2	Sauron is not a hobbit.
+ch6.1-fa/g5/i-d3	Sauron is not in Rivendell.
+ch6.1-fa/g6/i-d1	Pippin is a brave hobbit.
+ch6.1-fa/g6/i-d2	Bilbo is proud of Frodo.
+ch6.1-fa/g6/i-d3	Frodo's sword
+ch6.2-quant/g0/g0p0	Everything is beautiful.
+ch6.2-quant/g0/g0p1	Nothing loves Sauron.
+ch6.2-quant/g0/g0p2	Something is not beautiful.
+ch6.2-quant/g1/g1p0	Every hobbit drinks.
+ch6.2-quant/g1/g1p1	No elf fears Sauron.
+ch6.2-quant/g1/g1p2	Some elf doesn't drink.
+ch6.2-quant/g2/g2p0	Every dwarf trusts Aragorn.
+ch6.2-quant/g2/g2p1	Some elf doesn't fear Sauron.
+ch6.2-quant/g2/g2p2	No orc is a ranger.
+ch6.2-quant/g3/g3p0	Not every hobbit loves Gandalf.
+ch6.2-quant/g3/g3p1	Every hobbit doesn't love Gandalf (surface scope).
+ch6.2-quant/g3/g3p2	Some elf doesn't trust Sauron (surface scope).
+ch6.2-quant/g3/g3p3	Every hobbit doesn't love Gandalf (inverse scope).
+ch6.2-quant/g3/g3p4	Some elf doesn't trust Sauron (inverse scope).
+ch6.2-quant/g5/i-d1	A hobbit sleeps.
+ch6.2-quant/g5/i-d2	Sam likes somebody.
+ch7.1-adj/g1/i-d1	Pippin is a mischievous hobbit.
+ch7.1-adj/g1/i-d2	Tom is not a mundane creature.
+ch7.1-adj/g1/i-d3	Every traveling hobbit is a brave creature.
+ch7.1-adj/g2/i-d1	Tom is a mischievous magical creature.
+ch7.1-adj/g2/i-d2	Strider is not a human ranger.
+ch7.1-adj/g2/i-d3	No traveling hobbit is a mischievous brave creature.
+ch7.1-adj/g3/i-d1	Strider is an alleged king.
+ch7.1-adj/g3/i-d2	Bilbo is a former traveling hobbit.
+ch7.1-adj/g3/i-d3	Some alleged wise wizard sees Sauron.
+ch7.2-adjts/g1/i-d1	Pippin is a mischievous hobbit.
+ch7.2-adjts/g1/i-d2	Tom is not a mundane creature.
+ch7.2-adjts/g1/i-d3	Every traveling hobbit is a brave creature.
+ch7.2-adjts/g2/i-d1	Tom is a mischievous magical creature.
+ch7.2-adjts/g2/i-d2	Strider is not a human ranger.
+ch7.2-adjts/g2/i-d3	No traveling hobbit is a mischievous brave creature.
+ch7.2-adjts/g3/i-d1	Strider is an alleged king.
+ch7.2-adjts/g3/i-d2	Bilbo is a former traveling hobbit.
+ch7.2-adjts/g3/i-d3	Some alleged wise wizard sees Sauron.
+ch7.3-relcl/g1/i-d1	wizard who drinks.
+ch7.3-relcl/g1/i-d2	hobbit who is brave.
+ch7.3-relcl/g1/i-d3	wizard who doesn't fear Sauron.
+ch7.3-relcl/g2/i-d1	hobbit who Gandalf loves.
+ch7.3-relcl/g2/i-d2	human who Strider doesn't trust.
+ch7.3-relcl/g2/i-d3	ranger who Frodo is with.
+ch7.3-relcl/g3/i-d1	Gandalf is a wizard who is wise.
+ch7.3-relcl/g3/i-d2	Every hobbit who drinks sings.
+ch7.3-relcl/g3/i-d3	Some wise wizard who fears Sauron visits Saruman.
+ch7.4-objraise/g0/g0p0	Gandalf loves every hobbit.
+ch7.4-objraise/g0/g0p1	Elrond summons every good wise creature.
+ch7.4-objraise/g0/g0p2	Legolas doesn't trust some brave dwarf.
+ch7.4-objraise/g1/g1p0	No elf trusts every human.
+ch7.4-objraise/g1/g1p1	Some elf councils every good wise creature.
+ch7.4-objraise/g1/g1p2	Every hobbit who travels fears some evil creature.
+ch7.5-objts/g0/g0p0	Gandalf loves every hobbit.
+ch7.5-objts/g0/g0p1	Elrond summons every good wise creature.
+ch7.5-objts/g0/g0p2	Legolas doesn't trust some brave dwarf.
+ch7.5-objts/g1/g1p0	No elf trusts every human.
+ch7.5-objts/g1/g1p1	Some elf councils every good wise creature.
+ch7.5-objts/g1/g1p2	Every hobbit who travels fears some evil creature.
+ch7.6-pron/g0/g0p0	He is a king.
+ch7.6-pron/g0/g0p1	He loves Aragorn.
+ch7.6-pron/g0/g0p2	He fears no evil creature.
+ch7.6-pron/g1/g1p0	Every dwarf trusts themself.
+ch7.6-pron/g1/g1p1	Strider is a ranger who doesn't trust himself.
+ch7.6-pron/g1/g1p2	Some wizard who loves Frodo fears himself.
+ch8.1-defn/g0/g0p0	Frodo carries the ring.
+ch8.1-defn/g0/g0p1	Legolas trusts the rightful king.
+ch8.1-defn/g0/g0p2	The elf who trusts Gimli is in Moria.
+ch8.1-defn/g1/g1p0	Boromir's sword.
+ch8.1-defn/g1/g1p1	his bow.
+ch8.1-defn/g1/g1p2	my axe.
+ch8.1-defn/g2/g2p0	The Balrog shall not pass.
+ch8.1-defn/g2/g2p1	The Balrog slays the wise wizard.
+ch8.1-defn/g2/g2p2	The fellowship flees to Galadriel's kingdom.
+ch8.1-defn/g3/g3p0	Galadriel admires her hair.
+ch8.1-defn/g3/i-sword-free	Boromir's sword kills every Uruk-hai who hunts him. (him = Boromir)
+ch8.1-defn/g3/i-king-bb	Boromir's king will love him until he dies. (him = Boromir, he = Boromir)
+ch8.1-defn/g3/i-king-bk	Boromir's king will love him until he dies. (him = Boromir, he = the king)
+ch8.4-definedness/g0/g0p0	Neither tower is white.
+ch8.4-definedness/g0/g0p1	Neither tree is dark.
+ch8.4-definedness/g1/g1p0	Every ring is golden.
+ch8.4-definedness/g1/g1p1	Every wizard is wise.
+ch8.4-definedness/g2/g2p0	Not every ring is golden.
+ch8.4-definedness/g3/g3p0	Some ring is golden.
+davidson-events/g1/i-d1	Shem kicked Shaun.
+davidson-events/g1/i-d2	Jones buttered the toast.
+davidson-events/g2/i-d1	Jones buttered the toast in the bathroom.
+davidson-events/g2/i-d2	Jones buttered the toast in the bathroom with the knife at midnight.
+hk1-conventions/g0/g0p0	Ann
+hk1-conventions/g0/g0p1	cat
+hk1-conventions/g0/g0p2	Ann smokes.
+hk12-intensions/g0/g0p0	Jan is loyal.
+hk12-intensions/g0/g0p1	Dick is deceitful.
+hk12-intensions/g1/g1p0	Mary believes Jan is loyal.
+hk12-intensions/g1/g1p1	Mary believes Dick is deceitful.
+hk12-intensions/g1/g1p2	Mary thinks Jan is happy.
+hk12-intensions/g2/g2p0	Mary hopes Jan is happy.
+hk12-intensions/g2/g2p1	Dick believes Mary is happy.
+hk2-fa/g0/g0p0	Ann smokes.
+hk2-fa/g0/g0p1	Maria works.
+hk2-fa/g0/g0p2	Ann is boring.
+hk2-fa/g1/g1p0	Ann likes Jan.
+hk2-fa/g1/g1p1	Jan knows Maria.
+hk2-fa/g1/g1p2	Maria likes Ann.
+hk2-fa/g2/g2p0	It is not the case that Jan smokes.
+hk2-fa/g2/g2p1	Jan works, and it is not the case that Jan smokes.
+hk2-fa/g2/g2p2	Ann smokes, and Maria works.
+hk4-definites/g0/g0p0	gray cat
+hk4-definites/g0/g0p1	Julius is a gray cat.
+hk4-definites/g0/g0p2	Kaline is a cat in Texas.
+hk4-definites/g1/g1p0	the cat
+hk4-definites/g1/g1p1	The cat is gray.
+hk4-definites/g2/g2p0	the gray cat
+hk4-definites/g2/g2p1	The gray cat is fond of Joe.
+hk5-relatives/g0/g0p0	which is empty
+hk5-relatives/g0/g0p1	house which is empty
+hk5-relatives/g0/g0p2	man who is available
+hk5-relatives/g1/g1p0	which John abandoned t
+hk5-relatives/g1/g1p1	picture which John abandoned t
+hk5-relatives/g1/g1p2	movie which Mary saw t
+hk5-relatives/g2/g2p0	The house which is empty is available.
+hk5-relatives/g2/g2p1	Every picture which John abandoned is expensive.
+hk5-relatives/g2/g2p2	No movie which Mary saw is expensive.
+hk6-quantifiers/g0/g0p0	Something vanished.
+hk6-quantifiers/g0/g0p1	Nothing vanished.
+hk6-quantifiers/g0/g0p2	Everything vanished.
+hk6-quantifiers/g1/g1p0	Every cat vanished.
+hk6-quantifiers/g1/g1p1	No dog purrs.
+hk6-quantifiers/g1/g1p2	Some cat purrs.
+hk6-quantifiers/g2/g2p0	neither cat
+hk6-quantifiers/g2/g2p1	Neither cat has stripes.
+hk6-quantifiers/g2/g2p2	Both cats purr.
+hk7-quantification/g0/g0p0	John offended every linguist.
+hk7-quantification/g0/g0p1	Mary offended some linguist.
+hk7-quantification/g0/g0p2	John knows everybody.
+hk7-quantification/g1/g1p0	John offended every linguist.
+hk7-quantification/g1/g1p1	Mary knows some publisher.
+hk7-quantification/g2/g2p0	Somebody offended everybody. (linear: ∃ > ∀)
+hk7-quantification/g2/g2p1	Somebody offended everybody. (inverse: ∀ > ∃)
+hk7-quantification/g2/g2p2	Some publisher offended every linguist. (inverse: ∀ > ∃)
+hk7-quantification/g3/g3p0	Every publisher offended himself.
+hk7-quantification/g3/g3p1	Some linguist knows himself.
+hk9-pronouns/g0/g0p0	She smokes.
+hk9-pronouns/g0/g0p1	He left.
+hk9-pronouns/g0/g0p2	John likes her.
+hk9-pronouns/g1/g1p0	John blamed himself. (co-reference LF)
+hk9-pronouns/g2/g2p0	John blamed himself. (binding LF)
+hk9-pronouns/g2/g2p1	Every woman blamed herself.
+hk9-pronouns/g2/g2p2	No man likes himself.
+krifka-telicity/g1/i-d1	Apples are cumulative.
+krifka-telicity/g1/i-d2	Two liters of water is quantized.
+krifka-telicity/g2/i-d1	Mary sleeps.
+krifka-telicity/g2/i-d2	Mary eats apples.
+krifka-telicity/g3/i-d1	Mary eats two apples.
+krifka-telicity/g3/i-d2	John drinks two liters of water.
+krifka-telicity/g3/i-d3	John pushes a cart.
+link-plurals/g1/i-d1	John and Mary
+link-plurals/g1/i-d2	John and Mary met.
+link-plurals/g1/i-d3	John and Mary carried the piano.
+link-plurals/g2/i-d1	cats
+link-plurals/g2/i-d2	the cats
+link-plurals/g2/i-d3	the water
+link-plurals/g3/i-d1	two cats
+link-plurals/g3/i-d2	the two cats
+link-plurals/g4/i-d1	The girls sang and danced.
+montague-ptq-int/g1/i-d1	Necessarily John walks.
+montague-ptq-int/g2/i-d1	John seeks a unicorn.
+montague-ptq-int/g3/i-d1	John tries to find a unicorn.
+montague-ptq-int/g4/i-d1	Mary believes that John finds a unicorn.
+montague-ptq-int/g5/i-d1	The temperature is ninety.
+montague-ptq-int/g5/i-d2	The temperature rises.
+montague-ptq-int/g5/i-d3	Ninety rises.
+montague-ptq/g0/i-d1	Bill walks.
+montague-ptq/g0/i-d2	A man walks.
+montague-ptq/g0/i-d3	Every man walks.
+montague-ptq/g1/g1p0	John loves Mary.
+montague-ptq/g1/g1p1	John loves every woman.
+montague-ptq/g1/g1p2	John finds a unicorn.
+montague-ptq/g2/g2p0	Bill is Mary.
+montague-ptq/g2/g2p1	Bill is a man.
+montague-ptq/g3/g3p0	The man walks.
+montague-ptq/g4/g4p0	Every man loves a woman (surface scope).
+montague-ptq/g4/g4p1	Every man loves a woman (inverse scope).
+partee-rooth-conj/g1/i-d1	John walks and talks.
+partee-rooth-conj/g2/i-d1	John and every woman arrived.
+partee-rooth-conj/g2/i-d2	The teacher and every student arrived.
+partee-rooth-conj/g3/i-d1	John needed and bought a car.
+partee-triangle/g1/i-d1	John walks.
+partee-triangle/g1/i-d2	Mary is tall.
+partee-triangle/g1/i-d3	Every man walks.
+partee-triangle/g2/i-d1	John is a man.
+partee-triangle/g2/i-d2	John is the president.
+partee-triangle/g3/i-d1	The king walks.
+partee-triangle/g3/i-d2	The king walks. (GQ route)
+partee-triangle/g4/i-d1	Hesperus is Phosphorus.
+partee-triangle/g5/i-d1	The teacher and every student arrived.
+partee-triangle/g5/i-d2	Mary is tall and a teacher.

@@ -121,10 +121,12 @@
   },
   "exercises": [
     {
+      "id": "g0",
       "title": "A. Object quantifiers in situ via RaiseO (§7.1–7.2)",
       "instructions": "The verb wants an individual object (⟨e,⟨e,t⟩⟩) but a quantifier is ⟨⟨e,t⟩,t⟩, so FA fails. RaiseO lifts the verb's type ⟨e,⟨e,t⟩⟩ → ⟨⟨⟨e,t⟩,t⟩,⟨e,t⟩⟩ so the quantifier fits in situ, with no movement. This is the book's own endnote-7 exercise, the Montague-style verb entry H&K invite you to define; their illustrated §7.2 variant retypes the quantifier instead.",
       "items": [
         {
+          "id": "g0p0",
           "sentence": "John offended every linguist.",
           "tree": "[.S [.DP John ] [.VP [.V offended ] [.DP [.D every ] [.NP linguist ] ] ] ]",
           "targets": [
@@ -135,6 +137,7 @@
           }
         },
         {
+          "id": "g0p1",
           "sentence": "Mary offended some linguist.",
           "tree": "[.S [.DP Mary ] [.VP [.V offended ] [.DP [.D some ] [.NP linguist ] ] ] ]",
           "targets": [
@@ -145,6 +148,7 @@
           }
         },
         {
+          "id": "g0p2",
           "sentence": "John knows everybody.",
           "tree": "[.S [.DP John ] [.VP [.V knows ] [.DP everybody ] ] ]",
           "targets": [
@@ -157,10 +161,12 @@
       ]
     },
     {
+      "id": "g1",
       "title": "B. Object quantifiers by movement, QR and PA (§7.3)",
       "instructions": "The other repair moves the object quantifier, adjoining it above the clause with a co-indexed trace. Predicate Abstraction over the trace makes the remnant an ⟨e,t⟩ property, a fit argument for the raised quantifier. The truth conditions match RaiseO.",
       "items": [
         {
+          "id": "g1p0",
           "sentence": "John offended every linguist.",
           "tree": "[.S [.DP [.D every ] [.NP linguist ] ] [.LP 1 [.S [.DP John ] [.VP [.V offended ] [.DP t1 ] ] ] ] ]",
           "targets": [
@@ -171,6 +177,7 @@
           }
         },
         {
+          "id": "g1p1",
           "sentence": "Mary knows some publisher.",
           "tree": "[.S [.DP [.D some ] [.NP publisher ] ] [.LP 1 [.S [.DP Mary ] [.VP [.V knows ] [.DP t1 ] ] ] ] ]",
           "targets": [
@@ -183,10 +190,12 @@
       ]
     },
     {
+      "id": "g2",
       "title": "C. Scope ambiguity and inverse scope (§7.5.1)",
       "instructions": "With two quantifiers, movement derives both scope orders, while the in-situ proposals the book considers predict only the linear one; richer in-situ type regimes exist (n. 24). Raise the quantifiers in either order, and PA gives two non-equivalent LFs. Build the LF for each reading.",
       "items": [
         {
+          "id": "g2p0",
           "sentence": "Somebody offended everybody. (linear: ∃ > ∀)",
           "tree": "[.S [.DP somebody ] [.LP 1 [.S [.DP everybody ] [.LP 2 [.S [.DP t1 ] [.VP [.V offended ] [.DP t2 ] ] ] ] ] ] ]",
           "targets": [
@@ -197,6 +206,7 @@
           }
         },
         {
+          "id": "g2p1",
           "sentence": "Somebody offended everybody. (inverse: ∀ > ∃)",
           "tree": "[.S [.DP everybody ] [.LP 2 [.S [.DP somebody ] [.LP 1 [.S [.DP t1 ] [.VP [.V offended ] [.DP t2 ] ] ] ] ] ] ]",
           "targets": [
@@ -207,6 +217,7 @@
           }
         },
         {
+          "id": "g2p2",
           "sentence": "Some publisher offended every linguist. (inverse: ∀ > ∃)",
           "tree": "[.S [.DP [.D every ] [.NP linguist ] ] [.LP 2 [.S [.DP [.D some ] [.NP publisher ] ] [.LP 1 [.S [.DP t1 ] [.VP [.V offended ] [.DP t2 ] ] ] ] ] ] ]",
           "targets": [
@@ -219,10 +230,12 @@
       ]
     },
     {
+      "id": "g3",
       "title": "D. Quantifiers that bind pronouns (§7.5.3)",
       "instructions": "When the raised subject's trace and a pronoun share an index, PA abstracts over both and binds the pronoun as a variable. Raise the subject (index 1) over a clause whose object pronoun is himself₁.",
       "items": [
         {
+          "id": "g3p0",
           "sentence": "Every publisher offended himself.",
           "tree": "[.S [.DP [.D every ] [.NP publisher ] ] [.LP 1 [.S [.DP t1 ] [.VP [.V offended ] [.DP himself1 ] ] ] ] ]",
           "targets": [
@@ -233,6 +246,7 @@
           }
         },
         {
+          "id": "g3p1",
           "sentence": "Some linguist knows himself.",
           "tree": "[.S [.DP [.D some ] [.NP linguist ] ] [.LP 1 [.S [.DP t1 ] [.VP [.V knows ] [.DP himself1 ] ] ] ] ]",
           "targets": [

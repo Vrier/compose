@@ -100,10 +100,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. Individuals and characteristic functions",
             "instructions": "Before any composition rules: a name denotes an individual (type e), and a predicate denotes a characteristic function (type ⟨e,t⟩), written with =1. These two leaf denotations are the atoms everything else is built from. The reading carries the full notation key.",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "Ann",
                 "tree": "[.DP [.N Ann ] ]",
                 "targets": [
@@ -114,6 +116,7 @@
                 }
               },
               {
+                "id": "g0p1",
                 "sentence": "cat",
                 "tree": "[.NP [.N cat ] ]",
                 "targets": [
@@ -124,6 +127,7 @@
                 }
               },
               {
+                "id": "g0p2",
                 "sentence": "Ann smokes.",
                 "tree": "[.S [.DP [.N Ann ] ] [.VP [.V smokes ] ] ]",
                 "targets": [
@@ -245,10 +249,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. Intransitive verbs: FA, types e and ⟨e,t⟩ (§2.1)",
             "instructions": "A name denotes an individual (type e); an intransitive verb denotes a characteristic function (type ⟨e,t⟩). Functional Application feeds the subject to the verb. The copula \"is\" is vacuous (λX.X), strictly §4.1's entry and previewed here; chapter 2's own fragment stops at names and (in)transitive verbs.",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "Ann smokes.",
                 "tree": "[.S [.NP [.N Ann ] ] [.VP [.V smokes ] ] ]",
                 "targets": [
@@ -259,6 +265,7 @@
                 }
               },
               {
+                "id": "g0p1",
                 "sentence": "Maria works.",
                 "tree": "[.S [.NP [.N Maria ] ] [.VP [.V works ] ] ]",
                 "targets": [
@@ -269,6 +276,7 @@
                 }
               },
               {
+                "id": "g0p2",
                 "sentence": "Ann is boring.",
                 "tree": "[.S [.NP [.N Ann ] ] [.VP [.V is ] [.AP boring ] ] ]",
                 "targets": [
@@ -281,10 +289,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. Transitive verbs: Schönfinkelisation (§2.3)",
             "instructions": "A transitive verb is a Schönfinkelised (curried) function of type ⟨e,⟨e,t⟩⟩ that takes its object first, then its subject. FA applies twice: verb with object, then VP with subject.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "Ann likes Jan.",
                 "tree": "[.S [.NP Ann ] [.VP [.V likes ] [.NP Jan ] ] ]",
                 "targets": [
@@ -295,6 +305,7 @@
                 }
               },
               {
+                "id": "g1p1",
                 "sentence": "Jan knows Maria.",
                 "tree": "[.S [.NP Jan ] [.VP [.V knows ] [.NP Maria ] ] ]",
                 "targets": [
@@ -305,6 +316,7 @@
                 }
               },
               {
+                "id": "g1p2",
                 "sentence": "Maria likes Ann.",
                 "tree": "[.S [.NP Maria ] [.VP [.V likes ] [.NP Ann ] ] ]",
                 "targets": [
@@ -317,10 +329,12 @@
             ]
           },
           {
+            "id": "g2",
             "title": "C. Sentential connectives (§2.4)",
             "instructions": "Negation (\"it is not the case that\") is type ⟨t,t⟩ and sentential \"and\" is type ⟨t,⟨t,t⟩⟩. They take whole sentences (type t) as arguments.",
             "items": [
               {
+                "id": "g2p0",
                 "sentence": "It is not the case that Jan smokes.",
                 "tree": "[.S [.Neg not ] [.S [.NP Jan ] [.VP smokes ] ] ]",
                 "targets": [
@@ -331,6 +345,7 @@
                 }
               },
               {
+                "id": "g2p1",
                 "sentence": "Jan works, and it is not the case that Jan smokes.",
                 "tree": "[.S [.S [.NP Jan ] [.VP works ] ] [.Cnj [.Con and ] [.S [.Neg not ] [.S [.NP Jan ] [.VP smokes ] ] ] ] ]",
                 "targets": [
@@ -341,6 +356,7 @@
                 }
               },
               {
+                "id": "g2p2",
                 "sentence": "Ann smokes, and Maria works.",
                 "tree": "[.S [.S [.NP Ann ] [.VP smokes ] ] [.Cnj [.Con and ] [.S [.NP Maria ] [.VP works ] ] ] ]",
                 "targets": [
@@ -495,10 +511,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. Predicate Modification (§4.3)",
             "instructions": "Two ⟨e,t⟩ sisters cannot combine by Functional Application. Predicate Modification conjoins them: ⟦gray cat⟧ = λx. gray(x)=1 ∧ cat(x)=1. The copula \"is\" and the article \"a\" are vacuous (λX.X).",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "gray cat",
                 "tree": "[.NP [.AP gray ] [.NP cat ] ]",
                 "reading": {
@@ -506,6 +524,7 @@
                 }
               },
               {
+                "id": "g0p1",
                 "sentence": "Julius is a gray cat.",
                 "tree": "[.S [.DP Julius ] [.VP [.V is ] [.DP [.D a ] [.NP [.AP gray ] [.NP cat ] ] ] ] ]",
                 "targets": [
@@ -516,6 +535,7 @@
                 }
               },
               {
+                "id": "g0p2",
                 "sentence": "Kaline is a cat in Texas.",
                 "tree": "[.S [.DP Kaline ] [.VP [.V is ] [.DP [.D a ] [.NP [.NP cat ] [.PP [.P in ] [.DP Texas ] ] ] ] ] ]",
                 "targets": [
@@ -528,10 +548,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. The definite article (§4.4)",
             "instructions": "Following Frege, \"the\" is a partial function: ⟦the⟧ = λf : ∃!x[f(x)=1] . ιx[f(x)=1]. The condition after the colon is presupposed, a unique satisfier; the value after the dot is that individual. In a sentence the presupposition projects to the top.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "the cat",
                 "tree": "[.DP [.D the ] [.NP cat ] ]",
                 "targets": [
@@ -542,6 +564,7 @@
                 }
               },
               {
+                "id": "g1p1",
                 "sentence": "The cat is gray.",
                 "tree": "[.S [.DP [.D the ] [.NP cat ] ] [.VP [.V is ] [.AP gray ] ] ]",
                 "targets": [
@@ -554,10 +577,12 @@
             ]
           },
           {
+            "id": "g2",
             "title": "C. Modifiers in definite descriptions (§4.5)",
             "instructions": "PM builds the modified predicate first, and \"the\" then takes it as argument, so the uniqueness presupposition concerns gray cats. Embedding the description as an argument projects the presupposition through the predicate.",
             "items": [
               {
+                "id": "g2p0",
                 "sentence": "the gray cat",
                 "tree": "[.DP [.D the ] [.NP [.AP gray ] [.NP cat ] ] ]",
                 "targets": [
@@ -568,6 +593,7 @@
                 }
               },
               {
+                "id": "g2p1",
                 "sentence": "The gray cat is fond of Joe.",
                 "tree": "[.S [.DP [.D the ] [.NP [.AP gray ] [.NP cat ] ] ] [.VP [.V is ] [.AP [.A fond ] [.PP [.P of ] [.DP Joe ] ] ] ] ]",
                 "targets": [
@@ -751,10 +777,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. Subject-gap relatives (§5.1–5.2)",
             "instructions": "A relative clause is an intersective modifier of type ⟨e,t⟩ and combines with the head noun by Predicate Modification. The trace t₁ denotes a variable, and Predicate Abstraction over its index turns the clause into a property. The relative pronoun is vacuous (λX.X).",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "which is empty",
                 "tree": "[.CP [.C which ] [.LP 1 [.S [.DP t1 ] [.VP [.V is ] [.AP empty ] ] ] ] ]",
                 "targets": [
@@ -765,6 +793,7 @@
                 }
               },
               {
+                "id": "g0p1",
                 "sentence": "house which is empty",
                 "tree": "[.NP [.NP house ] [.CP [.C which ] [.LP 1 [.S [.DP t1 ] [.VP [.V is ] [.AP empty ] ] ] ] ] ]",
                 "targets": [
@@ -775,6 +804,7 @@
                 }
               },
               {
+                "id": "g0p2",
                 "sentence": "man who is available",
                 "tree": "[.NP [.NP man ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP [.V is ] [.AP available ] ] ] ] ] ]",
                 "targets": [
@@ -787,10 +817,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. Object-gap relatives and Predicate Abstraction (§5.2.3)",
             "instructions": "With the trace in object position, the value λx. John abandoned x is that of no subtree, so Predicate Abstraction is essential. PA abstracts over the trace index once the subject and verb have composed around the trace.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "which John abandoned t",
                 "tree": "[.CP [.C which ] [.LP 1 [.S [.DP John ] [.VP [.V abandoned ] [.DP t1 ] ] ] ] ]",
                 "targets": [
@@ -801,6 +833,7 @@
                 }
               },
               {
+                "id": "g1p1",
                 "sentence": "picture which John abandoned t",
                 "tree": "[.NP [.NP picture ] [.CP [.C which ] [.LP 1 [.S [.DP John ] [.VP [.V abandoned ] [.DP t1 ] ] ] ] ] ]",
                 "targets": [
@@ -811,6 +844,7 @@
                 }
               },
               {
+                "id": "g1p2",
                 "sentence": "movie which Mary saw t",
                 "tree": "[.NP [.NP movie ] [.CP [.C which ] [.LP 1 [.S [.DP Mary ] [.VP [.V saw ] [.DP t1 ] ] ] ] ] ]",
                 "targets": [
@@ -823,10 +857,12 @@
             ]
           },
           {
+            "id": "g2",
             "title": "C. Relatives in full DPs (§5.1, §5.3)",
             "instructions": "The modified noun feeds a determiner. With \"the\" (chapter 4's partial function) the uniqueness presupposition now concerns the relative-clause-restricted set. With a quantifier, the relative clause restricts the quantifier's domain.",
             "items": [
               {
+                "id": "g2p0",
                 "sentence": "The house which is empty is available.",
                 "tree": "[.S [.DP [.D the ] [.NP [.NP house ] [.CP [.C which ] [.LP 1 [.S [.DP t1 ] [.VP [.V is ] [.AP empty ] ] ] ] ] ] ] [.VP [.V is ] [.AP available ] ] ]",
                 "targets": [
@@ -837,6 +873,7 @@
                 }
               },
               {
+                "id": "g2p1",
                 "sentence": "Every picture which John abandoned is expensive.",
                 "tree": "[.S [.DP [.D every ] [.NP [.NP picture ] [.CP [.C which ] [.LP 1 [.S [.DP John ] [.VP [.V abandoned ] [.DP t1 ] ] ] ] ] ] ] [.VP [.V is ] [.AP expensive ] ] ]",
                 "targets": [
@@ -847,6 +884,7 @@
                 }
               },
               {
+                "id": "g2p2",
                 "sentence": "No movie which Mary saw is expensive.",
                 "tree": "[.S [.DP [.D no ] [.NP [.NP movie ] [.CP [.C which ] [.LP 1 [.S [.DP Mary ] [.VP [.V saw ] [.DP t1 ] ] ] ] ] ] ] [.VP [.V is ] [.AP expensive ] ] ]",
                 "targets": [
@@ -1000,10 +1038,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. Generalised quantifiers (§6.3)",
             "instructions": "A quantificational DP is neither an individual (e) nor a set (⟨e,t⟩). It is a second-order property of type ⟨⟨e,t⟩,t⟩, taking the VP predicate as its argument.",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "Something vanished.",
                 "tree": "[.S [.DP something ] [.VP vanished ] ]",
                 "targets": [
@@ -1014,6 +1054,7 @@
                 }
               },
               {
+                "id": "g0p1",
                 "sentence": "Nothing vanished.",
                 "tree": "[.S [.DP nothing ] [.VP vanished ] ]",
                 "targets": [
@@ -1024,6 +1065,7 @@
                 }
               },
               {
+                "id": "g0p2",
                 "sentence": "Everything vanished.",
                 "tree": "[.S [.DP everything ] [.VP vanished ] ]",
                 "targets": [
@@ -1036,10 +1078,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. Quantifying determiners (§6.4)",
             "instructions": "A determiner is type ⟨⟨e,t⟩,⟨⟨e,t⟩,t⟩⟩: it takes the noun restrictor first, then the VP predicate. FA applies twice.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "Every cat vanished.",
                 "tree": "[.S [.DP [.D every ] [.NP cat ] ] [.VP vanished ] ]",
                 "targets": [
@@ -1050,6 +1094,7 @@
                 }
               },
               {
+                "id": "g1p1",
                 "sentence": "No dog purrs.",
                 "tree": "[.S [.DP [.D no ] [.NP dog ] ] [.VP purrs ] ]",
                 "targets": [
@@ -1060,6 +1105,7 @@
                 }
               },
               {
+                "id": "g1p2",
                 "sentence": "Some cat purrs.",
                 "tree": "[.S [.DP [.D some ] [.NP cat ] ] [.VP purrs ] ]",
                 "targets": [
@@ -1072,10 +1118,12 @@
             ]
           },
           {
+            "id": "g2",
             "title": "C. Presuppositional both and neither (§6.7)",
             "instructions": "\"Both\" and \"neither\" presuppose that the restrictor has exactly two members, through a partial function carrying chapter 4's colon condition |f|=2. The presupposition projects up to the whole sentence. A purely relational (total) theory cannot capture them.",
             "items": [
               {
+                "id": "g2p0",
                 "sentence": "neither cat",
                 "tree": "[.DP [.D neither ] [.NP cat ] ]",
                 "targets": [
@@ -1086,6 +1134,7 @@
                 }
               },
               {
+                "id": "g2p1",
                 "sentence": "Neither cat has stripes.",
                 "tree": "[.S [.DP [.D neither ] [.NP cat ] ] [.VP [.V has ] [.NP stripes ] ] ]",
                 "targets": [
@@ -1096,6 +1145,7 @@
                 }
               },
               {
+                "id": "g2p2",
                 "sentence": "Both cats purr.",
                 "tree": "[.S [.DP [.D both ] [.NP cat ] ] [.VP purr ] ]",
                 "targets": [
@@ -1240,10 +1290,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. Object quantifiers in situ via RaiseO (§7.1–7.2)",
             "instructions": "The verb wants an individual object (⟨e,⟨e,t⟩⟩) but a quantifier is ⟨⟨e,t⟩,t⟩, so FA fails. RaiseO lifts the verb's type ⟨e,⟨e,t⟩⟩ → ⟨⟨⟨e,t⟩,t⟩,⟨e,t⟩⟩ so the quantifier fits in situ, with no movement. This is the book's own endnote-7 exercise, the Montague-style verb entry H&K invite you to define; their illustrated §7.2 variant retypes the quantifier instead.",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "John offended every linguist.",
                 "tree": "[.S [.DP John ] [.VP [.V offended ] [.DP [.D every ] [.NP linguist ] ] ] ]",
                 "targets": [
@@ -1254,6 +1306,7 @@
                 }
               },
               {
+                "id": "g0p1",
                 "sentence": "Mary offended some linguist.",
                 "tree": "[.S [.DP Mary ] [.VP [.V offended ] [.DP [.D some ] [.NP linguist ] ] ] ]",
                 "targets": [
@@ -1264,6 +1317,7 @@
                 }
               },
               {
+                "id": "g0p2",
                 "sentence": "John knows everybody.",
                 "tree": "[.S [.DP John ] [.VP [.V knows ] [.DP everybody ] ] ]",
                 "targets": [
@@ -1276,10 +1330,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. Object quantifiers by movement, QR and PA (§7.3)",
             "instructions": "The other repair moves the object quantifier, adjoining it above the clause with a co-indexed trace. Predicate Abstraction over the trace makes the remnant an ⟨e,t⟩ property, a fit argument for the raised quantifier. The truth conditions match RaiseO.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "John offended every linguist.",
                 "tree": "[.S [.DP [.D every ] [.NP linguist ] ] [.LP 1 [.S [.DP John ] [.VP [.V offended ] [.DP t1 ] ] ] ] ]",
                 "targets": [
@@ -1290,6 +1346,7 @@
                 }
               },
               {
+                "id": "g1p1",
                 "sentence": "Mary knows some publisher.",
                 "tree": "[.S [.DP [.D some ] [.NP publisher ] ] [.LP 1 [.S [.DP Mary ] [.VP [.V knows ] [.DP t1 ] ] ] ] ]",
                 "targets": [
@@ -1302,10 +1359,12 @@
             ]
           },
           {
+            "id": "g2",
             "title": "C. Scope ambiguity and inverse scope (§7.5.1)",
             "instructions": "With two quantifiers, movement derives both scope orders, while the in-situ proposals the book considers predict only the linear one; richer in-situ type regimes exist (n. 24). Raise the quantifiers in either order, and PA gives two non-equivalent LFs. Build the LF for each reading.",
             "items": [
               {
+                "id": "g2p0",
                 "sentence": "Somebody offended everybody. (linear: ∃ > ∀)",
                 "tree": "[.S [.DP somebody ] [.LP 1 [.S [.DP everybody ] [.LP 2 [.S [.DP t1 ] [.VP [.V offended ] [.DP t2 ] ] ] ] ] ] ]",
                 "targets": [
@@ -1316,6 +1375,7 @@
                 }
               },
               {
+                "id": "g2p1",
                 "sentence": "Somebody offended everybody. (inverse: ∀ > ∃)",
                 "tree": "[.S [.DP everybody ] [.LP 2 [.S [.DP somebody ] [.LP 1 [.S [.DP t1 ] [.VP [.V offended ] [.DP t2 ] ] ] ] ] ] ]",
                 "targets": [
@@ -1326,6 +1386,7 @@
                 }
               },
               {
+                "id": "g2p2",
                 "sentence": "Some publisher offended every linguist. (inverse: ∀ > ∃)",
                 "tree": "[.S [.DP [.D every ] [.NP linguist ] ] [.LP 2 [.S [.DP [.D some ] [.NP publisher ] ] [.LP 1 [.S [.DP t1 ] [.VP [.V offended ] [.DP t2 ] ] ] ] ] ] ]",
                 "targets": [
@@ -1338,10 +1399,12 @@
             ]
           },
           {
+            "id": "g3",
             "title": "D. Quantifiers that bind pronouns (§7.5.3)",
             "instructions": "When the raised subject's trace and a pronoun share an index, PA abstracts over both and binds the pronoun as a variable. Raise the subject (index 1) over a clause whose object pronoun is himself₁.",
             "items": [
               {
+                "id": "g3p0",
                 "sentence": "Every publisher offended himself.",
                 "tree": "[.S [.DP [.D every ] [.NP publisher ] ] [.LP 1 [.S [.DP t1 ] [.VP [.V offended ] [.DP himself1 ] ] ] ] ]",
                 "targets": [
@@ -1352,6 +1415,7 @@
                 }
               },
               {
+                "id": "g3p1",
                 "sentence": "Some linguist knows himself.",
                 "tree": "[.S [.DP [.D some ] [.NP linguist ] ] [.LP 1 [.S [.DP t1 ] [.VP [.V knows ] [.DP himself1 ] ] ] ] ]",
                 "targets": [
@@ -1498,10 +1562,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. Referential pronouns as free variables (§9.1)",
             "instructions": "A pronoun she₁ denotes g(1), the individual the assignment maps its index to. With a free index the denotation is an open term, a free variable x₁ = g(1), made definite only by the utterance context.",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "She smokes.",
                 "tree": "[.S [.DP she1 ] [.VP smokes ] ]",
                 "targets": [
@@ -1512,6 +1578,7 @@
                 }
               },
               {
+                "id": "g0p1",
                 "sentence": "He left.",
                 "tree": "[.S [.DP he1 ] [.VP left ] ]",
                 "targets": [
@@ -1522,6 +1589,7 @@
                 }
               },
               {
+                "id": "g0p2",
                 "sentence": "John likes her.",
                 "tree": "[.S [.DP John ] [.VP [.V likes ] [.DP her2 ] ] ]",
                 "targets": [
@@ -1534,10 +1602,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. Co-reference: a free pronoun with a name (§9.2)",
             "instructions": "On the co-reference LF the reflexive is composed as a free pronoun himself₁; with no movement the denotation is the open term blame(j,x₁), true iff John blamed g(1). The context maps 1 to John. H&K run §9.2 on \"John hates his father\", where both LFs are fine; the reflexive here is a fragment-friendly stand-in, and chapter 10's Condition A, bracketed here, demands the bound LF.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "John blamed himself. (co-reference LF)",
                 "tree": "[.S [.DP John ] [.VP [.V blamed ] [.DP himself1 ] ] ]",
                 "targets": [
@@ -1550,10 +1620,12 @@
             ]
           },
           {
+            "id": "g2",
             "title": "C. Binding: movement and Predicate Abstraction (§9.2)",
             "instructions": "On the binding LF the antecedent raises, leaving a trace co-indexed with the pronoun, and PA binds both. The denotation is the closed term blame(j,j), with no dependence on the assignment. A quantifier antecedent allows only this LF.",
             "items": [
               {
+                "id": "g2p0",
                 "sentence": "John blamed himself. (binding LF)",
                 "tree": "[.S [.DP John ] [.LP 1 [.S [.DP t1 ] [.VP [.V blamed ] [.DP himself1 ] ] ] ] ]",
                 "targets": [
@@ -1564,6 +1636,7 @@
                 }
               },
               {
+                "id": "g2p1",
                 "sentence": "Every woman blamed herself.",
                 "tree": "[.S [.DP [.D every ] [.NP woman ] ] [.LP 1 [.S [.DP t1 ] [.VP [.V blamed ] [.DP herself1 ] ] ] ] ]",
                 "targets": [
@@ -1574,6 +1647,7 @@
                 }
               },
               {
+                "id": "g2p2",
                 "sentence": "No man likes himself.",
                 "tree": "[.S [.DP [.D no ] [.NP man ] ] [.LP 1 [.S [.DP t1 ] [.VP [.V likes ] [.DP himself1 ] ] ] ] ]",
                 "targets": [
@@ -1691,10 +1765,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. Extensional clauses (FA) (§12.1)",
             "instructions": "Each embedded sentence is extensional by itself, denoting a truth value (type t) at the evaluation world w. Compose by Function Application. Predicates carry the world: ⟦loyal⟧^w = λx.loyal(w,x).",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "Jan is loyal.",
                 "tree": "[.S [.DP Jan ] [.VP [.V is ] [.AP loyal ] ] ]",
                 "targets": [
@@ -1705,6 +1781,7 @@
                 }
               },
               {
+                "id": "g0p1",
                 "sentence": "Dick is deceitful.",
                 "tree": "[.S [.DP Dick ] [.VP [.V is ] [.AP deceitful ] ] ]",
                 "targets": [
@@ -1717,10 +1794,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. Attitude reports via IFA (§12.3)",
             "instructions": "An attitude verb wants a proposition ⟨s,t⟩, but the embedded clause supplies only a truth value t, so FA is stuck. Intensional Functional Application feeds the verb the clause's intension λw'.⟦clause⟧^w'. The embedded clause is then evaluated at the belief-worlds w'.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "Mary believes Jan is loyal.",
                 "tree": "[.S [.DP Mary ] [.VP [.V believes ] [.S [.DP Jan ] [.VP [.V is ] [.AP loyal ] ] ] ] ]",
                 "targets": [
@@ -1731,6 +1810,7 @@
                 }
               },
               {
+                "id": "g1p1",
                 "sentence": "Mary believes Dick is deceitful.",
                 "tree": "[.S [.DP Mary ] [.VP [.V believes ] [.S [.DP Dick ] [.VP [.V is ] [.AP deceitful ] ] ] ] ]",
                 "targets": [
@@ -1741,6 +1821,7 @@
                 }
               },
               {
+                "id": "g1p2",
                 "sentence": "Mary thinks Jan is happy.",
                 "tree": "[.S [.DP Mary ] [.VP [.V thinks ] [.S [.DP Jan ] [.VP [.V is ] [.AP happy ] ] ] ] ]",
                 "targets": [
@@ -1753,10 +1834,12 @@
             ]
           },
           {
+            "id": "g2",
             "title": "C. Other attitude verbs (§12.3)",
             "instructions": "The same IFA mechanism handles every attitude verb, with only the accessibility relation changing. Each quantifies over the worlds compatible with the subject's attitude in w. H&K's ch. 12 triple is believe/know/hope; \"think\" is this set's addition on the same pattern.",
             "items": [
               {
+                "id": "g2p0",
                 "sentence": "Mary hopes Jan is happy.",
                 "tree": "[.S [.DP Mary ] [.VP [.V hopes ] [.S [.DP Jan ] [.VP [.V is ] [.AP happy ] ] ] ] ]",
                 "targets": [
@@ -1767,6 +1850,7 @@
                 }
               },
               {
+                "id": "g2p1",
                 "sentence": "Dick believes Mary is happy.",
                 "tree": "[.S [.DP Dick ] [.VP [.V believes ] [.S [.DP Mary ] [.VP [.V is ] [.AP happy ] ] ] ] ]",
                 "targets": [

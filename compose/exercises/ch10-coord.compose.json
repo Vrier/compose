@@ -357,10 +357,12 @@
   },
   "exercises": [
     {
+      "id": "g0",
       "title": "A. Sentential coordination (andS / orS)",
       "instructions": "andS ↝ λq.λp.[p ∧ q], type ⟨t,⟨t,t⟩⟩. Place \"and\" in a ConjP with the right-hand sentence; the result is a ⟨t,t⟩ function that applies to the left sentence by FA. orS has the same derivation with the other connective.",
       "items": [
         {
+          "id": "g0p0",
           "sentence": "Frodo sings and Gandalf rides.",
           "tree": "[.S [.S [.DP Frodo ] [.VP sings ] ] [.ConjP [.Conj andS ] [.S [.DP Gandalf ] [.VP rides ] ] ] ]",
           "targets": [
@@ -368,6 +370,7 @@
           ]
         },
         {
+          "id": "g0p1",
           "sentence": "Frodo rests or Gandalf sings.",
           "tree": "[.S [.S [.DP Frodo ] [.VP rests ] ] [.ConjP [.Conj orS ] [.S [.DP Gandalf ] [.VP sings ] ] ] ]",
           "targets": [
@@ -375,6 +378,7 @@
           ]
         },
         {
+          "id": "g0p2",
           "sentence": "Aragorn guards the ring and Sam reads the map.",
           "tree": "[.S [.S [.DP Aragorn ] [.VP [.V guards ] [.DP [.D the ] [.NP ring ] ] ] ] [.ConjP [.Conj andS ] [.S [.DP Sam ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ]",
           "targets": [
@@ -384,10 +388,12 @@
       ]
     },
     {
+      "id": "g1",
       "title": "B. VP coordination (andVP / orVP)",
       "instructions": "andVP ↝ λQ.λP.λx.[P(x) ∧ Q(x)], type ⟨⟨e,t⟩,⟨⟨e,t⟩,⟨e,t⟩⟩⟩. The coordinator takes the right VP first, then the left VP, and distributes the subject. The truth conditions match sentential coordination, with the subject mentioned once.",
       "items": [
         {
+          "id": "g1p0",
           "sentence": "Frodo rides and sings.",
           "tree": "[.S [.DP Frodo ] [.VP [.ConjP [.Conj andVP ] [.VP rides ] ] [.VP sings ] ] ]",
           "targets": [
@@ -395,6 +401,7 @@
           ]
         },
         {
+          "id": "g1p1",
           "sentence": "Gandalf sings or rests.",
           "tree": "[.S [.DP Gandalf ] [.VP [.ConjP [.Conj orVP ] [.VP sings ] ] [.VP rests ] ] ]",
           "targets": [
@@ -402,6 +409,7 @@
           ]
         },
         {
+          "id": "g1p2",
           "sentence": "Sam rides and guards the ring.",
           "tree": "[.S [.DP Sam ] [.VP [.ConjP [.Conj andVP ] [.VP rides ] ] [.VP [.V guards ] [.DP [.D the ] [.NP ring ] ] ] ] ]",
           "targets": [
@@ -411,10 +419,12 @@
       ]
     },
     {
+      "id": "g2",
       "title": "C. Transitive-verb coordination (andV)",
       "instructions": "andV ↝ λR.λS.λy.λx.[S(y)(x) ∧ R(y)(x)], type ⟨⟨e,⟨e,t⟩⟩,⟨⟨e,⟨e,t⟩⟩,⟨e,⟨e,t⟩⟩⟩⟩. It coordinates two transitive verbs, sharing subject and object. The ConjP takes the right V first, then combines with the left V by FA, giving an ⟨e,⟨e,t⟩⟩ that takes its object normally.",
       "items": [
         {
+          "id": "g2p0",
           "sentence": "Frodo carries and guards the ring.",
           "tree": "[.S [.DP Frodo ] [.VP [.V [.ConjP [.Conj andV ] [.V carries ] ] [.V guards ] ] [.DP [.D the ] [.NP ring ] ] ] ]",
           "targets": [
@@ -422,6 +432,7 @@
           ]
         },
         {
+          "id": "g2p1",
           "sentence": "Sam finds and reads the map.",
           "tree": "[.S [.DP Sam ] [.VP [.V [.ConjP [.Conj andV ] [.V finds ] ] [.V reads ] ] [.DP [.D the ] [.NP map ] ] ] ]",
           "targets": [
@@ -431,10 +442,12 @@
       ]
     },
     {
+      "id": "g3",
       "title": "D. Mixed-type coordination and the ⊓ schema (Exercises 5–6)",
       "instructions": "Each entry above has ∧ (or ∨) at its core and operates on a type ending in t. The book generalises them with one recursive operator ⊓ (and ⊔ for or), defined at (16): ⊓⟨τ,⟨τ,τ⟩⟩ = λqλp.p∧q if τ=t, else λXλYλZ.⊓(X(Z))(Y(Z)). Item 1 (Exercise 5) coordinates two type-e names with andDP; raise each conjunct to a quantifier ⟨⟨e,t⟩,t⟩ with the Montague Lift type-shifter first, so Frodo ⇝ λP.P(f). Item 2 (Exercise 6): genAnd is ⊓ at the VP type ⟨e,t⟩, so (16) gives λXλYλZ.⊓⟨t,⟨t,t⟩⟩(X(Z))(Y(Z)) with base case ⊓⟨t,⟨t,t⟩⟩ = λqλp.p∧q. Compose genAnd with two VPs and reduce; the result is the andVP entry from group B.",
       "items": [
         {
+          "id": "g3p0",
           "sentence": "Frodo and Sam smoke. (Ex 5 — lift each conjunct)",
           "tree": "[.S [.DP [.DP Frodo ] [.Coord' [.Coord andDP ] [.DP Sam ] ] ] [.VP smoke ] ]",
           "targets": [
@@ -442,6 +455,7 @@
           ]
         },
         {
+          "id": "g3p1",
           "sentence": "Frodo rides and sings. (Ex 6 — schema reduces to andVP)",
           "tree": "[.S [.DP Frodo ] [.VP [.ConjP [.Conj genAnd ] [.VP rides ] ] [.VP sings ] ] ]",
           "targets": [

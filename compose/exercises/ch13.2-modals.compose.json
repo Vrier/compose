@@ -303,10 +303,12 @@
   },
   "exercises": [
     {
+      "id": "g0",
       "title": "A. Necessarily (IFA)",
       "instructions": "necessarily ↝ λp⟨s,t⟩.∀w′[acc(w0)(w′) → p(w′)] has type ⟨⟨s,t⟩,t⟩. Its sister has type t, with w0 free. IFA wraps the sister as λw0.φ before applying necessarily; this is the intension of the embedded clause, a proposition from worlds to truth values.",
       "items": [
         {
+          "id": "g0p0",
           "sentence": "Necessarily, Frodo rides.",
           "tree": "[.IP [.Adv necessarily ] [.S [.DP Frodo ] [.VP rides ] ] ]",
           "targets": [
@@ -314,6 +316,7 @@
           ]
         },
         {
+          "id": "g0p1",
           "sentence": "Necessarily, Gandalf sings.",
           "tree": "[.IP [.Adv necessarily ] [.S [.DP Gandalf ] [.VP sings ] ] ]",
           "targets": [
@@ -321,6 +324,7 @@
           ]
         },
         {
+          "id": "g0p2",
           "sentence": "Necessarily, Frodo finds the ring.",
           "tree": "[.IP [.Adv necessarily ] [.S [.DP Frodo ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ] ]",
           "targets": [
@@ -330,10 +334,12 @@
       ]
     },
     {
+      "id": "g1",
       "title": "B. Possibly (IFA)",
       "instructions": "possibly ↝ λp⟨s,t⟩.∃w′[acc(w0)(w′) ∧ p(w′)] is the existential dual of necessarily. Apply IFA in the same way: the two derivations are identical in structure, and only the truth conditions differ, with ∃ in place of ∀. possibly carries no commitment to the truth of its argument in the actual world.",
       "items": [
         {
+          "id": "g1p0",
           "sentence": "Possibly, Aragorn rests.",
           "tree": "[.IP [.Adv possibly ] [.S [.DP Aragorn ] [.VP rests ] ] ]",
           "targets": [
@@ -341,6 +347,7 @@
           ]
         },
         {
+          "id": "g1p1",
           "sentence": "Possibly, Gandalf finds the ring.",
           "tree": "[.IP [.Adv possibly ] [.S [.DP Gandalf ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ] ]",
           "targets": [
@@ -350,10 +357,12 @@
       ]
     },
     {
+      "id": "g2",
       "title": "C. Modal flavour",
       "instructions": "Different accessibility relations capture different modal flavours. Deontic accessibility (deon_acc) ranges over worlds compatible with the prevailing rules, metaphysical (meta_acc) over worlds metaphysically possible from here, and epistemic (epist_acc) over worlds compatible with what is known. The derivation is identical across flavours, and only the accessibility constant changes.",
       "items": [
         {
+          "id": "g2p0",
           "sentence": "It is obligatory that Frodo guards the gate. (deontic)",
           "tree": "[.IP [.Adv necessarily_deon ] [.S [.DP Frodo ] [.VP [.V guards ] [.DP [.D the ] [.NP gate ] ] ] ] ]",
           "targets": [
@@ -361,6 +370,7 @@
           ]
         },
         {
+          "id": "g2p1",
           "sentence": "It is metaphysically possible that Sam sings. (metaphysical)",
           "tree": "[.IP [.Adv possibly_meta ] [.S [.DP Sam ] [.VP sings ] ] ]",
           "targets": [
@@ -368,6 +378,7 @@
           ]
         },
         {
+          "id": "g2p2",
           "sentence": "It is epistemically possible that the elf finds the ring.",
           "tree": "[.IP [.Adv possibly_epist ] [.S [.DP [.D the ] [.NP elf ] ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ] ]",
           "targets": [

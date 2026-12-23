@@ -304,10 +304,12 @@
   },
   "exercises": [
     {
+      "id": "g0",
       "title": "A. Simple quantifiers",
       "instructions": "The quantifiers \"everything\", \"something\" and \"nothing\" are complete generalised quantifiers of type ⟨⟨e,t⟩,t⟩ and apply to the predicate directly. The items use a copular predicate, a transitive verb, and negation in turn.",
       "items": [
         {
+          "id": "g0p0",
           "sentence": "Everything is beautiful.",
           "tree": "[.S [.DP everything ] [.VP [.V is ] [.AP beautiful ] ] ]",
           "reading": {
@@ -315,6 +317,7 @@
           }
         },
         {
+          "id": "g0p1",
           "sentence": "Nothing loves Sauron.",
           "tree": "[.S [.DP nothing ] [.VP [.V loves ] [.DP Sauron ] ] ]",
           "reading": {
@@ -322,6 +325,7 @@
           }
         },
         {
+          "id": "g0p2",
           "sentence": "Something is not beautiful.",
           "tree": "[.S [.DP something ] [.VP [.Neg not ] [.VP [.V is ] [.AP beautiful ] ] ] ]",
           "reading": {
@@ -331,10 +335,12 @@
       ]
     },
     {
+      "id": "g1",
       "title": "B. Generalised quantifiers",
       "instructions": "A determiner combines with a noun to form a generalised quantifier ⟨⟨e,t⟩,t⟩, which takes the VP as its argument. The third item adds VP negation.",
       "items": [
         {
+          "id": "g1p0",
           "sentence": "Every hobbit drinks.",
           "tree": "[.S [.DP [.D every ] [.NP hobbit ] ] [.VP drinks ] ]",
           "reading": {
@@ -342,6 +348,7 @@
           }
         },
         {
+          "id": "g1p1",
           "sentence": "No elf fears Sauron.",
           "tree": "[.S [.DP [.D no ] [.NP elf ] ] [.VP [.V fears ] [.DP Sauron ] ] ]",
           "reading": {
@@ -349,6 +356,7 @@
           }
         },
         {
+          "id": "g1p2",
           "sentence": "Some elf doesn't drink.",
           "tree": "[.S [.DP [.D some ] [.NP elf ] ] [.VP [.Neg doesnt ] [.VP drinks ] ] ]",
           "reading": {
@@ -358,10 +366,12 @@
       ]
     },
     {
+      "id": "g2",
       "title": "C. Quantifiers with transitive verbs",
       "instructions": "A subject quantifier scopes over the clause. The later items add VP negation and a copular predicate nominal.",
       "items": [
         {
+          "id": "g2p0",
           "sentence": "Every dwarf trusts Aragorn.",
           "tree": "[.S [.DP [.D every ] [.NP dwarf ] ] [.VP [.V trusts ] [.DP Aragorn ] ] ]",
           "reading": {
@@ -369,6 +379,7 @@
           }
         },
         {
+          "id": "g2p1",
           "sentence": "Some elf doesn't fear Sauron.",
           "tree": "[.S [.DP [.D some ] [.NP elf ] ] [.VP [.Neg doesnt ] [.VP [.V fears ] [.DP Sauron ] ] ] ]",
           "reading": {
@@ -376,6 +387,7 @@
           }
         },
         {
+          "id": "g2p2",
           "sentence": "No orc is a ranger.",
           "tree": "[.S [.DP [.D no ] [.NP orc ] ] [.VP [.V is ] [.NP [.D a ] [.NP ranger ] ] ] ]",
           "reading": {
@@ -385,10 +397,12 @@
       ]
     },
     {
+      "id": "g3",
       "title": "D. Scope ambiguity",
       "instructions": "Sentential negation gives ¬∀; VP negation gives ∀¬. Derive the reading the item names.",
       "items": [
         {
+          "id": "g3p0",
           "sentence": "Not every hobbit loves Gandalf.",
           "instructions": "Surface-scope reading only: negation takes wide scope.",
           "tree": "[.S [.NegP [.Neg Not ] [.S [.DP [.D every ] [.NP hobbit ] ] [.VP [.V loves ] [.DP Gandalf ] ] ] ] ]",
@@ -400,6 +414,7 @@
           }
         },
         {
+          "id": "g3p1",
           "sentence": "Every hobbit doesn't love Gandalf (surface scope).",
           "instructions": "Surface scope: negation inside the VP, under the quantifier. The inverse reading has its own tree at the end of this group.",
           "tree": "[.S [.DP [.D every ] [.NP hobbit ] ] [.VP [.Neg doesnt ] [.VP [.V love ] [.DP Gandalf ] ] ] ]",
@@ -411,6 +426,7 @@
           }
         },
         {
+          "id": "g3p2",
           "sentence": "Some elf doesn't trust Sauron (surface scope).",
           "instructions": "Surface scope: negation inside the VP, under the quantifier. The inverse reading has its own tree at the end of this group.",
           "tree": "[.S [.DP [.D some ] [.NP elf ] ] [.VP [.Neg doesnt ] [.VP [.V trust ] [.DP Sauron ] ] ] ]",
@@ -422,6 +438,7 @@
           }
         },
         {
+          "id": "g3p3",
           "sentence": "Every hobbit doesn't love Gandalf (inverse scope).",
           "instructions": "Inverse scope: the logical form puts sentential negation above the quantified clause.",
           "tree": "[.S [.NegP [.Neg Not ] [.S [.DP [.D every ] [.NP hobbit ] ] [.VP [.V loves ] [.DP Gandalf ] ] ] ] ]",
@@ -433,6 +450,7 @@
           }
         },
         {
+          "id": "g3p4",
           "sentence": "Some elf doesn't trust Sauron (inverse scope).",
           "instructions": "Inverse scope: the logical form puts sentential negation above the quantified clause.",
           "tree": "[.S [.NegP [.Neg Not ] [.S [.DP [.D some ] [.NP elf ] ] [.VP [.V trusts ] [.DP Sauron ] ] ] ] ]",

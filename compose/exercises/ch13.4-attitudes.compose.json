@@ -303,10 +303,12 @@
   },
   "exercises": [
     {
+      "id": "g0",
       "title": "A. Believes (IFA)",
       "instructions": "believes ↝ λp⟨s,t⟩.λx.∀w′[dox(w0)(x,w′) → p(w′)], type ⟨⟨s,t⟩,⟨e,t⟩⟩. The embedded clause has type t, with w0 free; IFA wraps it as λw0.φ to form the ⟨s,t⟩ proposition argument, then FA with the subject. The truth conditions say the proposition holds across all of the subject's belief worlds.",
       "items": [
         {
+          "id": "g0p0",
           "sentence": "Gandalf believes Frodo rides.",
           "tree": "[.S [.DP Gandalf ] [.VP [.V believes ] [.CP [.S [.DP Frodo ] [.VP rides ] ] ] ] ]",
           "targets": [
@@ -314,6 +316,7 @@
           ]
         },
         {
+          "id": "g0p1",
           "sentence": "Frodo believes Sam sings.",
           "tree": "[.S [.DP Frodo ] [.VP [.V believes ] [.CP [.S [.DP Sam ] [.VP sings ] ] ] ] ]",
           "targets": [
@@ -321,6 +324,7 @@
           ]
         },
         {
+          "id": "g0p2",
           "sentence": "Sam believes Gandalf reads the map.",
           "tree": "[.S [.DP Sam ] [.VP [.V believes ] [.CP [.S [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] ]",
           "targets": [
@@ -330,10 +334,12 @@
       ]
     },
     {
+      "id": "g1",
       "title": "B. Wants (IFA)",
       "instructions": "wants ↝ λp⟨s,t⟩.λx.∀w′[boul(w0)(x,w′) → p(w′)]. The derivation is identical to believes, with only the accessibility relation changing (boul for bouletic desire in place of dox for doxastic belief). The proposition holds in all worlds where the agent's desires are fulfilled.",
       "items": [
         {
+          "id": "g1p0",
           "sentence": "Frodo wants Sam to sing.",
           "tree": "[.S [.DP Frodo ] [.VP [.V wants ] [.CP [.S [.DP Sam ] [.VP sings ] ] ] ] ]",
           "targets": [
@@ -341,6 +347,7 @@
           ]
         },
         {
+          "id": "g1p1",
           "sentence": "Gandalf wants Frodo to find the ring.",
           "tree": "[.S [.DP Gandalf ] [.VP [.V wants ] [.CP [.S [.DP Frodo ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ] ] ] ]",
           "targets": [
@@ -350,10 +357,12 @@
       ]
     },
     {
+      "id": "g2",
       "title": "C. Stacked intensional operators",
       "instructions": "Modal adverbs and attitude verbs nest. \"Necessarily Gandalf believes φ\" applies IFA twice, once for necessarily and once for believes, with the embedded clause's world variable abstracted in turn. The final formula contains two distinct accessible-world quantifiers.",
       "items": [
         {
+          "id": "g2p0",
           "sentence": "Necessarily, Gandalf believes Frodo rides.",
           "tree": "[.IP [.Adv necessarily ] [.S [.DP Gandalf ] [.VP [.V believes ] [.CP [.S [.DP Frodo ] [.VP rides ] ] ] ] ] ]",
           "targets": [
@@ -361,6 +370,7 @@
           ]
         },
         {
+          "id": "g2p1",
           "sentence": "Gandalf believes Sam necessarily sings.",
           "tree": "[.S [.DP Gandalf ] [.VP [.V believes ] [.CP [.IP [.Adv necessarily ] [.S [.DP Sam ] [.VP sings ] ] ] ] ] ]",
           "targets": [

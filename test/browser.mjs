@@ -320,6 +320,17 @@ const JOURNEYS = [
     must(await count(p, '.boot') === 0, 'and gone once the app is there');
   }],
 
+  ['work from before the ids', 'desk', async ({ p, base }) => {
+    // S134: a derivation that had no id keeps its key, and what an old page saved
+    // under the id it read in the file goes to the same place. Put there from a
+    // page of text, since the app writes its own on opening
+    await p.goto(base + '/about/');
+    await p.evaluate(() => localStorage.setItem('build-hosted-root:lc2-progress', JSON.stringify({ 'ch11.1-dav/g0/g0p0': true, 'ch11.1-dav/g0/i-g0p2': true })));
+    await openSheet(p, base, 'ch11.1-dav');
+    await until(p, () => [...document.querySelectorAll('.ex-place-n')].some((n) => n.textContent === '2 solved'));
+    const kept = await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('build-hosted-root:lc2-progress'))).sort().join(' '));
+    must(kept === 'ch11.1-dav/g0/g0p0 ch11.1-dav/g0/g0p2', 'both are under the keys of old: ' + kept);
+  }],
   ['an account: a new password, then deleted', 'phone', async ({ p, base }) => {
     const me = email('leaver'), logIn = async (pw) => (await fetch(base + '/api/collections/users/auth-with-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identity: me, password: pw }) })).status;
     await p.goto(base + '/');

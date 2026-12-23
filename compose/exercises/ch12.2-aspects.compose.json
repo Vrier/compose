@@ -282,10 +282,12 @@
   },
   "exercises": [
     {
+      "id": "g0",
       "title": "A. Past perfect",
       "instructions": "Stack Tense > Perfect > Asp > vP. PFV builds the event time, PERFECT shifts it before the reference time t1, and PAST fixes t1 before now. \"At dawn\" anchors t1, so the result is type t with no EC. Read it as: before dawn, the sword-forging was already complete.",
       "items": [
         {
+          "id": "g0p0",
           "sentence": "At dawn, Frodo had forged the sword.",
           "tree": "[.TenseP [.TenseP [.Tense PAST ] [.PerfP [.Perf PERFECT ] [.AspP [.Asp PFV ] [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ] [.PP [.P at ] [.DP dawn ] ] ]",
           "targets": [
@@ -295,10 +297,12 @@
       ]
     },
     {
+      "id": "g1",
       "title": "B. Present perfect",
       "instructions": "Present perfect anchors the reference time to now: the event lies before the moment of speech and is viewed from now. Close the open time with EC.",
       "items": [
         {
+          "id": "g1p0",
           "sentence": "Frodo has forged the sword.",
           "tree": "[.TenseP [.Tense PRES ] [.PerfP [.Perf PERFECT ] [.AspP [.Asp PFV ] [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ]",
           "targets": [
@@ -308,10 +312,12 @@
       ]
     },
     {
+      "id": "g2",
       "title": "C. Perfect progressive",
       "instructions": "The perfect can stack over the progressive, as in \"has been reading\". PROG makes the event time properly include its reference time t′, PERFECT puts t′ before now, and PRES anchors to now. Close with EC.",
       "items": [
         {
+          "id": "g2p0",
           "sentence": "Gandalf has been reading the map.",
           "tree": "[.TenseP [.Tense PRES ] [.PerfP [.Perf PERFECT ] [.AspP [.Asp PROG ] [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] ]",
           "targets": [

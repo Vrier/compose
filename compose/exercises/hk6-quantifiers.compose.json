@@ -130,10 +130,12 @@
   },
   "exercises": [
     {
+      "id": "g0",
       "title": "A. Generalised quantifiers (§6.3)",
       "instructions": "A quantificational DP is neither an individual (e) nor a set (⟨e,t⟩). It is a second-order property of type ⟨⟨e,t⟩,t⟩, taking the VP predicate as its argument.",
       "items": [
         {
+          "id": "g0p0",
           "sentence": "Something vanished.",
           "tree": "[.S [.DP something ] [.VP vanished ] ]",
           "targets": [
@@ -144,6 +146,7 @@
           }
         },
         {
+          "id": "g0p1",
           "sentence": "Nothing vanished.",
           "tree": "[.S [.DP nothing ] [.VP vanished ] ]",
           "targets": [
@@ -154,6 +157,7 @@
           }
         },
         {
+          "id": "g0p2",
           "sentence": "Everything vanished.",
           "tree": "[.S [.DP everything ] [.VP vanished ] ]",
           "targets": [
@@ -166,10 +170,12 @@
       ]
     },
     {
+      "id": "g1",
       "title": "B. Quantifying determiners (§6.4)",
       "instructions": "A determiner is type ⟨⟨e,t⟩,⟨⟨e,t⟩,t⟩⟩: it takes the noun restrictor first, then the VP predicate. FA applies twice.",
       "items": [
         {
+          "id": "g1p0",
           "sentence": "Every cat vanished.",
           "tree": "[.S [.DP [.D every ] [.NP cat ] ] [.VP vanished ] ]",
           "targets": [
@@ -180,6 +186,7 @@
           }
         },
         {
+          "id": "g1p1",
           "sentence": "No dog purrs.",
           "tree": "[.S [.DP [.D no ] [.NP dog ] ] [.VP purrs ] ]",
           "targets": [
@@ -190,6 +197,7 @@
           }
         },
         {
+          "id": "g1p2",
           "sentence": "Some cat purrs.",
           "tree": "[.S [.DP [.D some ] [.NP cat ] ] [.VP purrs ] ]",
           "targets": [
@@ -202,10 +210,12 @@
       ]
     },
     {
+      "id": "g2",
       "title": "C. Presuppositional both and neither (§6.7)",
       "instructions": "\"Both\" and \"neither\" presuppose that the restrictor has exactly two members, through a partial function carrying chapter 4's colon condition |f|=2. The presupposition projects up to the whole sentence. A purely relational (total) theory cannot capture them.",
       "items": [
         {
+          "id": "g2p0",
           "sentence": "neither cat",
           "tree": "[.DP [.D neither ] [.NP cat ] ]",
           "targets": [
@@ -216,6 +226,7 @@
           }
         },
         {
+          "id": "g2p1",
           "sentence": "Neither cat has stripes.",
           "tree": "[.S [.DP [.D neither ] [.NP cat ] ] [.VP [.V has ] [.NP stripes ] ] ]",
           "targets": [
@@ -226,6 +237,7 @@
           }
         },
         {
+          "id": "g2p2",
           "sentence": "Both cats purr.",
           "tree": "[.S [.DP [.D both ] [.NP cat ] ] [.VP purr ] ]",
           "targets": [

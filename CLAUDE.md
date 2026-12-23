@@ -379,6 +379,24 @@ Predicate Abstraction binds every variable of its index under the landing site.
 A raise clears the meaning of every node over the new trace
 (`ComposeReadings.afterRaise`, S113): it was worked out with the phrase in place.
 
+## The ids of exercises
+
+Saved work is stored under `<worksheet>/<exercise id>/<derivation key>`, and every
+exercise and derivation of the library has an id (S134). Something new goes in
+wherever it belongs, with an id of its own that nothing else in the worksheet has
+had; an id in the file is never changed, reused or handed to another sentence.
+
+- Those that had no id were given the key they had by place (`g0`, `g0p2`), which
+  `parseJSON` reads as that key; any other id of a derivation is read as `i-<id>`.
+  So `g0p2` need not stand third.
+- `test/golden-ids.txt` lists every key with its sentence, and `test/authoring.mjs`
+  compares the library with it. `node test/authoring.mjs --update` enters what is new
+  or reworded, and names any key that is gone. Read the diff before committing it:
+  a key whose sentence is now another sentence would show students' work under the
+  wrong one.
+- `composePlaceKeys` (app.jsx) puts right what a page left open from before S134
+  saved. It can go once no such page can be open.
+
 ## Saves, storage and what is kept
 
 - A save of a hosted worksheet checks the copy on the server against the one the
@@ -516,7 +534,8 @@ editor's model; `editor.jsx` is its views.
   the editor knows of it. To make the editor edit a field, add it to `rowOf` /
   `itemOf` / `groupOf`, to the matching `…Fields`, and to the matching `write…`.
 - An exercise or derivation with no id is keyed by its place (`g0`, `g0p1`), so
-  it goes without an id until it is moved: an edit must not detach saved work.
+  it goes without an id until it is moved, and then takes the key it had as its
+  id (S134): an edit must not detach saved work.
 - `worksheetSet(state)` is `parseJSON` of the written file. The previews, the
   messages and Test all read it; there is no second reading of a worksheet. The
   rules shown are the rules in force: `LCData.defaultAllowed` fixes those of the

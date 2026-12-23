@@ -980,10 +980,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. Simple quantifiers",
             "instructions": "The quantifiers \"everything\", \"something\" and \"nothing\" are complete generalised quantifiers of type ⟨⟨e,t⟩,t⟩ and apply to the predicate directly. The items use a copular predicate, a transitive verb, and negation in turn.",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "Everything is beautiful.",
                 "tree": "[.S [.DP everything ] [.VP [.V is ] [.AP beautiful ] ] ]",
                 "reading": {
@@ -991,6 +993,7 @@
                 }
               },
               {
+                "id": "g0p1",
                 "sentence": "Nothing loves Sauron.",
                 "tree": "[.S [.DP nothing ] [.VP [.V loves ] [.DP Sauron ] ] ]",
                 "reading": {
@@ -998,6 +1001,7 @@
                 }
               },
               {
+                "id": "g0p2",
                 "sentence": "Something is not beautiful.",
                 "tree": "[.S [.DP something ] [.VP [.Neg not ] [.VP [.V is ] [.AP beautiful ] ] ] ]",
                 "reading": {
@@ -1007,10 +1011,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. Generalised quantifiers",
             "instructions": "A determiner combines with a noun to form a generalised quantifier ⟨⟨e,t⟩,t⟩, which takes the VP as its argument. The third item adds VP negation.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "Every hobbit drinks.",
                 "tree": "[.S [.DP [.D every ] [.NP hobbit ] ] [.VP drinks ] ]",
                 "reading": {
@@ -1018,6 +1024,7 @@
                 }
               },
               {
+                "id": "g1p1",
                 "sentence": "No elf fears Sauron.",
                 "tree": "[.S [.DP [.D no ] [.NP elf ] ] [.VP [.V fears ] [.DP Sauron ] ] ]",
                 "reading": {
@@ -1025,6 +1032,7 @@
                 }
               },
               {
+                "id": "g1p2",
                 "sentence": "Some elf doesn't drink.",
                 "tree": "[.S [.DP [.D some ] [.NP elf ] ] [.VP [.Neg doesnt ] [.VP drinks ] ] ]",
                 "reading": {
@@ -1034,10 +1042,12 @@
             ]
           },
           {
+            "id": "g2",
             "title": "C. Quantifiers with transitive verbs",
             "instructions": "A subject quantifier scopes over the clause. The later items add VP negation and a copular predicate nominal.",
             "items": [
               {
+                "id": "g2p0",
                 "sentence": "Every dwarf trusts Aragorn.",
                 "tree": "[.S [.DP [.D every ] [.NP dwarf ] ] [.VP [.V trusts ] [.DP Aragorn ] ] ]",
                 "reading": {
@@ -1045,6 +1055,7 @@
                 }
               },
               {
+                "id": "g2p1",
                 "sentence": "Some elf doesn't fear Sauron.",
                 "tree": "[.S [.DP [.D some ] [.NP elf ] ] [.VP [.Neg doesnt ] [.VP [.V fears ] [.DP Sauron ] ] ] ]",
                 "reading": {
@@ -1052,6 +1063,7 @@
                 }
               },
               {
+                "id": "g2p2",
                 "sentence": "No orc is a ranger.",
                 "tree": "[.S [.DP [.D no ] [.NP orc ] ] [.VP [.V is ] [.NP [.D a ] [.NP ranger ] ] ] ]",
                 "reading": {
@@ -1061,10 +1073,12 @@
             ]
           },
           {
+            "id": "g3",
             "title": "D. Scope ambiguity",
             "instructions": "Sentential negation gives ¬∀; VP negation gives ∀¬. Derive the reading the item names.",
             "items": [
               {
+                "id": "g3p0",
                 "sentence": "Not every hobbit loves Gandalf.",
                 "instructions": "Surface-scope reading only: negation takes wide scope.",
                 "tree": "[.S [.NegP [.Neg Not ] [.S [.DP [.D every ] [.NP hobbit ] ] [.VP [.V loves ] [.DP Gandalf ] ] ] ] ]",
@@ -1076,6 +1090,7 @@
                 }
               },
               {
+                "id": "g3p1",
                 "sentence": "Every hobbit doesn't love Gandalf (surface scope).",
                 "instructions": "Surface scope: negation inside the VP, under the quantifier. The inverse reading has its own tree at the end of this group.",
                 "tree": "[.S [.DP [.D every ] [.NP hobbit ] ] [.VP [.Neg doesnt ] [.VP [.V love ] [.DP Gandalf ] ] ] ]",
@@ -1087,6 +1102,7 @@
                 }
               },
               {
+                "id": "g3p2",
                 "sentence": "Some elf doesn't trust Sauron (surface scope).",
                 "instructions": "Surface scope: negation inside the VP, under the quantifier. The inverse reading has its own tree at the end of this group.",
                 "tree": "[.S [.DP [.D some ] [.NP elf ] ] [.VP [.Neg doesnt ] [.VP [.V trust ] [.DP Sauron ] ] ] ]",
@@ -1098,6 +1114,7 @@
                 }
               },
               {
+                "id": "g3p3",
                 "sentence": "Every hobbit doesn't love Gandalf (inverse scope).",
                 "instructions": "Inverse scope: the logical form puts sentential negation above the quantified clause.",
                 "tree": "[.S [.NegP [.Neg Not ] [.S [.DP [.D every ] [.NP hobbit ] ] [.VP [.V loves ] [.DP Gandalf ] ] ] ] ]",
@@ -1109,6 +1126,7 @@
                 }
               },
               {
+                "id": "g3p4",
                 "sentence": "Some elf doesn't trust Sauron (inverse scope).",
                 "instructions": "Inverse scope: the logical form puts sentential negation above the quantified clause.",
                 "tree": "[.S [.NegP [.Neg Not ] [.S [.DP [.D some ] [.NP elf ] ] [.VP [.V trusts ] [.DP Sauron ] ] ] ] ]",
@@ -2646,10 +2664,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. Simple object quantifiers via QR",
             "instructions": "Raise the object DP to sentence level, leaving a trace of type e. Resolve the LP node with Predicate Abstraction, then apply the quantifier.",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "Gandalf loves every hobbit.",
                 "tree": "[.S [.DP Gandalf ] [.VP [.V loves ] [.DP [.D every ] [.NP hobbit ] ] ] ]",
                 "targets": [
@@ -2660,6 +2680,7 @@
                 }
               },
               {
+                "id": "g0p1",
                 "sentence": "Elrond summons every good wise creature.",
                 "tree": "[.S [.DP Elrond ] [.VP [.V summons ] [.DP [.D every ] [.NP [.AP good ] [.NP [.AP wise ] [.NP creature ] ] ] ] ] ]",
                 "targets": [
@@ -2670,6 +2691,7 @@
                 }
               },
               {
+                "id": "g0p2",
                 "sentence": "Legolas doesn't trust some brave dwarf.",
                 "tree": "[.S [.DP Legolas ] [.VP [.Neg doesnt ] [.VP [.V trusts ] [.DP [.D some ] [.NP [.AP brave ] [.NP dwarf ] ] ] ] ] ]",
                 "targets": [
@@ -2682,10 +2704,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. Object quantifiers with subject quantifiers",
             "instructions": "Both subject and object are quantifiers. Derive each scope order.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "No elf trusts every human.",
                 "tree": "[.S [.DP [.D no ] [.NP elf ] ] [.VP [.V trusts ] [.DP [.D every ] [.NP human ] ] ] ]",
                 "targets": [
@@ -2697,6 +2721,7 @@
                 }
               },
               {
+                "id": "g1p1",
                 "sentence": "Some elf councils every good wise creature.",
                 "tree": "[.S [.DP [.D some ] [.NP elf ] ] [.VP [.V councils ] [.DP [.D every ] [.NP [.AP good ] [.NP [.AP wise ] [.NP creature ] ] ] ] ] ]",
                 "targets": [
@@ -2708,6 +2733,7 @@
                 }
               },
               {
+                "id": "g1p2",
                 "sentence": "Every hobbit who travels fears some evil creature.",
                 "tree": "[.S [.DP [.D every ] [.NP [.NP hobbit ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP travels ] ] ] ] ] ] [.VP [.V fears ] [.DP [.D some ] [.NP [.AP evil ] [.NP creature ] ] ] ] ]",
                 "targets": [
@@ -2987,10 +3013,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. Simple object quantifiers via RaiseO",
             "instructions": "Apply RaiseO to the transitive verb so the object quantifier applies directly by FA.",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "Gandalf loves every hobbit.",
                 "tree": "[.S [.DP Gandalf ] [.VP [.V loves ] [.DP [.D every ] [.NP hobbit ] ] ] ]",
                 "targets": [
@@ -3001,6 +3029,7 @@
                 }
               },
               {
+                "id": "g0p1",
                 "sentence": "Elrond summons every good wise creature.",
                 "tree": "[.S [.DP Elrond ] [.VP [.V summons ] [.DP [.D every ] [.NP [.AP good ] [.NP [.AP wise ] [.NP creature ] ] ] ] ] ]",
                 "targets": [
@@ -3011,6 +3040,7 @@
                 }
               },
               {
+                "id": "g0p2",
                 "sentence": "Legolas doesn't trust some brave dwarf.",
                 "tree": "[.S [.DP Legolas ] [.VP [.Neg doesnt ] [.VP [.V trusts ] [.DP [.D some ] [.NP [.AP brave ] [.NP dwarf ] ] ] ] ] ]",
                 "targets": [
@@ -3023,10 +3053,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. Two quantifiers via RaiseO + RaiseS",
             "instructions": "Apply RaiseO to the verb for the object quantifier, then RaiseS for the subject quantifier. Derive each scope order.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "No elf trusts every human.",
                 "tree": "[.S [.DP [.D no ] [.NP elf ] ] [.VP [.V trusts ] [.DP [.D every ] [.NP human ] ] ] ]",
                 "targets": [
@@ -3038,6 +3070,7 @@
                 }
               },
               {
+                "id": "g1p1",
                 "sentence": "Some elf councils every good wise creature.",
                 "tree": "[.S [.DP [.D some ] [.NP elf ] ] [.VP [.V councils ] [.DP [.D every ] [.NP [.AP good ] [.NP [.AP wise ] [.NP creature ] ] ] ] ] ]",
                 "targets": [
@@ -3049,6 +3082,7 @@
                 }
               },
               {
+                "id": "g1p2",
                 "sentence": "Every hobbit who travels fears some evil creature.",
                 "tree": "[.S [.DP [.D every ] [.NP [.NP hobbit ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP travels ] ] ] ] ] ] [.VP [.V fears ] [.DP [.D some ] [.NP [.AP evil ] [.NP creature ] ] ] ] ]",
                 "targets": [
@@ -3360,10 +3394,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. Free pronouns",
             "instructions": "A free pronoun denotes a contextually supplied individual of type e, its value given by the assignment function.",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "He is a king.",
                 "tree": "[.S [.DP he1 ] [.VP [.V is ] [.NP [.D a ] [.NP king ] ] ] ]",
                 "reading": {
@@ -3371,6 +3407,7 @@
                 }
               },
               {
+                "id": "g0p1",
                 "sentence": "He loves Aragorn.",
                 "tree": "[.S [.DP he1 ] [.VP [.V loves ] [.DP Aragorn ] ] ]",
                 "reading": {
@@ -3378,6 +3415,7 @@
                 }
               },
               {
+                "id": "g0p2",
                 "sentence": "He fears no evil creature.",
                 "tree": "[.S [.DP he1 ] [.VP [.V fears ] [.DP [.D no ] [.NP [.AP evil ] [.NP creature ] ] ] ] ]",
                 "reading": {
@@ -3387,10 +3425,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. Reflexive pronouns",
             "instructions": "A reflexive pronoun is bound by its antecedent through Quantifier Raising and Predicate Abstraction. Raise the antecedent DP and abstract over the co-indexed trace.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "Every dwarf trusts themself.",
                 "tree": "[.S [.DP [.D every ] [.NP dwarf ] ] [.VP [.V trusts ] [.DP themselves1 ] ] ]",
                 "targets": [
@@ -3401,6 +3441,7 @@
                 }
               },
               {
+                "id": "g1p1",
                 "sentence": "Strider is a ranger who doesn't trust himself.",
                 "tree": "[.S [.DP Strider ] [.VP [.V is ] [.NP [.D a ] [.NP [.NP ranger ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP [.Neg doesnt ] [.VP [.V trusts ] [.DP himself1 ] ] ] ] ] ] ] ] ] ]",
                 "targets": [
@@ -3411,6 +3452,7 @@
                 }
               },
               {
+                "id": "g1p2",
                 "sentence": "Some wizard who loves Frodo fears himself.",
                 "tree": "[.S [.DP [.D some ] [.NP [.NP wizard ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP [.V loves ] [.DP Frodo ] ] ] ] ] ] ] [.VP [.V fears ] [.DP himself1 ] ] ]",
                 "targets": [
@@ -3892,10 +3934,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. Definite descriptions",
             "instructions": "The article \"the\" is the iota operator λP.ιx.P(x) and picks out the unique satisfier of P. Items 2 and 3 add a non-intersective adjective and a relative clause.",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "Frodo carries the ring.",
                 "tree": "[.S [.DP Frodo ] [.VP [.V carries ] [.DP [.D the ] [.NP ring ] ] ] ]",
                 "reading": {
@@ -3903,6 +3947,7 @@
                 }
               },
               {
+                "id": "g0p1",
                 "sentence": "Legolas trusts the rightful king.",
                 "tree": "[.S [.DP Legolas ] [.VP [.V trusts ] [.DP [.D the ] [.NP [.AP rightful ] [.NP king ] ] ] ] ]",
                 "reading": {
@@ -3910,6 +3955,7 @@
                 }
               },
               {
+                "id": "g0p2",
                 "sentence": "The elf who trusts Gimli is in Moria.",
                 "tree": "[.S [.DP [.D the ] [.NP [.NP elf ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP [.V trusts ] [.DP Gimli ] ] ] ] ] ] ] [.VP [.V is ] [.PP [.P in ] [.DP Moria ] ] ] ]",
                 "reading": {
@@ -3919,10 +3965,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. Possessives",
             "instructions": "A possessive is λP.λx.ιy.[poss(x,y) ∧ P(y)], so \"Strider's sword\" picks out the unique object standing in the possession relation to Strider. Items 2 and 3 use pronouns as possessors.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "Boromir's sword.",
                 "tree": "[.NP [.DP Boromir ] [.NP [.Poss 's ] [.NP sword ] ] ]",
                 "reading": {
@@ -3930,6 +3978,7 @@
                 }
               },
               {
+                "id": "g1p1",
                 "sentence": "his bow.",
                 "tree": "[.NP [.DP he1 ] [.NP [.Poss 's ] [.NP bow ] ] ]",
                 "reading": {
@@ -3937,6 +3986,7 @@
                 }
               },
               {
+                "id": "g1p2",
                 "sentence": "my axe.",
                 "tree": "[.NP [.DP my1 ] [.NP [.Poss 's ] [.NP axe ] ] ]",
                 "reading": {
@@ -3946,10 +3996,12 @@
             ]
           },
           {
+            "id": "g2",
             "title": "C. Definites in context",
             "instructions": "The word \"shall\" is the identity function in this set; tense and aspect come in chapter 11. The last item adds a possessive definite DP.",
             "items": [
               {
+                "id": "g2p0",
                 "sentence": "The Balrog shall not pass.",
                 "tree": "[.S [.DP [.D the ] [.NP Balrog ] ] [.VP [.V shall ] [.VP [.Neg not ] [.VP pass ] ] ] ]",
                 "reading": {
@@ -3957,6 +4009,7 @@
                 }
               },
               {
+                "id": "g2p1",
                 "sentence": "The Balrog slays the wise wizard.",
                 "tree": "[.S [.DP [.D the ] [.NP Balrog ] ] [.VP [.V slays ] [.DP [.D the ] [.NP [.AP wise ] [.NP wizard ] ] ] ] ]",
                 "reading": {
@@ -3964,6 +4017,7 @@
                 }
               },
               {
+                "id": "g2p2",
                 "sentence": "The fellowship flees to Galadriel's kingdom.",
                 "tree": "[.S [.DP [.D the ] [.NP fellowship ] ] [.VP [.V flees-to ] [.DP [.DP Galadriel ] [.NP [.Poss 's ] [.NP kingdom ] ] ] ] ]",
                 "reading": {
@@ -3973,10 +4027,12 @@
             ]
           },
           {
+            "id": "g3",
             "title": "D. Readings of pronouns",
             "instructions": "A free pronoun takes its value from the context. The brackets after a sentence give the reading to derive.",
             "items": [
               {
+                "id": "g3p0",
                 "sentence": "Galadriel admires her hair.",
                 "tree": "[.S [.DP Galadriel ] [.VP [.V admires ] [.DP [.DP her1 ] [.NP [.Poss 's ] [.NP hair ] ] ] ] ]",
                 "targets": [
@@ -4162,10 +4218,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. Presuppositional neither",
             "instructions": "\"Neither\" is a synonym of \"no\" carrying one extra presupposition, that its restrictor has exactly two satisfiers. The ∂ operator, type ⟨t,t⟩, marks the presupposed part: neither ↝ λXλY.[∂(card2(X)) ∧ ¬∃x[X(x) ∧ Y(x)]], where card2(X) renders the book's |X|=2. The subject DP is a generalised quantifier and applies to the VP predicate by Function Application.",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "Neither tower is white.",
                 "tree": "[.S [.DP [.D neither ] [.NP tower ] ] [.VP [.V is ] [.AP white ] ] ]",
                 "targets": [
@@ -4176,6 +4234,7 @@
                 }
               },
               {
+                "id": "g0p1",
                 "sentence": "Neither tree is dark.",
                 "tree": "[.S [.DP [.D neither ] [.NP tree ] ] [.VP [.V is ] [.AP dark ] ] ]",
                 "targets": [
@@ -4188,10 +4247,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. Presuppositional every",
             "instructions": "The quantifier \"every\" takes an existence presupposition with ∂: every ↝ λXλY.[∂(∃x.X(x)) ∧ ∀x[X(x) → Y(x)]]. This predicts that \"Every dubstep album by Frege is famous\" is neither true nor false when Frege made no dubstep albums.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "Every ring is golden.",
                 "tree": "[.S [.DP [.D every ] [.NP ring ] ] [.VP [.V is ] [.AP golden ] ] ]",
                 "targets": [
@@ -4202,6 +4263,7 @@
                 }
               },
               {
+                "id": "g1p1",
                 "sentence": "Every wizard is wise.",
                 "tree": "[.S [.DP [.D every ] [.NP wizard ] ] [.VP [.V is ] [.AP wise ] ] ]",
                 "targets": [
@@ -4214,10 +4276,12 @@
             ]
           },
           {
+            "id": "g2",
             "title": "C. Projection through negation",
             "instructions": "Presuppositions project out of entailment-cancelling environments. With not ↝ λQλP.¬Q(P) the negation scopes over the whole quantifier, and the ∂ conjunct ends up under ¬. In three-valued logic the negation of an undefined formula is undefined, so the existence presupposition survives.",
             "items": [
               {
+                "id": "g2p0",
                 "sentence": "Not every ring is golden.",
                 "tree": "[.S [.DP [.Neg not ] [.DP [.D every ] [.NP ring ] ] ] [.VP [.V is ] [.AP golden ] ] ]",
                 "targets": [
@@ -4230,10 +4294,12 @@
             ]
           },
           {
+            "id": "g3",
             "title": "D. Some asserts existence",
             "instructions": "The determiner \"some\" makes no use of ∂: some ↝ λXλY.∃x[X(x) ∧ Y(x)]. Compare the result here, which carries no ∂ conjunct, with group B. This is the difference between presupposing that there are rings and asserting it.",
             "items": [
               {
+                "id": "g3p0",
                 "sentence": "Some ring is golden.",
                 "tree": "[.S [.DP [.D some ] [.NP ring ] ] [.VP [.V is ] [.AP golden ] ] ]",
                 "targets": [
@@ -4614,10 +4680,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. Sentential coordination (andS / orS)",
             "instructions": "andS ↝ λq.λp.[p ∧ q], type ⟨t,⟨t,t⟩⟩. Place \"and\" in a ConjP with the right-hand sentence; the result is a ⟨t,t⟩ function that applies to the left sentence by FA. orS has the same derivation with the other connective.",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "Frodo sings and Gandalf rides.",
                 "tree": "[.S [.S [.DP Frodo ] [.VP sings ] ] [.ConjP [.Conj andS ] [.S [.DP Gandalf ] [.VP rides ] ] ] ]",
                 "targets": [
@@ -4625,6 +4693,7 @@
                 ]
               },
               {
+                "id": "g0p1",
                 "sentence": "Frodo rests or Gandalf sings.",
                 "tree": "[.S [.S [.DP Frodo ] [.VP rests ] ] [.ConjP [.Conj orS ] [.S [.DP Gandalf ] [.VP sings ] ] ] ]",
                 "targets": [
@@ -4632,6 +4701,7 @@
                 ]
               },
               {
+                "id": "g0p2",
                 "sentence": "Aragorn guards the ring and Sam reads the map.",
                 "tree": "[.S [.S [.DP Aragorn ] [.VP [.V guards ] [.DP [.D the ] [.NP ring ] ] ] ] [.ConjP [.Conj andS ] [.S [.DP Sam ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ]",
                 "targets": [
@@ -4641,10 +4711,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. VP coordination (andVP / orVP)",
             "instructions": "andVP ↝ λQ.λP.λx.[P(x) ∧ Q(x)], type ⟨⟨e,t⟩,⟨⟨e,t⟩,⟨e,t⟩⟩⟩. The coordinator takes the right VP first, then the left VP, and distributes the subject. The truth conditions match sentential coordination, with the subject mentioned once.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "Frodo rides and sings.",
                 "tree": "[.S [.DP Frodo ] [.VP [.ConjP [.Conj andVP ] [.VP rides ] ] [.VP sings ] ] ]",
                 "targets": [
@@ -4652,6 +4724,7 @@
                 ]
               },
               {
+                "id": "g1p1",
                 "sentence": "Gandalf sings or rests.",
                 "tree": "[.S [.DP Gandalf ] [.VP [.ConjP [.Conj orVP ] [.VP sings ] ] [.VP rests ] ] ]",
                 "targets": [
@@ -4659,6 +4732,7 @@
                 ]
               },
               {
+                "id": "g1p2",
                 "sentence": "Sam rides and guards the ring.",
                 "tree": "[.S [.DP Sam ] [.VP [.ConjP [.Conj andVP ] [.VP rides ] ] [.VP [.V guards ] [.DP [.D the ] [.NP ring ] ] ] ] ]",
                 "targets": [
@@ -4668,10 +4742,12 @@
             ]
           },
           {
+            "id": "g2",
             "title": "C. Transitive-verb coordination (andV)",
             "instructions": "andV ↝ λR.λS.λy.λx.[S(y)(x) ∧ R(y)(x)], type ⟨⟨e,⟨e,t⟩⟩,⟨⟨e,⟨e,t⟩⟩,⟨e,⟨e,t⟩⟩⟩⟩. It coordinates two transitive verbs, sharing subject and object. The ConjP takes the right V first, then combines with the left V by FA, giving an ⟨e,⟨e,t⟩⟩ that takes its object normally.",
             "items": [
               {
+                "id": "g2p0",
                 "sentence": "Frodo carries and guards the ring.",
                 "tree": "[.S [.DP Frodo ] [.VP [.V [.ConjP [.Conj andV ] [.V carries ] ] [.V guards ] ] [.DP [.D the ] [.NP ring ] ] ] ]",
                 "targets": [
@@ -4679,6 +4755,7 @@
                 ]
               },
               {
+                "id": "g2p1",
                 "sentence": "Sam finds and reads the map.",
                 "tree": "[.S [.DP Sam ] [.VP [.V [.ConjP [.Conj andV ] [.V finds ] ] [.V reads ] ] [.DP [.D the ] [.NP map ] ] ] ]",
                 "targets": [
@@ -4688,10 +4765,12 @@
             ]
           },
           {
+            "id": "g3",
             "title": "D. Mixed-type coordination and the ⊓ schema (Exercises 5–6)",
             "instructions": "Each entry above has ∧ (or ∨) at its core and operates on a type ending in t. The book generalises them with one recursive operator ⊓ (and ⊔ for or), defined at (16): ⊓⟨τ,⟨τ,τ⟩⟩ = λqλp.p∧q if τ=t, else λXλYλZ.⊓(X(Z))(Y(Z)). Item 1 (Exercise 5) coordinates two type-e names with andDP; raise each conjunct to a quantifier ⟨⟨e,t⟩,t⟩ with the Montague Lift type-shifter first, so Frodo ⇝ λP.P(f). Item 2 (Exercise 6): genAnd is ⊓ at the VP type ⟨e,t⟩, so (16) gives λXλYλZ.⊓⟨t,⟨t,t⟩⟩(X(Z))(Y(Z)) with base case ⊓⟨t,⟨t,t⟩⟩ = λqλp.p∧q. Compose genAnd with two VPs and reduce; the result is the andVP entry from group B.",
             "items": [
               {
+                "id": "g3p0",
                 "sentence": "Frodo and Sam smoke. (Ex 5 — lift each conjunct)",
                 "tree": "[.S [.DP [.DP Frodo ] [.Coord' [.Coord andDP ] [.DP Sam ] ] ] [.VP smoke ] ]",
                 "targets": [
@@ -4699,6 +4778,7 @@
                 ]
               },
               {
+                "id": "g3p1",
                 "sentence": "Frodo rides and sings. (Ex 6 — schema reduces to andVP)",
                 "tree": "[.S [.DP Frodo ] [.VP [.ConjP [.Conj genAnd ] [.VP rides ] ] [.VP sings ] ] ]",
                 "targets": [
@@ -5052,10 +5132,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. DP coordination (two quantified DPs)",
             "instructions": "andDP ↝ λT.λU.λX.[T(λz.X(z)) ∧ U(λz.X(z))] takes two generalised quantifiers of type ⟨⟨e,t⟩,t⟩ and returns one. Place it in a ConjP with the right DP; FA with the left DP gives the coordinated quantifier, which distributes the VP over both DP denotations.",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "Every hobbit and some elf ride.",
                 "tree": "[.S [.DP [.DP [.D every ] [.NP hobbit ] ] [.ConjP [.Conj andDP ] [.DP [.D some ] [.NP elf ] ] ] ] [.VP rides ] ]",
                 "targets": [
@@ -5063,6 +5145,7 @@
                 ]
               },
               {
+                "id": "g0p1",
                 "sentence": "Some dwarf or every elf sings.",
                 "tree": "[.S [.DP [.DP [.D some ] [.NP dwarf ] ] [.ConjP [.Conj orDP ] [.DP [.D every ] [.NP elf ] ] ] ] [.VP sings ] ]",
                 "targets": [
@@ -5072,10 +5155,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. Mixed coordination: name and quantifier",
             "instructions": "A proper name of type e cannot coordinate directly with a generalised quantifier. Apply the Montague Lift type-shift at the name's DP node, taking Frodo from type e to λP.P(f) of type ⟨⟨e,t⟩,t⟩. andDP then combines the two quantifiers in a ConjP, and the result applies to the VP. Apply Lift yourself; the set has no pre-lifted entry.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "Frodo and every hobbit ride.",
                 "tree": "[.S [.DP [.DP Frodo ] [.ConjP [.Conj andDP ] [.DP [.D every ] [.NP hobbit ] ] ] ] [.VP rides ] ]",
                 "targets": [
@@ -5083,6 +5168,7 @@
                 ]
               },
               {
+                "id": "g1p1",
                 "sentence": "Sam and some elf guard the ring.",
                 "tree": "[.S [.DP [.DP Sam ] [.ConjP [.Conj andDP ] [.DP [.D some ] [.NP elf ] ] ] ] [.VP [.V guards ] [.DP [.D the ] [.NP ring ] ] ] ]",
                 "targets": [
@@ -5090,6 +5176,7 @@
                 ]
               },
               {
+                "id": "g1p2",
                 "sentence": "Gandalf or every dwarf sings.",
                 "tree": "[.S [.DP [.DP Gandalf ] [.ConjP [.Conj orDP ] [.DP [.D every ] [.NP dwarf ] ] ] ] [.VP sings ] ]",
                 "targets": [
@@ -5473,10 +5560,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. Sum formation with andE",
             "instructions": "andE ↝ λy.λz.z⊕y, type ⟨e,⟨e,e⟩⟩, takes the right name first, then combines with the left by FA to form a sum of type e. The result is a new individual, the mereological sum of the two names, and serves as subject or object of a predicate.",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "Frodo and Sam (the sum f⊕s).",
                 "tree": "[.DP [.DP Frodo ] [.ConjP [.Conj andE ] [.DP Sam ] ] ]",
                 "targets": [
@@ -5484,6 +5573,7 @@
                 ]
               },
               {
+                "id": "g0p1",
                 "sentence": "Frodo, Sam and Aragorn (the sum f⊕s⊕a).",
                 "tree": "[.DP [.DP [.DP Frodo ] [.ConjP [.Conj andE ] [.DP Sam ] ] ] [.ConjP [.Conj andE ] [.DP Aragorn ] ] ]",
                 "targets": [
@@ -5491,6 +5581,7 @@
                 ]
               },
               {
+                "id": "g0p2",
                 "sentence": "Gandalf and Aragorn carry the ring (collective subject).",
                 "tree": "[.S [.DP [.DP Gandalf ] [.ConjP [.Conj andE ] [.DP Aragorn ] ] ] [.VP [.V carry_coll ] [.DP [.D the ] [.NP ring ] ] ] ]",
                 "targets": [
@@ -5500,10 +5591,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. Parthood (≤)",
             "instructions": "The parthood relation ≤ holds between an individual and a sum that contains it: f≤f⊕s. In \"Frodo is part of Frodo and Sam\", derive the sum first with andE, then apply the parthood predicate. The truth conditions contain ≤ directly.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "Frodo is part of Frodo and Sam. (f ≤ f⊕s)",
                 "tree": "[.S [.DP Frodo ] [.VP [.V part ] [.DP [.DP Frodo ] [.ConjP [.Conj andE ] [.DP Sam ] ] ] ] ]",
                 "targets": [
@@ -5511,6 +5604,7 @@
                 ]
               },
               {
+                "id": "g1p1",
                 "sentence": "Sam and Gandalf carry the sword together; Frodo is part of their sum.",
                 "tree": "[.S [.DP Frodo ] [.VP [.V part ] [.DP [.DP Sam ] [.ConjP [.Conj andE ] [.DP Gandalf ] ] ] ] ]",
                 "targets": [
@@ -5520,10 +5614,12 @@
             ]
           },
           {
+            "id": "g2",
             "title": "C. Cardinality of sums (|·|)",
             "instructions": "The cardinality operator |x| counts the atomic parts of an individual: |f⊕s| = 2. The copula \"are\" (λP.P) passes the numeral predicate to the plural subject, which applies to the sum. ⊕ is commutative, associative and idempotent, so the parts may be summed in any order and |s⊕f| = 2 is accepted equally.",
             "items": [
               {
+                "id": "g2p0",
                 "sentence": "Frodo and Sam are two. (|f⊕s| = 2)",
                 "tree": "[.S [.DP [.DP Frodo ] [.ConjP [.Conj andE ] [.DP Sam ] ] ] [.VP [.V are ] [.NumP two_ ] ] ]",
                 "targets": [
@@ -5531,6 +5627,7 @@
                 ]
               },
               {
+                "id": "g2p1",
                 "sentence": "Frodo, Sam and Gandalf are three. (|f⊕s⊕g| = 3)",
                 "tree": "[.S [.DP [.DP [.DP Frodo ] [.ConjP [.Conj andE ] [.DP Sam ] ] ] [.ConjP [.Conj andE ] [.DP Gandalf ] ] ] [.VP [.V are ] [.NumP three_ ] ] ]",
                 "targets": [
@@ -5540,10 +5637,12 @@
             ]
           },
           {
+            "id": "g3",
             "title": "D. Cardinal numerals as quantifiers",
             "instructions": "The numeral determiner \"two\" ⇝ λP.λQ.∃x[P(x) ∧ |x|=2 ∧ Q(x)] quantifies existentially over a sum of two atoms satisfying the pluralised noun (∗) and the predicate. It is type ⟨⟨e,t⟩,⟨⟨e,t⟩,t⟩⟩, a generalised quantifier, and combines with the VP by Function Application.",
             "items": [
               {
+                "id": "g3p0",
                 "sentence": "Two hobbits ride.",
                 "tree": "[.S [.DP [.D two ] [.NP hobbits ] ] [.VP ride ] ]",
                 "targets": [
@@ -5551,6 +5650,7 @@
                 ]
               },
               {
+                "id": "g3p1",
                 "sentence": "Three elves sing.",
                 "tree": "[.S [.DP [.D three ] [.NP elves ] ] [.VP sing ] ]",
                 "targets": [
@@ -5942,10 +6042,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. Plural predicate (∗P)",
             "instructions": "The plural noun \"hobbits\" denotes ∗hobbit, type ⟨e,t⟩, true of any hobbit and of any sum of hobbits. Build the NP and check its type: ⟨e,t⟩, as for the singular \"hobbit\".",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "hobbits (∗hobbit)",
                 "tree": "[.NP [.N hobbit ] [.Pl -s ] ]",
                 "targets": [
@@ -5953,6 +6055,7 @@
                 ]
               },
               {
+                "id": "g0p1",
                 "sentence": "elves (∗elf)",
                 "tree": "[.NP [.N elf ] [.Pl -s ] ]",
                 "targets": [
@@ -5960,6 +6063,7 @@
                 ]
               },
               {
+                "id": "g0p2",
                 "sentence": "dwarves (∗dwarf)",
                 "tree": "[.NP [.N dwarf ] [.Pl -s ] ]",
                 "targets": [
@@ -5969,10 +6073,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. Plural definite (theSUPR)",
             "instructions": "The plural definite \"the hobbits\" uses the supremum iota, ιx.[∗hobbit(x) ∧ ∀y[∗hobbit(y)→y≤x]], the maximal sum of all hobbits. theSUPR ↝ λX.ιx.[X(x) ∧ ∀y[X(y)→y≤x]] takes the plural predicate ∗hobbit and returns its supremum, an individual of type e.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "the hobbits",
                 "tree": "[.DP [.D theSUPR ] [.NP hobbits ] ]",
                 "targets": [
@@ -5980,6 +6086,7 @@
                 ]
               },
               {
+                "id": "g1p1",
                 "sentence": "the elves",
                 "tree": "[.DP [.D theSUPR ] [.NP elves ] ]",
                 "targets": [
@@ -5989,10 +6096,12 @@
             ]
           },
           {
+            "id": "g2",
             "title": "C. Plural definite as subject",
             "instructions": "A plural definite description is a type-e individual, the maximal sum. Apply it as a subject to a VP by FA. The VP predicate holds of the entire sum, giving a collective or a distributive claim according to the predicate.",
             "items": [
               {
+                "id": "g2p0",
                 "sentence": "The hobbits ride.",
                 "tree": "[.S [.DP [.D theSUPR ] [.NP hobbits ] ] [.VP rides ] ]",
                 "targets": [
@@ -6000,6 +6109,7 @@
                 ]
               },
               {
+                "id": "g2p1",
                 "sentence": "The elves sing.",
                 "tree": "[.S [.DP [.D theSUPR ] [.NP elves ] ] [.VP sings ] ]",
                 "targets": [
@@ -6009,10 +6119,12 @@
             ]
           },
           {
+            "id": "g3",
             "title": "D. The plural morpheme -s (Exercise 8)",
             "instructions": "Derive \"singers\" compositionally. The plural morpheme -s ⇝ λP.∗P (entry 30) takes a singular noun and returns its algebraic closure. Build the noun by composing [.N singer ] with [.Pl -s ] by Function Application. For coordinated proper names use andE (λyλz.z⊕y) to form the sum, and treat \"are\" and \"is\" as the identity function λP.P. These reproduce the book's (31) and (32b).",
             "items": [
               {
+                "id": "g3p0",
                 "sentence": "singers ( [singer -s] = ∗singer )",
                 "tree": "[.NP [.N singer ] [.Pl -s ] ]",
                 "targets": [
@@ -6020,6 +6132,7 @@
                 ]
               },
               {
+                "id": "g3p1",
                 "sentence": "Frodo and Sam are singers. (32b)",
                 "tree": "[.S [.DP [.DP Frodo ] [.Coord' [.Coord andE ] [.DP Sam ] ] ] [.VP [.V are ] [.NP [.N singer ] [.Pl -s ] ] ] ]",
                 "targets": [
@@ -6027,6 +6140,7 @@
                 ]
               },
               {
+                "id": "g3p2",
                 "sentence": "Some singers met. (31b)",
                 "tree": "[.S [.DP [.D some ] [.NP [.N singer ] [.Pl -s ] ] ] [.VP meet ] ]",
                 "targets": [
@@ -6034,6 +6148,7 @@
                 ]
               },
               {
+                "id": "g3p3",
                 "sentence": "Frodo, Sam and Pippin met. (31a)",
                 "tree": "[.S [.DP [.DP Frodo ] [.Coord' [.Coord andE ] [.DP [.DP Sam ] [.Coord' [.Coord andE ] [.DP Pippin ] ] ] ] ] [.VP meet ] ]",
                 "targets": [
@@ -6043,10 +6158,12 @@
             ]
           },
           {
+            "id": "g4",
             "title": "E. theSUM: the sum analysis of plural the (Exercise 10)",
             "instructions": "Before the supremum analysis the book tries plural \"the\" as the generalised sum: theSUM ⇝ λP.⊕P (entry 33), where ⊕P is the sum of all the P's, type e. For \"the singers\" this gives the maximal singer-sum. In the second item, two ⇝ λx.card(x)=2 combines with singers by Predicate Modification, and theSUM then sums every two-singer plurality, so \"theSUM two singers\" denotes the sum of all singers. The book replaces theSUM with theSUPR on this ground.",
             "items": [
               {
+                "id": "g4p0",
                 "sentence": "theSUM singers met.",
                 "tree": "[.S [.DP [.D theSUM ] [.NP [.N singer ] [.Pl -s ] ] ] [.VP meet ] ]",
                 "targets": [
@@ -6054,6 +6171,7 @@
                 ]
               },
               {
+                "id": "g4p1",
                 "sentence": "theSUM two singers met. (the over-summing problem)",
                 "tree": "[.S [.DP [.D theSUM ] [.NP [.Card two ] [.NP [.N singer ] [.Pl -s ] ] ] ] [.VP meet ] ]",
                 "targets": [
@@ -6063,10 +6181,12 @@
             ]
           },
           {
+            "id": "g5",
             "title": "F. The silent determiner ∅D (Exercise 9)",
             "instructions": "Bare plurals like \"Two singers met\" have no overt determiner and combine with the VP like a quantifier. The book posits a silent determiner with existential-quantifier semantics: ∅D ⇝ λPλP'.∃x[P(x) ∧ P'(x)] (Exercise 9). Include the ∅D node explicitly in the tree. \"Two singers\" is formed by Predicate Modification, and ∅D then binds it existentially.",
             "items": [
               {
+                "id": "g5p0",
                 "sentence": "Two singers met.",
                 "tree": "[.S [.DP [.D ∅D ] [.NP [.Card two ] [.NP [.N singer ] [.Pl -s ] ] ] ] [.VP meet ] ]",
                 "targets": [
@@ -6445,10 +6565,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. Cumulative predicate applied to plural sums",
             "instructions": "The cumulative verb is the relational star ∗carry, the cumulative closure of the carry relation. ∗carry(X,Y) holds of two sums when they divide into parts that pair up under carry, so every part of X carries some part of Y and conversely. The verb is λy.λx.∗carry(x,y), with the star applying to a two-place relation ⟨e,⟨e,t⟩⟩ as it applies to a one-place predicate ⟨e,t⟩ in the plural nouns. Build the sentence with theSUPR-formed plural definites as subject and object.",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "The hobbits carried the rings. (cumulative)",
                 "tree": "[.S [.DP [.D theSUPR ] [.NP hobbits ] ] [.VP [.V cum_carry ] [.DP [.D theSUPR ] [.NP rings ] ] ] ]",
                 "targets": [
@@ -6456,6 +6578,7 @@
                 ]
               },
               {
+                "id": "g0p1",
                 "sentence": "The elves read the maps. (cumulative)",
                 "tree": "[.S [.DP [.D theSUPR ] [.NP elves ] ] [.VP [.V cum_read ] [.DP [.D theSUPR ] [.NP maps ] ] ] ]",
                 "targets": [
@@ -6465,10 +6588,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. Distributive and cumulative readings",
             "instructions": "The distributive reading of \"Every hobbit carried every ring\" uses every with every and gives ∀x∀y[…carry(x,y)], relating individuals to individuals. The cumulative reading of \"The hobbits carried the rings\" uses theSUPR with theSUPR and the relational star ∗carry over the two plural sums. Build each.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "Every hobbit carried every ring. (distributive)",
                 "tree": "[.S [.DP [.D every ] [.NP hobbit ] ] [.VP [.V carries ] [.DP [.D every ] [.NP ring ] ] ] ]",
                 "targets": [
@@ -6476,6 +6601,7 @@
                 ]
               },
               {
+                "id": "g1p1",
                 "sentence": "The hobbits carried the rings. (cumulative — theSUPR + cum_carry)",
                 "tree": "[.S [.DP [.D theSUPR ] [.NP hobbits ] ] [.VP [.V cum_carry ] [.DP [.D theSUPR ] [.NP rings ] ] ] ]",
                 "targets": [
@@ -6698,10 +6824,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. Starred verbs and distributivity over sums",
             "instructions": "Once plural individuals live in the domain, a verb like smoke holds of a sum whenever it holds of each atom, so the fragment stars every verb: smokes ↝ λx.∗smoke(x) (§9.5.4). Form the plural subject with andE (λyλz.z⊕y), which sums two entities, and apply the starred verb. ∗smoke(mx⊕l) is true just in case Maxine and LaVerne both smoke, so the star delivers the distributive reading with no separate distributivity operator.",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "Maxine and LaVerne smoke.",
                 "tree": "[.S [.DP [.DP Maxine ] [.Coord' [.Coord andE ] [.DP LaVerne ] ] ] [.VP smoke ] ]",
                 "targets": [
@@ -6709,6 +6837,7 @@
                 ]
               },
               {
+                "id": "g0p1",
                 "sentence": "Maxine, LaVerne and Patty drink.",
                 "tree": "[.S [.DP [.DP Maxine ] [.Coord' [.Coord andE ] [.DP [.DP LaVerne ] [.Coord' [.Coord andE ] [.DP Patty ] ] ] ] ] [.VP drink ] ]",
                 "targets": [
@@ -6718,10 +6847,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. Starred transitive verbs",
             "instructions": "Transitive verbs are starred too: caught ↝ λyλx.∗catch(x,y), own ↝ λyλx.∗own(x,y) (§9.5.4). The object is taken first, then the subject, giving a flat ∗catch(subject, object). With singular arguments the star is vacuous, and the entry is uniform across singular and plural.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "Maxine caught Sue.",
                 "tree": "[.S [.DP Maxine ] [.VP [.V caught ] [.DP Sue ] ] ]",
                 "targets": [
@@ -6729,6 +6860,7 @@
                 ]
               },
               {
+                "id": "g1p1",
                 "sentence": "Maxine and LaVerne caught Mary.",
                 "tree": "[.S [.DP [.DP Maxine ] [.Coord' [.Coord andE ] [.DP LaVerne ] ] ] [.VP [.V caught ] [.DP Mary ] ] ]",
                 "targets": [
@@ -6738,10 +6870,12 @@
             ]
           },
           {
+            "id": "g2",
             "title": "C. The plural morpheme with a starred verb",
             "instructions": "Combine the pieces: the plural noun is [.N singer ] + [.Pl -s ] (-s ↝ λP.∗P), the silent ∅D ↝ λPλQ.∃x[P(x) ∧ Q(x)] turns it into a quantifier, and the starred verb supplies the predicate. \"Some singers smoke\" quantifies existentially over singer-sums that smoke.",
             "items": [
               {
+                "id": "g2p0",
                 "sentence": "Some singers smoke.",
                 "tree": "[.S [.DP [.D some ] [.NP [.N singer ] [.Pl -s ] ] ] [.VP smoke ] ]",
                 "targets": [
@@ -6751,10 +6885,12 @@
             ]
           },
           {
+            "id": "g3",
             "title": "D. Cumulative readings via the relational star (Exercise 41)",
             "instructions": "The relational star generalises ∗ to two-place predicates: ∗own holds of a pair of sums when they divide into atom-pairs each standing in the own-relation (entries 39–41). \"Maxine, LaVerne and Patty own four toothbrushes\" has a cumulative reading, on which four toothbrushes are owned in total. The object \"four toothbrushes\" is ∅D(four ⊓ ∗toothbrush), a quantifier; let it take scope over the starred verb, either by applying RaiseO to the verb so the object combines in situ or by raising the object. The result is the book's (41).",
             "items": [
               {
+                "id": "g3p0",
                 "sentence": "Maxine, LaVerne and Patty own four toothbrushes. (cumulative)",
                 "tree": "[.S [.DP [.DP Maxine ] [.Coord' [.Coord andE ] [.DP [.DP LaVerne ] [.Coord' [.Coord andE ] [.DP Patty ] ] ] ] ] [.VP [.V own ] [.DP [.D ∅D ] [.NP [.Card four ] [.NP [.N toothbrush ] [.Pl -s ] ] ] ] ] ]",
                 "targets": [
@@ -7006,10 +7142,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. Intransitive verbs",
             "instructions": "The subject saturates the individual argument, leaving an event predicate ⟨v,t⟩. Apply EC at the root to bind the event existentially and reach type t.",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "Frodo runs.",
                 "tree": "[.S [.DP Frodo ] [.VP runs ] ]",
                 "targets": [
@@ -7017,6 +7155,7 @@
                 ]
               },
               {
+                "id": "g0p1",
                 "sentence": "Gandalf sings.",
                 "tree": "[.S [.DP Gandalf ] [.VP sings ] ]",
                 "targets": [
@@ -7024,6 +7163,7 @@
                 ]
               },
               {
+                "id": "g0p2",
                 "sentence": "Sam sleeps.",
                 "tree": "[.S [.DP Sam ] [.VP sleeps ] ]",
                 "targets": [
@@ -7033,10 +7173,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. Transitive verbs",
             "instructions": "A Davidsonian transitive verb is ⟨e,⟨e,⟨v,t⟩⟩⟩. After both participants apply, EC binds the event.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "Frodo loves Sam.",
                 "tree": "[.S [.DP Frodo ] [.VP [.V loves ] [.DP Sam ] ] ]",
                 "targets": [
@@ -7044,6 +7186,7 @@
                 ]
               },
               {
+                "id": "g1p1",
                 "sentence": "Aragorn helps Boromir.",
                 "tree": "[.S [.DP Aragorn ] [.VP [.V helps ] [.DP Boromir ] ] ]",
                 "targets": [
@@ -7051,6 +7194,7 @@
                 ]
               },
               {
+                "id": "g1p2",
                 "sentence": "Gimli fears Sauron.",
                 "tree": "[.S [.DP Gimli ] [.VP [.V fears ] [.DP Sauron ] ] ]",
                 "targets": [
@@ -7060,10 +7204,12 @@
             ]
           },
           {
+            "id": "g2",
             "title": "C. Quantified subjects",
             "instructions": "A quantified subject cannot fill the verb's ⟨e,…⟩ slot directly. Quantifier-raise the subject DP, leaving a type-e trace; the trace saturates the verb, then apply EC at the ⟨v,t⟩ node so the event closes below the quantifier. Predicate Abstraction over the trace gives an ⟨e,t⟩ predicate for the quantifier to bind, which yields the narrow-event reading on which each individual has its own event.",
             "items": [
               {
+                "id": "g2p0",
                 "sentence": "Every hobbit runs.",
                 "tree": "[.S [.DP [.D every ] [.NP hobbit ] ] [.VP runs ] ]",
                 "targets": [
@@ -7071,6 +7217,7 @@
                 ]
               },
               {
+                "id": "g2p1",
                 "sentence": "Some elf fears Sauron.",
                 "tree": "[.S [.DP [.D some ] [.NP elf ] ] [.VP [.V fears ] [.DP Sauron ] ] ]",
                 "targets": [
@@ -7078,6 +7225,7 @@
                 ]
               },
               {
+                "id": "g2p2",
                 "sentence": "No dwarf helps Frodo.",
                 "tree": "[.S [.DP [.D no ] [.NP dwarf ] ] [.VP [.V helps ] [.DP Frodo ] ] ]",
                 "targets": [
@@ -7087,10 +7235,12 @@
             ]
           },
           {
+            "id": "g3",
             "title": "D. Quantified objects",
             "instructions": "A quantified object cannot fill the verb's object slot directly. Quantifier-raise the object DP, leaving a type-e trace; the subject and trace saturate the verb, apply EC at the ⟨v,t⟩ node, then Predicate Abstraction lets the object quantifier bind.",
             "items": [
               {
+                "id": "g3p0",
                 "sentence": "Frodo loves every elf.",
                 "tree": "[.S [.DP Frodo ] [.VP [.V loves ] [.DP [.D every ] [.NP elf ] ] ] ]",
                 "targets": [
@@ -7098,6 +7248,7 @@
                 ]
               },
               {
+                "id": "g3p1",
                 "sentence": "Aragorn helps some dwarf.",
                 "tree": "[.S [.DP Aragorn ] [.VP [.V helps ] [.DP [.D some ] [.NP dwarf ] ] ] ]",
                 "targets": [
@@ -7105,6 +7256,7 @@
                 ]
               },
               {
+                "id": "g3p2",
                 "sentence": "Gandalf fears no orc.",
                 "tree": "[.S [.DP Gandalf ] [.VP [.V fears ] [.DP [.D no ] [.NP orc ] ] ] ]",
                 "targets": [
@@ -7114,10 +7266,12 @@
             ]
           },
           {
+            "id": "g4",
             "title": "E. Two quantifiers",
             "instructions": "With quantifiers in both positions, raise both DPs. The order of raising fixes the scope, and EC stays lowest, so the event always closes under both quantifiers. Derive each target reading.",
             "items": [
               {
+                "id": "g4p0",
                 "sentence": "Every hobbit loves some elf.",
                 "tree": "[.S [.DP [.D every ] [.NP hobbit ] ] [.VP [.V loves ] [.DP [.D some ] [.NP elf ] ] ] ]",
                 "targets": [
@@ -7126,6 +7280,7 @@
                 ]
               },
               {
+                "id": "g4p1",
                 "sentence": "Some dwarf helps every hobbit.",
                 "tree": "[.S [.DP [.D some ] [.NP dwarf ] ] [.VP [.V helps ] [.DP [.D every ] [.NP hobbit ] ] ] ]",
                 "targets": [
@@ -7134,6 +7289,7 @@
                 ]
               },
               {
+                "id": "g4p2",
                 "sentence": "Every dwarf fears some orc.",
                 "tree": "[.S [.DP [.D every ] [.NP dwarf ] ] [.VP [.V fears ] [.DP [.D some ] [.NP orc ] ] ] ]",
                 "targets": [
@@ -7144,10 +7300,12 @@
             ]
           },
           {
+            "id": "g5",
             "title": "F. Complex arguments",
             "instructions": "A definite, possessive or relative-clause DP is type e and slots straight into the verb's individual argument: \"the orc\" is ιx[orc(x)] and \"Sam's horse\" is ιy[poss(s,y) ∧ horse(y)]. In the relative clause the trace's event closes by EC and Predicate Abstraction feeds the ι operator. The matrix event closes last.",
             "items": [
               {
+                "id": "g5p0",
                 "sentence": "Aragorn fears the orc.",
                 "tree": "[.S [.DP Aragorn ] [.VP [.V fears ] [.DP [.D the ] [.NP orc ] ] ] ]",
                 "targets": [
@@ -7155,6 +7313,7 @@
                 ]
               },
               {
+                "id": "g5p1",
                 "sentence": "Frodo loves Sam's horse.",
                 "tree": "[.S [.DP Frodo ] [.VP [.V loves ] [.DP [.DP Sam ] [.D1 [.D 's ] [.NP horse ] ] ] ] ]",
                 "targets": [
@@ -7162,6 +7321,7 @@
                 ]
               },
               {
+                "id": "g5p2",
                 "sentence": "Gandalf helps the hobbit who sleeps.",
                 "tree": "[.S [.DP Gandalf ] [.VP [.V helps ] [.DP [.D the ] [.NP [.NP hobbit ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP sleeps ] ] ] ] ] ] ] ]",
                 "targets": [
@@ -7436,10 +7596,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. Intransitive verbs",
             "instructions": "The Agent head combines with the subject to give λe.agent(e,f). Predicate Modification conjoins it with the verb's event predicate, and EC binds the event.",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "Frodo runs.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP runE ] ]",
                 "targets": [
@@ -7447,6 +7609,7 @@
                 ]
               },
               {
+                "id": "g0p1",
                 "sentence": "Gandalf sings.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Gandalf ] ] [.VP singE ] ]",
                 "targets": [
@@ -7454,6 +7617,7 @@
                 ]
               },
               {
+                "id": "g0p2",
                 "sentence": "Sam sleeps.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Sam ] ] [.VP sleepE ] ]",
                 "targets": [
@@ -7463,10 +7627,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. Transitive verbs",
             "instructions": "The Theme head introduces the object as λe.theme(e,x). The verb, its Theme phrase and the Agent phrase are all event predicates combined by Predicate Modification, then closed by EC.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "Frodo loves Sam.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP loveE ] [.ThemeP [.Theme Theme ] [.DP Sam ] ] ] ]",
                 "targets": [
@@ -7474,6 +7640,7 @@
                 ]
               },
               {
+                "id": "g1p1",
                 "sentence": "Aragorn helps Boromir.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Aragorn ] ] [.VP [.VP helpE ] [.ThemeP [.Theme Theme ] [.DP Boromir ] ] ] ]",
                 "targets": [
@@ -7481,6 +7648,7 @@
                 ]
               },
               {
+                "id": "g1p2",
                 "sentence": "Gimli fears Sauron.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Gimli ] ] [.VP [.VP fearE ] [.ThemeP [.Theme Theme ] [.DP Sauron ] ] ] ]",
                 "targets": [
@@ -7490,10 +7658,12 @@
             ]
           },
           {
+            "id": "g2",
             "title": "C. Adverbial modification",
             "instructions": "A manner adverb is one more event predicate ⟨v,t⟩. It joins the others by Predicate Modification before Existential Closure.",
             "items": [
               {
+                "id": "g2p0",
                 "sentence": "Frodo runs quickly.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.Adv quickly ] [.VP runE ] ] ]",
                 "targets": [
@@ -7501,6 +7671,7 @@
                 ]
               },
               {
+                "id": "g2p1",
                 "sentence": "Gandalf sings slowly.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Gandalf ] ] [.VP [.Adv slowly ] [.VP singE ] ] ]",
                 "targets": [
@@ -7508,6 +7679,7 @@
                 ]
               },
               {
+                "id": "g2p2",
                 "sentence": "Frodo loves Sam slowly.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.Adv slowly ] [.VP [.VP loveE ] [.ThemeP [.Theme Theme ] [.DP Sam ] ] ] ] ]",
                 "targets": [
@@ -7517,10 +7689,12 @@
             ]
           },
           {
+            "id": "g3",
             "title": "D. Quantified subjects",
             "instructions": "The Agent head needs a type-e subject, so a quantified subject must raise. Quantifier-raise the subject DP, leaving a trace; build the full event predicate by Predicate Modification, then apply EC at the ⟨v,t⟩ node so the event closes below the quantifier. Predicate Abstraction over the trace gives an ⟨e,t⟩ predicate for the quantifier to bind.",
             "items": [
               {
+                "id": "g3p0",
                 "sentence": "Every hobbit runs.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP [.D every ] [.NP hobbit ] ] ] [.VP runE ] ]",
                 "targets": [
@@ -7528,6 +7702,7 @@
                 ]
               },
               {
+                "id": "g3p1",
                 "sentence": "Some elf helps Frodo.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP [.D some ] [.NP elf ] ] ] [.VP [.VP helpE ] [.ThemeP [.Theme Theme ] [.DP Frodo ] ] ] ]",
                 "targets": [
@@ -7535,6 +7710,7 @@
                 ]
               },
               {
+                "id": "g3p2",
                 "sentence": "No brave dwarf runs.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP [.D no ] [.NP [.AP brave ] [.NP dwarf ] ] ] ] [.VP runE ] ]",
                 "targets": [
@@ -7544,10 +7720,12 @@
             ]
           },
           {
+            "id": "g4",
             "title": "E. Quantified objects",
             "instructions": "A quantified object enters through the Theme head, which needs a type-e argument. Quantifier-raise the object DP, leaving a trace; build the event predicate by Predicate Modification, apply EC at the ⟨v,t⟩ node, then Predicate Abstraction lets the object quantifier bind.",
             "items": [
               {
+                "id": "g4p0",
                 "sentence": "Frodo loves every elf.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP loveE ] [.ThemeP [.Theme Theme ] [.DP [.D every ] [.NP elf ] ] ] ] ]",
                 "targets": [
@@ -7555,6 +7733,7 @@
                 ]
               },
               {
+                "id": "g4p1",
                 "sentence": "Aragorn helps some brave dwarf.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Aragorn ] ] [.VP [.VP helpE ] [.ThemeP [.Theme Theme ] [.DP [.D some ] [.NP [.AP brave ] [.NP dwarf ] ] ] ] ] ]",
                 "targets": [
@@ -7562,6 +7741,7 @@
                 ]
               },
               {
+                "id": "g4p2",
                 "sentence": "Frodo helps no brave orc.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP helpE ] [.ThemeP [.Theme Theme ] [.DP [.D no ] [.NP [.AP brave ] [.NP orc ] ] ] ] ] ]",
                 "targets": [
@@ -7571,10 +7751,12 @@
             ]
           },
           {
+            "id": "g5",
             "title": "F. Two quantifiers",
             "instructions": "With quantifiers in both positions, raise both DPs. The order of raising fixes the scope, and EC stays lowest, so the event closes under both quantifiers. Derive each target reading.",
             "items": [
               {
+                "id": "g5p0",
                 "sentence": "Every hobbit loves some elf.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP [.D every ] [.NP hobbit ] ] ] [.VP [.VP loveE ] [.ThemeP [.Theme Theme ] [.DP [.D some ] [.NP elf ] ] ] ] ]",
                 "targets": [
@@ -7583,6 +7765,7 @@
                 ]
               },
               {
+                "id": "g5p1",
                 "sentence": "Some dwarf helps every hobbit.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP [.D some ] [.NP dwarf ] ] ] [.VP [.VP helpE ] [.ThemeP [.Theme Theme ] [.DP [.D every ] [.NP hobbit ] ] ] ] ]",
                 "targets": [
@@ -7591,6 +7774,7 @@
                 ]
               },
               {
+                "id": "g5p2",
                 "sentence": "Every brave hobbit loves some elf.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP [.D every ] [.NP [.AP brave ] [.NP hobbit ] ] ] ] [.VP [.VP loveE ] [.ThemeP [.Theme Theme ] [.DP [.D some ] [.NP elf ] ] ] ] ]",
                 "targets": [
@@ -7601,10 +7785,12 @@
             ]
           },
           {
+            "id": "g6",
             "title": "G. Locative modifiers and complex arguments",
             "instructions": "A locative PP is one more event predicate ⟨v,t⟩: \"in Mordor\" is λe.in(e,o), conjoined by Predicate Modification. A possessive object of type e enters through the Theme head. EC closes the event last.",
             "items": [
               {
+                "id": "g6p0",
                 "sentence": "Frodo runs in Mordor.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP runE ] [.PP [.P in ] [.DP Mordor ] ] ] ]",
                 "targets": [
@@ -7612,6 +7798,7 @@
                 ]
               },
               {
+                "id": "g6p1",
                 "sentence": "Aragorn loves Sam's horse.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Aragorn ] ] [.VP [.VP loveE ] [.ThemeP [.Theme Theme ] [.DP [.DP Sam ] [.D1 [.D 's ] [.NP horse ] ] ] ] ] ]",
                 "targets": [
@@ -7619,6 +7806,7 @@
                 ]
               },
               {
+                "id": "g6p2",
                 "sentence": "Frodo loves Sam in Mordor.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP [.VP loveE ] [.ThemeP [.Theme Theme ] [.DP Sam ] ] ] [.PP [.P in ] [.DP Mordor ] ] ] ]",
                 "targets": [
@@ -7943,10 +8131,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. Intransitives and Quantifier Closure",
             "instructions": "On Champollion's approach a verb is a generalised quantifier over events: barks ↝ λk.∃e[bark(e) ∧ k(e)], type ⟨⟨v,t⟩,t⟩. The variable k is a continuation, standing for the rest of the derivation. The Agent head threads its participant into k by Function Application, with no Predicate Modification. The root comes out at type ⟨⟨v,t⟩,t⟩; close it with the Quantifier Closure type-shift, which feeds it the trivial continuation λe.⊤, the set of all events, and returns a truth value.",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "Frodo runs.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP runs ] ]",
                 "targets": [
@@ -7954,6 +8144,7 @@
                 ]
               },
               {
+                "id": "g0p1",
                 "sentence": "Gandalf sings.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Gandalf ] ] [.VP sings ] ]",
                 "targets": [
@@ -7961,6 +8152,7 @@
                 ]
               },
               {
+                "id": "g0p2",
                 "sentence": "Sam sleeps.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Sam ] ] [.VP sleeps ] ]",
                 "targets": [
@@ -7970,10 +8162,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. Transitive verbs",
             "instructions": "The object enters through the Theme head, which threads it into the same continuation k by Function Application. Verb, ThemeP and AgentP are all combined by FA, and none of them changes the ⟨⟨v,t⟩,t⟩ type of the verbal projection. Quantifier Closure at the root binds the event.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "Frodo loves Sam.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP loves ] [.ThemeP [.Theme Theme ] [.DP Sam ] ] ] ]",
                 "targets": [
@@ -7981,6 +8175,7 @@
                 ]
               },
               {
+                "id": "g1p1",
                 "sentence": "Aragorn helps Boromir.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Aragorn ] ] [.VP [.VP helps ] [.ThemeP [.Theme Theme ] [.DP Boromir ] ] ] ]",
                 "targets": [
@@ -7988,6 +8183,7 @@
                 ]
               },
               {
+                "id": "g1p2",
                 "sentence": "Gimli fears Sauron.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Gimli ] ] [.VP [.VP fears ] [.ThemeP [.Theme Theme ] [.DP Sauron ] ] ] ]",
                 "targets": [
@@ -7997,10 +8193,12 @@
             ]
           },
           {
+            "id": "g2",
             "title": "C. Adverbs and locatives as continuised modifiers",
             "instructions": "An adjunct has the same type as the Agent and Theme heads: slowly ↝ λVλk.V(λe[slow(e) ∧ k(e)]), type ⟨⟨⟨v,t⟩,t⟩,⟨⟨v,t⟩,t⟩⟩. It combines with the VP by Function Application and adds one more conjunct under the event quantifier. A locative PP works the same way: in Mordor ↝ λVλk.V(λe[in(e,o) ∧ k(e)]).",
             "items": [
               {
+                "id": "g2p0",
                 "sentence": "Frodo runs slowly.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.AdvP slowly ] [.VP runs ] ] ]",
                 "targets": [
@@ -8008,6 +8206,7 @@
                 ]
               },
               {
+                "id": "g2p1",
                 "sentence": "Gandalf sings loudly.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Gandalf ] ] [.VP [.AdvP loudly ] [.VP sings ] ] ]",
                 "targets": [
@@ -8015,6 +8214,7 @@
                 ]
               },
               {
+                "id": "g2p2",
                 "sentence": "Frodo runs in Mordor.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP runs ] [.PP [.P in ] [.DP Mordor ] ] ] ]",
                 "targets": [
@@ -8024,10 +8224,12 @@
             ]
           },
           {
+            "id": "g3",
             "title": "D. Quantifiers in situ via RaiseO on the θ-head",
             "instructions": "The event quantifier sits inside the verb, so a quantificational DP already takes syntactic scope over it and Quantifier Raising is unnecessary. Raise the θ-head instead: the RaiseO (θ-head) type-shift turns Agent or Theme from ⟨e,…⟩ into ⟨⟨⟨e,t⟩,t⟩,…⟩, so a generalised quantifier fills the participant slot directly. Apply the shift to the θ-head, combine with the quantifier DP by FA, finish the clause, then close with Quantifier Closure. The event quantifier stays trapped below the DP quantifier, which is the only available reading.",
             "items": [
               {
+                "id": "g3p0",
                 "sentence": "No dog barks.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP [.D no ] [.NP dog ] ] ] [.VP barks ] ]",
                 "targets": [
@@ -8035,6 +8237,7 @@
                 ]
               },
               {
+                "id": "g3p1",
                 "sentence": "Every hobbit sings.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP [.D every ] [.NP hobbit ] ] ] [.VP sings ] ]",
                 "targets": [
@@ -8042,6 +8245,7 @@
                 ]
               },
               {
+                "id": "g3p2",
                 "sentence": "Frodo loves every elf.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP loves ] [.ThemeP [.Theme Theme ] [.DP [.D every ] [.NP elf ] ] ] ] ]",
                 "targets": [
@@ -8051,10 +8255,12 @@
             ]
           },
           {
+            "id": "g4",
             "title": "E. Conjunction (§10.4)",
             "instructions": "VP-and on the continuation approach is andVP ↝ λW.λV.λk.[V(k) ∧ W(k)]: each conjunct is handed its own copy of the continuation, so each gets its own event quantifier. \"Frodo smoked and drank\" then describes two events, so the contradictory modifiers in the second item attach to different events and no contradiction arises (textbook Exercise 3).",
             "items": [
               {
+                "id": "g4p0",
                 "sentence": "Frodo smoked and drank.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP smoked ] [.CoordP [.Coord andVP ] [.VP drank ] ] ] ]",
                 "targets": [
@@ -8062,6 +8268,7 @@
                 ]
               },
               {
+                "id": "g4p1",
                 "sentence": "Frodo smoked slowly and drank quickly.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP [.AdvP slowly ] [.VP smoked ] ] [.CoordP [.Coord andVP ] [.VP [.AdvP quickly ] [.VP drank ] ] ] ] ]",
                 "targets": [
@@ -8071,10 +8278,12 @@
             ]
           },
           {
+            "id": "g5",
             "title": "F. Negation (§10.3)",
             "instructions": "Sentential negation is not ↝ λV.λk.¬V(k): it negates the whole event quantifier, so the existential stays trapped inside the negation and the result says there is no such event, the only attested reading. Aux did ↝ λV.λk.V(k) is the identity. The event-predicate approach of §10.5.1 yields only the much weaker \"there is an event that isn't a barking\".",
             "items": [
               {
+                "id": "g5p0",
                 "sentence": "Sam didn't sleep.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Sam ] ] [.VP [.Aux did ] [.VP [.Neg not ] [.VP sleeps ] ] ] ]",
                 "targets": [
@@ -8082,6 +8291,7 @@
                 ]
               },
               {
+                "id": "g5p1",
                 "sentence": "Frodo didn't love Sam.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.Aux did ] [.VP [.Neg not ] [.VP [.VP loves ] [.ThemeP [.Theme Theme ] [.DP Sam ] ] ] ] ] ]",
                 "targets": [
@@ -8089,6 +8299,7 @@
                 ]
               },
               {
+                "id": "g5p2",
                 "sentence": "Gandalf didn't sing loudly.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Gandalf ] ] [.VP [.Aux did ] [.VP [.Neg not ] [.VP [.AdvP loudly ] [.VP sings ] ] ] ] ]",
                 "targets": [
@@ -8281,10 +8492,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. VP conjunction with one shared event",
             "instructions": "On the event-predicate approach (§10.5.1) a VP is a set of events ⟨v,t⟩. Conjunction follows the Partee & Rooth schema at that type: andVP ↝ λQ.λP.λe.[P(e) ∧ Q(e)], type ⟨⟨v,t⟩,⟨⟨v,t⟩,⟨v,t⟩⟩⟩. The Coord head applies to the right conjunct by FA, then to the left conjunct by FA, giving one event predicate. The Agent head joins by Predicate Modification and Existential Closure binds the single event. The prediction is one event that is both a smoking and a drinking.",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "Frodo smoked and drank.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP smokeE ] [.CoordP [.Coord andVP ] [.VP drinkE ] ] ] ]",
                 "targets": [
@@ -8292,6 +8505,7 @@
                 ]
               },
               {
+                "id": "g0p1",
                 "sentence": "Gandalf sang and slept.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Gandalf ] ] [.VP [.VP singE ] [.CoordP [.Coord andVP ] [.VP sleepE ] ] ] ]",
                 "targets": [
@@ -8299,6 +8513,7 @@
                 ]
               },
               {
+                "id": "g0p2",
                 "sentence": "Sam ran and sang.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Sam ] ] [.VP [.VP runE ] [.CoordP [.Coord andVP ] [.VP singE ] ] ] ]",
                 "targets": [
@@ -8308,10 +8523,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. The single-event prediction",
             "instructions": "Add a manner adverb to each conjunct. The single-event entry forces both predicates onto the same event, so the derivation makes one event both slow and quick. This is the textbook's argument (Exercise 3) that VP-and cannot denote a single shared event; the continuation fragment of §10.5.2 hands each conjunct its own event quantifier.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "Frodo smoked slowly and drank quickly.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP [.AdvP slowly ] [.VP smokeE ] ] [.CoordP [.Coord andVP ] [.VP [.AdvP quickly ] [.VP drinkE ] ] ] ] ]",
                 "targets": [
@@ -8322,10 +8539,12 @@
             ]
           },
           {
+            "id": "g2",
             "title": "C. VP-internal negation",
             "instructions": "notVP ↝ λP.λe.¬P(e), type ⟨⟨v,t⟩,⟨v,t⟩⟩, maps the verb's event set to its complement. The Agent head then joins by Predicate Modification and Existential Closure binds the event. The result asserts only that some event by the subject is not a barking, true whenever Spot did anything besides barking. The textbook rejects this reading (tree 70).",
             "items": [
               {
+                "id": "g2p0",
                 "sentence": "Spot didn't bark.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Spot ] ] [.VP [.Neg notVP ] [.VP barkE ] ] ]",
                 "targets": [
@@ -8334,6 +8553,7 @@
                 "note": "Too weak: true whenever Spot does anything that is not a barking."
               },
               {
+                "id": "g2p1",
                 "sentence": "Frodo didn't sing.",
                 "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.Neg notVP ] [.VP singE ] ] ]",
                 "targets": [
@@ -8344,10 +8564,12 @@
             ]
           },
           {
+            "id": "g3",
             "title": "D. Negation above the event quantifier",
             "instructions": "The attested reading needs negation to scope above the existential event quantifier. Build the clause down to an event predicate ⟨v,t⟩, with the Agent joining by Predicate Modification; apply Existential Closure first to reach a truth value ∃e[…], and only then apply sentential negation not ↝ λp.¬p by Function Application. The result, ¬∃e[…], says there is no such event, which is what \"Spot didn't bark\" means.",
             "items": [
               {
+                "id": "g3p0",
                 "sentence": "Spot didn't bark.",
                 "tree": "[.S [.Neg not ] [.S [.AgentP [.Agent Agent ] [.DP Spot ] ] [.VP barkE ] ] ]",
                 "targets": [
@@ -8355,6 +8577,7 @@
                 ]
               },
               {
+                "id": "g3p1",
                 "sentence": "Frodo didn't love Sam.",
                 "tree": "[.S [.Neg not ] [.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP loveE ] [.ThemeP [.Theme Theme ] [.DP Sam ] ] ] ] ]",
                 "targets": [
@@ -8362,6 +8585,7 @@
                 ]
               },
               {
+                "id": "g3p2",
                 "sentence": "Gandalf didn't sing.",
                 "tree": "[.S [.Neg not ] [.S [.AgentP [.Agent Agent ] [.DP Gandalf ] ] [.VP singE ] ] ]",
                 "targets": [
@@ -8654,10 +8878,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. Past tense",
             "instructions": "PAST takes the AspP, a predicate of times ⟨i,t⟩, and returns another ⟨i,t⟩. Its lexical entry is λPλt.[t=t1 ∧ ∂(t1<now) ∧ P(t1)]. The pastness condition t1<now sits under the ∂ (\"presupposing that\") operator, so PAST presupposes that the reference time is past, as a gender feature on a pronoun does. Apply EC at the TenseP root to bind the open time t.",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "Frodo forged the sword.",
                 "tree": "[.TenseP [.Tense PAST ] [.AspP [.Asp PFV ] [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ]",
                 "targets": [
@@ -8665,6 +8891,7 @@
                 ]
               },
               {
+                "id": "g0p1",
                 "sentence": "Gandalf read the map.",
                 "tree": "[.TenseP [.Tense PAST ] [.AspP [.Asp PFV ] [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ]",
                 "targets": [
@@ -8674,10 +8901,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. Present tense",
             "instructions": "PRES anchors the reference time to the speech time now. With progressive aspect the event time properly includes now, so the event is in progress at the moment of speech. Close the open time with EC.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "Frodo is forging the sword.",
                 "tree": "[.TenseP [.Tense PRES ] [.AspP [.Asp PROG ] [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ]",
                 "targets": [
@@ -8685,6 +8914,7 @@
                 ]
               },
               {
+                "id": "g1p1",
                 "sentence": "Gandalf is reading the map.",
                 "tree": "[.TenseP [.Tense PRES ] [.AspP [.Asp PROG ] [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ]",
                 "targets": [
@@ -8694,10 +8924,12 @@
             ]
           },
           {
+            "id": "g2",
             "title": "C. Temporal modifiers",
             "instructions": "A modifier \"at dawn\" denotes a time (dawn, type i), and \"at\" = λt.t lets it compose. It saturates the TenseP's open time slot directly by Function Application, so the result is already type t and no Existential Closure is needed. The free variable t1 is identified with the named time.",
             "items": [
               {
+                "id": "g2p0",
                 "sentence": "At dawn, Frodo forged the sword.",
                 "tree": "[.TenseP [.TenseP [.Tense PAST ] [.AspP [.Asp PFV ] [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] [.PP [.P at ] [.DP dawn ] ] ]",
                 "targets": [
@@ -8705,6 +8937,7 @@
                 ]
               },
               {
+                "id": "g2p1",
                 "sentence": "At dusk, Gandalf read the map.",
                 "tree": "[.TenseP [.TenseP [.Tense PAST ] [.AspP [.Asp PFV ] [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] [.PP [.P at ] [.DP dusk ] ] ]",
                 "targets": [
@@ -8714,10 +8947,12 @@
             ]
           },
           {
+            "id": "g3",
             "title": "D. Past progressive (no completion inference)",
             "instructions": "Swap PFV for PROG under the past tense. PROG ⇝ λPλt.∃t'[t⊆t' ∧ P(t')] places the reference time t inside the event time t', so the event need not have finished by the reference time. With \"at dawn\" fixing t1 the result is type t, with no EC. In C the perfective put the event time inside the reference time, giving completion; here the reference time is inside the event time, so the sentence carries no completion inference. (Textbook Exercise 4.)",
             "items": [
               {
+                "id": "g3p0",
                 "sentence": "At dawn, Frodo was forging the sword.",
                 "tree": "[.TenseP [.TenseP [.Tense PAST ] [.AspP [.Asp PROG ] [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] [.PP [.P at ] [.DP dawn ] ] ]",
                 "targets": [
@@ -8725,6 +8960,7 @@
                 ]
               },
               {
+                "id": "g3p1",
                 "sentence": "At dusk, Gandalf was reading the map.",
                 "tree": "[.TenseP [.TenseP [.Tense PAST ] [.AspP [.Asp PROG ] [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] [.PP [.P at ] [.DP dusk ] ] ]",
                 "targets": [
@@ -8734,10 +8970,12 @@
             ]
           },
           {
+            "id": "g4",
             "title": "E. Simple present with perfective",
             "instructions": "The simple present of a dynamic verb combines PRES with PFV. PRES sets t=now and PFV requires an event time t' contained in now. The speech time now is treated as an instant, so the event must fit entirely within an instant, and the English simple present is therefore odd as play-by-play for an event happening now (\"#Frodo forges the sword\"), taking a habitual reading instead. Close the open time with EC. (Textbook Exercise 6.)",
             "items": [
               {
+                "id": "g4p0",
                 "sentence": "Frodo forges the sword. (simple present)",
                 "tree": "[.TenseP [.Tense PRES ] [.AspP [.Asp PFV ] [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ]",
                 "targets": [
@@ -9036,10 +9274,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. Past perfect",
             "instructions": "Stack Tense > Perfect > Asp > vP. PFV builds the event time, PERFECT shifts it before the reference time t1, and PAST fixes t1 before now. \"At dawn\" anchors t1, so the result is type t with no EC. Read it as: before dawn, the sword-forging was already complete.",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "At dawn, Frodo had forged the sword.",
                 "tree": "[.TenseP [.TenseP [.Tense PAST ] [.PerfP [.Perf PERFECT ] [.AspP [.Asp PFV ] [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ] [.PP [.P at ] [.DP dawn ] ] ]",
                 "targets": [
@@ -9049,10 +9289,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. Present perfect",
             "instructions": "Present perfect anchors the reference time to now: the event lies before the moment of speech and is viewed from now. Close the open time with EC.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "Frodo has forged the sword.",
                 "tree": "[.TenseP [.Tense PRES ] [.PerfP [.Perf PERFECT ] [.AspP [.Asp PFV ] [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ]",
                 "targets": [
@@ -9062,10 +9304,12 @@
             ]
           },
           {
+            "id": "g2",
             "title": "C. Perfect progressive",
             "instructions": "The perfect can stack over the progressive, as in \"has been reading\". PROG makes the event time properly include its reference time t′, PERFECT puts t′ before now, and PRES anchors to now. Close with EC.",
             "items": [
               {
+                "id": "g2p0",
                 "sentence": "Gandalf has been reading the map.",
                 "tree": "[.TenseP [.Tense PRES ] [.PerfP [.Perf PERFECT ] [.AspP [.Asp PROG ] [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] ]",
                 "targets": [
@@ -9301,10 +9545,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. WOLL: the future as an aspectual operator",
             "instructions": "Following Abusch (1997), the English future is not a tense. An underlying modal-like head WOLL ↝ λP⟨i,t⟩λt.∃t′[t<t′ ∧ P(t′)] sits in a Mod(al) projection between Tense and Asp, taking an event-time predicate and shifting the event after the reference time t. Compose vP → ModP (WOLL) → TenseP, then close the open reference time with EC. Aspect is set aside here (no Asp layer), matching the book's Figure 12.2.",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "Frodo will forge the sword. (ignoring aspect)",
                 "tree": "[.TenseP [.Tense PRESENT ] [.ModP [.Mod WOLL ] [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ]",
                 "targets": [
@@ -9312,6 +9558,7 @@
                 ]
               },
               {
+                "id": "g0p1",
                 "sentence": "Gandalf will read the map. (ignoring aspect)",
                 "tree": "[.TenseP [.Tense PRESENT ] [.ModP [.Mod WOLL ] [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ]",
                 "targets": [
@@ -9321,10 +9568,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. will = PRES + WOLL, with perfective aspect",
             "instructions": "\"Will\" is the present-tense form of WOLL. Stack Tense > Mod > Asp > vP, so the future composes with viewpoint aspect. PFV puts the event time inside the shifted time t′. This is the book's Exercise 7: I will mail the letter with perfective aspect.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "Frodo will forge the sword. (perfective)",
                 "tree": "[.TenseP [.Tense PRESENT ] [.ModP [.Mod WOLL ] [.AspP [.Asp PFV ] [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ]",
                 "targets": [
@@ -9334,10 +9583,12 @@
             ]
           },
           {
+            "id": "g2",
             "title": "C. would = PAST + WOLL",
             "instructions": "\"Would\" is the past-tense form of the same WOLL head, which is the evidence that the future is a modal combining with either present or past morphology. With PAST the reference time t1 is presupposed past (∂(t1<now)), and WOLL still shifts the event after it. \"At dawn\" fixes t1, so the result is type t with no EC. This is the book's Exercise 8: At 5pm, I would mail the letter.",
             "items": [
               {
+                "id": "g2p0",
                 "sentence": "At dawn, Frodo would forge the sword.",
                 "tree": "[.TenseP [.TenseP [.Tense PAST ] [.ModP [.Mod WOLL ] [.AspP [.Asp PFV ] [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ] [.PP [.P at ] [.DP dawn ] ] ]",
                 "targets": [
@@ -9345,6 +9596,7 @@
                 ]
               },
               {
+                "id": "g2p1",
                 "sentence": "At dusk, Gandalf would read the map.",
                 "tree": "[.TenseP [.TenseP [.Tense PAST ] [.ModP [.Mod WOLL ] [.AspP [.Asp PFV ] [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] ] [.PP [.P at ] [.DP dusk ] ] ]",
                 "targets": [
@@ -9664,10 +9916,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. Intransitive predicates",
             "instructions": "All predicates now carry the evaluation world w0 as a free parameter. An intransitive sentence \"Frodo rides\" yields ride(w0,f), true in the current world just if Frodo rides in it. Compose by the familiar Function Application.",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "Frodo rides.",
                 "tree": "[.S [.DP Frodo ] [.VP rides ] ]",
                 "targets": [
@@ -9675,6 +9929,7 @@
                 ]
               },
               {
+                "id": "g0p1",
                 "sentence": "Gandalf sings.",
                 "tree": "[.S [.DP Gandalf ] [.VP sings ] ]",
                 "targets": [
@@ -9682,6 +9937,7 @@
                 ]
               },
               {
+                "id": "g0p2",
                 "sentence": "Aragorn rests.",
                 "tree": "[.S [.DP Aragorn ] [.VP rests ] ]",
                 "targets": [
@@ -9691,10 +9947,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. Transitive predicates",
             "instructions": "A two-place verb takes the world w0 as first argument. The object is a definite description, \"the ring\" = ιz[ring(w0,z)], whose referent is computed relative to the evaluation world. Compose by FA.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "Frodo finds the ring.",
                 "tree": "[.S [.DP Frodo ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ]",
                 "targets": [
@@ -9702,6 +9960,7 @@
                 ]
               },
               {
+                "id": "g1p1",
                 "sentence": "Gandalf reads the map.",
                 "tree": "[.S [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ]",
                 "targets": [
@@ -9709,6 +9968,7 @@
                 ]
               },
               {
+                "id": "g1p2",
                 "sentence": "Sam sees the gate.",
                 "tree": "[.S [.DP Sam ] [.VP [.V sees ] [.DP [.D the ] [.NP gate ] ] ] ]",
                 "targets": [
@@ -9718,10 +9978,12 @@
             ]
           },
           {
+            "id": "g2",
             "title": "C. Quantified subjects",
             "instructions": "A quantified DP cannot fill the e-type subject slot directly. Raise it to S level (QR), leaving a type-e trace; apply Predicate Abstraction, then FA with the quantifier. The resulting truth conditions quantify universally or existentially over individuals in the evaluation world w0.",
             "items": [
               {
+                "id": "g2p0",
                 "sentence": "Every hobbit rides.",
                 "tree": "[.S [.DP [.D every ] [.NP hobbit ] ] [.VP rides ] ]",
                 "targets": [
@@ -9729,6 +9991,7 @@
                 ]
               },
               {
+                "id": "g2p1",
                 "sentence": "Some elf sings.",
                 "tree": "[.S [.DP [.D some ] [.NP elf ] ] [.VP sings ] ]",
                 "targets": [
@@ -9736,6 +9999,7 @@
                 ]
               },
               {
+                "id": "g2p2",
                 "sentence": "Gandalf finds some ring.",
                 "tree": "[.S [.DP Gandalf ] [.VP [.V finds ] [.DP [.D some ] [.NP ring ] ] ] ]",
                 "targets": [
@@ -10055,10 +10319,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. Necessarily (IFA)",
             "instructions": "necessarily ↝ λp⟨s,t⟩.∀w′[acc(w0)(w′) → p(w′)] has type ⟨⟨s,t⟩,t⟩. Its sister has type t, with w0 free. IFA wraps the sister as λw0.φ before applying necessarily; this is the intension of the embedded clause, a proposition from worlds to truth values.",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "Necessarily, Frodo rides.",
                 "tree": "[.IP [.Adv necessarily ] [.S [.DP Frodo ] [.VP rides ] ] ]",
                 "targets": [
@@ -10066,6 +10332,7 @@
                 ]
               },
               {
+                "id": "g0p1",
                 "sentence": "Necessarily, Gandalf sings.",
                 "tree": "[.IP [.Adv necessarily ] [.S [.DP Gandalf ] [.VP sings ] ] ]",
                 "targets": [
@@ -10073,6 +10340,7 @@
                 ]
               },
               {
+                "id": "g0p2",
                 "sentence": "Necessarily, Frodo finds the ring.",
                 "tree": "[.IP [.Adv necessarily ] [.S [.DP Frodo ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ] ]",
                 "targets": [
@@ -10082,10 +10350,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. Possibly (IFA)",
             "instructions": "possibly ↝ λp⟨s,t⟩.∃w′[acc(w0)(w′) ∧ p(w′)] is the existential dual of necessarily. Apply IFA in the same way: the two derivations are identical in structure, and only the truth conditions differ, with ∃ in place of ∀. possibly carries no commitment to the truth of its argument in the actual world.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "Possibly, Aragorn rests.",
                 "tree": "[.IP [.Adv possibly ] [.S [.DP Aragorn ] [.VP rests ] ] ]",
                 "targets": [
@@ -10093,6 +10363,7 @@
                 ]
               },
               {
+                "id": "g1p1",
                 "sentence": "Possibly, Gandalf finds the ring.",
                 "tree": "[.IP [.Adv possibly ] [.S [.DP Gandalf ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ] ]",
                 "targets": [
@@ -10102,10 +10373,12 @@
             ]
           },
           {
+            "id": "g2",
             "title": "C. Modal flavour",
             "instructions": "Different accessibility relations capture different modal flavours. Deontic accessibility (deon_acc) ranges over worlds compatible with the prevailing rules, metaphysical (meta_acc) over worlds metaphysically possible from here, and epistemic (epist_acc) over worlds compatible with what is known. The derivation is identical across flavours, and only the accessibility constant changes.",
             "items": [
               {
+                "id": "g2p0",
                 "sentence": "It is obligatory that Frodo guards the gate. (deontic)",
                 "tree": "[.IP [.Adv necessarily_deon ] [.S [.DP Frodo ] [.VP [.V guards ] [.DP [.D the ] [.NP gate ] ] ] ] ]",
                 "targets": [
@@ -10113,6 +10386,7 @@
                 ]
               },
               {
+                "id": "g2p1",
                 "sentence": "It is metaphysically possible that Sam sings. (metaphysical)",
                 "tree": "[.IP [.Adv possibly_meta ] [.S [.DP Sam ] [.VP sings ] ] ]",
                 "targets": [
@@ -10120,6 +10394,7 @@
                 ]
               },
               {
+                "id": "g2p2",
                 "sentence": "It is epistemically possible that the elf finds the ring.",
                 "tree": "[.IP [.Adv possibly_epist ] [.S [.DP [.D the ] [.NP elf ] ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ] ]",
                 "targets": [
@@ -10439,10 +10714,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. Extensional verbs (FA)",
             "instructions": "An extensional verb like finds takes a type-e individual as object. Compose by Function Application. The resulting truth conditions require the object to exist in the evaluation world w0: find(w0,f,ιz[ring(w0,z)]) is false if there is no ring in w0.",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "Frodo finds the ring.",
                 "tree": "[.S [.DP Frodo ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ]",
                 "targets": [
@@ -10450,6 +10727,7 @@
                 ]
               },
               {
+                "id": "g0p1",
                 "sentence": "Gandalf sees the dragon.",
                 "tree": "[.S [.DP Gandalf ] [.VP [.V sees ] [.DP [.D the ] [.NP dragon ] ] ] ]",
                 "targets": [
@@ -10459,10 +10737,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. Intensional verb (IFA)",
             "instructions": "seeks takes a property intension ⟨s,⟨e,t⟩⟩. The bare NP \"dragon\" has extension ⟨e,t⟩; IFA wraps it as λw0.λz.dragon(w0,z) before applying seeks. The result, seek(w0,f,λw.λz.dragon(w,z)), is true even if no dragon exists in w0 (Quine 1956).",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "Frodo seeks a dragon.",
                 "tree": "[.S [.DP Frodo ] [.VP [.V seeks ] [.NP dragon ] ] ]",
                 "targets": [
@@ -10470,6 +10750,7 @@
                 ]
               },
               {
+                "id": "g1p1",
                 "sentence": "Sam seeks a ring.",
                 "tree": "[.S [.DP Sam ] [.VP [.V seeks ] [.NP ring ] ] ]",
                 "targets": [
@@ -10479,10 +10760,12 @@
             ]
           },
           {
+            "id": "g2",
             "title": "C. Existential import: finds and seeks",
             "instructions": "Compare the two verbs directly. \"Frodo finds a dragon\" requires an actual dragon, so QR the DP to get existential quantification over w0-individuals. \"Frodo seeks a dragon\" (IFA) carries no such commitment. The truth conditions take different shapes: existential quantification ∃x against application to a property intension seek(w0,f,λw.…).",
             "items": [
               {
+                "id": "g2p0",
                 "sentence": "Frodo finds a dragon. (existential import — QR the object DP)",
                 "tree": "[.S [.DP Frodo ] [.VP [.V finds ] [.DP [.D a ] [.NP dragon ] ] ] ]",
                 "targets": [
@@ -10490,6 +10773,7 @@
                 ]
               },
               {
+                "id": "g2p1",
                 "sentence": "Frodo seeks a dragon. (no existential import — IFA)",
                 "tree": "[.S [.DP Frodo ] [.VP [.V seeks ] [.NP dragon ] ] ]",
                 "targets": [
@@ -10809,10 +11093,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. Believes (IFA)",
             "instructions": "believes ↝ λp⟨s,t⟩.λx.∀w′[dox(w0)(x,w′) → p(w′)], type ⟨⟨s,t⟩,⟨e,t⟩⟩. The embedded clause has type t, with w0 free; IFA wraps it as λw0.φ to form the ⟨s,t⟩ proposition argument, then FA with the subject. The truth conditions say the proposition holds across all of the subject's belief worlds.",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "Gandalf believes Frodo rides.",
                 "tree": "[.S [.DP Gandalf ] [.VP [.V believes ] [.CP [.S [.DP Frodo ] [.VP rides ] ] ] ] ]",
                 "targets": [
@@ -10820,6 +11106,7 @@
                 ]
               },
               {
+                "id": "g0p1",
                 "sentence": "Frodo believes Sam sings.",
                 "tree": "[.S [.DP Frodo ] [.VP [.V believes ] [.CP [.S [.DP Sam ] [.VP sings ] ] ] ] ]",
                 "targets": [
@@ -10827,6 +11114,7 @@
                 ]
               },
               {
+                "id": "g0p2",
                 "sentence": "Sam believes Gandalf reads the map.",
                 "tree": "[.S [.DP Sam ] [.VP [.V believes ] [.CP [.S [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] ]",
                 "targets": [
@@ -10836,10 +11124,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. Wants (IFA)",
             "instructions": "wants ↝ λp⟨s,t⟩.λx.∀w′[boul(w0)(x,w′) → p(w′)]. The derivation is identical to believes, with only the accessibility relation changing (boul for bouletic desire in place of dox for doxastic belief). The proposition holds in all worlds where the agent's desires are fulfilled.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "Frodo wants Sam to sing.",
                 "tree": "[.S [.DP Frodo ] [.VP [.V wants ] [.CP [.S [.DP Sam ] [.VP sings ] ] ] ] ]",
                 "targets": [
@@ -10847,6 +11137,7 @@
                 ]
               },
               {
+                "id": "g1p1",
                 "sentence": "Gandalf wants Frodo to find the ring.",
                 "tree": "[.S [.DP Gandalf ] [.VP [.V wants ] [.CP [.S [.DP Frodo ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ] ] ] ]",
                 "targets": [
@@ -10856,10 +11147,12 @@
             ]
           },
           {
+            "id": "g2",
             "title": "C. Stacked intensional operators",
             "instructions": "Modal adverbs and attitude verbs nest. \"Necessarily Gandalf believes φ\" applies IFA twice, once for necessarily and once for believes, with the embedded clause's world variable abstracted in turn. The final formula contains two distinct accessible-world quantifiers.",
             "items": [
               {
+                "id": "g2p0",
                 "sentence": "Necessarily, Gandalf believes Frodo rides.",
                 "tree": "[.IP [.Adv necessarily ] [.S [.DP Gandalf ] [.VP [.V believes ] [.CP [.S [.DP Frodo ] [.VP rides ] ] ] ] ] ]",
                 "targets": [
@@ -10867,6 +11160,7 @@
                 ]
               },
               {
+                "id": "g2p1",
                 "sentence": "Gandalf believes Sam necessarily sings.",
                 "tree": "[.S [.DP Gandalf ] [.VP [.V believes ] [.CP [.IP [.Adv necessarily ] [.S [.DP Sam ] [.VP sings ] ] ] ] ] ]",
                 "targets": [
@@ -11186,6 +11480,7 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. De dicto readings (IFA without QR)",
             "instructions": "For the de dicto reading, apply IFA directly to combine the attitude verb, or “necessarily”, with the embedded clause. Any quantifier inside the embedded clause is interpreted inside the worlds of the belief, the desire or the necessity. There is no commitment to the existence of the object in the actual world w0.",
             "items": [
@@ -11208,6 +11503,7 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. De re readings (QR above the attitude verb, then IFA)",
             "instructions": "For the de re reading, QR the object DP to sentence level, above the attitude verb, before applying IFA. The raised DP is interpreted in the evaluation world w0, and the trace inside the embedded clause is a rigid individual that the attitude is about. Existential quantification over w0-individuals appears in outermost position, outside the attitude.",
             "items": [
@@ -11222,6 +11518,7 @@
             ]
           },
           {
+            "id": "g2",
             "title": "C. Two readings of one sentence",
             "instructions": "Derive both readings of each sentence. On the de dicto reading the object exists in the attitude worlds, and on the de re reading it exists in the actual world w0. A sentence is ambiguous in this way when QR of a DP can land either inside or outside the scope of the intensional operator.",
             "items": [
@@ -11506,10 +11803,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. Tense with world-indexed predicates",
             "instructions": "With doubly-indexed predicates the tense and aspect machinery from ch. 12 applies unchanged, and the world variable w0 stays free throughout. Build the TenseP using a temporal modifier to saturate the time slot directly, so no EC is needed. The result is type t with w0 free: a claim about what happens at a particular time in the evaluation world.",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "At dawn, Frodo rode.",
                 "tree": "[.TenseP [.TenseP [.Tense PAST ] [.AspP [.Asp PFV ] [.vP [.DP Frodo ] [.VP rides ] ] ] ] [.PP [.P at ] [.DP dawn ] ] ]",
                 "targets": [
@@ -11517,6 +11816,7 @@
                 ]
               },
               {
+                "id": "g0p1",
                 "sentence": "At dusk, Gandalf read the map.",
                 "tree": "[.TenseP [.TenseP [.Tense PAST ] [.AspP [.Asp PFV ] [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] [.PP [.P at ] [.DP dusk ] ] ]",
                 "targets": [
@@ -11526,10 +11826,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. Necessity over a tensed clause",
             "instructions": "A TenseP with a temporal modifier has type t with w0 free. Applying IFA with necessarily wraps this as λw0.φ, and the temporal structure (dawn, t1, t′) stays intact inside the bound world. The truth conditions assert that the temporal claim holds across all accessible worlds, while the time constants (dawn, t1) are rigid: the same time in every world.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "Necessarily, at dawn, Frodo rode.",
                 "tree": "[.NecP [.Adv necessarily ] [.TenseP [.TenseP [.Tense PAST ] [.AspP [.Asp PFV ] [.vP [.DP Frodo ] [.VP rides ] ] ] ] [.PP [.P at ] [.DP dawn ] ] ] ]",
                 "targets": [
@@ -11537,6 +11839,7 @@
                 ]
               },
               {
+                "id": "g1p1",
                 "sentence": "Possibly, at dusk, Gandalf read the map.",
                 "tree": "[.PossP [.Adv possibly ] [.TenseP [.TenseP [.Tense PAST ] [.AspP [.Asp PFV ] [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] [.PP [.P at ] [.DP dusk ] ] ] ]",
                 "targets": [
@@ -11546,10 +11849,12 @@
             ]
           },
           {
+            "id": "g2",
             "title": "C. Attitudes over tensed clauses",
             "instructions": "Attitude verbs interact with tense. In \"Gandalf believes Frodo rode at dawn\" the embedded TenseP has type t after modifier saturation, with w0 free. IFA with believes wraps it as λw0.φ and applies to the accessibility relation: in all of Gandalf's belief worlds, the temporal claim holds. The time constants and the tense variable t1 are the same across belief worlds.",
             "items": [
               {
+                "id": "g2p0",
                 "sentence": "Gandalf believes Frodo rode at dawn.",
                 "tree": "[.S [.DP Gandalf ] [.VP [.V believes ] [.CP [.TenseP [.TenseP [.Tense PAST ] [.AspP [.Asp PFV ] [.vP [.DP Frodo ] [.VP rides ] ] ] ] [.PP [.P at ] [.DP dawn ] ] ] ] ] ]",
                 "targets": [
@@ -11557,6 +11862,7 @@
                 ]
               },
               {
+                "id": "g2p1",
                 "sentence": "Frodo hopes he rode at dawn.",
                 "tree": "[.S [.DP Frodo ] [.VP [.V hopes ] [.CP [.TenseP [.TenseP [.Tense PAST ] [.AspP [.Asp PFV ] [.vP [.DP Frodo ] [.VP rides ] ] ] ] [.PP [.P at ] [.DP dawn ] ] ] ] ] ]",
                 "targets": [
@@ -11701,10 +12007,12 @@
         },
         "exercises": [
           {
+            "id": "g0",
             "title": "A. have to: a contextual modal base (book eq. 55)",
             "instructions": "The modal verb \"have to\" is unambiguously deontic in flavour, while the rules in force vary with context (the rules of the country, the rules of the house). The book models this with a free variable R of type ⟨s,⟨s,t⟩⟩ whose value the context supplies, a relation between worlds: have_to_bare ↝ λp.∀w′[R(ẇ)(w′) → p(w′)]. R(ẇ)(w′) says w′ conforms to the contextually relevant rules in force at the evaluation world ẇ. The modal takes the intension of its clausal sister by IFA, as necessarily does.",
             "items": [
               {
+                "id": "g0p0",
                 "sentence": "Frodo has to ride. (context-supplied rules, no presupposition)",
                 "tree": "[.ModP [.Mod have_to_bare ] [.S [.DP Frodo ] [.VP rides ] ] ]",
                 "targets": [
@@ -11712,6 +12020,7 @@
                 ]
               },
               {
+                "id": "g0p1",
                 "sentence": "Gandalf has to guard the gate. (context-supplied rules)",
                 "tree": "[.ModP [.Mod have_to_bare ] [.S [.DP Gandalf ] [.VP [.V guards ] [.DP [.D the ] [.NP gate ] ] ] ] ]",
                 "targets": [
@@ -11721,10 +12030,12 @@
             ]
           },
           {
+            "id": "g1",
             "title": "B. Presupposing that R is deontic (the ∂ extension)",
             "instructions": "The bare entry in A places no constraints on R, so context could supply any relation. The book notes that a presupposition that R is of a deontic nature could be added in a system supporting the ∂ operator: have_to ↝ λp.[∂(deontic(R)) ∧ ∀w′[R(ẇ)(w′) → p(w′)]]. The ∂(deontic(R)) conjunct presupposes, without asserting, that the contextual relation is a genuinely deontic one. Compare the result with A, where the presuppositional ∂ conjunct is the only difference.",
             "items": [
               {
+                "id": "g1p0",
                 "sentence": "Frodo has to ride. (presupposing R is deontic)",
                 "tree": "[.ModP [.Mod have_to ] [.S [.DP Frodo ] [.VP rides ] ] ]",
                 "targets": [
@@ -11732,6 +12043,7 @@
                 ]
               },
               {
+                "id": "g1p1",
                 "sentence": "Gandalf has to guard the gate. (presupposing R is deontic)",
                 "tree": "[.ModP [.Mod have_to ] [.S [.DP Gandalf ] [.VP [.V guards ] [.DP [.D the ] [.NP gate ] ] ] ] ]",
                 "targets": [
@@ -11741,10 +12053,12 @@
             ]
           },
           {
+            "id": "g2",
             "title": "C. allowed to: the existential deontic dual",
             "instructions": "Deontic possibility (permission) is the existential dual of deontic necessity (obligation), over the same contextual modal base R: allowed_to ↝ λp.[∂(deontic(R)) ∧ ∃w′[R(ẇ)(w′) ∧ p(w′)]]. The presupposition is identical and the force flips from ∀…→ to ∃…∧. \"Have to\" and \"allowed to\" relate as duals exactly as necessarily and possibly do.",
             "items": [
               {
+                "id": "g2p0",
                 "sentence": "Frodo is allowed to ride.",
                 "tree": "[.ModP [.Mod allowed_to ] [.S [.DP Frodo ] [.VP rides ] ] ]",
                 "targets": [
@@ -11752,6 +12066,7 @@
                 ]
               },
               {
+                "id": "g2p1",
                 "sentence": "Sam is allowed to guard the gate.",
                 "tree": "[.ModP [.Mod allowed_to ] [.S [.DP Sam ] [.VP [.V guards ] [.DP [.D the ] [.NP gate ] ] ] ] ]",
                 "targets": [

@@ -17,6 +17,11 @@
         offers is read back as itself; targets are checked with the grader's
         own functions; a scope reading is named as the library names it.
      E. FILES — other files open or are refused with a reason.
+     F. KEYS — every exercise and derivation of the library has an id, and the
+        keys saved work is stored under are those of test/golden-ids.txt, each
+        with its sentence; something put in, taken out or moved, in a file or in
+        the editor, moves no other key. After a worksheet or an exercise is
+        ADDED, or a sentence reworded: node test/authoring.mjs --update
 
    No external dependencies.
    =========================================================================== */
@@ -344,6 +349,62 @@ ok(/not valid JSON/.test(A.openWorksheet('{"compose": 1,').error) && /set of wor
   ok(k.past[0].editKey === 'ka' && k.past[0] === h.past[0], 'a worksheet it replaced keeps its own');
   ok(A.keyed(h, 'a', 'z').now.editKey === null && A.keyed(h, 'a', 'z').past[0].editKey === 'z', 'a save that ends after its worksheet was replaced gives the key to that worksheet');
   ok(k.now.state.title === 'B2' && h.now.editKey === null, 'and nothing else changes');
+}
+
+/* ---- F. the keys saved work is stored under (S134) ------------------------- */
+const keysOf = (o) => F.parseJSON(o).groups.flatMap((g) => g.problems.map((p) => g.id + '/' + p.id));
+const itemsOf = (g) => g.derivations || g.items || g.trees;
+{
+  const GOLD = path.join(HERE, 'golden-ids.txt'), now = new Map();
+  for (const { key, text } of library) for (const g of F.parseJSON(JSON.parse(text)).groups) for (const p of g.problems) {
+    const k = key + '/' + g.id + '/' + p.id;
+    ok(!now.has(k), 'one key, one derivation: ' + k); now.set(k, p.gloss);
+  }
+  if (process.argv.includes('--update')) {
+    const was = fs.existsSync(GOLD) ? fs.readFileSync(GOLD, 'utf8').trim().split('\n').map((l) => l.split('\t')[0]) : [];
+    const lost = was.filter((k) => !now.has(k));
+    if (lost.length) console.warn('! no longer in the library, so the work saved there is not shown any more: ' + lost.join(', '));
+    fs.writeFileSync(GOLD, [...now].map(([k, s]) => k + '\t' + s).join('\n') + '\n');
+  }
+  const gold = new Map(fs.readFileSync(GOLD, 'utf8').trim().split('\n').map((l) => l.split('\t')));
+  for (const [k, s] of gold) ok(now.get(k) === s, k + ': the key still has its sentence', now.has(k) ? JSON.stringify(s) + ' is now ' + JSON.stringify(now.get(k)) + '. If the sentence was only reworded, run with --update; if this is another exercise, give it an id of its own' : 'gone: students have work saved there');
+  for (const k of now.keys()) ok(gold.has(k), k + ': a new exercise is entered in golden-ids.txt (run with --update)');
+}
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+for (const { key, text } of library) {
+  const j = JSON.parse(text), was = keysOf(j);
+  ok(j.exercises.every((g) => g.id && itemsOf(g).every((d) => d.id)), key + ': everything has an id');
+  // put a derivation first in every exercise and an exercise first of all, as an author does by hand
+  const more = JSON.parse(text);
+  for (const g of more.exercises) itemsOf(g).unshift({ id: 'new', tree: itemsOf(g)[0].tree });
+  more.exercises.unshift({ id: 'new', title: 'New', items: [{ id: 'new', tree: itemsOf(j.exercises[0])[0].tree }] });
+  ok(same(keysOf(more).filter((k) => !k.endsWith('/i-new')), was), key + ': what is put in moves no key');
+  // the same with the ids forgotten: what is new never takes a key that is in use
+  for (const g of more.exercises) { if (g.id === 'new') delete g.id; for (const d of itemsOf(g)) if (d.id === 'new') delete d.id; }
+  const all = keysOf(more);
+  ok(new Set(all).size === all.length && was.every((k) => all.includes(k)), key + ': and none is taken where the new ones have no id');
+
+  // a copy from before S134, with no ids, as hosted versions may hold: in the editor
+  const bare = JSON.parse(text); for (const g of bare.exercises) { delete g.id; for (const d of itemsOf(g)) delete d.id; }
+  const by = keysOf(bare), st = open(bare), g0 = st.groups[0];
+  ok(same(A.writeWorksheet(open(bare)), bare), key + ': a copy without ids is written back without them');
+  g0.trees.unshift(Object.assign(A.emptyTree(), { tree: g0.trees[0].tree }));
+  const put = keysOf(A.writeWorksheet(stored(st)));
+  ok(put.length === by.length + 1 && same(put.slice(1), by), key + ': a derivation put in first in the editor leaves the others their keys', put.slice(0, 4).join(' '));
+  if (g0.trees.length > 2) {
+    const cut = open(bare); cut.groups[0].trees.splice(0, 1);
+    ok(same(keysOf(A.writeWorksheet(cut)), by.slice(1)), key + ': one taken out leaves the others their keys');
+    const turned = open(bare); turned.groups[0].trees.reverse();
+    const n0 = turned.groups[0].trees.length;
+    ok(same(keysOf(A.writeWorksheet(turned)), by.slice(0, n0).reverse().concat(by.slice(n0))), key + ': turned round, each keeps its own');
+  }
+}
+{
+  const T = '[.S Frodo runs ]', set = (ex) => keysOf({ compose: 1, title: 'T', lexicon: [], exercises: ex });
+  ok(same(set([{ id: 'a', items: [{ id: 'ap3', tree: T }, { id: 'g0p1', tree: T }, { id: 'd', tree: T }, { tree: T }, { tree: T }] }]), ['a/ap3', 'a/i-g0p1', 'a/i-d', 'a/ap4', 'a/ap5']), 'an id in the form of a key by place counts in its own exercise only, and nothing else takes it');
+  ok(same(set([{ items: [{ tree: T }] }, { id: 'g0', items: [{ tree: T }] }]), ['g1/g1p0', 'g0/g0p0']), 'an exercise with no id does not take the key of one that has it');
+  const said = F.parseJSON({ compose: 1, title: 'T', lexicon: [], exercises: [{ id: 'a', items: [{ id: 'd', tree: T }, { id: 'd', tree: T }] }, { id: 'a', items: [{ id: 'd', tree: T }] }] }, undefined, { collect: true });
+  ok((said.diagnostics || []).filter((d) => /used twice/.test(d.message || d.msg || '')).length === 2, 'an id used twice is reported', JSON.stringify(said.diagnostics || Object.keys(said)));
 }
 
 if (fails.length) { console.error('✗ authoring suite: ' + fails.length + ' of ' + n + ' checks failed\n    - ' + fails.join('\n    - ')); process.exit(1); }

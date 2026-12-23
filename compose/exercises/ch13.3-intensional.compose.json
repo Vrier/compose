@@ -303,10 +303,12 @@
   },
   "exercises": [
     {
+      "id": "g0",
       "title": "A. Extensional verbs (FA)",
       "instructions": "An extensional verb like finds takes a type-e individual as object. Compose by Function Application. The resulting truth conditions require the object to exist in the evaluation world w0: find(w0,f,ιz[ring(w0,z)]) is false if there is no ring in w0.",
       "items": [
         {
+          "id": "g0p0",
           "sentence": "Frodo finds the ring.",
           "tree": "[.S [.DP Frodo ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ]",
           "targets": [
@@ -314,6 +316,7 @@
           ]
         },
         {
+          "id": "g0p1",
           "sentence": "Gandalf sees the dragon.",
           "tree": "[.S [.DP Gandalf ] [.VP [.V sees ] [.DP [.D the ] [.NP dragon ] ] ] ]",
           "targets": [
@@ -323,10 +326,12 @@
       ]
     },
     {
+      "id": "g1",
       "title": "B. Intensional verb (IFA)",
       "instructions": "seeks takes a property intension ⟨s,⟨e,t⟩⟩. The bare NP \"dragon\" has extension ⟨e,t⟩; IFA wraps it as λw0.λz.dragon(w0,z) before applying seeks. The result, seek(w0,f,λw.λz.dragon(w,z)), is true even if no dragon exists in w0 (Quine 1956).",
       "items": [
         {
+          "id": "g1p0",
           "sentence": "Frodo seeks a dragon.",
           "tree": "[.S [.DP Frodo ] [.VP [.V seeks ] [.NP dragon ] ] ]",
           "targets": [
@@ -334,6 +339,7 @@
           ]
         },
         {
+          "id": "g1p1",
           "sentence": "Sam seeks a ring.",
           "tree": "[.S [.DP Sam ] [.VP [.V seeks ] [.NP ring ] ] ]",
           "targets": [
@@ -343,10 +349,12 @@
       ]
     },
     {
+      "id": "g2",
       "title": "C. Existential import: finds and seeks",
       "instructions": "Compare the two verbs directly. \"Frodo finds a dragon\" requires an actual dragon, so QR the DP to get existential quantification over w0-individuals. \"Frodo seeks a dragon\" (IFA) carries no such commitment. The truth conditions take different shapes: existential quantification ∃x against application to a property intension seek(w0,f,λw.…).",
       "items": [
         {
+          "id": "g2p0",
           "sentence": "Frodo finds a dragon. (existential import — QR the object DP)",
           "tree": "[.S [.DP Frodo ] [.VP [.V finds ] [.DP [.D a ] [.NP dragon ] ] ] ]",
           "targets": [
@@ -354,6 +362,7 @@
           ]
         },
         {
+          "id": "g2p1",
           "sentence": "Frodo seeks a dragon. (no existential import — IFA)",
           "tree": "[.S [.DP Frodo ] [.VP [.V seeks ] [.NP dragon ] ] ]",
           "targets": [

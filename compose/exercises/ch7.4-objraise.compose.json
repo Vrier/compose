@@ -261,10 +261,12 @@
   },
   "exercises": [
     {
+      "id": "g0",
       "title": "A. Simple object quantifiers via QR",
       "instructions": "Raise the object DP to sentence level, leaving a trace of type e. Resolve the LP node with Predicate Abstraction, then apply the quantifier.",
       "items": [
         {
+          "id": "g0p0",
           "sentence": "Gandalf loves every hobbit.",
           "tree": "[.S [.DP Gandalf ] [.VP [.V loves ] [.DP [.D every ] [.NP hobbit ] ] ] ]",
           "targets": [
@@ -275,6 +277,7 @@
           }
         },
         {
+          "id": "g0p1",
           "sentence": "Elrond summons every good wise creature.",
           "tree": "[.S [.DP Elrond ] [.VP [.V summons ] [.DP [.D every ] [.NP [.AP good ] [.NP [.AP wise ] [.NP creature ] ] ] ] ] ]",
           "targets": [
@@ -285,6 +288,7 @@
           }
         },
         {
+          "id": "g0p2",
           "sentence": "Legolas doesn't trust some brave dwarf.",
           "tree": "[.S [.DP Legolas ] [.VP [.Neg doesnt ] [.VP [.V trusts ] [.DP [.D some ] [.NP [.AP brave ] [.NP dwarf ] ] ] ] ] ]",
           "targets": [
@@ -297,10 +301,12 @@
       ]
     },
     {
+      "id": "g1",
       "title": "B. Object quantifiers with subject quantifiers",
       "instructions": "Both subject and object are quantifiers. Derive each scope order.",
       "items": [
         {
+          "id": "g1p0",
           "sentence": "No elf trusts every human.",
           "tree": "[.S [.DP [.D no ] [.NP elf ] ] [.VP [.V trusts ] [.DP [.D every ] [.NP human ] ] ] ]",
           "targets": [
@@ -312,6 +318,7 @@
           }
         },
         {
+          "id": "g1p1",
           "sentence": "Some elf councils every good wise creature.",
           "tree": "[.S [.DP [.D some ] [.NP elf ] ] [.VP [.V councils ] [.DP [.D every ] [.NP [.AP good ] [.NP [.AP wise ] [.NP creature ] ] ] ] ] ]",
           "targets": [
@@ -323,6 +330,7 @@
           }
         },
         {
+          "id": "g1p2",
           "sentence": "Every hobbit who travels fears some evil creature.",
           "tree": "[.S [.DP [.D every ] [.NP [.NP hobbit ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP travels ] ] ] ] ] ] [.VP [.V fears ] [.DP [.D some ] [.NP [.AP evil ] [.NP creature ] ] ] ] ]",
           "targets": [

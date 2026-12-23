@@ -168,6 +168,7 @@
   },
   "exercises": [
     {
+      "id": "g0",
       "title": "A. Every noun phrase is a quantifier",
       "instructions": "A determiner with a noun is a quantifier ⟨⟨e,t⟩,t⟩ that takes the VP as its argument by FA. A name may combine directly (e with ⟨e,t⟩) or, in Montague's uniform style, lift to a quantifier first; the result is the same either way.",
       "items": [
@@ -198,10 +199,12 @@
       ]
     },
     {
+      "id": "g1",
       "title": "B. Transitive verbs take quantifier objects",
       "instructions": "A PTQ transitive verb is type ⟨⟨⟨e,t⟩,t⟩,⟨e,t⟩⟩ and combines with a quantifier object. A name object must lift first; a determiner object is already a quantifier and takes narrow scope in situ.",
       "items": [
         {
+          "id": "g1p0",
           "sentence": "John loves Mary.",
           "tree": "[.t [.T John ] [.IV [.TV loves ] [.T Mary ] ] ]",
           "targets": [
@@ -212,6 +215,7 @@
           }
         },
         {
+          "id": "g1p1",
           "sentence": "John loves every woman.",
           "tree": "[.t [.T John ] [.IV [.TV loves ] [.T [.Det every ] [.CN woman ] ] ] ]",
           "targets": [
@@ -222,6 +226,7 @@
           }
         },
         {
+          "id": "g1p2",
           "sentence": "John finds a unicorn.",
           "tree": "[.t [.T John ] [.IV [.TV finds ] [.T [.Det a ] [.CN unicorn ] ] ] ]",
           "targets": [
@@ -234,10 +239,12 @@
       ]
     },
     {
+      "id": "g2",
       "title": "C. The verb be: identity and predication",
       "instructions": "One entry, be = λT.λx.T(λy.x=y), takes a quantifier object. With a lifted name it gives identity; with an indefinite it reduces, by the one-point law, to a predication.",
       "items": [
         {
+          "id": "g2p0",
           "sentence": "Bill is Mary.",
           "tree": "[.t [.T Bill ] [.IV [.TV is ] [.T Mary ] ] ]",
           "targets": [
@@ -248,6 +255,7 @@
           }
         },
         {
+          "id": "g2p1",
           "sentence": "Bill is a man.",
           "tree": "[.t [.T Bill ] [.IV [.TV is ] [.T [.Det a ] [.CN man ] ] ] ]",
           "targets": [
@@ -260,10 +268,12 @@
       ]
     },
     {
+      "id": "g3",
       "title": "D. The (Russellian)",
       "instructions": "Montague's the carries existence and uniqueness: the man = λY.∃x[man(x) ∧ ∀y[man(y)→y=x] ∧ Y(x)].",
       "items": [
         {
+          "id": "g3p0",
           "sentence": "The man walks.",
           "tree": "[.t [.T [.Det the ] [.CN man ] ] [.IV walks ] ]",
           "targets": [
@@ -276,10 +286,12 @@
       ]
     },
     {
+      "id": "g4",
       "title": "E. Quantifying-in and scope",
       "instructions": "An in-situ object quantifier takes narrow scope. The inverse reading has its own logical form, in which the object quantifier sits above the clause and binds a trace: Montague's quantifying-in. Lift the trace to a term phrase so that the verb can take it.",
       "items": [
         {
+          "id": "g4p0",
           "sentence": "Every man loves a woman (surface scope).",
           "tree": "[.t [.T [.Det every ] [.CN man ] ] [.IV [.TV loves ] [.T [.Det a ] [.CN woman ] ] ] ]",
           "targets": [
@@ -290,6 +302,7 @@
           }
         },
         {
+          "id": "g4p1",
           "sentence": "Every man loves a woman (inverse scope).",
           "tree": "[.t [.T [.Det a ] [.CN woman ] ] [.LP 1 [.t [.T [.Det every ] [.CN man ] ] [.IV [.TV loves ] [.T t1 ] ] ] ] ]",
           "targets": [

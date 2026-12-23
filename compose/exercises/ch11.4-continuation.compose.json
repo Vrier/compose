@@ -308,10 +308,12 @@
   },
   "exercises": [
     {
+      "id": "g0",
       "title": "A. Intransitives and Quantifier Closure",
       "instructions": "On Champollion's approach a verb is a generalised quantifier over events: barks ↝ λk.∃e[bark(e) ∧ k(e)], type ⟨⟨v,t⟩,t⟩. The variable k is a continuation, standing for the rest of the derivation. The Agent head threads its participant into k by Function Application, with no Predicate Modification. The root comes out at type ⟨⟨v,t⟩,t⟩; close it with the Quantifier Closure type-shift, which feeds it the trivial continuation λe.⊤, the set of all events, and returns a truth value.",
       "items": [
         {
+          "id": "g0p0",
           "sentence": "Frodo runs.",
           "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP runs ] ]",
           "targets": [
@@ -319,6 +321,7 @@
           ]
         },
         {
+          "id": "g0p1",
           "sentence": "Gandalf sings.",
           "tree": "[.S [.AgentP [.Agent Agent ] [.DP Gandalf ] ] [.VP sings ] ]",
           "targets": [
@@ -326,6 +329,7 @@
           ]
         },
         {
+          "id": "g0p2",
           "sentence": "Sam sleeps.",
           "tree": "[.S [.AgentP [.Agent Agent ] [.DP Sam ] ] [.VP sleeps ] ]",
           "targets": [
@@ -335,10 +339,12 @@
       ]
     },
     {
+      "id": "g1",
       "title": "B. Transitive verbs",
       "instructions": "The object enters through the Theme head, which threads it into the same continuation k by Function Application. Verb, ThemeP and AgentP are all combined by FA, and none of them changes the ⟨⟨v,t⟩,t⟩ type of the verbal projection. Quantifier Closure at the root binds the event.",
       "items": [
         {
+          "id": "g1p0",
           "sentence": "Frodo loves Sam.",
           "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP loves ] [.ThemeP [.Theme Theme ] [.DP Sam ] ] ] ]",
           "targets": [
@@ -346,6 +352,7 @@
           ]
         },
         {
+          "id": "g1p1",
           "sentence": "Aragorn helps Boromir.",
           "tree": "[.S [.AgentP [.Agent Agent ] [.DP Aragorn ] ] [.VP [.VP helps ] [.ThemeP [.Theme Theme ] [.DP Boromir ] ] ] ]",
           "targets": [
@@ -353,6 +360,7 @@
           ]
         },
         {
+          "id": "g1p2",
           "sentence": "Gimli fears Sauron.",
           "tree": "[.S [.AgentP [.Agent Agent ] [.DP Gimli ] ] [.VP [.VP fears ] [.ThemeP [.Theme Theme ] [.DP Sauron ] ] ] ]",
           "targets": [
@@ -362,10 +370,12 @@
       ]
     },
     {
+      "id": "g2",
       "title": "C. Adverbs and locatives as continuised modifiers",
       "instructions": "An adjunct has the same type as the Agent and Theme heads: slowly ↝ λVλk.V(λe[slow(e) ∧ k(e)]), type ⟨⟨⟨v,t⟩,t⟩,⟨⟨v,t⟩,t⟩⟩. It combines with the VP by Function Application and adds one more conjunct under the event quantifier. A locative PP works the same way: in Mordor ↝ λVλk.V(λe[in(e,o) ∧ k(e)]).",
       "items": [
         {
+          "id": "g2p0",
           "sentence": "Frodo runs slowly.",
           "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.AdvP slowly ] [.VP runs ] ] ]",
           "targets": [
@@ -373,6 +383,7 @@
           ]
         },
         {
+          "id": "g2p1",
           "sentence": "Gandalf sings loudly.",
           "tree": "[.S [.AgentP [.Agent Agent ] [.DP Gandalf ] ] [.VP [.AdvP loudly ] [.VP sings ] ] ]",
           "targets": [
@@ -380,6 +391,7 @@
           ]
         },
         {
+          "id": "g2p2",
           "sentence": "Frodo runs in Mordor.",
           "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP runs ] [.PP [.P in ] [.DP Mordor ] ] ] ]",
           "targets": [
@@ -389,10 +401,12 @@
       ]
     },
     {
+      "id": "g3",
       "title": "D. Quantifiers in situ via RaiseO on the θ-head",
       "instructions": "The event quantifier sits inside the verb, so a quantificational DP already takes syntactic scope over it and Quantifier Raising is unnecessary. Raise the θ-head instead: the RaiseO (θ-head) type-shift turns Agent or Theme from ⟨e,…⟩ into ⟨⟨⟨e,t⟩,t⟩,…⟩, so a generalised quantifier fills the participant slot directly. Apply the shift to the θ-head, combine with the quantifier DP by FA, finish the clause, then close with Quantifier Closure. The event quantifier stays trapped below the DP quantifier, which is the only available reading.",
       "items": [
         {
+          "id": "g3p0",
           "sentence": "No dog barks.",
           "tree": "[.S [.AgentP [.Agent Agent ] [.DP [.D no ] [.NP dog ] ] ] [.VP barks ] ]",
           "targets": [
@@ -400,6 +414,7 @@
           ]
         },
         {
+          "id": "g3p1",
           "sentence": "Every hobbit sings.",
           "tree": "[.S [.AgentP [.Agent Agent ] [.DP [.D every ] [.NP hobbit ] ] ] [.VP sings ] ]",
           "targets": [
@@ -407,6 +422,7 @@
           ]
         },
         {
+          "id": "g3p2",
           "sentence": "Frodo loves every elf.",
           "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP loves ] [.ThemeP [.Theme Theme ] [.DP [.D every ] [.NP elf ] ] ] ] ]",
           "targets": [
@@ -416,10 +432,12 @@
       ]
     },
     {
+      "id": "g4",
       "title": "E. Conjunction (§10.4)",
       "instructions": "VP-and on the continuation approach is andVP ↝ λW.λV.λk.[V(k) ∧ W(k)]: each conjunct is handed its own copy of the continuation, so each gets its own event quantifier. \"Frodo smoked and drank\" then describes two events, so the contradictory modifiers in the second item attach to different events and no contradiction arises (textbook Exercise 3).",
       "items": [
         {
+          "id": "g4p0",
           "sentence": "Frodo smoked and drank.",
           "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP smoked ] [.CoordP [.Coord andVP ] [.VP drank ] ] ] ]",
           "targets": [
@@ -427,6 +445,7 @@
           ]
         },
         {
+          "id": "g4p1",
           "sentence": "Frodo smoked slowly and drank quickly.",
           "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP [.AdvP slowly ] [.VP smoked ] ] [.CoordP [.Coord andVP ] [.VP [.AdvP quickly ] [.VP drank ] ] ] ] ]",
           "targets": [
@@ -436,10 +455,12 @@
       ]
     },
     {
+      "id": "g5",
       "title": "F. Negation (§10.3)",
       "instructions": "Sentential negation is not ↝ λV.λk.¬V(k): it negates the whole event quantifier, so the existential stays trapped inside the negation and the result says there is no such event, the only attested reading. Aux did ↝ λV.λk.V(k) is the identity. The event-predicate approach of §10.5.1 yields only the much weaker \"there is an event that isn't a barking\".",
       "items": [
         {
+          "id": "g5p0",
           "sentence": "Sam didn't sleep.",
           "tree": "[.S [.AgentP [.Agent Agent ] [.DP Sam ] ] [.VP [.Aux did ] [.VP [.Neg not ] [.VP sleeps ] ] ] ]",
           "targets": [
@@ -447,6 +468,7 @@
           ]
         },
         {
+          "id": "g5p1",
           "sentence": "Frodo didn't love Sam.",
           "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.Aux did ] [.VP [.Neg not ] [.VP [.VP loves ] [.ThemeP [.Theme Theme ] [.DP Sam ] ] ] ] ] ]",
           "targets": [
@@ -454,6 +476,7 @@
           ]
         },
         {
+          "id": "g5p2",
           "sentence": "Gandalf didn't sing loudly.",
           "tree": "[.S [.AgentP [.Agent Agent ] [.DP Gandalf ] ] [.VP [.Aux did ] [.VP [.Neg not ] [.VP [.AdvP loudly ] [.VP sings ] ] ] ] ]",
           "targets": [

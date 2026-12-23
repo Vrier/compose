@@ -337,10 +337,12 @@
   },
   "exercises": [
     {
+      "id": "g0",
       "title": "A. DP coordination (two quantified DPs)",
       "instructions": "andDP ↝ λT.λU.λX.[T(λz.X(z)) ∧ U(λz.X(z))] takes two generalised quantifiers of type ⟨⟨e,t⟩,t⟩ and returns one. Place it in a ConjP with the right DP; FA with the left DP gives the coordinated quantifier, which distributes the VP over both DP denotations.",
       "items": [
         {
+          "id": "g0p0",
           "sentence": "Every hobbit and some elf ride.",
           "tree": "[.S [.DP [.DP [.D every ] [.NP hobbit ] ] [.ConjP [.Conj andDP ] [.DP [.D some ] [.NP elf ] ] ] ] [.VP rides ] ]",
           "targets": [
@@ -348,6 +350,7 @@
           ]
         },
         {
+          "id": "g0p1",
           "sentence": "Some dwarf or every elf sings.",
           "tree": "[.S [.DP [.DP [.D some ] [.NP dwarf ] ] [.ConjP [.Conj orDP ] [.DP [.D every ] [.NP elf ] ] ] ] [.VP sings ] ]",
           "targets": [
@@ -357,10 +360,12 @@
       ]
     },
     {
+      "id": "g1",
       "title": "B. Mixed coordination: name and quantifier",
       "instructions": "A proper name of type e cannot coordinate directly with a generalised quantifier. Apply the Montague Lift type-shift at the name's DP node, taking Frodo from type e to λP.P(f) of type ⟨⟨e,t⟩,t⟩. andDP then combines the two quantifiers in a ConjP, and the result applies to the VP. Apply Lift yourself; the set has no pre-lifted entry.",
       "items": [
         {
+          "id": "g1p0",
           "sentence": "Frodo and every hobbit ride.",
           "tree": "[.S [.DP [.DP Frodo ] [.ConjP [.Conj andDP ] [.DP [.D every ] [.NP hobbit ] ] ] ] [.VP rides ] ]",
           "targets": [
@@ -368,6 +373,7 @@
           ]
         },
         {
+          "id": "g1p1",
           "sentence": "Sam and some elf guard the ring.",
           "tree": "[.S [.DP [.DP Sam ] [.ConjP [.Conj andDP ] [.DP [.D some ] [.NP elf ] ] ] ] [.VP [.V guards ] [.DP [.D the ] [.NP ring ] ] ] ]",
           "targets": [
@@ -375,6 +381,7 @@
           ]
         },
         {
+          "id": "g1p2",
           "sentence": "Gandalf or every dwarf sings.",
           "tree": "[.S [.DP [.DP Gandalf ] [.ConjP [.Conj orDP ] [.DP [.D every ] [.NP dwarf ] ] ] ] [.VP sings ] ]",
           "targets": [

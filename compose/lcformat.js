@@ -1541,8 +1541,15 @@
     // --- exercises (every exercise is a tree; no kind needed) ---
     // Stable ids (W13c): an optional "id" on each exercise (group) and each
     // derivation (item) is preferred over the positional fallback, so progress
-    // keys survive reordering. Item ids get an 'i-' prefix so they can never
-    // collide with the positional g{i}p{j} namespace.
+    // keys survive reordering. An item's id gets an 'i-' prefix, which keeps it
+    // apart from the keys by place, g{i}p{j}. S134: an id that has the form of a
+    // key by place in its own exercise ("g0p2" in "g0") is that key. So an item
+    // that had no id can be given the key it always had, and saved work stays.
+    // An item or exercise with no id never takes a key that is written out.
+    const idIn = (x) => x && typeof x.id === 'string' && STABLE_ID_RE.test(x.id) ? x.id : null;
+    const byPlace = (stem, i, taken) => { let n = i; while (taken.has(stem + n)) n++; taken.add(stem + n); return stem + n; };
+    const itemKey = (gid, iid) => iid.startsWith(gid + 'p') && /^\d+$/.test(iid.slice(gid.length + 1)) ? iid : 'i-' + iid;
+    const groupKeys = new Set((obj.exercises || []).map(idIn).filter(Boolean)), seenGroups = new Set();
     (obj.exercises || []).forEach((g, gi) => {
       const gpath = 'exercises[' + gi + ']';
       if (g.directions !== undefined && g.instructions === undefined) diag('warn', gpath + '.directions', 'deprecated field alias — use "instructions"');
@@ -1551,9 +1558,12 @@
         if (typeof g.id === 'string' && STABLE_ID_RE.test(g.id)) gid = g.id;
         else diag('warn', gpath + '.id', 'invalid id (allowed: 1–32 chars of A–Z a–z 0–9 _ -) — positional fallback used');
       } else diag('warn', gpath, 'missing stable id — inserting or reordering exercises will scramble saved student progress');
-      const group = { id: gid || ('g' + gi), kind: 'tree', title: g.title || '', directions: g.instructions || g.directions || '', problems: [] };
+      if (gid && seenGroups.has(gid)) diag('warn', gpath + '.id', 'the id "' + gid + '" is used twice — saved progress of the two exercises would be mixed up');
+      if (gid) seenGroups.add(gid);
+      const group = { id: gid || byPlace('g', gi, groupKeys), kind: 'tree', title: g.title || '', directions: g.instructions || g.directions || '', problems: [] };
       const rawItems = g.derivations || g.items || g.trees || [];
       if (!g.derivations && !g.items && g.trees) diag('warn', gpath + '.trees', 'deprecated field alias — use "derivations"');
+      const itemKeys = new Set(rawItems.map(idIn).filter(Boolean).map((x) => itemKey(group.id, x))), seenItems = new Set();
       rawItems.forEach((item, pi) => {
         const ipath = gpath + '.derivations[' + pi + ']';
         if (item.target !== undefined && item.targets === undefined) diag('warn', ipath + '.target', 'deprecated field alias — use "targets" (array)');
@@ -1562,6 +1572,8 @@
           if (typeof item.id === 'string' && STABLE_ID_RE.test(item.id)) iid = item.id;
           else diag('warn', ipath + '.id', 'invalid id (allowed: 1–32 chars of A–Z a–z 0–9 _ -) — positional fallback used');
         } else diag('warn', ipath, 'missing stable id — inserting or reordering derivations will scramble saved student progress');
+        if (iid && seenItems.has(iid)) diag('warn', ipath + '.id', 'the id "' + iid + '" is used twice in this exercise — saved progress of the two derivations would be mixed up');
+        if (iid) seenItems.add(iid);
         if (item.targetsShown !== undefined && item.targetsShown !== 'names' && item.targetsShown !== 'count') diag('warn', ipath + '.targetsShown', 'must be "names" or "count"; read as "names"');
         if (item.targetsRoutes !== undefined && item.targetsRoutes !== 'any' && item.targetsRoutes !== 'both') diag('warn', ipath + '.targetsRoutes', 'must be "any" or "both"; read as "any"');
         const tgts = Array.isArray(item.targets) ? item.targets.filter(Boolean) : (item.target ? [item.target] : []);
@@ -1579,7 +1591,7 @@
             if (!r.term) diag('error', ipath + '.targets[' + ti + ']', 'target does not parse — the grader could not check answers against it: ' + (r.err || ''));
           });
         }
-        group.problems.push({ id: iid ? 'i-' + iid : group.id + 'p' + pi, kind: 'tree', tree: String(item.tree || '').trim(),
+        group.problems.push({ id: iid ? itemKey(group.id, iid) : byPlace(group.id + 'p', pi, itemKeys), kind: 'tree', tree: String(item.tree || '').trim(),
           gloss: item.sentence || item.instructions || item.gloss || '',
           expected: item.expected || '', note: item.note || '',
           section: (item.reading && item.reading.section) || item.section || '',

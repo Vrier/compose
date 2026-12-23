@@ -129,10 +129,12 @@
   },
   "exercises": [
     {
+      "id": "g0",
       "title": "A. Presuppositional neither",
       "instructions": "\"Neither\" is a synonym of \"no\" carrying one extra presupposition, that its restrictor has exactly two satisfiers. The ∂ operator, type ⟨t,t⟩, marks the presupposed part: neither ↝ λXλY.[∂(card2(X)) ∧ ¬∃x[X(x) ∧ Y(x)]], where card2(X) renders the book's |X|=2. The subject DP is a generalised quantifier and applies to the VP predicate by Function Application.",
       "items": [
         {
+          "id": "g0p0",
           "sentence": "Neither tower is white.",
           "tree": "[.S [.DP [.D neither ] [.NP tower ] ] [.VP [.V is ] [.AP white ] ] ]",
           "targets": [
@@ -143,6 +145,7 @@
           }
         },
         {
+          "id": "g0p1",
           "sentence": "Neither tree is dark.",
           "tree": "[.S [.DP [.D neither ] [.NP tree ] ] [.VP [.V is ] [.AP dark ] ] ]",
           "targets": [
@@ -155,10 +158,12 @@
       ]
     },
     {
+      "id": "g1",
       "title": "B. Presuppositional every",
       "instructions": "The quantifier \"every\" takes an existence presupposition with ∂: every ↝ λXλY.[∂(∃x.X(x)) ∧ ∀x[X(x) → Y(x)]]. This predicts that \"Every dubstep album by Frege is famous\" is neither true nor false when Frege made no dubstep albums.",
       "items": [
         {
+          "id": "g1p0",
           "sentence": "Every ring is golden.",
           "tree": "[.S [.DP [.D every ] [.NP ring ] ] [.VP [.V is ] [.AP golden ] ] ]",
           "targets": [
@@ -169,6 +174,7 @@
           }
         },
         {
+          "id": "g1p1",
           "sentence": "Every wizard is wise.",
           "tree": "[.S [.DP [.D every ] [.NP wizard ] ] [.VP [.V is ] [.AP wise ] ] ]",
           "targets": [
@@ -181,10 +187,12 @@
       ]
     },
     {
+      "id": "g2",
       "title": "C. Projection through negation",
       "instructions": "Presuppositions project out of entailment-cancelling environments. With not ↝ λQλP.¬Q(P) the negation scopes over the whole quantifier, and the ∂ conjunct ends up under ¬. In three-valued logic the negation of an undefined formula is undefined, so the existence presupposition survives.",
       "items": [
         {
+          "id": "g2p0",
           "sentence": "Not every ring is golden.",
           "tree": "[.S [.DP [.Neg not ] [.DP [.D every ] [.NP ring ] ] ] [.VP [.V is ] [.AP golden ] ] ]",
           "targets": [
@@ -197,10 +205,12 @@
       ]
     },
     {
+      "id": "g3",
       "title": "D. Some asserts existence",
       "instructions": "The determiner \"some\" makes no use of ∂: some ↝ λXλY.∃x[X(x) ∧ Y(x)]. Compare the result here, which carries no ∂ conjunct, with group B. This is the difference between presupposing that there are rings and asserting it.",
       "items": [
         {
+          "id": "g3p0",
           "sentence": "Some ring is golden.",
           "tree": "[.S [.DP [.D some ] [.NP ring ] ] [.VP [.V is ] [.AP golden ] ] ]",
           "targets": [

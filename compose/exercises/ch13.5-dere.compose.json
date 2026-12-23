@@ -303,6 +303,7 @@
   },
   "exercises": [
     {
+      "id": "g0",
       "title": "A. De dicto readings (IFA without QR)",
       "instructions": "For the de dicto reading, apply IFA directly to combine the attitude verb, or “necessarily”, with the embedded clause. Any quantifier inside the embedded clause is interpreted inside the worlds of the belief, the desire or the necessity. There is no commitment to the existence of the object in the actual world w0.",
       "items": [
@@ -325,6 +326,7 @@
       ]
     },
     {
+      "id": "g1",
       "title": "B. De re readings (QR above the attitude verb, then IFA)",
       "instructions": "For the de re reading, QR the object DP to sentence level, above the attitude verb, before applying IFA. The raised DP is interpreted in the evaluation world w0, and the trace inside the embedded clause is a rigid individual that the attitude is about. Existential quantification over w0-individuals appears in outermost position, outside the attitude.",
       "items": [
@@ -339,6 +341,7 @@
       ]
     },
     {
+      "id": "g2",
       "title": "C. Two readings of one sentence",
       "instructions": "Derive both readings of each sentence. On the de dicto reading the object exists in the attitude worlds, and on the de re reading it exists in the actual world w0. A sentence is ambiguous in this way when QR of a DP can land either inside or outside the scope of the intensional operator.",
       "items": [

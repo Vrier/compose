@@ -235,10 +235,12 @@
   },
   "exercises": [
     {
+      "id": "g0",
       "title": "A. Intransitive verbs",
       "instructions": "The subject saturates the individual argument, leaving an event predicate ⟨v,t⟩. Apply EC at the root to bind the event existentially and reach type t.",
       "items": [
         {
+          "id": "g0p0",
           "sentence": "Frodo runs.",
           "tree": "[.S [.DP Frodo ] [.VP runs ] ]",
           "targets": [
@@ -246,6 +248,7 @@
           ]
         },
         {
+          "id": "g0p1",
           "sentence": "Gandalf sings.",
           "tree": "[.S [.DP Gandalf ] [.VP sings ] ]",
           "targets": [
@@ -253,6 +256,7 @@
           ]
         },
         {
+          "id": "g0p2",
           "sentence": "Sam sleeps.",
           "tree": "[.S [.DP Sam ] [.VP sleeps ] ]",
           "targets": [
@@ -262,10 +266,12 @@
       ]
     },
     {
+      "id": "g1",
       "title": "B. Transitive verbs",
       "instructions": "A Davidsonian transitive verb is ⟨e,⟨e,⟨v,t⟩⟩⟩. After both participants apply, EC binds the event.",
       "items": [
         {
+          "id": "g1p0",
           "sentence": "Frodo loves Sam.",
           "tree": "[.S [.DP Frodo ] [.VP [.V loves ] [.DP Sam ] ] ]",
           "targets": [
@@ -273,6 +279,7 @@
           ]
         },
         {
+          "id": "g1p1",
           "sentence": "Aragorn helps Boromir.",
           "tree": "[.S [.DP Aragorn ] [.VP [.V helps ] [.DP Boromir ] ] ]",
           "targets": [
@@ -280,6 +287,7 @@
           ]
         },
         {
+          "id": "g1p2",
           "sentence": "Gimli fears Sauron.",
           "tree": "[.S [.DP Gimli ] [.VP [.V fears ] [.DP Sauron ] ] ]",
           "targets": [
@@ -289,10 +297,12 @@
       ]
     },
     {
+      "id": "g2",
       "title": "C. Quantified subjects",
       "instructions": "A quantified subject cannot fill the verb's ⟨e,…⟩ slot directly. Quantifier-raise the subject DP, leaving a type-e trace; the trace saturates the verb, then apply EC at the ⟨v,t⟩ node so the event closes below the quantifier. Predicate Abstraction over the trace gives an ⟨e,t⟩ predicate for the quantifier to bind, which yields the narrow-event reading on which each individual has its own event.",
       "items": [
         {
+          "id": "g2p0",
           "sentence": "Every hobbit runs.",
           "tree": "[.S [.DP [.D every ] [.NP hobbit ] ] [.VP runs ] ]",
           "targets": [
@@ -300,6 +310,7 @@
           ]
         },
         {
+          "id": "g2p1",
           "sentence": "Some elf fears Sauron.",
           "tree": "[.S [.DP [.D some ] [.NP elf ] ] [.VP [.V fears ] [.DP Sauron ] ] ]",
           "targets": [
@@ -307,6 +318,7 @@
           ]
         },
         {
+          "id": "g2p2",
           "sentence": "No dwarf helps Frodo.",
           "tree": "[.S [.DP [.D no ] [.NP dwarf ] ] [.VP [.V helps ] [.DP Frodo ] ] ]",
           "targets": [
@@ -316,10 +328,12 @@
       ]
     },
     {
+      "id": "g3",
       "title": "D. Quantified objects",
       "instructions": "A quantified object cannot fill the verb's object slot directly. Quantifier-raise the object DP, leaving a type-e trace; the subject and trace saturate the verb, apply EC at the ⟨v,t⟩ node, then Predicate Abstraction lets the object quantifier bind.",
       "items": [
         {
+          "id": "g3p0",
           "sentence": "Frodo loves every elf.",
           "tree": "[.S [.DP Frodo ] [.VP [.V loves ] [.DP [.D every ] [.NP elf ] ] ] ]",
           "targets": [
@@ -327,6 +341,7 @@
           ]
         },
         {
+          "id": "g3p1",
           "sentence": "Aragorn helps some dwarf.",
           "tree": "[.S [.DP Aragorn ] [.VP [.V helps ] [.DP [.D some ] [.NP dwarf ] ] ] ]",
           "targets": [
@@ -334,6 +349,7 @@
           ]
         },
         {
+          "id": "g3p2",
           "sentence": "Gandalf fears no orc.",
           "tree": "[.S [.DP Gandalf ] [.VP [.V fears ] [.DP [.D no ] [.NP orc ] ] ] ]",
           "targets": [
@@ -343,10 +359,12 @@
       ]
     },
     {
+      "id": "g4",
       "title": "E. Two quantifiers",
       "instructions": "With quantifiers in both positions, raise both DPs. The order of raising fixes the scope, and EC stays lowest, so the event always closes under both quantifiers. Derive each target reading.",
       "items": [
         {
+          "id": "g4p0",
           "sentence": "Every hobbit loves some elf.",
           "tree": "[.S [.DP [.D every ] [.NP hobbit ] ] [.VP [.V loves ] [.DP [.D some ] [.NP elf ] ] ] ]",
           "targets": [
@@ -355,6 +373,7 @@
           ]
         },
         {
+          "id": "g4p1",
           "sentence": "Some dwarf helps every hobbit.",
           "tree": "[.S [.DP [.D some ] [.NP dwarf ] ] [.VP [.V helps ] [.DP [.D every ] [.NP hobbit ] ] ] ]",
           "targets": [
@@ -363,6 +382,7 @@
           ]
         },
         {
+          "id": "g4p2",
           "sentence": "Every dwarf fears some orc.",
           "tree": "[.S [.DP [.D every ] [.NP dwarf ] ] [.VP [.V fears ] [.DP [.D some ] [.NP orc ] ] ] ]",
           "targets": [
@@ -373,10 +393,12 @@
       ]
     },
     {
+      "id": "g5",
       "title": "F. Complex arguments",
       "instructions": "A definite, possessive or relative-clause DP is type e and slots straight into the verb's individual argument: \"the orc\" is ιx[orc(x)] and \"Sam's horse\" is ιy[poss(s,y) ∧ horse(y)]. In the relative clause the trace's event closes by EC and Predicate Abstraction feeds the ι operator. The matrix event closes last.",
       "items": [
         {
+          "id": "g5p0",
           "sentence": "Aragorn fears the orc.",
           "tree": "[.S [.DP Aragorn ] [.VP [.V fears ] [.DP [.D the ] [.NP orc ] ] ] ]",
           "targets": [
@@ -384,6 +406,7 @@
           ]
         },
         {
+          "id": "g5p1",
           "sentence": "Frodo loves Sam's horse.",
           "tree": "[.S [.DP Frodo ] [.VP [.V loves ] [.DP [.DP Sam ] [.D1 [.D 's ] [.NP horse ] ] ] ] ]",
           "targets": [
@@ -391,6 +414,7 @@
           ]
         },
         {
+          "id": "g5p2",
           "sentence": "Gandalf helps the hobbit who sleeps.",
           "tree": "[.S [.DP Gandalf ] [.VP [.V helps ] [.DP [.D the ] [.NP [.NP hobbit ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP sleeps ] ] ] ] ] ] ] ]",
           "targets": [
