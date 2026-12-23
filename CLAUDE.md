@@ -679,6 +679,15 @@ set-up) proves in Lean that each derivation in its fragment means what COMPOSE
 computes and what its targets state; `tools/linglib/known-failures.txt` lists
 the failures already understood.
 
+## The number of a session
+
+Several sessions run at once, so a session takes its number before it starts (S144):
+`node scripts/next-session.mjs <topic>` gives one more than the highest number in
+PLAN.md §8 on `origin/main` and in the names of the branches on GitHub (`s<n>-…`),
+and prints the push that takes it. Push that branch at once, before any work, and
+name the commits and the PLAN.md entry after it. A session that finds its number
+taken at the merge takes the next one, and says so in its entry.
+
 ## Commits and attribution
 
 Commits are authored and committed as Thomas Stephen, with the name and
