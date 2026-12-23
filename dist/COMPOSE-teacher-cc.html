@@ -1883,6 +1883,7 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .si-hint { display: block; font-size: 11px; color: var(--faint-text); margin-top: 5px; line-height: 1.45; }
 .si-err { background: var(--bad-soft); color: var(--bad); border-radius: 9px; padding: 9px 12px; margin: 10px 0; font-size: 13px; line-height: 1.45; }
 .si-submit { width: 100%; min-height: 36px; margin-top: 4px; border-radius: 9px !important; font-size: 13.5px !important; }
+.si-wait { margin: 10px 0; padding: 9px 12px; border-radius: 9px; background: var(--accent-soft); color: var(--ink); font-size: 13px; line-height: 1.45; }
 .si-class { margin-bottom: 14px; padding: 9px 11px; border-radius: 9px; background: var(--accent-soft); color: var(--ink); font-size: 13px; line-height: 1.45; }
 .ul-login { margin-top: 8px; justify-content: center; }
 .si-note { margin-top: 12px; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
@@ -19490,6 +19491,7 @@ function composeValidateBundleStruct(obj, byteSize) {
   });
   return errs;
 }
+const SIGNIN_WAITS = [4, 8, 12, 16, 20];
 function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
   const [mode, setMode] = useState(initialMode === "register" ? "register" : "login");
   const [email, setEmail] = useState("");
@@ -19498,13 +19500,22 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
   const [showCode, setShowCode] = useState(false);
   const [err, setErr] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [waiting, setWaiting] = useState(false);
+  const here = useRef(true);
+  const made = useRef("");
+  useEffect(() => {
+    here.current = true;
+    return () => {
+      here.current = false;
+    };
+  }, []);
   const wantInvite = mode === "register" && showCode && !!code.trim();
   async function submit(ev) {
     ev.preventDefault();
     setErr(null);
     setBusy(true);
     try {
-      if (mode === "register") {
+      if (mode === "register" && made.current !== email) {
         if (pw.length < 10) throw new Error("Password must be at least 10 characters.");
         const r = await fetch(wantInvite ? "/api/compose/register" : "/api/compose/register-student", {
           method: "POST",
@@ -19512,17 +19523,29 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
           body: JSON.stringify(wantInvite ? { email, password: pw, inviteCode: code.trim() } : { email, password: pw })
         });
         const j = await r.json().catch(() => ({}));
+        if (r.status === 429) throw new Error("Many accounts are being made from this network at once. Wait a minute and try again.");
         if (!r.ok) throw new Error(j.error || j.message || "Registration failed.");
+        made.current = email;
       }
-      const r2 = await fetch("/api/collections/users/auth-with-password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ identity: email, password: pw })
-      });
-      const j2 = await r2.json().catch(() => ({}));
-      if (!r2.ok || !j2.token || !j2.record) throw new Error(j2 && j2.message || "Could not sign in \u2014 check the email and password.");
+      let r2, j2;
+      for (let n = 0; ; n++) {
+        r2 = await fetch("/api/collections/users/auth-with-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ identity: email, password: pw })
+        });
+        j2 = await r2.json().catch(() => ({}));
+        if (r2.status !== 429 || n >= SIGNIN_WAITS.length) break;
+        setWaiting(true);
+        await new Promise((go) => setTimeout(go, SIGNIN_WAITS[n] * 1e3));
+        if (!here.current) return;
+      }
+      setWaiting(false);
+      if (r2.status === 429) throw new Error("The server is still turning sign-ins away. Wait a minute and try again.");
+      if (!r2.ok || !j2.token || !j2.record) throw new Error(j2 && j2.message || "Could not sign in. Check the email and password.");
       onAuthed({ token: j2.token, record: j2.record });
     } catch (e) {
+      setWaiting(false);
       setErr(e.message || String(e));
     }
     setBusy(false);
@@ -19553,7 +19576,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
   } }, "Log in"), /* @__PURE__ */ React.createElement("button", { type: "button", role: "tab", "aria-selected": mode === "register", className: "si-tab" + (mode === "register" ? " on" : ""), onClick: () => {
     setMode("register");
     setErr(null);
-  } }, "Register")), classCode && /* @__PURE__ */ React.createElement("div", { className: "si-class", role: "status" }, "Your class code ", /* @__PURE__ */ React.createElement("b", { className: "mono" }, classCode), " is kept. The class opens once ", mode === "register" ? "your account is made" : "you are logged in", "."), /* @__PURE__ */ React.createElement("form", { onSubmit: submit }, /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Email", /* @__PURE__ */ React.createElement("input", { className: "si-input", type: "email", autoComplete: "username", value: email, onChange: (e) => setEmail(e.target.value), placeholder: "you@university.edu", required: true, autoFocus: true })), /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Password", mode === "register" ? /* @__PURE__ */ React.createElement("span", { className: "si-hint-inline" }, " \u2014 at least 10 characters") : null, /* @__PURE__ */ React.createElement("input", { className: "si-input", type: "password", autoComplete: mode === "register" ? "new-password" : "current-password", value: pw, onChange: (e) => setPw(e.target.value), placeholder: "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022", required: true, minLength: mode === "register" ? 10 : void 0 })), mode === "register" && !showCode && !classCode && /* @__PURE__ */ React.createElement("button", { type: "button", className: "si-code-link", onClick: () => setShowCode(true) }, "I have an invite code"), mode === "register" && showCode && /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Instructor invite code ", /* @__PURE__ */ React.createElement("span", { className: "si-hint-inline" }, "\u2014 optional"), /* @__PURE__ */ React.createElement("input", { className: "si-input si-code-input mono", value: code, onChange: (e) => setCode(e.target.value), placeholder: "leave blank for a practice account" }), /* @__PURE__ */ React.createElement("span", { className: "si-hint" }, "With a code you get authoring, hosting, sharing and the instructor tools. Without one you get an account that keeps your classes and progress.")), err && /* @__PURE__ */ React.createElement("div", { className: "si-err", role: "alert" }, err), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary si-submit", disabled: busy }, busy ? "\u2026" : mode === "login" ? "Log in" : wantInvite ? "Create instructor account" : "Create practice account")), mode === "register" && /* @__PURE__ */ React.createElement("div", { className: "si-note" }, "The server sends no email at all \u2014 no verification, no reset \u2014 so remember your password; if you forget it, only the administrator can reset it.", " ", "The account keeps your email address, a hash of your password, which exercises you have solved and the classes you join, until you delete it. ", /* @__PURE__ */ React.createElement("a", { href: "/about/#accounts", target: "_blank", rel: "noopener" }, "What is stored"), ".", classCode ? null : /* @__PURE__ */ React.createElement(React.Fragment, null, " Invite codes come from ", /* @__PURE__ */ React.createElement("a", { href: "mailto:tmurrays@tcd.ie" }, "tmurrays@tcd.ie"), "."))), /* @__PURE__ */ React.createElement("div", { className: "si-tiers" }, /* @__PURE__ */ React.createElement("div", { className: "si-tiers-kicker" }, "What an account changes"), tierRows.map((t) => /* @__PURE__ */ React.createElement("div", { className: "si-tier", key: t.title }, /* @__PURE__ */ React.createElement("span", { className: "si-tier-mark " + t.cls, "aria-hidden": "true" }, t.mark), /* @__PURE__ */ React.createElement("div", { className: "si-tier-main" }, /* @__PURE__ */ React.createElement("div", { className: "si-tier-title" }, t.title), /* @__PURE__ */ React.createElement("div", { className: "si-tier-body" }, t.body)))))));
+  } }, "Register")), classCode && /* @__PURE__ */ React.createElement("div", { className: "si-class", role: "status" }, "Your class code ", /* @__PURE__ */ React.createElement("b", { className: "mono" }, classCode), " is kept. The class opens once ", mode === "register" ? "your account is made" : "you are logged in", "."), /* @__PURE__ */ React.createElement("form", { onSubmit: submit }, /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Email", /* @__PURE__ */ React.createElement("input", { className: "si-input", type: "email", autoComplete: "username", value: email, onChange: (e) => setEmail(e.target.value), placeholder: "you@university.edu", required: true, autoFocus: true })), /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Password", mode === "register" ? /* @__PURE__ */ React.createElement("span", { className: "si-hint-inline" }, " \u2014 at least 10 characters") : null, /* @__PURE__ */ React.createElement("input", { className: "si-input", type: "password", autoComplete: mode === "register" ? "new-password" : "current-password", value: pw, onChange: (e) => setPw(e.target.value), placeholder: "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022", required: true, minLength: mode === "register" ? 10 : void 0 })), mode === "register" && !showCode && !classCode && /* @__PURE__ */ React.createElement("button", { type: "button", className: "si-code-link", onClick: () => setShowCode(true) }, "I have an invite code"), mode === "register" && showCode && /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Instructor invite code ", /* @__PURE__ */ React.createElement("span", { className: "si-hint-inline" }, "\u2014 optional"), /* @__PURE__ */ React.createElement("input", { className: "si-input si-code-input mono", value: code, onChange: (e) => setCode(e.target.value), placeholder: "leave blank for a practice account" }), /* @__PURE__ */ React.createElement("span", { className: "si-hint" }, "With a code you get authoring, hosting, sharing and the instructor tools. Without one you get an account that keeps your classes and progress.")), err && /* @__PURE__ */ React.createElement("div", { className: "si-err", role: "alert" }, err), waiting && /* @__PURE__ */ React.createElement("div", { className: "si-wait", role: "status" }, "Many people are signing in from this network at once. This page is trying again and should get you in within a minute."), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary si-submit", disabled: busy }, waiting ? "Trying again\u2026" : busy ? "\u2026" : mode === "login" ? "Log in" : wantInvite ? "Create instructor account" : "Create practice account")), mode === "register" && /* @__PURE__ */ React.createElement("div", { className: "si-note" }, "The server sends no email at all \u2014 no verification, no reset \u2014 so remember your password; if you forget it, only the administrator can reset it.", " ", "The account keeps your email address, a hash of your password, which exercises you have solved and the classes you join, until you delete it. ", /* @__PURE__ */ React.createElement("a", { href: "/about/#accounts", target: "_blank", rel: "noopener" }, "What is stored"), ".", classCode ? null : /* @__PURE__ */ React.createElement(React.Fragment, null, " Invite codes come from ", /* @__PURE__ */ React.createElement("a", { href: "mailto:tmurrays@tcd.ie" }, "tmurrays@tcd.ie"), "."))), /* @__PURE__ */ React.createElement("div", { className: "si-tiers" }, /* @__PURE__ */ React.createElement("div", { className: "si-tiers-kicker" }, "What an account changes"), tierRows.map((t) => /* @__PURE__ */ React.createElement("div", { className: "si-tier", key: t.title }, /* @__PURE__ */ React.createElement("span", { className: "si-tier-mark " + t.cls, "aria-hidden": "true" }, t.mark), /* @__PURE__ */ React.createElement("div", { className: "si-tier-main" }, /* @__PURE__ */ React.createElement("div", { className: "si-tier-title" }, t.title), /* @__PURE__ */ React.createElement("div", { className: "si-tier-body" }, t.body)))))));
 }
 function VersionShareModal({ v, onClose, token, onCode }) {
   const canvasRef = useRef(null);

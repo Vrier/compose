@@ -808,6 +808,24 @@ const JOURNEYS = [
     const kept = await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('build-hosted-root:lc2-progress'))).sort().join(' '));
     must(kept === 'ch11.1-dav/g0/g0p0 ch11.1-dav/g0/g0p2', 'both are under the keys of old: ' + kept);
   }],
+  // S148: a class signs in together and the server turns some away for a
+  // moment. The form waits and tries again by itself.
+  ['a sign-in turned away, then let in', 'desk', async ({ p, base }) => {
+    let asked = 0;
+    await p.route('**/api/collections/users/auth-with-password', (r) => (++asked === 1 ? r.fulfill({ status: 429, json: { data: {}, message: 'Too Many Requests.', status: 429 } }) : r.continue()));
+    await p.goto(base + '/');
+    await click(p, '.sb-acct');
+    await click(p, '.sb-signin-btn:has-text("Create an account")');
+    await p.locator('.si-input[type=email]').fill(email('crowd'));
+    await p.locator('.si-input[type=password]').fill('longpassword1');
+    await click(p, '.si-submit');
+    await seen(p, '.si-wait[role=status]:has-text("trying again")');
+    must(!(await count(p, '.si-err')), 'being turned away is not shown as a mistake');
+    must((await p.locator('.si-submit').textContent()).trim() === 'Trying again…' && await p.locator('.si-submit').isDisabled(), 'the button says it is trying again');
+    await fits(p, 'the sign-in form while it waits');
+    await until(p, () => !!JSON.parse(localStorage.getItem('lc2-auth') || '{}').token);
+    must(asked === 2, 'one more try was enough: ' + asked);
+  }, { expects: /status of 429/ }],
   ['an account: a new password, then deleted', 'phone', async ({ p, base }) => {
     const me = email('leaver'), logIn = async (pw) => (await fetch(base + '/api/collections/users/auth-with-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identity: me, password: pw }) })).status;
     await p.goto(base + '/');

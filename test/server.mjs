@@ -12,12 +12,12 @@
    (template.html, vendor engine) are rebuilt automatically.
 
    Budget note: ONE server instance runs everything, and the S5 rate limiter
-   is live — keep register/auth calls in the budget. The suite makes FIVE
-   auth calls (TA, B, superuser, student login, student auth-refresh)
-   plus the two DACE judge logins (7 of 8);
-   migration 1751700006 (N5) raised *:auth to 8/min, so there is 1 spare —
-   the N5 my-classes/leave/redeem checks reuse existing tokens and cost no
-   auth calls. Register stays 5/min; the rate-limit probe runs LAST.
+   is live — keep register calls in the budget. Since S148 (migration
+   1751700016) the users collection has 40 password sign-ins a minute and
+   120 session checks, so the suite's own logins are well inside; the
+   administrator's sign-in is still under *:auth, 8 a minute, and the suite
+   makes one. Register stays 5/min; the rate-limit probes run LAST, each
+   from an address of its own.
    =========================================================================== */
 import { spawn, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -759,7 +759,7 @@ async function main() {
   contains('/feedback opens the form in the app', r.text, '/?feedback=1');
   r = await req('GET', '/api/settings', { token: TS });
   const limits = ((r.json && r.json.rateLimits && r.json.rateLimits.rules) || []).map((x) => x.label + ' ' + x.maxRequests + '/' + x.duration);
-  expect('the limits in force before are kept, and the new ones are added', ['*:auth 8/60', 'POST /api/compose/register 5/60', 'POST /api/compose/register-student 5/60', 'POST /api/compose/redeem 10/60', 'POST /api/dace/register 5/60', 'POST /api/compose/feedback 10/60', 'POST /api/whos/games 10/60', 'POST /api/compose/change-password 5/60', 'POST /api/compose/delete-account 5/60'].every((x) => limits.includes(x)) && limits.length === 9 && r.json.rateLimits.enabled, limits.join(', '));
+  expect('the limits in force before are kept, and the new ones are added', ['*:auth 8/60', 'POST /api/compose/register 5/60', 'POST /api/compose/register-student 5/60', 'POST /api/compose/redeem 10/60', 'POST /api/dace/register 5/60', 'POST /api/compose/feedback 10/60', 'POST /api/whos/games 10/60', 'POST /api/compose/change-password 5/60', 'POST /api/compose/delete-account 5/60', 'users:authWithPassword 40/60', 'users:authRefresh 120/60'].every((x) => limits.includes(x)) && limits.length === 11 && r.json.rateLimits.enabled, limits.join(', '));
   const sent = [];
   for (let i = 0; i < 12; i++) sent.push((await fb({ message: 'again ' + i })).status);
   expect('a flood of messages is stopped (429)', sent.includes(429), sent.join(' '));
@@ -983,6 +983,30 @@ async function main() {
     is('a commit that is not on main is refused', deploy(aside), 1, null, '');
     is('and so is one that does not exist', deploy('0'.repeat(40)), 1, null, '');
     fs.rmSync(dir, { recursive: true, force: true });
+  }
+
+  // S148 — sign-ins are counted for each visitor's address, as Caddy passes
+  // it on, and apart from the session check a signed-in page makes. Each
+  // check below is made from an address of its own.
+  {
+    const from = (ip, p, body, token) => fetch(B + p, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json', 'X-Forwarded-For': ip }, token ? { Authorization: token } : {}), body: JSON.stringify(body || {}) }).then((x) => x.status);
+    const many = async (n, ip, p, body, token) => { const out = []; for (let i = 0; i < n; i++) out.push(await from(ip, p, body, token)); return out; };
+    r = await req('GET', '/api/settings', { token: TS });
+    const lim = {}; for (const x of (r.json && r.json.rateLimits.rules) || []) lim[x.label] = x.maxRequests;
+    expect('sign-ins and session checks have budgets of their own', lim['users:authWithPassword'] === 40 && lim['users:authRefresh'] === 120 && lim['*:auth'] === 8, JSON.stringify(lim));
+    expect('the limits on making accounts are as they were', lim['POST /api/compose/register'] === 5 && lim['POST /api/compose/register-student'] === 5, JSON.stringify(lim));
+    expect('the visitor\'s address is read from Caddy\'s header, last entry', r.json && r.json.trustedProxy.headers.join() === 'X-Forwarded-For' && r.json.trustedProxy.useLeftmostIP === false, JSON.stringify(r.json && r.json.trustedProxy));
+    const wrong = { identity: 'nobody@suite.org', password: 'not-the-password' };
+    let got = await many(43, '10.48.0.1', '/api/collections/users/auth-with-password', wrong);
+    expect('40 sign-ins a minute from one address, then 429', got.slice(0, 40).every((c) => c === 400) && got.slice(40).every((c) => c === 429), got.join(' '));
+    got = await many(2, '10.48.0.2', '/api/collections/users/auth-with-password', wrong);
+    expect('another address is not held up by the first', got.every((c) => c === 400), got.join(' '));
+    got = await many(2, '203.0.113.9, 10.48.0.1', '/api/collections/users/auth-with-password', wrong);
+    expect('an address a visitor writes in front of the header does not count', got.every((c) => c === 429), got.join(' '));
+    got = await many(12, '10.48.0.1', '/api/collections/users/auth-refresh', null, 'not-a-token');
+    expect('session checks are not held up by the sign-ins', got.every((c) => c === 401), got.join(' '));
+    got = await many(10, '10.48.0.3', '/api/collections/_superusers/auth-with-password', wrong);
+    expect('the administrator\'s sign-in keeps the 8 a minute', got.slice(0, 8).every((c) => c === 400) && got.slice(8).every((c) => c === 429), got.join(' '));
   }
 
   // W6 — rate limiting LAST (burns the register budget on purpose)

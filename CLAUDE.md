@@ -436,6 +436,15 @@ had; an id in the file is never changed, reused or handed to another sentence.
   they differ. The request says which state of the version it was made from
   (`basedOn`, the record's `updated`), and `versions.pb.js` answers 409 when that has
   been replaced; a save that leaves it out goes through.
+- Sign-ins are counted for each visitor's address (S148, migration 1751700016). The
+  `users` collection has 40 password sign-ins a minute and 120 of the session checks
+  a signed-in page makes as it loads; every other sign-in, the administrator's among
+  them, is under `*:auth` at 8 a minute, since PocketBase takes the most particular
+  rule that fits. The address is the last entry of Caddy's `X-Forwarded-For`
+  (`trustedProxy` in the settings): without that setting every visitor counts as
+  one address and each limit is a limit on the whole site. The sign-in form waits and
+  tries again by itself when it is turned away (`SIGNIN_WAITS` in app.jsx, a minute in
+  all). Making accounts stays at 5 a minute from one address, as the owner decided.
 - `limits.pb.js` holds an account to twelve progress records and keeps each with its
   owner. `drafts` is closed (migration 1751700011): nothing used it.
 - The hosted pages serve their own fonts from `/fonts/` (`ownFonts` in

@@ -18,6 +18,7 @@
 
   /* ---- helpers ----------------------------------------------------------- */
   const errMsg = (e) => {
+    if (e && e.status === 429) return 'Many people are signing in from this network at once. Wait a minute and try again.';
     if (e && e.response && e.response.message) return e.response.message;
     return (e && e.message) || 'Unknown error';
   };
