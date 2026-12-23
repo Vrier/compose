@@ -75,7 +75,7 @@
     applyQR: F.applyQR,
     // Lambda Calculator files (S91)
     isLC: F.isLC, parseIn: F.parseIn, printIn: F.printIn, traceOf: F.traceOf, treeIndexOf: F.treeIndexOf,
-    isVacuous: F.isVacuous, indexTypes: F.indexTypes, indexVar: F.indexVar, plainLeaf: F.plainLeaf, candidateFC: F.candidateFC,
+    isVacuous: F.isVacuous, indexTypes: F.indexTypes, indexVar: F.indexVar, plainLeaf: F.plainLeaf, candidateFC: F.candidateFC, candidateEFA: F.candidateEFA,
     readType: F.readType, typeAlphaEqual: F.typeAlphaEqual, conversionStep: F.conversionStep,
     compositionReach: F.compositionReach,
     defaultAllowed(set) {

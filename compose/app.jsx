@@ -2785,7 +2785,7 @@ function App() {
     }
     return out;
     // eslint-disable-next-line
-  }, [set, custom, fileKey, JSON.stringify([allowed.fa, allowed.pm, allowed.nn, allowed.pa, allowed.ifa, allowed.fc, allowed.qr, allowed.shift])]);
+  }, [set, custom, fileKey, JSON.stringify([allowed.fa, allowed.pm, allowed.nn, allowed.pa, allowed.ifa, allowed.fc, allowed.efa, allowed.qr, allowed.shift])]);
   function toggleRule(key) { const a = { ...allowed }; a[key] = !a[key]; setAllowed(a); }
   function toggleShift(key) { const sh = { ...allowed.shift, [key]: !allowed.shift[key] }; setAllowed({ ...allowed, shift: sh }); }
   const shiftOnCount = window.LCData.SHIFTERS.filter((s) => allowed.shift && allowed.shift[s.key]).length;

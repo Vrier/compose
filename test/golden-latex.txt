@@ -844,8 +844,8 @@ ch13.4-attitudes | g0p1 | \forall w'.\mathit{dox}(w_{0}, f, w') \rightarrow \mat
 ch13.4-attitudes | g0p2 | \forall w'.\mathit{dox}(w_{0}, s, w') \rightarrow \mathit{read}(w', g, \iota x.\mathit{map}(w', x))
 ch13.4-attitudes | g1p0 | \forall w'.\mathit{boul}(w_{0}, f, w') \rightarrow \mathit{sing}(w', s)
 ch13.4-attitudes | g1p1 | \forall w'.\mathit{boul}(w_{0}, g, w') \rightarrow \mathit{find}(w', f, \iota x.\mathit{ring}(w', x))
-ch13.4-attitudes | g2p0 | \forall w'.\mathit{acc}(w_{0}, w') \rightarrow (\forall w.\mathit{dox}(w', g, w) \rightarrow \mathit{ride}(w, f))
-ch13.4-attitudes | g2p1 | \forall w'.\mathit{dox}(w_{0}, g, w') \rightarrow (\forall w.\mathit{acc}(w', w) \rightarrow \mathit{sing}(w, s))
+ch13.4-attitudes | g2p0 | \forall w'.\mathit{acc}(w_{0}, w') \rightarrow (\forall \mathit{w''}.\mathit{dox}(w', g, \mathit{w''}) \rightarrow \mathit{ride}(\mathit{w''}, f))
+ch13.4-attitudes | g2p1 | \forall w'.\mathit{dox}(w_{0}, g, w') \rightarrow (\forall \mathit{w''}.\mathit{acc}(w', \mathit{w''}) \rightarrow \mathit{sing}(\mathit{w''}, s))
 ch13.5-dere | i-every-hobbit | \forall w'.\mathit{dox}(w_{0}, s, w') \rightarrow (\forall x.\mathit{hobbit}(w', x) \rightarrow \mathit{find}(w', x, \iota x.\mathit{ring}(w', x)))
 ch13.5-dere | i-every-hobbit | F | % ============================================================
 ch13.5-dere | i-every-hobbit | F | % COMPOSE derivation export — compose.tstephen.com

@@ -126,6 +126,8 @@ function leafToken(word, set) {
   if (tm) return /^w/i.test(word) ? { pronoun: 'w', trace: tm.idx } : { trace: tm.idx };
   if (um) return { trace: um[1] };
   if (/^\d+$/.test(word)) return { index: word };
+  const ix = set && D.treeIndexOf ? D.treeIndexOf(set, { word, children: [] }) : null;   // S148: 2<s>
+  if (ix !== null) return { index: ix };
   return { word };
 }
 
@@ -1067,7 +1069,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   // its daughters are resolved; the exercise is then done, and the stage
   // turns red. The check covers every legal option below the node, so the X
   // marks the structure and never a choice another legal choice would avoid.
-  const allowSig = JSON.stringify([allow.fa, allow.pm, allow.nn, allow.pa, allow.ifa, allow.fc, allow.qr, allow.shift]);
+  const allowSig = JSON.stringify([allow.fa, allow.pm, allow.nn, allow.pa, allow.ifa, allow.fc, allow.efa, allow.qr, allow.shift]);
   const reachInfo = React.useMemo(() => {
     if (isIdiom || !D.compositionReach) return null;
     try { return D.compositionReach(root, set, allow); } catch (e) { return null; }
@@ -1942,6 +1944,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const all = pa ? [] : D.candidateRules(kids);
     // S91: Function Composition, on a Lambda Calculator worksheet that asks for it
     if (!pa && allow.fc && D.candidateFC) all.push(D.candidateFC(kids));
+    // S148: Extensionalizing Function Application, where the worksheet asks for it
+    if (!pa && allow.efa && D.candidateEFA) all.push(D.candidateEFA(kids));
     const rules = all.filter((r) => allow[r.key] !== false);
     if (pa && allow.pa !== false) {
       const child = getMeaning(pa.child);

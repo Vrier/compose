@@ -95,7 +95,7 @@
   }
 
   /* ---- rules -------------------------------------------------------------- */
-  const COMP_KEYS = { fa: 'functionApplication', pm: 'predicateModification', nn: 'nonBranchingNodes', pa: 'predicateAbstraction', ifa: 'intensionalFunctionApplication' };
+  const COMP_KEYS = { fa: 'functionApplication', pm: 'predicateModification', nn: 'nonBranchingNodes', pa: 'predicateAbstraction', ifa: 'intensionalFunctionApplication', efa: 'extensionalizingFunctionApplication' };
   const SL_COMP_KEYS = { merge: 'merge', predcon: 'predCon', idx: 'indexedDaughter', conj: 'conjunction', relpro: 'relPro', evex: 'evExist', nn: 'nonBranchingNodes' };
   const OP_KEYS = ['star', 'oplus', 'leq', 'partial', 'top', 'bot'];
   const allOps = () => Object.fromEntries(OP_KEYS.map((k) => [k, true]));
@@ -276,7 +276,7 @@
       vars: rowsOf(set.typeEnv, set.constEnv), consts: consts.rows, std: consts.std, reading: { markdown: '' },
     });
     const cfg = set.config || {};
-    st.rules = { fa: cfg.fa !== false, pm: !!cfg.pm, nn: cfg.nn !== false, pa: !!cfg.pa, ifa: !!cfg.ifa, ops: null };
+    st.rules = { fa: cfg.fa !== false, pm: !!cfg.pm, nn: cfg.nn !== false, pa: !!cfg.pa, ifa: !!cfg.ifa, efa: !!cfg.efa, ops: null };
     st.shifts = Object.fromEntries(Sh.map((s) => [s.key, !!(cfg.shift && cfg.shift[s.key])]));
     st.behaviour = { qr: !!cfg.qr, autoNN: false };
     if (!st.vars.length) st.vars = defaultVars();
@@ -383,7 +383,6 @@
   const KEEP = 14, TREES = 60, RAISES = 3;
   const PRONOUN = /^(?:he|him|his|she|her|hers|it|its|they|them|their)(\d+)$/i;
   const isGQ = (t) => E.isFun(t) && t.to === 't' && E.isFun(t.from) && t.from.to === 't';
-  const isIndex = (n) => !!n.word && /^\d+$/.test(n.word);
   function addMeaning(list, m) {
     const ty = E.typeToStr(m.type), str = E.toStr(m.term);
     const i = list.findIndex((x) => x.ty === ty && (x.str === str || E.equivACη(x.term, m.term)));
@@ -410,16 +409,16 @@
     const idxTypes = F.indexTypes(set, root);
     return (function visit(n) {
       if (isLeaf(n)) { const m = n.word ? F.leafMeaning(set, n, idxTypes) : null; return m && m.term && m.type ? shifted([Object.assign({ shifts: [] }, { term: m.term, type: m.type, ty: E.typeToStr(m.type), str: E.toStr(m.term) })]) : []; }
-      const idx = n.children.find(isIndex), kids = n.children.filter((c) => !isIndex(c)), out = [];
+      const ixOf = (c) => F.treeIndexOf(set, c), binder = n.children.find((c) => ixOf(c) !== null), idx = binder && ixOf(binder), kids = n.children.filter((c) => ixOf(c) === null), out = [];
       if (Date.now() > state.until) { state.complete = false; return []; }
       if (idx && kids.length === 1) {
         if (allow.pa === false) return [];
-        for (const m of visit(kids[0])) addMeaning(out, { term: E.normalize(E.Lam(F.indexVar(set, idx.word, idxTypes[idx.word]), m.term)), type: { from: idxTypes[idx.word] || 'e', to: m.type }, shifts: m.shifts });
+        for (const m of visit(kids[0])) addMeaning(out, { term: E.normalize(E.Lam(F.indexVar(set, idx, idxTypes[idx]), m.term)), type: { from: idxTypes[idx] || 'e', to: m.type }, shifts: m.shifts });
         return shifted(out);
       }
       const lists = kids.map(visit);
       if (!lists.length || lists.length > 2 || lists.some((l) => !l.length)) return [];
-      const combine = (ms) => { for (const r of F.candidateRules(ms)) if (r.ok && allow[r.key] !== false) addMeaning(out, { term: r.result.term, type: r.result.type, shifts: ms.reduce((a, m) => a.concat(m.shifts), []) }); };
+      const combine = (ms) => { for (const r of F.candidateRules(ms).concat(allow.efa ? F.candidateEFA(ms) : [])) if (r.ok && (r.key === 'efa' ? allow.efa : allow[r.key] !== false)) addMeaning(out, { term: r.result.term, type: r.result.type, shifts: ms.reduce((a, m) => a.concat(m.shifts), []) }); };
       if (lists.length === 1) lists[0].forEach((m) => combine([m]));
       else for (const a of lists[0]) for (const b of lists[1]) if (a.shifts.length + b.shifts.length <= 4) combine([a, b]);
       return shifted(short(out));
@@ -500,7 +499,7 @@
     // a tree given with a phrase already raised: its order is not the sentence's
     const given = (function any(n) {
       const kids = n.children || [];
-      return kids.some((c) => sol[c.id] && isGQ(sol[c.id].type)) && kids.some((c) => (c.children || []).some(isIndex)) || kids.some(any);
+      return kids.some((c) => sol[c.id] && isGQ(sol[c.id].type)) && kids.some((c) => (c.children || []).some((x) => F.treeIndexOf(set, x) !== null)) || kids.some(any);
     })(root);
     const linear = !given && ranked.every((q, i) => q.i === i), inverse = !given && ranked.every((q, i) => q.i === ranked.length - 1 - i);
     return ranked.map((q) => q.word).join(' > ') + (linear ? ' (linear)' : inverse ? ' (inverse)' : '');
@@ -678,8 +677,8 @@
     return { unknown, noden, unread, other };
   }
 
-  const RULE_NAME = { fa: 'Function Application', pm: 'Predicate Modification', nn: 'Non-Branching Nodes', pa: 'Predicate Abstraction', ifa: 'Intensional Function Application' };
-  const BASIC = ['fa', 'pm', 'nn', 'pa', 'ifa'];
+  const RULE_NAME = { fa: 'Function Application', pm: 'Predicate Modification', nn: 'Non-Branching Nodes', pa: 'Predicate Abstraction', ifa: 'Intensional Function Application', efa: 'Extensionalizing Function Application' };
+  const BASIC = ['fa', 'pm', 'nn', 'pa', 'ifa', 'efa'];
 
   // Which switched-off rules the tree needs: turn on everything in `pool`,
   // then take away what is not needed. null when they do not help.

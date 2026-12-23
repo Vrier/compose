@@ -4955,6 +4955,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { COMPOSE_
   const VAR_ALTERNATES = { x: ['y','z','u','v','w'], y: ['z','u','v','w'], z: ['u','v','w'], e: ['d','s'], P: ['Q','R'], Q: ['R','S'] };
   function freshName(base, avoid) {
     let n = base.replace(/[0-9']+$/, '');
+    // S148: a world that has to be renamed takes another prime. The H&K notation
+    // prints the world of evaluation as w, so a bound w beside it would be read
+    // as that, and w1, w2 are the variables of the indices.
+    if (n === 'w') for (const p of ["'", "''", "'''", "''''", "'''''"]) if (!avoid.has(n + p)) return n + p;
     if (!avoid.has(n)) return n;
     // try harmless single-letter alternates first (y, z, … before x1)
     const alts = VAR_ALTERNATES[n] || [];
@@ -7067,6 +7071,32 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       ? 'Function Composition needs one sister of type ⟨β,γ⟩ and the other of type ⟨α,β⟩.'
       : 'Function Composition combines exactly two sisters; this node has ' + children.length + '.' });
   }
+  // S148: Extensionalizing Function Application (von Fintel & Heim, Intensional
+  // Semantics, §4.2.3), offered only on a worksheet that asks for it: a sister of
+  // type ⟨s,⟨σ,τ⟩⟩ is applied to the world of evaluation and then to the other,
+  // of type σ. It undoes an intension where IFA makes one.
+  function tryEFA(l, r) {
+    for (const [f, a, order] of [[l, r, 'lr'], [r, l, 'rl']]) {
+      const sub = {}; const ft = refreshVars(f.type, {});
+      if (isFun(ft) && ft.from === 's' && isFun(ft.to) && unify(ft.to.from, refreshVars(a.type, {}), sub)) {
+        const raw = E.App(E.App(f.term, E.Sym('w0')), a.term);
+        const ni = normInfo(raw);
+        const out = { term: ni.term, type: cleanType(walk(ft.to.to, sub)), raw, order };
+        if (!ni.complete) out.incomplete = true;
+        return out;
+      }
+    }
+    return null;
+  }
+  const EFA_RULE = { key: 'efa', name: 'Extensionalizing Function Application', abbr: 'EFA', desc: 'Apply a sister of type ⟨s,⟨σ,τ⟩⟩ to the world of evaluation w₀, and the result to the other sister, of type σ, giving type τ.' };
+  function candidateEFA(children) {
+    const twoTyped = children.length === 2 && children[0] && children[1] && children[0].type != null && children[1].type != null;
+    const x = twoTyped ? tryEFA(children[0], children[1]) : null;
+    if (x) return Object.assign({}, EFA_RULE, { ok: true, result: { term: x.term, type: x.type, raw: x.raw }, raw: x.raw });
+    return Object.assign({}, EFA_RULE, { ok: false, reason: twoTyped
+      ? 'EFA requires one sister of type ⟨s,⟨σ,τ⟩⟩ and the other of type σ. Sisters here are type ' + children.map((c) => E.typeToStr(c.type)).join(' and ') + '.'
+      : 'EFA combines exactly two sisters; this node has ' + children.length + '.' });
+  }
   // Auto-solver: only the rule(s) that actually fire. IFA is tried only when FA
   // does not apply (intensional repair).
   function applicable(children, opts) {
@@ -7096,6 +7126,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       if (ifa) out.push({ key: 'ifa', name: 'Intensional Function Application', abbr: 'IFA',
         desc: 'Apply an intension-seeking head ⟨⟨s,σ⟩,τ⟩ to the intension λẇ.β of its sister.',
         raw: ifa.raw, result: { term: ifa.term, type: ifa.type } });
+    }
+    if (opts && opts.efa && !out.length) {
+      const x = tryEFA(l, r);
+      if (x) out.push(Object.assign({}, EFA_RULE, { order: x.order, incomplete: x.incomplete, raw: x.raw, result: { term: x.term, type: x.type } }));
     }
     if (opts && opts.fc && !out.length) {
       const fc = tryFC(l, r);
@@ -7319,6 +7353,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   // t_1<s> or t_2<s,t>; its index takes that type everywhere in the tree. A
   // world pronoun is w_1<s>, the variable of index 1 where no phrase has moved.
   const TYPED_LEAF = /^(t|w)_?(\d+)<(.*)>$/i;
+  // S148: an index may carry the type itself, 2<s>, where nothing it binds does
+  const TYPED_INDEX = /^(\d+)<(.*)>$/;
   // the type written on a leaf, or null where it is no whole type
   function writtenType(src) {
     let depth = 0;
@@ -7344,7 +7380,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   // the index a leaf binds by Predicate Abstraction, or null
   function indexOf(set, node) {
     if (!isLeaf(node)) return null;
-    if (!isLC(set)) return /^\d+$/.test(node.word) ? node.word : null;
+    if (!isLC(set)) {
+      if (/^\d+$/.test(node.word)) return node.word;
+      const w = node.word.match(TYPED_INDEX);
+      return w && !(set && set.idiom) && writtenType(w[2]) ? w[1] : null;
+    }
     const m = node.word.match(LC_INDEX); return m ? m[2] : null;
   }
   // The variable of an index, which its traces mean and Predicate Abstraction
@@ -7357,6 +7397,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   }
   // a leaf as it is shown: without the type written on it
   function plainLeaf(word) {
+    const ix = String(word || '').match(TYPED_INDEX);
+    if (ix) return ix[1];
     const m = String(word || '').match(TYPED_LEAF);
     return !m ? String(word || '') : m[1].toLowerCase() === 't' ? 't_' + m[2] : m[1] + m[2].replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[d]);
   }
@@ -7367,7 +7409,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     if (isLC(set) || (set && set.idiom)) return out;
     (function scan(n) {
       if (isLeaf(n)) {
-        const m = n.word.match(TYPED_LEAF), tr = m && traceOf(set, n.word);
+        const w = n.word.match(TYPED_INDEX), wt = w && writtenType(w[2]);
+        const m = n.word.match(TYPED_LEAF), tr = w ? wt && { idx: w[1], type: wt } : m && traceOf(set, n.word);
+        if (w && !wt) out.push({ word: n.word, msg: 'The type on the index `' + n.word + '` cannot be read. An index over worlds is `1<s>`.' });
         if (m && !tr) out.push({ word: n.word, msg: m[1].toLowerCase() === 'w' && writtenType(m[3]) ? '`' + n.word + '` is a world pronoun, so its type is `<s>`.' : 'The type on `' + n.word + '` cannot be read. A trace of a world is `t_1<s>`, and of a proposition `t_1<s,t>`.' });
         if (tr) {
           const ty = E.typeToStr(tr.type);
@@ -7388,6 +7432,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       if (!n) return;
       if (isLeaf(n)) {
         const tr = traceOf(set, n.word); if (tr && tr.type && !out[tr.idx]) out[tr.idx] = tr.type;
+        const w = !isLC(set) && n.word.match(TYPED_INDEX), wt = w && writtenType(w[2]); if (wt && !out[w[1]]) out[w[1]] = wt;
         const m = isLC(set) && indexOf(set, n) !== null ? n.word.match(LC_INDEX) : null;
         const it = m ? lcTypeOf(m[1] || m[3]) : null; if (it && !out[m[2]]) out[m[2]] = it;
       }
@@ -7568,7 +7613,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       }
       const kids = realKids.map(solve);
       if (kids.some((k) => !k || k.type == null)) return null;
-      const rules = applicable(kids, { fc });
+      const rules = applicable(kids, { fc, efa: !!(set && set.config && set.config.efa) });
       if (rules.length === 0) return null;
       const chosen = rules[0];
       const solved = { term: chosen.result.term, type: chosen.result.type, raw: chosen.raw, rule: chosen.abbr || chosen.key };
@@ -7691,6 +7736,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
             if (ruleOn('pm')) { const x = tryPM(L, R); if (x) add(got, x.type); }
             if (ruleOn('ifa')) { const x = tryIFA(L, R); if (x) add(got, x.type); }
             if (a.fc) { const x = tryFC(L, R); if (x) add(got, x.type); }
+            if (a.efa) { const x = tryEFA(L, R); if (x) add(got, x.type); }
           }
         }
       }
@@ -7737,6 +7783,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
         if (on('pm')) put(tryPM(L, R));
         if (on('ifa')) put(tryIFA(L, R));
         if (a.fc) put(tryFC(L, R));
+        if (a.efa) put(tryEFA(L, R));
       }
       return out;
     };
@@ -8166,6 +8213,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       nn: comp.nonBranchingNodes !== false,
       pa: !!comp.predicateAbstraction,
       ifa: !!comp.intensionalFunctionApplication,
+      efa: !!comp.extensionalizingFunctionApplication,
       shift,
       qr: !!r.quantifierRaising,
       autoNN: !!r.autoResolveNonBranching,
@@ -8312,6 +8360,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     if (comp.nonBranchingNodes !== false) set.rules.push('non-branching nodes');
     if (comp.predicateAbstraction) set.rules.push('predicate abstraction');
     if (comp.intensionalFunctionApplication) set.rules.push('intensional function application');
+    if (comp.extensionalizingFunctionApplication) set.rules.push('extensionalizing function application');
     }
 
     // --- exercises (every exercise is a tree; no kind needed) ---
@@ -8636,8 +8685,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       const here = up.concat(n);
       if (n.id === nodeId) found = here;
       if (!n.children || !n.children.length) {
-        const w = n.word || '', bare = w.match(/^\d+$/), tr = traceOf(set, w);
-        if (bare) used.add(w);
+        const w = n.word || '', bare = indexOf(set, n), tr = traceOf(set, w);
+        if (bare !== null) used.add(bare);
         else if (tr) used.add(String(tr.idx));
         else if (set && set.lex[w] && set.lex[w].term) for (const v of E.freeVars(set.lex[w].term)) {
           const m = v.match(/^x(\d+)$/);
@@ -8645,8 +8694,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
         }
         return;
       }
-      const idx = n.children.find((c) => c.word && /^\d+$/.test(c.word));
-      const inner = idx ? binders.concat(idx.word) : binders;
+      const idx = n.children.find((c) => indexOf(set, c) !== null);
+      const inner = idx ? binders.concat(indexOf(set, idx)) : binders;
       n.children.forEach((c) => walk(c, here, inner));
     })(root, path, []);
     if (found) {
@@ -8737,7 +8786,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     // the aps idiom (S86)
     candidateRulesFor, slLeaf, slCategory, SL_CAT_NAME, SL_RULES, raisableSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
     // Lambda Calculator files (S91)
-    isLC, parseIn, printIn, traceOf, treeIndexOf: indexOf, isVacuous, indexTypes, indexVar, plainLeaf, typedLeafIssues, leafMeaning, candidateFC,
+    isLC, parseIn, printIn, traceOf, treeIndexOf: indexOf, isVacuous, indexTypes, indexVar, plainLeaf, typedLeafIssues, leafMeaning, candidateFC, candidateEFA,
     readType, typeAlphaEqual, conversionStep, LBD_MESSAGE, compositionReach, waysOn,
     // entries the student writes (S109)
     entryKey, studentEntryOf, readEntry, checkEntry, entryOutline, declaredVariables };
@@ -9071,7 +9120,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     applyQR: F.applyQR,
     // Lambda Calculator files (S91)
     isLC: F.isLC, parseIn: F.parseIn, printIn: F.printIn, traceOf: F.traceOf, treeIndexOf: F.treeIndexOf,
-    isVacuous: F.isVacuous, indexTypes: F.indexTypes, indexVar: F.indexVar, plainLeaf: F.plainLeaf, candidateFC: F.candidateFC,
+    isVacuous: F.isVacuous, indexTypes: F.indexTypes, indexVar: F.indexVar, plainLeaf: F.plainLeaf, candidateFC: F.candidateFC, candidateEFA: F.candidateEFA,
     readType: F.readType, typeAlphaEqual: F.typeAlphaEqual, conversionStep: F.conversionStep,
     compositionReach: F.compositionReach,
     defaultAllowed(set) {
@@ -9827,7 +9876,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
         const marked = (c) => { const r = M.at[c.id], t = r && top(c.id); return t ? Object.assign({}, meaningOf(c), { term: t, type: r.type }) : meaningOf(c); };
         const kids = rec.kids.map((id) => M.at[id].node);
         let rules = [];
-        try { rules = idiom ? F.candidateRulesFor(set, node, marked) : F.candidateRules(kids.map(marked)); if (!idiom && base.rule === 'FC') rules.push(F.candidateFC(kids.map(marked))); } catch (e) { rules = []; }
+        try { rules = idiom ? F.candidateRulesFor(set, node, marked) : F.candidateRules(kids.map(marked)); if (!idiom && base.rule === 'FC') rules.push(F.candidateFC(kids.map(marked))); if (!idiom && base.rule === 'EFA') rules.push(F.candidateEFA(kids.map(marked))); } catch (e) { rules = []; }
         const r = rules.find((x) => x.ok && x.abbr === base.rule);
         if (r) {
           made = fill(r.result.term, node.id); rec.name = r.name;
@@ -10164,6 +10213,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     NN: { title: 'Non-branching Node', text: 'A node with one daughter means what its daughter means.' },
     PA: { title: 'Predicate Abstraction', text: 'The daughters are an [[index]] and a clause. The node [[binds|bind]] the variable of the index: it means λxₙ followed by the meaning of the clause, a [[predicate]].' },
     IFA: { title: 'Intensional Function Application', text: 'One sister is a [[function]] that takes an [[intension]]: types ⟨⟨s,σ⟩,τ⟩ and σ. The other sister’s meaning is made an intension, λw followed by that meaning, and the function applies to it.' },
+    EFA: { title: 'Extensionalizing Function Application', text: 'One sister has a [[type]] ⟨s,⟨σ,τ⟩⟩, the [[intension]] of a [[function]], and the other has type σ. The function’s value at the world of evaluation applies to the other sister. The node has type τ.' },
     FC: { title: 'Function Composition', text: 'Both sisters are [[functions|function]], of types ⟨β,γ⟩ and ⟨α,β⟩. The node means λx.f(g(x)), of type ⟨α,γ⟩.' },
   };
   // text with [[links]] as pieces
@@ -10291,7 +10341,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   // What a text of the app's speaks of: the rules by name, the terms by their
   // words (the first of each; `seen` carries that from one text to the next) and
   // every type. Nothing inside quoted words.
-  const NAMES = [[/Intensional Function Application/, 'rule:IFA'], [/Function Application/, 'rule:FA'], [/Predicate Modification/, 'rule:PM'], [/Predicate Abstraction/, 'rule:PA'],
+  const NAMES = [[/Extensionalizing Function Application/, 'rule:EFA'], [/Intensional Function Application/, 'rule:IFA'], [/Function Application/, 'rule:FA'], [/Predicate Modification/, 'rule:PM'], [/Predicate Abstraction/, 'rule:PA'],
     [/Non-branching Node/, 'rule:NN'], [/Function Composition/, 'rule:FC'], [/Quantifier Raising/, 'raising'],
     [/generali[sz]ed quantifiers?/i, 'gq'], [/\bpredicates?\b/i, 'predicate'], [/\bfunctions?\b/i, 'function'], [/\barguments?\b/i, 'argument'], [/\btraces?\b/i, 'trace'],
     [/\bind(?:ex|ices)\b/i, 'index'], [/\b(?:binds?|bound|binding)\b/i, 'bind'], [/\bfree\b/, 'free'], [/β-reduc[a-z]+/i, 'beta'], [/\btype[- ]shift[a-z]*/i, 'shift'],
@@ -10789,7 +10839,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   }
 
   /* ---- rules -------------------------------------------------------------- */
-  const COMP_KEYS = { fa: 'functionApplication', pm: 'predicateModification', nn: 'nonBranchingNodes', pa: 'predicateAbstraction', ifa: 'intensionalFunctionApplication' };
+  const COMP_KEYS = { fa: 'functionApplication', pm: 'predicateModification', nn: 'nonBranchingNodes', pa: 'predicateAbstraction', ifa: 'intensionalFunctionApplication', efa: 'extensionalizingFunctionApplication' };
   const SL_COMP_KEYS = { merge: 'merge', predcon: 'predCon', idx: 'indexedDaughter', conj: 'conjunction', relpro: 'relPro', evex: 'evExist', nn: 'nonBranchingNodes' };
   const OP_KEYS = ['star', 'oplus', 'leq', 'partial', 'top', 'bot'];
   const allOps = () => Object.fromEntries(OP_KEYS.map((k) => [k, true]));
@@ -10970,7 +11020,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       vars: rowsOf(set.typeEnv, set.constEnv), consts: consts.rows, std: consts.std, reading: { markdown: '' },
     });
     const cfg = set.config || {};
-    st.rules = { fa: cfg.fa !== false, pm: !!cfg.pm, nn: cfg.nn !== false, pa: !!cfg.pa, ifa: !!cfg.ifa, ops: null };
+    st.rules = { fa: cfg.fa !== false, pm: !!cfg.pm, nn: cfg.nn !== false, pa: !!cfg.pa, ifa: !!cfg.ifa, efa: !!cfg.efa, ops: null };
     st.shifts = Object.fromEntries(Sh.map((s) => [s.key, !!(cfg.shift && cfg.shift[s.key])]));
     st.behaviour = { qr: !!cfg.qr, autoNN: false };
     if (!st.vars.length) st.vars = defaultVars();
@@ -11077,7 +11127,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   const KEEP = 14, TREES = 60, RAISES = 3;
   const PRONOUN = /^(?:he|him|his|she|her|hers|it|its|they|them|their)(\d+)$/i;
   const isGQ = (t) => E.isFun(t) && t.to === 't' && E.isFun(t.from) && t.from.to === 't';
-  const isIndex = (n) => !!n.word && /^\d+$/.test(n.word);
   function addMeaning(list, m) {
     const ty = E.typeToStr(m.type), str = E.toStr(m.term);
     const i = list.findIndex((x) => x.ty === ty && (x.str === str || E.equivACη(x.term, m.term)));
@@ -11104,16 +11153,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     const idxTypes = F.indexTypes(set, root);
     return (function visit(n) {
       if (isLeaf(n)) { const m = n.word ? F.leafMeaning(set, n, idxTypes) : null; return m && m.term && m.type ? shifted([Object.assign({ shifts: [] }, { term: m.term, type: m.type, ty: E.typeToStr(m.type), str: E.toStr(m.term) })]) : []; }
-      const idx = n.children.find(isIndex), kids = n.children.filter((c) => !isIndex(c)), out = [];
+      const ixOf = (c) => F.treeIndexOf(set, c), binder = n.children.find((c) => ixOf(c) !== null), idx = binder && ixOf(binder), kids = n.children.filter((c) => ixOf(c) === null), out = [];
       if (Date.now() > state.until) { state.complete = false; return []; }
       if (idx && kids.length === 1) {
         if (allow.pa === false) return [];
-        for (const m of visit(kids[0])) addMeaning(out, { term: E.normalize(E.Lam(F.indexVar(set, idx.word, idxTypes[idx.word]), m.term)), type: { from: idxTypes[idx.word] || 'e', to: m.type }, shifts: m.shifts });
+        for (const m of visit(kids[0])) addMeaning(out, { term: E.normalize(E.Lam(F.indexVar(set, idx, idxTypes[idx]), m.term)), type: { from: idxTypes[idx] || 'e', to: m.type }, shifts: m.shifts });
         return shifted(out);
       }
       const lists = kids.map(visit);
       if (!lists.length || lists.length > 2 || lists.some((l) => !l.length)) return [];
-      const combine = (ms) => { for (const r of F.candidateRules(ms)) if (r.ok && allow[r.key] !== false) addMeaning(out, { term: r.result.term, type: r.result.type, shifts: ms.reduce((a, m) => a.concat(m.shifts), []) }); };
+      const combine = (ms) => { for (const r of F.candidateRules(ms).concat(allow.efa ? F.candidateEFA(ms) : [])) if (r.ok && (r.key === 'efa' ? allow.efa : allow[r.key] !== false)) addMeaning(out, { term: r.result.term, type: r.result.type, shifts: ms.reduce((a, m) => a.concat(m.shifts), []) }); };
       if (lists.length === 1) lists[0].forEach((m) => combine([m]));
       else for (const a of lists[0]) for (const b of lists[1]) if (a.shifts.length + b.shifts.length <= 4) combine([a, b]);
       return shifted(short(out));
@@ -11194,7 +11243,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     // a tree given with a phrase already raised: its order is not the sentence's
     const given = (function any(n) {
       const kids = n.children || [];
-      return kids.some((c) => sol[c.id] && isGQ(sol[c.id].type)) && kids.some((c) => (c.children || []).some(isIndex)) || kids.some(any);
+      return kids.some((c) => sol[c.id] && isGQ(sol[c.id].type)) && kids.some((c) => (c.children || []).some((x) => F.treeIndexOf(set, x) !== null)) || kids.some(any);
     })(root);
     const linear = !given && ranked.every((q, i) => q.i === i), inverse = !given && ranked.every((q, i) => q.i === ranked.length - 1 - i);
     return ranked.map((q) => q.word).join(' > ') + (linear ? ' (linear)' : inverse ? ' (inverse)' : '');
@@ -11372,8 +11421,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     return { unknown, noden, unread, other };
   }
 
-  const RULE_NAME = { fa: 'Function Application', pm: 'Predicate Modification', nn: 'Non-Branching Nodes', pa: 'Predicate Abstraction', ifa: 'Intensional Function Application' };
-  const BASIC = ['fa', 'pm', 'nn', 'pa', 'ifa'];
+  const RULE_NAME = { fa: 'Function Application', pm: 'Predicate Modification', nn: 'Non-Branching Nodes', pa: 'Predicate Abstraction', ifa: 'Intensional Function Application', efa: 'Extensionalizing Function Application' };
+  const BASIC = ['fa', 'pm', 'nn', 'pa', 'ifa', 'efa'];
 
   // Which switched-off rules the tree needs: turn on everything in `pool`,
   // then take away what is not needed. null when they do not help.
@@ -13165,10 +13214,10 @@ function leafToken(word, set) {
       const base = word.match(/^[A-Za-z]+/)[0];
       return base.toLowerCase() === "t" ? { trace: tr.idx } : { pronoun: base, trace: tr.idx };
     }
-    const ix = D.treeIndexOf(set, { word, children: [] });
-    if (ix !== null) {
+    const ix2 = D.treeIndexOf(set, { word, children: [] });
+    if (ix2 !== null) {
       const rel = word.match(/^([A-Za-z]+)(?:<.+>)?_/);
-      return rel ? { index: ix, relative: rel[1] } : { index: ix };
+      return rel ? { index: ix2, relative: rel[1] } : { index: ix2 };
     }
     if (D.isVacuous(set, { word, children: [] })) return { word, vacuous: true };
     return { word };
@@ -13177,6 +13226,8 @@ function leafToken(word, set) {
   if (tm) return /^w/i.test(word) ? { pronoun: "w", trace: tm.idx } : { trace: tm.idx };
   if (um) return { trace: um[1] };
   if (/^\d+$/.test(word)) return { index: word };
+  const ix = set && D.treeIndexOf ? D.treeIndexOf(set, { word, children: [] }) : null;
+  if (ix !== null) return { index: ix };
   return { word };
 }
 function sayIn(line, stage, link, more) {
@@ -14064,7 +14115,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     if (getMeaning(node)) return false;
     return realChildren(node).every((c) => getMeaning(c));
   }, [getMeaning, realChildren]);
-  const allowSig = JSON.stringify([allow.fa, allow.pm, allow.nn, allow.pa, allow.ifa, allow.fc, allow.qr, allow.shift]);
+  const allowSig = JSON.stringify([allow.fa, allow.pm, allow.nn, allow.pa, allow.ifa, allow.fc, allow.efa, allow.qr, allow.shift]);
   const reachInfo = React.useMemo(() => {
     if (isIdiom || !D.compositionReach) return null;
     try {
@@ -15016,6 +15067,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const kids = realChildren(node).map(getMeaning);
     const all = pa ? [] : D.candidateRules(kids);
     if (!pa && allow.fc && D.candidateFC) all.push(D.candidateFC(kids));
+    if (!pa && allow.efa && D.candidateEFA) all.push(D.candidateEFA(kids));
     const rules = all.filter((r) => allow[r.key] !== false);
     if (pa && allow.pa !== false) {
       const child = getMeaning(pa.child);
@@ -16126,7 +16178,8 @@ function RulesPanel({ rules, shifts, behaviour, ops, idiom, setRules, setShifts,
     { key: "pm", label: "Predicate Modification", abbr: "PM" },
     { key: "nn", label: "Non-Branching Nodes", abbr: "NN" },
     { key: "pa", label: "Predicate Abstraction", abbr: "PA" },
-    { key: "ifa", label: "Intensional Function Application", abbr: "IFA" }
+    { key: "ifa", label: "Intensional Function Application", abbr: "IFA" },
+    { key: "efa", label: "Extensionalizing Function Application", abbr: "EFA" }
   ];
   const BEH = [
     { key: "qr", label: "Quantifier Raising" },
@@ -18757,7 +18810,8 @@ function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly }
     ["pm", "Predicate Modification", "PM", "Two sisters of the same predicate type \u27E8A,t\u27E9 combine conjunctively: \u03BBx.[F(x) \u2227 G(x)].", "For intersective adjectives modifying nouns. Select the parent, choose PM, then enter the conjoined predicate."],
     ["nn", "Non-branching Node", "NN", "A single-child node automatically inherits its child\u2019s meaning.", "Select a node with one daughter once the daughter has a meaning, then choose NN. Nothing has to be typed."],
     ["pa", "Predicate Abstraction", "PA", "At a \u03BB-binder (LP) node, abstracts over the variable of the trace, such as x\u2081, to produce a predicate of type \u27E8e,t\u27E9.", "After Quantifier Raising: select the LP node, choose PA, then enter \u03BBx\u2081.[inner meaning], with the index of the trace."],
-    ["ifa", "Intensional Function Application", "IFA", "One sister has type \u27E8\u27E8s,\u03C3\u27E9,\u03C4\u27E9 \u2014 it takes the intension of its sister, wrapping it as \u03BBw\u2080.\u03B2. Applies to attitude verbs (believes, seeks) and modal heads.", "Select the parent once both children have meanings. IFA fires when a head requires an intensional argument \u27E8s,\u03C3\u27E9."]
+    ["ifa", "Intensional Function Application", "IFA", "One sister has type \u27E8\u27E8s,\u03C3\u27E9,\u03C4\u27E9 \u2014 it takes the intension of its sister, wrapping it as \u03BBw\u2080.\u03B2. Applies to attitude verbs (believes, seeks) and modal heads.", "Select the parent once both children have meanings. IFA fires when a head requires an intensional argument \u27E8s,\u03C3\u27E9."],
+    ["efa", "Extensionalizing Function Application", "EFA", "One sister has type \u27E8s,\u27E8\u03C3,\u03C4\u27E9\u27E9, an intension. It is applied to the world of evaluation w\u2080 and then to its sister, of type \u03C3.", "Select the parent once both children have meanings. EFA is for a trace or a pronoun of an intensional type, such as \u27E8s,\u27E8\u27E8e,t\u27E9,t\u27E9\u27E9."]
   ].filter(([k]) => allowed[k]).map(([k, name, abbr, desc, when]) => {
     const auto = k === "nn" && allowed.autoNN;
     return /* @__PURE__ */ React.createElement("div", { key: k, className: "rsv-rule-card" + (auto ? " auto-faded" : "") }, /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-hdr" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-abbr" }, abbr), /* @__PURE__ */ React.createElement("span", { className: "rsv-name" }, name), auto && /* @__PURE__ */ React.createElement("span", { className: "rsv-auto-tag" }, "Automatic")), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-desc" }, desc), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-when" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-when-label" }, "How to use:"), " ", auto ? "Applied automatically while Auto-resolve non-branching is on (the View menu, above the tree)." : when));
@@ -18767,7 +18821,8 @@ function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly }
     ["pm", "Predicate Modification", "Conjoin two \u27E8A,t\u27E9 predicates pointwise. Answer is always prompted."],
     ["nn", "Non-branching Node", "A one-child node inherits its child\u2019s meaning."],
     ["pa", "Predicate Abstraction", "\u03BB-abstract over a trace\u2019s index (movement / QR)."],
-    ["ifa", "Intensional Function Application", "Head of type \u27E8\u27E8s,\u03C3\u27E9,\u03C4\u27E9 takes the intension \u03BBw\u2080.\u03B2 of its sister \u2014 for modals, attitude verbs, intensional objects."]
+    ["ifa", "Intensional Function Application", "Head of type \u27E8\u27E8s,\u03C3\u27E9,\u03C4\u27E9 takes the intension \u03BBw\u2080.\u03B2 of its sister \u2014 for modals, attitude verbs, intensional objects."],
+    ["efa", "Extensionalizing Function Application", "A sister of type \u27E8s,\u27E8\u03C3,\u03C4\u27E9\u27E9 applies to w\u2080 and then to its sister of type \u03C3."]
   ].map(([k, name, desc]) => /* @__PURE__ */ React.createElement("label", { key: k, className: "rule-opt" + (allowed[k] ? " on" : "") + (k === "nn" && allowed.autoNN ? " auto-faded" : "") }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !!allowed[k], onChange: () => toggleRule(k) }), /* @__PURE__ */ React.createElement("span", { className: "ro-box" }), /* @__PURE__ */ React.createElement("span", { className: "ro-text" }, /* @__PURE__ */ React.createElement("span", { className: "ro-name" }, name), /* @__PURE__ */ React.createElement("span", { className: "ro-desc" }, desc, k === "nn" && allowed.autoNN ? " Applied automatically while Auto-resolve non-branching is on." : "")))), /* @__PURE__ */ React.createElement("label", { className: "rule-opt" + (allowed.qr ? " on" : "") }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !!allowed.qr, onChange: () => setAllowed({ ...allowed, qr: !allowed.qr, pa: allowed.qr ? allowed.pa : true }) }), /* @__PURE__ */ React.createElement("span", { className: "ro-box" }), /* @__PURE__ */ React.createElement("span", { className: "ro-text" }, /* @__PURE__ */ React.createElement("span", { className: "ro-name" }, "Quantifier Raising"), /* @__PURE__ */ React.createElement("span", { className: "ro-desc" }, "Drag a generalized-quantifier DP above S, leaving a coindexed trace and an LP binder for Predicate Abstraction."))), /* @__PURE__ */ React.createElement("div", { className: "rules-sec-label" }, "Type-shifting ", /* @__PURE__ */ React.createElement("span", { className: "ro-count" }, shiftOnCount, " on")), Object.entries(groups).map(([grp, shifters]) => {
     const onCount = shifters.filter((s) => allowed.shift && allowed.shift[s.key]).length;
     return /* @__PURE__ */ React.createElement("div", { key: grp, className: "shift-group" }, /* @__PURE__ */ React.createElement("button", { className: "shift-group-hdr", onClick: () => setOpenGrps((o) => ({ ...o, [grp]: !o[grp] })) }, /* @__PURE__ */ React.createElement("span", { className: "sg-name" }, grp), /* @__PURE__ */ React.createElement("span", { className: "sg-count" }, onCount, "/", shifters.length, " on"), /* @__PURE__ */ React.createElement("button", { className: "ro-selall sg-selall", onClick: (ev) => {
@@ -22002,7 +22057,7 @@ function App() {
       }
     }
     return out;
-  }, [set, custom, fileKey, JSON.stringify([allowed.fa, allowed.pm, allowed.nn, allowed.pa, allowed.ifa, allowed.fc, allowed.qr, allowed.shift])]);
+  }, [set, custom, fileKey, JSON.stringify([allowed.fa, allowed.pm, allowed.nn, allowed.pa, allowed.ifa, allowed.fc, allowed.efa, allowed.qr, allowed.shift])]);
   function toggleRule(key) {
     const a = { ...allowed };
     a[key] = !a[key];

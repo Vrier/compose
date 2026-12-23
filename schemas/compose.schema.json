@@ -85,6 +85,11 @@
               "type": "boolean",
               "default": false
             },
+            "extensionalizingFunctionApplication": {
+              "type": "boolean",
+              "default": false,
+              "description": "S148: a sister of type ⟨s,⟨σ,τ⟩⟩ applies to the world of evaluation and then to its sister of type σ (von Fintel & Heim, Intensional Semantics, §4.2.3)."
+            },
             "merge": {
               "type": "boolean",
               "default": true,

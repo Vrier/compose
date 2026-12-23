@@ -44,7 +44,8 @@ function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly }
         ['pm','Predicate Modification','PM','Two sisters of the same predicate type ⟨A,t⟩ combine conjunctively: λx.[F(x) ∧ G(x)].','For intersective adjectives modifying nouns. Select the parent, choose PM, then enter the conjoined predicate.'],
         ['nn','Non-branching Node','NN','A single-child node automatically inherits its child’s meaning.','Select a node with one daughter once the daughter has a meaning, then choose NN. Nothing has to be typed.'],
         ['pa','Predicate Abstraction','PA','At a λ-binder (LP) node, abstracts over the variable of the trace, such as x₁, to produce a predicate of type ⟨e,t⟩.','After Quantifier Raising: select the LP node, choose PA, then enter λx₁.[inner meaning], with the index of the trace.'],
-        ['ifa','Intensional Function Application','IFA','One sister has type ⟨⟨s,σ⟩,τ⟩ — it takes the intension of its sister, wrapping it as λw₀.β. Applies to attitude verbs (believes, seeks) and modal heads.','Select the parent once both children have meanings. IFA fires when a head requires an intensional argument ⟨s,σ⟩.']]
+        ['ifa','Intensional Function Application','IFA','One sister has type ⟨⟨s,σ⟩,τ⟩ — it takes the intension of its sister, wrapping it as λw₀.β. Applies to attitude verbs (believes, seeks) and modal heads.','Select the parent once both children have meanings. IFA fires when a head requires an intensional argument ⟨s,σ⟩.'],
+        ['efa','Extensionalizing Function Application','EFA','One sister has type ⟨s,⟨σ,τ⟩⟩, an intension. It is applied to the world of evaluation w₀ and then to its sister, of type σ.','Select the parent once both children have meanings. EFA is for a trace or a pronoun of an intensional type, such as ⟨s,⟨⟨e,t⟩,t⟩⟩.']]
         .filter(([k]) => allowed[k])
         .map(([k,name,abbr,desc,when]) => {
           // S90: Auto-resolve non-branching does this rule's work
@@ -82,7 +83,8 @@ function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly }
         ['pm','Predicate Modification','Conjoin two ⟨A,t⟩ predicates pointwise. Answer is always prompted.'],
         ['nn','Non-branching Node','A one-child node inherits its child’s meaning.'],
         ['pa','Predicate Abstraction','λ-abstract over a trace’s index (movement / QR).'],
-        ['ifa','Intensional Function Application','Head of type ⟨⟨s,σ⟩,τ⟩ takes the intension λw₀.β of its sister — for modals, attitude verbs, intensional objects.']
+        ['ifa','Intensional Function Application','Head of type ⟨⟨s,σ⟩,τ⟩ takes the intension λw₀.β of its sister — for modals, attitude verbs, intensional objects.'],
+        ['efa','Extensionalizing Function Application','A sister of type ⟨s,⟨σ,τ⟩⟩ applies to w₀ and then to its sister of type σ.']
       ].map(([k,name,desc]) => (
         <label key={k} className={'rule-opt'+(allowed[k]?' on':'')+(k === 'nn' && allowed.autoNN ? ' auto-faded' : '')}>
           <input type="checkbox" checked={!!allowed[k]} onChange={() => toggleRule(k)} />

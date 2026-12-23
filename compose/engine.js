@@ -403,6 +403,10 @@
   const VAR_ALTERNATES = { x: ['y','z','u','v','w'], y: ['z','u','v','w'], z: ['u','v','w'], e: ['d','s'], P: ['Q','R'], Q: ['R','S'] };
   function freshName(base, avoid) {
     let n = base.replace(/[0-9']+$/, '');
+    // S148: a world that has to be renamed takes another prime. The H&K notation
+    // prints the world of evaluation as w, so a bound w beside it would be read
+    // as that, and w1, w2 are the variables of the indices.
+    if (n === 'w') for (const p of ["'", "''", "'''", "''''", "'''''"]) if (!avoid.has(n + p)) return n + p;
     if (!avoid.has(n)) return n;
     // try harmless single-letter alternates first (y, z, … before x1)
     const alts = VAR_ALTERNATES[n] || [];

@@ -167,7 +167,7 @@ scripts/capture-walkthroughs.mjs); `/about/` = citation page; `/_/` = PB
 admin. Worksheets are shared through unlock codes or `.compose.json` files
 only. Instructor content lives in the `versions` collection (bundle JSON),
 validated on save by the real engine running inside PB's goja VM. Deploys:
-push to `main` → GitHub Actions runs all eighteen test suites and the browser
+push to `main` → GitHub Actions runs all nineteen test suites and the browser
 suite → SSH → `deploy/deploy.sh` with the commit tested (S149: that commit goes up and
 no other, and never over a later one; fetch, build, restart, `deploy/health.sh`) →
 a comparison of the live page with the build. A server that does not answer
@@ -262,6 +262,13 @@ conventions.
   checkout of github.com/nyusemantics/LambdaCalculatorPublic (its wiki holds
   the files).
 
+## The von Fintel & Heim package
+
+`packages/von-fintel-heim/` (S148) is a companion to *Intensional Semantics*, outside the
+library until the owner decides otherwise. Edit `source.mjs`, then `npm run bundle:vfh`; the
+suite fails on a stale bundle. Its README has the terms of the notes: no sentence or
+instruction of theirs goes in without the authors' permission.
+
 ## Traces with a type
 
 A trace is of type e unless the tree writes another after it (S147): `t_1<s>`,
@@ -275,6 +282,8 @@ format.
   goes through it.
 - `typedLeafIssues` puts what is wrong with a written type into words, for the editor and
   for the check a hosted save goes through.
+- An index may carry a type too, `2<s>` (S148), for a binder that has no trace. `treeIndexOf`
+  and `indexTypes` read it; never test an index with a pattern of your own.
 - Raising leaves a trace of type e, whatever is raised.
 - `test/typed-traces.mjs` (in `npm test`) works overt world variables, interrogatives and
   a high trace; `test/browser.mjs` has a journey.

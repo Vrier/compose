@@ -342,6 +342,32 @@
       ? 'Function Composition needs one sister of type ⟨β,γ⟩ and the other of type ⟨α,β⟩.'
       : 'Function Composition combines exactly two sisters; this node has ' + children.length + '.' });
   }
+  // S148: Extensionalizing Function Application (von Fintel & Heim, Intensional
+  // Semantics, §4.2.3), offered only on a worksheet that asks for it: a sister of
+  // type ⟨s,⟨σ,τ⟩⟩ is applied to the world of evaluation and then to the other,
+  // of type σ. It undoes an intension where IFA makes one.
+  function tryEFA(l, r) {
+    for (const [f, a, order] of [[l, r, 'lr'], [r, l, 'rl']]) {
+      const sub = {}; const ft = refreshVars(f.type, {});
+      if (isFun(ft) && ft.from === 's' && isFun(ft.to) && unify(ft.to.from, refreshVars(a.type, {}), sub)) {
+        const raw = E.App(E.App(f.term, E.Sym('w0')), a.term);
+        const ni = normInfo(raw);
+        const out = { term: ni.term, type: cleanType(walk(ft.to.to, sub)), raw, order };
+        if (!ni.complete) out.incomplete = true;
+        return out;
+      }
+    }
+    return null;
+  }
+  const EFA_RULE = { key: 'efa', name: 'Extensionalizing Function Application', abbr: 'EFA', desc: 'Apply a sister of type ⟨s,⟨σ,τ⟩⟩ to the world of evaluation w₀, and the result to the other sister, of type σ, giving type τ.' };
+  function candidateEFA(children) {
+    const twoTyped = children.length === 2 && children[0] && children[1] && children[0].type != null && children[1].type != null;
+    const x = twoTyped ? tryEFA(children[0], children[1]) : null;
+    if (x) return Object.assign({}, EFA_RULE, { ok: true, result: { term: x.term, type: x.type, raw: x.raw }, raw: x.raw });
+    return Object.assign({}, EFA_RULE, { ok: false, reason: twoTyped
+      ? 'EFA requires one sister of type ⟨s,⟨σ,τ⟩⟩ and the other of type σ. Sisters here are type ' + children.map((c) => E.typeToStr(c.type)).join(' and ') + '.'
+      : 'EFA combines exactly two sisters; this node has ' + children.length + '.' });
+  }
   // Auto-solver: only the rule(s) that actually fire. IFA is tried only when FA
   // does not apply (intensional repair).
   function applicable(children, opts) {
@@ -371,6 +397,10 @@
       if (ifa) out.push({ key: 'ifa', name: 'Intensional Function Application', abbr: 'IFA',
         desc: 'Apply an intension-seeking head ⟨⟨s,σ⟩,τ⟩ to the intension λẇ.β of its sister.',
         raw: ifa.raw, result: { term: ifa.term, type: ifa.type } });
+    }
+    if (opts && opts.efa && !out.length) {
+      const x = tryEFA(l, r);
+      if (x) out.push(Object.assign({}, EFA_RULE, { order: x.order, incomplete: x.incomplete, raw: x.raw, result: { term: x.term, type: x.type } }));
     }
     if (opts && opts.fc && !out.length) {
       const fc = tryFC(l, r);
@@ -594,6 +624,8 @@
   // t_1<s> or t_2<s,t>; its index takes that type everywhere in the tree. A
   // world pronoun is w_1<s>, the variable of index 1 where no phrase has moved.
   const TYPED_LEAF = /^(t|w)_?(\d+)<(.*)>$/i;
+  // S148: an index may carry the type itself, 2<s>, where nothing it binds does
+  const TYPED_INDEX = /^(\d+)<(.*)>$/;
   // the type written on a leaf, or null where it is no whole type
   function writtenType(src) {
     let depth = 0;
@@ -619,7 +651,11 @@
   // the index a leaf binds by Predicate Abstraction, or null
   function indexOf(set, node) {
     if (!isLeaf(node)) return null;
-    if (!isLC(set)) return /^\d+$/.test(node.word) ? node.word : null;
+    if (!isLC(set)) {
+      if (/^\d+$/.test(node.word)) return node.word;
+      const w = node.word.match(TYPED_INDEX);
+      return w && !(set && set.idiom) && writtenType(w[2]) ? w[1] : null;
+    }
     const m = node.word.match(LC_INDEX); return m ? m[2] : null;
   }
   // The variable of an index, which its traces mean and Predicate Abstraction
@@ -632,6 +668,8 @@
   }
   // a leaf as it is shown: without the type written on it
   function plainLeaf(word) {
+    const ix = String(word || '').match(TYPED_INDEX);
+    if (ix) return ix[1];
     const m = String(word || '').match(TYPED_LEAF);
     return !m ? String(word || '') : m[1].toLowerCase() === 't' ? 't_' + m[2] : m[1] + m[2].replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[d]);
   }
@@ -642,7 +680,9 @@
     if (isLC(set) || (set && set.idiom)) return out;
     (function scan(n) {
       if (isLeaf(n)) {
-        const m = n.word.match(TYPED_LEAF), tr = m && traceOf(set, n.word);
+        const w = n.word.match(TYPED_INDEX), wt = w && writtenType(w[2]);
+        const m = n.word.match(TYPED_LEAF), tr = w ? wt && { idx: w[1], type: wt } : m && traceOf(set, n.word);
+        if (w && !wt) out.push({ word: n.word, msg: 'The type on the index `' + n.word + '` cannot be read. An index over worlds is `1<s>`.' });
         if (m && !tr) out.push({ word: n.word, msg: m[1].toLowerCase() === 'w' && writtenType(m[3]) ? '`' + n.word + '` is a world pronoun, so its type is `<s>`.' : 'The type on `' + n.word + '` cannot be read. A trace of a world is `t_1<s>`, and of a proposition `t_1<s,t>`.' });
         if (tr) {
           const ty = E.typeToStr(tr.type);
@@ -663,6 +703,7 @@
       if (!n) return;
       if (isLeaf(n)) {
         const tr = traceOf(set, n.word); if (tr && tr.type && !out[tr.idx]) out[tr.idx] = tr.type;
+        const w = !isLC(set) && n.word.match(TYPED_INDEX), wt = w && writtenType(w[2]); if (wt && !out[w[1]]) out[w[1]] = wt;
         const m = isLC(set) && indexOf(set, n) !== null ? n.word.match(LC_INDEX) : null;
         const it = m ? lcTypeOf(m[1] || m[3]) : null; if (it && !out[m[2]]) out[m[2]] = it;
       }
@@ -843,7 +884,7 @@
       }
       const kids = realKids.map(solve);
       if (kids.some((k) => !k || k.type == null)) return null;
-      const rules = applicable(kids, { fc });
+      const rules = applicable(kids, { fc, efa: !!(set && set.config && set.config.efa) });
       if (rules.length === 0) return null;
       const chosen = rules[0];
       const solved = { term: chosen.result.term, type: chosen.result.type, raw: chosen.raw, rule: chosen.abbr || chosen.key };
@@ -966,6 +1007,7 @@
             if (ruleOn('pm')) { const x = tryPM(L, R); if (x) add(got, x.type); }
             if (ruleOn('ifa')) { const x = tryIFA(L, R); if (x) add(got, x.type); }
             if (a.fc) { const x = tryFC(L, R); if (x) add(got, x.type); }
+            if (a.efa) { const x = tryEFA(L, R); if (x) add(got, x.type); }
           }
         }
       }
@@ -1012,6 +1054,7 @@
         if (on('pm')) put(tryPM(L, R));
         if (on('ifa')) put(tryIFA(L, R));
         if (a.fc) put(tryFC(L, R));
+        if (a.efa) put(tryEFA(L, R));
       }
       return out;
     };
@@ -1441,6 +1484,7 @@
       nn: comp.nonBranchingNodes !== false,
       pa: !!comp.predicateAbstraction,
       ifa: !!comp.intensionalFunctionApplication,
+      efa: !!comp.extensionalizingFunctionApplication,
       shift,
       qr: !!r.quantifierRaising,
       autoNN: !!r.autoResolveNonBranching,
@@ -1587,6 +1631,7 @@
     if (comp.nonBranchingNodes !== false) set.rules.push('non-branching nodes');
     if (comp.predicateAbstraction) set.rules.push('predicate abstraction');
     if (comp.intensionalFunctionApplication) set.rules.push('intensional function application');
+    if (comp.extensionalizingFunctionApplication) set.rules.push('extensionalizing function application');
     }
 
     // --- exercises (every exercise is a tree; no kind needed) ---
@@ -1911,8 +1956,8 @@
       const here = up.concat(n);
       if (n.id === nodeId) found = here;
       if (!n.children || !n.children.length) {
-        const w = n.word || '', bare = w.match(/^\d+$/), tr = traceOf(set, w);
-        if (bare) used.add(w);
+        const w = n.word || '', bare = indexOf(set, n), tr = traceOf(set, w);
+        if (bare !== null) used.add(bare);
         else if (tr) used.add(String(tr.idx));
         else if (set && set.lex[w] && set.lex[w].term) for (const v of E.freeVars(set.lex[w].term)) {
           const m = v.match(/^x(\d+)$/);
@@ -1920,8 +1965,8 @@
         }
         return;
       }
-      const idx = n.children.find((c) => c.word && /^\d+$/.test(c.word));
-      const inner = idx ? binders.concat(idx.word) : binders;
+      const idx = n.children.find((c) => indexOf(set, c) !== null);
+      const inner = idx ? binders.concat(indexOf(set, idx)) : binders;
       n.children.forEach((c) => walk(c, here, inner));
     })(root, path, []);
     if (found) {
@@ -2012,7 +2057,7 @@
     // the aps idiom (S86)
     candidateRulesFor, slLeaf, slCategory, SL_CAT_NAME, SL_RULES, raisableSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
     // Lambda Calculator files (S91)
-    isLC, parseIn, printIn, traceOf, treeIndexOf: indexOf, isVacuous, indexTypes, indexVar, plainLeaf, typedLeafIssues, leafMeaning, candidateFC,
+    isLC, parseIn, printIn, traceOf, treeIndexOf: indexOf, isVacuous, indexTypes, indexVar, plainLeaf, typedLeafIssues, leafMeaning, candidateFC, candidateEFA,
     readType, typeAlphaEqual, conversionStep, LBD_MESSAGE, compositionReach, waysOn,
     // entries the student writes (S109)
     entryKey, studentEntryOf, readEntry, checkEntry, entryOutline, declaredVariables };

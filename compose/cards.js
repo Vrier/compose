@@ -109,6 +109,7 @@
     NN: { title: 'Non-branching Node', text: 'A node with one daughter means what its daughter means.' },
     PA: { title: 'Predicate Abstraction', text: 'The daughters are an [[index]] and a clause. The node [[binds|bind]] the variable of the index: it means λxₙ followed by the meaning of the clause, a [[predicate]].' },
     IFA: { title: 'Intensional Function Application', text: 'One sister is a [[function]] that takes an [[intension]]: types ⟨⟨s,σ⟩,τ⟩ and σ. The other sister’s meaning is made an intension, λw followed by that meaning, and the function applies to it.' },
+    EFA: { title: 'Extensionalizing Function Application', text: 'One sister has a [[type]] ⟨s,⟨σ,τ⟩⟩, the [[intension]] of a [[function]], and the other has type σ. The function’s value at the world of evaluation applies to the other sister. The node has type τ.' },
     FC: { title: 'Function Composition', text: 'Both sisters are [[functions|function]], of types ⟨β,γ⟩ and ⟨α,β⟩. The node means λx.f(g(x)), of type ⟨α,γ⟩.' },
   };
   // text with [[links]] as pieces
@@ -236,7 +237,7 @@
   // What a text of the app's speaks of: the rules by name, the terms by their
   // words (the first of each; `seen` carries that from one text to the next) and
   // every type. Nothing inside quoted words.
-  const NAMES = [[/Intensional Function Application/, 'rule:IFA'], [/Function Application/, 'rule:FA'], [/Predicate Modification/, 'rule:PM'], [/Predicate Abstraction/, 'rule:PA'],
+  const NAMES = [[/Extensionalizing Function Application/, 'rule:EFA'], [/Intensional Function Application/, 'rule:IFA'], [/Function Application/, 'rule:FA'], [/Predicate Modification/, 'rule:PM'], [/Predicate Abstraction/, 'rule:PA'],
     [/Non-branching Node/, 'rule:NN'], [/Function Composition/, 'rule:FC'], [/Quantifier Raising/, 'raising'],
     [/generali[sz]ed quantifiers?/i, 'gq'], [/\bpredicates?\b/i, 'predicate'], [/\bfunctions?\b/i, 'function'], [/\barguments?\b/i, 'argument'], [/\btraces?\b/i, 'trace'],
     [/\bind(?:ex|ices)\b/i, 'index'], [/\b(?:binds?|bound|binding)\b/i, 'bind'], [/\bfree\b/, 'free'], [/β-reduc[a-z]+/i, 'beta'], [/\btype[- ]shift[a-z]*/i, 'shift'],

@@ -106,6 +106,23 @@ for (const [name, src, goal] of D) {
     for (const step of [false, true]) { const spec = { node: x.id, step }, link = L.nodeLink(M, x.id, step); if (link) { const c = C.cardOf(M, link, spec, true); ok(at + ': a card', !!c && !!c.title && !/<|x₁ .*type s/.test(c.title), JSON.stringify(c && c.title)); } }
   })(tree);
 }
+// S148: an index that binds nothing carries its type itself
+{ const src = '[.TP 1 [.TP Nora [.VP [.V wants t_1<s> ] [.CP 2<s> [.TP Ida [.VP resign w_1<s> ] ] ] ] ] ]', tree = F.parseTree(src), m = F.solveTree(tree, set)[tree.id];
+  ok('a typed index over nothing', !!m && E.equivACη(m.term, E.parse("Lw.Aw'[bul(w,nora,w') -> resign(w,ida)]")), m && E.toStr(m.term));
+  ok('the editor composes it too', A.meaningsOf(src, set, allow).list.length === 1 && !A.diagnoseTree(src, set, allow).issues.length, JSON.stringify(A.diagnoseTree(src, set, allow).issues));
+  eq('shown as the index', [F.plainLeaf('2<s>'), F.treeIndexOf(set, { word: '2<s>', children: [] }), F.treeIndexOf(set, { word: '2<s,>', children: [] })], ['2', '2', null]);
+  eq('its type is compared with its trace\'s', F.typedLeafIssues(set, F.parseTree('[.S 1<s,t> [.S Nora [.VP resign t_1<s> ] ] ]')).length, 1); }
+// S148: Extensionalizing Function Application, where the worksheet asks for it
+{ const on = F.parseJSON(sheet({ rules: { composition: Object.assign({ extensionalizingFunctionApplication: true }, sheet().rules.composition) } })), src = '[.TP [.DP a judge ] [.LP 1 [.TP must [.VP t_1<s,<<e,t>,t>> resigned ] ] ] ]', tree = F.parseTree(src);
+  const goal = E.parse("Aw'[acc(w0,w') -> Ex[judge(w',x) & resign(w',x)]]"), m = F.solveTree(tree, on)[tree.id];
+  ok('EFA composes a trace of an intensional type', !!m && E.equivACη(m.term, goal), m && E.toStr(m.term));
+  ok('and not where it is off', !F.solveTree(tree, set)[tree.id] && F.compositionReach(tree, set, allow).failures.length === 1);
+  ok('the editor names the rule that is missing', A.diagnoseTree(src, set, allow).issues.some((i) => /Extensionalizing Function Application/.test(i.msg)), JSON.stringify(A.diagnoseTree(src, set, allow).issues));
+  ok('the editor finds the meaning', A.meaningsOf(src, on, Object.assign({}, allow, { efa: true })).list.some((x) => E.equivACη(x.term, goal)));
+  ok('the file keeps it', on.config.efa === true && A.openWorksheet(JSON.stringify(sheet({ rules: { composition: { extensionalizingFunctionApplication: true } } }))).state.rules.efa === true);
+  const sol = F.solveTree(tree, on), M = L.model(on, tree, (x) => sol[x.id] || null); eq('and its formulas are linked', M.lost, 0);
+  const vp = (function find(x) { return x.label === 'VP' ? x : x.children.map(find).find(Boolean); })(tree); ok('with a card for the rule', C.cardOf(M, L.nodeLink(M, vp.id, true), { node: vp.id, step: true }, true).title === 'Extensionalizing Function Application');
+  ok('refused with the types named', /⟨s,⟨σ,τ⟩⟩/.test(F.candidateEFA([{ term: E.Sym('a'), type: 'e' }, { term: E.Sym('b'), type: 'e' }]).reason)); }
 // without the types the first of these stops, as it did before S147
 { const t = F.parseTree(D[0][1].replace(/w_(\d)<s>/g, 't_$1').replace(/<s>/g, '')); ok('traces of type e do not stand in for worlds', !F.solveTree(t, set)[t.id]); }
 // a raise in a tree with a world index takes a new index of type e

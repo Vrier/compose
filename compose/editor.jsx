@@ -110,6 +110,7 @@ function RulesPanel({ rules, shifts, behaviour, ops, idiom, setRules, setShifts,
     { key: 'nn', label: 'Non-Branching Nodes', abbr: 'NN' },
     { key: 'pa', label: 'Predicate Abstraction', abbr: 'PA' },
     { key: 'ifa', label: 'Intensional Function Application', abbr: 'IFA' },
+    { key: 'efa', label: 'Extensionalizing Function Application', abbr: 'EFA' },
   ];
   const BEH = [
     { key: 'qr',          label: 'Quantifier Raising' },

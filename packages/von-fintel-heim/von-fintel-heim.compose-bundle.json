@@ -1,0 +1,3722 @@
+{
+  "compose_bundle": 1,
+  "title": "Companion to von Fintel & Heim: Intensional Semantics",
+  "authors": "Exercises after Kai von Fintel & Irene Heim (MIT lecture notes, 1997–2023)",
+  "chapters": [
+    {
+      "prefix": "vfh1",
+      "label": "§1",
+      "title": "Beginnings"
+    },
+    {
+      "prefix": "vfh2",
+      "label": "§2",
+      "title": "Attitudes, Conditionals, Modals"
+    },
+    {
+      "prefix": "vfh3",
+      "label": "§3",
+      "title": "Restricting and Ordering"
+    },
+    {
+      "prefix": "vfh4",
+      "label": "§4",
+      "title": "Specificity and Transparency"
+    },
+    {
+      "prefix": "vfh5",
+      "label": "§5",
+      "title": "The Third Reading"
+    },
+    {
+      "prefix": "vfh6",
+      "label": "§6",
+      "title": "Tense and Aspect"
+    },
+    {
+      "prefix": "vfh8",
+      "label": "§8",
+      "title": "Interrogative Clauses"
+    }
+  ],
+  "exercises": [
+    {
+      "key": "vfh1-intensions",
+      "title": "Worlds, Intensions and a First Operator (§1.2–1.3)",
+      "content": {
+        "compose": 1,
+        "id": "vfh1-intensions",
+        "title": "Worlds, Intensions and a First Operator (§1.2–1.3)",
+        "subtitle": "Extensions at a world, and an operator that takes an intension",
+        "notation": "hk",
+        "domain": {
+          "multiLetterNames": true,
+          "constants": {
+            "e": "nora idris petra tomas greta rosa hill_house",
+            "s": "w0"
+          },
+          "variables": {
+            "e": "x y z",
+            "s": "w w' w'' w'''",
+            "st": "p q r",
+            "et": "P Q X Y",
+            "t": "u v"
+          }
+        },
+        "lexicon": [
+          {
+            "words": [
+              "Nora"
+            ],
+            "denotation": "nora"
+          },
+          {
+            "words": [
+              "Idris"
+            ],
+            "denotation": "idris"
+          },
+          {
+            "words": [
+              "Hill-House"
+            ],
+            "denotation": "hill_house"
+          },
+          {
+            "words": [
+              "a"
+            ],
+            "denotation": "LX.LY.Ex[X(x) & Y(x)]"
+          },
+          {
+            "words": [
+              "every"
+            ],
+            "denotation": "LX.LY.Ax[X(x) -> Y(x)]"
+          },
+          {
+            "words": [
+              "the"
+            ],
+            "denotation": "LX.Ix.X(x)"
+          },
+          {
+            "words": [
+              "is"
+            ],
+            "denotation": "LX.X"
+          },
+          {
+            "words": [
+              "patient"
+            ],
+            "denotation": "Lx.patient(w0,x)"
+          },
+          {
+            "words": [
+              "quick"
+            ],
+            "denotation": "Lx.quick(w0,x)"
+          },
+          {
+            "words": [
+              "gardener"
+            ],
+            "denotation": "Lx.gardener(w0,x)"
+          },
+          {
+            "words": [
+              "lives-at"
+            ],
+            "denotation": "Ly.Lx.live_at(w0,x,y)"
+          },
+          {
+            "words": [
+              "and"
+            ],
+            "denotation": "Lu.Lv.[v & u]"
+          },
+          {
+            "words": [
+              "and-int"
+            ],
+            "denotation": "Lp.Lq.[q(w0) & p(w0)]"
+          },
+          {
+            "words": [
+              "in-the-novel-1"
+            ],
+            "denotation": "Lp.p(Iw'.told(w'))"
+          },
+          {
+            "words": [
+              "in-the-novel-2"
+            ],
+            "denotation": "Lp.p(Iw'.told(w0,w'))"
+          },
+          {
+            "words": [
+              "in-the-novel"
+            ],
+            "denotation": "Lp.Aw'[told(w0,w') -> p(w')]"
+          }
+        ],
+        "rules": {
+          "composition": {
+            "functionApplication": true,
+            "nonBranchingNodes": true,
+            "intensionalFunctionApplication": true,
+            "predicateModification": true
+          }
+        },
+        "exercises": [
+          {
+            "id": "extensions",
+            "title": "A. Extensions at a world (§1.2.1)",
+            "instructions": "Every predicate is evaluated at the world w. Determiners, names and “and” have entries in which w does not occur. Compose by Function Application and Predicate Modification.",
+            "derivations": [
+              {
+                "id": "ex13",
+                "sentence": "A patient gardener lives at Hill House. (Ex. 1.3)",
+                "tree": "[.S [.DP a [.NP patient gardener ] ] [.VP lives-at Hill-House ] ]",
+                "targets": [
+                  "Ex[patient(w0,x) & gardener(w0,x) & live_at(w0,x,hill_house)]"
+                ]
+              },
+              {
+                "id": "the",
+                "sentence": "The gardener is patient.",
+                "tree": "[.S [.DP the gardener ] [.VP is patient ] ]",
+                "targets": [
+                  "patient(w0,Ix.gardener(w0,x))"
+                ]
+              },
+              {
+                "id": "every",
+                "sentence": "Every gardener is quick.",
+                "tree": "[.S [.DP every gardener ] [.VP is quick ] ]",
+                "targets": [
+                  "Ax[gardener(w0,x) -> quick(w0,x)]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "operator",
+            "title": "B. Intensional Function Application (§1.2.2, §1.3.2–1.3.3)",
+            "instructions": "The operator takes a proposition, of type ⟨s,t⟩, and its sister is of type t. Intensional Function Application gives it the sister’s intension. The three entries are the three stages of the analysis: one world described by the novel, the world it describes as it is written in w, and all the worlds compatible with it in w.",
+            "derivations": [
+              {
+                "id": "ex15",
+                "sentence": "In the world of the novel, a patient gardener lives at Hill House. (Ex. 1.5: one world)",
+                "tree": "[.S in-the-novel-1 [.S [.DP a [.NP patient gardener ] ] [.VP lives-at Hill-House ] ] ]",
+                "targets": [
+                  "Ex[patient(Iw'.told(w'),x) & gardener(Iw'.told(w'),x) & live_at(Iw'.told(w'),x,hill_house)]"
+                ]
+              },
+              {
+                "id": "contingent",
+                "sentence": "In the world of the novel, Nora is quick. (§1.3.2: tied to w)",
+                "tree": "[.S in-the-novel-2 [.S Nora [.VP is quick ] ] ]",
+                "targets": [
+                  "quick(Iw'.told(w0,w'),nora)"
+                ]
+              },
+              {
+                "id": "compatible",
+                "sentence": "In the world of the novel, a patient gardener lives at Hill House. (§1.3.3: all compatible worlds)",
+                "tree": "[.S in-the-novel [.S [.DP a [.NP patient gardener ] ] [.VP lives-at Hill-House ] ] ]",
+                "targets": [
+                  "Aw'[told(w0,w') -> Ex[patient(w',x) & gardener(w',x) & live_at(w',x,hill_house)]]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "and",
+            "title": "C. Two entries for “and” (§1.3.1)",
+            "instructions": "The first tree has the extensional “and”, of type ⟨t,⟨t,t⟩⟩, and the second one that takes the intensions of both conjuncts. Compare the results.",
+            "derivations": [
+              {
+                "id": "ext",
+                "sentence": "In the world of the novel, Nora is quick and Idris is patient. (Ex. 1.8, extensional)",
+                "tree": "[.S in-the-novel [.S [.S Nora [.VP is quick ] ] [.ConjP and [.S Idris [.VP is patient ] ] ] ] ]",
+                "targets": [
+                  "Aw'[told(w0,w') -> [quick(w',nora) & patient(w',idris)]]"
+                ]
+              },
+              {
+                "id": "int",
+                "sentence": "In the world of the novel, Nora is quick and Idris is patient. (Ex. 1.8, intensional)",
+                "tree": "[.S in-the-novel [.S [.S Nora [.VP is quick ] ] [.ConjP and-int [.S Idris [.VP is patient ] ] ] ] ]",
+                "targets": [
+                  "Aw'[told(w0,w') -> [quick(w',nora) & patient(w',idris)]]"
+                ]
+              }
+            ]
+          }
+        ],
+        "meta": {
+          "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §1.2-1.3",
+          "tags": [
+            "intensional-semantics"
+          ]
+        }
+      }
+    },
+    {
+      "key": "vfh2.1-attitudes",
+      "title": "Attitudes (§2.1)",
+      "content": {
+        "compose": 1,
+        "id": "vfh2.1-attitudes",
+        "title": "Attitudes (§2.1)",
+        "subtitle": "Belief as quantification over the worlds compatible with what someone believes",
+        "notation": "hk",
+        "domain": {
+          "multiLetterNames": true,
+          "constants": {
+            "e": "nora idris petra tomas greta rosa hill_house",
+            "s": "w0"
+          },
+          "variables": {
+            "e": "x y z",
+            "s": "w w' w'' w'''",
+            "st": "p q r",
+            "et": "P Q X Y",
+            "<s,et>": "R",
+            "t": "t"
+          }
+        },
+        "lexicon": [
+          {
+            "words": [
+              "Nora"
+            ],
+            "denotation": "nora"
+          },
+          {
+            "words": [
+              "Idris"
+            ],
+            "denotation": "idris"
+          },
+          {
+            "words": [
+              "Petra"
+            ],
+            "denotation": "petra"
+          },
+          {
+            "words": [
+              "Rosa"
+            ],
+            "denotation": "rosa"
+          },
+          {
+            "words": [
+              "is"
+            ],
+            "denotation": "LX.X"
+          },
+          {
+            "words": [
+              "a"
+            ],
+            "denotation": "LX.X"
+          },
+          {
+            "words": [
+              "that"
+            ],
+            "denotation": "Lt.t"
+          },
+          {
+            "words": [
+              "forger"
+            ],
+            "denotation": "Lx.forger(w0,x)"
+          },
+          {
+            "words": [
+              "courier"
+            ],
+            "denotation": "Lx.courier(w0,x)"
+          },
+          {
+            "words": [
+              "is-from-Cork"
+            ],
+            "denotation": "Lx.from_cork(w0,x)"
+          },
+          {
+            "words": [
+              "believes"
+            ],
+            "denotation": "Lp.Lx.Aw'[dox(w0,x,w') -> p(w')]"
+          },
+          {
+            "words": [
+              "believes-1"
+            ],
+            "denotation": "Lp.Lx.(p = Lw'.dox(w0,x,w'))"
+          },
+          {
+            "words": [
+              "believes-2"
+            ],
+            "denotation": "Lp.Lx.Ew'[dox(w0,x,w') & p(w')]"
+          },
+          {
+            "words": [
+              "alleged"
+            ],
+            "denotation": "LR.Lx.Ey.Aw'[allege(w0,y,w') -> R(w')(x)]"
+          },
+          {
+            "words": [
+              "alleges"
+            ],
+            "denotation": "Lp.Lx.Aw'[allege(w0,x,w') -> p(w')]"
+          }
+        ],
+        "rules": {
+          "composition": {
+            "functionApplication": true,
+            "nonBranchingNodes": true,
+            "intensionalFunctionApplication": true
+          }
+        },
+        "exercises": [
+          {
+            "id": "believe",
+            "title": "A. Hintikka’s entry (§2.1.1)",
+            "instructions": "The verb takes the intension of its complement. dox(w,x,w′) holds of the worlds w′ compatible with what x believes in w.",
+            "derivations": [
+              {
+                "id": "spy",
+                "sentence": "Nora believes that Rosa is a courier. (5)",
+                "tree": "[.S Nora [.VP believes [.CP that [.S Rosa [.VP is [.DP a courier ] ] ] ] ] ]",
+                "targets": [
+                  "Aw'[dox(w0,nora,w') -> courier(w',rosa)]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "attempts",
+            "title": "B. Two entries that fail (Ex. 2.1)",
+            "instructions": "The first entry identifies the proposition with the set of belief worlds. The second asks for one belief world in which it is true. Derive what each predicts, then describe a situation in which the prediction and the sentence come apart.",
+            "derivations": [
+              {
+                "id": "identity",
+                "sentence": "Nora believes Rosa is a courier. (attempt 1)",
+                "tree": "[.S Nora [.VP believes-1 [.S Rosa [.VP is [.DP a courier ] ] ] ] ]",
+                "targets": [
+                  "(Lw'.courier(w',rosa)) = (Lw'.dox(w0,nora,w'))"
+                ]
+              },
+              {
+                "id": "overlap",
+                "sentence": "Nora believes Rosa is a courier. (attempt 2)",
+                "tree": "[.S Nora [.VP believes-2 [.S Rosa [.VP is [.DP a courier ] ] ] ] ]",
+                "targets": [
+                  "Ew'[dox(w0,nora,w') & courier(w',rosa)]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "alleged",
+            "title": "C. An intensional adjective (Ex. 2.3)",
+            "instructions": "The adjective takes the intension of its noun, of type ⟨s,⟨e,t⟩⟩. The entry given here is one answer to the exercise: someone alleges it. The second sentence has the verb.",
+            "derivations": [
+              {
+                "id": "adj",
+                "sentence": "Rosa is an alleged forger.",
+                "tree": "[.S Rosa [.VP is [.DP a [.NP alleged forger ] ] ] ]",
+                "targets": [
+                  "Ey.Aw'[allege(w0,y,w') -> forger(w',rosa)]"
+                ]
+              },
+              {
+                "id": "verb",
+                "sentence": "Petra alleges that Rosa is a forger.",
+                "tree": "[.S Petra [.VP alleges [.CP that [.S Rosa [.VP is [.DP a forger ] ] ] ] ] ]",
+                "targets": [
+                  "Aw'[allege(w0,petra,w') -> forger(w',rosa)]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "iterated",
+            "title": "D. Iterated attitudes (Ex. 2.4)",
+            "instructions": "The lower belief is ascribed in the worlds of the higher one, so its own belief worlds are those of the subject in w′.",
+            "derivations": [
+              {
+                "id": "ex24",
+                "sentence": "Nora believes that Idris believes that Petra is from Cork.",
+                "tree": "[.S Nora [.VP believes [.CP that [.S Idris [.VP believes [.CP that [.S Petra is-from-Cork ] ] ] ] ] ] ]",
+                "targets": [
+                  "Aw'[dox(w0,nora,w') -> Aw''[dox(w',idris,w'') -> from_cork(w'',petra)]]"
+                ]
+              }
+            ]
+          }
+        ],
+        "meta": {
+          "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §2.1",
+          "tags": [
+            "intensional-semantics"
+          ]
+        }
+      }
+    },
+    {
+      "key": "vfh2.2-conditionals",
+      "title": "Conditionals (§2.2)",
+      "content": {
+        "compose": 1,
+        "id": "vfh2.2-conditionals",
+        "title": "Conditionals (§2.2)",
+        "subtitle": "A first entry for “if”, with the relevant worlds fixed by the entry and then by a silent variable",
+        "notation": "hk",
+        "domain": {
+          "multiLetterNames": true,
+          "constants": {
+            "e": "nora idris petra tomas greta rosa hill_house",
+            "s": "w0"
+          },
+          "variables": {
+            "e": "x y z",
+            "s": "w w' w'' w'''",
+            "st": "p q r c4",
+            "et": "P Q X Y",
+            "<s,st>": "R f3",
+            "t": "t"
+          }
+        },
+        "lexicon": [
+          {
+            "words": [
+              "Nora"
+            ],
+            "denotation": "nora"
+          },
+          {
+            "words": [
+              "the-river-floods"
+            ],
+            "denotation": "flood(w0)"
+          },
+          {
+            "words": [
+              "the-bridge-closes"
+            ],
+            "denotation": "close(w0)"
+          },
+          {
+            "words": [
+              "believes"
+            ],
+            "denotation": "Lp.Lx.Aw'[dox(w0,x,w') -> p(w')]"
+          },
+          {
+            "words": [
+              "that"
+            ],
+            "denotation": "Lt.t"
+          },
+          {
+            "words": [
+              "if-1"
+            ],
+            "denotation": "Lp.Lq.Aw'[[p(w') & like(w0,w')] -> q(w')]"
+          },
+          {
+            "words": [
+              "if"
+            ],
+            "denotation": "LR.Lp.Lq.Aw'[[R(w0)(w') & p(w')] -> q(w')]"
+          },
+          {
+            "words": [
+              "if-c"
+            ],
+            "denotation": "Lr.Lp.Lq.Aw'[[r(w') & p(w')] -> q(w')]"
+          },
+          {
+            "words": [
+              "f3"
+            ],
+            "denotation": "f3"
+          },
+          {
+            "words": [
+              "c4"
+            ],
+            "denotation": "c4"
+          }
+        ],
+        "rules": {
+          "composition": {
+            "functionApplication": true,
+            "nonBranchingNodes": true,
+            "intensionalFunctionApplication": true
+          }
+        },
+        "exercises": [
+          {
+            "id": "draft",
+            "title": "A. First draft",
+            "instructions": "The entry names the relation itself: like(w,w′) holds when w′ is relevantly like w.",
+            "derivations": [
+              {
+                "id": "strict",
+                "sentence": "If the river floods, the bridge closes.",
+                "tree": "[.S [.CP if-1 the-river-floods ] the-bridge-closes ]",
+                "targets": [
+                  "Aw'[[flood(w') & like(w0,w')] -> close(w')]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "flavour",
+            "title": "B. A flavour variable",
+            "instructions": "The variable f₃, of type ⟨s,⟨s,t⟩⟩, is a free pronoun whose value the context gives. It is the first argument of “if”.",
+            "derivations": [
+              {
+                "id": "f",
+                "sentence": "If the river floods, the bridge closes.",
+                "tree": "[.S [.CP [.C if f3 ] the-river-floods ] the-bridge-closes ]",
+                "targets": [
+                  "Aw'[[f3(w0)(w') & flood(w')] -> close(w')]"
+                ]
+              },
+              {
+                "id": "ex25",
+                "sentence": "Nora believes that if the river floods, the bridge closes. (Ex. 2.5)",
+                "tree": "[.S Nora [.VP believes [.CP that [.S [.CP [.C if f3 ] the-river-floods ] the-bridge-closes ] ] ] ]",
+                "targets": [
+                  "Aw'[dox(w0,nora,w') -> Aw''[[f3(w')(w'') & flood(w'')] -> close(w'')]]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "set",
+            "title": "C. A set of worlds in its place (Ex. 2.6)",
+            "instructions": "Here the silent variable c₄ is of type ⟨s,t⟩, a set of worlds. Compare the second result with the last one above: look for the world the restriction depends on.",
+            "derivations": [
+              {
+                "id": "simple",
+                "sentence": "If the river floods, the bridge closes.",
+                "tree": "[.S [.CP [.C if-c c4 ] the-river-floods ] the-bridge-closes ]",
+                "targets": [
+                  "Aw'[[c4(w') & flood(w')] -> close(w')]"
+                ]
+              },
+              {
+                "id": "embedded",
+                "sentence": "Nora believes that if the river floods, the bridge closes.",
+                "tree": "[.S Nora [.VP believes [.CP that [.S [.CP [.C if-c c4 ] the-river-floods ] the-bridge-closes ] ] ] ]",
+                "targets": [
+                  "Aw'[dox(w0,nora,w') -> Aw''[[c4(w'') & flood(w'')] -> close(w'')]]"
+                ]
+              }
+            ]
+          }
+        ],
+        "meta": {
+          "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §2.2",
+          "tags": [
+            "intensional-semantics"
+          ]
+        }
+      }
+    },
+    {
+      "key": "vfh2.3-modals",
+      "title": "Modals (§2.3)",
+      "content": {
+        "compose": 1,
+        "id": "vfh2.3-modals",
+        "title": "Modals (§2.3)",
+        "subtitle": "Quantifiers over worlds, and a silent variable for the flavour",
+        "notation": "hk",
+        "domain": {
+          "multiLetterNames": true,
+          "constants": {
+            "e": "nora idris petra tomas greta rosa hill_house",
+            "s": "w0"
+          },
+          "variables": {
+            "e": "x y z",
+            "s": "w w' w'' w'''",
+            "st": "p q r",
+            "et": "P Q X Y",
+            "<s,st>": "R f1 f2 f17",
+            "t": "t"
+          }
+        },
+        "lexicon": [
+          {
+            "words": [
+              "Nora"
+            ],
+            "denotation": "nora"
+          },
+          {
+            "words": [
+              "Idris"
+            ],
+            "denotation": "idris"
+          },
+          {
+            "words": [
+              "smart"
+            ],
+            "denotation": "Lx.smart(w0,x)"
+          },
+          {
+            "words": [
+              "stay"
+            ],
+            "denotation": "Lx.stay(w0,x)"
+          },
+          {
+            "words": [
+              "wait"
+            ],
+            "denotation": "Lx.wait(w0,x)"
+          },
+          {
+            "words": [
+              "be-quiet"
+            ],
+            "denotation": "Lx.quiet(w0,x)"
+          },
+          {
+            "words": [
+              "be"
+            ],
+            "denotation": "LX.X"
+          },
+          {
+            "words": [
+              "not"
+            ],
+            "denotation": "Lt.~t"
+          },
+          {
+            "words": [
+              "must-0"
+            ],
+            "denotation": "Lp.Aw'.p(w')"
+          },
+          {
+            "words": [
+              "may-0"
+            ],
+            "denotation": "Lp.Ew'.p(w')"
+          },
+          {
+            "words": [
+              "may-ev"
+            ],
+            "denotation": "Lp.Ew'[evid(w0,w') & p(w')]"
+          },
+          {
+            "words": [
+              "must-ev"
+            ],
+            "denotation": "Lp.Aw'[evid(w0,w') -> p(w')]"
+          },
+          {
+            "words": [
+              "have-to-rule"
+            ],
+            "denotation": "Lp.Aw'[rules(w0,w') -> p(w')]"
+          },
+          {
+            "words": [
+              "must"
+            ],
+            "denotation": "LR.Lq.Aw'[R(w0)(w') -> q(w')]"
+          },
+          {
+            "words": [
+              "may"
+            ],
+            "denotation": "LR.Lq.Ew'[R(w0)(w') & q(w')]"
+          },
+          {
+            "words": [
+              "have-to"
+            ],
+            "denotation": "LR.Lq.Aw'[R(w0)(w') -> q(w')]"
+          },
+          {
+            "words": [
+              "might"
+            ],
+            "denotation": "LR.Lq.Ew'[R(w0)(w') & q(w')]"
+          },
+          {
+            "words": [
+              "f1"
+            ],
+            "denotation": "f1"
+          },
+          {
+            "words": [
+              "f2"
+            ],
+            "denotation": "f2"
+          },
+          {
+            "words": [
+              "f17"
+            ],
+            "denotation": "f17"
+          }
+        ],
+        "rules": {
+          "composition": {
+            "functionApplication": true,
+            "nonBranchingNodes": true,
+            "intensionalFunctionApplication": true,
+            "predicateAbstraction": true
+          }
+        },
+        "exercises": [
+          {
+            "id": "syntax",
+            "title": "A. Raised and reconstructed subjects (§2.3.1)",
+            "instructions": "In the first tree the subject has raised over the modal and left a trace. In the second it is in its lower position. For a name the two come to the same thing.",
+            "derivations": [
+              {
+                "id": "raised",
+                "sentence": "Nora may be smart. (raised subject)",
+                "tree": "[.S Nora [.LP 1 [.S may-0 [.S t_1 [.VP be smart ] ] ] ] ]",
+                "targets": [
+                  "Ew'.smart(w',nora)"
+                ]
+              },
+              {
+                "id": "low",
+                "sentence": "Nora may be smart. (reconstructed subject)",
+                "tree": "[.S may-0 [.S Nora [.VP be smart ] ] ]",
+                "targets": [
+                  "Ew'.smart(w',nora)"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "duals",
+            "title": "B. “must” and “may” with negation (§2.3.2)",
+            "instructions": "The entries quantify over all worlds. “must” with a clause is equivalent to “not may not” with it: derive both and compare them by the duality of ∀ and ∃.",
+            "derivations": [
+              {
+                "id": "must",
+                "sentence": "Nora must stay.",
+                "tree": "[.S must-0 [.S Nora stay ] ]",
+                "targets": [
+                  "Aw'.stay(w',nora)"
+                ]
+              },
+              {
+                "id": "notmaynot",
+                "sentence": "It is not the case that Nora may not stay.",
+                "tree": "[.S not [.S may-0 [.S not [.S Nora stay ] ] ] ]",
+                "targets": [
+                  "~Ew'.~stay(w',nora)"
+                ]
+              },
+              {
+                "id": "may",
+                "sentence": "Nora may stay.",
+                "tree": "[.S may-0 [.S Nora stay ] ]",
+                "targets": [
+                  "Ew'.stay(w',nora)"
+                ]
+              },
+              {
+                "id": "notmustnot",
+                "sentence": "It is not the case that Nora must not stay.",
+                "tree": "[.S not [.S must-0 [.S not [.S Nora stay ] ] ] ]",
+                "targets": [
+                  "~Aw'.~stay(w',nora)"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "contingent",
+            "title": "C. Evidence and rules (§2.3.3)",
+            "instructions": "Each entry now mentions w: the worlds compatible with the evidence in w, or with the rules in w.",
+            "derivations": [
+              {
+                "id": "evidence",
+                "sentence": "Idris may stay. (given the evidence)",
+                "tree": "[.S may-ev [.S Idris stay ] ]",
+                "targets": [
+                  "Ew'[evid(w0,w') & stay(w',idris)]"
+                ]
+              },
+              {
+                "id": "must-evidence",
+                "sentence": "Idris must stay. (given the evidence)",
+                "tree": "[.S must-ev [.S Idris stay ] ]",
+                "targets": [
+                  "Aw'[evid(w0,w') -> stay(w',idris)]"
+                ]
+              },
+              {
+                "id": "rules",
+                "sentence": "Idris has to be quiet. (given the rules)",
+                "tree": "[.S have-to-rule [.S Idris be-quiet ] ]",
+                "targets": [
+                  "Aw'[rules(w0,w') -> quiet(w',idris)]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "flavour",
+            "title": "D. The flavour as an argument (§2.3.5)",
+            "instructions": "The modal takes a silent variable of type ⟨s,⟨s,t⟩⟩ and then the proposition. The context assigns the variable its value, such as the rules in force in each world.",
+            "derivations": [
+              {
+                "id": "ex27",
+                "sentence": "Idris must be quiet. (Ex. 2.7)",
+                "tree": "[.S [.M must f17 ] [.S Idris be-quiet ] ]",
+                "targets": [
+                  "Aw'[f17(w0)(w') -> quiet(w',idris)]"
+                ]
+              },
+              {
+                "id": "may",
+                "sentence": "Idris may be quiet.",
+                "tree": "[.S [.M may f17 ] [.S Idris be-quiet ] ]",
+                "targets": [
+                  "Ew'[f17(w0)(w') & quiet(w',idris)]"
+                ]
+              },
+              {
+                "id": "ex213",
+                "sentence": "Nora might have to wait. (Ex. 2.13)",
+                "tree": "[.S [.M might f1 ] [.S [.M have-to f2 ] [.S Nora wait ] ] ]",
+                "targets": [
+                  "Ew'[f1(w0)(w') & Aw''[f2(w')(w'') -> wait(w'',nora)]]"
+                ]
+              }
+            ]
+          }
+        ],
+        "meta": {
+          "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §2.3",
+          "tags": [
+            "intensional-semantics"
+          ]
+        }
+      }
+    },
+    {
+      "key": "vfh2.4-backgrounds",
+      "title": "Conversational Backgrounds (§2.4.2)",
+      "content": {
+        "compose": 1,
+        "id": "vfh2.4-backgrounds",
+        "title": "Conversational Backgrounds (§2.4.2)",
+        "subtitle": "Modals restricted by a set of propositions",
+        "notation": "hk",
+        "domain": {
+          "multiLetterNames": true,
+          "constants": {
+            "e": "nora idris petra tomas greta rosa hill_house",
+            "s": "w0"
+          },
+          "variables": {
+            "e": "x y z",
+            "s": "w w' w'' w'''",
+            "st": "p q r",
+            "et": "P Q X Y",
+            "<s,<st,t>>": "M m1",
+            "<s,st>": "R"
+          }
+        },
+        "lexicon": [
+          {
+            "words": [
+              "Idris"
+            ],
+            "denotation": "idris"
+          },
+          {
+            "words": [
+              "win"
+            ],
+            "denotation": "Lx.win(w0,x)"
+          },
+          {
+            "words": [
+              "must-K"
+            ],
+            "denotation": "LM.Lp.Aw'[Aq[M(w0)(q) -> q(w')] -> p(w')]"
+          },
+          {
+            "words": [
+              "must"
+            ],
+            "denotation": "LR.Lp.Aw'[R(w0)(w') -> p(w')]"
+          },
+          {
+            "words": [
+              "ACC"
+            ],
+            "denotation": "LM.Lw.Lw'.Ap[M(w)(p) -> p(w')]"
+          },
+          {
+            "words": [
+              "m1"
+            ],
+            "denotation": "m1"
+          }
+        ],
+        "rules": {
+          "composition": {
+            "functionApplication": true,
+            "nonBranchingNodes": true,
+            "intensionalFunctionApplication": true
+          }
+        },
+        "exercises": [
+          {
+            "id": "premises",
+            "title": "A. A set of propositions",
+            "instructions": "The variable m₁ assigns to each world a set of propositions, such as what is known there. “must-K” quantifies over the worlds in which all of them are true.",
+            "derivations": [
+              {
+                "id": "kratzer",
+                "sentence": "Idris must win. (in view of what is known)",
+                "tree": "[.S [.M must-K m1 ] [.S Idris win ] ]",
+                "targets": [
+                  "Aw'[Aq[m1(w0)(q) -> q(w')] -> win(w',idris)]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "corresponding",
+            "title": "B. The corresponding accessibility relation (57)",
+            "instructions": "ACC turns a conversational background into the relation it corresponds to, for the “must” that takes a relation. Compare the result with the one above.",
+            "derivations": [
+              {
+                "id": "acc",
+                "sentence": "Idris must win. (by the relation)",
+                "tree": "[.S [.M must [.F ACC m1 ] ] [.S Idris win ] ]",
+                "targets": [
+                  "Aw'[Ap[m1(w0)(p) -> p(w')] -> win(w',idris)]"
+                ]
+              }
+            ]
+          }
+        ],
+        "meta": {
+          "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §2.4.2",
+          "tags": [
+            "intensional-semantics"
+          ]
+        }
+      }
+    },
+    {
+      "key": "vfh3.1-if-and-modals",
+      "title": "Conditionals with Modals: The Problem (§3.1.1–3.1.2)",
+      "content": {
+        "compose": 1,
+        "id": "vfh3.1-if-and-modals",
+        "title": "Conditionals with Modals: The Problem (§3.1.1–3.1.2)",
+        "subtitle": "“if” as an operator of its own beside a modal",
+        "notation": "hk",
+        "domain": {
+          "multiLetterNames": true,
+          "constants": {
+            "e": "nora idris petra tomas greta rosa hill_house",
+            "s": "w0"
+          },
+          "variables": {
+            "e": "x y z",
+            "s": "w w' w'' w'''",
+            "st": "p q r",
+            "et": "P Q X Y",
+            "<s,st>": "R f1 f2"
+          }
+        },
+        "lexicon": [
+          {
+            "words": [
+              "Idris"
+            ],
+            "denotation": "idris"
+          },
+          {
+            "words": [
+              "we-are-on-the-coast-road"
+            ],
+            "denotation": "coast_road(w0)"
+          },
+          {
+            "words": [
+              "we-are-in-Arran"
+            ],
+            "denotation": "arran(w0)"
+          },
+          {
+            "words": [
+              "broke"
+            ],
+            "denotation": "Lx.broke(w0,x)"
+          },
+          {
+            "words": [
+              "be"
+            ],
+            "denotation": "LX.X"
+          },
+          {
+            "words": [
+              "pay-the-toll"
+            ],
+            "denotation": "Lx.pay(w0,x)"
+          },
+          {
+            "words": [
+              "if"
+            ],
+            "denotation": "LR.Lp.Lq.Aw'[[R(w0)(w') & p(w')] -> q(w')]"
+          },
+          {
+            "words": [
+              "have-to"
+            ],
+            "denotation": "LR.Lq.Aw'[R(w0)(w') -> q(w')]"
+          },
+          {
+            "words": [
+              "must"
+            ],
+            "denotation": "LR.Lq.Aw'[R(w0)(w') -> q(w')]"
+          },
+          {
+            "words": [
+              "might"
+            ],
+            "denotation": "LR.Lq.Ew'[R(w0)(w') & q(w')]"
+          },
+          {
+            "words": [
+              "f1"
+            ],
+            "denotation": "f1"
+          },
+          {
+            "words": [
+              "f2"
+            ],
+            "denotation": "f2"
+          }
+        ],
+        "rules": {
+          "composition": {
+            "functionApplication": true,
+            "nonBranchingNodes": true,
+            "intensionalFunctionApplication": true
+          }
+        },
+        "exercises": [
+          {
+            "id": "antecedent",
+            "title": "A. A modal in the antecedent (§3.1.1)",
+            "instructions": "The conditional leads to worlds in which the modal claim holds. The modal’s own worlds are those f₂ gives for each of them.",
+            "derivations": [
+              {
+                "id": "pay",
+                "sentence": "If Idris has to pay the toll, he is broke. (2)",
+                "tree": "[.S [.CP [.C if f1 ] [.S [.M have-to f2 ] [.S Idris pay-the-toll ] ] ] [.S Idris [.VP be broke ] ] ]",
+                "targets": [
+                  "Aw'[[f1(w0)(w') & Aw''[f2(w')(w'') -> pay(w'',idris)]] -> broke(w',idris)]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "consequent",
+            "title": "B. A modal in the consequent (§3.1.2)",
+            "instructions": "Take f₁ and f₂ to give the worlds compatible with the travellers’ evidence. In each result the antecedent restricts w′, and the modal quantifies over the worlds f₂ gives for w′, whether or not the antecedent is true in them.",
+            "derivations": [
+              {
+                "id": "bare",
+                "sentence": "If we are on the coast road, we are in Arran. (8)",
+                "tree": "[.S [.CP [.C if f1 ] we-are-on-the-coast-road ] we-are-in-Arran ]",
+                "targets": [
+                  "Aw'[[f1(w0)(w') & coast_road(w')] -> arran(w')]"
+                ]
+              },
+              {
+                "id": "might",
+                "sentence": "If we are on the coast road, we might be in Arran. (9a)",
+                "tree": "[.S [.CP [.C if f1 ] we-are-on-the-coast-road ] [.S [.M might f2 ] we-are-in-Arran ] ]",
+                "targets": [
+                  "Aw'[[f1(w0)(w') & coast_road(w')] -> Ew''[f2(w')(w'') & arran(w'')]]"
+                ]
+              },
+              {
+                "id": "must",
+                "sentence": "If we are on the coast road, we must be in Arran. (9c)",
+                "tree": "[.S [.CP [.C if f1 ] we-are-on-the-coast-road ] [.S [.M must f2 ] we-are-in-Arran ] ]",
+                "targets": [
+                  "Aw'[[f1(w0)(w') & coast_road(w')] -> Aw''[f2(w')(w'') -> arran(w'')]]"
+                ]
+              },
+              {
+                "id": "wide",
+                "sentence": "If we are on the coast road, we must be in Arran. (the modal over the conditional)",
+                "tree": "[.S [.M must f2 ] [.S [.CP [.C if f1 ] we-are-on-the-coast-road ] we-are-in-Arran ] ]",
+                "targets": [
+                  "Aw'[f2(w0)(w') -> Aw''[[f1(w')(w'') & coast_road(w'')] -> arran(w'')]]"
+                ]
+              }
+            ]
+          }
+        ],
+        "meta": {
+          "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §3.1.1-3.1.2",
+          "tags": [
+            "intensional-semantics"
+          ]
+        }
+      }
+    },
+    {
+      "key": "vfh3.2-restrictors",
+      "title": "If-Clauses as Restrictors (§3.1.3)",
+      "content": {
+        "compose": 1,
+        "id": "vfh3.2-restrictors",
+        "title": "If-Clauses as Restrictors (§3.1.3)",
+        "subtitle": "The entry for “if” is for you to write",
+        "notation": "hk",
+        "domain": {
+          "multiLetterNames": true,
+          "constants": {
+            "e": "nora idris petra tomas greta rosa hill_house",
+            "s": "w0"
+          },
+          "variables": {
+            "e": "x y z",
+            "s": "w w' w'' w'''",
+            "st": "p q r",
+            "et": "P Q X Y",
+            "<s,st>": "R f3",
+            "t": "u v"
+          }
+        },
+        "lexicon": [
+          {
+            "words": [
+              "we-are-on-the-coast-road"
+            ],
+            "denotation": "coast_road(w0)"
+          },
+          {
+            "words": [
+              "we-are-in-Arran"
+            ],
+            "denotation": "arran(w0)"
+          },
+          {
+            "words": [
+              "we-are-near-the-pier"
+            ],
+            "denotation": "pier(w0)"
+          },
+          {
+            "words": [
+              "Nora-left-early"
+            ],
+            "denotation": "leave_early(w0,nora)"
+          },
+          {
+            "words": [
+              "Nora-caught-the-ferry"
+            ],
+            "denotation": "catch_ferry(w0,nora)"
+          },
+          {
+            "words": [
+              "and"
+            ],
+            "denotation": "Lu.Lv.[v & u]"
+          },
+          {
+            "words": [
+              "if"
+            ],
+            "denotation": "Lp.LR.Lw.Lw'.[R(w)(w') & p(w')]",
+            "studentWrites": true
+          },
+          {
+            "words": [
+              "must"
+            ],
+            "denotation": "LR.Lq.Aw'[R(w0)(w') -> q(w')]"
+          },
+          {
+            "words": [
+              "might"
+            ],
+            "denotation": "LR.Lq.Ew'[R(w0)(w') & q(w')]"
+          },
+          {
+            "words": [
+              "NEC"
+            ],
+            "denotation": "LR.Lq.Aw'[R(w0)(w') -> q(w')]"
+          },
+          {
+            "words": [
+              "f3"
+            ],
+            "denotation": "f3"
+          }
+        ],
+        "rules": {
+          "composition": {
+            "functionApplication": true,
+            "nonBranchingNodes": true,
+            "intensionalFunctionApplication": true
+          }
+        },
+        "exercises": [
+          {
+            "id": "restrict",
+            "title": "A. The if-clause beside the flavour variable (Ex. 3.1)",
+            "instructions": "“if” takes the antecedent, a proposition of type ⟨s,t⟩, and then the relation f₃, of type ⟨s,⟨s,t⟩⟩. It gives back a relation: a world w′ stands in it to w when f₃ relates w to w′ and the antecedent is true in w′. Write the entry, then compose.",
+            "derivations": [
+              {
+                "id": "must",
+                "sentence": "If we are on the coast road, we must be in Arran. (17)",
+                "tree": "[.S [.M must [.F f3 [.CP if we-are-on-the-coast-road ] ] ] we-are-in-Arran ]",
+                "targets": [
+                  "Aw'[[f3(w0)(w') & coast_road(w')] -> arran(w')]"
+                ]
+              },
+              {
+                "id": "might",
+                "sentence": "If we are on the coast road, we might be in Arran. (9a)",
+                "tree": "[.S [.M might [.F f3 [.CP if we-are-on-the-coast-road ] ] ] we-are-in-Arran ]",
+                "targets": [
+                  "Ew'[[f3(w0)(w') & coast_road(w')] & arran(w')]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "covert",
+            "title": "B. A silent necessity operator",
+            "instructions": "A conditional with no modal has the silent operator NEC, with the meaning of “must”.",
+            "derivations": [
+              {
+                "id": "bare",
+                "sentence": "If Nora left early, she caught the ferry.",
+                "tree": "[.S [.M NEC [.F f3 [.CP if Nora-left-early ] ] ] Nora-caught-the-ferry ]",
+                "targets": [
+                  "Aw'[[f3(w0)(w') & leave_early(w',nora)] -> catch_ferry(w',nora)]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "two",
+            "title": "C. Two modals in the consequent (Ex. 3.2)",
+            "instructions": "On this structure, one answer to the exercise, each modal has the if-clause as its restrictor.",
+            "derivations": [
+              {
+                "id": "both",
+                "sentence": "If we are on the coast road, we must be in Arran and might be near the pier. (15)",
+                "tree": "[.S [.S [.M must [.F f3 [.CP if we-are-on-the-coast-road ] ] ] we-are-in-Arran ] [.ConjP and [.S [.M might [.F f3 [.CP if we-are-on-the-coast-road ] ] ] we-are-near-the-pier ] ] ]",
+                "targets": [
+                  "Aw'[[f3(w0)(w') & coast_road(w')] -> arran(w')] & Ew'[[f3(w0)(w') & coast_road(w')] & pier(w')]"
+                ]
+              }
+            ]
+          }
+        ],
+        "meta": {
+          "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §3.1.3",
+          "tags": [
+            "intensional-semantics"
+          ]
+        }
+      }
+    },
+    {
+      "key": "vfh3.3-ordering",
+      "title": "Ordering (§3.2–3.3)",
+      "content": {
+        "compose": 1,
+        "id": "vfh3.3-ordering",
+        "title": "Ordering (§3.2–3.3)",
+        "subtitle": "Modals with a modal base and an ordering source",
+        "notation": "hk",
+        "domain": {
+          "multiLetterNames": true,
+          "constants": {
+            "e": "nora idris petra tomas greta rosa hill_house",
+            "s": "w0",
+            "<<s,st>,<st,st>>": "best",
+            "<<st,t>,<st,st>>": "opt"
+          },
+          "variables": {
+            "e": "x y z",
+            "s": "w w' w'' w'''",
+            "st": "p q r",
+            "et": "P Q X Y",
+            "<s,st>": "R f1 f2 f3",
+            "<s,<s,st>>": "S g4",
+            "<s,<st,t>>": "O o1 o2 o5"
+          }
+        },
+        "lexicon": [
+          {
+            "words": [
+              "Nora"
+            ],
+            "denotation": "nora"
+          },
+          {
+            "words": [
+              "Idris"
+            ],
+            "denotation": "idris"
+          },
+          {
+            "words": [
+              "leave"
+            ],
+            "denotation": "Lx.leave(w0,x)"
+          },
+          {
+            "words": [
+              "pay-a-fine"
+            ],
+            "denotation": "Lx.pay_fine(w0,x)"
+          },
+          {
+            "words": [
+              "the-rent-is-late"
+            ],
+            "denotation": "late(w0)"
+          },
+          {
+            "words": [
+              "Petra-sings-in-public"
+            ],
+            "denotation": "sing(w0,petra)"
+          },
+          {
+            "words": [
+              "must-pre"
+            ],
+            "denotation": "LR.LS.Lp.Aw'[best(S(w0))(R(w0))(w') -> p(w')]"
+          },
+          {
+            "words": [
+              "may-pre"
+            ],
+            "denotation": "LR.LS.Lp.Ew'[best(S(w0))(R(w0))(w') & p(w')]",
+            "studentWrites": true
+          },
+          {
+            "words": [
+              "must"
+            ],
+            "denotation": "LR.LO.Lp.Aw'[opt(O(w0))(R(w0))(w') -> p(w')]"
+          },
+          {
+            "words": [
+              "has-to"
+            ],
+            "denotation": "LR.LO.Lp.Aw'[opt(O(w0))(R(w0))(w') -> p(w')]"
+          },
+          {
+            "words": [
+              "NEC"
+            ],
+            "denotation": "LR.LO.Lp.Aw'[opt(O(w0))(R(w0))(w') -> p(w')]"
+          },
+          {
+            "words": [
+              "if"
+            ],
+            "denotation": "Lp.LR.Lw.Lw'.[R(w)(w') & p(w')]"
+          },
+          {
+            "words": [
+              "if-op"
+            ],
+            "denotation": "LR.LO.Lp.Lq.Aw'[opt(O(w0))(Lw''.[R(w0)(w'') & p(w'')])(w') -> q(w')]"
+          },
+          {
+            "words": [
+              "I-struck-the-match"
+            ],
+            "denotation": "strike(w0)"
+          },
+          {
+            "words": [
+              "it-lit"
+            ],
+            "denotation": "light(w0)"
+          },
+          {
+            "words": [
+              "f1"
+            ],
+            "denotation": "f1"
+          },
+          {
+            "words": [
+              "f2"
+            ],
+            "denotation": "f2"
+          },
+          {
+            "words": [
+              "f3"
+            ],
+            "denotation": "f3"
+          },
+          {
+            "words": [
+              "g4"
+            ],
+            "denotation": "g4"
+          },
+          {
+            "words": [
+              "o1"
+            ],
+            "denotation": "o1"
+          },
+          {
+            "words": [
+              "o2"
+            ],
+            "denotation": "o2"
+          },
+          {
+            "words": [
+              "o5"
+            ],
+            "denotation": "o5"
+          }
+        ],
+        "rules": {
+          "composition": {
+            "functionApplication": true,
+            "nonBranchingNodes": true,
+            "intensionalFunctionApplication": true
+          }
+        },
+        "exercises": [
+          {
+            "id": "preorder",
+            "title": "A. An ordering of worlds (§3.2.3)",
+            "instructions": "g₄ gives for each world a preorder on worlds, and best(≤)(A) is the set of the best worlds in A by it. The entry for “may-pre” is for you to write (Ex. 3.3): it has the arguments of “must-pre”, in the same order, and the force of “may”.",
+            "derivations": [
+              {
+                "id": "must",
+                "sentence": "Idris must pay a fine.",
+                "tree": "[.S [.M [.M must-pre f3 ] g4 ] [.S Idris pay-a-fine ] ]",
+                "targets": [
+                  "Aw'[best(g4(w0))(f3(w0))(w') -> pay_fine(w',idris)]"
+                ]
+              },
+              {
+                "id": "ex33",
+                "sentence": "Idris may pay a fine. (Ex. 3.3)",
+                "tree": "[.S [.M [.M may-pre f3 ] g4 ] [.S Idris pay-a-fine ] ]",
+                "targets": [
+                  "Ew'[best(g4(w0))(f3(w0))(w') & pay_fine(w',idris)]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "kratzer",
+            "title": "B. An ordering source of propositions (§3.2.4)",
+            "instructions": "o₅ gives for each world a set of propositions, and opt(P)(A) is the set of the worlds in A that come closest to making all of P true.",
+            "derivations": [
+              {
+                "id": "ex34",
+                "sentence": "Nora must leave. (Ex. 3.4)",
+                "tree": "[.S [.M [.M must f3 ] o5 ] [.S Nora leave ] ]",
+                "targets": [
+                  "Aw'[opt(o5(w0))(f3(w0))(w') -> leave(w',nora)]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "if-op",
+            "title": "C. “if” with an ordering (§3.2.6)",
+            "instructions": "The antecedent is added to the modal base first, and the ordering picks out the best of the worlds that are left.",
+            "derivations": [
+              {
+                "id": "match",
+                "sentence": "If I struck the match, it lit. (32a)",
+                "tree": "[.S [.CP [.C [.C if-op f3 ] o5 ] I-struck-the-match ] it-lit ]",
+                "targets": [
+                  "Aw'[opt(o5(w0))(Lw''.[f3(w0)(w'') & strike(w'')])(w') -> light(w')]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "interplay",
+            "title": "D. Restricting before ordering (§3.3)",
+            "instructions": "The if-clause restricts f₃, and the modal orders what is left. In the last tree the if-clause restricts a silent operator, and the overt modal has a base and an ordering of its own.",
+            "derivations": [
+              {
+                "id": "ex35",
+                "sentence": "If the rent is late, Idris has to pay a fine. (Ex. 3.5)",
+                "tree": "[.S [.M [.M has-to [.F f3 [.CP if the-rent-is-late ] ] ] o5 ] [.S Idris pay-a-fine ] ]",
+                "targets": [
+                  "Aw'[opt(o5(w0))(Lw''.[f3(w0)(w'') & late(w'')])(w') -> pay_fine(w',idris)]"
+                ]
+              },
+              {
+                "id": "nested",
+                "sentence": "If Petra sings in public, she must sing in public. (37)",
+                "tree": "[.S [.M [.M NEC [.F f1 [.CP if Petra-sings-in-public ] ] ] o1 ] [.S [.M [.M must f2 ] o2 ] Petra-sings-in-public ] ]",
+                "targets": [
+                  "Aw'[opt(o1(w0))(Lw''.[f1(w0)(w'') & sing(w'',petra)])(w') -> Aw'''[opt(o2(w'))(f2(w'))(w''') -> sing(w''',petra)]]"
+                ]
+              }
+            ]
+          }
+        ],
+        "meta": {
+          "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §3.2-3.3",
+          "tags": [
+            "intensional-semantics"
+          ]
+        }
+      }
+    },
+    {
+      "key": "vfh4.1-specificity",
+      "title": "Specific and Non-Specific Readings (§4.1)",
+      "content": {
+        "compose": 1,
+        "id": "vfh4.1-specificity",
+        "title": "Specific and Non-Specific Readings (§4.1)",
+        "subtitle": "The scope of an indefinite with respect to a verb of wanting",
+        "notation": "hk",
+        "domain": {
+          "multiLetterNames": true,
+          "constants": {
+            "e": "nora idris petra tomas greta rosa hill_house",
+            "s": "w0"
+          },
+          "variables": {
+            "e": "x y z x2",
+            "s": "w w' w'' w'''",
+            "st": "p q r",
+            "et": "P Q X Y",
+            "<s,st>": "R f1"
+          }
+        },
+        "lexicon": [
+          {
+            "words": [
+              "Nora"
+            ],
+            "denotation": "nora"
+          },
+          {
+            "words": [
+              "Idris"
+            ],
+            "denotation": "idris"
+          },
+          {
+            "words": [
+              "PRO2"
+            ],
+            "denotation": "x2"
+          },
+          {
+            "words": [
+              "a"
+            ],
+            "denotation": "LX.LY.Ex[X(x) & Y(x)]"
+          },
+          {
+            "words": [
+              "the"
+            ],
+            "denotation": "LX.Ix.X(x)"
+          },
+          {
+            "words": [
+              "book-about-bees"
+            ],
+            "denotation": "Lx.bee_book(w0,x)"
+          },
+          {
+            "words": [
+              "pilot"
+            ],
+            "denotation": "Lx.pilot(w0,x)"
+          },
+          {
+            "words": [
+              "essay-by-you"
+            ],
+            "denotation": "Lx.your_essay(w0,x)"
+          },
+          {
+            "words": [
+              "win-a-prize"
+            ],
+            "denotation": "Lx.win_prize(w0,x)"
+          },
+          {
+            "words": [
+              "buy"
+            ],
+            "denotation": "Ly.Lx.buy(w0,x,y)"
+          },
+          {
+            "words": [
+              "marry"
+            ],
+            "denotation": "Ly.Lx.marry(w0,x,y)"
+          },
+          {
+            "words": [
+              "wants"
+            ],
+            "denotation": "Lp.Lx.Aw'[des(w0,x,w') -> p(w')]"
+          },
+          {
+            "words": [
+              "believes"
+            ],
+            "denotation": "Lp.Lx.Aw'[dox(w0,x,w') -> p(w')]"
+          },
+          {
+            "words": [
+              "must"
+            ],
+            "denotation": "LR.Lq.Aw'[R(w0)(w') -> q(w')]"
+          },
+          {
+            "words": [
+              "f1"
+            ],
+            "denotation": "f1"
+          }
+        ],
+        "rules": {
+          "composition": {
+            "functionApplication": true,
+            "nonBranchingNodes": true,
+            "intensionalFunctionApplication": true,
+            "predicateAbstraction": true
+          },
+          "quantifierRaising": true
+        },
+        "exercises": [
+          {
+            "id": "two",
+            "title": "A. Two landing sites (Ex. 4.1, (3))",
+            "instructions": "A quantifier phrase in object position has to raise. Raise it to the embedded clause for the non-specific reading and to the main clause for the specific one. In the results, look at the world of the noun and at the order of ∀w′ and ∃x.",
+            "derivations": [
+              {
+                "id": "want",
+                "sentence": "Nora wants Idris to buy a book about bees. (1)",
+                "tree": "[.S Nora [.VP wants [.S Idris [.VP buy [.DP a book-about-bees ] ] ] ] ]",
+                "targets": [
+                  "non-specific: Aw'[des(w0,nora,w') -> Ex[bee_book(w',x) & buy(w',idris,x)]]",
+                  "specific: Ex[bee_book(w0,x) & Aw'[des(w0,nora,w') -> buy(w',idris,x)]]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "three",
+            "title": "B. An intermediate landing site (Ex. 4.2)",
+            "instructions": "With a modal over the verb there are three clauses to raise to. The exercise asks for the reading on which the book is specific for Nora’s wishes and left open by the evidence.",
+            "derivations": [
+              {
+                "id": "must",
+                "sentence": "Nora must want Idris to buy a book about bees.",
+                "tree": "[.S [.M must f1 ] [.S Nora [.VP wants [.S Idris [.VP buy [.DP a book-about-bees ] ] ] ] ] ]",
+                "targets": [
+                  "intermediate: Aw'[f1(w0)(w') -> Ex[bee_book(w',x) & Aw''[des(w',nora,w'') -> buy(w'',idris,x)]]]",
+                  "narrow: Aw'[f1(w0)(w') -> Aw''[des(w',nora,w'') -> Ex[bee_book(w'',x) & buy(w'',idris,x)]]]",
+                  "wide: Ex[bee_book(w0,x) & Aw'[f1(w0)(w') -> Aw''[des(w',nora,w'') -> buy(w'',idris,x)]]]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "four",
+            "title": "C. Four structures (Ex. 4.3)",
+            "instructions": "PRO₂ is a free pronoun, x₂, which the context maps to Idris. “the” with its noun is of type e. In the second and fourth trees the phrase has already moved.",
+            "derivations": [
+              {
+                "id": "s7",
+                "sentence": "Idris wants to marry a pilot. (7), non-specific",
+                "tree": "[.S Idris [.VP wants [.S [.DP a pilot ] [.LP 1 [.S PRO2 [.VP marry t_1 ] ] ] ] ] ]",
+                "targets": [
+                  "Aw'[des(w0,idris,w') -> Ex[pilot(w',x) & marry(w',x2,x)]]"
+                ]
+              },
+              {
+                "id": "s9",
+                "sentence": "Idris wants to marry a pilot. (9), specific",
+                "tree": "[.S [.DP a pilot ] [.LP 1 [.S Idris [.VP wants [.S PRO2 [.VP marry t_1 ] ] ] ] ] ]",
+                "targets": [
+                  "Ex[pilot(w0,x) & Aw'[des(w0,idris,w') -> marry(w',x2,x)]]"
+                ]
+              },
+              {
+                "id": "s8",
+                "sentence": "Nora believes that your essay will win a prize. (8), non-specific",
+                "tree": "[.S Nora [.VP believes [.S [.DP the essay-by-you ] win-a-prize ] ] ]",
+                "targets": [
+                  "Aw'[dox(w0,nora,w') -> win_prize(w',Ix.your_essay(w',x))]"
+                ]
+              },
+              {
+                "id": "s10",
+                "sentence": "Nora believes that your essay will win a prize. (10), specific",
+                "tree": "[.S [.DP the essay-by-you ] [.LP 1 [.S Nora [.VP believes [.S t_1 win-a-prize ] ] ] ] ]",
+                "targets": [
+                  "Aw'[dox(w0,nora,w') -> win_prize(w',Ix.your_essay(w0,x))]"
+                ]
+              }
+            ]
+          }
+        ],
+        "meta": {
+          "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §4.1",
+          "tags": [
+            "intensional-semantics"
+          ]
+        }
+      }
+    },
+    {
+      "key": "vfh4.2-raised-subjects",
+      "title": "Raised Subjects (§4.2)",
+      "content": {
+        "compose": 1,
+        "id": "vfh4.2-raised-subjects",
+        "title": "Raised Subjects (§4.2)",
+        "subtitle": "Where a subject over a modal is interpreted, and what its trace can be",
+        "notation": "hk",
+        "domain": {
+          "multiLetterNames": true,
+          "constants": {
+            "e": "nora idris petra tomas greta rosa hill_house",
+            "s": "w0"
+          },
+          "variables": {
+            "e": "x y z",
+            "s": "w w' w'' w'''",
+            "st": "p q r",
+            "et": "P Q X Y",
+            "<s,st>": "R f1",
+            "t": "t"
+          }
+        },
+        "lexicon": [
+          {
+            "words": [
+              "somebody"
+            ],
+            "denotation": "LY.Ex[person(w0,x) & Y(x)]"
+          },
+          {
+            "words": [
+              "two-poets"
+            ],
+            "denotation": "LY.Ex.Ey[~(x = y) & poet(w0,x) & poet(w0,y) & Y(x) & Y(y)]"
+          },
+          {
+            "words": [
+              "a"
+            ],
+            "denotation": "LX.LY.Ex[X(x) & Y(x)]"
+          },
+          {
+            "words": [
+              "every"
+            ],
+            "denotation": "LX.LY.Ax[X(x) -> Y(x)]"
+          },
+          {
+            "words": [
+              "no"
+            ],
+            "denotation": "LX.LY.~Ex[X(x) & Y(x)]"
+          },
+          {
+            "words": [
+              "student"
+            ],
+            "denotation": "Lx.student(w0,x)"
+          },
+          {
+            "words": [
+              "perfectionist"
+            ],
+            "denotation": "Lx.perfectionist(w0,x)"
+          },
+          {
+            "words": [
+              "one-from-Cork"
+            ],
+            "denotation": "Lx.from_cork(w0,x)"
+          },
+          {
+            "words": [
+              "thing-that-shines"
+            ],
+            "denotation": "Lx.shine(w0,x)"
+          },
+          {
+            "words": [
+              "have-slept-here"
+            ],
+            "denotation": "Lx.sleep_here(w0,x)"
+          },
+          {
+            "words": [
+              "have-passed"
+            ],
+            "denotation": "Lx.pass(w0,x)"
+          },
+          {
+            "words": [
+              "be-invited"
+            ],
+            "denotation": "Lx.invited(w0,x)"
+          },
+          {
+            "words": [
+              "miss-the-ferry"
+            ],
+            "denotation": "Lx.miss_ferry(w0,x)"
+          },
+          {
+            "words": [
+              "be-gold"
+            ],
+            "denotation": "Lx.gold(w0,x)"
+          },
+          {
+            "words": [
+              "not"
+            ],
+            "denotation": "Lt.~t"
+          },
+          {
+            "words": [
+              "must"
+            ],
+            "denotation": "LR.Lq.Aw'[R(w0)(w') -> q(w')]"
+          },
+          {
+            "words": [
+              "may"
+            ],
+            "denotation": "LR.Lq.Ew'[R(w0)(w') & q(w')]"
+          },
+          {
+            "words": [
+              "likely"
+            ],
+            "denotation": "Lp.Aw'[prob(w0,w') -> p(w')]"
+          },
+          {
+            "words": [
+              "f1"
+            ],
+            "denotation": "f1"
+          }
+        ],
+        "rules": {
+          "composition": {
+            "functionApplication": true,
+            "nonBranchingNodes": true,
+            "intensionalFunctionApplication": true,
+            "predicateAbstraction": true,
+            "extensionalizingFunctionApplication": true
+          }
+        },
+        "exercises": [
+          {
+            "id": "surface",
+            "title": "A. The surface structure and the lower position (§4.2.1–4.2.2)",
+            "instructions": "In the first tree the subject has raised and its trace is of type e. In the second it is interpreted where it started. The second is the reading one normally has in mind.",
+            "derivations": [
+              {
+                "id": "s12",
+                "sentence": "Somebody must have slept here. (12), specific",
+                "tree": "[.S somebody [.LP 2 [.S [.M must f1 ] [.S t_2 have-slept-here ] ] ] ]",
+                "targets": [
+                  "Ex[person(w0,x) & Aw'[f1(w0)(w') -> sleep_here(w',x)]]"
+                ]
+              },
+              {
+                "id": "s15",
+                "sentence": "Somebody must have slept here. (15), non-specific",
+                "tree": "[.S [.M must f1 ] [.S somebody have-slept-here ] ]",
+                "targets": [
+                  "Aw'[f1(w0)(w') -> Ex[person(w',x) & sleep_here(w',x)]]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "more",
+            "title": "B. Further non-specific subjects (16)–(22)",
+            "instructions": "Each subject is in its lower position, except the last, which has only the reading with the subject over the operator.",
+            "derivations": [
+              {
+                "id": "s16",
+                "sentence": "Every student may have passed. (16)",
+                "tree": "[.S [.M may f1 ] [.S [.DP every student ] have-passed ] ]",
+                "targets": [
+                  "Ew'[f1(w0)(w') & Ax[student(w',x) -> pass(w',x)]]"
+                ]
+              },
+              {
+                "id": "s17",
+                "sentence": "At least two poets have to be invited. (17)",
+                "tree": "[.S [.M must f1 ] [.S two-poets be-invited ] ]",
+                "targets": [
+                  "Aw'[f1(w0)(w') -> Ex.Ey[~(x = y) & poet(w',x) & poet(w',y) & invited(w',x) & invited(w',y)]]"
+                ]
+              },
+              {
+                "id": "s19",
+                "sentence": "Someone from Cork is likely to miss the ferry. (19)",
+                "tree": "[.S likely [.S [.DP a one-from-Cork ] miss-the-ferry ] ]",
+                "targets": [
+                  "Aw'[prob(w0,w') -> Ex[from_cork(w',x) & miss_ferry(w',x)]]"
+                ]
+              },
+              {
+                "id": "s22",
+                "sentence": "No one from Cork is likely to miss the ferry. (22)",
+                "tree": "[.S [.DP no one-from-Cork ] [.LP 1 [.S likely [.S t_1 miss-the-ferry ] ] ] ]",
+                "targets": [
+                  "~Ex[from_cork(w0,x) & Aw'[prob(w0,w') -> miss_ferry(w',x)]]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "modal",
+            "title": "C. Raising the modal (Ex. 4.4)",
+            "instructions": "In the first tree “must f₁” has raised over the subject and left a trace of its own type, ⟨⟨s,t⟩,t⟩. In the second it has left no trace. Compare the results with the two readings of group A.",
+            "derivations": [
+              {
+                "id": "trace",
+                "sentence": "Somebody must have slept here. (trace of the modal’s type)",
+                "tree": "[.S [.M must f1 ] [.LP 3 [.S somebody [.LP 2 [.S t_3<<s,t>,t> [.S t_2 have-slept-here ] ] ] ] ] ]",
+                "targets": [
+                  "Ex[person(w0,x) & Aw'[f1(w0)(w') -> sleep_here(w',x)]]"
+                ]
+              },
+              {
+                "id": "none",
+                "sentence": "Somebody must have slept here. (no trace)",
+                "tree": "[.S [.M must f1 ] [.S somebody [.LP 2 [.S t_2 have-slept-here ] ] ] ]",
+                "targets": [
+                  "Aw'[f1(w0)(w') -> Ex[person(w',x) & sleep_here(w',x)]]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "high",
+            "title": "D. A trace of type ⟨⟨e,t⟩,t⟩ (Ex. 4.5, (25))",
+            "instructions": "The subject stays high, and its trace is of the type of a quantifier phrase. The determiner then takes its scope below, and the noun is still evaluated above: look at the world of the noun.",
+            "derivations": [
+              {
+                "id": "s25",
+                "sentence": "Somebody must have slept here. (25)",
+                "tree": "[.S somebody [.LP 2 [.S [.M must f1 ] [.S t_2<<e,t>,t> have-slept-here ] ] ] ]",
+                "targets": [
+                  "Aw'[f1(w0)(w') -> Ex[person(w0,x) & sleep_here(w',x)]]"
+                ]
+              },
+              {
+                "id": "s26a",
+                "sentence": "Everything that shines is not gold. (26a), surface scope",
+                "tree": "[.S [.DP every thing-that-shines ] [.LP 1 [.S not [.S t_1 be-gold ] ] ] ]",
+                "targets": [
+                  "Ax[shine(w0,x) -> ~gold(w0,x)]"
+                ]
+              },
+              {
+                "id": "s26b",
+                "sentence": "Everything that shines is not gold. (26b), inverse scope",
+                "tree": "[.S [.DP every thing-that-shines ] [.LP 1 [.S not [.S t_1<<e,t>,t> be-gold ] ] ] ]",
+                "targets": [
+                  "~Ax[shine(w0,x) -> gold(w0,x)]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "efa",
+            "title": "E. A trace of type ⟨s,⟨⟨e,t⟩,t⟩⟩ (Ex. 4.7)",
+            "instructions": "The trace is of the type of the subject’s intension. Its sister is of type ⟨e,t⟩, and neither Function Application nor IFA applies. Extensionalizing Function Application applies the trace to w first. Above, IFA gives the abstract the subject’s intension.",
+            "derivations": [
+              {
+                "id": "ex47",
+                "sentence": "Somebody must have slept here. (semantic reconstruction)",
+                "tree": "[.S somebody [.LP 2 [.S [.M must f1 ] [.S t_2<s,<<e,t>,t>> have-slept-here ] ] ] ]",
+                "targets": [
+                  "Aw'[f1(w0)(w') -> Ex[person(w',x) & sleep_here(w',x)]]"
+                ]
+              },
+              {
+                "id": "s28",
+                "sentence": "A perfectionist must have slept here. (28)",
+                "tree": "[.S [.DP a perfectionist ] [.LP 2 [.S [.M must f1 ] [.S t_2<s,<<e,t>,t>> have-slept-here ] ] ] ]",
+                "targets": [
+                  "Aw'[f1(w0)(w') -> Ex[perfectionist(w',x) & sleep_here(w',x)]]"
+                ]
+              }
+            ]
+          }
+        ],
+        "meta": {
+          "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §4.2",
+          "tags": [
+            "intensional-semantics"
+          ]
+        }
+      }
+    },
+    {
+      "key": "vfh5.1-world-variables",
+      "title": "Overt World Variables (§5.2)",
+      "content": {
+        "compose": 1,
+        "id": "vfh5.1-world-variables",
+        "title": "Overt World Variables (§5.2)",
+        "subtitle": "Predicates that take a world, world pronouns, and an operator that leaves a trace of type s",
+        "notation": "hk",
+        "domain": {
+          "multiLetterNames": true,
+          "constants": {
+            "e": "nora idris petra tomas greta rosa hill_house"
+          },
+          "variables": {
+            "e": "x y z",
+            "s": "w w' w'' w''' w0",
+            "st": "p q r",
+            "et": "P Q X Y"
+          }
+        },
+        "lexicon": [
+          {
+            "words": [
+              "Nora"
+            ],
+            "denotation": "nora"
+          },
+          {
+            "words": [
+              "Idris"
+            ],
+            "denotation": "idris"
+          },
+          {
+            "words": [
+              "Petra"
+            ],
+            "denotation": "petra"
+          },
+          {
+            "words": [
+              "PRO"
+            ],
+            "denotation": "idris"
+          },
+          {
+            "words": [
+              "a"
+            ],
+            "denotation": "LX.LY.Ex[X(x) & Y(x)]"
+          },
+          {
+            "words": [
+              "the"
+            ],
+            "denotation": "LX.Ix.X(x)"
+          },
+          {
+            "words": [
+              "leaves"
+            ],
+            "denotation": "Lw.Lx.leave(w,x)"
+          },
+          {
+            "words": [
+              "leave"
+            ],
+            "denotation": "Lw.Lx.leave(w,x)"
+          },
+          {
+            "words": [
+              "baker"
+            ],
+            "denotation": "Lw.Lx.baker(w,x)"
+          },
+          {
+            "words": [
+              "left"
+            ],
+            "denotation": "Lw.Lx.leave(w,x)"
+          },
+          {
+            "words": [
+              "win"
+            ],
+            "denotation": "Lw.Lx.win(w,x)"
+          },
+          {
+            "words": [
+              "cousin-of-mine"
+            ],
+            "denotation": "Lw.Lx.my_cousin(w,x)"
+          },
+          {
+            "words": [
+              "essay-by-you"
+            ],
+            "denotation": "Lw.Lx.your_essay(w,x)"
+          },
+          {
+            "words": [
+              "wants"
+            ],
+            "denotation": "Lw.Lp.Lx.Aw'[des(w,x,w') -> p(w')]"
+          },
+          {
+            "words": [
+              "believes"
+            ],
+            "denotation": "Lw.Lp.Lx.Aw'[dox(w,x,w') -> p(w')]"
+          }
+        ],
+        "rules": {
+          "composition": {
+            "functionApplication": true,
+            "nonBranchingNodes": true,
+            "predicateAbstraction": true,
+            "predicateModification": true
+          }
+        },
+        "exercises": [
+          {
+            "id": "simple",
+            "title": "A. One operator",
+            "instructions": "The index at the top of the clause is that of the operator OP, which has moved from beside the verb and left a trace of type s. Predicate Abstraction over it gives a proposition. A noun has a world pronoun, w₁, bound by the same index.",
+            "derivations": [
+              {
+                "id": "s11",
+                "sentence": "Nora leaves. (11)",
+                "tree": "[.S 1 [.S Nora [.VP leaves t_1<s> ] ] ]",
+                "targets": [
+                  "Lw.leave(w,nora)"
+                ]
+              },
+              {
+                "id": "s14",
+                "sentence": "The baker left. (14)",
+                "tree": "[.S 1 [.S [.DP the [.NP baker w_1<s> ] ] [.VP left t_1<s> ] ] ]",
+                "targets": [
+                  "Lw.leave(w,Ix.baker(w,x))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "embedded",
+            "title": "B. An operator in each clause (Ex. 5.1)",
+            "instructions": "The verb takes its world, then the proposition the lower clause denotes, then the subject. Function Application does all of it. PRO refers to Idris here.",
+            "derivations": [
+              {
+                "id": "s13",
+                "sentence": "Idris wants to leave. (13)",
+                "tree": "[.S 1 [.S Idris [.VP [.V wants t_1<s> ] [.S 2 [.S PRO [.VP leave t_2<s> ] ] ] ] ] ]",
+                "targets": [
+                  "Lw.Aw'[des(w,idris,w') -> leave(w',idris)]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "three",
+            "title": "C. Three readings (16)",
+            "instructions": "The trees differ in where the indefinite is and in the index on its noun. On the third reading the indefinite has narrow scope and its noun is evaluated in the world of the main clause.",
+            "derivations": [
+              {
+                "id": "s16a",
+                "sentence": "Petra wants a cousin of mine to win. (16a), non-specific opaque",
+                "tree": "[.S 1 [.S Petra [.VP [.V wants t_1<s> ] [.S 2 [.S [.DP a [.NP cousin-of-mine w_2<s> ] ] [.VP win t_2<s> ] ] ] ] ] ]",
+                "targets": [
+                  "Lw.Aw'[des(w,petra,w') -> Ex[my_cousin(w',x) & win(w',x)]]"
+                ]
+              },
+              {
+                "id": "s16b",
+                "sentence": "Petra wants a cousin of mine to win. (16b), specific transparent",
+                "tree": "[.S 1 [.S [.DP a [.NP cousin-of-mine w_1<s> ] ] [.LP 3 [.S Petra [.VP [.V wants t_1<s> ] [.S 2 [.S t_3 [.VP win t_2<s> ] ] ] ] ] ] ] ]",
+                "targets": [
+                  "Lw.Ex[my_cousin(w,x) & Aw'[des(w,petra,w') -> win(w',x)]]"
+                ]
+              },
+              {
+                "id": "s16c",
+                "sentence": "Petra wants a cousin of mine to win. (16c), non-specific transparent",
+                "tree": "[.S 1 [.S Petra [.VP [.V wants t_1<s> ] [.S 2 [.S [.DP a [.NP cousin-of-mine w_1<s> ] ] [.VP win t_2<s> ] ] ] ] ] ]",
+                "targets": [
+                  "Lw.Aw'[des(w,petra,w') -> Ex[my_cousin(w,x) & win(w',x)]]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "definite",
+            "title": "D. Definites (Ex. 5.2)",
+            "instructions": "“the” with its noun is of type e. Derive the wide-scope and the transparent narrow-scope structures and compare the two results.",
+            "derivations": [
+              {
+                "id": "opaque",
+                "sentence": "Petra believes that your essay will win. (opaque)",
+                "tree": "[.S 1 [.S Petra [.VP [.V believes t_1<s> ] [.S 2 [.S [.DP the [.NP essay-by-you w_2<s> ] ] [.VP win t_2<s> ] ] ] ] ] ]",
+                "targets": [
+                  "Lw.Aw'[dox(w,petra,w') -> win(w',Ix.your_essay(w',x))]"
+                ]
+              },
+              {
+                "id": "wide",
+                "sentence": "Petra believes that your essay will win. (wide scope)",
+                "tree": "[.S 1 [.S [.DP the [.NP essay-by-you w_1<s> ] ] [.LP 3 [.S Petra [.VP [.V believes t_1<s> ] [.S 2 [.S t_3 [.VP win t_2<s> ] ] ] ] ] ] ] ]",
+                "targets": [
+                  "Lw.Aw'[dox(w,petra,w') -> win(w',Ix.your_essay(w,x))]"
+                ]
+              },
+              {
+                "id": "transparent",
+                "sentence": "Petra believes that your essay will win. (narrow scope, transparent)",
+                "tree": "[.S 1 [.S Petra [.VP [.V believes t_1<s> ] [.S 2 [.S [.DP the [.NP essay-by-you w_1<s> ] ] [.VP win t_2<s> ] ] ] ] ] ]",
+                "targets": [
+                  "Lw.Aw'[dox(w,petra,w') -> win(w',Ix.your_essay(w,x))]"
+                ]
+              }
+            ]
+          }
+        ],
+        "meta": {
+          "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §5.2",
+          "tags": [
+            "intensional-semantics"
+          ]
+        }
+      }
+    },
+    {
+      "key": "vfh5.2-more-variables",
+      "title": "Conditionals, Modals and Indexing (§5.3–5.5)",
+      "content": {
+        "compose": 1,
+        "id": "vfh5.2-more-variables",
+        "title": "Conditionals, Modals and Indexing (§5.3–5.5)",
+        "subtitle": "The third reading beyond attitudes, and indexings that are not readings",
+        "notation": "hk",
+        "domain": {
+          "multiLetterNames": true,
+          "constants": {
+            "e": "nora idris petra tomas greta rosa hill_house"
+          },
+          "variables": {
+            "e": "x y z",
+            "s": "w w' w'' w''' w0",
+            "st": "p q r",
+            "et": "P Q X Y",
+            "<s,st>": "R f1"
+          }
+        },
+        "lexicon": [
+          {
+            "words": [
+              "Nora"
+            ],
+            "denotation": "nora"
+          },
+          {
+            "words": [
+              "Idris"
+            ],
+            "denotation": "idris"
+          },
+          {
+            "words": [
+              "PRO"
+            ],
+            "denotation": "idris"
+          },
+          {
+            "words": [
+              "a"
+            ],
+            "denotation": "LX.LY.Ex[X(x) & Y(x)]"
+          },
+          {
+            "words": [
+              "every"
+            ],
+            "denotation": "LX.LY.Ax[X(x) -> Y(x)]"
+          },
+          {
+            "words": [
+              "the"
+            ],
+            "denotation": "LX.Ix.X(x)"
+          },
+          {
+            "words": [
+              "singer"
+            ],
+            "denotation": "Lw.Lx.singer(w,x)"
+          },
+          {
+            "words": [
+              "retired"
+            ],
+            "denotation": "Lw.Lx.retire(w,x)"
+          },
+          {
+            "words": [
+              "indoors"
+            ],
+            "denotation": "Lw.Lx.indoors(w,x)"
+          },
+          {
+            "words": [
+              "be-outdoors"
+            ],
+            "denotation": "Lw.Lx.outdoors(w,x)"
+          },
+          {
+            "words": [
+              "neighbour-of-mine"
+            ],
+            "denotation": "Lw.Lx.my_neighbour(w,x)"
+          },
+          {
+            "words": [
+              "is-Danish"
+            ],
+            "denotation": "Lw.Lx.danish(w,x)"
+          },
+          {
+            "words": [
+              "leave"
+            ],
+            "denotation": "Lw.Lx.leave(w,x)"
+          },
+          {
+            "words": [
+              "poet"
+            ],
+            "denotation": "Lw.Lx.poet(w,x)"
+          },
+          {
+            "words": [
+              "have-slept-here"
+            ],
+            "denotation": "Lw.Lx.sleep_here(w,x)"
+          },
+          {
+            "words": [
+              "things-differ"
+            ],
+            "denotation": "Lw.differ(w)"
+          },
+          {
+            "words": [
+              "wants"
+            ],
+            "denotation": "Lw.Lp.Lx.Aw'[des(w,x,w') -> p(w')]"
+          },
+          {
+            "words": [
+              "thinks"
+            ],
+            "denotation": "Lw.Lp.Lx.Aw'[dox(w,x,w') -> p(w')]"
+          },
+          {
+            "words": [
+              "if"
+            ],
+            "denotation": "Lw.LR.Lp.Lq.Aw'[[R(w)(w') & p(w')] -> q(w')]"
+          },
+          {
+            "words": [
+              "may"
+            ],
+            "denotation": "Lw.LR.Lp.Ew'[R(w)(w') & p(w')]"
+          },
+          {
+            "words": [
+              "must"
+            ],
+            "denotation": "Lw.LR.Lp.Aw'[R(w)(w') -> p(w')]"
+          },
+          {
+            "words": [
+              "f1"
+            ],
+            "denotation": "f1"
+          }
+        ],
+        "rules": {
+          "composition": {
+            "functionApplication": true,
+            "nonBranchingNodes": true,
+            "predicateAbstraction": true,
+            "predicateModification": true
+          }
+        },
+        "exercises": [
+          {
+            "id": "conditional",
+            "title": "A. In a conditional (§5.3)",
+            "instructions": "An if-clause is an island, so its quantifier stays inside. The index on the noun alone decides where the noun is evaluated.",
+            "derivations": [
+              {
+                "id": "transparent",
+                "sentence": "If every singer retired, things would be different. (18), transparent",
+                "tree": "[.S 1 [.S [.CP [.C [.C if t_1<s> ] f1 ] [.S 2 [.S [.DP every [.NP singer w_1<s> ] ] [.VP retired t_2<s> ] ] ] ] [.S 3 [.S things-differ t_3<s> ] ] ] ]",
+                "targets": [
+                  "Lw.Aw'[[f1(w)(w') & Ax[singer(w,x) -> retire(w',x)]] -> differ(w')]"
+                ]
+              },
+              {
+                "id": "opaque",
+                "sentence": "If every singer retired, things would be different. (18), opaque",
+                "tree": "[.S 1 [.S [.CP [.C [.C if t_1<s> ] f1 ] [.S 2 [.S [.DP every [.NP singer w_2<s> ] ] [.VP retired t_2<s> ] ] ] ] [.S 3 [.S things-differ t_3<s> ] ] ] ]",
+                "targets": [
+                  "Lw.Aw'[[f1(w)(w') & Ax[singer(w',x) -> retire(w',x)]] -> differ(w')]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "modal",
+            "title": "B. Under a modal (§5.3)",
+            "instructions": "The noun is evaluated in the world of the main clause, so the sentence says of the drivers there are that they may all be elsewhere in one world.",
+            "derivations": [
+              {
+                "id": "s20",
+                "sentence": "Everyone indoors may be outdoors. (20b), transparent",
+                "tree": "[.S 1 [.S [.M [.M may t_1<s> ] f1 ] [.S 2 [.S [.DP every [.NP indoors w_1<s> ] ] [.VP be-outdoors t_2<s> ] ] ] ] ]",
+                "targets": [
+                  "Lw.Ew'[f1(w)(w') & Ax[indoors(w,x) -> outdoors(w',x)]]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "indexing",
+            "title": "C. Indexings (§5.4)",
+            "instructions": "The last two structures compose, and neither gives a reading the sentence has. In (24) the verb of the lower clause has the index of the main clause. In (21) nothing in the lower clause depends on the worlds the verb quantifies over.",
+            "derivations": [
+              {
+                "id": "s23a",
+                "sentence": "Nora thinks that my neighbour is Danish. (23a), opaque",
+                "tree": "[.S 1 [.S Nora [.VP [.V thinks t_1<s> ] [.S 2 [.S [.DP the [.NP neighbour-of-mine w_2<s> ] ] [.VP is-Danish t_2<s> ] ] ] ] ] ]",
+                "targets": [
+                  "Lw.Aw'[dox(w,nora,w') -> danish(w',Ix.my_neighbour(w',x))]"
+                ]
+              },
+              {
+                "id": "s23b",
+                "sentence": "Nora thinks that my neighbour is Danish. (23b), transparent",
+                "tree": "[.S 1 [.S Nora [.VP [.V thinks t_1<s> ] [.S 2 [.S [.DP the [.NP neighbour-of-mine w_1<s> ] ] [.VP is-Danish t_2<s> ] ] ] ] ] ]",
+                "targets": [
+                  "Lw.Aw'[dox(w,nora,w') -> danish(w',Ix.my_neighbour(w,x))]"
+                ]
+              },
+              {
+                "id": "s24",
+                "sentence": "Nora thinks that my neighbour is Danish. (24), ruled out by Generalization X",
+                "tree": "[.S 1 [.S Nora [.VP [.V thinks t_1<s> ] [.S 2 [.S [.DP the [.NP neighbour-of-mine w_2<s> ] ] [.VP is-Danish w_1<s> ] ] ] ] ] ]",
+                "targets": [
+                  "Lw.Aw'[dox(w,nora,w') -> danish(w,Ix.my_neighbour(w',x))]"
+                ]
+              },
+              {
+                "id": "s21",
+                "sentence": "Idris wants to leave. (21), a pathological indexing",
+                "tree": "[.S 1 [.S Idris [.VP [.V wants t_1<s> ] [.S 2<s> [.S PRO [.VP leave w_1<s> ] ] ] ] ] ]",
+                "targets": [
+                  "Lw.Aw'[des(w,idris,w') -> leave(w,idris)]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "reconstruction",
+            "title": "D. Semantic reconstruction again (§5.5)",
+            "instructions": "The subject’s trace is of type ⟨s,⟨⟨e,t⟩,t⟩⟩ and takes a world pronoun by Function Application, so no further rule is needed. For the subject to be of that type an operator would have to move to the edge of the phrase, as it has here.",
+            "derivations": [
+              {
+                "id": "s5",
+                "sentence": "A poet must have slept here.",
+                "tree": "[.S 1 [.S [.DP 4 [.DP a [.NP poet t_4<s> ] ] ] [.LP 5 [.S [.M [.M must t_1<s> ] f1 ] [.S 2 [.S [.DP t_5<s,<<e,t>,t>> w_2<s> ] [.VP have-slept-here t_2<s> ] ] ] ] ] ] ]",
+                "targets": [
+                  "Lw.Aw'[f1(w)(w') -> Ex[poet(w',x) & sleep_here(w',x)]]"
+                ]
+              }
+            ]
+          }
+        ],
+        "meta": {
+          "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §5.3-5.5",
+          "tags": [
+            "intensional-semantics"
+          ]
+        }
+      }
+    },
+    {
+      "key": "vfh6.1-tense",
+      "title": "Tenses as Quantifiers over Times (§6.1–6.3)",
+      "content": {
+        "compose": 1,
+        "id": "vfh6.1-tense",
+        "title": "Tenses as Quantifiers over Times (§6.1–6.3)",
+        "subtitle": "Indices with a world and a time, frame adverbials, and scope",
+        "notation": "hk",
+        "domain": {
+          "multiLetterNames": true,
+          "constants": {
+            "e": "greta speaker",
+            "s": "w0",
+            "<s,i>": "time",
+            "<s,<i,s>>": "at",
+            "i": "may_day nineties"
+          },
+          "variables": {
+            "e": "x y z",
+            "s": "w w' w'' w'''",
+            "st": "p q r",
+            "et": "P Q X Y",
+            "i": "t",
+            "v": "e",
+            "vt": "V",
+            "<s,st>": "R",
+            "t": "u"
+          }
+        },
+        "lexicon": [
+          {
+            "words": [
+              "Greta"
+            ],
+            "denotation": "greta"
+          },
+          {
+            "words": [
+              "I"
+            ],
+            "denotation": "speaker"
+          },
+          {
+            "words": [
+              "every"
+            ],
+            "denotation": "LX.LY.Ax[X(x) -> Y(x)]"
+          },
+          {
+            "words": [
+              "professor"
+            ],
+            "denotation": "Lx.professor(w0,x)"
+          },
+          {
+            "words": [
+              "be-tired"
+            ],
+            "denotation": "Lx.tired(w0,x)"
+          },
+          {
+            "words": [
+              "be-a-novice"
+            ],
+            "denotation": "Lx.novice(w0,x)"
+          },
+          {
+            "words": [
+              "lock-the-gate"
+            ],
+            "denotation": "Lx.lock(w0,x)"
+          },
+          {
+            "words": [
+              "NEG"
+            ],
+            "denotation": "Lu.~u"
+          },
+          {
+            "words": [
+              "PRES"
+            ],
+            "denotation": "Lu.u"
+          },
+          {
+            "words": [
+              "PAST"
+            ],
+            "denotation": "Lp.Et[t < time(w0) & p(at(w0,t))]"
+          },
+          {
+            "words": [
+              "woll"
+            ],
+            "denotation": "Lp.Et[time(w0) < t & p(at(w0,t))]"
+          },
+          {
+            "words": [
+              "on-May-Day-mod"
+            ],
+            "denotation": "Lp.[p(w0) & time(w0) ⊆ may_day]"
+          },
+          {
+            "words": [
+              "on-May-Day"
+            ],
+            "denotation": "time(w0) ⊆ may_day"
+          },
+          {
+            "words": [
+              "in-the-Nineties"
+            ],
+            "denotation": "time(w0) ⊆ nineties"
+          },
+          {
+            "words": [
+              "C"
+            ],
+            "denotation": "c(w0)"
+          },
+          {
+            "words": [
+              "PAST-2"
+            ],
+            "denotation": "Lp : Et[t < time(w0) & p(at(w0,t))] . Lq.Et[t < time(w0) & [p(at(w0,t)) & q(at(w0,t))]]"
+          },
+          {
+            "words": [
+              "woll-2"
+            ],
+            "denotation": "Lp : Et[time(w0) < t & p(at(w0,t))] . Lq.Et[time(w0) < t & [p(at(w0,t)) & q(at(w0,t))]]"
+          }
+        ],
+        "rules": {
+          "composition": {
+            "functionApplication": true,
+            "nonBranchingNodes": true,
+            "intensionalFunctionApplication": true,
+            "predicateAbstraction": true
+          }
+        },
+        "exercises": [
+          {
+            "id": "simple",
+            "title": "A. PRES, PAST and woll (§6.1)",
+            "instructions": "w stands for the index of evaluation, a world with a time. time(w) is its time, and at(w,t) is the index with the same world and the time t. PAST and woll take the intension of the clause.",
+            "derivations": [
+              {
+                "id": "s2",
+                "sentence": "Greta is tired. (2)",
+                "tree": "[.TP PRES [.VP Greta be-tired ] ]",
+                "targets": [
+                  "tired(w0,greta)"
+                ]
+              },
+              {
+                "id": "s3",
+                "sentence": "Greta was tired. (3)",
+                "tree": "[.TP PAST [.VP Greta be-tired ] ]",
+                "targets": [
+                  "Et[t < time(w0) & tired(at(w0,t),greta)]"
+                ]
+              },
+              {
+                "id": "s4",
+                "sentence": "Greta will be tired. (4)",
+                "tree": "[.TP PRES [.MP woll [.VP Greta be-tired ] ] ]",
+                "targets": [
+                  "Et[time(w0) < t & tired(at(w0,t),greta)]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "modifier",
+            "title": "B. A frame adverbial as a modifier (§6.2)",
+            "instructions": "The adverbial adds a condition on the time of its index. In the second tree it is outside the tense (Ex. 6.1): work out which time it is then a condition on.",
+            "derivations": [
+              {
+                "id": "s11",
+                "sentence": "Greta was tired on May Day. (11)",
+                "tree": "[.TP PAST [.VP [.VP Greta be-tired ] on-May-Day-mod ] ]",
+                "targets": [
+                  "Et[t < time(w0) & [tired(at(w0,t),greta) & time(at(w0,t)) ⊆ may_day]]"
+                ]
+              },
+              {
+                "id": "ex61",
+                "sentence": "Greta was tired on May Day. (Ex. 6.1)",
+                "tree": "[.TP [.TP PAST [.VP Greta be-tired ] ] on-May-Day-mod ]",
+                "targets": [
+                  "Et[t < time(w0) & tired(at(w0,t),greta)] & time(w0) ⊆ may_day"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "restrictor",
+            "title": "C. A frame adverbial as a restrictor (§6.2)",
+            "instructions": "The tense takes the adverbial first and presupposes that some past time satisfies it. The presupposition stands to the left of the colon.",
+            "derivations": [
+              {
+                "id": "s16",
+                "sentence": "Greta was tired on May Day. (16)",
+                "tree": "[.TP [.T PAST-2 on-May-Day ] [.VP Greta be-tired ] ]",
+                "targets": [
+                  "Et[t < time(w0) & time(at(w0,t)) ⊆ may_day] : Et[t < time(w0) & [time(at(w0,t)) ⊆ may_day & tired(at(w0,t),greta)]]"
+                ]
+              },
+              {
+                "id": "future",
+                "sentence": "Greta will be tired on May Day.",
+                "tree": "[.TP [.T woll-2 on-May-Day ] [.VP Greta be-tired ] ]",
+                "targets": [
+                  "Et[time(w0) < t & time(at(w0,t)) ⊆ may_day] : Et[time(w0) < t & [time(at(w0,t)) ⊆ may_day & tired(at(w0,t),greta)]]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "scope",
+            "title": "D. A quantifier and a tense (Ex. 6.2)",
+            "instructions": "In the first tree “every professor” is under the tense and in the second over it. Compare the index at which “professor” is evaluated.",
+            "derivations": [
+              {
+                "id": "s18",
+                "sentence": "Every professor was a novice in the Nineties. (18)",
+                "tree": "[.TP [.T PAST-2 in-the-Nineties ] [.VP [.DP every professor ] be-a-novice ] ]",
+                "targets": [
+                  "Et[t < time(w0) & time(at(w0,t)) ⊆ nineties] : Et[t < time(w0) & [time(at(w0,t)) ⊆ nineties & Ax[professor(at(w0,t),x) -> novice(at(w0,t),x)]]]"
+                ]
+              },
+              {
+                "id": "s18b",
+                "sentence": "Every professor was a novice in the Nineties. (18), subject over the tense",
+                "tree": "[.TP [.DP every professor ] [.LP 7 [.TP [.T PAST-2 in-the-Nineties ] [.VP t_7 be-a-novice ] ] ] ]",
+                "targets": [
+                  "Et[t < time(w0) & time(at(w0,t)) ⊆ nineties] : Ax[professor(w0,x) -> Et[t < time(w0) & [time(at(w0,t)) ⊆ nineties & novice(at(w0,t),x)]]]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "gate",
+            "title": "E. Tense and negation (§6.3)",
+            "instructions": "The first two trees have the unrestricted PAST in its two scopes (Ex. 6.4). The last two have the restricted one with a silent restrictor C, a set of indices the context gives (Ex. 6.5).",
+            "derivations": [
+              {
+                "id": "s26a",
+                "sentence": "I didn’t lock the gate. (26a)",
+                "tree": "[.TP PAST [.NegP NEG [.VP I lock-the-gate ] ] ]",
+                "targets": [
+                  "Et[t < time(w0) & ~lock(at(w0,t),speaker)]"
+                ]
+              },
+              {
+                "id": "s26b",
+                "sentence": "I didn’t lock the gate. (26b)",
+                "tree": "[.NegP NEG [.TP PAST [.VP I lock-the-gate ] ] ]",
+                "targets": [
+                  "~Et[t < time(w0) & lock(at(w0,t),speaker)]"
+                ]
+              },
+              {
+                "id": "r26a",
+                "sentence": "I didn’t lock the gate. (26a), restricted",
+                "tree": "[.TP [.T PAST-2 C ] [.NegP NEG [.VP I lock-the-gate ] ] ]",
+                "targets": [
+                  "Et[t < time(w0) & c(at(w0,t))] : Et[t < time(w0) & [c(at(w0,t)) & ~lock(at(w0,t),speaker)]]"
+                ]
+              },
+              {
+                "id": "r26b",
+                "sentence": "I didn’t lock the gate. (26b), restricted",
+                "tree": "[.NegP NEG [.TP [.T PAST-2 C ] [.VP I lock-the-gate ] ] ]",
+                "targets": [
+                  "Et[t < time(w0) & c(at(w0,t))] : ~Et[t < time(w0) & [c(at(w0,t)) & lock(at(w0,t),speaker)]]"
+                ]
+              }
+            ]
+          }
+        ],
+        "meta": {
+          "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §6.1-6.3",
+          "tags": [
+            "intensional-semantics"
+          ]
+        }
+      }
+    },
+    {
+      "key": "vfh6.2-aspect",
+      "title": "Referential Tense and Aspect (§6.4–6.5)",
+      "content": {
+        "compose": 1,
+        "id": "vfh6.2-aspect",
+        "title": "Referential Tense and Aspect (§6.4–6.5)",
+        "subtitle": "Events, perfective and progressive aspect, and a tense that refers to a time",
+        "notation": "hk",
+        "domain": {
+          "multiLetterNames": true,
+          "constants": {
+            "e": "greta tomas gate",
+            "s": "w0",
+            "<s,i>": "time",
+            "<s,<i,s>>": "at",
+            "i": "may_day",
+            "<v,i>": "run"
+          },
+          "variables": {
+            "e": "x y z",
+            "s": "w w' w'' w'''",
+            "st": "p q r",
+            "et": "P Q X Y",
+            "i": "t t7",
+            "v": "e",
+            "vt": "V",
+            "<s,st>": "R",
+            "t": "u"
+          }
+        },
+        "lexicon": [
+          {
+            "words": [
+              "Greta"
+            ],
+            "denotation": "greta"
+          },
+          {
+            "words": [
+              "Tomas"
+            ],
+            "denotation": "tomas"
+          },
+          {
+            "words": [
+              "the-gate"
+            ],
+            "denotation": "gate"
+          },
+          {
+            "words": [
+              "lock"
+            ],
+            "denotation": "Ly.Lx.Le.lock(e,x,y)"
+          },
+          {
+            "words": [
+              "laugh"
+            ],
+            "denotation": "Lx.Le.laugh(e,x)"
+          },
+          {
+            "words": [
+              "go-to-the-pier"
+            ],
+            "denotation": "Lx.Le.go_to_pier(e,x)"
+          },
+          {
+            "words": [
+              "be-tired"
+            ],
+            "denotation": "Lx.Le.tired(e,x)"
+          },
+          {
+            "words": [
+              "NEG"
+            ],
+            "denotation": "Lu.~u"
+          },
+          {
+            "words": [
+              "PRES"
+            ],
+            "denotation": "Lu.u"
+          },
+          {
+            "words": [
+              "PFV"
+            ],
+            "denotation": "LV.Ee[V(e) & [run(e) ⊆ time(w0) & occur(e,w0)]]"
+          },
+          {
+            "words": [
+              "PROG-1"
+            ],
+            "denotation": "LV.Ee[V(e) & [time(w0) ⊆ run(e) & occur(e,w0)]]"
+          },
+          {
+            "words": [
+              "PROG"
+            ],
+            "denotation": "LV.Aw'[inert(w0,w') -> Ee[V(e) & [within(time(w0),run(e)) & occur(e,w')]]]"
+          },
+          {
+            "words": [
+              "PAST7"
+            ],
+            "denotation": "Lp : t7 < time(w0) . p(at(w0,t7))"
+          },
+          {
+            "words": [
+              "PAST7-2"
+            ],
+            "denotation": "Lp : [t7 < time(w0) & p(at(w0,t7))] . Lq.q(at(w0,t7))"
+          },
+          {
+            "words": [
+              "on-May-Day"
+            ],
+            "denotation": "time(w0) ⊆ may_day"
+          }
+        ],
+        "rules": {
+          "composition": {
+            "functionApplication": true,
+            "nonBranchingNodes": true,
+            "intensionalFunctionApplication": true
+          }
+        },
+        "exercises": [
+          {
+            "id": "pfv",
+            "title": "A. The perfective (§6.4.2, §6.5)",
+            "instructions": "A verb phrase is a predicate of events, of type ⟨v,t⟩. PFV binds the event and places its run time inside the time of the index. PAST₇ refers to the time t₇, which it presupposes to be past.",
+            "derivations": [
+              {
+                "id": "s58",
+                "sentence": "Greta locked the gate. (58)",
+                "tree": "[.TP PAST7 [.AspP PFV [.VP Greta [.V lock the-gate ] ] ] ]",
+                "targets": [
+                  "∂(t7 < time(w0)) & Ee[lock(e,greta,gate) & [run(e) ⊆ time(at(w0,t7)) & occur(e,at(w0,t7))]]"
+                ]
+              },
+              {
+                "id": "ex66",
+                "sentence": "Greta didn’t lock the gate. (Ex. 6.6)",
+                "tree": "[.TP PAST7 [.NegP NEG [.AspP PFV [.VP Greta [.V lock the-gate ] ] ] ] ]",
+                "targets": [
+                  "∂(t7 < time(w0)) & ~Ee[lock(e,greta,gate) & [run(e) ⊆ time(at(w0,t7)) & occur(e,at(w0,t7))]]"
+                ]
+              },
+              {
+                "id": "ex66b",
+                "sentence": "Greta didn’t lock the gate. (Ex. 6.6, negation over the tense)",
+                "tree": "[.NegP NEG [.TP PAST7 [.AspP PFV [.VP Greta [.V lock the-gate ] ] ] ] ]",
+                "targets": [
+                  "∂(t7 < time(w0)) & ~Ee[lock(e,greta,gate) & [run(e) ⊆ time(at(w0,t7)) & occur(e,at(w0,t7))]]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "prog",
+            "title": "B. The progressive (§6.4.3)",
+            "instructions": "The first entry reverses the inclusion of the perfective. The second quantifies over the inertia worlds of the index, and within(t,t′) holds when t is a non-final subinterval of t′.",
+            "derivations": [
+              {
+                "id": "first",
+                "sentence": "Tomas is going to the pier. (first attempt)",
+                "tree": "[.TP PRES [.AspP PROG-1 [.VP Tomas go-to-the-pier ] ] ]",
+                "targets": [
+                  "Ee[go_to_pier(e,tomas) & [time(w0) ⊆ run(e) & occur(e,w0)]]"
+                ]
+              },
+              {
+                "id": "laugh",
+                "sentence": "Greta is laughing.",
+                "tree": "[.TP PRES [.AspP PROG [.VP Greta laugh ] ] ]",
+                "targets": [
+                  "Aw'[inert(w0,w') -> Ee[laugh(e,greta) & [within(time(w0),run(e)) & occur(e,w')]]]"
+                ]
+              },
+              {
+                "id": "go",
+                "sentence": "Tomas was going to the pier.",
+                "tree": "[.TP PAST7 [.AspP PROG [.VP Tomas go-to-the-pier ] ] ]",
+                "targets": [
+                  "∂(t7 < time(w0)) & Aw'[inert(at(w0,t7),w') -> Ee[go_to_pier(e,tomas) & [within(time(at(w0,t7)),run(e)) & occur(e,w')]]]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "stative",
+            "title": "C. Statives in the present (§6.4.4)",
+            "instructions": "Both sentences have the perfective under a vacuous PRES. The difference in acceptability comes from the events: a state of being tired can last a single instant.",
+            "derivations": [
+              {
+                "id": "go",
+                "sentence": "#Tomas goes to the pier.",
+                "tree": "[.TP PRES [.AspP PFV [.VP Tomas go-to-the-pier ] ] ]",
+                "targets": [
+                  "Ee[go_to_pier(e,tomas) & [run(e) ⊆ time(w0) & occur(e,w0)]]"
+                ]
+              },
+              {
+                "id": "tired",
+                "sentence": "Tomas is tired.",
+                "tree": "[.TP PRES [.AspP PFV [.VP Tomas be-tired ] ] ]",
+                "targets": [
+                  "Ee[tired(e,tomas) & [run(e) ⊆ time(w0) & occur(e,w0)]]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "adverb",
+            "title": "D. A frame adverbial with the referential tense (§6.5)",
+            "instructions": "The adverbial adds to what the tense presupposes about t₇.",
+            "derivations": [
+              {
+                "id": "adv",
+                "sentence": "Greta locked the gate on May Day.",
+                "tree": "[.TP [.T PAST7-2 on-May-Day ] [.AspP PFV [.VP Greta [.V lock the-gate ] ] ] ]",
+                "targets": [
+                  "∂(t7 < time(w0) & time(at(w0,t7)) ⊆ may_day) & Ee[lock(e,greta,gate) & [run(e) ⊆ time(at(w0,t7)) & occur(e,at(w0,t7))]]"
+                ]
+              }
+            ]
+          }
+        ],
+        "meta": {
+          "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §6.4-6.5",
+          "tags": [
+            "intensional-semantics"
+          ]
+        }
+      }
+    },
+    {
+      "key": "vfh8.1-interrogatives",
+      "title": "Interrogative Clauses (§8.2)",
+      "content": {
+        "compose": 1,
+        "id": "vfh8.1-interrogatives",
+        "title": "Interrogative Clauses (§8.2)",
+        "subtitle": "Questions as sets of propositions, built with an operator of type ⟨s,t⟩",
+        "notation": "hk",
+        "domain": {
+          "multiLetterNames": true,
+          "constants": {
+            "e": "nora idris petra addressee",
+            "s": "w0"
+          },
+          "variables": {
+            "e": "x y z",
+            "s": "w w' w'' w'''",
+            "st": "p q r",
+            "et": "P Q X Y",
+            "t": "u v"
+          }
+        },
+        "lexicon": [
+          {
+            "words": [
+              "Nora"
+            ],
+            "denotation": "nora"
+          },
+          {
+            "words": [
+              "Idris"
+            ],
+            "denotation": "idris"
+          },
+          {
+            "words": [
+              "Petra"
+            ],
+            "denotation": "petra"
+          },
+          {
+            "words": [
+              "you"
+            ],
+            "denotation": "addressee"
+          },
+          {
+            "words": [
+              "?"
+            ],
+            "denotation": "Lp.Lq.(p = q)"
+          },
+          {
+            "words": [
+              "who"
+            ],
+            "denotation": "LX.Ex[human(w0,x) & X(x)]"
+          },
+          {
+            "words": [
+              "somebody"
+            ],
+            "denotation": "LX.Ex[human(w0,x) & X(x)]"
+          },
+          {
+            "words": [
+              "which-poet"
+            ],
+            "denotation": "LX.Ex[poet(w0,x) & X(x)]"
+          },
+          {
+            "words": [
+              "see"
+            ],
+            "denotation": "Ly.Lx.see(w0,x,y)"
+          },
+          {
+            "words": [
+              "admire"
+            ],
+            "denotation": "Ly.Lx.admire(w0,x,y)"
+          },
+          {
+            "words": [
+              "talk-to"
+            ],
+            "denotation": "Ly.Lx.talk_to(w0,x,y)"
+          },
+          {
+            "words": [
+              "called"
+            ],
+            "denotation": "Lx.call(w0,x)"
+          },
+          {
+            "words": [
+              "or"
+            ],
+            "denotation": "Lu.Lv.[v V u]"
+          }
+        ],
+        "rules": {
+          "composition": {
+            "functionApplication": true,
+            "nonBranchingNodes": true,
+            "intensionalFunctionApplication": true,
+            "predicateAbstraction": true
+          }
+        },
+        "exercises": [
+          {
+            "id": "basic",
+            "title": "A. Three kinds of question (§8.2.1)",
+            "instructions": "“?” with the trace of a silent operator says of a proposition that it is the one its sister expresses. The trace is of type ⟨s,t⟩, and abstraction over it at the top gives a set of propositions, of type ⟨⟨s,t⟩,t⟩.",
+            "derivations": [
+              {
+                "id": "s9",
+                "sentence": "Who did Nora see? (9)",
+                "tree": "[.CP 1 [.CP who [.LP 2 [.CP [.C ? t_1<s,t> ] [.S Nora [.VP see t_2 ] ] ] ] ] ]",
+                "targets": [
+                  "Lp.Ex[human(w0,x) & (p = Lw'.see(w',nora,x))]"
+                ]
+              },
+              {
+                "id": "s11",
+                "sentence": "Did Nora see Petra? (11)",
+                "tree": "[.CP 1 [.CP [.C ? t_1<s,t> ] [.S Nora [.VP see Petra ] ] ] ]",
+                "targets": [
+                  "Lp.(p = Lw'.see(w',nora,petra))"
+                ]
+              },
+              {
+                "id": "s13",
+                "sentence": "Did Nora see Petra, or did she see Idris? (13)",
+                "tree": "[.CP 1 [.CP [.CP [.C ? t_1<s,t> ] [.S Nora [.VP see Petra ] ] ] [.ConjP or [.CP [.C ? t_1<s,t> ] [.S Nora [.VP see Idris ] ] ] ] ] ]",
+                "targets": [
+                  "Lp.[(p = Lw'.see(w',nora,petra)) V (p = Lw'.see(w',nora,idris))]"
+                ]
+              },
+              {
+                "id": "s16",
+                "sentence": "Which poet called? (16)",
+                "tree": "[.CP 1 [.CP which-poet [.LP 2 [.CP [.C ? t_1<s,t> ] [.S t_2 called ] ] ] ] ]",
+                "targets": [
+                  "Lp.Ex[poet(w0,x) & (p = Lw'.call(w',x))]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "height",
+            "title": "B. High and low quantifiers (§8.2.3)",
+            "instructions": "“who” and “somebody” have the same entry. Each tree composes. The Wh-Licensing Principle (21) keeps “who” above “?” and “somebody” below it, so the second and third structures are ruled out by the syntax.",
+            "derivations": [
+              {
+                "id": "s20b",
+                "sentence": "Did Nora see somebody? (20b)",
+                "tree": "[.CP 1 [.CP [.C ? t_1<s,t> ] [.S somebody [.LP 2 [.S Nora [.VP see t_2 ] ] ] ] ] ]",
+                "targets": [
+                  "Lp.(p = Lw'.Ex[human(w',x) & see(w',nora,x)])"
+                ]
+              },
+              {
+                "id": "s19b",
+                "sentence": "Who did Nora see? (19b), ruled out",
+                "tree": "[.CP 1 [.CP [.C ? t_1<s,t> ] [.S who [.LP 2 [.S Nora [.VP see t_2 ] ] ] ] ] ]",
+                "targets": [
+                  "Lp.(p = Lw'.Ex[human(w',x) & see(w',nora,x)])"
+                ]
+              },
+              {
+                "id": "s20a",
+                "sentence": "Did Nora see somebody? (20a), ruled out",
+                "tree": "[.CP 1 [.CP somebody [.LP 2 [.CP [.C ? t_1<s,t> ] [.S Nora [.VP see t_2 ] ] ] ] ] ]",
+                "targets": [
+                  "Lp.Ex[human(w0,x) & (p = Lw'.see(w',nora,x))]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "exercises",
+            "title": "C. Two wh-phrases, and “or” (Ex. 8.1, 8.2)",
+            "instructions": "Both wh-phrases are above “?”. The question with “or” has two structures: “or” joins two interrogatives on the alternative reading and two clauses under one “?” on the polar reading, with the repeated words unpronounced.",
+            "derivations": [
+              {
+                "id": "ex81",
+                "sentence": "Who admires who? (22)",
+                "tree": "[.CP 1 [.CP who [.LP 2 [.CP who [.LP 3 [.CP [.C ? t_1<s,t> ] [.S t_2 [.VP admire t_3 ] ] ] ] ] ] ] ]",
+                "targets": [
+                  "Lp.Ex[human(w0,x) & Ey[human(w0,y) & (p = Lw'.admire(w',x,y))]]"
+                ]
+              },
+              {
+                "id": "ex82alt",
+                "sentence": "Did you talk to Idris or Petra? (23), alternative reading",
+                "tree": "[.CP 1 [.CP [.CP [.C ? t_1<s,t> ] [.S you [.VP talk-to Idris ] ] ] [.ConjP or [.CP [.C ? t_1<s,t> ] [.S you [.VP talk-to Petra ] ] ] ] ] ]",
+                "targets": [
+                  "Lp.[(p = Lw'.talk_to(w',addressee,idris)) V (p = Lw'.talk_to(w',addressee,petra))]"
+                ]
+              },
+              {
+                "id": "ex82pol",
+                "sentence": "Did you talk to Idris or Petra? (23), polar reading",
+                "tree": "[.CP 1 [.CP [.C ? t_1<s,t> ] [.S [.S you [.VP talk-to Idris ] ] [.ConjP or [.S you [.VP talk-to Petra ] ] ] ] ] ]",
+                "targets": [
+                  "Lp.(p = Lw'.[talk_to(w',addressee,idris) V talk_to(w',addressee,petra)])"
+                ]
+              }
+            ]
+          }
+        ],
+        "meta": {
+          "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §8.2",
+          "tags": [
+            "intensional-semantics"
+          ]
+        }
+      }
+    },
+    {
+      "key": "vfh8.2-embedded-questions",
+      "title": "Embedded Questions (§8.3)",
+      "content": {
+        "compose": 1,
+        "id": "vfh8.2-embedded-questions",
+        "title": "Embedded Questions (§8.3)",
+        "subtitle": "An answer operator between a question and the verb that embeds it",
+        "notation": "hk",
+        "domain": {
+          "multiLetterNames": true,
+          "constants": {
+            "e": "nora idris petra tomas greta rosa hill_house",
+            "s": "w0"
+          },
+          "variables": {
+            "e": "x y z",
+            "s": "w w' w'' w'''",
+            "st": "p q r",
+            "et": "P Q X Y",
+            "t": "u v",
+            "<st,t>": "K",
+            "<s,st>": "R"
+          }
+        },
+        "lexicon": [
+          {
+            "words": [
+              "Nora"
+            ],
+            "denotation": "nora"
+          },
+          {
+            "words": [
+              "Petra"
+            ],
+            "denotation": "petra"
+          },
+          {
+            "words": [
+              "?"
+            ],
+            "denotation": "Lp.Lq.(p = q)"
+          },
+          {
+            "words": [
+              "who"
+            ],
+            "denotation": "LX.Ex[human(w0,x) & X(x)]"
+          },
+          {
+            "words": [
+              "that"
+            ],
+            "denotation": "Lu.u"
+          },
+          {
+            "words": [
+              "called"
+            ],
+            "denotation": "Lx.call(w0,x)"
+          },
+          {
+            "words": [
+              "knows"
+            ],
+            "denotation": "Lp : p(w0) . Lx.Aw'[dox(w0,x,w') -> p(w')]"
+          },
+          {
+            "words": [
+              "ANS-K"
+            ],
+            "denotation": "LK.Lw'.Ap[[K(p) & p(w0)] -> p(w')]"
+          },
+          {
+            "words": [
+              "ANS"
+            ],
+            "denotation": "LK.Lw'.Ap[K(p) -> [p(w0) <-> p(w')]]"
+          },
+          {
+            "words": [
+              "wonders"
+            ],
+            "denotation": "LR.Lx.Aw'[des(w0,x,w') -> Aw''[dox(w',x,w'') -> R(w')(w'')]]"
+          }
+        ],
+        "rules": {
+          "composition": {
+            "functionApplication": true,
+            "nonBranchingNodes": true,
+            "intensionalFunctionApplication": true,
+            "predicateAbstraction": true
+          }
+        },
+        "exercises": [
+          {
+            "id": "that",
+            "title": "A. “know” with a that-clause (27)",
+            "instructions": "The entry presupposes that the complement is true at w. The presupposition stands to the left of the colon.",
+            "derivations": [
+              {
+                "id": "s25",
+                "sentence": "Nora knows that Petra called. (25a)",
+                "tree": "[.S Nora [.VP knows [.CP that [.S Petra called ] ] ] ]",
+                "targets": [
+                  "∂(call(w0,petra)) & Aw'[dox(w0,nora,w') -> call(w',petra)]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "karttunen",
+            "title": "B. The answer operator after Karttunen (§8.3.2)",
+            "instructions": "ANS-K takes the set of propositions and gives one proposition, the conjunction of those in it that are true at w. It has moved from beside “?” and binds the trace of type ⟨s,t⟩.",
+            "derivations": [
+              {
+                "id": "s28",
+                "sentence": "Nora knows who called. (28)",
+                "tree": "[.S Nora [.VP knows [.CP ANS-K [.LP 1 [.CP who [.LP 2 [.CP [.C ? t_1<s,t> ] [.S t_2 called ] ] ] ] ] ] ] ]",
+                "targets": [
+                  "Ap[[Ex[human(w0,x) & (p = Lw''.call(w'',x))] & p(w0)] -> p(w0)] : Aw'[dox(w0,nora,w') -> Ap[[Ex[human(w0,x) & (p = Lw''.call(w'',x))] & p(w0)] -> p(w')]]"
+                ]
+              },
+              {
+                "id": "s31",
+                "sentence": "Nora knows whether Petra called. (31)",
+                "tree": "[.S Nora [.VP knows [.CP ANS-K [.LP 1 [.CP [.C ? t_1<s,t> ] [.S Petra called ] ] ] ] ] ]",
+                "targets": [
+                  "Ap[[(p = Lw''.call(w'',petra)) & p(w0)] -> p(w0)] : Aw'[dox(w0,nora,w') -> Ap[[(p = Lw''.call(w'',petra)) & p(w0)] -> p(w')]]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "strong",
+            "title": "C. Strongly exhaustive answers (§8.3.3, Ex. 8.3)",
+            "instructions": "ANS maps w to the worlds that agree with it on every proposition in the set. Compare the second result with the one “ANS-K” gave when Petra did not call.",
+            "derivations": [
+              {
+                "id": "who",
+                "sentence": "Nora knows who called.",
+                "tree": "[.S Nora [.VP knows [.CP ANS [.LP 1 [.CP who [.LP 2 [.CP [.C ? t_1<s,t> ] [.S t_2 called ] ] ] ] ] ] ] ]",
+                "targets": [
+                  "Ap[Ex[human(w0,x) & (p = Lw''.call(w'',x))] -> [p(w0) <-> p(w0)]] : Aw'[dox(w0,nora,w') -> Ap[Ex[human(w0,x) & (p = Lw''.call(w'',x))] -> [p(w0) <-> p(w')]]]"
+                ]
+              },
+              {
+                "id": "whether",
+                "sentence": "Nora knows whether Petra called.",
+                "tree": "[.S Nora [.VP knows [.CP ANS [.LP 1 [.CP [.C ? t_1<s,t> ] [.S Petra called ] ] ] ] ] ]",
+                "targets": [
+                  "Ap[(p = Lw''.call(w'',petra)) -> [p(w0) <-> p(w0)]] : Aw'[dox(w0,nora,w') -> Ap[(p = Lw''.call(w'',petra)) -> [p(w0) <-> p(w')]]]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "rogative",
+            "title": "D. “wonder” (§8.3.5, Ex. 8.4)",
+            "instructions": "The verb takes an argument of type ⟨s,⟨s,t⟩⟩, the intension of a clause headed by ANS. Intensional Function Application gives it that.",
+            "derivations": [
+              {
+                "id": "ex84",
+                "sentence": "Nora wonders whether Petra called.",
+                "tree": "[.S Nora [.VP wonders [.CP ANS [.LP 1 [.CP [.C ? t_1<s,t> ] [.S Petra called ] ] ] ] ] ]",
+                "targets": [
+                  "Aw'[des(w0,nora,w') -> Aw''[dox(w',nora,w'') -> [call(w',petra) <-> call(w'',petra)]]]"
+                ]
+              },
+              {
+                "id": "that",
+                "sentence": "*Nora wonders that Petra called.",
+                "tree": "[.S Nora [.VP wonders [.CP that [.S Petra called ] ] ] ]",
+                "targets": [],
+                "composes": false
+              }
+            ]
+          }
+        ],
+        "meta": {
+          "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §8.3",
+          "tags": [
+            "intensional-semantics"
+          ]
+        }
+      }
+    },
+    {
+      "key": "vfh8.3-how-many",
+      "title": "How-Many Questions (§8.4)",
+      "content": {
+        "compose": 1,
+        "id": "vfh8.3-how-many",
+        "title": "How-Many Questions (§8.4)",
+        "subtitle": "Plurals, a number argument for “many”, and reconstruction",
+        "notation": "hk",
+        "domain": {
+          "multiLetterNames": true,
+          "constants": {
+            "e": "addressee",
+            "s": "w0"
+          },
+          "variables": {
+            "e": "x y z",
+            "s": "w w' w'' w'''",
+            "st": "p q r",
+            "et": "P Q X Y",
+            "n": "n n7",
+            "nt": "N"
+          }
+        },
+        "lexicon": [
+          {
+            "words": [
+              "you"
+            ],
+            "denotation": "addressee"
+          },
+          {
+            "words": [
+              "?"
+            ],
+            "denotation": "Lp.Lq.(p = q)"
+          },
+          {
+            "words": [
+              "that7"
+            ],
+            "denotation": "n7"
+          },
+          {
+            "words": [
+              "three"
+            ],
+            "denotation": "3"
+          },
+          {
+            "words": [
+              "many"
+            ],
+            "denotation": "Ln.LX.LY.Ex[(|x| = n) & [X(x) & Y(x)]]"
+          },
+          {
+            "words": [
+              "how"
+            ],
+            "denotation": "LN.En[number(n) & N(n)]"
+          },
+          {
+            "words": [
+              "goats"
+            ],
+            "denotation": "Lx.Ay[atom(y,x) -> goat(w0,y)]"
+          },
+          {
+            "words": [
+              "geese"
+            ],
+            "denotation": "Lx.Ay[atom(y,x) -> goose(w0,y)]"
+          },
+          {
+            "words": [
+              "bleated"
+            ],
+            "denotation": "Lx.Ay[atom(y,x) -> bleat(w0,y)]"
+          },
+          {
+            "words": [
+              "hissed"
+            ],
+            "denotation": "Lx.Ay[atom(y,x) -> hiss(w0,y)]"
+          },
+          {
+            "words": [
+              "buy"
+            ],
+            "denotation": "Ly.Lx.buy(w0,x,y)"
+          }
+        ],
+        "rules": {
+          "composition": {
+            "functionApplication": true,
+            "nonBranchingNodes": true,
+            "intensionalFunctionApplication": true,
+            "predicateAbstraction": true
+          }
+        },
+        "exercises": [
+          {
+            "id": "many",
+            "title": "A. “many” with a number (40)",
+            "instructions": "A plural noun is true of an individual when every atomic part of it is of the kind named. |x| is the number of atomic parts of x. “many” takes a number, of type n, before the noun and the predicate.",
+            "derivations": [
+              {
+                "id": "s40a",
+                "sentence": "That many goats bleated. (40a)",
+                "tree": "[.S [.DP [.D that7 many ] goats ] bleated ]",
+                "targets": [
+                  "Ex[(|x| = n7) & [Ay[atom(y,x) -> goat(w0,y)] & Ay[atom(y,x) -> bleat(w0,y)]]]"
+                ]
+              },
+              {
+                "id": "s40b",
+                "sentence": "Three geese hissed. (40b)",
+                "tree": "[.S [.DP [.D three many ] geese ] hissed ]",
+                "targets": [
+                  "Ex[(|x| = 3) & [Ay[atom(y,x) -> goose(w0,y)] & Ay[atom(y,x) -> hiss(w0,y)]]]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "question",
+            "title": "B. Two structures for the question (§8.4.2)",
+            "instructions": "“how” leaves a trace of type n. In the first tree the rest of the phrase is above “?”, which the Wh-Licensing Principle rules out, and the result is the meaning of a which-question. In the second it is back below “?”.",
+            "derivations": [
+              {
+                "id": "s44d",
+                "sentence": "How many goats did you buy? (44d), ruled out",
+                "tree": "[.CP 5 [.CP how [.LP 2 [.CP [.DP [.D t_2<n> many ] goats ] [.LP 1 [.CP [.C ? t_5<s,t> ] [.S you [.VP buy t_1 ] ] ] ] ] ] ] ]",
+                "targets": [
+                  "Lp.En[number(n) & Ex[(|x| = n) & [Ay[atom(y,x) -> goat(w0,y)] & (p = Lw'.buy(w',addressee,x))]]]"
+                ]
+              },
+              {
+                "id": "s49",
+                "sentence": "How many goats did you buy? (49)",
+                "tree": "[.CP 5 [.CP how [.LP 2 [.CP [.C ? t_5<s,t> ] [.S [.DP [.D t_2<n> many ] goats ] [.LP 1 [.S you [.VP buy t_1 ] ] ] ] ] ] ] ]",
+                "targets": [
+                  "Lp.En[number(n) & (p = Lw'.Ex[(|x| = n) & [Ay[atom(y,x) -> goat(w',y)] & buy(w',addressee,x)]])]"
+                ]
+              }
+            ]
+          }
+        ],
+        "meta": {
+          "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §8.4",
+          "tags": [
+            "intensional-semantics"
+          ]
+        }
+      }
+    }
+  ]
+}

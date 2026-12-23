@@ -151,7 +151,7 @@
         const marked = (c) => { const r = M.at[c.id], t = r && top(c.id); return t ? Object.assign({}, meaningOf(c), { term: t, type: r.type }) : meaningOf(c); };
         const kids = rec.kids.map((id) => M.at[id].node);
         let rules = [];
-        try { rules = idiom ? F.candidateRulesFor(set, node, marked) : F.candidateRules(kids.map(marked)); if (!idiom && base.rule === 'FC') rules.push(F.candidateFC(kids.map(marked))); } catch (e) { rules = []; }
+        try { rules = idiom ? F.candidateRulesFor(set, node, marked) : F.candidateRules(kids.map(marked)); if (!idiom && base.rule === 'FC') rules.push(F.candidateFC(kids.map(marked))); if (!idiom && base.rule === 'EFA') rules.push(F.candidateEFA(kids.map(marked))); } catch (e) { rules = []; }
         const r = rules.find((x) => x.ok && x.abbr === base.rule);
         if (r) {
           made = fill(r.result.term, node.id); rec.name = r.name;

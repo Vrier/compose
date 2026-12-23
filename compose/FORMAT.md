@@ -77,7 +77,7 @@ to a worksheet file to get editor autocomplete and validation in VS Code.
 | `domain.multiLetterNames` | Allow identifiers longer than one letter (default `true`). |
 | `lexicon[]` | Each entry lists the surface `words` that share a `denotation` (a λ-term). `displayAs` optionally overrides how a symbol renders in the tree. ASCII `L`→λ, `A`→∀, `E`→∃, `i`/`ι`→ι are accepted in denotations. |
 | `lexicon[].studentWrites` | `true` leaves the entry for the student to write (S109). Its words have no meaning in the tree until an entry is accepted, and the `denotation` is the answer key: an entry passes when it is equivalent to it (α, β, η, the order of conjuncts and disjuncts) and has the same type. One accepted entry serves every tree of the worksheet and every word in `words`. The default idiom only; the aps idiom gives the entry and reports a warning. |
-| `rules.composition` | Which composition rules are offered. `functionApplication` and `nonBranchingNodes` default on. |
+| `rules.composition` | Which composition rules are offered. `functionApplication` and `nonBranchingNodes` default on; `predicateModification`, `predicateAbstraction`, `intensionalFunctionApplication` and `extensionalizingFunctionApplication` (S148: a sister of type ⟨s,⟨σ,τ⟩⟩ applies to `w0` and then to its sister of type σ) default off. |
 | `rules.typeShifts` | Array of enabled type-shifter keys: `lift`, `ident`, `iota`, `aop`, `be`, `lower`, `mod`, `modpred`, `ec-e` (EC over individuals), `ec-v` (EC over events), `ec-i` (EC over times), `ec` (polymorphic EC), `raiseO`, `raiseS`. |
 | `rules.quantifierRaising` | Enable drag-and-drop QR. |
 | `rules.autoResolveNonBranching` | Resolve non-branching nodes for the student as soon as their daughter is resolved. Absent or false leaves the choice to the student's View menu. |
@@ -107,7 +107,8 @@ proposition, `t_2<<e,t>,t>` for one of a quantifier. `w_1<s>` is a world pronoun
 variable of type s where no phrase has moved. The bare index takes the type of its
 traces, so `[.CP 1 [.TP … t_1<s> … ] ]` abstracts over worlds and is of type ⟨s,t⟩. One
 written type is enough for every trace of that index in the tree; an index with two
-types, or a type that cannot be read, is an error.
+types, or a type that cannot be read, is an error. An index that binds nothing with a type
+written on it carries the type itself (S148): `2<s>`.
 
 - The variable of index 1 is `x1`; for type s it is `w1` and for ⟨s,t⟩ it is `p1`. These
   are the names to use in a target that leaves one free. Index 0 of a world is `x0`,
