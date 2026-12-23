@@ -228,6 +228,57 @@ const JOURNEYS = [
     must(!(await count(p, '.lcard')), 'a link at the foot closes the card');
   }],
 
+  // S141: the texts round the tree have cards too
+  ['cards on the texts round the tree', 'desk', async ({ p, base }) => {
+    const box = (l) => '.node-box:has(.node-label:text-is("' + l + '"))', none = () => until(p, () => !document.querySelector('.lcard'));
+    const title = () => p.locator('.lcard-title').first().innerText(), away = async () => { await p.mouse.move(2, 2, { steps: 5 }); await none(); };
+    await p.goto(base + '/');
+    await seen(p, box('S'));
+    await p.locator('.tree-wrap .node-meaning.pending').first().hover();
+    await seen(p, '.lcard');
+    must(/^(Awaiting children|Ready to compose)$/.test(await title()), 'the label under a node without a meaning has a card');
+    await away();
+    // a refused rule keeps its definition under its name, also from the keyboard
+    await click(p, box('DP'));
+    await click(p, card('Function Application'));
+    await seen(p, '.rule-card.rejected');
+    await p.locator('.rule-card.rejected .rc-name [data-card]').hover();
+    await seen(p, '.lcard.is-kept');
+    must((await title()) === 'Function Application', 'a refused rule has its definition in a card');
+    await away();
+    await p.locator('.rule-card.rejected').focus();
+    await p.keyboard.press('i');
+    await seen(p, '.lcard.is-kept');
+    must(await p.evaluate(() => !!document.activeElement.closest('.lcard')), 'I on a rule opens its card');
+    await p.keyboard.press('Escape');
+    await none();
+    must(await p.evaluate(() => document.activeElement.matches('.rule-card')), 'Escape goes back to the rule');
+    await click(p, card('Non-branching'));
+    await click(p, box('VP')); await click(p, card('Non-branching'));
+    await click(p, box('S')); await click(p, card('Function Application'));
+    // a key of the palette, and the terms in what is said of a wrong answer
+    await p.locator('.sym-key[data-card]').first().hover();
+    await seen(p, '.lcard');
+    must((await p.locator('.lcard-kicker').first().innerText()) === 'Symbol', 'a key of the palette has a card');
+    await away();
+    await p.locator('.dock input').first().fill('run(x)');
+    await p.keyboard.press('Enter');
+    await seen(p, '.answer-says .gl');
+    await p.locator('.answer-says .gl').first().hover();
+    await seen(p, '.lcard');
+    must((await p.locator('.lcard-kicker').first().innerText()) === 'Definition', 'a term in the feedback has its definition');
+    await away();
+    await p.locator('.dock input').first().fill('run(f)');
+    await p.keyboard.press('Enter');
+    await isSolved(p);
+    // a node with one daughter has a card since S141
+    await p.mouse.move(2, 2);
+    const at = await still(p, '.node-box.done' + ':has(.node-label:text-is("DP"))');
+    await p.mouse.move(at.x + at.width / 2, at.y + at.height / 2, { steps: 4 });
+    await seen(p, '.lcard');
+    must((await title()) === 'Non-branching Node', 'a Non-branching Node has a card');
+  }],
+
   ['an exercise on a tablet', 'tablet', async ({ p, base }) => {
     const key = 'ch6.1-fa', set = sheet(key), pr = set.groups[0].problems[0];
     await openSheet(p, base, key);

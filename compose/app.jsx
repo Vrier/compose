@@ -1494,6 +1494,10 @@ function App() {
   useEffect(() => { save('lc2-auto-nn', autoNN); }, [autoNN]);
   useEffect(() => { save('lc2-highlight-ready', highlightReady); }, [highlightReady]);
   useEffect(() => { document.documentElement.setAttribute('data-links', showLinks ? 'on' : 'off'); save('lc2-links', showLinks); }, [showLinks]);
+  // S141: a card anywhere on the page leads to the Rules and the Notes, wherever the layout keeps them
+  const refGo = useRef(null);
+  refGo.current = (tab) => { setRefTab(tab); if (isMobile) setSheet('reference'); else if (isTablet) setDrawer('ref'); else { setPanelOpen(true); setPanelTouched(true); } };
+  useEffect(() => { const go = (e) => refGo.current(e.detail); window.addEventListener('compose-reference', go); return () => window.removeEventListener('compose-reference', go); }, []);
   useEffect(() => { save('lc2-auto-compose', autoCompose); }, [autoCompose]);
   const [loadErr, setLoadErr] = useState(null);
   const fileInput = useRef(null);
@@ -2648,8 +2652,7 @@ function App() {
     if (group.kind === 'tree') {
       const meanings = (work[k] && work[k].meanings) || {};
       const lf = (work[k] && work[k].lf) || {};
-      // S139: a card on the tree leads to the Rules and the Notes, wherever the layout keeps them
-      const openRef = (tab) => { setRefTab(tab); if (isMobile) setSheet('reference'); else if (isTablet) setDrawer('ref'); else { setPanelOpen(true); setPanelTouched(true); } };
+      const openRef = (tab) => refGo.current(tab);   // S139: a card on the tree leads to the Rules and the Notes
       return <TreeView key={k} set={set} problem={problem} meanings={meanings} allowed={allowed} teacherMode={asTeacher} phone={isMobile} exNav={exNav} answerTiles={answerTiles} onToggleAnswerTiles={toggleAnswerTiles} links={showLinks}
         hasNotes={hasReading} onReference={openRef}
         viewSwitches={viewSwitches()} stageApi={stageApi} wheelZoom={wheelZoom}
@@ -2727,7 +2730,7 @@ function App() {
     return (
           <div className="lex-item" key={i}>
             <div className="lex-word">{e.words.join(', ')}
-              {e.type && <span className="lex-type"><TypeBadge type={e.type} /></span>}</div>
+              {e.type && <span className="lex-type" data-card={'type:' + (typeof e.type === 'string' ? e.type : E.typeToStr(e.type))}><TypeBadge type={e.type} /></span>}</div>
             {e.term && <div className="lex-den"><Notation ast={e.term} /></div>}
             {!e.term && e.kind && <div className="lex-den" style={{ fontSize: 13, color: 'var(--muted)' }}>{
               e.kind === 'pronoun' ? 'Pronoun: translates as its index'

@@ -3391,7 +3391,11 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
 .lcard-act:hover { color: var(--ink); }
 .lcard-hold { margin-left: auto; padding: 6px 0; font-style: italic; color: var(--muted); }
 .link-note-more { margin-left: 4px; padding: 0 6px; border: 1px solid var(--line-soft); border-radius: 5px; font-size: 12px; color: var(--muted); white-space: nowrap; }
-@media print { .lcards { display: none; } }
+.lcard-step + .lcard-def { margin-top: 8px; }
+/* S141: a word of the app's own texts that has a card: a dotted line under it, in the colour of the text it stands in */
+.gl { text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: help; }
+[data-card]:not(button):not(.gl) { cursor: help; }
+@media print { .lcards { display: none; } .gl { text-decoration: none; } }
 
 /* ---- S124: a phone held sideways ------------------------------------------
    Wide and very low: the tree on the left and the dock on the right, and the
