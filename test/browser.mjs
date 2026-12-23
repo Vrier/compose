@@ -355,9 +355,62 @@ const JOURNEYS = [
   ['the tree saved as a picture', 'desk', async ({ p, base }) => {
     await p.goto(base + '/');
     await seen(p, '.tree-wrap [data-nodeid]');
-    const [file] = await Promise.all([p.waitForEvent('download'), click(p, 'button:has-text("PNG")')]);
+    must(!(await count(p, '.prob-head button:has-text("Picture"), .prob-head button:has-text("LaTeX")')), 'neither stands among the buttons of the derivation');
+    await click(p, '[aria-label="Settings"], .sb-nav-row:has-text("Settings")');
+    must(await p.locator('.sp-act:has-text("Copy as LaTeX")').isDisabled(), 'the LaTeX waits for the derivation');
+    const [file] = await Promise.all([p.waitForEvent('download'), click(p, '.sp-act:has-text("Save as a picture")')]);
+    await seen(p, '.said:has-text("The picture is saved")');
     const bytes = fs.readFileSync(await file.path());
     must(bytes.slice(1, 4).toString() === 'PNG' && bytes.length > 8000, 'the picture is a PNG with something on it (' + bytes.length + ' bytes)');
+  }],
+
+  // S136: from an exercise by View, and from the Menu for the exercise in hand
+  ['a picture and the LaTeX on a phone', 'phone', async ({ p, base }) => {
+    await p.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { window.__copied = t; return Promise.resolve(); } } }); });
+    const save = async () => {
+      const [file] = await Promise.all([p.waitForEvent('download'), p.locator('.sp-act:has-text("Save as a picture")').tap()]);
+      await seen(p, '.said:has-text("The picture is saved")');
+      await seen(p, '.fpg-node');
+      return fs.readFileSync(await file.path()).readUInt32BE(20);
+    };
+    const settings = async () => { const more = p.locator('.ph-more-btn'); if (await more.count()) await more.tap(); await p.locator('.view-btn').tap(); await p.locator('.view-more').tap(); await seen(p, '.mb-settings-sheet .sp-act'); };
+    await p.goto(base + '/?code=' + CODES['ch7.4-objraise']);
+    await p.locator('.mb-exrow').first().tap();
+    await seen(p, '.fpg-node');
+    await settings();
+    await fits(p, 'Settings over an exercise');
+    const tall = await save();
+    must(tall > 1400, 'the picture has the whole tree (' + tall + 'px)');
+    await p.goBack();
+    await seen(p, '.mb-sheet');
+    // a finished derivation gives its LaTeX, from the exercise and from the Menu
+    await p.goto(base + '/');
+    await p.locator('.mb-wsrow:has-text("Getting Started")').tap();
+    await p.locator('.mb-exrow').first().tap();
+    for (let i = 0; i < 6 && !(await count(p, '.pc-tok')); i++) { await seen(p, '.rule-card'); await click(p, card(await p.locator('.fpg-node').first().innerText().then((x) => /^S\b/.test(x)) ? 'Function Application' : 'Non-branching')); await p.waitForTimeout(400); }
+    await p.locator('.dock input').first().fill('run(f)');
+    await settings();
+    must(await p.locator('.sp-act:has-text("Copy as LaTeX")').isDisabled(), 'the LaTeX waits for the derivation');
+    await p.goBack();
+    await until(p, () => !document.querySelector('.mb-settings-sheet, .view-sheet'));
+    must(await p.locator('.dock input').first().inputValue() === 'run(f)', 'Back closes Settings and keeps what is being written');
+    await click(p, 'button:has-text("Check answer")');
+    await isSolved(p);
+    await settings();
+    await p.locator('.sp-act:has-text("Copy as LaTeX")').tap();
+    await seen(p, '.said:has-text("The LaTeX is copied")');
+    must(await p.evaluate(() => /begin\{forest\}/.test(window.__copied)), 'the LaTeX is that of the tree');
+    await p.locator('.mb-back').tap();
+    await p.locator('.mb-tab:has-text("Menu")').tap();
+    await p.locator('.mb-row:has-text("Settings")').tap();
+    await seen(p, '.sp-which:has-text("Frodo runs")');
+    await p.evaluate(() => { window.__copied = ''; });
+    await p.locator('.sp-act:has-text("Copy as LaTeX")').tap();
+    await seen(p, '.fpg-node');
+    must(await p.evaluate(() => /begin\{forest\}/.test(window.__copied)), 'and from the Menu it is that of the exercise in hand');
+    await p.goBack();
+    await seen(p, '.mb-tab.on:has-text("Menu")');
+    must(!(await count(p, '.mb-settings-sheet')), 'Back leads to the Menu');
   }],
 
   ['a worksheet opened from a file', 'desk', async ({ p, base }) => {
@@ -416,7 +469,8 @@ const JOURNEYS = [
     await p.goto(base + '/');
     await seen(p, '.tree-wrap [data-nodeid]');
     must(await dark(), 'a dark device gets the dark palette');
-    const [file] = await Promise.all([p.waitForEvent('download'), click(p, 'button:has-text("PNG")')]);
+    await click(p, '[aria-label="Settings"], .sb-nav-row:has-text("Settings")');
+    const [file] = await Promise.all([p.waitForEvent('download'), click(p, '.sp-act:has-text("Save as a picture")')]);
     const corner = await p.evaluate(async (b64) => { const i = new Image(); i.src = 'data:image/png;base64,' + b64; await i.decode(); const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d'); g.drawImage(i, 0, 0); return g.getImageData(0, 0, 1, 1).data[0]; }, fs.readFileSync(await file.path()).toString('base64'));
     must(corner > 200 && await dark(), 'the picture is on light paper, and the screen stays dark (' + corner + ')');
     await p.emulateMedia({ colorScheme: 'light' });

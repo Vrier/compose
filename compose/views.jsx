@@ -462,7 +462,7 @@ function ExerciseOn({ nav, quiet }) {
   return nav.list ? <div className="ex-on"><button type="button" className={look} onClick={nav.list}>{nav.solved >= nav.of ? 'All ' + nav.of + ' solved: back to the worksheet' : 'Back to the worksheet'}</button></div> : null;
 }
 
-function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles, viewSwitches, onExportPng, exporting, wheelZoom, entries, links, exNav }) {
+function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles, viewSwitches, viewSheet, stageApi, wheelZoom, entries, links, exNav }) {
   // ---- targets (declared first so the working tree can key off them) ----
   // W14 (review 2.5): targetsMode 'any' means any one target completes the
   // derivation (equivalent formulations / either scope acceptable) — graded
@@ -1017,7 +1017,9 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     return out;
   }, [solution, failSet, parentMap]);
   // S99: the View menu (the derivation switches, from app.jsx's viewSwitches)
-  const [viewOpen, setViewOpen] = useState(false);
+  // on a phone the menu is a sheet, which the phone's Back closes (`viewSheet`)
+  const [viewOwn, setViewOwn] = useState(false);
+  const viewOpen = viewSheet ? viewSheet.on : viewOwn, setViewOpen = viewSheet ? viewSheet.set : setViewOwn;
   const viewRef = useRef(null);
   useEffect(() => {
     if (!viewOpen) return;
@@ -1357,18 +1359,27 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     return meaning ? window.LCFormat.meetsTarget(meaning.term, parseScopeTarget(targetStr).term) : false;
   }
 
-  // S10/W15: LaTeX copy + staged hints
-  const [latexCopied, setLatexCopied] = useState(false);
+  // S10/W15: staged hints
   const hintList = (!LC_ASSESSMENT && Array.isArray(problem.hints) && problem.hints.length) ? problem.hints : null;
   const [hintStage, setHintStage] = useState(0);
-  useEffect(() => { setHintStage(0); setLatexCopied(false); }, [problem]);
-  function copyLaTeX() {
-    try {
-      const tex = window.LCFormat.derivationToLaTeX(root, shownSolution, { sentence: problem.gloss || '' });
-      navigator.clipboard.writeText(tex).then(() => { setLatexCopied(true); setTimeout(() => setLatexCopied(false), 1800); });
-    } catch (err) { window.alert('LaTeX export failed: ' + (err && err.message)); }
-  }
+  useEffect(() => { setHintStage(0); }, [problem]);
   const allDone = allNodesDone && rootDone;
+  // S136: what Settings asks of the tree on the screen: its LaTeX, once it is
+  // finished, and the whole of it to take a picture of, which on a phone stands
+  // in for the node in focus meanwhile
+  React.useLayoutEffect(() => {
+    if (!stageApi) return;
+    stageApi.current = {
+      latex: (teacherMode || (allDone && !LC_ASSESSMENT)) && shownSolution[root.id]
+        ? () => window.LCFormat.derivationToLaTeX(root, shownSolution, { sentence: problem.gloss || '' }) : null,
+      whole: async (run) => {
+        const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
+        if (focusMode) { setPhoneViewState('whole'); for (let i = 0; i < 20 && !canvasRef.current; i++) await frame(); await frame(); await frame(); }
+        try { await run(wrapRef.current); } finally { if (focusMode) setPhoneViewState('focus'); }
+      },
+    };
+  });
+  React.useEffect(() => () => { if (stageApi) stageApi.current = null; }, [stageApi]);
 
   // S113: which reading the derivation on the stage gives. Once it is entered
   // among those found, `store.at` says which it is until it is changed.
@@ -2050,7 +2061,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           {viewSwitches && viewSwitches.length > 0 && (
             <span className="view-wrap" ref={viewRef}>
               <button type="button" className={'btn-ghost view-btn' + (viewOpen ? ' on' : '')} aria-haspopup="true" aria-expanded={viewOpen}
-                title="View: how the tree is shown and worked" onClick={() => setViewOpen((v) => !v)}>{icoL('sliders')}View<span className="view-caret" aria-hidden="true">{ico('chevron-down', 15)}</span></button>
+                title="View: how the tree is shown and worked" onClick={() => setViewOpen(!viewOpen)}>{icoL('sliders')}View<span className="view-caret" aria-hidden="true">{ico('chevron-down', 15)}</span></button>
               {viewOpen && (() => {
                 const rows = viewSwitches.map((sw) => (
                   <div className="settings-row" key={sw.id}>
@@ -2060,16 +2071,12 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                   </div>
                 ));
                 // a phone shows the View menu as a sheet, as it does the settings
-                if (phone && typeof Sheet !== 'undefined') { const Sh = Sheet; return <Sh title="View" side="bottom" className="sheet-list view-sheet" onClose={() => setViewOpen(false)}><div className="view-sheet-body">{rows}</div></Sh>; }
+                if (phone && typeof Sheet !== 'undefined') { const Sh = Sheet; return <Sh title="View" side="bottom" className="sheet-list view-sheet" onClose={() => setViewOpen(false)}><div className="view-sheet-body">{rows}
+                  {viewSheet && <button type="button" className="mb-row view-more" onClick={viewSheet.more}><span className="mb-row-glyph" aria-hidden="true">{ico('settings', 18)}</span><span className="mb-row-label">Settings</span><span className="mb-caret" aria-hidden="true">{ico('chevron-right', 18)}</span></button>}
+                </div></Sh>; }
                 return <div className="view-pop" role="group" aria-label="View">{rows}</div>;
               })()}
             </span>
-          )}
-          {(teacherMode || (allDone && !LC_ASSESSMENT)) && shownSolution[root.id] && (
-            <button className="btn-ghost latex-btn" title="Copy this derivation as LaTeX (forest) — paste into a handout or paper" onClick={copyLaTeX}>{latexCopied ? '✓ Copied' : <>{icoL('copy')}Copy LaTeX</>}</button>
-          )}
-          {onExportPng && (
-            <button type="button" className="btn-ghost png-btn" disabled={exporting} title="Save the derivation as it stands as a picture (PNG)" aria-label="Save the derivation as a picture (PNG)" onClick={onExportPng}>{exporting ? 'Rendering…' : <>{icoL('image')}{phone ? 'Picture' : 'PNG'}</>}</button>
           )}
           {hintList && !shown && (
             <button className="btn-ghost hint-btn" title="Reveal the next hint"

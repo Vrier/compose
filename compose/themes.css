@@ -2907,7 +2907,7 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
 .sb-resume:focus-visible, .sb-nav-row:focus-visible, .sb-acct:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 /* S100: the derivation header's buttons keep to one line each; the row wraps */
 .prob-head-row { flex-wrap: wrap; row-gap: 8px; }
-.prob-head-row > .btn-ghost, .prob-head-row .view-btn, .prob-head-row .png-btn { white-space: nowrap; flex: none; }
+.prob-head-row > .btn-ghost, .prob-head-row .view-btn { white-space: nowrap; flex: none; }
 .app:not(.is-mobile) .prob-head-row .btn-ghost { display: inline-flex; align-items: center; height: 36px; padding: 0 13px; font-size: 14.5px; }
 .app.is-tablet .prob-head-row .btn-ghost { height: 40px; }
 
@@ -2959,7 +2959,7 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
 /* the shift tags (Lift, Lower) in the rules: white on a darker blue (was 3.6:1) */
 :root:not([data-dark="true"]):not([data-theme="hc"]) .rsv-abbr-shift { background: color-mix(in oklab, var(--select) 78%, black); }
 /* phone: the small controls reach a 40px target */
-.app.is-mobile .tc-toggle, .app.is-mobile .reset-deriv-btn, .app.is-mobile .view-btn, .app.is-mobile .png-btn, .app.is-mobile .hint-btn { min-height: 40px; }
+.app.is-mobile .tc-toggle, .app.is-mobile .reset-deriv-btn, .app.is-mobile .view-btn, .app.is-mobile .hint-btn { min-height: 40px; }
 
 .app.is-mobile .ul-x { min-width: 40px; min-height: 40px; font-size: 15px; }
 
@@ -3600,3 +3600,25 @@ html.kb-up .sheet-backdrop { inset: auto; left: 0; right: 0; top: var(--vvt, 0);
 @media (orientation: landscape) and (max-height: 499px) { .mb-ref-sheet { height: 94vh; height: 94dvh; } }
 .ex-on { display: flex; flex-direction: column; gap: 8px; }
 .ex-on .btn, .ex-on .btn-ghost { width: 100%; min-height: 44px; }
+
+/* =========================================================================
+   S136 — a picture of the derivation and its LaTeX, from Settings; and a line
+   said for a moment once either is done
+   ========================================================================= */
+.sp-act { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; margin: 6px 0 0; padding: 6px 12px; border: var(--bw) solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; }
+.sp-act svg { flex: none; color: var(--accent-ink); }
+.sp-act:hover:not(:disabled) { background: var(--accent-soft); }
+.sp-act:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sp-act:disabled { opacity: .55; cursor: default; }
+.settings-in-sheet .sp-act { min-height: 48px; font-size: 15.5px; }
+/* in a picture no line of the tree shows through a formula or a type */
+.tree-wrap.png-export .node-meaning { background: color-mix(in oklab, var(--good-soft) 60%, var(--bg)); }
+.tree-wrap.png-export .node-meaning.pending { background: var(--panel-2); }
+.tree-wrap.png-export .node-type-badge { background: var(--bg); }
+.settings-pop:not(.settings-in-sheet) { max-height: calc(100vh - 24px); overflow-y: auto; }
+.sp-which { font-size: 14px; color: var(--ink-soft); }
+.view-sheet-body .view-more { margin: 4px -16px 0; width: calc(100% + 32px); }
+.said { position: fixed; z-index: 90; left: 0; right: 0; bottom: 26px; display: flex; justify-content: center; pointer-events: none; }
+.said > span { max-width: calc(100vw - 32px); padding: 10px 18px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 15px; font-weight: 600; box-shadow: var(--shadow); }
+.app.is-mobile .said { bottom: auto; top: 62px; }
+@media print { .said { display: none; } }

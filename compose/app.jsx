@@ -1333,7 +1333,7 @@ function App() {
   // worksheet), 'sheet' (one worksheet and its exercises) and 'derive' (one
   // exercise). 'menu' stands beside home. mtab says which is on the screen while
   // `page` is 'practice'. A visit starts at home; a reload stays where it was.
-  // sheet: 'settings' | 'reference' (over the exercise) | null; the unlock sheet
+  // sheet: 'settings' | 'reference' | 'view' (these two over the exercise) | null; the unlock sheet
   // reuses the N5 unlockOpen state (same dialog, restyled as a sheet).
   const MB_AT = ((window.COMPOSE_BUILD && window.COMPOSE_BUILD.id) || 'compose') + ':lc2-mb-at';
   const [mtab, setMtab] = useState(() => {
@@ -1379,6 +1379,9 @@ function App() {
   const [showLinks, setShowLinks] = useState(() => load('lc2-links', true));
   const [autoCompose, setAutoCompose] = useState(() => load('lc2-auto-compose', false));
   const [exporting, setExporting] = useState(false);
+  const stageApi = useRef(null);     // S136: the tree on the screen, for what Settings does with it
+  const [said, setSaid] = useState(null);   // a line said for a moment
+  useEffect(() => { if (!said || said.stay) return; const id = setTimeout(() => setSaid(null), 3200); return () => clearTimeout(id); }, [said]);
   const [editorInit, setEditorInit] = useState(null); // { text, key, fresh? } | null
   // S110: a worksheet opened while the editor is on screen needs a new editor
   const [editorSeq, setEditorSeq] = useState(0);
@@ -2391,10 +2394,30 @@ function App() {
   const problem = group ? (group.problems[sel.pi] || group.problems[0]) : null;
 
   // ---- export the current derivation tree as a PNG ----------------------
-  async function exportDerivation() {
-    const el = document.querySelector('.tree-wrap');
-    if (!el || !window.htmlToImage) { window.alert('Open an exercise tree first, then export.'); return; }
+  // S136: from Settings and ⌘K. A phone's Settings may stand over the Menu: the
+  // exercise in hand is then opened first.
+  function treeInHand() {
+    if (!stageApi.current && isMobile) ReactDOM.flushSync(() => mbShow('derive'));
+    else { setSettingsOpen(false); setSheet(null); }
+    return stageApi.current;
+  }
+  function saveDerivation() {
+    const tree = treeInHand();
+    if (tree) tree.whole(exportDerivation);
+  }
+  function copyDerivation() {
+    const tree = treeInHand();
+    if (!tree) return;
+    if (!tree.latex) { setSaid({ text: 'The LaTeX is for a finished derivation.' }); return; }
+    let tex = '';
+    try { tex = tree.latex(); } catch (err) { window.alert('LaTeX export failed: ' + (err && err.message)); return; }
+    const no = () => setSaid({ text: 'The browser did not allow copying.' });
+    if (navigator.clipboard) navigator.clipboard.writeText(tex).then(() => setSaid({ text: 'The LaTeX is copied.' }), no); else no();
+  }
+  async function exportDerivation(el) {
+    if (!el || !window.htmlToImage) { window.alert('The picture could not be made.'); return; }
     setExporting(true);
+    setSaid({ text: 'Saving the picture…', stay: true });
     let paper = [];
     try {
       el.classList.add('png-export');
@@ -2419,7 +2442,9 @@ function App() {
       const a = document.createElement('a');
       a.href = dataUrl; a.download = 'compose-' + safe + '.png';
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setSaid({ text: 'The picture is saved.' });
     } catch (e) {
+      setSaid(null);
       window.alert('Could not export image: ' + (e.message || String(e)));
     } finally {
       for (const [k] of paper) el.style.removeProperty(k);
@@ -2582,7 +2607,8 @@ function App() {
       const meanings = (work[k] && work[k].meanings) || {};
       const lf = (work[k] && work[k].lf) || {};
       return <TreeView key={k} set={set} problem={problem} meanings={meanings} allowed={allowed} teacherMode={asTeacher} phone={isMobile} exNav={exNav} answerTiles={answerTiles} onToggleAnswerTiles={toggleAnswerTiles} links={showLinks}
-        viewSwitches={viewSwitches()} onExportPng={exportDerivation} exporting={exporting} wheelZoom={wheelZoom}
+        viewSwitches={viewSwitches()} stageApi={stageApi} wheelZoom={wheelZoom}
+        viewSheet={isMobile ? { on: sheet === 'view', set: (v) => setSheet(v ? 'view' : null), more: () => setSheet('settings') } : null}
         density={t.spacing} showLeaves={t.leaves}
         onSetMeanings={(obj) => updWork(k, { meanings: obj })}
         entries={studentEntries}
@@ -3472,6 +3498,24 @@ function App() {
   }
   // S98: the one settings body, shown by the cog's pop-up and, on a phone, by
   // the Menu's Settings row in a sheet. Layout names all three choices.
+  // S136: what is done with a derivation now and then: a picture of it, and its LaTeX
+  function derivationActions() {
+    const tree = stageApi.current, inHand = isMobile && hasContent && group && group.kind === 'tree' && mbLast.current === curKey;
+    const tex = tree ? !!tree.latex : asTeacher || !!progress[curKey];
+    return (
+      <>
+        <div className="sp-kicker" id="sp-deriv">This derivation</div>
+        {tree || inHand ? (
+          <div role="group" aria-labelledby="sp-deriv">
+            {!tree && <div className="sp-note sp-which gloss lx">{navLabel(group, problem)}</div>}
+            <button type="button" className="sp-act" disabled={exporting} onClick={saveDerivation}>{ico('image', 18)}<span>Save as a picture</span></button>
+            {!lcAssessment() && <button type="button" className="sp-act" disabled={!tex} onClick={copyDerivation}>{ico('copy', 18)}<span>Copy as LaTeX</span></button>}
+            {!lcAssessment() && !tex && <div className="sp-note">The LaTeX can be copied once the derivation is finished.</div>}
+          </div>
+        ) : <div className="sp-note">A tree on the screen can be saved as a picture or copied as LaTeX from here.</div>}
+      </>
+    );
+  }
   function renderSettingsBody() {
     const lay = getForceLayout();
     const layBtn = (val, label) => (
@@ -3500,6 +3544,7 @@ function App() {
         {!isMobile && settingsSwitch('Mouse wheel zooms the tree', wheelZoom, () => setWheelZoom((v) => !v), 'wheel')}
         {!isMobile && <div className="sp-note">Otherwise a scroll moves the tree, and a pinch or ⌘/Ctrl with the wheel zooms it.</div>}
         <div className="sp-note">The switches for derivations are in the <b>View</b> menu above the tree.</div>
+        {derivationActions()}
       </>
     );
   }
@@ -3671,6 +3716,10 @@ function App() {
       { glyph: ico('command', 15), label: 'Keyboard shortcuts', kicker: 'action', hay: 'keyboard shortcuts keys', act: () => setShortcutsOpen(true) },
       { glyph: ico('settings', 15), label: 'Settings', kicker: 'action', hay: 'settings preferences options display dark mode contrast layout teacher', act: () => setSettingsOpen(true) },
     ];
+    if (stageApi.current) {
+      rows.push({ glyph: ico('image', 15), label: 'Save this derivation as a picture', kicker: 'action', hay: 'save export picture image png download tree', act: saveDerivation });
+      if (stageApi.current.latex) rows.push({ glyph: ico('copy', 15), label: 'Copy this derivation as LaTeX', kicker: 'action', hay: 'copy export latex forest tree', act: copyDerivation });
+    }
     if (tier === 'instructor' && hosted && hosted.versionId) {
       rows.push({ glyph: ico('share', 15), label: 'Share this worksheet · code + QR', kicker: 'action', hay: 'share unlock code qr version link students', act: () => shareVersionById(hosted.versionId) });
     }
@@ -4029,6 +4078,8 @@ function App() {
     if (from.key === here.key) { mbPopped.current = null; put('replaceState', from.prev); return; }
     if (mbPopped.current === here.key) { mbPopped.current = null; return; }
     mbPopped.current = null;
+    // what stood over a page gives its entry to the place it led to
+    if (from.key.indexOf('+') !== -1 && from.prev !== here.key) { put('replaceState', from.prev); return; }
     if (from.prev === here.key) { mbOwnBack.current = true; mbEntry.current = { key: here.key, prev: null, ups: here.ups }; H.back(); return; }
     const up = from.ups.indexOf(here.key) !== -1;
     put(up ? 'replaceState' : 'pushState', up ? null : from.key);
@@ -4685,6 +4736,8 @@ function App() {
       )}
 
       {isTablet && renderTabletDrawers()}
+
+      <div className="said" role="status">{said && <span>{said.text}</span>}</div>
 
       {(isMobile || isTablet) && sheet === 'settings' && (
         <Sheet title="Settings" side="bottom" className="sheet-list mb-settings-sheet" onClose={() => setSheet(null)}>

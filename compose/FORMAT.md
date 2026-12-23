@@ -101,7 +101,7 @@ derivation 3 tonight" can be a hyperlink. An optional worksheet prefix
 readings, `\href{#g2.i-d3}{derivation 3}` renders a same-page
 link.
 
-**LaTeX export.** A solved derivation's "⎘ Copy LaTeX" button emits a
+**LaTeX export.** Settings → Copy as LaTeX, for a finished derivation, emits a
 `forest` tree with denotation, type and rule at every node. Each export
 carries its own requires-block; in short: `\usepackage{forest}` plus
 `\newcommand{\cnode}[1]{{\sffamily #1}}` and

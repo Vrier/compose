@@ -349,6 +349,10 @@ buttons are one bar (`.deriv-bar`), so a button added to the row in `TreeView` n
 icon (`icoL`) and a short name. Labels are in ordinary letters
 where they can hold notation: capitals turn the β of β-reduction into a B.
 
+The row holds what a student needs while composing. What is wanted now and then goes in
+Settings, under This derivation (S136: Save as a picture, Copy as LaTeX;
+`derivationActions` in app.jsx, which asks the tree through `stageApi`).
+
 ## Light or dark, and the first moment
 
 `lookJS` (build/assemble.mjs, S133) runs in the head of every page the build makes and

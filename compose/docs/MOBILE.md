@@ -86,7 +86,14 @@ The same body has a Tree switch off the phone, **Mouse wheel zooms the tree**
   from (`mbBackTo`: a tab, or a parent page). `codes`, `notes`, `help`,
   `instructors` and `account` are phone pages; a wider layout falls back to the
   derivation. The derivation switches are in the View menu of the tree's header
-  (a sheet on a phone), beside Picture, the PNG export (S99).
+  (a sheet on a phone, `sheet` 'view', so that Back closes it; S136), and Settings
+  is its last row there.
+- **A picture and the LaTeX** (S136, `derivationActions` in app.jsx) are in Settings,
+  in every layout, and in ⌘K. They ask the tree on the screen (`stageApi`, set by
+  `TreeView`): `latex` is null until the derivation is finished, and `whole` puts
+  the whole tree in the place of the focus view while the picture is taken. From
+  the Menu's Settings, with no tree on the screen, the exercise in hand is opened
+  first. What was done is said for a moment (`.said`).
 - **What goes with what** (S114, `useLinks` in views.jsx) — a tap lights a
   variable with its binder, or the step at the node in focus. The nearest
   variable within 26px of the finger is taken. A tap on another node goes there

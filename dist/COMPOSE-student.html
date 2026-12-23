@@ -2945,7 +2945,7 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
 .sb-resume:focus-visible, .sb-nav-row:focus-visible, .sb-acct:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 /* S100: the derivation header's buttons keep to one line each; the row wraps */
 .prob-head-row { flex-wrap: wrap; row-gap: 8px; }
-.prob-head-row > .btn-ghost, .prob-head-row .view-btn, .prob-head-row .png-btn { white-space: nowrap; flex: none; }
+.prob-head-row > .btn-ghost, .prob-head-row .view-btn { white-space: nowrap; flex: none; }
 .app:not(.is-mobile) .prob-head-row .btn-ghost { display: inline-flex; align-items: center; height: 36px; padding: 0 13px; font-size: 14.5px; }
 .app.is-tablet .prob-head-row .btn-ghost { height: 40px; }
 
@@ -2997,7 +2997,7 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
 /* the shift tags (Lift, Lower) in the rules: white on a darker blue (was 3.6:1) */
 :root:not([data-dark="true"]):not([data-theme="hc"]) .rsv-abbr-shift { background: color-mix(in oklab, var(--select) 78%, black); }
 /* phone: the small controls reach a 40px target */
-.app.is-mobile .tc-toggle, .app.is-mobile .reset-deriv-btn, .app.is-mobile .view-btn, .app.is-mobile .png-btn, .app.is-mobile .hint-btn { min-height: 40px; }
+.app.is-mobile .tc-toggle, .app.is-mobile .reset-deriv-btn, .app.is-mobile .view-btn, .app.is-mobile .hint-btn { min-height: 40px; }
 
 .app.is-mobile .ul-x { min-width: 40px; min-height: 40px; font-size: 15px; }
 
@@ -3638,6 +3638,28 @@ html.kb-up .sheet-backdrop { inset: auto; left: 0; right: 0; top: var(--vvt, 0);
 @media (orientation: landscape) and (max-height: 499px) { .mb-ref-sheet { height: 94vh; height: 94dvh; } }
 .ex-on { display: flex; flex-direction: column; gap: 8px; }
 .ex-on .btn, .ex-on .btn-ghost { width: 100%; min-height: 44px; }
+
+/* =========================================================================
+   S136 — a picture of the derivation and its LaTeX, from Settings; and a line
+   said for a moment once either is done
+   ========================================================================= */
+.sp-act { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; margin: 6px 0 0; padding: 6px 12px; border: var(--bw) solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; }
+.sp-act svg { flex: none; color: var(--accent-ink); }
+.sp-act:hover:not(:disabled) { background: var(--accent-soft); }
+.sp-act:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sp-act:disabled { opacity: .55; cursor: default; }
+.settings-in-sheet .sp-act { min-height: 48px; font-size: 15.5px; }
+/* in a picture no line of the tree shows through a formula or a type */
+.tree-wrap.png-export .node-meaning { background: color-mix(in oklab, var(--good-soft) 60%, var(--bg)); }
+.tree-wrap.png-export .node-meaning.pending { background: var(--panel-2); }
+.tree-wrap.png-export .node-type-badge { background: var(--bg); }
+.settings-pop:not(.settings-in-sheet) { max-height: calc(100vh - 24px); overflow-y: auto; }
+.sp-which { font-size: 14px; color: var(--ink-soft); }
+.view-sheet-body .view-more { margin: 4px -16px 0; width: calc(100% + 32px); }
+.said { position: fixed; z-index: 90; left: 0; right: 0; bottom: 26px; display: flex; justify-content: center; pointer-events: none; }
+.said > span { max-width: calc(100vw - 32px); padding: 10px 18px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 15px; font-weight: 600; box-shadow: var(--shadow); }
+.app.is-mobile .said { bottom: auto; top: 62px; }
+@media print { .said { display: none; } }
 
 
 /* ===========================================================================
@@ -12553,7 +12575,7 @@ function ExerciseOn({ nav, quiet }) {
   if (nav.at < nav.of) return /* @__PURE__ */ React.createElement("div", { className: "ex-on" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: look, onClick: () => nav.go(1) }, "Next exercise"));
   return nav.list ? /* @__PURE__ */ React.createElement("div", { className: "ex-on" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: look, onClick: nav.list }, nav.solved >= nav.of ? "All " + nav.of + " solved: back to the worksheet" : "Back to the worksheet")) : null;
 }
-function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles, viewSwitches, onExportPng, exporting, wheelZoom, entries, links, exNav }) {
+function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles, viewSwitches, viewSheet, stageApi, wheelZoom, entries, links, exNav }) {
   const anyTargets = problem.targetsMode === "any" && !!(problem.targets && problem.targets.length);
   const Rd = window.ComposeReadings;
   const hasReadings = Rd.has(problem);
@@ -13073,7 +13095,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     for (const id in solution) if (!blocked.has(id)) out[id] = solution[id];
     return out;
   }, [solution, failSet, parentMap]);
-  const [viewOpen, setViewOpen] = useState(false);
+  const [viewOwn, setViewOwn] = useState(false);
+  const viewOpen = viewSheet ? viewSheet.on : viewOwn, setViewOpen = viewSheet ? viewSheet.set : setViewOwn;
   const viewRef = useRef(null);
   useEffect(() => {
     if (!viewOpen) return;
@@ -13458,25 +13481,35 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   function matchesTarget(meaning, targetStr) {
     return meaning ? window.LCFormat.meetsTarget(meaning.term, parseScopeTarget(targetStr).term) : false;
   }
-  const [latexCopied, setLatexCopied] = useState(false);
   const hintList = !LC_ASSESSMENT && Array.isArray(problem.hints) && problem.hints.length ? problem.hints : null;
   const [hintStage, setHintStage] = useState(0);
   useEffect(() => {
     setHintStage(0);
-    setLatexCopied(false);
   }, [problem]);
-  function copyLaTeX() {
-    try {
-      const tex = window.LCFormat.derivationToLaTeX(root, shownSolution, { sentence: problem.gloss || "" });
-      navigator.clipboard.writeText(tex).then(() => {
-        setLatexCopied(true);
-        setTimeout(() => setLatexCopied(false), 1800);
-      });
-    } catch (err) {
-      window.alert("LaTeX export failed: " + (err && err.message));
-    }
-  }
   const allDone = allNodesDone && rootDone;
+  React.useLayoutEffect(() => {
+    if (!stageApi) return;
+    stageApi.current = {
+      latex: (teacherMode || allDone && !LC_ASSESSMENT) && shownSolution[root.id] ? () => window.LCFormat.derivationToLaTeX(root, shownSolution, { sentence: problem.gloss || "" }) : null,
+      whole: async (run) => {
+        const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
+        if (focusMode) {
+          setPhoneViewState("whole");
+          for (let i = 0; i < 20 && !canvasRef.current; i++) await frame();
+          await frame();
+          await frame();
+        }
+        try {
+          await run(wrapRef.current);
+        } finally {
+          if (focusMode) setPhoneViewState("focus");
+        }
+      }
+    };
+  });
+  React.useEffect(() => () => {
+    if (stageApi) stageApi.current = null;
+  }, [stageApi]);
   const way = React.useMemo(() => store && allDone && !shown && !answerGiven ? Rd.wayOf(baseTree, slotTree, effectiveMeanings) : null, [store, allDone, shown, answerGiven, baseTree, slotTree]);
   const verdict = React.useMemo(() => {
     if (!way || !rootMeaning) return null;
@@ -14197,7 +14230,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         "aria-haspopup": "true",
         "aria-expanded": viewOpen,
         title: "View: how the tree is shown and worked",
-        onClick: () => setViewOpen((v) => !v)
+        onClick: () => setViewOpen(!viewOpen)
       },
       icoL("sliders"),
       "View",
@@ -14217,10 +14250,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       )));
       if (phone && typeof Sheet !== "undefined") {
         const Sh = Sheet;
-        return /* @__PURE__ */ React.createElement(Sh, { title: "View", side: "bottom", className: "sheet-list view-sheet", onClose: () => setViewOpen(false) }, /* @__PURE__ */ React.createElement("div", { className: "view-sheet-body" }, rows));
+        return /* @__PURE__ */ React.createElement(Sh, { title: "View", side: "bottom", className: "sheet-list view-sheet", onClose: () => setViewOpen(false) }, /* @__PURE__ */ React.createElement("div", { className: "view-sheet-body" }, rows, viewSheet && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-row view-more", onClick: viewSheet.more }, /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, ico("settings", 18)), /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, "Settings"), /* @__PURE__ */ React.createElement("span", { className: "mb-caret", "aria-hidden": "true" }, ico("chevron-right", 18)))));
       }
       return /* @__PURE__ */ React.createElement("div", { className: "view-pop", role: "group", "aria-label": "View" }, rows);
-    })()), (teacherMode || allDone && !LC_ASSESSMENT) && shownSolution[root.id] && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost latex-btn", title: "Copy this derivation as LaTeX (forest) \u2014 paste into a handout or paper", onClick: copyLaTeX }, latexCopied ? "\u2713 Copied" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("copy"), "Copy LaTeX")), onExportPng && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost png-btn", disabled: exporting, title: "Save the derivation as it stands as a picture (PNG)", "aria-label": "Save the derivation as a picture (PNG)", onClick: onExportPng }, exporting ? "Rendering\u2026" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("image"), phone ? "Picture" : "PNG")), hintList && !shown && /* @__PURE__ */ React.createElement(
+    })()), hintList && !shown && /* @__PURE__ */ React.createElement(
       "button",
       {
         className: "btn-ghost hint-btn",
@@ -19363,6 +19396,13 @@ function App() {
   const [showLinks, setShowLinks] = useState(() => load("lc2-links", true));
   const [autoCompose, setAutoCompose] = useState(() => load("lc2-auto-compose", false));
   const [exporting, setExporting] = useState(false);
+  const stageApi = useRef(null);
+  const [said, setSaid] = useState(null);
+  useEffect(() => {
+    if (!said || said.stay) return;
+    const id = setTimeout(() => setSaid(null), 3200);
+    return () => clearTimeout(id);
+  }, [said]);
   const [editorInit, setEditorInit] = useState(null);
   const [editorSeq, setEditorSeq] = useState(0);
   function openInEditor(init) {
@@ -20468,13 +20508,43 @@ function App() {
   }, [applyHash]);
   const group = groups[sel.gi] || groups[0] || null;
   const problem = group ? group.problems[sel.pi] || group.problems[0] : null;
-  async function exportDerivation() {
-    const el = document.querySelector(".tree-wrap");
+  function treeInHand() {
+    if (!stageApi.current && isMobile) ReactDOM.flushSync(() => mbShow("derive"));
+    else {
+      setSettingsOpen(false);
+      setSheet(null);
+    }
+    return stageApi.current;
+  }
+  function saveDerivation() {
+    const tree = treeInHand();
+    if (tree) tree.whole(exportDerivation);
+  }
+  function copyDerivation() {
+    const tree = treeInHand();
+    if (!tree) return;
+    if (!tree.latex) {
+      setSaid({ text: "The LaTeX is for a finished derivation." });
+      return;
+    }
+    let tex = "";
+    try {
+      tex = tree.latex();
+    } catch (err) {
+      window.alert("LaTeX export failed: " + (err && err.message));
+      return;
+    }
+    const no = () => setSaid({ text: "The browser did not allow copying." });
+    if (navigator.clipboard) navigator.clipboard.writeText(tex).then(() => setSaid({ text: "The LaTeX is copied." }), no);
+    else no();
+  }
+  async function exportDerivation(el) {
     if (!el || !window.htmlToImage) {
-      window.alert("Open an exercise tree first, then export.");
+      window.alert("The picture could not be made.");
       return;
     }
     setExporting(true);
+    setSaid({ text: "Saving the picture\u2026", stay: true });
     let paper = [];
     try {
       el.classList.add("png-export");
@@ -20500,7 +20570,9 @@ function App() {
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
+      setSaid({ text: "The picture is saved." });
     } catch (e) {
+      setSaid(null);
       window.alert("Could not export image: " + (e.message || String(e)));
     } finally {
       for (const [k] of paper) el.style.removeProperty(k);
@@ -20674,9 +20746,9 @@ function App() {
           onToggleAnswerTiles: toggleAnswerTiles,
           links: showLinks,
           viewSwitches: viewSwitches(),
-          onExportPng: exportDerivation,
-          exporting,
+          stageApi,
           wheelZoom,
+          viewSheet: isMobile ? { on: sheet === "view", set: (v) => setSheet(v ? "view" : null), more: () => setSheet("settings") } : null,
           density: t.spacing,
           showLeaves: t.leaves,
           onSetMeanings: (obj) => updWork(k, { meanings: obj }),
@@ -21495,10 +21567,15 @@ function App() {
       return next;
     });
   }
+  function derivationActions() {
+    const tree = stageApi.current, inHand = isMobile && hasContent && group && group.kind === "tree" && mbLast.current === curKey;
+    const tex = tree ? !!tree.latex : asTeacher || !!progress[curKey];
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "sp-kicker", id: "sp-deriv" }, "This derivation"), tree || inHand ? /* @__PURE__ */ React.createElement("div", { role: "group", "aria-labelledby": "sp-deriv" }, !tree && /* @__PURE__ */ React.createElement("div", { className: "sp-note sp-which gloss lx" }, navLabel(group, problem)), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sp-act", disabled: exporting, onClick: saveDerivation }, ico("image", 18), /* @__PURE__ */ React.createElement("span", null, "Save as a picture")), !lcAssessment() && /* @__PURE__ */ React.createElement("button", { type: "button", className: "sp-act", disabled: !tex, onClick: copyDerivation }, ico("copy", 18), /* @__PURE__ */ React.createElement("span", null, "Copy as LaTeX")), !lcAssessment() && !tex && /* @__PURE__ */ React.createElement("div", { className: "sp-note" }, "The LaTeX can be copied once the derivation is finished.")) : /* @__PURE__ */ React.createElement("div", { className: "sp-note" }, "A tree on the screen can be saved as a picture or copied as LaTeX from here."));
+  }
   function renderSettingsBody() {
     const lay = getForceLayout();
     const layBtn = (val, label) => /* @__PURE__ */ React.createElement("button", { type: "button", className: "seg-mini-btn" + (lay === val ? " on" : ""), "aria-pressed": lay === val, onClick: () => setForceLayout(val) }, label);
-    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "sp-kicker" }, "Appearance"), /* @__PURE__ */ React.createElement("div", { className: "settings-row sp-row" }, /* @__PURE__ */ React.createElement("span", { className: "settings-label", id: "sp-look" }, "Colours"), /* @__PURE__ */ React.createElement("div", { className: "seg-mini", role: "group", "aria-labelledby": "sp-look" }, [["device", "Automatic"], ["light", "Light"], ["dark", "Dark"]].map(([v, label]) => /* @__PURE__ */ React.createElement("button", { type: "button", key: v, className: "seg-mini-btn" + (look === v ? " on" : ""), "aria-pressed": look === v, onClick: () => setLook(v) }, label)))), settingsSwitch("High contrast", highContrast, () => setHighContrast((v) => !v), "contrast"), /* @__PURE__ */ React.createElement("div", { className: "settings-row sp-row" }, /* @__PURE__ */ React.createElement("span", { className: "settings-label", id: "sp-layout" }, "Layout"), /* @__PURE__ */ React.createElement("div", { className: "seg-mini", role: "group", "aria-labelledby": "sp-layout" }, layBtn(null, "Automatic"), layBtn("mobile", "Phone"), layBtn("desktop", "Desktop"))), !isStudentBuild && settingsSwitch("Teacher mode", teacherMode, toggleTeacherMode, "teacher"), !isMobile && /* @__PURE__ */ React.createElement("div", { className: "sp-kicker" }, "Tree"), !isMobile && settingsSwitch("Mouse wheel zooms the tree", wheelZoom, () => setWheelZoom((v) => !v), "wheel"), !isMobile && /* @__PURE__ */ React.createElement("div", { className: "sp-note" }, "Otherwise a scroll moves the tree, and a pinch or \u2318/Ctrl with the wheel zooms it."), /* @__PURE__ */ React.createElement("div", { className: "sp-note" }, "The switches for derivations are in the ", /* @__PURE__ */ React.createElement("b", null, "View"), " menu above the tree."));
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "sp-kicker" }, "Appearance"), /* @__PURE__ */ React.createElement("div", { className: "settings-row sp-row" }, /* @__PURE__ */ React.createElement("span", { className: "settings-label", id: "sp-look" }, "Colours"), /* @__PURE__ */ React.createElement("div", { className: "seg-mini", role: "group", "aria-labelledby": "sp-look" }, [["device", "Automatic"], ["light", "Light"], ["dark", "Dark"]].map(([v, label]) => /* @__PURE__ */ React.createElement("button", { type: "button", key: v, className: "seg-mini-btn" + (look === v ? " on" : ""), "aria-pressed": look === v, onClick: () => setLook(v) }, label)))), settingsSwitch("High contrast", highContrast, () => setHighContrast((v) => !v), "contrast"), /* @__PURE__ */ React.createElement("div", { className: "settings-row sp-row" }, /* @__PURE__ */ React.createElement("span", { className: "settings-label", id: "sp-layout" }, "Layout"), /* @__PURE__ */ React.createElement("div", { className: "seg-mini", role: "group", "aria-labelledby": "sp-layout" }, layBtn(null, "Automatic"), layBtn("mobile", "Phone"), layBtn("desktop", "Desktop"))), !isStudentBuild && settingsSwitch("Teacher mode", teacherMode, toggleTeacherMode, "teacher"), !isMobile && /* @__PURE__ */ React.createElement("div", { className: "sp-kicker" }, "Tree"), !isMobile && settingsSwitch("Mouse wheel zooms the tree", wheelZoom, () => setWheelZoom((v) => !v), "wheel"), !isMobile && /* @__PURE__ */ React.createElement("div", { className: "sp-note" }, "Otherwise a scroll moves the tree, and a pinch or \u2318/Ctrl with the wheel zooms it."), /* @__PURE__ */ React.createElement("div", { className: "sp-note" }, "The switches for derivations are in the ", /* @__PURE__ */ React.createElement("b", null, "View"), " menu above the tree."), derivationActions());
   }
   function viewSwitches() {
     const out = [
@@ -21667,6 +21744,10 @@ function App() {
       { glyph: ico("command", 15), label: "Keyboard shortcuts", kicker: "action", hay: "keyboard shortcuts keys", act: () => setShortcutsOpen(true) },
       { glyph: ico("settings", 15), label: "Settings", kicker: "action", hay: "settings preferences options display dark mode contrast layout teacher", act: () => setSettingsOpen(true) }
     ];
+    if (stageApi.current) {
+      rows.push({ glyph: ico("image", 15), label: "Save this derivation as a picture", kicker: "action", hay: "save export picture image png download tree", act: saveDerivation });
+      if (stageApi.current.latex) rows.push({ glyph: ico("copy", 15), label: "Copy this derivation as LaTeX", kicker: "action", hay: "copy export latex forest tree", act: copyDerivation });
+    }
     if (tier === "instructor" && hosted && hosted.versionId) {
       rows.push({ glyph: ico("share", 15), label: "Share this worksheet \xB7 code + QR", kicker: "action", hay: "share unlock code qr version link students", act: () => shareVersionById(hosted.versionId) });
     }
@@ -22018,6 +22099,10 @@ function App() {
       return;
     }
     mbPopped.current = null;
+    if (from.key.indexOf("+") !== -1 && from.prev !== here.key) {
+      put("replaceState", from.prev);
+      return;
+    }
     if (from.prev === here.key) {
       mbOwnBack.current = true;
       mbEntry.current = { key: here.key, prev: null, ups: here.ups };
@@ -22557,6 +22642,7 @@ function App() {
     mbTabs && renderMobileFoot(),
     isMobile && sheet === "reference" && hasContent && /* @__PURE__ */ React.createElement(Sheet, { title: "Reference", side: "bottom", className: "mb-ref-sheet", onClose: () => setSheet(null) }, renderMobileReference()),
     isTablet && renderTabletDrawers(),
+    /* @__PURE__ */ React.createElement("div", { className: "said", role: "status" }, said && /* @__PURE__ */ React.createElement("span", null, said.text)),
     (isMobile || isTablet) && sheet === "settings" && /* @__PURE__ */ React.createElement(Sheet, { title: "Settings", side: "bottom", className: "sheet-list mb-settings-sheet", onClose: () => setSheet(null) }, /* @__PURE__ */ React.createElement("div", { className: "settings-pop settings-in-sheet", role: "group", "aria-label": "Settings" }, renderSettingsBody())),
     ctxMenu && !isMobile && /* @__PURE__ */ React.createElement(
       "div",
