@@ -3004,6 +3004,9 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
    box is otherwise squeezed to the room left between it and the edge */
 .tree-wrap .tree-node { width: max-content; }
 .tree-wrap .node-meaning { max-width: 220px; box-sizing: border-box; overflow-wrap: anywhere; text-align: center; }
+/* S144: where a formula is measured before the tree is laid out (treeFormulaHeight) */
+.tree-probe { position: absolute; left: -9999px; top: 0; width: 0; height: 0; visibility: hidden; pointer-events: none; }
+.tree-probe .tree-node { position: absolute; left: 0; top: 0; transform: none; }
 .tree-wrap .node-meaning.pending { max-width: 100px; line-height: 1.25; }
 
 /* =========================================================================

@@ -64,7 +64,9 @@ out from each node's measured width with formulas wrapped at 220px, its rows as
 close as what they hold allows (S141: the tallest node of a row and a run of 30px,
 so 122px from row to row for one-line formulas; a line starts behind its node's
 label and the formula and type cover it, on `--tree-bg`; a shifted node pushes the
-rows under it down by its chain), opens at
+rows under it down by its chain; S144: a formula's height is measured in a node out
+of sight, `treeFormulaHeight` and `.tree-probe`, since its width as text says too
+little of how it wraps), opens at
 80% or more and scrolls (a small tree grows to 125%, S107), glides to the node being worked on and the next one
 (S108: a raise shows every landing site with a dotted slot and, over one,
 draws the tree as the raise would leave it, `qrPreview`),

@@ -3042,6 +3042,9 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
    box is otherwise squeezed to the room left between it and the edge */
 .tree-wrap .tree-node { width: max-content; }
 .tree-wrap .node-meaning { max-width: 220px; box-sizing: border-box; overflow-wrap: anywhere; text-align: center; }
+/* S144: where a formula is measured before the tree is laid out (treeFormulaHeight) */
+.tree-probe { position: absolute; left: -9999px; top: 0; width: 0; height: 0; visibility: hidden; pointer-events: none; }
+.tree-probe .tree-node { position: absolute; left: 0; top: 0; transform: none; }
 .tree-wrap .node-meaning.pending { max-width: 100px; line-height: 1.25; }
 
 /* =========================================================================
@@ -12872,6 +12875,24 @@ function treeHtmlText(html) {
     return String(html).replace(/<[^>]*>/g, "");
   }
 }
+let _treeProbe = null;
+function treeFormulaHeight(html) {
+  try {
+    if (!_treeProbe || !_treeProbe.isConnected) {
+      const host = document.createElement("div");
+      host.className = "tree-wrap tree-probe";
+      host.setAttribute("aria-hidden", "true");
+      host.innerHTML = '<div class="tree-node"><span class="node-meaning"><span class="lx"></span></span></div>';
+      document.body.appendChild(host);
+      _treeProbe = host.querySelector(".node-meaning");
+    }
+    _treeProbe.firstChild.innerHTML = html;
+    const h = _treeProbe.offsetHeight;
+    return h > 0 ? h : null;
+  } catch (e) {
+    return null;
+  }
+}
 function layoutTree(root, density, sizeOf) {
   const P = { compact: { gap: 14, gy: 92, run: 22 }, regular: { gap: 24, gy: 100, run: 30 }, roomy: { gap: 40, gy: 124, run: 48 } }[density || "regular"];
   const GAP = P.gap, LEVEL_GAP = P.gy, RUN = P.run, PADX = 34, PADY = 80, ONE = 92, FOOT = 48;
@@ -13389,18 +13410,21 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const leaf = !node.children || node.children.length === 0;
     const sol = solution[node.id];
     const term = sol && (sol.term || sol.alts && sol.alts[0] && sol.alts[0].term);
-    let formula = 0, type = 0, lines = 0;
+    let formula = 0, type = 0, lines = 0, high = null;
     if (term) {
       try {
-        const tw = treeTextWidth(treeHtmlText(E.toHTML(term)), "14.5px Spectral, Georgia, serif") + 24;
+        const html = E.toHTML(term);
+        const tw = treeTextWidth(treeHtmlText(html), "14.5px Spectral, Georgia, serif") + 24;
         formula = Math.min(NODE_MAX, tw);
         lines = Math.max(1, Math.ceil((tw - 24) / (NODE_MAX - 24)));
+        high = fontsReady ? treeFormulaHeight(html) : null;
+        if (high && high > 30) formula = NODE_MAX;
       } catch (e) {
       }
     }
     const kids = node.children || [];
     const maySay = !leaf && !sol && kids.length > 0 && kids.every((c) => solution[c.id]);
-    const h = maySay ? 52 + 5 + 72 : 40 + 5 + (lines ? lines * 19.6 + 6 : 22) + 5 + 16;
+    const h = maySay ? 52 + 5 + 72 : 40 + 5 + (high || (lines ? lines * 19.6 + 6 : 22)) + 5 + 16;
     const ty = sol && (sol.type || sol.alts && sol.alts[0] && sol.alts[0].type);
     if (ty) {
       try {

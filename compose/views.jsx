@@ -38,6 +38,27 @@ function treeHtmlText(html) {
 // it line, with a band of 300px under the last row. A line starts behind its
 // node's label and is covered by the formula and the type (themes.css), so the
 // run is the part of it that is seen.
+// S144: how high a formula stands in a node, wrapped as the page wraps it. The
+// lines were reckoned from the width of the text alone, which is narrower than
+// the formula as it is set, so one node in forty stood a line or two higher
+// than its row allowed for. The formula is put into a node out of sight and
+// measured there; where that cannot be done, null, and the caller reckons.
+let _treeProbe = null;
+function treeFormulaHeight(html) {
+  try {
+    if (!_treeProbe || !_treeProbe.isConnected) {
+      const host = document.createElement('div');
+      host.className = 'tree-wrap tree-probe';
+      host.setAttribute('aria-hidden', 'true');
+      host.innerHTML = '<div class="tree-node"><span class="node-meaning"><span class="lx"></span></span></div>';
+      document.body.appendChild(host);
+      _treeProbe = host.querySelector('.node-meaning');
+    }
+    _treeProbe.firstChild.innerHTML = html;
+    const h = _treeProbe.offsetHeight;
+    return h > 0 ? h : null;
+  } catch (e) { return null; }
+}
 function layoutTree(root, density, sizeOf) {
   const P = { compact: { gap: 14, gy: 92, run: 22 }, regular: { gap: 24, gy: 100, run: 30 }, roomy: { gap: 40, gy: 124, run: 48 } }[density || 'regular'];
   const GAP = P.gap, LEVEL_GAP = P.gy, RUN = P.run, PADX = 34, PADY = 80, ONE = 92, FOOT = 48;
@@ -579,12 +600,16 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const leaf = !node.children || node.children.length === 0;
     const sol = solution[node.id];
     const term = sol && (sol.term || (sol.alts && sol.alts[0] && sol.alts[0].term));
-    let formula = 0, type = 0, lines = 0;
+    let formula = 0, type = 0, lines = 0, high = null;
     if (term) {
       try {
-        const tw = treeTextWidth(treeHtmlText(E.toHTML(term)), '14.5px Spectral, Georgia, serif') + 24;
+        const html = E.toHTML(term);
+        const tw = treeTextWidth(treeHtmlText(html), '14.5px Spectral, Georgia, serif') + 24;
         formula = Math.min(NODE_MAX, tw);
         lines = Math.max(1, Math.ceil((tw - 24) / (NODE_MAX - 24)));
+        // S144: its height as the page sets it, where the reckoning above is a line or two short
+        high = fontsReady ? treeFormulaHeight(html) : null;
+        if (high && high > 30) formula = NODE_MAX; // it wraps, so it is as wide as a formula gets
       } catch (e) {}
     }
     // box, the formula (19.6px a line, with its padding), the type below it.
@@ -592,7 +617,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     // theirs, may come to say "This does not compose" under a taller box.
     const kids = node.children || [];
     const maySay = !leaf && !sol && kids.length > 0 && kids.every((c) => solution[c.id]);
-    const h = maySay ? 52 + 5 + 72 : 40 + 5 + (lines ? lines * 19.6 + 6 : 22) + 5 + 16;
+    const h = maySay ? 52 + 5 + 72 : 40 + 5 + (high || (lines ? lines * 19.6 + 6 : 22)) + 5 + 16;
     const ty = sol && (sol.type || (sol.alts && sol.alts[0] && sol.alts[0].type));
     if (ty) { try { type = treeTextWidth(treeHtmlText(E.typeToHTML(typeof ty === 'string' ? E.parseType(ty) : ty)), '12px Spectral, Georgia, serif') + 8; } catch (e) {} }
     if (leaf) {
