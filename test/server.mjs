@@ -944,6 +944,47 @@ async function main() {
     expect('deploy/health.sh fails on a page that is no health answer', health(B + '/nowhere') === 1);
   }
 
+  // S149 — deploy.sh puts up the commit it is given, and never an earlier one than the live
+  if (process.platform !== 'win32') {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'compose-deploy-')), bin = path.join(dir, 'bin'), up = path.join(dir, 'up'), srv = path.join(dir, 'srv');
+    const git = (at, ...a) => execFileSync('git', ['-c', 'user.name=Suite', '-c', 'user.email=suite@compose.test', '-c', 'init.defaultBranch=main', ...a], { cwd: at, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    fs.mkdirSync(path.join(up, 'deploy'), { recursive: true }); fs.mkdirSync(path.join(up, 'server')); fs.mkdirSync(bin);
+    git(up, 'init', '-q');
+    // what the server would do for real is written down: `restarted` holds the version it restarted with
+    fs.writeFileSync(path.join(up, 'deploy', 'health.sh'), 'test ! -e "' + path.join(dir, 'down') + '"\n');
+    fs.writeFileSync(path.join(up, 'server', 'get-pocketbase.sh'), 'PB_VERSION="1.2.3"\nexit 0\n');
+    for (const [name, does] of [['npm', 'exit 0'], ['node', 'exit 0'], ['sleep', 'exit 0'], ['sudo', 'cat version > "' + path.join(dir, 'restarted') + '"']]) fs.writeFileSync(path.join(bin, name), '#!/bin/bash\n' + does + '\n', { mode: 0o755 });
+    const commit = (v) => { fs.writeFileSync(path.join(up, 'version'), v); git(up, 'add', '-A'); git(up, 'commit', '-q', '-m', v); return git(up, 'rev-parse', 'HEAD'); };
+    const one = commit('one');
+    git(dir, 'clone', '-q', up, srv);
+    const deploy = (...a) => {
+      fs.rmSync(path.join(dir, 'restarted'), { force: true });
+      let out = '', code = 0;
+      try { out = execFileSync('bash', [path.join(ROOT, 'deploy', 'deploy.sh'), ...a], { env: { ...process.env, COMPOSE_REPO: srv, PATH: bin + ':' + process.env.PATH }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { code = e.status; out = String(e.stdout); }
+      const m = /^COMPOSE-LIVE (\w+)$/m.exec(out), at = path.join(dir, 'restarted');
+      return { code, live: m && m[1], with: fs.existsSync(at) ? fs.readFileSync(at, 'utf8') : '' };
+    };
+    const is = (what, got, code, live, w) => expect(what, got.code === code && got.live === live && got.with === w, JSON.stringify(got));
+    const two = commit('two'), three = commit('three');
+    is('deploy.sh puts up the commit it is given, though main has moved on', deploy(two), 0, two, 'two');
+    is('then the next', deploy(three), 0, three, 'three');
+    is('never an earlier one over it', deploy(two), 0, three, '');
+    is('the same one again, as after a run that was started anew', deploy(three), 0, three, 'three');
+    const four = commit('four');
+    fs.writeFileSync(path.join(dir, 'down'), '');
+    is('a server that does not come back is an error', deploy(four), 1, null, 'four');
+    fs.rmSync(path.join(dir, 'down'));
+    is('and that one can be tried again', deploy(four), 0, four, 'four');
+    const five = commit('five');
+    is('by hand, with no commit, the newest on main', deploy(), 0, five, 'five');
+    git(up, 'checkout', '-q', '-b', 'aside', one);
+    const aside = commit('aside');
+    git(srv, 'fetch', '-q', 'origin', 'aside');
+    is('a commit that is not on main is refused', deploy(aside), 1, null, '');
+    is('and so is one that does not exist', deploy('0'.repeat(40)), 1, null, '');
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+
   // W6 — rate limiting LAST (burns the register budget on purpose)
   const codes = [];
   for (let i = 0; i < 7; i++) {

@@ -3,8 +3,12 @@
 #
 # Runs the FULL test suite (`npm test`, with the live server suite against a
 # real PocketBase fetched by the pin script, then `npm run test:browser`), and
-# only then SSHes to the VPS and runs deploy/deploy.sh (pull → build →
+# only then SSHes to the VPS and runs deploy/deploy.sh (fetch → build →
 # restart → health check). Ends by comparing the live page with the build.
+#
+# S149: a run puts up the commit it has tested and no other. While it ran, main
+# may have moved on: that commit waits for its own run. Where a later version is
+# live already, the run changes nothing and leaves the comparison to that one's.
 #
 # Required repository secret (Settings → Secrets and variables → Actions):
 #   DEPLOY_SSH_KEY — private half of the dedicated Actions→server keypair
@@ -59,9 +63,11 @@ jobs:
           if-no-files-found: ignore
 
       - name: Deploy over SSH
+        id: deploy
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
         run: |
+          set -o pipefail
           mkdir -p ~/.ssh
           # The secret is BASE64-encoded (single line survives terminal
           # copy-paste intact — a raw multi-line key pasted from PowerShell
@@ -76,13 +82,20 @@ jobs:
           ssh -i ~/.ssh/deploy_key \
               -o StrictHostKeyChecking=accept-new \
               compose@167.233.233.109 \
-              'bash /srv/compose/deploy/deploy.sh'
+              "bash /srv/compose/deploy/deploy.sh $GITHUB_SHA" | tee /tmp/deploy.log
+          echo "live=$(sed -n 's/^COMPOSE-LIVE //p' /tmp/deploy.log | tail -1)" >> "$GITHUB_OUTPUT"
 
       # S122: the site as a visitor gets it, through Caddy, is the one built
       # from this commit
       - name: Check the live site
+        env:
+          LIVE: ${{ steps.deploy.outputs.live }}
         run: |
-          node build/server.mjs
           bash deploy/health.sh https://compose.tstephen.com 30
+          if [ -n "$LIVE" ] && [ "$LIVE" != "$GITHUB_SHA" ]; then
+            echo "::notice::A later version is live, $LIVE. Its own run compares it."
+            exit 0
+          fi
+          node build/server.mjs
           curl -fsS --retry 3 https://compose.tstephen.com/ -o /tmp/live.html
           cmp /tmp/live.html server/pb_public/index.html

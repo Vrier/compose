@@ -1,22 +1,34 @@
 #!/usr/bin/env bash
 # ===========================================================================
-# COMPOSE — server-side deploy (S7/W8): pull → build → restart.
+# COMPOSE — server-side deploy (S7/W8): fetch → build → restart.
 # Run as the `compose` user (GitHub Actions SSHes in and runs exactly this;
 # it can also be run by hand after a manual push).
 #
-#   bash /srv/compose/deploy/deploy.sh
+#   bash /srv/compose/deploy/deploy.sh [commit]
 #
-# Safe by construction: tests already gated the push in CI; PocketBase data
-# lives in /srv/compose-data, untouched by anything here.
+# S149: puts up the commit it is given, which is the one the run on GitHub has
+# tested, and leaves the site alone when a later one is live already. By hand,
+# with no commit, it puts up the newest on main. Its last line says which commit
+# is live, for the workflow to go by. What is live is kept in the ref
+# refs/deploy/live of the server's copy, set once the server has answered.
+#
+# PocketBase data lives in /srv/compose-data, untouched by anything here.
 # ===========================================================================
 set -euo pipefail
 
-REPO=/srv/compose
-cd "$REPO"
+cd "${COMPOSE_REPO:-/srv/compose}"   # the tests run it on a copy of their own
 
 echo "== fetch"
 git fetch origin main
-git reset --hard origin/main
+TAKE=$(git rev-parse --verify --quiet "${1:-origin/main}^{commit}") || { echo "== there is no commit $1" >&2; exit 1; }
+git merge-base --is-ancestor "$TAKE" origin/main || { echo "== $TAKE is not on main: nothing is changed" >&2; exit 1; }
+LIVE=$(git rev-parse --verify --quiet refs/deploy/live || git rev-parse HEAD)
+if [ "$TAKE" != "$LIVE" ] && git merge-base --is-ancestor "$TAKE" "$LIVE"; then
+  echo "== a later version is live already: nothing is changed"
+  echo "COMPOSE-LIVE $LIVE"
+  exit 0
+fi
+git reset --hard "$TAKE"
 
 echo "== install deps (dev toolchain: esbuild, react, sdk, qrcode)"
 npm ci --no-audit --no-fund
@@ -42,3 +54,5 @@ sudo /usr/bin/systemctl restart compose
 sleep 2
 # S122: an update that leaves the server down ends in an error
 bash deploy/health.sh
+git update-ref refs/deploy/live "$TAKE"
+echo "COMPOSE-LIVE $TAKE"

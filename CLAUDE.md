@@ -168,7 +168,8 @@ admin. Worksheets are shared through unlock codes or `.compose.json` files
 only. Instructor content lives in the `versions` collection (bundle JSON),
 validated on save by the real engine running inside PB's goja VM. Deploys:
 push to `main` → GitHub Actions runs all eighteen test suites and the browser
-suite → SSH → `deploy/deploy.sh` (pull, build, restart, `deploy/health.sh`) →
+suite → SSH → `deploy/deploy.sh` with the commit tested (S149: that commit goes up and
+no other, and never over a later one; fetch, build, restart, `deploy/health.sh`) →
 a comparison of the live page with the build. A server that does not answer
 turns the run red (S122). PB data lives in
 `/srv/compose-data`, never touched by deploys; nightly PB zips + Hetzner

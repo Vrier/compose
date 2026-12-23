@@ -224,6 +224,14 @@ full live-PocketBase suite) and, only if green, deploys. Verify: repo →
 Actions tab → the next push shows *test-and-deploy* ending in
 `== live: {"message":"API is healthy.`…
 
+**Which version goes up (S149).** A run puts up the commit it has tested
+(`deploy.sh <commit>`), and a commit merged while it ran waits for its own run. GitHub
+lets one run go at a time and keeps only the newest of those that wait; the others show
+as cancelled, and their changes go up with the newest. Where a later version is live
+already, for instance after an old run was started again, `deploy.sh` changes nothing
+and the run says so and stays green. The server keeps what is live in the ref
+`refs/deploy/live`: `git -C /srv/compose rev-parse refs/deploy/live`.
+
 **A red deploy run (S122).** `deploy.sh` ends with `deploy/health.sh`, which
 waits up to 30 seconds for the server to answer, and the workflow then compares
 the live page with the build. If either fails the run is red and the site may be
