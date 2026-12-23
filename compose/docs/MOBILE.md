@@ -114,8 +114,11 @@ The same body has a Tree switch off the phone, **Mouse wheel zooms the tree**
   and lights nothing. What is lit is said in a card beside it (S139, `cards.js`),
   kept from the start: its terms open cards of their own, the ✕ or a tap
   elsewhere closes them. A tap on a type in the reason a rule is refused lights
-  the daughter it belongs to (S146); the type's card waits for a long press,
-  since the tap is the rule's. Each switch of the View sheet has a line under it
+  the daughter it belongs to (S146). A finger held down for 450ms opens the card
+  of what a tap would choose, press or write (S151: a rule, a type shift, a key of
+  the palette, a type in a refusal, a shift's tag), and what the lifting of the
+  finger would have done is not done (`auto` in cards.js). In the focus view I opens
+  the card of the node in focus, or of the daughter that holds the keyboard. Each switch of the View sheet has a line under it
   that says what it does.
 - **Focus view** (S92, redrawn S94; `TreeView` with `phone`, drawn by
   `FocusStage` and `TreeMap` in `mobile.jsx`) — an exercise shows one node

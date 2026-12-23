@@ -1,8 +1,8 @@
 """
 COMPOSE accessibility audit (S81).
 
-Runs axe-core (WCAG 2.x A/AA + best-practice tags) on five states of a live
-derivation, then checks keyboard operability, live regions and reduced-motion
+Runs axe-core (WCAG 2.x A/AA + best-practice tags) on six states of a live
+derivation (S151: the sixth is a card open over another), then checks keyboard operability, live regions and reduced-motion
 support. Grown from the audit written against compose.tstephen.com v1.3.0 on
 28 October 2026; selectors are listed at the top so they can be updated if the
 DOM changes.
@@ -226,6 +226,19 @@ with sync_playwright() as p:
     pg.locator(READY.format(cat="VP")).first.click(); pg.wait_for_timeout(400)
     pg.locator(RULE_FA).first.click(); pg.wait_for_timeout(400)
     axe(pg, "rule refused")
+    # S151: the card on a refused rule, from the keyboard, with a term's card over it
+    refused = pg.locator(".rule-card.rejected").first
+    refused.focus(); pg.keyboard.press("i"); pg.wait_for_timeout(400)
+    card_open = pg.locator(".lcard.is-kept").count() == 1
+    card_focus = pg.evaluate("() => !!document.activeElement.closest('.lcard')")
+    card_reason = pg.locator(".lcard .lcard-here .lcard-term").count()
+    if card_open:
+        pg.locator(".lcard .lcard-term").first.focus(); pg.keyboard.press("Enter"); pg.wait_for_timeout(300)
+    card_nested = pg.locator(".lcard").count() == 2
+    axe(pg, "a card open")
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(150)
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(250)
+    card_back = pg.evaluate("() => document.activeElement.matches('.rule-card.rejected')") and pg.locator(".lcard").count() == 0
     pg.get_by_role("button", name="Cancel").first.click(); pg.wait_for_timeout(300)
 
     # --- keyboard and semantics probes -------------------------------------
@@ -278,7 +291,11 @@ with sync_playwright() as p:
     print("under reduce, elements still animating:", len(still), still[:4])
     pg.emulate_media(reduced_motion="no-preference")
     print("html lang:", pg.evaluate("() => document.documentElement.lang"))
+    print("I on a refused rule opens its card, and the keyboard goes into it:", card_open and card_focus)
+    print("the card holds the reason, with its types and terms as links:", card_reason > 0, "|", card_reason, "link(s)")
+    print("Enter on a term opens the term's card over it:", card_nested)
+    print("Escape closes the cards and hands the keyboard back to the rule:", bool(card_back))
 
-    print("\n== violation totals across the five states:",
+    print("\n== violation totals across the six states:",
           dict(TOTALS) if TOTALS else "none")
     b.close()

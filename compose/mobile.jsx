@@ -424,7 +424,7 @@ function FocusStage({ self, mother, daughters, layout, statusOf, routeIds, onGo,
       onPointerCancel={() => { swipe.current = null; }}
       onClickCapture={(e) => { if (suppressClick.current) { e.stopPropagation(); e.preventDefault(); } }}
       onKeyDown={onKeyNav}>
-      <span className="sr-only">Focus view: one node and its daughters, with the map of the tree above. N goes to the next node ready to compose, Shift and N to the previous one, U to the mother.</span>
+      <span className="sr-only">Focus view: one node and its daughters, with the map of the tree above. N goes to the next node ready to compose, Shift and N to the previous one, U to the mother. I opens a card on the node, or on the daughter that holds the keyboard.</span>
       <div className="ft-mapbar">
         <TreeMap layout={layout} statusOf={statusOf} focusId={n.id} routeIds={routeIds}
           frameIds={[n.id].concat(kids.map((d) => d.node.id))} onPick={onGo} onExpand={onWhole}

@@ -374,7 +374,7 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, tria
                 : <input className="fe-lex-den mono" value={row.den} placeholder="e.g. Lx.run(x)" aria-describedby={issue ? 'fe-row-msg-' + i : undefined}
                     onChange={e => setDen(i, e.target.value)} spellCheck={false} />}
               <div className="fe-lex-type">
-                <input className="fe-lex-typein mono" value={row.type || ''} disabled={row.kind !== undefined}
+                <input className="fe-lex-typein mono" aria-label="Type" value={row.type || ''} disabled={row.kind !== undefined}
                   placeholder={entry && !entry.err && entry.type ? E.typeToStr(entry.type) : 'type'}
                   title="Declare this entry's type. For a bare-constant denotation this registers the constant at that type, overriding the Constants panel."
                   onChange={e => setType(i, e.target.value)} spellCheck={false} />

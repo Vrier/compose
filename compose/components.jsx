@@ -297,16 +297,25 @@ function ExpressionInput({ value, onChange, onSubmit, placeholder, status, apiRe
 // the reason a rule is refused at it. The two types the reason ends in are then
 // marked with the daughter each belongs to (`data-lit`: the node and its
 // colour), and `useLinks` lights that daughter while the type is pointed at.
-function Glossed({ text, sisters }) {
+// S151: a marked word is a button of its own, so that the keyboard reaches its
+// card (Enter, Space or I). `plain` is for a text that stands inside a button,
+// where the words stay spans: I on that button opens a card that holds them.
+function Glossed({ text, sisters, plain }) {
   const types = sisters && sisters.length === 2 && sisters.every((x) => x && x.type !== undefined && x.type !== null) ? sisters.map((x) => window.LC.typeToStr(x.type)) : null;
   const mark = types ? sisters.map((x) => x.id).join(' ') + ' ' + types.join(' ') : '';
   const list = React.useMemo(() => (typeof text === 'string' && window.ComposeCards ? window.ComposeCards.gloss(text, null, types) : null), [text, mark]);
   if (!list) return text === undefined ? null : text;
   return list.map((p, i) => {
     const lit = p.lit !== undefined && sisters ? sisters[p.lit].id + ':' + 'ab'[p.lit] : undefined;
-    return p.term || lit ? <span key={i} className="gl" data-card={p.term || undefined} data-lit={lit}>{p.text}</span> : p.text;
+    if (!p.term && !lit) return p.text;
+    return p.term && !plain
+      ? <button key={i} type="button" className="gl" data-card={p.term} data-lit={lit}>{p.text}</button>
+      : <span key={i} className="gl" data-card={p.term || undefined} data-lit={lit}>{p.text}</span>;
   });
 }
+// What carries a card and is no button, and stands in none, takes the keyboard
+// the same way (S151): Enter, Space or I opens its card.
+const cardStop = { tabIndex: 0, role: 'button' };
 // a card made here and now: the element holds it, and `data-card="*"` (or
 // `data-card-key="*"`) says so
 const holdCard = (card) => (el) => { if (el) el.composeCard = card; };
@@ -321,4 +330,4 @@ function Feedback({ kind, children }) {
   );
 }
 
-Object.assign(window, { Notation, TypeBadge, SymbolPalette, holdCard, ExpressionInput, Feedback, PALETTE_GROUPS, SL_PALETTE_GROUPS, LC_PALETTE_GROUPS, DOMAIN_OPS, DEFAULT_OPS });
+Object.assign(window, { Notation, TypeBadge, SymbolPalette, holdCard, cardStop, ExpressionInput, Feedback, PALETTE_GROUPS, SL_PALETTE_GROUPS, LC_PALETTE_GROUPS, DOMAIN_OPS, DEFAULT_OPS });

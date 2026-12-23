@@ -27,6 +27,14 @@
    every key of the palette has a card, the keys of the book's logic SL and of
    a Lambda Calculator file among them.
 
+   S151: reach. A marked word outside any button is a button of its own, and
+   Enter, Space or I on what carries a card opens it; a finger held on what
+   carries a card opens it where a tap does something else (`data-card` inside a
+   button, `data-card-key`); the cards have a switch of their own
+   (`data-cards="off"` on the root: the pointer and a tap open none, I and a held
+   finger still do); and the three times are read from the root
+   (`data-card-wait`, `-hold`, `-grace`, in milliseconds) where it states them.
+
    A card is { kicker, title, say, def, step, foot }: `say` and `def` are lists
    of pieces, each { text } with `term` (the key of a definition) or `c` (the
    colour of a sister, 'a' or 'b'); `step` is { from, to }, two terms; `foot`
@@ -337,7 +345,15 @@
   /* ---- on the page ------------------------------------------------------------ */
   // How long the pointer rests before a card opens, how long the ring takes to
   // close, and how long a kept card waits for the pointer to come back.
-  const WAIT = 350, HOLD = 1200, GRACE = 450, GAP = 8;
+  const WAIT = 350, HOLD = 1200, GRACE = 450, GAP = 8, PRESS = 450, SLIP = 10;      // PRESS: a finger held this long asks for a card, a little before the system's own long press
+  // The times in force (S151): the rest before a card opens, how long the ring
+  // takes to close, and how long a card stays once the pointer has left it. The
+  // page may state its own on the root, as the setting and `?cardtimes=` do.
+  const stated = (name, d) => {
+    const v = typeof document !== 'undefined' && document.documentElement ? document.documentElement.getAttribute(name) : null;
+    return v !== null && v !== '' && isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : d;
+  };
+  const times = () => ({ wait: stated('data-card-wait', WAIT), hold: stated('data-card-hold', HOLD), grace: stated('data-card-grace', GRACE) });
   const NS = 'http://www.w3.org/2000/svg';
   const make = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text !== undefined) x.textContent = text; return x; };
   const svg = (tag, attrs) => { const x = document.createElementNS(NS, tag); Object.keys(attrs).forEach((k) => x.setAttribute(k, attrs[k])); return x; };
@@ -373,7 +389,9 @@
     }
     function draw(card, level) {
       const el = make('div', 'lcard');
-      el.setAttribute('role', 'group'); el.setAttribute('aria-label', (card.kicker ? card.kicker + ': ' : '') + card.title);
+      // a dialog that is not modal (S151): it takes the keyboard when it is asked for by key, keeps Tab
+      // inside and closes on Escape, and the page under it stays readable; as a group it stood outside every landmark
+      el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', (card.kicker ? card.kicker + ': ' : '') + card.title);
       el.tabIndex = -1; el.setAttribute('data-level', level);
       const head = make('div', 'lcard-head'), names = make('div', 'lcard-names');
       if (card.kicker) names.appendChild(make('div', 'lcard-kicker', card.kicker));
@@ -403,7 +421,8 @@
       if (card.formula) { const st = make('div', 'lcard-step'), a = make('div', 'lx'); a.innerHTML = E.toHTML(card.formula); st.appendChild(a); el.appendChild(st); }
       if (card.def) { const d = make('p', 'lcard-def'); fill(d, card.def); el.appendChild(d); }
       // S146: what a type shift makes of the node it is offered at
-      if (card.here) { const d = make('p', 'lcard-def lcard-here'); fill(d, card.here.say); el.appendChild(d); el.appendChild(pair(card.here.from, card.here.to)); }
+      // S151: or the reason a rule is refused there, which has no formulas
+      if (card.here) { const d = make('p', 'lcard-def lcard-here'); fill(d, card.here.say); el.appendChild(d); if (card.here.from && card.here.to) el.appendChild(pair(card.here.from, card.here.to)); }
       const foot = make('div', 'lcard-foot');
       for (const f of card.foot || []) { const b = make('button', 'lcard-act', f.label); b.type = 'button'; b.setAttribute('data-ref', f.ref); foot.appendChild(b); }
       foot.appendChild(make('span', 'lcard-hold', 'Hold to keep open'));
@@ -440,7 +459,9 @@
       ground().appendChild(el);
       place(el, at.anchor, at.avoid || [], level, at.within);
       stack.push(c);
-      if (at.by === 'hover') c.tick = setTimeout(() => keep(c), HOLD); else keep(c);
+      const hold = times().hold;
+      el.style.setProperty('--lcard-hold', hold + 'ms');
+      if (at.by === 'hover' && hold > 0) c.tick = setTimeout(() => keep(c), hold); else keep(c);
       listen();
       return c;
     }
@@ -458,7 +479,7 @@
       if (want >= stack.length) { stop(); return; }
       if (due && dueKeep === want) return;
       stop(); dueKeep = want;
-      due = setTimeout(() => trim(want, 'left'), GRACE);
+      due = setTimeout(() => trim(want, 'left'), times().grace);
     }
     function over(e) {
       if (e.pointerType === 'touch') return;
@@ -469,7 +490,7 @@
       const next = stack[level + 1];
       if (next && next.term === b) return;
       clearTimeout(wait);
-      wait = setTimeout(() => { if (b.isConnected && b.matches(':hover')) openTerm(b, 'hover'); }, WAIT);
+      wait = setTimeout(() => { if (b.isConnected && b.matches(':hover')) openTerm(b, 'hover'); }, times().wait);
     }
     function openTerm(b, by) {
       const el = b.closest('.lcard'), level = Number(el.getAttribute('data-level')), card = cardFor(b.getAttribute('data-term'));
@@ -505,6 +526,8 @@
     }
     function keyed(e) {
       const el = e.target.closest && e.target.closest('.lcard');
+      // S151: Escape closes a card the pointer opened, with the pointer where it is, and closes nothing else
+      if (!el && e.key === 'Escape' && stack.length) { e.preventDefault(); e.stopPropagation(); trim(0, 'closed'); return; }
       if (!el) return;
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(Number(el.getAttribute('data-level'))); return; }
       if (e.key !== 'Tab') return;
@@ -519,8 +542,13 @@
     // page (the tree gliding to a node while the pointer rests in the panel under
     // it) leaves the card where it is (S146; `of` is the part).
     const gone = (e) => {
-      const of = stack.length ? stack[0].of : null, t = e && e.type === 'scroll' ? e.target : null;
-      if (of && t && t.nodeType === 1 && !t.contains(of)) return;
+      const el = e && e.target && e.target.nodeType === 1 ? e.target : null;
+      if (el && el.closest('.lcards')) return;            // S151: a card too tall for the window scrolls inside itself
+      const of = stack.length ? stack[0].of : null, t = e && e.type === 'scroll' ? el : null;
+      if (of && t && !t.contains(of)) return;
+      // nor does a scroll take a card that holds the keyboard: the page moves to
+      // show the line under the tree, and the focus would be left nowhere
+      if (e && e.type === 'scroll' && stack.some((c) => c.el.contains(document.activeElement))) return;
       trim(0, 'moved');
     };
     let on = false;
@@ -546,7 +574,7 @@
         if (!card) return;
         if (at.by !== 'hover') { const c = put(card, at, 0); if (at.focus) c.el.focus({ preventScroll: true }); return; }
         waiting = at.owner || null;
-        wait = setTimeout(() => { waiting = null; put(card, at, 0); }, WAIT);
+        wait = setTimeout(() => { waiting = null; put(card, at, 0); }, times().wait);
       },
       // with an owner, only that owner's card goes
       hide(owner) {
@@ -565,23 +593,50 @@
 
   // Anything on the page with `data-card` has a card: by the pointer, by a finger
   // where a tap does nothing else, and by I on what holds the keyboard
-  // (`data-card-key` gives a button a card for the keyboard alone). The switch
-  // that turns the lighting off turns these off too.
+  // (`data-card-key` gives a button a card for the keyboard alone). S151: Enter
+  // and Space open the card of what is no button of the browser's; a finger held
+  // down opens the card of what a tap would choose, press or insert; and the
+  // switch for the cards (`data-cards="off"`) stops the pointer and the tap, and
+  // leaves I and the held finger, which ask for a card outright.
   function auto() {
     const K = the();
-    let cur = null, touch = false;
-    const off = () => document.documentElement.getAttribute('data-links') === 'off';
+    let cur = null, touch = false, press = null, ate = 0;
+    const off = () => document.documentElement.getAttribute('data-cards') === 'off';
     const find = (t) => (t && t.closest ? t.closest('[data-card]') : null);
+    const keyOf = (el) => (el && el.getAttribute ? el.getAttribute('data-card-key') || el.getAttribute('data-card') : null);
     // `*` is a card made on the spot, which the element holds (`composeCard`: the card, or what makes it)
     const held = (el) => { let c = el.composeCard; if (typeof c === 'function') { try { c = c(); } catch (e) { c = null; } } return c || null; };
-    const open = (el, key, by, focus) => {
+    const open = (el, key, by, focus, back) => {
       const c = key === '*' ? held(el) : cardFor(key);
       if (!c) return false;
       cur = el;
-      K.show(c, { anchor: el.getBoundingClientRect(), avoid: [], by, owner: 'auto', of: el, opener: focus ? el : null, focus: !!focus, closed: () => { cur = null; } });
+      K.show(c, { anchor: el.getBoundingClientRect(), avoid: [], by, owner: 'auto', of: el, opener: focus ? back || el : null, focus: !!focus, closed: () => { cur = null; } });
       return true;
     };
-    document.addEventListener('pointerdown', (e) => { touch = e.pointerType === 'touch'; }, true);
+    const drop = () => { if (press) { clearTimeout(press.t); press = null; } };
+    document.addEventListener('pointerdown', (e) => {
+      touch = e.pointerType === 'touch';
+      drop(); ate = 0;
+      if (!touch || !e.isPrimary || K.has(e.target)) return;
+      // the nearest thing with a card: a marked word in a button before the button
+      const el = e.target.closest ? e.target.closest('[data-card], [data-card-key]') : null;
+      if (!el || !keyOf(el)) return;
+      press = { el, id: e.pointerId, x: e.clientX, y: e.clientY, t: setTimeout(() => {
+        const at = press; press = null;
+        if (!at || !at.el.isConnected) return;
+        // what the finger's lifting would do is not done: the card was asked for
+        if (open(at.el, keyOf(at.el), 'tap')) ate = Date.now();
+      }, PRESS) };
+    }, true);
+    // only the finger that is down ends its own press, by slipping or by lifting
+    document.addEventListener('pointermove', (e) => { if (press && e.pointerId === press.id && (Math.abs(e.clientX - press.x) > SLIP || Math.abs(e.clientY - press.y) > SLIP)) drop(); }, true);
+    ['pointerup', 'pointercancel'].forEach((n) => document.addEventListener(n, (e) => { if (press && e.pointerId === press.id) drop(); }, true));
+    // a scroll that moves what the finger is on ends the press; the tree gliding beside it does not
+    document.addEventListener('scroll', (e) => { if (press && (!e.target || e.target.nodeType !== 1 || e.target.contains(press.el))) drop(); }, true);
+    // after a held finger has opened a card, the press, the click and the menu that follow are swallowed
+    const swallow = (e) => { if (ate && Date.now() - ate < 1500 && !K.has(e.target)) { e.preventDefault(); e.stopPropagation(); if (e.type === 'click') ate = 0; } };
+    ['mousedown', 'mouseup', 'click', 'contextmenu'].forEach((n) => document.addEventListener(n, swallow, true));
+    document.addEventListener('contextmenu', (e) => { if (press) e.preventDefault(); }, true);
     document.addEventListener('pointerover', (e) => {
       if (e.pointerType === 'touch' || e.buttons || K.holding() || K.has(e.target)) return;
       const el = find(e.target);
@@ -590,16 +645,25 @@
       if (el && !off()) open(el, el.getAttribute('data-card'), 'hover');
     });
     document.addEventListener('click', (e) => {
-      if (!touch || K.has(e.target) || off()) return;
+      if (K.has(e.target)) return;
       const el = find(e.target);
-      if (el && !el.closest('button, a, input, textarea, select, [role="button"]')) open(el, el.getAttribute('data-card'), 'tap');
+      if (!el) return;
+      // a marked word that is a button of its own: a press opens its card and keeps it
+      if (el.matches('button.gl')) { open(el, el.getAttribute('data-card'), e.detail === 0 ? 'key' : 'tap', e.detail === 0); return; }
+      if (!touch || off()) return;
+      if (!el.closest('button, a, input, textarea, select, [role="button"]:not([data-card])')) open(el, el.getAttribute('data-card'), 'tap');
     });
     document.addEventListener('keydown', (e) => {
-      if ((e.key !== 'i' && e.key !== 'I') || e.ctrlKey || e.metaKey || e.altKey || off()) return;
-      const el = document.activeElement, key = el && el.getAttribute && (el.getAttribute('data-card-key') || el.getAttribute('data-card'));
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const el = document.activeElement, key = keyOf(el);
       if (!key || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable) return;
+      const mine = e.key === 'i' || e.key === 'I', plain = (e.key === 'Enter' || e.key === ' ') && el.hasAttribute('data-card') && !/^(BUTTON|A)$/.test(el.tagName);
+      if (!mine && !plain) return;
       if (open(el, key, 'key', true)) { e.preventDefault(); e.stopPropagation(); }
     });
+    // for a view that has the element in hand: the card of what it carries, by the
+    // keyboard, which goes back to `back` (what holds it now) when the card closes
+    return { open: (el, back) => { const k = keyOf(el); return !!k && open(el, k, 'key', true, back); } };
   }
   // The same for a page of prose (a reading, a help page): the terms, once in
   // each section, and a type that stands alone in its code.
@@ -630,8 +694,8 @@
     walk(root);
   }
 
-  const CARDS_API = { TERMS, RULES, SYMS, SL_SYMS, TAGS, WORDS, NAMES, pieces, sentence, gloss, glossDOM, cardOf, cardFor, typeCard, termCard, symCard, shiftCard, host, the, auto };
+  const CARDS_API = { TERMS, RULES, SYMS, SL_SYMS, TAGS, WORDS, NAMES, pieces, sentence, gloss, glossDOM, cardOf, cardFor, typeCard, termCard, symCard, shiftCard, host, the, auto, times };
   if (typeof window !== 'undefined') window.ComposeCards = CARDS_API;
-  if (typeof document !== 'undefined' && document.addEventListener) auto();
+  if (typeof document !== 'undefined' && document.addEventListener) { const A = auto(); CARDS_API.openAt = A.open; }
   if (typeof module !== 'undefined' && module.exports) module.exports = CARDS_API;
 })();

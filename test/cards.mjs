@@ -77,6 +77,26 @@ ok(C.termCard('nothing') === null, 'a term with no definition has no card');
   ok(j.title === 'This does not compose' && terms(j.say)[0] === 'type:⟨⟨e,t⟩,t⟩' && terms(j.def)[0] === 'rule:FA', 'a card written out is read, with its types and rules as links');
   for (const g of Object.keys(C.SYMS)) { const c = C.cardFor(C.symCard(g, 'x')); ok(!!c && c.kicker === 'Symbol' && /To type it: x\.$/.test(text(c.say)), 'the symbol ' + g + ' has a card that says how to type it'); }
   ok(C.symCard('x') === null && C.symCard('.') === null, 'a key with nothing written for it has no card');
+  // S151: the three times, and what the page states of them on its root
+  {
+    eq(JSON.stringify(C.times()), JSON.stringify({ wait: 350, hold: 1200, grace: 450 }), 'the times are the usual ones where the page states none');
+    const said = {};
+    globalThis.document = { documentElement: { getAttribute: (n) => (n in said ? said[n] : null) } };
+    try {
+      Object.assign(said, { 'data-card-wait': '2000', 'data-card-hold': '0' });
+      eq(JSON.stringify(C.times()), JSON.stringify({ wait: 2000, hold: 0, grace: 450 }), 'a time the root states is the time in force, nought too');
+      Object.assign(said, { 'data-card-wait': 'soon', 'data-card-hold': '-5', 'data-card-grace': '' });
+      eq(JSON.stringify(C.times()), JSON.stringify({ wait: 350, hold: 1200, grace: 450 }), 'what is no time is passed over');
+    } finally { delete globalThis.document; }
+    // the app's choices are the ones the Settings row and the help text name
+    const app = fs.readFileSync(path.join(ROOT, 'compose', 'app.jsx'), 'utf8'), waits = /const CARD_WAITS = \{ short: (\d+), medium: (\d+), long: (\d+) \}/.exec(app);
+    ok(!!waits && Number(waits[1]) === C.times().wait && Number(waits[1]) < Number(waits[2]) && Number(waits[2]) < Number(waits[3]), 'the shortest rest of the setting is the usual one, and the others are longer');
+    // a marked word inside a button stays a span: a button in a button is no button
+    const views = fs.readFileSync(path.join(ROOT, 'compose', 'views.jsx'), 'utf8');
+    const inButtons = Array.from(views.matchAll(/<span className="rc-desc"[^>]*>(<Glossed[^>]*>)/g));
+    for (const m of inButtons) ok(/<Glossed plain /.test(m[1]), 'the words of a rule’s button are spans', m[1]);
+    eq(inButtons.length, 2, 'both choosers were looked at');
+  }
   // S146: the palette of the book's logic has its own, and a name that is the key is not said twice
   for (const g of Object.keys(C.SL_SYMS)) { const c = C.cardFor(C.symCard(g, null, 'aps')); ok(!!c && c.kicker === 'Symbol' && text(c.say) === C.SL_SYMS[g][1].replace(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g, '$1'), 'the SL key ' + g + ' has a card'); }
   eq(C.cardFor(C.symCard('No', null, 'aps')).title, 'No', 'the key No is titled once');

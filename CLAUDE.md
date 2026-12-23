@@ -611,6 +611,24 @@ links to definitions of their own. The type under a node has a card too.
   and a sentence there, or the suite fails. The tags of a reading are in `TAGS`.
 - A switch of the View menu has a line that says what it does (`says` in
   `viewSwitches`, app.jsx); the menu moves left where the stage would cut it off.
+- Reach (S151). **Keyboard:** I opens the card of what holds the keyboard. On a
+  node `more` adds the node's type and its shifts as links (`alsoOf` in `TreeView`),
+  and a node with no meaning opens the card of its label; on a refused rule the
+  card holds the reason (`refusedCard`). `<Glossed>` prints a marked word as a
+  button of its own (`button.gl`), and as a span where the text stands inside a
+  button (`plain`); what else carries a card outside any button gets `{...cardStop}`.
+  Nothing inside a button or a node's box may be a tab stop. Enter and Space open
+  such a card, and Escape closes any card. **Touch:** a finger held for `PRESS`
+  opens the card of what a tap would choose, and the press, the click and the menu
+  that follow are swallowed (`auto`). **Switches:** `lc2-cards` (the View menu;
+  `data-cards` on the root) stops the pointer and the tap and leaves I and the held
+  finger; the lighting has its own (`lc2-links`), and `useLinks` takes `light` and
+  `cards` apart. **Times:** cards.js reads `data-card-wait`, `-hold` and `-grace` off
+  the root (`times`); Settings sets the first (`lc2-card-wait`) and, with Keep a
+  card open at once (`lc2-card-keep`), the second to 0; `?cardtimes=350,1200,450`
+  states all three for one visit, to try them.
+- A card is a dialog that is not modal. One that holds the keyboard is not closed
+  by a scroll, and one too tall for the window scrolls inside itself under its head.
 - The glossary of /help is made from `TERMS` by `glossaryHTML` (build/server.mjs).
 - Not yet: the prose of a reading (the reader keeps highlights by their place in
   the text), the parts of the target, where a word of the lexicon stands in the tree.

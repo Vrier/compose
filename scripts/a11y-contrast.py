@@ -44,6 +44,13 @@ TARGETS = [
     ("rule tag on a resolved node",  ".node-rule-tag", "text"),
     ("primary button",               ".btn-primary", "text"),
     ("raise handle glyph",           "button.qr-handle", "text"),
+    # S151: the card on what is pointed at, kept open from the keyboard
+    ("card kicker",                  ".lcard .lcard-kicker", "text"),
+    ("card title",                   ".lcard .lcard-title", "text"),
+    ("card sentence",                ".lcard .lcard-say", "text"),
+    ("card definition",              ".lcard .lcard-def", "text"),
+    ("card term (a link)",           ".lcard .lcard-term", "text"),
+    ("card foot link",               ".lcard .lcard-act", "text"),
 ]
 
 PALETTES = [("parchment", "false", "parchment light (student default)"),
@@ -150,6 +157,10 @@ with sync_playwright() as p:
     cards = pg.locator(".dock .rule-card")
     if cards.count() > 1:
         cards.nth(0).click(); pg.wait_for_timeout(320)
+
+    # S151: I on a composed node opens its card, which stays while it holds the keyboard
+    pg.locator(".tree-wrap .node-box.done[data-nodeid]").first.focus()
+    pg.keyboard.press("i"); pg.wait_for_timeout(400)
 
     fails = []
     for theme, dark, name in PALETTES:

@@ -96,6 +96,22 @@ const isSolved = async (p) => { await until(p, () => Object.values(JSON.parse(lo
 
 /* ---- the journeys --------------------------------------------------------- */
 const sheet = (key) => { const parsed = F.parseFile(fs.readFileSync(path.join(EX, key + '.compose.json'), 'utf8'), key + '.compose.json'); return parsed.set || parsed; };
+// A finger held on something (S151), given as the events a browser gives, since
+// none of the engines here has the gesture itself: the finger goes down, the card
+// opens, and then the finger lifts with the press and the click that follow it.
+async function holdOn(p, sel) {
+  const box = await still(p, sel), at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await p.evaluate((q) => {
+    const el = document.elementFromPoint(q.x, q.y); window.__held = el;
+    el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, composed: true, pointerType: 'touch', isPrimary: true, pointerId: 7, clientX: q.x, clientY: q.y }));
+  }, at);
+  await seen(p, '.lcard.is-kept');
+  await p.evaluate((q) => {
+    const el = window.__held, o = { bubbles: true, cancelable: true, composed: true, clientX: q.x, clientY: q.y };
+    el.dispatchEvent(new PointerEvent('pointerup', Object.assign({ pointerType: 'touch', isPrimary: true, pointerId: 7 }, o)));
+    el.dispatchEvent(new MouseEvent('mousedown', o)); el.dispatchEvent(new MouseEvent('mouseup', o)); el.dispatchEvent(new MouseEvent('click', Object.assign({ detail: 1 }, o)));
+  }, at);
+}
 const problemOf = (set, words) => { for (const g of set.groups) for (const x of g.problems || []) if (x.tree && (x.gloss || x.sentence || '').includes(words)) return x; throw new Error('no exercise "' + words + '"'); };
 const email = (who) => who + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7) + '@example.com';
 async function register(p, address) {
@@ -443,7 +459,217 @@ const JOURNEYS = [
     await seen(p, '.lcard.is-kept');
     must((await p.locator('.lcard-kicker').first().innerText()) === 'Definition', 'a term in a message of the editor has its definition');
     must(await count(p, '.lcard-term') > 0, 'and the definition leads on');
+    // S151: the word is a button of its own, so the keyboard reaches the same card
+    await p.mouse.move(2, 2, { steps: 5 });
+    await until(p, () => !document.querySelector('.lcard'));
+    const word = p.locator('.fe-msg-text button.gl').first();
+    await word.focus();
+    await p.keyboard.press('Enter');
+    await seen(p, '.lcard.is-kept');
+    must(await p.evaluate(() => !!document.activeElement.closest('.lcard')), 'Enter on a marked word opens its card and the keyboard goes into it');
+    await p.keyboard.press('Escape');
+    await until(p, () => !document.querySelector('.lcard'));
+    must(await p.evaluate(() => document.activeElement.matches('button.gl')), 'Escape hands the keyboard back to the word');
+    await p.keyboard.press('i');
+    await seen(p, '.lcard.is-kept');
+    await p.keyboard.press('Escape');
+    await word.click();
+    await seen(p, '.lcard.is-kept');
+    must(await count(p, '.lcard') === 1, 'a press on the word keeps its card at once');
   }],
+
+  // S151: the keyboard reaches what the pointer reaches
+  ['the cards by keyboard: a node’s type, a label, a refused rule, a type of the lexicon', 'desk', async ({ p, base }) => {
+    const key = 'ch7.5-objts', set = sheet(key), pr = problemOf(set, 'Gandalf loves every hobbit'), tree = F.parseTree(pr.tree), steps = stepsOf(set, tree);
+    const find = (n, f) => (f(n) ? n : (n.children || []).map((c) => find(c, f)).find(Boolean));
+    const VP = find(tree, (n) => n.label === 'VP'), V = VP.children[0], DP = VP.children[1];
+    const none = () => until(p, () => !document.querySelector('.lcard')), title = () => p.locator('.lcard-title').first().innerText();
+    const on = (id) => p.evaluate((n) => document.activeElement.getAttribute('data-nodeid') === n, id);
+    await openSheet(p, base, key);
+    await seen(p, node(tree.id));
+    // a node with no meaning yet: the card of its label
+    await p.locator(node(tree.id)).focus();
+    await p.keyboard.press('i');
+    await seen(p, '.lcard.is-kept');
+    must((await title()) === 'Awaiting children', 'I on a node with no meaning opens the card of its label: ' + (await title()));
+    await p.keyboard.press('Escape');
+    await none();
+    must(await on(tree.id), 'and Escape hands the keyboard back to the node');
+    // a composed node: its card names its type, which leads to the type's card
+    const under = (n, out) => { (n.children || []).forEach((c) => under(c, out)); if (n.children && n.children.length) out.push(n.id); return out; };
+    for (const id of under(V, []).concat(under(DP, []))) await step(p, steps.find((x) => x.id === id) || { id, rule: 'Non-branching', answer: '' });
+    await p.keyboard.press('Escape');
+    await p.locator(node(DP.id)).focus();
+    await p.keyboard.press('i');
+    await seen(p, '.lcard.is-kept .lcard-here');
+    must(/^Its type is ⟨⟨e,t⟩,t⟩\.$/.test((await p.locator('.lcard-here').innerText()).trim()), 'the card I opens names the node’s type: ' + (await p.locator('.lcard-here').innerText()));
+    await p.locator('.lcard-here .lcard-term').focus();
+    await p.keyboard.press('Enter');
+    await until(p, () => document.querySelectorAll('.lcard').length === 2);
+    must((await p.locator('.lcard-kicker').nth(1).innerText()) === 'Type', 'and the type has its card from there');
+    await p.keyboard.press('Escape');
+    await p.keyboard.press('Escape');
+    await none();
+    // the pointer's card has no such line: the type is under the node for it
+    await p.locator(node(DP.id) + ' .node-label').hover();
+    await seen(p, '.lcard');
+    must(await count(p, '.lcard-here') === 0, 'the pointer’s card is as it was');
+    await p.mouse.move(2, 2, { steps: 5 });
+    await none();
+    // a refused rule: I opens the rule's card with the reason, its types as links
+    await click(p, node(VP.id));
+    await click(p, card('Function Application'));
+    await seen(p, '.rule-card.rejected');
+    await p.locator('.rule-card.rejected').focus();
+    await p.keyboard.press('i');
+    await seen(p, '.lcard.is-kept .lcard-here');
+    const here = (await p.locator('.lcard-here').innerText()).replace(/\s+/g, ' ');
+    must(/^Refused at this node\. .*The sisters are type ⟨e,⟨e,t⟩⟩ and ⟨⟨e,t⟩,t⟩\.$/.test(here), 'the card holds the reason the rule is refused: ' + here);
+    must((await p.locator('.lcard-here .lcard-term').allInnerTexts()).filter((t) => /^⟨/.test(t)).length === 2, 'and both types are links in it');
+    await p.keyboard.press('Escape');
+    await none();
+    must(await p.evaluate(() => document.activeElement.matches('.rule-card.rejected')), 'Escape hands the keyboard back to the rule');
+    must(await count(p, '.rule-card button, .rule-card [role="button"], .rule-card [tabindex]') === 0, 'nothing in a rule’s button is a button of its own');
+    await p.keyboard.press('Escape');
+    // a type in the Lexicon tab takes the keyboard
+    const ty = p.locator('.lex-type[data-card][role="button"]').first();
+    await ty.focus();
+    await p.keyboard.press('Enter');
+    await seen(p, '.lcard.is-kept');
+    must((await p.locator('.lcard-kicker').first().innerText()) === 'Type', 'Enter on a type of the lexicon opens its card');
+    await p.keyboard.press('Escape');
+    await none();
+    must(await p.evaluate(() => document.activeElement.matches('.lex-type')), 'and Escape hands the keyboard back to it');
+  }],
+
+  ['the switch for the cards, apart from the lighting, and the rest before a card opens', 'desk', async ({ p, base }) => {
+    const key = 'ch7.5-objts', set = sheet(key), pr = problemOf(set, 'Gandalf loves every hobbit'), tree = F.parseTree(pr.tree), steps = stepsOf(set, tree);
+    const find = (n, f) => (f(n) ? n : (n.children || []).map((c) => find(c, f)).find(Boolean));
+    const DP = find(tree, (n) => n.label === 'VP').children[1];
+    const under = (n, out) => { (n.children || []).forEach((c) => under(c, out)); if (n.children && n.children.length) out.push(n.id); return out; };
+    const none = () => until(p, () => !document.querySelector('.lcard')), away = async () => { await p.mouse.move(2, 2, { steps: 5 }); await none(); };
+    const lit = () => count(p, '.tree-wrap [data-lk]'), root = (a) => p.evaluate((n) => document.documentElement.getAttribute(n), a);
+    const flip = async (name) => { await click(p, '.view-btn'); await seen(p, '.view-pop'); await click(p, '.view-pop .settings-row:has-text("' + name + '") .beh-toggle'); await p.keyboard.press('Escape'); await until(p, () => !document.querySelector('.view-pop')); };
+    // nothing has opened a card until one is in the page, so "none opens" is: something else did what it does, and no card came
+    const rested = async (sel) => { await p.locator(sel).hover(); await p.waitForFunction(() => !!document.querySelector('.tree-wrap [data-lk]') || document.documentElement.getAttribute('data-links') === 'off'); await p.evaluate(() => new Promise((r) => setTimeout(r, 900))); };
+    await openSheet(p, base, key);
+    await seen(p, node(DP.id));
+    for (const id of under(DP, [])) await step(p, steps.find((x) => x.id === id) || { id, rule: 'Non-branching', answer: '' });
+    await p.keyboard.press('Escape');
+    must((await root('data-cards')) === 'on' && (await root('data-card-wait')) === '350', 'the cards are on, and open after the usual rest');
+    // the cards off: the lighting and its line stay, no card opens, and I still opens one
+    await flip('Open a card');
+    must((await root('data-cards')) === 'off', 'the switch is the cards’ own');
+    await rested(node(DP.id) + ' .node-label');
+    must(await lit() > 0 && await count(p, '.lcard') === 0, 'with the cards off the pointer lights and opens none');
+    await away();
+    await click(p, node(find(tree, (n) => n.label === 'VP').children[0].id));
+    await seen(p, '.rule-card');
+    await p.locator('.rule-card .rc-name [data-card]').first().hover();
+    await p.evaluate(() => new Promise((r) => setTimeout(r, 900)));
+    must(await count(p, '.lcard') === 0, 'nor does a rule’s name');
+    await p.keyboard.press('Escape');
+    await p.locator(node(DP.id)).focus();
+    await p.keyboard.press('i');
+    await seen(p, '.lcard.is-kept');
+    await p.keyboard.press('Escape');
+    await none();
+    // the lighting off and the cards on: a card and nothing lit
+    await flip('Open a card');
+    await flip('Light up');
+    await p.mouse.move(2, 2);
+    await p.locator(node(DP.id) + ' .node-label').hover();
+    await seen(p, '.lcard');
+    must(await lit() === 0 && (await p.locator('.link-note').innerText()).trim() === '', 'with the lighting off a card opens and nothing is lit');
+    await away();
+    await flip('Light up');
+    // the rest before a card opens is a setting
+    await click(p, '[aria-label="Settings"], .sb-nav-row:has-text("Settings")');
+    await click(p, '[aria-labelledby="sp-card-wait"] .seg-mini-btn:has-text("Long")');
+    must((await root('data-card-wait')) === '2000', 'the setting states the rest');
+    await p.keyboard.press('Escape');
+    await rested(node(DP.id) + ' .node-label');
+    must(await count(p, '.lcard') === 0, 'a card waits for the rest that was chosen');
+    await seen(p, '.lcard');
+    await away();
+    await p.reload();
+    await seen(p, node(DP.id));
+    must((await root('data-card-wait')) === '2000', 'and the choice is kept');
+    // an address may state all three times for a visit
+    await p.goto(base + '/?code=' + CODES[key] + '&cardtimes=0,0,300');
+    await seen(p, node(DP.id) + ' .node-label');
+    must((await root('data-card-wait')) === '0' && (await root('data-card-hold')) === '0' && (await root('data-card-grace')) === '300', 'the address states the three times');
+    await p.locator(node(DP.id) + ' .node-label').hover();
+    await seen(p, '.lcard.is-kept');
+  }],
+
+  ['a finger held on a rule, on a type in its reason and on a key of the palette', 'tablet', async ({ p, base }) => {
+    const key = 'ch7.5-objts', set = sheet(key), pr = problemOf(set, 'Gandalf loves every hobbit'), tree = F.parseTree(pr.tree), steps = stepsOf(set, tree);
+    const find = (n, f) => (f(n) ? n : (n.children || []).map((c) => find(c, f)).find(Boolean));
+    const VP = find(tree, (n) => n.label === 'VP'), V = VP.children[0], DP = VP.children[1], D = DP.children[0];
+    const under = (n, out) => { (n.children || []).forEach((c) => under(c, out)); if (n.children && n.children.length) out.push(n.id); return out; };
+    const shut = async () => { await p.locator('.tb-bar').tap(); await until(p, () => !document.querySelector('.lcard')); };
+    await openSheet(p, base, key);
+    await seen(p, node(V.id));
+    // a rule: the card opens, and the rule is not chosen
+    await p.locator(node(V.id)).tap();
+    await seen(p, card('Non-branching'));
+    await holdOn(p, card('Non-branching'));
+    must((await p.locator('.lcard-title').first().innerText()) === 'Non-branching Node', 'a finger held on a rule opens the rule’s card');
+    must(await count(p, '.rule-chooser') === 1 && await count(p, '.tree-wrap .node-meaning[data-fn="' + V.id + '"]') === 0, 'and the rule is not chosen');
+    await shut();
+    await p.locator(card('Non-branching')).tap();
+    await seen(p, '.tree-wrap .node-meaning[data-fn="' + V.id + '"]');
+    for (const id of under(D, []).concat(under(DP.children[1], []))) await step(p, steps.find((x) => x.id === id) || { id, rule: 'Non-branching', answer: '' });
+    // a key of the palette: the card opens, and nothing is written
+    await p.locator(node(DP.id)).tap();
+    await p.locator(card('Function Application')).tap();
+    await seen(p, '.sym-key[data-card]');
+    const before = await p.locator('.dock input').first().inputValue();
+    await holdOn(p, '.sym-key[data-card]');
+    must(/Lambda/.test(await p.locator('.lcard-title').first().innerText()), 'a finger held on a key opens the key’s card');
+    must((await p.locator('.dock input').first().inputValue()) === before, 'and the key writes nothing');
+    await shut();
+    await p.locator('.dock input').first().fill(steps.find((x) => x.id === DP.id).answer);
+    await p.keyboard.press('Enter');
+    await seen(p, '.tree-wrap .node-meaning[data-fn="' + DP.id + '"]');
+    // a type in the reason a rule is refused: its own card, before the rule's
+    await p.locator(node(VP.id)).tap();
+    await p.locator(card('Function Application')).tap();
+    await seen(p, '.rule-card.rejected [data-lit]');
+    await holdOn(p, '.rule-card.rejected [data-lit]');
+    must((await p.locator('.lcard-kicker').first().innerText()) === 'Type', 'a finger held on a type in the reason opens the type’s card');
+    await shut();
+    // a tap is still a tap
+    await p.locator(card('Predicate Modification')).tap();
+    await until(p, () => document.querySelectorAll('.rule-card.rejected').length === 2);
+  }],
+
+  ['a card in a large tree', 'desk', async ({ p, base }) => {
+    const key = 'ch7.3-relcl', set = sheet(key), pr = problemOf(set, 'Some wise wizard who fears Sauron visits Saruman'), tree = F.parseTree(pr.tree), steps = stepsOf(set, tree);
+    await openSheet(p, base, key);
+    await click(p, '.colx-item:has-text("Some wise wizard who fears Sauron visits Saruman")');
+    await seen(p, node(tree.id));
+    for (const s of steps) await step(p, s);
+    await p.keyboard.press('Escape');
+    must(steps.length >= 12, 'the tree is a large one: ' + steps.length + ' steps');
+    // the first, the middle and the last node composed: each card is whole in the window and leaves its node in view
+    for (const s of [steps[0], steps[Math.floor(steps.length / 2)], steps[steps.length - 1]]) {
+      await p.mouse.move(2, 2, { steps: 3 });
+      await until(p, () => !document.querySelector('.lcard'));
+      const label = node(s.id) + ' .node-label';
+      await p.locator(label).scrollIntoViewIfNeeded();
+      await still(p, label);
+      await p.locator(label).hover();
+      await seen(p, '.lcard.is-kept');
+      const at = await p.evaluate((sel) => { const c = document.querySelector('.lcard').getBoundingClientRect(), n = document.querySelector(sel).closest('.node-box').getBoundingClientRect();
+        const over = Math.max(0, Math.min(c.right, n.right) - Math.max(c.left, n.left)) * Math.max(0, Math.min(c.bottom, n.bottom) - Math.max(c.top, n.top));
+        return { whole: c.left >= 0 && c.top >= 0 && c.right <= window.innerWidth && c.bottom <= window.innerHeight, over, box: n.width * n.height }; }, label);
+      must(at.whole, 'the card of ' + s.id + ' is whole in the window');
+      must(at.over <= at.box * 0.15, 'the card of ' + s.id + ' leaves its node in view: ' + JSON.stringify(at));
+    }
+  }],
+
 
   ['a refusal’s types and the View sheet on a phone', 'phone', async ({ p, base }) => {
     await openSheet(p, base, 'ch7.5-objts');
@@ -1038,6 +1264,19 @@ const JOURNEYS = [
     await p.keyboard.type('run(f)');
     await p.keyboard.press('Enter');
     await isSolved(p);
+    // S151: a card is no larger than the window, scrolls inside itself, and its ✕ stays in reach
+    await p.locator('.ft-tree button.node-box[data-lkbox]').first().focus();
+    await p.keyboard.press('i');
+    await seen(p, '.lcard.is-kept');
+    const cardAt = () => p.evaluate(() => { const c = document.querySelector('.lcard'), r = c.getBoundingClientRect(), x = c.querySelector('.lcard-x').getBoundingClientRect();
+      return { whole: r.left >= 0 && r.top >= 0 && r.right <= window.innerWidth + 1 && r.bottom <= window.innerHeight + 1, more: c.scrollHeight - c.clientHeight, x: x.top >= r.top - 1 && x.bottom <= r.bottom + 1 }; });
+    const open = await cardAt();
+    must(open.whole, 'a card is whole in the low window: ' + JSON.stringify(open));
+    await p.evaluate(() => { const c = document.querySelector('.lcard'); c.scrollTop = c.scrollHeight; c.dispatchEvent(new Event('scroll', { bubbles: true })); });
+    must(await count(p, '.lcard') === 1 && (await cardAt()).x, 'the card scrolls inside itself and its ✕ stays in reach');
+    await fits(p, 'a card in the low window');
+    await p.keyboard.press('Escape');
+    await until(p, () => !document.querySelector('.lcard'));
     // the way back is there, and the worksheet's page scrolls to its last row
     await click(p, '.mb-dhead .mb-back');
     await seen(p, '.mb-sheet');

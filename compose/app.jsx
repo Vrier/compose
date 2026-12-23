@@ -110,6 +110,16 @@ function composeImportProgress(file, onDone) {
 /* S133: the palette in its light form, as [property, value], for a part of the
    page that is to be light on a dark screen. The page is turned light and back
    before the browser draws anything. */
+// S151: how long the pointer rests before a card opens (cards.js reads it off
+// the root), and the three times a visit may state in its address to try them
+const CARD_WAITS = { short: 350, medium: 900, long: 2000 };
+function cardTimesAsked() {
+  try {
+    const q = new URLSearchParams(location.search).get('cardtimes');
+    const v = q ? q.split(',').map(Number) : [];
+    return v.length === 3 && v.every((n) => isFinite(n) && n >= 0 && n <= 10000) ? v : null;
+  } catch (e) { return null; }
+}
 function lightColours() {
   const html = document.documentElement, was = html.getAttribute('data-dark');
   if (was !== 'true') return [];
@@ -1537,6 +1547,10 @@ function App() {
   // S114: pointing at a part of a formula lights what goes with it (links.js);
   // the attribute is what the formulas outside the tree go by (Notation)
   const [showLinks, setShowLinks] = useState(() => load('lc2-links', true));
+  // S151: the cards have a switch of their own, and the rest before one opens is a setting
+  const [showCards, setShowCards] = useState(() => load('lc2-cards', true));
+  const [cardWait, setCardWait] = useState(() => { const v = load('lc2-card-wait', 'short'); return CARD_WAITS[v] ? v : 'short'; });
+  const [cardKeep, setCardKeep] = useState(() => load('lc2-card-keep', false));
   const [autoCompose, setAutoCompose] = useState(() => load('lc2-auto-compose', false));
   const [exporting, setExporting] = useState(false);
   const stageApi = useRef(null);     // S136: the tree on the screen, for what Settings does with it
@@ -1637,6 +1651,16 @@ function App() {
   useEffect(() => { save('lc2-auto-nn', autoNN); }, [autoNN]);
   useEffect(() => { save('lc2-highlight-ready', highlightReady); }, [highlightReady]);
   useEffect(() => { document.documentElement.setAttribute('data-links', showLinks ? 'on' : 'off'); save('lc2-links', showLinks); }, [showLinks]);
+  useEffect(() => { document.documentElement.setAttribute('data-cards', showCards ? 'on' : 'off'); save('lc2-cards', showCards); }, [showCards]);
+  // `?cardtimes=350,1200,450` states all three times for one visit (the rest, the ring, the stay), to try them
+  useEffect(() => {
+    const root = document.documentElement, tried = cardTimesAsked();
+    root.setAttribute('data-card-wait', tried ? tried[0] : CARD_WAITS[cardWait]);
+    if (tried) { root.setAttribute('data-card-hold', tried[1]); root.setAttribute('data-card-grace', tried[2]); }
+    else if (cardKeep) root.setAttribute('data-card-hold', '0');       // kept from the start: no ring
+    else root.removeAttribute('data-card-hold');
+    save('lc2-card-wait', cardWait); save('lc2-card-keep', cardKeep);
+  }, [cardWait, cardKeep]);
   // S142: a card anywhere on the page leads to the Rules and the Notes, wherever the layout keeps them
   const refGo = useRef(null);
   refGo.current = (tab) => { setRefTab(tab); if (isMobile) setSheet('reference'); else if (isTablet) setDrawer('ref'); else { setPanelOpen(true); setPanelTouched(true); } };
@@ -2814,7 +2838,7 @@ function App() {
       const meanings = (work[k] && work[k].meanings) || {};
       const lf = (work[k] && work[k].lf) || {};
       const openRef = (tab) => refGo.current(tab);   // S139: a card on the tree leads to the Rules and the Notes
-      return <TreeView key={k} set={set} problem={problem} meanings={meanings} allowed={allowed} teacherMode={asTeacher} phone={isMobile} exNav={exNav} answerTiles={answerTiles} onToggleAnswerTiles={toggleAnswerTiles} links={showLinks}
+      return <TreeView key={k} set={set} problem={problem} meanings={meanings} allowed={allowed} teacherMode={asTeacher} phone={isMobile} exNav={exNav} answerTiles={answerTiles} onToggleAnswerTiles={toggleAnswerTiles} links={showLinks} cards={showCards}
         hasNotes={hasReading} onReference={openRef}
         viewSwitches={viewSwitches()} stageApi={stageApi} wheelZoom={wheelZoom}
         viewSheet={isMobile ? { on: sheet === 'view', set: (v) => setSheet(v ? 'view' : null), more: () => setSheet('settings') } : null}
@@ -2891,7 +2915,7 @@ function App() {
     return (
           <div className="lex-item" key={i}>
             <div className="lex-word">{e.words.join(', ')}
-              {e.type && <span className="lex-type" data-card={'type:' + (typeof e.type === 'string' ? e.type : E.typeToStr(e.type))}><TypeBadge type={e.type} /></span>}</div>
+              {e.type && <span className="lex-type" data-card={'type:' + (typeof e.type === 'string' ? e.type : E.typeToStr(e.type))} {...cardStop}><TypeBadge type={e.type} /></span>}</div>
             {e.term && <div className="lex-den"><Notation ast={e.term} /></div>}
             {!e.term && e.kind && <div className="lex-den" style={{ fontSize: 13, color: 'var(--muted)' }}>{
               e.kind === 'pronoun' ? 'Pronoun: translates as its index'
@@ -3766,6 +3790,20 @@ function App() {
         {!isMobile && <div className="sp-kicker">Tree</div>}
         {!isMobile && settingsSwitch('Mouse wheel zooms the tree', wheelZoom, () => setWheelZoom((v) => !v), 'wheel')}
         {!isMobile && <div className="sp-note">Otherwise a scroll moves the tree, and a pinch or ⌘/Ctrl with the wheel zooms it.</div>}
+        {!isMobile && <div className="sp-kicker">Cards</div>}
+        {!isMobile && (
+          <div className="settings-row sp-row">
+            <span className="settings-label" id="sp-card-wait">Wait for a card</span>
+            <div className="seg-mini" role="group" aria-labelledby="sp-card-wait">
+              {[['short', 'Short'], ['medium', 'Medium'], ['long', 'Long']].map(([v, label]) => (
+                <button type="button" key={v} className={'seg-mini-btn' + (cardWait === v ? ' on' : '')} aria-pressed={cardWait === v} onClick={() => setCardWait(v)}>{label}</button>
+              ))}
+            </div>
+          </div>
+        )}
+        {!isMobile && <div className="sp-note">How long the pointer rests on something before its card opens: a third of a second, about a second, or two seconds.</div>}
+        {!isMobile && settingsSwitch('Keep a card open at once', cardKeep, () => setCardKeep((v) => !v), 'card-keep')}
+        {!isMobile && <div className="sp-note">With this off a card is kept once the ring in its corner has closed, and until then it goes when the pointer leaves what it belongs to.</div>}
         <div className="sp-note">The switches for derivations are in the <b>View</b> menu above the tree.</div>
         {derivationActions()}
       </>
@@ -3775,7 +3813,8 @@ function App() {
   function viewSwitches() {
     const out = [
       { id: 'hl', label: 'Highlight nodes ready to compose', says: 'Each node whose daughters all have a meaning is marked as ready to work on.', on: highlightReady, toggle: () => setHighlightReady((v) => !v) },
-      { id: 'links', label: isMobile ? 'Light up linked parts on a tap' : 'Light up linked parts on hover', says: (isMobile ? 'A tap on' : 'Pointing at') + ' a part of the tree lights what belongs with it and opens a card that explains it.', on: showLinks, toggle: () => setShowLinks((v) => !v) },
+      { id: 'links', label: isMobile ? 'Light up linked parts on a tap' : 'Light up linked parts on hover', says: (isMobile ? 'A tap on' : 'Pointing at') + ' a part of the tree lights what belongs with it.', on: showLinks, toggle: () => setShowLinks((v) => !v) },
+      { id: 'cards', label: isMobile ? 'Open a card on a tap' : 'Open a card on hover', says: (isMobile ? 'A tap on a part of the tree, or on a marked word,' : 'Pointing at a part of the tree, or at a marked word,') + ' opens a card that explains it. With this off, ' + (isMobile ? 'a finger held down still opens one.' : 'the key I still opens one.'), on: showCards, toggle: () => setShowCards((v) => !v) },
       { id: 'nn', label: 'Auto-resolve non-branching', says: 'A node with one daughter takes that daughter’s meaning without being asked for a rule.', on: autoNN, toggle: () => setAutoNN((v) => !v) },
       { id: 'tiles', label: 'Answer tiles', says: 'An answer is put together from pieces of the formula the step starts from. The rest is typed.', on: answerTiles, toggle: toggleAnswerTiles },
     ];

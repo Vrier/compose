@@ -11,24 +11,25 @@ often.</p>
 <p>Four scripts run against a local build of this site and are kept in the
 repository, so anyone can repeat them:</p>
 <ul>
-<li><code>scripts/a11y-audit.py</code> — axe-core 4.10.2 over five states of a
-live derivation (library, rule chooser open, term entry, rule refused, after a
-raise), plus probes for the keyboard route to Quantifier Raising, the dialog
-semantics of the chooser, the live regions and reduced motion.</li>
+<li><code>scripts/a11y-audit.py</code> — axe-core 4.10.2 over six states of a
+live derivation (library, rule chooser open, term entry, rule refused, a card
+open with another over it, after a raise), plus probes for the keyboard route to
+Quantifier Raising, the dialog semantics of the chooser, the cards from the
+keyboard, the live regions and reduced motion.</li>
 <li><code>scripts/a11y-keyboard-walk.py</code> — completes a whole worksheet,
 quantifier raising included, with zero pointer events.</li>
 <li><code>scripts/a11y-contrast.py</code> — measures the rendered contrast of
-every derive-view text style in every palette.</li>
+every derive-view text style in every palette, those of a card among them.</li>
 <li><code>scripts/a11y-reflow.py</code> — the four states at 320&nbsp;px and at
 200% zoom. On 23 December 2026 it was also run at 360 by 225, which is what a
 1440 by 900 window shows at 400%: there the tabs stand down the left edge and
 the tree and the step scroll as one column.</li>
 </ul>
-<p>Last run 22 December 2026 against version 1.5.0, in Chromium 159 on Linux.
-Results: <b>zero axe violations</b> in all five states; the worksheet completes
+<p>Last run 24 December 2026 against version 1.5.0, in Chromium 159 on Linux.
+Results: <b>zero axe violations</b> in all six states; the worksheet completes
 with the keyboard alone; <b>every measured text style clears 4.5:1</b> in all
 four palettes and in the high-contrast theme; no clipping or page-level
-horizontal scrolling at either width.</p>
+horizontal scrolling at 320&nbsp;px, at 200% or at 360 by 225.</p>
 
 <h2>What this means in practice</h2>
 <ul>
@@ -43,6 +44,15 @@ nodes, up to the mother, down to a daughter and across to a neighbour;
 <li>Denotations and types are announced as words rather than symbols:
 "lambda x dot love of x and y", "type e to e to t".</li>
 <li>A refused rule says why in text, not only in red.</li>
+<li>What is pointed at is explained in a card, and every card can be reached
+without a pointer: <kbd>I</kbd> on a node, a rule, a type shift or a key of the
+palette, and <kbd>Enter</kbd> on a marked word, a type in the Lexicon or the tag
+of a reading. A card opened by key takes the keyboard, keeps <kbd>Tab</kbd>
+inside it, and <kbd>Esc</kbd> hands the keyboard back. <kbd>Esc</kbd> also closes
+a card the pointer opened, with the pointer where it is. On a touch screen a
+finger held down opens the card of a rule or a key, where a tap would choose it.
+The cards have a switch of their own in the View menu, and under Settings the
+rest before one opens can be made longer.</li>
 <li>Results are announced: a correct step politely, a refusal immediately.</li>
 <li>Every symbol can be typed in ASCII (<code>lambda</code>,
 <code>forall</code>, <code>exists</code>, <code>iota</code>, <code>-&gt;</code>,
@@ -56,11 +66,18 @@ for more contrast.</li>
 <h2>Known gaps</h2>
 <ul>
 <li><b>Screen readers have not been tested by a person.</b> The markup is
-built to a published 20-step script
+built to a published 22-step script
 (<code>compose/docs/A11Y-CHECKLIST.md</code>) covering VoiceOver on macOS and
 iOS and NVDA on Windows, and the automated probes check that the
 announcements exist and carry the right urgency. Whether they are useful in
 sequence is not yet confirmed.</li>
+<li>A card the pointer opened is kept once the ring in its corner has closed,
+a little over a second, and until then it goes when the pointer leaves what it
+belongs to. WCAG 1.4.13 asks that the pointer could move onto it from the start.
+<b>Keep a card open at once</b>, under Settings, makes it so; it is off by
+default. A card opened by key or by touch is kept from the start.</li>
+<li>The finger held down for a card has been tried with the events a browser
+gives for it, in three engines, and not yet on a phone in the hand.</li>
 <li>The tree is a diagram. It scrolls inside its own pane at narrow widths and
 at high zoom, which WCAG allows, but following a large derivation with a
 magnifier is still work.</li>

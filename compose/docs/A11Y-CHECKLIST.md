@@ -49,6 +49,8 @@ valid entry; anything else should be quoted.
 | 18 | Activate Undo raise | "Raise undone. The tree and the compositions you had before the raise are restored." | |
 | 19 | Open Settings (the sidebar's foot; on a phone the header's cog), switch High contrast on | The switch reports its state both ways | |
 | 20 | With the OS "reduce motion" setting on, repeat steps 6 to 15 | Nothing animates; no announcement is lost | |
+| 21 | On a composed node press I (S151) | A dialog is announced with the rule's name; the keyboard is in it. Tab reaches its terms, the node's type and Rules; Enter on a term opens a second dialog over the first; Esc closes one at a time and the node has the keyboard again | |
+| 22 | Refuse a rule, then press I on it; Tab to a word with a dotted line in a wrong answer's message and press Enter | The rule's dialog holds the reason it was refused, with its types as buttons. The word is announced as a button and opens its definition | |
 
 ## What counts as a failure
 
