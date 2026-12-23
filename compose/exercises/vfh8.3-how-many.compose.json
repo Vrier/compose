@@ -1,0 +1,152 @@
+{
+  "compose": 1,
+  "id": "vfh8.3-how-many",
+  "title": "How-Many Questions (§8.4)",
+  "subtitle": "Plurals, a number argument for “many”, and reconstruction",
+  "notation": "hk",
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "addressee",
+      "s": "w0"
+    },
+    "variables": {
+      "e": "x y z",
+      "s": "w w' w'' w'''",
+      "st": "p q r",
+      "et": "P Q X Y",
+      "n": "n n7",
+      "nt": "N"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "you"
+      ],
+      "denotation": "addressee"
+    },
+    {
+      "words": [
+        "?"
+      ],
+      "denotation": "Lp.Lq.(p = q)"
+    },
+    {
+      "words": [
+        "that7"
+      ],
+      "denotation": "n7"
+    },
+    {
+      "words": [
+        "three"
+      ],
+      "denotation": "3"
+    },
+    {
+      "words": [
+        "many"
+      ],
+      "denotation": "Ln.LX.LY.Ex[(|x| = n) & [X(x) & Y(x)]]"
+    },
+    {
+      "words": [
+        "how"
+      ],
+      "denotation": "LN.En[number(n) & N(n)]"
+    },
+    {
+      "words": [
+        "goats"
+      ],
+      "denotation": "Lx.Ay[atom(y,x) -> goat(w0,y)]"
+    },
+    {
+      "words": [
+        "geese"
+      ],
+      "denotation": "Lx.Ay[atom(y,x) -> goose(w0,y)]"
+    },
+    {
+      "words": [
+        "bleated"
+      ],
+      "denotation": "Lx.Ay[atom(y,x) -> bleat(w0,y)]"
+    },
+    {
+      "words": [
+        "hissed"
+      ],
+      "denotation": "Lx.Ay[atom(y,x) -> hiss(w0,y)]"
+    },
+    {
+      "words": [
+        "buy"
+      ],
+      "denotation": "Ly.Lx.buy(w0,x,y)"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "functionApplication": true,
+      "nonBranchingNodes": true,
+      "intensionalFunctionApplication": true,
+      "predicateAbstraction": true
+    }
+  },
+  "exercises": [
+    {
+      "id": "many",
+      "title": "A. “many” with a number (40)",
+      "instructions": "A plural noun is true of an individual when every atomic part of it is of the kind named. |x| is the number of atomic parts of x. “many” takes a number, of type n, before the noun and the predicate.",
+      "derivations": [
+        {
+          "id": "s40a",
+          "sentence": "That many goats bleated. (40a)",
+          "tree": "[.S [.DP [.D that7 many ] goats ] bleated ]",
+          "targets": [
+            "Ex[(|x| = n7) & [Ay[atom(y,x) -> goat(w0,y)] & Ay[atom(y,x) -> bleat(w0,y)]]]"
+          ]
+        },
+        {
+          "id": "s40b",
+          "sentence": "Three geese hissed. (40b)",
+          "tree": "[.S [.DP [.D three many ] geese ] hissed ]",
+          "targets": [
+            "Ex[(|x| = 3) & [Ay[atom(y,x) -> goose(w0,y)] & Ay[atom(y,x) -> hiss(w0,y)]]]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "question",
+      "title": "B. Two structures for the question (§8.4.2)",
+      "instructions": "“how” leaves a trace of type n. In the first tree the rest of the phrase is above “?”, which the Wh-Licensing Principle rules out, and the result is the meaning of a which-question. In the second it is back below “?”.",
+      "derivations": [
+        {
+          "id": "s44d",
+          "sentence": "How many goats did you buy? (44d), ruled out",
+          "tree": "[.CP 5 [.CP how [.LP 2 [.CP [.DP [.D t_2<n> many ] goats ] [.LP 1 [.CP [.C ? t_5<s,t> ] [.S you [.VP buy t_1 ] ] ] ] ] ] ] ]",
+          "targets": [
+            "Lp.En[number(n) & Ex[(|x| = n) & [Ay[atom(y,x) -> goat(w0,y)] & (p = Lw'.buy(w',addressee,x))]]]"
+          ]
+        },
+        {
+          "id": "s49",
+          "sentence": "How many goats did you buy? (49)",
+          "tree": "[.CP 5 [.CP how [.LP 2 [.CP [.C ? t_5<s,t> ] [.S [.DP [.D t_2<n> many ] goats ] [.LP 1 [.S you [.VP buy t_1 ] ] ] ] ] ] ] ]",
+          "targets": [
+            "Lp.En[number(n) & (p = Lw'.Ex[(|x| = n) & [Ay[atom(y,x) -> goat(w',y)] & buy(w',addressee,x)]])]"
+          ]
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §8.4",
+    "tags": [
+      "intensional-semantics"
+    ]
+  }
+}

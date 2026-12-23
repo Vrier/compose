@@ -1654,7 +1654,7 @@ function App() {
   const [recents, setRecents] = useState(() => load('lc2-recents', []));
   const [navQuery, setNavQuery] = useState('');
   const [openColl, setOpenColl] = useState(null);
-  const [openFam, setOpenFam] = useState(null); // S53: which textbook family (cc|hk|aps) is expanded
+  const [openFam, setOpenFam] = useState(null); // S53: which textbook family (cc|hk|aps|vfh) is expanded
   const searchRef = useRef(null);
   useEffect(() => { save('lc2-rail', railCollapsed); }, [railCollapsed]);
   useEffect(() => { save('lc2-nav-section', navSection); }, [navSection]);
@@ -3307,10 +3307,10 @@ function App() {
                     </div>
                   );
                 };
-                // S53: chapter collections in a textbook family (cc, hk, aps) nest
+                // S53: chapter collections in a textbook family (cc, hk, aps, vfh) nest
                 // under one family dropdown; the loose demo, Classic papers,
                 // bundles and My worksheets stay top-level.
-                const FAMS = { cc: 'Coppock & Champollion', hk: 'Heim & Kratzer', aps: 'Altshuler, Parsons & Schwarzschild' };
+                const FAMS = { cc: 'Coppock & Champollion', hk: 'Heim & Kratzer', aps: 'Altshuler, Parsons & Schwarzschild', vfh: 'von Fintel & Heim' };
                 const activeFam = activeCol ? activeCol.family : null;
                 const out = []; const seenFam = {};
                 // S98: a lone loose collection lists its worksheets directly,
@@ -3434,7 +3434,7 @@ function App() {
                       IN-APP (adding it to Unlocked) — the /cc /hk /papers
                       pages are redirect stubs now */}
                   <div className="sb-kicker">Full library</div>
-                  {[['cc', 'Coppock & Champollion'], ['hk', 'Heim & Kratzer'], ['aps', 'Altshuler, Parsons & Schwarzschild'], ['papers', 'Classic papers']].map(([fk, label]) => {
+                  {[['cc', 'Coppock & Champollion'], ['hk', 'Heim & Kratzer'], ['aps', 'Altshuler, Parsons & Schwarzschild'], ['vfh', 'von Fintel & Heim'], ['papers', 'Classic papers']].map(([fk, label]) => {
                     const fe = composeCuratedByKey(fk);
                     return (
                       <div className="sb-row-split" key={fk}>
@@ -3478,10 +3478,10 @@ function App() {
           {results ? (
             <div>
               {(results.mine.length > 0 || results.library.length === 0) && <div className="sb-kicker">{results.mine.length} {results.mine.length === 1 ? 'result' : 'results'}</div>}
-              {results.mine.slice(0, 24).map((l) => renderWsRow(l))}
+              {results.mine.map((l) => renderWsRow(l))}
               {results.library.length > 0 && <div className="sb-kicker">Library · {results.library.length}</div>}
               {results.library.length > 0 && <div className="sb-empty-note">Open to everyone. Opening one adds it to your list.</div>}
-              {results.library.slice(0, 24).map((w) => (
+              {results.library.map((w) => (
                 <button type="button" key={'lib:' + w.key} className="sb-row sb-ws-row"
                   onClick={() => applyCuratedEntry(w.entry)}>
                   <span className="sb-ico" aria-hidden="true">{ico('book', 14)}</span>
@@ -4750,7 +4750,7 @@ function App() {
       </div>
     );
   }
-  const MB_FAMS = { cc: 'Coppock & Champollion', hk: 'Heim & Kratzer', aps: 'Altshuler, Parsons & Schwarzschild' };
+  const MB_FAMS = { cc: 'Coppock & Champollion', hk: 'Heim & Kratzer', aps: 'Altshuler, Parsons & Schwarzschild', vfh: 'von Fintel & Heim' };
   // Home: the way back into what was being done, the way in for a code, and
   // every worksheet under its class, book or chapter. One group is open at a
   // time; with few worksheets they are all in view.
@@ -4837,13 +4837,13 @@ function App() {
           {results ? (
             <section className="mb-shelf" aria-label="Search results">
               <h2 className="mb-shelf-name" role="status">{found === 0 ? 'Nothing matches “' + mbQuery.trim() + '”' : found + (found === 1 ? ' worksheet' : ' worksheets')}</h2>
-              {results.mine.length > 0 && <div className="mb-card">{results.mine.slice(0, 30).map((l) => mbWsRow(l, collectionOf(l) === l.title ? null : collectionOf(l)))}</div>}
+              {results.mine.length > 0 && <div className="mb-card">{results.mine.map((l) => mbWsRow(l, collectionOf(l) === l.title ? null : collectionOf(l)))}</div>}
               {/* S138: the library's, which anyone may open; one opened is on Home from then on */}
               {results.library.length > 0 && (
                 <React.Fragment>
                   <h2 className="mb-shelf-name">{results.mine.length > 0 ? 'In the library' : 'From the library'}</h2>
                   <p className="mb-page-says mb-lib-says">Open to everyone. Opening one adds it to your worksheets.</p>
-                  <div className="mb-card">{results.library.slice(0, 30).map((w) => (
+                  <div className="mb-card">{results.library.map((w) => (
                     <button type="button" key={'lib:' + w.key} className="mb-wsrow" onClick={() => applyCuratedEntry(w.entry)}>
                       <span className="mb-lib-ico" aria-hidden="true">{ico('book', 20)}</span>
                       <span className="mb-wsrow-main">
@@ -4870,7 +4870,7 @@ function App() {
                 <section className="mb-shelf" aria-label="Full library">
                   <h2 className="mb-shelf-name">Full library</h2>
                   <div className="mb-card">
-                    {[['cc', MB_FAMS.cc], ['hk', MB_FAMS.hk], ['aps', MB_FAMS.aps], ['papers', 'Classic papers']].map(([fk, label]) => {
+                    {[['cc', MB_FAMS.cc], ['hk', MB_FAMS.hk], ['aps', MB_FAMS.aps], ['vfh', MB_FAMS.vfh], ['papers', 'Classic papers']].map(([fk, label]) => {
                       const fe = composeCuratedByKey(fk);
                       return (
                         <div className="mb-row-split" key={'lib:' + fk}>

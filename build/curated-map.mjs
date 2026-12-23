@@ -2,7 +2,7 @@
    COMPOSE — the curated-library table, shared (S43).
 
    Single source of truth for which curated entry points exist (/cc, /hk,
-   /aps, /papers + their chapter pages) and which worksheet keys each one
+   /aps, /vfh, /papers + their chapter pages) and which worksheet keys each one
    carries.
    Consumed by:
      build/server.mjs             — builds the actual static pages
@@ -35,6 +35,18 @@ export const APS_CHAPTERS = [
   ['aps5', 'ch. 5 Tense and Aspect'],
 ];
 
+/* S148: von Fintel & Heim, Intensional Semantics (MIT lecture notes), chapters 1
+   to 6 and 8; chapter 7 of the notes is a stub (compose/docs/VON-FINTEL-HEIM.md). */
+export const VFH_CHAPTERS = [
+  ['vfh1', 'ch. 1 Beginnings'],
+  ['vfh2', 'ch. 2 Attitudes, Conditionals, Modals'],
+  ['vfh3', 'ch. 3 Restricting and Ordering'],
+  ['vfh4', 'ch. 4 Specificity and Transparency'],
+  ['vfh5', 'ch. 5 The Third Reading'],
+  ['vfh6', 'ch. 6 Beginnings of Tense and Aspect'],
+  ['vfh8', 'ch. 8 Interrogative Clauses'],
+];
+
 export const PAPERS_PREFIXES = ['partee', 'montague', 'krifka', 'davidson', 'barwise-cooper', 'link-plurals'];
 
 export const PAPER_PAGES = [
@@ -51,6 +63,7 @@ export const FAMILY_TITLES = {
   cc: 'Coppock & Champollion: Invitation to Formal Semantics',
   hk: 'Heim & Kratzer: Semantics in Generative Grammar',
   aps: 'Altshuler, Parsons & Schwarzschild: A Course in Semantics',
+  vfh: 'von Fintel & Heim: Intensional Semantics',
   papers: 'Classic Papers',
 };
 
@@ -73,6 +86,8 @@ export function curatedTable(allKeys) {
     ...HK_CHAPTERS.map(([pfx, label]) => ({ path: 'hk/' + pfx.replace('hk', 'ch'), island: 'lib-hk', title: 'H&K ' + label, keys: pick([pfx]), prefix: pfx })),
     { path: 'aps', island: 'lib-aps', title: FAMILY_TITLES.aps, keys: pick(APS_CHAPTERS.map(([p]) => p)) },
     ...APS_CHAPTERS.map(([pfx, label]) => ({ path: 'aps/' + pfx.replace('aps', 'ch'), island: 'lib-aps', title: 'Altshuler et al. ' + label, keys: pick([pfx]), prefix: pfx })),
+    { path: 'vfh', island: 'lib-vfh', title: FAMILY_TITLES.vfh, keys: pick(VFH_CHAPTERS.map(([p]) => p)) },
+    ...VFH_CHAPTERS.map(([pfx, label]) => ({ path: 'vfh/' + pfx.replace('vfh', 'ch'), island: 'lib-vfh', title: 'von Fintel & Heim ' + label, keys: pick([pfx]), prefix: pfx })),
     { path: 'papers', island: 'lib-papers', title: FAMILY_TITLES.papers, keys: pick(PAPERS_PREFIXES) },
     ...PAPER_PAGES.map(([p, title, prefixes]) => ({ path: p, island: 'lib-papers', title, keys: pick(prefixes) })),
   ];

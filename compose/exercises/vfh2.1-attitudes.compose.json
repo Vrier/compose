@@ -1,0 +1,205 @@
+{
+  "compose": 1,
+  "id": "vfh2.1-attitudes",
+  "title": "Attitudes (§2.1)",
+  "subtitle": "Belief as quantification over the worlds compatible with what someone believes",
+  "notation": "hk",
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "nora idris petra tomas greta rosa hill_house",
+      "s": "w0"
+    },
+    "variables": {
+      "e": "x y z",
+      "s": "w w' w'' w'''",
+      "st": "p q r",
+      "et": "P Q X Y",
+      "<s,et>": "R",
+      "t": "t"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Nora"
+      ],
+      "denotation": "nora"
+    },
+    {
+      "words": [
+        "Idris"
+      ],
+      "denotation": "idris"
+    },
+    {
+      "words": [
+        "Petra"
+      ],
+      "denotation": "petra"
+    },
+    {
+      "words": [
+        "Rosa"
+      ],
+      "denotation": "rosa"
+    },
+    {
+      "words": [
+        "is"
+      ],
+      "denotation": "LX.X"
+    },
+    {
+      "words": [
+        "a"
+      ],
+      "denotation": "LX.X"
+    },
+    {
+      "words": [
+        "that"
+      ],
+      "denotation": "Lt.t"
+    },
+    {
+      "words": [
+        "forger"
+      ],
+      "denotation": "Lx.forger(w0,x)"
+    },
+    {
+      "words": [
+        "courier"
+      ],
+      "denotation": "Lx.courier(w0,x)"
+    },
+    {
+      "words": [
+        "is-from-Cork"
+      ],
+      "denotation": "Lx.from_cork(w0,x)"
+    },
+    {
+      "words": [
+        "believes"
+      ],
+      "denotation": "Lp.Lx.Aw'[dox(w0,x,w') -> p(w')]"
+    },
+    {
+      "words": [
+        "believes-1"
+      ],
+      "denotation": "Lp.Lx.(p = Lw'.dox(w0,x,w'))"
+    },
+    {
+      "words": [
+        "believes-2"
+      ],
+      "denotation": "Lp.Lx.Ew'[dox(w0,x,w') & p(w')]"
+    },
+    {
+      "words": [
+        "alleged"
+      ],
+      "denotation": "LR.Lx.Ey.Aw'[allege(w0,y,w') -> R(w')(x)]"
+    },
+    {
+      "words": [
+        "alleges"
+      ],
+      "denotation": "Lp.Lx.Aw'[allege(w0,x,w') -> p(w')]"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "functionApplication": true,
+      "nonBranchingNodes": true,
+      "intensionalFunctionApplication": true
+    }
+  },
+  "exercises": [
+    {
+      "id": "believe",
+      "title": "A. Hintikka’s entry (§2.1.1)",
+      "instructions": "The verb takes the intension of its complement. dox(w,x,w′) holds of the worlds w′ compatible with what x believes in w.",
+      "derivations": [
+        {
+          "id": "spy",
+          "sentence": "Nora believes that Rosa is a courier. (5)",
+          "tree": "[.S Nora [.VP believes [.CP that [.S Rosa [.VP is [.DP a courier ] ] ] ] ] ]",
+          "targets": [
+            "Aw'[dox(w0,nora,w') -> courier(w',rosa)]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "attempts",
+      "title": "B. Two entries that fail (Ex. 2.1)",
+      "instructions": "The first entry identifies the proposition with the set of belief worlds. The second asks for one belief world in which it is true. Derive what each predicts, then describe a situation in which the prediction and the sentence come apart.",
+      "derivations": [
+        {
+          "id": "identity",
+          "sentence": "Nora believes Rosa is a courier. (attempt 1)",
+          "tree": "[.S Nora [.VP believes-1 [.S Rosa [.VP is [.DP a courier ] ] ] ] ]",
+          "targets": [
+            "(Lw'.courier(w',rosa)) = (Lw'.dox(w0,nora,w'))"
+          ]
+        },
+        {
+          "id": "overlap",
+          "sentence": "Nora believes Rosa is a courier. (attempt 2)",
+          "tree": "[.S Nora [.VP believes-2 [.S Rosa [.VP is [.DP a courier ] ] ] ] ]",
+          "targets": [
+            "Ew'[dox(w0,nora,w') & courier(w',rosa)]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alleged",
+      "title": "C. An intensional adjective (Ex. 2.3)",
+      "instructions": "The adjective takes the intension of its noun, of type ⟨s,⟨e,t⟩⟩. The entry given here is one answer to the exercise: someone alleges it. The second sentence has the verb.",
+      "derivations": [
+        {
+          "id": "adj",
+          "sentence": "Rosa is an alleged forger.",
+          "tree": "[.S Rosa [.VP is [.DP a [.NP alleged forger ] ] ] ]",
+          "targets": [
+            "Ey.Aw'[allege(w0,y,w') -> forger(w',rosa)]"
+          ]
+        },
+        {
+          "id": "verb",
+          "sentence": "Petra alleges that Rosa is a forger.",
+          "tree": "[.S Petra [.VP alleges [.CP that [.S Rosa [.VP is [.DP a forger ] ] ] ] ] ]",
+          "targets": [
+            "Aw'[allege(w0,petra,w') -> forger(w',rosa)]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iterated",
+      "title": "D. Iterated attitudes (Ex. 2.4)",
+      "instructions": "The lower belief is ascribed in the worlds of the higher one, so its own belief worlds are those of the subject in w′.",
+      "derivations": [
+        {
+          "id": "ex24",
+          "sentence": "Nora believes that Idris believes that Petra is from Cork.",
+          "tree": "[.S Nora [.VP believes [.CP that [.S Idris [.VP believes [.CP that [.S Petra is-from-Cork ] ] ] ] ] ] ]",
+          "targets": [
+            "Aw'[dox(w0,nora,w') -> Aw''[dox(w',idris,w'') -> from_cork(w'',petra)]]"
+          ]
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §2.1",
+    "tags": [
+      "intensional-semantics"
+    ]
+  }
+}

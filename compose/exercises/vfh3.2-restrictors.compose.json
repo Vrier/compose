@@ -1,0 +1,159 @@
+{
+  "compose": 1,
+  "id": "vfh3.2-restrictors",
+  "title": "If-Clauses as Restrictors (§3.1.3)",
+  "subtitle": "The entry for “if” is for you to write",
+  "notation": "hk",
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "nora idris petra tomas greta rosa hill_house",
+      "s": "w0"
+    },
+    "variables": {
+      "e": "x y z",
+      "s": "w w' w'' w'''",
+      "st": "p q r",
+      "et": "P Q X Y",
+      "<s,st>": "R f3",
+      "t": "u v"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "we-are-on-the-coast-road"
+      ],
+      "denotation": "coast_road(w0)"
+    },
+    {
+      "words": [
+        "we-are-in-Arran"
+      ],
+      "denotation": "arran(w0)"
+    },
+    {
+      "words": [
+        "we-are-near-the-pier"
+      ],
+      "denotation": "pier(w0)"
+    },
+    {
+      "words": [
+        "Nora-left-early"
+      ],
+      "denotation": "leave_early(w0,nora)"
+    },
+    {
+      "words": [
+        "Nora-caught-the-ferry"
+      ],
+      "denotation": "catch_ferry(w0,nora)"
+    },
+    {
+      "words": [
+        "and"
+      ],
+      "denotation": "Lu.Lv.[v & u]"
+    },
+    {
+      "words": [
+        "if"
+      ],
+      "denotation": "Lp.LR.Lw.Lw'.[R(w)(w') & p(w')]",
+      "studentWrites": true
+    },
+    {
+      "words": [
+        "must"
+      ],
+      "denotation": "LR.Lq.Aw'[R(w0)(w') -> q(w')]"
+    },
+    {
+      "words": [
+        "might"
+      ],
+      "denotation": "LR.Lq.Ew'[R(w0)(w') & q(w')]"
+    },
+    {
+      "words": [
+        "NEC"
+      ],
+      "denotation": "LR.Lq.Aw'[R(w0)(w') -> q(w')]"
+    },
+    {
+      "words": [
+        "f3"
+      ],
+      "denotation": "f3"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "functionApplication": true,
+      "nonBranchingNodes": true,
+      "intensionalFunctionApplication": true
+    }
+  },
+  "exercises": [
+    {
+      "id": "restrict",
+      "title": "A. The if-clause beside the flavour variable (Ex. 3.1)",
+      "instructions": "“if” takes the antecedent, a proposition of type ⟨s,t⟩, and then the relation f₃, of type ⟨s,⟨s,t⟩⟩. It gives back a relation: a world w′ stands in it to w when f₃ relates w to w′ and the antecedent is true in w′. Write the entry, then compose.",
+      "derivations": [
+        {
+          "id": "must",
+          "sentence": "If we are on the coast road, we must be in Arran. (17)",
+          "tree": "[.S [.M must [.F f3 [.CP if we-are-on-the-coast-road ] ] ] we-are-in-Arran ]",
+          "targets": [
+            "Aw'[[f3(w0)(w') & coast_road(w')] -> arran(w')]"
+          ]
+        },
+        {
+          "id": "might",
+          "sentence": "If we are on the coast road, we might be in Arran. (9a)",
+          "tree": "[.S [.M might [.F f3 [.CP if we-are-on-the-coast-road ] ] ] we-are-in-Arran ]",
+          "targets": [
+            "Ew'[[f3(w0)(w') & coast_road(w')] & arran(w')]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "covert",
+      "title": "B. A silent necessity operator",
+      "instructions": "A conditional with no modal has the silent operator NEC, with the meaning of “must”.",
+      "derivations": [
+        {
+          "id": "bare",
+          "sentence": "If Nora left early, she caught the ferry.",
+          "tree": "[.S [.M NEC [.F f3 [.CP if Nora-left-early ] ] ] Nora-caught-the-ferry ]",
+          "targets": [
+            "Aw'[[f3(w0)(w') & leave_early(w',nora)] -> catch_ferry(w',nora)]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two",
+      "title": "C. Two modals in the consequent (Ex. 3.2)",
+      "instructions": "On this structure, one answer to the exercise, each modal has the if-clause as its restrictor.",
+      "derivations": [
+        {
+          "id": "both",
+          "sentence": "If we are on the coast road, we must be in Arran and might be near the pier. (15)",
+          "tree": "[.S [.S [.M must [.F f3 [.CP if we-are-on-the-coast-road ] ] ] we-are-in-Arran ] [.ConjP and [.S [.M might [.F f3 [.CP if we-are-on-the-coast-road ] ] ] we-are-near-the-pier ] ] ]",
+          "targets": [
+            "Aw'[[f3(w0)(w') & coast_road(w')] -> arran(w')] & Ew'[[f3(w0)(w') & coast_road(w')] & pier(w')]"
+          ]
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §3.1.3",
+    "tags": [
+      "intensional-semantics"
+    ]
+  }
+}

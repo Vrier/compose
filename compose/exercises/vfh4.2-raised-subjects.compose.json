@@ -1,0 +1,294 @@
+{
+  "compose": 1,
+  "id": "vfh4.2-raised-subjects",
+  "title": "Raised Subjects (§4.2)",
+  "subtitle": "Where a subject over a modal is interpreted, and what its trace can be",
+  "notation": "hk",
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "nora idris petra tomas greta rosa hill_house",
+      "s": "w0"
+    },
+    "variables": {
+      "e": "x y z",
+      "s": "w w' w'' w'''",
+      "st": "p q r",
+      "et": "P Q X Y",
+      "<s,st>": "R f1",
+      "t": "t"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "somebody"
+      ],
+      "denotation": "LY.Ex[person(w0,x) & Y(x)]"
+    },
+    {
+      "words": [
+        "two-poets"
+      ],
+      "denotation": "LY.Ex.Ey[~(x = y) & poet(w0,x) & poet(w0,y) & Y(x) & Y(y)]"
+    },
+    {
+      "words": [
+        "a"
+      ],
+      "denotation": "LX.LY.Ex[X(x) & Y(x)]"
+    },
+    {
+      "words": [
+        "every"
+      ],
+      "denotation": "LX.LY.Ax[X(x) -> Y(x)]"
+    },
+    {
+      "words": [
+        "no"
+      ],
+      "denotation": "LX.LY.~Ex[X(x) & Y(x)]"
+    },
+    {
+      "words": [
+        "student"
+      ],
+      "denotation": "Lx.student(w0,x)"
+    },
+    {
+      "words": [
+        "perfectionist"
+      ],
+      "denotation": "Lx.perfectionist(w0,x)"
+    },
+    {
+      "words": [
+        "one-from-Cork"
+      ],
+      "denotation": "Lx.from_cork(w0,x)"
+    },
+    {
+      "words": [
+        "thing-that-shines"
+      ],
+      "denotation": "Lx.shine(w0,x)"
+    },
+    {
+      "words": [
+        "have-slept-here"
+      ],
+      "denotation": "Lx.sleep_here(w0,x)"
+    },
+    {
+      "words": [
+        "have-passed"
+      ],
+      "denotation": "Lx.pass(w0,x)"
+    },
+    {
+      "words": [
+        "be-invited"
+      ],
+      "denotation": "Lx.invited(w0,x)"
+    },
+    {
+      "words": [
+        "miss-the-ferry"
+      ],
+      "denotation": "Lx.miss_ferry(w0,x)"
+    },
+    {
+      "words": [
+        "be-gold"
+      ],
+      "denotation": "Lx.gold(w0,x)"
+    },
+    {
+      "words": [
+        "not"
+      ],
+      "denotation": "Lt.~t"
+    },
+    {
+      "words": [
+        "must"
+      ],
+      "denotation": "LR.Lq.Aw'[R(w0)(w') -> q(w')]"
+    },
+    {
+      "words": [
+        "may"
+      ],
+      "denotation": "LR.Lq.Ew'[R(w0)(w') & q(w')]"
+    },
+    {
+      "words": [
+        "likely"
+      ],
+      "denotation": "Lp.Aw'[prob(w0,w') -> p(w')]"
+    },
+    {
+      "words": [
+        "f1"
+      ],
+      "denotation": "f1"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "functionApplication": true,
+      "nonBranchingNodes": true,
+      "intensionalFunctionApplication": true,
+      "predicateAbstraction": true,
+      "extensionalizingFunctionApplication": true
+    }
+  },
+  "exercises": [
+    {
+      "id": "surface",
+      "title": "A. The surface structure and the lower position (§4.2.1–4.2.2)",
+      "instructions": "In the first tree the subject has raised and its trace is of type e. In the second it is interpreted where it started. The second is the reading one normally has in mind.",
+      "derivations": [
+        {
+          "id": "s12",
+          "sentence": "Somebody must have slept here. (12), specific",
+          "tree": "[.S somebody [.LP 2 [.S [.M must f1 ] [.S t_2 have-slept-here ] ] ] ]",
+          "targets": [
+            "Ex[person(w0,x) & Aw'[f1(w0)(w') -> sleep_here(w',x)]]"
+          ]
+        },
+        {
+          "id": "s15",
+          "sentence": "Somebody must have slept here. (15), non-specific",
+          "tree": "[.S [.M must f1 ] [.S somebody have-slept-here ] ]",
+          "targets": [
+            "Aw'[f1(w0)(w') -> Ex[person(w',x) & sleep_here(w',x)]]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "more",
+      "title": "B. Further non-specific subjects (16)–(22)",
+      "instructions": "Each subject is in its lower position, except the last, which has only the reading with the subject over the operator.",
+      "derivations": [
+        {
+          "id": "s16",
+          "sentence": "Every student may have passed. (16)",
+          "tree": "[.S [.M may f1 ] [.S [.DP every student ] have-passed ] ]",
+          "targets": [
+            "Ew'[f1(w0)(w') & Ax[student(w',x) -> pass(w',x)]]"
+          ]
+        },
+        {
+          "id": "s17",
+          "sentence": "At least two poets have to be invited. (17)",
+          "tree": "[.S [.M must f1 ] [.S two-poets be-invited ] ]",
+          "targets": [
+            "Aw'[f1(w0)(w') -> Ex.Ey[~(x = y) & poet(w',x) & poet(w',y) & invited(w',x) & invited(w',y)]]"
+          ]
+        },
+        {
+          "id": "s19",
+          "sentence": "Someone from Cork is likely to miss the ferry. (19)",
+          "tree": "[.S likely [.S [.DP a one-from-Cork ] miss-the-ferry ] ]",
+          "targets": [
+            "Aw'[prob(w0,w') -> Ex[from_cork(w',x) & miss_ferry(w',x)]]"
+          ]
+        },
+        {
+          "id": "s22",
+          "sentence": "No one from Cork is likely to miss the ferry. (22)",
+          "tree": "[.S [.DP no one-from-Cork ] [.LP 1 [.S likely [.S t_1 miss-the-ferry ] ] ] ]",
+          "targets": [
+            "~Ex[from_cork(w0,x) & Aw'[prob(w0,w') -> miss_ferry(w',x)]]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "modal",
+      "title": "C. Raising the modal (Ex. 4.4)",
+      "instructions": "In the first tree “must f₁” has raised over the subject and left a trace of its own type, ⟨⟨s,t⟩,t⟩. In the second it has left no trace. Compare the results with the two readings of group A.",
+      "derivations": [
+        {
+          "id": "trace",
+          "sentence": "Somebody must have slept here. (trace of the modal’s type)",
+          "tree": "[.S [.M must f1 ] [.LP 3 [.S somebody [.LP 2 [.S t_3<<s,t>,t> [.S t_2 have-slept-here ] ] ] ] ] ]",
+          "targets": [
+            "Ex[person(w0,x) & Aw'[f1(w0)(w') -> sleep_here(w',x)]]"
+          ]
+        },
+        {
+          "id": "none",
+          "sentence": "Somebody must have slept here. (no trace)",
+          "tree": "[.S [.M must f1 ] [.S somebody [.LP 2 [.S t_2 have-slept-here ] ] ] ]",
+          "targets": [
+            "Aw'[f1(w0)(w') -> Ex[person(w',x) & sleep_here(w',x)]]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "high",
+      "title": "D. A trace of type ⟨⟨e,t⟩,t⟩ (Ex. 4.5, (25))",
+      "instructions": "The subject stays high, and its trace is of the type of a quantifier phrase. The determiner then takes its scope below, and the noun is still evaluated above: look at the world of the noun.",
+      "derivations": [
+        {
+          "id": "s25",
+          "sentence": "Somebody must have slept here. (25)",
+          "tree": "[.S somebody [.LP 2 [.S [.M must f1 ] [.S t_2<<e,t>,t> have-slept-here ] ] ] ]",
+          "targets": [
+            "Aw'[f1(w0)(w') -> Ex[person(w0,x) & sleep_here(w',x)]]"
+          ]
+        },
+        {
+          "id": "s26a",
+          "sentence": "Everything that shines is not gold. (26a), surface scope",
+          "tree": "[.S [.DP every thing-that-shines ] [.LP 1 [.S not [.S t_1 be-gold ] ] ] ]",
+          "targets": [
+            "Ax[shine(w0,x) -> ~gold(w0,x)]"
+          ]
+        },
+        {
+          "id": "s26b",
+          "sentence": "Everything that shines is not gold. (26b), inverse scope",
+          "tree": "[.S [.DP every thing-that-shines ] [.LP 1 [.S not [.S t_1<<e,t>,t> be-gold ] ] ] ]",
+          "targets": [
+            "~Ax[shine(w0,x) -> gold(w0,x)]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "efa",
+      "title": "E. A trace of type ⟨s,⟨⟨e,t⟩,t⟩⟩ (Ex. 4.7)",
+      "instructions": "The trace is of the type of the subject’s intension. Its sister is of type ⟨e,t⟩, and neither Function Application nor IFA applies. Extensionalizing Function Application applies the trace to w first. Above, IFA gives the abstract the subject’s intension.",
+      "derivations": [
+        {
+          "id": "ex47",
+          "sentence": "Somebody must have slept here. (semantic reconstruction)",
+          "tree": "[.S somebody [.LP 2 [.S [.M must f1 ] [.S t_2<s,<<e,t>,t>> have-slept-here ] ] ] ]",
+          "targets": [
+            "Aw'[f1(w0)(w') -> Ex[person(w',x) & sleep_here(w',x)]]"
+          ]
+        },
+        {
+          "id": "s28",
+          "sentence": "A perfectionist must have slept here. (28)",
+          "tree": "[.S [.DP a perfectionist ] [.LP 2 [.S [.M must f1 ] [.S t_2<s,<<e,t>,t>> have-slept-here ] ] ] ]",
+          "targets": [
+            "Aw'[f1(w0)(w') -> Ex[perfectionist(w',x) & sleep_here(w',x)]]"
+          ]
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §4.2",
+    "tags": [
+      "intensional-semantics"
+    ]
+  }
+}

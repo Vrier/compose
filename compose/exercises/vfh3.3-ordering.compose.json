@@ -1,0 +1,251 @@
+{
+  "compose": 1,
+  "id": "vfh3.3-ordering",
+  "title": "Ordering (§3.2–3.3)",
+  "subtitle": "Modals with a modal base and an ordering source",
+  "notation": "hk",
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "nora idris petra tomas greta rosa hill_house",
+      "s": "w0",
+      "<<s,st>,<st,st>>": "best",
+      "<<st,t>,<st,st>>": "opt"
+    },
+    "variables": {
+      "e": "x y z",
+      "s": "w w' w'' w'''",
+      "st": "p q r",
+      "et": "P Q X Y",
+      "<s,st>": "R f1 f2 f3",
+      "<s,<s,st>>": "S g4",
+      "<s,<st,t>>": "O o1 o2 o5"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Nora"
+      ],
+      "denotation": "nora"
+    },
+    {
+      "words": [
+        "Idris"
+      ],
+      "denotation": "idris"
+    },
+    {
+      "words": [
+        "leave"
+      ],
+      "denotation": "Lx.leave(w0,x)"
+    },
+    {
+      "words": [
+        "pay-a-fine"
+      ],
+      "denotation": "Lx.pay_fine(w0,x)"
+    },
+    {
+      "words": [
+        "the-rent-is-late"
+      ],
+      "denotation": "late(w0)"
+    },
+    {
+      "words": [
+        "Petra-sings-in-public"
+      ],
+      "denotation": "sing(w0,petra)"
+    },
+    {
+      "words": [
+        "must-pre"
+      ],
+      "denotation": "LR.LS.Lp.Aw'[best(S(w0))(R(w0))(w') -> p(w')]"
+    },
+    {
+      "words": [
+        "may-pre"
+      ],
+      "denotation": "LR.LS.Lp.Ew'[best(S(w0))(R(w0))(w') & p(w')]",
+      "studentWrites": true
+    },
+    {
+      "words": [
+        "must"
+      ],
+      "denotation": "LR.LO.Lp.Aw'[opt(O(w0))(R(w0))(w') -> p(w')]"
+    },
+    {
+      "words": [
+        "has-to"
+      ],
+      "denotation": "LR.LO.Lp.Aw'[opt(O(w0))(R(w0))(w') -> p(w')]"
+    },
+    {
+      "words": [
+        "NEC"
+      ],
+      "denotation": "LR.LO.Lp.Aw'[opt(O(w0))(R(w0))(w') -> p(w')]"
+    },
+    {
+      "words": [
+        "if"
+      ],
+      "denotation": "Lp.LR.Lw.Lw'.[R(w)(w') & p(w')]"
+    },
+    {
+      "words": [
+        "if-op"
+      ],
+      "denotation": "LR.LO.Lp.Lq.Aw'[opt(O(w0))(Lw''.[R(w0)(w'') & p(w'')])(w') -> q(w')]"
+    },
+    {
+      "words": [
+        "I-struck-the-match"
+      ],
+      "denotation": "strike(w0)"
+    },
+    {
+      "words": [
+        "it-lit"
+      ],
+      "denotation": "light(w0)"
+    },
+    {
+      "words": [
+        "f1"
+      ],
+      "denotation": "f1"
+    },
+    {
+      "words": [
+        "f2"
+      ],
+      "denotation": "f2"
+    },
+    {
+      "words": [
+        "f3"
+      ],
+      "denotation": "f3"
+    },
+    {
+      "words": [
+        "g4"
+      ],
+      "denotation": "g4"
+    },
+    {
+      "words": [
+        "o1"
+      ],
+      "denotation": "o1"
+    },
+    {
+      "words": [
+        "o2"
+      ],
+      "denotation": "o2"
+    },
+    {
+      "words": [
+        "o5"
+      ],
+      "denotation": "o5"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "functionApplication": true,
+      "nonBranchingNodes": true,
+      "intensionalFunctionApplication": true
+    }
+  },
+  "exercises": [
+    {
+      "id": "preorder",
+      "title": "A. An ordering of worlds (§3.2.3)",
+      "instructions": "g₄ gives for each world a preorder on worlds, and best(≤)(A) is the set of the best worlds in A by it. The entry for “may-pre” is for you to write (Ex. 3.3): it has the arguments of “must-pre”, in the same order, and the force of “may”.",
+      "derivations": [
+        {
+          "id": "must",
+          "sentence": "Idris must pay a fine.",
+          "tree": "[.S [.M [.M must-pre f3 ] g4 ] [.S Idris pay-a-fine ] ]",
+          "targets": [
+            "Aw'[best(g4(w0))(f3(w0))(w') -> pay_fine(w',idris)]"
+          ]
+        },
+        {
+          "id": "ex33",
+          "sentence": "Idris may pay a fine. (Ex. 3.3)",
+          "tree": "[.S [.M [.M may-pre f3 ] g4 ] [.S Idris pay-a-fine ] ]",
+          "targets": [
+            "Ew'[best(g4(w0))(f3(w0))(w') & pay_fine(w',idris)]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kratzer",
+      "title": "B. An ordering source of propositions (§3.2.4)",
+      "instructions": "o₅ gives for each world a set of propositions, and opt(P)(A) is the set of the worlds in A that come closest to making all of P true.",
+      "derivations": [
+        {
+          "id": "ex34",
+          "sentence": "Nora must leave. (Ex. 3.4)",
+          "tree": "[.S [.M [.M must f3 ] o5 ] [.S Nora leave ] ]",
+          "targets": [
+            "Aw'[opt(o5(w0))(f3(w0))(w') -> leave(w',nora)]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "if-op",
+      "title": "C. “if” with an ordering (§3.2.6)",
+      "instructions": "The antecedent is added to the modal base first, and the ordering picks out the best of the worlds that are left.",
+      "derivations": [
+        {
+          "id": "match",
+          "sentence": "If I struck the match, it lit. (32a)",
+          "tree": "[.S [.CP [.C [.C if-op f3 ] o5 ] I-struck-the-match ] it-lit ]",
+          "targets": [
+            "Aw'[opt(o5(w0))(Lw''.[f3(w0)(w'') & strike(w'')])(w') -> light(w')]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "interplay",
+      "title": "D. Restricting before ordering (§3.3)",
+      "instructions": "The if-clause restricts f₃, and the modal orders what is left. In the last tree the if-clause restricts a silent operator, and the overt modal has a base and an ordering of its own.",
+      "derivations": [
+        {
+          "id": "ex35",
+          "sentence": "If the rent is late, Idris has to pay a fine. (Ex. 3.5)",
+          "tree": "[.S [.M [.M has-to [.F f3 [.CP if the-rent-is-late ] ] ] o5 ] [.S Idris pay-a-fine ] ]",
+          "targets": [
+            "Aw'[opt(o5(w0))(Lw''.[f3(w0)(w'') & late(w'')])(w') -> pay_fine(w',idris)]"
+          ]
+        },
+        {
+          "id": "nested",
+          "sentence": "If Petra sings in public, she must sing in public. (37)",
+          "tree": "[.S [.M [.M NEC [.F f1 [.CP if Petra-sings-in-public ] ] ] o1 ] [.S [.M [.M must f2 ] o2 ] Petra-sings-in-public ] ]",
+          "targets": [
+            "Aw'[opt(o1(w0))(Lw''.[f1(w0)(w'') & sing(w'',petra)])(w') -> Aw'''[opt(o2(w'))(f2(w'))(w''') -> sing(w''',petra)]]"
+          ]
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §3.2-3.3",
+    "tags": [
+      "intensional-semantics"
+    ]
+  }
+}

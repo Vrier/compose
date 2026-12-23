@@ -1,0 +1,202 @@
+{
+  "compose": 1,
+  "id": "vfh4.1-specificity",
+  "title": "Specific and Non-Specific Readings (§4.1)",
+  "subtitle": "The scope of an indefinite with respect to a verb of wanting",
+  "notation": "hk",
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "nora idris petra tomas greta rosa hill_house",
+      "s": "w0"
+    },
+    "variables": {
+      "e": "x y z x2",
+      "s": "w w' w'' w'''",
+      "st": "p q r",
+      "et": "P Q X Y",
+      "<s,st>": "R f1"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Nora"
+      ],
+      "denotation": "nora"
+    },
+    {
+      "words": [
+        "Idris"
+      ],
+      "denotation": "idris"
+    },
+    {
+      "words": [
+        "PRO2"
+      ],
+      "denotation": "x2"
+    },
+    {
+      "words": [
+        "a"
+      ],
+      "denotation": "LX.LY.Ex[X(x) & Y(x)]"
+    },
+    {
+      "words": [
+        "the"
+      ],
+      "denotation": "LX.Ix.X(x)"
+    },
+    {
+      "words": [
+        "book-about-bees"
+      ],
+      "denotation": "Lx.bee_book(w0,x)"
+    },
+    {
+      "words": [
+        "pilot"
+      ],
+      "denotation": "Lx.pilot(w0,x)"
+    },
+    {
+      "words": [
+        "essay-by-you"
+      ],
+      "denotation": "Lx.your_essay(w0,x)"
+    },
+    {
+      "words": [
+        "win-a-prize"
+      ],
+      "denotation": "Lx.win_prize(w0,x)"
+    },
+    {
+      "words": [
+        "buy"
+      ],
+      "denotation": "Ly.Lx.buy(w0,x,y)"
+    },
+    {
+      "words": [
+        "marry"
+      ],
+      "denotation": "Ly.Lx.marry(w0,x,y)"
+    },
+    {
+      "words": [
+        "wants"
+      ],
+      "denotation": "Lp.Lx.Aw'[des(w0,x,w') -> p(w')]"
+    },
+    {
+      "words": [
+        "believes"
+      ],
+      "denotation": "Lp.Lx.Aw'[dox(w0,x,w') -> p(w')]"
+    },
+    {
+      "words": [
+        "must"
+      ],
+      "denotation": "LR.Lq.Aw'[R(w0)(w') -> q(w')]"
+    },
+    {
+      "words": [
+        "f1"
+      ],
+      "denotation": "f1"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "functionApplication": true,
+      "nonBranchingNodes": true,
+      "intensionalFunctionApplication": true,
+      "predicateAbstraction": true
+    },
+    "quantifierRaising": true
+  },
+  "exercises": [
+    {
+      "id": "two",
+      "title": "A. Two landing sites (Ex. 4.1, (3))",
+      "instructions": "A quantifier phrase in object position has to raise. Raise it to the embedded clause for the non-specific reading and to the main clause for the specific one. In the results, look at the world of the noun and at the order of ∀w′ and ∃x.",
+      "derivations": [
+        {
+          "id": "want",
+          "sentence": "Nora wants Idris to buy a book about bees. (1)",
+          "tree": "[.S Nora [.VP wants [.S Idris [.VP buy [.DP a book-about-bees ] ] ] ] ]",
+          "targets": [
+            "non-specific: Aw'[des(w0,nora,w') -> Ex[bee_book(w',x) & buy(w',idris,x)]]",
+            "specific: Ex[bee_book(w0,x) & Aw'[des(w0,nora,w') -> buy(w',idris,x)]]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "three",
+      "title": "B. An intermediate landing site (Ex. 4.2)",
+      "instructions": "With a modal over the verb there are three clauses to raise to. The exercise asks for the reading on which the book is specific for Nora’s wishes and left open by the evidence.",
+      "derivations": [
+        {
+          "id": "must",
+          "sentence": "Nora must want Idris to buy a book about bees.",
+          "tree": "[.S [.M must f1 ] [.S Nora [.VP wants [.S Idris [.VP buy [.DP a book-about-bees ] ] ] ] ] ]",
+          "targets": [
+            "intermediate: Aw'[f1(w0)(w') -> Ex[bee_book(w',x) & Aw''[des(w',nora,w'') -> buy(w'',idris,x)]]]",
+            "narrow: Aw'[f1(w0)(w') -> Aw''[des(w',nora,w'') -> Ex[bee_book(w'',x) & buy(w'',idris,x)]]]",
+            "wide: Ex[bee_book(w0,x) & Aw'[f1(w0)(w') -> Aw''[des(w',nora,w'') -> buy(w'',idris,x)]]]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "four",
+      "title": "C. Four structures (Ex. 4.3)",
+      "instructions": "PRO₂ is a free pronoun, x₂, which the context maps to Idris. “the” with its noun is of type e. In the second and fourth trees the phrase has already moved.",
+      "derivations": [
+        {
+          "id": "s7",
+          "sentence": "Idris wants to marry a pilot. (7), non-specific",
+          "tree": "[.S Idris [.VP wants [.S [.DP a pilot ] [.LP 1 [.S PRO2 [.VP marry t_1 ] ] ] ] ] ]",
+          "targets": [
+            "Aw'[des(w0,idris,w') -> Ex[pilot(w',x) & marry(w',x2,x)]]"
+          ]
+        },
+        {
+          "id": "s9",
+          "sentence": "Idris wants to marry a pilot. (9), specific",
+          "tree": "[.S [.DP a pilot ] [.LP 1 [.S Idris [.VP wants [.S PRO2 [.VP marry t_1 ] ] ] ] ] ]",
+          "targets": [
+            "Ex[pilot(w0,x) & Aw'[des(w0,idris,w') -> marry(w',x2,x)]]"
+          ]
+        },
+        {
+          "id": "s8",
+          "sentence": "Nora believes that your essay will win a prize. (8), non-specific",
+          "tree": "[.S Nora [.VP believes [.S [.DP the essay-by-you ] win-a-prize ] ] ]",
+          "targets": [
+            "Aw'[dox(w0,nora,w') -> win_prize(w',Ix.your_essay(w',x))]"
+          ]
+        },
+        {
+          "id": "s10",
+          "sentence": "Nora believes that your essay will win a prize. (10), specific",
+          "tree": "[.S [.DP the essay-by-you ] [.LP 1 [.S Nora [.VP believes [.S t_1 win-a-prize ] ] ] ] ]",
+          "targets": [
+            "Aw'[dox(w0,nora,w') -> win_prize(w',Ix.your_essay(w0,x))]"
+          ]
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §4.1",
+    "tags": [
+      "intensional-semantics"
+    ]
+  }
+}

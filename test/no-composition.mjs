@@ -108,8 +108,8 @@ function work(set, root, shifts, allow) {
     if (!n.children.length) { m = F.leafMeaning(set, n, idx); if (m && m.alts) m = m.alts[0]; } else {
       const ms = kids.map((k) => got[k.id]), b = binds(set, n);
       if (ms.some((x) => !x)) return;
-      if (b && ms.length === 1) m = { term: E.Lam('x' + b, ms[0].term), type: { from: idx[b] || 'e', to: ms[0].type } };
-      else { const r = F.candidateRules(ms).find((x) => x.ok && allow[x.key] !== false); if (!r) { stop = n; return; } m = r.result; }
+      if (b && ms.length === 1) m = { term: E.Lam(F.indexVar(set, b, idx[b] || 'e'), ms[0].term), type: { from: idx[b] || 'e', to: ms[0].type } };
+      else { const r = F.candidateRules(ms).find((x) => x.ok && allow[x.key] !== false) || (allow.efa && [F.candidateEFA(ms)].find((x) => x && x.ok)); if (!r) { stop = n; return; } m = r.result; }
     }
     if (!m) return;
     for (const key of shifts[n.id] || []) { before[n.id] = before[n.id] || m.type; const r = F.applyShift(F.SHIFTERS.find((o) => o.key === key), m.term, m.type, set.constEnv || {}); m = { term: E.normalize(r.term), type: r.type }; }

@@ -170,7 +170,7 @@ for (const f of files) {
         // what the step comes to is the node's meaning, and what it starts from reduces to it
         const m = meaning(r.node), base = m.shifted && m.baseMeaning ? m.baseMeaning : m;
         ok(E.alphaEqualAC(E.normalize(c.step.to), E.normalize(base.term)) || E.equivACη(c.step.to, base.term), here + ': the step comes to the meaning of the node', E.toStr ? E.toStr(c.step.to) : '');
-        const from = r.pa ? E.Lam('x' + r.pa.idx, c.step.from) : c.step.from;   // Predicate Abstraction puts a λ on what it starts from
+        const from = r.pa ? E.Lam(F.indexVar(set, r.pa.idx, F.indexTypes(set, root)[r.pa.idx] || 'e'), c.step.from) : c.step.from;   // Predicate Abstraction puts a λ on what it starts from
         ok(E.alphaEqualAC(E.normalize(from), E.normalize(base.term)) || E.equivACη(E.normalize(from), base.term), here + ': the step starts from what comes to it');
         ok(typeof E.toHTML(c.step.from) === 'string' && E.toHTML(c.step.from).length > 0, here + ': the step prints');
       }

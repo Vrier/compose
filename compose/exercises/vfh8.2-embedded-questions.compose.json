@@ -1,0 +1,184 @@
+{
+  "compose": 1,
+  "id": "vfh8.2-embedded-questions",
+  "title": "Embedded Questions (§8.3)",
+  "subtitle": "An answer operator between a question and the verb that embeds it",
+  "notation": "hk",
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "nora idris petra tomas greta rosa hill_house",
+      "s": "w0"
+    },
+    "variables": {
+      "e": "x y z",
+      "s": "w w' w'' w'''",
+      "st": "p q r",
+      "et": "P Q X Y",
+      "t": "u v",
+      "<st,t>": "K",
+      "<s,st>": "R"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Nora"
+      ],
+      "denotation": "nora"
+    },
+    {
+      "words": [
+        "Petra"
+      ],
+      "denotation": "petra"
+    },
+    {
+      "words": [
+        "?"
+      ],
+      "denotation": "Lp.Lq.(p = q)"
+    },
+    {
+      "words": [
+        "who"
+      ],
+      "denotation": "LX.Ex[human(w0,x) & X(x)]"
+    },
+    {
+      "words": [
+        "that"
+      ],
+      "denotation": "Lu.u"
+    },
+    {
+      "words": [
+        "called"
+      ],
+      "denotation": "Lx.call(w0,x)"
+    },
+    {
+      "words": [
+        "knows"
+      ],
+      "denotation": "Lp : p(w0) . Lx.Aw'[dox(w0,x,w') -> p(w')]"
+    },
+    {
+      "words": [
+        "ANS-K"
+      ],
+      "denotation": "LK.Lw'.Ap[[K(p) & p(w0)] -> p(w')]"
+    },
+    {
+      "words": [
+        "ANS"
+      ],
+      "denotation": "LK.Lw'.Ap[K(p) -> [p(w0) <-> p(w')]]"
+    },
+    {
+      "words": [
+        "wonders"
+      ],
+      "denotation": "LR.Lx.Aw'[des(w0,x,w') -> Aw''[dox(w',x,w'') -> R(w')(w'')]]"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "functionApplication": true,
+      "nonBranchingNodes": true,
+      "intensionalFunctionApplication": true,
+      "predicateAbstraction": true
+    }
+  },
+  "exercises": [
+    {
+      "id": "that",
+      "title": "A. “know” with a that-clause (27)",
+      "instructions": "The entry presupposes that the complement is true at w. The presupposition stands to the left of the colon.",
+      "derivations": [
+        {
+          "id": "s25",
+          "sentence": "Nora knows that Petra called. (25a)",
+          "tree": "[.S Nora [.VP knows [.CP that [.S Petra called ] ] ] ]",
+          "targets": [
+            "∂(call(w0,petra)) & Aw'[dox(w0,nora,w') -> call(w',petra)]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "karttunen",
+      "title": "B. The answer operator after Karttunen (§8.3.2)",
+      "instructions": "ANS-K takes the set of propositions and gives one proposition, the conjunction of those in it that are true at w. It has moved from beside “?” and binds the trace of type ⟨s,t⟩.",
+      "derivations": [
+        {
+          "id": "s28",
+          "sentence": "Nora knows who called. (28)",
+          "tree": "[.S Nora [.VP knows [.CP ANS-K [.LP 1 [.CP who [.LP 2 [.CP [.C ? t_1<s,t> ] [.S t_2 called ] ] ] ] ] ] ] ]",
+          "targets": [
+            "Ap[[Ex[human(w0,x) & (p = Lw''.call(w'',x))] & p(w0)] -> p(w0)] : Aw'[dox(w0,nora,w') -> Ap[[Ex[human(w0,x) & (p = Lw''.call(w'',x))] & p(w0)] -> p(w')]]"
+          ]
+        },
+        {
+          "id": "s31",
+          "sentence": "Nora knows whether Petra called. (31)",
+          "tree": "[.S Nora [.VP knows [.CP ANS-K [.LP 1 [.CP [.C ? t_1<s,t> ] [.S Petra called ] ] ] ] ] ]",
+          "targets": [
+            "Ap[[(p = Lw''.call(w'',petra)) & p(w0)] -> p(w0)] : Aw'[dox(w0,nora,w') -> Ap[[(p = Lw''.call(w'',petra)) & p(w0)] -> p(w')]]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "strong",
+      "title": "C. Strongly exhaustive answers (§8.3.3, Ex. 8.3)",
+      "instructions": "ANS maps w to the worlds that agree with it on every proposition in the set. Compare the second result with the one “ANS-K” gave when Petra did not call.",
+      "derivations": [
+        {
+          "id": "who",
+          "sentence": "Nora knows who called.",
+          "tree": "[.S Nora [.VP knows [.CP ANS [.LP 1 [.CP who [.LP 2 [.CP [.C ? t_1<s,t> ] [.S t_2 called ] ] ] ] ] ] ] ]",
+          "targets": [
+            "Ap[Ex[human(w0,x) & (p = Lw''.call(w'',x))] -> [p(w0) <-> p(w0)]] : Aw'[dox(w0,nora,w') -> Ap[Ex[human(w0,x) & (p = Lw''.call(w'',x))] -> [p(w0) <-> p(w')]]]"
+          ]
+        },
+        {
+          "id": "whether",
+          "sentence": "Nora knows whether Petra called.",
+          "tree": "[.S Nora [.VP knows [.CP ANS [.LP 1 [.CP [.C ? t_1<s,t> ] [.S Petra called ] ] ] ] ] ]",
+          "targets": [
+            "Ap[(p = Lw''.call(w'',petra)) -> [p(w0) <-> p(w0)]] : Aw'[dox(w0,nora,w') -> Ap[(p = Lw''.call(w'',petra)) -> [p(w0) <-> p(w')]]]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rogative",
+      "title": "D. “wonder” (§8.3.5, Ex. 8.4)",
+      "instructions": "The verb takes an argument of type ⟨s,⟨s,t⟩⟩, the intension of a clause headed by ANS. Intensional Function Application gives it that.",
+      "derivations": [
+        {
+          "id": "ex84",
+          "sentence": "Nora wonders whether Petra called.",
+          "tree": "[.S Nora [.VP wonders [.CP ANS [.LP 1 [.CP [.C ? t_1<s,t> ] [.S Petra called ] ] ] ] ] ]",
+          "targets": [
+            "Aw'[des(w0,nora,w') -> Aw''[dox(w',nora,w'') -> [call(w',petra) <-> call(w'',petra)]]]"
+          ]
+        },
+        {
+          "id": "that",
+          "sentence": "*Nora wonders that Petra called.",
+          "tree": "[.S Nora [.VP wonders [.CP that [.S Petra called ] ] ] ]",
+          "targets": [],
+          "composes": false
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §8.3",
+    "tags": [
+      "intensional-semantics"
+    ]
+  }
+}

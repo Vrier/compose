@@ -475,7 +475,13 @@
   }
   const NP_SHIFTS = Sh.filter((s) => s.group === 'NP type-shifting').map((s) => s.key);
   // As it is written into a file: in the worksheet's notation, readable back.
-  const printMeaning = (set, term) => E.toStr(term, 0, set.notation);
+  // S148: a target's label ends at its first colon, so a condition with no binder in
+  // it (call(w,p) : ...) is written with ∂, which readTarget keeps in the formula.
+  function printMeaning(set, term) {
+    const src = E.toStr(term, 0, set.notation);
+    if (set.idiom || !term || term.t !== 'def' || !F.readTarget(set, src).label) return src;
+    return E.toStr(E.Bin('∧', { t: 'partial', e: term.cond }, term.e), 0, set.notation);
+  }
 
   // A name for one scope reading of the tree, in the library's form: "every >
   // some (linear)". The quantified phrases are put in the order their nouns
@@ -711,7 +717,8 @@
     return { node: at, msg: 'Composition stops at ' + name + ': ' + listOf(kids.map((k) => nodeName(k) + ' ' + an(first(k)))) + '.' };
   }
 
-  const isUndeclared = (e, set) => !!(e && e.term && e.term.t === 'sym' && set.typeEnv[e.term.name] === undefined);
+  // a numeral has its type, n, without being declared (S148)
+  const isUndeclared = (e, set) => !!(e && e.term && e.term.t === 'sym' && !/^\d+$/.test(e.term.name) && set.typeEnv[e.term.name] === undefined);
   function undeclaredIn(node, set) {
     for (const w of yieldOf(node)) if (isUndeclared(set.lex[w], set)) return { word: w, name: set.lex[w].term.name };
     return null;

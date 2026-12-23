@@ -1,0 +1,236 @@
+{
+  "compose": 1,
+  "id": "vfh6.2-aspect",
+  "title": "Referential Tense and Aspect (§6.4–6.5)",
+  "subtitle": "Events, perfective and progressive aspect, and a tense that refers to a time",
+  "notation": "hk",
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "greta tomas gate",
+      "s": "w0",
+      "<s,i>": "time",
+      "<s,<i,s>>": "at",
+      "i": "may_day",
+      "<v,i>": "run"
+    },
+    "variables": {
+      "e": "x y z",
+      "s": "w w' w'' w'''",
+      "st": "p q r",
+      "et": "P Q X Y",
+      "i": "t t7",
+      "v": "e",
+      "vt": "V",
+      "<s,st>": "R",
+      "t": "u"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Greta"
+      ],
+      "denotation": "greta"
+    },
+    {
+      "words": [
+        "Tomas"
+      ],
+      "denotation": "tomas"
+    },
+    {
+      "words": [
+        "the-gate"
+      ],
+      "denotation": "gate"
+    },
+    {
+      "words": [
+        "lock"
+      ],
+      "denotation": "Ly.Lx.Le.lock(e,x,y)"
+    },
+    {
+      "words": [
+        "laugh"
+      ],
+      "denotation": "Lx.Le.laugh(e,x)"
+    },
+    {
+      "words": [
+        "go-to-the-pier"
+      ],
+      "denotation": "Lx.Le.go_to_pier(e,x)"
+    },
+    {
+      "words": [
+        "be-tired"
+      ],
+      "denotation": "Lx.Le.tired(e,x)"
+    },
+    {
+      "words": [
+        "NEG"
+      ],
+      "denotation": "Lu.~u"
+    },
+    {
+      "words": [
+        "PRES"
+      ],
+      "denotation": "Lu.u"
+    },
+    {
+      "words": [
+        "PFV"
+      ],
+      "denotation": "LV.Ee[V(e) & [run(e) ⊆ time(w0) & occur(e,w0)]]"
+    },
+    {
+      "words": [
+        "PROG-1"
+      ],
+      "denotation": "LV.Ee[V(e) & [time(w0) ⊆ run(e) & occur(e,w0)]]"
+    },
+    {
+      "words": [
+        "PROG"
+      ],
+      "denotation": "LV.Aw'[inert(w0,w') -> Ee[V(e) & [within(time(w0),run(e)) & occur(e,w')]]]"
+    },
+    {
+      "words": [
+        "PAST7"
+      ],
+      "denotation": "Lp : t7 < time(w0) . p(at(w0,t7))"
+    },
+    {
+      "words": [
+        "PAST7-2"
+      ],
+      "denotation": "Lp : [t7 < time(w0) & p(at(w0,t7))] . Lq.q(at(w0,t7))"
+    },
+    {
+      "words": [
+        "on-May-Day"
+      ],
+      "denotation": "time(w0) ⊆ may_day"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "functionApplication": true,
+      "nonBranchingNodes": true,
+      "intensionalFunctionApplication": true
+    }
+  },
+  "exercises": [
+    {
+      "id": "pfv",
+      "title": "A. The perfective (§6.4.2, §6.5)",
+      "instructions": "A verb phrase is a predicate of events, of type ⟨v,t⟩. PFV binds the event and places its run time inside the time of the index. PAST₇ refers to the time t₇, which it presupposes to be past.",
+      "derivations": [
+        {
+          "id": "s58",
+          "sentence": "Greta locked the gate. (58)",
+          "tree": "[.TP PAST7 [.AspP PFV [.VP Greta [.V lock the-gate ] ] ] ]",
+          "targets": [
+            "∂(t7 < time(w0)) & Ee[lock(e,greta,gate) & [run(e) ⊆ time(at(w0,t7)) & occur(e,at(w0,t7))]]"
+          ]
+        },
+        {
+          "id": "ex66",
+          "sentence": "Greta didn’t lock the gate. (Ex. 6.6)",
+          "tree": "[.TP PAST7 [.NegP NEG [.AspP PFV [.VP Greta [.V lock the-gate ] ] ] ] ]",
+          "targets": [
+            "∂(t7 < time(w0)) & ~Ee[lock(e,greta,gate) & [run(e) ⊆ time(at(w0,t7)) & occur(e,at(w0,t7))]]"
+          ]
+        },
+        {
+          "id": "ex66b",
+          "sentence": "Greta didn’t lock the gate. (Ex. 6.6, negation over the tense)",
+          "tree": "[.NegP NEG [.TP PAST7 [.AspP PFV [.VP Greta [.V lock the-gate ] ] ] ] ]",
+          "targets": [
+            "∂(t7 < time(w0)) & ~Ee[lock(e,greta,gate) & [run(e) ⊆ time(at(w0,t7)) & occur(e,at(w0,t7))]]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prog",
+      "title": "B. The progressive (§6.4.3)",
+      "instructions": "The first entry reverses the inclusion of the perfective. The second quantifies over the inertia worlds of the index, and within(t,t′) holds when t is a non-final subinterval of t′.",
+      "derivations": [
+        {
+          "id": "first",
+          "sentence": "Tomas is going to the pier. (first attempt)",
+          "tree": "[.TP PRES [.AspP PROG-1 [.VP Tomas go-to-the-pier ] ] ]",
+          "targets": [
+            "Ee[go_to_pier(e,tomas) & [time(w0) ⊆ run(e) & occur(e,w0)]]"
+          ]
+        },
+        {
+          "id": "laugh",
+          "sentence": "Greta is laughing.",
+          "tree": "[.TP PRES [.AspP PROG [.VP Greta laugh ] ] ]",
+          "targets": [
+            "Aw'[inert(w0,w') -> Ee[laugh(e,greta) & [within(time(w0),run(e)) & occur(e,w')]]]"
+          ]
+        },
+        {
+          "id": "go",
+          "sentence": "Tomas was going to the pier.",
+          "tree": "[.TP PAST7 [.AspP PROG [.VP Tomas go-to-the-pier ] ] ]",
+          "targets": [
+            "∂(t7 < time(w0)) & Aw'[inert(at(w0,t7),w') -> Ee[go_to_pier(e,tomas) & [within(time(at(w0,t7)),run(e)) & occur(e,w')]]]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stative",
+      "title": "C. Statives in the present (§6.4.4)",
+      "instructions": "Both sentences have the perfective under a vacuous PRES. The difference in acceptability comes from the events: a state of being tired can last a single instant.",
+      "derivations": [
+        {
+          "id": "go",
+          "sentence": "#Tomas goes to the pier.",
+          "tree": "[.TP PRES [.AspP PFV [.VP Tomas go-to-the-pier ] ] ]",
+          "targets": [
+            "Ee[go_to_pier(e,tomas) & [run(e) ⊆ time(w0) & occur(e,w0)]]"
+          ]
+        },
+        {
+          "id": "tired",
+          "sentence": "Tomas is tired.",
+          "tree": "[.TP PRES [.AspP PFV [.VP Tomas be-tired ] ] ]",
+          "targets": [
+            "Ee[tired(e,tomas) & [run(e) ⊆ time(w0) & occur(e,w0)]]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "adverb",
+      "title": "D. A frame adverbial with the referential tense (§6.5)",
+      "instructions": "The adverbial adds to what the tense presupposes about t₇.",
+      "derivations": [
+        {
+          "id": "adv",
+          "sentence": "Greta locked the gate on May Day.",
+          "tree": "[.TP [.T PAST7-2 on-May-Day ] [.AspP PFV [.VP Greta [.V lock the-gate ] ] ] ]",
+          "targets": [
+            "∂(t7 < time(w0) & time(at(w0,t7)) ⊆ may_day) & Ee[lock(e,greta,gate) & [run(e) ⊆ time(at(w0,t7)) & occur(e,at(w0,t7))]]"
+          ]
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §6.4-6.5",
+    "tags": [
+      "intensional-semantics"
+    ]
+  }
+}

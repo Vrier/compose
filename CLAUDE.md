@@ -150,7 +150,7 @@ compares a rating with a three-point answer. Verb keys may end in a sense
 suffix (`worry.oe`).
 
 Routes: `/` = THE app (demo worksheet + on-demand library, S13/S44);
-`/cc` `/hk` `/aps` `/papers` + 25 chapter pages + `/editor` = tiny REDIRECT STUBS
+`/cc` `/hk` `/aps` `/vfh` `/papers` + 32 chapter pages + `/editor` = tiny REDIRECT STUBS
 (S44, `<!--compose-stub-->` marker, noindex) → `/?code=<fixed code>` and
 `/?editor=1` (the in-app editor is open to ANON as the sandbox at that
 address; since S100 the authoring rows show only to a signed-in instructor,
@@ -262,12 +262,18 @@ conventions.
   checkout of github.com/nyusemantics/LambdaCalculatorPublic (its wiki holds
   the files).
 
-## The von Fintel & Heim package
+## The von Fintel & Heim worksheets
 
-`packages/von-fintel-heim/` (S148) is a companion to *Intensional Semantics*, outside the
-library until the owner decides otherwise. Edit `source.mjs`, then `npm run bundle:vfh`; the
-suite fails on a stale bundle. Its README has the terms of the notes: no sentence or
+`compose/exercises/vfh*.compose.json` (S148) are a companion to the lecture notes
+*Intensional Semantics*: family `vfh` in `build/curated-map.mjs`, chapters in
+`compose/exercises.js`. Run `npm run bundle:vfh` after editing one; the suite fails on a
+stale bundle. `compose/docs/VON-FINTEL-HEIM.md` has the terms of the notes: no sentence or
 instruction of theirs goes in without the authors' permission.
+
+A new textbook family is named in `build/curated-map.mjs`, `build/assemble.mjs`,
+`build/server.mjs` (about, files and the bundles it copies), `compose/exercises.js`,
+`compose/exercise-files.js`, four lists in `compose/app.jsx`, the guide, the help page,
+`README.md` and `test/server.mjs`; then run `node scripts/gen-curated-codes.mjs`.
 
 ## Traces with a type
 

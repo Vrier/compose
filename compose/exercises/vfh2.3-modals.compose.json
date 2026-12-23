@@ -1,0 +1,284 @@
+{
+  "compose": 1,
+  "id": "vfh2.3-modals",
+  "title": "Modals (§2.3)",
+  "subtitle": "Quantifiers over worlds, and a silent variable for the flavour",
+  "notation": "hk",
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "nora idris petra tomas greta rosa hill_house",
+      "s": "w0"
+    },
+    "variables": {
+      "e": "x y z",
+      "s": "w w' w'' w'''",
+      "st": "p q r",
+      "et": "P Q X Y",
+      "<s,st>": "R f1 f2 f17",
+      "t": "t"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Nora"
+      ],
+      "denotation": "nora"
+    },
+    {
+      "words": [
+        "Idris"
+      ],
+      "denotation": "idris"
+    },
+    {
+      "words": [
+        "smart"
+      ],
+      "denotation": "Lx.smart(w0,x)"
+    },
+    {
+      "words": [
+        "stay"
+      ],
+      "denotation": "Lx.stay(w0,x)"
+    },
+    {
+      "words": [
+        "wait"
+      ],
+      "denotation": "Lx.wait(w0,x)"
+    },
+    {
+      "words": [
+        "be-quiet"
+      ],
+      "denotation": "Lx.quiet(w0,x)"
+    },
+    {
+      "words": [
+        "be"
+      ],
+      "denotation": "LX.X"
+    },
+    {
+      "words": [
+        "not"
+      ],
+      "denotation": "Lt.~t"
+    },
+    {
+      "words": [
+        "must-0"
+      ],
+      "denotation": "Lp.Aw'.p(w')"
+    },
+    {
+      "words": [
+        "may-0"
+      ],
+      "denotation": "Lp.Ew'.p(w')"
+    },
+    {
+      "words": [
+        "may-ev"
+      ],
+      "denotation": "Lp.Ew'[evid(w0,w') & p(w')]"
+    },
+    {
+      "words": [
+        "must-ev"
+      ],
+      "denotation": "Lp.Aw'[evid(w0,w') -> p(w')]"
+    },
+    {
+      "words": [
+        "have-to-rule"
+      ],
+      "denotation": "Lp.Aw'[rules(w0,w') -> p(w')]"
+    },
+    {
+      "words": [
+        "must"
+      ],
+      "denotation": "LR.Lq.Aw'[R(w0)(w') -> q(w')]"
+    },
+    {
+      "words": [
+        "may"
+      ],
+      "denotation": "LR.Lq.Ew'[R(w0)(w') & q(w')]"
+    },
+    {
+      "words": [
+        "have-to"
+      ],
+      "denotation": "LR.Lq.Aw'[R(w0)(w') -> q(w')]"
+    },
+    {
+      "words": [
+        "might"
+      ],
+      "denotation": "LR.Lq.Ew'[R(w0)(w') & q(w')]"
+    },
+    {
+      "words": [
+        "f1"
+      ],
+      "denotation": "f1"
+    },
+    {
+      "words": [
+        "f2"
+      ],
+      "denotation": "f2"
+    },
+    {
+      "words": [
+        "f17"
+      ],
+      "denotation": "f17"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "functionApplication": true,
+      "nonBranchingNodes": true,
+      "intensionalFunctionApplication": true,
+      "predicateAbstraction": true
+    }
+  },
+  "exercises": [
+    {
+      "id": "syntax",
+      "title": "A. Raised and reconstructed subjects (§2.3.1)",
+      "instructions": "In the first tree the subject has raised over the modal and left a trace. In the second it is in its lower position. For a name the two come to the same thing.",
+      "derivations": [
+        {
+          "id": "raised",
+          "sentence": "Nora may be smart. (raised subject)",
+          "tree": "[.S Nora [.LP 1 [.S may-0 [.S t_1 [.VP be smart ] ] ] ] ]",
+          "targets": [
+            "Ew'.smart(w',nora)"
+          ]
+        },
+        {
+          "id": "low",
+          "sentence": "Nora may be smart. (reconstructed subject)",
+          "tree": "[.S may-0 [.S Nora [.VP be smart ] ] ]",
+          "targets": [
+            "Ew'.smart(w',nora)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "duals",
+      "title": "B. “must” and “may” with negation (§2.3.2)",
+      "instructions": "The entries quantify over all worlds. “must” with a clause is equivalent to “not may not” with it: derive both and compare them by the duality of ∀ and ∃.",
+      "derivations": [
+        {
+          "id": "must",
+          "sentence": "Nora must stay.",
+          "tree": "[.S must-0 [.S Nora stay ] ]",
+          "targets": [
+            "Aw'.stay(w',nora)"
+          ]
+        },
+        {
+          "id": "notmaynot",
+          "sentence": "It is not the case that Nora may not stay.",
+          "tree": "[.S not [.S may-0 [.S not [.S Nora stay ] ] ] ]",
+          "targets": [
+            "~Ew'.~stay(w',nora)"
+          ]
+        },
+        {
+          "id": "may",
+          "sentence": "Nora may stay.",
+          "tree": "[.S may-0 [.S Nora stay ] ]",
+          "targets": [
+            "Ew'.stay(w',nora)"
+          ]
+        },
+        {
+          "id": "notmustnot",
+          "sentence": "It is not the case that Nora must not stay.",
+          "tree": "[.S not [.S must-0 [.S not [.S Nora stay ] ] ] ]",
+          "targets": [
+            "~Aw'.~stay(w',nora)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contingent",
+      "title": "C. Evidence and rules (§2.3.3)",
+      "instructions": "Each entry now mentions w: the worlds compatible with the evidence in w, or with the rules in w.",
+      "derivations": [
+        {
+          "id": "evidence",
+          "sentence": "Idris may stay. (given the evidence)",
+          "tree": "[.S may-ev [.S Idris stay ] ]",
+          "targets": [
+            "Ew'[evid(w0,w') & stay(w',idris)]"
+          ]
+        },
+        {
+          "id": "must-evidence",
+          "sentence": "Idris must stay. (given the evidence)",
+          "tree": "[.S must-ev [.S Idris stay ] ]",
+          "targets": [
+            "Aw'[evid(w0,w') -> stay(w',idris)]"
+          ]
+        },
+        {
+          "id": "rules",
+          "sentence": "Idris has to be quiet. (given the rules)",
+          "tree": "[.S have-to-rule [.S Idris be-quiet ] ]",
+          "targets": [
+            "Aw'[rules(w0,w') -> quiet(w',idris)]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flavour",
+      "title": "D. The flavour as an argument (§2.3.5)",
+      "instructions": "The modal takes a silent variable of type ⟨s,⟨s,t⟩⟩ and then the proposition. The context assigns the variable its value, such as the rules in force in each world.",
+      "derivations": [
+        {
+          "id": "ex27",
+          "sentence": "Idris must be quiet. (Ex. 2.7)",
+          "tree": "[.S [.M must f17 ] [.S Idris be-quiet ] ]",
+          "targets": [
+            "Aw'[f17(w0)(w') -> quiet(w',idris)]"
+          ]
+        },
+        {
+          "id": "may",
+          "sentence": "Idris may be quiet.",
+          "tree": "[.S [.M may f17 ] [.S Idris be-quiet ] ]",
+          "targets": [
+            "Ew'[f17(w0)(w') & quiet(w',idris)]"
+          ]
+        },
+        {
+          "id": "ex213",
+          "sentence": "Nora might have to wait. (Ex. 2.13)",
+          "tree": "[.S [.M might f1 ] [.S [.M have-to f2 ] [.S Nora wait ] ] ]",
+          "targets": [
+            "Ew'[f1(w0)(w') & Aw''[f2(w')(w'') -> wait(w'',nora)]]"
+          ]
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §2.3",
+    "tags": [
+      "intensional-semantics"
+    ]
+  }
+}

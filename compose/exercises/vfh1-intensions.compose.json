@@ -1,0 +1,220 @@
+{
+  "compose": 1,
+  "id": "vfh1-intensions",
+  "title": "Worlds, Intensions and a First Operator (§1.2–1.3)",
+  "subtitle": "Extensions at a world, and an operator that takes an intension",
+  "notation": "hk",
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "nora idris petra tomas greta rosa hill_house",
+      "s": "w0"
+    },
+    "variables": {
+      "e": "x y z",
+      "s": "w w' w'' w'''",
+      "st": "p q r",
+      "et": "P Q X Y",
+      "t": "u v"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Nora"
+      ],
+      "denotation": "nora"
+    },
+    {
+      "words": [
+        "Idris"
+      ],
+      "denotation": "idris"
+    },
+    {
+      "words": [
+        "Hill-House"
+      ],
+      "denotation": "hill_house"
+    },
+    {
+      "words": [
+        "a"
+      ],
+      "denotation": "LX.LY.Ex[X(x) & Y(x)]"
+    },
+    {
+      "words": [
+        "every"
+      ],
+      "denotation": "LX.LY.Ax[X(x) -> Y(x)]"
+    },
+    {
+      "words": [
+        "the"
+      ],
+      "denotation": "LX.Ix.X(x)"
+    },
+    {
+      "words": [
+        "is"
+      ],
+      "denotation": "LX.X"
+    },
+    {
+      "words": [
+        "patient"
+      ],
+      "denotation": "Lx.patient(w0,x)"
+    },
+    {
+      "words": [
+        "quick"
+      ],
+      "denotation": "Lx.quick(w0,x)"
+    },
+    {
+      "words": [
+        "gardener"
+      ],
+      "denotation": "Lx.gardener(w0,x)"
+    },
+    {
+      "words": [
+        "lives-at"
+      ],
+      "denotation": "Ly.Lx.live_at(w0,x,y)"
+    },
+    {
+      "words": [
+        "and"
+      ],
+      "denotation": "Lu.Lv.[v & u]"
+    },
+    {
+      "words": [
+        "and-int"
+      ],
+      "denotation": "Lp.Lq.[q(w0) & p(w0)]"
+    },
+    {
+      "words": [
+        "in-the-novel-1"
+      ],
+      "denotation": "Lp.p(Iw'.told(w'))"
+    },
+    {
+      "words": [
+        "in-the-novel-2"
+      ],
+      "denotation": "Lp.p(Iw'.told(w0,w'))"
+    },
+    {
+      "words": [
+        "in-the-novel"
+      ],
+      "denotation": "Lp.Aw'[told(w0,w') -> p(w')]"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "functionApplication": true,
+      "nonBranchingNodes": true,
+      "intensionalFunctionApplication": true,
+      "predicateModification": true
+    }
+  },
+  "exercises": [
+    {
+      "id": "extensions",
+      "title": "A. Extensions at a world (§1.2.1)",
+      "instructions": "Every predicate is evaluated at the world w. Determiners, names and “and” have entries in which w does not occur. Compose by Function Application and Predicate Modification.",
+      "derivations": [
+        {
+          "id": "ex13",
+          "sentence": "A patient gardener lives at Hill House. (Ex. 1.3)",
+          "tree": "[.S [.DP a [.NP patient gardener ] ] [.VP lives-at Hill-House ] ]",
+          "targets": [
+            "Ex[patient(w0,x) & gardener(w0,x) & live_at(w0,x,hill_house)]"
+          ]
+        },
+        {
+          "id": "the",
+          "sentence": "The gardener is patient.",
+          "tree": "[.S [.DP the gardener ] [.VP is patient ] ]",
+          "targets": [
+            "patient(w0,Ix.gardener(w0,x))"
+          ]
+        },
+        {
+          "id": "every",
+          "sentence": "Every gardener is quick.",
+          "tree": "[.S [.DP every gardener ] [.VP is quick ] ]",
+          "targets": [
+            "Ax[gardener(w0,x) -> quick(w0,x)]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "operator",
+      "title": "B. Intensional Function Application (§1.2.2, §1.3.2–1.3.3)",
+      "instructions": "The operator takes a proposition, of type ⟨s,t⟩, and its sister is of type t. Intensional Function Application gives it the sister’s intension. The three entries are the three stages of the analysis: one world described by the novel, the world it describes as it is written in w, and all the worlds compatible with it in w.",
+      "derivations": [
+        {
+          "id": "ex15",
+          "sentence": "In the world of the novel, a patient gardener lives at Hill House. (Ex. 1.5: one world)",
+          "tree": "[.S in-the-novel-1 [.S [.DP a [.NP patient gardener ] ] [.VP lives-at Hill-House ] ] ]",
+          "targets": [
+            "Ex[patient(Iw'.told(w'),x) & gardener(Iw'.told(w'),x) & live_at(Iw'.told(w'),x,hill_house)]"
+          ]
+        },
+        {
+          "id": "contingent",
+          "sentence": "In the world of the novel, Nora is quick. (§1.3.2: tied to w)",
+          "tree": "[.S in-the-novel-2 [.S Nora [.VP is quick ] ] ]",
+          "targets": [
+            "quick(Iw'.told(w0,w'),nora)"
+          ]
+        },
+        {
+          "id": "compatible",
+          "sentence": "In the world of the novel, a patient gardener lives at Hill House. (§1.3.3: all compatible worlds)",
+          "tree": "[.S in-the-novel [.S [.DP a [.NP patient gardener ] ] [.VP lives-at Hill-House ] ] ]",
+          "targets": [
+            "Aw'[told(w0,w') -> Ex[patient(w',x) & gardener(w',x) & live_at(w',x,hill_house)]]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "and",
+      "title": "C. Two entries for “and” (§1.3.1)",
+      "instructions": "The first tree has the extensional “and”, of type ⟨t,⟨t,t⟩⟩, and the second one that takes the intensions of both conjuncts. Compare the results.",
+      "derivations": [
+        {
+          "id": "ext",
+          "sentence": "In the world of the novel, Nora is quick and Idris is patient. (Ex. 1.8, extensional)",
+          "tree": "[.S in-the-novel [.S [.S Nora [.VP is quick ] ] [.ConjP and [.S Idris [.VP is patient ] ] ] ] ]",
+          "targets": [
+            "Aw'[told(w0,w') -> [quick(w',nora) & patient(w',idris)]]"
+          ]
+        },
+        {
+          "id": "int",
+          "sentence": "In the world of the novel, Nora is quick and Idris is patient. (Ex. 1.8, intensional)",
+          "tree": "[.S in-the-novel [.S [.S Nora [.VP is quick ] ] [.ConjP and-int [.S Idris [.VP is patient ] ] ] ] ]",
+          "targets": [
+            "Aw'[told(w0,w') -> [quick(w',nora) & patient(w',idris)]]"
+          ]
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §1.2-1.3",
+    "tags": [
+      "intensional-semantics"
+    ]
+  }
+}

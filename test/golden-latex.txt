@@ -1792,3 +1792,600 @@ partee-triangle | i-d2 | \exists x.(\forall y.\mathit{king}(y) \leftrightarrow y
 partee-triangle | i-d1 | UNSOLVED
 partee-triangle | i-d1 | UNSOLVED
 partee-triangle | i-d2 | UNSOLVED
+vfh1-intensions | i-ex13 | \exists x.\mathit{patient}(w_{0}, x) \land \mathit{gardener}(w_{0}, x) \land \mathit{live\_at}(w_{0}, x, \mathit{hill\_house})
+vfh1-intensions | i-ex13 | F | % ============================================================
+vfh1-intensions | i-ex13 | F | % COMPOSE derivation export — compose.tstephen.com
+vfh1-intensions | i-ex13 | F | % Requires in your document preamble:
+vfh1-intensions | i-ex13 | F | %   \usepackage{forest}
+vfh1-intensions | i-ex13 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+vfh1-intensions | i-ex13 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+vfh1-intensions | i-ex13 | F | % ============================================================
+vfh1-intensions | i-ex13 | F | % "A patient gardener lives at Hill House. (Ex. 1.3)"
+vfh1-intensions | i-ex13 | F | \begin{forest}
+vfh1-intensions | i-ex13 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+vfh1-intensions | i-ex13 | F |   [{\cnode{S} \\ {$\exists x.\mathit{patient}(w_{0}, x) \land \mathit{gardener}(w_{0}, x) \land \mathit{live\_at}(w_{0}, x, \mathit{hill\_house})$} \\ {\footnotesize $t$} \\ \crule{FA}}
+vfh1-intensions | i-ex13 | F |     [{\cnode{DP} \\ {$\lambda Y.\exists x.\mathit{patient}(w_{0}, x) \land \mathit{gardener}(w_{0}, x) \land Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,t\rangle$} \\ \crule{FA}}
+vfh1-intensions | i-ex13 | F |       [{\textit{a} \\ {$\lambda X \lambda Y.\exists x.X(x) \land Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle$}}]
+vfh1-intensions | i-ex13 | F |       [{\cnode{NP} \\ {$\lambda x.\mathit{patient}(w_{0}, x) \land \mathit{gardener}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{PM}}
+vfh1-intensions | i-ex13 | F |         [{\textit{patient} \\ {$\lambda x.\mathit{patient}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+vfh1-intensions | i-ex13 | F |         [{\textit{gardener} \\ {$\lambda x.\mathit{gardener}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+vfh1-intensions | i-ex13 | F |       ]
+vfh1-intensions | i-ex13 | F |     ]
+vfh1-intensions | i-ex13 | F |     [{\cnode{VP} \\ {$\lambda x.\mathit{live\_at}(w_{0}, x, \mathit{hill\_house})$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{FA}}
+vfh1-intensions | i-ex13 | F |       [{\textit{lives-at} \\ {$\lambda y \lambda x.\mathit{live\_at}(w_{0}, x, y)$} \\ {\footnotesize $\langle e,\langle e,t\rangle\rangle$}}]
+vfh1-intensions | i-ex13 | F |       [{\textit{Hill-House} \\ {$\mathit{hill\_house}$} \\ {\footnotesize $e$}}]
+vfh1-intensions | i-ex13 | F |     ]
+vfh1-intensions | i-ex13 | F |   ]
+vfh1-intensions | i-ex13 | F | \end{forest}
+vfh1-intensions | i-ex13 | F | 
+vfh1-intensions | i-the | \mathit{patient}(w_{0}, \iota x.\mathit{gardener}(w_{0}, x))
+vfh1-intensions | i-every | \forall x.\mathit{gardener}(w_{0}, x) \rightarrow \mathit{quick}(w_{0}, x)
+vfh1-intensions | i-ex15 | \exists x.\mathit{patient}(\iota w'.\mathit{told}(w'), x) \land \mathit{gardener}(\iota w'.\mathit{told}(w'), x) \land \mathit{live\_at}(\iota w'.\mathit{told}(w'), x, \mathit{hill\_house})
+vfh1-intensions | i-contingent | \mathit{quick}(\iota w'.\mathit{told}(w_{0}, w'), \mathit{nora})
+vfh1-intensions | i-compatible | \forall w'.\mathit{told}(w_{0}, w') \rightarrow (\exists x.\mathit{patient}(w', x) \land \mathit{gardener}(w', x) \land \mathit{live\_at}(w', x, \mathit{hill\_house}))
+vfh1-intensions | i-ext | \forall w'.\mathit{told}(w_{0}, w') \rightarrow \mathit{quick}(w', \mathit{nora}) \land \mathit{patient}(w', \mathit{idris})
+vfh1-intensions | i-int | \forall w'.\mathit{told}(w_{0}, w') \rightarrow \mathit{quick}(w', \mathit{nora}) \land \mathit{patient}(w', \mathit{idris})
+vfh2.1-attitudes | i-spy | \forall w'.\mathit{dox}(w_{0}, \mathit{nora}, w') \rightarrow \mathit{courier}(w', \mathit{rosa})
+vfh2.1-attitudes | i-spy | F | % ============================================================
+vfh2.1-attitudes | i-spy | F | % COMPOSE derivation export — compose.tstephen.com
+vfh2.1-attitudes | i-spy | F | % Requires in your document preamble:
+vfh2.1-attitudes | i-spy | F | %   \usepackage{forest}
+vfh2.1-attitudes | i-spy | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+vfh2.1-attitudes | i-spy | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+vfh2.1-attitudes | i-spy | F | % ============================================================
+vfh2.1-attitudes | i-spy | F | % "Nora believes that Rosa is a courier. (5)"
+vfh2.1-attitudes | i-spy | F | \begin{forest}
+vfh2.1-attitudes | i-spy | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+vfh2.1-attitudes | i-spy | F |   [{\cnode{S} \\ {$\forall w'.\mathit{dox}(w_{0}, \mathit{nora}, w') \rightarrow \mathit{courier}(w', \mathit{rosa})$} \\ {\footnotesize $t$} \\ \crule{FA}}
+vfh2.1-attitudes | i-spy | F |     [{\textit{Nora} \\ {$\mathit{nora}$} \\ {\footnotesize $e$}}]
+vfh2.1-attitudes | i-spy | F |     [{\cnode{VP} \\ {$\lambda x.\forall w'.\mathit{dox}(w_{0}, x, w') \rightarrow \mathit{courier}(w', \mathit{rosa})$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{IFA}}
+vfh2.1-attitudes | i-spy | F |       [{\textit{believes} \\ {$\lambda p \lambda x.\forall w'.\mathit{dox}(w_{0}, x, w') \rightarrow p(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,\langle e,t\rangle\rangle$}}]
+vfh2.1-attitudes | i-spy | F |       [{\cnode{CP} \\ {$\mathit{courier}(w_{0}, \mathit{rosa})$} \\ {\footnotesize $t$} \\ \crule{FA}}
+vfh2.1-attitudes | i-spy | F |         [{\textit{that} \\ {$\lambda t.t$} \\ {\footnotesize $\langle t,t\rangle$}}]
+vfh2.1-attitudes | i-spy | F |         [{\cnode{S} \\ {$\mathit{courier}(w_{0}, \mathit{rosa})$} \\ {\footnotesize $t$} \\ \crule{FA}}
+vfh2.1-attitudes | i-spy | F |           [{\textit{Rosa} \\ {$\mathit{rosa}$} \\ {\footnotesize $e$}}]
+vfh2.1-attitudes | i-spy | F |           [{\cnode{VP} \\ {$\lambda x.\mathit{courier}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{FA}}
+vfh2.1-attitudes | i-spy | F |             [{\textit{is} \\ {$\lambda X.X$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle e,t\rangle\rangle$}}]
+vfh2.1-attitudes | i-spy | F |             [{\cnode{DP} \\ {$\lambda x.\mathit{courier}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{FA}}
+vfh2.1-attitudes | i-spy | F |               [{\textit{a} \\ {$\lambda X.X$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle e,t\rangle\rangle$}}]
+vfh2.1-attitudes | i-spy | F |               [{\textit{courier} \\ {$\lambda x.\mathit{courier}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+vfh2.1-attitudes | i-spy | F |             ]
+vfh2.1-attitudes | i-spy | F |           ]
+vfh2.1-attitudes | i-spy | F |         ]
+vfh2.1-attitudes | i-spy | F |       ]
+vfh2.1-attitudes | i-spy | F |     ]
+vfh2.1-attitudes | i-spy | F |   ]
+vfh2.1-attitudes | i-spy | F | \end{forest}
+vfh2.1-attitudes | i-spy | F | 
+vfh2.1-attitudes | i-identity | (\lambda w_{0}.\mathit{courier}(w_{0}, \mathit{rosa})) = (\lambda w'.\mathit{dox}(w_{0}, \mathit{nora}, w'))
+vfh2.1-attitudes | i-overlap | \exists w'.\mathit{dox}(w_{0}, \mathit{nora}, w') \land \mathit{courier}(w', \mathit{rosa})
+vfh2.1-attitudes | i-adj | \exists y.\forall w'.\mathit{allege}(w_{0}, y, w') \rightarrow \mathit{forger}(w', \mathit{rosa})
+vfh2.1-attitudes | i-verb | \forall w'.\mathit{allege}(w_{0}, \mathit{petra}, w') \rightarrow \mathit{forger}(w', \mathit{rosa})
+vfh2.1-attitudes | i-ex24 | \forall w'.\mathit{dox}(w_{0}, \mathit{nora}, w') \rightarrow (\forall \mathit{w''}.\mathit{dox}(w', \mathit{idris}, \mathit{w''}) \rightarrow \mathit{from\_cork}(\mathit{w''}, \mathit{petra}))
+vfh2.2-conditionals | i-strict | \forall w'.\mathit{flood}(w') \land \mathit{like}(w_{0}, w') \rightarrow \mathit{close}(w')
+vfh2.2-conditionals | i-strict | F | % ============================================================
+vfh2.2-conditionals | i-strict | F | % COMPOSE derivation export — compose.tstephen.com
+vfh2.2-conditionals | i-strict | F | % Requires in your document preamble:
+vfh2.2-conditionals | i-strict | F | %   \usepackage{forest}
+vfh2.2-conditionals | i-strict | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+vfh2.2-conditionals | i-strict | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+vfh2.2-conditionals | i-strict | F | % ============================================================
+vfh2.2-conditionals | i-strict | F | % "If the river floods, the bridge closes."
+vfh2.2-conditionals | i-strict | F | \begin{forest}
+vfh2.2-conditionals | i-strict | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+vfh2.2-conditionals | i-strict | F |   [{\cnode{S} \\ {$\forall w'.\mathit{flood}(w') \land \mathit{like}(w_{0}, w') \rightarrow \mathit{close}(w')$} \\ {\footnotesize $t$} \\ \crule{IFA}}
+vfh2.2-conditionals | i-strict | F |     [{\cnode{CP} \\ {$\lambda q.\forall w'.\mathit{flood}(w') \land \mathit{like}(w_{0}, w') \rightarrow q(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,t\rangle$} \\ \crule{IFA}}
+vfh2.2-conditionals | i-strict | F |       [{\textit{if-1} \\ {$\lambda p \lambda q.\forall w'.p(w') \land \mathit{like}(w_{0}, w') \rightarrow q(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,\langle \langle s,t\rangle,t\rangle\rangle$}}]
+vfh2.2-conditionals | i-strict | F |       [{\textit{the-river-floods} \\ {$\mathit{flood}(w_{0})$} \\ {\footnotesize $t$}}]
+vfh2.2-conditionals | i-strict | F |     ]
+vfh2.2-conditionals | i-strict | F |     [{\textit{the-bridge-closes} \\ {$\mathit{close}(w_{0})$} \\ {\footnotesize $t$}}]
+vfh2.2-conditionals | i-strict | F |   ]
+vfh2.2-conditionals | i-strict | F | \end{forest}
+vfh2.2-conditionals | i-strict | F | 
+vfh2.2-conditionals | i-f | \forall w'.f_{3}(w_{0}, w') \land \mathit{flood}(w') \rightarrow \mathit{close}(w')
+vfh2.2-conditionals | i-ex25 | \forall w'.\mathit{dox}(w_{0}, \mathit{nora}, w') \rightarrow (\forall \mathit{w''}.f_{3}(w', \mathit{w''}) \land \mathit{flood}(\mathit{w''}) \rightarrow \mathit{close}(\mathit{w''}))
+vfh2.2-conditionals | i-simple | \forall w'.c_{4}(w') \land \mathit{flood}(w') \rightarrow \mathit{close}(w')
+vfh2.2-conditionals | i-embedded | \forall w'.\mathit{dox}(w_{0}, \mathit{nora}, w') \rightarrow (\forall \mathit{w''}.c_{4}(\mathit{w''}) \land \mathit{flood}(\mathit{w''}) \rightarrow \mathit{close}(\mathit{w''}))
+vfh2.3-modals | i-raised | \exists w'.\mathit{smart}(w', \mathit{nora})
+vfh2.3-modals | i-raised | F | % ============================================================
+vfh2.3-modals | i-raised | F | % COMPOSE derivation export — compose.tstephen.com
+vfh2.3-modals | i-raised | F | % Requires in your document preamble:
+vfh2.3-modals | i-raised | F | %   \usepackage{forest}
+vfh2.3-modals | i-raised | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+vfh2.3-modals | i-raised | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+vfh2.3-modals | i-raised | F | % ============================================================
+vfh2.3-modals | i-raised | F | % "Nora may be smart. (raised subject)"
+vfh2.3-modals | i-raised | F | \begin{forest}
+vfh2.3-modals | i-raised | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+vfh2.3-modals | i-raised | F |   [{\cnode{S} \\ {$\exists w'.\mathit{smart}(w', \mathit{nora})$} \\ {\footnotesize $t$} \\ \crule{FA}}
+vfh2.3-modals | i-raised | F |     [{\textit{Nora} \\ {$\mathit{nora}$} \\ {\footnotesize $e$}}]
+vfh2.3-modals | i-raised | F |     [{\cnode{LP} \\ {$\lambda x_{1}.\exists w'.\mathit{smart}(w', x_{1})$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{PA}}
+vfh2.3-modals | i-raised | F |       [{\textit{1}}]
+vfh2.3-modals | i-raised | F |       [{\cnode{S} \\ {$\exists w'.\mathit{smart}(w', x_{1})$} \\ {\footnotesize $t$} \\ \crule{IFA}}
+vfh2.3-modals | i-raised | F |         [{\textit{may-0} \\ {$\lambda p.\exists w'.p(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,t\rangle$}}]
+vfh2.3-modals | i-raised | F |         [{\cnode{S} \\ {$\mathit{smart}(w_{0}, x_{1})$} \\ {\footnotesize $t$} \\ \crule{FA}}
+vfh2.3-modals | i-raised | F |           [{\textit{t\_1} \\ {$x_{1}$} \\ {\footnotesize $e$}}]
+vfh2.3-modals | i-raised | F |           [{\cnode{VP} \\ {$\lambda x.\mathit{smart}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{FA}}
+vfh2.3-modals | i-raised | F |             [{\textit{be} \\ {$\lambda X.X$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle e,t\rangle\rangle$}}]
+vfh2.3-modals | i-raised | F |             [{\textit{smart} \\ {$\lambda x.\mathit{smart}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+vfh2.3-modals | i-raised | F |           ]
+vfh2.3-modals | i-raised | F |         ]
+vfh2.3-modals | i-raised | F |       ]
+vfh2.3-modals | i-raised | F |     ]
+vfh2.3-modals | i-raised | F |   ]
+vfh2.3-modals | i-raised | F | \end{forest}
+vfh2.3-modals | i-raised | F | 
+vfh2.3-modals | i-low | \exists w'.\mathit{smart}(w', \mathit{nora})
+vfh2.3-modals | i-must | \forall w'.\mathit{stay}(w', \mathit{nora})
+vfh2.3-modals | i-notmaynot | \lnot (\exists w'.\lnot \mathit{stay}(w', \mathit{nora}))
+vfh2.3-modals | i-may | \exists w'.\mathit{stay}(w', \mathit{nora})
+vfh2.3-modals | i-notmustnot | \lnot (\forall w'.\lnot \mathit{stay}(w', \mathit{nora}))
+vfh2.3-modals | i-evidence | \exists w'.\mathit{evid}(w_{0}, w') \land \mathit{stay}(w', \mathit{idris})
+vfh2.3-modals | i-must-evidence | \forall w'.\mathit{evid}(w_{0}, w') \rightarrow \mathit{stay}(w', \mathit{idris})
+vfh2.3-modals | i-rules | \forall w'.\mathit{rules}(w_{0}, w') \rightarrow \mathit{quiet}(w', \mathit{idris})
+vfh2.3-modals | i-ex27 | \forall w'.f_{17}(w_{0}, w') \rightarrow \mathit{quiet}(w', \mathit{idris})
+vfh2.3-modals | i-may | \exists w'.f_{17}(w_{0}, w') \land \mathit{quiet}(w', \mathit{idris})
+vfh2.3-modals | i-ex213 | \exists w'.f_{1}(w_{0}, w') \land (\forall \mathit{w''}.f_{2}(w', \mathit{w''}) \rightarrow \mathit{wait}(\mathit{w''}, \mathit{nora}))
+vfh2.4-backgrounds | i-kratzer | \forall w'.(\forall q.m_{1}(w_{0}, q) \rightarrow q(w')) \rightarrow \mathit{win}(w', \mathit{idris})
+vfh2.4-backgrounds | i-kratzer | F | % ============================================================
+vfh2.4-backgrounds | i-kratzer | F | % COMPOSE derivation export — compose.tstephen.com
+vfh2.4-backgrounds | i-kratzer | F | % Requires in your document preamble:
+vfh2.4-backgrounds | i-kratzer | F | %   \usepackage{forest}
+vfh2.4-backgrounds | i-kratzer | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+vfh2.4-backgrounds | i-kratzer | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+vfh2.4-backgrounds | i-kratzer | F | % ============================================================
+vfh2.4-backgrounds | i-kratzer | F | % "Idris must win. (in view of what is known)"
+vfh2.4-backgrounds | i-kratzer | F | \begin{forest}
+vfh2.4-backgrounds | i-kratzer | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+vfh2.4-backgrounds | i-kratzer | F |   [{\cnode{S} \\ {$\forall w'.(\forall q.m_{1}(w_{0}, q) \rightarrow q(w')) \rightarrow \mathit{win}(w', \mathit{idris})$} \\ {\footnotesize $t$} \\ \crule{IFA}}
+vfh2.4-backgrounds | i-kratzer | F |     [{\cnode{M} \\ {$\lambda p.\forall w'.(\forall q.m_{1}(w_{0}, q) \rightarrow q(w')) \rightarrow p(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,t\rangle$} \\ \crule{FA}}
+vfh2.4-backgrounds | i-kratzer | F |       [{\textit{must-K} \\ {$\lambda M \lambda p.\forall w'.(\forall q.M(w_{0}, q) \rightarrow q(w')) \rightarrow p(w')$} \\ {\footnotesize $\langle \langle s,\langle \langle s,t\rangle,t\rangle\rangle,\langle \langle s,t\rangle,t\rangle\rangle$}}]
+vfh2.4-backgrounds | i-kratzer | F |       [{\textit{m1} \\ {$m_{1}$} \\ {\footnotesize $\langle s,\langle \langle s,t\rangle,t\rangle\rangle$}}]
+vfh2.4-backgrounds | i-kratzer | F |     ]
+vfh2.4-backgrounds | i-kratzer | F |     [{\cnode{S} \\ {$\mathit{win}(w_{0}, \mathit{idris})$} \\ {\footnotesize $t$} \\ \crule{FA}}
+vfh2.4-backgrounds | i-kratzer | F |       [{\textit{Idris} \\ {$\mathit{idris}$} \\ {\footnotesize $e$}}]
+vfh2.4-backgrounds | i-kratzer | F |       [{\textit{win} \\ {$\lambda x.\mathit{win}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+vfh2.4-backgrounds | i-kratzer | F |     ]
+vfh2.4-backgrounds | i-kratzer | F |   ]
+vfh2.4-backgrounds | i-kratzer | F | \end{forest}
+vfh2.4-backgrounds | i-kratzer | F | 
+vfh2.4-backgrounds | i-acc | \forall w'.(\forall p.m_{1}(w_{0}, p) \rightarrow p(w')) \rightarrow \mathit{win}(w', \mathit{idris})
+vfh3.1-if-and-modals | i-pay | \forall w'.f_{1}(w_{0}, w') \land (\forall \mathit{w''}.f_{2}(w', \mathit{w''}) \rightarrow \mathit{pay}(\mathit{w''}, \mathit{idris})) \rightarrow \mathit{broke}(w', \mathit{idris})
+vfh3.1-if-and-modals | i-pay | F | % ============================================================
+vfh3.1-if-and-modals | i-pay | F | % COMPOSE derivation export — compose.tstephen.com
+vfh3.1-if-and-modals | i-pay | F | % Requires in your document preamble:
+vfh3.1-if-and-modals | i-pay | F | %   \usepackage{forest}
+vfh3.1-if-and-modals | i-pay | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+vfh3.1-if-and-modals | i-pay | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+vfh3.1-if-and-modals | i-pay | F | % ============================================================
+vfh3.1-if-and-modals | i-pay | F | % "If Idris has to pay the toll, he is broke. (2)"
+vfh3.1-if-and-modals | i-pay | F | \begin{forest}
+vfh3.1-if-and-modals | i-pay | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+vfh3.1-if-and-modals | i-pay | F |   [{\cnode{S} \\ {$\forall w'.f_{1}(w_{0}, w') \land (\forall \mathit{w''}.f_{2}(w', \mathit{w''}) \rightarrow \mathit{pay}(\mathit{w''}, \mathit{idris})) \rightarrow \mathit{broke}(w', \mathit{idris})$} \\ {\footnotesize $t$} \\ \crule{IFA}}
+vfh3.1-if-and-modals | i-pay | F |     [{\cnode{CP} \\ {$\lambda q.\forall w'.f_{1}(w_{0}, w') \land (\forall \mathit{w''}.f_{2}(w', \mathit{w''}) \rightarrow \mathit{pay}(\mathit{w''}, \mathit{idris})) \rightarrow q(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,t\rangle$} \\ \crule{IFA}}
+vfh3.1-if-and-modals | i-pay | F |       [{\cnode{C} \\ {$\lambda p \lambda q.\forall w'.f_{1}(w_{0}, w') \land p(w') \rightarrow q(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,\langle \langle s,t\rangle,t\rangle\rangle$} \\ \crule{FA}}
+vfh3.1-if-and-modals | i-pay | F |         [{\textit{if} \\ {$\lambda R \lambda p \lambda q.\forall w'.R(w_{0}, w') \land p(w') \rightarrow q(w')$} \\ {\footnotesize $\langle \langle s,\langle s,t\rangle\rangle,\langle \langle s,t\rangle,\langle \langle s,t\rangle,t\rangle\rangle\rangle$}}]
+vfh3.1-if-and-modals | i-pay | F |         [{\textit{f1} \\ {$f_{1}$} \\ {\footnotesize $\langle s,\langle s,t\rangle\rangle$}}]
+vfh3.1-if-and-modals | i-pay | F |       ]
+vfh3.1-if-and-modals | i-pay | F |       [{\cnode{S} \\ {$\forall w'.f_{2}(w_{0}, w') \rightarrow \mathit{pay}(w', \mathit{idris})$} \\ {\footnotesize $t$} \\ \crule{IFA}}
+vfh3.1-if-and-modals | i-pay | F |         [{\cnode{M} \\ {$\lambda q.\forall w'.f_{2}(w_{0}, w') \rightarrow q(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,t\rangle$} \\ \crule{FA}}
+vfh3.1-if-and-modals | i-pay | F |           [{\textit{have-to} \\ {$\lambda R \lambda q.\forall w'.R(w_{0}, w') \rightarrow q(w')$} \\ {\footnotesize $\langle \langle s,\langle s,t\rangle\rangle,\langle \langle s,t\rangle,t\rangle\rangle$}}]
+vfh3.1-if-and-modals | i-pay | F |           [{\textit{f2} \\ {$f_{2}$} \\ {\footnotesize $\langle s,\langle s,t\rangle\rangle$}}]
+vfh3.1-if-and-modals | i-pay | F |         ]
+vfh3.1-if-and-modals | i-pay | F |         [{\cnode{S} \\ {$\mathit{pay}(w_{0}, \mathit{idris})$} \\ {\footnotesize $t$} \\ \crule{FA}}
+vfh3.1-if-and-modals | i-pay | F |           [{\textit{Idris} \\ {$\mathit{idris}$} \\ {\footnotesize $e$}}]
+vfh3.1-if-and-modals | i-pay | F |           [{\textit{pay-the-toll} \\ {$\lambda x.\mathit{pay}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+vfh3.1-if-and-modals | i-pay | F |         ]
+vfh3.1-if-and-modals | i-pay | F |       ]
+vfh3.1-if-and-modals | i-pay | F |     ]
+vfh3.1-if-and-modals | i-pay | F |     [{\cnode{S} \\ {$\mathit{broke}(w_{0}, \mathit{idris})$} \\ {\footnotesize $t$} \\ \crule{FA}}
+vfh3.1-if-and-modals | i-pay | F |       [{\textit{Idris} \\ {$\mathit{idris}$} \\ {\footnotesize $e$}}]
+vfh3.1-if-and-modals | i-pay | F |       [{\cnode{VP} \\ {$\lambda x.\mathit{broke}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{FA}}
+vfh3.1-if-and-modals | i-pay | F |         [{\textit{be} \\ {$\lambda X.X$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle e,t\rangle\rangle$}}]
+vfh3.1-if-and-modals | i-pay | F |         [{\textit{broke} \\ {$\lambda x.\mathit{broke}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+vfh3.1-if-and-modals | i-pay | F |       ]
+vfh3.1-if-and-modals | i-pay | F |     ]
+vfh3.1-if-and-modals | i-pay | F |   ]
+vfh3.1-if-and-modals | i-pay | F | \end{forest}
+vfh3.1-if-and-modals | i-pay | F | 
+vfh3.1-if-and-modals | i-bare | \forall w'.f_{1}(w_{0}, w') \land \mathit{coast\_road}(w') \rightarrow \mathit{arran}(w')
+vfh3.1-if-and-modals | i-might | \forall w'.f_{1}(w_{0}, w') \land \mathit{coast\_road}(w') \rightarrow (\exists \mathit{w''}.f_{2}(w', \mathit{w''}) \land \mathit{arran}(\mathit{w''}))
+vfh3.1-if-and-modals | i-must | \forall w'.f_{1}(w_{0}, w') \land \mathit{coast\_road}(w') \rightarrow (\forall \mathit{w''}.f_{2}(w', \mathit{w''}) \rightarrow \mathit{arran}(\mathit{w''}))
+vfh3.1-if-and-modals | i-wide | \forall w'.f_{2}(w_{0}, w') \rightarrow (\forall \mathit{w''}.f_{1}(w', \mathit{w''}) \land \mathit{coast\_road}(\mathit{w''}) \rightarrow \mathit{arran}(\mathit{w''}))
+vfh3.2-restrictors | i-must | \forall w'.f_{3}(w_{0}, w') \land \mathit{coast\_road}(w') \rightarrow \mathit{arran}(w')
+vfh3.2-restrictors | i-must | F | % ============================================================
+vfh3.2-restrictors | i-must | F | % COMPOSE derivation export — compose.tstephen.com
+vfh3.2-restrictors | i-must | F | % Requires in your document preamble:
+vfh3.2-restrictors | i-must | F | %   \usepackage{forest}
+vfh3.2-restrictors | i-must | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+vfh3.2-restrictors | i-must | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+vfh3.2-restrictors | i-must | F | % ============================================================
+vfh3.2-restrictors | i-must | F | % "If we are on the coast road, we must be in Arran. (17)"
+vfh3.2-restrictors | i-must | F | \begin{forest}
+vfh3.2-restrictors | i-must | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+vfh3.2-restrictors | i-must | F |   [{\cnode{S} \\ {$\forall w'.f_{3}(w_{0}, w') \land \mathit{coast\_road}(w') \rightarrow \mathit{arran}(w')$} \\ {\footnotesize $t$} \\ \crule{IFA}}
+vfh3.2-restrictors | i-must | F |     [{\cnode{M} \\ {$\lambda q.\forall w'.f_{3}(w_{0}, w') \land \mathit{coast\_road}(w') \rightarrow q(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,t\rangle$} \\ \crule{FA}}
+vfh3.2-restrictors | i-must | F |       [{\textit{must} \\ {$\lambda R \lambda q.\forall w'.R(w_{0}, w') \rightarrow q(w')$} \\ {\footnotesize $\langle \langle s,\langle s,t\rangle\rangle,\langle \langle s,t\rangle,t\rangle\rangle$}}]
+vfh3.2-restrictors | i-must | F |       [{\cnode{F} \\ {$\lambda w_{0} \lambda w'.f_{3}(w_{0}, w') \land \mathit{coast\_road}(w')$} \\ {\footnotesize $\langle s,\langle s,t\rangle\rangle$} \\ \crule{FA}}
+vfh3.2-restrictors | i-must | F |         [{\textit{f3} \\ {$f_{3}$} \\ {\footnotesize $\langle s,\langle s,t\rangle\rangle$}}]
+vfh3.2-restrictors | i-must | F |         [{\cnode{CP} \\ {$\lambda R \lambda w_{0} \lambda w'.R(w_{0}, w') \land \mathit{coast\_road}(w')$} \\ {\footnotesize $\langle \langle s,\langle s,t\rangle\rangle,\langle s,\langle s,t\rangle\rangle\rangle$} \\ \crule{IFA}}
+vfh3.2-restrictors | i-must | F |           [{\textit{if} \\ {$\lambda p \lambda R \lambda w_{0} \lambda w'.R(w_{0}, w') \land p(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,\langle \langle s,\langle s,t\rangle\rangle,\langle s,\langle s,t\rangle\rangle\rangle\rangle$}}]
+vfh3.2-restrictors | i-must | F |           [{\textit{we-are-on-the-coast-road} \\ {$\mathit{coast\_road}(w_{0})$} \\ {\footnotesize $t$}}]
+vfh3.2-restrictors | i-must | F |         ]
+vfh3.2-restrictors | i-must | F |       ]
+vfh3.2-restrictors | i-must | F |     ]
+vfh3.2-restrictors | i-must | F |     [{\textit{we-are-in-Arran} \\ {$\mathit{arran}(w_{0})$} \\ {\footnotesize $t$}}]
+vfh3.2-restrictors | i-must | F |   ]
+vfh3.2-restrictors | i-must | F | \end{forest}
+vfh3.2-restrictors | i-must | F | 
+vfh3.2-restrictors | i-might | \exists w'.f_{3}(w_{0}, w') \land \mathit{coast\_road}(w') \land \mathit{arran}(w')
+vfh3.2-restrictors | i-bare | \forall w'.f_{3}(w_{0}, w') \land \mathit{leave\_early}(w', \mathit{nora}) \rightarrow \mathit{catch\_ferry}(w', \mathit{nora})
+vfh3.2-restrictors | i-both | (\forall w'.f_{3}(w_{0}, w') \land \mathit{coast\_road}(w') \rightarrow \mathit{arran}(w')) \land (\exists w'.f_{3}(w_{0}, w') \land \mathit{coast\_road}(w') \land \mathit{pier}(w'))
+vfh3.3-ordering | i-must | \forall w'.\mathit{best}(g_{4}(w_{0}), f_{3}(w_{0}), w') \rightarrow \mathit{pay\_fine}(w', \mathit{idris})
+vfh3.3-ordering | i-must | F | % ============================================================
+vfh3.3-ordering | i-must | F | % COMPOSE derivation export — compose.tstephen.com
+vfh3.3-ordering | i-must | F | % Requires in your document preamble:
+vfh3.3-ordering | i-must | F | %   \usepackage{forest}
+vfh3.3-ordering | i-must | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+vfh3.3-ordering | i-must | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+vfh3.3-ordering | i-must | F | % ============================================================
+vfh3.3-ordering | i-must | F | % "Idris must pay a fine."
+vfh3.3-ordering | i-must | F | \begin{forest}
+vfh3.3-ordering | i-must | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+vfh3.3-ordering | i-must | F |   [{\cnode{S} \\ {$\forall w'.\mathit{best}(g_{4}(w_{0}), f_{3}(w_{0}), w') \rightarrow \mathit{pay\_fine}(w', \mathit{idris})$} \\ {\footnotesize $t$} \\ \crule{IFA}}
+vfh3.3-ordering | i-must | F |     [{\cnode{M} \\ {$\lambda p.\forall w'.\mathit{best}(g_{4}(w_{0}), f_{3}(w_{0}), w') \rightarrow p(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,t\rangle$} \\ \crule{FA}}
+vfh3.3-ordering | i-must | F |       [{\cnode{M} \\ {$\lambda S \lambda p.\forall w'.\mathit{best}(S(w_{0}), f_{3}(w_{0}), w') \rightarrow p(w')$} \\ {\footnotesize $\langle \langle s,\langle s,\langle s,t\rangle\rangle\rangle,\langle \langle s,t\rangle,t\rangle\rangle$} \\ \crule{FA}}
+vfh3.3-ordering | i-must | F |         [{\textit{must-pre} \\ {$\lambda R \lambda S \lambda p.\forall w'.\mathit{best}(S(w_{0}), R(w_{0}), w') \rightarrow p(w')$} \\ {\footnotesize $\langle \langle s,\langle s,t\rangle\rangle,\langle \langle s,\langle s,\langle s,t\rangle\rangle\rangle,\langle \langle s,t\rangle,t\rangle\rangle\rangle$}}]
+vfh3.3-ordering | i-must | F |         [{\textit{f3} \\ {$f_{3}$} \\ {\footnotesize $\langle s,\langle s,t\rangle\rangle$}}]
+vfh3.3-ordering | i-must | F |       ]
+vfh3.3-ordering | i-must | F |       [{\textit{g4} \\ {$g_{4}$} \\ {\footnotesize $\langle s,\langle s,\langle s,t\rangle\rangle\rangle$}}]
+vfh3.3-ordering | i-must | F |     ]
+vfh3.3-ordering | i-must | F |     [{\cnode{S} \\ {$\mathit{pay\_fine}(w_{0}, \mathit{idris})$} \\ {\footnotesize $t$} \\ \crule{FA}}
+vfh3.3-ordering | i-must | F |       [{\textit{Idris} \\ {$\mathit{idris}$} \\ {\footnotesize $e$}}]
+vfh3.3-ordering | i-must | F |       [{\textit{pay-a-fine} \\ {$\lambda x.\mathit{pay\_fine}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+vfh3.3-ordering | i-must | F |     ]
+vfh3.3-ordering | i-must | F |   ]
+vfh3.3-ordering | i-must | F | \end{forest}
+vfh3.3-ordering | i-must | F | 
+vfh3.3-ordering | i-ex33 | \exists w'.\mathit{best}(g_{4}(w_{0}), f_{3}(w_{0}), w') \land \mathit{pay\_fine}(w', \mathit{idris})
+vfh3.3-ordering | i-ex34 | \forall w'.\mathit{opt}(o_{5}(w_{0}), f_{3}(w_{0}), w') \rightarrow \mathit{leave}(w', \mathit{nora})
+vfh3.3-ordering | i-match | \forall w'.\mathit{opt}(o_{5}(w_{0}), \lambda \mathit{w''}.f_{3}(w_{0}, \mathit{w''}) \land \mathit{strike}(\mathit{w''}), w') \rightarrow \mathit{light}(w')
+vfh3.3-ordering | i-ex35 | \forall w'.\mathit{opt}(o_{5}(w_{0}), \lambda w'.f_{3}(w_{0}, w') \land \mathit{late}(w'), w') \rightarrow \mathit{pay\_fine}(w', \mathit{idris})
+vfh3.3-ordering | i-nested | \forall w'.\mathit{opt}(o_{1}(w_{0}), \lambda w'.f_{1}(w_{0}, w') \land \mathit{sing}(w', \mathit{petra}), w') \rightarrow (\forall \mathit{w''}.\mathit{opt}(o_{2}(w'), f_{2}(w'), \mathit{w''}) \rightarrow \mathit{sing}(\mathit{w''}, \mathit{petra}))
+vfh4.1-specificity | i-want | UNSOLVED
+vfh4.1-specificity | i-must | UNSOLVED
+vfh4.1-specificity | i-s7 | \forall w'.\mathit{des}(w_{0}, \mathit{idris}, w') \rightarrow (\exists x.\mathit{pilot}(w', x) \land \mathit{marry}(w', x_{2}, x))
+vfh4.1-specificity | i-s7 | F | % ============================================================
+vfh4.1-specificity | i-s7 | F | % COMPOSE derivation export — compose.tstephen.com
+vfh4.1-specificity | i-s7 | F | % Requires in your document preamble:
+vfh4.1-specificity | i-s7 | F | %   \usepackage{forest}
+vfh4.1-specificity | i-s7 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+vfh4.1-specificity | i-s7 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+vfh4.1-specificity | i-s7 | F | % ============================================================
+vfh4.1-specificity | i-s7 | F | % "Idris wants to marry a pilot. (7), non-specific"
+vfh4.1-specificity | i-s7 | F | \begin{forest}
+vfh4.1-specificity | i-s7 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+vfh4.1-specificity | i-s7 | F |   [{\cnode{S} \\ {$\forall w'.\mathit{des}(w_{0}, \mathit{idris}, w') \rightarrow (\exists x.\mathit{pilot}(w', x) \land \mathit{marry}(w', x_{2}, x))$} \\ {\footnotesize $t$} \\ \crule{FA}}
+vfh4.1-specificity | i-s7 | F |     [{\textit{Idris} \\ {$\mathit{idris}$} \\ {\footnotesize $e$}}]
+vfh4.1-specificity | i-s7 | F |     [{\cnode{VP} \\ {$\lambda x.\forall w'.\mathit{des}(w_{0}, x, w') \rightarrow (\exists x.\mathit{pilot}(w', x) \land \mathit{marry}(w', x_{2}, x))$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{IFA}}
+vfh4.1-specificity | i-s7 | F |       [{\textit{wants} \\ {$\lambda p \lambda x.\forall w'.\mathit{des}(w_{0}, x, w') \rightarrow p(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,\langle e,t\rangle\rangle$}}]
+vfh4.1-specificity | i-s7 | F |       [{\cnode{S} \\ {$\exists x.\mathit{pilot}(w_{0}, x) \land \mathit{marry}(w_{0}, x_{2}, x)$} \\ {\footnotesize $t$} \\ \crule{FA}}
+vfh4.1-specificity | i-s7 | F |         [{\cnode{DP} \\ {$\lambda Y.\exists x.\mathit{pilot}(w_{0}, x) \land Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,t\rangle$} \\ \crule{FA}}
+vfh4.1-specificity | i-s7 | F |           [{\textit{a} \\ {$\lambda X \lambda Y.\exists x.X(x) \land Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle$}}]
+vfh4.1-specificity | i-s7 | F |           [{\textit{pilot} \\ {$\lambda x.\mathit{pilot}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+vfh4.1-specificity | i-s7 | F |         ]
+vfh4.1-specificity | i-s7 | F |         [{\cnode{LP} \\ {$\lambda x_{1}.\mathit{marry}(w_{0}, x_{2}, x_{1})$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{PA}}
+vfh4.1-specificity | i-s7 | F |           [{\textit{1}}]
+vfh4.1-specificity | i-s7 | F |           [{\cnode{S} \\ {$\mathit{marry}(w_{0}, x_{2}, x_{1})$} \\ {\footnotesize $t$} \\ \crule{FA}}
+vfh4.1-specificity | i-s7 | F |             [{\textit{PRO2} \\ {$x_{2}$} \\ {\footnotesize $e$}}]
+vfh4.1-specificity | i-s7 | F |             [{\cnode{VP} \\ {$\lambda x.\mathit{marry}(w_{0}, x, x_{1})$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{FA}}
+vfh4.1-specificity | i-s7 | F |               [{\textit{marry} \\ {$\lambda y \lambda x.\mathit{marry}(w_{0}, x, y)$} \\ {\footnotesize $\langle e,\langle e,t\rangle\rangle$}}]
+vfh4.1-specificity | i-s7 | F |               [{\textit{t\_1} \\ {$x_{1}$} \\ {\footnotesize $e$}}]
+vfh4.1-specificity | i-s7 | F |             ]
+vfh4.1-specificity | i-s7 | F |           ]
+vfh4.1-specificity | i-s7 | F |         ]
+vfh4.1-specificity | i-s7 | F |       ]
+vfh4.1-specificity | i-s7 | F |     ]
+vfh4.1-specificity | i-s7 | F |   ]
+vfh4.1-specificity | i-s7 | F | \end{forest}
+vfh4.1-specificity | i-s7 | F | 
+vfh4.1-specificity | i-s9 | \exists x.\mathit{pilot}(w_{0}, x) \land (\forall w'.\mathit{des}(w_{0}, \mathit{idris}, w') \rightarrow \mathit{marry}(w', x_{2}, x))
+vfh4.1-specificity | i-s8 | \forall w'.\mathit{dox}(w_{0}, \mathit{nora}, w') \rightarrow \mathit{win\_prize}(w', \iota x.\mathit{your\_essay}(w', x))
+vfh4.1-specificity | i-s10 | \forall w'.\mathit{dox}(w_{0}, \mathit{nora}, w') \rightarrow \mathit{win\_prize}(w', \iota x.\mathit{your\_essay}(w_{0}, x))
+vfh4.2-raised-subjects | i-s12 | \exists x.\mathit{person}(w_{0}, x) \land (\forall w'.f_{1}(w_{0}, w') \rightarrow \mathit{sleep\_here}(w', x))
+vfh4.2-raised-subjects | i-s12 | F | % ============================================================
+vfh4.2-raised-subjects | i-s12 | F | % COMPOSE derivation export — compose.tstephen.com
+vfh4.2-raised-subjects | i-s12 | F | % Requires in your document preamble:
+vfh4.2-raised-subjects | i-s12 | F | %   \usepackage{forest}
+vfh4.2-raised-subjects | i-s12 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+vfh4.2-raised-subjects | i-s12 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+vfh4.2-raised-subjects | i-s12 | F | % ============================================================
+vfh4.2-raised-subjects | i-s12 | F | % "Somebody must have slept here. (12), specific"
+vfh4.2-raised-subjects | i-s12 | F | \begin{forest}
+vfh4.2-raised-subjects | i-s12 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+vfh4.2-raised-subjects | i-s12 | F |   [{\cnode{S} \\ {$\exists x.\mathit{person}(w_{0}, x) \land (\forall w'.f_{1}(w_{0}, w') \rightarrow \mathit{sleep\_here}(w', x))$} \\ {\footnotesize $t$} \\ \crule{FA}}
+vfh4.2-raised-subjects | i-s12 | F |     [{\textit{somebody} \\ {$\lambda Y.\exists x.\mathit{person}(w_{0}, x) \land Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,t\rangle$}}]
+vfh4.2-raised-subjects | i-s12 | F |     [{\cnode{LP} \\ {$\lambda x_{2}.\forall w'.f_{1}(w_{0}, w') \rightarrow \mathit{sleep\_here}(w', x_{2})$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{PA}}
+vfh4.2-raised-subjects | i-s12 | F |       [{\textit{2}}]
+vfh4.2-raised-subjects | i-s12 | F |       [{\cnode{S} \\ {$\forall w'.f_{1}(w_{0}, w') \rightarrow \mathit{sleep\_here}(w', x_{2})$} \\ {\footnotesize $t$} \\ \crule{IFA}}
+vfh4.2-raised-subjects | i-s12 | F |         [{\cnode{M} \\ {$\lambda q.\forall w'.f_{1}(w_{0}, w') \rightarrow q(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,t\rangle$} \\ \crule{FA}}
+vfh4.2-raised-subjects | i-s12 | F |           [{\textit{must} \\ {$\lambda R \lambda q.\forall w'.R(w_{0}, w') \rightarrow q(w')$} \\ {\footnotesize $\langle \langle s,\langle s,t\rangle\rangle,\langle \langle s,t\rangle,t\rangle\rangle$}}]
+vfh4.2-raised-subjects | i-s12 | F |           [{\textit{f1} \\ {$f_{1}$} \\ {\footnotesize $\langle s,\langle s,t\rangle\rangle$}}]
+vfh4.2-raised-subjects | i-s12 | F |         ]
+vfh4.2-raised-subjects | i-s12 | F |         [{\cnode{S} \\ {$\mathit{sleep\_here}(w_{0}, x_{2})$} \\ {\footnotesize $t$} \\ \crule{FA}}
+vfh4.2-raised-subjects | i-s12 | F |           [{\textit{t\_2} \\ {$x_{2}$} \\ {\footnotesize $e$}}]
+vfh4.2-raised-subjects | i-s12 | F |           [{\textit{have-slept-here} \\ {$\lambda x.\mathit{sleep\_here}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+vfh4.2-raised-subjects | i-s12 | F |         ]
+vfh4.2-raised-subjects | i-s12 | F |       ]
+vfh4.2-raised-subjects | i-s12 | F |     ]
+vfh4.2-raised-subjects | i-s12 | F |   ]
+vfh4.2-raised-subjects | i-s12 | F | \end{forest}
+vfh4.2-raised-subjects | i-s12 | F | 
+vfh4.2-raised-subjects | i-s15 | \forall w'.f_{1}(w_{0}, w') \rightarrow (\exists x.\mathit{person}(w', x) \land \mathit{sleep\_here}(w', x))
+vfh4.2-raised-subjects | i-s16 | \exists w'.f_{1}(w_{0}, w') \land (\forall x.\mathit{student}(w', x) \rightarrow \mathit{pass}(w', x))
+vfh4.2-raised-subjects | i-s17 | \forall w'.f_{1}(w_{0}, w') \rightarrow (\exists x.\exists y.\lnot (x = y) \land \mathit{poet}(w', x) \land \mathit{poet}(w', y) \land \mathit{invited}(w', x) \land \mathit{invited}(w', y))
+vfh4.2-raised-subjects | i-s19 | \forall w'.\mathit{prob}(w_{0}, w') \rightarrow (\exists x.\mathit{from\_cork}(w', x) \land \mathit{miss\_ferry}(w', x))
+vfh4.2-raised-subjects | i-s22 | \lnot (\exists x.\mathit{from\_cork}(w_{0}, x) \land (\forall w'.\mathit{prob}(w_{0}, w') \rightarrow \mathit{miss\_ferry}(w', x)))
+vfh4.2-raised-subjects | i-trace | \exists x.\mathit{person}(w_{0}, x) \land (\forall w'.f_{1}(w_{0}, w') \rightarrow \mathit{sleep\_here}(w', x))
+vfh4.2-raised-subjects | i-none | \forall w'.f_{1}(w_{0}, w') \rightarrow (\exists x.\mathit{person}(w', x) \land \mathit{sleep\_here}(w', x))
+vfh4.2-raised-subjects | i-s25 | \forall w'.f_{1}(w_{0}, w') \rightarrow (\exists x.\mathit{person}(w_{0}, x) \land \mathit{sleep\_here}(w', x))
+vfh4.2-raised-subjects | i-s26a | \forall x.\mathit{shine}(w_{0}, x) \rightarrow \lnot \mathit{gold}(w_{0}, x)
+vfh4.2-raised-subjects | i-s26b | \lnot (\forall x.\mathit{shine}(w_{0}, x) \rightarrow \mathit{gold}(w_{0}, x))
+vfh4.2-raised-subjects | i-ex47 | \forall w'.f_{1}(w_{0}, w') \rightarrow (\exists x.\mathit{person}(w', x) \land \mathit{sleep\_here}(w', x))
+vfh4.2-raised-subjects | i-s28 | \forall w'.f_{1}(w_{0}, w') \rightarrow (\exists x.\mathit{perfectionist}(w', x) \land \mathit{sleep\_here}(w', x))
+vfh5.1-world-variables | i-s11 | \lambda w_{1}.\mathit{leave}(w_{1}, \mathit{nora})
+vfh5.1-world-variables | i-s11 | F | % ============================================================
+vfh5.1-world-variables | i-s11 | F | % COMPOSE derivation export — compose.tstephen.com
+vfh5.1-world-variables | i-s11 | F | % Requires in your document preamble:
+vfh5.1-world-variables | i-s11 | F | %   \usepackage{forest}
+vfh5.1-world-variables | i-s11 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+vfh5.1-world-variables | i-s11 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+vfh5.1-world-variables | i-s11 | F | % ============================================================
+vfh5.1-world-variables | i-s11 | F | % "Nora leaves. (11)"
+vfh5.1-world-variables | i-s11 | F | \begin{forest}
+vfh5.1-world-variables | i-s11 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+vfh5.1-world-variables | i-s11 | F |   [{\cnode{S} \\ {$\lambda w_{1}.\mathit{leave}(w_{1}, \mathit{nora})$} \\ {\footnotesize $\langle s,t\rangle$} \\ \crule{PA}}
+vfh5.1-world-variables | i-s11 | F |     [{\textit{1}}]
+vfh5.1-world-variables | i-s11 | F |     [{\cnode{S} \\ {$\mathit{leave}(w_{1}, \mathit{nora})$} \\ {\footnotesize $t$} \\ \crule{FA}}
+vfh5.1-world-variables | i-s11 | F |       [{\textit{Nora} \\ {$\mathit{nora}$} \\ {\footnotesize $e$}}]
+vfh5.1-world-variables | i-s11 | F |       [{\cnode{VP} \\ {$\lambda x.\mathit{leave}(w_{1}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{FA}}
+vfh5.1-world-variables | i-s11 | F |         [{\textit{leaves} \\ {$\lambda w_{0} \lambda x.\mathit{leave}(w_{0}, x)$} \\ {\footnotesize $\langle s,\langle e,t\rangle\rangle$}}]
+vfh5.1-world-variables | i-s11 | F |         [{\textit{t\_1} \\ {$w_{1}$} \\ {\footnotesize $s$}}]
+vfh5.1-world-variables | i-s11 | F |       ]
+vfh5.1-world-variables | i-s11 | F |     ]
+vfh5.1-world-variables | i-s11 | F |   ]
+vfh5.1-world-variables | i-s11 | F | \end{forest}
+vfh5.1-world-variables | i-s11 | F | 
+vfh5.1-world-variables | i-s14 | \lambda w_{1}.\mathit{leave}(w_{1}, \iota x.\mathit{baker}(w_{1}, x))
+vfh5.1-world-variables | i-s13 | \lambda w_{1}.\forall w'.\mathit{des}(w_{1}, \mathit{idris}, w') \rightarrow \mathit{leave}(w', \mathit{idris})
+vfh5.1-world-variables | i-s16a | \lambda w_{1}.\forall w'.\mathit{des}(w_{1}, \mathit{petra}, w') \rightarrow (\exists x.\mathit{my\_cousin}(w', x) \land \mathit{win}(w', x))
+vfh5.1-world-variables | i-s16b | \lambda w_{1}.\exists x.\mathit{my\_cousin}(w_{1}, x) \land (\forall w'.\mathit{des}(w_{1}, \mathit{petra}, w') \rightarrow \mathit{win}(w', x))
+vfh5.1-world-variables | i-s16c | \lambda w_{1}.\forall w'.\mathit{des}(w_{1}, \mathit{petra}, w') \rightarrow (\exists x.\mathit{my\_cousin}(w_{1}, x) \land \mathit{win}(w', x))
+vfh5.1-world-variables | i-opaque | \lambda w_{1}.\forall w'.\mathit{dox}(w_{1}, \mathit{petra}, w') \rightarrow \mathit{win}(w', \iota x.\mathit{your\_essay}(w', x))
+vfh5.1-world-variables | i-wide | \lambda w_{1}.\forall w'.\mathit{dox}(w_{1}, \mathit{petra}, w') \rightarrow \mathit{win}(w', \iota x.\mathit{your\_essay}(w_{1}, x))
+vfh5.1-world-variables | i-transparent | \lambda w_{1}.\forall w'.\mathit{dox}(w_{1}, \mathit{petra}, w') \rightarrow \mathit{win}(w', \iota x.\mathit{your\_essay}(w_{1}, x))
+vfh5.2-more-variables | i-transparent | \lambda w_{1}.\forall w'.f_{1}(w_{1}, w') \land (\forall x.\mathit{singer}(w_{1}, x) \rightarrow \mathit{retire}(w', x)) \rightarrow \mathit{differ}(w')
+vfh5.2-more-variables | i-transparent | F | % ============================================================
+vfh5.2-more-variables | i-transparent | F | % COMPOSE derivation export — compose.tstephen.com
+vfh5.2-more-variables | i-transparent | F | % Requires in your document preamble:
+vfh5.2-more-variables | i-transparent | F | %   \usepackage{forest}
+vfh5.2-more-variables | i-transparent | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+vfh5.2-more-variables | i-transparent | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+vfh5.2-more-variables | i-transparent | F | % ============================================================
+vfh5.2-more-variables | i-transparent | F | % "If every singer retired, things would be different. (18), transparent"
+vfh5.2-more-variables | i-transparent | F | \begin{forest}
+vfh5.2-more-variables | i-transparent | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+vfh5.2-more-variables | i-transparent | F |   [{\cnode{S} \\ {$\lambda w_{1}.\forall w'.f_{1}(w_{1}, w') \land (\forall x.\mathit{singer}(w_{1}, x) \rightarrow \mathit{retire}(w', x)) \rightarrow \mathit{differ}(w')$} \\ {\footnotesize $\langle s,t\rangle$} \\ \crule{PA}}
+vfh5.2-more-variables | i-transparent | F |     [{\textit{1}}]
+vfh5.2-more-variables | i-transparent | F |     [{\cnode{S} \\ {$\forall w'.f_{1}(w_{1}, w') \land (\forall x.\mathit{singer}(w_{1}, x) \rightarrow \mathit{retire}(w', x)) \rightarrow \mathit{differ}(w')$} \\ {\footnotesize $t$} \\ \crule{FA}}
+vfh5.2-more-variables | i-transparent | F |       [{\cnode{CP} \\ {$\lambda q.\forall w'.f_{1}(w_{1}, w') \land (\forall x.\mathit{singer}(w_{1}, x) \rightarrow \mathit{retire}(w', x)) \rightarrow q(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,t\rangle$} \\ \crule{FA}}
+vfh5.2-more-variables | i-transparent | F |         [{\cnode{C} \\ {$\lambda p \lambda q.\forall w'.f_{1}(w_{1}, w') \land p(w') \rightarrow q(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,\langle \langle s,t\rangle,t\rangle\rangle$} \\ \crule{FA}}
+vfh5.2-more-variables | i-transparent | F |           [{\cnode{C} \\ {$\lambda R \lambda p \lambda q.\forall w'.R(w_{1}, w') \land p(w') \rightarrow q(w')$} \\ {\footnotesize $\langle \langle s,\langle s,t\rangle\rangle,\langle \langle s,t\rangle,\langle \langle s,t\rangle,t\rangle\rangle\rangle$} \\ \crule{FA}}
+vfh5.2-more-variables | i-transparent | F |             [{\textit{if} \\ {$\lambda w_{0} \lambda R \lambda p \lambda q.\forall w'.R(w_{0}, w') \land p(w') \rightarrow q(w')$} \\ {\footnotesize $\langle s,\langle \langle s,\langle s,t\rangle\rangle,\langle \langle s,t\rangle,\langle \langle s,t\rangle,t\rangle\rangle\rangle\rangle$}}]
+vfh5.2-more-variables | i-transparent | F |             [{\textit{t\_1} \\ {$w_{1}$} \\ {\footnotesize $s$}}]
+vfh5.2-more-variables | i-transparent | F |           ]
+vfh5.2-more-variables | i-transparent | F |           [{\textit{f1} \\ {$f_{1}$} \\ {\footnotesize $\langle s,\langle s,t\rangle\rangle$}}]
+vfh5.2-more-variables | i-transparent | F |         ]
+vfh5.2-more-variables | i-transparent | F |         [{\cnode{S} \\ {$\lambda w_{2}.\forall x.\mathit{singer}(w_{1}, x) \rightarrow \mathit{retire}(w_{2}, x)$} \\ {\footnotesize $\langle s,t\rangle$} \\ \crule{PA}}
+vfh5.2-more-variables | i-transparent | F |           [{\textit{2}}]
+vfh5.2-more-variables | i-transparent | F |           [{\cnode{S} \\ {$\forall x.\mathit{singer}(w_{1}, x) \rightarrow \mathit{retire}(w_{2}, x)$} \\ {\footnotesize $t$} \\ \crule{FA}}
+vfh5.2-more-variables | i-transparent | F |             [{\cnode{DP} \\ {$\lambda Y.\forall x.\mathit{singer}(w_{1}, x) \rightarrow Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,t\rangle$} \\ \crule{FA}}
+vfh5.2-more-variables | i-transparent | F |               [{\textit{every} \\ {$\lambda X \lambda Y.\forall x.X(x) \rightarrow Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle$}}]
+vfh5.2-more-variables | i-transparent | F |               [{\cnode{NP} \\ {$\lambda x.\mathit{singer}(w_{1}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{FA}}
+vfh5.2-more-variables | i-transparent | F |                 [{\textit{singer} \\ {$\lambda w_{0} \lambda x.\mathit{singer}(w_{0}, x)$} \\ {\footnotesize $\langle s,\langle e,t\rangle\rangle$}}]
+vfh5.2-more-variables | i-transparent | F |                 [{\textit{w₁} \\ {$w_{1}$} \\ {\footnotesize $s$}}]
+vfh5.2-more-variables | i-transparent | F |               ]
+vfh5.2-more-variables | i-transparent | F |             ]
+vfh5.2-more-variables | i-transparent | F |             [{\cnode{VP} \\ {$\lambda x.\mathit{retire}(w_{2}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{FA}}
+vfh5.2-more-variables | i-transparent | F |               [{\textit{retired} \\ {$\lambda w_{0} \lambda x.\mathit{retire}(w_{0}, x)$} \\ {\footnotesize $\langle s,\langle e,t\rangle\rangle$}}]
+vfh5.2-more-variables | i-transparent | F |               [{\textit{t\_2} \\ {$w_{2}$} \\ {\footnotesize $s$}}]
+vfh5.2-more-variables | i-transparent | F |             ]
+vfh5.2-more-variables | i-transparent | F |           ]
+vfh5.2-more-variables | i-transparent | F |         ]
+vfh5.2-more-variables | i-transparent | F |       ]
+vfh5.2-more-variables | i-transparent | F |       [{\cnode{S} \\ {$\lambda w_{3}.\mathit{differ}(w_{3})$} \\ {\footnotesize $\langle s,t\rangle$} \\ \crule{PA}}
+vfh5.2-more-variables | i-transparent | F |         [{\textit{3}}]
+vfh5.2-more-variables | i-transparent | F |         [{\cnode{S} \\ {$\mathit{differ}(w_{3})$} \\ {\footnotesize $t$} \\ \crule{FA}}
+vfh5.2-more-variables | i-transparent | F |           [{\textit{things-differ} \\ {$\lambda w_{0}.\mathit{differ}(w_{0})$} \\ {\footnotesize $\langle s,t\rangle$}}]
+vfh5.2-more-variables | i-transparent | F |           [{\textit{t\_3} \\ {$w_{3}$} \\ {\footnotesize $s$}}]
+vfh5.2-more-variables | i-transparent | F |         ]
+vfh5.2-more-variables | i-transparent | F |       ]
+vfh5.2-more-variables | i-transparent | F |     ]
+vfh5.2-more-variables | i-transparent | F |   ]
+vfh5.2-more-variables | i-transparent | F | \end{forest}
+vfh5.2-more-variables | i-transparent | F | 
+vfh5.2-more-variables | i-opaque | \lambda w_{1}.\forall w'.f_{1}(w_{1}, w') \land (\forall x.\mathit{singer}(w', x) \rightarrow \mathit{retire}(w', x)) \rightarrow \mathit{differ}(w')
+vfh5.2-more-variables | i-s20 | \lambda w_{1}.\exists w'.f_{1}(w_{1}, w') \land (\forall x.\mathit{indoors}(w_{1}, x) \rightarrow \mathit{outdoors}(w', x))
+vfh5.2-more-variables | i-s23a | \lambda w_{1}.\forall w'.\mathit{dox}(w_{1}, \mathit{nora}, w') \rightarrow \mathit{danish}(w', \iota x.\mathit{my\_neighbour}(w', x))
+vfh5.2-more-variables | i-s23b | \lambda w_{1}.\forall w'.\mathit{dox}(w_{1}, \mathit{nora}, w') \rightarrow \mathit{danish}(w', \iota x.\mathit{my\_neighbour}(w_{1}, x))
+vfh5.2-more-variables | i-s24 | \lambda w_{1}.\forall w'.\mathit{dox}(w_{1}, \mathit{nora}, w') \rightarrow \mathit{danish}(w_{1}, \iota x.\mathit{my\_neighbour}(w', x))
+vfh5.2-more-variables | i-s21 | \lambda w_{1}.\forall w'.\mathit{des}(w_{1}, \mathit{idris}, w') \rightarrow \mathit{leave}(w_{1}, \mathit{idris})
+vfh5.2-more-variables | i-s5 | \lambda w_{1}.\forall w'.f_{1}(w_{1}, w') \rightarrow (\exists x.\mathit{poet}(w', x) \land \mathit{sleep\_here}(w', x))
+vfh6.1-tense | i-s2 | \mathit{tired}(w_{0}, \mathit{greta})
+vfh6.1-tense | i-s2 | F | % ============================================================
+vfh6.1-tense | i-s2 | F | % COMPOSE derivation export — compose.tstephen.com
+vfh6.1-tense | i-s2 | F | % Requires in your document preamble:
+vfh6.1-tense | i-s2 | F | %   \usepackage{forest}
+vfh6.1-tense | i-s2 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+vfh6.1-tense | i-s2 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+vfh6.1-tense | i-s2 | F | % ============================================================
+vfh6.1-tense | i-s2 | F | % "Greta is tired. (2)"
+vfh6.1-tense | i-s2 | F | \begin{forest}
+vfh6.1-tense | i-s2 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+vfh6.1-tense | i-s2 | F |   [{\cnode{TP} \\ {$\mathit{tired}(w_{0}, \mathit{greta})$} \\ {\footnotesize $t$} \\ \crule{FA}}
+vfh6.1-tense | i-s2 | F |     [{\textit{PRES} \\ {$\lambda u.u$} \\ {\footnotesize $\langle t,t\rangle$}}]
+vfh6.1-tense | i-s2 | F |     [{\cnode{VP} \\ {$\mathit{tired}(w_{0}, \mathit{greta})$} \\ {\footnotesize $t$} \\ \crule{FA}}
+vfh6.1-tense | i-s2 | F |       [{\textit{Greta} \\ {$\mathit{greta}$} \\ {\footnotesize $e$}}]
+vfh6.1-tense | i-s2 | F |       [{\textit{be-tired} \\ {$\lambda x.\mathit{tired}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+vfh6.1-tense | i-s2 | F |     ]
+vfh6.1-tense | i-s2 | F |   ]
+vfh6.1-tense | i-s2 | F | \end{forest}
+vfh6.1-tense | i-s2 | F | 
+vfh6.1-tense | i-s3 | \exists t.t < \mathit{time}(w_{0}) \land \mathit{tired}(\mathit{at}(w_{0}, t), \mathit{greta})
+vfh6.1-tense | i-s4 | \exists t.\mathit{time}(w_{0}) < t \land \mathit{tired}(\mathit{at}(w_{0}, t), \mathit{greta})
+vfh6.1-tense | i-s11 | \exists t.t < \mathit{time}(w_{0}) \land \mathit{tired}(\mathit{at}(w_{0}, t), \mathit{greta}) \land \mathit{time}(\mathit{at}(w_{0}, t)) \subseteq \mathit{may\_day}
+vfh6.1-tense | i-ex61 | (\exists t.t < \mathit{time}(w_{0}) \land \mathit{tired}(\mathit{at}(w_{0}, t), \mathit{greta})) \land \mathit{time}(w_{0}) \subseteq \mathit{may\_day}
+vfh6.1-tense | i-s16 | \partial(\exists t.t < \mathit{time}(w_{0}) \land \mathit{time}(\mathit{at}(w_{0}, t)) \subseteq \mathit{may\_day}) \land (\exists t.t < \mathit{time}(w_{0}) \land \mathit{time}(\mathit{at}(w_{0}, t)) \subseteq \mathit{may\_day} \land \mathit{tired}(\mathit{at}(w_{0}, t), \mathit{greta}))
+vfh6.1-tense | i-future | \partial(\exists t.\mathit{time}(w_{0}) < t \land \mathit{time}(\mathit{at}(w_{0}, t)) \subseteq \mathit{may\_day}) \land (\exists t.\mathit{time}(w_{0}) < t \land \mathit{time}(\mathit{at}(w_{0}, t)) \subseteq \mathit{may\_day} \land \mathit{tired}(\mathit{at}(w_{0}, t), \mathit{greta}))
+vfh6.1-tense | i-s18 | \partial(\exists t.t < \mathit{time}(w_{0}) \land \mathit{time}(\mathit{at}(w_{0}, t)) \subseteq \mathit{nineties}) \land (\exists t.t < \mathit{time}(w_{0}) \land \mathit{time}(\mathit{at}(w_{0}, t)) \subseteq \mathit{nineties} \land (\forall x.\mathit{professor}(\mathit{at}(w_{0}, t), x) \rightarrow \mathit{novice}(\mathit{at}(w_{0}, t), x)))
+vfh6.1-tense | i-s18b | \partial(\exists t.t < \mathit{time}(w_{0}) \land \mathit{time}(\mathit{at}(w_{0}, t)) \subseteq \mathit{nineties}) \land (\forall x.\mathit{professor}(w_{0}, x) \rightarrow (\exists t.t < \mathit{time}(w_{0}) \land \mathit{time}(\mathit{at}(w_{0}, t)) \subseteq \mathit{nineties} \land \mathit{novice}(\mathit{at}(w_{0}, t), x)))
+vfh6.1-tense | i-s26a | \exists t.t < \mathit{time}(w_{0}) \land \lnot \mathit{lock}(\mathit{at}(w_{0}, t), \mathit{speaker})
+vfh6.1-tense | i-s26b | \lnot (\exists t.t < \mathit{time}(w_{0}) \land \mathit{lock}(\mathit{at}(w_{0}, t), \mathit{speaker}))
+vfh6.1-tense | i-r26a | \partial(\exists t.t < \mathit{time}(w_{0}) \land c(\mathit{at}(w_{0}, t))) \land (\exists t.t < \mathit{time}(w_{0}) \land c(\mathit{at}(w_{0}, t)) \land \lnot \mathit{lock}(\mathit{at}(w_{0}, t), \mathit{speaker}))
+vfh6.1-tense | i-r26b | \partial(\exists t.t < \mathit{time}(w_{0}) \land c(\mathit{at}(w_{0}, t))) \land \lnot (\exists t.t < \mathit{time}(w_{0}) \land c(\mathit{at}(w_{0}, t)) \land \mathit{lock}(\mathit{at}(w_{0}, t), \mathit{speaker}))
+vfh6.2-aspect | i-s58 | \partial(t_{7} < \mathit{time}(w_{0})) \land (\exists e.\mathit{lock}(e, \mathit{greta}, \mathit{gate}) \land \mathit{run}(e) \subseteq \mathit{time}(\mathit{at}(w_{0}, t_{7})) \land \mathit{occur}(e, \mathit{at}(w_{0}, t_{7})))
+vfh6.2-aspect | i-s58 | F | % ============================================================
+vfh6.2-aspect | i-s58 | F | % COMPOSE derivation export — compose.tstephen.com
+vfh6.2-aspect | i-s58 | F | % Requires in your document preamble:
+vfh6.2-aspect | i-s58 | F | %   \usepackage{forest}
+vfh6.2-aspect | i-s58 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+vfh6.2-aspect | i-s58 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+vfh6.2-aspect | i-s58 | F | % ============================================================
+vfh6.2-aspect | i-s58 | F | % "Greta locked the gate. (58)"
+vfh6.2-aspect | i-s58 | F | \begin{forest}
+vfh6.2-aspect | i-s58 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+vfh6.2-aspect | i-s58 | F |   [{\cnode{TP} \\ {$\partial(t_{7} < \mathit{time}(w_{0})) \land (\exists e.\mathit{lock}(e, \mathit{greta}, \mathit{gate}) \land \mathit{run}(e) \subseteq \mathit{time}(\mathit{at}(w_{0}, t_{7})) \land \mathit{occur}(e, \mathit{at}(w_{0}, t_{7})))$} \\ {\footnotesize $t$} \\ \crule{IFA}}
+vfh6.2-aspect | i-s58 | F |     [{\textit{PAST7} \\ {$\lambda p : t_{7} < \mathit{time}(w_{0}) \,.\, p(\mathit{at}(w_{0}, t_{7}))$} \\ {\footnotesize $\langle \langle s,t\rangle,t\rangle$}}]
+vfh6.2-aspect | i-s58 | F |     [{\cnode{AspP} \\ {$\exists e.\mathit{lock}(e, \mathit{greta}, \mathit{gate}) \land \mathit{run}(e) \subseteq \mathit{time}(w_{0}) \land \mathit{occur}(e, w_{0})$} \\ {\footnotesize $t$} \\ \crule{FA}}
+vfh6.2-aspect | i-s58 | F |       [{\textit{PFV} \\ {$\lambda V.\exists e.V(e) \land \mathit{run}(e) \subseteq \mathit{time}(w_{0}) \land \mathit{occur}(e, w_{0})$} \\ {\footnotesize $\langle \langle v,t\rangle,t\rangle$}}]
+vfh6.2-aspect | i-s58 | F |       [{\cnode{VP} \\ {$\lambda e.\mathit{lock}(e, \mathit{greta}, \mathit{gate})$} \\ {\footnotesize $\langle v,t\rangle$} \\ \crule{FA}}
+vfh6.2-aspect | i-s58 | F |         [{\textit{Greta} \\ {$\mathit{greta}$} \\ {\footnotesize $e$}}]
+vfh6.2-aspect | i-s58 | F |         [{\cnode{V} \\ {$\lambda x \lambda e.\mathit{lock}(e, x, \mathit{gate})$} \\ {\footnotesize $\langle e,\langle v,t\rangle\rangle$} \\ \crule{FA}}
+vfh6.2-aspect | i-s58 | F |           [{\textit{lock} \\ {$\lambda y \lambda x \lambda e.\mathit{lock}(e, x, y)$} \\ {\footnotesize $\langle e,\langle e,\langle v,t\rangle\rangle\rangle$}}]
+vfh6.2-aspect | i-s58 | F |           [{\textit{the-gate} \\ {$\mathit{gate}$} \\ {\footnotesize $e$}}]
+vfh6.2-aspect | i-s58 | F |         ]
+vfh6.2-aspect | i-s58 | F |       ]
+vfh6.2-aspect | i-s58 | F |     ]
+vfh6.2-aspect | i-s58 | F |   ]
+vfh6.2-aspect | i-s58 | F | \end{forest}
+vfh6.2-aspect | i-s58 | F | 
+vfh6.2-aspect | i-ex66 | \partial(t_{7} < \mathit{time}(w_{0})) \land \lnot (\exists e.\mathit{lock}(e, \mathit{greta}, \mathit{gate}) \land \mathit{run}(e) \subseteq \mathit{time}(\mathit{at}(w_{0}, t_{7})) \land \mathit{occur}(e, \mathit{at}(w_{0}, t_{7})))
+vfh6.2-aspect | i-ex66b | \partial(t_{7} < \mathit{time}(w_{0})) \land \lnot (\exists e.\mathit{lock}(e, \mathit{greta}, \mathit{gate}) \land \mathit{run}(e) \subseteq \mathit{time}(\mathit{at}(w_{0}, t_{7})) \land \mathit{occur}(e, \mathit{at}(w_{0}, t_{7})))
+vfh6.2-aspect | i-first | \exists e.\mathit{go\_to\_pier}(e, \mathit{tomas}) \land \mathit{time}(w_{0}) \subseteq \mathit{run}(e) \land \mathit{occur}(e, w_{0})
+vfh6.2-aspect | i-laugh | \forall w'.\mathit{inert}(w_{0}, w') \rightarrow (\exists e.\mathit{laugh}(e, \mathit{greta}) \land \mathit{within}(\mathit{time}(w_{0}), \mathit{run}(e)) \land \mathit{occur}(e, w'))
+vfh6.2-aspect | i-go | \partial(t_{7} < \mathit{time}(w_{0})) \land (\forall w'.\mathit{inert}(\mathit{at}(w_{0}, t_{7}), w') \rightarrow (\exists e.\mathit{go\_to\_pier}(e, \mathit{tomas}) \land \mathit{within}(\mathit{time}(\mathit{at}(w_{0}, t_{7})), \mathit{run}(e)) \land \mathit{occur}(e, w')))
+vfh6.2-aspect | i-go | \exists e.\mathit{go\_to\_pier}(e, \mathit{tomas}) \land \mathit{run}(e) \subseteq \mathit{time}(w_{0}) \land \mathit{occur}(e, w_{0})
+vfh6.2-aspect | i-tired | \exists e.\mathit{tired}(e, \mathit{tomas}) \land \mathit{run}(e) \subseteq \mathit{time}(w_{0}) \land \mathit{occur}(e, w_{0})
+vfh6.2-aspect | i-adv | \partial(t_{7} < \mathit{time}(w_{0}) \land \mathit{time}(\mathit{at}(w_{0}, t_{7})) \subseteq \mathit{may\_day}) \land (\exists e.\mathit{lock}(e, \mathit{greta}, \mathit{gate}) \land \mathit{run}(e) \subseteq \mathit{time}(\mathit{at}(w_{0}, t_{7})) \land \mathit{occur}(e, \mathit{at}(w_{0}, t_{7})))
+vfh8.1-interrogatives | i-s9 | \lambda p_{1}.\exists x.\mathit{human}(w_{0}, x) \land p_{1} = (\lambda w_{0}.\mathit{see}(w_{0}, \mathit{nora}, x))
+vfh8.1-interrogatives | i-s9 | F | % ============================================================
+vfh8.1-interrogatives | i-s9 | F | % COMPOSE derivation export — compose.tstephen.com
+vfh8.1-interrogatives | i-s9 | F | % Requires in your document preamble:
+vfh8.1-interrogatives | i-s9 | F | %   \usepackage{forest}
+vfh8.1-interrogatives | i-s9 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+vfh8.1-interrogatives | i-s9 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+vfh8.1-interrogatives | i-s9 | F | % ============================================================
+vfh8.1-interrogatives | i-s9 | F | % "Who did Nora see? (9)"
+vfh8.1-interrogatives | i-s9 | F | \begin{forest}
+vfh8.1-interrogatives | i-s9 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+vfh8.1-interrogatives | i-s9 | F |   [{\cnode{CP} \\ {$\lambda p_{1}.\exists x.\mathit{human}(w_{0}, x) \land p_{1} = (\lambda w_{0}.\mathit{see}(w_{0}, \mathit{nora}, x))$} \\ {\footnotesize $\langle \langle s,t\rangle,t\rangle$} \\ \crule{PA}}
+vfh8.1-interrogatives | i-s9 | F |     [{\textit{1}}]
+vfh8.1-interrogatives | i-s9 | F |     [{\cnode{CP} \\ {$\exists x.\mathit{human}(w_{0}, x) \land p_{1} = (\lambda w_{0}.\mathit{see}(w_{0}, \mathit{nora}, x))$} \\ {\footnotesize $t$} \\ \crule{FA}}
+vfh8.1-interrogatives | i-s9 | F |       [{\textit{who} \\ {$\lambda X.\exists x.\mathit{human}(w_{0}, x) \land X(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,t\rangle$}}]
+vfh8.1-interrogatives | i-s9 | F |       [{\cnode{LP} \\ {$\lambda x_{2}.p_{1} = (\lambda w_{0}.\mathit{see}(w_{0}, \mathit{nora}, x_{2}))$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{PA}}
+vfh8.1-interrogatives | i-s9 | F |         [{\textit{2}}]
+vfh8.1-interrogatives | i-s9 | F |         [{\cnode{CP} \\ {$p_{1} = (\lambda w_{0}.\mathit{see}(w_{0}, \mathit{nora}, x_{2}))$} \\ {\footnotesize $t$} \\ \crule{IFA}}
+vfh8.1-interrogatives | i-s9 | F |           [{\cnode{C} \\ {$\lambda q.p_{1} = q$} \\ {\footnotesize $\langle \langle s,t\rangle,t\rangle$} \\ \crule{FA}}
+vfh8.1-interrogatives | i-s9 | F |             [{\textit{?} \\ {$\lambda p \lambda q.p = q$} \\ {\footnotesize $\langle \langle s,t\rangle,\langle \langle s,t\rangle,t\rangle\rangle$}}]
+vfh8.1-interrogatives | i-s9 | F |             [{\textit{t\_1} \\ {$p_{1}$} \\ {\footnotesize $\langle s,t\rangle$}}]
+vfh8.1-interrogatives | i-s9 | F |           ]
+vfh8.1-interrogatives | i-s9 | F |           [{\cnode{S} \\ {$\mathit{see}(w_{0}, \mathit{nora}, x_{2})$} \\ {\footnotesize $t$} \\ \crule{FA}}
+vfh8.1-interrogatives | i-s9 | F |             [{\textit{Nora} \\ {$\mathit{nora}$} \\ {\footnotesize $e$}}]
+vfh8.1-interrogatives | i-s9 | F |             [{\cnode{VP} \\ {$\lambda x.\mathit{see}(w_{0}, x, x_{2})$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{FA}}
+vfh8.1-interrogatives | i-s9 | F |               [{\textit{see} \\ {$\lambda y \lambda x.\mathit{see}(w_{0}, x, y)$} \\ {\footnotesize $\langle e,\langle e,t\rangle\rangle$}}]
+vfh8.1-interrogatives | i-s9 | F |               [{\textit{t\_2} \\ {$x_{2}$} \\ {\footnotesize $e$}}]
+vfh8.1-interrogatives | i-s9 | F |             ]
+vfh8.1-interrogatives | i-s9 | F |           ]
+vfh8.1-interrogatives | i-s9 | F |         ]
+vfh8.1-interrogatives | i-s9 | F |       ]
+vfh8.1-interrogatives | i-s9 | F |     ]
+vfh8.1-interrogatives | i-s9 | F |   ]
+vfh8.1-interrogatives | i-s9 | F | \end{forest}
+vfh8.1-interrogatives | i-s9 | F | 
+vfh8.1-interrogatives | i-s11 | \lambda p_{1}.p_{1} = (\lambda w_{0}.\mathit{see}(w_{0}, \mathit{nora}, \mathit{petra}))
+vfh8.1-interrogatives | i-s13 | \lambda p_{1}.p_{1} = (\lambda w_{0}.\mathit{see}(w_{0}, \mathit{nora}, \mathit{petra})) \lor p_{1} = (\lambda w_{0}.\mathit{see}(w_{0}, \mathit{nora}, \mathit{idris}))
+vfh8.1-interrogatives | i-s16 | \lambda p_{1}.\exists x.\mathit{poet}(w_{0}, x) \land p_{1} = (\lambda w_{0}.\mathit{call}(w_{0}, x))
+vfh8.1-interrogatives | i-s20b | \lambda p_{1}.p_{1} = (\lambda w_{0}.\exists x.\mathit{human}(w_{0}, x) \land \mathit{see}(w_{0}, \mathit{nora}, x))
+vfh8.1-interrogatives | i-s19b | \lambda p_{1}.p_{1} = (\lambda w_{0}.\exists x.\mathit{human}(w_{0}, x) \land \mathit{see}(w_{0}, \mathit{nora}, x))
+vfh8.1-interrogatives | i-s20a | \lambda p_{1}.\exists x.\mathit{human}(w_{0}, x) \land p_{1} = (\lambda w_{0}.\mathit{see}(w_{0}, \mathit{nora}, x))
+vfh8.1-interrogatives | i-ex81 | \lambda p_{1}.\exists x.\mathit{human}(w_{0}, x) \land (\exists y.\mathit{human}(w_{0}, y) \land p_{1} = (\lambda w_{0}.\mathit{admire}(w_{0}, x, y)))
+vfh8.1-interrogatives | i-ex82alt | \lambda p_{1}.p_{1} = (\lambda w_{0}.\mathit{talk\_to}(w_{0}, \mathit{addressee}, \mathit{idris})) \lor p_{1} = (\lambda w_{0}.\mathit{talk\_to}(w_{0}, \mathit{addressee}, \mathit{petra}))
+vfh8.1-interrogatives | i-ex82pol | \lambda p_{1}.p_{1} = (\lambda w_{0}.\mathit{talk\_to}(w_{0}, \mathit{addressee}, \mathit{idris}) \lor \mathit{talk\_to}(w_{0}, \mathit{addressee}, \mathit{petra}))
+vfh8.2-embedded-questions | i-s25 | \partial(\mathit{call}(w_{0}, \mathit{petra})) \land (\forall w'.\mathit{dox}(w_{0}, \mathit{nora}, w') \rightarrow \mathit{call}(w', \mathit{petra}))
+vfh8.2-embedded-questions | i-s25 | F | % ============================================================
+vfh8.2-embedded-questions | i-s25 | F | % COMPOSE derivation export — compose.tstephen.com
+vfh8.2-embedded-questions | i-s25 | F | % Requires in your document preamble:
+vfh8.2-embedded-questions | i-s25 | F | %   \usepackage{forest}
+vfh8.2-embedded-questions | i-s25 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+vfh8.2-embedded-questions | i-s25 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+vfh8.2-embedded-questions | i-s25 | F | % ============================================================
+vfh8.2-embedded-questions | i-s25 | F | % "Nora knows that Petra called. (25a)"
+vfh8.2-embedded-questions | i-s25 | F | \begin{forest}
+vfh8.2-embedded-questions | i-s25 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+vfh8.2-embedded-questions | i-s25 | F |   [{\cnode{S} \\ {$\partial(\mathit{call}(w_{0}, \mathit{petra})) \land (\forall w'.\mathit{dox}(w_{0}, \mathit{nora}, w') \rightarrow \mathit{call}(w', \mathit{petra}))$} \\ {\footnotesize $t$} \\ \crule{FA}}
+vfh8.2-embedded-questions | i-s25 | F |     [{\textit{Nora} \\ {$\mathit{nora}$} \\ {\footnotesize $e$}}]
+vfh8.2-embedded-questions | i-s25 | F |     [{\cnode{VP} \\ {$\partial(\mathit{call}(w_{0}, \mathit{petra})) \land (\lambda x.\forall w'.\mathit{dox}(w_{0}, x, w') \rightarrow \mathit{call}(w', \mathit{petra}))$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{IFA}}
+vfh8.2-embedded-questions | i-s25 | F |       [{\textit{knows} \\ {$\lambda p : p(w_{0}) \,.\, \lambda x.\forall w'.\mathit{dox}(w_{0}, x, w') \rightarrow p(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,\langle e,t\rangle\rangle$}}]
+vfh8.2-embedded-questions | i-s25 | F |       [{\cnode{CP} \\ {$\mathit{call}(w_{0}, \mathit{petra})$} \\ {\footnotesize $t$} \\ \crule{FA}}
+vfh8.2-embedded-questions | i-s25 | F |         [{\textit{that} \\ {$\lambda u.u$} \\ {\footnotesize $\langle t,t\rangle$}}]
+vfh8.2-embedded-questions | i-s25 | F |         [{\cnode{S} \\ {$\mathit{call}(w_{0}, \mathit{petra})$} \\ {\footnotesize $t$} \\ \crule{FA}}
+vfh8.2-embedded-questions | i-s25 | F |           [{\textit{Petra} \\ {$\mathit{petra}$} \\ {\footnotesize $e$}}]
+vfh8.2-embedded-questions | i-s25 | F |           [{\textit{called} \\ {$\lambda x.\mathit{call}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+vfh8.2-embedded-questions | i-s25 | F |         ]
+vfh8.2-embedded-questions | i-s25 | F |       ]
+vfh8.2-embedded-questions | i-s25 | F |     ]
+vfh8.2-embedded-questions | i-s25 | F |   ]
+vfh8.2-embedded-questions | i-s25 | F | \end{forest}
+vfh8.2-embedded-questions | i-s25 | F | 
+vfh8.2-embedded-questions | i-s28 | \partial(\forall p.(\exists x.\mathit{human}(w_{0}, x) \land p = (\lambda \mathit{w''}.\mathit{call}(\mathit{w''}, x))) \land p(w_{0}) \rightarrow p(w_{0})) \land (\forall w'.\mathit{dox}(w_{0}, \mathit{nora}, w') \rightarrow (\forall p.(\exists x.\mathit{human}(w_{0}, x) \land p = (\lambda w_{0}.\mathit{call}(w_{0}, x))) \land p(w_{0}) \rightarrow p(w')))
+vfh8.2-embedded-questions | i-s31 | \partial(\forall p.p = (\lambda \mathit{w''}.\mathit{call}(\mathit{w''}, \mathit{petra})) \land p(w_{0}) \rightarrow p(w_{0})) \land (\forall w'.\mathit{dox}(w_{0}, \mathit{nora}, w') \rightarrow (\forall p.p = (\lambda w_{0}.\mathit{call}(w_{0}, \mathit{petra})) \land p(w_{0}) \rightarrow p(w')))
+vfh8.2-embedded-questions | i-who | \partial(\forall p.(\exists x.\mathit{human}(w_{0}, x) \land p = (\lambda \mathit{w''}.\mathit{call}(\mathit{w''}, x))) \rightarrow (p(w_{0}) \leftrightarrow p(w_{0}))) \land (\forall w'.\mathit{dox}(w_{0}, \mathit{nora}, w') \rightarrow (\forall p.(\exists x.\mathit{human}(w_{0}, x) \land p = (\lambda w_{0}.\mathit{call}(w_{0}, x))) \rightarrow (p(w_{0}) \leftrightarrow p(w'))))
+vfh8.2-embedded-questions | i-whether | \partial(\mathit{call}(w_{0}, \mathit{petra}) \leftrightarrow \mathit{call}(w_{0}, \mathit{petra})) \land (\forall w'.\mathit{dox}(w_{0}, \mathit{nora}, w') \rightarrow (\mathit{call}(w_{0}, \mathit{petra}) \leftrightarrow \mathit{call}(w', \mathit{petra})))
+vfh8.2-embedded-questions | i-ex84 | \forall w'.\mathit{des}(w_{0}, \mathit{nora}, w') \rightarrow (\forall \mathit{w''}.\mathit{dox}(w', \mathit{nora}, \mathit{w''}) \rightarrow (\mathit{call}(w', \mathit{petra}) \leftrightarrow \mathit{call}(\mathit{w''}, \mathit{petra})))
+vfh8.2-embedded-questions | i-that | UNSOLVED
+vfh8.3-how-many | i-s40a | \exists x.\lvert x\rvert = n_{7} \land (\forall y.\mathit{atom}(y, x) \rightarrow \mathit{goat}(w_{0}, y)) \land (\forall y.\mathit{atom}(y, x) \rightarrow \mathit{bleat}(w_{0}, y))
+vfh8.3-how-many | i-s40a | F | % ============================================================
+vfh8.3-how-many | i-s40a | F | % COMPOSE derivation export — compose.tstephen.com
+vfh8.3-how-many | i-s40a | F | % Requires in your document preamble:
+vfh8.3-how-many | i-s40a | F | %   \usepackage{forest}
+vfh8.3-how-many | i-s40a | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+vfh8.3-how-many | i-s40a | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+vfh8.3-how-many | i-s40a | F | % ============================================================
+vfh8.3-how-many | i-s40a | F | % "That many goats bleated. (40a)"
+vfh8.3-how-many | i-s40a | F | \begin{forest}
+vfh8.3-how-many | i-s40a | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+vfh8.3-how-many | i-s40a | F |   [{\cnode{S} \\ {$\exists x.\lvert x\rvert = n_{7} \land (\forall y.\mathit{atom}(y, x) \rightarrow \mathit{goat}(w_{0}, y)) \land (\forall y.\mathit{atom}(y, x) \rightarrow \mathit{bleat}(w_{0}, y))$} \\ {\footnotesize $t$} \\ \crule{FA}}
+vfh8.3-how-many | i-s40a | F |     [{\cnode{DP} \\ {$\lambda Y.\exists x.\lvert x\rvert = n_{7} \land (\forall y.\mathit{atom}(y, x) \rightarrow \mathit{goat}(w_{0}, y)) \land Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,t\rangle$} \\ \crule{FA}}
+vfh8.3-how-many | i-s40a | F |       [{\cnode{D} \\ {$\lambda X \lambda Y.\exists x.\lvert x\rvert = n_{7} \land X(x) \land Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle$} \\ \crule{FA}}
+vfh8.3-how-many | i-s40a | F |         [{\textit{that7} \\ {$n_{7}$} \\ {\footnotesize $n$}}]
+vfh8.3-how-many | i-s40a | F |         [{\textit{many} \\ {$\lambda n \lambda X \lambda Y.\exists x.\lvert x\rvert = n \land X(x) \land Y(x)$} \\ {\footnotesize $\langle n,\langle \langle e,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle\rangle$}}]
+vfh8.3-how-many | i-s40a | F |       ]
+vfh8.3-how-many | i-s40a | F |       [{\textit{goats} \\ {$\lambda x.\forall y.\mathit{atom}(y, x) \rightarrow \mathit{goat}(w_{0}, y)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+vfh8.3-how-many | i-s40a | F |     ]
+vfh8.3-how-many | i-s40a | F |     [{\textit{bleated} \\ {$\lambda x.\forall y.\mathit{atom}(y, x) \rightarrow \mathit{bleat}(w_{0}, y)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+vfh8.3-how-many | i-s40a | F |   ]
+vfh8.3-how-many | i-s40a | F | \end{forest}
+vfh8.3-how-many | i-s40a | F | 
+vfh8.3-how-many | i-s40b | \exists x.\lvert x\rvert = \mathit{3} \land (\forall y.\mathit{atom}(y, x) \rightarrow \mathit{goose}(w_{0}, y)) \land (\forall y.\mathit{atom}(y, x) \rightarrow \mathit{hiss}(w_{0}, y))
+vfh8.3-how-many | i-s44d | \lambda p_{5}.\exists n.\mathit{number}(n) \land (\exists x.\lvert x\rvert = n \land (\forall y.\mathit{atom}(y, x) \rightarrow \mathit{goat}(w_{0}, y)) \land p_{5} = (\lambda w_{0}.\mathit{buy}(w_{0}, \mathit{addressee}, x)))
+vfh8.3-how-many | i-s49 | \lambda p_{5}.\exists n.\mathit{number}(n) \land p_{5} = (\lambda w_{0}.\exists x.\lvert x\rvert = n \land (\forall y.\mathit{atom}(y, x) \rightarrow \mathit{goat}(w_{0}, y)) \land \mathit{buy}(w_{0}, \mathit{addressee}, x))

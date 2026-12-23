@@ -194,6 +194,7 @@
     try { a = E.normalize(answer); w = E.normalize(wanted); } catch (e) { return null; }
     const same = (x, y) => { try { return E.equivACη(x, y); } catch (e) { return false; } };
     const show = (e) => { const t = E.toStr(e, 0, set && set.notation); return t.length > 44 ? t.slice(0, 42) + ' …' : t; };
+    const named = (v) => quote(show(E.Sym(v)));   // a name as the page writes it: w0 is w in the H&K notation (S148)
     const say = (kind, msg) => ({ kind, msg });
     if (same(a, w)) return null;
     const isVar = (n) => !!set && set.typeEnv && set.typeEnv[n] !== undefined && !(set.constEnv && set.constEnv[n] !== undefined) || /^[a-z]\d*['’′]*$/i.test(n) && !(set && set.constEnv && set.constEnv[n] !== undefined);
@@ -206,10 +207,10 @@
       if (same(a, fn)) return say('function', 'That is the function on its own. Apply it to its argument, ' + quote(show(arg)) + '.');
       if (same(a, arg)) return say('argument', 'That is the argument on its own. Put it into the function.');
       if (fn.t === 'lam') {
-        if (E.freeVars(a).has(fn.v) && !E.freeVars(arg).has(fn.v) && same(a, fn.body)) return say('notput', quote(fn.v) + ' is still there and nothing binds it. The argument, ' + quote(show(arg)) + ', goes in for it.');
+        if (E.freeVars(a).has(fn.v) && !E.freeVars(arg).has(fn.v) && same(a, fn.body)) return say('notput', named(fn.v) + ' is still there and nothing binds it. The argument, ' + quote(show(arg)) + ', goes in for it.');
         if (fn.body.t === 'lam') {
           const other = E.normalize(E.App(E.Lam(fn.body.v, fn.body.body), arg));
-          if (same(a, E.Lam(fn.v, other)) || (E.freeVars(a).has(fn.v) && same(a, other))) return say('wronglambda', 'The argument has gone in for ' + quote(fn.body.v) + '. It goes in for the variable of the outermost λ, ' + quote(fn.v) + '.');
+          if (same(a, E.Lam(fn.v, other)) || (E.freeVars(a).has(fn.v) && same(a, other))) return say('wronglambda', 'The argument has gone in for ' + named(fn.body.v) + '. It goes in for the variable of the outermost λ, ' + named(fn.v) + '.');
         }
       }
     }
@@ -220,11 +221,11 @@
     }
     if (s.rule === 'PA' && s.inner && s.v) {
       const inner = E.normalize(s.inner);
-      if (same(a, inner)) return say('noabstraction', 'The λ is missing. Predicate Abstraction puts one in front of the meaning above, binding ' + quote(s.v) + '.');
-      if (a.t === 'lam' && a.v !== s.v && E.freeVars(a.body).has(s.v) && same(a.body, inner)) return say('wrongabstraction', 'λ' + a.v + ' binds nothing in your answer. The variable to bind is ' + quote(s.v) + '.');
+      if (same(a, inner)) return say('noabstraction', 'The λ is missing. Predicate Abstraction puts one in front of the meaning above, binding ' + named(s.v) + '.');
+      if (a.t === 'lam' && a.v !== s.v && E.freeVars(a.body).has(s.v) && same(a.body, inner)) return say('wrongabstraction', 'λ' + show(E.Sym(a.v)) + ' binds nothing in your answer. The variable to bind is ' + named(s.v) + '.');
     }
-    for (const v of E.freeVars(a)) if (same(E.Lam(v, a), w)) return say('nolambda', 'Nothing binds ' + quote(v) + ' in your answer. Put a λ in front for it.');
-    if (a.t === 'lam' && !E.freeVars(a.body).has(a.v) && same(a.body, w)) return say('extralambda', 'λ' + a.v + ' binds nothing in your answer. A λ goes once its argument is put in.');
+    for (const v of E.freeVars(a)) if (same(E.Lam(v, a), w)) return say('nolambda', 'Nothing binds ' + named(v) + ' in your answer. Put a λ in front for it.');
+    if (a.t === 'lam' && !E.freeVars(a.body).has(a.v) && same(a.body, w)) return say('extralambda', 'λ' + show(E.Sym(a.v)) + ' binds nothing in your answer. A λ goes once its argument is put in.');
     if (w.t === 'def' && same(a, w.e)) return say('nocondition', 'The value is right. The condition under which it is defined is missing.');
     if (w.t === 'def' && a.t === 'def' && same(a.e, w.e)) {
       const c = diagnose(set, a.cond, w.cond, { rule: s.rule });
@@ -246,19 +247,19 @@
       if (s.rule === 'PM' && op === '∧' && x.at.join() === 'body') return say('connective', 'Predicate Modification joins the two predicates with ∧, and your answer has ' + x.e.op + '.');
       return say('connective', 'One connective is different. Compare the ' + x.e.op + ' in your answer with ' + above + '.');
     }
-    for (const x of all) if (x.e.t === 'quant') for (const q of '∀∃ι') if (q !== x.e.q && same(put(a, x.at, (e) => E.Quant(q, e.v, e.body)), w)) return say('quantifier', 'One quantifier is different. Compare ' + x.e.q + x.e.v + ' in your answer with ' + above + '.');
+    for (const x of all) if (x.e.t === 'quant') for (const q of '∀∃ι') if (q !== x.e.q && same(put(a, x.at, (e) => E.Quant(q, e.v, e.body)), w)) return say('quantifier', 'One quantifier is different. Compare ' + x.e.q + show(E.Sym(x.e.v)) + ' in your answer with ' + above + '.');
     for (const x of all) if (x.e.t === 'not' && same(put(a, x.at, (e) => e.e), w)) return say('extranot', 'There is a ¬ in your answer that is not in ' + above + '.');
     for (const x of all) if ((x.e.t === 'bin' || x.e.t === 'quant' || x.e.t === 'app') && same(put(a, x.at, (e) => E.Not(e)), w)) return say('nonot', 'A ¬ is missing. Compare your answer with ' + above + '.');
     const names = [...new Set([...E.freeVars(w), ...E.freeVars(a)])];
     for (const x of all) if (x.e.t === 'sym') {
       const bound = x.env.indexOf(x.e.name) !== -1;
       for (const v of new Set(x.env)) if (v !== x.e.name && same(put(a, x.at, () => E.Sym(v)), w)) {
-        return bound || isVar(x.e.name) ? say('variable', 'One variable is wrong: check ' + quote(x.e.name) + here(x) + '.' + (bound ? '' : ' Nothing binds it.')) : say('name', quote(x.e.name) + ' is in the wrong place' + here(x) + '.');
+        return bound || isVar(x.e.name) ? say('variable', 'One variable is wrong: check ' + named(x.e.name) + here(x) + '.' + (bound ? '' : ' Nothing binds it.')) : say('name', named(x.e.name) + ' is in the wrong place' + here(x) + '.');
       }
       if (/^\d+$/.test(x.e.name)) continue;
       for (const n of names) if (n !== x.e.name && x.env.indexOf(n) === -1 && E.freeVars(w).has(n) && same(put(a, x.at, () => E.Sym(n)), w)) {
         if (!E.freeVars(w).has(x.e.name) && !bound && near(x.e.name, n)) return spelling(x.e.name, n);
-        return say('name', (bound ? 'One variable is wrong: check ' : 'One name is wrong: check ') + quote(x.e.name) + here(x) + '.');
+        return say('name', (bound ? 'One variable is wrong: check ' : 'One name is wrong: check ') + named(x.e.name) + here(x) + '.');
       }
     }
     for (const x of all) if (x.e.t === 'bin' && '∧∨→'.includes(x.e.op)) for (const k of ['l', 'r']) if (same(put(a, x.at, (e) => e[k]), w)) return say('extrapart', quote(show(x.e[k === 'l' ? 'r' : 'l'])) + ' does not belong in the answer.');
@@ -280,7 +281,7 @@
       const need = [...keyN[n]][0]; return say('arguments', quote(n) + ' takes ' + (['', 'one argument', 'two arguments', 'three arguments'][need] || need + ' arguments') + ', and it has ' + (['', 'one', 'two', 'three'][k] || k) + ' in your answer.');
     }
     const loose = extra.find((n) => isVar(n));
-    if (loose) return say('unbound', 'Nothing binds ' + quote(loose) + ' in your answer.');
+    if (loose) return say('unbound', 'Nothing binds ' + named(loose) + ' in your answer.');
     const t = s.type != null ? typeOf(set, a, w, s.type, s.traces) : null;
     if (t && t.clash) return say('clash', 'The types do not fit together inside your answer. Check what each predicate is applied to.');
     if (t && t.type != null && !E.typeEqual(t.type, s.type)) return say('type', 'Your answer has type ' + E.typeToStr(t.type) + ', and this node has type ' + E.typeToStr(s.type) + '.');

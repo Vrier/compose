@@ -6,8 +6,8 @@ abstract: >-
   A browser tool for teaching compositional semantics. Students compose the
   meaning of a sentence bottom-up over its syntactic tree, choosing a
   composition rule at each node, and their answers are checked up to alpha-,
-  beta- and eta-equivalence. It comes with worksheets for three textbooks and
-  several classic papers, and an editor for writing more.
+  beta- and eta-equivalence. It comes with worksheets for three textbooks,
+  a set of lecture notes and several classic papers, and an editor for writing more.
 authors:
   - family-names: Stephen
     given-names: Thomas

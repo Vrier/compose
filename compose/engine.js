@@ -1522,6 +1522,10 @@
       for (const s of HIGH_VARS) if (!usedNames.has(s)) { usedNames.add(s); return s; }
       return hint;
     }
+    // S148: a new name holds under its binder only, so a free variable beside the
+    // binder keeps its own ((λw0.φ) = ψ(w0)). `chosen` gives binders of one name
+    // the same new name wherever they stand.
+    const chosen = new Map();
     function walk(e, env) {
       switch (e.t) {
         case 'sym': return Sym(env.get(e.name) || e.name);
@@ -1536,15 +1540,16 @@
         case 'lam':
         case 'quant': {
           const oldV = e.v;
-          let newV = env.get(oldV) || oldV;
+          let newV = chosen.get(oldV) || oldV;
           // promote a lowercase var that's applied as a function to a capital
           // (higher type — e.g. a raised generalized quantifier)
           const isHigh = /^[a-z]/.test(oldV) && appliedAsFn(e.body, oldV);
-          if (isHigh && !env.has(oldV)) newV = pickHigh(oldV);
+          if (isHigh && !chosen.has(oldV)) newV = pickHigh(oldV);
           // only simplify xN-style vars (single-letter base + digits)
-          else if (/^[a-z]\d+$/.test(oldV) && !env.has(oldV)) newV = pickSimple(oldV);
+          else if (/^[a-z]\d+$/.test(oldV) && !chosen.has(oldV)) newV = pickSimple(oldV);
           else usedNames.add(newV); // reserve even non-prettified bound vars so inner binders can't steal the name
-          const newEnv = env; newEnv.set(oldV, newV);
+          chosen.set(oldV, newV);
+          const newEnv = new Map(env).set(oldV, newV);
           const newBody = walk(e.body, newEnv);
           const newDom = e.dom ? walk(e.dom, newEnv) : undefined;
           return e.t === 'lam' ? Lam(newV, newBody, newDom) : Quant(e.q, newV, newBody);

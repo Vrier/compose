@@ -1,0 +1,262 @@
+{
+  "compose": 1,
+  "id": "vfh5.2-more-variables",
+  "title": "Conditionals, Modals and Indexing (§5.3–5.5)",
+  "subtitle": "The third reading beyond attitudes, and indexings that are not readings",
+  "notation": "hk",
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "nora idris petra tomas greta rosa hill_house"
+    },
+    "variables": {
+      "e": "x y z",
+      "s": "w w' w'' w''' w0",
+      "st": "p q r",
+      "et": "P Q X Y",
+      "<s,st>": "R f1"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Nora"
+      ],
+      "denotation": "nora"
+    },
+    {
+      "words": [
+        "Idris"
+      ],
+      "denotation": "idris"
+    },
+    {
+      "words": [
+        "PRO"
+      ],
+      "denotation": "idris"
+    },
+    {
+      "words": [
+        "a"
+      ],
+      "denotation": "LX.LY.Ex[X(x) & Y(x)]"
+    },
+    {
+      "words": [
+        "every"
+      ],
+      "denotation": "LX.LY.Ax[X(x) -> Y(x)]"
+    },
+    {
+      "words": [
+        "the"
+      ],
+      "denotation": "LX.Ix.X(x)"
+    },
+    {
+      "words": [
+        "singer"
+      ],
+      "denotation": "Lw.Lx.singer(w,x)"
+    },
+    {
+      "words": [
+        "retired"
+      ],
+      "denotation": "Lw.Lx.retire(w,x)"
+    },
+    {
+      "words": [
+        "indoors"
+      ],
+      "denotation": "Lw.Lx.indoors(w,x)"
+    },
+    {
+      "words": [
+        "be-outdoors"
+      ],
+      "denotation": "Lw.Lx.outdoors(w,x)"
+    },
+    {
+      "words": [
+        "neighbour-of-mine"
+      ],
+      "denotation": "Lw.Lx.my_neighbour(w,x)"
+    },
+    {
+      "words": [
+        "is-Danish"
+      ],
+      "denotation": "Lw.Lx.danish(w,x)"
+    },
+    {
+      "words": [
+        "leave"
+      ],
+      "denotation": "Lw.Lx.leave(w,x)"
+    },
+    {
+      "words": [
+        "poet"
+      ],
+      "denotation": "Lw.Lx.poet(w,x)"
+    },
+    {
+      "words": [
+        "have-slept-here"
+      ],
+      "denotation": "Lw.Lx.sleep_here(w,x)"
+    },
+    {
+      "words": [
+        "things-differ"
+      ],
+      "denotation": "Lw.differ(w)"
+    },
+    {
+      "words": [
+        "wants"
+      ],
+      "denotation": "Lw.Lp.Lx.Aw'[des(w,x,w') -> p(w')]"
+    },
+    {
+      "words": [
+        "thinks"
+      ],
+      "denotation": "Lw.Lp.Lx.Aw'[dox(w,x,w') -> p(w')]"
+    },
+    {
+      "words": [
+        "if"
+      ],
+      "denotation": "Lw.LR.Lp.Lq.Aw'[[R(w)(w') & p(w')] -> q(w')]"
+    },
+    {
+      "words": [
+        "may"
+      ],
+      "denotation": "Lw.LR.Lp.Ew'[R(w)(w') & p(w')]"
+    },
+    {
+      "words": [
+        "must"
+      ],
+      "denotation": "Lw.LR.Lp.Aw'[R(w)(w') -> p(w')]"
+    },
+    {
+      "words": [
+        "f1"
+      ],
+      "denotation": "f1"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "functionApplication": true,
+      "nonBranchingNodes": true,
+      "predicateAbstraction": true,
+      "predicateModification": true
+    }
+  },
+  "exercises": [
+    {
+      "id": "conditional",
+      "title": "A. In a conditional (§5.3)",
+      "instructions": "An if-clause is an island, so its quantifier stays inside. The index on the noun alone decides where the noun is evaluated.",
+      "derivations": [
+        {
+          "id": "transparent",
+          "sentence": "If every singer retired, things would be different. (18), transparent",
+          "tree": "[.S 1 [.S [.CP [.C [.C if t_1<s> ] f1 ] [.S 2 [.S [.DP every [.NP singer w_1<s> ] ] [.VP retired t_2<s> ] ] ] ] [.S 3 [.S things-differ t_3<s> ] ] ] ]",
+          "targets": [
+            "Lw.Aw'[[f1(w)(w') & Ax[singer(w,x) -> retire(w',x)]] -> differ(w')]"
+          ]
+        },
+        {
+          "id": "opaque",
+          "sentence": "If every singer retired, things would be different. (18), opaque",
+          "tree": "[.S 1 [.S [.CP [.C [.C if t_1<s> ] f1 ] [.S 2 [.S [.DP every [.NP singer w_2<s> ] ] [.VP retired t_2<s> ] ] ] ] [.S 3 [.S things-differ t_3<s> ] ] ] ]",
+          "targets": [
+            "Lw.Aw'[[f1(w)(w') & Ax[singer(w',x) -> retire(w',x)]] -> differ(w')]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "modal",
+      "title": "B. Under a modal (§5.3)",
+      "instructions": "The noun is evaluated in the world of the main clause, so the sentence says of the drivers there are that they may all be elsewhere in one world.",
+      "derivations": [
+        {
+          "id": "s20",
+          "sentence": "Everyone indoors may be outdoors. (20b), transparent",
+          "tree": "[.S 1 [.S [.M [.M may t_1<s> ] f1 ] [.S 2 [.S [.DP every [.NP indoors w_1<s> ] ] [.VP be-outdoors t_2<s> ] ] ] ] ]",
+          "targets": [
+            "Lw.Ew'[f1(w)(w') & Ax[indoors(w,x) -> outdoors(w',x)]]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "indexing",
+      "title": "C. Indexings (§5.4)",
+      "instructions": "The last two structures compose, and neither gives a reading the sentence has. In (24) the verb of the lower clause has the index of the main clause. In (21) nothing in the lower clause depends on the worlds the verb quantifies over.",
+      "derivations": [
+        {
+          "id": "s23a",
+          "sentence": "Nora thinks that my neighbour is Danish. (23a), opaque",
+          "tree": "[.S 1 [.S Nora [.VP [.V thinks t_1<s> ] [.S 2 [.S [.DP the [.NP neighbour-of-mine w_2<s> ] ] [.VP is-Danish t_2<s> ] ] ] ] ] ]",
+          "targets": [
+            "Lw.Aw'[dox(w,nora,w') -> danish(w',Ix.my_neighbour(w',x))]"
+          ]
+        },
+        {
+          "id": "s23b",
+          "sentence": "Nora thinks that my neighbour is Danish. (23b), transparent",
+          "tree": "[.S 1 [.S Nora [.VP [.V thinks t_1<s> ] [.S 2 [.S [.DP the [.NP neighbour-of-mine w_1<s> ] ] [.VP is-Danish t_2<s> ] ] ] ] ] ]",
+          "targets": [
+            "Lw.Aw'[dox(w,nora,w') -> danish(w',Ix.my_neighbour(w,x))]"
+          ]
+        },
+        {
+          "id": "s24",
+          "sentence": "Nora thinks that my neighbour is Danish. (24), ruled out by Generalization X",
+          "tree": "[.S 1 [.S Nora [.VP [.V thinks t_1<s> ] [.S 2 [.S [.DP the [.NP neighbour-of-mine w_2<s> ] ] [.VP is-Danish w_1<s> ] ] ] ] ] ]",
+          "targets": [
+            "Lw.Aw'[dox(w,nora,w') -> danish(w,Ix.my_neighbour(w',x))]"
+          ]
+        },
+        {
+          "id": "s21",
+          "sentence": "Idris wants to leave. (21), a pathological indexing",
+          "tree": "[.S 1 [.S Idris [.VP [.V wants t_1<s> ] [.S 2<s> [.S PRO [.VP leave w_1<s> ] ] ] ] ] ]",
+          "targets": [
+            "Lw.Aw'[des(w,idris,w') -> leave(w,idris)]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reconstruction",
+      "title": "D. Semantic reconstruction again (§5.5)",
+      "instructions": "The subject’s trace is of type ⟨s,⟨⟨e,t⟩,t⟩⟩ and takes a world pronoun by Function Application, so no further rule is needed. For the subject to be of that type an operator would have to move to the edge of the phrase, as it has here.",
+      "derivations": [
+        {
+          "id": "s5",
+          "sentence": "A poet must have slept here.",
+          "tree": "[.S 1 [.S [.DP 4 [.DP a [.NP poet t_4<s> ] ] ] [.LP 5 [.S [.M [.M must t_1<s> ] f1 ] [.S 2 [.S [.DP t_5<s,<<e,t>,t>> w_2<s> ] [.VP have-slept-here t_2<s> ] ] ] ] ] ] ]",
+          "targets": [
+            "Lw.Aw'[f1(w)(w') -> Ex[poet(w',x) & sleep_here(w',x)]]"
+          ]
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §5.3-5.5",
+    "tags": [
+      "intensional-semantics"
+    ]
+  }
+}

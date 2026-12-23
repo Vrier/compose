@@ -55,7 +55,24 @@
     'aps3.2-quantifiers',
     'aps3.4-modifiers',
     'aps4.1-events',
-    'aps5.1-tense'
+    'aps5.1-tense',
+    'vfh1-intensions',
+    'vfh2.1-attitudes',
+    'vfh2.2-conditionals',
+    'vfh2.3-modals',
+    'vfh2.4-backgrounds',
+    'vfh3.1-if-and-modals',
+    'vfh3.2-restrictors',
+    'vfh3.3-ordering',
+    'vfh4.1-specificity',
+    'vfh4.2-raised-subjects',
+    'vfh5.1-world-variables',
+    'vfh5.2-more-variables',
+    'vfh6.1-tense',
+    'vfh6.2-aspect',
+    'vfh8.1-interrogatives',
+    'vfh8.2-embedded-questions',
+    'vfh8.3-how-many'
   ];
   window.LC_ORDER = ORDER;
 

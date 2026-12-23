@@ -427,3 +427,130 @@ partee-triangle/g3/i-d2	The king walks. (GQ route)
 partee-triangle/g4/i-d1	Hesperus is Phosphorus.
 partee-triangle/g5/i-d1	The teacher and every student arrived.
 partee-triangle/g5/i-d2	Mary is tall and a teacher.
+vfh1-intensions/extensions/i-ex13	A patient gardener lives at Hill House. (Ex. 1.3)
+vfh1-intensions/extensions/i-the	The gardener is patient.
+vfh1-intensions/extensions/i-every	Every gardener is quick.
+vfh1-intensions/operator/i-ex15	In the world of the novel, a patient gardener lives at Hill House. (Ex. 1.5: one world)
+vfh1-intensions/operator/i-contingent	In the world of the novel, Nora is quick. (§1.3.2: tied to w)
+vfh1-intensions/operator/i-compatible	In the world of the novel, a patient gardener lives at Hill House. (§1.3.3: all compatible worlds)
+vfh1-intensions/and/i-ext	In the world of the novel, Nora is quick and Idris is patient. (Ex. 1.8, extensional)
+vfh1-intensions/and/i-int	In the world of the novel, Nora is quick and Idris is patient. (Ex. 1.8, intensional)
+vfh2.1-attitudes/believe/i-spy	Nora believes that Rosa is a courier. (5)
+vfh2.1-attitudes/attempts/i-identity	Nora believes Rosa is a courier. (attempt 1)
+vfh2.1-attitudes/attempts/i-overlap	Nora believes Rosa is a courier. (attempt 2)
+vfh2.1-attitudes/alleged/i-adj	Rosa is an alleged forger.
+vfh2.1-attitudes/alleged/i-verb	Petra alleges that Rosa is a forger.
+vfh2.1-attitudes/iterated/i-ex24	Nora believes that Idris believes that Petra is from Cork.
+vfh2.2-conditionals/draft/i-strict	If the river floods, the bridge closes.
+vfh2.2-conditionals/flavour/i-f	If the river floods, the bridge closes.
+vfh2.2-conditionals/flavour/i-ex25	Nora believes that if the river floods, the bridge closes. (Ex. 2.5)
+vfh2.2-conditionals/set/i-simple	If the river floods, the bridge closes.
+vfh2.2-conditionals/set/i-embedded	Nora believes that if the river floods, the bridge closes.
+vfh2.3-modals/syntax/i-raised	Nora may be smart. (raised subject)
+vfh2.3-modals/syntax/i-low	Nora may be smart. (reconstructed subject)
+vfh2.3-modals/duals/i-must	Nora must stay.
+vfh2.3-modals/duals/i-notmaynot	It is not the case that Nora may not stay.
+vfh2.3-modals/duals/i-may	Nora may stay.
+vfh2.3-modals/duals/i-notmustnot	It is not the case that Nora must not stay.
+vfh2.3-modals/contingent/i-evidence	Idris may stay. (given the evidence)
+vfh2.3-modals/contingent/i-must-evidence	Idris must stay. (given the evidence)
+vfh2.3-modals/contingent/i-rules	Idris has to be quiet. (given the rules)
+vfh2.3-modals/flavour/i-ex27	Idris must be quiet. (Ex. 2.7)
+vfh2.3-modals/flavour/i-may	Idris may be quiet.
+vfh2.3-modals/flavour/i-ex213	Nora might have to wait. (Ex. 2.13)
+vfh2.4-backgrounds/premises/i-kratzer	Idris must win. (in view of what is known)
+vfh2.4-backgrounds/corresponding/i-acc	Idris must win. (by the relation)
+vfh3.1-if-and-modals/antecedent/i-pay	If Idris has to pay the toll, he is broke. (2)
+vfh3.1-if-and-modals/consequent/i-bare	If we are on the coast road, we are in Arran. (8)
+vfh3.1-if-and-modals/consequent/i-might	If we are on the coast road, we might be in Arran. (9a)
+vfh3.1-if-and-modals/consequent/i-must	If we are on the coast road, we must be in Arran. (9c)
+vfh3.1-if-and-modals/consequent/i-wide	If we are on the coast road, we must be in Arran. (the modal over the conditional)
+vfh3.2-restrictors/restrict/i-must	If we are on the coast road, we must be in Arran. (17)
+vfh3.2-restrictors/restrict/i-might	If we are on the coast road, we might be in Arran. (9a)
+vfh3.2-restrictors/covert/i-bare	If Nora left early, she caught the ferry.
+vfh3.2-restrictors/two/i-both	If we are on the coast road, we must be in Arran and might be near the pier. (15)
+vfh3.3-ordering/preorder/i-must	Idris must pay a fine.
+vfh3.3-ordering/preorder/i-ex33	Idris may pay a fine. (Ex. 3.3)
+vfh3.3-ordering/kratzer/i-ex34	Nora must leave. (Ex. 3.4)
+vfh3.3-ordering/if-op/i-match	If I struck the match, it lit. (32a)
+vfh3.3-ordering/interplay/i-ex35	If the rent is late, Idris has to pay a fine. (Ex. 3.5)
+vfh3.3-ordering/interplay/i-nested	If Petra sings in public, she must sing in public. (37)
+vfh4.1-specificity/two/i-want	Nora wants Idris to buy a book about bees. (1)
+vfh4.1-specificity/three/i-must	Nora must want Idris to buy a book about bees.
+vfh4.1-specificity/four/i-s7	Idris wants to marry a pilot. (7), non-specific
+vfh4.1-specificity/four/i-s9	Idris wants to marry a pilot. (9), specific
+vfh4.1-specificity/four/i-s8	Nora believes that your essay will win a prize. (8), non-specific
+vfh4.1-specificity/four/i-s10	Nora believes that your essay will win a prize. (10), specific
+vfh4.2-raised-subjects/surface/i-s12	Somebody must have slept here. (12), specific
+vfh4.2-raised-subjects/surface/i-s15	Somebody must have slept here. (15), non-specific
+vfh4.2-raised-subjects/more/i-s16	Every student may have passed. (16)
+vfh4.2-raised-subjects/more/i-s17	At least two poets have to be invited. (17)
+vfh4.2-raised-subjects/more/i-s19	Someone from Cork is likely to miss the ferry. (19)
+vfh4.2-raised-subjects/more/i-s22	No one from Cork is likely to miss the ferry. (22)
+vfh4.2-raised-subjects/modal/i-trace	Somebody must have slept here. (trace of the modal’s type)
+vfh4.2-raised-subjects/modal/i-none	Somebody must have slept here. (no trace)
+vfh4.2-raised-subjects/high/i-s25	Somebody must have slept here. (25)
+vfh4.2-raised-subjects/high/i-s26a	Everything that shines is not gold. (26a), surface scope
+vfh4.2-raised-subjects/high/i-s26b	Everything that shines is not gold. (26b), inverse scope
+vfh4.2-raised-subjects/efa/i-ex47	Somebody must have slept here. (semantic reconstruction)
+vfh4.2-raised-subjects/efa/i-s28	A perfectionist must have slept here. (28)
+vfh5.1-world-variables/simple/i-s11	Nora leaves. (11)
+vfh5.1-world-variables/simple/i-s14	The baker left. (14)
+vfh5.1-world-variables/embedded/i-s13	Idris wants to leave. (13)
+vfh5.1-world-variables/three/i-s16a	Petra wants a cousin of mine to win. (16a), non-specific opaque
+vfh5.1-world-variables/three/i-s16b	Petra wants a cousin of mine to win. (16b), specific transparent
+vfh5.1-world-variables/three/i-s16c	Petra wants a cousin of mine to win. (16c), non-specific transparent
+vfh5.1-world-variables/definite/i-opaque	Petra believes that your essay will win. (opaque)
+vfh5.1-world-variables/definite/i-wide	Petra believes that your essay will win. (wide scope)
+vfh5.1-world-variables/definite/i-transparent	Petra believes that your essay will win. (narrow scope, transparent)
+vfh5.2-more-variables/conditional/i-transparent	If every singer retired, things would be different. (18), transparent
+vfh5.2-more-variables/conditional/i-opaque	If every singer retired, things would be different. (18), opaque
+vfh5.2-more-variables/modal/i-s20	Everyone indoors may be outdoors. (20b), transparent
+vfh5.2-more-variables/indexing/i-s23a	Nora thinks that my neighbour is Danish. (23a), opaque
+vfh5.2-more-variables/indexing/i-s23b	Nora thinks that my neighbour is Danish. (23b), transparent
+vfh5.2-more-variables/indexing/i-s24	Nora thinks that my neighbour is Danish. (24), ruled out by Generalization X
+vfh5.2-more-variables/indexing/i-s21	Idris wants to leave. (21), a pathological indexing
+vfh5.2-more-variables/reconstruction/i-s5	A poet must have slept here.
+vfh6.1-tense/simple/i-s2	Greta is tired. (2)
+vfh6.1-tense/simple/i-s3	Greta was tired. (3)
+vfh6.1-tense/simple/i-s4	Greta will be tired. (4)
+vfh6.1-tense/modifier/i-s11	Greta was tired on May Day. (11)
+vfh6.1-tense/modifier/i-ex61	Greta was tired on May Day. (Ex. 6.1)
+vfh6.1-tense/restrictor/i-s16	Greta was tired on May Day. (16)
+vfh6.1-tense/restrictor/i-future	Greta will be tired on May Day.
+vfh6.1-tense/scope/i-s18	Every professor was a novice in the Nineties. (18)
+vfh6.1-tense/scope/i-s18b	Every professor was a novice in the Nineties. (18), subject over the tense
+vfh6.1-tense/gate/i-s26a	I didn’t lock the gate. (26a)
+vfh6.1-tense/gate/i-s26b	I didn’t lock the gate. (26b)
+vfh6.1-tense/gate/i-r26a	I didn’t lock the gate. (26a), restricted
+vfh6.1-tense/gate/i-r26b	I didn’t lock the gate. (26b), restricted
+vfh6.2-aspect/pfv/i-s58	Greta locked the gate. (58)
+vfh6.2-aspect/pfv/i-ex66	Greta didn’t lock the gate. (Ex. 6.6)
+vfh6.2-aspect/pfv/i-ex66b	Greta didn’t lock the gate. (Ex. 6.6, negation over the tense)
+vfh6.2-aspect/prog/i-first	Tomas is going to the pier. (first attempt)
+vfh6.2-aspect/prog/i-laugh	Greta is laughing.
+vfh6.2-aspect/prog/i-go	Tomas was going to the pier.
+vfh6.2-aspect/stative/i-go	#Tomas goes to the pier.
+vfh6.2-aspect/stative/i-tired	Tomas is tired.
+vfh6.2-aspect/adverb/i-adv	Greta locked the gate on May Day.
+vfh8.1-interrogatives/basic/i-s9	Who did Nora see? (9)
+vfh8.1-interrogatives/basic/i-s11	Did Nora see Petra? (11)
+vfh8.1-interrogatives/basic/i-s13	Did Nora see Petra, or did she see Idris? (13)
+vfh8.1-interrogatives/basic/i-s16	Which poet called? (16)
+vfh8.1-interrogatives/height/i-s20b	Did Nora see somebody? (20b)
+vfh8.1-interrogatives/height/i-s19b	Who did Nora see? (19b), ruled out
+vfh8.1-interrogatives/height/i-s20a	Did Nora see somebody? (20a), ruled out
+vfh8.1-interrogatives/exercises/i-ex81	Who admires who? (22)
+vfh8.1-interrogatives/exercises/i-ex82alt	Did you talk to Idris or Petra? (23), alternative reading
+vfh8.1-interrogatives/exercises/i-ex82pol	Did you talk to Idris or Petra? (23), polar reading
+vfh8.2-embedded-questions/that/i-s25	Nora knows that Petra called. (25a)
+vfh8.2-embedded-questions/karttunen/i-s28	Nora knows who called. (28)
+vfh8.2-embedded-questions/karttunen/i-s31	Nora knows whether Petra called. (31)
+vfh8.2-embedded-questions/strong/i-who	Nora knows who called.
+vfh8.2-embedded-questions/strong/i-whether	Nora knows whether Petra called.
+vfh8.2-embedded-questions/rogative/i-ex84	Nora wonders whether Petra called.
+vfh8.2-embedded-questions/rogative/i-that	*Nora wonders that Petra called.
+vfh8.3-how-many/many/i-s40a	That many goats bleated. (40a)
+vfh8.3-how-many/many/i-s40b	Three geese hissed. (40b)
+vfh8.3-how-many/question/i-s44d	How many goats did you buy? (44d), ruled out
+vfh8.3-how-many/question/i-s49	How many goats did you buy? (49)

@@ -1,0 +1,160 @@
+{
+  "compose": 1,
+  "id": "vfh2.2-conditionals",
+  "title": "Conditionals (§2.2)",
+  "subtitle": "A first entry for “if”, with the relevant worlds fixed by the entry and then by a silent variable",
+  "notation": "hk",
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "nora idris petra tomas greta rosa hill_house",
+      "s": "w0"
+    },
+    "variables": {
+      "e": "x y z",
+      "s": "w w' w'' w'''",
+      "st": "p q r c4",
+      "et": "P Q X Y",
+      "<s,st>": "R f3",
+      "t": "t"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Nora"
+      ],
+      "denotation": "nora"
+    },
+    {
+      "words": [
+        "the-river-floods"
+      ],
+      "denotation": "flood(w0)"
+    },
+    {
+      "words": [
+        "the-bridge-closes"
+      ],
+      "denotation": "close(w0)"
+    },
+    {
+      "words": [
+        "believes"
+      ],
+      "denotation": "Lp.Lx.Aw'[dox(w0,x,w') -> p(w')]"
+    },
+    {
+      "words": [
+        "that"
+      ],
+      "denotation": "Lt.t"
+    },
+    {
+      "words": [
+        "if-1"
+      ],
+      "denotation": "Lp.Lq.Aw'[[p(w') & like(w0,w')] -> q(w')]"
+    },
+    {
+      "words": [
+        "if"
+      ],
+      "denotation": "LR.Lp.Lq.Aw'[[R(w0)(w') & p(w')] -> q(w')]"
+    },
+    {
+      "words": [
+        "if-c"
+      ],
+      "denotation": "Lr.Lp.Lq.Aw'[[r(w') & p(w')] -> q(w')]"
+    },
+    {
+      "words": [
+        "f3"
+      ],
+      "denotation": "f3"
+    },
+    {
+      "words": [
+        "c4"
+      ],
+      "denotation": "c4"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "functionApplication": true,
+      "nonBranchingNodes": true,
+      "intensionalFunctionApplication": true
+    }
+  },
+  "exercises": [
+    {
+      "id": "draft",
+      "title": "A. First draft",
+      "instructions": "The entry names the relation itself: like(w,w′) holds when w′ is relevantly like w.",
+      "derivations": [
+        {
+          "id": "strict",
+          "sentence": "If the river floods, the bridge closes.",
+          "tree": "[.S [.CP if-1 the-river-floods ] the-bridge-closes ]",
+          "targets": [
+            "Aw'[[flood(w') & like(w0,w')] -> close(w')]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flavour",
+      "title": "B. A flavour variable",
+      "instructions": "The variable f₃, of type ⟨s,⟨s,t⟩⟩, is a free pronoun whose value the context gives. It is the first argument of “if”.",
+      "derivations": [
+        {
+          "id": "f",
+          "sentence": "If the river floods, the bridge closes.",
+          "tree": "[.S [.CP [.C if f3 ] the-river-floods ] the-bridge-closes ]",
+          "targets": [
+            "Aw'[[f3(w0)(w') & flood(w')] -> close(w')]"
+          ]
+        },
+        {
+          "id": "ex25",
+          "sentence": "Nora believes that if the river floods, the bridge closes. (Ex. 2.5)",
+          "tree": "[.S Nora [.VP believes [.CP that [.S [.CP [.C if f3 ] the-river-floods ] the-bridge-closes ] ] ] ]",
+          "targets": [
+            "Aw'[dox(w0,nora,w') -> Aw''[[f3(w')(w'') & flood(w'')] -> close(w'')]]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "set",
+      "title": "C. A set of worlds in its place (Ex. 2.6)",
+      "instructions": "Here the silent variable c₄ is of type ⟨s,t⟩, a set of worlds. Compare the second result with the last one above: look for the world the restriction depends on.",
+      "derivations": [
+        {
+          "id": "simple",
+          "sentence": "If the river floods, the bridge closes.",
+          "tree": "[.S [.CP [.C if-c c4 ] the-river-floods ] the-bridge-closes ]",
+          "targets": [
+            "Aw'[[c4(w') & flood(w')] -> close(w')]"
+          ]
+        },
+        {
+          "id": "embedded",
+          "sentence": "Nora believes that if the river floods, the bridge closes.",
+          "tree": "[.S Nora [.VP believes [.CP that [.S [.CP [.C if-c c4 ] the-river-floods ] the-bridge-closes ] ] ] ]",
+          "targets": [
+            "Aw'[dox(w0,nora,w') -> Aw''[[c4(w'') & flood(w'')] -> close(w'')]]"
+          ]
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §2.2",
+    "tags": [
+      "intensional-semantics"
+    ]
+  }
+}

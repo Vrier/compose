@@ -1,0 +1,105 @@
+{
+  "compose": 1,
+  "id": "vfh2.4-backgrounds",
+  "title": "Conversational Backgrounds (§2.4.2)",
+  "subtitle": "Modals restricted by a set of propositions",
+  "notation": "hk",
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "nora idris petra tomas greta rosa hill_house",
+      "s": "w0"
+    },
+    "variables": {
+      "e": "x y z",
+      "s": "w w' w'' w'''",
+      "st": "p q r",
+      "et": "P Q X Y",
+      "<s,<st,t>>": "M m1",
+      "<s,st>": "R"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Idris"
+      ],
+      "denotation": "idris"
+    },
+    {
+      "words": [
+        "win"
+      ],
+      "denotation": "Lx.win(w0,x)"
+    },
+    {
+      "words": [
+        "must-K"
+      ],
+      "denotation": "LM.Lp.Aw'[Aq[M(w0)(q) -> q(w')] -> p(w')]"
+    },
+    {
+      "words": [
+        "must"
+      ],
+      "denotation": "LR.Lp.Aw'[R(w0)(w') -> p(w')]"
+    },
+    {
+      "words": [
+        "ACC"
+      ],
+      "denotation": "LM.Lw.Lw'.Ap[M(w)(p) -> p(w')]"
+    },
+    {
+      "words": [
+        "m1"
+      ],
+      "denotation": "m1"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "functionApplication": true,
+      "nonBranchingNodes": true,
+      "intensionalFunctionApplication": true
+    }
+  },
+  "exercises": [
+    {
+      "id": "premises",
+      "title": "A. A set of propositions",
+      "instructions": "The variable m₁ assigns to each world a set of propositions, such as what is known there. “must-K” quantifies over the worlds in which all of them are true.",
+      "derivations": [
+        {
+          "id": "kratzer",
+          "sentence": "Idris must win. (in view of what is known)",
+          "tree": "[.S [.M must-K m1 ] [.S Idris win ] ]",
+          "targets": [
+            "Aw'[Aq[m1(w0)(q) -> q(w')] -> win(w',idris)]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "corresponding",
+      "title": "B. The corresponding accessibility relation (57)",
+      "instructions": "ACC turns a conversational background into the relation it corresponds to, for the “must” that takes a relation. Compare the result with the one above.",
+      "derivations": [
+        {
+          "id": "acc",
+          "sentence": "Idris must win. (by the relation)",
+          "tree": "[.S [.M must [.F ACC m1 ] ] [.S Idris win ] ]",
+          "targets": [
+            "Aw'[Ap[m1(w0)(p) -> p(w')] -> win(w',idris)]"
+          ]
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §2.4.2",
+    "tags": [
+      "intensional-semantics"
+    ]
+  }
+}

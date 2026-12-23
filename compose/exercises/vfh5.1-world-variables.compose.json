@@ -1,0 +1,227 @@
+{
+  "compose": 1,
+  "id": "vfh5.1-world-variables",
+  "title": "Overt World Variables (§5.2)",
+  "subtitle": "Predicates that take a world, world pronouns, and an operator that leaves a trace of type s",
+  "notation": "hk",
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "nora idris petra tomas greta rosa hill_house"
+    },
+    "variables": {
+      "e": "x y z",
+      "s": "w w' w'' w''' w0",
+      "st": "p q r",
+      "et": "P Q X Y"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Nora"
+      ],
+      "denotation": "nora"
+    },
+    {
+      "words": [
+        "Idris"
+      ],
+      "denotation": "idris"
+    },
+    {
+      "words": [
+        "Petra"
+      ],
+      "denotation": "petra"
+    },
+    {
+      "words": [
+        "PRO"
+      ],
+      "denotation": "idris"
+    },
+    {
+      "words": [
+        "a"
+      ],
+      "denotation": "LX.LY.Ex[X(x) & Y(x)]"
+    },
+    {
+      "words": [
+        "the"
+      ],
+      "denotation": "LX.Ix.X(x)"
+    },
+    {
+      "words": [
+        "leaves"
+      ],
+      "denotation": "Lw.Lx.leave(w,x)"
+    },
+    {
+      "words": [
+        "leave"
+      ],
+      "denotation": "Lw.Lx.leave(w,x)"
+    },
+    {
+      "words": [
+        "baker"
+      ],
+      "denotation": "Lw.Lx.baker(w,x)"
+    },
+    {
+      "words": [
+        "left"
+      ],
+      "denotation": "Lw.Lx.leave(w,x)"
+    },
+    {
+      "words": [
+        "win"
+      ],
+      "denotation": "Lw.Lx.win(w,x)"
+    },
+    {
+      "words": [
+        "cousin-of-mine"
+      ],
+      "denotation": "Lw.Lx.my_cousin(w,x)"
+    },
+    {
+      "words": [
+        "essay-by-you"
+      ],
+      "denotation": "Lw.Lx.your_essay(w,x)"
+    },
+    {
+      "words": [
+        "wants"
+      ],
+      "denotation": "Lw.Lp.Lx.Aw'[des(w,x,w') -> p(w')]"
+    },
+    {
+      "words": [
+        "believes"
+      ],
+      "denotation": "Lw.Lp.Lx.Aw'[dox(w,x,w') -> p(w')]"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "functionApplication": true,
+      "nonBranchingNodes": true,
+      "predicateAbstraction": true,
+      "predicateModification": true
+    }
+  },
+  "exercises": [
+    {
+      "id": "simple",
+      "title": "A. One operator",
+      "instructions": "The index at the top of the clause is that of the operator OP, which has moved from beside the verb and left a trace of type s. Predicate Abstraction over it gives a proposition. A noun has a world pronoun, w₁, bound by the same index.",
+      "derivations": [
+        {
+          "id": "s11",
+          "sentence": "Nora leaves. (11)",
+          "tree": "[.S 1 [.S Nora [.VP leaves t_1<s> ] ] ]",
+          "targets": [
+            "Lw.leave(w,nora)"
+          ]
+        },
+        {
+          "id": "s14",
+          "sentence": "The baker left. (14)",
+          "tree": "[.S 1 [.S [.DP the [.NP baker w_1<s> ] ] [.VP left t_1<s> ] ] ]",
+          "targets": [
+            "Lw.leave(w,Ix.baker(w,x))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "embedded",
+      "title": "B. An operator in each clause (Ex. 5.1)",
+      "instructions": "The verb takes its world, then the proposition the lower clause denotes, then the subject. Function Application does all of it. PRO refers to Idris here.",
+      "derivations": [
+        {
+          "id": "s13",
+          "sentence": "Idris wants to leave. (13)",
+          "tree": "[.S 1 [.S Idris [.VP [.V wants t_1<s> ] [.S 2 [.S PRO [.VP leave t_2<s> ] ] ] ] ] ]",
+          "targets": [
+            "Lw.Aw'[des(w,idris,w') -> leave(w',idris)]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "three",
+      "title": "C. Three readings (16)",
+      "instructions": "The trees differ in where the indefinite is and in the index on its noun. On the third reading the indefinite has narrow scope and its noun is evaluated in the world of the main clause.",
+      "derivations": [
+        {
+          "id": "s16a",
+          "sentence": "Petra wants a cousin of mine to win. (16a), non-specific opaque",
+          "tree": "[.S 1 [.S Petra [.VP [.V wants t_1<s> ] [.S 2 [.S [.DP a [.NP cousin-of-mine w_2<s> ] ] [.VP win t_2<s> ] ] ] ] ] ]",
+          "targets": [
+            "Lw.Aw'[des(w,petra,w') -> Ex[my_cousin(w',x) & win(w',x)]]"
+          ]
+        },
+        {
+          "id": "s16b",
+          "sentence": "Petra wants a cousin of mine to win. (16b), specific transparent",
+          "tree": "[.S 1 [.S [.DP a [.NP cousin-of-mine w_1<s> ] ] [.LP 3 [.S Petra [.VP [.V wants t_1<s> ] [.S 2 [.S t_3 [.VP win t_2<s> ] ] ] ] ] ] ] ]",
+          "targets": [
+            "Lw.Ex[my_cousin(w,x) & Aw'[des(w,petra,w') -> win(w',x)]]"
+          ]
+        },
+        {
+          "id": "s16c",
+          "sentence": "Petra wants a cousin of mine to win. (16c), non-specific transparent",
+          "tree": "[.S 1 [.S Petra [.VP [.V wants t_1<s> ] [.S 2 [.S [.DP a [.NP cousin-of-mine w_1<s> ] ] [.VP win t_2<s> ] ] ] ] ] ]",
+          "targets": [
+            "Lw.Aw'[des(w,petra,w') -> Ex[my_cousin(w,x) & win(w',x)]]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "definite",
+      "title": "D. Definites (Ex. 5.2)",
+      "instructions": "“the” with its noun is of type e. Derive the wide-scope and the transparent narrow-scope structures and compare the two results.",
+      "derivations": [
+        {
+          "id": "opaque",
+          "sentence": "Petra believes that your essay will win. (opaque)",
+          "tree": "[.S 1 [.S Petra [.VP [.V believes t_1<s> ] [.S 2 [.S [.DP the [.NP essay-by-you w_2<s> ] ] [.VP win t_2<s> ] ] ] ] ] ]",
+          "targets": [
+            "Lw.Aw'[dox(w,petra,w') -> win(w',Ix.your_essay(w',x))]"
+          ]
+        },
+        {
+          "id": "wide",
+          "sentence": "Petra believes that your essay will win. (wide scope)",
+          "tree": "[.S 1 [.S [.DP the [.NP essay-by-you w_1<s> ] ] [.LP 3 [.S Petra [.VP [.V believes t_1<s> ] [.S 2 [.S t_3 [.VP win t_2<s> ] ] ] ] ] ] ] ]",
+          "targets": [
+            "Lw.Aw'[dox(w,petra,w') -> win(w',Ix.your_essay(w,x))]"
+          ]
+        },
+        {
+          "id": "transparent",
+          "sentence": "Petra believes that your essay will win. (narrow scope, transparent)",
+          "tree": "[.S 1 [.S Petra [.VP [.V believes t_1<s> ] [.S 2 [.S [.DP the [.NP essay-by-you w_1<s> ] ] [.VP win t_2<s> ] ] ] ] ] ]",
+          "targets": [
+            "Lw.Aw'[dox(w,petra,w') -> win(w',Ix.your_essay(w,x))]"
+          ]
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §5.2",
+    "tags": [
+      "intensional-semantics"
+    ]
+  }
+}

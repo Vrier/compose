@@ -1,6 +1,6 @@
 {
   "compose_bundle": 1,
-  "title": "Companion to von Fintel & Heim: Intensional Semantics",
+  "title": "von Fintel & Heim: Intensional Semantics",
   "authors": "Exercises after Kai von Fintel & Irene Heim (MIT lecture notes, 1997–2023)",
   "chapters": [
     {
@@ -31,7 +31,7 @@
     {
       "prefix": "vfh6",
       "label": "§6",
-      "title": "Tense and Aspect"
+      "title": "Beginnings of Tense and Aspect"
     },
     {
       "prefix": "vfh8",

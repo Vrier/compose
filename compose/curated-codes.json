@@ -352,6 +352,125 @@
       "url": "/?code=6GEFQ4"
     },
     {
+      "code": "GZXNXB",
+      "kind": "worksheet",
+      "key": "vfh1-intensions",
+      "title": "Worlds, Intensions and a First Operator (§1.2–1.3)",
+      "url": "/?code=GZXNXB"
+    },
+    {
+      "code": "P49JH2",
+      "kind": "worksheet",
+      "key": "vfh2.1-attitudes",
+      "title": "Attitudes (§2.1)",
+      "url": "/?code=P49JH2"
+    },
+    {
+      "code": "3MZ4R5",
+      "kind": "worksheet",
+      "key": "vfh2.2-conditionals",
+      "title": "Conditionals (§2.2)",
+      "url": "/?code=3MZ4R5"
+    },
+    {
+      "code": "YYIDY3",
+      "kind": "worksheet",
+      "key": "vfh2.3-modals",
+      "title": "Modals (§2.3)",
+      "url": "/?code=YYIDY3"
+    },
+    {
+      "code": "WGP6CD",
+      "kind": "worksheet",
+      "key": "vfh2.4-backgrounds",
+      "title": "Conversational Backgrounds (§2.4.2)",
+      "url": "/?code=WGP6CD"
+    },
+    {
+      "code": "GK98Y9",
+      "kind": "worksheet",
+      "key": "vfh3.1-if-and-modals",
+      "title": "Conditionals with Modals: The Problem (§3.1.1–3.1.2)",
+      "url": "/?code=GK98Y9"
+    },
+    {
+      "code": "KISQF7",
+      "kind": "worksheet",
+      "key": "vfh3.2-restrictors",
+      "title": "If-Clauses as Restrictors (§3.1.3)",
+      "url": "/?code=KISQF7"
+    },
+    {
+      "code": "XKX6G2",
+      "kind": "worksheet",
+      "key": "vfh3.3-ordering",
+      "title": "Ordering (§3.2–3.3)",
+      "url": "/?code=XKX6G2"
+    },
+    {
+      "code": "49J9IP",
+      "kind": "worksheet",
+      "key": "vfh4.1-specificity",
+      "title": "Specific and Non-Specific Readings (§4.1)",
+      "url": "/?code=49J9IP"
+    },
+    {
+      "code": "68CND5",
+      "kind": "worksheet",
+      "key": "vfh4.2-raised-subjects",
+      "title": "Raised Subjects (§4.2)",
+      "url": "/?code=68CND5"
+    },
+    {
+      "code": "QKH335",
+      "kind": "worksheet",
+      "key": "vfh5.1-world-variables",
+      "title": "Overt World Variables (§5.2)",
+      "url": "/?code=QKH335"
+    },
+    {
+      "code": "YI8WWS",
+      "kind": "worksheet",
+      "key": "vfh5.2-more-variables",
+      "title": "Conditionals, Modals and Indexing (§5.3–5.5)",
+      "url": "/?code=YI8WWS"
+    },
+    {
+      "code": "ZKCF92",
+      "kind": "worksheet",
+      "key": "vfh6.1-tense",
+      "title": "Tenses as Quantifiers over Times (§6.1–6.3)",
+      "url": "/?code=ZKCF92"
+    },
+    {
+      "code": "UYYNKZ",
+      "kind": "worksheet",
+      "key": "vfh6.2-aspect",
+      "title": "Referential Tense and Aspect (§6.4–6.5)",
+      "url": "/?code=UYYNKZ"
+    },
+    {
+      "code": "3RAEGD",
+      "kind": "worksheet",
+      "key": "vfh8.1-interrogatives",
+      "title": "Interrogative Clauses (§8.2)",
+      "url": "/?code=3RAEGD"
+    },
+    {
+      "code": "TCACCY",
+      "kind": "worksheet",
+      "key": "vfh8.2-embedded-questions",
+      "title": "Embedded Questions (§8.3)",
+      "url": "/?code=TCACCY"
+    },
+    {
+      "code": "PQRRFP",
+      "kind": "worksheet",
+      "key": "vfh8.3-how-many",
+      "title": "How-Many Questions (§8.4)",
+      "url": "/?code=PQRRFP"
+    },
+    {
       "code": "DXKHFU",
       "kind": "chapter",
       "key": "cc/ch6",
@@ -496,6 +615,62 @@
       "prefix": "aps5"
     },
     {
+      "code": "SFRE4I",
+      "kind": "chapter",
+      "key": "vfh/ch1",
+      "title": "von Fintel & Heim ch. 1 Beginnings",
+      "url": "/?code=SFRE4I",
+      "prefix": "vfh1"
+    },
+    {
+      "code": "JMCRD9",
+      "kind": "chapter",
+      "key": "vfh/ch2",
+      "title": "von Fintel & Heim ch. 2 Attitudes, Conditionals, Modals",
+      "url": "/?code=JMCRD9",
+      "prefix": "vfh2"
+    },
+    {
+      "code": "AJJ49B",
+      "kind": "chapter",
+      "key": "vfh/ch3",
+      "title": "von Fintel & Heim ch. 3 Restricting and Ordering",
+      "url": "/?code=AJJ49B",
+      "prefix": "vfh3"
+    },
+    {
+      "code": "ZMN3KM",
+      "kind": "chapter",
+      "key": "vfh/ch4",
+      "title": "von Fintel & Heim ch. 4 Specificity and Transparency",
+      "url": "/?code=ZMN3KM",
+      "prefix": "vfh4"
+    },
+    {
+      "code": "Y66JQ8",
+      "kind": "chapter",
+      "key": "vfh/ch5",
+      "title": "von Fintel & Heim ch. 5 The Third Reading",
+      "url": "/?code=Y66JQ8",
+      "prefix": "vfh5"
+    },
+    {
+      "code": "ZHD5VX",
+      "kind": "chapter",
+      "key": "vfh/ch6",
+      "title": "von Fintel & Heim ch. 6 Beginnings of Tense and Aspect",
+      "url": "/?code=ZHD5VX",
+      "prefix": "vfh6"
+    },
+    {
+      "code": "CNUAUQ",
+      "kind": "chapter",
+      "key": "vfh/ch8",
+      "title": "von Fintel & Heim ch. 8 Interrogative Clauses",
+      "url": "/?code=CNUAUQ",
+      "prefix": "vfh8"
+    },
+    {
       "code": "4UV9HE",
       "kind": "chapter",
       "key": "papers/partee",
@@ -564,6 +739,13 @@
       "key": "aps",
       "title": "Altshuler, Parsons & Schwarzschild: A Course in Semantics",
       "url": "/?code=JEF75G"
+    },
+    {
+      "code": "7CFQFB",
+      "kind": "family",
+      "key": "vfh",
+      "title": "von Fintel & Heim: Intensional Semantics",
+      "url": "/?code=7CFQFB"
     },
     {
       "code": "QIPYVM",

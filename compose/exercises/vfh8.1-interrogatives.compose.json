@@ -1,0 +1,218 @@
+{
+  "compose": 1,
+  "id": "vfh8.1-interrogatives",
+  "title": "Interrogative Clauses (§8.2)",
+  "subtitle": "Questions as sets of propositions, built with an operator of type ⟨s,t⟩",
+  "notation": "hk",
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "nora idris petra addressee",
+      "s": "w0"
+    },
+    "variables": {
+      "e": "x y z",
+      "s": "w w' w'' w'''",
+      "st": "p q r",
+      "et": "P Q X Y",
+      "t": "u v"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Nora"
+      ],
+      "denotation": "nora"
+    },
+    {
+      "words": [
+        "Idris"
+      ],
+      "denotation": "idris"
+    },
+    {
+      "words": [
+        "Petra"
+      ],
+      "denotation": "petra"
+    },
+    {
+      "words": [
+        "you"
+      ],
+      "denotation": "addressee"
+    },
+    {
+      "words": [
+        "?"
+      ],
+      "denotation": "Lp.Lq.(p = q)"
+    },
+    {
+      "words": [
+        "who"
+      ],
+      "denotation": "LX.Ex[human(w0,x) & X(x)]"
+    },
+    {
+      "words": [
+        "somebody"
+      ],
+      "denotation": "LX.Ex[human(w0,x) & X(x)]"
+    },
+    {
+      "words": [
+        "which-poet"
+      ],
+      "denotation": "LX.Ex[poet(w0,x) & X(x)]"
+    },
+    {
+      "words": [
+        "see"
+      ],
+      "denotation": "Ly.Lx.see(w0,x,y)"
+    },
+    {
+      "words": [
+        "admire"
+      ],
+      "denotation": "Ly.Lx.admire(w0,x,y)"
+    },
+    {
+      "words": [
+        "talk-to"
+      ],
+      "denotation": "Ly.Lx.talk_to(w0,x,y)"
+    },
+    {
+      "words": [
+        "called"
+      ],
+      "denotation": "Lx.call(w0,x)"
+    },
+    {
+      "words": [
+        "or"
+      ],
+      "denotation": "Lu.Lv.[v V u]"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "functionApplication": true,
+      "nonBranchingNodes": true,
+      "intensionalFunctionApplication": true,
+      "predicateAbstraction": true
+    }
+  },
+  "exercises": [
+    {
+      "id": "basic",
+      "title": "A. Three kinds of question (§8.2.1)",
+      "instructions": "“?” with the trace of a silent operator says of a proposition that it is the one its sister expresses. The trace is of type ⟨s,t⟩, and abstraction over it at the top gives a set of propositions, of type ⟨⟨s,t⟩,t⟩.",
+      "derivations": [
+        {
+          "id": "s9",
+          "sentence": "Who did Nora see? (9)",
+          "tree": "[.CP 1 [.CP who [.LP 2 [.CP [.C ? t_1<s,t> ] [.S Nora [.VP see t_2 ] ] ] ] ] ]",
+          "targets": [
+            "Lp.Ex[human(w0,x) & (p = Lw'.see(w',nora,x))]"
+          ]
+        },
+        {
+          "id": "s11",
+          "sentence": "Did Nora see Petra? (11)",
+          "tree": "[.CP 1 [.CP [.C ? t_1<s,t> ] [.S Nora [.VP see Petra ] ] ] ]",
+          "targets": [
+            "Lp.(p = Lw'.see(w',nora,petra))"
+          ]
+        },
+        {
+          "id": "s13",
+          "sentence": "Did Nora see Petra, or did she see Idris? (13)",
+          "tree": "[.CP 1 [.CP [.CP [.C ? t_1<s,t> ] [.S Nora [.VP see Petra ] ] ] [.ConjP or [.CP [.C ? t_1<s,t> ] [.S Nora [.VP see Idris ] ] ] ] ] ]",
+          "targets": [
+            "Lp.[(p = Lw'.see(w',nora,petra)) V (p = Lw'.see(w',nora,idris))]"
+          ]
+        },
+        {
+          "id": "s16",
+          "sentence": "Which poet called? (16)",
+          "tree": "[.CP 1 [.CP which-poet [.LP 2 [.CP [.C ? t_1<s,t> ] [.S t_2 called ] ] ] ] ]",
+          "targets": [
+            "Lp.Ex[poet(w0,x) & (p = Lw'.call(w',x))]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "height",
+      "title": "B. High and low quantifiers (§8.2.3)",
+      "instructions": "“who” and “somebody” have the same entry. Each tree composes. The Wh-Licensing Principle (21) keeps “who” above “?” and “somebody” below it, so the second and third structures are ruled out by the syntax.",
+      "derivations": [
+        {
+          "id": "s20b",
+          "sentence": "Did Nora see somebody? (20b)",
+          "tree": "[.CP 1 [.CP [.C ? t_1<s,t> ] [.S somebody [.LP 2 [.S Nora [.VP see t_2 ] ] ] ] ] ]",
+          "targets": [
+            "Lp.(p = Lw'.Ex[human(w',x) & see(w',nora,x)])"
+          ]
+        },
+        {
+          "id": "s19b",
+          "sentence": "Who did Nora see? (19b), ruled out",
+          "tree": "[.CP 1 [.CP [.C ? t_1<s,t> ] [.S who [.LP 2 [.S Nora [.VP see t_2 ] ] ] ] ] ]",
+          "targets": [
+            "Lp.(p = Lw'.Ex[human(w',x) & see(w',nora,x)])"
+          ]
+        },
+        {
+          "id": "s20a",
+          "sentence": "Did Nora see somebody? (20a), ruled out",
+          "tree": "[.CP 1 [.CP somebody [.LP 2 [.CP [.C ? t_1<s,t> ] [.S Nora [.VP see t_2 ] ] ] ] ] ]",
+          "targets": [
+            "Lp.Ex[human(w0,x) & (p = Lw'.see(w',nora,x))]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exercises",
+      "title": "C. Two wh-phrases, and “or” (Ex. 8.1, 8.2)",
+      "instructions": "Both wh-phrases are above “?”. The question with “or” has two structures: “or” joins two interrogatives on the alternative reading and two clauses under one “?” on the polar reading, with the repeated words unpronounced.",
+      "derivations": [
+        {
+          "id": "ex81",
+          "sentence": "Who admires who? (22)",
+          "tree": "[.CP 1 [.CP who [.LP 2 [.CP who [.LP 3 [.CP [.C ? t_1<s,t> ] [.S t_2 [.VP admire t_3 ] ] ] ] ] ] ] ]",
+          "targets": [
+            "Lp.Ex[human(w0,x) & Ey[human(w0,y) & (p = Lw'.admire(w',x,y))]]"
+          ]
+        },
+        {
+          "id": "ex82alt",
+          "sentence": "Did you talk to Idris or Petra? (23), alternative reading",
+          "tree": "[.CP 1 [.CP [.CP [.C ? t_1<s,t> ] [.S you [.VP talk-to Idris ] ] ] [.ConjP or [.CP [.C ? t_1<s,t> ] [.S you [.VP talk-to Petra ] ] ] ] ] ]",
+          "targets": [
+            "Lp.[(p = Lw'.talk_to(w',addressee,idris)) V (p = Lw'.talk_to(w',addressee,petra))]"
+          ]
+        },
+        {
+          "id": "ex82pol",
+          "sentence": "Did you talk to Idris or Petra? (23), polar reading",
+          "tree": "[.CP 1 [.CP [.C ? t_1<s,t> ] [.S [.S you [.VP talk-to Idris ] ] [.ConjP or [.S you [.VP talk-to Petra ] ] ] ] ] ]",
+          "targets": [
+            "Lp.(p = Lw'.[talk_to(w',addressee,idris) V talk_to(w',addressee,petra)])"
+          ]
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §8.2",
+    "tags": [
+      "intensional-semantics"
+    ]
+  }
+}

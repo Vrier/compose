@@ -5,12 +5,10 @@ Seventeen worksheets and 127 derivations after:
 > von Fintel, Kai & Irene Heim. 1997–2023. *Intensional semantics*. MIT.
 > <https://github.com/fintelkai/fintel-heim-intensional-notes>
 
-`source.mjs` holds the worksheets. `npm run bundle:vfh` writes them to
-`von-fintel-heim.compose-bundle.json`, which opens in COMPOSE with **Open a file…**.
+The worksheets are `compose/exercises/vfh*.compose.json`, in the library with the rest
+(the owner's decision, 2026-12-23): family `vfh`, code `7CFQFB`. After editing one, run
+`npm run bundle:vfh`, which writes `compose/bundles/von-fintel-heim.compose-bundle.json`.
 `test/von-fintel-heim.mjs` (in `npm test`) works every derivation.
-
-The set is not in the library. A library code never changes once it is published, so the
-decision to add it is the owner's.
 
 ## What is the notes' and what is ours
 

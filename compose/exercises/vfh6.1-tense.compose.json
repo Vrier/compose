@@ -1,0 +1,287 @@
+{
+  "compose": 1,
+  "id": "vfh6.1-tense",
+  "title": "Tenses as Quantifiers over Times (§6.1–6.3)",
+  "subtitle": "Indices with a world and a time, frame adverbials, and scope",
+  "notation": "hk",
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "greta speaker",
+      "s": "w0",
+      "<s,i>": "time",
+      "<s,<i,s>>": "at",
+      "i": "may_day nineties"
+    },
+    "variables": {
+      "e": "x y z",
+      "s": "w w' w'' w'''",
+      "st": "p q r",
+      "et": "P Q X Y",
+      "i": "t",
+      "v": "e",
+      "vt": "V",
+      "<s,st>": "R",
+      "t": "u"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Greta"
+      ],
+      "denotation": "greta"
+    },
+    {
+      "words": [
+        "I"
+      ],
+      "denotation": "speaker"
+    },
+    {
+      "words": [
+        "every"
+      ],
+      "denotation": "LX.LY.Ax[X(x) -> Y(x)]"
+    },
+    {
+      "words": [
+        "professor"
+      ],
+      "denotation": "Lx.professor(w0,x)"
+    },
+    {
+      "words": [
+        "be-tired"
+      ],
+      "denotation": "Lx.tired(w0,x)"
+    },
+    {
+      "words": [
+        "be-a-novice"
+      ],
+      "denotation": "Lx.novice(w0,x)"
+    },
+    {
+      "words": [
+        "lock-the-gate"
+      ],
+      "denotation": "Lx.lock(w0,x)"
+    },
+    {
+      "words": [
+        "NEG"
+      ],
+      "denotation": "Lu.~u"
+    },
+    {
+      "words": [
+        "PRES"
+      ],
+      "denotation": "Lu.u"
+    },
+    {
+      "words": [
+        "PAST"
+      ],
+      "denotation": "Lp.Et[t < time(w0) & p(at(w0,t))]"
+    },
+    {
+      "words": [
+        "woll"
+      ],
+      "denotation": "Lp.Et[time(w0) < t & p(at(w0,t))]"
+    },
+    {
+      "words": [
+        "on-May-Day-mod"
+      ],
+      "denotation": "Lp.[p(w0) & time(w0) ⊆ may_day]"
+    },
+    {
+      "words": [
+        "on-May-Day"
+      ],
+      "denotation": "time(w0) ⊆ may_day"
+    },
+    {
+      "words": [
+        "in-the-Nineties"
+      ],
+      "denotation": "time(w0) ⊆ nineties"
+    },
+    {
+      "words": [
+        "C"
+      ],
+      "denotation": "c(w0)"
+    },
+    {
+      "words": [
+        "PAST-2"
+      ],
+      "denotation": "Lp : Et[t < time(w0) & p(at(w0,t))] . Lq.Et[t < time(w0) & [p(at(w0,t)) & q(at(w0,t))]]"
+    },
+    {
+      "words": [
+        "woll-2"
+      ],
+      "denotation": "Lp : Et[time(w0) < t & p(at(w0,t))] . Lq.Et[time(w0) < t & [p(at(w0,t)) & q(at(w0,t))]]"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "functionApplication": true,
+      "nonBranchingNodes": true,
+      "intensionalFunctionApplication": true,
+      "predicateAbstraction": true
+    }
+  },
+  "exercises": [
+    {
+      "id": "simple",
+      "title": "A. PRES, PAST and woll (§6.1)",
+      "instructions": "w stands for the index of evaluation, a world with a time. time(w) is its time, and at(w,t) is the index with the same world and the time t. PAST and woll take the intension of the clause.",
+      "derivations": [
+        {
+          "id": "s2",
+          "sentence": "Greta is tired. (2)",
+          "tree": "[.TP PRES [.VP Greta be-tired ] ]",
+          "targets": [
+            "tired(w0,greta)"
+          ]
+        },
+        {
+          "id": "s3",
+          "sentence": "Greta was tired. (3)",
+          "tree": "[.TP PAST [.VP Greta be-tired ] ]",
+          "targets": [
+            "Et[t < time(w0) & tired(at(w0,t),greta)]"
+          ]
+        },
+        {
+          "id": "s4",
+          "sentence": "Greta will be tired. (4)",
+          "tree": "[.TP PRES [.MP woll [.VP Greta be-tired ] ] ]",
+          "targets": [
+            "Et[time(w0) < t & tired(at(w0,t),greta)]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "modifier",
+      "title": "B. A frame adverbial as a modifier (§6.2)",
+      "instructions": "The adverbial adds a condition on the time of its index. In the second tree it is outside the tense (Ex. 6.1): work out which time it is then a condition on.",
+      "derivations": [
+        {
+          "id": "s11",
+          "sentence": "Greta was tired on May Day. (11)",
+          "tree": "[.TP PAST [.VP [.VP Greta be-tired ] on-May-Day-mod ] ]",
+          "targets": [
+            "Et[t < time(w0) & [tired(at(w0,t),greta) & time(at(w0,t)) ⊆ may_day]]"
+          ]
+        },
+        {
+          "id": "ex61",
+          "sentence": "Greta was tired on May Day. (Ex. 6.1)",
+          "tree": "[.TP [.TP PAST [.VP Greta be-tired ] ] on-May-Day-mod ]",
+          "targets": [
+            "Et[t < time(w0) & tired(at(w0,t),greta)] & time(w0) ⊆ may_day"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "restrictor",
+      "title": "C. A frame adverbial as a restrictor (§6.2)",
+      "instructions": "The tense takes the adverbial first and presupposes that some past time satisfies it. The presupposition stands to the left of the colon.",
+      "derivations": [
+        {
+          "id": "s16",
+          "sentence": "Greta was tired on May Day. (16)",
+          "tree": "[.TP [.T PAST-2 on-May-Day ] [.VP Greta be-tired ] ]",
+          "targets": [
+            "Et[t < time(w0) & time(at(w0,t)) ⊆ may_day] : Et[t < time(w0) & [time(at(w0,t)) ⊆ may_day & tired(at(w0,t),greta)]]"
+          ]
+        },
+        {
+          "id": "future",
+          "sentence": "Greta will be tired on May Day.",
+          "tree": "[.TP [.T woll-2 on-May-Day ] [.VP Greta be-tired ] ]",
+          "targets": [
+            "Et[time(w0) < t & time(at(w0,t)) ⊆ may_day] : Et[time(w0) < t & [time(at(w0,t)) ⊆ may_day & tired(at(w0,t),greta)]]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scope",
+      "title": "D. A quantifier and a tense (Ex. 6.2)",
+      "instructions": "In the first tree “every professor” is under the tense and in the second over it. Compare the index at which “professor” is evaluated.",
+      "derivations": [
+        {
+          "id": "s18",
+          "sentence": "Every professor was a novice in the Nineties. (18)",
+          "tree": "[.TP [.T PAST-2 in-the-Nineties ] [.VP [.DP every professor ] be-a-novice ] ]",
+          "targets": [
+            "Et[t < time(w0) & time(at(w0,t)) ⊆ nineties] : Et[t < time(w0) & [time(at(w0,t)) ⊆ nineties & Ax[professor(at(w0,t),x) -> novice(at(w0,t),x)]]]"
+          ]
+        },
+        {
+          "id": "s18b",
+          "sentence": "Every professor was a novice in the Nineties. (18), subject over the tense",
+          "tree": "[.TP [.DP every professor ] [.LP 7 [.TP [.T PAST-2 in-the-Nineties ] [.VP t_7 be-a-novice ] ] ] ]",
+          "targets": [
+            "Et[t < time(w0) & time(at(w0,t)) ⊆ nineties] : Ax[professor(w0,x) -> Et[t < time(w0) & [time(at(w0,t)) ⊆ nineties & novice(at(w0,t),x)]]]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "title": "E. Tense and negation (§6.3)",
+      "instructions": "The first two trees have the unrestricted PAST in its two scopes (Ex. 6.4). The last two have the restricted one with a silent restrictor C, a set of indices the context gives (Ex. 6.5).",
+      "derivations": [
+        {
+          "id": "s26a",
+          "sentence": "I didn’t lock the gate. (26a)",
+          "tree": "[.TP PAST [.NegP NEG [.VP I lock-the-gate ] ] ]",
+          "targets": [
+            "Et[t < time(w0) & ~lock(at(w0,t),speaker)]"
+          ]
+        },
+        {
+          "id": "s26b",
+          "sentence": "I didn’t lock the gate. (26b)",
+          "tree": "[.NegP NEG [.TP PAST [.VP I lock-the-gate ] ] ]",
+          "targets": [
+            "~Et[t < time(w0) & lock(at(w0,t),speaker)]"
+          ]
+        },
+        {
+          "id": "r26a",
+          "sentence": "I didn’t lock the gate. (26a), restricted",
+          "tree": "[.TP [.T PAST-2 C ] [.NegP NEG [.VP I lock-the-gate ] ] ]",
+          "targets": [
+            "Et[t < time(w0) & c(at(w0,t))] : Et[t < time(w0) & [c(at(w0,t)) & ~lock(at(w0,t),speaker)]]"
+          ]
+        },
+        {
+          "id": "r26b",
+          "sentence": "I didn’t lock the gate. (26b), restricted",
+          "tree": "[.NegP NEG [.TP [.T PAST-2 C ] [.VP I lock-the-gate ] ] ]",
+          "targets": [
+            "Et[t < time(w0) & c(at(w0,t))] : ~Et[t < time(w0) & [c(at(w0,t)) & lock(at(w0,t),speaker)]]"
+          ]
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "source": "after von Fintel & Heim, Intensional Semantics (MIT lecture notes, 1997-2023), §6.1-6.3",
+    "tags": [
+      "intensional-semantics"
+    ]
+  }
+}

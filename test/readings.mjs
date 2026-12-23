@@ -85,8 +85,9 @@ for (const { key, set } of library) for (const g of set.groups) for (const p of 
   if (allow.shift && allow.shift.raiseO && !allow.qr) { const v = ['trusts', 'councils', 'fears', 'loves', 'helps'].find((w) => p.tree.indexOf(w) !== -1); plans.push((d) => shift(d, v, 'raiseO'), (d) => shift(shift(d, v, 'raiseS'), v, 'raiseO')); }
   else if (key === 'montague-ptq-int') plans.push((d) => d, (d) => { raise(d, say(gqs[0])); return shift(d, 't_1', 'lift'); });      // a term phrase is lifted to stand where a verb takes one
   else if (gqs.length === 2) plans.push((d) => raise(raise(d, say(gqs[1])), say(gqs[0])), (d) => raise(raise(d, say(gqs[0])), say(gqs[1])));
-  else plans.push((d) => raise(d, say(gqs[0]), 1), (d) => raise(d, say(gqs[0]), 0));
-  for (const order of [[0, 1], [1, 0]]) {
+  else for (let c = p.targets.length - 1; c >= 0; c--) plans.push((d) => raise(d, say(gqs[0]), c));      // one landing site to a reading (three in vfh4.1, S148)
+  const inTurn = plans.map((_, i) => i);
+  for (const order of [inTurn, inTurn.slice().reverse()]) {
     let found = [], kept = {}; const seen = [];
     for (const i of order) {
       const d = finish(plans[i](finish(begin(set, p, kept)))), r = enter(p, set, found, d);
@@ -97,13 +98,13 @@ for (const { key, set } of library) for (const g of set.groups) for (const p of 
       found = r.found; seen.push(r.v.t); readings++;
       kept = R.keptOf(d.base, d.tree, d.meanings);
       ok(Object.keys(kept).length > 0 && Object.keys(kept).every((id) => !kept[id].shifted && !!F.findNodeById(d.base, id)), name + ': something is kept, and nothing raised or shifted');
-      ok(same(R.tally(p, { meanings: R.pack({}, found, null) }), { got: found.length, of: 2 }), name + ': the list counts it');
+      ok(same(R.tally(p, { meanings: R.pack({}, found, null) }), { got: found.length, of: p.targets.length }), name + ': the list counts it');
     }
-    ok(new Set(seen).size === p.targets.length, name + ': both readings are found', seen.join());
-    ok(R.slots(p, set, found).every((s) => s.done && s.name), name + ': and both slots are filled');
+    ok(new Set(seen).size === p.targets.length, name + ': every reading is found', seen.join());
+    ok(R.slots(p, set, found).every((s) => s.done && s.name), name + ': and every slot is filled');
   }
 }
-ok(items === 18 && readings === 72, 'the library has its readings', items + ' ' + readings);
+ok(items === 20 && readings === 82, 'the library has its readings', items + ' ' + readings);
 
 /* ---- B. one sentence by every route --------------------------------------- */
 {

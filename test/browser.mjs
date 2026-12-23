@@ -961,6 +961,13 @@ const JOURNEYS = [
     await p.goto(base + '/');
     await seen(p, '.tree-wrap [data-nodeid]');
     const box = p.locator('.sb-search input');
+    // S148: a book is found by its authors, and every result is listed
+    for (const [q, least] of [['von fintel', KEYS.filter((k) => k.startsWith('vfh')).length], ['heim', 25]]) {
+      await box.fill(q);
+      await seen(p, '.sb-kicker:has-text("Library")');
+      const n = Number((await p.locator('.sb-scroll .sb-kicker').first().innerText()).replace(/\D/g, ''));
+      must(n >= least && n === await count(p, '.sb-scroll .sb-ws-row'), 'a search for "' + q + '" lists all it counts');
+    }
     await box.fill('relative clauses');
     await seen(p, '.sb-kicker:has-text("Library")');
     must((await p.locator('.sb-scroll .sb-ws-row').first().innerText()).includes(title), 'a title that matches comes first');
@@ -973,7 +980,7 @@ const JOURNEYS = [
     await seen(p, '.sb-kicker:has-text("1 result")');
     checks++;
     // a book's name finds its worksheets, and the palette has them too
-    await box.fill('heim');
+    await box.fill('kratzer');
     await until(p, () => document.querySelectorAll('.sb-scroll .sb-ws-row').length === 8);
     await p.keyboard.press('ControlOrMeta+k');
     await p.locator('.pal input').fill('partee');

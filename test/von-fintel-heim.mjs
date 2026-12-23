@@ -1,8 +1,8 @@
 /* ===========================================================================
    COMPOSE — the companion to von Fintel & Heim, Intensional Semantics (S148)
 
-   The package is not in the library, so the library's suites do not see it.
-   Every derivation has to compose by its worksheet's own rules, come to its
+   Beside what the library's suites ask of every worksheet, every derivation has
+   to compose by its worksheet's own rules, come to its
    target, be sent back with another meaning, and take each of its steps as the
    app shows them. No external dependencies.
    =========================================================================== */
@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bundle, text } from '../scripts/make-vfh-bundle.mjs';
+import { execFileSync } from 'node:child_process';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), SRC = path.join(HERE, '..', 'compose');
 globalThis.window = globalThis;
@@ -23,7 +23,9 @@ E.setNotation('hk');
 
 let n = 0, trees = 0, steps = 0; const fails = [];
 const ok = (name, cond, extra) => { n++; if (!cond) fails.push(name + (extra ? ' — ' + extra : '')); return cond; };
-ok('the bundle is as its source gives it (npm run bundle:vfh)', fs.readFileSync(path.join(HERE, '..', 'packages', 'von-fintel-heim', 'von-fintel-heim.compose-bundle.json'), 'utf8') === text);
+const bundle = JSON.parse(fs.readFileSync(path.join(SRC, 'bundles', 'von-fintel-heim.compose-bundle.json'), 'utf8')), text = JSON.stringify(bundle);
+let fresh = true; try { execFileSync(process.execPath, [path.join(HERE, '..', 'scripts', 'make-vfh-bundle.mjs'), '--check'], { stdio: 'ignore' }); } catch (e) { fresh = false; }
+ok('the bundle is as the worksheets give it (npm run bundle:vfh)', fresh);
 ok('within what a hosted companion holds', text.length < 2e6 && bundle.exercises.length <= 40 && new Set(bundle.exercises.map((x) => x.key)).size === bundle.exercises.length);
 
 for (const { key, content } of bundle.exercises) {
