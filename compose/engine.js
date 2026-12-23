@@ -660,7 +660,14 @@
   // error state and never grade against it (W13e). Control flow is identical
   // to the historical normalize(), so `term` is byte-for-byte what normalize
   // always returned.
+  // S147: the one-point laws can put a function where a variable was applied
+  // (∀p[p = λw.φ → p(w')] is (λw.φ)(w')), so what they leave is reduced again.
   function normalizeInfo(e, max = 1000) {
+    let r = normalizeOnce(e, max);
+    for (let k = 0; k < 20 && r.complete && betaStep(r.term); k++) r = normalizeOnce(r.term, max);
+    return r;
+  }
+  function normalizeOnce(e, max) {
     let cur = e, guard = 0, complete = false;
     // Interleave β-reduction with Def-floating: floating Def out of an application
     // can expose a fresh redex (App(Def(φ,f),a) → Def(φ,App(f,a))), so loop until stable.
@@ -1099,7 +1106,9 @@
     }
     return '';
   }
-  function varNoItalic(v) { return '<i class="lx-bv">' + esc(v) + '</i>'; }
+  // a bound variable as its occurrences are printed: the H&K notation writes w0 as w
+  const boundName = (v) => (_disp === 'hk' && v === 'w0' ? 'w' : v);
+  function varNoItalic(v) { return '<i class="lx-bv">' + esc(boundName(v)) + '</i>'; }
   function opGlyph(op) { return { '∧': '∧', '∨': '∨', '→': '→', '↔': '↔', '=': '=', '≠': '≠', '<': '<', '>': '>', '⊆': '⊆', '≤': '≤', '⊕': '⊕', '⊓': '⊓' }[op] || op; }
   function opClass(op) { return { '∧': 'and', '∨': 'or', '→': 'imp', '↔': 'iff', '=': 'eq', '≠': 'neq', '<': 'lt', '>': 'gt', '⊆': 'sub', '≤': 'leq', '⊕': 'oplus', '⊓': 'sqcap' }[op] || 'op'; }
 
@@ -1123,8 +1132,8 @@
       case 'card': s = '|' + toStr(e.e, 0) + '|'; break;
       case 'def': s = (_disp === 'hk') ? (toStr(e.cond, 3) + ' : ' + toStr(e.e, 0)) : ('∂(' + toStr(e.cond, 0) + ') ∧ ' + toStr(e.e, 2)); break;
       case 'bin': s = toStr(e.l, prec(e) + (e.op === '→' || e.op === '↔' ? 1 : 0)) + ' ' + opGlyph(e.op) + ' ' + toStr(e.r, prec(e)); break;
-      case 'lam': { if (e.dom) { s = 'λ' + e.v + ' : ' + toStr(e.dom, 1) + ' . ' + toStr(e.body, 0); break; } let chain = [], cur = e; while (cur.t === 'lam' && !cur.dom) { chain.push(cur.v); cur = cur.body; } s = chain.map((v) => 'λ' + v).join('') + '.' + toStr(cur, 0); break; }
-      case 'quant': s = e.q + e.v + '.' + toStr(e.body, 0); break;
+      case 'lam': { if (e.dom) { s = 'λ' + boundName(e.v) + ' : ' + toStr(e.dom, 1) + ' . ' + toStr(e.body, 0); break; } let chain = [], cur = e; while (cur.t === 'lam' && !cur.dom) { chain.push(cur.v); cur = cur.body; } s = chain.map((v) => 'λ' + boundName(v)).join('') + '.' + toStr(cur, 0); break; }
+      case 'quant': s = e.q + boundName(e.v) + '.' + toStr(e.body, 0); break;
     }
     if (prec(e) < parentPrec) s = '(' + s + ')';
     return s;
