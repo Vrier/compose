@@ -1,0 +1,128 @@
+/* ===========================================================================
+   COMPOSE — the card on what is pointed at (S139).
+
+   compose/cards.js puts what links.js says of a part of the tree into a card,
+   with the rule's definition and the terms as links. A card that says nothing,
+   a link that leads nowhere or a step that is not the node's meaning would
+   teach something false, so this suite makes the card of every node of every
+   tree in the library and checks what it says.
+
+     node test/cards.mjs
+   =========================================================================== */
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(HERE, '..'), EX = path.join(ROOT, 'compose', 'exercises');
+globalThis.window = globalThis;
+window.LC_FILES = {}; window.LC_ORDER = [];
+globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+['engine.js', 'tiles.js', 'lcformat.js', 'exercises.js', 'links.js', 'cards.js'].forEach((f) => vm.runInThisContext(fs.readFileSync(path.join(ROOT, 'compose', f), 'utf8'), { filename: f }));
+const F = window.LCFormat, L = window.ComposeLinks, C = window.ComposeCards, E = window.LC;
+
+let n = 0; const fails = [];
+const ok = (c, name, extra) => { n++; if (!c) fails.push(name + (extra !== undefined ? '\n      ' + String(extra).slice(0, 500) : '')); return !!c; };
+const eq = (a, b, name) => ok(a === b, name, 'got   ' + a + '\n      want  ' + b);
+const text = (list) => (list || []).map((p) => p.text).join('');
+const terms = (list) => (list || []).filter((p) => p.term).map((p) => p.term);
+
+/* ---- A. The definitions ------------------------------------------------------- */
+// every link leads to a definition, every definition is reached from somewhere,
+// and none is written against the house style
+const reached = new Set(C.WORDS.map((w) => w[1]));
+const STYLE = [[/—/, 'an em-dash'], [/, not |rather than|\bnot \w+ but /, 'a contrast'], [/\b(Note|Notice|Crucially|Importantly|simply|merely|clearly|obviously)\b/, 'a nudge'], [/\b(I|we|our)\b/, 'first person'], [/\?/, 'a question'], [/ize\b|izing\b|ized\b|\bcolor/, 'American spelling']];
+for (const [kind, table] of [['term', C.TERMS], ['rule', C.RULES]]) {
+  for (const key of Object.keys(table)) {
+    const d = table[key], list = C.pieces(d.text);
+    ok(!!d.title && text(list).length > 20, kind + ' ' + key + ' has a title and a text');
+    ok(!/\[\[|\]\]/.test(text(list)), kind + ' ' + key + ': every [[link]] is read', text(list));
+    ok(/[.)]$/.test(d.text), kind + ' ' + key + ' ends in a full stop');
+    for (const t of terms(list)) { ok(!!C.TERMS[t], kind + ' ' + key + ' links to ' + t + ', which has a definition'); reached.add(t); }
+    if (kind === 'term') ok(terms(list).indexOf(key) === -1, 'term ' + key + ' does not link to itself');
+    for (const [re, what] of STYLE) ok(!re.test(d.text.replace(/Generalized/g, '')), kind + ' ' + key + ' has no ' + what, d.text);
+  }
+}
+ok(C.termCard('nothing') === null, 'a term with no definition has no card');
+
+/* ---- B. A sentence in pieces ---------------------------------------------------- */
+{
+  const s = C.sentence('“the index man” left the trace t₁, which the index 1 binds.', null);
+  eq(text(s), '“the index man” left the trace t₁, which the index 1 binds.', 'the pieces of a sentence make the sentence');
+  eq(terms(s).join(' '), 'trace index bind', 'trace, index and binds are links, each once');
+  ok(s.some((p) => p.text === '“the index man”' && !p.term), 'the quoted words are left whole');
+  const two = C.sentence('A part from “grey” and a part from “cat”.', [{ text: '“grey”', c: 'a' }, { text: '“cat”', c: 'b' }]);
+  eq(two.filter((p) => p.c).map((p) => p.text + p.c).join(' '), '“grey”a “cat”b', 'the two sisters keep their colours');
+  const twice = C.sentence('x₁ is free here, and is free there.', null);
+  eq(terms(twice).length, 1, 'a word is a link the first time only');
+}
+
+/* ---- C. Types -------------------------------------------------------------------- */
+{
+  const card = (t) => C.typeCard(t);
+  eq(card('e').title, 'e', 'the card of e'); ok(/individuals/.test(text(card('e').say)), 'e is the type of individuals');
+  ok(terms(card('⟨e,t⟩').say).indexOf('predicate') > -1, '⟨e,t⟩ is the type of a predicate');
+  ok(terms(card('⟨⟨e,t⟩,t⟩').say).indexOf('gq') > -1, '⟨⟨e,t⟩,t⟩ is the type of a generalized quantifier');
+  ok(/of type e and gives a meaning of type ⟨e,t⟩/.test(text(card('⟨e,⟨e,t⟩⟩').say)), 'a function type names what it takes and what it gives', text(card('⟨e,⟨e,t⟩⟩').say));
+  eq(card({ from: 's', to: 't' }).title, '⟨s,t⟩', 'a type given as the engine holds it');
+  ok(/any/.test(text(card('σ').say)), 'a Greek letter stands for any type');
+  ok(card('') === null && card(null) === null, 'no type, no card');
+  for (const t of ['e', '⟨e,t⟩', '⟨⟨e,t⟩,t⟩', '⟨e,⟨e,t⟩⟩', 'σ']) terms(card(t).say).forEach((k) => reached.add(k));
+}
+for (const key of Object.keys(C.TERMS)) { ok(reached.has(key), 'term ' + key + ' is linked from somewhere'); ok(!!C.termCard(key) && C.termCard(key).title === C.TERMS[key].title, 'term ' + key + ' has a card'); }
+
+/* ---- D. The card of every node of the library ------------------------------------- */
+const files = fs.readdirSync(EX).filter((f) => f.endsWith('.json')).sort();
+const load = (f) => { const p = F.parseFile(fs.readFileSync(path.join(EX, f), 'utf8'), f); const set = p.set || p; E.setNotation(set.notation || 'cc'); return set; };
+const items = (set) => (set.groups || []).flatMap((g) => g.problems || g.items || []).filter((p) => p.tree);
+let cards = 0, steps = 0, typed = 0, trees = 0; const rules = {}, kinds = {};
+for (const f of files) {
+  const set = load(f);
+  for (const p of items(set)) {
+    let root; try { root = F.parseTree(p.tree); } catch (e) { continue; }
+    const sol = F.solveTree(root, set), meaning = (x) => (sol[x.id] && sol[x.id].term ? sol[x.id] : null);
+    let M; try { M = L.model(set, root, meaning); } catch (e) { ok(false, f + ': the model of ' + p.tree, e.message); continue; }
+    trees++;
+    for (const id of Object.keys(M.at)) {
+      const r = M.at[id], here = f + ' ' + id;
+      if (r.type !== undefined && r.type !== null) { const t = C.typeCard(r.type); typed++; ok(!!t && t.title === E.typeToStr(r.type) && text(t.say).length > 10, here + ': its type has a card'); }
+      for (const step of [false, true]) {
+        const spec = { node: id, step }, link = L.nodeLink(M, id, step);
+        const c = C.cardOf(M, link, spec, true);
+        if (!link) { ok(c === null, here + ': no link, no card'); continue; }
+        cards++; kinds[link.kind] = (kinds[link.kind] || 0) + 1;
+        if (!ok(!!c && !!c.title && !!c.kicker && text(c.say).length > 8, here + ': a card with a title and a sentence', c && JSON.stringify(c).slice(0, 300))) continue;
+        for (const t of terms(c.say).concat(terms(c.def))) ok(!!C.TERMS[t], here + ': the link ' + t + ' has a definition');
+        ok(/[.]$/.test(text(c.say)), here + ': the sentence ends in a full stop', text(c.say));
+        ok(/^[A-Z“λ∀∃ιa-zₓ0-9]/.test(text(c.say)) && !/^[a-z]{2}/.test(text(c.say)), here + ': the sentence starts with a capital, a name or a symbol', text(c.say));
+        if (link.kind !== 'step') { ok(!c.step && !c.def, here + ': only a rule has a step and a definition'); continue; }
+        rules[c.title] = (rules[c.title] || 0) + 1;
+        ok(!!c.def, here + ': the rule ' + (r.rule || 'PA') + ' has a definition', c.title);
+        ok(text(c.say).indexOf(c.title + ':') !== 0, here + ': the sentence does not repeat the rule', text(c.say));
+        ok(c.foot.length === 2 && c.foot[0].ref === 'rules' && c.foot[1].ref === 'notes', here + ': a rule leads to Rules and to Notes');
+        if (!c.step) continue;
+        steps++;
+        // what the step comes to is the node's meaning, and what it starts from reduces to it
+        const m = meaning(r.node), base = m.shifted && m.baseMeaning ? m.baseMeaning : m;
+        ok(E.alphaEqualAC(E.normalize(c.step.to), E.normalize(base.term)) || E.equivACη(c.step.to, base.term), here + ': the step comes to the meaning of the node', E.toStr ? E.toStr(c.step.to) : '');
+        const from = r.pa ? E.Lam('x' + r.pa.idx, c.step.from) : c.step.from;   // Predicate Abstraction puts a λ on what it starts from
+        ok(E.alphaEqualAC(E.normalize(from), E.normalize(base.term)) || E.equivACη(E.normalize(from), base.term), here + ': the step starts from what comes to it');
+        ok(typeof E.toHTML(c.step.from) === 'string' && E.toHTML(c.step.from).length > 0, here + ': the step prints');
+      }
+    }
+  }
+}
+ok(trees > 300 && cards > 2000, 'the library was walked', trees + ' trees, ' + cards + ' cards');
+for (const r of ['Function Application', 'Predicate Modification', 'Predicate Abstraction']) ok(rules[r] > 0, r + ' has cards in the library');
+ok(kinds.step > 0 && kinds.phrase > 0, 'steps and phrases both have cards', JSON.stringify(kinds));
+// a card without a reading has no Notes
+{
+  const set = load('ch6.1-fa.compose.json'), p = items(set)[0], root = F.parseTree(p.tree), sol = F.solveTree(root, set);
+  const M = L.model(set, root, (x) => (sol[x.id] && sol[x.id].term ? sol[x.id] : null));
+  const c = C.cardOf(M, L.nodeLink(M, root.id, true), { node: root.id, step: true }, false);
+  ok(!!c && c.foot.length === 1 && c.foot[0].ref === 'rules', 'no reading, no Notes at the foot of a card');
+}
+
+if (fails.length) { console.error('✗ cards suite: ' + fails.length + ' of ' + n + ' checks failed'); fails.slice(0, 25).forEach((f) => console.error('  - ' + f)); process.exit(1); }
+console.log('✓ cards suite OK — ' + n + ' checks (' + cards + ' cards on ' + trees + ' library trees, ' + steps + ' with the step written out, ' + typed + ' types; '
+  + Object.keys(C.TERMS).length + ' definitions and ' + Object.keys(C.RULES).length + ' rules)');

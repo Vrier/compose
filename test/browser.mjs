@@ -178,12 +178,70 @@ const JOURNEYS = [
     await isSolved(p);
   }],
 
+  // S139: the card on what is pointed at, kept once its ring has closed
+  ['a card on a composed node', 'desk', async ({ p, base }) => {
+    const S = '.node-box:has(.node-label:text-is("S"))', none = () => until(p, () => !document.querySelector('.lcard'));
+    await p.goto(base + '/');
+    await seen(p, S);
+    for (const l of ['DP', 'VP']) { await click(p, '.node-box:has(.node-label:text-is("' + l + '"))'); await click(p, card('Non-branching')); }
+    await click(p, S);
+    await click(p, card('Function Application'));
+    await p.locator('.dock input').first().fill('run(f)');
+    await p.keyboard.press('Enter');
+    await isSolved(p);
+    await p.mouse.move(2, 2);
+    const at = await still(p, S);
+    await p.mouse.move(at.x + at.width / 2, at.y + at.height / 2, { steps: 4 });
+    await seen(p, '.lcard');
+    must(!(await count(p, '.lcard.is-kept')), 'a card is not kept before its ring has closed');
+    await seen(p, '.lcard.is-kept');
+    must((await p.locator('.lcard-title').first().innerText()) === 'Function Application', 'the card of S names its rule');
+    must((await p.locator('.lcard-step').innerText()).replace(/\s/g, '').includes('run(f)'), 'the card writes out the step');
+    must(await count(p, '.tree-wrap [data-lk]') > 0, 'what the card speaks of stays lit');
+    // a term in it opens its definition, and the pointer gets there across the card
+    const t = await p.locator('.lcard-term').first().boundingBox();
+    await p.mouse.move(t.x + t.width / 2, t.y + t.height / 2, { steps: 10 });
+    await seen(p, '.lcard[data-level="1"].is-kept');
+    must(await count(p, '.lcard') === 2, 'a term opens a card over the first');
+    await p.mouse.move(2, 2, { steps: 6 });
+    await none();
+    must(!(await count(p, '.tree-wrap [data-lk]')), 'the lighting goes with the cards');
+    // the type under a node has a card
+    await p.locator('.tree-wrap .node-type-badge').first().hover();
+    await seen(p, '.lcard');
+    must((await p.locator('.lcard-kicker').first().innerText()) === 'Type', 'a type has a card');
+    await p.mouse.move(2, 2, { steps: 6 });
+    await none();
+    // from the keyboard: I opens the card and takes the keyboard, Escape gives it back
+    await p.locator(S).focus();
+    await p.keyboard.press('i');
+    await seen(p, '.lcard.is-kept');
+    must(await p.evaluate(() => !!document.activeElement.closest('.lcard')), 'I puts the keyboard in the card');
+    await p.keyboard.press('Escape');
+    await none();
+    must(await p.evaluate(() => document.activeElement.matches('.node-box')), 'Escape gives the keyboard back to the node');
+    // the foot of the card leads to the Rules
+    await p.keyboard.press('i');
+    await seen(p, '.lcard.is-kept');
+    await click(p, '.lcard-act[data-ref="rules"]');
+    await seen(p, '.rules-student-view');
+    must(!(await count(p, '.lcard')), 'a link at the foot closes the card');
+  }],
+
   ['an exercise on a tablet', 'tablet', async ({ p, base }) => {
     const key = 'ch6.1-fa', set = sheet(key), pr = set.groups[0].problems[0];
     await openSheet(p, base, key);
     await fits(p, 'the tablet layout');
     for (const s of stepsOf(set, F.parseTree(pr.tree))) await step(p, s);
     await isSolved(p);
+    // S139: a finger on a composed node has its card at once, and a tap elsewhere closes it
+    await p.locator('.tree-wrap .node-box.done:has(.node-rule-tag:text-is("FA"))').first().tap();
+    await seen(p, '.lcard.is-kept');
+    await fits(p, 'the tablet layout with a card');
+    await p.locator('.lcard-term').first().tap();
+    await seen(p, '.lcard[data-level="1"].is-kept');
+    await p.locator('.tb-bar').first().tap({ position: { x: 200, y: 10 } });
+    await until(p, () => !document.querySelector('.lcard'));
     await click(p, '[aria-label="Open navigation"]');
     await seen(p, '.colx-item, .sb-unlock-btn');
     await p.keyboard.press('Escape');

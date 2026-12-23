@@ -161,7 +161,7 @@ scripts/capture-walkthroughs.mjs); `/about/` = citation page; `/_/` = PB
 admin. Worksheets are shared through unlock codes or `.compose.json` files
 only. Instructor content lives in the `versions` collection (bundle JSON),
 validated on save by the real engine running inside PB's goja VM. Deploys:
-push to `main` → GitHub Actions runs all sixteen test suites and the browser
+push to `main` → GitHub Actions runs all seventeen test suites and the browser
 suite → SSH → `deploy/deploy.sh` (pull, build, restart, `deploy/health.sh`) →
 a comparison of the live page with the build. A server that does not answer
 turns the run red (S122). PB data lives in
@@ -512,6 +512,29 @@ formulas above, or a composition step. Nothing is lit until then.
   `data-lkbox`.
 - Two colours, `--link-a` (solid underline) and `--link-b` (dashed), used for
   nothing else. The switch is in the View menu (`lc2-links`).
+
+## The card on what is pointed at
+
+What `links.js` says of a part of the tree is shown in a card beside it (S139):
+the sentence, the step written out, the rule's definition, and the terms in it as
+links to definitions of their own. The type under a node has a card too.
+
+- `compose/cards.js` (plain JS, after `links.js`) has two halves. `cardOf`,
+  `typeCard` and `termCard` say what a card holds, from `TERMS` and `RULES`, where
+  `[[words|key]]` is a link to a term; `sentence` finds the terms in a sentence of
+  `links.js` (`WORDS`). `host` draws the cards in a layer over the page and keeps
+  them: a card the pointer opened is kept once its ring has closed (`HOLD`), and
+  goes when the pointer has left it, what it belongs to and the cards over it.
+- `useLinks` (views.jsx) shows the card: by hover after a rest, by a tap at once.
+  From the keyboard the line (`.link-note`) stays and I opens the card
+  (`linkKeys.more`). While a card is kept the pointer lights nothing else.
+- A definition is ours to word, in the house style; `test/cards.mjs` (in
+  `npm test`) checks that, that every link leads to a definition, and makes the
+  card of every node in the library: the step it writes out has to come to the
+  node's meaning. A new rule of composition needs an entry in `RULES`.
+- The definitions of the Rules tab (`modals.jsx`) and of the rule chooser
+  (`lcformat.js`) are separate texts. A Non-branching Node has no card, since
+  nothing is lit there.
 
 ## Entries the student writes
 

@@ -2648,7 +2648,10 @@ function App() {
     if (group.kind === 'tree') {
       const meanings = (work[k] && work[k].meanings) || {};
       const lf = (work[k] && work[k].lf) || {};
+      // S139: a card on the tree leads to the Rules and the Notes, wherever the layout keeps them
+      const openRef = (tab) => { setRefTab(tab); if (isMobile) setSheet('reference'); else if (isTablet) setDrawer('ref'); else { setPanelOpen(true); setPanelTouched(true); } };
       return <TreeView key={k} set={set} problem={problem} meanings={meanings} allowed={allowed} teacherMode={asTeacher} phone={isMobile} exNav={exNav} answerTiles={answerTiles} onToggleAnswerTiles={toggleAnswerTiles} links={showLinks}
+        hasNotes={hasReading} onReference={openRef}
         viewSwitches={viewSwitches()} stageApi={stageApi} wheelZoom={wheelZoom}
         viewSheet={isMobile ? { on: sheet === 'view', set: (v) => setSheet(v ? 'view' : null), more: () => setSheet('settings') } : null}
         density={t.spacing} showLeaves={t.leaves}

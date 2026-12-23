@@ -3386,6 +3386,51 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
 @media (max-width: 760px) { .link-note { left: 10px; bottom: 8px; max-width: calc(100% - 20px); } }
 @media print { .lk[data-lk] { background: none; border-bottom: 0; } .link-note { display: none; } }
 
+/* ---- S139: the card on what is pointed at ---------------------------------
+   cards.js draws them in a layer of their own over the page, so that the stage
+   never clips one. A card the pointer opened takes no clicks until its ring has
+   closed and it is kept (.is-kept): until then what is under it can be reached.
+   A kept card has the accent on its edge and a button to close it. The colours
+   are the palette's, so the three themes and their dark sides need no rule here. */
+.lcards { position: fixed; inset: 0; z-index: 320; pointer-events: none; }
+.lcard { position: fixed; box-sizing: border-box; width: min(340px, calc(100vw - 16px)); padding: 12px 14px 10px; border-radius: 12px;
+  font-size: 14px; line-height: 1.5; color: var(--ink); background: var(--panel-2); border: 1px solid var(--line);
+  box-shadow: var(--shadow), 0 10px 28px oklch(0.2 0.02 60 / 0.22); pointer-events: none; outline: none; }
+.lcard:not([data-level="0"]) { width: min(300px, calc(100vw - 16px)); }
+.lcard.is-kept { pointer-events: auto; border-color: var(--accent); }
+.lcard:focus-visible, .lcard-term:focus-visible, .lcard-act:focus-visible, .lcard-x:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lcard-head { display: flex; align-items: flex-start; gap: 10px; }
+.lcard-names { flex: 1 1 auto; min-width: 0; }
+.lcard-kicker { font-size: 12px; font-weight: 600; color: var(--muted); }
+.lcard-title { font-size: 16.5px; font-weight: 600; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.lcard-ring { flex: 0 0 auto; margin-top: 1px; }
+.lcard-ring circle { fill: none; stroke-width: 3; }
+.lcard-ring-bed { stroke: var(--line-soft); }
+.lcard-ring-go { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 50.3; stroke-dashoffset: 50.3; animation: lcard-ring 1.2s linear forwards; }
+@keyframes lcard-ring { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .lcard-ring-go { animation-timing-function: steps(4, end); } }
+.lcard.is-kept .lcard-ring, .lcard.is-kept .lcard-hold { display: none; }
+.lcard-x { display: none; flex: 0 0 auto; align-items: center; justify-content: center; width: 28px; height: 28px; margin: -3px -5px 0 0; padding: 0;
+  border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
+.lcard.is-kept .lcard-x { display: inline-flex; }
+.lcard-x:hover { background: var(--hover); color: var(--ink); }
+.lcard-x path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.lcard-say { margin: 6px 0 0; }
+.lcard-def { margin: 8px 0 0; font-size: 13.5px; color: var(--ink-soft); }
+.lcard-term { margin: 0; padding: 0; border: 0; background: none; font: inherit; color: var(--accent-ink); cursor: help;
+  text-decoration: underline dotted; text-underline-offset: 3px; border-radius: 3px; }
+.lcard-term:hover { text-decoration-style: solid; }
+.lcard-step { margin: 8px 0 0; padding: 7px 10px; border-radius: 8px; background: var(--accent-soft); font-size: 13.5px; font-weight: 600; color: var(--accent-ink); overflow-wrap: anywhere; }
+.lcard-step .lcard-to { color: var(--ink); }
+.lcard-foot { display: flex; align-items: center; gap: 16px; margin-top: 10px; border-top: 1px solid var(--line-soft); font-size: 13px; min-height: 30px; margin-bottom: -6px; }
+.lcard.is-kept .lcard-foot:not(:has(.lcard-act)) { display: none; }
+.lcard-act { padding: 6px 0; border: 0; background: none; font: inherit; color: var(--muted); cursor: pointer; border-radius: 4px; }
+.lcard-act::after { content: ' ›'; }
+.lcard-act:hover { color: var(--ink); }
+.lcard-hold { margin-left: auto; padding: 6px 0; font-style: italic; color: var(--muted); }
+.link-note-more { margin-left: 4px; padding: 0 6px; border: 1px solid var(--line-soft); border-radius: 5px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+@media print { .lcards { display: none; } }
+
 /* ---- S124: a phone held sideways ------------------------------------------
    Wide and very low: the tree on the left and the dock on the right, and the
    tabs, or an exercise's way back and reference, down the left edge. With the keyboard up the rules of html.kb-up
@@ -9882,6 +9927,384 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
 </script>
 <script>
 /* ===========================================================================
+   COMPOSE — the card on what is pointed at (S139)
+
+   links.js says what goes with a part of the tree and lights it. This file
+   puts that in a card beside the part: what was done there, the rule and its
+   definition, and the terms in it as links to their own definitions. A card
+   opened by the pointer shows a ring that closes in a little over a second;
+   once it has closed the card stays while the pointer is on it or on what it
+   belongs to, so that its links can be reached. A term opens a card of its
+   own the same way, as deep as the terms go.
+
+   Two halves. The first is what a card says (`cardOf`, `typeCard`,
+   `termCard`), free of the page so that test/cards.mjs can load it. The
+   second (`host`) draws cards on the page and keeps them open and closed.
+
+   A card is { kicker, title, say, def, step, foot }: `say` and `def` are lists
+   of pieces, each { text } with `term` (the key of a definition) or `c` (the
+   colour of a sister, 'a' or 'b'); `step` is { from, to }, two terms; `foot`
+   is a list of { label, ref }, the tab of the reference panel to open.
+   =========================================================================== */
+(function () {
+  const E = window.LC, F = window.LCFormat;
+  const sub = (n) => String(n).replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[d]);
+  const nameOf = (v) => (v === 'w0' ? 'w' : sub(v));
+
+  /* ---- what the terms mean --------------------------------------------------- */
+  // [[words|key]] is a link to another definition; [[key]] where the two are the same.
+  const TERMS = {
+    type: { title: 'Type', text: 'The kind of meaning a node has: e for an individual, t for a truth value, and ⟨σ,τ⟩ for a [[function]] from meanings of type σ to meanings of type τ.' },
+    function: { title: 'Function', text: 'A meaning of a [[type]] ⟨σ,τ⟩. Applied to an [[argument]] of type σ it gives a meaning of type τ.' },
+    argument: { title: 'Argument', text: 'The sister a [[function]] applies to. Its [[type]] is the type the function takes.' },
+    beta: { title: 'β-reduction', text: 'The step that carries out an application: the [[argument]] goes in for the variable of the λ, and the λ goes. (λx.run(x))(f) reduces to run(f).' },
+    predicate: { title: 'Predicate', text: 'A meaning of [[type]] ⟨e,t⟩: true or false of each individual. Any meaning of a type ⟨σ,t⟩ is a predicate in the wider sense.' },
+    gq: { title: 'Generalized quantifier', text: 'A meaning of [[type]] ⟨⟨e,t⟩,t⟩: true or false of each [[predicate]]. ⟦every hobbit⟧ is true of the predicates that hold of every hobbit.' },
+    intension: { title: 'Intension', text: 'A [[function]] from possible worlds, of a [[type]] ⟨s,σ⟩: what an expression means in each world.' },
+    bind: { title: 'Binding', text: 'A λ or a quantifier binds the occurrences of its variable in the formula that follows it. A bound variable takes its value from its binder. A variable that nothing binds is [[free]].' },
+    free: { title: 'Free variable', text: 'An occurrence of a variable that no λ and no quantifier of the formula [[binds|bind]]. A [[trace]] and a pronoun stay free until a node higher in the tree binds them.' },
+    trace: { title: 'Trace', text: 'What a phrase leaves where it stood when it is [[raised|raising]]. The trace tₙ means the variable xₙ, of type e.' },
+    index: { title: 'Index', text: 'The numeral beside the clause a phrase is [[raised|raising]] to. The node over the two [[binds|bind]] the variable with that number, which is the variable of the [[trace]].' },
+    raising: { title: 'Quantifier Raising', text: 'Moves a quantifier phrase to a clause above it. The phrase leaves a [[trace]], and an [[index]] with the number of the trace stands beside the clause.' },
+  };
+  // the composition rules, by the abbreviation on a node's corner
+  const RULES = {
+    FA: { title: 'Function Application', text: 'One sister is a [[function]] and the other its [[argument]]: types ⟨σ,τ⟩ and σ. The node means the function applied to the argument, [[β-reduced|beta]], and has type τ.' },
+    PM: { title: 'Predicate Modification', text: 'Both sisters are [[predicates|predicate]] of one type ⟨σ,t⟩. The node means their conjunction, λx[P(x) ∧ Q(x)], of the same type.' },
+    NN: { title: 'Non-branching Node', text: 'A node with one daughter means what its daughter means.' },
+    PA: { title: 'Predicate Abstraction', text: 'The daughters are an [[index]] and a clause. The node [[binds|bind]] the variable of the index: it means λxₙ followed by the meaning of the clause, a [[predicate]].' },
+    IFA: { title: 'Intensional Function Application', text: 'One sister is a [[function]] that takes an [[intension]]: types ⟨⟨s,σ⟩,τ⟩ and σ. The other sister’s meaning is made an intension, λw followed by that meaning, and the function applies to it.' },
+    FC: { title: 'Function Composition', text: 'Both sisters are [[functions|function]], of types ⟨β,γ⟩ and ⟨α,β⟩. The node means λx.f(g(x)), of type ⟨α,γ⟩.' },
+  };
+  // text with [[links]] as pieces
+  function pieces(text) {
+    const out = [], re = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
+    let at = 0, m;
+    while ((m = re.exec(text))) {
+      if (m.index > at) out.push({ text: text.slice(at, m.index) });
+      out.push({ text: m[1], term: m[2] || m[1] });
+      at = m.index + m[0].length;
+    }
+    if (at < text.length) out.push({ text: text.slice(at) });
+    return out;
+  }
+  // The words of a sentence links.js wrote that have a definition: the first of
+  // each, and none inside the quoted words of the sentence.
+  const WORDS = [[/\btrace\b/, 'trace'], [/\bindex\b/, 'index'], [/\bargument\b/, 'argument'], [/\bbinds\b/, 'bind'], [/\bbound\b/, 'bind'], [/\bfree\b/, 'free']];
+  function linked(list) {
+    const seen = {};
+    let out = list;
+    for (const [re, term] of WORDS) {
+      if (seen[term]) continue;
+      const next = [];
+      for (const p of out) {
+        if (seen[term] || p.term || p.c || /^“/.test(p.text)) { next.push(p); continue; }
+        const m = re.exec(p.text);
+        if (!m) { next.push(p); continue; }
+        seen[term] = true;
+        if (m.index) next.push({ text: p.text.slice(0, m.index) });
+        next.push({ text: m[0], term });
+        if (m.index + m[0].length < p.text.length) next.push({ text: p.text.slice(m.index + m[0].length) });
+      }
+      out = next;
+    }
+    return out;
+  }
+  // a sentence of links.js as pieces: the names of the two sisters keep their
+  // colours, quoted words stay whole, and the rest takes its links
+  function sentence(say, key) {
+    let list = [{ text: say }];
+    const cut = (re, make) => {
+      const next = [];
+      for (const p of list) {
+        if (p.c || p.quoted) { next.push(p); continue; }
+        let at = 0, m; re.lastIndex = 0;
+        while ((m = re.exec(p.text))) {
+          if (m.index > at) next.push({ text: p.text.slice(at, m.index) });
+          next.push(make(m[0])); at = m.index + m[0].length;
+        }
+        if (at < p.text.length) next.push({ text: p.text.slice(at) });
+      }
+      list = next;
+    };
+    const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    for (const k of key || []) { let done = false; cut(new RegExp(esc(k.text), 'g'), (t) => (done ? { text: t } : (done = true, { text: t, c: k.c }))); }
+    cut(/“[^”]*”/g, (t) => ({ text: t, quoted: true }));
+    return linked(list).map((p) => (p.quoted ? { text: p.text } : p));
+  }
+
+  /* ---- what a card says ------------------------------------------------------ */
+  const ruleOf = (set, r) => {
+    if (r.pa) return RULES.PA;
+    if (set && set.idiom && F.SL_RULES) {
+      const sl = Object.keys(F.SL_RULES).map((k) => F.SL_RULES[k]).find((x) => x.abbr === r.rule || x.name === r.name);
+      return sl ? { title: sl.name, text: sl.desc } : null;
+    }
+    return RULES[r.rule] || null;
+  };
+  const upper = (s) => s.replace(/^[a-z]/, (c) => c.toUpperCase());
+  const lastTerm = (r) => (r && r.parts.length ? r.parts[r.parts.length - 1].term : null);
+  // the application a rule carried out, and what it came to
+  function stepOf(M, r) {
+    const made = r.parts.length ? r.parts[0].term : null;
+    if (!made) return null;
+    if (r.pa) { const c = lastTerm(M.at[r.pa.child]); return c ? { from: c, to: made } : null; }
+    if (!r.fn || r.rule !== 'FA' || (M.set && M.set.idiom)) return null;
+    const f = lastTerm(M.at[r.fn]), a = lastTerm(M.at[r.arg]);
+    return f && a ? { from: E.App(f, a), to: made } : null;
+  }
+  // The card of a link. `spec` is what was pointed at: { node, step } or { tok };
+  // `notes` says whether the worksheet has a reading.
+  function cardOf(M, link, spec, notes) {
+    if (!M || !link) return null;
+    const foot = (rules) => (rules ? [{ label: 'Rules', ref: 'rules' }] : []).concat(notes ? [{ label: 'Notes', ref: 'notes' }] : []);
+    if (link.kind === 'step') {
+      const r = M.at[link.id], rule = ruleOf(M.set, r), title = (rule && rule.title) || r.name || r.rule;
+      const head = [r.name, r.rule, title, 'Predicate Abstraction'].find((h) => h && link.say.indexOf(h + ': ') === 0);
+      return { kicker: 'Rule at ' + (r.node.label || 'this node'), title,
+        say: sentence(upper(head ? link.say.slice(head.length + 2) : link.say), link.key),
+        def: rule ? pieces(rule.text) : null, step: stepOf(M, r), foot: foot(true) };
+    }
+    const at = spec && spec.node && M.at[spec.node], word = at && at.leaf ? String(at.node.word || '') : '';
+    const tr = word ? F.traceOf(M.set, word) : null, ix = word ? F.treeIndexOf(M.set, at.node) : null, isIx = ix !== null && ix !== undefined;
+    if (link.kind === 'phrase') {
+      const own = M.at[link.id], words = (link.say.match(/^“[^”]*”/) || [''])[0];
+      return { kicker: tr ? 'Trace' : isIx ? 'Index' : 'Phrase',
+        title: tr ? 't' + sub(tr.idx) : isIx ? String(ix) : words || (own && own.node.label) || '',
+        say: sentence(link.say, link.key), def: null, step: null, foot: foot(false) };
+    }
+    const tok = spec && spec.tok;
+    return { kicker: 'Binding', title: tok ? (tok.b ? tok.text : nameOf(tok.v || '')) : tr ? 't' + sub(tr.idx) : isIx ? 'Index ' + ix : '',
+      say: sentence(link.say, link.key), def: null, step: null, foot: foot(false) };
+  }
+  // The card of a type, read as a type badge prints it.
+  const BASE = { e: 'The type of individuals.', t: 'The type of truth values.', s: 'The type of possible worlds.', v: 'The type of events.', i: 'The type of times.' };
+  function typeCard(type) {
+    let t = type;
+    if (typeof t === 'string' && /[⟨<]/.test(t)) { try { t = E.parseType(t.replace(/⟨/g, '<').replace(/⟩/g, '>')); } catch (e) { return null; } }
+    if (t === null || t === undefined || t === '') return null;
+    const str = E.typeToStr(t), is = (x) => E.typeToStr(x) === str;
+    let text;
+    if (typeof t === 'string') text = /^[α-ω]/.test(t) ? 'A letter that stands for any [[type]].' : BASE[t] || 'A basic [[type]].';
+    else if (t.var) text = 'A letter that stands for any [[type]].';
+    else if (t.prod) text = 'The [[type]] of a pair: ' + E.typeToStr(t.prod[0]) + ' and ' + E.typeToStr(t.prod[1]) + '.';
+    else if (is({ from: 'e', to: 't' })) text = 'The [[type]] of a [[predicate]]: a [[function]] from individuals to truth values.';
+    else if (is({ from: { from: 'e', to: 't' }, to: 't' })) text = 'The [[type]] of a [[generalized quantifier|gq]]: a [[function]] from [[predicates|predicate]] to truth values.';
+    else text = 'The [[type]] of a [[function]]. It takes an [[argument]] of type ' + E.typeToStr(t.from) + ' and gives a meaning of type ' + E.typeToStr(t.to) + '.';
+    return { kicker: 'Type', title: str, say: pieces(text), def: null, step: null, foot: [] };
+  }
+  const termCard = (key) => (TERMS[key] ? { kicker: 'Definition', title: TERMS[key].title, say: pieces(TERMS[key].text), def: null, step: null, foot: [] } : null);
+
+  /* ---- on the page ------------------------------------------------------------ */
+  // How long the pointer rests before a card opens, how long the ring takes to
+  // close, and how long a kept card waits for the pointer to come back.
+  const WAIT = 350, HOLD = 1200, GRACE = 450, GAP = 8;
+  const NS = 'http://www.w3.org/2000/svg';
+  const make = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text !== undefined) x.textContent = text; return x; };
+  const svg = (tag, attrs) => { const x = document.createElementNS(NS, tag); Object.keys(attrs).forEach((k) => x.setAttribute(k, attrs[k])); return x; };
+  const inside = (r, x, y, pad) => !!r && x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
+  const overlap = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+
+  // `act(ref)` opens a tab of the reference panel; `closed(why, event)` is called
+  // when the last card goes for a reason of its own: the pointer 'left', a 'press'
+  // elsewhere, it was 'closed', the page 'moved', or a link at its foot was taken ('act').
+  function host(opts) {
+    const stack = [];                 // { el, anchor: rect, kept, by, opener, tick }
+    let layer = null, wait = null, due = null, dueKeep = -1;
+    const top = () => stack[stack.length - 1];
+    const stop = () => { clearTimeout(due); due = null; dueKeep = -1; };
+    const ground = () => {
+      if (!layer || !layer.isConnected) { layer = make('div', 'lcards'); document.body.appendChild(layer); }
+      return layer;
+    };
+    function trim(keep, why, e) {
+      stop();
+      const had = stack.length;
+      while (stack.length > keep) { const c = stack.pop(); clearTimeout(c.tick); c.el.remove(); }
+      if (!stack.length) { unlisten(); if (had && why && opts.closed) opts.closed(why, e); }
+    }
+    function fill(el, list) {
+      for (const p of list) {
+        if (p.term && TERMS[p.term]) { const b = make('button', 'lcard-term', p.text); b.type = 'button'; b.setAttribute('data-term', p.term); el.appendChild(b); }
+        else if (p.c) { const s = make('span', 'lk', p.text); s.setAttribute('data-lk', p.c); el.appendChild(s); }
+        else el.appendChild(document.createTextNode(p.text));
+      }
+    }
+    function draw(card, level) {
+      const el = make('div', 'lcard');
+      el.setAttribute('role', 'group'); el.setAttribute('aria-label', (card.kicker ? card.kicker + ': ' : '') + card.title);
+      el.tabIndex = -1; el.setAttribute('data-level', level);
+      const head = make('div', 'lcard-head'), names = make('div', 'lcard-names');
+      if (card.kicker) names.appendChild(make('div', 'lcard-kicker', card.kicker));
+      names.appendChild(make('div', 'lcard-title', card.title));
+      head.appendChild(names);
+      const ring = svg('svg', { class: 'lcard-ring', viewBox: '0 0 22 22', width: 22, height: 22, 'aria-hidden': 'true' });
+      ring.appendChild(svg('circle', { class: 'lcard-ring-bed', cx: 11, cy: 11, r: 8 }));
+      ring.appendChild(svg('circle', { class: 'lcard-ring-go', cx: 11, cy: 11, r: 8, transform: 'rotate(-90 11 11)' }));
+      head.appendChild(ring);
+      const x = make('button', 'lcard-x'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
+      const cross = svg('svg', { viewBox: '0 0 24 24', width: 16, height: 16, 'aria-hidden': 'true' });
+      cross.appendChild(svg('path', { d: 'M6 6l12 12M18 6L6 18' }));
+      x.appendChild(cross); head.appendChild(x);
+      el.appendChild(head);
+      const say = make('p', 'lcard-say'); fill(say, card.say || []); el.appendChild(say);
+      if (card.step) {
+        const st = make('div', 'lcard-step');
+        const a = make('div', 'lx'), b = make('div', 'lx lcard-to');
+        a.innerHTML = E.toHTML(card.step.from); b.innerHTML = '<span class="lcard-arrow" aria-hidden="true">⇒ </span>' + E.toHTML(card.step.to);
+        st.setAttribute('role', 'img');
+        st.setAttribute('aria-label', (window.LCSpeech ? window.LCSpeech.termToSpeech(card.step.from) + ', which gives ' + window.LCSpeech.termToSpeech(card.step.to) : ''));
+        st.appendChild(a); st.appendChild(b); el.appendChild(st);
+      }
+      if (card.def) { const d = make('p', 'lcard-def'); fill(d, card.def); el.appendChild(d); }
+      const foot = make('div', 'lcard-foot');
+      for (const f of card.foot || []) { const b = make('button', 'lcard-act', f.label); b.type = 'button'; b.setAttribute('data-ref', f.ref); foot.appendChild(b); }
+      foot.appendChild(make('span', 'lcard-hold', 'Hold to keep open'));
+      el.appendChild(foot);
+      return el;
+    }
+    // Beside what it belongs to, where it covers least of what it speaks of
+    // (`avoid`) and of the cards under it: next to the part, or else past
+    // everything it speaks of, the nearer the better, and inside `within` (the
+    // stage) where there is room.
+    function place(el, anchor, avoid, level, within) {
+      const W = window.innerWidth, H = window.innerHeight, w = el.offsetWidth, h = el.offsetHeight;
+      const under = stack.slice(0, level).map((c) => c.el.getBoundingClientRect()), par = under[under.length - 1];
+      const all = avoid.concat([anchor]), R = Math.max.apply(null, all.map((a) => a.right)), Lf = Math.min.apply(null, all.map((a) => a.left));
+      const spots = level && par
+        ? [[par.right - 6, anchor.top - 14], [par.left - w + 6, anchor.top - 14], [anchor.left - 12, anchor.bottom + GAP], [anchor.left - 12, anchor.top - h - GAP]]
+        : [[anchor.right + GAP, anchor.top - 10], [anchor.left - w - GAP, anchor.top - 10], [anchor.left, anchor.bottom + GAP], [anchor.right - w, anchor.bottom + GAP],
+          [anchor.left, anchor.top - h - GAP], [R + GAP, anchor.top - 10], [Lf - w - GAP, anchor.top - 10]];
+      let best = null;
+      spots.forEach(([x, y], i) => {
+        const left = Math.max(GAP, Math.min(x, W - w - GAP)), topY = Math.max(GAP, Math.min(y, H - h - GAP));
+        const r = { left, top: topY, right: left + w, bottom: topY + h };
+        const far = Math.max(0, r.left - anchor.right, anchor.left - r.right) + Math.max(0, r.top - anchor.bottom, anchor.top - r.bottom);
+        const cost = overlap(r, anchor) * 8 + avoid.reduce((n, a) => n + overlap(r, a) * 6, 0) + under.reduce((n, a) => n + overlap(r, a), 0)
+          + (Math.abs(left - x) + Math.abs(topY - y)) * 40 + far * 3 + i + (within ? (w * h - overlap(r, within)) * 0.5 : 0);
+        if (!best || cost < best.cost) best = { cost, left, top: topY };
+      });
+      el.style.left = Math.round(best.left) + 'px'; el.style.top = Math.round(best.top) + 'px';
+    }
+    const keep = (c) => { if (c.kept) return; c.kept = true; clearTimeout(c.tick); c.el.classList.add('is-kept'); };
+    function put(card, at, level) {
+      trim(level);
+      const el = draw(card, level), c = { el, anchor: at.anchor, kept: false, by: at.by, opener: at.opener || null, tick: null };
+      ground().appendChild(el);
+      place(el, at.anchor, at.avoid || [], level, at.within);
+      stack.push(c);
+      if (at.by === 'hover') c.tick = setTimeout(() => keep(c), HOLD); else keep(c);
+      listen();
+      return c;
+    }
+    // The pointer keeps a card while it is on it, on what it belongs to, or on a
+    // card over it. Anything else waits a moment and goes.
+    function moved(e) {
+      if (e.pointerType === 'touch' || !stack.length) return;
+      let deep = -1;
+      stack.forEach((c, i) => { if (inside(c.el.getBoundingClientRect(), e.clientX, e.clientY, 2) || inside(c.anchor, e.clientX, e.clientY, 4)) deep = i; });
+      // a term's card that is not yet kept goes with the pointer
+      const t = top();
+      if (stack.length > 1 && !t.kept && !inside(t.anchor, e.clientX, e.clientY, 4)) { trim(stack.length - 1); return; }
+      const want = deep + 1;
+      if (!stack[0].kept) return;                          // until it is kept, the first card is closed by whoever opened it
+      if (want >= stack.length) { stop(); return; }
+      if (due && dueKeep === want) return;
+      stop(); dueKeep = want;
+      due = setTimeout(() => trim(want, 'left'), GRACE);
+    }
+    function over(e) {
+      if (e.pointerType === 'touch') return;
+      const b = e.target.closest && e.target.closest('.lcard-term'), el = b && b.closest('.lcard');
+      if (!b) return;
+      const level = Number(el.getAttribute('data-level')), c = stack[level];
+      if (!c || !c.kept) return;
+      const next = stack[level + 1];
+      if (next && next.term === b) return;
+      clearTimeout(wait);
+      wait = setTimeout(() => { if (b.isConnected && b.matches(':hover')) openTerm(b, 'hover'); }, WAIT);
+    }
+    function openTerm(b, by) {
+      const el = b.closest('.lcard'), level = Number(el.getAttribute('data-level')), card = termCard(b.getAttribute('data-term'));
+      if (!card || !stack[level]) return null;
+      keep(stack[level]);
+      const c = put(card, { anchor: b.getBoundingClientRect(), by, opener: b }, level + 1);
+      c.term = b;
+      return c;
+    }
+    function pressed(e) {
+      if (!stack.length) return;
+      const el = e.target.closest && e.target.closest('.lcard');
+      if (!el) trim(0, 'press', e);
+    }
+    function clicked(e) {
+      const el = e.target.closest && e.target.closest('.lcard');
+      if (!el) return;
+      const level = Number(el.getAttribute('data-level'));
+      const term = e.target.closest('.lcard-term'), act = e.target.closest('.lcard-act'), x = e.target.closest('.lcard-x');
+      if (term) { const c = stack[level + 1] && stack[level + 1].term === term ? stack[level + 1] : openTerm(term, 'press'); if (c) { keep(c); if (e.detail === 0) c.el.focus({ preventScroll: true }); } }
+      else if (act) { const ref = act.getAttribute('data-ref'); trim(0, 'act'); if (opts.act) opts.act(ref); }
+      else if (x) shut(level);
+    }
+    // close a card and the ones over it, and hand the keyboard back to what opened it
+    function shut(level) {
+      const c = stack[level], back = c && c.opener, held = c && c.el.contains(document.activeElement);
+      trim(level, 'closed');
+      if (held && back && back.isConnected) back.focus({ preventScroll: true });
+    }
+    function keyed(e) {
+      const el = e.target.closest && e.target.closest('.lcard');
+      if (!el) return;
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(Number(el.getAttribute('data-level'))); return; }
+      if (e.key !== 'Tab') return;
+      // the keyboard stays in the card that holds it
+      const stops = Array.from(el.querySelectorAll('button')).filter((b) => b.offsetParent !== null);
+      if (!stops.length) { e.preventDefault(); return; }
+      const first = stops[0], last = stops[stops.length - 1], on = document.activeElement;
+      if (e.shiftKey && (on === first || on === el)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && on === last) { e.preventDefault(); first.focus(); }
+    }
+    const gone = () => trim(0, 'moved');
+    let on = false;
+    function listen() {
+      if (on) return; on = true;
+      document.addEventListener('pointermove', moved, true); document.addEventListener('pointerover', over, true);
+      document.addEventListener('pointerdown', pressed, true); document.addEventListener('click', clicked, true);
+      document.addEventListener('keydown', keyed, true);
+      window.addEventListener('resize', gone); window.addEventListener('scroll', gone, true); window.addEventListener('wheel', gone, { capture: true, passive: true });
+    }
+    function unlisten() {
+      if (!on) return; on = false; clearTimeout(wait);
+      document.removeEventListener('pointermove', moved, true); document.removeEventListener('pointerover', over, true);
+      document.removeEventListener('pointerdown', pressed, true); document.removeEventListener('click', clicked, true);
+      document.removeEventListener('keydown', keyed, true);
+      window.removeEventListener('resize', gone); window.removeEventListener('scroll', gone, true); window.removeEventListener('wheel', gone, { capture: true });
+    }
+    return {
+      // by 'hover' the card waits for the pointer to rest and is kept once its
+      // ring has closed; by 'tap' and 'key' it is kept from the start
+      show(card, at) {
+        clearTimeout(wait); trim(0);
+        if (!card) return;
+        if (at.by !== 'hover') { const c = put(card, at, 0); if (at.focus) c.el.focus({ preventScroll: true }); return; }
+        wait = setTimeout(() => put(card, at, 0), WAIT);
+      },
+      hide() { clearTimeout(wait); trim(0); },
+      // a card that is kept, or about to open: the pointer's moves are its own
+      holding: () => !!stack.length && stack[0].kept,
+      has: (el) => !!el && !!el.closest && !!el.closest('.lcards'),
+      open: () => stack.length,
+    };
+  }
+
+  const CARDS_API = { TERMS, RULES, WORDS, pieces, sentence, cardOf, typeCard, termCard, host };
+  if (typeof window !== 'undefined') window.ComposeCards = CARDS_API;
+  if (typeof module !== 'undefined' && module.exports) module.exports = CARDS_API;
+})();
+
+</script>
+<script>
+/* ===========================================================================
    COMPOSE — the worksheet editor's model (S110)
 
    Everything the editor knows about a worksheet that is not a view: how a file
@@ -12328,7 +12751,7 @@ function leafToken(word, set) {
   if (/^\d+$/.test(word)) return { index: word };
   return { word };
 }
-function sayIn(line, stage, link) {
+function sayIn(line, stage, link, more) {
   line.hidden = !link;
   line.textContent = "";
   if (!link) return;
@@ -12345,6 +12768,12 @@ function sayIn(line, stage, link) {
     at = i + k.text.length;
   }
   line.append(link.say.slice(at));
+  if (more) {
+    const k = document.createElement("span");
+    k.className = "link-note-more";
+    k.textContent = "I for more";
+    line.append(" ", k);
+  }
   const room = stage && stage.querySelector(".canvas, .ft-tree"), foot = line.parentNode;
   if (!room) return;
   const map = stage.querySelector(".ft-mapbar");
@@ -12361,57 +12790,103 @@ function sayIn(line, stage, link) {
   }
   line.style.cssText = best.css;
 }
-function useLinks({ model, busy, stage, note, announce }) {
-  const L = window.ComposeLinks;
+function useLinks({ model, busy, stage, note, announce, notes, onReference }) {
+  const L = window.ComposeLinks, C = window.ComposeCards;
   const now = useRef(null);
   const latest = useRef({});
-  latest.current = { model, busy, announce };
+  latest.current = { model, busy, announce, notes, onReference };
   const draw = () => {
     const el = stage.current, M = latest.current.model;
     let link = null;
-    if (now.current && M && !latest.current.busy) {
+    const typed = !!(now.current && now.current.type) && !!M && !latest.current.busy;
+    if (now.current && !now.current.type && M && !latest.current.busy) {
       try {
         link = now.current.tok ? L.varLink(M, now.current.tok) : L.nodeLink(M, now.current.node, now.current.step);
       } catch (e) {
         link = null;
       }
     }
-    if (!link) now.current = null;
+    if (!link && !typed) now.current = null;
     if (el) L.paint(el, M, link);
-    if (note.current) sayIn(note.current, el, link);
+    if (note.current) sayIn(note.current, el, now.current && now.current.by === "key" ? link : null, true);
     return link;
+  };
+  const cards = useRef(null);
+  if (!cards.current) cards.current = C.host({
+    act: (ref) => {
+      if (latest.current.onReference) latest.current.onReference(ref);
+    },
+    closed: (why, e) => {
+      const el = stage.current, spec = now.current;
+      if (!spec) return;
+      if (why === "press" && spec.by === "hover" && spec.el && e && spec.el.contains(e.target)) return;
+      if (spec.by !== "key" || !(el && el.contains(document.activeElement))) {
+        now.current = null;
+        draw();
+      }
+    }
+  });
+  const card = (spec, link, how) => {
+    const K = cards.current, M = latest.current.model, el = spec && spec.el && spec.el.isConnected ? spec.el : null;
+    let c = null;
+    if (spec && el && (how || spec.by !== "key")) {
+      try {
+        c = spec.type ? C.typeCard(spec.type) : C.cardOf(M, link, spec, latest.current.notes);
+      } catch (e) {
+        c = null;
+      }
+    }
+    if (!c) {
+      K.hide();
+      return false;
+    }
+    const room = stage.current, seen = /* @__PURE__ */ new Set();
+    (room ? Array.from(room.querySelectorAll("[data-lk]")) : []).concat([el]).forEach((x) => {
+      const n = x.closest(".tree-node, .ft-node") || x;
+      seen.add(n);
+    });
+    K.show(c, { anchor: el.getBoundingClientRect(), avoid: Array.from(seen).map((x) => x.getBoundingClientRect()), within: room ? room.getBoundingClientRect() : null, by: how || spec.by, opener: how ? spec.opener || el : null, focus: !!how });
+    return true;
   };
   const set = (spec) => {
     if (!spec && !now.current) return null;
     now.current = spec;
-    return draw();
+    const link = draw();
+    card(now.current, link);
+    return link;
   };
   useEffect(() => {
-    if (now.current) draw();
+    if (now.current && !draw() && !now.current) cards.current.hide();
   });
+  useEffect(() => () => {
+    cards.current.hide();
+  }, []);
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
     let touch = false;
-    const same = (a, b) => !!a && !!b && a.by === b.by && a.node === b.node && !a.step === !b.step && JSON.stringify(a.tok) === JSON.stringify(b.tok);
+    const same = (a, b) => !!a && !!b && a.by === b.by && a.node === b.node && a.type === b.type && !a.step === !b.step && JSON.stringify(a.tok) === JSON.stringify(b.tok);
     const at = (t, by) => {
       if (!t || !t.closest || !latest.current.model) return null;
       const v = t.closest(".lk[data-b], .lk[data-v]");
-      if (v && v.closest("[data-fn]")) return { by, tok: L.readToken(v) };
+      if (v && v.closest("[data-fn]")) return { by, tok: L.readToken(v), el: v };
+      const ty = t.closest(".node-type-badge");
+      if (ty && ty.querySelector(".ty")) return { by, type: ty.textContent.trim(), el: ty };
       const box = t.closest("[data-lkbox]");
-      return box ? { by, node: box.getAttribute("data-lkbox"), step: !!t.closest(".node-rule-tag") } : null;
+      return box ? { by, node: box.getAttribute("data-lkbox"), step: !!t.closest(".node-rule-tag"), el: box } : null;
     };
     const over = (e) => {
-      if (e.pointerType === "touch") return;
+      if (e.pointerType === "touch" || cards.current.holding()) return;
       const s = e.buttons ? null : at(e.target, "hover");
       if (!s && now.current && now.current.by === "key") return;
       if (!same(s, now.current)) set(s);
     };
     const leave = (e) => {
-      if (e.pointerType !== "touch" && now.current && now.current.by === "hover") set(null);
+      if (e.pointerType !== "touch" && now.current && now.current.by === "hover" && !cards.current.holding()) set(null);
     };
     const down = (e) => {
       touch = e.pointerType === "touch";
+      if (cards.current.has(e.target)) return;
       if (now.current && now.current.by === "tap" && !el.contains(e.target)) set(null);
     };
     const click = (e) => {
@@ -12419,7 +12894,7 @@ function useLinks({ model, busy, stage, note, announce }) {
       const f = e.target.closest && e.target.closest("[data-fn]"), node = e.target.closest && e.target.closest("[data-lkbox], button");
       const v = f ? L.tokenNear(f, e.clientX, e.clientY, 26) : node ? null : L.tokenNear(el, e.clientX, e.clientY, 14, "[data-fn] .lk[data-b], [data-fn] .lk[data-v]");
       const goes = e.target.closest && e.target.closest(".ft-tree button, .phone-stage .tree-wrap:not(.ft-tree) [data-lkbox]");
-      set(v ? { by: "tap", tok: L.readToken(v) } : goes ? null : at(e.target, "tap"));
+      set(v ? { by: "tap", tok: L.readToken(v), el: v } : goes ? null : at(e.target, "tap"));
     };
     const focus = (e) => {
       let seen = false;
@@ -12431,7 +12906,7 @@ function useLinks({ model, busy, stage, note, announce }) {
       if (seen && !touch) set(at(e.target, "key"));
     };
     const blur = () => {
-      if (now.current && now.current.by === "key") set(null);
+      if (now.current && now.current.by === "key" && !cards.current.holding()) set(null);
     };
     el.addEventListener("pointerover", over);
     el.addEventListener("pointerleave", leave);
@@ -12472,7 +12947,18 @@ function useLinks({ model, busy, stage, note, announce }) {
     }
     return false;
   };
-  return { step };
+  const more = (id, box) => {
+    const el = stage.current;
+    if (!el || !box || !latest.current.model || latest.current.busy) return false;
+    const tok = now.current && now.current.by === "key" && now.current.tok && now.current.tok.id === id ? now.current.tok : null;
+    const spec = tok ? { by: "key", tok, el: box, opener: box } : { by: "key", node: id, el: box, opener: box };
+    now.current = spec;
+    const link = draw();
+    if (!link) return false;
+    if (tok) spec.el = el.querySelector('[data-fn="' + id + '"] .lk[data-lk]') || box;
+    return card(spec, link, "key");
+  };
+  return { step, more };
 }
 const traceName = (i) => "x" + String(i).replace(/\d/g, (d) => "\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089"[d]);
 function entryRefusal(res, entry, set, src) {
@@ -12658,7 +13144,7 @@ function ExerciseOn({ nav, quiet }) {
   if (nav.at < nav.of) return /* @__PURE__ */ React.createElement("div", { className: "ex-on" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: look, onClick: () => nav.go(1) }, "Next exercise"));
   return nav.list ? /* @__PURE__ */ React.createElement("div", { className: "ex-on" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: look, onClick: nav.list }, nav.solved >= nav.of ? "All " + nav.of + " solved: back to the worksheet" : "Back to the worksheet")) : null;
 }
-function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles, viewSwitches, viewSheet, stageApi, wheelZoom, entries, links, exNav }) {
+function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles, viewSwitches, viewSheet, stageApi, wheelZoom, entries, links, exNav, hasNotes, onReference }) {
   const anyTargets = problem.targetsMode === "any" && !!(problem.targets && problem.targets.length);
   const Rd = window.ComposeReadings;
   const hasReadings = Rd.has(problem);
@@ -13082,7 +13568,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   }, [links, set, root, getMeaning]);
   const linkedTerm = (id, part, term) => linkModel && window.ComposeLinks.termAt(linkModel, id, part) || term;
   const stageRef = useRef(null), linkNoteRef = useRef(null);
-  const linkKeys = useLinks({ model: linkModel, busy: !!(qrDrag || qrPick), stage: stageRef, note: linkNoteRef, announce: setLive });
+  const linkKeys = useLinks({ model: linkModel, busy: !!(qrDrag || qrPick), stage: stageRef, note: linkNoteRef, announce: setLive, notes: !!hasNotes, onReference });
   const indexOfChild = (c) => D.treeIndexOf ? D.treeIndexOf(set, c) : c.word && /^\d+$/.test(c.word) ? c.word : null;
   const isVacuousLeaf = (c) => !!(D.isVacuous && D.isVacuous(set, c));
   const isPA = useCallback((node) => {
@@ -14432,7 +14918,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       drawLayout.nodes.forEach((n) => nodeById[n.node.id] = n);
       const adjPy = (id, base) => base + (nodeExtraY[id] || 0);
       const extraHTotal = Object.values(nodeExtraY).reduce((a, b) => Math.max(a, b), 0);
-      return /* @__PURE__ */ React.createElement("div", { className: "tree-zoom", style: { width: drawLayout.width * zoom, height: (drawLayout.height + extraHTotal) * zoom } }, /* @__PURE__ */ React.createElement("span", { id: "tree-keys-hint", className: "sr-only" }, "Arrow keys move between nodes. N goes to the next node ready to compose, Shift and N to the previous one. Enter or Space composes a ready node."), /* @__PURE__ */ React.createElement("div", { className: "tree-wrap" + (allow.highlightReady !== false ? " hl-ready" : "") + (qrDrag || qrPick ? " qr-dragging" : ""), role: "group", "aria-label": "Derivation tree" + (problem && problem.sentence ? " for: " + problem.sentence : ""), "aria-describedby": "tree-keys-hint", ref: wrapRef, style: { width: drawLayout.width, height: drawLayout.height + extraHTotal, transform: "scale(" + zoom + ")", transformOrigin: "top left", "--tree-zoom": zoom } }, /* @__PURE__ */ React.createElement("svg", { className: "tree-svg", "aria-hidden": "true", width: drawLayout.width, height: drawLayout.height + extraHTotal }, drawLayout.edges.map((e, i) => {
+      return /* @__PURE__ */ React.createElement("div", { className: "tree-zoom", style: { width: drawLayout.width * zoom, height: (drawLayout.height + extraHTotal) * zoom } }, /* @__PURE__ */ React.createElement("span", { id: "tree-keys-hint", className: "sr-only" }, "Arrow keys move between nodes. N goes to the next node ready to compose, Shift and N to the previous one. Enter or Space composes a ready node. On a composed node, B steps through what its formula binds and I opens a card on the step, with the rule and its terms."), /* @__PURE__ */ React.createElement("div", { className: "tree-wrap" + (allow.highlightReady !== false ? " hl-ready" : "") + (qrDrag || qrPick ? " qr-dragging" : ""), role: "group", "aria-label": "Derivation tree" + (problem && problem.sentence ? " for: " + problem.sentence : ""), "aria-describedby": "tree-keys-hint", ref: wrapRef, style: { width: drawLayout.width, height: drawLayout.height + extraHTotal, transform: "scale(" + zoom + ")", transformOrigin: "top left", "--tree-zoom": zoom } }, /* @__PURE__ */ React.createElement("svg", { className: "tree-svg", "aria-hidden": "true", width: drawLayout.width, height: drawLayout.height + extraHTotal }, drawLayout.edges.map((e, i) => {
         const pn = nodeById[e.parentId], cn = nodeById[e.childId];
         const y1 = pn ? adjPy(e.parentId, pn.py) + 30 : e.y1;
         const y2 = cn ? adjPy(e.childId, cn.py) - 4 : e.y2;
@@ -14525,6 +15011,11 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                   return;
                 }
                 if ((e.key === "b" || e.key === "B") && !e.ctrlKey && !e.metaKey && !e.altKey && linkKeys.step(node.id)) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  return;
+                }
+                if ((e.key === "i" || e.key === "I") && !e.ctrlKey && !e.metaKey && !e.altKey && linkKeys.more(node.id, e.currentTarget)) {
                   e.preventDefault();
                   e.stopPropagation();
                   return;
@@ -20862,6 +21353,15 @@ function App() {
     if (group.kind === "tree") {
       const meanings = work[k] && work[k].meanings || {};
       const lf = work[k] && work[k].lf || {};
+      const openRef = (tab) => {
+        setRefTab(tab);
+        if (isMobile) setSheet("reference");
+        else if (isTablet) setDrawer("ref");
+        else {
+          setPanelOpen(true);
+          setPanelTouched(true);
+        }
+      };
       return /* @__PURE__ */ React.createElement(
         TreeView,
         {
@@ -20876,6 +21376,8 @@ function App() {
           answerTiles,
           onToggleAnswerTiles: toggleAnswerTiles,
           links: showLinks,
+          hasNotes: hasReading,
+          onReference: openRef,
           viewSwitches: viewSwitches(),
           stageApi,
           wheelZoom,

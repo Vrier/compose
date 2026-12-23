@@ -106,9 +106,13 @@ function leafToken(word, set) {
 // are attributes set on what React drew, put back after it draws again, so
 // lighting a link redraws nothing. `stage` holds the tree, `note` the line
 // that says in words what is lit.
+// S139: for the pointer and a finger the words are in a card beside the part
+// (cards.js), with the rule, its definition and the terms as links; the pointer
+// keeps it by resting until its ring has closed. From the keyboard the line
+// stays, and I opens the card. A type under a node has a card too.
 // The line that says what is lit. The names of the two sisters carry the two
 // colours, and the line stands in the corner where it covers least of what is lit.
-function sayIn(line, stage, link) {
+function sayIn(line, stage, link, more) {
   line.hidden = !link;
   line.textContent = '';
   if (!link) return;
@@ -120,6 +124,7 @@ function sayIn(line, stage, link) {
     at = i + k.text.length;
   }
   line.append(link.say.slice(at));
+  if (more) { const k = document.createElement('span'); k.className = 'link-note-more'; k.textContent = 'I for more'; line.append(' ', k); }
   const room = stage && stage.querySelector('.canvas, .ft-tree'), foot = line.parentNode;
   if (!room) return;
   const map = stage.querySelector('.ft-mapbar');              // on a phone the top corner is over the map
@@ -135,43 +140,71 @@ function sayIn(line, stage, link) {
   }
   line.style.cssText = best.css;
 }
-function useLinks({ model, busy, stage, note, announce }) {
-  const L = window.ComposeLinks;
-  const now = useRef(null);          // { node, step } or { tok }, with `by`: hover, tap or key
+function useLinks({ model, busy, stage, note, announce, notes, onReference }) {
+  const L = window.ComposeLinks, C = window.ComposeCards;
+  const now = useRef(null);          // { node, step }, { tok } or { type }, with `by` (hover, tap or key) and `el`, what was pointed at
   const latest = useRef({});
-  latest.current = { model, busy, announce };
+  latest.current = { model, busy, announce, notes, onReference };
   const draw = () => {
     const el = stage.current, M = latest.current.model;
     let link = null;
-    if (now.current && M && !latest.current.busy) { try { link = now.current.tok ? L.varLink(M, now.current.tok) : L.nodeLink(M, now.current.node, now.current.step); } catch (e) { link = null; } }
-    if (!link) now.current = null;
+    const typed = !!(now.current && now.current.type) && !!M && !latest.current.busy;
+    if (now.current && !now.current.type && M && !latest.current.busy) { try { link = now.current.tok ? L.varLink(M, now.current.tok) : L.nodeLink(M, now.current.node, now.current.step); } catch (e) { link = null; } }
+    if (!link && !typed) now.current = null;
     if (el) L.paint(el, M, link);
-    if (note.current) sayIn(note.current, el, link);
+    if (note.current) sayIn(note.current, el, now.current && now.current.by === 'key' ? link : null, true);
     return link;
   };
-  const set = (spec) => { if (!spec && !now.current) return null; now.current = spec; return draw(); };
-  useEffect(() => { if (now.current) draw(); });
+  // the cards, and what happens when one goes of its own accord
+  const cards = useRef(null);
+  if (!cards.current) cards.current = C.host({
+    act: (ref) => { if (latest.current.onReference) latest.current.onReference(ref); },
+    closed: (why, e) => {
+      const el = stage.current, spec = now.current;
+      if (!spec) return;
+      if (why === 'press' && spec.by === 'hover' && spec.el && e && spec.el.contains(e.target)) return;   // a press on the part itself: it stays lit
+      if (spec.by !== 'key' || !(el && el.contains(document.activeElement))) { now.current = null; draw(); }
+    },
+  });
+  // `how` is 'key' when I asks for the card: it is kept at once and takes the keyboard
+  const card = (spec, link, how) => {
+    const K = cards.current, M = latest.current.model, el = spec && spec.el && spec.el.isConnected ? spec.el : null;
+    let c = null;
+    if (spec && el && (how || spec.by !== 'key')) { try { c = spec.type ? C.typeCard(spec.type) : C.cardOf(M, link, spec, latest.current.notes); } catch (e) { c = null; } }
+    if (!c) { K.hide(); return false; }
+    // what the card speaks of is left in view: the nodes with something lit, and the node itself
+    const room = stage.current, seen = new Set();
+    (room ? Array.from(room.querySelectorAll('[data-lk]')) : []).concat([el]).forEach((x) => { const n = x.closest('.tree-node, .ft-node') || x; seen.add(n); });
+    K.show(c, { anchor: el.getBoundingClientRect(), avoid: Array.from(seen).map((x) => x.getBoundingClientRect()), within: room ? room.getBoundingClientRect() : null, by: how || spec.by, opener: how ? spec.opener || el : null, focus: !!how });
+    return true;
+  };
+  const set = (spec) => { if (!spec && !now.current) return null; now.current = spec; const link = draw(); card(now.current, link); return link; };
+  useEffect(() => { if (now.current && !draw() && !now.current) cards.current.hide(); });
+  useEffect(() => () => { cards.current.hide(); }, []);
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
     let touch = false;
-    const same = (a, b) => !!a && !!b && a.by === b.by && a.node === b.node && !a.step === !b.step && JSON.stringify(a.tok) === JSON.stringify(b.tok);
+    const same = (a, b) => !!a && !!b && a.by === b.by && a.node === b.node && a.type === b.type && !a.step === !b.step && JSON.stringify(a.tok) === JSON.stringify(b.tok);
     const at = (t, by) => {
       if (!t || !t.closest || !latest.current.model) return null;
       const v = t.closest('.lk[data-b], .lk[data-v]');
-      if (v && v.closest('[data-fn]')) return { by, tok: L.readToken(v) };
+      if (v && v.closest('[data-fn]')) return { by, tok: L.readToken(v), el: v };
+      const ty = t.closest('.node-type-badge');
+      if (ty && ty.querySelector('.ty')) return { by, type: ty.textContent.trim(), el: ty };
       const box = t.closest('[data-lkbox]');
-      return box ? { by, node: box.getAttribute('data-lkbox'), step: !!t.closest('.node-rule-tag') } : null;
+      return box ? { by, node: box.getAttribute('data-lkbox'), step: !!t.closest('.node-rule-tag'), el: box } : null;
     };
     const over = (e) => {
-      if (e.pointerType === 'touch') return;
+      if (e.pointerType === 'touch' || cards.current.holding()) return;
       const s = e.buttons ? null : at(e.target, 'hover');
       if (!s && now.current && now.current.by === 'key') return;
       if (!same(s, now.current)) set(s);
     };
-    const leave = (e) => { if (e.pointerType !== 'touch' && now.current && now.current.by === 'hover') set(null); };
+    const leave = (e) => { if (e.pointerType !== 'touch' && now.current && now.current.by === 'hover' && !cards.current.holding()) set(null); };
     const down = (e) => {
       touch = e.pointerType === 'touch';
+      if (cards.current.has(e.target)) return;
       if (now.current && now.current.by === 'tap' && !el.contains(e.target)) set(null);
     };
     const click = (e) => {
@@ -181,14 +214,14 @@ function useLinks({ model, busy, stage, note, announce }) {
       const v = f ? L.tokenNear(f, e.clientX, e.clientY, 26) : node ? null : L.tokenNear(el, e.clientX, e.clientY, 14, '[data-fn] .lk[data-b], [data-fn] .lk[data-v]');
       // on a phone a tap on another node goes there, and that is all it does
       const goes = e.target.closest && e.target.closest('.ft-tree button, .phone-stage .tree-wrap:not(.ft-tree) [data-lkbox]');
-      set(v ? { by: 'tap', tok: L.readToken(v) } : goes ? null : at(e.target, 'tap'));
+      set(v ? { by: 'tap', tok: L.readToken(v), el: v } : goes ? null : at(e.target, 'tap'));
     };
     const focus = (e) => {
       let seen = false;
       try { seen = e.target.matches('[data-lkbox]') && e.target.matches(':focus-visible'); } catch (x) { seen = false; }
       if (seen && !touch) set(at(e.target, 'key'));
     };
-    const blur = () => { if (now.current && now.current.by === 'key') set(null); };
+    const blur = () => { if (now.current && now.current.by === 'key' && !cards.current.holding()) set(null); };
     el.addEventListener('pointerover', over); el.addEventListener('pointerleave', leave);
     el.addEventListener('click', click); el.addEventListener('focusin', focus); el.addEventListener('focusout', blur);
     document.addEventListener('pointerdown', down, true);
@@ -218,7 +251,19 @@ function useLinks({ model, busy, stage, note, announce }) {
     }
     return false;
   };
-  return { step };
+  // I: the card of this node, or of the binder B has stepped to
+  const more = (id, box) => {
+    const el = stage.current;
+    if (!el || !box || !latest.current.model || latest.current.busy) return false;
+    const tok = now.current && now.current.by === 'key' && now.current.tok && now.current.tok.id === id ? now.current.tok : null;
+    const spec = tok ? { by: 'key', tok, el: box, opener: box } : { by: 'key', node: id, el: box, opener: box };
+    now.current = spec;
+    const link = draw();
+    if (!link) return false;
+    if (tok) spec.el = el.querySelector('[data-fn="' + id + '"] .lk[data-lk]') || box;   // beside the binder that is lit
+    return card(spec, link, 'key');
+  };
+  return { step, more };
 }
 
 /* ---- TreeView ---------------------------------------------------------- */
@@ -462,7 +507,7 @@ function ExerciseOn({ nav, quiet }) {
   return nav.list ? <div className="ex-on"><button type="button" className={look} onClick={nav.list}>{nav.solved >= nav.of ? 'All ' + nav.of + ' solved: back to the worksheet' : 'Back to the worksheet'}</button></div> : null;
 }
 
-function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles, viewSwitches, viewSheet, stageApi, wheelZoom, entries, links, exNav }) {
+function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles, viewSwitches, viewSheet, stageApi, wheelZoom, entries, links, exNav, hasNotes, onReference }) {
   // ---- targets (declared first so the working tree can key off them) ----
   // W14 (review 2.5): targetsMode 'any' means any one target completes the
   // derivation (equivalent formulations / either scope acceptable) — graded
@@ -923,7 +968,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   }, [links, set, root, getMeaning]);
   const linkedTerm = (id, part, term) => (linkModel && window.ComposeLinks.termAt(linkModel, id, part)) || term;
   const stageRef = useRef(null), linkNoteRef = useRef(null);
-  const linkKeys = useLinks({ model: linkModel, busy: !!(qrDrag || qrPick), stage: stageRef, note: linkNoteRef, announce: setLive });
+  const linkKeys = useLinks({ model: linkModel, busy: !!(qrDrag || qrPick), stage: stageRef, note: linkNoteRef, announce: setLive, notes: !!hasNotes, onReference });
 
   const indexOfChild = (c) => (D.treeIndexOf ? D.treeIndexOf(set, c) : ((c.word && /^\d+$/.test(c.word)) ? c.word : null));
   const isVacuousLeaf = (c) => !!(D.isVacuous && D.isVacuous(set, c));
@@ -2188,7 +2233,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
 
           return (
         <div className="tree-zoom" style={{ width: drawLayout.width * zoom, height: (drawLayout.height + extraHTotal) * zoom }}>
-        <span id="tree-keys-hint" className="sr-only">Arrow keys move between nodes. N goes to the next node ready to compose, Shift and N to the previous one. Enter or Space composes a ready node.</span>
+        <span id="tree-keys-hint" className="sr-only">Arrow keys move between nodes. N goes to the next node ready to compose, Shift and N to the previous one. Enter or Space composes a ready node. On a composed node, B steps through what its formula binds and I opens a card on the step, with the rule and its terms.</span>
         <div className={'tree-wrap' + (allow.highlightReady !== false ? ' hl-ready' : '') + (qrDrag || qrPick ? ' qr-dragging' : '')} role="group" aria-label={'Derivation tree' + (problem && problem.sentence ? ' for: ' + problem.sentence : '')} aria-describedby="tree-keys-hint" ref={wrapRef} style={{ width: drawLayout.width, height: drawLayout.height + extraHTotal, transform: 'scale(' + zoom + ')', transformOrigin: 'top left', '--tree-zoom': zoom }}>
           <svg className="tree-svg" aria-hidden="true" width={drawLayout.width} height={drawLayout.height + extraHTotal}>
             {drawLayout.edges.map((e, i) => {
@@ -2277,6 +2322,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                     if (clickable && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); if (mapMode) { openInFocus(node); return; } lastPickedRef.current = node.id; pickNode(node); return; }
                     // S114: B steps through what the node's formula binds
                     if ((e.key === 'b' || e.key === 'B') && !e.ctrlKey && !e.metaKey && !e.altKey && linkKeys.step(node.id)) { e.preventDefault(); e.stopPropagation(); return; }
+                    // S139: I opens the card on what the node shows
+                    if ((e.key === 'i' || e.key === 'I') && !e.ctrlKey && !e.metaKey && !e.altKey && linkKeys.more(node.id, e.currentTarget)) { e.preventDefault(); e.stopPropagation(); return; }
                     // S81: R raises a quantifier from the keyboard
                     if ((e.key === 'r' || e.key === 'R') && !e.ctrlKey && !e.metaKey && !e.altKey && isRaisable(node)) {
                       e.preventDefault(); e.stopPropagation(); lastPickedRef.current = node.id; startQRPick(node);
