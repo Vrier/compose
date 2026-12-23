@@ -443,6 +443,14 @@ had; an id in the file is never changed, reused or handed to another sentence.
   wrong one.
 - `composePlaceKeys` (app.jsx) puts right what a page left open from before S134
   saved. It can go once no such page can be open.
+- The steps on a tree go when the tree is edited (S150). They are saved under the
+  ids of the tree's nodes, so on an edited tree they would stand on the wrong
+  nodes. `composeTreeMark` (app.jsx) makes a short mark from the bracketed tree,
+  spacing left out, and the saved work of an exercise carries it as `treeMark`.
+  Work with no mark takes the mark of the tree it meets; work with another mark is
+  left out by `composeWorkOnTrees`, and a line says so once. The tick is kept: ticks
+  are joined from this browser, the account and a class's own store, each of which
+  only ever adds, so a tick taken away in one comes back from another.
 
 ## Saves, storage and what is kept
 

@@ -201,6 +201,46 @@ const JOURNEYS = [
     await isSolved(p);
   }],
 
+  // S150: steps written on a tree go once the tree is edited. The tick stays,
+  // and so do the steps on a tree that is only spaced differently.
+  ['a tree edited after it was worked on', 'desk', async ({ p, base }) => {
+    const key = 'hk12-intensions', sheetOf = (first, second) => ({ compose: 1, id: 'edited', title: 'Edited trees',
+      domain: { constants: { e: 'f s' }, variables: { e: 'x y z' } },
+      lexicon: [{ words: ['Frodo'], denotation: 'f' }, { words: ['Sam'], denotation: 's' }, { words: ['runs'], denotation: 'Lx.run(x)' }, { words: ['sleeps'], denotation: 'Lx.sleep(x)' }],
+      rules: { composition: { functionApplication: true } },
+      exercises: [{ id: 'g', title: 'A', derivations: [{ id: 'a', sentence: 'Frodo runs.', tree: first, targets: ['run(f)'] }, { id: 'b', sentence: 'Sam runs.', tree: second, targets: [] }] }] });
+    const before = sheetOf('[.S [.DP Frodo ] [.VP runs ] ]', '[.S [.DP Sam ] [.VP runs ] ]');
+    const set = F.parseJSON(before), stepsA = stepsOf(set, F.parseTree(set.groups[0].problems[0].tree)), stepsB = stepsOf(set, F.parseTree(set.groups[0].problems[1].tree));
+    const work = () => p.evaluate(() => JSON.parse(localStorage.getItem('build-hosted-root:lc2-work') || '{}'));
+    const at = (id) => key + '/g/i-' + id;
+    await p.route('**/files/worksheets/' + key + '.compose.json', (r) => r.fulfill({ json: before }));
+    await openSheet(p, base, key);
+    await seen(p, node(stepsA[0].id));
+    await step(p, stepsA[0]);
+    await click(p, '.colx-item >> nth=1');
+    await seen(p, '.node-box:has(.node-label:text-is("S"))');
+    for (const s of stepsB) await step(p, s);
+    await isSolved(p);
+    await until(p, (k) => { const w = JSON.parse(localStorage.getItem('build-hosted-root:lc2-work') || '{}'); return !!(w[k[0]] && w[k[0]].treeMark && w[k[1]] && w[k[1]].treeMark); }, [at('a'), at('b')]);
+    const was = await work();
+    must(was[at('a')].treeMark !== was[at('b')].treeMark, 'each tree has a mark of its own');
+    await p.unroute('**/files/worksheets/' + key + '.compose.json');
+    await p.route('**/files/worksheets/' + key + '.compose.json', (r) => r.fulfill({ json: sheetOf('[.S [.DP Frodo] [.VP runs]]', '[.S [.DP Sam ] [.VP sleeps ] ]') }));
+    await p.goto(base + '/');
+    await seen(p, '.said:has-text("An exercise was changed since you worked on it. Your steps on it are cleared.")');
+    await until(p, (k) => !(k in JSON.parse(localStorage.getItem('build-hosted-root:lc2-work') || '{}')), at('b'));
+    const now = await work();
+    must(Object.keys(now[at('a')].meanings).length === 1 && now[at('a')].treeMark === was[at('a')].treeMark, 'steps on a tree that is only spaced differently are kept');
+    must(await solved(p) === 1, 'the tick stays');
+    await p.goto(base + '/#' + key + '/g.i-b');
+    await seen(p, '.node-box:has(.node-label:text-is("S"))');
+    must((await p.locator('.tree-wrap .node-word').allInnerTexts()).some((w) => w.trim() === 'sleeps'), 'the edited tree is shown');
+    for (const st of stepsB) must(!(await count(p, '.tree-wrap .node-meaning[data-fn="' + st.id + '"]')), 'and none of the old steps are on it');
+    await p.reload();
+    await seen(p, '.node-box:has(.node-label:text-is("S"))');
+    must(!(await count(p, '.said span')), 'it is said once');
+  }],
+
   // S147: a worksheet with world variables, served in the place of a library one
   ['world variables, abstracted over', 'desk', async ({ p, base }) => {
     const key = 'hk12-intensions', file = { compose: 1, id: 'typed', title: 'World variables', notation: 'hk',

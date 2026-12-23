@@ -508,6 +508,32 @@ function composePapersKeySet() {
   } catch (e) {}
 })();
 
+/* S150: a mark for the tree of an exercise, kept with the steps a student wrote
+   on it. The steps hang on the nodes of the tree, so once the tree is edited
+   they are on nodes that are no longer there, or on others: they go. Spacing
+   in the bracketed tree does not count as an edit. */
+function composeTreeMark(tree) {
+  if (typeof tree !== 'string' || !tree.trim()) return null;
+  const t = tree.replace(/\s+/g, ' ').replace(/ ?([\[\]]) ?/g, '$1').trim();
+  let h = 0x811c9dc5;
+  for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return 't' + (h >>> 0).toString(36);
+}
+const composeHasSteps = (w) => !!w && !!((w.meanings && Object.keys(w.meanings).length) || (w.lf && Object.keys(w.lf).length));
+/* The saved work with each exercise's steps on the tree it has now: work with
+   no mark takes the mark of the tree it meets, and work marked for another
+   tree is left out. The same object comes back when nothing changes. */
+function composeWorkOnTrees(work, marks) {
+  let out = work;
+  for (const k of Object.keys(work)) {
+    const mark = marks[k], w = work[k];
+    if (!mark || !w || typeof w !== 'object' || w.treeMark === mark) continue;
+    if (out === work) out = { ...work };
+    if (w.treeMark === undefined) out[k] = { ...w, treeMark: mark }; else delete out[k];
+  }
+  return out;
+}
+
 /* S134: the library's exercises were given ids in the form of the keys they had
    ("g0p2"), which this app reads as those keys. A page left open from before
    reads such an id in a worksheet it fetches as "i-g0p2" and saves there, so
@@ -2087,6 +2113,26 @@ function App() {
       }).filter(Boolean);
   }, [libFiles]);
   const LIB = React.useMemo(() => [...BUILTIN, ...curatedLib, ...userLib, ...bundleLib, ...classLib, ...ownedLib], [curatedLib, userLib, bundleLib, classLib, ownedLib]);
+  // S150: steps written on a tree that has since been edited are cleared, and
+  // a line says so. The tick stays. See composeTreeMark.
+  const treeMarks = React.useMemo(() => {
+    const out = {};
+    for (const l of LIB) {
+      const at = (l.set && l.set.key) || l.key;
+      for (const g of (l.set && l.set.groups) || []) for (const pb of g.problems || []) {
+        const mark = composeTreeMark(pb.tree);
+        if (mark) out[at + '/' + g.id + '/' + pb.id] = mark;
+      }
+    }
+    return out;
+  }, [LIB]);
+  useEffect(() => {
+    const next = composeWorkOnTrees(work, treeMarks);
+    if (next === work) return;
+    const gone = Object.keys(work).filter((k) => !(k in next) && composeHasSteps(work[k])).length;
+    setWork((w) => composeWorkOnTrees(w, treeMarks));
+    if (gone) setSaid({ text: gone === 1 ? 'An exercise was changed since you worked on it. Your steps on it are cleared.' : gone + ' exercises were changed since you worked on them. Your steps on them are cleared.' });
+  }, [work, treeMarks]);
 
   // N5: class progress lives in the version's OWN island — localStorage
   // `<slug>:lc2-progress`, exactly where /v/<slug> keeps it — so solving in

@@ -19946,6 +19946,28 @@ function composePapersKeySet() {
   } catch (e) {
   }
 })();
+function composeTreeMark(tree) {
+  if (typeof tree !== "string" || !tree.trim()) return null;
+  const t = tree.replace(/\s+/g, " ").replace(/ ?([\[\]]) ?/g, "$1").trim();
+  let h = 2166136261;
+  for (let i = 0; i < t.length; i++) {
+    h ^= t.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return "t" + (h >>> 0).toString(36);
+}
+const composeHasSteps = (w) => !!w && !!(w.meanings && Object.keys(w.meanings).length || w.lf && Object.keys(w.lf).length);
+function composeWorkOnTrees(work, marks) {
+  let out = work;
+  for (const k of Object.keys(work)) {
+    const mark = marks[k], w = work[k];
+    if (!mark || !w || typeof w !== "object" || w.treeMark === mark) continue;
+    if (out === work) out = { ...work };
+    if (w.treeMark === void 0) out[k] = { ...w, treeMark: mark };
+    else delete out[k];
+  }
+  return out;
+}
 function composePlaceKeys(store) {
   if (!store || typeof store !== "object") return store;
   let out = store;
@@ -21457,6 +21479,24 @@ function App() {
     }).filter(Boolean);
   }, [libFiles]);
   const LIB = React.useMemo(() => [...BUILTIN, ...curatedLib, ...userLib, ...bundleLib, ...classLib, ...ownedLib], [curatedLib, userLib, bundleLib, classLib, ownedLib]);
+  const treeMarks = React.useMemo(() => {
+    const out = {};
+    for (const l of LIB) {
+      const at = l.set && l.set.key || l.key;
+      for (const g of l.set && l.set.groups || []) for (const pb of g.problems || []) {
+        const mark = composeTreeMark(pb.tree);
+        if (mark) out[at + "/" + g.id + "/" + pb.id] = mark;
+      }
+    }
+    return out;
+  }, [LIB]);
+  useEffect(() => {
+    const next = composeWorkOnTrees(work, treeMarks);
+    if (next === work) return;
+    const gone = Object.keys(work).filter((k) => !(k in next) && composeHasSteps(work[k])).length;
+    setWork((w) => composeWorkOnTrees(w, treeMarks));
+    if (gone) setSaid({ text: gone === 1 ? "An exercise was changed since you worked on it. Your steps on it are cleared." : gone + " exercises were changed since you worked on them. Your steps on them are cleared." });
+  }, [work, treeMarks]);
   const islandSlugs = React.useMemo(() => {
     const seen = {};
     const out = [];
