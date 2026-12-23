@@ -377,7 +377,7 @@ function FocusStage({ self, mother, daughters, layout, statusOf, routeIds, onGo,
   const boxInner = (d) => (
     <>
       {d.m && !d.m.shifted && !d.leaf && d.m.rule && d.m.rule !== 'lex' && <span className="node-rule-tag">{d.m.rule}</span>}
-      {d.m && d.m.shifted && <span className="node-rule-tag shift-tag">{d.m.rule}</span>}
+      {d.m && d.m.shifted && <span className="node-rule-tag shift-tag" data-card={d.m.op ? 'shift:' + d.m.op : 'shift'}>{d.m.rule}</span>}
       {d.leaf
         ? <span className={'node-word' + (d.index ? ' node-index' : '')}>{word(d)}</span>
         : <><span className="node-label">{d.label}</span><span className="node-span-label">{d.span}</span></>}

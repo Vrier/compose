@@ -580,6 +580,21 @@ links to definitions of their own. The type under a node has a card too.
   shifts, the pointer when every rule is refused, what is said of an answer, the
   hints, the editor's messages. `useLinks` leaves anything with `data-card` alone.
   One host serves both (`ComposeCards.the()`), and each card has an owner.
+- A card made on the spot is held by its element (S146): `data-card="*"` (or
+  `data-card-key="*"`) and `ref={holdCard(card)}`, where `card` is the card or a
+  function that makes it. The shift chooser's cards are such (`shiftCard` in
+  cards.js): the shift, and the type and the meaning the node would have with it.
+- `<Glossed text sisters>` takes the two daughters where the text is the reason a
+  rule is refused (S146). `gloss` marks the two types the reason ends in with
+  their places, the element carries `data-lit` (`<node>:a` or `:b`), and `useLinks`
+  lights that daughter's box and the type; a refused rule that holds the keyboard
+  lights both. A reason of `candidateRules` that names the daughters' types has to
+  end in them, in their order, joined by "and": `test/cards.mjs` holds that.
+- Every key of the palette has a card (`SYMS`; `SL_SYMS` for the aps idiom), the
+  variables and the punctuation of a touch screen aside. A new key needs a name
+  and a sentence there, or the suite fails. The tags of a reading are in `TAGS`.
+- A switch of the View menu has a line that says what it does (`says` in
+  `viewSwitches`, app.jsx); the menu moves left where the stage would cut it off.
 - The glossary of /help is made from `TERMS` by `glossaryHTML` (build/server.mjs).
 - Not yet: the prose of a reading (the reader keeps highlights by their place in
   the text), the parts of the target, where a word of the lexicon stands in the tree.
@@ -711,6 +726,15 @@ sister types the fixture lacks; Lean is never needed to run the suite itself.
 set-up) proves in Lean that each derivation in its fragment means what COMPOSE
 computes and what its targets state; `tools/linglib/known-failures.txt` lists
 the failures already understood.
+
+## The number of a session
+
+Several sessions run at once, so a session takes its number before it starts (S146):
+`node scripts/next-session.mjs <topic>` gives one more than the highest number in
+PLAN.md §8 on `origin/main` and in the names of the branches on GitHub (`s<n>-…`),
+and prints the push that takes it. Push that branch at once, before any work, and
+name the commits and the PLAN.md entry after it. A session that finds its number
+taken at the merge takes the next one, and says so in its entry.
 
 ## Commits and attribution
 

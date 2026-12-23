@@ -220,8 +220,8 @@ function SymbolPalette({ onInsert, enabledOps, idiom, syntax, touch }) {
     .filter((grp) => grp.keys.length > 0);
   const keyBtn = (s) => (
     <button key={s.g} className="sym-key"
-      data-card={(window.ComposeCards && window.ComposeCards.symCard(s.g, s.alias || s.code)) || undefined}
-      title={window.ComposeCards && window.ComposeCards.symCard(s.g) ? undefined : (s.alias ? 'Insert ' + s.g + ', or type ' + s.alias : '')
+      data-card={(window.ComposeCards && window.ComposeCards.symCard(s.g, s.alias || s.code, idiom)) || undefined}
+      title={window.ComposeCards && window.ComposeCards.symCard(s.g, null, idiom) ? undefined : (s.alias ? 'Insert ' + s.g + ', or type ' + s.alias : '')
              + (s.code ? ' (' + s.code + ')' : '')}
       aria-label={'Insert ' + s.g + (s.alias ? ', or type ' + s.alias : '')}
       onMouseDown={(e) => { e.preventDefault(); onInsert(s.ins); }}>
@@ -293,11 +293,23 @@ function ExpressionInput({ value, onChange, onSubmit, placeholder, status, apiRe
 }
 
 // S142: a text of the app's with its types, rules and terms as cards (cards.js)
-function Glossed({ text }) {
-  const list = React.useMemo(() => (typeof text === 'string' && window.ComposeCards ? window.ComposeCards.gloss(text) : null), [text]);
+// S146: `sisters` are a node's two daughters, [{ id, type }], where the text is
+// the reason a rule is refused at it. The two types the reason ends in are then
+// marked with the daughter each belongs to (`data-lit`: the node and its
+// colour), and `useLinks` lights that daughter while the type is pointed at.
+function Glossed({ text, sisters }) {
+  const types = sisters && sisters.length === 2 && sisters.every((x) => x && x.type !== undefined && x.type !== null) ? sisters.map((x) => window.LC.typeToStr(x.type)) : null;
+  const mark = types ? sisters.map((x) => x.id).join(' ') + ' ' + types.join(' ') : '';
+  const list = React.useMemo(() => (typeof text === 'string' && window.ComposeCards ? window.ComposeCards.gloss(text, null, types) : null), [text, mark]);
   if (!list) return text === undefined ? null : text;
-  return list.map((p, i) => (p.term ? <span key={i} className="gl" data-card={p.term}>{p.text}</span> : p.text));
+  return list.map((p, i) => {
+    const lit = p.lit !== undefined && sisters ? sisters[p.lit].id + ':' + 'ab'[p.lit] : undefined;
+    return p.term || lit ? <span key={i} className="gl" data-card={p.term || undefined} data-lit={lit}>{p.text}</span> : p.text;
+  });
 }
+// a card made here and now: the element holds it, and `data-card="*"` (or
+// `data-card-key="*"`) says so
+const holdCard = (card) => (el) => { if (el) el.composeCard = card; };
 function Feedback({ kind, children }) {
   if (!children) return null;
   const icon = kind === 'good' ? '✓' : kind === 'bad' ? '✕' : kind === 'warn' ? ico('alert-triangle', 16) : '›';
@@ -309,4 +321,4 @@ function Feedback({ kind, children }) {
   );
 }
 
-Object.assign(window, { Notation, TypeBadge, SymbolPalette, ExpressionInput, Feedback, PALETTE_GROUPS, SL_PALETTE_GROUPS, LC_PALETTE_GROUPS, DOMAIN_OPS, DEFAULT_OPS });
+Object.assign(window, { Notation, TypeBadge, SymbolPalette, holdCard, ExpressionInput, Feedback, PALETTE_GROUPS, SL_PALETTE_GROUPS, LC_PALETTE_GROUPS, DOMAIN_OPS, DEFAULT_OPS });

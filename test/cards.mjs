@@ -32,8 +32,9 @@ const terms = (list) => (list || []).filter((p) => p.term).map((p) => p.term);
 // and none is written against the house style
 const reached = new Set(C.WORDS.map((w) => w[1]).concat(C.NAMES.map((w) => w[1])));
 const STYLE = [[/—/, 'an em-dash'], [/, not |rather than|\bnot \w+ but /, 'a contrast'], [/\b(Note|Notice|Crucially|Importantly|simply|merely|clearly|obviously)\b/, 'a nudge'], [/\b(I|we|our)\b/, 'first person'], [/\?/, 'a question'], [/ize\b|izing\b|ized\b|\bcolor/, 'American spelling']];
-const SYMS = Object.fromEntries(Object.keys(C.SYMS).map((g) => [g, { title: C.SYMS[g][0], text: C.SYMS[g][1] }]));
-for (const [kind, table] of [['term', C.TERMS], ['rule', C.RULES], ['symbol', SYMS]]) {
+const symTable = (T) => Object.fromEntries(Object.keys(T).map((g) => [g, { title: T[g][0], text: T[g][1] }]));
+const SYMS = symTable(C.SYMS), SL_SYMS = symTable(C.SL_SYMS);
+for (const [kind, table] of [['term', C.TERMS], ['rule', C.RULES], ['symbol', SYMS], ['symbol', SL_SYMS]]) {
   for (const key of Object.keys(table)) {
     const d = table[key], list = C.pieces(d.text);
     ok(!!d.title && text(list).length > (kind === 'symbol' ? 10 : 20), kind + ' ' + key + ' has a title and a text');
@@ -75,7 +76,36 @@ ok(C.termCard('nothing') === null, 'a term with no definition has no card');
   const j = C.cardFor(JSON.stringify({ k: 'Type mismatch', t: 'This does not compose', s: 'The daughters have the types e and ⟨⟨e,t⟩,t⟩.', d: 'Function Application: no.' }));
   ok(j.title === 'This does not compose' && terms(j.say)[0] === 'type:⟨⟨e,t⟩,t⟩' && terms(j.def)[0] === 'rule:FA', 'a card written out is read, with its types and rules as links');
   for (const g of Object.keys(C.SYMS)) { const c = C.cardFor(C.symCard(g, 'x')); ok(!!c && c.kicker === 'Symbol' && /To type it: x\.$/.test(text(c.say)), 'the symbol ' + g + ' has a card that says how to type it'); }
-  ok(C.symCard('⊕') === null, 'a symbol with nothing written for it has no card');
+  ok(C.symCard('x') === null && C.symCard('.') === null, 'a key with nothing written for it has no card');
+  // S146: the palette of the book's logic has its own, and a name that is the key is not said twice
+  for (const g of Object.keys(C.SL_SYMS)) { const c = C.cardFor(C.symCard(g, null, 'aps')); ok(!!c && c.kicker === 'Symbol' && text(c.say) === C.SL_SYMS[g][1].replace(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g, '$1'), 'the SL key ' + g + ' has a card'); }
+  eq(C.cardFor(C.symCard('No', null, 'aps')).title, 'No', 'the key No is titled once');
+  ok(/∀x: φ/.test(text(C.cardFor(C.symCard('∀', null, 'aps')).say)) && !/∀x: φ/.test(text(C.cardFor(C.symCard('∀')).say)), 'the quantifier is described as the worksheet writes it');
+  // every key of the three palettes has a card, the variables and the punctuation of a touch screen aside
+  {
+    const src = fs.readFileSync(path.join(ROOT, 'compose', 'components.jsx'), 'utf8');
+    const keysOf = (name) => { const at = src.indexOf('const ' + name + ' = ['), body = src.slice(at, src.indexOf('\n];', at)); return Array.from(body.matchAll(/\{ g: '((?:[^'\\]|\\.)+)'/g)).map((m) => m[1]); };
+    for (const [name, idiom] of [['PALETTE_GROUPS', null], ['LC_PALETTE_GROUPS', null], ['SL_PALETTE_GROUPS', 'aps']]) {
+      const keys = keysOf(name);
+      ok(keys.length > 10, name + ' was read', keys.join(' '));
+      for (const g of keys) ok(!!C.symCard(g, null, idiom), 'the key ' + g + ' of ' + name + ' has a card');
+    }
+  }
+  // the tags of a reading
+  for (const tag of Object.keys(C.TAGS)) ok(!!C.termCard(C.TAGS[tag]), 'the tag ' + tag + ' has a definition');
+  ok(C.TAGS.linear === 'linear' && C.TAGS.inverse === 'inverse' && C.TAGS.deictic === undefined, 'linear and inverse have their own, and a tag with none has no card');
+  // the two types a refusal ends in belong to the daughters, in their order
+  const lit = (l) => l.filter((p) => p.lit !== undefined).map((p) => p.text + '@' + p.lit + (p.term ? '' : '!')).join(' ');
+  const FA = 'Neither sister is a function that takes the other as its argument. The sisters are type ';
+  eq(lit(C.gloss(FA + 'e and ⟨⟨e,t⟩,t⟩.', null, ['e', '⟨⟨e,t⟩,t⟩'])), 'e@0 ⟨⟨e,t⟩,t⟩@1', 'each type of a refusal is marked with its daughter, a basic type too');
+  eq(lit(C.gloss(FA + 'e and e.', null, ['e', 'e'])), 'e@0 e@1', 'two daughters of one type are told apart by their place');
+  eq(show(C.gloss(FA + 'e and ⟨e,t⟩.', null, ['e', '⟨e,t⟩'])), show(C.gloss(FA + 'e and ⟨e,t⟩.')).replace(' e and', ' [e|type:e] and'), 'the rest of the text is read as before');
+  eq(lit(C.gloss('Function Composition needs one sister of type ⟨β,γ⟩ and the other of type ⟨α,β⟩.', null, ['e', 't'])), '', 'a refusal that does not name the daughters’ types marks none');
+  eq(lit(C.gloss(FA + 'e and t.', null, ['e'])), '', 'one daughter, no marks');
+  for (const kids of [[{ type: 'e' }, { type: { from: { from: 'e', to: 't' }, to: 't' } }], [{ type: 'e' }, { type: 'e' }], [{ type: 't' }, { type: { from: 'e', to: 't' } }], [{ type: { from: 's', to: 't' } }, { type: 'e' }]]) {
+    const ms = kids.map((k) => ({ term: E.parse('f'), type: k.type })), types = ms.map((m) => E.typeToStr(m.type));
+    for (const r of F.candidateRules(ms).filter((x) => !x.ok)) eq(lit(C.gloss(r.reason, null, types)), r.key === 'nn' ? '' : types[0] + '@0 ' + types[1] + '@1', r.abbr + ' refused at ' + types.join(' and ') + (r.key === 'nn' ? ' names no type' : ' names both daughters'));
+  }
 }
 
 /* ---- C. Types -------------------------------------------------------------------- */
@@ -96,7 +126,7 @@ for (const key of Object.keys(C.TERMS)) { ok(reached.has(key), 'term ' + key + '
 const files = fs.readdirSync(EX).filter((f) => f.endsWith('.json')).sort();
 const load = (f) => { const p = F.parseFile(fs.readFileSync(path.join(EX, f), 'utf8'), f); const set = p.set || p; E.setNotation(set.notation || 'cc'); return set; };
 const items = (set) => (set.groups || []).flatMap((g) => g.problems || g.items || []).filter((p) => p.tree);
-let cards = 0, steps = 0, typed = 0, trees = 0; const rules = {}, kinds = {};
+let cards = 0, steps = 0, typed = 0, trees = 0, shifts = 0; const rules = {}, kinds = {};
 for (const f of files) {
   const set = load(f);
   for (const p of items(set)) {
@@ -107,6 +137,20 @@ for (const f of files) {
     for (const id of Object.keys(M.at)) {
       const r = M.at[id], here = f + ' ' + id;
       if (r.type !== undefined && r.type !== null) { const t = C.typeCard(r.type); typed++; ok(!!t && t.title === E.typeToStr(r.type) && text(t.say).length > 10, here + ': its type has a card'); }
+      // S146: the card of every type shift that could be chosen here shows what it would give
+      const mine = meaning(r.node);
+      if (mine && mine.type !== undefined && mine.type !== null && !set.idiom) {       // the book's idiom has no type shifts
+        for (const sh of F.applicableShifts(mine.type)) {
+          let want = null; try { want = F.applyShift(sh, mine.term, mine.type); } catch (e) { want = null; }
+          const c = C.shiftCard(sh.key, mine);
+          if (!want) { ok(!!c && !c.here, here + ': a shift that cannot be carried out shows none'); continue; }
+          shifts++;
+          if (!ok(!!c && !!c.here && c.title === sh.name, here + ': the card of ' + sh.key + ' says what it gives here')) continue;
+          ok(E.alphaEqual(c.here.to, want.term) && c.here.from === mine.term, here + ': ' + sh.key + ' gives what choosing it gives');
+          ok(text(c.here.say) === 'At this node the type ' + E.typeToStr(mine.type) + ' becomes ' + E.typeToStr(want.type) + ', and the meaning becomes:', here + ': ' + sh.key + ' names both types', text(c.here.say));
+          ok(E.toHTML(c.here.to).length > 0 && !!c.formula, here + ': ' + sh.key + ' prints');
+        }
+      }
       for (const step of [false, true]) {
         const spec = { node: id, step }, link = L.nodeLink(M, id, step);
         const c = C.cardOf(M, link, spec, true);
@@ -136,6 +180,7 @@ for (const f of files) {
 ok(trees > 300 && cards > 2000, 'the library was walked', trees + ' trees, ' + cards + ' cards');
 for (const r of ['Function Application', 'Predicate Modification', 'Predicate Abstraction', 'Non-branching Node']) ok(rules[r] > 0, r + ' has cards in the library');
 ok(kinds.step > 0 && kinds.phrase > 0, 'steps and phrases both have cards', JSON.stringify(kinds));
+ok(shifts > 500, 'type shifts were tried on the library', shifts);
 // a card without a reading has no Notes
 {
   const set = load('ch6.1-fa.compose.json'), p = items(set)[0], root = F.parseTree(p.tree), sol = F.solveTree(root, set);
@@ -145,5 +190,5 @@ ok(kinds.step > 0 && kinds.phrase > 0, 'steps and phrases both have cards', JSON
 }
 
 if (fails.length) { console.error('✗ cards suite: ' + fails.length + ' of ' + n + ' checks failed'); fails.slice(0, 25).forEach((f) => console.error('  - ' + f)); process.exit(1); }
-console.log('✓ cards suite OK — ' + n + ' checks (' + cards + ' cards on ' + trees + ' library trees, ' + steps + ' with the step written out, ' + typed + ' types; '
-  + Object.keys(C.TERMS).length + ' definitions and ' + Object.keys(C.RULES).length + ' rules)');
+console.log('✓ cards suite OK — ' + n + ' checks (' + cards + ' cards on ' + trees + ' library trees, ' + steps + ' with the step written out, ' + typed + ' types, ' + shifts + ' type shifts tried; '
+  + Object.keys(C.TERMS).length + ' definitions, ' + Object.keys(C.RULES).length + ' rules and ' + (Object.keys(C.SYMS).length + Object.keys(C.SL_SYMS).length) + ' symbols)');

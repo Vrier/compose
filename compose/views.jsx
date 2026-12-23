@@ -173,16 +173,32 @@ function sayIn(line, stage, link, more) {
 }
 function useLinks({ model, busy, stage, note, announce, notes, onReference }) {
   const L = window.ComposeLinks, C = window.ComposeCards;
-  const now = useRef(null);          // { node, step }, { tok } or { type }, with `by` (hover, tap or key) and `el`, what was pointed at
+  const now = useRef(null);          // { node, step }, { tok }, { type } or { lit }, with `by` (hover, tap or key) and `el`, what was pointed at
   const latest = useRef({});
   latest.current = { model, busy, announce, notes, onReference };
+  // S146: a refused rule that holds the keyboard, as what lights both daughters its reason names
+  const refusedAt = (t) => {
+    let ref = null;
+    try { ref = t && t.matches && t.matches('.rule-card.rejected') && t.matches(':focus-visible') ? Array.from(t.querySelectorAll('[data-lit]')) : null; } catch (x) { ref = null; }
+    return ref && ref.length && latest.current.model ? { by: 'key', lit: ref.map((x) => x.getAttribute('data-lit')).join(' '), el: t } : null;
+  };
   const draw = () => {
     const el = stage.current, M = latest.current.model;
     let link = null;
-    const typed = !!(now.current && now.current.type) && !!M && !latest.current.busy;
-    if (now.current && !now.current.type && M && !latest.current.busy) { try { link = now.current.tok ? L.varLink(M, now.current.tok) : L.nodeLink(M, now.current.node, now.current.step); } catch (e) { link = null; } }
+    if (now.current && now.current.lit && !(now.current.el && now.current.el.isConnected)) now.current = null;
+    // a type, and a type in the reason a rule is refused (S146), have no link of the tree's
+    const typed = !!(now.current && (now.current.type || now.current.lit)) && !!M && !latest.current.busy;
+    if (now.current && !now.current.type && !now.current.lit && M && !latest.current.busy) { try { link = now.current.tok ? L.varLink(M, now.current.tok) : L.nodeLink(M, now.current.node, now.current.step); } catch (e) { link = null; } }
     if (!link && !typed) now.current = null;
     if (el) L.paint(el, M, link);
+    // `lit` is the daughters a refusal's types belong to, as "node:colour": their
+    // boxes are lit, and the types that name them
+    if (el && now.current && now.current.lit) {
+      const want = {};
+      now.current.lit.split(' ').forEach((x) => { const at = x.lastIndexOf(':'); want[x.slice(0, at)] = x.slice(at + 1); });
+      el.querySelectorAll('[data-lkbox]').forEach((x) => { const c = want[x.getAttribute('data-lkbox')]; if (c) x.setAttribute('data-lk', c); });
+      el.querySelectorAll('[data-lit]').forEach((x) => { const k = x.getAttribute('data-lit'), at = k.lastIndexOf(':'); if (want[k.slice(0, at)] && (now.current.el === x || now.current.el.contains(x))) x.setAttribute('data-lk', k.slice(at + 1)); });
+    }
     if (note.current) sayIn(note.current, el, now.current && now.current.by === 'key' ? link : null, true);
     return link;
   };
@@ -205,19 +221,26 @@ function useLinks({ model, busy, stage, note, announce, notes, onReference }) {
     // what the card speaks of is left in view: the nodes with something lit, and the node itself
     const room = stage.current, seen = new Set();
     (room ? Array.from(room.querySelectorAll('[data-lk]')) : []).concat([el]).forEach((x) => { const n = x.closest('.tree-node, .ft-node') || x; seen.add(n); });
-    K.show(c, { anchor: el.getBoundingClientRect(), avoid: Array.from(seen).map((x) => x.getBoundingClientRect()), within: room ? room.getBoundingClientRect() : null, by: how || spec.by, opener: how ? spec.opener || el : null, focus: !!how, owner: 'tree', act: acted, closed });
+    K.show(c, { anchor: el.getBoundingClientRect(), avoid: Array.from(seen).map((x) => x.getBoundingClientRect()), within: room ? room.getBoundingClientRect() : null, by: how || spec.by, opener: how ? spec.opener || el : null, focus: !!how, owner: 'tree', of: el, act: acted, closed });
     return true;
   };
   const set = (spec) => { if (!spec && !now.current) return null; now.current = spec; const link = draw(); card(now.current, link); return link; };
-  useEffect(() => { if (now.current && !draw() && !now.current) cards.current.hide('tree'); });
+  useEffect(() => {
+    if (now.current && !draw() && !now.current) cards.current.hide('tree');
+    // a rule refused from the keyboard keeps the keyboard, and lights its daughters from then on
+    if (!now.current) { const ref = refusedAt(document.activeElement); if (ref && stage.current && stage.current.contains(ref.el)) { now.current = ref; draw(); } }
+  });
   useEffect(() => () => { cards.current.hide('tree'); }, []);
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
     let touch = false;
-    const same = (a, b) => !!a && !!b && a.by === b.by && a.node === b.node && a.type === b.type && !a.step === !b.step && JSON.stringify(a.tok) === JSON.stringify(b.tok);
+    const same = (a, b) => !!a && !!b && a.by === b.by && a.node === b.node && a.type === b.type && a.lit === b.lit && (!a.lit || a.el === b.el) && !a.step === !b.step && JSON.stringify(a.tok) === JSON.stringify(b.tok);
     const at = (t, by) => {
-      if (!t || !t.closest || !latest.current.model || t.closest('[data-card]')) return null;   // what carries a card of its own (S142) is left to it
+      if (!t || !t.closest || !latest.current.model) return null;
+      const lt = t.closest('[data-lit]');
+      if (lt) return { by, lit: lt.getAttribute('data-lit'), el: lt };       // S146: a type in a refusal lights its daughter; its card is its own
+      if (t.closest('[data-card]')) return null;   // what carries a card of its own (S142) is left to it
       const v = t.closest('.lk[data-b], .lk[data-v]');
       if (v && v.closest('[data-fn]')) return { by, tok: L.readToken(v), el: v };
       const ty = t.closest('.node-type-badge');
@@ -249,7 +272,9 @@ function useLinks({ model, busy, stage, note, announce, notes, onReference }) {
     const focus = (e) => {
       let seen = false;
       try { seen = e.target.matches('[data-lkbox]') && e.target.matches(':focus-visible'); } catch (x) { seen = false; }
-      if (seen && !touch) set(at(e.target, 'key'));
+      if (seen && !touch) { set(at(e.target, 'key')); return; }
+      const ref = touch ? null : refusedAt(e.target);
+      if (ref) set(ref);
     };
     const blur = () => { if (now.current && now.current.by === 'key' && !cards.current.holding()) set(null); };
     el.addEventListener('pointerover', over); el.addEventListener('pointerleave', leave);
@@ -459,7 +484,7 @@ function ReadingSlots({ slots, found, base, notation, compact, showing, onShow, 
             <div className="reading-head">
               {ring(s.done)}
               <span className="reading-name" data-card={/>/.test(String(s.name)) ? 'scope' : undefined}>{s.name}</span>
-              {s.tag && <span className="reading-tag">{s.tag}</span>}
+              {s.tag && <span className="reading-tag" data-card={(window.ComposeCards && window.ComposeCards.TAGS[s.tag]) || undefined}>{s.tag}</span>}
               {got && !s.lines && show(s.at, s.name)}
             </div>
             {((got && !s.lines) || formulas) && s.term && !compact && <div className="reading-formula"><Notation ast={s.term} mode={notation} /></div>}
@@ -1117,6 +1142,15 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     document.addEventListener('touchstart', away, { passive: true });
     document.addEventListener('keydown', esc, true);
     return () => { document.removeEventListener('mousedown', away); document.removeEventListener('touchstart', away); document.removeEventListener('keydown', esc, true); };
+  }, [viewOpen]);
+  // S146: the menu is wider than the room beside its button where the stage is
+  // narrow, and the stage cuts off what leaves it: it moves left as far as it has to
+  React.useLayoutEffect(() => {
+    const pop = viewOpen && viewRef.current ? viewRef.current.querySelector('.view-pop') : null, room = stageRef.current;
+    if (!pop || !room) return;
+    pop.style.left = '0px';
+    const r = pop.getBoundingClientRect(), s = room.getBoundingClientRect(), over = r.right - (s.right - 8);
+    if (over > 0) pop.style.left = -Math.max(0, Math.min(over, r.left - s.left - 8)) + 'px';
   }, [viewOpen]);
   // S97: a structure designed not to compose is a type mismatch, and says so
   const mismatchGroup = problem && problem.composes === false && set && set.groups
@@ -2165,9 +2199,12 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
               {viewOpen && (() => {
                 const rows = viewSwitches.map((sw) => (
                   <div className="settings-row" key={sw.id}>
-                    <span className="settings-label" id={'vw-' + sw.id}>{sw.label}</span>
+                    <span className="settings-text">
+                      <span className="settings-label" id={'vw-' + sw.id}>{sw.label}</span>
+                      {sw.says && <span className="settings-says" id={'vws-' + sw.id}>{sw.says}</span>}
+                    </span>
                     <button type="button" className={'beh-toggle' + (sw.on ? ' on' : '')} role="switch" aria-checked={!!sw.on}
-                      aria-labelledby={'vw-' + sw.id} onClick={sw.toggle}><span className="beh-knob" /></button>
+                      aria-labelledby={'vw-' + sw.id} aria-describedby={sw.says ? 'vws-' + sw.id : undefined} onClick={sw.toggle}><span className="beh-knob" /></button>
                   </div>
                 ));
                 // a phone shows the View menu as a sheet, as it does the settings
@@ -2643,12 +2680,16 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             <div className="dock-label">Type-shift ⟨{selected.node.label || window.LCFormat.plainLeaf(selected.node.word) || '•'}⟩ <span className="dock-sub">current type <TypeBadge type={selected.m.type} /></span></div>
             <div className="rule-row">
               {selected.shifts.length === 0 && <Feedback kind="info">No type-shifting operations are enabled for a node of this type.</Feedback>}
-              {selected.shifts.map((op) => (
-                <button key={op.key} className="rule-card shift-card" data-card-key={'shift:' + op.key} onClick={() => applyShift(op)}>
-                  <span className="rc-name"><span data-card={'shift:' + op.key}>{op.name}</span> <span className="rc-abbr shift-abbr">{shiftArrow(op, selected.m && selected.m.type)}</span></span>
-                  <span className="rc-desc"><Glossed text={op.desc} /></span>
-                </button>
-              ))}
+              {selected.shifts.map((op) => {
+                // S146: the card says what the shift is and what it makes of this node
+                const card = () => window.ComposeCards.shiftCard(op.key, getMeaning(selected.node));
+                return (
+                  <button key={op.key} className="rule-card shift-card" data-card-key="*" ref={holdCard(card)} onClick={() => applyShift(op)}>
+                    <span className="rc-name"><span data-card="*" ref={holdCard(card)}>{op.name}</span> <span className="rc-abbr shift-abbr">{shiftArrow(op, selected.m && selected.m.type)}</span></span>
+                    <span className="rc-desc"><Glossed text={op.desc} /></span>
+                  </button>
+                );
+              })}
               {selected.m.shifted && <button className="btn-ghost" style={{ alignSelf: 'center' }} onClick={revertShift}>Undo shift</button>}
               {!selected.m.shifted && writeEntryOf(selected.node) && <button className="btn-ghost" style={{ alignSelf: 'center' }} onClick={() => openWriter(selected.node)}>Change the entry</button>}
               <button className="btn-ghost" style={{ alignSelf: 'center' }} onClick={() => { setSelected(null); setFb(null); }}>Cancel</button>
@@ -2659,6 +2700,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
 
         {selected && !qrPick && selected.mode === 'compose' && !chosen && (() => {
           const rules = rulesFor(selected.node);
+          // S146: the daughters a refusal's two types belong to, in their order
+          const sisters = isPA(selected.node) ? null : realChildren(selected.node).map((c) => { const m = getMeaning(c); return { id: c.id, type: m ? m.type : null }; });
           return (
             /* S81: a NON-modal dialog. It is named, takes focus on open,
                Escape dismisses it and focus returns to the node it came from.
@@ -2703,7 +2746,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                         {rej && <span className="sr-only">Does not apply. </span>}
                         <span data-card={'rule:' + entry.abbr}>{entry.name}</span> <span className="rc-abbr">{entry.abbr}</span>
                       </span>
-                      <span className="rc-desc" id={rej ? reasonId : undefined}><Glossed text={rej || entry.desc} /></span>
+                      <span className="rc-desc" id={rej ? reasonId : undefined}><Glossed text={rej || entry.desc} sisters={rej && !isIdiom ? sisters : null} /></span>
                       {autoNN && <span className="rc-auto">Applied automatically: Auto-resolve non-branching is on.</span>}
                     </button>
                   );

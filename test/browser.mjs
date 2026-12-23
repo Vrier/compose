@@ -314,6 +314,156 @@ const JOURNEYS = [
     must((await title()) === 'Non-branching Node', 'a Non-branching Node has a card');
   }],
 
+  // S146: a type in the reason a rule is refused lights the daughter it belongs
+  // to, and the card of a type shift says what the shift would make of the node
+  ['the types of a refusal and a type shift before it is chosen', 'desk', async ({ p, base }) => {
+    const key = 'ch7.5-objts', set = sheet(key), pr = problemOf(set, 'Gandalf loves every hobbit'), tree = F.parseTree(pr.tree);
+    const steps = stepsOf(set, tree), none = () => until(p, () => !document.querySelector('.lcard')), away = async () => { await p.mouse.move(2, 2, { steps: 5 }); await none(); };
+    const find = (n, f) => (f(n) ? n : (n.children || []).map((c) => find(c, f)).find(Boolean));
+    const VP = find(tree, (n) => n.label === 'VP'), V = VP.children[0], DP = VP.children[1], verb = V.children[0];
+    const lit = () => p.evaluate(() => Array.from(document.querySelectorAll('.tree-wrap [data-lkbox][data-lk]')).map((x) => x.getAttribute('data-lkbox') + x.getAttribute('data-lk')).sort().join(' '));
+    await openSheet(p, base, key);
+    await seen(p, node(VP.id));
+    const under = (n, out) => { (n.children || []).forEach((c) => under(c, out)); if (n.children && n.children.length) out.push(n.id); return out; };
+    for (const id of under(V, []).concat(under(DP, []))) await step(p, steps.find((x) => x.id === id) || { id, rule: 'Non-branching', answer: '' });
+    await click(p, node(VP.id));
+    await click(p, card('Function Application'));
+    await seen(p, '.rule-card.rejected [data-lit]');
+    const types = p.locator('.rule-card.rejected [data-lit]');
+    must(await types.count() === 2, 'the reason names the types of both daughters');
+    await types.nth(0).hover();
+    await until(p, () => !!document.querySelector('.tree-wrap [data-lkbox][data-lk]'));
+    must((await lit()) === V.id + 'a', 'the first type lights the first daughter: ' + (await lit()));
+    await seen(p, '.lcard');
+    must((await p.locator('.lcard-kicker').first().innerText()) === 'Type', 'the type keeps its card');
+    await away();
+    must((await lit()) === '', 'the lighting goes when the pointer does');
+    await types.nth(1).hover();
+    await until(p, () => !!document.querySelector('.tree-wrap [data-lkbox][data-lk]'));
+    must((await lit()) === DP.id + 'b', 'the second type lights the second daughter: ' + (await lit()));
+    await away();
+    // from the keyboard the refused rule lights both
+    await p.locator('.rule-card.rejected').focus();
+    await p.keyboard.press('i');
+    await seen(p, '.lcard.is-kept');
+    await p.keyboard.press('Escape');
+    await none();
+    await until(p, () => document.querySelectorAll('.tree-wrap [data-lkbox][data-lk]').length === 2);
+    must((await lit()) === [V.id + 'a', DP.id + 'b'].sort().join(' '), 'a refused rule that holds the keyboard lights both daughters');
+    await p.keyboard.press('Escape');
+    await until(p, () => !document.querySelector('.rule-chooser'));
+    must((await lit()) === '', 'the lighting goes with the chooser');
+    // the type shift: its card shows the verb's meaning and type as they would be
+    await click(p, node(verb.id));
+    await seen(p, '.shift-card');
+    const m = F.solveTree(tree, Object.assign({}, set))[verb.id], shifter = F.SHIFTERS.find((x) => x.key === 'raiseO');
+    const base0 = m && m.baseMeaning ? m.baseMeaning : m, want = F.applyShift(shifter, base0.term, base0.type);
+    await p.locator('.shift-card:has-text("RaiseO") .rc-name [data-card]').hover();
+    await seen(p, '.lcard.is-kept');
+    must((await p.locator('.lcard-title').first().innerText()) === 'RaiseO', 'the card is the shift’s');
+    const here = (await p.locator('.lcard-here').innerText()).replace(/\s+/g, ' ');
+    must(here.includes(window.LC.typeToStr(base0.type)) && here.includes(window.LC.typeToStr(want.type)), 'the card names the type the node has and the type it would have: ' + here);
+    must(await count(p, '.lcard .lcard-step') === 2 && (await p.locator('.lcard .lcard-to').innerText()).replace(/[\s⇒]/g, '').length > 5, 'the card writes out the meaning before and after');
+    await away();
+    await p.locator('.shift-card:has-text("RaiseO")').focus();
+    await p.keyboard.press('i');
+    await seen(p, '.lcard.is-kept .lcard-here');
+    await p.keyboard.press('Escape');
+    await none();
+    await click(p, '.shift-card:has-text("RaiseO")');
+    await seen(p, node(verb.id) + '.shifted');
+    // the switches of the View menu say what they do, and the menu stays inside the stage
+    await click(p, '.view-btn');
+    await seen(p, '.view-pop');
+    must(await count(p, '.view-pop .settings-says') === await count(p, '.view-pop .settings-row'), 'every switch has a line');
+    must(await p.evaluate(() => { const r = document.querySelector('.view-pop').getBoundingClientRect(), s = document.querySelector('.stage').getBoundingClientRect(); return r.left >= s.left && r.right <= s.right; }), 'the View menu is inside the stage');
+    must(await p.evaluate(() => Array.from(document.querySelectorAll('.view-pop .beh-toggle')).every((b) => !!b.getAttribute('aria-describedby') && !!document.getElementById(b.getAttribute('aria-describedby')))), 'each switch is described by its line');
+  }],
+
+  // S146: what S142 checked by hand
+  ['cards on the red X, the lexicon, a reading and the keys of SL', 'desk', async ({ p, base }) => {
+    const none = () => until(p, () => !document.querySelector('.lcard')), away = async () => { await p.mouse.move(2, 2, { steps: 5 }); await none(); };
+    const title = () => p.locator('.lcard-title').first().innerText(), kicker = () => p.locator('.lcard-kicker').first().innerText();
+    // a structure that does not compose, worked as far as the rules go
+    const key = 'ch6.1-fa', set = sheet(key), pr = problemOf(set, 'Pippin is a brave hobbit');
+    await openSheet(p, base, key);
+    await click(p, '.colx-item:has-text("Pippin is a brave hobbit")');
+    await seen(p, '.tree-wrap [data-nodeid]');
+    for (const s of stepsOf(set, F.parseTree(pr.tree))) { if (await count(p, '.node-nocompose')) break; await step(p, s); }
+    await seen(p, '.node-nocompose[data-card]');
+    await p.locator('.node-nocompose').hover();
+    await seen(p, '.lcard.is-kept');
+    must((await title()) === 'This does not compose' && (await kicker()) === 'Type mismatch', 'the red X has a card');
+    const says = (await p.locator('.lcard').innerText()).replace(/\s+/g, ' ');
+    must(/The daughters have the types ⟨e,t⟩ and ⟨e,t⟩/.test(says) && /Function Application:/.test(says), 'the card gives the types and the reason of each rule: ' + says);
+    must(!/type shift|raise/.test(says), 'a worksheet with no type shifts and no raising is told of neither');
+    await away();
+    // a type in the Lexicon tab
+    await p.locator('.lex-type[data-card]').first().hover();
+    await seen(p, '.lcard');
+    must((await kicker()) === 'Type', 'a type of the lexicon has a card');
+    await away();
+    // the tag of a reading
+    await openSheet(p, base, 'ch7.5-objts');
+    await click(p, '.colx-item:has-text("Some elf councils every good wise creature")');
+    await seen(p, '.reading-tag[data-card="inverse"]');
+    await p.locator('.reading-tag[data-card="inverse"]').hover();
+    await seen(p, '.lcard');
+    must((await title()) === 'Inverse scope', 'the tag of a reading has its definition');
+    await away();
+    await p.locator('.reading-name[data-card]').first().hover();
+    await seen(p, '.lcard');
+    must((await title()) === 'Scope', 'the name of a reading leads to scope');
+    await away();
+    // the keys of the book's logic, on a step that is written out
+    await openSheet(p, base, 'aps3.2-quantifiers');
+    await click(p, '.colx-item:has-text("Some bottle fell")');
+    await click(p, '.node-box:has(.node-label:text-is("DP"))');
+    await click(p, card('IndexedDaughter'));
+    await seen(p, '.sym-key');
+    must(await p.evaluate(() => Array.from(document.querySelectorAll('.palette .sym-key')).every((k) => !!k.getAttribute('data-card'))), 'every key of the palette of SL has a card');
+    await p.locator('.sym-key:has-text("⊓")').hover();
+    await seen(p, '.lcard');
+    must(/Predicate conjunction/.test(await title()), 'a key of SL is described as the book has it');
+    await away();
+    await p.locator('.sym-key:has-text("∃")').first().hover();
+    await seen(p, '.lcard');
+    must(/\[∃x: φ\]/.test(await p.locator('.lcard-say').innerText()), 'a quantifier of SL is written with its restriction');
+    await away();
+  }],
+
+  ['a marked word in a message of the editor', 'desk', async ({ p, base }) => {
+    await p.goto(base + '/?editor=1');
+    const entry = async (i, word, meaning) => { await p.locator('input[placeholder^="e.g. runs"]').nth(i).fill(word); await p.locator('input[placeholder^="e.g. Lx"]').nth(i).fill(meaning); };
+    await p.locator('input[placeholder^="e.g. runs"]').first().waitFor();
+    await entry(0, 'Frodo', 'f');
+    await p.locator('.fe-tree-input').first().fill('[.S [.DP Frodo ] [.DP Frodo ] ]');
+    await seen(p, '.fe-msg-text .gl');
+    await p.locator('.fe-msg-text .gl').first().hover();
+    await seen(p, '.lcard.is-kept');
+    must((await p.locator('.lcard-kicker').first().innerText()) === 'Definition', 'a term in a message of the editor has its definition');
+    must(await count(p, '.lcard-term') > 0, 'and the definition leads on');
+  }],
+
+  ['a refusal’s types and the View sheet on a phone', 'phone', async ({ p, base }) => {
+    await openSheet(p, base, 'ch7.5-objts');
+    await intoFirst(p);
+    // the ready nodes one after another, each with one daughter, up to the first that has two
+    for (let i = 0; i < 8 && !(await count(p, '.ft-tree .ft-focus-box:has-text("every hobbit")')); i++) { await p.locator(card('Non-branching')).tap(); await p.waitForTimeout(150); await seen(p, '.rule-card'); }
+    await seen(p, '.ft-tree .ft-focus-box:has-text("every hobbit")');
+    await p.locator(card('Predicate Modification')).tap();
+    await still(p, '.rule-card.rejected [data-lit]');
+    await p.locator('.rule-card.rejected [data-lit]').first().tap({ force: true });   // the rule is refused, so the engine calls its button disabled
+    await until(p, () => document.querySelectorAll('.ft-tree [data-lkbox][data-lk="a"]').length === 1);
+    must(await count(p, '.rule-card.rejected [data-lit][data-lk="a"]') === 1, 'the type that was tapped is lit with its daughter');
+    await fits(p, 'a refused rule on a phone');
+    await p.locator('.view-btn').tap();
+    await seen(p, '.view-sheet-body .settings-says');
+    must(await count(p, '.view-sheet-body .settings-says') === await count(p, '.view-sheet-body .settings-row'), 'every switch of the sheet has a line');
+    must(/A tap on a part of the tree/.test(await p.locator('.view-sheet-body').innerText()), 'the line is the phone’s');
+    await fits(p, 'the View sheet');
+  }],
+
   ['an exercise on a tablet', 'tablet', async ({ p, base }) => {
     const key = 'ch6.1-fa', set = sheet(key), pr = set.groups[0].problems[0];
     await openSheet(p, base, key);

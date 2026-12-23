@@ -3774,13 +3774,13 @@ function App() {
   // S99: the derivation switches, shown by the View menu in the tree's header
   function viewSwitches() {
     const out = [
-      { id: 'hl', label: 'Highlight nodes ready to compose', on: highlightReady, toggle: () => setHighlightReady((v) => !v) },
-      { id: 'links', label: isMobile ? 'Light up linked parts on a tap' : 'Light up linked parts on hover', on: showLinks, toggle: () => setShowLinks((v) => !v) },
-      { id: 'nn', label: 'Auto-resolve non-branching', on: autoNN, toggle: () => setAutoNN((v) => !v) },
-      { id: 'tiles', label: 'Answer tiles', on: answerTiles, toggle: toggleAnswerTiles },
+      { id: 'hl', label: 'Highlight nodes ready to compose', says: 'Each node whose daughters all have a meaning is marked as ready to work on.', on: highlightReady, toggle: () => setHighlightReady((v) => !v) },
+      { id: 'links', label: isMobile ? 'Light up linked parts on a tap' : 'Light up linked parts on hover', says: (isMobile ? 'A tap on' : 'Pointing at') + ' a part of the tree lights what belongs with it and opens a card that explains it.', on: showLinks, toggle: () => setShowLinks((v) => !v) },
+      { id: 'nn', label: 'Auto-resolve non-branching', says: 'A node with one daughter takes that daughter’s meaning without being asked for a rule.', on: autoNN, toggle: () => setAutoNN((v) => !v) },
+      { id: 'tiles', label: 'Answer tiles', says: 'An answer is put together from pieces of the formula the step starts from. The rest is typed.', on: answerTiles, toggle: toggleAnswerTiles },
     ];
-    if (!isStudentBuild) out.push({ id: 'compose', label: 'Auto-apply composition rules', on: autoCompose, toggle: () => setAutoCompose((v) => !v) });
-    out.push({ id: 'collapse', label: 'Collapse resolved subtrees', on: collapseResolved, toggle: () => setCollapseResolved((v) => !v) });
+    if (!isStudentBuild) out.push({ id: 'compose', label: 'Auto-apply composition rules', says: 'A rule that applies gives the node its meaning at once, with no formula to write.', on: autoCompose, toggle: () => setAutoCompose((v) => !v) });
+    out.push({ id: 'collapse', label: 'Collapse resolved subtrees', says: 'A node that has its meaning hides the nodes under it.', on: collapseResolved, toggle: () => setCollapseResolved((v) => !v) });
     return out;
   }
   function renderSettingsCog(opts) {

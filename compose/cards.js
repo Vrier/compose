@@ -20,6 +20,13 @@
    rules and the terms in a text the app wrote, and `glossDOM` does the same
    for a page of prose.
 
+   S146: `gloss` marks the two types that end the reason a rule is refused with
+   the sister each belongs to (`lit`); `shiftCard` is the card of a type shift
+   at a node, with what the shift makes of that node; a card made on the spot
+   is held by its element (`data-card="*"`, the property `composeCard`); and
+   every key of the palette has a card, the keys of the book's logic SL and of
+   a Lambda Calculator file among them.
+
    A card is { kicker, title, say, def, step, foot }: `say` and `def` are lists
    of pieces, each { text } with `term` (the key of a definition) or `c` (the
    colour of a sister, 'a' or 'b'); `step` is { from, to }, two terms; `foot`
@@ -47,7 +54,11 @@
     raising: { title: 'Quantifier Raising', text: 'Moves a quantifier phrase to a clause above it. The phrase leaves a [[trace]], and an [[index]] with the number of the trace stands beside the clause.' },
   };
   TERMS.shift = { title: 'Type shift', text: 'A change of a node’s [[type]] that the worksheet allows, with the change of meaning that goes with it. The node keeps its place in the tree, and its sister may then combine with it.' };
-  TERMS.scope = { title: 'Scope', text: 'The formula a quantifier is applied to, in which it [[binds|bind]] its variable. A quantifier with another in its scope takes wide scope: ∀ > ∃ has ∃ in the scope of ∀.' };
+  TERMS.scope = { title: 'Scope', text: 'The formula a quantifier is applied to, in which it [[binds|bind]] its variable. A quantifier with another in its scope takes wide scope: ∀ > ∃ has ∃ in the scope of ∀. A sentence with two quantifiers may have a [[linear]] and an [[inverse]] reading.' };
+  TERMS.linear = { title: 'Linear scope', text: 'The reading in which the quantifiers take [[scope]] in the order they stand in the sentence: the first has the second in its scope.' };
+  TERMS.inverse = { title: 'Inverse scope', text: 'The reading in which a quantifier takes [[scope]] over one that stands before it in the sentence.' };
+  // the tag of a reading (S113: linear, inverse, bound, free, unbound) and the term that defines it
+  const TAGS = { linear: 'linear', inverse: 'inverse', bound: 'bind', free: 'free', unbound: 'free' };
   // the symbols of the palette: a name, what the symbol does
   const SYMS = {
     'λ': ['Lambda', 'Makes a [[function]]: λx followed by a formula is the function that takes a value for x and gives what the formula comes to.'],
@@ -59,7 +70,38 @@
     '¬': ['Negation', 'True if what follows it is false.'],
     '→': ['Conditional', 'False if the left side is true and the right side false, and true in every other case.'],
     '↔': ['Biconditional', 'True if the two sides have the same truth value.'],
+    '=': ['Identity', 'True if the two sides stand for the same thing.'],
+    '≠': ['Non-identity', 'True if the two sides stand for different things.'],
+    '∗': ['Pluralisation star', '∗P is true of the things P is true of and of every sum of them.'],
+    '⊕': ['Sum', 'x⊕y is the sum of x and y, the plural individual the two make up.'],
+    '≤': ['Parthood', 'x ≤ y is true if x is a part of y. Everything is a part of itself.'],
+    '∂': ['Partial operator', '∂(φ) is true if φ is true and has no truth value in any other case. It writes what a sentence presupposes.'],
+    '⊤': ['Verum', 'The formula that is true in every case.'],
+    '⊥': ['Falsum', 'The formula that is false in every case.'],
+    '⊆': ['Subset', 'A ⊆ B is true if everything in A is in B.'],
+    '∩': ['Intersection', 'A ∩ B is the set of the things that are in both A and B.'],
+    '∪': ['Union', 'A ∪ B is the set of the things that are in A, in B or in both.'],
+    '∅': ['Empty set', 'The set with nothing in it.'],
+    '(': ['Parentheses', 'Hold the [[argument]] of a [[function]], as in run(f), and group a formula.'],
+    '[': ['Square brackets', 'Hold the [[scope]] of a quantifier, as in ∀x[run(x)], and group a formula.'],
   };
+  SYMS[')'] = SYMS['(']; SYMS[']'] = SYMS['['];
+  // the keys of the book's logic SL, on a worksheet of the aps idiom (S86)
+  const SL_SYMS = {
+    '∀': ['Universal quantifier', '[∀x: φ](ψ) is true if ψ is true of every x of which φ is true.'],
+    '∃': ['Existential quantifier', '[∃x: φ](ψ) is true if ψ is true of at least one x of which φ is true.'],
+    'No': ['No', '[No x: φ](ψ) is true if ψ is true of no x of which φ is true.'],
+    'The': ['The', '[The x: φ](ψ) is true if φ is true of exactly one x and ψ is true of it.'],
+    'λ': ['Lambda', 'λx followed by a formula is a one-place predicate, true of the values of x of which the formula is true.'],
+    '⊓': ['Predicate conjunction', '(π ⊓ π′) is the one-place predicate that is true of what both π and π′ are true of.'],
+    '&': ['Conjunction', '(φ & ψ) is true if both formulas are true.'],
+    '¬': ['Negation', '¬(φ) is true if φ is false.'],
+    '[': ['Square brackets', 'Hold a quantifier symbol with its variable and the formula that restricts it: [∀x: φ].'],
+    ':': ['Colon', 'Stands between the variable of a quantifier and the formula that restricts it: [∀x: φ].'],
+    '(': ['Parentheses', 'Hold what a predicate or a quantifier is applied to, and the two sides of ⊓ and of &.'],
+  };
+  SL_SYMS[')'] = SL_SYMS['(']; SL_SYMS[']'] = SL_SYMS['['];
+  const symsOf = (idiom) => (idiom === 'aps' ? SL_SYMS : SYMS);
   // the composition rules, by the abbreviation on a node's corner
   const RULES = {
     FA: { title: 'Function Application', text: 'One sister is a [[function]] and the other its [[argument]]: types ⟨σ,τ⟩ and σ. The node means the function applied to the argument, [[β-reduced|beta]], and has type τ.' },
@@ -199,25 +241,39 @@
     [/generali[sz]ed quantifiers?/i, 'gq'], [/\bpredicates?\b/i, 'predicate'], [/\bfunctions?\b/i, 'function'], [/\barguments?\b/i, 'argument'], [/\btraces?\b/i, 'trace'],
     [/\bind(?:ex|ices)\b/i, 'index'], [/\b(?:binds?|bound|binding)\b/i, 'bind'], [/\bfree\b/, 'free'], [/β-reduc[a-z]+/i, 'beta'], [/\btype[- ]shift[a-z]*/i, 'shift'],
     [/\brais(?:e|es|ed|ing)\b/i, 'raising'], [/\bscope\b/i, 'scope'], [/\bintensions?\b/i, 'intension']];
-  function gloss(text, seen) {
+  // `sisters` are the types of a node's two daughters as the reason a rule is
+  // refused prints them (S146): where the text ends in the two, each is marked
+  // with the daughter it belongs to (`lit`, 0 or 1).
+  function gloss(text, seen, sisters) {
     seen = seen || {};
     let list = [];
     // the quoted words and the types first, so that nothing is found inside either
-    const str = String(text);
-    for (let i = 0, at = 0; i <= str.length; i++) {
-      const ch = str[i];
-      if (i === str.length) { if (at < i) list.push({ text: str.slice(at) }); break; }
-      if (ch === '“') { const j = str.indexOf('”', i); if (j === -1) continue; if (at < i) list.push({ text: str.slice(at, i) }); list.push({ text: str.slice(i, j + 1), fixed: true }); i = j; at = j + 1; }
-      else if (ch === '⟨') {
-        let d = 0, j = i;
-        for (; j < str.length; j++) { if (str[j] === '⟨') d++; else if (str[j] === '⟩' && --d === 0) break; }
-        if (j === str.length) continue;
-        if (at < i) list.push({ text: str.slice(at, i) });
-        const ty = str.slice(i, j + 1);
-        list.push(typeCard(ty) ? { text: ty, term: 'type:' + ty } : { text: ty, fixed: true });
-        i = j; at = j + 1;
+    const scan = (str) => {
+      for (let i = 0, at = 0; i <= str.length; i++) {
+        const ch = str[i];
+        if (i === str.length) { if (at < i) list.push({ text: str.slice(at) }); break; }
+        if (ch === '“') { const j = str.indexOf('”', i); if (j === -1) continue; if (at < i) list.push({ text: str.slice(at, i) }); list.push({ text: str.slice(i, j + 1), fixed: true }); i = j; at = j + 1; }
+        else if (ch === '⟨') {
+          let d = 0, j = i;
+          for (; j < str.length; j++) { if (str[j] === '⟨') d++; else if (str[j] === '⟩' && --d === 0) break; }
+          if (j === str.length) continue;
+          if (at < i) list.push({ text: str.slice(at, i) });
+          const ty = str.slice(i, j + 1);
+          list.push(typeCard(ty) ? { text: ty, term: 'type:' + ty } : { text: ty, fixed: true });
+          i = j; at = j + 1;
+        }
       }
-    }
+    };
+    const all = String(text), pair = sisters && sisters.length === 2 && sisters[0] && sisters[1] ? sisters[0] + ' and ' + sisters[1] : null;
+    const k = pair ? all.lastIndexOf(pair) : -1;
+    if (k > 0 && /\s/.test(all[k - 1]) && /^[.,;]?(\s|$)/.test(all.slice(k + pair.length))) {
+      scan(all.slice(0, k));
+      sisters.forEach((ty, i) => {
+        if (i) list.push({ text: ' and ', fixed: true });
+        list.push(typeCard(ty) ? { text: ty, term: 'type:' + ty, lit: i } : { text: ty, fixed: true, lit: i });
+      });
+      scan(all.slice(k + pair.length));
+    } else scan(all);
     for (const [re, term] of NAMES) {
       if (seen[term]) continue;
       const next = [];
@@ -232,7 +288,7 @@
       }
       list = next;
     }
-    return list.map((p) => (p.term ? { text: p.text, term: p.term } : { text: p.text }));
+    return list.map((p) => { const o = { text: p.text }; if (p.term) o.term = p.term; if (p.lit !== undefined) o.lit = p.lit; return o; });
   }
   // The card a key stands for: a term, `rule:`, `type:`, `shift:`, or a card
   // written out as JSON.
@@ -258,8 +314,24 @@
     }
     return null;
   }
-  // the card of a key of the palette, as JSON for `data-card`; `how` is what is typed for it
-  const symCard = (glyph, how) => (SYMS[glyph] ? JSON.stringify({ k: 'Symbol', t: glyph + '  ' + SYMS[glyph][0], s: SYMS[glyph][1].replace(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g, '$1') + (how ? ' To type it: ' + how + '.' : '') }) : null);
+  // The card of a type shift at a node (S146): what the shift is, and what it
+  // makes of the meaning and the type the node has now.
+  function shiftCard(key, m) {
+    const c = cardFor('shift:' + key), sh = c && F.SHIFTERS.find((x) => x.key === key);
+    if (!c || !m || !m.term || m.type === undefined || m.type === null) return c;
+    let res = null;
+    try { res = F.applyShift(sh, m.term, m.type); } catch (e) { res = null; }
+    if (!res || !res.term) return c;
+    if (sh.computeTerm) { try { c.formula = E.parse(E.asciiToUnicode(sh.computeTerm(m.type))); } catch (e) { /* the general term stays */ } }
+    c.here = { say: gloss('At this node the type ' + E.typeToStr(m.type) + ' becomes ' + E.typeToStr(res.type) + ', and the meaning becomes:'), from: m.term, to: res.term, type: res.type };
+    return c;
+  }
+  // the card of a key of the palette, as JSON for `data-card`; `how` is what is
+  // typed for it, `idiom` the worksheet's
+  const symCard = (glyph, how, idiom) => {
+    const d = symsOf(idiom)[glyph];
+    return d ? JSON.stringify({ k: 'Symbol', t: (d[0] === glyph ? '' : glyph + '  ') + d[0], s: d[1].replace(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g, '$1') + (how ? ' To type it: ' + how + '.' : '') }) : null;
+  };
 
   /* ---- on the page ------------------------------------------------------------ */
   // How long the pointer rests before a card opens, how long the ring takes to
@@ -277,7 +349,7 @@
   // 'press' elsewhere, it was 'closed', the page 'moved', or a link at its foot was
   // taken ('act'). With no `act` the page is told (the event `compose-reference`).
   function host() {
-    const stack = [];                 // { el, anchor: rect, kept, by, opener, tick, owner, act, closed }
+    const stack = [];                 // { el, anchor: rect, kept, by, opener, tick, owner, act, closed, of }
     let layer = null, wait = null, due = null, dueKeep = -1, waiting = null;
     const top = () => stack[stack.length - 1];
     const stop = () => { clearTimeout(due); due = null; dueKeep = -1; };
@@ -316,16 +388,21 @@
       x.appendChild(cross); head.appendChild(x);
       el.appendChild(head);
       const say = make('p', 'lcard-say'); fill(say, card.say || []); el.appendChild(say);
-      if (card.step) {
+      // one formula and what it comes to
+      const pair = (from, to) => {
         const st = make('div', 'lcard-step');
         const a = make('div', 'lx'), b = make('div', 'lx lcard-to');
-        a.innerHTML = E.toHTML(card.step.from); b.innerHTML = '<span class="lcard-arrow" aria-hidden="true">⇒ </span>' + E.toHTML(card.step.to);
+        a.innerHTML = E.toHTML(from); b.innerHTML = '<span class="lcard-arrow" aria-hidden="true">⇒ </span>' + E.toHTML(to);
         st.setAttribute('role', 'img');
-        st.setAttribute('aria-label', (window.LCSpeech ? window.LCSpeech.termToSpeech(card.step.from) + ', which gives ' + window.LCSpeech.termToSpeech(card.step.to) : ''));
-        st.appendChild(a); st.appendChild(b); el.appendChild(st);
-      }
+        st.setAttribute('aria-label', (window.LCSpeech ? window.LCSpeech.termToSpeech(from) + ', which gives ' + window.LCSpeech.termToSpeech(to) : ''));
+        st.appendChild(a); st.appendChild(b);
+        return st;
+      };
+      if (card.step) el.appendChild(pair(card.step.from, card.step.to));
       if (card.formula) { const st = make('div', 'lcard-step'), a = make('div', 'lx'); a.innerHTML = E.toHTML(card.formula); st.appendChild(a); el.appendChild(st); }
       if (card.def) { const d = make('p', 'lcard-def'); fill(d, card.def); el.appendChild(d); }
+      // S146: what a type shift makes of the node it is offered at
+      if (card.here) { const d = make('p', 'lcard-def lcard-here'); fill(d, card.here.say); el.appendChild(d); el.appendChild(pair(card.here.from, card.here.to)); }
       const foot = make('div', 'lcard-foot');
       for (const f of card.foot || []) { const b = make('button', 'lcard-act', f.label); b.type = 'button'; b.setAttribute('data-ref', f.ref); foot.appendChild(b); }
       foot.appendChild(make('span', 'lcard-hold', 'Hold to keep open'));
@@ -358,7 +435,7 @@
     const keep = (c) => { if (c.kept) return; c.kept = true; clearTimeout(c.tick); c.el.classList.add('is-kept'); };
     function put(card, at, level) {
       trim(level);
-      const el = draw(card, level), c = { el, anchor: at.anchor, kept: false, by: at.by, opener: at.opener || null, tick: null, owner: at.owner || null, act: at.act || null, closed: at.closed || null };
+      const el = draw(card, level), c = { el, anchor: at.anchor, kept: false, by: at.by, opener: at.opener || null, tick: null, owner: at.owner || null, act: at.act || null, closed: at.closed || null, of: at.of || null };
       ground().appendChild(el);
       place(el, at.anchor, at.avoid || [], level, at.within);
       stack.push(c);
@@ -437,7 +514,14 @@
       if (e.shiftKey && (on === first || on === el)) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && on === last) { e.preventDefault(); first.focus(); }
     }
-    const gone = () => trim(0, 'moved');
+    // What moves the part a card belongs to closes it. A scroll elsewhere on the
+    // page (the tree gliding to a node while the pointer rests in the panel under
+    // it) leaves the card where it is (S146; `of` is the part).
+    const gone = (e) => {
+      const of = stack.length ? stack[0].of : null, t = e && e.type === 'scroll' ? e.target : null;
+      if (of && t && t.nodeType === 1 && !t.contains(of)) return;
+      trim(0, 'moved');
+    };
     let on = false;
     function listen() {
       if (on) return; on = true;
@@ -487,11 +571,13 @@
     let cur = null, touch = false;
     const off = () => document.documentElement.getAttribute('data-links') === 'off';
     const find = (t) => (t && t.closest ? t.closest('[data-card]') : null);
+    // `*` is a card made on the spot, which the element holds (`composeCard`: the card, or what makes it)
+    const held = (el) => { let c = el.composeCard; if (typeof c === 'function') { try { c = c(); } catch (e) { c = null; } } return c || null; };
     const open = (el, key, by, focus) => {
-      const c = cardFor(key);
+      const c = key === '*' ? held(el) : cardFor(key);
       if (!c) return false;
       cur = el;
-      K.show(c, { anchor: el.getBoundingClientRect(), avoid: [], by, owner: 'auto', opener: focus ? el : null, focus: !!focus, closed: () => { cur = null; } });
+      K.show(c, { anchor: el.getBoundingClientRect(), avoid: [], by, owner: 'auto', of: el, opener: focus ? el : null, focus: !!focus, closed: () => { cur = null; } });
       return true;
     };
     document.addEventListener('pointerdown', (e) => { touch = e.pointerType === 'touch'; }, true);
@@ -543,7 +629,7 @@
     walk(root);
   }
 
-  const CARDS_API = { TERMS, RULES, SYMS, WORDS, NAMES, pieces, sentence, gloss, glossDOM, cardOf, cardFor, typeCard, termCard, symCard, host, the, auto };
+  const CARDS_API = { TERMS, RULES, SYMS, SL_SYMS, TAGS, WORDS, NAMES, pieces, sentence, gloss, glossDOM, cardOf, cardFor, typeCard, termCard, symCard, shiftCard, host, the, auto };
   if (typeof window !== 'undefined') window.ComposeCards = CARDS_API;
   if (typeof document !== 'undefined' && document.addEventListener) auto();
   if (typeof module !== 'undefined' && module.exports) module.exports = CARDS_API;

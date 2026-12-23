@@ -896,7 +896,8 @@ kbd { font-family: var(--mono); font-size: 0.88em; background: var(--panel-2); b
 .node-rule-tag.shift-tag { background: var(--select); }
 .rule-card.shift-card { border-color: color-mix(in oklab, var(--select) 40%, var(--line)); }
 .rule-card.shift-card:hover { border-color: var(--select); }
-.rc-abbr.shift-abbr { background: var(--select-soft); color: var(--select); font-family: 'Spectral', serif; font-style: normal; letter-spacing: 0; }
+/* S146: the blue of the selection alone is too faint on its own tint at this size (2.95:1) */
+.rc-abbr.shift-abbr { background: var(--select-soft); color: color-mix(in oklab, var(--select) 55%, var(--ink)); font-family: 'Spectral', serif; font-style: normal; letter-spacing: 0; }
 .dock-sub { font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--faint-text); margin-left: 8px; font-size: 12px; }
 .dock-sub .ty { font-size: 13px; }
 
@@ -2836,6 +2837,11 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
 .view-pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 44; width: 300px; max-width: calc(100vw - 24px); box-sizing: border-box; padding: 8px 14px; background: var(--panel); border: var(--bw) solid var(--line); border-radius: 12px; box-shadow: var(--shadow-lg, 0 10px 30px rgba(0,0,0,.14)); }
 .view-pop .settings-row { padding: 7px 0; gap: 12px; }
 .view-pop .settings-label { font-size: 14px; }
+/* S146: a line under each switch that says what it does */
+.settings-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.settings-says { font-size: 12.5px; line-height: 1.4; color: var(--muted); font-weight: 400; }
+.view-sheet-body .settings-says { font-size: 13.5px; }
+.view-pop { width: 340px; }
 .view-sheet-body { padding: 4px 16px 16px; }
 .view-sheet-body .settings-row { padding: 10px 0; border-bottom: var(--bw) solid var(--line-soft); }
 .view-sheet-body .settings-row:last-child { border-bottom: 0; }
@@ -3431,6 +3437,11 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
 .lcard-step + .lcard-def { margin-top: 8px; }
 /* S142: a word of the app's own texts that has a card: a dotted line under it, in the colour of the text it stands in */
 .gl { text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: help; }
+/* S146: a type in the reason a rule is refused, while the daughter it belongs to is lit */
+.gl[data-lk] { --lk: var(--link-a); text-decoration: none; background-color: color-mix(in oklab, var(--lk) 18%, var(--panel)); border-bottom: 1.5px solid var(--lk); border-radius: 2px; }
+.gl[data-lk="b"] { --lk: var(--link-b); border-bottom-style: dashed; }
+.gl[data-lit]:not([data-card]) { text-decoration: none; }
+.lcard-here { margin-top: 10px; }
 [data-card]:not(button):not(.gl) { cursor: help; }
 @media print { .lcards { display: none; } .gl { text-decoration: none; } }
 
