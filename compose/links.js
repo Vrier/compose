@@ -253,6 +253,12 @@
       const c = boundBy(M, id);
       return { kind: 'step', id, boxes: c.boxes, marks: c.marks, say: 'Predicate Abstraction: ' + c.slot + ' binds ' + nameOf(c.v) + ' in the formula below.' };
     }
+    // S140: one daughter, whose meaning the node has
+    if (r.kids.length === 1 && r.rule === 'NN' && M.at[r.kids[0]].parts.length) {
+      const k = r.kids[0];
+      return { kind: 'step', id, boxes: [{ id: k, c: 'a' }], marks: [{ id: k, part: last(k).part, all: true, c: 'a' }, { id, part: '*', under: k, c: 'a' }],
+        say: 'Non-branching Node: the meaning of ' + say(M, k) + ' passes up unchanged.' };
+    }
     if (r.kids.length !== 2 || !r.kids.every((k) => M.at[k].parts.length)) return null;
     const rule = r.name || r.rule;
     if (r.fn) {

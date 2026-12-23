@@ -157,37 +157,36 @@ function useLinks({ model, busy, stage, note, announce, notes, onReference }) {
   };
   // the cards, and what happens when one goes of its own accord
   const cards = useRef(null);
-  if (!cards.current) cards.current = C.host({
-    act: (ref) => { if (latest.current.onReference) latest.current.onReference(ref); },
-    closed: (why, e) => {
-      const el = stage.current, spec = now.current;
-      if (!spec) return;
-      if (why === 'press' && spec.by === 'hover' && spec.el && e && spec.el.contains(e.target)) return;   // a press on the part itself: it stays lit
-      if (spec.by !== 'key' || !(el && el.contains(document.activeElement))) { now.current = null; draw(); }
-    },
-  });
+  if (!cards.current) cards.current = C.the();
+  const acted = (ref) => { if (latest.current.onReference) latest.current.onReference(ref); };
+  const closed = (why, e) => {
+    const el = stage.current, spec = now.current;
+    if (!spec) return;
+    if (why === 'press' && spec.by === 'hover' && spec.el && e && spec.el.contains(e.target)) return;   // a press on the part itself: it stays lit
+    if (spec.by !== 'key' || !(el && el.contains(document.activeElement))) { now.current = null; draw(); }
+  };
   // `how` is 'key' when I asks for the card: it is kept at once and takes the keyboard
   const card = (spec, link, how) => {
     const K = cards.current, M = latest.current.model, el = spec && spec.el && spec.el.isConnected ? spec.el : null;
     let c = null;
     if (spec && el && (how || spec.by !== 'key')) { try { c = spec.type ? C.typeCard(spec.type) : C.cardOf(M, link, spec, latest.current.notes); } catch (e) { c = null; } }
-    if (!c) { K.hide(); return false; }
+    if (!c) { K.hide('tree'); return false; }
     // what the card speaks of is left in view: the nodes with something lit, and the node itself
     const room = stage.current, seen = new Set();
     (room ? Array.from(room.querySelectorAll('[data-lk]')) : []).concat([el]).forEach((x) => { const n = x.closest('.tree-node, .ft-node') || x; seen.add(n); });
-    K.show(c, { anchor: el.getBoundingClientRect(), avoid: Array.from(seen).map((x) => x.getBoundingClientRect()), within: room ? room.getBoundingClientRect() : null, by: how || spec.by, opener: how ? spec.opener || el : null, focus: !!how });
+    K.show(c, { anchor: el.getBoundingClientRect(), avoid: Array.from(seen).map((x) => x.getBoundingClientRect()), within: room ? room.getBoundingClientRect() : null, by: how || spec.by, opener: how ? spec.opener || el : null, focus: !!how, owner: 'tree', act: acted, closed });
     return true;
   };
   const set = (spec) => { if (!spec && !now.current) return null; now.current = spec; const link = draw(); card(now.current, link); return link; };
-  useEffect(() => { if (now.current && !draw() && !now.current) cards.current.hide(); });
-  useEffect(() => () => { cards.current.hide(); }, []);
+  useEffect(() => { if (now.current && !draw() && !now.current) cards.current.hide('tree'); });
+  useEffect(() => () => { cards.current.hide('tree'); }, []);
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
     let touch = false;
     const same = (a, b) => !!a && !!b && a.by === b.by && a.node === b.node && a.type === b.type && !a.step === !b.step && JSON.stringify(a.tok) === JSON.stringify(b.tok);
     const at = (t, by) => {
-      if (!t || !t.closest || !latest.current.model) return null;
+      if (!t || !t.closest || !latest.current.model || t.closest('[data-card]')) return null;   // what carries a card of its own (S140) is left to it
       const v = t.closest('.lk[data-b], .lk[data-v]');
       if (v && v.closest('[data-fn]')) return { by, tok: L.readToken(v), el: v };
       const ty = t.closest('.node-type-badge');
@@ -265,6 +264,10 @@ function useLinks({ model, busy, stage, note, announce, notes, onReference }) {
   };
   return { step, more };
 }
+
+// S140: the cards of the two labels a node without a meaning carries
+const READY_CARD = JSON.stringify({ k: 'Ready', t: 'Ready to compose', s: 'Its daughters have their meanings. Select the node and choose the rule that combines them.' });
+const WAITING_CARD = JSON.stringify({ k: 'Waiting', t: 'Awaiting children', s: 'A node takes its meaning from its daughters, and one of them has none yet. Compose from the words up.' });
 
 /* ---- TreeView ---------------------------------------------------------- */
 /* ---- S109: entries the student writes ----------------------------------- */
@@ -424,7 +427,7 @@ function ReadingSlots({ slots, found, base, notation, compact, showing, onShow, 
           <div key={i} className={'reading' + (s.done ? ' done' : '') + (got && showing !== null && found[showing] && found[showing].t === s.t ? ' on' : '')}>
             <div className="reading-head">
               {ring(s.done)}
-              <span className="reading-name">{s.name}</span>
+              <span className="reading-name" data-card={/>/.test(String(s.name)) ? 'scope' : undefined}>{s.name}</span>
               {s.tag && <span className="reading-tag">{s.tag}</span>}
               {got && !s.lines && show(s.at, s.name)}
             </div>
@@ -1838,6 +1841,17 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     setSelected({ node, mode: 'compose' });
     setChosen(null); setVal(''); setFb(null); setRejected({});
   }
+  // S140: the card on the red X: the types that do not fit, and what each rule says
+  function stuckCard(node) {
+    const types = realChildren(node).map(getMeaning).filter((k) => k && k.type !== undefined && k.type !== null).map((k) => E.typeToStr(k.type));
+    let why = '';
+    try { why = rulesFor(node).filter((r) => r && r.ok === false && typeof r.reason === 'string' && (r.key !== 'nn' || types.length < 2)).map((r) => r.name + ': ' + r.reason).join(' '); } catch (e) { why = ''; }
+    // what was tried on the way is named only where the worksheet has it
+    const shifts = !!allow.shift && Object.keys(allow.shift).some((k) => allow.shift[k]);
+    const tried = allow.qr && shifts ? ', with or without a type shift or a raise' : allow.qr ? ', with or without a raise' : shifts ? ', with or without a type shift' : '';
+    return JSON.stringify({ k: 'Type mismatch', t: 'This does not compose',
+      s: (types.length === 2 ? 'The daughters have the types ' + types[0] + ' and ' + types[1] + '. ' : '') + 'No rule this worksheet allows gives the node a meaning' + tried + '.', d: why });
+  }
   function rulesFor(node) {
     if (isIdiom) {
       // S86: the book's rules, each with its translation or the reason the
@@ -2161,7 +2175,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         {hintList && hintStage > 0 && (
           <div className="hint-list">
             {hintList.slice(0, Math.min(hintStage, hintList.length)).map((h, i) => (
-              <div key={i} className="feedback info hint-item"><span className="fi">{ico('lightbulb', 16)}</span><span><b>Hint {i + 1}.</b> {h}</span></div>
+              <div key={i} className="feedback info hint-item"><span className="fi">{ico('lightbulb', 16)}</span><span><b>Hint {i + 1}.</b> <Glossed text={h} /></span></div>
             ))}
           </div>
         )}
@@ -2292,7 +2306,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                       <React.Fragment key={si}>
                         <span className="node-meaning shift-top" data-fn={node.id} data-part={'s' + ((m.shiftChain ? m.shiftChain.length : 1) - 1 - si)}><Notation ast={linkedTerm(node.id, 's' + ((m.shiftChain ? m.shiftChain.length : 1) - 1 - si), step.term)} /></span>
                         <span className="node-type-badge shift-top-type"><TypeBadge type={step.type} /></span>
-                        <div className="shift-uparrow">⇑<span className="shift-op-name">{step.rule}</span></div>
+                        <div className="shift-uparrow">⇑<span className="shift-op-name" data-card={(step.op || m.op) ? 'shift:' + (step.op || m.op) : 'shift'}>{step.rule}</span></div>
                       </React.Fragment>
                     ))}
                   </div>
@@ -2331,7 +2345,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                   }}
                   onClick={(e) => { if (clickable) { e.stopPropagation(); if (mapMode) { openInFocus(node); return; } lastPickedRef.current = node.id; pickNode(node); } }}>
                   {m && !m.shifted && !leaf && m.rule && m.rule !== 'lex' && <span className={'node-rule-tag' + (isRaisable(node) && !(shiftable && !sel) ? ' tag-left' : '')}>{m.rule}</span>}
-                  {shiftable && !sel && <span className="shift-dot" title="Type-shiftable">⇅</span>}
+                  {shiftable && !sel && <span className="shift-dot" data-card="shift">⇅</span>}
                   {leaf
                     ? (tok.pronoun ? <span className="node-word">{tok.pronoun}<sub>{tok.trace}</sub></span>
                       : tok.trace ? <span className="node-word"><i>t</i><sub>{tok.trace}</sub></span>
@@ -2348,7 +2362,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                     axe reported nested-interactive (a button inside role="button");
                     24px square satisfies SC 2.5.8 target size. */}
                 {isRaisable(node) && !qrDrag && (
-                  <button className="qr-handle" aria-label={'Raise ' + (spanOf(node, 4) || node.word || node.label || 'this phrase') + ' (Quantifier Raising). Drag to a clause node, or press R on the node.'}
+                  <button className="qr-handle" data-card="raising" aria-label={'Raise ' + (spanOf(node, 4) || node.word || node.label || 'this phrase') + ' (Quantifier Raising). Drag to a clause node, or press R on the node.'}
                     onPointerDown={e => startQRDrag(e, node)}
                     onClick={(e) => { e.stopPropagation(); if (e.detail === 0) startQRPick(node); /* Enter or Space; a press is handled on pointerup */ }}>&#x2912;</button>
                 )}
@@ -2367,8 +2381,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                       <span className="node-type-badge"><TypeBadge type={m.type} /></span></>;
                   }
                   if (reopened || (inPreview && !m)) return null;
-                  if (stuck) return <span className="node-nocompose" aria-hidden="true"><span className="nc-x">✕</span><span className="nc-text">This does not compose</span></span>;
-                  if (!leaf && !m) return <span className={'node-meaning pending' + (avail ? ' is-ready' : '')}>{avail ? 'ready' : 'awaiting children'}</span>;
+                  if (stuck) return <span className="node-nocompose" aria-hidden="true" data-card={stuckCard(node)}><span className="nc-x">✕</span><span className="nc-text">This does not compose</span></span>;
+                  if (!leaf && !m) return <span className={'node-meaning pending' + (avail ? ' is-ready' : '')} data-card={avail ? READY_CARD : WAITING_CARD}>{avail ? 'ready' : 'awaiting children'}</span>;
                   if (altLeaf && !m) return <span className="node-meaning pending is-ready">{toWrite ? 'write its entry' : 'choose an entry'}</span>;
                   return null;
                 })()}
@@ -2579,9 +2593,9 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             <div className="rule-row">
               {selected.shifts.length === 0 && <Feedback kind="info">No type-shifting operations are enabled for a node of this type.</Feedback>}
               {selected.shifts.map((op) => (
-                <button key={op.key} className="rule-card shift-card" onClick={() => applyShift(op)}>
-                  <span className="rc-name">{op.name} <span className="rc-abbr shift-abbr">{shiftArrow(op, selected.m && selected.m.type)}</span></span>
-                  <span className="rc-desc">{op.desc}</span>
+                <button key={op.key} className="rule-card shift-card" data-card-key={'shift:' + op.key} onClick={() => applyShift(op)}>
+                  <span className="rc-name"><span data-card={'shift:' + op.key}>{op.name}</span> <span className="rc-abbr shift-abbr">{shiftArrow(op, selected.m && selected.m.type)}</span></span>
+                  <span className="rc-desc"><Glossed text={op.desc} /></span>
                 </button>
               ))}
               {selected.m.shifted && <button className="btn-ghost" style={{ alignSelf: 'center' }} onClick={revertShift}>Undo shift</button>}
@@ -2609,7 +2623,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                 const shift = (n) => () => { focusIntoDockRef.current = true; pickNode(n); };
                 return (
                   <div className="way-on" ref={wayRef}>
-                    <Feedback kind="info">{wayOn.says}</Feedback>
+                    <Feedback kind="info"><Glossed text={wayOn.says} /></Feedback>
                     <div className="focus-acts" role="group" aria-label="Ways on">
                       {wayOn.raise.map((n) => act(n, 'r', '⤒', 'Raise', () => startQRPick(n)))}
                       {wayOn.shift.map((n) => act(n, 's', '⇅', 'Type-shift', shift(n)))}
@@ -2627,7 +2641,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                   // never the one to pick: faded, unavailable, and saying why
                   const autoNN = allow.autoNN && entry.key === 'nn' && !rej;
                   return (
-                    <button key={entry.key} className={'rule-card' + (rej ? ' rejected' : '') + (autoNN ? ' auto-faded' : '')}
+                    <button key={entry.key} data-card-key={'rule:' + entry.abbr} className={'rule-card' + (rej ? ' rejected' : '') + (autoNN ? ' auto-faded' : '')}
                       /* refused rules are marked, so the ✕ and the red are not
                          the only carriers of the refusal */
                       aria-disabled={rej || autoNN ? 'true' : undefined}
@@ -2636,9 +2650,9 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                       <span className="rc-name">
                         <span className="rc-mark" aria-hidden="true">{rej ? '✕' : ''}</span>
                         {rej && <span className="sr-only">Does not apply. </span>}
-                        {entry.name} <span className="rc-abbr">{entry.abbr}</span>
+                        <span data-card={'rule:' + entry.abbr}>{entry.name}</span> <span className="rc-abbr">{entry.abbr}</span>
                       </span>
-                      <span className="rc-desc" id={rej ? reasonId : undefined}>{rej || entry.desc}</span>
+                      <span className="rc-desc" id={rej ? reasonId : undefined}><Glossed text={rej || entry.desc} /></span>
                       {autoNN && <span className="rc-auto">Applied automatically: Auto-resolve non-branching is on.</span>}
                     </button>
                   );
@@ -2690,7 +2704,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
               <button className="btn btn-primary" onClick={check}>Check answer</button>
             </div>
             {/* S115: under the answer, above the keys. Below them it was out of sight on a phone. */}
-            {fb && <div className="answer-says" ref={answerSaysRef}><Feedback kind={fb.kind}>{fb.msg}</Feedback></div>}
+            {fb && <div className="answer-says" ref={answerSaysRef}><Feedback kind={fb.kind}><Glossed text={fb.msg} /></Feedback></div>}
             {pieces && pieces.keys}
             <div className="dock-tools dt-answer">
               <SymbolPalette enabledOps={allowed && allowed.ops} idiom={isIdiom ? set.idiom : null} syntax={set && set.syntax} touch={coarse} onInsert={(t) => api.current && api.current.insert(t)} />

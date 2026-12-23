@@ -533,8 +533,19 @@ links to definitions of their own. The type under a node has a card too.
   card of every node in the library: the step it writes out has to come to the
   node's meaning. A new rule of composition needs an entry in `RULES`.
 - The definitions of the Rules tab (`modals.jsx`) and of the rule chooser
-  (`lcformat.js`) are separate texts. A Non-branching Node has no card, since
-  nothing is lit there.
+  (`lcformat.js`) are separate texts.
+- Outside the tree anything may carry a card (S140). An element with `data-card`
+  has one, opened by `auto` in cards.js: the key of a term, `rule:FA`, `type:⟨e,t⟩`,
+  `shift:lift`, or a card as JSON (`{ k, t, s, d }`). `data-card-key` gives a button a
+  card for I alone, so that resting on the button to choose it opens nothing.
+  `<Glossed text>` (components.jsx) prints a text of the app's with its types,
+  rules and terms marked (`gloss`, `.gl`): the reason a rule is refused, the type
+  shifts, the pointer when every rule is refused, what is said of an answer, the
+  hints, the editor's messages. `useLinks` leaves anything with `data-card` alone.
+  One host serves both (`ComposeCards.the()`), and each card has an owner.
+- The glossary of /help is made from `TERMS` by `glossaryHTML` (build/server.mjs).
+- Not yet: the prose of a reading (the reader keeps highlights by their place in
+  the text), the parts of the target, where a word of the lexicon stands in the tree.
 
 ## Entries the student writes
 

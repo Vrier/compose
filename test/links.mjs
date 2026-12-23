@@ -161,7 +161,7 @@ const derive = (file, tree, raise) => {
   expect('the step at the sentence', show(M, L.nodeLink(M, 'qrs-1')), { say: 'Function Application: “Gandalf loves t₁” fills the slot λY of “every hobbit”.', boxes: '«LP»' });
   expect('a free variable', show(M, L.varLink(M, tok(M, d.at('loves t_1'), 'm', (x) => x.v === 'x1'))), { say: 'x₁ is free here, and λx₁ binds it higher up.', boxes: '«1» «t_1»', at: { VP: 'λx.love(x, «x1»)' } });
   expect('the quantifier', show(M, L.varLink(M, tok(M, 'qrs-1', 'm', (x) => x.n && x.text[0] === '∀'))), { say: '∀x binds 2 occurrences of x here, and comes from “every hobbit”.', boxes: '«DP»', only: 'S', at: { S: '«∀x».hobbit(«x»)→love(g, «x»)' } });
-  ok(L.nodeLink(M, d.at('hobbit')) === null, 'a word on its own has nothing to show');
+  ok((L.nodeLink(M, d.at('hobbit')) || {}).say === 'Non-branching Node: the meaning of “hobbit” passes up unchanged.', 'a node with one daughter says that the meaning passes up (S140)', (L.nodeLink(M, d.at('hobbit')) || {}).say);
 }
 {
   // before anything over the phrase is composed
