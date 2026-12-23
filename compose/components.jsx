@@ -217,7 +217,8 @@ function SymbolPalette({ onInsert, enabledOps, idiom, syntax, touch }) {
     .filter((grp) => grp.keys.length > 0);
   const keyBtn = (s) => (
     <button key={s.g} className="sym-key"
-      title={(s.alias ? 'Insert ' + s.g + ', or type ' + s.alias : '')
+      data-card={(window.ComposeCards && window.ComposeCards.symCard(s.g, s.alias || s.code)) || undefined}
+      title={window.ComposeCards && window.ComposeCards.symCard(s.g) ? undefined : (s.alias ? 'Insert ' + s.g + ', or type ' + s.alias : '')
              + (s.code ? ' (' + s.code + ')' : '')}
       aria-label={'Insert ' + s.g + (s.alias ? ', or type ' + s.alias : '')}
       onMouseDown={(e) => { e.preventDefault(); onInsert(s.ins); }}>
@@ -288,6 +289,12 @@ function ExpressionInput({ value, onChange, onSubmit, placeholder, status, apiRe
   );
 }
 
+// S142: a text of the app's with its types, rules and terms as cards (cards.js)
+function Glossed({ text }) {
+  const list = React.useMemo(() => (typeof text === 'string' && window.ComposeCards ? window.ComposeCards.gloss(text) : null), [text]);
+  if (!list) return text === undefined ? null : text;
+  return list.map((p, i) => (p.term ? <span key={i} className="gl" data-card={p.term}>{p.text}</span> : p.text));
+}
 function Feedback({ kind, children }) {
   if (!children) return null;
   const icon = kind === 'good' ? '✓' : kind === 'bad' ? '✕' : kind === 'warn' ? ico('alert-triangle', 16) : '›';

@@ -3429,7 +3429,11 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
 .lcard-act:hover { color: var(--ink); }
 .lcard-hold { margin-left: auto; padding: 6px 0; font-style: italic; color: var(--muted); }
 .link-note-more { margin-left: 4px; padding: 0 6px; border: 1px solid var(--line-soft); border-radius: 5px; font-size: 12px; color: var(--muted); white-space: nowrap; }
-@media print { .lcards { display: none; } }
+.lcard-step + .lcard-def { margin-top: 8px; }
+/* S142: a word of the app's own texts that has a card: a dotted line under it, in the colour of the text it stands in */
+.gl { text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: help; }
+[data-card]:not(button):not(.gl) { cursor: help; }
+@media print { .lcards { display: none; } .gl { text-decoration: none; } }
 
 /* ---- S124: a phone held sideways ------------------------------------------
    Wide and very low: the tree on the left and the dock on the right, and the
@@ -9813,6 +9817,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       const c = boundBy(M, id);
       return { kind: 'step', id, boxes: c.boxes, marks: c.marks, say: 'Predicate Abstraction: ' + c.slot + ' binds ' + nameOf(c.v) + ' in the formula below.' };
     }
+    // S142: one daughter, whose meaning the node has
+    if (r.kids.length === 1 && r.rule === 'NN' && M.at[r.kids[0]].parts.length) {
+      const k = r.kids[0];
+      return { kind: 'step', id, boxes: [{ id: k, c: 'a' }], marks: [{ id: k, part: last(k).part, all: true, c: 'a' }, { id, part: '*', under: k, c: 'a' }],
+        say: 'Non-branching Node: the meaning of ' + say(M, k) + ' passes up unchanged.' };
+    }
     if (r.kids.length !== 2 || !r.kids.every((k) => M.at[k].parts.length)) return null;
     const rule = r.name || r.rule;
     if (r.fn) {
@@ -9943,7 +9953,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
 
    Two halves. The first is what a card says (`cardOf`, `typeCard`,
    `termCard`), free of the page so that test/cards.mjs can load it. The
-   second (`host`) draws cards on the page and keeps them open and closed.
+   second (`the`) draws cards on the page and keeps them open and closed.
+
+   S142: outside the tree anything on the page may carry a card. An element
+   with `data-card` has one (`auto`): the key of a term, `rule:FA`, `type:⟨e,t⟩`,
+   `shift:lift`, or a card written out as JSON ({ k, t, s, d }: kicker, title,
+   sentence and definition, read by `gloss`). `gloss` finds the types, the
+   rules and the terms in a text the app wrote, and `glossDOM` does the same
+   for a page of prose.
 
    A card is { kicker, title, say, def, step, foot }: `say` and `def` are lists
    of pieces, each { text } with `term` (the key of a definition) or `c` (the
@@ -9970,6 +9987,20 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     trace: { title: 'Trace', text: 'What a phrase leaves where it stood when it is [[raised|raising]]. The trace tₙ means the variable xₙ, of type e.' },
     index: { title: 'Index', text: 'The numeral beside the clause a phrase is [[raised|raising]] to. The node over the two [[binds|bind]] the variable with that number, which is the variable of the [[trace]].' },
     raising: { title: 'Quantifier Raising', text: 'Moves a quantifier phrase to a clause above it. The phrase leaves a [[trace]], and an [[index]] with the number of the trace stands beside the clause.' },
+  };
+  TERMS.shift = { title: 'Type shift', text: 'A change of a node’s [[type]] that the worksheet allows, with the change of meaning that goes with it. The node keeps its place in the tree, and its sister may then combine with it.' };
+  TERMS.scope = { title: 'Scope', text: 'The formula a quantifier is applied to, in which it [[binds|bind]] its variable. A quantifier with another in its scope takes wide scope: ∀ > ∃ has ∃ in the scope of ∀.' };
+  // the symbols of the palette: a name, what the symbol does
+  const SYMS = {
+    'λ': ['Lambda', 'Makes a [[function]]: λx followed by a formula is the function that takes a value for x and gives what the formula comes to.'],
+    '∀': ['Universal quantifier', '∀x followed by a formula is true if the formula is true whatever x stands for. It [[binds|bind]] x there.'],
+    '∃': ['Existential quantifier', '∃x followed by a formula is true if the formula is true of at least one value of x. It [[binds|bind]] x there.'],
+    'ι': ['Iota', 'ιx followed by a formula stands for the one x of which the formula is true.'],
+    '∧': ['Conjunction', 'True if both sides are true.'],
+    '∨': ['Disjunction', 'True if at least one side is true.'],
+    '¬': ['Negation', 'True if what follows it is false.'],
+    '→': ['Conditional', 'False if the left side is true and the right side false, and true in every other case.'],
+    '↔': ['Biconditional', 'True if the two sides have the same truth value.'],
   };
   // the composition rules, by the abbreviation on a node's corner
   const RULES = {
@@ -10086,7 +10117,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   function typeCard(type) {
     let t = type;
     if (typeof t === 'string' && /[⟨<]/.test(t)) { try { t = E.parseType(t.replace(/⟨/g, '<').replace(/⟩/g, '>')); } catch (e) { return null; } }
-    if (t === null || t === undefined || t === '') return null;
+    // a type the reader could not make whole (a letter it does not know) has no card
+    const whole = (x) => (typeof x === 'string' ? x !== '' : !!x && (!!x.var || (x.prod ? x.prod.every(whole) : whole(x.from) && whole(x.to))));
+    if (!whole(t)) return null;
     const str = E.typeToStr(t), is = (x) => E.typeToStr(x) === str;
     let text;
     if (typeof t === 'string') text = /^[α-ω]/.test(t) ? 'A letter that stands for any [[type]].' : BASE[t] || 'A basic [[type]].';
@@ -10099,6 +10132,77 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   }
   const termCard = (key) => (TERMS[key] ? { kicker: 'Definition', title: TERMS[key].title, say: pieces(TERMS[key].text), def: null, step: null, foot: [] } : null);
 
+  /* ---- cards for the texts round the tree ------------------------------------- */
+  // What a text of the app's speaks of: the rules by name, the terms by their
+  // words (the first of each; `seen` carries that from one text to the next) and
+  // every type. Nothing inside quoted words.
+  const NAMES = [[/Intensional Function Application/, 'rule:IFA'], [/Function Application/, 'rule:FA'], [/Predicate Modification/, 'rule:PM'], [/Predicate Abstraction/, 'rule:PA'],
+    [/Non-branching Node/, 'rule:NN'], [/Function Composition/, 'rule:FC'], [/Quantifier Raising/, 'raising'],
+    [/generali[sz]ed quantifiers?/i, 'gq'], [/\bpredicates?\b/i, 'predicate'], [/\bfunctions?\b/i, 'function'], [/\barguments?\b/i, 'argument'], [/\btraces?\b/i, 'trace'],
+    [/\bind(?:ex|ices)\b/i, 'index'], [/\b(?:binds?|bound|binding)\b/i, 'bind'], [/\bfree\b/, 'free'], [/β-reduc[a-z]+/i, 'beta'], [/\btype[- ]shift[a-z]*/i, 'shift'],
+    [/\brais(?:e|es|ed|ing)\b/i, 'raising'], [/\bscope\b/i, 'scope'], [/\bintensions?\b/i, 'intension']];
+  function gloss(text, seen) {
+    seen = seen || {};
+    let list = [];
+    // the quoted words and the types first, so that nothing is found inside either
+    const str = String(text);
+    for (let i = 0, at = 0; i <= str.length; i++) {
+      const ch = str[i];
+      if (i === str.length) { if (at < i) list.push({ text: str.slice(at) }); break; }
+      if (ch === '“') { const j = str.indexOf('”', i); if (j === -1) continue; if (at < i) list.push({ text: str.slice(at, i) }); list.push({ text: str.slice(i, j + 1), fixed: true }); i = j; at = j + 1; }
+      else if (ch === '⟨') {
+        let d = 0, j = i;
+        for (; j < str.length; j++) { if (str[j] === '⟨') d++; else if (str[j] === '⟩' && --d === 0) break; }
+        if (j === str.length) continue;
+        if (at < i) list.push({ text: str.slice(at, i) });
+        const ty = str.slice(i, j + 1);
+        list.push(typeCard(ty) ? { text: ty, term: 'type:' + ty } : { text: ty, fixed: true });
+        i = j; at = j + 1;
+      }
+    }
+    for (const [re, term] of NAMES) {
+      if (seen[term]) continue;
+      const next = [];
+      for (const p of list) {
+        if (seen[term] || p.term || p.fixed) { next.push(p); continue; }
+        const m = re.exec(p.text);
+        if (!m) { next.push(p); continue; }
+        seen[term] = true;
+        if (m.index) next.push({ text: p.text.slice(0, m.index) });
+        next.push({ text: m[0], term });
+        if (m.index + m[0].length < p.text.length) next.push({ text: p.text.slice(m.index + m[0].length) });
+      }
+      list = next;
+    }
+    return list.map((p) => (p.term ? { text: p.text, term: p.term } : { text: p.text }));
+  }
+  // The card a key stands for: a term, `rule:`, `type:`, `shift:`, or a card
+  // written out as JSON.
+  function cardFor(key) {
+    key = String(key || '');
+    if (key[0] === '{') {
+      let j; try { j = JSON.parse(key); } catch (e) { return null; }
+      return j && j.t ? { kicker: j.k || '', title: j.t, say: gloss(j.s || ''), def: j.d ? gloss(j.d) : null, step: null, foot: j.f ? [{ label: 'Rules', ref: 'rules' }] : [] } : null;
+    }
+    const at = key.indexOf(':'), kind = at === -1 ? 'term' : key.slice(0, at), id = at === -1 ? key : key.slice(at + 1);
+    if (kind === 'term') return termCard(id);
+    if (kind === 'type') return typeCard(id);
+    if (kind === 'rule') {
+      const sl = F && F.SL_RULES ? Object.keys(F.SL_RULES).map((k) => F.SL_RULES[k]).find((x) => x.abbr === id) : null;
+      const r = RULES[id] || (sl ? { title: sl.name, text: sl.desc } : null);
+      return r ? { kicker: 'Rule', title: r.title, say: sl && !RULES[id] ? gloss(r.text) : pieces(r.text), def: null, step: null, foot: [{ label: 'Rules', ref: 'rules' }] } : null;
+    }
+    if (kind === 'shift') {
+      const sh = F && F.SHIFTERS ? F.SHIFTERS.find((x) => x.key === id) : null;
+      if (!sh) return null;
+      let term = null; try { term = sh.term ? E.parse(E.asciiToUnicode(sh.term)) : null; } catch (e) { term = null; }
+      return { kicker: 'Type shift', title: sh.name, say: gloss(sh.desc), def: null, step: null, formula: term, foot: [{ label: 'Rules', ref: 'rules' }] };
+    }
+    return null;
+  }
+  // the card of a key of the palette, as JSON for `data-card`; `how` is what is typed for it
+  const symCard = (glyph, how) => (SYMS[glyph] ? JSON.stringify({ k: 'Symbol', t: glyph + '  ' + SYMS[glyph][0], s: SYMS[glyph][1].replace(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g, '$1') + (how ? ' To type it: ' + how + '.' : '') }) : null);
+
   /* ---- on the page ------------------------------------------------------------ */
   // How long the pointer rests before a card opens, how long the ring takes to
   // close, and how long a kept card waits for the pointer to come back.
@@ -10109,12 +10213,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   const inside = (r, x, y, pad) => !!r && x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
   const overlap = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
 
-  // `act(ref)` opens a tab of the reference panel; `closed(why, event)` is called
-  // when the last card goes for a reason of its own: the pointer 'left', a 'press'
-  // elsewhere, it was 'closed', the page 'moved', or a link at its foot was taken ('act').
-  function host(opts) {
-    const stack = [];                 // { el, anchor: rect, kept, by, opener, tick }
-    let layer = null, wait = null, due = null, dueKeep = -1;
+  // One for the page. Whoever shows a card says who it is (`owner`) and may give
+  // `act(ref)`, which opens a tab of the reference panel, and `closed(why, event)`,
+  // called when the last card goes for a reason of its own: the pointer 'left', a
+  // 'press' elsewhere, it was 'closed', the page 'moved', or a link at its foot was
+  // taken ('act'). With no `act` the page is told (the event `compose-reference`).
+  function host() {
+    const stack = [];                 // { el, anchor: rect, kept, by, opener, tick, owner, act, closed }
+    let layer = null, wait = null, due = null, dueKeep = -1, waiting = null;
     const top = () => stack[stack.length - 1];
     const stop = () => { clearTimeout(due); due = null; dueKeep = -1; };
     const ground = () => {
@@ -10123,13 +10229,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     };
     function trim(keep, why, e) {
       stop();
-      const had = stack.length;
+      const had = stack.length, first = stack[0];
       while (stack.length > keep) { const c = stack.pop(); clearTimeout(c.tick); c.el.remove(); }
-      if (!stack.length) { unlisten(); if (had && why && opts.closed) opts.closed(why, e); }
+      if (!stack.length) { unlisten(); if (had && why && first.closed) first.closed(why, e); }
     }
     function fill(el, list) {
       for (const p of list) {
-        if (p.term && TERMS[p.term]) { const b = make('button', 'lcard-term', p.text); b.type = 'button'; b.setAttribute('data-term', p.term); el.appendChild(b); }
+        if (p.term && cardFor(p.term)) { const b = make('button', 'lcard-term', p.text); b.type = 'button'; b.setAttribute('data-term', p.term); el.appendChild(b); }
         else if (p.c) { const s = make('span', 'lk', p.text); s.setAttribute('data-lk', p.c); el.appendChild(s); }
         else el.appendChild(document.createTextNode(p.text));
       }
@@ -10160,6 +10266,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
         st.setAttribute('aria-label', (window.LCSpeech ? window.LCSpeech.termToSpeech(card.step.from) + ', which gives ' + window.LCSpeech.termToSpeech(card.step.to) : ''));
         st.appendChild(a); st.appendChild(b); el.appendChild(st);
       }
+      if (card.formula) { const st = make('div', 'lcard-step'), a = make('div', 'lx'); a.innerHTML = E.toHTML(card.formula); st.appendChild(a); el.appendChild(st); }
       if (card.def) { const d = make('p', 'lcard-def'); fill(d, card.def); el.appendChild(d); }
       const foot = make('div', 'lcard-foot');
       for (const f of card.foot || []) { const b = make('button', 'lcard-act', f.label); b.type = 'button'; b.setAttribute('data-ref', f.ref); foot.appendChild(b); }
@@ -10193,7 +10300,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     const keep = (c) => { if (c.kept) return; c.kept = true; clearTimeout(c.tick); c.el.classList.add('is-kept'); };
     function put(card, at, level) {
       trim(level);
-      const el = draw(card, level), c = { el, anchor: at.anchor, kept: false, by: at.by, opener: at.opener || null, tick: null };
+      const el = draw(card, level), c = { el, anchor: at.anchor, kept: false, by: at.by, opener: at.opener || null, tick: null, owner: at.owner || null, act: at.act || null, closed: at.closed || null };
       ground().appendChild(el);
       place(el, at.anchor, at.avoid || [], level, at.within);
       stack.push(c);
@@ -10229,7 +10336,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       wait = setTimeout(() => { if (b.isConnected && b.matches(':hover')) openTerm(b, 'hover'); }, WAIT);
     }
     function openTerm(b, by) {
-      const el = b.closest('.lcard'), level = Number(el.getAttribute('data-level')), card = termCard(b.getAttribute('data-term'));
+      const el = b.closest('.lcard'), level = Number(el.getAttribute('data-level')), card = cardFor(b.getAttribute('data-term'));
       if (!card || !stack[level]) return null;
       keep(stack[level]);
       const c = put(card, { anchor: b.getBoundingClientRect(), by, opener: b }, level + 1);
@@ -10247,7 +10354,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       const level = Number(el.getAttribute('data-level'));
       const term = e.target.closest('.lcard-term'), act = e.target.closest('.lcard-act'), x = e.target.closest('.lcard-x');
       if (term) { const c = stack[level + 1] && stack[level + 1].term === term ? stack[level + 1] : openTerm(term, 'press'); if (c) { keep(c); if (e.detail === 0) c.el.focus({ preventScroll: true }); } }
-      else if (act) { const ref = act.getAttribute('data-ref'); trim(0, 'act'); if (opts.act) opts.act(ref); }
+      else if (act) {
+        const ref = act.getAttribute('data-ref'), go = stack[0].act;
+        trim(0, 'act');
+        if (go) go(ref); else window.dispatchEvent(new CustomEvent('compose-reference', { detail: ref }));
+      }
       else if (x) shut(level);
     }
     // close a card and the ones over it, and hand the keyboard back to what opened it
@@ -10288,12 +10399,17 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       // by 'hover' the card waits for the pointer to rest and is kept once its
       // ring has closed; by 'tap' and 'key' it is kept from the start
       show(card, at) {
-        clearTimeout(wait); trim(0);
+        clearTimeout(wait); waiting = null; trim(0);
         if (!card) return;
         if (at.by !== 'hover') { const c = put(card, at, 0); if (at.focus) c.el.focus({ preventScroll: true }); return; }
-        wait = setTimeout(() => put(card, at, 0), WAIT);
+        waiting = at.owner || null;
+        wait = setTimeout(() => { waiting = null; put(card, at, 0); }, WAIT);
       },
-      hide() { clearTimeout(wait); trim(0); },
+      // with an owner, only that owner's card goes
+      hide(owner) {
+        if (owner && (stack.length ? stack[0].owner : waiting) !== owner) return;
+        clearTimeout(wait); waiting = null; trim(0);
+      },
       // a card that is kept, or about to open: the pointer's moves are its own
       holding: () => !!stack.length && stack[0].kept,
       has: (el) => !!el && !!el.closest && !!el.closest('.lcards'),
@@ -10301,8 +10417,77 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     };
   }
 
-  const CARDS_API = { TERMS, RULES, WORDS, pieces, sentence, cardOf, typeCard, termCard, host };
+  let one = null;
+  const the = () => one || (one = host());
+
+  // Anything on the page with `data-card` has a card: by the pointer, by a finger
+  // where a tap does nothing else, and by I on what holds the keyboard
+  // (`data-card-key` gives a button a card for the keyboard alone). The switch
+  // that turns the lighting off turns these off too.
+  function auto() {
+    const K = the();
+    let cur = null, touch = false;
+    const off = () => document.documentElement.getAttribute('data-links') === 'off';
+    const find = (t) => (t && t.closest ? t.closest('[data-card]') : null);
+    const open = (el, key, by, focus) => {
+      const c = cardFor(key);
+      if (!c) return false;
+      cur = el;
+      K.show(c, { anchor: el.getBoundingClientRect(), avoid: [], by, owner: 'auto', opener: focus ? el : null, focus: !!focus, closed: () => { cur = null; } });
+      return true;
+    };
+    document.addEventListener('pointerdown', (e) => { touch = e.pointerType === 'touch'; }, true);
+    document.addEventListener('pointerover', (e) => {
+      if (e.pointerType === 'touch' || e.buttons || K.holding() || K.has(e.target)) return;
+      const el = find(e.target);
+      if (el === cur) return;
+      if (cur) { cur = null; K.hide('auto'); }
+      if (el && !off()) open(el, el.getAttribute('data-card'), 'hover');
+    });
+    document.addEventListener('click', (e) => {
+      if (!touch || K.has(e.target) || off()) return;
+      const el = find(e.target);
+      if (el && !el.closest('button, a, input, textarea, select, [role="button"]')) open(el, el.getAttribute('data-card'), 'tap');
+    });
+    document.addEventListener('keydown', (e) => {
+      if ((e.key !== 'i' && e.key !== 'I') || e.ctrlKey || e.metaKey || e.altKey || off()) return;
+      const el = document.activeElement, key = el && el.getAttribute && (el.getAttribute('data-card-key') || el.getAttribute('data-card'));
+      if (!key || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable) return;
+      if (open(el, key, 'key', true)) { e.preventDefault(); e.stopPropagation(); }
+    });
+  }
+  // The same for a page of prose (a reading, a help page): the terms, once in
+  // each section, and a type that stands alone in its code.
+  function glossDOM(root) {
+    if (!root || root.getAttribute('data-glossed')) return;
+    root.setAttribute('data-glossed', '1');
+    const SKIP = 'a, button, code, pre, h1, h2, h3, h4, .ld-h1, .ld-h2, .ld-h3, .lx, .katex, .gl, [data-card], script, style, .rd-toc, .rd-block-bar';
+    let seen = {};
+    const walk = (n) => {
+      if (n.nodeType === 3) {
+        if (!/\S/.test(n.nodeValue)) return;
+        const ps = gloss(n.nodeValue, seen);
+        if (!ps.some((p) => p.term)) return;
+        const f = document.createDocumentFragment();
+        for (const p of ps) {
+          if (!p.term) { f.appendChild(document.createTextNode(p.text)); continue; }
+          const sp = make('span', 'gl', p.text); sp.setAttribute('data-card', p.term); f.appendChild(sp);
+        }
+        n.parentNode.replaceChild(f, n);
+        return;
+      }
+      if (n.nodeType !== 1) return;
+      if (n.matches('h1, h2, h3, .ld-h1, .ld-h2, .ld-h3')) { seen = {}; return; }
+      if (n.matches('code') && /^⟨.*⟩$/.test(n.textContent.trim()) && typeCard(n.textContent.trim())) { n.classList.add('gl'); n.setAttribute('data-card', 'type:' + n.textContent.trim()); return; }
+      if (n.matches(SKIP)) return;
+      Array.from(n.childNodes).forEach(walk);
+    };
+    walk(root);
+  }
+
+  const CARDS_API = { TERMS, RULES, SYMS, WORDS, NAMES, pieces, sentence, gloss, glossDOM, cardOf, cardFor, typeCard, termCard, symCard, host, the, auto };
   if (typeof window !== 'undefined') window.ComposeCards = CARDS_API;
+  if (typeof document !== 'undefined' && document.addEventListener) auto();
   if (typeof module !== 'undefined' && module.exports) module.exports = CARDS_API;
 })();
 
@@ -11622,7 +11807,8 @@ function SymbolPalette({ onInsert, enabledOps, idiom, syntax, touch }) {
     {
       key: s.g,
       className: "sym-key",
-      title: (s.alias ? "Insert " + s.g + ", or type " + s.alias : "") + (s.code ? " (" + s.code + ")" : ""),
+      "data-card": window.ComposeCards && window.ComposeCards.symCard(s.g, s.alias || s.code) || void 0,
+      title: window.ComposeCards && window.ComposeCards.symCard(s.g) ? void 0 : (s.alias ? "Insert " + s.g + ", or type " + s.alias : "") + (s.code ? " (" + s.code + ")" : ""),
       "aria-label": "Insert " + s.g + (s.alias ? ", or type " + s.alias : ""),
       onMouseDown: (e) => {
         e.preventDefault();
@@ -11695,6 +11881,11 @@ function ExpressionInput({ value, onChange, onSubmit, placeholder, status, apiRe
       onKeyDown: handleKey
     }
   ), showLive && /* @__PURE__ */ React.createElement("span", { className: "live lx" }, /* @__PURE__ */ React.createElement(Notation, { src: value, syntax })));
+}
+function Glossed({ text }) {
+  const list = React.useMemo(() => typeof text === "string" && window.ComposeCards ? window.ComposeCards.gloss(text) : null, [text]);
+  if (!list) return text === void 0 ? null : text;
+  return list.map((p, i) => p.term ? /* @__PURE__ */ React.createElement("span", { key: i, className: "gl", "data-card": p.term }, p.text) : p.text);
 }
 function Feedback({ kind, children }) {
   if (!children) return null;
@@ -12815,20 +13006,19 @@ function useLinks({ model, busy, stage, note, announce, notes, onReference }) {
     return link;
   };
   const cards = useRef(null);
-  if (!cards.current) cards.current = C.host({
-    act: (ref) => {
-      if (latest.current.onReference) latest.current.onReference(ref);
-    },
-    closed: (why, e) => {
-      const el = stage.current, spec = now.current;
-      if (!spec) return;
-      if (why === "press" && spec.by === "hover" && spec.el && e && spec.el.contains(e.target)) return;
-      if (spec.by !== "key" || !(el && el.contains(document.activeElement))) {
-        now.current = null;
-        draw();
-      }
+  if (!cards.current) cards.current = C.the();
+  const acted = (ref) => {
+    if (latest.current.onReference) latest.current.onReference(ref);
+  };
+  const closed = (why, e) => {
+    const el = stage.current, spec = now.current;
+    if (!spec) return;
+    if (why === "press" && spec.by === "hover" && spec.el && e && spec.el.contains(e.target)) return;
+    if (spec.by !== "key" || !(el && el.contains(document.activeElement))) {
+      now.current = null;
+      draw();
     }
-  });
+  };
   const card = (spec, link, how) => {
     const K = cards.current, M = latest.current.model, el = spec && spec.el && spec.el.isConnected ? spec.el : null;
     let c = null;
@@ -12840,7 +13030,7 @@ function useLinks({ model, busy, stage, note, announce, notes, onReference }) {
       }
     }
     if (!c) {
-      K.hide();
+      K.hide("tree");
       return false;
     }
     const room = stage.current, seen = /* @__PURE__ */ new Set();
@@ -12848,7 +13038,7 @@ function useLinks({ model, busy, stage, note, announce, notes, onReference }) {
       const n = x.closest(".tree-node, .ft-node") || x;
       seen.add(n);
     });
-    K.show(c, { anchor: el.getBoundingClientRect(), avoid: Array.from(seen).map((x) => x.getBoundingClientRect()), within: room ? room.getBoundingClientRect() : null, by: how || spec.by, opener: how ? spec.opener || el : null, focus: !!how });
+    K.show(c, { anchor: el.getBoundingClientRect(), avoid: Array.from(seen).map((x) => x.getBoundingClientRect()), within: room ? room.getBoundingClientRect() : null, by: how || spec.by, opener: how ? spec.opener || el : null, focus: !!how, owner: "tree", act: acted, closed });
     return true;
   };
   const set = (spec) => {
@@ -12859,10 +13049,10 @@ function useLinks({ model, busy, stage, note, announce, notes, onReference }) {
     return link;
   };
   useEffect(() => {
-    if (now.current && !draw() && !now.current) cards.current.hide();
+    if (now.current && !draw() && !now.current) cards.current.hide("tree");
   });
   useEffect(() => () => {
-    cards.current.hide();
+    cards.current.hide("tree");
   }, []);
   useEffect(() => {
     const el = stage.current;
@@ -12870,7 +13060,7 @@ function useLinks({ model, busy, stage, note, announce, notes, onReference }) {
     let touch = false;
     const same = (a, b) => !!a && !!b && a.by === b.by && a.node === b.node && a.type === b.type && !a.step === !b.step && JSON.stringify(a.tok) === JSON.stringify(b.tok);
     const at = (t, by) => {
-      if (!t || !t.closest || !latest.current.model) return null;
+      if (!t || !t.closest || !latest.current.model || t.closest("[data-card]")) return null;
       const v = t.closest(".lk[data-b], .lk[data-v]");
       if (v && v.closest("[data-fn]")) return { by, tok: L.readToken(v), el: v };
       const ty = t.closest(".node-type-badge");
@@ -12963,6 +13153,8 @@ function useLinks({ model, busy, stage, note, announce, notes, onReference }) {
   };
   return { step, more };
 }
+const READY_CARD = JSON.stringify({ k: "Ready", t: "Ready to compose", s: "Its daughters have their meanings. Select the node and choose the rule that combines them." });
+const WAITING_CARD = JSON.stringify({ k: "Waiting", t: "Awaiting children", s: "A node takes its meaning from its daughters, and one of them has none yet. Compose from the words up." });
 const traceName = (i) => "x" + String(i).replace(/\d/g, (d) => "\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089"[d]);
 function entryRefusal(res, entry, set, src) {
   const F = window.LCFormat, word = String(entry.words[0]).replace(/_/g, " ");
@@ -13107,7 +13299,7 @@ function ReadingSlots({ slots, found, base, notation, compact, showing, onShow, 
       const body = /* @__PURE__ */ React.createElement(React.Fragment, null, ring(s.done), /* @__PURE__ */ React.createElement("span", { className: "reading-name" }, s.name));
       return got ? /* @__PURE__ */ React.createElement("button", { key: i, type: "button", className: "reading done" + (showing === s.at ? " on" : ""), "aria-pressed": showing === s.at, "aria-label": s.name + ", found. " + (showing === s.at ? "Close" : "Show") + " its derivation", onClick: () => onShow(showing === s.at ? null : s.at) }, body) : /* @__PURE__ */ React.createElement("div", { key: i, className: "reading" }, body, /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, ", not found yet"));
     }
-    return /* @__PURE__ */ React.createElement("div", { key: i, className: "reading" + (s.done ? " done" : "") + (got && showing !== null && found[showing] && found[showing].t === s.t ? " on" : "") }, /* @__PURE__ */ React.createElement("div", { className: "reading-head" }, ring(s.done), /* @__PURE__ */ React.createElement("span", { className: "reading-name" }, s.name), s.tag && /* @__PURE__ */ React.createElement("span", { className: "reading-tag" }, s.tag), got && !s.lines && show(s.at, s.name)), (got && !s.lines || formulas) && s.term && !compact && /* @__PURE__ */ React.createElement("div", { className: "reading-formula" }, /* @__PURE__ */ React.createElement(Notation, { ast: s.term, mode: notation })), !s.lines ? /* @__PURE__ */ React.createElement("div", { className: "reading-how" }, got ? how(s.at) : "not found yet") : s.lines.map((l) => /* @__PURE__ */ React.createElement("div", { key: l.route, className: "reading-line" }, ring(l.at !== null), /* @__PURE__ */ React.createElement("span", { className: "reading-by" }, /* @__PURE__ */ React.createElement("span", { className: "reading-route" }, ROUTE_NAME[l.route]), !compact && /* @__PURE__ */ React.createElement(React.Fragment, null, l.at !== null ? ": " : " ", /* @__PURE__ */ React.createElement("span", { className: "reading-how" }, l.at !== null ? how(l.at) : "not found yet"))), compact && l.at === null && /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, "not found yet"), l.at !== null && show(l.at, s.name + " " + ROUTE_NAME[l.route].toLowerCase()))));
+    return /* @__PURE__ */ React.createElement("div", { key: i, className: "reading" + (s.done ? " done" : "") + (got && showing !== null && found[showing] && found[showing].t === s.t ? " on" : "") }, /* @__PURE__ */ React.createElement("div", { className: "reading-head" }, ring(s.done), /* @__PURE__ */ React.createElement("span", { className: "reading-name", "data-card": />/.test(String(s.name)) ? "scope" : void 0 }, s.name), s.tag && /* @__PURE__ */ React.createElement("span", { className: "reading-tag" }, s.tag), got && !s.lines && show(s.at, s.name)), (got && !s.lines || formulas) && s.term && !compact && /* @__PURE__ */ React.createElement("div", { className: "reading-formula" }, /* @__PURE__ */ React.createElement(Notation, { ast: s.term, mode: notation })), !s.lines ? /* @__PURE__ */ React.createElement("div", { className: "reading-how" }, got ? how(s.at) : "not found yet") : s.lines.map((l) => /* @__PURE__ */ React.createElement("div", { key: l.route, className: "reading-line" }, ring(l.at !== null), /* @__PURE__ */ React.createElement("span", { className: "reading-by" }, /* @__PURE__ */ React.createElement("span", { className: "reading-route" }, ROUTE_NAME[l.route]), !compact && /* @__PURE__ */ React.createElement(React.Fragment, null, l.at !== null ? ": " : " ", /* @__PURE__ */ React.createElement("span", { className: "reading-how" }, l.at !== null ? how(l.at) : "not found yet"))), compact && l.at === null && /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, "not found yet"), l.at !== null && show(l.at, s.name + " " + ROUTE_NAME[l.route].toLowerCase()))));
   }));
 }
 function readingVerdict(problem, set, found, v, way, base) {
@@ -14513,6 +14705,23 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     setFb(null);
     setRejected({});
   }
+  function stuckCard(node) {
+    const types = realChildren(node).map(getMeaning).filter((k) => k && k.type !== void 0 && k.type !== null).map((k) => E.typeToStr(k.type));
+    let why = "";
+    try {
+      why = rulesFor(node).filter((r) => r && r.ok === false && typeof r.reason === "string" && (r.key !== "nn" || types.length < 2)).map((r) => r.name + ": " + r.reason).join(" ");
+    } catch (e) {
+      why = "";
+    }
+    const shifts = !!allow.shift && Object.keys(allow.shift).some((k) => allow.shift[k]);
+    const tried = allow.qr && shifts ? ", with or without a type shift or a raise" : allow.qr ? ", with or without a raise" : shifts ? ", with or without a type shift" : "";
+    return JSON.stringify({
+      k: "Type mismatch",
+      t: "This does not compose",
+      s: (types.length === 2 ? "The daughters have the types " + types[0] + " and " + types[1] + ". " : "") + "No rule this worksheet allows gives the node a meaning" + tried + ".",
+      d: why
+    });
+  }
   function rulesFor(node) {
     if (isIdiom) {
       const kidsN = realChildren(node).length + (node.children || []).filter(isMarkerLeaf).length;
@@ -14851,7 +15060,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     return /* @__PURE__ */ React.createElement("details", { className: "ph-more", onClick: (e) => {
       if (e.target.closest && e.target.closest(".ph-more-menu button")) e.currentTarget.removeAttribute("open");
     } }, /* @__PURE__ */ React.createElement("summary", { className: "btn-ghost ph-more-btn", "aria-label": "More: truth conditions, reset, hints" }, "\u22EF"), /* @__PURE__ */ React.createElement("div", { className: "ph-more-menu" }, headActions));
-  })()), beforeReset && !shown && /* @__PURE__ */ React.createElement(ResetNotice, { what: "derivation", onUndo: undoReset }), mismatchNote && /* @__PURE__ */ React.createElement("p", { className: "prob-sent-text mismatch-note" }, mismatchNote), hintList && hintStage > 0 && /* @__PURE__ */ React.createElement("div", { className: "hint-list" }, hintList.slice(0, Math.min(hintStage, hintList.length)).map((h, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "feedback info hint-item" }, /* @__PURE__ */ React.createElement("span", { className: "fi" }, ico("lightbulb", 16)), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("b", null, "Hint ", i + 1, "."), " ", h)))), /* @__PURE__ */ React.createElement("div", { className: "prob-instr" }, problem.instructions && /* @__PURE__ */ React.createElement("span", { className: "prob-sent-text" }, problem.instructions), store ? /* @__PURE__ */ React.createElement(
+  })()), beforeReset && !shown && /* @__PURE__ */ React.createElement(ResetNotice, { what: "derivation", onUndo: undoReset }), mismatchNote && /* @__PURE__ */ React.createElement("p", { className: "prob-sent-text mismatch-note" }, mismatchNote), hintList && hintStage > 0 && /* @__PURE__ */ React.createElement("div", { className: "hint-list" }, hintList.slice(0, Math.min(hintStage, hintList.length)).map((h, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "feedback info hint-item" }, /* @__PURE__ */ React.createElement("span", { className: "fi" }, ico("lightbulb", 16)), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("b", null, "Hint ", i + 1, "."), " ", /* @__PURE__ */ React.createElement(Glossed, { text: h }))))), /* @__PURE__ */ React.createElement("div", { className: "prob-instr" }, problem.instructions && /* @__PURE__ */ React.createElement("span", { className: "prob-sent-text" }, problem.instructions), store ? /* @__PURE__ */ React.createElement(
     ReadingSlots,
     {
       slots: Rd.slots(problem, set, store.found),
@@ -14988,7 +15197,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             className: "tree-node" + (dim ? " node-locked" : ""),
             style: { left: px, top: py + extraY, opacity: isCollapsed ? 0.16 : 1, pointerEvents: isCollapsed ? "none" : void 0, transition: qrDrag ? void 0 : "opacity 0.35s" }
           },
-          m && m.shifted && m.baseMeaning && !leaf && ownExtra[node.id] > 0 && /* @__PURE__ */ React.createElement("div", { className: "shift-above-box", style: { position: "absolute", bottom: "100%", left: "50%", transform: "translateX(-50%)", marginBottom: 4 } }, (m.shiftChain && m.shiftChain.length > 1 ? [...m.shiftChain].reverse() : [{ term: m.term, type: m.type, rule: m.rule }]).map((step, si) => /* @__PURE__ */ React.createElement(React.Fragment, { key: si }, /* @__PURE__ */ React.createElement("span", { className: "node-meaning shift-top", "data-fn": node.id, "data-part": "s" + ((m.shiftChain ? m.shiftChain.length : 1) - 1 - si) }, /* @__PURE__ */ React.createElement(Notation, { ast: linkedTerm(node.id, "s" + ((m.shiftChain ? m.shiftChain.length : 1) - 1 - si), step.term) })), /* @__PURE__ */ React.createElement("span", { className: "node-type-badge shift-top-type" }, /* @__PURE__ */ React.createElement(TypeBadge, { type: step.type })), /* @__PURE__ */ React.createElement("div", { className: "shift-uparrow" }, "\u21D1", /* @__PURE__ */ React.createElement("span", { className: "shift-op-name" }, step.rule))))),
+          m && m.shifted && m.baseMeaning && !leaf && ownExtra[node.id] > 0 && /* @__PURE__ */ React.createElement("div", { className: "shift-above-box", style: { position: "absolute", bottom: "100%", left: "50%", transform: "translateX(-50%)", marginBottom: 4 } }, (m.shiftChain && m.shiftChain.length > 1 ? [...m.shiftChain].reverse() : [{ term: m.term, type: m.type, rule: m.rule }]).map((step, si) => /* @__PURE__ */ React.createElement(React.Fragment, { key: si }, /* @__PURE__ */ React.createElement("span", { className: "node-meaning shift-top", "data-fn": node.id, "data-part": "s" + ((m.shiftChain ? m.shiftChain.length : 1) - 1 - si) }, /* @__PURE__ */ React.createElement(Notation, { ast: linkedTerm(node.id, "s" + ((m.shiftChain ? m.shiftChain.length : 1) - 1 - si), step.term) })), /* @__PURE__ */ React.createElement("span", { className: "node-type-badge shift-top-type" }, /* @__PURE__ */ React.createElement(TypeBadge, { type: step.type })), /* @__PURE__ */ React.createElement("div", { className: "shift-uparrow" }, "\u21D1", /* @__PURE__ */ React.createElement("span", { className: "shift-op-name", "data-card": step.op || m.op ? "shift:" + (step.op || m.op) : "shift" }, step.rule))))),
           /* @__PURE__ */ React.createElement("div", { className: "node-box-wrap" }, qrCand && /* @__PURE__ */ React.createElement("span", { className: "qr-cand-slot", "aria-hidden": "true" }, qrMovedLabel), /* @__PURE__ */ React.createElement(
             "div",
             {
@@ -15056,12 +15265,13 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
               }
             },
             m && !m.shifted && !leaf && m.rule && m.rule !== "lex" && /* @__PURE__ */ React.createElement("span", { className: "node-rule-tag" + (isRaisable(node) && !(shiftable && !sel) ? " tag-left" : "") }, m.rule),
-            shiftable && !sel && /* @__PURE__ */ React.createElement("span", { className: "shift-dot", title: "Type-shiftable" }, "\u21C5"),
+            shiftable && !sel && /* @__PURE__ */ React.createElement("span", { className: "shift-dot", "data-card": "shift" }, "\u21C5"),
             leaf ? tok.pronoun ? /* @__PURE__ */ React.createElement("span", { className: "node-word" }, tok.pronoun, /* @__PURE__ */ React.createElement("sub", null, tok.trace)) : tok.trace ? /* @__PURE__ */ React.createElement("span", { className: "node-word" }, /* @__PURE__ */ React.createElement("i", null, "t"), /* @__PURE__ */ React.createElement("sub", null, tok.trace)) : isIndex ? /* @__PURE__ */ React.createElement("span", { className: `node-word node-index${node.id.startsWith("qridx-") ? " qr-index" : ""}` }, tok.relative ? /* @__PURE__ */ React.createElement(React.Fragment, null, tok.relative, /* @__PURE__ */ React.createElement("sub", null, tok.index)) : tok.index) : tok.vacuous ? /* @__PURE__ */ React.createElement("span", { className: "node-word node-vacuous" }, node.word) : /* @__PURE__ */ React.createElement("span", { className: "node-word" }, /* @__PURE__ */ React.createElement(Notation, { src: node.word })) : qrDrag && qrDrag.nodeId === node.id && !inPreview ? /* @__PURE__ */ React.createElement("span", { className: "node-label qr-trace-preview" }, "t", /* @__PURE__ */ React.createElement("sub", null, qrDrag.bindIdx != null ? qrDrag.bindIdx : (root.__qrIndex || 0) + 1)) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "node-label" }, node.label || "\u2022"), allow.showSpans && !m && /* @__PURE__ */ React.createElement("span", { className: "node-span-label" }, spanOf(node, 4)))
           ), isRaisable(node) && !qrDrag && /* @__PURE__ */ React.createElement(
             "button",
             {
               className: "qr-handle",
+              "data-card": "raising",
               "aria-label": "Raise " + (spanOf(node, 4) || node.word || node.label || "this phrase") + " (Quantifier Raising). Drag to a clause node, or press R on the node.",
               onPointerDown: (e) => startQRDrag(e, node),
               onClick: (e) => {
@@ -15080,8 +15290,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
               return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "node-meaning", "data-fn": node.id, "data-part": "m" }, /* @__PURE__ */ React.createElement(Notation, { ast: linkedTerm(node.id, "m", m.term) })), /* @__PURE__ */ React.createElement("span", { className: "node-type-badge" }, /* @__PURE__ */ React.createElement(TypeBadge, { type: m.type })));
             }
             if (reopened || inPreview && !m) return null;
-            if (stuck) return /* @__PURE__ */ React.createElement("span", { className: "node-nocompose", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("span", { className: "nc-x" }, "\u2715"), /* @__PURE__ */ React.createElement("span", { className: "nc-text" }, "This does not compose"));
-            if (!leaf && !m) return /* @__PURE__ */ React.createElement("span", { className: "node-meaning pending" + (avail ? " is-ready" : "") }, avail ? "ready" : "awaiting children");
+            if (stuck) return /* @__PURE__ */ React.createElement("span", { className: "node-nocompose", "aria-hidden": "true", "data-card": stuckCard(node) }, /* @__PURE__ */ React.createElement("span", { className: "nc-x" }, "\u2715"), /* @__PURE__ */ React.createElement("span", { className: "nc-text" }, "This does not compose"));
+            if (!leaf && !m) return /* @__PURE__ */ React.createElement("span", { className: "node-meaning pending" + (avail ? " is-ready" : ""), "data-card": avail ? READY_CARD : WAITING_CARD }, avail ? "ready" : "awaiting children");
             if (altLeaf && !m) return /* @__PURE__ */ React.createElement("span", { className: "node-meaning pending is-ready" }, toWrite ? "write its entry" : "choose an entry");
             return null;
           })()
@@ -15251,7 +15461,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       setSelected(null);
       setFb(null);
     } }, "Cancel"))),
-    selected && !qrPick && selected.mode === "shift" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, "Type-shift \u27E8", selected.node.label || selected.node.word || "\u2022", "\u27E9 ", /* @__PURE__ */ React.createElement("span", { className: "dock-sub" }, "current type ", /* @__PURE__ */ React.createElement(TypeBadge, { type: selected.m.type }))), /* @__PURE__ */ React.createElement("div", { className: "rule-row" }, selected.shifts.length === 0 && /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, "No type-shifting operations are enabled for a node of this type."), selected.shifts.map((op) => /* @__PURE__ */ React.createElement("button", { key: op.key, className: "rule-card shift-card", onClick: () => applyShift(op) }, /* @__PURE__ */ React.createElement("span", { className: "rc-name" }, op.name, " ", /* @__PURE__ */ React.createElement("span", { className: "rc-abbr shift-abbr" }, shiftArrow(op, selected.m && selected.m.type))), /* @__PURE__ */ React.createElement("span", { className: "rc-desc" }, op.desc))), selected.m.shifted && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", style: { alignSelf: "center" }, onClick: revertShift }, "Undo shift"), !selected.m.shifted && writeEntryOf(selected.node) && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", style: { alignSelf: "center" }, onClick: () => openWriter(selected.node) }, "Change the entry"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", style: { alignSelf: "center" }, onClick: () => {
+    selected && !qrPick && selected.mode === "shift" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, "Type-shift \u27E8", selected.node.label || selected.node.word || "\u2022", "\u27E9 ", /* @__PURE__ */ React.createElement("span", { className: "dock-sub" }, "current type ", /* @__PURE__ */ React.createElement(TypeBadge, { type: selected.m.type }))), /* @__PURE__ */ React.createElement("div", { className: "rule-row" }, selected.shifts.length === 0 && /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, "No type-shifting operations are enabled for a node of this type."), selected.shifts.map((op) => /* @__PURE__ */ React.createElement("button", { key: op.key, className: "rule-card shift-card", "data-card-key": "shift:" + op.key, onClick: () => applyShift(op) }, /* @__PURE__ */ React.createElement("span", { className: "rc-name" }, /* @__PURE__ */ React.createElement("span", { "data-card": "shift:" + op.key }, op.name), " ", /* @__PURE__ */ React.createElement("span", { className: "rc-abbr shift-abbr" }, shiftArrow(op, selected.m && selected.m.type))), /* @__PURE__ */ React.createElement("span", { className: "rc-desc" }, /* @__PURE__ */ React.createElement(Glossed, { text: op.desc })))), selected.m.shifted && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", style: { alignSelf: "center" }, onClick: revertShift }, "Undo shift"), !selected.m.shifted && writeEntryOf(selected.node) && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", style: { alignSelf: "center" }, onClick: () => openWriter(selected.node) }, "Change the entry"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", style: { alignSelf: "center" }, onClick: () => {
       setSelected(null);
       setFb(null);
     } }, "Cancel")), /* @__PURE__ */ React.createElement("div", { className: "dock-hint", style: { fontSize: 13 } }, "A type-shift rewrites this node\u2019s denotation in place, so it can combine with its sister.")),
@@ -15270,7 +15480,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             focusIntoDockRef.current = true;
             pickNode(n);
           };
-          return /* @__PURE__ */ React.createElement("div", { className: "way-on", ref: wayRef }, /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, wayOn.says), /* @__PURE__ */ React.createElement("div", { className: "focus-acts", role: "group", "aria-label": "Ways on" }, wayOn.raise.map((n) => act(n, "r", "\u2912", "Raise", () => startQRPick(n))), wayOn.shift.map((n) => act(n, "s", "\u21C5", "Type-shift", shift(n))), wayOn.undo.map((n) => act(n, "u", "\u21C5", "Change the shift on", shift(n)))));
+          return /* @__PURE__ */ React.createElement("div", { className: "way-on", ref: wayRef }, /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, /* @__PURE__ */ React.createElement(Glossed, { text: wayOn.says })), /* @__PURE__ */ React.createElement("div", { className: "focus-acts", role: "group", "aria-label": "Ways on" }, wayOn.raise.map((n) => act(n, "r", "\u2912", "Raise", () => startQRPick(n))), wayOn.shift.map((n) => act(n, "s", "\u21C5", "Type-shift", shift(n))), wayOn.undo.map((n) => act(n, "u", "\u21C5", "Change the shift on", shift(n)))));
         })(), /* @__PURE__ */ React.createElement("div", { className: "rule-row" }, rules.map((entry) => {
           const rej = rejected[entry.key];
           const reasonId = "rc-reason-" + entry.key;
@@ -15279,6 +15489,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             "button",
             {
               key: entry.key,
+              "data-card-key": "rule:" + entry.abbr,
               className: "rule-card" + (rej ? " rejected" : "") + (autoNN ? " auto-faded" : ""),
               "aria-disabled": rej || autoNN ? "true" : void 0,
               "aria-describedby": rej ? reasonId : void 0,
@@ -15286,8 +15497,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                 if (!autoNN) pickRule(entry);
               }
             },
-            /* @__PURE__ */ React.createElement("span", { className: "rc-name" }, /* @__PURE__ */ React.createElement("span", { className: "rc-mark", "aria-hidden": "true" }, rej ? "\u2715" : ""), rej && /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, "Does not apply. "), entry.name, " ", /* @__PURE__ */ React.createElement("span", { className: "rc-abbr" }, entry.abbr)),
-            /* @__PURE__ */ React.createElement("span", { className: "rc-desc", id: rej ? reasonId : void 0 }, rej || entry.desc),
+            /* @__PURE__ */ React.createElement("span", { className: "rc-name" }, /* @__PURE__ */ React.createElement("span", { className: "rc-mark", "aria-hidden": "true" }, rej ? "\u2715" : ""), rej && /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, "Does not apply. "), /* @__PURE__ */ React.createElement("span", { "data-card": "rule:" + entry.abbr }, entry.name), " ", /* @__PURE__ */ React.createElement("span", { className: "rc-abbr" }, entry.abbr)),
+            /* @__PURE__ */ React.createElement("span", { className: "rc-desc", id: rej ? reasonId : void 0 }, /* @__PURE__ */ React.createElement(Glossed, { text: rej || entry.desc })),
             autoNN && /* @__PURE__ */ React.createElement("span", { className: "rc-auto" }, "Applied automatically: Auto-resolve non-branching is on.")
           );
         }), !focusMode && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", style: { alignSelf: "center" }, onClick: () => {
@@ -15310,7 +15521,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           placeholder: pieces ? "The answer, drawn above: drag pieces of the formula in, or type" : chosen.idiom ? chosen.rule.key === "relpro" ? "Enter \u03BBx.\u2026" : "Enter the translation, e.g. [\u2203x: \u2026](\u2026)" : chosen.isPA ? "Enter \u03BB" + traceName(chosen.idx) + ".[\u2026]" : chosen.isPM ? "Enter the modified predicate \u03BBx.[ \u2026 ]" : "Enter the \u03B2-reduced result\u2026",
           status: fb ? fb.kind === "good" ? "ok" : "err" : ""
         }
-      ), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", onClick: check }, "Check answer")), fb && /* @__PURE__ */ React.createElement("div", { className: "answer-says", ref: answerSaysRef }, /* @__PURE__ */ React.createElement(Feedback, { kind: fb.kind }, fb.msg)), pieces && pieces.keys, /* @__PURE__ */ React.createElement("div", { className: "dock-tools dt-answer" }, /* @__PURE__ */ React.createElement(SymbolPalette, { enabledOps: allowed && allowed.ops, idiom: isIdiom ? set.idiom : null, syntax: set && set.syntax, touch: coarse, onInsert: (t) => api.current && api.current.insert(t) }), /* @__PURE__ */ React.createElement("span", { className: "dock-space", style: { flex: 1 } }), onToggleAnswerTiles && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost tiles-toggle" + (answerTiles ? " on" : ""), "aria-pressed": !!answerTiles, onClick: onToggleAnswerTiles }, icoL("grid"), "Tiles"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost dock-back", onClick: () => {
+      ), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", onClick: check }, "Check answer")), fb && /* @__PURE__ */ React.createElement("div", { className: "answer-says", ref: answerSaysRef }, /* @__PURE__ */ React.createElement(Feedback, { kind: fb.kind }, /* @__PURE__ */ React.createElement(Glossed, { text: fb.msg }))), pieces && pieces.keys, /* @__PURE__ */ React.createElement("div", { className: "dock-tools dt-answer" }, /* @__PURE__ */ React.createElement(SymbolPalette, { enabledOps: allowed && allowed.ops, idiom: isIdiom ? set.idiom : null, syntax: set && set.syntax, touch: coarse, onInsert: (t) => api.current && api.current.insert(t) }), /* @__PURE__ */ React.createElement("span", { className: "dock-space", style: { flex: 1 } }), onToggleAnswerTiles && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost tiles-toggle" + (answerTiles ? " on" : ""), "aria-pressed": !!answerTiles, onClick: onToggleAnswerTiles }, icoL("grid"), "Tiles"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost dock-back", onClick: () => {
         if (selected.pa) {
           setSelected(null);
         }
@@ -15609,11 +15820,11 @@ function newRow(word, set) {
   const t = plain && LEX_TEMPLATES.reduce((a, g) => a.concat(g.items), []).find((it) => it.word.split(",").indexOf(word) !== -1);
   return { word, den: t ? t.den : "" };
 }
-function CodeText({ children }) {
-  return String(children).split("`").map((x, i) => i % 2 ? /* @__PURE__ */ React.createElement("code", { key: i }, x) : /* @__PURE__ */ React.createElement(React.Fragment, { key: i }, x));
+function CodeText({ children, gloss }) {
+  return String(children).split("`").map((x, i) => i % 2 ? /* @__PURE__ */ React.createElement("code", { key: i }, x) : gloss ? /* @__PURE__ */ React.createElement(Glossed, { key: i, text: x }) : /* @__PURE__ */ React.createElement(React.Fragment, { key: i }, x));
 }
 function FeIssue({ issue, onFix, id }) {
-  return /* @__PURE__ */ React.createElement("div", { className: "fe-msg " + issue.level, id }, /* @__PURE__ */ React.createElement("span", { className: "fe-msg-ico" }, ico(issue.level === "info" ? "info" : "alert-triangle", 13)), /* @__PURE__ */ React.createElement("span", { className: "fe-msg-text" }, /* @__PURE__ */ React.createElement(CodeText, null, issue.msg)), issue.fixes && /* @__PURE__ */ React.createElement("span", { className: "fe-msg-fixes" }, issue.fixes.map((f) => /* @__PURE__ */ React.createElement("button", { key: f.label, type: "button", className: "fe-msg-fix", onClick: () => onFix(f) }, /* @__PURE__ */ React.createElement(CodeText, null, f.label)))));
+  return /* @__PURE__ */ React.createElement("div", { className: "fe-msg " + issue.level, id }, /* @__PURE__ */ React.createElement("span", { className: "fe-msg-ico" }, ico(issue.level === "info" ? "info" : "alert-triangle", 13)), /* @__PURE__ */ React.createElement("span", { className: "fe-msg-text" }, /* @__PURE__ */ React.createElement(CodeText, { gloss: true }, issue.msg)), issue.fixes && /* @__PURE__ */ React.createElement("span", { className: "fe-msg-fixes" }, issue.fixes.map((f) => /* @__PURE__ */ React.createElement("button", { key: f.label, type: "button", className: "fe-msg-fix", onClick: () => onFix(f) }, /* @__PURE__ */ React.createElement(CodeText, null, f.label)))));
 }
 function RulesPanel({ rules, shifts, behaviour, ops, idiom, setRules, setShifts, setBehaviour }) {
   const setOp = (key, val) => setRules((r) => ({ ...r, ops: { ...ops, [key]: val } }));
@@ -20110,6 +20321,21 @@ function App() {
     document.documentElement.setAttribute("data-links", showLinks ? "on" : "off");
     save("lc2-links", showLinks);
   }, [showLinks]);
+  const refGo = useRef(null);
+  refGo.current = (tab) => {
+    setRefTab(tab);
+    if (isMobile) setSheet("reference");
+    else if (isTablet) setDrawer("ref");
+    else {
+      setPanelOpen(true);
+      setPanelTouched(true);
+    }
+  };
+  useEffect(() => {
+    const go = (e) => refGo.current(e.detail);
+    window.addEventListener("compose-reference", go);
+    return () => window.removeEventListener("compose-reference", go);
+  }, []);
   useEffect(() => {
     save("lc2-auto-compose", autoCompose);
   }, [autoCompose]);
@@ -21369,15 +21595,7 @@ function App() {
     if (group.kind === "tree") {
       const meanings = work[k] && work[k].meanings || {};
       const lf = work[k] && work[k].lf || {};
-      const openRef = (tab) => {
-        setRefTab(tab);
-        if (isMobile) setSheet("reference");
-        else if (isTablet) setDrawer("ref");
-        else {
-          setPanelOpen(true);
-          setPanelTouched(true);
-        }
-      };
+      const openRef = (tab) => refGo.current(tab);
       return /* @__PURE__ */ React.createElement(
         TreeView,
         {
@@ -21467,7 +21685,7 @@ function App() {
     }), renderLexKeys());
   }
   function renderLexEntry(e, i, foot) {
-    return /* @__PURE__ */ React.createElement("div", { className: "lex-item", key: i }, /* @__PURE__ */ React.createElement("div", { className: "lex-word" }, e.words.join(", "), e.type && /* @__PURE__ */ React.createElement("span", { className: "lex-type" }, /* @__PURE__ */ React.createElement(TypeBadge, { type: e.type }))), e.term && /* @__PURE__ */ React.createElement("div", { className: "lex-den" }, /* @__PURE__ */ React.createElement(Notation, { ast: e.term })), !e.term && e.kind && /* @__PURE__ */ React.createElement("div", { className: "lex-den", style: { fontSize: 13, color: "var(--muted)" } }, e.kind === "pronoun" ? "Pronoun: translates as its index" : e.kind === "relative" ? "Relative pronoun: read by RelPro" : "Read by Conjunction"), foot);
+    return /* @__PURE__ */ React.createElement("div", { className: "lex-item", key: i }, /* @__PURE__ */ React.createElement("div", { className: "lex-word" }, e.words.join(", "), e.type && /* @__PURE__ */ React.createElement("span", { className: "lex-type", "data-card": "type:" + (typeof e.type === "string" ? e.type : E.typeToStr(e.type)) }, /* @__PURE__ */ React.createElement(TypeBadge, { type: e.type }))), e.term && /* @__PURE__ */ React.createElement("div", { className: "lex-den" }, /* @__PURE__ */ React.createElement(Notation, { ast: e.term })), !e.term && e.kind && /* @__PURE__ */ React.createElement("div", { className: "lex-den", style: { fontSize: 13, color: "var(--muted)" } }, e.kind === "pronoun" ? "Pronoun: translates as its index" : e.kind === "relative" ? "Relative pronoun: read by RelPro" : "Read by Conjunction"), foot);
   }
   function renderLexKeys() {
     return /* @__PURE__ */ React.createElement("div", { className: "lex-kbd-ref" }, /* @__PURE__ */ React.createElement("div", { className: "panel-head", style: { marginTop: 8 } }, "Entering symbols"), /* @__PURE__ */ React.createElement("div", { className: "ref-row" }, (set && set.idiom === "aps" ? SL_REF_KEYS : REF_KEYS).map((r) => /* @__PURE__ */ React.createElement("div", { className: "ref-key", key: r.g }, /* @__PURE__ */ React.createElement("span", { className: "g" }, r.g), r.n, /* @__PURE__ */ React.createElement("span", { className: "k" }, r.k)))), /* @__PURE__ */ React.createElement("div", { style: { padding: "0 18px 22px", fontSize: 12.5, color: "var(--muted)", lineHeight: 1.5 } }, set && set.idiom === "aps" ? /* @__PURE__ */ React.createElement(React.Fragment, null, "Write a quantifier as ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "[exists x: Dish(x)]"), "; ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "^"), ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "&"), ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "~"), " and the words ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "forall"), ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "exists"), ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "lambda"), " convert as you type.") : /* @__PURE__ */ React.createElement(React.Fragment, null, "Type binder letters before a variable (", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "Lx"), " \u2192 \u03BBx). ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "&"), ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "~"), ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "->"), " convert as you type.")));

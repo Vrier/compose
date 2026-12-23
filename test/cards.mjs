@@ -30,12 +30,13 @@ const terms = (list) => (list || []).filter((p) => p.term).map((p) => p.term);
 /* ---- A. The definitions ------------------------------------------------------- */
 // every link leads to a definition, every definition is reached from somewhere,
 // and none is written against the house style
-const reached = new Set(C.WORDS.map((w) => w[1]));
+const reached = new Set(C.WORDS.map((w) => w[1]).concat(C.NAMES.map((w) => w[1])));
 const STYLE = [[/—/, 'an em-dash'], [/, not |rather than|\bnot \w+ but /, 'a contrast'], [/\b(Note|Notice|Crucially|Importantly|simply|merely|clearly|obviously)\b/, 'a nudge'], [/\b(I|we|our)\b/, 'first person'], [/\?/, 'a question'], [/ize\b|izing\b|ized\b|\bcolor/, 'American spelling']];
-for (const [kind, table] of [['term', C.TERMS], ['rule', C.RULES]]) {
+const SYMS = Object.fromEntries(Object.keys(C.SYMS).map((g) => [g, { title: C.SYMS[g][0], text: C.SYMS[g][1] }]));
+for (const [kind, table] of [['term', C.TERMS], ['rule', C.RULES], ['symbol', SYMS]]) {
   for (const key of Object.keys(table)) {
     const d = table[key], list = C.pieces(d.text);
-    ok(!!d.title && text(list).length > 20, kind + ' ' + key + ' has a title and a text');
+    ok(!!d.title && text(list).length > (kind === 'symbol' ? 10 : 20), kind + ' ' + key + ' has a title and a text');
     ok(!/\[\[|\]\]/.test(text(list)), kind + ' ' + key + ': every [[link]] is read', text(list));
     ok(/[.)]$/.test(d.text), kind + ' ' + key + ' ends in a full stop');
     for (const t of terms(list)) { ok(!!C.TERMS[t], kind + ' ' + key + ' links to ' + t + ', which has a definition'); reached.add(t); }
@@ -55,6 +56,26 @@ ok(C.termCard('nothing') === null, 'a term with no definition has no card');
   eq(two.filter((p) => p.c).map((p) => p.text + p.c).join(' '), '“grey”a “cat”b', 'the two sisters keep their colours');
   const twice = C.sentence('x₁ is free here, and is free there.', null);
   eq(terms(twice).length, 1, 'a word is a link the first time only');
+}
+
+/* ---- B2. The texts round the tree (S142) ------------------------------------------ */
+{
+  const show = (l) => l.map((p) => (p.term ? '[' + p.text + '|' + p.term + ']' : p.text)).join('');
+  eq(show(C.gloss('Neither sister is a function that takes the other as its argument. The sisters are type ⟨e,⟨e,t⟩⟩ and ⟨⟨e,t⟩,t⟩.')),
+    'Neither sister is a [function|function] that takes the other as its [argument|argument]. The sisters are type [⟨e,⟨e,t⟩⟩|type:⟨e,⟨e,t⟩⟩] and [⟨⟨e,t⟩,t⟩|type:⟨⟨e,t⟩,t⟩].', 'a refusal has its terms and both its types');
+  eq(show(C.gloss('“the function word” is still there and nothing binds it.')), '“the function word” is still there and nothing [binds|bind] it.', 'nothing is found inside quoted words');
+  eq(show(C.gloss('Predicate Modification wants two predicates.')), '[Predicate Modification|rule:PM] wants two [predicates|predicate].', 'a rule is found by its name, and the word in it is left alone');
+  const seen = {}; C.gloss('a trace', seen);
+  eq(show(C.gloss('another trace', seen)), 'another trace', 'a term found in one text is not marked again in the next');
+  for (const [, key] of C.NAMES) ok(!!C.cardFor(key), 'the key ' + key + ' has a card');
+  ok(C.cardFor('rule:FA').title === 'Function Application' && C.cardFor('rule:FA').foot[0].ref === 'rules', 'the card of a rule by its key');
+  ok(C.cardFor('type:⟨e,t⟩').title === '⟨e,t⟩' && C.cardFor('nothing') === null && C.cardFor('rule:XX') === null && C.cardFor('{bad') === null, 'the cards of a type and of nothing');
+  for (const sh of F.SHIFTERS) { const c = C.cardFor('shift:' + sh.key); ok(!!c && c.title === sh.name && text(c.say) === sh.desc, 'the type shift ' + sh.key + ' has a card that says what the Rules tab says'); ok(!sh.term || !!c.formula, 'the type shift ' + sh.key + ' shows its term'); }
+  for (const k of Object.keys(F.SL_RULES)) ok(!!C.cardFor('rule:' + F.SL_RULES[k].abbr), 'the book’s rule ' + k + ' has a card');
+  const j = C.cardFor(JSON.stringify({ k: 'Type mismatch', t: 'This does not compose', s: 'The daughters have the types e and ⟨⟨e,t⟩,t⟩.', d: 'Function Application: no.' }));
+  ok(j.title === 'This does not compose' && terms(j.say)[0] === 'type:⟨⟨e,t⟩,t⟩' && terms(j.def)[0] === 'rule:FA', 'a card written out is read, with its types and rules as links');
+  for (const g of Object.keys(C.SYMS)) { const c = C.cardFor(C.symCard(g, 'x')); ok(!!c && c.kicker === 'Symbol' && /To type it: x\.$/.test(text(c.say)), 'the symbol ' + g + ' has a card that says how to type it'); }
+  ok(C.symCard('⊕') === null, 'a symbol with nothing written for it has no card');
 }
 
 /* ---- C. Types -------------------------------------------------------------------- */
@@ -113,7 +134,7 @@ for (const f of files) {
   }
 }
 ok(trees > 300 && cards > 2000, 'the library was walked', trees + ' trees, ' + cards + ' cards');
-for (const r of ['Function Application', 'Predicate Modification', 'Predicate Abstraction']) ok(rules[r] > 0, r + ' has cards in the library');
+for (const r of ['Function Application', 'Predicate Modification', 'Predicate Abstraction', 'Non-branching Node']) ok(rules[r] > 0, r + ' has cards in the library');
 ok(kinds.step > 0 && kinds.phrase > 0, 'steps and phrases both have cards', JSON.stringify(kinds));
 // a card without a reading has no Notes
 {

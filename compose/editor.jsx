@@ -85,14 +85,15 @@ function newRow(word, set) {
 }
 
 // A message whose `…` marks notation.
-function CodeText({ children }) {
-  return String(children).split('`').map((x, i) => (i % 2 ? <code key={i}>{x}</code> : <React.Fragment key={i}>{x}</React.Fragment>));
+// `gloss` gives the words round the code their cards (S142)
+function CodeText({ children, gloss }) {
+  return String(children).split('`').map((x, i) => (i % 2 ? <code key={i}>{x}</code> : gloss ? <Glossed key={i} text={x} /> : <React.Fragment key={i}>{x}</React.Fragment>));
 }
 function FeIssue({ issue, onFix, id }) {
   return (
     <div className={'fe-msg ' + issue.level} id={id}>
       <span className="fe-msg-ico">{ico(issue.level === 'info' ? 'info' : 'alert-triangle', 13)}</span>
-      <span className="fe-msg-text"><CodeText>{issue.msg}</CodeText></span>
+      <span className="fe-msg-text"><CodeText gloss>{issue.msg}</CodeText></span>
       {issue.fixes && <span className="fe-msg-fixes">{issue.fixes.map((f) => (
         <button key={f.label} type="button" className="fe-msg-fix" onClick={() => onFix(f)}><CodeText>{f.label}</CodeText></button>
       ))}</span>}
