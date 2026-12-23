@@ -3752,9 +3752,15 @@ html.kb-up .sheet-backdrop { inset: auto; left: 0; right: 0; top: var(--vvt, 0);
 .sp-act:disabled { opacity: .55; cursor: default; }
 .settings-in-sheet .sp-act { min-height: 48px; font-size: 15.5px; }
 /* in a picture no line of the tree shows through a formula or a type */
-.tree-wrap.png-export .node-meaning { background: color-mix(in oklab, var(--good-soft) 60%, var(--bg)); }
-.tree-wrap.png-export .node-meaning.pending { background: var(--panel-2); }
-.tree-wrap.png-export .node-type-badge { background: var(--bg); }
+/* S141: and on the screen. A line starts behind its node's label; the formula
+   and the type cover it, so that what is seen of it is the run between two rows.
+   --tree-bg is what the tree stands on, which turns red where a node cannot compose. */
+.tree-wrap { --tree-bg: var(--bg); }
+.stage.stage-no-compose .tree-wrap:not(.png-export) { --tree-bg: color-mix(in oklab, var(--bad-soft) 55%, var(--bg)); }
+.tree-wrap .node-meaning { background: color-mix(in oklab, var(--good-soft) 60%, var(--tree-bg)); }
+.tree-wrap .node-meaning.pending { background: var(--panel-2); }
+.tree-wrap .node-meaning.shift-top { background: color-mix(in oklab, var(--select-soft) 55%, var(--tree-bg)); }
+.tree-wrap .node-type-badge { background: var(--tree-bg); padding: 0 5px; border-radius: 6px; }
 .settings-pop:not(.settings-in-sheet) { max-height: calc(100vh - 24px); overflow-y: auto; }
 .sp-which { font-size: 14px; color: var(--ink-soft); }
 .view-sheet-body .view-more { margin: 4px -16px 0; width: calc(100% + 32px); }
@@ -12676,8 +12682,8 @@ function treeHtmlText(html) {
   }
 }
 function layoutTree(root, density, sizeOf) {
-  const P = { compact: { gap: 14, gy: 136 }, regular: { gap: 24, gy: 156 }, roomy: { gap: 40, gy: 178 } }[density || "regular"];
-  const GAP = P.gap, LEVEL_GAP = P.gy, PADX = 34, PADY = 80;
+  const P = { compact: { gap: 14, gy: 92, run: 22 }, regular: { gap: 24, gy: 100, run: 30 }, roomy: { gap: 40, gy: 124, run: 48 } }[density || "regular"];
+  const GAP = P.gap, LEVEL_GAP = P.gy, RUN = P.run, PADX = 34, PADY = 80, ONE = 92, FOOT = 48;
   const own = {}, W = {}, tallest = [];
   let maxDepth = 0;
   (function measure(node, depth) {
@@ -12714,20 +12720,19 @@ function layoutTree(root, density, sizeOf) {
     pos[node.id] = { x: Math.min(Math.max(mid, left + half), left + W[node.id] - half), depth };
   })(root, PADX, 0);
   const levelY = [PADY];
-  for (let d = 1; d <= maxDepth; d++) levelY[d] = levelY[d - 1] + Math.max(LEVEL_GAP, (tallest[d - 1] || 0) + 26);
+  for (let d = 1; d <= maxDepth; d++) levelY[d] = levelY[d - 1] + Math.max(LEVEL_GAP, (tallest[d - 1] || ONE) + RUN);
   const nodes = [], edges = [];
   (function collect(node) {
     const p = pos[node.id];
     const px = p.x, py = levelY[p.depth];
-    nodes.push({ node, px, py, w: own[node.id] });
+    nodes.push({ node, px, py, w: own[node.id], depth: p.depth });
     for (const c of node.children || []) {
       const cp = pos[c.id];
       edges.push({ x1: px, y1: py + 18, x2: cp.x, y2: levelY[cp.depth] - 4, parentId: node.id, childId: c.id });
       collect(c);
     }
   })(root);
-  const lastGap = Math.max(LEVEL_GAP, (tallest[maxDepth] || 0) + 26);
-  return { nodes, edges, width: PADX * 2 + W[root.id], height: levelY[maxDepth] + lastGap + PADY + 64 };
+  return { nodes, edges, width: PADX * 2 + W[root.id], height: levelY[maxDepth] + (tallest[maxDepth] || ONE) + FOOT };
 }
 function leafToken(word, set) {
   if (set && D.isLC && D.isLC(set)) {
@@ -13201,7 +13206,9 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       } catch (e) {
       }
     }
-    const h = 40 + 5 + (lines ? lines * 19.6 + 6 : 22) + 5 + 16;
+    const kids = node.children || [];
+    const maySay = !leaf && !sol && kids.length > 0 && kids.every((c) => solution[c.id]);
+    const h = maySay ? 52 + 5 + 72 : 40 + 5 + (lines ? lines * 19.6 + 6 : 22) + 5 + 16;
     const ty = sol && (sol.type || sol.alts && sol.alts[0] && sol.alts[0].type);
     if (ty) {
       try {
@@ -14904,18 +14911,29 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     qrDrag && /* @__PURE__ */ React.createElement("div", { className: "qr-ghost", style: { left: qrDrag.x, top: qrDrag.y } }, qrDrag.label),
     (() => {
       const SHIFT_STEP_H = 82;
-      const nodeExtraY = {};
-      drawLayout.nodes.forEach(({ node }) => {
+      const ownExtra = {}, rowExtra = [];
+      drawLayout.nodes.forEach(({ node, depth }) => {
         const m = getMeaning(node);
         const leaf = !node.children || node.children.length === 0;
         if (m && m.shifted && m.shiftChain && !leaf) {
-          nodeExtraY[node.id] = m.shiftChain.length * SHIFT_STEP_H;
+          ownExtra[node.id] = m.shiftChain.length * SHIFT_STEP_H;
+          rowExtra[depth] = Math.max(rowExtra[depth] || 0, ownExtra[node.id]);
         }
+      });
+      const pushed = [];
+      let extraHTotal = 0;
+      for (let d = 0; d < rowExtra.length; d++) {
+        pushed[d] = extraHTotal;
+        extraHTotal += rowExtra[d] || 0;
+      }
+      const nodeExtraY = {};
+      drawLayout.nodes.forEach(({ node, depth }) => {
+        const y = (depth < pushed.length ? pushed[depth] : extraHTotal) + (ownExtra[node.id] || 0);
+        if (y) nodeExtraY[node.id] = y;
       });
       const nodeById = {};
       drawLayout.nodes.forEach((n) => nodeById[n.node.id] = n);
       const adjPy = (id, base) => base + (nodeExtraY[id] || 0);
-      const extraHTotal = Object.values(nodeExtraY).reduce((a, b) => Math.max(a, b), 0);
       return /* @__PURE__ */ React.createElement("div", { className: "tree-zoom", style: { width: drawLayout.width * zoom, height: (drawLayout.height + extraHTotal) * zoom } }, /* @__PURE__ */ React.createElement("span", { id: "tree-keys-hint", className: "sr-only" }, "Arrow keys move between nodes. N goes to the next node ready to compose, Shift and N to the previous one. Enter or Space composes a ready node. On a composed node, B steps through what its formula binds and I opens a card on the step, with the rule and its terms."), /* @__PURE__ */ React.createElement("div", { className: "tree-wrap" + (allow.highlightReady !== false ? " hl-ready" : "") + (qrDrag || qrPick ? " qr-dragging" : ""), role: "group", "aria-label": "Derivation tree" + (problem && problem.sentence ? " for: " + problem.sentence : ""), "aria-describedby": "tree-keys-hint", ref: wrapRef, style: { width: drawLayout.width, height: drawLayout.height + extraHTotal, transform: "scale(" + zoom + ")", transformOrigin: "top left", "--tree-zoom": zoom } }, /* @__PURE__ */ React.createElement("svg", { className: "tree-svg", "aria-hidden": "true", width: drawLayout.width, height: drawLayout.height + extraHTotal }, drawLayout.edges.map((e, i) => {
         const pn = nodeById[e.parentId], cn = nodeById[e.childId];
         const y1 = pn ? adjPy(e.parentId, pn.py) + 30 : e.y1;
@@ -14970,7 +14988,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             className: "tree-node" + (dim ? " node-locked" : ""),
             style: { left: px, top: py + extraY, opacity: isCollapsed ? 0.16 : 1, pointerEvents: isCollapsed ? "none" : void 0, transition: qrDrag ? void 0 : "opacity 0.35s" }
           },
-          m && m.shifted && m.baseMeaning && !leaf && extraY > 0 && /* @__PURE__ */ React.createElement("div", { className: "shift-above-box", style: { position: "absolute", bottom: "100%", left: "50%", transform: "translateX(-50%)", marginBottom: 4 } }, (m.shiftChain && m.shiftChain.length > 1 ? [...m.shiftChain].reverse() : [{ term: m.term, type: m.type, rule: m.rule }]).map((step, si) => /* @__PURE__ */ React.createElement(React.Fragment, { key: si }, /* @__PURE__ */ React.createElement("span", { className: "node-meaning shift-top", "data-fn": node.id, "data-part": "s" + ((m.shiftChain ? m.shiftChain.length : 1) - 1 - si) }, /* @__PURE__ */ React.createElement(Notation, { ast: linkedTerm(node.id, "s" + ((m.shiftChain ? m.shiftChain.length : 1) - 1 - si), step.term) })), /* @__PURE__ */ React.createElement("span", { className: "node-type-badge shift-top-type" }, /* @__PURE__ */ React.createElement(TypeBadge, { type: step.type })), /* @__PURE__ */ React.createElement("div", { className: "shift-uparrow" }, "\u21D1", /* @__PURE__ */ React.createElement("span", { className: "shift-op-name" }, step.rule))))),
+          m && m.shifted && m.baseMeaning && !leaf && ownExtra[node.id] > 0 && /* @__PURE__ */ React.createElement("div", { className: "shift-above-box", style: { position: "absolute", bottom: "100%", left: "50%", transform: "translateX(-50%)", marginBottom: 4 } }, (m.shiftChain && m.shiftChain.length > 1 ? [...m.shiftChain].reverse() : [{ term: m.term, type: m.type, rule: m.rule }]).map((step, si) => /* @__PURE__ */ React.createElement(React.Fragment, { key: si }, /* @__PURE__ */ React.createElement("span", { className: "node-meaning shift-top", "data-fn": node.id, "data-part": "s" + ((m.shiftChain ? m.shiftChain.length : 1) - 1 - si) }, /* @__PURE__ */ React.createElement(Notation, { ast: linkedTerm(node.id, "s" + ((m.shiftChain ? m.shiftChain.length : 1) - 1 - si), step.term) })), /* @__PURE__ */ React.createElement("span", { className: "node-type-badge shift-top-type" }, /* @__PURE__ */ React.createElement(TypeBadge, { type: step.type })), /* @__PURE__ */ React.createElement("div", { className: "shift-uparrow" }, "\u21D1", /* @__PURE__ */ React.createElement("span", { className: "shift-op-name" }, step.rule))))),
           /* @__PURE__ */ React.createElement("div", { className: "node-box-wrap" }, qrCand && /* @__PURE__ */ React.createElement("span", { className: "qr-cand-slot", "aria-hidden": "true" }, qrMovedLabel), /* @__PURE__ */ React.createElement(
             "div",
             {

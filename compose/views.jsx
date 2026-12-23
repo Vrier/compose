@@ -30,9 +30,17 @@ function treeHtmlText(html) {
     return _treeHtmlBox.textContent || '';
   } catch (e) { return String(html).replace(/<[^>]*>/g, ''); }
 }
+// S141: rows as close as what they hold allows. A row is as high as its tallest
+// node (the label, the formula and its type, measured before any of it is
+// written, so that nothing moves while a student works) and a run of line under
+// it: 30px at the regular density, which makes 122px from row to row where the
+// formulas take one line. Until S141 rows stood 156px apart at least, half of
+// it line, with a band of 300px under the last row. A line starts behind its
+// node's label and is covered by the formula and the type (themes.css), so the
+// run is the part of it that is seen.
 function layoutTree(root, density, sizeOf) {
-  const P = { compact: { gap: 14, gy: 136 }, regular: { gap: 24, gy: 156 }, roomy: { gap: 40, gy: 178 } }[density || 'regular'];
-  const GAP = P.gap, LEVEL_GAP = P.gy, PADX = 34, PADY = 80;
+  const P = { compact: { gap: 14, gy: 92, run: 22 }, regular: { gap: 24, gy: 100, run: 30 }, roomy: { gap: 40, gy: 124, run: 48 } }[density || 'regular'];
+  const GAP = P.gap, LEVEL_GAP = P.gy, RUN = P.run, PADX = 34, PADY = 80, ONE = 92, FOOT = 48;
   const own = {}, W = {}, tallest = [];
   let maxDepth = 0;
   (function measure(node, depth) {
@@ -40,7 +48,8 @@ function layoutTree(root, density, sizeOf) {
     const sz = sizeOf ? sizeOf(node) : 172;
     own[node.id] = Math.max(46, typeof sz === 'number' ? sz : sz.w);
     // a level is as tall as its tallest node needs (a formula wrapped to four
-    // lines pushes the level below down), and never less than LEVEL_GAP
+    // lines pushes the level below down), with RUN under it, and never less
+    // than LEVEL_GAP
     tallest[depth] = Math.max(tallest[depth] || 0, typeof sz === 'number' ? 0 : (sz.h || 0));
     const kids = node.children || [];
     let sum = 0;
@@ -62,20 +71,19 @@ function layoutTree(root, density, sizeOf) {
     pos[node.id] = { x: Math.min(Math.max(mid, left + half), left + W[node.id] - half), depth };
   })(root, PADX, 0);
   const levelY = [PADY];
-  for (let d = 1; d <= maxDepth; d++) levelY[d] = levelY[d - 1] + Math.max(LEVEL_GAP, (tallest[d - 1] || 0) + 26);
+  for (let d = 1; d <= maxDepth; d++) levelY[d] = levelY[d - 1] + Math.max(LEVEL_GAP, (tallest[d - 1] || ONE) + RUN);
   const nodes = [], edges = [];
   (function collect(node) {
     const p = pos[node.id];
     const px = p.x, py = levelY[p.depth];
-    nodes.push({ node, px, py, w: own[node.id] });
+    nodes.push({ node, px, py, w: own[node.id], depth: p.depth });
     for (const c of node.children || []) {
       const cp = pos[c.id];
       edges.push({ x1: px, y1: py + 18, x2: cp.x, y2: levelY[cp.depth] - 4, parentId: node.id, childId: c.id });
       collect(c);
     }
   })(root);
-  const lastGap = Math.max(LEVEL_GAP, (tallest[maxDepth] || 0) + 26);
-  return { nodes, edges, width: PADX * 2 + W[root.id], height: levelY[maxDepth] + lastGap + PADY + 64 };
+  return { nodes, edges, width: PADX * 2 + W[root.id], height: levelY[maxDepth] + (tallest[maxDepth] || ONE) + FOOT };
 }
 
 /* leaf words that carry no independent meaning (function words spelled out
@@ -576,8 +584,12 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         lines = Math.max(1, Math.ceil((tw - 24) / (NODE_MAX - 24)));
       } catch (e) {}
     }
-    // box, the formula (19.6px a line, with its padding), the type below it
-    const h = 40 + 5 + (lines ? lines * 19.6 + 6 : 22) + 5 + 16;
+    // box, the formula (19.6px a line, with its padding), the type below it.
+    // S141: a node that no rule gives a meaning, over daughters that have
+    // theirs, may come to say "This does not compose" under a taller box.
+    const kids = node.children || [];
+    const maySay = !leaf && !sol && kids.length > 0 && kids.every((c) => solution[c.id]);
+    const h = maySay ? 52 + 5 + 72 : 40 + 5 + (lines ? lines * 19.6 + 6 : 22) + 5 + 16;
     const ty = sol && (sol.type || (sol.alts && sol.alts[0] && sol.alts[0].type));
     if (ty) { try { type = treeTextWidth(treeHtmlText(E.typeToHTML(typeof ty === 'string' ? E.parseType(ty) : ty)), '12px Spectral, Georgia, serif') + 8; } catch (e) {} }
     if (leaf) {
@@ -2218,18 +2230,29 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         {/* compute per-node extra downward push for shift-chain display */}
         {(() => {
           const SHIFT_STEP_H = 82; // px per shift step (meaning + type + arrow)
-          const nodeExtraY = {};
-          drawLayout.nodes.forEach(({ node }) => {
+          // S141: a shifted node stands lower by its chain, which is drawn over
+          // it, and so does every row under its own: the rows are too close for
+          // the chain to fit between two of them
+          const ownExtra = {}, rowExtra = [];
+          drawLayout.nodes.forEach(({ node, depth }) => {
             const m = getMeaning(node);
             const leaf = !node.children || node.children.length === 0;
             if (m && m.shifted && m.shiftChain && !leaf) {
-              nodeExtraY[node.id] = m.shiftChain.length * SHIFT_STEP_H;
+              ownExtra[node.id] = m.shiftChain.length * SHIFT_STEP_H;
+              rowExtra[depth] = Math.max(rowExtra[depth] || 0, ownExtra[node.id]);
             }
+          });
+          const pushed = []; // what the rows above a depth add up to
+          let extraHTotal = 0;
+          for (let d = 0; d < rowExtra.length; d++) { pushed[d] = extraHTotal; extraHTotal += rowExtra[d] || 0; }
+          const nodeExtraY = {};
+          drawLayout.nodes.forEach(({ node, depth }) => {
+            const y = (depth < pushed.length ? pushed[depth] : extraHTotal) + (ownExtra[node.id] || 0);
+            if (y) nodeExtraY[node.id] = y;
           });
           const nodeById = {};
           drawLayout.nodes.forEach(n => nodeById[n.node.id] = n);
           const adjPy = (id, base) => base + (nodeExtraY[id] || 0);
-          const extraHTotal = Object.values(nodeExtraY).reduce((a, b) => Math.max(a, b), 0);
 
           return (
         <div className="tree-zoom" style={{ width: drawLayout.width * zoom, height: (drawLayout.height + extraHTotal) * zoom }}>
@@ -2283,7 +2306,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             return (
               <div key={node.id} className={'tree-node' + (dim ? ' node-locked' : '')}
                 style={{ left: px, top: py + extraY, opacity: isCollapsed ? 0.16 : 1, pointerEvents: isCollapsed ? 'none' : undefined, transition: qrDrag ? undefined : 'opacity 0.35s' }}>
-                {m && m.shifted && m.baseMeaning && !leaf && extraY > 0 && (
+                {m && m.shifted && m.baseMeaning && !leaf && ownExtra[node.id] > 0 && (
                   <div className="shift-above-box" style={{ position: 'absolute', bottom: '100%', left: '50%', transform: 'translateX(-50%)', marginBottom: 4 }}>
                     {(m.shiftChain && m.shiftChain.length > 1
                       ? [...m.shiftChain].reverse()

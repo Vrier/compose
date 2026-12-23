@@ -3714,9 +3714,15 @@ html.kb-up .sheet-backdrop { inset: auto; left: 0; right: 0; top: var(--vvt, 0);
 .sp-act:disabled { opacity: .55; cursor: default; }
 .settings-in-sheet .sp-act { min-height: 48px; font-size: 15.5px; }
 /* in a picture no line of the tree shows through a formula or a type */
-.tree-wrap.png-export .node-meaning { background: color-mix(in oklab, var(--good-soft) 60%, var(--bg)); }
-.tree-wrap.png-export .node-meaning.pending { background: var(--panel-2); }
-.tree-wrap.png-export .node-type-badge { background: var(--bg); }
+/* S141: and on the screen. A line starts behind its node's label; the formula
+   and the type cover it, so that what is seen of it is the run between two rows.
+   --tree-bg is what the tree stands on, which turns red where a node cannot compose. */
+.tree-wrap { --tree-bg: var(--bg); }
+.stage.stage-no-compose .tree-wrap:not(.png-export) { --tree-bg: color-mix(in oklab, var(--bad-soft) 55%, var(--bg)); }
+.tree-wrap .node-meaning { background: color-mix(in oklab, var(--good-soft) 60%, var(--tree-bg)); }
+.tree-wrap .node-meaning.pending { background: var(--panel-2); }
+.tree-wrap .node-meaning.shift-top { background: color-mix(in oklab, var(--select-soft) 55%, var(--tree-bg)); }
+.tree-wrap .node-type-badge { background: var(--tree-bg); padding: 0 5px; border-radius: 6px; }
 .settings-pop:not(.settings-in-sheet) { max-height: calc(100vh - 24px); overflow-y: auto; }
 .sp-which { font-size: 14px; color: var(--ink-soft); }
 .view-sheet-body .view-more { margin: 4px -16px 0; width: calc(100% + 32px); }

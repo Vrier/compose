@@ -108,6 +108,11 @@ const JOURNEYS = [
   ['a first exercise at a desk', 'desk', async ({ p, base }) => {
     await p.goto(base + '/');
     await seen(p, '.node-box:has(.node-label:text-is("S"))');
+    // S141: the rows stand close (122px for one line of formula, where they stood 156 apart), and no node on another
+    const rows = await p.evaluate(() => { const svg = document.querySelector('.tree-svg'), k = svg.getBoundingClientRect().width / svg.getAttribute('width');
+      const r = [...document.querySelectorAll('.tree-wrap .tree-node')].map((n) => n.getBoundingClientRect()), tops = [...new Set(r.map((x) => Math.round(x.top / k)))].sort((a, b) => a - b);
+      return { step: tops[1] - tops[0], over: r.some((a, i) => r.some((b, j) => j > i && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2)) }; });
+    must(rows.step >= 110 && rows.step <= 130 && !rows.over, 'the rows of the tree stand close and apart: ' + JSON.stringify(rows));
     for (const l of ['DP', 'VP']) { await click(p, '.node-box:has(.node-label:text-is("' + l + '"))'); await click(p, card('Non-branching')); }
     await click(p, '.node-box:has(.node-label:text-is("S"))');
     await click(p, card('Function Application'));
