@@ -164,6 +164,8 @@ function composeValidateBundleStruct(obj, byteSize) {
 }
 
 /* ---- Sign-in page (spec: centred 392px card, λ mark, two flows) ---------- */
+// Seconds between tries of a sign-in the server turned away: a minute in all.
+const SIGNIN_WAITS = [4, 8, 12, 16, 20];
 function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
   const [mode, setMode] = useState(initialMode === 'register' ? 'register' : 'login');
   const [email, setEmail] = useState('');
@@ -172,29 +174,49 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
   const [showCode, setShowCode] = useState(false);
   const [err, setErr] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [waiting, setWaiting] = useState(false);
+  const here = useRef(true);
+  const made = useRef('');
+  useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
   const wantInvite = mode === 'register' && showCode && !!code.trim();
 
   async function submit(ev) {
     ev.preventDefault();
     setErr(null); setBusy(true);
     try {
-      if (mode === 'register') {
+      // S152: an account made a moment ago is not made twice when the
+      // sign-in after it was turned away and the form is sent again.
+      if (mode === 'register' && made.current !== email) {
         if (pw.length < 10) throw new Error('Password must be at least 10 characters.');
         const r = await fetch(wantInvite ? '/api/compose/register' : '/api/compose/register-student', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(wantInvite ? { email: email, password: pw, inviteCode: code.trim() } : { email: email, password: pw }),
         });
         const j = await r.json().catch(() => ({}));
+        if (r.status === 429) throw new Error('Many accounts are being made from this network at once. Wait a minute and try again.');
         if (!r.ok) throw new Error(j.error || j.message || 'Registration failed.');
+        made.current = email;
       }
-      const r2 = await fetch('/api/collections/users/auth-with-password', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identity: email, password: pw }),
-      });
-      const j2 = await r2.json().catch(() => ({}));
-      if (!r2.ok || !j2.token || !j2.record) throw new Error((j2 && j2.message) || 'Could not sign in — check the email and password.');
+      // S152: the server takes only so many sign-ins a minute from one
+      // network, and a class signs in together. A sign-in turned away for
+      // that is tried again here, over the minute the server counts in.
+      let r2, j2;
+      for (let n = 0; ; n++) {
+        r2 = await fetch('/api/collections/users/auth-with-password', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identity: email, password: pw }),
+        });
+        j2 = await r2.json().catch(() => ({}));
+        if (r2.status !== 429 || n >= SIGNIN_WAITS.length) break;
+        setWaiting(true);
+        await new Promise((go) => setTimeout(go, SIGNIN_WAITS[n] * 1000));
+        if (!here.current) return;
+      }
+      setWaiting(false);
+      if (r2.status === 429) throw new Error('The server is still turning sign-ins away. Wait a minute and try again.');
+      if (!r2.ok || !j2.token || !j2.record) throw new Error((j2 && j2.message) || 'Could not sign in. Check the email and password.');
       onAuthed({ token: j2.token, record: j2.record });
-    } catch (e) { setErr(e.message || String(e)); }
+    } catch (e) { setWaiting(false); setErr(e.message || String(e)); }
     setBusy(false);
   }
 
@@ -242,8 +264,9 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
               </label>
             )}
             {err && <div className="si-err" role="alert">{err}</div>}
+            {waiting && <div className="si-wait" role="status">Many people are signing in from this network at once. This page is trying again and should get you in within a minute.</div>}
             <button className="btn btn-primary si-submit" disabled={busy}>
-              {busy ? '…' : mode === 'login' ? 'Log in' : (wantInvite ? 'Create instructor account' : 'Create practice account')}
+              {waiting ? 'Trying again…' : busy ? '…' : mode === 'login' ? 'Log in' : (wantInvite ? 'Create instructor account' : 'Create practice account')}
             </button>
           </form>
           {mode === 'register' && (
@@ -1788,8 +1811,9 @@ function App() {
     };
   }, [footPop]);
   useEffect(() => {
-    // Validate the persisted token ONCE on boot. auth-refresh counts toward
-    // the *:auth rate budget (5/min), so never call it anywhere else.
+    // Validate the persisted token ONCE on boot. Every signed-in page that
+    // loads spends one of the session checks the server allows an address
+    // (S152: 120 a minute), so never call it anywhere else.
     if (!isFullBuild || !auth || !auth.token) return;
     fetch('/api/collections/users/auth-refresh', { method: 'POST', headers: { Authorization: auth.token } })
       .then(async (r) => {

@@ -354,3 +354,10 @@ Service logs: `journalctl -u compose -f` · Caddy logs: `journalctl -u caddy -f`
 version, the hooks did not load — check the unit's explicit `--hooksDir` flags
 (S3 finding) · the database is /srv/compose-data — never delete it; it is the
 product.
+
+If a whole class is turned away at sign-in (the form says many people are signing
+in from this network), look at the settings in the PocketBase dashboard: the
+trusted proxy header should be `X-Forwarded-For`, with the leftmost address not
+used. Migration 1751700016 (S152) sets it where none was set. Without it
+PocketBase sees every request as coming from Caddy on 127.0.0.1, and the limits
+that are meant for one address hold for all visitors together.
