@@ -99,27 +99,6 @@ function composeImportProgress(file, onDone) {
 
 // S104: the icon set (ICONS, Icon, ico, icoL) lives in components.jsx, loaded first
 
-function PhoneInterstitial({ onContinue }) {
-  const url = window.location.href;
-  const a = (window.COMPOSE_CONFIG && window.COMPOSE_CONFIG.assignment) || {};
-  const [copied, setCopied] = useState(false);
-  return (
-    <div className="phone-gate">
-      <div className="phone-gate-card">
-        <div className="phone-gate-glyph">λ</div>
-        <h2>{a.title || 'COMPOSE'}</h2>
-        <p>Composing derivation trees works best on a <b>laptop or tablet</b> —
-        the trees get cramped on a phone screen.</p>
-        <p>Your progress stays in the browser you use, so open this link on the
-        machine where you plan to work:</p>
-        <a className="btn btn-primary phone-gate-btn" href={'mailto:?subject=' + encodeURIComponent('COMPOSE: ' + (a.title || 'worksheets')) + '&body=' + encodeURIComponent(url)}>{icoL('mail')}Email this link to yourself</a>
-        <button className="btn-ghost phone-gate-btn" onClick={() => { navigator.clipboard && navigator.clipboard.writeText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }); }}>{copied ? '✓ Copied' : <>{icoL('copy')}Copy the link</>}</button>
-        <button className="btn-ghost phone-gate-continue" onClick={onContinue}>Continue on this phone anyway →</button>
-      </div>
-    </div>
-  );
-}
-
 /* ===========================================================================
    N2 (S30) — sign-in page, tier state UI, and the in-app "My versions" page.
    Site builds only (hosted-root / hosted-sandbox / hosted-lib-*): the account
@@ -1350,10 +1329,25 @@ function App() {
   const isMobile = layoutMode === 'phone';
   const isTablet = layoutMode === 'tablet';
   // ---- N6 (S34): mobile chrome — bottom tabs + sheets ---------------------
-  // mtab: which of the four bottom tabs is active (Derive is the stage).
-  // sheet: 'settings' (the phone's settings sheet) | null; the unlock sheet
+  // S135: the phone has three levels, each inside the one before: 'home' (every
+  // worksheet), 'sheet' (one worksheet and its exercises) and 'derive' (one
+  // exercise). 'menu' stands beside home. mtab says which is on the screen while
+  // `page` is 'practice'. A visit starts at home; a reload stays where it was.
+  // sheet: 'settings' | 'reference' (over the exercise) | null; the unlock sheet
   // reuses the N5 unlockOpen state (same dialog, restyled as a sheet).
-  const [mtab, setMtab] = useState('derive');
+  const MB_AT = ((window.COMPOSE_BUILD && window.COMPOSE_BUILD.id) || 'compose') + ':lc2-mb-at';
+  const [mtab, setMtab] = useState(() => {
+    try {
+      const nav = performance.getEntriesByType('navigation')[0];
+      const was = nav && nav.type !== 'navigate' ? sessionStorage.getItem(MB_AT) : null;
+      if (['home', 'sheet', 'derive', 'menu'].indexOf(was) !== -1) return was;
+    } catch (e) { /* private mode */ }
+    return 'home';
+  });
+  useEffect(() => { if (isMobile) { try { sessionStorage.setItem(MB_AT, mtab); } catch (e) { /* private mode */ } } }, [isMobile, mtab]);
+  // a window made narrow keeps the exercise that is on the screen
+  const wasMobile = useRef(isMobile);
+  useEffect(() => { if (isMobile && !wasMobile.current) setMtab('derive'); wasMobile.current = isMobile; }, [isMobile]);
   const [sheet, setSheet] = useState(null);
   // S55: tablet slide-over drawers — 'nav' | 'ref' | null. Neither pushes the
   // stage; both overlay with a backdrop and close on close/backdrop/Escape.
@@ -1415,6 +1409,7 @@ function App() {
   // feedback.
   const [mbQuery, setMbQuery] = useState('');
   const [mbFootCopied, setMbFootCopied] = useState(false);
+  const mbScrolls = useRef({});      // how far each phone page was scrolled
   // S100: where a pushed phone page's back control goes: a tab, or a parent
   // page (a help page opened from Help & about goes back there).
   const MB_TO_MENU = { tab: 'menu', label: 'Menu' };
@@ -1457,6 +1452,7 @@ function App() {
   const [libFiles, setLibFiles] = useState({});
   const libFetchRef = useRef({}); // key -> 'pending' | 'done' | 'error'
   const [pendingOpen, setPendingOpen] = useState(null);
+  const [, setLibTries] = useState(0);    // a worksheet that did not arrive (S135)
   function ensureLibKeys(keys) {
     if (!isFullBuild) return;
     const need = (keys || []).filter((k) =>
@@ -1471,7 +1467,7 @@ function App() {
           libFetchRef.current[k] = 'done';
           setLibFiles((m) => Object.assign({}, m, { [k]: { title: title, text: text } }));
         })
-        .catch(() => { libFetchRef.current[k] = 'error'; });
+        .catch(() => { libFetchRef.current[k] = 'error'; setLibTries((n) => n + 1); });
     });
   }
   useEffect(() => { save('lc2-collapse', collapseResolved); }, [collapseResolved]);
@@ -1482,7 +1478,6 @@ function App() {
   const [loadErr, setLoadErr] = useState(null);
   const fileInput = useRef(null);
   const progressFileInput = useRef(null);            // W11: restore-progress picker
-  const [phoneOk, setPhoneOk] = useState(() => load('lc2-phone-ok', false));  // W11 interstitial
   // ---- N1 (S29): left-sidebar navigation state ---------------------------
   const BID = String(BUILD.id || '');
   const isFullBuild = BID === 'hosted-root' || BID === 'hosted-sandbox' || BID.indexOf('hosted-lib') === 0;
@@ -1736,9 +1731,9 @@ function App() {
     const first = list.find((w) => w && w.key);
     setNavSection('library'); if (v.slug) setOpenColl('class:' + v.slug);
     if (!first) return { title, opened: false };
-    closeUnlock(); setDrawer(null); setMtab('derive');
-    setPendingOpen({ key: 'class:' + v.slug + ':' + first.key, force: true });
-    setUnlockSays('Unlocked ' + title + '. Its first worksheet is open.');
+    closeUnlock(); setDrawer(null);
+    setPendingOpen({ key: 'class:' + v.slug + ':' + first.key, force: true, home: true });
+    setUnlockSays('Unlocked ' + title + (isMobile ? '.' : '. Its first worksheet is open.'));
     return { title, opened: true };
   }
   function closeUnlock() { setUnlockOpen(false); setUnlockPrefill(''); setUnlockError(''); setUnlockAuto(false); }
@@ -2032,7 +2027,7 @@ function App() {
     };
     setBundles(prev => [...prev, newBundle]);
     const firstKey = sets[0].key;
-    setCustom(null); setFileKey(firstKey); setSel({ gi: 0, pi: 0 }); setModal(null);
+    setCustom(null); setFileKey(firstKey); setSel({ gi: 0, pi: 0 }); setModal(null); if (isMobile) { setPage('practice'); setMtab('home'); setOpenColl(null); }
   }
 
   function removeBundle(bundleId, e) {
@@ -2083,7 +2078,7 @@ function App() {
           added = key;
           setUserFiles((prev) => [...prev, { key, title, text, group: '', created: Date.now() }]);
         }
-        if (--pending === 0 && added) { setCustom(null); setFileKey(added); setSel({ gi: 0, pi: 0 }); setModal(null); }
+        if (--pending === 0 && added) { setCustom(null); setFileKey(added); setSel({ gi: 0, pi: 0 }); setModal(null); if (isMobile) { setPage('practice'); setMtab('sheet'); } }
       };
       reader.readAsText(file);
     });
@@ -2215,22 +2210,24 @@ function App() {
   // S44: opening a curated entry never navigates away — the app fetches the
   // scope's worksheets and opens the first one (a worksheet entry opens
   // itself). openOrQueue defers the open until the fetch lands in LIB.
-  function openOrQueue(key) {
-    if (LIB.some((l) => l.key === key)) { openWorksheetKey(key); setPendingOpen(null); }
-    else setPendingOpen({ key: key, force: true });
+  // S135: `home`: a chapter or a book; on a phone Home shows all it holds
+  function openOrQueue(key, home) {
+    if (LIB.some((l) => l.key === key)) { openWorksheetKey(key, { home }); setPendingOpen(null); }
+    else setPendingOpen({ key: key, force: true, home });
   }
   function openCuratedEntry(entry) {
     const keys = composeCuratedScopeKeys(entry);
     ensureLibKeys(keys);
     setNavSection('library');
     const first = entry.kind === 'worksheet' ? entry.key : keys[0];
-    if (first) openOrQueue(first);
+    if (first) openOrQueue(first, entry.kind !== 'worksheet');
   }
   // Redeeming a curated code = remember the key + open the content in THIS
   // app (until S44 this navigated to the set's static page).
   function applyCuratedEntry(entry) {
     addUnlocked(entry.key);
     closeUnlock();
+    if (isMobile && entry.kind !== 'worksheet') setUnlockSays('Unlocked ' + entry.title + '.');
     openCuratedEntry(entry);
   }
   const unlockedEntries = React.useMemo(
@@ -2268,7 +2265,7 @@ function App() {
   useEffect(() => {
     if (!pendingOpen) return;
     if (!LIB.some((l) => l.key === pendingOpen.key)) return;
-    if (pendingOpen.force || page === 'practice') openWorksheetKey(pendingOpen.key, { keepSel: pendingOpen.keepSel, passive: !pendingOpen.force });
+    if (pendingOpen.force || page === 'practice') openWorksheetKey(pendingOpen.key, { keepSel: pendingOpen.keepSel, passive: !pendingOpen.force, home: pendingOpen.home });
     setPendingOpen(null);
   }, [pendingOpen, LIB]);
 
@@ -2285,7 +2282,7 @@ function App() {
     const m = /[?&]code=([A-Za-z0-9]+)/.exec(window.location.search || '');
     if (!m) return;
     urlCodeSeenRef.current = true;
-    try { const u = new URL(window.location.href); u.searchParams.delete('code'); window.history.replaceState({}, '', u.pathname + (u.search || '') + u.hash); } catch (e) {}
+    try { const u = new URL(window.location.href); u.searchParams.delete('code'); window.history.replaceState(window.history.state, '', u.pathname + (u.search || '') + u.hash); } catch (e) {}
     const entry = composeCuratedByCode(m[1]);
     if (entry) { applyCuratedEntry(entry); return; }
     openUnlockWith(m[1].toUpperCase(), { auto: true });
@@ -2302,7 +2299,7 @@ function App() {
     if (urlCodeSeenRef.current) return; // S49: ?code wins over ?ws
     const m = /[?&]ws=([A-Za-z0-9_.\-]+)/.exec(window.location.search || '');
     if (!m) return;
-    try { const u = new URL(window.location.href); u.searchParams.delete('ws'); window.history.replaceState({}, '', u.pathname + (u.search || '') + u.hash); } catch (e) {}
+    try { const u = new URL(window.location.href); u.searchParams.delete('ws'); window.history.replaceState(window.history.state, '', u.pathname + (u.search || '') + u.hash); } catch (e) {}
     if ((window.LCData.SETS || {})[m[1]]) { openWorksheetKey(m[1]); return; }
     if (isFullBuild && composeCuratedForWorksheet(m[1])) { ensureLibKeys([m[1]]); setPendingOpen({ key: m[1], force: true }); }
     // eslint-disable-next-line
@@ -2311,7 +2308,7 @@ function App() {
   // S121: /?feedback=1, where /feedback/ and the footers of the pages lead
   useEffect(() => {
     if (!canSendFeedback || !/[?&]feedback=1/.test(window.location.search || '')) return;
-    try { const u = new URL(window.location.href); u.searchParams.delete('feedback'); window.history.replaceState({}, '', u.pathname + (u.search || '') + u.hash); } catch (e) {}
+    try { const u = new URL(window.location.href); u.searchParams.delete('feedback'); window.history.replaceState(window.history.state, '', u.pathname + (u.search || '') + u.hash); } catch (e) {}
     setFeedbackOpen(true);
     // eslint-disable-next-line
   }, []);
@@ -2322,7 +2319,7 @@ function App() {
   useEffect(() => {
     if (!isFullBuild) return;
     if (!/[?&]editor=1/.test(window.location.search || '')) return;
-    try { const u = new URL(window.location.href); u.searchParams.delete('editor'); window.history.replaceState({}, '', u.pathname + (u.search || '') + u.hash); } catch (e) {}
+    try { const u = new URL(window.location.href); u.searchParams.delete('editor'); window.history.replaceState(window.history.state, '', u.pathname + (u.search || '') + u.hash); } catch (e) {}
     setHosted(null); setEditorInit({ text: null, key: null });
     openEditorSurface();
     // eslint-disable-next-line
@@ -2335,7 +2332,7 @@ function App() {
     if (!isFullBuild) return;
     const m = /[?&]edit=([A-Za-z0-9_-]+)/.exec(window.location.search || '');
     if (!m) return;
-    try { const u = new URL(window.location.href); u.searchParams.delete('edit'); window.history.replaceState({}, '', u.pathname + (u.search || '') + u.hash); } catch (e) {}
+    try { const u = new URL(window.location.href); u.searchParams.delete('edit'); window.history.replaceState(window.history.state, '', u.pathname + (u.search || '') + u.hash); } catch (e) {}
     if (tier !== 'instructor' || !auth) { setSigninMode('login'); setPage('signin'); return; }
     fetch('/api/collections/versions/records/' + m[1], { headers: { Authorization: auth.token } })
       .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
@@ -2363,7 +2360,7 @@ function App() {
 
   // ---- S10/W15: deep links — #gid.pid (optionally #setKey/gid.pid) --------
   const applyHash = useCallback((hash) => {
-    const stripHash = () => { try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {} };
+    const stripHash = () => { try { window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search); } catch (e) {} };
     if (hash === '#scratchpad') { openScratchpad(); stripHash(); return; }
     const m = /^#(?:([^\/]+)\/)?([^.\/]+)\.(.+)$/.exec(hash || '');
     if (!m) return;
@@ -2377,7 +2374,7 @@ function App() {
     if (pi < 0) return;
     setCustom(null);
     if (entry.key !== fileKey) setFileKey(entry.key);
-    setSel({ gi, pi });
+    setSel({ gi, pi }); setMtab('derive');
     stripHash(); // S62: deep links still open the exercise, but the bar stays clean
   }, [LIB, fileKey]);
   useEffect(() => {
@@ -2469,16 +2466,19 @@ function App() {
 
   // S123: on a phone the way to the next exercise stands beside its sentence
   const exPlace = flatIdx >= 0 ? { at: flatIdx + 1, of: flatNav.length, solved: doneCount, done: !!(curKey && progress[curKey]), go: gotoFlat } : null;
-  const exNav = isMobile ? exPlace : null;
+  // S135: and from the last one back to the worksheet
+  const exNav = isMobile && exPlace ? Object.assign({ list: single || (custom && custom.test) ? null : () => mbShow('sheet') }, exPlace) : null;
 
   // ---- N1: recents (Continue) + rail state + J/K + Ctrl+\ ----------------
+  // S135: on a phone an exercise counts as visited once it is on the screen
+  const onStage = !isMobile || (page === 'practice' && mtab === 'derive');
   useEffect(() => {
-    if (custom || !set || !group || !problem) return;
+    if (custom || !set || !group || !problem || !onStage) return;
     const wsKey = set.key, ex = group.id + '.' + problem.id;
     setRecents((prev) => [{ ws: wsKey, ex, at: Date.now() }]
       .concat((Array.isArray(prev) ? prev : []).filter((r) => !(r.ws === wsKey && r.ex === ex)))
       .slice(0, 8));
-  }, [curKey, custom]);
+  }, [curKey, custom, onStage]);
   // S46: selecting a worksheet/exercise no longer minimises the sidebar —
   // the expanded sidebar and the drill-in exercises column coexist. Only an
   // explicit collapse (« / Ctrl+\) shows the 58px icon rail.
@@ -2631,43 +2631,6 @@ function App() {
       </div>
     );
   }
-  function renderExercisesScroll(onNavigate) {
-    const pick = (gi, pi) => { setSel({ gi, pi }); if (onNavigate) onNavigate(); };
-    return (
-      <div className="col-scroll">
-        {single && (
-          <div className="nav-group">
-            <div className="nav-item active"><span className="nav-check">✓</span><span className="gloss lx">{treeSummary(custom.problem.tree) || 'Custom tree'}</span></div>
-            <button className="btn-ghost" style={{ margin: '8px', width: 'calc(100% - 16px)' }} onClick={() => { leaveCustom(); if (onNavigate) onNavigate(); }}>← Back to library</button>
-          </div>
-        )}
-        {custom && !single && testRows()}
-        {!single && groups.map((g, gi) => (
-          <div className="nav-group" key={g.id}>
-            <div className="nav-group-title">{g.title || g.id}</div>
-            {g.problems.map((p, pi) => {
-              const k = keyOf(g, p);
-              const active = gi === sel.gi && pi === sel.pi;
-              return (
-                <button type="button" key={p.id} className={'nav-item'+(active?' active':'')+(progress[k]?' done':'')+(progress[k] && noComposeKeys[k]?' nc':'')}
-                  aria-current={active ? 'true' : undefined}
-                  onClick={() => pick(gi, pi)}>
-                  <span className="nav-check" aria-hidden="true">{progress[k] && noComposeKeys[k] ? '✕' : '✓'}</span>
-                  <span className="ex-text"><span className="gloss lx">{navLabel(g, p)}</span>{readingTally(p, k, active)}</span>
-                  {progress[k] && <span className="sr-only">{noComposeKeys[k] ? ', does not compose, done' : ', solved'}</span>}
-                </button>
-              );
-            })}
-          </div>
-        ))}
-        {/* S59: the Reset-all button moved to the Exercises tab's foot
-            bar (mb-ex-foot), below the code/QR rows -- desktop colx-foot
-            order. This scroll is only rendered by the phone Exercises tab. */}
-        <div style={{ height: 8 }} />
-      </div>
-    );
-  }
-
   // S109: entries of this tree the student has still to write
   const lexTodo = studentEntries ? filteredLex.filter((e) => e.studentWrites && e.term && e.type && !studentEntries.written[window.LCFormat.entryKey(e)]).length : 0;
   const lexCount = lexTodo
@@ -2734,15 +2697,23 @@ function App() {
     if (d < 30) return Math.round(d) + ' d ago';
     try { return new Date(t0).toLocaleDateString(); } catch (e) { return ''; }
   }
+  // The chapters worksheets are listed under. S135: the page of a class has its
+  // own list, in the order the instructor gave it: the chapters of that list,
+  // and neither the textbooks' nor the one each worksheet makes for itself
+  // (every worksheet stood on the page twice).
+  function listedChapters() {
+    const all = (window.LCData && window.LCData.CHAPTERS) || [];
+    if (!ASSIGNMENT) return all;
+    return all.filter((c) => (window.COMPOSE_CHAPTERS_EXTRA || []).some((x) => x && x.prefix === c.prefix) && !LIB.some((l) => l.key === c.prefix));
+  }
   function collectionOf(l) {
     if (!l) return null;
     if (l.classTitle) return l.classTitle;
     if (l.ownTitle) return l.ownTitle; // S58: own hosted version's title
     if (l.bundleTitle) return l.bundleTitle;
     if (l.user) return 'My worksheets';
-    const CH = (window.LCData && window.LCData.CHAPTERS) || [];
-    const ch = CH.find((c) => l.key === c.prefix || l.key.startsWith(c.prefix + '.') || l.key.startsWith(c.prefix + '-'));
-    return ch ? ch.title : (BUILD.label || 'COMPOSE');
+    const ch = listedChapters().find((c) => l.key === c.prefix || l.key.startsWith(c.prefix + '.') || l.key.startsWith(c.prefix + '-'));
+    return ch ? ch.title : ((ASSIGNMENT && ASSIGNMENT.title) || BUILD.label || 'COMPOSE');
   }
   async function leaveClass(c) {
     if (!window.confirm('Leave “' + c.title + '”? Its worksheets disappear from your list; your progress stays saved, and the code unlocks it again any time.')) return;
@@ -2774,7 +2745,10 @@ function App() {
   function openWorksheetKey(key, opts) {
     // S124: the worksheet restored on loading leaves the page alone, which an
     // /?edit= link may have turned to the editor at the same moment
-    if (!(opts && opts.passive)) setPage('practice');
+    if (!(opts && opts.passive)) {
+      setPage('practice');
+      if (isMobile) { setMtab(opts && opts.home ? 'home' : 'sheet'); setMbQuery(''); if (opts && opts.home) { setOpenColl(null); delete mbScrolls.current.home; } }
+    }
     setCustom(null); setFileKey(key); setExOpen(true); setNavQuery('');
     // S62: the passive reload-restore keeps the saved lc2-sel position (the
     // hash used to re-apply it; the bar is clean now). Fresh opens reset.
@@ -2788,7 +2762,7 @@ function App() {
     const gid = dot > 0 ? r.ex.slice(0, dot) : '', pid = dot > 0 ? r.ex.slice(dot + 1) : '';
     let gi = gs.findIndex((g) => g.id === gid); if (gi < 0) gi = 0;
     let pi = gs[gi] ? gs[gi].problems.findIndex((pb) => pb.id === pid) : 0; if (pi < 0) pi = 0;
-    setPage('practice');
+    setPage('practice'); setMtab('derive');
     setCustom(null); setFileKey(r.ws); setSel({ gi, pi }); setExOpen(true);
   }
   function resetAllProgress() {
@@ -2966,7 +2940,7 @@ function App() {
     );
   }
   function sidebarCollections() {
-    const CH = (window.LCData && window.LCData.CHAPTERS) || [];
+    const CH = listedChapters();
     const inCh = (l, ch) => l.key === ch.prefix || l.key.startsWith(ch.prefix + '.') || l.key.startsWith(ch.prefix + '-');
     // S44: the classic-papers shelf groups under ONE collection (matching the
     // old /papers page) instead of scattering across per-paper prefixes.
@@ -3633,7 +3607,7 @@ function App() {
         onLoadIntoApp={({ title, text, editKey }) => {
           const key = commitUserExercise({ title, text, editKey });
           if (key) {
-            setCustom(null); setFileKey(key); setSel({ gi: 0, pi: 0 });
+            setCustom(null); setFileKey(key); setSel({ gi: 0, pi: 0 }); setMtab('sheet');
             setEditorMin({ title: (title || '').trim() || 'Untitled exercise', key });
             setEditorInit({ text: null, key }); closeEditorSurface();
           }
@@ -3874,14 +3848,15 @@ function App() {
               <button type="button" className="btn-ghost pg-btn" onClick={() => { if (progressFileInput.current) progressFileInput.current.click(); }}>{icoL('upload')}Restore…</button>
             </div>
           </div>
-          <div className="pg-stats">
+          {!isMobile && <div className="pg-stats">
             <div className="pg-stat"><div className="pg-stat-label">Solved</div><div className="pg-stat-value">{doneCount} / {probCount}</div><div className="pg-stat-sub">{custom ? customName : (lib ? lib.title : 'No worksheet')}</div></div>
             <div className="pg-stat"><div className="pg-stat-label">Still open</div><div className="pg-stat-value">{Math.max(0, probCount - doneCount)}</div><div className="pg-stat-sub">in the worksheet you have open</div></div>
             <div className="pg-stat"><div className="pg-stat-label">Worksheets</div><div className="pg-stat-value">{rows.length}</div><div className="pg-stat-sub">{rows.length ? 'across all collections' : 'nothing here yet'}</div></div>
-          </div>
+          </div>}
           <div className="pg-kicker pg-by">By worksheet</div>
-          <div className="pg-rows">
+          <div className={isMobile ? 'mb-card mb-pg-rows' : 'pg-rows'}>
             {rows.map((r) => {
+              if (isMobile) { const l = LIB.find((x) => x.key === r.key); return mbWsRow(l, r.coll === l.title || r.coll === BUILD.label ? null : r.coll); }
               const cur = !custom && r.key === fileKey;
               const pct = r.total ? Math.round(100 * r.solved / r.total) : 0;
               return (
@@ -3955,7 +3930,8 @@ function App() {
     );
   }
   function renderPageView() {
-    if (isMobile && page === 'library') return renderMbLibrary();
+    if (isMobile && page === 'codes') return renderMbCodes();
+    if (isMobile && page === 'notes') { const RP = window.ReaderPanel; return hasReading && RP ? <div className="mb-page mb-notes"><RP set={readingSet} embedded /></div> : null; }
     if (isMobile && page === 'help') return renderMbHelp();
     if (isMobile && page === 'instructors') return renderMbInstructors();
     if (isMobile && page === 'account') return renderMbAccount();
@@ -3993,36 +3969,131 @@ function App() {
   }
 
   /* =========================================================================
-     N6 (S34) — mobile layer: bottom tab bar (Derive · Exercises · Reference ·
-     Menu), chip row above it, bottom sheets (switch worksheet, unlock) and
-     pushed views with a title + back row. Copy and metrics follow the mobile
-     prototype; the secondary pages reuse the N2/N4/N5 page components.
+     The phone. S135: three levels, each inside the one before it:
+
+       Home        every worksheet, under its class or chapter
+       worksheet   its exercises, and what is done
+       exercise    the derivation, on the whole screen
+
+     A back arrow in the top left corner leads one level up and names the place;
+     the phone's own Back does the same (mbHistory). Home, Progress and Menu are
+     the tabs. An exercise has no tabs: Lexicon, Rules and Notes come up over it,
+     so that nothing being written is lost.
      ========================================================================= */
-  const MB_TITLES = { signin: 'Account', account: 'Account', library: 'Worksheets', help: 'Help & about', instructors: 'For instructors', dash: 'My versions', assign: 'Assign & share', progress: 'Progress', editor: 'Worksheet editor', scratch: 'Scratchpad' };
-  // S100: the phone's own list pages; any other layout shows the derivation
-  const MB_ONLY_PAGES = ['library', 'help', 'instructors', 'account'];
+  const MB_TITLES = { signin: 'Account', account: 'Account', codes: 'Codes you have used', notes: 'Notes', help: 'Help & about', instructors: 'For instructors', dash: 'My versions', assign: 'Assign & share', progress: 'Progress', editor: 'Worksheet editor', scratch: 'Scratchpad' };
+  // S100: the phone's own pages; any other layout shows the derivation
+  const MB_ONLY_PAGES = ['codes', 'notes', 'help', 'instructors', 'account'];
   React.useEffect(() => { if (!isMobile && MB_ONLY_PAGES.indexOf(page) !== -1) setPage('practice'); }, [isMobile, page]);
-  function mbGoTab(id) {
-    setModal(null); setSheet(null); closeUnlock();
-    setPage('practice'); setMtab(id);
-  }
+  function mbShow(tab) { setModal(null); setSheet(null); closeUnlock(); setPage('practice'); setMtab(tab); }
   React.useEffect(() => { if (page === 'practice') setMbBackTo(MB_TO_MENU); }, [page]);
-  // S100: leave a phone list page for a tab (a worksheet or exercise chosen)
-  function mbLeave(tab) { setSheet(null); setMbQuery(''); setMbBackTo(MB_TO_MENU); setPage('practice'); setMtab(tab); }
   function mbPush(pg, back) { setSheet(null); closeUnlock(); setMbBackTo(back || MB_TO_MENU); setPage(pg); }
   function mbBack() {
     const b = mbBackTo || MB_TO_MENU;
     if (b.page) { setMbBackTo(b.parent || MB_TO_MENU); setPage(b.page); return; }
-    setMbBackTo(MB_TO_MENU); setPage('practice'); setMtab(b.tab || 'menu');
+    mbShow(b.tab || 'menu');
   }
   const MB_TO_HELP = { page: 'help', label: 'Help & about', tab: 'menu' };
   const MB_TO_INSTR = { page: 'instructors', label: 'For instructors', tab: 'menu' };
-  // S100: a worksheet chosen on the Worksheets page opens its exercises, as
-  // on the desktop; chosen from the Derive header, it opens the derivation
-  function mbOpenWorksheet(key) {
-    const dest = (mbBackTo && mbBackTo.tab === 'derive') ? 'derive' : 'exercises';
-    openWorksheetKey(key); mbLeave(dest);
+  const MB_TO_HOME = { tab: 'home', label: 'Home' };
+
+  // ---- the phone's own Back ------------------------------------------------
+  // Each place is an entry of the browser's history (its state only: the
+  // address stays as it is, S62). A place is `page` or `mtab`, with what stands
+  // over it. Going up to the place one came from is a step back in the history,
+  // so Back and the arrow on the screen never pile up.
+  const mbOver = sheet || (unlockOpen ? 'unlock' : '');
+  const mbHere = (page !== 'practice' ? 'p/' + page + (page === 'doc' ? docPath : '') : mtab) + (mbOver ? '+' + mbOver : '');
+  // the places above this one, the nearest first
+  const mbUps = () => {
+    const out = [];
+    if (mbOver) out.push(mbHere.slice(0, mbHere.indexOf('+')));
+    if (page === 'practice') return out.concat(mtab === 'derive' ? ['sheet', 'home'] : mtab === 'sheet' ? ['home'] : []);
+    if (page === 'progress') return out;
+    let b = mbBackTo || MB_TO_MENU;
+    if (b.page) { out.push('p/' + b.page); b = b.parent || MB_TO_MENU; }
+    return out.concat(b.tab === 'sheet' ? ['sheet', 'home'] : [b.tab]);
+  };
+  const mbEntry = useRef(null);      // { key, prev, ups } of the entry the browser stands on
+  const mbPopped = useRef(null);     // the place a step back is leading to
+  const mbOwnBack = useRef(false);   // a step back made here, whose place is on the screen already
+  const mbState = useRef(null);
+  mbState.current = { isMobile, fileKey, custom, LIB, places: { key: mbHere, ups: mbUps(), page, mtab, doc: docPath, back: mbBackTo, ws: custom ? null : fileKey } };
+  useEffect(() => {
+    if (!isMobile) return;
+    const here = mbState.current.places, H = window.history, from = mbEntry.current;
+    const put = (how, prev) => {
+      mbEntry.current = { key: here.key, prev, ups: here.ups };
+      try { H[how](Object.assign({}, H.state, { mb: Object.assign({ prev }, here) }), ''); } catch (e) { /* too many entries, or not allowed here */ }
+    };
+    if (!from) { const was = H.state && H.state.mb; put('replaceState', was && was.key === here.key ? was.prev : null); return; }
+    if (from.key === here.key) { mbPopped.current = null; put('replaceState', from.prev); return; }
+    if (mbPopped.current === here.key) { mbPopped.current = null; return; }
+    mbPopped.current = null;
+    if (from.prev === here.key) { mbOwnBack.current = true; mbEntry.current = { key: here.key, prev: null, ups: here.ups }; H.back(); return; }
+    const up = from.ups.indexOf(here.key) !== -1;
+    put(up ? 'replaceState' : 'pushState', up ? null : from.key);
+    // eslint-disable-next-line
+  }, [isMobile, mbHere, fileKey]);
+  useEffect(() => {
+    const onPop = (e) => {
+      const to = e.state && e.state.mb, st = mbState.current;
+      if (!to) return;
+      mbEntry.current = { key: to.key, prev: to.prev, ups: to.ups || [] };
+      if (mbOwnBack.current) { mbOwnBack.current = false; return; }
+      if (!st.isMobile) return;
+      mbPopped.current = to.key;
+      setModal(null); closeUnlock(); setSettingsOpen(false);
+      setSheet(to.key.indexOf('+') !== -1 && to.key.split('+')[1] !== 'unlock' ? to.key.split('+')[1] : null);
+      if (to.key.split('+')[1] === 'unlock') setUnlockOpen(true);
+      if (to.doc) setDocPath(to.doc);
+      setMbBackTo(to.back || MB_TO_MENU); setMtab(to.mtab); setPage(to.page);
+      if (to.ws && !st.custom && to.ws !== st.fileKey && st.LIB.some((l) => l.key === to.ws)) { setFileKey(to.ws); setSel({ gi: 0, pi: 0 }); }
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+    // eslint-disable-next-line
+  }, []);
+  // a new place is announced by its heading, and a list comes back as it was left
+  const mbFirst = useRef(true);
+  React.useLayoutEffect(() => {
+    if (!isMobile) return;
+    const el = document.querySelector('.mb-scroll[data-keep]');
+    if (el) el.scrollTop = mbScrolls.current[el.getAttribute('data-keep')] || 0;
+    if (mbFirst.current) { mbFirst.current = false; return; }
+    if (mbOver) return;
+    const h = document.querySelector('.mb-h, .mb-push-title, .phone-stage .prob-title');
+    if (h) { h.setAttribute('tabindex', '-1'); try { h.focus({ preventScroll: true }); } catch (e) { /* gone again */ } }
+  }, [isMobile, page, mtab, docPath]);
+  // what a code unlocked is said until Home is left
+  const wasHome = useRef(false);
+  useEffect(() => { const on = mbHere === 'home'; if (wasHome.current && !on && !mbOver) setUnlockSays(''); if (!mbOver) wasHome.current = on; }, [mbHere]);
+  const mbKeep = (k) => ({ 'data-keep': k, onScroll: (e) => { mbScrolls.current[k] = e.currentTarget.scrollTop; } });
+
+  // ---- what is done, and what comes next -------------------------------------
+  const mbFlat = (l) => l.set.groups.filter(isShownGroup).flatMap((g) => g.problems.map((p) => ({ g, p, key: l.key + '/' + g.id + '/' + p.id })));
+  const mbTally = (l) => { const f = mbFlat(l); return { of: f.length, at: f.filter((x) => progress[x.key]).length }; };
+  const mbBegun = (k) => { const w = !progress[k] && work[k]; return !!w && !!((w.meanings && Object.keys(w.meanings).length) || (w.lf && Object.keys(w.lf).length) || w.answer || w.steps); };
+  // the exercise to go on with: the last one visited while it is unsolved, else
+  // the next unsolved one after it
+  function mbNext(l) {
+    const flat = mbFlat(l), r = (Array.isArray(recents) ? recents : []).find((x) => x.ws === l.key);
+    const i = r ? flat.findIndex((x) => x.g.id + '.' + x.p.id === r.ex) : -1;
+    const open = (x) => !progress[x.key];
+    const at = i >= 0 && open(flat[i]) ? i : flat.findIndex((x, j) => j > i && open(x));
+    const k = at >= 0 ? at : flat.findIndex(open);
+    if (k < 0) return null;
+    return Object.assign({ n: k + 1, of: flat.length, visited: k === i, begun: i >= 0 || flat.some((x) => progress[x.key]), l }, flat[k]);
   }
+  function mbContinue() {
+    const seen = {};
+    for (const r of (Array.isArray(recents) ? recents : [])) {
+      if (seen[r.ws]) continue; seen[r.ws] = true;
+      const l = LIB.find((x) => x.key === r.ws), t = l && mbNext(l);
+      if (t) return t;
+    }
+    return null;
+  }
+  const mbOpen = (t) => openRecent({ ws: t.l.key, ex: t.g.id + '.' + t.p.id });
   function mbCollections() {
     // The sidebar's collections plus My classes — the switch sheet shows the
     // same data the desktop Worksheets section does.
@@ -4041,27 +4112,28 @@ function App() {
     }
     return cols;
   }
+  // the exercise's one line: back to its worksheet, and the reference panel
   function renderMobileDeriveHead() {
+    const to = single ? 'Scratchpad' : custom ? customName : (lib ? lib.title : 'Home');
+    const back = () => { if (single) { leaveCustom(); setMtab('home'); mbPush('scratch', MB_TO_INSTR); } else mbShow(hasContent ? 'sheet' : 'home'); };
     return (
       <div className="mb-dhead">
-        <button type="button" className="mb-ws-btn" onClick={() => mbPush('library', { tab: 'derive', label: 'Derive' })}
-          aria-label={'Worksheet: ' + (custom ? customName : (lib ? lib.title : 'none')) + '. Switch worksheet'}>
-          <span className="mb-ws-main">
-            <span className="mb-ws-kicker">{custom ? (custom.test ? 'Test' : 'Scratch') : (collectionOf(lib) || 'Worksheets')}</span>
-            <span className="mb-ws-title-row">
-              <span className="mb-ws-title">{custom ? customName : (lib ? lib.title : 'No worksheet')}</span>
-              <span className="mb-ws-caret" aria-hidden="true">{ico('chevron-down', 18)}</span>
-            </span>
-          </span>
+        <button type="button" className="mb-back" onClick={back} aria-label={'Back to ' + to}>
+          <span className="mb-back-ico" aria-hidden="true">{ico('chevron-left', 24)}</span>
+          <span className="mb-back-to">{to}</span>
         </button>
-        {/* S110: under Test the way back to the editor takes the cog's place (Settings is in the Menu tab) */}
-        {custom && custom.test
-          ? <button type="button" className="cog-btn" onClick={() => openEditorSurface()} aria-label="Back to the worksheet editor" title="Back to the worksheet editor">{ico('edit-3', 18)}</button>
-          : renderSettingsCog()}
+        {custom && custom.test && <button type="button" className="mb-top-btn" onClick={() => openEditorSurface()}>{ico('edit-3', 19)}<span>Editor</span></button>}
+        {hasContent && (
+          <button type="button" className="mb-top-btn" aria-haspopup="dialog" onClick={() => setSheet('reference')} title="Lexicon, Rules, Notes">
+            {ico('book-open', 19)}<span>Reference</span>
+            {lexTodo > 0 && <span className="todo-dot" key={curKey}>{lexTodo}<span className="sr-only"> to write</span></span>}
+          </button>
+        )}
       </div>
     );
   }
-  function renderMobileExercises() {
+  // One worksheet: what is done, one button to go on, and its exercises.
+  function renderMobileSheet() {
     // S59: foot bar under the scroll -- mirrors the desktop drill-in column's
     // colx-foot rules EXACTLY: curated worksheet -> Code + QR & link rows; an
     // instructor's own hosted worksheet -> one Code & QR row; class worksheets
@@ -4094,31 +4166,81 @@ function App() {
       );
       return null;
     })();
+    const waiting = pendingOpen && !LIB.some((l) => l.key === pendingOpen.key);
+    const top = (
+      <div className="mb-top">
+        <button type="button" className="mb-back" onClick={() => mbShow('home')} aria-label="Back to Home">
+          <span className="mb-back-ico" aria-hidden="true">{ico('chevron-left', 24)}</span><span className="mb-back-to">Home</span>
+        </button>
+      </div>
+    );
+    if (waiting) return <div className="mb-view">{top}<div className="mb-scroll">{libFetchRef.current[pendingOpen.key] === 'error'
+      ? <div className="empty-note" role="alert">The worksheet did not arrive. Check your connection.<div><button type="button" className="btn-ghost" onClick={() => { delete libFetchRef.current[pendingOpen.key]; ensureLibKeys([pendingOpen.key]); setLibTries((n) => n + 1); }}>Try again</button></div></div>
+      : <div className="empty-note" role="status">Opening the worksheet…</div>}</div></div>;
+    if (!hasContent) return <div className="mb-view">{top}<div className="mb-scroll"><h1 className="mb-h sr-only">No worksheet</h1><div className="empty-note">No worksheet is open. Home lists them.</div></div></div>;
+    const title = custom ? customName : lib.title, coll = custom ? (custom.test ? 'Test' : null) : collectionOf(lib);
+    const next = custom ? null : mbNext(lib);
+    let after = null;                  // the worksheet after this one, once all of this is solved
+    if (!custom && !next) {
+      const col = mbCollections().find((c) => c.items.some((l) => l.key === lib.key)), i = col ? col.items.findIndex((l) => l.key === lib.key) : -1;
+      after = i >= 0 ? col.items[i + 1] || null : null;
+    }
+    let n = 0;
     return (
-      <div className="mb-view mb-exview">
-        <div className="mb-tab-head">
-          <button type="button" className="mb-th-back" onClick={() => mbPush('library', { tab: 'exercises', label: 'Exercises' })}>
-            <span aria-hidden="true">‹</span>All worksheets
-          </button>
-          <div className="mb-th-row">
-            <div className="mb-th-title">{custom ? customName : (lib ? lib.title : 'No worksheet')}</div>
-            {probCount > 0 && <span className="mb-th-score">{doneCount}/{probCount}</span>}
+      <div className="mb-view mb-sheet">
+        {top}
+        <div className="mb-scroll" key={fileKey} {...mbKeep('sheet:' + fileKey)}>
+          <div className="mb-sheet-head">
+            {coll && coll !== title && coll !== BUILD.label && coll !== 'COMPOSE' && <div className="mb-over">{coll}</div>}
+            <h1 className="mb-h mb-sheet-title">{title}</h1>
+            <div className="mb-sheet-prog">
+              <MbBar at={doneCount} of={probCount} />
+              <span>{doneCount === 0 ? probCount + (probCount === 1 ? ' exercise' : ' exercises') : doneCount === probCount ? 'All ' + probCount + ' solved' : doneCount + ' of ' + probCount + ' solved'}</span>
+            </div>
+            <div className="mb-sheet-acts">
+              {next && <button type="button" className="btn btn-primary mb-go" onClick={() => mbOpen(next)}>{next.begun ? 'Continue with exercise ' + next.n : 'Start with exercise 1'}</button>}
+              {after && <button type="button" className="btn btn-primary mb-go" onClick={() => openWorksheetKey(after.key)}>Next worksheet: {after.title}</button>}
+              {hasReading && !custom && <button type="button" className="btn-ghost mb-go" onClick={() => mbPush('notes', { tab: 'sheet', label: 'Worksheet' })}>{icoL('book-open')}Read the notes</button>}
+            </div>
           </div>
+          {custom && custom.test && testRows()}
+          {groups.map((g, gi) => (
+            <section className="mb-exs" key={g.id} aria-label={g.title || undefined}>
+              {g.title && !single && <h2 className="mb-exs-title">{g.title}</h2>}
+              <div className="mb-card">
+                {g.problems.map((p, pi) => {
+                  const k = keyOf(g, p), done = !!progress[k], nc = done && noComposeKeys[k], begun = !done && mbBegun(k), here = next && next.key === k;
+                  n += 1;
+                  return (
+                    <button type="button" key={p.id} className={'mb-exrow' + (done ? ' done' : '') + (nc ? ' nc' : '') + (begun ? ' begun' : '') + (here ? ' here' : '')}
+                      onClick={() => { setSel({ gi, pi }); mbShow('derive'); }}>
+                      <span className="mb-exnum" aria-hidden="true">{done ? (nc ? '✕' : '✓') : n}</span>
+                      <span className="sr-only">Exercise {n}: </span>
+                      <span className="mb-exrow-main">
+                        <span className="gloss lx">{navLabel(g, p)}</span>
+                        {begun ? (readingTally(p, k, true) || <span className="mb-exnote">Started</span>) : null}
+                      </span>
+                      {done && <span className="sr-only">{nc ? ', does not compose, done' : ', solved'}</span>}
+                      <span className="mb-caret" aria-hidden="true">{ico('chevron-right', 18)}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+          {!custom && (
+            <section className="mb-exs mb-sheet-more" aria-label="This worksheet">
+              <h2 className="mb-exs-title">This worksheet</h2>
+              <div className="mb-card">
+                {codeRows}
+                <button type="button" className="mb-row" onClick={resetAllProgress}>
+                  <span className="mb-row-glyph" aria-hidden="true">{ico('rotate-ccw', 18)}</span>
+                  <span className="mb-row-label">Reset all derivations</span>
+                </button>
+              </div>
+            </section>
+          )}
         </div>
-        <div className="mb-scroll mb-ex">
-          {hasContent
-            ? renderExercisesScroll(() => setMtab('derive'))
-            : <div className="empty-note">No worksheet is open. All worksheets, above, lists the library.</div>}
-        </div>
-        {hasContent && !custom && (
-          <div className="mb-ex-foot">
-            {codeRows}
-            <button type="button" className="mb-row" onClick={resetAllProgress} title="Clear all progress for this worksheet">
-              <span className="mb-row-glyph" aria-hidden="true">{ico('rotate-ccw', 18)}</span>
-              <span className="mb-row-label">Reset all derivations</span>
-            </button>
-          </div>
-        )}
       </div>
     );
   }
@@ -4135,7 +4257,7 @@ function App() {
           {hasReading && <button type="button" role="tab" id="mb-ref-tab-notes" aria-selected={tab === 'notes'} aria-controls="mb-ref-panel"
             className={'mb-ref-tab' + (tab === 'notes' ? ' on' : '')} onClick={() => setRefTab('notes')}>Notes</button>}
         </div>
-        <div className="mb-ref-body" role="tabpanel" id="mb-ref-panel" aria-labelledby={'mb-ref-tab-' + tab}>
+        <div className="mb-ref-body" role="tabpanel" id="mb-ref-panel" tabIndex={0} aria-labelledby={'mb-ref-tab-' + tab}>
           {tab === 'rules' ? (
             <div className="rp-rules">
               <div className="rp-rules-intro">{asTeacher
@@ -4159,7 +4281,7 @@ function App() {
           <span className="mb-row-glyph" aria-hidden="true">{glyph}</span>
           <span className="mb-row-label">{label}</span>
           {note != null && <span className="mb-row-note">{note}</span>}
-          <span className="mb-row-caret" aria-hidden="true">›</span>
+          <span className="mb-caret" aria-hidden="true">{ico('chevron-right', 18)}</span>
         </a>
       );
     }
@@ -4168,41 +4290,34 @@ function App() {
         <span className="mb-row-glyph" aria-hidden="true">{glyph}</span>
         <span className="mb-row-label">{label}</span>
         {note != null && <span className="mb-row-note">{note}</span>}
-        <span className="mb-row-caret" aria-hidden="true">›</span>
+        <span className="mb-caret" aria-hidden="true">{ico('chevron-right', 18)}</span>
       </button>
     );
   }
-  // S59: one phone worksheet row (dot / title / count) -- the switch sheet's
-  // row markup, shared with the Menu's expanded class/version lists (sub adds
-  // the nested indent).
-  function mbWsRow(l, sub) {
-    const on = !custom && l.key === fileKey;
-    const n = l.set.groups.reduce((a, g) => a + g.problems.length, 0);
+  // a worksheet on Home: how much of it is solved, and its name
+  function mbWsRow(l, over) {
+    const t = mbTally(l);
     return (
-      <button type="button" key={l.key} className={'mb-row mb-ws-row' + (on ? ' on' : '') + (sub ? ' mb-sub' : '')}
-        aria-current={on ? 'true' : undefined} onClick={() => mbOpenWorksheet(l.key)}>
-        <span className="mb-ws-dot" aria-hidden="true" />
-        <span className="mb-row-label">{l.title}</span>
-        <span className="mb-row-note">{n}</span>
+      <button type="button" key={l.key} className="mb-wsrow" onClick={() => openWorksheetKey(l.key)}>
+        <MbRing at={t.at} of={t.of} />
+        <span className="mb-wsrow-main">
+          {over && <span className="mb-over">{over}</span>}
+          <span className="mb-wsrow-title">{l.title}</span>
+          <span className="mb-wsrow-note">{t.at === 0 ? t.of + (t.of === 1 ? ' exercise' : ' exercises') : t.at === t.of ? 'All ' + t.of + ' solved' : t.at + ' of ' + t.of + ' solved'}</span>
+        </span>
+        <span className="mb-caret" aria-hidden="true">{ico('chevron-right', 18)}</span>
       </button>
     );
   }
-  function mbKicker(glyph, label) {
-    return (
-      <div className="mb-kicker">
-        <span className="mb-kicker-glyph" aria-hidden="true">{glyph}</span>{label}
-      </div>
-    );
-  }
-  // S100: the phone Menu is a short list of pages: the account, Resume, then
-  // Worksheets, Progress, For instructors (an instructor's), Help & about and
-  // Settings. Each opens a pushed page with a back control (Settings a sheet).
+  // S100, S135: the Menu holds the account, For instructors (an instructor's),
+  // Help & about and Settings. Worksheets and Resume are on Home, and Progress
+  // is a tab.
   function renderMobileMenu() {
     const id = accountIdent();
-    const t = resumeTarget();
     return (
       <div className="mb-view mb-menu">
         <div className="mb-scroll">
+          <h1 className="mb-h mb-page-h">Menu</h1>
           {isFullBuild && (
             <button type="button" className="mb-acct"
               onClick={() => { if (id.anon) { setSigninMode('login'); mbPush('signin'); } else mbPush('account'); }}>
@@ -4211,22 +4326,10 @@ function App() {
                 <span className="mb-acct-name">{id.main}</span>
                 <span className="mb-acct-sub">{id.sub}</span>
               </span>
-              <span className="mb-row-caret" aria-hidden="true">›</span>
+              <span className="mb-caret" aria-hidden="true">{ico('chevron-right', 18)}</span>
             </button>
           )}
-          {t && (
-            <button type="button" className="mb-resume" onClick={() => { openRecent(t.r); mbLeave('derive'); }}>
-              <span className="mb-resume-main">
-                <span className="mb-resume-kicker">Resume</span>
-                <span className="mb-resume-label lx">{t.p ? navLabel(t.g, t.p) : t.l.title}</span>
-                <span className="mb-resume-sub">{t.l.title}{t.p ? ' · ' + t.n + ' of ' + t.count : ''}</span>
-              </span>
-              <span className="mb-resume-caret" aria-hidden="true">›</span>
-            </button>
-          )}
-          <div className="mb-menu-list">
-            {mbRow('ws', ico('layers', 18), 'Worksheets', custom ? customName : (lib ? lib.title : null), () => mbPush('library'))}
-            {mbRow('progress', ico('check-circle', 18), 'Progress', grandSolved + ' solved', () => mbPush('progress'))}
+          <div className="mb-card mb-inset">
             {showInstr && mbRow('instr', ico('briefcase', 18), 'For instructors', null, () => mbPush('instructors'))}
             {isFullBuild && mbRow('help', ico('help-circle', 18), 'Help & about', null, () => mbPush('help'))}
             {mbRow('settings', ico('settings', 18), 'Settings', null, () => setSheet('settings'))}
@@ -4239,31 +4342,37 @@ function App() {
   function renderMbHelp() {
     return (
       <div className="mb-page">
-        {HELP_PAGES.map((d) => mbRow('doc' + d.path, d.glyph, d.title, null, () => { setMbBackTo(MB_TO_HELP); openDoc(d.path); }))}
-        {canSendFeedback && mbRow('feedback', ico('message-square', 18), 'Send feedback', null, () => openFeedback())}
+        <div className="mb-card mb-inset">
+          {HELP_PAGES.map((d) => mbRow('doc' + d.path, d.glyph, d.title, null, () => { setMbBackTo(MB_TO_HELP); openDoc(d.path); }))}
+          {canSendFeedback && mbRow('feedback', ico('message-square', 18), 'Send feedback', null, () => openFeedback())}
+        </div>
       </div>
     );
   }
   function renderMbInstructors() {
     return (
       <div className="mb-page">
-        {mbKicker(ico('edit-3', 12), 'Author')}
-        {mbRow('editor', ico('edit-3', 18), 'Worksheet editor', null, () => openEditorSurface())}
-        {mbRow('scratch', ico('edit', 18), 'Scratchpad', null, () => mbPush('scratch', MB_TO_INSTR))}
-        {mbRow('notes', ico('align-left', 18), 'Reading editor', null, () => setModal('reading'))}
-        {mbRow('import', ico('upload', 18), 'Import worksheet…', null, () => { setLoadErr(null); if (fileInput.current) fileInput.current.click(); })}
+        <h2 className="mb-shelf-name">Author</h2>
+        <div className="mb-card">
+          {mbRow('editor', ico('edit-3', 18), 'Worksheet editor', null, () => openEditorSurface())}
+          {mbRow('scratch', ico('edit', 18), 'Scratchpad', null, () => mbPush('scratch', MB_TO_INSTR))}
+          {mbRow('notes', ico('align-left', 18), 'Reading editor', null, () => setModal('reading'))}
+          {mbRow('import', ico('upload', 18), 'Import worksheet…', null, () => { setLoadErr(null); if (fileInput.current) fileInput.current.click(); })}
+        </div>
         {isFullBuild && tier === 'instructor' && (
-          <div>
-            {mbKicker(ico('users', 12), 'Classes')}
-            {mbRow('assign', ico('users', 18), 'Assign & share', null, () => mbPush('assign', MB_TO_INSTR))}
-            {mbRow('dash', ico('globe', 18), 'My versions', null, () => mbPush('dash', MB_TO_INSTR))}
-          </div>
+          <React.Fragment>
+            <h2 className="mb-shelf-name">Classes</h2>
+            <div className="mb-card">
+              {mbRow('assign', ico('users', 18), 'Assign & share', null, () => mbPush('assign', MB_TO_INSTR))}
+              {mbRow('dash', ico('globe', 18), 'My versions', null, () => mbPush('dash', MB_TO_INSTR))}
+            </div>
+          </React.Fragment>
         )}
         {isFullBuild && GUIDE_PAGE && (
-          <div>
-            {mbKicker(ico('map', 12), 'Guide')}
-            {mbRow('guide', GUIDE_PAGE.glyph, GUIDE_PAGE.title, null, () => { setMbBackTo(MB_TO_INSTR); openDoc(GUIDE_PAGE.path); })}
-          </div>
+          <React.Fragment>
+            <h2 className="mb-shelf-name">Guide</h2>
+            <div className="mb-card">{mbRow('guide', GUIDE_PAGE.glyph, GUIDE_PAGE.title, null, () => { setMbBackTo(MB_TO_INSTR); openDoc(GUIDE_PAGE.path); })}</div>
+          </React.Fragment>
         )}
       </div>
     );
@@ -4285,7 +4394,7 @@ function App() {
             <span className="mb-id-email">{(auth.record && auth.record.email) || 'Signed in'}</span>
             <span className="mb-id-tier">{tier === 'instructor' ? 'Instructor' : 'Student'}</span>
           </span>
-          <button type="button" className="mb-signout" onClick={() => { setAuth(null); mbLeave('menu'); }}>Sign out</button>
+          <button type="button" className="mb-signout" onClick={() => { setAuth(null); mbShow('menu'); }}>Sign out</button>
         </div>
         <div className="mb-acct-rows">
           {mbRow('password', ico('key', 18), 'Change password', null, () => openAcct('password'))}
@@ -4298,180 +4407,191 @@ function App() {
     if (page === 'doc') return (DOC_PAGES.find((d) => d.path === docPath) || {}).title || 'Help';
     return MB_TITLES[page] || '';
   }
+  // the exercise has the whole screen: no tabs under it
+  const mbTabs = isMobile && !(page === 'practice' && mtab === 'derive');
   function renderMobileMain() {
+    if (page === 'progress') return <div className="mb-view mb-push"><div className="mb-push-body mb-tab-page">{renderPageView()}</div></div>;
     if (page !== 'practice') {
       return (
         <div className="mb-view mb-push">
-          <div className="mb-push-head">
-            <button type="button" className="mb-push-back" onClick={mbBack}>‹ {(mbBackTo && mbBackTo.label) || 'Menu'}</button>
-            <span className="mb-push-title">{mbPageTitle()}</span>
-            <span className="mb-push-pad" aria-hidden="true" />
+          <div className="mb-top">
+            <button type="button" className="mb-back" onClick={mbBack} aria-label={'Back to ' + ((mbBackTo && mbBackTo.label) || 'Menu')}>
+              <span className="mb-back-ico" aria-hidden="true">{ico('chevron-left', 24)}</span><span className="mb-back-to">{(mbBackTo && mbBackTo.label) || 'Menu'}</span>
+            </button>
+            <span className="mb-push-title" role="heading" aria-level="1">{mbPageTitle()}</span>
           </div>
           <div className="mb-push-body">{renderPageView()}</div>
         </div>
       );
     }
-    if (mtab === 'derive') return <React.Fragment>{renderMobileDeriveHead()}{renderCenter()}</React.Fragment>;
-    if (mtab === 'exercises') return renderMobileExercises();
-    if (mtab === 'reference') return renderMobileReference();
-    return renderMobileMenu();
+    if (mtab === 'derive') return <div className="mb-derive">{renderMobileDeriveHead()}{renderCenter()}</div>;
+    if (mtab === 'sheet') return renderMobileSheet();
+    if (mtab === 'menu') return renderMobileMenu();
+    return renderMobileHome();
   }
   function renderMobileFoot() {
-    // S55: the old chip row is gone — its ws-switch chip duplicated the Derive
-    // header's switch button and the Exercises tab, and its context chip
-    // duplicated the active tab. Worksheet-switching now lives in the Derive
-    // header and the Exercises tab; Unlock lives in the Menu tab. The foot is
-    // now just the four-destination tab bar, giving the tree more room.
-    const pushed = page !== 'practice';
+    const at = page === 'progress' ? 'progress' : page !== 'practice' ? ((mbBackTo && mbBackTo.tab) === 'menu' ? 'menu' : 'home') : mtab === 'menu' ? 'menu' : 'home';
     const tabs = [
-      { id: 'derive', glyph: ico('tree', 21), label: 'Derive' },
-      { id: 'exercises', glyph: ico('list', 21), label: 'Exercises' },
-      { id: 'reference', glyph: ico('book-open', 21), label: 'Reference' },
-      { id: 'menu', glyph: ico('more-horizontal', 21), label: 'Menu' },
+      { id: 'home', glyph: ico('home', 21), label: 'Home', go: () => mbShow('home') },
+      { id: 'progress', glyph: ico('check-circle', 21), label: 'Progress', go: () => mbPush('progress', MB_TO_HOME) },
+      { id: 'menu', glyph: ico('more-horizontal', 21), label: 'Menu', go: () => mbShow('menu') },
     ];
     return (
-      <div className="mb-foot mb-foot-slim">
-        <nav className="mb-tabbar" role="tablist" aria-label="Main tabs">
-          {tabs.map((tb) => {
-            const on = pushed ? tb.id === ((mbBackTo && mbBackTo.tab) || 'menu') : mtab === tb.id;
-            return (
-              <button key={tb.id} type="button" role="tab" aria-selected={on}
-                className={'mb-tab' + (on ? ' on' : '')} onClick={() => mbGoTab(tb.id)}>
-                <span className="mb-tab-glyph" aria-hidden="true">{tb.glyph}</span>
-                <span className="mb-tab-label">{tb.label}</span>
-                {tb.id === 'reference' && lexTodo > 0 && <span className="todo-dot" key={curKey}>{lexTodo}<span className="sr-only"> to write</span></span>}
-              </button>
-            );
-          })}
+      <div className="mb-foot">
+        <nav className="mb-tabbar" aria-label="Main">
+          {tabs.map((tb) => (
+            <button key={tb.id} type="button" aria-current={at === tb.id ? 'page' : undefined}
+              className={'mb-tab' + (at === tb.id ? ' on' : '')} onClick={tb.go}>
+              <span className="mb-tab-glyph" aria-hidden="true">{tb.glyph}</span>
+              <span className="mb-tab-label">{tb.label}</span>
+            </button>
+          ))}
         </nav>
       </div>
     );
   }
-  function renderMbLibrary() {
-    // S100: the phone's Worksheets page (the S59 switch sheet as a page): the
-    // desktop library, phone-sized, with Unlock, the unlocked sets, an
-    // instructor's full library and Open a file.
-    // A local search query (mbQuery -- deliberately NOT the desktop navQuery)
-    // filters LIB exactly like the sidebar search; an empty query shows the
-    // desktop hierarchy -- textbook families > chapter collections, loose
-    // collections, classes and own versions -- driven by the SAME openFam/
-    // openColl state and activeCol/activeFam fallbacks as renderSidebarBody,
-    // so phone and desktop remember the same place.
+  const MB_FAMS = { cc: 'Coppock & Champollion', hk: 'Heim & Kratzer', aps: 'Altshuler, Parsons & Schwarzschild' };
+  // Home: the way back into what was being done, the way in for a code, and
+  // every worksheet under its class, book or chapter. One group is open at a
+  // time; with few worksheets they are all in view.
+  function renderMobileHome() {
     const q = mbQuery.trim().toLowerCase();
-    const results = q ? LIB.filter((l) => (l.title || '').toLowerCase().includes(q)).slice(0, 24) : null;
-    const cols = mbCollections();
+    const results = q ? LIB.filter((l) => ((l.title || '') + ' ' + (collectionOf(l) || '')).toLowerCase().includes(q)).slice(0, 30) : null;
+    const cols = mbCollections(), total = cols.reduce((a, c) => a + c.items.length, 0);
+    const all = total <= 8;
     const activeCol = cols.find((c) => c.items.some((l) => !custom && l.key === fileKey));
     const openId = openColl != null ? openColl : (activeCol ? activeCol.id : (cols[0] && cols[0].id));
-    const FAMS = { cc: 'Coppock & Champollion', hk: 'Heim & Kratzer', aps: 'Altshuler, Parsons & Schwarzschild' };
-    const activeFam = activeCol ? activeCol.family : null;
-    const renderColl = (c) => (
-      <div key={c.id}>
-        <button type="button" className="mb-coll-head" aria-expanded={openId === c.id}
-          onClick={() => setOpenColl(openId === c.id ? '' : c.id)}>
-          <span className="mb-coll-caret" aria-hidden="true">{openId === c.id ? '▾' : '▸'}</span>
-          <span className="mb-coll-label">{c.label}</span>
-          <span className="mb-coll-count">{c.items.length}</span>
-        </button>
-        {openId === c.id && c.items.map((l) => mbWsRow(l))}
-        {openId === c.id && c.klass && c.items.length === 0 && <div className="empty-note">This class has no worksheets yet.</div>}
-        {openId === c.id && c.klass && (
-          <button type="button" className="mb-row mb-leave-row" onClick={() => leaveClass(c.klass)}>
-            <span className="mb-row-glyph" aria-hidden="true">{ico('x', 18)}</span>
-            <span className="mb-row-label">Leave this class…</span>
-          </button>
-        )}
-        {openId === c.id && c.own && c.items.length === 0 && <div className="empty-note">This version has no worksheets yet.</div>}
-        {openId === c.id && c.own && (
-          <React.Fragment>
-            <button type="button" className="mb-row" onClick={() => shareVersionById(c.own.id)}>
-              <span className="mb-row-glyph" aria-hidden="true">{ico('hash', 18)}</span>
-              <span className="mb-row-label">Code &amp; QR</span>
-            </button>
-            <button type="button" className="mb-row" onClick={() => openHostedEditor(c.own)}>
-              <span className="mb-row-glyph" aria-hidden="true">✎</span>
-              <span className="mb-row-label">Edit in worksheet editor</span>
-            </button>
-          </React.Fragment>
-        )}
-      </div>
-    );
-    const grouped = []; const seenFam = {};
-    cols.forEach((c) => {
-      if (!c.family) { grouped.push(renderColl(c)); return; }
-      if (seenFam[c.family]) return;
-      seenFam[c.family] = true;
-      const fk = c.family;
-      const famCols = cols.filter((x) => x.family === fk);
-      const famOpen = (openFam != null ? openFam : activeFam) === fk;
-      const total = famCols.reduce((a, x) => a + x.items.length, 0);
-      grouped.push(
-        <div key={'fam:' + fk}>
-          <button type="button" className="mb-coll-head mb-fam-head" aria-expanded={famOpen}
-            onClick={() => setOpenFam(famOpen ? '' : fk)}>
-            <span className="mb-coll-caret" aria-hidden="true">{famOpen ? '▾' : '▸'}</span>
-            <span className="mb-coll-label">{FAMS[fk] || fk}</span>
-            <span className="mb-coll-count">{total}</span>
-          </button>
-          {famOpen && <div className="mb-fam-body">{famCols.map(renderColl)}</div>}
+    const cont = mbContinue();
+    // the first visit, with nothing on the list but the demo
+    const start = !cont && grandSolved === 0 && total === 1 ? LIB[0] : null;
+    const name = (ASSIGNMENT && ASSIGNMENT.title) || 'COMPOSE';
+    const extras = (c) => c.klass
+      ? <button type="button" className="mb-row mb-leave-row" onClick={() => leaveClass(c.klass)}><span className="mb-row-glyph" aria-hidden="true">{ico('x', 18)}</span><span className="mb-row-label">Leave this class…</span></button>
+      : c.own ? (
+        <React.Fragment>
+          {mbRow('q:' + c.id, ico('hash', 18), 'Code & QR', null, () => shareVersionById(c.own.id))}
+          {mbRow('e:' + c.id, ico('edit-3', 18), 'Edit in the worksheet editor', null, () => openHostedEditor(c.own))}
+        </React.Fragment>
+      ) : null;
+    const group = (c) => {
+      // the only group there is, named as the page is
+      if (cols.length === 1 && c.id === '__loose' && c.items.length > 1) return <div className="mb-card" key={c.id}>{c.items.map((l) => mbWsRow(l))}</div>;
+      // a group of one is its worksheet, unless there is something to do with the group
+      if (c.items.length === 1 && !c.klass && !c.own) return <div className="mb-card" key={c.id}>{mbWsRow(c.items[0], c.label === c.items[0].title || c.id === '__loose' ? null : c.label)}</div>;
+      const on = all || openId === c.id;
+      const t = c.items.reduce((a, l) => { const x = mbTally(l); return { at: a.at + x.at, of: a.of + x.of }; }, { at: 0, of: 0 });
+      const says = c.items.length === 0 ? 'No worksheets yet' : c.items.length + ' worksheets' + (t.at ? ' · ' + (t.at === t.of ? 'all solved' : t.at + ' of ' + t.of + ' solved') : '');
+      const label = <span className="mb-group-main"><span className="mb-group-name">{c.label}</span><span className="mb-wsrow-note">{says}</span></span>;
+      return (
+        <div className={'mb-card mb-group' + (on ? ' open' : '')} key={c.id}>
+          <h3 className="mb-group-h">{all
+            ? <span className="mb-group-head">{label}</span>
+            : <button type="button" className="mb-group-head" aria-expanded={on} onClick={() => setOpenColl(on ? '' : c.id)}>{label}<span className="mb-caret" aria-hidden="true">{ico('chevron-down', 20)}</span></button>}</h3>
+          {on && c.items.map((l) => mbWsRow(l))}
+          {on && extras(c)}
         </div>
       );
+    };
+    const shelves = [];
+    cols.forEach((c) => {
+      const f = c.family || (c.klass ? 'class' : '');
+      const last = shelves[shelves.length - 1];
+      if (last && last.f === f) last.cols.push(c); else shelves.push({ f, cols: [c] });
     });
     return (
-      <div className="mb-page mb-ws-list">
-        <div className="mb-search">
-          <span className="mb-search-glyph" aria-hidden="true">{ico('search', 16)}</span>
-          <input value={mbQuery} onChange={(e) => setMbQuery(e.target.value)}
-            aria-label="Search worksheets" placeholder="Search worksheets…" />
-        </div>
-        {isFullBuild && (
-          <button type="button" className="mb-unlock-btn" onClick={() => { setSheet(null); setUnlockOpen(true); }}>{ico('unlock', 17)}<span>Unlock with a code</span></button>
-        )}
-        {results ? (
-          <div>
-            <div className="mb-kicker">{results.length} {results.length === 1 ? 'result' : 'results'}</div>
-            {results.map((l) => mbWsRow(l))}
-            {results.length === 0 && <div className="empty-note">Nothing matches “{mbQuery.trim()}”. Try a chapter number, or a phrase from a worksheet title.</div>}
-          </div>
-        ) : (
-          <div>
-            <div className="mb-kicker">Library</div>
-            {cols.length === 1 && cols[0].id === '__loose' && !(ASSIGNMENT && ASSIGNMENT.title) ? cols[0].items.map((l) => mbWsRow(l)) : grouped}
-          </div>
-        )}
-        {!results && isFullBuild && unlockedEntries.length > 0 && (
-          <div>
-            {mbKicker(ico('unlock', 12), 'Unlocked')}
-            {unlockedEntries.map((e) => (
-              <div className="mb-row-split" key={'unl:' + e.key}>
-                {mbRow('unl:' + e.key, ico('unlock', 18), e.title, null, () => { openCuratedEntry(e); mbLeave('exercises'); })}
-                <button type="button" className="mb-row-side" title="Remove from your list (the code unlocks it again any time)"
-                  aria-label={'Remove ' + e.title + ' from your list'} onClick={() => removeUnlocked(e.key)}>{ico('x', 14)}</button>
-              </div>
-            ))}
-          </div>
-        )}
-        {!results && isFullBuild && tier === 'instructor' && (
-          <div>
-            {mbKicker(ico('book', 12), 'Full library')}
-            {[['cc', 'Coppock & Champollion'], ['hk', 'Heim & Kratzer'], ['aps', 'Altshuler, Parsons & Schwarzschild'], ['papers', 'Classic papers']].map(([fk, label]) => {
-              const fe = composeCuratedByKey(fk);
-              return (
-                <div className="mb-row-split" key={'lib:' + fk}>
-                  <button type="button" className="mb-row" onClick={() => { if (fe) { applyCuratedEntry(fe); mbLeave('exercises'); } }}>
-                    <span className="mb-row-glyph" aria-hidden="true">{ico('book', 18)}</span>
-                    <span className="mb-row-label">{label}</span>
-                  </button>
-                  {fe && <button type="button" className="mb-row-side" title={'Unlock code for the whole ' + label + ' collection — code + QR'}
-                    aria-label={'Unlock code for ' + label} onClick={() => setCodeEntry(fe)}>{ico('hash', 13)}</button>}
+      <div className="mb-view mb-home">
+        <div className="mb-scroll" {...mbKeep('home')}>
+          <header className="mb-home-top">
+            <h1 className="mb-h mb-home-name">{name}</h1>
+            {isFullBuild && tier === 'anon' && <button type="button" className="mb-top-btn" onClick={() => { setSigninMode('login'); mbPush('signin', MB_TO_HOME); }}>{ico('user', 18)}<span>Sign in</span></button>}
+          </header>
+          {!cont && grandSolved === 0 && <p className="mb-home-says">Each exercise is a sentence with its tree. Work out what every node means, from the words up to the sentence.{ASSIGNMENT ? ' Your work is kept in this browser, so come back on this device to go on with it.' : ''}</p>}
+          {unlockSays && <div className="mb-said">{ico('unlock', 17)}<span>{unlockSays}</span></div>}
+          {cont && (
+            <button type="button" className="mb-cont" onClick={() => mbOpen(cont)}>
+              <span className="mb-cont-main">
+                <span className="mb-over">{cont.visited ? 'Continue' : 'Next exercise'}</span>
+                <span className="mb-cont-ex lx">{navLabel(cont.g, cont.p)}</span>
+                <span className="mb-wsrow-note">{cont.l.title} · exercise {cont.n} of {cont.of}</span>
+              </span>
+              <span className="mb-cont-go" aria-hidden="true">{ico('chevron-right', 24)}</span>
+            </button>
+          )}
+          {start && (
+            <button type="button" className="mb-cont" onClick={() => openWorksheetKey(start.key)}>
+              <span className="mb-cont-main">
+                <span className="mb-over">Start here</span>
+                <span className="mb-cont-ex">{start.title}</span>
+                <span className="mb-wsrow-note">{mbTally(start).of} exercises</span>
+              </span>
+              <span className="mb-cont-go" aria-hidden="true">{ico('chevron-right', 24)}</span>
+            </button>
+          )}
+          {isFullBuild && <button type="button" className="btn-ghost mb-unlock-btn" onClick={() => { setSheet(null); setUnlockOpen(true); }}>{ico('unlock', 17)}<span>Unlock with a code</span></button>}
+          {total > 8 && (
+            <div className="mb-search">
+              <span className="mb-search-glyph" aria-hidden="true">{ico('search', 17)}</span>
+              <input type="search" value={mbQuery} onChange={(e) => setMbQuery(e.target.value)} aria-label="Search worksheets" placeholder="Search worksheets" />
+            </div>
+          )}
+          {results ? (
+            <section className="mb-shelf" aria-label="Search results">
+              <h2 className="mb-shelf-name" role="status">{results.length === 0 ? 'Nothing matches “' + mbQuery.trim() + '”' : results.length + (results.length === 1 ? ' worksheet' : ' worksheets')}</h2>
+              {results.length > 0 && <div className="mb-card">{results.map((l) => mbWsRow(l, collectionOf(l) === l.title ? null : collectionOf(l)))}</div>}
+            </section>
+          ) : (
+            <React.Fragment>
+              {!start && shelves.map((s, i) => (
+                <section className="mb-shelf" key={s.f + i} aria-label={MB_FAMS[s.f] || undefined}>
+                  <h2 className="mb-shelf-name">{MB_FAMS[s.f] || (s.f === 'class' ? (s.cols.length > 1 ? 'Your classes' : 'Your class') : i === 0 ? 'Worksheets' : 'More worksheets')}</h2>
+                  {s.cols.map(group)}
+                </section>
+              ))}
+              {LIB.length === 0 && <div className="empty-note">No worksheets yet. Open a file, or unlock some with a code.</div>}
+              {isFullBuild && tier === 'instructor' && (
+                <section className="mb-shelf" aria-label="Full library">
+                  <h2 className="mb-shelf-name">Full library</h2>
+                  <div className="mb-card">
+                    {[['cc', MB_FAMS.cc], ['hk', MB_FAMS.hk], ['aps', MB_FAMS.aps], ['papers', 'Classic papers']].map(([fk, label]) => {
+                      const fe = composeCuratedByKey(fk);
+                      return (
+                        <div className="mb-row-split" key={'lib:' + fk}>
+                          {mbRow('lib:' + fk, ico('book', 18), label, null, () => { if (fe) applyCuratedEntry(fe); })}
+                          {fe && <button type="button" className="mb-row-side" title={'Unlock code for the whole ' + label + ' collection: code and QR'}
+                            aria-label={'Unlock code for ' + label} onClick={() => setCodeEntry(fe)}>{ico('hash', 15)}</button>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
+              <section className="mb-shelf" aria-label="Other ways in">
+                <div className="mb-card">
+                  {mbRow('file', ico('folder', 18), 'Open a file…', null, () => { setLoadErr(null); if (fileInput.current) fileInput.current.click(); })}
+                  {isFullBuild && unlockedEntries.length > 0 && mbRow('codes', ico('unlock', 18), 'Codes you have used', unlockedEntries.length, () => mbPush('codes', MB_TO_HOME))}
+                  {isFullBuild && mbRow('help', ico('help-circle', 18), 'How it works', null, () => { setMbBackTo(MB_TO_HOME); openDoc('/help/'); })}
                 </div>
-              );
-            })}
-          </div>
-        )}
-        <button type="button" className="mb-row" onClick={() => { setLoadErr(null); if (fileInput.current) fileInput.current.click(); }}>
-          <span className="mb-row-glyph" aria-hidden="true">{ico('folder', 18)}</span>
-          <span className="mb-row-label">Open a file…</span>
-        </button>
+              </section>
+            </React.Fragment>
+          )}
+        </div>
+      </div>
+    );
+  }
+  // what was unlocked with a library code, each to take off the list again
+  function renderMbCodes() {
+    return (
+      <div className="mb-page">
+        <p className="mb-page-says">Taking a set off removes its worksheets from Home. Your work on them is kept, and the code unlocks them again.</p>
+        <div className="mb-card mb-inset">
+          {unlockedEntries.map((e) => (
+            <div className="mb-row-split" key={e.key}>
+              <span className="mb-row"><span className="mb-row-glyph" aria-hidden="true">{ico('unlock', 18)}</span><span className="mb-row-label">{e.title}</span><span className="mb-row-note mono">{e.code}</span></span>
+              <button type="button" className="mb-row-side" aria-label={'Take ' + e.title + ' off the list'} onClick={() => removeUnlocked(e.key)}>{ico('x', 17)}</button>
+            </div>
+          ))}
+          {unlockedEntries.length === 0 && <div className="empty-note">None are left on the list.</div>}
+        </div>
       </div>
     );
   }
@@ -4545,7 +4665,11 @@ function App() {
 
       </div>
 
-      {isMobile && renderMobileFoot()}
+      {mbTabs && renderMobileFoot()}
+
+      {isMobile && sheet === 'reference' && hasContent && (
+        <Sheet title="Reference" side="bottom" className="mb-ref-sheet" onClose={() => setSheet(null)}>{renderMobileReference()}</Sheet>
+      )}
 
       {isTablet && renderTabletDrawers()}
 
@@ -4694,7 +4818,7 @@ function App() {
         <AccountDialog key={acctDialog.kind} kind={acctDialog.kind} auth={acctDialog.auth} versions={ownVersions}
           onClose={() => setAcctDialog(null)}
           onChanged={(token) => setAuth({ token, record: acctDialog.auth.record })}
-          onDeleted={() => { setAuth(null); if (isMobile) mbLeave('menu'); else setPage('practice'); }}
+          onDeleted={() => { setAuth(null); if (isMobile) mbShow('menu'); else setPage('practice'); }}
           onVersions={() => { setAcctDialog(null); if (isMobile) mbPush('dash', { page: 'account', label: 'Account', tab: 'menu' }); else setPage('dash'); }}
           onAuthGone={() => { setAcctDialog(null); setAuth(null); setSigninMode('login'); setPage('signin'); }} />
       )}
@@ -4714,10 +4838,6 @@ function App() {
       {codeEntry && <CuratedCodeModal entry={codeEntry} onClose={() => setCodeEntry(null)} />}
 
       {netNotice && <div className="net-notice">{netNotice}</div>}
-
-      {isMobile && !phoneOk && window.COMPOSE_CONFIG && window.COMPOSE_CONFIG.assignment && (
-        <PhoneInterstitial onContinue={() => { setPhoneOk(true); save('lc2-phone-ok', true); }} />
-      )}
 
       {modal === 'reading' && window.ReadingEditorStandalone && (() => {
         const ReadingStandalone = window.ReadingEditorStandalone;

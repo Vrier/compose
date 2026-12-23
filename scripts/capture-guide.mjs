@@ -10,7 +10,7 @@
        student   rules-panel, student-view, rule-dock, hint, notes-panel
                  (ch7 via its curated unlock code — S44)
        pages     root-starter, files-page, signin
-       mobile    mobile-view (390×760, forced mobile layout)
+       mobile    mobile-home, mobile-sheet, mobile-view (390×760, forced mobile layout)
        tablet    tablet-view (820×1180, real tablet band — nav drawer)
        editor    editor-page, editor-lexicon, editor-derivation,
                  editor-drawing, editor-notes                              (root, Ctrl+E)
@@ -121,12 +121,26 @@ if (SCENE === 'student') {
   await page.goto(B + '/?code=' + CH7, { waitUntil: 'networkidle2' });
   await page.waitForFunction(() => (localStorage.getItem('build-hosted-root:lc2-file') || '').includes('ch7'), { timeout: 20000 });
   await sleep(1200);
-  // no phone interstitial on the root app (it only guards assignment
-  // configs, i.e. /v pages); S46: first visits stay on Derive — the tap
-  // below is just a no-op safety for stale profiles
-  await clickText('.mb-tab', 'Derive');
+  // S135: a chapter's code opens Home; three exercises of its first worksheet
+  // are marked solved, so that the pictures show what progress looks like
+  await page.evaluate(() => {
+    const at = 'build-hosted-root:lc2-progress', o = JSON.parse(localStorage.getItem(at) || '{}');
+    for (const k of ['ch7.1-adj/g1/i-d1', 'ch7.1-adj/g1/i-d2', 'ch7.1-adj/g1/i-d3']) o[k] = true;
+    localStorage.setItem(at, JSON.stringify(o));
+  });
+  await page.goto(B + '/', { waitUntil: 'networkidle2' });
+  await page.waitForFunction(() => document.querySelectorAll('.mb-wsrow').length > 3, { timeout: 20000 });
+  await clickText('.mb-wsrow', '§7.2');
   await sleep(700);
+  await shot('mobile-sheet');
+  await clickText('.mb-go', 'Continue');
+  await sleep(900);
   await shot('mobile-view');
+  await page.click('.mb-back');
+  await sleep(500);
+  await page.click('.mb-back');
+  await sleep(700);
+  await shot('mobile-home');
 } else if (SCENE === 'tablet') {
   // S57: shoot the S55 tablet band at a real 820x1180 viewport (no override
   // exists for it). Open ch7 via its code; the app-bar hamburger opens the

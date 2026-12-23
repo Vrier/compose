@@ -77,16 +77,11 @@ with sync_playwright() as p:
     pg.goto(root + "/?code=RRJ87W", wait_until="networkidle", timeout=60000)
     pg.wait_for_timeout(900)
     if W < 760:
-        t = pg.get_by_role("button", name="Exercises")
-        if t.count():
-            t.first.click(); pg.wait_for_timeout(400)
+        # S135: a phone opens the worksheet's own page, which lists its exercises
+        check(pg, "worksheet page")
     g = pg.get_by_text("Gandalf loves every hobbit.", exact=True)
     if g.count():
         g.first.click(); pg.wait_for_timeout(700)
-    if W < 760:
-        d = pg.get_by_role("button", name="Derive")
-        if d.count():
-            d.first.click(); pg.wait_for_timeout(500)
     opened = pg.locator(".prob-title").first.inner_text() if pg.locator(".prob-title").count() else "?"
     print(f"  (worksheet open: {opened.strip()[:48]})")
 

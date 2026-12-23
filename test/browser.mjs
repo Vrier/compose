@@ -87,6 +87,8 @@ async function step(p, s) {
   if (await count(p, '.dock input')) { await p.locator('.dock input').first().fill(s.answer); await p.keyboard.press('Enter'); }
   await seen(p, '.tree-wrap .node-meaning[data-fn="' + s.id + '"]');
 }
+// S135: on a phone a visit opens Home, and an exercise is two taps in
+async function intoFirst(p) { await seen(p, '.mb-home, .mb-sheet'); if (await count(p, '.mb-home')) await p.locator('.mb-cont').tap(); await seen(p, '.mb-sheet'); await p.locator('.mb-go').first().tap(); await seen(p, '.fpg-node'); }
 const solved = (p) => p.evaluate(() => Object.values(JSON.parse(localStorage.getItem('build-hosted-root:lc2-progress') || '{}')).filter(Boolean).length);
 const isSolved = async (p) => { await until(p, () => Object.values(JSON.parse(localStorage.getItem('build-hosted-root:lc2-progress') || '{}')).filter(Boolean).length === 1).catch(() => { throw new Error('the exercise is not solved'); }); checks++; };
 
@@ -191,13 +193,15 @@ const JOURNEYS = [
 
   ['an exercise on a phone', 'phone', async ({ p, base }) => {
     await p.goto(base + '/');
-    await seen(p, '.fpg-node');
+    await seen(p, '.mb-home');
+    must(!(await count(p, '.stage')), 'a visit opens Home and no tree');
+    await intoFirst(p);
     await fits(p, 'the phone layout');
     for (let i = 0; i < 6 && !(await count(p, '.pc-tok')); i++) { await seen(p, '.rule-card'); await click(p, card(await p.locator('.fpg-node').first().innerText().then((x) => /^S\b/.test(x)) ? 'Function Application' : 'Non-branching')); await p.waitForTimeout(400); }
     await seen(p, '.pc-tok');
-    // S131: every button of the answer step stands above the tabs, and part of the node is in view
-    const room = await p.evaluate(() => { const r = (q) => { const e = document.querySelector(q); return e && e.getBoundingClientRect(); }; const b = r('.dock-back'), t = r('.mb-tabbar'), n = r('.ft-focus .node-box'), d = r('.dock'); return { back: t.top - b.bottom, node: d.top - n.top, bar: document.querySelectorAll('.deriv-bar > *').length }; });
-    must(room.back >= 0, 'Back stands above the tabs (' + Math.round(room.back) + 'px)');
+    // S131: every button of the answer step is on the screen, and part of the node is in view
+    const room = await p.evaluate(() => { const r = (q) => { const e = document.querySelector(q); return e && e.getBoundingClientRect(); }; const b = r('.dock-back'), n = r('.ft-focus .node-box'), d = r('.dock'); return { back: window.innerHeight - b.bottom, node: d.top - n.top, bar: document.querySelectorAll('.deriv-bar > *').length }; });
+    must(room.back >= 0, 'Back is on the screen (' + Math.round(room.back) + 'px)');
     must(room.node >= 24, 'the node being worked on is in view (' + Math.round(room.node) + 'px)');
     // the pieces: the function's body, then its argument, put in one by one
     const input = p.locator('.dock input').first();
@@ -210,17 +214,94 @@ const JOURNEYS = [
     await click(p, 'button:has-text("Check answer")');
     await isSolved(p);
     // S123: the place and the number solved are told apart
-    await p.locator('[aria-label="Next exercise"]').tap();
+    await p.locator('.ex-on button:has-text("Next exercise")').tap();
     await seen(p, '.ex-place-at:has-text("Exercise 2 of 4")');
     must(await p.locator('.ex-place-bar').first().getAttribute('aria-valuetext') === '1 of 4 solved', 'the bar counts what is solved');
-    for (const tab of ['Exercises', 'Reference', 'Menu', 'Derive']) { await p.locator('.mb-tab:has-text("' + tab + '")').tap(); await seen(p, '.mb-tab.on:has-text("' + tab + '")'); await fits(p, 'the ' + tab + ' tab'); }
+    await p.locator('.mb-back').tap();
+    await seen(p, '.mb-exrow.done:has-text("Frodo runs")');
+    must((await p.locator('.mb-sheet-prog').innerText()).includes('1 of 4 solved'), 'the worksheet says how much is solved');
+    must((await p.locator('.mb-go').first().innerText()).includes('exercise 2'), 'and goes on with the next');
+    for (const tab of ['Home', 'Progress', 'Menu']) { await p.locator('.mb-tab:has-text("' + tab + '")').tap(); await seen(p, '.mb-tab.on:has-text("' + tab + '")'); await fits(p, 'the ' + tab + ' tab'); }
+  }],
+
+  // S135: Home, a worksheet, an exercise; the arrow on the screen and the
+  // phone's own Back lead the same way
+  ['finding the way on a phone', 'phone', async ({ p, base }) => {
+    const chapter = JSON.parse(fs.readFileSync(path.join(ROOT, 'compose', 'curated-codes.json'), 'utf8')), codes = [];
+    (function walk(o) { if (o && typeof o === 'object') { if (o.key === 'cc/ch7' && o.code) codes.push(o.code); Object.values(o).forEach(walk); } })(chapter);
+    const place = (sel, what) => seen(p, sel).then(() => { checks++; }, () => { throw new Error(what); });
+    await p.goto(base + '/?code=' + codes[0]);
+    await place('.mb-home .mb-said:has-text("Unlocked")', 'a chapter opens on Home, which says what was unlocked');
+    await until(p, () => document.querySelectorAll('.mb-group .mb-wsrow').length === 6);
+    await fits(p, 'Home');
+    const sheetTitle = sheet('ch7.4-objraise').title;
+    await p.locator('.mb-wsrow').filter({ hasText: sheetTitle }).tap();
+    await place('.mb-sheet-title:text-is("' + sheetTitle + '")', 'a worksheet opens on its own page');
+    must(await count(p, '.mb-exrow') === 6, 'with its exercises');
+    await p.locator('.mb-exrow').nth(1).tap();
+    await place('.ex-place-at:has-text("Exercise 2 of 6")', 'an exercise opens from the list');
+    must(!(await count(p, '.mb-tabbar')), 'and has the whole screen');
+    must((await p.locator('.mb-dhead .mb-back').getAttribute('aria-label')) === 'Back to ' + sheetTitle, 'the way back is named');
+    await p.locator('.mb-top-btn:has-text("Reference")').tap();
+    await place('.mb-ref-sheet .lex-item', 'the lexicon comes up over the exercise');
+    await p.goBack();
+    await until(p, () => !document.querySelector('.mb-ref-sheet'));
+    await place('.fpg-node', 'Back closes it and the exercise is still there');
+    await p.goBack();
+    await place('.mb-sheet', 'Back leads to the worksheet');
+    await p.goBack();
+    await place('.mb-home', 'and to Home');
+    await until(p, () => document.querySelector('.mb-cont'));
+    must((await p.locator('.mb-cont').innerText()).includes('exercise 2 of 6'), 'Home offers the exercise in hand');
+    await p.locator('.mb-cont').tap();
+    await place('.ex-place-at:has-text("Exercise 2 of 6")', 'and opens it');
+    await p.reload();
+    await place('.ex-place-at:has-text("Exercise 2 of 6")', 'a reload stays where it was');
+    await p.locator('.mb-back').tap();
+    await place('.mb-sheet-title:text-is("' + sheetTitle + '")', 'the arrow leads up to the worksheet');
+    await p.locator('.mb-back').tap();
+    await place('.mb-home', 'and to Home');
+    // the Menu's pages, two deep, and what comes up over a page
+    await p.locator('.mb-tab:has-text("Menu")').tap();
+    await p.locator('.mb-row:has-text("Help & about")').tap();
+    await place('.mb-push-title:has-text("Help & about")', 'the Menu leads to Help & about');
+    await p.locator('.mb-row').first().tap();
+    await place('.doc-embed h1, .doc-embed h2', 'and that to a page of help');
+    await p.goBack();
+    await place('.mb-push-title:has-text("Help & about")', 'Back leads to Help & about');
+    await p.locator('.mb-back').tap();
+    await place('.mb-page-h:has-text("Menu")', 'the arrow to the Menu');
+    await p.locator('.mb-row:has-text("Settings")').tap();
+    await seen(p, '.mb-settings-sheet');
+    await p.goBack();
+    await until(p, () => !document.querySelector('.mb-settings-sheet') && document.querySelector('.mb-menu'));
+    await p.locator('.mb-tab:has-text("Home")').tap();
+    await seen(p, '.mb-home');
+    // what is being written outlasts a look at the lexicon
+    await p.locator('.mb-wsrow:has-text("Getting Started")').tap();
+    await p.locator('.mb-go').first().tap();
+    for (let i = 0; i < 6 && !(await count(p, '.pc-tok')); i++) { await seen(p, '.rule-card'); await click(p, card(await p.locator('.fpg-node').first().innerText().then((x) => /^S\b/.test(x)) ? 'Function Application' : 'Non-branching')); await p.waitForTimeout(400); }
+    await p.locator('.dock input').first().fill('run(');
+    await p.locator('.mb-top-btn:has-text("Reference")').tap();
+    await seen(p, '.mb-ref-sheet');
+    await p.locator('.sheet-close').tap();
+    must(await p.locator('.dock input').first().inputValue() === 'run(', 'a look at the lexicon keeps what is being written');
+    // links: a worksheet's code opens the worksheet, a link to an exercise the exercise
+    await p.goto(base + '/?code=' + CODES['ch7.5-objts']);
+    await place('.mb-sheet-title:text-is("' + sheet('ch7.5-objts').title + '")', 'the code of a worksheet opens it');
+    const g = sheet('ch7.5-objts').groups[0];
+    await p.evaluate((h) => { location.hash = h; }, '#' + g.id + '.' + g.problems[1].id);
+    await place('.ex-place-at:has-text("Exercise 2 of")', 'a link to an exercise opens it');
   }],
 
   ['a phone held sideways', 'sideways', async ({ p, base }) => {
     await p.goto(base + '/');
-    await seen(p, '.fpg-node');
+    await seen(p, '.mb-home');
+    await fits(p, 'Home on the sideways phone');
+    await intoFirst(p);
     await fits(p, 'the sideways phone');
-    const boxes = () => p.evaluate(() => ['.focus-shell', '.dock', '.mb-tabbar'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); }));
+    must(await p.evaluate(() => { const a = document.querySelector('.mb-dhead').getBoundingClientRect(), b = document.querySelector('.focus-shell').getBoundingClientRect(); return a.right <= b.left + 1 && a.height > 300; }), 'the way back stands beside the tree');
+    const boxes = () => p.evaluate(() => ['.focus-shell', '.dock', '.mb-dhead'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); }));
     const beside = ([tree, dock]) => dock[0] >= tree[2] - 1 && tree[3] - tree[1] > 200 && dock[3] - dock[1] > 300;
     must(beside(await boxes()), 'the dock stands beside the tree: ' + JSON.stringify(await boxes()));
     for (const next of ['VP', 'S']) { await click(p, card('Non-branching')); await until(p, (l) => document.querySelector('.fpg-node').innerText.trim() === l, next); }
@@ -235,7 +316,7 @@ const JOURNEYS = [
 
   ['a large tree on a phone', 'phone', async ({ p, base }) => {
     await openSheet(p, base, 'ch13.5-dere');
-    await seen(p, '.fpg-node');
+    await intoFirst(p);
     await fits(p, 'a large tree on a phone');
   }],
 
@@ -269,11 +350,11 @@ const JOURNEYS = [
     const address = email('teacher');
     const reg = await p.evaluate(async (m) => { const r = await fetch('/api/compose/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: m, password: 'longpassword1', inviteCode: 'COMPOSE-INVITE-2026' }) }); return r.status; }, address);
     must(reg === 200, 'an instructor registers');
-    const made = await p.evaluate(async ({ m, content }) => {
+    const [made, slug] = await p.evaluate(async ({ m, content }) => {
       const j = (u, b, t) => fetch(u, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, t ? { Authorization: t } : {}), body: JSON.stringify(b) }).then((r) => r.json());
       const a = await j('/api/collections/users/auth-with-password', { identity: m, password: 'longpassword1' });
-      const v = await j('/api/collections/versions/records', { title: 'Browser class', bundle: { compose_bundle: 1, title: 'Browser class', chapters: [], worksheets: [{ key: 'browser1', title: content.title, content }] } }, a.token);
-      return v.unlockCode;
+      const v = await j('/api/collections/versions/records', { title: 'Browser class', bundle: { compose_bundle: 1, title: 'Browser class', chapters: [], worksheets: [{ key: 'browser1', title: content.title, content }, { key: 'ch7.1-adj', title: 'Adjectives', content: Object.assign({}, content, { title: 'Adjectives' }) }] } }, a.token);
+      return [v.unlockCode, v.slug];
     }, { m: address, content: JSON.parse(fs.readFileSync(path.join(EX, 'ch6.1-fa.compose.json'), 'utf8')) });
     must(/^[A-Z2-9]{6}$/.test(made || ''), 'the class has a code');
     const context = await browser.newContext({ viewport: SIZES.desk }), s = watch(await context.newPage());
@@ -287,6 +368,23 @@ const JOURNEYS = [
       await seen(s, '.tree-wrap [data-nodeid]');
       must(!(await s.locator('body').innerText()).includes('Not signed in'), 'the student is still signed in after a reload');
     } catch (e) { if (process.env.COMPOSE_SHOTS) await s.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'student.png') }); throw e; } finally { await context.close(); }
+    // S135: the same on a phone, and the class's own page
+    const pocket = await browser.newContext({ viewport: SIZES.phone, hasTouch: true }), q = watch(await pocket.newPage());
+    q.setDefaultTimeout(15000);
+    try {
+      await q.goto(base + '/?code=' + made);
+      await register(q, email('commuter'));
+      await seen(q, '.mb-home .mb-said:has-text("Browser class")');
+      await q.locator('.mb-wsrow').filter({ hasText: sheet('ch6.1-fa').title }).tap();
+      await seen(q, '.mb-sheet .mb-over:has-text("Browser class")');
+      await q.goto(base + '/v/' + slug);
+      await seen(q, '.mb-home, .mb-sheet');
+      must(!(await count(q, '.stage')), 'the page of a class opens on its worksheets');
+      must((await q.locator('.mb-wsrow-title').allInnerTexts()).join(', ') === sheet('ch6.1-fa').title + ', Adjectives', 'each of them once, in the order of the class');
+      await q.locator('.mb-wsrow, .mb-cont').first().tap();
+      await q.locator('.mb-go').first().tap();
+      await seen(q, '.fpg-node');
+    } catch (e) { if (process.env.COMPOSE_SHOTS) await q.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'student-phone.png') }); throw e; } finally { await pocket.close(); }
   }],
 
   ['light or dark as the device has it', 'desk', async ({ p, base }) => {
@@ -316,7 +414,7 @@ const JOURNEYS = [
     await p.goto(base + '/slowly');
     await seen(p, '.boot-says:has-text("Opening COMPOSE")');
     await p.goto(base + '/');
-    await seen(p, '.fpg-node');
+    await seen(p, '.mb-home');
     must(await count(p, '.boot') === 0, 'and gone once the app is there');
   }],
 

@@ -459,6 +459,13 @@ function ExerciseTurn({ nav, long, children }) {
   );
 }
 
+/* S135: on a phone a finished exercise leads on, from the dock: to the next one,
+   and from the last one back to the worksheet. */
+function ExerciseOn({ nav }) {
+  if (nav.at < nav.of) return <div className="ex-on"><button type="button" className="btn btn-primary" onClick={() => nav.go(1)}>Next exercise</button></div>;
+  return nav.list ? <div className="ex-on"><button type="button" className="btn btn-primary" onClick={nav.list}>{nav.solved >= nav.of ? 'All ' + nav.of + ' solved: back to the worksheet' : 'Back to the worksheet'}</button></div> : null;
+}
+
 function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles, viewSwitches, onExportPng, exporting, wheelZoom, entries, links, exNav }) {
   // ---- targets (declared first so the working tree can key off them) ----
   // W14 (review 2.5): targetsMode 'any' means any one target completes the
@@ -2423,7 +2430,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             <button type="button" className="btn btn-primary reading-next" onClick={() => { startAgain(); setHintStage(0); setLive('The derivation starts again.'); }}>Start again</button>
           </div>
         )}
-        {allDone && !answerGiven && !hasReadings && !hasSingleTarget && <Feedback kind="good">Derivation complete — the root meaning is computed. Pick the next exercise on the left.</Feedback>}
+        {allDone && !answerGiven && !hasReadings && !hasSingleTarget && <Feedback kind="good">Derivation complete — the root meaning is computed.{phone ? '' : ' Pick the next exercise on the left.'}</Feedback>}
         {allDone && hasSingleTarget && singleFb && singleFb.ok && !singleFb.targetError && <Feedback kind="good">Correct derivation — the meaning matches the target.</Feedback>}
         {allDone && hasSingleTarget && singleFb && singleFb.ok && singleFb.targetError && <Feedback kind="warn">Derivation complete, but the target could not be checked — tell your instructor.</Feedback>}
         {allDone && hasSingleTarget && singleFb && !singleFb.ok && <Feedback kind="bad">{singleFb.msg}</Feedback>}
@@ -2439,6 +2446,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             <button type="button" className="btn btn-primary reading-next" onClick={() => showReading(null)}>Back to the derivation</button>
           </div>
         )}
+        {exNav && exNav.done && (allDone || stuckNode) && !answerGiven && !shown && !selected && !qrPick && <ExerciseOn nav={exNav} />}
         {allNodesDone && !rootDone && rootMeaning && (isIdiom
           ? <Feedback kind="info">All nodes are translated, but the sentence is not a formula. A node lower down took a rule that leaves a quantifier with no scope; reset and choose again.</Feedback>
           : <Feedback kind="info">All nodes resolved, but the root is type <TypeBadge type={rootMeaning.type} />, and the answer is type <TypeBadge type={goalType} />. {rootNext}</Feedback>)}

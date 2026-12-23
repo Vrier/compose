@@ -1305,7 +1305,7 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
   border-top: var(--bw) solid var(--line); background: var(--panel);
   padding-bottom: env(safe-area-inset-bottom, 0); z-index: 30;
 }
-.mb-tabbar { display: grid; grid-template-columns: repeat(4, 1fr); }
+.mb-tabbar { display: grid; grid-template-columns: repeat(3, 1fr); }
 .mb-tab {
   display: flex; flex-direction: column; align-items: center; gap: 3px;
   min-height: 54px; padding: 8px 0 6px; border: 0; background: none;
@@ -1322,30 +1322,10 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
   padding-top: calc(5px + env(safe-area-inset-top, 0px));
   background: var(--panel); border-bottom: var(--bw) solid var(--line-soft); flex: none;
 }
-.mb-ws-btn {
-  flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px;
-  min-height: 48px; padding: 4px 8px; border: 0; border-radius: 10px;
-  background: transparent; text-align: left; font: inherit; color: var(--ink);
-  cursor: pointer; -webkit-tap-highlight-color: transparent;
-}
-.mb-ws-btn:active { background: var(--accent-soft); }
-.mb-ws-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.mb-ws-kicker {
-  font-size: 13px; color: var(--faint-text);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.mb-ws-title { font-size: 15.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---- N6: tab views (Exercises / Reference / Menu / pushed) -------------- */
 .mb-view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .mb-scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 14px; }
-.mb-tab-head { flex: none; padding: 9px 16px 11px; background: var(--panel); border-bottom: var(--bw) solid var(--line-soft); }
-
-.mb-th-row { display: flex; align-items: baseline; gap: 10px; margin-top: 1px; }
-.mb-th-title { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; line-height: 1.3; }
-.mb-th-score { flex: none; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--accent-ink); }
-.mb-ex .nav-item { min-height: 56px; box-sizing: border-box; align-items: center; }
-.mb-ex .col-scroll { overflow: visible; max-height: none; height: auto; }
 
 .mb-ref-tabs { flex: none; display: flex; gap: 2px; padding: 7px 10px 0; background: var(--panel); border-bottom: var(--bw) solid var(--line-soft); }
 .mb-ref-tab {
@@ -1358,8 +1338,6 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .mb-ref-body .col-scroll { overflow: visible; max-height: none; height: auto; }
 
 /* menu rows: ≥56px touch targets */
-.mb-kicker { padding: 14px 16px 4px; font-size: 10.5px; letter-spacing: .11em; text-transform: uppercase; color: var(--faint-text); }
-.mb-kicker-glyph { display: inline-block; width: 1.05em; margin-right: 6px; text-align: center; opacity: .85; letter-spacing: 0; text-transform: none; }
 .mb-row {
   display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px;
   padding: 6px 16px; border: 0; background: none; font: inherit; font-size: 14px;
@@ -1370,7 +1348,6 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .mb-row-glyph { flex: none; width: 20px; text-align: center; font-size: 14px; opacity: .8; }
 .mb-row-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mb-row-note { flex: none; font-size: 11.5px; color: var(--faint-text); max-width: 38%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mb-row-caret { flex: none; font-size: 12px; color: var(--faint); }
 .mb-account { padding: 12px 16px 2px; }
 .mb-account-note { font-size: 12.5px; color: var(--muted); line-height: 1.55; padding-bottom: 10px; }
 .mb-signin-btn { width: 100%; min-height: 46px; }
@@ -1391,27 +1368,16 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .mb-stamp { padding: 18px 16px 8px; font-size: 11.5px; color: var(--faint-text); text-align: center; }
 
 /* switch-worksheet sheet rows */
-.mb-ws-list { padding-bottom: 20px; }
-.mb-ws-row .mb-ws-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
-.mb-ws-row.on { color: var(--ink); font-weight: 600; background: var(--accent-soft); }
-.mb-ws-row.on .mb-ws-dot { background: var(--accent); }
+
 .mb-leave-row { color: var(--muted); font-size: 13px; min-height: 48px; }
 
 /* pushed views: title + back row over the reused page components */
-.mb-push-head {
-  flex: none; display: flex; align-items: center; gap: 6px; padding: 5px 8px 8px;
-  padding-top: calc(5px + env(safe-area-inset-top, 0px));
-  background: var(--panel); border-bottom: var(--bw) solid var(--line-soft);
-}
-.mb-push-back {
-  flex: none; display: flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 8px;
-  border: 0; background: transparent; color: var(--accent-ink); font: inherit; font-size: 13.5px; cursor: pointer;
-}
+
 .mb-push-title {
   flex: 1; min-width: 0; text-align: center; font-size: 14px; font-weight: 600;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.mb-push-pad { flex: none; width: 56px; }
+
 .mb-push-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; }
 .mb-push-body .page-view { flex: 1; overflow: visible; }
 
@@ -1441,9 +1407,7 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .app.is-mobile .ul-submit { min-height: 46px; }
 
 /* focus parity (S13.5) for the N6 chrome */
-.mb-tab:focus-visible, .mb-row:focus-visible,
-.mb-ws-btn:focus-visible, .ex-turn-btn:focus-visible, .mb-ref-tab:focus-visible,
-.mb-push-back:focus-visible, .mb-signout:focus-visible, .mb-signin-btn:focus-visible,
+.mb-tab:focus-visible, .mb-row:focus-visible, .ex-turn-btn:focus-visible, .mb-ref-tab:focus-visible, .mb-signout:focus-visible, .mb-signin-btn:focus-visible,
 .sheet-close:focus-visible {
   outline: 2px solid var(--accent); outline-offset: -2px;
 }
@@ -1594,13 +1558,6 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 /* W11 (S9): progress summary */
 
 /* W11 (S9): phone interstitial */
-.phone-gate { position: fixed; inset: 0; z-index: 400; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 24px; }
-.phone-gate-card { max-width: 360px; text-align: center; }
-.phone-gate-glyph { font-family: Georgia, serif; font-size: 54px; color: #b5532f; margin-bottom: 6px; }
-.phone-gate-card h2 { margin: 0 0 12px; font-size: 22px; }
-.phone-gate-card p { font-size: 14.5px; line-height: 1.55; color: var(--ink-soft); }
-.phone-gate-btn { display: block; width: 100%; box-sizing: border-box; margin: 10px 0 0; padding: 12px; text-decoration: none; }
-.phone-gate-continue { margin-top: 22px; font-size: 13px; color: var(--ink-soft); background: none; border: none; cursor: pointer; }
 
 /* S10 (W15): hints + latex */
 .hint-list { margin: 8px 0 4px; display: flex; flex-direction: column; gap: 6px; }
@@ -2476,22 +2433,9 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .mb-search input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font: inherit; font-size: 16px; color: var(--ink); }
 .mb-search input::placeholder { color: var(--faint-text); }
 /* collection / family heads: the sb-coll-* look scaled for touch */
-.mb-coll-head {
-  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px;
-  padding: 6px 16px; border: 0; background: none; font: inherit; font-size: 14px;
-  font-weight: 600; color: var(--ink-soft); text-align: left; cursor: pointer;
-  box-sizing: border-box; -webkit-tap-highlight-color: transparent;
-}
-.mb-coll-head:active { background: var(--accent-soft); }
-.mb-coll-caret { flex: none; width: 12px; font-size: 10px; color: var(--faint); text-align: center; }
-.mb-coll-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mb-coll-count { flex: none; font-size: 11.5px; color: var(--faint-text); font-weight: 500; }
-.mb-fam-head { color: var(--ink); }
-.mb-fam-body { margin: 0 0 4px 16px; border-left: var(--bw) solid var(--line); }
-.mb-fam-body .mb-coll-head { font-weight: 600; }
+
 /* Exercises-tab foot bar (the phone's colx-foot) */
-.mb-ex-foot { flex: none; border-top: var(--bw) solid var(--line); background: var(--panel-2); padding: 2px 0 4px; }
-.mb-ex-foot .mb-row { min-height: 48px; }
+
 /* split rows: a main row + an inline side button (⌗ share / ✕ remove) */
 .mb-row-split { display: flex; align-items: center; }
 .mb-row-split > .mb-row { flex: 1 1 auto; min-width: 0; }
@@ -2502,11 +2446,11 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 }
 .mb-row-side:active { background: var(--accent-soft); color: var(--accent-ink); }
 /* nested rows inside an expanded Menu class/version */
-.mb-sub { padding-left: 30px; }
+
 /* two-line recents (desktop sb-recent-* at phone metrics) */
 
 .mb-row:disabled { color: var(--faint); cursor: default; }
-.mb-coll-head:focus-visible, .mb-row-side:focus-visible, .mb-search input:focus-visible {
+.mb-row-side:focus-visible {
   outline: 2px solid var(--accent); outline-offset: -2px;
 }
 
@@ -2915,20 +2859,20 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
    instructors and the account open a pop-up beside the sidebar.
    ========================================================================= */
 .sb-resume-wrap { padding: 12px 12px 0; }
-.sb-resume, .mb-resume {
+.sb-resume {
   display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box;
   padding: 9px 12px; border: var(--bw) solid var(--accent); border-radius: 10px;
   background: var(--accent-soft); color: var(--ink); font: inherit; text-align: left; cursor: pointer;
 }
 .sb-resume:hover { filter: brightness(1.02); }
-.sb-resume-main, .mb-resume-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.sb-resume-kicker, .mb-resume-kicker {
+.sb-resume-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sb-resume-kicker {
   font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 9.5px;
   letter-spacing: .14em; text-transform: uppercase; color: var(--accent-ink);
 }
-.sb-resume-label, .mb-resume-label { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sb-resume-sub, .mb-resume-sub { font-size: 11.5px; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sb-resume-caret, .mb-resume-caret { flex: none; font-size: 18px; color: var(--accent-ink); }
+.sb-resume-label { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-resume-sub { font-size: 11.5px; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-resume-caret { flex: none; font-size: 18px; color: var(--accent-ink); }
 .sb-body > .sb-search-wrap { border-bottom: 0; padding-bottom: 6px; }
 .sb-scroll > div > .sb-kicker:first-child { padding-top: 6px; }
 
@@ -3007,13 +2951,7 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
 .mb-acct-av { width: 36px; height: 36px; font-size: 14px; }
 .mb-acct-name { font-size: 15px; }
 .mb-acct-sub { font-size: 12px; white-space: normal; }
-.mb-resume { width: calc(100% - 32px); margin: 0 16px; min-height: 64px; padding: 11px 14px; border-radius: 12px; -webkit-tap-highlight-color: transparent; }
-.mb-resume-label { font-size: 16px; }
-.mb-resume-sub { font-size: 12.5px; }
-.mb-resume-caret { font-size: 22px; }
-.mb-menu-list { margin-top: 16px; border-top: var(--bw) solid var(--line-soft); }
-.mb-menu-list > .mb-row { border-bottom: var(--bw) solid var(--line-soft); background: var(--panel); color: var(--ink); font-size: 15px; }
-.mb-menu-list .mb-row-glyph { display: flex; justify-content: center; }
+
 .mb-page { padding-bottom: 20px; }
 .mb-page > .mb-row { border-bottom: var(--bw) solid var(--line-soft); }
 .mb-unlock-btn {
@@ -3021,18 +2959,8 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
   border: var(--bw) solid var(--accent); border-radius: 10px; background: var(--accent-soft);
   color: var(--accent-ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
 }
-.mb-th-back {
-  display: inline-flex; align-items: center; gap: 4px; min-height: 32px; margin: -4px 0 0 -6px; padding: 0 6px;
-  border: 0; border-radius: 7px; background: transparent; font: inherit; font-size: 13.5px;
-  color: var(--accent-ink); cursor: pointer; -webkit-tap-highlight-color: transparent;
-}
-.mb-th-back:active { background: var(--accent-soft); }
-.mb-ws-title-row { display: flex; align-items: center; gap: 4px; min-width: 0; }
-.mb-ws-caret {
-  flex: none; display: grid; place-items: center; color: var(--accent-ink);
-}
-.mb-ws-caret svg { stroke-width: 2.4; }
-.mb-th-back:focus-visible, .mb-acct:focus-visible, .mb-resume:focus-visible, .mb-unlock-btn:focus-visible,
+
+.mb-acct:focus-visible, .mb-unlock-btn:focus-visible,
 .sb-resume:focus-visible, .sb-nav-row:focus-visible, .sb-acct:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 /* S100: the derivation header's buttons keep to one line each; the row wraps */
 .prob-head-row { flex-wrap: wrap; row-gap: 8px; }
@@ -3051,7 +2979,6 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
 .sb-search-glyph, .mb-search-glyph, .mb-tab-glyph {
   display: inline-flex; align-items: center; justify-content: center;
 }
-.mb-kicker-glyph { display: inline-flex; align-items: center; justify-content: center; vertical-align: -0.1em; }
 .sb-code-btn, .sb-code-x { display: inline-grid; place-items: center; }
 .mb-row-side { display: inline-grid; place-items: center; }
 .sb-unlock-btn { display: flex; align-items: center; justify-content: center; gap: 7px; }
@@ -3073,17 +3000,16 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; line-height: 1.35;
 }
 /* worksheet and chapter titles in the sidebar and the phone's library */
-.sb-scroll .sb-row-label, .sb-coll-label, .mb-ws-list .mb-row-label, .sb-resume-sub, .mb-resume-sub {
+.sb-scroll .sb-row-label, .sb-coll-label, .sb-resume-sub {
   white-space: normal; overflow: hidden; text-overflow: clip;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; line-height: 1.3;
 }
 .sb-scroll .sb-row, .sb-coll-head { align-items: flex-start; }
 .sb-scroll .sb-row .sb-ico { margin-top: 2px; }
 .sb-ws-row .sb-ws-dot, .sb-ws-row .sb-row-note, .sb-ws-row .sb-ws-caret, .sb-coll-head .sb-coll-caret, .sb-coll-head .sb-coll-count { margin-top: 3px; }
-.mb-ws-row { align-items: center; }
+
 /* the phone's Derive header: the worksheet title on up to two lines */
-.mb-ws-title { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; line-height: 1.2; text-overflow: clip; }
-.mb-ws-title-row { align-items: flex-end; }
+
 /* the progress cards' sub-lines and the desktop crumb wrap */
 .pg-stat-sub { white-space: normal; text-overflow: clip; overflow: visible; line-height: 1.35; }
 .ph-crumb { font-size: 13.5px; white-space: normal; text-overflow: clip; line-height: 1.35; }
@@ -3091,9 +3017,8 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
 :root:not([data-dark="true"]):not([data-theme="hc"]) .rsv-abbr-shift { background: color-mix(in oklab, var(--select) 78%, black); }
 /* phone: the small controls reach a 40px target */
 .app.is-mobile .tc-toggle, .app.is-mobile .reset-deriv-btn, .app.is-mobile .view-btn, .app.is-mobile .png-btn, .app.is-mobile .hint-btn { min-height: 40px; }
-.mb-th-back { min-height: 40px; }
+
 .app.is-mobile .ul-x { min-width: 40px; min-height: 40px; font-size: 15px; }
-.mb-ws-list > .mb-search { margin-bottom: 10px; }
 
 /* =========================================================================
    S104 — the icon set beyond the navigation: the derivation header, hints,
@@ -3201,9 +3126,9 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
    keep their sizes.
    ========================================================================= */
 .mb-tab-label, .sb-coll-count, .colx-group-count, .sb-kicker, .sb-row-note,
-.sb-version, .colx-kicker, .colx-score, .pg-stat-label, .mb-kicker,
+.sb-version, .colx-kicker, .colx-score, .pg-stat-label,
 .page-crumb, .pg-kicker, .si-tiers-kicker, .sb-kbd,
-.sb-resume-kicker, .mb-resume-kicker, .rsv-abbr, .rsv-section-head,
+.sb-resume-kicker, .rsv-abbr, .rsv-section-head,
 .node-span-label { font-size: 11px; }
 .rule-card .rc-abbr, .mb-ref-tab .rp-count, .rp-tab .rp-count { font-size: 11px; }
 .stage.focus-mode .rule-chooser .rule-card .rc-abbr { font-size: 17px; }
@@ -3469,9 +3394,8 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
 @media print { .lk[data-lk] { background: none; border-bottom: 0; } .link-note { display: none; } }
 
 /* ---- S124: a phone held sideways ------------------------------------------
-   Wide and very low: the tree on the left and the dock on the right, the tabs
-   down the left edge, and no header (the Exercises tab leads to the worksheets
-   and the Menu to the settings). With the keyboard up the rules of html.kb-up
+   Wide and very low: the tree on the left and the dock on the right, and the
+   tabs, or an exercise's way back and reference, down the left edge. With the keyboard up the rules of html.kb-up
    above hold. `sidewaysPhone` in mobile.jsx chooses the phone's layout here. */
 @media (orientation: landscape) and (max-height: 499px) and (min-width: 540px) {
   html:not(.kb-up) .app.is-mobile { flex-direction: row; }
@@ -3480,10 +3404,18 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
     order: -1; flex: none; width: calc(66px + env(safe-area-inset-left, 0px)); height: 100%;
     padding: 0 0 0 env(safe-area-inset-left, 0px); border-top: 0; border-right: var(--bw) solid var(--line);
   }
-  html:not(.kb-up) .app.is-mobile .mb-tabbar { height: 100%; grid-template-columns: 1fr; grid-template-rows: repeat(4, 1fr); }
+  html:not(.kb-up) .app.is-mobile .mb-tabbar { height: 100%; grid-template-columns: 1fr; grid-template-rows: repeat(3, 1fr); }
   html:not(.kb-up) .app.is-mobile .mb-tab { min-width: 0; }
   html:not(.kb-up) .app.is-mobile .mb-tab.on { box-shadow: inset 2px 0 0 var(--accent); }
-  html:not(.kb-up) .app.is-mobile .mb-dhead { display: none; }
+  /* S135: an exercise has no tabs: the way back and the reference stand there */
+  html:not(.kb-up) .mb-derive { flex-direction: row; }
+  html:not(.kb-up) .mb-derive > .mb-dhead {
+    flex-direction: column; justify-content: space-between; align-items: stretch; width: calc(66px + env(safe-area-inset-left, 0px));
+    padding: 8px 4px 10px calc(4px + env(safe-area-inset-left, 0px)); border-bottom: 0; border-right: var(--bw) solid var(--line);
+  }
+  html:not(.kb-up) .mb-derive .mb-back { flex: none; justify-content: center; padding: 0; }
+  html:not(.kb-up) .mb-derive .mb-back-to { display: none; }
+  html:not(.kb-up) .mb-derive .mb-top-btn { flex-direction: column; gap: 2px; padding: 6px 0; font-size: 11.5px; border-radius: 10px; }
   html:not(.kb-up) .stage.phone-stage {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, 46%); grid-template-rows: auto minmax(0, 1fr);
   }
@@ -3600,6 +3532,131 @@ html:not(.kb-up) .app.is-mobile .dt-answer .dock-back { grid-column: 7; }
 .boot-says { margin: 0; max-width: 34ch; font-size: 16px; line-height: 1.5; }
 .boot-none { position: absolute; left: 0; right: 0; top: 58%; margin: 0; padding: 0 24px; text-align: center; }
 @keyframes bootIn { from { opacity: 0; } }
+
+/* ---- S135: the phone's three levels -----------------------------------------
+   Home, a worksheet, an exercise (app.jsx, "The phone"). Lists are cards on the
+   page's ground, a row is at least 56px high, and the way back stands in the
+   same corner everywhere. */
+.mb-derive { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+.mb-derive > .stage, .mb-derive > .empty-stage { flex: 1; min-height: 0; min-width: 0; }
+.mb-top, .mb-dhead {
+  flex: none; display: flex; align-items: center; gap: 8px; min-height: 52px; box-sizing: border-box;
+  padding: calc(4px + env(safe-area-inset-top, 0px)) 10px 4px 4px; background: var(--panel); border-bottom: var(--bw) solid var(--line-soft);
+}
+.mb-back {
+  flex: 0 1 auto; min-width: 44px; min-height: 44px; display: flex; align-items: center; gap: 2px; padding: 0 10px 0 4px; border: 0; border-radius: 12px;
+  background: transparent; color: var(--accent-ink); font: inherit; font-size: 16px; font-weight: 600; text-align: left; line-height: 1.2; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.mb-back-ico { flex: none; display: grid; place-items: center; }
+.mb-back-to { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.mb-dhead .mb-back { flex: 1 1 auto; font-size: 15px; }
+.mb-top-btn {
+  flex: none; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 0 13px; box-sizing: border-box;
+  border: var(--bw) solid var(--line); border-radius: 20px; background: var(--panel); color: var(--ink); font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.mb-top-btn svg { color: var(--accent-ink); }
+.mb-top-btn .todo-dot { top: -5px; right: -3px; left: auto; }
+.mb-back:active, .mb-top-btn:active { background: var(--accent-soft); }
+.mb-push-title { flex: 1; min-width: 0; text-align: right; padding-right: 8px; font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mb-h:focus, .mb-push-title:focus, .phone-stage .prob-title:focus { outline: none; }
+.mb-back:focus-visible, .mb-top-btn:focus-visible, .mb-wsrow:focus-visible, .mb-exrow:focus-visible, .mb-group-head:focus-visible, .mb-cont:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.mb-card { margin: 0 14px 12px; border: var(--bw) solid var(--line); border-radius: 14px; background: var(--panel); overflow: hidden; }
+/* a line between the rows of a card (over the rows' own border: 0) */
+.mb-card > * + *, .mb-card > .mb-wsrow + .mb-wsrow, .mb-card > .mb-exrow + .mb-exrow, .mb-card > .mb-row + .mb-row, .mb-group > .mb-wsrow, .mb-group > .mb-row { border-top: var(--bw) solid var(--line-soft); }
+.mb-card .mb-row { font-size: 15.5px; color: var(--ink); }
+.mb-card .mb-row-label { white-space: normal; line-height: 1.3; }
+.mb-card .mb-row-note { font-size: 13px; }
+.app.is-mobile .mb-pg-rows { margin: 0 0 14px; }
+.mb-ref-body:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.mb-card .mb-row-glyph { display: inline-grid; place-items: center; color: var(--accent-ink); opacity: 1; }
+.mb-inset { margin-top: 14px; }
+.mb-caret { flex: none; display: grid; place-items: center; color: var(--faint); }
+.mb-over { font-size: 13.5px; font-weight: 600; color: var(--accent-ink); line-height: 1.3; }
+.mb-page-h { margin: 0; padding: calc(18px + env(safe-area-inset-top, 0px)) 18px 4px; font-size: 27px; font-weight: 600; line-height: 1.2; }
+.mb-page-says { margin: 0; padding: 16px 18px 2px; font-size: 15px; line-height: 1.5; color: var(--ink-soft); }
+.mb-tab-page { padding-top: env(safe-area-inset-top, 0px); }
+
+/* Home */
+.mb-home-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(16px + env(safe-area-inset-top, 0px)) 14px 10px 18px; }
+.mb-home-name { margin: 0; font-size: 27px; font-weight: 600; line-height: 1.15; letter-spacing: .01em; }
+.mb-home-says { margin: 0 18px 14px; font-size: 16px; line-height: 1.5; color: var(--ink-soft); }
+.mb-said { display: flex; align-items: center; gap: 9px; margin: 0 14px 12px; padding: 11px 14px; border-radius: 14px; background: var(--good-soft); color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.35; }
+.mb-said svg { flex: none; color: var(--good); }
+.mb-cont {
+  display: flex; align-items: center; gap: 12px; width: calc(100% - 28px); margin: 0 14px 12px; padding: 14px 14px 15px 16px; box-sizing: border-box; border: 1.5px solid var(--accent); border-radius: 16px;
+  background: var(--accent-soft); color: var(--ink); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.mb-cont-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.mb-cont-ex { font-size: 20px; font-weight: 600; line-height: 1.25; }
+.mb-cont .mb-wsrow-note { color: var(--ink-soft); }
+.mb-cont-go { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--accent); color: var(--on-accent); }
+.mb-home .mb-unlock-btn { width: calc(100% - 28px); margin: 0 14px 14px; min-height: 48px; padding: 0 14px; border: var(--bw) solid var(--line); border-radius: 14px; background: var(--panel); color: var(--ink); font-size: 15.5px; font-weight: 600; box-sizing: border-box; }
+.mb-home .mb-unlock-btn svg { color: var(--accent-ink); }
+.mb-home .mb-search input:focus-visible { outline: none; }
+.mb-home .mb-search:focus-within { box-shadow: 0 0 0 2px var(--accent); }
+.mb-home .mb-search { margin: 0 14px 6px; min-height: 48px; border-radius: 14px; box-sizing: border-box; }
+.mb-shelf-name, .mb-exs-title { margin: 0; padding: 12px 18px 8px; font-size: 16px; font-weight: 600; line-height: 1.3; color: var(--ink-soft); }
+.mb-shelf[aria-label="Other ways in"] { padding-top: 10px; }
+.mb-wsrow {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 9px 12px 9px 14px; box-sizing: border-box; border: 0; background: transparent;
+  color: var(--ink); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.mb-wsrow:active, .mb-exrow:active, .mb-group-head:active { background: var(--accent-soft); }
+.mb-wsrow-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.mb-wsrow-title { font-size: 16.5px; line-height: 1.28; }
+.mb-wsrow-note { font-size: 13.5px; line-height: 1.35; color: var(--muted); }
+.mb-group-h { margin: 0; font: inherit; }
+.mb-group-head { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 14px 10px 16px; box-sizing: border-box; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; -webkit-tap-highlight-color: transparent; }
+button.mb-group-head { cursor: pointer; }
+.mb-group-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.mb-group-name { font-size: 17px; font-weight: 600; line-height: 1.25; }
+.mb-group-head .mb-caret { transition: transform .15s; }
+.mb-group.open .mb-group-head .mb-caret { transform: rotate(180deg); }
+.mb-group.open > .mb-group-h { background: var(--panel-2); }
+.mb-card > .mb-group-h + .mb-wsrow, .mb-card > .mb-wsrow ~ .mb-row { border-top: var(--bw) solid var(--line-soft); }
+.mb-ring { flex: none; display: grid; place-items: center; }
+.mb-ring-in { fill: none; stroke: var(--line); stroke-width: 3; }
+.mb-ring-at { fill: none; stroke: var(--good); stroke-width: 3; }
+.mb-ring.all .mb-ring-in { fill: var(--good); stroke: var(--good); }
+.mb-ring-tick { fill: none; stroke: var(--panel); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* one worksheet */
+.mb-sheet-head { padding: 18px 18px 8px; }
+.mb-sheet-title { margin: 2px 0 0; font-size: 25px; font-weight: 600; line-height: 1.2; text-wrap: balance; }
+.mb-sheet-prog { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 15px; color: var(--ink-soft); }
+.mb-sheet-prog > :last-child { flex: none; }
+.mb-bar { flex: 1; height: 7px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.mb-bar > span { display: block; height: 100%; border-radius: 4px; background: var(--good); }
+.mb-sheet-acts { display: flex; flex-direction: column; gap: 9px; margin-top: 16px; }
+.mb-sheet-acts .mb-go { width: 100%; white-space: normal; text-wrap: balance; min-height: 50px; margin: 0; padding: 8px 16px; box-sizing: border-box; border-radius: 14px; font-size: 17px; font-weight: 600; line-height: 1.25; }
+.mb-sheet-acts .btn-ghost.mb-go { min-height: 46px; font-size: 15.5px; }
+.mb-exrow {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 9px 12px; box-sizing: border-box; border: 0; background: transparent;
+  color: var(--ink); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.mb-exrow-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 16.5px; line-height: 1.32; }
+.mb-exnum {
+  flex: none; display: grid; place-items: center; width: 30px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--line); border-radius: 50%;
+  font-size: 14px; font-weight: 600; line-height: 1; color: var(--ink-soft); font-variant-numeric: lining-nums tabular-nums;
+}
+.mb-exrow.begun .mb-exnum, .mb-exrow.here .mb-exnum { border-color: var(--accent); color: var(--accent-ink); }
+.mb-exrow.done .mb-exnum { border-color: var(--good); background: var(--good); color: var(--panel); }
+.mb-exrow.nc .mb-exnum { border-color: var(--bad); background: var(--bad); }
+.mb-exnote, .mb-exrow .colx-tally { font-size: 13.5px; color: var(--accent-ink); }
+.mb-sheet-more { margin-top: 10px; }
+.mb-sheet .test-rows { margin: 0 14px; }
+.mb-notes { padding: 0 0 24px; }
+
+/* what comes up over an exercise */
+.mb-ref-sheet { height: 78vh; height: 78dvh; }
+.mb-ref-sheet .sheet-body { padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+.mb-ref-sheet .mb-view { flex: 1; min-height: 0; }
+.mb-ref-sheet .mb-ref-tab { font-size: 15px; }
+html.kb-up .sheet-backdrop { inset: auto; left: 0; right: 0; top: var(--vvt, 0); height: var(--vvh, 100%); }
+@media (orientation: landscape) and (max-height: 499px) { .mb-ref-sheet { height: 94vh; height: 94dvh; } }
+.ex-on { display: flex; flex-direction: column; gap: 8px; }
+.ex-on .btn { width: 100%; }
 
 
 /* ===========================================================================
@@ -10849,6 +10906,7 @@ const ICONS = {
   "grid": '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
   "hash": '<line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/>',
   "help-circle": '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+  "home": '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
   "image": '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
   "info": '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
   "key": '<path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>',
@@ -11264,6 +11322,13 @@ function Sheet({ title, side, onClose, children, footer, className }) {
     footer != null && /* @__PURE__ */ React.createElement("div", { className: "sheet-foot" }, footer)
   ));
 }
+function MbRing({ at, of }) {
+  const r = 10, c = 2 * Math.PI * r, all = of > 0 && at >= of;
+  return /* @__PURE__ */ React.createElement("span", { className: "mb-ring" + (all ? " all" : ""), "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 26 26", width: "26", height: "26" }, /* @__PURE__ */ React.createElement("circle", { cx: "13", cy: "13", r, className: "mb-ring-in" }), at > 0 && !all && /* @__PURE__ */ React.createElement("circle", { cx: "13", cy: "13", r, className: "mb-ring-at", strokeDasharray: c * at / of + " " + c, transform: "rotate(-90 13 13)" }), all && /* @__PURE__ */ React.createElement("path", { d: "M8.5 13.4l3 3 6-6.4", className: "mb-ring-tick" })));
+}
+function MbBar({ at, of }) {
+  return /* @__PURE__ */ React.createElement("span", { className: "mb-bar", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("span", { style: { width: (of ? 100 * at / of : 0) + "%" } }));
+}
 function treeMapGeometry(layout, W, compact) {
   const nodes = layout.nodes;
   const ys = Array.from(new Set(nodes.map((n) => n.py))).sort((a, b) => a - b);
@@ -11274,10 +11339,17 @@ function treeMapGeometry(layout, W, compact) {
   });
   const xs = nodes.map((n) => n.px);
   const minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs);
-  const padL = 18, padR = 46;
+  const padL = 27, padR = 57;
   const span = Math.max(maxX - minX, 1);
-  const usable = Math.max(W - padL - padR, 60);
-  const sx = (x) => maxX === minX ? padL + usable / 2 : padL + (x - minX) / span * usable;
+  const room = Math.max(W - padL - padR, 60);
+  let gap = Infinity;
+  ys.forEach((y) => {
+    const r = nodes.filter((n) => n.py === y).map((n) => n.px).sort((a, b) => a - b);
+    for (let i = 1; i < r.length; i++) gap = Math.min(gap, r[i] - r[i - 1]);
+  });
+  const usable = Math.min(room, span * 84 / Math.max(gap === Infinity ? span : gap, 1));
+  const x0 = padL + (room - usable) / 2;
+  const sx = (x) => maxX === minX ? padL + room / 2 : x0 + (x - minX) / span * usable;
   let minDx = Infinity, minLeafDx = Infinity;
   const byRow = {};
   nodes.forEach((n) => {
@@ -12494,6 +12566,10 @@ function ExercisePlace({ nav }) {
 function ExerciseTurn({ nav, long, children }) {
   if (!nav) return children;
   return /* @__PURE__ */ React.createElement("div", { className: "ex-turn" + (long ? " long" : ""), role: "group", "aria-label": "Exercise navigation" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "ex-turn-btn", disabled: nav.at <= 1, onClick: () => nav.go(-1), "aria-label": "Previous exercise" }, ico("chevron-left", 26)), /* @__PURE__ */ React.createElement("div", { className: "ex-turn-mid" }, /* @__PURE__ */ React.createElement(ExercisePlace, { nav }), children), /* @__PURE__ */ React.createElement("button", { type: "button", className: "ex-turn-btn" + (nav.done ? " go" : ""), disabled: nav.at >= nav.of, onClick: () => nav.go(1), "aria-label": "Next exercise" }, ico("chevron-right", 26)));
+}
+function ExerciseOn({ nav }) {
+  if (nav.at < nav.of) return /* @__PURE__ */ React.createElement("div", { className: "ex-on" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary", onClick: () => nav.go(1) }, "Next exercise"));
+  return nav.list ? /* @__PURE__ */ React.createElement("div", { className: "ex-on" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary", onClick: nav.list }, nav.solved >= nav.of ? "All " + nav.of + " solved: back to the worksheet" : "Back to the worksheet")) : null;
 }
 function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, showLeaves, allowed, onResetExercise, lf, onLfChange, teacherMode, phone, answerTiles, onToggleAnswerTiles, viewSwitches, onExportPng, exporting, wheelZoom, entries, links, exNav }) {
   const anyTargets = problem.targetsMode === "any" && !!(problem.targets && problem.targets.length);
@@ -14517,12 +14593,13 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       setHintStage(0);
       setLive("The derivation starts again.");
     } }, "Start again")),
-    allDone && !answerGiven && !hasReadings && !hasSingleTarget && /* @__PURE__ */ React.createElement(Feedback, { kind: "good" }, "Derivation complete \u2014 the root meaning is computed. Pick the next exercise on the left."),
+    allDone && !answerGiven && !hasReadings && !hasSingleTarget && /* @__PURE__ */ React.createElement(Feedback, { kind: "good" }, "Derivation complete \u2014 the root meaning is computed.", phone ? "" : " Pick the next exercise on the left."),
     allDone && hasSingleTarget && singleFb && singleFb.ok && !singleFb.targetError && /* @__PURE__ */ React.createElement(Feedback, { kind: "good" }, "Correct derivation \u2014 the meaning matches the target."),
     allDone && hasSingleTarget && singleFb && singleFb.ok && singleFb.targetError && /* @__PURE__ */ React.createElement(Feedback, { kind: "warn" }, "Derivation complete, but the target could not be checked \u2014 tell your instructor."),
     allDone && hasSingleTarget && singleFb && !singleFb.ok && /* @__PURE__ */ React.createElement(Feedback, { kind: "bad" }, singleFb.msg),
     verdict && !qrPick && /* @__PURE__ */ React.createElement("div", { className: "reading-says" }, /* @__PURE__ */ React.createElement(Feedback, { kind: verdictSays.tone }, /* @__PURE__ */ React.createElement("b", null, verdictSays.title), " ", verdictSays.text), verdictSays.next && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary reading-next", onClick: deriveAgain }, verdictSays.next)),
     shown && !selected && /* @__PURE__ */ React.createElement("div", { className: "reading-says" }, /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, /* @__PURE__ */ React.createElement("b", null, Rd.nameOf(problem, set, shown.t), ":"), " ", shownHow, ". This is the derivation you found."), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary reading-next", onClick: () => showReading(null) }, "Back to the derivation")),
+    exNav && exNav.done && (allDone || stuckNode) && !answerGiven && !shown && !selected && !qrPick && /* @__PURE__ */ React.createElement(ExerciseOn, { nav: exNav }),
     allNodesDone && !rootDone && rootMeaning && (isIdiom ? /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, "All nodes are translated, but the sentence is not a formula. A node lower down took a rule that leaves a quantifier with no scope; reset and choose again.") : /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, "All nodes resolved, but the root is type ", /* @__PURE__ */ React.createElement(TypeBadge, { type: rootMeaning.type }), ", and the answer is type ", /* @__PURE__ */ React.createElement(TypeBadge, { type: goalType }), ". ", rootNext)),
     selected && !qrPick && selected.mode === "view" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, "\u27E8", selected.node.label || selected.node.word || "\u2022", "\u27E9 \xB7 resolved by ", /* @__PURE__ */ React.createElement("span", { style: { color: "var(--good)", fontWeight: 600 } }, selected.m.rule)), /* @__PURE__ */ React.createElement("div", { className: "compose-line", style: { fontSize: 18 } }, /* @__PURE__ */ React.createElement(Notation, { ast: selected.m.term }), /* @__PURE__ */ React.createElement(TypeBadge, { type: selected.m.type })), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10 } }, shown ? null : writeEntryOf(selected.node) ? /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => openWriter(selected.node) }, "Change the entry") : /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => resetNode(selected.node) }, "\u21BA Reset this node"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => {
       setSelected(null);
@@ -18224,17 +18301,6 @@ function composeImportProgress(file, onDone) {
     window.location.reload();
   });
 }
-function PhoneInterstitial({ onContinue }) {
-  const url = window.location.href;
-  const a = window.COMPOSE_CONFIG && window.COMPOSE_CONFIG.assignment || {};
-  const [copied, setCopied] = useState(false);
-  return /* @__PURE__ */ React.createElement("div", { className: "phone-gate" }, /* @__PURE__ */ React.createElement("div", { className: "phone-gate-card" }, /* @__PURE__ */ React.createElement("div", { className: "phone-gate-glyph" }, "\u03BB"), /* @__PURE__ */ React.createElement("h2", null, a.title || "COMPOSE"), /* @__PURE__ */ React.createElement("p", null, "Composing derivation trees works best on a ", /* @__PURE__ */ React.createElement("b", null, "laptop or tablet"), " \u2014 the trees get cramped on a phone screen."), /* @__PURE__ */ React.createElement("p", null, "Your progress stays in the browser you use, so open this link on the machine where you plan to work:"), /* @__PURE__ */ React.createElement("a", { className: "btn btn-primary phone-gate-btn", href: "mailto:?subject=" + encodeURIComponent("COMPOSE: " + (a.title || "worksheets")) + "&body=" + encodeURIComponent(url) }, icoL("mail"), "Email this link to yourself"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost phone-gate-btn", onClick: () => {
-    navigator.clipboard && navigator.clipboard.writeText(url).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
-    });
-  } }, copied ? "\u2713 Copied" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("copy"), "Copy the link")), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost phone-gate-continue", onClick: onContinue }, "Continue on this phone anyway \u2192")));
-}
 function lightColours() {
   const html = document.documentElement, was = html.getAttribute("data-dark");
   if (was !== "true") return [];
@@ -19258,7 +19324,29 @@ function App() {
   const layoutMode = useLayoutMode(760, 1180);
   const isMobile = layoutMode === "phone";
   const isTablet = layoutMode === "tablet";
-  const [mtab, setMtab] = useState("derive");
+  const MB_AT = (window.COMPOSE_BUILD && window.COMPOSE_BUILD.id || "compose") + ":lc2-mb-at";
+  const [mtab, setMtab] = useState(() => {
+    try {
+      const nav = performance.getEntriesByType("navigation")[0];
+      const was = nav && nav.type !== "navigate" ? sessionStorage.getItem(MB_AT) : null;
+      if (["home", "sheet", "derive", "menu"].indexOf(was) !== -1) return was;
+    } catch (e) {
+    }
+    return "home";
+  });
+  useEffect(() => {
+    if (isMobile) {
+      try {
+        sessionStorage.setItem(MB_AT, mtab);
+      } catch (e) {
+      }
+    }
+  }, [isMobile, mtab]);
+  const wasMobile = useRef(isMobile);
+  useEffect(() => {
+    if (isMobile && !wasMobile.current) setMtab("derive");
+    wasMobile.current = isMobile;
+  }, [isMobile]);
   const [sheet, setSheet] = useState(null);
   const [drawer, setDrawer] = useState(null);
   React.useEffect(() => {
@@ -19310,6 +19398,7 @@ function App() {
   const [footCopied, setFootCopied] = useState(false);
   const [mbQuery, setMbQuery] = useState("");
   const [mbFootCopied, setMbFootCopied] = useState(false);
+  const mbScrolls = useRef({});
   const MB_TO_MENU = { tab: "menu", label: "Menu" };
   const [mbBackTo, setMbBackTo] = useState(MB_TO_MENU);
   const [ctxMenu, setCtxMenu] = useState(null);
@@ -19349,6 +19438,7 @@ function App() {
   const [libFiles, setLibFiles] = useState({});
   const libFetchRef = useRef({});
   const [pendingOpen, setPendingOpen] = useState(null);
+  const [, setLibTries] = useState(0);
   function ensureLibKeys(keys) {
     if (!isFullBuild) return;
     const need = (keys || []).filter((k) => k && !libFetchRef.current[k] && !(window.LC_FILES && window.LC_FILES[k]));
@@ -19369,6 +19459,7 @@ function App() {
         setLibFiles((m) => Object.assign({}, m, { [k]: { title, text } }));
       }).catch(() => {
         libFetchRef.current[k] = "error";
+        setLibTries((n) => n + 1);
       });
     });
   }
@@ -19391,7 +19482,6 @@ function App() {
   const [loadErr, setLoadErr] = useState(null);
   const fileInput = useRef(null);
   const progressFileInput = useRef(null);
-  const [phoneOk, setPhoneOk] = useState(() => load("lc2-phone-ok", false));
   const BID = String(BUILD.id || "");
   const isFullBuild = BID === "hosted-root" || BID === "hosted-sandbox" || BID.indexOf("hosted-lib") === 0;
   const [railCollapsed, setRailCollapsed] = useState(() => load("lc2-rail", false));
@@ -19676,9 +19766,8 @@ function App() {
     if (!first) return { title, opened: false };
     closeUnlock();
     setDrawer(null);
-    setMtab("derive");
-    setPendingOpen({ key: "class:" + v.slug + ":" + first.key, force: true });
-    setUnlockSays("Unlocked " + title + ". Its first worksheet is open.");
+    setPendingOpen({ key: "class:" + v.slug + ":" + first.key, force: true, home: true });
+    setUnlockSays("Unlocked " + title + (isMobile ? "." : ". Its first worksheet is open."));
     return { title, opened: true };
   }
   function closeUnlock() {
@@ -20026,6 +20115,11 @@ function App() {
     setFileKey(firstKey);
     setSel({ gi: 0, pi: 0 });
     setModal(null);
+    if (isMobile) {
+      setPage("practice");
+      setMtab("home");
+      setOpenColl(null);
+    }
   }
   function removeBundle(bundleId, e) {
     e.stopPropagation();
@@ -20080,6 +20174,10 @@ function App() {
           setFileKey(added);
           setSel({ gi: 0, pi: 0 });
           setModal(null);
+          if (isMobile) {
+            setPage("practice");
+            setMtab("sheet");
+          }
         }
       };
       reader.readAsText(file);
@@ -20200,22 +20298,23 @@ function App() {
     composeWriteUnlocked(composeReadUnlocked().filter((k) => k !== key));
     setUnlocked(composeReadUnlocked());
   }
-  function openOrQueue(key) {
+  function openOrQueue(key, home) {
     if (LIB.some((l) => l.key === key)) {
-      openWorksheetKey(key);
+      openWorksheetKey(key, { home });
       setPendingOpen(null);
-    } else setPendingOpen({ key, force: true });
+    } else setPendingOpen({ key, force: true, home });
   }
   function openCuratedEntry(entry) {
     const keys = composeCuratedScopeKeys(entry);
     ensureLibKeys(keys);
     setNavSection("library");
     const first = entry.kind === "worksheet" ? entry.key : keys[0];
-    if (first) openOrQueue(first);
+    if (first) openOrQueue(first, entry.kind !== "worksheet");
   }
   function applyCuratedEntry(entry) {
     addUnlocked(entry.key);
     closeUnlock();
+    if (isMobile && entry.kind !== "worksheet") setUnlockSays("Unlocked " + entry.title + ".");
     openCuratedEntry(entry);
   }
   const unlockedEntries = React.useMemo(
@@ -20247,7 +20346,7 @@ function App() {
   useEffect(() => {
     if (!pendingOpen) return;
     if (!LIB.some((l) => l.key === pendingOpen.key)) return;
-    if (pendingOpen.force || page === "practice") openWorksheetKey(pendingOpen.key, { keepSel: pendingOpen.keepSel, passive: !pendingOpen.force });
+    if (pendingOpen.force || page === "practice") openWorksheetKey(pendingOpen.key, { keepSel: pendingOpen.keepSel, passive: !pendingOpen.force, home: pendingOpen.home });
     setPendingOpen(null);
   }, [pendingOpen, LIB]);
   const urlCodeSeenRef = useRef(false);
@@ -20259,7 +20358,7 @@ function App() {
     try {
       const u = new URL(window.location.href);
       u.searchParams.delete("code");
-      window.history.replaceState({}, "", u.pathname + (u.search || "") + u.hash);
+      window.history.replaceState(window.history.state, "", u.pathname + (u.search || "") + u.hash);
     } catch (e) {
     }
     const entry = composeCuratedByCode(m[1]);
@@ -20279,7 +20378,7 @@ function App() {
     try {
       const u = new URL(window.location.href);
       u.searchParams.delete("ws");
-      window.history.replaceState({}, "", u.pathname + (u.search || "") + u.hash);
+      window.history.replaceState(window.history.state, "", u.pathname + (u.search || "") + u.hash);
     } catch (e) {
     }
     if ((window.LCData.SETS || {})[m[1]]) {
@@ -20296,7 +20395,7 @@ function App() {
     try {
       const u = new URL(window.location.href);
       u.searchParams.delete("feedback");
-      window.history.replaceState({}, "", u.pathname + (u.search || "") + u.hash);
+      window.history.replaceState(window.history.state, "", u.pathname + (u.search || "") + u.hash);
     } catch (e) {
     }
     setFeedbackOpen(true);
@@ -20307,7 +20406,7 @@ function App() {
     try {
       const u = new URL(window.location.href);
       u.searchParams.delete("editor");
-      window.history.replaceState({}, "", u.pathname + (u.search || "") + u.hash);
+      window.history.replaceState(window.history.state, "", u.pathname + (u.search || "") + u.hash);
     } catch (e) {
     }
     setHosted(null);
@@ -20321,7 +20420,7 @@ function App() {
     try {
       const u = new URL(window.location.href);
       u.searchParams.delete("edit");
-      window.history.replaceState({}, "", u.pathname + (u.search || "") + u.hash);
+      window.history.replaceState(window.history.state, "", u.pathname + (u.search || "") + u.hash);
     } catch (e) {
     }
     if (tier !== "instructor" || !auth) {
@@ -20354,7 +20453,7 @@ function App() {
   const applyHash = useCallback((hash) => {
     const stripHash = () => {
       try {
-        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+        window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
       } catch (e) {
       }
     };
@@ -20376,6 +20475,7 @@ function App() {
     setCustom(null);
     if (entry.key !== fileKey) setFileKey(entry.key);
     setSel({ gi, pi });
+    setMtab("derive");
     stripHash();
   }, [LIB, fileKey]);
   useEffect(() => {
@@ -20454,12 +20554,13 @@ function App() {
     if (n) setSel({ gi: n.gi, pi: n.pi });
   };
   const exPlace = flatIdx >= 0 ? { at: flatIdx + 1, of: flatNav.length, solved: doneCount, done: !!(curKey && progress[curKey]), go: gotoFlat } : null;
-  const exNav = isMobile ? exPlace : null;
+  const exNav = isMobile && exPlace ? Object.assign({ list: single || custom && custom.test ? null : () => mbShow("sheet") }, exPlace) : null;
+  const onStage = !isMobile || page === "practice" && mtab === "derive";
   useEffect(() => {
-    if (custom || !set || !group || !problem) return;
+    if (custom || !set || !group || !problem || !onStage) return;
     const wsKey = set.key, ex = group.id + "." + problem.id;
     setRecents((prev) => [{ ws: wsKey, ex, at: Date.now() }].concat((Array.isArray(prev) ? prev : []).filter((r) => !(r.ws === wsKey && r.ex === ex))).slice(0, 8));
-  }, [curKey, custom]);
+  }, [curKey, custom, onStage]);
   const railShown = !isMobile && railCollapsed;
   function toggleRail() {
     setRailCollapsed((v) => !v);
@@ -20644,32 +20745,6 @@ function App() {
   function testRows() {
     return /* @__PURE__ */ React.createElement("div", { className: "test-rows" }, /* @__PURE__ */ React.createElement("span", { className: "test-rows-note" }, "This is the worksheet as a student gets it. Nothing done here is kept."), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost", onClick: () => openEditorSurface() }, icoL("edit-3", 13), "Back to the editor"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost", onClick: leaveCustom }, "Leave the test"));
   }
-  function renderExercisesScroll(onNavigate) {
-    const pick = (gi, pi) => {
-      setSel({ gi, pi });
-      if (onNavigate) onNavigate();
-    };
-    return /* @__PURE__ */ React.createElement("div", { className: "col-scroll" }, single && /* @__PURE__ */ React.createElement("div", { className: "nav-group" }, /* @__PURE__ */ React.createElement("div", { className: "nav-item active" }, /* @__PURE__ */ React.createElement("span", { className: "nav-check" }, "\u2713"), /* @__PURE__ */ React.createElement("span", { className: "gloss lx" }, treeSummary(custom.problem.tree) || "Custom tree")), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", style: { margin: "8px", width: "calc(100% - 16px)" }, onClick: () => {
-      leaveCustom();
-      if (onNavigate) onNavigate();
-    } }, "\u2190 Back to library")), custom && !single && testRows(), !single && groups.map((g, gi) => /* @__PURE__ */ React.createElement("div", { className: "nav-group", key: g.id }, /* @__PURE__ */ React.createElement("div", { className: "nav-group-title" }, g.title || g.id), g.problems.map((p, pi) => {
-      const k = keyOf(g, p);
-      const active = gi === sel.gi && pi === sel.pi;
-      return /* @__PURE__ */ React.createElement(
-        "button",
-        {
-          type: "button",
-          key: p.id,
-          className: "nav-item" + (active ? " active" : "") + (progress[k] ? " done" : "") + (progress[k] && noComposeKeys[k] ? " nc" : ""),
-          "aria-current": active ? "true" : void 0,
-          onClick: () => pick(gi, pi)
-        },
-        /* @__PURE__ */ React.createElement("span", { className: "nav-check", "aria-hidden": "true" }, progress[k] && noComposeKeys[k] ? "\u2715" : "\u2713"),
-        /* @__PURE__ */ React.createElement("span", { className: "ex-text" }, /* @__PURE__ */ React.createElement("span", { className: "gloss lx" }, navLabel(g, p)), readingTally(p, k, active)),
-        progress[k] && /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, noComposeKeys[k] ? ", does not compose, done" : ", solved")
-      );
-    }))), /* @__PURE__ */ React.createElement("div", { style: { height: 8 } }));
-  }
   const lexTodo = studentEntries ? filteredLex.filter((e) => e.studentWrites && e.term && e.type && !studentEntries.written[window.LCFormat.entryKey(e)]).length : 0;
   const lexCount = lexTodo ? /* @__PURE__ */ React.createElement("span", { className: "todo-pill", key: curKey }, lexTodo, " to write") : /* @__PURE__ */ React.createElement("span", { className: "rp-count" }, filteredLex.length);
   function renderLexiconScroll() {
@@ -20710,15 +20785,19 @@ function App() {
       return "";
     }
   }
+  function listedChapters() {
+    const all = window.LCData && window.LCData.CHAPTERS || [];
+    if (!ASSIGNMENT) return all;
+    return all.filter((c) => (window.COMPOSE_CHAPTERS_EXTRA || []).some((x) => x && x.prefix === c.prefix) && !LIB.some((l) => l.key === c.prefix));
+  }
   function collectionOf(l) {
     if (!l) return null;
     if (l.classTitle) return l.classTitle;
     if (l.ownTitle) return l.ownTitle;
     if (l.bundleTitle) return l.bundleTitle;
     if (l.user) return "My worksheets";
-    const CH = window.LCData && window.LCData.CHAPTERS || [];
-    const ch = CH.find((c) => l.key === c.prefix || l.key.startsWith(c.prefix + ".") || l.key.startsWith(c.prefix + "-"));
-    return ch ? ch.title : BUILD.label || "COMPOSE";
+    const ch = listedChapters().find((c) => l.key === c.prefix || l.key.startsWith(c.prefix + ".") || l.key.startsWith(c.prefix + "-"));
+    return ch ? ch.title : ASSIGNMENT && ASSIGNMENT.title || BUILD.label || "COMPOSE";
   }
   async function leaveClass(c) {
     if (!window.confirm("Leave \u201C" + c.title + "\u201D? Its worksheets disappear from your list; your progress stays saved, and the code unlocks it again any time.")) return;
@@ -20754,7 +20833,17 @@ function App() {
     }));
   }, [LIB]);
   function openWorksheetKey(key, opts) {
-    if (!(opts && opts.passive)) setPage("practice");
+    if (!(opts && opts.passive)) {
+      setPage("practice");
+      if (isMobile) {
+        setMtab(opts && opts.home ? "home" : "sheet");
+        setMbQuery("");
+        if (opts && opts.home) {
+          setOpenColl(null);
+          delete mbScrolls.current.home;
+        }
+      }
+    }
     setCustom(null);
     setFileKey(key);
     setExOpen(true);
@@ -20772,6 +20861,7 @@ function App() {
     let pi = gs[gi] ? gs[gi].problems.findIndex((pb) => pb.id === pid) : 0;
     if (pi < 0) pi = 0;
     setPage("practice");
+    setMtab("derive");
     setCustom(null);
     setFileKey(r.ws);
     setSel({ gi, pi });
@@ -20932,7 +21022,7 @@ function App() {
     return /* @__PURE__ */ React.createElement("div", { className: "sb-resume-wrap" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-resume", onClick: () => resumeNow(t2) }, /* @__PURE__ */ React.createElement("span", { className: "sb-resume-main" }, /* @__PURE__ */ React.createElement("span", { className: "sb-resume-kicker" }, "Resume"), /* @__PURE__ */ React.createElement("span", { className: "sb-resume-label lx" }, t2.p ? navLabel(t2.g, t2.p) : t2.l.title), /* @__PURE__ */ React.createElement("span", { className: "sb-resume-sub" }, t2.l.title, t2.p ? " \xB7 " + t2.n + " of " + t2.count : "")), /* @__PURE__ */ React.createElement("span", { className: "sb-resume-caret", "aria-hidden": "true" }, "\u203A")));
   }
   function sidebarCollections() {
-    const CH = window.LCData && window.LCData.CHAPTERS || [];
+    const CH = listedChapters();
     const inCh = (l, ch) => l.key === ch.prefix || l.key.startsWith(ch.prefix + ".") || l.key.startsWith(ch.prefix + "-");
     const paperKeys = composePapersKeySet();
     const cols = [];
@@ -21533,6 +21623,7 @@ function App() {
             setCustom(null);
             setFileKey(key);
             setSel({ gi: 0, pi: 0 });
+            setMtab("sheet");
             setEditorMin({ title: (title || "").trim() || "Untitled exercise", key });
             setEditorInit({ text: null, key });
             closeEditorSurface();
@@ -21753,7 +21844,11 @@ function App() {
     const anon = tier === "anon";
     return /* @__PURE__ */ React.createElement("div", { className: "page-view pg-wrap" }, /* @__PURE__ */ React.createElement("div", { className: "pg-inner" }, /* @__PURE__ */ React.createElement("div", { className: "page-crumb-row" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "page-back", onClick: () => setPage("practice"), title: "Back to practice", "aria-label": "Back to practice" }, "\u2039"), /* @__PURE__ */ React.createElement("span", { className: "page-crumb" }, "Worksheets \xB7 Your progress")), /* @__PURE__ */ React.createElement("div", { className: "pg-head" }, /* @__PURE__ */ React.createElement("div", { className: "pg-head-main" }, /* @__PURE__ */ React.createElement("div", { className: "pg-kicker" }, "Your progress"), /* @__PURE__ */ React.createElement("h1", { className: "pg-title" }, grand.s === 0 ? "Nothing solved yet" : grand.s + " of " + grand.t + " solved"), /* @__PURE__ */ React.createElement("div", { className: "pg-sub" }, "A derivation counts as solved once every node carries a meaning and the root matches the target. Nothing here is graded or sent to your instructor.")), /* @__PURE__ */ React.createElement("div", { className: "pg-head-actions" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost pg-btn", onClick: () => composeExportProgress() }, icoL("download"), "Save to a file"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost pg-btn", onClick: () => {
       if (progressFileInput.current) progressFileInput.current.click();
-    } }, icoL("upload"), "Restore\u2026"))), /* @__PURE__ */ React.createElement("div", { className: "pg-stats" }, /* @__PURE__ */ React.createElement("div", { className: "pg-stat" }, /* @__PURE__ */ React.createElement("div", { className: "pg-stat-label" }, "Solved"), /* @__PURE__ */ React.createElement("div", { className: "pg-stat-value" }, doneCount, " / ", probCount), /* @__PURE__ */ React.createElement("div", { className: "pg-stat-sub" }, custom ? customName : lib ? lib.title : "No worksheet")), /* @__PURE__ */ React.createElement("div", { className: "pg-stat" }, /* @__PURE__ */ React.createElement("div", { className: "pg-stat-label" }, "Still open"), /* @__PURE__ */ React.createElement("div", { className: "pg-stat-value" }, Math.max(0, probCount - doneCount)), /* @__PURE__ */ React.createElement("div", { className: "pg-stat-sub" }, "in the worksheet you have open")), /* @__PURE__ */ React.createElement("div", { className: "pg-stat" }, /* @__PURE__ */ React.createElement("div", { className: "pg-stat-label" }, "Worksheets"), /* @__PURE__ */ React.createElement("div", { className: "pg-stat-value" }, rows.length), /* @__PURE__ */ React.createElement("div", { className: "pg-stat-sub" }, rows.length ? "across all collections" : "nothing here yet"))), /* @__PURE__ */ React.createElement("div", { className: "pg-kicker pg-by" }, "By worksheet"), /* @__PURE__ */ React.createElement("div", { className: "pg-rows" }, rows.map((r) => {
+    } }, icoL("upload"), "Restore\u2026"))), !isMobile && /* @__PURE__ */ React.createElement("div", { className: "pg-stats" }, /* @__PURE__ */ React.createElement("div", { className: "pg-stat" }, /* @__PURE__ */ React.createElement("div", { className: "pg-stat-label" }, "Solved"), /* @__PURE__ */ React.createElement("div", { className: "pg-stat-value" }, doneCount, " / ", probCount), /* @__PURE__ */ React.createElement("div", { className: "pg-stat-sub" }, custom ? customName : lib ? lib.title : "No worksheet")), /* @__PURE__ */ React.createElement("div", { className: "pg-stat" }, /* @__PURE__ */ React.createElement("div", { className: "pg-stat-label" }, "Still open"), /* @__PURE__ */ React.createElement("div", { className: "pg-stat-value" }, Math.max(0, probCount - doneCount)), /* @__PURE__ */ React.createElement("div", { className: "pg-stat-sub" }, "in the worksheet you have open")), /* @__PURE__ */ React.createElement("div", { className: "pg-stat" }, /* @__PURE__ */ React.createElement("div", { className: "pg-stat-label" }, "Worksheets"), /* @__PURE__ */ React.createElement("div", { className: "pg-stat-value" }, rows.length), /* @__PURE__ */ React.createElement("div", { className: "pg-stat-sub" }, rows.length ? "across all collections" : "nothing here yet"))), /* @__PURE__ */ React.createElement("div", { className: "pg-kicker pg-by" }, "By worksheet"), /* @__PURE__ */ React.createElement("div", { className: isMobile ? "mb-card mb-pg-rows" : "pg-rows" }, rows.map((r) => {
+      if (isMobile) {
+        const l = LIB.find((x) => x.key === r.key);
+        return mbWsRow(l, r.coll === l.title || r.coll === BUILD.label ? null : r.coll);
+      }
       const cur = !custom && r.key === fileKey;
       const pct = r.total ? Math.round(100 * r.solved / r.total) : 0;
       return /* @__PURE__ */ React.createElement("div", { className: "pg-row", key: r.key }, /* @__PURE__ */ React.createElement("div", { className: "pg-row-main" }, /* @__PURE__ */ React.createElement("div", { className: "pg-row-title" }, r.title), /* @__PURE__ */ React.createElement("div", { className: "pg-row-sub" }, (r.coll || "Worksheets") + (cur ? " \xB7 open now" : r.solved ? "" : " \xB7 not started"))), /* @__PURE__ */ React.createElement("div", { className: "pg-bar", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("span", { className: "pg-bar-fill" + (r.solved ? " has" : ""), style: { width: pct + "%" } })), /* @__PURE__ */ React.createElement("span", { className: "pg-count" }, r.solved, "/", r.total), /* @__PURE__ */ React.createElement("button", { type: "button", className: "pg-go", onClick: () => openWorksheetKey(r.key) }, r.solved ? "Resume" : "Start"));
@@ -21782,7 +21877,11 @@ function App() {
     return /* @__PURE__ */ React.createElement("div", { className: "page-view doc-view" }, /* @__PURE__ */ React.createElement("div", { className: "doc-inner" }, /* @__PURE__ */ React.createElement("div", { className: "page-crumb-row doc-crumb-row" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "page-back", onClick: () => setPage("practice"), title: "Back to practice", "aria-label": "Back to practice" }, "\u2039"), /* @__PURE__ */ React.createElement("span", { className: "page-crumb" }, meta === GUIDE_PAGE ? "For instructors" : "Help", " \xB7 ", meta.title), /* @__PURE__ */ React.createElement("a", { className: "doc-standalone", href: docPath, target: "_blank", rel: "noopener" }, "open standalone \u2197")), ent.status === "ready" ? /* @__PURE__ */ React.createElement("div", { className: "doc-embed", onClick: docLinkClick, dangerouslySetInnerHTML: { __html: ent.html } }) : ent.status === "error" ? /* @__PURE__ */ React.createElement("div", { className: "doc-fallback" }, "This page could not be loaded here. ", /* @__PURE__ */ React.createElement("a", { href: docPath }, "Open it as its own page instead.")) : /* @__PURE__ */ React.createElement("div", { className: "doc-fallback" }, "Loading\u2026")));
   }
   function renderPageView() {
-    if (isMobile && page === "library") return renderMbLibrary();
+    if (isMobile && page === "codes") return renderMbCodes();
+    if (isMobile && page === "notes") {
+      const RP = window.ReaderPanel;
+      return hasReading && RP ? /* @__PURE__ */ React.createElement("div", { className: "mb-page mb-notes" }, /* @__PURE__ */ React.createElement(RP, { set: readingSet, embedded: true })) : null;
+    }
     if (isMobile && page === "help") return renderMbHelp();
     if (isMobile && page === "instructors") return renderMbInstructors();
     if (isMobile && page === "account") return renderMbAccount();
@@ -21860,28 +21959,21 @@ function App() {
     }
     return null;
   }
-  const MB_TITLES = { signin: "Account", account: "Account", library: "Worksheets", help: "Help & about", instructors: "For instructors", dash: "My versions", assign: "Assign & share", progress: "Progress", editor: "Worksheet editor", scratch: "Scratchpad" };
-  const MB_ONLY_PAGES = ["library", "help", "instructors", "account"];
+  const MB_TITLES = { signin: "Account", account: "Account", codes: "Codes you have used", notes: "Notes", help: "Help & about", instructors: "For instructors", dash: "My versions", assign: "Assign & share", progress: "Progress", editor: "Worksheet editor", scratch: "Scratchpad" };
+  const MB_ONLY_PAGES = ["codes", "notes", "help", "instructors", "account"];
   React.useEffect(() => {
     if (!isMobile && MB_ONLY_PAGES.indexOf(page) !== -1) setPage("practice");
   }, [isMobile, page]);
-  function mbGoTab(id) {
+  function mbShow(tab) {
     setModal(null);
     setSheet(null);
     closeUnlock();
     setPage("practice");
-    setMtab(id);
+    setMtab(tab);
   }
   React.useEffect(() => {
     if (page === "practice") setMbBackTo(MB_TO_MENU);
   }, [page]);
-  function mbLeave(tab) {
-    setSheet(null);
-    setMbQuery("");
-    setMbBackTo(MB_TO_MENU);
-    setPage("practice");
-    setMtab(tab);
-  }
   function mbPush(pg, back) {
     setSheet(null);
     closeUnlock();
@@ -21895,17 +21987,149 @@ function App() {
       setPage(b.page);
       return;
     }
-    setMbBackTo(MB_TO_MENU);
-    setPage("practice");
-    setMtab(b.tab || "menu");
+    mbShow(b.tab || "menu");
   }
   const MB_TO_HELP = { page: "help", label: "Help & about", tab: "menu" };
   const MB_TO_INSTR = { page: "instructors", label: "For instructors", tab: "menu" };
-  function mbOpenWorksheet(key) {
-    const dest = mbBackTo && mbBackTo.tab === "derive" ? "derive" : "exercises";
-    openWorksheetKey(key);
-    mbLeave(dest);
+  const MB_TO_HOME = { tab: "home", label: "Home" };
+  const mbOver = sheet || (unlockOpen ? "unlock" : "");
+  const mbHere = (page !== "practice" ? "p/" + page + (page === "doc" ? docPath : "") : mtab) + (mbOver ? "+" + mbOver : "");
+  const mbUps = () => {
+    const out = [];
+    if (mbOver) out.push(mbHere.slice(0, mbHere.indexOf("+")));
+    if (page === "practice") return out.concat(mtab === "derive" ? ["sheet", "home"] : mtab === "sheet" ? ["home"] : []);
+    if (page === "progress") return out;
+    let b = mbBackTo || MB_TO_MENU;
+    if (b.page) {
+      out.push("p/" + b.page);
+      b = b.parent || MB_TO_MENU;
+    }
+    return out.concat(b.tab === "sheet" ? ["sheet", "home"] : [b.tab]);
+  };
+  const mbEntry = useRef(null);
+  const mbPopped = useRef(null);
+  const mbOwnBack = useRef(false);
+  const mbState = useRef(null);
+  mbState.current = { isMobile, fileKey, custom, LIB, places: { key: mbHere, ups: mbUps(), page, mtab, doc: docPath, back: mbBackTo, ws: custom ? null : fileKey } };
+  useEffect(() => {
+    if (!isMobile) return;
+    const here = mbState.current.places, H = window.history, from = mbEntry.current;
+    const put = (how, prev) => {
+      mbEntry.current = { key: here.key, prev, ups: here.ups };
+      try {
+        H[how](Object.assign({}, H.state, { mb: Object.assign({ prev }, here) }), "");
+      } catch (e) {
+      }
+    };
+    if (!from) {
+      const was = H.state && H.state.mb;
+      put("replaceState", was && was.key === here.key ? was.prev : null);
+      return;
+    }
+    if (from.key === here.key) {
+      mbPopped.current = null;
+      put("replaceState", from.prev);
+      return;
+    }
+    if (mbPopped.current === here.key) {
+      mbPopped.current = null;
+      return;
+    }
+    mbPopped.current = null;
+    if (from.prev === here.key) {
+      mbOwnBack.current = true;
+      mbEntry.current = { key: here.key, prev: null, ups: here.ups };
+      H.back();
+      return;
+    }
+    const up = from.ups.indexOf(here.key) !== -1;
+    put(up ? "replaceState" : "pushState", up ? null : from.key);
+  }, [isMobile, mbHere, fileKey]);
+  useEffect(() => {
+    const onPop = (e) => {
+      const to = e.state && e.state.mb, st = mbState.current;
+      if (!to) return;
+      mbEntry.current = { key: to.key, prev: to.prev, ups: to.ups || [] };
+      if (mbOwnBack.current) {
+        mbOwnBack.current = false;
+        return;
+      }
+      if (!st.isMobile) return;
+      mbPopped.current = to.key;
+      setModal(null);
+      closeUnlock();
+      setSettingsOpen(false);
+      setSheet(to.key.indexOf("+") !== -1 && to.key.split("+")[1] !== "unlock" ? to.key.split("+")[1] : null);
+      if (to.key.split("+")[1] === "unlock") setUnlockOpen(true);
+      if (to.doc) setDocPath(to.doc);
+      setMbBackTo(to.back || MB_TO_MENU);
+      setMtab(to.mtab);
+      setPage(to.page);
+      if (to.ws && !st.custom && to.ws !== st.fileKey && st.LIB.some((l) => l.key === to.ws)) {
+        setFileKey(to.ws);
+        setSel({ gi: 0, pi: 0 });
+      }
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  const mbFirst = useRef(true);
+  React.useLayoutEffect(() => {
+    if (!isMobile) return;
+    const el = document.querySelector(".mb-scroll[data-keep]");
+    if (el) el.scrollTop = mbScrolls.current[el.getAttribute("data-keep")] || 0;
+    if (mbFirst.current) {
+      mbFirst.current = false;
+      return;
+    }
+    if (mbOver) return;
+    const h = document.querySelector(".mb-h, .mb-push-title, .phone-stage .prob-title");
+    if (h) {
+      h.setAttribute("tabindex", "-1");
+      try {
+        h.focus({ preventScroll: true });
+      } catch (e) {
+      }
+    }
+  }, [isMobile, page, mtab, docPath]);
+  const wasHome = useRef(false);
+  useEffect(() => {
+    const on = mbHere === "home";
+    if (wasHome.current && !on && !mbOver) setUnlockSays("");
+    if (!mbOver) wasHome.current = on;
+  }, [mbHere]);
+  const mbKeep = (k) => ({ "data-keep": k, onScroll: (e) => {
+    mbScrolls.current[k] = e.currentTarget.scrollTop;
+  } });
+  const mbFlat = (l) => l.set.groups.filter(isShownGroup).flatMap((g) => g.problems.map((p) => ({ g, p, key: l.key + "/" + g.id + "/" + p.id })));
+  const mbTally = (l) => {
+    const f = mbFlat(l);
+    return { of: f.length, at: f.filter((x) => progress[x.key]).length };
+  };
+  const mbBegun = (k) => {
+    const w = !progress[k] && work[k];
+    return !!w && !!(w.meanings && Object.keys(w.meanings).length || w.lf && Object.keys(w.lf).length || w.answer || w.steps);
+  };
+  function mbNext(l) {
+    const flat = mbFlat(l), r = (Array.isArray(recents) ? recents : []).find((x) => x.ws === l.key);
+    const i = r ? flat.findIndex((x) => x.g.id + "." + x.p.id === r.ex) : -1;
+    const open = (x) => !progress[x.key];
+    const at = i >= 0 && open(flat[i]) ? i : flat.findIndex((x, j) => j > i && open(x));
+    const k = at >= 0 ? at : flat.findIndex(open);
+    if (k < 0) return null;
+    return Object.assign({ n: k + 1, of: flat.length, visited: k === i, begun: i >= 0 || flat.some((x) => progress[x.key]), l }, flat[k]);
   }
+  function mbContinue() {
+    const seen = {};
+    for (const r of Array.isArray(recents) ? recents : []) {
+      if (seen[r.ws]) continue;
+      seen[r.ws] = true;
+      const l = LIB.find((x) => x.key === r.ws), t2 = l && mbNext(l);
+      if (t2) return t2;
+    }
+    return null;
+  }
+  const mbOpen = (t2) => openRecent({ ws: t2.l.key, ex: t2.g.id + "." + t2.p.id });
   function mbCollections() {
     const cols = sidebarCollections().map((c) => ({ id: c.id, label: c.label, items: c.items, family: c.family || null }));
     if (isFullBuild && tier !== "anon" && classes && classes.length) {
@@ -21922,18 +22146,17 @@ function App() {
     return cols;
   }
   function renderMobileDeriveHead() {
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-dhead" }, /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        className: "mb-ws-btn",
-        onClick: () => mbPush("library", { tab: "derive", label: "Derive" }),
-        "aria-label": "Worksheet: " + (custom ? customName : lib ? lib.title : "none") + ". Switch worksheet"
-      },
-      /* @__PURE__ */ React.createElement("span", { className: "mb-ws-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-ws-kicker" }, custom ? custom.test ? "Test" : "Scratch" : collectionOf(lib) || "Worksheets"), /* @__PURE__ */ React.createElement("span", { className: "mb-ws-title-row" }, /* @__PURE__ */ React.createElement("span", { className: "mb-ws-title" }, custom ? customName : lib ? lib.title : "No worksheet"), /* @__PURE__ */ React.createElement("span", { className: "mb-ws-caret", "aria-hidden": "true" }, ico("chevron-down", 18))))
-    ), custom && custom.test ? /* @__PURE__ */ React.createElement("button", { type: "button", className: "cog-btn", onClick: () => openEditorSurface(), "aria-label": "Back to the worksheet editor", title: "Back to the worksheet editor" }, ico("edit-3", 18)) : renderSettingsCog());
+    const to = single ? "Scratchpad" : custom ? customName : lib ? lib.title : "Home";
+    const back = () => {
+      if (single) {
+        leaveCustom();
+        setMtab("home");
+        mbPush("scratch", MB_TO_INSTR);
+      } else mbShow(hasContent ? "sheet" : "home");
+    };
+    return /* @__PURE__ */ React.createElement("div", { className: "mb-dhead" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-back", onClick: back, "aria-label": "Back to " + to }, /* @__PURE__ */ React.createElement("span", { className: "mb-back-ico", "aria-hidden": "true" }, ico("chevron-left", 24)), /* @__PURE__ */ React.createElement("span", { className: "mb-back-to" }, to)), custom && custom.test && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-top-btn", onClick: () => openEditorSurface() }, ico("edit-3", 19), /* @__PURE__ */ React.createElement("span", null, "Editor")), hasContent && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-top-btn", "aria-haspopup": "dialog", onClick: () => setSheet("reference"), title: "Lexicon, Rules, Notes" }, ico("book-open", 19), /* @__PURE__ */ React.createElement("span", null, "Reference"), lexTodo > 0 && /* @__PURE__ */ React.createElement("span", { className: "todo-dot", key: curKey }, lexTodo, /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " to write"))));
   }
-  function renderMobileExercises() {
+  function renderMobileSheet() {
     const codeRows = (() => {
       if (!isFullBuild || !lib || custom) return null;
       const entry = composeCuratedForWorksheet(lib.key);
@@ -21981,7 +22204,43 @@ function App() {
       );
       return null;
     })();
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-view mb-exview" }, /* @__PURE__ */ React.createElement("div", { className: "mb-tab-head" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-th-back", onClick: () => mbPush("library", { tab: "exercises", label: "Exercises" }) }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2039"), "All worksheets"), /* @__PURE__ */ React.createElement("div", { className: "mb-th-row" }, /* @__PURE__ */ React.createElement("div", { className: "mb-th-title" }, custom ? customName : lib ? lib.title : "No worksheet"), probCount > 0 && /* @__PURE__ */ React.createElement("span", { className: "mb-th-score" }, doneCount, "/", probCount))), /* @__PURE__ */ React.createElement("div", { className: "mb-scroll mb-ex" }, hasContent ? renderExercisesScroll(() => setMtab("derive")) : /* @__PURE__ */ React.createElement("div", { className: "empty-note" }, "No worksheet is open. All worksheets, above, lists the library.")), hasContent && !custom && /* @__PURE__ */ React.createElement("div", { className: "mb-ex-foot" }, codeRows, /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-row", onClick: resetAllProgress, title: "Clear all progress for this worksheet" }, /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, ico("rotate-ccw", 18)), /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, "Reset all derivations"))));
+    const waiting = pendingOpen && !LIB.some((l) => l.key === pendingOpen.key);
+    const top = /* @__PURE__ */ React.createElement("div", { className: "mb-top" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-back", onClick: () => mbShow("home"), "aria-label": "Back to Home" }, /* @__PURE__ */ React.createElement("span", { className: "mb-back-ico", "aria-hidden": "true" }, ico("chevron-left", 24)), /* @__PURE__ */ React.createElement("span", { className: "mb-back-to" }, "Home")));
+    if (waiting) return /* @__PURE__ */ React.createElement("div", { className: "mb-view" }, top, /* @__PURE__ */ React.createElement("div", { className: "mb-scroll" }, libFetchRef.current[pendingOpen.key] === "error" ? /* @__PURE__ */ React.createElement("div", { className: "empty-note", role: "alert" }, "The worksheet did not arrive. Check your connection.", /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost", onClick: () => {
+      delete libFetchRef.current[pendingOpen.key];
+      ensureLibKeys([pendingOpen.key]);
+      setLibTries((n2) => n2 + 1);
+    } }, "Try again"))) : /* @__PURE__ */ React.createElement("div", { className: "empty-note", role: "status" }, "Opening the worksheet\u2026")));
+    if (!hasContent) return /* @__PURE__ */ React.createElement("div", { className: "mb-view" }, top, /* @__PURE__ */ React.createElement("div", { className: "mb-scroll" }, /* @__PURE__ */ React.createElement("h1", { className: "mb-h sr-only" }, "No worksheet"), /* @__PURE__ */ React.createElement("div", { className: "empty-note" }, "No worksheet is open. Home lists them.")));
+    const title = custom ? customName : lib.title, coll = custom ? custom.test ? "Test" : null : collectionOf(lib);
+    const next = custom ? null : mbNext(lib);
+    let after = null;
+    if (!custom && !next) {
+      const col = mbCollections().find((c) => c.items.some((l) => l.key === lib.key)), i = col ? col.items.findIndex((l) => l.key === lib.key) : -1;
+      after = i >= 0 ? col.items[i + 1] || null : null;
+    }
+    let n = 0;
+    return /* @__PURE__ */ React.createElement("div", { className: "mb-view mb-sheet" }, top, /* @__PURE__ */ React.createElement("div", { className: "mb-scroll", key: fileKey, ...mbKeep("sheet:" + fileKey) }, /* @__PURE__ */ React.createElement("div", { className: "mb-sheet-head" }, coll && coll !== title && coll !== BUILD.label && coll !== "COMPOSE" && /* @__PURE__ */ React.createElement("div", { className: "mb-over" }, coll), /* @__PURE__ */ React.createElement("h1", { className: "mb-h mb-sheet-title" }, title), /* @__PURE__ */ React.createElement("div", { className: "mb-sheet-prog" }, /* @__PURE__ */ React.createElement(MbBar, { at: doneCount, of: probCount }), /* @__PURE__ */ React.createElement("span", null, doneCount === 0 ? probCount + (probCount === 1 ? " exercise" : " exercises") : doneCount === probCount ? "All " + probCount + " solved" : doneCount + " of " + probCount + " solved")), /* @__PURE__ */ React.createElement("div", { className: "mb-sheet-acts" }, next && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary mb-go", onClick: () => mbOpen(next) }, next.begun ? "Continue with exercise " + next.n : "Start with exercise 1"), after && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary mb-go", onClick: () => openWorksheetKey(after.key) }, "Next worksheet: ", after.title), hasReading && !custom && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost mb-go", onClick: () => mbPush("notes", { tab: "sheet", label: "Worksheet" }) }, icoL("book-open"), "Read the notes"))), custom && custom.test && testRows(), groups.map((g, gi) => /* @__PURE__ */ React.createElement("section", { className: "mb-exs", key: g.id, "aria-label": g.title || void 0 }, g.title && !single && /* @__PURE__ */ React.createElement("h2", { className: "mb-exs-title" }, g.title), /* @__PURE__ */ React.createElement("div", { className: "mb-card" }, g.problems.map((p, pi) => {
+      const k = keyOf(g, p), done = !!progress[k], nc = done && noComposeKeys[k], begun = !done && mbBegun(k), here = next && next.key === k;
+      n += 1;
+      return /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          key: p.id,
+          className: "mb-exrow" + (done ? " done" : "") + (nc ? " nc" : "") + (begun ? " begun" : "") + (here ? " here" : ""),
+          onClick: () => {
+            setSel({ gi, pi });
+            mbShow("derive");
+          }
+        },
+        /* @__PURE__ */ React.createElement("span", { className: "mb-exnum", "aria-hidden": "true" }, done ? nc ? "\u2715" : "\u2713" : n),
+        /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, "Exercise ", n, ": "),
+        /* @__PURE__ */ React.createElement("span", { className: "mb-exrow-main" }, /* @__PURE__ */ React.createElement("span", { className: "gloss lx" }, navLabel(g, p)), begun ? readingTally(p, k, true) || /* @__PURE__ */ React.createElement("span", { className: "mb-exnote" }, "Started") : null),
+        done && /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, nc ? ", does not compose, done" : ", solved"),
+        /* @__PURE__ */ React.createElement("span", { className: "mb-caret", "aria-hidden": "true" }, ico("chevron-right", 18))
+      );
+    })))), !custom && /* @__PURE__ */ React.createElement("section", { className: "mb-exs mb-sheet-more", "aria-label": "This worksheet" }, /* @__PURE__ */ React.createElement("h2", { className: "mb-exs-title" }, "This worksheet"), /* @__PURE__ */ React.createElement("div", { className: "mb-card" }, codeRows, /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-row", onClick: resetAllProgress }, /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, ico("rotate-ccw", 18)), /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, "Reset all derivations"))))));
   }
   function renderMobileReference() {
     const tab = refTab === "notes" && !hasReading ? "lexicon" : refTab === "rules" || refTab === "notes" ? refTab : "lexicon";
@@ -22022,7 +22281,7 @@ function App() {
         onClick: () => setRefTab("notes")
       },
       "Notes"
-    )), /* @__PURE__ */ React.createElement("div", { className: "mb-ref-body", role: "tabpanel", id: "mb-ref-panel", "aria-labelledby": "mb-ref-tab-" + tab }, tab === "rules" ? /* @__PURE__ */ React.createElement("div", { className: "rp-rules" }, /* @__PURE__ */ React.createElement("div", { className: "rp-rules-intro" }, asTeacher ? /* @__PURE__ */ React.createElement(React.Fragment, null, "Choose which rules and type-shifts are active for ", /* @__PURE__ */ React.createElement("b", null, custom ? customName : lib && lib.title), ".") : "Rules available in this exercise. Instructors can switch these on or off in the editor."), /* @__PURE__ */ React.createElement(RulesContent, { allowed, setAllowed, toggleRule, toggleShift, readOnly: !asTeacher }), asTeacher && /* @__PURE__ */ React.createElement("div", { className: "rp-rules-foot" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost", onClick: () => setAllowedMap((m) => {
+    )), /* @__PURE__ */ React.createElement("div", { className: "mb-ref-body", role: "tabpanel", id: "mb-ref-panel", tabIndex: 0, "aria-labelledby": "mb-ref-tab-" + tab }, tab === "rules" ? /* @__PURE__ */ React.createElement("div", { className: "rp-rules" }, /* @__PURE__ */ React.createElement("div", { className: "rp-rules-intro" }, asTeacher ? /* @__PURE__ */ React.createElement(React.Fragment, null, "Choose which rules and type-shifts are active for ", /* @__PURE__ */ React.createElement("b", null, custom ? customName : lib && lib.title), ".") : "Rules available in this exercise. Instructors can switch these on or off in the editor."), /* @__PURE__ */ React.createElement(RulesContent, { allowed, setAllowed, toggleRule, toggleShift, readOnly: !asTeacher }), asTeacher && /* @__PURE__ */ React.createElement("div", { className: "rp-rules-foot" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost", onClick: () => setAllowedMap((m) => {
       const n = { ...m };
       delete n[allowKey];
       return n;
@@ -22034,34 +22293,17 @@ function App() {
   function mbRow(key, glyph, label, note, onActivate, opts) {
     const o = opts || {};
     if (o.href) {
-      return /* @__PURE__ */ React.createElement("a", { className: "mb-row", key, href: o.href }, /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, glyph), /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, label), note != null && /* @__PURE__ */ React.createElement("span", { className: "mb-row-note" }, note), /* @__PURE__ */ React.createElement("span", { className: "mb-row-caret", "aria-hidden": "true" }, "\u203A"));
+      return /* @__PURE__ */ React.createElement("a", { className: "mb-row", key, href: o.href }, /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, glyph), /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, label), note != null && /* @__PURE__ */ React.createElement("span", { className: "mb-row-note" }, note), /* @__PURE__ */ React.createElement("span", { className: "mb-caret", "aria-hidden": "true" }, ico("chevron-right", 18)));
     }
-    return /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-row", key, onClick: onActivate, disabled: o.disabled || void 0 }, /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, glyph), /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, label), note != null && /* @__PURE__ */ React.createElement("span", { className: "mb-row-note" }, note), /* @__PURE__ */ React.createElement("span", { className: "mb-row-caret", "aria-hidden": "true" }, "\u203A"));
+    return /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-row", key, onClick: onActivate, disabled: o.disabled || void 0 }, /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, glyph), /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, label), note != null && /* @__PURE__ */ React.createElement("span", { className: "mb-row-note" }, note), /* @__PURE__ */ React.createElement("span", { className: "mb-caret", "aria-hidden": "true" }, ico("chevron-right", 18)));
   }
-  function mbWsRow(l, sub) {
-    const on = !custom && l.key === fileKey;
-    const n = l.set.groups.reduce((a, g) => a + g.problems.length, 0);
-    return /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        key: l.key,
-        className: "mb-row mb-ws-row" + (on ? " on" : "") + (sub ? " mb-sub" : ""),
-        "aria-current": on ? "true" : void 0,
-        onClick: () => mbOpenWorksheet(l.key)
-      },
-      /* @__PURE__ */ React.createElement("span", { className: "mb-ws-dot", "aria-hidden": "true" }),
-      /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, l.title),
-      /* @__PURE__ */ React.createElement("span", { className: "mb-row-note" }, n)
-    );
-  }
-  function mbKicker(glyph, label) {
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-kicker" }, /* @__PURE__ */ React.createElement("span", { className: "mb-kicker-glyph", "aria-hidden": "true" }, glyph), label);
+  function mbWsRow(l, over) {
+    const t2 = mbTally(l);
+    return /* @__PURE__ */ React.createElement("button", { type: "button", key: l.key, className: "mb-wsrow", onClick: () => openWorksheetKey(l.key) }, /* @__PURE__ */ React.createElement(MbRing, { at: t2.at, of: t2.of }), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-main" }, over && /* @__PURE__ */ React.createElement("span", { className: "mb-over" }, over), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-title" }, l.title), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-note" }, t2.at === 0 ? t2.of + (t2.of === 1 ? " exercise" : " exercises") : t2.at === t2.of ? "All " + t2.of + " solved" : t2.at + " of " + t2.of + " solved")), /* @__PURE__ */ React.createElement("span", { className: "mb-caret", "aria-hidden": "true" }, ico("chevron-right", 18)));
   }
   function renderMobileMenu() {
     const id = accountIdent();
-    const t2 = resumeTarget();
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-view mb-menu" }, /* @__PURE__ */ React.createElement("div", { className: "mb-scroll" }, isFullBuild && /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "mb-view mb-menu" }, /* @__PURE__ */ React.createElement("div", { className: "mb-scroll" }, /* @__PURE__ */ React.createElement("h1", { className: "mb-h mb-page-h" }, "Menu"), isFullBuild && /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -22075,26 +22317,23 @@ function App() {
       },
       /* @__PURE__ */ React.createElement("span", { className: "mb-acct-av" + (id.anon ? " anon" : ""), "aria-hidden": "true" }, id.anon ? ico("user", 18) : id.initial),
       /* @__PURE__ */ React.createElement("span", { className: "mb-acct-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-acct-name" }, id.main), /* @__PURE__ */ React.createElement("span", { className: "mb-acct-sub" }, id.sub)),
-      /* @__PURE__ */ React.createElement("span", { className: "mb-row-caret", "aria-hidden": "true" }, "\u203A")
-    ), t2 && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-resume", onClick: () => {
-      openRecent(t2.r);
-      mbLeave("derive");
-    } }, /* @__PURE__ */ React.createElement("span", { className: "mb-resume-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-resume-kicker" }, "Resume"), /* @__PURE__ */ React.createElement("span", { className: "mb-resume-label lx" }, t2.p ? navLabel(t2.g, t2.p) : t2.l.title), /* @__PURE__ */ React.createElement("span", { className: "mb-resume-sub" }, t2.l.title, t2.p ? " \xB7 " + t2.n + " of " + t2.count : "")), /* @__PURE__ */ React.createElement("span", { className: "mb-resume-caret", "aria-hidden": "true" }, "\u203A")), /* @__PURE__ */ React.createElement("div", { className: "mb-menu-list" }, mbRow("ws", ico("layers", 18), "Worksheets", custom ? customName : lib ? lib.title : null, () => mbPush("library")), mbRow("progress", ico("check-circle", 18), "Progress", grandSolved + " solved", () => mbPush("progress")), showInstr && mbRow("instr", ico("briefcase", 18), "For instructors", null, () => mbPush("instructors")), isFullBuild && mbRow("help", ico("help-circle", 18), "Help & about", null, () => mbPush("help")), mbRow("settings", ico("settings", 18), "Settings", null, () => setSheet("settings"))), /* @__PURE__ */ React.createElement("div", { className: "mb-stamp" }, BUILD.label || "COMPOSE", BUILD.version ? " \xB7 v" + BUILD.version : "", BUILD.date ? " \xB7 " + BUILD.date : "")));
+      /* @__PURE__ */ React.createElement("span", { className: "mb-caret", "aria-hidden": "true" }, ico("chevron-right", 18))
+    ), /* @__PURE__ */ React.createElement("div", { className: "mb-card mb-inset" }, showInstr && mbRow("instr", ico("briefcase", 18), "For instructors", null, () => mbPush("instructors")), isFullBuild && mbRow("help", ico("help-circle", 18), "Help & about", null, () => mbPush("help")), mbRow("settings", ico("settings", 18), "Settings", null, () => setSheet("settings"))), /* @__PURE__ */ React.createElement("div", { className: "mb-stamp" }, BUILD.label || "COMPOSE", BUILD.version ? " \xB7 v" + BUILD.version : "", BUILD.date ? " \xB7 " + BUILD.date : "")));
   }
   function renderMbHelp() {
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-page" }, HELP_PAGES.map((d) => mbRow("doc" + d.path, d.glyph, d.title, null, () => {
+    return /* @__PURE__ */ React.createElement("div", { className: "mb-page" }, /* @__PURE__ */ React.createElement("div", { className: "mb-card mb-inset" }, HELP_PAGES.map((d) => mbRow("doc" + d.path, d.glyph, d.title, null, () => {
       setMbBackTo(MB_TO_HELP);
       openDoc(d.path);
-    })), canSendFeedback && mbRow("feedback", ico("message-square", 18), "Send feedback", null, () => openFeedback()));
+    })), canSendFeedback && mbRow("feedback", ico("message-square", 18), "Send feedback", null, () => openFeedback())));
   }
   function renderMbInstructors() {
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-page" }, mbKicker(ico("edit-3", 12), "Author"), mbRow("editor", ico("edit-3", 18), "Worksheet editor", null, () => openEditorSurface()), mbRow("scratch", ico("edit", 18), "Scratchpad", null, () => mbPush("scratch", MB_TO_INSTR)), mbRow("notes", ico("align-left", 18), "Reading editor", null, () => setModal("reading")), mbRow("import", ico("upload", 18), "Import worksheet\u2026", null, () => {
+    return /* @__PURE__ */ React.createElement("div", { className: "mb-page" }, /* @__PURE__ */ React.createElement("h2", { className: "mb-shelf-name" }, "Author"), /* @__PURE__ */ React.createElement("div", { className: "mb-card" }, mbRow("editor", ico("edit-3", 18), "Worksheet editor", null, () => openEditorSurface()), mbRow("scratch", ico("edit", 18), "Scratchpad", null, () => mbPush("scratch", MB_TO_INSTR)), mbRow("notes", ico("align-left", 18), "Reading editor", null, () => setModal("reading")), mbRow("import", ico("upload", 18), "Import worksheet\u2026", null, () => {
       setLoadErr(null);
       if (fileInput.current) fileInput.current.click();
-    }), isFullBuild && tier === "instructor" && /* @__PURE__ */ React.createElement("div", null, mbKicker(ico("users", 12), "Classes"), mbRow("assign", ico("users", 18), "Assign & share", null, () => mbPush("assign", MB_TO_INSTR)), mbRow("dash", ico("globe", 18), "My versions", null, () => mbPush("dash", MB_TO_INSTR))), isFullBuild && GUIDE_PAGE && /* @__PURE__ */ React.createElement("div", null, mbKicker(ico("map", 12), "Guide"), mbRow("guide", GUIDE_PAGE.glyph, GUIDE_PAGE.title, null, () => {
+    })), isFullBuild && tier === "instructor" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("h2", { className: "mb-shelf-name" }, "Classes"), /* @__PURE__ */ React.createElement("div", { className: "mb-card" }, mbRow("assign", ico("users", 18), "Assign & share", null, () => mbPush("assign", MB_TO_INSTR)), mbRow("dash", ico("globe", 18), "My versions", null, () => mbPush("dash", MB_TO_INSTR)))), isFullBuild && GUIDE_PAGE && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("h2", { className: "mb-shelf-name" }, "Guide"), /* @__PURE__ */ React.createElement("div", { className: "mb-card" }, mbRow("guide", GUIDE_PAGE.glyph, GUIDE_PAGE.title, null, () => {
       setMbBackTo(MB_TO_INSTR);
       openDoc(GUIDE_PAGE.path);
-    })));
+    }))));
   }
   function renderMbAccount() {
     if (tier === "anon") {
@@ -22105,142 +22344,106 @@ function App() {
     }
     return /* @__PURE__ */ React.createElement("div", { className: "mb-page mb-account" }, /* @__PURE__ */ React.createElement("div", { className: "mb-id" }, /* @__PURE__ */ React.createElement("span", { className: "mb-id-avatar", "aria-hidden": "true" }, accountIdent().initial), /* @__PURE__ */ React.createElement("span", { className: "mb-id-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-id-email" }, auth.record && auth.record.email || "Signed in"), /* @__PURE__ */ React.createElement("span", { className: "mb-id-tier" }, tier === "instructor" ? "Instructor" : "Student")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-signout", onClick: () => {
       setAuth(null);
-      mbLeave("menu");
+      mbShow("menu");
     } }, "Sign out")), /* @__PURE__ */ React.createElement("div", { className: "mb-acct-rows" }, mbRow("password", ico("key", 18), "Change password", null, () => openAcct("password")), mbRow("delete-account", ico("trash-2", 18), "Delete account", null, () => openAcct("delete"))));
   }
   function mbPageTitle() {
     if (page === "doc") return (DOC_PAGES.find((d) => d.path === docPath) || {}).title || "Help";
     return MB_TITLES[page] || "";
   }
+  const mbTabs = isMobile && !(page === "practice" && mtab === "derive");
   function renderMobileMain() {
+    if (page === "progress") return /* @__PURE__ */ React.createElement("div", { className: "mb-view mb-push" }, /* @__PURE__ */ React.createElement("div", { className: "mb-push-body mb-tab-page" }, renderPageView()));
     if (page !== "practice") {
-      return /* @__PURE__ */ React.createElement("div", { className: "mb-view mb-push" }, /* @__PURE__ */ React.createElement("div", { className: "mb-push-head" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-push-back", onClick: mbBack }, "\u2039 ", mbBackTo && mbBackTo.label || "Menu"), /* @__PURE__ */ React.createElement("span", { className: "mb-push-title" }, mbPageTitle()), /* @__PURE__ */ React.createElement("span", { className: "mb-push-pad", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", { className: "mb-push-body" }, renderPageView()));
+      return /* @__PURE__ */ React.createElement("div", { className: "mb-view mb-push" }, /* @__PURE__ */ React.createElement("div", { className: "mb-top" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-back", onClick: mbBack, "aria-label": "Back to " + (mbBackTo && mbBackTo.label || "Menu") }, /* @__PURE__ */ React.createElement("span", { className: "mb-back-ico", "aria-hidden": "true" }, ico("chevron-left", 24)), /* @__PURE__ */ React.createElement("span", { className: "mb-back-to" }, mbBackTo && mbBackTo.label || "Menu")), /* @__PURE__ */ React.createElement("span", { className: "mb-push-title", role: "heading", "aria-level": "1" }, mbPageTitle())), /* @__PURE__ */ React.createElement("div", { className: "mb-push-body" }, renderPageView()));
     }
-    if (mtab === "derive") return /* @__PURE__ */ React.createElement(React.Fragment, null, renderMobileDeriveHead(), renderCenter());
-    if (mtab === "exercises") return renderMobileExercises();
-    if (mtab === "reference") return renderMobileReference();
-    return renderMobileMenu();
+    if (mtab === "derive") return /* @__PURE__ */ React.createElement("div", { className: "mb-derive" }, renderMobileDeriveHead(), renderCenter());
+    if (mtab === "sheet") return renderMobileSheet();
+    if (mtab === "menu") return renderMobileMenu();
+    return renderMobileHome();
   }
   function renderMobileFoot() {
-    const pushed = page !== "practice";
+    const at = page === "progress" ? "progress" : page !== "practice" ? (mbBackTo && mbBackTo.tab) === "menu" ? "menu" : "home" : mtab === "menu" ? "menu" : "home";
     const tabs = [
-      { id: "derive", glyph: ico("tree", 21), label: "Derive" },
-      { id: "exercises", glyph: ico("list", 21), label: "Exercises" },
-      { id: "reference", glyph: ico("book-open", 21), label: "Reference" },
-      { id: "menu", glyph: ico("more-horizontal", 21), label: "Menu" }
+      { id: "home", glyph: ico("home", 21), label: "Home", go: () => mbShow("home") },
+      { id: "progress", glyph: ico("check-circle", 21), label: "Progress", go: () => mbPush("progress", MB_TO_HOME) },
+      { id: "menu", glyph: ico("more-horizontal", 21), label: "Menu", go: () => mbShow("menu") }
     ];
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-foot mb-foot-slim" }, /* @__PURE__ */ React.createElement("nav", { className: "mb-tabbar", role: "tablist", "aria-label": "Main tabs" }, tabs.map((tb) => {
-      const on = pushed ? tb.id === (mbBackTo && mbBackTo.tab || "menu") : mtab === tb.id;
-      return /* @__PURE__ */ React.createElement(
-        "button",
-        {
-          key: tb.id,
-          type: "button",
-          role: "tab",
-          "aria-selected": on,
-          className: "mb-tab" + (on ? " on" : ""),
-          onClick: () => mbGoTab(tb.id)
-        },
-        /* @__PURE__ */ React.createElement("span", { className: "mb-tab-glyph", "aria-hidden": "true" }, tb.glyph),
-        /* @__PURE__ */ React.createElement("span", { className: "mb-tab-label" }, tb.label),
-        tb.id === "reference" && lexTodo > 0 && /* @__PURE__ */ React.createElement("span", { className: "todo-dot", key: curKey }, lexTodo, /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " to write"))
-      );
-    })));
+    return /* @__PURE__ */ React.createElement("div", { className: "mb-foot" }, /* @__PURE__ */ React.createElement("nav", { className: "mb-tabbar", "aria-label": "Main" }, tabs.map((tb) => /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        key: tb.id,
+        type: "button",
+        "aria-current": at === tb.id ? "page" : void 0,
+        className: "mb-tab" + (at === tb.id ? " on" : ""),
+        onClick: tb.go
+      },
+      /* @__PURE__ */ React.createElement("span", { className: "mb-tab-glyph", "aria-hidden": "true" }, tb.glyph),
+      /* @__PURE__ */ React.createElement("span", { className: "mb-tab-label" }, tb.label)
+    ))));
   }
-  function renderMbLibrary() {
+  const MB_FAMS = { cc: "Coppock & Champollion", hk: "Heim & Kratzer", aps: "Altshuler, Parsons & Schwarzschild" };
+  function renderMobileHome() {
     const q = mbQuery.trim().toLowerCase();
-    const results = q ? LIB.filter((l) => (l.title || "").toLowerCase().includes(q)).slice(0, 24) : null;
-    const cols = mbCollections();
+    const results = q ? LIB.filter((l) => ((l.title || "") + " " + (collectionOf(l) || "")).toLowerCase().includes(q)).slice(0, 30) : null;
+    const cols = mbCollections(), total = cols.reduce((a, c) => a + c.items.length, 0);
+    const all = total <= 8;
     const activeCol = cols.find((c) => c.items.some((l) => !custom && l.key === fileKey));
     const openId = openColl != null ? openColl : activeCol ? activeCol.id : cols[0] && cols[0].id;
-    const FAMS = { cc: "Coppock & Champollion", hk: "Heim & Kratzer", aps: "Altshuler, Parsons & Schwarzschild" };
-    const activeFam = activeCol ? activeCol.family : null;
-    const renderColl = (c) => /* @__PURE__ */ React.createElement("div", { key: c.id }, /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        className: "mb-coll-head",
-        "aria-expanded": openId === c.id,
-        onClick: () => setOpenColl(openId === c.id ? "" : c.id)
-      },
-      /* @__PURE__ */ React.createElement("span", { className: "mb-coll-caret", "aria-hidden": "true" }, openId === c.id ? "\u25BE" : "\u25B8"),
-      /* @__PURE__ */ React.createElement("span", { className: "mb-coll-label" }, c.label),
-      /* @__PURE__ */ React.createElement("span", { className: "mb-coll-count" }, c.items.length)
-    ), openId === c.id && c.items.map((l) => mbWsRow(l)), openId === c.id && c.klass && c.items.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "empty-note" }, "This class has no worksheets yet."), openId === c.id && c.klass && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-row mb-leave-row", onClick: () => leaveClass(c.klass) }, /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, ico("x", 18)), /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, "Leave this class\u2026")), openId === c.id && c.own && c.items.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "empty-note" }, "This version has no worksheets yet."), openId === c.id && c.own && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-row", onClick: () => shareVersionById(c.own.id) }, /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, ico("hash", 18)), /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, "Code & QR")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-row", onClick: () => openHostedEditor(c.own) }, /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, "\u270E"), /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, "Edit in worksheet editor"))));
-    const grouped = [];
-    const seenFam = {};
+    const cont = mbContinue();
+    const start = !cont && grandSolved === 0 && total === 1 ? LIB[0] : null;
+    const name = ASSIGNMENT && ASSIGNMENT.title || "COMPOSE";
+    const extras = (c) => c.klass ? /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-row mb-leave-row", onClick: () => leaveClass(c.klass) }, /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, ico("x", 18)), /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, "Leave this class\u2026")) : c.own ? /* @__PURE__ */ React.createElement(React.Fragment, null, mbRow("q:" + c.id, ico("hash", 18), "Code & QR", null, () => shareVersionById(c.own.id)), mbRow("e:" + c.id, ico("edit-3", 18), "Edit in the worksheet editor", null, () => openHostedEditor(c.own))) : null;
+    const group2 = (c) => {
+      if (cols.length === 1 && c.id === "__loose" && c.items.length > 1) return /* @__PURE__ */ React.createElement("div", { className: "mb-card", key: c.id }, c.items.map((l) => mbWsRow(l)));
+      if (c.items.length === 1 && !c.klass && !c.own) return /* @__PURE__ */ React.createElement("div", { className: "mb-card", key: c.id }, mbWsRow(c.items[0], c.label === c.items[0].title || c.id === "__loose" ? null : c.label));
+      const on = all || openId === c.id;
+      const t2 = c.items.reduce((a, l) => {
+        const x = mbTally(l);
+        return { at: a.at + x.at, of: a.of + x.of };
+      }, { at: 0, of: 0 });
+      const says = c.items.length === 0 ? "No worksheets yet" : c.items.length + " worksheets" + (t2.at ? " \xB7 " + (t2.at === t2.of ? "all solved" : t2.at + " of " + t2.of + " solved") : "");
+      const label = /* @__PURE__ */ React.createElement("span", { className: "mb-group-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-group-name" }, c.label), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-note" }, says));
+      return /* @__PURE__ */ React.createElement("div", { className: "mb-card mb-group" + (on ? " open" : ""), key: c.id }, /* @__PURE__ */ React.createElement("h3", { className: "mb-group-h" }, all ? /* @__PURE__ */ React.createElement("span", { className: "mb-group-head" }, label) : /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-group-head", "aria-expanded": on, onClick: () => setOpenColl(on ? "" : c.id) }, label, /* @__PURE__ */ React.createElement("span", { className: "mb-caret", "aria-hidden": "true" }, ico("chevron-down", 20)))), on && c.items.map((l) => mbWsRow(l)), on && extras(c));
+    };
+    const shelves = [];
     cols.forEach((c) => {
-      if (!c.family) {
-        grouped.push(renderColl(c));
-        return;
-      }
-      if (seenFam[c.family]) return;
-      seenFam[c.family] = true;
-      const fk = c.family;
-      const famCols = cols.filter((x) => x.family === fk);
-      const famOpen = (openFam != null ? openFam : activeFam) === fk;
-      const total = famCols.reduce((a, x) => a + x.items.length, 0);
-      grouped.push(
-        /* @__PURE__ */ React.createElement("div", { key: "fam:" + fk }, /* @__PURE__ */ React.createElement(
-          "button",
-          {
-            type: "button",
-            className: "mb-coll-head mb-fam-head",
-            "aria-expanded": famOpen,
-            onClick: () => setOpenFam(famOpen ? "" : fk)
-          },
-          /* @__PURE__ */ React.createElement("span", { className: "mb-coll-caret", "aria-hidden": "true" }, famOpen ? "\u25BE" : "\u25B8"),
-          /* @__PURE__ */ React.createElement("span", { className: "mb-coll-label" }, FAMS[fk] || fk),
-          /* @__PURE__ */ React.createElement("span", { className: "mb-coll-count" }, total)
-        ), famOpen && /* @__PURE__ */ React.createElement("div", { className: "mb-fam-body" }, famCols.map(renderColl)))
-      );
+      const f = c.family || (c.klass ? "class" : "");
+      const last = shelves[shelves.length - 1];
+      if (last && last.f === f) last.cols.push(c);
+      else shelves.push({ f, cols: [c] });
     });
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-page mb-ws-list" }, /* @__PURE__ */ React.createElement("div", { className: "mb-search" }, /* @__PURE__ */ React.createElement("span", { className: "mb-search-glyph", "aria-hidden": "true" }, ico("search", 16)), /* @__PURE__ */ React.createElement(
-      "input",
-      {
-        value: mbQuery,
-        onChange: (e) => setMbQuery(e.target.value),
-        "aria-label": "Search worksheets",
-        placeholder: "Search worksheets\u2026"
-      }
-    )), isFullBuild && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-unlock-btn", onClick: () => {
+    return /* @__PURE__ */ React.createElement("div", { className: "mb-view mb-home" }, /* @__PURE__ */ React.createElement("div", { className: "mb-scroll", ...mbKeep("home") }, /* @__PURE__ */ React.createElement("header", { className: "mb-home-top" }, /* @__PURE__ */ React.createElement("h1", { className: "mb-h mb-home-name" }, name), isFullBuild && tier === "anon" && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-top-btn", onClick: () => {
+      setSigninMode("login");
+      mbPush("signin", MB_TO_HOME);
+    } }, ico("user", 18), /* @__PURE__ */ React.createElement("span", null, "Sign in"))), !cont && grandSolved === 0 && /* @__PURE__ */ React.createElement("p", { className: "mb-home-says" }, "Each exercise is a sentence with its tree. Work out what every node means, from the words up to the sentence.", ASSIGNMENT ? " Your work is kept in this browser, so come back on this device to go on with it." : ""), unlockSays && /* @__PURE__ */ React.createElement("div", { className: "mb-said" }, ico("unlock", 17), /* @__PURE__ */ React.createElement("span", null, unlockSays)), cont && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-cont", onClick: () => mbOpen(cont) }, /* @__PURE__ */ React.createElement("span", { className: "mb-cont-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-over" }, cont.visited ? "Continue" : "Next exercise"), /* @__PURE__ */ React.createElement("span", { className: "mb-cont-ex lx" }, navLabel(cont.g, cont.p)), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-note" }, cont.l.title, " \xB7 exercise ", cont.n, " of ", cont.of)), /* @__PURE__ */ React.createElement("span", { className: "mb-cont-go", "aria-hidden": "true" }, ico("chevron-right", 24))), start && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-cont", onClick: () => openWorksheetKey(start.key) }, /* @__PURE__ */ React.createElement("span", { className: "mb-cont-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-over" }, "Start here"), /* @__PURE__ */ React.createElement("span", { className: "mb-cont-ex" }, start.title), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-note" }, mbTally(start).of, " exercises")), /* @__PURE__ */ React.createElement("span", { className: "mb-cont-go", "aria-hidden": "true" }, ico("chevron-right", 24))), isFullBuild && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost mb-unlock-btn", onClick: () => {
       setSheet(null);
       setUnlockOpen(true);
-    } }, ico("unlock", 17), /* @__PURE__ */ React.createElement("span", null, "Unlock with a code")), results ? /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "mb-kicker" }, results.length, " ", results.length === 1 ? "result" : "results"), results.map((l) => mbWsRow(l)), results.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "empty-note" }, "Nothing matches \u201C", mbQuery.trim(), "\u201D. Try a chapter number, or a phrase from a worksheet title.")) : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "mb-kicker" }, "Library"), cols.length === 1 && cols[0].id === "__loose" && !(ASSIGNMENT && ASSIGNMENT.title) ? cols[0].items.map((l) => mbWsRow(l)) : grouped), !results && isFullBuild && unlockedEntries.length > 0 && /* @__PURE__ */ React.createElement("div", null, mbKicker(ico("unlock", 12), "Unlocked"), unlockedEntries.map((e) => /* @__PURE__ */ React.createElement("div", { className: "mb-row-split", key: "unl:" + e.key }, mbRow("unl:" + e.key, ico("unlock", 18), e.title, null, () => {
-      openCuratedEntry(e);
-      mbLeave("exercises");
-    }), /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        className: "mb-row-side",
-        title: "Remove from your list (the code unlocks it again any time)",
-        "aria-label": "Remove " + e.title + " from your list",
-        onClick: () => removeUnlocked(e.key)
-      },
-      ico("x", 14)
-    )))), !results && isFullBuild && tier === "instructor" && /* @__PURE__ */ React.createElement("div", null, mbKicker(ico("book", 12), "Full library"), [["cc", "Coppock & Champollion"], ["hk", "Heim & Kratzer"], ["aps", "Altshuler, Parsons & Schwarzschild"], ["papers", "Classic papers"]].map(([fk, label]) => {
+    } }, ico("unlock", 17), /* @__PURE__ */ React.createElement("span", null, "Unlock with a code")), total > 8 && /* @__PURE__ */ React.createElement("div", { className: "mb-search" }, /* @__PURE__ */ React.createElement("span", { className: "mb-search-glyph", "aria-hidden": "true" }, ico("search", 17)), /* @__PURE__ */ React.createElement("input", { type: "search", value: mbQuery, onChange: (e) => setMbQuery(e.target.value), "aria-label": "Search worksheets", placeholder: "Search worksheets" })), results ? /* @__PURE__ */ React.createElement("section", { className: "mb-shelf", "aria-label": "Search results" }, /* @__PURE__ */ React.createElement("h2", { className: "mb-shelf-name", role: "status" }, results.length === 0 ? "Nothing matches \u201C" + mbQuery.trim() + "\u201D" : results.length + (results.length === 1 ? " worksheet" : " worksheets")), results.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "mb-card" }, results.map((l) => mbWsRow(l, collectionOf(l) === l.title ? null : collectionOf(l))))) : /* @__PURE__ */ React.createElement(React.Fragment, null, !start && shelves.map((s, i) => /* @__PURE__ */ React.createElement("section", { className: "mb-shelf", key: s.f + i, "aria-label": MB_FAMS[s.f] || void 0 }, /* @__PURE__ */ React.createElement("h2", { className: "mb-shelf-name" }, MB_FAMS[s.f] || (s.f === "class" ? s.cols.length > 1 ? "Your classes" : "Your class" : i === 0 ? "Worksheets" : "More worksheets")), s.cols.map(group2))), LIB.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "empty-note" }, "No worksheets yet. Open a file, or unlock some with a code."), isFullBuild && tier === "instructor" && /* @__PURE__ */ React.createElement("section", { className: "mb-shelf", "aria-label": "Full library" }, /* @__PURE__ */ React.createElement("h2", { className: "mb-shelf-name" }, "Full library"), /* @__PURE__ */ React.createElement("div", { className: "mb-card" }, [["cc", MB_FAMS.cc], ["hk", MB_FAMS.hk], ["aps", MB_FAMS.aps], ["papers", "Classic papers"]].map(([fk, label]) => {
       const fe = composeCuratedByKey(fk);
-      return /* @__PURE__ */ React.createElement("div", { className: "mb-row-split", key: "lib:" + fk }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-row", onClick: () => {
-        if (fe) {
-          applyCuratedEntry(fe);
-          mbLeave("exercises");
-        }
-      } }, /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, ico("book", 18)), /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, label)), fe && /* @__PURE__ */ React.createElement(
+      return /* @__PURE__ */ React.createElement("div", { className: "mb-row-split", key: "lib:" + fk }, mbRow("lib:" + fk, ico("book", 18), label, null, () => {
+        if (fe) applyCuratedEntry(fe);
+      }), fe && /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
           className: "mb-row-side",
-          title: "Unlock code for the whole " + label + " collection \u2014 code + QR",
+          title: "Unlock code for the whole " + label + " collection: code and QR",
           "aria-label": "Unlock code for " + label,
           onClick: () => setCodeEntry(fe)
         },
-        ico("hash", 13)
+        ico("hash", 15)
       ));
-    })), /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-row", onClick: () => {
+    }))), /* @__PURE__ */ React.createElement("section", { className: "mb-shelf", "aria-label": "Other ways in" }, /* @__PURE__ */ React.createElement("div", { className: "mb-card" }, mbRow("file", ico("folder", 18), "Open a file\u2026", null, () => {
       setLoadErr(null);
       if (fileInput.current) fileInput.current.click();
-    } }, /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, ico("folder", 18)), /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, "Open a file\u2026")));
+    }), isFullBuild && unlockedEntries.length > 0 && mbRow("codes", ico("unlock", 18), "Codes you have used", unlockedEntries.length, () => mbPush("codes", MB_TO_HOME)), isFullBuild && mbRow("help", ico("help-circle", 18), "How it works", null, () => {
+      setMbBackTo(MB_TO_HOME);
+      openDoc("/help/");
+    }))))));
+  }
+  function renderMbCodes() {
+    return /* @__PURE__ */ React.createElement("div", { className: "mb-page" }, /* @__PURE__ */ React.createElement("p", { className: "mb-page-says" }, "Taking a set off removes its worksheets from Home. Your work on them is kept, and the code unlocks them again."), /* @__PURE__ */ React.createElement("div", { className: "mb-card mb-inset" }, unlockedEntries.map((e) => /* @__PURE__ */ React.createElement("div", { className: "mb-row-split", key: e.key }, /* @__PURE__ */ React.createElement("span", { className: "mb-row" }, /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, ico("unlock", 18)), /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, e.title), /* @__PURE__ */ React.createElement("span", { className: "mb-row-note mono" }, e.code)), /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-row-side", "aria-label": "Take " + e.title + " off the list", onClick: () => removeUnlocked(e.key) }, ico("x", 17)))), unlockedEntries.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "empty-note" }, "None are left on the list.")));
   }
   return /* @__PURE__ */ React.createElement(
     "div",
@@ -22346,7 +22549,8 @@ function App() {
       "\u2039 Lexicon \xB7 Rules \xB7 Notes",
       lexTodo > 0 && /* @__PURE__ */ React.createElement("span", { className: "todo-pill", key: curKey }, lexTodo, " to write")
     ))),
-    isMobile && renderMobileFoot(),
+    mbTabs && renderMobileFoot(),
+    isMobile && sheet === "reference" && hasContent && /* @__PURE__ */ React.createElement(Sheet, { title: "Reference", side: "bottom", className: "mb-ref-sheet", onClose: () => setSheet(null) }, renderMobileReference()),
     isTablet && renderTabletDrawers(),
     (isMobile || isTablet) && sheet === "settings" && /* @__PURE__ */ React.createElement(Sheet, { title: "Settings", side: "bottom", className: "sheet-list mb-settings-sheet", onClose: () => setSheet(null) }, /* @__PURE__ */ React.createElement("div", { className: "settings-pop settings-in-sheet", role: "group", "aria-label": "Settings" }, renderSettingsBody())),
     ctxMenu && !isMobile && /* @__PURE__ */ React.createElement(
@@ -22536,7 +22740,7 @@ function App() {
         onChanged: (token) => setAuth({ token, record: acctDialog.auth.record }),
         onDeleted: () => {
           setAuth(null);
-          if (isMobile) mbLeave("menu");
+          if (isMobile) mbShow("menu");
           else setPage("practice");
         },
         onVersions: () => {
@@ -22570,10 +22774,6 @@ function App() {
     ),
     codeEntry && /* @__PURE__ */ React.createElement(CuratedCodeModal, { entry: codeEntry, onClose: () => setCodeEntry(null) }),
     netNotice && /* @__PURE__ */ React.createElement("div", { className: "net-notice" }, netNotice),
-    isMobile && !phoneOk && window.COMPOSE_CONFIG && window.COMPOSE_CONFIG.assignment && /* @__PURE__ */ React.createElement(PhoneInterstitial, { onContinue: () => {
-      setPhoneOk(true);
-      save("lc2-phone-ok", true);
-    } }),
     modal === "reading" && window.ReadingEditorStandalone && (() => {
       const ReadingStandalone = window.ReadingEditorStandalone;
       return /* @__PURE__ */ React.createElement(

@@ -281,7 +281,9 @@ async function main() {
   // the save-to-file export
   contains('progress summary shipped to students', page, 'Your progress');
   contains('progress export shipped to students', page, 'Save to a file');
-  contains('phone interstitial shipped to students', page, 'phone-gate');
+  // S135: a phone opens on Home, and no notice stands before it
+  contains('the phone\'s Home shipped to students', page, 'mb-home');
+  lacks('no notice against phones', page, 'phone-gate');
 
   // W16 — scratchpad + PWA (S11)
   page = (await req('GET', `/v/${SLUG}`, { raw: true })).text;
@@ -325,8 +327,9 @@ async function main() {
   contains('root ships the practice/editor Share affordance (S41)', r.text, 'Share this worksheet');
   // S58 — instructor-owned versions render as sidebar rows (My versions)
   contains('root ships the own-version sidebar rows (S58)', r.text, 'This version has no worksheets yet.');
-  // S59 — phone parity: the Exercises tab's rebuilt empty-state copy
-  contains('root ships the phone empty-state copy (S59, S100)', r.text, 'All worksheets, above, lists the library');
+  // S135 — the phone's three levels
+  contains('root ships the phone\'s Home (S135)', r.text, 'mb-home');
+  contains('root ships the phone\'s worksheet page (S135)', r.text, 'Start with exercise 1');
   // S100: the sidebar foot and the phone Menu's pages
   contains('root ships the sidebar foot (S100)', r.text, 'For instructors');
   contains('root ships the Resume row (S100)', r.text, 'sb-resume');
@@ -346,7 +349,7 @@ async function main() {
   contains('root keeps a class code through sign-in (S118)', r.text, 'lc2-class-code');
   contains('root ships the assign & share page (N5)', r.text, 'as-inner');
   contains('root ships the mobile tab bar (N6)', r.text, 'mb-tabbar');
-  contains('root ships the slim phone tab bar (N6/S55; chip row retired, S61 pruned its dead CSS)', r.text, 'mb-foot-slim');
+  lacks('the phone\'s Derive header and Exercises tab are gone (S135)', r.text, 'mb-exview');
   // S37 — the scratchpad is a page in the shell (the modal chrome is gone)
   contains('root ships the scratchpad page (S37)', r.text, 'scratch-page');
   lacks('the scratchpad modal chrome is gone (S37)', r.text, 'scratch-modal');

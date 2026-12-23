@@ -25,9 +25,41 @@ The same body has a Tree switch off the phone, **Mouse wheel zooms the tree**
 
 ## Mobile UI pieces (all in `mobile.jsx` + `app.jsx`)
 
-- **Derive header** (`mb-dhead`): collection kicker, then the worksheet title
-  with a chevron, which is the switch (tap → the Worksheets page, back to Derive,
-  S100).
+- **Three levels** (S135, `renderMobileMain`), each inside the one before it:
+  **Home** (`mtab` 'home', `renderMobileHome`), **a worksheet** ('sheet',
+  `renderMobileSheet`) and **an exercise** ('derive', `renderCenter` under
+  `renderMobileDeriveHead`). A visit starts at Home; a reload stays where it was
+  (`sessionStorage`). A link to an exercise opens it, the code of a worksheet
+  opens the worksheet, and the code of a chapter, a book or a class opens Home
+  with its worksheets in view. No tree is on the screen before one is chosen.
+- **The way back**: the arrow in the top left corner (`.mb-back`) names the place
+  one level up. Each place is an entry of the browser's history, in its state
+  only (the address stays clean), so the phone's own Back does the same and also
+  closes what stands over a page (Reference, Settings, Unlock). `mbHere` is the
+  place, `mbUps` the places above it; the effect beside them pushes an entry,
+  replaces it, or steps back when the new place is the one before. Lists come
+  back scrolled as they were left (`mbKeep`), and the focus goes to the heading
+  of a new place (`.mb-h`).
+- **Home**: the name of the site or of the class; the card for the exercise in
+  hand (`mbContinue`: the last one visited while it is unsolved, else the next
+  unsolved one of that worksheet), or Start here on a first visit; Unlock with a
+  code; a search box once there are more than eight worksheets; then the
+  worksheets, a card for each class or chapter under the name of its book, one
+  open at a time (all of them with eight or fewer). A row has a ring for what is
+  solved and says it in words (`mbWsRow`). Below: an instructor's Full library,
+  Open a file, Codes you have used (page 'codes', where a set is taken off the
+  list) and How it works.
+- **A worksheet**: its collection, title and progress; one filled button, Start
+  with exercise 1, Continue with exercise n, or the next worksheet once all is
+  solved; Read the notes (page 'notes'); the exercises in cards, numbered
+  through, ✓ when solved, "Started" or the readings found while in hand; at the
+  end the code, QR & link and Reset all.
+- **An exercise** has no tabs under it. Reference (`sheet` 'reference') brings
+  `renderMobileReference` up over it in a `Sheet`, so the tree stays mounted and
+  what is being written is kept. A finished exercise ends in Next exercise, or in
+  the way back to the worksheet after the last (`ExerciseOn` in views.jsx).
+- **Tabs**: Home, Progress and Menu (`renderMobileFoot`), on every page but the
+  exercise.
 - **Held sideways** (S124, `sidewaysPhone` in mobile.jsx): a touch screen under
   500px high keeps the phone's layout, with the tree on the left, the dock on the
   right and the tabs down the left edge (the last block of themes.css). The header
@@ -45,50 +77,22 @@ The same body has a Tree switch off the phone, **Mouse wheel zooms the tree**
   same grid as the symbols and stand at the end of the last row where there is
   room. The tablet's app-bar and the
   desktop header show the same `ExercisePlace`.
-- **Bottom tab bar** (`renderMobileFoot`, S55 slim four-tab bar) — Derive ·
-  Exercises · Reference · Menu, with the tree, list, open-book and three-dot
-  icons of the navigation's one icon set (S102, `Icon` in `app.jsx`). No chip
-  row (retired in S55).
-- **Worksheets page** (`renderMbLibrary`, S100; the S59 switch sheet as a
-  pushed page): the desktop worksheet browser at phone size. A `.mb-search`
-  box (local `mbQuery` state, never the desktop `navQuery`; non-empty → flat
-  filtered rows, desktop search semantics) and Unlock with a code on top,
-  then the sidebar hierarchy: textbook families (`mb-fam-head`, caret +
-  total) containing chapter collections (`mb-coll-head`), loose collections
-  (a lone one lists its worksheets directly), classes (with the Leave row +
-  empty note) and own versions (Code & QR, Edit in worksheet editor), driven
-  by the SAME `openFam`/`openColl` state and activeCol/activeFam fallbacks as
-  the sidebar's `renderLibrary`, so phone and desktop remember the same place.
-  Below: Unlocked (✕ removes), an instructor's Full library rows with ⌗, and
-  `↑ Open a file…`. A worksheet chosen here opens its Exercises tab; chosen
-  from the Derive header, the derivation.
-- **Exercises tab** (`renderMobileExercises`): `‹ All worksheets` (→ the
-  Worksheets page, back to Exercises, S100) above the title, then the exercise list over a
-  pinned foot bar (`.mb-ex-foot`, S59) mirroring the desktop `colx-foot`
-  rules: curated worksheet → `⌗ Code · XXXXXX` (tap copies, ✓ feedback) +
-  `▦ QR & link` (CuratedCodeModal); an instructor's own hosted worksheet →
-  one `⌗ Code & QR` row (VersionShareModal); class worksheets and /v builds →
-  no code rows; `↺ Reset all derivations` below.
-- **Menu tab** (`renderMobileMenu`, S100): a short list. The account card on
-  top (signed out → the sign-in page; signed in → the Account page with Sign
-  out), the Resume card (`resumeTarget`, the most recent exercise; → Derive),
-  then one row per page: Worksheets (`library`), Progress, For instructors
-  (`instructors`; only when `showInstr`: a signed-in instructor on the site,
-  always on the offline builds), Help & about (`help`) and Settings (the
-  settings body in a sheet, S98). Pushed pages (`mbPush(page, back)`) carry a
-  back control named after where they came from (`mbBackTo`: a tab, or a
-  parent page, so a help page opened from Help & about goes back there) and
-  the tab bar marks that tab. `help`, `instructors`, `account` and `library`
-  are phone pages; a wider layout falls back to the derivation. The
-  derivation switches are in the View menu of the tree's header (a sheet on
-  a phone), beside Picture, the PNG export (S99).
+- **Menu** (`renderMobileMenu`): the account card (signed out → the sign-in page;
+  signed in → the Account page), For instructors (`instructors`; only when
+  `showInstr`: a signed-in instructor on the site, always on the offline builds),
+  Help & about (`help`) and Settings (the settings body in a sheet, S98). Pushed
+  pages (`mbPush(page, back)`) carry a back control named after where they came
+  from (`mbBackTo`: a tab, or a parent page). `codes`, `notes`, `help`,
+  `instructors` and `account` are phone pages; a wider layout falls back to the
+  derivation. The derivation switches are in the View menu of the tree's header
+  (a sheet on a phone), beside Picture, the PNG export (S99).
 - **What goes with what** (S114, `useLinks` in views.jsx) — a tap lights a
   variable with its binder, or the step at the node in focus. The nearest
   variable within 26px of the finger is taken. A tap on another node goes there
   and lights nothing. The caption stands at the foot, or over the map where the
   foot would cover what is lit.
 - **Focus view** (S92, redrawn S94; `TreeView` with `phone`, drawn by
-  `FocusStage` and `TreeMap` in `mobile.jsx`) — the Derive tab shows one node
+  `FocusStage` and `TreeMap` in `mobile.jsx`) — an exercise shows one node
   and its daughters as a piece of the tree, with the tree's own classes
   (`.node-box`, `.node-meaning`, `.node-type-badge`, `.node-rule-tag`, the
   `hl-ready` look) at reading size. Faded and dashed round it (`.ft-ghost`):
@@ -180,5 +184,5 @@ The same body has a Tree switch off the phone, **Mouse wheel zooms the tree**
 | `useLayoutMode`, `Sheet`, `MobileTabBar`, `setForceLayout` | `mobile.jsx` |
 | Focus view, map strip, pager, answer tiles (S92–S96) | `mobile.jsx`, state in `views.jsx` `TreeView` |
 | Answer tiles: the piece models (formula and answer), widening, moving, insertion, ⇥, ⌫, typed symbols, spoken names | `tiles.js` |
-| Layout branch, tab wiring, sheets, slim top bar | `app.jsx` |
+| Layout branch, the three levels, the way back, sheets | `app.jsx` ("The phone") |
 | `.app.is-mobile …` responsive rules | `themes.css` (bottom section) |

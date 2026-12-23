@@ -16,7 +16,8 @@ library loads on demand through fixed six-character **unlock codes** (typed
 into the app, or carried by `/?code=…` links and QR codes) — no login, no
 install; progress lives in the browser, in one store. Navigation is a left
 sidebar (worksheets, recents, author, display, help, account) with a ⌘K
-command palette; on phones it becomes a bottom tab bar. Accounts are
+command palette; a phone opens on Home, from which one goes into a worksheet
+and into an exercise. Accounts are
 optional: a free student account syncs progress across devices and redeems
 class codes; an invite code makes an account an instructor account.
 

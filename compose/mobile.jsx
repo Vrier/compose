@@ -124,6 +124,24 @@ function Sheet({ title, side, onClose, children, footer, className }) {
   );
 }
 
+/* S135: how much of a worksheet is solved, as a ring beside its name; a tick
+   once it all is. The number stands in words beside it. */
+function MbRing({ at, of }) {
+  const r = 10, c = 2 * Math.PI * r, all = of > 0 && at >= of;
+  return (
+    <span className={'mb-ring' + (all ? ' all' : '')} aria-hidden="true">
+      <svg viewBox="0 0 26 26" width="26" height="26">
+        <circle cx="13" cy="13" r={r} className="mb-ring-in" />
+        {at > 0 && !all && <circle cx="13" cy="13" r={r} className="mb-ring-at" strokeDasharray={(c * at / of) + ' ' + c} transform="rotate(-90 13 13)" />}
+        {all && <path d="M8.5 13.4l3 3 6-6.4" className="mb-ring-tick" />}
+      </svg>
+    </span>
+  );
+}
+function MbBar({ at, of }) {
+  return <span className="mb-bar" aria-hidden="true"><span style={{ width: (of ? 100 * at / of : 0) + '%' }} /></span>;
+}
+
 /* The old MobileTabBar (Exercises/Sets/Lexicon/Rules/More) retired in N6 —
    the tab bar is now app.jsx's mb-tabbar (Derive · Exercises · Reference ·
    Menu, per the mobile prototype). */
@@ -163,10 +181,17 @@ function treeMapGeometry(layout, W, compact) {
   const row = {}; ys.forEach((y, i) => { row[y] = i; });
   const xs = nodes.map((n) => n.px);
   const minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs);
-  const padL = 18, padR = 46;
+  // S135: room for a word and its frame on the left, and for the button that
+  // opens the whole tree on the right. A small tree keeps its shape in the
+  // middle: neighbours stand at most 84px apart.
+  const padL = 27, padR = 57;
   const span = Math.max(maxX - minX, 1);
-  const usable = Math.max(W - padL - padR, 60);
-  const sx = (x) => (maxX === minX ? padL + usable / 2 : padL + (x - minX) / span * usable);
+  const room = Math.max(W - padL - padR, 60);
+  let gap = Infinity;
+  ys.forEach((y) => { const r = nodes.filter((n) => n.py === y).map((n) => n.px).sort((a, b) => a - b); for (let i = 1; i < r.length; i++) gap = Math.min(gap, r[i] - r[i - 1]); });
+  const usable = Math.min(room, span * 84 / Math.max(gap === Infinity ? span : gap, 1));
+  const x0 = padL + (room - usable) / 2;
+  const sx = (x) => (maxX === minX ? padL + room / 2 : x0 + (x - minX) / span * usable);
   // the smallest gap between neighbours on one row decides how much is drawn
   let minDx = Infinity, minLeafDx = Infinity;
   const byRow = {};
