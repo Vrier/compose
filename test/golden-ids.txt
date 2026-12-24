@@ -312,6 +312,36 @@ ch12.7-worlds-times/g1/g1p0	Necessarily, at dawn, Frodo rode.
 ch12.7-worlds-times/g1/g1p1	Possibly, at dusk, Gandalf read the map.
 ch12.7-worlds-times/g2/g2p0	Gandalf believes Frodo rode at dawn.
 ch12.7-worlds-times/g2/g2p1	Frodo hopes Sam rode at dawn.
+ch13.1-modality/aspect/i-frodo-rode	Frodo rode.
+ch13.1-modality/aspect/i-sam-singing	Sam is singing.
+ch13.1-modality/aspect/i-gandalf-helped	Gandalf has helped Sam.
+ch13.1-modality/perspective/i-sam-must	Sam must be singing.
+ch13.1-modality/perspective/i-frodo-had-to	Frodo had to be resting. (what was known then left no other possibility)
+ch13.1-modality/perspective/i-aragorn-might	Aragorn might be riding.
+ch13.1-modality/might-have/i-ridden-epist	Frodo might have ridden. (for all that is known now, he rode)
+ch13.1-modality/might-have/i-ridden-circ	Frodo might have ridden. (it was still open then that he would ride)
+ch13.1-modality/might-have/i-helped-epist	Gandalf might have helped Sam. (for all that is known now, he helped)
+ch13.1-modality/might-have/i-helped-circ	Gandalf might have helped Sam. (it was still open then that he would help)
+ch13.1-modality/deontic/i-has-to-guard	Sam has to guard Frodo.
+ch13.1-modality/deontic/i-had-to-guard	Sam had to guard Frodo.
+ch13.2-content/nouns/i-belief-king	the belief that Strider is a king
+ch13.2-content/nouns/i-claim-elf	the claim that Boromir is an elf
+ch13.2-content/nouns/i-rumour-brave	the rumour that Frodo is brave
+ch13.2-content/believe/i-gandalf-believes	Gandalf believes that Strider is a king.
+ch13.2-content/believe/i-sam-believes	Sam believes that Frodo is brave.
+ch13.2-content/believe/i-frodo-hopes	Frodo hopes that Boromir is brave.
+ch13.2-content/neg-and/i-boromir-not	Boromir does not believe that Strider is a king.
+ch13.2-content/neg-and/i-sam-both	Sam believes that Frodo is brave and hopes that Strider is a king.
+ch13.3-fragment/events/i-frodo-rode	Frodo rode.
+ch13.3-fragment/events/i-sam-helping	Sam is helping Frodo.
+ch13.3-fragment/events/i-gandalf-sang	Gandalf sang loudly.
+ch13.3-fragment/participants/i-two-sang	Two hobbits sang.
+ch13.3-fragment/participants/i-some-elf	Some elf helped Frodo.
+ch13.3-fragment/modals/i-might-ridden	Frodo might have ridden. (for all that is known now, he rode)
+ch13.3-fragment/modals/i-had-to-help	Sam had to help Frodo.
+ch13.3-fragment/attitudes/i-believes-rode	Gandalf believes that Frodo rode.
+ch13.3-fragment/attitudes/i-believed-had-to	Boromir believed that Sam had to help Frodo.
+ch13.3-fragment/attitudes/i-believes-might	Sam believes that Frodo might have ridden.
 ch6.1-fa/g1/i-d1	Frodo runs.
 ch6.1-fa/g1/i-d2	Strider hikes.
 ch6.1-fa/g1/i-d3	Sam gardens.

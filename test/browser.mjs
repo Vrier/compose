@@ -1648,6 +1648,60 @@ const JOURNEYS = [
     const kept = await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('build-hosted-root:lc2-progress'))).sort().join(' '));
     must(kept === 'ch10.1-dav/g0/g0p0 ch10.1-dav/g0/g0p2', 'both are under the keys of old: ' + kept);
   }],
+  // S178: a clause under an attitude verb, with events, tense and aspect in both. The
+  // formulas over a shifted node are in no solution, and the rows make room for them.
+  ['events, times and worlds in one derivation', 'desk', async ({ p, base }) => {
+    const set = sheet('ch13.3-fragment'), probs = set.groups.flatMap((g) => g.problems), at = probs.findIndex((x) => /^Gandalf believes that Frodo rode/.test(x.gloss)), tree = F.parseTree(probs[at].tree);
+    await openSheet(p, base, 'ch13.3-fragment');
+    await p.locator('.colx-item').nth(at).click();
+    await seen(p, '.tree-wrap [data-nodeid]:has-text("THEME")');
+    const node = (id) => '.tree-wrap [data-nodeid="' + id + '"]', mothers = {}, m = {};
+    (function walk(n) { for (const c of n.children || []) { mothers[c.id] = n; walk(c); } })(tree);
+    const shift = async (n, key) => {
+      const op = F.SHIFTERS.find((x) => x.key === key), r = F.applyShift(op, m[n.id].term, m[n.id].type);
+      await p.locator(node(n.id)).first().click();
+      await p.locator('.shift-card').filter({ hasText: op.name }).first().click();
+      await seen(p, node(n.id) + '.shifted');
+      m[n.id] = { term: r.term, type: r.type };
+    };
+    let palette = false;
+    const work = async (n) => {
+      if (!n.children || !n.children.length) {
+        m[n.id] = F.leafMeaning(set, n, F.indexTypes(set, tree));
+        if (/^(AGENT|EXP|THEME)$/.test(n.word)) await shift(n, /^that/.test(words(mothers[mothers[n.id].id].children[1])) ? 'predPlus' : 'indPlus');
+        return;
+      }
+      for (const c of n.children) await work(c);
+      const kids = n.children.map((c) => m[c.id]), c = F.candidateRules(kids).find((x) => x.ok);
+      m[n.id] = { term: c.result.term, type: c.result.type };
+      await p.locator(node(n.id)).first().click();
+      await p.locator('.rule-card:has-text("' + RULE[c.abbr] + '")').first().click();
+      const box = p.locator('.dock input').first();
+      if (await box.count()) {
+        if (!palette) {
+          palette = true;
+          await box.fill('');
+          await p.locator('.sym-key[aria-label^="Insert τ"]').first().click();
+          must(await box.inputValue() === 'τ', 'the palette has the runtime function');
+          await box.fill('\\chi(e)');
+          await until(p, () => /χ/.test(document.querySelector('.dock').innerText + document.querySelector('.dock input').value));
+        }
+        await box.fill(F.printIn(set, c.result.term));
+        await p.keyboard.press('Enter');
+      }
+      await seen(p, '.tree-wrap .node-meaning[data-fn="' + n.id + '"]');
+      if (n.label === 'vP') await shift(n, 'eq');
+    };
+    await work(tree);
+    await isSolved(p);
+    await still(p, node(tree.id));
+    const over = await p.evaluate(() => {
+      const at = [...document.querySelectorAll('.tree-wrap .node-meaning')].map((e) => ({ t: e.innerText.slice(0, 30), r: e.getBoundingClientRect() })).filter((x) => x.r.width), out = [];
+      at.forEach((a, i) => at.slice(i + 1).forEach((b) => { if (Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 2 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 2) out.push(a.t + ' / ' + b.t); }));
+      return out;
+    });
+    must(over.length === 0, 'no formula stands over another: ' + over.slice(0, 3).join(' ; '));
+  }],
   // S177: chapters 9 to 12 of Coppock & Champollion were renumbered. Whatever a
   // browser, a class or a printed code has from before opens the same worksheet.
   ['work and codes from before the chapters were renumbered', 'desk', async ({ p, base }) => {

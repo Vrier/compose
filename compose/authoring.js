@@ -420,7 +420,10 @@
       if (!lists.length || lists.length > 2 || lists.some((l) => !l.length)) return [];
       const combine = (ms) => { for (const r of F.candidateRules(ms).concat(allow.efa ? F.candidateEFA(ms) : [])) if (r.ok && (r.key === 'efa' ? allow.efa : allow[r.key] !== false)) addMeaning(out, { term: r.result.term, type: r.result.type, shifts: ms.reduce((a, m) => a.concat(m.shifts), []) }); };
       if (lists.length === 1) lists[0].forEach((m) => combine([m]));
-      else for (const a of lists[0]) for (const b of lists[1]) if (a.shifts.length + b.shifts.length <= 4) combine([a, b]);
+      else for (const a of lists[0]) for (const b of lists[1]) {
+        // S178: a clause inside an attitude verb's has shifts of its own (IND⁺ and EQ in each)
+        if (a.shifts.length + b.shifts.length <= (allow.shift && allow.shift.eq ? 8 : 4)) combine([a, b]); else state.complete = false;
+      }
       return shifted(short(out));
     })(root);
   }

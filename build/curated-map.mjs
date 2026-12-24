@@ -20,6 +20,7 @@ export const CC_CHAPTERS = [
   ['ch6', '§6 Function Application & Quantifiers'], ['ch7', '§7 Adjectives, Relatives & Pronouns'],
   ['ch8', '§8 Definites & Possessives'], ['ch9', '§9 Coordination & Plurals'],
   ['ch10', '§10 Event Semantics'], ['ch11', '§11 Tense & Aspect'], ['ch12', '§12 Intensional Semantics'],
+  ['ch13', '§13 Synthesis'],
 ];
 
 /* S177: chapters 9 to 12 of Coppock & Champollion took the numbers they have in

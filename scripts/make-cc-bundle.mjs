@@ -21,6 +21,7 @@ const CHAPTERS = [
   { prefix: 'ch10', label: '§10', title: 'Event Semantics' },
   { prefix: 'ch11', label: '§11', title: 'Tense & Aspect' },
   { prefix: 'ch12', label: '§12', title: 'Intensional Semantics' },
+  { prefix: 'ch13', label: '§13', title: 'Synthesis' },
 ];
 
 // canonical order, read from exercise-files.js so it never drifts

@@ -1,0 +1,384 @@
+{
+  "compose": 1,
+  "id": "ch13-synth-fragment",
+  "title": "The Unified Fragment (§13.4)",
+  "subtitle": "Events, tense, aspect, modals and attitudes in one derivation",
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "f s g b",
+      "i": "now",
+      "<s,<i,<s,t>>>": "R_epist R_deon",
+      "<v,e>": "agent theme exp",
+      "<v,i>": "τ",
+      "<v,s>": "χ",
+      "<e,<s,t>>": "cont"
+    },
+    "variables": {
+      "e": "x y z",
+      "i": "t t' t'' t1 t2 t3",
+      "s": "w0 w w' w''",
+      "t": "φ",
+      "<i,<s,t>>": "P",
+      "<s,t>": "p q",
+      "v": "e e'",
+      "<v,t>": "V",
+      "<<v,t>,t>": "Q Q'",
+      "<e,t>": "X Y"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Frodo"
+      ],
+      "denotation": "f"
+    },
+    {
+      "words": [
+        "Sam"
+      ],
+      "denotation": "s"
+    },
+    {
+      "words": [
+        "Gandalf"
+      ],
+      "denotation": "g"
+    },
+    {
+      "words": [
+        "Boromir"
+      ],
+      "denotation": "b"
+    },
+    {
+      "words": [
+        "rides",
+        "ride",
+        "rode",
+        "ridden"
+      ],
+      "denotation": "λV.∃e[ride(e) ∧ V(e)]"
+    },
+    {
+      "words": [
+        "sings",
+        "sing",
+        "sang",
+        "singing"
+      ],
+      "denotation": "λV.∃e[sing(e) ∧ V(e)]"
+    },
+    {
+      "words": [
+        "helps",
+        "help",
+        "helped",
+        "helping"
+      ],
+      "denotation": "λV.∃e[help(e) ∧ V(e)]"
+    },
+    {
+      "words": [
+        "believes",
+        "believe",
+        "believed"
+      ],
+      "denotation": "λV.∃e[believe(e) ∧ V(e)]"
+    },
+    {
+      "words": [
+        "wants",
+        "want",
+        "wanted"
+      ],
+      "denotation": "λV.∃e[want(e) ∧ V(e)]"
+    },
+    {
+      "words": [
+        "loudly"
+      ],
+      "denotation": "λQ.λV.Q(λe[loud(e) ∧ V(e)])"
+    },
+    {
+      "words": [
+        "some"
+      ],
+      "denotation": "λX.λY.∃x[X(x) ∧ Y(x)]"
+    },
+    {
+      "words": [
+        "two"
+      ],
+      "denotation": "λx.|x| = 2"
+    },
+    {
+      "words": [
+        "PL"
+      ],
+      "denotation": "λX.∗X"
+    },
+    {
+      "words": [
+        "hobbit"
+      ],
+      "denotation": "λx.hobbit(x)"
+    },
+    {
+      "words": [
+        "elf"
+      ],
+      "denotation": "λx.elf(x)"
+    },
+    {
+      "words": [
+        "AGENT"
+      ],
+      "denotation": "agent"
+    },
+    {
+      "words": [
+        "THEME"
+      ],
+      "denotation": "theme"
+    },
+    {
+      "words": [
+        "EXP"
+      ],
+      "denotation": "exp"
+    },
+    {
+      "words": [
+        "that"
+      ],
+      "denotation": "λp.λx.cont(x) = p"
+    },
+    {
+      "words": [
+        "T₁"
+      ],
+      "denotation": "t1"
+    },
+    {
+      "words": [
+        "T₂"
+      ],
+      "denotation": "t2"
+    },
+    {
+      "words": [
+        "PAST"
+      ],
+      "denotation": "λt : t < now . t"
+    },
+    {
+      "words": [
+        "PRES"
+      ],
+      "denotation": "λt : t = now . t"
+    },
+    {
+      "words": [
+        "PFV"
+      ],
+      "denotation": "λP.λt.λw.∃t'[t' ⊆ t ∧ P(t')(w)]"
+    },
+    {
+      "words": [
+        "PROG"
+      ],
+      "denotation": "λP.λt.λw.∃t'[t ⊆ t' ∧ P(t')(w)]"
+    },
+    {
+      "words": [
+        "NPERF"
+      ],
+      "denotation": "λP.λt.λw.P(t)(w)"
+    },
+    {
+      "words": [
+        "PERF"
+      ],
+      "denotation": "λP.λt.λw.∃t'[t' < t ∧ P(t')(w)]"
+    },
+    {
+      "words": [
+        "WOLL"
+      ],
+      "denotation": "λP.λt.λw.∃t'[t < t' ∧ P(t')(w)]"
+    },
+    {
+      "words": [
+        "might_EPIST"
+      ],
+      "denotation": "λP.λt.λw.∃w'[R_epist(w)(t)(w') ∧ P(t)(w')]"
+    },
+    {
+      "words": [
+        "have_to_DEON"
+      ],
+      "denotation": "λP.λt.λw.∀w'[R_deon(w)(t)(w') → P(t)(w')]"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "functionApplication": true,
+      "nonBranchingNodes": true,
+      "predicateModification": true,
+      "predicateAbstraction": false
+    },
+    "typeShifts": [
+      "indPlus",
+      "predPlus",
+      "raiseTheta",
+      "eq"
+    ],
+    "quantifierRaising": false
+  },
+  "exercises": [
+    {
+      "id": "events",
+      "title": "A. From events to a proposition",
+      "instructions": "Verbs quantify over events, and θ-heads bring the participants in by IND⁺. At the vP, EQ turns the quantifier over events into a property of times and worlds: λt.λw.Q(λe[τ(e) = t ∧ χ(e) = w]). The aspect heads and the tense then combine as in the worksheet on §13.1, and the TP is a proposition.",
+      "items": [
+        {
+          "id": "frodo-rode",
+          "sentence": "Frodo rode.",
+          "tree": "[.TP [.T′ PAST T₁ ] [.AspOrdP NPERF [.AspIncP PFV [.vP [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP rode ] ] ] ] ]",
+          "targets": [
+            "t1 < now : λw.∃t'[t' ⊆ t1 ∧ ∃e[ride(e) ∧ agent(e) = f ∧ τ(e) = t' ∧ χ(e) = w]]"
+          ],
+          "reading": {
+            "section": "13.4.1"
+          }
+        },
+        {
+          "id": "sam-helping",
+          "sentence": "Sam is helping Frodo.",
+          "tree": "[.TP [.T′ PRES T₁ ] [.AspOrdP NPERF [.AspIncP PROG [.vP [.DP [.θ AGENT ] [.DP Sam ] ] [.VP [.VP helping ] [.DP [.θ THEME ] [.DP Frodo ] ] ] ] ] ] ]",
+          "targets": [
+            "t1 = now : λw.∃t'[t1 ⊆ t' ∧ ∃e[help(e) ∧ theme(e) = f ∧ agent(e) = s ∧ τ(e) = t' ∧ χ(e) = w]]"
+          ],
+          "reading": {
+            "section": "13.4.1"
+          }
+        },
+        {
+          "id": "gandalf-sang",
+          "sentence": "Gandalf sang loudly.",
+          "tree": "[.TP [.T′ PAST T₁ ] [.AspOrdP NPERF [.AspIncP PFV [.vP [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.VP sang ] [.AdvP loudly ] ] ] ] ] ]",
+          "targets": [
+            "t1 < now : λw.∃t'[t' ⊆ t1 ∧ ∃e[sing(e) ∧ loud(e) ∧ agent(e) = g ∧ τ(e) = t' ∧ χ(e) = w]]"
+          ],
+          "reading": {
+            "section": "13.4.1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "participants",
+      "title": "B. Plural and quantified participants",
+      "instructions": "\"Two hobbits\" is a predicate of type ⟨e,t⟩, so AGENT takes it after PRED⁺. \"Some elf\" is a quantifier of type ⟨⟨e,t⟩,t⟩ and stays in place: shift AGENT by IND⁺ and then by RaiseO (θ-head), as in the worksheet on §10.5.",
+      "items": [
+        {
+          "id": "two-sang",
+          "sentence": "Two hobbits sang.",
+          "tree": "[.TP [.T′ PAST T₁ ] [.AspOrdP NPERF [.AspIncP PFV [.vP [.DP [.θ AGENT ] [.NP [.Num two ] [.NP [.N hobbit ] [.PL PL ] ] ] ] [.VP sang ] ] ] ] ]",
+          "targets": [
+            "t1 < now : λw.∃t'[t' ⊆ t1 ∧ ∃e[sing(e) ∧ |agent(e)| = 2 ∧ ∗hobbit(agent(e)) ∧ τ(e) = t' ∧ χ(e) = w]]"
+          ],
+          "reading": {
+            "section": "13.4.1"
+          }
+        },
+        {
+          "id": "some-elf",
+          "sentence": "Some elf helped Frodo.",
+          "tree": "[.TP [.T′ PAST T₁ ] [.AspOrdP NPERF [.AspIncP PFV [.vP [.DP [.θ AGENT ] [.DP [.D some ] [.NP elf ] ] ] [.VP [.VP helped ] [.DP [.θ THEME ] [.DP Frodo ] ] ] ] ] ] ]",
+          "targets": [
+            "t1 < now : λw.∃t'[t' ⊆ t1 ∧ ∃x[elf(x) ∧ ∃e[help(e) ∧ theme(e) = f ∧ agent(e) = x ∧ τ(e) = t' ∧ χ(e) = w]]]"
+          ],
+          "reading": {
+            "section": "13.4.1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "modals",
+      "title": "C. Modals over events",
+      "instructions": "The modals are those of §13.1. The vP under them is made of events, and χ(e) = w′ places the event in the worlds that the modal quantifies over.",
+      "items": [
+        {
+          "id": "might-ridden",
+          "sentence": "Frodo might have ridden. (for all that is known now, he rode)",
+          "tree": "[.TP [.T′ PRES T₁ ] [.ModP [.Mod might_EPIST ] [.AspOrdP PERF [.AspIncP PFV [.vP [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP ridden ] ] ] ] ] ]",
+          "targets": [
+            "t1 = now : λw.∃w'[R_epist(w)(t1)(w') ∧ ∃t'[t' < t1 ∧ ∃t''[t'' ⊆ t' ∧ ∃e[ride(e) ∧ agent(e) = f ∧ τ(e) = t'' ∧ χ(e) = w']]]]"
+          ],
+          "reading": {
+            "section": "13.4.1"
+          }
+        },
+        {
+          "id": "had-to-help",
+          "sentence": "Sam had to help Frodo.",
+          "tree": "[.TP [.T′ PAST T₁ ] [.ModP [.Mod have_to_DEON ] [.AspOrdP WOLL [.AspIncP PFV [.vP [.DP [.θ AGENT ] [.DP Sam ] ] [.VP [.VP help ] [.DP [.θ THEME ] [.DP Frodo ] ] ] ] ] ] ] ]",
+          "targets": [
+            "t1 < now : λw.∀w'[R_deon(w)(t1)(w') → ∃t'[t1 < t' ∧ ∃t''[t'' ⊆ t' ∧ ∃e[help(e) ∧ theme(e) = f ∧ agent(e) = s ∧ τ(e) = t'' ∧ χ(e) = w']]]]"
+          ],
+          "reading": {
+            "section": "13.4.1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "attitudes",
+      "title": "D. Attitudes over tensed clauses",
+      "instructions": "The embedded TP is a proposition already, so \"that\" takes it by Function Application. The CP is a predicate of things with that content, and THEME takes it after PRED⁺. The embedded clause has a tense and a reference time of its own, t₂, and what its tense requires joins the condition on t₁.",
+      "items": [
+        {
+          "id": "believes-rode",
+          "sentence": "Gandalf believes that Frodo rode.",
+          "tree": "[.TP [.T′ PRES T₁ ] [.AspOrdP NPERF [.AspIncP PROG [.vP [.DP [.θ EXP ] [.DP Gandalf ] ] [.VP [.VP believes ] [.DP [.θ THEME ] [.CP [.C that ] [.TP [.T′ PAST T₂ ] [.AspOrdP NPERF [.AspIncP PFV [.vP [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP rode ] ] ] ] ] ] ] ] ] ] ] ]",
+          "targets": [
+            "t1 = now ∧ t2 < now : λw.∃t'[t1 ⊆ t' ∧ ∃e[believe(e) ∧ cont(theme(e)) = (λw'.∃t''[t'' ⊆ t2 ∧ ∃e'[ride(e') ∧ agent(e') = f ∧ τ(e') = t'' ∧ χ(e') = w']]) ∧ exp(e) = g ∧ τ(e) = t' ∧ χ(e) = w]]"
+          ],
+          "reading": {
+            "section": "13.4.1"
+          }
+        },
+        {
+          "id": "believed-had-to",
+          "sentence": "Boromir believed that Sam had to help Frodo.",
+          "tree": "[.TP [.T′ PAST T₁ ] [.AspOrdP NPERF [.AspIncP PROG [.vP [.DP [.θ EXP ] [.DP Boromir ] ] [.VP [.VP believed ] [.DP [.θ THEME ] [.CP [.C that ] [.TP [.T′ PAST T₂ ] [.ModP [.Mod have_to_DEON ] [.AspOrdP WOLL [.AspIncP PFV [.vP [.DP [.θ AGENT ] [.DP Sam ] ] [.VP [.VP help ] [.DP [.θ THEME ] [.DP Frodo ] ] ] ] ] ] ] ] ] ] ] ] ] ] ]",
+          "targets": [
+            "t1 < now ∧ t2 < now : λw.∃t'[t1 ⊆ t' ∧ ∃e[believe(e) ∧ cont(theme(e)) = (λw'.∀w''[R_deon(w')(t2)(w'') → ∃t''[t2 < t'' ∧ ∃t[t ⊆ t'' ∧ ∃e'[help(e') ∧ theme(e') = f ∧ agent(e') = s ∧ τ(e') = t ∧ χ(e') = w'']]]]) ∧ exp(e) = b ∧ τ(e) = t' ∧ χ(e) = w]]"
+          ],
+          "reading": {
+            "section": "13.4.1"
+          }
+        },
+        {
+          "id": "believes-might",
+          "sentence": "Sam believes that Frodo might have ridden.",
+          "tree": "[.TP [.T′ PRES T₁ ] [.AspOrdP NPERF [.AspIncP PROG [.vP [.DP [.θ EXP ] [.DP Sam ] ] [.VP [.VP believes ] [.DP [.θ THEME ] [.CP [.C that ] [.TP [.T′ PRES T₂ ] [.ModP [.Mod might_EPIST ] [.AspOrdP PERF [.AspIncP PFV [.vP [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP ridden ] ] ] ] ] ] ] ] ] ] ] ] ]",
+          "targets": [
+            "t1 = now ∧ t2 = now : λw.∃t'[t1 ⊆ t' ∧ ∃e[believe(e) ∧ cont(theme(e)) = (λw'.∃w''[R_epist(w')(t2)(w'') ∧ ∃t''[t'' < t2 ∧ ∃t[t ⊆ t'' ∧ ∃e'[ride(e') ∧ agent(e') = f ∧ τ(e') = t ∧ χ(e') = w'']]]]) ∧ exp(e) = s ∧ τ(e) = t' ∧ χ(e) = w]]"
+          ],
+          "reading": {
+            "section": "13.4.1"
+          }
+        }
+      ]
+    }
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapter 13 · The unified fragment\n\nOne fragment for the whole book: events, times, worlds and individuals together. It\ntakes the approach on which verbs quantify over events (Chapter 10).\n\n## 13.4 Unified fragment\n\nTwo functions tie an event to the rest: τ, type `⟨v,i⟩`, gives its runtime and χ, type\n`⟨v,s⟩`, its world.\n\n### 13.4.1 The fragment\n\n**Event Quantification** (EQ): from Q of type `⟨⟨v,t⟩,t⟩` to\n`λt . λw . Q(λe . τ(e) = t ∧ χ(e) = w)`, type `⟨i,⟨s,t⟩⟩`. It \"applies at vP\" and takes the\nplace of Quantifier Closure.\n\n**Aspect**, type `⟨⟨i,⟨s,t⟩⟩,⟨i,⟨s,t⟩⟩⟩`:\n\n| head | entry |\n|---|---|\n| PFV | `λP . λt . λw . ∃t″[t″ ⊆ t ∧ P(t″)(w)]` |\n| PROG | `λP . λt . λw . ∃t″[t ⊆ t″ ∧ P(t″)(w)]` |\n| NPERF | `λP . λt . λw . P(t)(w)` |\n| PERF | `λP . λt . λw . ∃t′[t′ < t ∧ P(t′)(w)]` |\n| WOLL | `λP . λt . λw . ∃t′[t < t′ ∧ P(t′)(w)]` |\n\n**Modals**: the entries of §13.1.\n\n**Tense**: PAST and PRES are of type `⟨i,i⟩` and T is a pronoun for a time. A TP is of\ntype `⟨s,t⟩`.\n\n**that**: `λp . λx . cont(x) = p`, type `⟨⟨s,t⟩,⟨e,t⟩⟩`, under a verb of attitude. A second\n*that*, `λp . p`, stands \"in modal and tense contexts\".\n\n**Believing and wanting**: a meaning postulate for each verb ties the content of its\ntheme to the worlds compatible with what the subject believes or wants.\n\nEngine note: `R_epist` and `R_deon` stand for the book's R with a superscript, as in\nthe worksheet on §13.1.\n\nGroup A: EQ at the vP, and Function Application above it.\n\nGroup B: *two hobbits* is a predicate, and AGENT takes it after PRED⁺. For *some elf*\nAGENT is shifted twice, by IND⁺ and by the raising of its first argument (§10.5.2).\n\nGroup C: under the modal χ places the event in the worlds quantified over.\n\nGroup D: the TP is a proposition already, so *that* takes it by Function Application.\nThe book gives no tree with a tense for these sentences. PROG over the attitude is this\nset's choice: the reference time lies within the believing.\n"
+  }
+}

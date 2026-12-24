@@ -16,6 +16,7 @@
     { prefix: 'ch10', label: '§10', title: 'Event Semantics', family: 'cc' },
     { prefix: 'ch11', label: '§11', title: 'Tense & Aspect', family: 'cc' },
     { prefix: 'ch12', label: '§12', title: 'Intensional Semantics', family: 'cc' },
+    { prefix: 'ch13', label: '§13', title: 'Synthesis', family: 'cc' },
     { prefix: 'partee', label: '★', title: 'Partee 1986 — NP Type-Shifting' },
     { prefix: 'montague', label: '★', title: 'Montague 1973 — PTQ' },
     { prefix: 'hk1',  label: '§1',  title: 'Conventions', family: 'hk' },

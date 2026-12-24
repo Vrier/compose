@@ -1030,6 +1030,113 @@ ch12.7-worlds-times | g1p0 | \partial(t_{1} < \mathit{now}) \land (\forall w'.\m
 ch12.7-worlds-times | g1p1 | \partial(t_{1} < \mathit{now}) \land (\exists w'.\mathit{acc}(w_{0}, w') \land \mathit{dusk} = t_{1} \land (\exists t'.t' \subseteq t_{1} \land \mathit{read}(w', t', g, \iota x.\mathit{map}(w', x))))
 ch12.7-worlds-times | g2p0 | \partial(t_{1} < \mathit{now}) \land (\forall w'.\mathit{dox}(w_{0}, g, w') \rightarrow \mathit{dawn} = t_{1} \land (\exists t'.t' \subseteq t_{1} \land \mathit{ride}(w', t', f)))
 ch12.7-worlds-times | g2p1 | \partial(t_{1} < \mathit{now}) \land (\forall w'.\mathit{boul}(w_{0}, f, w') \rightarrow \mathit{dawn} = t_{1} \land (\exists t'.t' \subseteq t_{1} \land \mathit{ride}(w', t', s)))
+ch13.1-modality | i-frodo-rode | t_{1} < \mathit{now} : \lambda w.\exists t'.t' \subseteq t_{1} \land \mathit{ride}(w, t', f)
+ch13.1-modality | i-frodo-rode | F | % ============================================================
+ch13.1-modality | i-frodo-rode | F | % COMPOSE derivation export — compose.tstephen.com
+ch13.1-modality | i-frodo-rode | F | % Requires in your document preamble:
+ch13.1-modality | i-frodo-rode | F | %   \usepackage{forest}
+ch13.1-modality | i-frodo-rode | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+ch13.1-modality | i-frodo-rode | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+ch13.1-modality | i-frodo-rode | F | % ============================================================
+ch13.1-modality | i-frodo-rode | F | % "Frodo rode."
+ch13.1-modality | i-frodo-rode | F | \begin{forest}
+ch13.1-modality | i-frodo-rode | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+ch13.1-modality | i-frodo-rode | F |   [{\cnode{TP} \\ {$t_{1} < \mathit{now} : \lambda w.\exists t'.t' \subseteq t_{1} \land \mathit{ride}(w, t', f)$} \\ {\footnotesize $\langle s,t\rangle$} \\ \crule{FA}}
+ch13.1-modality | i-frodo-rode | F |     [{\cnode{T\ensuremath{'}} \\ {$t_{1} < \mathit{now} : t_{1}$} \\ {\footnotesize $i$} \\ \crule{FA}}
+ch13.1-modality | i-frodo-rode | F |       [{\textit{PAST} \\ {$\lambda t : t < \mathit{now} \,.\, t$} \\ {\footnotesize $\langle i,i\rangle$}}]
+ch13.1-modality | i-frodo-rode | F |       [{\textit{T₁} \\ {$t_{1}$} \\ {\footnotesize $i$}}]
+ch13.1-modality | i-frodo-rode | F |     ]
+ch13.1-modality | i-frodo-rode | F |     [{\cnode{AspOrdP} \\ {$\lambda t \lambda w.\exists t'.t' \subseteq t \land \mathit{ride}(w, t', f)$} \\ {\footnotesize $\langle i,\langle s,t\rangle\rangle$} \\ \crule{FA}}
+ch13.1-modality | i-frodo-rode | F |       [{\textit{NPERF} \\ {$\lambda P \lambda t \lambda w.P(t, w)$} \\ {\footnotesize $\langle \langle i,\langle s,t\rangle\rangle,\langle i,\langle s,t\rangle\rangle\rangle$}}]
+ch13.1-modality | i-frodo-rode | F |       [{\cnode{AspIncP} \\ {$\lambda t \lambda w.\exists t'.t' \subseteq t \land \mathit{ride}(w, t', f)$} \\ {\footnotesize $\langle i,\langle s,t\rangle\rangle$} \\ \crule{FA}}
+ch13.1-modality | i-frodo-rode | F |         [{\textit{PFV} \\ {$\lambda P \lambda t \lambda w.\exists t'.t' \subseteq t \land P(t', w)$} \\ {\footnotesize $\langle \langle i,\langle s,t\rangle\rangle,\langle i,\langle s,t\rangle\rangle\rangle$}}]
+ch13.1-modality | i-frodo-rode | F |         [{\cnode{vP} \\ {$\lambda t \lambda w.\mathit{ride}(w, t, f)$} \\ {\footnotesize $\langle i,\langle s,t\rangle\rangle$} \\ \crule{FA}}
+ch13.1-modality | i-frodo-rode | F |           [{\cnode{DP} \\ {$f$} \\ {\footnotesize $e$} \\ \crule{NN}}
+ch13.1-modality | i-frodo-rode | F |             [{\textit{Frodo} \\ {$f$} \\ {\footnotesize $e$}}]
+ch13.1-modality | i-frodo-rode | F |           ]
+ch13.1-modality | i-frodo-rode | F |           [{\cnode{VP} \\ {$\lambda x \lambda t \lambda w.\mathit{ride}(w, t, x)$} \\ {\footnotesize $\langle e,\langle i,\langle s,t\rangle\rangle\rangle$} \\ \crule{NN}}
+ch13.1-modality | i-frodo-rode | F |             [{\textit{rode} \\ {$\lambda x \lambda t \lambda w.\mathit{ride}(w, t, x)$} \\ {\footnotesize $\langle e,\langle i,\langle s,t\rangle\rangle\rangle$}}]
+ch13.1-modality | i-frodo-rode | F |           ]
+ch13.1-modality | i-frodo-rode | F |         ]
+ch13.1-modality | i-frodo-rode | F |       ]
+ch13.1-modality | i-frodo-rode | F |     ]
+ch13.1-modality | i-frodo-rode | F |   ]
+ch13.1-modality | i-frodo-rode | F | \end{forest}
+ch13.1-modality | i-frodo-rode | F | 
+ch13.1-modality | i-sam-singing | t_{1} = \mathit{now} : \lambda w.\exists t'.t_{1} \subseteq t' \land \mathit{sing}(w, t', s)
+ch13.1-modality | i-gandalf-helped | t_{1} = \mathit{now} : \lambda w.\exists t'.t' < t_{1} \land (\exists t_{2}.t_{2} \subseteq t' \land \mathit{help}(w, t_{2}, g, s))
+ch13.1-modality | i-sam-must | t_{1} = \mathit{now} : \lambda w.\forall w'.\mathit{R\_epist}(w, t_{1}, w') \rightarrow (\exists t'.t_{1} \subseteq t' \land \mathit{sing}(w', t', s))
+ch13.1-modality | i-frodo-had-to | t_{1} < \mathit{now} : \lambda w.\forall w'.\mathit{R\_epist}(w, t_{1}, w') \rightarrow (\exists t'.t_{1} \subseteq t' \land \mathit{rest}(w', t', f))
+ch13.1-modality | i-aragorn-might | t_{1} = \mathit{now} : \lambda w.\exists w'.\mathit{R\_epist}(w, t_{1}, w') \land (\exists t'.t_{1} \subseteq t' \land \mathit{ride}(w', t', a))
+ch13.1-modality | i-ridden-epist | t_{1} = \mathit{now} : \lambda w.\exists w'.\mathit{R\_epist}(w, t_{1}, w') \land (\exists t'.t' < t_{1} \land (\exists t_{2}.t_{2} \subseteq t' \land \mathit{ride}(w', t_{2}, f)))
+ch13.1-modality | i-ridden-circ | t_{1} < \mathit{now} : \lambda w.\exists w'.\mathit{R\_circ}(w, t_{1}, w') \land (\exists t'.t_{1} < t' \land (\exists t_{2}.t_{2} \subseteq t' \land \mathit{ride}(w', t_{2}, f)))
+ch13.1-modality | i-helped-epist | t_{1} = \mathit{now} : \lambda w.\exists w'.\mathit{R\_epist}(w, t_{1}, w') \land (\exists t'.t' < t_{1} \land (\exists t_{2}.t_{2} \subseteq t' \land \mathit{help}(w', t_{2}, g, s)))
+ch13.1-modality | i-helped-circ | t_{1} < \mathit{now} : \lambda w.\exists w'.\mathit{R\_circ}(w, t_{1}, w') \land (\exists t'.t_{1} < t' \land (\exists t_{2}.t_{2} \subseteq t' \land \mathit{help}(w', t_{2}, g, s)))
+ch13.1-modality | i-has-to-guard | t_{1} = \mathit{now} : \lambda w.\forall w'.\mathit{R\_deon}(w, t_{1}, w') \rightarrow (\exists t'.t_{1} < t' \land (\exists t_{2}.t_{2} \subseteq t' \land \mathit{guard}(w', t_{2}, s, f)))
+ch13.1-modality | i-had-to-guard | t_{1} < \mathit{now} : \lambda w.\forall w'.\mathit{R\_deon}(w, t_{1}, w') \rightarrow (\exists t'.t_{1} < t' \land (\exists t_{2}.t_{2} \subseteq t' \land \mathit{guard}(w', t_{2}, s, f)))
+ch13.2-content | i-belief-king | \iota x.\mathit{belief}(x) \land \mathit{cont}(x) = (\lambda w_{0}.\mathit{king}(w_{0}, \mathit{st}))
+ch13.2-content | i-belief-king | F | % ============================================================
+ch13.2-content | i-belief-king | F | % COMPOSE derivation export — compose.tstephen.com
+ch13.2-content | i-belief-king | F | % Requires in your document preamble:
+ch13.2-content | i-belief-king | F | %   \usepackage{forest}
+ch13.2-content | i-belief-king | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+ch13.2-content | i-belief-king | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+ch13.2-content | i-belief-king | F | % ============================================================
+ch13.2-content | i-belief-king | F | % "the belief that Strider is a king"
+ch13.2-content | i-belief-king | F | \begin{forest}
+ch13.2-content | i-belief-king | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+ch13.2-content | i-belief-king | F |   [{\cnode{DP} \\ {$\iota x.\mathit{belief}(x) \land \mathit{cont}(x) = (\lambda w_{0}.\mathit{king}(w_{0}, \mathit{st}))$} \\ {\footnotesize $e$} \\ \crule{FA}}
+ch13.2-content | i-belief-king | F |     [{\cnode{D} \\ {$\lambda X.\iota x.X(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$} \\ \crule{NN}}
+ch13.2-content | i-belief-king | F |       [{\textit{the} \\ {$\lambda X.\iota x.X(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$}}]
+ch13.2-content | i-belief-king | F |     ]
+ch13.2-content | i-belief-king | F |     [{\cnode{NP} \\ {$\lambda x.\mathit{belief}(x) \land \mathit{cont}(x) = (\lambda w_{0}.\mathit{king}(w_{0}, \mathit{st}))$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{PM}}
+ch13.2-content | i-belief-king | F |       [{\cnode{NP} \\ {$\lambda x.\mathit{belief}(x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+ch13.2-content | i-belief-king | F |         [{\textit{belief} \\ {$\lambda x.\mathit{belief}(x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+ch13.2-content | i-belief-king | F |       ]
+ch13.2-content | i-belief-king | F |       [{\cnode{CP} \\ {$\lambda x.\mathit{cont}(x) = (\lambda w_{0}.\mathit{king}(w_{0}, \mathit{st}))$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{IFA}}
+ch13.2-content | i-belief-king | F |         [{\cnode{C} \\ {$\lambda p \lambda x.\mathit{cont}(x) = p$} \\ {\footnotesize $\langle \langle s,t\rangle,\langle e,t\rangle\rangle$} \\ \crule{NN}}
+ch13.2-content | i-belief-king | F |           [{\textit{that} \\ {$\lambda p \lambda x.\mathit{cont}(x) = p$} \\ {\footnotesize $\langle \langle s,t\rangle,\langle e,t\rangle\rangle$}}]
+ch13.2-content | i-belief-king | F |         ]
+ch13.2-content | i-belief-king | F |         [{\cnode{S} \\ {$\mathit{king}(w_{0}, \mathit{st})$} \\ {\footnotesize $t$} \\ \crule{FA}}
+ch13.2-content | i-belief-king | F |           [{\cnode{DP} \\ {$\mathit{st}$} \\ {\footnotesize $e$} \\ \crule{NN}}
+ch13.2-content | i-belief-king | F |             [{\textit{Strider} \\ {$\mathit{st}$} \\ {\footnotesize $e$}}]
+ch13.2-content | i-belief-king | F |           ]
+ch13.2-content | i-belief-king | F |           [{\cnode{VP} \\ {$\lambda x.\mathit{king}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{FA}}
+ch13.2-content | i-belief-king | F |             [{\cnode{V} \\ {$\lambda X.X$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle e,t\rangle\rangle$} \\ \crule{NN}}
+ch13.2-content | i-belief-king | F |               [{\textit{is} \\ {$\lambda X.X$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle e,t\rangle\rangle$}}]
+ch13.2-content | i-belief-king | F |             ]
+ch13.2-content | i-belief-king | F |             [{\cnode{NP} \\ {$\lambda x.\mathit{king}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{FA}}
+ch13.2-content | i-belief-king | F |               [{\cnode{D} \\ {$\lambda X.X$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle e,t\rangle\rangle$} \\ \crule{NN}}
+ch13.2-content | i-belief-king | F |                 [{\textit{a} \\ {$\lambda X.X$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle e,t\rangle\rangle$}}]
+ch13.2-content | i-belief-king | F |               ]
+ch13.2-content | i-belief-king | F |               [{\cnode{NP} \\ {$\lambda x.\mathit{king}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+ch13.2-content | i-belief-king | F |                 [{\textit{king} \\ {$\lambda x.\mathit{king}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+ch13.2-content | i-belief-king | F |               ]
+ch13.2-content | i-belief-king | F |             ]
+ch13.2-content | i-belief-king | F |           ]
+ch13.2-content | i-belief-king | F |         ]
+ch13.2-content | i-belief-king | F |       ]
+ch13.2-content | i-belief-king | F |     ]
+ch13.2-content | i-belief-king | F |   ]
+ch13.2-content | i-belief-king | F | \end{forest}
+ch13.2-content | i-belief-king | F | 
+ch13.2-content | i-claim-elf | \iota x.\mathit{claim}(x) \land \mathit{cont}(x) = (\lambda w_{0}.\mathit{elf}(w_{0}, b))
+ch13.2-content | i-rumour-brave | \iota x.\mathit{rumour}(x) \land \mathit{cont}(x) = (\lambda w_{0}.\mathit{brave}(w_{0}, f))
+ch13.2-content | i-gandalf-believes | UNSOLVED
+ch13.2-content | i-sam-believes | UNSOLVED
+ch13.2-content | i-frodo-hopes | UNSOLVED
+ch13.2-content | i-boromir-not | UNSOLVED
+ch13.2-content | i-sam-both | UNSOLVED
+ch13.3-fragment | i-frodo-rode | UNSOLVED
+ch13.3-fragment | i-sam-helping | UNSOLVED
+ch13.3-fragment | i-gandalf-sang | UNSOLVED
+ch13.3-fragment | i-two-sang | UNSOLVED
+ch13.3-fragment | i-some-elf | UNSOLVED
+ch13.3-fragment | i-might-ridden | UNSOLVED
+ch13.3-fragment | i-had-to-help | UNSOLVED
+ch13.3-fragment | i-believes-rode | UNSOLVED
+ch13.3-fragment | i-believed-had-to | UNSOLVED
+ch13.3-fragment | i-believes-might | UNSOLVED
 ch6.1-fa | i-d1 | \mathit{run}(f)
 ch6.1-fa | i-d1 | F | % ============================================================
 ch6.1-fa | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com

@@ -113,6 +113,8 @@
     '∂': ['Partial operator', '∂(φ) is true if φ is true and has no truth value in any other case. It writes what a sentence presupposes.'],
     '⊤': ['Verum', 'The formula that is true in every case.'],
     '⊥': ['Falsum', 'The formula that is false in every case.'],
+    'τ': ['Runtime function', 'τ(e) is the time during which the event e takes place.'],
+    'χ': ['World function', 'χ(e) is the world in which the event e takes place.'],
     '⊆': ['Subset', 'A ⊆ B is true if everything in A is in B.'],
     '∩': ['Intersection', 'A ∩ B is the set of the things that are in both A and B.'],
     '∪': ['Union', 'A ∪ B is the set of the things that are in A, in B or in both.'],
