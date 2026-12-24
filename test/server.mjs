@@ -206,7 +206,11 @@ async function main() {
   contains('published defaults to true', r.text, '"published":true');
 
   // W3 — student serving
-  let page = (await req('GET', `/v/${SLUG}`, { raw: true })).text;
+  r = await req('GET', `/v/${SLUG}`, { raw: true });
+  let page = r.text;
+  expect('a class page asks search engines to leave it out (S176)', r.headers.get('x-robots-tag') === 'noindex, nofollow', r.headers.get('x-robots-tag'));
+  r = await req('GET', `/v/${SLUG}/bundle.json`, { raw: true });
+  expect('and so does its bundle (S176)', r.headers.get('x-robots-tag') === 'noindex, nofollow', r.headers.get('x-robots-tag'));
   contains('student page injects worksheet content', page, 'suitews');
   contains('student page injects isolated island', page, `"island":"${SLUG}"`);
   contains('student page injects practice mode', page, '"mode":"practice"');
@@ -280,6 +284,17 @@ async function main() {
   const TB = r.json && r.json.token;
   r = await req('GET', '/api/collections/versions/records', { token: TB });
   expect("second account's list is empty", r.json && r.json.totalItems === 0, r.text.slice(0, 120));
+  // S176: an instructor's worksheet is reached by its link or its code alone
+  r = await req('GET', `/api/collections/versions/records/${VID}`, { token: TB });
+  expect('second account cannot read it by its id', r.status === 404, r.status);
+  for (const [who, token] of [['a visitor', undefined], ['another instructor', TB]]) {
+    r = await req('GET', '/api/collections/versions/records?filter=' + encodeURIComponent("title ~ 'Suite' || bundle ~ 'suitews' || unlockCode != ''"), { token });
+    expect(who + ' finds none by a filter', !(r.json && r.json.totalItems), r.text.slice(0, 120));
+  }
+  for (const p of ['/', '/files/', '/guide/', '/sitemap.xml']) {
+    r = await req('GET', p, { raw: true });
+    expect(p + ' does not name a class', !r.text.includes(SLUG) && !r.text.includes('Suite Version') && !r.text.includes('suitews'));
+  }
   r = await req('PATCH', `/api/collections/versions/records/${VID}`, { token: TB, body: { title: 'stolen' } });
   expect('second account cannot modify', r.status === 404 || r.status === 403, r.status);
   r = await req('DELETE', `/api/collections/versions/records/${VID}`, { token: TB });
