@@ -207,6 +207,9 @@
           "id": "g0p0",
           "sentence": "Frodo smoked and drank.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP smoked ] [.CoordP [.Coord andVP ] [.VP drank ] ] ] ]",
+          "reading": {
+            "section": "10.4"
+          },
           "targets": [
             "∃e[agent(e)=f ∧ smoke(e) ∧ drink(e)]"
           ]
@@ -215,6 +218,9 @@
           "id": "g0p1",
           "sentence": "Gandalf sang and slept.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.VP sang ] [.CoordP [.Coord andVP ] [.VP slept ] ] ] ]",
+          "reading": {
+            "section": "10.4"
+          },
           "targets": [
             "∃e[agent(e)=g ∧ sing(e) ∧ sleep(e)]"
           ]
@@ -223,6 +229,9 @@
           "id": "g0p2",
           "sentence": "Sam ran and sang.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Sam ] ] [.VP [.VP ran ] [.CoordP [.Coord andVP ] [.VP sang ] ] ] ]",
+          "reading": {
+            "section": "10.4"
+          },
           "targets": [
             "∃e[agent(e)=s ∧ run(e) ∧ sing(e)]"
           ]
@@ -238,6 +247,9 @@
           "id": "g1p0",
           "sentence": "Frodo smoked slowly and drank quickly.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP [.AdvP slowly ] [.VP smoked ] ] [.CoordP [.Coord andVP ] [.VP [.AdvP quickly ] [.VP drank ] ] ] ] ]",
+          "reading": {
+            "section": "10.4"
+          },
           "targets": [
             "∃e[agent(e)=f ∧ slow(e) ∧ smoke(e) ∧ quick(e) ∧ drink(e)]"
           ],
@@ -254,6 +266,9 @@
           "id": "g2p0",
           "sentence": "Spot didn't bark.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Spot ] ] [.VP [.Aux did ] [.NegP [.Neg notVP ] [.VP bark ] ] ] ]",
+          "reading": {
+            "section": "10.3"
+          },
           "targets": [
             "∃e[agent(e)=sp ∧ ¬bark(e)]"
           ],
@@ -263,6 +278,9 @@
           "id": "g2p1",
           "sentence": "Frodo didn't sing.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.Aux did ] [.NegP [.Neg notVP ] [.VP sing ] ] ] ]",
+          "reading": {
+            "section": "10.3"
+          },
           "targets": [
             "∃e[agent(e)=f ∧ ¬sing(e)]"
           ],
@@ -279,6 +297,9 @@
           "id": "g3p0",
           "sentence": "Spot didn't bark.",
           "tree": "[.S [.Neg not ] [.S [.DP [.θ AGENT ] [.DP Spot ] ] [.VP bark ] ] ]",
+          "reading": {
+            "section": "10.3"
+          },
           "targets": [
             "¬∃e[agent(e)=sp ∧ bark(e)]"
           ]
@@ -287,6 +308,9 @@
           "id": "g3p1",
           "sentence": "Frodo didn't love Sam.",
           "tree": "[.S [.Neg not ] [.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP love ] [.DP [.θ THEME ] [.DP Sam ] ] ] ] ]",
+          "reading": {
+            "section": "10.3"
+          },
           "targets": [
             "¬∃e[agent(e)=f ∧ love(e) ∧ theme(e)=s]"
           ]
@@ -295,11 +319,18 @@
           "id": "g3p2",
           "sentence": "Gandalf didn't sing.",
           "tree": "[.S [.Neg not ] [.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP sing ] ] ]",
+          "reading": {
+            "section": "10.3"
+          },
           "targets": [
             "¬∃e[agent(e)=g ∧ sing(e)]"
           ]
         }
       ]
     }
-  ]
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapter 10 · Negation and conjunction with event predicates\n\nIf a verb phrase denotes a set of events, *not* and *and* have to do something to\nsuch sets. The chapter tries the entries that suggest themselves and shows what\nthey predict.\n\n## 10.4 Conjunction in event semantics\n\nThe schema of §9.1 gives, at type `⟨v,t⟩`, *and* ↝ `λV′ . λV . λe . [V(e) ∧ V′(e)]`\n(57). *John smoked and drank* comes out as one event that is a smoking and a\ndrinking (59). The book rejects this: John may have smoked slowly and drunk\nquickly, and \"there is only one event for two such contradictory adverbs to\nmodify\".\n\nGroup A: the coordinated VP is type `⟨v,t⟩`, the subject joins by IND and PM, and\nEC binds the one event.\n\nGroup B: the same with an adverb in each conjunct. The formula makes one event\nslow and quick.\n\n## 10.3 Negation in event semantics\n\n*Spot didn't bark* means that there is no barking by Spot (43). It lacks the\nreading that some event is not a barking by Spot (44), and \"negation always takes\nscope over the event quantifier\".\n\n**Hypothesis 1** (45): *not* ↝ `λV . ¬∃e.V(e)`, type `⟨⟨v,t⟩,t⟩`, takes the whole\nclause and binds the event itself. The truth conditions are right, and *not* has\nto be interpreted above the subject and above any modifier over the subject.\n\n**Hypothesis 2** (47): *not* ↝ `λV . λe . ¬V(e)`, type `⟨⟨v,t⟩,⟨v,t⟩⟩`, stays in\nplace and maps a set of events to its complement. The result (48) is true if Spot\ndid anything other than bark, and the hypothesis is ruled out.\n\nHypothesis 3 adds negative events and is set aside. Hypothesis 4 changes the\ntype of the verb and is the subject of the next worksheet.\n\nEngine note: the lexicon has Hypothesis 1 as `not` and Hypothesis 2 as `notVP`.\n*did* is the identity function.\n\nGroup C: `notVP` applies to the verb, *did* passes the result up, and EC binds the\nevent over the negation.\n\nGroup D: build the clause to type `⟨v,t⟩` and give it to `not`. No EC is needed.\n"
+  }
 }

@@ -311,6 +311,9 @@
           "id": "every-hobbit",
           "sentence": "Sam believes every hobbit finds the ring. (de dicto)",
           "tree": "[.S [.DP Sam ] [.VP [.V believes ] [.CP [.S [.DP [.D every ] [.NP hobbit ] ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ] ] ] ]",
+          "reading": {
+            "section": "12.6.3"
+          },
           "targets": [
             "∀w'[dox(w0)(s,w') → ∀x[hobbit(w',x) → find(w',x,ιz[ring(w',z)])]]"
           ]
@@ -319,6 +322,9 @@
           "id": "some-elf-sings",
           "sentence": "Necessarily, some elf sings. (de dicto)",
           "tree": "[.IP [.Adv necessarily ] [.S [.DP [.D some ] [.NP elf ] ] [.VP sings ] ] ]",
+          "reading": {
+            "section": "12.6.3"
+          },
           "targets": [
             "∀w'[acc(w0)(w') → ∃x[elf(w',x) ∧ sing(w',x)]]"
           ]
@@ -334,6 +340,9 @@
           "id": "a-hobbit",
           "sentence": "Sam believes a hobbit finds the ring. (de re — a particular actual hobbit)",
           "tree": "[.S [.DP Sam ] [.VP [.V believes ] [.CP [.S [.DP [.D a ] [.NP hobbit ] ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ] ] ] ]",
+          "reading": {
+            "section": "12.6.3"
+          },
           "targets": [
             "∃x[hobbit(w0,x) ∧ ∀w'[dox(w0)(s,w') → find(w',x,ιz[ring(w',z)])]]"
           ]
@@ -349,6 +358,9 @@
           "id": "dragon",
           "sentence": "Gandalf believes a dragon rides.",
           "tree": "[.S [.DP Gandalf ] [.VP [.V believes ] [.CP [.S [.DP [.D a ] [.NP dragon ] ] [.VP rides ] ] ] ] ]",
+          "reading": {
+            "section": "12.6.3"
+          },
           "targets": [
             "de dicto: ∀w'[dox(w0)(g,w') → ∃x[dragon(w',x) ∧ ride(w',x)]]",
             "de re: ∃x[dragon(w0,x) ∧ ∀w'[dox(w0)(g,w') → ride(w',x)]]"
@@ -358,6 +370,9 @@
           "id": "elf",
           "sentence": "Frodo wants some elf to sing.",
           "tree": "[.S [.DP Frodo ] [.VP [.V wants ] [.CP [.S [.DP [.D some ] [.NP elf ] ] [.VP sings ] ] ] ] ]",
+          "reading": {
+            "section": "12.6.3"
+          },
           "targets": [
             "de dicto: ∀w'[boul(w0)(f,w') → ∃x[elf(w',x) ∧ sing(w',x)]]",
             "de re: ∃x[elf(w0,x) ∧ ∀w'[boul(w0)(f,w') → sing(w',x)]]"
@@ -367,6 +382,9 @@
           "id": "necessarily",
           "sentence": "Necessarily some hobbit finds the ring.",
           "tree": "[.IP [.Adv necessarily ] [.S [.DP [.D some ] [.NP hobbit ] ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ] ]",
+          "reading": {
+            "section": "12.6.3"
+          },
           "targets": [
             "de dicto: ∀w'[acc(w0)(w') → ∃x[hobbit(w',x) ∧ find(w',x,ιz[ring(w',z)])]]",
             "de re: ∃x[hobbit(w0,x) ∧ ∀w'[acc(w0)(w') → find(w',x,ιz[ring(w',z)])]]"
@@ -374,5 +392,9 @@
         }
       ]
     }
-  ]
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapter 12 · De dicto and de re\n\n*Andrea wants a sloop* has two readings (60). *De dicto* the desire is for some\nsloop or other, and *de re* there is a particular sloop that she wants.\n\n## 12.6.3 An analysis of de dicto vs. de re\n\nThe reading \"depends on the landing site\" of the noun phrase when it is raised.\n\n**De dicto** (65): the phrase stays under the attitude verb. Its noun is evaluated\nat the worlds of the attitude: `∃` is inside `∀w′`.\n\n**De re** (66): the phrase raises above the verb. Its noun is evaluated at `w₀`, and\nthe attitude is about the individual its trace stands for: `∃` is outside `∀w′`.\n\nThe two come apart in the model of Table 12.1 (§12.6.2). In World A every desire\nworld has Mariel dating someone who is an Italian architect there, but no one\narchitect of World A in all of them, so *Mariel wants to date an Italian\narchitect* is true *de dicto* alone. In World B it is true *de re* alone.\n\nNeither reading of *Ralph believes that someone is a spy* entails that there are\nspies (§12.6.1). Modals give rise to the ambiguity too (62).\n\nEngine note: the book's example has a silent subject in the lower clause. The\nsentences here have a clause with a subject of its own.\n\nGroup A: a quantified subject takes its verb phrase by FA, and IFA then binds\nevery `w₀` in the clause, that of the noun included.\n\nGroup B: raise the phrase to the top clause first. Its `w₀` is then outside the\nclause that IFA binds and stays free.\n\nGroup C: derive each reading in turn.\n"
+  }
 }

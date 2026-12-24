@@ -4793,6 +4793,9 @@
                 "id": "g0p0",
                 "sentence": "Frodo sings and Gandalf rides.",
                 "tree": "[.S [.S [.DP Frodo ] [.VP sings ] ] [.ConjP [.Conj andS ] [.S [.DP Gandalf ] [.VP rides ] ] ] ]",
+                "reading": {
+                  "section": "9.1"
+                },
                 "targets": [
                   "sing(f) ∧ ride(g)"
                 ]
@@ -4801,6 +4804,9 @@
                 "id": "g0p1",
                 "sentence": "Frodo rests or Gandalf sings.",
                 "tree": "[.S [.S [.DP Frodo ] [.VP rests ] ] [.ConjP [.Conj orS ] [.S [.DP Gandalf ] [.VP sings ] ] ] ]",
+                "reading": {
+                  "section": "9.1"
+                },
                 "targets": [
                   "rest(f) ∨ sing(g)"
                 ]
@@ -4809,6 +4815,9 @@
                 "id": "g0p2",
                 "sentence": "Aragorn guards the ring and Sam reads the map.",
                 "tree": "[.S [.S [.DP Aragorn ] [.VP [.V guards ] [.DP [.D the ] [.NP ring ] ] ] ] [.ConjP [.Conj andS ] [.S [.DP Sam ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ]",
+                "reading": {
+                  "section": "9.1"
+                },
                 "targets": [
                   "guard(a,ιz[ring(z)]) ∧ read(s,ιz[map(z)])"
                 ]
@@ -4824,6 +4833,9 @@
                 "id": "g1p0",
                 "sentence": "Frodo rides and sings.",
                 "tree": "[.S [.DP Frodo ] [.VP [.VP rides ] [.ConjP [.Conj andVP ] [.VP sings ] ] ] ]",
+                "reading": {
+                  "section": "9.1"
+                },
                 "targets": [
                   "ride(f) ∧ sing(f)"
                 ]
@@ -4832,6 +4844,9 @@
                 "id": "g1p1",
                 "sentence": "Gandalf sings or rests.",
                 "tree": "[.S [.DP Gandalf ] [.VP [.VP sings ] [.ConjP [.Conj orVP ] [.VP rests ] ] ] ]",
+                "reading": {
+                  "section": "9.1"
+                },
                 "targets": [
                   "sing(g) ∨ rest(g)"
                 ]
@@ -4840,6 +4855,9 @@
                 "id": "g1p2",
                 "sentence": "Sam rides and guards the ring.",
                 "tree": "[.S [.DP Sam ] [.VP [.VP rides ] [.ConjP [.Conj andVP ] [.VP [.V guards ] [.DP [.D the ] [.NP ring ] ] ] ] ] ]",
+                "reading": {
+                  "section": "9.1"
+                },
                 "targets": [
                   "ride(s) ∧ guard(s,ιz[ring(z)])"
                 ]
@@ -4855,6 +4873,9 @@
                 "id": "g2p0",
                 "sentence": "Frodo carries and guards the ring.",
                 "tree": "[.S [.DP Frodo ] [.VP [.V [.V carries ] [.ConjP [.Conj andV ] [.V guards ] ] ] [.DP [.D the ] [.NP ring ] ] ] ]",
+                "reading": {
+                  "section": "9.1"
+                },
                 "targets": [
                   "carry(f,ιz[ring(z)]) ∧ guard(f,ιz[ring(z)])"
                 ]
@@ -4863,6 +4884,9 @@
                 "id": "g2p1",
                 "sentence": "Sam finds and reads the map.",
                 "tree": "[.S [.DP Sam ] [.VP [.V [.V finds ] [.ConjP [.Conj andV ] [.V reads ] ] ] [.DP [.D the ] [.NP map ] ] ] ]",
+                "reading": {
+                  "section": "9.1"
+                },
                 "targets": [
                   "find(s,ιz[map(z)]) ∧ read(s,ιz[map(z)])"
                 ]
@@ -4878,6 +4902,9 @@
                 "id": "g3p0",
                 "sentence": "Frodo and Sam smoke. (Ex 5 — lift each conjunct)",
                 "tree": "[.S [.DP [.DP Frodo ] [.Coord' [.Coord andDP ] [.DP Sam ] ] ] [.VP smoke ] ]",
+                "reading": {
+                  "section": "9.1"
+                },
                 "targets": [
                   "smoke(f) ∧ smoke(s)"
                 ]
@@ -4886,13 +4913,20 @@
                 "id": "g3p1",
                 "sentence": "Frodo rides and sings. (Ex 6 — schema reduces to andVP)",
                 "tree": "[.S [.DP Frodo ] [.VP [.VP rides ] [.ConjP [.Conj genAnd ] [.VP sings ] ] ] ]",
+                "reading": {
+                  "section": "9.1"
+                },
                 "targets": [
                   "ride(f) ∧ sing(f)"
                 ]
               }
             ]
           }
-        ]
+        ],
+        "reading": {
+          "format": "latex",
+          "markdown": "# Chapter 9 · Coordination\n\n*and* and *or* join sentences, verb phrases, verbs and noun phrases. Chapter 9\nfirst gives an entry for each case and then one operator that covers them all.\n\n## 9.1 Coordination\n\nThe syntax is one pair of schemas (9): `XP → XP &XP` and `&XP → & XP`. The\ncoordinator takes the right conjunct first and the left conjunct second, each\nby FA.\n\n**Sentences** (3): *and* ↝ `λq . λp . [p ∧ q]`, *or* ↝ `λq . λp . [p ∨ q]`, type\n`⟨t,⟨t,t⟩⟩`.\n\n**Verb phrases** (10): *and* ↝ `λP′ . λP . λx . [P(x) ∧ P′(x)]`, type\n`⟨⟨e,t⟩,⟨⟨e,t⟩,⟨e,t⟩⟩⟩`. An early analysis took VP coordination to be sentence\ncoordination with a deleted subject. Quantified subjects tell the two apart:\n*Somebody smokes and drinks* is `∃x[smokes(x) ∧ drinks(x)]`, which *Somebody\nsmokes and somebody drinks* does not entail.\n\n**Transitive verbs** (12): *and* ↝ `λR′ . λR . λy . λx . [R(y)(x) ∧ R′(y)(x)]`.\nIt takes two binary relations and returns a third.\n\n**The general case** (16): *and* translates as `⊓`, defined by recursion on\ntypes that end in t. At type t it is `λq . λp . p ∧ q`. At a type `⟨σ₁,σ₂⟩` it is\n`λX . λY . λZ . ⊓(X(Z))(Y(Z))`, with the `⊓` inside at type `σ₂`. *or* translates\nas `⊔` in the same way (17). The book refers to Partee & Rooth (1983).\n\n**Entity-to-quantifier shift**, or Montague-lift: an expression that translates\nas `α′` of type e also translates as `λP . P(α′)`, type `⟨⟨e,t⟩,t⟩`.\n\nGroup A: each clause composes to type t before the coordinator applies.\n\nGroup B: the coordinated VP is type `⟨e,t⟩` and takes the subject once.\n\nGroup C: the coordinated verb is type `⟨e,⟨e,t⟩⟩` and takes the object and then\nthe subject.\n\nGroup D: the first item is Exercise 5. Lift each name, then join the two\nquantifiers with `λT . λU . λP . [U(P) ∧ T(P)]`, the entry in (14). The second is\nExercise 6: `genAnd` is `⊓` at type `⟨e,t⟩`, and β-reduction gives the VP entry.\n"
+        }
       }
     },
     {
@@ -5245,6 +5279,9 @@
                 "id": "g0p0",
                 "sentence": "Every hobbit and some elf ride.",
                 "tree": "[.S [.DP [.DP [.D every ] [.NP hobbit ] ] [.ConjP [.Conj andDP ] [.DP [.D some ] [.NP elf ] ] ] ] [.VP rides ] ]",
+                "reading": {
+                  "section": "9.1"
+                },
                 "targets": [
                   "∀x[hobbit(x) → ride(x)] ∧ ∃x[elf(x) ∧ ride(x)]"
                 ]
@@ -5253,6 +5290,9 @@
                 "id": "g0p1",
                 "sentence": "Some dwarf or every elf sings.",
                 "tree": "[.S [.DP [.DP [.D some ] [.NP dwarf ] ] [.ConjP [.Conj orDP ] [.DP [.D every ] [.NP elf ] ] ] ] [.VP sings ] ]",
+                "reading": {
+                  "section": "9.1"
+                },
                 "targets": [
                   "∃x[dwarf(x) ∧ sing(x)] ∨ ∀x[elf(x) → sing(x)]"
                 ]
@@ -5268,6 +5308,9 @@
                 "id": "g1p0",
                 "sentence": "Frodo and every hobbit ride.",
                 "tree": "[.S [.DP [.DP Frodo ] [.ConjP [.Conj andDP ] [.DP [.D every ] [.NP hobbit ] ] ] ] [.VP rides ] ]",
+                "reading": {
+                  "section": "9.1"
+                },
                 "targets": [
                   "ride(f) ∧ ∀x[hobbit(x) → ride(x)]"
                 ]
@@ -5276,6 +5319,9 @@
                 "id": "g1p1",
                 "sentence": "Sam and some elf guard the ring.",
                 "tree": "[.S [.DP [.DP Sam ] [.ConjP [.Conj andDP ] [.DP [.D some ] [.NP elf ] ] ] ] [.VP [.V guards ] [.DP [.D the ] [.NP ring ] ] ] ]",
+                "reading": {
+                  "section": "9.1"
+                },
                 "targets": [
                   "guard(s,ιz[ring(z)]) ∧ ∃x[elf(x) ∧ guard(x,ιz[ring(z)])]"
                 ]
@@ -5284,13 +5330,20 @@
                 "id": "g1p2",
                 "sentence": "Gandalf or every dwarf sings.",
                 "tree": "[.S [.DP [.DP Gandalf ] [.ConjP [.Conj orDP ] [.DP [.D every ] [.NP dwarf ] ] ] ] [.VP sings ] ]",
+                "reading": {
+                  "section": "9.1"
+                },
                 "targets": [
                   "sing(g) ∨ ∀x[dwarf(x) → sing(x)]"
                 ]
               }
             ]
           }
-        ]
+        ],
+        "reading": {
+          "format": "latex",
+          "markdown": "# Chapter 9 · Coordinated noun phrases\n\nTwo quantifiers are joined by an entry like the one for verb phrases. A name\nhas to be shifted to the type of a quantifier first.\n\n## 9.1 Coordination\n\n**Quantifiers** (14): *and* ↝ `λQ′ . λQ . λP . [Q(P) ∧ Q′(P)]` and *or* ↝\n`λQ′ . λQ . λP . [Q(P) ∨ Q′(P)]`. The variables Q and Q′ are of type\n`⟨⟨e,t⟩,t⟩`, and the result is of that type too.\n\nConjuncts of unequal type: in *John and every woman laughed* (15) *John* is type\ne and *every woman* type `⟨⟨e,t⟩,t⟩`. The book adjusts the type of *John* \"to make\nit equal to that of *every woman*\".\n\n**Entity-to-quantifier shift**: if `α` translates as `α′` of type e, it can also\nbe translated as `λP . P(α′)`. The rule goes back to Montague and is also called\nMontague-lift. The shifted name denotes the set of properties the individual\nhas, and \"Any predicate that holds of John is within the characteristic set of\nthis function.\"\n\nGroup A: the determiner takes its noun, the coordinator takes the right DP and\nthen the left, and the coordinated quantifier takes the VP. Each determiner\nkeeps its own connective, `→` for *every* and `∧` for *some*.\n\nGroup B: apply Lift at the DP node of the name. The two conjuncts then have one\ntype and the entry for quantifiers applies.\n\nEngine note: the lexicon writes the two quantifier variables T and U. In the\nsecond item of group B the coordinated DP takes the VP *guard the ring* as it\ntakes an intransitive one.\n"
+        }
       }
     },
     {
@@ -5666,6 +5719,9 @@
                 "id": "g0p0",
                 "sentence": "Frodo and Sam (the sum f⊕s).",
                 "tree": "[.DP [.DP Frodo ] [.ConjP [.Conj andE ] [.DP Sam ] ] ]",
+                "reading": {
+                  "section": "9.2"
+                },
                 "targets": [
                   "f⊕s"
                 ]
@@ -5674,6 +5730,9 @@
                 "id": "g0p1",
                 "sentence": "Frodo, Sam and Aragorn (the sum f⊕s⊕a).",
                 "tree": "[.DP [.DP [.DP Frodo ] [.ConjP [.Conj andE ] [.DP Sam ] ] ] [.ConjP [.Conj andE ] [.DP Aragorn ] ] ]",
+                "reading": {
+                  "section": "9.2"
+                },
                 "targets": [
                   "f⊕s⊕a"
                 ]
@@ -5682,6 +5741,9 @@
                 "id": "g0p2",
                 "sentence": "Gandalf and Aragorn carry the ring (collective subject).",
                 "tree": "[.S [.DP [.DP Gandalf ] [.ConjP [.Conj andE ] [.DP Aragorn ] ] ] [.VP [.V carry_coll ] [.DP [.D the ] [.NP ring ] ] ] ]",
+                "reading": {
+                  "section": "9.2"
+                },
                 "targets": [
                   "carry_coll(g⊕a,ιz[ring(z)])"
                 ]
@@ -5697,6 +5759,9 @@
                 "id": "g1p0",
                 "sentence": "Frodo is part of Frodo and Sam. (f ≤ f⊕s)",
                 "tree": "[.S [.DP Frodo ] [.VP [.V part ] [.DP [.DP Frodo ] [.ConjP [.Conj andE ] [.DP Sam ] ] ] ] ]",
+                "reading": {
+                  "section": "9.2"
+                },
                 "targets": [
                   "f≤f⊕s"
                 ]
@@ -5705,6 +5770,9 @@
                 "id": "g1p1",
                 "sentence": "Frodo is part of Sam and Gandalf. (f ≤ s⊕g)",
                 "tree": "[.S [.DP Frodo ] [.VP [.V part ] [.DP [.DP Sam ] [.ConjP [.Conj andE ] [.DP Gandalf ] ] ] ] ]",
+                "reading": {
+                  "section": "9.2"
+                },
                 "targets": [
                   "f≤s⊕g"
                 ]
@@ -5720,6 +5788,9 @@
                 "id": "g2p0",
                 "sentence": "Frodo and Sam are two. (|f⊕s| = 2)",
                 "tree": "[.S [.DP [.DP Frodo ] [.ConjP [.Conj andE ] [.DP Sam ] ] ] [.VP [.V are ] [.NumP two ] ] ]",
+                "reading": {
+                  "section": "9.3.2"
+                },
                 "targets": [
                   "|f⊕s|=2"
                 ]
@@ -5728,6 +5799,9 @@
                 "id": "g2p1",
                 "sentence": "Frodo, Sam and Gandalf are three. (|f⊕s⊕g| = 3)",
                 "tree": "[.S [.DP [.DP [.DP Frodo ] [.ConjP [.Conj andE ] [.DP Sam ] ] ] [.ConjP [.Conj andE ] [.DP Gandalf ] ] ] [.VP [.V are ] [.NumP three ] ] ]",
+                "reading": {
+                  "section": "9.3.2"
+                },
                 "targets": [
                   "|f⊕s⊕g|=3"
                 ]
@@ -5743,6 +5817,9 @@
                 "id": "g3p0",
                 "sentence": "Two hobbits ride.",
                 "tree": "[.S [.DP [.D ∅D ] [.NP [.Num two ] [.NP hobbits ] ] ] [.VP ride ] ]",
+                "reading": {
+                  "section": "9.3.2"
+                },
                 "targets": [
                   "Ex[*hobbit(x) & |x|=2 & ride(x)]"
                 ]
@@ -5751,13 +5828,20 @@
                 "id": "g3p1",
                 "sentence": "Three elves sing.",
                 "tree": "[.S [.DP [.D ∅D ] [.NP [.Num three ] [.NP elves ] ] ] [.VP sing ] ]",
+                "reading": {
+                  "section": "9.3.2"
+                },
                 "targets": [
                   "Ex[*elf(x) & |x|=3 & sing(x)]"
                 ]
               }
             ]
           }
-        ]
+        ],
+        "reading": {
+          "format": "latex",
+          "markdown": "# Chapter 9 · Sums and parts\n\nSome predicates hold of two people together and of neither alone. The book adds\nsums of individuals to the domain, following Link (1983).\n\n## 9.2 Collective predication and mereology\n\n*John and Mary are a happy couple* (21) entails neither that John is a happy\ncouple nor that Mary is. Predicates like *be a couple* are collective: they\n\"apply to collections of individuals directly, without applying to those\nindividuals\". Here *and* forms a collection, and logical conjunction plays no\npart.\n\n**Sum**: `x⊕y` is type e. It is \"that individual *k*\" of which x and y are parts\nand no proper part of which has both as parts (27).\n\n**Part**: the relation is reflexive (23), transitive (25) and antisymmetric (26),\na partial order. Everything is part of itself, and a proper part of a thing is a\npart distinct from it (24).\n\n**Atom** (22): an individual with no proper parts. An individual that a singular\ncount noun describes is taken to be an atom.\n\nExercise 7 asks for an entry for *and* that returns the sum of two individuals.\nThe set uses `λy . λz . z⊕y`, type `⟨e,⟨e,e⟩⟩`.\n\nEngine note: the book writes the part relation `⊑` and COMPOSE prints `≤`. The\ncollective verb `carry_coll` is this set's.\n\nGroup A: FA twice builds the sum, an individual, which fills an argument of the\nverb like any other.\n\nGroup B: *is part of* relates the subject to a sum. The formula can be false:\nderive it as it stands.\n\n## 9.3.2 Numerals\n\n**Numerals** (34): *two* ↝ `λx . card(x) = 2`, type `⟨e,t⟩`, where `card(x)`\n\"returns the count of atomic parts of x\". A numeral and a plural noun compose by\nPM (35).\n\n**∅D** (37): `λP . λQ . ∃x[P(x) ∧ Q(x)]`, \"a silent existential determiner\" for\nnoun phrases with no overt one, as in *Two monkeys arrived*.\n\nEngine note: this set writes `|x|` for `card(x)`.\n\nGroup C: *are* is the identity function, so the numeral applies to the sum.\n\nGroup D: PM joins numeral and noun, `∅D` makes the phrase a quantifier, and the\nquantifier takes the VP.\n"
+        }
       }
     },
     {
@@ -6148,6 +6232,9 @@
                 "id": "g0p0",
                 "sentence": "hobbits (∗hobbit)",
                 "tree": "[.NP [.N hobbit ] [.Pl -s ] ]",
+                "reading": {
+                  "section": "9.3.1"
+                },
                 "targets": [
                   "∗hobbit"
                 ]
@@ -6156,6 +6243,9 @@
                 "id": "g0p1",
                 "sentence": "elves (∗elf)",
                 "tree": "[.NP [.N elf ] [.Pl -s ] ]",
+                "reading": {
+                  "section": "9.3.1"
+                },
                 "targets": [
                   "∗elf"
                 ]
@@ -6164,6 +6254,9 @@
                 "id": "g0p2",
                 "sentence": "dwarves (∗dwarf)",
                 "tree": "[.NP [.N dwarf ] [.Pl -s ] ]",
+                "reading": {
+                  "section": "9.3.1"
+                },
                 "targets": [
                   "∗dwarf"
                 ]
@@ -6179,6 +6272,9 @@
                 "id": "g1p0",
                 "sentence": "the hobbits",
                 "tree": "[.DP [.D theSUPR ] [.NP hobbits ] ]",
+                "reading": {
+                  "section": "9.3.3"
+                },
                 "targets": [
                   "ιx.[∗hobbit(x) ∧ ∀y[∗hobbit(y) → y≤x]]"
                 ]
@@ -6187,6 +6283,9 @@
                 "id": "g1p1",
                 "sentence": "the elves",
                 "tree": "[.DP [.D theSUPR ] [.NP elves ] ]",
+                "reading": {
+                  "section": "9.3.3"
+                },
                 "targets": [
                   "ιx.[∗elf(x) ∧ ∀y[∗elf(y) → y≤x]]"
                 ]
@@ -6202,6 +6301,9 @@
                 "id": "g2p0",
                 "sentence": "The hobbits ride.",
                 "tree": "[.S [.DP [.D theSUPR ] [.NP hobbits ] ] [.VP rides ] ]",
+                "reading": {
+                  "section": "9.3.3"
+                },
                 "targets": [
                   "ride(ιx.[∗hobbit(x) ∧ ∀y[∗hobbit(y) → y≤x]])"
                 ]
@@ -6210,6 +6312,9 @@
                 "id": "g2p1",
                 "sentence": "The elves sing.",
                 "tree": "[.S [.DP [.D theSUPR ] [.NP elves ] ] [.VP sings ] ]",
+                "reading": {
+                  "section": "9.3.3"
+                },
                 "targets": [
                   "sing(ιx.[∗elf(x) ∧ ∀y[∗elf(y) → y≤x]])"
                 ]
@@ -6225,6 +6330,9 @@
                 "id": "g3p0",
                 "sentence": "singers ( [singer -s] = ∗singer )",
                 "tree": "[.NP [.N singer ] [.Pl -s ] ]",
+                "reading": {
+                  "section": "9.3.1"
+                },
                 "targets": [
                   "∗singer"
                 ]
@@ -6233,6 +6341,9 @@
                 "id": "g3p1",
                 "sentence": "Frodo and Sam are singers. (33b)",
                 "tree": "[.S [.DP [.DP Frodo ] [.Coord' [.Coord andE ] [.DP Sam ] ] ] [.VP [.V are ] [.NP [.N singer ] [.Pl -s ] ] ] ]",
+                "reading": {
+                  "section": "9.3.1"
+                },
                 "targets": [
                   "∗singer(f⊕s)"
                 ]
@@ -6241,6 +6352,9 @@
                 "id": "g3p2",
                 "sentence": "Some singers met. (32b)",
                 "tree": "[.S [.DP [.D some ] [.NP [.N singer ] [.Pl -s ] ] ] [.VP meet ] ]",
+                "reading": {
+                  "section": "9.3.1"
+                },
                 "targets": [
                   "∃x[∗singer(x) ∧ meet(x)]"
                 ]
@@ -6249,6 +6363,9 @@
                 "id": "g3p3",
                 "sentence": "Frodo, Sam and Pippin met. (32a)",
                 "tree": "[.S [.DP [.DP Frodo ] [.Coord' [.Coord andE ] [.DP [.DP Sam ] [.Coord' [.Coord andE ] [.DP Pippin ] ] ] ] ] [.VP meet ] ]",
+                "reading": {
+                  "section": "9.3.1"
+                },
                 "targets": [
                   "meet(f⊕(s⊕pi))"
                 ]
@@ -6264,6 +6381,9 @@
                 "id": "g4p0",
                 "sentence": "theSUM singers met.",
                 "tree": "[.S [.DP [.D theSUM ] [.NP [.N singer ] [.Pl -s ] ] ] [.VP meet ] ]",
+                "reading": {
+                  "section": "9.3.3"
+                },
                 "targets": [
                   "meet(⊕∗singer)"
                 ]
@@ -6272,6 +6392,9 @@
                 "id": "g4p1",
                 "sentence": "theSUM two singers met. (the over-summing problem)",
                 "tree": "[.S [.DP [.D theSUM ] [.NP [.Card two ] [.NP [.N singer ] [.Pl -s ] ] ] ] [.VP meet ] ]",
+                "reading": {
+                  "section": "9.3.3"
+                },
                 "targets": [
                   "meet(⊕(λx.[card(x)=2 ∧ ∗singer(x)]))"
                 ]
@@ -6287,13 +6410,20 @@
                 "id": "g5p0",
                 "sentence": "Two singers met.",
                 "tree": "[.S [.DP [.D ∅D ] [.NP [.Card two ] [.NP [.N singer ] [.Pl -s ] ] ] ] [.VP meet ] ]",
+                "reading": {
+                  "section": "9.3.2"
+                },
                 "targets": [
                   "∃x[[card(x)=2 ∧ ∗singer(x)] ∧ meet(x)]"
                 ]
               }
             ]
           }
-        ]
+        ],
+        "reading": {
+          "format": "latex",
+          "markdown": "# Chapter 9 · The plural\n\nA plural noun is true of sums. The chapter defines it from the singular noun by\nalgebraic closure and then asks what *the* means before a plural.\n\n## 9.3.1 Algebraic closure\n\n**The star** (30): `∗P` is true of every sum of one or more things that P is true\nof. It maps a predicate of type `⟨e,t⟩` to another.\n\n**-s** (31): `λP . ∗P`. In a model with three singers *singers* is true of each\nsinger and of every sum of them. A single singer is included, since *No doctors\nare in the room* is false when one doctor is there. *Maxine are singers* is ruled\nout on other grounds, pragmatic or syntactic.\n\nWith sums in the domain a collective predicate applies to them directly:\n*Maxine, LaVerne, and Patty met* is `meet(mx⊕l⊕p)` (32a), and *Some singers met*\nis `∃x[∗singer(x) ∧ meet(x)]` (32b).\n\nGroup A: the noun is entered as a starred predicate, type `⟨e,t⟩` like the\nsingular.\n\nGroup D: here `-s` is a word of the tree and takes the singular noun by FA.\nThese are (32) and (33b), from Exercise 9. *are* is the identity function.\n\n## 9.3.2 Numerals\n\n**two** (34): `λx . card(x) = 2`, joined to the plural noun by PM. **∅D** (37):\n`λP . λQ . ∃x[P(x) ∧ Q(x)]`, the silent determiner.\n\nGroup F: Exercise 10. Include `∅D` in the tree.\n\n## 9.3.3 Plural definite descriptions\n\n`ιx . ∗singer(x)` is undefined in a model with more than one singer, since many\nindividuals satisfy `∗singer`. The book considers two other entries.\n\n**The sum** (38): *the* ↝ `λP . ⊕P`, the sum of all the Ps. *The two singers* then\ndenotes the sum of every singer in a model with three, because `card(x) = 2`\nrestricts the things summed and leaves the result free.\n\n**The supremum** (41): *the* ↝ `λP . ιx[P(x) ∧ ∀y[P(y) → y ⊑ x]]`, the P of which\nevery P is a part. With three singers no pair contains the others, so *the two\nsingers* is undefined, as it should be. With exactly one singer the entry picks\nout that singer, and it serves for the singular too. The proposal is Sharvy's\n(1980).\n\nEngine note: `theSUPR` is the supremum entry, with `≤` for the book's `⊑`, and\n`theSUM` the sum.\n\nGroups B and C: the supremum entry takes the starred noun and gives an\nindividual, type e, which the verb takes by FA.\n\nGroup E: Exercise 11, with `theSUM`. Compare the two results in a model with\nthree singers.\n"
+        }
       }
     },
     {
@@ -6671,6 +6801,9 @@
                 "id": "g0p0",
                 "sentence": "The hobbits carried the rings. (cumulative)",
                 "tree": "[.S [.DP [.D theSUPR ] [.NP hobbits ] ] [.VP [.V cum_carry ] [.DP [.D theSUPR ] [.NP rings ] ] ] ]",
+                "reading": {
+                  "section": "9.4"
+                },
                 "targets": [
                   "∗carry(ιx.[∗(λz.hobbit(z))(x) ∧ ∀y[∗(λz.hobbit(z))(y) → y≤x]], ιx.[∗(λz.ring(z))(x) ∧ ∀y[∗(λz.ring(z))(y) → y≤x]])"
                 ]
@@ -6679,6 +6812,9 @@
                 "id": "g0p1",
                 "sentence": "The elves read the maps. (cumulative)",
                 "tree": "[.S [.DP [.D theSUPR ] [.NP elves ] ] [.VP [.V cum_read ] [.DP [.D theSUPR ] [.NP maps ] ] ] ]",
+                "reading": {
+                  "section": "9.4"
+                },
                 "targets": [
                   "∗read(ιx.[∗(λz.elf(z))(x) ∧ ∀y[∗(λz.elf(z))(y) → y≤x]], ιx.[∗(λz.map(z))(x) ∧ ∀y[∗(λz.map(z))(y) → y≤x]])"
                 ]
@@ -6694,6 +6830,9 @@
                 "id": "g1p0",
                 "sentence": "Every hobbit carried every ring. (distributive)",
                 "tree": "[.S [.DP [.D every ] [.NP hobbit ] ] [.VP [.V carries ] [.DP [.D every ] [.NP ring ] ] ] ]",
+                "reading": {
+                  "section": "9.4"
+                },
                 "targets": [
                   "∀x[hobbit(x) → ∀y[ring(y) → carry(x,y)]]"
                 ]
@@ -6702,13 +6841,20 @@
                 "id": "g1p1",
                 "sentence": "The hobbits carried the rings. (cumulative — theSUPR + cum_carry)",
                 "tree": "[.S [.DP [.D theSUPR ] [.NP hobbits ] ] [.VP [.V cum_carry ] [.DP [.D theSUPR ] [.NP rings ] ] ] ]",
+                "reading": {
+                  "section": "9.4"
+                },
                 "targets": [
                   "∗carry(ιx.[∗(λz.hobbit(z))(x) ∧ ∀y[∗(λz.hobbit(z))(y) → y≤x]], ιx.[∗(λz.ring(z))(x) ∧ ∀y[∗(λz.ring(z))(y) → y≤x]])"
                 ]
               }
             ]
           }
-        ]
+        ],
+        "reading": {
+          "format": "latex",
+          "markdown": "# Chapter 9 · Cumulative readings\n\nA two-place predicate can relate one sum to another without saying which part is\npaired with which.\n\n## 9.4 Cumulative readings\n\n*Maxine, LaVerne and Patty (between them) own (a total of) four toothbrushes*\n(42c) is true where the three own toothbrushes \"in such a way that a total of\nfour toothbrushes are owned\". This is the cumulative reading. On the distributive\nreading each of the three owns four.\n\n**The sum of a set of pairs** (43): the pair of the sum of the first members and\nthe sum of the second.\n\n**The relational star** (44): `∗R` relates a to b when the pair of a and b is a\nsum of pairs that R relates. If Maxine owns t₁, LaVerne t₂, and Patty t₃ and t₄,\nthen `∗own` relates the three singers to t₁⊕t₂⊕t₃⊕t₄.\n\n**The definite** (§9.3.3): *the* ↝ `λX . ιx[X(x) ∧ ∀y[X(y) → y ⊑ x]]`, which gives\nthe largest sum the noun is true of.\n\nEngine note: `∗carry(x,y)` is the star of the relation, type `⟨e,⟨e,t⟩⟩`, entered\nin the lexicon as `cum_carry`, `cum_read` and `cum_guard`. `theSUPR` is the\ndefinite, with `≤` for `⊑`.\n\nGroup A: each definite is type e, so the verb takes the object and then the\nsubject by FA.\n\nGroup B: the first item has *every* twice and an unstarred verb, and its formula\nrelates each hobbit to each ring. Raise the object quantifier (§7.3.2). The second\nitem relates the two sums once.\n"
+        }
       }
     },
     {
@@ -6930,6 +7076,9 @@
                 "id": "g0p0",
                 "sentence": "Maxine and LaVerne smoke.",
                 "tree": "[.S [.DP [.DP Maxine ] [.Coord' [.Coord andE ] [.DP LaVerne ] ] ] [.VP smoke ] ]",
+                "reading": {
+                  "section": "9.5.4"
+                },
                 "targets": [
                   "∗smoke(mx⊕l)"
                 ]
@@ -6938,6 +7087,9 @@
                 "id": "g0p1",
                 "sentence": "Maxine, LaVerne and Patty drink.",
                 "tree": "[.S [.DP [.DP Maxine ] [.Coord' [.Coord andE ] [.DP [.DP LaVerne ] [.Coord' [.Coord andE ] [.DP Patty ] ] ] ] ] [.VP drink ] ]",
+                "reading": {
+                  "section": "9.5.4"
+                },
                 "targets": [
                   "∗drink(mx⊕(l⊕pt))"
                 ]
@@ -6953,6 +7105,9 @@
                 "id": "g1p0",
                 "sentence": "Maxine caught Sue.",
                 "tree": "[.S [.DP Maxine ] [.VP [.V caught ] [.DP Sue ] ] ]",
+                "reading": {
+                  "section": "9.5.4"
+                },
                 "targets": [
                   "∗catch(mx,su)"
                 ]
@@ -6961,6 +7116,9 @@
                 "id": "g1p1",
                 "sentence": "Maxine and LaVerne caught Mary.",
                 "tree": "[.S [.DP [.DP Maxine ] [.Coord' [.Coord andE ] [.DP LaVerne ] ] ] [.VP [.V caught ] [.DP Mary ] ] ]",
+                "reading": {
+                  "section": "9.5.4"
+                },
                 "targets": [
                   "∗catch(mx⊕l,my)"
                 ]
@@ -6976,6 +7134,9 @@
                 "id": "g2p0",
                 "sentence": "Some singers smoke.",
                 "tree": "[.S [.DP [.D some ] [.NP [.N singer ] [.Pl -s ] ] ] [.VP smoke ] ]",
+                "reading": {
+                  "section": "9.5.4"
+                },
                 "targets": [
                   "∃x[∗singer(x) ∧ ∗smoke(x)]"
                 ]
@@ -6991,13 +7152,20 @@
                 "id": "g3p0",
                 "sentence": "Maxine, LaVerne and Patty own four toothbrushes. (cumulative)",
                 "tree": "[.S [.DP [.DP Maxine ] [.Coord' [.Coord andE ] [.DP [.DP LaVerne ] [.Coord' [.Coord andE ] [.DP Patty ] ] ] ] ] [.VP [.V own ] [.DP [.D ∅D ] [.NP [.Card four ] [.NP [.N toothbrush ] [.Pl -s ] ] ] ] ] ]",
+                "reading": {
+                  "section": "9.4"
+                },
                 "targets": [
                   "∃x[[card(x)=4 ∧ ∗toothbrush(x)] ∧ ∗own(mx⊕(l⊕pt),x)]"
                 ]
               }
             ]
           }
-        ]
+        ],
+        "reading": {
+          "format": "latex",
+          "markdown": "# Chapter 9 · The fragment with plurals\n\nThe summary of chapter 9 puts the entries together. Its verbs are starred, since\nthe domain now has sums.\n\n## 9.5.4 Translations\n\n**Verbs**: *smokes* ↝ `λx . ∗smoke(x)`, *caught* ↝ `λy . λx . ∗catch(y)(x)`, *own*\n↝ `λy . λx . ∗own(y)(x)`. A starred verb is true of a sum when the sum can be\nbuilt from things, or pairs, that the plain verb is true of. For an individual\nthat is an atom the star adds nothing.\n\n**Plural and determiners**: *-s* ↝ `λP . ∗P`. *the* ↝ `λP . ιz[P(z) ∧ ∀x[P(x) → x ⊑\nz]]`, the supremum entry of §9.3.3 for singular and plural alike. `∅D` ↝\n`λP . λQ . ∃x[P(x) ∧ Q(x)]`.\n\n**Numerals**: *two* ↝ `λx . card(x) = 2`.\n\nGroup A: `λy . λz . z⊕y` sums the names and the starred verb takes the sum.\n`∗smoke` is true of a sum of two people when both smoke, so the reading is\ndistributive with no further operator.\n\nGroup B: the object fills the verb first. The formulas are written\n`∗catch(x,y)`, the catcher first.\n\nGroup C: `-s` stars the noun, the determiner makes a quantifier, and the\nquantifier takes the VP.\n\n## 9.4 Cumulative readings\n\n**The relational star** (44): `∗own` relates two sums when they are the sums of\nthe first and of the second members of some pairs that *own* relates.\n\nGroup D: sentence (45), whose translation is\n`∃x[∗toothbrush(x) ∧ card(x) = 4 ∧ ∗own(mx⊕l⊕p,x)]`. The object is a quantifier,\nso either shift the verb with RaiseO or raise the object.\n"
+        }
       }
     },
     {
@@ -7255,6 +7423,9 @@
                 "id": "g0p0",
                 "sentence": "Frodo runs.",
                 "tree": "[.S [.DP Frodo ] [.VP runs ] ]",
+                "reading": {
+                  "section": "10.1"
+                },
                 "targets": [
                   "∃e[run(e,f)]"
                 ]
@@ -7263,6 +7434,9 @@
                 "id": "g0p1",
                 "sentence": "Gandalf sings.",
                 "tree": "[.S [.DP Gandalf ] [.VP sings ] ]",
+                "reading": {
+                  "section": "10.1"
+                },
                 "targets": [
                   "∃e[sing(e,g)]"
                 ]
@@ -7271,6 +7445,9 @@
                 "id": "g0p2",
                 "sentence": "Sam sleeps.",
                 "tree": "[.S [.DP Sam ] [.VP sleeps ] ]",
+                "reading": {
+                  "section": "10.1"
+                },
                 "targets": [
                   "∃e[sleep(e,s)]"
                 ]
@@ -7286,6 +7463,9 @@
                 "id": "g1p0",
                 "sentence": "Frodo loves Sam.",
                 "tree": "[.S [.DP Frodo ] [.VP [.V loves ] [.DP Sam ] ] ]",
+                "reading": {
+                  "section": "10.1"
+                },
                 "targets": [
                   "∃e[love(e,f,s)]"
                 ]
@@ -7294,6 +7474,9 @@
                 "id": "g1p1",
                 "sentence": "Aragorn helps Boromir.",
                 "tree": "[.S [.DP Aragorn ] [.VP [.V helps ] [.DP Boromir ] ] ]",
+                "reading": {
+                  "section": "10.1"
+                },
                 "targets": [
                   "∃e[help(e,a,b)]"
                 ]
@@ -7302,6 +7485,9 @@
                 "id": "g1p2",
                 "sentence": "Gimli fears Sauron.",
                 "tree": "[.S [.DP Gimli ] [.VP [.V fears ] [.DP Sauron ] ] ]",
+                "reading": {
+                  "section": "10.1"
+                },
                 "targets": [
                   "∃e[fear(e,m,n)]"
                 ]
@@ -7317,6 +7503,9 @@
                 "id": "g2p0",
                 "sentence": "Every hobbit runs.",
                 "tree": "[.S [.DP [.D every ] [.NP hobbit ] ] [.VP runs ] ]",
+                "reading": {
+                  "section": "10.5"
+                },
                 "targets": [
                   "∀x[hobbit(x) → ∃e[run(e,x)]]"
                 ]
@@ -7325,6 +7514,9 @@
                 "id": "g2p1",
                 "sentence": "Some elf fears Sauron.",
                 "tree": "[.S [.DP [.D some ] [.NP elf ] ] [.VP [.V fears ] [.DP Sauron ] ] ]",
+                "reading": {
+                  "section": "10.5"
+                },
                 "targets": [
                   "∃x[elf(x) ∧ ∃e[fear(e,x,n)]]"
                 ]
@@ -7333,6 +7525,9 @@
                 "id": "g2p2",
                 "sentence": "No dwarf helps Frodo.",
                 "tree": "[.S [.DP [.D no ] [.NP dwarf ] ] [.VP [.V helps ] [.DP Frodo ] ] ]",
+                "reading": {
+                  "section": "10.5"
+                },
                 "targets": [
                   "¬∃x[dwarf(x) ∧ ∃e[help(e,x,f)]]"
                 ]
@@ -7348,6 +7543,9 @@
                 "id": "g3p0",
                 "sentence": "Frodo loves every elf.",
                 "tree": "[.S [.DP Frodo ] [.VP [.V loves ] [.DP [.D every ] [.NP elf ] ] ] ]",
+                "reading": {
+                  "section": "10.5"
+                },
                 "targets": [
                   "∀x[elf(x) → ∃e[love(e,f,x)]]"
                 ]
@@ -7356,6 +7554,9 @@
                 "id": "g3p1",
                 "sentence": "Aragorn helps some dwarf.",
                 "tree": "[.S [.DP Aragorn ] [.VP [.V helps ] [.DP [.D some ] [.NP dwarf ] ] ] ]",
+                "reading": {
+                  "section": "10.5"
+                },
                 "targets": [
                   "∃x[dwarf(x) ∧ ∃e[help(e,a,x)]]"
                 ]
@@ -7364,6 +7565,9 @@
                 "id": "g3p2",
                 "sentence": "Gandalf fears no orc.",
                 "tree": "[.S [.DP Gandalf ] [.VP [.V fears ] [.DP [.D no ] [.NP orc ] ] ] ]",
+                "reading": {
+                  "section": "10.5"
+                },
                 "targets": [
                   "¬∃x[orc(x) ∧ ∃e[fear(e,g,x)]]"
                 ]
@@ -7379,6 +7583,9 @@
                 "id": "g4p0",
                 "sentence": "Every hobbit loves some elf.",
                 "tree": "[.S [.DP [.D every ] [.NP hobbit ] ] [.VP [.V loves ] [.DP [.D some ] [.NP elf ] ] ] ]",
+                "reading": {
+                  "section": "10.5"
+                },
                 "targets": [
                   "every > some (linear): ∀x[hobbit(x) → ∃y[elf(y) ∧ ∃e[love(e,x,y)]]]",
                   "some > every (inverse): ∃y[elf(y) ∧ ∀x[hobbit(x) → ∃e[love(e,x,y)]]]"
@@ -7388,6 +7595,9 @@
                 "id": "g4p1",
                 "sentence": "Some dwarf helps every hobbit.",
                 "tree": "[.S [.DP [.D some ] [.NP dwarf ] ] [.VP [.V helps ] [.DP [.D every ] [.NP hobbit ] ] ] ]",
+                "reading": {
+                  "section": "10.5"
+                },
                 "targets": [
                   "some > every (linear): ∃x[dwarf(x) ∧ ∀y[hobbit(y) → ∃e[help(e,x,y)]]]",
                   "every > some (inverse): ∀y[hobbit(y) → ∃x[dwarf(x) ∧ ∃e[help(e,x,y)]]]"
@@ -7397,6 +7607,9 @@
                 "id": "g4p2",
                 "sentence": "Every dwarf fears some orc.",
                 "tree": "[.S [.DP [.D every ] [.NP dwarf ] ] [.VP [.V fears ] [.DP [.D some ] [.NP orc ] ] ] ]",
+                "reading": {
+                  "section": "10.5"
+                },
                 "targets": [
                   "every > some (linear): ∀x[dwarf(x) → ∃y[orc(y) ∧ ∃e[fear(e,x,y)]]]",
                   "some > every (inverse): ∃y[orc(y) ∧ ∀x[dwarf(x) → ∃e[fear(e,x,y)]]]"
@@ -7413,6 +7626,9 @@
                 "id": "g5p0",
                 "sentence": "Aragorn fears the orc.",
                 "tree": "[.S [.DP Aragorn ] [.VP [.V fears ] [.DP [.D the ] [.NP orc ] ] ] ]",
+                "reading": {
+                  "section": "10.5"
+                },
                 "targets": [
                   "∃e[fear(e,a,ιx[orc(x)])]"
                 ]
@@ -7421,6 +7637,9 @@
                 "id": "g5p1",
                 "sentence": "Frodo loves Sam's horse.",
                 "tree": "[.S [.DP Frodo ] [.VP [.V loves ] [.DP [.DPgen [.DP Sam ] [.Poss 's ] ] [.NP horse ] ] ] ]",
+                "reading": {
+                  "section": "10.5"
+                },
                 "targets": [
                   "∃e[love(e,f,ιy[horse(y) ∧ R(s)(y)])]"
                 ]
@@ -7429,13 +7648,20 @@
                 "id": "g5p2",
                 "sentence": "Gandalf helps the hobbit who sleeps.",
                 "tree": "[.S [.DP Gandalf ] [.VP [.V helps ] [.DP [.D the ] [.NP [.NP hobbit ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP sleeps ] ] ] ] ] ] ] ]",
+                "reading": {
+                  "section": "10.5"
+                },
                 "targets": [
                   "∃e[help(e,g,ιx[hobbit(x) ∧ ∃e'[sleep(e',x)]])]"
                 ]
               }
             ]
           }
-        ]
+        ],
+        "reading": {
+          "format": "latex",
+          "markdown": "# Chapter 10 · Davidson's event argument\n\nA sentence about an action speaks of an event as well as of the people in it.\nDavidson (1967) gives the verb an argument for that event.\n\n## 10.1 Introduction\n\n*Jones buttered the toast slowly* entails *Jones buttered the toast*. If *slowly*\ndescribed Jones, a Jones who buttered the toast slowly and the bagel quickly\nwould be both slow and quick. On Davidson's view the event is slow. Events are\n\"concrete entities with locations in space and in time\", and the logical form of\nthe sentence quantifies over them:\n\n`∃e[butter(j,t,e) ∧ slow(e)]` (12a) entails `∃e.butter(j,t,e)` (13).\n\nThe type of events is v. Two adverbs can now belong to two events, and adjuncts\nsuch as *in the kitchen* and *at noon* drop out of a sentence without a change in\nits truth (14).\n\n**Existential Closure** (§10.2.1): if `α′` is of type `⟨v,t⟩`, the expression also\ntranslates as `∃e.α′(e)`, type t.\n\nEngine note: the book gives this approach no fragment, so the entries are this\nset's: *runs* ↝ `λx . λe . run(e,x)`, type `⟨e,⟨v,t⟩⟩`, and *loves* ↝\n`λy . λx . λe . love(e,x,y)`, with the event first in the formula where the book\nhas it last. EC is the button for Existential Closure.\n\nGroups A and B: the individual arguments come first, by FA. EC at the root binds\nthe event.\n\n## 10.5 Quantification in event semantics\n\nThe event quantifier \"always takes scope below anything else in the sentence\".\n*No dog barks* (63) means that no dog is the agent of a barking. It\ndoes not have the reading that some event is not a dog's barking.\n\nGroups C and D: raise the quantifier, apply EC to the clause that holds its\ntrace, and let PA and FA finish. EC below the raised phrase is what gives the\nevent the lowest scope.\n\nGroup E: raise both phrases. The one raised last has the wider scope, and EC\nstays lowest.\n\nGroup F: *the orc*, *Sam's horse* and *the hobbit who sleeps* are individuals, type\ne, and need no raising. For the possessive see §8.3.3: FREE-R on the noun, IOTA on\nthe phrase. The relative clause has an event of its own, closed inside it.\n"
+        }
       }
     },
     {
@@ -7727,6 +7953,9 @@
                 "id": "g0p0",
                 "sentence": "Frodo runs.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP runs ] ]",
+                "reading": {
+                  "section": "10.2.1"
+                },
                 "targets": [
                   "∃e[agent(e)=f ∧ run(e)]"
                 ]
@@ -7735,6 +7964,9 @@
                 "id": "g0p1",
                 "sentence": "Gandalf sings.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP sings ] ]",
+                "reading": {
+                  "section": "10.2.1"
+                },
                 "targets": [
                   "∃e[agent(e)=g ∧ sing(e)]"
                 ]
@@ -7743,6 +7975,9 @@
                 "id": "g0p2",
                 "sentence": "Sam sleeps.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Sam ] ] [.VP sleeps ] ]",
+                "reading": {
+                  "section": "10.2.1"
+                },
                 "targets": [
                   "∃e[agent(e)=s ∧ sleep(e)]"
                 ]
@@ -7758,6 +7993,9 @@
                 "id": "g1p0",
                 "sentence": "Frodo loves Sam.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP loves ] [.DP [.θ THEME ] [.DP Sam ] ] ] ]",
+                "reading": {
+                  "section": "10.2.1"
+                },
                 "targets": [
                   "∃e[agent(e)=f ∧ love(e) ∧ theme(e)=s]"
                 ]
@@ -7766,6 +8004,9 @@
                 "id": "g1p1",
                 "sentence": "Aragorn helps Boromir.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Aragorn ] ] [.VP [.VP helps ] [.DP [.θ THEME ] [.DP Boromir ] ] ] ]",
+                "reading": {
+                  "section": "10.2.1"
+                },
                 "targets": [
                   "∃e[agent(e)=a ∧ help(e) ∧ theme(e)=b]"
                 ]
@@ -7774,6 +8015,9 @@
                 "id": "g1p2",
                 "sentence": "Gimli fears Sauron.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Gimli ] ] [.VP [.VP fears ] [.DP [.θ THEME ] [.DP Sauron ] ] ] ]",
+                "reading": {
+                  "section": "10.2.1"
+                },
                 "targets": [
                   "∃e[agent(e)=m ∧ fear(e) ∧ theme(e)=n]"
                 ]
@@ -7789,6 +8033,9 @@
                 "id": "g2p0",
                 "sentence": "Frodo runs quickly.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.Adv quickly ] [.VP runs ] ] ]",
+                "reading": {
+                  "section": "10.2.1"
+                },
                 "targets": [
                   "∃e[agent(e)=f ∧ run(e) ∧ quick(e)]"
                 ]
@@ -7797,6 +8044,9 @@
                 "id": "g2p1",
                 "sentence": "Gandalf sings slowly.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.Adv slowly ] [.VP sings ] ] ]",
+                "reading": {
+                  "section": "10.2.1"
+                },
                 "targets": [
                   "∃e[agent(e)=g ∧ sing(e) ∧ slow(e)]"
                 ]
@@ -7805,6 +8055,9 @@
                 "id": "g2p2",
                 "sentence": "Frodo loves Sam slowly.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.Adv slowly ] [.VP [.VP loves ] [.DP [.θ THEME ] [.DP Sam ] ] ] ] ]",
+                "reading": {
+                  "section": "10.2.1"
+                },
                 "targets": [
                   "∃e[agent(e)=f ∧ love(e) ∧ theme(e)=s ∧ slow(e)]"
                 ]
@@ -7820,6 +8073,9 @@
                 "id": "g3p0",
                 "sentence": "Every hobbit runs.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP [.D every ] [.NP hobbit ] ] ] [.VP runs ] ]",
+                "reading": {
+                  "section": "10.5.1"
+                },
                 "targets": [
                   "∀x[hobbit(x) → ∃e[agent(e)=x ∧ run(e)]]"
                 ]
@@ -7828,6 +8084,9 @@
                 "id": "g3p1",
                 "sentence": "Some elf helps Frodo.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP [.D some ] [.NP elf ] ] ] [.VP [.VP helps ] [.DP [.θ THEME ] [.DP Frodo ] ] ] ]",
+                "reading": {
+                  "section": "10.5.1"
+                },
                 "targets": [
                   "∃x[elf(x) ∧ ∃e[agent(e)=x ∧ help(e) ∧ theme(e)=f]]"
                 ]
@@ -7836,6 +8095,9 @@
                 "id": "g3p2",
                 "sentence": "No brave dwarf runs.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP [.D no ] [.NP [.AP brave ] [.NP dwarf ] ] ] ] [.VP runs ] ]",
+                "reading": {
+                  "section": "10.5.1"
+                },
                 "targets": [
                   "¬∃x[brave(x) ∧ dwarf(x) ∧ ∃e[agent(e)=x ∧ run(e)]]"
                 ]
@@ -7851,6 +8113,9 @@
                 "id": "g4p0",
                 "sentence": "Frodo loves every elf.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP loves ] [.DP [.θ THEME ] [.DP [.D every ] [.NP elf ] ] ] ] ]",
+                "reading": {
+                  "section": "10.5.1"
+                },
                 "targets": [
                   "∀x[elf(x) → ∃e[agent(e)=f ∧ love(e) ∧ theme(e)=x]]"
                 ]
@@ -7859,6 +8124,9 @@
                 "id": "g4p1",
                 "sentence": "Aragorn helps some brave dwarf.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Aragorn ] ] [.VP [.VP helps ] [.DP [.θ THEME ] [.DP [.D some ] [.NP [.AP brave ] [.NP dwarf ] ] ] ] ] ]",
+                "reading": {
+                  "section": "10.5.1"
+                },
                 "targets": [
                   "∃x[brave(x) ∧ dwarf(x) ∧ ∃e[agent(e)=a ∧ help(e) ∧ theme(e)=x]]"
                 ]
@@ -7867,6 +8135,9 @@
                 "id": "g4p2",
                 "sentence": "Frodo helps no brave orc.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP helps ] [.DP [.θ THEME ] [.DP [.D no ] [.NP [.AP brave ] [.NP orc ] ] ] ] ] ]",
+                "reading": {
+                  "section": "10.5.1"
+                },
                 "targets": [
                   "¬∃x[brave(x) ∧ orc(x) ∧ ∃e[agent(e)=f ∧ help(e) ∧ theme(e)=x]]"
                 ]
@@ -7882,6 +8153,9 @@
                 "id": "g5p0",
                 "sentence": "Every hobbit loves some elf.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP [.D every ] [.NP hobbit ] ] ] [.VP [.VP loves ] [.DP [.θ THEME ] [.DP [.D some ] [.NP elf ] ] ] ] ]",
+                "reading": {
+                  "section": "10.5.1"
+                },
                 "targets": [
                   "every > some (linear): ∀x[hobbit(x) → ∃y[elf(y) ∧ ∃e[agent(e)=x ∧ love(e) ∧ theme(e)=y]]]",
                   "some > every (inverse): ∃y[elf(y) ∧ ∀x[hobbit(x) → ∃e[agent(e)=x ∧ love(e) ∧ theme(e)=y]]]"
@@ -7891,6 +8165,9 @@
                 "id": "g5p1",
                 "sentence": "Some dwarf helps every hobbit.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP [.D some ] [.NP dwarf ] ] ] [.VP [.VP helps ] [.DP [.θ THEME ] [.DP [.D every ] [.NP hobbit ] ] ] ] ]",
+                "reading": {
+                  "section": "10.5.1"
+                },
                 "targets": [
                   "some > every (linear): ∃x[dwarf(x) ∧ ∀y[hobbit(y) → ∃e[agent(e)=x ∧ help(e) ∧ theme(e)=y]]]",
                   "every > some (inverse): ∀y[hobbit(y) → ∃x[dwarf(x) ∧ ∃e[agent(e)=x ∧ help(e) ∧ theme(e)=y]]]"
@@ -7900,6 +8177,9 @@
                 "id": "g5p2",
                 "sentence": "Every brave hobbit loves some elf.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP [.D every ] [.NP [.AP brave ] [.NP hobbit ] ] ] ] [.VP [.VP loves ] [.DP [.θ THEME ] [.DP [.D some ] [.NP elf ] ] ] ] ]",
+                "reading": {
+                  "section": "10.5.1"
+                },
                 "targets": [
                   "every > some (linear): ∀x[brave(x) ∧ hobbit(x) → ∃y[elf(y) ∧ ∃e[agent(e)=x ∧ love(e) ∧ theme(e)=y]]]",
                   "some > every (inverse): ∃y[elf(y) ∧ ∀x[brave(x) ∧ hobbit(x) → ∃e[agent(e)=x ∧ love(e) ∧ theme(e)=y]]]"
@@ -7916,6 +8196,9 @@
                 "id": "g6p0",
                 "sentence": "Frodo runs in Mordor.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP runs ] [.PP [.P in ] [.DP Mordor ] ] ] ]",
+                "reading": {
+                  "section": "10.2.1"
+                },
                 "targets": [
                   "∃e[agent(e)=f ∧ run(e) ∧ in(e,o)]"
                 ]
@@ -7924,6 +8207,9 @@
                 "id": "g6p1",
                 "sentence": "Aragorn loves Sam's horse.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Aragorn ] ] [.VP [.VP loves ] [.DP [.θ THEME ] [.DP [.DPgen [.DP Sam ] [.Poss 's ] ] [.NP horse ] ] ] ] ]",
+                "reading": {
+                  "section": "10.2.1"
+                },
                 "targets": [
                   "∃e[agent(e)=a ∧ love(e) ∧ theme(e)=[ιy[horse(y) ∧ R(s)(y)]]]"
                 ]
@@ -7932,13 +8218,20 @@
                 "id": "g6p2",
                 "sentence": "Frodo loves Sam in Mordor.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP [.VP loves ] [.DP [.θ THEME ] [.DP Sam ] ] ] [.PP [.P in ] [.DP Mordor ] ] ] ]",
+                "reading": {
+                  "section": "10.2.1"
+                },
                 "targets": [
                   "∃e[agent(e)=f ∧ love(e) ∧ theme(e)=s ∧ in(e,o)]"
                 ]
               }
             ]
           }
-        ]
+        ],
+        "reading": {
+          "format": "latex",
+          "markdown": "# Chapter 10 · Neo-Davidsonian event semantics\n\nThe event becomes the only argument of the verb. Thematic roles tie the\nparticipants to it.\n\n## 10.1.1 The Neo-Davidsonian turn\n\n*Jones buttered the toast* is `∃e[butter(e) ∧ agent(e) = j ∧ theme(e) = t]` (30).\nRoles such as agent, theme and instrument relate an event to its participants. On\nthe common view that an event has at most one agent and at most one theme, a role\nis a partial function from events to individuals.\n\nArguments and adjuncts now contribute in the same way, each a conjunct of its\nown.\n\n## 10.2.1 Verbs as predicates of events\n\n**Verbs** (31): *butter* ↝ `λe . butter(e)`, type `⟨v,t⟩`.\n\n**Theta role heads** (34): AGENT ↝ `agent` and THEME ↝ `theme`, type `⟨v,e⟩`. A\nnoun phrase stands beside such a head (32).\n\n**IND**, the Individual θ-Participant rule: a head that translates as `θ` also\ntranslates as `λx . λe . θ(e) = x`, type `⟨e,⟨v,t⟩⟩`.\n\n**Existential Closure**: an expression of type `⟨v,t⟩` also translates as\n`∃e.α′(e)`, type t. It applies at the root, since a closed VP would leave the\nsubject nothing to combine with.\n\n**Adverbs** (40): *slowly* ↝ `λe . slow(e)`, type `⟨v,t⟩`.\n\nThe object, the subject and the adverb are all of type `⟨v,t⟩`, and each joins the\nverb by PM. The verb phrase and the sentence have the verb's type: \"syntactic\narguments do not change the type of the verbal projections they attach to\".\n\nGroup A: IND on AGENT, FA with the name, PM with the verb, EC at the root.\n\nGroup B: the same for THEME and the object.\n\nGroups C and G: an adverb or a locative is one more conjunct. *in Mordor* is\n`λe . in(e,o)`.\n\n## 10.5.1 Verbs as event predicates\n\nIND gives the head a place for an individual, so a quantifier has to raise.\nRAISE-O would also give a derivation, with the event quantifier above the noun\nphrase, and that reading is unavailable (67). The approach is committed to\nQuantifier Raising, as in tree (66).\n\nGroups D and E: raise the phrase, apply EC to the clause with the trace, then PA\nand FA.\n\nGroup F: raise both. The order of raising fixes their scope, and the event is\nclosed under both.\n"
+        }
       }
     },
     {
@@ -8264,6 +8557,9 @@
                 "id": "g0p0",
                 "sentence": "Frodo runs.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP runs ] ]",
+                "reading": {
+                  "section": "10.3"
+                },
                 "targets": [
                   "∃e[run(e) ∧ agent(e)=f]"
                 ]
@@ -8272,6 +8568,9 @@
                 "id": "g0p1",
                 "sentence": "Gandalf sings.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP sings ] ]",
+                "reading": {
+                  "section": "10.3"
+                },
                 "targets": [
                   "∃e[sing(e) ∧ agent(e)=g]"
                 ]
@@ -8280,6 +8579,9 @@
                 "id": "g0p2",
                 "sentence": "Sam sleeps.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Sam ] ] [.VP sleeps ] ]",
+                "reading": {
+                  "section": "10.3"
+                },
                 "targets": [
                   "∃e[sleep(e) ∧ agent(e)=s]"
                 ]
@@ -8295,6 +8597,9 @@
                 "id": "g1p0",
                 "sentence": "Frodo loves Sam.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP loves ] [.DP [.θ THEME ] [.DP Sam ] ] ] ]",
+                "reading": {
+                  "section": "10.3"
+                },
                 "targets": [
                   "∃e[love(e) ∧ theme(e)=s ∧ agent(e)=f]"
                 ]
@@ -8303,6 +8608,9 @@
                 "id": "g1p1",
                 "sentence": "Aragorn helps Boromir.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Aragorn ] ] [.VP [.VP helps ] [.DP [.θ THEME ] [.DP Boromir ] ] ] ]",
+                "reading": {
+                  "section": "10.3"
+                },
                 "targets": [
                   "∃e[help(e) ∧ theme(e)=b ∧ agent(e)=a]"
                 ]
@@ -8311,6 +8619,9 @@
                 "id": "g1p2",
                 "sentence": "Gimli fears Sauron.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Gimli ] ] [.VP [.VP fears ] [.DP [.θ THEME ] [.DP Sauron ] ] ] ]",
+                "reading": {
+                  "section": "10.3"
+                },
                 "targets": [
                   "∃e[fear(e) ∧ theme(e)=n ∧ agent(e)=m]"
                 ]
@@ -8326,6 +8637,9 @@
                 "id": "g2p0",
                 "sentence": "Frodo runs slowly.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.AdvP slowly ] [.VP runs ] ] ]",
+                "reading": {
+                  "section": "10.3"
+                },
                 "targets": [
                   "∃e[run(e) ∧ slow(e) ∧ agent(e)=f]"
                 ]
@@ -8334,6 +8648,9 @@
                 "id": "g2p1",
                 "sentence": "Gandalf sings loudly.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.AdvP loudly ] [.VP sings ] ] ]",
+                "reading": {
+                  "section": "10.3"
+                },
                 "targets": [
                   "∃e[sing(e) ∧ loud(e) ∧ agent(e)=g]"
                 ]
@@ -8342,6 +8659,9 @@
                 "id": "g2p2",
                 "sentence": "Frodo runs in Mordor.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP runs ] [.PP [.P in ] [.DP Mordor ] ] ] ]",
+                "reading": {
+                  "section": "10.3"
+                },
                 "targets": [
                   "∃e[run(e) ∧ in(e,o) ∧ agent(e)=f]"
                 ]
@@ -8357,6 +8677,9 @@
                 "id": "g3p0",
                 "sentence": "No dog barks.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP [.D no ] [.NP dog ] ] ] [.VP barks ] ]",
+                "reading": {
+                  "section": "10.5.2"
+                },
                 "targets": [
                   "¬∃x[dog(x) ∧ ∃e[bark(e) ∧ agent(e)=x]]"
                 ]
@@ -8365,6 +8688,9 @@
                 "id": "g3p1",
                 "sentence": "Every hobbit sings.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP [.D every ] [.NP hobbit ] ] ] [.VP sings ] ]",
+                "reading": {
+                  "section": "10.5.2"
+                },
                 "targets": [
                   "∀x[hobbit(x) → ∃e[sing(e) ∧ agent(e)=x]]"
                 ]
@@ -8373,6 +8699,9 @@
                 "id": "g3p2",
                 "sentence": "Frodo loves every elf.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP loves ] [.DP [.θ THEME ] [.DP [.D every ] [.NP elf ] ] ] ] ]",
+                "reading": {
+                  "section": "10.5.2"
+                },
                 "targets": [
                   "∀x[elf(x) → ∃e[love(e) ∧ theme(e)=x ∧ agent(e)=f]]"
                 ]
@@ -8388,6 +8717,9 @@
                 "id": "g4p0",
                 "sentence": "Frodo smoked and drank.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP smoked ] [.CoordP [.Coord andVP ] [.VP drank ] ] ] ]",
+                "reading": {
+                  "section": "10.4"
+                },
                 "targets": [
                   "∃e[smoke(e) ∧ agent(e)=f] ∧ ∃e[drink(e) ∧ agent(e)=f]"
                 ]
@@ -8396,6 +8728,9 @@
                 "id": "g4p1",
                 "sentence": "Frodo smoked slowly and drank quickly.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP [.AdvP slowly ] [.VP smoked ] ] [.CoordP [.Coord andVP ] [.VP [.AdvP quickly ] [.VP drank ] ] ] ] ]",
+                "reading": {
+                  "section": "10.4"
+                },
                 "targets": [
                   "∃e[smoke(e) ∧ slow(e) ∧ agent(e)=f] ∧ ∃e[drink(e) ∧ quick(e) ∧ agent(e)=f]"
                 ]
@@ -8411,6 +8746,9 @@
                 "id": "g5p0",
                 "sentence": "Sam didn't sleep.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Sam ] ] [.VP [.Aux did ] [.VP [.Neg not ] [.VP sleeps ] ] ] ]",
+                "reading": {
+                  "section": "10.3"
+                },
                 "targets": [
                   "¬∃e[sleep(e) ∧ agent(e)=s]"
                 ]
@@ -8419,6 +8757,9 @@
                 "id": "g5p1",
                 "sentence": "Frodo didn't love Sam.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.Aux did ] [.VP [.Neg not ] [.VP [.VP loves ] [.DP [.θ THEME ] [.DP Sam ] ] ] ] ] ]",
+                "reading": {
+                  "section": "10.3"
+                },
                 "targets": [
                   "¬∃e[love(e) ∧ theme(e)=s ∧ agent(e)=f]"
                 ]
@@ -8427,13 +8768,20 @@
                 "id": "g5p2",
                 "sentence": "Gandalf didn't sing loudly.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.Aux did ] [.VP [.Neg not ] [.VP [.AdvP loudly ] [.VP sings ] ] ] ] ]",
+                "reading": {
+                  "section": "10.3"
+                },
                 "targets": [
                   "¬∃e[sing(e) ∧ loud(e) ∧ agent(e)=g]"
                 ]
               }
             ]
           }
-        ]
+        ],
+        "reading": {
+          "format": "latex",
+          "markdown": "# Chapter 10 · Verbs as event quantifiers\n\nOn the event-quantifier approach (Champollion 2014) each verb brings its own\nquantifier over events. Negation, conjunction and quantified noun phrases then\ncompose where they stand.\n\n## 10.3 Negation in event semantics\n\n**Verbs** (50): *bark* ↝ `λV . ∃e[bark(e) ∧ V(e)]`, type `⟨⟨v,t⟩,t⟩`. The variable V\n\"stands for the future of the derivation\": the arguments and adjuncts still to\ncome.\n\n**IND⁺** (51): a head that translates as `θ` of type `⟨v,e⟩` also translates as\n`λx . λQ . λV . Q(λe . θ(e) = x ∧ V(e))`. It takes the noun phrase and then the\nverbal projection, both by FA, and gives back the type `⟨⟨v,t⟩,t⟩`.\n\n**Quantifier Closure**: a translation `α′` of type `⟨⟨v,t⟩,t⟩` also has the form\n`α′(λe . true)`, type t. The remaining V is filled by the set of all events, and\nthe conjunct it leaves is true of every event.\n\n**not** (54): `λQ . λV . ¬Q(V)`. The event quantifier is inside Q, so negation has\nscope over it from its place in the verb phrase. *did* is treated as vacuous.\n\nGroups A and B: IND⁺ on the head, FA throughout, Quantifier Closure at the root.\n\nGroup C: the adverb is `λQ . λV . Q(λe . slow(e) ∧ V(e))`, of the type a noun\nphrase with its head has. The book has no entry for adverbs on this approach, and\nthis one is the set's.\n\nGroup F: *not* takes the verb phrase before the subject joins.\n\n## 10.4 Conjunction in event semantics\n\nThe schema of §9.1 at type `⟨⟨v,t⟩,t⟩` gives *and* ↝ `λQ′ . λQ . λV . [Q(V) ∧ Q′(V)]`\n(60). Each verb phrase keeps its own event quantifier, so *John smoked and drank*\nhas two events (62), one for each adverb of *smoked slowly and drank quickly*.\n\nGroup E: the second item is Exercise 3. Attach each adverb to its verb before the\ncoordinator applies.\n\n## 10.5.2 Verbs as event quantifiers\n\nA quantified noun phrase is already above the event quantifier, so Quantifier\nRaising is unnecessary. The book describes a shift \"in the spirit of RAISE-O\"\nthat lets the shifted head take a generalised quantifier in place of an\nindividual, and refers to Champollion (2014) for its form.\n\nGroup D: apply IND⁺ to the head and then RaiseO (θ-head), the engine's name for\nthat shift. The quantifier takes scope where it stands.\n"
+        }
       }
     },
     {
@@ -8648,6 +8996,9 @@
                 "id": "g0p0",
                 "sentence": "Frodo smoked and drank.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP smoked ] [.CoordP [.Coord andVP ] [.VP drank ] ] ] ]",
+                "reading": {
+                  "section": "10.4"
+                },
                 "targets": [
                   "∃e[agent(e)=f ∧ smoke(e) ∧ drink(e)]"
                 ]
@@ -8656,6 +9007,9 @@
                 "id": "g0p1",
                 "sentence": "Gandalf sang and slept.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.VP sang ] [.CoordP [.Coord andVP ] [.VP slept ] ] ] ]",
+                "reading": {
+                  "section": "10.4"
+                },
                 "targets": [
                   "∃e[agent(e)=g ∧ sing(e) ∧ sleep(e)]"
                 ]
@@ -8664,6 +9018,9 @@
                 "id": "g0p2",
                 "sentence": "Sam ran and sang.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Sam ] ] [.VP [.VP ran ] [.CoordP [.Coord andVP ] [.VP sang ] ] ] ]",
+                "reading": {
+                  "section": "10.4"
+                },
                 "targets": [
                   "∃e[agent(e)=s ∧ run(e) ∧ sing(e)]"
                 ]
@@ -8679,6 +9036,9 @@
                 "id": "g1p0",
                 "sentence": "Frodo smoked slowly and drank quickly.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP [.AdvP slowly ] [.VP smoked ] ] [.CoordP [.Coord andVP ] [.VP [.AdvP quickly ] [.VP drank ] ] ] ] ]",
+                "reading": {
+                  "section": "10.4"
+                },
                 "targets": [
                   "∃e[agent(e)=f ∧ slow(e) ∧ smoke(e) ∧ quick(e) ∧ drink(e)]"
                 ],
@@ -8695,6 +9055,9 @@
                 "id": "g2p0",
                 "sentence": "Spot didn't bark.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Spot ] ] [.VP [.Aux did ] [.NegP [.Neg notVP ] [.VP bark ] ] ] ]",
+                "reading": {
+                  "section": "10.3"
+                },
                 "targets": [
                   "∃e[agent(e)=sp ∧ ¬bark(e)]"
                 ],
@@ -8704,6 +9067,9 @@
                 "id": "g2p1",
                 "sentence": "Frodo didn't sing.",
                 "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.Aux did ] [.NegP [.Neg notVP ] [.VP sing ] ] ] ]",
+                "reading": {
+                  "section": "10.3"
+                },
                 "targets": [
                   "∃e[agent(e)=f ∧ ¬sing(e)]"
                 ],
@@ -8720,6 +9086,9 @@
                 "id": "g3p0",
                 "sentence": "Spot didn't bark.",
                 "tree": "[.S [.Neg not ] [.S [.DP [.θ AGENT ] [.DP Spot ] ] [.VP bark ] ] ]",
+                "reading": {
+                  "section": "10.3"
+                },
                 "targets": [
                   "¬∃e[agent(e)=sp ∧ bark(e)]"
                 ]
@@ -8728,6 +9097,9 @@
                 "id": "g3p1",
                 "sentence": "Frodo didn't love Sam.",
                 "tree": "[.S [.Neg not ] [.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP love ] [.DP [.θ THEME ] [.DP Sam ] ] ] ] ]",
+                "reading": {
+                  "section": "10.3"
+                },
                 "targets": [
                   "¬∃e[agent(e)=f ∧ love(e) ∧ theme(e)=s]"
                 ]
@@ -8736,13 +9108,20 @@
                 "id": "g3p2",
                 "sentence": "Gandalf didn't sing.",
                 "tree": "[.S [.Neg not ] [.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP sing ] ] ]",
+                "reading": {
+                  "section": "10.3"
+                },
                 "targets": [
                   "¬∃e[agent(e)=g ∧ sing(e)]"
                 ]
               }
             ]
           }
-        ]
+        ],
+        "reading": {
+          "format": "latex",
+          "markdown": "# Chapter 10 · Negation and conjunction with event predicates\n\nIf a verb phrase denotes a set of events, *not* and *and* have to do something to\nsuch sets. The chapter tries the entries that suggest themselves and shows what\nthey predict.\n\n## 10.4 Conjunction in event semantics\n\nThe schema of §9.1 gives, at type `⟨v,t⟩`, *and* ↝ `λV′ . λV . λe . [V(e) ∧ V′(e)]`\n(57). *John smoked and drank* comes out as one event that is a smoking and a\ndrinking (59). The book rejects this: John may have smoked slowly and drunk\nquickly, and \"there is only one event for two such contradictory adverbs to\nmodify\".\n\nGroup A: the coordinated VP is type `⟨v,t⟩`, the subject joins by IND and PM, and\nEC binds the one event.\n\nGroup B: the same with an adverb in each conjunct. The formula makes one event\nslow and quick.\n\n## 10.3 Negation in event semantics\n\n*Spot didn't bark* means that there is no barking by Spot (43). It lacks the\nreading that some event is not a barking by Spot (44), and \"negation always takes\nscope over the event quantifier\".\n\n**Hypothesis 1** (45): *not* ↝ `λV . ¬∃e.V(e)`, type `⟨⟨v,t⟩,t⟩`, takes the whole\nclause and binds the event itself. The truth conditions are right, and *not* has\nto be interpreted above the subject and above any modifier over the subject.\n\n**Hypothesis 2** (47): *not* ↝ `λV . λe . ¬V(e)`, type `⟨⟨v,t⟩,⟨v,t⟩⟩`, stays in\nplace and maps a set of events to its complement. The result (48) is true if Spot\ndid anything other than bark, and the hypothesis is ruled out.\n\nHypothesis 3 adds negative events and is set aside. Hypothesis 4 changes the\ntype of the verb and is the subject of the next worksheet.\n\nEngine note: the lexicon has Hypothesis 1 as `not` and Hypothesis 2 as `notVP`.\n*did* is the identity function.\n\nGroup C: `notVP` applies to the verb, *did* passes the result up, and EC binds the\nevent over the negation.\n\nGroup D: build the clause to type `⟨v,t⟩` and give it to `not`. No EC is needed.\n"
+        }
       }
     },
     {
@@ -9053,6 +9432,9 @@
                 "id": "g0p0",
                 "sentence": "Frodo forged the sword.",
                 "tree": "[.TP [.T′ PAST T₁ ] [.AspOrdP NPERF [.AspIncP PFV [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ]",
+                "reading": {
+                  "section": "11.2.5"
+                },
                 "targets": [
                   "∂(t1<now) ∧ ∃t'[t'⊆t1 ∧ forge(t',f,ιz[sword(z)])]"
                 ]
@@ -9061,6 +9443,9 @@
                 "id": "g0p1",
                 "sentence": "Gandalf read the map.",
                 "tree": "[.TP [.T′ PAST T₁ ] [.AspOrdP NPERF [.AspIncP PFV [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] ]",
+                "reading": {
+                  "section": "11.2.5"
+                },
                 "targets": [
                   "∂(t1<now) ∧ ∃t'[t'⊆t1 ∧ read(t',g,ιz[map(z)])]"
                 ]
@@ -9076,6 +9461,9 @@
                 "id": "g1p0",
                 "sentence": "Frodo is forging the sword.",
                 "tree": "[.TP [.T′ PRES T₁ ] [.AspOrdP NPERF [.AspIncP PROG [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ]",
+                "reading": {
+                  "section": "11.2.5"
+                },
                 "targets": [
                   "∂(t1=now) ∧ ∃t'[t1⊆t' ∧ forge(t',f,ιz[sword(z)])]"
                 ]
@@ -9084,6 +9472,9 @@
                 "id": "g1p1",
                 "sentence": "Gandalf is reading the map.",
                 "tree": "[.TP [.T′ PRES T₁ ] [.AspOrdP NPERF [.AspIncP PROG [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] ]",
+                "reading": {
+                  "section": "11.2.5"
+                },
                 "targets": [
                   "∂(t1=now) ∧ ∃t'[t1⊆t' ∧ read(t',g,ιz[map(z)])]"
                 ]
@@ -9093,12 +9484,15 @@
           {
             "id": "g2",
             "title": "C. Temporal modifiers",
-            "instructions": "\"At dawn\" gives the reference time itself: it denotes a time, type i, with at ↝ λt.t. The textbook asks for a tense PAST* that lets the clause combine with such a modifier and leaves the entry open (§11.5, Exercise 10). The answer used here is PAST* ↝ λt : t < now . λP.λt′.[t′ = t ∧ P(t)]: the clause then takes the modifier by Function Application, and the time it names is identified with t1.",
+            "instructions": "\"At dawn\" gives the reference time itself: it denotes a time, type i, with at ↝ λt.t. The textbook asks for a tense PAST* that lets the clause combine with such a modifier and leaves the entry open (§11.2.5, Exercise 10). The answer used here is PAST* ↝ λt : t < now . λP.λt′.[t′ = t ∧ P(t)]: the clause then takes the modifier by Function Application, and the time it names is identified with t1.",
             "items": [
               {
                 "id": "g2p0",
                 "sentence": "At dawn, Frodo forged the sword.",
                 "tree": "[.TP [.PP [.P at ] [.DP dawn ] ] [.TP [.T′ PAST* T₁ ] [.AspOrdP NPERF [.AspIncP PFV [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ] ]",
+                "reading": {
+                  "section": "11.2.5"
+                },
                 "targets": [
                   "∂(t1<now) ∧ dawn=t1 ∧ ∃t'[t'⊆t1 ∧ forge(t',f,ιz[sword(z)])]"
                 ]
@@ -9107,6 +9501,9 @@
                 "id": "g2p1",
                 "sentence": "At dusk, Gandalf read the map.",
                 "tree": "[.TP [.PP [.P at ] [.DP dusk ] ] [.TP [.T′ PAST* T₁ ] [.AspOrdP NPERF [.AspIncP PFV [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] ] ]",
+                "reading": {
+                  "section": "11.2.5"
+                },
                 "targets": [
                   "∂(t1<now) ∧ dusk=t1 ∧ ∃t'[t'⊆t1 ∧ read(t',g,ιz[map(z)])]"
                 ]
@@ -9122,6 +9519,9 @@
                 "id": "g3p0",
                 "sentence": "At dawn, Frodo was forging the sword.",
                 "tree": "[.TP [.PP [.P at ] [.DP dawn ] ] [.TP [.T′ PAST* T₁ ] [.AspOrdP NPERF [.AspIncP PROG [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ] ]",
+                "reading": {
+                  "section": "11.2.5"
+                },
                 "targets": [
                   "∂(t1<now) ∧ dawn=t1 ∧ ∃t'[t1⊆t' ∧ forge(t',f,ιz[sword(z)])]"
                 ]
@@ -9130,6 +9530,9 @@
                 "id": "g3p1",
                 "sentence": "At dusk, Gandalf was reading the map.",
                 "tree": "[.TP [.PP [.P at ] [.DP dusk ] ] [.TP [.T′ PAST* T₁ ] [.AspOrdP NPERF [.AspIncP PROG [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] ] ]",
+                "reading": {
+                  "section": "11.2.5"
+                },
                 "targets": [
                   "∂(t1<now) ∧ dusk=t1 ∧ ∃t'[t1⊆t' ∧ read(t',g,ιz[map(z)])]"
                 ]
@@ -9145,13 +9548,20 @@
                 "id": "g4p0",
                 "sentence": "Frodo forges the sword. (simple present)",
                 "tree": "[.TP [.T′ PRES T₁ ] [.AspOrdP NPERF [.AspIncP PFV [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ]",
+                "reading": {
+                  "section": "11.2.5"
+                },
                 "targets": [
                   "∂(t1=now) ∧ ∃t'[t'⊆t1 ∧ forge(t',f,ιz[sword(z)])]"
                 ]
               }
             ]
           }
-        ]
+        ],
+        "reading": {
+          "format": "latex",
+          "markdown": "# Chapter 11 · Tense\n\nA clause has layers: the verb phrase, inclusion aspect, ordering aspect and\ntense. The verb phrase denotes a predicate of times, type `⟨i,t⟩`, and the layers\nabove it place those times with respect to the time of speech.\n\n## 11.2.3 Inclusion aspect\n\nA verb takes a time after its other arguments: *read* ↝ `λy . λx . λt . read(t,x,y)`,\nwhere the book writes the time as a subscript (37).\n\n**PROG** (39): `λP . λt . ∃t′[t ⊆ t′ ∧ P(t′)]`. The reference time lies inside the\ntime of the event.\n\n**PFV** (40): `λP . λt . ∃t′[t′ ⊆ t ∧ P(t′)]`. The time of the event lies inside the\nreference time. A clause with no progressive is taken to be perfective.\n\n**NPERF** (§11.2.4): `λP . λt . P(t)`, the silent head of ordering aspect in a\nclause with no *have*.\n\n## 11.2.5 Tense\n\nTense is a pronoun. **Tₙ** ↝ `tₙ` (45), type i: the reference time, with a value\nfrom the assignment.\n\n**PAST** (47) is a partial identity function on times, type `⟨i,i⟩`: it returns t if\nt precedes the time of speech and is undefined otherwise. **PRES** (50) does the\nsame for a t equal to the time of speech. The book writes the results with the\nsuperscripts *past* and *pres*.\n\nThat the time is past is presupposed. If it were asserted (46), *No* in answer to\n*Did you turn off the stove?* would be true whenever the time in question is not a\npast one, whatever happened to the stove.\n\nThe tense and its pronoun make a time, T′. The aspect phrase is a predicate of\ntimes, type `⟨i,t⟩`, and applies to it.\n\nEngine note: a presupposition is written with a colon in an entry, `λt : t < now .\nt`, and comes out as `∂(t1 < now)` in the formula. `t1` stays free.\n\nGroup A: tree (49) with other words. All steps are FA.\n\nGroup B: Exercise 6 is of this form. The event is in progress at the time of\nspeech.\n\nGroup E: Exercise 7. If the time of speech is an instant, PFV asks for an event\ninside an instant, and \"since no extended event can be contained in an instant,\nthe sentence is infelicitous\". It has a habitual reading.\n\n### Temporal modifiers\n\nExercise 10 asks for a tense `PAST*` that lets the clause take a modifier such as\n*at 5pm*. The book leaves the entry to the reader. The set uses\n`λt : t < now . λP . λt′ . [t′ = t ∧ P(t)]`: with its pronoun it takes the aspect\nphrase and gives a predicate of times, which the modifier fills.\n\nGroups C and D: *at* is the identity function, so *at dawn* denotes a time. C has\nPFV and D has PROG. Only PFV puts the whole event inside the reference time, so\nonly the sentences in C imply that it was completed (Exercises 4 and 5).\n"
+        }
       }
     },
     {
@@ -9450,12 +9860,15 @@
           {
             "id": "g0",
             "title": "A. Past perfect",
-            "instructions": "PERF ↝ λP.λt.∃t′[t′<t ∧ P(t′)] (43) heads AspOrdP, the place NPERF has in a simple past. PFV puts the event inside t′, PERF puts t′ before the reference time t1, and PAST* presupposes that t1 is before now and lets \"at dawn\" name it (§11.5, Exercise 10; PAST* is the answer given in the Tense worksheet). Before dawn, the sword-forging was already complete.",
+            "instructions": "PERF ↝ λP.λt.∃t′[t′<t ∧ P(t′)] (43) heads AspOrdP, the place NPERF has in a simple past. PFV puts the event inside t′, PERF puts t′ before the reference time t1, and PAST* presupposes that t1 is before now and lets \"at dawn\" name it (§11.2.5, Exercise 10; PAST* is the answer given in the Tense worksheet). Before dawn, the sword-forging was already complete.",
             "items": [
               {
                 "id": "g0p0",
                 "sentence": "At dawn, Frodo had forged the sword.",
                 "tree": "[.TP [.PP [.P at ] [.DP dawn ] ] [.TP [.T′ PAST* T₁ ] [.AspOrdP PERF [.AspIncP PFV [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ] ]",
+                "reading": {
+                  "section": "11.2.4"
+                },
                 "targets": [
                   "∂(t1<now) ∧ dawn=t1 ∧ ∃t'[t'<t1 ∧ ∃t''[t''⊆t' ∧ forge(t'',f,ιz[sword(z)])]]"
                 ]
@@ -9471,6 +9884,9 @@
                 "id": "g1p0",
                 "sentence": "Frodo has forged the sword.",
                 "tree": "[.TP [.T′ PRES T₁ ] [.AspOrdP PERF [.AspIncP PFV [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ]",
+                "reading": {
+                  "section": "11.2.4"
+                },
                 "targets": [
                   "∂(t1=now) ∧ ∃t'[t'<t1 ∧ ∃t''[t''⊆t' ∧ forge(t'',f,ιz[sword(z)])]]"
                 ]
@@ -9486,13 +9902,20 @@
                 "id": "g2p0",
                 "sentence": "Gandalf has been reading the map.",
                 "tree": "[.TP [.T′ PRES T₁ ] [.AspOrdP PERF [.AspIncP PROG [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] ]",
+                "reading": {
+                  "section": "11.2.4"
+                },
                 "targets": [
                   "∂(t1=now) ∧ ∃t'[t'<t1 ∧ ∃t''[t'⊆t'' ∧ read(t'',g,ιz[map(z)])]]"
                 ]
               }
             ]
           }
-        ]
+        ],
+        "reading": {
+          "format": "latex",
+          "markdown": "# Chapter 11 · The perfect\n\nThe perfect and the progressive can be stacked, as in *I have been reading it*\n(31), so the book has two aspect projections under tense.\n\n## 11.2.4 Ordering aspect\n\nOrdering aspect relates the reference time to the time at which the\ninclusion-aspect predicate holds.\n\n**PERF** (43): `λP . λt . ∃t′[t′ < t ∧ P(t′)]`, type `⟨⟨i,t⟩,⟨i,t⟩⟩`. The predicate\nholds at a time before the reference time. *have* is its overt form.\n\n**NPERF** (44): `λP . λt . P(t)`, the head of the projection where there is no\n*have*. PERF stands in the same place, above PFV or PROG.\n\n**PFV** and **PROG** (§11.2.3): `λP . λt . ∃t′[t′ ⊆ t ∧ P(t′)]` and\n`λP . λt . ∃t′[t ⊆ t′ ∧ P(t′)]`.\n\n## 11.2.5 Tense\n\n**Tₙ** ↝ `tₙ` is the reference time. PAST and PRES presuppose that it precedes or\nequals the time of speech, (47) and (50).\n\nIn the past perfect the event precedes a past reference time. In the present\nperfect it precedes the time of speech.\n\nEngine note: a presupposition comes out as `∂(t1 < now)` or `∂(t1 = now)`. `PAST*`\nis the answer to Exercise 10 given in the Tense worksheet, a past tense that can\ntake a modifier.\n\nGroup A: Exercise 10 (ii) has this form. *at dawn* names the reference time, and\nthe event is over by then.\n\nGroup B: Exercise 9 (iii) has this form, with PRES, PERF and PFV.\n\nGroup C: PROG under PERF. The time that PERF puts in the past lies inside the\ntime of the event, so the event need not be over at that time.\n"
+        }
       }
     },
     {
@@ -9730,6 +10153,9 @@
                 "id": "g0p0",
                 "sentence": "Frodo will forge the sword. (ignoring aspect)",
                 "tree": "[.TP [.T′ PRES T₁ ] [.ModP WOLL [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ]",
+                "reading": {
+                  "section": "11.2.5"
+                },
                 "targets": [
                   "∂(t1=now) ∧ ∃t'[t1<t' ∧ forge(t',f,ιz[sword(z)])]"
                 ]
@@ -9738,6 +10164,9 @@
                 "id": "g0p1",
                 "sentence": "Gandalf will read the map. (ignoring aspect)",
                 "tree": "[.TP [.T′ PRES T₁ ] [.ModP WOLL [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ]",
+                "reading": {
+                  "section": "11.2.5"
+                },
                 "targets": [
                   "∂(t1=now) ∧ ∃t'[t1<t' ∧ read(t',g,ιz[map(z)])]"
                 ]
@@ -9753,6 +10182,9 @@
                 "id": "g1p0",
                 "sentence": "Frodo will forge the sword. (perfective)",
                 "tree": "[.TP [.T′ PRES T₁ ] [.ModP WOLL [.AspIncP PFV [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ]",
+                "reading": {
+                  "section": "11.2.5"
+                },
                 "targets": [
                   "∂(t1=now) ∧ ∃t'[t1<t' ∧ ∃t''[t''⊆t' ∧ forge(t'',f,ιz[sword(z)])]]"
                 ]
@@ -9768,6 +10200,9 @@
                 "id": "g2p0",
                 "sentence": "At dawn, Frodo would forge the sword.",
                 "tree": "[.TP [.PP [.P at ] [.DP dawn ] ] [.TP [.T′ PAST* T₁ ] [.ModP WOLL [.AspIncP PFV [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ] ]",
+                "reading": {
+                  "section": "11.2.5"
+                },
                 "targets": [
                   "∂(t1<now) ∧ dawn=t1 ∧ ∃t'[t1<t' ∧ ∃t''[t''⊆t' ∧ forge(t'',f,ιz[sword(z)])]]"
                 ]
@@ -9776,13 +10211,20 @@
                 "id": "g2p1",
                 "sentence": "At dusk, Gandalf would read the map.",
                 "tree": "[.TP [.PP [.P at ] [.DP dusk ] ] [.TP [.T′ PAST* T₁ ] [.ModP WOLL [.AspIncP PFV [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] ] ]",
+                "reading": {
+                  "section": "11.2.5"
+                },
                 "targets": [
                   "∂(t1<now) ∧ dusk=t1 ∧ ∃t'[t1<t' ∧ ∃t''[t''⊆t' ∧ read(t'',g,ιz[map(z)])]]"
                 ]
               }
             ]
           }
-        ]
+        ],
+        "reading": {
+          "format": "latex",
+          "markdown": "# Chapter 11 · The future\n\n*will* looks like a third tense. The book treats it as a present tense with\nanother head below it.\n\n## 11.2.5 Tense\n\nAn entry on the pattern of past and present would be `λP . λt . [t > now ∧ P(t)]`\n(54). The book turns it down, since *will* has a past tense variant, *would*:\n*However, he would later learn that his wife was cheating on him* (55) is about a\ntime after a past time.\n\n**WOLL** (56): `λP . λt . ∃t′[t < t′ ∧ P(t′)]`, type `⟨⟨i,t⟩,⟨i,t⟩⟩`, after Abusch\n(1997). The predicate holds at a time after the reference time. *will* is PRES\nwith WOLL and *would* is PAST with WOLL, \"so the ‘future’ is not a tense in\nEnglish\".\n\nWOLL is a head of ordering aspect and stands where NPERF and PERF stand\n(§11.2.4). Its entry is that of PERF with the order of the two times reversed.\nQuantification over worlds is left to chapter 12.\n\nEngine note: PRES and PAST presuppose, so `∂(t1 = now)` or `∂(t1 < now)` is the\nfirst conjunct of each formula. `PAST*` is the answer to Exercise 10 given in the\nTense worksheet.\n\nGroup A: tree (57), \"ignoring the possibility that it may have perfective\naspect\".\n\nGroup B: Exercise 8. PFV puts the event inside the time that WOLL introduces.\n\nGroup C: Exercise 9 (ix) with a modifier. The reference time is past, and the\nevent follows it. Nothing in the formula places the event before or after the\ntime of speech.\n"
+        }
       }
     },
     {
@@ -10101,6 +10543,9 @@
                 "id": "g0p0",
                 "sentence": "Frodo rides.",
                 "tree": "[.S [.DP Frodo ] [.VP rides ] ]",
+                "reading": {
+                  "section": "12.3.2"
+                },
                 "targets": [
                   "ride(w0,f)"
                 ]
@@ -10109,6 +10554,9 @@
                 "id": "g0p1",
                 "sentence": "Gandalf sings.",
                 "tree": "[.S [.DP Gandalf ] [.VP sings ] ]",
+                "reading": {
+                  "section": "12.3.2"
+                },
                 "targets": [
                   "sing(w0,g)"
                 ]
@@ -10117,6 +10565,9 @@
                 "id": "g0p2",
                 "sentence": "Aragorn rests.",
                 "tree": "[.S [.DP Aragorn ] [.VP rests ] ]",
+                "reading": {
+                  "section": "12.3.2"
+                },
                 "targets": [
                   "rest(w0,a)"
                 ]
@@ -10132,6 +10583,9 @@
                 "id": "g1p0",
                 "sentence": "Frodo finds the ring.",
                 "tree": "[.S [.DP Frodo ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ]",
+                "reading": {
+                  "section": "12.3.2"
+                },
                 "targets": [
                   "find(w0,f,ιz[ring(w0,z)])"
                 ]
@@ -10140,6 +10594,9 @@
                 "id": "g1p1",
                 "sentence": "Gandalf reads the map.",
                 "tree": "[.S [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ]",
+                "reading": {
+                  "section": "12.3.2"
+                },
                 "targets": [
                   "read(w0,g,ιz[map(w0,z)])"
                 ]
@@ -10148,6 +10605,9 @@
                 "id": "g1p2",
                 "sentence": "Sam sees the gate.",
                 "tree": "[.S [.DP Sam ] [.VP [.V sees ] [.DP [.D the ] [.NP gate ] ] ] ]",
+                "reading": {
+                  "section": "12.3.2"
+                },
                 "targets": [
                   "see(w0,s,ιz[gate(w0,z)])"
                 ]
@@ -10163,6 +10623,9 @@
                 "id": "g2p0",
                 "sentence": "Every hobbit rides.",
                 "tree": "[.S [.DP [.D every ] [.NP hobbit ] ] [.VP rides ] ]",
+                "reading": {
+                  "section": "12.3.2"
+                },
                 "targets": [
                   "∀x[hobbit(w0,x) → ride(w0,x)]"
                 ]
@@ -10171,6 +10634,9 @@
                 "id": "g2p1",
                 "sentence": "Some elf sings.",
                 "tree": "[.S [.DP [.D some ] [.NP elf ] ] [.VP sings ] ]",
+                "reading": {
+                  "section": "12.3.2"
+                },
                 "targets": [
                   "∃x[elf(w0,x) ∧ sing(w0,x)]"
                 ]
@@ -10179,13 +10645,20 @@
                 "id": "g2p2",
                 "sentence": "Gandalf finds some ring.",
                 "tree": "[.S [.DP Gandalf ] [.VP [.V finds ] [.DP [.D some ] [.NP ring ] ] ] ]",
+                "reading": {
+                  "section": "12.3.2"
+                },
                 "targets": [
                   "∃x[ring(w0,x) ∧ find(w0,g,x)]"
                 ]
               }
             ]
           }
-        ]
+        ],
+        "reading": {
+          "format": "latex",
+          "markdown": "# Chapter 12 · Predicates and worlds\n\nWhether Frodo rides depends on the world. Chapter 12 puts the world into the\nformula, in a logic with a type for worlds.\n\n## 12.3.2 Explicit reference to worlds\n\n**Ty2** has two basic types other than t: e for individuals and s for possible\nworlds. A proposition is a function from worlds to truth values, type `⟨s,t⟩`. The\nname comes from the two basic types.\n\n**The evaluation world**: a contingent statement is a formula with a free\nvariable for the world it is evaluated at. The book reserves `w₀` for this world,\nand the assignment gives it a value, (22).\n\nWorlds can be bound by ordinary quantifiers. `∀w.p(w)` (20) says that p holds in\nevery world, and `¬∃w.¬p(w)` (21) is equivalent to it. Formulas with explicit\nworlds can also say what modal logic cannot: that everyone rich *in the actual\nworld* is poor in some other, `∃w.∀x[rich(@)(x) → poor(w)(x)]` (31).\n\nA constant for a predicate takes a world first (§12.4.3): `unicorn` is type\n`⟨s,⟨e,t⟩⟩`, and the noun translates as that constant applied to `w₀`, written\nwith a subscript.\n\nEngine note: the world is the first argument in the formula, `ride(w0,x)` for the\nbook's subscript.\n\nGroups A and B: `w₀` is a fixed part of every entry and takes no part in the\ncomposition, so the steps are those of chapter 6. The object of group B is a\ndefinite, evaluated at `w₀` like the verb.\n\nGroup C: the restrictor and the scope of the quantifier are both evaluated at\n`w₀`. In the third item raise the object.\n"
+        }
       }
     },
     {
@@ -10504,6 +10977,9 @@
                 "id": "g0p0",
                 "sentence": "Necessarily, Frodo rides.",
                 "tree": "[.IP [.Adv necessarily ] [.S [.DP Frodo ] [.VP rides ] ] ]",
+                "reading": {
+                  "section": "12.4.4"
+                },
                 "targets": [
                   "∀w'[acc(w0)(w') → ride(w',f)]"
                 ]
@@ -10512,6 +10988,9 @@
                 "id": "g0p1",
                 "sentence": "Necessarily, Gandalf sings.",
                 "tree": "[.IP [.Adv necessarily ] [.S [.DP Gandalf ] [.VP sings ] ] ]",
+                "reading": {
+                  "section": "12.4.4"
+                },
                 "targets": [
                   "∀w'[acc(w0)(w') → sing(w',g)]"
                 ]
@@ -10520,6 +10999,9 @@
                 "id": "g0p2",
                 "sentence": "Necessarily, Frodo finds the ring.",
                 "tree": "[.IP [.Adv necessarily ] [.S [.DP Frodo ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ] ]",
+                "reading": {
+                  "section": "12.4.4"
+                },
                 "targets": [
                   "∀w'[acc(w0)(w') → find(w',f,ιz[ring(w',z)])]"
                 ]
@@ -10535,6 +11017,9 @@
                 "id": "g1p0",
                 "sentence": "Possibly, Aragorn rests.",
                 "tree": "[.IP [.Adv possibly ] [.S [.DP Aragorn ] [.VP rests ] ] ]",
+                "reading": {
+                  "section": "12.4.4"
+                },
                 "targets": [
                   "∃w'[acc(w0)(w') ∧ rest(w',a)]"
                 ]
@@ -10543,6 +11028,9 @@
                 "id": "g1p1",
                 "sentence": "Possibly, Gandalf finds the ring.",
                 "tree": "[.IP [.Adv possibly ] [.S [.DP Gandalf ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ] ]",
+                "reading": {
+                  "section": "12.4.4"
+                },
                 "targets": [
                   "∃w'[acc(w0)(w') ∧ find(w',g,ιz[ring(w',z)])]"
                 ]
@@ -10558,6 +11046,9 @@
                 "id": "g2p0",
                 "sentence": "It is obligatory that Frodo guards the gate. (deontic)",
                 "tree": "[.IP [.Adv necessarily_deon ] [.S [.DP Frodo ] [.VP [.V guards ] [.DP [.D the ] [.NP gate ] ] ] ] ]",
+                "reading": {
+                  "section": "12.5.1"
+                },
                 "targets": [
                   "∀w'[deon_acc(w0)(w') → guard(w',f,ιz[gate(w',z)])]"
                 ]
@@ -10566,6 +11057,9 @@
                 "id": "g2p1",
                 "sentence": "Circumstances allow Sam to sing. (circumstantial)",
                 "tree": "[.IP [.Adv possibly_circ ] [.S [.DP Sam ] [.VP sings ] ] ]",
+                "reading": {
+                  "section": "12.5.1"
+                },
                 "targets": [
                   "∃w'[circ_acc(w0)(w') ∧ sing(w',s)]"
                 ]
@@ -10574,13 +11068,20 @@
                 "id": "g2p2",
                 "sentence": "It is epistemically possible that the elf finds the ring.",
                 "tree": "[.IP [.Adv possibly_epist ] [.S [.DP [.D the ] [.NP elf ] ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ] ]",
+                "reading": {
+                  "section": "12.5.1"
+                },
                 "targets": [
                   "∃w'[epist_acc(w0)(w') ∧ find(w',ιx[elf(w',x)],ιz[ring(w',z)])]"
                 ]
               }
             ]
           }
-        ]
+        ],
+        "reading": {
+          "format": "latex",
+          "markdown": "# Chapter 12 · Necessity and possibility\n\nA modal adverb needs to know whether its clause holds in other worlds. It takes\nthe intension of the clause, and a second rule of application supplies it.\n\n## 12.4.4 Composition rules for an intensional fragment\n\n**The intension** (§12.4.3): from an expression of type a that has `w₀` free,\n`λw₀` makes one of type `⟨s,a⟩`. This has the effect of Montague's hat operator\n(41).\n\n**IFA**, Intensional Function Application, after Heim & Kratzer (1998): if one\ndaughter is of type `⟨⟨s,σ⟩,τ⟩` and the other, `β′`, of type σ, the node translates\nas `α′(λw₀.β′)`. FA is unchanged.\n\n**necessarily** (43): `λp . ∀w′[R(w₀)(w′) → p(w′)]`, type `⟨⟨s,t⟩,t⟩`. `R(w₀)(w′)` says\nthat `w′` is accessible from `w₀`. The derivation in (45) binds `w₀` in the clause,\nre-letters it, and puts the proposition in for p.\n\n**possibly** is Exercise 5: `∃` for `∀` and `∧` for `→`.\n\nEngine note: `acc(w0)(w')` is the book's R with its two worlds.\n\nGroup A: every `w₀` inside the clause is bound by IFA, that of *ring* in the third\nitem included. The `w₀` of the adverb stays free.\n\nGroup B: the same steps with the other quantifier.\n\n## 12.5.1 Modal flavour\n\nFlavours differ in the accessibility relation. Deontic accessibility is\n\"compatible with the rules in force\", epistemic \"compatible with what is known\",\nand circumstantial reflects \"genuine possibility\". The book writes one relation\nR with a presupposition about its kind (52)–(55).\n\nEngine note: this set has a constant for each kind, `deon_acc`, `epist_acc` and\n`circ_acc`. The worksheet on *have to* has the book's version.\n\nGroup C: the entry of the modal alone differs between the items.\n"
+        }
       }
     },
     {
@@ -10899,12 +11400,15 @@
           {
             "id": "g0",
             "title": "A. Extensional verbs (FA)",
-            "instructions": "An extensional verb like finds takes a type-e individual as object. Compose by Function Application. The resulting truth conditions require the object to exist in the evaluation world w0: find(w0,f,ιz[ring(w0,z)]) is false if there is no ring in w0.",
+            "instructions": "An extensional verb like finds takes a type-e individual as object. Compose by Function Application. The object has to exist in the evaluation world w0: if w0 has no ring, ιz[ring(w0,z)] is undefined, and so is the sentence.",
             "items": [
               {
                 "id": "g0p0",
                 "sentence": "Frodo finds the ring.",
                 "tree": "[.S [.DP Frodo ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ]",
+                "reading": {
+                  "section": "12.4.4"
+                },
                 "targets": [
                   "find(w0,f,ιz[ring(w0,z)])"
                 ]
@@ -10913,6 +11417,9 @@
                 "id": "g0p1",
                 "sentence": "Gandalf sees the dragon.",
                 "tree": "[.S [.DP Gandalf ] [.VP [.V sees ] [.DP [.D the ] [.NP dragon ] ] ] ]",
+                "reading": {
+                  "section": "12.4.4"
+                },
                 "targets": [
                   "see(w0,g,ιz[dragon(w0,z)])"
                 ]
@@ -10928,6 +11435,9 @@
                 "id": "g1p0",
                 "sentence": "Frodo seeks a dragon.",
                 "tree": "[.S [.DP Frodo ] [.VP [.V seeks ] [.NP [.D a_pred ] [.NP dragon ] ] ] ]",
+                "reading": {
+                  "section": "12.4.4"
+                },
                 "targets": [
                   "seek(w0,f,λw.λz.dragon(w,z))"
                 ]
@@ -10936,6 +11446,9 @@
                 "id": "g1p1",
                 "sentence": "Sam seeks a ring.",
                 "tree": "[.S [.DP Sam ] [.VP [.V seeks ] [.NP [.D a_pred ] [.NP ring ] ] ] ]",
+                "reading": {
+                  "section": "12.4.4"
+                },
                 "targets": [
                   "seek(w0,s,λw.λz.ring(w,z))"
                 ]
@@ -10951,6 +11464,9 @@
                 "id": "g2p0",
                 "sentence": "Frodo finds a dragon. (existential import — QR the object DP)",
                 "tree": "[.S [.DP Frodo ] [.VP [.V finds ] [.DP [.D a ] [.NP dragon ] ] ] ]",
+                "reading": {
+                  "section": "12.4.4"
+                },
                 "targets": [
                   "∃x[dragon(w0,x) ∧ find(w0,f,x)]"
                 ]
@@ -10959,13 +11475,20 @@
                 "id": "g2p1",
                 "sentence": "Frodo seeks a dragon. (no existential import — IFA)",
                 "tree": "[.S [.DP Frodo ] [.VP [.V seeks ] [.NP [.D a_pred ] [.NP dragon ] ] ] ]",
+                "reading": {
+                  "section": "12.4.4"
+                },
                 "targets": [
                   "seek(w0,f,λw.λz.dragon(w,z))"
                 ]
               }
             ]
           }
-        ]
+        ],
+        "reading": {
+          "format": "latex",
+          "markdown": "# Chapter 12 · Intensional transitive verbs\n\n*Andrea sees a sloop* implies that there is a sloop. *Andrea wants a sloop* need\nnot (38). *find* and *seek* differ in the same way (46).\n\n## 12.4.4 Composition rules for an intensional fragment\n\n**An extensional verb** (47): *finds* ↝ `λy . λx . find(w₀,x,y)`, type `⟨e,⟨e,t⟩⟩`. An\nindefinite object raises, and the sentence says that something is a unicorn in\n`w₀` and was found (48).\n\n**An intensional verb** (49): *seeks* ↝ `λP . λx . seek(w₀,x,P)`, where P is of type\n`⟨s,⟨e,t⟩⟩`, a property. The object *a unicorn* is of type `⟨e,t⟩`, and IFA supplies\nits intension:\n\n`seek(w₀,a,λw . λx . unicorn(w,x))` (50).\n\nThe formula \"expresses a relation between an individual and a property\". It says\nnothing about the existence of unicorns.\n\n**IFA**: with daughters of types `⟨⟨s,σ⟩,τ⟩` and σ, the node translates as\n`α′(λw₀.β′)`.\n\nEngine note: the article of the object is the predicative one, `λP . P`, entered as\n`a_pred`, so *a dragon* stays of type `⟨e,t⟩`.\n\nGroup A: definite objects are of type e, and FA applies throughout.\n\nGroup B: IFA joins the verb and its object. The `w₀` of the noun is bound and that\nof the verb stays free.\n\nGroup C: the first item has the quantificational *a* and a raised object, the\nsecond the predicative *a* and IFA.\n"
+        }
       }
     },
     {
@@ -11284,6 +11807,9 @@
                 "id": "g0p0",
                 "sentence": "Gandalf believes Frodo rides.",
                 "tree": "[.S [.DP Gandalf ] [.VP [.V believes ] [.CP [.S [.DP Frodo ] [.VP rides ] ] ] ] ]",
+                "reading": {
+                  "section": "12.5.2"
+                },
                 "targets": [
                   "∀w'[dox(w0)(g,w') → ride(w',f)]"
                 ]
@@ -11292,6 +11818,9 @@
                 "id": "g0p1",
                 "sentence": "Frodo believes Sam sings.",
                 "tree": "[.S [.DP Frodo ] [.VP [.V believes ] [.CP [.S [.DP Sam ] [.VP sings ] ] ] ] ]",
+                "reading": {
+                  "section": "12.5.2"
+                },
                 "targets": [
                   "∀w'[dox(w0)(f,w') → sing(w',s)]"
                 ]
@@ -11300,6 +11829,9 @@
                 "id": "g0p2",
                 "sentence": "Sam believes Gandalf reads the map.",
                 "tree": "[.S [.DP Sam ] [.VP [.V believes ] [.CP [.S [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] ]",
+                "reading": {
+                  "section": "12.5.2"
+                },
                 "targets": [
                   "∀w'[dox(w0)(s,w') → read(w',g,ιz[map(w',z)])]"
                 ]
@@ -11315,6 +11847,9 @@
                 "id": "g1p0",
                 "sentence": "Frodo wants Sam to sing.",
                 "tree": "[.S [.DP Frodo ] [.VP [.V wants ] [.CP [.S [.DP Sam ] [.VP sings ] ] ] ] ]",
+                "reading": {
+                  "section": "12.5.2"
+                },
                 "targets": [
                   "∀w'[boul(w0)(f,w') → sing(w',s)]"
                 ]
@@ -11323,6 +11858,9 @@
                 "id": "g1p1",
                 "sentence": "Gandalf wants Frodo to find the ring.",
                 "tree": "[.S [.DP Gandalf ] [.VP [.V wants ] [.CP [.S [.DP Frodo ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ] ] ] ]",
+                "reading": {
+                  "section": "12.5.2"
+                },
                 "targets": [
                   "∀w'[boul(w0)(g,w') → find(w',f,ιz[ring(w',z)])]"
                 ]
@@ -11338,6 +11876,9 @@
                 "id": "g2p0",
                 "sentence": "Necessarily, Gandalf believes Frodo rides.",
                 "tree": "[.IP [.Adv necessarily ] [.S [.DP Gandalf ] [.VP [.V believes ] [.CP [.S [.DP Frodo ] [.VP rides ] ] ] ] ] ]",
+                "reading": {
+                  "section": "12.5.2"
+                },
                 "targets": [
                   "∀w'[acc(w0)(w') → ∀w''[dox(w')(g,w'') → ride(w'',f)]]"
                 ]
@@ -11346,13 +11887,20 @@
                 "id": "g2p1",
                 "sentence": "Gandalf believes Sam necessarily sings.",
                 "tree": "[.S [.DP Gandalf ] [.VP [.V believes ] [.CP [.IP [.Adv necessarily ] [.S [.DP Sam ] [.VP sings ] ] ] ] ] ]",
+                "reading": {
+                  "section": "12.5.2"
+                },
                 "targets": [
                   "∀w'[dox(w0)(g,w') → ∀w''[acc(w')(w'') → sing(w'',s)]]"
                 ]
               }
             ]
           }
-        ]
+        ],
+        "reading": {
+          "format": "latex",
+          "markdown": "# Chapter 12 · Propositional attitudes\n\n*believe* and *want* take a proposition and a person. What a person believes holds\nin every world compatible with the beliefs.\n\n## 12.5.2 Propositional attitudes\n\n\"Like modals, so-called ‘propositional attitude’ verbs like *believe* and *want*\nexpect intensional inputs\". The accessibility relation is relativised to the\nperson.\n\n**believes** (56): `λp . λx . ∀w′[dox(w₀)(x,w′) → p(w′)]`, type `⟨⟨s,t⟩,⟨e,t⟩⟩`. The\nworlds compatible with the beliefs of x at `w₀` are doxastically accessible.\n\n**wants** (57): `λp . λx . ∀w′[boul(w₀)(x,w′) → p(w′)]`, with the worlds compatible with\nthe desires of x, the bouletically accessible ones.\n\nThe clause under the verb is of type t with `w₀` free. IFA binds it and gives the\nverb the proposition, as in tree (59) for *She believes that Leo is a spy*. The\nsubject follows by FA.\n\nEngine note: `dox` and `boul` stand for the book's relation R with the\npresupposition that it is of the kind named.\n\nGroups A and B: one derivation with two relations.\n\nGroup C: IFA applies once for each operator, the lower one first. The relation of\nthe lower operator is evaluated at the world the higher one introduces, so its\n`w₀` is bound as well.\n"
+        }
       }
     },
     {
@@ -11671,6 +12219,9 @@
                 "id": "every-hobbit",
                 "sentence": "Sam believes every hobbit finds the ring. (de dicto)",
                 "tree": "[.S [.DP Sam ] [.VP [.V believes ] [.CP [.S [.DP [.D every ] [.NP hobbit ] ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ] ] ] ]",
+                "reading": {
+                  "section": "12.6.3"
+                },
                 "targets": [
                   "∀w'[dox(w0)(s,w') → ∀x[hobbit(w',x) → find(w',x,ιz[ring(w',z)])]]"
                 ]
@@ -11679,6 +12230,9 @@
                 "id": "some-elf-sings",
                 "sentence": "Necessarily, some elf sings. (de dicto)",
                 "tree": "[.IP [.Adv necessarily ] [.S [.DP [.D some ] [.NP elf ] ] [.VP sings ] ] ]",
+                "reading": {
+                  "section": "12.6.3"
+                },
                 "targets": [
                   "∀w'[acc(w0)(w') → ∃x[elf(w',x) ∧ sing(w',x)]]"
                 ]
@@ -11694,6 +12248,9 @@
                 "id": "a-hobbit",
                 "sentence": "Sam believes a hobbit finds the ring. (de re — a particular actual hobbit)",
                 "tree": "[.S [.DP Sam ] [.VP [.V believes ] [.CP [.S [.DP [.D a ] [.NP hobbit ] ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ] ] ] ]",
+                "reading": {
+                  "section": "12.6.3"
+                },
                 "targets": [
                   "∃x[hobbit(w0,x) ∧ ∀w'[dox(w0)(s,w') → find(w',x,ιz[ring(w',z)])]]"
                 ]
@@ -11709,6 +12266,9 @@
                 "id": "dragon",
                 "sentence": "Gandalf believes a dragon rides.",
                 "tree": "[.S [.DP Gandalf ] [.VP [.V believes ] [.CP [.S [.DP [.D a ] [.NP dragon ] ] [.VP rides ] ] ] ] ]",
+                "reading": {
+                  "section": "12.6.3"
+                },
                 "targets": [
                   "de dicto: ∀w'[dox(w0)(g,w') → ∃x[dragon(w',x) ∧ ride(w',x)]]",
                   "de re: ∃x[dragon(w0,x) ∧ ∀w'[dox(w0)(g,w') → ride(w',x)]]"
@@ -11718,6 +12278,9 @@
                 "id": "elf",
                 "sentence": "Frodo wants some elf to sing.",
                 "tree": "[.S [.DP Frodo ] [.VP [.V wants ] [.CP [.S [.DP [.D some ] [.NP elf ] ] [.VP sings ] ] ] ] ]",
+                "reading": {
+                  "section": "12.6.3"
+                },
                 "targets": [
                   "de dicto: ∀w'[boul(w0)(f,w') → ∃x[elf(w',x) ∧ sing(w',x)]]",
                   "de re: ∃x[elf(w0,x) ∧ ∀w'[boul(w0)(f,w') → sing(w',x)]]"
@@ -11727,6 +12290,9 @@
                 "id": "necessarily",
                 "sentence": "Necessarily some hobbit finds the ring.",
                 "tree": "[.IP [.Adv necessarily ] [.S [.DP [.D some ] [.NP hobbit ] ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ] ]",
+                "reading": {
+                  "section": "12.6.3"
+                },
                 "targets": [
                   "de dicto: ∀w'[acc(w0)(w') → ∃x[hobbit(w',x) ∧ find(w',x,ιz[ring(w',z)])]]",
                   "de re: ∃x[hobbit(w0,x) ∧ ∀w'[acc(w0)(w') → find(w',x,ιz[ring(w',z)])]]"
@@ -11734,7 +12300,11 @@
               }
             ]
           }
-        ]
+        ],
+        "reading": {
+          "format": "latex",
+          "markdown": "# Chapter 12 · De dicto and de re\n\n*Andrea wants a sloop* has two readings (60). *De dicto* the desire is for some\nsloop or other, and *de re* there is a particular sloop that she wants.\n\n## 12.6.3 An analysis of de dicto vs. de re\n\nThe reading \"depends on the landing site\" of the noun phrase when it is raised.\n\n**De dicto** (65): the phrase stays under the attitude verb. Its noun is evaluated\nat the worlds of the attitude: `∃` is inside `∀w′`.\n\n**De re** (66): the phrase raises above the verb. Its noun is evaluated at `w₀`, and\nthe attitude is about the individual its trace stands for: `∃` is outside `∀w′`.\n\nThe two come apart in the model of Table 12.1 (§12.6.2). In World A every desire\nworld has Mariel dating someone who is an Italian architect there, but no one\narchitect of World A in all of them, so *Mariel wants to date an Italian\narchitect* is true *de dicto* alone. In World B it is true *de re* alone.\n\nNeither reading of *Ralph believes that someone is a spy* entails that there are\nspies (§12.6.1). Modals give rise to the ambiguity too (62).\n\nEngine note: the book's example has a silent subject in the lower clause. The\nsentences here have a clause with a subject of its own.\n\nGroup A: a quantified subject takes its verb phrase by FA, and IFA then binds\nevery `w₀` in the clause, that of the noun included.\n\nGroup B: raise the phrase to the top clause first. Its `w₀` is then outside the\nclause that IFA binds and stays free.\n\nGroup C: derive each reading in turn.\n"
+        }
       }
     },
     {
@@ -11989,12 +12559,15 @@
           {
             "id": "g0",
             "title": "A. Tense with world-indexed predicates",
-            "instructions": "With predicates that take a world and a time, the tense and aspect of chapter 11 apply unchanged, and the world variable w0 stays free throughout. \"At dawn\" names the reference time through PAST*, the answer to Exercise 10 of §11.5 given in the Tense worksheet. The result is type t with w0 free: a claim about what happens at a particular time in the evaluation world.",
+            "instructions": "With predicates that take a world and a time, the tense and aspect of chapter 11 apply unchanged, and the world variable w0 stays free throughout. \"At dawn\" names the reference time through PAST*, the answer to Exercise 10 of §11.2.5 given in the Tense worksheet. The result is type t with w0 free: a claim about what happens at a particular time in the evaluation world.",
             "items": [
               {
                 "id": "g0p0",
                 "sentence": "At dawn, Frodo rode.",
                 "tree": "[.TP [.PP [.P at ] [.DP dawn ] ] [.TP [.T′ PAST* T₁ ] [.AspOrdP NPERF [.AspIncP PFV [.vP [.DP Frodo ] [.VP rides ] ] ] ] ] ]",
+                "reading": {
+                  "section": "11.2.5"
+                },
                 "targets": [
                   "∂(t1<now) ∧ dawn=t1 ∧ ∃t'[t'⊆t1 ∧ ride(w0,t',f)]"
                 ]
@@ -12003,6 +12576,9 @@
                 "id": "g0p1",
                 "sentence": "At dusk, Gandalf read the map.",
                 "tree": "[.TP [.PP [.P at ] [.DP dusk ] ] [.TP [.T′ PAST* T₁ ] [.AspOrdP NPERF [.AspIncP PFV [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] ] ]",
+                "reading": {
+                  "section": "11.2.5"
+                },
                 "targets": [
                   "∂(t1<now) ∧ dusk=t1 ∧ ∃t'[t'⊆t1 ∧ read(w0,t',g,ιz[map(w0,z)])]"
                 ]
@@ -12018,6 +12594,9 @@
                 "id": "g1p0",
                 "sentence": "Necessarily, at dawn, Frodo rode.",
                 "tree": "[.NecP [.Adv necessarily ] [.TP [.PP [.P at ] [.DP dawn ] ] [.TP [.T′ PAST* T₁ ] [.AspOrdP NPERF [.AspIncP PFV [.vP [.DP Frodo ] [.VP rides ] ] ] ] ] ] ]",
+                "reading": {
+                  "section": "12.4.4"
+                },
                 "targets": [
                   "∂(t1<now) ∧ ∀w'[acc(w0)(w') → dawn=t1 ∧ ∃t'[t'⊆t1 ∧ ride(w',t',f)]]"
                 ]
@@ -12026,6 +12605,9 @@
                 "id": "g1p1",
                 "sentence": "Possibly, at dusk, Gandalf read the map.",
                 "tree": "[.PossP [.Adv possibly ] [.TP [.PP [.P at ] [.DP dusk ] ] [.TP [.T′ PAST* T₁ ] [.AspOrdP NPERF [.AspIncP PFV [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] ] ] ]",
+                "reading": {
+                  "section": "12.4.4"
+                },
                 "targets": [
                   "∂(t1<now) ∧ ∃w'[acc(w0)(w') ∧ dusk=t1 ∧ ∃t'[t'⊆t1 ∧ read(w',t',g,ιz[map(w',z)])]]"
                 ]
@@ -12041,6 +12623,9 @@
                 "id": "g2p0",
                 "sentence": "Gandalf believes Frodo rode at dawn.",
                 "tree": "[.S [.DP Gandalf ] [.VP [.V believes ] [.CP [.TP [.PP [.P at ] [.DP dawn ] ] [.TP [.T′ PAST* T₁ ] [.AspOrdP NPERF [.AspIncP PFV [.vP [.DP Frodo ] [.VP rides ] ] ] ] ] ] ] ] ]",
+                "reading": {
+                  "section": "12.5.2"
+                },
                 "targets": [
                   "∂(t1<now) ∧ ∀w'[dox(w0)(g,w') → dawn=t1 ∧ ∃t'[t'⊆t1 ∧ ride(w',t',f)]]"
                 ]
@@ -12049,13 +12634,20 @@
                 "id": "g2p1",
                 "sentence": "Frodo hopes Sam rode at dawn.",
                 "tree": "[.S [.DP Frodo ] [.VP [.V hopes ] [.CP [.TP [.PP [.P at ] [.DP dawn ] ] [.TP [.T′ PAST* T₁ ] [.AspOrdP NPERF [.AspIncP PFV [.vP [.DP Sam ] [.VP rides ] ] ] ] ] ] ] ] ]",
+                "reading": {
+                  "section": "12.5.2"
+                },
                 "targets": [
                   "∂(t1<now) ∧ ∀w'[boul(w0)(f,w') → dawn=t1 ∧ ∃t'[t'⊆t1 ∧ ride(w',t',s)]]"
                 ]
               }
             ]
           }
-        ]
+        ],
+        "reading": {
+          "format": "latex",
+          "markdown": "# Chapters 11 and 12 · Worlds and times together\n\nThe verbs of this set take a world, a time and their participants. The rules of\nthe two chapters apply without change.\n\n## 11.2.5 Tense\n\n**Verbs**: *rides* ↝ `λx . λt . ride(w₀,t,x)`, type `⟨e,⟨i,t⟩⟩`, with `w₀` free\n(§11.2.2, §12.3.2).\n\n**PFV** (40): `λH . λt . ∃t′[t′ ⊆ t ∧ H(t′)]`. **NPERF** (44) adds nothing. **T₁** (45)\ndenotes the reference time, which the past tense presupposes to precede the time\nof speech (47).\n\nEngine note: `PAST*` is the answer to Exercise 10 given in the Tense worksheet, a\npast tense that takes a modifier. The combination of the two chapters is this\nset's. The book takes up tense with modality in chapter 13.\n\nGroup A: the steps are those of the Tense worksheet. The formula has two free\nvariables, `w₀` and `t1`.\n\n## 12.4.4 Composition rules for an intensional fragment\n\n**IFA**: the operator takes `λw₀.β′`, the intension of the clause beside it. **necessarily**\n(43): `λp . ∀w′[acc(w₀)(w′) → p(w′)]`.\n\nGroup B: the clause is of type t and complete as to its times before IFA binds its\nworld.\n\n## 12.5.2 Propositional attitudes\n\n**believes** (56): `λp . λx . ∀w′[dox(w₀)(x,w′) → p(w′)]`. *hopes* has the relation of\n*wants* (57) in this set, an entry the book does not give.\n\nGroup C: IFA under the verb, FA with the subject.\n\nEngine note: the presupposition of the past tense mentions no world, so\n`∂(t1 < now)` stands in front of the quantifier over worlds in groups B and C.\n"
+        }
       }
     },
     {
@@ -12199,6 +12791,9 @@
                 "id": "g0p0",
                 "sentence": "Frodo has to ride. (context-supplied rules, no presupposition)",
                 "tree": "[.ModP [.Mod have_to_bare ] [.S [.DP Frodo ] [.VP rides ] ] ]",
+                "reading": {
+                  "section": "12.5.1"
+                },
                 "targets": [
                   "∀w'[R(w0)(w') → ride(w',f)]"
                 ]
@@ -12207,6 +12802,9 @@
                 "id": "g0p1",
                 "sentence": "Gandalf has to guard the gate. (context-supplied rules)",
                 "tree": "[.ModP [.Mod have_to_bare ] [.S [.DP Gandalf ] [.VP [.V guards ] [.DP [.D the ] [.NP gate ] ] ] ] ]",
+                "reading": {
+                  "section": "12.5.1"
+                },
                 "targets": [
                   "∀w'[R(w0)(w') → guard(w',g,ιz[gate(w',z)])]"
                 ]
@@ -12222,6 +12820,9 @@
                 "id": "g1p0",
                 "sentence": "Frodo has to ride. (presupposing R is deontic)",
                 "tree": "[.ModP [.Mod have_to ] [.S [.DP Frodo ] [.VP rides ] ] ]",
+                "reading": {
+                  "section": "12.5.1"
+                },
                 "targets": [
                   "∂(deontic(R)) ∧ ∀w'[R(w0)(w') → ride(w',f)]"
                 ]
@@ -12230,6 +12831,9 @@
                 "id": "g1p1",
                 "sentence": "Gandalf has to guard the gate. (presupposing R is deontic)",
                 "tree": "[.ModP [.Mod have_to ] [.S [.DP Gandalf ] [.VP [.V guards ] [.DP [.D the ] [.NP gate ] ] ] ] ]",
+                "reading": {
+                  "section": "12.5.1"
+                },
                 "targets": [
                   "∂(deontic(R)) ∧ ∀w'[R(w0)(w') → guard(w',g,ιz[gate(w',z)])]"
                 ]
@@ -12245,6 +12849,9 @@
                 "id": "g2p0",
                 "sentence": "Frodo is allowed to ride.",
                 "tree": "[.ModP [.Mod allowed_to ] [.S [.DP Frodo ] [.VP rides ] ] ]",
+                "reading": {
+                  "section": "12.5.1"
+                },
                 "targets": [
                   "∂(deontic(R)) ∧ ∃w'[R(w0)(w') ∧ ride(w',f)]"
                 ]
@@ -12253,13 +12860,20 @@
                 "id": "g2p1",
                 "sentence": "Sam is allowed to guard the gate.",
                 "tree": "[.ModP [.Mod allowed_to ] [.S [.DP Sam ] [.VP [.V guards ] [.DP [.D the ] [.NP gate ] ] ] ] ]",
+                "reading": {
+                  "section": "12.5.1"
+                },
                 "targets": [
                   "∂(deontic(R)) ∧ ∃w'[R(w0)(w') ∧ guard(w',s,ιz[gate(w',z)])]"
                 ]
               }
             ]
           }
-        ]
+        ],
+        "reading": {
+          "format": "latex",
+          "markdown": "# Chapter 12 · have to\n\n*have to* is always about rules, and which rules depends on the context. The entry\nhas a free variable for them and a presupposition about its value.\n\n## 12.5.1 Modal flavour\n\n*have to* is \"unambiguously deontic in flavor\". The rules it is about vary with the\ncontext: the law of the land in one, the rules of the house in another.\n\n**have to** (51): `λp . ∀w′[R(w₀)(w′) → p(w′)]`, with R a free variable of type\n`⟨s,⟨s,t⟩⟩`. The assignment supplies the relation. The book writes R with the\nsuperscript *deon*, which presupposes that the relation is deontic.\n\nThe superscript is the device it uses for gender on pronouns and for tense:\ncontent that restricts a variable without being asserted (§8.3.2, §11.2.5).\n\n**Possibility**: the entries for *possibly* are \"analogous, using existential\ninstead of universal quantification\" (55).\n\nEngine note: `∂(deontic(R))` is the presupposition written as a conjunct (§8.2.2).\n`have_to_bare` is the entry without it, and `allowed_to`, with `∃` and `∧`, is this\nset's.\n\nGroup A: IFA joins the modal and its clause. R and the `w₀` of the modal stay free\nin the result.\n\nGroup B: the same derivation. The presupposition comes out as the first conjunct\nand has no world in it.\n\nGroup C: the dual of group B. The presupposition is the same.\n"
+        }
       }
     }
   ]

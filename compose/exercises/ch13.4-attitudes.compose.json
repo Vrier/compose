@@ -311,6 +311,9 @@
           "id": "g0p0",
           "sentence": "Gandalf believes Frodo rides.",
           "tree": "[.S [.DP Gandalf ] [.VP [.V believes ] [.CP [.S [.DP Frodo ] [.VP rides ] ] ] ] ]",
+          "reading": {
+            "section": "12.5.2"
+          },
           "targets": [
             "∀w'[dox(w0)(g,w') → ride(w',f)]"
           ]
@@ -319,6 +322,9 @@
           "id": "g0p1",
           "sentence": "Frodo believes Sam sings.",
           "tree": "[.S [.DP Frodo ] [.VP [.V believes ] [.CP [.S [.DP Sam ] [.VP sings ] ] ] ] ]",
+          "reading": {
+            "section": "12.5.2"
+          },
           "targets": [
             "∀w'[dox(w0)(f,w') → sing(w',s)]"
           ]
@@ -327,6 +333,9 @@
           "id": "g0p2",
           "sentence": "Sam believes Gandalf reads the map.",
           "tree": "[.S [.DP Sam ] [.VP [.V believes ] [.CP [.S [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] ]",
+          "reading": {
+            "section": "12.5.2"
+          },
           "targets": [
             "∀w'[dox(w0)(s,w') → read(w',g,ιz[map(w',z)])]"
           ]
@@ -342,6 +351,9 @@
           "id": "g1p0",
           "sentence": "Frodo wants Sam to sing.",
           "tree": "[.S [.DP Frodo ] [.VP [.V wants ] [.CP [.S [.DP Sam ] [.VP sings ] ] ] ] ]",
+          "reading": {
+            "section": "12.5.2"
+          },
           "targets": [
             "∀w'[boul(w0)(f,w') → sing(w',s)]"
           ]
@@ -350,6 +362,9 @@
           "id": "g1p1",
           "sentence": "Gandalf wants Frodo to find the ring.",
           "tree": "[.S [.DP Gandalf ] [.VP [.V wants ] [.CP [.S [.DP Frodo ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ] ] ] ]",
+          "reading": {
+            "section": "12.5.2"
+          },
           "targets": [
             "∀w'[boul(w0)(g,w') → find(w',f,ιz[ring(w',z)])]"
           ]
@@ -365,6 +380,9 @@
           "id": "g2p0",
           "sentence": "Necessarily, Gandalf believes Frodo rides.",
           "tree": "[.IP [.Adv necessarily ] [.S [.DP Gandalf ] [.VP [.V believes ] [.CP [.S [.DP Frodo ] [.VP rides ] ] ] ] ] ]",
+          "reading": {
+            "section": "12.5.2"
+          },
           "targets": [
             "∀w'[acc(w0)(w') → ∀w''[dox(w')(g,w'') → ride(w'',f)]]"
           ]
@@ -373,11 +391,18 @@
           "id": "g2p1",
           "sentence": "Gandalf believes Sam necessarily sings.",
           "tree": "[.S [.DP Gandalf ] [.VP [.V believes ] [.CP [.IP [.Adv necessarily ] [.S [.DP Sam ] [.VP sings ] ] ] ] ] ]",
+          "reading": {
+            "section": "12.5.2"
+          },
           "targets": [
             "∀w'[dox(w0)(g,w') → ∀w''[acc(w')(w'') → sing(w'',s)]]"
           ]
         }
       ]
     }
-  ]
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapter 12 · Propositional attitudes\n\n*believe* and *want* take a proposition and a person. What a person believes holds\nin every world compatible with the beliefs.\n\n## 12.5.2 Propositional attitudes\n\n\"Like modals, so-called ‘propositional attitude’ verbs like *believe* and *want*\nexpect intensional inputs\". The accessibility relation is relativised to the\nperson.\n\n**believes** (56): `λp . λx . ∀w′[dox(w₀)(x,w′) → p(w′)]`, type `⟨⟨s,t⟩,⟨e,t⟩⟩`. The\nworlds compatible with the beliefs of x at `w₀` are doxastically accessible.\n\n**wants** (57): `λp . λx . ∀w′[boul(w₀)(x,w′) → p(w′)]`, with the worlds compatible with\nthe desires of x, the bouletically accessible ones.\n\nThe clause under the verb is of type t with `w₀` free. IFA binds it and gives the\nverb the proposition, as in tree (59) for *She believes that Leo is a spy*. The\nsubject follows by FA.\n\nEngine note: `dox` and `boul` stand for the book's relation R with the\npresupposition that it is of the kind named.\n\nGroups A and B: one derivation with two relations.\n\nGroup C: IFA applies once for each operator, the lower one first. The relation of\nthe lower operator is evaluated at the world the higher one introduces, so its\n`w₀` is bound as well.\n"
+  }
 }

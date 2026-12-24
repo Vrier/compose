@@ -284,6 +284,9 @@
           "id": "g0p0",
           "sentence": "Frodo runs.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP runs ] ]",
+          "reading": {
+            "section": "10.2.1"
+          },
           "targets": [
             "∃e[agent(e)=f ∧ run(e)]"
           ]
@@ -292,6 +295,9 @@
           "id": "g0p1",
           "sentence": "Gandalf sings.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP sings ] ]",
+          "reading": {
+            "section": "10.2.1"
+          },
           "targets": [
             "∃e[agent(e)=g ∧ sing(e)]"
           ]
@@ -300,6 +306,9 @@
           "id": "g0p2",
           "sentence": "Sam sleeps.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Sam ] ] [.VP sleeps ] ]",
+          "reading": {
+            "section": "10.2.1"
+          },
           "targets": [
             "∃e[agent(e)=s ∧ sleep(e)]"
           ]
@@ -315,6 +324,9 @@
           "id": "g1p0",
           "sentence": "Frodo loves Sam.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP loves ] [.DP [.θ THEME ] [.DP Sam ] ] ] ]",
+          "reading": {
+            "section": "10.2.1"
+          },
           "targets": [
             "∃e[agent(e)=f ∧ love(e) ∧ theme(e)=s]"
           ]
@@ -323,6 +335,9 @@
           "id": "g1p1",
           "sentence": "Aragorn helps Boromir.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Aragorn ] ] [.VP [.VP helps ] [.DP [.θ THEME ] [.DP Boromir ] ] ] ]",
+          "reading": {
+            "section": "10.2.1"
+          },
           "targets": [
             "∃e[agent(e)=a ∧ help(e) ∧ theme(e)=b]"
           ]
@@ -331,6 +346,9 @@
           "id": "g1p2",
           "sentence": "Gimli fears Sauron.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Gimli ] ] [.VP [.VP fears ] [.DP [.θ THEME ] [.DP Sauron ] ] ] ]",
+          "reading": {
+            "section": "10.2.1"
+          },
           "targets": [
             "∃e[agent(e)=m ∧ fear(e) ∧ theme(e)=n]"
           ]
@@ -346,6 +364,9 @@
           "id": "g2p0",
           "sentence": "Frodo runs quickly.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.Adv quickly ] [.VP runs ] ] ]",
+          "reading": {
+            "section": "10.2.1"
+          },
           "targets": [
             "∃e[agent(e)=f ∧ run(e) ∧ quick(e)]"
           ]
@@ -354,6 +375,9 @@
           "id": "g2p1",
           "sentence": "Gandalf sings slowly.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.Adv slowly ] [.VP sings ] ] ]",
+          "reading": {
+            "section": "10.2.1"
+          },
           "targets": [
             "∃e[agent(e)=g ∧ sing(e) ∧ slow(e)]"
           ]
@@ -362,6 +386,9 @@
           "id": "g2p2",
           "sentence": "Frodo loves Sam slowly.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.Adv slowly ] [.VP [.VP loves ] [.DP [.θ THEME ] [.DP Sam ] ] ] ] ]",
+          "reading": {
+            "section": "10.2.1"
+          },
           "targets": [
             "∃e[agent(e)=f ∧ love(e) ∧ theme(e)=s ∧ slow(e)]"
           ]
@@ -377,6 +404,9 @@
           "id": "g3p0",
           "sentence": "Every hobbit runs.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP [.D every ] [.NP hobbit ] ] ] [.VP runs ] ]",
+          "reading": {
+            "section": "10.5.1"
+          },
           "targets": [
             "∀x[hobbit(x) → ∃e[agent(e)=x ∧ run(e)]]"
           ]
@@ -385,6 +415,9 @@
           "id": "g3p1",
           "sentence": "Some elf helps Frodo.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP [.D some ] [.NP elf ] ] ] [.VP [.VP helps ] [.DP [.θ THEME ] [.DP Frodo ] ] ] ]",
+          "reading": {
+            "section": "10.5.1"
+          },
           "targets": [
             "∃x[elf(x) ∧ ∃e[agent(e)=x ∧ help(e) ∧ theme(e)=f]]"
           ]
@@ -393,6 +426,9 @@
           "id": "g3p2",
           "sentence": "No brave dwarf runs.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP [.D no ] [.NP [.AP brave ] [.NP dwarf ] ] ] ] [.VP runs ] ]",
+          "reading": {
+            "section": "10.5.1"
+          },
           "targets": [
             "¬∃x[brave(x) ∧ dwarf(x) ∧ ∃e[agent(e)=x ∧ run(e)]]"
           ]
@@ -408,6 +444,9 @@
           "id": "g4p0",
           "sentence": "Frodo loves every elf.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP loves ] [.DP [.θ THEME ] [.DP [.D every ] [.NP elf ] ] ] ] ]",
+          "reading": {
+            "section": "10.5.1"
+          },
           "targets": [
             "∀x[elf(x) → ∃e[agent(e)=f ∧ love(e) ∧ theme(e)=x]]"
           ]
@@ -416,6 +455,9 @@
           "id": "g4p1",
           "sentence": "Aragorn helps some brave dwarf.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Aragorn ] ] [.VP [.VP helps ] [.DP [.θ THEME ] [.DP [.D some ] [.NP [.AP brave ] [.NP dwarf ] ] ] ] ] ]",
+          "reading": {
+            "section": "10.5.1"
+          },
           "targets": [
             "∃x[brave(x) ∧ dwarf(x) ∧ ∃e[agent(e)=a ∧ help(e) ∧ theme(e)=x]]"
           ]
@@ -424,6 +466,9 @@
           "id": "g4p2",
           "sentence": "Frodo helps no brave orc.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP helps ] [.DP [.θ THEME ] [.DP [.D no ] [.NP [.AP brave ] [.NP orc ] ] ] ] ] ]",
+          "reading": {
+            "section": "10.5.1"
+          },
           "targets": [
             "¬∃x[brave(x) ∧ orc(x) ∧ ∃e[agent(e)=f ∧ help(e) ∧ theme(e)=x]]"
           ]
@@ -439,6 +484,9 @@
           "id": "g5p0",
           "sentence": "Every hobbit loves some elf.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP [.D every ] [.NP hobbit ] ] ] [.VP [.VP loves ] [.DP [.θ THEME ] [.DP [.D some ] [.NP elf ] ] ] ] ]",
+          "reading": {
+            "section": "10.5.1"
+          },
           "targets": [
             "every > some (linear): ∀x[hobbit(x) → ∃y[elf(y) ∧ ∃e[agent(e)=x ∧ love(e) ∧ theme(e)=y]]]",
             "some > every (inverse): ∃y[elf(y) ∧ ∀x[hobbit(x) → ∃e[agent(e)=x ∧ love(e) ∧ theme(e)=y]]]"
@@ -448,6 +496,9 @@
           "id": "g5p1",
           "sentence": "Some dwarf helps every hobbit.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP [.D some ] [.NP dwarf ] ] ] [.VP [.VP helps ] [.DP [.θ THEME ] [.DP [.D every ] [.NP hobbit ] ] ] ] ]",
+          "reading": {
+            "section": "10.5.1"
+          },
           "targets": [
             "some > every (linear): ∃x[dwarf(x) ∧ ∀y[hobbit(y) → ∃e[agent(e)=x ∧ help(e) ∧ theme(e)=y]]]",
             "every > some (inverse): ∀y[hobbit(y) → ∃x[dwarf(x) ∧ ∃e[agent(e)=x ∧ help(e) ∧ theme(e)=y]]]"
@@ -457,6 +508,9 @@
           "id": "g5p2",
           "sentence": "Every brave hobbit loves some elf.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP [.D every ] [.NP [.AP brave ] [.NP hobbit ] ] ] ] [.VP [.VP loves ] [.DP [.θ THEME ] [.DP [.D some ] [.NP elf ] ] ] ] ]",
+          "reading": {
+            "section": "10.5.1"
+          },
           "targets": [
             "every > some (linear): ∀x[brave(x) ∧ hobbit(x) → ∃y[elf(y) ∧ ∃e[agent(e)=x ∧ love(e) ∧ theme(e)=y]]]",
             "some > every (inverse): ∃y[elf(y) ∧ ∀x[brave(x) ∧ hobbit(x) → ∃e[agent(e)=x ∧ love(e) ∧ theme(e)=y]]]"
@@ -473,6 +527,9 @@
           "id": "g6p0",
           "sentence": "Frodo runs in Mordor.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP runs ] [.PP [.P in ] [.DP Mordor ] ] ] ]",
+          "reading": {
+            "section": "10.2.1"
+          },
           "targets": [
             "∃e[agent(e)=f ∧ run(e) ∧ in(e,o)]"
           ]
@@ -481,6 +538,9 @@
           "id": "g6p1",
           "sentence": "Aragorn loves Sam's horse.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Aragorn ] ] [.VP [.VP loves ] [.DP [.θ THEME ] [.DP [.DPgen [.DP Sam ] [.Poss 's ] ] [.NP horse ] ] ] ] ]",
+          "reading": {
+            "section": "10.2.1"
+          },
           "targets": [
             "∃e[agent(e)=a ∧ love(e) ∧ theme(e)=[ιy[horse(y) ∧ R(s)(y)]]]"
           ]
@@ -489,11 +549,18 @@
           "id": "g6p2",
           "sentence": "Frodo loves Sam in Mordor.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP [.VP loves ] [.DP [.θ THEME ] [.DP Sam ] ] ] [.PP [.P in ] [.DP Mordor ] ] ] ]",
+          "reading": {
+            "section": "10.2.1"
+          },
           "targets": [
             "∃e[agent(e)=f ∧ love(e) ∧ theme(e)=s ∧ in(e,o)]"
           ]
         }
       ]
     }
-  ]
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapter 10 · Neo-Davidsonian event semantics\n\nThe event becomes the only argument of the verb. Thematic roles tie the\nparticipants to it.\n\n## 10.1.1 The Neo-Davidsonian turn\n\n*Jones buttered the toast* is `∃e[butter(e) ∧ agent(e) = j ∧ theme(e) = t]` (30).\nRoles such as agent, theme and instrument relate an event to its participants. On\nthe common view that an event has at most one agent and at most one theme, a role\nis a partial function from events to individuals.\n\nArguments and adjuncts now contribute in the same way, each a conjunct of its\nown.\n\n## 10.2.1 Verbs as predicates of events\n\n**Verbs** (31): *butter* ↝ `λe . butter(e)`, type `⟨v,t⟩`.\n\n**Theta role heads** (34): AGENT ↝ `agent` and THEME ↝ `theme`, type `⟨v,e⟩`. A\nnoun phrase stands beside such a head (32).\n\n**IND**, the Individual θ-Participant rule: a head that translates as `θ` also\ntranslates as `λx . λe . θ(e) = x`, type `⟨e,⟨v,t⟩⟩`.\n\n**Existential Closure**: an expression of type `⟨v,t⟩` also translates as\n`∃e.α′(e)`, type t. It applies at the root, since a closed VP would leave the\nsubject nothing to combine with.\n\n**Adverbs** (40): *slowly* ↝ `λe . slow(e)`, type `⟨v,t⟩`.\n\nThe object, the subject and the adverb are all of type `⟨v,t⟩`, and each joins the\nverb by PM. The verb phrase and the sentence have the verb's type: \"syntactic\narguments do not change the type of the verbal projections they attach to\".\n\nGroup A: IND on AGENT, FA with the name, PM with the verb, EC at the root.\n\nGroup B: the same for THEME and the object.\n\nGroups C and G: an adverb or a locative is one more conjunct. *in Mordor* is\n`λe . in(e,o)`.\n\n## 10.5.1 Verbs as event predicates\n\nIND gives the head a place for an individual, so a quantifier has to raise.\nRAISE-O would also give a derivation, with the event quantifier above the noun\nphrase, and that reading is unavailable (67). The approach is committed to\nQuantifier Raising, as in tree (66).\n\nGroups D and E: raise the phrase, apply EC to the clause with the trace, then PA\nand FA.\n\nGroup F: raise both. The order of raising fixes their scope, and the event is\nclosed under both.\n"
+  }
 }

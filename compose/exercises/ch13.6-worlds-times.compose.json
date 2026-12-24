@@ -247,12 +247,15 @@
     {
       "id": "g0",
       "title": "A. Tense with world-indexed predicates",
-      "instructions": "With predicates that take a world and a time, the tense and aspect of chapter 11 apply unchanged, and the world variable w0 stays free throughout. \"At dawn\" names the reference time through PAST*, the answer to Exercise 10 of §11.5 given in the Tense worksheet. The result is type t with w0 free: a claim about what happens at a particular time in the evaluation world.",
+      "instructions": "With predicates that take a world and a time, the tense and aspect of chapter 11 apply unchanged, and the world variable w0 stays free throughout. \"At dawn\" names the reference time through PAST*, the answer to Exercise 10 of §11.2.5 given in the Tense worksheet. The result is type t with w0 free: a claim about what happens at a particular time in the evaluation world.",
       "items": [
         {
           "id": "g0p0",
           "sentence": "At dawn, Frodo rode.",
           "tree": "[.TP [.PP [.P at ] [.DP dawn ] ] [.TP [.T′ PAST* T₁ ] [.AspOrdP NPERF [.AspIncP PFV [.vP [.DP Frodo ] [.VP rides ] ] ] ] ] ]",
+          "reading": {
+            "section": "11.2.5"
+          },
           "targets": [
             "∂(t1<now) ∧ dawn=t1 ∧ ∃t'[t'⊆t1 ∧ ride(w0,t',f)]"
           ]
@@ -261,6 +264,9 @@
           "id": "g0p1",
           "sentence": "At dusk, Gandalf read the map.",
           "tree": "[.TP [.PP [.P at ] [.DP dusk ] ] [.TP [.T′ PAST* T₁ ] [.AspOrdP NPERF [.AspIncP PFV [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] ] ]",
+          "reading": {
+            "section": "11.2.5"
+          },
           "targets": [
             "∂(t1<now) ∧ dusk=t1 ∧ ∃t'[t'⊆t1 ∧ read(w0,t',g,ιz[map(w0,z)])]"
           ]
@@ -276,6 +282,9 @@
           "id": "g1p0",
           "sentence": "Necessarily, at dawn, Frodo rode.",
           "tree": "[.NecP [.Adv necessarily ] [.TP [.PP [.P at ] [.DP dawn ] ] [.TP [.T′ PAST* T₁ ] [.AspOrdP NPERF [.AspIncP PFV [.vP [.DP Frodo ] [.VP rides ] ] ] ] ] ] ]",
+          "reading": {
+            "section": "12.4.4"
+          },
           "targets": [
             "∂(t1<now) ∧ ∀w'[acc(w0)(w') → dawn=t1 ∧ ∃t'[t'⊆t1 ∧ ride(w',t',f)]]"
           ]
@@ -284,6 +293,9 @@
           "id": "g1p1",
           "sentence": "Possibly, at dusk, Gandalf read the map.",
           "tree": "[.PossP [.Adv possibly ] [.TP [.PP [.P at ] [.DP dusk ] ] [.TP [.T′ PAST* T₁ ] [.AspOrdP NPERF [.AspIncP PFV [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] ] ] ]",
+          "reading": {
+            "section": "12.4.4"
+          },
           "targets": [
             "∂(t1<now) ∧ ∃w'[acc(w0)(w') ∧ dusk=t1 ∧ ∃t'[t'⊆t1 ∧ read(w',t',g,ιz[map(w',z)])]]"
           ]
@@ -299,6 +311,9 @@
           "id": "g2p0",
           "sentence": "Gandalf believes Frodo rode at dawn.",
           "tree": "[.S [.DP Gandalf ] [.VP [.V believes ] [.CP [.TP [.PP [.P at ] [.DP dawn ] ] [.TP [.T′ PAST* T₁ ] [.AspOrdP NPERF [.AspIncP PFV [.vP [.DP Frodo ] [.VP rides ] ] ] ] ] ] ] ] ]",
+          "reading": {
+            "section": "12.5.2"
+          },
           "targets": [
             "∂(t1<now) ∧ ∀w'[dox(w0)(g,w') → dawn=t1 ∧ ∃t'[t'⊆t1 ∧ ride(w',t',f)]]"
           ]
@@ -307,11 +322,18 @@
           "id": "g2p1",
           "sentence": "Frodo hopes Sam rode at dawn.",
           "tree": "[.S [.DP Frodo ] [.VP [.V hopes ] [.CP [.TP [.PP [.P at ] [.DP dawn ] ] [.TP [.T′ PAST* T₁ ] [.AspOrdP NPERF [.AspIncP PFV [.vP [.DP Sam ] [.VP rides ] ] ] ] ] ] ] ] ]",
+          "reading": {
+            "section": "12.5.2"
+          },
           "targets": [
             "∂(t1<now) ∧ ∀w'[boul(w0)(f,w') → dawn=t1 ∧ ∃t'[t'⊆t1 ∧ ride(w',t',s)]]"
           ]
         }
       ]
     }
-  ]
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapters 11 and 12 · Worlds and times together\n\nThe verbs of this set take a world, a time and their participants. The rules of\nthe two chapters apply without change.\n\n## 11.2.5 Tense\n\n**Verbs**: *rides* ↝ `λx . λt . ride(w₀,t,x)`, type `⟨e,⟨i,t⟩⟩`, with `w₀` free\n(§11.2.2, §12.3.2).\n\n**PFV** (40): `λH . λt . ∃t′[t′ ⊆ t ∧ H(t′)]`. **NPERF** (44) adds nothing. **T₁** (45)\ndenotes the reference time, which the past tense presupposes to precede the time\nof speech (47).\n\nEngine note: `PAST*` is the answer to Exercise 10 given in the Tense worksheet, a\npast tense that takes a modifier. The combination of the two chapters is this\nset's. The book takes up tense with modality in chapter 13.\n\nGroup A: the steps are those of the Tense worksheet. The formula has two free\nvariables, `w₀` and `t1`.\n\n## 12.4.4 Composition rules for an intensional fragment\n\n**IFA**: the operator takes `λw₀.β′`, the intension of the clause beside it. **necessarily**\n(43): `λp . ∀w′[acc(w₀)(w′) → p(w′)]`.\n\nGroup B: the clause is of type t and complete as to its times before IFA binds its\nworld.\n\n## 12.5.2 Propositional attitudes\n\n**believes** (56): `λp . λx . ∀w′[dox(w₀)(x,w′) → p(w′)]`. *hopes* has the relation of\n*wants* (57) in this set, an entry the book does not give.\n\nGroup C: IFA under the verb, FA with the subject.\n\nEngine note: the presupposition of the past tense mentions no world, so\n`∂(t1 < now)` stands in front of the quantifier over worlds in groups B and C.\n"
+  }
 }

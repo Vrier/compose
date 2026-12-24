@@ -383,6 +383,9 @@
           "id": "g0p0",
           "sentence": "hobbits (∗hobbit)",
           "tree": "[.NP [.N hobbit ] [.Pl -s ] ]",
+          "reading": {
+            "section": "9.3.1"
+          },
           "targets": [
             "∗hobbit"
           ]
@@ -391,6 +394,9 @@
           "id": "g0p1",
           "sentence": "elves (∗elf)",
           "tree": "[.NP [.N elf ] [.Pl -s ] ]",
+          "reading": {
+            "section": "9.3.1"
+          },
           "targets": [
             "∗elf"
           ]
@@ -399,6 +405,9 @@
           "id": "g0p2",
           "sentence": "dwarves (∗dwarf)",
           "tree": "[.NP [.N dwarf ] [.Pl -s ] ]",
+          "reading": {
+            "section": "9.3.1"
+          },
           "targets": [
             "∗dwarf"
           ]
@@ -414,6 +423,9 @@
           "id": "g1p0",
           "sentence": "the hobbits",
           "tree": "[.DP [.D theSUPR ] [.NP hobbits ] ]",
+          "reading": {
+            "section": "9.3.3"
+          },
           "targets": [
             "ιx.[∗hobbit(x) ∧ ∀y[∗hobbit(y) → y≤x]]"
           ]
@@ -422,6 +434,9 @@
           "id": "g1p1",
           "sentence": "the elves",
           "tree": "[.DP [.D theSUPR ] [.NP elves ] ]",
+          "reading": {
+            "section": "9.3.3"
+          },
           "targets": [
             "ιx.[∗elf(x) ∧ ∀y[∗elf(y) → y≤x]]"
           ]
@@ -437,6 +452,9 @@
           "id": "g2p0",
           "sentence": "The hobbits ride.",
           "tree": "[.S [.DP [.D theSUPR ] [.NP hobbits ] ] [.VP rides ] ]",
+          "reading": {
+            "section": "9.3.3"
+          },
           "targets": [
             "ride(ιx.[∗hobbit(x) ∧ ∀y[∗hobbit(y) → y≤x]])"
           ]
@@ -445,6 +463,9 @@
           "id": "g2p1",
           "sentence": "The elves sing.",
           "tree": "[.S [.DP [.D theSUPR ] [.NP elves ] ] [.VP sings ] ]",
+          "reading": {
+            "section": "9.3.3"
+          },
           "targets": [
             "sing(ιx.[∗elf(x) ∧ ∀y[∗elf(y) → y≤x]])"
           ]
@@ -460,6 +481,9 @@
           "id": "g3p0",
           "sentence": "singers ( [singer -s] = ∗singer )",
           "tree": "[.NP [.N singer ] [.Pl -s ] ]",
+          "reading": {
+            "section": "9.3.1"
+          },
           "targets": [
             "∗singer"
           ]
@@ -468,6 +492,9 @@
           "id": "g3p1",
           "sentence": "Frodo and Sam are singers. (33b)",
           "tree": "[.S [.DP [.DP Frodo ] [.Coord' [.Coord andE ] [.DP Sam ] ] ] [.VP [.V are ] [.NP [.N singer ] [.Pl -s ] ] ] ]",
+          "reading": {
+            "section": "9.3.1"
+          },
           "targets": [
             "∗singer(f⊕s)"
           ]
@@ -476,6 +503,9 @@
           "id": "g3p2",
           "sentence": "Some singers met. (32b)",
           "tree": "[.S [.DP [.D some ] [.NP [.N singer ] [.Pl -s ] ] ] [.VP meet ] ]",
+          "reading": {
+            "section": "9.3.1"
+          },
           "targets": [
             "∃x[∗singer(x) ∧ meet(x)]"
           ]
@@ -484,6 +514,9 @@
           "id": "g3p3",
           "sentence": "Frodo, Sam and Pippin met. (32a)",
           "tree": "[.S [.DP [.DP Frodo ] [.Coord' [.Coord andE ] [.DP [.DP Sam ] [.Coord' [.Coord andE ] [.DP Pippin ] ] ] ] ] [.VP meet ] ]",
+          "reading": {
+            "section": "9.3.1"
+          },
           "targets": [
             "meet(f⊕(s⊕pi))"
           ]
@@ -499,6 +532,9 @@
           "id": "g4p0",
           "sentence": "theSUM singers met.",
           "tree": "[.S [.DP [.D theSUM ] [.NP [.N singer ] [.Pl -s ] ] ] [.VP meet ] ]",
+          "reading": {
+            "section": "9.3.3"
+          },
           "targets": [
             "meet(⊕∗singer)"
           ]
@@ -507,6 +543,9 @@
           "id": "g4p1",
           "sentence": "theSUM two singers met. (the over-summing problem)",
           "tree": "[.S [.DP [.D theSUM ] [.NP [.Card two ] [.NP [.N singer ] [.Pl -s ] ] ] ] [.VP meet ] ]",
+          "reading": {
+            "section": "9.3.3"
+          },
           "targets": [
             "meet(⊕(λx.[card(x)=2 ∧ ∗singer(x)]))"
           ]
@@ -522,11 +561,18 @@
           "id": "g5p0",
           "sentence": "Two singers met.",
           "tree": "[.S [.DP [.D ∅D ] [.NP [.Card two ] [.NP [.N singer ] [.Pl -s ] ] ] ] [.VP meet ] ]",
+          "reading": {
+            "section": "9.3.2"
+          },
           "targets": [
             "∃x[[card(x)=2 ∧ ∗singer(x)] ∧ meet(x)]"
           ]
         }
       ]
     }
-  ]
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapter 9 · The plural\n\nA plural noun is true of sums. The chapter defines it from the singular noun by\nalgebraic closure and then asks what *the* means before a plural.\n\n## 9.3.1 Algebraic closure\n\n**The star** (30): `∗P` is true of every sum of one or more things that P is true\nof. It maps a predicate of type `⟨e,t⟩` to another.\n\n**-s** (31): `λP . ∗P`. In a model with three singers *singers* is true of each\nsinger and of every sum of them. A single singer is included, since *No doctors\nare in the room* is false when one doctor is there. *Maxine are singers* is ruled\nout on other grounds, pragmatic or syntactic.\n\nWith sums in the domain a collective predicate applies to them directly:\n*Maxine, LaVerne, and Patty met* is `meet(mx⊕l⊕p)` (32a), and *Some singers met*\nis `∃x[∗singer(x) ∧ meet(x)]` (32b).\n\nGroup A: the noun is entered as a starred predicate, type `⟨e,t⟩` like the\nsingular.\n\nGroup D: here `-s` is a word of the tree and takes the singular noun by FA.\nThese are (32) and (33b), from Exercise 9. *are* is the identity function.\n\n## 9.3.2 Numerals\n\n**two** (34): `λx . card(x) = 2`, joined to the plural noun by PM. **∅D** (37):\n`λP . λQ . ∃x[P(x) ∧ Q(x)]`, the silent determiner.\n\nGroup F: Exercise 10. Include `∅D` in the tree.\n\n## 9.3.3 Plural definite descriptions\n\n`ιx . ∗singer(x)` is undefined in a model with more than one singer, since many\nindividuals satisfy `∗singer`. The book considers two other entries.\n\n**The sum** (38): *the* ↝ `λP . ⊕P`, the sum of all the Ps. *The two singers* then\ndenotes the sum of every singer in a model with three, because `card(x) = 2`\nrestricts the things summed and leaves the result free.\n\n**The supremum** (41): *the* ↝ `λP . ιx[P(x) ∧ ∀y[P(y) → y ⊑ x]]`, the P of which\nevery P is a part. With three singers no pair contains the others, so *the two\nsingers* is undefined, as it should be. With exactly one singer the entry picks\nout that singer, and it serves for the singular too. The proposal is Sharvy's\n(1980).\n\nEngine note: `theSUPR` is the supremum entry, with `≤` for the book's `⊑`, and\n`theSUM` the sum.\n\nGroups B and C: the supremum entry takes the starred noun and gives an\nindividual, type e, which the verb takes by FA.\n\nGroup E: Exercise 11, with `theSUM`. Compare the two results in a model with\nthree singers.\n"
+  }
 }

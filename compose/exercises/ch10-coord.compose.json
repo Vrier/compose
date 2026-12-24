@@ -365,6 +365,9 @@
           "id": "g0p0",
           "sentence": "Frodo sings and Gandalf rides.",
           "tree": "[.S [.S [.DP Frodo ] [.VP sings ] ] [.ConjP [.Conj andS ] [.S [.DP Gandalf ] [.VP rides ] ] ] ]",
+          "reading": {
+            "section": "9.1"
+          },
           "targets": [
             "sing(f) ∧ ride(g)"
           ]
@@ -373,6 +376,9 @@
           "id": "g0p1",
           "sentence": "Frodo rests or Gandalf sings.",
           "tree": "[.S [.S [.DP Frodo ] [.VP rests ] ] [.ConjP [.Conj orS ] [.S [.DP Gandalf ] [.VP sings ] ] ] ]",
+          "reading": {
+            "section": "9.1"
+          },
           "targets": [
             "rest(f) ∨ sing(g)"
           ]
@@ -381,6 +387,9 @@
           "id": "g0p2",
           "sentence": "Aragorn guards the ring and Sam reads the map.",
           "tree": "[.S [.S [.DP Aragorn ] [.VP [.V guards ] [.DP [.D the ] [.NP ring ] ] ] ] [.ConjP [.Conj andS ] [.S [.DP Sam ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ]",
+          "reading": {
+            "section": "9.1"
+          },
           "targets": [
             "guard(a,ιz[ring(z)]) ∧ read(s,ιz[map(z)])"
           ]
@@ -396,6 +405,9 @@
           "id": "g1p0",
           "sentence": "Frodo rides and sings.",
           "tree": "[.S [.DP Frodo ] [.VP [.VP rides ] [.ConjP [.Conj andVP ] [.VP sings ] ] ] ]",
+          "reading": {
+            "section": "9.1"
+          },
           "targets": [
             "ride(f) ∧ sing(f)"
           ]
@@ -404,6 +416,9 @@
           "id": "g1p1",
           "sentence": "Gandalf sings or rests.",
           "tree": "[.S [.DP Gandalf ] [.VP [.VP sings ] [.ConjP [.Conj orVP ] [.VP rests ] ] ] ]",
+          "reading": {
+            "section": "9.1"
+          },
           "targets": [
             "sing(g) ∨ rest(g)"
           ]
@@ -412,6 +427,9 @@
           "id": "g1p2",
           "sentence": "Sam rides and guards the ring.",
           "tree": "[.S [.DP Sam ] [.VP [.VP rides ] [.ConjP [.Conj andVP ] [.VP [.V guards ] [.DP [.D the ] [.NP ring ] ] ] ] ] ]",
+          "reading": {
+            "section": "9.1"
+          },
           "targets": [
             "ride(s) ∧ guard(s,ιz[ring(z)])"
           ]
@@ -427,6 +445,9 @@
           "id": "g2p0",
           "sentence": "Frodo carries and guards the ring.",
           "tree": "[.S [.DP Frodo ] [.VP [.V [.V carries ] [.ConjP [.Conj andV ] [.V guards ] ] ] [.DP [.D the ] [.NP ring ] ] ] ]",
+          "reading": {
+            "section": "9.1"
+          },
           "targets": [
             "carry(f,ιz[ring(z)]) ∧ guard(f,ιz[ring(z)])"
           ]
@@ -435,6 +456,9 @@
           "id": "g2p1",
           "sentence": "Sam finds and reads the map.",
           "tree": "[.S [.DP Sam ] [.VP [.V [.V finds ] [.ConjP [.Conj andV ] [.V reads ] ] ] [.DP [.D the ] [.NP map ] ] ] ]",
+          "reading": {
+            "section": "9.1"
+          },
           "targets": [
             "find(s,ιz[map(z)]) ∧ read(s,ιz[map(z)])"
           ]
@@ -450,6 +474,9 @@
           "id": "g3p0",
           "sentence": "Frodo and Sam smoke. (Ex 5 — lift each conjunct)",
           "tree": "[.S [.DP [.DP Frodo ] [.Coord' [.Coord andDP ] [.DP Sam ] ] ] [.VP smoke ] ]",
+          "reading": {
+            "section": "9.1"
+          },
           "targets": [
             "smoke(f) ∧ smoke(s)"
           ]
@@ -458,11 +485,18 @@
           "id": "g3p1",
           "sentence": "Frodo rides and sings. (Ex 6 — schema reduces to andVP)",
           "tree": "[.S [.DP Frodo ] [.VP [.VP rides ] [.ConjP [.Conj genAnd ] [.VP sings ] ] ] ]",
+          "reading": {
+            "section": "9.1"
+          },
           "targets": [
             "ride(f) ∧ sing(f)"
           ]
         }
       ]
     }
-  ]
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapter 9 · Coordination\n\n*and* and *or* join sentences, verb phrases, verbs and noun phrases. Chapter 9\nfirst gives an entry for each case and then one operator that covers them all.\n\n## 9.1 Coordination\n\nThe syntax is one pair of schemas (9): `XP → XP &XP` and `&XP → & XP`. The\ncoordinator takes the right conjunct first and the left conjunct second, each\nby FA.\n\n**Sentences** (3): *and* ↝ `λq . λp . [p ∧ q]`, *or* ↝ `λq . λp . [p ∨ q]`, type\n`⟨t,⟨t,t⟩⟩`.\n\n**Verb phrases** (10): *and* ↝ `λP′ . λP . λx . [P(x) ∧ P′(x)]`, type\n`⟨⟨e,t⟩,⟨⟨e,t⟩,⟨e,t⟩⟩⟩`. An early analysis took VP coordination to be sentence\ncoordination with a deleted subject. Quantified subjects tell the two apart:\n*Somebody smokes and drinks* is `∃x[smokes(x) ∧ drinks(x)]`, which *Somebody\nsmokes and somebody drinks* does not entail.\n\n**Transitive verbs** (12): *and* ↝ `λR′ . λR . λy . λx . [R(y)(x) ∧ R′(y)(x)]`.\nIt takes two binary relations and returns a third.\n\n**The general case** (16): *and* translates as `⊓`, defined by recursion on\ntypes that end in t. At type t it is `λq . λp . p ∧ q`. At a type `⟨σ₁,σ₂⟩` it is\n`λX . λY . λZ . ⊓(X(Z))(Y(Z))`, with the `⊓` inside at type `σ₂`. *or* translates\nas `⊔` in the same way (17). The book refers to Partee & Rooth (1983).\n\n**Entity-to-quantifier shift**, or Montague-lift: an expression that translates\nas `α′` of type e also translates as `λP . P(α′)`, type `⟨⟨e,t⟩,t⟩`.\n\nGroup A: each clause composes to type t before the coordinator applies.\n\nGroup B: the coordinated VP is type `⟨e,t⟩` and takes the subject once.\n\nGroup C: the coordinated verb is type `⟨e,⟨e,t⟩⟩` and takes the object and then\nthe subject.\n\nGroup D: the first item is Exercise 5. Lift each name, then join the two\nquantifiers with `λT . λU . λP . [U(P) ∧ T(P)]`, the entry in (14). The second is\nExercise 6: `genAnd` is `⊓` at type `⟨e,t⟩`, and β-reduction gives the VP entry.\n"
+  }
 }

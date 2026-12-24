@@ -311,12 +311,15 @@
     {
       "id": "g0",
       "title": "A. Extensional verbs (FA)",
-      "instructions": "An extensional verb like finds takes a type-e individual as object. Compose by Function Application. The resulting truth conditions require the object to exist in the evaluation world w0: find(w0,f,ιz[ring(w0,z)]) is false if there is no ring in w0.",
+      "instructions": "An extensional verb like finds takes a type-e individual as object. Compose by Function Application. The object has to exist in the evaluation world w0: if w0 has no ring, ιz[ring(w0,z)] is undefined, and so is the sentence.",
       "items": [
         {
           "id": "g0p0",
           "sentence": "Frodo finds the ring.",
           "tree": "[.S [.DP Frodo ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ]",
+          "reading": {
+            "section": "12.4.4"
+          },
           "targets": [
             "find(w0,f,ιz[ring(w0,z)])"
           ]
@@ -325,6 +328,9 @@
           "id": "g0p1",
           "sentence": "Gandalf sees the dragon.",
           "tree": "[.S [.DP Gandalf ] [.VP [.V sees ] [.DP [.D the ] [.NP dragon ] ] ] ]",
+          "reading": {
+            "section": "12.4.4"
+          },
           "targets": [
             "see(w0,g,ιz[dragon(w0,z)])"
           ]
@@ -340,6 +346,9 @@
           "id": "g1p0",
           "sentence": "Frodo seeks a dragon.",
           "tree": "[.S [.DP Frodo ] [.VP [.V seeks ] [.NP [.D a_pred ] [.NP dragon ] ] ] ]",
+          "reading": {
+            "section": "12.4.4"
+          },
           "targets": [
             "seek(w0,f,λw.λz.dragon(w,z))"
           ]
@@ -348,6 +357,9 @@
           "id": "g1p1",
           "sentence": "Sam seeks a ring.",
           "tree": "[.S [.DP Sam ] [.VP [.V seeks ] [.NP [.D a_pred ] [.NP ring ] ] ] ]",
+          "reading": {
+            "section": "12.4.4"
+          },
           "targets": [
             "seek(w0,s,λw.λz.ring(w,z))"
           ]
@@ -363,6 +375,9 @@
           "id": "g2p0",
           "sentence": "Frodo finds a dragon. (existential import — QR the object DP)",
           "tree": "[.S [.DP Frodo ] [.VP [.V finds ] [.DP [.D a ] [.NP dragon ] ] ] ]",
+          "reading": {
+            "section": "12.4.4"
+          },
           "targets": [
             "∃x[dragon(w0,x) ∧ find(w0,f,x)]"
           ]
@@ -371,11 +386,18 @@
           "id": "g2p1",
           "sentence": "Frodo seeks a dragon. (no existential import — IFA)",
           "tree": "[.S [.DP Frodo ] [.VP [.V seeks ] [.NP [.D a_pred ] [.NP dragon ] ] ] ]",
+          "reading": {
+            "section": "12.4.4"
+          },
           "targets": [
             "seek(w0,f,λw.λz.dragon(w,z))"
           ]
         }
       ]
     }
-  ]
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapter 12 · Intensional transitive verbs\n\n*Andrea sees a sloop* implies that there is a sloop. *Andrea wants a sloop* need\nnot (38). *find* and *seek* differ in the same way (46).\n\n## 12.4.4 Composition rules for an intensional fragment\n\n**An extensional verb** (47): *finds* ↝ `λy . λx . find(w₀,x,y)`, type `⟨e,⟨e,t⟩⟩`. An\nindefinite object raises, and the sentence says that something is a unicorn in\n`w₀` and was found (48).\n\n**An intensional verb** (49): *seeks* ↝ `λP . λx . seek(w₀,x,P)`, where P is of type\n`⟨s,⟨e,t⟩⟩`, a property. The object *a unicorn* is of type `⟨e,t⟩`, and IFA supplies\nits intension:\n\n`seek(w₀,a,λw . λx . unicorn(w,x))` (50).\n\nThe formula \"expresses a relation between an individual and a property\". It says\nnothing about the existence of unicorns.\n\n**IFA**: with daughters of types `⟨⟨s,σ⟩,τ⟩` and σ, the node translates as\n`α′(λw₀.β′)`.\n\nEngine note: the article of the object is the predicative one, `λP . P`, entered as\n`a_pred`, so *a dragon* stays of type `⟨e,t⟩`.\n\nGroup A: definite objects are of type e, and FA applies throughout.\n\nGroup B: IFA joins the verb and its object. The `w₀` of the noun is bound and that\nof the verb stays free.\n\nGroup C: the first item has the quantificational *a* and a raised object, the\nsecond the predicative *a* and IFA.\n"
+  }
 }

@@ -230,6 +230,9 @@
           "id": "g0p0",
           "sentence": "Frodo will forge the sword. (ignoring aspect)",
           "tree": "[.TP [.T′ PRES T₁ ] [.ModP WOLL [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ]",
+          "reading": {
+            "section": "11.2.5"
+          },
           "targets": [
             "∂(t1=now) ∧ ∃t'[t1<t' ∧ forge(t',f,ιz[sword(z)])]"
           ]
@@ -238,6 +241,9 @@
           "id": "g0p1",
           "sentence": "Gandalf will read the map. (ignoring aspect)",
           "tree": "[.TP [.T′ PRES T₁ ] [.ModP WOLL [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ]",
+          "reading": {
+            "section": "11.2.5"
+          },
           "targets": [
             "∂(t1=now) ∧ ∃t'[t1<t' ∧ read(t',g,ιz[map(z)])]"
           ]
@@ -253,6 +259,9 @@
           "id": "g1p0",
           "sentence": "Frodo will forge the sword. (perfective)",
           "tree": "[.TP [.T′ PRES T₁ ] [.ModP WOLL [.AspIncP PFV [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ]",
+          "reading": {
+            "section": "11.2.5"
+          },
           "targets": [
             "∂(t1=now) ∧ ∃t'[t1<t' ∧ ∃t''[t''⊆t' ∧ forge(t'',f,ιz[sword(z)])]]"
           ]
@@ -268,6 +277,9 @@
           "id": "g2p0",
           "sentence": "At dawn, Frodo would forge the sword.",
           "tree": "[.TP [.PP [.P at ] [.DP dawn ] ] [.TP [.T′ PAST* T₁ ] [.ModP WOLL [.AspIncP PFV [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ] ]",
+          "reading": {
+            "section": "11.2.5"
+          },
           "targets": [
             "∂(t1<now) ∧ dawn=t1 ∧ ∃t'[t1<t' ∧ ∃t''[t''⊆t' ∧ forge(t'',f,ιz[sword(z)])]]"
           ]
@@ -276,11 +288,18 @@
           "id": "g2p1",
           "sentence": "At dusk, Gandalf would read the map.",
           "tree": "[.TP [.PP [.P at ] [.DP dusk ] ] [.TP [.T′ PAST* T₁ ] [.ModP WOLL [.AspIncP PFV [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] ] ]",
+          "reading": {
+            "section": "11.2.5"
+          },
           "targets": [
             "∂(t1<now) ∧ dusk=t1 ∧ ∃t'[t1<t' ∧ ∃t''[t''⊆t' ∧ read(t'',g,ιz[map(z)])]]"
           ]
         }
       ]
     }
-  ]
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapter 11 · The future\n\n*will* looks like a third tense. The book treats it as a present tense with\nanother head below it.\n\n## 11.2.5 Tense\n\nAn entry on the pattern of past and present would be `λP . λt . [t > now ∧ P(t)]`\n(54). The book turns it down, since *will* has a past tense variant, *would*:\n*However, he would later learn that his wife was cheating on him* (55) is about a\ntime after a past time.\n\n**WOLL** (56): `λP . λt . ∃t′[t < t′ ∧ P(t′)]`, type `⟨⟨i,t⟩,⟨i,t⟩⟩`, after Abusch\n(1997). The predicate holds at a time after the reference time. *will* is PRES\nwith WOLL and *would* is PAST with WOLL, \"so the ‘future’ is not a tense in\nEnglish\".\n\nWOLL is a head of ordering aspect and stands where NPERF and PERF stand\n(§11.2.4). Its entry is that of PERF with the order of the two times reversed.\nQuantification over worlds is left to chapter 12.\n\nEngine note: PRES and PAST presuppose, so `∂(t1 = now)` or `∂(t1 < now)` is the\nfirst conjunct of each formula. `PAST*` is the answer to Exercise 10 given in the\nTense worksheet.\n\nGroup A: tree (57), \"ignoring the possibility that it may have perfective\naspect\".\n\nGroup B: Exercise 8. PFV puts the event inside the time that WOLL introduces.\n\nGroup C: Exercise 9 (ix) with a modifier. The reference time is past, and the\nevent follows it. Nothing in the formula places the event before or after the\ntime of speech.\n"
+  }
 }

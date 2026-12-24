@@ -368,6 +368,9 @@
           "id": "g0p0",
           "sentence": "Frodo and Sam (the sum f⊕s).",
           "tree": "[.DP [.DP Frodo ] [.ConjP [.Conj andE ] [.DP Sam ] ] ]",
+          "reading": {
+            "section": "9.2"
+          },
           "targets": [
             "f⊕s"
           ]
@@ -376,6 +379,9 @@
           "id": "g0p1",
           "sentence": "Frodo, Sam and Aragorn (the sum f⊕s⊕a).",
           "tree": "[.DP [.DP [.DP Frodo ] [.ConjP [.Conj andE ] [.DP Sam ] ] ] [.ConjP [.Conj andE ] [.DP Aragorn ] ] ]",
+          "reading": {
+            "section": "9.2"
+          },
           "targets": [
             "f⊕s⊕a"
           ]
@@ -384,6 +390,9 @@
           "id": "g0p2",
           "sentence": "Gandalf and Aragorn carry the ring (collective subject).",
           "tree": "[.S [.DP [.DP Gandalf ] [.ConjP [.Conj andE ] [.DP Aragorn ] ] ] [.VP [.V carry_coll ] [.DP [.D the ] [.NP ring ] ] ] ]",
+          "reading": {
+            "section": "9.2"
+          },
           "targets": [
             "carry_coll(g⊕a,ιz[ring(z)])"
           ]
@@ -399,6 +408,9 @@
           "id": "g1p0",
           "sentence": "Frodo is part of Frodo and Sam. (f ≤ f⊕s)",
           "tree": "[.S [.DP Frodo ] [.VP [.V part ] [.DP [.DP Frodo ] [.ConjP [.Conj andE ] [.DP Sam ] ] ] ] ]",
+          "reading": {
+            "section": "9.2"
+          },
           "targets": [
             "f≤f⊕s"
           ]
@@ -407,6 +419,9 @@
           "id": "g1p1",
           "sentence": "Frodo is part of Sam and Gandalf. (f ≤ s⊕g)",
           "tree": "[.S [.DP Frodo ] [.VP [.V part ] [.DP [.DP Sam ] [.ConjP [.Conj andE ] [.DP Gandalf ] ] ] ] ]",
+          "reading": {
+            "section": "9.2"
+          },
           "targets": [
             "f≤s⊕g"
           ]
@@ -422,6 +437,9 @@
           "id": "g2p0",
           "sentence": "Frodo and Sam are two. (|f⊕s| = 2)",
           "tree": "[.S [.DP [.DP Frodo ] [.ConjP [.Conj andE ] [.DP Sam ] ] ] [.VP [.V are ] [.NumP two ] ] ]",
+          "reading": {
+            "section": "9.3.2"
+          },
           "targets": [
             "|f⊕s|=2"
           ]
@@ -430,6 +448,9 @@
           "id": "g2p1",
           "sentence": "Frodo, Sam and Gandalf are three. (|f⊕s⊕g| = 3)",
           "tree": "[.S [.DP [.DP [.DP Frodo ] [.ConjP [.Conj andE ] [.DP Sam ] ] ] [.ConjP [.Conj andE ] [.DP Gandalf ] ] ] [.VP [.V are ] [.NumP three ] ] ]",
+          "reading": {
+            "section": "9.3.2"
+          },
           "targets": [
             "|f⊕s⊕g|=3"
           ]
@@ -445,6 +466,9 @@
           "id": "g3p0",
           "sentence": "Two hobbits ride.",
           "tree": "[.S [.DP [.D ∅D ] [.NP [.Num two ] [.NP hobbits ] ] ] [.VP ride ] ]",
+          "reading": {
+            "section": "9.3.2"
+          },
           "targets": [
             "Ex[*hobbit(x) & |x|=2 & ride(x)]"
           ]
@@ -453,11 +477,18 @@
           "id": "g3p1",
           "sentence": "Three elves sing.",
           "tree": "[.S [.DP [.D ∅D ] [.NP [.Num three ] [.NP elves ] ] ] [.VP sing ] ]",
+          "reading": {
+            "section": "9.3.2"
+          },
           "targets": [
             "Ex[*elf(x) & |x|=3 & sing(x)]"
           ]
         }
       ]
     }
-  ]
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapter 9 · Sums and parts\n\nSome predicates hold of two people together and of neither alone. The book adds\nsums of individuals to the domain, following Link (1983).\n\n## 9.2 Collective predication and mereology\n\n*John and Mary are a happy couple* (21) entails neither that John is a happy\ncouple nor that Mary is. Predicates like *be a couple* are collective: they\n\"apply to collections of individuals directly, without applying to those\nindividuals\". Here *and* forms a collection, and logical conjunction plays no\npart.\n\n**Sum**: `x⊕y` is type e. It is \"that individual *k*\" of which x and y are parts\nand no proper part of which has both as parts (27).\n\n**Part**: the relation is reflexive (23), transitive (25) and antisymmetric (26),\na partial order. Everything is part of itself, and a proper part of a thing is a\npart distinct from it (24).\n\n**Atom** (22): an individual with no proper parts. An individual that a singular\ncount noun describes is taken to be an atom.\n\nExercise 7 asks for an entry for *and* that returns the sum of two individuals.\nThe set uses `λy . λz . z⊕y`, type `⟨e,⟨e,e⟩⟩`.\n\nEngine note: the book writes the part relation `⊑` and COMPOSE prints `≤`. The\ncollective verb `carry_coll` is this set's.\n\nGroup A: FA twice builds the sum, an individual, which fills an argument of the\nverb like any other.\n\nGroup B: *is part of* relates the subject to a sum. The formula can be false:\nderive it as it stands.\n\n## 9.3.2 Numerals\n\n**Numerals** (34): *two* ↝ `λx . card(x) = 2`, type `⟨e,t⟩`, where `card(x)`\n\"returns the count of atomic parts of x\". A numeral and a plural noun compose by\nPM (35).\n\n**∅D** (37): `λP . λQ . ∃x[P(x) ∧ Q(x)]`, \"a silent existential determiner\" for\nnoun phrases with no overt one, as in *Two monkeys arrived*.\n\nEngine note: this set writes `|x|` for `card(x)`.\n\nGroup C: *are* is the identity function, so the numeral applies to the sum.\n\nGroup D: PM joins numeral and noun, `∅D` makes the phrase a quantifier, and the\nquantifier takes the VP.\n"
+  }
 }

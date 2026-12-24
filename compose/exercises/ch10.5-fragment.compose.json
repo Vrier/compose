@@ -214,6 +214,9 @@
           "id": "g0p0",
           "sentence": "Maxine and LaVerne smoke.",
           "tree": "[.S [.DP [.DP Maxine ] [.Coord' [.Coord andE ] [.DP LaVerne ] ] ] [.VP smoke ] ]",
+          "reading": {
+            "section": "9.5.4"
+          },
           "targets": [
             "∗smoke(mx⊕l)"
           ]
@@ -222,6 +225,9 @@
           "id": "g0p1",
           "sentence": "Maxine, LaVerne and Patty drink.",
           "tree": "[.S [.DP [.DP Maxine ] [.Coord' [.Coord andE ] [.DP [.DP LaVerne ] [.Coord' [.Coord andE ] [.DP Patty ] ] ] ] ] [.VP drink ] ]",
+          "reading": {
+            "section": "9.5.4"
+          },
           "targets": [
             "∗drink(mx⊕(l⊕pt))"
           ]
@@ -237,6 +243,9 @@
           "id": "g1p0",
           "sentence": "Maxine caught Sue.",
           "tree": "[.S [.DP Maxine ] [.VP [.V caught ] [.DP Sue ] ] ]",
+          "reading": {
+            "section": "9.5.4"
+          },
           "targets": [
             "∗catch(mx,su)"
           ]
@@ -245,6 +254,9 @@
           "id": "g1p1",
           "sentence": "Maxine and LaVerne caught Mary.",
           "tree": "[.S [.DP [.DP Maxine ] [.Coord' [.Coord andE ] [.DP LaVerne ] ] ] [.VP [.V caught ] [.DP Mary ] ] ]",
+          "reading": {
+            "section": "9.5.4"
+          },
           "targets": [
             "∗catch(mx⊕l,my)"
           ]
@@ -260,6 +272,9 @@
           "id": "g2p0",
           "sentence": "Some singers smoke.",
           "tree": "[.S [.DP [.D some ] [.NP [.N singer ] [.Pl -s ] ] ] [.VP smoke ] ]",
+          "reading": {
+            "section": "9.5.4"
+          },
           "targets": [
             "∃x[∗singer(x) ∧ ∗smoke(x)]"
           ]
@@ -275,11 +290,18 @@
           "id": "g3p0",
           "sentence": "Maxine, LaVerne and Patty own four toothbrushes. (cumulative)",
           "tree": "[.S [.DP [.DP Maxine ] [.Coord' [.Coord andE ] [.DP [.DP LaVerne ] [.Coord' [.Coord andE ] [.DP Patty ] ] ] ] ] [.VP [.V own ] [.DP [.D ∅D ] [.NP [.Card four ] [.NP [.N toothbrush ] [.Pl -s ] ] ] ] ] ]",
+          "reading": {
+            "section": "9.4"
+          },
           "targets": [
             "∃x[[card(x)=4 ∧ ∗toothbrush(x)] ∧ ∗own(mx⊕(l⊕pt),x)]"
           ]
         }
       ]
     }
-  ]
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapter 9 · The fragment with plurals\n\nThe summary of chapter 9 puts the entries together. Its verbs are starred, since\nthe domain now has sums.\n\n## 9.5.4 Translations\n\n**Verbs**: *smokes* ↝ `λx . ∗smoke(x)`, *caught* ↝ `λy . λx . ∗catch(y)(x)`, *own*\n↝ `λy . λx . ∗own(y)(x)`. A starred verb is true of a sum when the sum can be\nbuilt from things, or pairs, that the plain verb is true of. For an individual\nthat is an atom the star adds nothing.\n\n**Plural and determiners**: *-s* ↝ `λP . ∗P`. *the* ↝ `λP . ιz[P(z) ∧ ∀x[P(x) → x ⊑\nz]]`, the supremum entry of §9.3.3 for singular and plural alike. `∅D` ↝\n`λP . λQ . ∃x[P(x) ∧ Q(x)]`.\n\n**Numerals**: *two* ↝ `λx . card(x) = 2`.\n\nGroup A: `λy . λz . z⊕y` sums the names and the starred verb takes the sum.\n`∗smoke` is true of a sum of two people when both smoke, so the reading is\ndistributive with no further operator.\n\nGroup B: the object fills the verb first. The formulas are written\n`∗catch(x,y)`, the catcher first.\n\nGroup C: `-s` stars the noun, the determiner makes a quantifier, and the\nquantifier takes the VP.\n\n## 9.4 Cumulative readings\n\n**The relational star** (44): `∗own` relates two sums when they are the sums of\nthe first and of the second members of some pairs that *own* relates.\n\nGroup D: sentence (45), whose translation is\n`∃x[∗toothbrush(x) ∧ card(x) = 4 ∧ ∗own(mx⊕l⊕p,x)]`. The object is a quantifier,\nso either shift the verb with RaiseO or raise the object.\n"
+  }
 }

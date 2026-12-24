@@ -250,6 +250,9 @@
           "id": "g0p0",
           "sentence": "Frodo runs.",
           "tree": "[.S [.DP Frodo ] [.VP runs ] ]",
+          "reading": {
+            "section": "10.1"
+          },
           "targets": [
             "∃e[run(e,f)]"
           ]
@@ -258,6 +261,9 @@
           "id": "g0p1",
           "sentence": "Gandalf sings.",
           "tree": "[.S [.DP Gandalf ] [.VP sings ] ]",
+          "reading": {
+            "section": "10.1"
+          },
           "targets": [
             "∃e[sing(e,g)]"
           ]
@@ -266,6 +272,9 @@
           "id": "g0p2",
           "sentence": "Sam sleeps.",
           "tree": "[.S [.DP Sam ] [.VP sleeps ] ]",
+          "reading": {
+            "section": "10.1"
+          },
           "targets": [
             "∃e[sleep(e,s)]"
           ]
@@ -281,6 +290,9 @@
           "id": "g1p0",
           "sentence": "Frodo loves Sam.",
           "tree": "[.S [.DP Frodo ] [.VP [.V loves ] [.DP Sam ] ] ]",
+          "reading": {
+            "section": "10.1"
+          },
           "targets": [
             "∃e[love(e,f,s)]"
           ]
@@ -289,6 +301,9 @@
           "id": "g1p1",
           "sentence": "Aragorn helps Boromir.",
           "tree": "[.S [.DP Aragorn ] [.VP [.V helps ] [.DP Boromir ] ] ]",
+          "reading": {
+            "section": "10.1"
+          },
           "targets": [
             "∃e[help(e,a,b)]"
           ]
@@ -297,6 +312,9 @@
           "id": "g1p2",
           "sentence": "Gimli fears Sauron.",
           "tree": "[.S [.DP Gimli ] [.VP [.V fears ] [.DP Sauron ] ] ]",
+          "reading": {
+            "section": "10.1"
+          },
           "targets": [
             "∃e[fear(e,m,n)]"
           ]
@@ -312,6 +330,9 @@
           "id": "g2p0",
           "sentence": "Every hobbit runs.",
           "tree": "[.S [.DP [.D every ] [.NP hobbit ] ] [.VP runs ] ]",
+          "reading": {
+            "section": "10.5"
+          },
           "targets": [
             "∀x[hobbit(x) → ∃e[run(e,x)]]"
           ]
@@ -320,6 +341,9 @@
           "id": "g2p1",
           "sentence": "Some elf fears Sauron.",
           "tree": "[.S [.DP [.D some ] [.NP elf ] ] [.VP [.V fears ] [.DP Sauron ] ] ]",
+          "reading": {
+            "section": "10.5"
+          },
           "targets": [
             "∃x[elf(x) ∧ ∃e[fear(e,x,n)]]"
           ]
@@ -328,6 +352,9 @@
           "id": "g2p2",
           "sentence": "No dwarf helps Frodo.",
           "tree": "[.S [.DP [.D no ] [.NP dwarf ] ] [.VP [.V helps ] [.DP Frodo ] ] ]",
+          "reading": {
+            "section": "10.5"
+          },
           "targets": [
             "¬∃x[dwarf(x) ∧ ∃e[help(e,x,f)]]"
           ]
@@ -343,6 +370,9 @@
           "id": "g3p0",
           "sentence": "Frodo loves every elf.",
           "tree": "[.S [.DP Frodo ] [.VP [.V loves ] [.DP [.D every ] [.NP elf ] ] ] ]",
+          "reading": {
+            "section": "10.5"
+          },
           "targets": [
             "∀x[elf(x) → ∃e[love(e,f,x)]]"
           ]
@@ -351,6 +381,9 @@
           "id": "g3p1",
           "sentence": "Aragorn helps some dwarf.",
           "tree": "[.S [.DP Aragorn ] [.VP [.V helps ] [.DP [.D some ] [.NP dwarf ] ] ] ]",
+          "reading": {
+            "section": "10.5"
+          },
           "targets": [
             "∃x[dwarf(x) ∧ ∃e[help(e,a,x)]]"
           ]
@@ -359,6 +392,9 @@
           "id": "g3p2",
           "sentence": "Gandalf fears no orc.",
           "tree": "[.S [.DP Gandalf ] [.VP [.V fears ] [.DP [.D no ] [.NP orc ] ] ] ]",
+          "reading": {
+            "section": "10.5"
+          },
           "targets": [
             "¬∃x[orc(x) ∧ ∃e[fear(e,g,x)]]"
           ]
@@ -374,6 +410,9 @@
           "id": "g4p0",
           "sentence": "Every hobbit loves some elf.",
           "tree": "[.S [.DP [.D every ] [.NP hobbit ] ] [.VP [.V loves ] [.DP [.D some ] [.NP elf ] ] ] ]",
+          "reading": {
+            "section": "10.5"
+          },
           "targets": [
             "every > some (linear): ∀x[hobbit(x) → ∃y[elf(y) ∧ ∃e[love(e,x,y)]]]",
             "some > every (inverse): ∃y[elf(y) ∧ ∀x[hobbit(x) → ∃e[love(e,x,y)]]]"
@@ -383,6 +422,9 @@
           "id": "g4p1",
           "sentence": "Some dwarf helps every hobbit.",
           "tree": "[.S [.DP [.D some ] [.NP dwarf ] ] [.VP [.V helps ] [.DP [.D every ] [.NP hobbit ] ] ] ]",
+          "reading": {
+            "section": "10.5"
+          },
           "targets": [
             "some > every (linear): ∃x[dwarf(x) ∧ ∀y[hobbit(y) → ∃e[help(e,x,y)]]]",
             "every > some (inverse): ∀y[hobbit(y) → ∃x[dwarf(x) ∧ ∃e[help(e,x,y)]]]"
@@ -392,6 +434,9 @@
           "id": "g4p2",
           "sentence": "Every dwarf fears some orc.",
           "tree": "[.S [.DP [.D every ] [.NP dwarf ] ] [.VP [.V fears ] [.DP [.D some ] [.NP orc ] ] ] ]",
+          "reading": {
+            "section": "10.5"
+          },
           "targets": [
             "every > some (linear): ∀x[dwarf(x) → ∃y[orc(y) ∧ ∃e[fear(e,x,y)]]]",
             "some > every (inverse): ∃y[orc(y) ∧ ∀x[dwarf(x) → ∃e[fear(e,x,y)]]]"
@@ -408,6 +453,9 @@
           "id": "g5p0",
           "sentence": "Aragorn fears the orc.",
           "tree": "[.S [.DP Aragorn ] [.VP [.V fears ] [.DP [.D the ] [.NP orc ] ] ] ]",
+          "reading": {
+            "section": "10.5"
+          },
           "targets": [
             "∃e[fear(e,a,ιx[orc(x)])]"
           ]
@@ -416,6 +464,9 @@
           "id": "g5p1",
           "sentence": "Frodo loves Sam's horse.",
           "tree": "[.S [.DP Frodo ] [.VP [.V loves ] [.DP [.DPgen [.DP Sam ] [.Poss 's ] ] [.NP horse ] ] ] ]",
+          "reading": {
+            "section": "10.5"
+          },
           "targets": [
             "∃e[love(e,f,ιy[horse(y) ∧ R(s)(y)])]"
           ]
@@ -424,11 +475,18 @@
           "id": "g5p2",
           "sentence": "Gandalf helps the hobbit who sleeps.",
           "tree": "[.S [.DP Gandalf ] [.VP [.V helps ] [.DP [.D the ] [.NP [.NP hobbit ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP sleeps ] ] ] ] ] ] ] ]",
+          "reading": {
+            "section": "10.5"
+          },
           "targets": [
             "∃e[help(e,g,ιx[hobbit(x) ∧ ∃e'[sleep(e',x)]])]"
           ]
         }
       ]
     }
-  ]
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapter 10 · Davidson's event argument\n\nA sentence about an action speaks of an event as well as of the people in it.\nDavidson (1967) gives the verb an argument for that event.\n\n## 10.1 Introduction\n\n*Jones buttered the toast slowly* entails *Jones buttered the toast*. If *slowly*\ndescribed Jones, a Jones who buttered the toast slowly and the bagel quickly\nwould be both slow and quick. On Davidson's view the event is slow. Events are\n\"concrete entities with locations in space and in time\", and the logical form of\nthe sentence quantifies over them:\n\n`∃e[butter(j,t,e) ∧ slow(e)]` (12a) entails `∃e.butter(j,t,e)` (13).\n\nThe type of events is v. Two adverbs can now belong to two events, and adjuncts\nsuch as *in the kitchen* and *at noon* drop out of a sentence without a change in\nits truth (14).\n\n**Existential Closure** (§10.2.1): if `α′` is of type `⟨v,t⟩`, the expression also\ntranslates as `∃e.α′(e)`, type t.\n\nEngine note: the book gives this approach no fragment, so the entries are this\nset's: *runs* ↝ `λx . λe . run(e,x)`, type `⟨e,⟨v,t⟩⟩`, and *loves* ↝\n`λy . λx . λe . love(e,x,y)`, with the event first in the formula where the book\nhas it last. EC is the button for Existential Closure.\n\nGroups A and B: the individual arguments come first, by FA. EC at the root binds\nthe event.\n\n## 10.5 Quantification in event semantics\n\nThe event quantifier \"always takes scope below anything else in the sentence\".\n*No dog barks* (63) means that no dog is the agent of a barking. It\ndoes not have the reading that some event is not a dog's barking.\n\nGroups C and D: raise the quantifier, apply EC to the clause that holds its\ntrace, and let PA and FA finish. EC below the raised phrase is what gives the\nevent the lowest scope.\n\nGroup E: raise both phrases. The one raised last has the wider scope, and EC\nstays lowest.\n\nGroup F: *the orc*, *Sam's horse* and *the hobbit who sleeps* are individuals, type\ne, and need no raising. For the possessive see §8.3.3: FREE-R on the noun, IOTA on\nthe phrase. The relative clause has an event of its own, closed inside it.\n"
+  }
 }

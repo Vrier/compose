@@ -345,6 +345,9 @@
           "id": "g0p0",
           "sentence": "Every hobbit and some elf ride.",
           "tree": "[.S [.DP [.DP [.D every ] [.NP hobbit ] ] [.ConjP [.Conj andDP ] [.DP [.D some ] [.NP elf ] ] ] ] [.VP rides ] ]",
+          "reading": {
+            "section": "9.1"
+          },
           "targets": [
             "∀x[hobbit(x) → ride(x)] ∧ ∃x[elf(x) ∧ ride(x)]"
           ]
@@ -353,6 +356,9 @@
           "id": "g0p1",
           "sentence": "Some dwarf or every elf sings.",
           "tree": "[.S [.DP [.DP [.D some ] [.NP dwarf ] ] [.ConjP [.Conj orDP ] [.DP [.D every ] [.NP elf ] ] ] ] [.VP sings ] ]",
+          "reading": {
+            "section": "9.1"
+          },
           "targets": [
             "∃x[dwarf(x) ∧ sing(x)] ∨ ∀x[elf(x) → sing(x)]"
           ]
@@ -368,6 +374,9 @@
           "id": "g1p0",
           "sentence": "Frodo and every hobbit ride.",
           "tree": "[.S [.DP [.DP Frodo ] [.ConjP [.Conj andDP ] [.DP [.D every ] [.NP hobbit ] ] ] ] [.VP rides ] ]",
+          "reading": {
+            "section": "9.1"
+          },
           "targets": [
             "ride(f) ∧ ∀x[hobbit(x) → ride(x)]"
           ]
@@ -376,6 +385,9 @@
           "id": "g1p1",
           "sentence": "Sam and some elf guard the ring.",
           "tree": "[.S [.DP [.DP Sam ] [.ConjP [.Conj andDP ] [.DP [.D some ] [.NP elf ] ] ] ] [.VP [.V guards ] [.DP [.D the ] [.NP ring ] ] ] ]",
+          "reading": {
+            "section": "9.1"
+          },
           "targets": [
             "guard(s,ιz[ring(z)]) ∧ ∃x[elf(x) ∧ guard(x,ιz[ring(z)])]"
           ]
@@ -384,11 +396,18 @@
           "id": "g1p2",
           "sentence": "Gandalf or every dwarf sings.",
           "tree": "[.S [.DP [.DP Gandalf ] [.ConjP [.Conj orDP ] [.DP [.D every ] [.NP dwarf ] ] ] ] [.VP sings ] ]",
+          "reading": {
+            "section": "9.1"
+          },
           "targets": [
             "sing(g) ∨ ∀x[dwarf(x) → sing(x)]"
           ]
         }
       ]
     }
-  ]
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapter 9 · Coordinated noun phrases\n\nTwo quantifiers are joined by an entry like the one for verb phrases. A name\nhas to be shifted to the type of a quantifier first.\n\n## 9.1 Coordination\n\n**Quantifiers** (14): *and* ↝ `λQ′ . λQ . λP . [Q(P) ∧ Q′(P)]` and *or* ↝\n`λQ′ . λQ . λP . [Q(P) ∨ Q′(P)]`. The variables Q and Q′ are of type\n`⟨⟨e,t⟩,t⟩`, and the result is of that type too.\n\nConjuncts of unequal type: in *John and every woman laughed* (15) *John* is type\ne and *every woman* type `⟨⟨e,t⟩,t⟩`. The book adjusts the type of *John* \"to make\nit equal to that of *every woman*\".\n\n**Entity-to-quantifier shift**: if `α` translates as `α′` of type e, it can also\nbe translated as `λP . P(α′)`. The rule goes back to Montague and is also called\nMontague-lift. The shifted name denotes the set of properties the individual\nhas, and \"Any predicate that holds of John is within the characteristic set of\nthis function.\"\n\nGroup A: the determiner takes its noun, the coordinator takes the right DP and\nthen the left, and the coordinated quantifier takes the VP. Each determiner\nkeeps its own connective, `→` for *every* and `∧` for *some*.\n\nGroup B: apply Lift at the DP node of the name. The two conjuncts then have one\ntype and the entry for quantifiers applies.\n\nEngine note: the lexicon writes the two quantifier variables T and U. In the\nsecond item of group B the coordinated DP takes the VP *guard the ring* as it\ntakes an intransitive one.\n"
+  }
 }

@@ -318,6 +318,9 @@
           "id": "g0p0",
           "sentence": "Frodo runs.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP runs ] ]",
+          "reading": {
+            "section": "10.3"
+          },
           "targets": [
             "∃e[run(e) ∧ agent(e)=f]"
           ]
@@ -326,6 +329,9 @@
           "id": "g0p1",
           "sentence": "Gandalf sings.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP sings ] ]",
+          "reading": {
+            "section": "10.3"
+          },
           "targets": [
             "∃e[sing(e) ∧ agent(e)=g]"
           ]
@@ -334,6 +340,9 @@
           "id": "g0p2",
           "sentence": "Sam sleeps.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Sam ] ] [.VP sleeps ] ]",
+          "reading": {
+            "section": "10.3"
+          },
           "targets": [
             "∃e[sleep(e) ∧ agent(e)=s]"
           ]
@@ -349,6 +358,9 @@
           "id": "g1p0",
           "sentence": "Frodo loves Sam.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP loves ] [.DP [.θ THEME ] [.DP Sam ] ] ] ]",
+          "reading": {
+            "section": "10.3"
+          },
           "targets": [
             "∃e[love(e) ∧ theme(e)=s ∧ agent(e)=f]"
           ]
@@ -357,6 +369,9 @@
           "id": "g1p1",
           "sentence": "Aragorn helps Boromir.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Aragorn ] ] [.VP [.VP helps ] [.DP [.θ THEME ] [.DP Boromir ] ] ] ]",
+          "reading": {
+            "section": "10.3"
+          },
           "targets": [
             "∃e[help(e) ∧ theme(e)=b ∧ agent(e)=a]"
           ]
@@ -365,6 +380,9 @@
           "id": "g1p2",
           "sentence": "Gimli fears Sauron.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Gimli ] ] [.VP [.VP fears ] [.DP [.θ THEME ] [.DP Sauron ] ] ] ]",
+          "reading": {
+            "section": "10.3"
+          },
           "targets": [
             "∃e[fear(e) ∧ theme(e)=n ∧ agent(e)=m]"
           ]
@@ -380,6 +398,9 @@
           "id": "g2p0",
           "sentence": "Frodo runs slowly.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.AdvP slowly ] [.VP runs ] ] ]",
+          "reading": {
+            "section": "10.3"
+          },
           "targets": [
             "∃e[run(e) ∧ slow(e) ∧ agent(e)=f]"
           ]
@@ -388,6 +409,9 @@
           "id": "g2p1",
           "sentence": "Gandalf sings loudly.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.AdvP loudly ] [.VP sings ] ] ]",
+          "reading": {
+            "section": "10.3"
+          },
           "targets": [
             "∃e[sing(e) ∧ loud(e) ∧ agent(e)=g]"
           ]
@@ -396,6 +420,9 @@
           "id": "g2p2",
           "sentence": "Frodo runs in Mordor.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP runs ] [.PP [.P in ] [.DP Mordor ] ] ] ]",
+          "reading": {
+            "section": "10.3"
+          },
           "targets": [
             "∃e[run(e) ∧ in(e,o) ∧ agent(e)=f]"
           ]
@@ -411,6 +438,9 @@
           "id": "g3p0",
           "sentence": "No dog barks.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP [.D no ] [.NP dog ] ] ] [.VP barks ] ]",
+          "reading": {
+            "section": "10.5.2"
+          },
           "targets": [
             "¬∃x[dog(x) ∧ ∃e[bark(e) ∧ agent(e)=x]]"
           ]
@@ -419,6 +449,9 @@
           "id": "g3p1",
           "sentence": "Every hobbit sings.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP [.D every ] [.NP hobbit ] ] ] [.VP sings ] ]",
+          "reading": {
+            "section": "10.5.2"
+          },
           "targets": [
             "∀x[hobbit(x) → ∃e[sing(e) ∧ agent(e)=x]]"
           ]
@@ -427,6 +460,9 @@
           "id": "g3p2",
           "sentence": "Frodo loves every elf.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP loves ] [.DP [.θ THEME ] [.DP [.D every ] [.NP elf ] ] ] ] ]",
+          "reading": {
+            "section": "10.5.2"
+          },
           "targets": [
             "∀x[elf(x) → ∃e[love(e) ∧ theme(e)=x ∧ agent(e)=f]]"
           ]
@@ -442,6 +478,9 @@
           "id": "g4p0",
           "sentence": "Frodo smoked and drank.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP smoked ] [.CoordP [.Coord andVP ] [.VP drank ] ] ] ]",
+          "reading": {
+            "section": "10.4"
+          },
           "targets": [
             "∃e[smoke(e) ∧ agent(e)=f] ∧ ∃e[drink(e) ∧ agent(e)=f]"
           ]
@@ -450,6 +489,9 @@
           "id": "g4p1",
           "sentence": "Frodo smoked slowly and drank quickly.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP [.AdvP slowly ] [.VP smoked ] ] [.CoordP [.Coord andVP ] [.VP [.AdvP quickly ] [.VP drank ] ] ] ] ]",
+          "reading": {
+            "section": "10.4"
+          },
           "targets": [
             "∃e[smoke(e) ∧ slow(e) ∧ agent(e)=f] ∧ ∃e[drink(e) ∧ quick(e) ∧ agent(e)=f]"
           ]
@@ -465,6 +507,9 @@
           "id": "g5p0",
           "sentence": "Sam didn't sleep.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Sam ] ] [.VP [.Aux did ] [.VP [.Neg not ] [.VP sleeps ] ] ] ]",
+          "reading": {
+            "section": "10.3"
+          },
           "targets": [
             "¬∃e[sleep(e) ∧ agent(e)=s]"
           ]
@@ -473,6 +518,9 @@
           "id": "g5p1",
           "sentence": "Frodo didn't love Sam.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.Aux did ] [.VP [.Neg not ] [.VP [.VP loves ] [.DP [.θ THEME ] [.DP Sam ] ] ] ] ] ]",
+          "reading": {
+            "section": "10.3"
+          },
           "targets": [
             "¬∃e[love(e) ∧ theme(e)=s ∧ agent(e)=f]"
           ]
@@ -481,11 +529,18 @@
           "id": "g5p2",
           "sentence": "Gandalf didn't sing loudly.",
           "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.Aux did ] [.VP [.Neg not ] [.VP [.AdvP loudly ] [.VP sings ] ] ] ] ]",
+          "reading": {
+            "section": "10.3"
+          },
           "targets": [
             "¬∃e[sing(e) ∧ loud(e) ∧ agent(e)=g]"
           ]
         }
       ]
     }
-  ]
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapter 10 · Verbs as event quantifiers\n\nOn the event-quantifier approach (Champollion 2014) each verb brings its own\nquantifier over events. Negation, conjunction and quantified noun phrases then\ncompose where they stand.\n\n## 10.3 Negation in event semantics\n\n**Verbs** (50): *bark* ↝ `λV . ∃e[bark(e) ∧ V(e)]`, type `⟨⟨v,t⟩,t⟩`. The variable V\n\"stands for the future of the derivation\": the arguments and adjuncts still to\ncome.\n\n**IND⁺** (51): a head that translates as `θ` of type `⟨v,e⟩` also translates as\n`λx . λQ . λV . Q(λe . θ(e) = x ∧ V(e))`. It takes the noun phrase and then the\nverbal projection, both by FA, and gives back the type `⟨⟨v,t⟩,t⟩`.\n\n**Quantifier Closure**: a translation `α′` of type `⟨⟨v,t⟩,t⟩` also has the form\n`α′(λe . true)`, type t. The remaining V is filled by the set of all events, and\nthe conjunct it leaves is true of every event.\n\n**not** (54): `λQ . λV . ¬Q(V)`. The event quantifier is inside Q, so negation has\nscope over it from its place in the verb phrase. *did* is treated as vacuous.\n\nGroups A and B: IND⁺ on the head, FA throughout, Quantifier Closure at the root.\n\nGroup C: the adverb is `λQ . λV . Q(λe . slow(e) ∧ V(e))`, of the type a noun\nphrase with its head has. The book has no entry for adverbs on this approach, and\nthis one is the set's.\n\nGroup F: *not* takes the verb phrase before the subject joins.\n\n## 10.4 Conjunction in event semantics\n\nThe schema of §9.1 at type `⟨⟨v,t⟩,t⟩` gives *and* ↝ `λQ′ . λQ . λV . [Q(V) ∧ Q′(V)]`\n(60). Each verb phrase keeps its own event quantifier, so *John smoked and drank*\nhas two events (62), one for each adverb of *smoked slowly and drank quickly*.\n\nGroup E: the second item is Exercise 3. Attach each adverb to its verb before the\ncoordinator applies.\n\n## 10.5.2 Verbs as event quantifiers\n\nA quantified noun phrase is already above the event quantifier, so Quantifier\nRaising is unnecessary. The book describes a shift \"in the spirit of RAISE-O\"\nthat lets the shifted head take a generalised quantifier in place of an\nindividual, and refers to Champollion (2014) for its form.\n\nGroup D: apply IND⁺ to the head and then RaiseO (θ-head), the engine's name for\nthat shift. The quantifier takes scope where it stands.\n"
+  }
 }
