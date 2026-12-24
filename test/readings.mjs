@@ -191,7 +191,7 @@ ok(items === 38 && readings === 154, 'the library has its readings', items + ' '
   const whole = finish(begin(set, p)), n = Object.keys(whole.meanings).length; raise(whole, 'every_x dish'); ok(Object.keys(whole.meanings).length <= n && Object.keys(whole.meanings).length > 0, 'aps: and after, with the phrases kept');
 }
 { // more than one clause: the landing site is told
-  const { set } = library.find((w) => w.key === 'ch13.5-dere'), p = set.groups[2].problems[0], low = finish(raise(begin(set, p), 'a dragon', 1)), high = finish(raise(begin(set, p), 'a dragon', 0)), flat = finish(begin(set, p));
+  const { set } = library.find((w) => w.key === 'ch12.6-dere'), p = set.groups[2].problems[0], low = finish(raise(begin(set, p), 'a dragon', 1)), high = finish(raise(begin(set, p), 'a dragon', 0)), flat = finish(begin(set, p));
   const w = (d) => R.wayOf(d.base, d.tree, d.meanings);
   ok(w(high).how === 'a dragon raised over ⟨Gandalf believes _ rides⟩' && w(low).how === 'a dragon raised over ⟨_ rides⟩', 'a raise says which clause it went over', w(high).how + ' | ' + w(low).how);
   const kept = R.keptOf(flat.base, null, flat.meanings), left = Object.keys(kept).map((id) => F.findNodeById(flat.base, id).label).sort().join();

@@ -37,7 +37,7 @@ Rendering note: the worksheet keeps Davidson's ordered-argument form: the verb
 takes its arguments plus one extra event place, exactly (17). The
 neo-Davidsonian decomposition into thematic-role conjuncts (AGENT, PATIENT) is
 later work (Castañeda's comment on this paper and Parsons 1990) and is what the
-ch11.3 worksheet implements; compare the two.
+ch10.2 worksheet implements; compare the two.
 
 ## 2 Modifiers are predicates of events
 
@@ -69,5 +69,5 @@ Davidson, D. (1967). The logical form of action sentences. In N. Rescher (ed.),
 reprinted in *Essays on Actions and Events* (OUP 1980) and *The Essential
 Davidson* (OUP 2006), from which the quotes above are taken (OCR-checked,
 spelling normalised). Parsons, T. (1990). *Events in the Semantics of English*.
-MIT Press (the neo-Davidsonian development, cf. ch11.3). Notes text: quotes as
+MIT Press (the neo-Davidsonian development, cf. ch10.2). Notes text: quotes as
 marked, plus flagged rendering notes; remaining prose is signposting.

@@ -38,7 +38,7 @@ Following Davidson, every n-place verbal predicate translates as an (n+1)-place
 relation whose last argument is an event (Krifka's (40)): $sleep(x,e)$,
 $eat(x,y,e)$. Uniqueness of participants (41) keeps events tied to their
 participants. In these derivations you close the event argument at the top with
-Existential Closure (EC over events), the same shift as in the ch11 worksheets.
+Existential Closure (EC over events), the same shift as in the ch10 worksheets.
 
 \ex Mary sleeps.
 \xe

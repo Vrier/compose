@@ -12,10 +12,10 @@
     { prefix: 'ch6',  label: '§6', title: 'Function Application & Quantifiers', family: 'cc' },
     { prefix: 'ch7',  label: '§7', title: 'Adjectives, Relatives & Pronouns', family: 'cc' },
     { prefix: 'ch8',  label: '§8', title: 'Definites & Possessives', family: 'cc' },
-    { prefix: 'ch10', label: '§9', title: 'Coordination & Plurals', family: 'cc' },
-    { prefix: 'ch11', label: '§10', title: 'Event Semantics', family: 'cc' },
-    { prefix: 'ch12', label: '§11', title: 'Tense & Aspect', family: 'cc' },
-    { prefix: 'ch13', label: '§12', title: 'Intensional Semantics', family: 'cc' },
+    { prefix: 'ch9',  label: '§9', title: 'Coordination & Plurals', family: 'cc' },
+    { prefix: 'ch10', label: '§10', title: 'Event Semantics', family: 'cc' },
+    { prefix: 'ch11', label: '§11', title: 'Tense & Aspect', family: 'cc' },
+    { prefix: 'ch12', label: '§12', title: 'Intensional Semantics', family: 'cc' },
     { prefix: 'partee', label: '★', title: 'Partee 1986 — NP Type-Shifting' },
     { prefix: 'montague', label: '★', title: 'Montague 1973 — PTQ' },
     { prefix: 'hk1',  label: '§1',  title: 'Conventions', family: 'hk' },
@@ -42,7 +42,13 @@
   // they would be invisible in the picker (verified S3).
   if (Array.isArray(window.COMPOSE_CHAPTERS_EXTRA)) {
     for (const c of window.COMPOSE_CHAPTERS_EXTRA) {
-      if (c && c.prefix && !CHAPTERS.some((x) => x.prefix === c.prefix)) CHAPTERS.push({ prefix: c.prefix, label: c.label || '📚', title: c.title || c.prefix });
+      if (!c || !c.prefix) continue;
+      // S177: the version's own chapter goes by the version's own name. A version
+      // made before the textbook's chapters were renumbered has its coordination
+      // under ch10, which is Event Semantics here.
+      const own = { prefix: c.prefix, label: c.label || '📚', title: c.title || c.prefix };
+      const at = CHAPTERS.findIndex((x) => x.prefix === c.prefix);
+      if (at === -1) CHAPTERS.push(own); else CHAPTERS[at] = own;
     }
   }
   const ORDER = window.LC_ORDER || [];
@@ -111,7 +117,8 @@
       // Chapter 8 — definite descriptions
       if (k === 'ch8-poss')    return base({ pm:false, pa:true,  shift: allOff(), qr:true });
       if (k === 'ch8-definedness') return base({ pm:false, pa:false, shift: allOff(), qr:false });
-      // Chapter 10 — coordination & plurals
+      // S177: the ids keep the numbers of an earlier draft, one higher than the chapter's.
+      // Chapter 9 — coordination & plurals
       if (k === 'ch10-coord')      return base({ pm:true,  pa:false, shift: only('lift'), qr:false });
       if (k === 'ch10-lift')       return base({ pm:true,  pa:true,  shift: only('lift'), qr:true });
       if (k === 'ch10-mereology')  return base({ pm:true,  pa:false, qr:false });
@@ -119,16 +126,16 @@
       if (k === 'ch10-cumulative') return base({ pm:true,  pa:true,  qr:true });
       if (k === 'ch10-fragment')   return base({ pm:true,  pa:true,  shift: only('raiseO'), qr:true });
       if (k === 'ch8-defn')     return base({ pm:true,  pa:true,  shift: only('iota','freeR'), qr:true });
-      // Chapter 11
+      // Chapter 10 — event semantics
       if (k === 'ch11-dav')    return base({ pm:true,  pa:true,  shift: only('ec-v','iota','freeR'), qr:true });
       if (k === 'ch11-neodav') return base({ pm:true,  pa:true,  shift: only('ec-v','ind','pred','iota','freeR'), qr:true });
       if (k === 'ch11-cont')   return base({ pm:false, pa:false, shift: only('qc','indPlus','predPlus','raiseTheta'), qr:false });
       if (k === 'ch11-conjneg') return base({ pm:true,  pa:false, shift: only('ec-v','ind'), qr:false });
-      // Chapter 12 — tense & aspect (S155: the tense is a pronoun, so no EC over times)
+      // Chapter 11 — tense & aspect (S155: the tense is a pronoun, so no EC over times)
       if (k === 'ch12-tense')      return base({ pm:false, pa:true,  shift: allOff(), qr:true });
       if (k === 'ch12-perfect')  return base({ pm:false, pa:true,  shift: allOff(), qr:true });
       if (k === 'ch12-future')   return base({ pm:true,  pa:true,  shift: allOff(), qr:true });
-      // Chapter 13 — intensional semantics (IFA is the new rule; QR for de re / quantified DPs)
+      // Chapter 12 — intensional semantics (IFA is the new rule; QR for de re / quantified DPs)
       if (k === 'ch13-worlds')   return base({ pm:true,  pa:true,  ifa:false, shift: allOff(),       qr:true  });
       if (k === 'ch13-modals')   return base({ pm:false, pa:false, ifa:true,  shift: allOff(),       qr:false });
       if (k === 'ch13-intensional') return base({ pm:false, pa:false, ifa:true,  shift: allOff(),    qr:true  });

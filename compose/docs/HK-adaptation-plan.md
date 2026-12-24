@@ -199,7 +199,7 @@ shown *side by side*; scope ambiguity & inverse scope; quantifiers binding prono
 - Object QPs by QR: `quantifierRaising: true` + PA. ★
 - **Scope ambiguity** *every–a*: author **two `targets`** (wide + narrow). ★
 - **Flexible types for connectives (§7.2.2 excursion):** typed `and`-family
-  (`andVP`, `andTV`, `andGQ`, …), the house style (cf. `ch10.5-fragment`,
+  (`andVP`, `andTV`, `andGQ`, …), the house style (cf. `ch9.6-fragment`,
   Partee & Rooth plan). ★
 - **Quantifiers that bind pronouns (§7.5.3):** QR + PA binds a pronoun-trace index. ★
   (`ch7.6-pron`)
@@ -241,7 +241,7 @@ Specialized; ship after the core. ◑
 ### Ch 12 · First Steps Towards an Intensional Semantics — ◑ (lean on `ch13.3`)
 Where extensional breaks down; intensions as functions from worlds; an intensional
 semantics; intensional verbs. COMPOSE has the world type `s` and intensional verbs
-(`ch13.3-intensional`). **Notation divergence to flag** (as with Montague 5b): H&K
+(`ch12.3-intensional`). **Notation divergence to flag** (as with Montague 5b): H&K
 use `⟦·⟧^w` superscripts and **Intensional FA (IFA)**; COMPOSE composes in the
 explicit `λw` style and has no Montague `^`/`˅`. Author in C&C's `λw` idiom,
 semantically faithful, and call out the divergence in the reading. Scope to the

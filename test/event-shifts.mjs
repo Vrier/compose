@@ -31,7 +31,7 @@ const leaf = (set, w) => F.leafMeaning(set, F.parseTree('[.X ' + w + ' ]').child
 const op = (k) => F.SHIFTERS.find((s) => s.key === k);
 
 /* ---- A. the shifts -------------------------------------------------------- */
-const neo = sheet('ch11.3-neodav'), cont = sheet('ch11.4-continuation'), def = sheet('ch8.1-defn');
+const neo = sheet('ch10.2-neodav'), cont = sheet('ch10.4-continuation'), def = sheet('ch8.1-defn');
 const ag = leaf(neo, 'AGENT');
 eq('AGENT is a function from events to individuals', E.typeToStr(ag.type), '⟨v,e⟩');
 const by = (k, m) => { const r = F.applyShift(op(k), m.term, m.type); return r && { s: E.toStr(r.term), t: E.typeToStr(r.type) }; };
@@ -50,7 +50,7 @@ ok('EC is not', !offered(ag).some((k) => /^ec/.test(k)), offered(ag).join(' '));
 ok('IND is not offered on a noun', !offered(leaf(def, 'sword') || leaf(def, 'king')).includes('ind'));
 
 /* ---- B. the colon --------------------------------------------------------- */
-const T1 = sheet('ch12.1-times');
+const T1 = sheet('ch11.1-times');
 const show = (set, src) => E.toStr(E.normalize(F.parseIn(set, src).ast));
 ok('a time with a condition takes the colon', / : /.test(show(T1, '(Lt:t<now.t)(t1)')) && !/∂/.test(show(T1, '(Lt:t<now.t)(t1)')), show(T1, '(Lt:t<now.t)(t1)'));
 ok('a formula keeps ∂', /∂\(/.test(show(T1, '(Lt:t<now.[t=t])(t1)')), show(T1, '(Lt:t<now.[t=t])(t1)'));
@@ -72,7 +72,7 @@ const type = (set, tree) => { const m = at(set, tree); return m && E.typeToStr(m
 eq('PAST is a partial identity on times', E.typeToStr(leaf(T1, 'PAST').type), '⟨i,i⟩');
 eq('so a past tense is a time', type(T1, '[.TENSE PAST T₁ ]'), 'i');
 eq('with its condition', E.toStr(at(T1, '[.TENSE PAST T₁ ]').term), 't1 < now : t1');
-for (const [k, w] of [['ch12.1-times', 'NPERF'], ['ch12.2-aspects', 'PERF'], ['ch12.3-future', 'WOLL']]) eq(w + ' takes a property of times', E.typeToStr(leaf(sheet(k), w).type), '⟨⟨i,t⟩,⟨i,t⟩⟩');
+for (const [k, w] of [['ch11.1-times', 'NPERF'], ['ch11.2-aspects', 'PERF'], ['ch11.3-future', 'WOLL']]) eq(w + ' takes a property of times', E.typeToStr(leaf(sheet(k), w).type), '⟨⟨i,t⟩,⟨i,t⟩⟩');
 
 console.log(fails.length ? '✗ event-shifts suite: ' + fails.length + ' of ' + n + ' checks failed\n' + fails.map((f) => '    - ' + f).join('\n') : '✓ event-shifts suite OK — ' + n + ' checks');
 process.exit(fails.length ? 1 : 0);

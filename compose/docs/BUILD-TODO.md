@@ -73,8 +73,8 @@ overlaps existing C&C sets, so this is library breadth, not a gap:
 
 - [ ] Barwise & Cooper (1981) — reframe `ch6.2-quant` around GQ theory
       (conservativity/monotonicity in the reading); scope to ∀/∃/no/the
-- [ ] Partee & Rooth (1983) — typed `and`-family + `lift`; reuse `ch10-coord` /
-      `ch10-lift` denotations
+- [ ] Partee & Rooth (1983) — typed `and`-family + `lift`; reuse `ch9.1-coord` /
+      `ch9.2-lift` denotations
 - [ ] Link (1983) — count-plural half (sum/star/supremum); reuse `ch10` mereology;
       mass terms out of scope (reading-only)
 - [ ] Montague PTQ 5b (intensional) — author in `λw` style; tie to `ch13` / `hk12`;

@@ -15,6 +15,7 @@
    =========================================================================== */
 import fs from 'node:fs';
 import path from 'node:path';
+import { RENAMED, isHeld } from '../build/curated-map.mjs';
 
 const ROOT = 'server/pb_public';
 const DYNAMIC = ['/dash', '/edit/', '/v/', '/_/', '/api/'];
@@ -58,11 +59,12 @@ for (const pg of pages) {
 console.log(`links: ${checked} checked across ${pages.length} pages`);
 
 /* 2 — /files completeness */
-const keys = fs.readdirSync('compose/exercises').filter((f) => f.endsWith('.compose.json')).map((f) => f.replace(/\.compose\.json$/, '')).sort();
+const keys = fs.readdirSync('compose/exercises').filter((f) => f.endsWith('.compose.json')).map((f) => f.replace(/\.compose\.json$/, '')).filter((k) => !isHeld(k)).sort();
 const filesHtml = fs.readFileSync(path.join(ROOT, 'files', 'index.html'), 'utf8');
 for (const k of keys) if (!filesHtml.includes(k + '.compose.json')) fail(`/files does not list ${k}`);
 const onDisk = fs.readdirSync(path.join(ROOT, 'files', 'worksheets')).map((f) => f.replace(/\.compose\.json$/, '')).sort();
-if (JSON.stringify(onDisk) !== JSON.stringify(keys)) fail('files/worksheets/ does not match compose/exercises/');
+// S177: the renumbered worksheets are there under their old names too
+if (JSON.stringify(onDisk) !== JSON.stringify(keys.concat(keys.map((k) => RENAMED[k]).filter(Boolean)).sort())) fail('files/worksheets/ does not match compose/exercises/');
 console.log(`files: ${keys.length} worksheets listed + downloadable`);
 
 /* 3 — sitemap both ways */

@@ -17,10 +17,10 @@ const CHAPTERS = [
   { prefix: 'ch6',  label: '§6',  title: 'Function Application & Quantifiers' },
   { prefix: 'ch7',  label: '§7',  title: 'Adjectives, Relatives & Pronouns' },
   { prefix: 'ch8',  label: '§8',  title: 'Definites & Possessives' },
-  { prefix: 'ch10', label: '§9', title: 'Coordination & Plurals' },
-  { prefix: 'ch11', label: '§10', title: 'Event Semantics' },
-  { prefix: 'ch12', label: '§11', title: 'Tense & Aspect' },
-  { prefix: 'ch13', label: '§12', title: 'Intensional Semantics' },
+  { prefix: 'ch9',  label: '§9', title: 'Coordination & Plurals' },
+  { prefix: 'ch10', label: '§10', title: 'Event Semantics' },
+  { prefix: 'ch11', label: '§11', title: 'Tense & Aspect' },
+  { prefix: 'ch12', label: '§12', title: 'Intensional Semantics' },
 ];
 
 // canonical order, read from exercise-files.js so it never drifts

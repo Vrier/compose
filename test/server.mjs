@@ -121,7 +121,7 @@ async function main() {
       .filter((f) => f.endsWith('.compose.json')).map((f) => f.replace('.compose.json', ''));
     expect('every worksheet key has a code (' + wsKeys.length + ')',
       wsKeys.every((k) => entries.some((x) => x.kind === 'worksheet' && x.key === k)));
-    const { curatedTable, isHeld } = await import(pathToFileURL(path.join(ROOT, 'build', 'curated-map.mjs')).href);
+    const { curatedTable, isHeld, RENAMED } = await import(pathToFileURL(path.join(ROOT, 'build', 'curated-map.mjs')).href);
     const curated = curatedTable(wsKeys);
     expect('every curated chapter page has a code',
       curated.filter((e) => e.path.includes('/')).every((e) => entries.some((x) => x.kind === 'chapter' && x.key === e.path)));
@@ -159,7 +159,17 @@ async function main() {
       const text = fs.readFileSync(path.join(pub, page, 'index.html'), 'utf8');
       expect('/' + page + '/ names von Fintel & Heim only if published (S175)', /von Fintel/.test(text) === !isHeld('vfh') && !/<!--(if|unless|end):/.test(text));
     }
-    expect('manifest lists §13 worksheets (S44)', rootHtml.includes('"ch13.1-worlds"'));
+    expect('manifest lists the intensional worksheets (S44)', rootHtml.includes('"ch12.1-worlds"'));
+    // S177: chapters 9 to 12 were renumbered. These codes were given out before,
+    // so what each opens is stated here and not read from the table
+    const opens = { YJB8SZ: 'ch9.1-coord', PH72N8: 'ch9.6-fragment', HNAWBH: 'ch10.1-dav', M8IYND: 'ch10.4-continuation', '4TC5QP': 'ch11.1-times', IESWEU: 'ch12.6-dere',
+      JV5NKN: 'cc/ch9', F7Q8Y7: 'cc/ch10', '7N7UWF': 'cc/ch11', VYDXIG: 'cc/ch12' };
+    for (const [code, key] of Object.entries(opens)) expect('the code ' + code + ' still opens ' + key + ' (S177)', entries.some((x) => x.code === code && x.key === key));
+    const renamedKeys = Object.keys(RENAMED).filter((k) => !k.includes('/'));
+    expect('every renamed worksheet exists, says what it was, and leaves its old key unused (S177)',
+      renamedKeys.length === 20 && renamedKeys.every((k) => wsKeys.includes(k) && !wsKeys.includes(RENAMED[k]) && entries.find((x) => x.key === k).was === RENAMED[k]));
+    expect('and its file is served under the old name too (S177)',
+      renamedKeys.every((k) => fs.readFileSync(path.join(SERVER, 'pb_public', 'files', 'worksheets', RENAMED[k] + '.compose.json'), 'utf8') === fs.readFileSync(path.join(ROOT, 'compose', 'exercises', k + '.compose.json'), 'utf8')));
     expect('/files/worksheets copies are byte-identical to compose/exercises (S44)',
       wsKeys.filter((k) => !isHeld(k)).every((k) =>
         fs.readFileSync(path.join(SERVER, 'pb_public', 'files', 'worksheets', k + '.compose.json'), 'utf8')

@@ -339,7 +339,7 @@ ok(F.splitTarget('every > some (inverse): ∀x.P(x)', 'cc').formula === '∀x.P(
   ok(aps.idiom === 'aps' && aps.fa === false && aps.pm === false && aps.pa === false && aps.merge === true && aps.idx === true && aps.predcon === false && aps.evex === false, 'the aps config switches the default rules off');
   // candidateRulesFor delegates to candidateRules for every node of an existing worksheet
   let same2 = true, nodes = 0;
-  for (const key of ['hk2-fa', 'ch7.3-relcl', 'ch11.3-neodav']) {
+  for (const key of ['hk2-fa', 'ch7.3-relcl', 'ch10.2-neodav']) {
     const set = F.parseFile(fs.readFileSync(path.join(SRC, 'exercises', key + '.compose.json'), 'utf8'), key);
     ok(!set.idiom && set.notation !== 'aps', key + ' stays in the default idiom');
     for (const g of set.groups) for (const p of g.problems) {
