@@ -149,7 +149,7 @@
     {
       "id": "g1",
       "title": "A. Necessity (S9, T1c)",
-      "instructions": "necessarily is λp□ˇp in IL, or in TY2 dress λp.∀w′[p(w′)]. IFA hands it the intension of the embedded sentence.",
+      "instructions": "\"Necessarily\" is λp.□ˇp in IL, or in TY2 dress λp.∀w′[p(w′)]. IFA hands it the intension of the embedded sentence.",
       "derivations": [
         {
           "id": "d1",
@@ -171,7 +171,7 @@
     {
       "id": "g2",
       "title": "B. An intensional transitive: seek (S5, T5; MP4 exceptions)",
-      "instructions": "seek takes the intension of its object, which is the paper's central claim. In situ composition gives de dicto; Quantifier Raising the object gives de re. Derive both.",
+      "instructions": "\"Seek\" takes the intension of its object, which is the paper's central claim. In situ composition gives de dicto; Quantifier Raising the object gives de re. Derive both.",
       "derivations": [
         {
           "id": "d1",
@@ -194,7 +194,7 @@
     {
       "id": "g3",
       "title": "C. try to find (S8; MP9)",
-      "instructions": "Montague's MP9 defines seek as try-to-find: □[seek′(x,𝒬) ↔ try-to′(x,^[find′(𝒬)])]. Here the ambiguity is transparently scopal.",
+      "instructions": "Montague's MP9 defines \"seek\" as \"try to find\": □[seek′(x,𝒬) ↔ try-to′(x,^[find′(𝒬)])]. Here the ambiguity is transparently scopal.",
       "derivations": [
         {
           "id": "d1",
@@ -213,7 +213,7 @@
     {
       "id": "g4",
       "title": "D. believe that (S7; MPs 5–7)",
-      "instructions": "believe-that takes a proposition. PTQ leaves believe′ unanalysed, with no quantification over doxastic alternatives, where the ch13 worksheets decompose it.",
+      "instructions": "\"Believe that\" takes a proposition. PTQ leaves believe′ unanalysed, with no quantification over doxastic alternatives, where the chapter 12 worksheets on Coppock & Champollion decompose it.",
       "derivations": [
         {
           "id": "d1",
@@ -232,7 +232,7 @@
     {
       "id": "g5",
       "title": "E. The Partee puzzle: temperature and ninety (T2, T1b; MP2/MP3 exceptions)",
-      "instructions": "Here CNs denote sets of individual concepts (⟨s,e⟩), rise is concept-level, and be compares extensions at the evaluation world. The three sentences show why the temperature argument is invalid.",
+      "instructions": "Here CNs denote sets of individual concepts (⟨s,e⟩), \"rise\" is concept-level, and \"be\" compares extensions at the evaluation world. The three sentences show why the temperature argument is invalid.",
       "derivations": [
         {
           "id": "d1",

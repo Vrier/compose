@@ -6,7 +6,7 @@
   "domain": {
     "multiLetterNames": true,
     "constants": {
-      "e": "f s g n a b l m o w bi st pi tm el sr mr",
+      "e": "f s g n a b l m o ga bi st pi tm el sr mr",
       "<v,e>": "agent theme"
     },
     "variables": {
@@ -70,7 +70,7 @@
       "words": [
         "Galadriel"
       ],
-      "denotation": "w"
+      "denotation": "ga"
     },
     {
       "words": [
@@ -518,7 +518,7 @@
         {
           "id": "g5p0",
           "sentence": "Sam didn't sleep.",
-          "tree": "[.S [.DP [.θ AGENT ] [.DP Sam ] ] [.VP [.Aux did ] [.VP [.Neg not ] [.VP sleeps ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Sam ] ] [.VP [.Aux did ] [.VP [.Neg not ] [.VP sleep ] ] ] ]",
           "reading": {
             "section": "10.3"
           },
@@ -529,7 +529,7 @@
         {
           "id": "g5p1",
           "sentence": "Frodo didn't love Sam.",
-          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.Aux did ] [.VP [.Neg not ] [.VP [.VP loves ] [.DP [.θ THEME ] [.DP Sam ] ] ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.Aux did ] [.VP [.Neg not ] [.VP [.VP love ] [.DP [.θ THEME ] [.DP Sam ] ] ] ] ] ]",
           "reading": {
             "section": "10.3"
           },
@@ -540,7 +540,7 @@
         {
           "id": "g5p2",
           "sentence": "Gandalf didn't sing loudly.",
-          "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.Aux did ] [.VP [.Neg not ] [.VP [.VP sings ] [.AdvP loudly ] ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.Aux did ] [.VP [.Neg not ] [.VP [.VP sing ] [.AdvP loudly ] ] ] ] ]",
           "reading": {
             "section": "10.3"
           },
@@ -583,5 +583,8 @@
   "reading": {
     "format": "latex",
     "markdown": "# Chapter 10 · Verbs as event quantifiers\n\nOn the event-quantifier approach (Champollion 2014) each verb brings its own\nquantifier over events. Negation, conjunction and quantified noun phrases then\ncompose where they stand.\n\n## 10.3 Negation in event semantics\n\n**Verbs** (50): *bark* ↝ `λV . ∃e[bark(e) ∧ V(e)]`, type `⟨⟨v,t⟩,t⟩`. The variable V\n\"stands for the future of the derivation\": the arguments and adjuncts still to\ncome.\n\n**IND⁺** (51): a head that translates as `θ` of type `⟨v,e⟩` also translates as\n`λx . λQ . λV . Q(λe . θ(e) = x ∧ V(e))`. It takes the noun phrase and then the\nverbal projection, both by FA, and gives back the type `⟨⟨v,t⟩,t⟩`.\n\n**Quantifier Closure**: a translation `α′` of type `⟨⟨v,t⟩,t⟩` also has the form\n`α′(λe . true)`, type t. The remaining V is filled by the set of all events, and\nthe conjunct it leaves is true of every event.\n\n**not** (54): `λQ . λV . ¬Q(V)`. The event quantifier is inside Q, so negation has\nscope over it from its place in the verb phrase. *did* is treated as vacuous.\n\n**PRED⁺**: the shift for a phrase of type `⟨e,t⟩`, such as *two hobbits*. A head `θ`\nbecomes `λP . λQ . λV . Q(λe . P(θ(e)) ∧ V(e))`.\n\nGroups A and B: IND⁺ on the head, FA throughout, Quantifier Closure at the root.\n\nGroup C: the adverb is `λQ . λV . Q(λe . slow(e) ∧ V(e))`, of the type a noun\nphrase with its head has. The book has no entry for adverbs on this approach, and\nthis one is the set's.\n\nGroup F: *not* takes the verb phrase before the subject joins.\n\nGroup G: apply PRED⁺ to the head. *two-hobbits* is one word in the tree, a predicate\nof type `⟨e,t⟩`; chapter 9 has its parts.\n\n## 10.4 Conjunction in event semantics\n\nThe schema of §9.1 at type `⟨⟨v,t⟩,t⟩` gives *and* ↝ `λQ′ . λQ . λV . [Q(V) ∧ Q′(V)]`\n(60). Each verb phrase keeps its own event quantifier, so *John smoked and drank*\nhas two events (62), one for each adverb of *smoked slowly and drank quickly*.\n\nGroup E: the second item is Exercise 3. Attach each adverb to its verb before the\ncoordinator applies.\n\n## 10.5.2 Verbs as event quantifiers\n\nA quantified noun phrase is already above the event quantifier, so Quantifier\nRaising is unnecessary. The book describes a shift \"in the spirit of RAISE-O\"\nthat lets the shifted head take a generalised quantifier in place of an\nindividual, and refers to Champollion (2014) for its form.\n\nGroup D: apply IND⁺ to the head and then RaiseO (θ-head), the engine's name for\nthat shift. The quantifier takes scope where it stands.\n"
+  },
+  "meta": {
+    "source": "after Coppock & Champollion, Invitation to Formal Semantics (draft of 2 September 2026)"
   }
 }

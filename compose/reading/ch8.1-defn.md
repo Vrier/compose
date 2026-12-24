@@ -44,7 +44,7 @@ free variable, `his₁` and `my₁` ↝ `x₁`, its value supplied by the contex
 book's analysis of *his* also has a presupposition of gender (§8.3.2), left out
 here.
 
-Group C: *will* and *shall* are identity functions in this set and *until* adds
+Group C: *will* and *shall* are identity functions in this worksheet and *until* adds
 a conjunct `until(q)`. Tense and aspect are chapter 11, intensionality
 chapter 12.
 

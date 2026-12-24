@@ -152,14 +152,14 @@
       "code": "MQ6GK7",
       "kind": "worksheet",
       "key": "ch7.1-adj",
-      "title": "Adjectives & Predicate Modification (§7.2)",
+      "title": "Adjectives and Predicate Modification (§7.1–7.2)",
       "url": "/?code=MQ6GK7"
     },
     {
       "code": "H4YJ6X",
       "kind": "worksheet",
       "key": "ch7.2-adjts",
-      "title": "Adjective Type-Shifting: MOD (§7.2)",
+      "title": "Adjective Type-Shifting: MOD (§7.1–7.2)",
       "url": "/?code=H4YJ6X"
     },
     {
@@ -187,7 +187,7 @@
       "code": "WWRUTM",
       "kind": "worksheet",
       "key": "ch7.6-pron",
-      "title": "Pronouns & Binding (§7.3.3, §7.4.4)",
+      "title": "Pronouns and Binding (§7.3.3, §7.4.4)",
       "url": "/?code=WWRUTM"
     },
     {
@@ -201,7 +201,7 @@
       "code": "GMU96R",
       "kind": "worksheet",
       "key": "ch8.3-gender",
-      "title": "Gender as a Presupposition (§8.2.2, §8.3.2)",
+      "title": "Gender as a Presupposition (§8.2.2, §8.3.2–8.3.3)",
       "url": "/?code=GMU96R"
     },
     {
@@ -224,7 +224,7 @@
       "kind": "worksheet",
       "key": "ch9.2-lift",
       "was": "ch10-lift",
-      "title": "DP Coordination & Montague Lift (§9.1)",
+      "title": "DP Coordination and Montague Lift (§9.1)",
       "url": "/?code=M7G23G"
     },
     {
@@ -232,7 +232,7 @@
       "kind": "worksheet",
       "key": "ch9.3-mereology",
       "was": "ch10-mereology",
-      "title": "Mereology: Sums and Parthood (§9.2)",
+      "title": "Mereology: Sums and Parthood (§9.2, §9.3.2)",
       "url": "/?code=JYHINY"
     },
     {
@@ -240,7 +240,7 @@
       "kind": "worksheet",
       "key": "ch9.4-plural",
       "was": "ch10-plural",
-      "title": "Plurals & the Star Operator (§9.3)",
+      "title": "Plurals and the Star Operator (§9.3)",
       "url": "/?code=4YPCFY"
     },
     {
@@ -256,7 +256,7 @@
       "kind": "worksheet",
       "key": "ch9.6-fragment",
       "was": "ch10.5-fragment",
-      "title": "The Full Fragment (§9.5)",
+      "title": "The Full Fragment (§9.4–9.5)",
       "url": "/?code=PH72N8"
     },
     {
@@ -264,7 +264,7 @@
       "kind": "worksheet",
       "key": "ch10.1-dav",
       "was": "ch11.1-dav",
-      "title": "Davidsonian Event Semantics (§10.1)",
+      "title": "Davidsonian Event Semantics (§10.1, §10.5)",
       "url": "/?code=HNAWBH"
     },
     {
@@ -272,7 +272,7 @@
       "kind": "worksheet",
       "key": "ch10.2-neodav",
       "was": "ch11.3-neodav",
-      "title": "Neo-Davidsonian Event Semantics (§10.1.1–10.2)",
+      "title": "Neo-Davidsonian Event Semantics (§10.2, §10.5.1)",
       "url": "/?code=E4BW35"
     },
     {
@@ -280,7 +280,7 @@
       "kind": "worksheet",
       "key": "ch10.3-conjneg",
       "was": "ch11.5-conjneg",
-      "title": "Conjunction & Negation in Event Semantics (§10.3–10.4)",
+      "title": "Conjunction and Negation in Event Semantics (§10.3–10.4)",
       "url": "/?code=XNX2G4"
     },
     {
@@ -312,7 +312,7 @@
       "kind": "worksheet",
       "key": "ch11.3-future",
       "was": "ch12.3-future",
-      "title": "The Future: WOLL, will & would (§11.2.5)",
+      "title": "The Future: WOLL, will and would (§11.2.5)",
       "url": "/?code=KF6257"
     },
     {
@@ -328,7 +328,7 @@
       "kind": "worksheet",
       "key": "ch12.2-modals",
       "was": "ch13.2-modals",
-      "title": "Modals: Necessity & Possibility (§12.4.4)",
+      "title": "Modals: Necessity and Possibility (§12.4.4, §12.5.1)",
       "url": "/?code=M5M2YF"
     },
     {
@@ -344,7 +344,7 @@
       "kind": "worksheet",
       "key": "ch12.4-haveto",
       "was": "ch13.7-haveto",
-      "title": "Contextual Modal Base & Presupposition: have to (§12.5.1)",
+      "title": "Contextual Modal Base and Presupposition: have to (§12.5.1)",
       "url": "/?code=MVBT2Q"
     },
     {
@@ -368,7 +368,7 @@
       "kind": "worksheet",
       "key": "ch12.7-worlds-times",
       "was": "ch13.6-worlds-times",
-      "title": "Worlds & Times Combined (§11–12)",
+      "title": "Worlds and Times Combined (§11.2.5, §12.4–12.5)",
       "url": "/?code=KWBI86"
     },
     {
@@ -410,21 +410,21 @@
       "code": "VWX3ZX",
       "kind": "worksheet",
       "key": "hk2-fa",
-      "title": "Function Application & Semantic Types (§2.1–2.4)",
+      "title": "Functional Application and Semantic Types (§2.1–2.4)",
       "url": "/?code=VWX3ZX"
     },
     {
       "code": "26JYAT",
       "kind": "worksheet",
       "key": "hk4-definites",
-      "title": "Predicates, Modifiers & the Definite Article (§4.3–4.5)",
+      "title": "Predicates, Modifiers and the Definite Article (§4.3–4.5)",
       "url": "/?code=26JYAT"
     },
     {
       "code": "X4K47C",
       "kind": "worksheet",
       "key": "hk5-relatives",
-      "title": "Relative Clauses & Predicate Abstraction (§5.1–5.3)",
+      "title": "Relative Clauses and Predicate Abstraction (§5.1–5.3)",
       "url": "/?code=X4K47C"
     },
     {
@@ -438,14 +438,14 @@
       "code": "X3BK7F",
       "kind": "worksheet",
       "key": "hk7-quantification",
-      "title": "Quantification & Grammar (§7.1–7.3, §7.5)",
+      "title": "Quantification and Grammar (§7.1–7.3, §7.5)",
       "url": "/?code=X3BK7F"
     },
     {
       "code": "4PCZHW",
       "kind": "worksheet",
       "key": "hk9-pronouns",
-      "title": "Bound & Referential Pronouns (§9.1–9.2)",
+      "title": "Bound and Referential Pronouns (§9.1–9.2)",
       "url": "/?code=4PCZHW"
     },
     {

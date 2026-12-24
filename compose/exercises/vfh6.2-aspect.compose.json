@@ -141,7 +141,7 @@
         },
         {
           "id": "ex66",
-          "sentence": "Greta didn’t lock the gate. (Ex. 6.6)",
+          "sentence": "Greta didn't lock the gate. (Ex. 6.6)",
           "tree": "[.TP PAST7 [.NegP NEG [.AspP PFV [.VP Greta [.V lock the-gate ] ] ] ] ]",
           "targets": [
             "∂(t7 < time(w0)) & ~Ee[lock(e,greta,gate) & [run(e) ⊆ time(at(w0,t7)) & occur(e,at(w0,t7))]]"
@@ -149,7 +149,7 @@
         },
         {
           "id": "ex66b",
-          "sentence": "Greta didn’t lock the gate. (Ex. 6.6, negation over the tense)",
+          "sentence": "Greta didn't lock the gate. (Ex. 6.6, negation over the tense)",
           "tree": "[.NegP NEG [.TP PAST7 [.AspP PFV [.VP Greta [.V lock the-gate ] ] ] ] ]",
           "targets": [
             "∂(t7 < time(w0)) & ~Ee[lock(e,greta,gate) & [run(e) ⊆ time(at(w0,t7)) & occur(e,at(w0,t7))]]"

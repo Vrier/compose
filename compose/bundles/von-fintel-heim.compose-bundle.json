@@ -173,7 +173,7 @@
           {
             "id": "extensions",
             "title": "A. Extensions at a world (§1.2.1)",
-            "instructions": "Every predicate is evaluated at the world w. Determiners, names and “and” have entries in which w does not occur. Compose by Function Application and Predicate Modification.",
+            "instructions": "Every predicate is evaluated at the world w. Determiners, names and \"and\" have entries in which w does not occur. Compose by Function Application and Predicate Modification.",
             "derivations": [
               {
                 "id": "ex13",
@@ -204,7 +204,7 @@
           {
             "id": "operator",
             "title": "B. Intensional Function Application (§1.2.2, §1.3.2–1.3.3)",
-            "instructions": "The operator takes a proposition, of type ⟨s,t⟩, and its sister is of type t. Intensional Function Application gives it the sister’s intension. The three entries are the three stages of the analysis: one world described by the novel, the world it describes as it is written in w, and all the worlds compatible with it in w.",
+            "instructions": "The operator takes a proposition, of type ⟨s,t⟩, and its sister is of type t. Intensional Function Application gives it the sister's intension. The three entries are the three stages of the analysis: one world described by the novel, the world it describes as it is written in w, and all the worlds compatible with it in w.",
             "derivations": [
               {
                 "id": "ex15",
@@ -234,8 +234,8 @@
           },
           {
             "id": "and",
-            "title": "C. Two entries for “and” (§1.3.1)",
-            "instructions": "The first tree has the extensional “and”, of type ⟨t,⟨t,t⟩⟩, and the second one that takes the intensions of both conjuncts. Compare the results.",
+            "title": "C. Two entries for \"and\" (§1.3.1)",
+            "instructions": "The first tree has the extensional \"and\", of type ⟨t,⟨t,t⟩⟩, and the second one that takes the intensions of both conjuncts. Compare the results.",
             "derivations": [
               {
                 "id": "ext",
@@ -390,7 +390,7 @@
         "exercises": [
           {
             "id": "believe",
-            "title": "A. Hintikka’s entry (§2.1.1)",
+            "title": "A. Hintikka's entry (§2.1.1)",
             "instructions": "The verb takes the intension of its complement. dox(w,x,w′) holds of the worlds w′ compatible with what x believes in w.",
             "derivations": [
               {
@@ -480,7 +480,7 @@
         "compose": 1,
         "id": "vfh2.2-conditionals",
         "title": "Conditionals (§2.2)",
-        "subtitle": "A first entry for “if”, with the relevant worlds fixed by the entry and then by a silent variable",
+        "subtitle": "A first entry for \"if\", with the relevant worlds fixed by the entry and then by a silent variable",
         "notation": "hk",
         "domain": {
           "multiLetterNames": true,
@@ -585,7 +585,7 @@
           {
             "id": "flavour",
             "title": "B. A flavour variable",
-            "instructions": "The variable f₃, of type ⟨s,⟨s,t⟩⟩, is a free pronoun whose value the context gives. It is the first argument of “if”.",
+            "instructions": "The variable f₃, of type ⟨s,⟨s,t⟩⟩, is a free pronoun whose value the context gives. It is the first argument of \"if\".",
             "derivations": [
               {
                 "id": "f",
@@ -817,8 +817,8 @@
           },
           {
             "id": "duals",
-            "title": "B. “must” and “may” with negation (§2.3.2)",
-            "instructions": "The entries quantify over all worlds. “must” with a clause is equivalent to “not may not” with it: derive both and compare them by the duality of ∀ and ∃.",
+            "title": "B. \"must\" and \"may\" with negation (§2.3.2)",
+            "instructions": "The entries quantify over all worlds. \"must\" with a clause is equivalent to \"not may not\" with it: derive both and compare them by the duality of ∀ and ∃.",
             "derivations": [
               {
                 "id": "must",
@@ -998,7 +998,7 @@
           {
             "id": "premises",
             "title": "A. A set of propositions",
-            "instructions": "The variable m₁ assigns to each world a set of propositions, such as what is known there. “must-K” quantifies over the worlds in which all of them are true.",
+            "instructions": "The variable m₁ assigns to each world a set of propositions, such as what is known there. \"must-K\" quantifies over the worlds in which all of them are true.",
             "derivations": [
               {
                 "id": "kratzer",
@@ -1013,7 +1013,7 @@
           {
             "id": "corresponding",
             "title": "B. The corresponding accessibility relation (57)",
-            "instructions": "ACC turns a conversational background into the relation it corresponds to, for the “must” that takes a relation. Compare the result with the one above.",
+            "instructions": "ACC turns a conversational background into the relation it corresponds to, for the \"must\" that takes a relation. Compare the result with the one above.",
             "derivations": [
               {
                 "id": "acc",
@@ -1041,7 +1041,7 @@
         "compose": 1,
         "id": "vfh3.1-if-and-modals",
         "title": "Conditionals with Modals: The Problem (§3.1.1–3.1.2)",
-        "subtitle": "“if” as an operator of its own beside a modal",
+        "subtitle": "\"if\" as an operator of its own beside a modal",
         "notation": "hk",
         "domain": {
           "multiLetterNames": true,
@@ -1142,7 +1142,7 @@
           {
             "id": "antecedent",
             "title": "A. A modal in the antecedent (§3.1.1)",
-            "instructions": "The conditional leads to worlds in which the modal claim holds. The modal’s own worlds are those f₂ gives for each of them.",
+            "instructions": "The conditional leads to worlds in which the modal claim holds. The modal's own worlds are those f₂ gives for each of them.",
             "derivations": [
               {
                 "id": "pay",
@@ -1157,7 +1157,7 @@
           {
             "id": "consequent",
             "title": "B. A modal in the consequent (§3.1.2)",
-            "instructions": "Take f₁ and f₂ to give the worlds compatible with the travellers’ evidence. In each result the antecedent restricts w′, and the modal quantifies over the worlds f₂ gives for w′, whether or not the antecedent is true in them.",
+            "instructions": "Take f₁ and f₂ to give the worlds compatible with the travellers' evidence. In each result the antecedent restricts w′, and the modal quantifies over the worlds f₂ gives for w′, whether or not the antecedent is true in them.",
             "derivations": [
               {
                 "id": "bare",
@@ -1209,7 +1209,7 @@
         "compose": 1,
         "id": "vfh3.2-restrictors",
         "title": "If-Clauses as Restrictors (§3.1.3)",
-        "subtitle": "The entry for “if” is for you to write",
+        "subtitle": "The entry for \"if\" is for you to write",
         "notation": "hk",
         "domain": {
           "multiLetterNames": true,
@@ -1306,7 +1306,7 @@
           {
             "id": "restrict",
             "title": "A. The if-clause beside the flavour variable (Ex. 3.1)",
-            "instructions": "“if” takes the antecedent, a proposition of type ⟨s,t⟩, and then the relation f₃, of type ⟨s,⟨s,t⟩⟩. It gives back a relation: a world w′ stands in it to w when f₃ relates w to w′ and the antecedent is true in w′. Write the entry, then compose.",
+            "instructions": "\"if\" takes the antecedent, a proposition of type ⟨s,t⟩, and then the relation f₃, of type ⟨s,⟨s,t⟩⟩. It gives back a relation: a world w′ stands in it to w when f₃ relates w to w′ and the antecedent is true in w′. Write the entry, then compose.",
             "derivations": [
               {
                 "id": "must",
@@ -1329,7 +1329,7 @@
           {
             "id": "covert",
             "title": "B. A silent necessity operator",
-            "instructions": "A conditional with no modal has the silent operator NEC, with the meaning of “must”.",
+            "instructions": "A conditional with no modal has the silent operator NEC, with the meaning of \"must\".",
             "derivations": [
               {
                 "id": "bare",
@@ -1538,7 +1538,7 @@
           {
             "id": "preorder",
             "title": "A. An ordering of worlds (§3.2.3)",
-            "instructions": "g₄ gives for each world a preorder on worlds, and best(≤)(A) is the set of the best worlds in A by it. The entry for “may-pre” is for you to write (Ex. 3.3): it has the arguments of “must-pre”, in the same order, and the force of “may”.",
+            "instructions": "g₄ gives for each world a preorder on worlds, and best(≤)(A) is the set of the best worlds in A by it. The entry for \"may-pre\" is for you to write (Ex. 3.3): it has the arguments of \"must-pre\", in the same order, and the force of \"may\".",
             "derivations": [
               {
                 "id": "must",
@@ -1575,7 +1575,7 @@
           },
           {
             "id": "if-op",
-            "title": "C. “if” with an ordering (§3.2.6)",
+            "title": "C. \"if\" with an ordering (§3.2.6)",
             "instructions": "The antecedent is added to the modal base first, and the ordering picks out the best of the worlds that are left.",
             "derivations": [
               {
@@ -1764,7 +1764,7 @@
           {
             "id": "three",
             "title": "B. An intermediate landing site (Ex. 4.2)",
-            "instructions": "With a modal over the verb there are three clauses to raise to. The exercise asks for the reading on which the book is specific for Nora’s wishes and left open by the evidence.",
+            "instructions": "With a modal over the verb there are three clauses to raise to. The exercise asks for the reading on which the book is specific for Nora's wishes and left open by the evidence.",
             "derivations": [
               {
                 "id": "must",
@@ -1781,7 +1781,7 @@
           {
             "id": "four",
             "title": "C. Four structures (Ex. 4.3)",
-            "instructions": "PRO₂ is a free pronoun, x₂, which the context maps to Idris. “the” with its noun is of type e. In the second and fourth trees the phrase has already moved.",
+            "instructions": "PRO₂ is a free pronoun, x₂, which the context maps to Idris. \"the\" with its noun is of type e. In the second and fourth trees the phrase has already moved.",
             "derivations": [
               {
                 "id": "s7",
@@ -2041,11 +2041,11 @@
           {
             "id": "modal",
             "title": "C. Raising the modal (Ex. 4.4)",
-            "instructions": "In the first tree “must f₁” has raised over the subject and left a trace of its own type, ⟨⟨s,t⟩,t⟩. In the second it has left no trace. Compare the results with the two readings of group A.",
+            "instructions": "In the first tree \"must f₁\" has raised over the subject and left a trace of its own type, ⟨⟨s,t⟩,t⟩. In the second it has left no trace. Compare the results with the two readings of group A.",
             "derivations": [
               {
                 "id": "trace",
-                "sentence": "Somebody must have slept here. (trace of the modal’s type)",
+                "sentence": "Somebody must have slept here. (trace of the modal's type)",
                 "tree": "[.S [.M must f1 ] [.LP 3 [.S somebody [.LP 2 [.S t_3<<s,t>,t> [.S t_2 have-slept-here ] ] ] ] ] ]",
                 "targets": [
                   "Ex[person(w0,x) & Aw'[f1(w0)(w') -> sleep_here(w',x)]]"
@@ -2095,7 +2095,7 @@
           {
             "id": "efa",
             "title": "E. A trace of type ⟨s,⟨⟨e,t⟩,t⟩⟩ (Ex. 4.7)",
-            "instructions": "The trace is of the type of the subject’s intension. Its sister is of type ⟨e,t⟩, and neither Function Application nor IFA applies. Extensionalizing Function Application applies the trace to w first. Above, IFA gives the abstract the subject’s intension.",
+            "instructions": "The trace is of the type of the subject's intension. Its sister is of type ⟨e,t⟩, and neither Function Application nor IFA applies. Extensionalizing Function Application applies the trace to w first. Above, IFA gives the abstract the subject's intension.",
             "derivations": [
               {
                 "id": "ex47",
@@ -2318,7 +2318,7 @@
           {
             "id": "definite",
             "title": "D. Definites (Ex. 5.2)",
-            "instructions": "“the” with its noun is of type e. Derive the wide-scope and the transparent narrow-scope structures and compare the two results.",
+            "instructions": "\"the\" with its noun is of type e. Derive the wide-scope and the transparent narrow-scope structures and compare the two results.",
             "derivations": [
               {
                 "id": "opaque",
@@ -2600,7 +2600,7 @@
           {
             "id": "reconstruction",
             "title": "D. Semantic reconstruction again (§5.5)",
-            "instructions": "The subject’s trace is of type ⟨s,⟨⟨e,t⟩,t⟩⟩ and takes a world pronoun by Function Application, so no further rule is needed. For the subject to be of that type an operator would have to move to the edge of the phrase, as it has here.",
+            "instructions": "The subject's trace is of type ⟨s,⟨⟨e,t⟩,t⟩⟩ and takes a world pronoun by Function Application, so no further rule is needed. For the subject to be of that type an operator would have to move to the edge of the phrase, as it has here.",
             "derivations": [
               {
                 "id": "s5",
@@ -2844,7 +2844,7 @@
           {
             "id": "scope",
             "title": "D. A quantifier and a tense (Ex. 6.2)",
-            "instructions": "In the first tree “every professor” is under the tense and in the second over it. Compare the index at which “professor” is evaluated.",
+            "instructions": "In the first tree \"every professor\" is under the tense and in the second over it. Compare the index at which \"professor\" is evaluated.",
             "derivations": [
               {
                 "id": "s18",
@@ -2871,7 +2871,7 @@
             "derivations": [
               {
                 "id": "s26a",
-                "sentence": "I didn’t lock the gate. (26a)",
+                "sentence": "I didn't lock the gate. (26a)",
                 "tree": "[.TP PAST [.NegP NEG [.VP I lock-the-gate ] ] ]",
                 "targets": [
                   "Et[t < time(w0) & ~lock(at(w0,t),speaker)]"
@@ -2879,7 +2879,7 @@
               },
               {
                 "id": "s26b",
-                "sentence": "I didn’t lock the gate. (26b)",
+                "sentence": "I didn't lock the gate. (26b)",
                 "tree": "[.NegP NEG [.TP PAST [.VP I lock-the-gate ] ] ]",
                 "targets": [
                   "~Et[t < time(w0) & lock(at(w0,t),speaker)]"
@@ -2887,7 +2887,7 @@
               },
               {
                 "id": "r26a",
-                "sentence": "I didn’t lock the gate. (26a), restricted",
+                "sentence": "I didn't lock the gate. (26a), restricted",
                 "tree": "[.TP [.T PAST-2 C ] [.NegP NEG [.VP I lock-the-gate ] ] ]",
                 "targets": [
                   "Et[t < time(w0) & c(at(w0,t))] : Et[t < time(w0) & [c(at(w0,t)) & ~lock(at(w0,t),speaker)]]"
@@ -2895,7 +2895,7 @@
               },
               {
                 "id": "r26b",
-                "sentence": "I didn’t lock the gate. (26b), restricted",
+                "sentence": "I didn't lock the gate. (26b), restricted",
                 "tree": "[.NegP NEG [.TP [.T PAST-2 C ] [.VP I lock-the-gate ] ] ]",
                 "targets": [
                   "Et[t < time(w0) & c(at(w0,t))] : ~Et[t < time(w0) & [c(at(w0,t)) & lock(at(w0,t),speaker)]]"
@@ -3058,7 +3058,7 @@
               },
               {
                 "id": "ex66",
-                "sentence": "Greta didn’t lock the gate. (Ex. 6.6)",
+                "sentence": "Greta didn't lock the gate. (Ex. 6.6)",
                 "tree": "[.TP PAST7 [.NegP NEG [.AspP PFV [.VP Greta [.V lock the-gate ] ] ] ] ]",
                 "targets": [
                   "∂(t7 < time(w0)) & ~Ee[lock(e,greta,gate) & [run(e) ⊆ time(at(w0,t7)) & occur(e,at(w0,t7))]]"
@@ -3066,7 +3066,7 @@
               },
               {
                 "id": "ex66b",
-                "sentence": "Greta didn’t lock the gate. (Ex. 6.6, negation over the tense)",
+                "sentence": "Greta didn't lock the gate. (Ex. 6.6, negation over the tense)",
                 "tree": "[.NegP NEG [.TP PAST7 [.AspP PFV [.VP Greta [.V lock the-gate ] ] ] ] ]",
                 "targets": [
                   "∂(t7 < time(w0)) & ~Ee[lock(e,greta,gate) & [run(e) ⊆ time(at(w0,t7)) & occur(e,at(w0,t7))]]"
@@ -3267,7 +3267,7 @@
           {
             "id": "basic",
             "title": "A. Three kinds of question (§8.2.1)",
-            "instructions": "“?” with the trace of a silent operator says of a proposition that it is the one its sister expresses. The trace is of type ⟨s,t⟩, and abstraction over it at the top gives a set of propositions, of type ⟨⟨s,t⟩,t⟩.",
+            "instructions": "\"?\" with the trace of a silent operator says of a proposition that it is the one its sister expresses. The trace is of type ⟨s,t⟩, and abstraction over it at the top gives a set of propositions, of type ⟨⟨s,t⟩,t⟩.",
             "derivations": [
               {
                 "id": "s9",
@@ -3306,7 +3306,7 @@
           {
             "id": "height",
             "title": "B. High and low quantifiers (§8.2.3)",
-            "instructions": "“who” and “somebody” have the same entry. Each tree composes. The Wh-Licensing Principle (21) keeps “who” above “?” and “somebody” below it, so the second and third structures are ruled out by the syntax.",
+            "instructions": "\"who\" and \"somebody\" have the same entry. Each tree composes. The Wh-Licensing Principle (21) keeps \"who\" above \"?\" and \"somebody\" below it, so the second and third structures are ruled out by the syntax.",
             "derivations": [
               {
                 "id": "s20b",
@@ -3336,8 +3336,8 @@
           },
           {
             "id": "exercises",
-            "title": "C. Two wh-phrases, and “or” (Ex. 8.1, 8.2)",
-            "instructions": "Both wh-phrases are above “?”. The question with “or” has two structures: “or” joins two interrogatives on the alternative reading and two clauses under one “?” on the polar reading, with the repeated words unpronounced.",
+            "title": "C. Two wh-phrases, and \"or\" (Ex. 8.1, 8.2)",
+            "instructions": "Both wh-phrases are above \"?\". The question with \"or\" has two structures: \"or\" joins two interrogatives on the alternative reading and two clauses under one \"?\" on the polar reading, with the repeated words unpronounced.",
             "derivations": [
               {
                 "id": "ex81",
@@ -3472,7 +3472,7 @@
         "exercises": [
           {
             "id": "that",
-            "title": "A. “know” with a that-clause (27)",
+            "title": "A. \"know\" with a that-clause (27)",
             "instructions": "The entry presupposes that the complement is true at w. The presupposition stands to the left of the colon.",
             "derivations": [
               {
@@ -3488,7 +3488,7 @@
           {
             "id": "karttunen",
             "title": "B. The answer operator after Karttunen (§8.3.2)",
-            "instructions": "ANS-K takes the set of propositions and gives one proposition, the conjunction of those in it that are true at w. It has moved from beside “?” and binds the trace of type ⟨s,t⟩.",
+            "instructions": "ANS-K takes the set of propositions and gives one proposition, the conjunction of those in it that are true at w. It has moved from beside \"?\" and binds the trace of type ⟨s,t⟩.",
             "derivations": [
               {
                 "id": "s28",
@@ -3511,7 +3511,7 @@
           {
             "id": "strong",
             "title": "C. Strongly exhaustive answers (§8.3.3, Ex. 8.3)",
-            "instructions": "ANS maps w to the worlds that agree with it on every proposition in the set. Compare the second result with the one “ANS-K” gave when Petra did not call.",
+            "instructions": "ANS maps w to the worlds that agree with it on every proposition in the set. Compare the second result with the one \"ANS-K\" gave when Petra did not call.",
             "derivations": [
               {
                 "id": "who",
@@ -3533,7 +3533,7 @@
           },
           {
             "id": "rogative",
-            "title": "D. “wonder” (§8.3.5, Ex. 8.4)",
+            "title": "D. \"wonder\" (§8.3.5, Ex. 8.4)",
             "instructions": "The verb takes an argument of type ⟨s,⟨s,t⟩⟩, the intension of a clause headed by ANS. Intensional Function Application gives it that.",
             "derivations": [
               {
@@ -3569,7 +3569,7 @@
         "compose": 1,
         "id": "vfh8.3-how-many",
         "title": "How-Many Questions (§8.4)",
-        "subtitle": "Plurals, a number argument for “many”, and reconstruction",
+        "subtitle": "Plurals, a number argument for \"many\", and reconstruction",
         "notation": "hk",
         "domain": {
           "multiLetterNames": true,
@@ -3665,8 +3665,8 @@
         "exercises": [
           {
             "id": "many",
-            "title": "A. “many” with a number (40)",
-            "instructions": "A plural noun is true of an individual when every atomic part of it is of the kind named. |x| is the number of atomic parts of x. “many” takes a number, of type n, before the noun and the predicate.",
+            "title": "A. \"many\" with a number (40)",
+            "instructions": "A plural noun is true of an individual when every atomic part of it is of the kind named. |x| is the number of atomic parts of x. \"many\" takes a number, of type n, before the noun and the predicate.",
             "derivations": [
               {
                 "id": "s40a",
@@ -3689,7 +3689,7 @@
           {
             "id": "question",
             "title": "B. Two structures for the question (§8.4.2)",
-            "instructions": "“how” leaves a trace of type n. In the first tree the rest of the phrase is above “?”, which the Wh-Licensing Principle rules out, and the result is the meaning of a which-question. In the second it is back below “?”.",
+            "instructions": "\"how\" leaves a trace of type n. In the first tree the rest of the phrase is above \"?\", which the Wh-Licensing Principle rules out, and the result is the meaning of a which-question. In the second it is back below \"?\".",
             "derivations": [
               {
                 "id": "s44d",

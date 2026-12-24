@@ -25,7 +25,7 @@ Exercise 7 asks for an entry for *and* that returns the sum of two individuals.
 The set uses `λy . λz . z⊕y`, type `⟨e,⟨e,e⟩⟩`.
 
 Engine note: the book writes the part relation `⊑` and COMPOSE prints `≤`. The
-collective verb `carry_coll` is this set's.
+collective verb `carry_coll` is this worksheet's.
 
 Group A: FA twice builds the sum, an individual, which fills an argument of the
 verb like any other.
@@ -42,7 +42,7 @@ PM (35).
 **∅D** (37): `λP . λQ . ∃x[P(x) ∧ Q(x)]`, "a silent existential determiner" for
 noun phrases with no overt one, as in *Two monkeys arrived*.
 
-Engine note: this set writes `|x|` for `card(x)`.
+Engine note: this worksheet writes `|x|` for `card(x)`.
 
 Group C: *are* is the identity function, so the numeral applies to the sum.
 

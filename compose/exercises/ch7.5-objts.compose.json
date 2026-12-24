@@ -5,7 +5,7 @@
   "domain": {
     "multiLetterNames": true,
     "constants": {
-      "e": "f s g n a b l m o w bi st pi tm el sr mr x1 x2"
+      "e": "f s g n a b l m o ga bi st pi tm el sr mr x1 x2"
     },
     "variables": {
       "e": "x y z",
@@ -66,7 +66,7 @@
       "words": [
         "Galadriel"
       ],
-      "denotation": "w"
+      "denotation": "ga"
     },
     {
       "words": [
@@ -208,6 +208,7 @@
     },
     {
       "words": [
+        "doesn't",
         "doesnt",
         "does-not"
       ],
@@ -321,7 +322,7 @@
         {
           "id": "every-brave-dwarf",
           "sentence": "Legolas doesn't trust every brave dwarf. (predicate negation)",
-          "tree": "[.S [.DP Legolas ] [.VP [.Neg doesnt ] [.VP [.V trusts ] [.DP [.D every ] [.NP [.AP brave ] [.NP dwarf ] ] ] ] ] ]",
+          "tree": "[.S [.DP Legolas ] [.VP [.Neg doesn't ] [.VP [.V trust ] [.DP [.D every ] [.NP [.AP brave ] [.NP dwarf ] ] ] ] ] ]",
           "targets": [
             "¬∀x[brave(x) ∧ dwarf(x) → trust(l,x)]"
           ],
@@ -418,5 +419,8 @@
   "reading": {
     "format": "latex",
     "markdown": "# Chapter 7 · Object and subject type-shifting\n\nThe in-situ alternative to QR: interpret the quantifier phrase where it is\npronounced and shift the type of the verb instead. This is the flexible-types\nroute associated with Direct Compositionality (§7.4.1). RaiseO and RaiseS\ninstantiate Hendriks's (1993) Argument Raising schema.\n\n## 6.6.4 RaiseO: object raising\n\n**RaiseO** (§6.6.4, restated at §7.4.1): if `α` translates as `α′` of type\n`⟨e,⟨a,t⟩⟩`, for any type `a`, then `α` also has a translation of type\n`⟨⟨⟨e,t⟩,t⟩,⟨a,t⟩⟩`, namely `λQ . λx . Q(λy . α′(y)(x))`.\n\nThe shifted verb takes the object quantifier directly by FA, and the subject\napplies to the result.\n\nEngine note: the shift applies at the V node and the bracketing does not\nchange.\n\nGroup A: apply RaiseO to the verb, then FA with the object quantifier. With *doesn't*\nin the VP, or with sentential *Not* over the clause, the negation has scope over the\nobject (§6.6.4, Exercise 19).\n\n## 7.4.1 RaiseS and inverse scope\n\n**RaiseS** (§7.4.1): if `α` translates as `α′` of type `⟨a,⟨e,t⟩⟩`, for any type\n`a`, then `α` also has a translation of type `⟨a,⟨⟨⟨e,t⟩,t⟩,t⟩⟩`, namely\n`λy . λQ . Q(λx . α′(y)(x))`.\n\nRaiseO alone gives surface scope when both arguments are quantificational.\nApplying RaiseS first and RaiseO second produces a doubly lifted verb that\ncombines with a quantificational subject and a quantificational object, and\nyields inverse scope. The two shifts lift different argument positions: RaiseO\nthe object slot, RaiseS the subject slot.\n\nGroup B: RaiseO alone derives surface scope; RaiseS then RaiseO derives inverse\nscope. Shifting in the other order hands the object in first but leaves the\nsubject on top, reproducing surface scope (§7.4.1, Exercise 13).\n\n## 7.4.2 In place inside the subject\n\n*One apple in every basket is rotten* (49) also composes with nothing raised, if *in*\nundergoes RaiseO. The book paraphrases the result as \"One apple that is in every basket\nis rotten\", and the sentence does not intuitively convey that.\n\nGroup C: RaiseO applies at the P node.\n"
+  },
+  "meta": {
+    "source": "after Coppock & Champollion, Invitation to Formal Semantics (draft of 2 September 2026)"
   }
 }

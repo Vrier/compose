@@ -187,12 +187,12 @@
     {
       "id": "g2",
       "title": "B. Conservativity (the B&C universal)",
-      "instructions": "conservative denotes a property of determiner meanings (type ⟨⟨⟨e,t⟩,⟨⟨e,t⟩,t⟩⟩,t⟩). Applying it to a determiner unfolds the definition D(A)(B) = D(A)(A ∩ B). The copula is vacuous and omitted from the tree. Then check one of B&C's sentence pairs by computing both sides.",
+      "instructions": "\"Conservative\" denotes a property of determiner meanings (type ⟨⟨⟨e,t⟩,⟨⟨e,t⟩,t⟩⟩,t⟩). Applying it to a determiner unfolds the definition D(A)(B) = D(A)(A ∩ B). The copula is vacuous and is left out of the first tree. Then check one of B&C's sentence pairs by computing both sides.",
       "derivations": [
         {
           "id": "d1",
           "tree": "[.t [.Det every ] [.Pred conservative ] ]",
-          "sentence": "every is conservative.",
+          "sentence": "Every is conservative.",
           "targets": [
             "AP[AQ[Ax[P(x) -> Q(x)] ↔ Ax[P(x) -> [P(x) & Q(x)]]]]"
           ],
@@ -285,6 +285,7 @@
   ],
   "meta": {
     "author": "Thomas Stephen",
+    "source": "after Barwise & Cooper 1981, Generalized Quantifiers and Natural Language",
     "license": "MIT",
     "difficulty": "challenge"
   },

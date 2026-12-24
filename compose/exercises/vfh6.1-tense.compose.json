@@ -218,7 +218,7 @@
     {
       "id": "scope",
       "title": "D. A quantifier and a tense (Ex. 6.2)",
-      "instructions": "In the first tree “every professor” is under the tense and in the second over it. Compare the index at which “professor” is evaluated.",
+      "instructions": "In the first tree \"every professor\" is under the tense and in the second over it. Compare the index at which \"professor\" is evaluated.",
       "derivations": [
         {
           "id": "s18",
@@ -245,7 +245,7 @@
       "derivations": [
         {
           "id": "s26a",
-          "sentence": "I didn’t lock the gate. (26a)",
+          "sentence": "I didn't lock the gate. (26a)",
           "tree": "[.TP PAST [.NegP NEG [.VP I lock-the-gate ] ] ]",
           "targets": [
             "Et[t < time(w0) & ~lock(at(w0,t),speaker)]"
@@ -253,7 +253,7 @@
         },
         {
           "id": "s26b",
-          "sentence": "I didn’t lock the gate. (26b)",
+          "sentence": "I didn't lock the gate. (26b)",
           "tree": "[.NegP NEG [.TP PAST [.VP I lock-the-gate ] ] ]",
           "targets": [
             "~Et[t < time(w0) & lock(at(w0,t),speaker)]"
@@ -261,7 +261,7 @@
         },
         {
           "id": "r26a",
-          "sentence": "I didn’t lock the gate. (26a), restricted",
+          "sentence": "I didn't lock the gate. (26a), restricted",
           "tree": "[.TP [.T PAST-2 C ] [.NegP NEG [.VP I lock-the-gate ] ] ]",
           "targets": [
             "Et[t < time(w0) & c(at(w0,t))] : Et[t < time(w0) & [c(at(w0,t)) & ~lock(at(w0,t),speaker)]]"
@@ -269,7 +269,7 @@
         },
         {
           "id": "r26b",
-          "sentence": "I didn’t lock the gate. (26b), restricted",
+          "sentence": "I didn't lock the gate. (26b), restricted",
           "tree": "[.NegP NEG [.TP [.T PAST-2 C ] [.VP I lock-the-gate ] ] ]",
           "targets": [
             "Et[t < time(w0) & c(at(w0,t))] : ~Et[t < time(w0) & [c(at(w0,t)) & lock(at(w0,t),speaker)]]"

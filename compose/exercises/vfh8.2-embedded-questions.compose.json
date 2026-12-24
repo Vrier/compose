@@ -93,7 +93,7 @@
   "exercises": [
     {
       "id": "that",
-      "title": "A. “know” with a that-clause (27)",
+      "title": "A. \"know\" with a that-clause (27)",
       "instructions": "The entry presupposes that the complement is true at w. The presupposition stands to the left of the colon.",
       "derivations": [
         {
@@ -109,7 +109,7 @@
     {
       "id": "karttunen",
       "title": "B. The answer operator after Karttunen (§8.3.2)",
-      "instructions": "ANS-K takes the set of propositions and gives one proposition, the conjunction of those in it that are true at w. It has moved from beside “?” and binds the trace of type ⟨s,t⟩.",
+      "instructions": "ANS-K takes the set of propositions and gives one proposition, the conjunction of those in it that are true at w. It has moved from beside \"?\" and binds the trace of type ⟨s,t⟩.",
       "derivations": [
         {
           "id": "s28",
@@ -132,7 +132,7 @@
     {
       "id": "strong",
       "title": "C. Strongly exhaustive answers (§8.3.3, Ex. 8.3)",
-      "instructions": "ANS maps w to the worlds that agree with it on every proposition in the set. Compare the second result with the one “ANS-K” gave when Petra did not call.",
+      "instructions": "ANS maps w to the worlds that agree with it on every proposition in the set. Compare the second result with the one \"ANS-K\" gave when Petra did not call.",
       "derivations": [
         {
           "id": "who",
@@ -154,7 +154,7 @@
     },
     {
       "id": "rogative",
-      "title": "D. “wonder” (§8.3.5, Ex. 8.4)",
+      "title": "D. \"wonder\" (§8.3.5, Ex. 8.4)",
       "instructions": "The verb takes an argument of type ⟨s,⟨s,t⟩⟩, the intension of a clause headed by ANS. Intensional Function Application gives it that.",
       "derivations": [
         {

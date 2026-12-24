@@ -30,10 +30,7 @@
         "title": "Translation and Quantificational Determiner Phrases (§3.2–3.3)",
         "subtitle": "Altshuler, Parsons & Schwarzschild: Lexicon, Merge, IndexedDaughter and the Wellformedness Filter, with each LF given, then Quantifier Raising from the base structure",
         "meta": {
-          "source": "after Altshuler, Parsons & Schwarzschild, A Course in Semantics (MIT Press, 2019)",
-          "tags": [
-            "pilot"
-          ]
+          "source": "after Altshuler, Parsons & Schwarzschild, A Course in Semantics (MIT Press, 2019)"
         },
         "domain": {
           "multiLetterNames": true,
@@ -273,7 +270,7 @@
           {
             "id": "A",
             "title": "A. Lexicon and Merge (§3.2)",
-            "instructions": "Lexicon translates a word as the symbol of SL with the same extension. Merge writes the translation of one daughter in front of the other’s, in parentheses, and so gives two potential translations. The Wellformedness Filter discards one that is no expression of SL. Strike it out.",
+            "instructions": "Lexicon translates a word as the symbol of SL with the same extension. Merge writes the translation of one daughter in front of the other's, in parentheses, and so gives two potential translations. The Wellformedness Filter discards one that is no expression of SL. Strike it out.",
             "derivations": [
               {
                 "id": "d1",
@@ -281,10 +278,7 @@
                 "tree": "[.VP Bruce sang ]",
                 "targets": [
                   "Sang(Bruce)"
-                ],
-                "reading": {
-                  "section": "3.2"
-                }
+                ]
               },
               {
                 "id": "d2",
@@ -293,9 +287,6 @@
                 "targets": [
                   "Visited(Jill)(Jack)"
                 ],
-                "reading": {
-                  "section": "3.2"
-                },
                 "hints": [
                   "Merge at V′ gives two potential translations, Visited(Jill) and Jill(Visited). One is an expression of SL.",
                   "Visited(Jill) is a one-place predicate. Merge at VP writes it in front of Jack."
@@ -307,10 +298,7 @@
                 "tree": "[.VP Jill [.V′ visited Jack ] ]",
                 "targets": [
                   "Visited(Jack)(Jill)"
-                ],
-                "reading": {
-                  "section": "3.2"
-                }
+                ]
               }
             ]
           },
@@ -326,9 +314,6 @@
                 "targets": [
                   "[No x: Computer(x)](Crashed(x))"
                 ],
-                "reading": {
-                  "section": "3.3"
-                },
                 "hints": [
                   "IndexedDaughter at DP: the determiner is indexed x and its sister translates as Computer, so the quantifier is [No x: Computer(x)].",
                   "The lower VP translates as Crashed(x), a formula. Merge writes the quantifier in front of it."
@@ -340,10 +325,7 @@
                 "tree": "[.VP [.DP some_x bottle ] [.VP x fell ] ]",
                 "targets": [
                   "[∃x: Bottle(x)](Fell(x))"
-                ],
-                "reading": {
-                  "section": "3.3"
-                }
+                ]
               },
               {
                 "id": "d3",
@@ -351,10 +333,7 @@
                 "tree": "[.VP [.DP every_x giraffe ] [.VP x [.V′ saw Agatha ] ] ]",
                 "targets": [
                   "[∀x: Giraffe(x)](Saw(Agatha)(x))"
-                ],
-                "reading": {
-                  "section": "3.3"
-                }
+                ]
               },
               {
                 "id": "d4",
@@ -362,10 +341,7 @@
                 "tree": "[.VP [.DP the_x bottle ] [.VP Henry [.V′ opened x ] ] ]",
                 "targets": [
                   "[The x: Bottle(x)](Opened(x)(Henry))"
-                ],
-                "reading": {
-                  "section": "3.3"
-                }
+                ]
               }
             ]
           },
@@ -380,10 +356,7 @@
                 "tree": "[.VP [.DP some_y person ] [.VP [.DP every_x dish ] [.VP y [.V′ liked x ] ] ] ]",
                 "targets": [
                   "some > every: [∃y: Person(y)]([∀x: Dish(x)](Liked(x)(y)))"
-                ],
-                "reading": {
-                  "section": "3.3"
-                }
+                ]
               },
               {
                 "id": "d2",
@@ -391,50 +364,38 @@
                 "tree": "[.VP [.DP every_x dish ] [.VP [.DP some_y person ] [.VP y [.V′ liked x ] ] ] ]",
                 "targets": [
                   "every > some: [∀x: Dish(x)]([∃y: Person(y)](Liked(x)(y)))"
-                ],
-                "reading": {
-                  "section": "3.3"
-                }
+                ]
               }
             ]
           },
           {
             "id": "D",
             "title": "D. Negation and scope (§3.3.2)",
-            "instructions": "SpecificVocab translates not as ¬. Merge writes ¬ in front of a formula. Every character didn’t survive has two LFs, one for each height of the raised phrase.",
+            "instructions": "SpecificVocab translates not as ¬. Merge writes ¬ in front of a formula. Every character didn't survive has two LFs, one for each height of the raised phrase.",
             "derivations": [
               {
                 "id": "d1",
-                "sentence": "Jack didn’t sing.",
+                "sentence": "Jack didn't sing.",
                 "tree": "[.NegP not [.VP Jack sing ] ]",
                 "targets": [
                   "¬(Sing(Jack))"
-                ],
-                "reading": {
-                  "section": "3.3.2"
-                }
+                ]
               },
               {
                 "id": "d2",
-                "sentence": "Every character didn’t survive. (not > every)",
+                "sentence": "Every character didn't survive. (not > every)",
                 "tree": "[.NegP not [.VP [.DP every_x character ] [.VP x survived ] ] ]",
                 "targets": [
                   "not > every: ¬([∀x: Character(x)](Survived(x)))"
-                ],
-                "reading": {
-                  "section": "3.3.2"
-                }
+                ]
               },
               {
                 "id": "d3",
-                "sentence": "Every character didn’t survive. (every > not)",
+                "sentence": "Every character didn't survive. (every > not)",
                 "tree": "[.NegP [.DP every_x character ] [.NegP not [.VP x survived ] ] ]",
                 "targets": [
                   "every > not: [∀x: Character(x)](¬(Survived(x)))"
-                ],
-                "reading": {
-                  "section": "3.3.2"
-                }
+                ]
               }
             ]
           },
@@ -447,9 +408,6 @@
                 "id": "d1",
                 "sentence": "Some bottle fell.",
                 "tree": "[.VP [.DP some_x bottle ] fell ]",
-                "reading": {
-                  "section": "3.3"
-                },
                 "targets": [
                   "[∃x: Bottle(x)](Fell(x))"
                 ]
@@ -488,7 +446,7 @@
               },
               {
                 "id": "d2",
-                "sentence": "Every character didn’t survive.",
+                "sentence": "Every character didn't survive.",
                 "tree": "[.NegP not [.VP [.DP every_x character ] survived ] ]",
                 "targets": [
                   "not > every: ¬([∀x: Character(x)](Survived(x)))",
@@ -876,7 +834,7 @@
             "derivations": [
               {
                 "id": "d1",
-                "sentence": "Every giraffe didn’t see Agatha.",
+                "sentence": "Every giraffe didn't see Agatha.",
                 "tree": "[.NegP not [.VP [.DP every_x giraffe ] [.V′ see Agatha ] ] ]",
                 "targets": [
                   "not > every: ¬([∀x: Giraffe(x)](See(Agatha)(x)))",
@@ -885,7 +843,7 @@
               },
               {
                 "id": "d2",
-                "sentence": "Rihanna doesn’t like every poem.",
+                "sentence": "Rihanna doesn't like every poem.",
                 "tree": "[.NegP not [.VP Rihanna [.V′ like [.DP every_x poem ] ] ] ]",
                 "targets": [
                   "not > every: ¬([∀x: Poem(x)](Like(x)(Rihanna)))",
@@ -894,7 +852,7 @@
               },
               {
                 "id": "d3",
-                "sentence": "The space shuttle didn’t explode.",
+                "sentence": "The space shuttle didn't explode.",
                 "tree": "[.NegP not [.VP [.DP the_x space-shuttle ] explode ] ]",
                 "targets": [
                   "LF-not: ¬([The x: Shuttle(x)](Explode(x)))",
@@ -903,7 +861,7 @@
               },
               {
                 "id": "d4",
-                "sentence": "Every passenger didn’t run.",
+                "sentence": "Every passenger didn't run.",
                 "tree": "[.NegP not [.VP [.DP every_x passenger ] run ] ]",
                 "targets": [
                   "not > every: ¬([∀x: Passenger(x)](Run(x)))",
@@ -919,7 +877,7 @@
             "derivations": [
               {
                 "id": "d1",
-                "sentence": "Fido didn’t see any cat.",
+                "sentence": "Fido didn't see any cat.",
                 "tree": "[.NegP not [.VP Fido [.V′ see [.DP any_x cat ] ] ] ]",
                 "targets": [
                   "¬([∃x: Cat(x)](See(x)(Fido)))"
@@ -927,7 +885,7 @@
               },
               {
                 "id": "d2",
-                "sentence": "Fido didn’t see some cat.",
+                "sentence": "Fido didn't see some cat.",
                 "tree": "[.NegP not [.VP Fido [.V′ see [.DP some_x cat ] ] ] ]",
                 "targets": [
                   "[∃x: Cat(x)](¬(See(x)(Fido)))"
@@ -1139,10 +1097,7 @@
                 "tree": "[.VP Jack [.V′ sang quietly ] ]",
                 "targets": [
                   "(Sang ⊓ Quiet)(Jack)"
-                ],
-                "reading": {
-                  "section": "3.4"
-                }
+                ]
               },
               {
                 "id": "d2",
@@ -1150,10 +1105,7 @@
                 "tree": "[.VP [.DP a_x [.NP wedding [.PP in Boston ] ] ] [.VP Jack [.V′ discussed x ] ] ]",
                 "targets": [
                   "[∃x: (Wedding ⊓ In(Boston))(x)](Discussed(x)(Jack))"
-                ],
-                "reading": {
-                  "section": "3.4"
-                }
+                ]
               }
             ]
           },
@@ -1168,10 +1120,7 @@
                 "tree": "[.VP [.DP every_z [.NP actor [.VP who_x [.VP Sue [.V′ likes x ] ] ] ] ] [.VP Jack [.V′ met z ] ] ]",
                 "targets": [
                   "[∀z: (Actor ⊓ λx.Likes(x)(Sue))(z)](Met(z)(Jack))"
-                ],
-                "reading": {
-                  "section": "3.5"
-                }
+                ]
               }
             ]
           },
@@ -1186,10 +1135,7 @@
                 "tree": "[.VP [.VP Maria sings ] and [.VP Fred dances ] ]",
                 "targets": [
                   "(Sings(Maria) & Dances(Fred))"
-                ],
-                "reading": {
-                  "section": "3.6"
-                }
+                ]
               }
             ]
           },
@@ -1204,10 +1150,7 @@
                 "tree": "[.VP [.DP every_y musician ] [.VP y [.V′ nominated herself_y ] ] ]",
                 "targets": [
                   "[∀y: Musician(y)](Nominated(y)(y))"
-                ],
-                "reading": {
-                  "section": "3.7"
-                }
+                ]
               },
               {
                 "id": "d2",
@@ -1215,10 +1158,7 @@
                 "tree": "[.VP she_y smiled ]",
                 "targets": [
                   "Smiled(y)"
-                ],
-                "reading": {
-                  "section": "3.7"
-                }
+                ]
               }
             ]
           },
@@ -1231,9 +1171,6 @@
                 "id": "d1",
                 "sentence": "Jack met every actor who Sue likes.",
                 "tree": "[.VP Jack [.V′ met [.DP every_z [.NP actor [.VP who_x [.VP Sue [.V′ likes x ] ] ] ] ] ] ]",
-                "reading": {
-                  "section": "3.3"
-                },
                 "targets": [
                   "[∀z: (Actor ⊓ λx.Likes(x)(Sue))(z)](Met(z)(Jack))"
                 ]
@@ -2099,7 +2036,7 @@
               },
               {
                 "id": "d2",
-                "sentence": "Aparajita didn’t know any actor who had memorized every poem.",
+                "sentence": "Aparajita didn't know any actor who had memorized every poem.",
                 "tree": "[.NegP not [.VP Aparajita [.V′ know [.DP any_x [.NP actor [.VP who_z [.VP z [.V′ memorized [.DP every_y poem ] ] ] ] ] ] ] ] ]",
                 "targets": [
                   "¬([∃x: (Actor ⊓ λz.[∀y: Poem(y)](Memorized(y)(z)))(x)](Know(x)(Aparajita)))"
@@ -2332,7 +2269,7 @@
             "derivations": [
               {
                 "id": "d1",
-                "sentence": "Aparajita didn’t dance and Gadarine didn’t sing.",
+                "sentence": "Aparajita didn't dance and Gadarine didn't sing.",
                 "tree": "[.NegP [.NegP not [.VP Aparajita dance ] ] and [.NegP not [.VP Gadarine sing ] ] ]",
                 "targets": [
                   "(¬(Dance(Aparajita)) & ¬(Sing(Gadarine)))"
@@ -2747,7 +2684,7 @@
               },
               {
                 "id": "d2",
-                "sentence": "It wasn’t funny.",
+                "sentence": "It wasn't funny.",
                 "tree": "[.NegP not [.VP it_x funny ] ]",
                 "targets": [
                   "¬(Funny(x))"
@@ -2770,7 +2707,7 @@
             "derivations": [
               {
                 "id": "d1",
-                "sentence": "The clever clerk doesn’t know her.",
+                "sentence": "The clever clerk doesn't know her.",
                 "tree": "[.NegP not [.VP [.DP the_x [.NP clever clerk ] ] [.V′ know her_y ] ] ]",
                 "targets": [
                   "not > the: ¬([The x: (Clever ⊓ Clerk)(x)](Know(y)(x)))",
@@ -3004,10 +2941,7 @@
                 "tree": "[.EP ∃_e [.VP [.ΘP Agent Jill ] [.V′ called [.ΘP Patient Jack ] ] ] ]",
                 "targets": [
                   "[∃e: Event(e)]((Agent(Jill) ⊓ (Called ⊓ Patient(Jack)))(e))"
-                ],
-                "reading": {
-                  "section": "4.2"
-                }
+                ]
               }
             ]
           },
@@ -3022,10 +2956,7 @@
                 "tree": "[.EP [.DP a_x wedding ] [.EP ∃_e [.VP [.ΘP Agent Jack ] [.V′ [.V′ discussed [.ΘP Patient x ] ] [.PP in Boston ] ] ] ] ]",
                 "targets": [
                   "[∃x: Wedding(x)]([∃e: Event(e)]((Agent(Jack) ⊓ ((Discussed ⊓ Patient(x)) ⊓ In(Boston)))(e)))"
-                ],
-                "reading": {
-                  "section": "4.6"
-                }
+                ]
               }
             ]
           },
@@ -3040,18 +2971,12 @@
                 "tree": "[.EP [.DP every_x tourist ] [.EP ∃_e [.VP [.ΘP Agent x ] smiled ] ] ]",
                 "targets": [
                   "[∀x: Tourist(x)]([∃e: Event(e)]((Agent(x) ⊓ Smiled)(e)))"
-                ],
-                "reading": {
-                  "section": "4.2"
-                }
+                ]
               },
               {
                 "id": "d2",
                 "sentence": "Every tourist smiled. (raised to VP)",
-                "tree": "[.EP ∃_e [.VP [.DP every_x tourist ] [.VP [.ΘP Agent x ] smiled ] ] ]",
-                "reading": {
-                  "section": "4.2"
-                }
+                "tree": "[.EP ∃_e [.VP [.DP every_x tourist ] [.VP [.ΘP Agent x ] smiled ] ] ]"
               }
             ]
           },
@@ -3149,7 +3074,7 @@
             "derivations": [
               {
                 "id": "d1",
-                "sentence": "Every neglected plant didn’t die.",
+                "sentence": "Every neglected plant didn't die.",
                 "tree": "[.NegP not [.EP ∃_e [.VP [.ΘP Patient [.DP every_x [.NP neglected plant ] ] ] die ] ] ]",
                 "targets": [
                   "not > every: ¬([∀x: (Neglected ⊓ Plant)(x)]([∃e: Event(e)]((Patient(x) ⊓ Die)(e))))",
@@ -3957,7 +3882,7 @@
             "derivations": [
               {
                 "id": "d1",
-                "sentence": "Aparajita didn’t praise Baboloki loudly.",
+                "sentence": "Aparajita didn't praise Baboloki loudly.",
                 "tree": "[.NegP not [.EP ∃_e [.VP [.VP [.ΘP Agent Aparajita ] [.V′ praise [.ΘP Patient Baboloki ] ] ] loudly ] ] ]",
                 "targets": [
                   "¬([∃e: Event(e)](((Agent(Aparajita) ⊓ (Praise ⊓ Patient(Baboloki))) ⊓ Loud)(e)))"
@@ -3965,7 +3890,7 @@
               },
               {
                 "id": "d2",
-                "sentence": "Every passenger didn’t run quickly.",
+                "sentence": "Every passenger didn't run quickly.",
                 "tree": "[.NegP not [.EP ∃_e [.VP [.VP [.ΘP Agent [.DP every_x passenger ] ] run ] quickly ] ] ]",
                 "targets": [
                   "not > every: ¬([∀x: Passenger(x)]([∃e: Event(e)](((Agent(x) ⊓ Run) ⊓ Quick)(e))))",
@@ -4313,9 +4238,6 @@
                 "id": "d1",
                 "sentence": "Jack fell. (base structure)",
                 "tree": "[.TP Past [.EP ∃_e [.VP [.ΘP Patient Jack ] fell ] ] ]",
-                "reading": {
-                  "section": "5.1.3"
-                },
                 "targets": [
                   "[∃e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"
                 ]
@@ -4326,10 +4248,7 @@
                 "tree": "[.TP [.EP ∃_e [.VP [.ΘP Patient Jack ] fell ] ] [.TP Past e ] ]",
                 "targets": [
                   "[∃e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"
-                ],
-                "reading": {
-                  "section": "5.1.3"
-                }
+                ]
               }
             ]
           },
@@ -4344,10 +4263,7 @@
                 "tree": "[.TP [.EP ∃_e [.VP [.ΘP Patient Jack ] falling ] ] [.TP [.EP ∃_s [.VP be e ] ] [.TP Past s ] ] ]",
                 "targets": [
                   "[∃e: (Patient(Jack) ⊓ Fall)(e)]([∃s: InProgress(e)(s)](Past(s)))"
-                ],
-                "reading": {
-                  "section": "5.2.2"
-                }
+                ]
               }
             ]
           },
@@ -4362,36 +4278,27 @@
                 "tree": "[.TP [.EP ∃_e [.VP [.ΘP Agent Jack ] spoken ] ] [.TP [.EP ∃_s [.VP have e ] ] [.TP Pres s ] ] ]",
                 "targets": [
                   "[∃e: (Agent(Jack) ⊓ Speak)(e)]([∃s: Completed(e)(s)](Pres(s)))"
-                ],
-                "reading": {
-                  "section": "5.3.1"
-                }
+                ]
               }
             ]
           },
           {
             "id": "D",
             "title": "D. Negation and tense (exercise (5.9))",
-            "instructions": "In the base structure of Jack didn’t fall, Past is higher than not (figure 5.7). The first tree applies Quantifier Raising to the event phrase, as part [A] asks. Find the node that has no translation. Part [B] treats not as a negative quantifier that takes the place of the event phrase, with the SpecificVocab rule not ⇝ No (figure 5.8). The second tree is an LF of that structure. Engine note: this sheet keeps both rules for not, so the quantifier is written NOT in the tree.",
+            "instructions": "In the base structure of Jack didn't fall, Past is higher than not (figure 5.7). The first tree applies Quantifier Raising to the event phrase, as part [A] asks. Find the node that has no translation. Part [B] treats not as a negative quantifier that takes the place of the event phrase, with the SpecificVocab rule not ⇝ No (figure 5.8). The second tree is an LF of that structure. This worksheet keeps both rules for not, so the quantifier is written NOT in the tree.",
             "derivations": [
               {
                 "id": "d1",
-                "sentence": "Jack didn’t fall. (part [A])",
-                "tree": "[.TP [.EP ∃_e [.VP [.ΘP Patient Jack ] fall ] ] [.TP Past [.NegP not e ] ] ]",
-                "reading": {
-                  "section": "5.1.3"
-                }
+                "sentence": "Jack didn't fall. (part [A])",
+                "tree": "[.TP [.EP ∃_e [.VP [.ΘP Patient Jack ] fall ] ] [.TP Past [.NegP not e ] ] ]"
               },
               {
                 "id": "d2",
-                "sentence": "Jack didn’t fall. (part [B])",
+                "sentence": "Jack didn't fall. (part [B])",
                 "tree": "[.TP [.NegP NOT_e [.VP [.ΘP Patient Jack ] fall ] ] [.TP Past e ] ]",
                 "targets": [
                   "[No e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"
-                ],
-                "reading": {
-                  "section": "5.1.3"
-                }
+                ]
               }
             ]
           },
@@ -4502,7 +4409,7 @@
             "derivations": [
               {
                 "id": "d1",
-                "sentence": "Jack didn’t fall.",
+                "sentence": "Jack didn't fall.",
                 "tree": "[.TP Past [.NegP NOT_e [.VP [.ΘP Patient Jack ] fall ] ] ]",
                 "targets": [
                   "[No e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"
@@ -4510,7 +4417,7 @@
               },
               {
                 "id": "d2",
-                "sentence": "Barbara didn’t turn off the stove.",
+                "sentence": "Barbara didn't turn off the stove.",
                 "tree": "[.TP Past [.NegP NOT_e [.VP [.ΘP Agent Barbara ] turn-off-the-stove ] ] ]",
                 "targets": [
                   "[No e: (Agent(Barbara) ⊓ TurnOffTheStove)(e)](Past(e))"

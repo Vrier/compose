@@ -121,7 +121,7 @@
   "exercises": [
     {
       "id": "believe",
-      "title": "A. Hintikka’s entry (§2.1.1)",
+      "title": "A. Hintikka's entry (§2.1.1)",
       "instructions": "The verb takes the intension of its complement. dox(w,x,w′) holds of the worlds w′ compatible with what x believes in w.",
       "derivations": [
         {

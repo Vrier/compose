@@ -340,7 +340,7 @@
       "derivations": [
         {
           "id": "d1",
-          "sentence": "Every giraffe didn’t see Agatha.",
+          "sentence": "Every giraffe didn't see Agatha.",
           "tree": "[.NegP not [.VP [.DP every_x giraffe ] [.V′ see Agatha ] ] ]",
           "targets": [
             "not > every: ¬([∀x: Giraffe(x)](See(Agatha)(x)))",
@@ -349,7 +349,7 @@
         },
         {
           "id": "d2",
-          "sentence": "Rihanna doesn’t like every poem.",
+          "sentence": "Rihanna doesn't like every poem.",
           "tree": "[.NegP not [.VP Rihanna [.V′ like [.DP every_x poem ] ] ] ]",
           "targets": [
             "not > every: ¬([∀x: Poem(x)](Like(x)(Rihanna)))",
@@ -358,7 +358,7 @@
         },
         {
           "id": "d3",
-          "sentence": "The space shuttle didn’t explode.",
+          "sentence": "The space shuttle didn't explode.",
           "tree": "[.NegP not [.VP [.DP the_x space-shuttle ] explode ] ]",
           "targets": [
             "LF-not: ¬([The x: Shuttle(x)](Explode(x)))",
@@ -367,7 +367,7 @@
         },
         {
           "id": "d4",
-          "sentence": "Every passenger didn’t run.",
+          "sentence": "Every passenger didn't run.",
           "tree": "[.NegP not [.VP [.DP every_x passenger ] run ] ]",
           "targets": [
             "not > every: ¬([∀x: Passenger(x)](Run(x)))",
@@ -383,7 +383,7 @@
       "derivations": [
         {
           "id": "d1",
-          "sentence": "Fido didn’t see any cat.",
+          "sentence": "Fido didn't see any cat.",
           "tree": "[.NegP not [.VP Fido [.V′ see [.DP any_x cat ] ] ] ]",
           "targets": [
             "¬([∃x: Cat(x)](See(x)(Fido)))"
@@ -391,7 +391,7 @@
         },
         {
           "id": "d2",
-          "sentence": "Fido didn’t see some cat.",
+          "sentence": "Fido didn't see some cat.",
           "tree": "[.NegP not [.VP Fido [.V′ see [.DP some_x cat ] ] ] ]",
           "targets": [
             "[∃x: Cat(x)](¬(See(x)(Fido)))"

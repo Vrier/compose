@@ -1,11 +1,11 @@
 {
   "compose": 1,
   "id": "ch10-plural",
-  "title": "Plurals & the Star Operator (§9.3)",
+  "title": "Plurals and the Star Operator (§9.3)",
   "domain": {
     "multiLetterNames": true,
     "constants": {
-      "e": "f s g n a b l m o w bi st pi tm el sr mr",
+      "e": "f s g n a b l m o ga bi st pi tm el sr mr",
       "<e,t>": "hobbit elf dwarf orc ring sword map singer"
     },
     "variables": {
@@ -66,7 +66,7 @@
       "words": [
         "Galadriel"
       ],
-      "denotation": "w"
+      "denotation": "ga"
     },
     {
       "words": [
@@ -134,7 +134,8 @@
     {
       "words": [
         "meets",
-        "meet"
+        "meet",
+        "met"
       ],
       "denotation": "Lx.meet(x)"
     },
@@ -362,7 +363,7 @@
         "∅D",
         "emptyD"
       ],
-      "denotation": "LP.LP'.Ex[P(x) & P'(x)]"
+      "denotation": "LP.LQ.Ex[P(x) & Q(x)]"
     }
   ],
   "rules": {
@@ -382,7 +383,7 @@
         {
           "id": "g0p0",
           "sentence": "hobbits (∗hobbit)",
-          "tree": "[.NP [.N hobbit ] [.Pl -s ] ]",
+          "tree": "[.NP [.N hobbit ] [.PL -s ] ]",
           "reading": {
             "section": "9.3.1"
           },
@@ -393,7 +394,7 @@
         {
           "id": "g0p1",
           "sentence": "elves (∗elf)",
-          "tree": "[.NP [.N elf ] [.Pl -s ] ]",
+          "tree": "[.NP [.N elf ] [.PL -s ] ]",
           "reading": {
             "section": "9.3.1"
           },
@@ -404,7 +405,7 @@
         {
           "id": "g0p2",
           "sentence": "dwarves (∗dwarf)",
-          "tree": "[.NP [.N dwarf ] [.Pl -s ] ]",
+          "tree": "[.NP [.N dwarf ] [.PL -s ] ]",
           "reading": {
             "section": "9.3.1"
           },
@@ -451,7 +452,7 @@
         {
           "id": "g2p0",
           "sentence": "The hobbits ride.",
-          "tree": "[.S [.DP [.D theSUPR ] [.NP hobbits ] ] [.VP rides ] ]",
+          "tree": "[.S [.DP [.D theSUPR ] [.NP hobbits ] ] [.VP ride ] ]",
           "reading": {
             "section": "9.3.3"
           },
@@ -462,7 +463,7 @@
         {
           "id": "g2p1",
           "sentence": "The elves sing.",
-          "tree": "[.S [.DP [.D theSUPR ] [.NP elves ] ] [.VP sings ] ]",
+          "tree": "[.S [.DP [.D theSUPR ] [.NP elves ] ] [.VP sing ] ]",
           "reading": {
             "section": "9.3.3"
           },
@@ -475,12 +476,12 @@
     {
       "id": "g3",
       "title": "D. The plural morpheme -s (Exercise 9)",
-      "instructions": "Derive \"singers\" compositionally. The plural morpheme -s ↝ λP.∗P (31) takes a singular noun and returns its algebraic closure. Build the noun by composing [.N singer ] with [.Pl -s ] by Function Application. For coordinated proper names use andE (λyλz.z⊕y) to form the sum, and treat \"are\" and \"is\" as the identity function λP.P. These reproduce the book's (32) and (33b).",
+      "instructions": "Derive \"singers\" compositionally. The plural morpheme -s ↝ λP.∗P (31) takes a singular noun and returns its algebraic closure. Combine the noun \"singer\" with -s by Function Application. For coordinated proper names use andE (λy.λz.z⊕y) to form the sum, and treat \"are\" and \"is\" as the identity function λP.P. These reproduce the book's (32) and (33b).",
       "items": [
         {
           "id": "g3p0",
-          "sentence": "singers ( [singer -s] = ∗singer )",
-          "tree": "[.NP [.N singer ] [.Pl -s ] ]",
+          "sentence": "singers (∗singer)",
+          "tree": "[.NP [.N singer ] [.PL -s ] ]",
           "reading": {
             "section": "9.3.1"
           },
@@ -491,7 +492,7 @@
         {
           "id": "g3p1",
           "sentence": "Frodo and Sam are singers. (33b)",
-          "tree": "[.S [.DP [.DP Frodo ] [.&DP [.& andE ] [.DP Sam ] ] ] [.VP [.V are ] [.NP [.N singer ] [.Pl -s ] ] ] ]",
+          "tree": "[.S [.DP [.DP Frodo ] [.&DP [.& andE ] [.DP Sam ] ] ] [.VP [.V are ] [.NP [.N singer ] [.PL -s ] ] ] ]",
           "reading": {
             "section": "9.3.1"
           },
@@ -502,7 +503,7 @@
         {
           "id": "g3p2",
           "sentence": "Some singers met. (32b)",
-          "tree": "[.S [.DP [.D some ] [.NP [.N singer ] [.Pl -s ] ] ] [.VP meet ] ]",
+          "tree": "[.S [.DP [.D some ] [.NP [.N singer ] [.PL -s ] ] ] [.VP met ] ]",
           "reading": {
             "section": "9.3.1"
           },
@@ -513,7 +514,7 @@
         {
           "id": "g3p3",
           "sentence": "Frodo, Sam and Pippin met. (32a)",
-          "tree": "[.S [.DP [.DP Frodo ] [.&DP [.& andE ] [.DP [.DP Sam ] [.&DP [.& andE ] [.DP Pippin ] ] ] ] ] [.VP meet ] ]",
+          "tree": "[.S [.DP [.DP Frodo ] [.&DP [.& andE ] [.DP [.DP Sam ] [.&DP [.& andE ] [.DP Pippin ] ] ] ] ] [.VP met ] ]",
           "reading": {
             "section": "9.3.1"
           },
@@ -526,12 +527,12 @@
     {
       "id": "g4",
       "title": "E. theSUM: the sum analysis of plural the (Exercise 11)",
-      "instructions": "Before the supremum analysis the book tries plural \"the\" as the generalised sum: theSUM ↝ λP.⊕P (38), where ⊕P is the sum of all the P's, type e. For \"the singers\" this gives the maximal singer-sum. In the second item, two ↝ λx.|x|=2, where |x| is the textbook's card(x), combines with singers by Predicate Modification, and theSUM then sums every two-singer plurality, so \"theSUM two singers\" denotes the sum of all singers. The book replaces theSUM with theSUPR on this ground.",
+      "instructions": "Before the supremum analysis the book tries plural \"the\" as the generalised sum: theSUM ↝ λP.⊕P (38), where ⊕P is the sum of all the P's, type e. For \"the singers\" this gives the maximal singer-sum. In the second item, two ↝ λx.|x|=2, where |x| is the book's card(x), combines with singers by Predicate Modification, and theSUM then sums every two-singer plurality, so \"theSUM two singers\" denotes the sum of all singers. The book replaces theSUM with theSUPR on this ground.",
       "items": [
         {
           "id": "g4p0",
           "sentence": "theSUM singers met.",
-          "tree": "[.S [.DP [.D theSUM ] [.NP [.N singer ] [.Pl -s ] ] ] [.VP meet ] ]",
+          "tree": "[.S [.DP [.D theSUM ] [.NP [.N singer ] [.PL -s ] ] ] [.VP met ] ]",
           "reading": {
             "section": "9.3.3"
           },
@@ -542,12 +543,12 @@
         {
           "id": "g4p1",
           "sentence": "theSUM two singers met. (the over-summing problem)",
-          "tree": "[.S [.DP [.D theSUM ] [.NP [.Num two ] [.NP [.N singer ] [.Pl -s ] ] ] ] [.VP meet ] ]",
+          "tree": "[.S [.DP [.D theSUM ] [.NP [.Num two ] [.NP [.N singer ] [.PL -s ] ] ] ] [.VP met ] ]",
           "reading": {
             "section": "9.3.3"
           },
           "targets": [
-            "meet(⊕(λx.[card(x)=2 ∧ ∗singer(x)]))"
+            "meet(⊕(λx.[|x|=2 ∧ ∗singer(x)]))"
           ]
         }
       ]
@@ -555,17 +556,17 @@
     {
       "id": "g5",
       "title": "F. The silent determiner ∅D (Exercise 10)",
-      "instructions": "Bare plurals like \"Two singers met\" have no overt determiner and combine with the VP like a quantifier. The book posits a silent determiner with existential-quantifier semantics: ∅D ↝ λPλP'.∃x[P(x) ∧ P'(x)] (37). Include the ∅D node explicitly in the tree. \"Two singers\" is formed by Predicate Modification, and ∅D then binds it existentially.",
+      "instructions": "Bare plurals like \"Two singers met\" have no overt determiner and combine with the VP like a quantifier. The book posits a silent determiner with existential-quantifier semantics: ∅D ↝ λP.λQ.∃x[P(x) ∧ Q(x)] (37). Include the ∅D node explicitly in the tree. \"Two singers\" is formed by Predicate Modification, and ∅D then binds it existentially.",
       "items": [
         {
           "id": "g5p0",
           "sentence": "Two singers met.",
-          "tree": "[.S [.DP [.D ∅D ] [.NP [.Num two ] [.NP [.N singer ] [.Pl -s ] ] ] ] [.VP meet ] ]",
+          "tree": "[.S [.DP [.D ∅D ] [.NP [.Num two ] [.NP [.N singer ] [.PL -s ] ] ] ] [.VP met ] ]",
           "reading": {
             "section": "9.3.2"
           },
           "targets": [
-            "∃x[[card(x)=2 ∧ ∗singer(x)] ∧ meet(x)]"
+            "∃x[[|x|=2 ∧ ∗singer(x)] ∧ meet(x)]"
           ]
         }
       ]
@@ -578,7 +579,7 @@
         {
           "id": "supr-singers",
           "sentence": "theSUPR singers met.",
-          "tree": "[.S [.DP [.D theSUPR ] [.NP [.N singer ] [.Pl -s ] ] ] [.VP meet ] ]",
+          "tree": "[.S [.DP [.D theSUPR ] [.NP [.N singer ] [.PL -s ] ] ] [.VP met ] ]",
           "targets": [
             "meet(ιx.[∗singer(x) ∧ ∀y[∗singer(y) → y≤x]])"
           ],
@@ -589,7 +590,7 @@
         {
           "id": "supr-two-singers",
           "sentence": "theSUPR two singers met.",
-          "tree": "[.S [.DP [.D theSUPR ] [.NP [.Num two ] [.NP [.N singer ] [.Pl -s ] ] ] ] [.VP meet ] ]",
+          "tree": "[.S [.DP [.D theSUPR ] [.NP [.Num two ] [.NP [.N singer ] [.PL -s ] ] ] ] [.VP met ] ]",
           "targets": [
             "meet(ιx.[[|x|=2 ∧ ∗singer(x)] ∧ ∀y[[|y|=2 ∧ ∗singer(y)] → y≤x]])"
           ],
@@ -603,5 +604,8 @@
   "reading": {
     "format": "latex",
     "markdown": "# Chapter 9 · The plural\n\nA plural noun is true of sums. The chapter defines it from the singular noun by\nalgebraic closure and then asks what *the* means before a plural.\n\n## 9.3.1 Algebraic closure\n\n**The star** (30): `∗P` is true of every sum of one or more things that P is true\nof. It maps a predicate of type `⟨e,t⟩` to another.\n\n**-s** (31): `λP . ∗P`. In a model with three singers *singers* is true of each\nsinger and of every sum of them. A single singer is included, since *No doctors\nare in the room* is false when one doctor is there. *Maxine are singers* is ruled\nout on other grounds, pragmatic or syntactic.\n\nWith sums in the domain a collective predicate applies to them directly:\n*Maxine, LaVerne, and Patty met* is `meet(mx⊕l⊕p)` (32a), and *Some singers met*\nis `∃x[∗singer(x) ∧ meet(x)]` (32b).\n\nGroup A: the noun is entered as a starred predicate, type `⟨e,t⟩` like the\nsingular.\n\nGroup D: here `-s` is a word of the tree and takes the singular noun by FA.\nThese are (32) and (33b), from Exercise 9. *are* is the identity function.\n\n## 9.3.2 Numerals\n\n**two** (34): `λx . card(x) = 2`, joined to the plural noun by PM. **∅D** (37):\n`λP . λQ . ∃x[P(x) ∧ Q(x)]`, the silent determiner.\n\nGroup F: Exercise 10. Include `∅D` in the tree.\n\n## 9.3.3 Plural definite descriptions\n\n`ιx . ∗singer(x)` is undefined in a model with more than one singer, since many\nindividuals satisfy `∗singer`. The book considers two other entries.\n\n**The sum** (38): *the* ↝ `λP . ⊕P`, the sum of all the Ps. *The two singers* then\ndenotes the sum of every singer in a model with three, because `card(x) = 2`\nrestricts the things summed and leaves the result free.\n\n**The supremum** (41): *the* ↝ `λP . ιx[P(x) ∧ ∀y[P(y) → y ⊑ x]]`, the P of which\nevery P is a part. With three singers no pair contains the others, so *the two\nsingers* is undefined, as it should be. With exactly one singer the entry picks\nout that singer, and it serves for the singular too. The proposal is Sharvy's\n(1980).\n\nEngine note: `theSUPR` is the supremum entry, with `≤` for the book's `⊑`, and\n`theSUM` the sum.\n\nGroups B and C: the supremum entry takes the starred noun and gives an\nindividual, type e, which the verb takes by FA.\n\nGroup E: Exercise 11, with `theSUM`. Compare the two results in a model with\nthree singers.\n\nGroup G: Exercise 12, the same two phrases with `theSUPR`.\n"
+  },
+  "meta": {
+    "source": "after Coppock & Champollion, Invitation to Formal Semantics (draft of 2 September 2026)"
   }
 }

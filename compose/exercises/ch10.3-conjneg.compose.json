@@ -1,8 +1,8 @@
 {
   "compose": 1,
   "id": "ch11-conjneg",
-  "title": "Conjunction & Negation in Event Semantics (§10.3–10.4)",
-  "subtitle": "The event-predicate approach of §10.2, applied to VP coordination and negation, with the diagnostics that motivate the event-quantifier approach.",
+  "title": "Conjunction and Negation in Event Semantics (§10.3–10.4)",
+  "subtitle": "The event-predicate approach of §10.2 applied to VP coordination and negation, and what it predicts",
   "domain": {
     "multiLetterNames": true,
     "constants": {
@@ -266,7 +266,7 @@
     {
       "id": "g2",
       "title": "C. Negation as complement: Hypothesis 2 (§10.3)",
-      "instructions": "notVP ↝ λV.λe.¬V(e), type ⟨⟨v,t⟩,⟨v,t⟩⟩ (47), maps the verb's event set to its complement, and the auxiliary did ↝ λV.V passes it up. The subject joins by Predicate Modification and Existential Closure binds the event. The result asserts only that some event by the subject is not a barking, true whenever Spot did anything besides barking. The textbook rejects this hypothesis on the strength of tree (49).",
+      "instructions": "notVP ↝ λV.λe.¬V(e), type ⟨⟨v,t⟩,⟨v,t⟩⟩ (47), maps the verb's event set to its complement, and the auxiliary did ↝ λV.V passes it up. The subject joins by Predicate Modification and Existential Closure binds the event. The result asserts only that some event by the subject is not a barking, true whenever Spot did anything besides barking. The book rejects this hypothesis on the strength of tree (49).",
       "items": [
         {
           "id": "g2p0",
@@ -297,7 +297,7 @@
     {
       "id": "g3",
       "title": "D. Negation over the event quantifier: Hypothesis 1 (§10.3)",
-      "instructions": "not ↝ λV.¬∃e[V(e)], type ⟨⟨v,t⟩,t⟩ (45), takes the event predicate of the whole clause and binds the event itself, so no Existential Closure is needed. Build the clause to an event predicate ⟨v,t⟩, then apply not by Function Application. The result says there is no such event, which is what \"Spot didn't bark\" means.",
+      "instructions": "not ↝ λV.¬∃e[V(e)], type ⟨⟨v,t⟩,t⟩ (45), takes the event predicate of the whole clause and binds the event itself, so no Existential Closure is needed. Build the clause to an event predicate ⟨v,t⟩, then apply \"not\" by Function Application. The result says there is no such event, which is what \"Spot didn't bark\" means.",
       "items": [
         {
           "id": "g3p0",
@@ -356,5 +356,8 @@
   "reading": {
     "format": "latex",
     "markdown": "# Chapter 10 · Negation and conjunction with event predicates\n\nIf a verb phrase denotes a set of events, *not* and *and* have to do something to\nsuch sets. The chapter tries the entries that suggest themselves and shows what\nthey predict.\n\n## 10.4 Conjunction in event semantics\n\nThe schema of §9.1 gives, at type `⟨v,t⟩`, *and* ↝ `λV′ . λV . λe . [V(e) ∧ V′(e)]`\n(57). *John smoked and drank* comes out as one event that is a smoking and a\ndrinking (59). The book rejects this: John may have smoked slowly and drunk\nquickly, and \"there is only one event for two such contradictory adverbs to\nmodify\".\n\nGroup A: the coordinated VP is type `⟨v,t⟩`, the subject joins by IND and PM, and\nEC binds the one event.\n\nGroup B: the same with an adverb in each conjunct. The formula makes one event\nslow and quick.\n\nA sum-based entry keeps to the approach: the event of the sentence is a sum, with one\npart for each verb phrase. The book asks for such an entry in Exercise 5, with the\nassumption that `θ(e ⊕ e′) = θ(e) ⊕ θ(e′)`.\n\nGroup E: `andSUM` is one answer. Each adverb joins its own verb before the coordinator\napplies.\n\n## 10.3 Negation in event semantics\n\n*Spot didn't bark* means that there is no barking by Spot (43). It lacks the\nreading that some event is not a barking by Spot (44), and \"negation always takes\nscope over the event quantifier\".\n\n**Hypothesis 1** (45): *not* ↝ `λV . ¬∃e.V(e)`, type `⟨⟨v,t⟩,t⟩`, takes the whole\nclause and binds the event itself. The truth conditions are right, and *not* has\nto be interpreted above the subject and above any modifier over the subject.\n\n**Hypothesis 2** (47): *not* ↝ `λV . λe . ¬V(e)`, type `⟨⟨v,t⟩,⟨v,t⟩⟩`, stays in\nplace and maps a set of events to its complement. The result (48) is true if Spot\ndid anything other than bark, and the hypothesis is ruled out.\n\nHypothesis 3 adds negative events and is set aside. Hypothesis 4 changes the\ntype of the verb and is the subject of the next worksheet.\n\nEngine note: the lexicon has Hypothesis 1 as `not` and Hypothesis 2 as `notVP`.\n*did* is the identity function.\n\nGroup C: `notVP` applies to the verb, *did* passes the result up, and EC binds the\nevent over the negation.\n\nGroup D: build the clause to type `⟨v,t⟩` and give it to `not`. No EC is needed.\n"
+  },
+  "meta": {
+    "source": "after Coppock & Champollion, Invitation to Formal Semantics (draft of 2 September 2026)"
   }
 }

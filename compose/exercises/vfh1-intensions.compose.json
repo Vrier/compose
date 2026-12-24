@@ -128,7 +128,7 @@
     {
       "id": "extensions",
       "title": "A. Extensions at a world (§1.2.1)",
-      "instructions": "Every predicate is evaluated at the world w. Determiners, names and “and” have entries in which w does not occur. Compose by Function Application and Predicate Modification.",
+      "instructions": "Every predicate is evaluated at the world w. Determiners, names and \"and\" have entries in which w does not occur. Compose by Function Application and Predicate Modification.",
       "derivations": [
         {
           "id": "ex13",
@@ -159,7 +159,7 @@
     {
       "id": "operator",
       "title": "B. Intensional Function Application (§1.2.2, §1.3.2–1.3.3)",
-      "instructions": "The operator takes a proposition, of type ⟨s,t⟩, and its sister is of type t. Intensional Function Application gives it the sister’s intension. The three entries are the three stages of the analysis: one world described by the novel, the world it describes as it is written in w, and all the worlds compatible with it in w.",
+      "instructions": "The operator takes a proposition, of type ⟨s,t⟩, and its sister is of type t. Intensional Function Application gives it the sister's intension. The three entries are the three stages of the analysis: one world described by the novel, the world it describes as it is written in w, and all the worlds compatible with it in w.",
       "derivations": [
         {
           "id": "ex15",
@@ -189,8 +189,8 @@
     },
     {
       "id": "and",
-      "title": "C. Two entries for “and” (§1.3.1)",
-      "instructions": "The first tree has the extensional “and”, of type ⟨t,⟨t,t⟩⟩, and the second one that takes the intensions of both conjuncts. Compare the results.",
+      "title": "C. Two entries for \"and\" (§1.3.1)",
+      "instructions": "The first tree has the extensional \"and\", of type ⟨t,⟨t,t⟩⟩, and the second one that takes the intensions of both conjuncts. Compare the results.",
       "derivations": [
         {
           "id": "ext",

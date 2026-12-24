@@ -110,7 +110,7 @@
     {
       "id": "basic",
       "title": "A. Three kinds of question (§8.2.1)",
-      "instructions": "“?” with the trace of a silent operator says of a proposition that it is the one its sister expresses. The trace is of type ⟨s,t⟩, and abstraction over it at the top gives a set of propositions, of type ⟨⟨s,t⟩,t⟩.",
+      "instructions": "\"?\" with the trace of a silent operator says of a proposition that it is the one its sister expresses. The trace is of type ⟨s,t⟩, and abstraction over it at the top gives a set of propositions, of type ⟨⟨s,t⟩,t⟩.",
       "derivations": [
         {
           "id": "s9",
@@ -149,7 +149,7 @@
     {
       "id": "height",
       "title": "B. High and low quantifiers (§8.2.3)",
-      "instructions": "“who” and “somebody” have the same entry. Each tree composes. The Wh-Licensing Principle (21) keeps “who” above “?” and “somebody” below it, so the second and third structures are ruled out by the syntax.",
+      "instructions": "\"who\" and \"somebody\" have the same entry. Each tree composes. The Wh-Licensing Principle (21) keeps \"who\" above \"?\" and \"somebody\" below it, so the second and third structures are ruled out by the syntax.",
       "derivations": [
         {
           "id": "s20b",
@@ -179,8 +179,8 @@
     },
     {
       "id": "exercises",
-      "title": "C. Two wh-phrases, and “or” (Ex. 8.1, 8.2)",
-      "instructions": "Both wh-phrases are above “?”. The question with “or” has two structures: “or” joins two interrogatives on the alternative reading and two clauses under one “?” on the polar reading, with the repeated words unpronounced.",
+      "title": "C. Two wh-phrases, and \"or\" (Ex. 8.1, 8.2)",
+      "instructions": "Both wh-phrases are above \"?\". The question with \"or\" has two structures: \"or\" joins two interrogatives on the alternative reading and two clauses under one \"?\" on the polar reading, with the repeated words unpronounced.",
       "derivations": [
         {
           "id": "ex81",

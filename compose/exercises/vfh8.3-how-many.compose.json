@@ -2,7 +2,7 @@
   "compose": 1,
   "id": "vfh8.3-how-many",
   "title": "How-Many Questions (§8.4)",
-  "subtitle": "Plurals, a number argument for “many”, and reconstruction",
+  "subtitle": "Plurals, a number argument for \"many\", and reconstruction",
   "notation": "hk",
   "domain": {
     "multiLetterNames": true,
@@ -98,8 +98,8 @@
   "exercises": [
     {
       "id": "many",
-      "title": "A. “many” with a number (40)",
-      "instructions": "A plural noun is true of an individual when every atomic part of it is of the kind named. |x| is the number of atomic parts of x. “many” takes a number, of type n, before the noun and the predicate.",
+      "title": "A. \"many\" with a number (40)",
+      "instructions": "A plural noun is true of an individual when every atomic part of it is of the kind named. |x| is the number of atomic parts of x. \"many\" takes a number, of type n, before the noun and the predicate.",
       "derivations": [
         {
           "id": "s40a",
@@ -122,7 +122,7 @@
     {
       "id": "question",
       "title": "B. Two structures for the question (§8.4.2)",
-      "instructions": "“how” leaves a trace of type n. In the first tree the rest of the phrase is above “?”, which the Wh-Licensing Principle rules out, and the result is the meaning of a which-question. In the second it is back below “?”.",
+      "instructions": "\"how\" leaves a trace of type n. In the first tree the rest of the phrase is above \"?\", which the Wh-Licensing Principle rules out, and the result is the meaning of a which-question. In the second it is back below \"?\".",
       "derivations": [
         {
           "id": "s44d",

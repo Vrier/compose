@@ -46,4 +46,4 @@ result, which is how opacity is captured.
 Group C: the same mechanism handles every attitude verb, with only the
 accessibility relation changing. Each quantifies over the worlds compatible with
 the subject's attitude in `w`. H&K's ch. 12 triple is believe/know/hope; *think*
-is this set's addition on the same pattern.
+is this worksheet's addition on the same pattern.

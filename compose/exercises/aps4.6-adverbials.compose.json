@@ -515,7 +515,7 @@
       "derivations": [
         {
           "id": "d1",
-          "sentence": "Aparajita didn’t praise Baboloki loudly.",
+          "sentence": "Aparajita didn't praise Baboloki loudly.",
           "tree": "[.NegP not [.EP ∃_e [.VP [.VP [.ΘP Agent Aparajita ] [.V′ praise [.ΘP Patient Baboloki ] ] ] loudly ] ] ]",
           "targets": [
             "¬([∃e: Event(e)](((Agent(Aparajita) ⊓ (Praise ⊓ Patient(Baboloki))) ⊓ Loud)(e)))"
@@ -523,7 +523,7 @@
         },
         {
           "id": "d2",
-          "sentence": "Every passenger didn’t run quickly.",
+          "sentence": "Every passenger didn't run quickly.",
           "tree": "[.NegP not [.EP ∃_e [.VP [.VP [.ΘP Agent [.DP every_x passenger ] ] run ] quickly ] ] ]",
           "targets": [
             "not > every: ¬([∀x: Passenger(x)]([∃e: Event(e)](((Agent(x) ⊓ Run) ⊓ Quick)(e))))",

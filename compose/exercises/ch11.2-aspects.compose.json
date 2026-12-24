@@ -5,7 +5,7 @@
   "domain": {
     "multiLetterNames": true,
     "constants": {
-      "e": "f s g n a b l m o w bi st pi tm el sr mr",
+      "e": "f s g n a b l m o ga bi st pi tm el sr mr",
       "i": "now dawn dusk noon"
     },
     "variables": {
@@ -69,7 +69,7 @@
       "words": [
         "Galadriel"
       ],
-      "denotation": "w"
+      "denotation": "ga"
     },
     {
       "words": [
@@ -346,5 +346,8 @@
   "reading": {
     "format": "latex",
     "markdown": "# Chapter 11 · The perfect\n\nThe perfect and the progressive can be stacked, as in *I have been reading it*\n(31), so the book has two aspect projections under tense.\n\n## 11.2.4 Ordering aspect\n\nOrdering aspect relates the reference time to the time at which the\ninclusion-aspect predicate holds.\n\n**PERF** (43): `λP . λt . ∃t′[t′ < t ∧ P(t′)]`, type `⟨⟨i,t⟩,⟨i,t⟩⟩`. The predicate\nholds at a time before the reference time. *have* is its overt form.\n\n**NPERF** (44): `λP . λt . P(t)`, the head of the projection where there is no\n*have*. PERF stands in the same place, above PFV or PROG.\n\n**PFV** and **PROG** (§11.2.3): `λP . λt . ∃t′[t′ ⊆ t ∧ P(t′)]` and\n`λP . λt . ∃t′[t ⊆ t′ ∧ P(t′)]`.\n\n## 11.2.5 Tense\n\n**Tₙ** ↝ `tₙ` is the reference time. PAST and PRES presuppose that it precedes or\nequals the time of speech, (47) and (50).\n\nIn the past perfect the event precedes a past reference time. In the present\nperfect it precedes the time of speech.\n\nEngine note: a presupposition comes out as `∂(t1 < now)` or `∂(t1 = now)`. `PAST*`\nis the answer to Exercise 10 given in the Tense worksheet, a past tense that can\ntake a modifier.\n\nGroup A: Exercise 10 (ii) has this form. *at dawn* names the reference time, and\nthe event is over by then.\n\nGroup B: Exercise 9 (iii) has this form, with PRES, PERF and PFV.\n\nGroup C: PROG under PERF. The time that PERF puts in the past lies inside the\ntime of the event, so the event need not be over at that time.\n"
+  },
+  "meta": {
+    "source": "after Coppock & Champollion, Invitation to Formal Semantics (draft of 2 September 2026)"
   }
 }

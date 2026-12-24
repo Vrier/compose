@@ -5,7 +5,7 @@
   "domain": {
     "multiLetterNames": true,
     "constants": {
-      "e": "f s g n a b l m o w bi st pi tm el sr mr",
+      "e": "f s g n a b l m o ga bi st pi tm el sr mr",
       "i": "now dawn dusk noon"
     },
     "variables": {
@@ -69,7 +69,7 @@
       "words": [
         "Galadriel"
       ],
-      "denotation": "w"
+      "denotation": "ga"
     },
     {
       "words": [
@@ -297,7 +297,7 @@
     {
       "id": "g0",
       "title": "A. Past tense",
-      "instructions": "Tense is a pronoun with a presupposition (§11.2.5). T₁ denotes t1, a time the context supplies, and PAST ↝ λt : t < now . t, type ⟨i,i⟩ (47), passes it on if it lies before the time of speech and is undefined otherwise. The textbook writes the result t1 with a superscript \"past\"; the colon form is its notation of §8.2.3. PFV puts the event inside the reference time, and NPERF adds nothing. The clause is a predicate of times, and it applies to the time T′ denotes, so the presupposition ends up at the root. The variable t1 stays free.",
+      "instructions": "Tense is a pronoun with a presupposition (§11.2.5). T₁ denotes t1, a time the context supplies, and PAST ↝ λt : t < now . t, type ⟨i,i⟩ (47), passes it on if it lies before the time of speech and is undefined otherwise. The book writes the result t1 with a superscript \"past\"; the colon form is its notation of §8.2.3. PFV puts the event inside the reference time, and NPERF adds nothing. The clause is a predicate of times, and it applies to the time T′ denotes, so the presupposition ends up at the root. The variable t1 stays free.",
       "items": [
         {
           "id": "g0p0",
@@ -355,7 +355,7 @@
     {
       "id": "g2",
       "title": "C. Temporal modifiers",
-      "instructions": "\"At dawn\" gives the reference time itself: it denotes a time, type i, with at ↝ λt.t. The textbook asks for a tense PAST* that lets the clause combine with such a modifier and leaves the entry open (§11.2.5, Exercise 10). The answer used here is PAST* ↝ λt : t < now . λP.λt′.[t′ = t ∧ P(t)]: the clause then takes the modifier by Function Application, and the time it names is identified with t1.",
+      "instructions": "\"At dawn\" gives the reference time itself: it denotes a time, type i, with at ↝ λt.t. The book asks for a tense PAST* that lets the clause combine with such a modifier and leaves the entry open (§11.2.5, Exercise 10). The answer used here is PAST* ↝ λt : t < now . λP.λt′.[t′ = t ∧ P(t)]: the clause then takes the modifier by Function Application, and the time it names is identified with t1.",
       "items": [
         {
           "id": "g2p0",
@@ -432,5 +432,8 @@
   "reading": {
     "format": "latex",
     "markdown": "# Chapter 11 · Tense\n\nA clause has layers: the verb phrase, inclusion aspect, ordering aspect and\ntense. The verb phrase denotes a predicate of times, type `⟨i,t⟩`, and the layers\nabove it place those times with respect to the time of speech.\n\n## 11.2.3 Inclusion aspect\n\nA verb takes a time after its other arguments: *read* ↝ `λy . λx . λt . read(t,x,y)`,\nwhere the book writes the time as a subscript (37).\n\n**PROG** (39): `λP . λt . ∃t′[t ⊆ t′ ∧ P(t′)]`. The reference time lies inside the\ntime of the event.\n\n**PFV** (40): `λP . λt . ∃t′[t′ ⊆ t ∧ P(t′)]`. The time of the event lies inside the\nreference time. A clause with no progressive is taken to be perfective.\n\n**NPERF** (§11.2.4): `λP . λt . P(t)`, the silent head of ordering aspect in a\nclause with no *have*.\n\n## 11.2.5 Tense\n\nTense is a pronoun. **Tₙ** ↝ `tₙ` (45), type i: the reference time, with a value\nfrom the assignment.\n\n**PAST** (47) is a partial identity function on times, type `⟨i,i⟩`: it returns t if\nt precedes the time of speech and is undefined otherwise. **PRES** (50) does the\nsame for a t equal to the time of speech. The book writes the results with the\nsuperscripts *past* and *pres*.\n\nThat the time is past is presupposed. If it were asserted (46), *No* in answer to\n*Did you turn off the stove?* would be true whenever the time in question is not a\npast one, whatever happened to the stove.\n\nThe tense and its pronoun make a time, T′. The aspect phrase is a predicate of\ntimes, type `⟨i,t⟩`, and applies to it.\n\nEngine note: a presupposition is written with a colon in an entry, `λt : t < now .\nt`, and comes out as `∂(t1 < now)` in the formula. `t1` stays free.\n\nGroup A: tree (49) with other words. All steps are FA.\n\nGroup B: Exercise 6 is of this form. The event is in progress at the time of\nspeech.\n\nGroup E: Exercise 7. If the time of speech is an instant, PFV asks for an event\ninside an instant, and \"since no extended event can be contained in an instant,\nthe sentence is infelicitous\". It has a habitual reading.\n\n### Temporal modifiers\n\nExercise 10 asks for a tense `PAST*` that lets the clause take a modifier such as\n*at 5pm*. The book leaves the entry to the reader. The set uses\n`λt : t < now . λP . λt′ . [t′ = t ∧ P(t)]`: with its pronoun it takes the aspect\nphrase and gives a predicate of times, which the modifier fills.\n\nGroups C and D: *at* is the identity function, so *at dawn* denotes a time. C has\nPFV and D has PROG. Only PFV puts the whole event inside the reference time, so\nonly the sentences in C imply that it was completed (Exercises 4 and 5).\n"
+  },
+  "meta": {
+    "source": "after Coppock & Champollion, Invitation to Formal Semantics (draft of 2 September 2026)"
   }
 }

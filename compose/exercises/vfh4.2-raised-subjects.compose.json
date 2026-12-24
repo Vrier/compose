@@ -210,11 +210,11 @@
     {
       "id": "modal",
       "title": "C. Raising the modal (Ex. 4.4)",
-      "instructions": "In the first tree “must f₁” has raised over the subject and left a trace of its own type, ⟨⟨s,t⟩,t⟩. In the second it has left no trace. Compare the results with the two readings of group A.",
+      "instructions": "In the first tree \"must f₁\" has raised over the subject and left a trace of its own type, ⟨⟨s,t⟩,t⟩. In the second it has left no trace. Compare the results with the two readings of group A.",
       "derivations": [
         {
           "id": "trace",
-          "sentence": "Somebody must have slept here. (trace of the modal’s type)",
+          "sentence": "Somebody must have slept here. (trace of the modal's type)",
           "tree": "[.S [.M must f1 ] [.LP 3 [.S somebody [.LP 2 [.S t_3<<s,t>,t> [.S t_2 have-slept-here ] ] ] ] ] ]",
           "targets": [
             "Ex[person(w0,x) & Aw'[f1(w0)(w') -> sleep_here(w',x)]]"
@@ -264,7 +264,7 @@
     {
       "id": "efa",
       "title": "E. A trace of type ⟨s,⟨⟨e,t⟩,t⟩⟩ (Ex. 4.7)",
-      "instructions": "The trace is of the type of the subject’s intension. Its sister is of type ⟨e,t⟩, and neither Function Application nor IFA applies. Extensionalizing Function Application applies the trace to w first. Above, IFA gives the abstract the subject’s intension.",
+      "instructions": "The trace is of the type of the subject's intension. Its sister is of type ⟨e,t⟩, and neither Function Application nor IFA applies. Extensionalizing Function Application applies the trace to w first. Above, IFA gives the abstract the subject's intension.",
       "derivations": [
         {
           "id": "ex47",

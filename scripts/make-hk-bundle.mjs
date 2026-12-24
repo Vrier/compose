@@ -16,13 +16,13 @@ const OUTDIR = path.join(ROOT, 'compose', 'bundles');
 const OUT = path.join(OUTDIR, 'heim-kratzer.compose-bundle.json');
 
 const CHAPTERS = [
-  { prefix: 'hk1',  label: '§1',  title: 'Conventions & the Fregean Program' },
-  { prefix: 'hk2',  label: '§2',  title: 'Function Application & Semantic Types' },
-  { prefix: 'hk4',  label: '§4',  title: 'Predicates, Modifiers & the Definite Article' },
-  { prefix: 'hk5',  label: '§5',  title: 'Relative Clauses & Predicate Abstraction' },
+  { prefix: 'hk1',  label: '§1',  title: 'Conventions and the Fregean Program' },
+  { prefix: 'hk2',  label: '§2',  title: 'Functional Application and Semantic Types' },
+  { prefix: 'hk4',  label: '§4',  title: 'Predicates, Modifiers and the Definite Article' },
+  { prefix: 'hk5',  label: '§5',  title: 'Relative Clauses and Predicate Abstraction' },
   { prefix: 'hk6',  label: '§6',  title: 'Quantifiers: Their Semantic Type' },
-  { prefix: 'hk7',  label: '§7',  title: 'Quantification & Grammar' },
-  { prefix: 'hk9',  label: '§9',  title: 'Bound & Referential Pronouns' },
+  { prefix: 'hk7',  label: '§7',  title: 'Quantification and Grammar' },
+  { prefix: 'hk9',  label: '§9',  title: 'Bound and Referential Pronouns' },
   { prefix: 'hk12', label: '§12', title: 'First Steps Towards an Intensional Semantics' },
 ];
 

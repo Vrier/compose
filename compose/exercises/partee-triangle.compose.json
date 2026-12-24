@@ -196,7 +196,7 @@
     {
       "id": "g2",
       "title": "B. BE: predicative NPs (defs. 14–16)",
-      "instructions": "English be means apply-predicate, λP.λx.P(x) (Williams 1983; Partee's (16)). When its complement is a quantifier, the BE shift lowers it to ⟨e,t⟩: BE(P) = λx.P(λy.y = x).",
+      "instructions": "English \"be\" means apply-predicate, λP.λx.P(x) (Williams 1983; Partee's (16)). When its complement is a quantifier, the BE shift lowers it to ⟨e,t⟩: BE(P) = λx.P(λy.y = x).",
       "derivations": [
         {
           "id": "d1",
@@ -204,7 +204,7 @@
           "sentence": "John is a man.",
           "hints": [
             "a man is a quantifier λY.∃x[man(x) ∧ Y(x)] — but is wants a predicate. Apply the BE shift.",
-            "BE(⟦a man⟧) = λx.∃y[man(y) ∧ y = x] = λx.man(x) — Partee’s computation (21): BE(a man) = man."
+            "BE(⟦a man⟧) = λx.∃y[man(y) ∧ y = x] = λx.man(x) — Partee's computation (21): BE(a man) = man."
           ],
           "targets": [
             "man(j)"
@@ -309,6 +309,7 @@
   },
   "meta": {
     "author": "Thomas Stephen",
+    "source": "after Partee 1986, Noun Phrase Interpretation and Type-Shifting Principles",
     "license": "MIT",
     "difficulty": "challenge"
   }

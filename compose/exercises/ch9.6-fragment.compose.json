@@ -1,8 +1,8 @@
 {
   "compose": 1,
   "id": "ch10-fragment",
-  "title": "The Full Fragment (§9.5)",
-  "subtitle": "The book's §9.5.4 translations: once the domain has sums, every verb is starred and holds distributively of sums. Capstone, including cumulative readings via the relational star.",
+  "title": "The Full Fragment (§9.4–9.5)",
+  "subtitle": "The translations of §9.5.4, with every verb starred, and a cumulative reading",
   "domain": {
     "multiLetterNames": true,
     "constants": {
@@ -91,19 +91,19 @@
       "words": [
         "two"
       ],
-      "denotation": "Lx.card(x)=2"
+      "denotation": "Lx.|x|=2"
     },
     {
       "words": [
         "three"
       ],
-      "denotation": "Lx.card(x)=3"
+      "denotation": "Lx.|x|=3"
     },
     {
       "words": [
         "four"
       ],
-      "denotation": "Lx.card(x)=4"
+      "denotation": "Lx.|x|=4"
     },
     {
       "words": [
@@ -132,8 +132,7 @@
     },
     {
       "words": [
-        "andE",
-        "andSUM"
+        "andE"
       ],
       "denotation": "Ly.Lz.z⊕y"
     },
@@ -175,7 +174,7 @@
         "the",
         "theSUPR"
       ],
-      "denotation": "LP.Iz.[P(z) & Ax[P(x) -> x≤z]]"
+      "denotation": "LX.Ix.[X(x) & Ay[X(y) -> y≤x]]"
     },
     {
       "words": [
@@ -208,7 +207,7 @@
     {
       "id": "g0",
       "title": "A. Starred verbs and distributivity over sums",
-      "instructions": "Once plural individuals live in the domain, a verb like smoke holds of a sum whenever it holds of each atom, so the fragment stars every verb: smokes ↝ λx.∗smoke(x) (§9.5.4). Form the plural subject with andE (λyλz.z⊕y), which sums two entities, and apply the starred verb. ∗smoke(mx⊕l) is true just in case Maxine and LaVerne both smoke, so the star delivers the distributive reading with no separate distributivity operator.",
+      "instructions": "Once plural individuals live in the domain, a verb like \"smoke\" holds of a sum whenever it holds of each atom, so the fragment stars every verb: smokes ↝ λx.∗smoke(x) (§9.5.4). Form the plural subject with andE (λy.λz.z⊕y), which sums two entities, and apply the starred verb. ∗smoke(mx⊕l) is true just in case Maxine and LaVerne both smoke, so the star delivers the distributive reading with no separate distributivity operator.",
       "items": [
         {
           "id": "g0p0",
@@ -237,7 +236,7 @@
     {
       "id": "g1",
       "title": "B. Starred transitive verbs",
-      "instructions": "Transitive verbs are starred too: caught ↝ λyλx.∗catch(x,y), own ↝ λyλx.∗own(x,y) (§9.5.4). The object is taken first, then the subject, giving a flat ∗catch(subject, object). With singular arguments the star is vacuous, and the entry is uniform across singular and plural.",
+      "instructions": "Transitive verbs are starred too: caught ↝ λy.λx.∗catch(x,y), own ↝ λy.λx.∗own(x,y) (§9.5.4). The object is taken first, then the subject, giving a flat ∗catch(subject, object). With singular arguments the star is vacuous, and the entry is uniform across singular and plural.",
       "items": [
         {
           "id": "g1p0",
@@ -266,12 +265,12 @@
     {
       "id": "g2",
       "title": "C. The plural morpheme with a starred verb",
-      "instructions": "Combine the pieces: the plural noun is [.N singer ] + [.Pl -s ] (-s ↝ λP.∗P), the silent ∅D ↝ λPλQ.∃x[P(x) ∧ Q(x)] turns it into a quantifier, and the starred verb supplies the predicate. \"Some singers smoke\" quantifies existentially over singer-sums that smoke.",
+      "instructions": "Build the plural noun from \"singer\" and the plural morpheme, -s ↝ λP.∗P. \"Some\" makes a quantifier of it, and the starred verb supplies the predicate. \"Some singers smoke\" quantifies existentially over singer-sums that smoke.",
       "items": [
         {
           "id": "g2p0",
           "sentence": "Some singers smoke.",
-          "tree": "[.S [.DP [.D some ] [.NP [.N singer ] [.Pl -s ] ] ] [.VP smoke ] ]",
+          "tree": "[.S [.DP [.D some ] [.NP [.N singer ] [.PL -s ] ] ] [.VP smoke ] ]",
           "reading": {
             "section": "9.5.4"
           },
@@ -289,12 +288,12 @@
         {
           "id": "g3p0",
           "sentence": "Maxine, LaVerne and Patty own four toothbrushes. (cumulative)",
-          "tree": "[.S [.DP [.DP Maxine ] [.&DP [.& andE ] [.DP [.DP LaVerne ] [.&DP [.& andE ] [.DP Patty ] ] ] ] ] [.VP [.V own ] [.DP [.D ∅D ] [.NP [.Num four ] [.NP [.N toothbrush ] [.Pl -s ] ] ] ] ] ]",
+          "tree": "[.S [.DP [.DP Maxine ] [.&DP [.& andE ] [.DP [.DP LaVerne ] [.&DP [.& andE ] [.DP Patty ] ] ] ] ] [.VP [.V own ] [.DP [.D ∅D ] [.NP [.Num four ] [.NP [.N toothbrush ] [.PL -s ] ] ] ] ] ]",
           "reading": {
             "section": "9.4"
           },
           "targets": [
-            "∃x[[card(x)=4 ∧ ∗toothbrush(x)] ∧ ∗own(mx⊕(l⊕pt),x)]"
+            "∃x[[|x|=4 ∧ ∗toothbrush(x)] ∧ ∗own(mx⊕(l⊕pt),x)]"
           ]
         }
       ]
@@ -303,5 +302,8 @@
   "reading": {
     "format": "latex",
     "markdown": "# Chapter 9 · The fragment with plurals\n\nThe summary of chapter 9 puts the entries together. Its verbs are starred, since\nthe domain now has sums.\n\n## 9.5.4 Translations\n\n**Verbs**: *smokes* ↝ `λx . ∗smoke(x)`, *caught* ↝ `λy . λx . ∗catch(y)(x)`, *own*\n↝ `λy . λx . ∗own(y)(x)`. A starred verb is true of a sum when the sum can be\nbuilt from things, or pairs, that the plain verb is true of. For an individual\nthat is an atom the star adds nothing.\n\n**Plural and determiners**: *-s* ↝ `λP . ∗P`. *the* ↝ `λP . ιz[P(z) ∧ ∀x[P(x) → x ⊑\nz]]`, the supremum entry of §9.3.3 for singular and plural alike. `∅D` ↝\n`λP . λQ . ∃x[P(x) ∧ Q(x)]`.\n\n**Numerals**: *two* ↝ `λx . card(x) = 2`.\n\nGroup A: `λy . λz . z⊕y` sums the names and the starred verb takes the sum.\n`∗smoke` is true of a sum of two people when both smoke, so the reading is\ndistributive with no further operator.\n\nGroup B: the object fills the verb first. The formulas are written\n`∗catch(x,y)`, the catcher first.\n\nGroup C: `-s` stars the noun, the determiner makes a quantifier, and the\nquantifier takes the VP.\n\n## 9.4 Cumulative readings\n\n**The relational star** (44): `∗own` relates two sums when they are the sums of\nthe first and of the second members of some pairs that *own* relates.\n\nGroup D: sentence (45), whose translation is\n`∃x[∗toothbrush(x) ∧ card(x) = 4 ∧ ∗own(mx⊕l⊕p,x)]`. The object is a quantifier,\nso either shift the verb with RaiseO or raise the object.\n"
+  },
+  "meta": {
+    "source": "after Coppock & Champollion, Invitation to Formal Semantics (draft of 2 September 2026)"
   }
 }

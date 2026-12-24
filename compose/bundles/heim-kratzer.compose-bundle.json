@@ -6,22 +6,22 @@
     {
       "prefix": "hk1",
       "label": "§1",
-      "title": "Conventions & the Fregean Program"
+      "title": "Conventions and the Fregean Program"
     },
     {
       "prefix": "hk2",
       "label": "§2",
-      "title": "Function Application & Semantic Types"
+      "title": "Functional Application and Semantic Types"
     },
     {
       "prefix": "hk4",
       "label": "§4",
-      "title": "Predicates, Modifiers & the Definite Article"
+      "title": "Predicates, Modifiers and the Definite Article"
     },
     {
       "prefix": "hk5",
       "label": "§5",
-      "title": "Relative Clauses & Predicate Abstraction"
+      "title": "Relative Clauses and Predicate Abstraction"
     },
     {
       "prefix": "hk6",
@@ -31,12 +31,12 @@
     {
       "prefix": "hk7",
       "label": "§7",
-      "title": "Quantification & Grammar"
+      "title": "Quantification and Grammar"
     },
     {
       "prefix": "hk9",
       "label": "§9",
-      "title": "Bound & Referential Pronouns"
+      "title": "Bound and Referential Pronouns"
     },
     {
       "prefix": "hk12",
@@ -107,7 +107,7 @@
               {
                 "id": "g0p0",
                 "sentence": "Ann",
-                "tree": "[.DP [.N Ann ] ]",
+                "tree": "[.NP [.N Ann ] ]",
                 "targets": [
                   "a"
                 ],
@@ -129,7 +129,7 @@
               {
                 "id": "g0p2",
                 "sentence": "Ann smokes.",
-                "tree": "[.S [.DP [.N Ann ] ] [.VP [.V smokes ] ] ]",
+                "tree": "[.S [.NP [.N Ann ] ] [.VP [.V smokes ] ] ]",
                 "targets": [
                   "smoke(a)"
                 ],
@@ -143,16 +143,19 @@
         "reading": {
           "format": "latex",
           "markdown": "# Chapter 1 · Truth-conditional semantics and the Fregean programme\n\nNotation key for the H&K bundle. No trees to compose yet.\n\nA semantic theory pairs each sentence with its truth conditions, composed from\nthe meanings of its parts (§1.1–1.2).\n\n## 1.3 Sets and characteristic functions\n\nA set can be listed (`{a, b, c}`) or abstracted (`{x : x is a cat}`). Every set\nhas a characteristic function, `1` for members and `0` otherwise, and a set and\nits characteristic function are interchangeable. The bundle uses functions\nthroughout, so `⟦cat⟧` is `λx . cat(x)=1`, where `cat(x)=1` says that the value\nof the characteristic function at `x` is `1`.\n\n## 2 Notation key for the bundle\n\nEach convention debuts in chapter 2: `⟦·⟧` and *=1 iff* (§2.1), characteristic\nfunctions (§2.2), the types (§2.3), λ (§2.5).\n\n- `⟦α⟧` is the denotation of `α`. `⟦α⟧^g` adds an assignment (chs. 5, 9),\n  `⟦α⟧^w` a world (ch. 12).\n- Types: `e` individuals, `t` truth values, `⟨σ,τ⟩` functions from `σ` to `τ`.\n  So `⟨e,t⟩` is a one-place predicate, `⟨e,⟨e,t⟩⟩` a transitive verb, and\n  `⟨⟨e,t⟩,t⟩` a generalised quantifier.\n- `D_σ` is the domain of type `σ`.\n- `=1`: predicates are characteristic functions, so conditions read `P(x)=1`\n  and `∀x[P(x)=1 → Q(x)=1]`. The engine treats `P(x)=1` and `P(x)` alike.\n- λ-notation: `λx . φ` is the function mapping each `x` to `φ`. A partial\n  function carries a domain condition after the colon, `λx : ψ . φ`, defined\n  only where `ψ` holds. The colon belongs to H&K's λ-notation from its\n  introduction (§2.5) and is usually suppressed; ch. 4 puts it to work for\n  presuppositions.\n\n## The plan\n\nOne fragment, built incrementally: FA and the basic types (ch. 2), PM and the\npartial definite article (ch. 4), PA and relative clauses (ch. 5), generalised\nquantifiers (ch. 6), quantifier movement (ch. 7), pronouns and binding (ch. 9),\nintensions (ch. 12).\n\nGroup A: a name denotes an individual, type `e`; a predicate denotes a\ncharacteristic function, type `⟨e,t⟩`, written with `=1`. These two leaf\ndenotations are the atoms everything else is built from.\n"
+        },
+        "meta": {
+          "source": "after Heim & Kratzer, Semantics in Generative Grammar (Blackwell, 1998)"
         }
       }
     },
     {
       "key": "hk2-fa",
-      "title": "Function Application & Semantic Types (§2.1–2.4)",
+      "title": "Functional Application and Semantic Types (§2.1–2.4)",
       "content": {
         "compose": 1,
         "id": "hk2-fa",
-        "title": "Function Application & Semantic Types (§2.1–2.4)",
+        "title": "Functional Application and Semantic Types (§2.1–2.4)",
         "subtitle": "Heim & Kratzer: the first Fregean fragment, with FA, types e and t, transitive verbs and connectives",
         "notation": "hk",
         "domain": {
@@ -372,17 +375,20 @@
         "reading": {
           "format": "latex",
           "markdown": "# Chapter 2 · Executing the Fregean programme\n\nA lexicon assigns each word a denotation, and composition rules combine them up\nthe tree. The chapter 2 fragment covers proper names and (in)transitive verbs.\n\n## 2.1 Denotations and semantic types\n\nNames denote individuals (type `e`), sentences denote truth values (type `t`),\nand an intransitive verb denotes the characteristic function of a set, type\n`⟨e,t⟩`: `⟦smokes⟧` is `λx . smoke(x)=1`.\n\n**FA** (§2.1): if α is a branching node with daughters β and γ, and `⟦β⟧` is a\nfunction whose domain contains `⟦γ⟧`, then `⟦α⟧ = ⟦β⟧(⟦γ⟧)`. **NN**: if α has a\nsingle daughter β, then `⟦α⟧ = ⟦β⟧`.\n\nChapter 2 states these only as the anonymous rules (S1)–(S6); the names FA and\nNN, the general statements and the type labels are §3.1's. The bundle uses them\nfrom the start.\n\nGroup A: the subject feeds the verb by FA. *Ann is boring* looks ahead, since\nthe chapter 2 fragment has no adjectives; the vacuous copula `⟦is⟧ = λf . f` is\n§4.1's entry, previewed here.\n\n## 2.3 Transitive verbs and Schönfinkelisation\n\nA transitive verb takes its two arguments one at a time, Schönfinkelised and\nobject first: `⟦likes⟧` is `λy . λx . like(x,y)=1`, type `⟨e,⟨e,t⟩⟩`.\n\nGroup B: FA applies twice, object into the verb, then subject into the VP.\n\n## 2.4 Sentential connectives\n\n`⟦it is not the case that⟧` is `λp . ¬p`, type `⟨t,t⟩`; sentential `⟦and⟧` is\n`λp . λq . q ∧ p`, type `⟨t,⟨t,t⟩⟩`. Both take whole sentences as arguments.\n\nGroup C: the entries answer the book's own exercises, §2.1's exercise on\nconnectives (Exercises 2 and 3).\n\nEngine note: chapter 3 recasts composition as type-driven, with the types\ndeciding which rule applies, and FA firing where one sister is a function\ndefined on the other's denotation. The engine works the same way.\n"
+        },
+        "meta": {
+          "source": "after Heim & Kratzer, Semantics in Generative Grammar (Blackwell, 1998)"
         }
       }
     },
     {
       "key": "hk4-definites",
-      "title": "Predicates, Modifiers & the Definite Article (§4.3–4.5)",
+      "title": "Predicates, Modifiers and the Definite Article (§4.3–4.5)",
       "content": {
         "compose": 1,
         "id": "hk4-definites",
-        "title": "Predicates, Modifiers & the Definite Article (§4.3–4.5)",
-        "subtitle": "Heim & Kratzer: Predicate Modification and Frege's partial 'the'",
+        "title": "Predicates, Modifiers and the Definite Article (§4.3–4.5)",
+        "subtitle": "Heim & Kratzer: Predicate Modification and Frege's partial \"the\"",
         "notation": "hk",
         "domain": {
           "multiLetterNames": true,
@@ -612,16 +618,19 @@
         "reading": {
           "format": "latex",
           "markdown": "# Chapter 4 · Nonverbal predicates, modifiers, and the definite article\n\n*Is* and *a* are vacuous, `λX . X` (§4.1). *Is a cat* does the work of *cat*.\n\n## 4.3 Predicate Modification\n\n**PM** (§4.3.1): if both daughters are type `⟨e,t⟩`, the node denotes the\npredicate true of `x` iff both daughters are, their intersection. FA handles\neverything else.\n\nGroup A: *gray cat* and *cat in Texas* compose by PM; `⟦in⟧` saturates its\nobject first, then the PP joins the noun by PM. Nonintersective adjectives\n(*former*, *alleged*) fall outside PM (§4.3.3).\n\n## 4.4 The definite article\n\n**the** (§4.4.1): partial, type `⟨⟨e,t⟩,e⟩`, defined only if the predicate has\nexactly one satisfier, and returning that individual. In\n`λf : ∃!x[f(x)=1] . ιx[f(x)=1]`, the condition after the colon is presupposed\nand the value after the dot asserted (§4.4.2). Failure leaves the sentence\nneither true nor false, whereas a type mismatch is visible from the types alone\n(§4.4.4).\n\nGroup B: the presupposition rides up through the vacuous copula to the whole\nsentence.\n\n## 4.5 Modifiers in definite descriptions\n\nCompose the modifier first (PM), then the article, so *the gray cat*\npresupposes uniqueness among the gray cats.\n\nGroup C: the same pipeline with *fond of Joe* and a relative-clause restrictor;\nhow the clause gets its `⟨e,t⟩` meaning is ch. 5 (PA).\n"
+        },
+        "meta": {
+          "source": "after Heim & Kratzer, Semantics in Generative Grammar (Blackwell, 1998)"
         }
       }
     },
     {
       "key": "hk5-relatives",
-      "title": "Relative Clauses & Predicate Abstraction (§5.1–5.3)",
+      "title": "Relative Clauses and Predicate Abstraction (§5.1–5.3)",
       "content": {
         "compose": 1,
         "id": "hk5-relatives",
-        "title": "Relative Clauses & Predicate Abstraction (§5.1–5.3)",
+        "title": "Relative Clauses and Predicate Abstraction (§5.1–5.3)",
         "subtitle": "Heim & Kratzer: traces, variable binding, and the third composition rule",
         "notation": "hk",
         "domain": {
@@ -826,7 +835,7 @@
             "items": [
               {
                 "id": "g1p0",
-                "sentence": "which John abandoned t",
+                "sentence": "which John abandoned",
                 "tree": "[.CP [.C which ] [.LP 1 [.S [.DP John ] [.VP [.V abandoned ] [.DP t1 ] ] ] ] ]",
                 "targets": [
                   "λx.abandon(j,x)"
@@ -837,7 +846,7 @@
               },
               {
                 "id": "g1p1",
-                "sentence": "picture which John abandoned t",
+                "sentence": "picture which John abandoned",
                 "tree": "[.NP [.NP picture ] [.CP [.C which ] [.LP 1 [.S [.DP John ] [.VP [.V abandoned ] [.DP t1 ] ] ] ] ] ]",
                 "targets": [
                   "λx.picture(x) ∧ abandon(j,x)"
@@ -848,7 +857,7 @@
               },
               {
                 "id": "g1p2",
-                "sentence": "movie which Mary saw t",
+                "sentence": "movie which Mary saw",
                 "tree": "[.NP [.NP movie ] [.CP [.C which ] [.LP 1 [.S [.DP Mary ] [.VP [.V saw ] [.DP t1 ] ] ] ] ] ]",
                 "targets": [
                   "λx.movie(x) ∧ see(m,x)"
@@ -903,6 +912,9 @@
         "reading": {
           "format": "latex",
           "markdown": "# Chapter 5 · Relative clauses, variables, and variable binding\n\nA restrictive relative clause is an intersective modifier: following Quine,\n*which is empty* denotes the same `⟨e,t⟩` property as *empty* and combines with\nthe head noun by PM. The chapter's problem is how a clause containing a gap\ncomes to denote a property at all.\n\n## 5.1 Relative clauses as predicates\n\nPM gives *house which is empty* the value true of anything that is a house and\nis empty, and ch. 4's partial *the* applies to that, defined iff there is\nexactly one empty house. Non-restrictive relatives, as in *The house, which is\nempty, is available*, presuppose a unique house and are set aside (§5.1).\n\n## 5.2 Inside the relative clause: traces and variables\n\nAn object gap is the hard case: the target is the property true of `x` iff John\nabandoned `x`, and that is the value of no subtree. The trace cannot pick up a\nreferent (§5.2.1), since no individual-denoting constituent is available and\nusing the containing DP is circular. §5.2.2 makes the trace a variable,\ninterpreted relative to an assignment.\n\n**Pronouns and Traces** (§5.2.2): relative to an assignment `g`, a trace `tᵢ` or\npronoun denotes `g(i)`, type `e`.\n\n## 5.2.3 Predicate Abstraction\n\n**PA** (§5.2.3): if α is a branching node whose daughters are an index `i` and a\nnode β, then `⟦α⟧^g = λx . ⟦β⟧^{g[i→x]}`.\n\nThe relative pronoun passes the abstract up unchanged. Seam: in §5.2.3 the\npronoun is syncategorematic, \"not simply vacuous\"; the vacuous-pronoun treatment\nimplemented here is the ch. 7 revision, back-applied so that one rule set serves\nboth chapters. The rule as stated above is likewise the book's final form, while\n§5.2.3's debut version abstracts directly over the pronoun's index.\n\nGroup A: subject gaps compose the same way, with PA over the trace index.\n\nGroup B: the subject and verb compose around the trace, and PA abstracts over\nthe index afterwards.\n\n## 5.3 Multiple variables and such-that relatives\n\nPA scales to multiple variables and to *such that* relatives, where *such* binds\nthe clause-internal index. Once indices drive PA the rule serves every binder in\nthe grammar, and ch. 7 reuses it for quantifier raising.\n\nGroup C: the quantified heads borrow `⟦every⟧` and `⟦no⟧` from §6.4; ch. 5\nitself stops at definite heads.\n"
+        },
+        "meta": {
+          "source": "after Heim & Kratzer, Semantics in Generative Grammar (Blackwell, 1998)"
         }
       }
     },
@@ -1164,16 +1176,19 @@
         "reading": {
           "format": "latex",
           "markdown": "# Chapter 6 · Quantifiers: their semantic type\n\nQuantificational DPs denote neither individuals (§6.1, where the entailment\npatterns of *no man* and *only John* diverge from those of names) nor sets of\nindividuals (§6.2). §6.3 gives the Fregean answer.\n\n## 6.3 Generalised quantifiers\n\nIn *Nothing vanished* the VP is `⟨e,t⟩` and the sentence must be `t`, so under\nFA the subject is a function from `⟨e,t⟩` to `t`, type `⟨⟨e,t⟩,t⟩`: a\ngeneralised quantifier. The entries are `⟦something⟧ = λf . ∃x[f(x)=1]`,\n`⟦nothing⟧ = λf . ¬∃x[f(x)=1]` and `⟦everything⟧ = λf . ∀x[f(x)=1]`.\n\nGroup A: a quantificational DP is a second-order property of type `⟨⟨e,t⟩,t⟩`\nand takes the VP predicate as its argument.\n\n## 6.4 Quantifying determiners\n\nA determiner takes the noun restrictor first, type `⟨⟨e,t⟩,⟨⟨e,t⟩,t⟩⟩`:\n`⟦every⟧ = λf . λg . ∀x[f(x)=1 → g(x)=1]`,\n`⟦no⟧ = λf . λg . ¬∃x[f(x)=1 ∧ g(x)=1]`,\n`⟦some⟧ = λf . λg . ∃x[f(x)=1 ∧ g(x)=1]`. In each case the two nodes compose by\nFA.\n\nGroup B: FA applies twice, restrictor first, then scope.\n\n## 6.7 Presuppositional quantifier phrases: both and neither\n\nWith one cat or three, *Neither cat has stripes* is neither true nor false.\nH&K's entry is partial, defined only where the restrictor has exactly two\nmembers, and it predicts that the sentence presupposes there to be exactly two\ncats: `⟦neither⟧ = λf : |f|=2 . λg . ¬∃x[f(x)=1 ∧ g(x)=1]`, and `⟦both⟧` the\nsame condition with `∀x[f(x)=1 → g(x)=1]`.\n\n§6.7.2: such presupposition is incompatible with a strictly relational theory,\nsince a relation between sets is total and cannot leave the\nnot-exactly-two-cats case truth-valueless. Partiality is essential.\n\nEngine note: `card2(f)` and `|f|=2` are the same condition on the\ncharacteristic function.\n\nGroup C: the presupposition projects up to the whole sentence.\n"
+        },
+        "meta": {
+          "source": "after Heim & Kratzer, Semantics in Generative Grammar (Blackwell, 1998)"
         }
       }
     },
     {
       "key": "hk7-quantification",
-      "title": "Quantification & Grammar (§7.1–7.3, §7.5)",
+      "title": "Quantification and Grammar (§7.1–7.3, §7.5)",
       "content": {
         "compose": 1,
         "id": "hk7-quantification",
-        "title": "Quantification & Grammar (§7.1–7.3, §7.5)",
+        "title": "Quantification and Grammar (§7.1–7.3, §7.5)",
         "subtitle": "Heim & Kratzer: object quantifiers in situ (RaiseO) and by movement (QR with PA), scope, binding",
         "notation": "hk",
         "domain": {
@@ -1364,7 +1379,7 @@
           {
             "id": "g2",
             "title": "C. Scope ambiguity and inverse scope (§7.5.1)",
-            "instructions": "With two quantifiers, movement derives both scope orders, while the in-situ proposals the book considers predict only the linear one; richer in-situ type regimes exist (n. 24). Raise the quantifiers in either order, and PA gives two non-equivalent LFs. Build the LF for each reading.",
+            "instructions": "With two quantifiers, movement derives both scope orders, while the in-situ proposals the book considers predict only the linear one; richer in-situ type regimes exist (n. 24). Each tree is the LF of one reading, with both quantifiers already raised. The two orders of raising give two LFs that are not equivalent.",
             "items": [
               {
                 "id": "g2p0",
@@ -1404,7 +1419,7 @@
           {
             "id": "g3",
             "title": "D. Quantifiers that bind pronouns (§7.5.3)",
-            "instructions": "When the raised subject's trace and a pronoun share an index, PA abstracts over both and binds the pronoun as a variable. Raise the subject (index 1) over a clause whose object pronoun is himself₁.",
+            "instructions": "When the raised subject's trace and a pronoun share an index, PA abstracts over both and binds the pronoun as a variable. In each tree the subject is already raised, with index 1, over a clause whose object pronoun has the same index.",
             "items": [
               {
                 "id": "g3p0",
@@ -1434,16 +1449,19 @@
         "reading": {
           "format": "latex",
           "markdown": "# Chapter 7 · Quantification and grammar\n\nSubject quantifiers compose by FA. Object quantifiers do not, and chapter 7\ngives two repairs, weighing them at §7.5.\n\n## 7.1 The problem of quantifiers in object position\n\nThe verb is `⟨e,⟨e,t⟩⟩` and the object `⟨⟨e,t⟩,t⟩`. Neither sister has the other\nin its domain, so FA yields no value for the VP.\n\n## 7.2 Repair in situ: flexible types (RaiseO)\n\nLeave the quantifier in place and retype. The book's illustrated variant retypes\nthe quantifier, giving a \"type-shifted homonym\" of *every*, and invites the\nreader to try the other possibility. That other, verb-retyping variant is\nendnote 7's exercise, credited to Montague, and is what RaiseO implements:\n`⟨e,⟨e,t⟩⟩ → ⟨⟨⟨e,t⟩,t⟩,⟨e,t⟩⟩`, then FA twice, with no movement.\n\nGroup A: apply RaiseO to the verb so the quantifier fits in situ.\n\n## 7.3 Repair by movement: Quantifier Raising and PA\n\nMove the object, adjoin it above the clause and leave a co-indexed trace; PA\n(ch. 5) turns the remnant into `⟨e,t⟩`, and the quantifier applies. The book's\nLF is *[every linguist] 1 [John offended t₁]*, obtaining the correct result\nwithout a type-shifted homonym of *every*. The truth conditions match RaiseO.\n\nGroup B: raise the quantifier, then let PA supply the predicate it needs.\n\n## 7.5.1 Scope ambiguity and inverse scope\n\n*Somebody offended everybody* \"has two readings, not just one\": linear, with one\noffender for all, and inverse, where each was offended and the offenders may\ndiffer. Raising the quantifiers in either order gives both LFs, while the\nin-situ proposals the book considers predict only the linear reading.\n\nH&K stop short of calling this decisive. Richer type regimes derive inverse\nscope in situ (n. 24: Hendriks; Cooper storage), the §7.5 arguments' \"ultimate\nforce is very difficult to assess\", and pending independent motivation \"the\nchoice seems to be just a matter of taste\".\n\nEngine note: the book's `⟦everybody⟧` and `⟦somebody⟧` quantify over persons;\nthese entries range over all of `Dₑ`.\n\nGroup C: raise the quantifiers in either order and build the LF for each\nreading.\n\n## 7.5.3 Quantifiers that bind pronouns\n\nA raised quantifier binds a co-indexed pronoun, with PA abstracting over trace\nand pronoun at once, as in *[every publisher] 1 [t₁ offended himself₁]*.\n\nGroup D: raise the subject over a clause whose object pronoun carries the same\nindex.\n"
+        },
+        "meta": {
+          "source": "after Heim & Kratzer, Semantics in Generative Grammar (Blackwell, 1998)"
         }
       }
     },
     {
       "key": "hk9-pronouns",
-      "title": "Bound & Referential Pronouns (§9.1–9.2)",
+      "title": "Bound and Referential Pronouns (§9.1–9.2)",
       "content": {
         "compose": 1,
         "id": "hk9-pronouns",
-        "title": "Bound & Referential Pronouns (§9.1–9.2)",
+        "title": "Bound and Referential Pronouns (§9.1–9.2)",
         "subtitle": "Heim & Kratzer: pronouns as variables, and the co-reference and binding contrast",
         "notation": "hk",
         "domain": {
@@ -1666,6 +1684,9 @@
         "reading": {
           "format": "latex",
           "markdown": "# Chapter 9 · Bound and referential pronouns\n\nReferential pronouns pick up an individual from context; bound pronouns are\nvariables bound by a quantifier. One mechanism covers both: pronouns are\nvariables, interpreted relative to an assignment `g`. Officially every bracket\nhere is `⟦·⟧^g`, with the superscript suppressed where no confusion arises.\n\n## 9.1 Referential pronouns as free variables\n\n**Pronouns and Traces** (§9.1): relative to `g`, an indexed pronoun `αᵢ` denotes\n`g(i)`. A free index leaves the denotation open, and the utterance context\nsupplies `g` (§9.1.2, the appropriateness condition).\n\nGroup A: writing `x` for `g(1)`, the result is the open term `smoke(x)=1`, made\ndefinite once context fixes `g`.\n\n## 9.2 Co-reference and binding\n\nH&K run §9.2 on *John hates his father*: the possessive pronoun can be bound by\n*John*, or free and co-referential with him under a context fixing `g = [1→John]`,\nand both LFs are fine English. This fragment has no possessives, so the exercises\nsubstitute *John blamed himself* to run the same two derivations. Seam: ch. 10's\nCondition A requires reflexives to be bound, which is bracketed here, and the\nreflexive serves as a compositional stand-in.\n\nOn the co-reference LF there is no movement and the pronoun is free, giving the\nopen term `blame(j,g(1))=1`, true given `g(1)=j`. On the binding LF *John*\nraises and PA binds trace and pronoun together, giving the closed term\n`blame(j,j)=1`, with no dependence on `g`.\n\nGroup B: compose the reflexive as a free pronoun, with the context mapping its\nindex to John.\n\nGroup C: with a name antecedent the two LFs are truth-conditionally equivalent.\nA quantifier denotes no individual, so it cannot co-refer, and *Every woman\nblamed herself* has only the binding LF. That is the diagnostic for binding.\n\nEngine note: under VP-ellipsis the co-reference and binding distinction\nresurfaces as the strict/sloppy ambiguity, which needs an LF-identity condition\nthis engine does not model (§9.3).\n"
+        },
+        "meta": {
+          "source": "after Heim & Kratzer, Semantics in Generative Grammar (Blackwell, 1998)"
         }
       }
     },
@@ -1839,7 +1860,7 @@
           {
             "id": "g2",
             "title": "C. Other attitude verbs (§12.3)",
-            "instructions": "The same IFA mechanism handles every attitude verb, with only the accessibility relation changing. Each quantifies over the worlds compatible with the subject's attitude in w. H&K's ch. 12 triple is believe/know/hope; \"think\" is this set's addition on the same pattern.",
+            "instructions": "The same IFA mechanism handles every attitude verb, with only the accessibility relation changing. Each quantifies over the worlds compatible with the subject's attitude in w. H&K's ch. 12 triple is believe/know/hope; \"think\" is this worksheet's addition on the same pattern.",
             "items": [
               {
                 "id": "g2p0",
@@ -1869,6 +1890,9 @@
         "reading": {
           "format": "latex",
           "markdown": "# Chapter 12 · First steps towards an intensional semantics\n\nEvery denotation so far has been an extension. Chapter 12 shows where that\nbreaks down and relativises interpretation to a possible world, `⟦α⟧^w`.\n\n## 12.1 Where the extensional semantics breaks down\n\nIf composition sees only extensions, co-extensional parts are interchangeable.\nInside *believe* they are not. With Jan loyal and Dick deceitful in the actual\nworld, `⟦Jan is loyal⟧^w` and `⟦Dick is deceitful⟧^w` are both 1, yet Mary can\nbelieve one report and not the other. *Believe* is an opaque context: what\nmatters is which worlds the complement is true in.\n\nGroup A: each embedded sentence is extensional by itself, denoting a truth value\nat the evaluation world. Compose by FA, with predicates carrying the world:\n`⟦loyal⟧^w = λx . loyal(w,x)`.\n\n## 12.2 What to do: intensions\n\nThe intension of `α` is `λw . ⟦α⟧^w`; for a sentence this is a proposition, type\n`⟨s,t⟩`. Names are rigid, so `⟦Jan⟧^w` is Jan at every `w`. Temporal dependence\nis set aside.\n\nEngine note: H&K's official types build only `⟨s,a⟩`, with no bare `Dₛ`; this\nbundle treats `s` as a type so that worlds can be arguments, and writes the world\ninside the predicate, `loyal(w,x)`. The matrix world prints as `w` and shifted\nworlds as `w'`.\n\n## 12.3 An intensional semantics\n\nFollowing Hintikka, `⟦believe⟧` quantifies over the subject's belief-worlds,\ntype `⟨⟨s,t⟩,⟨e,t⟩⟩`: `λp . λx . ∀w'[Dox(w)(x)(w') → p(w')=1]`. The verb wants a\nproposition and the embedded clause supplies `t`, so one new rule is needed.\n\n**IFA** (§12.3): if α is a branching node with daughters β and γ, and `⟦β⟧^w` is\na function whose domain contains `λw' . ⟦γ⟧^w'`, then\n`⟦α⟧^w = ⟦β⟧^w(λw' . ⟦γ⟧^w')`.\n\nIFA is a composition rule, with no operator in the tree. H&K's endnote credits a\nrule of Bittner's as an analogue, and Montague for the type system.\n\nGroup B: IFA feeds the verb the clause's intension, and the embedded clause is\nevaluated at the belief-worlds `w'`. Swapping in *Dick is deceitful* changes the\nresult, which is how opacity is captured.\n\nGroup C: the same mechanism handles every attitude verb, with only the\naccessibility relation changing. Each quantifies over the worlds compatible with\nthe subject's attitude in `w`. H&K's ch. 12 triple is believe/know/hope; *think*\nis this set's addition on the same pattern.\n"
+        },
+        "meta": {
+          "source": "after Heim & Kratzer, Semantics in Generative Grammar (Blackwell, 1998)"
         }
       }
     }

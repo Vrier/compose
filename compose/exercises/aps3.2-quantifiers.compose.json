@@ -5,10 +5,7 @@
   "title": "Translation and Quantificational Determiner Phrases (§3.2–3.3)",
   "subtitle": "Altshuler, Parsons & Schwarzschild: Lexicon, Merge, IndexedDaughter and the Wellformedness Filter, with each LF given, then Quantifier Raising from the base structure",
   "meta": {
-    "source": "after Altshuler, Parsons & Schwarzschild, A Course in Semantics (MIT Press, 2019)",
-    "tags": [
-      "pilot"
-    ]
+    "source": "after Altshuler, Parsons & Schwarzschild, A Course in Semantics (MIT Press, 2019)"
   },
   "domain": {
     "multiLetterNames": true,
@@ -248,7 +245,7 @@
     {
       "id": "A",
       "title": "A. Lexicon and Merge (§3.2)",
-      "instructions": "Lexicon translates a word as the symbol of SL with the same extension. Merge writes the translation of one daughter in front of the other’s, in parentheses, and so gives two potential translations. The Wellformedness Filter discards one that is no expression of SL. Strike it out.",
+      "instructions": "Lexicon translates a word as the symbol of SL with the same extension. Merge writes the translation of one daughter in front of the other's, in parentheses, and so gives two potential translations. The Wellformedness Filter discards one that is no expression of SL. Strike it out.",
       "derivations": [
         {
           "id": "d1",
@@ -256,10 +253,7 @@
           "tree": "[.VP Bruce sang ]",
           "targets": [
             "Sang(Bruce)"
-          ],
-          "reading": {
-            "section": "3.2"
-          }
+          ]
         },
         {
           "id": "d2",
@@ -268,9 +262,6 @@
           "targets": [
             "Visited(Jill)(Jack)"
           ],
-          "reading": {
-            "section": "3.2"
-          },
           "hints": [
             "Merge at V′ gives two potential translations, Visited(Jill) and Jill(Visited). One is an expression of SL.",
             "Visited(Jill) is a one-place predicate. Merge at VP writes it in front of Jack."
@@ -282,10 +273,7 @@
           "tree": "[.VP Jill [.V′ visited Jack ] ]",
           "targets": [
             "Visited(Jack)(Jill)"
-          ],
-          "reading": {
-            "section": "3.2"
-          }
+          ]
         }
       ]
     },
@@ -301,9 +289,6 @@
           "targets": [
             "[No x: Computer(x)](Crashed(x))"
           ],
-          "reading": {
-            "section": "3.3"
-          },
           "hints": [
             "IndexedDaughter at DP: the determiner is indexed x and its sister translates as Computer, so the quantifier is [No x: Computer(x)].",
             "The lower VP translates as Crashed(x), a formula. Merge writes the quantifier in front of it."
@@ -315,10 +300,7 @@
           "tree": "[.VP [.DP some_x bottle ] [.VP x fell ] ]",
           "targets": [
             "[∃x: Bottle(x)](Fell(x))"
-          ],
-          "reading": {
-            "section": "3.3"
-          }
+          ]
         },
         {
           "id": "d3",
@@ -326,10 +308,7 @@
           "tree": "[.VP [.DP every_x giraffe ] [.VP x [.V′ saw Agatha ] ] ]",
           "targets": [
             "[∀x: Giraffe(x)](Saw(Agatha)(x))"
-          ],
-          "reading": {
-            "section": "3.3"
-          }
+          ]
         },
         {
           "id": "d4",
@@ -337,10 +316,7 @@
           "tree": "[.VP [.DP the_x bottle ] [.VP Henry [.V′ opened x ] ] ]",
           "targets": [
             "[The x: Bottle(x)](Opened(x)(Henry))"
-          ],
-          "reading": {
-            "section": "3.3"
-          }
+          ]
         }
       ]
     },
@@ -355,10 +331,7 @@
           "tree": "[.VP [.DP some_y person ] [.VP [.DP every_x dish ] [.VP y [.V′ liked x ] ] ] ]",
           "targets": [
             "some > every: [∃y: Person(y)]([∀x: Dish(x)](Liked(x)(y)))"
-          ],
-          "reading": {
-            "section": "3.3"
-          }
+          ]
         },
         {
           "id": "d2",
@@ -366,50 +339,38 @@
           "tree": "[.VP [.DP every_x dish ] [.VP [.DP some_y person ] [.VP y [.V′ liked x ] ] ] ]",
           "targets": [
             "every > some: [∀x: Dish(x)]([∃y: Person(y)](Liked(x)(y)))"
-          ],
-          "reading": {
-            "section": "3.3"
-          }
+          ]
         }
       ]
     },
     {
       "id": "D",
       "title": "D. Negation and scope (§3.3.2)",
-      "instructions": "SpecificVocab translates not as ¬. Merge writes ¬ in front of a formula. Every character didn’t survive has two LFs, one for each height of the raised phrase.",
+      "instructions": "SpecificVocab translates not as ¬. Merge writes ¬ in front of a formula. Every character didn't survive has two LFs, one for each height of the raised phrase.",
       "derivations": [
         {
           "id": "d1",
-          "sentence": "Jack didn’t sing.",
+          "sentence": "Jack didn't sing.",
           "tree": "[.NegP not [.VP Jack sing ] ]",
           "targets": [
             "¬(Sing(Jack))"
-          ],
-          "reading": {
-            "section": "3.3.2"
-          }
+          ]
         },
         {
           "id": "d2",
-          "sentence": "Every character didn’t survive. (not > every)",
+          "sentence": "Every character didn't survive. (not > every)",
           "tree": "[.NegP not [.VP [.DP every_x character ] [.VP x survived ] ] ]",
           "targets": [
             "not > every: ¬([∀x: Character(x)](Survived(x)))"
-          ],
-          "reading": {
-            "section": "3.3.2"
-          }
+          ]
         },
         {
           "id": "d3",
-          "sentence": "Every character didn’t survive. (every > not)",
+          "sentence": "Every character didn't survive. (every > not)",
           "tree": "[.NegP [.DP every_x character ] [.NegP not [.VP x survived ] ] ]",
           "targets": [
             "every > not: [∀x: Character(x)](¬(Survived(x)))"
-          ],
-          "reading": {
-            "section": "3.3.2"
-          }
+          ]
         }
       ]
     },
@@ -422,9 +383,6 @@
           "id": "d1",
           "sentence": "Some bottle fell.",
           "tree": "[.VP [.DP some_x bottle ] fell ]",
-          "reading": {
-            "section": "3.3"
-          },
           "targets": [
             "[∃x: Bottle(x)](Fell(x))"
           ]
@@ -463,7 +421,7 @@
         },
         {
           "id": "d2",
-          "sentence": "Every character didn’t survive.",
+          "sentence": "Every character didn't survive.",
           "tree": "[.NegP not [.VP [.DP every_x character ] survived ] ]",
           "targets": [
             "not > every: ¬([∀x: Character(x)](Survived(x)))",

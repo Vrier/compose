@@ -176,7 +176,7 @@
         },
         {
           "id": "ingen-sov-inte",
-          "sentence": "Ingen sov inte. (Nobody didn’t sleep)",
+          "sentence": "Ingen sov inte. (Nobody didn't sleep)",
           "tree": "[.S [.DP Ingen ] [.VP [.VP sov ] [.Neg inte ] ] ]",
           "targets": [
             "¬∃x[¬slept(x)]"
@@ -190,11 +190,11 @@
     {
       "id": "russian",
       "title": "B. Russian: strict negative concord (Exercise 6)",
-      "instructions": "On Zeijlstra’s analysis \"ne\" and \"nikogo\" are marked [uNEG]: \"ne\" has no meaning of its own, and \"nikogo\" is an existential quantifier. The negation comes from a silent operator OP ↝ λp.¬p over the clause. The second item gives \"nikogo\" a negation of its own, contrary to the analysis; compare the two results.",
+      "instructions": "On Zeijlstra's analysis \"ne\" and \"nikogo\" are marked [uNEG]: \"ne\" has no meaning of its own, and \"nikogo\" is an existential quantifier. The negation comes from a silent operator OP ↝ λp.¬p over the clause. The second item gives \"nikogo\" a negation of its own, contrary to the analysis; compare the two results.",
       "items": [
         {
           "id": "nikogo",
-          "sentence": "Frodo ne videl nikogo. (Frodo didn’t see anyone)",
+          "sentence": "Frodo ne videl nikogo. (Frodo didn't see anyone)",
           "tree": "[.S [.Op OP ] [.S [.DP Frodo ] [.VP [.Neg ne ] [.VP [.V videl ] [.DP nikogo ] ] ] ] ]",
           "targets": [
             "¬∃y[see(f, y)]"
@@ -223,7 +223,7 @@
       "items": [
         {
           "id": "no-ve",
-          "sentence": "Frodo no ve a nadie. (Frodo doesn’t see anyone)",
+          "sentence": "Frodo no ve a nadie. (Frodo doesn't see anyone)",
           "tree": "[.S [.DP Frodo ] [.VP [.Neg no ] [.VP [.V ve ] [.DP nadie ] ] ] ]",
           "targets": [
             "¬∃y[see(f, y)]"
@@ -249,5 +249,8 @@
   "reading": {
     "format": "latex",
     "markdown": "# Chapter 6 · Negative concord\n\nTwo words that are negative in form can express one negation. This appendix to chapter 6\ngives a fragment for a language where they do not, and then Zeijlstra's account of two\nwhere they do.\n\n## Cross-linguistic patterns\n\n*Nobody didn't sleep* expresses a double negation in English, and *Ingen sov inte* does in\nSwedish (57). In Spanish *Greta no ve a nadie* and in Russian *Greta nikogo ne vidit* (56)\na negative indefinite and a verbal negation express one. Russian needs *ne* with a subject\ntoo: *Nikto ne spal*, and without *ne* the sentence is out (55). Spanish has *Nadie durmió*\nwith no verbal negation. Zeijlstra (2007) calls Russian strict and Spanish non-strict.\n\n## Swedish\n\n*någon* ↝ `λP . ∃x[P(x)]`, *ingen* ↝ `λP . ¬∃x[P(x)]`, *inte* ↝ `λP . λx . ¬P(x)` (58).\nAs with *everybody* in §6.6.1, the condition that `x` is a person is left out.\n\nGroup A: FA throughout. In object position the verb undergoes RaiseO (§6.6.4). The last\nitem has two negations.\n\n## Zeijlstra\n\nA negative element carries a feature. With `[iNEG]` it is negative in meaning. With\n`[uNEG]` it \"makes no independent contribution to semantic negation\", and an `[iNEG]`\nelement above it has to license it.\n\n**Russian** (59): *ne* is `[uNEG]`, `λP . λx . P(x)`, and *nikogo* is `[uNEG]`, an\nexistential quantifier. **Spanish** (60): *no* is `[iNEG]`, `λP . λx . ¬P(x)`, and *nadie*\nis `[uNEG]`, an existential quantifier.\n\n**OP** ↝ `λp . ¬p`, type `⟨t,t⟩`: a silent operator over the clause. It may be there only\nwhen the tree has an `[uNEG]` element that nothing else licenses.\n\nGroup B: Exercise 6. `nikogo_iNEG` is the entry the analysis does without; the result has\ntwo negations.\n\nGroup C: Exercise 7. In the first item *no* licenses *nadie*. In the second nothing\npronounced does, and OP is there.\n\nEngine note: *a nadie* is entered as *nadie*, as in the book's tree.\n"
+  },
+  "meta": {
+    "source": "after Coppock & Champollion, Invitation to Formal Semantics (draft of 2 September 2026)"
   }
 }

@@ -168,7 +168,7 @@
     {
       "id": "preorder",
       "title": "A. An ordering of worlds (§3.2.3)",
-      "instructions": "g₄ gives for each world a preorder on worlds, and best(≤)(A) is the set of the best worlds in A by it. The entry for “may-pre” is for you to write (Ex. 3.3): it has the arguments of “must-pre”, in the same order, and the force of “may”.",
+      "instructions": "g₄ gives for each world a preorder on worlds, and best(≤)(A) is the set of the best worlds in A by it. The entry for \"may-pre\" is for you to write (Ex. 3.3): it has the arguments of \"must-pre\", in the same order, and the force of \"may\".",
       "derivations": [
         {
           "id": "must",
@@ -205,7 +205,7 @@
     },
     {
       "id": "if-op",
-      "title": "C. “if” with an ordering (§3.2.6)",
+      "title": "C. \"if\" with an ordering (§3.2.6)",
       "instructions": "The antecedent is added to the modal base first, and the ordering picks out the best of the worlds that are left.",
       "derivations": [
         {

@@ -313,7 +313,7 @@
     {
       "id": "g0",
       "title": "A. Extensional verbs (FA)",
-      "instructions": "An extensional verb like finds takes a type-e individual as object. Compose by Function Application. The object has to exist in the evaluation world w0: if w0 has no ring, ιz[ring(w0,z)] is undefined, and so is the sentence.",
+      "instructions": "An extensional verb like \"finds\" takes a type-e individual as object. Compose by Function Application. The object has to exist in the evaluation world w0: if w0 has no ring, ιz[ring(w0,z)] is undefined, and so is the sentence.",
       "items": [
         {
           "id": "g0p0",
@@ -342,7 +342,7 @@
     {
       "id": "g1",
       "title": "B. Intensional verb (IFA)",
-      "instructions": "seeks takes a property intension ⟨s,⟨e,t⟩⟩. The article is the predicative one of chapter 6, a_pred ↝ λP.P, so \"a map\" has extension ⟨e,t⟩; IFA wraps it as λw0.λz.map(w0,z) before applying seeks. The result, seek(w0,g,λw.λz.map(w,z)), is true even if no map exists in w0 (Quine 1956).",
+      "instructions": "\"Seeks\" takes a property intension ⟨s,⟨e,t⟩⟩. The article is the predicative one of chapter 6, a_pred ↝ λP.P, so \"a map\" has extension ⟨e,t⟩; IFA wraps it as λw0.λz.map(w0,z) before applying \"seeks\". The result, seek(w0,g,λw.λz.map(w,z)), is true even if no map exists in w0 (Quine 1956).",
       "items": [
         {
           "id": "gandalf-map",
@@ -401,5 +401,8 @@
   "reading": {
     "format": "latex",
     "markdown": "# Chapter 12 · Intensional transitive verbs\n\n*Andrea sees a sloop* implies that there is a sloop. *Andrea wants a sloop* need\nnot (38). *find* and *seek* differ in the same way (46).\n\n## 12.4.4 Composition rules for an intensional fragment\n\n**An extensional verb** (47): *finds* ↝ `λy . λx . find(w₀,x,y)`, type `⟨e,⟨e,t⟩⟩`. An\nindefinite object raises, and the sentence says that something is a unicorn in\n`w₀` and was found (48).\n\n**An intensional verb** (49): *seeks* ↝ `λP . λx . seek(w₀,x,P)`, where P is of type\n`⟨s,⟨e,t⟩⟩`, a property. The object *a unicorn* is of type `⟨e,t⟩`, and IFA supplies\nits intension:\n\n`seek(w₀,a,λw . λx . unicorn(w,x))` (50).\n\nThe formula \"expresses a relation between an individual and a property\". It says\nnothing about the existence of unicorns.\n\n**IFA**: with daughters of types `⟨⟨s,σ⟩,τ⟩` and σ, the node translates as\n`α′(λw₀.β′)`.\n\nEngine note: the article of the object is the predicative one, `λP . P`, entered as\n`a_pred`, so *a dragon* stays of type `⟨e,t⟩`.\n\nGroup A: definite objects are of type e, and FA applies throughout.\n\nGroup B: IFA joins the verb and its object. The `w₀` of the noun is bound and that\nof the verb stays free.\n\nGroup C: the first item has the quantificational *a* and a raised object, the\nsecond the predicative *a* and IFA.\n"
+  },
+  "meta": {
+    "source": "after Coppock & Champollion, Invitation to Formal Semantics (draft of 2 September 2026)"
   }
 }

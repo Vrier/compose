@@ -217,10 +217,7 @@
           "tree": "[.EP ∃_e [.VP [.ΘP Agent Jill ] [.V′ called [.ΘP Patient Jack ] ] ] ]",
           "targets": [
             "[∃e: Event(e)]((Agent(Jill) ⊓ (Called ⊓ Patient(Jack)))(e))"
-          ],
-          "reading": {
-            "section": "4.2"
-          }
+          ]
         }
       ]
     },
@@ -235,10 +232,7 @@
           "tree": "[.EP [.DP a_x wedding ] [.EP ∃_e [.VP [.ΘP Agent Jack ] [.V′ [.V′ discussed [.ΘP Patient x ] ] [.PP in Boston ] ] ] ] ]",
           "targets": [
             "[∃x: Wedding(x)]([∃e: Event(e)]((Agent(Jack) ⊓ ((Discussed ⊓ Patient(x)) ⊓ In(Boston)))(e)))"
-          ],
-          "reading": {
-            "section": "4.6"
-          }
+          ]
         }
       ]
     },
@@ -253,18 +247,12 @@
           "tree": "[.EP [.DP every_x tourist ] [.EP ∃_e [.VP [.ΘP Agent x ] smiled ] ] ]",
           "targets": [
             "[∀x: Tourist(x)]([∃e: Event(e)]((Agent(x) ⊓ Smiled)(e)))"
-          ],
-          "reading": {
-            "section": "4.2"
-          }
+          ]
         },
         {
           "id": "d2",
           "sentence": "Every tourist smiled. (raised to VP)",
-          "tree": "[.EP ∃_e [.VP [.DP every_x tourist ] [.VP [.ΘP Agent x ] smiled ] ] ]",
-          "reading": {
-            "section": "4.2"
-          }
+          "tree": "[.EP ∃_e [.VP [.DP every_x tourist ] [.VP [.ΘP Agent x ] smiled ] ] ]"
         }
       ]
     },
@@ -362,7 +350,7 @@
       "derivations": [
         {
           "id": "d1",
-          "sentence": "Every neglected plant didn’t die.",
+          "sentence": "Every neglected plant didn't die.",
           "tree": "[.NegP not [.EP ∃_e [.VP [.ΘP Patient [.DP every_x [.NP neglected plant ] ] ] die ] ] ]",
           "targets": [
             "not > every: ¬([∀x: (Neglected ⊓ Plant)(x)]([∃e: Event(e)]((Patient(x) ⊓ Die)(e))))",

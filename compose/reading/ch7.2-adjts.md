@@ -24,7 +24,7 @@ determiner *no*.
 ## 7.1 Non-intersective adjectives
 
 *alleged* and *former* are neither intersective nor subsective, and the book
-gives them type `⟨⟨e,t⟩,⟨e,t⟩⟩` composing by FA. In this set they are lexically
+gives them type `⟨⟨e,t⟩,⟨e,t⟩⟩` composing by FA. In this worksheet they are lexically
 that type, so they never start at `⟨e,t⟩` and MOD has nothing to apply to.
 
 MOD's inputs are the adjectives that also work predicatively, as in *Pippin is

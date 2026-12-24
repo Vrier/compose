@@ -5,7 +5,7 @@
   "domain": {
     "multiLetterNames": true,
     "constants": {
-      "e": "f s g n a b l m o w bi st pi tm el sr mr x1 x2"
+      "e": "f s g n a b l m o ga bi st pi tm el sr mr x1 x2"
     },
     "variables": {
       "e": "x y z",
@@ -66,7 +66,7 @@
       "words": [
         "Galadriel"
       ],
-      "denotation": "w"
+      "denotation": "ga"
     },
     {
       "words": [
@@ -223,6 +223,7 @@
     },
     {
       "words": [
+        "doesn't",
         "doesnt",
         "does-not"
       ],
@@ -396,7 +397,7 @@
         {
           "id": "g1p2",
           "sentence": "Some elf doesn't drink.",
-          "tree": "[.S [.DP [.D some ] [.NP elf ] ] [.VP [.Neg doesnt ] [.VP drinks ] ] ]",
+          "tree": "[.S [.DP [.D some ] [.NP elf ] ] [.VP [.Neg doesn't ] [.VP drink ] ] ]",
           "reading": {
             "section": "6.6.2"
           },
@@ -436,7 +437,7 @@
         {
           "id": "g2p1",
           "sentence": "Some elf doesn't fear Sauron.",
-          "tree": "[.S [.DP [.D some ] [.NP elf ] ] [.VP [.Neg doesnt ] [.VP [.V fears ] [.DP Sauron ] ] ] ]",
+          "tree": "[.S [.DP [.D some ] [.NP elf ] ] [.VP [.Neg doesn't ] [.VP [.V fear ] [.DP Sauron ] ] ] ]",
           "reading": {
             "section": "6.6.2"
           },
@@ -476,9 +477,9 @@
         },
         {
           "id": "g3p1",
-          "sentence": "Every hobbit doesn't love Gandalf (surface scope).",
+          "sentence": "Every hobbit doesn't love Gandalf. (surface scope)",
           "instructions": "Surface scope: negation inside the VP, under the quantifier. The inverse reading has its own tree at the end of this group.",
-          "tree": "[.S [.DP [.D every ] [.NP hobbit ] ] [.VP [.Neg doesnt ] [.VP [.V love ] [.DP Gandalf ] ] ] ]",
+          "tree": "[.S [.DP [.D every ] [.NP hobbit ] ] [.VP [.Neg doesn't ] [.VP [.V love ] [.DP Gandalf ] ] ] ]",
           "targets": [
             "surface scope (∀ > ¬): ∀x[hobbit(x) → ¬love(x, g)]"
           ],
@@ -488,9 +489,9 @@
         },
         {
           "id": "g3p2",
-          "sentence": "Some elf doesn't trust Sauron (surface scope).",
+          "sentence": "Some elf doesn't trust Sauron. (surface scope)",
           "instructions": "Surface scope: negation inside the VP, under the quantifier.",
-          "tree": "[.S [.DP [.D some ] [.NP elf ] ] [.VP [.Neg doesnt ] [.VP [.V trust ] [.DP Sauron ] ] ] ]",
+          "tree": "[.S [.DP [.D some ] [.NP elf ] ] [.VP [.Neg doesn't ] [.VP [.V trust ] [.DP Sauron ] ] ] ]",
           "targets": [
             "surface scope (∃ > ¬): ∃x[elf(x) ∧ ¬trust(x, n)]"
           ],
@@ -500,7 +501,7 @@
         },
         {
           "id": "g3p3",
-          "sentence": "Every hobbit doesn't love Gandalf (inverse scope).",
+          "sentence": "Every hobbit doesn't love Gandalf. (inverse scope)",
           "instructions": "Inverse scope: the logical form puts sentential negation above the quantified clause.",
           "tree": "[.S [.NegP [.Neg Not ] [.S [.DP [.D every ] [.NP hobbit ] ] [.VP [.V loves ] [.DP Gandalf ] ] ] ] ]",
           "targets": [
@@ -512,7 +513,7 @@
         },
         {
           "id": "every-orc-inverse",
-          "sentence": "Every orc doesn't trust Sauron (inverse scope).",
+          "sentence": "Every orc doesn't trust Sauron. (inverse scope)",
           "instructions": "Inverse scope: the logical form puts sentential negation above the quantified clause.",
           "tree": "[.S [.NegP [.Neg Not ] [.S [.DP [.D every ] [.NP orc ] ] [.VP [.V trusts ] [.DP Sauron ] ] ] ] ]",
           "targets": [
@@ -561,5 +562,8 @@
   "reading": {
     "format": "latex",
     "markdown": "# Chapter 6 · Quantifiers\n\nA name denotes an individual, type `e`. No single individual is *everyone*, so\nquantifiers live one type up, as functions over predicates.\n\n## 6.6.1 Quantifiers\n\nA quantifier is a property of properties, type `⟨⟨e,t⟩,t⟩`: it takes a\nverb-phrase meaning `⟨e,t⟩` and returns a truth value. *everything* ↝\n`λP . ∀x[P(x)]`, *something* ↝ `λP . ∃x[P(x)]`, *nothing* ↝ `λP . ¬∃x[P(x)]`.\n\nGroup A: these are complete quantifiers, so each applies to the predicate\ndirectly by FA.\n\n## 6.6.2 Quantificational determiners\n\nA determiner builds a quantifier out of a noun, type `⟨⟨e,t⟩,⟨⟨e,t⟩,t⟩⟩`,\ntaking the restrictor noun first and the scope predicate second: *every* ↝\n`λX . λY . ∀x[X(x) → Y(x)]`, *some* ↝ `λX . λY . ∃x[X(x) ∧ Y(x)]`, *no* ↝\n`λX . λY . ¬∃x[X(x) ∧ Y(x)]`. *every* joins restrictor to scope with →, *some*\nand *no* with ∧. The restrictor-scope split is the core of generalised\nquantifier theory: a determiner relates two sets.\n\nGroup B: the determiner combines with the noun to give a `⟨⟨e,t⟩,t⟩`\nquantifier, which then takes the VP. `a_quant` is the article as a quantificational\ndeterminer, which the book asks for in Exercise 14; group E has the predicative *a*\nin the same position.\n\nGroup C: the same recipe with a transitive verb and with a predicate nominal.\nOnly the consumed VP changes.\n\n## 6.6.3 Negation and quantifiers\n\nA quantifier and negation can stand in either scope relation. Sentential\nnegation sits above the clause and gives `¬∀`; VP negation sits inside it and\ngives `∀¬`. A scope ambiguity is one string with two logical forms.\n\nStandard English is a double-negation language: in *Nobody is not a ranger* (group A)\nthe two negations both count, and everybody is a ranger (Exercise 18).\n\nGroup D: COMPOSE supplies a separate tree per reading, so derive the one the\nitem names. The inverse readings are given for *every*, as in the book. *some*\nhas the surface reading only: it resists scope under a negation in its own clause.\n\n## Type mismatches\n\nA type mismatch is a node whose daughters are \"not of the right types for any\ncomposition rule to combine them\" (§7.2). Section numbers in these notes follow\nthe draft of 2 September 2026. The predicative *a* leaves a subject of type\n`⟨e,t⟩` beside a VP of type `⟨e,t⟩` (§6.6.2), and a quantifier in object\nposition meets a transitive verb that expects an individual, the Problem of\nQuantifiers in Object Position (§6.6.4).\n\nGroup E: compose bottom-up. The red X marks the node where composition stops and\ncompletes the derivation.\n"
+  },
+  "meta": {
+    "source": "after Coppock & Champollion, Invitation to Formal Semantics (draft of 2 September 2026)"
   }
 }

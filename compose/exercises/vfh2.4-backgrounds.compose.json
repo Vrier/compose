@@ -68,7 +68,7 @@
     {
       "id": "premises",
       "title": "A. A set of propositions",
-      "instructions": "The variable m₁ assigns to each world a set of propositions, such as what is known there. “must-K” quantifies over the worlds in which all of them are true.",
+      "instructions": "The variable m₁ assigns to each world a set of propositions, such as what is known there. \"must-K\" quantifies over the worlds in which all of them are true.",
       "derivations": [
         {
           "id": "kratzer",
@@ -83,7 +83,7 @@
     {
       "id": "corresponding",
       "title": "B. The corresponding accessibility relation (57)",
-      "instructions": "ACC turns a conversational background into the relation it corresponds to, for the “must” that takes a relation. Compare the result with the one above.",
+      "instructions": "ACC turns a conversational background into the relation it corresponds to, for the \"must\" that takes a relation. Compare the result with the one above.",
       "derivations": [
         {
           "id": "acc",

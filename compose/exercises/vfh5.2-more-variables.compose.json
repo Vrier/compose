@@ -240,7 +240,7 @@
     {
       "id": "reconstruction",
       "title": "D. Semantic reconstruction again (§5.5)",
-      "instructions": "The subject’s trace is of type ⟨s,⟨⟨e,t⟩,t⟩⟩ and takes a world pronoun by Function Application, so no further rule is needed. For the subject to be of that type an operator would have to move to the edge of the phrase, as it has here.",
+      "instructions": "The subject's trace is of type ⟨s,⟨⟨e,t⟩,t⟩⟩ and takes a world pronoun by Function Application, so no further rule is needed. For the subject to be of that type an operator would have to move to the edge of the phrase, as it has here.",
       "derivations": [
         {
           "id": "s5",

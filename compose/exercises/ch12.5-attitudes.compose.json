@@ -347,7 +347,7 @@
     {
       "id": "g1",
       "title": "B. Wants (IFA)",
-      "instructions": "wants ↝ λp⟨s,t⟩.λx.∀w′[boul(w0)(x,w′) → p(w′)]. The derivation is identical to believes, with only the accessibility relation changing (boul for bouletic desire in place of dox for doxastic belief). The proposition holds in all worlds where the agent's desires are fulfilled.",
+      "instructions": "wants ↝ λp⟨s,t⟩.λx.∀w′[boul(w0)(x,w′) → p(w′)]. The derivation is the same as for \"believes\", with only the accessibility relation changing (boul for bouletic desire in place of dox for doxastic belief). The proposition holds in all worlds where the agent's desires are fulfilled.",
       "items": [
         {
           "id": "g1p0",
@@ -376,7 +376,7 @@
     {
       "id": "g2",
       "title": "C. Stacked intensional operators",
-      "instructions": "Modal adverbs and attitude verbs nest. \"Necessarily Gandalf believes φ\" applies IFA twice, once for necessarily and once for believes, with the embedded clause's world variable abstracted in turn. The final formula contains two distinct accessible-world quantifiers.",
+      "instructions": "Modal adverbs and attitude verbs nest. \"Necessarily Gandalf believes φ\" applies IFA twice, once for \"necessarily\" and once for \"believes\", with the embedded clause's world variable abstracted in turn. The final formula contains two distinct accessible-world quantifiers.",
       "items": [
         {
           "id": "g2p0",
@@ -406,5 +406,8 @@
   "reading": {
     "format": "latex",
     "markdown": "# Chapter 12 · Propositional attitudes\n\n*believe* and *want* take a proposition and a person. What a person believes holds\nin every world compatible with the beliefs.\n\n## 12.5.2 Propositional attitudes\n\n\"Like modals, so-called ‘propositional attitude’ verbs like *believe* and *want*\nexpect intensional inputs\". The accessibility relation is relativised to the\nperson.\n\n**believes** (56): `λp . λx . ∀w′[dox(w₀)(x,w′) → p(w′)]`, type `⟨⟨s,t⟩,⟨e,t⟩⟩`. The\nworlds compatible with the beliefs of x at `w₀` are doxastically accessible.\n\n**wants** (57): `λp . λx . ∀w′[boul(w₀)(x,w′) → p(w′)]`, with the worlds compatible with\nthe desires of x, the bouletically accessible ones.\n\nThe clause under the verb is of type t with `w₀` free. IFA binds it and gives the\nverb the proposition, as in tree (59) for *She believes that Leo is a spy*. The\nsubject follows by FA.\n\nEngine note: `dox` and `boul` stand for the book's relation R with the\npresupposition that it is of the kind named.\n\nGroups A and B: one derivation with two relations.\n\nGroup C: IFA applies once for each operator, the lower one first. The relation of\nthe lower operator is evaluated at the world the higher one introduces, so its\n`w₀` is bound as well.\n"
+  },
+  "meta": {
+    "source": "after Coppock & Champollion, Invitation to Formal Semantics (draft of 2 September 2026)"
   }
 }

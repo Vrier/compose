@@ -171,7 +171,7 @@
       "derivations": [
         {
           "id": "d1",
-          "sentence": "Aparajita didn’t dance and Gadarine didn’t sing.",
+          "sentence": "Aparajita didn't dance and Gadarine didn't sing.",
           "tree": "[.NegP [.NegP not [.VP Aparajita dance ] ] and [.NegP not [.VP Gadarine sing ] ] ]",
           "targets": [
             "(¬(Dance(Aparajita)) & ¬(Sing(Gadarine)))"

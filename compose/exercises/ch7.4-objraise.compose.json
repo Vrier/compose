@@ -5,7 +5,7 @@
   "domain": {
     "multiLetterNames": true,
     "constants": {
-      "e": "f s g n a b l m o w bi st pi tm el sr mr x1 x2"
+      "e": "f s g n a b l m o ga bi st pi tm el sr mr x1 x2"
     },
     "variables": {
       "e": "x y z",
@@ -66,7 +66,7 @@
       "words": [
         "Galadriel"
       ],
-      "denotation": "w"
+      "denotation": "ga"
     },
     {
       "words": [
@@ -208,6 +208,7 @@
     },
     {
       "words": [
+        "doesn't",
         "doesnt",
         "does-not"
       ],
@@ -332,7 +333,7 @@
         {
           "id": "g0p2",
           "sentence": "Legolas doesn't trust some brave dwarf.",
-          "tree": "[.S [.DP Legolas ] [.VP [.Neg doesnt ] [.VP [.V trusts ] [.DP [.D some ] [.NP [.AP brave ] [.NP dwarf ] ] ] ] ] ]",
+          "tree": "[.S [.DP Legolas ] [.VP [.Neg doesn't ] [.VP [.V trust ] [.DP [.D some ] [.NP [.AP brave ] [.NP dwarf ] ] ] ] ] ]",
           "targets": [
             "∃x[brave(x) ∧ dwarf(x) ∧ ¬trust(l,x)]"
           ],
@@ -444,5 +445,8 @@
   "reading": {
     "format": "latex",
     "markdown": "# Chapter 7 · Quantifiers in object position\n\nA quantifier phrase is `⟨⟨e,t⟩,t⟩` and a transitive verb wants type `e`. In\nobject position neither can take the other as an argument. §7.3.2 repairs this\nby movement; the in-situ type-shifting repair is the RaiseO/RaiseS set.\n\n## 7.3.2 Quantifier raising\n\n**QR** (§7.3.2): a syntactic transformation moving a `⟨⟨e,t⟩,t⟩` expression to a\nposition where it can be interpreted, leaving a DP trace in its previous\nposition. It maps Surface Structure to Logical Form, the level at which\neach constituent sits in the position where the semantics interprets it.\nPronunciation is fixed at Surface Structure, so the movement is covert.\n\nAt the landing site the quantifier's sister is a binder node, and it triggers\nPredicate Abstraction, playing the role a relative pronoun plays in a relative\nclause.\n\nEngine note: the book's λS node with its λ1 binder appears here as the LP node\nwith a numeral leaf, and PA resolves it as in the relative-clause set.\n\nGroup A: raise the object DP, leaving a type-`e` trace. PA at the LP node gives\nan `⟨e,t⟩` predicate, which the quantifier then takes.\n\nGroup B: with quantifiers in both positions the order of raising fixes the\nscope, and each QR step adds its own LP node. Raising the object alone, subject\nin situ, puts the object on top and yields inverse scope; raising the subject\nabove the landed object yields surface scope. The book records a preference for\nsurface scope when both arguments are quantificational, while QR generates both\norders (§7.3.2, Exercise 8).\n\nGroup C: a ditransitive verb with two quantifiers as its objects, the book's (32) to\n(34). Both raise, and the order of raising fixes the scope.\n\n## 7.4.2 Inverse linking\n\n*One apple in every basket is rotten* (49) says that every basket has its rotten\napple. The quantifier *every basket* stands inside the subject and has scope over it.\nOn the QR analysis it raises out of the subject to S, as in (50). The book notes the\ntension: DP is generally taken to be a scope island.\n\n**one** (51): `λP . λQ . ∃!x[P(x) ∧ Q(x)]`. Engine note: `∃!` is written out, as\n`∃x[P(x) ∧ Q(x) ∧ ∀y[P(y) ∧ Q(y) → y=x]]`.\n\nGroup D: raise *every kingdom* and leave the subject where it is. For the reading with\nthe quantifier in place, see the worksheet on object type-shifting.\n\n## 7.4.3 Antecedent-contained deletion\n\nIn *Mary read every novel that John did* (52) the elided VP stands inside the VP that\nis its antecedent. After QR the antecedent is *read t₂*, which matches the elided\n*read t₁* but for the index (54).\n\nGroup E: the elided VP is written out in the tree. *does* is the identity function.\n"
+  },
+  "meta": {
+    "source": "after Coppock & Champollion, Invitation to Formal Semantics (draft of 2 September 2026)"
   }
 }

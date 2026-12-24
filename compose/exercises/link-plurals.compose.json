@@ -141,7 +141,7 @@
     {
       "id": "g1",
       "title": "A. Sums and conjoined terms",
-      "instructions": "and between terms denotes sum formation: it maps two individuals to their mereological sum. Predicates like met apply directly to sum individuals (collective predication).",
+      "instructions": "\"And\" between terms denotes sum formation: it maps two individuals to their mereological sum. Predicates like \"met\" apply directly to sum individuals (collective predication).",
       "derivations": [
         {
           "id": "d1",
@@ -221,7 +221,7 @@
     {
       "id": "g3",
       "title": "C. Measured plurals",
-      "instructions": "two restricts a plural predicate to sums with exactly two atomic parts, via the atoms function. The supremum article on top is defined only if there are exactly two cats.",
+      "instructions": "\"Two\" restricts a plural predicate to sums with exactly two atomic parts, via the atoms function. The supremum article on top is defined only if there are exactly two cats.",
       "derivations": [
         {
           "id": "d1",
@@ -250,7 +250,7 @@
     {
       "id": "g4",
       "title": "D. Sums of predicates",
-      "instructions": "Link lifts sum formation from individuals to predicates: sang and danced is true of any sum x⊕y where x sang and y danced. Compose the whole sentence.",
+      "instructions": "Link lifts sum formation from individuals to predicates: \"Sang and danced\" is true of any sum x⊕y where x sang and y danced. Compose the whole sentence.",
       "derivations": [
         {
           "id": "d1",
@@ -268,6 +268,7 @@
   ],
   "meta": {
     "author": "Thomas Stephen",
+    "source": "after Link 1983, The Logical Analysis of Plurals and Mass Terms",
     "license": "MIT",
     "difficulty": "challenge"
   },

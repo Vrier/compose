@@ -1,11 +1,11 @@
 {
   "compose": 1,
   "id": "ch11-neodav",
-  "title": "Neo-Davidsonian Event Semantics (§10.1.1–10.2)",
+  "title": "Neo-Davidsonian Event Semantics (§10.2, §10.5.1)",
   "domain": {
     "multiLetterNames": true,
     "constants": {
-      "e": "f s g n a b l m o w bi st pi tm el sr mr x1 x2",
+      "e": "f s g n a b l m o ga bi st pi tm el sr mr x1 x2",
       "<e,<e,t>>": "R",
       "<v,e>": "agent theme",
       "<e,t>": "hobbit elf orc"
@@ -71,7 +71,7 @@
       "words": [
         "Galadriel"
       ],
-      "denotation": "w"
+      "denotation": "ga"
     },
     {
       "words": [
@@ -633,5 +633,8 @@
   "reading": {
     "format": "latex",
     "markdown": "# Chapter 10 · Neo-Davidsonian event semantics\n\nThe event becomes the only argument of the verb. Thematic roles tie the\nparticipants to it.\n\n## 10.1.1 The Neo-Davidsonian turn\n\n*Jones buttered the toast* is `∃e[butter(e) ∧ agent(e) = j ∧ theme(e) = t]` (30).\nRoles such as agent, theme and instrument relate an event to its participants. On\nthe common view that an event has at most one agent and at most one theme, a role\nis a partial function from events to individuals.\n\nArguments and adjuncts now contribute in the same way, each a conjunct of its\nown.\n\n## 10.2.1 Verbs as predicates of events\n\n**Verbs** (31): *butter* ↝ `λe . butter(e)`, type `⟨v,t⟩`.\n\n**Theta role heads** (34): AGENT ↝ `agent` and THEME ↝ `theme`, type `⟨v,e⟩`. A\nnoun phrase stands beside such a head (32).\n\n**IND**, the Individual θ-Participant rule: a head that translates as `θ` also\ntranslates as `λx . λe . θ(e) = x`, type `⟨e,⟨v,t⟩⟩`.\n\n**PRED**, the Predicate θ-Participant rule: the same head also translates as\n`λP . λe . P(θ(e))`, type `⟨⟨e,t⟩,⟨v,t⟩⟩` (36), for a phrase such as *two monkeys*,\nwhich denotes a predicate (37).\n\n**Existential Closure**: an expression of type `⟨v,t⟩` also translates as\n`∃e.α′(e)`, type t. It applies at the root, since a closed VP would leave the\nsubject nothing to combine with.\n\n**Adverbs** (40): *slowly* ↝ `λe . slow(e)`, type `⟨v,t⟩`.\n\nThe object, the subject and the adverb are all of type `⟨v,t⟩`, and each joins the\nverb by PM. The verb phrase and the sentence have the verb's type: \"syntactic\narguments do not change the type of the verbal projections they attach to\".\n\nGroup A: IND on AGENT, FA with the name, PM with the verb, EC at the root.\n\nGroup B: the same for THEME and the object.\n\nGroups C and G: an adverb or a locative is one more conjunct. *in Mordor* is\n`λe . in(e,o)`.\n\nGroup H: PRED takes *two hobbits*, and IND takes *the two hobbits*, an individual by\nthe supremum article of §9.3.3 (Exercise 1).\n\n## 10.5.1 Verbs as event predicates\n\nIND gives the head a place for an individual, so a quantifier has to raise.\nRAISE-O would also give a derivation, with the event quantifier above the noun\nphrase, and that reading is unavailable (67). The approach is committed to\nQuantifier Raising, as in tree (66).\n\nGroups D and E: raise the phrase, apply EC to the clause with the trace, then PA\nand FA.\n\nGroup F: raise both. The order of raising fixes their scope, and the event is\nclosed under both.\n"
+  },
+  "meta": {
+    "source": "after Coppock & Champollion, Invitation to Formal Semantics (draft of 2 September 2026)"
   }
 }

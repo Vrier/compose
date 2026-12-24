@@ -1,7 +1,7 @@
 {
   "compose": 1,
   "id": "hk5-relatives",
-  "title": "Relative Clauses & Predicate Abstraction (§5.1–5.3)",
+  "title": "Relative Clauses and Predicate Abstraction (§5.1–5.3)",
   "subtitle": "Heim & Kratzer: traces, variable binding, and the third composition rule",
   "notation": "hk",
   "domain": {
@@ -206,7 +206,7 @@
       "items": [
         {
           "id": "g1p0",
-          "sentence": "which John abandoned t",
+          "sentence": "which John abandoned",
           "tree": "[.CP [.C which ] [.LP 1 [.S [.DP John ] [.VP [.V abandoned ] [.DP t1 ] ] ] ] ]",
           "targets": [
             "λx.abandon(j,x)"
@@ -217,7 +217,7 @@
         },
         {
           "id": "g1p1",
-          "sentence": "picture which John abandoned t",
+          "sentence": "picture which John abandoned",
           "tree": "[.NP [.NP picture ] [.CP [.C which ] [.LP 1 [.S [.DP John ] [.VP [.V abandoned ] [.DP t1 ] ] ] ] ] ]",
           "targets": [
             "λx.picture(x) ∧ abandon(j,x)"
@@ -228,7 +228,7 @@
         },
         {
           "id": "g1p2",
-          "sentence": "movie which Mary saw t",
+          "sentence": "movie which Mary saw",
           "tree": "[.NP [.NP movie ] [.CP [.C which ] [.LP 1 [.S [.DP Mary ] [.VP [.V saw ] [.DP t1 ] ] ] ] ] ]",
           "targets": [
             "λx.movie(x) ∧ see(m,x)"
@@ -283,5 +283,8 @@
   "reading": {
     "format": "latex",
     "markdown": "# Chapter 5 · Relative clauses, variables, and variable binding\n\nA restrictive relative clause is an intersective modifier: following Quine,\n*which is empty* denotes the same `⟨e,t⟩` property as *empty* and combines with\nthe head noun by PM. The chapter's problem is how a clause containing a gap\ncomes to denote a property at all.\n\n## 5.1 Relative clauses as predicates\n\nPM gives *house which is empty* the value true of anything that is a house and\nis empty, and ch. 4's partial *the* applies to that, defined iff there is\nexactly one empty house. Non-restrictive relatives, as in *The house, which is\nempty, is available*, presuppose a unique house and are set aside (§5.1).\n\n## 5.2 Inside the relative clause: traces and variables\n\nAn object gap is the hard case: the target is the property true of `x` iff John\nabandoned `x`, and that is the value of no subtree. The trace cannot pick up a\nreferent (§5.2.1), since no individual-denoting constituent is available and\nusing the containing DP is circular. §5.2.2 makes the trace a variable,\ninterpreted relative to an assignment.\n\n**Pronouns and Traces** (§5.2.2): relative to an assignment `g`, a trace `tᵢ` or\npronoun denotes `g(i)`, type `e`.\n\n## 5.2.3 Predicate Abstraction\n\n**PA** (§5.2.3): if α is a branching node whose daughters are an index `i` and a\nnode β, then `⟦α⟧^g = λx . ⟦β⟧^{g[i→x]}`.\n\nThe relative pronoun passes the abstract up unchanged. Seam: in §5.2.3 the\npronoun is syncategorematic, \"not simply vacuous\"; the vacuous-pronoun treatment\nimplemented here is the ch. 7 revision, back-applied so that one rule set serves\nboth chapters. The rule as stated above is likewise the book's final form, while\n§5.2.3's debut version abstracts directly over the pronoun's index.\n\nGroup A: subject gaps compose the same way, with PA over the trace index.\n\nGroup B: the subject and verb compose around the trace, and PA abstracts over\nthe index afterwards.\n\n## 5.3 Multiple variables and such-that relatives\n\nPA scales to multiple variables and to *such that* relatives, where *such* binds\nthe clause-internal index. Once indices drive PA the rule serves every binder in\nthe grammar, and ch. 7 reuses it for quantifier raising.\n\nGroup C: the quantified heads borrow `⟦every⟧` and `⟦no⟧` from §6.4; ch. 5\nitself stops at definite heads.\n"
+  },
+  "meta": {
+    "source": "after Heim & Kratzer, Semantics in Generative Grammar (Blackwell, 1998)"
   }
 }

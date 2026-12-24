@@ -7,14 +7,14 @@ aps3.2-quantifiers/B/i-d3	Every giraffe saw Agatha.
 aps3.2-quantifiers/B/i-d4	Henry opened the bottle.
 aps3.2-quantifiers/C/i-d1	Some person liked every dish. (some > every)
 aps3.2-quantifiers/C/i-d2	Some person liked every dish. (every > some)
-aps3.2-quantifiers/D/i-d1	Jack didn’t sing.
-aps3.2-quantifiers/D/i-d2	Every character didn’t survive. (not > every)
-aps3.2-quantifiers/D/i-d3	Every character didn’t survive. (every > not)
+aps3.2-quantifiers/D/i-d1	Jack didn't sing.
+aps3.2-quantifiers/D/i-d2	Every character didn't survive. (not > every)
+aps3.2-quantifiers/D/i-d3	Every character didn't survive. (every > not)
 aps3.2-quantifiers/E/i-d1	Some bottle fell.
 aps3.2-quantifiers/E/i-d2	Every giraffe saw Agatha.
 aps3.2-quantifiers/E/i-d3	Henry opened the bottle.
 aps3.2-quantifiers/F/i-d1	Some person liked every dish.
-aps3.2-quantifiers/F/i-d2	Every character didn’t survive.
+aps3.2-quantifiers/F/i-d2	Every character didn't survive.
 aps3.2-quantifiers/G/i-d1	Amaya danced.
 aps3.2-quantifiers/G/i-d2	Bruce saw Janet.
 aps3.2-quantifiers/G/i-d3	Nadir knows Gadarine.
@@ -26,12 +26,12 @@ aps3.3-scope/B/i-d2	Some bottle fell. (raised twice)
 aps3.3-scope/B/i-d3	Jack liked every dish. (raised to V′)
 aps3.3-scope/C/i-d1	A nurse visited every patient.
 aps3.3-scope/C/i-d2	At least one triangle touches every circle.
-aps3.3-scope/D/i-d1	Every giraffe didn’t see Agatha.
-aps3.3-scope/D/i-d2	Rihanna doesn’t like every poem.
-aps3.3-scope/D/i-d3	The space shuttle didn’t explode.
-aps3.3-scope/D/i-d4	Every passenger didn’t run.
-aps3.3-scope/E/i-d1	Fido didn’t see any cat.
-aps3.3-scope/E/i-d2	Fido didn’t see some cat.
+aps3.3-scope/D/i-d1	Every giraffe didn't see Agatha.
+aps3.3-scope/D/i-d2	Rihanna doesn't like every poem.
+aps3.3-scope/D/i-d3	The space shuttle didn't explode.
+aps3.3-scope/D/i-d4	Every passenger didn't run.
+aps3.3-scope/E/i-d1	Fido didn't see any cat.
+aps3.3-scope/E/i-d2	Fido didn't see some cat.
 aps3.4-adjectives/A/i-d1	No cheerful sailor visited every museum in Texas.
 aps3.4-adjectives/B/i-d1	No grey pig sings.
 aps3.4-adjectives/B/i-d2	Every round coin is silver.
@@ -58,12 +58,12 @@ aps3.4-modifiers/E/i-d3	Every musician nominated herself.
 aps3.5-relatives/A/i-d1	Every actor who Aparajita likes performs well.
 aps3.5-relatives/A/i-d2	A child who Sue hired survived.
 aps3.5-relatives/B/i-d1	A man from Belgium who knew every answer resigned.
-aps3.5-relatives/B/i-d2	Aparajita didn’t know any actor who had memorized every poem.
+aps3.5-relatives/B/i-d2	Aparajita didn't know any actor who had memorized every poem.
 aps3.5-relatives/C/i-d1	A student who solved every problem was included in our survey.
 aps3.5-relatives/C/i-d2	A student who solved every problem was included in our survey. (the missing reading)
 aps3.5-relatives/D/i-d1	Natchaya knows the doctor who cured the woman who the boy rescued.
 aps3.5-relatives/D/i-d2	Natchaya knows the doctor who cured the woman who rescued the boy.
-aps3.6-coordination/A/i-d1	Aparajita didn’t dance and Gadarine didn’t sing.
+aps3.6-coordination/A/i-d1	Aparajita didn't dance and Gadarine didn't sing.
 aps3.6-coordination/A/i-d2	At least one politician called Nadir, and Nadir called Gadarine.
 aps3.6-coordination/B/i-d1	No fireman laughed, and a policeman cried.
 aps3.6-coordination/B/i-d2	No fireman laughed, and a policeman cried. (the missing reading)
@@ -76,9 +76,9 @@ aps3.7-pronouns/B/i-d2	No fireman cried, and a reporter photographed him. (the m
 aps3.7-pronouns/C/i-d1	No child discussed a story that she had read in class. (bound)
 aps3.7-pronouns/C/i-d2	No child discussed a story that she had read in class. (free)
 aps3.7-pronouns/D/i-d1	Phil tickled Stanley, and Liz poked him.
-aps3.7-pronouns/D/i-d2	It wasn’t funny.
+aps3.7-pronouns/D/i-d2	It wasn't funny.
 aps3.7-pronouns/D/i-d3	She met Norman Baldy.
-aps3.7-pronouns/E/i-d1	The clever clerk doesn’t know her.
+aps3.7-pronouns/E/i-d1	The clever clerk doesn't know her.
 aps4.1-events/A/i-d1	Jill called Jack.
 aps4.1-events/B/i-d1	Jack discussed a wedding in Boston.
 aps4.1-events/C/i-d1	Every tourist smiled. (raised to EP)
@@ -92,7 +92,7 @@ aps4.1-events/E/i-d4	Jack ventured into Hollywood. (figure 4.7, left)
 aps4.1-events/E/i-d5	Jack ventured into Hollywood. (figure 4.7, right)
 aps4.1-events/F/i-d1	Jack fell. (figure 4.4)
 aps4.1-events/F/i-d2	Jill called Jack. (figure 4.4)
-aps4.1-events/G/i-d1	Every neglected plant didn’t die.
+aps4.1-events/G/i-d1	Every neglected plant didn't die.
 aps4.1-events/H/i-d1	Jack sent Jill a letter.
 aps4.5-states/A/i-d1	Natchaya is nervous.
 aps4.5-states/A/i-d2	Aparan is deserted.
@@ -109,8 +109,8 @@ aps4.6-adverbials/C/i-d1	On July 11, Nadir clumsily assembled a metal bookcase.
 aps4.6-adverbials/C/i-d2	Nadir assembled a bookcase on July 11.
 aps4.6-adverbials/D/i-d1	Nixon closed UCLA.
 aps4.6-adverbials/D/i-d2	Jack observed the closing of UCLA by Nixon.
-aps4.6-adverbials/E/i-d1	Aparajita didn’t praise Baboloki loudly.
-aps4.6-adverbials/E/i-d2	Every passenger didn’t run quickly.
+aps4.6-adverbials/E/i-d1	Aparajita didn't praise Baboloki loudly.
+aps4.6-adverbials/E/i-d2	Every passenger didn't run quickly.
 aps4.6-adverbials/F/i-d1	Baboloki bought a gift for every student.
 aps4.6-adverbials/F/i-d2	No manager called every athlete from Miami. (athlete from Miami)
 aps4.6-adverbials/F/i-d3	No manager called every athlete from Miami. (called from Miami)
@@ -119,8 +119,8 @@ aps5.1-tense/A/i-d1	Jack fell. (base structure)
 aps5.1-tense/A/i-d2	Jack fell. (LF)
 aps5.1-tense/B/i-d1	Jack was falling.
 aps5.1-tense/C/i-d1	Jack has spoken.
-aps5.1-tense/D/i-d1	Jack didn’t fall. (part [A])
-aps5.1-tense/D/i-d2	Jack didn’t fall. (part [B])
+aps5.1-tense/D/i-d1	Jack didn't fall. (part [A])
+aps5.1-tense/D/i-d2	Jack didn't fall. (part [B])
 aps5.1-tense/E/i-d1	Jack was falling.
 aps5.1-tense/E/i-d2	Jack has spoken.
 aps5.1-tense/F/i-d1	Jack will like Jill.
@@ -130,8 +130,8 @@ aps5.1-tense/G/i-d2	Jack fell yesterday.
 aps5.1-tense/G/i-d3	You will sit here.
 aps5.1-tense/G/i-d4	Emily swam for 20 minutes.
 aps5.1-tense/H/i-d1	Every star slowly faded.
-aps5.1-tense/I/i-d1	Jack didn’t fall.
-aps5.1-tense/I/i-d2	Barbara didn’t turn off the stove.
+aps5.1-tense/I/i-d1	Jack didn't fall.
+aps5.1-tense/I/i-d2	Barbara didn't turn off the stove.
 aps5.1-variables/A/i-d1	Baboloki ran.
 aps5.1-variables/A/i-d2	Ava loves Anna.
 aps5.1-variables/A/i-d3	Baboloki will sing.
@@ -166,7 +166,7 @@ aps5.4-review/E/i-d3	The reporter had investigated a plane crash on Thursday. (t
 barwise-cooper/g1/i-d1	Every man walks.
 barwise-cooper/g1/i-d2	A student walks.
 barwise-cooper/g1/i-d3	The king walks.
-barwise-cooper/g2/i-d1	every is conservative.
+barwise-cooper/g2/i-d1	Every is conservative.
 barwise-cooper/g2/i-d2	No solution is perfect.
 barwise-cooper/g2/i-d3	No solution is a perfect solution.
 barwise-cooper/g3/i-d1	Every solution is a solution.
@@ -304,7 +304,7 @@ ch12.6-dere/g0/i-some-elf-sings	Necessarily, some elf sings. (de dicto)
 ch12.6-dere/g1/i-a-hobbit	Sam believes a hobbit finds the ring. (de re)
 ch12.6-dere/g2/i-dragon	Gandalf believes a dragon rides.
 ch12.6-dere/g2/i-elf	Frodo wants some elf to sing.
-ch12.6-dere/g2/i-necessarily	Necessarily some hobbit finds the ring.
+ch12.6-dere/g2/i-necessarily	Necessarily, some hobbit finds the ring.
 ch12.6-dere/pro/i-he-wants	He₁ wants to find a dragon.
 ch12.7-worlds-times/g0/g0p0	At dawn, Frodo rode.
 ch12.7-worlds-times/g0/g0p1	At dusk, Gandalf read the map.
@@ -374,10 +374,10 @@ ch6.2-quant/g2/g2p0	Every dwarf trusts Aragorn.
 ch6.2-quant/g2/g2p1	Some elf doesn't fear Sauron.
 ch6.2-quant/g2/g2p2	No orc is a ranger.
 ch6.2-quant/g3/i-not-every-dwarf	Not every dwarf trusts Aragorn.
-ch6.2-quant/g3/g3p1	Every hobbit doesn't love Gandalf (surface scope).
-ch6.2-quant/g3/g3p2	Some elf doesn't trust Sauron (surface scope).
-ch6.2-quant/g3/g3p3	Every hobbit doesn't love Gandalf (inverse scope).
-ch6.2-quant/g3/i-every-orc-inverse	Every orc doesn't trust Sauron (inverse scope).
+ch6.2-quant/g3/g3p1	Every hobbit doesn't love Gandalf. (surface scope)
+ch6.2-quant/g3/g3p2	Some elf doesn't trust Sauron. (surface scope)
+ch6.2-quant/g3/g3p3	Every hobbit doesn't love Gandalf. (inverse scope)
+ch6.2-quant/g3/i-every-orc-inverse	Every orc doesn't trust Sauron. (inverse scope)
 ch6.2-quant/g5/i-d1	A hobbit sleeps.
 ch6.2-quant/g5/i-d2	Sam likes somebody.
 ch6.3-entries/passive/i-active	Bilbo loves Frodo.
@@ -390,10 +390,10 @@ ch6.8-concord/swedish/i-nagon-sov	Någon sov. (Someone slept)
 ch6.8-concord/swedish/i-ingen-sov	Ingen sov. (Nobody slept)
 ch6.8-concord/swedish/i-ser-nagon	Frodo ser någon. (Frodo sees someone)
 ch6.8-concord/swedish/i-ser-ingen	Frodo ser ingen. (Frodo sees nobody)
-ch6.8-concord/swedish/i-ingen-sov-inte	Ingen sov inte. (Nobody didn’t sleep)
-ch6.8-concord/russian/i-nikogo	Frodo ne videl nikogo. (Frodo didn’t see anyone)
+ch6.8-concord/swedish/i-ingen-sov-inte	Ingen sov inte. (Nobody didn't sleep)
+ch6.8-concord/russian/i-nikogo	Frodo ne videl nikogo. (Frodo didn't see anyone)
 ch6.8-concord/russian/i-nikogo-ineg	Frodo ne videl nikogo. (with nikogo as [iNEG])
-ch6.8-concord/spanish/i-no-ve	Frodo no ve a nadie. (Frodo doesn’t see anyone)
+ch6.8-concord/spanish/i-no-ve	Frodo no ve a nadie. (Frodo doesn't see anyone)
 ch6.8-concord/spanish/i-nadie-durmio	Nadie durmió. (Nobody slept)
 ch6.9-possessives/relational/i-daughter	Elrond's daughter
 ch6.9-possessives/relational/i-cousin	Frodo is Bilbo's cousin.
@@ -420,12 +420,12 @@ ch7.2-adjts/g2/i-d3	No traveling hobbit is a mischievous brave creature.
 ch7.2-adjts/g3/i-d1	Strider is an alleged king.
 ch7.2-adjts/g3/i-d2	Bilbo is a former traveling hobbit.
 ch7.2-adjts/g3/i-d3	Some alleged wise wizard sees Sauron.
-ch7.3-relcl/g1/i-d1	wizard who drinks.
-ch7.3-relcl/g1/i-d2	hobbit who is brave.
-ch7.3-relcl/g1/i-d3	wizard who doesn't fear Sauron.
-ch7.3-relcl/g2/i-d1	hobbit who Gandalf loves.
-ch7.3-relcl/g2/i-d2	human who Strider doesn't trust.
-ch7.3-relcl/g2/i-d3	ranger who Frodo is with.
+ch7.3-relcl/g1/i-d1	wizard who drinks
+ch7.3-relcl/g1/i-d2	hobbit who is brave
+ch7.3-relcl/g1/i-d3	wizard who doesn't fear Sauron
+ch7.3-relcl/g2/i-d1	hobbit who Gandalf loves
+ch7.3-relcl/g2/i-d2	human who Strider doesn't trust
+ch7.3-relcl/g2/i-d3	ranger who Frodo is with
 ch7.3-relcl/g3/i-d1	Gandalf is a wizard who is wise.
 ch7.3-relcl/g3/i-d2	Every hobbit who drinks sings.
 ch7.3-relcl/g3/i-d3	Some wise wizard who fears Sauron visits Saruman.
@@ -466,9 +466,9 @@ ch8.1-defn/g0/g0p1	Legolas trusts the rightful king.
 ch8.1-defn/g0/g0p2	The elf who trusts Gimli is in Moria.
 ch8.1-defn/g1/i-rel1	Boromir's brother is brave.
 ch8.1-defn/g1/i-rel2	Aragorn loves Elrond's daughter.
-ch8.1-defn/g1/g1p0	Boromir's sword.
-ch8.1-defn/g1/g1p1	his bow.
-ch8.1-defn/g1/g1p2	my axe.
+ch8.1-defn/g1/g1p0	Boromir's sword
+ch8.1-defn/g1/g1p1	his bow
+ch8.1-defn/g1/g1p2	my axe
 ch8.1-defn/g2/g2p0	The Balrog shall not pass.
 ch8.1-defn/g2/g2p1	The Balrog slays the wise wizard.
 ch8.1-defn/g2/g2p2	The fellowship flees to Galadriel's kingdom.
@@ -515,9 +515,9 @@ ch9.2-lift/g0/g0p1	Some dwarf or every elf sings.
 ch9.2-lift/g1/g1p0	Frodo and every hobbit ride.
 ch9.2-lift/g1/g1p1	Sam and some elf guard the ring.
 ch9.2-lift/g1/g1p2	Gandalf or every dwarf sings.
-ch9.3-mereology/g0/g0p0	Frodo and Sam (the sum f⊕s).
-ch9.3-mereology/g0/g0p1	Frodo, Sam and Aragorn (the sum f⊕s⊕a).
-ch9.3-mereology/g0/g0p2	Gandalf and Aragorn carry the ring (collective subject).
+ch9.3-mereology/g0/g0p0	Frodo and Sam (the sum f⊕s)
+ch9.3-mereology/g0/g0p1	Frodo, Sam and Aragorn (the sum f⊕s⊕a)
+ch9.3-mereology/g0/g0p2	Gandalf and Aragorn carry the ring. (collective subject)
 ch9.3-mereology/g1/g1p0	Frodo is part of Frodo and Sam. (f ≤ f⊕s)
 ch9.3-mereology/g1/g1p1	Frodo is part of Sam and Gandalf. (f ≤ s⊕g)
 ch9.3-mereology/g2/g2p0	Frodo and Sam are two. (|f⊕s| = 2)
@@ -531,7 +531,7 @@ ch9.4-plural/g1/g1p0	the hobbits
 ch9.4-plural/g1/g1p1	the elves
 ch9.4-plural/g2/g2p0	The hobbits ride.
 ch9.4-plural/g2/g2p1	The elves sing.
-ch9.4-plural/g3/g3p0	singers ( [singer -s] = ∗singer )
+ch9.4-plural/g3/g3p0	singers (∗singer)
 ch9.4-plural/g3/g3p1	Frodo and Sam are singers. (33b)
 ch9.4-plural/g3/g3p2	Some singers met. (32b)
 ch9.4-plural/g3/g3p3	Frodo, Sam and Pippin met. (32a)
@@ -583,9 +583,9 @@ hk4-definites/g2/g2p1	The gray cat is fond of Joe.
 hk5-relatives/g0/g0p0	which is empty
 hk5-relatives/g0/g0p1	house which is empty
 hk5-relatives/g0/g0p2	man who is available
-hk5-relatives/g1/g1p0	which John abandoned t
-hk5-relatives/g1/g1p1	picture which John abandoned t
-hk5-relatives/g1/g1p2	movie which Mary saw t
+hk5-relatives/g1/g1p0	which John abandoned
+hk5-relatives/g1/g1p1	picture which John abandoned
+hk5-relatives/g1/g1p2	movie which Mary saw
 hk5-relatives/g2/g2p0	The house which is empty is available.
 hk5-relatives/g2/g2p1	Every picture which John abandoned is expensive.
 hk5-relatives/g2/g2p2	No movie which Mary saw is expensive.
@@ -647,8 +647,8 @@ montague-ptq/g1/g1p2	John finds a unicorn.
 montague-ptq/g2/g2p0	Bill is Mary.
 montague-ptq/g2/g2p1	Bill is a man.
 montague-ptq/g3/g3p0	The man walks.
-montague-ptq/g4/g4p0	Every man loves a woman (surface scope).
-montague-ptq/g4/g4p1	Every man loves a woman (inverse scope).
+montague-ptq/g4/g4p0	Every man loves a woman. (surface scope)
+montague-ptq/g4/g4p1	Every man loves a woman. (inverse scope)
 partee-rooth-conj/g1/i-d1	John walks and talks.
 partee-rooth-conj/g2/i-d1	John and every woman arrived.
 partee-rooth-conj/g2/i-d2	The teacher and every student arrived.
@@ -723,7 +723,7 @@ vfh4.2-raised-subjects/more/i-s16	Every student may have passed. (16)
 vfh4.2-raised-subjects/more/i-s17	At least two poets have to be invited. (17)
 vfh4.2-raised-subjects/more/i-s19	Someone from Cork is likely to miss the ferry. (19)
 vfh4.2-raised-subjects/more/i-s22	No one from Cork is likely to miss the ferry. (22)
-vfh4.2-raised-subjects/modal/i-trace	Somebody must have slept here. (trace of the modal’s type)
+vfh4.2-raised-subjects/modal/i-trace	Somebody must have slept here. (trace of the modal's type)
 vfh4.2-raised-subjects/modal/i-none	Somebody must have slept here. (no trace)
 vfh4.2-raised-subjects/high/i-s25	Somebody must have slept here. (25)
 vfh4.2-raised-subjects/high/i-s26a	Everything that shines is not gold. (26a), surface scope
@@ -756,13 +756,13 @@ vfh6.1-tense/restrictor/i-s16	Greta was tired on May Day. (16)
 vfh6.1-tense/restrictor/i-future	Greta will be tired on May Day.
 vfh6.1-tense/scope/i-s18	Every professor was a novice in the Nineties. (18)
 vfh6.1-tense/scope/i-s18b	Every professor was a novice in the Nineties. (18), subject over the tense
-vfh6.1-tense/gate/i-s26a	I didn’t lock the gate. (26a)
-vfh6.1-tense/gate/i-s26b	I didn’t lock the gate. (26b)
-vfh6.1-tense/gate/i-r26a	I didn’t lock the gate. (26a), restricted
-vfh6.1-tense/gate/i-r26b	I didn’t lock the gate. (26b), restricted
+vfh6.1-tense/gate/i-s26a	I didn't lock the gate. (26a)
+vfh6.1-tense/gate/i-s26b	I didn't lock the gate. (26b)
+vfh6.1-tense/gate/i-r26a	I didn't lock the gate. (26a), restricted
+vfh6.1-tense/gate/i-r26b	I didn't lock the gate. (26b), restricted
 vfh6.2-aspect/pfv/i-s58	Greta locked the gate. (58)
-vfh6.2-aspect/pfv/i-ex66	Greta didn’t lock the gate. (Ex. 6.6)
-vfh6.2-aspect/pfv/i-ex66b	Greta didn’t lock the gate. (Ex. 6.6, negation over the tense)
+vfh6.2-aspect/pfv/i-ex66	Greta didn't lock the gate. (Ex. 6.6)
+vfh6.2-aspect/pfv/i-ex66b	Greta didn't lock the gate. (Ex. 6.6, negation over the tense)
 vfh6.2-aspect/prog/i-first	Tomas is going to the pier. (first attempt)
 vfh6.2-aspect/prog/i-laugh	Greta is laughing.
 vfh6.2-aspect/prog/i-go	Tomas was going to the pier.

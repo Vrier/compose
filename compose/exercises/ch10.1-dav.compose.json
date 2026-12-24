@@ -1,11 +1,11 @@
 {
   "compose": 1,
   "id": "ch11-dav",
-  "title": "Davidsonian Event Semantics (§10.1)",
+  "title": "Davidsonian Event Semantics (§10.1, §10.5)",
   "domain": {
     "multiLetterNames": true,
     "constants": {
-      "e": "f s g n a b l m o w bi st pi tm el sr mr x1 x2",
+      "e": "f s g n a b l m o ga bi st pi tm el sr mr x1 x2",
       "<e,<e,t>>": "R"
     },
     "variables": {
@@ -69,7 +69,7 @@
       "words": [
         "Galadriel"
       ],
-      "denotation": "w"
+      "denotation": "ga"
     },
     {
       "words": [
@@ -244,7 +244,7 @@
     {
       "id": "g0",
       "title": "A. Intransitive verbs",
-      "instructions": "Davidson's verbs have an event argument beside the others, the analysis §10.1 starts from. The draft gives it no fragment of its own, so the entries here are this set's. The subject saturates the individual argument, leaving an event predicate ⟨v,t⟩. Apply EC at the root to bind the event existentially and reach type t.",
+      "instructions": "Davidson's verbs have an event argument beside the others, the analysis §10.1 starts from. The book gives it no fragment of its own, so the entries here belong to this worksheet. The subject saturates the individual argument, leaving an event predicate ⟨v,t⟩. Apply EC at the root to bind the event existentially and reach type t.",
       "items": [
         {
           "id": "g0p0",
@@ -488,5 +488,8 @@
   "reading": {
     "format": "latex",
     "markdown": "# Chapter 10 · Davidson's event argument\n\nA sentence about an action speaks of an event as well as of the people in it.\nDavidson (1967) gives the verb an argument for that event.\n\n## 10.1 Introduction\n\n*Jones buttered the toast slowly* entails *Jones buttered the toast*. If *slowly*\ndescribed Jones, a Jones who buttered the toast slowly and the bagel quickly\nwould be both slow and quick. On Davidson's view the event is slow. Events are\n\"concrete entities with locations in space and in time\", and the logical form of\nthe sentence quantifies over them:\n\n`∃e[butter(j,t,e) ∧ slow(e)]` (12a) entails `∃e.butter(j,t,e)` (13).\n\nThe type of events is v. Two adverbs can now belong to two events, and adjuncts\nsuch as *in the kitchen* and *at noon* drop out of a sentence without a change in\nits truth (14).\n\n**Existential Closure** (§10.2.1): if `α′` is of type `⟨v,t⟩`, the expression also\ntranslates as `∃e.α′(e)`, type t.\n\nEngine note: the book gives this approach no fragment, so the entries are this\nset's: *runs* ↝ `λx . λe . run(e,x)`, type `⟨e,⟨v,t⟩⟩`, and *loves* ↝\n`λy . λx . λe . love(e,x,y)`, with the event first in the formula where the book\nhas it last. EC is the button for Existential Closure.\n\nGroups A and B: the individual arguments come first, by FA. EC at the root binds\nthe event.\n\n## 10.5 Quantification in event semantics\n\nThe event quantifier \"always takes scope below anything else in the sentence\".\n*No dog barks* (63) means that no dog is the agent of a barking. It\ndoes not have the reading that some event is not a dog's barking.\n\nGroups C and D: raise the quantifier, apply EC to the clause that holds its\ntrace, and let PA and FA finish. EC below the raised phrase is what gives the\nevent the lowest scope.\n\nGroup E: raise both phrases. The one raised last has the wider scope, and EC\nstays lowest.\n\nGroup F: *the orc*, *Sam's horse* and *the hobbit who sleeps* are individuals, type\ne, and need no raising. For the possessive see §8.3.3: FREE-R on the noun, IOTA on\nthe phrase. The relative clause has an event of its own, closed inside it.\n"
+  },
+  "meta": {
+    "source": "after Coppock & Champollion, Invitation to Formal Semantics (draft of 2 September 2026)"
   }
 }

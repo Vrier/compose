@@ -1,12 +1,12 @@
 {
   "compose": 1,
   "id": "ch8-gender",
-  "title": "Gender as a Presupposition (§8.2.2, §8.3.2)",
+  "title": "Gender as a Presupposition (§8.2.2, §8.3.2–8.3.3)",
   "subtitle": "Gendered nouns with ∂, and features on pronouns",
   "domain": {
     "multiLetterNames": true,
     "constants": {
-      "e": "f s g b w bi el sa x1",
+      "e": "f s g b ga bi el sa x1",
       "<e,<e,t>>": "R"
     },
     "variables": {
@@ -27,7 +27,7 @@
       "words": [
         "Galadriel"
       ],
-      "denotation": "w"
+      "denotation": "ga"
     },
     {
       "words": [
@@ -201,7 +201,7 @@
     {
       "id": "nouns",
       "title": "A. Gender in Russian nouns (§8.2.2, Exercise 5)",
-      "instructions": "Russian \"uchitel'nitsa\" and \"uchitel'\" both mean teacher. The first presupposes that the person is female, the second that he is male. The gender goes under ∂, as the number two does in the entry of \"neither\". \"Ne\" is predicate negation, and the copula is silent. The presupposition survives negation.",
+      "instructions": "Russian \"uchitel'nitsa\" and \"uchitel'\" both mean teacher. The first presupposes that the person is female, the second that he is male. The gender goes under ∂, as the number two does in the entry of \"neither\". \"Ne\" is taken here as predicate negation, and the copula is silent. The presupposition survives negation.",
       "items": [
         {
           "id": "nitsa",
@@ -248,7 +248,7 @@
           "sentence": "Galadriel is Elrond's sister.",
           "tree": "[.S [.DP Galadriel ] [.VP [.V is ] [.DP [.DPgen [.DP Elrond ] [.Poss 's ] ] [.NP sister ] ] ] ]",
           "targets": [
-            "∂(female(w)) ∧ sibling(w,el)"
+            "∂(female(ga)) ∧ sibling(ga,el)"
           ],
           "reading": {
             "section": "8.2.2"
@@ -259,7 +259,7 @@
           "sentence": "Galadriel is not Elrond's sister.",
           "tree": "[.S [.DP Galadriel ] [.VP [.V is ] [.NegP [.Neg not ] [.DP [.DPgen [.DP Elrond ] [.Poss 's ] ] [.NP sister ] ] ] ] ]",
           "targets": [
-            "¬[∂(female(w)) ∧ sibling(w,el)]"
+            "¬[∂(female(ga)) ∧ sibling(ga,el)]"
           ],
           "reading": {
             "section": "8.2.2"
@@ -362,5 +362,8 @@
   "reading": {
     "format": "latex",
     "markdown": "# Chapter 8 · Gender as a presupposition\n\n*She is bald* conveys that the person is female, and so does its negation. The chapter treats\nthat as a presupposition, in two ways: with ∂ on a predicate, and with a feature on a pronoun.\n\n## 8.2.2 Definedness conditions\n\nThe operator ∂ turns a formula into a condition of definedness. In the entry of *neither*\nthe condition is on number. Exercises 5 and 6 ask for entries where it is on gender.\n\n**Russian** (Exercise 5): *Sasha uchitel'nitsa* says that Sasha is a teacher and implies\nthat Sasha is female. Under *ne* the implication stays, so it is a presupposition:\n`λx . [∂(female(x)) ∧ teacher(x)]`.\n\nGroup A: *ne* is predicate negation. The ∂ conjunct ends up under ¬, and in Weak Kleene the\nnegation of an undefined formula is undefined.\n\n**sister** (Exercise 6): a relation of type `⟨e,⟨e,t⟩⟩` with a condition on the one who is\nthe sister. The relation itself, `sibling`, is symmetric.\n\nGroup B: the possessive marker is that of §8.3.3.\n\n## 8.3.2 Gender and animacy on pronouns\n\nA pronoun is of type e, and ∂ goes with formulas. The book writes `x|φ`, read \"x, presupposing\nφ\", for `ιy[y = x ∧ φ]`: the individual x if φ holds, and undefined otherwise.\n\n**MASC** ↝ `λx . x|male(x)`. FEM has `female(x)`, and INAN the condition that `x` is not\nanimate (Exercise 11).\n\nGroup C: the feature applies to the pronoun, and the predicate to the result. Under *not*\nthe condition is still a condition on the whole.\n\nEngine note: `x|φ` is written out with `ι`.\n\n## 8.3.3 Possessives\n\n*his* is a pronoun with its feature and *'s*. The whole phrase needs IOTA in argument\nposition. A free pronoun has one value, and one presupposition of gender goes with it\n(Exercise 13).\n\nA pronoun can also be bound: *Everyone loves her teacher* (Exercise 14). The book asks how\nmany individuals are then presupposed to be female, and how many to have exactly one\nteacher. *A fat man was riding his bicycle* (Exercise 17, after Heim 1983) raises the same\nquestion with an indefinite: the system predicts that every fat man has a bicycle, which\nthe sentence does not seem to presuppose.\n\nGroup D: in the last two items raise the subject. Its trace has the index of the pronoun.\n"
+  },
+  "meta": {
+    "source": "after Coppock & Champollion, Invitation to Formal Semantics (draft of 2 September 2026)"
   }
 }

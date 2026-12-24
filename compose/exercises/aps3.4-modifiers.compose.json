@@ -196,10 +196,7 @@
           "tree": "[.VP Jack [.V′ sang quietly ] ]",
           "targets": [
             "(Sang ⊓ Quiet)(Jack)"
-          ],
-          "reading": {
-            "section": "3.4"
-          }
+          ]
         },
         {
           "id": "d2",
@@ -207,10 +204,7 @@
           "tree": "[.VP [.DP a_x [.NP wedding [.PP in Boston ] ] ] [.VP Jack [.V′ discussed x ] ] ]",
           "targets": [
             "[∃x: (Wedding ⊓ In(Boston))(x)](Discussed(x)(Jack))"
-          ],
-          "reading": {
-            "section": "3.4"
-          }
+          ]
         }
       ]
     },
@@ -225,10 +219,7 @@
           "tree": "[.VP [.DP every_z [.NP actor [.VP who_x [.VP Sue [.V′ likes x ] ] ] ] ] [.VP Jack [.V′ met z ] ] ]",
           "targets": [
             "[∀z: (Actor ⊓ λx.Likes(x)(Sue))(z)](Met(z)(Jack))"
-          ],
-          "reading": {
-            "section": "3.5"
-          }
+          ]
         }
       ]
     },
@@ -243,10 +234,7 @@
           "tree": "[.VP [.VP Maria sings ] and [.VP Fred dances ] ]",
           "targets": [
             "(Sings(Maria) & Dances(Fred))"
-          ],
-          "reading": {
-            "section": "3.6"
-          }
+          ]
         }
       ]
     },
@@ -261,10 +249,7 @@
           "tree": "[.VP [.DP every_y musician ] [.VP y [.V′ nominated herself_y ] ] ]",
           "targets": [
             "[∀y: Musician(y)](Nominated(y)(y))"
-          ],
-          "reading": {
-            "section": "3.7"
-          }
+          ]
         },
         {
           "id": "d2",
@@ -272,10 +257,7 @@
           "tree": "[.VP she_y smiled ]",
           "targets": [
             "Smiled(y)"
-          ],
-          "reading": {
-            "section": "3.7"
-          }
+          ]
         }
       ]
     },
@@ -288,9 +270,6 @@
           "id": "d1",
           "sentence": "Jack met every actor who Sue likes.",
           "tree": "[.VP Jack [.V′ met [.DP every_z [.NP actor [.VP who_x [.VP Sue [.V′ likes x ] ] ] ] ] ] ]",
-          "reading": {
-            "section": "3.3"
-          },
           "targets": [
             "[∀z: (Actor ⊓ λx.Likes(x)(Sue))(z)](Met(z)(Jack))"
           ]

@@ -36,7 +36,7 @@ murderer*. A subclass of these is privative, mapping sets to disjoint sets, so
 that no fake gun is a real gun.
 
 The book gives such adjectives type `⟨⟨e,t⟩,⟨e,t⟩⟩`, composing by FA, with the
-subsectivity entailment left to a meaning postulate. This set spells that type
+subsectivity entailment left to a meaning postulate. This worksheet spells that type
 out: *alleged* ↝ `λF . λx . alleged(F)(x)`.
 
 Group C: PM cannot apply, since the daughters are not both `⟨e,t⟩`. FA maps the

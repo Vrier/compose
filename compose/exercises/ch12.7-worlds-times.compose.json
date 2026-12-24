@@ -1,7 +1,7 @@
 {
   "compose": 1,
   "id": "ch13-worlds-times",
-  "title": "Worlds & Times Combined (§11–12)",
+  "title": "Worlds and Times Combined (§11.2.5, §12.4–12.5)",
   "domain": {
     "multiLetterNames": true,
     "constants": {
@@ -13,8 +13,8 @@
       "i": "t t' t'' t1 t2",
       "s": "w0 w w' w''",
       "st": "p q",
-      "it": "H J",
-      "et": "P Q",
+      "it": "P Q",
+      "et": "X Y",
       "set": "R"
     }
   },
@@ -176,13 +176,13 @@
       "words": [
         "PFV"
       ],
-      "denotation": "LH.Lt.Et'[t'⊆t & H(t')]"
+      "denotation": "LP.Lt.Et'[t'⊆t & P(t')]"
     },
     {
       "words": [
         "PROG"
       ],
-      "denotation": "LH.Lt.Et'[t⊆t' & H(t')]"
+      "denotation": "LP.Lt.Et'[t⊆t' & P(t')]"
     },
     {
       "words": [
@@ -226,13 +226,13 @@
       "words": [
         "PAST*"
       ],
-      "denotation": "λt : t < now . λH.λt'.[t' = t ∧ H(t)]"
+      "denotation": "λt : t < now . λP.λt'.[t' = t ∧ P(t)]"
     },
     {
       "words": [
         "NPERF"
       ],
-      "denotation": "λH.λt.H(t)"
+      "denotation": "λP.λt.P(t)"
     }
   ],
   "rules": {
@@ -277,7 +277,7 @@
     {
       "id": "g1",
       "title": "B. Necessity over a tensed clause",
-      "instructions": "A TP with a temporal modifier has type t with w0 free. IFA with necessarily takes it as λw0.φ, and the claim about times holds in every accessible world. The times are the same in every world, so the presupposition that t1 is past does not depend on the world, and it comes out in front of the quantifier over worlds.",
+      "instructions": "A TP with a temporal modifier has type t with w0 free. IFA with \"necessarily\" takes it as λw0.φ, and the claim about times holds in every accessible world. The times are the same in every world, so the presupposition that t1 is past does not depend on the world, and it comes out in front of the quantifier over worlds.",
       "items": [
         {
           "id": "g1p0",
@@ -306,7 +306,7 @@
     {
       "id": "g2",
       "title": "C. Attitudes over tensed clauses",
-      "instructions": "In \"Gandalf believes Frodo rode at dawn\" the embedded TP has type t with w0 free. IFA with believes takes it as λw0.φ: in all of Gandalf's belief worlds, the claim about times holds. The times and the tense variable t1 are the same across belief worlds, so the presupposition of the tense comes out in front.",
+      "instructions": "In \"Gandalf believes Frodo rode at dawn\" the embedded TP has type t with w0 free. IFA with \"believes\" takes it as λw0.φ: in all of Gandalf's belief worlds, the claim about times holds. The times and the tense variable t1 are the same across belief worlds, so the presupposition of the tense comes out in front.",
       "items": [
         {
           "id": "g2p0",
@@ -336,5 +336,8 @@
   "reading": {
     "format": "latex",
     "markdown": "# Chapters 11 and 12 · Worlds and times together\n\nThe verbs of this set take a world, a time and their participants. The rules of\nthe two chapters apply without change.\n\n## 11.2.5 Tense\n\n**Verbs**: *rides* ↝ `λx . λt . ride(w₀,t,x)`, type `⟨e,⟨i,t⟩⟩`, with `w₀` free\n(§11.2.2, §12.3.2).\n\n**PFV** (40): `λH . λt . ∃t′[t′ ⊆ t ∧ H(t′)]`. **NPERF** (44) adds nothing. **T₁** (45)\ndenotes the reference time, which the past tense presupposes to precede the time\nof speech (47).\n\nEngine note: `PAST*` is the answer to Exercise 10 given in the Tense worksheet, a\npast tense that takes a modifier. The combination of the two chapters is this\nset's. The book takes up tense with modality in chapter 13.\n\nGroup A: the steps are those of the Tense worksheet. The formula has two free\nvariables, `w₀` and `t1`.\n\n## 12.4.4 Composition rules for an intensional fragment\n\n**IFA**: the operator takes `λw₀.β′`, the intension of the clause beside it. **necessarily**\n(43): `λp . ∀w′[acc(w₀)(w′) → p(w′)]`.\n\nGroup B: the clause is of type t and complete as to its times before IFA binds its\nworld.\n\n## 12.5.2 Propositional attitudes\n\n**believes** (56): `λp . λx . ∀w′[dox(w₀)(x,w′) → p(w′)]`. *hopes* has the relation of\n*wants* (57) in this set, an entry the book does not give.\n\nGroup C: IFA under the verb, FA with the subject.\n\nEngine note: the presupposition of the past tense mentions no world, so\n`∂(t1 < now)` stands in front of the quantifier over worlds in groups B and C.\n"
+  },
+  "meta": {
+    "source": "after Coppock & Champollion, Invitation to Formal Semantics (draft of 2 September 2026)"
   }
 }

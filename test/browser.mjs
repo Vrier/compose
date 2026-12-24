@@ -565,7 +565,7 @@ const JOURNEYS = [
     await openSheet(p, base, 'hk2-fa');
     // the page opens on the demo worksheet, so wait for the one asked for to be the one marked
     await until(p, () => /2\.1/.test((document.querySelector('.sb-scroll .sb-ws-row.on, .sb-scroll .sb-ws-row[aria-current]') || {}).textContent || ''));
-    const rows = await p.evaluate(() => Array.from(document.querySelectorAll('.sb-scroll .sb-row-label')).filter((e) => /Function Application/.test(e.textContent)).length);
+    const rows = await p.evaluate(() => Array.from(document.querySelectorAll('.sb-scroll .sb-row-label')).filter((e) => /Functional Application/.test(e.textContent)).length);
     must(rows === 1, 'the worksheet is listed once: ' + rows);
     must(await p.locator('.sb-codes-head').getAttribute('aria-expanded') === 'false', 'the codes are folded');
     await click(p, '.sb-codes-head'); await seen(p, '.sb-code-x');

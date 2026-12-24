@@ -293,7 +293,7 @@
         },
         {
           "id": "d2",
-          "sentence": "Aparajita didn’t know any actor who had memorized every poem.",
+          "sentence": "Aparajita didn't know any actor who had memorized every poem.",
           "tree": "[.NegP not [.VP Aparajita [.V′ know [.DP any_x [.NP actor [.VP who_z [.VP z [.V′ memorized [.DP every_y poem ] ] ] ] ] ] ] ] ]",
           "targets": [
             "¬([∃x: (Actor ⊓ λz.[∀y: Poem(y)](Memorized(y)(z)))(x)](Know(x)(Aparajita)))"

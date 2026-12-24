@@ -315,7 +315,7 @@
     {
       "id": "g0",
       "title": "A. De dicto readings (IFA without QR)",
-      "instructions": "For the de dicto reading, apply IFA directly to combine the attitude verb, or “necessarily”, with the embedded clause. Any quantifier inside the embedded clause is interpreted inside the worlds of the belief, the desire or the necessity. There is no commitment to the existence of the object in the actual world w0.",
+      "instructions": "For the de dicto reading, apply IFA directly to combine the attitude verb, or \"necessarily\", with the embedded clause. Any quantifier inside the embedded clause is interpreted inside the worlds of the belief, the desire or the necessity. There is no commitment to the existence of the object in the actual world w0.",
       "items": [
         {
           "id": "every-hobbit",
@@ -390,7 +390,7 @@
         },
         {
           "id": "necessarily",
-          "sentence": "Necessarily some hobbit finds the ring.",
+          "sentence": "Necessarily, some hobbit finds the ring.",
           "tree": "[.IP [.Adv necessarily ] [.S [.DP [.D some ] [.NP hobbit ] ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ] ]",
           "reading": {
             "section": "12.6.3"
@@ -425,5 +425,8 @@
   "reading": {
     "format": "latex",
     "markdown": "# Chapter 12 · De dicto and de re\n\n*Andrea wants a sloop* has two readings (60). *De dicto* the desire is for some\nsloop or other, and *de re* there is a particular sloop that she wants.\n\n## 12.6.3 An analysis of de dicto vs. de re\n\nThe reading \"depends on the landing site\" of the noun phrase when it is raised.\n\n**De dicto** (65): the phrase stays under the attitude verb. Its noun is evaluated\nat the worlds of the attitude: `∃` is inside `∀w′`.\n\n**De re** (66): the phrase raises above the verb. Its noun is evaluated at `w₀`, and\nthe attitude is about the individual its trace stands for: `∃` is outside `∀w′`.\n\nThe two come apart in the model of Table 12.1 (§12.6.2). In World A every desire\nworld has Mariel dating someone who is an Italian architect there, but no one\narchitect of World A in all of them, so *Mariel wants to date an Italian\narchitect* is true *de dicto* alone. In World B it is true *de re* alone.\n\nNeither reading of *Ralph believes that someone is a spy* entails that there are\nspies (§12.6.1). Modals give rise to the ambiguity too (62).\n\nIn *She wants to date an Italian architect* the lower clause has the silent subject PRO,\nco-indexed with *she* (64), and both translate as `x₁`.\n\nEngine note: the sentences of groups A to C have a lower clause with a subject of its\nown.\n\nGroup A: a quantified subject takes its verb phrase by FA, and IFA then binds\nevery `w₀` in the clause, that of the noun included.\n\nGroup B: raise the phrase to the top clause first. Its `w₀` is then outside the\nclause that IFA binds and stays free.\n\nGroup C: derive each reading in turn.\n\nGroup D: Exercise 8. The landing site is the only difference between the two.\n"
+  },
+  "meta": {
+    "source": "after Coppock & Champollion, Invitation to Formal Semantics (draft of 2 September 2026)"
   }
 }

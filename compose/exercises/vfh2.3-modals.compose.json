@@ -175,8 +175,8 @@
     },
     {
       "id": "duals",
-      "title": "B. “must” and “may” with negation (§2.3.2)",
-      "instructions": "The entries quantify over all worlds. “must” with a clause is equivalent to “not may not” with it: derive both and compare them by the duality of ∀ and ∃.",
+      "title": "B. \"must\" and \"may\" with negation (§2.3.2)",
+      "instructions": "The entries quantify over all worlds. \"must\" with a clause is equivalent to \"not may not\" with it: derive both and compare them by the duality of ∀ and ∃.",
       "derivations": [
         {
           "id": "must",

@@ -21,7 +21,7 @@ then `∗own` relates the three singers to t₁⊕t₂⊕t₃⊕t₄.
 the largest sum the noun is true of.
 
 Engine note: `∗carry(x,y)` is the star of the relation, type `⟨e,⟨e,t⟩⟩`, entered
-in the lexicon as `cum_carry`, `cum_read` and `cum_guard`. `theSUPR` is the
+in the lexicon as `carried_cum`, `read_cum` and `guarded_cum`. `theSUPR` is the
 definite, with `≤` for `⊑`.
 
 Group A: each definite is type e, so the verb takes the object and then the

@@ -2,7 +2,7 @@
   "compose": 1,
   "id": "vfh2.2-conditionals",
   "title": "Conditionals (§2.2)",
-  "subtitle": "A first entry for “if”, with the relevant worlds fixed by the entry and then by a silent variable",
+  "subtitle": "A first entry for \"if\", with the relevant worlds fixed by the entry and then by a silent variable",
   "notation": "hk",
   "domain": {
     "multiLetterNames": true,
@@ -107,7 +107,7 @@
     {
       "id": "flavour",
       "title": "B. A flavour variable",
-      "instructions": "The variable f₃, of type ⟨s,⟨s,t⟩⟩, is a free pronoun whose value the context gives. It is the first argument of “if”.",
+      "instructions": "The variable f₃, of type ⟨s,⟨s,t⟩⟩, is a free pronoun whose value the context gives. It is the first argument of \"if\".",
       "derivations": [
         {
           "id": "f",

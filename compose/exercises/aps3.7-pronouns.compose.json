@@ -345,7 +345,7 @@
         },
         {
           "id": "d2",
-          "sentence": "It wasn’t funny.",
+          "sentence": "It wasn't funny.",
           "tree": "[.NegP not [.VP it_x funny ] ]",
           "targets": [
             "¬(Funny(x))"
@@ -368,7 +368,7 @@
       "derivations": [
         {
           "id": "d1",
-          "sentence": "The clever clerk doesn’t know her.",
+          "sentence": "The clever clerk doesn't know her.",
           "tree": "[.NegP not [.VP [.DP the_x [.NP clever clerk ] ] [.V′ know her_y ] ] ]",
           "targets": [
             "not > the: ¬([The x: (Clever ⊓ Clerk)(x)](Know(y)(x)))",

@@ -282,9 +282,6 @@
           "id": "d1",
           "sentence": "Jack fell. (base structure)",
           "tree": "[.TP Past [.EP ∃_e [.VP [.ΘP Patient Jack ] fell ] ] ]",
-          "reading": {
-            "section": "5.1.3"
-          },
           "targets": [
             "[∃e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"
           ]
@@ -295,10 +292,7 @@
           "tree": "[.TP [.EP ∃_e [.VP [.ΘP Patient Jack ] fell ] ] [.TP Past e ] ]",
           "targets": [
             "[∃e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"
-          ],
-          "reading": {
-            "section": "5.1.3"
-          }
+          ]
         }
       ]
     },
@@ -313,10 +307,7 @@
           "tree": "[.TP [.EP ∃_e [.VP [.ΘP Patient Jack ] falling ] ] [.TP [.EP ∃_s [.VP be e ] ] [.TP Past s ] ] ]",
           "targets": [
             "[∃e: (Patient(Jack) ⊓ Fall)(e)]([∃s: InProgress(e)(s)](Past(s)))"
-          ],
-          "reading": {
-            "section": "5.2.2"
-          }
+          ]
         }
       ]
     },
@@ -331,36 +322,27 @@
           "tree": "[.TP [.EP ∃_e [.VP [.ΘP Agent Jack ] spoken ] ] [.TP [.EP ∃_s [.VP have e ] ] [.TP Pres s ] ] ]",
           "targets": [
             "[∃e: (Agent(Jack) ⊓ Speak)(e)]([∃s: Completed(e)(s)](Pres(s)))"
-          ],
-          "reading": {
-            "section": "5.3.1"
-          }
+          ]
         }
       ]
     },
     {
       "id": "D",
       "title": "D. Negation and tense (exercise (5.9))",
-      "instructions": "In the base structure of Jack didn’t fall, Past is higher than not (figure 5.7). The first tree applies Quantifier Raising to the event phrase, as part [A] asks. Find the node that has no translation. Part [B] treats not as a negative quantifier that takes the place of the event phrase, with the SpecificVocab rule not ⇝ No (figure 5.8). The second tree is an LF of that structure. Engine note: this sheet keeps both rules for not, so the quantifier is written NOT in the tree.",
+      "instructions": "In the base structure of Jack didn't fall, Past is higher than not (figure 5.7). The first tree applies Quantifier Raising to the event phrase, as part [A] asks. Find the node that has no translation. Part [B] treats not as a negative quantifier that takes the place of the event phrase, with the SpecificVocab rule not ⇝ No (figure 5.8). The second tree is an LF of that structure. This worksheet keeps both rules for not, so the quantifier is written NOT in the tree.",
       "derivations": [
         {
           "id": "d1",
-          "sentence": "Jack didn’t fall. (part [A])",
-          "tree": "[.TP [.EP ∃_e [.VP [.ΘP Patient Jack ] fall ] ] [.TP Past [.NegP not e ] ] ]",
-          "reading": {
-            "section": "5.1.3"
-          }
+          "sentence": "Jack didn't fall. (part [A])",
+          "tree": "[.TP [.EP ∃_e [.VP [.ΘP Patient Jack ] fall ] ] [.TP Past [.NegP not e ] ] ]"
         },
         {
           "id": "d2",
-          "sentence": "Jack didn’t fall. (part [B])",
+          "sentence": "Jack didn't fall. (part [B])",
           "tree": "[.TP [.NegP NOT_e [.VP [.ΘP Patient Jack ] fall ] ] [.TP Past e ] ]",
           "targets": [
             "[No e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"
-          ],
-          "reading": {
-            "section": "5.1.3"
-          }
+          ]
         }
       ]
     },
@@ -471,7 +453,7 @@
       "derivations": [
         {
           "id": "d1",
-          "sentence": "Jack didn’t fall.",
+          "sentence": "Jack didn't fall.",
           "tree": "[.TP Past [.NegP NOT_e [.VP [.ΘP Patient Jack ] fall ] ] ]",
           "targets": [
             "[No e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"
@@ -479,7 +461,7 @@
         },
         {
           "id": "d2",
-          "sentence": "Barbara didn’t turn off the stove.",
+          "sentence": "Barbara didn't turn off the stove.",
           "tree": "[.TP Past [.NegP NOT_e [.VP [.ΘP Agent Barbara ] turn-off-the-stove ] ] ]",
           "targets": [
             "[No e: (Agent(Barbara) ⊓ TurnOffTheStove)(e)](Past(e))"
