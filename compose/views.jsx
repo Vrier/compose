@@ -2129,7 +2129,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const judged = window.LCFormat.judgeAnswer(parsed.ast, target.term);
     if (judged === 'ok') {
       // Preserve the student's own variable choices / bare-predicate form
-      const resolved = { term: parsed.ast, type: target.type, rule: chosen.rule.abbr };
+      // S155: and a presupposition stays one, so that the next steps go on as they should
+      const resolved = { term: E.hasDef(target.term) ? E.presupposed(parsed.ast) : parsed.ast, type: target.type, rule: chosen.rule.abbr };
       resolveNode(node.id, resolved);
       setSelected(null); setChosen(null); setVal('');
       setFb({ kind: 'good', msg: 'Correct — node resolved by ' + chosen.rule.name + '.' });
@@ -2479,7 +2480,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                       : tok.trace ? <span className="node-word"><i>t</i><sub>{tok.trace}</sub></span>
                       : isIndex ? <span className={`node-word node-index${node.id.startsWith('qridx-') ? ' qr-index' : ''}`}>{tok.relative ? <>{tok.relative}<sub>{tok.index}</sub></> : tok.index}</span>
                       : tok.vacuous ? <span className="node-word node-vacuous">{node.word}</span>
-                      : <span className="node-word"><Notation src={node.word} /></span>)
+                      : <span className="node-word"><Notation {...E.wordSource(node.word)} /></span>)
                     : qrDrag && qrDrag.nodeId === node.id && !inPreview
                       ? <span className="node-label qr-trace-preview">t<sub>{qrDrag.bindIdx != null ? qrDrag.bindIdx : (root.__qrIndex||0)+1}</sub></span>
                       : <><span className="node-label">{node.label || '•'}</span>

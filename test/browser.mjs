@@ -269,6 +269,24 @@ const JOURNEYS = [
     must((await p.locator('.tree-wrap:not(.tree-probe) .node-type-badge').allInnerTexts()).some((t) => t.replace(/\s/g, '') === '⟨s,t⟩'), 'the clause denotes a proposition');
   }],
 
+  // S155: a condition the student typed goes on as a presupposition: under "necessarily" the clause can
+  // be finished, with the condition inside or brought out. And AGENT stood in the tree as ∀G.ENT.
+  ['a presupposition under an operator, and a word that looks like a binder', 'desk', async ({ p, base }) => {
+    const set = sheet('ch13.6-worlds-times'), probs = set.groups.flatMap((g) => g.problems), at = probs.findIndex((x) => /^Necessarily, at dawn/.test(x.gloss)), tree = F.parseTree(probs[at].tree), steps = stepsOf(set, tree), top = steps[steps.length - 1];
+    await openSheet(p, base, 'ch13.6-worlds-times');
+    await p.locator('.colx-item').nth(at).click();
+    await seen(p, node(steps[0].id));
+    for (const s of steps.slice(0, -1)) await step(p, s);
+    await click(p, node(top.id));
+    await click(p, card('Intensional Function Application'));
+    await p.locator('.dock input').first().fill("∀w'[acc(w0,w') → [∂(t1<now) ∧ [dawn=t1 ∧ ∃t'[t'⊆t1 ∧ ride(w',t',f)]]]]");
+    await p.keyboard.press('Enter');
+    await isSolved(p);
+    await openSheet(p, base, 'ch11.3-neodav');
+    await p.locator('.colx-item').first().click();
+    await until(p, () => [...document.querySelectorAll('.tree-wrap .node-word')].some((x) => x.textContent.trim() === 'AGENT'));
+  }],
+
   // S139: the card on what is pointed at, kept once its ring has closed
   ['a card on a composed node', 'desk', async ({ p, base }) => {
     const S = '.node-box:has(.node-label:text-is("S"))', none = () => until(p, () => !document.querySelector('.lcard'));

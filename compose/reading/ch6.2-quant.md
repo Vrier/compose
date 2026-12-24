@@ -3,7 +3,7 @@
 A name denotes an individual, type `e`. No single individual is *everyone*, so
 quantifiers live one type up, as functions over predicates.
 
-## 6.4 Generalised quantifiers
+## 6.6.1 Quantifiers
 
 A quantifier is a property of properties, type `⟨⟨e,t⟩,t⟩`: it takes a
 verb-phrase meaning `⟨e,t⟩` and returns a truth value. *everything* ↝
@@ -12,7 +12,7 @@ verb-phrase meaning `⟨e,t⟩` and returns a truth value. *everything* ↝
 Group A: these are complete quantifiers, so each applies to the predicate
 directly by FA.
 
-## 6.4.2 Quantificational determiners
+## 6.6.2 Quantificational determiners
 
 A determiner builds a quantifier out of a noun, type `⟨⟨e,t⟩,⟨⟨e,t⟩,t⟩⟩`,
 taking the restrictor noun first and the scope predicate second: *every* ↝
@@ -27,7 +27,7 @@ quantifier, which then takes the VP.
 Group C: the same recipe with a transitive verb and with a predicate nominal.
 Only the consumed VP changes.
 
-## 6.6 Negation and scope ambiguity
+## 6.6.3 Negation and quantifiers
 
 A quantifier and negation can stand in either scope relation. Sentential
 negation sits above the clause and gives `¬∀`; VP negation sits inside it and
@@ -39,7 +39,7 @@ item names.
 ## Type mismatches
 
 A type mismatch is a node whose daughters are "not of the right types for any
-composition rule to combine them" (§7.2). Section numbers in this section follow
+composition rule to combine them" (§7.2). Section numbers in these notes follow
 the draft of 2 September 2026. The predicative *a* leaves a subject of type
 `⟨e,t⟩` beside a VP of type `⟨e,t⟩` (§6.6.2), and a quantifier in object
 position meets a transitive verb that expects an individual, the Problem of

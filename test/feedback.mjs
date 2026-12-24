@@ -178,7 +178,7 @@ ok(B.unreadable(aps, '[∃x: Cat(x)](Run(x)') === 'A “(” is never closed.' &
   ok(/raised and where it lands, and at which node is shifted/.test(B.unmatched(null, t0, [], { qr: true, shift: { raiseO: true } })), 'both, where both are allowed');
   ok(/another way/.test(B.unmatched(null, t0, [], {})) && !/shift|raised/.test(B.unmatched(null, t0, [], {})), 'neither, where neither is');
   // a pronoun the target leaves free is no fault (ch8.1, Galadriel admires her hair)
-  const g = sheetOf('ch8.1-defn'), gp = g.groups[3].problems[0], gr = F.parseTree(gp.tree), gm = F.solveTree(gr, g)[gr.id];
+  const g = sheetOf('ch8.1-defn'), gp = g.groups[3].problems[0], gm = { term: F.readTarget(g, gp.targets[0]).term };   // S155: its last steps are type shifts
   ok(gm && !/is free in it/.test(B.unmatched(g, gm.term, gp.targets, { qr: true })), 'a variable the target has free is not named');
 }
 

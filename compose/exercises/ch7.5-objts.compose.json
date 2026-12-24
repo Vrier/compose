@@ -297,7 +297,7 @@
     {
       "id": "g1",
       "title": "B. Two quantifiers via RaiseO + RaiseS",
-      "instructions": "Apply RaiseO to the verb for the object quantifier, then RaiseS for the subject quantifier. Derive each scope order.",
+      "instructions": "RaiseO on the verb gives the reading in which the subject has wider scope. For the other, apply RaiseS to the verb first and then RaiseO: the last shift applied has the widest scope. Derive both.",
       "items": [
         {
           "id": "g1p0",

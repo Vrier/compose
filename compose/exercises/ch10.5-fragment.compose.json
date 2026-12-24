@@ -1,7 +1,7 @@
 {
   "compose": 1,
   "id": "ch10-fragment",
-  "title": "9.5 The Full Fragment (L∗ with starred verbs)",
+  "title": "The Full Fragment (§9.5)",
   "subtitle": "The book's §9.5.4 translations: once the domain has sums, every verb is starred and holds distributively of sums. Capstone, including cumulative readings via the relational star.",
   "domain": {
     "multiLetterNames": true,
@@ -268,8 +268,8 @@
     },
     {
       "id": "g3",
-      "title": "D. Cumulative readings via the relational star (Exercise 41)",
-      "instructions": "The relational star generalises ∗ to two-place predicates: ∗own holds of a pair of sums when they divide into atom-pairs each standing in the own-relation (entries 39–41). \"Maxine, LaVerne and Patty own four toothbrushes\" has a cumulative reading, on which four toothbrushes are owned in total. The object \"four toothbrushes\" is ∅D(four ⊓ ∗toothbrush), a quantifier; let it take scope over the starred verb, either by applying RaiseO to the verb so the object combines in situ or by raising the object. The result is the book's (41).",
+      "title": "D. Cumulative readings via the relational star (§9.4)",
+      "instructions": "The relational star generalises ∗ to two-place predicates: ∗own holds of a pair of sums when they divide into atom-pairs each standing in the own-relation (44). \"Maxine, LaVerne and Patty own four toothbrushes\" has a cumulative reading, on which four toothbrushes are owned in total. The object \"four toothbrushes\" is ∅D(four ⊓ ∗toothbrush), a quantifier; let it take scope over the starred verb, either by applying RaiseO to the verb so the object combines in situ or by raising the object. The result says that the three between them own four toothbrushes.",
       "items": [
         {
           "id": "g3p0",

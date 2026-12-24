@@ -141,7 +141,10 @@
           "tree": "[.NP [.AP gray ] [.NP cat ] ]",
           "reading": {
             "section": "4.3"
-          }
+          },
+          "targets": [
+            "λx.gray(x) ∧ cat(x)"
+          ]
         },
         {
           "id": "g0p1",

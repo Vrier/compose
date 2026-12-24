@@ -5,13 +5,16 @@
   "domain": {
     "multiLetterNames": true,
     "constants": {
-      "e": "f s g n a b l m o w bi st pi tm el sr mr x1 x2"
+      "e": "f s g n a b l m o w bi st pi tm el sr mr x1 x2",
+      "<e,<e,t>>": "R",
+      "<v,e>": "agent theme"
     },
     "variables": {
       "e": "x y z",
-      "et": "X Y Z P Q R F G H",
+      "et": "X Y Z P Q F G H",
       "t": "p q",
-      "v": "e"
+      "v": "e",
+      "<e,<e,t>>": "S"
     }
   },
   "lexicon": [
@@ -113,51 +116,48 @@
     },
     {
       "words": [
-        "runE"
+        "runs",
+        "run",
+        "ran"
       ],
-      "denotation": "Le.run(e)"
+      "denotation": "λe.run(e)"
     },
     {
       "words": [
-        "singE"
+        "fears",
+        "fear"
       ],
-      "denotation": "Le.sing(e)"
+      "denotation": "λe.fear(e)"
     },
     {
       "words": [
-        "sleepE"
+        "helps",
+        "help"
       ],
-      "denotation": "Le.sleep(e)"
+      "denotation": "λe.help(e)"
     },
     {
       "words": [
-        "loveE"
+        "loves",
+        "love"
       ],
-      "denotation": "Le.love(e)"
+      "denotation": "λe.love(e)"
     },
     {
       "words": [
-        "helpE"
+        "sleeps",
+        "sleep",
+        "slept"
       ],
-      "denotation": "Le.help(e)"
+      "denotation": "λe.sleep(e)"
     },
     {
       "words": [
-        "fearE"
+        "sings",
+        "sing",
+        "sang"
       ],
-      "denotation": "Le.fear(e)"
-    },
-    {
-      "words": [
-        "Agent"
-      ],
-      "denotation": "Lx.Le.agent(e,x)"
-    },
-    {
-      "words": [
-        "Theme"
-      ],
-      "denotation": "Lx.Le.theme(e,x)"
+      "denotation": "λe.sing(e)"
     },
     {
       "words": [
@@ -191,10 +191,9 @@
     },
     {
       "words": [
-        "'s",
-        "POSS"
+        "'s"
       ],
-      "denotation": "LP.Lx.ιy[poss(x,y) & P(y)]"
+      "denotation": "λy.λS.λx.S(y)(x)"
     },
     {
       "words": [
@@ -246,6 +245,18 @@
         "No"
       ],
       "denotation": "LX.LY.~Ex[X(x) & Y(x)]"
+    },
+    {
+      "words": [
+        "AGENT"
+      ],
+      "denotation": "agent"
+    },
+    {
+      "words": [
+        "THEME"
+      ],
+      "denotation": "theme"
     }
   ],
   "rules": {
@@ -254,36 +265,43 @@
       "nonBranchingNodes": true,
       "predicateModification": true,
       "predicateAbstraction": true
-    }
+    },
+    "typeShifts": [
+      "ec-v",
+      "ind",
+      "iota",
+      "freeR"
+    ],
+    "quantifierRaising": true
   },
   "exercises": [
     {
       "id": "g0",
       "title": "A. Intransitive verbs",
-      "instructions": "The Agent head combines with the subject to give λe.agent(e,f). Predicate Modification conjoins it with the verb's event predicate, and EC binds the event.",
+      "instructions": "AGENT denotes the function agent, type ⟨v,e⟩, from an event to its agent (§10.2.1). The IND shift turns it into λx.λe.agent(e) = x, type ⟨e,⟨v,t⟩⟩, which takes the subject. Apply IND to AGENT. Predicate Modification then conjoins the subject with the verb's event predicate, and EC binds the event.",
       "items": [
         {
           "id": "g0p0",
           "sentence": "Frodo runs.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP runE ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP runs ] ]",
           "targets": [
-            "∃e[agent(e,f) ∧ run(e)]"
+            "∃e[agent(e)=f ∧ run(e)]"
           ]
         },
         {
           "id": "g0p1",
           "sentence": "Gandalf sings.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP Gandalf ] ] [.VP singE ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP sings ] ]",
           "targets": [
-            "∃e[agent(e,g) ∧ sing(e)]"
+            "∃e[agent(e)=g ∧ sing(e)]"
           ]
         },
         {
           "id": "g0p2",
           "sentence": "Sam sleeps.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP Sam ] ] [.VP sleepE ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Sam ] ] [.VP sleeps ] ]",
           "targets": [
-            "∃e[agent(e,s) ∧ sleep(e)]"
+            "∃e[agent(e)=s ∧ sleep(e)]"
           ]
         }
       ]
@@ -291,30 +309,30 @@
     {
       "id": "g1",
       "title": "B. Transitive verbs",
-      "instructions": "The Theme head introduces the object as λe.theme(e,x). The verb, its Theme phrase and the Agent phrase are all event predicates combined by Predicate Modification, then closed by EC.",
+      "instructions": "THEME denotes the function theme, type ⟨v,e⟩, and takes the object after the IND shift: λe.theme(e) = x. The verb, its object and its subject are all event predicates combined by Predicate Modification, then closed by EC.",
       "items": [
         {
           "id": "g1p0",
           "sentence": "Frodo loves Sam.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP loveE ] [.ThemeP [.Theme Theme ] [.DP Sam ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP loves ] [.DP [.θ THEME ] [.DP Sam ] ] ] ]",
           "targets": [
-            "∃e[agent(e,f) ∧ love(e) ∧ theme(e,s)]"
+            "∃e[agent(e)=f ∧ love(e) ∧ theme(e)=s]"
           ]
         },
         {
           "id": "g1p1",
           "sentence": "Aragorn helps Boromir.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP Aragorn ] ] [.VP [.VP helpE ] [.ThemeP [.Theme Theme ] [.DP Boromir ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Aragorn ] ] [.VP [.VP helps ] [.DP [.θ THEME ] [.DP Boromir ] ] ] ]",
           "targets": [
-            "∃e[agent(e,a) ∧ help(e) ∧ theme(e,b)]"
+            "∃e[agent(e)=a ∧ help(e) ∧ theme(e)=b]"
           ]
         },
         {
           "id": "g1p2",
           "sentence": "Gimli fears Sauron.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP Gimli ] ] [.VP [.VP fearE ] [.ThemeP [.Theme Theme ] [.DP Sauron ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Gimli ] ] [.VP [.VP fears ] [.DP [.θ THEME ] [.DP Sauron ] ] ] ]",
           "targets": [
-            "∃e[agent(e,m) ∧ fear(e) ∧ theme(e,n)]"
+            "∃e[agent(e)=m ∧ fear(e) ∧ theme(e)=n]"
           ]
         }
       ]
@@ -327,25 +345,25 @@
         {
           "id": "g2p0",
           "sentence": "Frodo runs quickly.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.Adv quickly ] [.VP runE ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.Adv quickly ] [.VP runs ] ] ]",
           "targets": [
-            "∃e[agent(e,f) ∧ run(e) ∧ quick(e)]"
+            "∃e[agent(e)=f ∧ run(e) ∧ quick(e)]"
           ]
         },
         {
           "id": "g2p1",
           "sentence": "Gandalf sings slowly.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP Gandalf ] ] [.VP [.Adv slowly ] [.VP singE ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.Adv slowly ] [.VP sings ] ] ]",
           "targets": [
-            "∃e[agent(e,g) ∧ sing(e) ∧ slow(e)]"
+            "∃e[agent(e)=g ∧ sing(e) ∧ slow(e)]"
           ]
         },
         {
           "id": "g2p2",
           "sentence": "Frodo loves Sam slowly.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.Adv slowly ] [.VP [.VP loveE ] [.ThemeP [.Theme Theme ] [.DP Sam ] ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.Adv slowly ] [.VP [.VP loves ] [.DP [.θ THEME ] [.DP Sam ] ] ] ] ]",
           "targets": [
-            "∃e[agent(e,f) ∧ love(e) ∧ theme(e,s) ∧ slow(e)]"
+            "∃e[agent(e)=f ∧ love(e) ∧ theme(e)=s ∧ slow(e)]"
           ]
         }
       ]
@@ -353,30 +371,30 @@
     {
       "id": "g3",
       "title": "D. Quantified subjects",
-      "instructions": "The Agent head needs a type-e subject, so a quantified subject must raise. Quantifier-raise the subject DP, leaving a trace; build the full event predicate by Predicate Modification, then apply EC at the ⟨v,t⟩ node so the event closes below the quantifier. Predicate Abstraction over the trace gives an ⟨e,t⟩ predicate for the quantifier to bind.",
+      "instructions": "AGENT with the IND shift needs a type-e subject, so a quantified subject must raise. Quantifier-raise the subject, leaving a trace; build the full event predicate by Predicate Modification, then apply EC at the ⟨v,t⟩ node so the event closes below the quantifier. Predicate Abstraction over the trace gives an ⟨e,t⟩ predicate for the quantifier to bind.",
       "items": [
         {
           "id": "g3p0",
           "sentence": "Every hobbit runs.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP [.D every ] [.NP hobbit ] ] ] [.VP runE ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP [.D every ] [.NP hobbit ] ] ] [.VP runs ] ]",
           "targets": [
-            "∀x[hobbit(x) → ∃e[agent(e,x) ∧ run(e)]]"
+            "∀x[hobbit(x) → ∃e[agent(e)=x ∧ run(e)]]"
           ]
         },
         {
           "id": "g3p1",
           "sentence": "Some elf helps Frodo.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP [.D some ] [.NP elf ] ] ] [.VP [.VP helpE ] [.ThemeP [.Theme Theme ] [.DP Frodo ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP [.D some ] [.NP elf ] ] ] [.VP [.VP helps ] [.DP [.θ THEME ] [.DP Frodo ] ] ] ]",
           "targets": [
-            "∃x[elf(x) ∧ ∃e[agent(e,x) ∧ help(e) ∧ theme(e,f)]]"
+            "∃x[elf(x) ∧ ∃e[agent(e)=x ∧ help(e) ∧ theme(e)=f]]"
           ]
         },
         {
           "id": "g3p2",
           "sentence": "No brave dwarf runs.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP [.D no ] [.NP [.AP brave ] [.NP dwarf ] ] ] ] [.VP runE ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP [.D no ] [.NP [.AP brave ] [.NP dwarf ] ] ] ] [.VP runs ] ]",
           "targets": [
-            "¬∃x[brave(x) ∧ dwarf(x) ∧ ∃e[agent(e,x) ∧ run(e)]]"
+            "¬∃x[brave(x) ∧ dwarf(x) ∧ ∃e[agent(e)=x ∧ run(e)]]"
           ]
         }
       ]
@@ -384,30 +402,30 @@
     {
       "id": "g4",
       "title": "E. Quantified objects",
-      "instructions": "A quantified object enters through the Theme head, which needs a type-e argument. Quantifier-raise the object DP, leaving a trace; build the event predicate by Predicate Modification, apply EC at the ⟨v,t⟩ node, then Predicate Abstraction lets the object quantifier bind.",
+      "instructions": "A quantified object is the sister of THEME, which needs a type-e argument after the IND shift. Quantifier-raise the object, leaving a trace; build the event predicate by Predicate Modification, apply EC at the ⟨v,t⟩ node, then Predicate Abstraction lets the object quantifier bind.",
       "items": [
         {
           "id": "g4p0",
           "sentence": "Frodo loves every elf.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP loveE ] [.ThemeP [.Theme Theme ] [.DP [.D every ] [.NP elf ] ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP loves ] [.DP [.θ THEME ] [.DP [.D every ] [.NP elf ] ] ] ] ]",
           "targets": [
-            "∀x[elf(x) → ∃e[agent(e,f) ∧ love(e) ∧ theme(e,x)]]"
+            "∀x[elf(x) → ∃e[agent(e)=f ∧ love(e) ∧ theme(e)=x]]"
           ]
         },
         {
           "id": "g4p1",
           "sentence": "Aragorn helps some brave dwarf.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP Aragorn ] ] [.VP [.VP helpE ] [.ThemeP [.Theme Theme ] [.DP [.D some ] [.NP [.AP brave ] [.NP dwarf ] ] ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Aragorn ] ] [.VP [.VP helps ] [.DP [.θ THEME ] [.DP [.D some ] [.NP [.AP brave ] [.NP dwarf ] ] ] ] ] ]",
           "targets": [
-            "∃x[brave(x) ∧ dwarf(x) ∧ ∃e[agent(e,a) ∧ help(e) ∧ theme(e,x)]]"
+            "∃x[brave(x) ∧ dwarf(x) ∧ ∃e[agent(e)=a ∧ help(e) ∧ theme(e)=x]]"
           ]
         },
         {
           "id": "g4p2",
           "sentence": "Frodo helps no brave orc.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP helpE ] [.ThemeP [.Theme Theme ] [.DP [.D no ] [.NP [.AP brave ] [.NP orc ] ] ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP helps ] [.DP [.θ THEME ] [.DP [.D no ] [.NP [.AP brave ] [.NP orc ] ] ] ] ] ]",
           "targets": [
-            "¬∃x[brave(x) ∧ orc(x) ∧ ∃e[agent(e,f) ∧ help(e) ∧ theme(e,x)]]"
+            "¬∃x[brave(x) ∧ orc(x) ∧ ∃e[agent(e)=f ∧ help(e) ∧ theme(e)=x]]"
           ]
         }
       ]
@@ -420,28 +438,28 @@
         {
           "id": "g5p0",
           "sentence": "Every hobbit loves some elf.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP [.D every ] [.NP hobbit ] ] ] [.VP [.VP loveE ] [.ThemeP [.Theme Theme ] [.DP [.D some ] [.NP elf ] ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP [.D every ] [.NP hobbit ] ] ] [.VP [.VP loves ] [.DP [.θ THEME ] [.DP [.D some ] [.NP elf ] ] ] ] ]",
           "targets": [
-            "every > some (linear): ∀x[hobbit(x) → ∃y[elf(y) ∧ ∃e[agent(e,x) ∧ love(e) ∧ theme(e,y)]]]",
-            "some > every (inverse): ∃y[elf(y) ∧ ∀x[hobbit(x) → ∃e[agent(e,x) ∧ love(e) ∧ theme(e,y)]]]"
+            "every > some (linear): ∀x[hobbit(x) → ∃y[elf(y) ∧ ∃e[agent(e)=x ∧ love(e) ∧ theme(e)=y]]]",
+            "some > every (inverse): ∃y[elf(y) ∧ ∀x[hobbit(x) → ∃e[agent(e)=x ∧ love(e) ∧ theme(e)=y]]]"
           ]
         },
         {
           "id": "g5p1",
           "sentence": "Some dwarf helps every hobbit.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP [.D some ] [.NP dwarf ] ] ] [.VP [.VP helpE ] [.ThemeP [.Theme Theme ] [.DP [.D every ] [.NP hobbit ] ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP [.D some ] [.NP dwarf ] ] ] [.VP [.VP helps ] [.DP [.θ THEME ] [.DP [.D every ] [.NP hobbit ] ] ] ] ]",
           "targets": [
-            "some > every (linear): ∃x[dwarf(x) ∧ ∀y[hobbit(y) → ∃e[agent(e,x) ∧ help(e) ∧ theme(e,y)]]]",
-            "every > some (inverse): ∀y[hobbit(y) → ∃x[dwarf(x) ∧ ∃e[agent(e,x) ∧ help(e) ∧ theme(e,y)]]]"
+            "some > every (linear): ∃x[dwarf(x) ∧ ∀y[hobbit(y) → ∃e[agent(e)=x ∧ help(e) ∧ theme(e)=y]]]",
+            "every > some (inverse): ∀y[hobbit(y) → ∃x[dwarf(x) ∧ ∃e[agent(e)=x ∧ help(e) ∧ theme(e)=y]]]"
           ]
         },
         {
           "id": "g5p2",
           "sentence": "Every brave hobbit loves some elf.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP [.D every ] [.NP [.AP brave ] [.NP hobbit ] ] ] ] [.VP [.VP loveE ] [.ThemeP [.Theme Theme ] [.DP [.D some ] [.NP elf ] ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP [.D every ] [.NP [.AP brave ] [.NP hobbit ] ] ] ] [.VP [.VP loves ] [.DP [.θ THEME ] [.DP [.D some ] [.NP elf ] ] ] ] ]",
           "targets": [
-            "every > some (linear): ∀x[brave(x) ∧ hobbit(x) → ∃y[elf(y) ∧ ∃e[agent(e,x) ∧ love(e) ∧ theme(e,y)]]]",
-            "some > every (inverse): ∃y[elf(y) ∧ ∀x[brave(x) ∧ hobbit(x) → ∃e[agent(e,x) ∧ love(e) ∧ theme(e,y)]]]"
+            "every > some (linear): ∀x[brave(x) ∧ hobbit(x) → ∃y[elf(y) ∧ ∃e[agent(e)=x ∧ love(e) ∧ theme(e)=y]]]",
+            "some > every (inverse): ∃y[elf(y) ∧ ∀x[brave(x) ∧ hobbit(x) → ∃e[agent(e)=x ∧ love(e) ∧ theme(e)=y]]]"
           ]
         }
       ]
@@ -449,30 +467,30 @@
     {
       "id": "g6",
       "title": "G. Locative modifiers and complex arguments",
-      "instructions": "A locative PP is one more event predicate ⟨v,t⟩: \"in Mordor\" is λe.in(e,o), conjoined by Predicate Modification. A possessive object of type e enters through the Theme head. EC closes the event last.",
+      "instructions": "A locative PP is one more event predicate ⟨v,t⟩: \"in Mordor\" is λe.in(e,o), conjoined by Predicate Modification. In \"Sam's horse\" apply FREE-R to the noun, which adds the free relation R, and IOTA to the whole phrase, giving ιx[horse(x) ∧ R(s)(x)] (§8.3.3). EC closes the event last.",
       "items": [
         {
           "id": "g6p0",
           "sentence": "Frodo runs in Mordor.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP runE ] [.PP [.P in ] [.DP Mordor ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP runs ] [.PP [.P in ] [.DP Mordor ] ] ] ]",
           "targets": [
-            "∃e[agent(e,f) ∧ run(e) ∧ in(e,o)]"
+            "∃e[agent(e)=f ∧ run(e) ∧ in(e,o)]"
           ]
         },
         {
           "id": "g6p1",
           "sentence": "Aragorn loves Sam's horse.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP Aragorn ] ] [.VP [.VP loveE ] [.ThemeP [.Theme Theme ] [.DP [.DP Sam ] [.D1 [.D 's ] [.NP horse ] ] ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Aragorn ] ] [.VP [.VP loves ] [.DP [.θ THEME ] [.DP [.DPgen [.DP Sam ] [.Poss 's ] ] [.NP horse ] ] ] ] ]",
           "targets": [
-            "∃e[agent(e,a) ∧ love(e) ∧ theme(e,ιy[poss(s,y) ∧ horse(y)])]"
+            "∃e[agent(e)=a ∧ love(e) ∧ theme(e)=[ιy[horse(y) ∧ R(s)(y)]]]"
           ]
         },
         {
           "id": "g6p2",
           "sentence": "Frodo loves Sam in Mordor.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP [.VP loveE ] [.ThemeP [.Theme Theme ] [.DP Sam ] ] ] [.PP [.P in ] [.DP Mordor ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP [.VP loves ] [.DP [.θ THEME ] [.DP Sam ] ] ] [.PP [.P in ] [.DP Mordor ] ] ] ]",
           "targets": [
-            "∃e[agent(e,f) ∧ love(e) ∧ theme(e,s) ∧ in(e,o)]"
+            "∃e[agent(e)=f ∧ love(e) ∧ theme(e)=s ∧ in(e,o)]"
           ]
         }
       ]

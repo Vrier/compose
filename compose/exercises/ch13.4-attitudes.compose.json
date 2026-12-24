@@ -249,9 +249,9 @@
     },
     {
       "words": [
-        "necessarily_meta"
+        "necessarily_circ"
       ],
-      "denotation": "Lp.Aw'[meta_acc(w0)(w') -> p(w')]"
+      "denotation": "Lp.Aw'[circ_acc(w0)(w') -> p(w')]"
     },
     {
       "words": [
@@ -261,9 +261,9 @@
     },
     {
       "words": [
-        "possibly_meta"
+        "possibly_circ"
       ],
-      "denotation": "Lp.Ew'[meta_acc(w0)(w') & p(w')]"
+      "denotation": "Lp.Ew'[circ_acc(w0)(w') & p(w')]"
     },
     {
       "words": [

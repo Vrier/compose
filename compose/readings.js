@@ -69,6 +69,10 @@
   // anything was raised or shifted at them or below them. A derivation that
   // raised and shifted nothing would stay whole, and be the same one again: it
   // keeps what raising a quantifier phrase leaves, so its phrases stay.
+  // S155: a shift that has nothing to do with scope (IND on a θ-head, FREE-R on a noun)
+  // stays too, so that it is not done again for the other reading.
+  const LEXICAL = F.SHIFTERS.filter((s) => /^(Thematic roles|Possession)$/.test(s.group)).map((s) => s.key);
+  const stays = (m) => !m.shifted || chainOf(m).every((s) => LEXICAL.indexOf(s.op) !== -1);
   const isGQ = (m) => { const t = m && m.type; return !!t && typeof t === 'object' && t.to === 't' && !!t.from && t.from.to === 't'; };
   function keptOf(base, tree, meanings) {
     const out = {}, now = tree || base;
@@ -76,7 +80,7 @@
       const m = meanings[n.id], cur = F.findNodeById(now, n.id);
       const kids = (n.children || []).map(walk).every(Boolean);
       const same = !!cur && (cur.children || []).length === (n.children || []).length && (cur.children || []).every((c, i) => c.id === n.children[i].id);
-      if (!kids || !same || (m && m.shifted)) return false;
+      if (!kids || !same || (m && !stays(m))) return false;
       if (isLeaf(n)) { if (m) out[n.id] = m; return true; }
       if (!m) return false;
       out[n.id] = m;

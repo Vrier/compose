@@ -30,7 +30,12 @@ const find = (r, w) => { let out = null; (function go(x) { if (!out && !leaf(x) 
 
 /* A derivation as the workspace makes it: `raise` moves a phrase, `shift`
    shifts the type of a word, `finish` composes what is left bottom-up. */
-function begin(set, problem, kept) { return { set, base: F.parseTree(problem.tree), tree: null, meanings: Object.assign({}, kept) }; }
+function begin(set, problem, kept) {
+  const d = { set, base: F.parseTree(problem.tree), tree: null, meanings: Object.assign({}, kept) };
+  // S155: a θ-head takes an individual after the IND shift, whichever reading is wanted
+  if (A.allowedOn(set).shift.ind) { const all = []; (function go(x) { if (leaf(x)) all.push(x); (x.children || []).forEach(go); })(d.base); for (const x of all) if (/^(AGENT|THEME)$/.test(x.word || '') && !d.meanings[x.id]) shift(d, x.word, 'ind'); }
+  return d;
+}
 const rootOf = (d) => d.tree || d.base;
 const meaning = (d, x, sol) => d.meanings[x.id] || (leaf(x) ? sol[x.id] || null : null);
 function raise(d, words, clause) {
@@ -97,7 +102,7 @@ for (const { key, set } of library) for (const g of set.groups) for (const p of 
       ok(r.w.how && !/undefined|qr/.test(r.w.how), name + ': and says how', r.w.how);
       found = r.found; seen.push(r.v.t); readings++;
       kept = R.keptOf(d.base, d.tree, d.meanings);
-      ok(Object.keys(kept).length > 0 && Object.keys(kept).every((id) => !kept[id].shifted && !!F.findNodeById(d.base, id)), name + ': something is kept, and nothing raised or shifted');
+      ok(Object.keys(kept).length > 0 && Object.keys(kept).every((id) => (!kept[id].shifted || kept[id].op === 'ind') && !!F.findNodeById(d.base, id)), name + ': something is kept, and nothing raised or shifted but a θ-head');
       ok(same(R.tally(p, { meanings: R.pack({}, found, null) }), { got: found.length, of: p.targets.length }), name + ': the list counts it');
     }
     ok(new Set(seen).size === p.targets.length, name + ': every reading is found', seen.join());

@@ -249,9 +249,9 @@
     },
     {
       "words": [
-        "necessarily_meta"
+        "necessarily_circ"
       ],
-      "denotation": "Lp.Aw'[meta_acc(w0)(w') -> p(w')]"
+      "denotation": "Lp.Aw'[circ_acc(w0)(w') -> p(w')]"
     },
     {
       "words": [
@@ -261,9 +261,9 @@
     },
     {
       "words": [
-        "possibly_meta"
+        "possibly_circ"
       ],
-      "denotation": "Lp.Ew'[meta_acc(w0)(w') & p(w')]"
+      "denotation": "Lp.Ew'[circ_acc(w0)(w') & p(w')]"
     },
     {
       "words": [
@@ -366,8 +366,8 @@
     },
     {
       "id": "g2",
-      "title": "C. Quantified subjects",
-      "instructions": "A quantified DP cannot fill the e-type subject slot directly. Raise it to S level (QR), leaving a type-e trace; apply Predicate Abstraction, then FA with the quantifier. The resulting truth conditions quantify universally or existentially over individuals in the evaluation world w0.",
+      "title": "C. Quantifiers",
+      "instructions": "A quantified subject takes the VP by Function Application, as in chapter 6. A quantified object has to be raised: Quantifier-raise it, leaving a type-e trace, apply Predicate Abstraction, then FA with the quantifier. The resulting truth conditions quantify universally or existentially over individuals in the evaluation world w0.",
       "items": [
         {
           "id": "g2p0",

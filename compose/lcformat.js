@@ -477,7 +477,7 @@
       term: 'LP.Ex.P(x)',
       desc: 'EC over individuals ⟨e,σ⟩ → σ: existentially binds the individual argument, λP.∃x.P(x) (Coppock & Champollion 2022).' },
     { key: 'ec-v', name: 'EC (events)', group: 'Closure',
-      matchFun: (t) => isFun(t) && t.from === 'v',
+      matchFun: (t) => isFun(t) && t.from === 'v' && endsIn(t) !== 'e',      // not a θ-head (S155)
       computeOutput: (t) => t.to,
       term: 'LP.Ee.P(e)',
       desc: 'EC over events ⟨v,σ⟩ → σ: existentially binds the event argument, λP.∃e.P(e) (Davidson 1967; Coppock & Champollion 2022).' },
@@ -487,7 +487,7 @@
       term: 'LP.Et.P(t)',
       desc: 'EC over times ⟨i,σ⟩ → σ: existentially binds the time argument, λP.∃t.P(t) (Coppock & Champollion 2022, §12).' },
     { key: 'ec',   name: 'EC (polymorphic)', group: 'Closure',
-      matchFun: (t) => isFun(t) && typeof t.from === 'string' && t.from !== 't',
+      matchFun: (t) => isFun(t) && typeof t.from === 'string' && t.from !== 't' && !(t.from === 'v' && endsIn(t) === 'e'),
       computeOutput: (t) => t.to,
       computeTerm: (t) => t.from === 'i' ? 'LP.Et.P(t)' : (t.from === 'v' ? 'LP.Ee.P(e)' : 'LP.Ex.P(x)'),
       term: 'LP.Ex.P(x)',
@@ -520,9 +520,20 @@
         return isFun(t) && t.from === 'e' && isFun(t.to) && isCont(t.to.from) && isCont(t.to.to);
       },
       computeOutput: (t) => ({ from: { from: { from: 'e', to: 't' }, to: 't' }, to: t.to }),
-      term: 'LH.LQ.LV.Lk.Q(Lx.H(x)(V)(k))',
+      term: 'LH.LT.LQ.LV.T(Lx.H(x)(Q)(V))',
       desc: 'RaiseO on a continuized θ-head ⟨e,B⟩ → ⟨⟨⟨e,t⟩,t⟩,B⟩: lifts the participant slot so a quantificational DP combines in situ, with no quantifier raising (Hendriks 1993; Champollion 2014).' },
+    // S155: the shifts of Coppock & Champollion's draft of September 2026 on a θ-head,
+    // a function from events to their participant (§10.2.1, §10.3), and FREE-R, which
+    // makes a sortal noun relational (chapter 6, appendix on possessives).
+    { key: 'ind', name: 'IND', group: 'Thematic roles', input: '<v,e>', output: '<e,<v,t>>', term: 'LH.Lx.Le.(H(e)=x)',
+      desc: 'IND ⟨v,e⟩ → ⟨e,⟨v,t⟩⟩: a θ-head, a function from events to their participant, takes an individual and gives the events whose participant that is, λxλe.θ(e) = x (Coppock & Champollion, §10.2.1).' },
+    { key: 'indPlus', name: 'IND⁺', group: 'Thematic roles', input: '<v,e>', output: '<e,<<<v,t>,t>,<<v,t>,t>>>', term: 'LH.Lx.LQ.LV.Q(Le.[H(e)=x & V(e)])',
+      desc: 'IND⁺ ⟨v,e⟩ → ⟨e,⟨⟨⟨v,t⟩,t⟩,⟨⟨v,t⟩,t⟩⟩⟩: IND where verbs are event quantifiers, λxλQλV.Q(λe.θ(e) = x ∧ V(e)) (Coppock & Champollion, §10.3).' },
+    { key: 'freeR', name: 'FREE-R', group: 'Possession', input: '<e,t>', output: '<e,<e,t>>', term: 'LP.Ly.Lx.[P(x) & R(y)(x)]',
+      desc: 'FREE-R ⟨e,t⟩ → ⟨e,⟨e,t⟩⟩: a sortal noun becomes relational, with a free variable R whose value, such as ownership, the context gives (Coppock & Champollion, chapter 6, appendix on possessives).' },
   ];
+  // the type a function has once every argument is in
+  const endsIn = (t) => (isFun(t) ? endsIn(t.to) : t);
   // EC accepts any predicate of an atomic argument: ⟨e,t⟩, ⟨v,t⟩, ⟨s,t⟩, …
   function isAtomicPredicate(t) {
     return t && typeof t === 'object' && t.from !== undefined
@@ -1414,7 +1425,9 @@
   // 'ok', 'reduce' (the meaning is right and a β-redex is left in the answer:
   // carrying out the reduction is the exercise) or 'no'.
   function judgeAnswer(answer, wanted) {
-    if (!E.equivACη(E.normalize(answer), wanted)) return 'no';
+    // S155: where the engine has a presupposition, an answer may have it outside an
+    // operator, as the engine does, or leave it where the reduction puts it.
+    if (!E.equivACη(E.normalize(answer), wanted) && !(E.hasDef(wanted) && E.equivACη(E.normalize(E.presupposed(answer)), E.normalize(E.presupposed(wanted))))) return 'no';
     return E.isNormal(answer) ? 'ok' : 'reduce';
   }
   // Does a derived meaning meet a target? true, false, or 'target-error' when

@@ -182,28 +182,33 @@
     },
     {
       "words": [
-        "PAST"
+        "at"
       ],
-      "denotation": "LP.Lt.[t=t1 & ∂(t1<now) & P(t1)]"
+      "denotation": "Lt.t"
     },
     {
       "words": [
-        "PRES",
-        "PRESENT"
+        "T₁"
       ],
-      "denotation": "LP.Lt.[t=now & P(t)]"
+      "denotation": "t1"
+    },
+    {
+      "words": [
+        "PRES"
+      ],
+      "denotation": "λt : t = now . t"
+    },
+    {
+      "words": [
+        "PAST*"
+      ],
+      "denotation": "λt : t < now . λP.λt'.[t' = t ∧ P(t)]"
     },
     {
       "words": [
         "WOLL"
       ],
-      "denotation": "LP.Lt.Et'[t<t' & P(t')]"
-    },
-    {
-      "words": [
-        "at"
-      ],
-      "denotation": "Lt.t"
+      "denotation": "λP.λt.∃t'[t < t' ∧ P(t')]"
     }
   ],
   "rules": {
@@ -213,30 +218,28 @@
       "predicateModification": true,
       "predicateAbstraction": true
     },
-    "typeShifts": [
-      "ec-i"
-    ]
+    "quantifierRaising": true
   },
   "exercises": [
     {
       "id": "g0",
       "title": "A. WOLL: the future as an aspectual operator",
-      "instructions": "Following Abusch (1997), the English future is not a tense. An underlying modal-like head WOLL ↝ λP⟨i,t⟩λt.∃t′[t<t′ ∧ P(t′)] sits in a Mod(al) projection between Tense and Asp, taking an event-time predicate and shifting the event after the reference time t. Compose vP → ModP (WOLL) → TenseP, then close the open reference time with EC. Aspect is set aside here (no Asp layer), matching the book's Figure 12.2.",
+      "instructions": "The English future is not a tense (Abusch 1997). A modal head WOLL ↝ λP.λt.∃t′[t<t′ ∧ P(t′)] (56) sits between the tense and the aspect, where a simple tense has NPERF, and puts the event after the reference time. PRES presupposes that the reference time is now. Aspect is left out here, as in tree (57).",
       "items": [
         {
           "id": "g0p0",
           "sentence": "Frodo will forge the sword. (ignoring aspect)",
-          "tree": "[.TenseP [.Tense PRESENT ] [.ModP [.Mod WOLL ] [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ]",
+          "tree": "[.TP [.T′ PRES T₁ ] [.ModP WOLL [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ]",
           "targets": [
-            "∃t[t=now ∧ ∃t'[t<t' ∧ forge(t',f,ιz[sword(z)])]]"
+            "∂(t1=now) ∧ ∃t'[t1<t' ∧ forge(t',f,ιz[sword(z)])]"
           ]
         },
         {
           "id": "g0p1",
           "sentence": "Gandalf will read the map. (ignoring aspect)",
-          "tree": "[.TenseP [.Tense PRESENT ] [.ModP [.Mod WOLL ] [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ]",
+          "tree": "[.TP [.T′ PRES T₁ ] [.ModP WOLL [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ]",
           "targets": [
-            "∃t[t=now ∧ ∃t'[t<t' ∧ read(t',g,ιz[map(z)])]]"
+            "∂(t1=now) ∧ ∃t'[t1<t' ∧ read(t',g,ιz[map(z)])]"
           ]
         }
       ]
@@ -244,14 +247,14 @@
     {
       "id": "g1",
       "title": "B. will = PRES + WOLL, with perfective aspect",
-      "instructions": "\"Will\" is the present-tense form of WOLL. Stack Tense > Mod > Asp > vP, so the future composes with viewpoint aspect. PFV puts the event time inside the shifted time t′. This is the book's Exercise 7: I will mail the letter with perfective aspect.",
+      "instructions": "\"Will\" is the present-tense form of WOLL. With perfective aspect, PFV puts the event time inside the later time t′ (Exercise 8).",
       "items": [
         {
           "id": "g1p0",
           "sentence": "Frodo will forge the sword. (perfective)",
-          "tree": "[.TenseP [.Tense PRESENT ] [.ModP [.Mod WOLL ] [.AspP [.Asp PFV ] [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ]",
+          "tree": "[.TP [.T′ PRES T₁ ] [.ModP WOLL [.AspIncP PFV [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ]",
           "targets": [
-            "∃t[t=now ∧ ∃t'[t<t' ∧ ∃t''[t''⊆t' ∧ forge(t'',f,ιz[sword(z)])]]]"
+            "∂(t1=now) ∧ ∃t'[t1<t' ∧ ∃t''[t''⊆t' ∧ forge(t'',f,ιz[sword(z)])]]"
           ]
         }
       ]
@@ -259,22 +262,22 @@
     {
       "id": "g2",
       "title": "C. would = PAST + WOLL",
-      "instructions": "\"Would\" is the past-tense form of the same WOLL head, which is the evidence that the future is a modal combining with either present or past morphology. With PAST the reference time t1 is presupposed past (∂(t1<now)), and WOLL still shifts the event after it. \"At dawn\" fixes t1, so the result is type t with no EC. This is the book's Exercise 8: At 5pm, I would mail the letter.",
+      "instructions": "\"Would\" is the past-tense form of the same head, which is the evidence that the future is a modal that combines with present or past morphology (Exercise 9 (ix)). The reference time t1 is presupposed to be past, \"at dawn\" names it, and WOLL puts the event after it. PAST* is the answer to Exercise 10 given in the Tense worksheet.",
       "items": [
         {
           "id": "g2p0",
           "sentence": "At dawn, Frodo would forge the sword.",
-          "tree": "[.TenseP [.TenseP [.Tense PAST ] [.ModP [.Mod WOLL ] [.AspP [.Asp PFV ] [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ] [.PP [.P at ] [.DP dawn ] ] ]",
+          "tree": "[.TP [.PP [.P at ] [.DP dawn ] ] [.TP [.T′ PAST* T₁ ] [.ModP WOLL [.AspIncP PFV [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ] ]",
           "targets": [
-            "dawn=t1 ∧ ∂(t1<now) ∧ ∃t'[t1<t' ∧ ∃t''[t''⊆t' ∧ forge(t'',f,ιz[sword(z)])]]"
+            "∂(t1<now) ∧ dawn=t1 ∧ ∃t'[t1<t' ∧ ∃t''[t''⊆t' ∧ forge(t'',f,ιz[sword(z)])]]"
           ]
         },
         {
           "id": "g2p1",
           "sentence": "At dusk, Gandalf would read the map.",
-          "tree": "[.TenseP [.TenseP [.Tense PAST ] [.ModP [.Mod WOLL ] [.AspP [.Asp PFV ] [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] ] [.PP [.P at ] [.DP dusk ] ] ]",
+          "tree": "[.TP [.PP [.P at ] [.DP dusk ] ] [.TP [.T′ PAST* T₁ ] [.ModP WOLL [.AspIncP PFV [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] ] ]",
           "targets": [
-            "dusk=t1 ∧ ∂(t1<now) ∧ ∃t'[t1<t' ∧ ∃t''[t''⊆t' ∧ read(t'',g,ιz[map(z)])]]"
+            "∂(t1<now) ∧ dusk=t1 ∧ ∃t'[t1<t' ∧ ∃t''[t''⊆t' ∧ read(t'',g,ιz[map(z)])]]"
           ]
         }
       ]

@@ -61,7 +61,7 @@ ch10-mereology/g0/g0p0	Frodo and Sam (the sum f⊕s).
 ch10-mereology/g0/g0p1	Frodo, Sam and Aragorn (the sum f⊕s⊕a).
 ch10-mereology/g0/g0p2	Gandalf and Aragorn carry the ring (collective subject).
 ch10-mereology/g1/g1p0	Frodo is part of Frodo and Sam. (f ≤ f⊕s)
-ch10-mereology/g1/g1p1	Sam and Gandalf carry the sword together; Frodo is part of their sum.
+ch10-mereology/g1/g1p1	Frodo is part of Sam and Gandalf. (f ≤ s⊕g)
 ch10-mereology/g2/g2p0	Frodo and Sam are two. (|f⊕s| = 2)
 ch10-mereology/g2/g2p1	Frodo, Sam and Gandalf are three. (|f⊕s⊕g| = 3)
 ch10-mereology/g3/g3p0	Two hobbits ride.
@@ -74,9 +74,9 @@ ch10-plural/g1/g1p1	the elves
 ch10-plural/g2/g2p0	The hobbits ride.
 ch10-plural/g2/g2p1	The elves sing.
 ch10-plural/g3/g3p0	singers ( [singer -s] = ∗singer )
-ch10-plural/g3/g3p1	Frodo and Sam are singers. (32b)
-ch10-plural/g3/g3p2	Some singers met. (31b)
-ch10-plural/g3/g3p3	Frodo, Sam and Pippin met. (31a)
+ch10-plural/g3/g3p1	Frodo and Sam are singers. (33b)
+ch10-plural/g3/g3p2	Some singers met. (32b)
+ch10-plural/g3/g3p3	Frodo, Sam and Pippin met. (32a)
 ch10-plural/g4/g4p0	theSUM singers met.
 ch10-plural/g4/g4p1	theSUM two singers met. (the over-summing problem)
 ch10-plural/g5/g5p0	Two singers met.
@@ -183,7 +183,7 @@ ch13.2-modals/g0/g0p2	Necessarily, Frodo finds the ring.
 ch13.2-modals/g1/g1p0	Possibly, Aragorn rests.
 ch13.2-modals/g1/g1p1	Possibly, Gandalf finds the ring.
 ch13.2-modals/g2/g2p0	It is obligatory that Frodo guards the gate. (deontic)
-ch13.2-modals/g2/g2p1	It is metaphysically possible that Sam sings. (metaphysical)
+ch13.2-modals/g2/g2p1	Circumstances allow Sam to sing. (circumstantial)
 ch13.2-modals/g2/g2p2	It is epistemically possible that the elf finds the ring.
 ch13.3-intensional/g0/g0p0	Frodo finds the ring.
 ch13.3-intensional/g0/g0p1	Gandalf sees the dragon.
@@ -199,7 +199,7 @@ ch13.4-attitudes/g1/g1p1	Gandalf wants Frodo to find the ring.
 ch13.4-attitudes/g2/g2p0	Necessarily, Gandalf believes Frodo rides.
 ch13.4-attitudes/g2/g2p1	Gandalf believes Sam necessarily sings.
 ch13.5-dere/g0/i-every-hobbit	Sam believes every hobbit finds the ring. (de dicto)
-ch13.5-dere/g0/i-frodo-rides	Necessarily, Frodo rides. — apply IFA directly (de dicto / wide scope necessity)
+ch13.5-dere/g0/i-some-elf-sings	Necessarily, some elf sings. (de dicto)
 ch13.5-dere/g1/i-a-hobbit	Sam believes a hobbit finds the ring. (de re — a particular actual hobbit)
 ch13.5-dere/g2/i-dragon	Gandalf believes a dragon rides.
 ch13.5-dere/g2/i-elf	Frodo wants some elf to sing.
@@ -209,7 +209,7 @@ ch13.6-worlds-times/g0/g0p1	At dusk, Gandalf read the map.
 ch13.6-worlds-times/g1/g1p0	Necessarily, at dawn, Frodo rode.
 ch13.6-worlds-times/g1/g1p1	Possibly, at dusk, Gandalf read the map.
 ch13.6-worlds-times/g2/g2p0	Gandalf believes Frodo rode at dawn.
-ch13.6-worlds-times/g2/g2p1	Frodo hopes he rode at dawn.
+ch13.6-worlds-times/g2/g2p1	Frodo hopes Sam rode at dawn.
 ch13.7-haveto/g0/g0p0	Frodo has to ride. (context-supplied rules, no presupposition)
 ch13.7-haveto/g0/g0p1	Gandalf has to guard the gate. (context-supplied rules)
 ch13.7-haveto/g1/g1p0	Frodo has to ride. (presupposing R is deontic)
@@ -298,6 +298,8 @@ ch7.6-pron/g1/g1p2	Some wizard who loves Frodo fears himself.
 ch8.1-defn/g0/g0p0	Frodo carries the ring.
 ch8.1-defn/g0/g0p1	Legolas trusts the rightful king.
 ch8.1-defn/g0/g0p2	The elf who trusts Gimli is in Moria.
+ch8.1-defn/g1/i-rel1	Boromir's brother is brave.
+ch8.1-defn/g1/i-rel2	Aragorn loves Elrond's daughter.
 ch8.1-defn/g1/g1p0	Boromir's sword.
 ch8.1-defn/g1/g1p1	his bow.
 ch8.1-defn/g1/g1p2	my axe.

@@ -249,9 +249,9 @@
     },
     {
       "words": [
-        "necessarily_meta"
+        "necessarily_circ"
       ],
-      "denotation": "Lp.Aw'[meta_acc(w0)(w') -> p(w')]"
+      "denotation": "Lp.Aw'[circ_acc(w0)(w') -> p(w')]"
     },
     {
       "words": [
@@ -261,9 +261,9 @@
     },
     {
       "words": [
-        "possibly_meta"
+        "possibly_circ"
       ],
-      "denotation": "Lp.Ew'[meta_acc(w0)(w') & p(w')]"
+      "denotation": "Lp.Ew'[circ_acc(w0)(w') & p(w')]"
     },
     {
       "words": [
@@ -291,6 +291,12 @@
         "want"
       ],
       "denotation": "Lp.Lx.Aw'[boul(w0)(x,w') -> p(w')]"
+    },
+    {
+      "words": [
+        "a_pred"
+      ],
+      "denotation": "λP.P"
     }
   ],
   "rules": {
@@ -328,12 +334,12 @@
     {
       "id": "g1",
       "title": "B. Intensional verb (IFA)",
-      "instructions": "seeks takes a property intension ⟨s,⟨e,t⟩⟩. The bare NP \"dragon\" has extension ⟨e,t⟩; IFA wraps it as λw0.λz.dragon(w0,z) before applying seeks. The result, seek(w0,f,λw.λz.dragon(w,z)), is true even if no dragon exists in w0 (Quine 1956).",
+      "instructions": "seeks takes a property intension ⟨s,⟨e,t⟩⟩. The article is the predicative one of chapter 6, a_pred ↝ λP.P, so \"a dragon\" has extension ⟨e,t⟩; IFA wraps it as λw0.λz.dragon(w0,z) before applying seeks. The result, seek(w0,f,λw.λz.dragon(w,z)), is true even if no dragon exists in w0 (Quine 1956).",
       "items": [
         {
           "id": "g1p0",
           "sentence": "Frodo seeks a dragon.",
-          "tree": "[.S [.DP Frodo ] [.VP [.V seeks ] [.NP dragon ] ] ]",
+          "tree": "[.S [.DP Frodo ] [.VP [.V seeks ] [.NP [.D a_pred ] [.NP dragon ] ] ] ]",
           "targets": [
             "seek(w0,f,λw.λz.dragon(w,z))"
           ]
@@ -341,7 +347,7 @@
         {
           "id": "g1p1",
           "sentence": "Sam seeks a ring.",
-          "tree": "[.S [.DP Sam ] [.VP [.V seeks ] [.NP ring ] ] ]",
+          "tree": "[.S [.DP Sam ] [.VP [.V seeks ] [.NP [.D a_pred ] [.NP ring ] ] ] ]",
           "targets": [
             "seek(w0,s,λw.λz.ring(w,z))"
           ]
@@ -364,7 +370,7 @@
         {
           "id": "g2p1",
           "sentence": "Frodo seeks a dragon. (no existential import — IFA)",
-          "tree": "[.S [.DP Frodo ] [.VP [.V seeks ] [.NP dragon ] ] ]",
+          "tree": "[.S [.DP Frodo ] [.VP [.V seeks ] [.NP [.D a_pred ] [.NP dragon ] ] ] ]",
           "targets": [
             "seek(w0,f,λw.λz.dragon(w,z))"
           ]

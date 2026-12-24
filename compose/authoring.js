@@ -466,7 +466,9 @@
     const cost = (m) => m.raised + m.shifts.length;
     // a sentence is wanted where there is one, and otherwise the plainest result
     const truth = list.filter((m) => m.type === 't'), least = Math.min.apply(null, list.map(cost));
-    const out = (truth.length ? truth : list.filter((m) => cost(m) === least)).sort((a, b) => cost(a) - cost(b));
+    // S155: a phrase whose last step is a type shift has a target of the shifted type
+    const aims = truth.length ? [] : (o.targets || []).map((t) => F.readTarget(set, t).term).filter(Boolean);
+    const out = (truth.length ? truth : list.filter((m) => cost(m) === least || aims.some((t) => F.meetsTarget(m.term, t) === true))).sort((a, b) => cost(a) - cost(b));
     // The type shifts of a noun phrase give a tree many meanings nobody is
     // after: they are `far` when a plainer derivation is there.
     const np = (m) => m.shifts.filter((k) => NP_SHIFTS.indexOf(k) !== -1).length;

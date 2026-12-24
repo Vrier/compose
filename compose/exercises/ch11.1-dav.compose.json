@@ -5,13 +5,15 @@
   "domain": {
     "multiLetterNames": true,
     "constants": {
-      "e": "f s g n a b l m o w bi st pi tm el sr mr x1 x2"
+      "e": "f s g n a b l m o w bi st pi tm el sr mr x1 x2",
+      "<e,<e,t>>": "R"
     },
     "variables": {
       "e": "x y z",
-      "et": "X Y Z P Q R F G H",
+      "et": "X Y Z P Q F G H",
       "t": "p q",
-      "v": "e"
+      "v": "e",
+      "<e,<e,t>>": "S"
     }
   },
   "lexicon": [
@@ -212,10 +214,9 @@
     },
     {
       "words": [
-        "'s",
-        "POSS"
+        "'s"
       ],
-      "denotation": "LP.Lx.ιy[poss(x,y) & P(y)]"
+      "denotation": "λy.λS.λx.S(y)(x)"
     },
     {
       "words": [
@@ -231,13 +232,19 @@
       "nonBranchingNodes": true,
       "predicateModification": true,
       "predicateAbstraction": true
-    }
+    },
+    "typeShifts": [
+      "ec-v",
+      "iota",
+      "freeR"
+    ],
+    "quantifierRaising": true
   },
   "exercises": [
     {
       "id": "g0",
       "title": "A. Intransitive verbs",
-      "instructions": "The subject saturates the individual argument, leaving an event predicate ⟨v,t⟩. Apply EC at the root to bind the event existentially and reach type t.",
+      "instructions": "Davidson's verbs have an event argument beside the others, the analysis §10.1 starts from. The draft gives it no fragment of its own, so the entries here are this set's. The subject saturates the individual argument, leaving an event predicate ⟨v,t⟩. Apply EC at the root to bind the event existentially and reach type t.",
       "items": [
         {
           "id": "g0p0",
@@ -395,7 +402,7 @@
     {
       "id": "g5",
       "title": "F. Complex arguments",
-      "instructions": "A definite, possessive or relative-clause DP is type e and slots straight into the verb's individual argument: \"the orc\" is ιx[orc(x)] and \"Sam's horse\" is ιy[poss(s,y) ∧ horse(y)]. In the relative clause the trace's event closes by EC and Predicate Abstraction feeds the ι operator. The matrix event closes last.",
+      "instructions": "A definite, possessive or relative-clause DP is type e and fills the verb's individual argument: \"the orc\" is ιx[orc(x)]. In \"Sam's horse\" apply FREE-R to the noun, which adds the free relation R, and IOTA to the whole phrase, giving ιx[horse(x) ∧ R(s)(x)] (§8.3.3). In the relative clause the trace's event closes by EC and Predicate Abstraction feeds the ι operator. The matrix event closes last.",
       "items": [
         {
           "id": "g5p0",
@@ -408,9 +415,9 @@
         {
           "id": "g5p1",
           "sentence": "Frodo loves Sam's horse.",
-          "tree": "[.S [.DP Frodo ] [.VP [.V loves ] [.DP [.DP Sam ] [.D1 [.D 's ] [.NP horse ] ] ] ] ]",
+          "tree": "[.S [.DP Frodo ] [.VP [.V loves ] [.DP [.DPgen [.DP Sam ] [.Poss 's ] ] [.NP horse ] ] ] ]",
           "targets": [
-            "∃e[love(e,f,ιy[poss(s,y) ∧ horse(y)])]"
+            "∃e[love(e,f,ιy[horse(y) ∧ R(s)(y)])]"
           ]
         },
         {

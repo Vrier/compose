@@ -1,7 +1,7 @@
 {
   "compose": 1,
   "id": "ch10-mereology",
-  "title": "9.2 Mereology: Sums and Parthood",
+  "title": "Mereology: Sums and Parthood (§9.2)",
   "domain": {
     "multiLetterNames": true,
     "constants": {
@@ -332,29 +332,22 @@
     },
     {
       "words": [
-        "two_"
-      ],
-      "displayAs": "two",
-      "denotation": "Lx.|x|=2"
-    },
-    {
-      "words": [
-        "three_"
-      ],
-      "displayAs": "three",
-      "denotation": "Lx.|x|=3"
-    },
-    {
-      "words": [
         "two"
       ],
-      "denotation": "LP.LQ.Ex[P(x) & |x|=2 & Q(x)]"
+      "denotation": "λx.|x| = 2"
     },
     {
       "words": [
         "three"
       ],
-      "denotation": "LP.LQ.Ex[P(x) & |x|=3 & Q(x)]"
+      "denotation": "λx.|x| = 3"
+    },
+    {
+      "words": [
+        "∅D",
+        "emptyD"
+      ],
+      "denotation": "λP.λQ.∃x[P(x) ∧ Q(x)]"
     }
   ],
   "rules": {
@@ -412,7 +405,7 @@
         },
         {
           "id": "g1p1",
-          "sentence": "Sam and Gandalf carry the sword together; Frodo is part of their sum.",
+          "sentence": "Frodo is part of Sam and Gandalf. (f ≤ s⊕g)",
           "tree": "[.S [.DP Frodo ] [.VP [.V part ] [.DP [.DP Sam ] [.ConjP [.Conj andE ] [.DP Gandalf ] ] ] ] ]",
           "targets": [
             "f≤s⊕g"
@@ -423,12 +416,12 @@
     {
       "id": "g2",
       "title": "C. Cardinality of sums (|·|)",
-      "instructions": "The cardinality operator |x| counts the atomic parts of an individual: |f⊕s| = 2. The copula \"are\" (λP.P) passes the numeral predicate to the plural subject, which applies to the sum. ⊕ is commutative, associative and idempotent, so the parts may be summed in any order and |s⊕f| = 2 is accepted equally.",
+      "instructions": "The cardinality operator |x| counts the atomic parts of an individual: |f⊕s| = 2. The copula \"are\" (λP.P) passes the numeral, a predicate of sums, to the plural subject, which applies to the sum. ⊕ is commutative, associative and idempotent, so the parts may be summed in any order and |s⊕f| = 2 is accepted equally.",
       "items": [
         {
           "id": "g2p0",
           "sentence": "Frodo and Sam are two. (|f⊕s| = 2)",
-          "tree": "[.S [.DP [.DP Frodo ] [.ConjP [.Conj andE ] [.DP Sam ] ] ] [.VP [.V are ] [.NumP two_ ] ] ]",
+          "tree": "[.S [.DP [.DP Frodo ] [.ConjP [.Conj andE ] [.DP Sam ] ] ] [.VP [.V are ] [.NumP two ] ] ]",
           "targets": [
             "|f⊕s|=2"
           ]
@@ -436,7 +429,7 @@
         {
           "id": "g2p1",
           "sentence": "Frodo, Sam and Gandalf are three. (|f⊕s⊕g| = 3)",
-          "tree": "[.S [.DP [.DP [.DP Frodo ] [.ConjP [.Conj andE ] [.DP Sam ] ] ] [.ConjP [.Conj andE ] [.DP Gandalf ] ] ] [.VP [.V are ] [.NumP three_ ] ] ]",
+          "tree": "[.S [.DP [.DP [.DP Frodo ] [.ConjP [.Conj andE ] [.DP Sam ] ] ] [.ConjP [.Conj andE ] [.DP Gandalf ] ] ] [.VP [.V are ] [.NumP three ] ] ]",
           "targets": [
             "|f⊕s⊕g|=3"
           ]
@@ -445,13 +438,13 @@
     },
     {
       "id": "g3",
-      "title": "D. Cardinal numerals as quantifiers",
-      "instructions": "The numeral determiner \"two\" ⇝ λP.λQ.∃x[P(x) ∧ |x|=2 ∧ Q(x)] quantifies existentially over a sum of two atoms satisfying the pluralised noun (∗) and the predicate. It is type ⟨⟨e,t⟩,⟨⟨e,t⟩,t⟩⟩, a generalised quantifier, and combines with the VP by Function Application.",
+      "title": "D. Numerals and the silent determiner (§9.3.2)",
+      "instructions": "The numeral is a predicate, two ↝ λx.|x|=2 (34), where |x| is the textbook's card(x), and combines with the plural noun by Predicate Modification. The silent determiner ∅D ↝ λP.λQ.∃x[P(x) ∧ Q(x)] (37) makes the phrase a generalised quantifier, which takes the VP by Function Application.",
       "items": [
         {
           "id": "g3p0",
           "sentence": "Two hobbits ride.",
-          "tree": "[.S [.DP [.D two ] [.NP hobbits ] ] [.VP ride ] ]",
+          "tree": "[.S [.DP [.D ∅D ] [.NP [.Num two ] [.NP hobbits ] ] ] [.VP ride ] ]",
           "targets": [
             "Ex[*hobbit(x) & |x|=2 & ride(x)]"
           ]
@@ -459,7 +452,7 @@
         {
           "id": "g3p1",
           "sentence": "Three elves sing.",
-          "tree": "[.S [.DP [.D three ] [.NP elves ] ] [.VP sing ] ]",
+          "tree": "[.S [.DP [.D ∅D ] [.NP [.Num three ] [.NP elves ] ] ] [.VP sing ] ]",
           "targets": [
             "Ex[*elf(x) & |x|=3 & sing(x)]"
           ]

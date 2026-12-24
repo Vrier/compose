@@ -101,6 +101,7 @@
           open.push({ k: '[', i }); need = true; break;
         case ')': case ']':
           if (!top) return 'There is a ' + quote(t.k) + ' too many, after ' + quote(before(toks, i)) + '.';
+          if (top.k === '|') return 'The ' + quote('|') + (top.i ? ' after ' + quote(before(toks, top.i)) : ' at the start') + ' is never closed.';
           if (CLOSES[top.k] !== t.k) return 'The ' + quote(top.k) + (top.i ? ' after ' + quote(before(toks, top.i)) : ' at the start') + ' is closed by a ' + quote(t.k) + '.';
           if (need) return prev === toks[top.i] ? 'There is nothing between the brackets' + (top.i ? ' after ' + quote(before(toks, top.i)) : '') + '.'
             : 'Nothing follows the ' + quote(words(prev)) + ' before the ' + quote(t.k) + '.';
@@ -114,7 +115,11 @@
         case 'colon':
           if (need) return 'Nothing stands before the ' + quote(':') + '.';
           need = true; break;
-        default: return undefined;              // |x|, whose bars open and close alike
+        case 'bar':                             // |x|: a bar opens where a formula has to come, and closes one otherwise (S155)
+          if (need) { open.push({ k: '|', i }); break; }
+          if (!top || top.k !== '|') return beside();
+          open.pop(); break;
+        default: return undefined;
       }
     }
     if (open.length) { const o = open[open.length - 1]; return 'The ' + quote(o.k) + (o.i ? ' after ' + quote(before(toks, o.i)) : ' at the start') + ' is never closed.'; }

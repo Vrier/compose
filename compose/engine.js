@@ -26,6 +26,9 @@
   const Bin  = (op, l, r) => ({ t: 'bin', op, l, r });
   const Quant = (q, v, body) => ({ t: 'quant', q, v, body });
   const Partial = (e) => ({ t: 'partial', e });   // ∂(φ): partiality / presupposition operator (Ch.8 L∂)
+  // S155: ∂(φ) ∧ ψ, as Coppock & Champollion write it, needs a formula ψ. A presupposed
+  // individual, time or function has the colon in every notation (their §8.2.3).
+  const colonDef = (d) => _disp === 'hk' || /^(sym|lam|gsum)$/.test(d.e.t) || (d.e.t === 'quant' && d.e.q === 'ι') || (d.e.t === 'bin' && d.e.op === '⊕');
   const Def  = (cond, e) => ({ t: 'def', cond, e }); // φ : ψ — value ψ defined iff condition φ (H&K partial functions, Ch.4/6)
   const Gsum = (e) => ({ t: 'gsum', e });         // ⊕π: generalized sum of a predicate ⟨σ,t⟩ → σ (Ch.10 theSUM)
   const Card = (e) => ({ t: 'card', e });         // |x|: cardinality — atoms of a sum, or satisfiers of a predicate → number n (Ch.10)
@@ -1093,7 +1096,7 @@
       case 'def': {
         // hk: H&K colon — "ψ defined iff φ" shown as φ : ψ (never reverts to ∂∧).
         // cc: the C&C ∂(φ) ∧ ψ form.
-        if (_disp === 'hk') return '<span class="lx-presup">' + toHTML(e.cond, 3) + '</span>' + T('<span class="lx-colon"> : </span>') + toHTML(e.e, 0);
+        if (colonDef(e)) return '<span class="lx-presup">' + toHTML(e.cond, 3) + '</span>' + T('<span class="lx-colon"> : </span>') + toHTML(e.e, 0);
         return render(keepO(Bin('∧', keepO(Partial(e.cond), e), e.e), e));
       }
       case 'bin': return toHTML(e.l, prec(e) + (e.op === '→' || e.op === '↔' ? 1 : 0)) + op(opClass(e.op), opGlyph(e.op)) + (_lk ? '<wbr>' : '') + toHTML(e.r, prec(e));
@@ -1134,7 +1137,7 @@
       case 'partial': s = '∂(' + toStr(e.e, 0) + ')'; break;
       case 'gsum': s = '⊕' + toStr(e.e, 5); break;
       case 'card': s = '|' + toStr(e.e, 0) + '|'; break;
-      case 'def': s = (_disp === 'hk') ? (toStr(e.cond, 3) + ' : ' + toStr(e.e, 0)) : ('∂(' + toStr(e.cond, 0) + ') ∧ ' + toStr(e.e, 2)); break;
+      case 'def': s = colonDef(e) ? (toStr(e.cond, 3) + ' : ' + toStr(e.e, 0)) : ('∂(' + toStr(e.cond, 0) + ') ∧ ' + toStr(e.e, 2)); break;
       case 'bin': s = toStr(e.l, prec(e) + (e.op === '→' || e.op === '↔' ? 1 : 0)) + ' ' + opGlyph(e.op) + ' ' + toStr(e.r, prec(e)); break;
       case 'lam': { if (e.dom) { s = 'λ' + boundName(e.v) + ' : ' + toStr(e.dom, 1) + ' . ' + toStr(e.body, 0); break; } let chain = [], cur = e; while (cur.t === 'lam' && !cur.dom) { chain.push(cur.v); cur = cur.body; } s = chain.map((v) => 'λ' + boundName(v)).join('') + '.' + toStr(cur, 0); break; }
       case 'quant': s = e.q + boundName(e.v) + '.' + toStr(e.body, 0); break;
@@ -1184,7 +1187,7 @@
       case 'partial': s = '\\partial(' + toLaTeX(e.e, 0) + ')'; break;
       case 'gsum': s = '{\\textstyle\\bigoplus}' + toLaTeX(e.e, 5); break;
       case 'card': s = '\\lvert ' + toLaTeX(e.e, 0) + '\\rvert'; break;
-      case 'def': s = (_disp === 'hk') ? (toLaTeX(e.cond, 3) + ' : ' + toLaTeX(e.e, 0)) : ('\\partial(' + toLaTeX(e.cond, 0) + ') \\land ' + toLaTeX(e.e, 2)); break;
+      case 'def': s = colonDef(e) ? (toLaTeX(e.cond, 3) + ' : ' + toLaTeX(e.e, 0)) : ('\\partial(' + toLaTeX(e.cond, 0) + ') \\land ' + toLaTeX(e.e, 2)); break;
       case 'bin': s = toLaTeX(e.l, prec(e) + (e.op === '→' || e.op === '↔' ? 1 : 0)) + ' ' + (LATEX_OPS[e.op] || latexEscape(e.op)) + ' ' + toLaTeX(e.r, prec(e)); break;
       case 'lam': {
         if (e.dom) { s = '\\lambda ' + symLaTeX(e.v) + ' : ' + toLaTeX(e.dom, 1) + ' \\,.\\, ' + toLaTeX(e.body, 0); break; }
@@ -1259,6 +1262,29 @@
     });
   }
 
+
+  // What a word in a tree is drawn from. A word of letters is that word: read as a
+  // formula, AGENT was a binder over G and stood in the tree as ∀G.ENT (S155).
+  // Anything else (a_pred, ∅D, T₁) is set as notation.
+  const wordSource = (w) => (/^\p{L}{2,}$/u.test(String(w || '')) ? { ast: Sym(w) } : { src: w });
+
+  // A condition written ∂(φ) ∧ ψ, as the presupposition of ψ: what the engine has
+  // itself where a partial function was applied (Def). As typed it is a
+  // conjunction, and stays where it is when the formula is put under an operator.
+  function presupposed(e) {
+    const go = (x) => {
+      if (!x || typeof x !== 'object') return x;
+      if (Array.isArray(x)) return x.map(go);
+      if (!x.t) return x;
+      const y = Object.assign({}, x);
+      for (const k of ['fn', 'arg', 'l', 'r', 'e', 'body', 'dom', 'cond']) if (y[k] && typeof y[k] === 'object') y[k] = go(y[k]);
+      if (y.t !== 'bin' || y.op !== '∧') return y;
+      if (y.l.t === 'partial') return Def(y.l.e, y.r);
+      return y.r.t === 'partial' ? Def(y.r.e, y.l) : y;
+    };
+    return floatDef(go(e));
+  }
+  const hasDef = (e) => !!e && typeof e === 'object' && (e.t === 'def' || ['fn', 'arg', 'l', 'r', 'e', 'body', 'dom', 'cond'].some((k) => hasDef(e[k])));
 
   // ---- SL: the symbolic logic of the 'aps' idiom (S86) ----------------------
   // Altshuler, Parsons & Schwarzschild, A Course in Semantics (2019), §2.5 and
@@ -1568,7 +1594,7 @@ const LC_API = {
     parse, parseCore, tokenize, tryParse, asciiToUnicode, setNotation, withNotation,
     // SL, the 'aps' notation (S86)
     parseSL, slToStr, slUnfold, slQuantSym, slQuantLabel, slIsQuantSym, slIsPrefix, slIsQuantified, slNeg, slIsNeg,
-    freeVars, subst, betaStep, normalize, normalizeInfo, simplifyBool, isNormal, findRedex, reduceAt, floatDef,
+    freeVars, subst, betaStep, normalize, normalizeInfo, simplifyBool, isNormal, findRedex, reduceAt, floatDef, presupposed, hasDef, wordSource,
     // the Lambda Calculator reader and its exercises (S91)
     lcToUnicode, lcGreek, lcEscape, lcCurry, redexPaths, nodeAt, betaCaptures, alphaVariantAt,
     toLaTeX, typeToLaTeX,

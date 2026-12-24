@@ -249,9 +249,9 @@
     },
     {
       "words": [
-        "necessarily_meta"
+        "necessarily_circ"
       ],
-      "denotation": "Lp.Aw'[meta_acc(w0)(w') -> p(w')]"
+      "denotation": "Lp.Aw'[circ_acc(w0)(w') -> p(w')]"
     },
     {
       "words": [
@@ -261,9 +261,9 @@
     },
     {
       "words": [
-        "possibly_meta"
+        "possibly_circ"
       ],
-      "denotation": "Lp.Ew'[meta_acc(w0)(w') & p(w')]"
+      "denotation": "Lp.Ew'[circ_acc(w0)(w') & p(w')]"
     },
     {
       "words": [
@@ -316,11 +316,11 @@
           ]
         },
         {
-          "id": "frodo-rides",
-          "sentence": "Necessarily, Frodo rides. — apply IFA directly (de dicto / wide scope necessity)",
-          "tree": "[.IP [.Adv necessarily ] [.S [.DP Frodo ] [.VP rides ] ] ]",
+          "id": "some-elf-sings",
+          "sentence": "Necessarily, some elf sings. (de dicto)",
+          "tree": "[.IP [.Adv necessarily ] [.S [.DP [.D some ] [.NP elf ] ] [.VP sings ] ] ]",
           "targets": [
-            "∀w'[acc(w0)(w') → ride(w',f)]"
+            "∀w'[acc(w0)(w') → ∃x[elf(w',x) ∧ sing(w',x)]]"
           ]
         }
       ]

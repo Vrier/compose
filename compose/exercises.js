@@ -118,23 +118,23 @@
       if (k === 'ch10-plural')     return base({ pm:true,  pa:false, qr:false });
       if (k === 'ch10-cumulative') return base({ pm:true,  pa:true,  qr:true });
       if (k === 'ch10-fragment')   return base({ pm:true,  pa:true,  shift: only('raiseO'), qr:true });
-      if (k === 'ch8-defn')     return base({ pm:true,  pa:true,  shift: only('iota'), qr:true });
+      if (k === 'ch8-defn')     return base({ pm:true,  pa:true,  shift: only('iota','freeR'), qr:true });
       // Chapter 11
-      if (k === 'ch11-dav')    return base({ pm:true,  pa:true,  shift: only('ec-v'), qr:true });
-      if (k === 'ch11-neodav') return base({ pm:true,  pa:true,  shift: only('ec-v'), qr:true });
-      if (k === 'ch11-cont')   return base({ pm:false, pa:false, shift: only('qc','raiseTheta'), qr:false });
-      if (k === 'ch11-conjneg') return base({ pm:true,  pa:false, shift: only('ec-v'), qr:false });
-      // Chapter 12 — tense & aspect (EC closes the time; QR for quantified DPs)
-      if (k === 'ch12-tense')      return base({ pm:false, pa:true,  shift: only('ec-i'), qr:true });
-      if (k === 'ch12-perfect')  return base({ pm:false, pa:true,  shift: only('ec-i'), qr:true });
-      if (k === 'ch12-future')   return base({ pm:true,  pa:true,  shift: only('ec-i'), qr:true });
+      if (k === 'ch11-dav')    return base({ pm:true,  pa:true,  shift: only('ec-v','iota','freeR'), qr:true });
+      if (k === 'ch11-neodav') return base({ pm:true,  pa:true,  shift: only('ec-v','ind','iota','freeR'), qr:true });
+      if (k === 'ch11-cont')   return base({ pm:false, pa:false, shift: only('qc','indPlus','raiseTheta'), qr:false });
+      if (k === 'ch11-conjneg') return base({ pm:true,  pa:false, shift: only('ec-v','ind'), qr:false });
+      // Chapter 12 — tense & aspect (S155: the tense is a pronoun, so no EC over times)
+      if (k === 'ch12-tense')      return base({ pm:false, pa:true,  shift: allOff(), qr:true });
+      if (k === 'ch12-perfect')  return base({ pm:false, pa:true,  shift: allOff(), qr:true });
+      if (k === 'ch12-future')   return base({ pm:true,  pa:true,  shift: allOff(), qr:true });
       // Chapter 13 — intensional semantics (IFA is the new rule; QR for de re / quantified DPs)
       if (k === 'ch13-worlds')   return base({ pm:true,  pa:true,  ifa:false, shift: allOff(),       qr:true  });
       if (k === 'ch13-modals')   return base({ pm:false, pa:false, ifa:true,  shift: allOff(),       qr:false });
       if (k === 'ch13-intensional') return base({ pm:false, pa:false, ifa:true,  shift: allOff(),    qr:true  });
       if (k === 'ch13-attitudes')   return base({ pm:false, pa:false, ifa:true,  shift: allOff(),    qr:true  });
       if (k === 'ch13-dere')        return base({ pm:false, pa:true,  ifa:true,  shift: allOff(),    qr:true  });
-      if (k === 'ch13-worlds-times')return base({ pm:false, pa:true,  ifa:true,  shift: only('ec-i'),qr:true  });
+      if (k === 'ch13-worlds-times')return base({ pm:false, pa:true,  ifa:true,  shift: allOff(),    qr:true  });
       if (k === 'ch13-haveto')      return base({ pm:false, pa:true,  ifa:true,  shift: allOff(),     qr:true  });
       // Partee 1986 — the NP type-shifting triangle
       if (k === 'partee-triangle') return base({ pm:true, pa:false, shift: only('lift','lower','ident','iota','aop','be'), qr:false });

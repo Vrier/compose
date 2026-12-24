@@ -1,0 +1,73 @@
+/* ===========================================================================
+   COMPOSE — the type shifts of the 2026 draft of Coppock & Champollion (S155)
+
+     A. IND and IND⁺ on a thematic role, FREE-R on a noun: the term, the type,
+        and what each is offered on. EC is not offered on a thematic role.
+     B. A definedness condition on something that is not a formula prints as
+        φ : ψ, and one on a formula as ∂(φ) ∧ ψ.
+     C. The tenses: a pronoun for a time, with PAST a condition on it.
+
+   No external dependencies.
+   =========================================================================== */
+import fs from 'node:fs';
+import vm from 'node:vm';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url)), SRC = path.join(HERE, '..', 'compose');
+globalThis.window = globalThis;
+globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
+globalThis.document = { getElementById: () => null, createElement: () => ({ style: {}, appendChild() {} }), querySelector: () => null, addEventListener() {} };
+window.LC_FILES = {}; window.LC_ORDER = [];
+for (const f of ['engine.js', 'lcformat.js', 'exercises.js']) vm.runInThisContext(fs.readFileSync(path.join(SRC, f), 'utf8'), { filename: f });
+const E = window.LC, F = window.LCFormat;
+E.setNotation('cc');
+let n = 0; const fails = [];
+const ok = (name, cond, extra) => { n++; if (!cond) fails.push(name + (extra ? ' — ' + extra : '')); return cond; };
+const eq = (name, got, want) => ok(name, got === want, 'got ' + got + ', wanted ' + want);
+const sheet = (k) => F.parseFile(fs.readFileSync(path.join(SRC, 'exercises', k + '.compose.json'), 'utf8'), k);
+const at = (set, tree) => { const root = F.parseTree(tree); return F.solveTree(root, set)[root.id]; };
+const leaf = (set, w) => F.leafMeaning(set, F.parseTree('[.X ' + w + ' ]').children[0], {});
+const op = (k) => F.SHIFTERS.find((s) => s.key === k);
+
+/* ---- A. the shifts -------------------------------------------------------- */
+const neo = sheet('ch11.3-neodav'), cont = sheet('ch11.4-continuation'), def = sheet('ch8.1-defn');
+const ag = leaf(neo, 'AGENT');
+eq('AGENT is a function from events to individuals', E.typeToStr(ag.type), '⟨v,e⟩');
+const by = (k, m) => { const r = F.applyShift(op(k), m.term, m.type); return r && { s: E.toStr(r.term), t: E.typeToStr(r.type) }; };
+eq('IND', by('ind', ag).s, 'λxλe.agent(e) = x'); eq('its type', by('ind', ag).t, '⟨e,⟨v,t⟩⟩');
+eq('the type of IND⁺', by('indPlus', leaf(cont, 'AGENT')).t, '⟨e,⟨⟨⟨v,t⟩,t⟩,⟨⟨v,t⟩,t⟩⟩⟩');
+const sis = by('freeR', leaf(def, 'sister') || leaf(def, 'brother') || leaf(def, 'sword'));
+ok('FREE-R leaves R free', /R\(/.test(sis.s) && !/λR/.test(sis.s), sis.s); eq('its type', sis.t, '⟨e,⟨e,t⟩⟩');
+const offered = (m) => F.applicableShifts(m.type).map((s) => s.key);
+ok('IND is offered on a thematic role', offered(ag).includes('ind'));
+ok('EC is not', !offered(ag).some((k) => /^ec/.test(k)), offered(ag).join(' '));
+ok('IND is not offered on a noun', !offered(leaf(def, 'sword') || leaf(def, 'king')).includes('ind'));
+
+/* ---- B. the colon --------------------------------------------------------- */
+const T1 = sheet('ch12.1-times');
+const show = (set, src) => E.toStr(E.normalize(F.parseIn(set, src).ast));
+ok('a time with a condition takes the colon', / : /.test(show(T1, '(Lt:t<now.t)(t1)')) && !/∂/.test(show(T1, '(Lt:t<now.t)(t1)')), show(T1, '(Lt:t<now.t)(t1)'));
+ok('a formula keeps ∂', /∂\(/.test(show(T1, '(Lt:t<now.[t=t])(t1)')), show(T1, '(Lt:t<now.[t=t])(t1)'));
+
+// Typed, a condition is still a condition: put under an operator it is where the
+// engine has it, and an answer may leave it inside or bring it out.
+const typed = (src) => F.parseIn(T1, src).ast, wanted = E.normalize(E.App(E.parse("λp.∀x.(X(x) → p)"), E.normalize(typed('(Lt:t<now.[t=dawn])(t1)'))));
+ok('the engine has a condition there', E.hasDef(wanted), E.toStr(wanted));
+eq('brought out', F.judgeAnswer(typed("\\partial(t1<now) & Ax[X(x) -> t1=dawn]"), wanted), 'ok');
+eq('left inside', F.judgeAnswer(typed("Ax[X(x) -> [\\partial(t1<now) & t1=dawn]]"), wanted), 'ok');
+eq('left out', F.judgeAnswer(typed("Ax[X(x) -> t1=dawn]"), wanted), 'no');
+eq('asserted, and not presupposed', F.judgeAnswer(typed("Ax[X(x) -> [t1<now & t1=dawn]]"), wanted), 'no');
+ok('a typed answer goes on as the engine’s own', E.toStr(E.normalize(E.Not(E.presupposed(typed("\\partial(t1<now) & t1=dawn"))))) === '∂(t1 < now) ∧ ¬(t1 = dawn)', E.toStr(E.normalize(E.Not(E.presupposed(typed("\\partial(t1<now) & t1=dawn"))))));
+ok('a word of letters is drawn as a word', E.toStr(E.wordSource('AGENT').ast) === 'AGENT' && E.wordSource('T₁').src === 'T₁');
+
+/* ---- C. the chapters ------------------------------------------------------ */
+// That every derivation of the library reaches its targets is held by test/authoring.mjs.
+const type = (set, tree) => { const m = at(set, tree); return m && E.typeToStr(m.type); };
+eq('PAST is a partial identity on times', E.typeToStr(leaf(T1, 'PAST').type), '⟨i,i⟩');
+eq('so a past tense is a time', type(T1, '[.TENSE PAST T₁ ]'), 'i');
+eq('with its condition', E.toStr(at(T1, '[.TENSE PAST T₁ ]').term), 't1 < now : t1');
+for (const [k, w] of [['ch12.1-times', 'NPERF'], ['ch12.2-aspects', 'PERF'], ['ch12.3-future', 'WOLL']]) eq(w + ' takes a property of times', E.typeToStr(leaf(sheet(k), w).type), '⟨⟨i,t⟩,⟨i,t⟩⟩');
+
+console.log(fails.length ? '✗ event-shifts suite: ' + fails.length + ' of ' + n + ' checks failed\n' + fails.map((f) => '    - ' + f).join('\n') : '✓ event-shifts suite OK — ' + n + ' checks');
+process.exit(fails.length ? 1 : 0);

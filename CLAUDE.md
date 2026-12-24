@@ -294,6 +294,21 @@ format.
 - `test/typed-traces.mjs` (in `npm test`) works overt world variables, interrogatives and
   a high trace; `test/browser.mjs` has a journey.
 
+## Coppock & Champollion: which draft
+
+The worksheets ch6–ch13 follow the authors' draft of 2 September 2026
+(https://eecoppock.info/bootcamp/semantics-boot-camp.pdf), S155. Keys keep the
+numbers of an earlier draft (`ch11.3-neodav` is Chapter 10 now); titles and texts
+have the draft's own. Codes hang on the keys, so never rename one.
+
+- AGENT and THEME are of type ⟨v,e⟩ and take an individual after IND (`ind`) or
+  IND⁺ (`indPlus`); FREE-R (`freeR`) makes a sortal noun relational, with `R` free.
+- A tense is `[.TENSE PAST T₁ ]`, of type i. `T1` with a plain digit is read as a trace.
+- A definedness condition prints as φ : ψ on anything that is not a formula and as
+  ∂(φ) ∧ ψ on a formula (`colonDef`, engine.js). What a student types is a conjunction
+  until `E.presupposed` makes it one again; store no typed answer without it.
+- `test/event-shifts.mjs` (in `npm test`) holds these.
+
 ## When a derivation is finished
 
 A tree is done when every node has a meaning and its root has type t or the type

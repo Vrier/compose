@@ -33,14 +33,16 @@ The book treats *sister* as a relational noun of type `⟨e,⟨e,t⟩⟩` with
 `'s ↝ λy . λR . λx . R(y)(x)`, and shifts a possessive in argument position by a
 silent iota type-shift, so the uniqueness presupposition comes from that shift.
 
-Engine note: this set compresses the route into one lexical step,
-`⟦'s⟧ = λP . λx . ιy.[poss(x,y) ∧ P(y)]`, type `⟨⟨e,t⟩,⟨e,e⟩⟩`, with a sortal
-noun, an unanalysed possession relation `poss` added by this set, and ι built in. The
-`⟨e,e⟩` possessive applies directly to the possessor, so the whole DP is type e
-with no article.
+A sortal noun such as *sword* is type `⟨e,t⟩` and has no place for a possessor.
+The type shift **FREE-R** (chapter 6, appendix on possessives) makes it
+relational: `λP . λy . λx . [P(x) ∧ R(y)(x)]`. The variable R is free, and the
+context gives it a value such as ownership.
 
-Group B: a pronominal possessor is a free variable, `his₁` and `my₁` ↝ `x₁`,
-its value supplied by the discourse context.
+Group B: *brother* is relational, so *Boromir's brother* needs IOTA alone. In
+*Boromir's sword* FREE-R applies to the noun first. A pronominal possessor is a
+free variable, `his₁` and `my₁` ↝ `x₁`, its value supplied by the context; the
+book's analysis of *his* also has a presupposition of gender (§8.3.2), left out
+here.
 
 Group C: *will* and *shall* are identity functions in this set and *until* adds
 a conjunct `until(q)`. Tense and aspect are chapter 11, intensionality
@@ -56,5 +58,5 @@ Group D: on the free reading the possessor index comes from the assignment, so
 individual gives the non-reflexive one. In *Boromir's king will love him until
 he dies* the set fixes each pronoun's referent lexically, a device with no counterpart
 in the book:
-`him-B` and `he-B` ↝ `b`, `he-K` ↝ `ιy.[poss(b,y) ∧ king(y)]`. In both items
+`him-B` and `he-B` ↝ `b`, `he-K` ↝ `ιy.[king(y) ∧ R(b)(y)]`. In both items
 *him* is Boromir, and they differ in the value of *he*.

@@ -1,7 +1,7 @@
 {
   "compose": 1,
   "id": "ch10-plural",
-  "title": "9.3 Plurals & the Star Operator",
+  "title": "Plurals & the Star Operator (§9.3)",
   "domain": {
     "multiLetterNames": true,
     "constants": {
@@ -453,8 +453,8 @@
     },
     {
       "id": "g3",
-      "title": "D. The plural morpheme -s (Exercise 8)",
-      "instructions": "Derive \"singers\" compositionally. The plural morpheme -s ⇝ λP.∗P (entry 30) takes a singular noun and returns its algebraic closure. Build the noun by composing [.N singer ] with [.Pl -s ] by Function Application. For coordinated proper names use andE (λyλz.z⊕y) to form the sum, and treat \"are\" and \"is\" as the identity function λP.P. These reproduce the book's (31) and (32b).",
+      "title": "D. The plural morpheme -s (Exercise 9)",
+      "instructions": "Derive \"singers\" compositionally. The plural morpheme -s ⇝ λP.∗P (31) takes a singular noun and returns its algebraic closure. Build the noun by composing [.N singer ] with [.Pl -s ] by Function Application. For coordinated proper names use andE (λyλz.z⊕y) to form the sum, and treat \"are\" and \"is\" as the identity function λP.P. These reproduce the book's (32) and (33b).",
       "items": [
         {
           "id": "g3p0",
@@ -466,7 +466,7 @@
         },
         {
           "id": "g3p1",
-          "sentence": "Frodo and Sam are singers. (32b)",
+          "sentence": "Frodo and Sam are singers. (33b)",
           "tree": "[.S [.DP [.DP Frodo ] [.Coord' [.Coord andE ] [.DP Sam ] ] ] [.VP [.V are ] [.NP [.N singer ] [.Pl -s ] ] ] ]",
           "targets": [
             "∗singer(f⊕s)"
@@ -474,7 +474,7 @@
         },
         {
           "id": "g3p2",
-          "sentence": "Some singers met. (31b)",
+          "sentence": "Some singers met. (32b)",
           "tree": "[.S [.DP [.D some ] [.NP [.N singer ] [.Pl -s ] ] ] [.VP meet ] ]",
           "targets": [
             "∃x[∗singer(x) ∧ meet(x)]"
@@ -482,7 +482,7 @@
         },
         {
           "id": "g3p3",
-          "sentence": "Frodo, Sam and Pippin met. (31a)",
+          "sentence": "Frodo, Sam and Pippin met. (32a)",
           "tree": "[.S [.DP [.DP Frodo ] [.Coord' [.Coord andE ] [.DP [.DP Sam ] [.Coord' [.Coord andE ] [.DP Pippin ] ] ] ] ] [.VP meet ] ]",
           "targets": [
             "meet(f⊕(s⊕pi))"
@@ -492,8 +492,8 @@
     },
     {
       "id": "g4",
-      "title": "E. theSUM: the sum analysis of plural the (Exercise 10)",
-      "instructions": "Before the supremum analysis the book tries plural \"the\" as the generalised sum: theSUM ⇝ λP.⊕P (entry 33), where ⊕P is the sum of all the P's, type e. For \"the singers\" this gives the maximal singer-sum. In the second item, two ⇝ λx.card(x)=2 combines with singers by Predicate Modification, and theSUM then sums every two-singer plurality, so \"theSUM two singers\" denotes the sum of all singers. The book replaces theSUM with theSUPR on this ground.",
+      "title": "E. theSUM: the sum analysis of plural the (Exercise 11)",
+      "instructions": "Before the supremum analysis the book tries plural \"the\" as the generalised sum: theSUM ⇝ λP.⊕P (38), where ⊕P is the sum of all the P's, type e. For \"the singers\" this gives the maximal singer-sum. In the second item, two ⇝ λx.card(x)=2 combines with singers by Predicate Modification, and theSUM then sums every two-singer plurality, so \"theSUM two singers\" denotes the sum of all singers. The book replaces theSUM with theSUPR on this ground.",
       "items": [
         {
           "id": "g4p0",
@@ -515,8 +515,8 @@
     },
     {
       "id": "g5",
-      "title": "F. The silent determiner ∅D (Exercise 9)",
-      "instructions": "Bare plurals like \"Two singers met\" have no overt determiner and combine with the VP like a quantifier. The book posits a silent determiner with existential-quantifier semantics: ∅D ⇝ λPλP'.∃x[P(x) ∧ P'(x)] (Exercise 9). Include the ∅D node explicitly in the tree. \"Two singers\" is formed by Predicate Modification, and ∅D then binds it existentially.",
+      "title": "F. The silent determiner ∅D (Exercise 10)",
+      "instructions": "Bare plurals like \"Two singers met\" have no overt determiner and combine with the VP like a quantifier. The book posits a silent determiner with existential-quantifier semantics: ∅D ⇝ λPλP'.∃x[P(x) ∧ P'(x)] (37). Include the ∅D node explicitly in the tree. \"Two singers\" is formed by Predicate Modification, and ∅D then binds it existentially.",
       "items": [
         {
           "id": "g5p0",

@@ -1,7 +1,7 @@
 {
   "compose": 1,
   "id": "ch6-quant",
-  "title": "Quantifiers (§6.4)",
+  "title": "Quantifiers (§6.6)",
   "domain": {
     "multiLetterNames": true,
     "constants": {
@@ -313,24 +313,33 @@
           "sentence": "Everything is beautiful.",
           "tree": "[.S [.DP everything ] [.VP [.V is ] [.AP beautiful ] ] ]",
           "reading": {
-            "section": "6.4"
-          }
+            "section": "6.6.1"
+          },
+          "targets": [
+            "∀x[beautiful(x)]"
+          ]
         },
         {
           "id": "g0p1",
           "sentence": "Nothing loves Sauron.",
           "tree": "[.S [.DP nothing ] [.VP [.V loves ] [.DP Sauron ] ] ]",
           "reading": {
-            "section": "6.4"
-          }
+            "section": "6.6.1"
+          },
+          "targets": [
+            "¬∃x[love(x,n)]"
+          ]
         },
         {
           "id": "g0p2",
           "sentence": "Something is not beautiful.",
           "tree": "[.S [.DP something ] [.VP [.Neg not ] [.VP [.V is ] [.AP beautiful ] ] ] ]",
           "reading": {
-            "section": "6.4"
-          }
+            "section": "6.6.1"
+          },
+          "targets": [
+            "∃x[¬beautiful(x)]"
+          ]
         }
       ]
     },
@@ -344,24 +353,33 @@
           "sentence": "Every hobbit drinks.",
           "tree": "[.S [.DP [.D every ] [.NP hobbit ] ] [.VP drinks ] ]",
           "reading": {
-            "section": "6.4.2"
-          }
+            "section": "6.6.2"
+          },
+          "targets": [
+            "∀x[hobbit(x) → drink(x)]"
+          ]
         },
         {
           "id": "g1p1",
           "sentence": "No elf fears Sauron.",
           "tree": "[.S [.DP [.D no ] [.NP elf ] ] [.VP [.V fears ] [.DP Sauron ] ] ]",
           "reading": {
-            "section": "6.4.2"
-          }
+            "section": "6.6.2"
+          },
+          "targets": [
+            "¬∃x[elf(x) ∧ fear(x,n)]"
+          ]
         },
         {
           "id": "g1p2",
           "sentence": "Some elf doesn't drink.",
           "tree": "[.S [.DP [.D some ] [.NP elf ] ] [.VP [.Neg doesnt ] [.VP drinks ] ] ]",
           "reading": {
-            "section": "6.4.2"
-          }
+            "section": "6.6.2"
+          },
+          "targets": [
+            "∃x[elf(x) ∧ ¬drink(x)]"
+          ]
         }
       ]
     },
@@ -375,24 +393,33 @@
           "sentence": "Every dwarf trusts Aragorn.",
           "tree": "[.S [.DP [.D every ] [.NP dwarf ] ] [.VP [.V trusts ] [.DP Aragorn ] ] ]",
           "reading": {
-            "section": "6.4.2"
-          }
+            "section": "6.6.2"
+          },
+          "targets": [
+            "∀x[dwarf(x) → trust(x,a)]"
+          ]
         },
         {
           "id": "g2p1",
           "sentence": "Some elf doesn't fear Sauron.",
           "tree": "[.S [.DP [.D some ] [.NP elf ] ] [.VP [.Neg doesnt ] [.VP [.V fears ] [.DP Sauron ] ] ] ]",
           "reading": {
-            "section": "6.4.2"
-          }
+            "section": "6.6.2"
+          },
+          "targets": [
+            "∃x[elf(x) ∧ ¬fear(x,n)]"
+          ]
         },
         {
           "id": "g2p2",
           "sentence": "No orc is a ranger.",
           "tree": "[.S [.DP [.D no ] [.NP orc ] ] [.VP [.V is ] [.NP [.D a ] [.NP ranger ] ] ] ]",
           "reading": {
-            "section": "6.4.2"
-          }
+            "section": "6.6.2"
+          },
+          "targets": [
+            "¬∃x[orc(x) ∧ ranger(x)]"
+          ]
         }
       ]
     },
@@ -410,7 +437,7 @@
             "wide scope: ¬∀x[hobbit(x) → love(x, g)]"
           ],
           "reading": {
-            "section": "6.6"
+            "section": "6.6.3"
           }
         },
         {
@@ -422,7 +449,7 @@
             "surface scope (∀ > ¬): ∀x[hobbit(x) → ¬love(x, g)]"
           ],
           "reading": {
-            "section": "6.6"
+            "section": "6.6.3"
           }
         },
         {
@@ -434,7 +461,7 @@
             "surface scope (∃ > ¬): ∃x[elf(x) ∧ ¬trust(x, n)]"
           ],
           "reading": {
-            "section": "6.6"
+            "section": "6.6.3"
           }
         },
         {
@@ -446,7 +473,7 @@
             "inverse scope (¬ > ∀): ¬∀x[hobbit(x) → love(x, g)]"
           ],
           "reading": {
-            "section": "6.6"
+            "section": "6.6.3"
           }
         },
         {
@@ -458,7 +485,7 @@
             "inverse scope (¬ > ∃): ¬∃x[elf(x) ∧ trust(x, n)]"
           ],
           "reading": {
-            "section": "6.6"
+            "section": "6.6.3"
           }
         }
       ]
@@ -499,6 +526,6 @@
   ],
   "reading": {
     "format": "latex",
-    "markdown": "# Chapter 6 · Quantifiers\n\nA name denotes an individual, type `e`. No single individual is *everyone*, so\nquantifiers live one type up, as functions over predicates.\n\n## 6.4 Generalised quantifiers\n\nA quantifier is a property of properties, type `⟨⟨e,t⟩,t⟩`: it takes a\nverb-phrase meaning `⟨e,t⟩` and returns a truth value. *everything* ↝\n`λP . ∀x[P(x)]`, *something* ↝ `λP . ∃x[P(x)]`, *nothing* ↝ `λP . ¬∃x[P(x)]`.\n\nGroup A: these are complete quantifiers, so each applies to the predicate\ndirectly by FA.\n\n## 6.4.2 Quantificational determiners\n\nA determiner builds a quantifier out of a noun, type `⟨⟨e,t⟩,⟨⟨e,t⟩,t⟩⟩`,\ntaking the restrictor noun first and the scope predicate second: *every* ↝\n`λX . λY . ∀x[X(x) → Y(x)]`, *some* ↝ `λX . λY . ∃x[X(x) ∧ Y(x)]`, *no* ↝\n`λX . λY . ¬∃x[X(x) ∧ Y(x)]`. *every* joins restrictor to scope with →, *some*\nand *no* with ∧. The restrictor-scope split is the core of generalised\nquantifier theory: a determiner relates two sets.\n\nGroup B: the determiner combines with the noun to give a `⟨⟨e,t⟩,t⟩`\nquantifier, which then takes the VP.\n\nGroup C: the same recipe with a transitive verb and with a predicate nominal.\nOnly the consumed VP changes.\n\n## 6.6 Negation and scope ambiguity\n\nA quantifier and negation can stand in either scope relation. Sentential\nnegation sits above the clause and gives `¬∀`; VP negation sits inside it and\ngives `∀¬`. A scope ambiguity is one string with two logical forms.\n\nGroup D: COMPOSE supplies a separate tree per reading, so derive the one the\nitem names.\n\n## Type mismatches\n\nA type mismatch is a node whose daughters are \"not of the right types for any\ncomposition rule to combine them\" (§7.2). Section numbers in this section follow\nthe draft of 2 September 2026. The predicative *a* leaves a subject of type\n`⟨e,t⟩` beside a VP of type `⟨e,t⟩` (§6.6.2), and a quantifier in object\nposition meets a transitive verb that expects an individual, the Problem of\nQuantifiers in Object Position (§6.6.4).\n\nGroup E: compose bottom-up. The red X marks the node where composition stops and\ncompletes the derivation.\n"
+    "markdown": "# Chapter 6 · Quantifiers\n\nA name denotes an individual, type `e`. No single individual is *everyone*, so\nquantifiers live one type up, as functions over predicates.\n\n## 6.6.1 Quantifiers\n\nA quantifier is a property of properties, type `⟨⟨e,t⟩,t⟩`: it takes a\nverb-phrase meaning `⟨e,t⟩` and returns a truth value. *everything* ↝\n`λP . ∀x[P(x)]`, *something* ↝ `λP . ∃x[P(x)]`, *nothing* ↝ `λP . ¬∃x[P(x)]`.\n\nGroup A: these are complete quantifiers, so each applies to the predicate\ndirectly by FA.\n\n## 6.6.2 Quantificational determiners\n\nA determiner builds a quantifier out of a noun, type `⟨⟨e,t⟩,⟨⟨e,t⟩,t⟩⟩`,\ntaking the restrictor noun first and the scope predicate second: *every* ↝\n`λX . λY . ∀x[X(x) → Y(x)]`, *some* ↝ `λX . λY . ∃x[X(x) ∧ Y(x)]`, *no* ↝\n`λX . λY . ¬∃x[X(x) ∧ Y(x)]`. *every* joins restrictor to scope with →, *some*\nand *no* with ∧. The restrictor-scope split is the core of generalised\nquantifier theory: a determiner relates two sets.\n\nGroup B: the determiner combines with the noun to give a `⟨⟨e,t⟩,t⟩`\nquantifier, which then takes the VP.\n\nGroup C: the same recipe with a transitive verb and with a predicate nominal.\nOnly the consumed VP changes.\n\n## 6.6.3 Negation and quantifiers\n\nA quantifier and negation can stand in either scope relation. Sentential\nnegation sits above the clause and gives `¬∀`; VP negation sits inside it and\ngives `∀¬`. A scope ambiguity is one string with two logical forms.\n\nGroup D: COMPOSE supplies a separate tree per reading, so derive the one the\nitem names.\n\n## Type mismatches\n\nA type mismatch is a node whose daughters are \"not of the right types for any\ncomposition rule to combine them\" (§7.2). Section numbers in these notes follow\nthe draft of 2 September 2026. The predicative *a* leaves a subject of type\n`⟨e,t⟩` beside a VP of type `⟨e,t⟩` (§6.6.2), and a quantifier in object\nposition meets a transitive verb that expects an individual, the Problem of\nQuantifiers in Object Position (§6.6.4).\n\nGroup E: compose bottom-up. The red X marks the node where composition stops and\ncompletes the derivation.\n"
   }
 }

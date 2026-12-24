@@ -1,19 +1,20 @@
 {
   "compose": 1,
   "id": "ch11-cont",
-  "title": "Event Quantifiers: the Continuation Approach (§10.3–10.5)",
-  "subtitle": "Champollion's verbs-as-event-quantifiers fragment: Quantifier Closure, in-situ quantifiers, conjunction and negation",
+  "title": "Event Quantifiers (§10.3–10.5)",
+  "subtitle": "Verbs as quantifiers over events (Champollion): Quantifier Closure, quantifiers in place, conjunction and negation",
   "domain": {
     "multiLetterNames": true,
     "constants": {
-      "e": "f s g n a b l m o w bi st pi tm el sr mr"
+      "e": "f s g n a b l m o w bi st pi tm el sr mr",
+      "<v,e>": "agent theme"
     },
     "variables": {
       "e": "x y z",
       "v": "e",
-      "<v,t>": "k r",
-      "<<v,t>,t>": "V W",
-      "t": "p q"
+      "t": "p q",
+      "<v,t>": "V",
+      "<<v,t>,t>": "Q Q'"
     }
   },
   "lexicon": [
@@ -106,21 +107,21 @@
         "runs",
         "run"
       ],
-      "denotation": "Lk.Ee[run(e) & k(e)]"
+      "denotation": "λV.Ee[run(e) & V(e)]"
     },
     {
       "words": [
         "sings",
         "sing"
       ],
-      "denotation": "Lk.Ee[sing(e) & k(e)]"
+      "denotation": "λV.Ee[sing(e) & V(e)]"
     },
     {
       "words": [
         "sleeps",
         "sleep"
       ],
-      "denotation": "Lk.Ee[sleep(e) & k(e)]"
+      "denotation": "λV.Ee[sleep(e) & V(e)]"
     },
     {
       "words": [
@@ -128,7 +129,7 @@
         "smoked",
         "smoke"
       ],
-      "denotation": "Lk.Ee[smoke(e) & k(e)]"
+      "denotation": "λV.Ee[smoke(e) & V(e)]"
     },
     {
       "words": [
@@ -136,161 +137,161 @@
         "drank",
         "drink"
       ],
-      "denotation": "Lk.Ee[drink(e) & k(e)]"
+      "denotation": "λV.Ee[drink(e) & V(e)]"
     },
     {
       "words": [
         "barks",
         "bark"
       ],
-      "denotation": "Lk.Ee[bark(e) & k(e)]"
+      "denotation": "λV.Ee[bark(e) & V(e)]"
     },
     {
       "words": [
         "loves",
         "love"
       ],
-      "denotation": "Lk.Ee[love(e) & k(e)]"
+      "denotation": "λV.Ee[love(e) & V(e)]"
     },
     {
       "words": [
         "helps",
         "help"
       ],
-      "denotation": "Lk.Ee[help(e) & k(e)]"
+      "denotation": "λV.Ee[help(e) & V(e)]"
     },
     {
       "words": [
         "fears",
         "fear"
       ],
-      "denotation": "Lk.Ee[fear(e) & k(e)]"
+      "denotation": "λV.Ee[fear(e) & V(e)]"
     },
     {
       "words": [
         "praises",
         "praise"
       ],
-      "denotation": "Lk.Ee[praise(e) & k(e)]"
-    },
-    {
-      "words": [
-        "Agent"
-      ],
-      "denotation": "Lx.LV.Lk.V(Le[agent(e,x) & k(e)])"
-    },
-    {
-      "words": [
-        "Theme"
-      ],
-      "denotation": "Lx.LV.Lk.V(Le[theme(e,x) & k(e)])"
+      "denotation": "λV.Ee[praise(e) & V(e)]"
     },
     {
       "words": [
         "slowly"
       ],
-      "denotation": "LV.Lk.V(Le[slow(e) & k(e)])"
+      "denotation": "λQ.λV.Q(λe[slow(e) & V(e)])"
     },
     {
       "words": [
         "quickly"
       ],
-      "denotation": "LV.Lk.V(Le[quick(e) & k(e)])"
+      "denotation": "λQ.λV.Q(λe[quick(e) & V(e)])"
     },
     {
       "words": [
         "loudly"
       ],
-      "denotation": "LV.Lk.V(Le[loud(e) & k(e)])"
+      "denotation": "λQ.λV.Q(λe[loud(e) & V(e)])"
     },
     {
       "words": [
         "in"
       ],
-      "denotation": "Ly.LV.Lk.V(Le[in(e,y) & k(e)])"
+      "denotation": "λy.λQ.λV.Q(λe[in(e,y) & V(e)])"
     },
     {
       "words": [
         "did"
       ],
-      "denotation": "LV.Lk.V(k)"
+      "denotation": "λQ.λV.Q(V)"
     },
     {
       "words": [
         "not"
       ],
-      "denotation": "LV.Lk.~V(k)"
+      "denotation": "λQ.λV.~Q(V)"
     },
     {
       "words": [
         "andVP",
         "and"
       ],
-      "denotation": "LW.LV.Lk.(V(k) & W(k))"
+      "denotation": "λQ'.λQ.λV.(Q(V) & Q'(V))"
     },
     {
       "words": [
         "orVP",
         "or"
       ],
-      "denotation": "LW.LV.Lk.(V(k) ∨ W(k))"
+      "denotation": "λQ'.λQ.λV.(Q(V) ∨ Q'(V))"
     },
     {
       "words": [
         "every",
         "Every"
       ],
-      "denotation": "LX.LY.Ax[X(x) -> Y(x)]"
+      "denotation": "λX.λY.Ax[X(x) -> Y(x)]"
     },
     {
       "words": [
         "some",
         "Some"
       ],
-      "denotation": "LX.LY.Ex[X(x) & Y(x)]"
+      "denotation": "λX.λY.Ex[X(x) & Y(x)]"
     },
     {
       "words": [
         "no",
         "No"
       ],
-      "denotation": "LX.LY.~Ex[X(x) & Y(x)]"
+      "denotation": "λX.λY.~Ex[X(x) & Y(x)]"
     },
     {
       "words": [
         "dog"
       ],
-      "denotation": "Lx.dog(x)"
+      "denotation": "λx.dog(x)"
     },
     {
       "words": [
         "hobbit"
       ],
-      "denotation": "Lx.hobbit(x)"
+      "denotation": "λx.hobbit(x)"
     },
     {
       "words": [
         "elf"
       ],
-      "denotation": "Lx.elf(x)"
+      "denotation": "λx.elf(x)"
     },
     {
       "words": [
         "dwarf"
       ],
-      "denotation": "Lx.dwarf(x)"
+      "denotation": "λx.dwarf(x)"
     },
     {
       "words": [
         "orc"
       ],
-      "denotation": "Lx.orc(x)"
+      "denotation": "λx.orc(x)"
     },
     {
       "words": [
         "brave"
       ],
-      "denotation": "Lx.brave(x)"
+      "denotation": "λx.brave(x)"
+    },
+    {
+      "words": [
+        "AGENT"
+      ],
+      "denotation": "agent"
+    },
+    {
+      "words": [
+        "THEME"
+      ],
+      "denotation": "theme"
     }
   ],
   "rules": {
@@ -302,6 +303,7 @@
     },
     "typeShifts": [
       "qc",
+      "indPlus",
       "raiseTheta"
     ],
     "quantifierRaising": false
@@ -310,30 +312,30 @@
     {
       "id": "g0",
       "title": "A. Intransitives and Quantifier Closure",
-      "instructions": "On Champollion's approach a verb is a generalised quantifier over events: barks ↝ λk.∃e[bark(e) ∧ k(e)], type ⟨⟨v,t⟩,t⟩. The variable k is a continuation, standing for the rest of the derivation. The Agent head threads its participant into k by Function Application, with no Predicate Modification. The root comes out at type ⟨⟨v,t⟩,t⟩; close it with the Quantifier Closure type-shift, which feeds it the trivial continuation λe.⊤, the set of all events, and returns a truth value.",
+      "instructions": "On the event-quantifier approach a verb is a generalised quantifier over events: bark ↝ λV.∃e[bark(e) ∧ V(e)], type ⟨⟨v,t⟩,t⟩ (50). The variable V stands for the arguments and adjuncts still to come. AGENT, type ⟨v,e⟩, takes the subject after the IND⁺ shift, λx.λQ.λV.Q(λe[agent(e) = x ∧ V(e)]) (51), and the subject takes the verb phrase by Function Application. The root comes out at type ⟨⟨v,t⟩,t⟩. Close it with Quantifier Closure, which applies it to the set of all events.",
       "items": [
         {
           "id": "g0p0",
           "sentence": "Frodo runs.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP runs ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP runs ] ]",
           "targets": [
-            "∃e[run(e) ∧ agent(e,f)]"
+            "∃e[run(e) ∧ agent(e)=f]"
           ]
         },
         {
           "id": "g0p1",
           "sentence": "Gandalf sings.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP Gandalf ] ] [.VP sings ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP sings ] ]",
           "targets": [
-            "∃e[sing(e) ∧ agent(e,g)]"
+            "∃e[sing(e) ∧ agent(e)=g]"
           ]
         },
         {
           "id": "g0p2",
           "sentence": "Sam sleeps.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP Sam ] ] [.VP sleeps ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Sam ] ] [.VP sleeps ] ]",
           "targets": [
-            "∃e[sleep(e) ∧ agent(e,s)]"
+            "∃e[sleep(e) ∧ agent(e)=s]"
           ]
         }
       ]
@@ -341,92 +343,92 @@
     {
       "id": "g1",
       "title": "B. Transitive verbs",
-      "instructions": "The object enters through the Theme head, which threads it into the same continuation k by Function Application. Verb, ThemeP and AgentP are all combined by FA, and none of them changes the ⟨⟨v,t⟩,t⟩ type of the verbal projection. Quantifier Closure at the root binds the event.",
+      "instructions": "The object enters through THEME, which takes it after the IND⁺ shift. Verb, object and subject combine by Function Application, and the verbal projection keeps the type ⟨⟨v,t⟩,t⟩ throughout. Quantifier Closure at the root binds the event.",
       "items": [
         {
           "id": "g1p0",
           "sentence": "Frodo loves Sam.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP loves ] [.ThemeP [.Theme Theme ] [.DP Sam ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP loves ] [.DP [.θ THEME ] [.DP Sam ] ] ] ]",
           "targets": [
-            "∃e[love(e) ∧ theme(e,s) ∧ agent(e,f)]"
+            "∃e[love(e) ∧ theme(e)=s ∧ agent(e)=f]"
           ]
         },
         {
           "id": "g1p1",
           "sentence": "Aragorn helps Boromir.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP Aragorn ] ] [.VP [.VP helps ] [.ThemeP [.Theme Theme ] [.DP Boromir ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Aragorn ] ] [.VP [.VP helps ] [.DP [.θ THEME ] [.DP Boromir ] ] ] ]",
           "targets": [
-            "∃e[help(e) ∧ theme(e,b) ∧ agent(e,a)]"
+            "∃e[help(e) ∧ theme(e)=b ∧ agent(e)=a]"
           ]
         },
         {
           "id": "g1p2",
           "sentence": "Gimli fears Sauron.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP Gimli ] ] [.VP [.VP fears ] [.ThemeP [.Theme Theme ] [.DP Sauron ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Gimli ] ] [.VP [.VP fears ] [.DP [.θ THEME ] [.DP Sauron ] ] ] ]",
           "targets": [
-            "∃e[fear(e) ∧ theme(e,n) ∧ agent(e,m)]"
+            "∃e[fear(e) ∧ theme(e)=n ∧ agent(e)=m]"
           ]
         }
       ]
     },
     {
       "id": "g2",
-      "title": "C. Adverbs and locatives as continuised modifiers",
-      "instructions": "An adjunct has the same type as the Agent and Theme heads: slowly ↝ λVλk.V(λe[slow(e) ∧ k(e)]), type ⟨⟨⟨v,t⟩,t⟩,⟨⟨v,t⟩,t⟩⟩. It combines with the VP by Function Application and adds one more conjunct under the event quantifier. A locative PP works the same way: in Mordor ↝ λVλk.V(λe[in(e,o) ∧ k(e)]).",
+      "title": "C. Adverbs and locatives",
+      "instructions": "An adjunct has the type of a subject or an object: slowly ↝ λQ.λV.Q(λe[slow(e) ∧ V(e)]), type ⟨⟨⟨v,t⟩,t⟩,⟨⟨v,t⟩,t⟩⟩. It takes the VP by Function Application and adds one more conjunct under the event quantifier. A locative PP works the same way: in Mordor ↝ λQ.λV.Q(λe[in(e,o) ∧ V(e)]).",
       "items": [
         {
           "id": "g2p0",
           "sentence": "Frodo runs slowly.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.AdvP slowly ] [.VP runs ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.AdvP slowly ] [.VP runs ] ] ]",
           "targets": [
-            "∃e[run(e) ∧ slow(e) ∧ agent(e,f)]"
+            "∃e[run(e) ∧ slow(e) ∧ agent(e)=f]"
           ]
         },
         {
           "id": "g2p1",
           "sentence": "Gandalf sings loudly.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP Gandalf ] ] [.VP [.AdvP loudly ] [.VP sings ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.AdvP loudly ] [.VP sings ] ] ]",
           "targets": [
-            "∃e[sing(e) ∧ loud(e) ∧ agent(e,g)]"
+            "∃e[sing(e) ∧ loud(e) ∧ agent(e)=g]"
           ]
         },
         {
           "id": "g2p2",
           "sentence": "Frodo runs in Mordor.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP runs ] [.PP [.P in ] [.DP Mordor ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP runs ] [.PP [.P in ] [.DP Mordor ] ] ] ]",
           "targets": [
-            "∃e[run(e) ∧ in(e,o) ∧ agent(e,f)]"
+            "∃e[run(e) ∧ in(e,o) ∧ agent(e)=f]"
           ]
         }
       ]
     },
     {
       "id": "g3",
-      "title": "D. Quantifiers in situ via RaiseO on the θ-head",
-      "instructions": "The event quantifier sits inside the verb, so a quantificational DP already takes syntactic scope over it and Quantifier Raising is unnecessary. Raise the θ-head instead: the RaiseO (θ-head) type-shift turns Agent or Theme from ⟨e,…⟩ into ⟨⟨⟨e,t⟩,t⟩,…⟩, so a generalised quantifier fills the participant slot directly. Apply the shift to the θ-head, combine with the quantifier DP by FA, finish the clause, then close with Quantifier Closure. The event quantifier stays trapped below the DP quantifier, which is the only available reading.",
+      "title": "D. Quantifiers in place (§10.5.2)",
+      "instructions": "The event quantifier is inside the verb, so a quantificational DP already has scope over it and Quantifier Raising is unnecessary. Apply IND⁺ to AGENT or THEME, then RaiseO (θ-head), a shift in the spirit of RAISE-O that lets the head take a generalised quantifier. Combine with the quantifier DP by FA, finish the clause, then close with Quantifier Closure. The event quantifier stays below the DP quantifier, which is the only available reading.",
       "items": [
         {
           "id": "g3p0",
           "sentence": "No dog barks.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP [.D no ] [.NP dog ] ] ] [.VP barks ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP [.D no ] [.NP dog ] ] ] [.VP barks ] ]",
           "targets": [
-            "¬∃x[dog(x) ∧ ∃e[bark(e) ∧ agent(e,x)]]"
+            "¬∃x[dog(x) ∧ ∃e[bark(e) ∧ agent(e)=x]]"
           ]
         },
         {
           "id": "g3p1",
           "sentence": "Every hobbit sings.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP [.D every ] [.NP hobbit ] ] ] [.VP sings ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP [.D every ] [.NP hobbit ] ] ] [.VP sings ] ]",
           "targets": [
-            "∀x[hobbit(x) → ∃e[sing(e) ∧ agent(e,x)]]"
+            "∀x[hobbit(x) → ∃e[sing(e) ∧ agent(e)=x]]"
           ]
         },
         {
           "id": "g3p2",
           "sentence": "Frodo loves every elf.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP loves ] [.ThemeP [.Theme Theme ] [.DP [.D every ] [.NP elf ] ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP loves ] [.DP [.θ THEME ] [.DP [.D every ] [.NP elf ] ] ] ] ]",
           "targets": [
-            "∀x[elf(x) → ∃e[love(e) ∧ theme(e,x) ∧ agent(e,f)]]"
+            "∀x[elf(x) → ∃e[love(e) ∧ theme(e)=x ∧ agent(e)=f]]"
           ]
         }
       ]
@@ -434,22 +436,22 @@
     {
       "id": "g4",
       "title": "E. Conjunction (§10.4)",
-      "instructions": "VP-and on the continuation approach is andVP ↝ λW.λV.λk.[V(k) ∧ W(k)]: each conjunct is handed its own copy of the continuation, so each gets its own event quantifier. \"Frodo smoked and drank\" then describes two events, so the contradictory modifiers in the second item attach to different events and no contradiction arises (textbook Exercise 3).",
+      "instructions": "VP \"and\" at this type is andVP ↝ λQ′.λQ.λV.[Q(V) ∧ Q′(V)] (60): each conjunct keeps its own event quantifier. \"Frodo smoked and drank\" then describes two events, so the contradictory modifiers in the second item attach to different events and no contradiction arises (Exercise 3).",
       "items": [
         {
           "id": "g4p0",
           "sentence": "Frodo smoked and drank.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP smoked ] [.CoordP [.Coord andVP ] [.VP drank ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP smoked ] [.CoordP [.Coord andVP ] [.VP drank ] ] ] ]",
           "targets": [
-            "∃e[smoke(e) ∧ agent(e,f)] ∧ ∃e[drink(e) ∧ agent(e,f)]"
+            "∃e[smoke(e) ∧ agent(e)=f] ∧ ∃e[drink(e) ∧ agent(e)=f]"
           ]
         },
         {
           "id": "g4p1",
           "sentence": "Frodo smoked slowly and drank quickly.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.VP [.AdvP slowly ] [.VP smoked ] ] [.CoordP [.Coord andVP ] [.VP [.AdvP quickly ] [.VP drank ] ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP [.AdvP slowly ] [.VP smoked ] ] [.CoordP [.Coord andVP ] [.VP [.AdvP quickly ] [.VP drank ] ] ] ] ]",
           "targets": [
-            "∃e[smoke(e) ∧ slow(e) ∧ agent(e,f)] ∧ ∃e[drink(e) ∧ quick(e) ∧ agent(e,f)]"
+            "∃e[smoke(e) ∧ slow(e) ∧ agent(e)=f] ∧ ∃e[drink(e) ∧ quick(e) ∧ agent(e)=f]"
           ]
         }
       ]
@@ -457,30 +459,30 @@
     {
       "id": "g5",
       "title": "F. Negation (§10.3)",
-      "instructions": "Sentential negation is not ↝ λV.λk.¬V(k): it negates the whole event quantifier, so the existential stays trapped inside the negation and the result says there is no such event, the only attested reading. Aux did ↝ λV.λk.V(k) is the identity. The event-predicate approach of §10.5.1 yields only the much weaker \"there is an event that isn't a barking\".",
+      "instructions": "Negation is not ↝ λQ.λV.¬Q(V) (54): it negates the whole event quantifier, so the result says there is no such event, the only attested reading. The auxiliary did is the identity. On the event-predicate approach, negation inside the VP (Hypothesis 2, (47)) gives only the much weaker \"there is an event that isn't a barking\".",
       "items": [
         {
           "id": "g5p0",
           "sentence": "Sam didn't sleep.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP Sam ] ] [.VP [.Aux did ] [.VP [.Neg not ] [.VP sleeps ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Sam ] ] [.VP [.Aux did ] [.VP [.Neg not ] [.VP sleeps ] ] ] ]",
           "targets": [
-            "¬∃e[sleep(e) ∧ agent(e,s)]"
+            "¬∃e[sleep(e) ∧ agent(e)=s]"
           ]
         },
         {
           "id": "g5p1",
           "sentence": "Frodo didn't love Sam.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP Frodo ] ] [.VP [.Aux did ] [.VP [.Neg not ] [.VP [.VP loves ] [.ThemeP [.Theme Theme ] [.DP Sam ] ] ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.Aux did ] [.VP [.Neg not ] [.VP [.VP loves ] [.DP [.θ THEME ] [.DP Sam ] ] ] ] ] ]",
           "targets": [
-            "¬∃e[love(e) ∧ theme(e,s) ∧ agent(e,f)]"
+            "¬∃e[love(e) ∧ theme(e)=s ∧ agent(e)=f]"
           ]
         },
         {
           "id": "g5p2",
           "sentence": "Gandalf didn't sing loudly.",
-          "tree": "[.S [.AgentP [.Agent Agent ] [.DP Gandalf ] ] [.VP [.Aux did ] [.VP [.Neg not ] [.VP [.AdvP loudly ] [.VP sings ] ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.Aux did ] [.VP [.Neg not ] [.VP [.AdvP loudly ] [.VP sings ] ] ] ] ]",
           "targets": [
-            "¬∃e[sing(e) ∧ loud(e) ∧ agent(e,g)]"
+            "¬∃e[sing(e) ∧ loud(e) ∧ agent(e)=g]"
           ]
         }
       ]

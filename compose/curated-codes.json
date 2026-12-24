@@ -40,14 +40,14 @@
       "code": "ZTVEGQ",
       "kind": "worksheet",
       "key": "ch6.1-fa",
-      "title": "Function Application (§6.1–6.3)",
+      "title": "Function Application (§6.3–6.5)",
       "url": "/?code=ZTVEGQ"
     },
     {
       "code": "6U82QI",
       "kind": "worksheet",
       "key": "ch6.2-quant",
-      "title": "Quantifiers (§6.4)",
+      "title": "Quantifiers (§6.6)",
       "url": "/?code=6U82QI"
     },
     {
@@ -110,42 +110,42 @@
       "code": "YJB8SZ",
       "kind": "worksheet",
       "key": "ch10-coord",
-      "title": "9.1 Coordination",
+      "title": "Coordination (§9.1)",
       "url": "/?code=YJB8SZ"
     },
     {
       "code": "FHM2JD",
       "kind": "worksheet",
       "key": "ch10-cumulative",
-      "title": "9.4 Cumulative Readings",
+      "title": "Cumulative Readings (§9.4)",
       "url": "/?code=FHM2JD"
     },
     {
       "code": "M7G23G",
       "kind": "worksheet",
       "key": "ch10-lift",
-      "title": "9.1 DP Coordination & Montague Lift",
+      "title": "DP Coordination & Montague Lift (§9.1)",
       "url": "/?code=M7G23G"
     },
     {
       "code": "JYHINY",
       "kind": "worksheet",
       "key": "ch10-mereology",
-      "title": "9.2 Mereology: Sums and Parthood",
+      "title": "Mereology: Sums and Parthood (§9.2)",
       "url": "/?code=JYHINY"
     },
     {
       "code": "4YPCFY",
       "kind": "worksheet",
       "key": "ch10-plural",
-      "title": "9.3 Plurals & the Star Operator",
+      "title": "Plurals & the Star Operator (§9.3)",
       "url": "/?code=4YPCFY"
     },
     {
       "code": "PH72N8",
       "kind": "worksheet",
       "key": "ch10.5-fragment",
-      "title": "9.5 The Full Fragment (L∗ with starred verbs)",
+      "title": "The Full Fragment (§9.5)",
       "url": "/?code=PH72N8"
     },
     {
@@ -166,7 +166,7 @@
       "code": "M8IYND",
       "kind": "worksheet",
       "key": "ch11.4-continuation",
-      "title": "Event Quantifiers: the Continuation Approach (§10.3–10.5)",
+      "title": "Event Quantifiers (§10.3–10.5)",
       "url": "/?code=M8IYND"
     },
     {

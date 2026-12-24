@@ -348,7 +348,7 @@ function FocusStage({ self, mother, daughters, layout, statusOf, routeIds, onGo,
     }
   }
 
-  const word = (d) => (d.trace ? <><i>t</i><sub>{d.trace}</sub></> : d.index ? d.index : <Notation src={d.label} />);
+  const word = (d) => (d.trace ? <><i>t</i><sub>{d.trace}</sub></> : d.index ? d.index : <Notation {...window.LC.wordSource(d.label)} />);
   const chip = (d) => {
     // S114: the formula with the marks the links read (useLinks in views.jsx)
     const shown = d.linked || { part: undefined, term: d.m && d.m.term };

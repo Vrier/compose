@@ -249,27 +249,33 @@
     },
     {
       "words": [
-        "PAST"
+        "at"
       ],
-      "denotation": "LP.Lt.[t=t1 & ∂(t1<now) & P(t1)]"
+      "denotation": "Lt.t"
+    },
+    {
+      "words": [
+        "T₁"
+      ],
+      "denotation": "t1"
+    },
+    {
+      "words": [
+        "PAST*"
+      ],
+      "denotation": "λt : t < now . λP.λt'.[t' = t ∧ P(t)]"
     },
     {
       "words": [
         "PRES"
       ],
-      "denotation": "LP.Lt.[t=now & P(t)]"
+      "denotation": "λt : t = now . t"
     },
     {
       "words": [
-        "PERFECT"
+        "PERF"
       ],
-      "denotation": "LP.Lt.Et'[t'<t & P(t')]"
-    },
-    {
-      "words": [
-        "at"
-      ],
-      "denotation": "Lt.t"
+      "denotation": "λP.λt.∃t'[t' < t ∧ P(t')]"
     }
   ],
   "rules": {
@@ -278,20 +284,21 @@
       "nonBranchingNodes": true,
       "predicateModification": true,
       "predicateAbstraction": true
-    }
+    },
+    "quantifierRaising": true
   },
   "exercises": [
     {
       "id": "g0",
       "title": "A. Past perfect",
-      "instructions": "Stack Tense > Perfect > Asp > vP. PFV builds the event time, PERFECT shifts it before the reference time t1, and PAST fixes t1 before now. \"At dawn\" anchors t1, so the result is type t with no EC. Read it as: before dawn, the sword-forging was already complete.",
+      "instructions": "PERF ↝ λP.λt.∃t′[t′<t ∧ P(t′)] (43) heads AspOrdP, the place NPERF has in a simple past. PFV puts the event inside t′, PERF puts t′ before the reference time t1, and PAST* presupposes that t1 is before now and lets \"at dawn\" name it (§11.5, Exercise 10; PAST* is the answer given in the Tense worksheet). Before dawn, the sword-forging was already complete.",
       "items": [
         {
           "id": "g0p0",
           "sentence": "At dawn, Frodo had forged the sword.",
-          "tree": "[.TenseP [.TenseP [.Tense PAST ] [.PerfP [.Perf PERFECT ] [.AspP [.Asp PFV ] [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ] [.PP [.P at ] [.DP dawn ] ] ]",
+          "tree": "[.TP [.PP [.P at ] [.DP dawn ] ] [.TP [.T′ PAST* T₁ ] [.AspOrdP PERF [.AspIncP PFV [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ] ]",
           "targets": [
-            "dawn=t1 ∧ ∂(t1<now) ∧ ∃t'[t'<t1 ∧ ∃t''[t''⊆t' ∧ forge(t'',f,ιz[sword(z)])]]"
+            "∂(t1<now) ∧ dawn=t1 ∧ ∃t'[t'<t1 ∧ ∃t''[t''⊆t' ∧ forge(t'',f,ιz[sword(z)])]]"
           ]
         }
       ]
@@ -299,14 +306,14 @@
     {
       "id": "g1",
       "title": "B. Present perfect",
-      "instructions": "Present perfect anchors the reference time to now: the event lies before the moment of speech and is viewed from now. Close the open time with EC.",
+      "instructions": "In the present perfect the reference time is the time of speech: PRES presupposes that t1 is now, and the event lies before it.",
       "items": [
         {
           "id": "g1p0",
           "sentence": "Frodo has forged the sword.",
-          "tree": "[.TenseP [.Tense PRES ] [.PerfP [.Perf PERFECT ] [.AspP [.Asp PFV ] [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ]",
+          "tree": "[.TP [.T′ PRES T₁ ] [.AspOrdP PERF [.AspIncP PFV [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ]",
           "targets": [
-            "∃t[t=now ∧ ∃t'[t'<t ∧ ∃t''[t''⊆t' ∧ forge(t'',f,ιz[sword(z)])]]]"
+            "∂(t1=now) ∧ ∃t'[t'<t1 ∧ ∃t''[t''⊆t' ∧ forge(t'',f,ιz[sword(z)])]]"
           ]
         }
       ]
@@ -314,14 +321,14 @@
     {
       "id": "g2",
       "title": "C. Perfect progressive",
-      "instructions": "The perfect can stack over the progressive, as in \"has been reading\". PROG makes the event time properly include its reference time t′, PERFECT puts t′ before now, and PRES anchors to now. Close with EC.",
+      "instructions": "The perfect can stack over the progressive, as in \"has been reading\". PROG makes the event time include t′, PERF puts t′ before the reference time, and PRES presupposes that the reference time is now.",
       "items": [
         {
           "id": "g2p0",
           "sentence": "Gandalf has been reading the map.",
-          "tree": "[.TenseP [.Tense PRES ] [.PerfP [.Perf PERFECT ] [.AspP [.Asp PROG ] [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] ]",
+          "tree": "[.TP [.T′ PRES T₁ ] [.AspOrdP PERF [.AspIncP PROG [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] ]",
           "targets": [
-            "∃t[t=now ∧ ∃t'[t'<t ∧ ∃t''[t'⊆t'' ∧ read(t'',g,ιz[map(z)])]]]"
+            "∂(t1=now) ∧ ∃t'[t'<t1 ∧ ∃t''[t'⊆t'' ∧ read(t'',g,ιz[map(z)])]]"
           ]
         }
       ]
