@@ -136,10 +136,12 @@ The same body has a Tree switch off the phone, **Mouse wheel zooms the tree**
   the focus view. A move slides the piece in from the side the new node lies
   on (`focusMoveDir`; none under reduced motion) and is announced in a live
   region (`focusLocation`). A ready node in focus is selected for composing by
-  itself, so the dock holds a `FocusPager` (the ready nodes, in reading order;
-  swipe or the arrows) over compact rule buttons, and under the pager the
-  composed node's own actions (`.focus-acts`: Type-shift or Undo shift, Raise,
-  Reset this node). Composing a node moves the focus to its mother if she is
+  itself, so the dock holds compact rule buttons, or a composed node's own
+  actions (`.focus-acts`: Type-shift or Undo shift, Raise, Reset this node), over
+  a `FocusPager` (the ready nodes, in reading order; swipe or the arrows). The
+  pager is at the foot (S153): the rule buttons are what is pressed most, and the
+  edge of the screen is hard to reach and belongs to the phone's own gestures. The
+  dock ends clear of the home bar (`--dock-foot`, `env(safe-area-inset-bottom)`). Composing a node moves the focus to its mother if she is
   ready, else to the next ready node. Keys: N and Shift+N step through the
   ready nodes, U goes to the mother. Every derivation opens in the focus view;
   Whole tree lasts for the derivation in hand. Below 760 px of height

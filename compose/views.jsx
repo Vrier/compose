@@ -2582,15 +2582,6 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           </>
         )}
 
-        {focusMode && !qrPick && !chosen && (() => {
-          const i = readyIds.indexOf(focusNode.id);
-          const title = <><i className="fpg-node">{focusNode.label || '•'}</i> <span className="fpg-span">{spanOf(focusNode, 5)}</span></>;
-          const sub = i > -1 ? 'ready node ' + (i + 1) + ' of ' + readyIds.length
-            : readyIds.length ? readyIds.length + (readyIds.length === 1 ? ' node is' : ' nodes are') + ' ready: use the arrows'
-            : allDone ? 'every node is composed' : '';
-          return <FocusPager title={title} sub={sub} disabled={!readyIds.length || (readyIds.length === 1 && i === 0)}
-            onPrev={() => stepReady(-1)} onNext={() => stepReady(1)} />;
-        })()}
         {stuckNode && !selected && !qrPick && (
           <Feedback kind="bad">This does not compose. No rule, type shift or raising this worksheet allows gives ⟨{stuckName}⟩ a meaning{problem.composes === false ? ', as the worksheet intends' : ''}. Select the node to see why each rule fails.</Feedback>
         )}
@@ -2846,6 +2837,17 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
               <button className="btn-ghost dock-back" onClick={() => { if (selected.pa) { setSelected(null); } setChosen(null); setFb(null); }}>Back</button>
             </div>
           </>);
+        })()}
+
+        {/* S153: at the foot of the dock, so that the rule buttons are off the edge of the screen */}
+        {focusMode && !qrPick && !chosen && (() => {
+          const i = readyIds.indexOf(focusNode.id);
+          const title = <><i className="fpg-node">{focusNode.label || '•'}</i> <span className="fpg-span">{spanOf(focusNode, 5)}</span></>;
+          const sub = i > -1 ? 'ready node ' + (i + 1) + ' of ' + readyIds.length
+            : readyIds.length ? readyIds.length + (readyIds.length === 1 ? ' node is' : ' nodes are') + ' ready: use the arrows'
+            : allDone ? 'every node is composed' : '';
+          return <FocusPager title={title} sub={sub} disabled={!readyIds.length || (readyIds.length === 1 && i === 0)}
+            onPrev={() => stepReady(-1)} onNext={() => stepReady(1)} />;
         })()}
       </div>
     </div>

@@ -2732,7 +2732,6 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
 .ft-tree.ft-compact .ft-focus .node-box .node-label { font-size: 19px; }
 .ft-tree.ft-compact .node-meaning { font-size: 15px; margin-top: 4px; }
 @media (max-height: 760px) {
-  .stage.focus-mode .dock { gap: 8px; padding-top: 10px; padding-bottom: 10px; }
   .stage.focus-mode .fpg-btn { width: 44px; height: 44px; }
   .stage.focus-mode .rule-chooser .rule-card { min-height: 48px; padding: 6px 4px; }
   .stage.focus-mode .rule-chooser .rule-card .rc-name { font-size: 11.5px; }
@@ -2760,7 +2759,7 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
 
 .focus-back { position: absolute; left: 12px; top: 10px; z-index: 5; min-height: 40px; padding: 0 14px; border: var(--bw) solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: var(--shadow-sm); }
 
-/* the dock in the focus view: a pager, then compact rule buttons */
+/* the dock in the focus view: compact rule buttons, then a pager at the foot (S153) */
 .focus-pager { display: flex; align-items: center; gap: 10px; }
 .fpg-btn { flex: none; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in oklab, var(--ink) 7%, var(--panel)); color: var(--ink); cursor: pointer; }
 .fpg-btn svg { stroke-width: 2.4; }
@@ -2770,7 +2769,13 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
 .fpg-node { font-weight: 700; }
 .fpg-span { font-size: 15px; color: var(--ink-soft); }
 .fpg-sub { font-size: 14px; color: var(--accent-ink); }
-.stage.focus-mode .dock { gap: 10px; padding-top: 12px; padding-bottom: 12px; border-radius: 16px 16px 0 0; max-height: 62%; overflow-y: auto; }
+.stage.focus-mode .dock { gap: 10px; padding-top: 14px; --dock-foot: 18px; border-radius: 16px 16px 0 0; max-height: 62%; overflow-y: auto; }
+/* S153: a field brought into view comes with its frame; Firefox stops up to 2px short without this */
+.entry input { scroll-margin-block: 14px; }
+/* S153: the dock is the last thing on the screen since S135, so it keeps clear of the phone's own bar */
+html:not(.kb-up) .stage.phone-stage > .dock { padding-bottom: max(var(--dock-foot, 18px), calc(env(safe-area-inset-bottom, 0px) + 6px)); }
+@media (max-height: 820px) { .stage.focus-mode .dock { padding-top: 12px; --dock-foot: 10px; } }
+html.kb-up .stage.focus-mode > .dock { padding-bottom: 12px; }
 .stage.phone-stage .dock > .dock-label { flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.4; }
 /* over an answer it gives its line to the tree, except on a tall screen */
 @media (max-height: 880px) { .stage.phone-stage .dock > .dock-label:has(+ .compose-line) { position: absolute; width: 1px; height: 1px; clip: rect(0 0 0 0); } }
@@ -3616,7 +3621,7 @@ button.gl:focus-visible, [data-card][role="button"]:focus-visible { outline: 2px
   .app.is-mobile .deriv-bar .btn-ghost { min-height: 46px; gap: 1px; padding-top: 2px; padding-bottom: 3px; }
   .app.is-mobile .deriv-bar .ic-l { width: 17px; height: 17px; }
   .app.is-mobile .ex-line .prob-title { font-size: 21px; }
-  .stage.focus-mode .dock { gap: 7px; padding-top: 8px; padding-bottom: 8px; }
+  .stage.focus-mode .dock { gap: 7px; }
   .stage.phone-stage .dock .entry-row .btn-primary { min-height: 44px; padding: 8px; }
   .stage.phone-stage .dock .pa-answer { min-height: 46px; padding-top: 7px; padding-bottom: 7px; }
 }
@@ -12207,7 +12212,11 @@ function ExpressionInput({ value, onChange, onSubmit, placeholder, status, apiRe
     };
   }, [value, onChange, apiRef]);
   useEffect(() => {
-    if (autoFocus && inputRef.current) inputRef.current.focus();
+    const el = autoFocus && inputRef.current;
+    if (el) {
+      el.focus();
+      el.scrollIntoView({ block: "nearest" });
+    }
   }, [autoFocus]);
   const live = value ? syntax === "lc" ? E.lcToUnicode(value) : E.asciiToUnicode(value) : "";
   const showLive = live && live !== value;
@@ -15848,21 +15857,6 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       )),
       /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", style: { alignSelf: "center" }, onClick: cancelQRPick }, "Cancel")
     ), /* @__PURE__ */ React.createElement("div", { className: "dock-hint", style: { fontSize: 13 } }, "Arrow keys move between sites, Enter raises, Escape cancels. The trace stays where the phrase was.")),
-    focusMode && !qrPick && !chosen && (() => {
-      const i = readyIds.indexOf(focusNode.id);
-      const title = /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("i", { className: "fpg-node" }, focusNode.label || "\u2022"), " ", /* @__PURE__ */ React.createElement("span", { className: "fpg-span" }, spanOf(focusNode, 5)));
-      const sub = i > -1 ? "ready node " + (i + 1) + " of " + readyIds.length : readyIds.length ? readyIds.length + (readyIds.length === 1 ? " node is" : " nodes are") + " ready: use the arrows" : allDone ? "every node is composed" : "";
-      return /* @__PURE__ */ React.createElement(
-        FocusPager,
-        {
-          title,
-          sub,
-          disabled: !readyIds.length || readyIds.length === 1 && i === 0,
-          onPrev: () => stepReady(-1),
-          onNext: () => stepReady(1)
-        }
-      );
-    })(),
     stuckNode && !selected && !qrPick && /* @__PURE__ */ React.createElement(Feedback, { kind: "bad" }, "This does not compose. No rule, type shift or raising this worksheet allows gives \u27E8", stuckName, "\u27E9 a meaning", problem.composes === false ? ", as the worksheet intends" : "", ". Select the node to see why each rule fails."),
     focusMode && !qrPick && !chosen && (!selected || selected.mode === "compose") && (() => {
       const fm = getMeaning(focusNode);
@@ -16020,6 +16014,21 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         setChosen(null);
         setFb(null);
       } }, "Back")));
+    })(),
+    focusMode && !qrPick && !chosen && (() => {
+      const i = readyIds.indexOf(focusNode.id);
+      const title = /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("i", { className: "fpg-node" }, focusNode.label || "\u2022"), " ", /* @__PURE__ */ React.createElement("span", { className: "fpg-span" }, spanOf(focusNode, 5)));
+      const sub = i > -1 ? "ready node " + (i + 1) + " of " + readyIds.length : readyIds.length ? readyIds.length + (readyIds.length === 1 ? " node is" : " nodes are") + " ready: use the arrows" : allDone ? "every node is composed" : "";
+      return /* @__PURE__ */ React.createElement(
+        FocusPager,
+        {
+          title,
+          sub,
+          disabled: !readyIds.length || readyIds.length === 1 && i === 0,
+          onPrev: () => stepReady(-1),
+          onNext: () => stepReady(1)
+        }
+      );
     })()
   ));
 }

@@ -258,7 +258,8 @@ function ExpressionInput({ value, onChange, onSubmit, placeholder, status, apiRe
       focus: () => inputRef.current && inputRef.current.focus(),
     };
   }, [value, onChange, apiRef]);
-  useEffect(() => { if (autoFocus && inputRef.current) inputRef.current.focus(); }, [autoFocus]);
+  // WebKit stops scrolling to a field it focuses once a part of it shows (S153)
+  useEffect(() => { const el = autoFocus && inputRef.current; if (el) { el.focus(); el.scrollIntoView({ block: 'nearest' }); } }, [autoFocus]);
 
   const live = value ? (syntax === 'lc' ? E.lcToUnicode(value) : E.asciiToUnicode(value)) : '';
   const showLive = live && live !== value;

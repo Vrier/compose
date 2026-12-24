@@ -1380,6 +1380,28 @@ const JOURNEYS = [
     await seen(p, '.fbk-dialog .ul-msg.ok');
   }],
 
+  // S153: the rule buttons stand off the edge of the screen, over the arrows between nodes
+  ['the rule buttons on a phone', 'phone', async ({ p, base, browser, watch }) => {
+    const look = async (q, name, height) => {
+      await openSheet(q, base, 'ch7.4-objraise');
+      await seen(q, '.mb-sheet .mb-exrow');
+      await intoFirst(q);
+      await seen(q, '.rule-chooser .rule-card');
+      const low = (s) => q.evaluate((x) => Math.max(...Array.from(document.querySelectorAll(x)).map((e) => e.getBoundingClientRect().bottom)), s);
+      const high = (s) => q.evaluate((x) => Math.min(...Array.from(document.querySelectorAll(x)).map((e) => e.getBoundingClientRect().top)), s);
+      must(await low('.rule-chooser .rule-card') <= await high('.focus-pager'), name + ': the arrows are under the rule buttons');
+      must(height - await low('.rule-chooser .rule-card') >= 60, name + ': the rule buttons are 60px or more from the edge, they end at ' + Math.round(await low('.rule-chooser .rule-card')) + ' of ' + height);
+      must(await low('.focus-pager') <= height, name + ': the arrows are on the screen');
+      await q.locator(card('Function')).tap();
+      await seen(q, '.rule-card.rejected');
+      must(await low('.rule-card.rejected') <= await high('.focus-pager'), name + ': so is a rule that was refused');
+    };
+    await look(p, 'a phone', SIZES.phone.height);
+    const c = await browser.newContext({ viewport: { width: 375, height: 553 }, hasTouch: true }), q = watch(await c.newPage());
+    await look(q, 'a small phone', 553);
+    await c.close();
+  }],
+
   // S145: the owner reads it, says what becomes of it, and takes that back
   ['feedback received', 'phone', async ({ p, base, browser, watch }) => {
     const j = (u, b, t, method) => fetch(base + u, { method: method || 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, t ? { Authorization: t } : {}), body: JSON.stringify(b) }).then((r) => r.json());
