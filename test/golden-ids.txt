@@ -5,29 +5,29 @@ aps3.2-quantifiers/B/i-d1	No computer crashed.
 aps3.2-quantifiers/B/i-d2	Some bottle fell.
 aps3.2-quantifiers/B/i-d3	Every giraffe saw Agatha.
 aps3.2-quantifiers/B/i-d4	Henry opened the bottle.
-aps3.2-quantifiers/C/i-d1	Some person liked every dish.
-aps3.2-quantifiers/C/i-d2	Some person liked every dish.
+aps3.2-quantifiers/C/i-d1	Some person liked every dish. (some > every)
+aps3.2-quantifiers/C/i-d2	Some person liked every dish. (every > some)
 aps3.2-quantifiers/D/i-d1	Jack didn’t sing.
-aps3.2-quantifiers/D/i-d2	Every character didn’t survive.
-aps3.2-quantifiers/D/i-d3	Every character didn’t survive.
-aps3.2-quantifiers/E/i-d1	Some bottle fell.
+aps3.2-quantifiers/D/i-d2	Every character didn’t survive. (not > every)
+aps3.2-quantifiers/D/i-d3	Every character didn’t survive. (every > not)
+aps3.2-quantifiers/E/i-d1	Some bottle fell. (left in place)
 aps3.4-modifiers/A/i-d1	Jack sang quietly.
 aps3.4-modifiers/A/i-d2	Jack discussed a wedding in Boston.
 aps3.4-modifiers/B/i-d1	Jack met every actor who Sue likes.
 aps3.4-modifiers/C/i-d1	Maria sings and Fred dances.
 aps3.4-modifiers/D/i-d1	Every musician nominated herself.
 aps3.4-modifiers/D/i-d2	She smiled.
-aps3.4-modifiers/E/i-d1	Jack met every actor who Sue likes.
+aps3.4-modifiers/E/i-d1	Jack met every actor who Sue likes. (left in place)
 aps4.1-events/A/i-d1	Jill called Jack.
 aps4.1-events/B/i-d1	Jack discussed a wedding in Boston.
-aps4.1-events/C/i-d1	Every tourist smiled.
-aps4.1-events/C/i-d2	Every tourist smiled.
-aps5.1-tense/A/i-d1	Jack fell.
-aps5.1-tense/A/i-d2	Jack fell.
+aps4.1-events/C/i-d1	Every tourist smiled. (raised to EP)
+aps4.1-events/C/i-d2	Every tourist smiled. (raised to VP)
+aps5.1-tense/A/i-d1	Jack fell. (base structure)
+aps5.1-tense/A/i-d2	Jack fell. (LF)
 aps5.1-tense/B/i-d1	Jack was falling.
 aps5.1-tense/C/i-d1	Jack has spoken.
-aps5.1-tense/D/i-d1	Jack didn’t fall.
-aps5.1-tense/D/i-d2	Jack didn’t fall.
+aps5.1-tense/D/i-d1	Jack didn’t fall. (part [A])
+aps5.1-tense/D/i-d2	Jack didn’t fall. (part [B])
 barwise-cooper/g1/i-d1	Every man walks.
 barwise-cooper/g1/i-d2	A student walks.
 barwise-cooper/g1/i-d3	The king walks.

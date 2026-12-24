@@ -688,6 +688,29 @@ const JOURNEYS = [
     await away();
   }],
 
+  // S159: the Altshuler, Parsons & Schwarzschild sheets show the book's categories and no type, the index stands
+  // below its word, the Lexicon tab has the determiner, and the index can be followed before anything is translated
+  ['the book\'s categories and indices', 'desk', async ({ p, base }) => {
+    await openSheet(p, base, 'aps3.2-quantifiers');
+    await click(p, '.colx-item:has-text("Every giraffe saw Agatha")');
+    await until(p, () => Array.from(document.querySelectorAll('.tree-wrap .node-word')).some((x) => x.textContent === 'everyx' && x.querySelector('sub')));
+    must(!(await p.locator('.tree-wrap, .col-scroll').allInnerTexts()).join(' ').match(/⟨|_/), 'no type and no underscore on the page');
+    must((await p.locator('.lex-item').allInnerTexts()).some((t) => /every/.test(t) && /∀/.test(t) && /quantifier symbol/.test(t)), 'the Lexicon tab has the determiner');
+    await p.locator('.tree-wrap .node-box:has(.leaf-ix)').hover();
+    await until(p, () => Array.from(document.querySelectorAll('.tree-wrap .node-box[data-lk]')).length === 3);
+    must(await p.locator('[data-lexrow][data-lk]').count() === 1, 'and its entry lights');
+    await p.mouse.move(2, 2, { steps: 5 });
+    await click(p, '.node-box:has(.node-label:text-is("DP"))');
+    must((await p.locator('.rule-card .rc-abbr').count()) === 0, 'a rule is named once');
+    await click(p, card('IndexedDaughter'));
+    await p.locator('.dock input').first().fill('[∀x: Giraffe(x)]');
+    await p.keyboard.press('Enter');
+    await until(p, () => Array.from(document.querySelectorAll('.tree-wrap .ty-cat')).some((x) => x.textContent === 'quantifier'));
+    await p.locator('.tree-wrap .ty-cat[data-card="cat:quantifier"]').hover();
+    await seen(p, '.lcard');
+    must((await p.locator('.lcard-title').first().innerText()) === 'Quantifier', 'a category has its card');
+  }],
+
   ['a marked word in a message of the editor', 'desk', async ({ p, base }) => {
     await p.goto(base + '/?editor=1');
     const entry = async (i, word, meaning) => { await p.locator('input[placeholder^="e.g. runs"]').nth(i).fill(word); await p.locator('input[placeholder^="e.g. Lx"]').nth(i).fill(meaning); };

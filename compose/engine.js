@@ -1058,6 +1058,7 @@
   // mode when given an explicit one, so batch rendering in two notations can
   // no longer cross-contaminate (W14, review 1.5).
   function setNotation(mode) { if (typeof mode === 'string') _disp = mode; }
+  const notation = () => _disp;
   function withNotation(mode, fn) {
     if (typeof mode !== 'string') return fn();
     const prev = _disp; _disp = mode;
@@ -1591,7 +1592,7 @@
 const LC_API = {
     VERSION: (typeof COMPOSE_VERSION !== 'undefined' ? COMPOSE_VERSION : '1.0.0'),
     Sym, Lam, App, Not, Bin, Quant, Partial, Gsum, Card, Def,
-    parse, parseCore, tokenize, tryParse, asciiToUnicode, setNotation, withNotation,
+    parse, parseCore, tokenize, tryParse, asciiToUnicode, setNotation, notation, withNotation,
     // SL, the 'aps' notation (S86)
     parseSL, slToStr, slUnfold, slQuantSym, slQuantLabel, slIsQuantSym, slIsPrefix, slIsQuantified, slNeg, slIsNeg,
     freeVars, subst, betaStep, normalize, normalizeInfo, simplifyBool, isNormal, findRedex, reduceAt, floatDef, presupposed, hasDef, wordSource,

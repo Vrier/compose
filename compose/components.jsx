@@ -156,13 +156,24 @@ function Notation({ ast, src, type, className, syntax, mode }) {
     dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
-function TypeBadge({ type, className }) {
+// S159: on a worksheet of the aps idiom the category of SL stands in the place of
+// the type, which the book never states. `m` is the meaning it is read off.
+const catOf = (m) => (m && E.notation() === 'aps' ? window.LCFormat.slKind(m) : null);
+function TypeBadge({ type, m, className }) {
+  const cat = catOf(m);
+  if (cat) return <span className={'ty-cat ' + (className || '')} data-card={'cat:' + cat}>{window.LCFormat.SL_CAT_SHORT[cat].split(' ').map((w, i) => <React.Fragment key={i}>{i > 0 && ' '}<span className="cat-w">{w}</span></React.Fragment>)}</span>;
   const t = typeof type === 'string' ? E.parseType(type) : type;
   const html = E.typeToHTML(t);
   let spoken = '';
   try { spoken = 'type ' + SPEECH.typeToSpeech(t); } catch (e) { spoken = ''; }
   return <span className={'ty ' + (className || '')} role="img" aria-label={spoken || undefined}
     dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+// S159: the word of a leaf, with the index the book writes below it (every_x)
+function LeafWord({ set, word }) {
+  const ix = window.LCFormat.slIndexed(set, word);
+  return <><Notation {...E.wordSource(ix ? ix.word : word)} />{ix && <sub className="leaf-ix">{ix.index}</sub>}</>;
 }
 
 /* clickable symbol reference / palette */
@@ -331,4 +342,4 @@ function Feedback({ kind, children }) {
   );
 }
 
-Object.assign(window, { Notation, TypeBadge, SymbolPalette, holdCard, cardStop, ExpressionInput, Feedback, PALETTE_GROUPS, SL_PALETTE_GROUPS, LC_PALETTE_GROUPS, DOMAIN_OPS, DEFAULT_OPS });
+Object.assign(window, { Notation, TypeBadge, LeafWord, catOf, SymbolPalette, holdCard, cardStop, ExpressionInput, Feedback, PALETTE_GROUPS, SL_PALETTE_GROUPS, LC_PALETTE_GROUPS, DOMAIN_OPS, DEFAULT_OPS });

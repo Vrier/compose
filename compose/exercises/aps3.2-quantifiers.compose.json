@@ -291,7 +291,7 @@
       "derivations": [
         {
           "id": "d1",
-          "sentence": "Some person liked every dish.",
+          "sentence": "Some person liked every dish. (some > every)",
           "tree": "[.VP [.DP some_y person ] [.VP [.DP every_x dish ] [.VP y [.V′ liked x ] ] ] ]",
           "targets": [
             "some > every: [∃y: Person(y)]([∀x: Dish(x)](Liked(x)(y)))"
@@ -302,7 +302,7 @@
         },
         {
           "id": "d2",
-          "sentence": "Some person liked every dish.",
+          "sentence": "Some person liked every dish. (every > some)",
           "tree": "[.VP [.DP every_x dish ] [.VP [.DP some_y person ] [.VP y [.V′ liked x ] ] ] ]",
           "targets": [
             "every > some: [∀x: Dish(x)]([∃y: Person(y)](Liked(x)(y)))"
@@ -331,7 +331,7 @@
         },
         {
           "id": "d2",
-          "sentence": "Every character didn’t survive.",
+          "sentence": "Every character didn’t survive. (not > every)",
           "tree": "[.NegP not [.VP [.DP every_x character ] [.VP x survived ] ] ]",
           "targets": [
             "not > every: ¬([∀x: Character(x)](Survived(x)))"
@@ -342,7 +342,7 @@
         },
         {
           "id": "d3",
-          "sentence": "Every character didn’t survive.",
+          "sentence": "Every character didn’t survive. (every > not)",
           "tree": "[.NegP [.DP every_x character ] [.NegP not [.VP x survived ] ] ]",
           "targets": [
             "every > not: [∀x: Character(x)](¬(Survived(x)))"
@@ -360,7 +360,7 @@
       "derivations": [
         {
           "id": "d1",
-          "sentence": "Some bottle fell.",
+          "sentence": "Some bottle fell. (left in place)",
           "tree": "[.VP [.DP some_x bottle ] fell ]",
           "reading": {
             "section": "3.3"

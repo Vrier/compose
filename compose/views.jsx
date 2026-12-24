@@ -128,6 +128,8 @@ function leafToken(word, set) {
   if (/^\d+$/.test(word)) return { index: word };
   const ix = set && D.treeIndexOf ? D.treeIndexOf(set, { word, children: [] }) : null;   // S148: 2<s>
   if (ix !== null) return { index: ix };
+  const sl = window.LCFormat.slIndexed(set, word);   // S159: every_x
+  if (sl) return { word: sl.word, sub: sl.index };
   return { word };
 }
 
@@ -689,16 +691,18 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     // theirs, may come to say "This does not compose" under a taller box.
     const kids = node.children || [];
     const maySay = !leaf && !sol && kids.length > 0 && kids.every((c) => solution[c.id]);
-    const h = maySay ? 52 + 5 + 72 : 40 + 5 + (high || (lines ? lines * 19.6 + 6 : 22)) + 5 + 16;
+    const h = maySay ? 52 + 5 + 72 : 40 + 5 + (high || (lines ? lines * 19.6 + 6 : 22)) + 5 + (/ /.test(window.LCFormat.SL_CAT_SHORT[catOf(sol)] || '') ? 30 : 16);
     const ty = sol && (sol.type || (sol.alts && sol.alts[0] && sol.alts[0].type));
-    if (ty) { try { type = treeTextWidth(treeHtmlText(E.typeToHTML(typeof ty === 'string' ? E.parseType(ty) : ty)), '12px Spectral, Georgia, serif') + 8; } catch (e) {} }
+    const cat = catOf(sol);   // S159
+    if (cat) type = Math.max(...window.LCFormat.SL_CAT_SHORT[cat].split(' ').map((w) => treeTextWidth(w, '12px Spectral, Georgia, serif'))) + 14; // on two lines, to keep the tree narrow
+    else if (ty) { try { type = treeTextWidth(treeHtmlText(E.typeToHTML(typeof ty === 'string' ? E.parseType(ty) : ty)), '12px Spectral, Georgia, serif') + 8; } catch (e) {} }
     if (leaf) {
       const box = treeTextWidth(window.LCFormat.plainLeaf(node.word), '600 16px Spectral, Georgia, serif') + 32;
       const wait = window.LCFormat.studentEntryOf(set, node) ? 100 : 0; // "write its entry"
       return { w: Math.max(box, formula, type, wait), h };
     }
     const label = treeTextWidth(String(node.label || '•'), 'italic 13px Spectral, Georgia, serif') + 32;
-    const span = Math.min(150, treeTextWidth(spanOf(node, 4), 'italic 12px Spectral, Georgia, serif')) + 32;
+    const span = Math.min(150, treeTextWidth(spanOf(node, 4, set), 'italic 12px Spectral, Georgia, serif')) + 32;
     const pending = 100; // "awaiting children" wraps at this width
     return { w: Math.max(label, span, pending, formula, type), h };
   }, [solution, fontsReady, set]);
@@ -788,7 +792,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   // Plain-text description of a node for screen readers.
   function nodeA11yLabel(node, m, leaf, avail, shiftable, tok) {
     const name = leaf
-      ? (tok.pronoun ? tok.pronoun + ' ' + tok.trace : tok.trace ? 'trace t' + tok.trace : tok.relative ? tok.relative + ', index ' + tok.index : tok.index ? 'index ' + tok.index : String(node.word || ''))
+      ? (tok.pronoun ? tok.pronoun + ' ' + tok.trace : tok.trace ? 'trace t' + tok.trace : tok.relative ? tok.relative + ', index ' + tok.index : tok.index ? 'index ' + tok.index : tok.sub ? tok.word + ', index ' + tok.sub : String(node.word || ''))
       : (node.label || 'phrase');
     const bits = [(leaf ? 'Leaf ' : 'Node ') + name];
     if (m) {
@@ -796,7 +800,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       // "lambda x dot love of x and y, type e to t" and not the glyphs.
       try {
         const S = window.LCSpeech;
-        bits.push(S ? 'denotation ' + S.denotationToSpeech(m.term, m.type)
+        const cat = catOf(m);   // S159
+        bits.push(S ? 'denotation ' + S.denotationToSpeech(m.term, cat ? null : m.type) + (cat ? ', ' + window.LCFormat.SL_CAT_SHORT[cat] : '')
                     : 'denotation ' + E.toStr(m.term) + ', type ' + E.typeToStr(m.type));
       } catch (e) { /* leave visual only */ }
       if (m.rule && m.rule !== 'lex') bits.push('resolved by ' + m.rule);
@@ -982,10 +987,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   function qrSitesFor(node) {
     return potentialDropZones
       .filter((n) => n.id !== node.id && !(D.isDominatedBy ? D.isDominatedBy(root, node.id, n.id) : false))
-      .map((n) => ({ id: n.id, label: n.label || 'S', gloss: spanOf(n, 6) }));
+      .map((n) => ({ id: n.id, label: n.label || 'S', gloss: spanOf(n, 6, set) }));
   }
   function qrLabelFor(node) {
-    return spanOf(node, 4) || node.word || node.label || 'this phrase';
+    return spanOf(node, 4, set) || node.word || node.label || 'this phrase';
   }
   function startQRPick(node) {
     const sites = qrSitesFor(node);
@@ -1218,7 +1223,9 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const alsoOf = (node) => {
     const m = getMeaning(node);
     if (!m || m.type === undefined || m.type === null) return null;
-    const ty = E.typeToStr(m.type), out = [{ text: 'Its type is ' }, { text: ty, term: 'type:' + ty }, { text: '.' }];
+    const ty = E.typeToStr(m.type), cat = catOf(m);
+    const out = cat ? [{ text: 'Its translation is ' + (cat === 'neg' ? '' : /^[aeiou]/.test(window.LCFormat.SL_CAT_SHORT[cat]) ? 'an ' : 'a ') }, { text: window.LCFormat.SL_CAT_SHORT[cat], term: 'cat:' + cat }, { text: '.' }]
+      : [{ text: 'Its type is ' }, { text: ty, term: 'type:' + ty }, { text: '.' }];
     const chain = m.shifted ? (m.shiftChain && m.shiftChain.length ? m.shiftChain : [{ rule: m.rule, op: m.op }]).filter((x) => x && x.rule) : [];
     chain.forEach((x, i) => { out.push({ text: i ? ' and ' : ' It is shifted by ' }, { text: x.rule, term: 'shift:' + (x.op || m.op) }); });
     if (chain.length) out.push({ text: '.' });
@@ -1409,8 +1416,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       trace: leaf && tok.trace && !tok.pronoun ? tok.trace : null,
       marker: leaf && isMarkerLeaf(n),
       status: m ? 'done' : (avail || (!leaf && needsChoiceBelow(n))) ? 'ready' : leaf ? 'leaf' : 'wait',
-      label: leaf ? window.LCFormat.plainLeaf(n.word) : (n.label || '•'),
-      span: leaf ? '' : spanOf(n, 5),
+      label: leaf ? (tok.sub ? tok.word : window.LCFormat.plainLeaf(n.word)) : (n.label || '•'), sub: leaf ? tok.sub : null,
+      span: leaf ? '' : spanOf(n, 5, set),
       a11y: nodeA11yLabel(n, m, leaf, avail, shiftable, tok) + (!leaf && stuckHere(n) ? '. This does not compose' : '') + (leaf && needsEntry(n) && !m ? (writeEntryOf(n) ? '. Write its entry' : '. Choose an entry') : ''),
       waitingFor: leaf ? [] : realChildren(n).filter((c) => !getMeaning(c)).map((c) => c.label || c.word || '•'),
       kids: leaf ? [] : n.children.map(ghostInfo),
@@ -1426,8 +1433,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const tok = leafToken(n.word || '', set);
     return {
       id: n.id, leaf, status: focusStatusOf(n),
-      label: leaf ? window.LCFormat.plainLeaf(n.word).replace(/_/g, ' ') : (n.label || '•'),
-      span: leaf ? '' : spanOf(n, 4),
+      label: leaf ? (tok.sub ? tok.word : window.LCFormat.plainLeaf(n.word).replace(/_/g, ' ')) : (n.label || '•'), sub: leaf ? tok.sub : null,
+      span: leaf ? '' : spanOf(n, 4, set),
       trace: leaf && tok.trace && !tok.pronoun ? tok.trace : null,
       index: leaf && tok.index ? tok.index : null,
       marker: leaf && isMarkerLeaf(n),
@@ -1459,7 +1466,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const focusLocation = (() => {
     if (!focusNode) return '';
     const names = focusRoute.slice(0, -1).reverse().map((id) => treeNav.byId[id].label || 'node');
-    const here = (focusNode.label || 'node') + ', ' + spanOf(focusNode, 6);
+    const here = (focusNode.label || 'node') + ', ' + spanOf(focusNode, 6, set);
     return 'Now at ' + here + (names.length ? ', inside ' + names.join(' inside ') : ', the root') + '.';
   })();
   // S94: on a short screen the focus view folds the header's buttons into a menu
@@ -1520,7 +1527,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   // S119: steps that Show answer filled in, on the stage now
   const answerGiven = !shown && Rd.hasGiven(effectiveMeanings);
   const stuckNode = (layout.nodes.find(({ node }) => stuckHere(node)) || {}).node || null;
-  const stuckName = stuckNode ? (stuckNode.label || spanOf(stuckNode, 4) || 'this node') : '';
+  const stuckName = stuckNode ? (stuckNode.label || spanOf(stuckNode, 4, set) || 'this node') : '';
   useEffect(() => {
     if (!stuckNode) return;
     setLive('This does not compose: no rule, type shift or raising this worksheet allows gives ' + stuckName + ' a meaning.' + (answerGiven ? '' : ' The exercise is complete.'));
@@ -2531,18 +2538,18 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                       : tok.trace ? <span className="node-word"><i>t</i><sub>{tok.trace}</sub></span>
                       : isIndex ? <span className={`node-word node-index${node.id.startsWith('qridx-') ? ' qr-index' : ''}`}>{tok.relative ? <>{tok.relative}<sub>{tok.index}</sub></> : tok.index}</span>
                       : tok.vacuous ? <span className="node-word node-vacuous">{node.word}</span>
-                      : <span className="node-word"><Notation {...E.wordSource(node.word)} /></span>)
+                      : <span className="node-word"><LeafWord set={set} word={node.word} /></span>)
                     : qrDrag && qrDrag.nodeId === node.id && !inPreview
                       ? <span className="node-label qr-trace-preview">t<sub>{qrDrag.bindIdx != null ? qrDrag.bindIdx : (root.__qrIndex||0)+1}</sub></span>
                       : <><span className="node-label">{node.label || '•'}</span>
-                          {allow.showSpans && !m && <span className="node-span-label">{spanOf(node, 4)}</span>}
+                          {allow.showSpans && !m && <span className="node-span-label">{spanOf(node, 4, set)}</span>}
                          </>}
                 </div>
                 {/* S81: the drag handle is a SIBLING of the node box, not a child of it.
                     axe reported nested-interactive (a button inside role="button");
                     24px square satisfies SC 2.5.8 target size. */}
                 {isRaisable(node) && !qrDrag && (
-                  <button className="qr-handle" data-card="raising" aria-label={'Raise ' + (spanOf(node, 4) || node.word || node.label || 'this phrase') + ' (Quantifier Raising). Drag to a clause node, or press R on the node.'}
+                  <button className="qr-handle" data-card="raising" aria-label={'Raise ' + (spanOf(node, 4, set) || node.word || node.label || 'this phrase') + ' (Quantifier Raising). Drag to a clause node, or press R on the node.'}
                     onPointerDown={e => startQRDrag(e, node)}
                     onClick={(e) => { e.stopPropagation(); if (e.detail === 0) startQRPick(node); /* Enter or Space; a press is handled on pointerup */ }}>{ico('raise', 17)}</button>
                 )}
@@ -2554,11 +2561,11 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                       // base meaning below the node box (shift result is rendered above inside node-box)
                       return <>
                         <span className="node-meaning shift-base" data-fn={node.id} data-part="b"><Notation ast={linkedTerm(node.id, 'b', m.baseMeaning.term)} /></span>
-                        <span className="node-type-badge node-type-base"><TypeBadge type={m.baseMeaning.type} /></span>
+                        <span className="node-type-badge node-type-base"><TypeBadge type={m.baseMeaning.type} m={m.baseMeaning} /></span>
                       </>;
                     }
                     return <><span className="node-meaning" data-fn={node.id} data-part="m"><Notation ast={linkedTerm(node.id, 'm', m.term)} /></span>
-                      <span className="node-type-badge"><TypeBadge type={m.type} /></span></>;
+                      <span className="node-type-badge"><TypeBadge type={m.type} m={m} /></span></>;
                   }
                   if (reopened || (inPreview && !m)) return null;
                   if (stuck) return <span className="node-nocompose" aria-hidden="true" data-card={stuckCard(node)}><span className="nc-x">✕</span><span className="nc-text">This does not compose</span></span>;
@@ -2693,7 +2700,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             <div className="dock-label">⟨{selected.node.label || window.LCFormat.plainLeaf(selected.node.word) || '•'}⟩ · resolved by <span style={{color:'var(--good)',fontWeight:600}}>{selected.m.rule}</span></div>
             <div className="compose-line" style={{fontSize:18}}>
               <Notation ast={selected.m.term} />
-              <TypeBadge type={selected.m.type} />
+              <TypeBadge type={selected.m.type} m={selected.m} />
             </div>
             <div style={{display:'flex',gap:10}}>
               {shown ? null : writeEntryOf(selected.node) ? <button className="btn-ghost" onClick={() => openWriter(selected.node)}>Change the entry</button> : <button className="btn-ghost" onClick={() => resetNode(selected.node)}>↺ Reset this node</button>}
@@ -2795,7 +2802,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
               <div className="dock-label" id="rule-chooser-label">Choose a composition rule for ⟨{selected.node.label || '•'}⟩</div>
               {stuckHere(selected.node) && <Feedback kind="bad">This node does not compose: every rule below is refused, and no type shift or raising this worksheet allows changes that.</Feedback>}
               {wayOn && (() => {
-                const name = (n) => <i>{(spanOf(n, 5) || n.word || n.label || '•').replace(/_/g, ' ')}</i>;
+                const name = (n) => <i>{(spanOf(n, 5, set) || n.word || n.label || '•').replace(/_/g, ' ')}</i>;
                 const act = (n, k, glyph, word, go) => <button type="button" key={k + n.id} className="btn-ghost focus-act way-act" onClick={go}>{icoL(glyph)}{word} {name(n)}</button>;
                 const shift = (n) => () => { focusIntoDockRef.current = true; pickNode(n); };
                 return (
@@ -2827,7 +2834,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                       <span className="rc-name">
                         <span className="rc-mark" aria-hidden="true">{rej ? '✕' : ''}</span>
                         {rej && <span className="sr-only">Does not apply. </span>}
-                        <span data-card={'rule:' + entry.abbr}>{entry.name}</span> <span className="rc-abbr">{entry.abbr}</span>
+                        <span data-card={'rule:' + entry.abbr}>{entry.name}</span>{entry.abbr !== entry.name && <> <span className="rc-abbr">{entry.abbr}</span></>}
                       </span>
                       <span className="rc-desc" id={rej ? reasonId : undefined}><Glossed plain text={rej || entry.desc} sisters={rej && !isIdiom ? sisters : null} /></span>
                       {autoNN && <span className="rc-auto">Applied automatically: Auto-resolve non-branching is on.</span>}
@@ -2851,7 +2858,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                     {realChildren(selected.node).map((c, i) => (
                       <React.Fragment key={c.id}>
                         {i > 0 && <span className="lead">,</span>}
-                        <span className="lead" style={{ fontStyle: 'italic' }}>{c.word || c.label}</span>
+                        <span className="lead" style={{ fontStyle: 'italic' }}>{c.word ? <LeafWord set={set} word={c.word} /> : c.label}</span>
                         {formulaAt(i, getMeaning(c).term)}
                       </React.Fragment>
                     ))}
@@ -2895,7 +2902,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         {/* S153: at the foot of the dock, so that the rule buttons are off the edge of the screen */}
         {focusMode && !qrPick && !chosen && (() => {
           const i = readyIds.indexOf(focusNode.id);
-          const title = <><i className="fpg-node">{focusNode.label || '•'}</i> <span className="fpg-span">{spanOf(focusNode, 5)}</span></>;
+          const title = <><i className="fpg-node">{focusNode.label || '•'}</i> <span className="fpg-span">{spanOf(focusNode, 5, set)}</span></>;
           const sub = i > -1 ? 'ready node ' + (i + 1) + ' of ' + readyIds.length
             : readyIds.length ? readyIds.length + (readyIds.length === 1 ? ' node is' : ' nodes are') + ' ready: use the arrows'
             : allDone ? 'every node is composed' : '';
@@ -3077,13 +3084,14 @@ function ConversionView({ set, group, problem, work, onWork, onComplete, teacher
 Object.assign(window, { ExercisePlace, TreeView, layoutTree, TypesView, ConversionView });
 
 /* span: collect leaf words under a node as a compact string */
-function spanOf(node, maxWords) {
+function spanOf(node, maxWords, set) {
   const words = [];
   (function walk(n) {
     if (!n.children || !n.children.length) {
       const w = window.LCFormat.plainLeaf(n.word); if (!w || /^\d+$/.test(w)) return;
       if (/^t_?\d+$/i.test(w)) { words.push('t'); return; }
-      words.push(w);
+      const ix = window.LCFormat.slIndexed(set, w);   // S159: the index stands on the leaf
+      words.push(ix ? ix.word : w);
     } else { (n.children || []).forEach(walk); }
   })(node);
   const max = maxWords || 5;

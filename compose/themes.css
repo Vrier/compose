@@ -3803,3 +3803,10 @@ html.kb-up .sheet-backdrop { inset: auto; left: 0; right: 0; top: var(--vvt, 0);
 .said > span { max-width: calc(100vw - 32px); padding: 10px 18px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 15px; font-weight: 600; box-shadow: var(--shadow); }
 .app.is-mobile .said { bottom: auto; top: 62px; }
 @media print { .said { display: none; } }
+
+/* ---- S159: the book's categories in place of types, and the index of a leaf (aps) ---- */
+.ty-cat { font-family: var(--serif, Spectral, Georgia, serif); font-style: normal; color: var(--muted); white-space: nowrap; }
+.cat-w { white-space: nowrap; }
+.tree-wrap:not(.ft-tree) .ty-cat { display: inline-block; width: min-content; white-space: normal; text-align: center; line-height: 1.15; }
+.leaf-ix { font-style: italic; font-weight: 500; font-size: 0.82em; margin-left: 1px; line-height: 0; }
+.lex-type .ty-cat { font-size: 13px; }

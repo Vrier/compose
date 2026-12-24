@@ -271,7 +271,7 @@
       "derivations": [
         {
           "id": "d1",
-          "sentence": "Jack met every actor who Sue likes.",
+          "sentence": "Jack met every actor who Sue likes. (left in place)",
           "tree": "[.VP Jack [.V′ met [.DP every_z [.NP actor [.CP who_x [.VP Sue [.V′ likes x ] ] ] ] ] ] ]",
           "reading": {
             "section": "3.3"

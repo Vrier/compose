@@ -206,6 +206,9 @@ of Altshuler, Parsons & Schwarzschild, *A Course in Semantics* (2019): Merge,
 PredCon, IndexedDaughter, Conjunction, RelPro and EvExist, into the book's
 symbolic logic SL. `compose/FORMAT.md` § Idioms has the format. The design is
 in the Claude project as `claude/aps-idiom-design.md`.
+S159: such a sheet shows categories and no types. Give `TypeBadge` the meaning as well (`m`),
+draw a leaf with `LeafWord`, and read an indexed word with `slIndexed`; `every_x` as it stands
+in the tree is for the engine only. Definitions for these sheets are `SL_TERMS` and `CATS` (cards.js).
 
 - An SL expression is an ordinary engine term (`engine.js`, "SL" section). The
   quantifier symbols and ⊓ stay primitive in every stored term and are unfolded

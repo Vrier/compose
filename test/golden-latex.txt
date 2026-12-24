@@ -9,9 +9,9 @@ aps3.2-quantifiers | i-d1 | F | % ==============================================
 aps3.2-quantifiers | i-d1 | F | % "Bruce sang."
 aps3.2-quantifiers | i-d1 | F | \begin{forest}
 aps3.2-quantifiers | i-d1 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
-aps3.2-quantifiers | i-d1 | F |   [{\cnode{VP} \\ {$\mathit{Sang}(\mathit{Bruce})$} \\ {\footnotesize $t$} \\ \crule{Merge}}
-aps3.2-quantifiers | i-d1 | F |     [{\textit{Bruce} \\ {$\mathit{Bruce}$} \\ {\footnotesize $e$}}]
-aps3.2-quantifiers | i-d1 | F |     [{\textit{sang} \\ {$\mathit{Sang}$} \\ {\footnotesize $\langle e,t\rangle$}}]
+aps3.2-quantifiers | i-d1 | F |   [{\cnode{VP} \\ {$\mathit{Sang}(\mathit{Bruce})$} \\ {\footnotesize\itshape formula} \\ \crule{Merge}}
+aps3.2-quantifiers | i-d1 | F |     [{\textit{Bruce} \\ {$\mathit{Bruce}$} \\ {\footnotesize\itshape individual constant}}]
+aps3.2-quantifiers | i-d1 | F |     [{\textit{sang} \\ {$\mathit{Sang}$} \\ {\footnotesize\itshape one-place predicate}}]
 aps3.2-quantifiers | i-d1 | F |   ]
 aps3.2-quantifiers | i-d1 | F | \end{forest}
 aps3.2-quantifiers | i-d1 | F | 
@@ -38,11 +38,11 @@ aps3.4-modifiers | i-d1 | F | % ================================================
 aps3.4-modifiers | i-d1 | F | % "Jack sang quietly."
 aps3.4-modifiers | i-d1 | F | \begin{forest}
 aps3.4-modifiers | i-d1 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
-aps3.4-modifiers | i-d1 | F |   [{\cnode{VP} \\ {$(\mathit{Sang} \sqcap \mathit{Quiet})(\mathit{Jack})$} \\ {\footnotesize $t$} \\ \crule{Merge}}
-aps3.4-modifiers | i-d1 | F |     [{\textit{Jack} \\ {$\mathit{Jack}$} \\ {\footnotesize $e$}}]
-aps3.4-modifiers | i-d1 | F |     [{\cnode{V\ensuremath{'}} \\ {$(\mathit{Sang} \sqcap \mathit{Quiet})$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{PredCon}}
-aps3.4-modifiers | i-d1 | F |       [{\textit{sang} \\ {$\mathit{Sang}$} \\ {\footnotesize $\langle e,t\rangle$}}]
-aps3.4-modifiers | i-d1 | F |       [{\textit{quietly} \\ {$\mathit{Quiet}$} \\ {\footnotesize $\langle e,t\rangle$}}]
+aps3.4-modifiers | i-d1 | F |   [{\cnode{VP} \\ {$(\mathit{Sang} \sqcap \mathit{Quiet})(\mathit{Jack})$} \\ {\footnotesize\itshape formula} \\ \crule{Merge}}
+aps3.4-modifiers | i-d1 | F |     [{\textit{Jack} \\ {$\mathit{Jack}$} \\ {\footnotesize\itshape individual constant}}]
+aps3.4-modifiers | i-d1 | F |     [{\cnode{V\ensuremath{'}} \\ {$(\mathit{Sang} \sqcap \mathit{Quiet})$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{PredCon}}
+aps3.4-modifiers | i-d1 | F |       [{\textit{sang} \\ {$\mathit{Sang}$} \\ {\footnotesize\itshape one-place predicate}}]
+aps3.4-modifiers | i-d1 | F |       [{\textit{quietly} \\ {$\mathit{Quiet}$} \\ {\footnotesize\itshape one-place predicate}}]
 aps3.4-modifiers | i-d1 | F |     ]
 aps3.4-modifiers | i-d1 | F |   ]
 aps3.4-modifiers | i-d1 | F | \end{forest}
@@ -64,18 +64,18 @@ aps4.1-events | i-d1 | F | % ===================================================
 aps4.1-events | i-d1 | F | % "Jill called Jack."
 aps4.1-events | i-d1 | F | \begin{forest}
 aps4.1-events | i-d1 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
-aps4.1-events | i-d1 | F |   [{\cnode{EP} \\ {$[\exists e\colon \mathit{Event}(e)]((\mathit{Agent}(\mathit{Jill}) \sqcap (\mathit{Called} \sqcap \mathit{Patient}(\mathit{Jack})))(e))$} \\ {\footnotesize $t$} \\ \crule{EvExist}}
-aps4.1-events | i-d1 | F |     [{\textit{\ensuremath{\exists}\_e} \\ {$\exists$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle$}}]
-aps4.1-events | i-d1 | F |     [{\cnode{VP} \\ {$(\mathit{Agent}(\mathit{Jill}) \sqcap (\mathit{Called} \sqcap \mathit{Patient}(\mathit{Jack})))$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{PredCon}}
-aps4.1-events | i-d1 | F |       [{\cnode{\ensuremath{\theta}P} \\ {$\mathit{Agent}(\mathit{Jill})$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{Merge}}
-aps4.1-events | i-d1 | F |         [{\textit{Agent} \\ {$\mathit{Agent}$} \\ {\footnotesize $\langle e,\langle e,t\rangle\rangle$}}]
-aps4.1-events | i-d1 | F |         [{\textit{Jill} \\ {$\mathit{Jill}$} \\ {\footnotesize $e$}}]
+aps4.1-events | i-d1 | F |   [{\cnode{EP} \\ {$[\exists e\colon \mathit{Event}(e)]((\mathit{Agent}(\mathit{Jill}) \sqcap (\mathit{Called} \sqcap \mathit{Patient}(\mathit{Jack})))(e))$} \\ {\footnotesize\itshape formula} \\ \crule{EvExist}}
+aps4.1-events | i-d1 | F |     [{\textit{\ensuremath{\exists}}$_{e}$ \\ {$\exists$} \\ {\footnotesize\itshape quantifier symbol}}]
+aps4.1-events | i-d1 | F |     [{\cnode{VP} \\ {$(\mathit{Agent}(\mathit{Jill}) \sqcap (\mathit{Called} \sqcap \mathit{Patient}(\mathit{Jack})))$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{PredCon}}
+aps4.1-events | i-d1 | F |       [{\cnode{\ensuremath{\theta}P} \\ {$\mathit{Agent}(\mathit{Jill})$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{Merge}}
+aps4.1-events | i-d1 | F |         [{\textit{Agent} \\ {$\mathit{Agent}$} \\ {\footnotesize\itshape two-place predicate}}]
+aps4.1-events | i-d1 | F |         [{\textit{Jill} \\ {$\mathit{Jill}$} \\ {\footnotesize\itshape individual constant}}]
 aps4.1-events | i-d1 | F |       ]
-aps4.1-events | i-d1 | F |       [{\cnode{V\ensuremath{'}} \\ {$(\mathit{Called} \sqcap \mathit{Patient}(\mathit{Jack}))$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{PredCon}}
-aps4.1-events | i-d1 | F |         [{\textit{called} \\ {$\mathit{Called}$} \\ {\footnotesize $\langle e,t\rangle$}}]
-aps4.1-events | i-d1 | F |         [{\cnode{\ensuremath{\theta}P} \\ {$\mathit{Patient}(\mathit{Jack})$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{Merge}}
-aps4.1-events | i-d1 | F |           [{\textit{Patient} \\ {$\mathit{Patient}$} \\ {\footnotesize $\langle e,\langle e,t\rangle\rangle$}}]
-aps4.1-events | i-d1 | F |           [{\textit{Jack} \\ {$\mathit{Jack}$} \\ {\footnotesize $e$}}]
+aps4.1-events | i-d1 | F |       [{\cnode{V\ensuremath{'}} \\ {$(\mathit{Called} \sqcap \mathit{Patient}(\mathit{Jack}))$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{PredCon}}
+aps4.1-events | i-d1 | F |         [{\textit{called} \\ {$\mathit{Called}$} \\ {\footnotesize\itshape one-place predicate}}]
+aps4.1-events | i-d1 | F |         [{\cnode{\ensuremath{\theta}P} \\ {$\mathit{Patient}(\mathit{Jack})$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{Merge}}
+aps4.1-events | i-d1 | F |           [{\textit{Patient} \\ {$\mathit{Patient}$} \\ {\footnotesize\itshape two-place predicate}}]
+aps4.1-events | i-d1 | F |           [{\textit{Jack} \\ {$\mathit{Jack}$} \\ {\footnotesize\itshape individual constant}}]
 aps4.1-events | i-d1 | F |         ]
 aps4.1-events | i-d1 | F |       ]
 aps4.1-events | i-d1 | F |     ]
@@ -94,23 +94,23 @@ aps5.1-tense | i-d2 | F | %   \usepackage{forest}
 aps5.1-tense | i-d2 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
 aps5.1-tense | i-d2 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
 aps5.1-tense | i-d2 | F | % ============================================================
-aps5.1-tense | i-d2 | F | % "Jack fell."
+aps5.1-tense | i-d2 | F | % "Jack fell. (LF)"
 aps5.1-tense | i-d2 | F | \begin{forest}
 aps5.1-tense | i-d2 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
-aps5.1-tense | i-d2 | F |   [{\cnode{TP} \\ {$[\exists e\colon (\mathit{Patient}(\mathit{Jack}) \sqcap \mathit{Fall})(e)](\mathit{Past}(e))$} \\ {\footnotesize $t$} \\ \crule{Merge}}
-aps5.1-tense | i-d2 | F |     [{\cnode{EP} \\ {$[\exists e\colon (\mathit{Patient}(\mathit{Jack}) \sqcap \mathit{Fall})(e)]$} \\ {\footnotesize $\langle \langle e,t\rangle,t\rangle$} \\ \crule{IndexedDaughter}}
-aps5.1-tense | i-d2 | F |       [{\textit{\ensuremath{\exists}\_e} \\ {$\exists$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle$}}]
-aps5.1-tense | i-d2 | F |       [{\cnode{VP} \\ {$(\mathit{Patient}(\mathit{Jack}) \sqcap \mathit{Fall})$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{PredCon}}
-aps5.1-tense | i-d2 | F |         [{\cnode{\ensuremath{\theta}P} \\ {$\mathit{Patient}(\mathit{Jack})$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{Merge}}
-aps5.1-tense | i-d2 | F |           [{\textit{Patient} \\ {$\mathit{Patient}$} \\ {\footnotesize $\langle e,\langle e,t\rangle\rangle$}}]
-aps5.1-tense | i-d2 | F |           [{\textit{Jack} \\ {$\mathit{Jack}$} \\ {\footnotesize $e$}}]
+aps5.1-tense | i-d2 | F |   [{\cnode{TP} \\ {$[\exists e\colon (\mathit{Patient}(\mathit{Jack}) \sqcap \mathit{Fall})(e)](\mathit{Past}(e))$} \\ {\footnotesize\itshape formula} \\ \crule{Merge}}
+aps5.1-tense | i-d2 | F |     [{\cnode{EP} \\ {$[\exists e\colon (\mathit{Patient}(\mathit{Jack}) \sqcap \mathit{Fall})(e)]$} \\ {\footnotesize\itshape quantifier} \\ \crule{IndexedDaughter}}
+aps5.1-tense | i-d2 | F |       [{\textit{\ensuremath{\exists}}$_{e}$ \\ {$\exists$} \\ {\footnotesize\itshape quantifier symbol}}]
+aps5.1-tense | i-d2 | F |       [{\cnode{VP} \\ {$(\mathit{Patient}(\mathit{Jack}) \sqcap \mathit{Fall})$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{PredCon}}
+aps5.1-tense | i-d2 | F |         [{\cnode{\ensuremath{\theta}P} \\ {$\mathit{Patient}(\mathit{Jack})$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{Merge}}
+aps5.1-tense | i-d2 | F |           [{\textit{Patient} \\ {$\mathit{Patient}$} \\ {\footnotesize\itshape two-place predicate}}]
+aps5.1-tense | i-d2 | F |           [{\textit{Jack} \\ {$\mathit{Jack}$} \\ {\footnotesize\itshape individual constant}}]
 aps5.1-tense | i-d2 | F |         ]
-aps5.1-tense | i-d2 | F |         [{\textit{fell} \\ {$\mathit{Fall}$} \\ {\footnotesize $\langle e,t\rangle$}}]
+aps5.1-tense | i-d2 | F |         [{\textit{fell} \\ {$\mathit{Fall}$} \\ {\footnotesize\itshape one-place predicate}}]
 aps5.1-tense | i-d2 | F |       ]
 aps5.1-tense | i-d2 | F |     ]
-aps5.1-tense | i-d2 | F |     [{\cnode{TP} \\ {$\mathit{Past}(e)$} \\ {\footnotesize $t$} \\ \crule{Merge}}
-aps5.1-tense | i-d2 | F |       [{\textit{Past} \\ {$\mathit{Past}$} \\ {\footnotesize $\langle e,t\rangle$}}]
-aps5.1-tense | i-d2 | F |       [{\textit{e} \\ {$e$} \\ {\footnotesize $e$}}]
+aps5.1-tense | i-d2 | F |     [{\cnode{TP} \\ {$\mathit{Past}(e)$} \\ {\footnotesize\itshape formula} \\ \crule{Merge}}
+aps5.1-tense | i-d2 | F |       [{\textit{Past} \\ {$\mathit{Past}$} \\ {\footnotesize\itshape one-place predicate}}]
+aps5.1-tense | i-d2 | F |       [{\textit{e} \\ {$e$} \\ {\footnotesize\itshape variable}}]
 aps5.1-tense | i-d2 | F |     ]
 aps5.1-tense | i-d2 | F |   ]
 aps5.1-tense | i-d2 | F | \end{forest}

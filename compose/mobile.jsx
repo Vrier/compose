@@ -348,7 +348,7 @@ function FocusStage({ self, mother, daughters, layout, statusOf, routeIds, onGo,
     }
   }
 
-  const word = (d) => (d.trace ? <><i>t</i><sub>{d.trace}</sub></> : d.index ? d.index : <Notation {...window.LC.wordSource(d.label)} />);
+  const word = (d) => (d.trace ? <><i>t</i><sub>{d.trace}</sub></> : d.index ? d.index : <><Notation {...window.LC.wordSource(d.label)} />{d.sub && <sub className="leaf-ix">{d.sub}</sub>}</>);
   const chip = (d) => {
     // S114: the formula with the marks the links read (useLinks in views.jsx)
     const shown = d.linked || { part: undefined, term: d.m && d.m.term };
@@ -358,7 +358,7 @@ function FocusStage({ self, mother, daughters, layout, statusOf, routeIds, onGo,
     if (d.altLeaf && !d.m) return <span className="node-meaning pending is-ready">{d.toWrite ? 'write its entry' : 'choose an entry'}</span>;
     if (d.m && (!d.leaf || showLeaves)) {
       return <><span className="node-meaning" data-fn={d.node.id} data-part={shown.part}><Notation ast={shown.term} /></span>
-        <span className="node-type-badge"><TypeBadge type={d.m.type} /></span></>;
+        <span className="node-type-badge"><TypeBadge type={d.m.type} m={d.m} /></span></>;
     }
     if (!d.leaf && !d.m) return <span className={'node-meaning pending' + (d.status === 'ready' ? ' is-ready' : '')}>{d.status === 'ready' ? 'ready' : 'awaiting children'}</span>;
     return null;

@@ -1178,6 +1178,20 @@
     }
     return null;
   }
+  // S159: the category as the badges name it, in place of a type: the book states
+  // none. A constant is told from a variable by its letter, as SL writes the two.
+  const SL_CAT_SHORT = { const: 'individual constant', var: 'variable', pred1: 'one-place predicate', pred2: 'two-place predicate',
+    formula: 'formula', quantifier: 'quantifier', det: 'quantifier symbol', neg: 'negation' };
+  function slKind(m) {
+    const c = slCategory(m);
+    if (c !== 'term') return c;
+    return m.term.t === 'sym' && /^[a-z]['’\d]*$/.test(m.term.name) ? 'var' : 'const';
+  }
+  // A leaf that carries an index, every_x: its word and the index, or null.
+  function slIndexed(set, word) {
+    const m = set && set.idiom ? String(word || '').match(/^(.+)_([A-Za-z][A-Za-z0-9'’]*)$/) : null;
+    return m && set.lex[m[1]] && set.typeEnv[m[2]] !== undefined ? { word: m[1], index: m[2] } : null;
+  }
   const slShow = (m) => E.slToStr(m.term);
   const slIsA = (m) => SL_CAT_NAME[slCategory(m)] || 'not an expression of SL';
 
@@ -2082,11 +2096,14 @@
       if (node.children && node.children.length) {
         parts.push('\\cnode{' + latexTextEscape(node.label || '·') + '}');
       } else {
-        parts.push('\\textit{' + latexTextEscape((node.word && plainLeaf(node.word)) || node.label || '') + '}');
+        const ix = E.notation() === 'aps' && String(node.word || '').match(/^(.+)_([a-z]['’]?)$/);   // S159: every_x
+        parts.push('\\textit{' + latexTextEscape(ix ? ix[1] : (node.word && plainLeaf(node.word)) || node.label || '') + '}' + (ix ? '$_{' + ix[2].replace('’', "'") + '}$' : ''));
       }
       if (m && m.term != null) {
         parts.push('{$' + E.toLaTeX(m.term) + '$}');
-        if (m.type != null) parts.push('{\\footnotesize $' + E.typeToLaTeX(m.type) + '$}');
+        const cat = E.notation() === 'aps' ? SL_CAT_SHORT[slKind(m)] : null;   // S159: the book has categories and no types
+        if (cat) parts.push('{\\footnotesize\\itshape ' + cat + '}');
+        else if (m.type != null) parts.push('{\\footnotesize $' + E.typeToLaTeX(m.type) + '$}');
         if (m.rule && m.rule !== 'lex' && m.rule !== 'trace') parts.push('\\crule{' + latexTextEscape(m.rule) + '}');
       }
       const cell = '{' + parts.join(' \\\\ ') + '}';
@@ -2104,7 +2121,7 @@
   // Universal module footer (W13f): mirror of engine.js.
   const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, applicable, candidateRules, inferType, expandList, refreshVars, SHIFTERS, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, applyQR, derivationToLaTeX,
     // the aps idiom (S86)
-    candidateRulesFor, slLeaf, slCategory, SL_CAT_NAME, SL_RULES, raisableSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
+    candidateRulesFor, slLeaf, slIndexed, slCategory, slKind, SL_CAT_NAME, SL_CAT_SHORT, SL_RULES, raisableSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
     // Lambda Calculator files (S91)
     isLC, parseIn, printIn, traceOf, treeIndexOf: indexOf, isVacuous, indexTypes, indexVar, plainLeaf, typedLeafIssues, leafMeaning, candidateFC, candidateEFA,
     readType, typeAlphaEqual, conversionStep, LBD_MESSAGE, compositionReach, waysOn,

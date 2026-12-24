@@ -316,7 +316,7 @@
             "derivations": [
               {
                 "id": "d1",
-                "sentence": "Some person liked every dish.",
+                "sentence": "Some person liked every dish. (some > every)",
                 "tree": "[.VP [.DP some_y person ] [.VP [.DP every_x dish ] [.VP y [.V′ liked x ] ] ] ]",
                 "targets": [
                   "some > every: [∃y: Person(y)]([∀x: Dish(x)](Liked(x)(y)))"
@@ -327,7 +327,7 @@
               },
               {
                 "id": "d2",
-                "sentence": "Some person liked every dish.",
+                "sentence": "Some person liked every dish. (every > some)",
                 "tree": "[.VP [.DP every_x dish ] [.VP [.DP some_y person ] [.VP y [.V′ liked x ] ] ] ]",
                 "targets": [
                   "every > some: [∀x: Dish(x)]([∃y: Person(y)](Liked(x)(y)))"
@@ -356,7 +356,7 @@
               },
               {
                 "id": "d2",
-                "sentence": "Every character didn’t survive.",
+                "sentence": "Every character didn’t survive. (not > every)",
                 "tree": "[.NegP not [.VP [.DP every_x character ] [.VP x survived ] ] ]",
                 "targets": [
                   "not > every: ¬([∀x: Character(x)](Survived(x)))"
@@ -367,7 +367,7 @@
               },
               {
                 "id": "d3",
-                "sentence": "Every character didn’t survive.",
+                "sentence": "Every character didn’t survive. (every > not)",
                 "tree": "[.NegP [.DP every_x character ] [.NegP not [.VP x survived ] ] ]",
                 "targets": [
                   "every > not: [∀x: Character(x)](¬(Survived(x)))"
@@ -385,7 +385,7 @@
             "derivations": [
               {
                 "id": "d1",
-                "sentence": "Some bottle fell.",
+                "sentence": "Some bottle fell. (left in place)",
                 "tree": "[.VP [.DP some_x bottle ] fell ]",
                 "reading": {
                   "section": "3.3"
@@ -672,7 +672,7 @@
             "derivations": [
               {
                 "id": "d1",
-                "sentence": "Jack met every actor who Sue likes.",
+                "sentence": "Jack met every actor who Sue likes. (left in place)",
                 "tree": "[.VP Jack [.V′ met [.DP every_z [.NP actor [.CP who_x [.VP Sue [.V′ likes x ] ] ] ] ] ] ]",
                 "reading": {
                   "section": "3.3"
@@ -845,7 +845,7 @@
             "derivations": [
               {
                 "id": "d1",
-                "sentence": "Every tourist smiled.",
+                "sentence": "Every tourist smiled. (raised to EP)",
                 "tree": "[.EP [.DP every_x tourist ] [.EP ∃_e [.VP [.θP Agent x ] smiled ] ] ]",
                 "targets": [
                   "[∀x: Tourist(x)]([∃e: Event(e)]((Agent(x) ⊓ Smiled)(e)))"
@@ -856,7 +856,7 @@
               },
               {
                 "id": "d2",
-                "sentence": "Every tourist smiled.",
+                "sentence": "Every tourist smiled. (raised to VP)",
                 "tree": "[.EP ∃_e [.VP [.DP every_x tourist ] [.VP [.θP Agent x ] smiled ] ] ]",
                 "reading": {
                   "section": "4.2"
@@ -982,7 +982,7 @@
             "derivations": [
               {
                 "id": "d1",
-                "sentence": "Jack fell.",
+                "sentence": "Jack fell. (base structure)",
                 "tree": "[.TP Past [.EP ∃_e [.VP [.θP Patient Jack ] fell ] ] ]",
                 "reading": {
                   "section": "5.1.3"
@@ -990,7 +990,7 @@
               },
               {
                 "id": "d2",
-                "sentence": "Jack fell.",
+                "sentence": "Jack fell. (LF)",
                 "tree": "[.TP [.EP ∃_e [.VP [.θP Patient Jack ] fell ] ] [.TP Past e ] ]",
                 "targets": [
                   "[∃e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"
@@ -1044,7 +1044,7 @@
             "derivations": [
               {
                 "id": "d1",
-                "sentence": "Jack didn’t fall.",
+                "sentence": "Jack didn’t fall. (part [A])",
                 "tree": "[.TP [.EP ∃_e [.VP [.θP Patient Jack ] fall ] ] [.TP Past [.NegP not e ] ] ]",
                 "reading": {
                   "section": "5.1.3"
@@ -1052,7 +1052,7 @@
               },
               {
                 "id": "d2",
-                "sentence": "Jack didn’t fall.",
+                "sentence": "Jack didn’t fall. (part [B])",
                 "tree": "[.TP [.NegP NOT_e [.VP [.θP Patient Jack ] fall ] ] [.TP Past e ] ]",
                 "targets": [
                   "[No e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"

@@ -135,6 +135,18 @@ ok(C.termCard('nothing') === null, 'a term with no definition has no card');
   }
   // S146: the palette of the book's logic has its own, and a name that is the key is not said twice
   for (const g of Object.keys(C.SL_SYMS)) { const c = C.cardFor(C.symCard(g, null, 'aps')); ok(!!c && c.kicker === 'Symbol' && text(c.say) === C.SL_SYMS[g][1].replace(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g, '$1'), 'the SL key ' + g + ' has a card'); }
+  // S159: with the book's logic on, terms and refusals speak of categories, and no definition of its own names a type
+  E.withNotation('aps', () => {
+    const keys = (t) => Array.from(t.matchAll(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g), (m) => m[2] || m[1]);
+    for (const [k, d] of Object.entries(C.SL_TERMS).concat(Object.entries(C.CATS))) {
+      ok(!/⟨|\btypes?\b/.test(d.text), 'the definition of ' + k + ' names no type');
+      for (const l of keys(d.text)) ok(l.startsWith('cat:') ? !!C.CATS[l.slice(4)] : !!C.SL_TERMS[l], k + ' leads to ' + l);
+    }
+    for (const k of Object.keys(F.SL_CAT_SHORT)) ok(C.cardFor('cat:' + k).title.toLowerCase() === F.SL_CAT_SHORT[k], 'the badge ' + k + ' has its card');
+    eq(C.gloss('a quantifier takes a formula as its scope, and Fell is a one-place predicate.').filter((x) => x.term).map((x) => x.term).join(' '), 'cat:quantifier cat:formula scope cat:pred1', 'a refusal leads to the categories');
+    eq(C.cardFor('predicate').say.map((x) => x.text).join('').slice(0, 27), 'An expression of SL that is', 'predicate is the book’s');
+  });
+  ok(/type/.test(text(C.cardFor('predicate').say)), 'and elsewhere it keeps its type');
   eq(C.cardFor(C.symCard('No', null, 'aps')).title, 'No', 'the key No is titled once');
   ok(/∀x: φ/.test(text(C.cardFor(C.symCard('∀', null, 'aps')).say)) && !/∀x: φ/.test(text(C.cardFor(C.symCard('∀')).say)), 'the quantifier is described as the worksheet writes it');
   // every key of the three palettes has a card, the variables and the punctuation of a touch screen aside

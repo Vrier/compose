@@ -157,7 +157,7 @@
       "derivations": [
         {
           "id": "d1",
-          "sentence": "Every tourist smiled.",
+          "sentence": "Every tourist smiled. (raised to EP)",
           "tree": "[.EP [.DP every_x tourist ] [.EP ∃_e [.VP [.θP Agent x ] smiled ] ] ]",
           "targets": [
             "[∀x: Tourist(x)]([∃e: Event(e)]((Agent(x) ⊓ Smiled)(e)))"
@@ -168,7 +168,7 @@
         },
         {
           "id": "d2",
-          "sentence": "Every tourist smiled.",
+          "sentence": "Every tourist smiled. (raised to VP)",
           "tree": "[.EP ∃_e [.VP [.DP every_x tourist ] [.VP [.θP Agent x ] smiled ] ] ]",
           "reading": {
             "section": "4.2"

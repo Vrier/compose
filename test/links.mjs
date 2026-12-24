@@ -203,7 +203,7 @@ const derive = (file, tree, raise) => {
 }
 {
   const d = derive('aps3.2-quantifiers', '[.VP [.DP some_y person ] [.VP [.DP every_x dish ] [.VP y [.V′ liked x ] ] ] ]'), M = d.M;
-  expect('the book\'s quantifier phrase', show(M, L.nodeLink(M, d.at('some_y person'))), { say: '“some person” binds y. Its part of the formulas above is marked.', boxes: '«DP» «y»' });
+  expect('the book\'s quantifier phrase', show(M, L.nodeLink(M, d.at('some_y person'))), { say: '“some person” binds y. Its part of the formulas above is marked.', boxes: '«DP» «some_y» «y»' });
   const top = tokens(E.toLinkedHTML(L.termAt(M, d.root.id, 'm'))), k = L.nodeLink(M, d.at('some_y person')).marks.find((x) => x.id === d.root.id), y = L.lit(M, k, top);
   eq(top.map((t, i) => (y[i] ? '«' + t.text + '»' : t.text)).join('').replace(/»«/g, ''), '«[∃y: Person(y)](»[∀x: Dish(x)](Liked(x)(«y»))«)»', 'its part of the sentence, and the variable in its scope');
   expect('the book\'s free variable', show(M, L.varLink(M, tok(M, d.at('liked x'), 'm', (t) => t.v === 'x'))), { say: 'x is free here, and is bound higher up.', boxes: '«x»' });
@@ -268,12 +268,36 @@ for (const f of files) {
     for (const id in M.at) {
       if (!L.isWord(M, id)) continue;
       wordsSeen++;
-      const link = L.nodeLink(M, id), w = String(M.at[id].node.word).toLowerCase();
+      const link = L.nodeLink(M, id), ix = F.slIndexed(M.set, M.at[id].node.word), w = String(ix ? ix.word : M.at[id].node.word).toLowerCase();
       ok(!!link && Array.isArray(link.words) && link.words.indexOf(w) !== -1, here + ': the leaf ' + w + ' names its word');
     }
   }
 }
 ok(wordsSeen > 1500 && entriesSeen > 1500, 'the words of the library were read', wordsSeen + ' leaves, ' + entriesSeen + ' entries');
+
+/* ---- G2. The indices of the book's trees (S159) */
+{
+  const bare = (key, src) => { const d = derive(key, src); return { d, M: L.model(d.set, d.root, (x) => (leaf(x) ? solved(d.set, d.root)(x) : null)) }; };
+  const id = (M, w, n) => Object.keys(M.at).filter((k) => M.at[k].leaf && M.at[k].node.word === w)[n || 0];
+  const see = (M, x) => { const l = L.nodeLink(M, x); return l && l.say + ' | ' + l.boxes.map((b) => M.at[b.id].node.word || M.at[b.id].node.label).join(' '); };
+  const two = '[.VP [.DP some_y person ] [.VP [.DP every_x dish ] [.VP y [.V′ liked x ] ] ] ]';
+  { const { d, M } = bare('aps3.2-quantifiers', two);
+    const want = '“every dish” carries the index x, which binds x in “y liked x”. | every_x DP x';
+    eq(see(M, id(M, 'every_x')), want, 'an index before anything is translated');
+    eq(see(M, id(M, 'x')), want, 'and from the copy');
+    eq(see(M, d.at('every_x dish')), want, 'and from the phrase');
+    eq(JSON.stringify(L.nodeLink(M, id(M, 'every_x')).words), '["every"]', 'the determiner lights its entry');
+    ok(!L.isWord(M, id(M, 'x')), 'a copy of an index is no word of the lexicon');
+    ok(L.leavesOf(M, ['every']).length === 1, 'the entry of every finds every_x'); }
+  { const M = derive('aps3.2-quantifiers', two).M, l = L.nodeLink(M, id(M, 'y'));
+    eq(l.boxes.map((b) => M.at[b.id].node.word || M.at[b.id].node.label).join(' '), 'some_y DP y', 'composed, the same nodes');
+    ok(l.marks.some((k) => k.bn === 'y' && k.id === M.root.id), 'and the binder in the formula of the sentence'); }
+  { const { M } = bare('aps3.2-quantifiers', '[.VP [.DP some_x bottle ] fell ]'); eq(see(M, id(M, 'some_x')), '“some bottle” carries the index x. The node beside it holds no x to bind. | some_x DP', 'a phrase left in place binds nothing'); }
+  { const { M } = bare('aps3.4-modifiers', '[.VP she_y smiled ]'); eq(see(M, id(M, 'she_y')), 'y is free: no index in this tree binds it. | she_y', 'a pronoun that nothing binds'); }
+  { const { M } = bare('aps3.4-modifiers', '[.VP [.DP every_y musician ] [.VP y [.V′ nominated herself_y ] ] ]'); eq(see(M, id(M, 'every_y')).split(' | ')[1], 'every_y DP y herself_y', 'the reflexive is bound with the copy'); }
+  { const { M } = bare('aps3.4-modifiers', '[.VP Jack [.V′ met [.DP every_z [.NP actor [.CP who_x [.VP Sue [.V′ likes x ] ] ] ] ] ] ]'); eq(see(M, id(M, 'x')), '“who” carries the index x, which binds x in “Sue likes x”. | who_x x', 'the index of a relative pronoun'); }
+  { const { M } = bare('aps4.1-events', '[.EP ∃_e [.VP [.θP Agent Jill ] [.V′ called [.θP Patient Jack ] ] ] ]'); ok(!/carries the index/.test(see(M, id(M, '∃_e')) || ''), 'EvExist binds in the event phrase, and nothing is said of a sister'); }
+}
 
 /* ---- H. A target and the words its parts come from (S157) */
 let laid = 0, unlaid = 0, reachedN = 0;

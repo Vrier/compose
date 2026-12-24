@@ -110,7 +110,7 @@
       "derivations": [
         {
           "id": "d1",
-          "sentence": "Jack fell.",
+          "sentence": "Jack fell. (base structure)",
           "tree": "[.TP Past [.EP ∃_e [.VP [.θP Patient Jack ] fell ] ] ]",
           "reading": {
             "section": "5.1.3"
@@ -118,7 +118,7 @@
         },
         {
           "id": "d2",
-          "sentence": "Jack fell.",
+          "sentence": "Jack fell. (LF)",
           "tree": "[.TP [.EP ∃_e [.VP [.θP Patient Jack ] fell ] ] [.TP Past e ] ]",
           "targets": [
             "[∃e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"
@@ -172,7 +172,7 @@
       "derivations": [
         {
           "id": "d1",
-          "sentence": "Jack didn’t fall.",
+          "sentence": "Jack didn’t fall. (part [A])",
           "tree": "[.TP [.EP ∃_e [.VP [.θP Patient Jack ] fall ] ] [.TP Past [.NegP not e ] ] ]",
           "reading": {
             "section": "5.1.3"
@@ -180,7 +180,7 @@
         },
         {
           "id": "d2",
-          "sentence": "Jack didn’t fall.",
+          "sentence": "Jack didn’t fall. (part [B])",
           "tree": "[.TP [.NegP NOT_e [.VP [.θP Patient Jack ] fall ] ] [.TP Past e ] ]",
           "targets": [
             "[No e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"

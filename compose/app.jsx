@@ -2951,7 +2951,7 @@ function App() {
     if (!set) return [];
     if (!(problem && problem.tree)) return set.lexList;
     const treeWords = new Set();
-    (function walk(n){ if((!n.children||!n.children.length)&&n.word) treeWords.add(n.word.toLowerCase()); (n.children||[]).forEach(walk); })(window.LCFormat.parseTree(problem.tree));
+    (function walk(n){ if((!n.children||!n.children.length)&&n.word) { treeWords.add(n.word.toLowerCase()); const ix = window.LCFormat.slIndexed(set, n.word); if (ix) treeWords.add(ix.word.toLowerCase()); } (n.children||[]).forEach(walk); })(window.LCFormat.parseTree(problem.tree));
     return set.lexList.filter(e => e.words.some(w => treeWords.has(w.toLowerCase())));
   }, [set, problem]);
 
@@ -2990,7 +2990,7 @@ function App() {
     return (
           <div className="lex-item" key={i} data-lexrow={JSON.stringify(e.words || [])}>
             <div className="lex-word">{e.words.join(', ')}
-              {e.type && <span className="lex-type" data-card={'type:' + (typeof e.type === 'string' ? e.type : E.typeToStr(e.type))} {...cardStop}><TypeBadge type={e.type} /></span>}</div>
+              {e.type && <span className="lex-type" data-card={catOf(e) ? 'cat:' + catOf(e) : 'type:' + (typeof e.type === 'string' ? e.type : E.typeToStr(e.type))} {...cardStop}><TypeBadge type={e.type} m={e} /></span>}</div>
             {e.term && <div className="lex-den"><Notation ast={e.term} /></div>}
             {!e.term && e.kind && <div className="lex-den" style={{ fontSize: 13, color: 'var(--muted)' }}>{
               e.kind === 'pronoun' ? 'Pronoun: translates as its index'

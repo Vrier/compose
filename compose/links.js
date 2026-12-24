@@ -238,6 +238,50 @@
     const t = lastPart(r).term, sister = p.kids.find((k) => k !== id);
     return E.slIsPrefix(t) ? { v: t.arg.v, sister } : null;
   }
+  // S159: an index of the book's trees and what it binds, from the tree alone, so
+  // that it can be followed before anything is translated. A determiner's index
+  // binds in the sister of its phrase and a relative pronoun's in its own sister.
+  // EvExist binds inside the event phrase itself, and its ∃ is left out.
+  const slOf = (M, id) => { const r = M.at[id]; return M.set && M.set.idiom && r && r.leaf ? F.slLeaf(r.node, M.set) : null; };
+  const kidsOf = (M, id) => (M.at[id].node.children || []).map((c) => c.id);
+  function binds(M, id) {
+    const l = slOf(M, id), p = l && M.at[id].parent;
+    if (!p || !l.index) return null;
+    if (l.marker === 'rel') return { v: l.index, phrase: id, over: kidsOf(M, p).filter((k) => k !== id), at: p };
+    if (l.rule !== 'lex' || (M.set.config && M.set.config.evex && l.word === '∃') || !M.at[p].parent) return null;
+    return { v: l.index, phrase: p, over: kidsOf(M, M.at[p].parent).filter((k) => k !== p), at: M.at[p].parent };
+  }
+  const ownIndex = (M, id) => kidsOf(M, id).find((k) => { const b = binds(M, k); return b && b.phrase === id; }) || null;
+  // the nearest index above that binds the copy or the pronoun `id`
+  function indexOver(M, id, v) {
+    for (let at = id; M.at[at].parent; at = M.at[at].parent) {
+      for (const s of kidsOf(M, M.at[at].parent)) {
+        if (s === at) continue;
+        const d = binds(M, s) ? s : ownIndex(M, s), b = d && binds(M, d);
+        if (b && b.v === v && b.over.indexOf(at) !== -1) return d;
+      }
+    }
+    return null;
+  }
+  function indexLink(M, id) {
+    const l = slOf(M, id); if (!l) return null;
+    const v = l.rule === 'trace' ? l.term.name : null, d = v ? indexOver(M, id, v) : id, b = d && binds(M, d);
+    if (v && !b) return { kind: 'binding', id, ix: v, boxes: [{ id, c: 'a' }], marks: [], say: v + ' is free: no index in this tree binds it.' };
+    if (!b) return null;
+    const boxes = [{ id: d, c: 'a' }], marks = [];
+    if (b.phrase !== d) boxes.push({ id: b.phrase, c: 'a' });
+    b.over.forEach((top) => {
+      const c = freeUnder(M, top, b.v), mine = (x) => indexOver(M, x, b.v) === d;
+      c.boxes.filter((x) => mine(x.id)).forEach((x) => boxes.push(x)); marks.push.apply(marks, c.marks.filter((x) => !M.at[x.id].leaf || mine(x.id)));
+    });
+    const n = boxes.length - (b.phrase !== d ? 2 : 1);
+    // the quantifier or the λ it becomes, and the formula the quantifier stands in front of
+    if (b.phrase !== d && M.at[b.phrase].parts.length) marks.push({ id: b.phrase, part: '*', b: 1, c: 'a' });
+    if (M.at[b.at].parts.length) marks.push({ id: b.at, part: '*', bn: b.v, c: 'a' });
+    return { kind: 'binding', id, ix: b.v, boxes, marks,
+      say: say(M, b.phrase) + ' carries the index ' + b.v + (n ? ', which binds ' + b.v + ' in ' + b.over.map((k) => say(M, k)).join(' and ') + '.' : '. The node beside it holds no ' + b.v + ' to bind.') };
+  }
+  const phraseIndex = (M, id) => { const d = M.set && M.set.idiom ? ownIndex(M, id) : null; return d ? indexLink(M, d) : null; };
   // Where a phrase goes: its index and traces, and its part of what is above.
   function phraseLink(M, id) {
     const r = M.at[id]; if (!r) return null;
@@ -246,6 +290,7 @@
     const c = P ? boundBy(M, P) : I ? freeUnder(M, I.sister, I.v) : { boxes: [], marks: [] };
     const above = up(M, id).filter((a) => M.at[a].parts.some((p) => holds(M, p.term, id))).map((a) => ({ id: a, part: '*', under: id, c: 'a' }));
     if (!P && !c.boxes.length && !above.length) return null;
+    if (I) { const d = ownIndex(M, id); if (d) c.boxes.unshift({ id: d, c: 'a' }); }
     const trace = P && c.boxes.some((b) => traceIx(M.set, M.at[b.id].node) === c.idx);
     const bit = P ? (trace ? ' left the trace t' + sub(c.idx) + ', which the index ' + c.idx + ' binds' : ' goes with the index ' + c.idx) : c.boxes.length ? ' binds ' + nameOf(I.v) : '';
     return { kind: 'phrase', id, boxes: [{ id, c: 'a' }].concat(c.boxes), marks: above.concat(c.marks),
@@ -284,15 +329,20 @@
   // index, a word that means nothing and a leaf with an entry of its own in
   // the tree are none. `wordKey` is the word as the Lexicon tab compares it.
   const wordKey = (w) => String(w || '').toLowerCase();
+  // S159: in the book's trees a determiner carries its index, every_x, and is the
+  // word every; a copy of an index is no word
+  const baseWord = (M, n) => { const x = F.slIndexed(M.set, n.word); return x ? x.word : n.word; };
+  const isCopy = (M, n) => { const l = M.set && M.set.idiom ? F.slLeaf(n, M.set) : null; return !!l && l.sl === 'Variable'; };
   const isWord = (M, id) => {
     const r = M.at[id], n = r && r.node;
+    if (n && r.leaf && isCopy(M, n)) return false;
     return !!n && r.leaf && !!n.word && n.entry == null && !F.traceOf(M.set, n.word) && indexOf(M.set, n) === null && !(F.isVacuous && F.isVacuous(M.set, n));
   };
   // the leaves that hold one of an entry's words, in the order of the tree
   function leavesOf(M, words) {
     const want = new Set((words || []).map(wordKey)), out = [];
     if (!M) return out;
-    (function walk(n) { if (isWord(M, n.id) && want.has(wordKey(n.word))) out.push(n.id); (n.children || []).forEach(walk); })(M.root);
+    (function walk(n) { if (isWord(M, n.id) && want.has(wordKey(baseWord(M, n)))) out.push(n.id); (n.children || []).forEach(walk); })(M.root);
     return out;
   }
   // `from` is 'tree' for a leaf pointed at and 'lexicon' for an entry of the
@@ -311,13 +361,13 @@
       });
     });
     const n = ids.length, part = above ? ', and its part of the formulas above is marked.' : '.';
-    return { kind: 'word', id: ids[0], ids, words: ids.map((id) => wordKey(M.at[id].node.word)), boxes: ids.map((id) => ({ id, c: 'a' })), marks,
+    return { kind: 'word', id: ids[0], ids, words: ids.map((id) => wordKey(baseWord(M, M.at[id].node))), boxes: ids.map((id) => ({ id, c: 'a' })), marks,
       say: say(M, ids[0]) + (from === 'lexicon' ? ' stands at ' + (n === 1 ? 'one place' : n + ' places') + ' in the tree' : ' takes its meaning from the lexicon') + part };
   }
   // The link of a node: where it goes for a phrase, a trace or an index, what
   // was done there for any other node. `step` asks for the second only.
   // a link reached from a word of the lexicon says which word, so that its entry lights too
-  const named = (M, id, link) => { if (link && !link.words && M && isWord(M, id)) link.words = [wordKey(M.at[id].node.word)]; return link; };
+  const named = (M, id, link) => { if (link && !link.words && M && isWord(M, id)) link.words = [wordKey(baseWord(M, M.at[id].node))]; return link; };
   const nodeLink = (M, id, step) => (step ? stepLink(M, id) : named(M, id, linkOf(M, id)));
   function linkOf(M, id) {
     const r = M && M.at[id]; if (!r) return null;
@@ -332,7 +382,8 @@
         return { kind: 'binding', id, boxes: c.boxes, marks: c.marks, say: 'The index ' + c.idx + ' binds ' + nameOf(c.v) + '.' };
       }
     }
-    return phraseLink(M, id) || stepLink(M, id) || wordLink(M, [id], 'tree');
+    if (r.leaf) { const own = indexLink(M, id); if (own) return own; }
+    return phraseLink(M, id) || stepLink(M, id) || (r.leaf ? null : phraseIndex(M, id)) || wordLink(M, [id], 'tree');
   }
   // The link of a variable or a binder in a formula. `tok` is what the token
   // says of itself: { id, part, b, v, o, text, n }, text the binder as printed

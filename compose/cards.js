@@ -65,6 +65,32 @@
   TERMS.scope = { title: 'Scope', text: 'The formula a quantifier is applied to, in which it [[binds|bind]] its variable. A quantifier with another in its scope takes wide scope: ∀ > ∃ has ∃ in the scope of ∀. A sentence with two quantifiers may have a [[linear]] and an [[inverse]] reading.' };
   TERMS.linear = { title: 'Linear scope', text: 'The reading in which the quantifiers take [[scope]] in the order they stand in the sentence: the first has the second in its scope.' };
   TERMS.inverse = { title: 'Inverse scope', text: 'The reading in which a quantifier takes [[scope]] over one that stands before it in the sentence.' };
+  // S159: on a worksheet of the aps idiom the same terms in the book's system,
+  // which has categories of SL and no types
+  const SL_TERMS = {
+    predicate: { title: 'Predicate', text: 'An expression of SL that is followed by an [[individual constant or variable|cat:term]] in parentheses. A [[one-place predicate|cat:pred1]] takes one, and a [[two-place predicate|cat:pred2]] takes two, one after the other.' },
+    scope: { title: 'Scope', text: 'The formula in parentheses after a [[quantifier|cat:quantifier]]. In [∀x: Dish(x)](Liked(x)(Jack)) the scope is Liked(x)(Jack). The quantifier [[binds|bind]] its variable there.' },
+    bind: { title: 'Binding', text: 'A [[quantifier|cat:quantifier]] binds the occurrences of its variable in its square brackets and in its [[scope]], and λ binds them in the formula after it. A variable that nothing binds is [[free]].' },
+    free: { title: 'Free variable', text: 'A [[variable|cat:var]] that no quantifier and no λ of the expression [[binds|bind]].' },
+    index: { title: 'Index', text: 'The variable written below a determiner, a pronoun or who: x in every with the index x. It is the variable of the [[quantifier|cat:quantifier]] that IndexedDaughter forms, and a copy of it stays behind when the phrase is [[raised|raising]].' },
+    trace: { title: 'Copy of an index', text: 'What a phrase leaves where it stood when it is [[raised|raising]]: its [[index]], which translates as that [[variable|cat:var]].' },
+    raising: { title: 'Quantifier Raising', text: 'A phrase with an indexed determiner is adjoined to a node higher in the tree, and a copy of its [[index]] stays where it stood. The quantifier then has the formula beside it as its [[scope]].' },
+  };
+  // the categories, by the keys of `slKind` in lcformat.js; `term` is a constant or a variable
+  const CATS = {
+    const: { title: 'Individual constant', text: 'A symbol of SL that stands for one individual. Jack and Boston are individual constants.' },
+    var: { title: 'Variable', text: 'A symbol of SL that stands for an individual and has no value of its own. x, y and z are variables. A [[quantifier|cat:quantifier]] or λ can [[bind]] one.' },
+    term: { title: 'Individual constant or variable', text: 'What a [[predicate]] takes in parentheses: a symbol for one individual, such as Jack, or a [[variable|cat:var]], such as x.' },
+    pred1: { title: 'One-place predicate', text: 'Followed by one [[individual constant or variable|cat:term]] in parentheses it gives a [[formula|cat:formula]]. Sang is a one-place predicate, and Sang(Jack) is a formula.' },
+    pred2: { title: 'Two-place predicate', text: 'Followed by one [[individual constant or variable|cat:term]] in parentheses it gives a [[one-place predicate|cat:pred1]]. With a verb the object goes in first and the subject second: Visited(Jill)(Jack) says that Jack visited Jill.' },
+    formula: { title: 'Formula', text: 'An expression of SL that is true or false, such as Sang(Jack) or [∃x: Bottle(x)](Fell(x)). One with a [[free]] variable is true or false once the variable is given a value.' },
+    quantifier: { title: 'Quantifier', text: 'A [[quantifier symbol|cat:det]] with a variable and a formula that restricts it, in square brackets: [∃x: Bottle(x)]. A formula in parentheses follows it, which is its [[scope]].' },
+    det: { title: 'Quantifier symbol', text: '∀, ∃, No or The, the translation of a determiner. With an [[index]] and a one-place predicate it forms a [[quantifier|cat:quantifier]].' },
+    neg: { title: 'Negation', text: '¬, the translation of not. A [[formula|cat:formula]] in parentheses follows it, and the result is true if that formula is false.' },
+  };
+  const inSL = () => E.notation() === 'aps';
+  const SL_NAMES = [[/\btwo-place predicates?\b/, 'cat:pred2'], [/\bone-place predicates?\b/, 'cat:pred1'], [/\bindividual constant or variable\b/, 'cat:term'], [/\bquantifier symbols?\b/, 'cat:det'],
+    [/\bquantifiers?\b/, 'cat:quantifier'], [/\bformulas?\b/, 'cat:formula'], [/\bnegation\b/, 'cat:neg'], [/\bvariables?\b/, 'cat:var']];
   // the tag of a reading (S113: linear, inverse, bound, free, unbound) and the term that defines it
   const TAGS = { linear: 'linear', inverse: 'inverse', bound: 'bind', free: 'free', unbound: 'free' };
   // the symbols of the palette: a name, what the symbol does
@@ -218,7 +244,7 @@
         say: sentence(link.say, link.key), def: null, step: null, foot: [{ label: 'Lexicon', ref: 'lexicon' }].concat(foot(false)) };
     }
     const tok = spec && spec.tok;
-    return { kicker: 'Binding', title: tok ? (tok.b ? tok.text : nameOf(tok.v || '')) : tr ? trName : isIx ? 'Index ' + ix : '',
+    return { kicker: 'Binding', title: tok ? (tok.b ? tok.text : nameOf(tok.v || '')) : tr ? trName : isIx ? 'Index ' + ix : link.ix ? 'Index ' + link.ix : '',
       say: sentence(link.say, link.key), def: null, step: null, foot: foot(false) };
   }
   // The card of a type, read as a type badge prints it.
@@ -239,7 +265,8 @@
     else text = 'The [[type]] of a [[function]]. It takes an [[argument]] of type ' + E.typeToStr(t.from) + ' and gives a meaning of type ' + E.typeToStr(t.to) + '.';
     return { kicker: 'Type', title: str, say: pieces(text), def: null, step: null, foot: [] };
   }
-  const termCard = (key) => (TERMS[key] ? { kicker: 'Definition', title: TERMS[key].title, say: pieces(TERMS[key].text), def: null, step: null, foot: [] } : null);
+  const termCard = (key) => { const d = (inSL() && SL_TERMS[key]) || TERMS[key]; return d ? { kicker: 'Definition', title: d.title, say: pieces(d.text), def: null, step: null, foot: [] } : null; };
+  const catCard = (key) => (CATS[key] ? { kicker: 'Category of SL', title: CATS[key].title, say: pieces(CATS[key].text), def: null, step: null, foot: [] } : null);
 
   /* ---- cards for the texts round the tree ------------------------------------- */
   // What a text of the app's speaks of: the rules by name, the terms by their
@@ -287,7 +314,7 @@
     // A name is marked where it first stands. Where it stands again it is left
     // as it is and nothing is looked for inside it (S158): the Predicate of a
     // second Predicate Modification is no predicate.
-    for (const [re, term] of (names || NAMES)) {
+    for (const [re, term] of (names || (inSL() ? SL_NAMES.concat(NAMES) : NAMES))) {
       const next = [];
       for (const p of list) {
         if (p.term || p.fixed) { next.push(p); continue; }
@@ -323,6 +350,7 @@
     const at = key.indexOf(':'), kind = at === -1 ? 'term' : key.slice(0, at), id = at === -1 ? key : key.slice(at + 1);
     if (kind === 'term') return termCard(id);
     if (kind === 'type') return typeCard(id);
+    if (kind === 'cat') return catCard(id);
     if (kind === 'rule') {
       const sl = F && F.SL_RULES ? Object.keys(F.SL_RULES).map((k) => F.SL_RULES[k]).find((x) => x.abbr === id) : null;
       const r = RULES[id] || (sl ? { title: sl.name, text: sl.desc } : null);
@@ -718,7 +746,7 @@
     return n;
   }
 
-  const CARDS_API = { TERMS, RULES, SYMS, SL_SYMS, TAGS, WORDS, NAMES, ABBRS, proseNames, pieces, sentence, gloss, glossDOM, cardOf, cardFor, typeCard, termCard, symCard, shiftCard, host, the, auto, times };
+  const CARDS_API = { TERMS, SL_TERMS, CATS, catCard, RULES, SYMS, SL_SYMS, TAGS, WORDS, NAMES, ABBRS, proseNames, pieces, sentence, gloss, glossDOM, cardOf, cardFor, typeCard, termCard, symCard, shiftCard, host, the, auto, times };
   if (typeof window !== 'undefined') window.ComposeCards = CARDS_API;
   if (typeof document !== 'undefined' && document.addEventListener) { const A = auto(); CARDS_API.openAt = A.open; }
   if (typeof module !== 'undefined' && module.exports) module.exports = CARDS_API;
