@@ -1,0 +1,350 @@
+{
+  "compose": 1,
+  "id": "aps3.5-relatives",
+  "idiom": "aps",
+  "title": "Relative Clauses (§3.5)",
+  "subtitle": "Altshuler, Parsons & Schwarzschild: RelPro, quantifiers inside a relative clause, and the ban on movement out of one",
+  "meta": {
+    "source": "after Altshuler, Parsons & Schwarzschild, A Course in Semantics (MIT Press, 2019)"
+  },
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "Aparajita Sue Natchaya Belgium",
+      "<e,t>": "Actor PerformsWell Child Survived Man Answer Resigned Student Problem IncludedInSurvey Poem Doctor Woman Boy",
+      "<e,<e,t>>": "Likes Hired Knew Solved Memorized Know Knows Cured Rescued From"
+    },
+    "variables": {
+      "e": "x y z u v w"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Aparajita"
+      ],
+      "denotation": "Aparajita"
+    },
+    {
+      "words": [
+        "Sue"
+      ],
+      "denotation": "Sue"
+    },
+    {
+      "words": [
+        "Natchaya"
+      ],
+      "denotation": "Natchaya"
+    },
+    {
+      "words": [
+        "Belgium"
+      ],
+      "denotation": "Belgium"
+    },
+    {
+      "words": [
+        "actor"
+      ],
+      "denotation": "Actor",
+      "inWords": "{1} is an actor"
+    },
+    {
+      "words": [
+        "performs-well"
+      ],
+      "denotation": "PerformsWell",
+      "inWords": "{1} performs well"
+    },
+    {
+      "words": [
+        "child"
+      ],
+      "denotation": "Child",
+      "inWords": "{1} is a child"
+    },
+    {
+      "words": [
+        "survived"
+      ],
+      "denotation": "Survived",
+      "inWords": "{1} survived"
+    },
+    {
+      "words": [
+        "man"
+      ],
+      "denotation": "Man",
+      "inWords": "{1} is a man"
+    },
+    {
+      "words": [
+        "answer"
+      ],
+      "denotation": "Answer",
+      "inWords": "{1} is an answer"
+    },
+    {
+      "words": [
+        "resigned"
+      ],
+      "denotation": "Resigned",
+      "inWords": "{1} resigned"
+    },
+    {
+      "words": [
+        "student"
+      ],
+      "denotation": "Student",
+      "inWords": "{1} is a student"
+    },
+    {
+      "words": [
+        "problem"
+      ],
+      "denotation": "Problem",
+      "inWords": "{1} is a problem"
+    },
+    {
+      "words": [
+        "was-included-in-our-survey"
+      ],
+      "denotation": "IncludedInSurvey",
+      "inWords": "{1} was included in our survey"
+    },
+    {
+      "words": [
+        "poem"
+      ],
+      "denotation": "Poem",
+      "inWords": "{1} is a poem"
+    },
+    {
+      "words": [
+        "doctor"
+      ],
+      "denotation": "Doctor",
+      "inWords": "{1} is a doctor"
+    },
+    {
+      "words": [
+        "woman"
+      ],
+      "denotation": "Woman",
+      "inWords": "{1} is a woman"
+    },
+    {
+      "words": [
+        "boy"
+      ],
+      "denotation": "Boy",
+      "inWords": "{1} is a boy"
+    },
+    {
+      "words": [
+        "likes"
+      ],
+      "denotation": "Likes",
+      "inWords": "{2} likes {1}"
+    },
+    {
+      "words": [
+        "hired"
+      ],
+      "denotation": "Hired",
+      "inWords": "{2} hired {1}"
+    },
+    {
+      "words": [
+        "knew"
+      ],
+      "denotation": "Knew",
+      "inWords": "{2} knew {1}"
+    },
+    {
+      "words": [
+        "solved"
+      ],
+      "denotation": "Solved",
+      "inWords": "{2} solved {1}"
+    },
+    {
+      "words": [
+        "memorized"
+      ],
+      "denotation": "Memorized",
+      "inWords": "{2} had memorized {1}"
+    },
+    {
+      "words": [
+        "know"
+      ],
+      "denotation": "Know",
+      "inWords": "{2} knew {1}"
+    },
+    {
+      "words": [
+        "knows"
+      ],
+      "denotation": "Knows",
+      "inWords": "{2} knows {1}"
+    },
+    {
+      "words": [
+        "cured"
+      ],
+      "denotation": "Cured",
+      "inWords": "{2} cured {1}"
+    },
+    {
+      "words": [
+        "rescued"
+      ],
+      "denotation": "Rescued",
+      "inWords": "{2} rescued {1}"
+    },
+    {
+      "words": [
+        "from"
+      ],
+      "denotation": "From",
+      "inWords": "{2} is from {1}"
+    },
+    {
+      "words": [
+        "every"
+      ],
+      "denotation": "∀"
+    },
+    {
+      "words": [
+        "a",
+        "any"
+      ],
+      "denotation": "∃"
+    },
+    {
+      "words": [
+        "the"
+      ],
+      "denotation": "The"
+    },
+    {
+      "words": [
+        "not"
+      ],
+      "denotation": "¬"
+    },
+    {
+      "words": [
+        "who"
+      ],
+      "kind": "relative"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "merge": true,
+      "predCon": true,
+      "indexedDaughter": true,
+      "conjunction": false,
+      "relPro": true
+    },
+    "quantifierRaising": true
+  },
+  "exercises": [
+    {
+      "id": "A",
+      "title": "A. One relative clause (§3.5, exercise (3.29))",
+      "instructions": "The relative pronoun has been moved to the front of its clause and has left a copy of its index. RelPro translates the clause as a one-place predicate, and PredCon conjoins it with the noun. The second tree is that of figure 3.38. Raise the determiner phrase, then translate the LF.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Every actor who Aparajita likes performs well.",
+          "tree": "[.VP [.DP every_y [.NP actor [.VP who_x [.VP Aparajita [.V′ likes x ] ] ] ] ] performs-well ]",
+          "targets": [
+            "[∀y: (Actor ⊓ λx.Likes(x)(Aparajita))(y)](PerformsWell(y))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "A child who Sue hired survived.",
+          "tree": "[.VP [.DP a_y [.NP child [.VP who_x [.VP Sue [.V′ hired x ] ] ] ] ] survived ]",
+          "targets": [
+            "[∃y: (Child ⊓ λx.Hired(x)(Sue))(y)](Survived(y))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "title": "B. A quantifier inside the relative clause (exercise (3.27), §3.3.3)",
+      "instructions": "Movement out of a relative clause is prohibited, so the phrase inside the clause is adjoined to the VP that is the sister of who. The larger phrase is adjoined to the VP of the sentence. In the second tree that VP is under not, and any keeps its phrase there (§3.3.3). The first formula is the one in exercise (3.27).",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "A man from Belgium who knew every answer resigned.",
+          "tree": "[.VP [.DP a_x [.NP [.NP man [.PP from Belgium ] ] [.VP who_z [.VP z [.V′ knew [.DP every_y answer ] ] ] ] ] ] resigned ]",
+          "targets": [
+            "[∃x: ((Man ⊓ From(Belgium)) ⊓ λz.[∀y: Answer(y)](Knew(y)(z)))(x)](Resigned(x))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Aparajita didn’t know any actor who had memorized every poem.",
+          "tree": "[.NegP not [.VP Aparajita [.V′ know [.DP any_x [.NP actor [.VP who_z [.VP z [.V′ memorized [.DP every_y poem ] ] ] ] ] ] ] ] ]",
+          "targets": [
+            "¬([∃x: (Actor ⊓ λz.[∀y: Poem(y)](Memorized(y)(z)))(x)](Know(x)(Aparajita)))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "title": "C. A reading and a missing reading (exercise (3.28))",
+      "instructions": "The two trees are the same. In the first, adjoin every problem inside the relative clause, as the grammar of English requires. In the second, adjoin it to the VP of the sentence. The translation is then equivalent to (30), a reading that the sentence does not have.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "A student who solved every problem was included in our survey.",
+          "tree": "[.VP [.DP a_y [.NP student [.VP who_z [.VP z [.V′ solved [.DP every_x problem ] ] ] ] ] ] was-included-in-our-survey ]",
+          "targets": [
+            "[∃y: (Student ⊓ λz.[∀x: Problem(x)](Solved(x)(z)))(y)](IncludedInSurvey(y))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "A student who solved every problem was included in our survey. (the missing reading)",
+          "tree": "[.VP [.DP a_y [.NP student [.VP who_z [.VP z [.V′ solved [.DP every_x problem ] ] ] ] ] ] was-included-in-our-survey ]",
+          "targets": [
+            "[∀x: Problem(x)]([∃y: (Student ⊓ λz.Solved(x)(z))(y)](IncludedInSurvey(y)))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "title": "D. A relative clause inside a relative clause (exercise (3.24))",
+      "instructions": "Each sentence has three phrases to raise: the boy, the phrase headed by woman, and the phrase headed by doctor. Adjoin each to the VP of its own clause. The sentences differ in the position that the second relative pronoun has left.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Natchaya knows the doctor who cured the woman who the boy rescued.",
+          "tree": "[.VP Natchaya [.V′ knows [.DP the_u [.NP doctor [.VP who_x [.VP x [.V′ cured [.DP the_v [.NP woman [.VP who_y [.VP [.DP the_w boy ] [.V′ rescued y ] ] ] ] ] ] ] ] ] ] ] ]",
+          "targets": [
+            "[The u: (Doctor ⊓ λx.[The v: (Woman ⊓ λy.[The w: Boy(w)](Rescued(y)(w)))(v)](Cured(v)(x)))(u)](Knows(u)(Natchaya))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Natchaya knows the doctor who cured the woman who rescued the boy.",
+          "tree": "[.VP Natchaya [.V′ knows [.DP the_u [.NP doctor [.VP who_x [.VP x [.V′ cured [.DP the_v [.NP woman [.VP who_y [.VP y [.V′ rescued [.DP the_w boy ] ] ] ] ] ] ] ] ] ] ] ] ]",
+          "targets": [
+            "[The u: (Doctor ⊓ λx.[The v: (Woman ⊓ λy.[The w: Boy(w)](Rescued(w)(y)))(v)](Cured(v)(x)))(u)](Knows(u)(Natchaya))"
+          ]
+        }
+      ]
+    }
+  ]
+}

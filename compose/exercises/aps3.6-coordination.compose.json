@@ -1,0 +1,236 @@
+{
+  "compose": 1,
+  "id": "aps3.6-coordination",
+  "idiom": "aps",
+  "title": "Coordination (§3.6)",
+  "subtitle": "Altshuler, Parsons & Schwarzschild: Conjunction with negation and quantifiers, and the ban on movement out of a conjunction",
+  "meta": {
+    "source": "after Altshuler, Parsons & Schwarzschild, A Course in Semantics (MIT Press, 2019)"
+  },
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "Aparajita Gadarine Nadir",
+      "<e,t>": "Dance Sing Politician Fireman Policeman Laughed Cried Dog Squirrel Cat",
+      "<e,<e,t>>": "Called Chased"
+    },
+    "variables": {
+      "e": "x y z"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Aparajita"
+      ],
+      "denotation": "Aparajita"
+    },
+    {
+      "words": [
+        "Gadarine"
+      ],
+      "denotation": "Gadarine"
+    },
+    {
+      "words": [
+        "Nadir"
+      ],
+      "denotation": "Nadir"
+    },
+    {
+      "words": [
+        "dance"
+      ],
+      "denotation": "Dance",
+      "inWords": "{1} danced"
+    },
+    {
+      "words": [
+        "sing"
+      ],
+      "denotation": "Sing",
+      "inWords": "{1} sang"
+    },
+    {
+      "words": [
+        "politician"
+      ],
+      "denotation": "Politician",
+      "inWords": "{1} is a politician"
+    },
+    {
+      "words": [
+        "fireman"
+      ],
+      "denotation": "Fireman",
+      "inWords": "{1} is a fireman"
+    },
+    {
+      "words": [
+        "policeman"
+      ],
+      "denotation": "Policeman",
+      "inWords": "{1} is a policeman"
+    },
+    {
+      "words": [
+        "laughed"
+      ],
+      "denotation": "Laughed",
+      "inWords": "{1} laughed"
+    },
+    {
+      "words": [
+        "cried"
+      ],
+      "denotation": "Cried",
+      "inWords": "{1} cried"
+    },
+    {
+      "words": [
+        "dog"
+      ],
+      "denotation": "Dog",
+      "inWords": "{1} is a dog"
+    },
+    {
+      "words": [
+        "squirrel"
+      ],
+      "denotation": "Squirrel",
+      "inWords": "{1} is a squirrel"
+    },
+    {
+      "words": [
+        "cat"
+      ],
+      "denotation": "Cat",
+      "inWords": "{1} is a cat"
+    },
+    {
+      "words": [
+        "called"
+      ],
+      "denotation": "Called",
+      "inWords": "{2} called {1}"
+    },
+    {
+      "words": [
+        "chased"
+      ],
+      "denotation": "Chased",
+      "inWords": "{2} chased {1}"
+    },
+    {
+      "words": [
+        "every"
+      ],
+      "denotation": "∀"
+    },
+    {
+      "words": [
+        "a",
+        "at-least-one"
+      ],
+      "denotation": "∃"
+    },
+    {
+      "words": [
+        "no"
+      ],
+      "denotation": "No"
+    },
+    {
+      "words": [
+        "not"
+      ],
+      "denotation": "¬"
+    },
+    {
+      "words": [
+        "and"
+      ],
+      "kind": "conjunction"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "merge": true,
+      "predCon": false,
+      "indexedDaughter": true,
+      "conjunction": true
+    },
+    "quantifierRaising": true
+  },
+  "exercises": [
+    {
+      "id": "A",
+      "title": "A. Conjoined sentences (exercise (3.30), §3.9)",
+      "instructions": "Conjunction joins the translations of two sentences: {and, α, β} ⇝ (α′ & β′) (61). In the first tree nothing is raised. In the second, raise the determiner phrase to the VP of its own conjunct.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Aparajita didn’t dance and Gadarine didn’t sing.",
+          "tree": "[.NegP [.NegP not [.VP Aparajita dance ] ] and [.NegP not [.VP Gadarine sing ] ] ]",
+          "targets": [
+            "(¬(Dance(Aparajita)) & ¬(Sing(Gadarine)))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "At least one politician called Nadir, and Nadir called Gadarine.",
+          "tree": "[.VP [.VP [.DP at-least-one_x politician ] [.V′ called Nadir ] ] and [.VP Nadir [.V′ called Gadarine ] ] ]",
+          "targets": [
+            "([∃x: Politician(x)](Called(Nadir)(x)) & Called(Gadarine)(Nadir))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "title": "B. A reading and a missing reading (exercise (3.35))",
+      "instructions": "Movement out of a conjunction is prohibited. In the first tree, raise each phrase inside its own conjunct. In the second, adjoin no fireman to the VP of the whole sentence, as part [A] asks. The translation has a policeman in the scope of no fireman, a reading that the sentence does not have.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "No fireman laughed, and a policeman cried.",
+          "tree": "[.VP [.VP [.DP no_x fireman ] laughed ] and [.VP [.DP a_y policeman ] cried ] ]",
+          "targets": [
+            "([No x: Fireman(x)](Laughed(x)) & [∃y: Policeman(y)](Cried(y)))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "No fireman laughed, and a policeman cried. (the missing reading)",
+          "tree": "[.VP [.VP [.DP no_x fireman ] laughed ] and [.VP [.DP a_y policeman ] cried ] ]",
+          "targets": [
+            "[No x: Fireman(x)]((Laughed(x) & [∃y: Policeman(y)](Cried(y))))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "title": "C. Scope in two conjuncts (exercise (3.36))",
+      "instructions": "The base structure is that of figure 3.42. A dog chased every cat, and a squirrel did too has two readings, and the scopes in the two conjuncts match in both. In the first tree, give the universal wide scope in both conjuncts. In the second, give it wide scope in the first conjunct and narrow scope in the second, which is one of the missing readings.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "A dog chased every cat, and a squirrel chased every cat.",
+          "tree": "[.VP [.VP [.DP a_x dog ] [.V′ chased [.DP every_y cat ] ] ] and [.VP [.DP a_x squirrel ] [.V′ chased [.DP every_y cat ] ] ] ]",
+          "targets": [
+            "([∀y: Cat(y)]([∃x: Dog(x)](Chased(y)(x))) & [∀y: Cat(y)]([∃x: Squirrel(x)](Chased(y)(x))))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "A dog chased every cat, and a squirrel chased every cat. (a missing reading)",
+          "tree": "[.VP [.VP [.DP a_x dog ] [.V′ chased [.DP every_y cat ] ] ] and [.VP [.DP a_x squirrel ] [.V′ chased [.DP every_y cat ] ] ] ]",
+          "targets": [
+            "([∀y: Cat(y)]([∃x: Dog(x)](Chased(y)(x))) & [∃x: Squirrel(x)]([∀y: Cat(y)](Chased(y)(x))))"
+          ]
+        }
+      ]
+    }
+  ]
+}

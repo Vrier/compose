@@ -38,9 +38,9 @@
         "domain": {
           "multiLetterNames": true,
           "constants": {
-            "e": "Bruce Jack Jill Henry Agatha",
-            "<e,t>": "Sang Sing Computer Crashed Bottle Fell Dish Giraffe Person Character Survived",
-            "<e,<e,t>>": "Visited Liked Opened Saw"
+            "e": "Bruce Jack Jill Henry Agatha Janet Amaya Nadir Gadarine",
+            "<e,t>": "Sang Sing Computer Crashed Bottle Fell Dish Giraffe Person Character Survived Danced",
+            "<e,<e,t>>": "Visited Liked Opened Saw Knows"
           },
           "variables": {
             "e": "x y z"
@@ -76,6 +76,44 @@
               "Agatha"
             ],
             "denotation": "Agatha"
+          },
+          {
+            "words": [
+              "Janet"
+            ],
+            "denotation": "Janet"
+          },
+          {
+            "words": [
+              "Amaya"
+            ],
+            "denotation": "Amaya"
+          },
+          {
+            "words": [
+              "Nadir"
+            ],
+            "denotation": "Nadir"
+          },
+          {
+            "words": [
+              "Gadarine"
+            ],
+            "denotation": "Gadarine"
+          },
+          {
+            "words": [
+              "danced"
+            ],
+            "denotation": "Danced",
+            "inWords": "{1} danced"
+          },
+          {
+            "words": [
+              "knows"
+            ],
+            "denotation": "Knows",
+            "inWords": "{2} knows {1}"
           },
           {
             "words": [
@@ -226,7 +264,8 @@
           "quantifierRaising": true,
           "wellformednessFilter": [
             "A",
-            "E"
+            "E",
+            "G"
           ]
         },
         "exercises": [
@@ -453,6 +492,443 @@
                 "targets": [
                   "not > every: ¬([∀x: Character(x)](Survived(x)))",
                   "every > not: [∀x: Character(x)](¬(Survived(x)))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "G",
+            "title": "G. More sentences with names (figure 3.5, exercise (3.4), §3.9)",
+            "instructions": "Merge gives two potential translations at each node. Strike out what the Wellformedness Filter discards.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Amaya danced.",
+                "tree": "[.VP Amaya danced ]",
+                "targets": [
+                  "Danced(Amaya)"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "Bruce saw Janet.",
+                "tree": "[.VP Bruce [.V′ saw Janet ] ]",
+                "targets": [
+                  "Saw(Janet)(Bruce)"
+                ]
+              },
+              {
+                "id": "d3",
+                "sentence": "Nadir knows Gadarine.",
+                "tree": "[.VP Nadir [.V′ knows Gadarine ] ]",
+                "targets": [
+                  "Knows(Gadarine)(Nadir)"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "aps3.3-scope",
+      "title": "Raising, Scope and Negation (§3.3)",
+      "content": {
+        "compose": 1,
+        "id": "aps3.3-scope",
+        "idiom": "aps",
+        "title": "Raising, Scope and Negation (§3.3)",
+        "subtitle": "Altshuler, Parsons & Schwarzschild: base structures to raise, structures with no translation, and the heights of a quantifier and negation",
+        "meta": {
+          "source": "after Altshuler, Parsons & Schwarzschild, A Course in Semantics (MIT Press, 2019)"
+        },
+        "domain": {
+          "multiLetterNames": true,
+          "constants": {
+            "e": "Jack Agatha Rihanna Fido",
+            "<e,t>": "Computer Crashed Dish Bottle Fell Bridge Collapsed Nurse Patient Triangle Circle Giraffe Poem Shuttle Explode Passenger Run Cat",
+            "<e,<e,t>>": "Liked Like Visited Touches See"
+          },
+          "variables": {
+            "e": "x y z"
+          }
+        },
+        "lexicon": [
+          {
+            "words": [
+              "Jack"
+            ],
+            "denotation": "Jack"
+          },
+          {
+            "words": [
+              "Agatha"
+            ],
+            "denotation": "Agatha"
+          },
+          {
+            "words": [
+              "Rihanna"
+            ],
+            "denotation": "Rihanna"
+          },
+          {
+            "words": [
+              "Fido"
+            ],
+            "denotation": "Fido"
+          },
+          {
+            "words": [
+              "computer"
+            ],
+            "denotation": "Computer",
+            "inWords": "{1} is a computer"
+          },
+          {
+            "words": [
+              "crashed"
+            ],
+            "denotation": "Crashed",
+            "inWords": "{1} crashed"
+          },
+          {
+            "words": [
+              "dish"
+            ],
+            "denotation": "Dish",
+            "inWords": "{1} is a dish"
+          },
+          {
+            "words": [
+              "bottle"
+            ],
+            "denotation": "Bottle",
+            "inWords": "{1} is a bottle"
+          },
+          {
+            "words": [
+              "fell"
+            ],
+            "denotation": "Fell",
+            "inWords": "{1} fell"
+          },
+          {
+            "words": [
+              "bridge"
+            ],
+            "denotation": "Bridge",
+            "inWords": "{1} is a bridge"
+          },
+          {
+            "words": [
+              "collapsed"
+            ],
+            "denotation": "Collapsed",
+            "inWords": "{1} collapsed"
+          },
+          {
+            "words": [
+              "nurse"
+            ],
+            "denotation": "Nurse",
+            "inWords": "{1} is a nurse"
+          },
+          {
+            "words": [
+              "patient"
+            ],
+            "denotation": "Patient",
+            "inWords": "{1} is a patient"
+          },
+          {
+            "words": [
+              "triangle"
+            ],
+            "denotation": "Triangle",
+            "inWords": "{1} is a triangle"
+          },
+          {
+            "words": [
+              "circle"
+            ],
+            "denotation": "Circle",
+            "inWords": "{1} is a circle"
+          },
+          {
+            "words": [
+              "giraffe"
+            ],
+            "denotation": "Giraffe",
+            "inWords": "{1} is a giraffe"
+          },
+          {
+            "words": [
+              "poem"
+            ],
+            "denotation": "Poem",
+            "inWords": "{1} is a poem"
+          },
+          {
+            "words": [
+              "space-shuttle"
+            ],
+            "denotation": "Shuttle",
+            "inWords": "{1} is a space shuttle"
+          },
+          {
+            "words": [
+              "explode"
+            ],
+            "denotation": "Explode",
+            "inWords": "{1} exploded"
+          },
+          {
+            "words": [
+              "passenger"
+            ],
+            "denotation": "Passenger",
+            "inWords": "{1} is a passenger"
+          },
+          {
+            "words": [
+              "run"
+            ],
+            "denotation": "Run",
+            "inWords": "{1} ran"
+          },
+          {
+            "words": [
+              "cat"
+            ],
+            "denotation": "Cat",
+            "inWords": "{1} is a cat"
+          },
+          {
+            "words": [
+              "liked"
+            ],
+            "denotation": "Liked",
+            "inWords": "{2} liked {1}"
+          },
+          {
+            "words": [
+              "like"
+            ],
+            "denotation": "Like",
+            "inWords": "{2} likes {1}"
+          },
+          {
+            "words": [
+              "visited"
+            ],
+            "denotation": "Visited",
+            "inWords": "{2} visited {1}"
+          },
+          {
+            "words": [
+              "touches"
+            ],
+            "denotation": "Touches",
+            "inWords": "{2} touches {1}"
+          },
+          {
+            "words": [
+              "see"
+            ],
+            "denotation": "See",
+            "inWords": "{2} saw {1}"
+          },
+          {
+            "words": [
+              "every"
+            ],
+            "denotation": "∀"
+          },
+          {
+            "words": [
+              "a",
+              "some",
+              "any",
+              "at-least-one"
+            ],
+            "denotation": "∃"
+          },
+          {
+            "words": [
+              "no"
+            ],
+            "denotation": "No"
+          },
+          {
+            "words": [
+              "the"
+            ],
+            "denotation": "The"
+          },
+          {
+            "words": [
+              "not"
+            ],
+            "denotation": "¬"
+          }
+        ],
+        "rules": {
+          "composition": {
+            "merge": true,
+            "predCon": false,
+            "indexedDaughter": true,
+            "conjunction": false
+          },
+          "quantifierRaising": true,
+          "wellformednessFilter": [
+            "B"
+          ]
+        },
+        "exercises": [
+          {
+            "id": "A",
+            "title": "A. One phrase to raise (exercises (3.5) to (3.7) and (3.10))",
+            "instructions": "Each tree is a base structure. A quantifier takes a formula as its scope, so the phrase has to be raised to VP. Raise it, then translate the LF.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "No computer crashed.",
+                "tree": "[.VP [.DP no_x computer ] crashed ]",
+                "targets": [
+                  "[No x: Computer(x)](Crashed(x))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "Jack liked every dish.",
+                "tree": "[.VP Jack [.V′ liked [.DP every_x dish ] ] ]",
+                "targets": [
+                  "[∀x: Dish(x)](Liked(x)(Jack))"
+                ]
+              },
+              {
+                "id": "d3",
+                "sentence": "Every bridge collapsed.",
+                "tree": "[.VP [.DP every_x bridge ] collapsed ]",
+                "targets": [
+                  "[∀x: Bridge(x)](Collapsed(x))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "B",
+            "title": "B. Structures after raising (exercises (3.6) and (3.7))",
+            "instructions": "Quantifier Raising has applied in each tree. In the first the phrase stands to the right of its sister (figure 3.19). In the second it was raised twice and left two copies of its index. In the third it was adjoined to V′. Two of the three have a node that the Wellformedness Filter leaves with no translation.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Some bottle fell. (figure 3.19)",
+                "tree": "[.VP [.VP x fell ] [.DP some_x bottle ] ]",
+                "targets": [
+                  "[∃x: Bottle(x)](Fell(x))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "Some bottle fell. (raised twice)",
+                "tree": "[.VP [.DP some_x bottle ] [.VP x [.VP x fell ] ] ]"
+              },
+              {
+                "id": "d3",
+                "sentence": "Jack liked every dish. (raised to V′)",
+                "tree": "[.VP Jack [.V′ [.DP every_x dish ] [.V′ liked x ] ] ]"
+              }
+            ]
+          },
+          {
+            "id": "C",
+            "title": "C. Two quantifiers (exercise (3.11), §3.9)",
+            "instructions": "Each sentence has one base structure and two readings. The phrase raised second takes scope over the other. Find both.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "A nurse visited every patient.",
+                "tree": "[.VP [.DP a_x nurse ] [.V′ visited [.DP every_y patient ] ] ]",
+                "targets": [
+                  "a > every: [∃x: Nurse(x)]([∀y: Patient(y)](Visited(y)(x)))",
+                  "every > a: [∀y: Patient(y)]([∃x: Nurse(x)](Visited(y)(x)))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "At least one triangle touches every circle.",
+                "tree": "[.VP [.DP at-least-one_x triangle ] [.V′ touches [.DP every_y circle ] ] ]",
+                "targets": [
+                  "at least one > every: [∃x: Triangle(x)]([∀y: Circle(y)](Touches(y)(x)))",
+                  "every > at least one: [∀y: Circle(y)]([∃x: Triangle(x)](Touches(y)(x)))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "D",
+            "title": "D. A quantifier and negation (figure 3.2, exercises (3.13) and (3.14), §3.9)",
+            "instructions": "A phrase can be adjoined to VP, in the scope of not, or to NegP, over it. Find both readings of each sentence. The space shuttle has the base structure of figure 3.24, and exercise (3.14) calls its two LFs LF-not and LF-the.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Every giraffe didn’t see Agatha.",
+                "tree": "[.NegP not [.VP [.DP every_x giraffe ] [.V′ see Agatha ] ] ]",
+                "targets": [
+                  "not > every: ¬([∀x: Giraffe(x)](See(Agatha)(x)))",
+                  "every > not: [∀x: Giraffe(x)](¬(See(Agatha)(x)))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "Rihanna doesn’t like every poem.",
+                "tree": "[.NegP not [.VP Rihanna [.V′ like [.DP every_x poem ] ] ] ]",
+                "targets": [
+                  "not > every: ¬([∀x: Poem(x)](Like(x)(Rihanna)))",
+                  "every > not: [∀x: Poem(x)](¬(Like(x)(Rihanna)))"
+                ]
+              },
+              {
+                "id": "d3",
+                "sentence": "The space shuttle didn’t explode.",
+                "tree": "[.NegP not [.VP [.DP the_x space-shuttle ] explode ] ]",
+                "targets": [
+                  "LF-not: ¬([The x: Shuttle(x)](Explode(x)))",
+                  "LF-the: [The x: Shuttle(x)](¬(Explode(x)))"
+                ]
+              },
+              {
+                "id": "d4",
+                "sentence": "Every passenger didn’t run.",
+                "tree": "[.NegP not [.VP [.DP every_x passenger ] run ] ]",
+                "targets": [
+                  "not > every: ¬([∀x: Passenger(x)](Run(x)))",
+                  "every > not: [∀x: Passenger(x)](¬(Run(x)))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "E",
+            "title": "E. Determiners that limit scope (§3.3.3)",
+            "instructions": "The rule of Quantifier Raising is unconstrained, and the determiners any and some each favour one reading. Any is a negative polarity item, and its phrase stays in the scope of not. Some tends to take scope over not. Both translate as ∃. The two translations are (32) and (35).",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Fido didn’t see any cat.",
+                "tree": "[.NegP not [.VP Fido [.V′ see [.DP any_x cat ] ] ] ]",
+                "targets": [
+                  "¬([∃x: Cat(x)](See(x)(Fido)))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "Fido didn’t see some cat.",
+                "tree": "[.NegP not [.VP Fido [.V′ see [.DP some_x cat ] ] ] ]",
+                "targets": [
+                  "[∃x: Cat(x)](¬(See(x)(Fido)))"
                 ]
               }
             ]
@@ -773,6 +1249,1525 @@
                 "tree": "[.VP [.DP every_y musician ] [.V′ nominated herself_y ] ]",
                 "targets": [
                   "[∀y: Musician(y)](Nominated(y)(y))"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "aps3.4-adjectives",
+      "title": "Adjectives and Prepositional Phrases (§3.4)",
+      "content": {
+        "compose": 1,
+        "id": "aps3.4-adjectives",
+        "idiom": "aps",
+        "title": "Adjectives and Prepositional Phrases (§3.4)",
+        "subtitle": "Altshuler, Parsons & Schwarzschild: modifiers inside a noun phrase and inside a verb phrase",
+        "meta": {
+          "source": "after Altshuler, Parsons & Schwarzschild, A Course in Semantics (MIT Press, 2019)"
+        },
+        "domain": {
+          "multiLetterNames": true,
+          "constants": {
+            "e": "Jack Mary Texas Nixon Boston Bombay",
+            "<e,t>": "Cheerful Sailor Museum Grey Pig Sings Round Coin Silver Boy Danced Candidate Current Issue Black Horse Forthright Portrayal Visible World Stinks Bridge City Collapsed Wedding Door Bathroom Looked Walked Noisy Fly Walk",
+            "<e,<e,t>>": "Visited Knows Liked Discussed In From Of To Toward"
+          },
+          "variables": {
+            "e": "x y z"
+          }
+        },
+        "lexicon": [
+          {
+            "words": [
+              "Jack"
+            ],
+            "denotation": "Jack"
+          },
+          {
+            "words": [
+              "Mary"
+            ],
+            "denotation": "Mary"
+          },
+          {
+            "words": [
+              "Texas"
+            ],
+            "denotation": "Texas"
+          },
+          {
+            "words": [
+              "Nixon"
+            ],
+            "denotation": "Nixon"
+          },
+          {
+            "words": [
+              "Boston"
+            ],
+            "denotation": "Boston"
+          },
+          {
+            "words": [
+              "Bombay"
+            ],
+            "denotation": "Bombay"
+          },
+          {
+            "words": [
+              "cheerful"
+            ],
+            "denotation": "Cheerful",
+            "inWords": "{1} is cheerful"
+          },
+          {
+            "words": [
+              "sailor"
+            ],
+            "denotation": "Sailor",
+            "inWords": "{1} is a sailor"
+          },
+          {
+            "words": [
+              "museum"
+            ],
+            "denotation": "Museum",
+            "inWords": "{1} is a museum"
+          },
+          {
+            "words": [
+              "grey"
+            ],
+            "denotation": "Grey",
+            "inWords": "{1} is grey"
+          },
+          {
+            "words": [
+              "pig"
+            ],
+            "denotation": "Pig",
+            "inWords": "{1} is a pig"
+          },
+          {
+            "words": [
+              "sings"
+            ],
+            "denotation": "Sings",
+            "inWords": "{1} sings"
+          },
+          {
+            "words": [
+              "round"
+            ],
+            "denotation": "Round",
+            "inWords": "{1} is round"
+          },
+          {
+            "words": [
+              "coin"
+            ],
+            "denotation": "Coin",
+            "inWords": "{1} is a coin"
+          },
+          {
+            "words": [
+              "silver"
+            ],
+            "denotation": "Silver",
+            "inWords": "{1} is silver"
+          },
+          {
+            "words": [
+              "boy"
+            ],
+            "denotation": "Boy",
+            "inWords": "{1} is a boy"
+          },
+          {
+            "words": [
+              "danced"
+            ],
+            "denotation": "Danced",
+            "inWords": "{1} danced"
+          },
+          {
+            "words": [
+              "candidate"
+            ],
+            "denotation": "Candidate",
+            "inWords": "{1} is a candidate"
+          },
+          {
+            "words": [
+              "current"
+            ],
+            "denotation": "Current",
+            "inWords": "{1} is current"
+          },
+          {
+            "words": [
+              "issue"
+            ],
+            "denotation": "Issue",
+            "inWords": "{1} is an issue"
+          },
+          {
+            "words": [
+              "black"
+            ],
+            "denotation": "Black",
+            "inWords": "{1} is black"
+          },
+          {
+            "words": [
+              "horse"
+            ],
+            "denotation": "Horse",
+            "inWords": "{1} is a horse"
+          },
+          {
+            "words": [
+              "forthright"
+            ],
+            "denotation": "Forthright",
+            "inWords": "{1} is forthright"
+          },
+          {
+            "words": [
+              "portrayal"
+            ],
+            "denotation": "Portrayal",
+            "inWords": "{1} is a portrayal"
+          },
+          {
+            "words": [
+              "visible"
+            ],
+            "denotation": "Visible",
+            "inWords": "{1} is visible"
+          },
+          {
+            "words": [
+              "world"
+            ],
+            "denotation": "World",
+            "inWords": "{1} is a world"
+          },
+          {
+            "words": [
+              "stinks"
+            ],
+            "denotation": "Stinks",
+            "inWords": "{1} stinks"
+          },
+          {
+            "words": [
+              "bridge"
+            ],
+            "denotation": "Bridge",
+            "inWords": "{1} is a bridge"
+          },
+          {
+            "words": [
+              "city"
+            ],
+            "denotation": "City",
+            "inWords": "{1} is a city"
+          },
+          {
+            "words": [
+              "collapsed"
+            ],
+            "denotation": "Collapsed",
+            "inWords": "{1} collapsed"
+          },
+          {
+            "words": [
+              "wedding"
+            ],
+            "denotation": "Wedding",
+            "inWords": "{1} is a wedding"
+          },
+          {
+            "words": [
+              "door"
+            ],
+            "denotation": "Door",
+            "inWords": "{1} is a door"
+          },
+          {
+            "words": [
+              "bathroom"
+            ],
+            "denotation": "Bathroom",
+            "inWords": "{1} is a bathroom"
+          },
+          {
+            "words": [
+              "looked"
+            ],
+            "denotation": "Looked",
+            "inWords": "{1} looked"
+          },
+          {
+            "words": [
+              "walked"
+            ],
+            "denotation": "Walked",
+            "inWords": "{1} walked"
+          },
+          {
+            "words": [
+              "noisily"
+            ],
+            "denotation": "Noisy",
+            "inWords": "{1} was noisy"
+          },
+          {
+            "words": [
+              "is-flying"
+            ],
+            "denotation": "Fly",
+            "inWords": "{1} is flying"
+          },
+          {
+            "words": [
+              "is-walking"
+            ],
+            "denotation": "Walk",
+            "inWords": "{1} is walking"
+          },
+          {
+            "words": [
+              "visited"
+            ],
+            "denotation": "Visited",
+            "inWords": "{2} visited {1}"
+          },
+          {
+            "words": [
+              "knows"
+            ],
+            "denotation": "Knows",
+            "inWords": "{2} knows {1}"
+          },
+          {
+            "words": [
+              "liked"
+            ],
+            "denotation": "Liked",
+            "inWords": "{2} liked {1}"
+          },
+          {
+            "words": [
+              "discussed"
+            ],
+            "denotation": "Discussed",
+            "inWords": "{2} discussed {1}"
+          },
+          {
+            "words": [
+              "in"
+            ],
+            "denotation": "In",
+            "inWords": "{2} is in {1}"
+          },
+          {
+            "words": [
+              "from"
+            ],
+            "denotation": "From",
+            "inWords": "{2} is from {1}"
+          },
+          {
+            "words": [
+              "of"
+            ],
+            "denotation": "Of",
+            "inWords": "{2} is of {1}"
+          },
+          {
+            "words": [
+              "to"
+            ],
+            "denotation": "To",
+            "inWords": "{2} is to {1}"
+          },
+          {
+            "words": [
+              "toward"
+            ],
+            "denotation": "Toward",
+            "inWords": "{2} is toward {1}"
+          },
+          {
+            "words": [
+              "every"
+            ],
+            "denotation": "∀"
+          },
+          {
+            "words": [
+              "a",
+              "some"
+            ],
+            "denotation": "∃"
+          },
+          {
+            "words": [
+              "no"
+            ],
+            "denotation": "No"
+          },
+          {
+            "words": [
+              "the"
+            ],
+            "denotation": "The"
+          }
+        ],
+        "rules": {
+          "composition": {
+            "merge": true,
+            "predCon": true,
+            "indexedDaughter": true,
+            "conjunction": false
+          },
+          "quantifierRaising": true
+        },
+        "exercises": [
+          {
+            "id": "A",
+            "title": "A. An adjective and a prepositional phrase (exercise (3.17))",
+            "instructions": "The tree is the LF of figure 3.27. An adjective translates as a one-place predicate, and so does a prepositional phrase. PredCon conjoins each with the noun.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "No cheerful sailor visited every museum in Texas.",
+                "tree": "[.VP [.DP no_x [.NP cheerful sailor ] ] [.VP [.DP every_y [.NP museum [.PP in Texas ] ] ] [.VP x [.V′ visited y ] ] ] ]",
+                "targets": [
+                  "[No x: (Cheerful ⊓ Sailor)(x)]([∀y: (Museum ⊓ In(Texas))(y)](Visited(y)(x)))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "B",
+            "title": "B. Adjectives in base structures (exercises (3.18), (3.19) and (3.23))",
+            "instructions": "Raise the phrase, then translate the LF. The formulas of exercises (3.18) and (3.19) are the translations, and in (3.18) the restrictor is written with & in place of ⊓. A predicate adjective stands in the tree without the copula.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "No grey pig sings.",
+                "tree": "[.VP [.DP no_x [.NP grey pig ] ] sings ]",
+                "targets": [
+                  "[No x: (Grey ⊓ Pig)(x)](Sings(x))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "Every round coin is silver.",
+                "tree": "[.VP [.DP every_x [.NP round coin ] ] silver ]",
+                "targets": [
+                  "[∀x: (Round ⊓ Coin)(x)](Silver(x))"
+                ]
+              },
+              {
+                "id": "d3",
+                "sentence": "Some boy from Texas danced.",
+                "tree": "[.VP [.DP some_x [.NP boy [.PP from Texas ] ] ] danced ]",
+                "targets": [
+                  "[∃x: (Boy ⊓ From(Texas))(x)](Danced(x))"
+                ]
+              },
+              {
+                "id": "d4",
+                "sentence": "Some black horse liked Mary.",
+                "tree": "[.VP [.DP some_x [.NP black horse ] ] [.V′ liked Mary ] ]",
+                "targets": [
+                  "[∃x: (Black ⊓ Horse)(x)](Liked(Mary)(x))"
+                ]
+              },
+              {
+                "id": "d5",
+                "sentence": "The visible world stinks.",
+                "tree": "[.VP [.DP the_x [.NP visible world ] ] stinks ]",
+                "targets": [
+                  "[The x: (Visible ⊓ World)(x)](Stinks(x))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "C",
+            "title": "C. Two readings with an adjective (exercise (3.19))",
+            "instructions": "The formula in part (iv) of the exercise is one of the two translations. Find both readings.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "No candidate knows every current issue.",
+                "tree": "[.VP [.DP no_x candidate ] [.V′ knows [.DP every_y [.NP current issue ] ] ] ]",
+                "targets": [
+                  "no > every: [No x: Candidate(x)]([∀y: (Current ⊓ Issue)(y)](Knows(y)(x)))",
+                  "every > no: [∀y: (Current ⊓ Issue)(y)]([No x: Candidate(x)](Knows(y)(x)))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "D",
+            "title": "D. Two modifiers of one noun (exercise (3.20))",
+            "instructions": "The object is the phrase of figure 3.28, set in a sentence. Of translates as the two-place predicate Of. PredCon applies twice inside the noun phrase.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Jack liked a forthright portrayal of Nixon.",
+                "tree": "[.VP Jack [.V′ liked [.DP a_x [.NP forthright [.NP portrayal [.PP of Nixon ] ] ] ] ] ]",
+                "targets": [
+                  "[∃x: (Forthright ⊓ (Portrayal ⊓ Of(Nixon)))(x)](Liked(x)(Jack))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "E",
+            "title": "E. A quantifier inside a quantifier (exercise (3.21))",
+            "instructions": "The base structure is that of figure 3.29. On the reading asked for, every city has a collapsed bridge. The phrase every city stands inside the phrase headed by some. Raise the larger phrase first, then every city out of it.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Some bridge in every city collapsed.",
+                "tree": "[.VP [.DP some_x [.NP bridge [.PP in [.DP every_y city ] ] ] ] collapsed ]",
+                "targets": [
+                  "[∀y: City(y)]([∃x: (Bridge ⊓ In(y))(x)](Collapsed(x)))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "F",
+            "title": "F. Modifiers of a verb (figures 3.30 and 3.32, (40), exercise (3.22))",
+            "instructions": "The modifier is attached to V′, and PredCon conjoins it with the predicate of the verb. The translations say of Jack that he is in Boston, toward the door or noisy, a result that chapter 4 revises with events (§4.6). Is flying and is walking are treated as single verbs, as the exercise asks.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Jack discussed a wedding in Boston.",
+                "tree": "[.VP Jack [.V′ [.V′ discussed [.DP a_x wedding ] ] [.PP in Boston ] ] ]",
+                "targets": [
+                  "[∃x: Wedding(x)]((Discussed(x) ⊓ In(Boston))(Jack))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "Jack looked toward the door.",
+                "tree": "[.VP Jack [.V′ looked [.PP toward [.DP the_x door ] ] ] ]",
+                "targets": [
+                  "[The x: Door(x)]((Looked ⊓ Toward(x))(Jack))"
+                ]
+              },
+              {
+                "id": "d3",
+                "sentence": "Jack walked noisily.",
+                "tree": "[.VP Jack [.V′ walked noisily ] ]",
+                "targets": [
+                  "(Walked ⊓ Noisy)(Jack)"
+                ]
+              },
+              {
+                "id": "d4",
+                "sentence": "Jack is flying to Bombay.",
+                "tree": "[.VP Jack [.V′ is-flying [.PP to Bombay ] ] ]",
+                "targets": [
+                  "(Fly ⊓ To(Bombay))(Jack)"
+                ]
+              },
+              {
+                "id": "d5",
+                "sentence": "Jack is walking to the bathroom.",
+                "tree": "[.VP Jack [.V′ is-walking [.PP to [.DP the_x bathroom ] ] ] ]",
+                "targets": [
+                  "[The x: Bathroom(x)]((Walk ⊓ To(x))(Jack))"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "aps3.5-relatives",
+      "title": "Relative Clauses (§3.5)",
+      "content": {
+        "compose": 1,
+        "id": "aps3.5-relatives",
+        "idiom": "aps",
+        "title": "Relative Clauses (§3.5)",
+        "subtitle": "Altshuler, Parsons & Schwarzschild: RelPro, quantifiers inside a relative clause, and the ban on movement out of one",
+        "meta": {
+          "source": "after Altshuler, Parsons & Schwarzschild, A Course in Semantics (MIT Press, 2019)"
+        },
+        "domain": {
+          "multiLetterNames": true,
+          "constants": {
+            "e": "Aparajita Sue Natchaya Belgium",
+            "<e,t>": "Actor PerformsWell Child Survived Man Answer Resigned Student Problem IncludedInSurvey Poem Doctor Woman Boy",
+            "<e,<e,t>>": "Likes Hired Knew Solved Memorized Know Knows Cured Rescued From"
+          },
+          "variables": {
+            "e": "x y z u v w"
+          }
+        },
+        "lexicon": [
+          {
+            "words": [
+              "Aparajita"
+            ],
+            "denotation": "Aparajita"
+          },
+          {
+            "words": [
+              "Sue"
+            ],
+            "denotation": "Sue"
+          },
+          {
+            "words": [
+              "Natchaya"
+            ],
+            "denotation": "Natchaya"
+          },
+          {
+            "words": [
+              "Belgium"
+            ],
+            "denotation": "Belgium"
+          },
+          {
+            "words": [
+              "actor"
+            ],
+            "denotation": "Actor",
+            "inWords": "{1} is an actor"
+          },
+          {
+            "words": [
+              "performs-well"
+            ],
+            "denotation": "PerformsWell",
+            "inWords": "{1} performs well"
+          },
+          {
+            "words": [
+              "child"
+            ],
+            "denotation": "Child",
+            "inWords": "{1} is a child"
+          },
+          {
+            "words": [
+              "survived"
+            ],
+            "denotation": "Survived",
+            "inWords": "{1} survived"
+          },
+          {
+            "words": [
+              "man"
+            ],
+            "denotation": "Man",
+            "inWords": "{1} is a man"
+          },
+          {
+            "words": [
+              "answer"
+            ],
+            "denotation": "Answer",
+            "inWords": "{1} is an answer"
+          },
+          {
+            "words": [
+              "resigned"
+            ],
+            "denotation": "Resigned",
+            "inWords": "{1} resigned"
+          },
+          {
+            "words": [
+              "student"
+            ],
+            "denotation": "Student",
+            "inWords": "{1} is a student"
+          },
+          {
+            "words": [
+              "problem"
+            ],
+            "denotation": "Problem",
+            "inWords": "{1} is a problem"
+          },
+          {
+            "words": [
+              "was-included-in-our-survey"
+            ],
+            "denotation": "IncludedInSurvey",
+            "inWords": "{1} was included in our survey"
+          },
+          {
+            "words": [
+              "poem"
+            ],
+            "denotation": "Poem",
+            "inWords": "{1} is a poem"
+          },
+          {
+            "words": [
+              "doctor"
+            ],
+            "denotation": "Doctor",
+            "inWords": "{1} is a doctor"
+          },
+          {
+            "words": [
+              "woman"
+            ],
+            "denotation": "Woman",
+            "inWords": "{1} is a woman"
+          },
+          {
+            "words": [
+              "boy"
+            ],
+            "denotation": "Boy",
+            "inWords": "{1} is a boy"
+          },
+          {
+            "words": [
+              "likes"
+            ],
+            "denotation": "Likes",
+            "inWords": "{2} likes {1}"
+          },
+          {
+            "words": [
+              "hired"
+            ],
+            "denotation": "Hired",
+            "inWords": "{2} hired {1}"
+          },
+          {
+            "words": [
+              "knew"
+            ],
+            "denotation": "Knew",
+            "inWords": "{2} knew {1}"
+          },
+          {
+            "words": [
+              "solved"
+            ],
+            "denotation": "Solved",
+            "inWords": "{2} solved {1}"
+          },
+          {
+            "words": [
+              "memorized"
+            ],
+            "denotation": "Memorized",
+            "inWords": "{2} had memorized {1}"
+          },
+          {
+            "words": [
+              "know"
+            ],
+            "denotation": "Know",
+            "inWords": "{2} knew {1}"
+          },
+          {
+            "words": [
+              "knows"
+            ],
+            "denotation": "Knows",
+            "inWords": "{2} knows {1}"
+          },
+          {
+            "words": [
+              "cured"
+            ],
+            "denotation": "Cured",
+            "inWords": "{2} cured {1}"
+          },
+          {
+            "words": [
+              "rescued"
+            ],
+            "denotation": "Rescued",
+            "inWords": "{2} rescued {1}"
+          },
+          {
+            "words": [
+              "from"
+            ],
+            "denotation": "From",
+            "inWords": "{2} is from {1}"
+          },
+          {
+            "words": [
+              "every"
+            ],
+            "denotation": "∀"
+          },
+          {
+            "words": [
+              "a",
+              "any"
+            ],
+            "denotation": "∃"
+          },
+          {
+            "words": [
+              "the"
+            ],
+            "denotation": "The"
+          },
+          {
+            "words": [
+              "not"
+            ],
+            "denotation": "¬"
+          },
+          {
+            "words": [
+              "who"
+            ],
+            "kind": "relative"
+          }
+        ],
+        "rules": {
+          "composition": {
+            "merge": true,
+            "predCon": true,
+            "indexedDaughter": true,
+            "conjunction": false,
+            "relPro": true
+          },
+          "quantifierRaising": true
+        },
+        "exercises": [
+          {
+            "id": "A",
+            "title": "A. One relative clause (§3.5, exercise (3.29))",
+            "instructions": "The relative pronoun has been moved to the front of its clause and has left a copy of its index. RelPro translates the clause as a one-place predicate, and PredCon conjoins it with the noun. The second tree is that of figure 3.38. Raise the determiner phrase, then translate the LF.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Every actor who Aparajita likes performs well.",
+                "tree": "[.VP [.DP every_y [.NP actor [.VP who_x [.VP Aparajita [.V′ likes x ] ] ] ] ] performs-well ]",
+                "targets": [
+                  "[∀y: (Actor ⊓ λx.Likes(x)(Aparajita))(y)](PerformsWell(y))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "A child who Sue hired survived.",
+                "tree": "[.VP [.DP a_y [.NP child [.VP who_x [.VP Sue [.V′ hired x ] ] ] ] ] survived ]",
+                "targets": [
+                  "[∃y: (Child ⊓ λx.Hired(x)(Sue))(y)](Survived(y))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "B",
+            "title": "B. A quantifier inside the relative clause (exercise (3.27), §3.3.3)",
+            "instructions": "Movement out of a relative clause is prohibited, so the phrase inside the clause is adjoined to the VP that is the sister of who. The larger phrase is adjoined to the VP of the sentence. In the second tree that VP is under not, and any keeps its phrase there (§3.3.3). The first formula is the one in exercise (3.27).",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "A man from Belgium who knew every answer resigned.",
+                "tree": "[.VP [.DP a_x [.NP [.NP man [.PP from Belgium ] ] [.VP who_z [.VP z [.V′ knew [.DP every_y answer ] ] ] ] ] ] resigned ]",
+                "targets": [
+                  "[∃x: ((Man ⊓ From(Belgium)) ⊓ λz.[∀y: Answer(y)](Knew(y)(z)))(x)](Resigned(x))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "Aparajita didn’t know any actor who had memorized every poem.",
+                "tree": "[.NegP not [.VP Aparajita [.V′ know [.DP any_x [.NP actor [.VP who_z [.VP z [.V′ memorized [.DP every_y poem ] ] ] ] ] ] ] ] ]",
+                "targets": [
+                  "¬([∃x: (Actor ⊓ λz.[∀y: Poem(y)](Memorized(y)(z)))(x)](Know(x)(Aparajita)))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "C",
+            "title": "C. A reading and a missing reading (exercise (3.28))",
+            "instructions": "The two trees are the same. In the first, adjoin every problem inside the relative clause, as the grammar of English requires. In the second, adjoin it to the VP of the sentence. The translation is then equivalent to (30), a reading that the sentence does not have.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "A student who solved every problem was included in our survey.",
+                "tree": "[.VP [.DP a_y [.NP student [.VP who_z [.VP z [.V′ solved [.DP every_x problem ] ] ] ] ] ] was-included-in-our-survey ]",
+                "targets": [
+                  "[∃y: (Student ⊓ λz.[∀x: Problem(x)](Solved(x)(z)))(y)](IncludedInSurvey(y))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "A student who solved every problem was included in our survey. (the missing reading)",
+                "tree": "[.VP [.DP a_y [.NP student [.VP who_z [.VP z [.V′ solved [.DP every_x problem ] ] ] ] ] ] was-included-in-our-survey ]",
+                "targets": [
+                  "[∀x: Problem(x)]([∃y: (Student ⊓ λz.Solved(x)(z))(y)](IncludedInSurvey(y)))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "D",
+            "title": "D. A relative clause inside a relative clause (exercise (3.24))",
+            "instructions": "Each sentence has three phrases to raise: the boy, the phrase headed by woman, and the phrase headed by doctor. Adjoin each to the VP of its own clause. The sentences differ in the position that the second relative pronoun has left.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Natchaya knows the doctor who cured the woman who the boy rescued.",
+                "tree": "[.VP Natchaya [.V′ knows [.DP the_u [.NP doctor [.VP who_x [.VP x [.V′ cured [.DP the_v [.NP woman [.VP who_y [.VP [.DP the_w boy ] [.V′ rescued y ] ] ] ] ] ] ] ] ] ] ] ]",
+                "targets": [
+                  "[The u: (Doctor ⊓ λx.[The v: (Woman ⊓ λy.[The w: Boy(w)](Rescued(y)(w)))(v)](Cured(v)(x)))(u)](Knows(u)(Natchaya))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "Natchaya knows the doctor who cured the woman who rescued the boy.",
+                "tree": "[.VP Natchaya [.V′ knows [.DP the_u [.NP doctor [.VP who_x [.VP x [.V′ cured [.DP the_v [.NP woman [.VP who_y [.VP y [.V′ rescued [.DP the_w boy ] ] ] ] ] ] ] ] ] ] ] ] ]",
+                "targets": [
+                  "[The u: (Doctor ⊓ λx.[The v: (Woman ⊓ λy.[The w: Boy(w)](Rescued(w)(y)))(v)](Cured(v)(x)))(u)](Knows(u)(Natchaya))"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "aps3.6-coordination",
+      "title": "Coordination (§3.6)",
+      "content": {
+        "compose": 1,
+        "id": "aps3.6-coordination",
+        "idiom": "aps",
+        "title": "Coordination (§3.6)",
+        "subtitle": "Altshuler, Parsons & Schwarzschild: Conjunction with negation and quantifiers, and the ban on movement out of a conjunction",
+        "meta": {
+          "source": "after Altshuler, Parsons & Schwarzschild, A Course in Semantics (MIT Press, 2019)"
+        },
+        "domain": {
+          "multiLetterNames": true,
+          "constants": {
+            "e": "Aparajita Gadarine Nadir",
+            "<e,t>": "Dance Sing Politician Fireman Policeman Laughed Cried Dog Squirrel Cat",
+            "<e,<e,t>>": "Called Chased"
+          },
+          "variables": {
+            "e": "x y z"
+          }
+        },
+        "lexicon": [
+          {
+            "words": [
+              "Aparajita"
+            ],
+            "denotation": "Aparajita"
+          },
+          {
+            "words": [
+              "Gadarine"
+            ],
+            "denotation": "Gadarine"
+          },
+          {
+            "words": [
+              "Nadir"
+            ],
+            "denotation": "Nadir"
+          },
+          {
+            "words": [
+              "dance"
+            ],
+            "denotation": "Dance",
+            "inWords": "{1} danced"
+          },
+          {
+            "words": [
+              "sing"
+            ],
+            "denotation": "Sing",
+            "inWords": "{1} sang"
+          },
+          {
+            "words": [
+              "politician"
+            ],
+            "denotation": "Politician",
+            "inWords": "{1} is a politician"
+          },
+          {
+            "words": [
+              "fireman"
+            ],
+            "denotation": "Fireman",
+            "inWords": "{1} is a fireman"
+          },
+          {
+            "words": [
+              "policeman"
+            ],
+            "denotation": "Policeman",
+            "inWords": "{1} is a policeman"
+          },
+          {
+            "words": [
+              "laughed"
+            ],
+            "denotation": "Laughed",
+            "inWords": "{1} laughed"
+          },
+          {
+            "words": [
+              "cried"
+            ],
+            "denotation": "Cried",
+            "inWords": "{1} cried"
+          },
+          {
+            "words": [
+              "dog"
+            ],
+            "denotation": "Dog",
+            "inWords": "{1} is a dog"
+          },
+          {
+            "words": [
+              "squirrel"
+            ],
+            "denotation": "Squirrel",
+            "inWords": "{1} is a squirrel"
+          },
+          {
+            "words": [
+              "cat"
+            ],
+            "denotation": "Cat",
+            "inWords": "{1} is a cat"
+          },
+          {
+            "words": [
+              "called"
+            ],
+            "denotation": "Called",
+            "inWords": "{2} called {1}"
+          },
+          {
+            "words": [
+              "chased"
+            ],
+            "denotation": "Chased",
+            "inWords": "{2} chased {1}"
+          },
+          {
+            "words": [
+              "every"
+            ],
+            "denotation": "∀"
+          },
+          {
+            "words": [
+              "a",
+              "at-least-one"
+            ],
+            "denotation": "∃"
+          },
+          {
+            "words": [
+              "no"
+            ],
+            "denotation": "No"
+          },
+          {
+            "words": [
+              "not"
+            ],
+            "denotation": "¬"
+          },
+          {
+            "words": [
+              "and"
+            ],
+            "kind": "conjunction"
+          }
+        ],
+        "rules": {
+          "composition": {
+            "merge": true,
+            "predCon": false,
+            "indexedDaughter": true,
+            "conjunction": true
+          },
+          "quantifierRaising": true
+        },
+        "exercises": [
+          {
+            "id": "A",
+            "title": "A. Conjoined sentences (exercise (3.30), §3.9)",
+            "instructions": "Conjunction joins the translations of two sentences: {and, α, β} ⇝ (α′ & β′) (61). In the first tree nothing is raised. In the second, raise the determiner phrase to the VP of its own conjunct.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Aparajita didn’t dance and Gadarine didn’t sing.",
+                "tree": "[.NegP [.NegP not [.VP Aparajita dance ] ] and [.NegP not [.VP Gadarine sing ] ] ]",
+                "targets": [
+                  "(¬(Dance(Aparajita)) & ¬(Sing(Gadarine)))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "At least one politician called Nadir, and Nadir called Gadarine.",
+                "tree": "[.VP [.VP [.DP at-least-one_x politician ] [.V′ called Nadir ] ] and [.VP Nadir [.V′ called Gadarine ] ] ]",
+                "targets": [
+                  "([∃x: Politician(x)](Called(Nadir)(x)) & Called(Gadarine)(Nadir))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "B",
+            "title": "B. A reading and a missing reading (exercise (3.35))",
+            "instructions": "Movement out of a conjunction is prohibited. In the first tree, raise each phrase inside its own conjunct. In the second, adjoin no fireman to the VP of the whole sentence, as part [A] asks. The translation has a policeman in the scope of no fireman, a reading that the sentence does not have.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "No fireman laughed, and a policeman cried.",
+                "tree": "[.VP [.VP [.DP no_x fireman ] laughed ] and [.VP [.DP a_y policeman ] cried ] ]",
+                "targets": [
+                  "([No x: Fireman(x)](Laughed(x)) & [∃y: Policeman(y)](Cried(y)))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "No fireman laughed, and a policeman cried. (the missing reading)",
+                "tree": "[.VP [.VP [.DP no_x fireman ] laughed ] and [.VP [.DP a_y policeman ] cried ] ]",
+                "targets": [
+                  "[No x: Fireman(x)]((Laughed(x) & [∃y: Policeman(y)](Cried(y))))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "C",
+            "title": "C. Scope in two conjuncts (exercise (3.36))",
+            "instructions": "The base structure is that of figure 3.42. A dog chased every cat, and a squirrel did too has two readings, and the scopes in the two conjuncts match in both. In the first tree, give the universal wide scope in both conjuncts. In the second, give it wide scope in the first conjunct and narrow scope in the second, which is one of the missing readings.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "A dog chased every cat, and a squirrel chased every cat.",
+                "tree": "[.VP [.VP [.DP a_x dog ] [.V′ chased [.DP every_y cat ] ] ] and [.VP [.DP a_x squirrel ] [.V′ chased [.DP every_y cat ] ] ] ]",
+                "targets": [
+                  "([∀y: Cat(y)]([∃x: Dog(x)](Chased(y)(x))) & [∀y: Cat(y)]([∃x: Squirrel(x)](Chased(y)(x))))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "A dog chased every cat, and a squirrel chased every cat. (a missing reading)",
+                "tree": "[.VP [.VP [.DP a_x dog ] [.V′ chased [.DP every_y cat ] ] ] and [.VP [.DP a_x squirrel ] [.V′ chased [.DP every_y cat ] ] ] ]",
+                "targets": [
+                  "([∀y: Cat(y)]([∃x: Dog(x)](Chased(y)(x))) & [∃x: Squirrel(x)]([∀y: Cat(y)](Chased(y)(x))))"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "aps3.7-pronouns",
+      "title": "Pronouns (§3.7)",
+      "content": {
+        "compose": 1,
+        "id": "aps3.7-pronouns",
+        "idiom": "aps",
+        "title": "Pronouns (§3.7)",
+        "subtitle": "Altshuler, Parsons & Schwarzschild: bound pronouns, free pronouns, and sentences that allow both",
+        "meta": {
+          "source": "after Altshuler, Parsons & Schwarzschild, A Course in Semantics (MIT Press, 2019)"
+        },
+        "domain": {
+          "multiLetterNames": true,
+          "constants": {
+            "e": "Portland Phil Stanley Liz NormanBaldy Class",
+            "<e,t>": "Fireman Reporter Cried Organization Child Story Clever Clerk Funny",
+            "<e,<e,t>>": "Saw Photographed Supports Discussed Read Know Tickled Poked Met Near In"
+          },
+          "variables": {
+            "e": "x y z u"
+          }
+        },
+        "lexicon": [
+          {
+            "words": [
+              "Portland"
+            ],
+            "denotation": "Portland"
+          },
+          {
+            "words": [
+              "Phil"
+            ],
+            "denotation": "Phil"
+          },
+          {
+            "words": [
+              "Stanley"
+            ],
+            "denotation": "Stanley"
+          },
+          {
+            "words": [
+              "Liz"
+            ],
+            "denotation": "Liz"
+          },
+          {
+            "words": [
+              "Norman-Baldy"
+            ],
+            "denotation": "NormanBaldy"
+          },
+          {
+            "words": [
+              "class"
+            ],
+            "denotation": "Class"
+          },
+          {
+            "words": [
+              "fireman"
+            ],
+            "denotation": "Fireman",
+            "inWords": "{1} is a fireman"
+          },
+          {
+            "words": [
+              "reporter"
+            ],
+            "denotation": "Reporter",
+            "inWords": "{1} is a reporter"
+          },
+          {
+            "words": [
+              "cried"
+            ],
+            "denotation": "Cried",
+            "inWords": "{1} cried"
+          },
+          {
+            "words": [
+              "organization"
+            ],
+            "denotation": "Organization",
+            "inWords": "{1} is an organization"
+          },
+          {
+            "words": [
+              "child"
+            ],
+            "denotation": "Child",
+            "inWords": "{1} is a child"
+          },
+          {
+            "words": [
+              "story"
+            ],
+            "denotation": "Story",
+            "inWords": "{1} is a story"
+          },
+          {
+            "words": [
+              "clever"
+            ],
+            "denotation": "Clever",
+            "inWords": "{1} is clever"
+          },
+          {
+            "words": [
+              "clerk"
+            ],
+            "denotation": "Clerk",
+            "inWords": "{1} is a clerk"
+          },
+          {
+            "words": [
+              "funny"
+            ],
+            "denotation": "Funny",
+            "inWords": "{1} is funny"
+          },
+          {
+            "words": [
+              "saw"
+            ],
+            "denotation": "Saw",
+            "inWords": "{2} saw {1}"
+          },
+          {
+            "words": [
+              "photographed"
+            ],
+            "denotation": "Photographed",
+            "inWords": "{2} photographed {1}"
+          },
+          {
+            "words": [
+              "supports"
+            ],
+            "denotation": "Supports",
+            "inWords": "{2} supports {1}"
+          },
+          {
+            "words": [
+              "discussed"
+            ],
+            "denotation": "Discussed",
+            "inWords": "{2} discussed {1}"
+          },
+          {
+            "words": [
+              "read"
+            ],
+            "denotation": "Read",
+            "inWords": "{2} read {1}"
+          },
+          {
+            "words": [
+              "know"
+            ],
+            "denotation": "Know",
+            "inWords": "{2} knows {1}"
+          },
+          {
+            "words": [
+              "tickled"
+            ],
+            "denotation": "Tickled",
+            "inWords": "{2} tickled {1}"
+          },
+          {
+            "words": [
+              "poked"
+            ],
+            "denotation": "Poked",
+            "inWords": "{2} poked {1}"
+          },
+          {
+            "words": [
+              "met"
+            ],
+            "denotation": "Met",
+            "inWords": "{2} met {1}"
+          },
+          {
+            "words": [
+              "near"
+            ],
+            "denotation": "Near",
+            "inWords": "{2} is near {1}"
+          },
+          {
+            "words": [
+              "in"
+            ],
+            "denotation": "In",
+            "inWords": "{2} is in {1}"
+          },
+          {
+            "words": [
+              "every"
+            ],
+            "denotation": "∀"
+          },
+          {
+            "words": [
+              "a"
+            ],
+            "denotation": "∃"
+          },
+          {
+            "words": [
+              "no"
+            ],
+            "denotation": "No"
+          },
+          {
+            "words": [
+              "the"
+            ],
+            "denotation": "The"
+          },
+          {
+            "words": [
+              "not"
+            ],
+            "denotation": "¬"
+          },
+          {
+            "words": [
+              "she",
+              "her",
+              "him",
+              "it",
+              "itself"
+            ],
+            "kind": "pronoun"
+          },
+          {
+            "words": [
+              "that"
+            ],
+            "kind": "relative"
+          },
+          {
+            "words": [
+              "and"
+            ],
+            "kind": "conjunction"
+          }
+        ],
+        "rules": {
+          "composition": {
+            "merge": true,
+            "predCon": true,
+            "indexedDaughter": true,
+            "conjunction": true,
+            "relPro": true
+          },
+          "quantifierRaising": true
+        },
+        "exercises": [
+          {
+            "id": "A",
+            "title": "A. Bound pronouns (exercise (3.40), §3.9)",
+            "instructions": "A pronoun with index u translates as u. It is bound where a quantifier with that index has it in its scope. In the second sentence, raise a reporter near him first, then no fireman over it.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Every organization in Portland supports itself.",
+                "tree": "[.VP [.DP every_x [.NP organization [.PP in Portland ] ] ] [.V′ supports itself_x ] ]",
+                "targets": [
+                  "[∀x: (Organization ⊓ In(Portland))(x)](Supports(x)(x))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "No fireman saw a reporter near him.",
+                "tree": "[.VP [.DP no_y fireman ] [.V′ saw [.DP a_x [.NP reporter [.PP near him_y ] ] ] ] ]",
+                "targets": [
+                  "[No y: Fireman(y)]([∃x: (Reporter ⊓ Near(y))(x)](Saw(x)(y)))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "B",
+            "title": "B. A pronoun in a second conjunct (exercise (3.40), part [B])",
+            "instructions": "The two trees are the same, with one index on no and on him. In the first, raise each phrase inside its own conjunct, and the last y stays free. In the second, adjoin no fireman to the VP of the whole sentence, and it binds y. Movement out of a conjunction is prohibited (exercise (3.35)), and the sentence does not have the second reading.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "No fireman cried, and a reporter photographed him.",
+                "tree": "[.VP [.VP [.DP no_y fireman ] cried ] and [.VP [.DP a_x reporter ] [.V′ photographed him_y ] ] ]",
+                "targets": [
+                  "([No y: Fireman(y)](Cried(y)) & [∃x: Reporter(x)](Photographed(y)(x)))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "No fireman cried, and a reporter photographed him. (the missing reading)",
+                "tree": "[.VP [.VP [.DP no_y fireman ] cried ] and [.VP [.DP a_x reporter ] [.V′ photographed him_y ] ] ]",
+                "targets": [
+                  "[No y: Fireman(y)]((Cried(y) & [∃x: Reporter(x)](Photographed(y)(x))))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "C",
+            "title": "C. Bound or free ((69), §3.7)",
+            "instructions": "She can be bound by no child or refer to someone salient in the discourse. The two trees differ in the index of she. Where she is bound, no child has to take scope over the story. Where she is free, both orders give a translation with the same free variable. Find both. That is a relative pronoun here, and in class describes the reader, as in §3.4.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "No child discussed a story that she had read in class. (bound)",
+                "tree": "[.VP [.DP no_x child ] [.V′ discussed [.DP a_y [.NP story [.VP that_z [.VP she_x [.V′ [.V′ read z ] [.PP in class ] ] ] ] ] ] ] ]",
+                "targets": [
+                  "[No x: Child(x)]([∃y: (Story ⊓ λz.(Read(z) ⊓ In(Class))(x))(y)](Discussed(y)(x)))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "No child discussed a story that she had read in class. (free)",
+                "tree": "[.VP [.DP no_x child ] [.V′ discussed [.DP a_y [.NP story [.VP that_z [.VP she_u [.V′ [.V′ read z ] [.PP in class ] ] ] ] ] ] ] ]",
+                "targets": [
+                  "no > a: [No x: Child(x)]([∃y: (Story ⊓ λz.(Read(z) ⊓ In(Class))(u))(y)](Discussed(y)(x)))",
+                  "a > no: [∃y: (Story ⊓ λz.(Read(z) ⊓ In(Class))(u))(y)]([No x: Child(x)](Discussed(y)(x)))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "D",
+            "title": "D. Discourse pronouns (§3.7.2, exercise (3.42), §3.9)",
+            "instructions": "Nothing binds the pronoun, and its variable is free in the translation. The context lexicon pairs the variable with an individual. The first sentence can say of Phil or of Stanley that Liz poked him, and the translation is the same.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Phil tickled Stanley, and Liz poked him.",
+                "tree": "[.VP [.VP Phil [.V′ tickled Stanley ] ] and [.VP Liz [.V′ poked him_x ] ] ]",
+                "targets": [
+                  "(Tickled(Stanley)(Phil) & Poked(x)(Liz))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "It wasn’t funny.",
+                "tree": "[.NegP not [.VP it_x funny ] ]",
+                "targets": [
+                  "¬(Funny(x))"
+                ]
+              },
+              {
+                "id": "d3",
+                "sentence": "She met Norman Baldy.",
+                "tree": "[.VP she_y [.V′ met Norman-Baldy ] ]",
+                "targets": [
+                  "Met(NormanBaldy)(y)"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "E",
+            "title": "E. A free pronoun and two scopes (§3.9)",
+            "instructions": "The pronoun is indexed y and stays free. The determiner phrase can be adjoined to VP or to NegP. Find both readings.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "The clever clerk doesn’t know her.",
+                "tree": "[.NegP not [.VP [.DP the_x [.NP clever clerk ] ] [.V′ know her_y ] ] ]",
+                "targets": [
+                  "not > the: ¬([The x: (Clever ⊓ Clerk)(x)](Know(y)(x)))",
+                  "the > not: [The x: (Clever ⊓ Clerk)(x)](¬(Know(y)(x)))"
                 ]
               }
             ]

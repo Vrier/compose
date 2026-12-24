@@ -2236,7 +2236,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     // The rule's own translation is stored, so later steps read the book's form.
     resolveNode(node.id, { term: target.term, type: target.type, rule: chosen.rule.abbr });
     setSelected(null); setChosen(null); setVal('');
-    setFb({ kind: 'good', msg: 'Correct: node translated by ' + chosen.rule.name + '.' });
+    setFb({ kind: 'good', msg: 'The node is translated by ' + chosen.rule.name + '.' });
   }
   function check() {
     setLive('');

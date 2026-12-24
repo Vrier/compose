@@ -13,9 +13,9 @@
   "domain": {
     "multiLetterNames": true,
     "constants": {
-      "e": "Bruce Jack Jill Henry Agatha",
-      "<e,t>": "Sang Sing Computer Crashed Bottle Fell Dish Giraffe Person Character Survived",
-      "<e,<e,t>>": "Visited Liked Opened Saw"
+      "e": "Bruce Jack Jill Henry Agatha Janet Amaya Nadir Gadarine",
+      "<e,t>": "Sang Sing Computer Crashed Bottle Fell Dish Giraffe Person Character Survived Danced",
+      "<e,<e,t>>": "Visited Liked Opened Saw Knows"
     },
     "variables": {
       "e": "x y z"
@@ -51,6 +51,44 @@
         "Agatha"
       ],
       "denotation": "Agatha"
+    },
+    {
+      "words": [
+        "Janet"
+      ],
+      "denotation": "Janet"
+    },
+    {
+      "words": [
+        "Amaya"
+      ],
+      "denotation": "Amaya"
+    },
+    {
+      "words": [
+        "Nadir"
+      ],
+      "denotation": "Nadir"
+    },
+    {
+      "words": [
+        "Gadarine"
+      ],
+      "denotation": "Gadarine"
+    },
+    {
+      "words": [
+        "danced"
+      ],
+      "denotation": "Danced",
+      "inWords": "{1} danced"
+    },
+    {
+      "words": [
+        "knows"
+      ],
+      "denotation": "Knows",
+      "inWords": "{2} knows {1}"
     },
     {
       "words": [
@@ -201,7 +239,8 @@
     "quantifierRaising": true,
     "wellformednessFilter": [
       "A",
-      "E"
+      "E",
+      "G"
     ]
   },
   "exercises": [
@@ -428,6 +467,37 @@
           "targets": [
             "not > every: ¬([∀x: Character(x)](Survived(x)))",
             "every > not: [∀x: Character(x)](¬(Survived(x)))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "G",
+      "title": "G. More sentences with names (figure 3.5, exercise (3.4), §3.9)",
+      "instructions": "Merge gives two potential translations at each node. Strike out what the Wellformedness Filter discards.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Amaya danced.",
+          "tree": "[.VP Amaya danced ]",
+          "targets": [
+            "Danced(Amaya)"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Bruce saw Janet.",
+          "tree": "[.VP Bruce [.V′ saw Janet ] ]",
+          "targets": [
+            "Saw(Janet)(Bruce)"
+          ]
+        },
+        {
+          "id": "d3",
+          "sentence": "Nadir knows Gadarine.",
+          "tree": "[.VP Nadir [.V′ knows Gadarine ] ]",
+          "targets": [
+            "Knows(Gadarine)(Nadir)"
           ]
         }
       ]

@@ -125,7 +125,7 @@ for (const { key, set } of library) for (const g of set.groups) for (const p of 
     ok(R.slots(p, set, found).every((s) => s.done && s.name), name + ': and every slot is filled');
   }
 }
-ok(items === 27 && readings === 110, 'the library has its readings', items + ' ' + readings);
+ok(items === 36 && readings === 146, 'the library has its readings', items + ' ' + readings);
 
 /* ---- B. one sentence by every route --------------------------------------- */
 {

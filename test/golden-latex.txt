@@ -31,6 +31,99 @@ aps3.2-quantifiers | i-d2 | UNSOLVED
 aps3.2-quantifiers | i-d3 | UNSOLVED
 aps3.2-quantifiers | i-d1 | UNSOLVED
 aps3.2-quantifiers | i-d2 | UNSOLVED
+aps3.2-quantifiers | i-d1 | \mathit{Danced}(\mathit{Amaya})
+aps3.2-quantifiers | i-d2 | \mathit{Saw}(\mathit{Janet})(\mathit{Bruce})
+aps3.2-quantifiers | i-d3 | \mathit{Knows}(\mathit{Gadarine})(\mathit{Nadir})
+aps3.3-scope | i-d1 | UNSOLVED
+aps3.3-scope | i-d2 | UNSOLVED
+aps3.3-scope | i-d3 | UNSOLVED
+aps3.3-scope | i-d1 | [\exists x\colon \mathit{Bottle}(x)](\mathit{Fell}(x))
+aps3.3-scope | i-d1 | F | % ============================================================
+aps3.3-scope | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+aps3.3-scope | i-d1 | F | % Requires in your document preamble:
+aps3.3-scope | i-d1 | F | %   \usepackage{forest}
+aps3.3-scope | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+aps3.3-scope | i-d1 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+aps3.3-scope | i-d1 | F | % ============================================================
+aps3.3-scope | i-d1 | F | % "Some bottle fell. (figure 3.19)"
+aps3.3-scope | i-d1 | F | \begin{forest}
+aps3.3-scope | i-d1 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+aps3.3-scope | i-d1 | F |   [{\cnode{VP} \\ {$[\exists x\colon \mathit{Bottle}(x)](\mathit{Fell}(x))$} \\ {\footnotesize\itshape formula} \\ \crule{Merge}}
+aps3.3-scope | i-d1 | F |     [{\cnode{VP} \\ {$\mathit{Fell}(x)$} \\ {\footnotesize\itshape formula} \\ \crule{Merge}}
+aps3.3-scope | i-d1 | F |       [{\textit{x} \\ {$x$} \\ {\footnotesize\itshape variable}}]
+aps3.3-scope | i-d1 | F |       [{\textit{fell} \\ {$\mathit{Fell}$} \\ {\footnotesize\itshape one-place predicate}}]
+aps3.3-scope | i-d1 | F |     ]
+aps3.3-scope | i-d1 | F |     [{\cnode{DP} \\ {$[\exists x\colon \mathit{Bottle}(x)]$} \\ {\footnotesize\itshape quantifier} \\ \crule{IndexedDaughter}}
+aps3.3-scope | i-d1 | F |       [{\textit{some}$_{x}$ \\ {$\exists$} \\ {\footnotesize\itshape quantifier symbol}}]
+aps3.3-scope | i-d1 | F |       [{\textit{bottle} \\ {$\mathit{Bottle}$} \\ {\footnotesize\itshape one-place predicate}}]
+aps3.3-scope | i-d1 | F |     ]
+aps3.3-scope | i-d1 | F |   ]
+aps3.3-scope | i-d1 | F | \end{forest}
+aps3.3-scope | i-d1 | F | 
+aps3.3-scope | i-d2 | UNSOLVED
+aps3.3-scope | i-d3 | UNSOLVED
+aps3.3-scope | i-d1 | UNSOLVED
+aps3.3-scope | i-d2 | UNSOLVED
+aps3.3-scope | i-d1 | UNSOLVED
+aps3.3-scope | i-d2 | UNSOLVED
+aps3.3-scope | i-d3 | UNSOLVED
+aps3.3-scope | i-d4 | UNSOLVED
+aps3.3-scope | i-d1 | UNSOLVED
+aps3.3-scope | i-d2 | UNSOLVED
+aps3.4-adjectives | i-d1 | [\mathrm{No}\,x\colon (\mathit{Cheerful} \sqcap \mathit{Sailor})(x)]([\forall y\colon (\mathit{Museum} \sqcap \mathit{In}(\mathit{Texas}))(y)](\mathit{Visited}(y)(x)))
+aps3.4-adjectives | i-d1 | F | % ============================================================
+aps3.4-adjectives | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+aps3.4-adjectives | i-d1 | F | % Requires in your document preamble:
+aps3.4-adjectives | i-d1 | F | %   \usepackage{forest}
+aps3.4-adjectives | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+aps3.4-adjectives | i-d1 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+aps3.4-adjectives | i-d1 | F | % ============================================================
+aps3.4-adjectives | i-d1 | F | % "No cheerful sailor visited every museum in Texas."
+aps3.4-adjectives | i-d1 | F | \begin{forest}
+aps3.4-adjectives | i-d1 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+aps3.4-adjectives | i-d1 | F |   [{\cnode{VP} \\ {$[\mathrm{No}\,x\colon (\mathit{Cheerful} \sqcap \mathit{Sailor})(x)]([\forall y\colon (\mathit{Museum} \sqcap \mathit{In}(\mathit{Texas}))(y)](\mathit{Visited}(y)(x)))$} \\ {\footnotesize\itshape formula} \\ \crule{Merge}}
+aps3.4-adjectives | i-d1 | F |     [{\cnode{DP} \\ {$[\mathrm{No}\,x\colon (\mathit{Cheerful} \sqcap \mathit{Sailor})(x)]$} \\ {\footnotesize\itshape quantifier} \\ \crule{IndexedDaughter}}
+aps3.4-adjectives | i-d1 | F |       [{\textit{no}$_{x}$ \\ {$\mathrm{No}\,$} \\ {\footnotesize\itshape quantifier symbol}}]
+aps3.4-adjectives | i-d1 | F |       [{\cnode{NP} \\ {$(\mathit{Cheerful} \sqcap \mathit{Sailor})$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{PredCon}}
+aps3.4-adjectives | i-d1 | F |         [{\textit{cheerful} \\ {$\mathit{Cheerful}$} \\ {\footnotesize\itshape one-place predicate}}]
+aps3.4-adjectives | i-d1 | F |         [{\textit{sailor} \\ {$\mathit{Sailor}$} \\ {\footnotesize\itshape one-place predicate}}]
+aps3.4-adjectives | i-d1 | F |       ]
+aps3.4-adjectives | i-d1 | F |     ]
+aps3.4-adjectives | i-d1 | F |     [{\cnode{VP} \\ {$[\forall y\colon (\mathit{Museum} \sqcap \mathit{In}(\mathit{Texas}))(y)](\mathit{Visited}(y)(x))$} \\ {\footnotesize\itshape formula} \\ \crule{Merge}}
+aps3.4-adjectives | i-d1 | F |       [{\cnode{DP} \\ {$[\forall y\colon (\mathit{Museum} \sqcap \mathit{In}(\mathit{Texas}))(y)]$} \\ {\footnotesize\itshape quantifier} \\ \crule{IndexedDaughter}}
+aps3.4-adjectives | i-d1 | F |         [{\textit{every}$_{y}$ \\ {$\forall$} \\ {\footnotesize\itshape quantifier symbol}}]
+aps3.4-adjectives | i-d1 | F |         [{\cnode{NP} \\ {$(\mathit{Museum} \sqcap \mathit{In}(\mathit{Texas}))$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{PredCon}}
+aps3.4-adjectives | i-d1 | F |           [{\textit{museum} \\ {$\mathit{Museum}$} \\ {\footnotesize\itshape one-place predicate}}]
+aps3.4-adjectives | i-d1 | F |           [{\cnode{PP} \\ {$\mathit{In}(\mathit{Texas})$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{Merge}}
+aps3.4-adjectives | i-d1 | F |             [{\textit{in} \\ {$\mathit{In}$} \\ {\footnotesize\itshape two-place predicate}}]
+aps3.4-adjectives | i-d1 | F |             [{\textit{Texas} \\ {$\mathit{Texas}$} \\ {\footnotesize\itshape individual constant}}]
+aps3.4-adjectives | i-d1 | F |           ]
+aps3.4-adjectives | i-d1 | F |         ]
+aps3.4-adjectives | i-d1 | F |       ]
+aps3.4-adjectives | i-d1 | F |       [{\cnode{VP} \\ {$\mathit{Visited}(y)(x)$} \\ {\footnotesize\itshape formula} \\ \crule{Merge}}
+aps3.4-adjectives | i-d1 | F |         [{\textit{x} \\ {$x$} \\ {\footnotesize\itshape variable}}]
+aps3.4-adjectives | i-d1 | F |         [{\cnode{V\ensuremath{'}} \\ {$\mathit{Visited}(y)$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{Merge}}
+aps3.4-adjectives | i-d1 | F |           [{\textit{visited} \\ {$\mathit{Visited}$} \\ {\footnotesize\itshape two-place predicate}}]
+aps3.4-adjectives | i-d1 | F |           [{\textit{y} \\ {$y$} \\ {\footnotesize\itshape variable}}]
+aps3.4-adjectives | i-d1 | F |         ]
+aps3.4-adjectives | i-d1 | F |       ]
+aps3.4-adjectives | i-d1 | F |     ]
+aps3.4-adjectives | i-d1 | F |   ]
+aps3.4-adjectives | i-d1 | F | \end{forest}
+aps3.4-adjectives | i-d1 | F | 
+aps3.4-adjectives | i-d1 | UNSOLVED
+aps3.4-adjectives | i-d2 | UNSOLVED
+aps3.4-adjectives | i-d3 | UNSOLVED
+aps3.4-adjectives | i-d4 | UNSOLVED
+aps3.4-adjectives | i-d5 | UNSOLVED
+aps3.4-adjectives | i-d1 | UNSOLVED
+aps3.4-adjectives | i-d1 | UNSOLVED
+aps3.4-adjectives | i-d1 | UNSOLVED
+aps3.4-adjectives | i-d1 | UNSOLVED
+aps3.4-adjectives | i-d2 | UNSOLVED
+aps3.4-adjectives | i-d3 | (\mathit{Walked} \sqcap \mathit{Noisy})(\mathit{Jack})
+aps3.4-adjectives | i-d4 | (\mathit{Fly} \sqcap \mathit{To}(\mathit{Bombay}))(\mathit{Jack})
+aps3.4-adjectives | i-d5 | UNSOLVED
 aps3.4-modifiers | i-d1 | (\mathit{Sang} \sqcap \mathit{Quiet})(\mathit{Jack})
 aps3.4-modifiers | i-d1 | F | % ============================================================
 aps3.4-modifiers | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
@@ -59,6 +152,88 @@ aps3.4-modifiers | i-d2 | \mathit{Smiled}(y)
 aps3.4-modifiers | i-d1 | UNSOLVED
 aps3.4-modifiers | i-d2 | UNSOLVED
 aps3.4-modifiers | i-d3 | UNSOLVED
+aps3.5-relatives | i-d1 | UNSOLVED
+aps3.5-relatives | i-d2 | UNSOLVED
+aps3.5-relatives | i-d1 | UNSOLVED
+aps3.5-relatives | i-d2 | UNSOLVED
+aps3.5-relatives | i-d1 | UNSOLVED
+aps3.5-relatives | i-d2 | UNSOLVED
+aps3.5-relatives | i-d1 | UNSOLVED
+aps3.5-relatives | i-d2 | UNSOLVED
+aps3.6-coordination | i-d1 | (\lnot (\mathit{Dance}(\mathit{Aparajita})) \mathbin{\&} \lnot (\mathit{Sing}(\mathit{Gadarine})))
+aps3.6-coordination | i-d1 | F | % ============================================================
+aps3.6-coordination | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+aps3.6-coordination | i-d1 | F | % Requires in your document preamble:
+aps3.6-coordination | i-d1 | F | %   \usepackage{forest}
+aps3.6-coordination | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+aps3.6-coordination | i-d1 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+aps3.6-coordination | i-d1 | F | % ============================================================
+aps3.6-coordination | i-d1 | F | % "Aparajita didn’t dance and Gadarine didn’t sing."
+aps3.6-coordination | i-d1 | F | \begin{forest}
+aps3.6-coordination | i-d1 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+aps3.6-coordination | i-d1 | F |   [{\cnode{NegP} \\ {$(\lnot (\mathit{Dance}(\mathit{Aparajita})) \mathbin{\&} \lnot (\mathit{Sing}(\mathit{Gadarine})))$} \\ {\footnotesize\itshape formula} \\ \crule{Conjunction}}
+aps3.6-coordination | i-d1 | F |     [{\cnode{NegP} \\ {$\lnot (\mathit{Dance}(\mathit{Aparajita}))$} \\ {\footnotesize\itshape formula} \\ \crule{Merge}}
+aps3.6-coordination | i-d1 | F |       [{\textit{not} \\ {$\lnot $} \\ {\footnotesize\itshape negation}}]
+aps3.6-coordination | i-d1 | F |       [{\cnode{VP} \\ {$\mathit{Dance}(\mathit{Aparajita})$} \\ {\footnotesize\itshape formula} \\ \crule{Merge}}
+aps3.6-coordination | i-d1 | F |         [{\textit{Aparajita} \\ {$\mathit{Aparajita}$} \\ {\footnotesize\itshape individual constant}}]
+aps3.6-coordination | i-d1 | F |         [{\textit{dance} \\ {$\mathit{Dance}$} \\ {\footnotesize\itshape one-place predicate}}]
+aps3.6-coordination | i-d1 | F |       ]
+aps3.6-coordination | i-d1 | F |     ]
+aps3.6-coordination | i-d1 | F |     [{\textit{and}}]
+aps3.6-coordination | i-d1 | F |     [{\cnode{NegP} \\ {$\lnot (\mathit{Sing}(\mathit{Gadarine}))$} \\ {\footnotesize\itshape formula} \\ \crule{Merge}}
+aps3.6-coordination | i-d1 | F |       [{\textit{not} \\ {$\lnot $} \\ {\footnotesize\itshape negation}}]
+aps3.6-coordination | i-d1 | F |       [{\cnode{VP} \\ {$\mathit{Sing}(\mathit{Gadarine})$} \\ {\footnotesize\itshape formula} \\ \crule{Merge}}
+aps3.6-coordination | i-d1 | F |         [{\textit{Gadarine} \\ {$\mathit{Gadarine}$} \\ {\footnotesize\itshape individual constant}}]
+aps3.6-coordination | i-d1 | F |         [{\textit{sing} \\ {$\mathit{Sing}$} \\ {\footnotesize\itshape one-place predicate}}]
+aps3.6-coordination | i-d1 | F |       ]
+aps3.6-coordination | i-d1 | F |     ]
+aps3.6-coordination | i-d1 | F |   ]
+aps3.6-coordination | i-d1 | F | \end{forest}
+aps3.6-coordination | i-d1 | F | 
+aps3.6-coordination | i-d2 | UNSOLVED
+aps3.6-coordination | i-d1 | UNSOLVED
+aps3.6-coordination | i-d2 | UNSOLVED
+aps3.6-coordination | i-d1 | UNSOLVED
+aps3.6-coordination | i-d2 | UNSOLVED
+aps3.7-pronouns | i-d1 | UNSOLVED
+aps3.7-pronouns | i-d2 | UNSOLVED
+aps3.7-pronouns | i-d1 | UNSOLVED
+aps3.7-pronouns | i-d2 | UNSOLVED
+aps3.7-pronouns | i-d1 | UNSOLVED
+aps3.7-pronouns | i-d2 | UNSOLVED
+aps3.7-pronouns | i-d1 | (\mathit{Tickled}(\mathit{Stanley})(\mathit{Phil}) \mathbin{\&} \mathit{Poked}(x)(\mathit{Liz}))
+aps3.7-pronouns | i-d1 | F | % ============================================================
+aps3.7-pronouns | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+aps3.7-pronouns | i-d1 | F | % Requires in your document preamble:
+aps3.7-pronouns | i-d1 | F | %   \usepackage{forest}
+aps3.7-pronouns | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+aps3.7-pronouns | i-d1 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+aps3.7-pronouns | i-d1 | F | % ============================================================
+aps3.7-pronouns | i-d1 | F | % "Phil tickled Stanley, and Liz poked him."
+aps3.7-pronouns | i-d1 | F | \begin{forest}
+aps3.7-pronouns | i-d1 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+aps3.7-pronouns | i-d1 | F |   [{\cnode{VP} \\ {$(\mathit{Tickled}(\mathit{Stanley})(\mathit{Phil}) \mathbin{\&} \mathit{Poked}(x)(\mathit{Liz}))$} \\ {\footnotesize\itshape formula} \\ \crule{Conjunction}}
+aps3.7-pronouns | i-d1 | F |     [{\cnode{VP} \\ {$\mathit{Tickled}(\mathit{Stanley})(\mathit{Phil})$} \\ {\footnotesize\itshape formula} \\ \crule{Merge}}
+aps3.7-pronouns | i-d1 | F |       [{\textit{Phil} \\ {$\mathit{Phil}$} \\ {\footnotesize\itshape individual constant}}]
+aps3.7-pronouns | i-d1 | F |       [{\cnode{V\ensuremath{'}} \\ {$\mathit{Tickled}(\mathit{Stanley})$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{Merge}}
+aps3.7-pronouns | i-d1 | F |         [{\textit{tickled} \\ {$\mathit{Tickled}$} \\ {\footnotesize\itshape two-place predicate}}]
+aps3.7-pronouns | i-d1 | F |         [{\textit{Stanley} \\ {$\mathit{Stanley}$} \\ {\footnotesize\itshape individual constant}}]
+aps3.7-pronouns | i-d1 | F |       ]
+aps3.7-pronouns | i-d1 | F |     ]
+aps3.7-pronouns | i-d1 | F |     [{\textit{and}}]
+aps3.7-pronouns | i-d1 | F |     [{\cnode{VP} \\ {$\mathit{Poked}(x)(\mathit{Liz})$} \\ {\footnotesize\itshape formula} \\ \crule{Merge}}
+aps3.7-pronouns | i-d1 | F |       [{\textit{Liz} \\ {$\mathit{Liz}$} \\ {\footnotesize\itshape individual constant}}]
+aps3.7-pronouns | i-d1 | F |       [{\cnode{V\ensuremath{'}} \\ {$\mathit{Poked}(x)$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{Merge}}
+aps3.7-pronouns | i-d1 | F |         [{\textit{poked} \\ {$\mathit{Poked}$} \\ {\footnotesize\itshape two-place predicate}}]
+aps3.7-pronouns | i-d1 | F |         [{\textit{him}$_{x}$ \\ {$x$} \\ {\footnotesize\itshape variable}}]
+aps3.7-pronouns | i-d1 | F |       ]
+aps3.7-pronouns | i-d1 | F |     ]
+aps3.7-pronouns | i-d1 | F |   ]
+aps3.7-pronouns | i-d1 | F | \end{forest}
+aps3.7-pronouns | i-d1 | F | 
+aps3.7-pronouns | i-d2 | \lnot (\mathit{Funny}(x))
+aps3.7-pronouns | i-d3 | \mathit{Met}(\mathit{NormanBaldy})(y)
+aps3.7-pronouns | i-d1 | UNSOLVED
 aps4.1-events | i-d1 | [\exists e\colon \mathit{Event}(e)]((\mathit{Agent}(\mathit{Jill}) \sqcap (\mathit{Called} \sqcap \mathit{Patient}(\mathit{Jack})))(e))
 aps4.1-events | i-d1 | F | % ============================================================
 aps4.1-events | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com

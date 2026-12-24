@@ -15,6 +15,37 @@ aps3.2-quantifiers/E/i-d2	Every giraffe saw Agatha.
 aps3.2-quantifiers/E/i-d3	Henry opened the bottle.
 aps3.2-quantifiers/F/i-d1	Some person liked every dish.
 aps3.2-quantifiers/F/i-d2	Every character didn’t survive.
+aps3.2-quantifiers/G/i-d1	Amaya danced.
+aps3.2-quantifiers/G/i-d2	Bruce saw Janet.
+aps3.2-quantifiers/G/i-d3	Nadir knows Gadarine.
+aps3.3-scope/A/i-d1	No computer crashed.
+aps3.3-scope/A/i-d2	Jack liked every dish.
+aps3.3-scope/A/i-d3	Every bridge collapsed.
+aps3.3-scope/B/i-d1	Some bottle fell. (figure 3.19)
+aps3.3-scope/B/i-d2	Some bottle fell. (raised twice)
+aps3.3-scope/B/i-d3	Jack liked every dish. (raised to V′)
+aps3.3-scope/C/i-d1	A nurse visited every patient.
+aps3.3-scope/C/i-d2	At least one triangle touches every circle.
+aps3.3-scope/D/i-d1	Every giraffe didn’t see Agatha.
+aps3.3-scope/D/i-d2	Rihanna doesn’t like every poem.
+aps3.3-scope/D/i-d3	The space shuttle didn’t explode.
+aps3.3-scope/D/i-d4	Every passenger didn’t run.
+aps3.3-scope/E/i-d1	Fido didn’t see any cat.
+aps3.3-scope/E/i-d2	Fido didn’t see some cat.
+aps3.4-adjectives/A/i-d1	No cheerful sailor visited every museum in Texas.
+aps3.4-adjectives/B/i-d1	No grey pig sings.
+aps3.4-adjectives/B/i-d2	Every round coin is silver.
+aps3.4-adjectives/B/i-d3	Some boy from Texas danced.
+aps3.4-adjectives/B/i-d4	Some black horse liked Mary.
+aps3.4-adjectives/B/i-d5	The visible world stinks.
+aps3.4-adjectives/C/i-d1	No candidate knows every current issue.
+aps3.4-adjectives/D/i-d1	Jack liked a forthright portrayal of Nixon.
+aps3.4-adjectives/E/i-d1	Some bridge in every city collapsed.
+aps3.4-adjectives/F/i-d1	Jack discussed a wedding in Boston.
+aps3.4-adjectives/F/i-d2	Jack looked toward the door.
+aps3.4-adjectives/F/i-d3	Jack walked noisily.
+aps3.4-adjectives/F/i-d4	Jack is flying to Bombay.
+aps3.4-adjectives/F/i-d5	Jack is walking to the bathroom.
 aps3.4-modifiers/A/i-d1	Jack sang quietly.
 aps3.4-modifiers/A/i-d2	Jack discussed a wedding in Boston.
 aps3.4-modifiers/B/i-d1	Jack met every actor who Sue likes.
@@ -24,6 +55,30 @@ aps3.4-modifiers/D/i-d2	She smiled.
 aps3.4-modifiers/E/i-d1	Jack met every actor who Sue likes.
 aps3.4-modifiers/E/i-d2	Jack discussed a wedding in Boston.
 aps3.4-modifiers/E/i-d3	Every musician nominated herself.
+aps3.5-relatives/A/i-d1	Every actor who Aparajita likes performs well.
+aps3.5-relatives/A/i-d2	A child who Sue hired survived.
+aps3.5-relatives/B/i-d1	A man from Belgium who knew every answer resigned.
+aps3.5-relatives/B/i-d2	Aparajita didn’t know any actor who had memorized every poem.
+aps3.5-relatives/C/i-d1	A student who solved every problem was included in our survey.
+aps3.5-relatives/C/i-d2	A student who solved every problem was included in our survey. (the missing reading)
+aps3.5-relatives/D/i-d1	Natchaya knows the doctor who cured the woman who the boy rescued.
+aps3.5-relatives/D/i-d2	Natchaya knows the doctor who cured the woman who rescued the boy.
+aps3.6-coordination/A/i-d1	Aparajita didn’t dance and Gadarine didn’t sing.
+aps3.6-coordination/A/i-d2	At least one politician called Nadir, and Nadir called Gadarine.
+aps3.6-coordination/B/i-d1	No fireman laughed, and a policeman cried.
+aps3.6-coordination/B/i-d2	No fireman laughed, and a policeman cried. (the missing reading)
+aps3.6-coordination/C/i-d1	A dog chased every cat, and a squirrel chased every cat.
+aps3.6-coordination/C/i-d2	A dog chased every cat, and a squirrel chased every cat. (a missing reading)
+aps3.7-pronouns/A/i-d1	Every organization in Portland supports itself.
+aps3.7-pronouns/A/i-d2	No fireman saw a reporter near him.
+aps3.7-pronouns/B/i-d1	No fireman cried, and a reporter photographed him.
+aps3.7-pronouns/B/i-d2	No fireman cried, and a reporter photographed him. (the missing reading)
+aps3.7-pronouns/C/i-d1	No child discussed a story that she had read in class. (bound)
+aps3.7-pronouns/C/i-d2	No child discussed a story that she had read in class. (free)
+aps3.7-pronouns/D/i-d1	Phil tickled Stanley, and Liz poked him.
+aps3.7-pronouns/D/i-d2	It wasn’t funny.
+aps3.7-pronouns/D/i-d3	She met Norman Baldy.
+aps3.7-pronouns/E/i-d1	The clever clerk doesn’t know her.
 aps4.1-events/A/i-d1	Jill called Jack.
 aps4.1-events/B/i-d1	Jack discussed a wedding in Boston.
 aps4.1-events/C/i-d1	Every tourist smiled. (raised to EP)

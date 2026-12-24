@@ -98,8 +98,9 @@ function lfsOf(root, set, max) {
   for (let i = 0; i < out.length; i++) {
     if (out[i].steps === max) continue;
     for (const n of F.toRaiseSL(out[i].root, set)) for (const site of F.landingSitesSL(out[i].root, n.id)) {
-      if (max > 2 && !/^(TP|EP|NegP)$/.test(site.label || '')) continue;   // with three phrases or more, the nodes a quantifier can have a scope at
+
       const t = F.applyQRSL(out[i].root, n.id, site.id, set), k = bare(t);
+      if (max > 2) { const beside = F.solveTree(t, set)[site.id]; if (beside && beside.type !== 't') continue; }   // S167: no scope there, whatever is raised after
       if (!seen.has(k)) { seen.add(k); out.push({ root: t, steps: out[i].steps + 1 }); }
     }
   }
@@ -181,7 +182,7 @@ for (const file of fs.readdirSync(DIR).filter((f) => f.endsWith('.compose.json')
     }
   }
 }
-ok(solved >= 110 && raised >= 50 && blocked >= 4, 'coverage: ' + solved + ' solved, ' + blocked + ' blocked');
+ok(solved >= 170 && raised >= 90 && blocked >= 4, 'coverage: ' + solved + ' solved, ' + blocked + ' blocked');
 
 /* ---- D. matching across notations ----------------------------------------- */
 const same = (a, b) => E.equivACη(readSL(a), readSL(b));
@@ -254,7 +255,7 @@ ok(F.splitTarget('every > some (inverse): ∀x.P(x)', 'cc').formula === '∀x.P(
   const t = F.parseTree('[.VP [.DP some_x bottle ] fell ]'), dp = F.solveTree(t, set)[t.children[0].id];
   ok(orders(dp, L.fell) === '[∃x: Bottle(x)](Fell) ✗, Fell([∃x: Bottle(x)]) ✗', 'a quantifier beside a predicate: both are discarded');
   const asked0 = set.groups.filter((g) => g.problems.some((p) => p.filter)).map((g) => g.id).join();
-  ok(asked0 === 'A,E' && set.groups[4].problems.every((p) => p.filter), 'the filter is a step in groups A and E only, though the exercise ids are the same in each: ' + asked0);
+  ok(asked0 === 'A,E,G' && set.groups[4].problems.every((p) => p.filter), 'the filter is a step in groups A, E and G only, though the exercise ids are the same in each: ' + asked0);
   // the verdict on the two orders and the rule agree at every step by Merge in the four sheets
   let steps = 0, asked = 0;
   for (const s of Object.values(sets)) for (const g of s.groups) for (const pr of g.problems) {

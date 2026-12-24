@@ -1,0 +1,380 @@
+{
+  "compose": 1,
+  "id": "aps3.7-pronouns",
+  "idiom": "aps",
+  "title": "Pronouns (§3.7)",
+  "subtitle": "Altshuler, Parsons & Schwarzschild: bound pronouns, free pronouns, and sentences that allow both",
+  "meta": {
+    "source": "after Altshuler, Parsons & Schwarzschild, A Course in Semantics (MIT Press, 2019)"
+  },
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "Portland Phil Stanley Liz NormanBaldy Class",
+      "<e,t>": "Fireman Reporter Cried Organization Child Story Clever Clerk Funny",
+      "<e,<e,t>>": "Saw Photographed Supports Discussed Read Know Tickled Poked Met Near In"
+    },
+    "variables": {
+      "e": "x y z u"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Portland"
+      ],
+      "denotation": "Portland"
+    },
+    {
+      "words": [
+        "Phil"
+      ],
+      "denotation": "Phil"
+    },
+    {
+      "words": [
+        "Stanley"
+      ],
+      "denotation": "Stanley"
+    },
+    {
+      "words": [
+        "Liz"
+      ],
+      "denotation": "Liz"
+    },
+    {
+      "words": [
+        "Norman-Baldy"
+      ],
+      "denotation": "NormanBaldy"
+    },
+    {
+      "words": [
+        "class"
+      ],
+      "denotation": "Class"
+    },
+    {
+      "words": [
+        "fireman"
+      ],
+      "denotation": "Fireman",
+      "inWords": "{1} is a fireman"
+    },
+    {
+      "words": [
+        "reporter"
+      ],
+      "denotation": "Reporter",
+      "inWords": "{1} is a reporter"
+    },
+    {
+      "words": [
+        "cried"
+      ],
+      "denotation": "Cried",
+      "inWords": "{1} cried"
+    },
+    {
+      "words": [
+        "organization"
+      ],
+      "denotation": "Organization",
+      "inWords": "{1} is an organization"
+    },
+    {
+      "words": [
+        "child"
+      ],
+      "denotation": "Child",
+      "inWords": "{1} is a child"
+    },
+    {
+      "words": [
+        "story"
+      ],
+      "denotation": "Story",
+      "inWords": "{1} is a story"
+    },
+    {
+      "words": [
+        "clever"
+      ],
+      "denotation": "Clever",
+      "inWords": "{1} is clever"
+    },
+    {
+      "words": [
+        "clerk"
+      ],
+      "denotation": "Clerk",
+      "inWords": "{1} is a clerk"
+    },
+    {
+      "words": [
+        "funny"
+      ],
+      "denotation": "Funny",
+      "inWords": "{1} is funny"
+    },
+    {
+      "words": [
+        "saw"
+      ],
+      "denotation": "Saw",
+      "inWords": "{2} saw {1}"
+    },
+    {
+      "words": [
+        "photographed"
+      ],
+      "denotation": "Photographed",
+      "inWords": "{2} photographed {1}"
+    },
+    {
+      "words": [
+        "supports"
+      ],
+      "denotation": "Supports",
+      "inWords": "{2} supports {1}"
+    },
+    {
+      "words": [
+        "discussed"
+      ],
+      "denotation": "Discussed",
+      "inWords": "{2} discussed {1}"
+    },
+    {
+      "words": [
+        "read"
+      ],
+      "denotation": "Read",
+      "inWords": "{2} read {1}"
+    },
+    {
+      "words": [
+        "know"
+      ],
+      "denotation": "Know",
+      "inWords": "{2} knows {1}"
+    },
+    {
+      "words": [
+        "tickled"
+      ],
+      "denotation": "Tickled",
+      "inWords": "{2} tickled {1}"
+    },
+    {
+      "words": [
+        "poked"
+      ],
+      "denotation": "Poked",
+      "inWords": "{2} poked {1}"
+    },
+    {
+      "words": [
+        "met"
+      ],
+      "denotation": "Met",
+      "inWords": "{2} met {1}"
+    },
+    {
+      "words": [
+        "near"
+      ],
+      "denotation": "Near",
+      "inWords": "{2} is near {1}"
+    },
+    {
+      "words": [
+        "in"
+      ],
+      "denotation": "In",
+      "inWords": "{2} is in {1}"
+    },
+    {
+      "words": [
+        "every"
+      ],
+      "denotation": "∀"
+    },
+    {
+      "words": [
+        "a"
+      ],
+      "denotation": "∃"
+    },
+    {
+      "words": [
+        "no"
+      ],
+      "denotation": "No"
+    },
+    {
+      "words": [
+        "the"
+      ],
+      "denotation": "The"
+    },
+    {
+      "words": [
+        "not"
+      ],
+      "denotation": "¬"
+    },
+    {
+      "words": [
+        "she",
+        "her",
+        "him",
+        "it",
+        "itself"
+      ],
+      "kind": "pronoun"
+    },
+    {
+      "words": [
+        "that"
+      ],
+      "kind": "relative"
+    },
+    {
+      "words": [
+        "and"
+      ],
+      "kind": "conjunction"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "merge": true,
+      "predCon": true,
+      "indexedDaughter": true,
+      "conjunction": true,
+      "relPro": true
+    },
+    "quantifierRaising": true
+  },
+  "exercises": [
+    {
+      "id": "A",
+      "title": "A. Bound pronouns (exercise (3.40), §3.9)",
+      "instructions": "A pronoun with index u translates as u. It is bound where a quantifier with that index has it in its scope. In the second sentence, raise a reporter near him first, then no fireman over it.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Every organization in Portland supports itself.",
+          "tree": "[.VP [.DP every_x [.NP organization [.PP in Portland ] ] ] [.V′ supports itself_x ] ]",
+          "targets": [
+            "[∀x: (Organization ⊓ In(Portland))(x)](Supports(x)(x))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "No fireman saw a reporter near him.",
+          "tree": "[.VP [.DP no_y fireman ] [.V′ saw [.DP a_x [.NP reporter [.PP near him_y ] ] ] ] ]",
+          "targets": [
+            "[No y: Fireman(y)]([∃x: (Reporter ⊓ Near(y))(x)](Saw(x)(y)))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "title": "B. A pronoun in a second conjunct (exercise (3.40), part [B])",
+      "instructions": "The two trees are the same, with one index on no and on him. In the first, raise each phrase inside its own conjunct, and the last y stays free. In the second, adjoin no fireman to the VP of the whole sentence, and it binds y. Movement out of a conjunction is prohibited (exercise (3.35)), and the sentence does not have the second reading.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "No fireman cried, and a reporter photographed him.",
+          "tree": "[.VP [.VP [.DP no_y fireman ] cried ] and [.VP [.DP a_x reporter ] [.V′ photographed him_y ] ] ]",
+          "targets": [
+            "([No y: Fireman(y)](Cried(y)) & [∃x: Reporter(x)](Photographed(y)(x)))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "No fireman cried, and a reporter photographed him. (the missing reading)",
+          "tree": "[.VP [.VP [.DP no_y fireman ] cried ] and [.VP [.DP a_x reporter ] [.V′ photographed him_y ] ] ]",
+          "targets": [
+            "[No y: Fireman(y)]((Cried(y) & [∃x: Reporter(x)](Photographed(y)(x))))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "title": "C. Bound or free ((69), §3.7)",
+      "instructions": "She can be bound by no child or refer to someone salient in the discourse. The two trees differ in the index of she. Where she is bound, no child has to take scope over the story. Where she is free, both orders give a translation with the same free variable. Find both. That is a relative pronoun here, and in class describes the reader, as in §3.4.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "No child discussed a story that she had read in class. (bound)",
+          "tree": "[.VP [.DP no_x child ] [.V′ discussed [.DP a_y [.NP story [.VP that_z [.VP she_x [.V′ [.V′ read z ] [.PP in class ] ] ] ] ] ] ] ]",
+          "targets": [
+            "[No x: Child(x)]([∃y: (Story ⊓ λz.(Read(z) ⊓ In(Class))(x))(y)](Discussed(y)(x)))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "No child discussed a story that she had read in class. (free)",
+          "tree": "[.VP [.DP no_x child ] [.V′ discussed [.DP a_y [.NP story [.VP that_z [.VP she_u [.V′ [.V′ read z ] [.PP in class ] ] ] ] ] ] ] ]",
+          "targets": [
+            "no > a: [No x: Child(x)]([∃y: (Story ⊓ λz.(Read(z) ⊓ In(Class))(u))(y)](Discussed(y)(x)))",
+            "a > no: [∃y: (Story ⊓ λz.(Read(z) ⊓ In(Class))(u))(y)]([No x: Child(x)](Discussed(y)(x)))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "title": "D. Discourse pronouns (§3.7.2, exercise (3.42), §3.9)",
+      "instructions": "Nothing binds the pronoun, and its variable is free in the translation. The context lexicon pairs the variable with an individual. The first sentence can say of Phil or of Stanley that Liz poked him, and the translation is the same.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Phil tickled Stanley, and Liz poked him.",
+          "tree": "[.VP [.VP Phil [.V′ tickled Stanley ] ] and [.VP Liz [.V′ poked him_x ] ] ]",
+          "targets": [
+            "(Tickled(Stanley)(Phil) & Poked(x)(Liz))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "It wasn’t funny.",
+          "tree": "[.NegP not [.VP it_x funny ] ]",
+          "targets": [
+            "¬(Funny(x))"
+          ]
+        },
+        {
+          "id": "d3",
+          "sentence": "She met Norman Baldy.",
+          "tree": "[.VP she_y [.V′ met Norman-Baldy ] ]",
+          "targets": [
+            "Met(NormanBaldy)(y)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E",
+      "title": "E. A free pronoun and two scopes (§3.9)",
+      "instructions": "The pronoun is indexed y and stays free. The determiner phrase can be adjoined to VP or to NegP. Find both readings.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "The clever clerk doesn’t know her.",
+          "tree": "[.NegP not [.VP [.DP the_x [.NP clever clerk ] ] [.V′ know her_y ] ] ]",
+          "targets": [
+            "not > the: ¬([The x: (Clever ⊓ Clerk)(x)](Know(y)(x)))",
+            "the > not: [The x: (Clever ⊓ Clerk)(x)](¬(Know(y)(x)))"
+          ]
+        }
+      ]
+    }
+  ]
+}

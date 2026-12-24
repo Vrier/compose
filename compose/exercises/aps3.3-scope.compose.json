@@ -1,0 +1,402 @@
+{
+  "compose": 1,
+  "id": "aps3.3-scope",
+  "idiom": "aps",
+  "title": "Raising, Scope and Negation (§3.3)",
+  "subtitle": "Altshuler, Parsons & Schwarzschild: base structures to raise, structures with no translation, and the heights of a quantifier and negation",
+  "meta": {
+    "source": "after Altshuler, Parsons & Schwarzschild, A Course in Semantics (MIT Press, 2019)"
+  },
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "Jack Agatha Rihanna Fido",
+      "<e,t>": "Computer Crashed Dish Bottle Fell Bridge Collapsed Nurse Patient Triangle Circle Giraffe Poem Shuttle Explode Passenger Run Cat",
+      "<e,<e,t>>": "Liked Like Visited Touches See"
+    },
+    "variables": {
+      "e": "x y z"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Jack"
+      ],
+      "denotation": "Jack"
+    },
+    {
+      "words": [
+        "Agatha"
+      ],
+      "denotation": "Agatha"
+    },
+    {
+      "words": [
+        "Rihanna"
+      ],
+      "denotation": "Rihanna"
+    },
+    {
+      "words": [
+        "Fido"
+      ],
+      "denotation": "Fido"
+    },
+    {
+      "words": [
+        "computer"
+      ],
+      "denotation": "Computer",
+      "inWords": "{1} is a computer"
+    },
+    {
+      "words": [
+        "crashed"
+      ],
+      "denotation": "Crashed",
+      "inWords": "{1} crashed"
+    },
+    {
+      "words": [
+        "dish"
+      ],
+      "denotation": "Dish",
+      "inWords": "{1} is a dish"
+    },
+    {
+      "words": [
+        "bottle"
+      ],
+      "denotation": "Bottle",
+      "inWords": "{1} is a bottle"
+    },
+    {
+      "words": [
+        "fell"
+      ],
+      "denotation": "Fell",
+      "inWords": "{1} fell"
+    },
+    {
+      "words": [
+        "bridge"
+      ],
+      "denotation": "Bridge",
+      "inWords": "{1} is a bridge"
+    },
+    {
+      "words": [
+        "collapsed"
+      ],
+      "denotation": "Collapsed",
+      "inWords": "{1} collapsed"
+    },
+    {
+      "words": [
+        "nurse"
+      ],
+      "denotation": "Nurse",
+      "inWords": "{1} is a nurse"
+    },
+    {
+      "words": [
+        "patient"
+      ],
+      "denotation": "Patient",
+      "inWords": "{1} is a patient"
+    },
+    {
+      "words": [
+        "triangle"
+      ],
+      "denotation": "Triangle",
+      "inWords": "{1} is a triangle"
+    },
+    {
+      "words": [
+        "circle"
+      ],
+      "denotation": "Circle",
+      "inWords": "{1} is a circle"
+    },
+    {
+      "words": [
+        "giraffe"
+      ],
+      "denotation": "Giraffe",
+      "inWords": "{1} is a giraffe"
+    },
+    {
+      "words": [
+        "poem"
+      ],
+      "denotation": "Poem",
+      "inWords": "{1} is a poem"
+    },
+    {
+      "words": [
+        "space-shuttle"
+      ],
+      "denotation": "Shuttle",
+      "inWords": "{1} is a space shuttle"
+    },
+    {
+      "words": [
+        "explode"
+      ],
+      "denotation": "Explode",
+      "inWords": "{1} exploded"
+    },
+    {
+      "words": [
+        "passenger"
+      ],
+      "denotation": "Passenger",
+      "inWords": "{1} is a passenger"
+    },
+    {
+      "words": [
+        "run"
+      ],
+      "denotation": "Run",
+      "inWords": "{1} ran"
+    },
+    {
+      "words": [
+        "cat"
+      ],
+      "denotation": "Cat",
+      "inWords": "{1} is a cat"
+    },
+    {
+      "words": [
+        "liked"
+      ],
+      "denotation": "Liked",
+      "inWords": "{2} liked {1}"
+    },
+    {
+      "words": [
+        "like"
+      ],
+      "denotation": "Like",
+      "inWords": "{2} likes {1}"
+    },
+    {
+      "words": [
+        "visited"
+      ],
+      "denotation": "Visited",
+      "inWords": "{2} visited {1}"
+    },
+    {
+      "words": [
+        "touches"
+      ],
+      "denotation": "Touches",
+      "inWords": "{2} touches {1}"
+    },
+    {
+      "words": [
+        "see"
+      ],
+      "denotation": "See",
+      "inWords": "{2} saw {1}"
+    },
+    {
+      "words": [
+        "every"
+      ],
+      "denotation": "∀"
+    },
+    {
+      "words": [
+        "a",
+        "some",
+        "any",
+        "at-least-one"
+      ],
+      "denotation": "∃"
+    },
+    {
+      "words": [
+        "no"
+      ],
+      "denotation": "No"
+    },
+    {
+      "words": [
+        "the"
+      ],
+      "denotation": "The"
+    },
+    {
+      "words": [
+        "not"
+      ],
+      "denotation": "¬"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "merge": true,
+      "predCon": false,
+      "indexedDaughter": true,
+      "conjunction": false
+    },
+    "quantifierRaising": true,
+    "wellformednessFilter": [
+      "B"
+    ]
+  },
+  "exercises": [
+    {
+      "id": "A",
+      "title": "A. One phrase to raise (exercises (3.5) to (3.7) and (3.10))",
+      "instructions": "Each tree is a base structure. A quantifier takes a formula as its scope, so the phrase has to be raised to VP. Raise it, then translate the LF.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "No computer crashed.",
+          "tree": "[.VP [.DP no_x computer ] crashed ]",
+          "targets": [
+            "[No x: Computer(x)](Crashed(x))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Jack liked every dish.",
+          "tree": "[.VP Jack [.V′ liked [.DP every_x dish ] ] ]",
+          "targets": [
+            "[∀x: Dish(x)](Liked(x)(Jack))"
+          ]
+        },
+        {
+          "id": "d3",
+          "sentence": "Every bridge collapsed.",
+          "tree": "[.VP [.DP every_x bridge ] collapsed ]",
+          "targets": [
+            "[∀x: Bridge(x)](Collapsed(x))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "title": "B. Structures after raising (exercises (3.6) and (3.7))",
+      "instructions": "Quantifier Raising has applied in each tree. In the first the phrase stands to the right of its sister (figure 3.19). In the second it was raised twice and left two copies of its index. In the third it was adjoined to V′. Two of the three have a node that the Wellformedness Filter leaves with no translation.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Some bottle fell. (figure 3.19)",
+          "tree": "[.VP [.VP x fell ] [.DP some_x bottle ] ]",
+          "targets": [
+            "[∃x: Bottle(x)](Fell(x))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Some bottle fell. (raised twice)",
+          "tree": "[.VP [.DP some_x bottle ] [.VP x [.VP x fell ] ] ]"
+        },
+        {
+          "id": "d3",
+          "sentence": "Jack liked every dish. (raised to V′)",
+          "tree": "[.VP Jack [.V′ [.DP every_x dish ] [.V′ liked x ] ] ]"
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "title": "C. Two quantifiers (exercise (3.11), §3.9)",
+      "instructions": "Each sentence has one base structure and two readings. The phrase raised second takes scope over the other. Find both.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "A nurse visited every patient.",
+          "tree": "[.VP [.DP a_x nurse ] [.V′ visited [.DP every_y patient ] ] ]",
+          "targets": [
+            "a > every: [∃x: Nurse(x)]([∀y: Patient(y)](Visited(y)(x)))",
+            "every > a: [∀y: Patient(y)]([∃x: Nurse(x)](Visited(y)(x)))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "At least one triangle touches every circle.",
+          "tree": "[.VP [.DP at-least-one_x triangle ] [.V′ touches [.DP every_y circle ] ] ]",
+          "targets": [
+            "at least one > every: [∃x: Triangle(x)]([∀y: Circle(y)](Touches(y)(x)))",
+            "every > at least one: [∀y: Circle(y)]([∃x: Triangle(x)](Touches(y)(x)))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "title": "D. A quantifier and negation (figure 3.2, exercises (3.13) and (3.14), §3.9)",
+      "instructions": "A phrase can be adjoined to VP, in the scope of not, or to NegP, over it. Find both readings of each sentence. The space shuttle has the base structure of figure 3.24, and exercise (3.14) calls its two LFs LF-not and LF-the.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Every giraffe didn’t see Agatha.",
+          "tree": "[.NegP not [.VP [.DP every_x giraffe ] [.V′ see Agatha ] ] ]",
+          "targets": [
+            "not > every: ¬([∀x: Giraffe(x)](See(Agatha)(x)))",
+            "every > not: [∀x: Giraffe(x)](¬(See(Agatha)(x)))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Rihanna doesn’t like every poem.",
+          "tree": "[.NegP not [.VP Rihanna [.V′ like [.DP every_x poem ] ] ] ]",
+          "targets": [
+            "not > every: ¬([∀x: Poem(x)](Like(x)(Rihanna)))",
+            "every > not: [∀x: Poem(x)](¬(Like(x)(Rihanna)))"
+          ]
+        },
+        {
+          "id": "d3",
+          "sentence": "The space shuttle didn’t explode.",
+          "tree": "[.NegP not [.VP [.DP the_x space-shuttle ] explode ] ]",
+          "targets": [
+            "LF-not: ¬([The x: Shuttle(x)](Explode(x)))",
+            "LF-the: [The x: Shuttle(x)](¬(Explode(x)))"
+          ]
+        },
+        {
+          "id": "d4",
+          "sentence": "Every passenger didn’t run.",
+          "tree": "[.NegP not [.VP [.DP every_x passenger ] run ] ]",
+          "targets": [
+            "not > every: ¬([∀x: Passenger(x)](Run(x)))",
+            "every > not: [∀x: Passenger(x)](¬(Run(x)))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E",
+      "title": "E. Determiners that limit scope (§3.3.3)",
+      "instructions": "The rule of Quantifier Raising is unconstrained, and the determiners any and some each favour one reading. Any is a negative polarity item, and its phrase stays in the scope of not. Some tends to take scope over not. Both translate as ∃. The two translations are (32) and (35).",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Fido didn’t see any cat.",
+          "tree": "[.NegP not [.VP Fido [.V′ see [.DP any_x cat ] ] ] ]",
+          "targets": [
+            "¬([∃x: Cat(x)](See(x)(Fido)))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Fido didn’t see some cat.",
+          "tree": "[.NegP not [.VP Fido [.V′ see [.DP some_x cat ] ] ] ]",
+          "targets": [
+            "[∃x: Cat(x)](¬(See(x)(Fido)))"
+          ]
+        }
+      ]
+    }
+  ]
+}

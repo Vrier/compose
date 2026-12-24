@@ -1,0 +1,537 @@
+{
+  "compose": 1,
+  "id": "aps3.4-adjectives",
+  "idiom": "aps",
+  "title": "Adjectives and Prepositional Phrases (§3.4)",
+  "subtitle": "Altshuler, Parsons & Schwarzschild: modifiers inside a noun phrase and inside a verb phrase",
+  "meta": {
+    "source": "after Altshuler, Parsons & Schwarzschild, A Course in Semantics (MIT Press, 2019)"
+  },
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "Jack Mary Texas Nixon Boston Bombay",
+      "<e,t>": "Cheerful Sailor Museum Grey Pig Sings Round Coin Silver Boy Danced Candidate Current Issue Black Horse Forthright Portrayal Visible World Stinks Bridge City Collapsed Wedding Door Bathroom Looked Walked Noisy Fly Walk",
+      "<e,<e,t>>": "Visited Knows Liked Discussed In From Of To Toward"
+    },
+    "variables": {
+      "e": "x y z"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Jack"
+      ],
+      "denotation": "Jack"
+    },
+    {
+      "words": [
+        "Mary"
+      ],
+      "denotation": "Mary"
+    },
+    {
+      "words": [
+        "Texas"
+      ],
+      "denotation": "Texas"
+    },
+    {
+      "words": [
+        "Nixon"
+      ],
+      "denotation": "Nixon"
+    },
+    {
+      "words": [
+        "Boston"
+      ],
+      "denotation": "Boston"
+    },
+    {
+      "words": [
+        "Bombay"
+      ],
+      "denotation": "Bombay"
+    },
+    {
+      "words": [
+        "cheerful"
+      ],
+      "denotation": "Cheerful",
+      "inWords": "{1} is cheerful"
+    },
+    {
+      "words": [
+        "sailor"
+      ],
+      "denotation": "Sailor",
+      "inWords": "{1} is a sailor"
+    },
+    {
+      "words": [
+        "museum"
+      ],
+      "denotation": "Museum",
+      "inWords": "{1} is a museum"
+    },
+    {
+      "words": [
+        "grey"
+      ],
+      "denotation": "Grey",
+      "inWords": "{1} is grey"
+    },
+    {
+      "words": [
+        "pig"
+      ],
+      "denotation": "Pig",
+      "inWords": "{1} is a pig"
+    },
+    {
+      "words": [
+        "sings"
+      ],
+      "denotation": "Sings",
+      "inWords": "{1} sings"
+    },
+    {
+      "words": [
+        "round"
+      ],
+      "denotation": "Round",
+      "inWords": "{1} is round"
+    },
+    {
+      "words": [
+        "coin"
+      ],
+      "denotation": "Coin",
+      "inWords": "{1} is a coin"
+    },
+    {
+      "words": [
+        "silver"
+      ],
+      "denotation": "Silver",
+      "inWords": "{1} is silver"
+    },
+    {
+      "words": [
+        "boy"
+      ],
+      "denotation": "Boy",
+      "inWords": "{1} is a boy"
+    },
+    {
+      "words": [
+        "danced"
+      ],
+      "denotation": "Danced",
+      "inWords": "{1} danced"
+    },
+    {
+      "words": [
+        "candidate"
+      ],
+      "denotation": "Candidate",
+      "inWords": "{1} is a candidate"
+    },
+    {
+      "words": [
+        "current"
+      ],
+      "denotation": "Current",
+      "inWords": "{1} is current"
+    },
+    {
+      "words": [
+        "issue"
+      ],
+      "denotation": "Issue",
+      "inWords": "{1} is an issue"
+    },
+    {
+      "words": [
+        "black"
+      ],
+      "denotation": "Black",
+      "inWords": "{1} is black"
+    },
+    {
+      "words": [
+        "horse"
+      ],
+      "denotation": "Horse",
+      "inWords": "{1} is a horse"
+    },
+    {
+      "words": [
+        "forthright"
+      ],
+      "denotation": "Forthright",
+      "inWords": "{1} is forthright"
+    },
+    {
+      "words": [
+        "portrayal"
+      ],
+      "denotation": "Portrayal",
+      "inWords": "{1} is a portrayal"
+    },
+    {
+      "words": [
+        "visible"
+      ],
+      "denotation": "Visible",
+      "inWords": "{1} is visible"
+    },
+    {
+      "words": [
+        "world"
+      ],
+      "denotation": "World",
+      "inWords": "{1} is a world"
+    },
+    {
+      "words": [
+        "stinks"
+      ],
+      "denotation": "Stinks",
+      "inWords": "{1} stinks"
+    },
+    {
+      "words": [
+        "bridge"
+      ],
+      "denotation": "Bridge",
+      "inWords": "{1} is a bridge"
+    },
+    {
+      "words": [
+        "city"
+      ],
+      "denotation": "City",
+      "inWords": "{1} is a city"
+    },
+    {
+      "words": [
+        "collapsed"
+      ],
+      "denotation": "Collapsed",
+      "inWords": "{1} collapsed"
+    },
+    {
+      "words": [
+        "wedding"
+      ],
+      "denotation": "Wedding",
+      "inWords": "{1} is a wedding"
+    },
+    {
+      "words": [
+        "door"
+      ],
+      "denotation": "Door",
+      "inWords": "{1} is a door"
+    },
+    {
+      "words": [
+        "bathroom"
+      ],
+      "denotation": "Bathroom",
+      "inWords": "{1} is a bathroom"
+    },
+    {
+      "words": [
+        "looked"
+      ],
+      "denotation": "Looked",
+      "inWords": "{1} looked"
+    },
+    {
+      "words": [
+        "walked"
+      ],
+      "denotation": "Walked",
+      "inWords": "{1} walked"
+    },
+    {
+      "words": [
+        "noisily"
+      ],
+      "denotation": "Noisy",
+      "inWords": "{1} was noisy"
+    },
+    {
+      "words": [
+        "is-flying"
+      ],
+      "denotation": "Fly",
+      "inWords": "{1} is flying"
+    },
+    {
+      "words": [
+        "is-walking"
+      ],
+      "denotation": "Walk",
+      "inWords": "{1} is walking"
+    },
+    {
+      "words": [
+        "visited"
+      ],
+      "denotation": "Visited",
+      "inWords": "{2} visited {1}"
+    },
+    {
+      "words": [
+        "knows"
+      ],
+      "denotation": "Knows",
+      "inWords": "{2} knows {1}"
+    },
+    {
+      "words": [
+        "liked"
+      ],
+      "denotation": "Liked",
+      "inWords": "{2} liked {1}"
+    },
+    {
+      "words": [
+        "discussed"
+      ],
+      "denotation": "Discussed",
+      "inWords": "{2} discussed {1}"
+    },
+    {
+      "words": [
+        "in"
+      ],
+      "denotation": "In",
+      "inWords": "{2} is in {1}"
+    },
+    {
+      "words": [
+        "from"
+      ],
+      "denotation": "From",
+      "inWords": "{2} is from {1}"
+    },
+    {
+      "words": [
+        "of"
+      ],
+      "denotation": "Of",
+      "inWords": "{2} is of {1}"
+    },
+    {
+      "words": [
+        "to"
+      ],
+      "denotation": "To",
+      "inWords": "{2} is to {1}"
+    },
+    {
+      "words": [
+        "toward"
+      ],
+      "denotation": "Toward",
+      "inWords": "{2} is toward {1}"
+    },
+    {
+      "words": [
+        "every"
+      ],
+      "denotation": "∀"
+    },
+    {
+      "words": [
+        "a",
+        "some"
+      ],
+      "denotation": "∃"
+    },
+    {
+      "words": [
+        "no"
+      ],
+      "denotation": "No"
+    },
+    {
+      "words": [
+        "the"
+      ],
+      "denotation": "The"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "merge": true,
+      "predCon": true,
+      "indexedDaughter": true,
+      "conjunction": false
+    },
+    "quantifierRaising": true
+  },
+  "exercises": [
+    {
+      "id": "A",
+      "title": "A. An adjective and a prepositional phrase (exercise (3.17))",
+      "instructions": "The tree is the LF of figure 3.27. An adjective translates as a one-place predicate, and so does a prepositional phrase. PredCon conjoins each with the noun.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "No cheerful sailor visited every museum in Texas.",
+          "tree": "[.VP [.DP no_x [.NP cheerful sailor ] ] [.VP [.DP every_y [.NP museum [.PP in Texas ] ] ] [.VP x [.V′ visited y ] ] ] ]",
+          "targets": [
+            "[No x: (Cheerful ⊓ Sailor)(x)]([∀y: (Museum ⊓ In(Texas))(y)](Visited(y)(x)))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "title": "B. Adjectives in base structures (exercises (3.18), (3.19) and (3.23))",
+      "instructions": "Raise the phrase, then translate the LF. The formulas of exercises (3.18) and (3.19) are the translations, and in (3.18) the restrictor is written with & in place of ⊓. A predicate adjective stands in the tree without the copula.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "No grey pig sings.",
+          "tree": "[.VP [.DP no_x [.NP grey pig ] ] sings ]",
+          "targets": [
+            "[No x: (Grey ⊓ Pig)(x)](Sings(x))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Every round coin is silver.",
+          "tree": "[.VP [.DP every_x [.NP round coin ] ] silver ]",
+          "targets": [
+            "[∀x: (Round ⊓ Coin)(x)](Silver(x))"
+          ]
+        },
+        {
+          "id": "d3",
+          "sentence": "Some boy from Texas danced.",
+          "tree": "[.VP [.DP some_x [.NP boy [.PP from Texas ] ] ] danced ]",
+          "targets": [
+            "[∃x: (Boy ⊓ From(Texas))(x)](Danced(x))"
+          ]
+        },
+        {
+          "id": "d4",
+          "sentence": "Some black horse liked Mary.",
+          "tree": "[.VP [.DP some_x [.NP black horse ] ] [.V′ liked Mary ] ]",
+          "targets": [
+            "[∃x: (Black ⊓ Horse)(x)](Liked(Mary)(x))"
+          ]
+        },
+        {
+          "id": "d5",
+          "sentence": "The visible world stinks.",
+          "tree": "[.VP [.DP the_x [.NP visible world ] ] stinks ]",
+          "targets": [
+            "[The x: (Visible ⊓ World)(x)](Stinks(x))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "title": "C. Two readings with an adjective (exercise (3.19))",
+      "instructions": "The formula in part (iv) of the exercise is one of the two translations. Find both readings.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "No candidate knows every current issue.",
+          "tree": "[.VP [.DP no_x candidate ] [.V′ knows [.DP every_y [.NP current issue ] ] ] ]",
+          "targets": [
+            "no > every: [No x: Candidate(x)]([∀y: (Current ⊓ Issue)(y)](Knows(y)(x)))",
+            "every > no: [∀y: (Current ⊓ Issue)(y)]([No x: Candidate(x)](Knows(y)(x)))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "title": "D. Two modifiers of one noun (exercise (3.20))",
+      "instructions": "The object is the phrase of figure 3.28, set in a sentence. Of translates as the two-place predicate Of. PredCon applies twice inside the noun phrase.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Jack liked a forthright portrayal of Nixon.",
+          "tree": "[.VP Jack [.V′ liked [.DP a_x [.NP forthright [.NP portrayal [.PP of Nixon ] ] ] ] ] ]",
+          "targets": [
+            "[∃x: (Forthright ⊓ (Portrayal ⊓ Of(Nixon)))(x)](Liked(x)(Jack))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E",
+      "title": "E. A quantifier inside a quantifier (exercise (3.21))",
+      "instructions": "The base structure is that of figure 3.29. On the reading asked for, every city has a collapsed bridge. The phrase every city stands inside the phrase headed by some. Raise the larger phrase first, then every city out of it.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Some bridge in every city collapsed.",
+          "tree": "[.VP [.DP some_x [.NP bridge [.PP in [.DP every_y city ] ] ] ] collapsed ]",
+          "targets": [
+            "[∀y: City(y)]([∃x: (Bridge ⊓ In(y))(x)](Collapsed(x)))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F",
+      "title": "F. Modifiers of a verb (figures 3.30 and 3.32, (40), exercise (3.22))",
+      "instructions": "The modifier is attached to V′, and PredCon conjoins it with the predicate of the verb. The translations say of Jack that he is in Boston, toward the door or noisy, a result that chapter 4 revises with events (§4.6). Is flying and is walking are treated as single verbs, as the exercise asks.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Jack discussed a wedding in Boston.",
+          "tree": "[.VP Jack [.V′ [.V′ discussed [.DP a_x wedding ] ] [.PP in Boston ] ] ]",
+          "targets": [
+            "[∃x: Wedding(x)]((Discussed(x) ⊓ In(Boston))(Jack))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Jack looked toward the door.",
+          "tree": "[.VP Jack [.V′ looked [.PP toward [.DP the_x door ] ] ] ]",
+          "targets": [
+            "[The x: Door(x)]((Looked ⊓ Toward(x))(Jack))"
+          ]
+        },
+        {
+          "id": "d3",
+          "sentence": "Jack walked noisily.",
+          "tree": "[.VP Jack [.V′ walked noisily ] ]",
+          "targets": [
+            "(Walked ⊓ Noisy)(Jack)"
+          ]
+        },
+        {
+          "id": "d4",
+          "sentence": "Jack is flying to Bombay.",
+          "tree": "[.VP Jack [.V′ is-flying [.PP to Bombay ] ] ]",
+          "targets": [
+            "(Fly ⊓ To(Bombay))(Jack)"
+          ]
+        },
+        {
+          "id": "d5",
+          "sentence": "Jack is walking to the bathroom.",
+          "tree": "[.VP Jack [.V′ is-walking [.PP to [.DP the_x bathroom ] ] ] ]",
+          "targets": [
+            "[The x: Bathroom(x)]((Walk ⊓ To(x))(Jack))"
+          ]
+        }
+      ]
+    }
+  ]
+}
