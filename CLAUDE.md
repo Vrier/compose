@@ -669,8 +669,16 @@ links to definitions of their own. The type under a node has a card too.
 - A card is a dialog that is not modal. One that holds the keyboard is not closed
   by a scroll, and one too tall for the window scrolls inside itself under its head.
 - The glossary of /help is made from `TERMS` by `glossaryHTML` (build/server.mjs).
+- A word and its entry (S156). `wordLink(M, ids, from)` in links.js is the link of a
+  word of the lexicon: its leaves (`leavesOf(M, words)`), their formulas, and its
+  part of the formulas above. A leaf with no other link has it, and every link of
+  such a leaf carries `words`, which `paintWords` lights in the Lexicon tab: a row
+  there says whose entry it is in `data-lexrow`, a JSON list of its words. The tab
+  stands outside the stage, so `useLinks` listens on the document for it (`rowAt`):
+  an entry pointed at, or holding the keyboard, lights its places and opens no card.
+  A leaf's card (`Word`) opens for the pointer only when something above is marked.
 - Not yet: the prose of a reading (the reader keeps highlights by their place in
-  the text), the parts of the target, where a word of the lexicon stands in the tree.
+  the text), the parts of the target.
 
 ## Entries the student writes
 

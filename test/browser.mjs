@@ -455,6 +455,55 @@ const JOURNEYS = [
   }],
 
   // S146: what S142 checked by hand
+  // S156: a word of the Lexicon tab and where it stands in the tree, both ways
+  ['a word of the lexicon and its place in the tree', 'desk', async ({ p, base }) => {
+    const key = 'ch6.1-fa', set = sheet(key), pr = problemOf(set, 'Frodo runs');
+    const lit = () => p.evaluate(() => ({
+      boxes: Array.from(document.querySelectorAll('.tree-wrap [data-lkbox][data-lk]')).map((x) => x.getAttribute('data-lkbox')),
+      rows: Array.from(document.querySelectorAll('.lex-item[data-lk]')).map((x) => JSON.parse(x.getAttribute('data-lexrow'))[0]),
+      toks: Array.from(document.querySelectorAll('.tree-wrap [data-fn] .lk[data-lk]')).map((x) => x.closest('[data-fn]').getAttribute('data-fn') + ':' + x.textContent.trim()) }));
+    const dark = () => until(p, () => !document.querySelector('[data-lk]')), away = async () => { await p.mouse.move(2, 2, { steps: 5 }); await dark(); };
+    const row = (w) => p.locator('.lex-item[data-lexrow]').filter({ has: p.locator('.lex-word', { hasText: w }) }).first();
+    await openSheet(p, base, key);
+    await click(p, '.colx-item:has-text("Frodo runs")');
+    await seen(p, '.tree-wrap [data-nodeid]');
+    const leafOf = (w) => p.evaluate((word) => { const x = Array.from(document.querySelectorAll('.tree-wrap [data-lkbox]')).find((b) => !b.querySelector('.node-label, .node-cat') && b.textContent.trim() === word) || Array.from(document.querySelectorAll('.tree-wrap [data-lkbox]')).filter((b) => b.textContent.trim() === word).pop(); return x ? x.getAttribute('data-lkbox') : null; }, w);
+    const runs = await leafOf('runs');
+    must(!!runs, 'the leaf of “runs” is in the tree');
+    // the entry lights its leaf, and no card opens over the tab
+    await row('runs').locator('.lex-word').hover();
+    await until(p, (id) => !!document.querySelector('.tree-wrap [data-lkbox="' + id + '"][data-lk]'), runs);
+    let now = await lit();
+    must(now.boxes.length === 1 && now.boxes[0] === runs && now.rows.join() === 'runs', 'an entry of the Lexicon tab lights its leaf and itself: ' + JSON.stringify(now));
+    must(!(await count(p, '.lcard')), 'and opens no card');
+    await away();
+    // the leaf lights its entry
+    await p.locator('.tree-wrap [data-lkbox="' + runs + '"]').hover();
+    await until(p, () => !!document.querySelector('.lex-item[data-lk]'));
+    now = await lit();
+    must(now.rows.join() === 'runs' && now.boxes.join() === runs, 'a leaf lights its entry in the Lexicon tab: ' + JSON.stringify(now));
+    await away();
+    // once the sentence is composed, the word's part of the formula above is lit from the tab
+    for (const s of stepsOf(set, F.parseTree(pr.tree))) await step(p, s);
+    await still(p, '.tree-wrap [data-lkbox="' + runs + '"]');
+    await row('Frodo').locator('.lex-word').hover();
+    await until(p, () => document.querySelectorAll('.tree-wrap [data-fn] .lk[data-lk]').length > 1);
+    now = await lit();
+    must(now.toks.some((t) => /:f$/.test(t)) && !now.toks.some((t) => /run/.test(t)), 'the entry of “Frodo” lights f in the formulas and leaves run alone: ' + now.toks.join(' '));
+    await away();
+    // the leaf now has a card, which leads to the Lexicon tab
+    await p.locator('.tree-wrap [data-lkbox="' + runs + '"]').hover();
+    await seen(p, '.lcard');
+    must((await p.locator('.lcard-kicker').first().innerText()) === 'Word' && (await p.locator('.lcard-title').first().innerText()) === 'runs', 'a leaf whose part is marked above has a card');
+    must((await p.locator('.lcard .lcard-act').first().innerText()).trim().replace(/\s*›$/, '') === 'Lexicon', 'which leads to the Lexicon');
+    await away();
+    // by keyboard: the stop inside an entry lights its places, and the line under the tree says so
+    await row('runs').locator('.lex-type[role="button"]').focus();
+    await p.keyboard.press('Shift+Tab'); await p.keyboard.press('Tab');
+    await until(p, () => { const n = document.querySelector('.link-note'); return !!n && !n.hidden; });
+    must(/^“runs” stands at one place in the tree/.test(await p.locator('.link-note').innerText()), 'the keyboard lights an entry’s place and the line says where: ' + (await p.locator('.link-note').innerText()));
+    must(!/I for more/.test(await p.locator('.link-note').innerText()), 'with no card promised');
+  }],
   ['cards on the red X, the lexicon, a reading and the keys of SL', 'desk', async ({ p, base }) => {
     const none = () => until(p, () => !document.querySelector('.lcard')), away = async () => { await p.mouse.move(2, 2, { steps: 5 }); await none(); };
     const title = () => p.locator('.lcard-title').first().innerText(), kicker = () => p.locator('.lcard-kicker').first().innerText();

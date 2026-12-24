@@ -216,6 +216,8 @@ for (const f of files) {
         for (const t of terms(c.say).concat(terms(c.def))) ok(!!C.TERMS[t], here + ': the link ' + t + ' has a definition');
         ok(/[.]$/.test(text(c.say)), here + ': the sentence ends in a full stop', text(c.say));
         ok(/^[A-Z“λ∀∃ιa-zₓ0-9]/.test(text(c.say)) && !/^[a-z]{2}/.test(text(c.say)), here + ': the sentence starts with a capital, a name or a symbol', text(c.say));
+        // S156: a word of the lexicon leads to the Lexicon tab
+        if (link.kind === 'word') ok(c.kicker === 'Word' && link.say.indexOf('“' + c.title + '”') === 0 && c.foot[0].ref === 'lexicon', here + ': a word names itself and leads to the Lexicon', JSON.stringify(c).slice(0, 200));
         if (link.kind !== 'step') { ok(!c.step && !c.def, here + ': only a rule has a step and a definition'); continue; }
         rules[c.title] = (rules[c.title] || 0) + 1;
         ok(!!c.def, here + ': the rule ' + (r.rule || 'PA') + ' has a definition', c.title);

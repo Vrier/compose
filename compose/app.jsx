@@ -2983,7 +2983,7 @@ function App() {
   }
   function renderLexEntry(e, i, foot) {
     return (
-          <div className="lex-item" key={i}>
+          <div className="lex-item" key={i} data-lexrow={JSON.stringify(e.words || [])}>
             <div className="lex-word">{e.words.join(', ')}
               {e.type && <span className="lex-type" data-card={'type:' + (typeof e.type === 'string' ? e.type : E.typeToStr(e.type))} {...cardStop}><TypeBadge type={e.type} /></span>}</div>
             {e.term && <div className="lex-den"><Notation ast={e.term} /></div>}

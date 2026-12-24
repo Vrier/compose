@@ -212,6 +212,11 @@
         title: tr ? trName : isIx ? String(ix) : words || (own && own.node.label) || '',
         say: sentence(link.say, link.key), def: null, step: null, foot: foot(false) };
     }
+    // S156: a word of the lexicon, from its leaf or from its entry in the Lexicon tab
+    if (link.kind === 'word') {
+      return { kicker: 'Word', title: (link.say.match(/^“([^”]*)”/) || ['', ''])[1],
+        say: sentence(link.say, link.key), def: null, step: null, foot: [{ label: 'Lexicon', ref: 'lexicon' }].concat(foot(false)) };
+    }
     const tok = spec && spec.tok;
     return { kicker: 'Binding', title: tok ? (tok.b ? tok.text : nameOf(tok.v || '')) : tr ? trName : isIx ? 'Index ' + ix : '',
       say: sentence(link.say, link.key), def: null, step: null, foot: foot(false) };

@@ -13,6 +13,9 @@
                                 formula above that came from it
      what a composition did     the slot of the function, the argument, and the
                                 argument in the result
+     where a word stands        a word of the lexicon, the leaves that hold it,
+                                its part of the formulas above and its entry in
+                                the Lexicon tab (S156)
 
    `model` runs the derivation again with each word's meaning marked with the
    id of its leaf (the mark `o` on a term's nodes, which the engine hands on
@@ -274,11 +277,48 @@
       say: rule + ': a part from ' + say(M, r.kids[0]) + ' and a part from ' + say(M, r.kids[1]) + '.',
       key: r.kids.map((k, i) => ({ text: say(M, k), c: cs[i] })) };
   }
+  // A word of the lexicon and where it stands in the tree (S156). A word is a
+  // leaf that takes its meaning from the worksheet's lexicon: a trace, an
+  // index, a word that means nothing and a leaf with an entry of its own in
+  // the tree are none. `wordKey` is the word as the Lexicon tab compares it.
+  const wordKey = (w) => String(w || '').toLowerCase();
+  const isWord = (M, id) => {
+    const r = M.at[id], n = r && r.node;
+    return !!n && r.leaf && !!n.word && n.entry == null && !F.traceOf(M.set, n.word) && indexOf(M.set, n) === null && !(F.isVacuous && F.isVacuous(M.set, n));
+  };
+  // the leaves that hold one of an entry's words, in the order of the tree
+  function leavesOf(M, words) {
+    const want = new Set((words || []).map(wordKey)), out = [];
+    if (!M) return out;
+    (function walk(n) { if (isWord(M, n.id) && want.has(wordKey(n.word))) out.push(n.id); (n.children || []).forEach(walk); })(M.root);
+    return out;
+  }
+  // `from` is 'tree' for a leaf pointed at and 'lexicon' for an entry of the
+  // Lexicon tab, which lights every place the word stands at.
+  function wordLink(M, ids, from) {
+    ids = (ids || []).filter((id) => M && isWord(M, id));
+    if (!ids.length) return null;
+    const marks = [], seen = {};
+    let above = false;
+    ids.forEach((id) => {
+      if (M.at[id].parts.length) marks.push({ id, part: '*', all: true, c: 'a' });
+      up(M, id).forEach((a) => {
+        if (!M.at[a].parts.some((p) => holds(M, p.term, id))) return;
+        above = true;
+        if (!seen[a + ' ' + id]) { seen[a + ' ' + id] = 1; marks.push({ id: a, part: '*', under: id, c: 'a' }); }
+      });
+    });
+    const n = ids.length, part = above ? ', and its part of the formulas above is marked.' : '.';
+    return { kind: 'word', id: ids[0], ids, words: ids.map((id) => wordKey(M.at[id].node.word)), boxes: ids.map((id) => ({ id, c: 'a' })), marks,
+      say: say(M, ids[0]) + (from === 'lexicon' ? ' stands at ' + (n === 1 ? 'one place' : n + ' places') + ' in the tree' : ' takes its meaning from the lexicon') + part };
+  }
   // The link of a node: where it goes for a phrase, a trace or an index, what
   // was done there for any other node. `step` asks for the second only.
-  function nodeLink(M, id, step) {
+  // a link reached from a word of the lexicon says which word, so that its entry lights too
+  const named = (M, id, link) => { if (link && !link.words && M && isWord(M, id)) link.words = [wordKey(M.at[id].node.word)]; return link; };
+  const nodeLink = (M, id, step) => (step ? stepLink(M, id) : named(M, id, linkOf(M, id)));
+  function linkOf(M, id) {
     const r = M && M.at[id]; if (!r) return null;
-    if (step) return stepLink(M, id);
     if (r.leaf) {
       const own = r.parent && M.at[r.parent].pa && M.at[r.parent].pa.leaf === id ? r.parent : null;
       const t = r.parts.length && r.parts[0].term, i = own ? null : traceIx(M.set, r.node) || ((t && t.t === 'sym' && t.name.match(/^x(\d+)$/)) || [])[1];
@@ -290,7 +330,7 @@
         return { kind: 'binding', id, boxes: c.boxes, marks: c.marks, say: 'The index ' + c.idx + ' binds ' + nameOf(c.v) + '.' };
       }
     }
-    return phraseLink(M, id) || stepLink(M, id);
+    return phraseLink(M, id) || stepLink(M, id) || wordLink(M, [id], 'tree');
   }
   // The link of a variable or a binder in a formula. `tok` is what the token
   // says of itself: { id, part, b, v, o, text, n }, text the binder as printed
@@ -350,6 +390,19 @@
     });
     return n;
   }
+  // The entries of the Lexicon tab a link names (S156). A row says which words
+  // it is the entry of in data-lexrow, a JSON list; `skip` is a row not to light,
+  // the one pointed at.
+  const rowWords = (x) => { try { return JSON.parse(x.getAttribute('data-lexrow')).map(wordKey); } catch (e) { return []; } };
+  function paintWords(doc, link, skip) {
+    if (!doc) return 0;
+    let n = 0;
+    doc.querySelectorAll('[data-lexrow]').forEach((x) => {
+      const on = x !== skip && !!link && !!link.words && rowWords(x).some((w) => link.words.indexOf(w) !== -1);
+      if (on) { x.setAttribute('data-lk', 'a'); n++; } else if (x.hasAttribute('data-lk')) x.removeAttribute('data-lk');
+    });
+    return n;
+  }
   // the token of a formula at a point: the one under it, or for a finger the
   // nearest variable or binder within reach
   function tokenNear(formula, x, y, reach, which) {
@@ -370,7 +423,7 @@
       o: same.length ? same[0].getAttribute('data-o') : t.getAttribute('data-o'), text: same.length ? same[0].textContent.replace(/[.:]\s*$/, '').trim() : '', n: Math.max(0, same.length - 1) };
   }
 
-  const LINKS_API = { model, termAt, nodeLink, varLink, lit, paint, clear, tokenNear, readToken, align, mark, within };
+  const LINKS_API = { model, termAt, nodeLink, varLink, wordLink, leavesOf, isWord, wordKey, rowWords, paintWords, lit, paint, clear, tokenNear, readToken, align, mark, within };
   if (typeof window !== 'undefined') window.ComposeLinks = LINKS_API;
   if (typeof module !== 'undefined' && module.exports) module.exports = LINKS_API;
 })();

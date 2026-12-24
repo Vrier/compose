@@ -193,9 +193,12 @@ function useLinks({ model, busy, stage, note, announce, notes, onReference, ligh
     if (now.current && now.current.lit && !(now.current.el && now.current.el.isConnected)) now.current = null;
     // a type, and a type in the reason a rule is refused (S146), have no link of the tree's
     const typed = !!(now.current && (now.current.type || now.current.lit)) && !!M && !latest.current.busy;
-    if (now.current && !now.current.type && !now.current.lit && M && !latest.current.busy) { try { link = now.current.tok ? L.varLink(M, now.current.tok) : L.nodeLink(M, now.current.node, now.current.step); } catch (e) { link = null; } }
+    if (now.current && now.current.words && !(now.current.el && now.current.el.isConnected)) now.current = null;   // S156: its entry has left the Lexicon tab
+    if (now.current && !now.current.type && !now.current.lit && M && !latest.current.busy) { try { link = now.current.words ? L.wordLink(M, L.leavesOf(M, now.current.words), 'lexicon') : now.current.tok ? L.varLink(M, now.current.tok) : L.nodeLink(M, now.current.node, now.current.step); } catch (e) { link = null; } }
     if (!link && !typed) now.current = null;
     if (el) L.paint(el, M, latest.current.light ? link : null);
+    // S156: the entry of a word that is lit lights in the Lexicon tab, and a word of the tab keeps its own ring
+    L.paintWords(document, latest.current.light ? link : null, null);
     // `lit` is the daughters a refusal's types belong to, as "node:colour": their
     // boxes are lit, and the types that name them
     if (el && now.current && now.current.lit && latest.current.light) {
@@ -204,7 +207,7 @@ function useLinks({ model, busy, stage, note, announce, notes, onReference, ligh
       el.querySelectorAll('[data-lkbox]').forEach((x) => { const c = want[x.getAttribute('data-lkbox')]; if (c) x.setAttribute('data-lk', c); });
       el.querySelectorAll('[data-lit]').forEach((x) => { const k = x.getAttribute('data-lit'), at = k.lastIndexOf(':'); if (want[k.slice(0, at)] && (now.current.el === x || now.current.el.contains(x))) x.setAttribute('data-lk', k.slice(at + 1)); });
     }
-    if (note.current) sayIn(note.current, el, now.current && now.current.by === 'key' && latest.current.light ? link : null, true);
+    if (note.current) sayIn(note.current, el, now.current && now.current.by === 'key' && latest.current.light ? link : null, !(now.current && now.current.words));
     return link;
   };
   // the cards, and what happens when one goes of its own accord
@@ -221,7 +224,9 @@ function useLinks({ model, busy, stage, note, announce, notes, onReference, ligh
   const card = (spec, link, how) => {
     const K = cards.current, M = latest.current.model, el = spec && spec.el && spec.el.isConnected ? spec.el : null;
     let c = null;
-    if (spec && el && (how || (spec.by !== 'key' && latest.current.cards))) { try { c = spec.type ? C.typeCard(spec.type) : C.cardOf(M, link, spec, latest.current.notes); } catch (e) { c = null; } }
+    if (spec && el && !spec.words && (how || (spec.by !== 'key' && latest.current.cards))) { try { c = spec.type ? C.typeCard(spec.type) : C.cardOf(M, link, spec, latest.current.notes); } catch (e) { c = null; } }
+    // S156: a word with nothing of its own marked above has its entry lit and no card, unless I asks for one
+    if (c && !how && link && link.kind === 'word' && !link.marks.some((k) => k.under)) c = null;
     if (!c) { K.hide('tree'); return false; }
     // from the keyboard the card also names the node's type and its shifts, which the pointer reaches on the node itself
     if (how && spec.also && spec.also.length && !c.here) c.here = { say: spec.also };
@@ -242,7 +247,7 @@ function useLinks({ model, busy, stage, note, announce, notes, onReference, ligh
     const el = stage.current;
     if (!el) return;
     let touch = false;
-    const same = (a, b) => !!a && !!b && a.by === b.by && a.node === b.node && a.type === b.type && a.lit === b.lit && (!a.lit || a.el === b.el) && !a.step === !b.step && JSON.stringify(a.tok) === JSON.stringify(b.tok);
+    const same = (a, b) => !!a && !!b && a.by === b.by && a.node === b.node && a.type === b.type && a.words === b.words && a.lit === b.lit && (!a.lit || a.el === b.el) && !a.step === !b.step && JSON.stringify(a.tok) === JSON.stringify(b.tok);
     const at = (t, by) => {
       if (!t || !t.closest || !latest.current.model) return null;
       const lt = t.closest('[data-lit]');
@@ -284,6 +289,28 @@ function useLinks({ model, busy, stage, note, announce, notes, onReference, ligh
       if (ref) set(ref);
     };
     const blur = () => { if (now.current && now.current.by === 'key' && !cards.current.holding()) set(null); };
+    // S156: an entry of the Lexicon tab, which stands outside the stage, lights the
+    // places its words stand at. The pointer lights it while it is over the entry,
+    // the keyboard while something in the entry holds it.
+    const rowAt = (t, by) => {
+      const row = t && t.closest ? t.closest('[data-lexrow]') : null;
+      return row && latest.current.model ? { by, words: L.rowWords(row), el: row } : null;
+    };
+    const sameRow = (s) => !!s && !!now.current && !!now.current.words && now.current.el === s.el && now.current.by === s.by;
+    const rowOver = (e) => {
+      if (e.pointerType === 'touch' || el.contains(e.target) || cards.current.holding()) return;
+      const s = e.buttons ? null : rowAt(e.target, 'hover');
+      if (s) { if (!sameRow(s)) set(s); } else if (now.current && now.current.words && now.current.by === 'hover') set(null);
+    };
+    const rowFocus = (e) => {
+      if (el.contains(e.target)) return;
+      let seen = false;
+      try { seen = e.target.matches(':focus-visible'); } catch (x) { seen = false; }
+      const s = seen && !touch ? rowAt(e.target, 'key') : null;
+      if (s) { if (!sameRow(s)) set(s); } else if (now.current && now.current.words && now.current.by === 'key') set(null);
+    };
+    const rowBlur = (e) => { if (now.current && now.current.words && now.current.by === 'key' && !rowAt(e.relatedTarget, 'key')) set(null); };
+    document.addEventListener('pointerover', rowOver); document.addEventListener('focusin', rowFocus); document.addEventListener('focusout', rowBlur);
     el.addEventListener('pointerover', over); el.addEventListener('pointerleave', leave);
     el.addEventListener('click', click); el.addEventListener('focusin', focus); el.addEventListener('focusout', blur);
     document.addEventListener('pointerdown', down, true);
@@ -291,6 +318,8 @@ function useLinks({ model, busy, stage, note, announce, notes, onReference, ligh
       el.removeEventListener('pointerover', over); el.removeEventListener('pointerleave', leave);
       el.removeEventListener('click', click); el.removeEventListener('focusin', focus); el.removeEventListener('focusout', blur);
       document.removeEventListener('pointerdown', down, true);
+      document.removeEventListener('pointerover', rowOver); document.removeEventListener('focusin', rowFocus); document.removeEventListener('focusout', rowBlur);
+      L.paintWords(document, null, null);
     };
     // eslint-disable-next-line
   }, []);
@@ -448,7 +477,7 @@ function LexiconWriteRow({ set, entry, entries, answerKey }) {
     ref.current.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
   }, [cued]);
   return (
-    <div className="lex-item lex-write" ref={ref} data-lexkey={k} onFocus={(e) => { if (e.target.tagName === 'INPUT') entries.ask(k); }}>
+    <div className="lex-item lex-write" ref={ref} data-lexkey={k} data-lexrow={JSON.stringify(entry.words || [])} onFocus={(e) => { if (e.target.tagName === 'INPUT') entries.ask(k); }}>
       <span key={cued} className="lex-cue" aria-hidden="true" />
       <div className="lex-word">{word}<span className="todo-pill">to write</span></div>
       <ExpressionInput value={src} onChange={(v) => entries.setDraft(k, v)} onSubmit={() => entries.submit(k)} syntax={set.syntax}

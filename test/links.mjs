@@ -215,5 +215,65 @@ const derive = (file, tree, raise) => {
   ok(L.varLink(M, { id: root.id, part: 'm', v: 'g' }) === null, 'a one-letter constant is not a variable');
 }
 
+/* ---- G. A word of the lexicon and where it stands (S156) */
+let wordsSeen = 0, entriesSeen = 0;
+{
+  const d = derive('ch7.4-objraise', '[.S [.DP Gandalf ] [.VP [.V loves ] [.DP Gandalf ] ] ]'), M = d.M;
+  const two = L.leavesOf(M, ['gandalf']);
+  eq(two.length, 2, 'a word that stands twice has two leaves');
+  expect('an entry of the Lexicon tab', show(M, L.wordLink(M, two, 'lexicon')),
+    { say: '“Gandalf” stands at 2 places in the tree, and its part of the formulas above is marked.', boxes: '«Gandalf» «Gandalf»', at: { S: 'love(«g», «g»)', VP: 'λx.love(x, «g»)' } });
+  expect('one of its leaves', show(M, L.nodeLink(M, two[0])),
+    { say: '“Gandalf” takes its meaning from the lexicon, and its part of the formulas above is marked.', boxes: '«Gandalf»', at: { S: 'love(«g», g)' } });
+  expect('a word that stands once', show(M, L.wordLink(M, L.leavesOf(M, ['loves', 'love']), 'lexicon')),
+    { say: '“loves” stands at one place in the tree, and its part of the formulas above is marked.', boxes: '«loves»' });
+  eq(JSON.stringify(L.nodeLink(M, two[0]).words), '["gandalf"]', 'the link of a leaf names its word');
+  ok(L.wordLink(M, L.leavesOf(M, ['frodo']), 'lexicon') === null, 'a word that is not in the tree has no link');
+  // before anything is composed the word still has its places, and nothing above is claimed
+  const bare = L.model(d.set, d.root, (x) => (leaf(x) ? solved(d.set, d.root)(x) : null));
+  eq(L.wordLink(bare, L.leavesOf(bare, ['Gandalf']), 'lexicon').say, '“Gandalf” stands at 2 places in the tree.', 'nothing composed, nothing above');
+  // a raised phrase keeps the link it had, and its words still name their entries
+  const r = derive('ch7.4-objraise', '[.S [.DP Gandalf ] [.VP [.V loves ] [.DP [.D every ] [.NP hobbit ] ] ] ]', ['every hobbit']);
+  eq(L.nodeLink(r.M, 'qrt-1').words, undefined, 'a trace is no word of the lexicon');
+  ok(!L.isWord(r.M, 'qridx-1') && !L.isWord(r.M, 'qrt-1'), 'nor is an index');
+  // the rows of the tab: the one that holds a lit word is lit, and no other
+  const row = (ws) => { const a = { 'data-lexrow': JSON.stringify(ws) }; return { getAttribute: (k) => (k in a ? a[k] : null), setAttribute: (k, v) => { a[k] = v; }, hasAttribute: (k) => k in a, removeAttribute: (k) => { delete a[k]; }, a }; };
+  const rows = [row(['Gandalf']), row(['loves', 'love']), row(['Frodo'])], doc = { querySelectorAll: () => rows };
+  eq(L.paintWords(doc, L.nodeLink(M, two[0]), null), 1, 'one entry is lit for a leaf');
+  ok(rows[0].a['data-lk'] === 'a' && !rows[1].a['data-lk'] && !rows[2].a['data-lk'], 'and it is the word\'s own');
+  L.paintWords(doc, null, null);
+  ok(rows.every((x) => !('data-lk' in x.a)), 'and goes out again');
+}
+for (const f of files) {
+  const set = load(f);
+  for (const p of items(set)) {
+    const root = F.parseTree(p.tree); let m; try { m = solved(set, root); } catch (e) { continue; }
+    const M = L.model(set, root, m), here = f + ': ' + p.tree.slice(0, 60);
+    const inTree = new Set(); (function go(x) { if (leaf(x) && x.word) inTree.add(String(x.word).toLowerCase()); (x.children || []).forEach(go); })(root);
+    // every entry the Lexicon tab lists for this tree
+    for (const e of (set.lexList || []).filter((x) => x.words.some((w) => inTree.has(w.toLowerCase())))) {
+      const ids = L.leavesOf(M, e.words), link = L.wordLink(M, ids, 'lexicon');
+      entriesSeen++;
+      if (!ids.length) continue;                    // its word stands in the tree as a trace, an index or with an entry of its own
+      if (!ok(!!link && link.kind === 'word', here + ': the entry ' + e.words[0] + ' has a link')) continue;
+      eq(link.boxes.map((b) => b.id).join(' '), ids.join(' '), here + ': ' + e.words[0] + ' lights its leaves and no other node');
+      ok(/^“[^”]+” stands at (one place|\d+ places) in the tree(, and its part of the formulas above is marked)?\.$/.test(link.say), here + ': the sentence of ' + e.words[0], link.say);
+      ok(link.marks.every((k) => M.at[k.id] && M.at[k.id].parts.length && (k.all ? ids.indexOf(k.id) !== -1 : ids.indexOf(k.under) !== -1)), here + ': ' + e.words[0] + ' marks formulas that are there');
+      // what it marks above came from the word: each lit token carries the id of one of its leaves, or is bound by one that does
+      for (const k of link.marks.filter((x) => x.under)) for (const part of M.at[k.id].parts) {
+        const toks = tokens(E.toLinkedHTML(part.term)), y = L.lit(M, k, toks), own = new Set(toks.filter((t) => t.n && t.o === k.under).map((t) => t.b));
+        ok(toks.every((t, i) => !y[i] || t.o === k.under || own.has(t.b)), here + ': what ' + e.words[0] + ' lights at ' + k.id + ' came from it');
+      }
+    }
+    for (const id in M.at) {
+      if (!L.isWord(M, id)) continue;
+      wordsSeen++;
+      const link = L.nodeLink(M, id), w = String(M.at[id].node.word).toLowerCase();
+      ok(!!link && Array.isArray(link.words) && link.words.indexOf(w) !== -1, here + ': the leaf ' + w + ' names its word');
+    }
+  }
+}
+ok(wordsSeen > 1500 && entriesSeen > 1500, 'the words of the library were read', wordsSeen + ' leaves, ' + entriesSeen + ' entries');
+
 if (fails.length) { console.error('✗ links suite: ' + fails.length + ' of ' + n + ' checks failed\n    - ' + fails.slice(0, 25).join('\n    - ')); process.exit(1); }
-console.log('✓ links suite OK — ' + n + ' checks (' + nodes + ' nodes of ' + trees + ' library trees, ' + terms + ' terms; ' + tiles + ' formulas linked in their pieces, ' + untiled + ' without)');
+console.log('✓ links suite OK — ' + n + ' checks (' + nodes + ' nodes of ' + trees + ' library trees, ' + terms + ' terms; ' + tiles + ' formulas linked in their pieces, ' + untiled + ' without; ' + wordsSeen + ' words with their entries)');
