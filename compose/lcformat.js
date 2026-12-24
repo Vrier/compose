@@ -1223,6 +1223,31 @@
         ? text + ' is well formed: ' + one.keeps + ', and ' + slShow(a) + ' is ' + slIsA(a) + '.' : one.reason };
     });
   }
+  // S168: what is wrong with an answer to a step by Merge, PredCon or Conjunction.
+  // `answer` is a term that reads and is not the translation; `parts` are the
+  // daughters' meanings. Returns a sentence or two, or null where nothing is recognised.
+  function slWhyNot(answer, entry, parts, set) {
+    const flat = (s) => String(s).replace(/\s+/g, ''), same = (t, u) => flat(E.slToStr(t)) === flat(E.slToStr(u));
+    const strange = [...E.freeVars(answer)].filter((v) => set.typeEnv[v] === undefined && E.slQuantLabel(v) === undefined);
+    if (strange.length) {
+      const near = strange.map((v) => [v, Object.keys(set.typeEnv).find((k) => k.toLowerCase() === v.toLowerCase())]).find((x) => x[1]);
+      return near ? near[0] + ' is not a symbol of this worksheet. The symbol is ' + near[1] + '.' : strange[0] + ' is not a symbol of this worksheet. The Lexicon has the symbol for each word.';
+    }
+    const [l, r] = parts, both = slShow(l) + ' and ' + slShow(r);
+    if (same(answer, l.term) || same(answer, r.term)) return 'That is the translation of one daughter. ' + entry.name + ' puts it together with the other: ' + both + '.';
+    if (entry.key === 'merge') {
+      const other = (entry.orders || []).find((o) => !o.ok && flat(E.slToStr(answer)) === flat(o.text));
+      if (other) return other.why;
+      const spine = (t) => { const out = []; while (t.t === 'app') { out.unshift(flat(E.slToStr(t.arg))); t = t.fn; } out.unshift(flat(E.slToStr(t))); return out; };
+      const got = spine(answer), want = spine(entry.result.term);
+      if (got.length === want.length && got.slice().sort().join('|') === want.slice().sort().join('|')) return 'The symbols are right and the order is not. The daughters translate as ' + both + '. Each stays whole, and one is written in front of the other: α′(β′).';
+      if (answer.t === 'bin' && answer.op === '⊓') return 'The sign ⊓ joins two predicates, by PredCon. Merge writes one translation in front of the other: α′(β′).';
+    }
+    if (entry.key === 'predcon' && answer.t === 'app') return 'PredCon applies neither predicate to the other. It joins them with ⊓: (α′ ⊓ β′).';
+    if (entry.key === 'predcon' && answer.t === 'bin' && answer.op === '∧') return 'The sign & joins two formulas. PredCon joins two predicates with ⊓: (α′ ⊓ β′).';
+    if (entry.key === 'conj' && answer.t === 'bin' && answer.op === '⊓') return 'The sign ⊓ joins two predicates. Conjunction joins two formulas with &: (α′ & β′).';
+    return null;
+  }
   function slMergeOne(f, a) {
     const cf = slCategory(f), ca = slCategory(a);
     const need = (cf === 'pred1' || cf === 'pred2') ? 'a predicate combines with an individual constant or variable'
@@ -1606,6 +1631,7 @@
       return Object.assign(base, { idiom: 'aps', fa: false, pm: false, pa: false, ifa: false, mereology: false, presup: false,
         merge: comp.merge !== false, predcon: comp.predCon !== false, idx: comp.indexedDaughter !== false,
         conj: comp.conjunction !== false, relpro: !!comp.relPro, evex: !!comp.evExist,
+        writeOut: Array.isArray(r.writeOut) ? r.writeOut.map(String) : !!r.writeOut,   // S168: true, or the ids of groups
         states: Array.isArray(r.stateIndices) ? r.stateIndices.map(String) : [],   // S166
         filter: Array.isArray(r.wellformednessFilter) ? r.wellformednessFilter.map(String) : !!r.wellformednessFilter });   // S165: true, or the ids of groups
     }
@@ -1850,6 +1876,11 @@
     });
     // S165: a group the filter's step is asked for in has to be there
     // (the mark is on the exercise: an id is one of its own group only)
+    const outs = set.config && set.idiom === 'aps' && set.config.writeOut;   // S168
+    if (outs) set.groups.forEach((g) => { if (outs === true || outs.includes(g.id)) g.problems.forEach((p) => { p.writeOut = true; }); });
+    if (Array.isArray(outs)) outs.forEach((id) => {
+      if (!set.groups.some((g) => g.id === id)) diag('warn', 'rules.writeOut', 'no group of exercises has the id "' + id + '"');
+    });
     const asks = set.config && set.config.filter;
     if (asks) set.groups.forEach((g) => { if (asks === true || asks.includes(g.id)) g.problems.forEach((p) => { p.filter = true; }); });
     if (Array.isArray(asks)) asks.forEach((id) => {
@@ -2210,7 +2241,7 @@
   // Universal module footer (W13f): mirror of engine.js.
   const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, applicable, candidateRules, inferType, expandList, refreshVars, SHIFTERS, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, applyQR, derivationToLaTeX,
     // the aps idiom (S86)
-    candidateRulesFor, slLeaf, slOrders, slWords, slIndexed, slCategory, slKind, SL_CAT_NAME, SL_CAT_SHORT, SL_RULES, raisableSL, raisedSL, toRaiseSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
+    candidateRulesFor, slLeaf, slOrders, slWhyNot, slWords, slIndexed, slCategory, slKind, SL_CAT_NAME, SL_CAT_SHORT, SL_RULES, raisableSL, raisedSL, toRaiseSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
     // Lambda Calculator files (S91)
     isLC, parseIn, printIn, traceOf, treeIndexOf: indexOf, isVacuous, indexTypes, indexVar, plainLeaf, typedLeafIssues, leafMeaning, candidateFC, candidateEFA,
     readType, typeAlphaEqual, conversionStep, LBD_MESSAGE, compositionReach, waysOn,

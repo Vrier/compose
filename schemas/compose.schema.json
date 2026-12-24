@@ -131,6 +131,13 @@
         "quantifierRaising": {
           "type": "boolean"
         },
+        "writeOut": {
+          "description": "aps idiom only: the student writes the translation at every step by Merge, PredCon and Conjunction. true for every exercise, or a list of the ids of exercise groups. Without it those steps resolve when the rule is chosen, except the Merge that gives a quantifier its scope.",
+          "anyOf": [
+            { "type": "boolean" },
+            { "type": "array", "items": { "type": "string" } }
+          ]
+        },
         "stateIndices": {
           "type": "array",
           "items": { "type": "string" },

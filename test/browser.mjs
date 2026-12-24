@@ -819,8 +819,8 @@ const JOURNEYS = [
     const next = () => click(p, '.node-box.available');
     await openSheet(p, base, 'aps4.5-states');
     await p.locator('.colx-item').first().click();
-    await next(); await answer('Merge');
-    await next(); await answer('PredCon');
+    await next(); await answer('Merge', 'Hold(Natchaya)');
+    await next(); await answer('PredCon', '(Hold(Natchaya) ^ Nervous)');
     await next(); await answer('EvExist', '[∃s: Event(s)]((Hold(Natchaya) ⊓ Nervous)(s))');
     await seen(p, '.answer-says');
     must(!(await count(p, '.colx-item.solved, .colx-item .done')) && await count(p, '.dock input') > 0, 'Event is not accepted for an index of states');
@@ -858,6 +858,42 @@ const JOURNEYS = [
     await until(p, () => /In words: Bruce sang\./.test(document.querySelector('.dock').innerText));
     must(!(await count(p, '.wf-order')), 'the step is over');
   }]),
+
+  // S168: the student writes what Merge and PredCon give, and a wrong answer is told what is wrong with it
+  ['Merge and PredCon written out', 'desk', async ({ p, base }) => {
+    const says = async (ans, re, what) => { await p.locator('.dock input').first().fill(ans); await p.keyboard.press('Enter'); await until(p, (r) => { const e = document.querySelector('.answer-says'); return !!e && new RegExp(r).test(e.innerText); }, re.source); must(await count(p, '.dock input') === 1, what); };
+    const right = async (ans) => { await p.locator('.dock input').first().fill(ans); await p.keyboard.press('Enter'); await until(p, () => !document.querySelector('.dock input')); };
+    await openSheet(p, base, 'aps3.4-modifiers');
+    await click(p, '.colx-item:has-text("Jack sang quietly")');
+    await click(p, '.node-box.available'); await click(p, card('PredCon'));
+    await says('Sang(Quiet)', /joins them with ⊓/, 'one predicate applied to the other is not taken');
+    await right('(Quiet ^ Sang)');
+    await click(p, '.node-box.available'); await click(p, card('Merge'));
+    await says('Jack(Sang ^ Quiet)', /not well formed/, 'the order that the filter discards is explained');
+    await says('sang(Jack)', /The symbol is Sang/, 'a symbol of another spelling is pointed to');
+    await right('(Sang ^ Quiet)(Jack)');
+    await isSolved(p);
+    // a worksheet that does not ask for it resolves the step on choosing the rule
+    await openSheet(p, base, 'aps5.3-perfect');
+    await p.locator('.colx-item').first().click();
+    await click(p, '.node-box.available'); await click(p, card('Merge'));
+    await until(p, () => !!document.querySelector('.tree-wrap .node-rule-tag, .tree-wrap .node-meaning') && !document.querySelector('.dock input'));
+  }],
+  ['Merge from the pieces of the two daughters, on a phone', 'phone', async ({ p, base }) => {
+    await openPhone(p, base, 'aps3.4-modifiers', 'She smiled');
+    const piece = async (k) => { await p.locator('.compose-line .pc-tok').nth(k).tap(); await p.locator('.pc-put').tap(); };
+    const typed = () => p.locator('.entry input').first().inputValue();
+    await click(p, card('Merge')); await seen(p, '.pc-put');
+    await piece(0); await piece(1);
+    must((await typed()) === 'y(Smiled)', 'the second daughter goes into parentheses: ' + await typed());
+    await p.locator('.entry-row .btn-primary, .entry-row button').last().tap();
+    await until(p, () => /y\(Smiled\) is not well formed/.test((document.querySelector('.answer-says') || {}).innerText || ''));
+    await click(p, '.dock-back'); await click(p, card('Merge')); await seen(p, '.pc-put');
+    await piece(1); await piece(0);
+    must((await typed()) === 'Smiled(y)', 'and the student chooses which stands in front');
+    await p.locator('.entry-row .btn-primary, .entry-row button').last().tap();
+    await until(p, () => /Correct derivation/.test(document.querySelector('.dock').innerText));
+  }],
 
   // S161: the raising of S108 in the book's form: before anything is translated, to any node over the phrase, with a copy
   // of the index left and no binder; a phrase left in place is pointed to; and the two LFs are two readings to find
@@ -910,8 +946,8 @@ const JOURNEYS = [
     await raise('some person'); await until(p, () => !document.querySelector('.qr-handle'));
     await rule(DP('some person') + ' .node-box', 'IndexedDaughter', '[∃y: Person(y)]');
     await rule(DP('every dish') + ' .node-box', 'IndexedDaughter', '[∀x: Dish(x)]');
-    await rule('.node-box.available', 'Merge');
-    await rule('.node-box.available', 'Merge');
+    await rule('.node-box.available', 'Merge', 'Liked(x)');
+    await rule('.node-box.available', 'Merge', 'Liked(x)(y)');
     await rule('.node-box.available', 'Merge', '[∀x: Dish(x)](Liked(x)(y))');
     await rule('.node-box.available', 'Merge', '[∃y: Person(y)]([∀x: Dish(x)](Liked(x)(y)))');
     await until(p, () => /Reading found: some > every/.test(document.querySelector('.dock').innerText));

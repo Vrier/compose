@@ -278,6 +278,26 @@ ok(F.splitTarget('every > some (inverse): ∀x.P(x)', 'cc').formula === '∀x.P(
   ok(F.slWords(L.visited.term, set) === null, 'a predicate with no argument is no sentence');
 }
 
+/* ---- a step written out, and what is wrong with an answer (S168) -------------- */
+{
+  const S = sets['aps3.2-quantifiers'], M = sets['aps3.4-modifiers'];
+  const why = (set, src, key, ans) => { const t = F.parseTree(src), sol = F.solveTree(t, set), r = F.candidateRulesFor(set, t, (c) => sol[c.id] || null).find((x) => x.key === key); return E.equivACη(readSL(ans), r.result.term) ? 'right' : F.slWhyNot(readSL(ans), r, t.children.map((c) => sol[c.id]).filter(Boolean), set) || 'null'; };
+  const V = '[.VP Jack [.V′ visited Jill ] ]', P = '[.V′ sang quietly ]', C = '[.VP [.VP Maria sings ] and [.VP Fred dances ] ]';
+  const cases = [[S, V, 'merge', 'Visited(Jill)(Jack)', /^right$/], [S, V, 'merge', 'Visited(Jack)(Jill)', /order is not/], [S, V, 'merge', 'Jack(Visited(Jill))', /^Jack\(Visited\(Jill\)\) is not well formed/],
+    [S, V, 'merge', 'Visited(Jill)', /one daughter/], [S, V, 'merge', 'visited(Jill)(Jack)', /The symbol is Visited/], [S, V, 'merge', 'Visted(Jill)(Jack)', /not a symbol/], [S, V, 'merge', 'Saw(Jill)(Jack)', /^null$/],
+    [S, '[.NegP not [.VP Jack sing ] ]', 'merge', '¬(Sing(Jack))', /^right$/], [S, '[.NegP not [.VP Jack sing ] ]', 'merge', 'Sing(Jack)', /one daughter/],
+    [M, P, 'predcon', '(Quiet ⊓ Sang)', /^right$/], [M, P, 'predcon', 'Sang(Quiet)', /joins them with ⊓/], [M, P, 'predcon', '(Sang & Quiet)', /joins two formulas/], [M, C, 'conj', '(Sings(Maria) ⊓ Dances(Fred))', /with &/]];
+  for (const [set, src, key, ans, re] of cases) { const got = why(set, src, key, ans); ok(re.test(got), key + ' answered ' + ans + ': ' + got); }
+  // every order that the filter discards is explained as such, at every step by Merge that has one good order
+  let n = 0;
+  for (const s of Object.values(sets)) for (const g of s.groups) for (const pr of g.problems) { const root = F.parseTree(pr.tree), sol = F.solveTree(root, s);
+    (function walk(x) { if (x.children.length === 2 && x.children.every((c) => sol[c.id])) { const r = F.candidateRulesFor(s, x, (c) => sol[c.id] || null).find((y) => y.key === 'merge'), bad = r && r.ok && !r.typed && r.orders.find((o) => !o.ok);
+      if (bad) { n++; const p = E.tryParse(bad.text, 'aps'); if (p.ok && (E.equivACη(p.ast, r.result.term) || !/not well formed/.test(F.slWhyNot(p.ast, r, x.children.map((c) => sol[c.id]), s) || ''))) ok(false, pr.id + ': ' + bad.text + ' is not explained'); } } x.children.forEach(walk); })(root); }
+  ok(n > 100, 'discarded orders explained: ' + n);
+  const on = Object.keys(sets).filter((k) => sets[k].groups.every((g) => g.problems.every((p) => p.writeOut))).length, some = Object.keys(sets).filter((k) => sets[k].groups.some((g) => g.problems.some((p) => p.writeOut))).length;
+  ok(on === 12 && some === 12 && !sets['aps5.2-progressive'].config.writeOut, 'written out in chapters 3 and 4 and §5.1: ' + on);
+}
+
 /* ---- states (S166) ----------------------------------------------------------- */
 {
   const at = (set, src) => { const t = F.parseTree(src), m = F.solveTree(t, set)[t.id]; return m ? sl(m.term) : 'none'; };
@@ -297,6 +317,7 @@ ok(F.splitTarget('every > some (inverse): ∀x.P(x)', 'cc').formula === '∀x.P(
     exercises: [{ id: 'A', derivations: [{ id: 'd1', tree: '[.VP Jack sang ]', targets: ['Sang(Jack)'] }] }] }, over);
   const errs = (o) => F.parseFile(JSON.stringify(o), 'x', { collect: true }).diagnostics.filter((x) => x.level === 'error').map((x) => x.path);
   ok(errs(mk({})).length === 0, 'a minimal aps sheet validates');
+  const wo = F.parseFile(JSON.stringify(mk({ rules: { writeOut: ['Z'] } })), 'x', { collect: true }).diagnostics; ok(wo.some((x) => x.path === 'rules.writeOut'), 'a group that is not there is a warning');
   const warns = (o) => F.parseFile(JSON.stringify(o), 'x', { collect: true }).diagnostics.filter((x) => x.level === 'warn').map((x) => x.path);
   ok(warns(mk({ rules: { wellformednessFilter: ['A'] } })).length === 0 && warns(mk({ rules: { wellformednessFilter: ['Z'] } })).includes('rules.wellformednessFilter'), 'the filter is asked for in a group there is');
   ok(warns(mk({ lexicon: [{ words: ['Jack'], denotation: 'Jack' }, { words: ['sang'], denotation: 'Sang', inWords: 'sang' }] })).includes('lexicon[1].inWords'), 'words with no place for the argument are a warning');

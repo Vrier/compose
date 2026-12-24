@@ -143,6 +143,18 @@
     return { value: before + ins + after, caret: before.length + caret };
   }
 
+  // S168: one daughter's whole formula put in beside the other's. Merge writes
+  // α′(β′), so the second goes into parentheses, and the student's choice is which
+  // stands in front. Null where the answer is not just the one formula.
+  function beside(value, s, e, piece, models) {
+    const v = String(value || '').trim(), q = String(piece.insert || '').trim();
+    const whole = models.map((M) => (M && M.toks.length ? pieceOf(M, 0, M.toks.length - 1).insert.trim() : null));
+    if (!v || !q || s !== e || whole.length !== 2) return null;
+    if (!((v === whole[0] && q === whole[1]) || (v === whole[1] && q === whole[0]))) return null;
+    const front = s >= String(value).trimEnd().length ? v + '(' + q + ')' : s <= String(value).length - String(value).trimStart().length ? q + '(' + v + ')' : null;
+    return front && { value: front, caret: front.length };
+  }
+
   function stepOut(value, s) {
     const rest = String(value || '').slice(s);
     const m = rest.search(/[)\]]/);
@@ -428,7 +440,7 @@
     return { value: out, caret: toUnicode(value.slice(0, caret)).length };
   }
 
-  const API = { tokens, tokensAt, names, model, pieceAt, pieceOf, grow, cover, insert, stepOut, deleteBack, speak, loose, loosePiece, offsets, tokensIn, removeSpan, moveSpan, convertTyped };
+  const API = { tokens, tokensAt, names, model, pieceAt, pieceOf, grow, cover, insert, beside, stepOut, deleteBack, speak, loose, loosePiece, offsets, tokensIn, removeSpan, moveSpan, convertTyped };
   if (typeof window !== 'undefined') window.LCTiles = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })();

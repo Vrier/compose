@@ -723,6 +723,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     : (allowed || { fa: true, pm: true, nn: true, pa: true, shift: {}, qr: false, showSpans: true });
   // S165: whether this exercise asks for the filter's step at Merge, and a formula in words
   const asksFilter = isIdiom && !!problem.filter && !allow.autoCompose;
+  // S168: whether the student writes the translation at every step by Merge, PredCon and Conjunction
+  const writesOut = (entry) => entry.typed || (!!problem.writeOut && (entry.key === 'merge' || entry.key === 'predcon' || entry.key === 'conj'));
   const inWords = (term) => { const w = isIdiom && term ? window.LCFormat.slWords(term, set) : null; return w ? <div className="sl-words"><span className="sl-words-k">In words:</span> {w}</div> : null; };
   // The book's marker leaves (who_x, and) carry no translation of their own;
   // the rule at their mother reads them (RelPro, Conjunction).
@@ -1554,7 +1556,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   // S109: an entry is written with the same drawn answer and keys, with no
   // formula to take pieces from
   const writing = selected && selected.mode === 'write' && !chosen && entries ? selected : null;
-  const pieces = usePieces({ models: writing ? null : pieceModels, free: !!(writing && answerTiles && window.LCTiles), fieldRef: entryRef, touch: coarse, syntax: set && set.syntax,
+  const pieces = usePieces({ models: writing ? null : pieceModels, free: !!(writing && answerTiles && window.LCTiles), merges: !!(chosen && chosen.idiom && chosen.rule.key === 'merge'), fieldRef: entryRef, touch: coarse, syntax: set && set.syntax,
     value: writing ? entries.draft(writing.k) : val, onChange: writing ? ((v) => entries.setDraft(writing.k, v)) : setVal });
   const writeFb = writing ? entries.fb(writing.k) : null;
   const formulaAt = (k, ast) => (pieces && pieceModels && pieceModels[k] ? pieces.formula(k) : <Notation ast={ast} />);
@@ -2133,10 +2135,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     setLive('');          // a refusal said before gives way to what this rule brings
     if (isIdiom) {
       // S86: a step that writes the daughters' translations side by side
-      // resolves on choosing the rule; a step that puts an index into the
+      // resolves on choosing the rule, unless the exercise has it written out (S168); a step that puts an index into the
       // translation (IndexedDaughter, RelPro, EvExist, the Merge that gives a
       // quantifier its scope) is written out by the student.
-      if (allow.autoCompose || !entry.typed) {
+      if (allow.autoCompose || !writesOut(entry) || (filtered && !entry.typed)) {   // what is left after the filter is the translation
         resolveNode(node.id, { term: entry.result.term, type: entry.result.type, rule: entry.abbr });
         setSelected(null); setChosen(null); setRejected({});
         setFb({ kind: 'good', msg: entry.name + (allow.autoCompose ? ' — auto-applied.' : ' applied.') });
@@ -2224,7 +2226,9 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     }
     if (!E.equivACη(parsed.ast, target.term)) {
       said('other');
-      setFb({ kind: 'bad', msg: 'Not the translation ' + chosen.rule.name + ' gives here. ' + chosen.rule.desc });
+      const parts = realChildren(node).filter((c) => !isMarkerLeaf(c)).map(getMeaning).filter(Boolean);
+      const why = !chosen.rule.typed && parts.length === 2 ? window.LCFormat.slWhyNot(parsed.ast, chosen.rule, parts, set) : null;   // S168
+      setFb({ kind: 'bad', msg: why || 'Not the translation ' + chosen.rule.name + ' gives here. ' + chosen.rule.desc });
       return;
     }
     const want = slQuantVar(target.term), got = slQuantVar(parsed.ast);
@@ -2982,7 +2986,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             <div className={'entry-row' + (pieces ? ' pc-on' : '')} ref={entryRef}>
               {pieces && pieces.answer({ status: fb ? (fb.kind === 'good' ? 'ok' : 'err') : '' })}
               <ExpressionInput value={val} onChange={pieces ? pieces.onType : setVal} onSubmit={check} apiRef={api} autoFocus syntax={set && set.syntax}
-                placeholder={pieces ? 'The answer, drawn above: drag pieces of the formula in, or type' : chosen.idiom ? (chosen.rule.key === 'relpro' ? 'Enter λx.…' : 'Enter the translation, e.g. [∃x: …](…)') : chosen.isPA ? 'Enter λ' + traceName(indexVar(chosen.idx)) + '.[…]' : chosen.isPM ? 'Enter the modified predicate λx.[ … ]' : 'Enter the β-reduced result…'}
+                placeholder={pieces ? 'The answer, drawn above: drag pieces of the formula in, or type' : chosen.idiom ? (chosen.rule.key === 'relpro' ? 'Enter λx.…' : chosen.rule.typed ? 'Enter the translation, e.g. [∃x: …](…)' : 'Enter the translation') : chosen.isPA ? 'Enter λ' + traceName(indexVar(chosen.idx)) + '.[…]' : chosen.isPM ? 'Enter the modified predicate λx.[ … ]' : 'Enter the β-reduced result…'}
                 status={fb ? (fb.kind === 'good' ? 'ok' : 'err') : ''} />
               <button className="btn btn-primary" onClick={check}>Check answer</button>
             </div>

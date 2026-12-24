@@ -266,7 +266,8 @@
             "A",
             "E",
             "G"
-          ]
+          ],
+          "writeOut": true
         },
         "exercises": [
           {
@@ -783,7 +784,8 @@
           "quantifierRaising": true,
           "wellformednessFilter": [
             "B"
-          ]
+          ],
+          "writeOut": true
         },
         "exercises": [
           {
@@ -1122,7 +1124,8 @@
             "conjunction": true,
             "relPro": true
           },
-          "quantifierRaising": true
+          "quantifierRaising": true,
+          "writeOut": true
         },
         "exercises": [
           {
@@ -1636,7 +1639,8 @@
             "indexedDaughter": true,
             "conjunction": false
           },
-          "quantifierRaising": true
+          "quantifierRaising": true,
+          "writeOut": true
         },
         "exercises": [
           {
@@ -2053,7 +2057,8 @@
             "conjunction": false,
             "relPro": true
           },
-          "quantifierRaising": true
+          "quantifierRaising": true,
+          "writeOut": true
         },
         "exercises": [
           {
@@ -2316,7 +2321,8 @@
             "indexedDaughter": true,
             "conjunction": true
           },
-          "quantifierRaising": true
+          "quantifierRaising": true,
+          "writeOut": true
         },
         "exercises": [
           {
@@ -2652,7 +2658,8 @@
             "conjunction": true,
             "relPro": true
           },
-          "quantifierRaising": true
+          "quantifierRaising": true,
+          "writeOut": true
         },
         "exercises": [
           {
@@ -2982,7 +2989,8 @@
             "conjunction": false,
             "evExist": true
           },
-          "quantifierRaising": true
+          "quantifierRaising": true,
+          "writeOut": true
         },
         "exercises": [
           {
@@ -3353,7 +3361,8 @@
           "quantifierRaising": true,
           "stateIndices": [
             "s"
-          ]
+          ],
+          "writeOut": true
         },
         "exercises": [
           {
@@ -3837,7 +3846,8 @@
             "conjunction": true,
             "evExist": true
           },
-          "quantifierRaising": true
+          "quantifierRaising": true,
+          "writeOut": true
         },
         "exercises": [
           {
@@ -4290,7 +4300,8 @@
             "indexedDaughter": true,
             "conjunction": false
           },
-          "quantifierRaising": true
+          "quantifierRaising": true,
+          "writeOut": true
         },
         "exercises": [
           {
@@ -4662,7 +4673,8 @@
             "indexedDaughter": true,
             "conjunction": false
           },
-          "quantifierRaising": true
+          "quantifierRaising": true,
+          "writeOut": true
         },
         "exercises": [
           {

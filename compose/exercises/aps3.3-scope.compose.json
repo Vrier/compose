@@ -248,7 +248,8 @@
     "quantifierRaising": true,
     "wellformednessFilter": [
       "B"
-    ]
+    ],
+    "writeOut": true
   },
   "exercises": [
     {

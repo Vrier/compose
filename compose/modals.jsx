@@ -10,12 +10,14 @@ function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly }
   // as set in its file; the FA/PM/PA toggles do not apply to it.
   if (allowed && allowed.idiom === 'aps' && window.LCFormat && window.LCFormat.SL_RULES) {
     const R = window.LCFormat.SL_RULES;
+    // S168: some worksheets have every step written out, or those of some groups
+    const plain = allowed.writeOut === true ? 'You write the translation.' : Array.isArray(allowed.writeOut) ? 'You write the translation in some of the exercises. In the others the rule resolves when you choose it.' : 'Resolves on choosing the rule.';
     const WHEN = {
-      merge: allowed.filter
-        ? 'You strike out what the Wellformedness Filter discards, in the exercises that show both potential translations. In the others the rule resolves when you choose it. Where a quantifier takes its scope, you write the translation.'
-        : 'Resolves on choosing the rule. Where a quantifier takes its scope, you write the translation.',
-      predcon: 'Resolves on choosing the rule.',
-      conj: 'Resolves on choosing the rule.',
+      merge: (allowed.filter ? 'You strike out what the Wellformedness Filter discards, in the exercises that show both potential translations. ' : '')
+        + (allowed.writeOut === true ? (allowed.filter ? 'In the others you write the translation.' : plain)
+          : (allowed.filter && !allowed.writeOut ? 'In the others the rule resolves when you choose it.' : plain) + ' Where a quantifier takes its scope, you write the translation.'),
+      predcon: plain,
+      conj: plain,
       idx: 'You write the translation, with the index as the variable.',
       relpro: 'You write the translation, abstracting over the index.',
       evex: 'You write the translation, with the index as the variable.',

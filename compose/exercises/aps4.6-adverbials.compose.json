@@ -404,7 +404,8 @@
       "conjunction": true,
       "evExist": true
     },
-    "quantifierRaising": true
+    "quantifierRaising": true,
+    "writeOut": true
   },
   "exercises": [
     {

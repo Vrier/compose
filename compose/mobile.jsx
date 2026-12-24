@@ -616,7 +616,7 @@ function PieceAnswer({ value, input, status, placeholder, boxRef, onPointerDown,
    or null when the setting is off. `models` are LCTiles.model()s, one per
    formula on the line. With `free` (S109, an entry the student writes) there
    is no formula to take pieces from: the answer and its keys work alone. */
-function usePieces({ models, value, onChange, fieldRef, touch, syntax, free }) {
+function usePieces({ models, value, onChange, fieldRef, touch, syntax, free, merges }) {
   const T = window.LCTiles;
   const E = window.LC;
   const active = !!(T && (free || (models && models.some(Boolean))));
@@ -715,7 +715,7 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax, free }) {
   }
   const put = (piece, at, refocus) => {
     const [s, e] = at != null ? [at, at] : selection();
-    apply(T.insert(value, s, e, piece), refocus);
+    apply((merges && T.beside(value, s, e, piece, models)) || T.insert(value, s, e, piece), refocus);
   };
   const moveTo = (caret) => apply({ value, caret: Math.max(0, Math.min(value.length, caret)) }, true);
   // typing in the field: & ~ -> \lambda … become their symbols as typed

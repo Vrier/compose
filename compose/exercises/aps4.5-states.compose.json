@@ -180,7 +180,8 @@
     "quantifierRaising": true,
     "stateIndices": [
       "s"
-    ]
+    ],
+    "writeOut": true
   },
   "exercises": [
     {

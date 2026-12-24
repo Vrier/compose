@@ -375,7 +375,8 @@
       "indexedDaughter": true,
       "conjunction": false
     },
-    "quantifierRaising": true
+    "quantifierRaising": true,
+    "writeOut": true
   },
   "exercises": [
     {

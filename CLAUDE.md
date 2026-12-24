@@ -210,7 +210,7 @@ S159: such a sheet shows categories and no types. Give `TypeBadge` the meaning a
 draw a leaf with `LeafWord`, and read an indexed word with `slIndexed`; `every_x` as it stands
 in the tree is for the engine only. S161: raising in such a sheet goes through `applyQRSL` and
 `toRaiseSL` (lcformat.js), never `applyQR`; the ids are `qradj-n` and `qrv-n`. S165: `slOrders` gives both orders of Merge
-for the filter's step (`rules.wellformednessFilter`), and `slWords` a formula in words, from the entries' `inWords`. S166: `rules.stateIndices` makes EvExist write State. Definitions for these sheets are `SL_TERMS` and `CATS` (cards.js).
+for the filter's step (`rules.wellformednessFilter`), and `slWords` a formula in words, from the entries' `inWords`. S166: `rules.stateIndices` makes EvExist write State. S168: `rules.writeOut` has the student write what Merge, PredCon and Conjunction give; `slWhyNot` explains a wrong answer. Definitions for these sheets are `SL_TERMS` and `CATS` (cards.js).
 
 - An SL expression is an ordinary engine term (`engine.js`, "SL" section). The
   quantifier symbols and ⊓ stay primitive in every stored term and are unfolded

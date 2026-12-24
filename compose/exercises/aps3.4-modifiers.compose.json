@@ -181,7 +181,8 @@
       "conjunction": true,
       "relPro": true
     },
-    "quantifierRaising": true
+    "quantifierRaising": true,
+    "writeOut": true
   },
   "exercises": [
     {
