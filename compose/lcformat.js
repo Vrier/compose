@@ -1212,9 +1212,27 @@
   };
   const SL_RULE_ORDER = ['merge', 'predcon', 'idx', 'conj', 'relpro', 'evex'];
 
-  function slMerge(l, r) {
+  // S165: the two potential translations of Merge, α′(β′) and β′(α′), each with
+  // whether the Wellformedness Filter keeps it and why. The student strikes out
+  // what the filter discards, on a worksheet that asks for that step.
+  function slOrders(l, r) {
+    return [[l, r], [r, l]].map(([f, a]) => {
+      const one = slMergeOne(f, a);
+      const text = (slCategory(f) === 'neg' ? '¬' : slShow(f)) + '(' + (slCategory(a) === 'neg' ? '¬' : slShow(a)) + ')';
+      return { f: f.term, a: a.term, text, ok: !!one.ok, why: one.ok
+        ? text + ' is well formed: ' + one.keeps + ', and ' + slShow(a) + ' is ' + slIsA(a) + '.' : one.reason };
+    });
+  }
+  function slMergeOne(f, a) {
+    const cf = slCategory(f), ca = slCategory(a);
+    const need = (cf === 'pred1' || cf === 'pred2') ? 'a predicate combines with an individual constant or variable'
+      : cf === 'quantifier' ? 'a quantifier takes a formula as its scope' : 'negation applies to a formula';
+    const res = slMerge(f, a, true);
+    return res.ok ? { ok: true, keeps: need } : res;
+  }
+  function slMerge(l, r, oneWay) {
     const why = [];
-    for (const [f, a] of [[l, r], [r, l]]) {
+    for (const [f, a] of oneWay ? [[l, r]] : [[l, r], [r, l]]) {
       const cf = slCategory(f), ca = slCategory(a);
       if ((cf === 'pred1' || cf === 'pred2') && ca === 'term' && E.typeEqual(f.type.from, a.type, {})) {
         const raw = E.App(f.term, a.term);
@@ -1322,6 +1340,7 @@
         : { ok: false, reason: 'RelPro abstracts over a formula, and the sister of the relative pronoun is ' + slIsA(real[0]) + '.' })
       : { ok: false, reason: 'RelPro applies to a node whose daughters are an indexed relative pronoun and one other.' });
     put('evex', !ready ? pending : two ? slEvExist(real[0], real[1]) : { ok: false, reason: 'EvExist combines exactly two daughters; ' + count(real.length) });
+    if (two && !out[0].typed) out[0].orders = slOrders(real[0], real[1]);
     // Chapter 4 translates the event phrase by EvExist (24). Where that rule is
     // on and applies, IndexedDaughter would leave the sentence a quantifier with
     // no scope, so it is refused here, as the solver's order already has it.
@@ -1334,6 +1353,37 @@
     else if (!ready) out.push(Object.assign({}, NN, pending));
     else out.push(Object.assign({}, NN, { ok: false, reason: 'Non-branching Node applies only to a node with exactly one daughter; this node has ' + kids.length + '.' }));
     return out;
+  }
+  /* ---- a formula of SL in words (S165) -------------------------------------
+     From the lexicon entries' own `inWords`: "{2} visited {1}", where {1} is the
+     argument written first. Where a predicate has none, there are no words. */
+  const SL_WORDS = { Event: '{1} is an event' };
+  const SL_Q_WORDS = { '∀': (u, a, b) => 'for every ' + u + ' such that ' + a + ', ' + b, '∃': (u, a, b) => 'for some ' + u + ' such that ' + a + ', ' + b,
+    No: (u, a, b) => 'for no ' + u + ' such that ' + a + ', ' + b, The: (u, a, b) => 'for the one ' + u + ' such that ' + a + ', ' + b };
+  function slWords(term, set) {
+    const says = {};
+    (set.lexList || []).forEach((e) => { if (e.inWords && e.term && e.term.t === 'sym') says[e.term.name] = e.inWords; });
+    const say = (e) => {
+      if (!e) return null;
+      if (E.slIsQuantified(e)) {
+        const q = SL_Q_WORDS[E.slQuantLabel(e.fn.fn.name)], a = say(e.fn.arg.body), u = e.fn.arg.v;
+        const b = say(e.arg.v === u ? e.arg.body : E.normalize(E.App(e.arg, E.Sym(u))));
+        return q && a && b ? q(u, a, b) : null;
+      }
+      if (e.t === 'not') { const a = say(e.e); return a && 'it is not the case that ' + a; }
+      if (e.t === 'bin' && e.op === '∧') { const a = say(e.l), b = say(e.r); return a && b ? a + ' and ' + b : null; }
+      if (e.t !== 'app') return null;
+      const args = []; let h = e;
+      while (h.t === 'app') { args.unshift(h.arg); h = h.fn; }
+      if (h.t === 'bin' && h.op === '⊓' && args.length === 1) { const a = say(E.App(h.l, args[0])), b = say(E.App(h.r, args[0])); return a && b ? a + ' and ' + b : null; }
+      if (h.t === 'lam') return say(E.normalize(e));
+      const form = h.t === 'sym' ? says[h.name] || SL_WORDS[h.name] : null;
+      if (!form || args.some((x) => x.t !== 'sym') || (form.match(/\{\d\}/g) || []).length !== args.length) return null;
+      return form.replace(/\{(\d)\}/g, (m, i) => (args[i - 1] ? args[i - 1].name : m));
+    };
+    const out = set && set.idiom === 'aps' ? say(term) : null;
+    // a variable keeps its small letter at the start
+    return out ? (/^\p{Ll}\S/u.test(out) ? out[0].toUpperCase() + out.slice(1) : out) + '.' : null;
   }
   // The rule chooser for any worksheet. The default idiom keeps candidateRules,
   // with the index leaf of a λ-binder node left to the view as before.
@@ -1552,7 +1602,8 @@
         operators: { star: false, oplus: false, leq: false, partial: false, top: false, bot: false } }, '');
       return Object.assign(base, { idiom: 'aps', fa: false, pm: false, pa: false, ifa: false, mereology: false, presup: false,
         merge: comp.merge !== false, predcon: comp.predCon !== false, idx: comp.indexedDaughter !== false,
-        conj: comp.conjunction !== false, relpro: !!comp.relPro, evex: !!comp.evExist });
+        conj: comp.conjunction !== false, relpro: !!comp.relPro, evex: !!comp.evExist,
+        filter: Array.isArray(r.wellformednessFilter) ? r.wellformednessFilter.map(String) : !!r.wellformednessFilter });   // S165: true, or the ids of groups
     }
     const shiftKeys = Array.isArray(r.typeShifts) ? r.typeShifts : [];
     const shift = {};
@@ -1693,6 +1744,11 @@
         else if (set.idiom === 'aps') diag('warn', at, who + ': "studentWrites" is not read in the aps idiom; the entry is given');
         else if (!err) entry.studentWrites = true;
       }
+      // S165: how the predicate reads in a sentence, for `slWords`
+      if (e.inWords !== undefined) {
+        if (set.idiom === 'aps' && typeof e.inWords === 'string' && /\{1\}/.test(e.inWords)) entry.inWords = e.inWords;
+        else diag('warn', 'lexicon[' + li + '].inWords', (words.join(', ') || '(no words)') + ': "inWords" is a phrase with {1} in it, for the first argument, on a worksheet of the aps idiom');
+      }
       set.lexList.push(entry);
       for (const w of words) set.lex[w] = entry;
     });
@@ -1781,6 +1837,14 @@
           targets: tgts.length ? tgts : undefined });
       });
       set.groups.push(group);
+    });
+
+    // S165: a group the filter's step is asked for in has to be there
+    // (the mark is on the exercise: an id is one of its own group only)
+    const asks = set.config && set.config.filter;
+    if (asks) set.groups.forEach((g) => { if (asks === true || asks.includes(g.id)) g.problems.forEach((p) => { p.filter = true; }); });
+    if (Array.isArray(asks)) asks.forEach((id) => {
+      if (!set.groups.some((g) => g.id === id)) diag('warn', 'rules.wellformednessFilter', 'no group of exercises has the id "' + id + '"');
     });
 
     // --- reading companion (LaTeX-flavoured notes embedded in the set; S14) ---
@@ -2137,7 +2201,7 @@
   // Universal module footer (W13f): mirror of engine.js.
   const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, applicable, candidateRules, inferType, expandList, refreshVars, SHIFTERS, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, applyQR, derivationToLaTeX,
     // the aps idiom (S86)
-    candidateRulesFor, slLeaf, slIndexed, slCategory, slKind, SL_CAT_NAME, SL_CAT_SHORT, SL_RULES, raisableSL, raisedSL, toRaiseSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
+    candidateRulesFor, slLeaf, slOrders, slWords, slIndexed, slCategory, slKind, SL_CAT_NAME, SL_CAT_SHORT, SL_RULES, raisableSL, raisedSL, toRaiseSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
     // Lambda Calculator files (S91)
     isLC, parseIn, printIn, traceOf, treeIndexOf: indexOf, isVacuous, indexTypes, indexVar, plainLeaf, typedLeafIssues, leafMeaning, candidateFC, candidateEFA,
     readType, typeAlphaEqual, conversionStep, LBD_MESSAGE, compositionReach, waysOn,

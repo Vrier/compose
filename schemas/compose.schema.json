@@ -131,6 +131,13 @@
         "quantifierRaising": {
           "type": "boolean"
         },
+        "wellformednessFilter": {
+          "description": "aps idiom only: at a step by Merge the student strikes out the potential translations the Wellformedness Filter discards. true for every exercise, or a list of the ids of exercise groups.",
+          "anyOf": [
+            { "type": "boolean" },
+            { "type": "array", "items": { "type": "string" } }
+          ]
+        },
         "autoResolveNonBranching": {
           "type": "boolean"
         },
@@ -269,6 +276,10 @@
             "conjunction"
           ],
           "description": "aps idiom only: a word with no translation of its own, used by the rules Pronoun, RelPro and Conjunction. An entry with a kind carries no denotation."
+        },
+        "inWords": {
+          "type": "string",
+          "description": "aps idiom only: how the predicate reads in a sentence, with {1} for the argument written first and {2} for the second: \"{2} visited {1}\" for Visited."
         },
         "studentWrites": {
           "type": "boolean",

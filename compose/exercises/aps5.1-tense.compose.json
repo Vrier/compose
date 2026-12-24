@@ -31,49 +31,57 @@
         "fall",
         "falling"
       ],
-      "denotation": "Fall"
+      "denotation": "Fall",
+      "inWords": "{1} is a falling"
     },
     {
       "words": [
         "spoken"
       ],
-      "denotation": "Speak"
+      "denotation": "Speak",
+      "inWords": "{1} is a speaking"
     },
     {
       "words": [
         "Past"
       ],
-      "denotation": "Past"
+      "denotation": "Past",
+      "inWords": "{1} is in the past"
     },
     {
       "words": [
         "Pres"
       ],
-      "denotation": "Pres"
+      "denotation": "Pres",
+      "inWords": "{1} is in the present"
     },
     {
       "words": [
         "Agent"
       ],
-      "denotation": "Agent"
+      "denotation": "Agent",
+      "inWords": "{1} is the agent of {2}"
     },
     {
       "words": [
         "Patient"
       ],
-      "denotation": "Patient"
+      "denotation": "Patient",
+      "inWords": "{1} is the patient of {2}"
     },
     {
       "words": [
         "be"
       ],
-      "denotation": "InProgress"
+      "denotation": "InProgress",
+      "inWords": "{1} is in progress in {2}"
     },
     {
       "words": [
         "have"
       ],
-      "denotation": "Completed"
+      "denotation": "Completed",
+      "inWords": "{1} is completed in {2}"
     },
     {
       "words": [

@@ -76,6 +76,7 @@
     trace: { title: 'Copy of an index', text: 'What a phrase leaves where it stood when it is [[raised|raising]]: its [[index]], which translates as that [[variable|cat:var]].' },
     raising: { title: 'Quantifier Raising', text: 'A phrase with an indexed determiner is adjoined to a node higher in the tree, and a copy of its [[index]] stays where it stood. The quantifier then has the formula beside it as its [[scope]].' },
   };
+  SL_TERMS.filter = { title: 'Wellformedness Filter', text: 'A rule can give more than one potential translation. One that is no expression of SL is discarded: Sang(Bruce) is a [[formula|cat:formula]], and Bruce(Sang) is not an expression, since Bruce is an [[individual constant|cat:const]] and takes no argument.' };
   // the categories, by the keys of `slKind` in lcformat.js; `term` is a constant or a variable
   const CATS = {
     const: { title: 'Individual constant', text: 'A symbol of SL that stands for one individual. Jack and Boston are individual constants.' },
@@ -89,7 +90,7 @@
     neg: { title: 'Negation', text: '¬, the translation of not. A [[formula|cat:formula]] in parentheses follows it, and the result is true if that formula is false.' },
   };
   const inSL = () => E.notation() === 'aps';
-  const SL_NAMES = [[/\btwo-place predicates?\b/, 'cat:pred2'], [/\bone-place predicates?\b/, 'cat:pred1'], [/\bindividual constant or variable\b/, 'cat:term'], [/\bquantifier symbols?\b/, 'cat:det'],
+  const SL_NAMES = [[/\bWellformedness Filter\b/, 'filter'], [/\bfilter\b/, 'filter'], [/\btwo-place predicates?\b/, 'cat:pred2'], [/\bone-place predicates?\b/, 'cat:pred1'], [/\bindividual constant or variable\b/, 'cat:term'], [/\bquantifier symbols?\b/, 'cat:det'],
     [/\bquantifiers?\b/, 'cat:quantifier'], [/\bformulas?\b/, 'cat:formula'], [/\bnegation\b/, 'cat:neg'], [/\bvariables?\b/, 'cat:var']];
   // the tag of a reading (S113: linear, inverse, bound, free, unbound) and the term that defines it
   const TAGS = { linear: 'linear', inverse: 'inverse', bound: 'bind', free: 'free', unbound: 'free' };
@@ -221,6 +222,13 @@
   // The card of a link. `spec` is what was pointed at: { node, step } or { tok };
   // `notes` says whether the worksheet has a reading.
   function cardOf(M, link, spec, notes) {
+    const c = cardFrom(M, link, spec, notes), r = c && link.kind === 'step' && M.at[link.id];
+    // S165: a formula of the book's logic, in words
+    const m = r && M.set && M.set.idiom && r.parts && r.parts.length ? r.parts[r.parts.length - 1] : null, w = m && m.term ? F.slWords(m.term, M.set) : null;
+    if (w) c.def = (c.def || []).concat([{ text: ' In words: ' + w }]);
+    return c;
+  }
+  function cardFrom(M, link, spec, notes) {
     if (!M || !link) return null;
     const foot = (rules) => (rules ? [{ label: 'Rules', ref: 'rules' }] : []).concat(notes ? [{ label: 'Notes', ref: 'notes' }] : []);
     if (link.kind === 'step') {

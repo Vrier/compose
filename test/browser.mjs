@@ -83,6 +83,14 @@ async function still(p, sel) {
 const until = (p, fn, arg) => p.waitForFunction(fn, arg);
 const fits = async (p, where) => must(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), where + ' is wider than the screen');
 const openSheet = async (p, base, key) => { await p.goto(base + '/?code=' + CODES[key]); await until(p, (k) => (localStorage.getItem('lc2-unlocked') || '').includes(k), key); };
+// the same on a phone, at the exercise whose row has the text
+const openPhone = async (p, base, key, text) => {
+  await openSheet(p, base, key);
+  await seen(p, '.mb-home, .mb-sheet');
+  if (await count(p, '.mb-home')) await p.locator('.mb-cont').tap();
+  await p.locator('.mb-sheet button').filter({ hasText: text }).last().tap();
+  await seen(p, '.fpg-node');
+};
 async function step(p, s) {
   await click(p, node(s.id));
   await click(p, card(s.rule));
@@ -740,6 +748,24 @@ const JOURNEYS = [
     must((await p.locator('.lcard-title').first().innerText()) === 'Quantifier', 'a category has its card');
   }],
 
+  // S165: both potential translations of Merge are shown, and the student strikes out what the Wellformedness Filter discards
+  ...[['desk', 'on a desktop'], ['phone', 'on a phone']].map(([on, where]) => ['the Wellformedness Filter at Merge, ' + where, on, async ({ p, base }) => {
+    const both = async () => { await click(p, card('Merge')); await seen(p, '.wf-order'); }, check = () => click(p, '.wf-acts .btn-primary');
+    const strike = (i) => p.locator('.wf-order').nth(i).click();
+    if (on === 'desk') { await openSheet(p, base, 'aps3.2-quantifiers'); await p.locator('.colx-item').first().click(); await click(p, '.node-box.available'); }
+    else await openPhone(p, base, 'aps3.2-quantifiers', 'Bruce sang');
+    await both();
+    must(await count(p, '.wf-order') === 2 && await count(p, '.wf-order[aria-pressed="true"]') === 0, 'two potential translations, none struck out');
+    await check(); await seen(p, '.wf-step .feedback');
+    must(/Bruce\(Sang\) is not well formed/.test(await p.locator('.wf-step .feedback').innerText()), 'one that is kept and discarded is explained');
+    await strike(1); await check(); await seen(p, '.wf-step .feedback');
+    must(await count(p, '.wf-order.struck') === 1, 'what is struck out stays struck out');
+    await strike(1); await strike(0);
+    if (on === 'desk') { await p.locator('.wf-acts .btn-primary').focus(); await p.keyboard.press('Enter'); } else await check();
+    await until(p, () => /In words: Bruce sang\./.test(document.querySelector('.dock').innerText));
+    must(!(await count(p, '.wf-order')), 'the step is over');
+  }]),
+
   // S161: the raising of S108 in the book's form: before anything is translated, to any node over the phrase, with a copy
   // of the index left and no binder; a phrase left in place is pointed to; and the two LFs are two readings to find
   ['raising in the Altshuler, Parsons & Schwarzschild worksheets', 'desk', async ({ p, base }) => {
@@ -764,15 +790,18 @@ const JOURNEYS = [
     await until(p, () => Array.from(document.querySelectorAll('.tree-wrap .node-word')).filter((x) => x.textContent.trim() === 'x').length === 1);
     must(!(await words()).some((w) => /^t\s*\d|^\d/.test(w.trim())) && !(await count(p, ".qr-handle")), 'a copy of the index, no trace and no binder, and nothing left to raise');
     await rule(DP('the bottle') + ' .node-box', 'IndexedDaughter', '[The x: Bottle(x)]');
-    await rule('.node-box:has(.node-label:text-is("V′"))', 'Merge');
-    await rule('.node-box.available:has(.node-label:text-is("VP"))', 'Merge');
+    // S165: in this group the student strikes out what the filter discards
+    const strike = async (...at) => { await seen(p, '.wf-order'); for (const i of at) await p.locator('.wf-order').nth(i).click(); await click(p, '.wf-acts .btn-primary'); await until(p, () => !document.querySelector('.wf-order')); };
+    await rule('.node-box:has(.node-label:text-is("V′"))', 'Merge'); await strike(1);
+    await rule('.node-box.available:has(.node-label:text-is("VP"))', 'Merge'); await strike(0);
     await rule('.node-box.available:has(.node-label:text-is("VP"))', 'Merge', '[The x: Bottle(x)](Opened(x)(Henry))');
     await isSolved(p);
     // translated in place first: every rule is refused, and the way on is offered
     await p.locator('.colx-item').nth(item(E0, 0)).click();
     await rule(DP('some bottle') + ' .node-box', 'IndexedDaughter', '[∃x: Bottle(x)]');
     await click(p, '.node-box.available');
-    for (const r of ['Merge', 'IndexedDaughter']) await click(p, card(r));
+    await click(p, card('Merge')); await strike(0, 1);
+    await click(p, card('IndexedDaughter'));
     await seen(p, '.way-act');
     must(/no translation/.test(await p.locator('.way-on').innerText()), 'the dock says why');
     await click(p, '.way-act');
@@ -801,13 +830,7 @@ const JOURNEYS = [
   // S162: on a phone the landing sites stand on the map with the numbers the list gives them, a tap there raises, and
   // the dock says what the raise did, since the focus view shows one node at a time
   ['raising on a phone: the numbered map', 'phone', async ({ p, base }) => {
-    const open = async (key, text) => {
-      await openSheet(p, base, key);
-      await seen(p, '.mb-home, .mb-sheet');
-      if (await count(p, '.mb-home')) await p.locator('.mb-cont').tap();
-      await p.locator('.mb-sheet button').filter({ hasText: text }).last().tap();
-      await seen(p, '.fpg-node');
-    };
+    const open = (key, text) => openPhone(p, base, key, text);
     const raise = () => p.locator('.focus-act').filter({ hasText: 'Raise' }).first();
     const onMap = async (n) => { const c = await still(p, '.tm-num >> nth=' + n); await p.touchscreen.tap(c.x + c.width / 2 - 8, c.y + c.height / 2 + 6); };
     await open('aps3.2-quantifiers', 'Henry opened the bottle');

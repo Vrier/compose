@@ -81,92 +81,107 @@
             "words": [
               "sang"
             ],
-            "denotation": "Sang"
+            "denotation": "Sang",
+            "inWords": "{1} sang"
           },
           {
             "words": [
               "sing"
             ],
-            "denotation": "Sing"
+            "denotation": "Sing",
+            "inWords": "{1} sang"
           },
           {
             "words": [
               "visited"
             ],
-            "denotation": "Visited"
+            "denotation": "Visited",
+            "inWords": "{2} visited {1}"
           },
           {
             "words": [
               "liked"
             ],
-            "denotation": "Liked"
+            "denotation": "Liked",
+            "inWords": "{2} liked {1}"
           },
           {
             "words": [
               "opened"
             ],
-            "denotation": "Opened"
+            "denotation": "Opened",
+            "inWords": "{2} opened {1}"
           },
           {
             "words": [
               "saw"
             ],
-            "denotation": "Saw"
+            "denotation": "Saw",
+            "inWords": "{2} saw {1}"
           },
           {
             "words": [
               "computer"
             ],
-            "denotation": "Computer"
+            "denotation": "Computer",
+            "inWords": "{1} is a computer"
           },
           {
             "words": [
               "crashed"
             ],
-            "denotation": "Crashed"
+            "denotation": "Crashed",
+            "inWords": "{1} crashed"
           },
           {
             "words": [
               "bottle"
             ],
-            "denotation": "Bottle"
+            "denotation": "Bottle",
+            "inWords": "{1} is a bottle"
           },
           {
             "words": [
               "fell"
             ],
-            "denotation": "Fell"
+            "denotation": "Fell",
+            "inWords": "{1} fell"
           },
           {
             "words": [
               "dish"
             ],
-            "denotation": "Dish"
+            "denotation": "Dish",
+            "inWords": "{1} is a dish"
           },
           {
             "words": [
               "giraffe"
             ],
-            "denotation": "Giraffe"
+            "denotation": "Giraffe",
+            "inWords": "{1} is a giraffe"
           },
           {
             "words": [
               "person"
             ],
-            "denotation": "Person"
+            "denotation": "Person",
+            "inWords": "{1} is a person"
           },
           {
             "words": [
               "character"
             ],
-            "denotation": "Character"
+            "denotation": "Character",
+            "inWords": "{1} is a character"
           },
           {
             "words": [
               "survived",
               "survive"
             ],
-            "denotation": "Survived"
+            "denotation": "Survived",
+            "inWords": "{1} survived"
           },
           {
             "words": [
@@ -208,13 +223,17 @@
             "predCon": false,
             "conjunction": false
           },
-          "quantifierRaising": true
+          "quantifierRaising": true,
+          "wellformednessFilter": [
+            "A",
+            "E"
+          ]
         },
         "exercises": [
           {
             "id": "A",
             "title": "A. Lexicon and Merge (§3.2)",
-            "instructions": "Lexicon translates a word as the symbol of SL with the same extension. Merge writes the translation of one daughter in front of the other’s, in parentheses. The Wellformedness Filter keeps the order that is an expression of SL.",
+            "instructions": "Lexicon translates a word as the symbol of SL with the same extension. Merge writes the translation of one daughter in front of the other’s, in parentheses, and so gives two potential translations. The Wellformedness Filter discards one that is no expression of SL. Strike it out.",
             "derivations": [
               {
                 "id": "d1",
@@ -499,79 +518,92 @@
             "words": [
               "wedding"
             ],
-            "denotation": "Wedding"
+            "denotation": "Wedding",
+            "inWords": "{1} is a wedding"
           },
           {
             "words": [
               "sang"
             ],
-            "denotation": "Sang"
+            "denotation": "Sang",
+            "inWords": "{1} sang"
           },
           {
             "words": [
               "quietly"
             ],
-            "denotation": "Quiet"
+            "denotation": "Quiet",
+            "inWords": "{1} was quiet"
           },
           {
             "words": [
               "actor"
             ],
-            "denotation": "Actor"
+            "denotation": "Actor",
+            "inWords": "{1} is an actor"
           },
           {
             "words": [
               "sings"
             ],
-            "denotation": "Sings"
+            "denotation": "Sings",
+            "inWords": "{1} sings"
           },
           {
             "words": [
               "dances"
             ],
-            "denotation": "Dances"
+            "denotation": "Dances",
+            "inWords": "{1} dances"
           },
           {
             "words": [
               "musician"
             ],
-            "denotation": "Musician"
+            "denotation": "Musician",
+            "inWords": "{1} is a musician"
           },
           {
             "words": [
               "smiled"
             ],
-            "denotation": "Smiled"
+            "denotation": "Smiled",
+            "inWords": "{1} smiled"
           },
           {
             "words": [
               "discussed"
             ],
-            "denotation": "Discussed"
+            "denotation": "Discussed",
+            "inWords": "{2} discussed {1}"
           },
           {
             "words": [
               "in"
             ],
-            "denotation": "In"
+            "denotation": "In",
+            "inWords": "{2} is in {1}"
           },
           {
             "words": [
               "likes"
             ],
-            "denotation": "Likes"
+            "denotation": "Likes",
+            "inWords": "{2} likes {1}"
           },
           {
             "words": [
               "met"
             ],
-            "denotation": "Met"
+            "denotation": "Met",
+            "inWords": "{2} met {1}"
           },
           {
             "words": [
               "nominated"
             ],
-            "denotation": "Nominated"
+            "denotation": "Nominated",
+            "inWords": "{2} nominated {1}"
           },
           {
             "words": [
@@ -654,7 +686,7 @@
               {
                 "id": "d1",
                 "sentence": "Jack met every actor who Sue likes.",
-                "tree": "[.VP [.DP every_z [.NP actor [.CP who_x [.VP Sue [.V′ likes x ] ] ] ] ] [.VP Jack [.V′ met z ] ] ]",
+                "tree": "[.VP [.DP every_z [.NP actor [.VP who_x [.VP Sue [.V′ likes x ] ] ] ] ] [.VP Jack [.V′ met z ] ] ]",
                 "targets": [
                   "[∀z: (Actor ⊓ λx.Likes(x)(Sue))(z)](Met(z)(Jack))"
                 ],
@@ -719,7 +751,7 @@
               {
                 "id": "d1",
                 "sentence": "Jack met every actor who Sue likes.",
-                "tree": "[.VP Jack [.V′ met [.DP every_z [.NP actor [.CP who_x [.VP Sue [.V′ likes x ] ] ] ] ] ] ]",
+                "tree": "[.VP Jack [.V′ met [.DP every_z [.NP actor [.VP who_x [.VP Sue [.V′ likes x ] ] ] ] ] ] ]",
                 "reading": {
                   "section": "3.3"
                 },
@@ -794,49 +826,57 @@
             "words": [
               "wedding"
             ],
-            "denotation": "Wedding"
+            "denotation": "Wedding",
+            "inWords": "{1} is a wedding"
           },
           {
             "words": [
               "called"
             ],
-            "denotation": "Called"
+            "denotation": "Called",
+            "inWords": "{1} is a calling"
           },
           {
             "words": [
               "discussed"
             ],
-            "denotation": "Discussed"
+            "denotation": "Discussed",
+            "inWords": "{1} is a discussion"
           },
           {
             "words": [
               "tourist"
             ],
-            "denotation": "Tourist"
+            "denotation": "Tourist",
+            "inWords": "{1} is a tourist"
           },
           {
             "words": [
               "smiled"
             ],
-            "denotation": "Smiled"
+            "denotation": "Smiled",
+            "inWords": "{1} is a smiling"
           },
           {
             "words": [
               "Agent"
             ],
-            "denotation": "Agent"
+            "denotation": "Agent",
+            "inWords": "{1} is the agent of {2}"
           },
           {
             "words": [
               "Patient"
             ],
-            "denotation": "Patient"
+            "denotation": "Patient",
+            "inWords": "{1} is the patient of {2}"
           },
           {
             "words": [
               "in"
             ],
-            "denotation": "In"
+            "denotation": "In",
+            "inWords": "{2} is in {1}"
           },
           {
             "words": [
@@ -992,49 +1032,57 @@
               "fall",
               "falling"
             ],
-            "denotation": "Fall"
+            "denotation": "Fall",
+            "inWords": "{1} is a falling"
           },
           {
             "words": [
               "spoken"
             ],
-            "denotation": "Speak"
+            "denotation": "Speak",
+            "inWords": "{1} is a speaking"
           },
           {
             "words": [
               "Past"
             ],
-            "denotation": "Past"
+            "denotation": "Past",
+            "inWords": "{1} is in the past"
           },
           {
             "words": [
               "Pres"
             ],
-            "denotation": "Pres"
+            "denotation": "Pres",
+            "inWords": "{1} is in the present"
           },
           {
             "words": [
               "Agent"
             ],
-            "denotation": "Agent"
+            "denotation": "Agent",
+            "inWords": "{1} is the agent of {2}"
           },
           {
             "words": [
               "Patient"
             ],
-            "denotation": "Patient"
+            "denotation": "Patient",
+            "inWords": "{1} is the patient of {2}"
           },
           {
             "words": [
               "be"
             ],
-            "denotation": "InProgress"
+            "denotation": "InProgress",
+            "inWords": "{1} is in progress in {2}"
           },
           {
             "words": [
               "have"
             ],
-            "denotation": "Completed"
+            "denotation": "Completed",
+            "inWords": "{1} is completed in {2}"
           },
           {
             "words": [

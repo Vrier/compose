@@ -196,6 +196,8 @@ of SL.
 | `lexicon[].kind` | `pronoun`, `relative` or `conjunction`: a word with no translation of its own. The entry has no denotation. |
 | Leaves | `every_x` is the word `every` indexed `x`. A declared variable alone, `x`, is the copy of an index that Quantifier Raising leaves behind. `she_x` is an indexed pronoun and translates as `x`. No node binds a variable and there are no numeral leaves. |
 | `rules.composition` | `merge`, `predCon`, `indexedDaughter` and `conjunction` default on; `relPro` and `evExist` default off. |
+| `rules.wellformednessFilter` | `true`, or a list of the ids of exercise groups. A step by Merge then shows both potential translations, `α′(β′)` and `β′(α′)`, and the student strikes out what the filter discards. The step where a quantifier takes its scope is written out as before. Default off (S165). |
+| `lexicon[].inWords` | How the predicate reads in a sentence, with `{1}` for the argument written first and `{2}` for the second: `"{2} visited {1}"` for `Visited`. A formula whose predicates all have one is also given in words (S165). |
 | Targets and answers | Written in SL: `π(α)`, `(π ⊓ π′)`, `¬(φ)`, `(φ & ψ)`, `[∀x: φ](ψ)`, `[No x: φ](ψ)`, `λx.φ`. `^` and `∩` type `⊓`; `~` types `¬`; `forall` and `exists` type `∀` and `∃`. The ASCII binder letters `L A E I` are off, so `In`, `At` and `Is` are names. A label ends at the first colon outside square brackets. |
 | Grading | By meaning, as everywhere. The quantifier symbols and `⊓` are unfolded into the default notation inside the comparison only, so `[No x: φ](ψ)` matches `¬[∃x: φ](ψ)` and `(π ⊓ π′)(α)` matches `(π(α) & π′(α))`. What is shown is never unfolded. |
 | A derivation with no target | A structure the book gives no translation. The solver must find none. |

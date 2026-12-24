@@ -53,79 +53,92 @@
       "words": [
         "wedding"
       ],
-      "denotation": "Wedding"
+      "denotation": "Wedding",
+      "inWords": "{1} is a wedding"
     },
     {
       "words": [
         "sang"
       ],
-      "denotation": "Sang"
+      "denotation": "Sang",
+      "inWords": "{1} sang"
     },
     {
       "words": [
         "quietly"
       ],
-      "denotation": "Quiet"
+      "denotation": "Quiet",
+      "inWords": "{1} was quiet"
     },
     {
       "words": [
         "actor"
       ],
-      "denotation": "Actor"
+      "denotation": "Actor",
+      "inWords": "{1} is an actor"
     },
     {
       "words": [
         "sings"
       ],
-      "denotation": "Sings"
+      "denotation": "Sings",
+      "inWords": "{1} sings"
     },
     {
       "words": [
         "dances"
       ],
-      "denotation": "Dances"
+      "denotation": "Dances",
+      "inWords": "{1} dances"
     },
     {
       "words": [
         "musician"
       ],
-      "denotation": "Musician"
+      "denotation": "Musician",
+      "inWords": "{1} is a musician"
     },
     {
       "words": [
         "smiled"
       ],
-      "denotation": "Smiled"
+      "denotation": "Smiled",
+      "inWords": "{1} smiled"
     },
     {
       "words": [
         "discussed"
       ],
-      "denotation": "Discussed"
+      "denotation": "Discussed",
+      "inWords": "{2} discussed {1}"
     },
     {
       "words": [
         "in"
       ],
-      "denotation": "In"
+      "denotation": "In",
+      "inWords": "{2} is in {1}"
     },
     {
       "words": [
         "likes"
       ],
-      "denotation": "Likes"
+      "denotation": "Likes",
+      "inWords": "{2} likes {1}"
     },
     {
       "words": [
         "met"
       ],
-      "denotation": "Met"
+      "denotation": "Met",
+      "inWords": "{2} met {1}"
     },
     {
       "words": [
         "nominated"
       ],
-      "denotation": "Nominated"
+      "denotation": "Nominated",
+      "inWords": "{2} nominated {1}"
     },
     {
       "words": [
@@ -208,7 +221,7 @@
         {
           "id": "d1",
           "sentence": "Jack met every actor who Sue likes.",
-          "tree": "[.VP [.DP every_z [.NP actor [.CP who_x [.VP Sue [.V′ likes x ] ] ] ] ] [.VP Jack [.V′ met z ] ] ]",
+          "tree": "[.VP [.DP every_z [.NP actor [.VP who_x [.VP Sue [.V′ likes x ] ] ] ] ] [.VP Jack [.V′ met z ] ] ]",
           "targets": [
             "[∀z: (Actor ⊓ λx.Likes(x)(Sue))(z)](Met(z)(Jack))"
           ],
@@ -273,7 +286,7 @@
         {
           "id": "d1",
           "sentence": "Jack met every actor who Sue likes.",
-          "tree": "[.VP Jack [.V′ met [.DP every_z [.NP actor [.CP who_x [.VP Sue [.V′ likes x ] ] ] ] ] ] ]",
+          "tree": "[.VP Jack [.V′ met [.DP every_z [.NP actor [.VP who_x [.VP Sue [.V′ likes x ] ] ] ] ] ] ]",
           "reading": {
             "section": "3.3"
           },

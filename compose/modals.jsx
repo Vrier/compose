@@ -11,7 +11,9 @@ function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly }
   if (allowed && allowed.idiom === 'aps' && window.LCFormat && window.LCFormat.SL_RULES) {
     const R = window.LCFormat.SL_RULES;
     const WHEN = {
-      merge: 'Resolves on choosing the rule. Where a quantifier takes its scope, you write the translation.',
+      merge: allowed.filter
+        ? 'You strike out what the Wellformedness Filter discards, in the exercises that show both potential translations. In the others the rule resolves when you choose it. Where a quantifier takes its scope, you write the translation.'
+        : 'Resolves on choosing the rule. Where a quantifier takes its scope, you write the translation.',
       predcon: 'Resolves on choosing the rule.',
       conj: 'Resolves on choosing the rule.',
       idx: 'You write the translation, with the index as the variable.',

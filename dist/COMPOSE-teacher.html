@@ -3883,6 +3883,17 @@ html.kb-up .sheet-backdrop { inset: auto; left: 0; right: 0; top: var(--vvt, 0);
 .tmap .tm-num circle { fill: oklch(0.5 0.15 255); }
 .tmap .tm-node .tm-num text, .tmap .tm-num text { fill: white; font-size: 9px; font-style: normal; font-weight: 600; font-family: system-ui, sans-serif; }
 
+/* ---- S165: the filter's step at Merge, and a formula in words ---- */
+.wf-orders { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+.rule-card.wf-order { flex: 1 1 230px; display: flex; flex-direction: row; align-items: center; gap: 10px; min-height: 48px; padding: 8px 14px; text-align: left; }
+.wf-term { font-size: 18px; flex: 1; min-width: 0; }
+.wf-order.struck .wf-term { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--bad); color: var(--muted); }
+.wf-says { flex: none; font-size: 13px; font-style: italic; color: var(--muted); }
+.wf-order.struck .wf-says { color: var(--bad); }
+.wf-acts { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+.sl-words { margin: 6px 0; line-height: 1.45; color: var(--ink); }
+.sl-words-k { color: var(--muted); }
+
 
 /* ===========================================================================
    lingdown.css — typesetting for the lingdown engine. Themable via --ld-*
@@ -8032,9 +8043,27 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   };
   const SL_RULE_ORDER = ['merge', 'predcon', 'idx', 'conj', 'relpro', 'evex'];
 
-  function slMerge(l, r) {
+  // S165: the two potential translations of Merge, α′(β′) and β′(α′), each with
+  // whether the Wellformedness Filter keeps it and why. The student strikes out
+  // what the filter discards, on a worksheet that asks for that step.
+  function slOrders(l, r) {
+    return [[l, r], [r, l]].map(([f, a]) => {
+      const one = slMergeOne(f, a);
+      const text = (slCategory(f) === 'neg' ? '¬' : slShow(f)) + '(' + (slCategory(a) === 'neg' ? '¬' : slShow(a)) + ')';
+      return { f: f.term, a: a.term, text, ok: !!one.ok, why: one.ok
+        ? text + ' is well formed: ' + one.keeps + ', and ' + slShow(a) + ' is ' + slIsA(a) + '.' : one.reason };
+    });
+  }
+  function slMergeOne(f, a) {
+    const cf = slCategory(f), ca = slCategory(a);
+    const need = (cf === 'pred1' || cf === 'pred2') ? 'a predicate combines with an individual constant or variable'
+      : cf === 'quantifier' ? 'a quantifier takes a formula as its scope' : 'negation applies to a formula';
+    const res = slMerge(f, a, true);
+    return res.ok ? { ok: true, keeps: need } : res;
+  }
+  function slMerge(l, r, oneWay) {
     const why = [];
-    for (const [f, a] of [[l, r], [r, l]]) {
+    for (const [f, a] of oneWay ? [[l, r]] : [[l, r], [r, l]]) {
       const cf = slCategory(f), ca = slCategory(a);
       if ((cf === 'pred1' || cf === 'pred2') && ca === 'term' && E.typeEqual(f.type.from, a.type, {})) {
         const raw = E.App(f.term, a.term);
@@ -8142,6 +8171,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
         : { ok: false, reason: 'RelPro abstracts over a formula, and the sister of the relative pronoun is ' + slIsA(real[0]) + '.' })
       : { ok: false, reason: 'RelPro applies to a node whose daughters are an indexed relative pronoun and one other.' });
     put('evex', !ready ? pending : two ? slEvExist(real[0], real[1]) : { ok: false, reason: 'EvExist combines exactly two daughters; ' + count(real.length) });
+    if (two && !out[0].typed) out[0].orders = slOrders(real[0], real[1]);
     // Chapter 4 translates the event phrase by EvExist (24). Where that rule is
     // on and applies, IndexedDaughter would leave the sentence a quantifier with
     // no scope, so it is refused here, as the solver's order already has it.
@@ -8154,6 +8184,37 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     else if (!ready) out.push(Object.assign({}, NN, pending));
     else out.push(Object.assign({}, NN, { ok: false, reason: 'Non-branching Node applies only to a node with exactly one daughter; this node has ' + kids.length + '.' }));
     return out;
+  }
+  /* ---- a formula of SL in words (S165) -------------------------------------
+     From the lexicon entries' own `inWords`: "{2} visited {1}", where {1} is the
+     argument written first. Where a predicate has none, there are no words. */
+  const SL_WORDS = { Event: '{1} is an event' };
+  const SL_Q_WORDS = { '∀': (u, a, b) => 'for every ' + u + ' such that ' + a + ', ' + b, '∃': (u, a, b) => 'for some ' + u + ' such that ' + a + ', ' + b,
+    No: (u, a, b) => 'for no ' + u + ' such that ' + a + ', ' + b, The: (u, a, b) => 'for the one ' + u + ' such that ' + a + ', ' + b };
+  function slWords(term, set) {
+    const says = {};
+    (set.lexList || []).forEach((e) => { if (e.inWords && e.term && e.term.t === 'sym') says[e.term.name] = e.inWords; });
+    const say = (e) => {
+      if (!e) return null;
+      if (E.slIsQuantified(e)) {
+        const q = SL_Q_WORDS[E.slQuantLabel(e.fn.fn.name)], a = say(e.fn.arg.body), u = e.fn.arg.v;
+        const b = say(e.arg.v === u ? e.arg.body : E.normalize(E.App(e.arg, E.Sym(u))));
+        return q && a && b ? q(u, a, b) : null;
+      }
+      if (e.t === 'not') { const a = say(e.e); return a && 'it is not the case that ' + a; }
+      if (e.t === 'bin' && e.op === '∧') { const a = say(e.l), b = say(e.r); return a && b ? a + ' and ' + b : null; }
+      if (e.t !== 'app') return null;
+      const args = []; let h = e;
+      while (h.t === 'app') { args.unshift(h.arg); h = h.fn; }
+      if (h.t === 'bin' && h.op === '⊓' && args.length === 1) { const a = say(E.App(h.l, args[0])), b = say(E.App(h.r, args[0])); return a && b ? a + ' and ' + b : null; }
+      if (h.t === 'lam') return say(E.normalize(e));
+      const form = h.t === 'sym' ? says[h.name] || SL_WORDS[h.name] : null;
+      if (!form || args.some((x) => x.t !== 'sym') || (form.match(/\{\d\}/g) || []).length !== args.length) return null;
+      return form.replace(/\{(\d)\}/g, (m, i) => (args[i - 1] ? args[i - 1].name : m));
+    };
+    const out = set && set.idiom === 'aps' ? say(term) : null;
+    // a variable keeps its small letter at the start
+    return out ? (/^\p{Ll}\S/u.test(out) ? out[0].toUpperCase() + out.slice(1) : out) + '.' : null;
   }
   // The rule chooser for any worksheet. The default idiom keeps candidateRules,
   // with the index leaf of a λ-binder node left to the view as before.
@@ -8372,7 +8433,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
         operators: { star: false, oplus: false, leq: false, partial: false, top: false, bot: false } }, '');
       return Object.assign(base, { idiom: 'aps', fa: false, pm: false, pa: false, ifa: false, mereology: false, presup: false,
         merge: comp.merge !== false, predcon: comp.predCon !== false, idx: comp.indexedDaughter !== false,
-        conj: comp.conjunction !== false, relpro: !!comp.relPro, evex: !!comp.evExist });
+        conj: comp.conjunction !== false, relpro: !!comp.relPro, evex: !!comp.evExist,
+        filter: Array.isArray(r.wellformednessFilter) ? r.wellformednessFilter.map(String) : !!r.wellformednessFilter });   // S165: true, or the ids of groups
     }
     const shiftKeys = Array.isArray(r.typeShifts) ? r.typeShifts : [];
     const shift = {};
@@ -8513,6 +8575,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
         else if (set.idiom === 'aps') diag('warn', at, who + ': "studentWrites" is not read in the aps idiom; the entry is given');
         else if (!err) entry.studentWrites = true;
       }
+      // S165: how the predicate reads in a sentence, for `slWords`
+      if (e.inWords !== undefined) {
+        if (set.idiom === 'aps' && typeof e.inWords === 'string' && /\{1\}/.test(e.inWords)) entry.inWords = e.inWords;
+        else diag('warn', 'lexicon[' + li + '].inWords', (words.join(', ') || '(no words)') + ': "inWords" is a phrase with {1} in it, for the first argument, on a worksheet of the aps idiom');
+      }
       set.lexList.push(entry);
       for (const w of words) set.lex[w] = entry;
     });
@@ -8601,6 +8668,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
           targets: tgts.length ? tgts : undefined });
       });
       set.groups.push(group);
+    });
+
+    // S165: a group the filter's step is asked for in has to be there
+    // (the mark is on the exercise: an id is one of its own group only)
+    const asks = set.config && set.config.filter;
+    if (asks) set.groups.forEach((g) => { if (asks === true || asks.includes(g.id)) g.problems.forEach((p) => { p.filter = true; }); });
+    if (Array.isArray(asks)) asks.forEach((id) => {
+      if (!set.groups.some((g) => g.id === id)) diag('warn', 'rules.wellformednessFilter', 'no group of exercises has the id "' + id + '"');
     });
 
     // --- reading companion (LaTeX-flavoured notes embedded in the set; S14) ---
@@ -8957,7 +9032,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   // Universal module footer (W13f): mirror of engine.js.
   const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, applicable, candidateRules, inferType, expandList, refreshVars, SHIFTERS, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, applyQR, derivationToLaTeX,
     // the aps idiom (S86)
-    candidateRulesFor, slLeaf, slIndexed, slCategory, slKind, SL_CAT_NAME, SL_CAT_SHORT, SL_RULES, raisableSL, raisedSL, toRaiseSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
+    candidateRulesFor, slLeaf, slOrders, slWords, slIndexed, slCategory, slKind, SL_CAT_NAME, SL_CAT_SHORT, SL_RULES, raisableSL, raisedSL, toRaiseSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
     // Lambda Calculator files (S91)
     isLC, parseIn, printIn, traceOf, treeIndexOf: indexOf, isVacuous, indexTypes, indexVar, plainLeaf, typedLeafIssues, leafMeaning, candidateFC, candidateEFA,
     readType, typeAlphaEqual, conversionStep, LBD_MESSAGE, compositionReach, waysOn,
@@ -10509,6 +10584,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     trace: { title: 'Copy of an index', text: 'What a phrase leaves where it stood when it is [[raised|raising]]: its [[index]], which translates as that [[variable|cat:var]].' },
     raising: { title: 'Quantifier Raising', text: 'A phrase with an indexed determiner is adjoined to a node higher in the tree, and a copy of its [[index]] stays where it stood. The quantifier then has the formula beside it as its [[scope]].' },
   };
+  SL_TERMS.filter = { title: 'Wellformedness Filter', text: 'A rule can give more than one potential translation. One that is no expression of SL is discarded: Sang(Bruce) is a [[formula|cat:formula]], and Bruce(Sang) is not an expression, since Bruce is an [[individual constant|cat:const]] and takes no argument.' };
   // the categories, by the keys of `slKind` in lcformat.js; `term` is a constant or a variable
   const CATS = {
     const: { title: 'Individual constant', text: 'A symbol of SL that stands for one individual. Jack and Boston are individual constants.' },
@@ -10522,7 +10598,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     neg: { title: 'Negation', text: '¬, the translation of not. A [[formula|cat:formula]] in parentheses follows it, and the result is true if that formula is false.' },
   };
   const inSL = () => E.notation() === 'aps';
-  const SL_NAMES = [[/\btwo-place predicates?\b/, 'cat:pred2'], [/\bone-place predicates?\b/, 'cat:pred1'], [/\bindividual constant or variable\b/, 'cat:term'], [/\bquantifier symbols?\b/, 'cat:det'],
+  const SL_NAMES = [[/\bWellformedness Filter\b/, 'filter'], [/\bfilter\b/, 'filter'], [/\btwo-place predicates?\b/, 'cat:pred2'], [/\bone-place predicates?\b/, 'cat:pred1'], [/\bindividual constant or variable\b/, 'cat:term'], [/\bquantifier symbols?\b/, 'cat:det'],
     [/\bquantifiers?\b/, 'cat:quantifier'], [/\bformulas?\b/, 'cat:formula'], [/\bnegation\b/, 'cat:neg'], [/\bvariables?\b/, 'cat:var']];
   // the tag of a reading (S113: linear, inverse, bound, free, unbound) and the term that defines it
   const TAGS = { linear: 'linear', inverse: 'inverse', bound: 'bind', free: 'free', unbound: 'free' };
@@ -10654,6 +10730,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   // The card of a link. `spec` is what was pointed at: { node, step } or { tok };
   // `notes` says whether the worksheet has a reading.
   function cardOf(M, link, spec, notes) {
+    const c = cardFrom(M, link, spec, notes), r = c && link.kind === 'step' && M.at[link.id];
+    // S165: a formula of the book's logic, in words
+    const m = r && M.set && M.set.idiom && r.parts && r.parts.length ? r.parts[r.parts.length - 1] : null, w = m && m.term ? F.slWords(m.term, M.set) : null;
+    if (w) c.def = (c.def || []).concat([{ text: ' In words: ' + w }]);
+    return c;
+  }
+  function cardFrom(M, link, spec, notes) {
     if (!M || !link) return null;
     const foot = (rules) => (rules ? [{ label: 'Rules', ref: 'rules' }] : []).concat(notes ? [{ label: 'Notes', ref: 'notes' }] : []);
     if (link.kind === 'step') {
@@ -14304,6 +14387,11 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   }, [root]);
   const isIdiom = !!(set && set.idiom);
   const allow = isIdiom ? Object.assign({}, allowed || { nn: true, shift: {}, showSpans: true }, { qr: !!(set.config && set.config.qr) }) : allowed || { fa: true, pm: true, nn: true, pa: true, shift: {}, qr: false, showSpans: true };
+  const asksFilter = isIdiom && !!problem.filter && !allow.autoCompose;
+  const inWords = (term) => {
+    const w = isIdiom && term ? window.LCFormat.slWords(term, set) : null;
+    return w ? /* @__PURE__ */ React.createElement("div", { className: "sl-words" }, /* @__PURE__ */ React.createElement("span", { className: "sl-words-k" }, "In words:"), " ", w) : null;
+  };
   const isMarkerLeaf = (c) => {
     if (!isIdiom || c.children && c.children.length || !c.word) return false;
     try {
@@ -15133,7 +15221,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const entryRef = useRef(null);
   const coarse = isCoarsePointer();
   const pieceSources = () => {
-    if (!chosen || !selected) return [];
+    if (!chosen || !selected || chosen.orders) return [];
     if (chosen.idiom) return realChildren(selected.node).map((c) => {
       const m = getMeaning(c);
       return m ? m.term : null;
@@ -15691,8 +15779,29 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     }
     return rules;
   }
-  function pickRule(entry) {
+  function checkFilter() {
+    const { orders, struck, rule } = chosen;
+    const bad = orders.findIndex((o, i) => o.ok === !!struck[i]);
+    if (bad !== -1) {
+      setFb({ kind: "bad", msg: (struck[bad] ? "One you struck out stays. " : "One you kept is discarded. ") + orders[bad].why });
+      return;
+    }
+    setChosen(null);
+    setFb(null);
+    pickRule(rule, true);
+  }
+  function pickRule(entry, filtered) {
     const node = selected.node;
+    if (asksFilter && !filtered && entry.key === "merge" && entry.orders) {
+      setLive("");
+      setChosen({ rule: entry, orders: entry.orders, struck: entry.orders.map(() => false) });
+      setFb(null);
+      requestAnimationFrame(() => {
+        const el = dockRef.current && dockRef.current.querySelector(".wf-order");
+        if (el) el.focus();
+      });
+      return;
+    }
     if (!entry.ok) {
       const nextRej = { ...rejected, [entry.key]: entry.reason };
       setRejected(nextRej);
@@ -16015,7 +16124,9 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     }
   ) : problem.targets && problem.targets.length === 1 && showTC && !LC_ASSESSMENT ? /* @__PURE__ */ React.createElement("div", { className: "prob-targets" }, (() => {
     const rt = window.LCFormat.readTarget(set, problem.targets[0]), lt = reachedTarget(rt.term);
-    return lt ? /* @__PURE__ */ React.createElement("div", { className: "prob-target-line reached", "data-fn": root.id, "data-part": "t" }, rt.label ? /* @__PURE__ */ React.createElement("span", { className: "prob-target-label" }, rt.label, ": ") : null, /* @__PURE__ */ React.createElement(Notation, { ast: lt })) : /* @__PURE__ */ React.createElement("div", { className: "prob-target-line" }, problem.targets[0]);
+    const says = inWords(rt.term);
+    const line = lt ? /* @__PURE__ */ React.createElement("div", { className: "prob-target-line reached", "data-fn": root.id, "data-part": "t" }, rt.label ? /* @__PURE__ */ React.createElement("span", { className: "prob-target-label" }, rt.label, ": ") : null, /* @__PURE__ */ React.createElement(Notation, { ast: lt })) : /* @__PURE__ */ React.createElement("div", { className: "prob-target-line" }, problem.targets[0]);
+    return says ? /* @__PURE__ */ React.createElement(React.Fragment, null, line, says) : line;
   })()) : null)), focusMode ? /* @__PURE__ */ React.createElement(
     FocusStage,
     {
@@ -16346,11 +16457,12 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     allDone && hasSingleTarget && singleFb && singleFb.ok && !singleFb.targetError && /* @__PURE__ */ React.createElement(Feedback, { kind: "good" }, "Correct derivation \u2014 the meaning matches the target."),
     allDone && hasSingleTarget && singleFb && singleFb.ok && singleFb.targetError && /* @__PURE__ */ React.createElement(Feedback, { kind: "warn" }, "Derivation complete, but the target could not be checked \u2014 tell your instructor."),
     allDone && hasSingleTarget && singleFb && !singleFb.ok && /* @__PURE__ */ React.createElement(Feedback, { kind: "bad" }, singleFb.msg),
+    allDone && !answerGiven && !selected && !qrPick && rootMeaning && inWords(rootMeaning.term),
     verdict && !qrPick && /* @__PURE__ */ React.createElement("div", { className: "reading-says" }, /* @__PURE__ */ React.createElement(Feedback, { kind: verdictSays.tone }, /* @__PURE__ */ React.createElement("b", null, verdictSays.title), " ", verdictSays.text), verdictSays.next && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary reading-next", onClick: deriveAgain }, verdictSays.next)),
     shown && !selected && /* @__PURE__ */ React.createElement("div", { className: "reading-says" }, /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, /* @__PURE__ */ React.createElement("b", null, Rd.nameOf(problem, set, shown.t), ":"), " ", shownHow, ". This is the derivation you found."), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary reading-next", onClick: () => showReading(null) }, "Back to the derivation")),
     exNav && exNav.done && (allDone || stuckNode) && !answerGiven && !shown && !selected && !qrPick && /* @__PURE__ */ React.createElement(ExerciseOn, { nav: exNav }),
     allNodesDone && !rootDone && rootMeaning && (isIdiom ? /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, "All nodes are translated, but the sentence is not a formula. A node lower down took a rule that leaves a quantifier with no scope; reset and choose again.") : /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, "All nodes resolved, but the root is type ", /* @__PURE__ */ React.createElement(TypeBadge, { type: rootMeaning.type }), ", and the answer is type ", /* @__PURE__ */ React.createElement(TypeBadge, { type: goalType }), ". ", rootNext)),
-    selected && !qrPick && selected.mode === "view" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, "\u27E8", selected.node.label || window.LCFormat.plainLeaf(selected.node.word) || "\u2022", "\u27E9 \xB7 resolved by ", /* @__PURE__ */ React.createElement("span", { style: { color: "var(--good)", fontWeight: 600 } }, selected.m.rule)), /* @__PURE__ */ React.createElement("div", { className: "compose-line", style: { fontSize: 18 } }, /* @__PURE__ */ React.createElement(Notation, { ast: selected.m.term }), /* @__PURE__ */ React.createElement(TypeBadge, { type: selected.m.type, m: selected.m })), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10 } }, shown ? null : writeEntryOf(selected.node) ? /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => openWriter(selected.node) }, "Change the entry") : /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => resetNode(selected.node) }, "\u21BA Reset this node"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => {
+    selected && !qrPick && selected.mode === "view" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, "\u27E8", selected.node.label || window.LCFormat.plainLeaf(selected.node.word) || "\u2022", "\u27E9 \xB7 resolved by ", /* @__PURE__ */ React.createElement("span", { style: { color: "var(--good)", fontWeight: 600 } }, selected.m.rule)), /* @__PURE__ */ React.createElement("div", { className: "compose-line", style: { fontSize: 18 } }, /* @__PURE__ */ React.createElement(Notation, { ast: selected.m.term }), /* @__PURE__ */ React.createElement(TypeBadge, { type: selected.m.type, m: selected.m })), inWords(selected.m.term), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10 } }, shown ? null : writeEntryOf(selected.node) ? /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => openWriter(selected.node) }, "Change the entry") : /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => resetNode(selected.node) }, "\u21BA Reset this node"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => {
       setSelected(null);
       setFb(null);
     } }, "Close"))),
@@ -16450,7 +16562,26 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         } }, "Cancel")), /* @__PURE__ */ React.createElement("div", { className: "dock-hint", style: { fontSize: 13 } }, "Pick the rule you think applies \u2014 invalid choices are marked in red with the reason."), fb && /* @__PURE__ */ React.createElement(Feedback, { kind: fb.kind }, fb.msg))
       );
     })(),
-    selected && !qrPick && chosen && (() => {
+    selected && !qrPick && chosen && chosen.orders && /* @__PURE__ */ React.createElement("div", { className: "wf-step" }, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, "Merge \u2014 two potential translations"), /* @__PURE__ */ React.createElement("div", { className: "dock-hint" }, /* @__PURE__ */ React.createElement(Glossed, { text: "Strike out each one that the Wellformedness Filter discards. It may discard one of them, or both." })), /* @__PURE__ */ React.createElement("div", { className: "wf-orders" }, chosen.orders.map((o, i) => /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        key: i,
+        type: "button",
+        className: "rule-card wf-order" + (chosen.struck[i] ? " struck" : ""),
+        "aria-pressed": chosen.struck[i],
+        "aria-label": "Strike out " + o.text,
+        onClick: () => {
+          setFb(null);
+          setChosen({ ...chosen, struck: chosen.struck.map((x, j) => j === i ? !x : x) });
+        }
+      },
+      /* @__PURE__ */ React.createElement("span", { className: "wf-term" }, /* @__PURE__ */ React.createElement(Notation, { ast: o.f }), "(", /* @__PURE__ */ React.createElement(Notation, { ast: o.a }), ")"),
+      /* @__PURE__ */ React.createElement("span", { className: "wf-says", "aria-hidden": "true" }, chosen.struck[i] ? "\u2715 discarded" : "Strike out")
+    ))), fb && /* @__PURE__ */ React.createElement("div", { className: "answer-says" }, /* @__PURE__ */ React.createElement(Feedback, { kind: fb.kind }, /* @__PURE__ */ React.createElement(Glossed, { text: fb.msg }))), /* @__PURE__ */ React.createElement("div", { className: "wf-acts" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary", onClick: checkFilter }, "Check answer"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost dock-back", onClick: () => {
+      setChosen(null);
+      setFb(null);
+    } }, "Back"))),
+    selected && !qrPick && chosen && !chosen.orders && (() => {
       return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, chosen.rule.name, " \u2014 ", chosen.idiom ? "write the translation" : chosen.isPA ? "enter the \u03BB-abstraction over " + traceName(indexVar(chosen.idx)) : chosen.isPM ? "write the modified predicate" : "apply \u03B2-reduction"), /* @__PURE__ */ React.createElement("div", { className: "compose-line" }, chosen.idiom ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "daughters \u2192"), realChildren(selected.node).map((c, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: c.id }, i > 0 && /* @__PURE__ */ React.createElement("span", { className: "lead" }, ","), /* @__PURE__ */ React.createElement("span", { className: "lead", style: { fontStyle: "italic" } }, c.word ? /* @__PURE__ */ React.createElement(LeafWord, { set, word: c.word }) : c.label), formulaAt(i, getMeaning(c).term))), /* @__PURE__ */ React.createElement("span", { className: "lead", style: { marginLeft: 6 } }, chosen.rule.desc)) : chosen.isPM ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "conjoin the sisters \u2192"), /* @__PURE__ */ React.createElement("span", { className: "pm-sisters" }, formulaAt(0, chosen.sisters[0].term), /* @__PURE__ */ React.createElement("span", { className: "pm-op", "aria-hidden": pieces ? "true" : void 0 }, "\u2293"), formulaAt(1, chosen.sisters[1].term))) : chosen.isPA ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "abstract over the index ", /* @__PURE__ */ React.createElement("b", null, chosen.idx), " in \u2192"), formulaAt(0, chosen.result.inner), /* @__PURE__ */ React.createElement("span", { className: "lead", style: { marginLeft: 6 } }, "i.e. bind ", traceName(indexVar(chosen.idx)), " with \u03BB")) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "combine \u2192"), formulaAt(0, chosen.raw || chosen.result.term))), /* @__PURE__ */ React.createElement("div", { className: "entry-row" + (pieces ? " pc-on" : ""), ref: entryRef }, pieces && pieces.answer({ status: fb ? fb.kind === "good" ? "ok" : "err" : "" }), /* @__PURE__ */ React.createElement(
         ExpressionInput,
         {
@@ -19407,7 +19538,7 @@ function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly }
   if (allowed && allowed.idiom === "aps" && window.LCFormat && window.LCFormat.SL_RULES) {
     const R = window.LCFormat.SL_RULES;
     const WHEN = {
-      merge: "Resolves on choosing the rule. Where a quantifier takes its scope, you write the translation.",
+      merge: allowed.filter ? "You strike out what the Wellformedness Filter discards, in the exercises that show both potential translations. In the others the rule resolves when you choose it. Where a quantifier takes its scope, you write the translation." : "Resolves on choosing the rule. Where a quantifier takes its scope, you write the translation.",
       predcon: "Resolves on choosing the rule.",
       conj: "Resolves on choosing the rule.",
       idx: "You write the translation, with the index as the variable.",

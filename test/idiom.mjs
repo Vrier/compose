@@ -245,6 +245,37 @@ ok(F.splitTarget('every > some (inverse): ∀x.P(x)', 'cc').formula === '∀x.P(
   ok(!(F.solveTree(low, set)[low.id]), 'object adjoined to V′: no translation');
 }
 
+/* ---- the filter's step, and formulas in words (S165) ------------------------- */
+{
+  const set = sets['aps3.2-quantifiers'], L = set.lex;
+  const orders = (a, b) => F.slOrders(a, b).map((o) => o.text + (o.ok ? ' ✓' : ' ✗')).join(', ');
+  ok(orders(L.Bruce, L.sang) === 'Bruce(Sang) ✗, Sang(Bruce) ✓', 'Bruce + sang: ' + orders(L.Bruce, L.sang));
+  const t = F.parseTree('[.VP [.DP some_x bottle ] fell ]'), dp = F.solveTree(t, set)[t.children[0].id];
+  ok(orders(dp, L.fell) === '[∃x: Bottle(x)](Fell) ✗, Fell([∃x: Bottle(x)]) ✗', 'a quantifier beside a predicate: both are discarded');
+  const asked0 = set.groups.filter((g) => g.problems.some((p) => p.filter)).map((g) => g.id).join();
+  ok(asked0 === 'A,E' && set.groups[4].problems.every((p) => p.filter), 'the filter is a step in groups A and E only, though the exercise ids are the same in each: ' + asked0);
+  // the verdict on the two orders and the rule agree at every step by Merge in the four sheets
+  let steps = 0, asked = 0;
+  for (const s of Object.values(sets)) for (const g of s.groups) for (const pr of g.problems) {
+    const root = F.parseTree(pr.tree), sol = F.solveTree(root, s);
+    (function walk(n) {
+      if ((n.children || []).length === 2) {
+        const m = F.candidateRulesFor(s, n, (c) => sol[c.id] || null).find((r) => r.key === 'merge');
+        if (m && m.orders) { steps++; if (m.ok !== m.orders.some((o) => o.ok) || m.orders.every((o) => o.ok) || m.orders.some((o) => !o.why)) ok(false, s.id + ' ' + pr.id + ': the orders and Merge disagree'); }
+        if (m && m.typed && m.orders) ok(false, 'the step that binds is written, with no orders');
+      }
+      (n.children || []).forEach(walk);
+    })(root);
+    for (const tg of pr.targets || []) { asked++; const w = F.slWords(F.readTarget(s, tg).term, s); if (!w) ok(false, s.id + ' ' + pr.id + ': no words for ' + tg); }
+  }
+  ok(steps > 20 && asked > 30, 'steps by Merge read both ways: ' + steps + '; targets in words: ' + asked);
+  const say = (src, k) => F.slWords(F.readTarget(sets[k || 'aps3.2-quantifiers'], src).term, sets[k || 'aps3.2-quantifiers']);
+  ok(say('Visited(Jill)(Jack)') === 'Jack visited Jill.', 'the argument written first is the object: ' + say('Visited(Jill)(Jack)'));
+  ok(say('[∀x: Giraffe(x)](Saw(Agatha)(x))') === 'For every x such that x is a giraffe, x saw Agatha.', 'a quantifier in words');
+  ok(say('Smiled(y)', 'aps3.4-modifiers') === 'y smiled.', 'a variable keeps its small letter');
+  ok(F.slWords(L.visited.term, set) === null, 'a predicate with no argument is no sentence');
+}
+
 /* ---- D. diagnostics ---------------------------------------------------------- */
 {
   const mk = (over) => Object.assign({ compose: 1, idiom: 'aps', title: 't', domain: { constants: { e: 'Jack', '<e,t>': 'Sang' }, variables: { e: 'x' } },
@@ -252,6 +283,9 @@ ok(F.splitTarget('every > some (inverse): ∀x.P(x)', 'cc').formula === '∀x.P(
     exercises: [{ id: 'A', derivations: [{ id: 'd1', tree: '[.VP Jack sang ]', targets: ['Sang(Jack)'] }] }] }, over);
   const errs = (o) => F.parseFile(JSON.stringify(o), 'x', { collect: true }).diagnostics.filter((x) => x.level === 'error').map((x) => x.path);
   ok(errs(mk({})).length === 0, 'a minimal aps sheet validates');
+  const warns = (o) => F.parseFile(JSON.stringify(o), 'x', { collect: true }).diagnostics.filter((x) => x.level === 'warn').map((x) => x.path);
+  ok(warns(mk({ rules: { wellformednessFilter: ['A'] } })).length === 0 && warns(mk({ rules: { wellformednessFilter: ['Z'] } })).includes('rules.wellformednessFilter'), 'the filter is asked for in a group there is');
+  ok(warns(mk({ lexicon: [{ words: ['Jack'], denotation: 'Jack' }, { words: ['sang'], denotation: 'Sang', inWords: 'sang' }] })).includes('lexicon[1].inWords'), 'words with no place for the argument are a warning');
   ok(errs(mk({ idiom: 'xyz' })).includes('idiom'), 'unknown idiom is an error');
   ok(errs(mk({ lexicon: [{ words: ['Jack'], denotation: 'Jack' }, { words: ['sang'], denotation: 'Sung' }] })).includes('lexicon[1].denotation'), 'an undeclared symbol is an error');
   ok(errs(mk({ lexicon: [{ words: ['Jack'], denotation: 'Jack' }, { words: ['sang'], denotation: 'λx.Sang(x)' }, { words: ['he'], kind: 'pronouns' }] })).includes('lexicon[2].kind'), 'unknown kind is an error');

@@ -719,6 +719,9 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const allow = isIdiom
     ? Object.assign({}, allowed || { nn: true, shift: {}, showSpans: true }, { qr: !!(set.config && set.config.qr) })
     : (allowed || { fa: true, pm: true, nn: true, pa: true, shift: {}, qr: false, showSpans: true });
+  // S165: whether this exercise asks for the filter's step at Merge, and a formula in words
+  const asksFilter = isIdiom && !!problem.filter && !allow.autoCompose;
+  const inWords = (term) => { const w = isIdiom && term ? window.LCFormat.slWords(term, set) : null; return w ? <div className="sl-words"><span className="sl-words-k">In words:</span> {w}</div> : null; };
   // The book's marker leaves (who_x, and) carry no translation of their own;
   // the rule at their mother reads them (RelPro, Conjunction).
   const isMarkerLeaf = (c) => {
@@ -1523,7 +1526,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const entryRef = useRef(null);
   const coarse = isCoarsePointer();
   const pieceSources = (() => {
-    if (!chosen || !selected) return [];
+    if (!chosen || !selected || chosen.orders) return [];
     if (chosen.idiom) return realChildren(selected.node).map((c) => { const m = getMeaning(c); return m ? m.term : null; });
     if (chosen.isPM) return (chosen.sisters || []).map((x) => (x ? x.term : null));
     if (chosen.isPA) return [chosen.result.inner];
@@ -2068,8 +2071,23 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     }
     return rules;
   }
-  function pickRule(entry) {
+  // S165: both potential translations of Merge, for the student to strike out what the filter discards
+  function checkFilter() {
+    const { orders, struck, rule } = chosen;
+    const bad = orders.findIndex((o, i) => o.ok === !!struck[i]);
+    if (bad !== -1) { setFb({ kind: 'bad', msg: (struck[bad] ? 'One you struck out stays. ' : 'One you kept is discarded. ') + orders[bad].why }); return; }
+    setChosen(null); setFb(null);
+    pickRule(rule, true);
+  }
+  function pickRule(entry, filtered) {
     const node = selected.node;
+    if (asksFilter && !filtered && entry.key === 'merge' && entry.orders) {
+      setLive('');
+      setChosen({ rule: entry, orders: entry.orders, struck: entry.orders.map(() => false) });
+      setFb(null);
+      requestAnimationFrame(() => { const el = dockRef.current && dockRef.current.querySelector('.wf-order'); if (el) el.focus(); });
+      return;
+    }
     if (!entry.ok) {
       const nextRej = { ...rejected, [entry.key]: entry.reason };
       setRejected(nextRej);
@@ -2377,9 +2395,11 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             <div className="prob-targets">
               {(() => {
                 const rt = window.LCFormat.readTarget(set, problem.targets[0]), lt = reachedTarget(rt.term);
-                return lt
+                const says = inWords(rt.term);
+                const line = lt
                   ? <div className="prob-target-line reached" data-fn={root.id} data-part="t">{rt.label ? <span className="prob-target-label">{rt.label}: </span> : null}<Notation ast={lt} /></div>
                   : <div className="prob-target-line">{problem.targets[0]}</div>;
+                return says ? <>{line}{says}</> : line;
               })()}
             </div>
           ) : null}
@@ -2700,6 +2720,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         {allDone && hasSingleTarget && singleFb && singleFb.ok && !singleFb.targetError && <Feedback kind="good">Correct derivation — the meaning matches the target.</Feedback>}
         {allDone && hasSingleTarget && singleFb && singleFb.ok && singleFb.targetError && <Feedback kind="warn">Derivation complete, but the target could not be checked — tell your instructor.</Feedback>}
         {allDone && hasSingleTarget && singleFb && !singleFb.ok && <Feedback kind="bad">{singleFb.msg}</Feedback>}
+        {allDone && !answerGiven && !selected && !qrPick && rootMeaning && inWords(rootMeaning.term)}
         {verdict && !qrPick && (
           <div className="reading-says">
             <Feedback kind={verdictSays.tone}><b>{verdictSays.title}</b> {verdictSays.text}</Feedback>
@@ -2724,6 +2745,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
               <Notation ast={selected.m.term} />
               <TypeBadge type={selected.m.type} m={selected.m} />
             </div>
+            {inWords(selected.m.term)}
             <div style={{display:'flex',gap:10}}>
               {shown ? null : writeEntryOf(selected.node) ? <button className="btn-ghost" onClick={() => openWriter(selected.node)}>Change the entry</button> : <button className="btn-ghost" onClick={() => resetNode(selected.node)}>↺ Reset this node</button>}
               <button className="btn-ghost" onClick={() => { setSelected(null); setFb(null); }}>Close</button>
@@ -2872,7 +2894,27 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           );
         })()}
 
-        {selected && !qrPick && chosen && (() => {
+        {selected && !qrPick && chosen && chosen.orders && (
+          <div className="wf-step">
+            <div className="dock-label">Merge — two potential translations</div>
+            <div className="dock-hint"><Glossed text="Strike out each one that the Wellformedness Filter discards. It may discard one of them, or both." /></div>
+            <div className="wf-orders">
+              {chosen.orders.map((o, i) => (
+                <button key={i} type="button" className={'rule-card wf-order' + (chosen.struck[i] ? ' struck' : '')} aria-pressed={chosen.struck[i]} aria-label={'Strike out ' + o.text}
+                  onClick={() => { setFb(null); setChosen({ ...chosen, struck: chosen.struck.map((x, j) => (j === i ? !x : x)) }); }}>
+                  <span className="wf-term"><Notation ast={o.f} />(<Notation ast={o.a} />)</span>
+                  <span className="wf-says" aria-hidden="true">{chosen.struck[i] ? '✕ discarded' : 'Strike out'}</span>
+                </button>
+              ))}
+            </div>
+            {fb && <div className="answer-says"><Feedback kind={fb.kind}><Glossed text={fb.msg} /></Feedback></div>}
+            <div className="wf-acts">
+              <button type="button" className="btn btn-primary" onClick={checkFilter}>Check answer</button>
+              <button type="button" className="btn-ghost dock-back" onClick={() => { setChosen(null); setFb(null); }}>Back</button>
+            </div>
+          </div>
+        )}
+        {selected && !qrPick && chosen && !chosen.orders && (() => {
             return (<>
             <div className="dock-label">{chosen.rule.name} — {chosen.idiom ? 'write the translation' : chosen.isPA ? 'enter the λ-abstraction over ' + traceName(indexVar(chosen.idx)) : chosen.isPM ? 'write the modified predicate' : 'apply β-reduction'}</div>
             <div className="compose-line">

@@ -41,49 +41,57 @@
       "words": [
         "wedding"
       ],
-      "denotation": "Wedding"
+      "denotation": "Wedding",
+      "inWords": "{1} is a wedding"
     },
     {
       "words": [
         "called"
       ],
-      "denotation": "Called"
+      "denotation": "Called",
+      "inWords": "{1} is a calling"
     },
     {
       "words": [
         "discussed"
       ],
-      "denotation": "Discussed"
+      "denotation": "Discussed",
+      "inWords": "{1} is a discussion"
     },
     {
       "words": [
         "tourist"
       ],
-      "denotation": "Tourist"
+      "denotation": "Tourist",
+      "inWords": "{1} is a tourist"
     },
     {
       "words": [
         "smiled"
       ],
-      "denotation": "Smiled"
+      "denotation": "Smiled",
+      "inWords": "{1} is a smiling"
     },
     {
       "words": [
         "Agent"
       ],
-      "denotation": "Agent"
+      "denotation": "Agent",
+      "inWords": "{1} is the agent of {2}"
     },
     {
       "words": [
         "Patient"
       ],
-      "denotation": "Patient"
+      "denotation": "Patient",
+      "inWords": "{1} is the patient of {2}"
     },
     {
       "words": [
         "in"
       ],
-      "denotation": "In"
+      "denotation": "In",
+      "inWords": "{2} is in {1}"
     },
     {
       "words": [

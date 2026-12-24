@@ -3844,3 +3844,14 @@ html.kb-up .sheet-backdrop { inset: auto; left: 0; right: 0; top: var(--vvt, 0);
 .tmap .tm-node.tm-site rect, .tmap circle.tm-node.tm-site { stroke: var(--link-b, oklch(0.55 0.15 255)); stroke-width: 1.6; stroke-dasharray: 3 2; }
 .tmap .tm-num circle { fill: oklch(0.5 0.15 255); }
 .tmap .tm-node .tm-num text, .tmap .tm-num text { fill: white; font-size: 9px; font-style: normal; font-weight: 600; font-family: system-ui, sans-serif; }
+
+/* ---- S165: the filter's step at Merge, and a formula in words ---- */
+.wf-orders { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+.rule-card.wf-order { flex: 1 1 230px; display: flex; flex-direction: row; align-items: center; gap: 10px; min-height: 48px; padding: 8px 14px; text-align: left; }
+.wf-term { font-size: 18px; flex: 1; min-width: 0; }
+.wf-order.struck .wf-term { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--bad); color: var(--muted); }
+.wf-says { flex: none; font-size: 13px; font-style: italic; color: var(--muted); }
+.wf-order.struck .wf-says { color: var(--bad); }
+.wf-acts { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+.sl-words { margin: 6px 0; line-height: 1.45; color: var(--ink); }
+.sl-words-k { color: var(--muted); }
