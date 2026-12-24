@@ -42,6 +42,8 @@ globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: 
 const F = window.LCFormat;
 const CODES = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(ROOT, 'compose', 'curated-codes.json'), 'utf8')).entries.map((e) => [e.key, e.code]));
 const KEYS = fs.readdirSync(EX).filter((f) => f.endsWith('.compose.json')).map((f) => f.replace('.compose.json', '')).sort();
+const { isHeld } = await import('../build/curated-map.mjs');
+const PUBLISHED = KEYS.filter((k) => !isHeld(k)); // S175: what the site gives out
 const words = (n) => (n.children && n.children.length ? n.children.map(words).join(' ') : n.word || '');
 const RULE = { FA: 'Function Application', PM: 'Predicate Modification', NN: 'Non-branching', PA: 'Predicate Abstraction' };
 function stepsOf(set, tree) {
@@ -1476,7 +1478,7 @@ const JOURNEYS = [
   }],
 
   ['every worksheet opens', 'desk', async ({ p, base }) => {
-    for (const key of KEYS) {
+    for (const key of PUBLISHED) {
       await openSheet(p, base, key);
       await p.locator('.colx-title').filter({ hasText: JSON.parse(fs.readFileSync(path.join(EX, key + '.compose.json'), 'utf8')).title }).first().waitFor().catch(() => { throw new Error(key + ' does not open'); });
       await seen(p, '.tree-wrap [data-nodeid]').catch(() => { throw new Error(key + ' draws no tree'); });
@@ -1739,7 +1741,7 @@ const JOURNEYS = [
     must(await caret.getAttribute('aria-expanded') === 'true', 'the row says that it is open');
     await click(p, '.vd-btn:has-text("Assign")');
     await seen(p, '.as-item');
-    must(await count(p, '.as-item') >= KEYS.length, 'the whole library is listed: ' + await count(p, '.as-item'));
+    must(await count(p, '.as-item') >= PUBLISHED.length, 'the whole library is listed: ' + await count(p, '.as-item'));
     for (const key of ['hk4-definites', 'ch7.3-relcl']) {
       await p.locator('.as-filter input').fill(key);
       await click(p, '.as-item');
@@ -1811,6 +1813,26 @@ const JOURNEYS = [
     must(close.y + close.height <= box.y + box.height + 1, 'the whole box is in view at a desk');
   }],
 
+  // S175: a family that is held is nowhere to be found, and a visitor who had
+  // unlocked it, with one of its worksheets open, comes back to a page that works
+  ['a family that is not published', 'desk', async ({ p, base }) => {
+    const held = KEYS.filter(isHeld), codes = JSON.parse(fs.readFileSync(path.join(ROOT, 'compose', 'curated-codes.json'), 'utf8')).entries.filter((e) => isHeld(e.key));
+    if (!held.length) { must(!codes.length, 'nothing is held'); return; }
+    await p.goto(base + '/');
+    await seen(p, '.tree-wrap [data-nodeid]');
+    for (const k of held) {
+      await p.locator('.sb-search input').fill(sheet(k).title);
+      await p.waitForTimeout(40);
+      must(!(await p.locator('.sb-scroll .sb-ws-row').allInnerTexts()).some((t) => t.includes(sheet(k).title)), 'a search does not find ' + k);
+    }
+    must(await p.evaluate((ks) => ks.every((k) => !window.COMPOSE_CURATED.some((e) => e.key === k)) && !JSON.stringify(window.COMPOSE_LIBRARY).includes(ks[0]), codes.map((e) => e.key)), 'the page holds none of its codes');
+    for (const k of [held[0], held[held.length - 1]]) must(!(await (await p.request.get(base + '/files/worksheets/' + k + '.compose.json')).text()).includes(sheet(k).title), 'its files are not served');
+    await p.evaluate((ks) => { localStorage.setItem('lc2-unlocked', JSON.stringify(ks)); }, [codes.find((e) => e.kind === 'family').key, held[0]]);
+    await p.goto(base + '/');
+    await seen(p, '.tree-wrap [data-nodeid]');
+    must(!(await p.locator('.sb-scroll').innerText()).includes(sheet(held[0]).title), 'what was unlocked before is no longer listed');
+  }],
+
   ['the library found by a search', 'desk', async ({ p, base }) => {
     const title = 'Relative Clauses (§7.3.1)', key = KEYS.find((k) => sheet(k).title === title);
     must(!!key, 'the library has "' + title + '"');
@@ -1818,7 +1840,7 @@ const JOURNEYS = [
     await seen(p, '.tree-wrap [data-nodeid]');
     const box = p.locator('.sb-search input');
     // S148: a book is found by its authors, and every result is listed
-    for (const [q, least] of [['von fintel', KEYS.filter((k) => k.startsWith('vfh')).length], ['heim', 25]]) {
+    for (const [q, least] of [['schwarzschild', PUBLISHED.filter((k) => k.startsWith('aps')).length], ['heim', PUBLISHED.filter((k) => /^(hk|vfh)/.test(k)).length]]) {
       await box.fill(q);
       await seen(p, '.sb-kicker:has-text("Library")');
       const n = Number((await p.locator('.sb-scroll .sb-kicker').first().innerText()).replace(/\D/g, ''));

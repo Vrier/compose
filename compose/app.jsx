@@ -3567,6 +3567,7 @@ function App() {
                   <div className="sb-kicker">Full library</div>
                   {[['cc', 'Coppock & Champollion'], ['hk', 'Heim & Kratzer'], ['aps', 'Altshuler, Parsons & Schwarzschild'], ['vfh', 'von Fintel & Heim'], ['papers', 'Classic papers']].map(([fk, label]) => {
                     const fe = composeCuratedByKey(fk);
+                    if (!fe) return null; // a family the site does not publish (S175)
                     return (
                       <div className="sb-row-split" key={fk}>
                         <button type="button" className="sb-row"
@@ -5051,6 +5052,7 @@ function App() {
                   <div className="mb-card">
                     {[['cc', MB_FAMS.cc], ['hk', MB_FAMS.hk], ['aps', MB_FAMS.aps], ['vfh', MB_FAMS.vfh], ['papers', 'Classic papers']].map(([fk, label]) => {
                       const fe = composeCuratedByKey(fk);
+                      if (!fe) return null;
                       return (
                         <div className="mb-row-split" key={'lib:' + fk}>
                           {mbRow('lib:' + fk, ico('book', 18), label, null, () => { if (fe) applyCuratedEntry(fe); })}

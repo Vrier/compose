@@ -23,7 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import esbuild from 'esbuild';
 import { buildParts, assemblePage, inlineLibraryJS, libraryMap, safe, IDENTITY_TOKEN, LIBRARY_TOKEN, ownFonts, lookHead } from './assemble.mjs';
-import { CC_CHAPTERS, HK_CHAPTERS, APS_CHAPTERS, VFH_CHAPTERS, PAPERS_PREFIXES, curatedTable } from './curated-map.mjs';
+import { CC_CHAPTERS, HK_CHAPTERS, APS_CHAPTERS, VFH_CHAPTERS, PAPERS_PREFIXES, curatedTable, HELD, isHeld, publishedText } from './curated-map.mjs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 const { COMPOSE_VERSION, COMPOSE_DATE } = createRequire(import.meta.url)('../compose/version.js');
@@ -136,7 +136,7 @@ const pick = (prefixes) => {
    shared with scripts/gen-curated-codes.mjs (unlock-code registry) and
    test/server.mjs. S44: each curated path now yields a redirect stub into
    the app at /?code=<its fixed unlock code>. */
-const CURATED = curatedTable(Object.keys(LIB));
+const CURATED = curatedTable(Object.keys(LIB)).filter((e) => !isHeld(e.path));
 const CODE_BY_KEY = {};
 try {
   for (const e of JSON.parse(fs.readFileSync(path.join(SRC, 'curated-codes.json'), 'utf8')).entries || []) CODE_BY_KEY[e.key] = e.code;
@@ -214,7 +214,7 @@ searching for its title, chapter or book in the app. No account needed:</p>
 <li><a href="/?code=${CODE_BY_KEY.cc}">Coppock &amp; Champollion companion</a> (§6–§13, all worksheets) — code <code>${CODE_BY_KEY.cc}</code></li>
 <li><a href="/?code=${CODE_BY_KEY.hk}">Heim &amp; Kratzer companion</a> — code <code>${CODE_BY_KEY.hk}</code></li>
 <li><a href="/?code=${CODE_BY_KEY.aps}">Altshuler, Parsons &amp; Schwarzschild companion</a> (chapters 3–5) — code <code>${CODE_BY_KEY.aps}</code></li>
-<li><a href="/?code=${CODE_BY_KEY.vfh}">von Fintel &amp; Heim companion</a> (<em>Intensional Semantics</em>, chapters 1–6 and 8) — code <code>${CODE_BY_KEY.vfh}</code></li>
+<!--if:vfh--><li><a href="/?code=${CODE_BY_KEY.vfh}">von Fintel &amp; Heim companion</a> (<em>Intensional Semantics</em>, chapters 1–6 and 8) — code <code>${CODE_BY_KEY.vfh}</code></li><!--end:vfh-->
 <li><a href="/?code=${CODE_BY_KEY.papers}">Classic papers</a> (Partee 1986, Partee &amp; Rooth 1983, Montague's PTQ, Davidson 1967, Krifka 1998, Barwise &amp; Cooper 1981, Link 1983) — code <code>${CODE_BY_KEY.papers}</code></li>
 <li><a href="/editor/">/editor</a> — the worksheet editor: write and export .compose.json worksheets without an account. Signed-in instructors also find it under <b>For instructors</b>, with the pages for hosting worksheets for a class — see the <a href="/guide/">guide</a></li>
 <li><a href="/files/">/files</a> — download every worksheet and bundle as .compose.json, plus the full site map</li>
@@ -223,8 +223,8 @@ searching for its title, chapter or book in the app. No account needed:</p>
 </ul>
 <p>Older links (<code>/cc</code>, <code>/hk</code>, <code>/papers</code>, the
 chapter pages, <code>/editor</code>) still work: they forward into the app,
-unlocking the right content as they land. <code>/aps</code>, <code>/vfh</code> and
-their chapter pages forward the same way.</p>
+unlocking the right content as they land. <code>/aps</code><!--if:vfh-->, <code>/vfh</code><!--end:vfh--> and
+<!--if:vfh-->their<!--end:vfh--><!--unless:vfh-->its<!--end:vfh--> chapter pages forward the same way.</p>
 <h2 id="accounts">Accounts</h2>
 <p>Everything above works without an account — including the library's own
 unlock codes: every built-in worksheet, chapter and collection has a fixed
@@ -261,17 +261,17 @@ Stephen reads them, and keeps a note of what is to be done. Problems can also be
 <h2>Credits and lineage</h2>
 <p>The bundled worksheet library tracks Elizabeth Coppock &amp; Lucas
 Champollion's <em>Invitation to Formal Semantics</em> (§6–§13), Irene Heim &amp;
-Angelika Kratzer's <em>Semantics in Generative Grammar</em>, chapters 3–5 of
+Angelika Kratzer's <em>Semantics in Generative Grammar</em><!--if:vfh-->,<!--end:vfh--><!--unless:vfh--> and<!--end:vfh--> chapters 3–5 of
 Daniel Altshuler, Terence Parsons &amp; Roger Schwarzschild's <em>A Course in
-Semantics</em> (2019) and Kai von Fintel &amp; Irene Heim's lecture notes
+Semantics</em> (2019)<!--if:vfh--> and Kai von Fintel &amp; Irene Heim's lecture notes
 <a href="https://github.com/fintelkai/fintel-heim-intensional-notes"><em>Intensional
-Semantics</em></a> (MIT, 1997–2023), plus a classic-papers shelf: Partee (1986), Partee &amp; Rooth (1983), Montague's PTQ (1973), Davidson
+Semantics</em></a> (MIT, 1997–2023)<!--end:vfh-->, plus a classic-papers shelf: Partee (1986), Partee &amp; Rooth (1983), Montague's PTQ (1973), Davidson
 (1967), Krifka (1998), Barwise &amp; Cooper (1981) and Link (1983). The textbook
 companions follow the books in their own words and quote them briefly, with
 section references. The exercises are marked with the sections they practise.
-The von Fintel &amp; Heim worksheets take their structures, lexical entries and
+<!--if:vfh-->The von Fintel &amp; Heim worksheets take their structures, lexical entries and
 rules from the notes, with sentences and instructions of their own.
-Paper companions quote sparingly and with attribution: their notes contain only
+<!--end:vfh-->Paper companions quote sparingly and with attribution: their notes contain only
 short attributed quotes (from the papers or published presentations of them),
 the papers' own numbered definitions, and explicitly flagged notes on how this
 implementation renders them.</p>
@@ -383,6 +383,7 @@ const dashPage = [
 fs.mkdirSync(path.join(OUT, 'pb_public', 'dash'), { recursive: true });
 fs.mkdirSync(path.join(OUT, 'pb_public', 'about'), { recursive: true });
 const write = (rel, html) => {
+  if (rel.endsWith('.html')) html = publishedText(html); // S175
   fs.mkdirSync(path.dirname(path.join(OUT, rel)), { recursive: true });
   fs.writeFileSync(path.join(OUT, rel), html);
   console.log('  ' + rel.padEnd(32) + ' ' + (Buffer.byteLength(html) / 1024).toFixed(0) + ' KB');
@@ -466,20 +467,20 @@ use it as the template for your own set. The format is documented in
 <tr><td><a href="/files/coppock-champollion.compose-bundle.json" download>coppock-champollion.compose-bundle.json</a></td><td>All Coppock &amp; Champollion worksheets (§6–§13) in one bundle</td></tr>
 <tr><td><a href="/files/heim-kratzer.compose-bundle.json" download>heim-kratzer.compose-bundle.json</a></td><td>All Heim &amp; Kratzer worksheets in one bundle</td></tr>
 <tr><td><a href="/files/altshuler-parsons-schwarzschild.compose-bundle.json" download>altshuler-parsons-schwarzschild.compose-bundle.json</a></td><td>All Altshuler, Parsons &amp; Schwarzschild worksheets (chapters 3–5) in one bundle</td></tr>
-<tr><td><a href="/files/von-fintel-heim.compose-bundle.json" download>von-fintel-heim.compose-bundle.json</a></td><td>All von Fintel &amp; Heim worksheets (chapters 1–6 and 8) in one bundle</td></tr>
-</tbody></table>
+<!--if:vfh--><tr><td><a href="/files/von-fintel-heim.compose-bundle.json" download>von-fintel-heim.compose-bundle.json</a></td><td>All von Fintel &amp; Heim worksheets (chapters 1–6 and 8) in one bundle</td></tr>
+<!--end:vfh--></tbody></table>
 
 ${filesSection('Coppock &amp; Champollion — <em>Invitation to Formal Semantics</em>', CC_KEYS)}
 ${filesSection('Heim &amp; Kratzer — <em>Semantics in Generative Grammar</em>', HK_KEYS)}
 ${filesSection('Altshuler, Parsons &amp; Schwarzschild — <em>A Course in Semantics</em>', APS_KEYS)}
-${filesSection('von Fintel &amp; Heim — <em>Intensional Semantics</em>', VFH_KEYS)}
+<!--if:vfh-->${filesSection('von Fintel &amp; Heim — <em>Intensional Semantics</em>', VFH_KEYS)}<!--end:vfh-->
 ${filesSection('Classic papers', PAPER_KEYS)}
 ${OTHER_KEYS.length ? filesSection('Other worksheets', OTHER_KEYS) : ''}
 
 <h2>Site map</h2>
 <ul>
 <li><a href="/">/</a> — the app: sample worksheet, unlock codes, the whole library on demand</li>
-<li><a href="/?code=${CODE_BY_KEY.cc}">Coppock &amp; Champollion in the app</a> (code <code>${CODE_BY_KEY.cc}</code>) · <a href="/?code=${CODE_BY_KEY.hk}">Heim &amp; Kratzer</a> (code <code>${CODE_BY_KEY.hk}</code>) · <a href="/?code=${CODE_BY_KEY.aps}">Altshuler, Parsons &amp; Schwarzschild</a> (code <code>${CODE_BY_KEY.aps}</code>) · <a href="/?code=${CODE_BY_KEY.vfh}">von Fintel &amp; Heim</a> (code <code>${CODE_BY_KEY.vfh}</code>) · <a href="/?code=${CODE_BY_KEY.papers}">Classic papers</a> (code <code>${CODE_BY_KEY.papers}</code>)</li>
+<li><a href="/?code=${CODE_BY_KEY.cc}">Coppock &amp; Champollion in the app</a> (code <code>${CODE_BY_KEY.cc}</code>) · <a href="/?code=${CODE_BY_KEY.hk}">Heim &amp; Kratzer</a> (code <code>${CODE_BY_KEY.hk}</code>) · <a href="/?code=${CODE_BY_KEY.aps}">Altshuler, Parsons &amp; Schwarzschild</a> (code <code>${CODE_BY_KEY.aps}</code>)<!--if:vfh--> · <a href="/?code=${CODE_BY_KEY.vfh}">von Fintel &amp; Heim</a> (code <code>${CODE_BY_KEY.vfh}</code>)<!--end:vfh--> · <a href="/?code=${CODE_BY_KEY.papers}">Classic papers</a> (code <code>${CODE_BY_KEY.papers}</code>)</li>
 <li><a href="/guide/">/guide</a> — instructor guide with screenshots: navigation, authoring, sharing codes, hosting</li>
 <li><a href="/help/">/help</a> — student reference: rules, symbols, grading · <a href="/help/guides/">/help/guides</a> — worked walkthroughs</li>
 <li><a href="/dash/">/dash</a> — instructor dashboard (invite-code registration): host your own versions</li>
@@ -488,8 +489,8 @@ ${OTHER_KEYS.length ? filesSection('Other worksheets', OTHER_KEYS) : ''}
 <li><a href="/files/">/files</a> — this page</li>
 </ul>
 <p>Old bookmarks to /cc, /hk, /papers, their chapter pages and /editor
-redirect into the app and open the same content there, as do /aps, /vfh and
-their chapter pages.</p>
+redirect into the app and open the same content there, as do /aps<!--if:vfh-->, /vfh<!--end:vfh--> and
+<!--if:vfh-->their<!--end:vfh--><!--unless:vfh-->its<!--end:vfh--> chapter pages.</p>
 
 <p class="about-foot">COMPOSE v${COMPOSE_VERSION} · <a href="/about/">how to cite</a> ·
 <a href="https://github.com/Vrier/compose">source on GitHub</a></p>
@@ -622,7 +623,7 @@ for (const img of fs.readdirSync(path.join('server', 'guide-assets')).filter((f)
 console.log('  pb_public/guide/                    (guide + screenshots)');
 write(path.join('pb_public', 'sitemap.xml'), sitemapXml);
 write(path.join('pb_public', 'robots.txt'), robotsTxt);
-for (const b of ['coppock-champollion', 'heim-kratzer', 'altshuler-parsons-schwarzschild', 'von-fintel-heim']) {
+for (const b of ['coppock-champollion', 'heim-kratzer', 'altshuler-parsons-schwarzschild', ...(isHeld('vfh') ? [] : ['von-fintel-heim'])]) {
   fs.copyFileSync(path.join(SRC, 'bundles', b + '.compose-bundle.json'), path.join(OUT, 'pb_public', 'files', b + '.compose-bundle.json'));
   console.log('  ' + ('pb_public/files/' + b + '.compose-bundle.json').padEnd(32));
 }
@@ -630,6 +631,13 @@ fs.mkdirSync(path.join(OUT, 'pb_public', 'files', 'worksheets'), { recursive: tr
 for (const k of Object.keys(LIB)) {
   fs.copyFileSync(path.join(SRC, 'exercises', k + '.compose.json'), path.join(OUT, 'pb_public', 'files', 'worksheets', k + '.compose.json'));
 }
+// S175: pb_public is built over the last build, on the server too, so what is no
+// longer published has to be taken away: a file left there would still be served
+for (const f of fs.readdirSync(path.join(OUT, 'pb_public', 'files', 'worksheets'))) {
+  if (!LIB[f.replace('.compose.json', '')]) fs.rmSync(path.join(OUT, 'pb_public', 'files', 'worksheets', f));
+}
+for (const fam of HELD) fs.rmSync(path.join(OUT, 'pb_public', fam), { recursive: true, force: true });
+if (isHeld('vfh')) fs.rmSync(path.join(OUT, 'pb_public', 'files', 'von-fintel-heim.compose-bundle.json'), { force: true });
 console.log('  pb_public/files/worksheets/          (' + Object.keys(LIB).length + ' worksheets)');
 // --only <prefix>: rebuild just the curated pages whose path starts with the
 // prefix (e.g. --only papers). Everything else is still built; this only

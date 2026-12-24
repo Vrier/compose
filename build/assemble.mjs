@@ -31,7 +31,7 @@
 import esbuild from 'esbuild';
 import fs from 'node:fs';
 import path from 'node:path';
-import { curatedTable, FAMILY_TITLES } from './curated-map.mjs';
+import { curatedTable, FAMILY_TITLES, isHeld } from './curated-map.mjs';
 
 const NM = 'node_modules';
 
@@ -152,7 +152,7 @@ export function buildParts(srcDir) {
      round-trip (anon users redeem curated codes too). Missing file = empty
      registry, never a build failure. */
   let curatedEntries = [];
-  try { curatedEntries = JSON.parse(read(path.join(srcDir, 'curated-codes.json'))).entries || []; } catch (e) {}
+  try { curatedEntries = (JSON.parse(read(path.join(srcDir, 'curated-codes.json'))).entries || []).filter((e) => !isHeld(e.key)); } catch (e) {}
   let curatedJS = 'window.COMPOSE_CURATED = ' + JSON.stringify(curatedEntries) + ';';
 
   /* S44: the library MANIFEST (window.COMPOSE_LIBRARY) — families → chapters
@@ -164,8 +164,8 @@ export function buildParts(srcDir) {
   try {
     const LM = libraryMap(srcDir);
     const allKeys = Object.keys(LM).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
-    const curated = curatedTable(allKeys);
-    const families = ['cc', 'hk', 'aps', 'vfh', 'papers'].map((fk) => ({
+    const curated = curatedTable(allKeys).filter((e) => !isHeld(e.path));
+    const families = ['cc', 'hk', 'aps', 'vfh', 'papers'].filter((fk) => !isHeld(fk)).map((fk) => ({
       key: fk,
       title: FAMILY_TITLES[fk],
       chapters: curated.filter((e) => e.path.startsWith(fk + '/')).map((e) => {
@@ -260,7 +260,7 @@ export function assemblePage(parts, { title, identityJS, libraryJS = '', extraHe
    The full built-in worksheet library as a window.LC_FILES_INLINE script. */
 export function libraryMap(srcDir) {
   const dir = path.join(srcDir, 'exercises');
-  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.compose.json'));
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.compose.json') && !isHeld(f));
   const lc = {};
   for (const f of files) {
     const key = f.replace('.compose.json', '');

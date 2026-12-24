@@ -75,6 +75,20 @@ export function makePick(allKeys) {
     .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
 }
 
+/* S175: what the site does not publish. A worksheet whose key begins with one of
+   these stays in the repository, with its code, its bundle and its tests, and
+   is left out of everything the builds write: the app's library, search and
+   codes, the stubs, Downloads, About, the guide and Help. To publish it again,
+   take its prefix out and run the two builds; the suites follow this list.
+     vfh  von Fintel & Heim, Intensional Semantics: the notes ask for word of
+          their use, which the owner has still to send (24 December 2026). */
+export const HELD = ['vfh'];
+export const isHeld = (key) => HELD.some((p) => String(key).startsWith(p));
+/* Text for a held family stands between <!--if:vfh--> and <!--end:vfh-->, and
+   what is said while it is held between <!--unless:vfh--> and <!--end:vfh-->. */
+export const publishedText = (html) => html.replace(/<!--(if|unless):([a-z]+)-->([\s\S]*?)<!--end:\2-->/g,
+  (_, how, fam, text) => (HELD.includes(fam) === (how === 'unless') ? text : ''));
+
 /* The CURATED table build/server.mjs iterates. `prefix` (cc chapters only)
    lets the app map a sidebar chapter collection to its registry entry. */
 export function curatedTable(allKeys) {

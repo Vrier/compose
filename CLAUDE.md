@@ -269,6 +269,11 @@ conventions.
 
 ## The von Fintel & Heim worksheets
 
+**Held (S175):** `HELD` in `build/curated-map.mjs` lists the families that the site does
+not publish; `vfh` is held until the owner has written to the authors. Files, codes,
+bundle and suites stay as they are. Text about a held family in the page bodies goes
+between `<!--if:vfh-->` and `<!--end:vfh-->`.
+
 `compose/exercises/vfh*.compose.json` (S148) are a companion to the lecture notes
 *Intensional Semantics*: family `vfh` in `build/curated-map.mjs`, chapters in
 `compose/exercises.js`. Run `npm run bundle:vfh` after editing one; the suite fails on a

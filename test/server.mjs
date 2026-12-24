@@ -121,7 +121,7 @@ async function main() {
       .filter((f) => f.endsWith('.compose.json')).map((f) => f.replace('.compose.json', ''));
     expect('every worksheet key has a code (' + wsKeys.length + ')',
       wsKeys.every((k) => entries.some((x) => x.kind === 'worksheet' && x.key === k)));
-    const { curatedTable } = await import(pathToFileURL(path.join(ROOT, 'build', 'curated-map.mjs')).href);
+    const { curatedTable, isHeld } = await import(pathToFileURL(path.join(ROOT, 'build', 'curated-map.mjs')).href);
     const curated = curatedTable(wsKeys);
     expect('every curated chapter page has a code',
       curated.filter((e) => e.path.includes('/')).every((e) => entries.some((x) => x.kind === 'chapter' && x.key === e.path)));
@@ -140,19 +140,28 @@ async function main() {
     expect('registry urls are app links (/?code=…, S44)',
       entries.every((x) => typeof x.url === 'string' && x.url.startsWith('/?code=')));
     expect('library manifest embedded (window.COMPOSE_LIBRARY, S44)', rootHtml.includes('window.COMPOSE_LIBRARY'));
-    expect('manifest carries the five families (S44, aps S86, vfh S148)',
-      ['"key":"cc"', '"key":"hk"', '"key":"aps"', '"key":"vfh"', '"key":"papers"'].every((n) => rootHtml.includes(n)));
+    expect('manifest carries the families that are published (S44, aps S86, vfh S148, S175)',
+      ['cc', 'hk', 'aps', 'vfh', 'papers'].every((k) => rootHtml.includes('"key":"' + k + '"') === !isHeld(k)));
     expect('manifest lists the aps worksheets (S86)', rootHtml.includes('"aps3.2-quantifiers"') && rootHtml.includes('"aps5.1-tense"'));
     expect('the aps bundle is published under /files/ (S86)',
       fs.readFileSync(path.join(SERVER, 'pb_public', 'files', 'altshuler-parsons-schwarzschild.compose-bundle.json'), 'utf8')
       === fs.readFileSync(path.join(ROOT, 'compose', 'bundles', 'altshuler-parsons-schwarzschild.compose-bundle.json'), 'utf8'));
-    expect('manifest lists the von Fintel & Heim worksheets (S148)', wsKeys.filter((k) => k.startsWith('vfh')).length === 17 && wsKeys.filter((k) => k.startsWith('vfh')).every((k) => rootHtml.includes('{"key":"' + k + '"')));
-    expect('the von Fintel & Heim bundle is published under /files/ (S148)',
-      fs.readFileSync(path.join(SERVER, 'pb_public', 'files', 'von-fintel-heim.compose-bundle.json'), 'utf8')
-      === fs.readFileSync(path.join(ROOT, 'compose', 'bundles', 'von-fintel-heim.compose-bundle.json'), 'utf8'));
+    // S175: what is held (build/curated-map.mjs) is nowhere in public_html, though
+    // it was there before; what is not held is published as before
+    const pub = path.join(SERVER, 'pb_public'), vfhKeys = wsKeys.filter((k) => k.startsWith('vfh')), vfhCode = entries.find((x) => x.key === 'vfh').code;
+    expect('the 17 von Fintel & Heim worksheets are in the repository (S148)', vfhKeys.length === 17);
+    expect('von Fintel & Heim: in the manifest, the codes and Downloads if published, in none if held (S175)',
+      vfhKeys.every((k) => rootHtml.includes('{"key":"' + k + '"') === !isHeld(k) && fs.existsSync(path.join(pub, 'files', 'worksheets', k + '.compose.json')) === !isHeld(k))
+      && rootHtml.includes('"' + vfhCode + '"') === !isHeld('vfh')
+      && fs.existsSync(path.join(pub, 'files', 'von-fintel-heim.compose-bundle.json')) === !isHeld('vfh')
+      && fs.existsSync(path.join(pub, 'vfh')) === !isHeld('vfh'));
+    for (const page of ['about', 'files', 'guide', 'help']) {
+      const text = fs.readFileSync(path.join(pub, page, 'index.html'), 'utf8');
+      expect('/' + page + '/ names von Fintel & Heim only if published (S175)', /von Fintel/.test(text) === !isHeld('vfh') && !/<!--(if|unless|end):/.test(text));
+    }
     expect('manifest lists §13 worksheets (S44)', rootHtml.includes('"ch13.1-worlds"'));
     expect('/files/worksheets copies are byte-identical to compose/exercises (S44)',
-      wsKeys.every((k) =>
+      wsKeys.filter((k) => !isHeld(k)).every((k) =>
         fs.readFileSync(path.join(SERVER, 'pb_public', 'files', 'worksheets', k + '.compose.json'), 'utf8')
         === fs.readFileSync(path.join(ROOT, 'compose', 'exercises', k + '.compose.json'), 'utf8')));
   }
@@ -386,7 +395,13 @@ async function main() {
     const reg = JSON.parse(fs.readFileSync(path.join(ROOT, 'compose', 'curated-codes.json'), 'utf8')).entries;
     const pageEntries = reg.filter((e) => e.kind === 'chapter' || e.kind === 'family');
     expect('registry covers all 37 curated paths', pageEntries.length === 37, pageEntries.length);
-    for (const e of pageEntries) {
+    const { isHeld } = await import(pathToFileURL(path.join(ROOT, 'build', 'curated-map.mjs')).href);
+    for (const e of pageEntries.filter((x) => isHeld(x.key))) {
+      const rr = await req('GET', '/' + e.key + '/', { raw: true });
+      // the server answers an address it does not have with the app's own page
+      expect('/' + e.key + '/ is no stub while it is held (S175)', !rr.text.includes('<!--compose-stub-->') && !rr.text.includes(e.code), 'status ' + rr.status);
+    }
+    for (const e of pageEntries.filter((x) => !isHeld(x.key))) {
       const rr = await req('GET', '/' + e.key + '/', { raw: true });
       const okStub = rr.status === 200 && rr.text.includes('<!--compose-stub-->')
         && rr.text.includes('/?code=' + e.code) && !rr.text.includes('window.LC_FILES_INLINE');
@@ -464,8 +479,9 @@ async function main() {
   contains('about page carries the canonical version', r.text, 'version ' + COMPOSE_VERSION);
   contains('about page shares the family codes as app links (S44)', r.text, '/?code=KT6WF4');
   contains('about page lists the Altshuler, Parsons & Schwarzschild companion (S86)', r.text, '/?code=JEF75G');
-  contains('about page lists the von Fintel & Heim companion (S148)', r.text, '/?code=7CFQFB');
-  contains('about page credits the notes (S148)', r.text, 'fintelkai/fintel-heim-intensional-notes');
+  const heldVfh = (await import(pathToFileURL(path.join(ROOT, 'build', 'curated-map.mjs')).href)).isHeld('vfh');
+  (heldVfh ? lacks : contains)('about page lists the von Fintel & Heim companion if it is published (S148, S175)', r.text, '/?code=7CFQFB');
+  (heldVfh ? lacks : contains)('about page credits the notes if it is (S148, S175)', r.text, 'fintelkai/fintel-heim-intensional-notes');
   contains('about page states what accounts store (N7)', r.text, 'password hash');
 
   // N0 (§11) — student accounts, unlock codes, enrollments, progress, drafts
