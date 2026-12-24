@@ -29,7 +29,8 @@ const CHAPTERS = [
 
 /* Book order. Every aps* sheet in SRCDIR has to be listed here and fall under
    exactly one chapter, so a new sheet cannot be left out without an error. */
-const ORDER = ['aps3.2-quantifiers', 'aps3.4-modifiers', 'aps4.1-events', 'aps5.1-tense'];
+const ORDER = ['aps3.2-quantifiers', 'aps3.4-modifiers', 'aps4.1-events', 'aps4.5-states', 'aps4.6-adverbials',
+  'aps5.1-tense', 'aps5.1-variables', 'aps5.2-progressive', 'aps5.3-perfect', 'aps5.4-review'];
 
 const inChapter = (key, c) => key === c.prefix || key.startsWith(c.prefix + '.') || key.startsWith(c.prefix + '-');
 const onDisk = fs.readdirSync(SRCDIR).filter((f) => /^aps.*\.compose\.json$/.test(f)).map((f) => f.replace('.compose.json', '')).sort();

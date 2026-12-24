@@ -131,6 +131,11 @@
         "quantifierRaising": {
           "type": "boolean"
         },
+        "stateIndices": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "aps idiom only: the variables that index states. EvExist then writes State where it writes Event for the others. State is declared in domain.constants."
+        },
         "wellformednessFilter": {
           "description": "aps idiom only: at a step by Merge the student strikes out the potential translations the Wellformedness Filter discards. true for every exercise, or a list of the ids of exercise groups.",
           "anyOf": [

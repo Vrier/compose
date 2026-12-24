@@ -1,0 +1,349 @@
+{
+  "compose": 1,
+  "id": "aps5.2-progressive",
+  "idiom": "aps",
+  "title": "The Progressive (§5.2)",
+  "subtitle": "Altshuler, Parsons & Schwarzschild: progressive be and two event phrases, with base structures to raise",
+  "meta": {
+    "source": "after Altshuler, Parsons & Schwarzschild, A Course in Semantics (MIT Press, 2019)"
+  },
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "Jack Akna Baboloki Henry Joshua Fido Thursday",
+      "<e,t>": "Fall Feed Open Make Write Smile Dance Own Bottle Omelette Letter Child Past Pres Fut",
+      "<e,<e,t>>": "InProgress Agent Patient Hold Theme On"
+    },
+    "variables": {
+      "e": "x y z e s s'"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Jack"
+      ],
+      "denotation": "Jack"
+    },
+    {
+      "words": [
+        "Akna"
+      ],
+      "denotation": "Akna"
+    },
+    {
+      "words": [
+        "Baboloki"
+      ],
+      "denotation": "Baboloki"
+    },
+    {
+      "words": [
+        "Henry"
+      ],
+      "denotation": "Henry"
+    },
+    {
+      "words": [
+        "Joshua"
+      ],
+      "denotation": "Joshua"
+    },
+    {
+      "words": [
+        "Fido"
+      ],
+      "denotation": "Fido"
+    },
+    {
+      "words": [
+        "Thursday"
+      ],
+      "denotation": "Thursday"
+    },
+    {
+      "words": [
+        "falling"
+      ],
+      "denotation": "Fall",
+      "inWords": "{1} is a falling"
+    },
+    {
+      "words": [
+        "feeding"
+      ],
+      "denotation": "Feed",
+      "inWords": "{1} is a feeding"
+    },
+    {
+      "words": [
+        "opening"
+      ],
+      "denotation": "Open",
+      "inWords": "{1} is an opening"
+    },
+    {
+      "words": [
+        "making"
+      ],
+      "denotation": "Make",
+      "inWords": "{1} is a making"
+    },
+    {
+      "words": [
+        "writing"
+      ],
+      "denotation": "Write",
+      "inWords": "{1} is a writing"
+    },
+    {
+      "words": [
+        "smiling"
+      ],
+      "denotation": "Smile",
+      "inWords": "{1} is a smiling"
+    },
+    {
+      "words": [
+        "dancing"
+      ],
+      "denotation": "Dance",
+      "inWords": "{1} is a dancing"
+    },
+    {
+      "words": [
+        "owning"
+      ],
+      "denotation": "Own",
+      "inWords": "{1} is a state of owning"
+    },
+    {
+      "words": [
+        "bottle"
+      ],
+      "denotation": "Bottle",
+      "inWords": "{1} is a bottle"
+    },
+    {
+      "words": [
+        "omelette"
+      ],
+      "denotation": "Omelette",
+      "inWords": "{1} is an omelette"
+    },
+    {
+      "words": [
+        "letter"
+      ],
+      "denotation": "Letter",
+      "inWords": "{1} is a letter"
+    },
+    {
+      "words": [
+        "child"
+      ],
+      "denotation": "Child",
+      "inWords": "{1} is a child"
+    },
+    {
+      "words": [
+        "be"
+      ],
+      "denotation": "InProgress",
+      "inWords": "{1} is in progress in {2}"
+    },
+    {
+      "words": [
+        "Past"
+      ],
+      "denotation": "Past",
+      "inWords": "{1} is in the past"
+    },
+    {
+      "words": [
+        "Pres"
+      ],
+      "denotation": "Pres",
+      "inWords": "{1} is in the present"
+    },
+    {
+      "words": [
+        "will"
+      ],
+      "denotation": "Fut",
+      "inWords": "{1} is in the future"
+    },
+    {
+      "words": [
+        "Agent"
+      ],
+      "denotation": "Agent",
+      "inWords": "{1} is the agent of {2}"
+    },
+    {
+      "words": [
+        "Patient"
+      ],
+      "denotation": "Patient",
+      "inWords": "{1} is the patient of {2}"
+    },
+    {
+      "words": [
+        "Hold"
+      ],
+      "denotation": "Hold",
+      "inWords": "{2} holds of {1}"
+    },
+    {
+      "words": [
+        "Theme"
+      ],
+      "denotation": "Theme",
+      "inWords": "{1} is the theme of {2}"
+    },
+    {
+      "words": [
+        "on",
+        "On"
+      ],
+      "denotation": "On",
+      "inWords": "{2} is on {1}"
+    },
+    {
+      "words": [
+        "every"
+      ],
+      "denotation": "∀"
+    },
+    {
+      "words": [
+        "a",
+        "an"
+      ],
+      "denotation": "∃"
+    },
+    {
+      "words": [
+        "the"
+      ],
+      "denotation": "The"
+    },
+    {
+      "words": [
+        "∃"
+      ],
+      "denotation": "∃"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "merge": true,
+      "predCon": true,
+      "indexedDaughter": true,
+      "conjunction": false
+    },
+    "quantifierRaising": true
+  },
+  "exercises": [
+    {
+      "id": "A",
+      "title": "A. Two event phrases (§5.2.1–5.2.2, exercise (5.15))",
+      "instructions": "Progressive be translates as InProgress, a two-place predicate that relates events to their in-progress states. It heads an event phrase indexed s, with the event phrase of the main verb inside. Quantifier Raising adjoins the higher event phrase to TP and then the lower, which takes the wider scope (figures 5.11 to 5.13).",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Jack is falling.",
+          "tree": "[.TP Pres [.EP ∃_s [.VP be [.EP ∃_e [.VP [.ΘP Patient Jack ] falling ] ] ] ] ]",
+          "targets": [
+            "[∃e: (Patient(Jack) ⊓ Fall)(e)]([∃s: InProgress(e)(s)](Pres(s)))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Akna will be feeding Baboloki.",
+          "tree": "[.TP will [.EP ∃_s [.VP be [.EP ∃_e [.VP [.ΘP Agent Akna ] [.V′ feeding [.ΘP Patient Baboloki ] ] ] ] ] ] ]",
+          "targets": [
+            "[∃e: (Agent(Akna) ⊓ (Feed ⊓ Patient(Baboloki)))(e)]([∃s: InProgress(e)(s)](Fut(s)))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "title": "B. A determiner phrase as well (exercises (5.15) and (5.16), figure 5.15)",
+      "instructions": "Three phrases are raised to TP: the event phrase indexed s, the event phrase indexed e, and the determiner phrase, in that order. The event phrase indexed e leaves its copy inside the one indexed s, and the determiner phrase leaves its copy inside the one indexed e, so the determiner phrase ends up highest. The first sentence translates as (53).",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Henry was opening the bottle.",
+          "tree": "[.TP Past [.EP ∃_s [.VP be [.EP ∃_e [.VP [.ΘP Agent Henry ] [.V′ opening [.ΘP Patient [.DP the_x bottle ] ] ] ] ] ] ] ]",
+          "targets": [
+            "[The x: Bottle(x)]([∃e: (Agent(Henry) ⊓ (Open ⊓ Patient(x)))(e)]([∃s: InProgress(e)(s)](Past(s))))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Akna is making an omelette.",
+          "tree": "[.TP Pres [.EP ∃_s [.VP be [.EP ∃_e [.VP [.ΘP Agent Akna ] [.V′ making [.ΘP Patient [.DP an_x omelette ] ] ] ] ] ] ] ]",
+          "targets": [
+            "[∃x: Omelette(x)]([∃e: (Agent(Akna) ⊓ (Make ⊓ Patient(x)))(e)]([∃s: InProgress(e)(s)](Pres(s))))"
+          ]
+        },
+        {
+          "id": "d3",
+          "sentence": "Jack was writing a letter.",
+          "tree": "[.TP Past [.EP ∃_s [.VP be [.EP ∃_e [.VP [.ΘP Agent Jack ] [.V′ writing [.ΘP Patient [.DP a_x letter ] ] ] ] ] ] ] ]",
+          "targets": [
+            "[∃x: Letter(x)]([∃e: (Agent(Jack) ⊓ (Write ⊓ Patient(x)))(e)]([∃s: InProgress(e)(s)](Past(s))))"
+          ]
+        },
+        {
+          "id": "d4",
+          "sentence": "Every child was smiling.",
+          "tree": "[.TP Past [.EP ∃_s [.VP be [.EP ∃_e [.VP [.ΘP Agent [.DP every_x child ] ] smiling ] ] ] ] ]",
+          "targets": [
+            "[∀x: Child(x)]([∃e: (Agent(x) ⊓ Smile)(e)]([∃s: InProgress(e)(s)](Past(s))))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "title": "C. High and low adverbials (exercise (5.24))",
+      "instructions": "A progressive has two verb phrases, and on Thursday can be attached to either. Attached to the higher one it is conjoined with the predicate of the in-progress state. Attached to the lower one it is conjoined with the predicate of the dancing event. Raise both event phrases.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "On Thursday, Joshua was dancing. (High-adverb)",
+          "tree": "[.TP Past [.EP ∃_s [.VP [.PP On Thursday ] [.VP be [.EP ∃_e [.VP [.ΘP Agent Joshua ] dancing ] ] ] ] ] ]",
+          "targets": [
+            "[∃e: (Agent(Joshua) ⊓ Dance)(e)]([∃s: (On(Thursday) ⊓ InProgress(e))(s)](Past(s)))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Joshua was dancing on Thursday. (Low-adverb)",
+          "tree": "[.TP Past [.EP ∃_s [.VP be [.EP ∃_e [.VP [.VP [.ΘP Agent Joshua ] dancing ] [.PP on Thursday ] ] ] ] ] ]",
+          "targets": [
+            "[∃e: ((Agent(Joshua) ⊓ Dance) ⊓ On(Thursday))(e)]([∃s: InProgress(e)(s)](Past(s)))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "title": "D. A stative verb in the progressive (exercise (5.17))",
+      "instructions": "The book marks the sentence with #, and the grammar gives it a translation. Own is stative, so the lower event phrase is indexed s and the higher one, headed by the phrase of be, is indexed s'. Raise both.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "#Akna is owning Fido.",
+          "tree": "[.TP Pres [.EP ∃_s' [.VP be [.EP ∃_s [.VP [.ΘP Hold Akna ] [.V′ owning [.ΘP Theme Fido ] ] ] ] ] ] ]",
+          "targets": [
+            "[∃s: (Hold(Akna) ⊓ (Own ⊓ Theme(Fido)))(s)]([∃s': InProgress(s)(s')](Pres(s')))"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -10,9 +10,9 @@
   "domain": {
     "multiLetterNames": true,
     "constants": {
-      "e": "Jack Jill Boston",
-      "<e,t>": "Wedding Called Discussed Tourist Smiled Event",
-      "<e,<e,t>>": "Agent Patient In"
+      "e": "Jack Jill Boston Hollywood",
+      "<e,t>": "Wedding Called Discussed Tourist Smiled Event Fell Ran Ventured Neglected Plant Die Letter Sent",
+      "<e,<e,t>>": "Agent Patient In Into Goal"
     },
     "variables": {
       "e": "x y z e s"
@@ -30,6 +30,12 @@
         "Jill"
       ],
       "denotation": "Jill"
+    },
+    {
+      "words": [
+        "Hollywood"
+      ],
+      "denotation": "Hollywood"
     },
     {
       "words": [
@@ -71,6 +77,82 @@
       ],
       "denotation": "Smiled",
       "inWords": "{1} is a smiling"
+    },
+    {
+      "words": [
+        "fell"
+      ],
+      "denotation": "Fell",
+      "inWords": "{1} is a falling"
+    },
+    {
+      "words": [
+        "ran"
+      ],
+      "denotation": "Ran",
+      "inWords": "{1} is a running"
+    },
+    {
+      "words": [
+        "ventured"
+      ],
+      "denotation": "Ventured",
+      "inWords": "{1} is a venturing"
+    },
+    {
+      "words": [
+        "neglected"
+      ],
+      "denotation": "Neglected",
+      "inWords": "{1} is neglected"
+    },
+    {
+      "words": [
+        "plant"
+      ],
+      "denotation": "Plant",
+      "inWords": "{1} is a plant"
+    },
+    {
+      "words": [
+        "die"
+      ],
+      "denotation": "Die",
+      "inWords": "{1} is a dying"
+    },
+    {
+      "words": [
+        "letter"
+      ],
+      "denotation": "Letter",
+      "inWords": "{1} is a letter"
+    },
+    {
+      "words": [
+        "sent"
+      ],
+      "denotation": "Sent",
+      "inWords": "{1} is a sending"
+    },
+    {
+      "words": [
+        "Goal"
+      ],
+      "denotation": "Goal",
+      "inWords": "{1} is the goal of {2}"
+    },
+    {
+      "words": [
+        "into"
+      ],
+      "denotation": "Into",
+      "inWords": "{2} is into {1}"
+    },
+    {
+      "words": [
+        "not"
+      ],
+      "denotation": "¬"
     },
     {
       "words": [
@@ -131,7 +213,7 @@
         {
           "id": "d1",
           "sentence": "Jill called Jack.",
-          "tree": "[.EP ∃_e [.VP [.θP Agent Jill ] [.V′ called [.θP Patient Jack ] ] ] ]",
+          "tree": "[.EP ∃_e [.VP [.ΘP Agent Jill ] [.V′ called [.ΘP Patient Jack ] ] ] ]",
           "targets": [
             "[∃e: Event(e)]((Agent(Jill) ⊓ (Called ⊓ Patient(Jack)))(e))"
           ],
@@ -149,7 +231,7 @@
         {
           "id": "d1",
           "sentence": "Jack discussed a wedding in Boston.",
-          "tree": "[.EP [.DP a_x wedding ] [.EP ∃_e [.VP [.θP Agent Jack ] [.V′ [.V′ discussed [.θP Patient x ] ] [.PP in Boston ] ] ] ] ]",
+          "tree": "[.EP [.DP a_x wedding ] [.EP ∃_e [.VP [.ΘP Agent Jack ] [.V′ [.V′ discussed [.ΘP Patient x ] ] [.PP in Boston ] ] ] ] ]",
           "targets": [
             "[∃x: Wedding(x)]([∃e: Event(e)]((Agent(Jack) ⊓ ((Discussed ⊓ Patient(x)) ⊓ In(Boston)))(e)))"
           ],
@@ -167,7 +249,7 @@
         {
           "id": "d1",
           "sentence": "Every tourist smiled. (raised to EP)",
-          "tree": "[.EP [.DP every_x tourist ] [.EP ∃_e [.VP [.θP Agent x ] smiled ] ] ]",
+          "tree": "[.EP [.DP every_x tourist ] [.EP ∃_e [.VP [.ΘP Agent x ] smiled ] ] ]",
           "targets": [
             "[∀x: Tourist(x)]([∃e: Event(e)]((Agent(x) ⊓ Smiled)(e)))"
           ],
@@ -178,7 +260,7 @@
         {
           "id": "d2",
           "sentence": "Every tourist smiled. (raised to VP)",
-          "tree": "[.EP ∃_e [.VP [.DP every_x tourist ] [.VP [.θP Agent x ] smiled ] ] ]",
+          "tree": "[.EP ∃_e [.VP [.DP every_x tourist ] [.VP [.ΘP Agent x ] smiled ] ] ]",
           "reading": {
             "section": "4.2"
           }
@@ -193,7 +275,7 @@
         {
           "id": "d1",
           "sentence": "Every tourist smiled.",
-          "tree": "[.EP ∃_e [.VP [.θP Agent [.DP every_x tourist ] ] smiled ] ]",
+          "tree": "[.EP ∃_e [.VP [.ΘP Agent [.DP every_x tourist ] ] smiled ] ]",
           "targets": [
             "[∀x: Tourist(x)]([∃e: Event(e)]((Agent(x) ⊓ Smiled)(e)))"
           ]
@@ -201,9 +283,104 @@
         {
           "id": "d2",
           "sentence": "Jack discussed a wedding in Boston.",
-          "tree": "[.EP ∃_e [.VP [.θP Agent Jack ] [.V′ [.V′ discussed [.θP Patient [.DP a_x wedding ] ] ] [.PP in Boston ] ] ] ]",
+          "tree": "[.EP ∃_e [.VP [.ΘP Agent Jack ] [.V′ [.V′ discussed [.ΘP Patient [.DP a_x wedding ] ] ] [.PP in Boston ] ] ] ]",
           "targets": [
             "[∃x: Wedding(x)]([∃e: Event(e)]((Agent(Jack) ⊓ ((Discussed ⊓ Patient(x)) ⊓ In(Boston)))(e)))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E",
+      "title": "E. Intransitive verbs and a goal (exercises (4.1) and (4.4))",
+      "instructions": "The verb fall takes a patient and the verb run takes an agent (§4.1). Into translates as Into, a two-place predicate that relates entities to sets of events. The three structures for the last sentence differ in where into Hollywood is attached (figures 4.6 and 4.7). One of them has no translation.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Jack fell.",
+          "tree": "[.EP ∃_e [.VP [.ΘP Patient Jack ] fell ] ]",
+          "targets": [
+            "[∃e: Event(e)]((Patient(Jack) ⊓ Fell)(e))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Jack ran.",
+          "tree": "[.EP ∃_e [.VP [.ΘP Agent Jack ] ran ] ]",
+          "targets": [
+            "[∃e: Event(e)]((Agent(Jack) ⊓ Ran)(e))"
+          ]
+        },
+        {
+          "id": "d3",
+          "sentence": "Jack ventured into Hollywood. (figure 4.6)",
+          "tree": "[.EP ∃_e [.VP [.ΘP Agent Jack ] [.V′ ventured [.PP into Hollywood ] ] ] ]",
+          "targets": [
+            "[∃e: Event(e)]((Agent(Jack) ⊓ (Ventured ⊓ Into(Hollywood)))(e))"
+          ]
+        },
+        {
+          "id": "d4",
+          "sentence": "Jack ventured into Hollywood. (figure 4.7, left)",
+          "tree": "[.EP ∃_e [.VP [.VP [.ΘP Agent Jack ] ventured ] [.PP into Hollywood ] ] ]",
+          "targets": [
+            "[∃e: Event(e)](((Agent(Jack) ⊓ Ventured) ⊓ Into(Hollywood))(e))"
+          ]
+        },
+        {
+          "id": "d5",
+          "sentence": "Jack ventured into Hollywood. (figure 4.7, right)",
+          "tree": "[.EP [.EP ∃_e [.VP [.ΘP Agent Jack ] ventured ] ] [.PP into Hollywood ] ]"
+        }
+      ]
+    },
+    {
+      "id": "F",
+      "title": "F. The structures of chapter 3 (exercise (4.1), part [C])",
+      "instructions": "The trees have no thematic role heads (figure 4.4), and the verbs are one-place predicates of events. The first tree has a translation. It says of Jack that he is an event of falling. The second has a node with no translation.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Jack fell. (figure 4.4)",
+          "tree": "[.VP Jack fell ]",
+          "targets": [
+            "Fell(Jack)"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Jill called Jack. (figure 4.4)",
+          "tree": "[.VP Jill [.V′ called Jack ] ]"
+        }
+      ]
+    },
+    {
+      "id": "G",
+      "title": "G. Negation and a quantifier (exercise (4.6))",
+      "instructions": "The base structure is that of figure 4.9. The determiner phrase can be adjoined to EP, under not, or to NegP, over it. Find both readings.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Every neglected plant didn’t die.",
+          "tree": "[.NegP not [.EP ∃_e [.VP [.ΘP Patient [.DP every_x [.NP neglected plant ] ] ] die ] ] ]",
+          "targets": [
+            "not > every: ¬([∀x: (Neglected ⊓ Plant)(x)]([∃e: Event(e)]((Patient(x) ⊓ Die)(e))))",
+            "every > not: [∀x: (Neglected ⊓ Plant)(x)](¬([∃e: Event(e)]((Patient(x) ⊓ Die)(e))))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "H",
+      "title": "H. A ditransitive verb (exercise (4.7))",
+      "instructions": "The verb sent stands in the tree twice, and each copy translates as Sent (figure 4.12). Goal is the thematic role head of the indirect object. Raise a letter, then translate the LF.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Jack sent Jill a letter.",
+          "tree": "[.EP ∃_e [.VP [.ΘP Agent Jack ] [.V′ sent [.VP [.ΘP Goal Jill ] [.V′ sent [.ΘP Patient [.DP a_x letter ] ] ] ] ] ] ]",
+          "targets": [
+            "[∃x: Letter(x)]([∃e: Event(e)]((Agent(Jack) ⊓ (Sent ⊓ (Goal(Jill) ⊓ (Sent ⊓ Patient(x)))))(e)))"
           ]
         }
       ]

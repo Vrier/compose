@@ -813,6 +813,34 @@ const JOURNEYS = [
     must((await p.locator('.lcard-title').first().innerText()) === 'Quantifier', 'a category has its card');
   }],
 
+  // S166: chapters 4 and 5. State for an index of states, and four phrases raised in turn, over an index with a prime
+  ['states and the perfect progressive in the Altshuler, Parsons & Schwarzschild worksheets', 'desk', async ({ p, base }) => {
+    const answer = async (name, ans) => { await click(p, card(name)); if (ans) { await p.locator('.dock input').first().fill(ans); await p.keyboard.press('Enter'); } };
+    const next = () => click(p, '.node-box.available');
+    await openSheet(p, base, 'aps4.5-states');
+    await p.locator('.colx-item').first().click();
+    await next(); await answer('Merge');
+    await next(); await answer('PredCon');
+    await next(); await answer('EvExist', '[∃s: Event(s)]((Hold(Natchaya) ⊓ Nervous)(s))');
+    await seen(p, '.answer-says');
+    must(!(await count(p, '.colx-item.solved, .colx-item .done')) && await count(p, '.dock input') > 0, 'Event is not accepted for an index of states');
+    await p.locator('.dock input').first().fill('[∃s: State(s)]((Hold(Natchaya) ⊓ Nervous)(s))'); await p.keyboard.press('Enter');
+    await isSolved(p);
+    const set = sheet('aps5.3-perfect'), all = set.groups.flatMap((g) => g.problems), at = all.findIndex((x) => /had been smiling/.test(x.gloss));
+    await openSheet(p, base, 'aps5.3-perfect');
+    await p.locator('.colx-item').nth(at).click();
+    // from the highest to the lowest, each to the topmost node
+    for (let n = 4; n > 0; n--) {
+      await until(p, (k) => document.querySelectorAll('.qr-handle').length === k, n);
+      await p.locator('.qr-handle').first().click();
+      await seen(p, '.qr-site'); await p.locator('.qr-site').first().click();
+    }
+    await until(p, () => !document.querySelector('.qr-handle'));
+    must(/s['′’]/.test(await p.locator('.tree-wrap[role="group"]').innerText()), 'the second index of states is drawn with its prime');
+    const T = await p.evaluate(() => Array.from(document.querySelectorAll('.tree-wrap[role="group"] .node-box')).length);
+    must(T > 20, 'the LF is drawn whole');
+  }],
+
   // S165: both potential translations of Merge are shown, and the student strikes out what the Wellformedness Filter discards
   ...[['desk', 'on a desktop'], ['phone', 'on a phone']].map(([on, where]) => ['the Wellformedness Filter at Merge, ' + where, on, async ({ p, base }) => {
     const both = async () => { await click(p, card('Merge')); await seen(p, '.wf-order'); }, check = () => click(p, '.wf-acts .btn-primary');

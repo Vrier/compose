@@ -438,7 +438,7 @@
     if (set.idiom === 'aps') {          // the book's own raising, where the worksheet has it (S161)
       const queue = [{ tree: root, raised: 0 }], seen = {}, shape = (t) => JSON.stringify(t, (k, v) => (k === 'id' || k === '__qrIndex' ? undefined : v));
       for (let done = 0; queue.length; done++) {
-        if (done >= TREES || Date.now() > state.until) { state.complete = false; break; }
+        if (done >= TREES * 20 || Date.now() > state.until) { state.complete = false; break; }
         const { tree, raised } = queue.shift(), m = F.solveTree(tree, set)[tree.id];
         if (m && m.type === 't' && !list.some((x) => E.equivACη(x.term, m.term))) list.push({ term: m.term, type: m.type, raised, shifts: [] });
         if (!allow.qr) { if (m && !list.length) list.push({ term: m.term, type: m.type, raised, shifts: [] }); continue; }
@@ -446,7 +446,10 @@
           const t = F.applyQRSL(tree, n.id, s.id, set), k = shape(t);
           if (seen[k]) continue;
           seen[k] = true;
-          if (raised < RAISES) queue.push({ tree: t, raised: raised + 1 }); else state.complete = false;
+          // S166: beside anything but a formula a quantifier has no scope, whatever is raised after it
+          const beside = F.solveTree(t, set)[s.id];
+          if (beside && beside.type !== 't') continue;
+          if (raised < F.toRaiseSL(root, set).length) queue.push({ tree: t, raised: raised + 1 }); else state.complete = false;
         }
       }
       return { list, complete: state.complete };

@@ -1,0 +1,584 @@
+{
+  "compose": 1,
+  "id": "aps4.6-adverbials",
+  "idiom": "aps",
+  "title": "Adverbial Modifiers (§4.6–4.7)",
+  "subtitle": "Altshuler, Parsons & Schwarzschild: adverbs and adverbial phrases as predicates of events, then the sentences of the chapter summary",
+  "meta": {
+    "source": "after Altshuler, Parsons & Schwarzschild, A Course in Semantics (MIT Press, 2019)"
+  },
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "Jack Nadir Nixon UCLA Aparajita Baboloki Arash Miami Feb42000 July11",
+      "<e,t>": "Sang Walked Smiled Cried Assembled Closed Closing Observed Praise Run Bought Called Avoided Spoke Quiet Noisy Broadly Clumsy Loud Quick Careful Metal Bookcase Passenger Gift Student Manager Athlete Politician Doctor Event",
+      "<e,<e,t>>": "Agent Patient On Of By For From To"
+    },
+    "variables": {
+      "e": "x y z e"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Jack"
+      ],
+      "denotation": "Jack"
+    },
+    {
+      "words": [
+        "Nadir"
+      ],
+      "denotation": "Nadir"
+    },
+    {
+      "words": [
+        "Nixon"
+      ],
+      "denotation": "Nixon"
+    },
+    {
+      "words": [
+        "UCLA"
+      ],
+      "denotation": "UCLA"
+    },
+    {
+      "words": [
+        "Aparajita"
+      ],
+      "denotation": "Aparajita"
+    },
+    {
+      "words": [
+        "Baboloki"
+      ],
+      "denotation": "Baboloki"
+    },
+    {
+      "words": [
+        "Arash"
+      ],
+      "denotation": "Arash"
+    },
+    {
+      "words": [
+        "Miami"
+      ],
+      "denotation": "Miami"
+    },
+    {
+      "words": [
+        "February-4-2000"
+      ],
+      "denotation": "Feb42000"
+    },
+    {
+      "words": [
+        "July-11"
+      ],
+      "denotation": "July11"
+    },
+    {
+      "words": [
+        "sang"
+      ],
+      "denotation": "Sang",
+      "inWords": "{1} is a singing"
+    },
+    {
+      "words": [
+        "walked"
+      ],
+      "denotation": "Walked",
+      "inWords": "{1} is a walking"
+    },
+    {
+      "words": [
+        "smiled"
+      ],
+      "denotation": "Smiled",
+      "inWords": "{1} is a smiling"
+    },
+    {
+      "words": [
+        "cried"
+      ],
+      "denotation": "Cried",
+      "inWords": "{1} is a crying"
+    },
+    {
+      "words": [
+        "assembled"
+      ],
+      "denotation": "Assembled",
+      "inWords": "{1} is an assembling"
+    },
+    {
+      "words": [
+        "closed"
+      ],
+      "denotation": "Closed",
+      "inWords": "{1} is a closing"
+    },
+    {
+      "words": [
+        "closing"
+      ],
+      "denotation": "Closing",
+      "inWords": "{1} is a closing"
+    },
+    {
+      "words": [
+        "observed"
+      ],
+      "denotation": "Observed",
+      "inWords": "{1} is an observing"
+    },
+    {
+      "words": [
+        "praise"
+      ],
+      "denotation": "Praise",
+      "inWords": "{1} is a praising"
+    },
+    {
+      "words": [
+        "run"
+      ],
+      "denotation": "Run",
+      "inWords": "{1} is a running"
+    },
+    {
+      "words": [
+        "bought"
+      ],
+      "denotation": "Bought",
+      "inWords": "{1} is a buying"
+    },
+    {
+      "words": [
+        "called"
+      ],
+      "denotation": "Called",
+      "inWords": "{1} is a calling"
+    },
+    {
+      "words": [
+        "avoided"
+      ],
+      "denotation": "Avoided",
+      "inWords": "{1} is an avoiding"
+    },
+    {
+      "words": [
+        "spoke"
+      ],
+      "denotation": "Spoke",
+      "inWords": "{1} is a speaking"
+    },
+    {
+      "words": [
+        "quietly"
+      ],
+      "denotation": "Quiet",
+      "inWords": "{1} is quiet"
+    },
+    {
+      "words": [
+        "noisily"
+      ],
+      "denotation": "Noisy",
+      "inWords": "{1} is noisy"
+    },
+    {
+      "words": [
+        "broadly"
+      ],
+      "denotation": "Broadly",
+      "inWords": "{1} is broad"
+    },
+    {
+      "words": [
+        "clumsily"
+      ],
+      "denotation": "Clumsy",
+      "inWords": "{1} is clumsy"
+    },
+    {
+      "words": [
+        "loudly"
+      ],
+      "denotation": "Loud",
+      "inWords": "{1} is loud"
+    },
+    {
+      "words": [
+        "quickly"
+      ],
+      "denotation": "Quick",
+      "inWords": "{1} is quick"
+    },
+    {
+      "words": [
+        "carefully"
+      ],
+      "denotation": "Careful",
+      "inWords": "{1} is careful"
+    },
+    {
+      "words": [
+        "metal"
+      ],
+      "denotation": "Metal",
+      "inWords": "{1} is metal"
+    },
+    {
+      "words": [
+        "bookcase"
+      ],
+      "denotation": "Bookcase",
+      "inWords": "{1} is a bookcase"
+    },
+    {
+      "words": [
+        "passenger"
+      ],
+      "denotation": "Passenger",
+      "inWords": "{1} is a passenger"
+    },
+    {
+      "words": [
+        "gift"
+      ],
+      "denotation": "Gift",
+      "inWords": "{1} is a gift"
+    },
+    {
+      "words": [
+        "student"
+      ],
+      "denotation": "Student",
+      "inWords": "{1} is a student"
+    },
+    {
+      "words": [
+        "manager"
+      ],
+      "denotation": "Manager",
+      "inWords": "{1} is a manager"
+    },
+    {
+      "words": [
+        "athlete"
+      ],
+      "denotation": "Athlete",
+      "inWords": "{1} is an athlete"
+    },
+    {
+      "words": [
+        "politician"
+      ],
+      "denotation": "Politician",
+      "inWords": "{1} is a politician"
+    },
+    {
+      "words": [
+        "doctor"
+      ],
+      "denotation": "Doctor",
+      "inWords": "{1} is a doctor"
+    },
+    {
+      "words": [
+        "Agent"
+      ],
+      "denotation": "Agent",
+      "inWords": "{1} is the agent of {2}"
+    },
+    {
+      "words": [
+        "Patient"
+      ],
+      "denotation": "Patient",
+      "inWords": "{1} is the patient of {2}"
+    },
+    {
+      "words": [
+        "on",
+        "On"
+      ],
+      "denotation": "On",
+      "inWords": "{2} is on {1}"
+    },
+    {
+      "words": [
+        "of"
+      ],
+      "denotation": "Of",
+      "inWords": "{2} is of {1}"
+    },
+    {
+      "words": [
+        "by"
+      ],
+      "denotation": "By",
+      "inWords": "{2} is by {1}"
+    },
+    {
+      "words": [
+        "for"
+      ],
+      "denotation": "For",
+      "inWords": "{2} is for {1}"
+    },
+    {
+      "words": [
+        "from"
+      ],
+      "denotation": "From",
+      "inWords": "{2} is from {1}"
+    },
+    {
+      "words": [
+        "to"
+      ],
+      "denotation": "To",
+      "inWords": "{2} is to {1}"
+    },
+    {
+      "words": [
+        "every"
+      ],
+      "denotation": "∀"
+    },
+    {
+      "words": [
+        "a",
+        "at-least-one"
+      ],
+      "denotation": "∃"
+    },
+    {
+      "words": [
+        "no"
+      ],
+      "denotation": "No"
+    },
+    {
+      "words": [
+        "the"
+      ],
+      "denotation": "The"
+    },
+    {
+      "words": [
+        "not"
+      ],
+      "denotation": "¬"
+    },
+    {
+      "words": [
+        "∃"
+      ],
+      "denotation": "∃"
+    },
+    {
+      "words": [
+        "him"
+      ],
+      "kind": "pronoun"
+    },
+    {
+      "words": [
+        "and"
+      ],
+      "kind": "conjunction"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "merge": true,
+      "predCon": true,
+      "indexedDaughter": true,
+      "conjunction": true,
+      "evExist": true
+    },
+    "quantifierRaising": true
+  },
+  "exercises": [
+    {
+      "id": "A",
+      "title": "A. Manner adverbs (exercise (4.11), figure 4.19)",
+      "instructions": "A manner adverb translates as a one-place predicate of events, and PredCon conjoins it with the verb phrase. In the first two sentences the adverbs belong to different events. The third has the structure of figure 4.19.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Jack sang quietly.",
+          "tree": "[.EP ∃_e [.VP [.VP [.ΘP Agent Jack ] sang ] quietly ] ]",
+          "targets": [
+            "[∃e: Event(e)](((Agent(Jack) ⊓ Sang) ⊓ Quiet)(e))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Jack walked noisily.",
+          "tree": "[.EP ∃_e [.VP [.VP [.ΘP Agent Jack ] walked ] noisily ] ]",
+          "targets": [
+            "[∃e: Event(e)](((Agent(Jack) ⊓ Walked) ⊓ Noisy)(e))"
+          ]
+        },
+        {
+          "id": "d3",
+          "sentence": "Jack smiled broadly.",
+          "tree": "[.EP ∃_e [.VP [.VP [.ΘP Agent Jack ] smiled ] broadly ] ]",
+          "targets": [
+            "[∃e: Event(e)](((Agent(Jack) ⊓ Smiled) ⊓ Broadly)(e))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "title": "B. Temporal adverbials (exercise (4.11), parts [D] and [E])",
+      "instructions": "February 4, 2000 is a name of a day and translates as the individual constant Feb42000. On translates as a two-place predicate that relates a day to the events on it.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Jack cried on February 4, 2000.",
+          "tree": "[.EP ∃_e [.VP [.VP [.ΘP Agent Jack ] cried ] [.PP on February-4-2000 ] ] ]",
+          "targets": [
+            "[∃e: Event(e)](((Agent(Jack) ⊓ Cried) ⊓ On(Feb42000))(e))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Jack cried quietly on February 4, 2000.",
+          "tree": "[.EP ∃_e [.VP [.VP [.VP [.ΘP Agent Jack ] cried ] quietly ] [.PP on February-4-2000 ] ] ]",
+          "targets": [
+            "[∃e: Event(e)]((((Agent(Jack) ⊓ Cried) ⊓ Quiet) ⊓ On(Feb42000))(e))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "title": "C. Two sentences, one entailing the other (exercise (4.13))",
+      "instructions": "Raise the object in each tree, then translate the LF. The temporal adverbial is attached to VP. Each predicate in the translation of the second sentence is a conjunct in the translation of the first.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "On July 11, Nadir clumsily assembled a metal bookcase.",
+          "tree": "[.EP ∃_e [.VP [.PP On July-11 ] [.VP [.ΘP Agent Nadir ] [.V′ clumsily [.V′ assembled [.ΘP Patient [.DP a_x [.NP metal bookcase ] ] ] ] ] ] ] ]",
+          "targets": [
+            "[∃x: (Metal ⊓ Bookcase)(x)]([∃e: Event(e)]((On(July11) ⊓ (Agent(Nadir) ⊓ (Clumsy ⊓ (Assembled ⊓ Patient(x)))))(e)))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Nadir assembled a bookcase on July 11.",
+          "tree": "[.EP ∃_e [.VP [.VP [.ΘP Agent Nadir ] [.V′ assembled [.ΘP Patient [.DP a_x bookcase ] ] ] ] [.PP on July-11 ] ] ]",
+          "targets": [
+            "[∃x: Bookcase(x)]([∃e: Event(e)](((Agent(Nadir) ⊓ (Assembled ⊓ Patient(x))) ⊓ On(July11))(e)))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "title": "D. A noun that describes an event (exercise (4.17), part [A])",
+      "instructions": "The noun closing translates as a one-place predicate of events, and of and by translate as two-place predicates (figure 4.18). The verb closed and the noun closing have different translations. In the second tree, raise the determiner phrase.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Nixon closed UCLA.",
+          "tree": "[.EP ∃_e [.VP [.ΘP Agent Nixon ] [.V′ closed [.ΘP Patient UCLA ] ] ] ]",
+          "targets": [
+            "[∃e: Event(e)]((Agent(Nixon) ⊓ (Closed ⊓ Patient(UCLA)))(e))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Jack observed the closing of UCLA by Nixon.",
+          "tree": "[.EP ∃_e [.VP [.ΘP Agent Jack ] [.V′ observed [.ΘP Patient [.DP the_x [.NP [.N′ closing [.PP of UCLA ] ] [.PP by Nixon ] ] ] ] ] ] ]",
+          "targets": [
+            "[The x: ((Closing ⊓ Of(UCLA)) ⊓ By(Nixon))(x)]([∃e: Event(e)]((Agent(Jack) ⊓ (Observed ⊓ Patient(x)))(e)))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E",
+      "title": "E. Negation with an adverb (§4.7)",
+      "instructions": "The sentences are among the examples of the chapter summary. In the first tree nothing is raised. The second sentence has two readings, one for each height of the determiner phrase. Find both.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Aparajita didn’t praise Baboloki loudly.",
+          "tree": "[.NegP not [.EP ∃_e [.VP [.VP [.ΘP Agent Aparajita ] [.V′ praise [.ΘP Patient Baboloki ] ] ] loudly ] ] ]",
+          "targets": [
+            "¬([∃e: Event(e)](((Agent(Aparajita) ⊓ (Praise ⊓ Patient(Baboloki))) ⊓ Loud)(e)))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Every passenger didn’t run quickly.",
+          "tree": "[.NegP not [.EP ∃_e [.VP [.VP [.ΘP Agent [.DP every_x passenger ] ] run ] quickly ] ] ]",
+          "targets": [
+            "not > every: ¬([∀x: Passenger(x)]([∃e: Event(e)](((Agent(x) ⊓ Run) ⊓ Quick)(e))))",
+            "every > not: [∀x: Passenger(x)](¬([∃e: Event(e)](((Agent(x) ⊓ Run) ⊓ Quick)(e))))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F",
+      "title": "F. Two quantifiers and an attachment (§4.7)",
+      "instructions": "Each tree holds two determiner phrases to raise, and the one raised second takes the wider scope. No manager called every athlete from Miami also has two base structures, with from Miami inside the noun phrase or attached to V′. The four translations are distinct.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Baboloki bought a gift for every student.",
+          "tree": "[.EP ∃_e [.VP [.ΘP Agent Baboloki ] [.V′ [.V′ bought [.ΘP Patient [.DP a_x gift ] ] ] [.PP for [.DP every_y student ] ] ] ] ]",
+          "targets": [
+            "a > every: [∃x: Gift(x)]([∀y: Student(y)]([∃e: Event(e)]((Agent(Baboloki) ⊓ ((Bought ⊓ Patient(x)) ⊓ For(y)))(e))))",
+            "every > a: [∀y: Student(y)]([∃x: Gift(x)]([∃e: Event(e)]((Agent(Baboloki) ⊓ ((Bought ⊓ Patient(x)) ⊓ For(y)))(e))))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "No manager called every athlete from Miami. (athlete from Miami)",
+          "tree": "[.EP ∃_e [.VP [.ΘP Agent [.DP no_x manager ] ] [.V′ called [.ΘP Patient [.DP every_y [.NP athlete [.PP from Miami ] ] ] ] ] ] ]",
+          "targets": [
+            "no > every: [No x: Manager(x)]([∀y: (Athlete ⊓ From(Miami))(y)]([∃e: Event(e)]((Agent(x) ⊓ (Called ⊓ Patient(y)))(e))))",
+            "every > no: [∀y: (Athlete ⊓ From(Miami))(y)]([No x: Manager(x)]([∃e: Event(e)]((Agent(x) ⊓ (Called ⊓ Patient(y)))(e))))"
+          ]
+        },
+        {
+          "id": "d3",
+          "sentence": "No manager called every athlete from Miami. (called from Miami)",
+          "tree": "[.EP ∃_e [.VP [.ΘP Agent [.DP no_x manager ] ] [.V′ [.V′ called [.ΘP Patient [.DP every_y athlete ] ] ] [.PP from Miami ] ] ] ]",
+          "targets": [
+            "no > every: [No x: Manager(x)]([∀y: Athlete(y)]([∃e: Event(e)]((Agent(x) ⊓ ((Called ⊓ Patient(y)) ⊓ From(Miami)))(e))))",
+            "every > no: [∀y: Athlete(y)]([No x: Manager(x)]([∃e: Event(e)]((Agent(x) ⊓ ((Called ⊓ Patient(y)) ⊓ From(Miami)))(e))))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "G",
+      "title": "G. Conjoined clauses and a pronoun (§4.7)",
+      "instructions": "The tree is an LF, with each determiner phrase raised inside its own clause. Conjunction joins the two formulas. The pronoun him is indexed y, which no quantifier in the sentence carries, so y is free in the translation. In a discourse y can stand for Arash (§3.7).",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "At least one politician carefully avoided Arash and no doctor spoke to him.",
+          "tree": "[.EP [.EP [.DP at-least-one_x politician ] [.EP ∃_e [.VP [.ΘP Agent x ] [.V′ carefully [.V′ avoided [.ΘP Patient Arash ] ] ] ] ] ] and [.EP [.DP no_z doctor ] [.EP ∃_e [.VP [.ΘP Agent z ] [.V′ spoke [.PP to him_y ] ] ] ] ] ]",
+          "targets": [
+            "([∃x: Politician(x)]([∃e: Event(e)]((Agent(x) ⊓ (Careful ⊓ (Avoided ⊓ Patient(Arash))))(e))) & [No z: Doctor(z)]([∃e: Event(e)]((Agent(z) ⊓ (Spoke ⊓ To(y)))(e))))"
+          ]
+        }
+      ]
+    }
+  ]
+}

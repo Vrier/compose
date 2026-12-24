@@ -25,7 +25,7 @@ function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly }
         {['merge', 'predcon', 'idx', 'conj', 'relpro', 'evex'].filter((k) => allowed[k]).map((k) => (
           <div key={k} className="rsv-rule-card">
             <div className="rsv-rule-hdr"><span className="rsv-name">{R[k].name}</span></div>
-            <div className="rsv-rule-desc">{R[k].desc}</div>
+            <div className="rsv-rule-desc">{R[k].desc}{k === 'evex' && allowed.states && allowed.states.length ? ' An index of states, such as ' + allowed.states[0] + ', gives [∃' + allowed.states[0] + ': State(' + allowed.states[0] + ')] in place of Event.' : ''}</div>
             <div className="rsv-rule-when"><span className="rsv-when-label">How to use:</span> {WHEN[k]}</div>
           </div>
         ))}

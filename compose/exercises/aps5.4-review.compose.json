@@ -1,0 +1,383 @@
+{
+  "compose": 1,
+  "id": "aps5.4-review",
+  "idiom": "aps",
+  "title": "Bare Infinitives, Conjunction and Attachment (§5.4–5.5)",
+  "subtitle": "Altshuler, Parsons & Schwarzschild: bare infinitive complements, and sentences of the chapter summary",
+  "meta": {
+    "source": "after Altshuler, Parsons & Schwarzschild, A Course in Semantics (MIT Press, 2019)"
+  },
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "Rihanna Aparajita Gadarine Nadir Amaya Monday Thursday",
+      "<e,t>": "Leave Laugh Arrive Open Give Investigate Bottle Lawyer Book Reporter PlaneCrash Past",
+      "<e,<e,t>>": "Hear Make InProgress Completed Agent Patient Goal Experiencer On About"
+    },
+    "variables": {
+      "e": "x y z e e' s"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Rihanna"
+      ],
+      "denotation": "Rihanna"
+    },
+    {
+      "words": [
+        "Aparajita"
+      ],
+      "denotation": "Aparajita"
+    },
+    {
+      "words": [
+        "Gadarine"
+      ],
+      "denotation": "Gadarine"
+    },
+    {
+      "words": [
+        "Nadir"
+      ],
+      "denotation": "Nadir"
+    },
+    {
+      "words": [
+        "Amaya"
+      ],
+      "denotation": "Amaya"
+    },
+    {
+      "words": [
+        "Monday"
+      ],
+      "denotation": "Monday"
+    },
+    {
+      "words": [
+        "Thursday"
+      ],
+      "denotation": "Thursday"
+    },
+    {
+      "words": [
+        "leave"
+      ],
+      "denotation": "Leave",
+      "inWords": "{1} is a leaving"
+    },
+    {
+      "words": [
+        "laugh"
+      ],
+      "denotation": "Laugh",
+      "inWords": "{1} is a laughing"
+    },
+    {
+      "words": [
+        "arrive"
+      ],
+      "denotation": "Arrive",
+      "inWords": "{1} is an arriving"
+    },
+    {
+      "words": [
+        "open",
+        "opening"
+      ],
+      "denotation": "Open",
+      "inWords": "{1} is an opening"
+    },
+    {
+      "words": [
+        "give"
+      ],
+      "denotation": "Give",
+      "inWords": "{1} is a giving"
+    },
+    {
+      "words": [
+        "investigated"
+      ],
+      "denotation": "Investigate",
+      "inWords": "{1} is an investigating"
+    },
+    {
+      "words": [
+        "bottle"
+      ],
+      "denotation": "Bottle",
+      "inWords": "{1} is a bottle"
+    },
+    {
+      "words": [
+        "lawyer"
+      ],
+      "denotation": "Lawyer",
+      "inWords": "{1} is a lawyer"
+    },
+    {
+      "words": [
+        "book"
+      ],
+      "denotation": "Book",
+      "inWords": "{1} is a book"
+    },
+    {
+      "words": [
+        "reporter"
+      ],
+      "denotation": "Reporter",
+      "inWords": "{1} is a reporter"
+    },
+    {
+      "words": [
+        "plane-crash"
+      ],
+      "denotation": "PlaneCrash",
+      "inWords": "{1} is a plane crash"
+    },
+    {
+      "words": [
+        "hear"
+      ],
+      "denotation": "Hear",
+      "inWords": "{2} is a hearing of {1}"
+    },
+    {
+      "words": [
+        "make"
+      ],
+      "denotation": "Make",
+      "inWords": "{2} is a causing of {1}"
+    },
+    {
+      "words": [
+        "be"
+      ],
+      "denotation": "InProgress",
+      "inWords": "{1} is in progress in {2}"
+    },
+    {
+      "words": [
+        "have"
+      ],
+      "denotation": "Completed",
+      "inWords": "{1} is completed in {2}"
+    },
+    {
+      "words": [
+        "Past"
+      ],
+      "denotation": "Past",
+      "inWords": "{1} is in the past"
+    },
+    {
+      "words": [
+        "Agent"
+      ],
+      "denotation": "Agent",
+      "inWords": "{1} is the agent of {2}"
+    },
+    {
+      "words": [
+        "Patient"
+      ],
+      "denotation": "Patient",
+      "inWords": "{1} is the patient of {2}"
+    },
+    {
+      "words": [
+        "Goal"
+      ],
+      "denotation": "Goal",
+      "inWords": "{1} is the goal of {2}"
+    },
+    {
+      "words": [
+        "Experiencer"
+      ],
+      "denotation": "Experiencer",
+      "inWords": "{1} is the experiencer of {2}"
+    },
+    {
+      "words": [
+        "on",
+        "On"
+      ],
+      "denotation": "On",
+      "inWords": "{2} is on {1}"
+    },
+    {
+      "words": [
+        "about"
+      ],
+      "denotation": "About",
+      "inWords": "{2} is about {1}"
+    },
+    {
+      "words": [
+        "a"
+      ],
+      "denotation": "∃"
+    },
+    {
+      "words": [
+        "no"
+      ],
+      "denotation": "No"
+    },
+    {
+      "words": [
+        "the"
+      ],
+      "denotation": "The"
+    },
+    {
+      "words": [
+        "∃"
+      ],
+      "denotation": "∃"
+    },
+    {
+      "words": [
+        "himself"
+      ],
+      "kind": "pronoun"
+    },
+    {
+      "words": [
+        "and"
+      ],
+      "kind": "conjunction"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "merge": true,
+      "predCon": true,
+      "indexedDaughter": true,
+      "conjunction": true
+    },
+    "quantifierRaising": true
+  },
+  "exercises": [
+    {
+      "id": "A",
+      "title": "A. Bare infinitive complements (exercise (5.29))",
+      "instructions": "The complement of hear and of make is an event phrase, as the complement of be and have is. The structures are one answer to part [A], which asks for a proposal. Hear and Make are two-place predicates that relate the event of the complement to the event of the higher verb, indexed e'. The hearer is given the role Experiencer, which the book does not use. Raise the event phrase indexed e', then the one indexed e.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Rihanna heard Aparajita leave.",
+          "tree": "[.TP Past [.EP ∃_e' [.VP [.ΘP Experiencer Rihanna ] [.V′ hear [.EP ∃_e [.VP [.ΘP Agent Aparajita ] leave ] ] ] ] ] ]",
+          "targets": [
+            "[∃e: (Agent(Aparajita) ⊓ Leave)(e)]([∃e': (Experiencer(Rihanna) ⊓ Hear(e))(e')](Past(e')))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Rihanna made Aparajita laugh.",
+          "tree": "[.TP Past [.EP ∃_e' [.VP [.ΘP Agent Rihanna ] [.V′ make [.EP ∃_e [.VP [.ΘP Agent Aparajita ] laugh ] ] ] ] ] ]",
+          "targets": [
+            "[∃e: (Agent(Aparajita) ⊓ Laugh)(e)]([∃e': (Agent(Rihanna) ⊓ Make(e))(e')](Past(e')))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "title": "B. High and low adverbials (exercise (5.29), part [E])",
+      "instructions": "On Monday is attached to the verb phrase of hear in the first tree and to that of laugh in the second.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Rihanna heard Aparajita laugh on Monday. (High PP)",
+          "tree": "[.TP Past [.EP ∃_e' [.VP [.VP [.ΘP Experiencer Rihanna ] [.V′ hear [.EP ∃_e [.VP [.ΘP Agent Aparajita ] laugh ] ] ] ] [.PP on Monday ] ] ] ]",
+          "targets": [
+            "[∃e: (Agent(Aparajita) ⊓ Laugh)(e)]([∃e': ((Experiencer(Rihanna) ⊓ Hear(e)) ⊓ On(Monday))(e')](Past(e')))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Rihanna heard Aparajita laugh on Monday. (Low PP)",
+          "tree": "[.TP Past [.EP ∃_e' [.VP [.ΘP Experiencer Rihanna ] [.V′ hear [.EP ∃_e [.VP [.VP [.ΘP Agent Aparajita ] laugh ] [.PP on Monday ] ] ] ] ] ] ]",
+          "targets": [
+            "[∃e: ((Agent(Aparajita) ⊓ Laugh) ⊓ On(Monday))(e)]([∃e': (Experiencer(Rihanna) ⊓ Hear(e))(e')](Past(e')))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "title": "C. Conjoined tense phrases (§5.5)",
+      "instructions": "Conjunction joins two formulas, so each tense phrase needs a translation of its own. Raise every phrase to the TP of its own clause, the determiner phrase last, then translate the LF.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Gadarine arrived, and Nadir opened a bottle.",
+          "tree": "[.TP [.TP Past [.EP ∃_e [.VP [.ΘP Agent Gadarine ] arrive ] ] ] and [.TP Past [.EP ∃_e [.VP [.ΘP Agent Nadir ] [.V′ open [.ΘP Patient [.DP a_x bottle ] ] ] ] ] ] ]",
+          "targets": [
+            "([∃e: (Agent(Gadarine) ⊓ Arrive)(e)](Past(e)) & [∃x: Bottle(x)]([∃e: (Agent(Nadir) ⊓ (Open ⊓ Patient(x)))(e)](Past(e))))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Gadarine arrived, and Nadir was opening a bottle.",
+          "tree": "[.TP [.TP Past [.EP ∃_e [.VP [.ΘP Agent Gadarine ] arrive ] ] ] and [.TP Past [.EP ∃_s [.VP be [.EP ∃_e [.VP [.ΘP Agent Nadir ] [.V′ opening [.ΘP Patient [.DP a_x bottle ] ] ] ] ] ] ] ] ]",
+          "targets": [
+            "([∃e: (Agent(Gadarine) ⊓ Arrive)(e)](Past(e)) & [∃x: Bottle(x)]([∃e: (Agent(Nadir) ⊓ (Open ⊓ Patient(x)))(e)]([∃s: InProgress(e)(s)](Past(s)))))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "title": "D. A reflexive inside an object (§5.5)",
+      "instructions": "The reflexive himself is indexed y and translates as y. No lawyer binds it when the quantifier has the object in its scope. Raise the event phrase, then a book about himself, then no lawyer.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "No lawyer gave Amaya a book about himself.",
+          "tree": "[.TP Past [.EP ∃_e [.VP [.ΘP Agent [.DP no_y lawyer ] ] [.V′ give [.VP [.ΘP Goal Amaya ] [.V′ give [.ΘP Patient [.DP a_x [.NP book [.PP about himself_y ] ] ] ] ] ] ] ] ] ]",
+          "targets": [
+            "[No y: Lawyer(y)]([∃x: (Book ⊓ About(y))(x)]([∃e: (Agent(y) ⊓ (Give ⊓ (Goal(Amaya) ⊓ (Give ⊓ Patient(x)))))(e)](Past(e))))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E",
+      "title": "E. Three attachments of one phrase (§5.5)",
+      "instructions": "The book gives the sentence as an example of a three-way attachment ambiguity. Each tree is an LF. On Thursday describes the crash in the first, the investigating in the second, and the state of its completion in the third.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "The reporter had investigated a plane crash on Thursday. (the crash)",
+          "tree": "[.TP [.DP the_x reporter ] [.TP [.DP a_y [.NP plane-crash [.PP on Thursday ] ] ] [.TP [.EP ∃_e [.VP [.ΘP Agent x ] [.V′ investigated [.ΘP Patient y ] ] ] ] [.TP [.EP ∃_s [.VP have e ] ] [.TP Past s ] ] ] ] ]",
+          "targets": [
+            "[The x: Reporter(x)]([∃y: (PlaneCrash ⊓ On(Thursday))(y)]([∃e: (Agent(x) ⊓ (Investigate ⊓ Patient(y)))(e)]([∃s: Completed(e)(s)](Past(s)))))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "The reporter had investigated a plane crash on Thursday. (the investigating)",
+          "tree": "[.TP [.DP the_x reporter ] [.TP [.DP a_y plane-crash ] [.TP [.EP ∃_e [.VP [.VP [.ΘP Agent x ] [.V′ investigated [.ΘP Patient y ] ] ] [.PP on Thursday ] ] ] [.TP [.EP ∃_s [.VP have e ] ] [.TP Past s ] ] ] ] ]",
+          "targets": [
+            "[The x: Reporter(x)]([∃y: PlaneCrash(y)]([∃e: ((Agent(x) ⊓ (Investigate ⊓ Patient(y))) ⊓ On(Thursday))(e)]([∃s: Completed(e)(s)](Past(s)))))"
+          ]
+        },
+        {
+          "id": "d3",
+          "sentence": "The reporter had investigated a plane crash on Thursday. (the completion)",
+          "tree": "[.TP [.DP the_x reporter ] [.TP [.DP a_y plane-crash ] [.TP [.EP ∃_e [.VP [.ΘP Agent x ] [.V′ investigated [.ΘP Patient y ] ] ] ] [.TP [.EP ∃_s [.VP [.VP have e ] [.PP on Thursday ] ] ] [.TP Past s ] ] ] ] ]",
+          "targets": [
+            "[The x: Reporter(x)]([∃y: PlaneCrash(y)]([∃e: (Agent(x) ⊓ (Investigate ⊓ Patient(y)))(e)]([∃s: (Completed(e) ⊓ On(Thursday))(s)](Past(s)))))"
+          ]
+        }
+      ]
+    }
+  ]
+}

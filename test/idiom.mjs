@@ -69,7 +69,7 @@ function toDefaultIdiom(root, sol, set) {
     const s = sol[node.id], L = node.label || 'X', kids = node.children;
     if (s.rule === 'EvExist') {
       const body = kids.find((c) => !(c.word && /^∃_/.test(c.word)));
-      return '[.' + L + ' ' + put('∃ev', E.parseCore('λP.∃x.(Event(x) ∧ P(x))')) + ' ' + walk(body) + ' ]';
+      return '[.' + L + ' ' + (/^\[∃[^:]*: State\(/.test(sl(s.term)) ? put('∃st', E.parseCore('λP.∃x.(State(x) ∧ P(x))')) : put('∃ev', E.parseCore('λP.∃x.(Event(x) ∧ P(x))'))) + ' ' + walk(body) + ' ]';
     }
     if (s.rule === 'Conjunction') {
       const [a, b] = kids.filter((c) => !(F.slLeaf(c, set) || {}).marker || (c.children && c.children.length));
@@ -98,6 +98,7 @@ function lfsOf(root, set, max) {
   for (let i = 0; i < out.length; i++) {
     if (out[i].steps === max) continue;
     for (const n of F.toRaiseSL(out[i].root, set)) for (const site of F.landingSitesSL(out[i].root, n.id)) {
+      if (max > 2 && !/^(TP|EP|NegP)$/.test(site.label || '')) continue;   // with three phrases or more, the nodes a quantifier can have a scope at
       const t = F.applyQRSL(out[i].root, n.id, site.id, set), k = bare(t);
       if (!seen.has(k)) { seen.add(k); out.push({ root: t, steps: out[i].steps + 1 }); }
     }
@@ -120,14 +121,14 @@ for (const file of fs.readdirSync(DIR).filter((f) => f.endsWith('.compose.json')
   for (const g of set.groups) for (const p of g.problems) {
     const id0 = key + ' | ' + g.id + '.' + p.id;
     const base = F.parseTree(p.tree), targets = p.targets && p.targets.length ? p.targets : [null];
-    const lfs = set.config.qr ? lfsOf(base, set, 3).map((x) => { const sol = F.solveTree(x.root, set); return Object.assign(x, { sol, r: sol[x.root.id] }); }) : null;
+    const lfs = set.config.qr ? lfsOf(base, set, Math.max(1, F.toRaiseSL(base, set).length)).map((x) => { const sol = F.solveTree(x.root, set); return Object.assign(x, { sol, r: sol[x.root.id] }); }) : null;
     if (lfs && !(p.targets && p.targets.length)) ok(!lfs.some((x) => x.r && tstr(x.r.type) === 't'), id0 + ': no target, and yet an LF of it has a translation');
     if (lfs && p.targets && p.targets.length > 1) ok(lfs.filter((x) => x.r && tstr(x.r.type) === 't').every((x) => p.targets.some((t) => E.equivACη(x.r.term, readSL(F.splitTarget(t, set.notation).formula)))), id0 + ': an LF gives a reading that is not asked for');
     for (const [ti, target] of targets.entries()) {
     const id = id0 + (targets.length > 1 ? ' t' + ti : '');
     // the base structure where it translates as it stands, and otherwise the LF nearest to it that gives the target
     const hit = target && lfs && !(F.solveTree(base, set)[base.id]) ? lfs.find((x) => x.r && sl(x.r.term) === F.splitTarget(target, set.notation).formula) : null;
-    if (hit) { raised++; ok(hit.steps <= 2, id + ': reached in ' + hit.steps + ' raises'); lines.push(id + ' | raised | ' + bare(hit.root)); }
+    if (hit) { raised++; ok(hit.steps <= F.toRaiseSL(base, set).length, id + ': reached in ' + hit.steps + ' raises'); lines.push(id + ' | raised | ' + bare(hit.root)); }
     const root = hit ? hit.root : base, sol = F.solveTree(root, set), r = sol[root.id];
     lines.push(id + ' | ' + (r ? sl(r.term) + ' :: ' + tstr(r.type) : 'NO TRANSLATION'));
 
@@ -180,7 +181,7 @@ for (const file of fs.readdirSync(DIR).filter((f) => f.endsWith('.compose.json')
     }
   }
 }
-ok(solved >= 40 && raised >= 15 && blocked >= 2, 'coverage: ' + solved + ' solved, ' + blocked + ' blocked');
+ok(solved >= 110 && raised >= 50 && blocked >= 4, 'coverage: ' + solved + ' solved, ' + blocked + ' blocked');
 
 /* ---- D. matching across notations ----------------------------------------- */
 const same = (a, b) => E.equivACη(readSL(a), readSL(b));
@@ -276,6 +277,18 @@ ok(F.splitTarget('every > some (inverse): ∀x.P(x)', 'cc').formula === '∀x.P(
   ok(F.slWords(L.visited.term, set) === null, 'a predicate with no argument is no sentence');
 }
 
+/* ---- states (S166) ----------------------------------------------------------- */
+{
+  const at = (set, src) => { const t = F.parseTree(src), m = F.solveTree(t, set)[t.id]; return m ? sl(m.term) : 'none'; };
+  ok(at(sets['aps4.5-states'], '[.EP ∃_s [.VP [.ΘP Hold Natchaya ] nervous ] ]') === '[∃s: State(s)]((Hold(Natchaya) ⊓ Nervous)(s))', 'an index of states gives State, as in (47)');
+  ok(at(sets['aps4.5-states'], '[.EP ∃_e [.VP [.ΘP Hold Natchaya ] nervous ] ]') === '[∃e: Event(e)]((Hold(Natchaya) ⊓ Nervous)(e))', 'and any other index Event, as in (24)');
+  ok(/Event/.test(at(sets['aps4.1-events'], '[.EP ∃_s [.VP [.ΘP Agent Jack ] ran ] ]')), 'a worksheet that names no index of states has Event throughout');
+  // a wrong order of raising leaves a variable free, so the formula is not the target
+  const s3 = sets['aps5.3-perfect'], pr = s3.groups.find((g) => g.id === 'C').problems[2], all = lfsOf(F.parseTree(pr.tree), s3, 4).map((x) => ({ x, r: F.solveTree(x.root, s3)[x.root.id] })).filter((y) => y.r && tstr(y.r.type) === 't');
+  const met = all.filter((y) => E.equivACη(y.r.term, readSL(pr.targets[0])));
+  ok(met.length > 0 && all.filter((y) => !met.includes(y)).every((y) => E.freeVars(y.r.term).size > 0), 'three event phrases and a quantifier: every LF without a free variable is the target');
+}
+
 /* ---- D. diagnostics ---------------------------------------------------------- */
 {
   const mk = (over) => Object.assign({ compose: 1, idiom: 'aps', title: 't', domain: { constants: { e: 'Jack', '<e,t>': 'Sang' }, variables: { e: 'x' } },
@@ -286,6 +299,7 @@ ok(F.splitTarget('every > some (inverse): ∀x.P(x)', 'cc').formula === '∀x.P(
   const warns = (o) => F.parseFile(JSON.stringify(o), 'x', { collect: true }).diagnostics.filter((x) => x.level === 'warn').map((x) => x.path);
   ok(warns(mk({ rules: { wellformednessFilter: ['A'] } })).length === 0 && warns(mk({ rules: { wellformednessFilter: ['Z'] } })).includes('rules.wellformednessFilter'), 'the filter is asked for in a group there is');
   ok(warns(mk({ lexicon: [{ words: ['Jack'], denotation: 'Jack' }, { words: ['sang'], denotation: 'Sang', inWords: 'sang' }] })).includes('lexicon[1].inWords'), 'words with no place for the argument are a warning');
+  ok(errs(mk({ rules: { stateIndices: ['x'] } })).includes('rules.stateIndices') && errs(mk({ rules: { stateIndices: ['q'] } })).includes('rules.stateIndices'), 'State has to be declared, and the index a variable');
   ok(errs(mk({ idiom: 'xyz' })).includes('idiom'), 'unknown idiom is an error');
   ok(errs(mk({ lexicon: [{ words: ['Jack'], denotation: 'Jack' }, { words: ['sang'], denotation: 'Sung' }] })).includes('lexicon[1].denotation'), 'an undeclared symbol is an error');
   ok(errs(mk({ lexicon: [{ words: ['Jack'], denotation: 'Jack' }, { words: ['sang'], denotation: 'λx.Sang(x)' }, { words: ['he'], kind: 'pronouns' }] })).includes('lexicon[2].kind'), 'unknown kind is an error');

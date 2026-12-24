@@ -1269,13 +1269,16 @@
     }
     return { ok: false, reason: 'Neither daughter is an indexed quantifier symbol.' };
   }
-  function slEvExist(l, r) {
+  // S166: the book writes (24) with Event, and translates statives with State ((47)–(49),
+  // exercise (4.10)) with no rule of their own. A worksheet names the indices that are states.
+  const slIsState = (set, u) => !!(set && set.config && Array.isArray(set.config.states) && set.config.states.includes(u));
+  function slEvExist(l, r, set) {
     for (const [d, b] of [[l, r], [r, l]]) {
       // The rule is keyed to the event-existential head, written ∃ in the tree, and
       // not to a determiner that happens to translate as ∃ (a, some).
       if (d.index && d.word === '∃' && E.slIsQuantSym(d.term) && E.slQuantLabel(d.term.name) === '∃' && slCategory(b) === 'pred1') {
         const u = d.index;
-        const raw = E.App(E.App(d.term, E.Lam(u, E.App(E.Sym('Event'), E.Sym(u)))), E.Lam(u, norm(E.App(b.term, E.Sym(u)))));
+        const raw = E.App(E.App(d.term, E.Lam(u, E.App(E.Sym(slIsState(set, u) ? 'State' : 'Event'), E.Sym(u)))), E.Lam(u, norm(E.App(b.term, E.Sym(u)))));
         return { ok: true, term: raw, raw, type: 't', typed: true };
       }
     }
@@ -1339,7 +1342,7 @@
         ? { ok: true, term: E.Lam(rel.index, real[0].term), raw: E.Lam(rel.index, real[0].term), type: { from: set.typeEnv[rel.index] || 'e', to: 't' }, typed: true }
         : { ok: false, reason: 'RelPro abstracts over a formula, and the sister of the relative pronoun is ' + slIsA(real[0]) + '.' })
       : { ok: false, reason: 'RelPro applies to a node whose daughters are an indexed relative pronoun and one other.' });
-    put('evex', !ready ? pending : two ? slEvExist(real[0], real[1]) : { ok: false, reason: 'EvExist combines exactly two daughters; ' + count(real.length) });
+    put('evex', !ready ? pending : two ? slEvExist(real[0], real[1], set) : { ok: false, reason: 'EvExist combines exactly two daughters; ' + count(real.length) });
     if (two && !out[0].typed) out[0].orders = slOrders(real[0], real[1]);
     // Chapter 4 translates the event phrase by EvExist (24). Where that rule is
     // on and applies, IndexedDaughter would leave the sentence a quantifier with
@@ -1357,7 +1360,7 @@
   /* ---- a formula of SL in words (S165) -------------------------------------
      From the lexicon entries' own `inWords`: "{2} visited {1}", where {1} is the
      argument written first. Where a predicate has none, there are no words. */
-  const SL_WORDS = { Event: '{1} is an event' };
+  const SL_WORDS = { Event: '{1} is an event', State: '{1} is a state' };
   const SL_Q_WORDS = { '∀': (u, a, b) => 'for every ' + u + ' such that ' + a + ', ' + b, '∃': (u, a, b) => 'for some ' + u + ' such that ' + a + ', ' + b,
     No: (u, a, b) => 'for no ' + u + ' such that ' + a + ', ' + b, The: (u, a, b) => 'for the one ' + u + ' such that ' + a + ', ' + b };
   function slWords(term, set) {
@@ -1603,6 +1606,7 @@
       return Object.assign(base, { idiom: 'aps', fa: false, pm: false, pa: false, ifa: false, mereology: false, presup: false,
         merge: comp.merge !== false, predcon: comp.predCon !== false, idx: comp.indexedDaughter !== false,
         conj: comp.conjunction !== false, relpro: !!comp.relPro, evex: !!comp.evExist,
+        states: Array.isArray(r.stateIndices) ? r.stateIndices.map(String) : [],   // S166
         filter: Array.isArray(r.wellformednessFilter) ? r.wellformednessFilter.map(String) : !!r.wellformednessFilter });   // S165: true, or the ids of groups
     }
     const shiftKeys = Array.isArray(r.typeShifts) ? r.typeShifts : [];
@@ -1839,6 +1843,11 @@
       set.groups.push(group);
     });
 
+    // S166: an index of states is a declared variable, and State a declared predicate
+    if (set.idiom === 'aps') (set.config.states || []).forEach((u) => {
+      if (set.typeEnv[u] === undefined || set.constEnv[u] !== undefined) diag('error', 'rules.stateIndices', '"' + u + '" is not a declared variable');
+      else if (set.typeEnv.State === undefined) diag('error', 'rules.stateIndices', 'declare State, a one-place predicate, in domain.constants');
+    });
     // S165: a group the filter's step is asked for in has to be there
     // (the mark is on the exercise: an id is one of its own group only)
     const asks = set.config && set.config.filter;
@@ -2158,13 +2167,13 @@
   ].join('\n');
 
   // Characters a tree label or a leaf word can carry that pdfLaTeX's text
-  // mode lacks (S86: the aps sheets label nodes V′ and θP and have the leaf ∃).
-  const LATEX_TEXT_UNICODE = { '′': "\\ensuremath{'}", '″': "\\ensuremath{''}", 'θ': '\\ensuremath{\\theta}',
+  // mode lacks (S86: the aps sheets label nodes V′ and ΘP and have the leaf ∃).
+  const LATEX_TEXT_UNICODE = { '′': "\\ensuremath{'}", '″': "\\ensuremath{''}", 'θ': '\\ensuremath{\\theta}', 'Θ': '\\ensuremath{\\Theta}',
     'λ': '\\ensuremath{\\lambda}', '∃': '\\ensuremath{\\exists}', '∀': '\\ensuremath{\\forall}', '¬': '\\ensuremath{\\neg}' };
   function latexTextEscape(str) {
     // ASCII specials first, then the Unicode, so no inserted command is re-escaped
     return String(str).replace(/[\\{}$&#^_%~]/g, (c) => ({ '\\': '\\textbackslash{}', '{': '\\{', '}': '\\}', '$': '\\$', '&': '\\&', '#': '\\#', '^': '\\^{}', '_': '\\_', '%': '\\%', '~': '\\~{}' }[c]))
-      .replace(/[′″θλ∃∀¬]/g, (c) => LATEX_TEXT_UNICODE[c]);
+      .replace(/[′″θΘλ∃∀¬]/g, (c) => LATEX_TEXT_UNICODE[c]);
   }
 
   function derivationToLaTeX(root, solution, opts) {

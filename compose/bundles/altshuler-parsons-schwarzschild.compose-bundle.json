@@ -795,9 +795,9 @@
         "domain": {
           "multiLetterNames": true,
           "constants": {
-            "e": "Jack Jill Boston",
-            "<e,t>": "Wedding Called Discussed Tourist Smiled Event",
-            "<e,<e,t>>": "Agent Patient In"
+            "e": "Jack Jill Boston Hollywood",
+            "<e,t>": "Wedding Called Discussed Tourist Smiled Event Fell Ran Ventured Neglected Plant Die Letter Sent",
+            "<e,<e,t>>": "Agent Patient In Into Goal"
           },
           "variables": {
             "e": "x y z e s"
@@ -815,6 +815,12 @@
               "Jill"
             ],
             "denotation": "Jill"
+          },
+          {
+            "words": [
+              "Hollywood"
+            ],
+            "denotation": "Hollywood"
           },
           {
             "words": [
@@ -856,6 +862,82 @@
             ],
             "denotation": "Smiled",
             "inWords": "{1} is a smiling"
+          },
+          {
+            "words": [
+              "fell"
+            ],
+            "denotation": "Fell",
+            "inWords": "{1} is a falling"
+          },
+          {
+            "words": [
+              "ran"
+            ],
+            "denotation": "Ran",
+            "inWords": "{1} is a running"
+          },
+          {
+            "words": [
+              "ventured"
+            ],
+            "denotation": "Ventured",
+            "inWords": "{1} is a venturing"
+          },
+          {
+            "words": [
+              "neglected"
+            ],
+            "denotation": "Neglected",
+            "inWords": "{1} is neglected"
+          },
+          {
+            "words": [
+              "plant"
+            ],
+            "denotation": "Plant",
+            "inWords": "{1} is a plant"
+          },
+          {
+            "words": [
+              "die"
+            ],
+            "denotation": "Die",
+            "inWords": "{1} is a dying"
+          },
+          {
+            "words": [
+              "letter"
+            ],
+            "denotation": "Letter",
+            "inWords": "{1} is a letter"
+          },
+          {
+            "words": [
+              "sent"
+            ],
+            "denotation": "Sent",
+            "inWords": "{1} is a sending"
+          },
+          {
+            "words": [
+              "Goal"
+            ],
+            "denotation": "Goal",
+            "inWords": "{1} is the goal of {2}"
+          },
+          {
+            "words": [
+              "into"
+            ],
+            "denotation": "Into",
+            "inWords": "{2} is into {1}"
+          },
+          {
+            "words": [
+              "not"
+            ],
+            "denotation": "¬"
           },
           {
             "words": [
@@ -916,7 +998,7 @@
               {
                 "id": "d1",
                 "sentence": "Jill called Jack.",
-                "tree": "[.EP ∃_e [.VP [.θP Agent Jill ] [.V′ called [.θP Patient Jack ] ] ] ]",
+                "tree": "[.EP ∃_e [.VP [.ΘP Agent Jill ] [.V′ called [.ΘP Patient Jack ] ] ] ]",
                 "targets": [
                   "[∃e: Event(e)]((Agent(Jill) ⊓ (Called ⊓ Patient(Jack)))(e))"
                 ],
@@ -934,7 +1016,7 @@
               {
                 "id": "d1",
                 "sentence": "Jack discussed a wedding in Boston.",
-                "tree": "[.EP [.DP a_x wedding ] [.EP ∃_e [.VP [.θP Agent Jack ] [.V′ [.V′ discussed [.θP Patient x ] ] [.PP in Boston ] ] ] ] ]",
+                "tree": "[.EP [.DP a_x wedding ] [.EP ∃_e [.VP [.ΘP Agent Jack ] [.V′ [.V′ discussed [.ΘP Patient x ] ] [.PP in Boston ] ] ] ] ]",
                 "targets": [
                   "[∃x: Wedding(x)]([∃e: Event(e)]((Agent(Jack) ⊓ ((Discussed ⊓ Patient(x)) ⊓ In(Boston)))(e)))"
                 ],
@@ -952,7 +1034,7 @@
               {
                 "id": "d1",
                 "sentence": "Every tourist smiled. (raised to EP)",
-                "tree": "[.EP [.DP every_x tourist ] [.EP ∃_e [.VP [.θP Agent x ] smiled ] ] ]",
+                "tree": "[.EP [.DP every_x tourist ] [.EP ∃_e [.VP [.ΘP Agent x ] smiled ] ] ]",
                 "targets": [
                   "[∀x: Tourist(x)]([∃e: Event(e)]((Agent(x) ⊓ Smiled)(e)))"
                 ],
@@ -963,7 +1045,7 @@
               {
                 "id": "d2",
                 "sentence": "Every tourist smiled. (raised to VP)",
-                "tree": "[.EP ∃_e [.VP [.DP every_x tourist ] [.VP [.θP Agent x ] smiled ] ] ]",
+                "tree": "[.EP ∃_e [.VP [.DP every_x tourist ] [.VP [.ΘP Agent x ] smiled ] ] ]",
                 "reading": {
                   "section": "4.2"
                 }
@@ -978,7 +1060,7 @@
               {
                 "id": "d1",
                 "sentence": "Every tourist smiled.",
-                "tree": "[.EP ∃_e [.VP [.θP Agent [.DP every_x tourist ] ] smiled ] ]",
+                "tree": "[.EP ∃_e [.VP [.ΘP Agent [.DP every_x tourist ] ] smiled ] ]",
                 "targets": [
                   "[∀x: Tourist(x)]([∃e: Event(e)]((Agent(x) ⊓ Smiled)(e)))"
                 ]
@@ -986,9 +1068,952 @@
               {
                 "id": "d2",
                 "sentence": "Jack discussed a wedding in Boston.",
-                "tree": "[.EP ∃_e [.VP [.θP Agent Jack ] [.V′ [.V′ discussed [.θP Patient [.DP a_x wedding ] ] ] [.PP in Boston ] ] ] ]",
+                "tree": "[.EP ∃_e [.VP [.ΘP Agent Jack ] [.V′ [.V′ discussed [.ΘP Patient [.DP a_x wedding ] ] ] [.PP in Boston ] ] ] ]",
                 "targets": [
                   "[∃x: Wedding(x)]([∃e: Event(e)]((Agent(Jack) ⊓ ((Discussed ⊓ Patient(x)) ⊓ In(Boston)))(e)))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "E",
+            "title": "E. Intransitive verbs and a goal (exercises (4.1) and (4.4))",
+            "instructions": "The verb fall takes a patient and the verb run takes an agent (§4.1). Into translates as Into, a two-place predicate that relates entities to sets of events. The three structures for the last sentence differ in where into Hollywood is attached (figures 4.6 and 4.7). One of them has no translation.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Jack fell.",
+                "tree": "[.EP ∃_e [.VP [.ΘP Patient Jack ] fell ] ]",
+                "targets": [
+                  "[∃e: Event(e)]((Patient(Jack) ⊓ Fell)(e))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "Jack ran.",
+                "tree": "[.EP ∃_e [.VP [.ΘP Agent Jack ] ran ] ]",
+                "targets": [
+                  "[∃e: Event(e)]((Agent(Jack) ⊓ Ran)(e))"
+                ]
+              },
+              {
+                "id": "d3",
+                "sentence": "Jack ventured into Hollywood. (figure 4.6)",
+                "tree": "[.EP ∃_e [.VP [.ΘP Agent Jack ] [.V′ ventured [.PP into Hollywood ] ] ] ]",
+                "targets": [
+                  "[∃e: Event(e)]((Agent(Jack) ⊓ (Ventured ⊓ Into(Hollywood)))(e))"
+                ]
+              },
+              {
+                "id": "d4",
+                "sentence": "Jack ventured into Hollywood. (figure 4.7, left)",
+                "tree": "[.EP ∃_e [.VP [.VP [.ΘP Agent Jack ] ventured ] [.PP into Hollywood ] ] ]",
+                "targets": [
+                  "[∃e: Event(e)](((Agent(Jack) ⊓ Ventured) ⊓ Into(Hollywood))(e))"
+                ]
+              },
+              {
+                "id": "d5",
+                "sentence": "Jack ventured into Hollywood. (figure 4.7, right)",
+                "tree": "[.EP [.EP ∃_e [.VP [.ΘP Agent Jack ] ventured ] ] [.PP into Hollywood ] ]"
+              }
+            ]
+          },
+          {
+            "id": "F",
+            "title": "F. The structures of chapter 3 (exercise (4.1), part [C])",
+            "instructions": "The trees have no thematic role heads (figure 4.4), and the verbs are one-place predicates of events. The first tree has a translation. It says of Jack that he is an event of falling. The second has a node with no translation.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Jack fell. (figure 4.4)",
+                "tree": "[.VP Jack fell ]",
+                "targets": [
+                  "Fell(Jack)"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "Jill called Jack. (figure 4.4)",
+                "tree": "[.VP Jill [.V′ called Jack ] ]"
+              }
+            ]
+          },
+          {
+            "id": "G",
+            "title": "G. Negation and a quantifier (exercise (4.6))",
+            "instructions": "The base structure is that of figure 4.9. The determiner phrase can be adjoined to EP, under not, or to NegP, over it. Find both readings.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Every neglected plant didn’t die.",
+                "tree": "[.NegP not [.EP ∃_e [.VP [.ΘP Patient [.DP every_x [.NP neglected plant ] ] ] die ] ] ]",
+                "targets": [
+                  "not > every: ¬([∀x: (Neglected ⊓ Plant)(x)]([∃e: Event(e)]((Patient(x) ⊓ Die)(e))))",
+                  "every > not: [∀x: (Neglected ⊓ Plant)(x)](¬([∃e: Event(e)]((Patient(x) ⊓ Die)(e))))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "H",
+            "title": "H. A ditransitive verb (exercise (4.7))",
+            "instructions": "The verb sent stands in the tree twice, and each copy translates as Sent (figure 4.12). Goal is the thematic role head of the indirect object. Raise a letter, then translate the LF.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Jack sent Jill a letter.",
+                "tree": "[.EP ∃_e [.VP [.ΘP Agent Jack ] [.V′ sent [.VP [.ΘP Goal Jill ] [.V′ sent [.ΘP Patient [.DP a_x letter ] ] ] ] ] ] ]",
+                "targets": [
+                  "[∃x: Letter(x)]([∃e: Event(e)]((Agent(Jack) ⊓ (Sent ⊓ (Goal(Jill) ⊓ (Sent ⊓ Patient(x)))))(e)))"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "aps4.5-states",
+      "title": "States (§4.5)",
+      "content": {
+        "compose": 1,
+        "id": "aps4.5-states",
+        "idiom": "aps",
+        "title": "States (§4.5)",
+        "subtitle": "Altshuler, Parsons & Schwarzschild: stative predicates, Hold and Theme, with each base structure given",
+        "meta": {
+          "source": "after Altshuler, Parsons & Schwarzschild, A Course in Semantics (MIT Press, 2019)"
+        },
+        "domain": {
+          "multiLetterNames": true,
+          "constants": {
+            "e": "Natchaya Aparan Gadarine Fido Avi Natalie UCLA Nixon NinePM",
+            "<e,t>": "Nervous Deserted Own Know Closing InProgress Completed State",
+            "<e,<e,t>>": "Hold Theme Of By"
+          },
+          "variables": {
+            "e": "x y z e s"
+          }
+        },
+        "lexicon": [
+          {
+            "words": [
+              "Natchaya"
+            ],
+            "denotation": "Natchaya"
+          },
+          {
+            "words": [
+              "Aparan"
+            ],
+            "denotation": "Aparan"
+          },
+          {
+            "words": [
+              "Gadarine"
+            ],
+            "denotation": "Gadarine"
+          },
+          {
+            "words": [
+              "Fido"
+            ],
+            "denotation": "Fido"
+          },
+          {
+            "words": [
+              "Avi"
+            ],
+            "denotation": "Avi"
+          },
+          {
+            "words": [
+              "Natalie"
+            ],
+            "denotation": "Natalie"
+          },
+          {
+            "words": [
+              "UCLA"
+            ],
+            "denotation": "UCLA"
+          },
+          {
+            "words": [
+              "Nixon"
+            ],
+            "denotation": "Nixon"
+          },
+          {
+            "words": [
+              "9pm"
+            ],
+            "denotation": "NinePM"
+          },
+          {
+            "words": [
+              "nervous"
+            ],
+            "denotation": "Nervous",
+            "inWords": "{1} is a state of being nervous"
+          },
+          {
+            "words": [
+              "deserted"
+            ],
+            "denotation": "Deserted",
+            "inWords": "{1} is a state of being deserted"
+          },
+          {
+            "words": [
+              "owns"
+            ],
+            "denotation": "Own",
+            "inWords": "{1} is a state of owning"
+          },
+          {
+            "words": [
+              "knows"
+            ],
+            "denotation": "Know",
+            "inWords": "{1} is a state of knowing"
+          },
+          {
+            "words": [
+              "closing"
+            ],
+            "denotation": "Closing",
+            "inWords": "{1} is a closing"
+          },
+          {
+            "words": [
+              "was-in-progress"
+            ],
+            "denotation": "InProgress",
+            "inWords": "{1} is a state of being in progress"
+          },
+          {
+            "words": [
+              "was-completed"
+            ],
+            "denotation": "Completed",
+            "inWords": "{1} is a state of being completed"
+          },
+          {
+            "words": [
+              "Hold"
+            ],
+            "denotation": "Hold",
+            "inWords": "{2} holds of {1}"
+          },
+          {
+            "words": [
+              "Theme"
+            ],
+            "denotation": "Theme",
+            "inWords": "{1} is the theme of {2}"
+          },
+          {
+            "words": [
+              "of"
+            ],
+            "denotation": "Of",
+            "inWords": "{2} is of {1}"
+          },
+          {
+            "words": [
+              "by"
+            ],
+            "denotation": "By",
+            "inWords": "{2} is by {1}"
+          },
+          {
+            "words": [
+              "the"
+            ],
+            "denotation": "The"
+          },
+          {
+            "words": [
+              "∃"
+            ],
+            "denotation": "∃"
+          },
+          {
+            "words": [
+              "it"
+            ],
+            "kind": "pronoun"
+          }
+        ],
+        "rules": {
+          "composition": {
+            "merge": true,
+            "predCon": true,
+            "indexedDaughter": true,
+            "conjunction": false,
+            "evExist": true
+          },
+          "quantifierRaising": true,
+          "stateIndices": [
+            "s"
+          ]
+        },
+        "exercises": [
+          {
+            "id": "A",
+            "title": "A. Adjectives and the holder of a state (§4.5)",
+            "instructions": "An adjective translates as a one-place predicate of states. Hold is the thematic role head for the entity that is in the state. EvExist translates the phrase headed by an ∃ indexed s with State, as in (47) and (48): [∃s: State(s)](α′(s)). The copula has no part in the translation and is left out of the tree.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Natchaya is nervous.",
+                "tree": "[.EP ∃_s [.VP [.ΘP Hold Natchaya ] nervous ] ]",
+                "targets": [
+                  "[∃s: State(s)]((Hold(Natchaya) ⊓ Nervous)(s))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "Aparan is deserted.",
+                "tree": "[.EP ∃_s [.VP [.ΘP Hold Aparan ] deserted ] ]",
+                "targets": [
+                  "[∃s: State(s)]((Hold(Aparan) ⊓ Deserted)(s))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "B",
+            "title": "B. Stative verbs and their themes (§4.5, exercise (4.10))",
+            "instructions": "The object of a stative verb describes the theme of the state, and Theme is its thematic role head. The first sentence is (49).",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Gadarine owns Fido.",
+                "tree": "[.EP ∃_s [.VP [.ΘP Hold Gadarine ] [.V′ owns [.ΘP Theme Fido ] ] ] ]",
+                "targets": [
+                  "[∃s: State(s)]((Hold(Gadarine) ⊓ (Own ⊓ Theme(Fido)))(s))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "Avi knows Natalie.",
+                "tree": "[.EP ∃_s [.VP [.ΘP Hold Avi ] [.V′ knows [.ΘP Theme Natalie ] ] ] ]",
+                "targets": [
+                  "[∃s: State(s)]((Hold(Avi) ⊓ (Know ⊓ Theme(Natalie)))(s))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "C",
+            "title": "C. States of events (exercise (4.17), parts [D] and [F])",
+            "instructions": "The noun closing translates as a one-place predicate of events. Part [D] treats was in progress as a single stative verb, and part [F] treats was completed in the same way. In the first tree, raise the determiner phrase. In the second, the pronoun is indexed x and nothing binds it, so x is free in the translation.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "The closing of UCLA by Nixon was in progress.",
+                "tree": "[.EP ∃_s [.VP [.ΘP Hold [.DP the_x [.NP [.N′ closing [.PP of UCLA ] ] [.PP by Nixon ] ] ] ] was-in-progress ] ]",
+                "targets": [
+                  "[The x: ((Closing ⊓ Of(UCLA)) ⊓ By(Nixon))(x)]([∃s: State(s)]((Hold(x) ⊓ InProgress)(s)))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "It was completed by 9 p.m.",
+                "tree": "[.EP ∃_s [.VP [.VP [.ΘP Hold it_x ] was-completed ] [.PP by 9pm ] ] ]",
+                "targets": [
+                  "[∃s: State(s)](((Hold(x) ⊓ Completed) ⊓ By(NinePM))(s))"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "aps4.6-adverbials",
+      "title": "Adverbial Modifiers (§4.6–4.7)",
+      "content": {
+        "compose": 1,
+        "id": "aps4.6-adverbials",
+        "idiom": "aps",
+        "title": "Adverbial Modifiers (§4.6–4.7)",
+        "subtitle": "Altshuler, Parsons & Schwarzschild: adverbs and adverbial phrases as predicates of events, then the sentences of the chapter summary",
+        "meta": {
+          "source": "after Altshuler, Parsons & Schwarzschild, A Course in Semantics (MIT Press, 2019)"
+        },
+        "domain": {
+          "multiLetterNames": true,
+          "constants": {
+            "e": "Jack Nadir Nixon UCLA Aparajita Baboloki Arash Miami Feb42000 July11",
+            "<e,t>": "Sang Walked Smiled Cried Assembled Closed Closing Observed Praise Run Bought Called Avoided Spoke Quiet Noisy Broadly Clumsy Loud Quick Careful Metal Bookcase Passenger Gift Student Manager Athlete Politician Doctor Event",
+            "<e,<e,t>>": "Agent Patient On Of By For From To"
+          },
+          "variables": {
+            "e": "x y z e"
+          }
+        },
+        "lexicon": [
+          {
+            "words": [
+              "Jack"
+            ],
+            "denotation": "Jack"
+          },
+          {
+            "words": [
+              "Nadir"
+            ],
+            "denotation": "Nadir"
+          },
+          {
+            "words": [
+              "Nixon"
+            ],
+            "denotation": "Nixon"
+          },
+          {
+            "words": [
+              "UCLA"
+            ],
+            "denotation": "UCLA"
+          },
+          {
+            "words": [
+              "Aparajita"
+            ],
+            "denotation": "Aparajita"
+          },
+          {
+            "words": [
+              "Baboloki"
+            ],
+            "denotation": "Baboloki"
+          },
+          {
+            "words": [
+              "Arash"
+            ],
+            "denotation": "Arash"
+          },
+          {
+            "words": [
+              "Miami"
+            ],
+            "denotation": "Miami"
+          },
+          {
+            "words": [
+              "February-4-2000"
+            ],
+            "denotation": "Feb42000"
+          },
+          {
+            "words": [
+              "July-11"
+            ],
+            "denotation": "July11"
+          },
+          {
+            "words": [
+              "sang"
+            ],
+            "denotation": "Sang",
+            "inWords": "{1} is a singing"
+          },
+          {
+            "words": [
+              "walked"
+            ],
+            "denotation": "Walked",
+            "inWords": "{1} is a walking"
+          },
+          {
+            "words": [
+              "smiled"
+            ],
+            "denotation": "Smiled",
+            "inWords": "{1} is a smiling"
+          },
+          {
+            "words": [
+              "cried"
+            ],
+            "denotation": "Cried",
+            "inWords": "{1} is a crying"
+          },
+          {
+            "words": [
+              "assembled"
+            ],
+            "denotation": "Assembled",
+            "inWords": "{1} is an assembling"
+          },
+          {
+            "words": [
+              "closed"
+            ],
+            "denotation": "Closed",
+            "inWords": "{1} is a closing"
+          },
+          {
+            "words": [
+              "closing"
+            ],
+            "denotation": "Closing",
+            "inWords": "{1} is a closing"
+          },
+          {
+            "words": [
+              "observed"
+            ],
+            "denotation": "Observed",
+            "inWords": "{1} is an observing"
+          },
+          {
+            "words": [
+              "praise"
+            ],
+            "denotation": "Praise",
+            "inWords": "{1} is a praising"
+          },
+          {
+            "words": [
+              "run"
+            ],
+            "denotation": "Run",
+            "inWords": "{1} is a running"
+          },
+          {
+            "words": [
+              "bought"
+            ],
+            "denotation": "Bought",
+            "inWords": "{1} is a buying"
+          },
+          {
+            "words": [
+              "called"
+            ],
+            "denotation": "Called",
+            "inWords": "{1} is a calling"
+          },
+          {
+            "words": [
+              "avoided"
+            ],
+            "denotation": "Avoided",
+            "inWords": "{1} is an avoiding"
+          },
+          {
+            "words": [
+              "spoke"
+            ],
+            "denotation": "Spoke",
+            "inWords": "{1} is a speaking"
+          },
+          {
+            "words": [
+              "quietly"
+            ],
+            "denotation": "Quiet",
+            "inWords": "{1} is quiet"
+          },
+          {
+            "words": [
+              "noisily"
+            ],
+            "denotation": "Noisy",
+            "inWords": "{1} is noisy"
+          },
+          {
+            "words": [
+              "broadly"
+            ],
+            "denotation": "Broadly",
+            "inWords": "{1} is broad"
+          },
+          {
+            "words": [
+              "clumsily"
+            ],
+            "denotation": "Clumsy",
+            "inWords": "{1} is clumsy"
+          },
+          {
+            "words": [
+              "loudly"
+            ],
+            "denotation": "Loud",
+            "inWords": "{1} is loud"
+          },
+          {
+            "words": [
+              "quickly"
+            ],
+            "denotation": "Quick",
+            "inWords": "{1} is quick"
+          },
+          {
+            "words": [
+              "carefully"
+            ],
+            "denotation": "Careful",
+            "inWords": "{1} is careful"
+          },
+          {
+            "words": [
+              "metal"
+            ],
+            "denotation": "Metal",
+            "inWords": "{1} is metal"
+          },
+          {
+            "words": [
+              "bookcase"
+            ],
+            "denotation": "Bookcase",
+            "inWords": "{1} is a bookcase"
+          },
+          {
+            "words": [
+              "passenger"
+            ],
+            "denotation": "Passenger",
+            "inWords": "{1} is a passenger"
+          },
+          {
+            "words": [
+              "gift"
+            ],
+            "denotation": "Gift",
+            "inWords": "{1} is a gift"
+          },
+          {
+            "words": [
+              "student"
+            ],
+            "denotation": "Student",
+            "inWords": "{1} is a student"
+          },
+          {
+            "words": [
+              "manager"
+            ],
+            "denotation": "Manager",
+            "inWords": "{1} is a manager"
+          },
+          {
+            "words": [
+              "athlete"
+            ],
+            "denotation": "Athlete",
+            "inWords": "{1} is an athlete"
+          },
+          {
+            "words": [
+              "politician"
+            ],
+            "denotation": "Politician",
+            "inWords": "{1} is a politician"
+          },
+          {
+            "words": [
+              "doctor"
+            ],
+            "denotation": "Doctor",
+            "inWords": "{1} is a doctor"
+          },
+          {
+            "words": [
+              "Agent"
+            ],
+            "denotation": "Agent",
+            "inWords": "{1} is the agent of {2}"
+          },
+          {
+            "words": [
+              "Patient"
+            ],
+            "denotation": "Patient",
+            "inWords": "{1} is the patient of {2}"
+          },
+          {
+            "words": [
+              "on",
+              "On"
+            ],
+            "denotation": "On",
+            "inWords": "{2} is on {1}"
+          },
+          {
+            "words": [
+              "of"
+            ],
+            "denotation": "Of",
+            "inWords": "{2} is of {1}"
+          },
+          {
+            "words": [
+              "by"
+            ],
+            "denotation": "By",
+            "inWords": "{2} is by {1}"
+          },
+          {
+            "words": [
+              "for"
+            ],
+            "denotation": "For",
+            "inWords": "{2} is for {1}"
+          },
+          {
+            "words": [
+              "from"
+            ],
+            "denotation": "From",
+            "inWords": "{2} is from {1}"
+          },
+          {
+            "words": [
+              "to"
+            ],
+            "denotation": "To",
+            "inWords": "{2} is to {1}"
+          },
+          {
+            "words": [
+              "every"
+            ],
+            "denotation": "∀"
+          },
+          {
+            "words": [
+              "a",
+              "at-least-one"
+            ],
+            "denotation": "∃"
+          },
+          {
+            "words": [
+              "no"
+            ],
+            "denotation": "No"
+          },
+          {
+            "words": [
+              "the"
+            ],
+            "denotation": "The"
+          },
+          {
+            "words": [
+              "not"
+            ],
+            "denotation": "¬"
+          },
+          {
+            "words": [
+              "∃"
+            ],
+            "denotation": "∃"
+          },
+          {
+            "words": [
+              "him"
+            ],
+            "kind": "pronoun"
+          },
+          {
+            "words": [
+              "and"
+            ],
+            "kind": "conjunction"
+          }
+        ],
+        "rules": {
+          "composition": {
+            "merge": true,
+            "predCon": true,
+            "indexedDaughter": true,
+            "conjunction": true,
+            "evExist": true
+          },
+          "quantifierRaising": true
+        },
+        "exercises": [
+          {
+            "id": "A",
+            "title": "A. Manner adverbs (exercise (4.11), figure 4.19)",
+            "instructions": "A manner adverb translates as a one-place predicate of events, and PredCon conjoins it with the verb phrase. In the first two sentences the adverbs belong to different events. The third has the structure of figure 4.19.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Jack sang quietly.",
+                "tree": "[.EP ∃_e [.VP [.VP [.ΘP Agent Jack ] sang ] quietly ] ]",
+                "targets": [
+                  "[∃e: Event(e)](((Agent(Jack) ⊓ Sang) ⊓ Quiet)(e))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "Jack walked noisily.",
+                "tree": "[.EP ∃_e [.VP [.VP [.ΘP Agent Jack ] walked ] noisily ] ]",
+                "targets": [
+                  "[∃e: Event(e)](((Agent(Jack) ⊓ Walked) ⊓ Noisy)(e))"
+                ]
+              },
+              {
+                "id": "d3",
+                "sentence": "Jack smiled broadly.",
+                "tree": "[.EP ∃_e [.VP [.VP [.ΘP Agent Jack ] smiled ] broadly ] ]",
+                "targets": [
+                  "[∃e: Event(e)](((Agent(Jack) ⊓ Smiled) ⊓ Broadly)(e))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "B",
+            "title": "B. Temporal adverbials (exercise (4.11), parts [D] and [E])",
+            "instructions": "February 4, 2000 is a name of a day and translates as the individual constant Feb42000. On translates as a two-place predicate that relates a day to the events on it.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Jack cried on February 4, 2000.",
+                "tree": "[.EP ∃_e [.VP [.VP [.ΘP Agent Jack ] cried ] [.PP on February-4-2000 ] ] ]",
+                "targets": [
+                  "[∃e: Event(e)](((Agent(Jack) ⊓ Cried) ⊓ On(Feb42000))(e))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "Jack cried quietly on February 4, 2000.",
+                "tree": "[.EP ∃_e [.VP [.VP [.VP [.ΘP Agent Jack ] cried ] quietly ] [.PP on February-4-2000 ] ] ]",
+                "targets": [
+                  "[∃e: Event(e)]((((Agent(Jack) ⊓ Cried) ⊓ Quiet) ⊓ On(Feb42000))(e))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "C",
+            "title": "C. Two sentences, one entailing the other (exercise (4.13))",
+            "instructions": "Raise the object in each tree, then translate the LF. The temporal adverbial is attached to VP. Each predicate in the translation of the second sentence is a conjunct in the translation of the first.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "On July 11, Nadir clumsily assembled a metal bookcase.",
+                "tree": "[.EP ∃_e [.VP [.PP On July-11 ] [.VP [.ΘP Agent Nadir ] [.V′ clumsily [.V′ assembled [.ΘP Patient [.DP a_x [.NP metal bookcase ] ] ] ] ] ] ] ]",
+                "targets": [
+                  "[∃x: (Metal ⊓ Bookcase)(x)]([∃e: Event(e)]((On(July11) ⊓ (Agent(Nadir) ⊓ (Clumsy ⊓ (Assembled ⊓ Patient(x)))))(e)))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "Nadir assembled a bookcase on July 11.",
+                "tree": "[.EP ∃_e [.VP [.VP [.ΘP Agent Nadir ] [.V′ assembled [.ΘP Patient [.DP a_x bookcase ] ] ] ] [.PP on July-11 ] ] ]",
+                "targets": [
+                  "[∃x: Bookcase(x)]([∃e: Event(e)](((Agent(Nadir) ⊓ (Assembled ⊓ Patient(x))) ⊓ On(July11))(e)))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "D",
+            "title": "D. A noun that describes an event (exercise (4.17), part [A])",
+            "instructions": "The noun closing translates as a one-place predicate of events, and of and by translate as two-place predicates (figure 4.18). The verb closed and the noun closing have different translations. In the second tree, raise the determiner phrase.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Nixon closed UCLA.",
+                "tree": "[.EP ∃_e [.VP [.ΘP Agent Nixon ] [.V′ closed [.ΘP Patient UCLA ] ] ] ]",
+                "targets": [
+                  "[∃e: Event(e)]((Agent(Nixon) ⊓ (Closed ⊓ Patient(UCLA)))(e))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "Jack observed the closing of UCLA by Nixon.",
+                "tree": "[.EP ∃_e [.VP [.ΘP Agent Jack ] [.V′ observed [.ΘP Patient [.DP the_x [.NP [.N′ closing [.PP of UCLA ] ] [.PP by Nixon ] ] ] ] ] ] ]",
+                "targets": [
+                  "[The x: ((Closing ⊓ Of(UCLA)) ⊓ By(Nixon))(x)]([∃e: Event(e)]((Agent(Jack) ⊓ (Observed ⊓ Patient(x)))(e)))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "E",
+            "title": "E. Negation with an adverb (§4.7)",
+            "instructions": "The sentences are among the examples of the chapter summary. In the first tree nothing is raised. The second sentence has two readings, one for each height of the determiner phrase. Find both.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Aparajita didn’t praise Baboloki loudly.",
+                "tree": "[.NegP not [.EP ∃_e [.VP [.VP [.ΘP Agent Aparajita ] [.V′ praise [.ΘP Patient Baboloki ] ] ] loudly ] ] ]",
+                "targets": [
+                  "¬([∃e: Event(e)](((Agent(Aparajita) ⊓ (Praise ⊓ Patient(Baboloki))) ⊓ Loud)(e)))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "Every passenger didn’t run quickly.",
+                "tree": "[.NegP not [.EP ∃_e [.VP [.VP [.ΘP Agent [.DP every_x passenger ] ] run ] quickly ] ] ]",
+                "targets": [
+                  "not > every: ¬([∀x: Passenger(x)]([∃e: Event(e)](((Agent(x) ⊓ Run) ⊓ Quick)(e))))",
+                  "every > not: [∀x: Passenger(x)](¬([∃e: Event(e)](((Agent(x) ⊓ Run) ⊓ Quick)(e))))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "F",
+            "title": "F. Two quantifiers and an attachment (§4.7)",
+            "instructions": "Each tree holds two determiner phrases to raise, and the one raised second takes the wider scope. No manager called every athlete from Miami also has two base structures, with from Miami inside the noun phrase or attached to V′. The four translations are distinct.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Baboloki bought a gift for every student.",
+                "tree": "[.EP ∃_e [.VP [.ΘP Agent Baboloki ] [.V′ [.V′ bought [.ΘP Patient [.DP a_x gift ] ] ] [.PP for [.DP every_y student ] ] ] ] ]",
+                "targets": [
+                  "a > every: [∃x: Gift(x)]([∀y: Student(y)]([∃e: Event(e)]((Agent(Baboloki) ⊓ ((Bought ⊓ Patient(x)) ⊓ For(y)))(e))))",
+                  "every > a: [∀y: Student(y)]([∃x: Gift(x)]([∃e: Event(e)]((Agent(Baboloki) ⊓ ((Bought ⊓ Patient(x)) ⊓ For(y)))(e))))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "No manager called every athlete from Miami. (athlete from Miami)",
+                "tree": "[.EP ∃_e [.VP [.ΘP Agent [.DP no_x manager ] ] [.V′ called [.ΘP Patient [.DP every_y [.NP athlete [.PP from Miami ] ] ] ] ] ] ]",
+                "targets": [
+                  "no > every: [No x: Manager(x)]([∀y: (Athlete ⊓ From(Miami))(y)]([∃e: Event(e)]((Agent(x) ⊓ (Called ⊓ Patient(y)))(e))))",
+                  "every > no: [∀y: (Athlete ⊓ From(Miami))(y)]([No x: Manager(x)]([∃e: Event(e)]((Agent(x) ⊓ (Called ⊓ Patient(y)))(e))))"
+                ]
+              },
+              {
+                "id": "d3",
+                "sentence": "No manager called every athlete from Miami. (called from Miami)",
+                "tree": "[.EP ∃_e [.VP [.ΘP Agent [.DP no_x manager ] ] [.V′ [.V′ called [.ΘP Patient [.DP every_y athlete ] ] ] [.PP from Miami ] ] ] ]",
+                "targets": [
+                  "no > every: [No x: Manager(x)]([∀y: Athlete(y)]([∃e: Event(e)]((Agent(x) ⊓ ((Called ⊓ Patient(y)) ⊓ From(Miami)))(e))))",
+                  "every > no: [∀y: Athlete(y)]([No x: Manager(x)]([∃e: Event(e)]((Agent(x) ⊓ ((Called ⊓ Patient(y)) ⊓ From(Miami)))(e))))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "G",
+            "title": "G. Conjoined clauses and a pronoun (§4.7)",
+            "instructions": "The tree is an LF, with each determiner phrase raised inside its own clause. Conjunction joins the two formulas. The pronoun him is indexed y, which no quantifier in the sentence carries, so y is free in the translation. In a discourse y can stand for Arash (§3.7).",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "At least one politician carefully avoided Arash and no doctor spoke to him.",
+                "tree": "[.EP [.EP [.DP at-least-one_x politician ] [.EP ∃_e [.VP [.ΘP Agent x ] [.V′ carefully [.V′ avoided [.ΘP Patient Arash ] ] ] ] ] ] and [.EP [.DP no_z doctor ] [.EP ∃_e [.VP [.ΘP Agent z ] [.V′ spoke [.PP to him_y ] ] ] ] ] ]",
+                "targets": [
+                  "([∃x: Politician(x)]([∃e: Event(e)]((Agent(x) ⊓ (Careful ⊓ (Avoided ⊓ Patient(Arash))))(e))) & [No z: Doctor(z)]([∃e: Event(e)]((Agent(z) ⊓ (Spoke ⊓ To(y)))(e))))"
                 ]
               }
             ]
@@ -1011,9 +2036,9 @@
         "domain": {
           "multiLetterNames": true,
           "constants": {
-            "e": "Jack",
-            "<e,t>": "Fall Speak Past Pres",
-            "<e,<e,t>>": "Agent Patient InProgress Completed"
+            "e": "Jack Jill Musya MontanaAvenue Barbara Yest You Here Emily",
+            "<e,t>": "Fall Speak Past Pres Fut Like Know Star Fade Slow Cross Sit Swim For20 TurnOffTheStove",
+            "<e,<e,t>>": "Agent Patient InProgress Completed Hold Theme On At"
           },
           "variables": {
             "e": "x y z e s"
@@ -1025,6 +2050,54 @@
               "Jack"
             ],
             "denotation": "Jack"
+          },
+          {
+            "words": [
+              "Jill"
+            ],
+            "denotation": "Jill"
+          },
+          {
+            "words": [
+              "Musya"
+            ],
+            "denotation": "Musya"
+          },
+          {
+            "words": [
+              "Montana-Avenue"
+            ],
+            "denotation": "MontanaAvenue"
+          },
+          {
+            "words": [
+              "Barbara"
+            ],
+            "denotation": "Barbara"
+          },
+          {
+            "words": [
+              "Emily"
+            ],
+            "denotation": "Emily"
+          },
+          {
+            "words": [
+              "yesterday"
+            ],
+            "denotation": "Yest"
+          },
+          {
+            "words": [
+              "you"
+            ],
+            "denotation": "You"
+          },
+          {
+            "words": [
+              "here"
+            ],
+            "denotation": "Here"
           },
           {
             "words": [
@@ -1055,6 +2128,118 @@
             ],
             "denotation": "Pres",
             "inWords": "{1} is in the present"
+          },
+          {
+            "words": [
+              "will"
+            ],
+            "denotation": "Fut",
+            "inWords": "{1} is in the future"
+          },
+          {
+            "words": [
+              "like"
+            ],
+            "denotation": "Like",
+            "inWords": "{1} is a state of liking"
+          },
+          {
+            "words": [
+              "know"
+            ],
+            "denotation": "Know",
+            "inWords": "{1} is a state of knowing"
+          },
+          {
+            "words": [
+              "star"
+            ],
+            "denotation": "Star",
+            "inWords": "{1} is a star"
+          },
+          {
+            "words": [
+              "fade"
+            ],
+            "denotation": "Fade",
+            "inWords": "{1} is a fading"
+          },
+          {
+            "words": [
+              "slowly"
+            ],
+            "denotation": "Slow",
+            "inWords": "{1} is slow"
+          },
+          {
+            "words": [
+              "cross"
+            ],
+            "denotation": "Cross",
+            "inWords": "{1} is a crossing"
+          },
+          {
+            "words": [
+              "sit"
+            ],
+            "denotation": "Sit",
+            "inWords": "{1} is a sitting"
+          },
+          {
+            "words": [
+              "swim"
+            ],
+            "denotation": "Swim",
+            "inWords": "{1} is a swimming"
+          },
+          {
+            "words": [
+              "for-20-minutes"
+            ],
+            "denotation": "For20",
+            "inWords": "{1} lasts for 20 minutes"
+          },
+          {
+            "words": [
+              "turn-off-the-stove"
+            ],
+            "denotation": "TurnOffTheStove",
+            "inWords": "{1} is a turning off of the stove"
+          },
+          {
+            "words": [
+              "Hold"
+            ],
+            "denotation": "Hold",
+            "inWords": "{2} holds of {1}"
+          },
+          {
+            "words": [
+              "Theme"
+            ],
+            "denotation": "Theme",
+            "inWords": "{1} is the theme of {2}"
+          },
+          {
+            "words": [
+              "on",
+              "On"
+            ],
+            "denotation": "On",
+            "inWords": "{2} is on {1}"
+          },
+          {
+            "words": [
+              "At"
+            ],
+            "denotation": "At",
+            "inWords": "{2} is at {1}"
+          },
+          {
+            "words": [
+              "every"
+            ],
+            "denotation": "∀"
           },
           {
             "words": [
@@ -1121,7 +2306,7 @@
               {
                 "id": "d1",
                 "sentence": "Jack fell. (base structure)",
-                "tree": "[.TP Past [.EP ∃_e [.VP [.θP Patient Jack ] fell ] ] ]",
+                "tree": "[.TP Past [.EP ∃_e [.VP [.ΘP Patient Jack ] fell ] ] ]",
                 "reading": {
                   "section": "5.1.3"
                 },
@@ -1132,7 +2317,7 @@
               {
                 "id": "d2",
                 "sentence": "Jack fell. (LF)",
-                "tree": "[.TP [.EP ∃_e [.VP [.θP Patient Jack ] fell ] ] [.TP Past e ] ]",
+                "tree": "[.TP [.EP ∃_e [.VP [.ΘP Patient Jack ] fell ] ] [.TP Past e ] ]",
                 "targets": [
                   "[∃e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"
                 ],
@@ -1150,7 +2335,7 @@
               {
                 "id": "d1",
                 "sentence": "Jack was falling.",
-                "tree": "[.TP [.EP ∃_e [.VP [.θP Patient Jack ] falling ] ] [.TP [.EP ∃_s [.VP be e ] ] [.TP Past s ] ] ]",
+                "tree": "[.TP [.EP ∃_e [.VP [.ΘP Patient Jack ] falling ] ] [.TP [.EP ∃_s [.VP be e ] ] [.TP Past s ] ] ]",
                 "targets": [
                   "[∃e: (Patient(Jack) ⊓ Fall)(e)]([∃s: InProgress(e)(s)](Past(s)))"
                 ],
@@ -1168,7 +2353,7 @@
               {
                 "id": "d1",
                 "sentence": "Jack has spoken.",
-                "tree": "[.TP [.EP ∃_e [.VP [.θP Agent Jack ] spoken ] ] [.TP [.EP ∃_s [.VP have e ] ] [.TP Pres s ] ] ]",
+                "tree": "[.TP [.EP ∃_e [.VP [.ΘP Agent Jack ] spoken ] ] [.TP [.EP ∃_s [.VP have e ] ] [.TP Pres s ] ] ]",
                 "targets": [
                   "[∃e: (Agent(Jack) ⊓ Speak)(e)]([∃s: Completed(e)(s)](Pres(s)))"
                 ],
@@ -1186,7 +2371,7 @@
               {
                 "id": "d1",
                 "sentence": "Jack didn’t fall. (part [A])",
-                "tree": "[.TP [.EP ∃_e [.VP [.θP Patient Jack ] fall ] ] [.TP Past [.NegP not e ] ] ]",
+                "tree": "[.TP [.EP ∃_e [.VP [.ΘP Patient Jack ] fall ] ] [.TP Past [.NegP not e ] ] ]",
                 "reading": {
                   "section": "5.1.3"
                 }
@@ -1194,7 +2379,7 @@
               {
                 "id": "d2",
                 "sentence": "Jack didn’t fall. (part [B])",
-                "tree": "[.TP [.NegP NOT_e [.VP [.θP Patient Jack ] fall ] ] [.TP Past e ] ]",
+                "tree": "[.TP [.NegP NOT_e [.VP [.ΘP Patient Jack ] fall ] ] [.TP Past e ] ]",
                 "targets": [
                   "[No e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"
                 ],
@@ -1212,7 +2397,7 @@
               {
                 "id": "d1",
                 "sentence": "Jack was falling.",
-                "tree": "[.TP Past [.EP ∃_s [.VP be [.EP ∃_e [.VP [.θP Patient Jack ] falling ] ] ] ] ]",
+                "tree": "[.TP Past [.EP ∃_s [.VP be [.EP ∃_e [.VP [.ΘP Patient Jack ] falling ] ] ] ] ]",
                 "targets": [
                   "[∃e: (Patient(Jack) ⊓ Fall)(e)]([∃s: InProgress(e)(s)](Past(s)))"
                 ]
@@ -1220,9 +2405,1373 @@
               {
                 "id": "d2",
                 "sentence": "Jack has spoken.",
-                "tree": "[.TP Pres [.EP ∃_s [.VP have [.EP ∃_e [.VP [.θP Agent Jack ] spoken ] ] ] ] ]",
+                "tree": "[.TP Pres [.EP ∃_s [.VP have [.EP ∃_e [.VP [.ΘP Agent Jack ] spoken ] ] ] ] ]",
                 "targets": [
                   "[∃e: (Agent(Jack) ⊓ Speak)(e)]([∃s: Completed(e)(s)](Pres(s)))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "F",
+            "title": "F. The future and the present (§5.1.1, exercise (5.7))",
+            "instructions": "The tense will translates as Fut and Pres as Pres. Like and know are stative, so their event phrases are indexed s, with Hold and Theme as thematic role heads (§4.5). The rules of §5.1.3 put the predicate of the tense in the scope of the quantifier, where (9) conjoins it with the verb. Raise the event phrase to TP, then translate the LF.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Jack will like Jill.",
+                "tree": "[.TP will [.EP ∃_s [.VP [.ΘP Hold Jack ] [.V′ like [.ΘP Theme Jill ] ] ] ] ]",
+                "targets": [
+                  "[∃s: (Hold(Jack) ⊓ (Like ⊓ Theme(Jill)))(s)](Fut(s))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "Jack knows Jill.",
+                "tree": "[.TP Pres [.EP ∃_s [.VP [.ΘP Hold Jack ] [.V′ know [.ΘP Theme Jill ] ] ] ] ]",
+                "targets": [
+                  "[∃s: (Hold(Jack) ⊓ (Know ⊓ Theme(Jill)))(s)](Pres(s))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "G",
+            "title": "G. Tense with an adverbial (exercises (5.10), (5.11), (5.19) and (5.21))",
+            "instructions": "Raise the event phrase to TP, then translate the LF. Yesterday translates as Yest, a name of a day, and a silent preposition introduces it (figure 5.9, right). Here has a silent preposition too, written At. For 20 minutes translates as the one-place predicate For20.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Musya crossed Montana Avenue.",
+                "tree": "[.TP Past [.EP ∃_e [.VP [.ΘP Agent Musya ] [.V′ cross [.ΘP Patient Montana-Avenue ] ] ] ] ]",
+                "targets": [
+                  "[∃e: (Agent(Musya) ⊓ (Cross ⊓ Patient(MontanaAvenue)))(e)](Past(e))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "Jack fell yesterday.",
+                "tree": "[.TP Past [.EP ∃_e [.VP [.VP [.ΘP Patient Jack ] fall ] [.PP On yesterday ] ] ] ]",
+                "targets": [
+                  "[∃e: ((Patient(Jack) ⊓ Fall) ⊓ On(Yest))(e)](Past(e))"
+                ]
+              },
+              {
+                "id": "d3",
+                "sentence": "You will sit here.",
+                "tree": "[.TP will [.EP ∃_e [.VP [.VP [.ΘP Agent you ] sit ] [.PP At here ] ] ] ]",
+                "targets": [
+                  "[∃e: ((Agent(You) ⊓ Sit) ⊓ At(Here))(e)](Fut(e))"
+                ]
+              },
+              {
+                "id": "d4",
+                "sentence": "Emily swam for 20 minutes.",
+                "tree": "[.TP Past [.EP ∃_e [.VP [.VP [.ΘP Agent Emily ] swim ] for-20-minutes ] ] ]",
+                "targets": [
+                  "[∃e: ((Agent(Emily) ⊓ Swim) ⊓ For20)(e)](Past(e))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "H",
+            "title": "H. An event phrase and a determiner phrase (exercise (5.8))",
+            "instructions": "The base structure is that of figure 5.6. Quantifier Raising applies to the event phrase, then to the determiner phrase. The restrictor of the event quantifier holds a copy of the index x, so every star has to end up higher.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Every star slowly faded.",
+                "tree": "[.TP Past [.EP ∃_e [.VP slowly [.VP [.ΘP Patient [.DP every_x star ] ] fade ] ] ] ]",
+                "targets": [
+                  "[∀x: Star(x)]([∃e: (Slow ⊓ (Patient(x) ⊓ Fade))(e)](Past(e)))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "I",
+            "title": "I. A negative quantifier to raise (exercises (5.5) and (5.9))",
+            "instructions": "Not is a negative quantifier in the place of the event existential, as in figure 5.8, and it is written NOT in the tree. The first tree is that figure. The second is the sentence of exercise (5.5), with turn off the stove as a single verb. Raise the phrase headed by NOT, then translate the LF.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Jack didn’t fall.",
+                "tree": "[.TP Past [.NegP NOT_e [.VP [.ΘP Patient Jack ] fall ] ] ]",
+                "targets": [
+                  "[No e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "Barbara didn’t turn off the stove.",
+                "tree": "[.TP Past [.NegP NOT_e [.VP [.ΘP Agent Barbara ] turn-off-the-stove ] ] ]",
+                "targets": [
+                  "[No e: (Agent(Barbara) ⊓ TurnOffTheStove)(e)](Past(e))"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "aps5.1-variables",
+      "title": "Tense and Hidden Variables (§5.1.2–5.1.3)",
+      "content": {
+        "compose": 1,
+        "id": "aps5.1-variables",
+        "idiom": "aps",
+        "title": "Tense and Hidden Variables (§5.1.2–5.1.3)",
+        "subtitle": "Altshuler, Parsons & Schwarzschild: a null pronoun beside the tense, and a domain variable beside a noun",
+        "meta": {
+          "source": "after Altshuler, Parsons & Schwarzschild, A Course in Semantics (MIT Press, 2019)"
+        },
+        "domain": {
+          "multiLetterNames": true,
+          "constants": {
+            "e": "Baboloki Ava Anna",
+            "<e,t>": "Run Sing Love Rabbit Survived C",
+            "<e,<e,t>>": "Past Pres Fut Agent Hold Theme"
+          },
+          "variables": {
+            "e": "x y z e s t"
+          }
+        },
+        "lexicon": [
+          {
+            "words": [
+              "Baboloki"
+            ],
+            "denotation": "Baboloki"
+          },
+          {
+            "words": [
+              "Ava"
+            ],
+            "denotation": "Ava"
+          },
+          {
+            "words": [
+              "Anna"
+            ],
+            "denotation": "Anna"
+          },
+          {
+            "words": [
+              "run"
+            ],
+            "denotation": "Run",
+            "inWords": "{1} is a running"
+          },
+          {
+            "words": [
+              "sing"
+            ],
+            "denotation": "Sing",
+            "inWords": "{1} is a singing"
+          },
+          {
+            "words": [
+              "love"
+            ],
+            "denotation": "Love",
+            "inWords": "{1} is a state of loving"
+          },
+          {
+            "words": [
+              "rabbit"
+            ],
+            "denotation": "Rabbit",
+            "inWords": "{1} is a rabbit"
+          },
+          {
+            "words": [
+              "survived"
+            ],
+            "denotation": "Survived",
+            "inWords": "{1} survived"
+          },
+          {
+            "words": [
+              "Past"
+            ],
+            "denotation": "Past",
+            "inWords": "{2} is before {1}"
+          },
+          {
+            "words": [
+              "Pres"
+            ],
+            "denotation": "Pres",
+            "inWords": "{2} is at the time of {1}"
+          },
+          {
+            "words": [
+              "will"
+            ],
+            "denotation": "Fut",
+            "inWords": "{2} is after {1}"
+          },
+          {
+            "words": [
+              "Agent"
+            ],
+            "denotation": "Agent",
+            "inWords": "{1} is the agent of {2}"
+          },
+          {
+            "words": [
+              "Hold"
+            ],
+            "denotation": "Hold",
+            "inWords": "{2} holds of {1}"
+          },
+          {
+            "words": [
+              "Theme"
+            ],
+            "denotation": "Theme",
+            "inWords": "{1} is the theme of {2}"
+          },
+          {
+            "words": [
+              "C"
+            ],
+            "denotation": "C",
+            "inWords": "{1} is in the domain C"
+          },
+          {
+            "words": [
+              "every"
+            ],
+            "denotation": "∀"
+          },
+          {
+            "words": [
+              "∃"
+            ],
+            "denotation": "∃"
+          },
+          {
+            "words": [
+              "pro"
+            ],
+            "kind": "pronoun"
+          }
+        ],
+        "rules": {
+          "composition": {
+            "merge": true,
+            "predCon": true,
+            "indexedDaughter": true,
+            "conjunction": false
+          },
+          "quantifierRaising": true
+        },
+        "exercises": [
+          {
+            "id": "A",
+            "title": "A. A null pronoun beside the tense (exercise (5.13))",
+            "instructions": "On the alternative analysis of exercise (5.13), a tense translates as a two-place predicate. Past(t)(e) says that e occurs before t. The first argument is a null pronoun, written pro and indexed t, whose value the context lexicon gives. The variable t is free in the translation. Raise the event phrase to TP, then translate the LF.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Baboloki ran.",
+                "tree": "[.TP [.T Past pro_t ] [.EP ∃_e [.VP [.ΘP Agent Baboloki ] run ] ] ]",
+                "targets": [
+                  "[∃e: (Agent(Baboloki) ⊓ Run)(e)](Past(t)(e))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "Ava loves Anna.",
+                "tree": "[.TP [.T Pres pro_t ] [.EP ∃_s [.VP [.ΘP Hold Ava ] [.V′ love [.ΘP Theme Anna ] ] ] ] ]",
+                "targets": [
+                  "[∃s: (Hold(Ava) ⊓ (Love ⊓ Theme(Anna)))(s)](Pres(t)(s))"
+                ]
+              },
+              {
+                "id": "d3",
+                "sentence": "Baboloki will sing.",
+                "tree": "[.TP [.T will pro_t ] [.EP ∃_e [.VP [.ΘP Agent Baboloki ] sing ] ] ]",
+                "targets": [
+                  "[∃e: (Agent(Baboloki) ⊓ Sing)(e)](Fut(t)(e))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "B",
+            "title": "B. Domain restriction (exercise (5.14))",
+            "instructions": "The silent C is a predicate variable, whose value is a set that the discourse gives. PredCon conjoins it with the noun. The tree has the syntax of chapter 3, with no event phrase (figure 5.10). Raise the determiner phrase, then translate the LF.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Every rabbit survived.",
+                "tree": "[.VP [.DP every_x [.NP rabbit C ] ] survived ]",
+                "targets": [
+                  "[∀x: (Rabbit ⊓ C)(x)](Survived(x))"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "aps5.2-progressive",
+      "title": "The Progressive (§5.2)",
+      "content": {
+        "compose": 1,
+        "id": "aps5.2-progressive",
+        "idiom": "aps",
+        "title": "The Progressive (§5.2)",
+        "subtitle": "Altshuler, Parsons & Schwarzschild: progressive be and two event phrases, with base structures to raise",
+        "meta": {
+          "source": "after Altshuler, Parsons & Schwarzschild, A Course in Semantics (MIT Press, 2019)"
+        },
+        "domain": {
+          "multiLetterNames": true,
+          "constants": {
+            "e": "Jack Akna Baboloki Henry Joshua Fido Thursday",
+            "<e,t>": "Fall Feed Open Make Write Smile Dance Own Bottle Omelette Letter Child Past Pres Fut",
+            "<e,<e,t>>": "InProgress Agent Patient Hold Theme On"
+          },
+          "variables": {
+            "e": "x y z e s s'"
+          }
+        },
+        "lexicon": [
+          {
+            "words": [
+              "Jack"
+            ],
+            "denotation": "Jack"
+          },
+          {
+            "words": [
+              "Akna"
+            ],
+            "denotation": "Akna"
+          },
+          {
+            "words": [
+              "Baboloki"
+            ],
+            "denotation": "Baboloki"
+          },
+          {
+            "words": [
+              "Henry"
+            ],
+            "denotation": "Henry"
+          },
+          {
+            "words": [
+              "Joshua"
+            ],
+            "denotation": "Joshua"
+          },
+          {
+            "words": [
+              "Fido"
+            ],
+            "denotation": "Fido"
+          },
+          {
+            "words": [
+              "Thursday"
+            ],
+            "denotation": "Thursday"
+          },
+          {
+            "words": [
+              "falling"
+            ],
+            "denotation": "Fall",
+            "inWords": "{1} is a falling"
+          },
+          {
+            "words": [
+              "feeding"
+            ],
+            "denotation": "Feed",
+            "inWords": "{1} is a feeding"
+          },
+          {
+            "words": [
+              "opening"
+            ],
+            "denotation": "Open",
+            "inWords": "{1} is an opening"
+          },
+          {
+            "words": [
+              "making"
+            ],
+            "denotation": "Make",
+            "inWords": "{1} is a making"
+          },
+          {
+            "words": [
+              "writing"
+            ],
+            "denotation": "Write",
+            "inWords": "{1} is a writing"
+          },
+          {
+            "words": [
+              "smiling"
+            ],
+            "denotation": "Smile",
+            "inWords": "{1} is a smiling"
+          },
+          {
+            "words": [
+              "dancing"
+            ],
+            "denotation": "Dance",
+            "inWords": "{1} is a dancing"
+          },
+          {
+            "words": [
+              "owning"
+            ],
+            "denotation": "Own",
+            "inWords": "{1} is a state of owning"
+          },
+          {
+            "words": [
+              "bottle"
+            ],
+            "denotation": "Bottle",
+            "inWords": "{1} is a bottle"
+          },
+          {
+            "words": [
+              "omelette"
+            ],
+            "denotation": "Omelette",
+            "inWords": "{1} is an omelette"
+          },
+          {
+            "words": [
+              "letter"
+            ],
+            "denotation": "Letter",
+            "inWords": "{1} is a letter"
+          },
+          {
+            "words": [
+              "child"
+            ],
+            "denotation": "Child",
+            "inWords": "{1} is a child"
+          },
+          {
+            "words": [
+              "be"
+            ],
+            "denotation": "InProgress",
+            "inWords": "{1} is in progress in {2}"
+          },
+          {
+            "words": [
+              "Past"
+            ],
+            "denotation": "Past",
+            "inWords": "{1} is in the past"
+          },
+          {
+            "words": [
+              "Pres"
+            ],
+            "denotation": "Pres",
+            "inWords": "{1} is in the present"
+          },
+          {
+            "words": [
+              "will"
+            ],
+            "denotation": "Fut",
+            "inWords": "{1} is in the future"
+          },
+          {
+            "words": [
+              "Agent"
+            ],
+            "denotation": "Agent",
+            "inWords": "{1} is the agent of {2}"
+          },
+          {
+            "words": [
+              "Patient"
+            ],
+            "denotation": "Patient",
+            "inWords": "{1} is the patient of {2}"
+          },
+          {
+            "words": [
+              "Hold"
+            ],
+            "denotation": "Hold",
+            "inWords": "{2} holds of {1}"
+          },
+          {
+            "words": [
+              "Theme"
+            ],
+            "denotation": "Theme",
+            "inWords": "{1} is the theme of {2}"
+          },
+          {
+            "words": [
+              "on",
+              "On"
+            ],
+            "denotation": "On",
+            "inWords": "{2} is on {1}"
+          },
+          {
+            "words": [
+              "every"
+            ],
+            "denotation": "∀"
+          },
+          {
+            "words": [
+              "a",
+              "an"
+            ],
+            "denotation": "∃"
+          },
+          {
+            "words": [
+              "the"
+            ],
+            "denotation": "The"
+          },
+          {
+            "words": [
+              "∃"
+            ],
+            "denotation": "∃"
+          }
+        ],
+        "rules": {
+          "composition": {
+            "merge": true,
+            "predCon": true,
+            "indexedDaughter": true,
+            "conjunction": false
+          },
+          "quantifierRaising": true
+        },
+        "exercises": [
+          {
+            "id": "A",
+            "title": "A. Two event phrases (§5.2.1–5.2.2, exercise (5.15))",
+            "instructions": "Progressive be translates as InProgress, a two-place predicate that relates events to their in-progress states. It heads an event phrase indexed s, with the event phrase of the main verb inside. Quantifier Raising adjoins the higher event phrase to TP and then the lower, which takes the wider scope (figures 5.11 to 5.13).",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Jack is falling.",
+                "tree": "[.TP Pres [.EP ∃_s [.VP be [.EP ∃_e [.VP [.ΘP Patient Jack ] falling ] ] ] ] ]",
+                "targets": [
+                  "[∃e: (Patient(Jack) ⊓ Fall)(e)]([∃s: InProgress(e)(s)](Pres(s)))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "Akna will be feeding Baboloki.",
+                "tree": "[.TP will [.EP ∃_s [.VP be [.EP ∃_e [.VP [.ΘP Agent Akna ] [.V′ feeding [.ΘP Patient Baboloki ] ] ] ] ] ] ]",
+                "targets": [
+                  "[∃e: (Agent(Akna) ⊓ (Feed ⊓ Patient(Baboloki)))(e)]([∃s: InProgress(e)(s)](Fut(s)))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "B",
+            "title": "B. A determiner phrase as well (exercises (5.15) and (5.16), figure 5.15)",
+            "instructions": "Three phrases are raised to TP: the event phrase indexed s, the event phrase indexed e, and the determiner phrase, in that order. The event phrase indexed e leaves its copy inside the one indexed s, and the determiner phrase leaves its copy inside the one indexed e, so the determiner phrase ends up highest. The first sentence translates as (53).",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Henry was opening the bottle.",
+                "tree": "[.TP Past [.EP ∃_s [.VP be [.EP ∃_e [.VP [.ΘP Agent Henry ] [.V′ opening [.ΘP Patient [.DP the_x bottle ] ] ] ] ] ] ] ]",
+                "targets": [
+                  "[The x: Bottle(x)]([∃e: (Agent(Henry) ⊓ (Open ⊓ Patient(x)))(e)]([∃s: InProgress(e)(s)](Past(s))))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "Akna is making an omelette.",
+                "tree": "[.TP Pres [.EP ∃_s [.VP be [.EP ∃_e [.VP [.ΘP Agent Akna ] [.V′ making [.ΘP Patient [.DP an_x omelette ] ] ] ] ] ] ] ]",
+                "targets": [
+                  "[∃x: Omelette(x)]([∃e: (Agent(Akna) ⊓ (Make ⊓ Patient(x)))(e)]([∃s: InProgress(e)(s)](Pres(s))))"
+                ]
+              },
+              {
+                "id": "d3",
+                "sentence": "Jack was writing a letter.",
+                "tree": "[.TP Past [.EP ∃_s [.VP be [.EP ∃_e [.VP [.ΘP Agent Jack ] [.V′ writing [.ΘP Patient [.DP a_x letter ] ] ] ] ] ] ] ]",
+                "targets": [
+                  "[∃x: Letter(x)]([∃e: (Agent(Jack) ⊓ (Write ⊓ Patient(x)))(e)]([∃s: InProgress(e)(s)](Past(s))))"
+                ]
+              },
+              {
+                "id": "d4",
+                "sentence": "Every child was smiling.",
+                "tree": "[.TP Past [.EP ∃_s [.VP be [.EP ∃_e [.VP [.ΘP Agent [.DP every_x child ] ] smiling ] ] ] ] ]",
+                "targets": [
+                  "[∀x: Child(x)]([∃e: (Agent(x) ⊓ Smile)(e)]([∃s: InProgress(e)(s)](Past(s))))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "C",
+            "title": "C. High and low adverbials (exercise (5.24))",
+            "instructions": "A progressive has two verb phrases, and on Thursday can be attached to either. Attached to the higher one it is conjoined with the predicate of the in-progress state. Attached to the lower one it is conjoined with the predicate of the dancing event. Raise both event phrases.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "On Thursday, Joshua was dancing. (High-adverb)",
+                "tree": "[.TP Past [.EP ∃_s [.VP [.PP On Thursday ] [.VP be [.EP ∃_e [.VP [.ΘP Agent Joshua ] dancing ] ] ] ] ] ]",
+                "targets": [
+                  "[∃e: (Agent(Joshua) ⊓ Dance)(e)]([∃s: (On(Thursday) ⊓ InProgress(e))(s)](Past(s)))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "Joshua was dancing on Thursday. (Low-adverb)",
+                "tree": "[.TP Past [.EP ∃_s [.VP be [.EP ∃_e [.VP [.VP [.ΘP Agent Joshua ] dancing ] [.PP on Thursday ] ] ] ] ] ]",
+                "targets": [
+                  "[∃e: ((Agent(Joshua) ⊓ Dance) ⊓ On(Thursday))(e)]([∃s: InProgress(e)(s)](Past(s)))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "D",
+            "title": "D. A stative verb in the progressive (exercise (5.17))",
+            "instructions": "The book marks the sentence with #, and the grammar gives it a translation. Own is stative, so the lower event phrase is indexed s and the higher one, headed by the phrase of be, is indexed s'. Raise both.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "#Akna is owning Fido.",
+                "tree": "[.TP Pres [.EP ∃_s' [.VP be [.EP ∃_s [.VP [.ΘP Hold Akna ] [.V′ owning [.ΘP Theme Fido ] ] ] ] ] ] ]",
+                "targets": [
+                  "[∃s: (Hold(Akna) ⊓ (Own ⊓ Theme(Fido)))(s)]([∃s': InProgress(s)(s')](Pres(s')))"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "aps5.3-perfect",
+      "title": "The Perfect (§5.3)",
+      "content": {
+        "compose": 1,
+        "id": "aps5.3-perfect",
+        "idiom": "aps",
+        "title": "The Perfect (§5.3)",
+        "subtitle": "Altshuler, Parsons & Schwarzschild: perfect have, the perfect progressive and perfects of statives, with base structures to raise",
+        "meta": {
+          "source": "after Altshuler, Parsons & Schwarzschild, A Course in Semantics (MIT Press, 2019)"
+        },
+        "domain": {
+          "multiLetterNames": true,
+          "constants": {
+            "e": "Jack Billy Musya Akna Monday MrButler",
+            "<e,t>": "Speak Cross Smile Sleep Own Street Child Car Past Pres",
+            "<e,<e,t>>": "InProgress Completed Agent Patient Hold Theme On To"
+          },
+          "variables": {
+            "e": "x y z e s s'"
+          }
+        },
+        "lexicon": [
+          {
+            "words": [
+              "Jack"
+            ],
+            "denotation": "Jack"
+          },
+          {
+            "words": [
+              "Billy"
+            ],
+            "denotation": "Billy"
+          },
+          {
+            "words": [
+              "Musya"
+            ],
+            "denotation": "Musya"
+          },
+          {
+            "words": [
+              "Akna"
+            ],
+            "denotation": "Akna"
+          },
+          {
+            "words": [
+              "Monday"
+            ],
+            "denotation": "Monday"
+          },
+          {
+            "words": [
+              "Mr.Butler"
+            ],
+            "denotation": "MrButler"
+          },
+          {
+            "words": [
+              "spoken"
+            ],
+            "denotation": "Speak",
+            "inWords": "{1} is a speaking"
+          },
+          {
+            "words": [
+              "crossed"
+            ],
+            "denotation": "Cross",
+            "inWords": "{1} is a crossing"
+          },
+          {
+            "words": [
+              "smiling"
+            ],
+            "denotation": "Smile",
+            "inWords": "{1} is a smiling"
+          },
+          {
+            "words": [
+              "sleeping",
+              "slept"
+            ],
+            "denotation": "Sleep",
+            "inWords": "{1} is a sleeping"
+          },
+          {
+            "words": [
+              "owned"
+            ],
+            "denotation": "Own",
+            "inWords": "{1} is a state of owning"
+          },
+          {
+            "words": [
+              "street"
+            ],
+            "denotation": "Street",
+            "inWords": "{1} is a street"
+          },
+          {
+            "words": [
+              "child"
+            ],
+            "denotation": "Child",
+            "inWords": "{1} is a child"
+          },
+          {
+            "words": [
+              "car"
+            ],
+            "denotation": "Car",
+            "inWords": "{1} is a car"
+          },
+          {
+            "words": [
+              "been",
+              "be"
+            ],
+            "denotation": "InProgress",
+            "inWords": "{1} is in progress in {2}"
+          },
+          {
+            "words": [
+              "have",
+              "having"
+            ],
+            "denotation": "Completed",
+            "inWords": "{1} is completed in {2}"
+          },
+          {
+            "words": [
+              "Past"
+            ],
+            "denotation": "Past",
+            "inWords": "{1} is in the past"
+          },
+          {
+            "words": [
+              "Pres"
+            ],
+            "denotation": "Pres",
+            "inWords": "{1} is in the present"
+          },
+          {
+            "words": [
+              "Agent"
+            ],
+            "denotation": "Agent",
+            "inWords": "{1} is the agent of {2}"
+          },
+          {
+            "words": [
+              "Patient"
+            ],
+            "denotation": "Patient",
+            "inWords": "{1} is the patient of {2}"
+          },
+          {
+            "words": [
+              "Hold"
+            ],
+            "denotation": "Hold",
+            "inWords": "{2} holds of {1}"
+          },
+          {
+            "words": [
+              "Theme"
+            ],
+            "denotation": "Theme",
+            "inWords": "{1} is the theme of {2}"
+          },
+          {
+            "words": [
+              "on",
+              "On"
+            ],
+            "denotation": "On",
+            "inWords": "{2} is on {1}"
+          },
+          {
+            "words": [
+              "to"
+            ],
+            "denotation": "To",
+            "inWords": "{2} is to {1}"
+          },
+          {
+            "words": [
+              "every"
+            ],
+            "denotation": "∀"
+          },
+          {
+            "words": [
+              "a"
+            ],
+            "denotation": "∃"
+          },
+          {
+            "words": [
+              "the"
+            ],
+            "denotation": "The"
+          },
+          {
+            "words": [
+              "∃"
+            ],
+            "denotation": "∃"
+          }
+        ],
+        "rules": {
+          "composition": {
+            "merge": true,
+            "predCon": true,
+            "indexedDaughter": true,
+            "conjunction": false
+          },
+          "quantifierRaising": true
+        },
+        "exercises": [
+          {
+            "id": "A",
+            "title": "A. The perfect in the past and in the present (§5.3.1)",
+            "instructions": "Perfect have translates as Completed, a two-place predicate that relates events to the states they are in once they are completed (64). Raise the event phrase indexed s, then the event phrase indexed e. The first sentence translates as (67). In the second, raise the determiner phrase last.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Mr. Butler had spoken to Billy.",
+                "tree": "[.TP Past [.EP ∃_s [.VP have [.EP ∃_e [.VP [.ΘP Agent Mr.Butler ] [.V′ spoken [.PP to Billy ] ] ] ] ] ] ]",
+                "targets": [
+                  "[∃e: (Agent(MrButler) ⊓ (Speak ⊓ To(Billy)))(e)]([∃s: Completed(e)(s)](Past(s)))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "Musya has crossed the street.",
+                "tree": "[.TP Pres [.EP ∃_s [.VP have [.EP ∃_e [.VP [.ΘP Agent Musya ] [.V′ crossed [.ΘP Patient [.DP the_x street ] ] ] ] ] ] ] ]",
+                "targets": [
+                  "[The x: Street(x)]([∃e: (Agent(Musya) ⊓ (Cross ⊓ Patient(x)))(e)]([∃s: Completed(e)(s)](Pres(s))))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "B",
+            "title": "B. High and low adverbials (exercise (5.23), part [A])",
+            "instructions": "The structure of figure 5.16 has two verb phrases, and on Monday can be attached to either. Attached high it describes the state of completion. Attached low it describes the speaking. Raise both event phrases.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Jack has spoken on Monday. (High PP)",
+                "tree": "[.TP Pres [.EP ∃_s [.VP [.VP have [.EP ∃_e [.VP [.ΘP Agent Jack ] spoken ] ] ] [.PP on Monday ] ] ] ]",
+                "targets": [
+                  "[∃e: (Agent(Jack) ⊓ Speak)(e)]([∃s: (Completed(e) ⊓ On(Monday))(s)](Pres(s)))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "Jack has spoken on Monday. (Low PP)",
+                "tree": "[.TP Pres [.EP ∃_s [.VP have [.EP ∃_e [.VP [.VP [.ΘP Agent Jack ] spoken ] [.PP on Monday ] ] ] ] ] ]",
+                "targets": [
+                  "[∃e: ((Agent(Jack) ⊓ Speak) ⊓ On(Monday))(e)]([∃s: Completed(e)(s)](Pres(s)))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "C",
+            "title": "C. The perfect and the progressive together (exercises (5.22) and (5.25))",
+            "instructions": "The complement of have can be the event phrase of be. There are then three event phrases, indexed s', s and e from the highest to the lowest. Raise them to TP in that order, and in the last sentence raise the determiner phrase after them. The book marks the second sentence as unacceptable, and the grammar gives it a translation.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Jack has been sleeping.",
+                "tree": "[.TP Pres [.EP ∃_s' [.VP have [.EP ∃_s [.VP been [.EP ∃_e [.VP [.ΘP Agent Jack ] sleeping ] ] ] ] ] ] ]",
+                "targets": [
+                  "[∃e: (Agent(Jack) ⊓ Sleep)(e)]([∃s: InProgress(e)(s)]([∃s': Completed(s)(s')](Pres(s'))))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "*Jack is having slept.",
+                "tree": "[.TP Pres [.EP ∃_s' [.VP be [.EP ∃_s [.VP having [.EP ∃_e [.VP [.ΘP Agent Jack ] slept ] ] ] ] ] ] ]",
+                "targets": [
+                  "[∃e: (Agent(Jack) ⊓ Sleep)(e)]([∃s: Completed(e)(s)]([∃s': InProgress(s)(s')](Pres(s'))))"
+                ]
+              },
+              {
+                "id": "d3",
+                "sentence": "Every child had been smiling.",
+                "tree": "[.TP Past [.EP ∃_s' [.VP have [.EP ∃_s [.VP been [.EP ∃_e [.VP [.ΘP Agent [.DP every_x child ] ] smiling ] ] ] ] ] ] ]",
+                "targets": [
+                  "[∀x: Child(x)]([∃e: (Agent(x) ⊓ Smile)(e)]([∃s: InProgress(e)(s)]([∃s': Completed(s)(s')](Past(s')))))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "D",
+            "title": "D. The perfect of a stative (§5.3.2)",
+            "instructions": "The complement of have can be stative. The state of owning is indexed s and the state of its completion s'. The translation is that of the experiential reading, on which Akna owned a car at some point. Raise the two event phrases, then the determiner phrase.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Akna has owned a car.",
+                "tree": "[.TP Pres [.EP ∃_s' [.VP have [.EP ∃_s [.VP [.ΘP Hold Akna ] [.V′ owned [.ΘP Theme [.DP a_x car ] ] ] ] ] ] ] ]",
+                "targets": [
+                  "[∃x: Car(x)]([∃s: (Hold(Akna) ⊓ (Own ⊓ Theme(x)))(s)]([∃s': Completed(s)(s')](Pres(s'))))"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "aps5.4-review",
+      "title": "Bare Infinitives, Conjunction and Attachment (§5.4–5.5)",
+      "content": {
+        "compose": 1,
+        "id": "aps5.4-review",
+        "idiom": "aps",
+        "title": "Bare Infinitives, Conjunction and Attachment (§5.4–5.5)",
+        "subtitle": "Altshuler, Parsons & Schwarzschild: bare infinitive complements, and sentences of the chapter summary",
+        "meta": {
+          "source": "after Altshuler, Parsons & Schwarzschild, A Course in Semantics (MIT Press, 2019)"
+        },
+        "domain": {
+          "multiLetterNames": true,
+          "constants": {
+            "e": "Rihanna Aparajita Gadarine Nadir Amaya Monday Thursday",
+            "<e,t>": "Leave Laugh Arrive Open Give Investigate Bottle Lawyer Book Reporter PlaneCrash Past",
+            "<e,<e,t>>": "Hear Make InProgress Completed Agent Patient Goal Experiencer On About"
+          },
+          "variables": {
+            "e": "x y z e e' s"
+          }
+        },
+        "lexicon": [
+          {
+            "words": [
+              "Rihanna"
+            ],
+            "denotation": "Rihanna"
+          },
+          {
+            "words": [
+              "Aparajita"
+            ],
+            "denotation": "Aparajita"
+          },
+          {
+            "words": [
+              "Gadarine"
+            ],
+            "denotation": "Gadarine"
+          },
+          {
+            "words": [
+              "Nadir"
+            ],
+            "denotation": "Nadir"
+          },
+          {
+            "words": [
+              "Amaya"
+            ],
+            "denotation": "Amaya"
+          },
+          {
+            "words": [
+              "Monday"
+            ],
+            "denotation": "Monday"
+          },
+          {
+            "words": [
+              "Thursday"
+            ],
+            "denotation": "Thursday"
+          },
+          {
+            "words": [
+              "leave"
+            ],
+            "denotation": "Leave",
+            "inWords": "{1} is a leaving"
+          },
+          {
+            "words": [
+              "laugh"
+            ],
+            "denotation": "Laugh",
+            "inWords": "{1} is a laughing"
+          },
+          {
+            "words": [
+              "arrive"
+            ],
+            "denotation": "Arrive",
+            "inWords": "{1} is an arriving"
+          },
+          {
+            "words": [
+              "open",
+              "opening"
+            ],
+            "denotation": "Open",
+            "inWords": "{1} is an opening"
+          },
+          {
+            "words": [
+              "give"
+            ],
+            "denotation": "Give",
+            "inWords": "{1} is a giving"
+          },
+          {
+            "words": [
+              "investigated"
+            ],
+            "denotation": "Investigate",
+            "inWords": "{1} is an investigating"
+          },
+          {
+            "words": [
+              "bottle"
+            ],
+            "denotation": "Bottle",
+            "inWords": "{1} is a bottle"
+          },
+          {
+            "words": [
+              "lawyer"
+            ],
+            "denotation": "Lawyer",
+            "inWords": "{1} is a lawyer"
+          },
+          {
+            "words": [
+              "book"
+            ],
+            "denotation": "Book",
+            "inWords": "{1} is a book"
+          },
+          {
+            "words": [
+              "reporter"
+            ],
+            "denotation": "Reporter",
+            "inWords": "{1} is a reporter"
+          },
+          {
+            "words": [
+              "plane-crash"
+            ],
+            "denotation": "PlaneCrash",
+            "inWords": "{1} is a plane crash"
+          },
+          {
+            "words": [
+              "hear"
+            ],
+            "denotation": "Hear",
+            "inWords": "{2} is a hearing of {1}"
+          },
+          {
+            "words": [
+              "make"
+            ],
+            "denotation": "Make",
+            "inWords": "{2} is a causing of {1}"
+          },
+          {
+            "words": [
+              "be"
+            ],
+            "denotation": "InProgress",
+            "inWords": "{1} is in progress in {2}"
+          },
+          {
+            "words": [
+              "have"
+            ],
+            "denotation": "Completed",
+            "inWords": "{1} is completed in {2}"
+          },
+          {
+            "words": [
+              "Past"
+            ],
+            "denotation": "Past",
+            "inWords": "{1} is in the past"
+          },
+          {
+            "words": [
+              "Agent"
+            ],
+            "denotation": "Agent",
+            "inWords": "{1} is the agent of {2}"
+          },
+          {
+            "words": [
+              "Patient"
+            ],
+            "denotation": "Patient",
+            "inWords": "{1} is the patient of {2}"
+          },
+          {
+            "words": [
+              "Goal"
+            ],
+            "denotation": "Goal",
+            "inWords": "{1} is the goal of {2}"
+          },
+          {
+            "words": [
+              "Experiencer"
+            ],
+            "denotation": "Experiencer",
+            "inWords": "{1} is the experiencer of {2}"
+          },
+          {
+            "words": [
+              "on",
+              "On"
+            ],
+            "denotation": "On",
+            "inWords": "{2} is on {1}"
+          },
+          {
+            "words": [
+              "about"
+            ],
+            "denotation": "About",
+            "inWords": "{2} is about {1}"
+          },
+          {
+            "words": [
+              "a"
+            ],
+            "denotation": "∃"
+          },
+          {
+            "words": [
+              "no"
+            ],
+            "denotation": "No"
+          },
+          {
+            "words": [
+              "the"
+            ],
+            "denotation": "The"
+          },
+          {
+            "words": [
+              "∃"
+            ],
+            "denotation": "∃"
+          },
+          {
+            "words": [
+              "himself"
+            ],
+            "kind": "pronoun"
+          },
+          {
+            "words": [
+              "and"
+            ],
+            "kind": "conjunction"
+          }
+        ],
+        "rules": {
+          "composition": {
+            "merge": true,
+            "predCon": true,
+            "indexedDaughter": true,
+            "conjunction": true
+          },
+          "quantifierRaising": true
+        },
+        "exercises": [
+          {
+            "id": "A",
+            "title": "A. Bare infinitive complements (exercise (5.29))",
+            "instructions": "The complement of hear and of make is an event phrase, as the complement of be and have is. The structures are one answer to part [A], which asks for a proposal. Hear and Make are two-place predicates that relate the event of the complement to the event of the higher verb, indexed e'. The hearer is given the role Experiencer, which the book does not use. Raise the event phrase indexed e', then the one indexed e.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Rihanna heard Aparajita leave.",
+                "tree": "[.TP Past [.EP ∃_e' [.VP [.ΘP Experiencer Rihanna ] [.V′ hear [.EP ∃_e [.VP [.ΘP Agent Aparajita ] leave ] ] ] ] ] ]",
+                "targets": [
+                  "[∃e: (Agent(Aparajita) ⊓ Leave)(e)]([∃e': (Experiencer(Rihanna) ⊓ Hear(e))(e')](Past(e')))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "Rihanna made Aparajita laugh.",
+                "tree": "[.TP Past [.EP ∃_e' [.VP [.ΘP Agent Rihanna ] [.V′ make [.EP ∃_e [.VP [.ΘP Agent Aparajita ] laugh ] ] ] ] ] ]",
+                "targets": [
+                  "[∃e: (Agent(Aparajita) ⊓ Laugh)(e)]([∃e': (Agent(Rihanna) ⊓ Make(e))(e')](Past(e')))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "B",
+            "title": "B. High and low adverbials (exercise (5.29), part [E])",
+            "instructions": "On Monday is attached to the verb phrase of hear in the first tree and to that of laugh in the second.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Rihanna heard Aparajita laugh on Monday. (High PP)",
+                "tree": "[.TP Past [.EP ∃_e' [.VP [.VP [.ΘP Experiencer Rihanna ] [.V′ hear [.EP ∃_e [.VP [.ΘP Agent Aparajita ] laugh ] ] ] ] [.PP on Monday ] ] ] ]",
+                "targets": [
+                  "[∃e: (Agent(Aparajita) ⊓ Laugh)(e)]([∃e': ((Experiencer(Rihanna) ⊓ Hear(e)) ⊓ On(Monday))(e')](Past(e')))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "Rihanna heard Aparajita laugh on Monday. (Low PP)",
+                "tree": "[.TP Past [.EP ∃_e' [.VP [.ΘP Experiencer Rihanna ] [.V′ hear [.EP ∃_e [.VP [.VP [.ΘP Agent Aparajita ] laugh ] [.PP on Monday ] ] ] ] ] ] ]",
+                "targets": [
+                  "[∃e: ((Agent(Aparajita) ⊓ Laugh) ⊓ On(Monday))(e)]([∃e': (Experiencer(Rihanna) ⊓ Hear(e))(e')](Past(e')))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "C",
+            "title": "C. Conjoined tense phrases (§5.5)",
+            "instructions": "Conjunction joins two formulas, so each tense phrase needs a translation of its own. Raise every phrase to the TP of its own clause, the determiner phrase last, then translate the LF.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "Gadarine arrived, and Nadir opened a bottle.",
+                "tree": "[.TP [.TP Past [.EP ∃_e [.VP [.ΘP Agent Gadarine ] arrive ] ] ] and [.TP Past [.EP ∃_e [.VP [.ΘP Agent Nadir ] [.V′ open [.ΘP Patient [.DP a_x bottle ] ] ] ] ] ] ]",
+                "targets": [
+                  "([∃e: (Agent(Gadarine) ⊓ Arrive)(e)](Past(e)) & [∃x: Bottle(x)]([∃e: (Agent(Nadir) ⊓ (Open ⊓ Patient(x)))(e)](Past(e))))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "Gadarine arrived, and Nadir was opening a bottle.",
+                "tree": "[.TP [.TP Past [.EP ∃_e [.VP [.ΘP Agent Gadarine ] arrive ] ] ] and [.TP Past [.EP ∃_s [.VP be [.EP ∃_e [.VP [.ΘP Agent Nadir ] [.V′ opening [.ΘP Patient [.DP a_x bottle ] ] ] ] ] ] ] ] ]",
+                "targets": [
+                  "([∃e: (Agent(Gadarine) ⊓ Arrive)(e)](Past(e)) & [∃x: Bottle(x)]([∃e: (Agent(Nadir) ⊓ (Open ⊓ Patient(x)))(e)]([∃s: InProgress(e)(s)](Past(s)))))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "D",
+            "title": "D. A reflexive inside an object (§5.5)",
+            "instructions": "The reflexive himself is indexed y and translates as y. No lawyer binds it when the quantifier has the object in its scope. Raise the event phrase, then a book about himself, then no lawyer.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "No lawyer gave Amaya a book about himself.",
+                "tree": "[.TP Past [.EP ∃_e [.VP [.ΘP Agent [.DP no_y lawyer ] ] [.V′ give [.VP [.ΘP Goal Amaya ] [.V′ give [.ΘP Patient [.DP a_x [.NP book [.PP about himself_y ] ] ] ] ] ] ] ] ] ]",
+                "targets": [
+                  "[No y: Lawyer(y)]([∃x: (Book ⊓ About(y))(x)]([∃e: (Agent(y) ⊓ (Give ⊓ (Goal(Amaya) ⊓ (Give ⊓ Patient(x)))))(e)](Past(e))))"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "E",
+            "title": "E. Three attachments of one phrase (§5.5)",
+            "instructions": "The book gives the sentence as an example of a three-way attachment ambiguity. Each tree is an LF. On Thursday describes the crash in the first, the investigating in the second, and the state of its completion in the third.",
+            "derivations": [
+              {
+                "id": "d1",
+                "sentence": "The reporter had investigated a plane crash on Thursday. (the crash)",
+                "tree": "[.TP [.DP the_x reporter ] [.TP [.DP a_y [.NP plane-crash [.PP on Thursday ] ] ] [.TP [.EP ∃_e [.VP [.ΘP Agent x ] [.V′ investigated [.ΘP Patient y ] ] ] ] [.TP [.EP ∃_s [.VP have e ] ] [.TP Past s ] ] ] ] ]",
+                "targets": [
+                  "[The x: Reporter(x)]([∃y: (PlaneCrash ⊓ On(Thursday))(y)]([∃e: (Agent(x) ⊓ (Investigate ⊓ Patient(y)))(e)]([∃s: Completed(e)(s)](Past(s)))))"
+                ]
+              },
+              {
+                "id": "d2",
+                "sentence": "The reporter had investigated a plane crash on Thursday. (the investigating)",
+                "tree": "[.TP [.DP the_x reporter ] [.TP [.DP a_y plane-crash ] [.TP [.EP ∃_e [.VP [.VP [.ΘP Agent x ] [.V′ investigated [.ΘP Patient y ] ] ] [.PP on Thursday ] ] ] [.TP [.EP ∃_s [.VP have e ] ] [.TP Past s ] ] ] ] ]",
+                "targets": [
+                  "[The x: Reporter(x)]([∃y: PlaneCrash(y)]([∃e: ((Agent(x) ⊓ (Investigate ⊓ Patient(y))) ⊓ On(Thursday))(e)]([∃s: Completed(e)(s)](Past(s)))))"
+                ]
+              },
+              {
+                "id": "d3",
+                "sentence": "The reporter had investigated a plane crash on Thursday. (the completion)",
+                "tree": "[.TP [.DP the_x reporter ] [.TP [.DP a_y plane-crash ] [.TP [.EP ∃_e [.VP [.ΘP Agent x ] [.V′ investigated [.ΘP Patient y ] ] ] ] [.TP [.EP ∃_s [.VP [.VP have e ] [.PP on Thursday ] ] ] [.TP Past s ] ] ] ] ]",
+                "targets": [
+                  "[The x: Reporter(x)]([∃y: PlaneCrash(y)]([∃e: (Agent(x) ⊓ (Investigate ⊓ Patient(y)))(e)]([∃s: (Completed(e) ⊓ On(Thursday))(s)](Past(s)))))"
                 ]
               }
             ]

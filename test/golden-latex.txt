@@ -73,13 +73,13 @@ aps4.1-events | i-d1 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inn
 aps4.1-events | i-d1 | F |   [{\cnode{EP} \\ {$[\exists e\colon \mathit{Event}(e)]((\mathit{Agent}(\mathit{Jill}) \sqcap (\mathit{Called} \sqcap \mathit{Patient}(\mathit{Jack})))(e))$} \\ {\footnotesize\itshape formula} \\ \crule{EvExist}}
 aps4.1-events | i-d1 | F |     [{\textit{\ensuremath{\exists}}$_{e}$ \\ {$\exists$} \\ {\footnotesize\itshape quantifier symbol}}]
 aps4.1-events | i-d1 | F |     [{\cnode{VP} \\ {$(\mathit{Agent}(\mathit{Jill}) \sqcap (\mathit{Called} \sqcap \mathit{Patient}(\mathit{Jack})))$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{PredCon}}
-aps4.1-events | i-d1 | F |       [{\cnode{\ensuremath{\theta}P} \\ {$\mathit{Agent}(\mathit{Jill})$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{Merge}}
+aps4.1-events | i-d1 | F |       [{\cnode{\ensuremath{\Theta}P} \\ {$\mathit{Agent}(\mathit{Jill})$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{Merge}}
 aps4.1-events | i-d1 | F |         [{\textit{Agent} \\ {$\mathit{Agent}$} \\ {\footnotesize\itshape two-place predicate}}]
 aps4.1-events | i-d1 | F |         [{\textit{Jill} \\ {$\mathit{Jill}$} \\ {\footnotesize\itshape individual constant}}]
 aps4.1-events | i-d1 | F |       ]
 aps4.1-events | i-d1 | F |       [{\cnode{V\ensuremath{'}} \\ {$(\mathit{Called} \sqcap \mathit{Patient}(\mathit{Jack}))$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{PredCon}}
 aps4.1-events | i-d1 | F |         [{\textit{called} \\ {$\mathit{Called}$} \\ {\footnotesize\itshape one-place predicate}}]
-aps4.1-events | i-d1 | F |         [{\cnode{\ensuremath{\theta}P} \\ {$\mathit{Patient}(\mathit{Jack})$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{Merge}}
+aps4.1-events | i-d1 | F |         [{\cnode{\ensuremath{\Theta}P} \\ {$\mathit{Patient}(\mathit{Jack})$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{Merge}}
 aps4.1-events | i-d1 | F |           [{\textit{Patient} \\ {$\mathit{Patient}$} \\ {\footnotesize\itshape two-place predicate}}]
 aps4.1-events | i-d1 | F |           [{\textit{Jack} \\ {$\mathit{Jack}$} \\ {\footnotesize\itshape individual constant}}]
 aps4.1-events | i-d1 | F |         ]
@@ -93,6 +93,83 @@ aps4.1-events | i-d1 | [\forall x\colon \mathit{Tourist}(x)]([\exists e\colon \m
 aps4.1-events | i-d2 | UNSOLVED
 aps4.1-events | i-d1 | UNSOLVED
 aps4.1-events | i-d2 | UNSOLVED
+aps4.1-events | i-d1 | [\exists e\colon \mathit{Event}(e)]((\mathit{Patient}(\mathit{Jack}) \sqcap \mathit{Fell})(e))
+aps4.1-events | i-d2 | [\exists e\colon \mathit{Event}(e)]((\mathit{Agent}(\mathit{Jack}) \sqcap \mathit{Ran})(e))
+aps4.1-events | i-d3 | [\exists e\colon \mathit{Event}(e)]((\mathit{Agent}(\mathit{Jack}) \sqcap (\mathit{Ventured} \sqcap \mathit{Into}(\mathit{Hollywood})))(e))
+aps4.1-events | i-d4 | [\exists e\colon \mathit{Event}(e)](((\mathit{Agent}(\mathit{Jack}) \sqcap \mathit{Ventured}) \sqcap \mathit{Into}(\mathit{Hollywood}))(e))
+aps4.1-events | i-d5 | UNSOLVED
+aps4.1-events | i-d1 | \mathit{Fell}(\mathit{Jack})
+aps4.1-events | i-d2 | UNSOLVED
+aps4.1-events | i-d1 | UNSOLVED
+aps4.1-events | i-d1 | UNSOLVED
+aps4.5-states | i-d1 | [\exists s\colon \mathit{State}(s)]((\mathit{Hold}(\mathit{Natchaya}) \sqcap \mathit{Nervous})(s))
+aps4.5-states | i-d1 | F | % ============================================================
+aps4.5-states | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+aps4.5-states | i-d1 | F | % Requires in your document preamble:
+aps4.5-states | i-d1 | F | %   \usepackage{forest}
+aps4.5-states | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+aps4.5-states | i-d1 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+aps4.5-states | i-d1 | F | % ============================================================
+aps4.5-states | i-d1 | F | % "Natchaya is nervous."
+aps4.5-states | i-d1 | F | \begin{forest}
+aps4.5-states | i-d1 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+aps4.5-states | i-d1 | F |   [{\cnode{EP} \\ {$[\exists s\colon \mathit{State}(s)]((\mathit{Hold}(\mathit{Natchaya}) \sqcap \mathit{Nervous})(s))$} \\ {\footnotesize\itshape formula} \\ \crule{EvExist}}
+aps4.5-states | i-d1 | F |     [{\textit{\ensuremath{\exists}}$_{s}$ \\ {$\exists$} \\ {\footnotesize\itshape quantifier symbol}}]
+aps4.5-states | i-d1 | F |     [{\cnode{VP} \\ {$(\mathit{Hold}(\mathit{Natchaya}) \sqcap \mathit{Nervous})$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{PredCon}}
+aps4.5-states | i-d1 | F |       [{\cnode{\ensuremath{\Theta}P} \\ {$\mathit{Hold}(\mathit{Natchaya})$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{Merge}}
+aps4.5-states | i-d1 | F |         [{\textit{Hold} \\ {$\mathit{Hold}$} \\ {\footnotesize\itshape two-place predicate}}]
+aps4.5-states | i-d1 | F |         [{\textit{Natchaya} \\ {$\mathit{Natchaya}$} \\ {\footnotesize\itshape individual constant}}]
+aps4.5-states | i-d1 | F |       ]
+aps4.5-states | i-d1 | F |       [{\textit{nervous} \\ {$\mathit{Nervous}$} \\ {\footnotesize\itshape one-place predicate}}]
+aps4.5-states | i-d1 | F |     ]
+aps4.5-states | i-d1 | F |   ]
+aps4.5-states | i-d1 | F | \end{forest}
+aps4.5-states | i-d1 | F | 
+aps4.5-states | i-d2 | [\exists s\colon \mathit{State}(s)]((\mathit{Hold}(\mathit{Aparan}) \sqcap \mathit{Deserted})(s))
+aps4.5-states | i-d1 | [\exists s\colon \mathit{State}(s)]((\mathit{Hold}(\mathit{Gadarine}) \sqcap (\mathit{Own} \sqcap \mathit{Theme}(\mathit{Fido})))(s))
+aps4.5-states | i-d2 | [\exists s\colon \mathit{State}(s)]((\mathit{Hold}(\mathit{Avi}) \sqcap (\mathit{Know} \sqcap \mathit{Theme}(\mathit{Natalie})))(s))
+aps4.5-states | i-d1 | UNSOLVED
+aps4.5-states | i-d2 | [\exists s\colon \mathit{State}(s)](((\mathit{Hold}(x) \sqcap \mathit{Completed}) \sqcap \mathit{By}(\mathit{NinePM}))(s))
+aps4.6-adverbials | i-d1 | [\exists e\colon \mathit{Event}(e)](((\mathit{Agent}(\mathit{Jack}) \sqcap \mathit{Sang}) \sqcap \mathit{Quiet})(e))
+aps4.6-adverbials | i-d1 | F | % ============================================================
+aps4.6-adverbials | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+aps4.6-adverbials | i-d1 | F | % Requires in your document preamble:
+aps4.6-adverbials | i-d1 | F | %   \usepackage{forest}
+aps4.6-adverbials | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+aps4.6-adverbials | i-d1 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+aps4.6-adverbials | i-d1 | F | % ============================================================
+aps4.6-adverbials | i-d1 | F | % "Jack sang quietly."
+aps4.6-adverbials | i-d1 | F | \begin{forest}
+aps4.6-adverbials | i-d1 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+aps4.6-adverbials | i-d1 | F |   [{\cnode{EP} \\ {$[\exists e\colon \mathit{Event}(e)](((\mathit{Agent}(\mathit{Jack}) \sqcap \mathit{Sang}) \sqcap \mathit{Quiet})(e))$} \\ {\footnotesize\itshape formula} \\ \crule{EvExist}}
+aps4.6-adverbials | i-d1 | F |     [{\textit{\ensuremath{\exists}}$_{e}$ \\ {$\exists$} \\ {\footnotesize\itshape quantifier symbol}}]
+aps4.6-adverbials | i-d1 | F |     [{\cnode{VP} \\ {$((\mathit{Agent}(\mathit{Jack}) \sqcap \mathit{Sang}) \sqcap \mathit{Quiet})$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{PredCon}}
+aps4.6-adverbials | i-d1 | F |       [{\cnode{VP} \\ {$(\mathit{Agent}(\mathit{Jack}) \sqcap \mathit{Sang})$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{PredCon}}
+aps4.6-adverbials | i-d1 | F |         [{\cnode{\ensuremath{\Theta}P} \\ {$\mathit{Agent}(\mathit{Jack})$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{Merge}}
+aps4.6-adverbials | i-d1 | F |           [{\textit{Agent} \\ {$\mathit{Agent}$} \\ {\footnotesize\itshape two-place predicate}}]
+aps4.6-adverbials | i-d1 | F |           [{\textit{Jack} \\ {$\mathit{Jack}$} \\ {\footnotesize\itshape individual constant}}]
+aps4.6-adverbials | i-d1 | F |         ]
+aps4.6-adverbials | i-d1 | F |         [{\textit{sang} \\ {$\mathit{Sang}$} \\ {\footnotesize\itshape one-place predicate}}]
+aps4.6-adverbials | i-d1 | F |       ]
+aps4.6-adverbials | i-d1 | F |       [{\textit{quietly} \\ {$\mathit{Quiet}$} \\ {\footnotesize\itshape one-place predicate}}]
+aps4.6-adverbials | i-d1 | F |     ]
+aps4.6-adverbials | i-d1 | F |   ]
+aps4.6-adverbials | i-d1 | F | \end{forest}
+aps4.6-adverbials | i-d1 | F | 
+aps4.6-adverbials | i-d2 | [\exists e\colon \mathit{Event}(e)](((\mathit{Agent}(\mathit{Jack}) \sqcap \mathit{Walked}) \sqcap \mathit{Noisy})(e))
+aps4.6-adverbials | i-d3 | [\exists e\colon \mathit{Event}(e)](((\mathit{Agent}(\mathit{Jack}) \sqcap \mathit{Smiled}) \sqcap \mathit{Broadly})(e))
+aps4.6-adverbials | i-d1 | [\exists e\colon \mathit{Event}(e)](((\mathit{Agent}(\mathit{Jack}) \sqcap \mathit{Cried}) \sqcap \mathit{On}(\mathit{Feb}_{42000}))(e))
+aps4.6-adverbials | i-d2 | [\exists e\colon \mathit{Event}(e)]((((\mathit{Agent}(\mathit{Jack}) \sqcap \mathit{Cried}) \sqcap \mathit{Quiet}) \sqcap \mathit{On}(\mathit{Feb}_{42000}))(e))
+aps4.6-adverbials | i-d1 | UNSOLVED
+aps4.6-adverbials | i-d2 | UNSOLVED
+aps4.6-adverbials | i-d1 | [\exists e\colon \mathit{Event}(e)]((\mathit{Agent}(\mathit{Nixon}) \sqcap (\mathit{Closed} \sqcap \mathit{Patient}(\mathit{UCLA})))(e))
+aps4.6-adverbials | i-d2 | UNSOLVED
+aps4.6-adverbials | i-d1 | \lnot ([\exists e\colon \mathit{Event}(e)](((\mathit{Agent}(\mathit{Aparajita}) \sqcap (\mathit{Praise} \sqcap \mathit{Patient}(\mathit{Baboloki}))) \sqcap \mathit{Loud})(e)))
+aps4.6-adverbials | i-d2 | UNSOLVED
+aps4.6-adverbials | i-d1 | UNSOLVED
+aps4.6-adverbials | i-d2 | UNSOLVED
+aps4.6-adverbials | i-d3 | UNSOLVED
+aps4.6-adverbials | i-d1 | ([\exists x\colon \mathit{Politician}(x)]([\exists e\colon \mathit{Event}(e)]((\mathit{Agent}(x) \sqcap (\mathit{Careful} \sqcap (\mathit{Avoided} \sqcap \mathit{Patient}(\mathit{Arash}))))(e))) \mathbin{\&} [\mathrm{No}\,z\colon \mathit{Doctor}(z)]([\exists e\colon \mathit{Event}(e)]((\mathit{Agent}(z) \sqcap (\mathit{Spoke} \sqcap \mathit{To}(y)))(e))))
 aps5.1-tense | i-d1 | UNSOLVED
 aps5.1-tense | i-d2 | [\exists e\colon (\mathit{Patient}(\mathit{Jack}) \sqcap \mathit{Fall})(e)](\mathit{Past}(e))
 aps5.1-tense | i-d2 | F | % ============================================================
@@ -109,7 +186,7 @@ aps5.1-tense | i-d2 | F |   [{\cnode{TP} \\ {$[\exists e\colon (\mathit{Patient}
 aps5.1-tense | i-d2 | F |     [{\cnode{EP} \\ {$[\exists e\colon (\mathit{Patient}(\mathit{Jack}) \sqcap \mathit{Fall})(e)]$} \\ {\footnotesize\itshape quantifier} \\ \crule{IndexedDaughter}}
 aps5.1-tense | i-d2 | F |       [{\textit{\ensuremath{\exists}}$_{e}$ \\ {$\exists$} \\ {\footnotesize\itshape quantifier symbol}}]
 aps5.1-tense | i-d2 | F |       [{\cnode{VP} \\ {$(\mathit{Patient}(\mathit{Jack}) \sqcap \mathit{Fall})$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{PredCon}}
-aps5.1-tense | i-d2 | F |         [{\cnode{\ensuremath{\theta}P} \\ {$\mathit{Patient}(\mathit{Jack})$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{Merge}}
+aps5.1-tense | i-d2 | F |         [{\cnode{\ensuremath{\Theta}P} \\ {$\mathit{Patient}(\mathit{Jack})$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{Merge}}
 aps5.1-tense | i-d2 | F |           [{\textit{Patient} \\ {$\mathit{Patient}$} \\ {\footnotesize\itshape two-place predicate}}]
 aps5.1-tense | i-d2 | F |           [{\textit{Jack} \\ {$\mathit{Jack}$} \\ {\footnotesize\itshape individual constant}}]
 aps5.1-tense | i-d2 | F |         ]
@@ -129,6 +206,107 @@ aps5.1-tense | i-d1 | UNSOLVED
 aps5.1-tense | i-d2 | [\mathrm{No}\,e\colon (\mathit{Patient}(\mathit{Jack}) \sqcap \mathit{Fall})(e)](\mathit{Past}(e))
 aps5.1-tense | i-d1 | UNSOLVED
 aps5.1-tense | i-d2 | UNSOLVED
+aps5.1-tense | i-d1 | UNSOLVED
+aps5.1-tense | i-d2 | UNSOLVED
+aps5.1-tense | i-d1 | UNSOLVED
+aps5.1-tense | i-d2 | UNSOLVED
+aps5.1-tense | i-d3 | UNSOLVED
+aps5.1-tense | i-d4 | UNSOLVED
+aps5.1-tense | i-d1 | UNSOLVED
+aps5.1-tense | i-d1 | UNSOLVED
+aps5.1-tense | i-d2 | UNSOLVED
+aps5.1-variables | i-d1 | UNSOLVED
+aps5.1-variables | i-d2 | UNSOLVED
+aps5.1-variables | i-d3 | UNSOLVED
+aps5.1-variables | i-d1 | UNSOLVED
+aps5.2-progressive | i-d1 | UNSOLVED
+aps5.2-progressive | i-d2 | UNSOLVED
+aps5.2-progressive | i-d1 | UNSOLVED
+aps5.2-progressive | i-d2 | UNSOLVED
+aps5.2-progressive | i-d3 | UNSOLVED
+aps5.2-progressive | i-d4 | UNSOLVED
+aps5.2-progressive | i-d1 | UNSOLVED
+aps5.2-progressive | i-d2 | UNSOLVED
+aps5.2-progressive | i-d1 | UNSOLVED
+aps5.3-perfect | i-d1 | UNSOLVED
+aps5.3-perfect | i-d2 | UNSOLVED
+aps5.3-perfect | i-d1 | UNSOLVED
+aps5.3-perfect | i-d2 | UNSOLVED
+aps5.3-perfect | i-d1 | UNSOLVED
+aps5.3-perfect | i-d2 | UNSOLVED
+aps5.3-perfect | i-d3 | UNSOLVED
+aps5.3-perfect | i-d1 | UNSOLVED
+aps5.4-review | i-d1 | UNSOLVED
+aps5.4-review | i-d2 | UNSOLVED
+aps5.4-review | i-d1 | UNSOLVED
+aps5.4-review | i-d2 | UNSOLVED
+aps5.4-review | i-d1 | UNSOLVED
+aps5.4-review | i-d2 | UNSOLVED
+aps5.4-review | i-d1 | UNSOLVED
+aps5.4-review | i-d1 | [\mathrm{The}\,x\colon \mathit{Reporter}(x)]([\exists y\colon (\mathit{PlaneCrash} \sqcap \mathit{On}(\mathit{Thursday}))(y)]([\exists e\colon (\mathit{Agent}(x) \sqcap (\mathit{Investigate} \sqcap \mathit{Patient}(y)))(e)]([\exists s\colon \mathit{Completed}(e)(s)](\mathit{Past}(s)))))
+aps5.4-review | i-d1 | F | % ============================================================
+aps5.4-review | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+aps5.4-review | i-d1 | F | % Requires in your document preamble:
+aps5.4-review | i-d1 | F | %   \usepackage{forest}
+aps5.4-review | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+aps5.4-review | i-d1 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+aps5.4-review | i-d1 | F | % ============================================================
+aps5.4-review | i-d1 | F | % "The reporter had investigated a plane crash on Thursday. (the crash)"
+aps5.4-review | i-d1 | F | \begin{forest}
+aps5.4-review | i-d1 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+aps5.4-review | i-d1 | F |   [{\cnode{TP} \\ {$[\mathrm{The}\,x\colon \mathit{Reporter}(x)]([\exists y\colon (\mathit{PlaneCrash} \sqcap \mathit{On}(\mathit{Thursday}))(y)]([\exists e\colon (\mathit{Agent}(x) \sqcap (\mathit{Investigate} \sqcap \mathit{Patient}(y)))(e)]([\exists s\colon \mathit{Completed}(e)(s)](\mathit{Past}(s)))))$} \\ {\footnotesize\itshape formula} \\ \crule{Merge}}
+aps5.4-review | i-d1 | F |     [{\cnode{DP} \\ {$[\mathrm{The}\,x\colon \mathit{Reporter}(x)]$} \\ {\footnotesize\itshape quantifier} \\ \crule{IndexedDaughter}}
+aps5.4-review | i-d1 | F |       [{\textit{the}$_{x}$ \\ {$\mathrm{The}\,$} \\ {\footnotesize\itshape quantifier symbol}}]
+aps5.4-review | i-d1 | F |       [{\textit{reporter} \\ {$\mathit{Reporter}$} \\ {\footnotesize\itshape one-place predicate}}]
+aps5.4-review | i-d1 | F |     ]
+aps5.4-review | i-d1 | F |     [{\cnode{TP} \\ {$[\exists y\colon (\mathit{PlaneCrash} \sqcap \mathit{On}(\mathit{Thursday}))(y)]([\exists e\colon (\mathit{Agent}(x) \sqcap (\mathit{Investigate} \sqcap \mathit{Patient}(y)))(e)]([\exists s\colon \mathit{Completed}(e)(s)](\mathit{Past}(s))))$} \\ {\footnotesize\itshape formula} \\ \crule{Merge}}
+aps5.4-review | i-d1 | F |       [{\cnode{DP} \\ {$[\exists y\colon (\mathit{PlaneCrash} \sqcap \mathit{On}(\mathit{Thursday}))(y)]$} \\ {\footnotesize\itshape quantifier} \\ \crule{IndexedDaughter}}
+aps5.4-review | i-d1 | F |         [{\textit{a}$_{y}$ \\ {$\exists$} \\ {\footnotesize\itshape quantifier symbol}}]
+aps5.4-review | i-d1 | F |         [{\cnode{NP} \\ {$(\mathit{PlaneCrash} \sqcap \mathit{On}(\mathit{Thursday}))$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{PredCon}}
+aps5.4-review | i-d1 | F |           [{\textit{plane-crash} \\ {$\mathit{PlaneCrash}$} \\ {\footnotesize\itshape one-place predicate}}]
+aps5.4-review | i-d1 | F |           [{\cnode{PP} \\ {$\mathit{On}(\mathit{Thursday})$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{Merge}}
+aps5.4-review | i-d1 | F |             [{\textit{on} \\ {$\mathit{On}$} \\ {\footnotesize\itshape two-place predicate}}]
+aps5.4-review | i-d1 | F |             [{\textit{Thursday} \\ {$\mathit{Thursday}$} \\ {\footnotesize\itshape individual constant}}]
+aps5.4-review | i-d1 | F |           ]
+aps5.4-review | i-d1 | F |         ]
+aps5.4-review | i-d1 | F |       ]
+aps5.4-review | i-d1 | F |       [{\cnode{TP} \\ {$[\exists e\colon (\mathit{Agent}(x) \sqcap (\mathit{Investigate} \sqcap \mathit{Patient}(y)))(e)]([\exists s\colon \mathit{Completed}(e)(s)](\mathit{Past}(s)))$} \\ {\footnotesize\itshape formula} \\ \crule{Merge}}
+aps5.4-review | i-d1 | F |         [{\cnode{EP} \\ {$[\exists e\colon (\mathit{Agent}(x) \sqcap (\mathit{Investigate} \sqcap \mathit{Patient}(y)))(e)]$} \\ {\footnotesize\itshape quantifier} \\ \crule{IndexedDaughter}}
+aps5.4-review | i-d1 | F |           [{\textit{\ensuremath{\exists}}$_{e}$ \\ {$\exists$} \\ {\footnotesize\itshape quantifier symbol}}]
+aps5.4-review | i-d1 | F |           [{\cnode{VP} \\ {$(\mathit{Agent}(x) \sqcap (\mathit{Investigate} \sqcap \mathit{Patient}(y)))$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{PredCon}}
+aps5.4-review | i-d1 | F |             [{\cnode{\ensuremath{\Theta}P} \\ {$\mathit{Agent}(x)$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{Merge}}
+aps5.4-review | i-d1 | F |               [{\textit{Agent} \\ {$\mathit{Agent}$} \\ {\footnotesize\itshape two-place predicate}}]
+aps5.4-review | i-d1 | F |               [{\textit{x} \\ {$x$} \\ {\footnotesize\itshape variable}}]
+aps5.4-review | i-d1 | F |             ]
+aps5.4-review | i-d1 | F |             [{\cnode{V\ensuremath{'}} \\ {$(\mathit{Investigate} \sqcap \mathit{Patient}(y))$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{PredCon}}
+aps5.4-review | i-d1 | F |               [{\textit{investigated} \\ {$\mathit{Investigate}$} \\ {\footnotesize\itshape one-place predicate}}]
+aps5.4-review | i-d1 | F |               [{\cnode{\ensuremath{\Theta}P} \\ {$\mathit{Patient}(y)$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{Merge}}
+aps5.4-review | i-d1 | F |                 [{\textit{Patient} \\ {$\mathit{Patient}$} \\ {\footnotesize\itshape two-place predicate}}]
+aps5.4-review | i-d1 | F |                 [{\textit{y} \\ {$y$} \\ {\footnotesize\itshape variable}}]
+aps5.4-review | i-d1 | F |               ]
+aps5.4-review | i-d1 | F |             ]
+aps5.4-review | i-d1 | F |           ]
+aps5.4-review | i-d1 | F |         ]
+aps5.4-review | i-d1 | F |         [{\cnode{TP} \\ {$[\exists s\colon \mathit{Completed}(e)(s)](\mathit{Past}(s))$} \\ {\footnotesize\itshape formula} \\ \crule{Merge}}
+aps5.4-review | i-d1 | F |           [{\cnode{EP} \\ {$[\exists s\colon \mathit{Completed}(e)(s)]$} \\ {\footnotesize\itshape quantifier} \\ \crule{IndexedDaughter}}
+aps5.4-review | i-d1 | F |             [{\textit{\ensuremath{\exists}}$_{s}$ \\ {$\exists$} \\ {\footnotesize\itshape quantifier symbol}}]
+aps5.4-review | i-d1 | F |             [{\cnode{VP} \\ {$\mathit{Completed}(e)$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{Merge}}
+aps5.4-review | i-d1 | F |               [{\textit{have} \\ {$\mathit{Completed}$} \\ {\footnotesize\itshape two-place predicate}}]
+aps5.4-review | i-d1 | F |               [{\textit{e} \\ {$e$} \\ {\footnotesize\itshape variable}}]
+aps5.4-review | i-d1 | F |             ]
+aps5.4-review | i-d1 | F |           ]
+aps5.4-review | i-d1 | F |           [{\cnode{TP} \\ {$\mathit{Past}(s)$} \\ {\footnotesize\itshape formula} \\ \crule{Merge}}
+aps5.4-review | i-d1 | F |             [{\textit{Past} \\ {$\mathit{Past}$} \\ {\footnotesize\itshape one-place predicate}}]
+aps5.4-review | i-d1 | F |             [{\textit{s} \\ {$s$} \\ {\footnotesize\itshape variable}}]
+aps5.4-review | i-d1 | F |           ]
+aps5.4-review | i-d1 | F |         ]
+aps5.4-review | i-d1 | F |       ]
+aps5.4-review | i-d1 | F |     ]
+aps5.4-review | i-d1 | F |   ]
+aps5.4-review | i-d1 | F | \end{forest}
+aps5.4-review | i-d1 | F | 
+aps5.4-review | i-d2 | [\mathrm{The}\,x\colon \mathit{Reporter}(x)]([\exists y\colon \mathit{PlaneCrash}(y)]([\exists e\colon ((\mathit{Agent}(x) \sqcap (\mathit{Investigate} \sqcap \mathit{Patient}(y))) \sqcap \mathit{On}(\mathit{Thursday}))(e)]([\exists s\colon \mathit{Completed}(e)(s)](\mathit{Past}(s)))))
+aps5.4-review | i-d3 | [\mathrm{The}\,x\colon \mathit{Reporter}(x)]([\exists y\colon \mathit{PlaneCrash}(y)]([\exists e\colon (\mathit{Agent}(x) \sqcap (\mathit{Investigate} \sqcap \mathit{Patient}(y)))(e)]([\exists s\colon (\mathit{Completed}(e) \sqcap \mathit{On}(\mathit{Thursday}))(s)](\mathit{Past}(s)))))
 barwise-cooper | i-d1 | \forall x.\mathit{man}(x) \rightarrow \mathit{walk}(x)
 barwise-cooper | i-d1 | F | % ============================================================
 barwise-cooper | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com

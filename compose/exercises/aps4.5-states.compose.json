@@ -1,0 +1,256 @@
+{
+  "compose": 1,
+  "id": "aps4.5-states",
+  "idiom": "aps",
+  "title": "States (§4.5)",
+  "subtitle": "Altshuler, Parsons & Schwarzschild: stative predicates, Hold and Theme, with each base structure given",
+  "meta": {
+    "source": "after Altshuler, Parsons & Schwarzschild, A Course in Semantics (MIT Press, 2019)"
+  },
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "Natchaya Aparan Gadarine Fido Avi Natalie UCLA Nixon NinePM",
+      "<e,t>": "Nervous Deserted Own Know Closing InProgress Completed State",
+      "<e,<e,t>>": "Hold Theme Of By"
+    },
+    "variables": {
+      "e": "x y z e s"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Natchaya"
+      ],
+      "denotation": "Natchaya"
+    },
+    {
+      "words": [
+        "Aparan"
+      ],
+      "denotation": "Aparan"
+    },
+    {
+      "words": [
+        "Gadarine"
+      ],
+      "denotation": "Gadarine"
+    },
+    {
+      "words": [
+        "Fido"
+      ],
+      "denotation": "Fido"
+    },
+    {
+      "words": [
+        "Avi"
+      ],
+      "denotation": "Avi"
+    },
+    {
+      "words": [
+        "Natalie"
+      ],
+      "denotation": "Natalie"
+    },
+    {
+      "words": [
+        "UCLA"
+      ],
+      "denotation": "UCLA"
+    },
+    {
+      "words": [
+        "Nixon"
+      ],
+      "denotation": "Nixon"
+    },
+    {
+      "words": [
+        "9pm"
+      ],
+      "denotation": "NinePM"
+    },
+    {
+      "words": [
+        "nervous"
+      ],
+      "denotation": "Nervous",
+      "inWords": "{1} is a state of being nervous"
+    },
+    {
+      "words": [
+        "deserted"
+      ],
+      "denotation": "Deserted",
+      "inWords": "{1} is a state of being deserted"
+    },
+    {
+      "words": [
+        "owns"
+      ],
+      "denotation": "Own",
+      "inWords": "{1} is a state of owning"
+    },
+    {
+      "words": [
+        "knows"
+      ],
+      "denotation": "Know",
+      "inWords": "{1} is a state of knowing"
+    },
+    {
+      "words": [
+        "closing"
+      ],
+      "denotation": "Closing",
+      "inWords": "{1} is a closing"
+    },
+    {
+      "words": [
+        "was-in-progress"
+      ],
+      "denotation": "InProgress",
+      "inWords": "{1} is a state of being in progress"
+    },
+    {
+      "words": [
+        "was-completed"
+      ],
+      "denotation": "Completed",
+      "inWords": "{1} is a state of being completed"
+    },
+    {
+      "words": [
+        "Hold"
+      ],
+      "denotation": "Hold",
+      "inWords": "{2} holds of {1}"
+    },
+    {
+      "words": [
+        "Theme"
+      ],
+      "denotation": "Theme",
+      "inWords": "{1} is the theme of {2}"
+    },
+    {
+      "words": [
+        "of"
+      ],
+      "denotation": "Of",
+      "inWords": "{2} is of {1}"
+    },
+    {
+      "words": [
+        "by"
+      ],
+      "denotation": "By",
+      "inWords": "{2} is by {1}"
+    },
+    {
+      "words": [
+        "the"
+      ],
+      "denotation": "The"
+    },
+    {
+      "words": [
+        "∃"
+      ],
+      "denotation": "∃"
+    },
+    {
+      "words": [
+        "it"
+      ],
+      "kind": "pronoun"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "merge": true,
+      "predCon": true,
+      "indexedDaughter": true,
+      "conjunction": false,
+      "evExist": true
+    },
+    "quantifierRaising": true,
+    "stateIndices": [
+      "s"
+    ]
+  },
+  "exercises": [
+    {
+      "id": "A",
+      "title": "A. Adjectives and the holder of a state (§4.5)",
+      "instructions": "An adjective translates as a one-place predicate of states. Hold is the thematic role head for the entity that is in the state. EvExist translates the phrase headed by an ∃ indexed s with State, as in (47) and (48): [∃s: State(s)](α′(s)). The copula has no part in the translation and is left out of the tree.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Natchaya is nervous.",
+          "tree": "[.EP ∃_s [.VP [.ΘP Hold Natchaya ] nervous ] ]",
+          "targets": [
+            "[∃s: State(s)]((Hold(Natchaya) ⊓ Nervous)(s))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Aparan is deserted.",
+          "tree": "[.EP ∃_s [.VP [.ΘP Hold Aparan ] deserted ] ]",
+          "targets": [
+            "[∃s: State(s)]((Hold(Aparan) ⊓ Deserted)(s))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "title": "B. Stative verbs and their themes (§4.5, exercise (4.10))",
+      "instructions": "The object of a stative verb describes the theme of the state, and Theme is its thematic role head. The first sentence is (49).",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Gadarine owns Fido.",
+          "tree": "[.EP ∃_s [.VP [.ΘP Hold Gadarine ] [.V′ owns [.ΘP Theme Fido ] ] ] ]",
+          "targets": [
+            "[∃s: State(s)]((Hold(Gadarine) ⊓ (Own ⊓ Theme(Fido)))(s))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Avi knows Natalie.",
+          "tree": "[.EP ∃_s [.VP [.ΘP Hold Avi ] [.V′ knows [.ΘP Theme Natalie ] ] ] ]",
+          "targets": [
+            "[∃s: State(s)]((Hold(Avi) ⊓ (Know ⊓ Theme(Natalie)))(s))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "title": "C. States of events (exercise (4.17), parts [D] and [F])",
+      "instructions": "The noun closing translates as a one-place predicate of events. Part [D] treats was in progress as a single stative verb, and part [F] treats was completed in the same way. In the first tree, raise the determiner phrase. In the second, the pronoun is indexed x and nothing binds it, so x is free in the translation.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "The closing of UCLA by Nixon was in progress.",
+          "tree": "[.EP ∃_s [.VP [.ΘP Hold [.DP the_x [.NP [.N′ closing [.PP of UCLA ] ] [.PP by Nixon ] ] ] ] was-in-progress ] ]",
+          "targets": [
+            "[The x: ((Closing ⊓ Of(UCLA)) ⊓ By(Nixon))(x)]([∃s: State(s)]((Hold(x) ⊓ InProgress)(s)))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "It was completed by 9 p.m.",
+          "tree": "[.EP ∃_s [.VP [.VP [.ΘP Hold it_x ] was-completed ] [.PP by 9pm ] ] ]",
+          "targets": [
+            "[∃s: State(s)](((Hold(x) ⊓ Completed) ⊓ By(NinePM))(s))"
+          ]
+        }
+      ]
+    }
+  ]
+}

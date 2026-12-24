@@ -30,6 +30,36 @@ aps4.1-events/C/i-d1	Every tourist smiled. (raised to EP)
 aps4.1-events/C/i-d2	Every tourist smiled. (raised to VP)
 aps4.1-events/D/i-d1	Every tourist smiled.
 aps4.1-events/D/i-d2	Jack discussed a wedding in Boston.
+aps4.1-events/E/i-d1	Jack fell.
+aps4.1-events/E/i-d2	Jack ran.
+aps4.1-events/E/i-d3	Jack ventured into Hollywood. (figure 4.6)
+aps4.1-events/E/i-d4	Jack ventured into Hollywood. (figure 4.7, left)
+aps4.1-events/E/i-d5	Jack ventured into Hollywood. (figure 4.7, right)
+aps4.1-events/F/i-d1	Jack fell. (figure 4.4)
+aps4.1-events/F/i-d2	Jill called Jack. (figure 4.4)
+aps4.1-events/G/i-d1	Every neglected plant didn’t die.
+aps4.1-events/H/i-d1	Jack sent Jill a letter.
+aps4.5-states/A/i-d1	Natchaya is nervous.
+aps4.5-states/A/i-d2	Aparan is deserted.
+aps4.5-states/B/i-d1	Gadarine owns Fido.
+aps4.5-states/B/i-d2	Avi knows Natalie.
+aps4.5-states/C/i-d1	The closing of UCLA by Nixon was in progress.
+aps4.5-states/C/i-d2	It was completed by 9 p.m.
+aps4.6-adverbials/A/i-d1	Jack sang quietly.
+aps4.6-adverbials/A/i-d2	Jack walked noisily.
+aps4.6-adverbials/A/i-d3	Jack smiled broadly.
+aps4.6-adverbials/B/i-d1	Jack cried on February 4, 2000.
+aps4.6-adverbials/B/i-d2	Jack cried quietly on February 4, 2000.
+aps4.6-adverbials/C/i-d1	On July 11, Nadir clumsily assembled a metal bookcase.
+aps4.6-adverbials/C/i-d2	Nadir assembled a bookcase on July 11.
+aps4.6-adverbials/D/i-d1	Nixon closed UCLA.
+aps4.6-adverbials/D/i-d2	Jack observed the closing of UCLA by Nixon.
+aps4.6-adverbials/E/i-d1	Aparajita didn’t praise Baboloki loudly.
+aps4.6-adverbials/E/i-d2	Every passenger didn’t run quickly.
+aps4.6-adverbials/F/i-d1	Baboloki bought a gift for every student.
+aps4.6-adverbials/F/i-d2	No manager called every athlete from Miami. (athlete from Miami)
+aps4.6-adverbials/F/i-d3	No manager called every athlete from Miami. (called from Miami)
+aps4.6-adverbials/G/i-d1	At least one politician carefully avoided Arash and no doctor spoke to him.
 aps5.1-tense/A/i-d1	Jack fell. (base structure)
 aps5.1-tense/A/i-d2	Jack fell. (LF)
 aps5.1-tense/B/i-d1	Jack was falling.
@@ -38,6 +68,46 @@ aps5.1-tense/D/i-d1	Jack didn’t fall. (part [A])
 aps5.1-tense/D/i-d2	Jack didn’t fall. (part [B])
 aps5.1-tense/E/i-d1	Jack was falling.
 aps5.1-tense/E/i-d2	Jack has spoken.
+aps5.1-tense/F/i-d1	Jack will like Jill.
+aps5.1-tense/F/i-d2	Jack knows Jill.
+aps5.1-tense/G/i-d1	Musya crossed Montana Avenue.
+aps5.1-tense/G/i-d2	Jack fell yesterday.
+aps5.1-tense/G/i-d3	You will sit here.
+aps5.1-tense/G/i-d4	Emily swam for 20 minutes.
+aps5.1-tense/H/i-d1	Every star slowly faded.
+aps5.1-tense/I/i-d1	Jack didn’t fall.
+aps5.1-tense/I/i-d2	Barbara didn’t turn off the stove.
+aps5.1-variables/A/i-d1	Baboloki ran.
+aps5.1-variables/A/i-d2	Ava loves Anna.
+aps5.1-variables/A/i-d3	Baboloki will sing.
+aps5.1-variables/B/i-d1	Every rabbit survived.
+aps5.2-progressive/A/i-d1	Jack is falling.
+aps5.2-progressive/A/i-d2	Akna will be feeding Baboloki.
+aps5.2-progressive/B/i-d1	Henry was opening the bottle.
+aps5.2-progressive/B/i-d2	Akna is making an omelette.
+aps5.2-progressive/B/i-d3	Jack was writing a letter.
+aps5.2-progressive/B/i-d4	Every child was smiling.
+aps5.2-progressive/C/i-d1	On Thursday, Joshua was dancing. (High-adverb)
+aps5.2-progressive/C/i-d2	Joshua was dancing on Thursday. (Low-adverb)
+aps5.2-progressive/D/i-d1	#Akna is owning Fido.
+aps5.3-perfect/A/i-d1	Mr. Butler had spoken to Billy.
+aps5.3-perfect/A/i-d2	Musya has crossed the street.
+aps5.3-perfect/B/i-d1	Jack has spoken on Monday. (High PP)
+aps5.3-perfect/B/i-d2	Jack has spoken on Monday. (Low PP)
+aps5.3-perfect/C/i-d1	Jack has been sleeping.
+aps5.3-perfect/C/i-d2	*Jack is having slept.
+aps5.3-perfect/C/i-d3	Every child had been smiling.
+aps5.3-perfect/D/i-d1	Akna has owned a car.
+aps5.4-review/A/i-d1	Rihanna heard Aparajita leave.
+aps5.4-review/A/i-d2	Rihanna made Aparajita laugh.
+aps5.4-review/B/i-d1	Rihanna heard Aparajita laugh on Monday. (High PP)
+aps5.4-review/B/i-d2	Rihanna heard Aparajita laugh on Monday. (Low PP)
+aps5.4-review/C/i-d1	Gadarine arrived, and Nadir opened a bottle.
+aps5.4-review/C/i-d2	Gadarine arrived, and Nadir was opening a bottle.
+aps5.4-review/D/i-d1	No lawyer gave Amaya a book about himself.
+aps5.4-review/E/i-d1	The reporter had investigated a plane crash on Thursday. (the crash)
+aps5.4-review/E/i-d2	The reporter had investigated a plane crash on Thursday. (the investigating)
+aps5.4-review/E/i-d3	The reporter had investigated a plane crash on Thursday. (the completion)
 barwise-cooper/g1/i-d1	Every man walks.
 barwise-cooper/g1/i-d2	A student walks.
 barwise-cooper/g1/i-d3	The king walks.

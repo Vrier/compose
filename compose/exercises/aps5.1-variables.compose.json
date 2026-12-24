@@ -1,0 +1,200 @@
+{
+  "compose": 1,
+  "id": "aps5.1-variables",
+  "idiom": "aps",
+  "title": "Tense and Hidden Variables (§5.1.2–5.1.3)",
+  "subtitle": "Altshuler, Parsons & Schwarzschild: a null pronoun beside the tense, and a domain variable beside a noun",
+  "meta": {
+    "source": "after Altshuler, Parsons & Schwarzschild, A Course in Semantics (MIT Press, 2019)"
+  },
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "Baboloki Ava Anna",
+      "<e,t>": "Run Sing Love Rabbit Survived C",
+      "<e,<e,t>>": "Past Pres Fut Agent Hold Theme"
+    },
+    "variables": {
+      "e": "x y z e s t"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Baboloki"
+      ],
+      "denotation": "Baboloki"
+    },
+    {
+      "words": [
+        "Ava"
+      ],
+      "denotation": "Ava"
+    },
+    {
+      "words": [
+        "Anna"
+      ],
+      "denotation": "Anna"
+    },
+    {
+      "words": [
+        "run"
+      ],
+      "denotation": "Run",
+      "inWords": "{1} is a running"
+    },
+    {
+      "words": [
+        "sing"
+      ],
+      "denotation": "Sing",
+      "inWords": "{1} is a singing"
+    },
+    {
+      "words": [
+        "love"
+      ],
+      "denotation": "Love",
+      "inWords": "{1} is a state of loving"
+    },
+    {
+      "words": [
+        "rabbit"
+      ],
+      "denotation": "Rabbit",
+      "inWords": "{1} is a rabbit"
+    },
+    {
+      "words": [
+        "survived"
+      ],
+      "denotation": "Survived",
+      "inWords": "{1} survived"
+    },
+    {
+      "words": [
+        "Past"
+      ],
+      "denotation": "Past",
+      "inWords": "{2} is before {1}"
+    },
+    {
+      "words": [
+        "Pres"
+      ],
+      "denotation": "Pres",
+      "inWords": "{2} is at the time of {1}"
+    },
+    {
+      "words": [
+        "will"
+      ],
+      "denotation": "Fut",
+      "inWords": "{2} is after {1}"
+    },
+    {
+      "words": [
+        "Agent"
+      ],
+      "denotation": "Agent",
+      "inWords": "{1} is the agent of {2}"
+    },
+    {
+      "words": [
+        "Hold"
+      ],
+      "denotation": "Hold",
+      "inWords": "{2} holds of {1}"
+    },
+    {
+      "words": [
+        "Theme"
+      ],
+      "denotation": "Theme",
+      "inWords": "{1} is the theme of {2}"
+    },
+    {
+      "words": [
+        "C"
+      ],
+      "denotation": "C",
+      "inWords": "{1} is in the domain C"
+    },
+    {
+      "words": [
+        "every"
+      ],
+      "denotation": "∀"
+    },
+    {
+      "words": [
+        "∃"
+      ],
+      "denotation": "∃"
+    },
+    {
+      "words": [
+        "pro"
+      ],
+      "kind": "pronoun"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "merge": true,
+      "predCon": true,
+      "indexedDaughter": true,
+      "conjunction": false
+    },
+    "quantifierRaising": true
+  },
+  "exercises": [
+    {
+      "id": "A",
+      "title": "A. A null pronoun beside the tense (exercise (5.13))",
+      "instructions": "On the alternative analysis of exercise (5.13), a tense translates as a two-place predicate. Past(t)(e) says that e occurs before t. The first argument is a null pronoun, written pro and indexed t, whose value the context lexicon gives. The variable t is free in the translation. Raise the event phrase to TP, then translate the LF.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Baboloki ran.",
+          "tree": "[.TP [.T Past pro_t ] [.EP ∃_e [.VP [.ΘP Agent Baboloki ] run ] ] ]",
+          "targets": [
+            "[∃e: (Agent(Baboloki) ⊓ Run)(e)](Past(t)(e))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Ava loves Anna.",
+          "tree": "[.TP [.T Pres pro_t ] [.EP ∃_s [.VP [.ΘP Hold Ava ] [.V′ love [.ΘP Theme Anna ] ] ] ] ]",
+          "targets": [
+            "[∃s: (Hold(Ava) ⊓ (Love ⊓ Theme(Anna)))(s)](Pres(t)(s))"
+          ]
+        },
+        {
+          "id": "d3",
+          "sentence": "Baboloki will sing.",
+          "tree": "[.TP [.T will pro_t ] [.EP ∃_e [.VP [.ΘP Agent Baboloki ] sing ] ] ]",
+          "targets": [
+            "[∃e: (Agent(Baboloki) ⊓ Sing)(e)](Fut(t)(e))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "title": "B. Domain restriction (exercise (5.14))",
+      "instructions": "The silent C is a predicate variable, whose value is a set that the discourse gives. PredCon conjoins it with the noun. The tree has the syntax of chapter 3, with no event phrase (figure 5.10). Raise the determiner phrase, then translate the LF.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Every rabbit survived.",
+          "tree": "[.VP [.DP every_x [.NP rabbit C ] ] survived ]",
+          "targets": [
+            "[∀x: (Rabbit ⊓ C)(x)](Survived(x))"
+          ]
+        }
+      ]
+    }
+  ]
+}

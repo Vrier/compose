@@ -10,9 +10,9 @@
   "domain": {
     "multiLetterNames": true,
     "constants": {
-      "e": "Jack",
-      "<e,t>": "Fall Speak Past Pres",
-      "<e,<e,t>>": "Agent Patient InProgress Completed"
+      "e": "Jack Jill Musya MontanaAvenue Barbara Yest You Here Emily",
+      "<e,t>": "Fall Speak Past Pres Fut Like Know Star Fade Slow Cross Sit Swim For20 TurnOffTheStove",
+      "<e,<e,t>>": "Agent Patient InProgress Completed Hold Theme On At"
     },
     "variables": {
       "e": "x y z e s"
@@ -24,6 +24,54 @@
         "Jack"
       ],
       "denotation": "Jack"
+    },
+    {
+      "words": [
+        "Jill"
+      ],
+      "denotation": "Jill"
+    },
+    {
+      "words": [
+        "Musya"
+      ],
+      "denotation": "Musya"
+    },
+    {
+      "words": [
+        "Montana-Avenue"
+      ],
+      "denotation": "MontanaAvenue"
+    },
+    {
+      "words": [
+        "Barbara"
+      ],
+      "denotation": "Barbara"
+    },
+    {
+      "words": [
+        "Emily"
+      ],
+      "denotation": "Emily"
+    },
+    {
+      "words": [
+        "yesterday"
+      ],
+      "denotation": "Yest"
+    },
+    {
+      "words": [
+        "you"
+      ],
+      "denotation": "You"
+    },
+    {
+      "words": [
+        "here"
+      ],
+      "denotation": "Here"
     },
     {
       "words": [
@@ -54,6 +102,118 @@
       ],
       "denotation": "Pres",
       "inWords": "{1} is in the present"
+    },
+    {
+      "words": [
+        "will"
+      ],
+      "denotation": "Fut",
+      "inWords": "{1} is in the future"
+    },
+    {
+      "words": [
+        "like"
+      ],
+      "denotation": "Like",
+      "inWords": "{1} is a state of liking"
+    },
+    {
+      "words": [
+        "know"
+      ],
+      "denotation": "Know",
+      "inWords": "{1} is a state of knowing"
+    },
+    {
+      "words": [
+        "star"
+      ],
+      "denotation": "Star",
+      "inWords": "{1} is a star"
+    },
+    {
+      "words": [
+        "fade"
+      ],
+      "denotation": "Fade",
+      "inWords": "{1} is a fading"
+    },
+    {
+      "words": [
+        "slowly"
+      ],
+      "denotation": "Slow",
+      "inWords": "{1} is slow"
+    },
+    {
+      "words": [
+        "cross"
+      ],
+      "denotation": "Cross",
+      "inWords": "{1} is a crossing"
+    },
+    {
+      "words": [
+        "sit"
+      ],
+      "denotation": "Sit",
+      "inWords": "{1} is a sitting"
+    },
+    {
+      "words": [
+        "swim"
+      ],
+      "denotation": "Swim",
+      "inWords": "{1} is a swimming"
+    },
+    {
+      "words": [
+        "for-20-minutes"
+      ],
+      "denotation": "For20",
+      "inWords": "{1} lasts for 20 minutes"
+    },
+    {
+      "words": [
+        "turn-off-the-stove"
+      ],
+      "denotation": "TurnOffTheStove",
+      "inWords": "{1} is a turning off of the stove"
+    },
+    {
+      "words": [
+        "Hold"
+      ],
+      "denotation": "Hold",
+      "inWords": "{2} holds of {1}"
+    },
+    {
+      "words": [
+        "Theme"
+      ],
+      "denotation": "Theme",
+      "inWords": "{1} is the theme of {2}"
+    },
+    {
+      "words": [
+        "on",
+        "On"
+      ],
+      "denotation": "On",
+      "inWords": "{2} is on {1}"
+    },
+    {
+      "words": [
+        "At"
+      ],
+      "denotation": "At",
+      "inWords": "{2} is at {1}"
+    },
+    {
+      "words": [
+        "every"
+      ],
+      "denotation": "∀"
     },
     {
       "words": [
@@ -120,7 +280,7 @@
         {
           "id": "d1",
           "sentence": "Jack fell. (base structure)",
-          "tree": "[.TP Past [.EP ∃_e [.VP [.θP Patient Jack ] fell ] ] ]",
+          "tree": "[.TP Past [.EP ∃_e [.VP [.ΘP Patient Jack ] fell ] ] ]",
           "reading": {
             "section": "5.1.3"
           },
@@ -131,7 +291,7 @@
         {
           "id": "d2",
           "sentence": "Jack fell. (LF)",
-          "tree": "[.TP [.EP ∃_e [.VP [.θP Patient Jack ] fell ] ] [.TP Past e ] ]",
+          "tree": "[.TP [.EP ∃_e [.VP [.ΘP Patient Jack ] fell ] ] [.TP Past e ] ]",
           "targets": [
             "[∃e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"
           ],
@@ -149,7 +309,7 @@
         {
           "id": "d1",
           "sentence": "Jack was falling.",
-          "tree": "[.TP [.EP ∃_e [.VP [.θP Patient Jack ] falling ] ] [.TP [.EP ∃_s [.VP be e ] ] [.TP Past s ] ] ]",
+          "tree": "[.TP [.EP ∃_e [.VP [.ΘP Patient Jack ] falling ] ] [.TP [.EP ∃_s [.VP be e ] ] [.TP Past s ] ] ]",
           "targets": [
             "[∃e: (Patient(Jack) ⊓ Fall)(e)]([∃s: InProgress(e)(s)](Past(s)))"
           ],
@@ -167,7 +327,7 @@
         {
           "id": "d1",
           "sentence": "Jack has spoken.",
-          "tree": "[.TP [.EP ∃_e [.VP [.θP Agent Jack ] spoken ] ] [.TP [.EP ∃_s [.VP have e ] ] [.TP Pres s ] ] ]",
+          "tree": "[.TP [.EP ∃_e [.VP [.ΘP Agent Jack ] spoken ] ] [.TP [.EP ∃_s [.VP have e ] ] [.TP Pres s ] ] ]",
           "targets": [
             "[∃e: (Agent(Jack) ⊓ Speak)(e)]([∃s: Completed(e)(s)](Pres(s)))"
           ],
@@ -185,7 +345,7 @@
         {
           "id": "d1",
           "sentence": "Jack didn’t fall. (part [A])",
-          "tree": "[.TP [.EP ∃_e [.VP [.θP Patient Jack ] fall ] ] [.TP Past [.NegP not e ] ] ]",
+          "tree": "[.TP [.EP ∃_e [.VP [.ΘP Patient Jack ] fall ] ] [.TP Past [.NegP not e ] ] ]",
           "reading": {
             "section": "5.1.3"
           }
@@ -193,7 +353,7 @@
         {
           "id": "d2",
           "sentence": "Jack didn’t fall. (part [B])",
-          "tree": "[.TP [.NegP NOT_e [.VP [.θP Patient Jack ] fall ] ] [.TP Past e ] ]",
+          "tree": "[.TP [.NegP NOT_e [.VP [.ΘP Patient Jack ] fall ] ] [.TP Past e ] ]",
           "targets": [
             "[No e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"
           ],
@@ -211,7 +371,7 @@
         {
           "id": "d1",
           "sentence": "Jack was falling.",
-          "tree": "[.TP Past [.EP ∃_s [.VP be [.EP ∃_e [.VP [.θP Patient Jack ] falling ] ] ] ] ]",
+          "tree": "[.TP Past [.EP ∃_s [.VP be [.EP ∃_e [.VP [.ΘP Patient Jack ] falling ] ] ] ] ]",
           "targets": [
             "[∃e: (Patient(Jack) ⊓ Fall)(e)]([∃s: InProgress(e)(s)](Past(s)))"
           ]
@@ -219,9 +379,109 @@
         {
           "id": "d2",
           "sentence": "Jack has spoken.",
-          "tree": "[.TP Pres [.EP ∃_s [.VP have [.EP ∃_e [.VP [.θP Agent Jack ] spoken ] ] ] ] ]",
+          "tree": "[.TP Pres [.EP ∃_s [.VP have [.EP ∃_e [.VP [.ΘP Agent Jack ] spoken ] ] ] ] ]",
           "targets": [
             "[∃e: (Agent(Jack) ⊓ Speak)(e)]([∃s: Completed(e)(s)](Pres(s)))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F",
+      "title": "F. The future and the present (§5.1.1, exercise (5.7))",
+      "instructions": "The tense will translates as Fut and Pres as Pres. Like and know are stative, so their event phrases are indexed s, with Hold and Theme as thematic role heads (§4.5). The rules of §5.1.3 put the predicate of the tense in the scope of the quantifier, where (9) conjoins it with the verb. Raise the event phrase to TP, then translate the LF.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Jack will like Jill.",
+          "tree": "[.TP will [.EP ∃_s [.VP [.ΘP Hold Jack ] [.V′ like [.ΘP Theme Jill ] ] ] ] ]",
+          "targets": [
+            "[∃s: (Hold(Jack) ⊓ (Like ⊓ Theme(Jill)))(s)](Fut(s))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Jack knows Jill.",
+          "tree": "[.TP Pres [.EP ∃_s [.VP [.ΘP Hold Jack ] [.V′ know [.ΘP Theme Jill ] ] ] ] ]",
+          "targets": [
+            "[∃s: (Hold(Jack) ⊓ (Know ⊓ Theme(Jill)))(s)](Pres(s))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "G",
+      "title": "G. Tense with an adverbial (exercises (5.10), (5.11), (5.19) and (5.21))",
+      "instructions": "Raise the event phrase to TP, then translate the LF. Yesterday translates as Yest, a name of a day, and a silent preposition introduces it (figure 5.9, right). Here has a silent preposition too, written At. For 20 minutes translates as the one-place predicate For20.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Musya crossed Montana Avenue.",
+          "tree": "[.TP Past [.EP ∃_e [.VP [.ΘP Agent Musya ] [.V′ cross [.ΘP Patient Montana-Avenue ] ] ] ] ]",
+          "targets": [
+            "[∃e: (Agent(Musya) ⊓ (Cross ⊓ Patient(MontanaAvenue)))(e)](Past(e))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Jack fell yesterday.",
+          "tree": "[.TP Past [.EP ∃_e [.VP [.VP [.ΘP Patient Jack ] fall ] [.PP On yesterday ] ] ] ]",
+          "targets": [
+            "[∃e: ((Patient(Jack) ⊓ Fall) ⊓ On(Yest))(e)](Past(e))"
+          ]
+        },
+        {
+          "id": "d3",
+          "sentence": "You will sit here.",
+          "tree": "[.TP will [.EP ∃_e [.VP [.VP [.ΘP Agent you ] sit ] [.PP At here ] ] ] ]",
+          "targets": [
+            "[∃e: ((Agent(You) ⊓ Sit) ⊓ At(Here))(e)](Fut(e))"
+          ]
+        },
+        {
+          "id": "d4",
+          "sentence": "Emily swam for 20 minutes.",
+          "tree": "[.TP Past [.EP ∃_e [.VP [.VP [.ΘP Agent Emily ] swim ] for-20-minutes ] ] ]",
+          "targets": [
+            "[∃e: ((Agent(Emily) ⊓ Swim) ⊓ For20)(e)](Past(e))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "H",
+      "title": "H. An event phrase and a determiner phrase (exercise (5.8))",
+      "instructions": "The base structure is that of figure 5.6. Quantifier Raising applies to the event phrase, then to the determiner phrase. The restrictor of the event quantifier holds a copy of the index x, so every star has to end up higher.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Every star slowly faded.",
+          "tree": "[.TP Past [.EP ∃_e [.VP slowly [.VP [.ΘP Patient [.DP every_x star ] ] fade ] ] ] ]",
+          "targets": [
+            "[∀x: Star(x)]([∃e: (Slow ⊓ (Patient(x) ⊓ Fade))(e)](Past(e)))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "I",
+      "title": "I. A negative quantifier to raise (exercises (5.5) and (5.9))",
+      "instructions": "Not is a negative quantifier in the place of the event existential, as in figure 5.8, and it is written NOT in the tree. The first tree is that figure. The second is the sentence of exercise (5.5), with turn off the stove as a single verb. Raise the phrase headed by NOT, then translate the LF.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Jack didn’t fall.",
+          "tree": "[.TP Past [.NegP NOT_e [.VP [.ΘP Patient Jack ] fall ] ] ]",
+          "targets": [
+            "[No e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Barbara didn’t turn off the stove.",
+          "tree": "[.TP Past [.NegP NOT_e [.VP [.ΘP Agent Barbara ] turn-off-the-stove ] ] ]",
+          "targets": [
+            "[No e: (Agent(Barbara) ⊓ TurnOffTheStove)(e)](Past(e))"
           ]
         }
       ]
