@@ -397,7 +397,7 @@
         {
           "id": "g2p0",
           "sentence": "Frodo runs slowly.",
-          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.AdvP slowly ] [.VP runs ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP runs ] [.AdvP slowly ] ] ]",
           "reading": {
             "section": "10.3"
           },
@@ -408,7 +408,7 @@
         {
           "id": "g2p1",
           "sentence": "Gandalf sings loudly.",
-          "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.AdvP loudly ] [.VP sings ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.VP sings ] [.AdvP loudly ] ] ]",
           "reading": {
             "section": "10.3"
           },
@@ -477,7 +477,7 @@
         {
           "id": "g4p0",
           "sentence": "Frodo smoked and drank.",
-          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP smoked ] [.CoordP [.Coord andVP ] [.VP drank ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP smoked ] [.&VP [.& andVP ] [.VP drank ] ] ] ]",
           "reading": {
             "section": "10.4"
           },
@@ -488,7 +488,7 @@
         {
           "id": "g4p1",
           "sentence": "Frodo smoked slowly and drank quickly.",
-          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP [.AdvP slowly ] [.VP smoked ] ] [.CoordP [.Coord andVP ] [.VP [.AdvP quickly ] [.VP drank ] ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP [.VP smoked ] [.AdvP slowly ] ] [.&VP [.& andVP ] [.VP [.VP drank ] [.AdvP quickly ] ] ] ] ]",
           "reading": {
             "section": "10.4"
           },
@@ -528,7 +528,7 @@
         {
           "id": "g5p2",
           "sentence": "Gandalf didn't sing loudly.",
-          "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.Aux did ] [.VP [.Neg not ] [.VP [.AdvP loudly ] [.VP sings ] ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.Aux did ] [.VP [.Neg not ] [.VP [.VP sings ] [.AdvP loudly ] ] ] ] ]",
           "reading": {
             "section": "10.3"
           },

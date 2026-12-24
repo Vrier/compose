@@ -181,12 +181,12 @@ ch10-coord/g1/g1p1	Gandalf sings or rests.
 ch10-coord/g1/g1p2	Sam rides and guards the ring.
 ch10-coord/g2/g2p0	Frodo carries and guards the ring.
 ch10-coord/g2/g2p1	Sam finds and reads the map.
-ch10-coord/g3/g3p0	Frodo and Sam smoke. (Ex 5 — lift each conjunct)
-ch10-coord/g3/g3p1	Frodo rides and sings. (Ex 6 — schema reduces to andVP)
-ch10-cumulative/g0/g0p0	The hobbits carried the rings. (cumulative)
+ch10-coord/g3/g3p0	Frodo and Sam smoke. (Exercise 5)
+ch10-coord/g3/g3p1	Frodo rides and sings. (Exercise 6)
+ch10-cumulative/g0/i-dwarves-guarded	The dwarves guarded the rings. (cumulative)
 ch10-cumulative/g0/g0p1	The elves read the maps. (cumulative)
 ch10-cumulative/g1/g1p0	Every hobbit carried every ring. (distributive)
-ch10-cumulative/g1/g1p1	The hobbits carried the rings. (cumulative — theSUPR + cum_carry)
+ch10-cumulative/g1/g1p1	The hobbits carried the rings. (cumulative)
 ch10-lift/g0/g0p0	Every hobbit and some elf ride.
 ch10-lift/g0/g0p1	Some dwarf or every elf sings.
 ch10-lift/g1/g1p0	Frodo and every hobbit ride.
@@ -322,10 +322,10 @@ ch13.2-modals/g2/g2p1	Circumstances allow Sam to sing. (circumstantial)
 ch13.2-modals/g2/g2p2	It is epistemically possible that the elf finds the ring.
 ch13.3-intensional/g0/g0p0	Frodo finds the ring.
 ch13.3-intensional/g0/g0p1	Gandalf sees the dragon.
-ch13.3-intensional/g1/g1p0	Frodo seeks a dragon.
+ch13.3-intensional/g1/i-gandalf-map	Gandalf seeks a map.
 ch13.3-intensional/g1/g1p1	Sam seeks a ring.
-ch13.3-intensional/g2/g2p0	Frodo finds a dragon. (existential import — QR the object DP)
-ch13.3-intensional/g2/g2p1	Frodo seeks a dragon. (no existential import — IFA)
+ch13.3-intensional/g2/g2p0	Frodo finds a dragon. (existential import)
+ch13.3-intensional/g2/g2p1	Frodo seeks a dragon. (no existential import)
 ch13.4-attitudes/g0/g0p0	Gandalf believes Frodo rides.
 ch13.4-attitudes/g0/g0p1	Frodo believes Sam sings.
 ch13.4-attitudes/g0/g0p2	Sam believes Gandalf reads the map.
@@ -335,7 +335,7 @@ ch13.4-attitudes/g2/g2p0	Necessarily, Gandalf believes Frodo rides.
 ch13.4-attitudes/g2/g2p1	Gandalf believes Sam necessarily sings.
 ch13.5-dere/g0/i-every-hobbit	Sam believes every hobbit finds the ring. (de dicto)
 ch13.5-dere/g0/i-some-elf-sings	Necessarily, some elf sings. (de dicto)
-ch13.5-dere/g1/i-a-hobbit	Sam believes a hobbit finds the ring. (de re — a particular actual hobbit)
+ch13.5-dere/g1/i-a-hobbit	Sam believes a hobbit finds the ring. (de re)
 ch13.5-dere/g2/i-dragon	Gandalf believes a dragon rides.
 ch13.5-dere/g2/i-elf	Frodo wants some elf to sing.
 ch13.5-dere/g2/i-necessarily	Necessarily some hobbit finds the ring.
@@ -378,11 +378,11 @@ ch6.2-quant/g1/g1p2	Some elf doesn't drink.
 ch6.2-quant/g2/g2p0	Every dwarf trusts Aragorn.
 ch6.2-quant/g2/g2p1	Some elf doesn't fear Sauron.
 ch6.2-quant/g2/g2p2	No orc is a ranger.
-ch6.2-quant/g3/g3p0	Not every hobbit loves Gandalf.
+ch6.2-quant/g3/i-not-every-dwarf	Not every dwarf trusts Aragorn.
 ch6.2-quant/g3/g3p1	Every hobbit doesn't love Gandalf (surface scope).
 ch6.2-quant/g3/g3p2	Some elf doesn't trust Sauron (surface scope).
 ch6.2-quant/g3/g3p3	Every hobbit doesn't love Gandalf (inverse scope).
-ch6.2-quant/g3/g3p4	Some elf doesn't trust Sauron (inverse scope).
+ch6.2-quant/g3/i-every-orc-inverse	Every orc doesn't trust Sauron (inverse scope).
 ch6.2-quant/g5/i-d1	A hobbit sleeps.
 ch6.2-quant/g5/i-d2	Sam likes somebody.
 ch7.1-adj/g1/i-d1	Pippin is a mischievous hobbit.
@@ -420,7 +420,7 @@ ch7.4-objraise/g1/g1p1	Some elf councils every good wise creature.
 ch7.4-objraise/g1/g1p2	Every hobbit who travels fears some evil creature.
 ch7.5-objts/g0/g0p0	Gandalf loves every hobbit.
 ch7.5-objts/g0/g0p1	Elrond summons every good wise creature.
-ch7.5-objts/g0/g0p2	Legolas doesn't trust some brave dwarf.
+ch7.5-objts/g0/i-every-brave-dwarf	Legolas doesn't trust every brave dwarf.
 ch7.5-objts/g1/g1p0	No elf trusts every human.
 ch7.5-objts/g1/g1p1	Some elf councils every good wise creature.
 ch7.5-objts/g1/g1p2	Every hobbit who travels fears some evil creature.
@@ -441,10 +441,10 @@ ch8.1-defn/g1/g1p2	my axe.
 ch8.1-defn/g2/g2p0	The Balrog shall not pass.
 ch8.1-defn/g2/g2p1	The Balrog slays the wise wizard.
 ch8.1-defn/g2/g2p2	The fellowship flees to Galadriel's kingdom.
-ch8.1-defn/g3/g3p0	Galadriel admires her hair.
-ch8.1-defn/g3/i-sword-free	Boromir's sword kills every Uruk-hai who hunts him. (him = Boromir)
-ch8.1-defn/g3/i-king-bb	Boromir's king will love him until he dies. (him = Boromir, he = Boromir)
-ch8.1-defn/g3/i-king-bk	Boromir's king will love him until he dies. (him = Boromir, he = the king)
+ch8.1-defn/g3/g3p0	Galadriel admires her₁ hair. (1 is whoever the context gives)
+ch8.1-defn/g3/i-sword-free	Boromir's sword kills every Uruk-hai who hunts him₂. (2 is Boromir)
+ch8.1-defn/g3/i-king-bb	Boromir's king will love him₁ until he₁ dies. (1 is Boromir)
+ch8.1-defn/g3/i-king-bk	Boromir's king will love him₁ until he₂ dies. (1 is Boromir, 2 is the king)
 ch8.4-definedness/g0/g0p0	Neither tower is white.
 ch8.4-definedness/g0/g0p1	Neither tree is dark.
 ch8.4-definedness/g1/g1p0	Every ring is golden.

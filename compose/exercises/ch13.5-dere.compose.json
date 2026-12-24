@@ -297,9 +297,11 @@
     "composition": {
       "functionApplication": true,
       "nonBranchingNodes": true,
-      "predicateModification": true,
-      "predicateAbstraction": true
-    }
+      "predicateModification": false,
+      "predicateAbstraction": true,
+      "intensionalFunctionApplication": true
+    },
+    "quantifierRaising": true
   },
   "exercises": [
     {
@@ -338,7 +340,7 @@
       "items": [
         {
           "id": "a-hobbit",
-          "sentence": "Sam believes a hobbit finds the ring. (de re — a particular actual hobbit)",
+          "sentence": "Sam believes a hobbit finds the ring. (de re)",
           "tree": "[.S [.DP Sam ] [.VP [.V believes ] [.CP [.S [.DP [.D a ] [.NP hobbit ] ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ] ] ] ]",
           "reading": {
             "section": "12.6.3"

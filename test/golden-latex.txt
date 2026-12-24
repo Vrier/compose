@@ -537,8 +537,8 @@ ch10-coord | g0p0 | F |       [{\cnode{VP} \\ {$\lambda x.\mathit{sing}(x)$} \\ 
 ch10-coord | g0p0 | F |         [{\textit{sings} \\ {$\lambda x.\mathit{sing}(x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
 ch10-coord | g0p0 | F |       ]
 ch10-coord | g0p0 | F |     ]
-ch10-coord | g0p0 | F |     [{\cnode{ConjP} \\ {$\lambda p.p \land \mathit{ride}(g)$} \\ {\footnotesize $\langle t,t\rangle$} \\ \crule{FA}}
-ch10-coord | g0p0 | F |       [{\cnode{Conj} \\ {$\lambda q \lambda p.p \land q$} \\ {\footnotesize $\langle t,\langle t,t\rangle\rangle$} \\ \crule{NN}}
+ch10-coord | g0p0 | F |     [{\cnode{\&S} \\ {$\lambda p.p \land \mathit{ride}(g)$} \\ {\footnotesize $\langle t,t\rangle$} \\ \crule{FA}}
+ch10-coord | g0p0 | F |       [{\cnode{\&} \\ {$\lambda q \lambda p.p \land q$} \\ {\footnotesize $\langle t,\langle t,t\rangle\rangle$} \\ \crule{NN}}
 ch10-coord | g0p0 | F |         [{\textit{andS} \\ {$\lambda q \lambda p.p \land q$} \\ {\footnotesize $\langle t,\langle t,t\rangle\rangle$}}]
 ch10-coord | g0p0 | F |       ]
 ch10-coord | g0p0 | F |       [{\cnode{S} \\ {$\mathit{ride}(g)$} \\ {\footnotesize $t$} \\ \crule{FA}}
@@ -562,42 +562,42 @@ ch10-coord | g2p0 | \mathit{carry}(f, \iota x.\mathit{ring}(x)) \land \mathit{gu
 ch10-coord | g2p1 | \mathit{find}(s, \iota x.\mathit{map}(x)) \land \mathit{read}(s, \iota x.\mathit{map}(x))
 ch10-coord | g3p0 | UNSOLVED
 ch10-coord | g3p1 | \mathit{ride}(f) \land \mathit{sing}(f)
-ch10-cumulative | g0p0 | {\ast}\mathit{carry}(\iota x.{\ast}(\lambda x.\mathit{hobbit}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{hobbit}(x))(y) \rightarrow y \leq x))(\iota x.{\ast}(\lambda x.\mathit{ring}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{ring}(x))(y) \rightarrow y \leq x))
-ch10-cumulative | g0p0 | F | % ============================================================
-ch10-cumulative | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
-ch10-cumulative | g0p0 | F | % Requires in your document preamble:
-ch10-cumulative | g0p0 | F | %   \usepackage{forest}
-ch10-cumulative | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
-ch10-cumulative | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
-ch10-cumulative | g0p0 | F | % ============================================================
-ch10-cumulative | g0p0 | F | % "The hobbits carried the rings. (cumulative)"
-ch10-cumulative | g0p0 | F | \begin{forest}
-ch10-cumulative | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
-ch10-cumulative | g0p0 | F |   [{\cnode{S} \\ {${\ast}\mathit{carry}(\iota x.{\ast}(\lambda x.\mathit{hobbit}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{hobbit}(x))(y) \rightarrow y \leq x))(\iota x.{\ast}(\lambda x.\mathit{ring}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{ring}(x))(y) \rightarrow y \leq x))$} \\ {\footnotesize $t$} \\ \crule{FA}}
-ch10-cumulative | g0p0 | F |     [{\cnode{DP} \\ {$\iota x.{\ast}(\lambda x.\mathit{hobbit}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{hobbit}(x))(y) \rightarrow y \leq x)$} \\ {\footnotesize $e$} \\ \crule{FA}}
-ch10-cumulative | g0p0 | F |       [{\cnode{D} \\ {$\lambda X.\iota x.X(x) \land (\forall y.X(y) \rightarrow y \leq x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$} \\ \crule{NN}}
-ch10-cumulative | g0p0 | F |         [{\textit{theSUPR} \\ {$\lambda X.\iota x.X(x) \land (\forall y.X(y) \rightarrow y \leq x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$}}]
-ch10-cumulative | g0p0 | F |       ]
-ch10-cumulative | g0p0 | F |       [{\cnode{NP} \\ {${\ast}(\lambda x.\mathit{hobbit}(x))$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
-ch10-cumulative | g0p0 | F |         [{\textit{hobbits} \\ {${\ast}(\lambda x.\mathit{hobbit}(x))$} \\ {\footnotesize $\langle e,t\rangle$}}]
-ch10-cumulative | g0p0 | F |       ]
-ch10-cumulative | g0p0 | F |     ]
-ch10-cumulative | g0p0 | F |     [{\cnode{VP} \\ {$\lambda x.{\ast}\mathit{carry}(x)(\iota x.{\ast}(\lambda x.\mathit{ring}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{ring}(x))(y) \rightarrow y \leq x))$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{FA}}
-ch10-cumulative | g0p0 | F |       [{\cnode{V} \\ {$\lambda y \lambda x.{\ast}\mathit{carry}(x)(y)$} \\ {\footnotesize $\langle e,\langle e,t\rangle\rangle$} \\ \crule{NN}}
-ch10-cumulative | g0p0 | F |         [{\textit{cum\_carry} \\ {$\lambda y \lambda x.{\ast}\mathit{carry}(x)(y)$} \\ {\footnotesize $\langle e,\langle e,t\rangle\rangle$}}]
-ch10-cumulative | g0p0 | F |       ]
-ch10-cumulative | g0p0 | F |       [{\cnode{DP} \\ {$\iota x.{\ast}(\lambda x.\mathit{ring}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{ring}(x))(y) \rightarrow y \leq x)$} \\ {\footnotesize $e$} \\ \crule{FA}}
-ch10-cumulative | g0p0 | F |         [{\cnode{D} \\ {$\lambda X.\iota x.X(x) \land (\forall y.X(y) \rightarrow y \leq x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$} \\ \crule{NN}}
-ch10-cumulative | g0p0 | F |           [{\textit{theSUPR} \\ {$\lambda X.\iota x.X(x) \land (\forall y.X(y) \rightarrow y \leq x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$}}]
-ch10-cumulative | g0p0 | F |         ]
-ch10-cumulative | g0p0 | F |         [{\cnode{NP} \\ {${\ast}(\lambda x.\mathit{ring}(x))$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
-ch10-cumulative | g0p0 | F |           [{\textit{rings} \\ {${\ast}(\lambda x.\mathit{ring}(x))$} \\ {\footnotesize $\langle e,t\rangle$}}]
-ch10-cumulative | g0p0 | F |         ]
-ch10-cumulative | g0p0 | F |       ]
-ch10-cumulative | g0p0 | F |     ]
-ch10-cumulative | g0p0 | F |   ]
-ch10-cumulative | g0p0 | F | \end{forest}
-ch10-cumulative | g0p0 | F | 
+ch10-cumulative | i-dwarves-guarded | {\ast}\mathit{guard}(\iota x.{\ast}(\lambda x.\mathit{dwarf}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{dwarf}(x))(y) \rightarrow y \leq x))(\iota x.{\ast}(\lambda x.\mathit{ring}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{ring}(x))(y) \rightarrow y \leq x))
+ch10-cumulative | i-dwarves-guarded | F | % ============================================================
+ch10-cumulative | i-dwarves-guarded | F | % COMPOSE derivation export — compose.tstephen.com
+ch10-cumulative | i-dwarves-guarded | F | % Requires in your document preamble:
+ch10-cumulative | i-dwarves-guarded | F | %   \usepackage{forest}
+ch10-cumulative | i-dwarves-guarded | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+ch10-cumulative | i-dwarves-guarded | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+ch10-cumulative | i-dwarves-guarded | F | % ============================================================
+ch10-cumulative | i-dwarves-guarded | F | % "The dwarves guarded the rings. (cumulative)"
+ch10-cumulative | i-dwarves-guarded | F | \begin{forest}
+ch10-cumulative | i-dwarves-guarded | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+ch10-cumulative | i-dwarves-guarded | F |   [{\cnode{S} \\ {${\ast}\mathit{guard}(\iota x.{\ast}(\lambda x.\mathit{dwarf}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{dwarf}(x))(y) \rightarrow y \leq x))(\iota x.{\ast}(\lambda x.\mathit{ring}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{ring}(x))(y) \rightarrow y \leq x))$} \\ {\footnotesize $t$} \\ \crule{FA}}
+ch10-cumulative | i-dwarves-guarded | F |     [{\cnode{DP} \\ {$\iota x.{\ast}(\lambda x.\mathit{dwarf}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{dwarf}(x))(y) \rightarrow y \leq x)$} \\ {\footnotesize $e$} \\ \crule{FA}}
+ch10-cumulative | i-dwarves-guarded | F |       [{\cnode{D} \\ {$\lambda X.\iota x.X(x) \land (\forall y.X(y) \rightarrow y \leq x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$} \\ \crule{NN}}
+ch10-cumulative | i-dwarves-guarded | F |         [{\textit{theSUPR} \\ {$\lambda X.\iota x.X(x) \land (\forall y.X(y) \rightarrow y \leq x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$}}]
+ch10-cumulative | i-dwarves-guarded | F |       ]
+ch10-cumulative | i-dwarves-guarded | F |       [{\cnode{NP} \\ {${\ast}(\lambda x.\mathit{dwarf}(x))$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+ch10-cumulative | i-dwarves-guarded | F |         [{\textit{dwarves} \\ {${\ast}(\lambda x.\mathit{dwarf}(x))$} \\ {\footnotesize $\langle e,t\rangle$}}]
+ch10-cumulative | i-dwarves-guarded | F |       ]
+ch10-cumulative | i-dwarves-guarded | F |     ]
+ch10-cumulative | i-dwarves-guarded | F |     [{\cnode{VP} \\ {$\lambda x.{\ast}\mathit{guard}(x)(\iota x.{\ast}(\lambda x.\mathit{ring}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{ring}(x))(y) \rightarrow y \leq x))$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{FA}}
+ch10-cumulative | i-dwarves-guarded | F |       [{\cnode{V} \\ {$\lambda y \lambda x.{\ast}\mathit{guard}(x)(y)$} \\ {\footnotesize $\langle e,\langle e,t\rangle\rangle$} \\ \crule{NN}}
+ch10-cumulative | i-dwarves-guarded | F |         [{\textit{cum\_guard} \\ {$\lambda y \lambda x.{\ast}\mathit{guard}(x)(y)$} \\ {\footnotesize $\langle e,\langle e,t\rangle\rangle$}}]
+ch10-cumulative | i-dwarves-guarded | F |       ]
+ch10-cumulative | i-dwarves-guarded | F |       [{\cnode{DP} \\ {$\iota x.{\ast}(\lambda x.\mathit{ring}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{ring}(x))(y) \rightarrow y \leq x)$} \\ {\footnotesize $e$} \\ \crule{FA}}
+ch10-cumulative | i-dwarves-guarded | F |         [{\cnode{D} \\ {$\lambda X.\iota x.X(x) \land (\forall y.X(y) \rightarrow y \leq x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$} \\ \crule{NN}}
+ch10-cumulative | i-dwarves-guarded | F |           [{\textit{theSUPR} \\ {$\lambda X.\iota x.X(x) \land (\forall y.X(y) \rightarrow y \leq x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$}}]
+ch10-cumulative | i-dwarves-guarded | F |         ]
+ch10-cumulative | i-dwarves-guarded | F |         [{\cnode{NP} \\ {${\ast}(\lambda x.\mathit{ring}(x))$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+ch10-cumulative | i-dwarves-guarded | F |           [{\textit{rings} \\ {${\ast}(\lambda x.\mathit{ring}(x))$} \\ {\footnotesize $\langle e,t\rangle$}}]
+ch10-cumulative | i-dwarves-guarded | F |         ]
+ch10-cumulative | i-dwarves-guarded | F |       ]
+ch10-cumulative | i-dwarves-guarded | F |     ]
+ch10-cumulative | i-dwarves-guarded | F |   ]
+ch10-cumulative | i-dwarves-guarded | F | \end{forest}
+ch10-cumulative | i-dwarves-guarded | F | 
 ch10-cumulative | g0p1 | {\ast}\mathit{read}(\iota x.{\ast}(\lambda x.\mathit{elf}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{elf}(x))(y) \rightarrow y \leq x))(\iota x.{\ast}(\lambda x.\mathit{map}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{map}(x))(y) \rightarrow y \leq x))
 ch10-cumulative | g1p0 | UNSOLVED
 ch10-cumulative | g1p1 | {\ast}\mathit{carry}(\iota x.{\ast}(\lambda x.\mathit{hobbit}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{hobbit}(x))(y) \rightarrow y \leq x))(\iota x.{\ast}(\lambda x.\mathit{ring}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{ring}(x))(y) \rightarrow y \leq x))
@@ -622,8 +622,8 @@ ch10-lift | g0p0 | F |         [{\cnode{NP} \\ {$\lambda x.\mathit{hobbit}(x)$} 
 ch10-lift | g0p0 | F |           [{\textit{hobbit} \\ {$\lambda x.\mathit{hobbit}(x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
 ch10-lift | g0p0 | F |         ]
 ch10-lift | g0p0 | F |       ]
-ch10-lift | g0p0 | F |       [{\cnode{ConjP} \\ {$\lambda U \lambda P.U(P) \land (\exists x.\mathit{elf}(x) \land P(x))$} \\ {\footnotesize $\langle \langle \langle e,t\rangle,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle$} \\ \crule{FA}}
-ch10-lift | g0p0 | F |         [{\cnode{Conj} \\ {$\lambda T \lambda U \lambda P.U(P) \land T(P)$} \\ {\footnotesize $\langle \langle \langle e,t\rangle,t\rangle,\langle \langle \langle e,t\rangle,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle\rangle$} \\ \crule{NN}}
+ch10-lift | g0p0 | F |       [{\cnode{\&DP} \\ {$\lambda U \lambda P.U(P) \land (\exists x.\mathit{elf}(x) \land P(x))$} \\ {\footnotesize $\langle \langle \langle e,t\rangle,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle$} \\ \crule{FA}}
+ch10-lift | g0p0 | F |         [{\cnode{\&} \\ {$\lambda T \lambda U \lambda P.U(P) \land T(P)$} \\ {\footnotesize $\langle \langle \langle e,t\rangle,t\rangle,\langle \langle \langle e,t\rangle,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle\rangle$} \\ \crule{NN}}
 ch10-lift | g0p0 | F |           [{\textit{andDP} \\ {$\lambda T \lambda U \lambda P.U(P) \land T(P)$} \\ {\footnotesize $\langle \langle \langle e,t\rangle,t\rangle,\langle \langle \langle e,t\rangle,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle\rangle$}}]
 ch10-lift | g0p0 | F |         ]
 ch10-lift | g0p0 | F |         [{\cnode{DP} \\ {$\lambda Y.\exists x.\mathit{elf}(x) \land Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,t\rangle$} \\ \crule{FA}}
@@ -661,8 +661,8 @@ ch10-mereology | g0p0 | F |   [{\cnode{DP} \\ {$f \oplus s$} \\ {\footnotesize $
 ch10-mereology | g0p0 | F |     [{\cnode{DP} \\ {$f$} \\ {\footnotesize $e$} \\ \crule{NN}}
 ch10-mereology | g0p0 | F |       [{\textit{Frodo} \\ {$f$} \\ {\footnotesize $e$}}]
 ch10-mereology | g0p0 | F |     ]
-ch10-mereology | g0p0 | F |     [{\cnode{ConjP} \\ {$\lambda z.z \oplus s$} \\ {\footnotesize $\langle e,e\rangle$} \\ \crule{FA}}
-ch10-mereology | g0p0 | F |       [{\cnode{Conj} \\ {$\lambda y \lambda z.z \oplus y$} \\ {\footnotesize $\langle e,\langle e,e\rangle\rangle$} \\ \crule{NN}}
+ch10-mereology | g0p0 | F |     [{\cnode{\&DP} \\ {$\lambda z.z \oplus s$} \\ {\footnotesize $\langle e,e\rangle$} \\ \crule{FA}}
+ch10-mereology | g0p0 | F |       [{\cnode{\&} \\ {$\lambda y \lambda z.z \oplus y$} \\ {\footnotesize $\langle e,\langle e,e\rangle\rangle$} \\ \crule{NN}}
 ch10-mereology | g0p0 | F |         [{\textit{andE} \\ {$\lambda y \lambda z.z \oplus y$} \\ {\footnotesize $\langle e,\langle e,e\rangle\rangle$}}]
 ch10-mereology | g0p0 | F |       ]
 ch10-mereology | g0p0 | F |       [{\cnode{DP} \\ {$s$} \\ {\footnotesize $e$} \\ \crule{NN}}
@@ -730,8 +730,8 @@ ch10.5-fragment | g0p0 | F |     [{\cnode{DP} \\ {$\mathit{mx} \oplus l$} \\ {\f
 ch10.5-fragment | g0p0 | F |       [{\cnode{DP} \\ {$\mathit{mx}$} \\ {\footnotesize $e$} \\ \crule{NN}}
 ch10.5-fragment | g0p0 | F |         [{\textit{Maxine} \\ {$\mathit{mx}$} \\ {\footnotesize $e$}}]
 ch10.5-fragment | g0p0 | F |       ]
-ch10.5-fragment | g0p0 | F |       [{\cnode{Coord'} \\ {$\lambda z.z \oplus l$} \\ {\footnotesize $\langle e,e\rangle$} \\ \crule{FA}}
-ch10.5-fragment | g0p0 | F |         [{\cnode{Coord} \\ {$\lambda y \lambda z.z \oplus y$} \\ {\footnotesize $\langle e,\langle e,e\rangle\rangle$} \\ \crule{NN}}
+ch10.5-fragment | g0p0 | F |       [{\cnode{\&DP} \\ {$\lambda z.z \oplus l$} \\ {\footnotesize $\langle e,e\rangle$} \\ \crule{FA}}
+ch10.5-fragment | g0p0 | F |         [{\cnode{\&} \\ {$\lambda y \lambda z.z \oplus y$} \\ {\footnotesize $\langle e,\langle e,e\rangle\rangle$} \\ \crule{NN}}
 ch10.5-fragment | g0p0 | F |           [{\textit{andE} \\ {$\lambda y \lambda z.z \oplus y$} \\ {\footnotesize $\langle e,\langle e,e\rangle\rangle$}}]
 ch10.5-fragment | g0p0 | F |         ]
 ch10.5-fragment | g0p0 | F |         [{\cnode{DP} \\ {$l$} \\ {\footnotesize $e$} \\ \crule{NN}}
@@ -957,7 +957,7 @@ ch12.3-future | g0p0 | F |     [{\cnode{T\ensuremath{'}} \\ {$t_{1} = \mathit{no
 ch12.3-future | g0p0 | F |       [{\textit{PRES} \\ {$\lambda t : t = \mathit{now} \,.\, t$} \\ {\footnotesize $\langle i,i\rangle$}}]
 ch12.3-future | g0p0 | F |       [{\textit{T₁} \\ {$t_{1}$} \\ {\footnotesize $i$}}]
 ch12.3-future | g0p0 | F |     ]
-ch12.3-future | g0p0 | F |     [{\cnode{ModP} \\ {$\lambda t.\exists t'.t < t' \land \mathit{forge}(t', f, \iota x.\mathit{sword}(x))$} \\ {\footnotesize $\langle i,t\rangle$} \\ \crule{FA}}
+ch12.3-future | g0p0 | F |     [{\cnode{AspOrdP} \\ {$\lambda t.\exists t'.t < t' \land \mathit{forge}(t', f, \iota x.\mathit{sword}(x))$} \\ {\footnotesize $\langle i,t\rangle$} \\ \crule{FA}}
 ch12.3-future | g0p0 | F |       [{\textit{WOLL} \\ {$\lambda P \lambda t.\exists t'.t < t' \land P(t')$} \\ {\footnotesize $\langle \langle i,t\rangle,\langle i,t\rangle\rangle$}}]
 ch12.3-future | g0p0 | F |       [{\cnode{vP} \\ {$\lambda t.\mathit{forge}(t, f, \iota x.\mathit{sword}(x))$} \\ {\footnotesize $\langle i,t\rangle$} \\ \crule{FA}}
 ch12.3-future | g0p0 | F |         [{\cnode{DP} \\ {$f$} \\ {\footnotesize $e$} \\ \crule{NN}}
@@ -1079,7 +1079,7 @@ ch13.3-intensional | g0p0 | F |   ]
 ch13.3-intensional | g0p0 | F | \end{forest}
 ch13.3-intensional | g0p0 | F | 
 ch13.3-intensional | g0p1 | \mathit{see}(w_{0}, g, \iota x.\mathit{dragon}(w_{0}, x))
-ch13.3-intensional | g1p0 | \mathit{seek}(w_{0}, f, \lambda w_{0} \lambda x.\mathit{dragon}(w_{0}, x))
+ch13.3-intensional | i-gandalf-map | \mathit{seek}(w_{0}, g, \lambda w_{0} \lambda x.\mathit{map}(w_{0}, x))
 ch13.3-intensional | g1p1 | \mathit{seek}(w_{0}, s, \lambda w_{0} \lambda x.\mathit{ring}(w_{0}, x))
 ch13.3-intensional | g2p0 | UNSOLVED
 ch13.3-intensional | g2p1 | \mathit{seek}(w_{0}, f, \lambda w_{0} \lambda x.\mathit{dragon}(w_{0}, x))
@@ -1326,11 +1326,11 @@ ch6.2-quant | g1p2 | \exists x.\mathit{elf}(x) \land \lnot \mathit{drink}(x)
 ch6.2-quant | g2p0 | \forall x.\mathit{dwarf}(x) \rightarrow \mathit{trust}(x, a)
 ch6.2-quant | g2p1 | \exists x.\mathit{elf}(x) \land \lnot \mathit{fear}(x, n)
 ch6.2-quant | g2p2 | \lnot (\exists x.\mathit{orc}(x) \land \mathit{ranger}(x))
-ch6.2-quant | g3p0 | \lnot (\forall x.\mathit{hobbit}(x) \rightarrow \mathit{love}(x, g))
+ch6.2-quant | i-not-every-dwarf | \lnot (\forall x.\mathit{dwarf}(x) \rightarrow \mathit{trust}(x, a))
 ch6.2-quant | g3p1 | \forall x.\mathit{hobbit}(x) \rightarrow \lnot \mathit{love}(x, g)
 ch6.2-quant | g3p2 | \exists x.\mathit{elf}(x) \land \lnot \mathit{trust}(x, n)
 ch6.2-quant | g3p3 | \lnot (\forall x.\mathit{hobbit}(x) \rightarrow \mathit{love}(x, g))
-ch6.2-quant | g3p4 | \lnot (\exists x.\mathit{elf}(x) \land \mathit{trust}(x, n))
+ch6.2-quant | i-every-orc-inverse | \lnot (\forall x.\mathit{orc}(x) \rightarrow \mathit{trust}(x, n))
 ch6.2-quant | i-d1 | \lambda x.\mathit{hobbit}(x) \land \mathit{sleep}(x)
 ch6.2-quant | i-d2 | UNSOLVED
 ch7.1-adj | i-d1 | \mathit{mischievous}(\mathit{pi}) \land \mathit{hobbit}(\mathit{pi})
@@ -1471,7 +1471,7 @@ ch7.4-objraise | g1p1 | UNSOLVED
 ch7.4-objraise | g1p2 | UNSOLVED
 ch7.5-objts | g0p0 | UNSOLVED
 ch7.5-objts | g0p1 | UNSOLVED
-ch7.5-objts | g0p2 | UNSOLVED
+ch7.5-objts | i-every-brave-dwarf | UNSOLVED
 ch7.5-objts | g1p0 | UNSOLVED
 ch7.5-objts | g1p1 | UNSOLVED
 ch7.5-objts | g1p2 | UNSOLVED

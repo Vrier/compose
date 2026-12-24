@@ -213,7 +213,7 @@
         {
           "id": "g0p0",
           "sentence": "Maxine and LaVerne smoke.",
-          "tree": "[.S [.DP [.DP Maxine ] [.Coord' [.Coord andE ] [.DP LaVerne ] ] ] [.VP smoke ] ]",
+          "tree": "[.S [.DP [.DP Maxine ] [.&DP [.& andE ] [.DP LaVerne ] ] ] [.VP smoke ] ]",
           "reading": {
             "section": "9.5.4"
           },
@@ -224,7 +224,7 @@
         {
           "id": "g0p1",
           "sentence": "Maxine, LaVerne and Patty drink.",
-          "tree": "[.S [.DP [.DP Maxine ] [.Coord' [.Coord andE ] [.DP [.DP LaVerne ] [.Coord' [.Coord andE ] [.DP Patty ] ] ] ] ] [.VP drink ] ]",
+          "tree": "[.S [.DP [.DP Maxine ] [.&DP [.& andE ] [.DP [.DP LaVerne ] [.&DP [.& andE ] [.DP Patty ] ] ] ] ] [.VP drink ] ]",
           "reading": {
             "section": "9.5.4"
           },
@@ -253,7 +253,7 @@
         {
           "id": "g1p1",
           "sentence": "Maxine and LaVerne caught Mary.",
-          "tree": "[.S [.DP [.DP Maxine ] [.Coord' [.Coord andE ] [.DP LaVerne ] ] ] [.VP [.V caught ] [.DP Mary ] ] ]",
+          "tree": "[.S [.DP [.DP Maxine ] [.&DP [.& andE ] [.DP LaVerne ] ] ] [.VP [.V caught ] [.DP Mary ] ] ]",
           "reading": {
             "section": "9.5.4"
           },
@@ -289,7 +289,7 @@
         {
           "id": "g3p0",
           "sentence": "Maxine, LaVerne and Patty own four toothbrushes. (cumulative)",
-          "tree": "[.S [.DP [.DP Maxine ] [.Coord' [.Coord andE ] [.DP [.DP LaVerne ] [.Coord' [.Coord andE ] [.DP Patty ] ] ] ] ] [.VP [.V own ] [.DP [.D ∅D ] [.NP [.Card four ] [.NP [.N toothbrush ] [.Pl -s ] ] ] ] ] ]",
+          "tree": "[.S [.DP [.DP Maxine ] [.&DP [.& andE ] [.DP [.DP LaVerne ] [.&DP [.& andE ] [.DP Patty ] ] ] ] ] [.VP [.V own ] [.DP [.D ∅D ] [.NP [.Num four ] [.NP [.N toothbrush ] [.Pl -s ] ] ] ] ] ]",
           "reading": {
             "section": "9.4"
           },

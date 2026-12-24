@@ -285,7 +285,7 @@
         },
         {
           "sentence": "Tom is not a mundane creature.",
-          "tree": "[.S [.DP Tom ] [.VP [.Neg not ] [.VP [.V is ] [.NP [.D a ] [.NP [.AP mundane ] [.NP creature ] ] ] ] ] ]",
+          "tree": "[.S [.DP Tom ] [.VP [.V is ] [.NegP [.Neg not ] [.NP [.D a ] [.NP [.AP mundane ] [.NP creature ] ] ] ] ] ]",
           "reading": {
             "section": "7.2"
           },
@@ -318,7 +318,7 @@
     },
     {
       "title": "B. Stacked adjectives",
-      "instructions": "Intersective adjectives stack by repeated Predicate Modification, each AP adding one conjunct. The third item adds sentential negation.",
+      "instructions": "Intersective adjectives stack by repeated Predicate Modification, each AP adding one conjunct. The second item has one adjective under predicate negation, and the third has the determiner \"no\".",
       "items": [
         {
           "sentence": "Tom is a mischievous magical creature.",
@@ -337,7 +337,7 @@
         },
         {
           "sentence": "Strider is not a human ranger.",
-          "tree": "[.S [.DP Strider ] [.VP [.Neg not ] [.VP [.V is ] [.NP [.D a ] [.NP [.AP human ] [.NP ranger ] ] ] ] ] ]",
+          "tree": "[.S [.DP Strider ] [.VP [.V is ] [.NegP [.Neg not ] [.NP [.D a ] [.NP [.AP human ] [.NP ranger ] ] ] ] ] ]",
           "reading": {
             "section": "7.2"
           },
@@ -423,6 +423,6 @@
   ],
   "reading": {
     "format": "latex",
-    "markdown": "# Chapter 7 · Predicate Modification\n\nChapter 7 extends the chapter 6 fragment with three composition rules:\nPredicate Modification, Predicate Abstraction, and Pronouns and Traces. This\nset uses the first. §7.1 sorts adjectives by their entailments, §7.2 states the\nrule.\n\n## 7.2 Predicate Modification\n\nAn adjective and a noun are both `⟨e,t⟩`, which no chapter 6 rule combines.\n\n**PM** (§7.2): if a node's only two subtrees translate as `α′` and `β′`, both\nof type `⟨e,t⟩`, the node denotes `λu.[α′(u) ∧ β′(u)]`, for `u` a type-`e`\nvariable free in neither. The book notes that Intersective Modification would\nbe a more fitting name.\n\nAn intersective adjective is a plain `⟨e,t⟩` predicate, and the modified noun\ndenotes the intersection of the two sets. The copula and article are identity\nfunctions, `λP . P`, so the conjoined predicate passes up unchanged. Negation\nis the fragment's predicate negation, `λP . λx . ¬P(x)`.\n\nGroup A: *mischievous hobbit* composes by PM; the copula and *a* relay it to\nthe subject. The third item adds a quantifier.\n\nGroup B: stacked adjectives iterate PM, each AP sister adding one conjunct.\nThe third item adds sentential negation.\n\n## 7.1 Non-intersective adjectives\n\n§7.1 classifies adjectives by entailment pattern. Subsective adjectives fail\nthe cross-predicate inference: *outstanding physicist* picks out a subset of\nthe physicists, with no appeal to a fixed set of outstanding things. Adjectives like *alleged*, *former*, *counterfeit* and *fake* are\nneither intersective nor subsective: *an alleged murderer* does not entail *a\nmurderer*. A subclass of these is privative, mapping sets to disjoint sets, so\nthat no fake gun is a real gun.\n\nThe book gives such adjectives type `⟨⟨e,t⟩,⟨e,t⟩⟩`, composing by FA, with the\nsubsectivity entailment left to a meaning postulate. This set spells that type\nout: *alleged* ↝ `λF . λx . alleged(F)(x)`.\n\nGroup C: PM cannot apply, since the daughters are not both `⟨e,t⟩`. FA maps the\nproperty to a new property, and no entailment to the base noun follows.\n"
+    "markdown": "# Chapter 7 · Predicate Modification\n\nChapter 7 extends the chapter 6 fragment with three composition rules:\nPredicate Modification, Predicate Abstraction, and Pronouns and Traces. This\nset uses the first. §7.1 sorts adjectives by their entailments, §7.2 states the\nrule.\n\n## 7.2 Predicate Modification\n\nAn adjective and a noun are both `⟨e,t⟩`, which no chapter 6 rule combines.\n\n**PM** (§7.2): if a node's only two subtrees translate as `α′` and `β′`, both\nof type `⟨e,t⟩`, the node denotes `λu.[α′(u) ∧ β′(u)]`, for `u` a type-`e`\nvariable free in neither. The book notes that Intersective Modification would\nbe a more fitting name.\n\nAn intersective adjective is a plain `⟨e,t⟩` predicate, and the modified noun\ndenotes the intersection of the two sets. The copula and article are identity\nfunctions, `λP . P`, so the conjoined predicate passes up unchanged. Negation\nis the fragment's predicate negation, `λP . λx . ¬P(x)`.\n\nGroup A: *mischievous hobbit* composes by PM; the copula and *a* relay it to\nthe subject. The third item adds a quantifier.\n\nGroup B: stacked adjectives iterate PM, each AP sister adding one conjunct.\nThe second item has one adjective under predicate negation; the third has the\ndeterminer *no*.\n\n## 7.1 Non-intersective adjectives\n\n§7.1 classifies adjectives by entailment pattern. Subsective adjectives fail\nthe cross-predicate inference: *outstanding physicist* picks out a subset of\nthe physicists, with no appeal to a fixed set of outstanding things. Adjectives like *alleged*, *former*, *counterfeit* and *fake* are\nneither intersective nor subsective: *an alleged murderer* does not entail *a\nmurderer*. A subclass of these is privative, mapping sets to disjoint sets, so\nthat no fake gun is a real gun.\n\nThe book gives such adjectives type `⟨⟨e,t⟩,⟨e,t⟩⟩`, composing by FA, with the\nsubsectivity entailment left to a meaning postulate. This set spells that type\nout: *alleged* ↝ `λF . λx . alleged(F)(x)`.\n\nGroup C: PM cannot apply, since the daughters are not both `⟨e,t⟩`. FA maps the\nproperty to a new property, and no entailment to the base noun follows.\n"
   }
 }

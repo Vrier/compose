@@ -23,7 +23,8 @@ Group A: *mischievous hobbit* composes by PM; the copula and *a* relay it to
 the subject. The third item adds a quantifier.
 
 Group B: stacked adjectives iterate PM, each AP sister adding one conjunct.
-The third item adds sentential negation.
+The second item has one adjective under predicate negation; the third has the
+determiner *no*.
 
 ## 7.1 Non-intersective adjectives
 

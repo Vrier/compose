@@ -55,8 +55,7 @@ readings differ in truth conditions.
 
 Group D: on the free reading the possessor index comes from the assignment, so
 `her₁` assigned to Galadriel gives the reflexive reading and any other salient
-individual gives the non-reflexive one. In *Boromir's king will love him until
-he dies* the set fixes each pronoun's referent lexically, a device with no counterpart
-in the book:
-`him-B` and `he-B` ↝ `b`, `he-K` ↝ `ιy.[king(y) ∧ R(b)(y)]`. In both items
-*him* is Boromir, and they differ in the value of *he*.
+individual gives the non-reflexive one. In the last two items *him₁* is Boromir. *he*
+with the same index has the same value, and *he₂* is free to be the king. By the
+Pronouns and Traces Rule (§7.3.1) the formulas have `x₁` and `x₂`; which individuals
+those are is a matter of the assignment.

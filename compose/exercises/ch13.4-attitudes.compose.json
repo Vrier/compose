@@ -297,9 +297,11 @@
     "composition": {
       "functionApplication": true,
       "nonBranchingNodes": true,
-      "predicateModification": true,
-      "predicateAbstraction": true
-    }
+      "predicateModification": false,
+      "predicateAbstraction": true,
+      "intensionalFunctionApplication": true
+    },
+    "quantifierRaising": true
   },
   "exercises": [
     {

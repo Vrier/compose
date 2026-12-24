@@ -34,7 +34,8 @@ negation sits above the clause and gives `¬∀`; VP negation sits inside it and
 gives `∀¬`. A scope ambiguity is one string with two logical forms.
 
 Group D: COMPOSE supplies a separate tree per reading, so derive the one the
-item names.
+item names. The inverse readings are given for *every*, as in the book. *some*
+has the surface reading only: it resists scope under a negation in its own clause.
 
 ## Type mismatches
 

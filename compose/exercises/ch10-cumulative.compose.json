@@ -356,9 +356,7 @@
       "predicateModification": true,
       "predicateAbstraction": true
     },
-    "typeShifts": [
-      "raiseO"
-    ]
+    "quantifierRaising": true
   },
   "exercises": [
     {
@@ -367,14 +365,14 @@
       "instructions": "The cumulative verb is the relational star ∗carry, the cumulative closure of the carry relation. ∗carry(X,Y) holds of two sums when they divide into parts that pair up under carry, so every part of X carries some part of Y and conversely. The verb is λy.λx.∗carry(x,y), with the star applying to a two-place relation ⟨e,⟨e,t⟩⟩ as it applies to a one-place predicate ⟨e,t⟩ in the plural nouns. Build the sentence with theSUPR-formed plural definites as subject and object.",
       "items": [
         {
-          "id": "g0p0",
-          "sentence": "The hobbits carried the rings. (cumulative)",
-          "tree": "[.S [.DP [.D theSUPR ] [.NP hobbits ] ] [.VP [.V cum_carry ] [.DP [.D theSUPR ] [.NP rings ] ] ] ]",
+          "id": "dwarves-guarded",
+          "sentence": "The dwarves guarded the rings. (cumulative)",
+          "tree": "[.S [.DP [.D theSUPR ] [.NP dwarves ] ] [.VP [.V cum_guard ] [.DP [.D theSUPR ] [.NP rings ] ] ] ]",
           "reading": {
             "section": "9.4"
           },
           "targets": [
-            "∗carry(ιx.[∗(λz.hobbit(z))(x) ∧ ∀y[∗(λz.hobbit(z))(y) → y≤x]], ιx.[∗(λz.ring(z))(x) ∧ ∀y[∗(λz.ring(z))(y) → y≤x]])"
+            "∗guard(ιx.[∗(λz.dwarf(z))(x) ∧ ∀y[∗(λz.dwarf(z))(y) → y≤x]], ιx.[∗(λz.ring(z))(x) ∧ ∀y[∗(λz.ring(z))(y) → y≤x]])"
           ]
         },
         {
@@ -408,7 +406,7 @@
         },
         {
           "id": "g1p1",
-          "sentence": "The hobbits carried the rings. (cumulative — theSUPR + cum_carry)",
+          "sentence": "The hobbits carried the rings. (cumulative)",
           "tree": "[.S [.DP [.D theSUPR ] [.NP hobbits ] ] [.VP [.V cum_carry ] [.DP [.D theSUPR ] [.NP rings ] ] ] ]",
           "reading": {
             "section": "9.4"

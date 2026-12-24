@@ -27,7 +27,8 @@ otherwise.
 **every** (§8.2.2): `λP . λQ . [∂(∃x.P(x)) ∧ ∀x[P(x) → Q(x)]]`. This yields an
 undefined value in models with no Ps, capturing the intuition that the sentence
 is neither true nor false. The prediction depends on conjunction being Weak
-Kleene: a conjunction with an undefined conjunct is undefined.
+Kleene: a conjunction with an undefined conjunct is undefined. The book's fragments
+keep this entry from here on. The other worksheets have the entry of chapter 6.
 
 **neither** (§8.2.2): `λP . λQ . [∂(|P| = 2) ∧ ¬∃x[P(x) ∧ Q(x)]]`. *neither* is
 a synonym of *no* carrying one extra presupposition, that there are exactly two

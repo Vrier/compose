@@ -394,19 +394,6 @@
     },
     {
       "words": [
-        "him-B",
-        "he-B"
-      ],
-      "denotation": "b"
-    },
-    {
-      "words": [
-        "he-K"
-      ],
-      "denotation": "ιy[king(y) ∧ R(b)(y)]"
-    },
-    {
-      "words": [
         "boromirs-king"
       ],
       "denotation": "ιy[king(y) ∧ R(b)(y)]"
@@ -461,6 +448,16 @@
         "daughter"
       ],
       "denotation": "λy.λx.daughter(x,y)"
+    },
+    {
+      "words": [
+        "he2",
+        "him2",
+        "his2",
+        "she2",
+        "her2"
+      ],
+      "denotation": "x2"
     }
   ],
   "rules": {
@@ -622,11 +619,11 @@
     {
       "id": "g3",
       "title": "D. Readings of pronouns",
-      "instructions": "A free pronoun takes its value from the context. The brackets after a sentence give the reading to derive.",
+      "instructions": "A free pronoun is a variable, and the context gives it a value. The brackets after a sentence say which value each index has; the truth conditions have the variable. Two pronouns with one index have the same value.",
       "items": [
         {
           "id": "g3p0",
-          "sentence": "Galadriel admires her hair.",
+          "sentence": "Galadriel admires her₁ hair. (1 is whoever the context gives)",
           "tree": "[.S [.DP Galadriel ] [.VP [.V admires ] [.DP [.DPgen [.DP her1 ] [.Poss 's ] ] [.NP hair ] ] ] ]",
           "targets": [
             "admire(w, ιy[hair(y) ∧ R(x1)(y)])"
@@ -637,10 +634,10 @@
         },
         {
           "id": "sword-free",
-          "sentence": "Boromir's sword kills every Uruk-hai who hunts him. (him = Boromir)",
-          "tree": "[.S [.DP [.DPgen [.DP Boromir ] [.Poss 's ] ] [.NP sword ] ] [.VP [.V kills ] [.DP [.D every ] [.NP [.NP uruk-hai ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP [.V hunts ] [.DP him-B ] ] ] ] ] ] ] ] ]",
+          "sentence": "Boromir's sword kills every Uruk-hai who hunts him₂. (2 is Boromir)",
+          "tree": "[.S [.DP [.DPgen [.DP Boromir ] [.Poss 's ] ] [.NP sword ] ] [.VP [.V kills ] [.DP [.D every ] [.NP [.NP uruk-hai ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP [.V hunts ] [.DP him2 ] ] ] ] ] ] ] ] ]",
           "targets": [
-            "∀x[uruk(x) ∧ hunt(x,b) → kill(ιy[sword(y) ∧ R(b)(y)], x)]"
+            "∀x[uruk(x) ∧ hunt(x,x2) → kill(ιy[sword(y) ∧ R(b)(y)], x)]"
           ],
           "reading": {
             "section": "8.3.3"
@@ -648,10 +645,10 @@
         },
         {
           "id": "king-bb",
-          "sentence": "Boromir's king will love him until he dies. (him = Boromir, he = Boromir)",
-          "tree": "[.S [.S [.DP [.DPgen [.DP Boromir ] [.Poss 's ] ] [.NP king ] ] [.VP [.V will ] [.VP [.V loves ] [.DP him-B ] ] ] ] [.PP [.P until ] [.S [.DP he-B ] [.VP dies ] ] ] ]",
+          "sentence": "Boromir's king will love him₁ until he₁ dies. (1 is Boromir)",
+          "tree": "[.S [.S [.DP [.DPgen [.DP Boromir ] [.Poss 's ] ] [.NP king ] ] [.VP [.V will ] [.VP [.V loves ] [.DP him1 ] ] ] ] [.PP [.P until ] [.S [.DP he1 ] [.VP dies ] ] ] ]",
           "targets": [
-            "love(ιy[king(y) ∧ R(b)(y)], b) ∧ until(die(b))"
+            "love(ιy[king(y) ∧ R(b)(y)], x1) ∧ until(die(x1))"
           ],
           "reading": {
             "section": "8.3.3"
@@ -659,10 +656,10 @@
         },
         {
           "id": "king-bk",
-          "sentence": "Boromir's king will love him until he dies. (him = Boromir, he = the king)",
-          "tree": "[.S [.S [.DP [.DPgen [.DP Boromir ] [.Poss 's ] ] [.NP king ] ] [.VP [.V will ] [.VP [.V loves ] [.DP him-B ] ] ] ] [.PP [.P until ] [.S [.DP he-K ] [.VP dies ] ] ] ]",
+          "sentence": "Boromir's king will love him₁ until he₂ dies. (1 is Boromir, 2 is the king)",
+          "tree": "[.S [.S [.DP [.DPgen [.DP Boromir ] [.Poss 's ] ] [.NP king ] ] [.VP [.V will ] [.VP [.V loves ] [.DP him1 ] ] ] ] [.PP [.P until ] [.S [.DP he2 ] [.VP dies ] ] ] ]",
           "targets": [
-            "love(ιy[king(y) ∧ R(b)(y)], b) ∧ until(die(ιy[king(y) ∧ R(b)(y)]))"
+            "love(ιy[king(y) ∧ R(b)(y)], x1) ∧ until(die(x2))"
           ],
           "reading": {
             "section": "8.3.3"
@@ -673,6 +670,6 @@
   ],
   "reading": {
     "format": "latex",
-    "markdown": "# Chapter 8 · Presupposition: definites and possessives\n\nChapter 8 extends undefinedness past type t, asking whether expressions of type\ne can be undefined too, with the definite determiner and possessives as the\nprimary cases (§8.3).\n\n## 8.3.1 The definite determiner\n\nA definite description conveys existence and uniqueness. Russell (1905) makes\nboth entailed content: *The princess smokes* is\n`∃x[princess(x) ∧ ∀y[princess(y) → x=y] ∧ smokes(x)]`. Strawson (1950), after\nFrege, holds that with no king of France the question of truth or falsity does\nnot arise. The book formalises the Frege/Strawson view, on which a successful\ndescription denotes an individual, like a proper name, and is type e.\n\n**the** (§8.3.1): `λP . ιx.P(x)`, type `⟨⟨e,t⟩,e⟩`. The iota operator `ιx.P(x)`\nis a type-e expression denoting the unique satisfier of P where there is\nexactly one, and the undefined individual `m_e` otherwise.\n\nGroup A: *the ring* is `ιx.ring(x)`, and the description fills the verb's\nindividual argument. *rightful* is non-intersective, type `⟨⟨e,t⟩,⟨e,t⟩⟩`, and\ncomposes with the noun by FA before ι applies (§7.1). In the third item a\nrelative clause joins the noun by PM, and *the* applies to the assembled\npredicate.\n\n## 8.3.3 Possessives\n\nPossessives trigger presuppositions: *Blake loves Alex's sister* presupposes\nthat Alex has a sister, and the inference survives the projection test under\nnegation.\n\nThe book treats *sister* as a relational noun of type `⟨e,⟨e,t⟩⟩` with\n`'s ↝ λy . λR . λx . R(y)(x)`, and shifts a possessive in argument position by a\nsilent iota type-shift, so the uniqueness presupposition comes from that shift.\n\nA sortal noun such as *sword* is type `⟨e,t⟩` and has no place for a possessor.\nThe type shift **FREE-R** (chapter 6, appendix on possessives) makes it\nrelational: `λP . λy . λx . [P(x) ∧ R(y)(x)]`. The variable R is free, and the\ncontext gives it a value such as ownership.\n\nGroup B: *brother* is relational, so *Boromir's brother* needs IOTA alone. In\n*Boromir's sword* FREE-R applies to the noun first. A pronominal possessor is a\nfree variable, `his₁` and `my₁` ↝ `x₁`, its value supplied by the context; the\nbook's analysis of *his* also has a presupposition of gender (§8.3.2), left out\nhere.\n\nGroup C: *will* and *shall* are identity functions in this set and *until* adds\na conjunct `until(q)`. Tense and aspect are chapter 11, intensionality\nchapter 12.\n\n### Free and bound readings\n\nPronouns, like logical variables, are either free or bound, and the two\nreadings differ in truth conditions.\n\nGroup D: on the free reading the possessor index comes from the assignment, so\n`her₁` assigned to Galadriel gives the reflexive reading and any other salient\nindividual gives the non-reflexive one. In *Boromir's king will love him until\nhe dies* the set fixes each pronoun's referent lexically, a device with no counterpart\nin the book:\n`him-B` and `he-B` ↝ `b`, `he-K` ↝ `ιy.[king(y) ∧ R(b)(y)]`. In both items\n*him* is Boromir, and they differ in the value of *he*.\n"
+    "markdown": "# Chapter 8 · Presupposition: definites and possessives\n\nChapter 8 extends undefinedness past type t, asking whether expressions of type\ne can be undefined too, with the definite determiner and possessives as the\nprimary cases (§8.3).\n\n## 8.3.1 The definite determiner\n\nA definite description conveys existence and uniqueness. Russell (1905) makes\nboth entailed content: *The princess smokes* is\n`∃x[princess(x) ∧ ∀y[princess(y) → x=y] ∧ smokes(x)]`. Strawson (1950), after\nFrege, holds that with no king of France the question of truth or falsity does\nnot arise. The book formalises the Frege/Strawson view, on which a successful\ndescription denotes an individual, like a proper name, and is type e.\n\n**the** (§8.3.1): `λP . ιx.P(x)`, type `⟨⟨e,t⟩,e⟩`. The iota operator `ιx.P(x)`\nis a type-e expression denoting the unique satisfier of P where there is\nexactly one, and the undefined individual `m_e` otherwise.\n\nGroup A: *the ring* is `ιx.ring(x)`, and the description fills the verb's\nindividual argument. *rightful* is non-intersective, type `⟨⟨e,t⟩,⟨e,t⟩⟩`, and\ncomposes with the noun by FA before ι applies (§7.1). In the third item a\nrelative clause joins the noun by PM, and *the* applies to the assembled\npredicate.\n\n## 8.3.3 Possessives\n\nPossessives trigger presuppositions: *Blake loves Alex's sister* presupposes\nthat Alex has a sister, and the inference survives the projection test under\nnegation.\n\nThe book treats *sister* as a relational noun of type `⟨e,⟨e,t⟩⟩` with\n`'s ↝ λy . λR . λx . R(y)(x)`, and shifts a possessive in argument position by a\nsilent iota type-shift, so the uniqueness presupposition comes from that shift.\n\nA sortal noun such as *sword* is type `⟨e,t⟩` and has no place for a possessor.\nThe type shift **FREE-R** (chapter 6, appendix on possessives) makes it\nrelational: `λP . λy . λx . [P(x) ∧ R(y)(x)]`. The variable R is free, and the\ncontext gives it a value such as ownership.\n\nGroup B: *brother* is relational, so *Boromir's brother* needs IOTA alone. In\n*Boromir's sword* FREE-R applies to the noun first. A pronominal possessor is a\nfree variable, `his₁` and `my₁` ↝ `x₁`, its value supplied by the context; the\nbook's analysis of *his* also has a presupposition of gender (§8.3.2), left out\nhere.\n\nGroup C: *will* and *shall* are identity functions in this set and *until* adds\na conjunct `until(q)`. Tense and aspect are chapter 11, intensionality\nchapter 12.\n\n### Free and bound readings\n\nPronouns, like logical variables, are either free or bound, and the two\nreadings differ in truth conditions.\n\nGroup D: on the free reading the possessor index comes from the assignment, so\n`her₁` assigned to Galadriel gives the reflexive reading and any other salient\nindividual gives the non-reflexive one. In the last two items *him₁* is Boromir. *he*\nwith the same index has the same value, and *he₂* is free to be the king. By the\nPronouns and Traces Rule (§7.3.1) the formulas have `x₁` and `x₂`; which individuals\nthose are is a matter of the assignment.\n"
   }
 }

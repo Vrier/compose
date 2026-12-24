@@ -228,12 +228,6 @@
     },
     {
       "words": [
-        "the-ring"
-      ],
-      "denotation": "r"
-    },
-    {
-      "words": [
         "with"
       ],
       "denotation": "Ly.Lx.with(x,y)"
@@ -367,7 +361,7 @@
     },
     {
       "title": "B. Transitive and ditransitive verbs",
-      "instructions": "A transitive verb ⟨e,⟨e,t⟩⟩ takes its object first, then its subject. A ditransitive verb takes three arguments in turn. Here \"the ring\" is a single individual of type e; definite descriptions come in §8.",
+      "instructions": "A transitive verb ⟨e,⟨e,t⟩⟩ takes its object first, then its subject. A ditransitive verb takes three arguments in turn. Definite descriptions come in chapter 8.",
       "items": [
         {
           "sentence": "Bilbo loves Frodo.",
@@ -622,6 +616,6 @@
   ],
   "reading": {
     "format": "latex",
-    "markdown": "# Chapter 6 · Function Application\n\nMeanings combine in one way: a function meets its argument. Each word\ntranslates into the typed lambda calculus, every node carries a type, and two\ncomposition rules do the rest.\n\n## 6.3 Combining verbs with arguments\n\nTwo basic types: `e` for individuals, `t` for truth values. A one-place\npredicate is `⟨e,t⟩`.\n\n**FA**: a branching node whose daughters are of type `⟨a,b⟩` and `a`\ndenotes the result of applying the first to the second, type `b`. **NN**: a\nnode with a single daughter inherits that daughter's denotation.\n\nGroup A: an intransitive verb `⟨e,t⟩` meets a subject name `e` directly.\n\nA transitive verb is `⟨e,⟨e,t⟩⟩` and takes its object first. The object\nsaturates the inner λ, the subject the outer one. A ditransitive verb is\n`⟨e,⟨e,⟨e,t⟩⟩⟩` and peels off three arguments in turn, innermost first.\n\nGroup B: *the ring* is treated as a single individual of type `e`; definite\ndescriptions arrive in §8.\n\n## 6.4 Predicative sentences\n\n*is* and the article *a* are each `λX . X`, type `⟨⟨e,t⟩,⟨e,t⟩⟩`. They pass a\npredicate up the tree untouched, so the predicate applies to the subject.\n\nGroup C: a predicate adjective composes the same way.\n\nA preposition is a relation between individuals, `⟨e,⟨e,t⟩⟩`, like a transitive\nverb. It combines with its complement to form a predicate, which the copula\nrelays to the subject.\n\nGroup D: the group B shape with the copula on top.\n\n## 6.5 Negation\n\nPredicate negation is `⟨⟨e,t⟩,⟨e,t⟩⟩`: `λP . λx . ¬P(x)`, the complement of the\npredicate it applies to.\n\nGroup E: *doesn't* negates a verb phrase; *not* after the copula negates a\npredicate nominal or a PP.\n\n## Type mismatches\n\nA type mismatch is a node whose daughters are \"not of the right types for any\ncomposition rule to combine them\" (§7.2). Section and exercise numbers in these\nnotes follow the draft of 2 September 2026. With Function Application alone,\ntwo `⟨e,t⟩` sisters are one (§6.4, Exercise 10), and so is a relation meeting a\npredicate: *proud* with an *of* typed like *with* (§6.4, Exercise 12), and a\nrelational *'s* with a sortal noun (chapter 6 appendix, Exercise 2).\n\nGroup F: compose bottom-up. The red X marks the node where composition stops and\ncompletes the derivation; the entry for *of* here is the one Exercise 12 asks\nabout, and the book's own *of* is `λx . x`, type `⟨e,e⟩`.\n"
+    "markdown": "# Chapter 6 · Function Application\n\nMeanings combine in one way: a function meets its argument. Each word\ntranslates into the typed lambda calculus, every node carries a type, and two\ncomposition rules do the rest.\n\n## 6.3 Combining verbs with arguments\n\nTwo basic types: `e` for individuals, `t` for truth values. A one-place\npredicate is `⟨e,t⟩`.\n\n**FA**: a branching node whose daughters are of type `⟨a,b⟩` and `a`\ndenotes the result of applying the first to the second, type `b`. **NN**: a\nnode with a single daughter inherits that daughter's denotation.\n\nGroup A: an intransitive verb `⟨e,t⟩` meets a subject name `e` directly.\n\nA transitive verb is `⟨e,⟨e,t⟩⟩` and takes its object first. The object\nsaturates the inner λ, the subject the outer one. A ditransitive verb is\n`⟨e,⟨e,⟨e,t⟩⟩⟩` and peels off three arguments in turn, innermost first.\n\nGroup B: every argument is a name, type `e`. Definite descriptions arrive in\nchapter 8.\n\n## 6.4 Predicative sentences\n\n*is* and the article *a* are each `λX . X`, type `⟨⟨e,t⟩,⟨e,t⟩⟩`. They pass a\npredicate up the tree untouched, so the predicate applies to the subject.\n\nGroup C: a predicate adjective composes the same way. The trees label the\npredicate *a hobbit* NP, where the book has DP; the meaning is the same.\n\nA preposition is a relation between individuals, `⟨e,⟨e,t⟩⟩`, like a transitive\nverb. It combines with its complement to form a predicate, which the copula\nrelays to the subject.\n\nGroup D: the group B shape with the copula on top.\n\n## 6.5 Negation\n\nPredicate negation is `⟨⟨e,t⟩,⟨e,t⟩⟩`: `λP . λx . ¬P(x)`, the complement of the\npredicate it applies to.\n\nGroup E: *doesn't* negates a verb phrase; *not* after the copula negates a\npredicate nominal or a PP.\n\n## Type mismatches\n\nA type mismatch is a node whose daughters are \"not of the right types for any\ncomposition rule to combine them\" (§7.2). Section and exercise numbers in these\nnotes follow the draft of 2 September 2026. With Function Application alone,\ntwo `⟨e,t⟩` sisters are one (§6.4, Exercise 10), and so is a relation meeting a\npredicate: *proud* with an *of* typed like *with* (§6.4, Exercise 12), and a\nrelational *'s* with a sortal noun (chapter 6 appendix, Exercise 2).\n\nGroup F: compose bottom-up. The red X marks the node where composition stops and\ncompletes the derivation; the entry for *of* here is the one Exercise 12 asks\nabout, and the book's own *of* is `λx . x`, type `⟨e,e⟩`.\n"
   }
 }

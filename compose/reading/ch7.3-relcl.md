@@ -5,13 +5,14 @@ A relative clause denotes an `⟨e,t⟩` predicate and joins its head noun by PM
 
 ## 7.3 Variable binding at LF
 
-Three assumptions (§7.3): traces and pronouns are variables, interpreted
-relative to an assignment; syntax supplies the co-indexation; a binder node
-triggers abstraction. Traces: `tᵢ` denotes `xᵢ` (§7.3.1). **PA**: a node
-`[i β]` denotes the function taking `x` to `⟦β⟧` with `xᵢ` set to `x`.
+Three assumptions (§7.3.1): a relative clause is formed by movement that leaves a
+trace; a trace translates as a variable, `tᵢ` ↝ `xᵢ`; and a lambda operator binds
+that variable. **PA** (§7.3.1): if the only two subtrees of a node are an index `i`
+and `β`, and `β` ↝ `β′`, the node translates as `λxᵢ . β′`.
 
-Engine note: the LP node in the trees is the book's λᵢ binder; *who/which* are
-vacuous (`λX . X`) and *that* is `λp . p`, so the abstract passes up unchanged.
+Engine note: in the book the relative pronoun carries the index and has no
+translation of its own. Here the index has a node of its own, LP, and *who* is the
+identity function `λX . X`, so the abstract passes up unchanged.
 
 ## 7.3.1 Relative clauses
 
@@ -22,5 +23,6 @@ Object gaps (Group B): the subject composes with the verb first and the trace
 fills the object slot; PA over the index yields the predicate, and PM conjoins
 it with the head noun.
 
-Full sentences (Group C): with *the*, the description presupposes a unique
-satisfier of noun-plus-clause; compose clause → PM → article → sentence.
+Full sentences (Group C): compose the clause, then PM with the noun, then the
+article or determiner, then the sentence. *a* is the identity function; *every* and
+*some* take the noun with its clause as their restrictor.

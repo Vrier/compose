@@ -201,12 +201,12 @@
     {
       "id": "g0",
       "title": "A. VP conjunction with one shared event",
-      "instructions": "On the event-predicate approach a VP is a set of events ⟨v,t⟩. The generalised conjunction schema gives andVP ↝ λV′.λV.λe.[V(e) ∧ V′(e)] at that type (57). The Coord head applies to the right conjunct by FA, then to the left conjunct by FA, giving one event predicate. AGENT takes the subject after the IND shift, the subject joins by Predicate Modification, and Existential Closure binds the single event. The prediction is one event that is both a smoking and a drinking.",
+      "instructions": "On the event-predicate approach a VP is a set of events ⟨v,t⟩. The generalised conjunction schema gives andVP ↝ λV′.λV.λe.[V(e) ∧ V′(e)] at that type (57). It takes the right conjunct first and then the left, both by FA, giving one event predicate. AGENT takes the subject after the IND shift, the subject joins by Predicate Modification, and Existential Closure binds the single event. The prediction is one event that is both a smoking and a drinking.",
       "items": [
         {
           "id": "g0p0",
           "sentence": "Frodo smoked and drank.",
-          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP smoked ] [.CoordP [.Coord andVP ] [.VP drank ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP smoked ] [.&VP [.& andVP ] [.VP drank ] ] ] ]",
           "reading": {
             "section": "10.4"
           },
@@ -217,7 +217,7 @@
         {
           "id": "g0p1",
           "sentence": "Gandalf sang and slept.",
-          "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.VP sang ] [.CoordP [.Coord andVP ] [.VP slept ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.VP sang ] [.&VP [.& andVP ] [.VP slept ] ] ] ]",
           "reading": {
             "section": "10.4"
           },
@@ -228,7 +228,7 @@
         {
           "id": "g0p2",
           "sentence": "Sam ran and sang.",
-          "tree": "[.S [.DP [.θ AGENT ] [.DP Sam ] ] [.VP [.VP ran ] [.CoordP [.Coord andVP ] [.VP sang ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Sam ] ] [.VP [.VP ran ] [.&VP [.& andVP ] [.VP sang ] ] ] ]",
           "reading": {
             "section": "10.4"
           },
@@ -246,7 +246,7 @@
         {
           "id": "g1p0",
           "sentence": "Frodo smoked slowly and drank quickly.",
-          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP [.AdvP slowly ] [.VP smoked ] ] [.CoordP [.Coord andVP ] [.VP [.AdvP quickly ] [.VP drank ] ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP [.VP smoked ] [.AdvP slowly ] ] [.&VP [.& andVP ] [.VP [.VP drank ] [.AdvP quickly ] ] ] ] ]",
           "reading": {
             "section": "10.4"
           },

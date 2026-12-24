@@ -363,7 +363,7 @@
         {
           "id": "g2p0",
           "sentence": "Frodo runs quickly.",
-          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.Adv quickly ] [.VP runs ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP runs ] [.AdvP quickly ] ] ]",
           "reading": {
             "section": "10.2.1"
           },
@@ -374,7 +374,7 @@
         {
           "id": "g2p1",
           "sentence": "Gandalf sings slowly.",
-          "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.Adv slowly ] [.VP sings ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.VP sings ] [.AdvP slowly ] ] ]",
           "reading": {
             "section": "10.2.1"
           },
@@ -385,7 +385,7 @@
         {
           "id": "g2p2",
           "sentence": "Frodo loves Sam slowly.",
-          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.Adv slowly ] [.VP [.VP loves ] [.DP [.θ THEME ] [.DP Sam ] ] ] ] ]",
+          "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP [.VP loves ] [.DP [.θ THEME ] [.DP Sam ] ] ] [.AdvP slowly ] ] ]",
           "reading": {
             "section": "10.2.1"
           },

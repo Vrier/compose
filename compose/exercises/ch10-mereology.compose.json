@@ -355,7 +355,7 @@
       "functionApplication": true,
       "nonBranchingNodes": true,
       "predicateModification": true,
-      "predicateAbstraction": true
+      "predicateAbstraction": false
     }
   },
   "exercises": [
@@ -367,7 +367,7 @@
         {
           "id": "g0p0",
           "sentence": "Frodo and Sam (the sum f⊕s).",
-          "tree": "[.DP [.DP Frodo ] [.ConjP [.Conj andE ] [.DP Sam ] ] ]",
+          "tree": "[.DP [.DP Frodo ] [.&DP [.& andE ] [.DP Sam ] ] ]",
           "reading": {
             "section": "9.2"
           },
@@ -378,7 +378,7 @@
         {
           "id": "g0p1",
           "sentence": "Frodo, Sam and Aragorn (the sum f⊕s⊕a).",
-          "tree": "[.DP [.DP [.DP Frodo ] [.ConjP [.Conj andE ] [.DP Sam ] ] ] [.ConjP [.Conj andE ] [.DP Aragorn ] ] ]",
+          "tree": "[.DP [.DP [.DP Frodo ] [.&DP [.& andE ] [.DP Sam ] ] ] [.&DP [.& andE ] [.DP Aragorn ] ] ]",
           "reading": {
             "section": "9.2"
           },
@@ -389,7 +389,7 @@
         {
           "id": "g0p2",
           "sentence": "Gandalf and Aragorn carry the ring (collective subject).",
-          "tree": "[.S [.DP [.DP Gandalf ] [.ConjP [.Conj andE ] [.DP Aragorn ] ] ] [.VP [.V carry_coll ] [.DP [.D the ] [.NP ring ] ] ] ]",
+          "tree": "[.S [.DP [.DP Gandalf ] [.&DP [.& andE ] [.DP Aragorn ] ] ] [.VP [.V carry_coll ] [.DP [.D the ] [.NP ring ] ] ] ]",
           "reading": {
             "section": "9.2"
           },
@@ -407,7 +407,7 @@
         {
           "id": "g1p0",
           "sentence": "Frodo is part of Frodo and Sam. (f ≤ f⊕s)",
-          "tree": "[.S [.DP Frodo ] [.VP [.V part ] [.DP [.DP Frodo ] [.ConjP [.Conj andE ] [.DP Sam ] ] ] ] ]",
+          "tree": "[.S [.DP Frodo ] [.VP [.V part ] [.DP [.DP Frodo ] [.&DP [.& andE ] [.DP Sam ] ] ] ] ]",
           "reading": {
             "section": "9.2"
           },
@@ -418,7 +418,7 @@
         {
           "id": "g1p1",
           "sentence": "Frodo is part of Sam and Gandalf. (f ≤ s⊕g)",
-          "tree": "[.S [.DP Frodo ] [.VP [.V part ] [.DP [.DP Sam ] [.ConjP [.Conj andE ] [.DP Gandalf ] ] ] ] ]",
+          "tree": "[.S [.DP Frodo ] [.VP [.V part ] [.DP [.DP Sam ] [.&DP [.& andE ] [.DP Gandalf ] ] ] ] ]",
           "reading": {
             "section": "9.2"
           },
@@ -436,7 +436,7 @@
         {
           "id": "g2p0",
           "sentence": "Frodo and Sam are two. (|f⊕s| = 2)",
-          "tree": "[.S [.DP [.DP Frodo ] [.ConjP [.Conj andE ] [.DP Sam ] ] ] [.VP [.V are ] [.NumP two ] ] ]",
+          "tree": "[.S [.DP [.DP Frodo ] [.&DP [.& andE ] [.DP Sam ] ] ] [.VP [.V are ] [.Num two ] ] ]",
           "reading": {
             "section": "9.3.2"
           },
@@ -447,7 +447,7 @@
         {
           "id": "g2p1",
           "sentence": "Frodo, Sam and Gandalf are three. (|f⊕s⊕g| = 3)",
-          "tree": "[.S [.DP [.DP [.DP Frodo ] [.ConjP [.Conj andE ] [.DP Sam ] ] ] [.ConjP [.Conj andE ] [.DP Gandalf ] ] ] [.VP [.V are ] [.NumP three ] ] ]",
+          "tree": "[.S [.DP [.DP [.DP Frodo ] [.&DP [.& andE ] [.DP Sam ] ] ] [.&DP [.& andE ] [.DP Gandalf ] ] ] [.VP [.V are ] [.Num three ] ] ]",
           "reading": {
             "section": "9.3.2"
           },

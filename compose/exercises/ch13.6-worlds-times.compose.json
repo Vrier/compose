@@ -239,7 +239,8 @@
     "composition": {
       "functionApplication": true,
       "nonBranchingNodes": true,
-      "predicateAbstraction": true
+      "predicateAbstraction": true,
+      "intensionalFunctionApplication": true
     },
     "quantifierRaising": true
   },
@@ -281,7 +282,7 @@
         {
           "id": "g1p0",
           "sentence": "Necessarily, at dawn, Frodo rode.",
-          "tree": "[.NecP [.Adv necessarily ] [.TP [.PP [.P at ] [.DP dawn ] ] [.TP [.T′ PAST* T₁ ] [.AspOrdP NPERF [.AspIncP PFV [.vP [.DP Frodo ] [.VP rides ] ] ] ] ] ] ]",
+          "tree": "[.IP [.Adv necessarily ] [.TP [.PP [.P at ] [.DP dawn ] ] [.TP [.T′ PAST* T₁ ] [.AspOrdP NPERF [.AspIncP PFV [.vP [.DP Frodo ] [.VP rides ] ] ] ] ] ] ]",
           "reading": {
             "section": "12.4.4"
           },
@@ -292,7 +293,7 @@
         {
           "id": "g1p1",
           "sentence": "Possibly, at dusk, Gandalf read the map.",
-          "tree": "[.PossP [.Adv possibly ] [.TP [.PP [.P at ] [.DP dusk ] ] [.TP [.T′ PAST* T₁ ] [.AspOrdP NPERF [.AspIncP PFV [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] ] ] ]",
+          "tree": "[.IP [.Adv possibly ] [.TP [.PP [.P at ] [.DP dusk ] ] [.TP [.T′ PAST* T₁ ] [.AspOrdP NPERF [.AspIncP PFV [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] ] ] ]",
           "reading": {
             "section": "12.4.4"
           },

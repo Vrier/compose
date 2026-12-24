@@ -273,12 +273,6 @@
           },
           {
             "words": [
-              "the-ring"
-            ],
-            "denotation": "r"
-          },
-          {
-            "words": [
               "with"
             ],
             "denotation": "Ly.Lx.with(x,y)"
@@ -412,7 +406,7 @@
           },
           {
             "title": "B. Transitive and ditransitive verbs",
-            "instructions": "A transitive verb ⟨e,⟨e,t⟩⟩ takes its object first, then its subject. A ditransitive verb takes three arguments in turn. Here \"the ring\" is a single individual of type e; definite descriptions come in §8.",
+            "instructions": "A transitive verb ⟨e,⟨e,t⟩⟩ takes its object first, then its subject. A ditransitive verb takes three arguments in turn. Definite descriptions come in chapter 8.",
             "items": [
               {
                 "sentence": "Bilbo loves Frodo.",
@@ -667,7 +661,7 @@
         ],
         "reading": {
           "format": "latex",
-          "markdown": "# Chapter 6 · Function Application\n\nMeanings combine in one way: a function meets its argument. Each word\ntranslates into the typed lambda calculus, every node carries a type, and two\ncomposition rules do the rest.\n\n## 6.3 Combining verbs with arguments\n\nTwo basic types: `e` for individuals, `t` for truth values. A one-place\npredicate is `⟨e,t⟩`.\n\n**FA**: a branching node whose daughters are of type `⟨a,b⟩` and `a`\ndenotes the result of applying the first to the second, type `b`. **NN**: a\nnode with a single daughter inherits that daughter's denotation.\n\nGroup A: an intransitive verb `⟨e,t⟩` meets a subject name `e` directly.\n\nA transitive verb is `⟨e,⟨e,t⟩⟩` and takes its object first. The object\nsaturates the inner λ, the subject the outer one. A ditransitive verb is\n`⟨e,⟨e,⟨e,t⟩⟩⟩` and peels off three arguments in turn, innermost first.\n\nGroup B: *the ring* is treated as a single individual of type `e`; definite\ndescriptions arrive in §8.\n\n## 6.4 Predicative sentences\n\n*is* and the article *a* are each `λX . X`, type `⟨⟨e,t⟩,⟨e,t⟩⟩`. They pass a\npredicate up the tree untouched, so the predicate applies to the subject.\n\nGroup C: a predicate adjective composes the same way.\n\nA preposition is a relation between individuals, `⟨e,⟨e,t⟩⟩`, like a transitive\nverb. It combines with its complement to form a predicate, which the copula\nrelays to the subject.\n\nGroup D: the group B shape with the copula on top.\n\n## 6.5 Negation\n\nPredicate negation is `⟨⟨e,t⟩,⟨e,t⟩⟩`: `λP . λx . ¬P(x)`, the complement of the\npredicate it applies to.\n\nGroup E: *doesn't* negates a verb phrase; *not* after the copula negates a\npredicate nominal or a PP.\n\n## Type mismatches\n\nA type mismatch is a node whose daughters are \"not of the right types for any\ncomposition rule to combine them\" (§7.2). Section and exercise numbers in these\nnotes follow the draft of 2 September 2026. With Function Application alone,\ntwo `⟨e,t⟩` sisters are one (§6.4, Exercise 10), and so is a relation meeting a\npredicate: *proud* with an *of* typed like *with* (§6.4, Exercise 12), and a\nrelational *'s* with a sortal noun (chapter 6 appendix, Exercise 2).\n\nGroup F: compose bottom-up. The red X marks the node where composition stops and\ncompletes the derivation; the entry for *of* here is the one Exercise 12 asks\nabout, and the book's own *of* is `λx . x`, type `⟨e,e⟩`.\n"
+          "markdown": "# Chapter 6 · Function Application\n\nMeanings combine in one way: a function meets its argument. Each word\ntranslates into the typed lambda calculus, every node carries a type, and two\ncomposition rules do the rest.\n\n## 6.3 Combining verbs with arguments\n\nTwo basic types: `e` for individuals, `t` for truth values. A one-place\npredicate is `⟨e,t⟩`.\n\n**FA**: a branching node whose daughters are of type `⟨a,b⟩` and `a`\ndenotes the result of applying the first to the second, type `b`. **NN**: a\nnode with a single daughter inherits that daughter's denotation.\n\nGroup A: an intransitive verb `⟨e,t⟩` meets a subject name `e` directly.\n\nA transitive verb is `⟨e,⟨e,t⟩⟩` and takes its object first. The object\nsaturates the inner λ, the subject the outer one. A ditransitive verb is\n`⟨e,⟨e,⟨e,t⟩⟩⟩` and peels off three arguments in turn, innermost first.\n\nGroup B: every argument is a name, type `e`. Definite descriptions arrive in\nchapter 8.\n\n## 6.4 Predicative sentences\n\n*is* and the article *a* are each `λX . X`, type `⟨⟨e,t⟩,⟨e,t⟩⟩`. They pass a\npredicate up the tree untouched, so the predicate applies to the subject.\n\nGroup C: a predicate adjective composes the same way. The trees label the\npredicate *a hobbit* NP, where the book has DP; the meaning is the same.\n\nA preposition is a relation between individuals, `⟨e,⟨e,t⟩⟩`, like a transitive\nverb. It combines with its complement to form a predicate, which the copula\nrelays to the subject.\n\nGroup D: the group B shape with the copula on top.\n\n## 6.5 Negation\n\nPredicate negation is `⟨⟨e,t⟩,⟨e,t⟩⟩`: `λP . λx . ¬P(x)`, the complement of the\npredicate it applies to.\n\nGroup E: *doesn't* negates a verb phrase; *not* after the copula negates a\npredicate nominal or a PP.\n\n## Type mismatches\n\nA type mismatch is a node whose daughters are \"not of the right types for any\ncomposition rule to combine them\" (§7.2). Section and exercise numbers in these\nnotes follow the draft of 2 September 2026. With Function Application alone,\ntwo `⟨e,t⟩` sisters are one (§6.4, Exercise 10), and so is a relation meeting a\npredicate: *proud* with an *of* typed like *with* (§6.4, Exercise 12), and a\nrelational *'s* with a sortal noun (chapter 6 appendix, Exercise 2).\n\nGroup F: compose bottom-up. The red X marks the node where composition stops and\ncompletes the derivation; the entry for *of* here is the one Exercise 12 asks\nabout, and the book's own *of* is `λx . x`, type `⟨e,e⟩`.\n"
         }
       }
     },
@@ -1009,7 +1003,7 @@
               {
                 "id": "g0p2",
                 "sentence": "Something is not beautiful.",
-                "tree": "[.S [.DP something ] [.VP [.Neg not ] [.VP [.V is ] [.AP beautiful ] ] ] ]",
+                "tree": "[.S [.DP something ] [.VP [.V is ] [.NegP [.Neg not ] [.AP beautiful ] ] ] ]",
                 "reading": {
                   "section": "6.6.1"
                 },
@@ -1105,12 +1099,12 @@
             "instructions": "Sentential negation gives ¬∀; VP negation gives ∀¬. Derive the reading the item names.",
             "items": [
               {
-                "id": "g3p0",
-                "sentence": "Not every hobbit loves Gandalf.",
+                "id": "not-every-dwarf",
+                "sentence": "Not every dwarf trusts Aragorn.",
                 "instructions": "Surface-scope reading only: negation takes wide scope.",
-                "tree": "[.S [.NegP [.Neg Not ] [.S [.DP [.D every ] [.NP hobbit ] ] [.VP [.V loves ] [.DP Gandalf ] ] ] ] ]",
+                "tree": "[.S [.NegP [.Neg Not ] [.S [.DP [.D every ] [.NP dwarf ] ] [.VP [.V trusts ] [.DP Aragorn ] ] ] ] ]",
                 "targets": [
-                  "wide scope: ¬∀x[hobbit(x) → love(x, g)]"
+                  "wide scope: ¬∀x[dwarf(x) → trust(x, a)]"
                 ],
                 "reading": {
                   "section": "6.6.3"
@@ -1131,7 +1125,7 @@
               {
                 "id": "g3p2",
                 "sentence": "Some elf doesn't trust Sauron (surface scope).",
-                "instructions": "Surface scope: negation inside the VP, under the quantifier. The inverse reading has its own tree at the end of this group.",
+                "instructions": "Surface scope: negation inside the VP, under the quantifier.",
                 "tree": "[.S [.DP [.D some ] [.NP elf ] ] [.VP [.Neg doesnt ] [.VP [.V trust ] [.DP Sauron ] ] ] ]",
                 "targets": [
                   "surface scope (∃ > ¬): ∃x[elf(x) ∧ ¬trust(x, n)]"
@@ -1153,12 +1147,12 @@
                 }
               },
               {
-                "id": "g3p4",
-                "sentence": "Some elf doesn't trust Sauron (inverse scope).",
+                "id": "every-orc-inverse",
+                "sentence": "Every orc doesn't trust Sauron (inverse scope).",
                 "instructions": "Inverse scope: the logical form puts sentential negation above the quantified clause.",
-                "tree": "[.S [.NegP [.Neg Not ] [.S [.DP [.D some ] [.NP elf ] ] [.VP [.V trusts ] [.DP Sauron ] ] ] ] ]",
+                "tree": "[.S [.NegP [.Neg Not ] [.S [.DP [.D every ] [.NP orc ] ] [.VP [.V trusts ] [.DP Sauron ] ] ] ] ]",
                 "targets": [
-                  "inverse scope (¬ > ∃): ¬∃x[elf(x) ∧ trust(x, n)]"
+                  "inverse scope (¬ > ∀): ¬∀x[orc(x) → trust(x, n)]"
                 ],
                 "reading": {
                   "section": "6.6.3"
@@ -1202,7 +1196,7 @@
         ],
         "reading": {
           "format": "latex",
-          "markdown": "# Chapter 6 · Quantifiers\n\nA name denotes an individual, type `e`. No single individual is *everyone*, so\nquantifiers live one type up, as functions over predicates.\n\n## 6.6.1 Quantifiers\n\nA quantifier is a property of properties, type `⟨⟨e,t⟩,t⟩`: it takes a\nverb-phrase meaning `⟨e,t⟩` and returns a truth value. *everything* ↝\n`λP . ∀x[P(x)]`, *something* ↝ `λP . ∃x[P(x)]`, *nothing* ↝ `λP . ¬∃x[P(x)]`.\n\nGroup A: these are complete quantifiers, so each applies to the predicate\ndirectly by FA.\n\n## 6.6.2 Quantificational determiners\n\nA determiner builds a quantifier out of a noun, type `⟨⟨e,t⟩,⟨⟨e,t⟩,t⟩⟩`,\ntaking the restrictor noun first and the scope predicate second: *every* ↝\n`λX . λY . ∀x[X(x) → Y(x)]`, *some* ↝ `λX . λY . ∃x[X(x) ∧ Y(x)]`, *no* ↝\n`λX . λY . ¬∃x[X(x) ∧ Y(x)]`. *every* joins restrictor to scope with →, *some*\nand *no* with ∧. The restrictor-scope split is the core of generalised\nquantifier theory: a determiner relates two sets.\n\nGroup B: the determiner combines with the noun to give a `⟨⟨e,t⟩,t⟩`\nquantifier, which then takes the VP.\n\nGroup C: the same recipe with a transitive verb and with a predicate nominal.\nOnly the consumed VP changes.\n\n## 6.6.3 Negation and quantifiers\n\nA quantifier and negation can stand in either scope relation. Sentential\nnegation sits above the clause and gives `¬∀`; VP negation sits inside it and\ngives `∀¬`. A scope ambiguity is one string with two logical forms.\n\nGroup D: COMPOSE supplies a separate tree per reading, so derive the one the\nitem names.\n\n## Type mismatches\n\nA type mismatch is a node whose daughters are \"not of the right types for any\ncomposition rule to combine them\" (§7.2). Section numbers in these notes follow\nthe draft of 2 September 2026. The predicative *a* leaves a subject of type\n`⟨e,t⟩` beside a VP of type `⟨e,t⟩` (§6.6.2), and a quantifier in object\nposition meets a transitive verb that expects an individual, the Problem of\nQuantifiers in Object Position (§6.6.4).\n\nGroup E: compose bottom-up. The red X marks the node where composition stops and\ncompletes the derivation.\n"
+          "markdown": "# Chapter 6 · Quantifiers\n\nA name denotes an individual, type `e`. No single individual is *everyone*, so\nquantifiers live one type up, as functions over predicates.\n\n## 6.6.1 Quantifiers\n\nA quantifier is a property of properties, type `⟨⟨e,t⟩,t⟩`: it takes a\nverb-phrase meaning `⟨e,t⟩` and returns a truth value. *everything* ↝\n`λP . ∀x[P(x)]`, *something* ↝ `λP . ∃x[P(x)]`, *nothing* ↝ `λP . ¬∃x[P(x)]`.\n\nGroup A: these are complete quantifiers, so each applies to the predicate\ndirectly by FA.\n\n## 6.6.2 Quantificational determiners\n\nA determiner builds a quantifier out of a noun, type `⟨⟨e,t⟩,⟨⟨e,t⟩,t⟩⟩`,\ntaking the restrictor noun first and the scope predicate second: *every* ↝\n`λX . λY . ∀x[X(x) → Y(x)]`, *some* ↝ `λX . λY . ∃x[X(x) ∧ Y(x)]`, *no* ↝\n`λX . λY . ¬∃x[X(x) ∧ Y(x)]`. *every* joins restrictor to scope with →, *some*\nand *no* with ∧. The restrictor-scope split is the core of generalised\nquantifier theory: a determiner relates two sets.\n\nGroup B: the determiner combines with the noun to give a `⟨⟨e,t⟩,t⟩`\nquantifier, which then takes the VP.\n\nGroup C: the same recipe with a transitive verb and with a predicate nominal.\nOnly the consumed VP changes.\n\n## 6.6.3 Negation and quantifiers\n\nA quantifier and negation can stand in either scope relation. Sentential\nnegation sits above the clause and gives `¬∀`; VP negation sits inside it and\ngives `∀¬`. A scope ambiguity is one string with two logical forms.\n\nGroup D: COMPOSE supplies a separate tree per reading, so derive the one the\nitem names. The inverse readings are given for *every*, as in the book. *some*\nhas the surface reading only: it resists scope under a negation in its own clause.\n\n## Type mismatches\n\nA type mismatch is a node whose daughters are \"not of the right types for any\ncomposition rule to combine them\" (§7.2). Section numbers in these notes follow\nthe draft of 2 September 2026. The predicative *a* leaves a subject of type\n`⟨e,t⟩` beside a VP of type `⟨e,t⟩` (§6.6.2), and a quantifier in object\nposition meets a transitive verb that expects an individual, the Problem of\nQuantifiers in Object Position (§6.6.4).\n\nGroup E: compose bottom-up. The red X marks the node where composition stops and\ncompletes the derivation.\n"
         }
       }
     },
@@ -1496,7 +1490,7 @@
               },
               {
                 "sentence": "Tom is not a mundane creature.",
-                "tree": "[.S [.DP Tom ] [.VP [.Neg not ] [.VP [.V is ] [.NP [.D a ] [.NP [.AP mundane ] [.NP creature ] ] ] ] ] ]",
+                "tree": "[.S [.DP Tom ] [.VP [.V is ] [.NegP [.Neg not ] [.NP [.D a ] [.NP [.AP mundane ] [.NP creature ] ] ] ] ] ]",
                 "reading": {
                   "section": "7.2"
                 },
@@ -1529,7 +1523,7 @@
           },
           {
             "title": "B. Stacked adjectives",
-            "instructions": "Intersective adjectives stack by repeated Predicate Modification, each AP adding one conjunct. The third item adds sentential negation.",
+            "instructions": "Intersective adjectives stack by repeated Predicate Modification, each AP adding one conjunct. The second item has one adjective under predicate negation, and the third has the determiner \"no\".",
             "items": [
               {
                 "sentence": "Tom is a mischievous magical creature.",
@@ -1548,7 +1542,7 @@
               },
               {
                 "sentence": "Strider is not a human ranger.",
-                "tree": "[.S [.DP Strider ] [.VP [.Neg not ] [.VP [.V is ] [.NP [.D a ] [.NP [.AP human ] [.NP ranger ] ] ] ] ] ]",
+                "tree": "[.S [.DP Strider ] [.VP [.V is ] [.NegP [.Neg not ] [.NP [.D a ] [.NP [.AP human ] [.NP ranger ] ] ] ] ] ]",
                 "reading": {
                   "section": "7.2"
                 },
@@ -1634,7 +1628,7 @@
         ],
         "reading": {
           "format": "latex",
-          "markdown": "# Chapter 7 · Predicate Modification\n\nChapter 7 extends the chapter 6 fragment with three composition rules:\nPredicate Modification, Predicate Abstraction, and Pronouns and Traces. This\nset uses the first. §7.1 sorts adjectives by their entailments, §7.2 states the\nrule.\n\n## 7.2 Predicate Modification\n\nAn adjective and a noun are both `⟨e,t⟩`, which no chapter 6 rule combines.\n\n**PM** (§7.2): if a node's only two subtrees translate as `α′` and `β′`, both\nof type `⟨e,t⟩`, the node denotes `λu.[α′(u) ∧ β′(u)]`, for `u` a type-`e`\nvariable free in neither. The book notes that Intersective Modification would\nbe a more fitting name.\n\nAn intersective adjective is a plain `⟨e,t⟩` predicate, and the modified noun\ndenotes the intersection of the two sets. The copula and article are identity\nfunctions, `λP . P`, so the conjoined predicate passes up unchanged. Negation\nis the fragment's predicate negation, `λP . λx . ¬P(x)`.\n\nGroup A: *mischievous hobbit* composes by PM; the copula and *a* relay it to\nthe subject. The third item adds a quantifier.\n\nGroup B: stacked adjectives iterate PM, each AP sister adding one conjunct.\nThe third item adds sentential negation.\n\n## 7.1 Non-intersective adjectives\n\n§7.1 classifies adjectives by entailment pattern. Subsective adjectives fail\nthe cross-predicate inference: *outstanding physicist* picks out a subset of\nthe physicists, with no appeal to a fixed set of outstanding things. Adjectives like *alleged*, *former*, *counterfeit* and *fake* are\nneither intersective nor subsective: *an alleged murderer* does not entail *a\nmurderer*. A subclass of these is privative, mapping sets to disjoint sets, so\nthat no fake gun is a real gun.\n\nThe book gives such adjectives type `⟨⟨e,t⟩,⟨e,t⟩⟩`, composing by FA, with the\nsubsectivity entailment left to a meaning postulate. This set spells that type\nout: *alleged* ↝ `λF . λx . alleged(F)(x)`.\n\nGroup C: PM cannot apply, since the daughters are not both `⟨e,t⟩`. FA maps the\nproperty to a new property, and no entailment to the base noun follows.\n"
+          "markdown": "# Chapter 7 · Predicate Modification\n\nChapter 7 extends the chapter 6 fragment with three composition rules:\nPredicate Modification, Predicate Abstraction, and Pronouns and Traces. This\nset uses the first. §7.1 sorts adjectives by their entailments, §7.2 states the\nrule.\n\n## 7.2 Predicate Modification\n\nAn adjective and a noun are both `⟨e,t⟩`, which no chapter 6 rule combines.\n\n**PM** (§7.2): if a node's only two subtrees translate as `α′` and `β′`, both\nof type `⟨e,t⟩`, the node denotes `λu.[α′(u) ∧ β′(u)]`, for `u` a type-`e`\nvariable free in neither. The book notes that Intersective Modification would\nbe a more fitting name.\n\nAn intersective adjective is a plain `⟨e,t⟩` predicate, and the modified noun\ndenotes the intersection of the two sets. The copula and article are identity\nfunctions, `λP . P`, so the conjoined predicate passes up unchanged. Negation\nis the fragment's predicate negation, `λP . λx . ¬P(x)`.\n\nGroup A: *mischievous hobbit* composes by PM; the copula and *a* relay it to\nthe subject. The third item adds a quantifier.\n\nGroup B: stacked adjectives iterate PM, each AP sister adding one conjunct.\nThe second item has one adjective under predicate negation; the third has the\ndeterminer *no*.\n\n## 7.1 Non-intersective adjectives\n\n§7.1 classifies adjectives by entailment pattern. Subsective adjectives fail\nthe cross-predicate inference: *outstanding physicist* picks out a subset of\nthe physicists, with no appeal to a fixed set of outstanding things. Adjectives like *alleged*, *former*, *counterfeit* and *fake* are\nneither intersective nor subsective: *an alleged murderer* does not entail *a\nmurderer*. A subclass of these is privative, mapping sets to disjoint sets, so\nthat no fake gun is a real gun.\n\nThe book gives such adjectives type `⟨⟨e,t⟩,⟨e,t⟩⟩`, composing by FA, with the\nsubsectivity entailment left to a meaning postulate. This set spells that type\nout: *alleged* ↝ `λF . λx . alleged(F)(x)`.\n\nGroup C: PM cannot apply, since the daughters are not both `⟨e,t⟩`. FA maps the\nproperty to a new property, and no entailment to the base noun follows.\n"
         }
       }
     },
@@ -1896,7 +1890,7 @@
           "composition": {
             "functionApplication": true,
             "nonBranchingNodes": true,
-            "predicateModification": true
+            "predicateModification": false
           },
           "typeShifts": [
             "mod"
@@ -1920,7 +1914,7 @@
               },
               {
                 "sentence": "Tom is not a mundane creature.",
-                "tree": "[.S [.DP Tom ] [.VP [.Neg not ] [.VP [.V is ] [.NP [.D a ] [.NP [.AP mundane ] [.NP creature ] ] ] ] ] ]",
+                "tree": "[.S [.DP Tom ] [.VP [.V is ] [.NegP [.Neg not ] [.NP [.D a ] [.NP [.AP mundane ] [.NP creature ] ] ] ] ] ]",
                 "reading": {
                   "section": "7.2"
                 },
@@ -1945,7 +1939,7 @@
           },
           {
             "title": "B. Stacked MOD",
-            "instructions": "Apply MOD to each adjective in turn and combine each with the noun by FA. The third item adds negation.",
+            "instructions": "Apply MOD to each adjective in turn and combine each with the noun by FA. The second item has one adjective under negation, and the third has the determiner \"no\".",
             "items": [
               {
                 "sentence": "Tom is a mischievous magical creature.",
@@ -1960,7 +1954,7 @@
               },
               {
                 "sentence": "Strider is not a human ranger.",
-                "tree": "[.S [.DP Strider ] [.VP [.Neg not ] [.VP [.V is ] [.NP [.D a ] [.NP [.AP human ] [.NP ranger ] ] ] ] ] ]",
+                "tree": "[.S [.DP Strider ] [.VP [.V is ] [.NegP [.Neg not ] [.NP [.D a ] [.NP [.AP human ] [.NP ranger ] ] ] ] ] ]",
                 "reading": {
                   "section": "7.2"
                 },
@@ -2026,7 +2020,7 @@
         ],
         "reading": {
           "format": "latex",
-          "markdown": "# Chapter 7 · Adjective type-shifting (MOD)\n\nThe chapter 7 adjective denotations by a second route. §7.2 gives it in a\nfootnote: an equivalent result is achievable without a new composition rule,\nvia a type-shifting rule. Type-shifting is taken up in earnest at §7.4.1.\n\n## 7.2 The MOD type-shift\n\n**MOD** (§7.2): maps an adjective `α′` of type `⟨e,t⟩` to\n`λP . λx . [α′(x) ∧ P(x)]`, type `⟨⟨e,t⟩,⟨e,t⟩⟩`, so that it combines with the\nnoun by FA. The truth conditions match the PM route, and the book states that\nnothing in what follows depends on choosing one over the other.\n\nEngine note: the book writes ⇑NAME on a node where a type-shift has applied;\nhere MOD applies at the AP node and the bracketing does not change.\n\nGroup A: apply MOD to the adjective, then FA with the noun.\n\nGroup B: each adjective undergoes MOD in turn and every step is FA. The\ninnermost shifted adjective takes the bare noun, the outer one takes the\nresult. The third item adds negation.\n\n## 7.1 Non-intersective adjectives\n\n*alleged* and *former* are neither intersective nor subsective, and the book\ngives them type `⟨⟨e,t⟩,⟨e,t⟩⟩` composing by FA. In this set they are lexically\nthat type, so they never start at `⟨e,t⟩` and MOD has nothing to apply to.\n\nMOD's inputs are the adjectives that also work predicatively, as in *Pippin is\nmischievous*. The non-subsective ones resist that frame: *a former millionaire*\nentails neither *a millionaire* nor *\\*Frida is former* (§7.1, Exercise 1).\n\nGroup C: take the nominal predicate directly by FA, with no shift.\n"
+          "markdown": "# Chapter 7 · Adjective type-shifting (MOD)\n\nThe chapter 7 adjective denotations by a second route. §7.2 gives it in a\nfootnote: an equivalent result is achievable without a new composition rule,\nvia a type-shifting rule. Type-shifting is taken up in earnest at §7.4.1.\n\n## 7.2 The MOD type-shift\n\n**MOD** (§7.2): maps an adjective `α′` of type `⟨e,t⟩` to\n`λP . λx . [α′(x) ∧ P(x)]`, type `⟨⟨e,t⟩,⟨e,t⟩⟩`, so that it combines with the\nnoun by FA. The truth conditions match the PM route, and the book states that\nnothing in what follows depends on choosing one over the other.\n\nEngine note: the book writes ⇑NAME on a node where a type-shift has applied;\nhere MOD applies at the AP node and the bracketing does not change.\n\nGroup A: apply MOD to the adjective, then FA with the noun.\n\nGroup B: each adjective undergoes MOD in turn and every step is FA. The\ninnermost shifted adjective takes the bare noun, the outer one takes the\nresult. The second item has one adjective under negation; the third has the\ndeterminer *no*.\n\n## 7.1 Non-intersective adjectives\n\n*alleged* and *former* are neither intersective nor subsective, and the book\ngives them type `⟨⟨e,t⟩,⟨e,t⟩⟩` composing by FA. In this set they are lexically\nthat type, so they never start at `⟨e,t⟩` and MOD has nothing to apply to.\n\nMOD's inputs are the adjectives that also work predicatively, as in *Pippin is\nmischievous*. The non-subsective ones resist that frame: *a former millionaire*\nentails neither *a millionaire* nor *\\*Frida is former* (§7.1, Exercise 1).\n\nGroup C: take the nominal predicate directly by FA, with no shift.\n"
         }
       }
     },
@@ -2421,7 +2415,7 @@
         ],
         "reading": {
           "format": "latex",
-          "markdown": "# Chapter 7 · Relative Clauses\n\nA relative clause denotes an `⟨e,t⟩` predicate and joins its head noun by PM\n(§7.2).\n\n## 7.3 Variable binding at LF\n\nThree assumptions (§7.3): traces and pronouns are variables, interpreted\nrelative to an assignment; syntax supplies the co-indexation; a binder node\ntriggers abstraction. Traces: `tᵢ` denotes `xᵢ` (§7.3.1). **PA**: a node\n`[i β]` denotes the function taking `x` to `⟦β⟧` with `xᵢ` set to `x`.\n\nEngine note: the LP node in the trees is the book's λᵢ binder; *who/which* are\nvacuous (`λX . X`) and *that* is `λp . p`, so the abstract passes up unchanged.\n\n## 7.3.1 Relative clauses\n\nSubject gaps (Group A): the trace sits in subject position, so the movement is\nstring-vacuous, and PA turns the clause into the predicate the noun needs.\n\nObject gaps (Group B): the subject composes with the verb first and the trace\nfills the object slot; PA over the index yields the predicate, and PM conjoins\nit with the head noun.\n\nFull sentences (Group C): with *the*, the description presupposes a unique\nsatisfier of noun-plus-clause; compose clause → PM → article → sentence.\n"
+          "markdown": "# Chapter 7 · Relative Clauses\n\nA relative clause denotes an `⟨e,t⟩` predicate and joins its head noun by PM\n(§7.2).\n\n## 7.3 Variable binding at LF\n\nThree assumptions (§7.3.1): a relative clause is formed by movement that leaves a\ntrace; a trace translates as a variable, `tᵢ` ↝ `xᵢ`; and a lambda operator binds\nthat variable. **PA** (§7.3.1): if the only two subtrees of a node are an index `i`\nand `β`, and `β` ↝ `β′`, the node translates as `λxᵢ . β′`.\n\nEngine note: in the book the relative pronoun carries the index and has no\ntranslation of its own. Here the index has a node of its own, LP, and *who* is the\nidentity function `λX . X`, so the abstract passes up unchanged.\n\n## 7.3.1 Relative clauses\n\nSubject gaps (Group A): the trace sits in subject position, so the movement is\nstring-vacuous, and PA turns the clause into the predicate the noun needs.\n\nObject gaps (Group B): the subject composes with the verb first and the trace\nfills the object slot; PA over the index yields the predicate, and PM conjoins\nit with the head noun.\n\nFull sentences (Group C): compose the clause, then PM with the noun, then the\narticle or determiner, then the sentence. *a* is the identity function; *every* and\n*some* take the noun with its clause as their restrictor.\n"
         }
       }
     },
@@ -2684,9 +2678,6 @@
             "predicateModification": true,
             "predicateAbstraction": true
           },
-          "typeShifts": [
-            "raiseO"
-          ],
           "quantifierRaising": true
         },
         "exercises": [
@@ -3067,11 +3058,11 @@
                 }
               },
               {
-                "id": "g0p2",
-                "sentence": "Legolas doesn't trust some brave dwarf.",
-                "tree": "[.S [.DP Legolas ] [.VP [.Neg doesnt ] [.VP [.V trusts ] [.DP [.D some ] [.NP [.AP brave ] [.NP dwarf ] ] ] ] ] ]",
+                "id": "every-brave-dwarf",
+                "sentence": "Legolas doesn't trust every brave dwarf.",
+                "tree": "[.S [.DP Legolas ] [.VP [.Neg doesnt ] [.VP [.V trusts ] [.DP [.D every ] [.NP [.AP brave ] [.NP dwarf ] ] ] ] ] ]",
                 "targets": [
-                  "¬∃x[brave(x) ∧ dwarf(x) ∧ trust(l,x)]"
+                  "¬∀x[brave(x) ∧ dwarf(x) → trust(l,x)]"
                 ],
                 "reading": {
                   "section": "6.6.4"
@@ -3906,19 +3897,6 @@
           },
           {
             "words": [
-              "him-B",
-              "he-B"
-            ],
-            "denotation": "b"
-          },
-          {
-            "words": [
-              "he-K"
-            ],
-            "denotation": "ιy[king(y) ∧ R(b)(y)]"
-          },
-          {
-            "words": [
               "boromirs-king"
             ],
             "denotation": "ιy[king(y) ∧ R(b)(y)]"
@@ -3973,6 +3951,16 @@
               "daughter"
             ],
             "denotation": "λy.λx.daughter(x,y)"
+          },
+          {
+            "words": [
+              "he2",
+              "him2",
+              "his2",
+              "she2",
+              "her2"
+            ],
+            "denotation": "x2"
           }
         ],
         "rules": {
@@ -4134,11 +4122,11 @@
           {
             "id": "g3",
             "title": "D. Readings of pronouns",
-            "instructions": "A free pronoun takes its value from the context. The brackets after a sentence give the reading to derive.",
+            "instructions": "A free pronoun is a variable, and the context gives it a value. The brackets after a sentence say which value each index has; the truth conditions have the variable. Two pronouns with one index have the same value.",
             "items": [
               {
                 "id": "g3p0",
-                "sentence": "Galadriel admires her hair.",
+                "sentence": "Galadriel admires her₁ hair. (1 is whoever the context gives)",
                 "tree": "[.S [.DP Galadriel ] [.VP [.V admires ] [.DP [.DPgen [.DP her1 ] [.Poss 's ] ] [.NP hair ] ] ] ]",
                 "targets": [
                   "admire(w, ιy[hair(y) ∧ R(x1)(y)])"
@@ -4149,10 +4137,10 @@
               },
               {
                 "id": "sword-free",
-                "sentence": "Boromir's sword kills every Uruk-hai who hunts him. (him = Boromir)",
-                "tree": "[.S [.DP [.DPgen [.DP Boromir ] [.Poss 's ] ] [.NP sword ] ] [.VP [.V kills ] [.DP [.D every ] [.NP [.NP uruk-hai ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP [.V hunts ] [.DP him-B ] ] ] ] ] ] ] ] ]",
+                "sentence": "Boromir's sword kills every Uruk-hai who hunts him₂. (2 is Boromir)",
+                "tree": "[.S [.DP [.DPgen [.DP Boromir ] [.Poss 's ] ] [.NP sword ] ] [.VP [.V kills ] [.DP [.D every ] [.NP [.NP uruk-hai ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP [.V hunts ] [.DP him2 ] ] ] ] ] ] ] ] ]",
                 "targets": [
-                  "∀x[uruk(x) ∧ hunt(x,b) → kill(ιy[sword(y) ∧ R(b)(y)], x)]"
+                  "∀x[uruk(x) ∧ hunt(x,x2) → kill(ιy[sword(y) ∧ R(b)(y)], x)]"
                 ],
                 "reading": {
                   "section": "8.3.3"
@@ -4160,10 +4148,10 @@
               },
               {
                 "id": "king-bb",
-                "sentence": "Boromir's king will love him until he dies. (him = Boromir, he = Boromir)",
-                "tree": "[.S [.S [.DP [.DPgen [.DP Boromir ] [.Poss 's ] ] [.NP king ] ] [.VP [.V will ] [.VP [.V loves ] [.DP him-B ] ] ] ] [.PP [.P until ] [.S [.DP he-B ] [.VP dies ] ] ] ]",
+                "sentence": "Boromir's king will love him₁ until he₁ dies. (1 is Boromir)",
+                "tree": "[.S [.S [.DP [.DPgen [.DP Boromir ] [.Poss 's ] ] [.NP king ] ] [.VP [.V will ] [.VP [.V loves ] [.DP him1 ] ] ] ] [.PP [.P until ] [.S [.DP he1 ] [.VP dies ] ] ] ]",
                 "targets": [
-                  "love(ιy[king(y) ∧ R(b)(y)], b) ∧ until(die(b))"
+                  "love(ιy[king(y) ∧ R(b)(y)], x1) ∧ until(die(x1))"
                 ],
                 "reading": {
                   "section": "8.3.3"
@@ -4171,10 +4159,10 @@
               },
               {
                 "id": "king-bk",
-                "sentence": "Boromir's king will love him until he dies. (him = Boromir, he = the king)",
-                "tree": "[.S [.S [.DP [.DPgen [.DP Boromir ] [.Poss 's ] ] [.NP king ] ] [.VP [.V will ] [.VP [.V loves ] [.DP him-B ] ] ] ] [.PP [.P until ] [.S [.DP he-K ] [.VP dies ] ] ] ]",
+                "sentence": "Boromir's king will love him₁ until he₂ dies. (1 is Boromir, 2 is the king)",
+                "tree": "[.S [.S [.DP [.DPgen [.DP Boromir ] [.Poss 's ] ] [.NP king ] ] [.VP [.V will ] [.VP [.V loves ] [.DP him1 ] ] ] ] [.PP [.P until ] [.S [.DP he2 ] [.VP dies ] ] ] ]",
                 "targets": [
-                  "love(ιy[king(y) ∧ R(b)(y)], b) ∧ until(die(ιy[king(y) ∧ R(b)(y)]))"
+                  "love(ιy[king(y) ∧ R(b)(y)], x1) ∧ until(die(x2))"
                 ],
                 "reading": {
                   "section": "8.3.3"
@@ -4185,7 +4173,7 @@
         ],
         "reading": {
           "format": "latex",
-          "markdown": "# Chapter 8 · Presupposition: definites and possessives\n\nChapter 8 extends undefinedness past type t, asking whether expressions of type\ne can be undefined too, with the definite determiner and possessives as the\nprimary cases (§8.3).\n\n## 8.3.1 The definite determiner\n\nA definite description conveys existence and uniqueness. Russell (1905) makes\nboth entailed content: *The princess smokes* is\n`∃x[princess(x) ∧ ∀y[princess(y) → x=y] ∧ smokes(x)]`. Strawson (1950), after\nFrege, holds that with no king of France the question of truth or falsity does\nnot arise. The book formalises the Frege/Strawson view, on which a successful\ndescription denotes an individual, like a proper name, and is type e.\n\n**the** (§8.3.1): `λP . ιx.P(x)`, type `⟨⟨e,t⟩,e⟩`. The iota operator `ιx.P(x)`\nis a type-e expression denoting the unique satisfier of P where there is\nexactly one, and the undefined individual `m_e` otherwise.\n\nGroup A: *the ring* is `ιx.ring(x)`, and the description fills the verb's\nindividual argument. *rightful* is non-intersective, type `⟨⟨e,t⟩,⟨e,t⟩⟩`, and\ncomposes with the noun by FA before ι applies (§7.1). In the third item a\nrelative clause joins the noun by PM, and *the* applies to the assembled\npredicate.\n\n## 8.3.3 Possessives\n\nPossessives trigger presuppositions: *Blake loves Alex's sister* presupposes\nthat Alex has a sister, and the inference survives the projection test under\nnegation.\n\nThe book treats *sister* as a relational noun of type `⟨e,⟨e,t⟩⟩` with\n`'s ↝ λy . λR . λx . R(y)(x)`, and shifts a possessive in argument position by a\nsilent iota type-shift, so the uniqueness presupposition comes from that shift.\n\nA sortal noun such as *sword* is type `⟨e,t⟩` and has no place for a possessor.\nThe type shift **FREE-R** (chapter 6, appendix on possessives) makes it\nrelational: `λP . λy . λx . [P(x) ∧ R(y)(x)]`. The variable R is free, and the\ncontext gives it a value such as ownership.\n\nGroup B: *brother* is relational, so *Boromir's brother* needs IOTA alone. In\n*Boromir's sword* FREE-R applies to the noun first. A pronominal possessor is a\nfree variable, `his₁` and `my₁` ↝ `x₁`, its value supplied by the context; the\nbook's analysis of *his* also has a presupposition of gender (§8.3.2), left out\nhere.\n\nGroup C: *will* and *shall* are identity functions in this set and *until* adds\na conjunct `until(q)`. Tense and aspect are chapter 11, intensionality\nchapter 12.\n\n### Free and bound readings\n\nPronouns, like logical variables, are either free or bound, and the two\nreadings differ in truth conditions.\n\nGroup D: on the free reading the possessor index comes from the assignment, so\n`her₁` assigned to Galadriel gives the reflexive reading and any other salient\nindividual gives the non-reflexive one. In *Boromir's king will love him until\nhe dies* the set fixes each pronoun's referent lexically, a device with no counterpart\nin the book:\n`him-B` and `he-B` ↝ `b`, `he-K` ↝ `ιy.[king(y) ∧ R(b)(y)]`. In both items\n*him* is Boromir, and they differ in the value of *he*.\n"
+          "markdown": "# Chapter 8 · Presupposition: definites and possessives\n\nChapter 8 extends undefinedness past type t, asking whether expressions of type\ne can be undefined too, with the definite determiner and possessives as the\nprimary cases (§8.3).\n\n## 8.3.1 The definite determiner\n\nA definite description conveys existence and uniqueness. Russell (1905) makes\nboth entailed content: *The princess smokes* is\n`∃x[princess(x) ∧ ∀y[princess(y) → x=y] ∧ smokes(x)]`. Strawson (1950), after\nFrege, holds that with no king of France the question of truth or falsity does\nnot arise. The book formalises the Frege/Strawson view, on which a successful\ndescription denotes an individual, like a proper name, and is type e.\n\n**the** (§8.3.1): `λP . ιx.P(x)`, type `⟨⟨e,t⟩,e⟩`. The iota operator `ιx.P(x)`\nis a type-e expression denoting the unique satisfier of P where there is\nexactly one, and the undefined individual `m_e` otherwise.\n\nGroup A: *the ring* is `ιx.ring(x)`, and the description fills the verb's\nindividual argument. *rightful* is non-intersective, type `⟨⟨e,t⟩,⟨e,t⟩⟩`, and\ncomposes with the noun by FA before ι applies (§7.1). In the third item a\nrelative clause joins the noun by PM, and *the* applies to the assembled\npredicate.\n\n## 8.3.3 Possessives\n\nPossessives trigger presuppositions: *Blake loves Alex's sister* presupposes\nthat Alex has a sister, and the inference survives the projection test under\nnegation.\n\nThe book treats *sister* as a relational noun of type `⟨e,⟨e,t⟩⟩` with\n`'s ↝ λy . λR . λx . R(y)(x)`, and shifts a possessive in argument position by a\nsilent iota type-shift, so the uniqueness presupposition comes from that shift.\n\nA sortal noun such as *sword* is type `⟨e,t⟩` and has no place for a possessor.\nThe type shift **FREE-R** (chapter 6, appendix on possessives) makes it\nrelational: `λP . λy . λx . [P(x) ∧ R(y)(x)]`. The variable R is free, and the\ncontext gives it a value such as ownership.\n\nGroup B: *brother* is relational, so *Boromir's brother* needs IOTA alone. In\n*Boromir's sword* FREE-R applies to the noun first. A pronominal possessor is a\nfree variable, `his₁` and `my₁` ↝ `x₁`, its value supplied by the context; the\nbook's analysis of *his* also has a presupposition of gender (§8.3.2), left out\nhere.\n\nGroup C: *will* and *shall* are identity functions in this set and *until* adds\na conjunct `until(q)`. Tense and aspect are chapter 11, intensionality\nchapter 12.\n\n### Free and bound readings\n\nPronouns, like logical variables, are either free or bound, and the two\nreadings differ in truth conditions.\n\nGroup D: on the free reading the possessor index comes from the assignment, so\n`her₁` assigned to Galadriel gives the reflexive reading and any other salient\nindividual gives the non-reflexive one. In the last two items *him₁* is Boromir. *he*\nwith the same index has the same value, and *he₂* is free to be the king. By the\nPronouns and Traces Rule (§7.3.1) the formulas have `x₁` and `x₂`; which individuals\nthose are is a matter of the assignment.\n"
         }
       }
     },
@@ -4419,7 +4407,7 @@
         ],
         "reading": {
           "format": "latex",
-          "markdown": "# Chapter 8 · Presupposition: definedness conditions\n\nChapter 8 builds a three-valued logic, with T, F, and a third value m for\npresupposition failure, and introduces the ∂ operator for writing definedness\nconditions into lexical entries.\n\n## 8.1.1 Back to the square of opposition\n\n*Every dubstep album by Frege is famous* is not felt to be true, and few would\nassent to its negation. The book's hypothesis is that it is neither true nor\nfalse: it has a presupposition failure, because its presupposed content, that\nthere exist dubstep albums by Frege, is false. On the semantic definition, A\npresupposes B when B must be true for A to have any truth value at all, and the\ndeterminer *every* carries a presupposition of existence.\n\n*some* keeps its chapter 6 entry, `λP . λP′ . ∃x[P(x) ∧ P′(x)]` (§6.6.2):\nexistence is asserted, no ∂ appears, and with an empty restrictor the formula\ncomes out false.\n\n## 8.2.2 Definedness conditions\n\n**∂** (§8.2.2): the partial operator, from Beaver & Krahmer (2001), pronounced\n\"presupposing that\". Type `⟨t,t⟩`, so it maps a formula to a formula. Syntax: if\nφ is of type t, so is ∂(φ). Semantics: `⟦∂(φ)⟧` is T where `⟦φ⟧` is T, and m\notherwise.\n\n**every** (§8.2.2): `λP . λQ . [∂(∃x.P(x)) ∧ ∀x[P(x) → Q(x)]]`. This yields an\nundefined value in models with no Ps, capturing the intuition that the sentence\nis neither true nor false. The prediction depends on conjunction being Weak\nKleene: a conjunction with an undefined conjunct is undefined.\n\n**neither** (§8.2.2): `λP . λQ . [∂(|P| = 2) ∧ ¬∃x[P(x) ∧ Q(x)]]`. *neither* is\na synonym of *no* carrying one extra presupposition, that there are exactly two\nPs. *both* and *neither* are the book's presuppositional determiners: with three\ncandidates for a job, *Neither candidate is qualified* is odd, and the oddness\nsurvives embedding under negation, *maybe* and conditionals.\n\nEngine note: `card2(X)` is the engine's rendering of the book's `|P| = 2`, which\nabbreviates `∃x∃y[¬(x=y) ∧ P(x) ∧ P(y) ∧ ¬∃z[¬(z=x) ∧ ¬(z=y) ∧ P(z)]]`.\n\nGroup A: the subject DP is a generalised quantifier and applies to the VP\npredicate by FA.\n\nGroup B: the ∂ conjunct rides up to the whole sentence.\n\nGroup C: *not* ↝ `λQ . λP . ¬Q(P)` scopes over the whole quantifier, and the ∂\nconjunct ends up under ¬. In Weak Kleene the negation of an undefined formula is\nundefined, so the existence presupposition survives projection, matching the\ndata: *Not every dubstep album by Frege is famous* still implies that Frege made\nat least one (§8.2.2, Exercise 4).\n\nGroup D: *some* carries no ∂ conjunct. Compare its result with group B.\n\n## 8.2.3 Comparison with the colon-dot notation\n\nIn Heim & Kratzer-style notation the presupposition is written between a colon\nand a dot at the start of the value description: `λPλQ : |P| = 2 . ¬∃x[P(x) ∧\nQ(x)]`, with no ∂ operator. The two styles are interchangeable, and colon-dot\ncan be read as sugar: `: φ . ψ` abbreviates `∂(φ) ∧ ψ` for type t.\n\nEngine note: the engine writes partial functions in the book's ∂-conjunct style\nthroughout.\n"
+          "markdown": "# Chapter 8 · Presupposition: definedness conditions\n\nChapter 8 builds a three-valued logic, with T, F, and a third value m for\npresupposition failure, and introduces the ∂ operator for writing definedness\nconditions into lexical entries.\n\n## 8.1.1 Back to the square of opposition\n\n*Every dubstep album by Frege is famous* is not felt to be true, and few would\nassent to its negation. The book's hypothesis is that it is neither true nor\nfalse: it has a presupposition failure, because its presupposed content, that\nthere exist dubstep albums by Frege, is false. On the semantic definition, A\npresupposes B when B must be true for A to have any truth value at all, and the\ndeterminer *every* carries a presupposition of existence.\n\n*some* keeps its chapter 6 entry, `λP . λP′ . ∃x[P(x) ∧ P′(x)]` (§6.6.2):\nexistence is asserted, no ∂ appears, and with an empty restrictor the formula\ncomes out false.\n\n## 8.2.2 Definedness conditions\n\n**∂** (§8.2.2): the partial operator, from Beaver & Krahmer (2001), pronounced\n\"presupposing that\". Type `⟨t,t⟩`, so it maps a formula to a formula. Syntax: if\nφ is of type t, so is ∂(φ). Semantics: `⟦∂(φ)⟧` is T where `⟦φ⟧` is T, and m\notherwise.\n\n**every** (§8.2.2): `λP . λQ . [∂(∃x.P(x)) ∧ ∀x[P(x) → Q(x)]]`. This yields an\nundefined value in models with no Ps, capturing the intuition that the sentence\nis neither true nor false. The prediction depends on conjunction being Weak\nKleene: a conjunction with an undefined conjunct is undefined. The book's fragments\nkeep this entry from here on. The other worksheets have the entry of chapter 6.\n\n**neither** (§8.2.2): `λP . λQ . [∂(|P| = 2) ∧ ¬∃x[P(x) ∧ Q(x)]]`. *neither* is\na synonym of *no* carrying one extra presupposition, that there are exactly two\nPs. *both* and *neither* are the book's presuppositional determiners: with three\ncandidates for a job, *Neither candidate is qualified* is odd, and the oddness\nsurvives embedding under negation, *maybe* and conditionals.\n\nEngine note: `card2(X)` is the engine's rendering of the book's `|P| = 2`, which\nabbreviates `∃x∃y[¬(x=y) ∧ P(x) ∧ P(y) ∧ ¬∃z[¬(z=x) ∧ ¬(z=y) ∧ P(z)]]`.\n\nGroup A: the subject DP is a generalised quantifier and applies to the VP\npredicate by FA.\n\nGroup B: the ∂ conjunct rides up to the whole sentence.\n\nGroup C: *not* ↝ `λQ . λP . ¬Q(P)` scopes over the whole quantifier, and the ∂\nconjunct ends up under ¬. In Weak Kleene the negation of an undefined formula is\nundefined, so the existence presupposition survives projection, matching the\ndata: *Not every dubstep album by Frege is famous* still implies that Frege made\nat least one (§8.2.2, Exercise 4).\n\nGroup D: *some* carries no ∂ conjunct. Compare its result with group B.\n\n## 8.2.3 Comparison with the colon-dot notation\n\nIn Heim & Kratzer-style notation the presupposition is written between a colon\nand a dot at the start of the value description: `λPλQ : |P| = 2 . ¬∃x[P(x) ∧\nQ(x)]`, with no ∂ operator. The two styles are interchangeable, and colon-dot\ncan be read as sugar: `: φ . ψ` abbreviates `∂(φ) ∧ ψ` for type t.\n\nEngine note: the engine writes partial functions in the book's ∂-conjunct style\nthroughout.\n"
         }
       }
     },
@@ -4777,7 +4765,7 @@
             "functionApplication": true,
             "nonBranchingNodes": true,
             "predicateModification": true,
-            "predicateAbstraction": true
+            "predicateAbstraction": false
           },
           "typeShifts": [
             "lift"
@@ -4787,12 +4775,12 @@
           {
             "id": "g0",
             "title": "A. Sentential coordination (andS / orS)",
-            "instructions": "andS ↝ λq.λp.[p ∧ q], type ⟨t,⟨t,t⟩⟩. Place \"and\" in a ConjP with the right-hand sentence; the result is a ⟨t,t⟩ function that applies to the left sentence by FA. orS has the same derivation with the other connective.",
+            "instructions": "andS ↝ λq.λp.[p ∧ q], type ⟨t,⟨t,t⟩⟩. In the book's trees \"and\" is of category & and forms &S with the right-hand sentence. The result is a ⟨t,t⟩ function that applies to the left sentence by FA. orS has the same derivation with the other connective.",
             "items": [
               {
                 "id": "g0p0",
                 "sentence": "Frodo sings and Gandalf rides.",
-                "tree": "[.S [.S [.DP Frodo ] [.VP sings ] ] [.ConjP [.Conj andS ] [.S [.DP Gandalf ] [.VP rides ] ] ] ]",
+                "tree": "[.S [.S [.DP Frodo ] [.VP sings ] ] [.&S [.& andS ] [.S [.DP Gandalf ] [.VP rides ] ] ] ]",
                 "reading": {
                   "section": "9.1"
                 },
@@ -4803,7 +4791,7 @@
               {
                 "id": "g0p1",
                 "sentence": "Frodo rests or Gandalf sings.",
-                "tree": "[.S [.S [.DP Frodo ] [.VP rests ] ] [.ConjP [.Conj orS ] [.S [.DP Gandalf ] [.VP sings ] ] ] ]",
+                "tree": "[.S [.S [.DP Frodo ] [.VP rests ] ] [.&S [.& orS ] [.S [.DP Gandalf ] [.VP sings ] ] ] ]",
                 "reading": {
                   "section": "9.1"
                 },
@@ -4814,7 +4802,7 @@
               {
                 "id": "g0p2",
                 "sentence": "Aragorn guards the ring and Sam reads the map.",
-                "tree": "[.S [.S [.DP Aragorn ] [.VP [.V guards ] [.DP [.D the ] [.NP ring ] ] ] ] [.ConjP [.Conj andS ] [.S [.DP Sam ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ]",
+                "tree": "[.S [.S [.DP Aragorn ] [.VP [.V guards ] [.DP [.D the ] [.NP ring ] ] ] ] [.&S [.& andS ] [.S [.DP Sam ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ]",
                 "reading": {
                   "section": "9.1"
                 },
@@ -4832,7 +4820,7 @@
               {
                 "id": "g1p0",
                 "sentence": "Frodo rides and sings.",
-                "tree": "[.S [.DP Frodo ] [.VP [.VP rides ] [.ConjP [.Conj andVP ] [.VP sings ] ] ] ]",
+                "tree": "[.S [.DP Frodo ] [.VP [.VP rides ] [.&VP [.& andVP ] [.VP sings ] ] ] ]",
                 "reading": {
                   "section": "9.1"
                 },
@@ -4843,7 +4831,7 @@
               {
                 "id": "g1p1",
                 "sentence": "Gandalf sings or rests.",
-                "tree": "[.S [.DP Gandalf ] [.VP [.VP sings ] [.ConjP [.Conj orVP ] [.VP rests ] ] ] ]",
+                "tree": "[.S [.DP Gandalf ] [.VP [.VP sings ] [.&VP [.& orVP ] [.VP rests ] ] ] ]",
                 "reading": {
                   "section": "9.1"
                 },
@@ -4854,7 +4842,7 @@
               {
                 "id": "g1p2",
                 "sentence": "Sam rides and guards the ring.",
-                "tree": "[.S [.DP Sam ] [.VP [.VP rides ] [.ConjP [.Conj andVP ] [.VP [.V guards ] [.DP [.D the ] [.NP ring ] ] ] ] ] ]",
+                "tree": "[.S [.DP Sam ] [.VP [.VP rides ] [.&VP [.& andVP ] [.VP [.V guards ] [.DP [.D the ] [.NP ring ] ] ] ] ] ]",
                 "reading": {
                   "section": "9.1"
                 },
@@ -4867,12 +4855,12 @@
           {
             "id": "g2",
             "title": "C. Transitive-verb coordination (andV)",
-            "instructions": "andV ↝ λR.λS.λy.λx.[S(y)(x) ∧ R(y)(x)], type ⟨⟨e,⟨e,t⟩⟩,⟨⟨e,⟨e,t⟩⟩,⟨e,⟨e,t⟩⟩⟩⟩. It coordinates two transitive verbs, sharing subject and object. The ConjP takes the right V first, then combines with the left V by FA, giving an ⟨e,⟨e,t⟩⟩ that takes its object normally.",
+            "instructions": "andV ↝ λR.λS.λy.λx.[S(y)(x) ∧ R(y)(x)], type ⟨⟨e,⟨e,t⟩⟩,⟨⟨e,⟨e,t⟩⟩,⟨e,⟨e,t⟩⟩⟩⟩. It coordinates two transitive verbs, sharing subject and object. andV takes the right V first and then the left V, giving an ⟨e,⟨e,t⟩⟩ that takes its object normally.",
             "items": [
               {
                 "id": "g2p0",
                 "sentence": "Frodo carries and guards the ring.",
-                "tree": "[.S [.DP Frodo ] [.VP [.V [.V carries ] [.ConjP [.Conj andV ] [.V guards ] ] ] [.DP [.D the ] [.NP ring ] ] ] ]",
+                "tree": "[.S [.DP Frodo ] [.VP [.V [.V carries ] [.&V [.& andV ] [.V guards ] ] ] [.DP [.D the ] [.NP ring ] ] ] ]",
                 "reading": {
                   "section": "9.1"
                 },
@@ -4883,7 +4871,7 @@
               {
                 "id": "g2p1",
                 "sentence": "Sam finds and reads the map.",
-                "tree": "[.S [.DP Sam ] [.VP [.V [.V finds ] [.ConjP [.Conj andV ] [.V reads ] ] ] [.DP [.D the ] [.NP map ] ] ] ]",
+                "tree": "[.S [.DP Sam ] [.VP [.V [.V finds ] [.&V [.& andV ] [.V reads ] ] ] [.DP [.D the ] [.NP map ] ] ] ]",
                 "reading": {
                   "section": "9.1"
                 },
@@ -4896,12 +4884,12 @@
           {
             "id": "g3",
             "title": "D. Mixed-type coordination and the ⊓ schema (Exercises 5–6)",
-            "instructions": "Each entry above has ∧ (or ∨) at its core and operates on a type ending in t. The book generalises them with one recursive operator ⊓ (and ⊔ for or), defined at (16): ⊓⟨τ,⟨τ,τ⟩⟩ = λqλp.p∧q if τ=t, else λXλYλZ.⊓(X(Z))(Y(Z)). Item 1 (Exercise 5) coordinates two type-e names with andDP; raise each conjunct to a quantifier ⟨⟨e,t⟩,t⟩ with the Montague Lift type-shifter first, so Frodo ⇝ λP.P(f). Item 2 (Exercise 6): genAnd is ⊓ at the VP type ⟨e,t⟩, so (16) gives λXλYλZ.⊓⟨t,⟨t,t⟩⟩(X(Z))(Y(Z)) with base case ⊓⟨t,⟨t,t⟩⟩ = λqλp.p∧q. Compose genAnd with two VPs and reduce; the result is the andVP entry from group B.",
+            "instructions": "Each entry above has ∧ (or ∨) at its core and operates on a type ending in t. The book generalises them with one recursive operator ⊓ (and ⊔ for or), defined at (16): ⊓⟨τ,⟨τ,τ⟩⟩ = λqλp.p∧q if τ=t, else λXλYλZ.⊓(X(Z))(Y(Z)). Item 1 (Exercise 5) coordinates two type-e names with andDP; raise each conjunct to a quantifier ⟨⟨e,t⟩,t⟩ with the Montague Lift type-shifter first, so Frodo ↝ λP.P(f). Item 2 (Exercise 6): genAnd is ⊓ at the VP type ⟨e,t⟩, so (16) gives λXλYλZ.⊓⟨t,⟨t,t⟩⟩(X(Z))(Y(Z)) with base case ⊓⟨t,⟨t,t⟩⟩ = λqλp.p∧q. Compose genAnd with two VPs and reduce; the result is the andVP entry from group B.",
             "items": [
               {
                 "id": "g3p0",
-                "sentence": "Frodo and Sam smoke. (Ex 5 — lift each conjunct)",
-                "tree": "[.S [.DP [.DP Frodo ] [.Coord' [.Coord andDP ] [.DP Sam ] ] ] [.VP smoke ] ]",
+                "sentence": "Frodo and Sam smoke. (Exercise 5)",
+                "tree": "[.S [.DP [.DP Frodo ] [.&DP [.& andDP ] [.DP Sam ] ] ] [.VP smoke ] ]",
                 "reading": {
                   "section": "9.1"
                 },
@@ -4911,8 +4899,8 @@
               },
               {
                 "id": "g3p1",
-                "sentence": "Frodo rides and sings. (Ex 6 — schema reduces to andVP)",
-                "tree": "[.S [.DP Frodo ] [.VP [.VP rides ] [.ConjP [.Conj genAnd ] [.VP sings ] ] ] ]",
+                "sentence": "Frodo rides and sings. (Exercise 6)",
+                "tree": "[.S [.DP Frodo ] [.VP [.VP rides ] [.&VP [.& genAnd ] [.VP sings ] ] ] ]",
                 "reading": {
                   "section": "9.1"
                 },
@@ -5267,18 +5255,19 @@
           },
           "typeShifts": [
             "lift"
-          ]
+          ],
+          "quantifierRaising": true
         },
         "exercises": [
           {
             "id": "g0",
             "title": "A. DP coordination (two quantified DPs)",
-            "instructions": "andDP ↝ λT.λU.λX.[T(λz.X(z)) ∧ U(λz.X(z))] takes two generalised quantifiers of type ⟨⟨e,t⟩,t⟩ and returns one. Place it in a ConjP with the right DP; FA with the left DP gives the coordinated quantifier, which distributes the VP over both DP denotations.",
+            "instructions": "andDP ↝ λT.λU.λX.[T(λz.X(z)) ∧ U(λz.X(z))] takes two generalised quantifiers of type ⟨⟨e,t⟩,t⟩ and returns one. It takes the right DP first; FA with the left DP gives the coordinated quantifier, which distributes the VP over both DP denotations.",
             "items": [
               {
                 "id": "g0p0",
                 "sentence": "Every hobbit and some elf ride.",
-                "tree": "[.S [.DP [.DP [.D every ] [.NP hobbit ] ] [.ConjP [.Conj andDP ] [.DP [.D some ] [.NP elf ] ] ] ] [.VP rides ] ]",
+                "tree": "[.S [.DP [.DP [.D every ] [.NP hobbit ] ] [.&DP [.& andDP ] [.DP [.D some ] [.NP elf ] ] ] ] [.VP rides ] ]",
                 "reading": {
                   "section": "9.1"
                 },
@@ -5289,7 +5278,7 @@
               {
                 "id": "g0p1",
                 "sentence": "Some dwarf or every elf sings.",
-                "tree": "[.S [.DP [.DP [.D some ] [.NP dwarf ] ] [.ConjP [.Conj orDP ] [.DP [.D every ] [.NP elf ] ] ] ] [.VP sings ] ]",
+                "tree": "[.S [.DP [.DP [.D some ] [.NP dwarf ] ] [.&DP [.& orDP ] [.DP [.D every ] [.NP elf ] ] ] ] [.VP sings ] ]",
                 "reading": {
                   "section": "9.1"
                 },
@@ -5302,12 +5291,12 @@
           {
             "id": "g1",
             "title": "B. Mixed coordination: name and quantifier",
-            "instructions": "A proper name of type e cannot coordinate directly with a generalised quantifier. Apply the Montague Lift type-shift at the name's DP node, taking Frodo from type e to λP.P(f) of type ⟨⟨e,t⟩,t⟩. andDP then combines the two quantifiers in a ConjP, and the result applies to the VP. Apply Lift yourself; the set has no pre-lifted entry.",
+            "instructions": "A proper name of type e cannot coordinate directly with a generalised quantifier. Apply the Montague Lift type-shift at the name's DP node, taking Frodo from type e to λP.P(f) of type ⟨⟨e,t⟩,t⟩. andDP then combines the two quantifiers, and the result applies to the VP. Apply Lift yourself; the set has no pre-lifted entry.",
             "items": [
               {
                 "id": "g1p0",
                 "sentence": "Frodo and every hobbit ride.",
-                "tree": "[.S [.DP [.DP Frodo ] [.ConjP [.Conj andDP ] [.DP [.D every ] [.NP hobbit ] ] ] ] [.VP rides ] ]",
+                "tree": "[.S [.DP [.DP Frodo ] [.&DP [.& andDP ] [.DP [.D every ] [.NP hobbit ] ] ] ] [.VP rides ] ]",
                 "reading": {
                   "section": "9.1"
                 },
@@ -5318,7 +5307,7 @@
               {
                 "id": "g1p1",
                 "sentence": "Sam and some elf guard the ring.",
-                "tree": "[.S [.DP [.DP Sam ] [.ConjP [.Conj andDP ] [.DP [.D some ] [.NP elf ] ] ] ] [.VP [.V guards ] [.DP [.D the ] [.NP ring ] ] ] ]",
+                "tree": "[.S [.DP [.DP Sam ] [.&DP [.& andDP ] [.DP [.D some ] [.NP elf ] ] ] ] [.VP [.V guards ] [.DP [.D the ] [.NP ring ] ] ] ]",
                 "reading": {
                   "section": "9.1"
                 },
@@ -5329,7 +5318,7 @@
               {
                 "id": "g1p2",
                 "sentence": "Gandalf or every dwarf sings.",
-                "tree": "[.S [.DP [.DP Gandalf ] [.ConjP [.Conj orDP ] [.DP [.D every ] [.NP dwarf ] ] ] ] [.VP sings ] ]",
+                "tree": "[.S [.DP [.DP Gandalf ] [.&DP [.& orDP ] [.DP [.D every ] [.NP dwarf ] ] ] ] [.VP sings ] ]",
                 "reading": {
                   "section": "9.1"
                 },
@@ -5706,7 +5695,7 @@
             "functionApplication": true,
             "nonBranchingNodes": true,
             "predicateModification": true,
-            "predicateAbstraction": true
+            "predicateAbstraction": false
           }
         },
         "exercises": [
@@ -5718,7 +5707,7 @@
               {
                 "id": "g0p0",
                 "sentence": "Frodo and Sam (the sum f⊕s).",
-                "tree": "[.DP [.DP Frodo ] [.ConjP [.Conj andE ] [.DP Sam ] ] ]",
+                "tree": "[.DP [.DP Frodo ] [.&DP [.& andE ] [.DP Sam ] ] ]",
                 "reading": {
                   "section": "9.2"
                 },
@@ -5729,7 +5718,7 @@
               {
                 "id": "g0p1",
                 "sentence": "Frodo, Sam and Aragorn (the sum f⊕s⊕a).",
-                "tree": "[.DP [.DP [.DP Frodo ] [.ConjP [.Conj andE ] [.DP Sam ] ] ] [.ConjP [.Conj andE ] [.DP Aragorn ] ] ]",
+                "tree": "[.DP [.DP [.DP Frodo ] [.&DP [.& andE ] [.DP Sam ] ] ] [.&DP [.& andE ] [.DP Aragorn ] ] ]",
                 "reading": {
                   "section": "9.2"
                 },
@@ -5740,7 +5729,7 @@
               {
                 "id": "g0p2",
                 "sentence": "Gandalf and Aragorn carry the ring (collective subject).",
-                "tree": "[.S [.DP [.DP Gandalf ] [.ConjP [.Conj andE ] [.DP Aragorn ] ] ] [.VP [.V carry_coll ] [.DP [.D the ] [.NP ring ] ] ] ]",
+                "tree": "[.S [.DP [.DP Gandalf ] [.&DP [.& andE ] [.DP Aragorn ] ] ] [.VP [.V carry_coll ] [.DP [.D the ] [.NP ring ] ] ] ]",
                 "reading": {
                   "section": "9.2"
                 },
@@ -5758,7 +5747,7 @@
               {
                 "id": "g1p0",
                 "sentence": "Frodo is part of Frodo and Sam. (f ≤ f⊕s)",
-                "tree": "[.S [.DP Frodo ] [.VP [.V part ] [.DP [.DP Frodo ] [.ConjP [.Conj andE ] [.DP Sam ] ] ] ] ]",
+                "tree": "[.S [.DP Frodo ] [.VP [.V part ] [.DP [.DP Frodo ] [.&DP [.& andE ] [.DP Sam ] ] ] ] ]",
                 "reading": {
                   "section": "9.2"
                 },
@@ -5769,7 +5758,7 @@
               {
                 "id": "g1p1",
                 "sentence": "Frodo is part of Sam and Gandalf. (f ≤ s⊕g)",
-                "tree": "[.S [.DP Frodo ] [.VP [.V part ] [.DP [.DP Sam ] [.ConjP [.Conj andE ] [.DP Gandalf ] ] ] ] ]",
+                "tree": "[.S [.DP Frodo ] [.VP [.V part ] [.DP [.DP Sam ] [.&DP [.& andE ] [.DP Gandalf ] ] ] ] ]",
                 "reading": {
                   "section": "9.2"
                 },
@@ -5787,7 +5776,7 @@
               {
                 "id": "g2p0",
                 "sentence": "Frodo and Sam are two. (|f⊕s| = 2)",
-                "tree": "[.S [.DP [.DP Frodo ] [.ConjP [.Conj andE ] [.DP Sam ] ] ] [.VP [.V are ] [.NumP two ] ] ]",
+                "tree": "[.S [.DP [.DP Frodo ] [.&DP [.& andE ] [.DP Sam ] ] ] [.VP [.V are ] [.Num two ] ] ]",
                 "reading": {
                   "section": "9.3.2"
                 },
@@ -5798,7 +5787,7 @@
               {
                 "id": "g2p1",
                 "sentence": "Frodo, Sam and Gandalf are three. (|f⊕s⊕g| = 3)",
-                "tree": "[.S [.DP [.DP [.DP Frodo ] [.ConjP [.Conj andE ] [.DP Sam ] ] ] [.ConjP [.Conj andE ] [.DP Gandalf ] ] ] [.VP [.V are ] [.NumP three ] ] ]",
+                "tree": "[.S [.DP [.DP [.DP Frodo ] [.&DP [.& andE ] [.DP Sam ] ] ] [.&DP [.& andE ] [.DP Gandalf ] ] ] [.VP [.V are ] [.Num three ] ] ]",
                 "reading": {
                   "section": "9.3.2"
                 },
@@ -6198,7 +6187,7 @@
             "words": [
               "two"
             ],
-            "denotation": "Lx.card(x)=2"
+            "denotation": "Lx.|x|=2"
           },
           {
             "words": [
@@ -6219,7 +6208,7 @@
             "functionApplication": true,
             "nonBranchingNodes": true,
             "predicateModification": true,
-            "predicateAbstraction": true
+            "predicateAbstraction": false
           }
         },
         "exercises": [
@@ -6324,7 +6313,7 @@
           {
             "id": "g3",
             "title": "D. The plural morpheme -s (Exercise 9)",
-            "instructions": "Derive \"singers\" compositionally. The plural morpheme -s ⇝ λP.∗P (31) takes a singular noun and returns its algebraic closure. Build the noun by composing [.N singer ] with [.Pl -s ] by Function Application. For coordinated proper names use andE (λyλz.z⊕y) to form the sum, and treat \"are\" and \"is\" as the identity function λP.P. These reproduce the book's (32) and (33b).",
+            "instructions": "Derive \"singers\" compositionally. The plural morpheme -s ↝ λP.∗P (31) takes a singular noun and returns its algebraic closure. Build the noun by composing [.N singer ] with [.Pl -s ] by Function Application. For coordinated proper names use andE (λyλz.z⊕y) to form the sum, and treat \"are\" and \"is\" as the identity function λP.P. These reproduce the book's (32) and (33b).",
             "items": [
               {
                 "id": "g3p0",
@@ -6340,7 +6329,7 @@
               {
                 "id": "g3p1",
                 "sentence": "Frodo and Sam are singers. (33b)",
-                "tree": "[.S [.DP [.DP Frodo ] [.Coord' [.Coord andE ] [.DP Sam ] ] ] [.VP [.V are ] [.NP [.N singer ] [.Pl -s ] ] ] ]",
+                "tree": "[.S [.DP [.DP Frodo ] [.&DP [.& andE ] [.DP Sam ] ] ] [.VP [.V are ] [.NP [.N singer ] [.Pl -s ] ] ] ]",
                 "reading": {
                   "section": "9.3.1"
                 },
@@ -6362,7 +6351,7 @@
               {
                 "id": "g3p3",
                 "sentence": "Frodo, Sam and Pippin met. (32a)",
-                "tree": "[.S [.DP [.DP Frodo ] [.Coord' [.Coord andE ] [.DP [.DP Sam ] [.Coord' [.Coord andE ] [.DP Pippin ] ] ] ] ] [.VP meet ] ]",
+                "tree": "[.S [.DP [.DP Frodo ] [.&DP [.& andE ] [.DP [.DP Sam ] [.&DP [.& andE ] [.DP Pippin ] ] ] ] ] [.VP meet ] ]",
                 "reading": {
                   "section": "9.3.1"
                 },
@@ -6375,7 +6364,7 @@
           {
             "id": "g4",
             "title": "E. theSUM: the sum analysis of plural the (Exercise 11)",
-            "instructions": "Before the supremum analysis the book tries plural \"the\" as the generalised sum: theSUM ⇝ λP.⊕P (38), where ⊕P is the sum of all the P's, type e. For \"the singers\" this gives the maximal singer-sum. In the second item, two ⇝ λx.card(x)=2 combines with singers by Predicate Modification, and theSUM then sums every two-singer plurality, so \"theSUM two singers\" denotes the sum of all singers. The book replaces theSUM with theSUPR on this ground.",
+            "instructions": "Before the supremum analysis the book tries plural \"the\" as the generalised sum: theSUM ↝ λP.⊕P (38), where ⊕P is the sum of all the P's, type e. For \"the singers\" this gives the maximal singer-sum. In the second item, two ↝ λx.|x|=2, where |x| is the textbook's card(x), combines with singers by Predicate Modification, and theSUM then sums every two-singer plurality, so \"theSUM two singers\" denotes the sum of all singers. The book replaces theSUM with theSUPR on this ground.",
             "items": [
               {
                 "id": "g4p0",
@@ -6391,7 +6380,7 @@
               {
                 "id": "g4p1",
                 "sentence": "theSUM two singers met. (the over-summing problem)",
-                "tree": "[.S [.DP [.D theSUM ] [.NP [.Card two ] [.NP [.N singer ] [.Pl -s ] ] ] ] [.VP meet ] ]",
+                "tree": "[.S [.DP [.D theSUM ] [.NP [.Num two ] [.NP [.N singer ] [.Pl -s ] ] ] ] [.VP meet ] ]",
                 "reading": {
                   "section": "9.3.3"
                 },
@@ -6404,12 +6393,12 @@
           {
             "id": "g5",
             "title": "F. The silent determiner ∅D (Exercise 10)",
-            "instructions": "Bare plurals like \"Two singers met\" have no overt determiner and combine with the VP like a quantifier. The book posits a silent determiner with existential-quantifier semantics: ∅D ⇝ λPλP'.∃x[P(x) ∧ P'(x)] (37). Include the ∅D node explicitly in the tree. \"Two singers\" is formed by Predicate Modification, and ∅D then binds it existentially.",
+            "instructions": "Bare plurals like \"Two singers met\" have no overt determiner and combine with the VP like a quantifier. The book posits a silent determiner with existential-quantifier semantics: ∅D ↝ λPλP'.∃x[P(x) ∧ P'(x)] (37). Include the ∅D node explicitly in the tree. \"Two singers\" is formed by Predicate Modification, and ∅D then binds it existentially.",
             "items": [
               {
                 "id": "g5p0",
                 "sentence": "Two singers met.",
-                "tree": "[.S [.DP [.D ∅D ] [.NP [.Card two ] [.NP [.N singer ] [.Pl -s ] ] ] ] [.VP meet ] ]",
+                "tree": "[.S [.DP [.D ∅D ] [.NP [.Num two ] [.NP [.N singer ] [.Pl -s ] ] ] ] [.VP meet ] ]",
                 "reading": {
                   "section": "9.3.2"
                 },
@@ -6787,9 +6776,7 @@
             "predicateModification": true,
             "predicateAbstraction": true
           },
-          "typeShifts": [
-            "raiseO"
-          ]
+          "quantifierRaising": true
         },
         "exercises": [
           {
@@ -6798,14 +6785,14 @@
             "instructions": "The cumulative verb is the relational star ∗carry, the cumulative closure of the carry relation. ∗carry(X,Y) holds of two sums when they divide into parts that pair up under carry, so every part of X carries some part of Y and conversely. The verb is λy.λx.∗carry(x,y), with the star applying to a two-place relation ⟨e,⟨e,t⟩⟩ as it applies to a one-place predicate ⟨e,t⟩ in the plural nouns. Build the sentence with theSUPR-formed plural definites as subject and object.",
             "items": [
               {
-                "id": "g0p0",
-                "sentence": "The hobbits carried the rings. (cumulative)",
-                "tree": "[.S [.DP [.D theSUPR ] [.NP hobbits ] ] [.VP [.V cum_carry ] [.DP [.D theSUPR ] [.NP rings ] ] ] ]",
+                "id": "dwarves-guarded",
+                "sentence": "The dwarves guarded the rings. (cumulative)",
+                "tree": "[.S [.DP [.D theSUPR ] [.NP dwarves ] ] [.VP [.V cum_guard ] [.DP [.D theSUPR ] [.NP rings ] ] ] ]",
                 "reading": {
                   "section": "9.4"
                 },
                 "targets": [
-                  "∗carry(ιx.[∗(λz.hobbit(z))(x) ∧ ∀y[∗(λz.hobbit(z))(y) → y≤x]], ιx.[∗(λz.ring(z))(x) ∧ ∀y[∗(λz.ring(z))(y) → y≤x]])"
+                  "∗guard(ιx.[∗(λz.dwarf(z))(x) ∧ ∀y[∗(λz.dwarf(z))(y) → y≤x]], ιx.[∗(λz.ring(z))(x) ∧ ∀y[∗(λz.ring(z))(y) → y≤x]])"
                 ]
               },
               {
@@ -6839,7 +6826,7 @@
               },
               {
                 "id": "g1p1",
-                "sentence": "The hobbits carried the rings. (cumulative — theSUPR + cum_carry)",
+                "sentence": "The hobbits carried the rings. (cumulative)",
                 "tree": "[.S [.DP [.D theSUPR ] [.NP hobbits ] ] [.VP [.V cum_carry ] [.DP [.D theSUPR ] [.NP rings ] ] ] ]",
                 "reading": {
                   "section": "9.4"
@@ -7075,7 +7062,7 @@
               {
                 "id": "g0p0",
                 "sentence": "Maxine and LaVerne smoke.",
-                "tree": "[.S [.DP [.DP Maxine ] [.Coord' [.Coord andE ] [.DP LaVerne ] ] ] [.VP smoke ] ]",
+                "tree": "[.S [.DP [.DP Maxine ] [.&DP [.& andE ] [.DP LaVerne ] ] ] [.VP smoke ] ]",
                 "reading": {
                   "section": "9.5.4"
                 },
@@ -7086,7 +7073,7 @@
               {
                 "id": "g0p1",
                 "sentence": "Maxine, LaVerne and Patty drink.",
-                "tree": "[.S [.DP [.DP Maxine ] [.Coord' [.Coord andE ] [.DP [.DP LaVerne ] [.Coord' [.Coord andE ] [.DP Patty ] ] ] ] ] [.VP drink ] ]",
+                "tree": "[.S [.DP [.DP Maxine ] [.&DP [.& andE ] [.DP [.DP LaVerne ] [.&DP [.& andE ] [.DP Patty ] ] ] ] ] [.VP drink ] ]",
                 "reading": {
                   "section": "9.5.4"
                 },
@@ -7115,7 +7102,7 @@
               {
                 "id": "g1p1",
                 "sentence": "Maxine and LaVerne caught Mary.",
-                "tree": "[.S [.DP [.DP Maxine ] [.Coord' [.Coord andE ] [.DP LaVerne ] ] ] [.VP [.V caught ] [.DP Mary ] ] ]",
+                "tree": "[.S [.DP [.DP Maxine ] [.&DP [.& andE ] [.DP LaVerne ] ] ] [.VP [.V caught ] [.DP Mary ] ] ]",
                 "reading": {
                   "section": "9.5.4"
                 },
@@ -7151,7 +7138,7 @@
               {
                 "id": "g3p0",
                 "sentence": "Maxine, LaVerne and Patty own four toothbrushes. (cumulative)",
-                "tree": "[.S [.DP [.DP Maxine ] [.Coord' [.Coord andE ] [.DP [.DP LaVerne ] [.Coord' [.Coord andE ] [.DP Patty ] ] ] ] ] [.VP [.V own ] [.DP [.D ∅D ] [.NP [.Card four ] [.NP [.N toothbrush ] [.Pl -s ] ] ] ] ] ]",
+                "tree": "[.S [.DP [.DP Maxine ] [.&DP [.& andE ] [.DP [.DP LaVerne ] [.&DP [.& andE ] [.DP Patty ] ] ] ] ] [.VP [.V own ] [.DP [.D ∅D ] [.NP [.Num four ] [.NP [.N toothbrush ] [.Pl -s ] ] ] ] ] ]",
                 "reading": {
                   "section": "9.4"
                 },
@@ -8032,7 +8019,7 @@
               {
                 "id": "g2p0",
                 "sentence": "Frodo runs quickly.",
-                "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.Adv quickly ] [.VP runs ] ] ]",
+                "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP runs ] [.AdvP quickly ] ] ]",
                 "reading": {
                   "section": "10.2.1"
                 },
@@ -8043,7 +8030,7 @@
               {
                 "id": "g2p1",
                 "sentence": "Gandalf sings slowly.",
-                "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.Adv slowly ] [.VP sings ] ] ]",
+                "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.VP sings ] [.AdvP slowly ] ] ]",
                 "reading": {
                   "section": "10.2.1"
                 },
@@ -8054,7 +8041,7 @@
               {
                 "id": "g2p2",
                 "sentence": "Frodo loves Sam slowly.",
-                "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.Adv slowly ] [.VP [.VP loves ] [.DP [.θ THEME ] [.DP Sam ] ] ] ] ]",
+                "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP [.VP loves ] [.DP [.θ THEME ] [.DP Sam ] ] ] [.AdvP slowly ] ] ]",
                 "reading": {
                   "section": "10.2.1"
                 },
@@ -8636,7 +8623,7 @@
               {
                 "id": "g2p0",
                 "sentence": "Frodo runs slowly.",
-                "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.AdvP slowly ] [.VP runs ] ] ]",
+                "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP runs ] [.AdvP slowly ] ] ]",
                 "reading": {
                   "section": "10.3"
                 },
@@ -8647,7 +8634,7 @@
               {
                 "id": "g2p1",
                 "sentence": "Gandalf sings loudly.",
-                "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.AdvP loudly ] [.VP sings ] ] ]",
+                "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.VP sings ] [.AdvP loudly ] ] ]",
                 "reading": {
                   "section": "10.3"
                 },
@@ -8716,7 +8703,7 @@
               {
                 "id": "g4p0",
                 "sentence": "Frodo smoked and drank.",
-                "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP smoked ] [.CoordP [.Coord andVP ] [.VP drank ] ] ] ]",
+                "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP smoked ] [.&VP [.& andVP ] [.VP drank ] ] ] ]",
                 "reading": {
                   "section": "10.4"
                 },
@@ -8727,7 +8714,7 @@
               {
                 "id": "g4p1",
                 "sentence": "Frodo smoked slowly and drank quickly.",
-                "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP [.AdvP slowly ] [.VP smoked ] ] [.CoordP [.Coord andVP ] [.VP [.AdvP quickly ] [.VP drank ] ] ] ] ]",
+                "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP [.VP smoked ] [.AdvP slowly ] ] [.&VP [.& andVP ] [.VP [.VP drank ] [.AdvP quickly ] ] ] ] ]",
                 "reading": {
                   "section": "10.4"
                 },
@@ -8767,7 +8754,7 @@
               {
                 "id": "g5p2",
                 "sentence": "Gandalf didn't sing loudly.",
-                "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.Aux did ] [.VP [.Neg not ] [.VP [.AdvP loudly ] [.VP sings ] ] ] ] ]",
+                "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.Aux did ] [.VP [.Neg not ] [.VP [.VP sings ] [.AdvP loudly ] ] ] ] ]",
                 "reading": {
                   "section": "10.3"
                 },
@@ -8990,12 +8977,12 @@
           {
             "id": "g0",
             "title": "A. VP conjunction with one shared event",
-            "instructions": "On the event-predicate approach a VP is a set of events ⟨v,t⟩. The generalised conjunction schema gives andVP ↝ λV′.λV.λe.[V(e) ∧ V′(e)] at that type (57). The Coord head applies to the right conjunct by FA, then to the left conjunct by FA, giving one event predicate. AGENT takes the subject after the IND shift, the subject joins by Predicate Modification, and Existential Closure binds the single event. The prediction is one event that is both a smoking and a drinking.",
+            "instructions": "On the event-predicate approach a VP is a set of events ⟨v,t⟩. The generalised conjunction schema gives andVP ↝ λV′.λV.λe.[V(e) ∧ V′(e)] at that type (57). It takes the right conjunct first and then the left, both by FA, giving one event predicate. AGENT takes the subject after the IND shift, the subject joins by Predicate Modification, and Existential Closure binds the single event. The prediction is one event that is both a smoking and a drinking.",
             "items": [
               {
                 "id": "g0p0",
                 "sentence": "Frodo smoked and drank.",
-                "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP smoked ] [.CoordP [.Coord andVP ] [.VP drank ] ] ] ]",
+                "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP smoked ] [.&VP [.& andVP ] [.VP drank ] ] ] ]",
                 "reading": {
                   "section": "10.4"
                 },
@@ -9006,7 +8993,7 @@
               {
                 "id": "g0p1",
                 "sentence": "Gandalf sang and slept.",
-                "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.VP sang ] [.CoordP [.Coord andVP ] [.VP slept ] ] ] ]",
+                "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.VP sang ] [.&VP [.& andVP ] [.VP slept ] ] ] ]",
                 "reading": {
                   "section": "10.4"
                 },
@@ -9017,7 +9004,7 @@
               {
                 "id": "g0p2",
                 "sentence": "Sam ran and sang.",
-                "tree": "[.S [.DP [.θ AGENT ] [.DP Sam ] ] [.VP [.VP ran ] [.CoordP [.Coord andVP ] [.VP sang ] ] ] ]",
+                "tree": "[.S [.DP [.θ AGENT ] [.DP Sam ] ] [.VP [.VP ran ] [.&VP [.& andVP ] [.VP sang ] ] ] ]",
                 "reading": {
                   "section": "10.4"
                 },
@@ -9035,7 +9022,7 @@
               {
                 "id": "g1p0",
                 "sentence": "Frodo smoked slowly and drank quickly.",
-                "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP [.AdvP slowly ] [.VP smoked ] ] [.CoordP [.Coord andVP ] [.VP [.AdvP quickly ] [.VP drank ] ] ] ] ]",
+                "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP [.VP smoked ] [.AdvP slowly ] ] [.&VP [.& andVP ] [.VP [.VP drank ] [.AdvP quickly ] ] ] ] ]",
                 "reading": {
                   "section": "10.4"
                 },
@@ -9417,7 +9404,7 @@
           "composition": {
             "functionApplication": true,
             "nonBranchingNodes": true,
-            "predicateModification": true,
+            "predicateModification": false,
             "predicateAbstraction": true
           },
           "quantifierRaising": true
@@ -9851,7 +9838,7 @@
           "composition": {
             "functionApplication": true,
             "nonBranchingNodes": true,
-            "predicateModification": true,
+            "predicateModification": false,
             "predicateAbstraction": true
           },
           "quantifierRaising": true
@@ -9925,7 +9912,7 @@
         "compose": 1,
         "id": "ch12-future",
         "title": "The Future: WOLL, will & would (§11.2.5)",
-        "subtitle": "The future is a modal operator: will = PRES + WOLL, would = PAST + WOLL",
+        "subtitle": "The future as ordering aspect: will = PRES + WOLL, would = PAST + WOLL",
         "domain": {
           "multiLetterNames": true,
           "constants": {
@@ -10147,12 +10134,12 @@
           {
             "id": "g0",
             "title": "A. WOLL: the future as an aspectual operator",
-            "instructions": "The English future is not a tense (Abusch 1997). A modal head WOLL ↝ λP.λt.∃t′[t<t′ ∧ P(t′)] (56) sits between the tense and the aspect, where a simple tense has NPERF, and puts the event after the reference time. PRES presupposes that the reference time is now. Aspect is left out here, as in tree (57).",
+            "instructions": "The English future is not a tense (Abusch 1997). WOLL ↝ λP.λt.∃t′[t<t′ ∧ P(t′)] (56) is a head of ordering aspect. It stands where a simple tense has NPERF and puts the event after the reference time. PRES presupposes that the reference time is now. Aspect is left out here, as in tree (57).",
             "items": [
               {
                 "id": "g0p0",
                 "sentence": "Frodo will forge the sword. (ignoring aspect)",
-                "tree": "[.TP [.T′ PRES T₁ ] [.ModP WOLL [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ]",
+                "tree": "[.TP [.T′ PRES T₁ ] [.AspOrdP WOLL [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ]",
                 "reading": {
                   "section": "11.2.5"
                 },
@@ -10163,7 +10150,7 @@
               {
                 "id": "g0p1",
                 "sentence": "Gandalf will read the map. (ignoring aspect)",
-                "tree": "[.TP [.T′ PRES T₁ ] [.ModP WOLL [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ]",
+                "tree": "[.TP [.T′ PRES T₁ ] [.AspOrdP WOLL [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ]",
                 "reading": {
                   "section": "11.2.5"
                 },
@@ -10181,7 +10168,7 @@
               {
                 "id": "g1p0",
                 "sentence": "Frodo will forge the sword. (perfective)",
-                "tree": "[.TP [.T′ PRES T₁ ] [.ModP WOLL [.AspIncP PFV [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ]",
+                "tree": "[.TP [.T′ PRES T₁ ] [.AspOrdP WOLL [.AspIncP PFV [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ]",
                 "reading": {
                   "section": "11.2.5"
                 },
@@ -10194,12 +10181,12 @@
           {
             "id": "g2",
             "title": "C. would = PAST + WOLL",
-            "instructions": "\"Would\" is the past-tense form of the same head, which is the evidence that the future is a modal that combines with present or past morphology (Exercise 9 (ix)). The reference time t1 is presupposed to be past, \"at dawn\" names it, and WOLL puts the event after it. PAST* is the answer to Exercise 10 given in the Tense worksheet.",
+            "instructions": "\"Would\" is the past-tense form of the same head, which is the evidence that the future is not a tense: WOLL combines with present or past morphology (Exercise 9 (ix)). The reference time t1 is presupposed to be past, \"at dawn\" names it, and WOLL puts the event after it. PAST* is the answer to Exercise 10 given in the Tense worksheet.",
             "items": [
               {
                 "id": "g2p0",
                 "sentence": "At dawn, Frodo would forge the sword.",
-                "tree": "[.TP [.PP [.P at ] [.DP dawn ] ] [.TP [.T′ PAST* T₁ ] [.ModP WOLL [.AspIncP PFV [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ] ]",
+                "tree": "[.TP [.PP [.P at ] [.DP dawn ] ] [.TP [.T′ PAST* T₁ ] [.AspOrdP WOLL [.AspIncP PFV [.vP [.DP Frodo ] [.VP [.V forges ] [.DP [.D the ] [.NP sword ] ] ] ] ] ] ] ]",
                 "reading": {
                   "section": "11.2.5"
                 },
@@ -10210,7 +10197,7 @@
               {
                 "id": "g2p1",
                 "sentence": "At dusk, Gandalf would read the map.",
-                "tree": "[.TP [.PP [.P at ] [.DP dusk ] ] [.TP [.T′ PAST* T₁ ] [.ModP WOLL [.AspIncP PFV [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] ] ]",
+                "tree": "[.TP [.PP [.P at ] [.DP dusk ] ] [.TP [.T′ PAST* T₁ ] [.AspOrdP WOLL [.AspIncP PFV [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] ] ]",
                 "reading": {
                   "section": "11.2.5"
                 },
@@ -10531,7 +10518,8 @@
             "nonBranchingNodes": true,
             "predicateModification": true,
             "predicateAbstraction": true
-          }
+          },
+          "quantifierRaising": true
         },
         "exercises": [
           {
@@ -10963,8 +10951,9 @@
           "composition": {
             "functionApplication": true,
             "nonBranchingNodes": true,
-            "predicateModification": true,
-            "predicateAbstraction": true
+            "predicateModification": false,
+            "predicateAbstraction": false,
+            "intensionalFunctionApplication": true
           }
         },
         "exercises": [
@@ -11392,9 +11381,11 @@
           "composition": {
             "functionApplication": true,
             "nonBranchingNodes": true,
-            "predicateModification": true,
-            "predicateAbstraction": true
-          }
+            "predicateModification": false,
+            "predicateAbstraction": true,
+            "intensionalFunctionApplication": true
+          },
+          "quantifierRaising": true
         },
         "exercises": [
           {
@@ -11429,17 +11420,17 @@
           {
             "id": "g1",
             "title": "B. Intensional verb (IFA)",
-            "instructions": "seeks takes a property intension ⟨s,⟨e,t⟩⟩. The article is the predicative one of chapter 6, a_pred ↝ λP.P, so \"a dragon\" has extension ⟨e,t⟩; IFA wraps it as λw0.λz.dragon(w0,z) before applying seeks. The result, seek(w0,f,λw.λz.dragon(w,z)), is true even if no dragon exists in w0 (Quine 1956).",
+            "instructions": "seeks takes a property intension ⟨s,⟨e,t⟩⟩. The article is the predicative one of chapter 6, a_pred ↝ λP.P, so \"a map\" has extension ⟨e,t⟩; IFA wraps it as λw0.λz.map(w0,z) before applying seeks. The result, seek(w0,g,λw.λz.map(w,z)), is true even if no map exists in w0 (Quine 1956).",
             "items": [
               {
-                "id": "g1p0",
-                "sentence": "Frodo seeks a dragon.",
-                "tree": "[.S [.DP Frodo ] [.VP [.V seeks ] [.NP [.D a_pred ] [.NP dragon ] ] ] ]",
+                "id": "gandalf-map",
+                "sentence": "Gandalf seeks a map.",
+                "tree": "[.S [.DP Gandalf ] [.VP [.V seeks ] [.NP [.D a_pred ] [.NP map ] ] ] ]",
                 "reading": {
                   "section": "12.4.4"
                 },
                 "targets": [
-                  "seek(w0,f,λw.λz.dragon(w,z))"
+                  "seek(w0,g,λw.λz.map(w,z))"
                 ]
               },
               {
@@ -11462,7 +11453,7 @@
             "items": [
               {
                 "id": "g2p0",
-                "sentence": "Frodo finds a dragon. (existential import — QR the object DP)",
+                "sentence": "Frodo finds a dragon. (existential import)",
                 "tree": "[.S [.DP Frodo ] [.VP [.V finds ] [.DP [.D a ] [.NP dragon ] ] ] ]",
                 "reading": {
                   "section": "12.4.4"
@@ -11473,7 +11464,7 @@
               },
               {
                 "id": "g2p1",
-                "sentence": "Frodo seeks a dragon. (no existential import — IFA)",
+                "sentence": "Frodo seeks a dragon. (no existential import)",
                 "tree": "[.S [.DP Frodo ] [.VP [.V seeks ] [.NP [.D a_pred ] [.NP dragon ] ] ] ]",
                 "reading": {
                   "section": "12.4.4"
@@ -11793,9 +11784,11 @@
           "composition": {
             "functionApplication": true,
             "nonBranchingNodes": true,
-            "predicateModification": true,
-            "predicateAbstraction": true
-          }
+            "predicateModification": false,
+            "predicateAbstraction": true,
+            "intensionalFunctionApplication": true
+          },
+          "quantifierRaising": true
         },
         "exercises": [
           {
@@ -12205,9 +12198,11 @@
           "composition": {
             "functionApplication": true,
             "nonBranchingNodes": true,
-            "predicateModification": true,
-            "predicateAbstraction": true
-          }
+            "predicateModification": false,
+            "predicateAbstraction": true,
+            "intensionalFunctionApplication": true
+          },
+          "quantifierRaising": true
         },
         "exercises": [
           {
@@ -12246,7 +12241,7 @@
             "items": [
               {
                 "id": "a-hobbit",
-                "sentence": "Sam believes a hobbit finds the ring. (de re — a particular actual hobbit)",
+                "sentence": "Sam believes a hobbit finds the ring. (de re)",
                 "tree": "[.S [.DP Sam ] [.VP [.V believes ] [.CP [.S [.DP [.D a ] [.NP hobbit ] ] [.VP [.V finds ] [.DP [.D the ] [.NP ring ] ] ] ] ] ] ]",
                 "reading": {
                   "section": "12.6.3"
@@ -12551,7 +12546,8 @@
           "composition": {
             "functionApplication": true,
             "nonBranchingNodes": true,
-            "predicateAbstraction": true
+            "predicateAbstraction": true,
+            "intensionalFunctionApplication": true
           },
           "quantifierRaising": true
         },
@@ -12593,7 +12589,7 @@
               {
                 "id": "g1p0",
                 "sentence": "Necessarily, at dawn, Frodo rode.",
-                "tree": "[.NecP [.Adv necessarily ] [.TP [.PP [.P at ] [.DP dawn ] ] [.TP [.T′ PAST* T₁ ] [.AspOrdP NPERF [.AspIncP PFV [.vP [.DP Frodo ] [.VP rides ] ] ] ] ] ] ]",
+                "tree": "[.IP [.Adv necessarily ] [.TP [.PP [.P at ] [.DP dawn ] ] [.TP [.T′ PAST* T₁ ] [.AspOrdP NPERF [.AspIncP PFV [.vP [.DP Frodo ] [.VP rides ] ] ] ] ] ] ]",
                 "reading": {
                   "section": "12.4.4"
                 },
@@ -12604,7 +12600,7 @@
               {
                 "id": "g1p1",
                 "sentence": "Possibly, at dusk, Gandalf read the map.",
-                "tree": "[.PossP [.Adv possibly ] [.TP [.PP [.P at ] [.DP dusk ] ] [.TP [.T′ PAST* T₁ ] [.AspOrdP NPERF [.AspIncP PFV [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] ] ] ]",
+                "tree": "[.IP [.Adv possibly ] [.TP [.PP [.P at ] [.DP dusk ] ] [.TP [.T′ PAST* T₁ ] [.AspOrdP NPERF [.AspIncP PFV [.vP [.DP Gandalf ] [.VP [.V reads ] [.DP [.D the ] [.NP map ] ] ] ] ] ] ] ] ]",
                 "reading": {
                   "section": "12.4.4"
                 },

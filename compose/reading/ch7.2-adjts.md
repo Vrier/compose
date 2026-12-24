@@ -18,7 +18,8 @@ Group A: apply MOD to the adjective, then FA with the noun.
 
 Group B: each adjective undergoes MOD in turn and every step is FA. The
 innermost shifted adjective takes the bare noun, the outer one takes the
-result. The third item adds negation.
+result. The second item has one adjective under negation; the third has the
+determiner *no*.
 
 ## 7.1 Non-intersective adjectives
 

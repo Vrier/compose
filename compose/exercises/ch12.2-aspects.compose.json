@@ -282,7 +282,7 @@
     "composition": {
       "functionApplication": true,
       "nonBranchingNodes": true,
-      "predicateModification": true,
+      "predicateModification": false,
       "predicateAbstraction": true
     },
     "quantifierRaising": true

@@ -19,15 +19,16 @@ A transitive verb is `⟨e,⟨e,t⟩⟩` and takes its object first. The object
 saturates the inner λ, the subject the outer one. A ditransitive verb is
 `⟨e,⟨e,⟨e,t⟩⟩⟩` and peels off three arguments in turn, innermost first.
 
-Group B: *the ring* is treated as a single individual of type `e`; definite
-descriptions arrive in §8.
+Group B: every argument is a name, type `e`. Definite descriptions arrive in
+chapter 8.
 
 ## 6.4 Predicative sentences
 
 *is* and the article *a* are each `λX . X`, type `⟨⟨e,t⟩,⟨e,t⟩⟩`. They pass a
 predicate up the tree untouched, so the predicate applies to the subject.
 
-Group C: a predicate adjective composes the same way.
+Group C: a predicate adjective composes the same way. The trees label the
+predicate *a hobbit* NP, where the book has DP; the meaning is the same.
 
 A preposition is a relation between individuals, `⟨e,⟨e,t⟩⟩`, like a transitive
 verb. It combines with its complement to form a predicate, which the copula

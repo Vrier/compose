@@ -254,9 +254,6 @@
       "predicateModification": true,
       "predicateAbstraction": true
     },
-    "typeShifts": [
-      "raiseO"
-    ],
     "quantifierRaising": true
   },
   "exercises": [

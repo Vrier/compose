@@ -299,7 +299,8 @@
       "nonBranchingNodes": true,
       "predicateModification": true,
       "predicateAbstraction": true
-    }
+    },
+    "quantifierRaising": true
   },
   "exercises": [
     {
