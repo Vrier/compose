@@ -16,57 +16,9 @@
   "lexicon": [
     {
       "words": [
-        "Frodo"
-      ],
-      "denotation": "f"
-    },
-    {
-      "words": [
-        "Sam"
-      ],
-      "denotation": "s"
-    },
-    {
-      "words": [
-        "Gandalf"
-      ],
-      "denotation": "g"
-    },
-    {
-      "words": [
         "Sauron"
       ],
       "denotation": "n"
-    },
-    {
-      "words": [
-        "Aragorn"
-      ],
-      "denotation": "a"
-    },
-    {
-      "words": [
-        "Boromir"
-      ],
-      "denotation": "b"
-    },
-    {
-      "words": [
-        "Legolas"
-      ],
-      "denotation": "l"
-    },
-    {
-      "words": [
-        "Gimli"
-      ],
-      "denotation": "m"
-    },
-    {
-      "words": [
-        "Galadriel"
-      ],
-      "denotation": "ga"
     },
     {
       "words": [
@@ -91,24 +43,6 @@
         "Tom"
       ],
       "denotation": "tm"
-    },
-    {
-      "words": [
-        "Elrond"
-      ],
-      "denotation": "el"
-    },
-    {
-      "words": [
-        "Saruman"
-      ],
-      "denotation": "sr"
-    },
-    {
-      "words": [
-        "Moria"
-      ],
-      "denotation": "mr"
     },
     {
       "words": [
@@ -141,12 +75,6 @@
         "wizard"
       ],
       "denotation": "Lx.wizard(x)"
-    },
-    {
-      "words": [
-        "elf"
-      ],
-      "denotation": "Lx.elf(x)"
     },
     {
       "words": [

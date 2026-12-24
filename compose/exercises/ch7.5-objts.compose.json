@@ -16,39 +16,9 @@
   "lexicon": [
     {
       "words": [
-        "Frodo"
-      ],
-      "denotation": "f"
-    },
-    {
-      "words": [
-        "Sam"
-      ],
-      "denotation": "s"
-    },
-    {
-      "words": [
         "Gandalf"
       ],
       "denotation": "g"
-    },
-    {
-      "words": [
-        "Sauron"
-      ],
-      "denotation": "n"
-    },
-    {
-      "words": [
-        "Aragorn"
-      ],
-      "denotation": "a"
-    },
-    {
-      "words": [
-        "Boromir"
-      ],
-      "denotation": "b"
     },
     {
       "words": [
@@ -58,57 +28,9 @@
     },
     {
       "words": [
-        "Gimli"
-      ],
-      "denotation": "m"
-    },
-    {
-      "words": [
-        "Galadriel"
-      ],
-      "denotation": "ga"
-    },
-    {
-      "words": [
-        "Bilbo"
-      ],
-      "denotation": "bi"
-    },
-    {
-      "words": [
-        "Strider"
-      ],
-      "denotation": "st"
-    },
-    {
-      "words": [
-        "Pippin"
-      ],
-      "denotation": "pi"
-    },
-    {
-      "words": [
-        "Tom"
-      ],
-      "denotation": "tm"
-    },
-    {
-      "words": [
         "Elrond"
       ],
       "denotation": "el"
-    },
-    {
-      "words": [
-        "Saruman"
-      ],
-      "denotation": "sr"
-    },
-    {
-      "words": [
-        "Moria"
-      ],
-      "denotation": "mr"
     },
     {
       "words": [

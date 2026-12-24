@@ -22,12 +22,6 @@
     },
     {
       "words": [
-        "Sam"
-      ],
-      "denotation": "s"
-    },
-    {
-      "words": [
         "Gandalf"
       ],
       "denotation": "g"
@@ -40,75 +34,15 @@
     },
     {
       "words": [
-        "Aragorn"
-      ],
-      "denotation": "a"
-    },
-    {
-      "words": [
-        "Boromir"
-      ],
-      "denotation": "b"
-    },
-    {
-      "words": [
-        "Legolas"
-      ],
-      "denotation": "l"
-    },
-    {
-      "words": [
-        "Gimli"
-      ],
-      "denotation": "m"
-    },
-    {
-      "words": [
-        "Galadriel"
-      ],
-      "denotation": "ga"
-    },
-    {
-      "words": [
-        "Bilbo"
-      ],
-      "denotation": "bi"
-    },
-    {
-      "words": [
         "Strider"
       ],
       "denotation": "st"
     },
     {
       "words": [
-        "Pippin"
-      ],
-      "denotation": "pi"
-    },
-    {
-      "words": [
-        "Tom"
-      ],
-      "denotation": "tm"
-    },
-    {
-      "words": [
-        "Elrond"
-      ],
-      "denotation": "el"
-    },
-    {
-      "words": [
         "Saruman"
       ],
       "denotation": "sr"
-    },
-    {
-      "words": [
-        "Moria"
-      ],
-      "denotation": "mr"
     },
     {
       "words": [
@@ -123,12 +57,6 @@
         "an"
       ],
       "denotation": "LX.X"
-    },
-    {
-      "words": [
-        "not"
-      ],
-      "denotation": "LP.Lx.~P(x)"
     },
     {
       "words": [
@@ -158,12 +86,6 @@
     },
     {
       "words": [
-        "elf"
-      ],
-      "denotation": "Lx.elf(x)"
-    },
-    {
-      "words": [
         "ranger"
       ],
       "denotation": "Lx.ranger(x)"
@@ -173,12 +95,6 @@
         "human"
       ],
       "denotation": "Lx.human(x)"
-    },
-    {
-      "words": [
-        "creature"
-      ],
-      "denotation": "Lx.creature(x)"
     },
     {
       "words": [

@@ -37,24 +37,6 @@
     },
     {
       "words": [
-        "Sauron"
-      ],
-      "denotation": "n"
-    },
-    {
-      "words": [
-        "Aragorn"
-      ],
-      "denotation": "a"
-    },
-    {
-      "words": [
-        "Boromir"
-      ],
-      "denotation": "b"
-    },
-    {
-      "words": [
         "Spot"
       ],
       "denotation": "sp"
@@ -82,20 +64,6 @@
         "smokes"
       ],
       "denotation": "λe.smoke(e)"
-    },
-    {
-      "words": [
-        "fears",
-        "fear"
-      ],
-      "denotation": "λe.fear(e)"
-    },
-    {
-      "words": [
-        "helps",
-        "help"
-      ],
-      "denotation": "λe.help(e)"
     },
     {
       "words": [
@@ -139,12 +107,6 @@
         "quickly"
       ],
       "denotation": "Le.quick(e)"
-    },
-    {
-      "words": [
-        "loudly"
-      ],
-      "denotation": "Le.loud(e)"
     },
     {
       "words": [

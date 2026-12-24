@@ -36,12 +36,6 @@
     },
     {
       "words": [
-        "John"
-      ],
-      "denotation": "j"
-    },
-    {
-      "words": [
         "Sue"
       ],
       "denotation": "su"
@@ -75,29 +69,10 @@
     },
     {
       "words": [
-        "ate",
-        "eat"
-      ],
-      "denotation": "Ly.Lx.*eat(x,y)"
-    },
-    {
-      "words": [
         "own",
         "owns"
       ],
       "denotation": "Ly.Lx.*own(x,y)"
-    },
-    {
-      "words": [
-        "two"
-      ],
-      "denotation": "Lx.|x|=2"
-    },
-    {
-      "words": [
-        "three"
-      ],
-      "denotation": "Lx.|x|=3"
     },
     {
       "words": [
@@ -119,12 +94,6 @@
     },
     {
       "words": [
-        "fish"
-      ],
-      "denotation": "fish"
-    },
-    {
-      "words": [
         "-s",
         "PL"
       ],
@@ -135,46 +104,6 @@
         "andE"
       ],
       "denotation": "Ly.Lz.z⊕y"
-    },
-    {
-      "words": [
-        "andS"
-      ],
-      "denotation": "Lq.Lp.[p & q]"
-    },
-    {
-      "words": [
-        "orS"
-      ],
-      "denotation": "Lq.Lp.[p ∨ q]"
-    },
-    {
-      "words": [
-        "andVP"
-      ],
-      "denotation": "LY.LX.Lx.[X(x) & Y(x)]"
-    },
-    {
-      "words": [
-        "andV"
-      ],
-      "denotation": "LR.LS.Ly.Lx.[S(y)(x) & R(y)(x)]"
-    },
-    {
-      "words": [
-        "is",
-        "are",
-        "a",
-        "be"
-      ],
-      "denotation": "LP.P"
-    },
-    {
-      "words": [
-        "the",
-        "theSUPR"
-      ],
-      "denotation": "LX.Ix.[X(x) & Ay[X(y) -> y≤x]]"
     },
     {
       "words": [

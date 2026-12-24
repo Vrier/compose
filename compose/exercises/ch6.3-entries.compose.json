@@ -30,12 +30,6 @@
     },
     {
       "words": [
-        "Gandalf"
-      ],
-      "denotation": "g"
-    },
-    {
-      "words": [
         "Bilbo"
       ],
       "denotation": "bi"
@@ -46,13 +40,6 @@
         "love"
       ],
       "denotation": "λy.λx.love(x,y)"
-    },
-    {
-      "words": [
-        "trusts",
-        "trust"
-      ],
-      "denotation": "λy.λx.trust(x,y)"
     },
     {
       "words": [

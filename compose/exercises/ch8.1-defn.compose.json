@@ -24,24 +24,6 @@
     },
     {
       "words": [
-        "Sam"
-      ],
-      "denotation": "s"
-    },
-    {
-      "words": [
-        "Gandalf"
-      ],
-      "denotation": "g"
-    },
-    {
-      "words": [
-        "Sauron"
-      ],
-      "denotation": "n"
-    },
-    {
-      "words": [
         "Aragorn"
       ],
       "denotation": "a"
@@ -72,39 +54,9 @@
     },
     {
       "words": [
-        "Bilbo"
-      ],
-      "denotation": "bi"
-    },
-    {
-      "words": [
-        "Strider"
-      ],
-      "denotation": "st"
-    },
-    {
-      "words": [
-        "Pippin"
-      ],
-      "denotation": "pi"
-    },
-    {
-      "words": [
-        "Tom"
-      ],
-      "denotation": "tm"
-    },
-    {
-      "words": [
         "Elrond"
       ],
       "denotation": "el"
-    },
-    {
-      "words": [
-        "Saruman"
-      ],
-      "denotation": "sr"
     },
     {
       "words": [
@@ -121,30 +73,9 @@
     },
     {
       "words": [
-        "a",
-        "an"
-      ],
-      "denotation": "LX.X"
-    },
-    {
-      "words": [
         "not"
       ],
       "denotation": "LP.Lx.~P(x)"
-    },
-    {
-      "words": [
-        "doesn't",
-        "doesnt",
-        "does-not"
-      ],
-      "denotation": "LP.Lx.~P(x)"
-    },
-    {
-      "words": [
-        "hobbit"
-      ],
-      "denotation": "Lx.hobbit(x)"
     },
     {
       "words": [
@@ -160,33 +91,9 @@
     },
     {
       "words": [
-        "ranger"
-      ],
-      "denotation": "Lx.ranger(x)"
-    },
-    {
-      "words": [
-        "human"
-      ],
-      "denotation": "Lx.human(x)"
-    },
-    {
-      "words": [
         "king"
       ],
       "denotation": "Lx.king(x)"
-    },
-    {
-      "words": [
-        "creature"
-      ],
-      "denotation": "Lx.creature(x)"
-    },
-    {
-      "words": [
-        "Gondorian"
-      ],
-      "denotation": "Lx.gondorian(x)"
     },
     {
       "words": [
@@ -229,20 +136,6 @@
     },
     {
       "words": [
-        "fears",
-        "fear"
-      ],
-      "denotation": "Ly.Lx.fear(x,y)"
-    },
-    {
-      "words": [
-        "flees",
-        "flee"
-      ],
-      "denotation": "Ly.Lx.flee(x,y)"
-    },
-    {
-      "words": [
         "flees-to",
         "flee-to"
       ],
@@ -278,23 +171,10 @@
     },
     {
       "words": [
-        "summons",
-        "summon"
-      ],
-      "denotation": "Ly.Lx.summon(x,y)"
-    },
-    {
-      "words": [
         "pass",
         "passes"
       ],
       "denotation": "Lx.pass(x)"
-    },
-    {
-      "words": [
-        "with"
-      ],
-      "denotation": "Ly.Lx.with(x,y)"
     },
     {
       "words": [
@@ -424,13 +304,6 @@
         "Every"
       ],
       "denotation": "LX.LY.Ax[X(x) -> Y(x)]"
-    },
-    {
-      "words": [
-        "some",
-        "Some"
-      ],
-      "denotation": "LX.LY.Ex[X(x) & Y(x)]"
     },
     {
       "words": [

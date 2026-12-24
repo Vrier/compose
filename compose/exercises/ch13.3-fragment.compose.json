@@ -89,14 +89,6 @@
     },
     {
       "words": [
-        "wants",
-        "want",
-        "wanted"
-      ],
-      "denotation": "λV.∃e[want(e) ∧ V(e)]"
-    },
-    {
-      "words": [
         "loudly"
       ],
       "denotation": "λQ.λV.Q(λe[loud(e) ∧ V(e)])"

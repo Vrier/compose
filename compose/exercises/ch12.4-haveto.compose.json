@@ -37,42 +37,10 @@
     },
     {
       "words": [
-        "Sauron"
-      ],
-      "denotation": "n"
-    },
-    {
-      "words": [
-        "Aragorn"
-      ],
-      "denotation": "a"
-    },
-    {
-      "words": [
-        "Boromir"
-      ],
-      "denotation": "b"
-    },
-    {
-      "words": [
         "rides",
         "ride"
       ],
       "denotation": "Lx.ride(w0,x)"
-    },
-    {
-      "words": [
-        "sings",
-        "sing"
-      ],
-      "denotation": "Lx.sing(w0,x)"
-    },
-    {
-      "words": [
-        "rests",
-        "rest"
-      ],
-      "denotation": "Lx.rest(w0,x)"
     },
     {
       "words": [

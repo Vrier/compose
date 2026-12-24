@@ -91,36 +91,6 @@
           },
           {
             "words": [
-              "Aragorn"
-            ],
-            "denotation": "a"
-          },
-          {
-            "words": [
-              "Boromir"
-            ],
-            "denotation": "b"
-          },
-          {
-            "words": [
-              "Legolas"
-            ],
-            "denotation": "l"
-          },
-          {
-            "words": [
-              "Gimli"
-            ],
-            "denotation": "m"
-          },
-          {
-            "words": [
-              "Galadriel"
-            ],
-            "denotation": "ga"
-          },
-          {
-            "words": [
               "Bilbo"
             ],
             "denotation": "bi"
@@ -139,48 +109,10 @@
           },
           {
             "words": [
-              "Tom"
-            ],
-            "denotation": "tm"
-          },
-          {
-            "words": [
-              "Elrond"
-            ],
-            "denotation": "el"
-          },
-          {
-            "words": [
-              "Saruman"
-            ],
-            "denotation": "sr"
-          },
-          {
-            "words": [
-              "Moria"
-            ],
-            "denotation": "mr"
-          },
-          {
-            "words": [
               "runs",
               "run"
             ],
             "denotation": "Lx.run(x)"
-          },
-          {
-            "words": [
-              "sings",
-              "sing"
-            ],
-            "denotation": "Lx.sing(x)"
-          },
-          {
-            "words": [
-              "sleeps",
-              "sleep"
-            ],
-            "denotation": "Lx.sleep(x)"
           },
           {
             "words": [
@@ -205,13 +137,6 @@
           },
           {
             "words": [
-              "laughs",
-              "laugh"
-            ],
-            "denotation": "Lx.laugh(x)"
-          },
-          {
-            "words": [
               "loves",
               "love"
             ],
@@ -223,13 +148,6 @@
               "trust"
             ],
             "denotation": "Ly.Lx.trust(x,y)"
-          },
-          {
-            "words": [
-              "fears",
-              "fear"
-            ],
-            "denotation": "Ly.Lx.fear(x,y)"
           },
           {
             "words": [
@@ -249,12 +167,6 @@
               "wizard"
             ],
             "denotation": "Lx.wizard(x)"
-          },
-          {
-            "words": [
-              "elf"
-            ],
-            "denotation": "Lx.elf(x)"
           },
           {
             "words": [
@@ -730,12 +642,6 @@
         "lexicon": [
           {
             "words": [
-              "Frodo"
-            ],
-            "denotation": "f"
-          },
-          {
-            "words": [
               "Sam"
             ],
             "denotation": "s"
@@ -757,86 +663,6 @@
               "Aragorn"
             ],
             "denotation": "a"
-          },
-          {
-            "words": [
-              "Boromir"
-            ],
-            "denotation": "b"
-          },
-          {
-            "words": [
-              "Legolas"
-            ],
-            "denotation": "l"
-          },
-          {
-            "words": [
-              "Gimli"
-            ],
-            "denotation": "m"
-          },
-          {
-            "words": [
-              "Galadriel"
-            ],
-            "denotation": "ga"
-          },
-          {
-            "words": [
-              "Bilbo"
-            ],
-            "denotation": "bi"
-          },
-          {
-            "words": [
-              "Strider"
-            ],
-            "denotation": "st"
-          },
-          {
-            "words": [
-              "Pippin"
-            ],
-            "denotation": "pi"
-          },
-          {
-            "words": [
-              "Tom"
-            ],
-            "denotation": "tm"
-          },
-          {
-            "words": [
-              "Elrond"
-            ],
-            "denotation": "el"
-          },
-          {
-            "words": [
-              "Saruman"
-            ],
-            "denotation": "sr"
-          },
-          {
-            "words": [
-              "Moria"
-            ],
-            "denotation": "mr"
-          },
-          {
-            "words": [
-              "runs",
-              "run"
-            ],
-            "denotation": "Lx.run(x)"
-          },
-          {
-            "words": [
-              "sings",
-              "sing"
-            ],
-            "denotation": "Lx.sing(x)"
           },
           {
             "words": [
@@ -898,21 +724,9 @@
           },
           {
             "words": [
-              "magical"
-            ],
-            "denotation": "Lx.magical(x)"
-          },
-          {
-            "words": [
               "beautiful"
             ],
             "denotation": "Lx.beautiful(x)"
-          },
-          {
-            "words": [
-              "late"
-            ],
-            "denotation": "Lx.late(x)"
           },
           {
             "words": [
@@ -1317,12 +1131,6 @@
           },
           {
             "words": [
-              "Gandalf"
-            ],
-            "denotation": "g"
-          },
-          {
-            "words": [
               "Bilbo"
             ],
             "denotation": "bi"
@@ -1333,13 +1141,6 @@
               "love"
             ],
             "denotation": "λy.λx.love(x,y)"
-          },
-          {
-            "words": [
-              "trusts",
-              "trust"
-            ],
-            "denotation": "λy.λx.trust(x,y)"
           },
           {
             "words": [
@@ -1778,12 +1579,6 @@
           },
           {
             "words": [
-              "Sam"
-            ],
-            "denotation": "s"
-          },
-          {
-            "words": [
               "Boromir"
             ],
             "denotation": "b"
@@ -1984,57 +1779,9 @@
         "lexicon": [
           {
             "words": [
-              "Frodo"
-            ],
-            "denotation": "f"
-          },
-          {
-            "words": [
-              "Sam"
-            ],
-            "denotation": "s"
-          },
-          {
-            "words": [
-              "Gandalf"
-            ],
-            "denotation": "g"
-          },
-          {
-            "words": [
               "Sauron"
             ],
             "denotation": "n"
-          },
-          {
-            "words": [
-              "Aragorn"
-            ],
-            "denotation": "a"
-          },
-          {
-            "words": [
-              "Boromir"
-            ],
-            "denotation": "b"
-          },
-          {
-            "words": [
-              "Legolas"
-            ],
-            "denotation": "l"
-          },
-          {
-            "words": [
-              "Gimli"
-            ],
-            "denotation": "m"
-          },
-          {
-            "words": [
-              "Galadriel"
-            ],
-            "denotation": "ga"
           },
           {
             "words": [
@@ -2062,24 +1809,6 @@
           },
           {
             "words": [
-              "Elrond"
-            ],
-            "denotation": "el"
-          },
-          {
-            "words": [
-              "Saruman"
-            ],
-            "denotation": "sr"
-          },
-          {
-            "words": [
-              "Moria"
-            ],
-            "denotation": "mr"
-          },
-          {
-            "words": [
               "is",
               "are"
             ],
@@ -2100,14 +1829,6 @@
           },
           {
             "words": [
-              "doesn't",
-              "doesnt",
-              "does-not"
-            ],
-            "denotation": "LP.Lx.~P(x)"
-          },
-          {
-            "words": [
               "hobbit"
             ],
             "denotation": "Lx.hobbit(x)"
@@ -2117,12 +1838,6 @@
               "wizard"
             ],
             "denotation": "Lx.wizard(x)"
-          },
-          {
-            "words": [
-              "elf"
-            ],
-            "denotation": "Lx.elf(x)"
           },
           {
             "words": [
@@ -2420,57 +2135,9 @@
         "lexicon": [
           {
             "words": [
-              "Frodo"
-            ],
-            "denotation": "f"
-          },
-          {
-            "words": [
-              "Sam"
-            ],
-            "denotation": "s"
-          },
-          {
-            "words": [
-              "Gandalf"
-            ],
-            "denotation": "g"
-          },
-          {
-            "words": [
               "Sauron"
             ],
             "denotation": "n"
-          },
-          {
-            "words": [
-              "Aragorn"
-            ],
-            "denotation": "a"
-          },
-          {
-            "words": [
-              "Boromir"
-            ],
-            "denotation": "b"
-          },
-          {
-            "words": [
-              "Legolas"
-            ],
-            "denotation": "l"
-          },
-          {
-            "words": [
-              "Gimli"
-            ],
-            "denotation": "m"
-          },
-          {
-            "words": [
-              "Galadriel"
-            ],
-            "denotation": "ga"
           },
           {
             "words": [
@@ -2495,24 +2162,6 @@
               "Tom"
             ],
             "denotation": "tm"
-          },
-          {
-            "words": [
-              "Elrond"
-            ],
-            "denotation": "el"
-          },
-          {
-            "words": [
-              "Saruman"
-            ],
-            "denotation": "sr"
-          },
-          {
-            "words": [
-              "Moria"
-            ],
-            "denotation": "mr"
           },
           {
             "words": [
@@ -2545,12 +2194,6 @@
               "wizard"
             ],
             "denotation": "Lx.wizard(x)"
-          },
-          {
-            "words": [
-              "elf"
-            ],
-            "denotation": "Lx.elf(x)"
           },
           {
             "words": [
@@ -2821,12 +2464,6 @@
           },
           {
             "words": [
-              "Sam"
-            ],
-            "denotation": "s"
-          },
-          {
-            "words": [
               "Gandalf"
             ],
             "denotation": "g"
@@ -2839,75 +2476,15 @@
           },
           {
             "words": [
-              "Aragorn"
-            ],
-            "denotation": "a"
-          },
-          {
-            "words": [
-              "Boromir"
-            ],
-            "denotation": "b"
-          },
-          {
-            "words": [
-              "Legolas"
-            ],
-            "denotation": "l"
-          },
-          {
-            "words": [
-              "Gimli"
-            ],
-            "denotation": "m"
-          },
-          {
-            "words": [
-              "Galadriel"
-            ],
-            "denotation": "ga"
-          },
-          {
-            "words": [
-              "Bilbo"
-            ],
-            "denotation": "bi"
-          },
-          {
-            "words": [
               "Strider"
             ],
             "denotation": "st"
           },
           {
             "words": [
-              "Pippin"
-            ],
-            "denotation": "pi"
-          },
-          {
-            "words": [
-              "Tom"
-            ],
-            "denotation": "tm"
-          },
-          {
-            "words": [
-              "Elrond"
-            ],
-            "denotation": "el"
-          },
-          {
-            "words": [
               "Saruman"
             ],
             "denotation": "sr"
-          },
-          {
-            "words": [
-              "Moria"
-            ],
-            "denotation": "mr"
           },
           {
             "words": [
@@ -2922,12 +2499,6 @@
               "an"
             ],
             "denotation": "LX.X"
-          },
-          {
-            "words": [
-              "not"
-            ],
-            "denotation": "LP.Lx.~P(x)"
           },
           {
             "words": [
@@ -2957,12 +2528,6 @@
           },
           {
             "words": [
-              "elf"
-            ],
-            "denotation": "Lx.elf(x)"
-          },
-          {
-            "words": [
               "ranger"
             ],
             "denotation": "Lx.ranger(x)"
@@ -2972,12 +2537,6 @@
               "human"
             ],
             "denotation": "Lx.human(x)"
-          },
-          {
-            "words": [
-              "creature"
-            ],
-            "denotation": "Lx.creature(x)"
           },
           {
             "words": [
@@ -3277,81 +2836,15 @@
           },
           {
             "words": [
-              "Sauron"
-            ],
-            "denotation": "n"
-          },
-          {
-            "words": [
-              "Aragorn"
-            ],
-            "denotation": "a"
-          },
-          {
-            "words": [
-              "Boromir"
-            ],
-            "denotation": "b"
-          },
-          {
-            "words": [
               "Legolas"
             ],
             "denotation": "l"
           },
           {
             "words": [
-              "Gimli"
-            ],
-            "denotation": "m"
-          },
-          {
-            "words": [
-              "Galadriel"
-            ],
-            "denotation": "ga"
-          },
-          {
-            "words": [
-              "Bilbo"
-            ],
-            "denotation": "bi"
-          },
-          {
-            "words": [
-              "Strider"
-            ],
-            "denotation": "st"
-          },
-          {
-            "words": [
-              "Pippin"
-            ],
-            "denotation": "pi"
-          },
-          {
-            "words": [
-              "Tom"
-            ],
-            "denotation": "tm"
-          },
-          {
-            "words": [
               "Elrond"
             ],
             "denotation": "el"
-          },
-          {
-            "words": [
-              "Saruman"
-            ],
-            "denotation": "sr"
-          },
-          {
-            "words": [
-              "Moria"
-            ],
-            "denotation": "mr"
           },
           {
             "words": [
@@ -3477,12 +2970,6 @@
               "No"
             ],
             "denotation": "LX.LY.~Ex[X(x) & Y(x)]"
-          },
-          {
-            "words": [
-              "the"
-            ],
-            "denotation": "LX.Ix.X(x)"
           },
           {
             "words": [
@@ -3715,39 +3202,9 @@
         "lexicon": [
           {
             "words": [
-              "Frodo"
-            ],
-            "denotation": "f"
-          },
-          {
-            "words": [
-              "Sam"
-            ],
-            "denotation": "s"
-          },
-          {
-            "words": [
               "Gandalf"
             ],
             "denotation": "g"
-          },
-          {
-            "words": [
-              "Sauron"
-            ],
-            "denotation": "n"
-          },
-          {
-            "words": [
-              "Aragorn"
-            ],
-            "denotation": "a"
-          },
-          {
-            "words": [
-              "Boromir"
-            ],
-            "denotation": "b"
           },
           {
             "words": [
@@ -3757,57 +3214,9 @@
           },
           {
             "words": [
-              "Gimli"
-            ],
-            "denotation": "m"
-          },
-          {
-            "words": [
-              "Galadriel"
-            ],
-            "denotation": "ga"
-          },
-          {
-            "words": [
-              "Bilbo"
-            ],
-            "denotation": "bi"
-          },
-          {
-            "words": [
-              "Strider"
-            ],
-            "denotation": "st"
-          },
-          {
-            "words": [
-              "Pippin"
-            ],
-            "denotation": "pi"
-          },
-          {
-            "words": [
-              "Tom"
-            ],
-            "denotation": "tm"
-          },
-          {
-            "words": [
               "Elrond"
             ],
             "denotation": "el"
-          },
-          {
-            "words": [
-              "Saruman"
-            ],
-            "denotation": "sr"
-          },
-          {
-            "words": [
-              "Moria"
-            ],
-            "denotation": "mr"
           },
           {
             "words": [
@@ -4152,93 +3561,15 @@
           },
           {
             "words": [
-              "Sam"
-            ],
-            "denotation": "s"
-          },
-          {
-            "words": [
-              "Gandalf"
-            ],
-            "denotation": "g"
-          },
-          {
-            "words": [
-              "Sauron"
-            ],
-            "denotation": "n"
-          },
-          {
-            "words": [
               "Aragorn"
             ],
             "denotation": "a"
           },
           {
             "words": [
-              "Boromir"
-            ],
-            "denotation": "b"
-          },
-          {
-            "words": [
-              "Legolas"
-            ],
-            "denotation": "l"
-          },
-          {
-            "words": [
-              "Gimli"
-            ],
-            "denotation": "m"
-          },
-          {
-            "words": [
-              "Galadriel"
-            ],
-            "denotation": "ga"
-          },
-          {
-            "words": [
-              "Bilbo"
-            ],
-            "denotation": "bi"
-          },
-          {
-            "words": [
               "Strider"
             ],
             "denotation": "st"
-          },
-          {
-            "words": [
-              "Pippin"
-            ],
-            "denotation": "pi"
-          },
-          {
-            "words": [
-              "Tom"
-            ],
-            "denotation": "tm"
-          },
-          {
-            "words": [
-              "Elrond"
-            ],
-            "denotation": "el"
-          },
-          {
-            "words": [
-              "Saruman"
-            ],
-            "denotation": "sr"
-          },
-          {
-            "words": [
-              "Moria"
-            ],
-            "denotation": "mr"
           },
           {
             "words": [
@@ -4264,27 +3595,9 @@
           },
           {
             "words": [
-              "not"
-            ],
-            "denotation": "LP.Lx.~P(x)"
-          },
-          {
-            "words": [
-              "hobbit"
-            ],
-            "denotation": "Lx.hobbit(x)"
-          },
-          {
-            "words": [
               "wizard"
             ],
             "denotation": "Lx.wizard(x)"
-          },
-          {
-            "words": [
-              "elf"
-            ],
-            "denotation": "Lx.elf(x)"
           },
           {
             "words": [
@@ -4309,18 +3622,6 @@
               "dwarf"
             ],
             "denotation": "Lx.dwarf(x)"
-          },
-          {
-            "words": [
-              "brave"
-            ],
-            "denotation": "Lx.brave(x)"
-          },
-          {
-            "words": [
-              "wise"
-            ],
-            "denotation": "Lx.wise(x)"
           },
           {
             "words": [
@@ -4673,24 +3974,6 @@
           },
           {
             "words": [
-              "Sam"
-            ],
-            "denotation": "s"
-          },
-          {
-            "words": [
-              "Gandalf"
-            ],
-            "denotation": "g"
-          },
-          {
-            "words": [
-              "Sauron"
-            ],
-            "denotation": "n"
-          },
-          {
-            "words": [
               "Aragorn"
             ],
             "denotation": "a"
@@ -4721,39 +4004,9 @@
           },
           {
             "words": [
-              "Bilbo"
-            ],
-            "denotation": "bi"
-          },
-          {
-            "words": [
-              "Strider"
-            ],
-            "denotation": "st"
-          },
-          {
-            "words": [
-              "Pippin"
-            ],
-            "denotation": "pi"
-          },
-          {
-            "words": [
-              "Tom"
-            ],
-            "denotation": "tm"
-          },
-          {
-            "words": [
               "Elrond"
             ],
             "denotation": "el"
-          },
-          {
-            "words": [
-              "Saruman"
-            ],
-            "denotation": "sr"
           },
           {
             "words": [
@@ -4770,30 +4023,9 @@
           },
           {
             "words": [
-              "a",
-              "an"
-            ],
-            "denotation": "LX.X"
-          },
-          {
-            "words": [
               "not"
             ],
             "denotation": "LP.Lx.~P(x)"
-          },
-          {
-            "words": [
-              "doesn't",
-              "doesnt",
-              "does-not"
-            ],
-            "denotation": "LP.Lx.~P(x)"
-          },
-          {
-            "words": [
-              "hobbit"
-            ],
-            "denotation": "Lx.hobbit(x)"
           },
           {
             "words": [
@@ -4809,33 +4041,9 @@
           },
           {
             "words": [
-              "ranger"
-            ],
-            "denotation": "Lx.ranger(x)"
-          },
-          {
-            "words": [
-              "human"
-            ],
-            "denotation": "Lx.human(x)"
-          },
-          {
-            "words": [
               "king"
             ],
             "denotation": "Lx.king(x)"
-          },
-          {
-            "words": [
-              "creature"
-            ],
-            "denotation": "Lx.creature(x)"
-          },
-          {
-            "words": [
-              "Gondorian"
-            ],
-            "denotation": "Lx.gondorian(x)"
           },
           {
             "words": [
@@ -4878,20 +4086,6 @@
           },
           {
             "words": [
-              "fears",
-              "fear"
-            ],
-            "denotation": "Ly.Lx.fear(x,y)"
-          },
-          {
-            "words": [
-              "flees",
-              "flee"
-            ],
-            "denotation": "Ly.Lx.flee(x,y)"
-          },
-          {
-            "words": [
               "flees-to",
               "flee-to"
             ],
@@ -4927,23 +4121,10 @@
           },
           {
             "words": [
-              "summons",
-              "summon"
-            ],
-            "denotation": "Ly.Lx.summon(x,y)"
-          },
-          {
-            "words": [
               "pass",
               "passes"
             ],
             "denotation": "Lx.pass(x)"
-          },
-          {
-            "words": [
-              "with"
-            ],
-            "denotation": "Ly.Lx.with(x,y)"
           },
           {
             "words": [
@@ -5073,13 +4254,6 @@
               "Every"
             ],
             "denotation": "LX.LY.Ax[X(x) -> Y(x)]"
-          },
-          {
-            "words": [
-              "some",
-              "Some"
-            ],
-            "denotation": "LX.LY.Ex[X(x) & Y(x)]"
           },
           {
             "words": [
@@ -5449,12 +4623,6 @@
           }
         },
         "lexicon": [
-          {
-            "words": [
-              "Frodo"
-            ],
-            "denotation": "f"
-          },
           {
             "words": [
               "Galadriel"
@@ -5848,12 +5016,6 @@
           },
           {
             "words": [
-              "elf"
-            ],
-            "denotation": "Lx.elf(x)"
-          },
-          {
-            "words": [
               "white"
             ],
             "denotation": "Lx.white(x)"
@@ -5875,12 +5037,6 @@
               "wise"
             ],
             "denotation": "Lx.wise(x)"
-          },
-          {
-            "words": [
-              "new"
-            ],
-            "denotation": "Lx.new(x)"
           },
           {
             "words": [
@@ -5909,13 +5065,6 @@
               "Some"
             ],
             "denotation": "LX.LY.Ex[X(x) & Y(x)]"
-          },
-          {
-            "words": [
-              "no",
-              "No"
-            ],
-            "denotation": "LX.LY.~Ex[X(x) & Y(x)]"
           },
           {
             "words": [
@@ -6075,81 +5224,9 @@
           },
           {
             "words": [
-              "Sauron"
-            ],
-            "denotation": "n"
-          },
-          {
-            "words": [
               "Aragorn"
             ],
             "denotation": "a"
-          },
-          {
-            "words": [
-              "Boromir"
-            ],
-            "denotation": "b"
-          },
-          {
-            "words": [
-              "Legolas"
-            ],
-            "denotation": "l"
-          },
-          {
-            "words": [
-              "Gimli"
-            ],
-            "denotation": "m"
-          },
-          {
-            "words": [
-              "Galadriel"
-            ],
-            "denotation": "ga"
-          },
-          {
-            "words": [
-              "Bilbo"
-            ],
-            "denotation": "bi"
-          },
-          {
-            "words": [
-              "Strider"
-            ],
-            "denotation": "st"
-          },
-          {
-            "words": [
-              "Pippin"
-            ],
-            "denotation": "pi"
-          },
-          {
-            "words": [
-              "Tom"
-            ],
-            "denotation": "tm"
-          },
-          {
-            "words": [
-              "Elrond"
-            ],
-            "denotation": "el"
-          },
-          {
-            "words": [
-              "Saruman"
-            ],
-            "denotation": "sr"
-          },
-          {
-            "words": [
-              "Moria"
-            ],
-            "denotation": "mr"
           },
           {
             "words": [
@@ -6171,13 +5248,6 @@
               "rest"
             ],
             "denotation": "Lx.rest(x)"
-          },
-          {
-            "words": [
-              "meets",
-              "meet"
-            ],
-            "denotation": "Lx.meet(x)"
           },
           {
             "words": [
@@ -6209,33 +5279,9 @@
           },
           {
             "words": [
-              "hobbit"
-            ],
-            "denotation": "Lx.hobbit(x)"
-          },
-          {
-            "words": [
-              "elf"
-            ],
-            "denotation": "Lx.elf(x)"
-          },
-          {
-            "words": [
-              "dwarf"
-            ],
-            "denotation": "Lx.dwarf(x)"
-          },
-          {
-            "words": [
               "ring"
             ],
             "denotation": "Lx.ring(x)"
-          },
-          {
-            "words": [
-              "sword"
-            ],
-            "denotation": "Lx.sword(x)"
           },
           {
             "words": [
@@ -6245,65 +5291,9 @@
           },
           {
             "words": [
-              "hobbits"
-            ],
-            "denotation": "Lx.*hobbit(x)"
-          },
-          {
-            "words": [
-              "elves"
-            ],
-            "denotation": "Lx.*elf(x)"
-          },
-          {
-            "words": [
-              "dwarves"
-            ],
-            "denotation": "Lx.*dwarf(x)"
-          },
-          {
-            "words": [
-              "rings"
-            ],
-            "denotation": "Lx.*ring(x)"
-          },
-          {
-            "words": [
-              "swords"
-            ],
-            "denotation": "Lx.*sword(x)"
-          },
-          {
-            "words": [
               "the"
             ],
             "denotation": "LX.Ix.X(x)"
-          },
-          {
-            "words": [
-              "every",
-              "Every"
-            ],
-            "denotation": "LX.LY.Ax[X(x) -> Y(x)]"
-          },
-          {
-            "words": [
-              "some",
-              "Some"
-            ],
-            "denotation": "LX.LY.Ex[X(x) & Y(x)]"
-          },
-          {
-            "words": [
-              "a"
-            ],
-            "denotation": "LX.LY.Ex[X(x) & Y(x)]"
-          },
-          {
-            "words": [
-              "theSUPR"
-            ],
-            "denotation": "LX.Ix.[X(x) & Ay[X(y) -> y≤x]]"
           },
           {
             "words": [
@@ -6343,41 +5333,10 @@
           },
           {
             "words": [
-              "orDP"
-            ],
-            "denotation": "LT.LU.LP.[U(P) ∨ T(P)]"
-          },
-          {
-            "words": [
-              "andE"
-            ],
-            "denotation": "Ly.Lz.z⊕y"
-          },
-          {
-            "words": [
-              "part"
-            ],
-            "denotation": "Ly.Lx.x≤y"
-          },
-          {
-            "words": [
-              "carry_coll"
-            ],
-            "denotation": "Ly.Lx.carry_coll(x,y)"
-          },
-          {
-            "words": [
               "smokes",
               "smoke"
             ],
             "denotation": "Lx.smoke(x)"
-          },
-          {
-            "words": [
-              "drinks",
-              "drink"
-            ],
-            "denotation": "Lx.drink(x)"
           },
           {
             "words": [
@@ -6584,84 +5543,6 @@
           },
           {
             "words": [
-              "Sauron"
-            ],
-            "denotation": "n"
-          },
-          {
-            "words": [
-              "Aragorn"
-            ],
-            "denotation": "a"
-          },
-          {
-            "words": [
-              "Boromir"
-            ],
-            "denotation": "b"
-          },
-          {
-            "words": [
-              "Legolas"
-            ],
-            "denotation": "l"
-          },
-          {
-            "words": [
-              "Gimli"
-            ],
-            "denotation": "m"
-          },
-          {
-            "words": [
-              "Galadriel"
-            ],
-            "denotation": "ga"
-          },
-          {
-            "words": [
-              "Bilbo"
-            ],
-            "denotation": "bi"
-          },
-          {
-            "words": [
-              "Strider"
-            ],
-            "denotation": "st"
-          },
-          {
-            "words": [
-              "Pippin"
-            ],
-            "denotation": "pi"
-          },
-          {
-            "words": [
-              "Tom"
-            ],
-            "denotation": "tm"
-          },
-          {
-            "words": [
-              "Elrond"
-            ],
-            "denotation": "el"
-          },
-          {
-            "words": [
-              "Saruman"
-            ],
-            "denotation": "sr"
-          },
-          {
-            "words": [
-              "Moria"
-            ],
-            "denotation": "mr"
-          },
-          {
-            "words": [
               "rides",
               "ride"
             ],
@@ -6676,45 +5557,10 @@
           },
           {
             "words": [
-              "rests",
-              "rest"
-            ],
-            "denotation": "Lx.rest(x)"
-          },
-          {
-            "words": [
-              "meets",
-              "meet"
-            ],
-            "denotation": "Lx.meet(x)"
-          },
-          {
-            "words": [
-              "carries",
-              "carry"
-            ],
-            "denotation": "Ly.Lx.carry(x,y)"
-          },
-          {
-            "words": [
               "guards",
               "guard"
             ],
             "denotation": "Ly.Lx.guard(x,y)"
-          },
-          {
-            "words": [
-              "reads",
-              "read"
-            ],
-            "denotation": "Ly.Lx.read(x,y)"
-          },
-          {
-            "words": [
-              "finds",
-              "find"
-            ],
-            "denotation": "Ly.Lx.find(x,y)"
           },
           {
             "words": [
@@ -6742,48 +5588,6 @@
           },
           {
             "words": [
-              "sword"
-            ],
-            "denotation": "Lx.sword(x)"
-          },
-          {
-            "words": [
-              "map"
-            ],
-            "denotation": "Lx.map(x)"
-          },
-          {
-            "words": [
-              "hobbits"
-            ],
-            "denotation": "Lx.*hobbit(x)"
-          },
-          {
-            "words": [
-              "elves"
-            ],
-            "denotation": "Lx.*elf(x)"
-          },
-          {
-            "words": [
-              "dwarves"
-            ],
-            "denotation": "Lx.*dwarf(x)"
-          },
-          {
-            "words": [
-              "rings"
-            ],
-            "denotation": "Lx.*ring(x)"
-          },
-          {
-            "words": [
-              "swords"
-            ],
-            "denotation": "Lx.*sword(x)"
-          },
-          {
-            "words": [
               "the"
             ],
             "denotation": "LX.Ix.X(x)"
@@ -6804,48 +5608,6 @@
           },
           {
             "words": [
-              "a"
-            ],
-            "denotation": "LX.LY.Ex[X(x) & Y(x)]"
-          },
-          {
-            "words": [
-              "theSUPR"
-            ],
-            "denotation": "LX.Ix.[X(x) & Ay[X(y) -> y≤x]]"
-          },
-          {
-            "words": [
-              "andS"
-            ],
-            "denotation": "Lq.Lp.[p & q]"
-          },
-          {
-            "words": [
-              "orS"
-            ],
-            "denotation": "Lq.Lp.[p ∨ q]"
-          },
-          {
-            "words": [
-              "andVP"
-            ],
-            "denotation": "LQ.LP.Lx.[P(x) & Q(x)]"
-          },
-          {
-            "words": [
-              "orVP"
-            ],
-            "denotation": "LQ.LP.Lx.[P(x) ∨ Q(x)]"
-          },
-          {
-            "words": [
-              "andV"
-            ],
-            "denotation": "LR.LS.Ly.Lx.[S(y)(x) & R(y)(x)]"
-          },
-          {
-            "words": [
               "andDP"
             ],
             "denotation": "LT.LU.LP.[U(P) & T(P)]"
@@ -6855,24 +5617,6 @@
               "orDP"
             ],
             "denotation": "LT.LU.LP.[U(P) ∨ T(P)]"
-          },
-          {
-            "words": [
-              "andE"
-            ],
-            "denotation": "Ly.Lz.z⊕y"
-          },
-          {
-            "words": [
-              "part"
-            ],
-            "denotation": "Ly.Lx.x≤y"
-          },
-          {
-            "words": [
-              "carry_coll"
-            ],
-            "denotation": "Ly.Lx.carry_coll(x,y)"
           }
         ],
         "rules": {
@@ -7005,81 +5749,9 @@
           },
           {
             "words": [
-              "Sauron"
-            ],
-            "denotation": "n"
-          },
-          {
-            "words": [
               "Aragorn"
             ],
             "denotation": "a"
-          },
-          {
-            "words": [
-              "Boromir"
-            ],
-            "denotation": "b"
-          },
-          {
-            "words": [
-              "Legolas"
-            ],
-            "denotation": "l"
-          },
-          {
-            "words": [
-              "Gimli"
-            ],
-            "denotation": "m"
-          },
-          {
-            "words": [
-              "Galadriel"
-            ],
-            "denotation": "ga"
-          },
-          {
-            "words": [
-              "Bilbo"
-            ],
-            "denotation": "bi"
-          },
-          {
-            "words": [
-              "Strider"
-            ],
-            "denotation": "st"
-          },
-          {
-            "words": [
-              "Pippin"
-            ],
-            "denotation": "pi"
-          },
-          {
-            "words": [
-              "Tom"
-            ],
-            "denotation": "tm"
-          },
-          {
-            "words": [
-              "Elrond"
-            ],
-            "denotation": "el"
-          },
-          {
-            "words": [
-              "Saruman"
-            ],
-            "denotation": "sr"
-          },
-          {
-            "words": [
-              "Moria"
-            ],
-            "denotation": "mr"
           },
           {
             "words": [
@@ -7097,81 +5769,9 @@
           },
           {
             "words": [
-              "rests",
-              "rest"
-            ],
-            "denotation": "Lx.rest(x)"
-          },
-          {
-            "words": [
-              "meets",
-              "meet"
-            ],
-            "denotation": "Lx.meet(x)"
-          },
-          {
-            "words": [
-              "carries",
-              "carry"
-            ],
-            "denotation": "Ly.Lx.carry(x,y)"
-          },
-          {
-            "words": [
-              "guards",
-              "guard"
-            ],
-            "denotation": "Ly.Lx.guard(x,y)"
-          },
-          {
-            "words": [
-              "reads",
-              "read"
-            ],
-            "denotation": "Ly.Lx.read(x,y)"
-          },
-          {
-            "words": [
-              "finds",
-              "find"
-            ],
-            "denotation": "Ly.Lx.find(x,y)"
-          },
-          {
-            "words": [
-              "hobbit"
-            ],
-            "denotation": "Lx.hobbit(x)"
-          },
-          {
-            "words": [
-              "elf"
-            ],
-            "denotation": "Lx.elf(x)"
-          },
-          {
-            "words": [
-              "dwarf"
-            ],
-            "denotation": "Lx.dwarf(x)"
-          },
-          {
-            "words": [
               "ring"
             ],
             "denotation": "Lx.ring(x)"
-          },
-          {
-            "words": [
-              "sword"
-            ],
-            "denotation": "Lx.sword(x)"
-          },
-          {
-            "words": [
-              "map"
-            ],
-            "denotation": "Lx.map(x)"
           },
           {
             "words": [
@@ -7187,95 +5787,9 @@
           },
           {
             "words": [
-              "dwarves"
-            ],
-            "denotation": "Lx.*dwarf(x)"
-          },
-          {
-            "words": [
-              "rings"
-            ],
-            "denotation": "Lx.*ring(x)"
-          },
-          {
-            "words": [
-              "swords"
-            ],
-            "denotation": "Lx.*sword(x)"
-          },
-          {
-            "words": [
               "the"
             ],
             "denotation": "LX.Ix.X(x)"
-          },
-          {
-            "words": [
-              "every",
-              "Every"
-            ],
-            "denotation": "LX.LY.Ax[X(x) -> Y(x)]"
-          },
-          {
-            "words": [
-              "some",
-              "Some"
-            ],
-            "denotation": "LX.LY.Ex[X(x) & Y(x)]"
-          },
-          {
-            "words": [
-              "a"
-            ],
-            "denotation": "LX.LY.Ex[X(x) & Y(x)]"
-          },
-          {
-            "words": [
-              "theSUPR"
-            ],
-            "denotation": "LX.Ix.[X(x) & Ay[X(y) -> y≤x]]"
-          },
-          {
-            "words": [
-              "andS"
-            ],
-            "denotation": "Lq.Lp.[p & q]"
-          },
-          {
-            "words": [
-              "orS"
-            ],
-            "denotation": "Lq.Lp.[p ∨ q]"
-          },
-          {
-            "words": [
-              "andVP"
-            ],
-            "denotation": "LQ.LP.Lx.[P(x) & Q(x)]"
-          },
-          {
-            "words": [
-              "orVP"
-            ],
-            "denotation": "LQ.LP.Lx.[P(x) ∨ Q(x)]"
-          },
-          {
-            "words": [
-              "andV"
-            ],
-            "denotation": "LR.LS.Ly.Lx.[S(y)(x) & R(y)(x)]"
-          },
-          {
-            "words": [
-              "andDP"
-            ],
-            "denotation": "LT.LU.LP.[U(P) & T(P)]"
-          },
-          {
-            "words": [
-              "orDP"
-            ],
-            "denotation": "LT.LU.LP.[U(P) ∨ T(P)]"
           },
           {
             "words": [
@@ -7501,87 +6015,9 @@
           },
           {
             "words": [
-              "Gandalf"
-            ],
-            "denotation": "g"
-          },
-          {
-            "words": [
-              "Sauron"
-            ],
-            "denotation": "n"
-          },
-          {
-            "words": [
-              "Aragorn"
-            ],
-            "denotation": "a"
-          },
-          {
-            "words": [
-              "Boromir"
-            ],
-            "denotation": "b"
-          },
-          {
-            "words": [
-              "Legolas"
-            ],
-            "denotation": "l"
-          },
-          {
-            "words": [
-              "Gimli"
-            ],
-            "denotation": "m"
-          },
-          {
-            "words": [
-              "Galadriel"
-            ],
-            "denotation": "ga"
-          },
-          {
-            "words": [
-              "Bilbo"
-            ],
-            "denotation": "bi"
-          },
-          {
-            "words": [
-              "Strider"
-            ],
-            "denotation": "st"
-          },
-          {
-            "words": [
               "Pippin"
             ],
             "denotation": "pi"
-          },
-          {
-            "words": [
-              "Tom"
-            ],
-            "denotation": "tm"
-          },
-          {
-            "words": [
-              "Elrond"
-            ],
-            "denotation": "el"
-          },
-          {
-            "words": [
-              "Saruman"
-            ],
-            "denotation": "sr"
-          },
-          {
-            "words": [
-              "Moria"
-            ],
-            "denotation": "mr"
           },
           {
             "words": [
@@ -7599,46 +6035,11 @@
           },
           {
             "words": [
-              "rests",
-              "rest"
-            ],
-            "denotation": "Lx.rest(x)"
-          },
-          {
-            "words": [
               "meets",
               "meet",
               "met"
             ],
             "denotation": "Lx.meet(x)"
-          },
-          {
-            "words": [
-              "carries",
-              "carry"
-            ],
-            "denotation": "Ly.Lx.carry(x,y)"
-          },
-          {
-            "words": [
-              "guards",
-              "guard"
-            ],
-            "denotation": "Ly.Lx.guard(x,y)"
-          },
-          {
-            "words": [
-              "reads",
-              "read"
-            ],
-            "denotation": "Ly.Lx.read(x,y)"
-          },
-          {
-            "words": [
-              "finds",
-              "find"
-            ],
-            "denotation": "Ly.Lx.find(x,y)"
           },
           {
             "words": [
@@ -7660,24 +6061,6 @@
           },
           {
             "words": [
-              "ring"
-            ],
-            "denotation": "ring"
-          },
-          {
-            "words": [
-              "sword"
-            ],
-            "denotation": "sword"
-          },
-          {
-            "words": [
-              "map"
-            ],
-            "denotation": "map"
-          },
-          {
-            "words": [
               "hobbits"
             ],
             "denotation": "*hobbit"
@@ -7690,45 +6073,8 @@
           },
           {
             "words": [
-              "dwarves"
-            ],
-            "denotation": "*dwarf"
-          },
-          {
-            "words": [
-              "rings"
-            ],
-            "denotation": "*ring"
-          },
-          {
-            "words": [
-              "swords"
-            ],
-            "denotation": "*sword"
-          },
-          {
-            "words": [
-              "the"
-            ],
-            "denotation": "LX.Ix.X(x)"
-          },
-          {
-            "words": [
-              "every",
-              "Every"
-            ],
-            "denotation": "LX.LY.Ax[X(x) -> Y(x)]"
-          },
-          {
-            "words": [
               "some",
               "Some"
-            ],
-            "denotation": "LX.LY.Ex[X(x) & Y(x)]"
-          },
-          {
-            "words": [
-              "a"
             ],
             "denotation": "LX.LY.Ex[X(x) & Y(x)]"
           },
@@ -7740,63 +6086,9 @@
           },
           {
             "words": [
-              "andS"
-            ],
-            "denotation": "Lq.Lp.[p & q]"
-          },
-          {
-            "words": [
-              "orS"
-            ],
-            "denotation": "Lq.Lp.[p ∨ q]"
-          },
-          {
-            "words": [
-              "andVP"
-            ],
-            "denotation": "LQ.LP.Lx.[P(x) & Q(x)]"
-          },
-          {
-            "words": [
-              "orVP"
-            ],
-            "denotation": "LQ.LP.Lx.[P(x) ∨ Q(x)]"
-          },
-          {
-            "words": [
-              "andV"
-            ],
-            "denotation": "LR.LS.Ly.Lx.[S(y)(x) & R(y)(x)]"
-          },
-          {
-            "words": [
-              "andDP"
-            ],
-            "denotation": "LT.LU.LP.[U(P) & T(P)]"
-          },
-          {
-            "words": [
-              "orDP"
-            ],
-            "denotation": "LT.LU.LP.[U(P) ∨ T(P)]"
-          },
-          {
-            "words": [
               "andE"
             ],
             "denotation": "Ly.Lz.z⊕y"
-          },
-          {
-            "words": [
-              "part"
-            ],
-            "denotation": "Ly.Lx.x≤y"
-          },
-          {
-            "words": [
-              "carry_coll"
-            ],
-            "denotation": "Ly.Lx.carry_coll(x,y)"
           },
           {
             "words": [
@@ -8104,156 +6396,11 @@
         "lexicon": [
           {
             "words": [
-              "Frodo"
-            ],
-            "denotation": "f"
-          },
-          {
-            "words": [
-              "Sam"
-            ],
-            "denotation": "s"
-          },
-          {
-            "words": [
-              "Gandalf"
-            ],
-            "denotation": "g"
-          },
-          {
-            "words": [
-              "Sauron"
-            ],
-            "denotation": "n"
-          },
-          {
-            "words": [
-              "Aragorn"
-            ],
-            "denotation": "a"
-          },
-          {
-            "words": [
-              "Boromir"
-            ],
-            "denotation": "b"
-          },
-          {
-            "words": [
-              "Legolas"
-            ],
-            "denotation": "l"
-          },
-          {
-            "words": [
-              "Gimli"
-            ],
-            "denotation": "m"
-          },
-          {
-            "words": [
-              "Galadriel"
-            ],
-            "denotation": "ga"
-          },
-          {
-            "words": [
-              "Bilbo"
-            ],
-            "denotation": "bi"
-          },
-          {
-            "words": [
-              "Strider"
-            ],
-            "denotation": "st"
-          },
-          {
-            "words": [
-              "Pippin"
-            ],
-            "denotation": "pi"
-          },
-          {
-            "words": [
-              "Tom"
-            ],
-            "denotation": "tm"
-          },
-          {
-            "words": [
-              "Elrond"
-            ],
-            "denotation": "el"
-          },
-          {
-            "words": [
-              "Saruman"
-            ],
-            "denotation": "sr"
-          },
-          {
-            "words": [
-              "Moria"
-            ],
-            "denotation": "mr"
-          },
-          {
-            "words": [
-              "rides",
-              "ride"
-            ],
-            "denotation": "Lx.ride(x)"
-          },
-          {
-            "words": [
-              "sings",
-              "sing"
-            ],
-            "denotation": "Lx.sing(x)"
-          },
-          {
-            "words": [
-              "rests",
-              "rest"
-            ],
-            "denotation": "Lx.rest(x)"
-          },
-          {
-            "words": [
-              "meets",
-              "meet"
-            ],
-            "denotation": "Lx.meet(x)"
-          },
-          {
-            "words": [
               "carries",
               "carry",
               "carried"
             ],
             "denotation": "Ly.Lx.carry(x,y)"
-          },
-          {
-            "words": [
-              "guards",
-              "guard"
-            ],
-            "denotation": "Ly.Lx.guard(x,y)"
-          },
-          {
-            "words": [
-              "reads",
-              "read"
-            ],
-            "denotation": "Ly.Lx.read(x,y)"
-          },
-          {
-            "words": [
-              "finds",
-              "find"
-            ],
-            "denotation": "Ly.Lx.find(x,y)"
           },
           {
             "words": [
@@ -8263,33 +6410,9 @@
           },
           {
             "words": [
-              "elf"
-            ],
-            "denotation": "Lx.elf(x)"
-          },
-          {
-            "words": [
-              "dwarf"
-            ],
-            "denotation": "Lx.dwarf(x)"
-          },
-          {
-            "words": [
               "ring"
             ],
             "denotation": "Lx.ring(x)"
-          },
-          {
-            "words": [
-              "sword"
-            ],
-            "denotation": "Lx.sword(x)"
-          },
-          {
-            "words": [
-              "map"
-            ],
-            "denotation": "Lx.map(x)"
           },
           {
             "words": [
@@ -8317,21 +6440,9 @@
           },
           {
             "words": [
-              "swords"
-            ],
-            "denotation": "Lx.*sword(x)"
-          },
-          {
-            "words": [
               "maps"
             ],
             "denotation": "Lx.*map(x)"
-          },
-          {
-            "words": [
-              "the"
-            ],
-            "denotation": "LX.Ix.X(x)"
           },
           {
             "words": [
@@ -8342,82 +6453,9 @@
           },
           {
             "words": [
-              "some",
-              "Some"
-            ],
-            "denotation": "LX.LY.Ex[X(x) & Y(x)]"
-          },
-          {
-            "words": [
-              "a"
-            ],
-            "denotation": "LX.LY.Ex[X(x) & Y(x)]"
-          },
-          {
-            "words": [
               "theSUPR"
             ],
             "denotation": "LX.Ix.[X(x) & Ay[X(y) -> y≤x]]"
-          },
-          {
-            "words": [
-              "andS"
-            ],
-            "denotation": "Lq.Lp.[p & q]"
-          },
-          {
-            "words": [
-              "orS"
-            ],
-            "denotation": "Lq.Lp.[p ∨ q]"
-          },
-          {
-            "words": [
-              "andVP"
-            ],
-            "denotation": "LQ.LP.Lx.[P(x) & Q(x)]"
-          },
-          {
-            "words": [
-              "orVP"
-            ],
-            "denotation": "LQ.LP.Lx.[P(x) ∨ Q(x)]"
-          },
-          {
-            "words": [
-              "andV"
-            ],
-            "denotation": "LR.LS.Ly.Lx.[S(y)(x) & R(y)(x)]"
-          },
-          {
-            "words": [
-              "andDP"
-            ],
-            "denotation": "LT.LU.LP.[U(P) & T(P)]"
-          },
-          {
-            "words": [
-              "orDP"
-            ],
-            "denotation": "LT.LU.LP.[U(P) ∨ T(P)]"
-          },
-          {
-            "words": [
-              "andE"
-            ],
-            "denotation": "Ly.Lz.z⊕y"
-          },
-          {
-            "words": [
-              "part"
-            ],
-            "denotation": "Ly.Lx.x≤y"
-          },
-          {
-            "words": [
-              "carry_coll"
-            ],
-            "denotation": "Ly.Lx.carry_coll(x,y)"
           },
           {
             "words": [
@@ -8557,12 +6595,6 @@
           },
           {
             "words": [
-              "John"
-            ],
-            "denotation": "j"
-          },
-          {
-            "words": [
               "Sue"
             ],
             "denotation": "su"
@@ -8596,29 +6628,10 @@
           },
           {
             "words": [
-              "ate",
-              "eat"
-            ],
-            "denotation": "Ly.Lx.*eat(x,y)"
-          },
-          {
-            "words": [
               "own",
               "owns"
             ],
             "denotation": "Ly.Lx.*own(x,y)"
-          },
-          {
-            "words": [
-              "two"
-            ],
-            "denotation": "Lx.|x|=2"
-          },
-          {
-            "words": [
-              "three"
-            ],
-            "denotation": "Lx.|x|=3"
           },
           {
             "words": [
@@ -8640,12 +6653,6 @@
           },
           {
             "words": [
-              "fish"
-            ],
-            "denotation": "fish"
-          },
-          {
-            "words": [
               "-s",
               "PL"
             ],
@@ -8656,46 +6663,6 @@
               "andE"
             ],
             "denotation": "Ly.Lz.z⊕y"
-          },
-          {
-            "words": [
-              "andS"
-            ],
-            "denotation": "Lq.Lp.[p & q]"
-          },
-          {
-            "words": [
-              "orS"
-            ],
-            "denotation": "Lq.Lp.[p ∨ q]"
-          },
-          {
-            "words": [
-              "andVP"
-            ],
-            "denotation": "LY.LX.Lx.[X(x) & Y(x)]"
-          },
-          {
-            "words": [
-              "andV"
-            ],
-            "denotation": "LR.LS.Ly.Lx.[S(y)(x) & R(y)(x)]"
-          },
-          {
-            "words": [
-              "is",
-              "are",
-              "a",
-              "be"
-            ],
-            "denotation": "LP.P"
-          },
-          {
-            "words": [
-              "the",
-              "theSUPR"
-            ],
-            "denotation": "LX.Ix.[X(x) & Ay[X(y) -> y≤x]]"
           },
           {
             "words": [
@@ -8889,63 +6856,9 @@
           },
           {
             "words": [
-              "Legolas"
-            ],
-            "denotation": "l"
-          },
-          {
-            "words": [
               "Gimli"
             ],
             "denotation": "m"
-          },
-          {
-            "words": [
-              "Galadriel"
-            ],
-            "denotation": "ga"
-          },
-          {
-            "words": [
-              "Bilbo"
-            ],
-            "denotation": "bi"
-          },
-          {
-            "words": [
-              "Strider"
-            ],
-            "denotation": "st"
-          },
-          {
-            "words": [
-              "Pippin"
-            ],
-            "denotation": "pi"
-          },
-          {
-            "words": [
-              "Tom"
-            ],
-            "denotation": "tm"
-          },
-          {
-            "words": [
-              "Elrond"
-            ],
-            "denotation": "el"
-          },
-          {
-            "words": [
-              "Saruman"
-            ],
-            "denotation": "sr"
-          },
-          {
-            "words": [
-              "Moria"
-            ],
-            "denotation": "mr"
           },
           {
             "words": [
@@ -9390,63 +7303,9 @@
           },
           {
             "words": [
-              "Legolas"
-            ],
-            "denotation": "l"
-          },
-          {
-            "words": [
               "Gimli"
             ],
             "denotation": "m"
-          },
-          {
-            "words": [
-              "Galadriel"
-            ],
-            "denotation": "ga"
-          },
-          {
-            "words": [
-              "Bilbo"
-            ],
-            "denotation": "bi"
-          },
-          {
-            "words": [
-              "Strider"
-            ],
-            "denotation": "st"
-          },
-          {
-            "words": [
-              "Pippin"
-            ],
-            "denotation": "pi"
-          },
-          {
-            "words": [
-              "Tom"
-            ],
-            "denotation": "tm"
-          },
-          {
-            "words": [
-              "Elrond"
-            ],
-            "denotation": "el"
-          },
-          {
-            "words": [
-              "Saruman"
-            ],
-            "denotation": "sr"
-          },
-          {
-            "words": [
-              "Moria"
-            ],
-            "denotation": "mr"
           },
           {
             "words": [
@@ -10014,24 +7873,6 @@
           },
           {
             "words": [
-              "Sauron"
-            ],
-            "denotation": "n"
-          },
-          {
-            "words": [
-              "Aragorn"
-            ],
-            "denotation": "a"
-          },
-          {
-            "words": [
-              "Boromir"
-            ],
-            "denotation": "b"
-          },
-          {
-            "words": [
               "Spot"
             ],
             "denotation": "sp"
@@ -10059,20 +7900,6 @@
               "smokes"
             ],
             "denotation": "λe.smoke(e)"
-          },
-          {
-            "words": [
-              "fears",
-              "fear"
-            ],
-            "denotation": "λe.fear(e)"
-          },
-          {
-            "words": [
-              "helps",
-              "help"
-            ],
-            "denotation": "λe.help(e)"
           },
           {
             "words": [
@@ -10116,12 +7943,6 @@
               "quickly"
             ],
             "denotation": "Le.quick(e)"
-          },
-          {
-            "words": [
-              "loudly"
-            ],
-            "denotation": "Le.loud(e)"
           },
           {
             "words": [
@@ -10400,45 +8221,9 @@
           },
           {
             "words": [
-              "Legolas"
-            ],
-            "denotation": "l"
-          },
-          {
-            "words": [
               "Gimli"
             ],
             "denotation": "m"
-          },
-          {
-            "words": [
-              "Galadriel"
-            ],
-            "denotation": "ga"
-          },
-          {
-            "words": [
-              "Bilbo"
-            ],
-            "denotation": "bi"
-          },
-          {
-            "words": [
-              "Pippin"
-            ],
-            "denotation": "pi"
-          },
-          {
-            "words": [
-              "Elrond"
-            ],
-            "denotation": "el"
-          },
-          {
-            "words": [
-              "Saruman"
-            ],
-            "denotation": "sr"
           },
           {
             "words": [
@@ -10513,13 +8298,6 @@
           },
           {
             "words": [
-              "praises",
-              "praise"
-            ],
-            "denotation": "λV.Ee[praise(e) & V(e)]"
-          },
-          {
-            "words": [
               "slowly"
             ],
             "denotation": "λQ.λV.Q(λe[slow(e) & V(e)])"
@@ -10563,24 +8341,10 @@
           },
           {
             "words": [
-              "orVP",
-              "or"
-            ],
-            "denotation": "λQ'.λQ.λV.(Q(V) ∨ Q'(V))"
-          },
-          {
-            "words": [
               "every",
               "Every"
             ],
             "denotation": "λX.λY.Ax[X(x) -> Y(x)]"
-          },
-          {
-            "words": [
-              "some",
-              "Some"
-            ],
-            "denotation": "λX.λY.Ex[X(x) & Y(x)]"
           },
           {
             "words": [
@@ -10606,24 +8370,6 @@
               "elf"
             ],
             "denotation": "λx.elf(x)"
-          },
-          {
-            "words": [
-              "dwarf"
-            ],
-            "denotation": "λx.dwarf(x)"
-          },
-          {
-            "words": [
-              "orc"
-            ],
-            "denotation": "λx.orc(x)"
-          },
-          {
-            "words": [
-              "brave"
-            ],
-            "denotation": "λx.brave(x)"
           },
           {
             "words": [
@@ -10963,99 +8709,9 @@
           },
           {
             "words": [
-              "Sam"
-            ],
-            "denotation": "s"
-          },
-          {
-            "words": [
               "Gandalf"
             ],
             "denotation": "g"
-          },
-          {
-            "words": [
-              "Sauron"
-            ],
-            "denotation": "n"
-          },
-          {
-            "words": [
-              "Aragorn"
-            ],
-            "denotation": "a"
-          },
-          {
-            "words": [
-              "Boromir"
-            ],
-            "denotation": "b"
-          },
-          {
-            "words": [
-              "Legolas"
-            ],
-            "denotation": "l"
-          },
-          {
-            "words": [
-              "Gimli"
-            ],
-            "denotation": "m"
-          },
-          {
-            "words": [
-              "Galadriel"
-            ],
-            "denotation": "ga"
-          },
-          {
-            "words": [
-              "Bilbo"
-            ],
-            "denotation": "bi"
-          },
-          {
-            "words": [
-              "Strider"
-            ],
-            "denotation": "st"
-          },
-          {
-            "words": [
-              "Pippin"
-            ],
-            "denotation": "pi"
-          },
-          {
-            "words": [
-              "Tom"
-            ],
-            "denotation": "tm"
-          },
-          {
-            "words": [
-              "Elrond"
-            ],
-            "denotation": "el"
-          },
-          {
-            "words": [
-              "Saruman"
-            ],
-            "denotation": "sr"
-          },
-          {
-            "words": [
-              "Moria"
-            ],
-            "denotation": "mr"
-          },
-          {
-            "words": [
-              "now"
-            ],
-            "denotation": "now"
           },
           {
             "words": [
@@ -11068,33 +8724,6 @@
               "dusk"
             ],
             "denotation": "dusk"
-          },
-          {
-            "words": [
-              "noon"
-            ],
-            "denotation": "noon"
-          },
-          {
-            "words": [
-              "rides",
-              "ride"
-            ],
-            "denotation": "Lx.Lt.ride(t,x)"
-          },
-          {
-            "words": [
-              "sings",
-              "sing"
-            ],
-            "denotation": "Lx.Lt.sing(t,x)"
-          },
-          {
-            "words": [
-              "rests",
-              "rest"
-            ],
-            "denotation": "Lx.Lt.rest(t,x)"
           },
           {
             "words": [
@@ -11112,13 +8741,6 @@
           },
           {
             "words": [
-              "guards",
-              "guard"
-            ],
-            "denotation": "Ly.Lx.Lt.guard(t,x,y)"
-          },
-          {
-            "words": [
               "sword"
             ],
             "denotation": "Lx.sword(x)"
@@ -11131,47 +8753,9 @@
           },
           {
             "words": [
-              "gate"
-            ],
-            "denotation": "Lx.gate(x)"
-          },
-          {
-            "words": [
-              "ring"
-            ],
-            "denotation": "Lx.ring(x)"
-          },
-          {
-            "words": [
-              "hobbit"
-            ],
-            "denotation": "Lx.hobbit(x)"
-          },
-          {
-            "words": [
-              "elf"
-            ],
-            "denotation": "Lx.elf(x)"
-          },
-          {
-            "words": [
               "the"
             ],
             "denotation": "LX.Ix.X(x)"
-          },
-          {
-            "words": [
-              "every",
-              "Every"
-            ],
-            "denotation": "LX.LY.Ax[X(x) -> Y(x)]"
-          },
-          {
-            "words": [
-              "some",
-              "Some"
-            ],
-            "denotation": "LX.LY.Ex[X(x) & Y(x)]"
           },
           {
             "words": [
@@ -11406,138 +8990,15 @@
           },
           {
             "words": [
-              "Sam"
-            ],
-            "denotation": "s"
-          },
-          {
-            "words": [
               "Gandalf"
             ],
             "denotation": "g"
           },
           {
             "words": [
-              "Sauron"
-            ],
-            "denotation": "n"
-          },
-          {
-            "words": [
-              "Aragorn"
-            ],
-            "denotation": "a"
-          },
-          {
-            "words": [
-              "Boromir"
-            ],
-            "denotation": "b"
-          },
-          {
-            "words": [
-              "Legolas"
-            ],
-            "denotation": "l"
-          },
-          {
-            "words": [
-              "Gimli"
-            ],
-            "denotation": "m"
-          },
-          {
-            "words": [
-              "Galadriel"
-            ],
-            "denotation": "ga"
-          },
-          {
-            "words": [
-              "Bilbo"
-            ],
-            "denotation": "bi"
-          },
-          {
-            "words": [
-              "Strider"
-            ],
-            "denotation": "st"
-          },
-          {
-            "words": [
-              "Pippin"
-            ],
-            "denotation": "pi"
-          },
-          {
-            "words": [
-              "Tom"
-            ],
-            "denotation": "tm"
-          },
-          {
-            "words": [
-              "Elrond"
-            ],
-            "denotation": "el"
-          },
-          {
-            "words": [
-              "Saruman"
-            ],
-            "denotation": "sr"
-          },
-          {
-            "words": [
-              "Moria"
-            ],
-            "denotation": "mr"
-          },
-          {
-            "words": [
-              "now"
-            ],
-            "denotation": "now"
-          },
-          {
-            "words": [
               "dawn"
             ],
             "denotation": "dawn"
-          },
-          {
-            "words": [
-              "dusk"
-            ],
-            "denotation": "dusk"
-          },
-          {
-            "words": [
-              "noon"
-            ],
-            "denotation": "noon"
-          },
-          {
-            "words": [
-              "rides",
-              "ride"
-            ],
-            "denotation": "Lx.Lt.ride(t,x)"
-          },
-          {
-            "words": [
-              "sings",
-              "sing"
-            ],
-            "denotation": "Lx.Lt.sing(t,x)"
-          },
-          {
-            "words": [
-              "rests",
-              "rest"
-            ],
-            "denotation": "Lx.Lt.rest(t,x)"
           },
           {
             "words": [
@@ -11555,13 +9016,6 @@
           },
           {
             "words": [
-              "guards",
-              "guard"
-            ],
-            "denotation": "Ly.Lx.Lt.guard(t,x,y)"
-          },
-          {
-            "words": [
               "sword"
             ],
             "denotation": "Lx.sword(x)"
@@ -11574,47 +9028,9 @@
           },
           {
             "words": [
-              "gate"
-            ],
-            "denotation": "Lx.gate(x)"
-          },
-          {
-            "words": [
-              "ring"
-            ],
-            "denotation": "Lx.ring(x)"
-          },
-          {
-            "words": [
-              "hobbit"
-            ],
-            "denotation": "Lx.hobbit(x)"
-          },
-          {
-            "words": [
-              "elf"
-            ],
-            "denotation": "Lx.elf(x)"
-          },
-          {
-            "words": [
               "the"
             ],
             "denotation": "LX.Ix.X(x)"
-          },
-          {
-            "words": [
-              "every",
-              "Every"
-            ],
-            "denotation": "LX.LY.Ax[X(x) -> Y(x)]"
-          },
-          {
-            "words": [
-              "some",
-              "Some"
-            ],
-            "denotation": "LX.LY.Ex[X(x) & Y(x)]"
           },
           {
             "words": [
@@ -11764,57 +9180,9 @@
           },
           {
             "words": [
-              "Sam"
-            ],
-            "denotation": "s"
-          },
-          {
-            "words": [
               "Gandalf"
             ],
             "denotation": "g"
-          },
-          {
-            "words": [
-              "Sauron"
-            ],
-            "denotation": "n"
-          },
-          {
-            "words": [
-              "Aragorn"
-            ],
-            "denotation": "a"
-          },
-          {
-            "words": [
-              "Boromir"
-            ],
-            "denotation": "b"
-          },
-          {
-            "words": [
-              "Legolas"
-            ],
-            "denotation": "l"
-          },
-          {
-            "words": [
-              "Gimli"
-            ],
-            "denotation": "m"
-          },
-          {
-            "words": [
-              "Galadriel"
-            ],
-            "denotation": "ga"
-          },
-          {
-            "words": [
-              "now"
-            ],
-            "denotation": "now"
           },
           {
             "words": [
@@ -11827,33 +9195,6 @@
               "dusk"
             ],
             "denotation": "dusk"
-          },
-          {
-            "words": [
-              "noon"
-            ],
-            "denotation": "noon"
-          },
-          {
-            "words": [
-              "rides",
-              "ride"
-            ],
-            "denotation": "Lx.Lt.ride(t,x)"
-          },
-          {
-            "words": [
-              "sings",
-              "sing"
-            ],
-            "denotation": "Lx.Lt.sing(t,x)"
-          },
-          {
-            "words": [
-              "rests",
-              "rest"
-            ],
-            "denotation": "Lx.Lt.rest(t,x)"
           },
           {
             "words": [
@@ -11871,13 +9212,6 @@
           },
           {
             "words": [
-              "guards",
-              "guard"
-            ],
-            "denotation": "Ly.Lx.Lt.guard(t,x,y)"
-          },
-          {
-            "words": [
               "sword"
             ],
             "denotation": "Lx.sword(x)"
@@ -11887,18 +9221,6 @@
               "map"
             ],
             "denotation": "Lx.map(x)"
-          },
-          {
-            "words": [
-              "gate"
-            ],
-            "denotation": "Lx.gate(x)"
-          },
-          {
-            "words": [
-              "ring"
-            ],
-            "denotation": "Lx.ring(x)"
           },
           {
             "words": [
@@ -12121,81 +9443,9 @@
           },
           {
             "words": [
-              "Sauron"
-            ],
-            "denotation": "n"
-          },
-          {
-            "words": [
               "Aragorn"
             ],
             "denotation": "a"
-          },
-          {
-            "words": [
-              "Boromir"
-            ],
-            "denotation": "b"
-          },
-          {
-            "words": [
-              "Legolas"
-            ],
-            "denotation": "l"
-          },
-          {
-            "words": [
-              "Gimli"
-            ],
-            "denotation": "m"
-          },
-          {
-            "words": [
-              "Galadriel"
-            ],
-            "denotation": "ga"
-          },
-          {
-            "words": [
-              "Bilbo"
-            ],
-            "denotation": "bi"
-          },
-          {
-            "words": [
-              "Strider"
-            ],
-            "denotation": "st"
-          },
-          {
-            "words": [
-              "Pippin"
-            ],
-            "denotation": "pi"
-          },
-          {
-            "words": [
-              "Tom"
-            ],
-            "denotation": "tm"
-          },
-          {
-            "words": [
-              "Elrond"
-            ],
-            "denotation": "el"
-          },
-          {
-            "words": [
-              "Saruman"
-            ],
-            "denotation": "sr"
-          },
-          {
-            "words": [
-              "Moria"
-            ],
-            "denotation": "mr"
           },
           {
             "words": [
@@ -12241,13 +9491,6 @@
           },
           {
             "words": [
-              "guards",
-              "guard"
-            ],
-            "denotation": "Ly.Lx.guard(w0,x,y)"
-          },
-          {
-            "words": [
               "ring"
             ],
             "denotation": "Lx.ring(w0,x)"
@@ -12263,12 +9506,6 @@
               "gate"
             ],
             "denotation": "Lx.gate(w0,x)"
-          },
-          {
-            "words": [
-              "dragon"
-            ],
-            "denotation": "Lx.dragon(w0,x)"
           },
           {
             "words": [
@@ -12301,81 +9538,6 @@
               "Some"
             ],
             "denotation": "LX.LY.Ex[X(x) & Y(x)]"
-          },
-          {
-            "words": [
-              "a"
-            ],
-            "denotation": "LX.LY.Ex[X(x) & Y(x)]"
-          },
-          {
-            "words": [
-              "necessarily"
-            ],
-            "denotation": "Lp.Aw'[acc(w0)(w') -> p(w')]"
-          },
-          {
-            "words": [
-              "possibly"
-            ],
-            "denotation": "Lp.Ew'[acc(w0)(w') & p(w')]"
-          },
-          {
-            "words": [
-              "necessarily_deon"
-            ],
-            "denotation": "Lp.Aw'[deon_acc(w0)(w') -> p(w')]"
-          },
-          {
-            "words": [
-              "possibly_deon"
-            ],
-            "denotation": "Lp.Ew'[deon_acc(w0)(w') & p(w')]"
-          },
-          {
-            "words": [
-              "necessarily_circ"
-            ],
-            "denotation": "Lp.Aw'[circ_acc(w0)(w') -> p(w')]"
-          },
-          {
-            "words": [
-              "possibly_epist"
-            ],
-            "denotation": "Lp.Ew'[epist_acc(w0)(w') & p(w')]"
-          },
-          {
-            "words": [
-              "possibly_circ"
-            ],
-            "denotation": "Lp.Ew'[circ_acc(w0)(w') & p(w')]"
-          },
-          {
-            "words": [
-              "necessarily_epist"
-            ],
-            "denotation": "Lp.Aw'[epist_acc(w0)(w') -> p(w')]"
-          },
-          {
-            "words": [
-              "seeks",
-              "seek"
-            ],
-            "denotation": "LR.Lx.seek(w0,x,R)"
-          },
-          {
-            "words": [
-              "believes",
-              "believe"
-            ],
-            "denotation": "Lp.Lx.Aw'[dox(w0)(x,w') -> p(w')]"
-          },
-          {
-            "words": [
-              "wants",
-              "want"
-            ],
-            "denotation": "Lp.Lx.Aw'[boul(w0)(x,w') -> p(w')]"
           }
         ],
         "rules": {
@@ -12559,81 +9721,9 @@
           },
           {
             "words": [
-              "Sauron"
-            ],
-            "denotation": "n"
-          },
-          {
-            "words": [
               "Aragorn"
             ],
             "denotation": "a"
-          },
-          {
-            "words": [
-              "Boromir"
-            ],
-            "denotation": "b"
-          },
-          {
-            "words": [
-              "Legolas"
-            ],
-            "denotation": "l"
-          },
-          {
-            "words": [
-              "Gimli"
-            ],
-            "denotation": "m"
-          },
-          {
-            "words": [
-              "Galadriel"
-            ],
-            "denotation": "ga"
-          },
-          {
-            "words": [
-              "Bilbo"
-            ],
-            "denotation": "bi"
-          },
-          {
-            "words": [
-              "Strider"
-            ],
-            "denotation": "st"
-          },
-          {
-            "words": [
-              "Pippin"
-            ],
-            "denotation": "pi"
-          },
-          {
-            "words": [
-              "Tom"
-            ],
-            "denotation": "tm"
-          },
-          {
-            "words": [
-              "Elrond"
-            ],
-            "denotation": "el"
-          },
-          {
-            "words": [
-              "Saruman"
-            ],
-            "denotation": "sr"
-          },
-          {
-            "words": [
-              "Moria"
-            ],
-            "denotation": "mr"
           },
           {
             "words": [
@@ -12658,24 +9748,10 @@
           },
           {
             "words": [
-              "reads",
-              "read"
-            ],
-            "denotation": "Ly.Lx.read(w0,x,y)"
-          },
-          {
-            "words": [
               "finds",
               "find"
             ],
             "denotation": "Ly.Lx.find(w0,x,y)"
-          },
-          {
-            "words": [
-              "sees",
-              "see"
-            ],
-            "denotation": "Ly.Lx.see(w0,x,y)"
           },
           {
             "words": [
@@ -12692,27 +9768,9 @@
           },
           {
             "words": [
-              "map"
-            ],
-            "denotation": "Lx.map(w0,x)"
-          },
-          {
-            "words": [
               "gate"
             ],
             "denotation": "Lx.gate(w0,x)"
-          },
-          {
-            "words": [
-              "dragon"
-            ],
-            "denotation": "Lx.dragon(w0,x)"
-          },
-          {
-            "words": [
-              "hobbit"
-            ],
-            "denotation": "Lx.hobbit(w0,x)"
           },
           {
             "words": [
@@ -12725,26 +9783,6 @@
               "the"
             ],
             "denotation": "LX.Ix.X(x)"
-          },
-          {
-            "words": [
-              "every",
-              "Every"
-            ],
-            "denotation": "LX.LY.Ax[X(x) -> Y(x)]"
-          },
-          {
-            "words": [
-              "some",
-              "Some"
-            ],
-            "denotation": "LX.LY.Ex[X(x) & Y(x)]"
-          },
-          {
-            "words": [
-              "a"
-            ],
-            "denotation": "LX.LY.Ex[X(x) & Y(x)]"
           },
           {
             "words": [
@@ -12766,18 +9804,6 @@
           },
           {
             "words": [
-              "possibly_deon"
-            ],
-            "denotation": "Lp.Ew'[deon_acc(w0)(w') & p(w')]"
-          },
-          {
-            "words": [
-              "necessarily_circ"
-            ],
-            "denotation": "Lp.Aw'[circ_acc(w0)(w') -> p(w')]"
-          },
-          {
-            "words": [
               "possibly_epist"
             ],
             "denotation": "Lp.Ew'[epist_acc(w0)(w') & p(w')]"
@@ -12787,33 +9813,6 @@
               "possibly_circ"
             ],
             "denotation": "Lp.Ew'[circ_acc(w0)(w') & p(w')]"
-          },
-          {
-            "words": [
-              "necessarily_epist"
-            ],
-            "denotation": "Lp.Aw'[epist_acc(w0)(w') -> p(w')]"
-          },
-          {
-            "words": [
-              "seeks",
-              "seek"
-            ],
-            "denotation": "LR.Lx.seek(w0,x,R)"
-          },
-          {
-            "words": [
-              "believes",
-              "believe"
-            ],
-            "denotation": "Lp.Lx.Aw'[dox(w0)(x,w') -> p(w')]"
-          },
-          {
-            "words": [
-              "wants",
-              "want"
-            ],
-            "denotation": "Lp.Lx.Aw'[boul(w0)(x,w') -> p(w')]"
           }
         ],
         "rules": {
@@ -12986,112 +9985,6 @@
           },
           {
             "words": [
-              "Sauron"
-            ],
-            "denotation": "n"
-          },
-          {
-            "words": [
-              "Aragorn"
-            ],
-            "denotation": "a"
-          },
-          {
-            "words": [
-              "Boromir"
-            ],
-            "denotation": "b"
-          },
-          {
-            "words": [
-              "Legolas"
-            ],
-            "denotation": "l"
-          },
-          {
-            "words": [
-              "Gimli"
-            ],
-            "denotation": "m"
-          },
-          {
-            "words": [
-              "Galadriel"
-            ],
-            "denotation": "ga"
-          },
-          {
-            "words": [
-              "Bilbo"
-            ],
-            "denotation": "bi"
-          },
-          {
-            "words": [
-              "Strider"
-            ],
-            "denotation": "st"
-          },
-          {
-            "words": [
-              "Pippin"
-            ],
-            "denotation": "pi"
-          },
-          {
-            "words": [
-              "Tom"
-            ],
-            "denotation": "tm"
-          },
-          {
-            "words": [
-              "Elrond"
-            ],
-            "denotation": "el"
-          },
-          {
-            "words": [
-              "Saruman"
-            ],
-            "denotation": "sr"
-          },
-          {
-            "words": [
-              "Moria"
-            ],
-            "denotation": "mr"
-          },
-          {
-            "words": [
-              "rides",
-              "ride"
-            ],
-            "denotation": "Lx.ride(w0,x)"
-          },
-          {
-            "words": [
-              "sings",
-              "sing"
-            ],
-            "denotation": "Lx.sing(w0,x)"
-          },
-          {
-            "words": [
-              "rests",
-              "rest"
-            ],
-            "denotation": "Lx.rest(w0,x)"
-          },
-          {
-            "words": [
-              "reads",
-              "read"
-            ],
-            "denotation": "Ly.Lx.read(w0,x,y)"
-          },
-          {
-            "words": [
               "finds",
               "find"
             ],
@@ -13103,13 +9996,6 @@
               "see"
             ],
             "denotation": "Ly.Lx.see(w0,x,y)"
-          },
-          {
-            "words": [
-              "guards",
-              "guard"
-            ],
-            "denotation": "Ly.Lx.guard(w0,x,y)"
           },
           {
             "words": [
@@ -13125,27 +10011,9 @@
           },
           {
             "words": [
-              "gate"
-            ],
-            "denotation": "Lx.gate(w0,x)"
-          },
-          {
-            "words": [
               "dragon"
             ],
             "denotation": "Lx.dragon(w0,x)"
-          },
-          {
-            "words": [
-              "hobbit"
-            ],
-            "denotation": "Lx.hobbit(w0,x)"
-          },
-          {
-            "words": [
-              "elf"
-            ],
-            "denotation": "Lx.elf(w0,x)"
           },
           {
             "words": [
@@ -13155,71 +10023,9 @@
           },
           {
             "words": [
-              "every",
-              "Every"
-            ],
-            "denotation": "LX.LY.Ax[X(x) -> Y(x)]"
-          },
-          {
-            "words": [
-              "some",
-              "Some"
-            ],
-            "denotation": "LX.LY.Ex[X(x) & Y(x)]"
-          },
-          {
-            "words": [
               "a"
             ],
             "denotation": "LX.LY.Ex[X(x) & Y(x)]"
-          },
-          {
-            "words": [
-              "necessarily"
-            ],
-            "denotation": "Lp.Aw'[acc(w0)(w') -> p(w')]"
-          },
-          {
-            "words": [
-              "possibly"
-            ],
-            "denotation": "Lp.Ew'[acc(w0)(w') & p(w')]"
-          },
-          {
-            "words": [
-              "necessarily_deon"
-            ],
-            "denotation": "Lp.Aw'[deon_acc(w0)(w') -> p(w')]"
-          },
-          {
-            "words": [
-              "possibly_deon"
-            ],
-            "denotation": "Lp.Ew'[deon_acc(w0)(w') & p(w')]"
-          },
-          {
-            "words": [
-              "necessarily_circ"
-            ],
-            "denotation": "Lp.Aw'[circ_acc(w0)(w') -> p(w')]"
-          },
-          {
-            "words": [
-              "possibly_epist"
-            ],
-            "denotation": "Lp.Ew'[epist_acc(w0)(w') & p(w')]"
-          },
-          {
-            "words": [
-              "possibly_circ"
-            ],
-            "denotation": "Lp.Ew'[circ_acc(w0)(w') & p(w')]"
-          },
-          {
-            "words": [
-              "necessarily_epist"
-            ],
-            "denotation": "Lp.Aw'[epist_acc(w0)(w') -> p(w')]"
           },
           {
             "words": [
@@ -13227,20 +10033,6 @@
               "seek"
             ],
             "denotation": "LR.Lx.seek(w0,x,R)"
-          },
-          {
-            "words": [
-              "believes",
-              "believe"
-            ],
-            "denotation": "Lp.Lx.Aw'[dox(w0)(x,w') -> p(w')]"
-          },
-          {
-            "words": [
-              "wants",
-              "want"
-            ],
-            "denotation": "Lp.Lx.Aw'[boul(w0)(x,w') -> p(w')]"
           },
           {
             "words": [
@@ -13399,42 +10191,10 @@
           },
           {
             "words": [
-              "Sauron"
-            ],
-            "denotation": "n"
-          },
-          {
-            "words": [
-              "Aragorn"
-            ],
-            "denotation": "a"
-          },
-          {
-            "words": [
-              "Boromir"
-            ],
-            "denotation": "b"
-          },
-          {
-            "words": [
               "rides",
               "ride"
             ],
             "denotation": "Lx.ride(w0,x)"
-          },
-          {
-            "words": [
-              "sings",
-              "sing"
-            ],
-            "denotation": "Lx.sing(w0,x)"
-          },
-          {
-            "words": [
-              "rests",
-              "rest"
-            ],
-            "denotation": "Lx.rest(w0,x)"
           },
           {
             "words": [
@@ -13627,84 +10387,6 @@
           },
           {
             "words": [
-              "Sauron"
-            ],
-            "denotation": "n"
-          },
-          {
-            "words": [
-              "Aragorn"
-            ],
-            "denotation": "a"
-          },
-          {
-            "words": [
-              "Boromir"
-            ],
-            "denotation": "b"
-          },
-          {
-            "words": [
-              "Legolas"
-            ],
-            "denotation": "l"
-          },
-          {
-            "words": [
-              "Gimli"
-            ],
-            "denotation": "m"
-          },
-          {
-            "words": [
-              "Galadriel"
-            ],
-            "denotation": "ga"
-          },
-          {
-            "words": [
-              "Bilbo"
-            ],
-            "denotation": "bi"
-          },
-          {
-            "words": [
-              "Strider"
-            ],
-            "denotation": "st"
-          },
-          {
-            "words": [
-              "Pippin"
-            ],
-            "denotation": "pi"
-          },
-          {
-            "words": [
-              "Tom"
-            ],
-            "denotation": "tm"
-          },
-          {
-            "words": [
-              "Elrond"
-            ],
-            "denotation": "el"
-          },
-          {
-            "words": [
-              "Saruman"
-            ],
-            "denotation": "sr"
-          },
-          {
-            "words": [
-              "Moria"
-            ],
-            "denotation": "mr"
-          },
-          {
-            "words": [
               "rides",
               "ride"
             ],
@@ -13716,13 +10398,6 @@
               "sing"
             ],
             "denotation": "Lx.sing(w0,x)"
-          },
-          {
-            "words": [
-              "rests",
-              "rest"
-            ],
-            "denotation": "Lx.rest(w0,x)"
           },
           {
             "words": [
@@ -13740,20 +10415,6 @@
           },
           {
             "words": [
-              "sees",
-              "see"
-            ],
-            "denotation": "Ly.Lx.see(w0,x,y)"
-          },
-          {
-            "words": [
-              "guards",
-              "guard"
-            ],
-            "denotation": "Ly.Lx.guard(w0,x,y)"
-          },
-          {
-            "words": [
               "ring"
             ],
             "denotation": "Lx.ring(w0,x)"
@@ -13766,108 +10427,15 @@
           },
           {
             "words": [
-              "gate"
-            ],
-            "denotation": "Lx.gate(w0,x)"
-          },
-          {
-            "words": [
-              "dragon"
-            ],
-            "denotation": "Lx.dragon(w0,x)"
-          },
-          {
-            "words": [
-              "hobbit"
-            ],
-            "denotation": "Lx.hobbit(w0,x)"
-          },
-          {
-            "words": [
-              "elf"
-            ],
-            "denotation": "Lx.elf(w0,x)"
-          },
-          {
-            "words": [
               "the"
             ],
             "denotation": "LX.Ix.X(x)"
           },
           {
             "words": [
-              "every",
-              "Every"
-            ],
-            "denotation": "LX.LY.Ax[X(x) -> Y(x)]"
-          },
-          {
-            "words": [
-              "some",
-              "Some"
-            ],
-            "denotation": "LX.LY.Ex[X(x) & Y(x)]"
-          },
-          {
-            "words": [
-              "a"
-            ],
-            "denotation": "LX.LY.Ex[X(x) & Y(x)]"
-          },
-          {
-            "words": [
               "necessarily"
             ],
             "denotation": "Lp.Aw'[acc(w0)(w') -> p(w')]"
-          },
-          {
-            "words": [
-              "possibly"
-            ],
-            "denotation": "Lp.Ew'[acc(w0)(w') & p(w')]"
-          },
-          {
-            "words": [
-              "necessarily_deon"
-            ],
-            "denotation": "Lp.Aw'[deon_acc(w0)(w') -> p(w')]"
-          },
-          {
-            "words": [
-              "possibly_deon"
-            ],
-            "denotation": "Lp.Ew'[deon_acc(w0)(w') & p(w')]"
-          },
-          {
-            "words": [
-              "necessarily_circ"
-            ],
-            "denotation": "Lp.Aw'[circ_acc(w0)(w') -> p(w')]"
-          },
-          {
-            "words": [
-              "possibly_epist"
-            ],
-            "denotation": "Lp.Ew'[epist_acc(w0)(w') & p(w')]"
-          },
-          {
-            "words": [
-              "possibly_circ"
-            ],
-            "denotation": "Lp.Ew'[circ_acc(w0)(w') & p(w')]"
-          },
-          {
-            "words": [
-              "necessarily_epist"
-            ],
-            "denotation": "Lp.Aw'[epist_acc(w0)(w') -> p(w')]"
-          },
-          {
-            "words": [
-              "seeks",
-              "seek"
-            ],
-            "denotation": "LR.Lx.seek(w0,x,R)"
           },
           {
             "words": [
@@ -14044,84 +10612,6 @@
           },
           {
             "words": [
-              "Sauron"
-            ],
-            "denotation": "n"
-          },
-          {
-            "words": [
-              "Aragorn"
-            ],
-            "denotation": "a"
-          },
-          {
-            "words": [
-              "Boromir"
-            ],
-            "denotation": "b"
-          },
-          {
-            "words": [
-              "Legolas"
-            ],
-            "denotation": "l"
-          },
-          {
-            "words": [
-              "Gimli"
-            ],
-            "denotation": "m"
-          },
-          {
-            "words": [
-              "Galadriel"
-            ],
-            "denotation": "ga"
-          },
-          {
-            "words": [
-              "Bilbo"
-            ],
-            "denotation": "bi"
-          },
-          {
-            "words": [
-              "Strider"
-            ],
-            "denotation": "st"
-          },
-          {
-            "words": [
-              "Pippin"
-            ],
-            "denotation": "pi"
-          },
-          {
-            "words": [
-              "Tom"
-            ],
-            "denotation": "tm"
-          },
-          {
-            "words": [
-              "Elrond"
-            ],
-            "denotation": "el"
-          },
-          {
-            "words": [
-              "Saruman"
-            ],
-            "denotation": "sr"
-          },
-          {
-            "words": [
-              "Moria"
-            ],
-            "denotation": "mr"
-          },
-          {
-            "words": [
               "rides",
               "ride"
             ],
@@ -14136,20 +10626,6 @@
           },
           {
             "words": [
-              "rests",
-              "rest"
-            ],
-            "denotation": "Lx.rest(w0,x)"
-          },
-          {
-            "words": [
-              "reads",
-              "read"
-            ],
-            "denotation": "Ly.Lx.read(w0,x,y)"
-          },
-          {
-            "words": [
               "finds",
               "find"
             ],
@@ -14157,35 +10633,9 @@
           },
           {
             "words": [
-              "sees",
-              "see"
-            ],
-            "denotation": "Ly.Lx.see(w0,x,y)"
-          },
-          {
-            "words": [
-              "guards",
-              "guard"
-            ],
-            "denotation": "Ly.Lx.guard(w0,x,y)"
-          },
-          {
-            "words": [
               "ring"
             ],
             "denotation": "Lx.ring(w0,x)"
-          },
-          {
-            "words": [
-              "map"
-            ],
-            "denotation": "Lx.map(w0,x)"
-          },
-          {
-            "words": [
-              "gate"
-            ],
-            "denotation": "Lx.gate(w0,x)"
           },
           {
             "words": [
@@ -14236,55 +10686,6 @@
               "necessarily"
             ],
             "denotation": "Lp.Aw'[acc(w0)(w') -> p(w')]"
-          },
-          {
-            "words": [
-              "possibly"
-            ],
-            "denotation": "Lp.Ew'[acc(w0)(w') & p(w')]"
-          },
-          {
-            "words": [
-              "necessarily_deon"
-            ],
-            "denotation": "Lp.Aw'[deon_acc(w0)(w') -> p(w')]"
-          },
-          {
-            "words": [
-              "possibly_deon"
-            ],
-            "denotation": "Lp.Ew'[deon_acc(w0)(w') & p(w')]"
-          },
-          {
-            "words": [
-              "necessarily_circ"
-            ],
-            "denotation": "Lp.Aw'[circ_acc(w0)(w') -> p(w')]"
-          },
-          {
-            "words": [
-              "possibly_epist"
-            ],
-            "denotation": "Lp.Ew'[epist_acc(w0)(w') & p(w')]"
-          },
-          {
-            "words": [
-              "possibly_circ"
-            ],
-            "denotation": "Lp.Ew'[circ_acc(w0)(w') & p(w')]"
-          },
-          {
-            "words": [
-              "necessarily_epist"
-            ],
-            "denotation": "Lp.Aw'[epist_acc(w0)(w') -> p(w')]"
-          },
-          {
-            "words": [
-              "seeks",
-              "seek"
-            ],
-            "denotation": "LR.Lx.seek(w0,x,R)"
           },
           {
             "words": [
@@ -14483,90 +10884,6 @@
           },
           {
             "words": [
-              "Sauron"
-            ],
-            "denotation": "n"
-          },
-          {
-            "words": [
-              "Aragorn"
-            ],
-            "denotation": "a"
-          },
-          {
-            "words": [
-              "Boromir"
-            ],
-            "denotation": "b"
-          },
-          {
-            "words": [
-              "Legolas"
-            ],
-            "denotation": "l"
-          },
-          {
-            "words": [
-              "Gimli"
-            ],
-            "denotation": "m"
-          },
-          {
-            "words": [
-              "Galadriel"
-            ],
-            "denotation": "ga"
-          },
-          {
-            "words": [
-              "Bilbo"
-            ],
-            "denotation": "bi"
-          },
-          {
-            "words": [
-              "Strider"
-            ],
-            "denotation": "st"
-          },
-          {
-            "words": [
-              "Pippin"
-            ],
-            "denotation": "pi"
-          },
-          {
-            "words": [
-              "Tom"
-            ],
-            "denotation": "tm"
-          },
-          {
-            "words": [
-              "Elrond"
-            ],
-            "denotation": "el"
-          },
-          {
-            "words": [
-              "Saruman"
-            ],
-            "denotation": "sr"
-          },
-          {
-            "words": [
-              "Moria"
-            ],
-            "denotation": "mr"
-          },
-          {
-            "words": [
-              "now"
-            ],
-            "denotation": "now"
-          },
-          {
-            "words": [
               "dawn"
             ],
             "denotation": "dawn"
@@ -14586,23 +10903,10 @@
           },
           {
             "words": [
-              "sings",
-              "sing"
-            ],
-            "denotation": "Lx.Lt.sing(w0,t,x)"
-          },
-          {
-            "words": [
               "reads",
               "read"
             ],
             "denotation": "Ly.Lx.Lt.read(w0,t,x,y)"
-          },
-          {
-            "words": [
-              "ring"
-            ],
-            "denotation": "Lx.ring(w0,x)"
           },
           {
             "words": [
@@ -14621,12 +10925,6 @@
               "PFV"
             ],
             "denotation": "LP.Lt.Et'[t'⊆t & P(t')]"
-          },
-          {
-            "words": [
-              "PROG"
-            ],
-            "denotation": "LP.Lt.Et'[t⊆t' & P(t')]"
           },
           {
             "words": [
@@ -15532,14 +11830,6 @@
               "believed"
             ],
             "denotation": "λV.∃e[believe(e) ∧ V(e)]"
-          },
-          {
-            "words": [
-              "wants",
-              "want",
-              "wanted"
-            ],
-            "denotation": "λV.∃e[want(e) ∧ V(e)]"
           },
           {
             "words": [

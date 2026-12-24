@@ -26,57 +26,9 @@
     },
     {
       "words": [
-        "Sam"
-      ],
-      "denotation": "s"
-    },
-    {
-      "words": [
         "Gandalf"
       ],
       "denotation": "g"
-    },
-    {
-      "words": [
-        "Sauron"
-      ],
-      "denotation": "n"
-    },
-    {
-      "words": [
-        "Aragorn"
-      ],
-      "denotation": "a"
-    },
-    {
-      "words": [
-        "Boromir"
-      ],
-      "denotation": "b"
-    },
-    {
-      "words": [
-        "Legolas"
-      ],
-      "denotation": "l"
-    },
-    {
-      "words": [
-        "Gimli"
-      ],
-      "denotation": "m"
-    },
-    {
-      "words": [
-        "Galadriel"
-      ],
-      "denotation": "ga"
-    },
-    {
-      "words": [
-        "now"
-      ],
-      "denotation": "now"
     },
     {
       "words": [
@@ -89,33 +41,6 @@
         "dusk"
       ],
       "denotation": "dusk"
-    },
-    {
-      "words": [
-        "noon"
-      ],
-      "denotation": "noon"
-    },
-    {
-      "words": [
-        "rides",
-        "ride"
-      ],
-      "denotation": "Lx.Lt.ride(t,x)"
-    },
-    {
-      "words": [
-        "sings",
-        "sing"
-      ],
-      "denotation": "Lx.Lt.sing(t,x)"
-    },
-    {
-      "words": [
-        "rests",
-        "rest"
-      ],
-      "denotation": "Lx.Lt.rest(t,x)"
     },
     {
       "words": [
@@ -133,13 +58,6 @@
     },
     {
       "words": [
-        "guards",
-        "guard"
-      ],
-      "denotation": "Ly.Lx.Lt.guard(t,x,y)"
-    },
-    {
-      "words": [
         "sword"
       ],
       "denotation": "Lx.sword(x)"
@@ -149,18 +67,6 @@
         "map"
       ],
       "denotation": "Lx.map(x)"
-    },
-    {
-      "words": [
-        "gate"
-      ],
-      "denotation": "Lx.gate(x)"
-    },
-    {
-      "words": [
-        "ring"
-      ],
-      "denotation": "Lx.ring(x)"
     },
     {
       "words": [

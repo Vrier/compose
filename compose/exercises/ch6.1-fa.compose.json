@@ -41,36 +41,6 @@
     },
     {
       "words": [
-        "Aragorn"
-      ],
-      "denotation": "a"
-    },
-    {
-      "words": [
-        "Boromir"
-      ],
-      "denotation": "b"
-    },
-    {
-      "words": [
-        "Legolas"
-      ],
-      "denotation": "l"
-    },
-    {
-      "words": [
-        "Gimli"
-      ],
-      "denotation": "m"
-    },
-    {
-      "words": [
-        "Galadriel"
-      ],
-      "denotation": "ga"
-    },
-    {
-      "words": [
         "Bilbo"
       ],
       "denotation": "bi"
@@ -89,48 +59,10 @@
     },
     {
       "words": [
-        "Tom"
-      ],
-      "denotation": "tm"
-    },
-    {
-      "words": [
-        "Elrond"
-      ],
-      "denotation": "el"
-    },
-    {
-      "words": [
-        "Saruman"
-      ],
-      "denotation": "sr"
-    },
-    {
-      "words": [
-        "Moria"
-      ],
-      "denotation": "mr"
-    },
-    {
-      "words": [
         "runs",
         "run"
       ],
       "denotation": "Lx.run(x)"
-    },
-    {
-      "words": [
-        "sings",
-        "sing"
-      ],
-      "denotation": "Lx.sing(x)"
-    },
-    {
-      "words": [
-        "sleeps",
-        "sleep"
-      ],
-      "denotation": "Lx.sleep(x)"
     },
     {
       "words": [
@@ -155,13 +87,6 @@
     },
     {
       "words": [
-        "laughs",
-        "laugh"
-      ],
-      "denotation": "Lx.laugh(x)"
-    },
-    {
-      "words": [
         "loves",
         "love"
       ],
@@ -173,13 +98,6 @@
         "trust"
       ],
       "denotation": "Ly.Lx.trust(x,y)"
-    },
-    {
-      "words": [
-        "fears",
-        "fear"
-      ],
-      "denotation": "Ly.Lx.fear(x,y)"
     },
     {
       "words": [
@@ -199,12 +117,6 @@
         "wizard"
       ],
       "denotation": "Lx.wizard(x)"
-    },
-    {
-      "words": [
-        "elf"
-      ],
-      "denotation": "Lx.elf(x)"
     },
     {
       "words": [

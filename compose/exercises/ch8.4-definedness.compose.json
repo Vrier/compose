@@ -43,12 +43,6 @@
     },
     {
       "words": [
-        "elf"
-      ],
-      "denotation": "Lx.elf(x)"
-    },
-    {
-      "words": [
         "white"
       ],
       "denotation": "Lx.white(x)"
@@ -70,12 +64,6 @@
         "wise"
       ],
       "denotation": "Lx.wise(x)"
-    },
-    {
-      "words": [
-        "new"
-      ],
-      "denotation": "Lx.new(x)"
     },
     {
       "words": [
@@ -104,13 +92,6 @@
         "Some"
       ],
       "denotation": "LX.LY.Ex[X(x) & Y(x)]"
-    },
-    {
-      "words": [
-        "no",
-        "No"
-      ],
-      "denotation": "LX.LY.~Ex[X(x) & Y(x)]"
     },
     {
       "words": [

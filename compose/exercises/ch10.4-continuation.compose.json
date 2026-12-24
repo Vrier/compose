@@ -56,45 +56,9 @@
     },
     {
       "words": [
-        "Legolas"
-      ],
-      "denotation": "l"
-    },
-    {
-      "words": [
         "Gimli"
       ],
       "denotation": "m"
-    },
-    {
-      "words": [
-        "Galadriel"
-      ],
-      "denotation": "ga"
-    },
-    {
-      "words": [
-        "Bilbo"
-      ],
-      "denotation": "bi"
-    },
-    {
-      "words": [
-        "Pippin"
-      ],
-      "denotation": "pi"
-    },
-    {
-      "words": [
-        "Elrond"
-      ],
-      "denotation": "el"
-    },
-    {
-      "words": [
-        "Saruman"
-      ],
-      "denotation": "sr"
     },
     {
       "words": [
@@ -169,13 +133,6 @@
     },
     {
       "words": [
-        "praises",
-        "praise"
-      ],
-      "denotation": "λV.Ee[praise(e) & V(e)]"
-    },
-    {
-      "words": [
         "slowly"
       ],
       "denotation": "λQ.λV.Q(λe[slow(e) & V(e)])"
@@ -219,24 +176,10 @@
     },
     {
       "words": [
-        "orVP",
-        "or"
-      ],
-      "denotation": "λQ'.λQ.λV.(Q(V) ∨ Q'(V))"
-    },
-    {
-      "words": [
         "every",
         "Every"
       ],
       "denotation": "λX.λY.Ax[X(x) -> Y(x)]"
-    },
-    {
-      "words": [
-        "some",
-        "Some"
-      ],
-      "denotation": "λX.λY.Ex[X(x) & Y(x)]"
     },
     {
       "words": [
@@ -262,24 +205,6 @@
         "elf"
       ],
       "denotation": "λx.elf(x)"
-    },
-    {
-      "words": [
-        "dwarf"
-      ],
-      "denotation": "λx.dwarf(x)"
-    },
-    {
-      "words": [
-        "orc"
-      ],
-      "denotation": "λx.orc(x)"
-    },
-    {
-      "words": [
-        "brave"
-      ],
-      "denotation": "λx.brave(x)"
     },
     {
       "words": [

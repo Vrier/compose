@@ -33,81 +33,9 @@
     },
     {
       "words": [
-        "Sauron"
-      ],
-      "denotation": "n"
-    },
-    {
-      "words": [
         "Aragorn"
       ],
       "denotation": "a"
-    },
-    {
-      "words": [
-        "Boromir"
-      ],
-      "denotation": "b"
-    },
-    {
-      "words": [
-        "Legolas"
-      ],
-      "denotation": "l"
-    },
-    {
-      "words": [
-        "Gimli"
-      ],
-      "denotation": "m"
-    },
-    {
-      "words": [
-        "Galadriel"
-      ],
-      "denotation": "ga"
-    },
-    {
-      "words": [
-        "Bilbo"
-      ],
-      "denotation": "bi"
-    },
-    {
-      "words": [
-        "Strider"
-      ],
-      "denotation": "st"
-    },
-    {
-      "words": [
-        "Pippin"
-      ],
-      "denotation": "pi"
-    },
-    {
-      "words": [
-        "Tom"
-      ],
-      "denotation": "tm"
-    },
-    {
-      "words": [
-        "Elrond"
-      ],
-      "denotation": "el"
-    },
-    {
-      "words": [
-        "Saruman"
-      ],
-      "denotation": "sr"
-    },
-    {
-      "words": [
-        "Moria"
-      ],
-      "denotation": "mr"
     },
     {
       "words": [
@@ -125,81 +53,9 @@
     },
     {
       "words": [
-        "rests",
-        "rest"
-      ],
-      "denotation": "Lx.rest(x)"
-    },
-    {
-      "words": [
-        "meets",
-        "meet"
-      ],
-      "denotation": "Lx.meet(x)"
-    },
-    {
-      "words": [
-        "carries",
-        "carry"
-      ],
-      "denotation": "Ly.Lx.carry(x,y)"
-    },
-    {
-      "words": [
-        "guards",
-        "guard"
-      ],
-      "denotation": "Ly.Lx.guard(x,y)"
-    },
-    {
-      "words": [
-        "reads",
-        "read"
-      ],
-      "denotation": "Ly.Lx.read(x,y)"
-    },
-    {
-      "words": [
-        "finds",
-        "find"
-      ],
-      "denotation": "Ly.Lx.find(x,y)"
-    },
-    {
-      "words": [
-        "hobbit"
-      ],
-      "denotation": "Lx.hobbit(x)"
-    },
-    {
-      "words": [
-        "elf"
-      ],
-      "denotation": "Lx.elf(x)"
-    },
-    {
-      "words": [
-        "dwarf"
-      ],
-      "denotation": "Lx.dwarf(x)"
-    },
-    {
-      "words": [
         "ring"
       ],
       "denotation": "Lx.ring(x)"
-    },
-    {
-      "words": [
-        "sword"
-      ],
-      "denotation": "Lx.sword(x)"
-    },
-    {
-      "words": [
-        "map"
-      ],
-      "denotation": "Lx.map(x)"
     },
     {
       "words": [
@@ -215,95 +71,9 @@
     },
     {
       "words": [
-        "dwarves"
-      ],
-      "denotation": "Lx.*dwarf(x)"
-    },
-    {
-      "words": [
-        "rings"
-      ],
-      "denotation": "Lx.*ring(x)"
-    },
-    {
-      "words": [
-        "swords"
-      ],
-      "denotation": "Lx.*sword(x)"
-    },
-    {
-      "words": [
         "the"
       ],
       "denotation": "LX.Ix.X(x)"
-    },
-    {
-      "words": [
-        "every",
-        "Every"
-      ],
-      "denotation": "LX.LY.Ax[X(x) -> Y(x)]"
-    },
-    {
-      "words": [
-        "some",
-        "Some"
-      ],
-      "denotation": "LX.LY.Ex[X(x) & Y(x)]"
-    },
-    {
-      "words": [
-        "a"
-      ],
-      "denotation": "LX.LY.Ex[X(x) & Y(x)]"
-    },
-    {
-      "words": [
-        "theSUPR"
-      ],
-      "denotation": "LX.Ix.[X(x) & Ay[X(y) -> y≤x]]"
-    },
-    {
-      "words": [
-        "andS"
-      ],
-      "denotation": "Lq.Lp.[p & q]"
-    },
-    {
-      "words": [
-        "orS"
-      ],
-      "denotation": "Lq.Lp.[p ∨ q]"
-    },
-    {
-      "words": [
-        "andVP"
-      ],
-      "denotation": "LQ.LP.Lx.[P(x) & Q(x)]"
-    },
-    {
-      "words": [
-        "orVP"
-      ],
-      "denotation": "LQ.LP.Lx.[P(x) ∨ Q(x)]"
-    },
-    {
-      "words": [
-        "andV"
-      ],
-      "denotation": "LR.LS.Ly.Lx.[S(y)(x) & R(y)(x)]"
-    },
-    {
-      "words": [
-        "andDP"
-      ],
-      "denotation": "LT.LU.LP.[U(P) & T(P)]"
-    },
-    {
-      "words": [
-        "orDP"
-      ],
-      "denotation": "LT.LU.LP.[U(P) ∨ T(P)]"
     },
     {
       "words": [

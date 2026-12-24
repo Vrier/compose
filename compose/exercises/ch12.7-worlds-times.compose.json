@@ -39,90 +39,6 @@
     },
     {
       "words": [
-        "Sauron"
-      ],
-      "denotation": "n"
-    },
-    {
-      "words": [
-        "Aragorn"
-      ],
-      "denotation": "a"
-    },
-    {
-      "words": [
-        "Boromir"
-      ],
-      "denotation": "b"
-    },
-    {
-      "words": [
-        "Legolas"
-      ],
-      "denotation": "l"
-    },
-    {
-      "words": [
-        "Gimli"
-      ],
-      "denotation": "m"
-    },
-    {
-      "words": [
-        "Galadriel"
-      ],
-      "denotation": "ga"
-    },
-    {
-      "words": [
-        "Bilbo"
-      ],
-      "denotation": "bi"
-    },
-    {
-      "words": [
-        "Strider"
-      ],
-      "denotation": "st"
-    },
-    {
-      "words": [
-        "Pippin"
-      ],
-      "denotation": "pi"
-    },
-    {
-      "words": [
-        "Tom"
-      ],
-      "denotation": "tm"
-    },
-    {
-      "words": [
-        "Elrond"
-      ],
-      "denotation": "el"
-    },
-    {
-      "words": [
-        "Saruman"
-      ],
-      "denotation": "sr"
-    },
-    {
-      "words": [
-        "Moria"
-      ],
-      "denotation": "mr"
-    },
-    {
-      "words": [
-        "now"
-      ],
-      "denotation": "now"
-    },
-    {
-      "words": [
         "dawn"
       ],
       "denotation": "dawn"
@@ -142,23 +58,10 @@
     },
     {
       "words": [
-        "sings",
-        "sing"
-      ],
-      "denotation": "Lx.Lt.sing(w0,t,x)"
-    },
-    {
-      "words": [
         "reads",
         "read"
       ],
       "denotation": "Ly.Lx.Lt.read(w0,t,x,y)"
-    },
-    {
-      "words": [
-        "ring"
-      ],
-      "denotation": "Lx.ring(w0,x)"
     },
     {
       "words": [
@@ -177,12 +80,6 @@
         "PFV"
       ],
       "denotation": "LP.Lt.Et'[t'⊆t & P(t')]"
-    },
-    {
-      "words": [
-        "PROG"
-      ],
-      "denotation": "LP.Lt.Et'[t⊆t' & P(t')]"
     },
     {
       "words": [
