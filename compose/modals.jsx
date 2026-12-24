@@ -40,12 +40,14 @@ function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly }
   const [openGrps, setOpenGrps] = React.useState(() => Object.fromEntries(Object.keys(groups).map(g => [g, false])));
   if (readOnly) return (
     <div className="rules-student-view">
-      {[['fa','Function Application','FA','A function of type ⟨A,B⟩ combines with its argument of type A, producing type B — the fundamental composition rule.','Select a parent node once both children have meanings; FA triggers when types compose correctly.'],
-        ['pm','Predicate Modification','PM','Two sisters of the same predicate type ⟨A,t⟩ combine conjunctively: λx.[F(x) ∧ G(x)].','For intersective adjectives modifying nouns. Select the parent, choose PM, then enter the conjoined predicate.'],
-        ['nn','Non-branching Node','NN','A single-child node automatically inherits its child’s meaning.','Select a node with one daughter once the daughter has a meaning, then choose NN. Nothing has to be typed.'],
-        ['pa','Predicate Abstraction','PA','At a λ-binder (LP) node, abstracts over the variable of the trace, such as x₁, to produce a predicate of type ⟨e,t⟩.','After Quantifier Raising: select the LP node, choose PA, then enter λx₁.[inner meaning], with the index of the trace.'],
-        ['ifa','Intensional Function Application','IFA','One sister has type ⟨⟨s,σ⟩,τ⟩ — it takes the intension of its sister, wrapping it as λw₀.β. Applies to attitude verbs (believes, seeks) and modal heads.','Select the parent once both children have meanings. IFA fires when a head requires an intensional argument ⟨s,σ⟩.'],
-        ['efa','Extensionalizing Function Application','EFA','One sister has type ⟨s,⟨σ,τ⟩⟩, an intension. It is applied to the world of evaluation w₀ and then to its sister, of type σ.','Select the parent once both children have meanings. EFA is for a trace or a pronoun of an intensional type, such as ⟨s,⟨⟨e,t⟩,t⟩⟩.']]
+      {/* S154: what a rule says is the one wording (`RULE_SAYS` in lcformat.js); how it is used here is this tab's own */}
+      {[['fa','Select a node once both daughters have meanings and choose FA. It applies where the types of the two fit.'],
+        ['pm','For an adjective that modifies a noun. Select the node, choose PM, then write the conjoined predicate.'],
+        ['nn','Select a node with one daughter once the daughter has a meaning, then choose NN. Nothing has to be typed.'],
+        ['pa','After Quantifier Raising: select the node over the index, choose PA, then write λ, the variable of the trace and the meaning below, as in λx₁.[…].'],
+        ['ifa','Select the node once both daughters have meanings. IFA is for a head that takes an intension, of type ⟨s,σ⟩: attitude verbs and modals.'],
+        ['efa','Select the node once both daughters have meanings. EFA is for a trace or a pronoun of an intensional type, such as ⟨s,⟨⟨e,t⟩,t⟩⟩.']]
+        .map(([k, when]) => [k, window.LCFormat.RULE_SAYS[k].name, window.LCFormat.RULE_SAYS[k].abbr, window.LCFormat.ruleText(k), when])
         .filter(([k]) => allowed[k])
         .map(([k,name,abbr,desc,when]) => {
           // S90: Auto-resolve non-branching does this rule's work
@@ -70,7 +72,7 @@ function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly }
       {allowed.qr && (
         <div className="rsv-rule-card">
           <div className="rsv-rule-hdr"><span className="rsv-abbr">QR</span><span className="rsv-name">Quantifier Raising</span></div>
-          <div className="rsv-rule-desc">Moves a generalized-quantifier DP above an S node, leaving a coindexed trace and an LP binder for Predicate Abstraction.</div>
+          <div className="rsv-rule-desc">{window.LCFormat.ruleText('qr')}</div>
           <div className="rsv-rule-when"><span className="rsv-when-label">How to use:</span> Once a DP has a generalized-quantifier meaning, a drag handle appears. Drag it to the ⇑ QR site above S.</div>
         </div>
       )}
@@ -79,13 +81,9 @@ function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly }
   return (
     <div className="rules-body">
       <div className="rules-sec-label">Composition rules</div>
-      {[['fa','Function Application','Apply a function ⟨A,B⟩ to its argument A.'],
-        ['pm','Predicate Modification','Conjoin two ⟨A,t⟩ predicates pointwise. Answer is always prompted.'],
-        ['nn','Non-branching Node','A one-child node inherits its child’s meaning.'],
-        ['pa','Predicate Abstraction','λ-abstract over a trace’s index (movement / QR).'],
-        ['ifa','Intensional Function Application','Head of type ⟨⟨s,σ⟩,τ⟩ takes the intension λw₀.β of its sister — for modals, attitude verbs, intensional objects.'],
-        ['efa','Extensionalizing Function Application','A sister of type ⟨s,⟨σ,τ⟩⟩ applies to w₀ and then to its sister of type σ.']
-      ].map(([k,name,desc]) => (
+      {/* S154: the sentence that states each rule, from the one wording; the second entry is a note for the one who sets the rules */}
+      {[['fa', ''], ['pm', ' The answer is always asked for.'], ['nn', ''], ['pa', ''], ['ifa', ''], ['efa', '']
+      ].map(([k, note]) => [k, window.LCFormat.RULE_SAYS[k].name, window.LCFormat.ruleLine(k) + note]).map(([k,name,desc]) => (
         <label key={k} className={'rule-opt'+(allowed[k]?' on':'')+(k === 'nn' && allowed.autoNN ? ' auto-faded' : '')}>
           <input type="checkbox" checked={!!allowed[k]} onChange={() => toggleRule(k)} />
           <span className="ro-box" /><span className="ro-text"><span className="ro-name">{name}</span><span className="ro-desc">{desc}{k === 'nn' && allowed.autoNN ? ' Applied automatically while Auto-resolve non-branching is on.' : ''}</span></span>
@@ -93,7 +91,7 @@ function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly }
       ))}
       <label className={'rule-opt'+(allowed.qr?' on':'')}>
         <input type="checkbox" checked={!!allowed.qr} onChange={() => setAllowed({...allowed, qr: !allowed.qr, pa: allowed.qr ? allowed.pa : true })} />
-        <span className="ro-box" /><span className="ro-text"><span className="ro-name">Quantifier Raising</span><span className="ro-desc">Drag a generalized-quantifier DP above S, leaving a coindexed trace and an LP binder for Predicate Abstraction.</span></span>
+        <span className="ro-box" /><span className="ro-text"><span className="ro-name">Quantifier Raising</span><span className="ro-desc">{window.LCFormat.ruleText('qr')}</span></span>
       </label>
       <div className="rules-sec-label">Type-shifting <span className="ro-count">{shiftOnCount} on</span></div>
       {Object.entries(groups).map(([grp, shifters]) => {

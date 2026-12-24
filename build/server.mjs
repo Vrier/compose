@@ -500,16 +500,30 @@ their chapter pages.</p>
 /* ---- 4d · /guide — instructor guide with live screenshots (S17) -------- */
 const guideBody = fs.readFileSync(path.join('build', 'guide-body.html'), 'utf8');
 // S142: the glossary of the help page is the definitions the cards give (compose/cards.js)
-function glossaryHTML() {
+// S154: the cards' definitions and the one wording of each rule are read out of the
+// app's own files, so that Help says what the app says
+const wording = (() => {
   const ctx = { window: {} };
-  vm.runInNewContext(fs.readFileSync(path.join('compose', 'cards.js'), 'utf8'), ctx);
-  const C = ctx.window.ComposeCards, esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  for (const f of ['engine.js', 'lcformat.js', 'cards.js']) vm.runInNewContext(fs.readFileSync(path.join('compose', f), 'utf8'), ctx);
+  return { C: ctx.window.ComposeCards, F: ctx.window.LCFormat };
+})();
+const escWords = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const linkedWords = (t) => wording.C.pieces(t).map((p) => (p.term ? '<a href="#g-' + p.term + '">' + escWords(p.text) + '</a>' : escWords(p.text))).join('');
+function glossaryHTML() {
+  const C = wording.C;
   const keys = Object.keys(C.TERMS).sort((a, b) => C.TERMS[a].title.localeCompare(C.TERMS[b].title));
-  const body = (t) => C.pieces(t).map((p) => (p.term ? '<a href="#g-' + p.term + '">' + esc(p.text) + '</a>' : esc(p.text))).join('');
   return '<h2 id="glossary">Glossary</h2>\n<p>The terms the cards in the tree define, in one place.</p>\n<dl class="glossary">\n'
-    + keys.map((k) => '<dt id="g-' + k + '">' + esc(C.TERMS[k].title) + '</dt>\n<dd>' + body(C.TERMS[k].text) + '</dd>').join('\n') + '\n</dl>';
+    + keys.map((k) => '<dt id="g-' + k + '">' + escWords(C.TERMS[k].title) + '</dt>\n<dd>' + linkedWords(C.TERMS[k].text) + '</dd>').join('\n') + '\n</dl>';
 }
-const helpBody = fs.readFileSync(path.join('build', 'help-body.html'), 'utf8').split('<!--glossary-->').join(glossaryHTML());
+// the rows of Help's table of rules, in the one wording
+function rulesHTML() {
+  const R = wording.F.RULE_SAYS;
+  return ['fa', 'nn', 'pm', 'pa', 'ifa', 'efa', 'fc'].map((k) => '<tr><td><b>' + R[k].abbr + '</b> — ' + escWords(R[k].name) + '</td><td>' + linkedWords(wording.F.ruleSays(k)) + '</td></tr>').join('\n');
+}
+const helpBody = fs.readFileSync(path.join('build', 'help-body.html'), 'utf8')
+  .split('<!--glossary-->').join(glossaryHTML())
+  .split('<!--rules-->').join(rulesHTML())
+  .split('<!--rule-qr-->').join(linkedWords(wording.F.ruleSays('qr')));
 const helpGuidesBody = fs.readFileSync(path.join('build', 'help-guides-body.html'), 'utf8');
 // one wrapper for all long-form doc pages (guide + the /help pages, S23)
 const docPage = (meta, body) => `<!DOCTYPE html>

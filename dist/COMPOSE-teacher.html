@@ -7079,7 +7079,50 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     }
     return null;
   }
-  const FC_RULE = { key: 'fc', name: 'Function Composition', abbr: 'FC', desc: 'Compose two function sisters ⟨β,γ⟩ and ⟨α,β⟩ into λx.f(g(x)), of type ⟨α,γ⟩.' };
+  /* ---- what each rule says (S154) ----------------------------------------
+     One wording for each rule, in our own words, wherever the rule is stated:
+     the rule chooser, the Rules tab, the card on a node and the table in Help.
+     `line` states the rule in a sentence that stands on its own, and `more`
+     says what the node then means. The chooser and the instructor's list show
+     the line; the Rules tab, the card and Help show both. `[[words|key]]` is a
+     link to a term's definition (cards.js). The reason a rule is refused, and
+     how a rule is used in the app, are other texts.
+     To do (PLAN.md §14 D2): the worksheet's textbook's own statement of the
+     rule, quoted with a § pointer, beside or in place of ours. */
+  const RULE_SAYS = {
+    fa: { name: 'Function Application', abbr: 'FA',
+      line: 'One sister is a [[function]] of type ⟨σ,τ⟩ and the other is its [[argument]], of type σ.',
+      more: 'The node means the function applied to the argument, [[β-reduced|beta]], and has type τ.' },
+    pm: { name: 'Predicate Modification', abbr: 'PM',
+      line: 'Both sisters are [[predicates|predicate]] of one type ⟨σ,t⟩.',
+      more: 'The node means their conjunction, λx[P(x) ∧ Q(x)], of the same type.' },
+    nn: { name: 'Non-branching Node', abbr: 'NN',
+      line: 'A node with one daughter means what its daughter means.',
+      more: '' },
+    pa: { name: 'Predicate Abstraction', abbr: 'PA',
+      line: 'One daughter is an [[index]], and the node [[binds|bind]] the variable of that index in the other daughter.',
+      more: 'The node means λxₙ followed by the meaning of the other daughter, a [[predicate]].' },
+    ifa: { name: 'Intensional Function Application', abbr: 'IFA',
+      line: 'One sister is a [[function]] that takes an [[intension]], of type ⟨⟨s,σ⟩,τ⟩, and the other has type σ.',
+      more: 'The other sister’s meaning is made an intension, λw followed by that meaning, and the function applies to it. The node has type τ (Heim & Kratzer 1998, §12.3).' },
+    efa: { name: 'Extensionalizing Function Application', abbr: 'EFA',
+      line: 'One sister is the [[intension]] of a [[function]], of [[type]] ⟨s,⟨σ,τ⟩⟩, and the other has type σ.',
+      more: 'The function’s value at the world of evaluation applies to the other sister. The node has type τ.' },
+    fc: { name: 'Function Composition', abbr: 'FC',
+      line: 'Both sisters are [[functions|function]], of types ⟨β,γ⟩ and ⟨α,β⟩.',
+      more: 'The node means λx.f(g(x)), of type ⟨α,γ⟩.' },
+    qr: { name: 'Quantifier Raising', abbr: 'QR',
+      line: 'Moves a quantifier phrase to a clause above it.',
+      more: 'The phrase leaves a [[trace]], and an [[index]] with the number of the trace stands beside the clause.' },
+  };
+  const plainSay = (t) => String(t).replace(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g, '$1');
+  // with its links, for what can follow them (a card, Help)
+  const ruleSays = (key) => { const r = RULE_SAYS[key]; return r ? r.line + (r.more ? ' ' + r.more : '') : ''; };
+  // as plain text: the sentence that states the rule, and the whole of it
+  const ruleLine = (key) => (RULE_SAYS[key] ? plainSay(RULE_SAYS[key].line) : '');
+  const ruleText = (key) => plainSay(ruleSays(key));
+  const ruleHead = (key) => ({ key, name: RULE_SAYS[key].name, abbr: RULE_SAYS[key].abbr, desc: ruleLine(key) });
+  const FC_RULE = ruleHead('fc');
   function candidateFC(children) {
     const twoTyped = children.length === 2 && children[0] && children[1] && children[0].type != null && children[1].type != null;
     const fc = twoTyped ? tryFC(children[0], children[1]) : null;
@@ -7105,7 +7148,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     }
     return null;
   }
-  const EFA_RULE = { key: 'efa', name: 'Extensionalizing Function Application', abbr: 'EFA', desc: 'Apply a sister of type ⟨s,⟨σ,τ⟩⟩ to the world of evaluation w₀, and the result to the other sister, of type σ, giving type τ.' };
+  const EFA_RULE = ruleHead('efa');
   function candidateEFA(children) {
     const twoTyped = children.length === 2 && children[0] && children[1] && children[0].type != null && children[1].type != null;
     const x = twoTyped ? tryEFA(children[0], children[1]) : null;
@@ -7120,29 +7163,25 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     // children: [{term,type}]  → list of {key,name,abbr,desc,result:{term,type}}
     const out = [];
     if (children.length === 1) {
-      out.push({ key: 'nn', name: 'Non-branching Node', abbr: 'NN',
-        desc: 'A node with one child inherits that child’s meaning.',
+      out.push(Object.assign(ruleHead('nn'), {
         raw: children[0].term,
-        result: { term: children[0].term, type: children[0].type } });
+        result: { term: children[0].term, type: children[0].type } }));
       return out;
     }
     if (children.length !== 2) return out;
     const [l, r] = children;
     if (!l || !r || l.type == null || r.type == null) return out;
     const fa = tryFA(l, r);
-    if (fa) out.push({ key: 'fa', name: 'Function Application', abbr: 'FA', order: fa.order,
-      desc: 'Apply the function sister to its argument sister.',
+    if (fa) out.push(Object.assign(ruleHead('fa'), { order: fa.order,
       incomplete: fa.incomplete,
-      raw: fa.raw, result: { term: fa.term, type: fa.type } });
+      raw: fa.raw, result: { term: fa.term, type: fa.type } }));
     const pm = tryPM(l, r);
-    if (pm) out.push({ key: 'pm', name: 'Predicate Modification', abbr: 'PM',
-      desc: 'Conjoin two predicates of the same type pointwise.',
-      raw: pm.raw, result: { term: pm.term, type: pm.type } });
+    if (pm) out.push(Object.assign(ruleHead('pm'), {
+      raw: pm.raw, result: { term: pm.term, type: pm.type } }));
     if (!fa) {
       const ifa = tryIFA(l, r);
-      if (ifa) out.push({ key: 'ifa', name: 'Intensional Function Application', abbr: 'IFA',
-        desc: 'Apply an intension-seeking head ⟨⟨s,σ⟩,τ⟩ to the intension λẇ.β of its sister.',
-        raw: ifa.raw, result: { term: ifa.term, type: ifa.type } });
+      if (ifa) out.push(Object.assign(ruleHead('ifa'), {
+        raw: ifa.raw, result: { term: ifa.term, type: ifa.type } }));
     }
     if (opts && opts.efa && !out.length) {
       const x = tryEFA(l, r);
@@ -7270,10 +7309,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   // Interactive UI: all four rules with ok/reason. Uses the shared try* helpers;
   // IFA is reported independently of FA (the panel lists every rule).
   function candidateRules(children) {
-    const FA  = { key: 'fa',  name: 'Function Application',             abbr: 'FA',  desc: 'Apply a function sister ⟨A,B⟩ to its argument sister of type A, giving type B.' };
-    const PM  = { key: 'pm',  name: 'Predicate Modification',           abbr: 'PM',  desc: 'Conjoin two sister predicates of the same type ⟨A,t⟩ pointwise: λx.[F(x) ∧ G(x)].' };
-    const NN  = { key: 'nn',  name: 'Non-branching Node',               abbr: 'NN',  desc: 'A node with one child inherits that child’s meaning unchanged.' };
-    const IFA = { key: 'ifa', name: 'Intensional Function Application', abbr: 'IFA', desc: 'Compose an intension-seeking head ⟨⟨s,σ⟩,τ⟩ with the intension λw₀.β of its sister (type σ), giving type τ. The sister’s meaning is wrapped as λw₀.β before application (Heim & Kratzer 1998, §12.3).' };
+    const FA = ruleHead('fa'), PM = ruleHead('pm'), NN = ruleHead('nn'), IFA = ruleHead('ifa');
     const n = children.length;
     const tyStr = (c) => (c && c.type != null) ? E.typeToStr(c.type) : '?';
     const twoTyped = n === 2 && children[0] && children[1] && children[0].type != null && children[1].type != null;
@@ -8805,6 +8841,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     // Lambda Calculator files (S91)
     isLC, parseIn, printIn, traceOf, treeIndexOf: indexOf, isVacuous, indexTypes, indexVar, plainLeaf, typedLeafIssues, leafMeaning, candidateFC, candidateEFA,
     readType, typeAlphaEqual, conversionStep, LBD_MESSAGE, compositionReach, waysOn,
+    // one wording per rule (S154)
+    RULE_SAYS, ruleSays, ruleLine, ruleText,
     // entries the student writes (S109)
     entryKey, studentEntryOf, readEntry, checkEntry, entryOutline, declaredVariables };
   if (typeof window !== 'undefined') window.LCFormat = LCFORMAT_API;
@@ -10205,7 +10243,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     free: { title: 'Free variable', text: 'An occurrence of a variable that no λ and no quantifier of the formula [[binds|bind]]. A [[trace]] and a pronoun stay free until a node higher in the tree binds them.' },
     trace: { title: 'Trace', text: 'What a phrase leaves where it stood when it is [[raised|raising]]. The trace tₙ means the variable xₙ, of type e. The trace of a world means wₙ, of type s, and the trace of a proposition pₙ, of type ⟨s,t⟩.' },
     index: { title: 'Index', text: 'The numeral beside the clause a phrase is [[raised|raising]] to. The node over the two [[binds|bind]] the variable with that number, which is the variable of the [[trace]].' },
-    raising: { title: 'Quantifier Raising', text: 'Moves a quantifier phrase to a clause above it. The phrase leaves a [[trace]], and an [[index]] with the number of the trace stands beside the clause.' },
+    raising: { title: F.RULE_SAYS.qr.name, text: F.ruleSays('qr') },
   };
   TERMS.shift = { title: 'Type shift', text: 'A change of a node’s [[type]] that the worksheet allows, with the change of meaning that goes with it. The node keeps its place in the tree, and its sister may then combine with it.' };
   TERMS.scope = { title: 'Scope', text: 'The formula a quantifier is applied to, in which it [[binds|bind]] its variable. A quantifier with another in its scope takes wide scope: ∀ > ∃ has ∃ in the scope of ∀. A sentence with two quantifiers may have a [[linear]] and an [[inverse]] reading.' };
@@ -10257,15 +10295,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   SL_SYMS[')'] = SL_SYMS['(']; SL_SYMS[']'] = SL_SYMS['['];
   const symsOf = (idiom) => (idiom === 'aps' ? SL_SYMS : SYMS);
   // the composition rules, by the abbreviation on a node's corner
-  const RULES = {
-    FA: { title: 'Function Application', text: 'One sister is a [[function]] and the other its [[argument]]: types ⟨σ,τ⟩ and σ. The node means the function applied to the argument, [[β-reduced|beta]], and has type τ.' },
-    PM: { title: 'Predicate Modification', text: 'Both sisters are [[predicates|predicate]] of one type ⟨σ,t⟩. The node means their conjunction, λx[P(x) ∧ Q(x)], of the same type.' },
-    NN: { title: 'Non-branching Node', text: 'A node with one daughter means what its daughter means.' },
-    PA: { title: 'Predicate Abstraction', text: 'The daughters are an [[index]] and a clause. The node [[binds|bind]] the variable of the index: it means λxₙ followed by the meaning of the clause, a [[predicate]].' },
-    IFA: { title: 'Intensional Function Application', text: 'One sister is a [[function]] that takes an [[intension]]: types ⟨⟨s,σ⟩,τ⟩ and σ. The other sister’s meaning is made an intension, λw followed by that meaning, and the function applies to it.' },
-    EFA: { title: 'Extensionalizing Function Application', text: 'One sister has a [[type]] ⟨s,⟨σ,τ⟩⟩, the [[intension]] of a [[function]], and the other has type σ. The function’s value at the world of evaluation applies to the other sister. The node has type τ.' },
-    FC: { title: 'Function Composition', text: 'Both sisters are [[functions|function]], of types ⟨β,γ⟩ and ⟨α,β⟩. The node means λx.f(g(x)), of type ⟨α,γ⟩.' },
-  };
+  // S154: in the words of the one table (`RULE_SAYS` in lcformat.js), which the
+  // rule chooser, the Rules tab and Help read too
+  const RULES = {};
+  Object.keys(F.RULE_SAYS).filter((k) => k !== 'qr').forEach((k) => { RULES[F.RULE_SAYS[k].abbr] = { title: F.RULE_SAYS[k].name, text: F.ruleSays(k) }; });
   // text with [[links]] as pieces
   function pieces(text) {
     const out = [], re = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
@@ -15228,12 +15261,12 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         rules.unshift({
           key: "pa",
           abbr: "PA",
-          name: "Predicate Abstraction",
+          name: window.LCFormat.RULE_SAYS.pa.name,
           ok: true,
           isPA: true,
           paData: pa,
           result: { term: paTerm, type: paType, raw: rawTerm, inner: child.term },
-          desc: "At this \u03BB-binder (LP \u03BB" + pa.idx + ") node, abstract over the trace variable " + traceName(v) + " to form a predicate of type " + E.typeToStr({ from, to: "t" }) + "."
+          desc: window.LCFormat.ruleLine("pa") + " Here the variable is " + traceName(v) + ", and the node has type " + E.typeToStr(paType) + "."
         });
       }
     }
@@ -18960,24 +18993,24 @@ function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly }
   }
   const [openGrps, setOpenGrps] = React.useState(() => Object.fromEntries(Object.keys(groups).map((g) => [g, false])));
   if (readOnly) return /* @__PURE__ */ React.createElement("div", { className: "rules-student-view" }, [
-    ["fa", "Function Application", "FA", "A function of type \u27E8A,B\u27E9 combines with its argument of type A, producing type B \u2014 the fundamental composition rule.", "Select a parent node once both children have meanings; FA triggers when types compose correctly."],
-    ["pm", "Predicate Modification", "PM", "Two sisters of the same predicate type \u27E8A,t\u27E9 combine conjunctively: \u03BBx.[F(x) \u2227 G(x)].", "For intersective adjectives modifying nouns. Select the parent, choose PM, then enter the conjoined predicate."],
-    ["nn", "Non-branching Node", "NN", "A single-child node automatically inherits its child\u2019s meaning.", "Select a node with one daughter once the daughter has a meaning, then choose NN. Nothing has to be typed."],
-    ["pa", "Predicate Abstraction", "PA", "At a \u03BB-binder (LP) node, abstracts over the variable of the trace, such as x\u2081, to produce a predicate of type \u27E8e,t\u27E9.", "After Quantifier Raising: select the LP node, choose PA, then enter \u03BBx\u2081.[inner meaning], with the index of the trace."],
-    ["ifa", "Intensional Function Application", "IFA", "One sister has type \u27E8\u27E8s,\u03C3\u27E9,\u03C4\u27E9 \u2014 it takes the intension of its sister, wrapping it as \u03BBw\u2080.\u03B2. Applies to attitude verbs (believes, seeks) and modal heads.", "Select the parent once both children have meanings. IFA fires when a head requires an intensional argument \u27E8s,\u03C3\u27E9."],
-    ["efa", "Extensionalizing Function Application", "EFA", "One sister has type \u27E8s,\u27E8\u03C3,\u03C4\u27E9\u27E9, an intension. It is applied to the world of evaluation w\u2080 and then to its sister, of type \u03C3.", "Select the parent once both children have meanings. EFA is for a trace or a pronoun of an intensional type, such as \u27E8s,\u27E8\u27E8e,t\u27E9,t\u27E9\u27E9."]
-  ].filter(([k]) => allowed[k]).map(([k, name, abbr, desc, when]) => {
+    ["fa", "Select a node once both daughters have meanings and choose FA. It applies where the types of the two fit."],
+    ["pm", "For an adjective that modifies a noun. Select the node, choose PM, then write the conjoined predicate."],
+    ["nn", "Select a node with one daughter once the daughter has a meaning, then choose NN. Nothing has to be typed."],
+    ["pa", "After Quantifier Raising: select the node over the index, choose PA, then write \u03BB, the variable of the trace and the meaning below, as in \u03BBx\u2081.[\u2026]."],
+    ["ifa", "Select the node once both daughters have meanings. IFA is for a head that takes an intension, of type \u27E8s,\u03C3\u27E9: attitude verbs and modals."],
+    ["efa", "Select the node once both daughters have meanings. EFA is for a trace or a pronoun of an intensional type, such as \u27E8s,\u27E8\u27E8e,t\u27E9,t\u27E9\u27E9."]
+  ].map(([k, when]) => [k, window.LCFormat.RULE_SAYS[k].name, window.LCFormat.RULE_SAYS[k].abbr, window.LCFormat.ruleText(k), when]).filter(([k]) => allowed[k]).map(([k, name, abbr, desc, when]) => {
     const auto = k === "nn" && allowed.autoNN;
     return /* @__PURE__ */ React.createElement("div", { key: k, className: "rsv-rule-card" + (auto ? " auto-faded" : "") }, /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-hdr" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-abbr" }, abbr), /* @__PURE__ */ React.createElement("span", { className: "rsv-name" }, name), auto && /* @__PURE__ */ React.createElement("span", { className: "rsv-auto-tag" }, "Automatic")), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-desc" }, desc), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-when" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-when-label" }, "How to use:"), " ", auto ? "Applied automatically while Auto-resolve non-branching is on (the View menu, above the tree)." : when));
-  }), window.LCData.SHIFTERS.some((s) => allowed.shift && allowed.shift[s.key]) && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "rsv-section-head" }, "Type-shifting"), window.LCData.SHIFTERS.filter((s) => allowed.shift && allowed.shift[s.key]).map((s) => /* @__PURE__ */ React.createElement("div", { key: s.key, className: "rsv-shift-card" }, /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-hdr" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-abbr rsv-abbr-shift" }, s.abbr || s.key.toUpperCase()), /* @__PURE__ */ React.createElement("span", { className: "rsv-name" }, s.name)), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-desc" }, s.desc)))), allowed.qr && /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-card" }, /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-hdr" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-abbr" }, "QR"), /* @__PURE__ */ React.createElement("span", { className: "rsv-name" }, "Quantifier Raising")), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-desc" }, "Moves a generalized-quantifier DP above an S node, leaving a coindexed trace and an LP binder for Predicate Abstraction."), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-when" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-when-label" }, "How to use:"), " Once a DP has a generalized-quantifier meaning, a drag handle appears. Drag it to the \u21D1 QR site above S.")));
+  }), window.LCData.SHIFTERS.some((s) => allowed.shift && allowed.shift[s.key]) && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "rsv-section-head" }, "Type-shifting"), window.LCData.SHIFTERS.filter((s) => allowed.shift && allowed.shift[s.key]).map((s) => /* @__PURE__ */ React.createElement("div", { key: s.key, className: "rsv-shift-card" }, /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-hdr" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-abbr rsv-abbr-shift" }, s.abbr || s.key.toUpperCase()), /* @__PURE__ */ React.createElement("span", { className: "rsv-name" }, s.name)), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-desc" }, s.desc)))), allowed.qr && /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-card" }, /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-hdr" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-abbr" }, "QR"), /* @__PURE__ */ React.createElement("span", { className: "rsv-name" }, "Quantifier Raising")), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-desc" }, window.LCFormat.ruleText("qr")), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-when" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-when-label" }, "How to use:"), " Once a DP has a generalized-quantifier meaning, a drag handle appears. Drag it to the \u21D1 QR site above S.")));
   return /* @__PURE__ */ React.createElement("div", { className: "rules-body" }, /* @__PURE__ */ React.createElement("div", { className: "rules-sec-label" }, "Composition rules"), [
-    ["fa", "Function Application", "Apply a function \u27E8A,B\u27E9 to its argument A."],
-    ["pm", "Predicate Modification", "Conjoin two \u27E8A,t\u27E9 predicates pointwise. Answer is always prompted."],
-    ["nn", "Non-branching Node", "A one-child node inherits its child\u2019s meaning."],
-    ["pa", "Predicate Abstraction", "\u03BB-abstract over a trace\u2019s index (movement / QR)."],
-    ["ifa", "Intensional Function Application", "Head of type \u27E8\u27E8s,\u03C3\u27E9,\u03C4\u27E9 takes the intension \u03BBw\u2080.\u03B2 of its sister \u2014 for modals, attitude verbs, intensional objects."],
-    ["efa", "Extensionalizing Function Application", "A sister of type \u27E8s,\u27E8\u03C3,\u03C4\u27E9\u27E9 applies to w\u2080 and then to its sister of type \u03C3."]
-  ].map(([k, name, desc]) => /* @__PURE__ */ React.createElement("label", { key: k, className: "rule-opt" + (allowed[k] ? " on" : "") + (k === "nn" && allowed.autoNN ? " auto-faded" : "") }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !!allowed[k], onChange: () => toggleRule(k) }), /* @__PURE__ */ React.createElement("span", { className: "ro-box" }), /* @__PURE__ */ React.createElement("span", { className: "ro-text" }, /* @__PURE__ */ React.createElement("span", { className: "ro-name" }, name), /* @__PURE__ */ React.createElement("span", { className: "ro-desc" }, desc, k === "nn" && allowed.autoNN ? " Applied automatically while Auto-resolve non-branching is on." : "")))), /* @__PURE__ */ React.createElement("label", { className: "rule-opt" + (allowed.qr ? " on" : "") }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !!allowed.qr, onChange: () => setAllowed({ ...allowed, qr: !allowed.qr, pa: allowed.qr ? allowed.pa : true }) }), /* @__PURE__ */ React.createElement("span", { className: "ro-box" }), /* @__PURE__ */ React.createElement("span", { className: "ro-text" }, /* @__PURE__ */ React.createElement("span", { className: "ro-name" }, "Quantifier Raising"), /* @__PURE__ */ React.createElement("span", { className: "ro-desc" }, "Drag a generalized-quantifier DP above S, leaving a coindexed trace and an LP binder for Predicate Abstraction."))), /* @__PURE__ */ React.createElement("div", { className: "rules-sec-label" }, "Type-shifting ", /* @__PURE__ */ React.createElement("span", { className: "ro-count" }, shiftOnCount, " on")), Object.entries(groups).map(([grp, shifters]) => {
+    ["fa", ""],
+    ["pm", " The answer is always asked for."],
+    ["nn", ""],
+    ["pa", ""],
+    ["ifa", ""],
+    ["efa", ""]
+  ].map(([k, note]) => [k, window.LCFormat.RULE_SAYS[k].name, window.LCFormat.ruleLine(k) + note]).map(([k, name, desc]) => /* @__PURE__ */ React.createElement("label", { key: k, className: "rule-opt" + (allowed[k] ? " on" : "") + (k === "nn" && allowed.autoNN ? " auto-faded" : "") }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !!allowed[k], onChange: () => toggleRule(k) }), /* @__PURE__ */ React.createElement("span", { className: "ro-box" }), /* @__PURE__ */ React.createElement("span", { className: "ro-text" }, /* @__PURE__ */ React.createElement("span", { className: "ro-name" }, name), /* @__PURE__ */ React.createElement("span", { className: "ro-desc" }, desc, k === "nn" && allowed.autoNN ? " Applied automatically while Auto-resolve non-branching is on." : "")))), /* @__PURE__ */ React.createElement("label", { className: "rule-opt" + (allowed.qr ? " on" : "") }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !!allowed.qr, onChange: () => setAllowed({ ...allowed, qr: !allowed.qr, pa: allowed.qr ? allowed.pa : true }) }), /* @__PURE__ */ React.createElement("span", { className: "ro-box" }), /* @__PURE__ */ React.createElement("span", { className: "ro-text" }, /* @__PURE__ */ React.createElement("span", { className: "ro-name" }, "Quantifier Raising"), /* @__PURE__ */ React.createElement("span", { className: "ro-desc" }, window.LCFormat.ruleText("qr")))), /* @__PURE__ */ React.createElement("div", { className: "rules-sec-label" }, "Type-shifting ", /* @__PURE__ */ React.createElement("span", { className: "ro-count" }, shiftOnCount, " on")), Object.entries(groups).map(([grp, shifters]) => {
     const onCount = shifters.filter((s) => allowed.shift && allowed.shift[s.key]).length;
     return /* @__PURE__ */ React.createElement("div", { key: grp, className: "shift-group" }, /* @__PURE__ */ React.createElement("button", { className: "shift-group-hdr", onClick: () => setOpenGrps((o) => ({ ...o, [grp]: !o[grp] })) }, /* @__PURE__ */ React.createElement("span", { className: "sg-name" }, grp), /* @__PURE__ */ React.createElement("span", { className: "sg-count" }, onCount, "/", shifters.length, " on"), /* @__PURE__ */ React.createElement("button", { className: "ro-selall sg-selall", onClick: (ev) => {
       ev.stopPropagation();

@@ -77,6 +77,42 @@ ok(C.termCard('nothing') === null, 'a term with no definition has no card');
   ok(j.title === 'This does not compose' && terms(j.say)[0] === 'type:⟨⟨e,t⟩,t⟩' && terms(j.def)[0] === 'rule:FA', 'a card written out is read, with its types and rules as links');
   for (const g of Object.keys(C.SYMS)) { const c = C.cardFor(C.symCard(g, 'x')); ok(!!c && c.kicker === 'Symbol' && /To type it: x\.$/.test(text(c.say)), 'the symbol ' + g + ' has a card that says how to type it'); }
   ok(C.symCard('x') === null && C.symCard('.') === null, 'a key with nothing written for it has no card');
+  // S154: one wording for each rule. The chooser, the solver, the cards, the Rules
+  // tab and Help all read `RULE_SAYS`, and no file states a rule in other words.
+  {
+    const R = F.RULE_SAYS, keys = Object.keys(R);
+    eq(keys.join(' '), 'fa pm nn pa ifa efa fc qr', 'the rules that have a wording');
+    for (const k of keys) {
+      ok(/[.]$/.test(R[k].line) && !/[.] [A-Z]/.test(R[k].line.replace(/\[\[[^\]]*\]\]/g, 'x')), 'the line of ' + k + ' is one sentence', R[k].line);
+      ok(F.ruleText(k).startsWith(F.ruleLine(k)) && !/\[\[/.test(F.ruleText(k)), 'the whole of ' + k + ' begins with its line, and neither shows a link’s brackets');
+      for (const m of F.ruleSays(k).matchAll(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g)) ok(!!C.TERMS[m[2] || m[1]], 'the link ' + m[0] + ' of ' + k + ' leads to a definition');
+    }
+    for (const k of keys.filter((x) => x !== 'qr')) eq(C.RULES[R[k].abbr] && C.RULES[R[k].abbr].text, F.ruleSays(k), 'the card of ' + R[k].abbr + ' is in the one wording');
+    eq(Object.keys(C.RULES).length, keys.length - 1, 'and the cards have no rule of their own');
+    eq(C.TERMS.raising.text, F.ruleSays('qr'), 'raising is defined in the one wording');
+    // the chooser and the solver state each rule by its line
+    const two = [{ term: E.parse('f'), type: 'e' }, { term: E.parse('Lx.run(x)'), type: { from: 'e', to: 't' } }], one = [two[0]];
+    for (const r of F.candidateRules(two).concat(F.candidateRules(one), F.applicable(two), F.applicable(one), [F.candidateFC(two), F.candidateEFA(two)])) {
+      eq(r.desc, F.ruleLine(r.key), 'the chooser states ' + r.abbr + ' by its line');
+      eq(r.name + ' ' + r.abbr, R[r.key].name + ' ' + R[r.key].abbr, 'and names it as the table does');
+    }
+    // no other statement of a rule in the files that show one
+    const src = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+    const lc = src('compose/lcformat.js'), table = lc.slice(lc.indexOf('const RULE_SAYS = {'), lc.indexOf('const plainSay'));
+    for (const k of keys) {
+      const name = R[k].name;
+      ok(!new RegExp("name: '" + name + "'").test(lc.replace(table, '').replace(/\/\/[^\n]*aps[^\n]*\n/g, '')) || k === 'nn', 'lcformat.js names ' + name + ' in the table alone (the book’s idiom has its own Non-branching Node)');
+      for (const f of ['compose/modals.jsx', 'compose/views.jsx', 'compose/cards.js']) ok(!new RegExp("'" + name + "'\\s*,\\s*'[A-Z]").test(src(f)), f + ' has no list of its own with ' + name);
+    }
+    ok(/window\.LCFormat\.ruleText\(k\)/.test(src('compose/modals.jsx')) && /window\.LCFormat\.ruleLine\(k\)/.test(src('compose/modals.jsx')) && (src('compose/modals.jsx').match(/ruleText\('qr'\)/g) || []).length === 2, 'the Rules tab reads the one wording, for the student and for the instructor');
+    ok(/window\.LCFormat\.ruleLine\('pa'\)/.test(src('compose/views.jsx')), 'the chooser states Predicate Abstraction by its line');
+    // what a view reads off the table it reads off LCFormat: LCData hands on only some of it
+    for (const f of ['compose/views.jsx', 'compose/modals.jsx', 'compose/mobile.jsx', 'compose/app.jsx']) ok(!/(^|[^.\w])D\.(RULE_SAYS|ruleLine|ruleText|ruleSays)\b/.test(src(f)) && !/LCData\.(RULE_SAYS|ruleLine|ruleText|ruleSays)\b/.test(src(f)), f + ' asks LCFormat for the wording');
+    const help = src('build/help-body.html');
+    ok(/<!--rules-->/.test(help) && /<!--rule-qr-->/.test(help) && !/Applies when/.test(help), 'Help’s table of rules is filled in from the one wording');
+    ok(/rulesHTML\(\)/.test(src('build/server.mjs')), 'and the build fills it');
+    ok(/To do \(PLAN\.md §14 D2\)/.test(lc), 'the textbook’s own statement of each rule is noted as still to do');
+  }
   // S151: the three times, and what the page states of them on its root
   {
     eq(JSON.stringify(C.times()), JSON.stringify({ wait: 350, hold: 1200, grace: 450 }), 'the times are the usual ones where the page states none');

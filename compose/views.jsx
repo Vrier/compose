@@ -1985,9 +1985,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         const rawTerm = E.Lam(v, child.term);
         const paTerm = E.normalize(rawTerm);
         const paType = { from, to: child.type };
-        rules.unshift({ key: 'pa', abbr: 'PA', name: 'Predicate Abstraction', ok: true,
+        // S154: the rule in the one wording, and then what it comes to at this node
+        rules.unshift({ key: 'pa', abbr: 'PA', name: window.LCFormat.RULE_SAYS.pa.name, ok: true,
           isPA: true, paData: pa, result: { term: paTerm, type: paType, raw: rawTerm, inner: child.term },
-          desc: 'At this λ-binder (LP λ' + pa.idx + ') node, abstract over the trace variable ' + traceName(v) + ' to form a predicate of type ' + E.typeToStr({ from, to: 't' }) + '.' });
+          desc: window.LCFormat.ruleLine('pa') + ' Here the variable is ' + traceName(v) + ', and the node has type ' + E.typeToStr(paType) + '.' });
       }
     }
     return rules;

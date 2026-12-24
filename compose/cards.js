@@ -59,7 +59,7 @@
     free: { title: 'Free variable', text: 'An occurrence of a variable that no λ and no quantifier of the formula [[binds|bind]]. A [[trace]] and a pronoun stay free until a node higher in the tree binds them.' },
     trace: { title: 'Trace', text: 'What a phrase leaves where it stood when it is [[raised|raising]]. The trace tₙ means the variable xₙ, of type e. The trace of a world means wₙ, of type s, and the trace of a proposition pₙ, of type ⟨s,t⟩.' },
     index: { title: 'Index', text: 'The numeral beside the clause a phrase is [[raised|raising]] to. The node over the two [[binds|bind]] the variable with that number, which is the variable of the [[trace]].' },
-    raising: { title: 'Quantifier Raising', text: 'Moves a quantifier phrase to a clause above it. The phrase leaves a [[trace]], and an [[index]] with the number of the trace stands beside the clause.' },
+    raising: { title: F.RULE_SAYS.qr.name, text: F.ruleSays('qr') },
   };
   TERMS.shift = { title: 'Type shift', text: 'A change of a node’s [[type]] that the worksheet allows, with the change of meaning that goes with it. The node keeps its place in the tree, and its sister may then combine with it.' };
   TERMS.scope = { title: 'Scope', text: 'The formula a quantifier is applied to, in which it [[binds|bind]] its variable. A quantifier with another in its scope takes wide scope: ∀ > ∃ has ∃ in the scope of ∀. A sentence with two quantifiers may have a [[linear]] and an [[inverse]] reading.' };
@@ -111,15 +111,10 @@
   SL_SYMS[')'] = SL_SYMS['(']; SL_SYMS[']'] = SL_SYMS['['];
   const symsOf = (idiom) => (idiom === 'aps' ? SL_SYMS : SYMS);
   // the composition rules, by the abbreviation on a node's corner
-  const RULES = {
-    FA: { title: 'Function Application', text: 'One sister is a [[function]] and the other its [[argument]]: types ⟨σ,τ⟩ and σ. The node means the function applied to the argument, [[β-reduced|beta]], and has type τ.' },
-    PM: { title: 'Predicate Modification', text: 'Both sisters are [[predicates|predicate]] of one type ⟨σ,t⟩. The node means their conjunction, λx[P(x) ∧ Q(x)], of the same type.' },
-    NN: { title: 'Non-branching Node', text: 'A node with one daughter means what its daughter means.' },
-    PA: { title: 'Predicate Abstraction', text: 'The daughters are an [[index]] and a clause. The node [[binds|bind]] the variable of the index: it means λxₙ followed by the meaning of the clause, a [[predicate]].' },
-    IFA: { title: 'Intensional Function Application', text: 'One sister is a [[function]] that takes an [[intension]]: types ⟨⟨s,σ⟩,τ⟩ and σ. The other sister’s meaning is made an intension, λw followed by that meaning, and the function applies to it.' },
-    EFA: { title: 'Extensionalizing Function Application', text: 'One sister has a [[type]] ⟨s,⟨σ,τ⟩⟩, the [[intension]] of a [[function]], and the other has type σ. The function’s value at the world of evaluation applies to the other sister. The node has type τ.' },
-    FC: { title: 'Function Composition', text: 'Both sisters are [[functions|function]], of types ⟨β,γ⟩ and ⟨α,β⟩. The node means λx.f(g(x)), of type ⟨α,γ⟩.' },
-  };
+  // S154: in the words of the one table (`RULE_SAYS` in lcformat.js), which the
+  // rule chooser, the Rules tab and Help read too
+  const RULES = {};
+  Object.keys(F.RULE_SAYS).filter((k) => k !== 'qr').forEach((k) => { RULES[F.RULE_SAYS[k].abbr] = { title: F.RULE_SAYS[k].name, text: F.ruleSays(k) }; });
   // text with [[links]] as pieces
   function pieces(text) {
     const out = [], re = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;

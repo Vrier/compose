@@ -601,9 +601,16 @@ links to definitions of their own. The type under a node has a card too.
 - A definition is ours to word, in the house style; `test/cards.mjs` (in
   `npm test`) checks that, that every link leads to a definition, and makes the
   card of every node in the library: the step it writes out has to come to the
-  node's meaning. A new rule of composition needs an entry in `RULES`.
-- The definitions of the Rules tab (`modals.jsx`) and of the rule chooser
-  (`lcformat.js`) are separate texts.
+  node's meaning. A new rule of composition needs an entry in `RULE_SAYS`.
+- One wording for each rule (S154): `RULE_SAYS` in `lcformat.js`, in our own words.
+  `line` states the rule in one sentence and `more` says what the node then means.
+  The rule chooser and the instructor's list show the line (`ruleLine`); the Rules
+  tab, the card and Help's table show both (`ruleText`, `ruleSays` with its links).
+  `RULES` in cards.js and the definition of raising are made from it, and
+  build/server.mjs fills Help's table (`<!--rules-->`). A rule is stated nowhere
+  else: `test/cards.mjs` holds that. The reason a rule is refused, and the Rules
+  tab's How to use, are other texts. To do (PLAN.md §14 D2): the textbook's own
+  statement of each rule, quoted with a § pointer, by worksheet.
 - Outside the tree anything may carry a card (S142). An element with `data-card`
   has one, opened by `auto` in cards.js: the key of a term, `rule:FA`, `type:⟨e,t⟩`,
   `shift:lift`, or a card as JSON (`{ k, t, s, d }`). `data-card-key` gives a button a

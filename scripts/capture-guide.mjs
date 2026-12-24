@@ -9,6 +9,8 @@
      PUPPETEER_EXECUTABLE_PATH=<chrome> node scripts/capture-guide.mjs <scene>
        student   rules-panel, student-view, rule-dock, hint, notes-panel
                  (ch7 via its curated unlock code — S44)
+       card      card (the starter worksheet's first derivation, worked, with
+                 the card on its root kept open — S154)
        pages     root-starter, files-page, signin
        mobile    mobile-home, mobile-sheet, mobile-view (390×760, forced mobile layout)
        tablet    tablet-view (820×1180, real tablet band — nav drawer)
@@ -104,6 +106,31 @@ if (SCENE === 'student') {
   await clickText('.rp-tab', 'Notes');
   await sleep(900);
   await shot('notes-panel');
+} else if (SCENE === 'card') {
+  // S154: the card on a composed node. The starter worksheet's first derivation
+  // (Frodo runs) is worked to its root, and the pointer rests on the root until
+  // the ring of its card has closed.
+  await page.goto(B + '/', { waitUntil: 'networkidle2' });
+  await page.waitForSelector('.node-box.available', { timeout: 15000 });
+  for (let i = 0; i < 2; i++) {
+    await page.click('.node-box.available');
+    await sleep(500);
+    await clickText('.rule-card', 'Non-branching');
+    await sleep(900);
+  }
+  await page.click('.node-box.available');
+  await sleep(500);
+  await clickText('.rule-card', 'Function Application');
+  await page.waitForSelector('.dock input', { timeout: 8000 });
+  await page.type('.dock input', 'run(f)');
+  await page.keyboard.press('Enter');
+  await sleep(1500);
+  const root = await page.$('.tree-wrap .node-box.done .node-label');
+  const box = await root.boundingBox();
+  await page.mouse.move(4, 4);
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 6 });
+  await page.waitForSelector('.lcard.is-kept', { timeout: 8000 });
+  await shot('card');
 } else if (SCENE === 'pages') {
   await page.goto(B + '/', { waitUntil: 'networkidle2' });
   await sleep(1200);

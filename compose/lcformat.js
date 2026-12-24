@@ -333,7 +333,50 @@
     }
     return null;
   }
-  const FC_RULE = { key: 'fc', name: 'Function Composition', abbr: 'FC', desc: 'Compose two function sisters ⟨β,γ⟩ and ⟨α,β⟩ into λx.f(g(x)), of type ⟨α,γ⟩.' };
+  /* ---- what each rule says (S154) ----------------------------------------
+     One wording for each rule, in our own words, wherever the rule is stated:
+     the rule chooser, the Rules tab, the card on a node and the table in Help.
+     `line` states the rule in a sentence that stands on its own, and `more`
+     says what the node then means. The chooser and the instructor's list show
+     the line; the Rules tab, the card and Help show both. `[[words|key]]` is a
+     link to a term's definition (cards.js). The reason a rule is refused, and
+     how a rule is used in the app, are other texts.
+     To do (PLAN.md §14 D2): the worksheet's textbook's own statement of the
+     rule, quoted with a § pointer, beside or in place of ours. */
+  const RULE_SAYS = {
+    fa: { name: 'Function Application', abbr: 'FA',
+      line: 'One sister is a [[function]] of type ⟨σ,τ⟩ and the other is its [[argument]], of type σ.',
+      more: 'The node means the function applied to the argument, [[β-reduced|beta]], and has type τ.' },
+    pm: { name: 'Predicate Modification', abbr: 'PM',
+      line: 'Both sisters are [[predicates|predicate]] of one type ⟨σ,t⟩.',
+      more: 'The node means their conjunction, λx[P(x) ∧ Q(x)], of the same type.' },
+    nn: { name: 'Non-branching Node', abbr: 'NN',
+      line: 'A node with one daughter means what its daughter means.',
+      more: '' },
+    pa: { name: 'Predicate Abstraction', abbr: 'PA',
+      line: 'One daughter is an [[index]], and the node [[binds|bind]] the variable of that index in the other daughter.',
+      more: 'The node means λxₙ followed by the meaning of the other daughter, a [[predicate]].' },
+    ifa: { name: 'Intensional Function Application', abbr: 'IFA',
+      line: 'One sister is a [[function]] that takes an [[intension]], of type ⟨⟨s,σ⟩,τ⟩, and the other has type σ.',
+      more: 'The other sister’s meaning is made an intension, λw followed by that meaning, and the function applies to it. The node has type τ (Heim & Kratzer 1998, §12.3).' },
+    efa: { name: 'Extensionalizing Function Application', abbr: 'EFA',
+      line: 'One sister is the [[intension]] of a [[function]], of [[type]] ⟨s,⟨σ,τ⟩⟩, and the other has type σ.',
+      more: 'The function’s value at the world of evaluation applies to the other sister. The node has type τ.' },
+    fc: { name: 'Function Composition', abbr: 'FC',
+      line: 'Both sisters are [[functions|function]], of types ⟨β,γ⟩ and ⟨α,β⟩.',
+      more: 'The node means λx.f(g(x)), of type ⟨α,γ⟩.' },
+    qr: { name: 'Quantifier Raising', abbr: 'QR',
+      line: 'Moves a quantifier phrase to a clause above it.',
+      more: 'The phrase leaves a [[trace]], and an [[index]] with the number of the trace stands beside the clause.' },
+  };
+  const plainSay = (t) => String(t).replace(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g, '$1');
+  // with its links, for what can follow them (a card, Help)
+  const ruleSays = (key) => { const r = RULE_SAYS[key]; return r ? r.line + (r.more ? ' ' + r.more : '') : ''; };
+  // as plain text: the sentence that states the rule, and the whole of it
+  const ruleLine = (key) => (RULE_SAYS[key] ? plainSay(RULE_SAYS[key].line) : '');
+  const ruleText = (key) => plainSay(ruleSays(key));
+  const ruleHead = (key) => ({ key, name: RULE_SAYS[key].name, abbr: RULE_SAYS[key].abbr, desc: ruleLine(key) });
+  const FC_RULE = ruleHead('fc');
   function candidateFC(children) {
     const twoTyped = children.length === 2 && children[0] && children[1] && children[0].type != null && children[1].type != null;
     const fc = twoTyped ? tryFC(children[0], children[1]) : null;
@@ -359,7 +402,7 @@
     }
     return null;
   }
-  const EFA_RULE = { key: 'efa', name: 'Extensionalizing Function Application', abbr: 'EFA', desc: 'Apply a sister of type ⟨s,⟨σ,τ⟩⟩ to the world of evaluation w₀, and the result to the other sister, of type σ, giving type τ.' };
+  const EFA_RULE = ruleHead('efa');
   function candidateEFA(children) {
     const twoTyped = children.length === 2 && children[0] && children[1] && children[0].type != null && children[1].type != null;
     const x = twoTyped ? tryEFA(children[0], children[1]) : null;
@@ -374,29 +417,25 @@
     // children: [{term,type}]  → list of {key,name,abbr,desc,result:{term,type}}
     const out = [];
     if (children.length === 1) {
-      out.push({ key: 'nn', name: 'Non-branching Node', abbr: 'NN',
-        desc: 'A node with one child inherits that child’s meaning.',
+      out.push(Object.assign(ruleHead('nn'), {
         raw: children[0].term,
-        result: { term: children[0].term, type: children[0].type } });
+        result: { term: children[0].term, type: children[0].type } }));
       return out;
     }
     if (children.length !== 2) return out;
     const [l, r] = children;
     if (!l || !r || l.type == null || r.type == null) return out;
     const fa = tryFA(l, r);
-    if (fa) out.push({ key: 'fa', name: 'Function Application', abbr: 'FA', order: fa.order,
-      desc: 'Apply the function sister to its argument sister.',
+    if (fa) out.push(Object.assign(ruleHead('fa'), { order: fa.order,
       incomplete: fa.incomplete,
-      raw: fa.raw, result: { term: fa.term, type: fa.type } });
+      raw: fa.raw, result: { term: fa.term, type: fa.type } }));
     const pm = tryPM(l, r);
-    if (pm) out.push({ key: 'pm', name: 'Predicate Modification', abbr: 'PM',
-      desc: 'Conjoin two predicates of the same type pointwise.',
-      raw: pm.raw, result: { term: pm.term, type: pm.type } });
+    if (pm) out.push(Object.assign(ruleHead('pm'), {
+      raw: pm.raw, result: { term: pm.term, type: pm.type } }));
     if (!fa) {
       const ifa = tryIFA(l, r);
-      if (ifa) out.push({ key: 'ifa', name: 'Intensional Function Application', abbr: 'IFA',
-        desc: 'Apply an intension-seeking head ⟨⟨s,σ⟩,τ⟩ to the intension λẇ.β of its sister.',
-        raw: ifa.raw, result: { term: ifa.term, type: ifa.type } });
+      if (ifa) out.push(Object.assign(ruleHead('ifa'), {
+        raw: ifa.raw, result: { term: ifa.term, type: ifa.type } }));
     }
     if (opts && opts.efa && !out.length) {
       const x = tryEFA(l, r);
@@ -524,10 +563,7 @@
   // Interactive UI: all four rules with ok/reason. Uses the shared try* helpers;
   // IFA is reported independently of FA (the panel lists every rule).
   function candidateRules(children) {
-    const FA  = { key: 'fa',  name: 'Function Application',             abbr: 'FA',  desc: 'Apply a function sister ⟨A,B⟩ to its argument sister of type A, giving type B.' };
-    const PM  = { key: 'pm',  name: 'Predicate Modification',           abbr: 'PM',  desc: 'Conjoin two sister predicates of the same type ⟨A,t⟩ pointwise: λx.[F(x) ∧ G(x)].' };
-    const NN  = { key: 'nn',  name: 'Non-branching Node',               abbr: 'NN',  desc: 'A node with one child inherits that child’s meaning unchanged.' };
-    const IFA = { key: 'ifa', name: 'Intensional Function Application', abbr: 'IFA', desc: 'Compose an intension-seeking head ⟨⟨s,σ⟩,τ⟩ with the intension λw₀.β of its sister (type σ), giving type τ. The sister’s meaning is wrapped as λw₀.β before application (Heim & Kratzer 1998, §12.3).' };
+    const FA = ruleHead('fa'), PM = ruleHead('pm'), NN = ruleHead('nn'), IFA = ruleHead('ifa');
     const n = children.length;
     const tyStr = (c) => (c && c.type != null) ? E.typeToStr(c.type) : '?';
     const twoTyped = n === 2 && children[0] && children[1] && children[0].type != null && children[1].type != null;
@@ -2059,6 +2095,8 @@
     // Lambda Calculator files (S91)
     isLC, parseIn, printIn, traceOf, treeIndexOf: indexOf, isVacuous, indexTypes, indexVar, plainLeaf, typedLeafIssues, leafMeaning, candidateFC, candidateEFA,
     readType, typeAlphaEqual, conversionStep, LBD_MESSAGE, compositionReach, waysOn,
+    // one wording per rule (S154)
+    RULE_SAYS, ruleSays, ruleLine, ruleText,
     // entries the student writes (S109)
     entryKey, studentEntryOf, readEntry, checkEntry, entryOutline, declaredVariables };
   if (typeof window !== 'undefined') window.LCFormat = LCFORMAT_API;

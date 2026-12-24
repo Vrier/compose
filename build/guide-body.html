@@ -68,8 +68,8 @@ carrying the worksheet’s code, QR &amp; link and the reset-all-derivations
 action. The <b>stage</b> (centre)
 shows the current derivation tree. The <b>reference panel</b> (right) has three tabs: <b>Lexicon</b> (the
 worksheet’s words with their typed denotations), <b>Rules</b> (the
-composition rules enabled in this worksheet, with a description and usage
-note each), and
+composition rules enabled in this worksheet, each stated in the words the rule
+chooser and the cards use, with a usage note), and
 <b>Notes</b> (the worksheet’s reading companion, present when the worksheet
 has one). The panel opens on <b>Lexicon</b> by default and remembers whichever
 tab and open/closed state the student last chose; opening a worksheet never
@@ -96,6 +96,33 @@ shortcuts dialog listing the rest is in the palette’s Actions group.</p>
 
 <figure class="guide-fig"><img src="/guide/rule-dock.jpg" alt="The rule chooser dock under the tree" loading="lazy" />
 <figcaption>The rule chooser, opened by selecting the DP node. Inapplicable rules remain listed; choosing one shows the type-theoretic reason it fails.</figcaption></figure>
+
+<h3 id="cards">Cards</h3>
+<p>Pointing at a part of the tree lights what belongs with it and, after a short
+rest, opens a <b>card</b> beside it. On a composed node the card names the rule,
+says in a sentence what happened there, writes the step out as two formulas, and
+gives the rule in the same words as the Rules tab. A word with a dotted line under
+it is a term with a definition of its own: resting on it opens a second card over
+the first, and so on. A card is kept open once the ring in its corner has closed,
+so that the pointer can move onto it; it closes when the pointer leaves, on
+<kbd>Esc</kbd>, or on its ✕.</p>
+<p>The same cards open on the texts round the tree: the names of rules and type
+shifts in the chooser, the reason a rule is refused (each type in the reason lights
+the daughter it belongs to), what is said of a wrong answer, the hints, the keys of
+the symbol palette, the types in the Lexicon tab and the tags of a reading. A card
+never says which rule to choose at a node that is not yet composed: there it
+defines, and on a composed node it explains what was done.</p>
+<p>Without a pointer: <kbd>I</kbd> opens the card of whatever holds the keyboard,
+and <kbd>Enter</kbd> opens the card of a marked word. On a touch screen a tap opens
+the card of a part of the tree, and a finger held down opens the card of a rule or a
+key, which a tap would choose. Students can turn the cards off in the <b>View</b>
+menu (<b>Open a card on hover</b>), apart from the lighting, and under
+<b>Settings</b> make the rest before a card opens longer or have a card kept open
+from the start. The definitions are listed in the
+<a href="/help/#glossary">glossary</a> of the help page.</p>
+
+<figure class="guide-fig"><img src="/guide/card.jpg" alt="A card beside the root of a finished derivation: Rule at S, Function Application, the step written out and the rule's definition with three terms underlined" loading="lazy" />
+<figcaption>The card on the root of “Frodo runs” in the starter worksheet, kept open. It names the rule, says which word fills which slot, writes out the step, and defines Function Application; function, argument and β-reduced open cards of their own.</figcaption></figure>
 
 <p>Input accepts ASCII shortcuts: <code>Lx.</code> → λx., <code>&amp;</code> → ∧,
 <code>~</code> → ¬, <code>-&gt;</code> → →, and a clickable symbol palette

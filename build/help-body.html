@@ -182,14 +182,10 @@ and progress then stays in that one browser.</p>
 right-hand reference panel lists the ones active in the current worksheet,
 with a usage note each.</p>
 <table class="files-table">
-<thead><tr><th>Rule</th><th>Applies when</th><th>Result</th></tr></thead>
+<thead><tr><th>Rule</th><th>What it says</th></tr></thead>
 <tbody>
-<tr><td><b>FA</b> — Function Application</td><td>One sister has type ⟨σ,τ⟩ and the other has type σ.</td><td>The function applied to the argument, β-reduced.</td></tr>
-<tr><td><b>NN</b> — Non-branching Node</td><td>The node has exactly one child.</td><td>The child's meaning, unchanged.</td></tr>
-<tr><td><b>PM</b> — Predicate Modification</td><td>Both sisters are predicates ⟨σ,t⟩ of the same type σ.</td><td>λx[P(x) ∧ Q(x)] — the conjunction of the two predicates.</td></tr>
-<tr><td><b>PA</b> — Predicate Abstraction</td><td>One child is a bare index n and its sister is a resolved subtree.</td><td>λ-abstraction over the trace variable xₙ (wₙ where the trace is of a world, pₙ where it is of a proposition).</td></tr>
-<tr><td><b>IFA</b> — Intensional FA</td><td>One sister has type ⟨⟨s,σ⟩,τ⟩ and the other has type σ.</td><td>The function applied to λw.argument — abstraction over the evaluation world.</td></tr>
-<tr><td><b>QR</b> — Quantifier Raising</td><td>Enabled per worksheet. Hold the handle with the bent arrow on a quantifier phrase and drag: every clause it can land on is ringed with a dotted slot beside it, and over one of them the tree opens to show the phrase in its new place. Let go there to raise it, or anywhere else to cancel. A press without a drag (or R on the node) lists the landing sites instead, and the tree previews the one in focus.</td><td>The phrase moves up, leaving an indexed trace bound by PA.</td></tr>
+<!--rules-->
+<tr><td><b>QR</b> — Quantifier Raising</td><td><!--rule-qr--> Enabled per worksheet. Hold the handle with the bent arrow on a quantifier phrase and drag: every clause it can land on is ringed with a dotted slot beside it, and over one of them the tree opens to show the phrase in its new place. Let go there to raise it, or anywhere else to cancel. A press without a drag (or R on the node) lists the landing sites instead, and the tree previews the one in focus.</td></tr>
 </tbody>
 </table>
 
