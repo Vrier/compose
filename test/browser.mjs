@@ -1659,6 +1659,7 @@ const JOURNEYS = [
     (function walk(n) { for (const c of n.children || []) { mothers[c.id] = n; walk(c); } })(tree);
     const shift = async (n, key) => {
       const op = F.SHIFTERS.find((x) => x.key === key), r = F.applyShift(op, m[n.id].term, m[n.id].type);
+      await still(p, node(n.id)); // S179: the tree glides after each step, and a click on the way misses
       await p.locator(node(n.id)).first().click();
       await p.locator('.shift-card').filter({ hasText: op.name }).first().click();
       await seen(p, node(n.id) + '.shifted');
@@ -1674,6 +1675,7 @@ const JOURNEYS = [
       for (const c of n.children) await work(c);
       const kids = n.children.map((c) => m[c.id]), c = F.candidateRules(kids).find((x) => x.ok);
       m[n.id] = { term: c.result.term, type: c.result.type };
+      await still(p, node(n.id));
       await p.locator(node(n.id)).first().click();
       await p.locator('.rule-card:has-text("' + RULE[c.abbr] + '")').first().click();
       const box = p.locator('.dock input').first();
