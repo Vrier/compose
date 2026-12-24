@@ -1,7 +1,7 @@
 {
   "compose": 1,
   "id": "ch7-objts",
-  "title": "Object Type-Shifting: RaiseO/S (§6.6.4, §7.4.1)",
+  "title": "Object Type-Shifting: RaiseO/S (§6.6.4, §7.4)",
   "domain": {
     "multiLetterNames": true,
     "constants": {
@@ -239,6 +239,43 @@
         "who"
       ],
       "denotation": "LX.X"
+    },
+    {
+      "words": [
+        "Not"
+      ],
+      "denotation": "Lp.~p"
+    },
+    {
+      "words": [
+        "nobody"
+      ],
+      "denotation": "LP.~Ex[P(x)]"
+    },
+    {
+      "words": [
+        "kingdom"
+      ],
+      "denotation": "Lx.kingdom(x)"
+    },
+    {
+      "words": [
+        "in"
+      ],
+      "denotation": "Ly.Lx.in(x,y)"
+    },
+    {
+      "words": [
+        "is"
+      ],
+      "denotation": "LX.X"
+    },
+    {
+      "words": [
+        "one",
+        "One"
+      ],
+      "denotation": "LX.LY.Ex[X(x) & Y(x) & Ay[(X(y) & Y(y)) -> y=x]]"
     }
   ],
   "rules": {
@@ -257,7 +294,7 @@
     {
       "id": "g0",
       "title": "A. Simple object quantifiers via RaiseO",
-      "instructions": "Apply RaiseO to the transitive verb so the object quantifier applies directly by FA.",
+      "instructions": "Apply RaiseO to the transitive verb so the object quantifier applies directly by FA. The two items with negation come out the same, so RaiseO with either negation leaves the other reading out (§6.6.4, Exercise 19).",
       "items": [
         {
           "id": "g0p0",
@@ -283,10 +320,32 @@
         },
         {
           "id": "every-brave-dwarf",
-          "sentence": "Legolas doesn't trust every brave dwarf.",
+          "sentence": "Legolas doesn't trust every brave dwarf. (predicate negation)",
           "tree": "[.S [.DP Legolas ] [.VP [.Neg doesnt ] [.VP [.V trusts ] [.DP [.D every ] [.NP [.AP brave ] [.NP dwarf ] ] ] ] ] ]",
           "targets": [
             "¬∀x[brave(x) ∧ dwarf(x) → trust(l,x)]"
+          ],
+          "reading": {
+            "section": "6.6.4"
+          }
+        },
+        {
+          "id": "sentential-not",
+          "sentence": "Legolas doesn't trust every brave dwarf. (sentential negation)",
+          "tree": "[.S [.NegP [.Neg Not ] [.S [.DP Legolas ] [.VP [.V trusts ] [.DP [.D every ] [.NP [.AP brave ] [.NP dwarf ] ] ] ] ] ] ]",
+          "targets": [
+            "¬∀x[brave(x) ∧ dwarf(x) → trust(l,x)]"
+          ],
+          "reading": {
+            "section": "6.6.4"
+          }
+        },
+        {
+          "id": "fears-nobody",
+          "sentence": "Gandalf fears nobody.",
+          "tree": "[.S [.DP Gandalf ] [.VP [.V fears ] [.DP nobody ] ] ]",
+          "targets": [
+            "¬∃x[fear(g,x)]"
           ],
           "reading": {
             "section": "6.6.4"
@@ -336,10 +395,28 @@
           }
         }
       ]
+    },
+    {
+      "id": "in-place",
+      "title": "C. A quantifier in place inside the subject (§7.4.2, Exercise 16)",
+      "instructions": "The preposition \"in\" is a relation like a transitive verb, and RaiseO lets it take \"every kingdom\" where it stands. \"One\" is written out as there is an x with both properties, and any y with both is identical to x. The result is about an elf that is in every kingdom at once. Compare the inverse reading in the worksheet on quantifiers in object position.",
+      "items": [
+        {
+          "id": "one-elf",
+          "sentence": "One elf in every kingdom is wise.",
+          "tree": "[.S [.DP [.D one ] [.NP [.NP elf ] [.PP [.P in ] [.DP [.D every ] [.NP kingdom ] ] ] ] ] [.VP [.V is ] [.AP wise ] ] ]",
+          "targets": [
+            "∃x[elf(x) ∧ ∀y[kingdom(y) → in(x,y)] ∧ wise(x) ∧ ∀z[elf(z) ∧ ∀y[kingdom(y) → in(z,y)] ∧ wise(z) → z=x]]"
+          ],
+          "reading": {
+            "section": "7.4.2"
+          }
+        }
+      ]
     }
   ],
   "reading": {
     "format": "latex",
-    "markdown": "# Chapter 7 · Object and subject type-shifting\n\nThe in-situ alternative to QR: interpret the quantifier phrase where it is\npronounced and shift the type of the verb instead. This is the flexible-types\nroute associated with Direct Compositionality (§7.4.1). RaiseO and RaiseS\ninstantiate Hendriks's (1993) Argument Raising schema.\n\n## 6.6.4 RaiseO: object raising\n\n**RaiseO** (§6.6.4, restated at §7.4.1): if `α` translates as `α′` of type\n`⟨e,⟨a,t⟩⟩`, for any type `a`, then `α` also has a translation of type\n`⟨⟨⟨e,t⟩,t⟩,⟨a,t⟩⟩`, namely `λQ . λx . Q(λy . α′(y)(x))`.\n\nThe shifted verb takes the object quantifier directly by FA, and the subject\napplies to the result.\n\nEngine note: the shift applies at the V node and the bracketing does not\nchange.\n\nGroup A: apply RaiseO to the verb, then FA with the object quantifier.\n\n## 7.4.1 RaiseS and inverse scope\n\n**RaiseS** (§7.4.1): if `α` translates as `α′` of type `⟨a,⟨e,t⟩⟩`, for any type\n`a`, then `α` also has a translation of type `⟨a,⟨⟨⟨e,t⟩,t⟩,t⟩⟩`, namely\n`λy . λQ . Q(λx . α′(y)(x))`.\n\nRaiseO alone gives surface scope when both arguments are quantificational.\nApplying RaiseS first and RaiseO second produces a doubly lifted verb that\ncombines with a quantificational subject and a quantificational object, and\nyields inverse scope. The two shifts lift different argument positions: RaiseO\nthe object slot, RaiseS the subject slot.\n\nGroup B: RaiseO alone derives surface scope; RaiseS then RaiseO derives inverse\nscope. Shifting in the other order hands the object in first but leaves the\nsubject on top, reproducing surface scope (§7.4.1, Exercise 13).\n"
+    "markdown": "# Chapter 7 · Object and subject type-shifting\n\nThe in-situ alternative to QR: interpret the quantifier phrase where it is\npronounced and shift the type of the verb instead. This is the flexible-types\nroute associated with Direct Compositionality (§7.4.1). RaiseO and RaiseS\ninstantiate Hendriks's (1993) Argument Raising schema.\n\n## 6.6.4 RaiseO: object raising\n\n**RaiseO** (§6.6.4, restated at §7.4.1): if `α` translates as `α′` of type\n`⟨e,⟨a,t⟩⟩`, for any type `a`, then `α` also has a translation of type\n`⟨⟨⟨e,t⟩,t⟩,⟨a,t⟩⟩`, namely `λQ . λx . Q(λy . α′(y)(x))`.\n\nThe shifted verb takes the object quantifier directly by FA, and the subject\napplies to the result.\n\nEngine note: the shift applies at the V node and the bracketing does not\nchange.\n\nGroup A: apply RaiseO to the verb, then FA with the object quantifier. With *doesn't*\nin the VP, or with sentential *Not* over the clause, the negation has scope over the\nobject (§6.6.4, Exercise 19).\n\n## 7.4.1 RaiseS and inverse scope\n\n**RaiseS** (§7.4.1): if `α` translates as `α′` of type `⟨a,⟨e,t⟩⟩`, for any type\n`a`, then `α` also has a translation of type `⟨a,⟨⟨⟨e,t⟩,t⟩,t⟩⟩`, namely\n`λy . λQ . Q(λx . α′(y)(x))`.\n\nRaiseO alone gives surface scope when both arguments are quantificational.\nApplying RaiseS first and RaiseO second produces a doubly lifted verb that\ncombines with a quantificational subject and a quantificational object, and\nyields inverse scope. The two shifts lift different argument positions: RaiseO\nthe object slot, RaiseS the subject slot.\n\nGroup B: RaiseO alone derives surface scope; RaiseS then RaiseO derives inverse\nscope. Shifting in the other order hands the object in first but leaves the\nsubject on top, reproducing surface scope (§7.4.1, Exercise 13).\n\n## 7.4.2 In place inside the subject\n\n*One apple in every basket is rotten* (49) also composes with nothing raised, if *in*\nundergoes RaiseO. The book paraphrases the result as \"One apple that is in every basket\nis rotten\", and the sentence does not intuitively convey that.\n\nGroup C: RaiseO applies at the P node.\n"
   }
 }

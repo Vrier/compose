@@ -714,6 +714,8 @@ ch10-plural | g3p3 | \mathit{meet}(f \oplus s \oplus \mathit{pi})
 ch10-plural | g4p0 | \mathit{meet}({\textstyle\bigoplus}{\ast}\mathit{singer})
 ch10-plural | g4p1 | \mathit{meet}({\textstyle\bigoplus}(\lambda x.\lvert x\rvert = \mathit{2} \land {\ast}\mathit{singer}(x)))
 ch10-plural | g5p0 | \exists x.\lvert x\rvert = \mathit{2} \land {\ast}\mathit{singer}(x) \land \mathit{meet}(x)
+ch10-plural | i-supr-singers | \mathit{meet}(\iota x.{\ast}\mathit{singer}(x) \land (\forall y.{\ast}\mathit{singer}(y) \rightarrow y \leq x))
+ch10-plural | i-supr-two-singers | \mathit{meet}(\iota x.\lvert x\rvert = \mathit{2} \land {\ast}\mathit{singer}(x) \land (\forall y.\lvert y\rvert = \mathit{2} \land {\ast}\mathit{singer}(y) \rightarrow y \leq x))
 ch10.5-fragment | g0p0 | {\ast}\mathit{smoke}(\mathit{mx} \oplus l)
 ch10.5-fragment | g0p0 | F | % ============================================================
 ch10.5-fragment | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
@@ -809,6 +811,9 @@ ch11.3-neodav | g5p2 | UNSOLVED
 ch11.3-neodav | g6p0 | UNSOLVED
 ch11.3-neodav | g6p1 | UNSOLVED
 ch11.3-neodav | g6p2 | UNSOLVED
+ch11.3-neodav | i-two-hobbits | UNSOLVED
+ch11.3-neodav | i-the-two-hobbits | UNSOLVED
+ch11.3-neodav | i-elves-two-orcs | UNSOLVED
 ch11.4-continuation | g0p0 | UNSOLVED
 ch11.4-continuation | g0p1 | UNSOLVED
 ch11.4-continuation | g0p2 | UNSOLVED
@@ -826,6 +831,8 @@ ch11.4-continuation | g4p1 | UNSOLVED
 ch11.4-continuation | g5p0 | UNSOLVED
 ch11.4-continuation | g5p1 | UNSOLVED
 ch11.4-continuation | g5p2 | UNSOLVED
+ch11.4-continuation | i-two-hobbits | UNSOLVED
+ch11.4-continuation | i-helps-two-orcs | UNSOLVED
 ch11.5-conjneg | g0p0 | UNSOLVED
 ch11.5-conjneg | g0p1 | UNSOLVED
 ch11.5-conjneg | g0p2 | UNSOLVED
@@ -835,6 +842,7 @@ ch11.5-conjneg | g2p1 | UNSOLVED
 ch11.5-conjneg | g3p0 | UNSOLVED
 ch11.5-conjneg | g3p1 | UNSOLVED
 ch11.5-conjneg | g3p2 | UNSOLVED
+ch11.5-conjneg | i-smoked-drank-sum | UNSOLVED
 ch12.1-times | g0p0 | \partial(t_{1} < \mathit{now}) \land (\exists t'.t' \subseteq t_{1} \land \mathit{forge}(t', f, \iota x.\mathit{sword}(x)))
 ch12.1-times | g0p0 | F | % ============================================================
 ch12.1-times | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
@@ -985,6 +993,8 @@ ch12.3-future | g0p1 | \partial(t_{1} = \mathit{now}) \land (\exists t'.t_{1} < 
 ch12.3-future | g1p0 | \partial(t_{1} = \mathit{now}) \land (\exists t'.t_{1} < t' \land (\exists t_{2}.t_{2} \subseteq t' \land \mathit{forge}(t_{2}, f, \iota x.\mathit{sword}(x))))
 ch12.3-future | g2p0 | \partial(t_{1} < \mathit{now}) \land \mathit{dawn} = t_{1} \land (\exists t'.t_{1} < t' \land (\exists t_{2}.t_{2} \subseteq t' \land \mathit{forge}(t_{2}, f, \iota x.\mathit{sword}(x))))
 ch12.3-future | g2p1 | \partial(t_{1} < \mathit{now}) \land \mathit{dusk} = t_{1} \land (\exists t'.t_{1} < t' \land (\exists t_{2}.t_{2} \subseteq t' \land \mathit{read}(t_{2}, g, \iota x.\mathit{map}(x))))
+ch12.3-future | i-will-be | \partial(t_{1} = \mathit{now}) \land (\exists t'.t_{1} < t' \land (\exists t_{2}.t' \subseteq t_{2} \land \mathit{forge}(t_{2}, f, \iota x.\mathit{sword}(x))))
+ch12.3-future | i-will-have-been | \partial(t_{1} = \mathit{now}) \land (\exists t'.t_{1} < t' \land (\exists t_{2}.t_{2} < t' \land (\exists t.t_{2} \subseteq t \land \mathit{forge}(t, f, \iota x.\mathit{sword}(x)))))
 ch13.1-worlds | g0p0 | \mathit{ride}(w_{0}, f)
 ch13.1-worlds | g0p0 | F | % ============================================================
 ch13.1-worlds | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
@@ -1175,6 +1185,7 @@ ch13.5-dere | i-a-hobbit | \forall w'.\mathit{dox}(w_{0}, s, w') \rightarrow (\e
 ch13.5-dere | i-dragon | \forall w'.\mathit{dox}(w_{0}, g, w') \rightarrow (\exists x.\mathit{dragon}(w', x) \land \mathit{ride}(w', x))
 ch13.5-dere | i-elf | \forall w'.\mathit{boul}(w_{0}, f, w') \rightarrow (\exists x.\mathit{elf}(w', x) \land \mathit{sing}(w', x))
 ch13.5-dere | i-necessarily | \forall w'.\mathit{acc}(w_{0}, w') \rightarrow (\exists x.\mathit{hobbit}(w', x) \land \mathit{find}(w', x, \iota x.\mathit{ring}(w', x)))
+ch13.5-dere | i-he-wants | UNSOLVED
 ch13.6-worlds-times | g0p0 | \partial(t_{1} < \mathit{now}) \land \mathit{dawn} = t_{1} \land (\exists t'.t' \subseteq t_{1} \land \mathit{ride}(w_{0}, t', f))
 ch13.6-worlds-times | g0p0 | F | % ============================================================
 ch13.6-worlds-times | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
@@ -1280,12 +1291,14 @@ ch6.1-fa | i-d3 | \mathit{garden}(s)
 ch6.1-fa | i-d1 | \mathit{love}(\mathit{bi}, f)
 ch6.1-fa | i-d2 | \mathit{trust}(f, s)
 ch6.1-fa | i-d3 | \mathit{give}(g, s, f)
+ch6.1-fa | i-introduces-to | \mathit{introduce}(g, f, s)
 ch6.1-fa | i-d1 | \mathit{hobbit}(f)
 ch6.1-fa | i-d2 | \mathit{wizard}(g)
 ch6.1-fa | i-d3 | \mathit{brave}(s)
 ch6.1-fa | i-d1 | \mathit{with}(s, f)
 ch6.1-fa | i-d2 | \mathit{in}(n, o)
 ch6.1-fa | i-d3 | \mathit{near}(g, \mathit{rv})
+ch6.1-fa | i-proud-of-sam | \mathit{proud}(f, s)
 ch6.1-fa | i-d1 | \lnot \mathit{fight}(f)
 ch6.1-fa | i-d2 | \lnot \mathit{hobbit}(n)
 ch6.1-fa | i-d3 | \lnot \mathit{in}(n, \mathit{rv})
@@ -1320,9 +1333,11 @@ ch6.2-quant | g0p0 | F | \end{forest}
 ch6.2-quant | g0p0 | F | 
 ch6.2-quant | g0p1 | \lnot (\exists x.\mathit{love}(x, n))
 ch6.2-quant | g0p2 | \exists x.\lnot \mathit{beautiful}(x)
+ch6.2-quant | i-nobody-not | \lnot (\exists x.\lnot \mathit{ranger}(x))
 ch6.2-quant | g1p0 | \forall x.\mathit{hobbit}(x) \rightarrow \mathit{drink}(x)
 ch6.2-quant | g1p1 | \lnot (\exists x.\mathit{elf}(x) \land \mathit{fear}(x, n))
 ch6.2-quant | g1p2 | \exists x.\mathit{elf}(x) \land \lnot \mathit{drink}(x)
+ch6.2-quant | i-a-hobbit-drinks | \exists x.\mathit{hobbit}(x) \land \mathit{drink}(x)
 ch6.2-quant | g2p0 | \forall x.\mathit{dwarf}(x) \rightarrow \mathit{trust}(x, a)
 ch6.2-quant | g2p1 | \exists x.\mathit{elf}(x) \land \lnot \mathit{fear}(x, n)
 ch6.2-quant | g2p2 | \lnot (\exists x.\mathit{orc}(x) \land \mathit{ranger}(x))
@@ -1333,6 +1348,98 @@ ch6.2-quant | g3p3 | \lnot (\forall x.\mathit{hobbit}(x) \rightarrow \mathit{lov
 ch6.2-quant | i-every-orc-inverse | \lnot (\forall x.\mathit{orc}(x) \rightarrow \mathit{trust}(x, n))
 ch6.2-quant | i-d1 | \lambda x.\mathit{hobbit}(x) \land \mathit{sleep}(x)
 ch6.2-quant | i-d2 | UNSOLVED
+ch6.3-entries | i-active | \mathit{love}(\mathit{bi}, f)
+ch6.3-entries | i-active | F | % ============================================================
+ch6.3-entries | i-active | F | % COMPOSE derivation export — compose.tstephen.com
+ch6.3-entries | i-active | F | % Requires in your document preamble:
+ch6.3-entries | i-active | F | %   \usepackage{forest}
+ch6.3-entries | i-active | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+ch6.3-entries | i-active | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+ch6.3-entries | i-active | F | % ============================================================
+ch6.3-entries | i-active | F | % "Bilbo loves Frodo."
+ch6.3-entries | i-active | F | \begin{forest}
+ch6.3-entries | i-active | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+ch6.3-entries | i-active | F |   [{\cnode{S} \\ {$\mathit{love}(\mathit{bi}, f)$} \\ {\footnotesize $t$} \\ \crule{FA}}
+ch6.3-entries | i-active | F |     [{\cnode{DP} \\ {$\mathit{bi}$} \\ {\footnotesize $e$} \\ \crule{NN}}
+ch6.3-entries | i-active | F |       [{\textit{Bilbo} \\ {$\mathit{bi}$} \\ {\footnotesize $e$}}]
+ch6.3-entries | i-active | F |     ]
+ch6.3-entries | i-active | F |     [{\cnode{VP} \\ {$\lambda x.\mathit{love}(x, f)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{FA}}
+ch6.3-entries | i-active | F |       [{\cnode{V} \\ {$\lambda y \lambda x.\mathit{love}(x, y)$} \\ {\footnotesize $\langle e,\langle e,t\rangle\rangle$} \\ \crule{NN}}
+ch6.3-entries | i-active | F |         [{\textit{loves} \\ {$\lambda y \lambda x.\mathit{love}(x, y)$} \\ {\footnotesize $\langle e,\langle e,t\rangle\rangle$}}]
+ch6.3-entries | i-active | F |       ]
+ch6.3-entries | i-active | F |       [{\cnode{DP} \\ {$f$} \\ {\footnotesize $e$} \\ \crule{NN}}
+ch6.3-entries | i-active | F |         [{\textit{Frodo} \\ {$f$} \\ {\footnotesize $e$}}]
+ch6.3-entries | i-active | F |       ]
+ch6.3-entries | i-active | F |     ]
+ch6.3-entries | i-active | F |   ]
+ch6.3-entries | i-active | F | \end{forest}
+ch6.3-entries | i-active | F | 
+ch6.3-entries | i-loved | \mathit{love}(\mathit{bi}, f)
+ch6.3-entries | i-trusted | \mathit{trust}(f, s)
+ch6.3-entries | i-self1 | \mathit{shave}(f, f)
+ch6.3-entries | i-self2 | \mathit{introduce}(f, s, f)
+ch6.3-entries | i-self3 | \mathit{introduce}(f, s, s)
+ch6.8-concord | i-nagon-sov | \exists x.\mathit{slept}(x)
+ch6.8-concord | i-nagon-sov | F | % ============================================================
+ch6.8-concord | i-nagon-sov | F | % COMPOSE derivation export — compose.tstephen.com
+ch6.8-concord | i-nagon-sov | F | % Requires in your document preamble:
+ch6.8-concord | i-nagon-sov | F | %   \usepackage{forest}
+ch6.8-concord | i-nagon-sov | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+ch6.8-concord | i-nagon-sov | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+ch6.8-concord | i-nagon-sov | F | % ============================================================
+ch6.8-concord | i-nagon-sov | F | % "Någon sov. (Someone slept)"
+ch6.8-concord | i-nagon-sov | F | \begin{forest}
+ch6.8-concord | i-nagon-sov | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+ch6.8-concord | i-nagon-sov | F |   [{\cnode{S} \\ {$\exists x.\mathit{slept}(x)$} \\ {\footnotesize $t$} \\ \crule{FA}}
+ch6.8-concord | i-nagon-sov | F |     [{\cnode{DP} \\ {$\lambda P.\exists x.P(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,t\rangle$} \\ \crule{NN}}
+ch6.8-concord | i-nagon-sov | F |       [{\textit{Någon} \\ {$\lambda P.\exists x.P(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,t\rangle$}}]
+ch6.8-concord | i-nagon-sov | F |     ]
+ch6.8-concord | i-nagon-sov | F |     [{\cnode{VP} \\ {$\lambda x.\mathit{slept}(x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+ch6.8-concord | i-nagon-sov | F |       [{\textit{sov} \\ {$\lambda x.\mathit{slept}(x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+ch6.8-concord | i-nagon-sov | F |     ]
+ch6.8-concord | i-nagon-sov | F |   ]
+ch6.8-concord | i-nagon-sov | F | \end{forest}
+ch6.8-concord | i-nagon-sov | F | 
+ch6.8-concord | i-ingen-sov | \lnot (\exists x.\mathit{slept}(x))
+ch6.8-concord | i-ser-nagon | UNSOLVED
+ch6.8-concord | i-ser-ingen | UNSOLVED
+ch6.8-concord | i-ingen-sov-inte | \lnot (\exists x.\lnot \mathit{slept}(x))
+ch6.8-concord | i-nikogo | UNSOLVED
+ch6.8-concord | i-nikogo-ineg | UNSOLVED
+ch6.8-concord | i-no-ve | UNSOLVED
+ch6.8-concord | i-nadie-durmio | \lnot (\exists x.\mathit{slept}(x))
+ch6.9-possessives | i-daughter | \lambda x.\mathit{daughter}(x, \mathit{el})
+ch6.9-possessives | i-daughter | F | % ============================================================
+ch6.9-possessives | i-daughter | F | % COMPOSE derivation export — compose.tstephen.com
+ch6.9-possessives | i-daughter | F | % Requires in your document preamble:
+ch6.9-possessives | i-daughter | F | %   \usepackage{forest}
+ch6.9-possessives | i-daughter | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+ch6.9-possessives | i-daughter | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+ch6.9-possessives | i-daughter | F | % ============================================================
+ch6.9-possessives | i-daughter | F | % "Elrond's daughter"
+ch6.9-possessives | i-daughter | F | \begin{forest}
+ch6.9-possessives | i-daughter | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+ch6.9-possessives | i-daughter | F |   [{\cnode{DP} \\ {$\lambda x.\mathit{daughter}(x, \mathit{el})$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{FA}}
+ch6.9-possessives | i-daughter | F |     [{\cnode{DPgen} \\ {$\lambda S \lambda x.S(\mathit{el}, x)$} \\ {\footnotesize $\langle \langle e,\langle e,t\rangle\rangle,\langle e,t\rangle\rangle$} \\ \crule{FA}}
+ch6.9-possessives | i-daughter | F |       [{\cnode{DP} \\ {$\mathit{el}$} \\ {\footnotesize $e$} \\ \crule{NN}}
+ch6.9-possessives | i-daughter | F |         [{\textit{Elrond} \\ {$\mathit{el}$} \\ {\footnotesize $e$}}]
+ch6.9-possessives | i-daughter | F |       ]
+ch6.9-possessives | i-daughter | F |       [{\cnode{Poss} \\ {$\lambda y \lambda S \lambda x.S(y, x)$} \\ {\footnotesize $\langle e,\langle \langle e,\langle e,t\rangle\rangle,\langle e,t\rangle\rangle\rangle$} \\ \crule{NN}}
+ch6.9-possessives | i-daughter | F |         [{\textit{'s} \\ {$\lambda y \lambda S \lambda x.S(y, x)$} \\ {\footnotesize $\langle e,\langle \langle e,\langle e,t\rangle\rangle,\langle e,t\rangle\rangle\rangle$}}]
+ch6.9-possessives | i-daughter | F |       ]
+ch6.9-possessives | i-daughter | F |     ]
+ch6.9-possessives | i-daughter | F |     [{\cnode{NP} \\ {$\lambda y \lambda x.\mathit{daughter}(x, y)$} \\ {\footnotesize $\langle e,\langle e,t\rangle\rangle$} \\ \crule{NN}}
+ch6.9-possessives | i-daughter | F |       [{\textit{daughter} \\ {$\lambda y \lambda x.\mathit{daughter}(x, y)$} \\ {\footnotesize $\langle e,\langle e,t\rangle\rangle$}}]
+ch6.9-possessives | i-daughter | F |     ]
+ch6.9-possessives | i-daughter | F |   ]
+ch6.9-possessives | i-daughter | F | \end{forest}
+ch6.9-possessives | i-daughter | F | 
+ch6.9-possessives | i-cousin | \mathit{cousin}(f, \mathit{bi})
+ch6.9-possessives | i-sword-shift | UNSOLVED
+ch6.9-possessives | i-sword-ambiguity | \lambda x.\mathit{sword}(x) \land R(b, x)
+ch6.9-possessives | i-former-ambiguity | \lambda x.\mathit{former}(\lambda x.\mathit{sword}(x), x) \land R(b, x)
+ch6.9-possessives | i-former-over-noun | UNSOLVED
+ch6.9-possessives | i-former-over-relation | UNSOLVED
 ch7.1-adj | i-d1 | \mathit{mischievous}(\mathit{pi}) \land \mathit{hobbit}(\mathit{pi})
 ch7.1-adj | i-d1 | F | % ============================================================
 ch7.1-adj | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
@@ -1463,18 +1570,26 @@ ch7.3-relcl | i-d3 | \lambda x.\mathit{ranger}(x) \land \mathit{with}(f, x)
 ch7.3-relcl | i-d1 | \mathit{wizard}(g) \land \mathit{wise}(g)
 ch7.3-relcl | i-d2 | \forall x.\mathit{hobbit}(x) \land \mathit{drink}(x) \rightarrow \mathit{sing}(x)
 ch7.3-relcl | i-d3 | \exists x.\mathit{wise}(x) \land \mathit{wizard}(x) \land \mathit{fear}(x, n) \land \mathit{visit}(x, \mathit{sr})
+ch7.3-relcl | i-the-wizard-who-drinks | \mathit{trust}(\mathit{st}, \iota x.\mathit{wizard}(x) \land \mathit{drink}(x))
+ch7.3-relcl | i-nested-him | \lambda x.\mathit{hobbit}(x) \land \mathit{trust}(x, \iota y.\mathit{wizard}(y) \land \mathit{fear}(y, x))
 ch7.4-objraise | g0p0 | UNSOLVED
 ch7.4-objraise | g0p1 | UNSOLVED
 ch7.4-objraise | g0p2 | UNSOLVED
 ch7.4-objraise | g1p0 | UNSOLVED
 ch7.4-objraise | g1p1 | UNSOLVED
 ch7.4-objraise | g1p2 | UNSOLVED
+ch7.4-objraise | i-sends | UNSOLVED
+ch7.4-objraise | i-one-elf | UNSOLVED
+ch7.4-objraise | i-who-sam-does | UNSOLVED
 ch7.5-objts | g0p0 | UNSOLVED
 ch7.5-objts | g0p1 | UNSOLVED
 ch7.5-objts | i-every-brave-dwarf | UNSOLVED
+ch7.5-objts | i-sentential-not | UNSOLVED
+ch7.5-objts | i-fears-nobody | UNSOLVED
 ch7.5-objts | g1p0 | UNSOLVED
 ch7.5-objts | g1p1 | UNSOLVED
 ch7.5-objts | g1p2 | UNSOLVED
+ch7.5-objts | i-one-elf | UNSOLVED
 ch7.6-pron | g0p0 | \mathit{king}(x_{1})
 ch7.6-pron | g0p0 | F | % ============================================================
 ch7.6-pron | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
@@ -1508,9 +1623,15 @@ ch7.6-pron | g0p0 | F | \end{forest}
 ch7.6-pron | g0p0 | F | 
 ch7.6-pron | g0p1 | \mathit{love}(x_{1}, a)
 ch7.6-pron | g0p2 | UNSOLVED
+ch7.6-pron | i-two-pronouns | \mathit{trust}(x_{1}, x_{2})
 ch7.6-pron | g1p0 | \forall x.\mathit{dwarf}(x) \rightarrow \mathit{trust}(x, x_{1})
 ch7.6-pron | g1p1 | \mathit{ranger}(\mathit{st}) \land \lnot \mathit{trust}(\mathit{st}, \mathit{st})
 ch7.6-pron | g1p2 | \exists x.\mathit{wizard}(x) \land \mathit{love}(x, f) \land \mathit{fear}(x, x_{1})
+ch7.6-pron | i-such-king | \lambda x.\mathit{king}(x) \land \mathit{trust}(f, x)
+ch7.6-pron | i-such-wizard | \lambda x.\mathit{wizard}(x) \land \mathit{fear}(\mathit{st}, \iota y.\mathit{creature}(y) \land \mathit{love}(x, y))
+ch7.6-pron | i-themself-free | \forall x.\mathit{dwarf}(x) \rightarrow \mathit{trust}(x, x)
+ch7.6-pron | i-book-free | \lnot (\exists x.\mathit{dwarf}(x) \land \mathit{carry}(x, \iota x.\mathit{book}(x) \land \mathit{about}(x, x)))
+ch7.6-pron | i-book-bound | \lnot (\exists x.\mathit{dwarf}(x) \land \mathit{carry}(x, \iota x.\mathit{book}(x) \land \mathit{about}(x, x_{1})))
 ch8.1-defn | g0p0 | \mathit{carry}(f, \iota x.\mathit{ring}(x))
 ch8.1-defn | g0p0 | F | % ============================================================
 ch8.1-defn | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
@@ -1556,6 +1677,49 @@ ch8.1-defn | g3p0 | UNSOLVED
 ch8.1-defn | i-sword-free | UNSOLVED
 ch8.1-defn | i-king-bb | UNSOLVED
 ch8.1-defn | i-king-bk | UNSOLVED
+ch8.1-defn | i-ruler | \mathit{wise}(\iota x.\mathit{ruler}(x, \mathit{mr}))
+ch8.1-defn | i-brave-brother | \iota x.\mathit{brave}(x) \land \mathit{brother}(x, b)
+ch8.1-defn | i-pp-inside | \iota x.\mathit{ring}(x) \land \mathit{in}(x, \iota x.\mathit{kingdom}(x))
+ch8.1-defn | i-pp-outside | \mathit{in}(\iota x.\mathit{ring}(x), \iota x.\mathit{kingdom}(x))
+ch8.1-defn | i-the-q | \exists x.\mathit{king}(x) \land (\forall y.\mathit{king}(y) \rightarrow x = y) \land \mathit{wise}(x)
+ch8.1-defn | i-the-iota | \mathit{wise}(\iota x.\mathit{king}(x))
+ch8.3-gender | i-nitsa | \partial(\mathit{female}(\mathit{sa})) \land \mathit{teacher}(\mathit{sa})
+ch8.3-gender | i-nitsa | F | % ============================================================
+ch8.3-gender | i-nitsa | F | % COMPOSE derivation export — compose.tstephen.com
+ch8.3-gender | i-nitsa | F | % Requires in your document preamble:
+ch8.3-gender | i-nitsa | F | %   \usepackage{forest}
+ch8.3-gender | i-nitsa | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+ch8.3-gender | i-nitsa | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+ch8.3-gender | i-nitsa | F | % ============================================================
+ch8.3-gender | i-nitsa | F | % "Sasha uchitel'nitsa. (Sasha is a teacher)"
+ch8.3-gender | i-nitsa | F | \begin{forest}
+ch8.3-gender | i-nitsa | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+ch8.3-gender | i-nitsa | F |   [{\cnode{S} \\ {$\partial(\mathit{female}(\mathit{sa})) \land \mathit{teacher}(\mathit{sa})$} \\ {\footnotesize $t$} \\ \crule{FA}}
+ch8.3-gender | i-nitsa | F |     [{\cnode{DP} \\ {$\mathit{sa}$} \\ {\footnotesize $e$} \\ \crule{NN}}
+ch8.3-gender | i-nitsa | F |       [{\textit{Sasha} \\ {$\mathit{sa}$} \\ {\footnotesize $e$}}]
+ch8.3-gender | i-nitsa | F |     ]
+ch8.3-gender | i-nitsa | F |     [{\cnode{VP} \\ {$\lambda x.\partial(\mathit{female}(x)) \land \mathit{teacher}(x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{FA}}
+ch8.3-gender | i-nitsa | F |       [{\cnode{V} \\ {$\lambda P.P$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle e,t\rangle\rangle$} \\ \crule{NN}}
+ch8.3-gender | i-nitsa | F |         [{\textit{∅} \\ {$\lambda P.P$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle e,t\rangle\rangle$}}]
+ch8.3-gender | i-nitsa | F |       ]
+ch8.3-gender | i-nitsa | F |       [{\cnode{AP} \\ {$\lambda x.\partial(\mathit{female}(x)) \land \mathit{teacher}(x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+ch8.3-gender | i-nitsa | F |         [{\textit{uchitel'nitsa} \\ {$\lambda x.\partial(\mathit{female}(x)) \land \mathit{teacher}(x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+ch8.3-gender | i-nitsa | F |       ]
+ch8.3-gender | i-nitsa | F |     ]
+ch8.3-gender | i-nitsa | F |   ]
+ch8.3-gender | i-nitsa | F | \end{forest}
+ch8.3-gender | i-nitsa | F | 
+ch8.3-gender | i-ne-nitsa | \lnot (\partial(\mathit{female}(\mathit{sa})) \land \mathit{teacher}(\mathit{sa}))
+ch8.3-gender | i-ne-uchitel | \lnot (\partial(\mathit{male}(\mathit{sa})) \land \mathit{teacher}(\mathit{sa}))
+ch8.3-gender | i-is-sister | \partial(\mathit{female}(w)) \land \mathit{sibling}(w, \mathit{el})
+ch8.3-gender | i-is-not-sister | \lnot (\partial(\mathit{female}(w)) \land \mathit{sibling}(w, \mathit{el}))
+ch8.3-gender | i-he | \mathit{wise}(\iota y.y = x_{1} \land \mathit{male}(x_{1}))
+ch8.3-gender | i-he-not | \lnot \mathit{wise}(\iota y.y = x_{1} \land \mathit{male}(x_{1}))
+ch8.3-gender | i-she-not | \lnot \mathit{wise}(\iota y.y = x_{1} \land \mathit{female}(x_{1}))
+ch8.3-gender | i-it-not | \lnot \mathit{magical}(\iota y.y = x_{1} \land \lnot \mathit{anim}(x_{1}))
+ch8.3-gender | i-his-brother | UNSOLVED
+ch8.3-gender | i-every-her | UNSOLVED
+ch8.3-gender | i-some-his | UNSOLVED
 ch8.4-definedness | g0p0 | \partial(\mathit{card}_{2}(\lambda x.\mathit{tower}(x))) \land \lnot (\exists x.\mathit{tower}(x) \land \mathit{white}(x))
 ch8.4-definedness | g0p0 | F | % ============================================================
 ch8.4-definedness | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com

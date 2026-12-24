@@ -242,7 +242,7 @@
       "words": [
         "to"
       ],
-      "denotation": "Ly.Lx.to(x,y)"
+      "denotation": "Lx.x"
     },
     {
       "words": [
@@ -285,7 +285,7 @@
       "words": [
         "of"
       ],
-      "denotation": "Ly.Lx.of(x,y)"
+      "denotation": "Lx.x"
     },
     {
       "words": [
@@ -298,6 +298,19 @@
         "sword"
       ],
       "denotation": "Lx.sword(x)"
+    },
+    {
+      "words": [
+        "of_rel"
+      ],
+      "denotation": "Ly.Lx.of(x,y)"
+    },
+    {
+      "words": [
+        "introduces",
+        "introduce"
+      ],
+      "denotation": "Ly.Lz.Lx.introduce(x,y,z)"
     }
   ],
   "rules": {
@@ -361,7 +374,7 @@
     },
     {
       "title": "B. Transitive and ditransitive verbs",
-      "instructions": "A transitive verb ⟨e,⟨e,t⟩⟩ takes its object first, then its subject. A ditransitive verb takes three arguments in turn. Definite descriptions come in chapter 8.",
+      "instructions": "A transitive verb ⟨e,⟨e,t⟩⟩ takes its object first, then its subject. A ditransitive verb takes three arguments in turn. In the last item \"to\" is the identity function on individuals, type ⟨e,e⟩ (Exercise 4). Definite descriptions come in chapter 8.",
       "items": [
         {
           "sentence": "Bilbo loves Frodo.",
@@ -407,6 +420,17 @@
             "At the root, the sisters denote g and λx.give(x, s, f). Combine them and β-reduce."
           ],
           "id": "d3"
+        },
+        {
+          "id": "introduces-to",
+          "sentence": "Gandalf introduces Frodo to Sam.",
+          "tree": "[.S [.DP Gandalf ] [.VP [.VP [.V introduces ] [.DP Frodo ] ] [.PP [.P to ] [.DP Sam ] ] ] ]",
+          "targets": [
+            "introduce(g, f, s)"
+          ],
+          "reading": {
+            "section": "6.3"
+          }
         }
       ],
       "id": "g2"
@@ -465,7 +489,7 @@
     },
     {
       "title": "D. Prepositions",
-      "instructions": "A preposition is a relation of type ⟨e,⟨e,t⟩⟩, like a transitive verb. It combines with its complement to form a predicate ⟨e,t⟩, which the copula relays to the subject.",
+      "instructions": "A preposition is a relation of type ⟨e,⟨e,t⟩⟩, like a transitive verb. It combines with its complement to form a predicate ⟨e,t⟩, which the copula relays to the subject. In the last item the adjective is the relation, and \"of\" ↝ λx.x passes its individual on (Exercise 12).",
       "items": [
         {
           "sentence": "Sam is with Frodo.",
@@ -511,6 +535,17 @@
             "At the root, the sisters denote g and λx.near(x, rv). Combine them and β-reduce."
           ],
           "id": "d3"
+        },
+        {
+          "id": "proud-of-sam",
+          "sentence": "Frodo is proud of Sam.",
+          "tree": "[.S [.DP Frodo ] [.VP [.V is ] [.AP [.A proud ] [.PP [.P of ] [.DP Sam ] ] ] ] ]",
+          "targets": [
+            "proud(f, s)"
+          ],
+          "reading": {
+            "section": "6.4"
+          }
         }
       ],
       "id": "g4"
@@ -588,12 +623,12 @@
           "id": "d2",
           "sentence": "Bilbo is proud of Frodo.",
           "composes": false,
-          "tree": "[.S [.DP Bilbo ] [.VP [.V is ] [.AP [.A proud ] [.PP [.P of ] [.DP Frodo ] ] ] ] ]",
+          "tree": "[.S [.DP Bilbo ] [.VP [.V is ] [.AP [.A proud ] [.PP [.P of_rel ] [.DP Frodo ] ] ] ] ]",
           "reading": {
             "section": "type-mismatches"
           },
           "hints": [
-            "In this worksheet of has the type of with, ⟨e,⟨e,t⟩⟩: the assumption §6.4, Exercise 12 asks about. The PP of Frodo is then ⟨e,t⟩.",
+            "Here of_rel has the type of with, ⟨e,⟨e,t⟩⟩: the assumption §6.4, Exercise 12 asks about. The PP of Frodo is then ⟨e,t⟩.",
             "proud is ⟨e,⟨e,t⟩⟩ and expects an individual, and the PP is a predicate, so AP cannot be composed. The book's of is λx.x, of type ⟨e,e⟩ (§6.4), which leaves the PP of type e."
           ]
         },
@@ -616,6 +651,6 @@
   ],
   "reading": {
     "format": "latex",
-    "markdown": "# Chapter 6 · Function Application\n\nMeanings combine in one way: a function meets its argument. Each word\ntranslates into the typed lambda calculus, every node carries a type, and two\ncomposition rules do the rest.\n\n## 6.3 Combining verbs with arguments\n\nTwo basic types: `e` for individuals, `t` for truth values. A one-place\npredicate is `⟨e,t⟩`.\n\n**FA**: a branching node whose daughters are of type `⟨a,b⟩` and `a`\ndenotes the result of applying the first to the second, type `b`. **NN**: a\nnode with a single daughter inherits that daughter's denotation.\n\nGroup A: an intransitive verb `⟨e,t⟩` meets a subject name `e` directly.\n\nA transitive verb is `⟨e,⟨e,t⟩⟩` and takes its object first. The object\nsaturates the inner λ, the subject the outer one. A ditransitive verb is\n`⟨e,⟨e,⟨e,t⟩⟩⟩` and peels off three arguments in turn, innermost first.\n\nGroup B: every argument is a name, type `e`. Definite descriptions arrive in\nchapter 8.\n\n## 6.4 Predicative sentences\n\n*is* and the article *a* are each `λX . X`, type `⟨⟨e,t⟩,⟨e,t⟩⟩`. They pass a\npredicate up the tree untouched, so the predicate applies to the subject.\n\nGroup C: a predicate adjective composes the same way. The trees label the\npredicate *a hobbit* NP, where the book has DP; the meaning is the same.\n\nA preposition is a relation between individuals, `⟨e,⟨e,t⟩⟩`, like a transitive\nverb. It combines with its complement to form a predicate, which the copula\nrelays to the subject.\n\nGroup D: the group B shape with the copula on top.\n\n## 6.5 Negation\n\nPredicate negation is `⟨⟨e,t⟩,⟨e,t⟩⟩`: `λP . λx . ¬P(x)`, the complement of the\npredicate it applies to.\n\nGroup E: *doesn't* negates a verb phrase; *not* after the copula negates a\npredicate nominal or a PP.\n\n## Type mismatches\n\nA type mismatch is a node whose daughters are \"not of the right types for any\ncomposition rule to combine them\" (§7.2). Section and exercise numbers in these\nnotes follow the draft of 2 September 2026. With Function Application alone,\ntwo `⟨e,t⟩` sisters are one (§6.4, Exercise 10), and so is a relation meeting a\npredicate: *proud* with an *of* typed like *with* (§6.4, Exercise 12), and a\nrelational *'s* with a sortal noun (chapter 6 appendix, Exercise 2).\n\nGroup F: compose bottom-up. The red X marks the node where composition stops and\ncompletes the derivation; the entry for *of* here is the one Exercise 12 asks\nabout, and the book's own *of* is `λx . x`, type `⟨e,e⟩`.\n"
+    "markdown": "# Chapter 6 · Function Application\n\nMeanings combine in one way: a function meets its argument. Each word\ntranslates into the typed lambda calculus, every node carries a type, and two\ncomposition rules do the rest.\n\n## 6.3 Combining verbs with arguments\n\nTwo basic types: `e` for individuals, `t` for truth values. A one-place\npredicate is `⟨e,t⟩`.\n\n**FA**: a branching node whose daughters are of type `⟨a,b⟩` and `a`\ndenotes the result of applying the first to the second, type `b`. **NN**: a\nnode with a single daughter inherits that daughter's denotation.\n\nGroup A: an intransitive verb `⟨e,t⟩` meets a subject name `e` directly.\n\nA transitive verb is `⟨e,⟨e,t⟩⟩` and takes its object first. The object\nsaturates the inner λ, the subject the outer one. A ditransitive verb is\n`⟨e,⟨e,⟨e,t⟩⟩⟩` and peels off three arguments in turn, innermost first. With\n*introduce … to* the second comes in a PP, and *to* is `λx . x`, type `⟨e,e⟩`\n(Exercise 4).\n\nGroup B: every argument is a name, type `e`. Definite descriptions arrive in\nchapter 8.\n\n## 6.4 Predicative sentences\n\n*is* and the article *a* are each `λX . X`, type `⟨⟨e,t⟩,⟨e,t⟩⟩`. They pass a\npredicate up the tree untouched, so the predicate applies to the subject.\n\nGroup C: a predicate adjective composes the same way. The trees label the\npredicate *a hobbit* NP, where the book has DP; the meaning is the same.\n\nA preposition is a relation between individuals, `⟨e,⟨e,t⟩⟩`, like a transitive\nverb. It combines with its complement to form a predicate, which the copula\nrelays to the subject.\n\nGroup D: the group B shape with the copula on top. In *proud of Sam* the adjective\nis the relation, and *of* ↝ `λx . x` hands it the individual.\n\n## 6.5 Negation\n\nPredicate negation is `⟨⟨e,t⟩,⟨e,t⟩⟩`: `λP . λx . ¬P(x)`, the complement of the\npredicate it applies to.\n\nGroup E: *doesn't* negates a verb phrase; *not* after the copula negates a\npredicate nominal or a PP.\n\n## Type mismatches\n\nA type mismatch is a node whose daughters are \"not of the right types for any\ncomposition rule to combine them\" (§7.2). Section and exercise numbers in these\nnotes follow the draft of 2 September 2026. With Function Application alone,\ntwo `⟨e,t⟩` sisters are one (§6.4, Exercise 10), and so is a relation meeting a\npredicate: *proud* with an *of* typed like *with* (§6.4, Exercise 12), and a\nrelational *'s* with a sortal noun (chapter 6 appendix, Exercise 2).\n\nGroup F: compose bottom-up. The red X marks the node where composition stops and\ncompletes the derivation. `of_rel` is the entry Exercise 12 asks about; group D has\nthe *of* that composes.\n"
   }
 }

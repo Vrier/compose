@@ -121,8 +121,8 @@
       if (k === 'ch8-defn')     return base({ pm:true,  pa:true,  shift: only('iota','freeR'), qr:true });
       // Chapter 11
       if (k === 'ch11-dav')    return base({ pm:true,  pa:true,  shift: only('ec-v','iota','freeR'), qr:true });
-      if (k === 'ch11-neodav') return base({ pm:true,  pa:true,  shift: only('ec-v','ind','iota','freeR'), qr:true });
-      if (k === 'ch11-cont')   return base({ pm:false, pa:false, shift: only('qc','indPlus','raiseTheta'), qr:false });
+      if (k === 'ch11-neodav') return base({ pm:true,  pa:true,  shift: only('ec-v','ind','pred','iota','freeR'), qr:true });
+      if (k === 'ch11-cont')   return base({ pm:false, pa:false, shift: only('qc','indPlus','predPlus','raiseTheta'), qr:false });
       if (k === 'ch11-conjneg') return base({ pm:true,  pa:false, shift: only('ec-v','ind'), qr:false });
       // Chapter 12 — tense & aspect (S155: the tense is a pronoun, so no EC over times)
       if (k === 'ch12-tense')      return base({ pm:false, pa:true,  shift: allOff(), qr:true });

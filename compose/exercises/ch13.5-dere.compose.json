@@ -5,7 +5,7 @@
   "domain": {
     "multiLetterNames": true,
     "constants": {
-      "e": "f s g n a b l m o ga bi st pi tm el sr mr"
+      "e": "f s g n a b l m o ga bi st pi tm el sr mr x1"
     },
     "variables": {
       "e": "x y z",
@@ -291,6 +291,14 @@
         "want"
       ],
       "denotation": "Lp.Lx.Aw'[boul(w0)(x,w') -> p(w')]"
+    },
+    {
+      "words": [
+        "he1",
+        "she1",
+        "PRO1"
+      ],
+      "denotation": "x1"
     }
   ],
   "rules": {
@@ -393,10 +401,29 @@
           ]
         }
       ]
+    },
+    {
+      "id": "pro",
+      "title": "D. An infinitive with PRO (§12.6.3, Exercise 8)",
+      "instructions": "The complement of \"wants\" can be an infinitive. Its subject is the silent pronoun PRO, co-indexed with the subject of \"wants\", so both are the variable x1 and the context gives its value. Raise \"a dragon\" to the embedded S for the de dicto reading and to the matrix S for the de re reading.",
+      "items": [
+        {
+          "id": "he-wants",
+          "sentence": "He₁ wants to find a dragon.",
+          "tree": "[.S [.DP he1 ] [.VP [.V wants ] [.CP [.S [.DP PRO1 ] [.VP [.V find ] [.DP [.D a ] [.NP dragon ] ] ] ] ] ] ]",
+          "targets": [
+            "de dicto: ∀w'[boul(w0)(x1,w') → ∃x[dragon(w',x) ∧ find(w',x1,x)]]",
+            "de re: ∃x[dragon(w0,x) ∧ ∀w'[boul(w0)(x1,w') → find(w',x1,x)]]"
+          ],
+          "reading": {
+            "section": "12.6.3"
+          }
+        }
+      ]
     }
   ],
   "reading": {
     "format": "latex",
-    "markdown": "# Chapter 12 · De dicto and de re\n\n*Andrea wants a sloop* has two readings (60). *De dicto* the desire is for some\nsloop or other, and *de re* there is a particular sloop that she wants.\n\n## 12.6.3 An analysis of de dicto vs. de re\n\nThe reading \"depends on the landing site\" of the noun phrase when it is raised.\n\n**De dicto** (65): the phrase stays under the attitude verb. Its noun is evaluated\nat the worlds of the attitude: `∃` is inside `∀w′`.\n\n**De re** (66): the phrase raises above the verb. Its noun is evaluated at `w₀`, and\nthe attitude is about the individual its trace stands for: `∃` is outside `∀w′`.\n\nThe two come apart in the model of Table 12.1 (§12.6.2). In World A every desire\nworld has Mariel dating someone who is an Italian architect there, but no one\narchitect of World A in all of them, so *Mariel wants to date an Italian\narchitect* is true *de dicto* alone. In World B it is true *de re* alone.\n\nNeither reading of *Ralph believes that someone is a spy* entails that there are\nspies (§12.6.1). Modals give rise to the ambiguity too (62).\n\nEngine note: the book's example has a silent subject in the lower clause. The\nsentences here have a clause with a subject of its own.\n\nGroup A: a quantified subject takes its verb phrase by FA, and IFA then binds\nevery `w₀` in the clause, that of the noun included.\n\nGroup B: raise the phrase to the top clause first. Its `w₀` is then outside the\nclause that IFA binds and stays free.\n\nGroup C: derive each reading in turn.\n"
+    "markdown": "# Chapter 12 · De dicto and de re\n\n*Andrea wants a sloop* has two readings (60). *De dicto* the desire is for some\nsloop or other, and *de re* there is a particular sloop that she wants.\n\n## 12.6.3 An analysis of de dicto vs. de re\n\nThe reading \"depends on the landing site\" of the noun phrase when it is raised.\n\n**De dicto** (65): the phrase stays under the attitude verb. Its noun is evaluated\nat the worlds of the attitude: `∃` is inside `∀w′`.\n\n**De re** (66): the phrase raises above the verb. Its noun is evaluated at `w₀`, and\nthe attitude is about the individual its trace stands for: `∃` is outside `∀w′`.\n\nThe two come apart in the model of Table 12.1 (§12.6.2). In World A every desire\nworld has Mariel dating someone who is an Italian architect there, but no one\narchitect of World A in all of them, so *Mariel wants to date an Italian\narchitect* is true *de dicto* alone. In World B it is true *de re* alone.\n\nNeither reading of *Ralph believes that someone is a spy* entails that there are\nspies (§12.6.1). Modals give rise to the ambiguity too (62).\n\nIn *She wants to date an Italian architect* the lower clause has the silent subject PRO,\nco-indexed with *she* (64), and both translate as `x₁`.\n\nEngine note: the sentences of groups A to C have a lower clause with a subject of its\nown.\n\nGroup A: a quantified subject takes its verb phrase by FA, and IFA then binds\nevery `w₀` in the clause, that of the noun included.\n\nGroup B: raise the phrase to the top clause first. Its `w₀` is then outside the\nclause that IFA binds and stays free.\n\nGroup C: derive each reading in turn.\n\nGroup D: Exercise 8. The landing site is the only difference between the two.\n"
   }
 }

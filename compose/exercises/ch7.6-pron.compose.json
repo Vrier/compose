@@ -1,7 +1,7 @@
 {
   "compose": 1,
   "id": "ch7-pron",
-  "title": "Pronouns & Binding (§7.3.3)",
+  "title": "Pronouns & Binding (§7.3.3, §7.4.4)",
   "domain": {
     "multiLetterNames": true,
     "constants": {
@@ -10,7 +10,8 @@
     "variables": {
       "e": "x y z",
       "et": "X Y Z P Q R F G H",
-      "t": "p q"
+      "t": "p q",
+      "<e,<e,t>>": "S"
     }
   },
   "lexicon": [
@@ -274,6 +275,63 @@
         "who"
       ],
       "denotation": "LX.X"
+    },
+    {
+      "words": [
+        "such"
+      ],
+      "denotation": "LX.X"
+    },
+    {
+      "words": [
+        "that"
+      ],
+      "denotation": "Lp.p"
+    },
+    {
+      "words": [
+        "which"
+      ],
+      "denotation": "LX.X"
+    },
+    {
+      "words": [
+        "the"
+      ],
+      "denotation": "LX.Ix.X(x)"
+    },
+    {
+      "words": [
+        "book"
+      ],
+      "denotation": "Lx.book(x)"
+    },
+    {
+      "words": [
+        "about"
+      ],
+      "denotation": "Ly.Lx.about(x,y)"
+    },
+    {
+      "words": [
+        "carries",
+        "carry"
+      ],
+      "denotation": "Ly.Lx.carry(x,y)"
+    },
+    {
+      "words": [
+        "himself_R",
+        "herself_R",
+        "themself_R"
+      ],
+      "denotation": "λS.λx.S(x)(x)"
+    },
+    {
+      "words": [
+        "themself1"
+      ],
+      "denotation": "x1"
     }
   ],
   "rules": {
@@ -289,7 +347,7 @@
     {
       "id": "g0",
       "title": "A. Free pronouns",
-      "instructions": "A free pronoun denotes a contextually supplied individual of type e, its value given by the assignment function.",
+      "instructions": "A free pronoun denotes a contextually supplied individual of type e, its value given by the assignment function. Pronouns with different indices are different variables (Exercise 9).",
       "items": [
         {
           "id": "g0p0",
@@ -323,6 +381,17 @@
           "targets": [
             "¬∃x[evil(x) ∧ creature(x) ∧ fear(x1,x)]"
           ]
+        },
+        {
+          "id": "two-pronouns",
+          "sentence": "He₁ trusts her₂.",
+          "tree": "[.S [.DP he1 ] [.VP [.V trusts ] [.DP her2 ] ] ]",
+          "targets": [
+            "trust(x1,x2)"
+          ],
+          "reading": {
+            "section": "7.3.3.1"
+          }
         }
       ]
     },
@@ -334,7 +403,7 @@
         {
           "id": "g1p0",
           "sentence": "Every dwarf trusts themself.",
-          "tree": "[.S [.DP [.D every ] [.NP dwarf ] ] [.VP [.V trusts ] [.DP themselves1 ] ] ]",
+          "tree": "[.S [.DP [.D every ] [.NP dwarf ] ] [.VP [.V trusts ] [.DP themself1 ] ] ]",
           "targets": [
             "∀x[dwarf(x) → trust(x,x)]"
           ],
@@ -365,10 +434,79 @@
           }
         }
       ]
+    },
+    {
+      "id": "such-that",
+      "title": "C. Such that (§7.3.3.2)",
+      "instructions": "In a \"such that\" relative the bound variable is a pronoun, and \"such\" is co-indexed with it. The index on LP binds the pronoun by Predicate Abstraction, as it binds a trace. \"That\" is λp.p, and \"such\", like \"which\", is the identity function here. In the second item the pronoun stands inside another relative clause, where a trace could not (Exercise 10).",
+      "items": [
+        {
+          "id": "such-king",
+          "sentence": "king such that Frodo trusts him₁",
+          "tree": "[.NP [.NP king ] [.DemP [.Dem such ] [.LP 1 [.CP [.C that ] [.S [.DP Frodo ] [.VP [.V trusts ] [.DP him1 ] ] ] ] ] ] ]",
+          "targets": [
+            "λx.king(x) ∧ trust(f,x)"
+          ],
+          "reading": {
+            "section": "7.3.3.2"
+          }
+        },
+        {
+          "id": "such-wizard",
+          "sentence": "wizard such that Strider fears the creature which he₂ loves",
+          "tree": "[.NP [.NP wizard ] [.DemP [.Dem such ] [.LP 2 [.CP [.C that ] [.S [.DP Strider ] [.VP [.V fears ] [.DP [.D the ] [.NP [.NP creature ] [.CP [.C which ] [.LP 1 [.S [.DP he2 ] [.VP [.V loves ] [.DP t1 ] ] ] ] ] ] ] ] ] ] ] ] ]",
+          "targets": [
+            "λx.wizard(x) ∧ fear(st, ιy[creature(y) ∧ love(x,y)])"
+          ],
+          "reading": {
+            "section": "7.3.3.2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "variable-free",
+      "title": "D. Reflexives with and without a variable (§7.4.4)",
+      "instructions": "The entry himself_R ↝ λS.λx.S(x)(x) (55) has no variable: it takes the verb and makes it reflexive (Exercise 18). It works where the reflexive is the sister of the verb. In \"the book about himself\" its sister is the preposition, and the result is about a book that is about itself. With the variable himself₁, raise the subject: the trace takes the index and one Predicate Abstraction binds both (Exercise 19).",
+      "items": [
+        {
+          "id": "themself-free",
+          "sentence": "Every dwarf trusts themself. (no variable)",
+          "tree": "[.S [.DP [.D every ] [.NP dwarf ] ] [.VP [.V trusts ] [.DP themself_R ] ] ]",
+          "targets": [
+            "∀x[dwarf(x) → trust(x,x)]"
+          ],
+          "reading": {
+            "section": "7.4.4"
+          }
+        },
+        {
+          "id": "book-free",
+          "sentence": "No dwarf carries the book about himself. (no variable)",
+          "tree": "[.S [.DP [.D no ] [.NP dwarf ] ] [.VP [.V carries ] [.DP [.D the ] [.NP [.NP book ] [.PP [.P about ] [.DP himself_R ] ] ] ] ] ]",
+          "targets": [
+            "¬∃x[dwarf(x) ∧ carry(x, ιy[book(y) ∧ about(y,y)])]"
+          ],
+          "reading": {
+            "section": "7.4.4"
+          }
+        },
+        {
+          "id": "book-bound",
+          "sentence": "No dwarf carries the book about himself₁. (a variable)",
+          "tree": "[.S [.DP [.D no ] [.NP dwarf ] ] [.VP [.V carries ] [.DP [.D the ] [.NP [.NP book ] [.PP [.P about ] [.DP himself1 ] ] ] ] ] ]",
+          "targets": [
+            "¬∃x[dwarf(x) ∧ carry(x, ιy[book(y) ∧ about(y,x)])]"
+          ],
+          "reading": {
+            "section": "7.4.4"
+          }
+        }
+      ]
     }
   ],
   "reading": {
     "format": "latex",
-    "markdown": "# Chapter 7 · Pronouns and binding\n\n**Pronouns and Traces** (§7.3): if `α` is an indexed trace or pronoun, `αᵢ` ↝\n`xᵢ`. §7.3.3 gives the two ways that variable is interpreted: free, with a\nvalue supplied by the discourse context, or bound by a lambda operator.\n\n## 7.3.3.1 Referential uses of pronouns\n\nPointing at someone and saying *She is suspicious* makes *she* refer to that\nperson, a deictic use; with a linguistic antecedent instead, the use is\nanaphoric. Either way the pronoun is a free variable whose value the discourse\ncontext supplies, by pointing, visual salience or prior mention, and it\ncomposes by FA like a name.\n\nGroup A: the variable stays free, so the truth of the result depends on what\nthe assignment supplies.\n\n## 7.3.3.2 Bound pronouns\n\n*No woman blamed herself* has no answer to the question which individual the\npronoun refers to, and calling *no woman* and *herself* coreferential misuses\nthe term, since coreference implies reference. The pronoun is a bound variable\ninstead, and the sentence translates as `¬∃x.[woman(x) ∧ blamed(x,x)]`.\n\nThe mechanism is QR plus PA. A reflexive carries an index like any other\npronoun; its antecedent undergoes QR, and the trace left behind is co-indexed\nwith the reflexive. Trace and reflexive both translate as `xᵢ` by Pronouns and\nTraces, so a single PA step binds both occurrences at once.\n\nGroup B: raise the subject QP, whose trace shares its index with the reflexive,\nand apply PA once. Reflexives inside relative clauses work the same way, with\nPA applying inside the CP.\n"
+    "markdown": "# Chapter 7 · Pronouns and binding\n\n**Pronouns and Traces** (§7.3): if `α` is an indexed trace or pronoun, `αᵢ` ↝\n`xᵢ`. §7.3.3 gives the two ways that variable is interpreted: free, with a\nvalue supplied by the discourse context, or bound by a lambda operator.\n\n## 7.3.3.1 Referential uses of pronouns\n\nPointing at someone and saying *She is suspicious* makes *she* refer to that\nperson, a deictic use; with a linguistic antecedent instead, the use is\nanaphoric. Either way the pronoun is a free variable whose value the discourse\ncontext supplies, by pointing, visual salience or prior mention, and it\ncomposes by FA like a name.\n\nGroup A: the variable stays free, so the truth of the result depends on what\nthe assignment supplies.\n\n## 7.3.3.2 Bound pronouns\n\n*No woman blamed herself* has no answer to the question which individual the\npronoun refers to, and calling *no woman* and *herself* coreferential misuses\nthe term, since coreference implies reference. The pronoun is a bound variable\ninstead, and the sentence translates as `¬∃x.[woman(x) ∧ blamed(x,x)]`.\n\nThe mechanism is QR plus PA. A reflexive carries an index like any other\npronoun; its antecedent undergoes QR, and the trace left behind is co-indexed\nwith the reflexive. Trace and reflexive both translate as `xᵢ` by Pronouns and\nTraces, so a single PA step binds both occurrences at once.\n\nGroup B: raise the subject QP, whose trace shares its index with the reflexive,\nand apply PA once. Reflexives inside relative clauses work the same way, with\nPA applying inside the CP.\n\n*Such that* relatives have a pronoun where other relatives have a trace: *any book such\nthat Alex bought it* (43). *such* carries the index of the pronoun, and PA binds the\npronoun as it binds a trace (44). A pronoun is free to stand inside another relative\nclause, where a trace is ruled out.\n\nGroup C: LP carries the index, as in the worksheet on relative clauses.\n\n## 7.4.4 Reflexives without variables\n\n**herself** (55): `λR . λx . R(x)(x)`, a reflexive that takes a relation and\nfills both of its arguments with one individual. *Every sailor likes herself* comes out\nright without QR. In *No sailor bought the book about herself* (56) the reflexive meets\nonly the preposition, and the object is a book about itself. With a variable and QR the\nsubject binds it. The book adds that the difficulty is one for this entry, and that later\nvariable-free work avoids it.\n\nGroup D: `himself_R` is the entry (55), with S for its relation, and `himself₁` is the\nvariable.\n"
   }
 }

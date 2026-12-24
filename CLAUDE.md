@@ -308,6 +308,11 @@ have the draft's own. Codes hang on the keys, so never rename one.
 
 - AGENT and THEME are of type ⟨v,e⟩ and take an individual after IND (`ind`) or
   IND⁺ (`indPlus`); FREE-R (`freeR`) makes a sortal noun relational, with `R` free.
+  A phrase of type ⟨e,t⟩, such as *two hobbits*, goes with PRED (`pred`) or PRED⁺
+  (`predPlus`), and REL (`rel`) puts *former* on a relational noun (S174).
+- Labels are the book's (S173): `&` and `&VP` for a coordinator, AspOrdP over WOLL, *is*
+  over *not*, an adverb after its verb. Predicative *a hobbit* stays NP, as the owner decided.
+- What a file states under `rules` is what `defaultAllowed` has for it (S173): change both.
 - A tense is `[.TENSE PAST T₁ ]`, of type i. `T1` with a plain digit is read as a trace.
 - A definedness condition prints as φ : ψ on anything that is not a formula and as
   ∂(φ) ∧ ψ on a formula (`colonDef`, engine.js). What a student types is a conjunction

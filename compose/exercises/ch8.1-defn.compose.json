@@ -458,6 +458,25 @@
         "her2"
       ],
       "denotation": "x2"
+    },
+    {
+      "words": [
+        "of"
+      ],
+      "denotation": "Lx.x"
+    },
+    {
+      "words": [
+        "ruler"
+      ],
+      "denotation": "λy.λx.ruler(x,y)"
+    },
+    {
+      "words": [
+        "the_Q"
+      ],
+      "denotation": "λP.λQ.∃x[P(x) ∧ ∀y[P(y) → x=y] ∧ Q(x)]",
+      "studentWrites": true
     }
   ],
   "rules": {
@@ -666,10 +685,97 @@
           }
         }
       ]
+    },
+    {
+      "id": "of",
+      "title": "E. Relational nouns with \"of\" (Exercises 9 and 15)",
+      "instructions": "A relational noun can take its other argument in a PP. \"Of\" is the identity function on individuals, so \"ruler of Moria\" is λx.ruler(x,mr), a predicate that \"the\" can take. No shift is needed.",
+      "items": [
+        {
+          "id": "ruler",
+          "sentence": "The ruler of Moria is wise.",
+          "tree": "[.S [.DP [.D the ] [.NP [.N ruler ] [.PP [.P of ] [.DP Moria ] ] ] ] [.VP [.V is ] [.AP wise ] ] ]",
+          "targets": [
+            "wise(ιx[ruler(x,mr)])"
+          ],
+          "reading": {
+            "section": "8.3.1"
+          }
+        },
+        {
+          "id": "brave-brother",
+          "sentence": "the brave brother of Boromir",
+          "tree": "[.DP [.D the ] [.NP [.AP brave ] [.N' [.N brother ] [.PP [.P of ] [.DP Boromir ] ] ] ] ]",
+          "targets": [
+            "ιx[brave(x) ∧ brother(x,b)]"
+          ],
+          "reading": {
+            "section": "8.3.1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-structures",
+      "title": "F. Two structures for one phrase (Exercise 10)",
+      "instructions": "\"The ring in the kingdom\" with the PP inside the NP, and with the PP outside the DP. Both compose. Compare the types at the root: a DP that can be a subject or an object is of type e.",
+      "items": [
+        {
+          "id": "pp-inside",
+          "sentence": "the ring in the kingdom (PP in the NP)",
+          "tree": "[.DP [.D the ] [.NP [.NP ring ] [.PP [.P in ] [.DP [.D the ] [.NP kingdom ] ] ] ] ]",
+          "targets": [
+            "ιx[ring(x) ∧ in(x, ιy[kingdom(y)])]"
+          ],
+          "reading": {
+            "section": "8.3.1"
+          }
+        },
+        {
+          "id": "pp-outside",
+          "sentence": "the ring in the kingdom (PP outside the DP)",
+          "tree": "[.DP [.DP [.D the ] [.NP ring ] ] [.PP [.P in ] [.DP [.D the ] [.NP kingdom ] ] ] ]",
+          "targets": [
+            "in(ιx[ring(x)], ιy[kingdom(y)])"
+          ],
+          "reading": {
+            "section": "8.3.1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "russell",
+      "title": "G. Russell’s \"the\" (Exercise 8)",
+      "instructions": "On Russell’s analysis \"the\" is a quantificational determiner, and existence and uniqueness are entailed. Write the entry of the_Q so that the first sentence has the truth conditions shown, on the pattern of \"some\". The second sentence has the article of group A.",
+      "items": [
+        {
+          "id": "the-q",
+          "sentence": "The king is wise. (Russell)",
+          "tree": "[.S [.DP [.D the_Q ] [.NP king ] ] [.VP [.V is ] [.AP wise ] ] ]",
+          "targets": [
+            "∃x[king(x) ∧ ∀y[king(y) → x=y] ∧ wise(x)]"
+          ],
+          "reading": {
+            "section": "8.3.1"
+          }
+        },
+        {
+          "id": "the-iota",
+          "sentence": "The king is wise. (Frege and Strawson)",
+          "tree": "[.S [.DP [.D the ] [.NP king ] ] [.VP [.V is ] [.AP wise ] ] ]",
+          "targets": [
+            "wise(ιx[king(x)])"
+          ],
+          "reading": {
+            "section": "8.3.1"
+          }
+        }
+      ]
     }
   ],
   "reading": {
     "format": "latex",
-    "markdown": "# Chapter 8 · Presupposition: definites and possessives\n\nChapter 8 extends undefinedness past type t, asking whether expressions of type\ne can be undefined too, with the definite determiner and possessives as the\nprimary cases (§8.3).\n\n## 8.3.1 The definite determiner\n\nA definite description conveys existence and uniqueness. Russell (1905) makes\nboth entailed content: *The princess smokes* is\n`∃x[princess(x) ∧ ∀y[princess(y) → x=y] ∧ smokes(x)]`. Strawson (1950), after\nFrege, holds that with no king of France the question of truth or falsity does\nnot arise. The book formalises the Frege/Strawson view, on which a successful\ndescription denotes an individual, like a proper name, and is type e.\n\n**the** (§8.3.1): `λP . ιx.P(x)`, type `⟨⟨e,t⟩,e⟩`. The iota operator `ιx.P(x)`\nis a type-e expression denoting the unique satisfier of P where there is\nexactly one, and the undefined individual `m_e` otherwise.\n\nGroup A: *the ring* is `ιx.ring(x)`, and the description fills the verb's\nindividual argument. *rightful* is non-intersective, type `⟨⟨e,t⟩,⟨e,t⟩⟩`, and\ncomposes with the noun by FA before ι applies (§7.1). In the third item a\nrelative clause joins the noun by PM, and *the* applies to the assembled\npredicate.\n\n## 8.3.3 Possessives\n\nPossessives trigger presuppositions: *Blake loves Alex's sister* presupposes\nthat Alex has a sister, and the inference survives the projection test under\nnegation.\n\nThe book treats *sister* as a relational noun of type `⟨e,⟨e,t⟩⟩` with\n`'s ↝ λy . λR . λx . R(y)(x)`, and shifts a possessive in argument position by a\nsilent iota type-shift, so the uniqueness presupposition comes from that shift.\n\nA sortal noun such as *sword* is type `⟨e,t⟩` and has no place for a possessor.\nThe type shift **FREE-R** (chapter 6, appendix on possessives) makes it\nrelational: `λP . λy . λx . [P(x) ∧ R(y)(x)]`. The variable R is free, and the\ncontext gives it a value such as ownership.\n\nGroup B: *brother* is relational, so *Boromir's brother* needs IOTA alone. In\n*Boromir's sword* FREE-R applies to the noun first. A pronominal possessor is a\nfree variable, `his₁` and `my₁` ↝ `x₁`, its value supplied by the context; the\nbook's analysis of *his* also has a presupposition of gender (§8.3.2), left out\nhere.\n\nGroup C: *will* and *shall* are identity functions in this set and *until* adds\na conjunct `until(q)`. Tense and aspect are chapter 11, intensionality\nchapter 12.\n\n### Free and bound readings\n\nPronouns, like logical variables, are either free or bound, and the two\nreadings differ in truth conditions.\n\nGroup D: on the free reading the possessor index comes from the assignment, so\n`her₁` assigned to Galadriel gives the reflexive reading and any other salient\nindividual gives the non-reflexive one. In the last two items *him₁* is Boromir. *he*\nwith the same index has the same value, and *he₂* is free to be the king. By the\nPronouns and Traces Rule (§7.3.1) the formulas have `x₁` and `x₂`; which individuals\nthose are is a matter of the assignment.\n"
+    "markdown": "# Chapter 8 · Presupposition: definites and possessives\n\nChapter 8 extends undefinedness past type t, asking whether expressions of type\ne can be undefined too, with the definite determiner and possessives as the\nprimary cases (§8.3).\n\n## 8.3.1 The definite determiner\n\nA definite description conveys existence and uniqueness. Russell (1905) makes\nboth entailed content: *The princess smokes* is\n`∃x[princess(x) ∧ ∀y[princess(y) → x=y] ∧ smokes(x)]`. Strawson (1950), after\nFrege, holds that with no king of France the question of truth or falsity does\nnot arise. The book formalises the Frege/Strawson view, on which a successful\ndescription denotes an individual, like a proper name, and is type e.\n\n**the** (§8.3.1): `λP . ιx.P(x)`, type `⟨⟨e,t⟩,e⟩`. The iota operator `ιx.P(x)`\nis a type-e expression denoting the unique satisfier of P where there is\nexactly one, and the undefined individual `m_e` otherwise.\n\nGroup A: *the ring* is `ιx.ring(x)`, and the description fills the verb's\nindividual argument. *rightful* is non-intersective, type `⟨⟨e,t⟩,⟨e,t⟩⟩`, and\ncomposes with the noun by FA before ι applies (§7.1). In the third item a\nrelative clause joins the noun by PM, and *the* applies to the assembled\npredicate.\n\n## 8.3.3 Possessives\n\nPossessives trigger presuppositions: *Blake loves Alex's sister* presupposes\nthat Alex has a sister, and the inference survives the projection test under\nnegation.\n\nThe book treats *sister* as a relational noun of type `⟨e,⟨e,t⟩⟩` with\n`'s ↝ λy . λR . λx . R(y)(x)`, and shifts a possessive in argument position by a\nsilent iota type-shift, so the uniqueness presupposition comes from that shift.\n\nA sortal noun such as *sword* is type `⟨e,t⟩` and has no place for a possessor.\nThe type shift **FREE-R** (chapter 6, appendix on possessives) makes it\nrelational: `λP . λy . λx . [P(x) ∧ R(y)(x)]`. The variable R is free, and the\ncontext gives it a value such as ownership.\n\nGroup B: *brother* is relational, so *Boromir's brother* needs IOTA alone. In\n*Boromir's sword* FREE-R applies to the noun first. A pronominal possessor is a\nfree variable, `his₁` and `my₁` ↝ `x₁`, its value supplied by the context; the\nbook's analysis of *his* also has a presupposition of gender (§8.3.2), left out\nhere.\n\nGroup C: *will* and *shall* are identity functions in this set and *until* adds\na conjunct `until(q)`. Tense and aspect are chapter 11, intensionality\nchapter 12.\n\n### Free and bound readings\n\nPronouns, like logical variables, are either free or bound, and the two\nreadings differ in truth conditions.\n\nGroup D: on the free reading the possessor index comes from the assignment, so\n`her₁` assigned to Galadriel gives the reflexive reading and any other salient\nindividual gives the non-reflexive one. In the last two items *him₁* is Boromir. *he*\nwith the same index has the same value, and *he₂* is free to be the king. By the\nPronouns and Traces Rule (§7.3.1) the formulas have `x₁` and `x₂`; which individuals\nthose are is a matter of the assignment.\n\n### More on the article\n\nGroups E, F and G go with §8.3.1. *The negative square root of 4* is Frege's example of\na description built on a relation: `λx . sqrt(x,4)` is a predicate, and *the* applies to\nit (Exercise 9; *the king of France*, Exercise 15).\n\nGroup E: *of* is the identity function, and the relational noun takes its PP by FA.\n\nGroup F: with the PP in the NP the phrase is type e. With the PP outside, the DP *the\nring* fills the argument of the preposition, and the phrase is type t (Exercise 10).\n\nGroup G: `the_Q` is to be written. In the book's (28), `∃x . [princess(x) ∧\n∀y . [princess(y) → x = y] ∧ smokes(x)]`, the sentence is false where there is no\nprincess, or more than one. With `ιx` it is undefined there.\n"
   }
 }

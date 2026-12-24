@@ -569,10 +569,39 @@
           ]
         }
       ]
+    },
+    {
+      "id": "supr-two",
+      "title": "G. The supremum with a numeral (Exercise 12)",
+      "instructions": "Put theSUPR in place of theSUM in group E. It denotes a plurality of two singers that has every plurality of two singers as a part. With exactly two singers that is their sum. With three there is no such plurality, and the phrase is undefined.",
+      "items": [
+        {
+          "id": "supr-singers",
+          "sentence": "theSUPR singers met.",
+          "tree": "[.S [.DP [.D theSUPR ] [.NP [.N singer ] [.Pl -s ] ] ] [.VP meet ] ]",
+          "targets": [
+            "meet(ιx.[∗singer(x) ∧ ∀y[∗singer(y) → y≤x]])"
+          ],
+          "reading": {
+            "section": "9.3.3"
+          }
+        },
+        {
+          "id": "supr-two-singers",
+          "sentence": "theSUPR two singers met.",
+          "tree": "[.S [.DP [.D theSUPR ] [.NP [.Num two ] [.NP [.N singer ] [.Pl -s ] ] ] ] [.VP meet ] ]",
+          "targets": [
+            "meet(ιx.[[|x|=2 ∧ ∗singer(x)] ∧ ∀y[[|y|=2 ∧ ∗singer(y)] → y≤x]])"
+          ],
+          "reading": {
+            "section": "9.3.3"
+          }
+        }
+      ]
     }
   ],
   "reading": {
     "format": "latex",
-    "markdown": "# Chapter 9 · The plural\n\nA plural noun is true of sums. The chapter defines it from the singular noun by\nalgebraic closure and then asks what *the* means before a plural.\n\n## 9.3.1 Algebraic closure\n\n**The star** (30): `∗P` is true of every sum of one or more things that P is true\nof. It maps a predicate of type `⟨e,t⟩` to another.\n\n**-s** (31): `λP . ∗P`. In a model with three singers *singers* is true of each\nsinger and of every sum of them. A single singer is included, since *No doctors\nare in the room* is false when one doctor is there. *Maxine are singers* is ruled\nout on other grounds, pragmatic or syntactic.\n\nWith sums in the domain a collective predicate applies to them directly:\n*Maxine, LaVerne, and Patty met* is `meet(mx⊕l⊕p)` (32a), and *Some singers met*\nis `∃x[∗singer(x) ∧ meet(x)]` (32b).\n\nGroup A: the noun is entered as a starred predicate, type `⟨e,t⟩` like the\nsingular.\n\nGroup D: here `-s` is a word of the tree and takes the singular noun by FA.\nThese are (32) and (33b), from Exercise 9. *are* is the identity function.\n\n## 9.3.2 Numerals\n\n**two** (34): `λx . card(x) = 2`, joined to the plural noun by PM. **∅D** (37):\n`λP . λQ . ∃x[P(x) ∧ Q(x)]`, the silent determiner.\n\nGroup F: Exercise 10. Include `∅D` in the tree.\n\n## 9.3.3 Plural definite descriptions\n\n`ιx . ∗singer(x)` is undefined in a model with more than one singer, since many\nindividuals satisfy `∗singer`. The book considers two other entries.\n\n**The sum** (38): *the* ↝ `λP . ⊕P`, the sum of all the Ps. *The two singers* then\ndenotes the sum of every singer in a model with three, because `card(x) = 2`\nrestricts the things summed and leaves the result free.\n\n**The supremum** (41): *the* ↝ `λP . ιx[P(x) ∧ ∀y[P(y) → y ⊑ x]]`, the P of which\nevery P is a part. With three singers no pair contains the others, so *the two\nsingers* is undefined, as it should be. With exactly one singer the entry picks\nout that singer, and it serves for the singular too. The proposal is Sharvy's\n(1980).\n\nEngine note: `theSUPR` is the supremum entry, with `≤` for the book's `⊑`, and\n`theSUM` the sum.\n\nGroups B and C: the supremum entry takes the starred noun and gives an\nindividual, type e, which the verb takes by FA.\n\nGroup E: Exercise 11, with `theSUM`. Compare the two results in a model with\nthree singers.\n"
+    "markdown": "# Chapter 9 · The plural\n\nA plural noun is true of sums. The chapter defines it from the singular noun by\nalgebraic closure and then asks what *the* means before a plural.\n\n## 9.3.1 Algebraic closure\n\n**The star** (30): `∗P` is true of every sum of one or more things that P is true\nof. It maps a predicate of type `⟨e,t⟩` to another.\n\n**-s** (31): `λP . ∗P`. In a model with three singers *singers* is true of each\nsinger and of every sum of them. A single singer is included, since *No doctors\nare in the room* is false when one doctor is there. *Maxine are singers* is ruled\nout on other grounds, pragmatic or syntactic.\n\nWith sums in the domain a collective predicate applies to them directly:\n*Maxine, LaVerne, and Patty met* is `meet(mx⊕l⊕p)` (32a), and *Some singers met*\nis `∃x[∗singer(x) ∧ meet(x)]` (32b).\n\nGroup A: the noun is entered as a starred predicate, type `⟨e,t⟩` like the\nsingular.\n\nGroup D: here `-s` is a word of the tree and takes the singular noun by FA.\nThese are (32) and (33b), from Exercise 9. *are* is the identity function.\n\n## 9.3.2 Numerals\n\n**two** (34): `λx . card(x) = 2`, joined to the plural noun by PM. **∅D** (37):\n`λP . λQ . ∃x[P(x) ∧ Q(x)]`, the silent determiner.\n\nGroup F: Exercise 10. Include `∅D` in the tree.\n\n## 9.3.3 Plural definite descriptions\n\n`ιx . ∗singer(x)` is undefined in a model with more than one singer, since many\nindividuals satisfy `∗singer`. The book considers two other entries.\n\n**The sum** (38): *the* ↝ `λP . ⊕P`, the sum of all the Ps. *The two singers* then\ndenotes the sum of every singer in a model with three, because `card(x) = 2`\nrestricts the things summed and leaves the result free.\n\n**The supremum** (41): *the* ↝ `λP . ιx[P(x) ∧ ∀y[P(y) → y ⊑ x]]`, the P of which\nevery P is a part. With three singers no pair contains the others, so *the two\nsingers* is undefined, as it should be. With exactly one singer the entry picks\nout that singer, and it serves for the singular too. The proposal is Sharvy's\n(1980).\n\nEngine note: `theSUPR` is the supremum entry, with `≤` for the book's `⊑`, and\n`theSUM` the sum.\n\nGroups B and C: the supremum entry takes the starred noun and gives an\nindividual, type e, which the verb takes by FA.\n\nGroup E: Exercise 11, with `theSUM`. Compare the two results in a model with\nthree singers.\n\nGroup G: Exercise 12, the same two phrases with `theSUPR`.\n"
   }
 }

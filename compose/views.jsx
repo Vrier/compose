@@ -794,7 +794,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     if (!qrPick || !dockRef.current) return;
     const el = dockRef.current.querySelector('button.qr-site');
     if (el) el.focus();
-  }, [qrPick]);
+    // S174: once for a list, and not again when `hover` follows the focus to another site
+  }, [qrPick ? qrPick.nodeId : null]);
 
   // Plain-text description of a node for screen readers.
   function nodeA11yLabel(node, m, leaf, avail, shiftable, tok) {

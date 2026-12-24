@@ -252,6 +252,22 @@
         "Some"
       ],
       "denotation": "LX.LY.Ex[X(x) & Y(x)]"
+    },
+    {
+      "words": [
+        "the",
+        "The"
+      ],
+      "denotation": "LX.Ix.X(x)"
+    },
+    {
+      "words": [
+        "him1",
+        "he1",
+        "her1",
+        "she1"
+      ],
+      "denotation": "x1"
     }
   ],
   "rules": {
@@ -345,7 +361,7 @@
     },
     {
       "title": "C. Full sentences with relative clauses",
-      "instructions": "A relative clause restricts a quantifier's domain or identifies an individual through the copula. Items 2 and 3 add quantifiers.",
+      "instructions": "A relative clause restricts a quantifier's domain or identifies an individual through the copula. Items 2 and 3 add quantifiers. In the last, the ↝ λP.ιx.P(x) (21) takes the noun with its clause.",
       "items": [
         {
           "sentence": "Gandalf is a wizard who is wise.",
@@ -379,13 +395,42 @@
             "∃x.wise(x) ∧ wizard(x) ∧ fear(x, n) ∧ visit(x, sr)"
           ],
           "id": "d3"
+        },
+        {
+          "id": "the-wizard-who-drinks",
+          "sentence": "Strider trusts the wizard who drinks.",
+          "tree": "[.S [.DP Strider ] [.VP [.V trusts ] [.DP [.D the ] [.NP [.NP wizard ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP drinks ] ] ] ] ] ] ] ]",
+          "targets": [
+            "trust(st, ιx[wizard(x) ∧ drink(x)])"
+          ],
+          "reading": {
+            "section": "7.3.1"
+          }
         }
       ],
       "id": "g3"
+    },
+    {
+      "id": "nested",
+      "title": "D. One relative clause inside another (Exercise 4)",
+      "instructions": "Each relative clause has an index of its own. The pronoun \"him₁\" has the index of the outer trace, so the outer clause binds both. Work from the inner clause outwards.",
+      "items": [
+        {
+          "id": "nested-him",
+          "sentence": "hobbit who trusts the wizard who fears him₁",
+          "tree": "[.NP [.NP hobbit ] [.CP [.C who ] [.LP 1 [.S [.DP t1 ] [.VP [.V trusts ] [.DP [.D the ] [.NP [.NP wizard ] [.CP [.C who ] [.LP 2 [.S [.DP t2 ] [.VP [.V fears ] [.DP him1 ] ] ] ] ] ] ] ] ] ] ] ]",
+          "targets": [
+            "λx.hobbit(x) ∧ trust(x, ιy[wizard(y) ∧ fear(y, x)])"
+          ],
+          "reading": {
+            "section": "7.3.1"
+          }
+        }
+      ]
     }
   ],
   "reading": {
     "format": "latex",
-    "markdown": "# Chapter 7 · Relative Clauses\n\nA relative clause denotes an `⟨e,t⟩` predicate and joins its head noun by PM\n(§7.2).\n\n## 7.3 Variable binding at LF\n\nThree assumptions (§7.3.1): a relative clause is formed by movement that leaves a\ntrace; a trace translates as a variable, `tᵢ` ↝ `xᵢ`; and a lambda operator binds\nthat variable. **PA** (§7.3.1): if the only two subtrees of a node are an index `i`\nand `β`, and `β` ↝ `β′`, the node translates as `λxᵢ . β′`.\n\nEngine note: in the book the relative pronoun carries the index and has no\ntranslation of its own. Here the index has a node of its own, LP, and *who* is the\nidentity function `λX . X`, so the abstract passes up unchanged.\n\n## 7.3.1 Relative clauses\n\nSubject gaps (Group A): the trace sits in subject position, so the movement is\nstring-vacuous, and PA turns the clause into the predicate the noun needs.\n\nObject gaps (Group B): the subject composes with the verb first and the trace\nfills the object slot; PA over the index yields the predicate, and PM conjoins\nit with the head noun.\n\nFull sentences (Group C): compose the clause, then PM with the noun, then the\narticle or determiner, then the sentence. *a* is the identity function; *every* and\n*some* take the noun with its clause as their restrictor.\n"
+    "markdown": "# Chapter 7 · Relative Clauses\n\nA relative clause denotes an `⟨e,t⟩` predicate and joins its head noun by PM\n(§7.2).\n\n## 7.3 Variable binding at LF\n\nThree assumptions (§7.3.1): a relative clause is formed by movement that leaves a\ntrace; a trace translates as a variable, `tᵢ` ↝ `xᵢ`; and a lambda operator binds\nthat variable. **PA** (§7.3.1): if the only two subtrees of a node are an index `i`\nand `β`, and `β` ↝ `β′`, the node translates as `λxᵢ . β′`.\n\nEngine note: in the book the relative pronoun carries the index and has no\ntranslation of its own. Here the index has a node of its own, LP, and *who* is the\nidentity function `λX . X`, so the abstract passes up unchanged.\n\n## 7.3.1 Relative clauses\n\nSubject gaps (Group A): the trace sits in subject position, so the movement is\nstring-vacuous, and PA turns the clause into the predicate the noun needs.\n\nObject gaps (Group B): the subject composes with the verb first and the trace\nfills the object slot; PA over the index yields the predicate, and PM conjoins\nit with the head noun.\n\nFull sentences (Group C): compose the clause, then PM with the noun, then the\narticle or determiner, then the sentence. *a* is the identity function; *every* and\n*some* take the noun with its clause as their restrictor, and *the* ↝ `λP . ιx.P(x)`\n(21) gives the one individual that satisfies both.\n\nOne clause inside another (Group D): index 2 binds the trace of the inner clause, and\nindex 1 binds the outer trace and the pronoun *him₁* (Exercise 4).\n"
   }
 }

@@ -469,8 +469,8 @@
     { key: 'lower', name: 'Lower',       group: 'NP type-shifting', input: '<<e,t>,t>',  output: 'e',          term: 'LT.Iz.T(Ly.(z=y))',    desc: 'Lower ⟨⟨e,t⟩,t⟩ → e: a principal generalized quantifier collapses back to an individual (Partee 1986).' },
     { key: 'mod',   name: 'MOD',         group: 'Adjectives', input: '<e,t>',        output: '<<e,t>,<e,t>>', term: 'LF[LG[Lx[F(x) & G(x)]]]',
       desc: 'MOD ⟨e,t⟩ → ⟨⟨e,t⟩,⟨e,t⟩⟩: a predicative adjective becomes an attributive modifier that conjoins with a noun (Coppock & Champollion 2022).' },
-    { key: 'modpred', name: 'PRED',      group: 'Adjectives', input: '<<e,t>,<e,t>>', output: '<e,t>', term: 'LM[M(Lz.(z=z))]',
-      desc: 'PRED ⟨⟨e,t⟩,⟨e,t⟩⟩ → ⟨e,t⟩: a modifier becomes a predicate, applied to the trivial property λz.z=z; inverse of MOD (Coppock & Champollion 2022).' },
+    { key: 'modpred', name: 'PRED (modifiers)', group: 'Adjectives', input: '<<e,t>,<e,t>>', output: '<e,t>', term: 'LM[M(Lz.(z=z))]',
+      desc: 'PRED (modifiers) ⟨⟨e,t⟩,⟨e,t⟩⟩ → ⟨e,t⟩: a modifier becomes a predicate, applied to the trivial property λz.z=z; inverse of MOD (Coppock & Champollion 2022).' },
     { key: 'ec-e', name: 'EC (individuals)', group: 'Closure',
       matchFun: (t) => isFun(t) && t.from === 'e',
       computeOutput: (t) => t.to,
@@ -529,8 +529,15 @@
       desc: 'IND ⟨v,e⟩ → ⟨e,⟨v,t⟩⟩: a θ-head, a function from events to their participant, takes an individual and gives the events whose participant that is, λxλe.θ(e) = x (Coppock & Champollion, §10.2.1).' },
     { key: 'indPlus', name: 'IND⁺', group: 'Thematic roles', input: '<v,e>', output: '<e,<<<v,t>,t>,<<v,t>,t>>>', term: 'LH.Lx.LQ.LV.Q(Le.[H(e)=x & V(e)])',
       desc: 'IND⁺ ⟨v,e⟩ → ⟨e,⟨⟨⟨v,t⟩,t⟩,⟨⟨v,t⟩,t⟩⟩⟩: IND where verbs are event quantifiers, λxλQλV.Q(λe.θ(e) = x ∧ V(e)) (Coppock & Champollion, §10.3).' },
+    // S174: the same for a phrase of type ⟨e,t⟩, such as two hobbits (§10.2.1, §10.3)
+    { key: 'pred', name: 'PRED', group: 'Thematic roles', input: '<v,e>', output: '<<e,t>,<v,t>>', term: 'LH.LP.Le.P(H(e))',
+      desc: 'PRED ⟨v,e⟩ → ⟨⟨e,t⟩,⟨v,t⟩⟩: a θ-head takes a predicate and gives the events whose participant satisfies it, λPλe.P(θ(e)) (Coppock & Champollion, §10.2.1).' },
+    { key: 'predPlus', name: 'PRED⁺', group: 'Thematic roles', input: '<v,e>', output: '<<e,t>,<<<v,t>,t>,<<v,t>,t>>>', term: 'LH.LP.LQ.LV.Q(Le.[P(H(e)) & V(e)])',
+      desc: 'PRED⁺ ⟨v,e⟩ → ⟨⟨e,t⟩,⟨⟨⟨v,t⟩,t⟩,⟨⟨v,t⟩,t⟩⟩⟩: PRED where verbs are event quantifiers, λPλQλV.Q(λe.P(θ(e)) ∧ V(e)) (Coppock & Champollion, §10.3).' },
     { key: 'freeR', name: 'FREE-R', group: 'Possession', input: '<e,t>', output: '<e,<e,t>>', term: 'LP.Ly.Lx.[P(x) & R(y)(x)]',
       desc: 'FREE-R ⟨e,t⟩ → ⟨e,⟨e,t⟩⟩: a sortal noun becomes relational, with a free variable R whose value, such as ownership, the context gives (Coppock & Champollion, chapter 6, appendix on possessives).' },
+    { key: 'rel', name: 'REL', group: 'Possession', input: '<<e,t>,<e,t>>', output: '<<e,<e,t>>,<e,<e,t>>>', term: 'LM.LH.Ly.M(H(y))',
+      desc: 'REL ⟨⟨e,t⟩,⟨e,t⟩⟩ → ⟨⟨e,⟨e,t⟩⟩,⟨e,⟨e,t⟩⟩⟩: a modifier of sortal nouns, such as former, becomes a modifier of relational nouns, λfλRλy.f(R(y)) (Coppock & Champollion, chapter 6, appendix on possessives).' },
   ];
   // the type a function has once every argument is in
   const endsIn = (t) => (isFun(t) ? endsIn(t.to) : t);

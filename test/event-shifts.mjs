@@ -37,6 +37,11 @@ eq('AGENT is a function from events to individuals', E.typeToStr(ag.type), '⟨v
 const by = (k, m) => { const r = F.applyShift(op(k), m.term, m.type); return r && { s: E.toStr(r.term), t: E.typeToStr(r.type) }; };
 eq('IND', by('ind', ag).s, 'λxλe.agent(e) = x'); eq('its type', by('ind', ag).t, '⟨e,⟨v,t⟩⟩');
 eq('the type of IND⁺', by('indPlus', leaf(cont, 'AGENT')).t, '⟨e,⟨⟨⟨v,t⟩,t⟩,⟨⟨v,t⟩,t⟩⟩⟩');
+eq('PRED takes a predicate (S174)', by('pred', ag).s, 'λPλe.P(agent(e))'); eq('its type', by('pred', ag).t, '⟨⟨e,t⟩,⟨v,t⟩⟩');
+eq('the type of PRED⁺', by('predPlus', leaf(cont, 'AGENT')).t, '⟨⟨e,t⟩,⟨⟨⟨v,t⟩,t⟩,⟨⟨v,t⟩,t⟩⟩⟩');
+const poss = sheet('ch6.9-possessives'), fm = leaf(poss, 'former');
+eq('REL lifts a modifier to relational nouns (S174)', by('rel', fm).t, '⟨⟨e,⟨e,t⟩⟩,⟨e,⟨e,t⟩⟩⟩');
+ok('REL is offered on former', F.applicableShifts(fm.type).some((s) => s.key === 'rel'));
 const sis = by('freeR', leaf(def, 'sister') || leaf(def, 'brother') || leaf(def, 'sword'));
 ok('FREE-R leaves R free', /R\(/.test(sis.s) && !/λR/.test(sis.s), sis.s); eq('its type', sis.t, '⟨e,⟨e,t⟩⟩');
 const offered = (m) => F.applicableShifts(m.type).map((s) => s.key);

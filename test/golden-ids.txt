@@ -215,6 +215,8 @@ ch10-plural/g3/g3p3	Frodo, Sam and Pippin met. (32a)
 ch10-plural/g4/g4p0	theSUM singers met.
 ch10-plural/g4/g4p1	theSUM two singers met. (the over-summing problem)
 ch10-plural/g5/g5p0	Two singers met.
+ch10-plural/supr-two/i-supr-singers	theSUPR singers met.
+ch10-plural/supr-two/i-supr-two-singers	theSUPR two singers met.
 ch10.5-fragment/g0/g0p0	Maxine and LaVerne smoke.
 ch10.5-fragment/g0/g0p1	Maxine, LaVerne and Patty drink.
 ch10.5-fragment/g1/g1p0	Maxine caught Sue.
@@ -260,6 +262,9 @@ ch11.3-neodav/g5/g5p2	Every brave hobbit loves some elf.
 ch11.3-neodav/g6/g6p0	Frodo runs in Mordor.
 ch11.3-neodav/g6/g6p1	Aragorn loves Sam's horse.
 ch11.3-neodav/g6/g6p2	Frodo loves Sam in Mordor.
+ch11.3-neodav/plurals/i-two-hobbits	Two hobbits run.
+ch11.3-neodav/plurals/i-the-two-hobbits	The two hobbits run.
+ch11.3-neodav/plurals/i-elves-two-orcs	The elves fear two orcs.
 ch11.4-continuation/g0/g0p0	Frodo runs.
 ch11.4-continuation/g0/g0p1	Gandalf sings.
 ch11.4-continuation/g0/g0p2	Sam sleeps.
@@ -277,6 +282,8 @@ ch11.4-continuation/g4/g4p1	Frodo smoked slowly and drank quickly.
 ch11.4-continuation/g5/g5p0	Sam didn't sleep.
 ch11.4-continuation/g5/g5p1	Frodo didn't love Sam.
 ch11.4-continuation/g5/g5p2	Gandalf didn't sing loudly.
+ch11.4-continuation/plurals/i-two-hobbits	Two hobbits run.
+ch11.4-continuation/plurals/i-helps-two-orcs	Frodo fears two orcs.
 ch11.5-conjneg/g0/g0p0	Frodo smoked and drank.
 ch11.5-conjneg/g0/g0p1	Gandalf sang and slept.
 ch11.5-conjneg/g0/g0p2	Sam ran and sang.
@@ -286,6 +293,7 @@ ch11.5-conjneg/g2/g2p1	Frodo didn't sing.
 ch11.5-conjneg/g3/g3p0	Spot didn't bark.
 ch11.5-conjneg/g3/g3p1	Frodo didn't love Sam.
 ch11.5-conjneg/g3/g3p2	Gandalf didn't sing.
+ch11.5-conjneg/sums/i-smoked-drank-sum	Frodo smoked slowly and drank quickly.
 ch12.1-times/g0/g0p0	Frodo forged the sword.
 ch12.1-times/g0/g0p1	Gandalf read the map.
 ch12.1-times/g1/g1p0	Frodo is forging the sword.
@@ -303,6 +311,8 @@ ch12.3-future/g0/g0p1	Gandalf will read the map. (ignoring aspect)
 ch12.3-future/g1/g1p0	Frodo will forge the sword. (perfective)
 ch12.3-future/g2/g2p0	At dawn, Frodo would forge the sword.
 ch12.3-future/g2/g2p1	At dusk, Gandalf would read the map.
+ch12.3-future/other-aspects/i-will-be	Frodo will be forging the sword.
+ch12.3-future/other-aspects/i-will-have-been	Frodo will have been forging the sword.
 ch13.1-worlds/g0/g0p0	Frodo rides.
 ch13.1-worlds/g0/g0p1	Gandalf sings.
 ch13.1-worlds/g0/g0p2	Aragorn rests.
@@ -339,6 +349,7 @@ ch13.5-dere/g1/i-a-hobbit	Sam believes a hobbit finds the ring. (de re)
 ch13.5-dere/g2/i-dragon	Gandalf believes a dragon rides.
 ch13.5-dere/g2/i-elf	Frodo wants some elf to sing.
 ch13.5-dere/g2/i-necessarily	Necessarily some hobbit finds the ring.
+ch13.5-dere/pro/i-he-wants	He₁ wants to find a dragon.
 ch13.6-worlds-times/g0/g0p0	At dawn, Frodo rode.
 ch13.6-worlds-times/g0/g0p1	At dusk, Gandalf read the map.
 ch13.6-worlds-times/g1/g1p0	Necessarily, at dawn, Frodo rode.
@@ -357,12 +368,14 @@ ch6.1-fa/g1/i-d3	Sam gardens.
 ch6.1-fa/g2/i-d1	Bilbo loves Frodo.
 ch6.1-fa/g2/i-d2	Frodo trusts Sam.
 ch6.1-fa/g2/i-d3	Gandalf gives Frodo Sam.
+ch6.1-fa/g2/i-introduces-to	Gandalf introduces Frodo to Sam.
 ch6.1-fa/g3/i-d1	Frodo is a hobbit.
 ch6.1-fa/g3/i-d2	Gandalf is a wizard.
 ch6.1-fa/g3/i-d3	Sam is brave.
 ch6.1-fa/g4/i-d1	Sam is with Frodo.
 ch6.1-fa/g4/i-d2	Sauron is in Mordor.
 ch6.1-fa/g4/i-d3	Gandalf is near Rivendell.
+ch6.1-fa/g4/i-proud-of-sam	Frodo is proud of Sam.
 ch6.1-fa/g5/i-d1	Frodo doesn't fight.
 ch6.1-fa/g5/i-d2	Sauron is not a hobbit.
 ch6.1-fa/g5/i-d3	Sauron is not in Rivendell.
@@ -372,9 +385,11 @@ ch6.1-fa/g6/i-d3	Frodo's sword
 ch6.2-quant/g0/g0p0	Everything is beautiful.
 ch6.2-quant/g0/g0p1	Nothing loves Sauron.
 ch6.2-quant/g0/g0p2	Something is not beautiful.
+ch6.2-quant/g0/i-nobody-not	Nobody is not a ranger.
 ch6.2-quant/g1/g1p0	Every hobbit drinks.
 ch6.2-quant/g1/g1p1	No elf fears Sauron.
 ch6.2-quant/g1/g1p2	Some elf doesn't drink.
+ch6.2-quant/g1/i-a-hobbit-drinks	A hobbit drinks.
 ch6.2-quant/g2/g2p0	Every dwarf trusts Aragorn.
 ch6.2-quant/g2/g2p1	Some elf doesn't fear Sauron.
 ch6.2-quant/g2/g2p2	No orc is a ranger.
@@ -385,6 +400,28 @@ ch6.2-quant/g3/g3p3	Every hobbit doesn't love Gandalf (inverse scope).
 ch6.2-quant/g3/i-every-orc-inverse	Every orc doesn't trust Sauron (inverse scope).
 ch6.2-quant/g5/i-d1	A hobbit sleeps.
 ch6.2-quant/g5/i-d2	Sam likes somebody.
+ch6.3-entries/passive/i-active	Bilbo loves Frodo.
+ch6.3-entries/passive/i-loved	Frodo is loved by Bilbo.
+ch6.3-entries/passive/i-trusted	Sam is trusted by Frodo.
+ch6.3-entries/self/i-self1	Frodo SELF1-shaves. (Frodo shaves himself)
+ch6.3-entries/self/i-self2	Frodo SELF2-introduces Sam. (Frodo introduces Sam to Frodo)
+ch6.3-entries/self/i-self3	Frodo SELF3-introduces Sam. (Frodo introduces Sam to Sam)
+ch6.8-concord/swedish/i-nagon-sov	Någon sov. (Someone slept)
+ch6.8-concord/swedish/i-ingen-sov	Ingen sov. (Nobody slept)
+ch6.8-concord/swedish/i-ser-nagon	Frodo ser någon. (Frodo sees someone)
+ch6.8-concord/swedish/i-ser-ingen	Frodo ser ingen. (Frodo sees nobody)
+ch6.8-concord/swedish/i-ingen-sov-inte	Ingen sov inte. (Nobody didn’t sleep)
+ch6.8-concord/russian/i-nikogo	Frodo ne videl nikogo. (Frodo didn’t see anyone)
+ch6.8-concord/russian/i-nikogo-ineg	Frodo ne videl nikogo. (with nikogo as [iNEG])
+ch6.8-concord/spanish/i-no-ve	Frodo no ve a nadie. (Frodo doesn’t see anyone)
+ch6.8-concord/spanish/i-nadie-durmio	Nadie durmió. (Nobody slept)
+ch6.9-possessives/relational/i-daughter	Elrond's daughter
+ch6.9-possessives/relational/i-cousin	Frodo is Bilbo's cousin.
+ch6.9-possessives/sortal/i-sword-shift	Boromir's sword (with FREE-R)
+ch6.9-possessives/sortal/i-sword-ambiguity	Boromir's sword (with a second 's)
+ch6.9-possessives/former/i-former-ambiguity	Boromir's former sword (with a second 's)
+ch6.9-possessives/former/i-former-over-noun	Boromir's former sword (FREE-R on the noun phrase)
+ch6.9-possessives/former/i-former-over-relation	Boromir's former sword (FREE-R on the noun, REL on former)
 ch7.1-adj/g1/i-d1	Pippin is a mischievous hobbit.
 ch7.1-adj/g1/i-d2	Tom is not a mundane creature.
 ch7.1-adj/g1/i-d3	Every traveling hobbit is a brave creature.
@@ -412,24 +449,38 @@ ch7.3-relcl/g2/i-d3	ranger who Frodo is with.
 ch7.3-relcl/g3/i-d1	Gandalf is a wizard who is wise.
 ch7.3-relcl/g3/i-d2	Every hobbit who drinks sings.
 ch7.3-relcl/g3/i-d3	Some wise wizard who fears Sauron visits Saruman.
+ch7.3-relcl/g3/i-the-wizard-who-drinks	Strider trusts the wizard who drinks.
+ch7.3-relcl/nested/i-nested-him	hobbit who trusts the wizard who fears him₁
 ch7.4-objraise/g0/g0p0	Gandalf loves every hobbit.
 ch7.4-objraise/g0/g0p1	Elrond summons every good wise creature.
 ch7.4-objraise/g0/g0p2	Legolas doesn't trust some brave dwarf.
 ch7.4-objraise/g1/g1p0	No elf trusts every human.
 ch7.4-objraise/g1/g1p1	Some elf councils every good wise creature.
 ch7.4-objraise/g1/g1p2	Every hobbit who travels fears some evil creature.
+ch7.4-objraise/ditransitive/i-sends	Elrond sends some elf to every kingdom.
+ch7.4-objraise/inverse-linking/i-one-elf	One elf in every kingdom is wise.
+ch7.4-objraise/acd/i-who-sam-does	Frodo fears every orc who Sam does.
 ch7.5-objts/g0/g0p0	Gandalf loves every hobbit.
 ch7.5-objts/g0/g0p1	Elrond summons every good wise creature.
-ch7.5-objts/g0/i-every-brave-dwarf	Legolas doesn't trust every brave dwarf.
+ch7.5-objts/g0/i-every-brave-dwarf	Legolas doesn't trust every brave dwarf. (predicate negation)
+ch7.5-objts/g0/i-sentential-not	Legolas doesn't trust every brave dwarf. (sentential negation)
+ch7.5-objts/g0/i-fears-nobody	Gandalf fears nobody.
 ch7.5-objts/g1/g1p0	No elf trusts every human.
 ch7.5-objts/g1/g1p1	Some elf councils every good wise creature.
 ch7.5-objts/g1/g1p2	Every hobbit who travels fears some evil creature.
+ch7.5-objts/in-place/i-one-elf	One elf in every kingdom is wise.
 ch7.6-pron/g0/g0p0	He is a king.
 ch7.6-pron/g0/g0p1	He loves Aragorn.
 ch7.6-pron/g0/g0p2	He fears no evil creature.
+ch7.6-pron/g0/i-two-pronouns	He₁ trusts her₂.
 ch7.6-pron/g1/g1p0	Every dwarf trusts themself.
 ch7.6-pron/g1/g1p1	Strider is a ranger who doesn't trust himself.
 ch7.6-pron/g1/g1p2	Some wizard who loves Frodo fears himself.
+ch7.6-pron/such-that/i-such-king	king such that Frodo trusts him₁
+ch7.6-pron/such-that/i-such-wizard	wizard such that Strider fears the creature which he₂ loves
+ch7.6-pron/variable-free/i-themself-free	Every dwarf trusts themself. (no variable)
+ch7.6-pron/variable-free/i-book-free	No dwarf carries the book about himself. (no variable)
+ch7.6-pron/variable-free/i-book-bound	No dwarf carries the book about himself₁. (a variable)
 ch8.1-defn/g0/g0p0	Frodo carries the ring.
 ch8.1-defn/g0/g0p1	Legolas trusts the rightful king.
 ch8.1-defn/g0/g0p2	The elf who trusts Gimli is in Moria.
@@ -445,6 +496,24 @@ ch8.1-defn/g3/g3p0	Galadriel admires her₁ hair. (1 is whoever the context give
 ch8.1-defn/g3/i-sword-free	Boromir's sword kills every Uruk-hai who hunts him₂. (2 is Boromir)
 ch8.1-defn/g3/i-king-bb	Boromir's king will love him₁ until he₁ dies. (1 is Boromir)
 ch8.1-defn/g3/i-king-bk	Boromir's king will love him₁ until he₂ dies. (1 is Boromir, 2 is the king)
+ch8.1-defn/of/i-ruler	The ruler of Moria is wise.
+ch8.1-defn/of/i-brave-brother	the brave brother of Boromir
+ch8.1-defn/two-structures/i-pp-inside	the ring in the kingdom (PP in the NP)
+ch8.1-defn/two-structures/i-pp-outside	the ring in the kingdom (PP outside the DP)
+ch8.1-defn/russell/i-the-q	The king is wise. (Russell)
+ch8.1-defn/russell/i-the-iota	The king is wise. (Frege and Strawson)
+ch8.3-gender/nouns/i-nitsa	Sasha uchitel'nitsa. (Sasha is a teacher)
+ch8.3-gender/nouns/i-ne-nitsa	Sasha ne uchitel'nitsa. (Sasha is not a teacher)
+ch8.3-gender/nouns/i-ne-uchitel	Sasha ne uchitel'. (Sasha is not a teacher)
+ch8.3-gender/sister/i-is-sister	Galadriel is Elrond's sister.
+ch8.3-gender/sister/i-is-not-sister	Galadriel is not Elrond's sister.
+ch8.3-gender/features/i-he	He₁ is wise.
+ch8.3-gender/features/i-he-not	He₁ is not wise.
+ch8.3-gender/features/i-she-not	She₁ is not wise.
+ch8.3-gender/features/i-it-not	It₁ is not magical.
+ch8.3-gender/possessors/i-his-brother	Bilbo loves his₁ brother. (1 is someone else)
+ch8.3-gender/possessors/i-every-her	Every hobbit loves her₁ brother. (bound)
+ch8.3-gender/possessors/i-some-his	Some wizard rides his₁ horse. (bound)
 ch8.4-definedness/g0/g0p0	Neither tower is white.
 ch8.4-definedness/g0/g0p1	Neither tree is dark.
 ch8.4-definedness/g1/g1p0	Every ring is golden.

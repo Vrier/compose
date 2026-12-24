@@ -1,0 +1,199 @@
+{
+  "compose": 1,
+  "id": "ch6-entries",
+  "title": "Writing Lexical Entries (§6.3)",
+  "subtitle": "The passive as one word, and morphemes that make a verb reflexive (Exercises 5 and 6)",
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "f s g n bi"
+    },
+    "variables": {
+      "e": "x y z",
+      "t": "p q",
+      "<e,<e,t>>": "R",
+      "<e,<e,<e,t>>>": "S"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Frodo"
+      ],
+      "denotation": "f"
+    },
+    {
+      "words": [
+        "Sam"
+      ],
+      "denotation": "s"
+    },
+    {
+      "words": [
+        "Gandalf"
+      ],
+      "denotation": "g"
+    },
+    {
+      "words": [
+        "Bilbo"
+      ],
+      "denotation": "bi"
+    },
+    {
+      "words": [
+        "loves",
+        "love"
+      ],
+      "denotation": "λy.λx.love(x,y)"
+    },
+    {
+      "words": [
+        "trusts",
+        "trust"
+      ],
+      "denotation": "λy.λx.trust(x,y)"
+    },
+    {
+      "words": [
+        "shaves",
+        "shave"
+      ],
+      "denotation": "λy.λx.shave(x,y)"
+    },
+    {
+      "words": [
+        "introduces",
+        "introduce"
+      ],
+      "denotation": "λy.λz.λx.introduce(x,y,z)"
+    },
+    {
+      "words": [
+        "is-loved-by"
+      ],
+      "denotation": "λy.λx.love(y,x)",
+      "studentWrites": true
+    },
+    {
+      "words": [
+        "is-trusted-by"
+      ],
+      "denotation": "λy.λx.trust(y,x)",
+      "studentWrites": true
+    },
+    {
+      "words": [
+        "SELF1"
+      ],
+      "denotation": "λR.λx.R(x)(x)",
+      "studentWrites": true
+    },
+    {
+      "words": [
+        "SELF2"
+      ],
+      "denotation": "λS.λy.λx.S(y)(x)(x)",
+      "studentWrites": true
+    },
+    {
+      "words": [
+        "SELF3"
+      ],
+      "denotation": "λS.λy.λx.S(y)(y)(x)",
+      "studentWrites": true
+    }
+  ],
+  "rules": {
+    "composition": {
+      "functionApplication": true,
+      "nonBranchingNodes": true
+    }
+  },
+  "exercises": [
+    {
+      "id": "passive",
+      "title": "A. The passive (Exercise 5)",
+      "instructions": "The three words \"is loved by\" count as one verb of type ⟨e,⟨e,t⟩⟩. It takes the DP after it first, as \"loves\" does, and that DP is the one who loves. Write its entry with the constant love, so that the sentence has the truth conditions shown.",
+      "items": [
+        {
+          "id": "active",
+          "sentence": "Bilbo loves Frodo.",
+          "tree": "[.S [.DP Bilbo ] [.VP [.V loves ] [.DP Frodo ] ] ]",
+          "targets": [
+            "love(bi, f)"
+          ],
+          "reading": {
+            "section": "6.3"
+          }
+        },
+        {
+          "id": "loved",
+          "sentence": "Frodo is loved by Bilbo.",
+          "tree": "[.S [.DP Frodo ] [.VP [.V is-loved-by ] [.DP Bilbo ] ] ]",
+          "targets": [
+            "love(bi, f)"
+          ],
+          "reading": {
+            "section": "6.3"
+          }
+        },
+        {
+          "id": "trusted",
+          "sentence": "Sam is trusted by Frodo.",
+          "tree": "[.S [.DP Sam ] [.VP [.V is-trusted-by ] [.DP Frodo ] ] ]",
+          "targets": [
+            "trust(f, s)"
+          ],
+          "reading": {
+            "section": "6.3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "self",
+      "title": "B. Reflexive morphemes on the verb (Exercise 6)",
+      "instructions": "In some languages a morpheme on the verb stem takes away one of its arguments. SELF1, SELF2 and SELF3 are three such morphemes, invented for the exercise. Write the entry of each. The variable R ranges over meanings of type ⟨e,⟨e,t⟩⟩ and S over meanings of type ⟨e,⟨e,⟨e,t⟩⟩⟩. An entry has to work for any verb of the type and any names.",
+      "items": [
+        {
+          "id": "self1",
+          "sentence": "Frodo SELF1-shaves. (Frodo shaves himself)",
+          "tree": "[.S [.DP Frodo ] [.VP [.V SELF1 ] [.V shaves ] ] ]",
+          "targets": [
+            "shave(f, f)"
+          ],
+          "reading": {
+            "section": "6.3"
+          }
+        },
+        {
+          "id": "self2",
+          "sentence": "Frodo SELF2-introduces Sam. (Frodo introduces Sam to Frodo)",
+          "tree": "[.S [.DP Frodo ] [.VP [.V [.V SELF2 ] [.V introduces ] ] [.DP Sam ] ] ]",
+          "targets": [
+            "introduce(f, s, f)"
+          ],
+          "reading": {
+            "section": "6.3"
+          }
+        },
+        {
+          "id": "self3",
+          "sentence": "Frodo SELF3-introduces Sam. (Frodo introduces Sam to Sam)",
+          "tree": "[.S [.DP Frodo ] [.VP [.V [.V SELF3 ] [.V introduces ] ] [.DP Sam ] ] ]",
+          "targets": [
+            "introduce(f, s, s)"
+          ],
+          "reading": {
+            "section": "6.3"
+          }
+        }
+      ]
+    }
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapter 6 · Writing lexical entries\n\nHere some of the entries are left to write. An entry has to give the right truth\nconditions by Function Application, from the tree as it stands.\n\n## 6.3 Combining verbs with arguments\n\nA transitive verb is `⟨e,⟨e,t⟩⟩` and takes the noun phrase next to it first: *loves* ↝\n`λy . λx . love(x,y)`. In `love(x,y)` the first place is the one who loves.\n\n**The passive** (Exercise 5). *is liked by* counts as one word, of the same type as\n*likes*. The book's condition on the entry: *Blake is liked by Casey* has to require that\nCasey likes Blake.\n\nGroup A: the active is there to compare. In the passive the noun phrase after the verb is\nthe first argument, and it names the one who loves.\n\n**Reflexive morphemes** (Exercise 6, due to Maribel Romero). Some languages have a\nmorpheme on the verb stem that \"reduces its arity by one\". It takes the verb and returns a\nfunction with one argument fewer, which fills two places with the same individual.\n\nA ditransitive verb is `⟨e,⟨e,⟨e,t⟩⟩⟩`: *introduce* ↝ `λy . λz . λx . introduce(x,y,z)`,\nwhere `x` introduces `y` to `z`.\n\nGroup B: SELF1 is for a transitive verb. SELF2 and SELF3 are for a ditransitive one, and\ndiffer in which place is filled twice. The entry has to work for any\nnames, so it has variables only.\n\nEngine note: `R` and `S` are the variables for the two types of verb. An entry is right\nwhen it is equivalent to the key.\n"
+  }
+}

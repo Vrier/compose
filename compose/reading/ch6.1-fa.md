@@ -17,7 +17,9 @@ Group A: an intransitive verb `⟨e,t⟩` meets a subject name `e` directly.
 
 A transitive verb is `⟨e,⟨e,t⟩⟩` and takes its object first. The object
 saturates the inner λ, the subject the outer one. A ditransitive verb is
-`⟨e,⟨e,⟨e,t⟩⟩⟩` and peels off three arguments in turn, innermost first.
+`⟨e,⟨e,⟨e,t⟩⟩⟩` and peels off three arguments in turn, innermost first. With
+*introduce … to* the second comes in a PP, and *to* is `λx . x`, type `⟨e,e⟩`
+(Exercise 4).
 
 Group B: every argument is a name, type `e`. Definite descriptions arrive in
 chapter 8.
@@ -34,7 +36,8 @@ A preposition is a relation between individuals, `⟨e,⟨e,t⟩⟩`, like a tra
 verb. It combines with its complement to form a predicate, which the copula
 relays to the subject.
 
-Group D: the group B shape with the copula on top.
+Group D: the group B shape with the copula on top. In *proud of Sam* the adjective
+is the relation, and *of* ↝ `λx . x` hands it the individual.
 
 ## 6.5 Negation
 
@@ -54,5 +57,5 @@ predicate: *proud* with an *of* typed like *with* (§6.4, Exercise 12), and a
 relational *'s* with a sortal noun (chapter 6 appendix, Exercise 2).
 
 Group F: compose bottom-up. The red X marks the node where composition stops and
-completes the derivation; the entry for *of* here is the one Exercise 12 asks
-about, and the book's own *of* is `λx . x`, type `⟨e,e⟩`.
+completes the derivation. `of_rel` is the entry Exercise 12 asks about; group D has
+the *of* that composes.

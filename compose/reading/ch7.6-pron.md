@@ -30,3 +30,22 @@ Traces, so a single PA step binds both occurrences at once.
 Group B: raise the subject QP, whose trace shares its index with the reflexive,
 and apply PA once. Reflexives inside relative clauses work the same way, with
 PA applying inside the CP.
+
+*Such that* relatives have a pronoun where other relatives have a trace: *any book such
+that Alex bought it* (43). *such* carries the index of the pronoun, and PA binds the
+pronoun as it binds a trace (44). A pronoun is free to stand inside another relative
+clause, where a trace is ruled out.
+
+Group C: LP carries the index, as in the worksheet on relative clauses.
+
+## 7.4.4 Reflexives without variables
+
+**herself** (55): `λR . λx . R(x)(x)`, a reflexive that takes a relation and
+fills both of its arguments with one individual. *Every sailor likes herself* comes out
+right without QR. In *No sailor bought the book about herself* (56) the reflexive meets
+only the preposition, and the object is a book about itself. With a variable and QR the
+subject binds it. The book adds that the difficulty is one for this entry, and that later
+variable-free work avoids it.
+
+Group D: `himself_R` is the entry (55), with S for its relation, and `himself₁` is the
+variable.

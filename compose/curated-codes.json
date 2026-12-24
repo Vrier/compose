@@ -128,6 +128,27 @@
       "url": "/?code=6U82QI"
     },
     {
+      "code": "79EI5W",
+      "kind": "worksheet",
+      "key": "ch6.3-entries",
+      "title": "Writing Lexical Entries (§6.3)",
+      "url": "/?code=79EI5W"
+    },
+    {
+      "code": "AUH2DT",
+      "kind": "worksheet",
+      "key": "ch6.8-concord",
+      "title": "Negative Concord (chapter 6, appendix)",
+      "url": "/?code=AUH2DT"
+    },
+    {
+      "code": "TIJH2H",
+      "kind": "worksheet",
+      "key": "ch6.9-possessives",
+      "title": "Possessives (chapter 6, appendix)",
+      "url": "/?code=TIJH2H"
+    },
+    {
       "code": "MQ6GK7",
       "kind": "worksheet",
       "key": "ch7.1-adj",
@@ -152,21 +173,21 @@
       "code": "RRJ87W",
       "kind": "worksheet",
       "key": "ch7.4-objraise",
-      "title": "Quantifiers in Object Position (§7.3.2)",
+      "title": "Quantifiers in Object Position (§7.3.2, §7.4)",
       "url": "/?code=RRJ87W"
     },
     {
       "code": "SEEXIN",
       "kind": "worksheet",
       "key": "ch7.5-objts",
-      "title": "Object Type-Shifting: RaiseO/S (§6.6.4, §7.4.1)",
+      "title": "Object Type-Shifting: RaiseO/S (§6.6.4, §7.4)",
       "url": "/?code=SEEXIN"
     },
     {
       "code": "WWRUTM",
       "kind": "worksheet",
       "key": "ch7.6-pron",
-      "title": "Pronouns & Binding (§7.3.3)",
+      "title": "Pronouns & Binding (§7.3.3, §7.4.4)",
       "url": "/?code=WWRUTM"
     },
     {
@@ -175,6 +196,13 @@
       "key": "ch8.1-defn",
       "title": "Definite Descriptions (§8.3.1, §8.3.3)",
       "url": "/?code=PCAJPS"
+    },
+    {
+      "code": "GMU96R",
+      "kind": "worksheet",
+      "key": "ch8.3-gender",
+      "title": "Gender as a Presupposition (§8.2.2, §8.3.2)",
+      "url": "/?code=GMU96R"
     },
     {
       "code": "NAUB67",

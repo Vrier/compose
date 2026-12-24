@@ -1435,6 +1435,40 @@ const JOURNEYS = [
     must(await p.locator('.dock input').first().inputValue() === 'run(g)', 'turning the phone keeps what is written');
   }, { engines: ['chromium', 'webkit'] }], // Firefox cannot be told here that it is on a touch screen
 
+  ['a landing site chosen with the arrow keys, a phrase for a θ-head, an entry of one’s own', 'desk', async ({ p, base }) => {
+    // S174: an object of an infinitive has three clauses to land in, and the second is within reach of the keyboard
+    const at = (set, gloss) => set.groups.flatMap((g) => g.problems).findIndex((x) => x.gloss.startsWith(gloss));
+    const open = async (key, gloss) => { await openSheet(p, base, key); const set = sheet(key), i = at(set, gloss); await p.locator('.colx-item').nth(i).click(); await p.locator('.colx-item').nth(i).and(p.locator('.on')).waitFor(); return { set, pr: set.groups.flatMap((g) => g.problems)[i] }; };
+    const find = (n, w) => (words(n) === w ? n : (n.children || []).map((c) => find(c, w)).find(Boolean));
+    let { set, pr } = await open('ch13.5-dere', 'He₁ wants to find a dragon');
+    let tree = F.parseTree(pr.tree); const dp = find(tree, 'a dragon'), inDP = (function ids(n) { return [n.id].concat(...(n.children || []).map(ids)); })(dp);
+    for (const s of stepsOf(set, tree)) if (inDP.includes(s.id)) await step(p, s);
+    await p.locator(node(dp.id)).focus(); await p.keyboard.press('r'); await seen(p, '.qr-site');
+    must(await count(p, '.qr-site') === 3, 'three landing sites');
+    const on = () => p.evaluate(() => Array.from(document.querySelectorAll('.qr-site')).indexOf(document.activeElement));
+    await until(p, () => document.activeElement.classList.contains('qr-site'));
+    await p.keyboard.press('ArrowDown'); await p.waitForTimeout(200);
+    must(await on() === 1, 'the arrow key goes to the second site and stays there: ' + (await on()));
+    await p.keyboard.press('ArrowDown'); await p.waitForTimeout(200); must(await on() === 2, 'and to the third');
+    await p.keyboard.press('Enter');
+    await until(p, () => !document.querySelector('.qr-site'));
+    await until(p, () => document.querySelectorAll('[data-nodeid^="qrs-"]').length === 1).catch(() => { throw new Error('the phrase is raised'); }); checks++;
+    must(await p.evaluate(() => { const y = (s) => document.querySelector(s).getBoundingClientRect().top; return y('[data-nodeid^="qrs-"]') > y('.tree-wrap [data-nodeid]') + 100; }), 'inside the infinitive, under the top clause');
+    must(await p.evaluate((id) => !!document.querySelector('[data-nodeid="' + id + '"]'), find(tree, 'wants').id), 'the rest of the tree stands');
+    // PRED: "two hobbits" is a predicate, and AGENT takes it after the shift
+    ({ set, pr } = await open('ch11.3-neodav', 'Two hobbits run')); tree = F.parseTree(pr.tree);
+    await click(p, node(find(tree, 'AGENT').children[0].id)); await click(p, '.shift-card:has-text("PRED")');
+    await seen(p, node(find(tree, 'AGENT').children[0].id) + '.shifted');
+    // Exercise 5 of chapter 6: the passive is written before it composes
+    ({ set, pr } = await open('ch6.3-entries', 'Frodo is loved by Bilbo')); tree = F.parseTree(pr.tree); const by = find(tree.children[1], 'is-loved-by'), lf = by.children && by.children.length ? by.children[0] : by;
+    await click(p, node(lf.id)); await p.locator('.dock input').first().fill('Ly.Lx.love(x,y)'); await p.keyboard.press('Enter');
+    must(!/Entry accepted/.test(await p.locator('.dock').innerText()), 'the active entry is refused');
+    await p.locator('.dock input').first().fill('Ly.Lx.love(y,x)'); await p.keyboard.press('Enter');
+    await until(p, () => /Entry accepted/.test(document.querySelector('.dock').innerText));
+    for (const s of stepsOf(set, tree)) await step(p, s);
+    await isSolved(p);
+  }],
+
   ['a large tree on a phone', 'phone', async ({ p, base }) => {
     await openSheet(p, base, 'ch13.5-dere');
     await intoFirst(p);

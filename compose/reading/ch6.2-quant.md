@@ -22,7 +22,9 @@ and *no* with ∧. The restrictor-scope split is the core of generalised
 quantifier theory: a determiner relates two sets.
 
 Group B: the determiner combines with the noun to give a `⟨⟨e,t⟩,t⟩`
-quantifier, which then takes the VP.
+quantifier, which then takes the VP. `a_quant` is the article as a quantificational
+determiner, which the book asks for in Exercise 14; group E has the predicative *a*
+in the same position.
 
 Group C: the same recipe with a transitive verb and with a predicate nominal.
 Only the consumed VP changes.
@@ -32,6 +34,9 @@ Only the consumed VP changes.
 A quantifier and negation can stand in either scope relation. Sentential
 negation sits above the clause and gives `¬∀`; VP negation sits inside it and
 gives `∀¬`. A scope ambiguity is one string with two logical forms.
+
+Standard English is a double-negation language: in *Nobody is not a ranger* (group A)
+the two negations both count, and everybody is a ranger (Exercise 18).
 
 Group D: COMPOSE supplies a separate tree per reading, so derive the one the
 item names. The inverse readings are given for *every*, as in the book. *some*

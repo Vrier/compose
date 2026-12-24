@@ -17,7 +17,9 @@ applies to the result.
 Engine note: the shift applies at the V node and the bracketing does not
 change.
 
-Group A: apply RaiseO to the verb, then FA with the object quantifier.
+Group A: apply RaiseO to the verb, then FA with the object quantifier. With *doesn't*
+in the VP, or with sentential *Not* over the clause, the negation has scope over the
+object (§6.6.4, Exercise 19).
 
 ## 7.4.1 RaiseS and inverse scope
 
@@ -34,3 +36,11 @@ the object slot, RaiseS the subject slot.
 Group B: RaiseO alone derives surface scope; RaiseS then RaiseO derives inverse
 scope. Shifting in the other order hands the object in first but leaves the
 subject on top, reproducing surface scope (§7.4.1, Exercise 13).
+
+## 7.4.2 In place inside the subject
+
+*One apple in every basket is rotten* (49) also composes with nothing raised, if *in*
+undergoes RaiseO. The book paraphrases the result as "One apple that is in every basket
+is rotten", and the sentence does not intuitively convey that.
+
+Group C: RaiseO applies at the P node.

@@ -53,3 +53,5 @@ individual, type e, which the verb takes by FA.
 
 Group E: Exercise 11, with `theSUM`. Compare the two results in a model with
 three singers.
+
+Group G: Exercise 12, the same two phrases with `theSUPR`.

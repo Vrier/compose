@@ -25,4 +25,8 @@ it with the head noun.
 
 Full sentences (Group C): compose the clause, then PM with the noun, then the
 article or determiner, then the sentence. *a* is the identity function; *every* and
-*some* take the noun with its clause as their restrictor.
+*some* take the noun with its clause as their restrictor, and *the* ↝ `λP . ιx.P(x)`
+(21) gives the one individual that satisfies both.
+
+One clause inside another (Group D): index 2 binds the trace of the inner clause, and
+index 1 binds the outer trace and the pronoun *him₁* (Exercise 4).

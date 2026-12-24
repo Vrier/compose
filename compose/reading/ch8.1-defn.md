@@ -59,3 +59,18 @@ individual gives the non-reflexive one. In the last two items *him₁* is Boromi
 with the same index has the same value, and *he₂* is free to be the king. By the
 Pronouns and Traces Rule (§7.3.1) the formulas have `x₁` and `x₂`; which individuals
 those are is a matter of the assignment.
+
+### More on the article
+
+Groups E, F and G go with §8.3.1. *The negative square root of 4* is Frege's example of
+a description built on a relation: `λx . sqrt(x,4)` is a predicate, and *the* applies to
+it (Exercise 9; *the king of France*, Exercise 15).
+
+Group E: *of* is the identity function, and the relational noun takes its PP by FA.
+
+Group F: with the PP in the NP the phrase is type e. With the PP outside, the DP *the
+ring* fills the argument of the preposition, and the phrase is type t (Exercise 10).
+
+Group G: `the_Q` is to be written. In the book's (28), `∃x . [princess(x) ∧
+∀y . [princess(y) → x = y] ∧ smokes(x)]`, the sentence is false where there is no
+princess, or more than one. With `ιx` it is undefined there.

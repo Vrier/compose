@@ -14,6 +14,9 @@
   var ORDER = [
     'ch6.1-fa',
     'ch6.2-quant',
+    'ch6.3-entries',
+    'ch6.8-concord',
+    'ch6.9-possessives',
     'ch7.1-adj',
     'ch7.2-adjts',
     'ch7.3-relcl',
@@ -21,6 +24,7 @@
     'ch7.5-objts',
     'ch7.6-pron',
     'ch8.1-defn',
+    'ch8.3-gender',
     'ch8.4-definedness',
     'ch10-coord',
     'ch10-lift',

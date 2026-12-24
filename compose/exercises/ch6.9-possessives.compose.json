@@ -1,0 +1,208 @@
+{
+  "compose": 1,
+  "id": "ch6-poss",
+  "title": "Possessives (chapter 6, appendix)",
+  "subtitle": "Relational and sortal nouns, two strategies, and the scope of former",
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "f s b bi el",
+      "<e,<e,t>>": "R"
+    },
+    "variables": {
+      "e": "x y z",
+      "et": "P Q F G",
+      "t": "p q",
+      "<e,<e,t>>": "S"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Frodo"
+      ],
+      "denotation": "f"
+    },
+    {
+      "words": [
+        "Sam"
+      ],
+      "denotation": "s"
+    },
+    {
+      "words": [
+        "Boromir"
+      ],
+      "denotation": "b"
+    },
+    {
+      "words": [
+        "Bilbo"
+      ],
+      "denotation": "bi"
+    },
+    {
+      "words": [
+        "Elrond"
+      ],
+      "denotation": "el"
+    },
+    {
+      "words": [
+        "is",
+        "are"
+      ],
+      "denotation": "λP.P"
+    },
+    {
+      "words": [
+        "cousin"
+      ],
+      "denotation": "λy.λx.cousin(x,y)"
+    },
+    {
+      "words": [
+        "daughter"
+      ],
+      "denotation": "λy.λx.daughter(x,y)"
+    },
+    {
+      "words": [
+        "sword"
+      ],
+      "denotation": "λx.sword(x)"
+    },
+    {
+      "words": [
+        "former"
+      ],
+      "denotation": "λF.λx.former(F)(x)"
+    },
+    {
+      "words": [
+        "'s"
+      ],
+      "denotation": "λy.λS.λx.S(y)(x)"
+    },
+    {
+      "words": [
+        "'s_sortal"
+      ],
+      "denotation": "λy.λP.λx.[P(x) ∧ R(y)(x)]"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "functionApplication": true,
+      "nonBranchingNodes": true
+    },
+    "typeShifts": [
+      "freeR",
+      "rel"
+    ]
+  },
+  "exercises": [
+    {
+      "id": "relational",
+      "title": "A. Relational nouns (Exercise 1)",
+      "instructions": "A relational noun has the type of a transitive verb: cousin ↝ λy.λx.cousin(x,y). The possessive marker takes the possessor and then the noun: 's ↝ λy.λS.λx.S(y)(x), type ⟨e,⟨⟨e,⟨e,t⟩⟩,⟨e,t⟩⟩⟩. The phrase is a predicate.",
+      "items": [
+        {
+          "id": "daughter",
+          "sentence": "Elrond's daughter",
+          "tree": "[.DP [.DPgen [.DP Elrond ] [.Poss 's ] ] [.NP daughter ] ]",
+          "targets": [
+            "λx.daughter(x, el)"
+          ],
+          "reading": {
+            "section": "relational-nouns"
+          }
+        },
+        {
+          "id": "cousin",
+          "sentence": "Frodo is Bilbo's cousin.",
+          "tree": "[.S [.DP Frodo ] [.VP [.V is ] [.DP [.DPgen [.DP Bilbo ] [.Poss 's ] ] [.NP cousin ] ] ] ]",
+          "targets": [
+            "cousin(f, bi)"
+          ],
+          "reading": {
+            "section": "relational-nouns"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sortal",
+      "title": "B. Sortal nouns: two strategies (Exercise 3)",
+      "instructions": "\"Sword\" is type ⟨e,t⟩, and the entry of 's in group A cannot take it. The first item keeps that entry and applies FREE-R to the noun, which adds a relation R whose value the context gives. The second has a second entry for the marker, 's_sortal ↝ λy.λP.λx.[P(x) ∧ R(y)(x)], and needs no shift. The two results are the same.",
+      "items": [
+        {
+          "id": "sword-shift",
+          "sentence": "Boromir's sword (with FREE-R)",
+          "tree": "[.DP [.DPgen [.DP Boromir ] [.Poss 's ] ] [.NP sword ] ]",
+          "targets": [
+            "λx.sword(x) ∧ R(b)(x)"
+          ],
+          "reading": {
+            "section": "sortal-nouns"
+          }
+        },
+        {
+          "id": "sword-ambiguity",
+          "sentence": "Boromir's sword (with a second 's)",
+          "tree": "[.DP [.DPgen [.DP Boromir ] [.Poss 's_sortal ] ] [.NP sword ] ]",
+          "targets": [
+            "λx.sword(x) ∧ R(b)(x)"
+          ],
+          "reading": {
+            "section": "sortal-nouns"
+          }
+        }
+      ]
+    },
+    {
+      "id": "former",
+      "title": "C. The scope of former (Exercise 4)",
+      "instructions": "\"Former\" is type ⟨⟨e,t⟩,⟨e,t⟩⟩, as in chapter 7. With 's_sortal it can only apply to the noun. With FREE-R there are two orders. FREE-R on \"former sword\" gives something that is a former sword and stands in R to Boromir. FREE-R on \"sword\", with the shift REL on \"former\", puts the relation under \"former\": something that was formerly Boromir's sword.",
+      "items": [
+        {
+          "id": "former-ambiguity",
+          "sentence": "Boromir's former sword (with a second 's)",
+          "tree": "[.DP [.DPgen [.DP Boromir ] [.Poss 's_sortal ] ] [.NP [.AP former ] [.NP sword ] ] ]",
+          "targets": [
+            "λx.former(λz.sword(z))(x) ∧ R(b)(x)"
+          ],
+          "reading": {
+            "section": "former"
+          }
+        },
+        {
+          "id": "former-over-noun",
+          "sentence": "Boromir's former sword (FREE-R on the noun phrase)",
+          "tree": "[.DP [.DPgen [.DP Boromir ] [.Poss 's ] ] [.NP [.AP former ] [.NP sword ] ] ]",
+          "targets": [
+            "λx.former(λz.sword(z))(x) ∧ R(b)(x)"
+          ],
+          "reading": {
+            "section": "former"
+          }
+        },
+        {
+          "id": "former-over-relation",
+          "sentence": "Boromir's former sword (FREE-R on the noun, REL on former)",
+          "tree": "[.DP [.DPgen [.DP Boromir ] [.Poss 's ] ] [.NP [.AP former ] [.NP sword ] ] ]",
+          "targets": [
+            "λx.former(λz.[sword(z) ∧ R(b)(z)])(x)"
+          ],
+          "reading": {
+            "section": "former"
+          }
+        }
+      ]
+    }
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapter 6 · Possessives\n\n*Blake's sister* and *Blake's car* have the same form. *sister* already names a relation to\nsomeone, and *car* does not. The appendix asks what the possessive marker means in each.\n\n## Relational nouns\n\n*sister* is of type `⟨e,⟨e,t⟩⟩`, like a transitive verb. The marker takes the possessor and\nthen the noun: *'s* ↝ `λy . λR . λx . R(y)(x)` (Exercise 1; §8.3.3 (33)). *Blake's sister*\nis the property of being a sister of Blake.\n\nGroup A: FA alone. After *is* the phrase is a predicate, and it applies to the subject.\n\n## Sortal nouns\n\n*car* is of type `⟨e,t⟩` (62), and the marker above cannot take it (Exercise 2; the\nworksheet on Function Application has that tree). The meaning wanted is\n`λx . car(x) ∧ R(b)(x)` (63), where R is a free variable and the context gives its value:\nownership, a loan.\n\n**Ambiguity**: *'s* has a second entry for sortal nouns, which brings in R.\n\n**Type shift**: there is one *'s*, and **FREE-R** (64), `λP . λy . λx . [P(x) ∧ R(y)(x)]`,\nmakes the noun relational.\n\nGroup B: Exercise 3, one item for each strategy. The engine's variable for a relational\nnoun is S, since `R` is the relation the context gives.\n\n## former\n\n*former* ↝ `λP . λx . formerly(P(x))` (65), type `⟨⟨e,t⟩,⟨e,t⟩⟩`. *Mary's former mansion*\ndoes not entail that anything is a mansion now. The book calls a truth-functional\n`formerly` a simplification and leaves the proper treatment to chapter 12.\n\nThe question is whether *former* applies before or after R comes in. **REL**,\n`λf . λR . λy . f(R(y))`, lifts *former* to take a relational noun. FREE-R can then apply\nto *mansion* first, and the relation falls under *former*.\n\nGroup C: Exercise 4. In the second item FREE-R goes on *former sword*: a former sword\nthat stands in R to Boromir. In the third it goes on *sword*, and REL on *former*:\nsomething that was formerly a sword in that relation to him.\n\nEngine note: *former* is `λF . λx . former(F)(x)`, as in the worksheets on adjectives.\n"
+  }
+}

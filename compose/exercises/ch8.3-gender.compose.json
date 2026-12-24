@@ -1,0 +1,366 @@
+{
+  "compose": 1,
+  "id": "ch8-gender",
+  "title": "Gender as a Presupposition (§8.2.2, §8.3.2)",
+  "subtitle": "Gendered nouns with ∂, and features on pronouns",
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "f s g b w bi el sa x1",
+      "<e,<e,t>>": "R"
+    },
+    "variables": {
+      "e": "x y z",
+      "et": "X Y Z P Q",
+      "t": "p q",
+      "<e,<e,t>>": "S"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Frodo"
+      ],
+      "denotation": "f"
+    },
+    {
+      "words": [
+        "Galadriel"
+      ],
+      "denotation": "w"
+    },
+    {
+      "words": [
+        "Bilbo"
+      ],
+      "denotation": "bi"
+    },
+    {
+      "words": [
+        "Elrond"
+      ],
+      "denotation": "el"
+    },
+    {
+      "words": [
+        "Sasha"
+      ],
+      "denotation": "sa"
+    },
+    {
+      "words": [
+        "is",
+        "are",
+        "∅"
+      ],
+      "denotation": "λP.P"
+    },
+    {
+      "words": [
+        "not"
+      ],
+      "denotation": "λP.λx.¬P(x)"
+    },
+    {
+      "words": [
+        "ne"
+      ],
+      "denotation": "λP.λx.¬P(x)"
+    },
+    {
+      "words": [
+        "uchitel'nitsa"
+      ],
+      "denotation": "λx.[∂(female(x)) ∧ teacher(x)]"
+    },
+    {
+      "words": [
+        "uchitel'"
+      ],
+      "denotation": "λx.[∂(male(x)) ∧ teacher(x)]"
+    },
+    {
+      "words": [
+        "sister"
+      ],
+      "denotation": "λy.λx.[∂(female(x)) ∧ sibling(x,y)]"
+    },
+    {
+      "words": [
+        "'s"
+      ],
+      "denotation": "λy.λS.λx.S(y)(x)"
+    },
+    {
+      "words": [
+        "MASC"
+      ],
+      "denotation": "λx.ιy[y=x ∧ male(x)]"
+    },
+    {
+      "words": [
+        "FEM"
+      ],
+      "denotation": "λx.ιy[y=x ∧ female(x)]"
+    },
+    {
+      "words": [
+        "INAN"
+      ],
+      "denotation": "λx.ιy[y=x ∧ ¬anim(x)]"
+    },
+    {
+      "words": [
+        "he1",
+        "she1",
+        "it1",
+        "him1",
+        "her1"
+      ],
+      "denotation": "x1"
+    },
+    {
+      "words": [
+        "wise"
+      ],
+      "denotation": "λx.wise(x)"
+    },
+    {
+      "words": [
+        "magical"
+      ],
+      "denotation": "λx.magical(x)"
+    },
+    {
+      "words": [
+        "brother"
+      ],
+      "denotation": "λy.λx.brother(x,y)"
+    },
+    {
+      "words": [
+        "horse"
+      ],
+      "denotation": "λx.horse(x)"
+    },
+    {
+      "words": [
+        "hobbit"
+      ],
+      "denotation": "λx.hobbit(x)"
+    },
+    {
+      "words": [
+        "wizard"
+      ],
+      "denotation": "λx.wizard(x)"
+    },
+    {
+      "words": [
+        "loves",
+        "love"
+      ],
+      "denotation": "λy.λx.love(x,y)"
+    },
+    {
+      "words": [
+        "rides",
+        "ride"
+      ],
+      "denotation": "λy.λx.ride(x,y)"
+    },
+    {
+      "words": [
+        "every",
+        "Every"
+      ],
+      "denotation": "λX.λY.∀x[X(x) → Y(x)]"
+    },
+    {
+      "words": [
+        "some",
+        "Some"
+      ],
+      "denotation": "λX.λY.∃x[X(x) ∧ Y(x)]"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "functionApplication": true,
+      "nonBranchingNodes": true,
+      "predicateModification": true,
+      "predicateAbstraction": true
+    },
+    "typeShifts": [
+      "iota",
+      "freeR"
+    ],
+    "quantifierRaising": true
+  },
+  "exercises": [
+    {
+      "id": "nouns",
+      "title": "A. Gender in Russian nouns (§8.2.2, Exercise 5)",
+      "instructions": "Russian \"uchitel'nitsa\" and \"uchitel'\" both mean teacher. The first presupposes that the person is female, the second that he is male. The gender goes under ∂, as the number two does in the entry of \"neither\". \"Ne\" is predicate negation, and the copula is silent. The presupposition survives negation.",
+      "items": [
+        {
+          "id": "nitsa",
+          "sentence": "Sasha uchitel'nitsa. (Sasha is a teacher)",
+          "tree": "[.S [.DP Sasha ] [.VP [.V ∅ ] [.AP uchitel'nitsa ] ] ]",
+          "targets": [
+            "∂(female(sa)) ∧ teacher(sa)"
+          ],
+          "reading": {
+            "section": "8.2.2"
+          }
+        },
+        {
+          "id": "ne-nitsa",
+          "sentence": "Sasha ne uchitel'nitsa. (Sasha is not a teacher)",
+          "tree": "[.S [.DP Sasha ] [.NegP [.Neg ne ] [.VP [.V ∅ ] [.AP uchitel'nitsa ] ] ] ]",
+          "targets": [
+            "¬[∂(female(sa)) ∧ teacher(sa)]"
+          ],
+          "reading": {
+            "section": "8.2.2"
+          }
+        },
+        {
+          "id": "ne-uchitel",
+          "sentence": "Sasha ne uchitel'. (Sasha is not a teacher)",
+          "tree": "[.S [.DP Sasha ] [.NegP [.Neg ne ] [.VP [.V ∅ ] [.AP uchitel' ] ] ] ]",
+          "targets": [
+            "¬[∂(male(sa)) ∧ teacher(sa)]"
+          ],
+          "reading": {
+            "section": "8.2.2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sister",
+      "title": "B. Gender in relational nouns (§8.2.2, Exercise 6)",
+      "instructions": "\"Sister\" is the relation of being a sibling, with the presupposition that the one who is called a sister is female. It says nothing of the gender of the other.",
+      "items": [
+        {
+          "id": "is-sister",
+          "sentence": "Galadriel is Elrond's sister.",
+          "tree": "[.S [.DP Galadriel ] [.VP [.V is ] [.DP [.DPgen [.DP Elrond ] [.Poss 's ] ] [.NP sister ] ] ] ]",
+          "targets": [
+            "∂(female(w)) ∧ sibling(w,el)"
+          ],
+          "reading": {
+            "section": "8.2.2"
+          }
+        },
+        {
+          "id": "is-not-sister",
+          "sentence": "Galadriel is not Elrond's sister.",
+          "tree": "[.S [.DP Galadriel ] [.VP [.V is ] [.NegP [.Neg not ] [.DP [.DPgen [.DP Elrond ] [.Poss 's ] ] [.NP sister ] ] ] ] ]",
+          "targets": [
+            "¬[∂(female(w)) ∧ sibling(w,el)]"
+          ],
+          "reading": {
+            "section": "8.2.2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "features",
+      "title": "C. Features on pronouns (§8.3.2, Exercise 11)",
+      "instructions": "The feature MASC takes the pronoun's variable and gives it back with a presupposition: MASC ↝ λx.ιy[y=x ∧ male(x)], which the book writes with the presupposition as a subscript on x. FEM and INAN follow the pattern, with female(x) and with ¬anim(x). The result is of type e and undefined where the condition fails.",
+      "items": [
+        {
+          "id": "he",
+          "sentence": "He₁ is wise.",
+          "tree": "[.S [.DP [.F MASC ] [.D he1 ] ] [.VP [.V is ] [.AP wise ] ] ]",
+          "targets": [
+            "wise(ιy[y=x1 ∧ male(x1)])"
+          ],
+          "reading": {
+            "section": "8.3.2"
+          }
+        },
+        {
+          "id": "he-not",
+          "sentence": "He₁ is not wise.",
+          "tree": "[.S [.DP [.F MASC ] [.D he1 ] ] [.VP [.V is ] [.NegP [.Neg not ] [.AP wise ] ] ] ]",
+          "targets": [
+            "¬wise(ιy[y=x1 ∧ male(x1)])"
+          ],
+          "reading": {
+            "section": "8.3.2"
+          }
+        },
+        {
+          "id": "she-not",
+          "sentence": "She₁ is not wise.",
+          "tree": "[.S [.DP [.F FEM ] [.D she1 ] ] [.VP [.V is ] [.NegP [.Neg not ] [.AP wise ] ] ] ]",
+          "targets": [
+            "¬wise(ιy[y=x1 ∧ female(x1)])"
+          ],
+          "reading": {
+            "section": "8.3.2"
+          }
+        },
+        {
+          "id": "it-not",
+          "sentence": "It₁ is not magical.",
+          "tree": "[.S [.DP [.F INAN ] [.D it1 ] ] [.VP [.V is ] [.NegP [.Neg not ] [.AP magical ] ] ] ]",
+          "targets": [
+            "¬magical(ιy[y=x1 ∧ ¬anim(x1)])"
+          ],
+          "reading": {
+            "section": "8.3.2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "possessors",
+      "title": "D. Pronouns as possessors, free and bound (§8.3.3, Exercises 13, 14 and 17)",
+      "instructions": "\"His\" is the pronoun with its feature and the possessive marker. The phrase is a predicate, and IOTA makes it an individual; \"horse\" needs FREE-R first. In the first item the pronoun is free. In the other two, raise the subject: its trace takes the index of the pronoun, and Predicate Abstraction binds both. Then the presuppositions hold of each value the variable takes.",
+      "items": [
+        {
+          "id": "his-brother",
+          "sentence": "Bilbo loves his₁ brother. (1 is someone else)",
+          "tree": "[.S [.DP Bilbo ] [.VP [.V loves ] [.DP [.DPgen [.DP [.F MASC ] [.D he1 ] ] [.Poss 's ] ] [.NP brother ] ] ] ]",
+          "targets": [
+            "love(bi, ιx[brother(x, ιy[y=x1 ∧ male(x1)])])"
+          ],
+          "reading": {
+            "section": "8.3.3"
+          }
+        },
+        {
+          "id": "every-her",
+          "sentence": "Every hobbit loves her₁ brother. (bound)",
+          "tree": "[.S [.DP [.D every ] [.NP hobbit ] ] [.VP [.V loves ] [.DP [.DPgen [.DP [.F FEM ] [.D she1 ] ] [.Poss 's ] ] [.NP brother ] ] ] ]",
+          "targets": [
+            "∀z[hobbit(z) → love(z, ιx[brother(x, ιy[y=z ∧ female(z)])])]"
+          ],
+          "reading": {
+            "section": "8.3.3"
+          }
+        },
+        {
+          "id": "some-his",
+          "sentence": "Some wizard rides his₁ horse. (bound)",
+          "tree": "[.S [.DP [.D some ] [.NP wizard ] ] [.VP [.V rides ] [.DP [.DPgen [.DP [.F MASC ] [.D he1 ] ] [.Poss 's ] ] [.NP horse ] ] ] ]",
+          "targets": [
+            "∃z[wizard(z) ∧ ride(z, ιx[horse(x) ∧ R(ιy[y=z ∧ male(z)])(x)])]"
+          ],
+          "reading": {
+            "section": "8.3.3"
+          }
+        }
+      ]
+    }
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapter 8 · Gender as a presupposition\n\n*She is bald* conveys that the person is female, and so does its negation. The chapter treats\nthat as a presupposition, in two ways: with ∂ on a predicate, and with a feature on a pronoun.\n\n## 8.2.2 Definedness conditions\n\nThe operator ∂ turns a formula into a condition of definedness. In the entry of *neither*\nthe condition is on number. Exercises 5 and 6 ask for entries where it is on gender.\n\n**Russian** (Exercise 5): *Sasha uchitel'nitsa* says that Sasha is a teacher and implies\nthat Sasha is female. Under *ne* the implication stays, so it is a presupposition:\n`λx . [∂(female(x)) ∧ teacher(x)]`.\n\nGroup A: *ne* is predicate negation. The ∂ conjunct ends up under ¬, and in Weak Kleene the\nnegation of an undefined formula is undefined.\n\n**sister** (Exercise 6): a relation of type `⟨e,⟨e,t⟩⟩` with a condition on the one who is\nthe sister. The relation itself, `sibling`, is symmetric.\n\nGroup B: the possessive marker is that of §8.3.3.\n\n## 8.3.2 Gender and animacy on pronouns\n\nA pronoun is of type e, and ∂ goes with formulas. The book writes `x|φ`, read \"x, presupposing\nφ\", for `ιy[y = x ∧ φ]`: the individual x if φ holds, and undefined otherwise.\n\n**MASC** ↝ `λx . x|male(x)`. FEM has `female(x)`, and INAN the condition that `x` is not\nanimate (Exercise 11).\n\nGroup C: the feature applies to the pronoun, and the predicate to the result. Under *not*\nthe condition is still a condition on the whole.\n\nEngine note: `x|φ` is written out with `ι`.\n\n## 8.3.3 Possessives\n\n*his* is a pronoun with its feature and *'s*. The whole phrase needs IOTA in argument\nposition. A free pronoun has one value, and one presupposition of gender goes with it\n(Exercise 13).\n\nA pronoun can also be bound: *Everyone loves her teacher* (Exercise 14). The book asks how\nmany individuals are then presupposed to be female, and how many to have exactly one\nteacher. *A fat man was riding his bicycle* (Exercise 17, after Heim 1983) raises the same\nquestion with an indefinite: the system predicts that every fat man has a bicycle, which\nthe sentence does not seem to presuppose.\n\nGroup D: in the last two items raise the subject. Its trace has the index of the pronoun.\n"
+  }
+}
