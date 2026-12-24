@@ -898,6 +898,25 @@ set-up) proves in Lean that each derivation in its fragment means what COMPOSE
 computes and what its targets state; `tools/linglib/known-failures.txt` lists
 the failures already understood.
 
+## COMPOSE 2.0: formulas in models
+
+2.0 adds exercises in models beside the trees. It is built on the branch `v2` and stays
+out of `main` until the owner asks for the release: `PLAN-2.0.md` has the plan, the
+owner's decisions, the stages and the session log of 2.0, and no 2.0 session writes to
+PLAN.md §8. A session's branch goes into `v2` when the owner approves that merge by
+name, and stays on GitHub afterwards, since its name is what holds its number.
+
+- `compose/model.js` (S172, plain JS, after `lcformat.js`) is `ComposeModel`: `evaluate`
+  gives a term of the engine its value in a finite model, `extension` the members of a
+  set, `because` the value that settles a quantifier, `signature` the types a model gives
+  its constants, and `issues` what is wrong with a model. It is in no page yet.
+- A value is true, false, `UNDEF`, a string (an individual `a`, a sum `a+b`, a time
+  `1..3`, a world or an event), a number or a function. A function made here carries the
+  sort of its argument (`f.sort`); one handed in as JavaScript needs a declared type.
+- A new kind of term or a new operator of the engine needs a clause in `run`.
+  `test/model.mjs` (in `npm test`) gives every sentence of the library a value in a
+  made-up model and fails on one that has no clause.
+
 ## The number of a session
 
 Several sessions run at once, so a session takes its number before it starts (S146):
