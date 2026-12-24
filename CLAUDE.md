@@ -591,8 +591,12 @@ Ethics Committee has approved the study and the owner has opened it.
   the server's own `checkEvent`: silence without a number, the queue, the page put
   away, a server that is down, dark or closed, two tabs, deletion. `test/browser.mjs`
   has a journey that reads the records back from the server.
-- Not yet: the consent card, the Settings row, the leaflet and the paragraph of
-  /about (stage 4).
+- Not yet: the consent card, the Settings row, the leaflet in the app and the paragraph
+  of /about (stage 4). The stable release comes first and the collection of data later.
+- **Drafts for the committee (S169).** `compose/docs/study/` holds the participant leaflet
+  and the consent form as PDFs, not submitted and not approved; what is in brackets is
+  open. They are made from a doc of the owner's, named in the design, so a change is made
+  there and the PDFs are made again. The build serves neither.
 
 ## Games shared from Who's on my head?
 
