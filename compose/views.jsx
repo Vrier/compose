@@ -429,6 +429,8 @@ function useStudentEntries({ set, storeKey, saved, onSave }) {
     ask: (key, toDock) => setRequest((c) => ({ key, toDock: !!toDock, n: c.n + 1 })),
     submit: (key) => {
       const src = draft(key), e = of(key), r = F.checkEntry(set, e, src);
+      // S164: the attempt log
+      if (window.StudyLog) window.StudyLog.record('entry', { input: src, want: F.printIn(set, e.term), verdict: r.ok ? 'ok' : String(r.why || 'no'), hint: at(key).hint || 0, x: { words: (e.words || []).join(' ') } });
       if (!r.ok) { patch(key, { fb: { kind: r.why === 'constants' ? 'warn' : 'bad', msg: entryRefusal(r, e, set, src) } }); return false; }
       onSave({ ...(saved || {}), [key]: src });
       patch(key, { open: false, draft: undefined, fb: null });
@@ -993,7 +995,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     }
     if (qrDrag.dropTarget) {
       try {
-        applyQRTree(raisedTree(qrDrag.nodeId, qrDrag.dropTarget, qrDrag.bindIdx).tree);
+        applyQRTree(raisedTree(qrDrag.nodeId, qrDrag.dropTarget, qrDrag.bindIdx).tree, { phrase: String(qrDrag.label || ''), site: String((qrFind(root, qrDrag.dropTarget) || {}).label || ''), by: 'drag' });
       } catch(e) { console.warn('QR failed:', e.message); }
     }
     setQrDrag(null);
@@ -1044,7 +1046,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       setLive('Raised ' + qrPick.label + ' to ' + (site ? site.label : 'the clause') +
               (isIdiom ? '. A copy of the index ' + copy + ' stays where it was. Focus is on the node the two now make.'
                 : '; trace t' + qrIdx + ' inserted. Focus is on the new lambda binder node, which Predicate Abstraction resolves.'));
-      applyQRTree(newTree);
+      applyQRTree(newTree, { phrase: String(qrPick.label || ''), site: String(site ? site.label : ''), by: 'pick' });
       // S162: the focus view shows one node at a time, so what the raise did is said there
       if (focusModeRef.current) setFb({ kind: 'info', msg: '“' + qrPick.label + '” is raised to ' + (site ? site.label : 'the clause') + '. ' + (isIdiom ? 'A copy of its index, ' + copy + ', stays in its old place.' : 'The trace t' + String(qrIdx).replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[d]) + ' stays in its old place, and the index ' + qrIdx + ' that binds it stands beside the clause.') });
     } catch (e) {
@@ -1130,6 +1132,13 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     if (pa) return [pa.child];
     return (node.children || []).filter((c) => indexOfChild(c) === null && !isVacuousLeaf(c) && !isMarkerLeaf(c));
   }, [isPA, set]);
+  // S164: the attempt log. One line where an act has its verdict; studylog.js adds
+  // the rest and records nothing unless this browser takes part in the study.
+  // A reading that is on show is looked at only, and nothing is said of it.
+  const hintStageRef = useRef(0);
+  const study = (kind, f) => { if (window.StudyLog && showing === null) window.StudyLog.record(kind, Object.assign({ hint: hintStageRef.current, focus: !!focusModeRef.current }, f)); };
+  const studyNode = (node) => (node ? { id: node.id, label: node.label || node.word || '', kids: realChildren(node).map((k) => { const m = getMeaning(k); return m && m.type ? E.typeToStr(m.type) : ''; }) } : undefined);
+  useEffect(() => { if (window.StudyLog && selected && selected.node) window.StudyLog.at(selected.node); }, [selected && selected.node && selected.node.id]);
 
   const isAvailable = useCallback((node) => {
     if (!node.children || node.children.length === 0) return needsEntry(node) && !getMeaning(node);
@@ -1198,6 +1207,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   }, [wayTried, wayNode && wayNode.id, waySig]);
   useEffect(() => {
     if (!wayOn) return;
+    study('pointer', { node: studyNode(wayNode), x: { raise: wayOn.raise.length, shift: wayOn.shift.length, undo: wayOn.undo.length, back: !!wayOn.back } });
     setLive((lastRefusalRef.current + ' ' + wayOn.says).trim());
     if (wayRef.current) wayRef.current.scrollIntoView({ block: 'nearest' });
   }, [wayOn]);
@@ -1556,6 +1566,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   useEffect(() => {
     if (!stuckNode) return;
     setLive('This does not compose: no rule, type shift or raising this worksheet allows gives ' + stuckName + ' a meaning.' + (answerGiven ? '' : ' The exercise is complete.'));
+    if (!answerGiven) study('done', { verdict: 'nocompose', node: studyNode(stuckNode) });
     if (!answerGiven && onComplete) onComplete();
     // eslint-disable-next-line
   }, [stuckNode && stuckNode.id, answerGiven]);
@@ -1595,6 +1606,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   // S10/W15: staged hints
   const hintList = (!LC_ASSESSMENT && Array.isArray(problem.hints) && problem.hints.length) ? problem.hints : null;
   const [hintStage, setHintStage] = useState(0);
+  hintStageRef.current = hintStage;
   useEffect(() => { setHintStage(0); }, [problem]);
   const allDone = allNodesDone && rootDone;
   // S136: what Settings asks of the tree on the screen: its LaTeX, once it is
@@ -1626,6 +1638,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     if (!verdict || verdict.kind !== 'new') return;
     const found = store.found.concat([Object.assign({ t: verdict.t, route: way.route, tree: slotTree, meanings: effectiveMeanings }, verdict.unchecked ? { unchecked: true } : {})]);
     onSetMeanings(Rd.pack(store.now, found, found.length - 1));
+    study('done', { verdict: Rd.count(problem, found) === Rd.total(problem) ? 'readings' : 'reading', x: { found: Rd.count(problem, found), of: Rd.total(problem), route: String(way.route || '') } });
     if (Rd.count(problem, found) === Rd.total(problem) && onComplete) onComplete();
     // eslint-disable-next-line
   }, [verdict]);
@@ -1645,7 +1658,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   useEffect(() => {
     if (!allDone || hasReadings) return;
     if (answerGiven) { setSingleFb(null); return; }
-    if (!hasSingleTarget) { onComplete && onComplete(); return; }
+    if (!hasSingleTarget) { study('done', { verdict: 'complete' }); onComplete && onComplete(); return; }
     // Single-target: check derivation matches
     let matched = false;
     if (anyTargets) {
@@ -1659,11 +1672,14 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     }
     if (matched === 'target-error') {
       setSingleFb({ ok: true, targetError: true });
+      study('done', { verdict: 'target' });
       onComplete && onComplete();
     } else if (matched) {
       setSingleFb({ ok: true });
+      study('done', { verdict: 'target' });
       onComplete && onComplete();
     } else {
+      study('done', { verdict: 'missed', input: printHere(rootMeaning.term) });
       // S137: what the worksheet allows that gives another meaning, or the variable left free
       setSingleFb({ ok: false, msg: window.ComposeFeedback.unmatched(set, rootMeaning.term, problem.targets, allow) });
     }
@@ -1714,6 +1730,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
 
   // Teacher answer key: fill every node with its pre-solved meaning.
   function revealSolution() {
+    study('show', {});
     const steps = new Set(layout.nodes.filter(({ node }) => node.children && node.children.length).map(({ node }) => node.id));
     effectiveSetMeanings(Rd.give(shownSolution, (id) => steps.has(id)));
     setSelected(null); setFb(null);
@@ -1721,6 +1738,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   }
   // The derivation from the beginning; the readings found stay until all are.
   function startAgain() {
+    study('reset', {});
     setSingleFb(null); setShowing(null);
     if (store && store.found.length && !allFound) { onSetMeanings(Rd.pack({}, store.found, null)); if (onLfChange) onLfChange({}); }
     else if (onResetExercise) onResetExercise(); else onSetMeanings({});
@@ -1744,7 +1762,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   // the raised phrase's own among them. A node over the new trace is composed
   // again (S113): its meaning was worked out with the phrase in place, and
   // Predicate Abstraction over it would bind nothing.
-  function applyQRTree(newTree) {
+  function applyQRTree(newTree, what) {
+    study('raise', { verdict: 'ok', x: what || {} });
     const keptMeanings = Rd.afterRaise(root, newTree, effectiveMeanings);
     // snapshot the pre-QR state for this reading so the raise can be undone
     const snapshot = { tree: slotTree, meanings: effectiveMeanings };
@@ -1754,6 +1773,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   }
   function undoQR() {
     if (!slotHistory.length) return;
+    study('raise', { verdict: 'undone' });
     const prev = slotHistory[slotHistory.length - 1];
     writeSlot(prev.tree || null, slotHistory.slice(0, -1));
     effectiveSetMeanings(prev.meanings || {});
@@ -2075,6 +2095,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   function checkFilter() {
     const { orders, struck, rule } = chosen;
     const bad = orders.findIndex((o, i) => o.ok === !!struck[i]);
+    study('rule', { node: studyNode(selected.node), rule: 'filter', verdict: bad === -1 ? 'ok' : 'refused', why: bad === -1 ? '' : String(orders[bad].why || ''), x: { struck: struck.map((k) => (k ? '1' : '0')).join('') } });
     if (bad !== -1) { setFb({ kind: 'bad', msg: (struck[bad] ? 'One you struck out stays. ' : 'One you kept is discarded. ') + orders[bad].why }); return; }
     setChosen(null); setFb(null);
     pickRule(rule, true);
@@ -2088,6 +2109,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       requestAnimationFrame(() => { const el = dockRef.current && dockRef.current.querySelector('.wf-order'); if (el) el.focus(); });
       return;
     }
+    study('rule', { node: studyNode(node), rule: entry.key, verdict: entry.ok ? 'ok' : 'refused', why: entry.ok ? '' : (typeof entry.reason === 'string' ? entry.reason : '') });
     if (!entry.ok) {
       const nextRej = { ...rejected, [entry.key]: entry.reason };
       setRejected(nextRej);
@@ -2102,6 +2124,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         const rs = rulesFor(node);
         if (rs.length && rs.every((r) => !r.ok && nextRej[r.key])) {
           setFb({ kind: 'good', msg: 'Every rule is refused at ⟨' + (node.label || '•') + '⟩, so this structure has no translation.' });
+          study('done', { verdict: 'notranslation', node: studyNode(node) });
           onComplete && onComplete();
         }
       }
@@ -2152,6 +2175,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const node = selected.node;
     const base = getMeaning(node);
     const res = D.applyShift(op, base.term, base.type, set && set.constEnv || {});
+    study('shift', { node: studyNode(node), rule: op.key, verdict: 'ok', x: { from: E.typeToStr(base.type), to: E.typeToStr(res.type) } });
     const baseMeaning = base.shifted ? base.baseMeaning : base;
     const prevChain = base.shifted ? (base.shiftChain || [{ term: base.term, type: base.type, rule: base.rule, op: base.op }]) : [];
     const step = { term: res.term, type: res.type, rule: op.name, op: op.key };
@@ -2165,6 +2189,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   function revertShift() {
     const node = selected.node;
     const base = getMeaning(node);
+    study('shift', { node: studyNode(node), rule: String((base && base.op) || ''), verdict: 'undone' });
     const next = clearFrom(node.id, effectiveMeanings);
     const chain = base && base.shiftChain ? base.shiftChain : [];
     if (chain.length > 1) {
@@ -2191,15 +2216,19 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const node = selected.node;
     const target = chosen.result;
     const parsed = E.tryParse(val, set.notation);
+    const said = (verdict) => study('answer', { node: studyNode(node), rule: chosen.rule.abbr, input: val, want: printHere(target.term), verdict });
     if (!parsed.ok) {
+      said('unreadable');
       setFb({ kind: 'bad', msg: window.ComposeFeedback.unreadable(set, val) + ' A quantifier is written [∃x: …], and ⊓ can be typed as ^.' });
       return;
     }
     if (!E.equivACη(parsed.ast, target.term)) {
+      said('other');
       setFb({ kind: 'bad', msg: 'Not the translation ' + chosen.rule.name + ' gives here. ' + chosen.rule.desc });
       return;
     }
     const want = slQuantVar(target.term), got = slQuantVar(parsed.ast);
+    if (want && got !== want) said('variable'); else said('ok');
     if (want && got !== want) {
       setFb({ kind: 'bad', msg: 'Right formula, wrong variable: the quantifier binds the index ' + want + ', so write [… ' + want + ': …].' });
       return;
@@ -2218,8 +2247,11 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     // S120: why an answer cannot be read, and what is wrong with one that can
     const Fbk = window.ComposeFeedback, src = isLCSet ? val : Fbk.tidy(val, target.term);
     const parsed = parseHere(src);
-    if (!parsed.ok) { setFb({ kind: 'bad', msg: Fbk.unreadable(set, src) }); return; }
+    const step = chosen.isPA ? 'PA' : chosen.isPM ? 'PM' : chosen.rule.abbr;
+    const said = (verdict, x) => study('answer', { node: studyNode(node), rule: step, input: val, want: printHere(target.term), verdict, x });
+    if (!parsed.ok) { said('unreadable'); setFb({ kind: 'bad', msg: Fbk.unreadable(set, src) }); return; }
     const judged = window.LCFormat.judgeAnswer(parsed.ast, target.term);
+    said(judged === 'ok' ? 'ok' : judged === 'reduce' ? 'reduce' : 'no', { normal: E.isNormal(parsed.ast) });
     if (judged === 'ok') {
       // Preserve the student's own variable choices / bare-predicate form
       // S155: and a presupposition stays one, so that the next steps go on as they should
@@ -2351,6 +2383,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
               onClick={() => {
                 if (hintStage < hintList.length) {
                   setLive('Hint ' + (hintStage + 1) + ' of ' + hintList.length + '. ' + hintList[hintStage]);
+                  study('hint', { node: studyNode(selected && selected.node), hint: hintStage + 1, x: { of: hintList.length } });
                   setHintStage(hintStage + 1);
                 } else {
                   revealSolution(); setHintStage(hintStage + 1);
@@ -2796,6 +2829,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
               {selected.alts.map((a, i) => (
                 <button key={i} className="rule-card lex-card"
                   onClick={() => {
+                    study('lex', { node: studyNode(selected.node), verdict: 'ok', x: { choice: i, of: selected.alts.length, type: E.typeToStr(a.type) } });
                     resolveNode(selected.node.id, { term: a.term, type: a.type, rule: 'lex', alt: i });
                     setLive('Entry ' + (i + 1) + ' chosen for ' + selected.node.word + '.');
                     setSelected(null); setFb(null);
@@ -3025,7 +3059,9 @@ function TypesView({ set, group, problem, work, onWork, onComplete, teacherMode,
     setBefore(null);
     if (!typed) { setFb({ kind: 'bad', msg: 'Could not read that type. Write it as <e,t>, as et, or with a type variable as <\'a,t>.' }); return; }
     if (!problem.answerType) { setFb({ kind: 'info', msg: 'COMPOSE could not work out the type of this expression' + (problem.err ? ' (' + problem.err + ')' : '') + ', so it cannot check an answer.' }); return; }
-    if (D.typeAlphaEqual(typed, problem.answerType)) {
+    const right = D.typeAlphaEqual(typed, problem.answerType);
+    if (window.StudyLog) window.StudyLog.record('types', { input: val, want: E.typeToStr(problem.answerType), verdict: right ? 'ok' : 'no' });
+    if (right) {
       onWork({ answer: val, done: true });
       setFb({ kind: 'good', msg: 'Correct. The expression has type ' + E.typeToStr(problem.answerType) + '.' });
       onComplete && onComplete();
@@ -3089,6 +3125,7 @@ function ConversionView({ set, group, problem, work, onWork, onComplete, teacher
     const r = D.parseIn(set, val);
     if (!r.ok) { setFb({ kind: 'bad', msg: window.ComposeFeedback.unreadable(set, val) }); return; }
     const res = D.conversionStep(current, r.ast);
+    if (window.StudyLog) window.StudyLog.record('convert', { input: val, verdict: res.ok ? (res.done ? 'done' : String(res.kind || 'ok')) : 'no', why: res.ok ? '' : String(res.msg || ''), x: { step: steps.length } });
     if (!res.ok) { setFb({ kind: 'bad', msg: res.msg }); return; }
     setBefore(null);
     onWork({ steps: res.kind === 'same' ? steps : steps.concat(val.trim()), done: !!res.done });

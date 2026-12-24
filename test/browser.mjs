@@ -471,6 +471,71 @@ const JOURNEYS = [
   }],
 
   // S146: what S142 checked by hand
+  // S164: the attempt log. With no study number the page asks the server nothing, the
+  // study open or not; with one set by hand a derivation is recorded act by act.
+  ['the attempt log: silent without a study number, a derivation record by record with one', 'desk', async ({ p, base }) => {
+    const key = 'ch6.1-fa', set = sheet(key);
+    const j = (u, b, t, method) => fetch(base + u, { method: method || 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, t ? { Authorization: t } : {}), body: b === undefined ? undefined : JSON.stringify(b) }).then((r) => r.json());
+    const signIn = async (who, b) => { for (let i = 0; i < 14; i++) { const got = await j('/api/collections/' + who + '/auth-with-password', b); if (got.token) return got; await new Promise((ok) => setTimeout(ok, 5000)); } throw new Error('could not sign in'); };
+    const admin = await signIn('_superusers', ADMIN);
+    const one = (await j('/api/collections/study_settings/records', undefined, admin.token, 'GET')).items[0];
+    const logs = (await j('/api/settings', undefined, admin.token, 'GET')).logs;
+    const asked = [];
+    p.on('request', (r) => { if (r.url().indexOf('/api/compose/study/') !== -1) asked.push({ what: r.method() + ' ' + new URL(r.url()).pathname, auth: !!r.headers().authorization }); });
+    try {
+      // the study is open and the public site invited, so that silence is the page's own
+      await j('/api/settings', { logs: Object.assign({}, logs, { logIP: false }) }, admin.token, 'PATCH');
+      await j('/api/collections/study_settings/records/' + one.id, { state: 'open', public: true }, admin.token, 'PATCH');
+      must((await j('/api/compose/study/status', undefined, undefined, 'GET')).invited === true, 'the study is open on this server');
+      await openSheet(p, base, key);
+      await click(p, '.colx-item:has-text("Frodo runs")');
+      await seen(p, '.tree-wrap [data-nodeid]');
+      const first = problemOf(set, 'Frodo runs');
+      for (const st of stepsOf(set, F.parseTree(first.tree))) await step(p, st);
+      await isSolved(p);
+      await click(p, '.colx-item:has-text("Sam gardens")');
+      await seen(p, '.tree-wrap [data-nodeid]');
+      const kept = await p.evaluate(() => Object.keys(localStorage).filter((k) => k.indexOf('lc2-study') === 0));
+      must(asked.length === 0 && kept.length === 0, 'with no study number a finished derivation asks the server nothing and keeps nothing: ' + JSON.stringify(asked) + ' ' + kept.join());
+      // a study number, set by hand: nothing in the interface sets one yet
+      const pid = await p.evaluate(() => window.StudyLog.join(1));
+      must(/^[A-KMNP-Z2-9]{4}-[A-KMNP-Z2-9]{4}-[A-KMNP-Z2-9]{4}$/.test(pid), 'a study number is made in the page: ' + pid);
+      await click(p, '.colx-item:has-text("Strider hikes")');
+      await seen(p, '.tree-wrap [data-nodeid]');
+      const pr = problemOf(set, 'Strider hikes'), steps = stepsOf(set, F.parseTree(pr.tree)), last = steps[steps.length - 1];
+      for (const st of steps.slice(0, -1)) await step(p, st);
+      // at the root: a rule that does not apply, the rule that does, a wrong answer, a hint, the right answer
+      await click(p, node(last.id));
+      await click(p, card('NN'));
+      await seen(p, '.rule-card.rejected, .rule-card.is-rejected, .rule-card[aria-disabled="true"], .rc-reason');
+      await click(p, card(last.rule));
+      await seen(p, '.dock input');
+      await p.locator('.dock input').first().fill('hike(f)'); await p.keyboard.press('Enter');
+      await seen(p, '.dock .feedback.bad, .dock [role="alert"], .fb-bad');
+      await click(p, '.hint-btn');
+      await p.locator('.dock input').first().fill(last.answer); await p.keyboard.press('Enter');
+      // the helper waits for one exercise solved, and this is the second
+      await until(p, () => Object.values(JSON.parse(localStorage.getItem('build-hosted-root:lc2-progress') || '{}')).filter(Boolean).length === 2);
+      must(await p.evaluate(() => window.StudyLog.flush().then(() => window.StudyLog.state().queued)) === 0, 'the records are sent');
+      const got = (await j('/api/collections/study_events/records?perPage=100&sort=sid,seq', undefined, admin.token, 'GET')).items;
+      const line = got.map((e) => e.kind + (e.d && e.d.rule ? ':' + String(e.d.rule).toLowerCase() : '') + (e.d && e.d.verdict ? '=' + e.d.verdict : '')).join(' ');
+      must(line === 'open rule:nn=ok rule:nn=ok rule:nn=refused rule:fa=ok answer:fa=no hint answer:fa=ok done=target', 'the derivation is recorded act by act: ' + line);
+      must(got.every((e) => e.pid === pid && e.sheet === key && e.cohort === '' && /^[0-9a-f]{8}$/.test(e.sheet_h) && e.item === got[0].item && /d2$/.test(e.item) && e.d.ui.band === 'desktop' && e.d.ui.assess === false),
+        'each under the study number, with the worksheet, its mark and the exercise: ' + JSON.stringify(got[0]));
+      const wrong = got.find((e) => e.kind === 'answer' && e.d.verdict === 'no'), right = got.find((e) => e.kind === 'answer' && e.d.verdict === 'ok'), refused = got.find((e) => e.d.verdict === 'refused');
+      must(wrong.d.input === 'hike(f)' && wrong.d.want.replace(/\s+/g, '') === 'hike(st)' && wrong.d.n === 3 && wrong.d.hint === 0 && right.d.hint === 1 && right.d.n === 4 && right.d.ms >= wrong.d.ms && wrong.d.node.label === 'S' && wrong.d.node.kids.join('|') === 'e|⟨e,t⟩',
+        'a wrong answer is kept as typed, with what was wanted, the node and its daughters\' types, the tries and the hint: ' + JSON.stringify(wrong.d));
+      must(typeof refused.d.why === 'string' && refused.d.why.length > 10, 'a refused rule keeps its reason: ' + refused.d.why);
+      must(asked.length > 0 && asked.every((a) => !a.auth && (a.what === 'GET /api/compose/study/status' || a.what === 'POST /api/compose/study/events')), 'the page asked the server for the status and sent records, with no account: ' + JSON.stringify(asked));
+      // deleting: the record goes from the server and the number from the browser
+      must(await p.evaluate(() => window.StudyLog.forget()) === true, 'the record is deleted from the page');
+      const after = (await j('/api/collections/study_events/records?perPage=100', undefined, admin.token, 'GET')).items;
+      must(after.length === 0 && (await p.evaluate(() => Object.keys(localStorage).filter((k) => k.indexOf('lc2-study') === 0).length)) === 0, 'and nothing is left of it on the server or in the browser: ' + after.length);
+    } finally {
+      await j('/api/collections/study_settings/records/' + one.id, { state: 'dark', public: false }, admin.token, 'PATCH');
+      await j('/api/settings', { logs: logs }, admin.token, 'PATCH');
+    }
+  }],
   // S160: the exercises column folds to a strip of numbers and stays as it was left
   ['the exercises column folded and opened again', 'desk', async ({ p, base }) => {
     const key = 'ch6.1-fa', width = () => p.evaluate(() => Math.round(document.querySelector('.col-ex').getBoundingClientRect().width));

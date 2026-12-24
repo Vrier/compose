@@ -167,7 +167,7 @@ scripts/capture-walkthroughs.mjs); `/about/` = citation page; `/_/` = PB
 admin. Worksheets are shared through unlock codes or `.compose.json` files
 only. Instructor content lives in the `versions` collection (bundle JSON),
 validated on save by the real engine running inside PB's goja VM. Deploys:
-push to `main` → GitHub Actions runs all nineteen test suites and the browser
+push to `main` → GitHub Actions runs every suite of `npm test` and the browser
 suite → SSH → `deploy/deploy.sh` with the commit tested (S149: that commit goes up and
 no other, and never over a later one; fetch, build, restart, `deploy/health.sh`) →
 a comparison of the live page with the build. A server that does not answer
@@ -572,8 +572,27 @@ Ethics Committee has approved the study and the owner has opened it.
   out of every export.
 - `test/server.mjs` reads `study_lib.js` as PocketBase's VM does and works the
   routes: dark, open, closed, the refusals by name, the exports and the deletion.
-- Not yet: the recorder in the page (stage 3), the consent card, the Settings row,
-  the leaflet and the paragraph of /about (stage 4).
+- **The recorder (S164, stage 3).** `compose/studylog.js` (plain JS, after
+  `cards.js`) is `window.StudyLog` on a page the server serves. It records nothing and
+  asks the server nothing until the browser holds a study number that is switched on
+  (`lc2-study`), and nothing in the interface sets one yet: `StudyLog.join(1)` by hand.
+  `record(kind, f)` takes an act, `at(node)` the node the dock is on, and
+  `context(ctx)` the exercise from app.jsx, which makes `open` and `leave`. Records
+  wait in `lc2-study-q:<page load>` and go at twenty or after thirty seconds, and with
+  `sendBeacon` when the page is put away; one is dropped from the queue only when the
+  server has answered for it.
+- **In the views.** `study(kind, f)` in `TreeView` is the one call, beside the act it
+  records; it is silent while a reading that was found is on the stage. A new act of
+  the student's gets a call there, and its kind goes in `KINDS` (`study_lib.js`).
+  What is not recorded: Test, a worksheet of one's own, teacher mode, an instructor's
+  account and an assessment version (`studyOff` in app.jsx), and how an answer was
+  entered (`ui.how`).
+- `test/studylog.mjs` (in `npm test`) runs the recorder in a made-up browser against
+  the server's own `checkEvent`: silence without a number, the queue, the page put
+  away, a server that is down, dark or closed, two tabs, deletion. `test/browser.mjs`
+  has a journey that reads the records back from the server.
+- Not yet: the consent card, the Settings row, the leaflet and the paragraph of
+  /about (stage 4).
 
 ## Games shared from Who's on my head?
 

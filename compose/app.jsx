@@ -2765,6 +2765,26 @@ function App() {
   const scopeKey = custom ? 'custom' + (custom.run || '') : (set ? set.key : 'none');
   const keyOf = (g, p) => scopeKey + '/' + g.id + '/' + p.id;
   const curKey = (group && problem) ? keyOf(group, problem) : null;
+  // S164: the attempt log is told which exercise is on the stage and how it is shown.
+  // studylog.js records nothing unless this browser takes part in the study; `off`
+  // says why this page is never recorded at all.
+  const studySheet = lib && lib.classSlug && String(set ? set.key : '').indexOf('class:' + lib.classSlug + ':') === 0 ? String(set.key).slice(('class:' + lib.classSlug + ':').length) : (set ? String(set.key || '') : '');
+  const studyMark = React.useMemo(() => (window.ComposeStudyLog && lib ? window.ComposeStudyLog.mark(typeof lib.text === 'string' ? lib.text : ((window.LC_FILES && window.LC_FILES[lib.key]) || lib.key)) : ''), [lib && lib.key, lib && lib.text]);
+  const studyOff = custom ? (custom.test ? 'test' : 'custom') : (lib && lib.user) ? 'custom' : teacherMode ? 'teacher' : tier === 'instructor' ? 'instructor' : (ASSIGNMENT && ASSIGNMENT.mode === 'assessment') ? 'assess' : '';
+  const studyCohort = (lib && lib.classSlug) || (ASSIGNMENT && ASSIGNMENT.island) || '';
+  const studyItem = page === 'practice' && group && problem && studySheet ? group.id + '.' + problem.id : '';
+  useEffect(() => {
+    if (!window.StudyLog) return;
+    window.StudyLog.context(studyItem ? { sheet: studySheet, sheet_h: studyMark, item: studyItem, cohort: studyCohort, band: isMobile ? 'phone' : isTablet ? 'tablet' : 'desktop',
+      focus: false, tiles: !!answerTiles, assess: !!(ASSIGNMENT && ASSIGNMENT.mode === 'assessment'), off: studyOff } : null);
+  }, [studySheet, studyMark, studyItem, studyCohort, studyOff, isMobile, isTablet, answerTiles]);
+  // a Reference tab is opened: the tab chosen in the panel, the drawer or the sheet that holds it
+  const studyRef = (!isMobile && !isTablet ? panelOpen : isMobile ? sheet === 'reference' : drawer === 'ref') ? refTab : '';
+  const studyRefSeen = useRef(null);
+  useEffect(() => {
+    const was = studyRefSeen.current; studyRefSeen.current = studyRef;
+    if (window.StudyLog && was !== null && studyRef && studyRef !== was) window.StudyLog.record('ref', { x: { tab: studyRef } });
+  }, [studyRef]);
   const markDone = useCallback((g, p) => setProgress((pr) => ({ ...pr, [keyOf(g, p)]: true })), [custom, fileKey]);
   const updWork = useCallback((k, patch) => setWork((w) => ({ ...w, [k]: { ...(w[k] || {}), ...patch } })), []);
   // S109: the entries a student writes serve the whole worksheet, so they are
