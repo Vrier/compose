@@ -401,6 +401,15 @@ one is at, so none stands beside the arrows. On a phone `ExerciseLine` puts it o
 line over the sentence (`exNav` in app.jsx), with no arrows: the worksheet's list is the
 way to another exercise, and the tree never shares a screen with the choosing (S135).
 
+## The exercises column
+
+On a computer the list of a worksheet's exercises stands beside the sidebar, 228px
+wide (S160). The « at its head folds it to a strip 46px wide with the exercises by
+number, counted as `ExercisePlace` counts them, and » opens it again; the choice is
+kept (`lc2-ex-slim`). `renderExColumn(folds)` in app.jsx draws both; the list in a
+tablet's drawer is drawn without `folds` and does not fold, and a phone has the
+worksheet's own page.
+
 ## Buttons
 
 One family (S131, the last block of themes.css): rounded, 14 to 15px, semibold. Round

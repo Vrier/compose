@@ -1724,6 +1724,9 @@ function App() {
   const [railCollapsed, setRailCollapsed] = useState(() => load('lc2-rail', false));
   const [navSection, setNavSection] = useState(() => load('lc2-nav-section', 'library'));
   const [exOpen, setExOpen] = useState(true); // drilled into the current worksheet's exercises
+  // S160: the exercises column folds to a strip of numbers, and stays as it was left
+  const [exSlim, setExSlim] = useState(() => load('lc2-ex-slim', false));
+  useEffect(() => { save('lc2-ex-slim', exSlim); }, [exSlim]);
   const [recents, setRecents] = useState(() => load('lc2-recents', []));
   const [navQuery, setNavQuery] = useState('');
   const [openColl, setOpenColl] = useState(null);
@@ -3682,9 +3685,36 @@ function App() {
       </nav>
     );
   }
-  function renderExColumn() {
+  // S160: `folds` is the column beside the sidebar on a computer. Folded, it is a
+  // strip with the exercises by number, as Exercise 3 of 18 counts them; the list
+  // in a tablet's drawer does not fold.
+  function renderExColumn(folds) {
+    if (folds && exSlim && !single) {
+      let n = 0;
+      return (
+        <aside className="col-ex slim" aria-label="Exercises in this worksheet">
+          <button type="button" className="colx-fold" aria-expanded="false" title="Show the list of exercises" aria-label="Show the list of exercises" onClick={() => setExSlim(false)}>»</button>
+          <div className="col-scroll colx-scroll">
+            {groups.map((g, gi) => (
+              <div key={g.id} className="colx-dots" role="group" aria-label={g.title || g.id}>
+                {g.problems.map((p, pi) => {
+                  const k = keyOf(g, p), active = gi === sel.gi && pi === sel.pi, at = ++n;
+                  const state = progress[k] ? (noComposeKeys[k] ? ', does not compose, done' : ', solved') : '';
+                  return (
+                    <button type="button" key={p.id} className={'colx-dot' + (active ? ' on' : '') + (progress[k] ? ' done' : '') + (progress[k] && noComposeKeys[k] ? ' nc' : '')}
+                      aria-current={active ? 'true' : undefined} title={at + '. ' + navLabel(g, p)} aria-label={'Exercise ' + at + ': ' + navLabel(g, p) + state}
+                      onClick={() => setSel({ gi, pi })}>{at}</button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </aside>
+      );
+    }
     return (
       <aside className="col-ex" aria-label="Exercises in this worksheet">
+        <div className="colx-top">
         <button type="button" className="colx-head" onClick={() => drillOut('library')}>
           <span className="colx-back" aria-hidden="true">‹</span>
           <span className="colx-head-text">
@@ -3693,6 +3723,8 @@ function App() {
           </span>
           <span className="colx-score">{doneCount}/{probCount}</span>
         </button>
+        {folds && !single && <button type="button" className="colx-fold" aria-expanded="true" title="Fold the list of exercises" aria-label="Fold the list of exercises" onClick={() => setExSlim(true)}>«</button>}
+        </div>
         <div className="col-scroll colx-scroll">
           {single && (
             <div>
@@ -5046,7 +5078,7 @@ function App() {
 
       <div className={'app-main' + (isMobile ? ' app-main-mobile' : '') + (isTablet ? ' app-main-tablet' : '')}>
         {!isMobile && !isTablet && renderSidebar()}
-        {!isMobile && !isTablet && page === 'practice' && hasContent && exOpen && renderExColumn()}
+        {!isMobile && !isTablet && page === 'practice' && hasContent && exOpen && renderExColumn(true)}
 
         <main id="main" className="col-center">
           {isMobile

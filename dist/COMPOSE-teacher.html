@@ -1598,7 +1598,7 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 /* =========================================================================
    N1 (S29) — LEFT SIDEBAR NAVIGATION
    Sizes/spacing/copy follow the design handoff prototype (272px sidebar,
-   58px rail, 272px drill-in exercises column, practice header). All colours
+   58px rail, 228px drill-in exercises column, S160, practice header). All colours
    via theme tokens; never hardcode oklch here (dark mode and high contrast must stay legible).
    ========================================================================= */
 
@@ -1735,7 +1735,7 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 
 /* ---- drill-in exercises column ---------------------------------------------- */
 .col-ex {
-  width: 272px; flex: none; display: flex; flex-direction: column;
+  width: 228px; flex: none; display: flex; flex-direction: column;
   background: var(--panel); border-right: var(--bw) solid var(--line);
   min-height: 0; animation: sbSlideIn .16s ease;
 }
@@ -1749,11 +1749,38 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
   .app:not(.is-tablet) .col-ex { position: absolute; left: 272px; top: 0; bottom: 0; z-index: 6; box-shadow: var(--shadow); }
   .app:not(.is-tablet) .sidebar.rail + .col-ex { left: 58px; }
 }
+/* S160: the head and, beside it on a computer, the button that folds the column */
+.colx-top { display: flex; align-items: stretch; flex: none; border-bottom: var(--bw) solid var(--line); background: var(--panel-2); }
 .colx-head {
-  display: flex; align-items: center; gap: 9px; width: 100%;
-  padding: 11px 13px; border: 0; border-bottom: var(--bw) solid var(--line);
-  background: var(--panel-2); cursor: pointer; font-family: inherit; text-align: left; color: inherit;
+  display: flex; align-items: center; gap: 9px; flex: 1 1 auto; min-width: 0;
+  padding: 11px 6px 11px 13px; border: 0;
+  background: transparent; cursor: pointer; font-family: inherit; text-align: left; color: inherit;
 }
+.colx-top > .colx-head:only-child { padding-right: 13px; }
+.colx-fold {
+  flex: none; align-self: center; width: 26px; height: 26px; margin: 0 8px 0 2px; padding: 0;
+  display: grid; place-items: center; border: var(--bw) solid var(--line); border-radius: 7px;
+  background: var(--panel); color: var(--ink-soft); font-family: inherit; font-size: 14px; line-height: 1; cursor: pointer;
+}
+.colx-fold:hover { border-color: var(--accent); color: var(--accent-ink); }
+.colx-fold:focus-visible, .colx-dot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* folded: a strip with the exercises by number */
+.col-ex.slim { width: 46px; align-items: center; }
+.col-ex.slim .colx-fold { margin: 10px 0 6px; }
+.col-ex.slim .colx-scroll { width: 100%; padding: 2px 0 12px; scrollbar-width: none; }
+.col-ex.slim .colx-scroll::-webkit-scrollbar { display: none; }
+.colx-dots { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 7px 0; }
+.colx-dots + .colx-dots { border-top: var(--bw) solid var(--line-soft); }
+.colx-dot {
+  width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border-radius: 50%;
+  border: var(--bw) solid var(--line); background: transparent; color: var(--ink-soft);
+  font-family: inherit; font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.colx-dot:hover { border-color: var(--accent); color: var(--accent-ink); }
+.colx-dot.done { border-color: var(--good); background: var(--good); color: var(--panel); }
+.colx-dot.done.nc { border-color: var(--bad, var(--good)); background: var(--bad, var(--good)); }
+.colx-dot.on { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--accent); }
+.colx-dot.on:not(.done) { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); }
 .colx-head:hover .colx-title { color: var(--accent-ink); }
 .colx-back { flex: none; font-size: 14px; color: var(--accent-ink); }
 .colx-head-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -21454,6 +21481,10 @@ function App() {
   const [railCollapsed, setRailCollapsed] = useState(() => load("lc2-rail", false));
   const [navSection, setNavSection] = useState(() => load("lc2-nav-section", "library"));
   const [exOpen, setExOpen] = useState(true);
+  const [exSlim, setExSlim] = useState(() => load("lc2-ex-slim", false));
+  useEffect(() => {
+    save("lc2-ex-slim", exSlim);
+  }, [exSlim]);
   const [recents, setRecents] = useState(() => load("lc2-recents", []));
   const [navQuery, setNavQuery] = useState("");
   const [openColl, setOpenColl] = useState(null);
@@ -23510,8 +23541,28 @@ function App() {
       sidebarExpanded ? "\xAB" : "\xBB"
     )), sidebarExpanded ? renderSidebarBody() : renderRail());
   }
-  function renderExColumn() {
-    return /* @__PURE__ */ React.createElement("aside", { className: "col-ex", "aria-label": "Exercises in this worksheet" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "colx-head", onClick: () => drillOut("library") }, /* @__PURE__ */ React.createElement("span", { className: "colx-back", "aria-hidden": "true" }, "\u2039"), /* @__PURE__ */ React.createElement("span", { className: "colx-head-text" }, /* @__PURE__ */ React.createElement("span", { className: "colx-kicker" }, "All worksheets"), /* @__PURE__ */ React.createElement("span", { className: "colx-title" }, custom ? customName : lib ? lib.title : "No worksheet")), /* @__PURE__ */ React.createElement("span", { className: "colx-score" }, doneCount, "/", probCount)), /* @__PURE__ */ React.createElement("div", { className: "col-scroll colx-scroll" }, single && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("button", { type: "button", className: "colx-item on", "aria-current": "true" }, /* @__PURE__ */ React.createElement("span", { className: "colx-ring", "aria-hidden": "true" }, "\u2713"), /* @__PURE__ */ React.createElement("span", { className: "colx-gloss lx" }, treeSummary(custom.problem.tree) || "Custom tree")), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", style: { margin: "8px 12px", width: "calc(100% - 24px)" }, onClick: leaveCustom }, "\u2190 Back to library")), custom && !single && testRows(), !single && groups.map((g, gi) => /* @__PURE__ */ React.createElement("div", { key: g.id }, /* @__PURE__ */ React.createElement("div", { className: "colx-group" }, /* @__PURE__ */ React.createElement("span", { className: "colx-group-title" }, g.title || g.id), /* @__PURE__ */ React.createElement("span", { className: "colx-group-count" }, g.problems.filter((p) => progress[keyOf(g, p)]).length, "/", g.problems.length)), g.problems.map((p, pi) => {
+  function renderExColumn(folds) {
+    if (folds && exSlim && !single) {
+      let n = 0;
+      return /* @__PURE__ */ React.createElement("aside", { className: "col-ex slim", "aria-label": "Exercises in this worksheet" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "colx-fold", "aria-expanded": "false", title: "Show the list of exercises", "aria-label": "Show the list of exercises", onClick: () => setExSlim(false) }, "\xBB"), /* @__PURE__ */ React.createElement("div", { className: "col-scroll colx-scroll" }, groups.map((g, gi) => /* @__PURE__ */ React.createElement("div", { key: g.id, className: "colx-dots", role: "group", "aria-label": g.title || g.id }, g.problems.map((p, pi) => {
+        const k = keyOf(g, p), active = gi === sel.gi && pi === sel.pi, at = ++n;
+        const state = progress[k] ? noComposeKeys[k] ? ", does not compose, done" : ", solved" : "";
+        return /* @__PURE__ */ React.createElement(
+          "button",
+          {
+            type: "button",
+            key: p.id,
+            className: "colx-dot" + (active ? " on" : "") + (progress[k] ? " done" : "") + (progress[k] && noComposeKeys[k] ? " nc" : ""),
+            "aria-current": active ? "true" : void 0,
+            title: at + ". " + navLabel(g, p),
+            "aria-label": "Exercise " + at + ": " + navLabel(g, p) + state,
+            onClick: () => setSel({ gi, pi })
+          },
+          at
+        );
+      })))));
+    }
+    return /* @__PURE__ */ React.createElement("aside", { className: "col-ex", "aria-label": "Exercises in this worksheet" }, /* @__PURE__ */ React.createElement("div", { className: "colx-top" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "colx-head", onClick: () => drillOut("library") }, /* @__PURE__ */ React.createElement("span", { className: "colx-back", "aria-hidden": "true" }, "\u2039"), /* @__PURE__ */ React.createElement("span", { className: "colx-head-text" }, /* @__PURE__ */ React.createElement("span", { className: "colx-kicker" }, "All worksheets"), /* @__PURE__ */ React.createElement("span", { className: "colx-title" }, custom ? customName : lib ? lib.title : "No worksheet")), /* @__PURE__ */ React.createElement("span", { className: "colx-score" }, doneCount, "/", probCount)), folds && !single && /* @__PURE__ */ React.createElement("button", { type: "button", className: "colx-fold", "aria-expanded": "true", title: "Fold the list of exercises", "aria-label": "Fold the list of exercises", onClick: () => setExSlim(true) }, "\xAB")), /* @__PURE__ */ React.createElement("div", { className: "col-scroll colx-scroll" }, single && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("button", { type: "button", className: "colx-item on", "aria-current": "true" }, /* @__PURE__ */ React.createElement("span", { className: "colx-ring", "aria-hidden": "true" }, "\u2713"), /* @__PURE__ */ React.createElement("span", { className: "colx-gloss lx" }, treeSummary(custom.problem.tree) || "Custom tree")), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", style: { margin: "8px 12px", width: "calc(100% - 24px)" }, onClick: leaveCustom }, "\u2190 Back to library")), custom && !single && testRows(), !single && groups.map((g, gi) => /* @__PURE__ */ React.createElement("div", { key: g.id }, /* @__PURE__ */ React.createElement("div", { className: "colx-group" }, /* @__PURE__ */ React.createElement("span", { className: "colx-group-title" }, g.title || g.id), /* @__PURE__ */ React.createElement("span", { className: "colx-group-count" }, g.problems.filter((p) => progress[keyOf(g, p)]).length, "/", g.problems.length)), g.problems.map((p, pi) => {
       const k = keyOf(g, p);
       const active = gi === sel.gi && pi === sel.pi;
       return /* @__PURE__ */ React.createElement(
@@ -24662,7 +24713,7 @@ function App() {
       if (focusTree()) e.preventDefault();
     } }, "Skip to the derivation"),
     isTablet && renderTabletBar(),
-    /* @__PURE__ */ React.createElement("div", { className: "app-main" + (isMobile ? " app-main-mobile" : "") + (isTablet ? " app-main-tablet" : "") }, !isMobile && !isTablet && renderSidebar(), !isMobile && !isTablet && page === "practice" && hasContent && exOpen && renderExColumn(), /* @__PURE__ */ React.createElement("main", { id: "main", className: "col-center" }, isMobile ? renderMobileMain() : isTablet ? page === "practice" ? renderCenter() : renderPageView() : page === "practice" ? /* @__PURE__ */ React.createElement(React.Fragment, null, renderPracticeHead(), renderCenter()) : renderPageView()), !isMobile && !isTablet && page === "practice" && (panelOpen ? (() => {
+    /* @__PURE__ */ React.createElement("div", { className: "app-main" + (isMobile ? " app-main-mobile" : "") + (isTablet ? " app-main-tablet" : "") }, !isMobile && !isTablet && renderSidebar(), !isMobile && !isTablet && page === "practice" && hasContent && exOpen && renderExColumn(true), /* @__PURE__ */ React.createElement("main", { id: "main", className: "col-center" }, isMobile ? renderMobileMain() : isTablet ? page === "practice" ? renderCenter() : renderPageView() : page === "practice" ? /* @__PURE__ */ React.createElement(React.Fragment, null, renderPracticeHead(), renderCenter()) : renderPageView()), !isMobile && !isTablet && page === "practice" && (panelOpen ? (() => {
       const panelTab = refTab === "notes" && !hasReading ? "lexicon" : refTab;
       return /* @__PURE__ */ React.createElement("aside", { className: "col col-right rp-panel", "aria-label": "Reference panel" }, /* @__PURE__ */ React.createElement("div", { className: "rp-tabs-row" }, /* @__PURE__ */ React.createElement("div", { className: "rp-tabs", role: "tablist", "aria-label": "Reference panel tabs" }, /* @__PURE__ */ React.createElement(
         "button",

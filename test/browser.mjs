@@ -463,6 +463,35 @@ const JOURNEYS = [
   }],
 
   // S146: what S142 checked by hand
+  // S160: the exercises column folds to a strip of numbers and stays as it was left
+  ['the exercises column folded and opened again', 'desk', async ({ p, base }) => {
+    const key = 'ch6.1-fa', width = () => p.evaluate(() => Math.round(document.querySelector('.col-ex').getBoundingClientRect().width));
+    const stage = () => p.evaluate(() => Math.round(document.querySelector('#main').getBoundingClientRect().width));
+    await openSheet(p, base, key);
+    await seen(p, '.col-ex .colx-item');
+    const open = await width(), room = await stage();
+    must(open <= 232, 'the list of exercises is no wider than 232px: ' + open);
+    must(await p.locator('.col-ex .colx-fold').getAttribute('aria-expanded') === 'true', 'the button that folds it says it is open');
+    await click(p, '.col-ex .colx-fold');
+    await seen(p, '.col-ex.slim .colx-dot');
+    const n = sheet(key).groups.reduce((a, g) => a + g.problems.length, 0);
+    must(await count(p, '.col-ex.slim .colx-dot') === n && (await width()) <= 48, 'folded, it is a strip with every exercise by number: ' + (await count(p, '.col-ex.slim .colx-dot')) + ' of ' + n);
+    must((await stage()) >= room + 170, 'and the tree has the room: ' + room + ' to ' + (await stage()));
+    must((await p.locator('.colx-dot[aria-current="true"]').innerText()).trim() === '1', 'the exercise in hand is marked');
+    // a number goes to its exercise, and says which it is
+    const third = p.locator('.col-ex.slim .colx-dot').nth(2);
+    must(/^Exercise 3: /.test(await third.getAttribute('aria-label')), 'a number names its exercise: ' + (await third.getAttribute('aria-label')));
+    await third.click();
+    await until(p, () => /Exercise 3 of/.test((document.querySelector('.ex-place-at') || {}).textContent || ''));
+    must((await p.locator('.colx-dot[aria-current="true"]').innerText()).trim() === '3', 'and leads to it');
+    // the choice is kept
+    await p.reload();
+    await seen(p, '.col-ex.slim .colx-dot');
+    await p.locator('.col-ex.slim .colx-fold').focus();
+    await p.keyboard.press('Enter');
+    await seen(p, '.col-ex:not(.slim) .colx-item');
+    must((await width()) === open, 'after a reload it is still folded, and the keyboard opens it again');
+  }],
   // S156: a word of the Lexicon tab and where it stands in the tree, both ways
   ['a word of the lexicon and its place in the tree', 'desk', async ({ p, base }) => {
     const key = 'ch6.1-fa', set = sheet(key), pr = problemOf(set, 'Frodo runs');
