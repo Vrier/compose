@@ -3,7 +3,7 @@
   "id": "aps4.1-events",
   "idiom": "aps",
   "title": "Events and Thematic Roles (§4.1–4.2, §4.6)",
-  "subtitle": "Altshuler, Parsons & Schwarzschild: thematic roles, the event phrase and EvExist, with each structure given",
+  "subtitle": "Altshuler, Parsons & Schwarzschild: thematic roles, the event phrase and EvExist, with each LF given, then base structures to raise",
   "meta": {
     "source": "after Altshuler, Parsons & Schwarzschild, A Course in Semantics (MIT Press, 2019)"
   },
@@ -111,7 +111,8 @@
       "indexedDaughter": true,
       "conjunction": false,
       "evExist": true
-    }
+    },
+    "quantifierRaising": true
   },
   "exercises": [
     {
@@ -173,6 +174,29 @@
           "reading": {
             "section": "4.2"
           }
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "title": "D. From the base structure to an LF (exercise (4.5), §4.6)",
+      "instructions": "Each tree is a base structure with a determiner phrase inside a thematic phrase. EvExist translates the event phrase as a formula, so a quantifier adjoined to EP has a scope. Raise the determiner phrase, then translate the LF.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Every tourist smiled.",
+          "tree": "[.EP ∃_e [.VP [.θP Agent [.DP every_x tourist ] ] smiled ] ]",
+          "targets": [
+            "[∀x: Tourist(x)]([∃e: Event(e)]((Agent(x) ⊓ Smiled)(e)))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Jack discussed a wedding in Boston.",
+          "tree": "[.EP ∃_e [.VP [.θP Agent Jack ] [.V′ [.V′ discussed [.θP Patient [.DP a_x wedding ] ] ] [.PP in Boston ] ] ] ]",
+          "targets": [
+            "[∃x: Wedding(x)]([∃e: Event(e)]((Agent(Jack) ⊓ ((Discussed ⊓ Patient(x)) ⊓ In(Boston)))(e)))"
+          ]
         }
       ]
     }

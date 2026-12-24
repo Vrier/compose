@@ -3,7 +3,7 @@
   "id": "aps3.2-quantifiers",
   "idiom": "aps",
   "title": "Translation and Quantificational Determiner Phrases (§3.2–3.3)",
-  "subtitle": "Altshuler, Parsons & Schwarzschild: Lexicon, Merge, IndexedDaughter and the Wellformedness Filter, with each LF given",
+  "subtitle": "Altshuler, Parsons & Schwarzschild: Lexicon, Merge, IndexedDaughter and the Wellformedness Filter, with each LF given, then Quantifier Raising from the base structure",
   "meta": {
     "source": "after Altshuler, Parsons & Schwarzschild, A Course in Semantics (MIT Press, 2019)",
     "tags": [
@@ -182,7 +182,8 @@
       "indexedDaughter": true,
       "predCon": false,
       "conjunction": false
-    }
+    },
+    "quantifierRaising": true
   },
   "exercises": [
     {
@@ -355,16 +356,60 @@
     },
     {
       "id": "E",
-      "title": "E. A structure with no translation (§3.3)",
-      "instructions": "This tree is the base structure of Some bottle fell, with the determiner phrase left in place. At the top node every rule is refused. Read the reason given for each.",
+      "title": "E. From the base structure to an LF (§3.3)",
+      "instructions": "Each tree is a base structure, with every determiner phrase in its place. A quantifier takes a formula as its scope, and beside a predicate every rule is refused. Quantifier Raising adjoins the phrase to a node above it and leaves a copy of its index. Raise the phrase, then translate the LF. The phrase can be raised before or after it is translated.",
       "derivations": [
         {
           "id": "d1",
-          "sentence": "Some bottle fell. (left in place)",
+          "sentence": "Some bottle fell.",
           "tree": "[.VP [.DP some_x bottle ] fell ]",
           "reading": {
             "section": "3.3"
-          }
+          },
+          "targets": [
+            "[∃x: Bottle(x)](Fell(x))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Every giraffe saw Agatha.",
+          "tree": "[.VP [.DP every_x giraffe ] [.V′ saw Agatha ] ]",
+          "targets": [
+            "[∀x: Giraffe(x)](Saw(Agatha)(x))"
+          ]
+        },
+        {
+          "id": "d3",
+          "sentence": "Henry opened the bottle.",
+          "tree": "[.VP Henry [.V′ opened [.DP the_x bottle ] ] ]",
+          "targets": [
+            "[The x: Bottle(x)](Opened(x)(Henry))"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F",
+      "title": "F. One base structure, two LFs (§3.3)",
+      "instructions": "Each sentence has one base structure and two LFs. The order of raising and the node a phrase is adjoined to fix the scope. Find both readings.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Some person liked every dish.",
+          "tree": "[.VP [.DP some_y person ] [.V′ liked [.DP every_x dish ] ] ]",
+          "targets": [
+            "some > every: [∃y: Person(y)]([∀x: Dish(x)](Liked(x)(y)))",
+            "every > some: [∀x: Dish(x)]([∃y: Person(y)](Liked(x)(y)))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Every character didn’t survive.",
+          "tree": "[.NegP not [.VP [.DP every_x character ] survived ] ]",
+          "targets": [
+            "not > every: ¬([∀x: Character(x)](Survived(x)))",
+            "every > not: [∀x: Character(x)](¬(Survived(x)))"
+          ]
         }
       ]
     }

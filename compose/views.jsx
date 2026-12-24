@@ -714,10 +714,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   }, [root]);
   // S86: a worksheet in another idiom (aps: Altshuler, Parsons & Schwarzschild)
   // is composed by its own rules (LCFormat.candidateRulesFor) and written in its
-  // own notation. Its structures are given, so it raises nothing here.
+  // own notation. S161: it raises in the book's form (LCFormat.applyQRSL), where its file allows raising.
   const isIdiom = !!(set && set.idiom);
   const allow = isIdiom
-    ? Object.assign({}, allowed || { nn: true, shift: {}, showSpans: true }, { qr: false })
+    ? Object.assign({}, allowed || { nn: true, shift: {}, showSpans: true }, { qr: !!(set.config && set.config.qr) })
     : (allowed || { fa: true, pm: true, nn: true, pa: true, shift: {}, qr: false, showSpans: true });
   // The book's marker leaves (who_x, and) carry no translation of their own;
   // the rule at their mother reads them (RelPro, Conjunction).
@@ -838,6 +838,9 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   // fallback for single-child NN nodes so handle appears without forcing NN step.
   const isRaisable = (node) => {
     if (!allow.qr || shown) return false;
+    // S161: in the book raising makes the LF, which is then translated: the index is on the
+    // determiner from the start, so a phrase can be raised before it has a translation
+    if (isIdiom) return node !== root && !!(node.children && node.children.length) && window.LCFormat.raisableSL(node, set) && !window.LCFormat.raisedSL(root, node, set);
     // Binding case: a referential (type-e) DP may raise to bind a coindexed
     // free pronoun — only offered in multi-reading (bound/unbound) exercises.
     const bindingExercise = !!(problem.targets && problem.targets.length > 1);
@@ -871,10 +874,26 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     if (!allow.qr) return [];
     return D.allSNodes ? D.allSNodes(root) : [];
   }, [allow.qr, root]);
+  // The nodes one phrase can land at. In the aps idiom any node over it is one
+  // (S161): the book sets no limit, and the Wellformedness Filter does the rest.
+  const sitesOver = (id) => (isIdiom ? window.LCFormat.landingSitesSL(root, id)
+    : potentialDropZones.filter((n) => n.id !== id && !(D.isDominatedBy ? D.isDominatedBy(root, id, n.id) : false)));
+  // The tree with a phrase raised, and the ids of what the raise put in: `top` the
+  // node made at the landing site, `gap` what stays behind, `next` the node to go on from.
+  const raiseIds = (k) => (isIdiom ? { top: 'qradj-' + k, gap: 'qrv-' + k, next: 'qradj-' + k, fresh: ['qradj-' + k] }
+    : { top: 'qrs-' + k, gap: 'qrt-' + k, next: 'qrlp-' + k, fresh: ['qrs-' + k, 'qrlp-' + k, 'qridx-' + k] });
+  function raisedTree(id, site, bindIdx) {
+    if (isIdiom) return { tree: window.LCFormat.applyQRSL(root, id, site, set), idx: (root.__qrIndex || 0) + 1 };
+    const idx = bindIdx != null ? bindIdx : (root.__qrIndex || 0) + 1, tree = D.applyQR(root, id, site, idx);
+    tree.__qrIndex = Math.max(idx, root.__qrIndex || 0);
+    return { tree, idx };
+  }
+  // the index a phrase of the aps idiom carries
+  const slIndexAt = (id) => { const n = window.LCFormat.findNodeById(root, id), c = n && (n.children || []).find((x) => window.LCFormat.slIndexed(set, x.word)); return c ? window.LCFormat.slIndexed(set, c.word).index : ''; };
   // Filtered to valid sites during a drag
   const dropZones = React.useMemo(() => {
     if (!qrDrag || !allow.qr) return [];
-    return potentialDropZones.filter(n => n.id !== qrDrag.nodeId && !(D.isDominatedBy ? D.isDominatedBy(root, qrDrag.nodeId, n.id) : false));
+    return sitesOver(qrDrag.nodeId);
   }, [qrDrag, potentialDropZones, root, allow.qr]);
 
   // S108: while a phrase is dragged over a landing site, the tree is drawn as
@@ -891,28 +910,28 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const qrPreview = React.useMemo(() => {
     if (!qrAim || !qrAim.target) return null;
     try {
-      const idx = qrAim.bindIdx != null ? qrAim.bindIdx : (root.__qrIndex || 0) + 1;
-      const t = D.applyQR(root, qrAim.nodeId, qrAim.target, idx);
+      const { tree: t, idx } = raisedTree(qrAim.nodeId, qrAim.target, qrAim.bindIdx), ids = raiseIds(idx);
       const hide = new Set();
       (function walk(n, anc) {
-        if (n.id === 'qrt-' + idx) anc.forEach((a) => hide.add(a));
+        if (n.id === ids.gap) anc.forEach((a) => hide.add(a));
         (n.children || []).forEach((c) => walk(c, anc.concat(n.id)));
       })(t, []);
-      return { root: t, idx, hide, fresh: new Set(['qrs-' + idx, 'qrlp-' + idx, 'qridx-' + idx]), moved: qrAim.nodeId };
+      return { root: t, idx, hide, fresh: new Set(ids.fresh), moved: qrAim.nodeId };
     } catch (e) { return null; }
   }, [qrAim && qrAim.nodeId, qrAim && qrAim.target, root]);
   const drawLayout = React.useMemo(() => (qrPreview ? layoutTree(qrPreview.root, density, nodeWidthOf) : layout), [qrPreview, layout, density, nodeWidthOf]);
   function startQRDrag(e, node) {
     e.preventDefault(); e.stopPropagation();
+    if (window.ComposeCards) window.ComposeCards.the().hide();   // S161: the handle's own card would lie over the tree
     const m = getMeaning(node);
-    const bind = qrIndexFor(node);
+    const bind = isIdiom ? null : qrIndexFor(node);
     setQrDrag({ nodeId: node.id, label: node.word || node.label || '•', x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, moved: false, dropTarget: null, meaning: m, bindIdx: bind });
     // S108: the stage keeps the pointer for the whole drag, so a drag can run
     // past its edge (which scrolls it) and end anywhere; and when no landing
     // site is in view, the nearest one is brought in.
     const canvas = canvasRef.current;
     if (canvas) { try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* old browser */ } }
-    const sites = potentialDropZones.filter((n) => n.id !== node.id && !(D.isDominatedBy ? D.isDominatedBy(root, node.id, n.id) : false));
+    const sites = sitesOver(node.id);
     if (canvas && sites.length) {
       const cr = canvas.getBoundingClientRect();
       const boxOf = (id) => { const el = canvas.querySelector('.tree-wrap [data-nodeid="' + id + '"]'); return el ? el.getBoundingClientRect() : null; };
@@ -939,7 +958,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const cy = (e.clientY - wr.top) / zoom;
     const cur = qrDrag.dropTarget;
     const at = (id) => {
-      const want = qrPreview && id === cur ? 'qrs-' + qrPreview.idx : id;
+      const want = qrPreview && id === cur ? raiseIds(qrPreview.idx).top : id;
       const ln = drawLayout.nodes.find((n) => n.node.id === want);
       return ln ? Math.hypot(cx - ln.px, cy - (ln.py + 20)) : Infinity;
     };
@@ -971,10 +990,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     }
     if (qrDrag.dropTarget) {
       try {
-        const qrIdx = qrDrag.bindIdx != null ? qrDrag.bindIdx : (root.__qrIndex || 0) + 1;
-        let newTree = D.applyQR(root, qrDrag.nodeId, qrDrag.dropTarget, qrIdx);
-        newTree.__qrIndex = Math.max(qrIdx, root.__qrIndex || 0);
-        applyQRTree(newTree);
+        applyQRTree(raisedTree(qrDrag.nodeId, qrDrag.dropTarget, qrDrag.bindIdx).tree);
       } catch(e) { console.warn('QR failed:', e.message); }
     }
     setQrDrag(null);
@@ -985,8 +1001,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   // the ones the drag would accept: every clause node except the raising DP
   // itself and anything it dominates.
   function qrSitesFor(node) {
-    return potentialDropZones
-      .filter((n) => n.id !== node.id && !(D.isDominatedBy ? D.isDominatedBy(root, node.id, n.id) : false))
+    return sitesOver(node.id)
       .map((n) => ({ id: n.id, label: n.label || 'S', gloss: spanOf(n, 6, set) }));
   }
   function qrLabelFor(node) {
@@ -997,10 +1012,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     setChosen(null);
     if (!sites.length) {
       setLive('No landing site is available for ' + qrLabelFor(node) + '.');
-      setFb({ kind: 'info', msg: 'There is no clause node this phrase can raise to.' });
+      setFb({ kind: 'info', msg: 'There is no ' + (isIdiom ? '' : 'clause ') + 'node this phrase can raise to.' });
       return;
     }
-    setQrPick({ nodeId: node.id, label: qrLabelFor(node), bindIdx: qrIndexFor(node), sites });
+    setQrPick({ nodeId: node.id, label: qrLabelFor(node), bindIdx: isIdiom ? null : qrIndexFor(node), sites });
     setFb(null);
     setLive('Choose a landing site for ' + qrLabelFor(node) + '. ' + sites.length +
             (sites.length === 1 ? ' site' : ' sites') + ' available, use the arrow keys and press Enter.');
@@ -1016,18 +1031,16 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   function commitQRPick(siteId) {
     if (!qrPick) return;
     const site = qrPick.sites.find((x) => x.id === siteId);
-    const qrIdx = qrPick.bindIdx != null ? qrPick.bindIdx : (root.__qrIndex || 0) + 1;
     try {
-      const newTree = D.applyQR(root, qrPick.nodeId, siteId, qrIdx);
-      newTree.__qrIndex = Math.max(qrIdx, root.__qrIndex || 0);
+      const { tree: newTree, idx: qrIdx } = raisedTree(qrPick.nodeId, siteId, qrPick.bindIdx), copy = isIdiom ? slIndexAt(qrPick.nodeId) : '';
       // the new binder node applyQR builds; the focus effect sends focus there
-      focusAfterRef.current = 'qrlp-' + qrIdx;
+      focusAfterRef.current = raiseIds(qrIdx).next;
       lastPickedRef.current = null;
       setQrPick(null);
       if (focusModeRef.current) setFocusId(null);
       setLive('Raised ' + qrPick.label + ' to ' + (site ? site.label : 'the clause') +
-              '; trace t' + qrIdx + ' inserted. Focus is on the new lambda binder node, ' +
-              'which Predicate Abstraction resolves.');
+              (isIdiom ? '. A copy of the index ' + copy + ' stays where it was. Focus is on the node the two now make.'
+                : '; trace t' + qrIdx + ' inserted. Focus is on the new lambda binder node, which Predicate Abstraction resolves.'));
       applyQRTree(newTree);
     } catch (e) {
       setQrPick(null);
@@ -1141,7 +1154,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const [spent, setSpent] = useState({});
   const lastRefusalRef = useRef('');
   const wayRef = useRef(null);
-  const wayNode = selected && selected.mode === 'compose' && !chosen && !isIdiom && !LC_ASSESSMENT && !stuckHere(selected.node) ? selected.node : null;
+  const wayNode = selected && selected.mode === 'compose' && !chosen && !(isIdiom && !(allow.qr && problem.targets && problem.targets.length)) && !LC_ASSESSMENT && !stuckHere(selected.node) ? selected.node : null;
   const waySig = wayNode ? realChildren(wayNode).map((c) => { const m = getMeaning(c); return m ? E.typeToStr(m.type) : '?'; }).join(' ') : '';
   const wayTried = !!wayNode && (() => {
     const rules = rulesFor(wayNode);
@@ -1150,6 +1163,13 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   })();
   const wayOn = React.useMemo(() => {
     if (!wayTried) return null;
+    // S161: the book's trees. A quantifier among the daughters is a phrase that is still in
+    // place, or one that was raised to a node whose translation is no formula.
+    if (isIdiom) {
+      const kids = realChildren(wayNode), open = window.LCFormat.toRaiseSL(root, set).filter((n) => kids.some((c) => c.id === n.id));
+      if (open.length) return { shift: [], raise: open, undo: [], ids: new Set(open.map((n) => n.id)), says: 'Every rule is refused, so the tree has no translation with this phrase in place. Raise it: a copy of its index stays, which translates as a variable.' };
+      return slotHistory.length ? { shift: [], raise: [], undo: [], back: true, ids: new Set(), says: 'Every rule is refused, so this LF has no translation. Undo the raise, and adjoin the phrase to another node.' } : null;
+    }
     const landed = (n) => { const up = window.LCFormat.findParentOf(root, n.id); return !!up && up.children.some((c) => c !== n && isPA(c)); };
     try {
       const w = window.LCFormat.waysOn(set, root, wayNode, {
@@ -2531,7 +2551,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                     }
                   }}
                   onClick={(e) => { if (clickable) { e.stopPropagation(); if (mapMode) { openInFocus(node); return; } lastPickedRef.current = node.id; pickNode(node); } }}>
-                  {m && !m.shifted && !leaf && m.rule && m.rule !== 'lex' && <span className={'node-rule-tag' + (isRaisable(node) && !(shiftable && !sel) ? ' tag-left' : '')}>{m.rule}</span>}
+                  {m && !m.shifted && !leaf && m.rule && m.rule !== 'lex' && <span className={'node-rule-tag' + (isRaisable(node) && !(shiftable && !sel) ? ' tag-left' : '') + (String(m.rule).length > 5 ? ' tag-long' : '')}>{m.rule}</span>}
                   {shiftable && !sel && <span className="shift-dot" data-card="shift">{ico('type-shift', 14)}</span>}
                   {leaf
                     ? (tok.pronoun ? <span className="node-word">{tok.pronoun}<sub>{tok.trace}</sub></span>
@@ -2540,7 +2560,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                       : tok.vacuous ? <span className="node-word node-vacuous">{node.word}</span>
                       : <span className="node-word"><LeafWord set={set} word={node.word} /></span>)
                     : qrDrag && qrDrag.nodeId === node.id && !inPreview
-                      ? <span className="node-label qr-trace-preview">t<sub>{qrDrag.bindIdx != null ? qrDrag.bindIdx : (root.__qrIndex||0)+1}</sub></span>
+                      ? isIdiom ? <span className="node-label qr-trace-preview">{slIndexAt(node.id)}</span> : <span className="node-label qr-trace-preview">t<sub>{qrDrag.bindIdx != null ? qrDrag.bindIdx : (root.__qrIndex||0)+1}</sub></span>
                       : <><span className="node-label">{node.label || '•'}</span>
                           {allow.showSpans && !m && <span className="node-span-label">{spanOf(node, 4, set)}</span>}
                          </>}
@@ -2605,11 +2625,11 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         {/* S81: the keyboard route to QR. Offered for a raisable node whatever
             dock panel it opened (a resolved DP lands in view or shift mode, an
             unresolved NN-presolved one in compose mode). */}
-        {selected && !chosen && !qrPick && isRaisable(selected.node) && (
+        {selected && !chosen && !qrPick && !focusMode && isRaisable(selected.node) && (
           <div className="rule-row qr-raise-row">
             <button className="rule-card qr-raise-card" onClick={() => startQRPick(selected.node)}>
               <span className="rc-name">Raise{'\u2026'} <span className="rc-abbr">QR</span></span>
-              <span className="rc-desc">Move this quantifier to a clause node, leaving a trace behind. Shortcut: press R on a node in the tree.</span>
+              <span className="rc-desc">{isIdiom ? 'Adjoin this phrase to a node above it, leaving a copy of its index behind.' : 'Move this quantifier to a clause node, leaving a trace behind.'} Shortcut: press R on a node in the tree.</span>
             </button>
           </div>
         )}
@@ -2633,12 +2653,12 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                   onMouseLeave={() => setQrPick((q) => (q && q.hover === site.id ? Object.assign({}, q, { hover: null }) : q))}
                   onFocus={() => setQrPick((q) => (q ? Object.assign({}, q, { hover: site.id }) : q))}>
                   <span className="rc-name">{site.label} <span className="rc-abbr">{si + 1} of {qrPick.sites.length}</span></span>
-                  <span className="rc-desc">{site.gloss || 'this clause'}</span>
+                  <span className="rc-desc">{site.gloss || (isIdiom ? 'this node' : 'this clause')}</span>
                 </button>
               ))}
               <button className="btn-ghost" style={{ alignSelf: 'center' }} onClick={cancelQRPick}>Cancel</button>
             </div>
-            <div className="dock-hint" style={{ fontSize: 13 }}>Arrow keys move between sites, Enter raises, Escape cancels. The trace stays where the phrase was.</div>
+            <div className="dock-hint" style={{ fontSize: 13 }}>Arrow keys move between sites, Enter raises, Escape cancels. {isIdiom ? 'A copy of the index ' + slIndexAt(qrPick.nodeId) + ' stays' : 'The trace stays'} where the phrase was.</div>
           </>
         )}
 
@@ -2809,6 +2829,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                   <div className="way-on" ref={wayRef}>
                     <Feedback kind="info"><Glossed text={wayOn.says} /></Feedback>
                     <div className="focus-acts" role="group" aria-label="Ways on">
+                      {wayOn.back && <button type="button" className="btn-ghost focus-act way-act" onClick={undoQR}>{icoL('corner-up-left')}Undo raise</button>}
                       {wayOn.raise.map((n) => act(n, 'r', 'raise', 'Raise', () => startQRPick(n)))}
                       {wayOn.shift.map((n) => act(n, 's', 'type-shift', 'Type-shift', shift(n)))}
                       {wayOn.undo.map((n) => act(n, 'u', 'type-shift', 'Change the shift on', shift(n)))}

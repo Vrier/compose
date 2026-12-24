@@ -166,10 +166,13 @@ const OBJ = '[.S Frodo [.VP likes [.DP every hobbit ] ] ]';
 { // the aps idiom
   const st = open(library.find((w) => w.key === 'aps3.2-quantifiers').text), set = A.worksheetSet({ ...st, groups: [] }), allow = A.allowedOn(set);
   const sl = (tree, opts) => A.diagnoseTree(tree, set, allow, { lex: st.lex, ...opts }).issues[0];
-  const tree = st.groups[0].trees[0].tree, noTr = st.groups.find((g) => /no translation/.test(g.title)).trees[0].tree;
+  const tree = st.groups[0].trees[0].tree, noTr = '[.VP [.DP some_x bottle ] fell ]';
   ok(!sl(tree), 'aps: nothing to say of a good tree', tree);
+  ok(sl(noTr, { targets: ['x'] }).via === 'raising' && sl(noTr).level === 'info', 'aps: a base structure composes by raising (S161)', sl(noTr).msg);
+  allow.qr = false;
   ok(sl(noTr).level === 'info' && /^Translation stops at/.test(sl(noTr).msg), 'aps: a structure with no translation is an exercise');
   ok(sl(noTr, { targets: ['x'] }).level === 'warn', 'aps: a fault where a target is given');
+  allow.qr = true;
   ok(/index of `some_q9`/.test(sl('[.VP [.DP some_q9 bottle ] fell ]').msg), 'aps: an index nobody declared', sl('[.VP [.DP some_q9 bottle ] fell ]').msg);
   ok(/`zork` is not in the lexicon/.test(sl('[.VP zork fell ]').msg), 'aps: a word nobody entered');
 }

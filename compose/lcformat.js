@@ -1382,7 +1382,23 @@
     }
     return null;
   }
-  const raisableSL = (node, set) => slIndexOf(node, set) !== null;
+  // S161: where EvExist is on (chapter 4) the event phrase has a rule of its own and stays
+  const raisableSL = (node, set) => slIndexOf(node, set) !== null
+    && !(set.config && set.config.evex && (node.children || []).some((c) => /^∃_/.test(c.word || '')));
+  // A phrase with a copy of its index beside it is where it was raised to, by the
+  // student or in the tree as it was given (S161).
+  function raisedSL(root, node, set) {
+    const p = findParentOf(root, node.id), u = slIndexOf(node, set);
+    const copy = (n) => (n.children && n.children.length ? n.children.some(copy) : n.word === u);
+    if (p && /^qradj-/.test(String(p.id)) && p.children[0].id === node.id) return true;   // also where a later raise took the copy with it
+    return !!p && !!u && p.children.some((c) => c.id !== node.id && copy(c));
+  }
+  // The phrases of a tree that can still be raised, from the top down.
+  function toRaiseSL(root, set) {
+    const out = [];
+    (function walkTree(n) { if (n !== root && n.children && n.children.length && raisableSL(n, set) && !raisedSL(root, n, set)) out.push(n); (n.children || []).forEach(walkTree); })(root);
+    return out;
+  }
   function landingSitesSL(root, nodeId) {
     const out = [];
     (function walkTree(n) { if (n.id !== nodeId && n.children && n.children.length && findNodeById(n, nodeId)) out.push(n); (n.children || []).forEach(walkTree); })(root);
@@ -2121,7 +2137,7 @@
   // Universal module footer (W13f): mirror of engine.js.
   const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, applicable, candidateRules, inferType, expandList, refreshVars, SHIFTERS, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, applyQR, derivationToLaTeX,
     // the aps idiom (S86)
-    candidateRulesFor, slLeaf, slIndexed, slCategory, slKind, SL_CAT_NAME, SL_CAT_SHORT, SL_RULES, raisableSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
+    candidateRulesFor, slLeaf, slIndexed, slCategory, slKind, SL_CAT_NAME, SL_CAT_SHORT, SL_RULES, raisableSL, raisedSL, toRaiseSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
     // Lambda Calculator files (S91)
     isLC, parseIn, printIn, traceOf, treeIndexOf: indexOf, isVacuous, indexTypes, indexVar, plainLeaf, typedLeafIssues, leafMeaning, candidateFC, candidateEFA,
     readType, typeAlphaEqual, conversionStep, LBD_MESSAGE, compositionReach, waysOn,

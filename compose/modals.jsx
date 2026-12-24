@@ -27,6 +27,11 @@ function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly }
             <div className="rsv-rule-when"><span className="rsv-when-label">How to use:</span> {WHEN[k]}</div>
           </div>
         ))}
+        {allowed.qr && <div className="rsv-rule-card">
+          <div className="rsv-rule-hdr"><span className="rsv-name">Quantifier Raising</span></div>
+          <div className="rsv-rule-desc">A phrase with an indexed determiner is adjoined to a node above it, and a copy of its index stays where it stood. The result is an LF of the sentence.</div>
+          <div className="rsv-rule-when"><span className="rsv-when-label">How to use:</span> Drag the handle of the phrase to a node above it, or select the handle and choose a node. A phrase can be raised before it is translated.</div>
+        </div>}
         <div className="rsv-rule-card">
           <div className="rsv-rule-hdr"><span className="rsv-name">Wellformedness Filter</span></div>
           <div className="rsv-rule-desc">A potential translation is a translation only if it is a well-formed expression of SL (3). A rule the filter refuses is marked in red with the reason.</div>

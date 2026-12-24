@@ -89,9 +89,25 @@ function toDefaultIdiom(root, sol, set) {
   return { tree, root: dsol[droot.id] || null, rename };
 }
 
+/* ---- raising (S161) ------------------------------------------------------- */
+// Every LF of a tree the student can raise to in at most `max` steps: the phrases
+// `toRaiseSL` offers, each to every node over it, as the views do it.
+const bare = (t) => (t.children && t.children.length ? '[' + (t.label || '') + ' ' + t.children.map(bare).join(' ') + ']' : t.word);
+function lfsOf(root, set, max) {
+  const out = [{ root, steps: 0 }], seen = new Set([bare(root)]);
+  for (let i = 0; i < out.length; i++) {
+    if (out[i].steps === max) continue;
+    for (const n of F.toRaiseSL(out[i].root, set)) for (const site of F.landingSitesSL(out[i].root, n.id)) {
+      const t = F.applyQRSL(out[i].root, n.id, site.id, set), k = bare(t);
+      if (!seen.has(k)) { seen.add(k); out.push({ root: t, steps: out[i].steps + 1 }); }
+    }
+  }
+  return out;
+}
+
 /* ---- A–C: the aps worksheets ---------------------------------------------- */
 const lines = [];
-let solved = 0, blocked = 0, typedSteps = 0, plainSteps = 0;
+let raised = 0, solved = 0, blocked = 0, typedSteps = 0, plainSteps = 0;
 const sets = {};
 for (const file of fs.readdirSync(DIR).filter((f) => f.endsWith('.compose.json') && isAps(f)).sort()) {
   const key = file.replace('.compose.json', '');
@@ -102,8 +118,17 @@ for (const file of fs.readdirSync(DIR).filter((f) => f.endsWith('.compose.json')
   sets[key] = set;
   ok(set.idiom === 'aps' && set.notation === 'aps', key + ': idiom and notation');
   for (const g of set.groups) for (const p of g.problems) {
-    const id = key + ' | ' + g.id + '.' + p.id;
-    const root = F.parseTree(p.tree), sol = F.solveTree(root, set), r = sol[root.id];
+    const id0 = key + ' | ' + g.id + '.' + p.id;
+    const base = F.parseTree(p.tree), targets = p.targets && p.targets.length ? p.targets : [null];
+    const lfs = set.config.qr ? lfsOf(base, set, 3).map((x) => { const sol = F.solveTree(x.root, set); return Object.assign(x, { sol, r: sol[x.root.id] }); }) : null;
+    if (lfs && !(p.targets && p.targets.length)) ok(!lfs.some((x) => x.r && tstr(x.r.type) === 't'), id0 + ': no target, and yet an LF of it has a translation');
+    if (lfs && p.targets && p.targets.length > 1) ok(lfs.filter((x) => x.r && tstr(x.r.type) === 't').every((x) => p.targets.some((t) => E.equivACη(x.r.term, readSL(F.splitTarget(t, set.notation).formula)))), id0 + ': an LF gives a reading that is not asked for');
+    for (const [ti, target] of targets.entries()) {
+    const id = id0 + (targets.length > 1 ? ' t' + ti : '');
+    // the base structure where it translates as it stands, and otherwise the LF nearest to it that gives the target
+    const hit = target && lfs && !(F.solveTree(base, set)[base.id]) ? lfs.find((x) => x.r && sl(x.r.term) === F.splitTarget(target, set.notation).formula) : null;
+    if (hit) { raised++; ok(hit.steps <= 2, id + ': reached in ' + hit.steps + ' raises'); lines.push(id + ' | raised | ' + bare(hit.root)); }
+    const root = hit ? hit.root : base, sol = F.solveTree(root, set), r = sol[root.id];
     lines.push(id + ' | ' + (r ? sl(r.term) + ' :: ' + tstr(r.type) : 'NO TRANSLATION'));
 
     // C. the chooser at every node
@@ -135,7 +160,7 @@ for (const file of fs.readdirSync(DIR).filter((f) => f.endsWith('.compose.json')
     ok(!!r && tstr(r.type) === 't', id + ': no formula at the root');
     if (!r) continue;
     solved++;
-    const formula = F.splitTarget(p.targets[0], set.notation).formula;
+    const formula = F.splitTarget(target, set.notation).formula;
     ok(sl(r.term) === formula, id + ': prints ' + sl(r.term) + ' — target is ' + formula);
     ok(E.equivACη(r.term, readSL(formula)), id + ': not equivalent to its target');
     ok(E.alphaEqual(readSL(sl(r.term)), r.term), id + ': read(print(term)) is a different term');
@@ -152,9 +177,10 @@ for (const file of fs.readdirSync(DIR).filter((f) => f.endsWith('.compose.json')
       ok(!!d.root && E.equivACη(d.rename(r.term), d.root.term), id + ': the two idioms disagree — ' + d.tree + ' gives ' + (d.root ? E.toStr(d.root.term, -1, 'cc') : 'nothing'));
       lines.push(id + ' | default idiom | ' + d.tree + ' | ' + (d.root ? E.toStr(d.root.term, -1, 'cc') : 'NULL'));
     }
+    }
   }
 }
-ok(solved >= 25 && blocked >= 5, 'coverage: ' + solved + ' solved, ' + blocked + ' blocked');
+ok(solved >= 40 && raised >= 15 && blocked >= 2, 'coverage: ' + solved + ' solved, ' + blocked + ' blocked');
 
 /* ---- D. matching across notations ----------------------------------------- */
 const same = (a, b) => E.equivACη(readSL(a), readSL(b));
@@ -204,6 +230,14 @@ ok(F.splitTarget('every > some (inverse): ∀x.P(x)', 'cc').formula === '∀x.P(
   ok(!!ra && sl(ra.term) === '[∃y: Person(y)]([∀x: Dish(x)](Liked(x)(y)))', 'object raised, then subject: ' + (ra ? sl(ra.term) : 'none'));
   ok(!!rb && sl(rb.term) === '[∀x: Dish(x)]([∃y: Person(y)](Liked(x)(y)))', 'subject raised, then object: ' + (rb ? sl(rb.term) : 'none'));
   ok((a.children || []).length === 2 && !JSON.stringify(a).includes('"LP"') && !/"word":"\d+"/.test(JSON.stringify(a)), 'raising adds no binder node and no numeral');
+  // S161: what can still be raised, from the tree alone
+  ok(F.toRaiseSL(base, set).map((x) => x.id).join() === [subj.id, obj.id].join() && F.toRaiseSL(a, set).length === 0, 'a phrase with a copy of its index beside it is raised');
+  { const s4 = sets['aps3.4-modifiers'], t = F.parseTree('[.VP [.DP every_y musician ] [.V′ nominated herself_y ] ]'); ok(F.toRaiseSL(t, s4).length === 1, 'a pronoun with the index is no copy of it'); }
+  { const s4 = sets['aps4.1-events'], t = F.parseTree('[.TP Past [.EP ∃_e [.VP [.θP Agent Jack ] smiled ] ] ]'); ok(F.toRaiseSL(t, s4).length === 0 && F.toRaiseSL(t, sets['aps5.1-tense']).length === 1, 'the event phrase is raised where EvExist is off'); }
+  { const s5 = sets['aps5.1-tense'], t = F.parseTree('[.TP Past [.EP ∃_s [.VP be [.EP ∃_e [.VP [.θP Patient Jack ] falling ] ] ] ] ]'), id = (w) => find(t, w).id;
+    let x = F.applyQRSL(t, id('∃_e'), t.id, s5); x = F.applyQRSL(x, id('∃_s'), x.id, s5);
+    const m = F.solveTree(x, s5)[x.id];
+    ok(F.toRaiseSL(x, s5).length === 0 && !!m && E.freeVars(m.term).has('e'), 'raised in the wrong order the copy goes along: nothing is left to raise, and e is free'); }
   let threw = false; try { F.applyQRSL(base, obj.id, subj.id, set); } catch (e) { threw = true; }
   ok(threw, 'a landing site that does not dominate the phrase is refused');
   // raising to the lower node gives a structure the filter stops, as exercise (4.5) needs

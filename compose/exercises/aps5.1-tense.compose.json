@@ -3,7 +3,7 @@
   "id": "aps5.1-tense",
   "idiom": "aps",
   "title": "Tense and Aspect (§5.1–5.3)",
-  "subtitle": "Altshuler, Parsons & Schwarzschild: tense, the progressive and the perfect, with each structure given",
+  "subtitle": "Altshuler, Parsons & Schwarzschild: tense, the progressive and the perfect, with each LF given, then base structures to raise",
   "meta": {
     "source": "after Altshuler, Parsons & Schwarzschild, A Course in Semantics (MIT Press, 2019)"
   },
@@ -100,13 +100,14 @@
       "predCon": true,
       "indexedDaughter": true,
       "conjunction": false
-    }
+    },
+    "quantifierRaising": true
   },
   "exercises": [
     {
       "id": "A",
       "title": "A. Tense (§5.1.3)",
-      "instructions": "A tense translates as a one-place predicate of events and states. EvExist is eliminated in this chapter (§5.4). The event phrase has an indexed daughter, so IndexedDaughter translates it as a quantifier and Quantifier Raising can adjoin it to TP. The first tree is the base structure of Jack fell (figure 5.4) and has no translation. The second is its LF (figure 5.5).",
+      "instructions": "A tense translates as a one-place predicate of events and states. EvExist is eliminated in this chapter (§5.4). The event phrase has an indexed daughter, so IndexedDaughter translates it as a quantifier and Quantifier Raising can adjoin it to TP. The first tree is the base structure of Jack fell (figure 5.4), which has no translation until its event phrase is raised. The second is its LF as the book gives it (figure 5.5).",
       "derivations": [
         {
           "id": "d1",
@@ -114,7 +115,10 @@
           "tree": "[.TP Past [.EP ∃_e [.VP [.θP Patient Jack ] fell ] ] ]",
           "reading": {
             "section": "5.1.3"
-          }
+          },
+          "targets": [
+            "[∃e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"
+          ]
         },
         {
           "id": "d2",
@@ -188,6 +192,29 @@
           "reading": {
             "section": "5.1.3"
           }
+        }
+      ]
+    },
+    {
+      "id": "E",
+      "title": "E. Two event phrases to raise (§5.2.2, §5.3.1)",
+      "instructions": "Each tree is a base structure with one event phrase inside another. Quantifier Raising applies to both, first the higher, then the lower. Adjoin each to TP, then translate the LF.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Jack was falling.",
+          "tree": "[.TP Past [.EP ∃_s [.VP be [.EP ∃_e [.VP [.θP Patient Jack ] falling ] ] ] ] ]",
+          "targets": [
+            "[∃e: (Patient(Jack) ⊓ Fall)(e)]([∃s: InProgress(e)(s)](Past(s)))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Jack has spoken.",
+          "tree": "[.TP Pres [.EP ∃_s [.VP have [.EP ∃_e [.VP [.θP Agent Jack ] spoken ] ] ] ] ]",
+          "targets": [
+            "[∃e: (Agent(Jack) ⊓ Speak)(e)]([∃s: Completed(e)(s)](Pres(s)))"
+          ]
         }
       ]
     }

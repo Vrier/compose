@@ -319,7 +319,7 @@
     try {
       const wanted = new Set();
       for (const str of targets || []) { const t = F.readTarget(set, str).term; if (t) E.freeVars(t).forEach((v) => wanted.add(v)); }
-      E.freeVars(term).forEach((v) => { if (!free && /^[xwp]\d+$/.test(v) && v !== 'w0' && !wanted.has(v)) free = v; });
+      E.freeVars(term).forEach((v) => { if (!free && (/^[xwp]\d+$/.test(v) || (set && set.idiom && set.typeEnv && set.typeEnv[v] !== undefined && (set.constEnv || {})[v] === undefined)) && v !== 'w0' && !wanted.has(v)) free = v; });
     } catch (e) { free = null; }
     if (free) {
       const name = free.replace(/\d/g, (d) => '\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089'[d]);

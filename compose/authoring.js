@@ -435,9 +435,21 @@
     const o = opts || {}, state = { complete: true, until: Date.now() + (o.budget || 1e9) }, list = [];
     if (!text(src) || !set) return { list, complete: false };
     const root = F.parseTree(text(src));
-    if (set.idiom === 'aps') {          // the structures are given: nothing raises
-      const m = F.solveTree(root, set)[root.id];
-      return { list: m ? [{ term: m.term, type: m.type, raised: 0, shifts: [] }] : [], complete: true };
+    if (set.idiom === 'aps') {          // the book's own raising, where the worksheet has it (S161)
+      const queue = [{ tree: root, raised: 0 }], seen = {}, shape = (t) => JSON.stringify(t, (k, v) => (k === 'id' || k === '__qrIndex' ? undefined : v));
+      for (let done = 0; queue.length; done++) {
+        if (done >= TREES || Date.now() > state.until) { state.complete = false; break; }
+        const { tree, raised } = queue.shift(), m = F.solveTree(tree, set)[tree.id];
+        if (m && m.type === 't' && !list.some((x) => E.equivACη(x.term, m.term))) list.push({ term: m.term, type: m.type, raised, shifts: [] });
+        if (!allow.qr) { if (m && !list.length) list.push({ term: m.term, type: m.type, raised, shifts: [] }); continue; }
+        for (const n of F.toRaiseSL(tree, set)) for (const s of F.landingSitesSL(tree, n.id)) {
+          const t = F.applyQRSL(tree, n.id, s.id, set), k = shape(t);
+          if (seen[k]) continue;
+          seen[k] = true;
+          if (raised < RAISES) queue.push({ tree: t, raised: raised + 1 }); else state.complete = false;
+        }
+      }
+      return { list, complete: state.complete };
     }
     // a name may raise to bind a pronoun, where the exercise asks for more than one reading
     const bind = (o.targets || []).filter(Boolean).length > 1 ? pronounIn(root) : null;
@@ -774,7 +786,7 @@
 
     const sol = F.solveTree(root, set);
     if (sol[root.id]) { out.ok = true; out.term = sol[root.id].term; out.type = sol[root.id].type; }
-    if (set.idiom === 'aps') { diagnoseSL(root, set, sol, out, opts); return out; }
+    if (set.idiom === 'aps') { diagnoseSL(root, set, sol, out, opts, allow, src); return out; }
 
     const reach = F.compositionReach(root, set, allow);
     if (reach.failures.length) {
@@ -824,7 +836,7 @@
   // The same questions in the aps idiom, whose solver follows the worksheet's
   // rules. There a structure with no translation is an exercise of its own and
   // needs no mark; it is a fault only where a target is given.
-  function diagnoseSL(root, set, sol, out, opts) {
+  function diagnoseSL(root, set, sol, out, opts, allow, src) {
     if (out.ok) return;
     out.stops = true;
     const target = !!(opts && (opts.targets || []).filter(Boolean).length);
@@ -841,6 +853,12 @@
     (function walk(n) { if (at || isLeaf(n)) return; n.children.forEach(walk); if (!at && !sol[n.id] && n.children.every(done)) at = n; })(root);
     const cat = (n) => { const m = sol[n.id], c = m && F.slCategory(m); return c ? nodeName(n) + ' is ' + F.SL_CAT_NAME[c] : null; };
     const kids = at ? at.children.map(cat).filter(Boolean) : [];
+    // S161: a base structure, which the student raises into an LF
+    if (!extra && allow && allow.qr && F.toRaiseSL(root, set).length && meaningsOf(src, set, allow, { budget: 400 }).list.length) {
+      out.issues.push({ kind: 'byhand', level: 'info', via: 'raising', msg: 'This is a base structure. It has a translation once a phrase is raised, which the student does.' });
+      out.stops = false;
+      return;
+    }
     out.issues.push(extra || { kind: 'stops', level: target ? 'warn' : 'info', msg: at ? 'Translation stops at ' + (at.label ? code(at.label) : nodeName(at)) + (kids.length ? ': ' + listOf(kids) : '') + '.' : 'The tree has no translation.' });
   }
 

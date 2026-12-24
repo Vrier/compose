@@ -27,6 +27,10 @@ aps3.2-quantifiers | i-d1 | \lnot (\mathit{Sing}(\mathit{Jack}))
 aps3.2-quantifiers | i-d2 | \lnot ([\forall x\colon \mathit{Character}(x)](\mathit{Survived}(x)))
 aps3.2-quantifiers | i-d3 | [\forall x\colon \mathit{Character}(x)](\lnot (\mathit{Survived}(x)))
 aps3.2-quantifiers | i-d1 | UNSOLVED
+aps3.2-quantifiers | i-d2 | UNSOLVED
+aps3.2-quantifiers | i-d3 | UNSOLVED
+aps3.2-quantifiers | i-d1 | UNSOLVED
+aps3.2-quantifiers | i-d2 | UNSOLVED
 aps3.4-modifiers | i-d1 | (\mathit{Sang} \sqcap \mathit{Quiet})(\mathit{Jack})
 aps3.4-modifiers | i-d1 | F | % ============================================================
 aps3.4-modifiers | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
@@ -53,6 +57,8 @@ aps3.4-modifiers | i-d1 | (\mathit{Sings}(\mathit{Maria}) \mathbin{\&} \mathit{D
 aps3.4-modifiers | i-d1 | [\forall y\colon \mathit{Musician}(y)](\mathit{Nominated}(y)(y))
 aps3.4-modifiers | i-d2 | \mathit{Smiled}(y)
 aps3.4-modifiers | i-d1 | UNSOLVED
+aps3.4-modifiers | i-d2 | UNSOLVED
+aps3.4-modifiers | i-d3 | UNSOLVED
 aps4.1-events | i-d1 | [\exists e\colon \mathit{Event}(e)]((\mathit{Agent}(\mathit{Jill}) \sqcap (\mathit{Called} \sqcap \mathit{Patient}(\mathit{Jack})))(e))
 aps4.1-events | i-d1 | F | % ============================================================
 aps4.1-events | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
@@ -84,6 +90,8 @@ aps4.1-events | i-d1 | F | \end{forest}
 aps4.1-events | i-d1 | F | 
 aps4.1-events | i-d1 | [\exists x\colon \mathit{Wedding}(x)]([\exists e\colon \mathit{Event}(e)]((\mathit{Agent}(\mathit{Jack}) \sqcap ((\mathit{Discussed} \sqcap \mathit{Patient}(x)) \sqcap \mathit{In}(\mathit{Boston})))(e)))
 aps4.1-events | i-d1 | [\forall x\colon \mathit{Tourist}(x)]([\exists e\colon \mathit{Event}(e)]((\mathit{Agent}(x) \sqcap \mathit{Smiled})(e)))
+aps4.1-events | i-d2 | UNSOLVED
+aps4.1-events | i-d1 | UNSOLVED
 aps4.1-events | i-d2 | UNSOLVED
 aps5.1-tense | i-d1 | UNSOLVED
 aps5.1-tense | i-d2 | [\exists e\colon (\mathit{Patient}(\mathit{Jack}) \sqcap \mathit{Fall})(e)](\mathit{Past}(e))
@@ -119,6 +127,8 @@ aps5.1-tense | i-d1 | [\exists e\colon (\mathit{Patient}(\mathit{Jack}) \sqcap \
 aps5.1-tense | i-d1 | [\exists e\colon (\mathit{Agent}(\mathit{Jack}) \sqcap \mathit{Speak})(e)]([\exists s\colon \mathit{Completed}(e)(s)](\mathit{Pres}(s)))
 aps5.1-tense | i-d1 | UNSOLVED
 aps5.1-tense | i-d2 | [\mathrm{No}\,e\colon (\mathit{Patient}(\mathit{Jack}) \sqcap \mathit{Fall})(e)](\mathit{Past}(e))
+aps5.1-tense | i-d1 | UNSOLVED
+aps5.1-tense | i-d2 | UNSOLVED
 barwise-cooper | i-d1 | \forall x.\mathit{man}(x) \rightarrow \mathit{walk}(x)
 barwise-cooper | i-d1 | F | % ============================================================
 barwise-cooper | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com

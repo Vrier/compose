@@ -3,7 +3,7 @@
   "id": "aps3.4-modifiers",
   "idiom": "aps",
   "title": "Modifiers, Relative Clauses, Coordination and Pronouns (§3.4–3.7)",
-  "subtitle": "Altshuler, Parsons & Schwarzschild: PredCon, RelPro, Conjunction and Pronoun, with each structure given",
+  "subtitle": "Altshuler, Parsons & Schwarzschild: PredCon, RelPro, Conjunction and Pronoun, with each LF given, then base structures to raise",
   "meta": {
     "source": "after Altshuler, Parsons & Schwarzschild, A Course in Semantics (MIT Press, 2019)"
   },
@@ -167,7 +167,8 @@
       "indexedDaughter": true,
       "conjunction": true,
       "relPro": true
-    }
+    },
+    "quantifierRaising": true
   },
   "exercises": [
     {
@@ -266,16 +267,35 @@
     },
     {
       "id": "E",
-      "title": "E. An object determiner phrase left in place (§3.3)",
-      "instructions": "This tree is the base structure of Jack met every actor who Sue likes, with the determiner phrase in object position. Every rule is refused at the node above met. Read the reason given for each.",
+      "title": "E. From the base structure to an LF (§3.3–3.7)",
+      "instructions": "Each tree is a base structure. The determiner phrase has a relative clause or a prepositional phrase inside it, or a pronoun with its index beside it. Raise the phrase to a node above it, then translate the LF.",
       "derivations": [
         {
           "id": "d1",
-          "sentence": "Jack met every actor who Sue likes. (left in place)",
+          "sentence": "Jack met every actor who Sue likes.",
           "tree": "[.VP Jack [.V′ met [.DP every_z [.NP actor [.CP who_x [.VP Sue [.V′ likes x ] ] ] ] ] ] ]",
           "reading": {
             "section": "3.3"
-          }
+          },
+          "targets": [
+            "[∀z: (Actor ⊓ λx.Likes(x)(Sue))(z)](Met(z)(Jack))"
+          ]
+        },
+        {
+          "id": "d2",
+          "sentence": "Jack discussed a wedding in Boston.",
+          "tree": "[.VP Jack [.V′ discussed [.DP a_x [.NP wedding [.PP in Boston ] ] ] ] ]",
+          "targets": [
+            "[∃x: (Wedding ⊓ In(Boston))(x)](Discussed(x)(Jack))"
+          ]
+        },
+        {
+          "id": "d3",
+          "sentence": "Every musician nominated herself.",
+          "tree": "[.VP [.DP every_y musician ] [.V′ nominated herself_y ] ]",
+          "targets": [
+            "[∀y: Musician(y)](Nominated(y)(y))"
+          ]
         }
       ]
     }

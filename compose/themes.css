@@ -3387,6 +3387,8 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
 .lk[data-lk="b"] { --lk: var(--link-b); border-bottom-style: dashed; }
 /* the raise handle takes the corner the rule's tag has on other nodes */
 .node-rule-tag.tag-left { right: auto; left: -9px; }
+/* S161: a rule named in full ends where the raise handle begins */
+.node-rule-tag.tag-left.tag-long { left: auto; right: calc(16px / var(--tree-zoom, 1)); }
 .node-box[data-lk], .ft-ghost[data-lk] { --lk: var(--link-a); outline: 2px solid var(--lk); outline-offset: 2px; }
 .node-box[data-lk="b"], .ft-ghost[data-lk="b"] { --lk: var(--link-b); outline-style: dashed; }
 .pc-tok.lk[data-lk] { border-bottom: 0; box-shadow: 0 1.5px 0 var(--lk); border-radius: 0; }

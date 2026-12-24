@@ -711,6 +711,64 @@ const JOURNEYS = [
     must((await p.locator('.lcard-title').first().innerText()) === 'Quantifier', 'a category has its card');
   }],
 
+  // S161: the raising of S108 in the book's form: before anything is translated, to any node over the phrase, with a copy
+  // of the index left and no binder; a phrase left in place is pointed to; and the two LFs are two readings to find
+  ['raising in the Altshuler, Parsons & Schwarzschild worksheets', 'desk', async ({ p, base }) => {
+    const set = sheet('aps3.2-quantifiers');
+    const E0 = set.groups.findIndex((g) => /^E\./.test(g.title)), F0 = set.groups.findIndex((g) => /^F\./.test(g.title)), item = (g, i) => set.groups.slice(0, g).reduce((n, x) => n + x.problems.length, 0) + i;
+    const DP = (word) => '.tree-node:has(.node-label:text-is("DP")):has(.node-span-label:text-is("' + word + '"))';
+    const words = () => p.locator('.tree-wrap .node-word').allInnerTexts();
+    const rule = async (sel, name, ans) => { await click(p, sel); await click(p, card(name)); if (ans) { await p.locator('.dock input').first().fill(ans); await p.keyboard.press('Enter'); } };
+    await openSheet(p, base, 'aps3.2-quantifiers');
+    // dragged, before anything is translated
+    await p.locator('.colx-item').nth(item(E0, 2)).click();
+    await seen(p, '.qr-handle');
+    must(await count(p, '.qr-handle') === 1, 'one phrase can be raised');
+    const from = await still(p, '.qr-handle'), top = await still(p, '.node-box:has(.node-label:text-is("VP"))');
+    await p.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await p.mouse.down();
+    await p.mouse.move(from.x - 40, from.y - 40, { steps: 5 });
+    await p.mouse.move(top.x + top.width / 2, top.y + top.height / 2, { steps: 12 });
+    await seen(p, '.node-box.qr-slot');
+    must(!(await count(p, '.lcard')), 'no card lies over the tree');
+    await p.mouse.up();
+    await until(p, () => Array.from(document.querySelectorAll('.tree-wrap .node-word')).filter((x) => x.textContent.trim() === 'x').length === 1);
+    must(!(await words()).some((w) => /^t\s*\d|^\d/.test(w.trim())) && !(await count(p, ".qr-handle")), 'a copy of the index, no trace and no binder, and nothing left to raise');
+    await rule(DP('the bottle') + ' .node-box', 'IndexedDaughter', '[The x: Bottle(x)]');
+    await rule('.node-box:has(.node-label:text-is("V′"))', 'Merge');
+    await rule('.node-box.available:has(.node-label:text-is("VP"))', 'Merge');
+    await rule('.node-box.available:has(.node-label:text-is("VP"))', 'Merge', '[The x: Bottle(x)](Opened(x)(Henry))');
+    await isSolved(p);
+    // translated in place first: every rule is refused, and the way on is offered
+    await p.locator('.colx-item').nth(item(E0, 0)).click();
+    await rule(DP('some bottle') + ' .node-box', 'IndexedDaughter', '[∃x: Bottle(x)]');
+    await click(p, '.node-box.available');
+    for (const r of ['Merge', 'IndexedDaughter']) await click(p, card(r));
+    await seen(p, '.way-act');
+    must(/no translation/.test(await p.locator('.way-on').innerText()), 'the dock says why');
+    await click(p, '.way-act');
+    must(/copy of the index x/.test(await p.locator('.dock').innerText()), 'what stays is named');
+    await click(p, '.qr-site');
+    await until(p, () => Array.from(document.querySelectorAll('.tree-wrap .node-word')).some((x) => x.textContent.trim() === 'x'));
+    must(await count(p, '.tree-wrap .ty-cat[data-card="cat:quantifier"]') === 1, 'the phrase keeps its translation');
+    // two readings, with the keyboard: the phrase raised second has the wider scope
+    await p.locator('.colx-item').nth(item(F0, 0)).click();
+    await until(p, () => document.querySelectorAll('.qr-handle').length === 2);
+    const raise = async (word) => { await p.locator(DP(word) + ' .node-box').focus(); await p.keyboard.press('r'); await seen(p, '.qr-site'); must(await count(p, '.qr-site') === 2, 'every node over the phrase is a landing site'); await p.locator('.qr-site').first().focus(); await p.keyboard.press('Enter'); };
+    await raise('every dish'); await until(p, () => document.querySelectorAll('.qr-handle').length === 1);
+    await raise('some person'); await until(p, () => !document.querySelector('.qr-handle'));
+    await rule(DP('some person') + ' .node-box', 'IndexedDaughter', '[∃y: Person(y)]');
+    await rule(DP('every dish') + ' .node-box', 'IndexedDaughter', '[∀x: Dish(x)]');
+    await rule('.node-box.available', 'Merge');
+    await rule('.node-box.available', 'Merge');
+    await rule('.node-box.available', 'Merge', '[∀x: Dish(x)](Liked(x)(y))');
+    await rule('.node-box.available', 'Merge', '[∃y: Person(y)]([∀x: Dish(x)](Liked(x)(y)))');
+    await until(p, () => /Reading found: some > every/.test(document.querySelector('.dock').innerText));
+    await click(p, '.reading-next');
+    await until(p, () => document.querySelectorAll('.qr-handle').length === 2);
+    must(await count(p, '.tree-wrap .ty-cat[data-card="cat:quantifier"]') === 2, 'the quantifiers stay for the other reading');
+  }],
+
   ['a marked word in a message of the editor', 'desk', async ({ p, base }) => {
     await p.goto(base + '/?editor=1');
     const entry = async (i, word, meaning) => { await p.locator('input[placeholder^="e.g. runs"]').nth(i).fill(word); await p.locator('input[placeholder^="e.g. Lx"]').nth(i).fill(meaning); };

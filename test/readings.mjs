@@ -41,6 +41,11 @@ function begin(set, problem, kept) {
 const rootOf = (d) => d.tree || d.base;
 const meaning = (d, x, sol) => d.meanings[x.id] || (leaf(x) ? sol[x.id] || null : null);
 function raise(d, words, clause) {
+  if (d.set.idiom) {          // S161: the book's raising, to any node over the phrase
+    const root = rootOf(d), dp = find(root, words), tree = F.applyQRSL(root, dp.id, F.landingSitesSL(root, dp.id)[clause || 0].id, d.set);
+    d.meanings = R.afterRaise(root, tree, d.meanings); d.tree = tree;
+    return d;
+  }
   const root = rootOf(d), dp = find(root, words), sites = F.allSNodes(root).filter((s) => F.isDominatedBy(root, s.id, dp.id));
   const tree = F.applyQR(root, dp.id, (clause ? sites[clause] : sites[0]).id, F.raiseIndex(d.set, root, dp.id));
   d.meanings = R.afterRaise(root, tree, d.meanings); d.tree = tree;
@@ -57,6 +62,7 @@ function shift(d, word, key) {
 // Composes every node with a meaning to give; a clause of events is closed as it is in chapter 11.
 function finish(d) {
   const root = rootOf(d), sol = F.solveTree(root, d.set);
+  if (d.set.idiom) { (function go(x) { if (leaf(x)) return; x.children.forEach(go); if (!d.meanings[x.id] && sol[x.id]) d.meanings = Object.assign({}, d.meanings, { [x.id]: sol[x.id] }); })(root); return d; }
   (function go(x) {
     if (leaf(x)) return;
     x.children.forEach(go);
@@ -119,7 +125,7 @@ for (const { key, set } of library) for (const g of set.groups) for (const p of 
     ok(R.slots(p, set, found).every((s) => s.done && s.name), name + ': and every slot is filled');
   }
 }
-ok(items === 20 && readings === 82, 'the library has its readings', items + ' ' + readings);
+ok(items === 22 && readings === 90, 'the library has its readings', items + ' ' + readings);
 
 /* ---- B. one sentence by every route --------------------------------------- */
 {
@@ -170,6 +176,19 @@ ok(items === 20 && readings === 82, 'the library has its readings', items + ' ' 
   const f = go([O]), before = Object.keys(f.meanings).length; raise(f, 'every human');
   const over = (function go2(x) { const t = String(x.id).indexOf('qrt-') === 0; const k = (x.children || []).map(go2); const has = t || k.some(Boolean); if (has && !leaf(x) && f.meanings[x.id]) fails.push('a node over the trace keeps its meaning: ' + x.label); return has; })(f.tree);
   ok(over && Object.keys(f.meanings).length < before, 'raising clears what was composed with the phrase in place');
+}
+{ // S161: the same store, slots and words for the book's raising, which adds no binder
+  const { set } = library.find((w) => w.key === 'aps3.2-quantifiers'), g = set.groups.find((x) => /^F\./.test(x.title)), [p, q] = g.problems;
+  const a = finish(raise(raise(begin(set, p), 'every_x dish'), 'some_y person')), b = finish(raise(raise(begin(set, p), 'some_y person'), 'every_x dish'));
+  const ra = enter(p, set, [], a), rb = enter(p, set, ra.found, b);
+  ok(ra.v.t === 0 && ra.w.route === 'raise' && ra.w.how === 'every dish raised over ⟨_ liked _⟩, then some person over it', 'aps: some > every, in words', ra.w.how);
+  ok(rb.v.t === 1 && R.count(p, rb.found) === 2, 'aps: and every > some');
+  const low = finish(raise(begin(set, q), 'every_x character', 1)), high = finish(raise(begin(set, q), 'every_x character', 0));
+  ok(enter(q, set, [], low).v.t === 0 && enter(q, set, [], high).v.t === 1 && /raised over ⟨/.test(enter(q, set, [], low).w.how), 'aps: the landing site is told', enter(q, set, [], low).w.how);
+  const kept = R.keptOf(a.base, a.tree, a.meanings);
+  ok(Object.keys(kept).some((id) => E.toStr(kept[id].term, -1, 'aps') === '[∀x: Dish(x)]') && !kept[a.base.id], 'aps: the quantifiers stay for the next reading');
+  const e = begin(set, p); raise(e, 'every_x dish'); ok(!Object.keys(e.meanings).length && String(e.tree.id).indexOf('qradj-') === 0, 'aps: a phrase is raised before anything is translated');
+  const whole = finish(begin(set, p)), n = Object.keys(whole.meanings).length; raise(whole, 'every_x dish'); ok(Object.keys(whole.meanings).length <= n && Object.keys(whole.meanings).length > 0, 'aps: and after, with the phrases kept');
 }
 { // more than one clause: the landing site is told
   const { set } = library.find((w) => w.key === 'ch13.5-dere'), p = set.groups[2].problems[0], low = finish(raise(begin(set, p), 'a dragon', 1)), high = finish(raise(begin(set, p), 'a dragon', 0)), flat = finish(begin(set, p));

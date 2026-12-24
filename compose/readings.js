@@ -36,12 +36,14 @@
   const total = (problem) => targetsOf(problem).length * (byBoth(problem) ? ROUTES.length : 1);
 
   /* ---- the tree ----------------------------------------------------------- */
-  const isRaise = (n) => /^qrs-/.test(String(n.id)) && n.children.length === 2;
+  // S161: `qradj-` and `qrv-` are the raises of the aps idiom, which add no binder:
+  // the phrase, the node it is adjoined to, and the copy of its index
+  const isRaise = (n) => /^(qrs|qradj)-/.test(String(n.id)) && n.children.length === 2;
   const chainOf = (m) => (m && m.shifted ? (m.shiftChain && m.shiftChain.length ? m.shiftChain : [{ op: m.op, rule: m.rule }]) : []);
   // The words under a node, with a gap where a phrase was raised from. An index
   // and a binder that raising put there are not words.
   function wordsOf(n) {
-    if (isLeaf(n)) return /^qrt-/.test(String(n.id)) ? ['_'] : /^qridx-/.test(String(n.id)) || !n.word ? [] : [F.plainLeaf(n.word).replace(/_/g, ' ')];
+    if (isLeaf(n)) return /^(qrt|qrv)-/.test(String(n.id)) ? ['_'] : /^qridx-/.test(String(n.id)) || !n.word ? [] : [F.plainLeaf(n.word).replace(/_[a-z]['’]?$/, '').replace(/_/g, ' ')];
     return n.children.reduce((a, c) => a.concat(wordsOf(c)), []);
   }
   const phrase = (n) => wordsOf(n).join(' ');
@@ -56,8 +58,8 @@
       const ops = chainOf(meanings && meanings[n.id]).filter((s) => SCOPE_SHIFTS.indexOf(s.op) !== -1);
       if (ops.length) shifts.push({ names: ops.map((s) => (F.SHIFTERS.find((x) => x.key === s.op) || {}).name || s.rule), on: phrase(n) });
       if (!isRaise(n)) return;
-      const dp = n.children[0], sister = n.children[1], clause = sister.children && sister.children[1];
-      const sites = F.allSNodes(base).filter((s) => F.isDominatedBy(base, s.id, dp.id)).length;
+      const dp = n.children[0], sister = n.children[1], own = /^qradj-/.test(String(n.id)), clause = own ? sister : sister.children && sister.children[1];
+      const sites = own ? F.landingSitesSL(base, dp.id).length : F.allSNodes(base).filter((s) => F.isDominatedBy(base, s.id, dp.id)).length;
       raises.push({ phrase: phrase(dp), over: clause && isRaise(clause) ? '' : clause && sites > 1 ? phrase(clause) : null });
     })(root);
     const how = raises.map((r, i) => (i ? 'then ' + r.phrase + (r.over === '' ? ' over it' : ' raised') : r.phrase + ' raised') + (r.over ? ' over ⟨' + r.over + '⟩' : ''))
@@ -105,7 +107,7 @@
     const old = {}, out = {};
     (function ids(n) { old[n.id] = true; (n.children || []).forEach(ids); })(before);
     (function walk(n) {
-      const moved = (n.children || []).map(walk).some(Boolean) || (/^qrt-/.test(String(n.id)) && !old[n.id]);
+      const moved = (n.children || []).map(walk).some(Boolean) || (/^(qrt|qrv)-/.test(String(n.id)) && !old[n.id]);
       if (!moved && meanings[n.id]) out[n.id] = meanings[n.id];
       return moved;
     })(after);

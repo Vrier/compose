@@ -3425,6 +3425,8 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
 .lk[data-lk="b"] { --lk: var(--link-b); border-bottom-style: dashed; }
 /* the raise handle takes the corner the rule's tag has on other nodes */
 .node-rule-tag.tag-left { right: auto; left: -9px; }
+/* S161: a rule named in full ends where the raise handle begins */
+.node-rule-tag.tag-left.tag-long { left: auto; right: calc(16px / var(--tree-zoom, 1)); }
 .node-box[data-lk], .ft-ghost[data-lk] { --lk: var(--link-a); outline: 2px solid var(--lk); outline-offset: 2px; }
 .node-box[data-lk="b"], .ft-ghost[data-lk="b"] { --lk: var(--link-b); outline-style: dashed; }
 .pc-tok.lk[data-lk] { border-bottom: 0; box-shadow: 0 1.5px 0 var(--lk); border-radius: 0; }
@@ -4499,7 +4501,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 </script>
 <script>
 window.COMPOSE_CURATED = [{"code":"PCZKJ5","kind":"worksheet","key":"aps3.2-quantifiers","title":"Translation and Quantificational Determiner Phrases (§3.2–3.3)","url":"/?code=PCZKJ5"},{"code":"8VDK3T","kind":"worksheet","key":"aps3.4-modifiers","title":"Modifiers, Relative Clauses, Coordination and Pronouns (§3.4–3.7)","url":"/?code=8VDK3T"},{"code":"KXJJAS","kind":"worksheet","key":"aps4.1-events","title":"Events and Thematic Roles (§4.1–4.2, §4.6)","url":"/?code=KXJJAS"},{"code":"6GCTXE","kind":"worksheet","key":"aps5.1-tense","title":"Tense and Aspect (§5.1–5.3)","url":"/?code=6GCTXE"},{"code":"VRAQC9","kind":"worksheet","key":"barwise-cooper","title":"Barwise & Cooper 1981: Generalized Quantifiers and Natural Language","url":"/?code=VRAQC9"},{"code":"ZTVEGQ","kind":"worksheet","key":"ch6.1-fa","title":"Function Application (§6.3–6.5)","url":"/?code=ZTVEGQ"},{"code":"6U82QI","kind":"worksheet","key":"ch6.2-quant","title":"Quantifiers (§6.6)","url":"/?code=6U82QI"},{"code":"MQ6GK7","kind":"worksheet","key":"ch7.1-adj","title":"Adjectives & Predicate Modification (§7.2)","url":"/?code=MQ6GK7"},{"code":"H4YJ6X","kind":"worksheet","key":"ch7.2-adjts","title":"Adjective Type-Shifting: MOD (§7.2)","url":"/?code=H4YJ6X"},{"code":"E7Z6MQ","kind":"worksheet","key":"ch7.3-relcl","title":"Relative Clauses (§7.3.1)","url":"/?code=E7Z6MQ"},{"code":"RRJ87W","kind":"worksheet","key":"ch7.4-objraise","title":"Quantifiers in Object Position (§7.3.2)","url":"/?code=RRJ87W"},{"code":"SEEXIN","kind":"worksheet","key":"ch7.5-objts","title":"Object Type-Shifting: RaiseO/S (§6.6.4, §7.4.1)","url":"/?code=SEEXIN"},{"code":"WWRUTM","kind":"worksheet","key":"ch7.6-pron","title":"Pronouns & Binding (§7.3.3)","url":"/?code=WWRUTM"},{"code":"PCAJPS","kind":"worksheet","key":"ch8.1-defn","title":"Definite Descriptions (§8.3.1, §8.3.3)","url":"/?code=PCAJPS"},{"code":"NAUB67","kind":"worksheet","key":"ch8.4-definedness","title":"Definedness Conditions: the ∂ operator (§8.1.1, §8.2.2)","url":"/?code=NAUB67"},{"code":"YJB8SZ","kind":"worksheet","key":"ch10-coord","title":"Coordination (§9.1)","url":"/?code=YJB8SZ"},{"code":"FHM2JD","kind":"worksheet","key":"ch10-cumulative","title":"Cumulative Readings (§9.4)","url":"/?code=FHM2JD"},{"code":"M7G23G","kind":"worksheet","key":"ch10-lift","title":"DP Coordination & Montague Lift (§9.1)","url":"/?code=M7G23G"},{"code":"JYHINY","kind":"worksheet","key":"ch10-mereology","title":"Mereology: Sums and Parthood (§9.2)","url":"/?code=JYHINY"},{"code":"4YPCFY","kind":"worksheet","key":"ch10-plural","title":"Plurals & the Star Operator (§9.3)","url":"/?code=4YPCFY"},{"code":"PH72N8","kind":"worksheet","key":"ch10.5-fragment","title":"The Full Fragment (§9.5)","url":"/?code=PH72N8"},{"code":"HNAWBH","kind":"worksheet","key":"ch11.1-dav","title":"Davidsonian Event Semantics (§10.1)","url":"/?code=HNAWBH"},{"code":"E4BW35","kind":"worksheet","key":"ch11.3-neodav","title":"Neo-Davidsonian Event Semantics (§10.1.1–10.2)","url":"/?code=E4BW35"},{"code":"M8IYND","kind":"worksheet","key":"ch11.4-continuation","title":"Event Quantifiers (§10.3–10.5)","url":"/?code=M8IYND"},{"code":"XNX2G4","kind":"worksheet","key":"ch11.5-conjneg","title":"Conjunction & Negation in Event Semantics (§10.3–10.4)","url":"/?code=XNX2G4"},{"code":"4TC5QP","kind":"worksheet","key":"ch12.1-times","title":"Tense (§11.2.5)","url":"/?code=4TC5QP"},{"code":"X9TFD7","kind":"worksheet","key":"ch12.2-aspects","title":"The Perfect (§11.2.4)","url":"/?code=X9TFD7"},{"code":"KF6257","kind":"worksheet","key":"ch12.3-future","title":"The Future: WOLL, will & would (§11.2.5)","url":"/?code=KF6257"},{"code":"RDH6BD","kind":"worksheet","key":"ch13.1-worlds","title":"World-Indexed Predicates (§12.3.2)","url":"/?code=RDH6BD"},{"code":"M5M2YF","kind":"worksheet","key":"ch13.2-modals","title":"Modals: Necessity & Possibility (§12.4.4)","url":"/?code=M5M2YF"},{"code":"GCJDRA","kind":"worksheet","key":"ch13.3-intensional","title":"Intensional Transitive Verbs (§12.4.4)","url":"/?code=GCJDRA"},{"code":"XSFRSG","kind":"worksheet","key":"ch13.4-attitudes","title":"Propositional Attitudes (§12.5.2)","url":"/?code=XSFRSG"},{"code":"IESWEU","kind":"worksheet","key":"ch13.5-dere","title":"De dicto and de re (§12.6)","url":"/?code=IESWEU"},{"code":"KWBI86","kind":"worksheet","key":"ch13.6-worlds-times","title":"Worlds & Times Combined (§11–12)","url":"/?code=KWBI86"},{"code":"MVBT2Q","kind":"worksheet","key":"ch13.7-haveto","title":"Contextual Modal Base & Presupposition: have to (§12.5.1)","url":"/?code=MVBT2Q"},{"code":"KSVNS2","kind":"worksheet","key":"davidson-events","title":"Davidson 1967: The Logical Form of Action Sentences","url":"/?code=KSVNS2"},{"code":"KR8IQT","kind":"worksheet","key":"hk1-conventions","title":"Conventions: Types, ⟦·⟧, and =1 (§§1–2)","url":"/?code=KR8IQT"},{"code":"VWX3ZX","kind":"worksheet","key":"hk2-fa","title":"Function Application & Semantic Types (§2.1–2.4)","url":"/?code=VWX3ZX"},{"code":"26JYAT","kind":"worksheet","key":"hk4-definites","title":"Predicates, Modifiers & the Definite Article (§4.3–4.5)","url":"/?code=26JYAT"},{"code":"X4K47C","kind":"worksheet","key":"hk5-relatives","title":"Relative Clauses & Predicate Abstraction (§5.1–5.3)","url":"/?code=X4K47C"},{"code":"N58GCN","kind":"worksheet","key":"hk6-quantifiers","title":"Quantifiers: Their Semantic Type (§6.3–6.4, §6.7)","url":"/?code=N58GCN"},{"code":"X3BK7F","kind":"worksheet","key":"hk7-quantification","title":"Quantification & Grammar (§7.1–7.3, §7.5)","url":"/?code=X3BK7F"},{"code":"4PCZHW","kind":"worksheet","key":"hk9-pronouns","title":"Bound & Referential Pronouns (§9.1–9.2)","url":"/?code=4PCZHW"},{"code":"AVZ5MK","kind":"worksheet","key":"hk12-intensions","title":"First Steps Towards an Intensional Semantics (§12.1–12.3)","url":"/?code=AVZ5MK"},{"code":"XVCBZZ","kind":"worksheet","key":"krifka-telicity","title":"Krifka 1998: The Origins of Telicity","url":"/?code=XVCBZZ"},{"code":"UNGUKK","kind":"worksheet","key":"link-plurals","title":"Link 1983: The Logical Analysis of Plurals and Mass Terms","url":"/?code=UNGUKK"},{"code":"2HUWTH","kind":"worksheet","key":"montague-ptq","title":"Montague's PTQ · A: The Extensional Core","url":"/?code=2HUWTH"},{"code":"K8PCPI","kind":"worksheet","key":"montague-ptq-int","title":"Montague's PTQ · B: The Intensional Fragment (TY2)","url":"/?code=K8PCPI"},{"code":"KRAW8V","kind":"worksheet","key":"partee-rooth-conj","title":"Partee & Rooth 1983: Generalized Conjunction","url":"/?code=KRAW8V"},{"code":"6GEFQ4","kind":"worksheet","key":"partee-triangle","title":"Partee 1986: The Type-Shifting Triangle","url":"/?code=6GEFQ4"},{"code":"GZXNXB","kind":"worksheet","key":"vfh1-intensions","title":"Worlds, Intensions and a First Operator (§1.2–1.3)","url":"/?code=GZXNXB"},{"code":"P49JH2","kind":"worksheet","key":"vfh2.1-attitudes","title":"Attitudes (§2.1)","url":"/?code=P49JH2"},{"code":"3MZ4R5","kind":"worksheet","key":"vfh2.2-conditionals","title":"Conditionals (§2.2)","url":"/?code=3MZ4R5"},{"code":"YYIDY3","kind":"worksheet","key":"vfh2.3-modals","title":"Modals (§2.3)","url":"/?code=YYIDY3"},{"code":"WGP6CD","kind":"worksheet","key":"vfh2.4-backgrounds","title":"Conversational Backgrounds (§2.4.2)","url":"/?code=WGP6CD"},{"code":"GK98Y9","kind":"worksheet","key":"vfh3.1-if-and-modals","title":"Conditionals with Modals: The Problem (§3.1.1–3.1.2)","url":"/?code=GK98Y9"},{"code":"KISQF7","kind":"worksheet","key":"vfh3.2-restrictors","title":"If-Clauses as Restrictors (§3.1.3)","url":"/?code=KISQF7"},{"code":"XKX6G2","kind":"worksheet","key":"vfh3.3-ordering","title":"Ordering (§3.2–3.3)","url":"/?code=XKX6G2"},{"code":"49J9IP","kind":"worksheet","key":"vfh4.1-specificity","title":"Specific and Non-Specific Readings (§4.1)","url":"/?code=49J9IP"},{"code":"68CND5","kind":"worksheet","key":"vfh4.2-raised-subjects","title":"Raised Subjects (§4.2)","url":"/?code=68CND5"},{"code":"QKH335","kind":"worksheet","key":"vfh5.1-world-variables","title":"Overt World Variables (§5.2)","url":"/?code=QKH335"},{"code":"YI8WWS","kind":"worksheet","key":"vfh5.2-more-variables","title":"Conditionals, Modals and Indexing (§5.3–5.5)","url":"/?code=YI8WWS"},{"code":"ZKCF92","kind":"worksheet","key":"vfh6.1-tense","title":"Tenses as Quantifiers over Times (§6.1–6.3)","url":"/?code=ZKCF92"},{"code":"UYYNKZ","kind":"worksheet","key":"vfh6.2-aspect","title":"Referential Tense and Aspect (§6.4–6.5)","url":"/?code=UYYNKZ"},{"code":"3RAEGD","kind":"worksheet","key":"vfh8.1-interrogatives","title":"Interrogative Clauses (§8.2)","url":"/?code=3RAEGD"},{"code":"TCACCY","kind":"worksheet","key":"vfh8.2-embedded-questions","title":"Embedded Questions (§8.3)","url":"/?code=TCACCY"},{"code":"PQRRFP","kind":"worksheet","key":"vfh8.3-how-many","title":"How-Many Questions (§8.4)","url":"/?code=PQRRFP"},{"code":"DXKHFU","kind":"chapter","key":"cc/ch6","title":"C&C §6 Function Application & Quantifiers","url":"/?code=DXKHFU","prefix":"ch6"},{"code":"QI753D","kind":"chapter","key":"cc/ch7","title":"C&C §7 Adjectives, Relatives & Pronouns","url":"/?code=QI753D","prefix":"ch7"},{"code":"U9INJS","kind":"chapter","key":"cc/ch8","title":"C&C §8 Definites & Possessives","url":"/?code=U9INJS","prefix":"ch8"},{"code":"JV5NKN","kind":"chapter","key":"cc/ch10","title":"C&C §9 Coordination & Plurals","url":"/?code=JV5NKN","prefix":"ch10"},{"code":"F7Q8Y7","kind":"chapter","key":"cc/ch11","title":"C&C §10 Event Semantics","url":"/?code=F7Q8Y7","prefix":"ch11"},{"code":"7N7UWF","kind":"chapter","key":"cc/ch12","title":"C&C §11 Tense & Aspect","url":"/?code=7N7UWF","prefix":"ch12"},{"code":"VYDXIG","kind":"chapter","key":"cc/ch13","title":"C&C §12 Intensional Semantics","url":"/?code=VYDXIG","prefix":"ch13"},{"code":"2U95R2","kind":"chapter","key":"hk/ch1","title":"H&K ch. 1 Conventions","url":"/?code=2U95R2","prefix":"hk1"},{"code":"IWAHYZ","kind":"chapter","key":"hk/ch2","title":"H&K ch. 2 Function Application","url":"/?code=IWAHYZ","prefix":"hk2"},{"code":"YPEQCQ","kind":"chapter","key":"hk/ch4","title":"H&K ch. 4 Definites","url":"/?code=YPEQCQ","prefix":"hk4"},{"code":"8IIRCE","kind":"chapter","key":"hk/ch5","title":"H&K ch. 5 Relative Clauses","url":"/?code=8IIRCE","prefix":"hk5"},{"code":"3FCWXC","kind":"chapter","key":"hk/ch6","title":"H&K ch. 6 Quantifiers","url":"/?code=3FCWXC","prefix":"hk6"},{"code":"AUY39C","kind":"chapter","key":"hk/ch7","title":"H&K ch. 7 Quantification","url":"/?code=AUY39C","prefix":"hk7"},{"code":"C64QMV","kind":"chapter","key":"hk/ch9","title":"H&K ch. 9 Pronouns","url":"/?code=C64QMV","prefix":"hk9"},{"code":"R53MVA","kind":"chapter","key":"hk/ch12","title":"H&K ch. 12 Intensions","url":"/?code=R53MVA","prefix":"hk12"},{"code":"4W3P64","kind":"chapter","key":"aps/ch3","title":"Altshuler et al. ch. 3 Sentences and Determiner Phrases","url":"/?code=4W3P64","prefix":"aps3"},{"code":"JGUS6F","kind":"chapter","key":"aps/ch4","title":"Altshuler et al. ch. 4 Events and States","url":"/?code=JGUS6F","prefix":"aps4"},{"code":"7S35IV","kind":"chapter","key":"aps/ch5","title":"Altshuler et al. ch. 5 Tense and Aspect","url":"/?code=7S35IV","prefix":"aps5"},{"code":"SFRE4I","kind":"chapter","key":"vfh/ch1","title":"von Fintel & Heim ch. 1 Beginnings","url":"/?code=SFRE4I","prefix":"vfh1"},{"code":"JMCRD9","kind":"chapter","key":"vfh/ch2","title":"von Fintel & Heim ch. 2 Attitudes, Conditionals, Modals","url":"/?code=JMCRD9","prefix":"vfh2"},{"code":"AJJ49B","kind":"chapter","key":"vfh/ch3","title":"von Fintel & Heim ch. 3 Restricting and Ordering","url":"/?code=AJJ49B","prefix":"vfh3"},{"code":"ZMN3KM","kind":"chapter","key":"vfh/ch4","title":"von Fintel & Heim ch. 4 Specificity and Transparency","url":"/?code=ZMN3KM","prefix":"vfh4"},{"code":"Y66JQ8","kind":"chapter","key":"vfh/ch5","title":"von Fintel & Heim ch. 5 The Third Reading","url":"/?code=Y66JQ8","prefix":"vfh5"},{"code":"ZHD5VX","kind":"chapter","key":"vfh/ch6","title":"von Fintel & Heim ch. 6 Beginnings of Tense and Aspect","url":"/?code=ZHD5VX","prefix":"vfh6"},{"code":"CNUAUQ","kind":"chapter","key":"vfh/ch8","title":"von Fintel & Heim ch. 8 Interrogative Clauses","url":"/?code=CNUAUQ","prefix":"vfh8"},{"code":"4UV9HE","kind":"chapter","key":"papers/partee","title":"Partee 1986: The Type-Shifting Triangle","url":"/?code=4UV9HE"},{"code":"JKTYCU","kind":"chapter","key":"papers/ptq","title":"Montague 1973: PTQ","url":"/?code=JKTYCU"},{"code":"QGAWIZ","kind":"chapter","key":"papers/krifka","title":"Krifka 1998: The Origins of Telicity","url":"/?code=QGAWIZ"},{"code":"TRGU6C","kind":"chapter","key":"papers/davidson","title":"Davidson 1967: Action Sentences","url":"/?code=TRGU6C"},{"code":"3IKHNW","kind":"chapter","key":"papers/partee-rooth","title":"Partee & Rooth 1983: Generalized Conjunction","url":"/?code=3IKHNW"},{"code":"Y97C9T","kind":"chapter","key":"papers/barwise-cooper","title":"Barwise & Cooper 1981: Generalized Quantifiers","url":"/?code=Y97C9T"},{"code":"SBG4MN","kind":"chapter","key":"papers/link","title":"Link 1983: Plurals and Mass Terms","url":"/?code=SBG4MN"},{"code":"KT6WF4","kind":"family","key":"cc","title":"Coppock & Champollion: Invitation to Formal Semantics","url":"/?code=KT6WF4"},{"code":"CETGZ4","kind":"family","key":"hk","title":"Heim & Kratzer: Semantics in Generative Grammar","url":"/?code=CETGZ4"},{"code":"JEF75G","kind":"family","key":"aps","title":"Altshuler, Parsons & Schwarzschild: A Course in Semantics","url":"/?code=JEF75G"},{"code":"7CFQFB","kind":"family","key":"vfh","title":"von Fintel & Heim: Intensional Semantics","url":"/?code=7CFQFB"},{"code":"QIPYVM","kind":"family","key":"papers","title":"Classic Papers","url":"/?code=QIPYVM"}];
-window.COMPOSE_LIBRARY = {"families":[{"key":"cc","title":"Coppock & Champollion: Invitation to Formal Semantics","chapters":[{"key":"cc/ch6","title":"C&C §6 Function Application & Quantifiers","worksheets":[{"key":"ch6.1-fa","title":"Function Application (§6.3–6.5)","n":18},{"key":"ch6.2-quant","title":"Quantifiers (§6.6)","n":16}],"prefix":"ch6"},{"key":"cc/ch7","title":"C&C §7 Adjectives, Relatives & Pronouns","worksheets":[{"key":"ch7.1-adj","title":"Adjectives & Predicate Modification (§7.2)","n":9},{"key":"ch7.2-adjts","title":"Adjective Type-Shifting: MOD (§7.2)","n":9},{"key":"ch7.3-relcl","title":"Relative Clauses (§7.3.1)","n":9},{"key":"ch7.4-objraise","title":"Quantifiers in Object Position (§7.3.2)","n":6},{"key":"ch7.5-objts","title":"Object Type-Shifting: RaiseO/S (§6.6.4, §7.4.1)","n":6},{"key":"ch7.6-pron","title":"Pronouns & Binding (§7.3.3)","n":6}],"prefix":"ch7"},{"key":"cc/ch8","title":"C&C §8 Definites & Possessives","worksheets":[{"key":"ch8.1-defn","title":"Definite Descriptions (§8.3.1, §8.3.3)","n":15},{"key":"ch8.4-definedness","title":"Definedness Conditions: the ∂ operator (§8.1.1, §8.2.2)","n":6}],"prefix":"ch8"},{"key":"cc/ch10","title":"C&C §9 Coordination & Plurals","worksheets":[{"key":"ch10-coord","title":"Coordination (§9.1)","n":10},{"key":"ch10-cumulative","title":"Cumulative Readings (§9.4)","n":4},{"key":"ch10-lift","title":"DP Coordination & Montague Lift (§9.1)","n":5},{"key":"ch10-mereology","title":"Mereology: Sums and Parthood (§9.2)","n":9},{"key":"ch10-plural","title":"Plurals & the Star Operator (§9.3)","n":14},{"key":"ch10.5-fragment","title":"The Full Fragment (§9.5)","n":6}],"prefix":"ch10"},{"key":"cc/ch11","title":"C&C §10 Event Semantics","worksheets":[{"key":"ch11.1-dav","title":"Davidsonian Event Semantics (§10.1)","n":18},{"key":"ch11.3-neodav","title":"Neo-Davidsonian Event Semantics (§10.1.1–10.2)","n":21},{"key":"ch11.4-continuation","title":"Event Quantifiers (§10.3–10.5)","n":17},{"key":"ch11.5-conjneg","title":"Conjunction & Negation in Event Semantics (§10.3–10.4)","n":9}],"prefix":"ch11"},{"key":"cc/ch12","title":"C&C §11 Tense & Aspect","worksheets":[{"key":"ch12.1-times","title":"Tense (§11.2.5)","n":9},{"key":"ch12.2-aspects","title":"The Perfect (§11.2.4)","n":3},{"key":"ch12.3-future","title":"The Future: WOLL, will & would (§11.2.5)","n":5}],"prefix":"ch12"},{"key":"cc/ch13","title":"C&C §12 Intensional Semantics","worksheets":[{"key":"ch13.1-worlds","title":"World-Indexed Predicates (§12.3.2)","n":9},{"key":"ch13.2-modals","title":"Modals: Necessity & Possibility (§12.4.4)","n":8},{"key":"ch13.3-intensional","title":"Intensional Transitive Verbs (§12.4.4)","n":6},{"key":"ch13.4-attitudes","title":"Propositional Attitudes (§12.5.2)","n":7},{"key":"ch13.5-dere","title":"De dicto and de re (§12.6)","n":6},{"key":"ch13.6-worlds-times","title":"Worlds & Times Combined (§11–12)","n":6},{"key":"ch13.7-haveto","title":"Contextual Modal Base & Presupposition: have to (§12.5.1)","n":6}],"prefix":"ch13"}]},{"key":"hk","title":"Heim & Kratzer: Semantics in Generative Grammar","chapters":[{"key":"hk/ch1","title":"H&K ch. 1 Conventions","worksheets":[{"key":"hk1-conventions","title":"Conventions: Types, ⟦·⟧, and =1 (§§1–2)","n":3}],"prefix":"hk1"},{"key":"hk/ch2","title":"H&K ch. 2 Function Application","worksheets":[{"key":"hk2-fa","title":"Function Application & Semantic Types (§2.1–2.4)","n":9}],"prefix":"hk2"},{"key":"hk/ch4","title":"H&K ch. 4 Definites","worksheets":[{"key":"hk4-definites","title":"Predicates, Modifiers & the Definite Article (§4.3–4.5)","n":7}],"prefix":"hk4"},{"key":"hk/ch5","title":"H&K ch. 5 Relative Clauses","worksheets":[{"key":"hk5-relatives","title":"Relative Clauses & Predicate Abstraction (§5.1–5.3)","n":9}],"prefix":"hk5"},{"key":"hk/ch6","title":"H&K ch. 6 Quantifiers","worksheets":[{"key":"hk6-quantifiers","title":"Quantifiers: Their Semantic Type (§6.3–6.4, §6.7)","n":9}],"prefix":"hk6"},{"key":"hk/ch7","title":"H&K ch. 7 Quantification","worksheets":[{"key":"hk7-quantification","title":"Quantification & Grammar (§7.1–7.3, §7.5)","n":10}],"prefix":"hk7"},{"key":"hk/ch9","title":"H&K ch. 9 Pronouns","worksheets":[{"key":"hk9-pronouns","title":"Bound & Referential Pronouns (§9.1–9.2)","n":7}],"prefix":"hk9"},{"key":"hk/ch12","title":"H&K ch. 12 Intensions","worksheets":[{"key":"hk12-intensions","title":"First Steps Towards an Intensional Semantics (§12.1–12.3)","n":7}],"prefix":"hk12"}]},{"key":"aps","title":"Altshuler, Parsons & Schwarzschild: A Course in Semantics","chapters":[{"key":"aps/ch3","title":"Altshuler et al. ch. 3 Sentences and Determiner Phrases","worksheets":[{"key":"aps3.2-quantifiers","title":"Translation and Quantificational Determiner Phrases (§3.2–3.3)","n":13},{"key":"aps3.4-modifiers","title":"Modifiers, Relative Clauses, Coordination and Pronouns (§3.4–3.7)","n":7}],"prefix":"aps3"},{"key":"aps/ch4","title":"Altshuler et al. ch. 4 Events and States","worksheets":[{"key":"aps4.1-events","title":"Events and Thematic Roles (§4.1–4.2, §4.6)","n":4}],"prefix":"aps4"},{"key":"aps/ch5","title":"Altshuler et al. ch. 5 Tense and Aspect","worksheets":[{"key":"aps5.1-tense","title":"Tense and Aspect (§5.1–5.3)","n":6}],"prefix":"aps5"}]},{"key":"vfh","title":"von Fintel & Heim: Intensional Semantics","chapters":[{"key":"vfh/ch1","title":"von Fintel & Heim ch. 1 Beginnings","worksheets":[{"key":"vfh1-intensions","title":"Worlds, Intensions and a First Operator (§1.2–1.3)","n":8}],"prefix":"vfh1"},{"key":"vfh/ch2","title":"von Fintel & Heim ch. 2 Attitudes, Conditionals, Modals","worksheets":[{"key":"vfh2.1-attitudes","title":"Attitudes (§2.1)","n":6},{"key":"vfh2.2-conditionals","title":"Conditionals (§2.2)","n":5},{"key":"vfh2.3-modals","title":"Modals (§2.3)","n":12},{"key":"vfh2.4-backgrounds","title":"Conversational Backgrounds (§2.4.2)","n":2}],"prefix":"vfh2"},{"key":"vfh/ch3","title":"von Fintel & Heim ch. 3 Restricting and Ordering","worksheets":[{"key":"vfh3.1-if-and-modals","title":"Conditionals with Modals: The Problem (§3.1.1–3.1.2)","n":5},{"key":"vfh3.2-restrictors","title":"If-Clauses as Restrictors (§3.1.3)","n":4},{"key":"vfh3.3-ordering","title":"Ordering (§3.2–3.3)","n":6}],"prefix":"vfh3"},{"key":"vfh/ch4","title":"von Fintel & Heim ch. 4 Specificity and Transparency","worksheets":[{"key":"vfh4.1-specificity","title":"Specific and Non-Specific Readings (§4.1)","n":6},{"key":"vfh4.2-raised-subjects","title":"Raised Subjects (§4.2)","n":13}],"prefix":"vfh4"},{"key":"vfh/ch5","title":"von Fintel & Heim ch. 5 The Third Reading","worksheets":[{"key":"vfh5.1-world-variables","title":"Overt World Variables (§5.2)","n":9},{"key":"vfh5.2-more-variables","title":"Conditionals, Modals and Indexing (§5.3–5.5)","n":8}],"prefix":"vfh5"},{"key":"vfh/ch6","title":"von Fintel & Heim ch. 6 Beginnings of Tense and Aspect","worksheets":[{"key":"vfh6.1-tense","title":"Tenses as Quantifiers over Times (§6.1–6.3)","n":13},{"key":"vfh6.2-aspect","title":"Referential Tense and Aspect (§6.4–6.5)","n":9}],"prefix":"vfh6"},{"key":"vfh/ch8","title":"von Fintel & Heim ch. 8 Interrogative Clauses","worksheets":[{"key":"vfh8.1-interrogatives","title":"Interrogative Clauses (§8.2)","n":10},{"key":"vfh8.2-embedded-questions","title":"Embedded Questions (§8.3)","n":7},{"key":"vfh8.3-how-many","title":"How-Many Questions (§8.4)","n":4}],"prefix":"vfh8"}]},{"key":"papers","title":"Classic Papers","chapters":[{"key":"papers/partee","title":"Partee 1986: The Type-Shifting Triangle","worksheets":[{"key":"partee-triangle","title":"Partee 1986: The Type-Shifting Triangle","n":10}]},{"key":"papers/ptq","title":"Montague 1973: PTQ","worksheets":[{"key":"montague-ptq","title":"Montague's PTQ · A: The Extensional Core","n":11},{"key":"montague-ptq-int","title":"Montague's PTQ · B: The Intensional Fragment (TY2)","n":7}]},{"key":"papers/krifka","title":"Krifka 1998: The Origins of Telicity","worksheets":[{"key":"krifka-telicity","title":"Krifka 1998: The Origins of Telicity","n":7}]},{"key":"papers/davidson","title":"Davidson 1967: Action Sentences","worksheets":[{"key":"davidson-events","title":"Davidson 1967: The Logical Form of Action Sentences","n":4}]},{"key":"papers/partee-rooth","title":"Partee & Rooth 1983: Generalized Conjunction","worksheets":[{"key":"partee-rooth-conj","title":"Partee & Rooth 1983: Generalized Conjunction","n":4}]},{"key":"papers/barwise-cooper","title":"Barwise & Cooper 1981: Generalized Quantifiers","worksheets":[{"key":"barwise-cooper","title":"Barwise & Cooper 1981: Generalized Quantifiers and Natural Language","n":10}]},{"key":"papers/link","title":"Link 1983: Plurals and Mass Terms","worksheets":[{"key":"link-plurals","title":"Link 1983: The Logical Analysis of Plurals and Mass Terms","n":9}]}]}]};
+window.COMPOSE_LIBRARY = {"families":[{"key":"cc","title":"Coppock & Champollion: Invitation to Formal Semantics","chapters":[{"key":"cc/ch6","title":"C&C §6 Function Application & Quantifiers","worksheets":[{"key":"ch6.1-fa","title":"Function Application (§6.3–6.5)","n":18},{"key":"ch6.2-quant","title":"Quantifiers (§6.6)","n":16}],"prefix":"ch6"},{"key":"cc/ch7","title":"C&C §7 Adjectives, Relatives & Pronouns","worksheets":[{"key":"ch7.1-adj","title":"Adjectives & Predicate Modification (§7.2)","n":9},{"key":"ch7.2-adjts","title":"Adjective Type-Shifting: MOD (§7.2)","n":9},{"key":"ch7.3-relcl","title":"Relative Clauses (§7.3.1)","n":9},{"key":"ch7.4-objraise","title":"Quantifiers in Object Position (§7.3.2)","n":6},{"key":"ch7.5-objts","title":"Object Type-Shifting: RaiseO/S (§6.6.4, §7.4.1)","n":6},{"key":"ch7.6-pron","title":"Pronouns & Binding (§7.3.3)","n":6}],"prefix":"ch7"},{"key":"cc/ch8","title":"C&C §8 Definites & Possessives","worksheets":[{"key":"ch8.1-defn","title":"Definite Descriptions (§8.3.1, §8.3.3)","n":15},{"key":"ch8.4-definedness","title":"Definedness Conditions: the ∂ operator (§8.1.1, §8.2.2)","n":6}],"prefix":"ch8"},{"key":"cc/ch10","title":"C&C §9 Coordination & Plurals","worksheets":[{"key":"ch10-coord","title":"Coordination (§9.1)","n":10},{"key":"ch10-cumulative","title":"Cumulative Readings (§9.4)","n":4},{"key":"ch10-lift","title":"DP Coordination & Montague Lift (§9.1)","n":5},{"key":"ch10-mereology","title":"Mereology: Sums and Parthood (§9.2)","n":9},{"key":"ch10-plural","title":"Plurals & the Star Operator (§9.3)","n":14},{"key":"ch10.5-fragment","title":"The Full Fragment (§9.5)","n":6}],"prefix":"ch10"},{"key":"cc/ch11","title":"C&C §10 Event Semantics","worksheets":[{"key":"ch11.1-dav","title":"Davidsonian Event Semantics (§10.1)","n":18},{"key":"ch11.3-neodav","title":"Neo-Davidsonian Event Semantics (§10.1.1–10.2)","n":21},{"key":"ch11.4-continuation","title":"Event Quantifiers (§10.3–10.5)","n":17},{"key":"ch11.5-conjneg","title":"Conjunction & Negation in Event Semantics (§10.3–10.4)","n":9}],"prefix":"ch11"},{"key":"cc/ch12","title":"C&C §11 Tense & Aspect","worksheets":[{"key":"ch12.1-times","title":"Tense (§11.2.5)","n":9},{"key":"ch12.2-aspects","title":"The Perfect (§11.2.4)","n":3},{"key":"ch12.3-future","title":"The Future: WOLL, will & would (§11.2.5)","n":5}],"prefix":"ch12"},{"key":"cc/ch13","title":"C&C §12 Intensional Semantics","worksheets":[{"key":"ch13.1-worlds","title":"World-Indexed Predicates (§12.3.2)","n":9},{"key":"ch13.2-modals","title":"Modals: Necessity & Possibility (§12.4.4)","n":8},{"key":"ch13.3-intensional","title":"Intensional Transitive Verbs (§12.4.4)","n":6},{"key":"ch13.4-attitudes","title":"Propositional Attitudes (§12.5.2)","n":7},{"key":"ch13.5-dere","title":"De dicto and de re (§12.6)","n":6},{"key":"ch13.6-worlds-times","title":"Worlds & Times Combined (§11–12)","n":6},{"key":"ch13.7-haveto","title":"Contextual Modal Base & Presupposition: have to (§12.5.1)","n":6}],"prefix":"ch13"}]},{"key":"hk","title":"Heim & Kratzer: Semantics in Generative Grammar","chapters":[{"key":"hk/ch1","title":"H&K ch. 1 Conventions","worksheets":[{"key":"hk1-conventions","title":"Conventions: Types, ⟦·⟧, and =1 (§§1–2)","n":3}],"prefix":"hk1"},{"key":"hk/ch2","title":"H&K ch. 2 Function Application","worksheets":[{"key":"hk2-fa","title":"Function Application & Semantic Types (§2.1–2.4)","n":9}],"prefix":"hk2"},{"key":"hk/ch4","title":"H&K ch. 4 Definites","worksheets":[{"key":"hk4-definites","title":"Predicates, Modifiers & the Definite Article (§4.3–4.5)","n":7}],"prefix":"hk4"},{"key":"hk/ch5","title":"H&K ch. 5 Relative Clauses","worksheets":[{"key":"hk5-relatives","title":"Relative Clauses & Predicate Abstraction (§5.1–5.3)","n":9}],"prefix":"hk5"},{"key":"hk/ch6","title":"H&K ch. 6 Quantifiers","worksheets":[{"key":"hk6-quantifiers","title":"Quantifiers: Their Semantic Type (§6.3–6.4, §6.7)","n":9}],"prefix":"hk6"},{"key":"hk/ch7","title":"H&K ch. 7 Quantification","worksheets":[{"key":"hk7-quantification","title":"Quantification & Grammar (§7.1–7.3, §7.5)","n":10}],"prefix":"hk7"},{"key":"hk/ch9","title":"H&K ch. 9 Pronouns","worksheets":[{"key":"hk9-pronouns","title":"Bound & Referential Pronouns (§9.1–9.2)","n":7}],"prefix":"hk9"},{"key":"hk/ch12","title":"H&K ch. 12 Intensions","worksheets":[{"key":"hk12-intensions","title":"First Steps Towards an Intensional Semantics (§12.1–12.3)","n":7}],"prefix":"hk12"}]},{"key":"aps","title":"Altshuler, Parsons & Schwarzschild: A Course in Semantics","chapters":[{"key":"aps/ch3","title":"Altshuler et al. ch. 3 Sentences and Determiner Phrases","worksheets":[{"key":"aps3.2-quantifiers","title":"Translation and Quantificational Determiner Phrases (§3.2–3.3)","n":17},{"key":"aps3.4-modifiers","title":"Modifiers, Relative Clauses, Coordination and Pronouns (§3.4–3.7)","n":9}],"prefix":"aps3"},{"key":"aps/ch4","title":"Altshuler et al. ch. 4 Events and States","worksheets":[{"key":"aps4.1-events","title":"Events and Thematic Roles (§4.1–4.2, §4.6)","n":6}],"prefix":"aps4"},{"key":"aps/ch5","title":"Altshuler et al. ch. 5 Tense and Aspect","worksheets":[{"key":"aps5.1-tense","title":"Tense and Aspect (§5.1–5.3)","n":8}],"prefix":"aps5"}]},{"key":"vfh","title":"von Fintel & Heim: Intensional Semantics","chapters":[{"key":"vfh/ch1","title":"von Fintel & Heim ch. 1 Beginnings","worksheets":[{"key":"vfh1-intensions","title":"Worlds, Intensions and a First Operator (§1.2–1.3)","n":8}],"prefix":"vfh1"},{"key":"vfh/ch2","title":"von Fintel & Heim ch. 2 Attitudes, Conditionals, Modals","worksheets":[{"key":"vfh2.1-attitudes","title":"Attitudes (§2.1)","n":6},{"key":"vfh2.2-conditionals","title":"Conditionals (§2.2)","n":5},{"key":"vfh2.3-modals","title":"Modals (§2.3)","n":12},{"key":"vfh2.4-backgrounds","title":"Conversational Backgrounds (§2.4.2)","n":2}],"prefix":"vfh2"},{"key":"vfh/ch3","title":"von Fintel & Heim ch. 3 Restricting and Ordering","worksheets":[{"key":"vfh3.1-if-and-modals","title":"Conditionals with Modals: The Problem (§3.1.1–3.1.2)","n":5},{"key":"vfh3.2-restrictors","title":"If-Clauses as Restrictors (§3.1.3)","n":4},{"key":"vfh3.3-ordering","title":"Ordering (§3.2–3.3)","n":6}],"prefix":"vfh3"},{"key":"vfh/ch4","title":"von Fintel & Heim ch. 4 Specificity and Transparency","worksheets":[{"key":"vfh4.1-specificity","title":"Specific and Non-Specific Readings (§4.1)","n":6},{"key":"vfh4.2-raised-subjects","title":"Raised Subjects (§4.2)","n":13}],"prefix":"vfh4"},{"key":"vfh/ch5","title":"von Fintel & Heim ch. 5 The Third Reading","worksheets":[{"key":"vfh5.1-world-variables","title":"Overt World Variables (§5.2)","n":9},{"key":"vfh5.2-more-variables","title":"Conditionals, Modals and Indexing (§5.3–5.5)","n":8}],"prefix":"vfh5"},{"key":"vfh/ch6","title":"von Fintel & Heim ch. 6 Beginnings of Tense and Aspect","worksheets":[{"key":"vfh6.1-tense","title":"Tenses as Quantifiers over Times (§6.1–6.3)","n":13},{"key":"vfh6.2-aspect","title":"Referential Tense and Aspect (§6.4–6.5)","n":9}],"prefix":"vfh6"},{"key":"vfh/ch8","title":"von Fintel & Heim ch. 8 Interrogative Clauses","worksheets":[{"key":"vfh8.1-interrogatives","title":"Interrogative Clauses (§8.2)","n":10},{"key":"vfh8.2-embedded-questions","title":"Embedded Questions (§8.3)","n":7},{"key":"vfh8.3-how-many","title":"How-Many Questions (§8.4)","n":4}],"prefix":"vfh8"}]},{"key":"papers","title":"Classic Papers","chapters":[{"key":"papers/partee","title":"Partee 1986: The Type-Shifting Triangle","worksheets":[{"key":"partee-triangle","title":"Partee 1986: The Type-Shifting Triangle","n":10}]},{"key":"papers/ptq","title":"Montague 1973: PTQ","worksheets":[{"key":"montague-ptq","title":"Montague's PTQ · A: The Extensional Core","n":11},{"key":"montague-ptq-int","title":"Montague's PTQ · B: The Intensional Fragment (TY2)","n":7}]},{"key":"papers/krifka","title":"Krifka 1998: The Origins of Telicity","worksheets":[{"key":"krifka-telicity","title":"Krifka 1998: The Origins of Telicity","n":7}]},{"key":"papers/davidson","title":"Davidson 1967: Action Sentences","worksheets":[{"key":"davidson-events","title":"Davidson 1967: The Logical Form of Action Sentences","n":4}]},{"key":"papers/partee-rooth","title":"Partee & Rooth 1983: Generalized Conjunction","worksheets":[{"key":"partee-rooth-conj","title":"Partee & Rooth 1983: Generalized Conjunction","n":4}]},{"key":"papers/barwise-cooper","title":"Barwise & Cooper 1981: Generalized Quantifiers","worksheets":[{"key":"barwise-cooper","title":"Barwise & Cooper 1981: Generalized Quantifiers and Natural Language","n":10}]},{"key":"papers/link","title":"Link 1983: Plurals and Mass Terms","worksheets":[{"key":"link-plurals","title":"Link 1983: The Logical Analysis of Plurals and Mass Terms","n":9}]}]}]};
 </script>
 <script>
 /* ===========================================================================
@@ -8168,7 +8170,23 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     }
     return null;
   }
-  const raisableSL = (node, set) => slIndexOf(node, set) !== null;
+  // S161: where EvExist is on (chapter 4) the event phrase has a rule of its own and stays
+  const raisableSL = (node, set) => slIndexOf(node, set) !== null
+    && !(set.config && set.config.evex && (node.children || []).some((c) => /^∃_/.test(c.word || '')));
+  // A phrase with a copy of its index beside it is where it was raised to, by the
+  // student or in the tree as it was given (S161).
+  function raisedSL(root, node, set) {
+    const p = findParentOf(root, node.id), u = slIndexOf(node, set);
+    const copy = (n) => (n.children && n.children.length ? n.children.some(copy) : n.word === u);
+    if (p && /^qradj-/.test(String(p.id)) && p.children[0].id === node.id) return true;   // also where a later raise took the copy with it
+    return !!p && !!u && p.children.some((c) => c.id !== node.id && copy(c));
+  }
+  // The phrases of a tree that can still be raised, from the top down.
+  function toRaiseSL(root, set) {
+    const out = [];
+    (function walkTree(n) { if (n !== root && n.children && n.children.length && raisableSL(n, set) && !raisedSL(root, n, set)) out.push(n); (n.children || []).forEach(walkTree); })(root);
+    return out;
+  }
   function landingSitesSL(root, nodeId) {
     const out = [];
     (function walkTree(n) { if (n.id !== nodeId && n.children && n.children.length && findNodeById(n, nodeId)) out.push(n); (n.children || []).forEach(walkTree); })(root);
@@ -8907,7 +8925,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   // Universal module footer (W13f): mirror of engine.js.
   const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, applicable, candidateRules, inferType, expandList, refreshVars, SHIFTERS, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, applyQR, derivationToLaTeX,
     // the aps idiom (S86)
-    candidateRulesFor, slLeaf, slIndexed, slCategory, slKind, SL_CAT_NAME, SL_CAT_SHORT, SL_RULES, raisableSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
+    candidateRulesFor, slLeaf, slIndexed, slCategory, slKind, SL_CAT_NAME, SL_CAT_SHORT, SL_RULES, raisableSL, raisedSL, toRaiseSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
     // Lambda Calculator files (S91)
     isLC, parseIn, printIn, traceOf, treeIndexOf: indexOf, isVacuous, indexTypes, indexVar, plainLeaf, typedLeafIssues, leafMeaning, candidateFC, candidateEFA,
     readType, typeAlphaEqual, conversionStep, LBD_MESSAGE, compositionReach, waysOn,
@@ -9668,7 +9686,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     try {
       const wanted = new Set();
       for (const str of targets || []) { const t = F.readTarget(set, str).term; if (t) E.freeVars(t).forEach((v) => wanted.add(v)); }
-      E.freeVars(term).forEach((v) => { if (!free && /^[xwp]\d+$/.test(v) && v !== 'w0' && !wanted.has(v)) free = v; });
+      E.freeVars(term).forEach((v) => { if (!free && (/^[xwp]\d+$/.test(v) || (set && set.idiom && set.typeEnv && set.typeEnv[v] !== undefined && (set.constEnv || {})[v] === undefined)) && v !== 'w0' && !wanted.has(v)) free = v; });
     } catch (e) { free = null; }
     if (free) {
       const name = free.replace(/\d/g, (d) => '\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089'[d]);
@@ -9723,12 +9741,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   const total = (problem) => targetsOf(problem).length * (byBoth(problem) ? ROUTES.length : 1);
 
   /* ---- the tree ----------------------------------------------------------- */
-  const isRaise = (n) => /^qrs-/.test(String(n.id)) && n.children.length === 2;
+  // S161: `qradj-` and `qrv-` are the raises of the aps idiom, which add no binder:
+  // the phrase, the node it is adjoined to, and the copy of its index
+  const isRaise = (n) => /^(qrs|qradj)-/.test(String(n.id)) && n.children.length === 2;
   const chainOf = (m) => (m && m.shifted ? (m.shiftChain && m.shiftChain.length ? m.shiftChain : [{ op: m.op, rule: m.rule }]) : []);
   // The words under a node, with a gap where a phrase was raised from. An index
   // and a binder that raising put there are not words.
   function wordsOf(n) {
-    if (isLeaf(n)) return /^qrt-/.test(String(n.id)) ? ['_'] : /^qridx-/.test(String(n.id)) || !n.word ? [] : [F.plainLeaf(n.word).replace(/_/g, ' ')];
+    if (isLeaf(n)) return /^(qrt|qrv)-/.test(String(n.id)) ? ['_'] : /^qridx-/.test(String(n.id)) || !n.word ? [] : [F.plainLeaf(n.word).replace(/_[a-z]['’]?$/, '').replace(/_/g, ' ')];
     return n.children.reduce((a, c) => a.concat(wordsOf(c)), []);
   }
   const phrase = (n) => wordsOf(n).join(' ');
@@ -9743,8 +9763,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       const ops = chainOf(meanings && meanings[n.id]).filter((s) => SCOPE_SHIFTS.indexOf(s.op) !== -1);
       if (ops.length) shifts.push({ names: ops.map((s) => (F.SHIFTERS.find((x) => x.key === s.op) || {}).name || s.rule), on: phrase(n) });
       if (!isRaise(n)) return;
-      const dp = n.children[0], sister = n.children[1], clause = sister.children && sister.children[1];
-      const sites = F.allSNodes(base).filter((s) => F.isDominatedBy(base, s.id, dp.id)).length;
+      const dp = n.children[0], sister = n.children[1], own = /^qradj-/.test(String(n.id)), clause = own ? sister : sister.children && sister.children[1];
+      const sites = own ? F.landingSitesSL(base, dp.id).length : F.allSNodes(base).filter((s) => F.isDominatedBy(base, s.id, dp.id)).length;
       raises.push({ phrase: phrase(dp), over: clause && isRaise(clause) ? '' : clause && sites > 1 ? phrase(clause) : null });
     })(root);
     const how = raises.map((r, i) => (i ? 'then ' + r.phrase + (r.over === '' ? ' over it' : ' raised') : r.phrase + ' raised') + (r.over ? ' over ⟨' + r.over + '⟩' : ''))
@@ -9792,7 +9812,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     const old = {}, out = {};
     (function ids(n) { old[n.id] = true; (n.children || []).forEach(ids); })(before);
     (function walk(n) {
-      const moved = (n.children || []).map(walk).some(Boolean) || (/^qrt-/.test(String(n.id)) && !old[n.id]);
+      const moved = (n.children || []).map(walk).some(Boolean) || (/^(qrt|qrv)-/.test(String(n.id)) && !old[n.id]);
       if (!moved && meanings[n.id]) out[n.id] = meanings[n.id];
       return moved;
     })(after);
@@ -11572,9 +11592,21 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     const o = opts || {}, state = { complete: true, until: Date.now() + (o.budget || 1e9) }, list = [];
     if (!text(src) || !set) return { list, complete: false };
     const root = F.parseTree(text(src));
-    if (set.idiom === 'aps') {          // the structures are given: nothing raises
-      const m = F.solveTree(root, set)[root.id];
-      return { list: m ? [{ term: m.term, type: m.type, raised: 0, shifts: [] }] : [], complete: true };
+    if (set.idiom === 'aps') {          // the book's own raising, where the worksheet has it (S161)
+      const queue = [{ tree: root, raised: 0 }], seen = {}, shape = (t) => JSON.stringify(t, (k, v) => (k === 'id' || k === '__qrIndex' ? undefined : v));
+      for (let done = 0; queue.length; done++) {
+        if (done >= TREES || Date.now() > state.until) { state.complete = false; break; }
+        const { tree, raised } = queue.shift(), m = F.solveTree(tree, set)[tree.id];
+        if (m && m.type === 't' && !list.some((x) => E.equivACη(x.term, m.term))) list.push({ term: m.term, type: m.type, raised, shifts: [] });
+        if (!allow.qr) { if (m && !list.length) list.push({ term: m.term, type: m.type, raised, shifts: [] }); continue; }
+        for (const n of F.toRaiseSL(tree, set)) for (const s of F.landingSitesSL(tree, n.id)) {
+          const t = F.applyQRSL(tree, n.id, s.id, set), k = shape(t);
+          if (seen[k]) continue;
+          seen[k] = true;
+          if (raised < RAISES) queue.push({ tree: t, raised: raised + 1 }); else state.complete = false;
+        }
+      }
+      return { list, complete: state.complete };
     }
     // a name may raise to bind a pronoun, where the exercise asks for more than one reading
     const bind = (o.targets || []).filter(Boolean).length > 1 ? pronounIn(root) : null;
@@ -11911,7 +11943,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
 
     const sol = F.solveTree(root, set);
     if (sol[root.id]) { out.ok = true; out.term = sol[root.id].term; out.type = sol[root.id].type; }
-    if (set.idiom === 'aps') { diagnoseSL(root, set, sol, out, opts); return out; }
+    if (set.idiom === 'aps') { diagnoseSL(root, set, sol, out, opts, allow, src); return out; }
 
     const reach = F.compositionReach(root, set, allow);
     if (reach.failures.length) {
@@ -11961,7 +11993,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   // The same questions in the aps idiom, whose solver follows the worksheet's
   // rules. There a structure with no translation is an exercise of its own and
   // needs no mark; it is a fault only where a target is given.
-  function diagnoseSL(root, set, sol, out, opts) {
+  function diagnoseSL(root, set, sol, out, opts, allow, src) {
     if (out.ok) return;
     out.stops = true;
     const target = !!(opts && (opts.targets || []).filter(Boolean).length);
@@ -11978,6 +12010,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     (function walk(n) { if (at || isLeaf(n)) return; n.children.forEach(walk); if (!at && !sol[n.id] && n.children.every(done)) at = n; })(root);
     const cat = (n) => { const m = sol[n.id], c = m && F.slCategory(m); return c ? nodeName(n) + ' is ' + F.SL_CAT_NAME[c] : null; };
     const kids = at ? at.children.map(cat).filter(Boolean) : [];
+    // S161: a base structure, which the student raises into an LF
+    if (!extra && allow && allow.qr && F.toRaiseSL(root, set).length && meaningsOf(src, set, allow, { budget: 400 }).list.length) {
+      out.issues.push({ kind: 'byhand', level: 'info', via: 'raising', msg: 'This is a base structure. It has a translation once a phrase is raised, which the student does.' });
+      out.stops = false;
+      return;
+    }
     out.issues.push(extra || { kind: 'stops', level: target ? 'warn' : 'info', msg: at ? 'Translation stops at ' + (at.label ? code(at.label) : nodeName(at)) + (kids.length ? ': ' + listOf(kids) : '') + '.' : 'The tree has no translation.' });
   }
 
@@ -14222,7 +14260,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     return pm;
   }, [root]);
   const isIdiom = !!(set && set.idiom);
-  const allow = isIdiom ? Object.assign({}, allowed || { nn: true, shift: {}, showSpans: true }, { qr: false }) : allowed || { fa: true, pm: true, nn: true, pa: true, shift: {}, qr: false, showSpans: true };
+  const allow = isIdiom ? Object.assign({}, allowed || { nn: true, shift: {}, showSpans: true }, { qr: !!(set.config && set.config.qr) }) : allowed || { fa: true, pm: true, nn: true, pa: true, shift: {}, qr: false, showSpans: true };
   const isMarkerLeaf = (c) => {
     if (!isIdiom || c.children && c.children.length || !c.word) return false;
     try {
@@ -14324,6 +14362,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   };
   const isRaisable = (node) => {
     if (!allow.qr || shown) return false;
+    if (isIdiom) return node !== root && !!(node.children && node.children.length) && window.LCFormat.raisableSL(node, set) && !window.LCFormat.raisedSL(root, node, set);
     const bindingExercise = !!(problem.targets && problem.targets.length > 1);
     const bindIdx = bindingExercise ? freePronounIndexIn(root) : null;
     const m = getMeaning(node);
@@ -14350,9 +14389,21 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     if (!allow.qr) return [];
     return D.allSNodes ? D.allSNodes(root) : [];
   }, [allow.qr, root]);
+  const sitesOver = (id) => isIdiom ? window.LCFormat.landingSitesSL(root, id) : potentialDropZones.filter((n) => n.id !== id && !(D.isDominatedBy ? D.isDominatedBy(root, id, n.id) : false));
+  const raiseIds = (k) => isIdiom ? { top: "qradj-" + k, gap: "qrv-" + k, next: "qradj-" + k, fresh: ["qradj-" + k] } : { top: "qrs-" + k, gap: "qrt-" + k, next: "qrlp-" + k, fresh: ["qrs-" + k, "qrlp-" + k, "qridx-" + k] };
+  function raisedTree(id, site, bindIdx) {
+    if (isIdiom) return { tree: window.LCFormat.applyQRSL(root, id, site, set), idx: (root.__qrIndex || 0) + 1 };
+    const idx = bindIdx != null ? bindIdx : (root.__qrIndex || 0) + 1, tree = D.applyQR(root, id, site, idx);
+    tree.__qrIndex = Math.max(idx, root.__qrIndex || 0);
+    return { tree, idx };
+  }
+  const slIndexAt = (id) => {
+    const n = window.LCFormat.findNodeById(root, id), c = n && (n.children || []).find((x) => window.LCFormat.slIndexed(set, x.word));
+    return c ? window.LCFormat.slIndexed(set, c.word).index : "";
+  };
   const dropZones = React.useMemo(() => {
     if (!qrDrag || !allow.qr) return [];
-    return potentialDropZones.filter((n) => n.id !== qrDrag.nodeId && !(D.isDominatedBy ? D.isDominatedBy(root, qrDrag.nodeId, n.id) : false));
+    return sitesOver(qrDrag.nodeId);
   }, [qrDrag, potentialDropZones, root, allow.qr]);
   const qrFind = (n, id) => {
     if (!n) return null;
@@ -14373,14 +14424,13 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const qrPreview = React.useMemo(() => {
     if (!qrAim || !qrAim.target) return null;
     try {
-      const idx = qrAim.bindIdx != null ? qrAim.bindIdx : (root.__qrIndex || 0) + 1;
-      const t = D.applyQR(root, qrAim.nodeId, qrAim.target, idx);
+      const { tree: t, idx } = raisedTree(qrAim.nodeId, qrAim.target, qrAim.bindIdx), ids = raiseIds(idx);
       const hide = /* @__PURE__ */ new Set();
       (function walk(n, anc) {
-        if (n.id === "qrt-" + idx) anc.forEach((a) => hide.add(a));
+        if (n.id === ids.gap) anc.forEach((a) => hide.add(a));
         (n.children || []).forEach((c) => walk(c, anc.concat(n.id)));
       })(t, []);
-      return { root: t, idx, hide, fresh: /* @__PURE__ */ new Set(["qrs-" + idx, "qrlp-" + idx, "qridx-" + idx]), moved: qrAim.nodeId };
+      return { root: t, idx, hide, fresh: new Set(ids.fresh), moved: qrAim.nodeId };
     } catch (e) {
       return null;
     }
@@ -14389,8 +14439,9 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   function startQRDrag(e, node) {
     e.preventDefault();
     e.stopPropagation();
+    if (window.ComposeCards) window.ComposeCards.the().hide();
     const m = getMeaning(node);
-    const bind = qrIndexFor(node);
+    const bind = isIdiom ? null : qrIndexFor(node);
     setQrDrag({ nodeId: node.id, label: node.word || node.label || "\u2022", x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, moved: false, dropTarget: null, meaning: m, bindIdx: bind });
     const canvas = canvasRef.current;
     if (canvas) {
@@ -14399,7 +14450,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       } catch (err) {
       }
     }
-    const sites = potentialDropZones.filter((n) => n.id !== node.id && !(D.isDominatedBy ? D.isDominatedBy(root, node.id, n.id) : false));
+    const sites = sitesOver(node.id);
     if (canvas && sites.length) {
       const cr = canvas.getBoundingClientRect();
       const boxOf = (id) => {
@@ -14428,7 +14479,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const cy = (e.clientY - wr.top) / zoom;
     const cur = qrDrag.dropTarget;
     const at = (id) => {
-      const want = qrPreview && id === cur ? "qrs-" + qrPreview.idx : id;
+      const want = qrPreview && id === cur ? raiseIds(qrPreview.idx).top : id;
       const ln = drawLayout.nodes.find((n) => n.node.id === want);
       return ln ? Math.hypot(cx - ln.px, cy - (ln.py + 20)) : Infinity;
     };
@@ -14463,10 +14514,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     }
     if (qrDrag.dropTarget) {
       try {
-        const qrIdx = qrDrag.bindIdx != null ? qrDrag.bindIdx : (root.__qrIndex || 0) + 1;
-        let newTree = D.applyQR(root, qrDrag.nodeId, qrDrag.dropTarget, qrIdx);
-        newTree.__qrIndex = Math.max(qrIdx, root.__qrIndex || 0);
-        applyQRTree(newTree);
+        applyQRTree(raisedTree(qrDrag.nodeId, qrDrag.dropTarget, qrDrag.bindIdx).tree);
       } catch (e) {
         console.warn("QR failed:", e.message);
       }
@@ -14474,7 +14522,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     setQrDrag(null);
   }
   function qrSitesFor(node) {
-    return potentialDropZones.filter((n) => n.id !== node.id && !(D.isDominatedBy ? D.isDominatedBy(root, node.id, n.id) : false)).map((n) => ({ id: n.id, label: n.label || "S", gloss: spanOf(n, 6, set) }));
+    return sitesOver(node.id).map((n) => ({ id: n.id, label: n.label || "S", gloss: spanOf(n, 6, set) }));
   }
   function qrLabelFor(node) {
     return spanOf(node, 4, set) || node.word || node.label || "this phrase";
@@ -14484,10 +14532,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     setChosen(null);
     if (!sites.length) {
       setLive("No landing site is available for " + qrLabelFor(node) + ".");
-      setFb({ kind: "info", msg: "There is no clause node this phrase can raise to." });
+      setFb({ kind: "info", msg: "There is no " + (isIdiom ? "" : "clause ") + "node this phrase can raise to." });
       return;
     }
-    setQrPick({ nodeId: node.id, label: qrLabelFor(node), bindIdx: qrIndexFor(node), sites });
+    setQrPick({ nodeId: node.id, label: qrLabelFor(node), bindIdx: isIdiom ? null : qrIndexFor(node), sites });
     setFb(null);
     setLive("Choose a landing site for " + qrLabelFor(node) + ". " + sites.length + (sites.length === 1 ? " site" : " sites") + " available, use the arrow keys and press Enter.");
   }
@@ -14502,15 +14550,13 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   function commitQRPick(siteId) {
     if (!qrPick) return;
     const site = qrPick.sites.find((x) => x.id === siteId);
-    const qrIdx = qrPick.bindIdx != null ? qrPick.bindIdx : (root.__qrIndex || 0) + 1;
     try {
-      const newTree = D.applyQR(root, qrPick.nodeId, siteId, qrIdx);
-      newTree.__qrIndex = Math.max(qrIdx, root.__qrIndex || 0);
-      focusAfterRef.current = "qrlp-" + qrIdx;
+      const { tree: newTree, idx: qrIdx } = raisedTree(qrPick.nodeId, siteId, qrPick.bindIdx), copy = isIdiom ? slIndexAt(qrPick.nodeId) : "";
+      focusAfterRef.current = raiseIds(qrIdx).next;
       lastPickedRef.current = null;
       setQrPick(null);
       if (focusModeRef.current) setFocusId(null);
-      setLive("Raised " + qrPick.label + " to " + (site ? site.label : "the clause") + "; trace t" + qrIdx + " inserted. Focus is on the new lambda binder node, which Predicate Abstraction resolves.");
+      setLive("Raised " + qrPick.label + " to " + (site ? site.label : "the clause") + (isIdiom ? ". A copy of the index " + copy + " stays where it was. Focus is on the node the two now make." : "; trace t" + qrIdx + " inserted. Focus is on the new lambda binder node, which Predicate Abstraction resolves."));
       applyQRTree(newTree);
     } catch (e) {
       setQrPick(null);
@@ -14603,7 +14649,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const [spent, setSpent] = useState({});
   const lastRefusalRef = useRef("");
   const wayRef = useRef(null);
-  const wayNode = selected && selected.mode === "compose" && !chosen && !isIdiom && !LC_ASSESSMENT && !stuckHere(selected.node) ? selected.node : null;
+  const wayNode = selected && selected.mode === "compose" && !chosen && !(isIdiom && !(allow.qr && problem.targets && problem.targets.length)) && !LC_ASSESSMENT && !stuckHere(selected.node) ? selected.node : null;
   const waySig = wayNode ? realChildren(wayNode).map((c) => {
     const m = getMeaning(c);
     return m ? E.typeToStr(m.type) : "?";
@@ -14615,6 +14661,11 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   })();
   const wayOn = React.useMemo(() => {
     if (!wayTried) return null;
+    if (isIdiom) {
+      const kids = realChildren(wayNode), open = window.LCFormat.toRaiseSL(root, set).filter((n) => kids.some((c) => c.id === n.id));
+      if (open.length) return { shift: [], raise: open, undo: [], ids: new Set(open.map((n) => n.id)), says: "Every rule is refused, so the tree has no translation with this phrase in place. Raise it: a copy of its index stays, which translates as a variable." };
+      return slotHistory.length ? { shift: [], raise: [], undo: [], back: true, ids: /* @__PURE__ */ new Set(), says: "Every rule is refused, so this LF has no translation. Undo the raise, and adjoin the phrase to another node." } : null;
+    }
     const landed = (n) => {
       const up = window.LCFormat.findParentOf(root, n.id);
       return !!up && up.children.some((c) => c !== n && isPA(c));
@@ -16116,9 +16167,9 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                 }
               }
             },
-            m && !m.shifted && !leaf && m.rule && m.rule !== "lex" && /* @__PURE__ */ React.createElement("span", { className: "node-rule-tag" + (isRaisable(node) && !(shiftable && !sel) ? " tag-left" : "") }, m.rule),
+            m && !m.shifted && !leaf && m.rule && m.rule !== "lex" && /* @__PURE__ */ React.createElement("span", { className: "node-rule-tag" + (isRaisable(node) && !(shiftable && !sel) ? " tag-left" : "") + (String(m.rule).length > 5 ? " tag-long" : "") }, m.rule),
             shiftable && !sel && /* @__PURE__ */ React.createElement("span", { className: "shift-dot", "data-card": "shift" }, ico("type-shift", 14)),
-            leaf ? tok.pronoun ? /* @__PURE__ */ React.createElement("span", { className: "node-word" }, tok.pronoun, /* @__PURE__ */ React.createElement("sub", null, tok.trace)) : tok.trace ? /* @__PURE__ */ React.createElement("span", { className: "node-word" }, /* @__PURE__ */ React.createElement("i", null, "t"), /* @__PURE__ */ React.createElement("sub", null, tok.trace)) : isIndex ? /* @__PURE__ */ React.createElement("span", { className: `node-word node-index${node.id.startsWith("qridx-") ? " qr-index" : ""}` }, tok.relative ? /* @__PURE__ */ React.createElement(React.Fragment, null, tok.relative, /* @__PURE__ */ React.createElement("sub", null, tok.index)) : tok.index) : tok.vacuous ? /* @__PURE__ */ React.createElement("span", { className: "node-word node-vacuous" }, node.word) : /* @__PURE__ */ React.createElement("span", { className: "node-word" }, /* @__PURE__ */ React.createElement(LeafWord, { set, word: node.word })) : qrDrag && qrDrag.nodeId === node.id && !inPreview ? /* @__PURE__ */ React.createElement("span", { className: "node-label qr-trace-preview" }, "t", /* @__PURE__ */ React.createElement("sub", null, qrDrag.bindIdx != null ? qrDrag.bindIdx : (root.__qrIndex || 0) + 1)) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "node-label" }, node.label || "\u2022"), allow.showSpans && !m && /* @__PURE__ */ React.createElement("span", { className: "node-span-label" }, spanOf(node, 4, set)))
+            leaf ? tok.pronoun ? /* @__PURE__ */ React.createElement("span", { className: "node-word" }, tok.pronoun, /* @__PURE__ */ React.createElement("sub", null, tok.trace)) : tok.trace ? /* @__PURE__ */ React.createElement("span", { className: "node-word" }, /* @__PURE__ */ React.createElement("i", null, "t"), /* @__PURE__ */ React.createElement("sub", null, tok.trace)) : isIndex ? /* @__PURE__ */ React.createElement("span", { className: `node-word node-index${node.id.startsWith("qridx-") ? " qr-index" : ""}` }, tok.relative ? /* @__PURE__ */ React.createElement(React.Fragment, null, tok.relative, /* @__PURE__ */ React.createElement("sub", null, tok.index)) : tok.index) : tok.vacuous ? /* @__PURE__ */ React.createElement("span", { className: "node-word node-vacuous" }, node.word) : /* @__PURE__ */ React.createElement("span", { className: "node-word" }, /* @__PURE__ */ React.createElement(LeafWord, { set, word: node.word })) : qrDrag && qrDrag.nodeId === node.id && !inPreview ? isIdiom ? /* @__PURE__ */ React.createElement("span", { className: "node-label qr-trace-preview" }, slIndexAt(node.id)) : /* @__PURE__ */ React.createElement("span", { className: "node-label qr-trace-preview" }, "t", /* @__PURE__ */ React.createElement("sub", null, qrDrag.bindIdx != null ? qrDrag.bindIdx : (root.__qrIndex || 0) + 1)) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "node-label" }, node.label || "\u2022"), allow.showSpans && !m && /* @__PURE__ */ React.createElement("span", { className: "node-span-label" }, spanOf(node, 4, set)))
           ), isRaisable(node) && !qrDrag && /* @__PURE__ */ React.createElement(
             "button",
             {
@@ -16175,7 +16226,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     },
     /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status", "aria-live": "polite" }, announce.kind !== "bad" ? announce.text : ""),
     /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "alert", "aria-live": "assertive" }, announce.kind === "bad" ? announce.text : ""),
-    selected && !chosen && !qrPick && isRaisable(selected.node) && /* @__PURE__ */ React.createElement("div", { className: "rule-row qr-raise-row" }, /* @__PURE__ */ React.createElement("button", { className: "rule-card qr-raise-card", onClick: () => startQRPick(selected.node) }, /* @__PURE__ */ React.createElement("span", { className: "rc-name" }, "Raise", "\u2026", " ", /* @__PURE__ */ React.createElement("span", { className: "rc-abbr" }, "QR")), /* @__PURE__ */ React.createElement("span", { className: "rc-desc" }, "Move this quantifier to a clause node, leaving a trace behind. Shortcut: press R on a node in the tree."))),
+    selected && !chosen && !qrPick && !focusMode && isRaisable(selected.node) && /* @__PURE__ */ React.createElement("div", { className: "rule-row qr-raise-row" }, /* @__PURE__ */ React.createElement("button", { className: "rule-card qr-raise-card", onClick: () => startQRPick(selected.node) }, /* @__PURE__ */ React.createElement("span", { className: "rc-name" }, "Raise", "\u2026", " ", /* @__PURE__ */ React.createElement("span", { className: "rc-abbr" }, "QR")), /* @__PURE__ */ React.createElement("span", { className: "rc-desc" }, isIdiom ? "Adjoin this phrase to a node above it, leaving a copy of its index behind." : "Move this quantifier to a clause node, leaving a trace behind.", " Shortcut: press R on a node in the tree."))),
     qrPick && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label", id: "qr-pick-label" }, "Choose a landing site for ", qrPick.label), /* @__PURE__ */ React.createElement(
       "div",
       {
@@ -16212,10 +16263,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           onFocus: () => setQrPick((q) => q ? Object.assign({}, q, { hover: site.id }) : q)
         },
         /* @__PURE__ */ React.createElement("span", { className: "rc-name" }, site.label, " ", /* @__PURE__ */ React.createElement("span", { className: "rc-abbr" }, si + 1, " of ", qrPick.sites.length)),
-        /* @__PURE__ */ React.createElement("span", { className: "rc-desc" }, site.gloss || "this clause")
+        /* @__PURE__ */ React.createElement("span", { className: "rc-desc" }, site.gloss || (isIdiom ? "this node" : "this clause"))
       )),
       /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", style: { alignSelf: "center" }, onClick: cancelQRPick }, "Cancel")
-    ), /* @__PURE__ */ React.createElement("div", { className: "dock-hint", style: { fontSize: 13 } }, "Arrow keys move between sites, Enter raises, Escape cancels. The trace stays where the phrase was.")),
+    ), /* @__PURE__ */ React.createElement("div", { className: "dock-hint", style: { fontSize: 13 } }, "Arrow keys move between sites, Enter raises, Escape cancels. ", isIdiom ? "A copy of the index " + slIndexAt(qrPick.nodeId) + " stays" : "The trace stays", " where the phrase was.")),
     stuckNode && !selected && !qrPick && /* @__PURE__ */ React.createElement(Feedback, { kind: "bad" }, "This does not compose. No rule, type shift or raising this worksheet allows gives \u27E8", stuckName, "\u27E9 a meaning", problem.composes === false ? ", as the worksheet intends" : "", ". Select the node to see why each rule fails."),
     focusMode && !qrPick && !chosen && (!selected || selected.mode === "compose") && (() => {
       const fm = getMeaning(focusNode);
@@ -16324,7 +16375,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             focusIntoDockRef.current = true;
             pickNode(n);
           };
-          return /* @__PURE__ */ React.createElement("div", { className: "way-on", ref: wayRef }, /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, /* @__PURE__ */ React.createElement(Glossed, { text: wayOn.says })), /* @__PURE__ */ React.createElement("div", { className: "focus-acts", role: "group", "aria-label": "Ways on" }, wayOn.raise.map((n) => act(n, "r", "raise", "Raise", () => startQRPick(n))), wayOn.shift.map((n) => act(n, "s", "type-shift", "Type-shift", shift(n))), wayOn.undo.map((n) => act(n, "u", "type-shift", "Change the shift on", shift(n)))));
+          return /* @__PURE__ */ React.createElement("div", { className: "way-on", ref: wayRef }, /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, /* @__PURE__ */ React.createElement(Glossed, { text: wayOn.says })), /* @__PURE__ */ React.createElement("div", { className: "focus-acts", role: "group", "aria-label": "Ways on" }, wayOn.back && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost focus-act way-act", onClick: undoQR }, icoL("corner-up-left"), "Undo raise"), wayOn.raise.map((n) => act(n, "r", "raise", "Raise", () => startQRPick(n))), wayOn.shift.map((n) => act(n, "s", "type-shift", "Type-shift", shift(n))), wayOn.undo.map((n) => act(n, "u", "type-shift", "Change the shift on", shift(n)))));
         })(), /* @__PURE__ */ React.createElement("div", { className: "rule-row" }, rules.map((entry) => {
           const rej = rejected[entry.key];
           const reasonId = "rc-reason-" + entry.key;
@@ -19317,7 +19368,7 @@ function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly }
       relpro: "You write the translation, abstracting over the index.",
       evex: "You write the translation, with the index as the variable."
     };
-    return /* @__PURE__ */ React.createElement("div", { className: "rules-student-view" }, ["merge", "predcon", "idx", "conj", "relpro", "evex"].filter((k) => allowed[k]).map((k) => /* @__PURE__ */ React.createElement("div", { key: k, className: "rsv-rule-card" }, /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-hdr" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-name" }, R[k].name)), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-desc" }, R[k].desc), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-when" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-when-label" }, "How to use:"), " ", WHEN[k]))), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-card" }, /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-hdr" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-name" }, "Wellformedness Filter")), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-desc" }, "A potential translation is a translation only if it is a well-formed expression of SL (3). A rule the filter refuses is marked in red with the reason.")));
+    return /* @__PURE__ */ React.createElement("div", { className: "rules-student-view" }, ["merge", "predcon", "idx", "conj", "relpro", "evex"].filter((k) => allowed[k]).map((k) => /* @__PURE__ */ React.createElement("div", { key: k, className: "rsv-rule-card" }, /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-hdr" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-name" }, R[k].name)), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-desc" }, R[k].desc), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-when" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-when-label" }, "How to use:"), " ", WHEN[k]))), allowed.qr && /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-card" }, /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-hdr" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-name" }, "Quantifier Raising")), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-desc" }, "A phrase with an indexed determiner is adjoined to a node above it, and a copy of its index stays where it stood. The result is an LF of the sentence."), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-when" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-when-label" }, "How to use:"), " Drag the handle of the phrase to a node above it, or select the handle and choose a node. A phrase can be raised before it is translated.")), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-card" }, /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-hdr" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-name" }, "Wellformedness Filter")), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-desc" }, "A potential translation is a translation only if it is a well-formed expression of SL (3). A rule the filter refuses is marked in red with the reason.")));
   }
   const shiftOnCount = window.LCData.SHIFTERS.filter((s) => allowed.shift && allowed.shift[s.key]).length;
   const groups = {};
