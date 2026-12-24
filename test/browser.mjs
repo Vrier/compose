@@ -798,6 +798,46 @@ const JOURNEYS = [
     must(await count(p, '.tree-wrap .ty-cat[data-card="cat:quantifier"]') === 2, 'the quantifiers stay for the other reading');
   }],
 
+  // S162: on a phone the landing sites stand on the map with the numbers the list gives them, a tap there raises, and
+  // the dock says what the raise did, since the focus view shows one node at a time
+  ['raising on a phone: the numbered map', 'phone', async ({ p, base }) => {
+    const open = async (key, text) => {
+      await openSheet(p, base, key);
+      await seen(p, '.mb-home, .mb-sheet');
+      if (await count(p, '.mb-home')) await p.locator('.mb-cont').tap();
+      await p.locator('.mb-sheet button').filter({ hasText: text }).last().tap();
+      await seen(p, '.fpg-node');
+    };
+    const raise = () => p.locator('.focus-act').filter({ hasText: 'Raise' }).first();
+    const onMap = async (n) => { const c = await still(p, '.tm-num >> nth=' + n); await p.touchscreen.tap(c.x + c.width / 2 - 8, c.y + c.height / 2 + 6); };
+    await open('aps3.2-quantifiers', 'Henry opened the bottle');
+    must(/Raise\s+the bottle/.test(await raise().innerText()), 'the button names the phrase');
+    await raise().tap();
+    await seen(p, '.tm-num');
+    must((await p.locator('.tm-num').allTextContents()).join() === '1,2' && await count(p, 'button.qr-site') === 2, 'the map numbers what the list holds');
+    must(!/Arrow keys/.test(await p.locator('.dock').innerText()), 'and nothing is said of a keyboard');
+    await fits(p, 'the list of landing sites');
+    await onMap(0);
+    await until(p, () => /“the bottle” is raised to VP\. A copy of its index, x, stays/.test(document.querySelector('.dock').innerText));
+    must(await count(p, '.tm-num') === 0, 'the numbers go');
+    // the same in a worksheet of the default idiom, where a phrase is raised once it has a meaning
+    const key = 'ch7.4-objraise', set = sheet(key), at = set.groups.flatMap((g) => g.problems).findIndex((x) => /every human/.test(x.gloss)), prob = set.groups.flatMap((g) => g.problems)[at];
+    await open(key, prob.gloss);
+    const rule = (name) => p.locator('.dock .rule-card').filter({ hasText: name }).first();
+    for (let i = 0; i < 12; i++) {
+      const now = (await p.locator('.fpg-node').innerText()).trim(), of = await p.locator('.fpg-span').innerText();
+      if (now === 'VP') break;
+      await rule(now === 'DP' ? 'Function Application' : 'Non-branching').tap();
+      if (await count(p, '.dock input')) { await p.locator('.dock input').first().fill(/every/.test(of) ? 'λY.∀x[human(x) → Y(x)]' : 'λY.¬∃x[elf(x) ∧ Y(x)]'); await p.keyboard.press('Enter'); }
+      await until(p, (was) => { const a = document.querySelector('.fpg-node'), b = document.querySelector('.fpg-span'); return a && b && a.textContent.trim() + b.textContent !== was; }, now + of);
+    }
+    for (const r of ['Function Application', 'Predicate Modification', 'Non-branching']) await rule(r).tap();
+    await p.locator('.way-act').first().tap();
+    await seen(p, '.tm-num');
+    await onMap(0);
+    await until(p, () => /“every human” is raised to S\. The trace t₁ stays/.test(document.querySelector('.dock').innerText));
+  }],
+
   ['a marked word in a message of the editor', 'desk', async ({ p, base }) => {
     await p.goto(base + '/?editor=1');
     const entry = async (i, word, meaning) => { await p.locator('input[placeholder^="e.g. runs"]').nth(i).fill(word); await p.locator('input[placeholder^="e.g. Lx"]').nth(i).fill(meaning); };

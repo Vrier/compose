@@ -1042,6 +1042,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
               (isIdiom ? '. A copy of the index ' + copy + ' stays where it was. Focus is on the node the two now make.'
                 : '; trace t' + qrIdx + ' inserted. Focus is on the new lambda binder node, which Predicate Abstraction resolves.'));
       applyQRTree(newTree);
+      // S162: the focus view shows one node at a time, so what the raise did is said there
+      if (focusModeRef.current) setFb({ kind: 'info', msg: '“' + qrPick.label + '” is raised to ' + (site ? site.label : 'the clause') + '. ' + (isIdiom ? 'A copy of its index, ' + copy + ', stays in its old place.' : 'The trace t' + String(qrIdx).replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[d]) + ' stays in its old place, and the index ' + qrIdx + ' that binds it stands beside the clause.') });
     } catch (e) {
       setQrPick(null);
       setFb({ kind: 'bad', msg: 'That landing site is not legal: ' + e.message });
@@ -2389,7 +2391,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           self={focusInfo(focusNode)}
           mother={focusMother}
           daughters={(focusNode.children || []).map(focusInfo)}
-          layout={layout} statusOf={focusStatusOf} routeIds={focusRoute}
+          layout={layout} statusOf={focusStatusOf} routeIds={focusRoute} sites={qrPick ? qrPick.sites.map((x) => x.id) : null} onSite={commitQRPick}
           onGo={goFocus} onWhole={() => setPhoneView('whole')}
           onShift={(n) => { focusIntoDockRef.current = true; pickNode(n); }}
           onSwipe={stepReady} onKeyNav={focusKeys}
@@ -2658,7 +2660,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
               ))}
               <button className="btn-ghost" style={{ alignSelf: 'center' }} onClick={cancelQRPick}>Cancel</button>
             </div>
-            <div className="dock-hint" style={{ fontSize: 13 }}>Arrow keys move between sites, Enter raises, Escape cancels. {isIdiom ? 'A copy of the index ' + slIndexAt(qrPick.nodeId) + ' stays' : 'The trace stays'} where the phrase was.</div>
+            <div className="dock-hint" style={{ fontSize: 13 }}>{focusMode ? (qrPick.sites.length > 1 ? 'Choose here, or tap a numbered node of the map.' : 'The map marks where it lands.') : 'Arrow keys move between sites, Enter raises, Escape cancels.'} {isIdiom ? 'A copy of the index ' + slIndexAt(qrPick.nodeId) + ' stays' : 'The trace stays'} where the phrase was.</div>
           </>
         )}
 
@@ -2675,7 +2677,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           for (const c of (focusNode.children || []).filter((c) => !getMeaning(c) && writeEntryOf(c))) {
             acts.push(<button key={'w' + c.id} className="btn-ghost focus-act" onClick={() => { focusIntoDockRef.current = true; openWriter(c); }}>Write the entry for ⟨{String(c.word).replace(/_/g, ' ')}⟩</button>);
           }
-          if (isRaisable(focusNode)) acts.push(<button key="qr" className="btn-ghost focus-act" onClick={() => startQRPick(focusNode)}>{icoL('raise')}Raise</button>);
+          if (isRaisable(focusNode)) acts.push(<button key="qr" className="btn-ghost focus-act" onClick={() => startQRPick(focusNode)}>{icoL('raise')}Raise <i>{(spanOf(focusNode, 4, set) || '').replace(/_/g, ' ')}</i></button>);
           if (fm && !shown) acts.push(<button key="rs" className="btn-ghost focus-act" onClick={() => resetNode(focusNode)}>{icoL('rotate-ccw')}Reset this node</button>);
           return acts.length ? <div className="focus-acts" role="group" aria-label={'Actions for ' + (focusNode.label || 'this node')}>{acts}</div> : null;
         })()}

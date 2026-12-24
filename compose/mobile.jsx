@@ -228,7 +228,9 @@ function treeMapGeometry(layout, W, compact) {
   return { pos, H, mode, words };
 }
 
-function TreeMap({ layout, statusOf, focusId, routeIds, frameIds, onPick, onExpand, focusName, compact }) {
+// S162: `sites` are the landing sites while a phrase is being raised, in the order
+// the dock lists them. The map marks each with its number, and a tap goes to the nearest.
+function TreeMap({ layout, statusOf, focusId, routeIds, frameIds, onPick, onExpand, focusName, compact, sites, onSite }) {
   const boxRef = React.useRef(null);
   const [W, setW] = React.useState(358);
   React.useLayoutEffect(() => {
@@ -268,12 +270,14 @@ function TreeMap({ layout, statusOf, focusId, routeIds, frameIds, onPick, onExpa
     const r = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - r.left, y = e.clientY - r.top;
     let best = null, bestD = Infinity;
-    Object.keys(g.pos).forEach((id) => {
+    const landing = sites && sites.length ? sites.filter((id) => g.pos[id]) : null;
+    (landing || Object.keys(g.pos)).forEach((id) => {
       const p = g.pos[id];
       const d = Math.hypot(p.x - x, (p.y - y) * 1.4);
       if (d < bestD) { bestD = d; best = id; }
     });
     if (!best) return;
+    if (landing) { onSite(best); return; }
     const target = g.pos[best].leaf ? parentOf[best] : best;
     if (target) onPick(target);
   }
@@ -281,7 +285,7 @@ function TreeMap({ layout, statusOf, focusId, routeIds, frameIds, onPick, onExpa
   return (
     <div className={'tmap tmap-' + g.mode + (compact ? ' tmap-compact' : '')} ref={boxRef} style={{ height: g.H }}>
       <button type="button" className="tmap-hit" onClick={pick}
-        aria-label={'Map of the tree, with ' + focusName + ' marked. Tap a node to go to it; Enter opens the whole tree.'}>
+        aria-label={'Map of the tree, with ' + focusName + ' marked. ' + (sites && sites.length ? 'Tap a numbered node to raise the phrase to it.' : 'Tap a node to go to it; Enter opens the whole tree.')}>
         <svg width={W} height={g.H} aria-hidden="true" focusable="false">
           {layout.edges.map((e, i) => {
             const a = g.pos[e.parentId], b = g.pos[e.childId];
@@ -293,17 +297,20 @@ function TreeMap({ layout, statusOf, focusId, routeIds, frameIds, onPick, onExpa
           {Object.keys(g.pos).map((id) => {
             const p = g.pos[id];
             const st = statusOf(p.node);
-            const cls = 'tm-node tm-' + st + (id === focusId ? ' tm-focus' : '');
+            const at = sites ? sites.indexOf(id) : -1;
+            const cls = 'tm-node tm-' + st + (id === focusId ? ' tm-focus' : '') + (at !== -1 ? ' tm-site' : '');
+            const num = at === -1 ? null : <g className="tm-num"><circle cx={p.x + p.bw / 2 + 2} cy={p.y - p.bh / 2 + 1} r="6.5" /><text x={p.x + p.bw / 2 + 2} y={p.y - p.bh / 2 + 4} textAnchor="middle">{at + 1}</text></g>;
             if (p.leaf) {
               return g.words
                 ? <text key={id} className="tm-word" x={p.x} y={p.y + 3.5} textAnchor="middle">{wordOf(p.node)}</text>
                 : <circle key={id} className="tm-leafdot" cx={p.x} cy={p.y} r={g.mode === 'labels' ? 2.2 : 2} />;
             }
-            if (g.mode === 'dots') return <circle key={id} className={cls} cx={p.x} cy={p.y} r={id === focusId ? 4.6 : 3.6} />;
+            if (g.mode === 'dots') return <g key={id}><circle className={cls} cx={p.x} cy={p.y} r={id === focusId ? 4.6 : 3.6} />{num}</g>;
             return (
               <g key={id} className={cls}>
                 <rect x={p.x - p.bw / 2} y={p.y - p.bh / 2} width={p.bw} height={p.bh} rx="3.5" />
                 <text x={p.x} y={p.y + (compact ? 3 : 3.4)} textAnchor="middle">{p.label}</text>
+                {num}
               </g>
             );
           })}
@@ -326,7 +333,7 @@ function TreeMap({ layout, statusOf, focusId, routeIds, frameIds, onPick, onExpa
    new node lies on (not under reduced motion). TreeView owns the state:
    `self` and each daughter are focusInfo records, `mother` a ghost record
    with its daughters (`kids`, the one in focus marked isFocus). */
-function FocusStage({ self, mother, daughters, layout, statusOf, routeIds, onGo, onWhole, onShift,
+function FocusStage({ self, mother, daughters, layout, statusOf, sites, onSite, routeIds, onGo, onWhole, onShift,
   onSwipe, onKeyNav, showLeaves, highlightReady, moveDir, location, compact }) {
   const swipe = React.useRef(null);
   const suppressClick = React.useRef(false);
@@ -426,7 +433,7 @@ function FocusStage({ self, mother, daughters, layout, statusOf, routeIds, onGo,
       onKeyDown={onKeyNav}>
       <span className="sr-only">Focus view: one node and its daughters, with the map of the tree above. N goes to the next node ready to compose, Shift and N to the previous one, U to the mother. I opens a card on the node, or on the daughter that holds the keyboard.</span>
       <div className="ft-mapbar">
-        <TreeMap layout={layout} statusOf={statusOf} focusId={n.id} routeIds={routeIds}
+        <TreeMap layout={layout} statusOf={statusOf} sites={sites} onSite={onSite} focusId={n.id} routeIds={routeIds}
           frameIds={[n.id].concat(kids.map((d) => d.node.id))} onPick={onGo} onExpand={onWhole}
           focusName={(self.label || 'the node') + (self.span ? ', ' + self.span : '')} compact={compact} />
       </div>
