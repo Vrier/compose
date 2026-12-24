@@ -1730,6 +1730,7 @@ function App() {
   const [recents, setRecents] = useState(() => load('lc2-recents', []));
   const [navQuery, setNavQuery] = useState('');
   const [openColl, setOpenColl] = useState(null);
+  const [codesOpen, setCodesOpen] = useState(false); // S170: Codes you have used, in the sidebar
   const [openFam, setOpenFam] = useState(null); // S53: which textbook family (cc|hk|aps|vfh) is expanded
   const searchRef = useRef(null);
   useEffect(() => { save('lc2-rail', railCollapsed); }, [railCollapsed]);
@@ -1776,7 +1777,10 @@ function App() {
       .then((t) => {
         const dom = new DOMParser().parseFromString(t, 'text/html');
         const main = dom.querySelector('main');
-        cache[path] = main ? { status: 'ready', html: main.outerHTML } : { status: 'error' };
+        // S170: the app has a main landmark of its own, so the page's comes in as a plain box
+        const box = dom.createElement('div');
+        if (main) { Array.from(main.attributes).forEach((a) => box.setAttribute(a.name, a.value)); box.innerHTML = main.innerHTML; }
+        cache[path] = main ? { status: 'ready', html: box.outerHTML } : { status: 'error' };
         setDocTick((n) => n + 1);
       })
       .catch(() => { cache[path] = { status: 'error' }; setDocTick((n) => n + 1); });
@@ -3534,11 +3538,16 @@ function App() {
               )}
               {isFullBuild && unlockedEntries.length > 0 && (
                 <div>
-                  {/* S43: sets this visitor unlocked with a curated code —
-                      the anon/student replacement for the old always-on
-                      Full-library links */}
-                  <div className="sb-kicker">Unlocked</div>
-                  {unlockedEntries.map((e) => (
+                  {/* S43: sets this visitor unlocked with a curated code. S170: their
+                      worksheets stand in the library above, so the codes are one
+                      closed row, as on the phone, open to take one off the list */}
+                  <button type="button" className="sb-coll-head sb-codes-head" aria-expanded={codesOpen}
+                    onClick={() => setCodesOpen(!codesOpen)}>
+                    <span className="sb-coll-caret" aria-hidden="true">{codesOpen ? '▾' : '▸'}</span>
+                    <span className="sb-coll-label">Codes you have used</span>
+                    <span className="sb-coll-count">{unlockedEntries.length}</span>
+                  </button>
+                  {codesOpen && unlockedEntries.map((e) => (
                     <div className="sb-row-split" key={e.key}>
                       <button type="button" className="sb-row"
                         onContextMenu={(ev) => openCtxMenu(ev, ctxCodeItems(e).concat(e.kind === 'worksheet' && showInstr ? [{ glyph: ico('edit-3', 14), label: 'Copy to editor', act: () => ctxCopyToEditor(e.key, e.title) }] : []))}
@@ -3592,7 +3601,7 @@ function App() {
               <span className="sb-search-glyph" aria-hidden="true">{ico('search', 14)}</span>
               <input ref={searchRef} value={navQuery} onChange={(e) => setNavQuery(e.target.value)}
                 aria-label="Search worksheets" placeholder="Search worksheets…" />
-              <button type="button" className="sb-kbd" title="Command palette (⌘K)" aria-label="Open the command palette" onClick={() => openPalette()}>⌘K</button>
+              <button type="button" className="sb-kbd" title="Command palette (⌘K)" aria-label="⌘K, command palette" onClick={() => openPalette()}>⌘K</button>
             </div>
           </div>
         )}

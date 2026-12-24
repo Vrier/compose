@@ -22077,6 +22077,7 @@ function App() {
   const [recents, setRecents] = useState(() => load("lc2-recents", []));
   const [navQuery, setNavQuery] = useState("");
   const [openColl, setOpenColl] = useState(null);
+  const [codesOpen, setCodesOpen] = useState(false);
   const [openFam, setOpenFam] = useState(null);
   const searchRef = useRef(null);
   useEffect(() => {
@@ -22119,7 +22120,12 @@ function App() {
     }).then((t2) => {
       const dom = new DOMParser().parseFromString(t2, "text/html");
       const main = dom.querySelector("main");
-      cache[path] = main ? { status: "ready", html: main.outerHTML } : { status: "error" };
+      const box = dom.createElement("div");
+      if (main) {
+        Array.from(main.attributes).forEach((a) => box.setAttribute(a.name, a.value));
+        box.innerHTML = main.innerHTML;
+      }
+      cache[path] = main ? { status: "ready", html: box.outerHTML } : { status: "error" };
       setDocTick((n) => n + 1);
     }).catch(() => {
       cache[path] = { status: "error" };
@@ -23958,7 +23964,18 @@ function App() {
         },
         ico("hash", 13)
       )), openId === oid && items.map((l) => renderWsRow(l)), openId === oid && items.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "sb-empty-note" }, "This version has no worksheets yet."));
-    })), isFullBuild && /* @__PURE__ */ React.createElement("div", { className: "sb-unlock-wrap" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-unlock-btn", onClick: () => setUnlockOpen(true) }, ico("unlock", 14), /* @__PURE__ */ React.createElement("span", null, "Unlock with a code"))), isFullBuild && unlockedEntries.length > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "sb-kicker" }, "Unlocked"), unlockedEntries.map((e) => /* @__PURE__ */ React.createElement("div", { className: "sb-row-split", key: e.key }, /* @__PURE__ */ React.createElement(
+    })), isFullBuild && /* @__PURE__ */ React.createElement("div", { className: "sb-unlock-wrap" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-unlock-btn", onClick: () => setUnlockOpen(true) }, ico("unlock", 14), /* @__PURE__ */ React.createElement("span", null, "Unlock with a code"))), isFullBuild && unlockedEntries.length > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: "sb-coll-head sb-codes-head",
+        "aria-expanded": codesOpen,
+        onClick: () => setCodesOpen(!codesOpen)
+      },
+      /* @__PURE__ */ React.createElement("span", { className: "sb-coll-caret", "aria-hidden": "true" }, codesOpen ? "\u25BE" : "\u25B8"),
+      /* @__PURE__ */ React.createElement("span", { className: "sb-coll-label" }, "Codes you have used"),
+      /* @__PURE__ */ React.createElement("span", { className: "sb-coll-count" }, unlockedEntries.length)
+    ), codesOpen && unlockedEntries.map((e) => /* @__PURE__ */ React.createElement("div", { className: "sb-row-split", key: e.key }, /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -24023,7 +24040,7 @@ function App() {
         "aria-label": "Search worksheets",
         placeholder: "Search worksheets\u2026"
       }
-    ), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-kbd", title: "Command palette (\u2318K)", "aria-label": "Open the command palette", onClick: () => openPalette() }, "\u2318K"))), /* @__PURE__ */ React.createElement("div", { className: "sb-scroll" }, results ? /* @__PURE__ */ React.createElement("div", null, (results.mine.length > 0 || results.library.length === 0) && /* @__PURE__ */ React.createElement("div", { className: "sb-kicker" }, results.mine.length, " ", results.mine.length === 1 ? "result" : "results"), results.mine.map((l) => renderWsRow(l)), results.library.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "sb-kicker" }, "Library \xB7 ", results.library.length), results.library.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "sb-empty-note" }, "Open to everyone. Opening one adds it to your list."), results.library.map((w) => /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-kbd", title: "Command palette (\u2318K)", "aria-label": "\u2318K, command palette", onClick: () => openPalette() }, "\u2318K"))), /* @__PURE__ */ React.createElement("div", { className: "sb-scroll" }, results ? /* @__PURE__ */ React.createElement("div", null, (results.mine.length > 0 || results.library.length === 0) && /* @__PURE__ */ React.createElement("div", { className: "sb-kicker" }, results.mine.length, " ", results.mine.length === 1 ? "result" : "results"), results.mine.map((l) => renderWsRow(l)), results.library.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "sb-kicker" }, "Library \xB7 ", results.library.length), results.library.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "sb-empty-note" }, "Open to everyone. Opening one adds it to your list."), results.library.map((w) => /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",

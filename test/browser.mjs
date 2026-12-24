@@ -526,6 +526,28 @@ const JOURNEYS = [
       must(wrong.d.input === 'hike(f)' && wrong.d.want.replace(/\s+/g, '') === 'hike(st)' && wrong.d.n === 3 && wrong.d.hint === 0 && right.d.hint === 1 && right.d.n === 4 && right.d.ms >= wrong.d.ms && wrong.d.node.label === 'S' && wrong.d.node.kids.join('|') === 'e|⟨e,t⟩',
         'a wrong answer is kept as typed, with what was wanted, the node and its daughters\' types, the tries and the hint: ' + JSON.stringify(wrong.d));
       must(typeof refused.d.why === 'string' && refused.d.why.length > 10, 'a refused rule keeps its reason: ' + refused.d.why);
+      // S170: the steps of the Altshuler, Parsons & Schwarzschild worksheets: what the filter discards struck out, and Merge written out
+      const kinds = async (sheetKey) => {
+        must(await p.evaluate(() => window.StudyLog.flush().then(() => window.StudyLog.state().queued)) === 0, 'the records of ' + sheetKey + ' are sent');
+        return (await j('/api/collections/study_events/records?perPage=100&sort=seq&filter=' + encodeURIComponent('sheet="' + sheetKey + '"'), undefined, admin.token, 'GET')).items.filter((e) => e.kind === 'rule' || e.kind === 'answer');
+      };
+      const told = (list) => list.map((e) => e.kind + ':' + e.d.rule.toLowerCase() + '=' + e.d.verdict + (e.d.x && e.d.x.struck ? '/' + e.d.x.struck : '')).join(' ');
+      await openSheet(p, base, 'aps3.2-quantifiers');
+      await p.locator('.colx-item').first().click(); await click(p, '.node-box.available');
+      await click(p, card('Merge')); await seen(p, '.wf-order');
+      await click(p, '.wf-acts .btn-primary'); await seen(p, '.wf-step .feedback');
+      await p.locator('.wf-order').nth(0).click(); await click(p, '.wf-acts .btn-primary');
+      await until(p, () => !document.querySelector('.wf-order'));
+      const filtered = await kinds('aps3.2-quantifiers');
+      must(told(filtered) === 'rule:filter=refused/00 rule:filter=ok/10 rule:merge=ok', 'what is struck out at Merge is recorded, right or not: ' + told(filtered));
+      must(/not well formed/.test(filtered[0].d.why) && filtered[0].d.node.kids.length === 2, 'with the reason and the node: ' + JSON.stringify(filtered[0].d));
+      await openSheet(p, base, 'aps3.4-modifiers');
+      await click(p, '.colx-item:has-text("Jack sang quietly")');
+      await click(p, '.node-box.available'); await click(p, card('PredCon'));
+      await p.locator('.dock input').first().fill('Sang(Quiet)'); await p.keyboard.press('Enter'); await seen(p, '.answer-says');
+      await p.locator('.dock input').first().fill('(Quiet ^ Sang)'); await p.keyboard.press('Enter'); await until(p, () => !document.querySelector('.dock input'));
+      const written = await kinds('aps3.4-modifiers');
+      must(told(written) === 'rule:predcon=ok answer:predcon=other answer:predcon=ok' && written[1].d.input === 'Sang(Quiet)', 'a step written out is recorded as typed: ' + told(written));
       must(asked.length > 0 && asked.every((a) => !a.auth && (a.what === 'GET /api/compose/study/status' || a.what === 'POST /api/compose/study/events')), 'the page asked the server for the status and sent records, with no account: ' + JSON.stringify(asked));
       // deleting: the record goes from the server and the number from the browser
       must(await p.evaluate(() => window.StudyLog.forget()) === true, 'the record is deleted from the page');
@@ -535,6 +557,20 @@ const JOURNEYS = [
       await j('/api/collections/study_settings/records/' + one.id, { state: 'dark', public: false }, admin.token, 'PATCH');
       await j('/api/settings', { logs: logs }, admin.token, 'PATCH');
     }
+  }],
+  // S170: a worksheet opened with its code stands in the library once; the code is under a row of its own, and Help brings no second main landmark
+  ['the codes used, in the sidebar, and Help inside the app', 'desk', async ({ p, base }) => {
+    await openSheet(p, base, 'hk2-fa');
+    // the page opens on the demo worksheet, so wait for the one asked for to be the one marked
+    await until(p, () => /2\.1/.test((document.querySelector('.sb-scroll .sb-ws-row.on, .sb-scroll .sb-ws-row[aria-current]') || {}).textContent || ''));
+    const rows = await p.evaluate(() => Array.from(document.querySelectorAll('.sb-scroll .sb-row-label')).filter((e) => /Function Application/.test(e.textContent)).length);
+    must(rows === 1, 'the worksheet is listed once: ' + rows);
+    must(await p.locator('.sb-codes-head').getAttribute('aria-expanded') === 'false', 'the codes are folded');
+    await click(p, '.sb-codes-head'); await seen(p, '.sb-code-x');
+    await click(p, '.sb-code-x');
+    await until(p, () => !document.querySelector('.sb-codes-head'));
+    await click(p, '[data-foot-pop="help"]'); await click(p, '.foot-pop >> text=Student help'); await seen(p, '.doc-embed h1, .doc-embed h2');
+    must(await count(p, 'main') === 1 && await count(p, '.doc-embed #codes') === 1, 'Help read in the app leaves one main landmark, and its sections are there');
   }],
   // S160: the exercises column folds to a strip of numbers and stays as it was left
   ['the exercises column folded and opened again', 'desk', async ({ p, base }) => {

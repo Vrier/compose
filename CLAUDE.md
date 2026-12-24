@@ -402,6 +402,13 @@ one is at, so none stands beside the arrows. On a phone `ExerciseLine` puts it o
 line over the sentence (`exNav` in app.jsx), with no arrows: the worksheet's list is the
 way to another exercise, and the tree never shares a screen with the choosing (S135).
 
+## The codes used, and the pages of Help
+
+A code adds worksheets to the library, where they stand once. The codes themselves are
+one closed row under it, Codes you have used (S170: `codesOpen`; on a phone a page of
+its own), with a ✕ to take one off. A page of Help comes into the app as a box and never
+as a `<main>`, since the app has its own (`openDoc`).
+
 ## The exercises column
 
 On a computer the list of a worksheet's exercises stands beside the sidebar, 228px
