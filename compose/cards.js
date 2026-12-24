@@ -253,7 +253,8 @@
   // `sisters` are the types of a node's two daughters as the reason a rule is
   // refused prints them (S146): where the text ends in the two, each is marked
   // with the daughter it belongs to (`lit`, 0 or 1).
-  function gloss(text, seen, sisters) {
+  // `names` stands in for NAMES where the text is a page of prose (glossDOM)
+  function gloss(text, seen, sisters, names) {
     seen = seen || {};
     let list = [];
     // the quoted words and the types first, so that nothing is found inside either
@@ -283,20 +284,32 @@
       });
       scan(all.slice(k + pair.length));
     } else scan(all);
-    for (const [re, term] of NAMES) {
-      if (seen[term]) continue;
+    // A name is marked where it first stands. Where it stands again it is left
+    // as it is and nothing is looked for inside it (S158): the Predicate of a
+    // second Predicate Modification is no predicate.
+    for (const [re, term] of (names || NAMES)) {
       const next = [];
       for (const p of list) {
-        if (seen[term] || p.term || p.fixed) { next.push(p); continue; }
-        const m = re.exec(p.text);
-        if (!m) { next.push(p); continue; }
-        seen[term] = true;
-        if (m.index) next.push({ text: p.text.slice(0, m.index) });
-        next.push({ text: m[0], term });
-        if (m.index + m[0].length < p.text.length) next.push({ text: p.text.slice(m.index + m[0].length) });
+        if (p.term || p.fixed) { next.push(p); continue; }
+        let rest = p.text;
+        while (rest) {
+          const m = re.exec(rest);
+          if (!m || !m[0]) { next.push({ text: rest }); break; }
+          if (m.index) next.push({ text: rest.slice(0, m.index) });
+          if (seen[term]) next.push({ text: m[0], fixed: true, again: true });
+          else { seen[term] = true; next.push({ text: m[0], term }); }
+          rest = rest.slice(m.index + m[0].length);
+        }
       }
       list = next;
     }
+    // what was only kept from being looked into goes back into the text round it
+    const out = [];
+    for (const p of list) {
+      const last = out[out.length - 1], plain = (x) => !x.term && x.lit === undefined && (!x.fixed || x.again);
+      if (last && plain(last) && plain(p)) last.text += p.text; else out.push(Object.assign({}, p));
+    }
+    list = out;
     return list.map((p) => { const o = { text: p.text }; if (p.term) o.term = p.term; if (p.lit !== undefined) o.lit = p.lit; return o; });
   }
   // The card a key stands for: a term, `rule:`, `type:`, `shift:`, or a card
@@ -666,35 +679,46 @@
     return { open: (el, back) => { const k = keyOf(el); return !!k && open(el, k, 'key', true, back); } };
   }
   // The same for a page of prose (a reading, a help page): the terms, once in
-  // each section, and a type that stands alone in its code.
-  function glossDOM(root) {
-    if (!root || root.getAttribute('data-glossed')) return;
+  // each section, and a type that stands alone in its code (S158). A reading
+  // names its rules by their letters, so those are marked there too (ABBRS).
+  // The text is not changed: a word is wrapped where it stands, so that what the
+  // reader keeps by its place in the text, a highlight, stays where it was. A
+  // marked word is a stop of the keyboard, as a type of the lexicon is.
+  const ABBRS = [[/\bEFA\b/, 'rule:EFA'], [/\bIFA\b/, 'rule:IFA'], [/\bFA\b/, 'rule:FA'], [/\bPM\b/, 'rule:PM'], [/\bPA\b/, 'rule:PA'], [/\bNN\b/, 'rule:NN'], [/\bFC\b/, 'rule:FC'], [/\bQR\b/, 'raising']];
+  const PROSE_SKIP = 'a, button, code, pre, kbd, table, dl.glossary, h1, h2, h3, h4, .ld-h1, .ld-h2, .ld-h3, .lx, .katex, .gl, [data-card], script, style, .rd-toc, .rd-block-bar';
+  // in prose "free" is a word like any other unless it is said of a variable
+  const FREE_IN_PROSE = /\bfree(?=\s+(?:variables?|occurrences?|pronouns?|at\s+a\s+node)\b)/;
+  const proseNames = (abbrs) => (abbrs ? ABBRS : []).concat(NAMES.map(([re, term]) => (term === 'free' ? [FREE_IN_PROSE, term] : [re, term])));
+  function glossDOM(root, opts) {
+    if (!root || root.getAttribute('data-glossed')) return 0;
     root.setAttribute('data-glossed', '1');
-    const SKIP = 'a, button, code, pre, h1, h2, h3, h4, .ld-h1, .ld-h2, .ld-h3, .lx, .katex, .gl, [data-card], script, style, .rd-toc, .rd-block-bar';
-    let seen = {};
-    const walk = (n) => {
-      if (n.nodeType === 3) {
-        if (!/\S/.test(n.nodeValue)) return;
-        const ps = gloss(n.nodeValue, seen);
+    const names = proseNames(!!(opts && opts.abbrs));
+    const stop = (x) => { x.setAttribute('tabindex', '0'); x.setAttribute('role', 'button'); };
+    let seen = {}, n = 0;
+    const walk = (x) => {
+      if (x.nodeType === 3) {
+        if (!/\S/.test(x.nodeValue)) return;
+        const ps = gloss(x.nodeValue, seen, null, names);
         if (!ps.some((p) => p.term)) return;
         const f = document.createDocumentFragment();
         for (const p of ps) {
           if (!p.term) { f.appendChild(document.createTextNode(p.text)); continue; }
-          const sp = make('span', 'gl', p.text); sp.setAttribute('data-card', p.term); f.appendChild(sp);
+          const sp = make('span', 'gl', p.text); sp.setAttribute('data-card', p.term); stop(sp); f.appendChild(sp); n++;
         }
-        n.parentNode.replaceChild(f, n);
+        x.parentNode.replaceChild(f, x);
         return;
       }
-      if (n.nodeType !== 1) return;
-      if (n.matches('h1, h2, h3, .ld-h1, .ld-h2, .ld-h3')) { seen = {}; return; }
-      if (n.matches('code') && /^⟨.*⟩$/.test(n.textContent.trim()) && typeCard(n.textContent.trim())) { n.classList.add('gl'); n.setAttribute('data-card', 'type:' + n.textContent.trim()); return; }
-      if (n.matches(SKIP)) return;
-      Array.from(n.childNodes).forEach(walk);
+      if (x.nodeType !== 1) return;
+      if (x.matches('h1, h2, h3, .ld-h1, .ld-h2, .ld-h3')) { seen = {}; return; }
+      if (x.matches('code') && /^⟨.*⟩$/.test(x.textContent.trim()) && typeCard(x.textContent.trim())) { x.classList.add('gl'); x.setAttribute('data-card', 'type:' + x.textContent.trim()); stop(x); n++; return; }
+      if (x.matches(PROSE_SKIP)) return;
+      Array.from(x.childNodes).forEach(walk);
     };
     walk(root);
+    return n;
   }
 
-  const CARDS_API = { TERMS, RULES, SYMS, SL_SYMS, TAGS, WORDS, NAMES, pieces, sentence, gloss, glossDOM, cardOf, cardFor, typeCard, termCard, symCard, shiftCard, host, the, auto, times };
+  const CARDS_API = { TERMS, RULES, SYMS, SL_SYMS, TAGS, WORDS, NAMES, ABBRS, proseNames, pieces, sentence, gloss, glossDOM, cardOf, cardFor, typeCard, termCard, symCard, shiftCard, host, the, auto, times };
   if (typeof window !== 'undefined') window.ComposeCards = CARDS_API;
   if (typeof document !== 'undefined' && document.addEventListener) { const A = auto(); CARDS_API.openAt = A.open; }
   if (typeof module !== 'undefined' && module.exports) module.exports = CARDS_API;

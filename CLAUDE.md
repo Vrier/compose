@@ -685,8 +685,17 @@ links to definitions of their own. The type under a node has a card too.
   `data-fn` of the root and `data-part="t"`, so `paint` lights them with the root's
   own formula, and a part pointed at leads to the node it came from (`at` in
   `useLinks`). Where the two cannot be laid together the target stays as it was.
-- Not yet: the prose of a reading (the reader keeps highlights by their place in
-  the text).
+- Prose (S158). `glossDOM(root, { abbrs })` marks the terms, types and rules in a
+  page of prose, once in each section, as stops of the keyboard: the reader calls it
+  on a reading after `Lingdown.renderInto` and before it puts the highlights back,
+  and `glossDoc` in app.jsx on Help and the guide where the app shows them
+  (`GLOSSED_DOCS`; the pages about the site are left alone). It wraps a word where
+  it stands and adds no text, which is what keeps a highlight in place: the reader
+  stores one as a quote and the number of times the quote comes before it. In prose
+  "free" is a term only when said of a variable (`proseNames`), and a reading's
+  rules go by their letters too (`ABBRS`). A name that stands a second time is left
+  alone and nothing is looked for inside it. `ReaderPanel` takes the key of its
+  worksheet (`readerKey`), since it reads its highlights once, when it mounts.
 
 ## Entries the student writes
 

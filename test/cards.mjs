@@ -247,6 +247,26 @@ ok(shifts > 500, 'type shifts were tried on the library', shifts);
   ok(!!c && c.foot.length === 1 && c.foot[0].ref === 'rules', 'no reading, no Notes at the foot of a card');
 }
 
+/* ---- the prose of a reading and of Help (S158) */
+{
+  const terms = (ps) => ps.filter((x) => x.term).map((x) => x.text + '→' + x.term).join(' ');
+  const prose = C.proseNames(false), reading = C.proseNames(true);
+  ok(terms(C.gloss('To type, tap the answer’s free space.', {}, null, prose)) === '', 'the free space of an answer is no free variable', terms(C.gloss('To type, tap the answer’s free space.', {}, null, prose)));
+  ok(terms(C.gloss('a free student account', {}, null, prose)) === '', 'nor is a free account');
+  ok(terms(C.gloss('a free variable is left', {}, null, prose)) === 'free→free' && terms(C.gloss('a variable that is free at a node', {}, null, prose)) === 'free→free', 'a variable that is free is');
+  ok(terms(C.gloss('x is free here.', {})) === 'free→free', 'and the app’s own texts read it as before');
+  ok(terms(C.gloss('joins its head noun by PM (§7.2), then PA.', {}, null, reading)) === 'PM→rule:PM PA→rule:PA', 'a reading names its rules by their letters', terms(C.gloss('joins its head noun by PM (§7.2), then PA.', {}, null, reading)));
+  ok(terms(C.gloss('by PM.', {}, null, prose)) === '', 'Help does not');
+  ok(terms(C.gloss('PM and Predicate Modification', {}, null, reading)) === 'PM→rule:PM', 'a rule is marked once, by whichever name comes first');
+  ok(terms(C.gloss('SPAM and FAQ', {}, null, reading)) === '', 'letters inside a word are no rule');
+  for (const [re, key] of C.ABBRS) ok(!!C.cardFor(key) && re.source.indexOf('\\b') === 0, 'the letters ' + re.source + ' lead to a card');
+  ok(prose.length === C.NAMES.length && reading.length === C.NAMES.length + C.ABBRS.length, 'the names of prose are the names of the app with one changed');
+  const reader = fs.readFileSync(path.join(ROOT, 'compose', 'reader.jsx'), 'utf8'), app = fs.readFileSync(path.join(ROOT, 'compose', 'app.jsx'), 'utf8');
+  ok(/glossDOM\(docRef\.current, \{ abbrs: !\/\^__\/\.test\(String\(set\.key \|\| ''\)\) \}\)/.test(reader) && reader.indexOf('glossDOM(') < reader.indexOf('reapply();\n    requestAnimationFrame'), 'the reader marks its terms before it puts the highlights back');
+  ok((app.match(/<RP key=\{readerKey\}/g) || []).length === 3, 'every reader panel has the key of its worksheet, so that its highlights are its own');
+  ok(/GLOSSED_DOCS = \['\/help\/', '\/help\/guides\/', '\/guide\/'\]/.test(app), 'Help and the guide are the pages whose terms are marked');
+}
+
 if (fails.length) { console.error('✗ cards suite: ' + fails.length + ' of ' + n + ' checks failed'); fails.slice(0, 25).forEach((f) => console.error('  - ' + f)); process.exit(1); }
 console.log('✓ cards suite OK — ' + n + ' checks (' + cards + ' cards on ' + trees + ' library trees, ' + steps + ' with the step written out, ' + typed + ' types, ' + shifts + ' type shifts tried; '
   + Object.keys(C.TERMS).length + ' definitions, ' + Object.keys(C.RULES).length + ' rules and ' + (Object.keys(C.SYMS).length + Object.keys(C.SL_SYMS).length) + ' symbols)');

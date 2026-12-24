@@ -38,8 +38,8 @@ NODE = ".node-box[data-nodeid]"            # role=button, tabindex=0, aria-label
 READY = NODE + "[aria-label^='Node {cat}. ready']"
 QR_HANDLE = "button.qr-handle"             # title "Drag to raise (QR)"
 TERM_INPUT = "input[placeholder='Enter the β-reduced result…']"
-RULE_FA = "button:has-text('Apply a function sister')"
-RULE_NN = "button:has-text('inherits that child')"
+RULE_FA = "button.rule-card:has-text('Function Application')"
+RULE_NN = "button.rule-card:has-text('Non-branching Node')"
 RULE_PA = "button:has-text('Predicate Abstraction')"
 
 TOTALS = Counter()

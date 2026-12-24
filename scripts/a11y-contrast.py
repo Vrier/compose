@@ -149,7 +149,7 @@ with sync_playwright() as p:
             pg.get_by_role("button", name="Cancel").first.click()
             pg.wait_for_timeout(200)
     pg.locator(".node-box[data-nodeid][aria-label^='Node DP. ready']").first.click(); pg.wait_for_timeout(260)
-    pg.locator("button:has-text('Apply a function sister')").first.click(); pg.wait_for_timeout(320)
+    pg.locator("button.rule-card:has-text('Function Application')").first.click(); pg.wait_for_timeout(320)
     pg.locator("input:visible").last.fill("λQ.∀z.hobbit(z)→Q(z)")
     pg.get_by_role("button", name="Check answer").click(); pg.wait_for_timeout(520)
     pg.locator(".node-box[data-nodeid][aria-label*='ready to compose']").first.click()

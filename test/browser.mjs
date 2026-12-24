@@ -550,6 +550,93 @@ const JOURNEYS = [
     await until(p, () => !document.querySelector('.prob-target-line.reached'));
     must((await p.locator('.prob-target-line').innerText()).trim() === 'run(f)', 'after a reset the target is text again');
   }],
+  // S158: the terms in the prose of a reading and of Help open their cards, and a
+  // highlight, which the reader keeps by its place in the text, stays where it was
+  ['terms in the Notes and in Help, with a highlight kept in place', 'desk', async ({ p, base }) => {
+    const key = 'ch7.3-relcl';
+    // a page opens on the demo worksheet and its reading: wait for the reading of the worksheet asked for
+    const toNotes = async (says) => {
+      await seen(p, '.tree-wrap [data-nodeid]');
+      await p.evaluate(() => window.dispatchEvent(new CustomEvent('compose-reference', { detail: 'notes' })));
+      await until(p, (w) => { const h = document.querySelector('.rd-doc-host'); return !!h && h.textContent.indexOf(w) !== -1 && !!h.querySelector('.gl[data-card="predicate"]'); }, says);
+    };
+    const none = () => until(p, () => !document.querySelector('.lcard')), away = async () => { await p.mouse.move(2, 2, { steps: 5 }); await none(); };
+    await openSheet(p, base, key);
+    await toNotes('Variable binding at LF');
+    const same = await p.evaluate(() => {
+      const host = document.querySelector('.rd-doc-host');
+      return { marked: host.querySelectorAll('.gl[data-card]').length, stops: host.querySelectorAll('.gl[data-card][tabindex="0"][role="button"]').length, inHead: host.querySelectorAll('h1 .gl, h2 .gl, h3 .gl, .ld-h1 .gl, .ld-h2 .gl').length,
+        keys: Array.from(new Set(Array.from(host.querySelectorAll('.gl[data-card]')).map((x) => x.getAttribute('data-card')))).join(' ') };
+    });
+    must(same.marked > 5 && same.stops === same.marked && same.inHead === 0, 'the terms of a reading are marked, each a stop of the keyboard, and none in a heading: ' + JSON.stringify(same));
+    must(/rule:PM/.test(same.keys) && /rule:PA/.test(same.keys) && /predicate/.test(same.keys) && /type:⟨e,t⟩/.test(same.keys), 'a rule by its letters, a term and a type are among them: ' + same.keys);
+    // by pointer and by keyboard
+    await p.locator('.rd-doc-host .gl[data-card="rule:PM"]').first().hover();
+    await seen(p, '.lcard');
+    must((await p.locator('.lcard-title').first().innerText()) === 'Predicate Modification', 'PM in a reading opens the card of Predicate Modification');
+    await away();
+    await p.locator('.rd-doc-host .gl[data-card="predicate"]').first().focus();
+    await p.keyboard.press('Enter');
+    await seen(p, '.lcard.is-kept');
+    must((await p.locator('.lcard-title').first().innerText()) === 'Predicate', 'Enter on a term of a reading opens its card');
+    await p.keyboard.press('Escape'); await none();
+    // a highlight over a marked term, made as a reader makes one
+    const highlight = () => p.evaluate(() => {
+      const host = document.querySelector('.rd-doc-host'), all = Array.from(host.querySelectorAll('.gl[data-card="predicate"]')), g = all[all.length - 1];
+      const before = g.previousSibling, after = g.nextSibling, r = document.createRange();
+      r.setStart(before, Math.max(0, before.nodeValue.length - 9)); r.setEnd(after, Math.min(after.nodeValue.length, 9));
+      const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      document.querySelector('.rd-scroll').dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+      return sel.toString().replace(/\s+/g, ' ').trim();
+    });
+    const made = await highlight();
+    await seen(p, '.rd-selpop .rd-sw');
+    await click(p, '.rd-selpop .rd-sw');
+    await seen(p, '.rd-doc-host .ld-userhl');
+    const where = () => p.evaluate(() => {
+      const host = document.querySelector('.rd-doc-host'), marks = Array.from(host.querySelectorAll('.ld-userhl')), first = marks[0];
+      const pre = document.createRange(); pre.selectNodeContents(host); pre.setEnd(first.firstChild || first, 0);
+      return { text: marks.map((m) => m.textContent).join('').replace(/\s+/g, ' ').trim(), at: pre.toString().replace(/\s+/g, ' ').length, terms: host.querySelectorAll('.gl[data-card]').length };
+    });
+    const first = await where();
+    must(first.text === made && made.indexOf('predicate') !== -1, 'the highlight holds what was selected, a marked term in it: “' + first.text + '” for “' + made + '”');
+    must(first.terms === same.marked, 'and the terms stay marked under it');
+    // it is kept as a quote and a count, and is found at the same place when the reading is drawn again
+    await p.reload();
+    await toNotes('Variable binding at LF');
+    await seen(p, '.rd-doc-host .ld-userhl');
+    const again = await where();
+    must(again.text === made && again.at === first.at, 'after a reload the highlight stands where it stood: ' + JSON.stringify(again) + ' and ' + JSON.stringify(first));
+    // each worksheet keeps its own: the reader opens with the first worksheet's list while the second
+    // one loads, and a highlight made then used to be saved over the second one's
+    await openSheet(p, base, 'hk4-definites');
+    await toNotes('does the work of');
+    must(!(await count(p, '.rd-doc-host .ld-userhl')), 'another worksheet opens with no highlight of this one');
+    await highlight();
+    await seen(p, '.rd-selpop .rd-sw');
+    await click(p, '.rd-selpop .rd-sw');
+    await seen(p, '.rd-doc-host .ld-userhl');
+    const kept = await p.evaluate(() => ['ch7.3-relcl', 'hk4-definites'].map((k) => (JSON.parse(localStorage.getItem('lc2-read-annot:' + k) || '{"hls":[]}').hls || []).length).join());
+    must(kept === '1,1', 'and each worksheet keeps its own highlight: ' + kept);
+    // Help in the app
+    await click(p, '[data-foot-pop="help"]');
+    await click(p, '.foot-pop button:has-text("Student help")');
+    await seen(p, '.doc-embed .gl[data-card]');
+    const help = await p.evaluate(() => { const d = document.querySelector('.doc-embed'); return {
+      n: d.querySelectorAll('.gl[data-card]').length, gloss: d.querySelectorAll('dl.glossary .gl, table .gl, kbd .gl, h2 .gl, h3 .gl').length,
+      free: Array.from(d.querySelectorAll('.gl[data-card="free"]')).map((x) => x.parentNode.textContent.replace(/\s+/g, ' ').slice(0, 400)).filter((t) => /free space/.test(t) && !/is free at a node/.test(t)).length }; });
+    must(help.n > 8 && help.gloss === 0 && help.free === 0, 'Help in the app has its terms marked, none in the glossary, a table or a heading, and the free space of an answer is not one: ' + JSON.stringify(help));
+    await p.locator('.doc-embed .gl[data-card="beta"]').first().hover();
+    await seen(p, '.lcard');
+    must((await p.locator('.lcard-title').first().innerText()) === 'β-reduction', 'a term of Help opens its card');
+    await away();
+    // a page about the site is left as it is
+    await click(p, '[data-foot-pop="help"]');
+    await click(p, '.foot-pop button:has-text("About")');
+    await seen(p, '.doc-embed');
+    await until(p, () => /cite/i.test(document.querySelector('.doc-embed').textContent));
+    must(!(await count(p, '.doc-embed .gl[data-card]')), 'About has no term marked');
+  }],
   ['cards on the red X, the lexicon, a reading and the keys of SL', 'desk', async ({ p, base }) => {
     const none = () => until(p, () => !document.querySelector('.lcard')), away = async () => { await p.mouse.move(2, 2, { steps: 5 }); await none(); };
     const title = () => p.locator('.lcard-title').first().innerText(), kicker = () => p.locator('.lcard-kicker').first().innerText();

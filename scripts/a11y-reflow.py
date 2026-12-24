@@ -93,14 +93,14 @@ with sync_playwright() as p:
         nn = pg.locator("button", has_text="Non-branching")
         if nn.count() == 0 or "exactly one child" in nn.first.inner_text():
             pg.get_by_role("button", name="Cancel").first.click(); break
-        pg.locator("button:has-text('inherits that child')").first.click(); pg.wait_for_timeout(220)
+        pg.locator("button.rule-card:has-text('Non-branching Node')").first.click(); pg.wait_for_timeout(220)
 
     dp = pg.locator(".node-box[data-nodeid][aria-label^='Node DP. ready']")
     if dp.count():
         dp.first.click(); pg.wait_for_timeout(350)
     check(pg, "rule chooser open")
 
-    fa = pg.locator("button:has-text('Apply a function sister')")
+    fa = pg.locator("button.rule-card:has-text('Function Application')")
     if fa.count():
         fa.first.click(); pg.wait_for_timeout(400)
     check(pg, "term entry")

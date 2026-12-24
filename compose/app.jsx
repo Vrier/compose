@@ -2269,6 +2269,11 @@ function App() {
     return null;
   }, [set, lib]);
   const hasReading = !!readingSet;
+  // S158: the reader keeps its highlights in its own state, read once from the store
+  // of the worksheet it opened with. Without a key of the worksheet it kept that
+  // list when another worksheet was opened beside it: the new worksheet's highlights
+  // were not shown, and a new highlight was saved with the old list over them.
+  const readerKey = readingSet ? String(readingSet.key || readingSet.id || 'set') : 'none';
 
   // (S46: the S14.1/N3/N6 first-visit rules surfacing is retired — opening
   // a worksheet never switches the reference panel or the mobile tab.)
@@ -4296,6 +4301,10 @@ function App() {
     const hit = DOC_PAGES.find((d) => d.path === norm);
     if (hit) { e.preventDefault(); openDoc(hit.path); }
   }
+  // S158: in Help and the guide the terms open their cards, as they do round the
+  // tree. The other pages are about the site, where "free" and "index" are words.
+  const GLOSSED_DOCS = ['/help/', '/help/guides/', '/guide/'];
+  const glossDoc = (el) => { if (el && window.ComposeCards) window.ComposeCards.glossDOM(el); };
   function renderDocPage() {
     const meta = DOC_PAGES.find((d) => d.path === docPath) || { title: 'Page' };
     const ent = docCache.current[docPath] || { status: 'loading' };
@@ -4308,7 +4317,7 @@ function App() {
             <a className="doc-standalone" href={docPath} target="_blank" rel="noopener">open standalone ↗</a>
           </div>
           {ent.status === 'ready'
-            ? <div className="doc-embed" onClick={docLinkClick} dangerouslySetInnerHTML={{ __html: ent.html }} />
+            ? <div className="doc-embed" key={docPath} ref={GLOSSED_DOCS.indexOf(docPath) !== -1 ? glossDoc : null} onClick={docLinkClick} dangerouslySetInnerHTML={{ __html: ent.html }} />
             : ent.status === 'error'
               ? <div className="doc-fallback">This page could not be loaded here. <a href={docPath}>Open it as its own page instead.</a></div>
               : <div className="doc-fallback">Loading…</div>}
@@ -4318,7 +4327,7 @@ function App() {
   }
   function renderPageView() {
     if (isMobile && page === 'codes') return renderMbCodes();
-    if (isMobile && page === 'notes') { const RP = window.ReaderPanel; return hasReading && RP ? <div className="mb-page mb-notes"><RP set={readingSet} embedded /></div> : null; }
+    if (isMobile && page === 'notes') { const RP = window.ReaderPanel; return hasReading && RP ? <div className="mb-page mb-notes"><RP key={readerKey} set={readingSet} embedded /></div> : null; }
     if (isMobile && page === 'help') return renderMbHelp();
     if (isMobile && page === 'instructors') return renderMbInstructors();
     if (isMobile && page === 'account') return renderMbAccount();
@@ -4674,7 +4683,7 @@ function App() {
               {asTeacher && <div className="rp-rules-foot"><button type="button" className="btn-ghost" onClick={() => setAllowedMap((m) => { const n = { ...m }; delete n[allowKey]; return n; })}>Reset to defaults</button></div>}
             </div>
           ) : tab === 'notes' && hasReading && window.ReaderPanel
-            ? (() => { const RP = window.ReaderPanel; return <RP set={readingSet} section={problem && problem.section} embedded />; })()
+            ? (() => { const RP = window.ReaderPanel; return <RP key={readerKey} set={readingSet} section={problem && problem.section} embedded />; })()
             : renderLexiconScroll()}
         </div>
       </div>
@@ -5079,7 +5088,7 @@ function App() {
                   {asTeacher && <div className="rp-rules-foot"><button type="button" className="btn-ghost" onClick={() => setAllowedMap((m) => { const n = { ...m }; delete n[allowKey]; return n; })}>Reset to defaults</button></div>}
                 </div>
               ) : panelTab === 'notes' && hasReading && window.ReaderPanel
-                ? (() => { const RP = window.ReaderPanel; return <RP set={readingSet} section={problem && problem.section} embedded />; })()
+                ? (() => { const RP = window.ReaderPanel; return <RP key={readerKey} set={readingSet} section={problem && problem.section} embedded />; })()
                 : renderLexiconScroll()}
             </div>
           </aside>

@@ -89,6 +89,11 @@ function ReaderPanel({ set, section, onClose, embedded }) {
   React.useEffect(() => {
     if (!docRef.current || !window.Lingdown) return;
     window.Lingdown.renderInto(md, docRef.current);
+    // S158: the terms of the reading open their cards. The words are wrapped where
+    // they stand and the text is the same, so a highlight, which is kept as a quote
+    // and the number of times it comes before, is found where it was.
+    // A class's or a version's own notes (keys in __) may say 5 PM: there a rule goes by its name only.
+    if (window.ComposeCards && !(set && set.idiom)) { docRef.current.removeAttribute('data-glossed'); window.ComposeCards.glossDOM(docRef.current, { abbrs: !/^__/.test(String(set.key || '')) }); }
     reapply();
     requestAnimationFrame(() => scrollToSection(section, false));
     // eslint-disable-next-line
