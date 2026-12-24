@@ -30,6 +30,8 @@ onRecordUpdateRequest((e) => {
     e.record.set('dace_admin', orig.getBool('dace_admin'));
     // who reads the feedback (migration 1751700015): admin-only too.
     e.record.set('feedback_admin', orig.getBool('feedback_admin'));
+    // who exports the attempt log (migration 1751700017): admin-only too.
+    e.record.set('study_admin', orig.getBool('study_admin'));
     // DACE judge code (migration 1751700009): assigned by dace.pb.js, never by the user.
     e.record.set('judge_code', orig.getString('judge_code'));
     // `verified` is core-protected on the API, but re-assert defensively: a

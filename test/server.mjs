@@ -765,7 +765,7 @@ async function main() {
   contains('/feedback opens the form in the app', r.text, '/?feedback=1');
   r = await req('GET', '/api/settings', { token: TS });
   const limits = ((r.json && r.json.rateLimits && r.json.rateLimits.rules) || []).map((x) => x.label + ' ' + x.maxRequests + '/' + x.duration);
-  expect('the limits in force before are kept, and the new ones are added', ['*:auth 8/60', 'POST /api/compose/register 5/60', 'POST /api/compose/register-student 5/60', 'POST /api/compose/redeem 10/60', 'POST /api/dace/register 5/60', 'POST /api/compose/feedback 10/60', 'POST /api/whos/games 10/60', 'POST /api/compose/change-password 5/60', 'POST /api/compose/delete-account 5/60', 'users:authWithPassword 40/60', 'users:authRefresh 120/60'].every((x) => limits.includes(x)) && limits.length === 11 && r.json.rateLimits.enabled, limits.join(', '));
+  expect('the limits in force before are kept, and the new ones are added', ['*:auth 8/60', 'POST /api/compose/register 5/60', 'POST /api/compose/register-student 5/60', 'POST /api/compose/redeem 10/60', 'POST /api/dace/register 5/60', 'POST /api/compose/feedback 10/60', 'POST /api/whos/games 10/60', 'POST /api/compose/change-password 5/60', 'POST /api/compose/delete-account 5/60', 'users:authWithPassword 40/60', 'users:authRefresh 120/60', 'POST /api/compose/study/events 300/60', 'POST /api/compose/study/withdraw 10/60'].every((x) => limits.includes(x)) && limits.length === 13 && r.json.rateLimits.enabled, limits.join(', '));
   const sent = [];
   for (let i = 0; i < 12; i++) sent.push((await fb({ message: 'again ' + i })).status);
   expect('a flood of messages is stopped (429)', sent.includes(429), sent.join(' '));
@@ -850,6 +850,182 @@ async function main() {
   const flood = [];
   for (let i = 0; i < 12; i++) flood.push((await whos({ gid: 'floodfloodflood' + i })).status);
   expect('a flood of games is stopped (429)', flood.includes(429), flood.join(' '));
+
+  // ---- the attempt log (S163): dark until it is opened, then records by study number only
+  {
+    // the hooks' library is CommonJS for PocketBase's VM, in a package of ES modules: read it as the VM does
+    const lib = (() => { const m = { exports: {} }; new Function('module', 'exports', fs.readFileSync(path.join(SERVER, 'pb_hooks', 'study_lib.js'), 'utf8'))(m, m.exports); return m.exports; })();
+    const PIDA = 'K7Q2-9FXM-3HTP', PIDB = 'ABCD-EFGH-2345', PIDC = 'ZZZZ-YYYY-9999';
+    const ev = (seq, over = {}) => ({ pid: PIDA, seq, sid: 'abc123', t: 1798000000000 + seq, kind: 'answer', consent_v: 1, app_v: COMPOSE_VERSION, cohort: 'sem-a',
+      sheet: 'ch6.1-fa', sheet_h: 'deadbeef', item: 'g0.g0p0', node: { id: 'n3', label: 'VP', kids: ['⟨e,t⟩', 'e'] }, rule: 'fa', input: 'Lx.run(x)', want: 'λx.run(x)',
+      verdict: 'ok', n: 1, ms: 5400, hint: 0, ui: { band: 'desktop', focus: false, tiles: false, how: 'typed', assess: false }, ...over });
+    const send = (events, token) => req('POST', '/api/compose/study/events', { body: { events }, token });
+    const lines = (t) => t.split('\n').filter(Boolean);
+    // the database writes the keys of an object in its own order
+    const sorted = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, key) => { o[key] = x[key]; return o; }, {}) : x));
+
+    // the validator, which the page's recorder is held to as well
+    expect('a record of an answer is sound', lib.checkEvent(ev(0)) === '', lib.checkEvent(ev(0)));
+    expect('so are a consent and a gap, which have no exercise', lib.checkEvent({ pid: PIDA, seq: 1, sid: 'abc123', t: 1798000000001, kind: 'consent', consent_v: 1, app_v: '1.5.0', x: { level: 'ug', logic: true } }) === ''
+      && lib.checkEvent({ pid: PIDA, seq: 2, sid: 'abc123', t: 1798000000002, kind: 'gap', consent_v: 1, app_v: '1.5.0', x: { dropped: 40 } }) === '');
+    const wrong = [[{ email: 'a@b.ie' }, 'keys'], [{ name: 'Thomas' }, 'keys'], [{ pid: 'k7q2-9fxm-3htp' }, 'pid'], [{ pid: 'K7Q2-9FXM' }, 'pid'], [{ pid: 'L0O1-AAAA-AAAA' }, 'pid'], [{ seq: -1 }, 'seq'], [{ seq: 1.5 }, 'seq'],
+      [{ sid: 'A' }, 'sid'], [{ t: 12 }, 't'], [{ t: '1798000000000' }, 't'], [{ kind: 'keystroke' }, 'kind'], [{ consent_v: 0 }, 'consent'], [{ app_v: '' }, 'app'], [{ cohort: 'a b' }, 'cohort'],
+      [{ sheet: '' }, 'sheet'], [{ sheet_h: 'xyz' }, 'hash'], [{ item: '' }, 'item'], [{ node: { id: 'n', email: 'x' } }, 'node'], [{ node: { kids: Array(7).fill('e') } }, 'node'], [{ rule: 'x'.repeat(41) }, 'rule'],
+      [{ input: 'x'.repeat(2001) }, 'input'], [{ want: 7 }, 'want'], [{ verdict: {} }, 'verdict'], [{ n: -1 }, 'n'], [{ ms: 1.5 }, 'ms'], [{ hint: 21 }, 'hint'], [{ ui: { band: 'watch' } }, 'ui'],
+      [{ ui: { focus: 'yes' } }, 'ui'], [{ ui: { ip: '10.0.0.1' } }, 'ui'], [{ x: { Name: 'a' } }, 'x'], [{ x: { deep: { a: 1 } } }, 'x'], [{ x: { long: 'x'.repeat(501) } }, 'x'],
+      [{ want: 'x'.repeat(4000), input: 'x'.repeat(2000), x: { a: 'x'.repeat(500), b: 'x'.repeat(500), c: 'x'.repeat(500), d: 'x'.repeat(500) } }, 'size']];
+    const got = wrong.map(([over]) => lib.checkEvent(ev(0, over)));
+    expect('and each thing that may not be in one is refused by name', got.every((g, i) => g === wrong[i][1]), wrong.map(([, w], i) => w + ':' + got[i]).filter((x) => x.split(':')[0] !== x.split(':')[1]).join(' '));
+    expect('nothing that is not a record is one', ['x', null, [], 7].every((v) => lib.checkEvent(v) === 'shape'));
+    expect('a stored record keeps what was sent and no more', JSON.stringify(lib.told(lib.row(ev(3)), 'P009')) === JSON.stringify({ participant: 'P009', seq: 3, sid: 'abc123', t: 1798000000003, kind: 'answer', cohort: 'sem-a', consent_v: 1, app_v: COMPOSE_VERSION, sheet: 'ch6.1-fa', sheet_h: 'deadbeef', item: 'g0.g0p0',
+      node: { id: 'n3', label: 'VP', kids: ['⟨e,t⟩', 'e'] }, rule: 'fa', input: 'Lx.run(x)', want: 'λx.run(x)', verdict: 'ok', n: 1, ms: 5400, hint: 0, ui: { band: 'desktop', focus: false, tiles: false, how: 'typed', assess: false } }), JSON.stringify(lib.told(lib.row(ev(3)), 'P009')));
+
+    // dark: not there, for anyone
+    const routes = [['GET', '/api/compose/study/status'], ['POST', '/api/compose/study/events'], ['POST', '/api/compose/study/withdraw'], ['GET', '/api/compose/study/events.jsonl'], ['GET', '/api/compose/study/events.csv'], ['GET', '/api/compose/study/participants.csv']];
+    const dark = async () => { const out = []; for (const [m, p] of routes) for (const t of [undefined, TSTU, TA, TS]) out.push((await req(m, p, { token: t, body: m === 'POST' ? { events: [ev(0)], pid: PIDA } : undefined })).status); return out; };
+    let codesGot = await dark();
+    expect('until the study is opened none of its routes is there, whoever asks', codesGot.every((c) => c === 404), codesGot.join(' '));
+    r = await req('GET', '/api/collections/study_settings/records', { token: TS });
+    const SET = r.json && r.json.items && r.json.items[0];
+    expect('the switch is one record, dark, with the public site not invited', r.json.items.length === 1 && SET.state === 'dark' && SET.public === false && SET.consent_v === 1 && SET.next_code === 1, r.text);
+    for (const name of ['study_settings', 'study_cohorts', 'study_participants', 'study_events']) {
+      const seen = [];
+      for (const t of [undefined, TSTU, TA]) {
+        seen.push((await req('GET', `/api/collections/${name}/records`, { token: t })).status);
+        seen.push((await req('POST', `/api/collections/${name}/records`, { token: t, body: { state: 'open', cohort: 'x', pid: PIDA, code: 'P001', kind: 'open' } })).status);
+      }
+      expect(name + ' is read and written by the administrator alone', seen.every((c) => c === 403 || c === 400 || c === 404), seen.join(' '));
+    }
+    r = await req('PATCH', `/api/collections/study_settings/records/${SET.id}`, { token: TA, body: { state: 'open' } });
+    expect('an instructor cannot open the study', r.status === 403 || r.status === 404, r.status);
+
+    // open, with the server still logging addresses: nothing is taken
+    r = await req('PATCH', `/api/collections/study_settings/records/${SET.id}`, { token: TS, body: { state: 'open' } });
+    expect('the administrator opens it', r.status === 200 && r.json.state === 'open', r.text);
+    r = await req('GET', '/api/settings', { token: TS });
+    const logs = r.json && r.json.logs;
+    expect('PocketBase logs addresses unless told not to', !!logs && logs.logIP === true, JSON.stringify(logs));
+    r = await req('GET', '/api/compose/study/status');
+    expect('while it does the study is not open', r.status === 200 && r.json.open === false && r.json.invited === false, r.text);
+    r = await send([ev(0)]);
+    expect('and no record is taken', r.status === 503, r.status + ' ' + r.text);
+    r = await req('PATCH', '/api/settings', { token: TS, body: { logs: Object.assign({}, logs, { logIP: false }) } });
+    expect('addresses are switched off in the log', r.status === 200 && r.json.logs.logIP === false, r.text);
+
+    // who is invited
+    for (const c of [{ cohort: 'sem-a', invited: true }, { cohort: 'own-class', invited: true, release: '2099-01-01 00:00:00.000Z' }, { cohort: 'not-asked', invited: false }]) {
+      r = await req('POST', '/api/collections/study_cohorts/records', { token: TS, body: c });
+      expect('a cohort is entered: ' + c.cohort, r.status === 200, r.text);
+    }
+    const OWN = (await req('GET', '/api/collections/study_cohorts/records?filter=' + encodeURIComponent("cohort='own-class'"), { token: TS })).json.items[0].id;
+    const asked = {};
+    for (const c of ['', 'sem-a', 'own-class', 'not-asked', 'nobody', 'a%20b']) { r = await req('GET', '/api/compose/study/status?cohort=' + c); asked[c] = r.json.open + ':' + r.json.invited; }
+    expect('the page learns whether its own cohort is invited', JSON.stringify(asked) === JSON.stringify({ '': 'true:false', 'sem-a': 'true:true', 'own-class': 'true:true', 'not-asked': 'true:false', nobody: 'true:false', 'a%20b': 'true:false' }), JSON.stringify(asked));
+    r = await req('GET', '/api/compose/study/status?cohort=sem-a', { raw: true });
+    expect('and is told of no other', !/own-class|not-asked/.test(r.text) && /"consent_v":1/.test(r.text), r.text);
+
+    // records
+    r = await send([ev(0), ev(1), ev(2, { cohort: '' }), ev(3, { cohort: 'not-asked' }), ev(4, { email: 'a@b.ie' }), ev(5, { input: 'x'.repeat(2001) })]);
+    expect('what is sound is kept, and each record that is not comes back with a word for why', r.status === 200 && r.json.kept === 2 && r.json.had === 0
+      && JSON.stringify(r.json.refused) === JSON.stringify([{ seq: 2, why: 'cohort' }, { seq: 3, why: 'cohort' }, { seq: 4, why: 'keys' }, { seq: 5, why: 'input' }]), r.text);
+    r = await send([ev(0), ev(1), ev(6, { kind: 'rule', input: undefined, want: undefined, verdict: 'refused', why: 'Neither sister is a function' })]);
+    expect('a record sent twice is kept once', r.status === 200 && r.json.kept === 1 && r.json.had === 2 && r.json.refused.length === 0, r.text);
+    r = await send([ev(0, { sid: 'tab2xyz' }), ev(1, { sid: 'tab2xyz', kind: 'hint', input: undefined, want: undefined })]);
+    const twoTabs = r.json;
+    r = await send([ev(1, { sid: 'tab2xyz' }), ev(0, { sid: 'tab2xyz' })]);
+    expect('two tabs of one participant count on their own, and each is kept once', twoTabs.kept === 2 && twoTabs.had === 0 && r.json.kept === 0 && r.json.had === 2, JSON.stringify(twoTabs) + ' ' + r.text);
+    r = await send([ev(7)], TSTU);
+    expect('a record that comes with an account is refused', r.status === 400 && /no account/.test(r.text), r.status + ' ' + r.text);
+    const badBatches = [[], Array.from({ length: 51 }, (x, i) => ev(100 + i)), [ev(8), ev(9, { pid: PIDB })], [ev(8, { pid: 'nobody' })], 'x', [null]];
+    const refusedAll = [];
+    for (const b of badBatches) refusedAll.push((await send(b)).status);
+    expect('a batch is 1 to 50 records of one participant', refusedAll.every((c) => c === 400), refusedAll.join(' '));
+    r = await send([ev(8, { want: 'x'.repeat(4000) }), ...Array.from({ length: 20 }, (x, i) => ev(200 + i, { want: 'y'.repeat(3900) }))]);
+    expect('a batch over 64 KB is turned away whole', r.status === 413 || r.status === 400, r.status);
+    r = await send([ev(0, { pid: PIDB, cohort: 'own-class' }), ev(1, { pid: PIDB, cohort: 'own-class', kind: 'done', verdict: 'target' })]);
+    expect('a second participant, in a class whose records are held back', r.status === 200 && r.json.kept === 2, r.text);
+    r = await req('PATCH', `/api/collections/study_settings/records/${SET.id}`, { token: TS, body: { public: true } });
+    r = await send([ev(9, { cohort: '' })]);
+    expect('once the public site is invited a record with no cohort is kept', r.status === 200 && r.json.kept === 1, r.text);
+    r = await req('GET', '/api/collections/study_events/records?sort=pid,sid,seq&perPage=50', { token: TS });
+    const held = r.json.items || [];
+    expect('eight records are held, each with the server\'s time and nothing of who sent it', held.length === 8 && held.every((x) => /^20\d\d-/.test(x.at) && !('user' in x) && !('ip' in x))
+      && held.map((x) => x.pid + ':' + x.sid + ':' + x.seq).join() === [PIDB + ':abc123:0', PIDB + ':abc123:1', PIDA + ':abc123:0', PIDA + ':abc123:1', PIDA + ':abc123:6', PIDA + ':abc123:9', PIDA + ':tab2xyz:0', PIDA + ':tab2xyz:1'].join(), held.map((x) => x.pid + ':' + x.sid + ':' + x.seq).join());
+    r = await req('GET', '/api/collections/study_participants/records?sort=code', { token: TS });
+    expect('the participants have their codes in the order they came', (r.json.items || []).map((x) => x.pid + '=' + x.code + '@' + x.cohort).join() === [PIDA + '=P001@sem-a', PIDB + '=P002@own-class'].join(), r.text);
+
+    // the exports: by code, for the account that runs the study
+    const exportsSeen = [];
+    for (const t of [undefined, TSTU, TA]) for (const p of ['events.jsonl', 'events.csv', 'participants.csv']) exportsSeen.push((await req('GET', '/api/compose/study/' + p, { token: t })).status);
+    expect('nobody else reads the log: 401 signed out, 403 for a student and an instructor', exportsSeen.join() === '401,401,401,403,403,403,403,403,403', exportsSeen.join());
+    await req('PATCH', `/api/collections/users/records/${AID}`, { token: TA, body: { study_admin: true } });
+    r = await req('GET', '/api/compose/study/events.jsonl', { token: TA });
+    expect('an account cannot make itself the one that runs the study', r.status === 403, r.status);
+    r = await req('PATCH', `/api/collections/users/records/${AID}`, { token: TS, body: { study_admin: true } });
+    expect('the administrator can', r.status === 200 && r.json.study_admin === true, r.text);
+    r = await req('GET', '/api/compose/study/events.jsonl', { token: TA, raw: true });
+    let rows = lines(r.text).map((l) => JSON.parse(l));
+    expect('the log comes out by code, with the held class left out', r.status === 200 && rows.length === 6 && rows.every((x) => x.participant === 'P001' && !('pid' in x)) && rows.map((x) => x.sid + x.seq).sort().join() === 'abc1230,abc1231,abc1236,abc1239,tab2xyz0,tab2xyz1'
+      && r.headers.get('x-study-held') === '1' && r.headers.get('x-study-more') === '0', r.text.slice(0, 300));
+    lacks('no study number is in it', r.text, PIDA);
+    rows.sort((a, b) => (a.sid + a.seq < b.sid + b.seq ? -1 : 1));
+    expect('a record comes out as it went in', sorted(Object.assign({}, rows[0], { at: undefined })) === sorted(lib.told(lib.row(ev(0)), 'P001')) && /^20\d\d-\d\d-\d\dT/.test(rows[0].at), JSON.stringify(rows[0]));
+    const refusedRule = rows.find((x) => x.kind === 'rule');
+    expect('a refused rule keeps its reason', !!refusedRule && refusedRule.verdict === 'refused' && refusedRule.why === 'Neither sister is a function' && !('input' in refusedRule), JSON.stringify(refusedRule));
+    r = await req('GET', '/api/compose/study/events.csv', { token: TA, raw: true });
+    const csv = lines(r.text);
+    expect('the same as a table', r.status === 200 && csv[0] === lib.COLUMNS.join(',') && csv.length === 7 && csv[1].startsWith('P001,0,abc123,1798000000000,') && csv[1].includes(',"⟨e,t⟩ | e",fa,Lx.run(x),λx.run(x),ok,,1,5400,0,desktop,false,false,typed,false,'), csv.slice(0, 2).join('\n'));
+    lacks('with no study number', r.text, PIDA);
+    r = await req('GET', '/api/compose/study/participants.csv', { token: TA, raw: true });
+    const who = lines(r.text);
+    expect('the participants by code, a held one left out', who.length === 2 && who[0] === 'participant,cohort,consent_v,first,last,records' && /^P001,sem-a,1,20[^,]+,20[^,]+,6$/.test(who[1]), r.text);
+    r = await req('GET', '/api/compose/study/events.jsonl?limit=4', { token: TA, raw: true });
+    const p1 = lines(r.text).length, more1 = r.headers.get('x-study-more');
+    r = await req('GET', '/api/compose/study/events.jsonl?limit=4&skip=4', { token: TA, raw: true });
+    expect('the log is read a page at a time', p1 === 4 && more1 === '1' && lines(r.text).length === 2 && r.headers.get('x-study-more') === '0', p1 + ' ' + more1 + ' ' + lines(r.text).length);
+    r = await req('PATCH', `/api/collections/study_cohorts/records/${OWN}`, { token: TS, body: { release: '2020-01-01 00:00:00.000Z' } });
+    r = await req('GET', '/api/compose/study/participants.csv', { token: TA, raw: true });
+    expect('a class is released when its date has come', r.status === 200 && /\nP002,own-class,1,[^,]+,[^,]+,2\n/.test(r.text) && r.headers.get('x-study-held') === '0', r.text);
+
+    // deleting one's record
+    const noDelete = [];
+    noDelete.push((await req('POST', '/api/compose/study/withdraw', { body: { pid: 'P002' } })).status);
+    noDelete.push((await req('POST', '/api/compose/study/withdraw', { body: {} })).status);
+    noDelete.push((await req('POST', '/api/compose/study/withdraw', { body: { pid: PIDB }, token: TSTU })).status);
+    expect('a record is deleted by its study number and by nothing else', noDelete.every((c) => c === 400), noDelete.join(' '));
+    r = await req('POST', '/api/compose/study/withdraw', { body: { pid: PIDB } });
+    const gone = r.text;
+    r = await req('POST', '/api/compose/study/withdraw', { body: { pid: 'AAAA-BBBB-CCCC' } });
+    expect('the answer is the same for a number with no record', r.status === 200 && r.text === gone && gone.trim() === '{"ok":true}', gone + ' ' + r.text);
+    r = await req('GET', '/api/compose/study/participants.csv', { token: TA, raw: true });
+    lacks('the participant is out of the exports', r.text, 'P002');
+    r = await req('GET', '/api/collections/study_events/records?filter=' + encodeURIComponent(`pid='${PIDB}'`), { token: TS });
+    const left = r.json.items.length;
+    r = await req('GET', '/api/collections/study_participants/records?filter=' + encodeURIComponent(`pid='${PIDB}'`), { token: TS });
+    expect('and out of the database', left === 0 && r.json.items.length === 0, left + ' ' + r.text);
+    r = await send([ev(0, { pid: PIDC })]);
+    r = await req('GET', '/api/compose/study/participants.csv', { token: TA, raw: true });
+    expect('a code that was given is not given again', /\nP003,sem-a,/.test(r.text) && !/P002/.test(r.text), r.text);
+
+    // closed: no more records, and the rest still answers
+    r = await req('PATCH', `/api/collections/study_settings/records/${SET.id}`, { token: TS, body: { state: 'closed' } });
+    r = await send([ev(20)]);
+    const shut = r.status;
+    r = await req('GET', '/api/compose/study/status?cohort=sem-a');
+    expect('a closed study takes no record and says so', shut === 410 && r.status === 200 && r.json.open === false && r.json.invited === false, shut + ' ' + r.text);
+    r = await req('POST', '/api/compose/study/withdraw', { body: { pid: PIDC } });
+    const after = r.status;
+    r = await req('GET', '/api/compose/study/events.jsonl', { token: TA, raw: true });
+    expect('a record can still be deleted, and the log still read', after === 200 && r.status === 200 && lines(r.text).length === 6 && !/P003/.test(r.text), after + ' ' + r.text.slice(0, 200));
+
+    // and dark again
+    await req('PATCH', `/api/collections/study_settings/records/${SET.id}`, { token: TS, body: { state: 'dark' } });
+    codesGot = await dark();
+    expect('set to dark, the routes are gone again', codesGot.every((c) => c === 404), codesGot.join(' '));
+    await req('PATCH', `/api/collections/users/records/${AID}`, { token: TS, body: { study_admin: false } });
+    await req('PATCH', '/api/settings', { token: TS, body: { logs: logs } });
+  }
+
 
   // ---- S124: how much one account can store, and saves made over each other
   const mk = async (island, token = TSTU, user = STUID) => (await req('POST', '/api/collections/progress/records', { token, body: { user, island, data: { a: 1 } } })).status;

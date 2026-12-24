@@ -546,6 +546,35 @@ many are new. A message is new, planned or done, and may have a note.
   the issue and the log may hold the number and nothing else.
 - The server sends no email, and the site says so.
 
+## The attempt log
+
+A record of what participants in a study do on the exercises, for the *Language*
+article. The design and its stages are in the Claude project,
+`claude/attempt-log-design.md`. Nothing is recorded before the School's Research
+Ethics Committee has approved the study and the owner has opened it.
+
+- **The server (S163, stage 2).** `server/pb_hooks/study.pb.js` has the routes and
+  `study_lib.js` the one statement of what a record may hold (`checkEvent`): it
+  refuses any key it does not know, so a new field of a record is added there, to
+  `TOP` or `DATA`, and to the leaflet. Migration 1751700017 has `study_settings`,
+  `study_cohorts`, `study_participants` and `study_events`, every API rule null, and
+  `users.study_admin`, pinned by `users_guard.pb.js`.
+- **Dark.** While `study_settings.state` is `dark` every route answers 404. `open`
+  takes records; `closed` takes none and still deletes and exports. DEPLOY.md §7c
+  has the steps to open it.
+- **No account, no address.** A record holds a random study number (`pid`) and no
+  account: a request that carries a token is refused, and no collection of the log
+  relates to `users`. No record is taken while PocketBase's request log keeps
+  addresses (`logsAddresses`). Keep both: the consent text promises them.
+- **By code.** The exports name a participant P001 onwards (`study_participants`)
+  and never by study number, which is what deletes a record
+  (`POST /api/compose/study/withdraw`). A cohort with a release date to come is left
+  out of every export.
+- `test/server.mjs` reads `study_lib.js` as PocketBase's VM does and works the
+  routes: dark, open, closed, the refusals by name, the exports and the deletion.
+- Not yet: the recorder in the page (stage 3), the consent card, the Settings row,
+  the leaflet and the paragraph of /about (stage 4).
+
 ## Games shared from Who's on my head?
 
 The game at https://www.tstephen.com/whos-on-my-head/ (repo Vrier/vrier.github.io,

@@ -162,6 +162,47 @@ next morning on which none is left. The repository is public, so neither the iss
 log says anything of the messages. To run it at once: GitHub → Actions → watch → Run
 workflow.
 
+## 7c · The study: the attempt log (S163)
+
+The server can keep a record of what participants do on the exercises
+(`server/pb_hooks/study.pb.js`, migration 1751700017; the design is in the
+Claude project, `claude/attempt-log-design.md`). It is deployed dark: until
+the steps below are taken its routes answer 404 and nothing is kept. **Do not
+open it before the Research Ethics Committee has approved the study.**
+
+To open it, in the admin dashboard (`/_/`):
+
+1. **Settings → Logs: switch off "Log IP".** The leaflet says no address is
+   kept, and PocketBase's own log of requests would keep one. While that
+   switch is on, no record is taken whatever else is set.
+2. **study_cohorts:** one record for each class or study code that is invited,
+   with `invited` ticked. `cohort` is the class's slug (the last part of its
+   `/v/…` address) or the study code. For a class the researcher teaches, set
+   `release` to a date after its marks are final: until then its records are
+   left out of every export.
+3. **study_settings** (one record): `consent_v` is the version of the consent
+   text in force; tick `public` only if the public site is invited; then set
+   `state` to `open`.
+4. **users:** tick `study_admin` on the account that will download the log.
+
+`state` has three values. `dark`: the routes are not there. `open`: records
+are taken. `closed`: no more are taken, a participant can still delete their
+record, and the exports still work. Set `closed` when collection ends; `dark`
+only once the data has been exported and is to be left alone.
+
+The exports, signed in as the account with `study_admin`:
+`/api/compose/study/events.jsonl`, `events.csv` and `participants.csv`. A
+participant appears under a code (P001 onwards) and never under the study
+number, since the study number is what deletes a record. `?skip=` and `?limit=`
+page through the log (5,000 records a page, 20,000 at most), and the response
+header `X-Study-More` says whether there is more.
+
+A participant's records are in `study_events` under their study number
+(`pid`). Deleting them by hand, for a request that reaches the researcher
+another way: delete the `study_events` records with that `pid` and the
+`study_participants` record. The nightly backups keep them for two weeks
+longer (seven kept by PocketBase, seven by Hetzner).
+
 ## 8 · Backups (DECIDED 2026-07-10: Hetzner Backups + nightly PB zips)
 
 Three layers, cheapest-first:
