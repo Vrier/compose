@@ -64,7 +64,11 @@ function ReaderPanel({ set, section, onClose, embedded }) {
   const scrollRef = React.useRef(null);
   const docRef = React.useRef(null);
   const storeKey = 'lc2-read-annot:' + (set.key || set.id || 'set');
-  const [annot, setAnnot] = React.useState(() => rdLoad(storeKey));
+  // S177: a renumbered worksheet's highlights are where they were kept until something is added
+  const [annot, setAnnot] = React.useState(() => {
+    const was = composeKeyWas(set.key);
+    return rdLoad(was && localStorage.getItem(storeKey) === null ? 'lc2-read-annot:' + was : storeKey);
+  });
   const [pop, setPop] = React.useState(null);
   const [noteId, setNoteId] = React.useState(null);
   const [noteText, setNoteText] = React.useState('');

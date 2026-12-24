@@ -107,7 +107,7 @@ Cross-categorial *and*/*or*: the recursive schema (`∧` at `t`; pointwise at an
 `⟨a,b⟩` ending in `t`) plus type-lifting NPs so unlike conjuncts unify.
 
 **Authoring the polymorphic connective** — one fixed-type entry per category (the
-house style, cf. ch10.5-fragment):
+house style, cf. ch9.6-fragment):
 ```
 andT  = Lp.Lq.[p & q]                          : <t,<t,t>>
 andVP = LP.LQ.Lx.[P(x) & Q(x)]                 : <<e,t>,<<e,t>,<e,t>>>
@@ -127,7 +127,7 @@ conjunction & `lift` (Montague raising) when one conjunct is quantificational;
 
 **Engine gaps:** no single polymorphic `and` — must enumerate typed entries
 (fine, matches house style). The reading presents the general schema; the lexicon
-realizes its instances. **Turnkey.** Heavy overlap with ch10-lift / ch10-coord —
+realizes its instances. **Turnkey.** Heavy overlap with ch9.2-lift / ch9.1-coord —
 reuse those denotations.
 
 ---
@@ -155,7 +155,7 @@ sleep (distr) = Lx.⋆sleep(x)                 -- distributive via star
 ```
 
 **Composition / shifts:** FA, PM, NN, PA · relational `⋆` for cumulative (cf.
-ch10-cumulative). No type-shifts strictly required.
+ch9.5-cumulative). No type-shifts strictly required.
 
 **Sample trees:** *the children* (σ) · *Frodo and Sam met* (sum + collective) ·
 *the children slept* (distributive ⋆) · *the elves carried the ring* (cumulative,
@@ -212,7 +212,7 @@ Recommend shipping 5a first; treat 5b as a stretch tied to ch13.
 
 1. **Partee 86** — exercises the whole shift layer, zero engine work.
 2. **Barwise & Cooper** — pure FA, fastest to author (extends ch6.2).
-3. **Partee & Rooth** — typed `and`-family + `lift`; reuse ch10-coord.
+3. **Partee & Rooth** — typed `and`-family + `lift`; reuse ch9.1-coord.
 4. **Link** — count-plural half, reuse ch10 operators.
 5. **Montague 5a** — lift + QR + raiseO/S; **5b** later with ch13.
 

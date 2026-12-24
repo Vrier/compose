@@ -173,195 +173,145 @@ barwise-cooper/g3/i-d1	Every solution is a solution.
 barwise-cooper/g3/i-d2	No computer is a computer.
 barwise-cooper/g4/i-d1	There is a new problem.
 barwise-cooper/g4/i-d2	#There is every linguistics student.
-ch10-coord/g0/g0p0	Frodo sings and Gandalf rides.
-ch10-coord/g0/g0p1	Frodo rests or Gandalf sings.
-ch10-coord/g0/g0p2	Aragorn guards the ring and Sam reads the map.
-ch10-coord/g1/g1p0	Frodo rides and sings.
-ch10-coord/g1/g1p1	Gandalf sings or rests.
-ch10-coord/g1/g1p2	Sam rides and guards the ring.
-ch10-coord/g2/g2p0	Frodo carries and guards the ring.
-ch10-coord/g2/g2p1	Sam finds and reads the map.
-ch10-coord/g3/g3p0	Frodo and Sam smoke. (Exercise 5)
-ch10-coord/g3/g3p1	Frodo rides and sings. (Exercise 6)
-ch10-cumulative/g0/i-dwarves-guarded	The dwarves guarded the rings. (cumulative)
-ch10-cumulative/g0/g0p1	The elves read the maps. (cumulative)
-ch10-cumulative/g1/g1p0	Every hobbit carried every ring. (distributive)
-ch10-cumulative/g1/g1p1	The hobbits carried the rings. (cumulative)
-ch10-lift/g0/g0p0	Every hobbit and some elf ride.
-ch10-lift/g0/g0p1	Some dwarf or every elf sings.
-ch10-lift/g1/g1p0	Frodo and every hobbit ride.
-ch10-lift/g1/g1p1	Sam and some elf guard the ring.
-ch10-lift/g1/g1p2	Gandalf or every dwarf sings.
-ch10-mereology/g0/g0p0	Frodo and Sam (the sum f⊕s).
-ch10-mereology/g0/g0p1	Frodo, Sam and Aragorn (the sum f⊕s⊕a).
-ch10-mereology/g0/g0p2	Gandalf and Aragorn carry the ring (collective subject).
-ch10-mereology/g1/g1p0	Frodo is part of Frodo and Sam. (f ≤ f⊕s)
-ch10-mereology/g1/g1p1	Frodo is part of Sam and Gandalf. (f ≤ s⊕g)
-ch10-mereology/g2/g2p0	Frodo and Sam are two. (|f⊕s| = 2)
-ch10-mereology/g2/g2p1	Frodo, Sam and Gandalf are three. (|f⊕s⊕g| = 3)
-ch10-mereology/g3/g3p0	Two hobbits ride.
-ch10-mereology/g3/g3p1	Three elves sing.
-ch10-plural/g0/g0p0	hobbits (∗hobbit)
-ch10-plural/g0/g0p1	elves (∗elf)
-ch10-plural/g0/g0p2	dwarves (∗dwarf)
-ch10-plural/g1/g1p0	the hobbits
-ch10-plural/g1/g1p1	the elves
-ch10-plural/g2/g2p0	The hobbits ride.
-ch10-plural/g2/g2p1	The elves sing.
-ch10-plural/g3/g3p0	singers ( [singer -s] = ∗singer )
-ch10-plural/g3/g3p1	Frodo and Sam are singers. (33b)
-ch10-plural/g3/g3p2	Some singers met. (32b)
-ch10-plural/g3/g3p3	Frodo, Sam and Pippin met. (32a)
-ch10-plural/g4/g4p0	theSUM singers met.
-ch10-plural/g4/g4p1	theSUM two singers met. (the over-summing problem)
-ch10-plural/g5/g5p0	Two singers met.
-ch10-plural/supr-two/i-supr-singers	theSUPR singers met.
-ch10-plural/supr-two/i-supr-two-singers	theSUPR two singers met.
-ch10.5-fragment/g0/g0p0	Maxine and LaVerne smoke.
-ch10.5-fragment/g0/g0p1	Maxine, LaVerne and Patty drink.
-ch10.5-fragment/g1/g1p0	Maxine caught Sue.
-ch10.5-fragment/g1/g1p1	Maxine and LaVerne caught Mary.
-ch10.5-fragment/g2/g2p0	Some singers smoke.
-ch10.5-fragment/g3/g3p0	Maxine, LaVerne and Patty own four toothbrushes. (cumulative)
-ch11.1-dav/g0/g0p0	Frodo runs.
-ch11.1-dav/g0/g0p1	Gandalf sings.
-ch11.1-dav/g0/g0p2	Sam sleeps.
-ch11.1-dav/g1/g1p0	Frodo loves Sam.
-ch11.1-dav/g1/g1p1	Aragorn helps Boromir.
-ch11.1-dav/g1/g1p2	Gimli fears Sauron.
-ch11.1-dav/g2/g2p0	Every hobbit runs.
-ch11.1-dav/g2/g2p1	Some elf fears Sauron.
-ch11.1-dav/g2/g2p2	No dwarf helps Frodo.
-ch11.1-dav/g3/g3p0	Frodo loves every elf.
-ch11.1-dav/g3/g3p1	Aragorn helps some dwarf.
-ch11.1-dav/g3/g3p2	Gandalf fears no orc.
-ch11.1-dav/g4/g4p0	Every hobbit loves some elf.
-ch11.1-dav/g4/g4p1	Some dwarf helps every hobbit.
-ch11.1-dav/g4/g4p2	Every dwarf fears some orc.
-ch11.1-dav/g5/g5p0	Aragorn fears the orc.
-ch11.1-dav/g5/g5p1	Frodo loves Sam's horse.
-ch11.1-dav/g5/g5p2	Gandalf helps the hobbit who sleeps.
-ch11.3-neodav/g0/g0p0	Frodo runs.
-ch11.3-neodav/g0/g0p1	Gandalf sings.
-ch11.3-neodav/g0/g0p2	Sam sleeps.
-ch11.3-neodav/g1/g1p0	Frodo loves Sam.
-ch11.3-neodav/g1/g1p1	Aragorn helps Boromir.
-ch11.3-neodav/g1/g1p2	Gimli fears Sauron.
-ch11.3-neodav/g2/g2p0	Frodo runs quickly.
-ch11.3-neodav/g2/g2p1	Gandalf sings slowly.
-ch11.3-neodav/g2/g2p2	Frodo loves Sam slowly.
-ch11.3-neodav/g3/g3p0	Every hobbit runs.
-ch11.3-neodav/g3/g3p1	Some elf helps Frodo.
-ch11.3-neodav/g3/g3p2	No brave dwarf runs.
-ch11.3-neodav/g4/g4p0	Frodo loves every elf.
-ch11.3-neodav/g4/g4p1	Aragorn helps some brave dwarf.
-ch11.3-neodav/g4/g4p2	Frodo helps no brave orc.
-ch11.3-neodav/g5/g5p0	Every hobbit loves some elf.
-ch11.3-neodav/g5/g5p1	Some dwarf helps every hobbit.
-ch11.3-neodav/g5/g5p2	Every brave hobbit loves some elf.
-ch11.3-neodav/g6/g6p0	Frodo runs in Mordor.
-ch11.3-neodav/g6/g6p1	Aragorn loves Sam's horse.
-ch11.3-neodav/g6/g6p2	Frodo loves Sam in Mordor.
-ch11.3-neodav/plurals/i-two-hobbits	Two hobbits run.
-ch11.3-neodav/plurals/i-the-two-hobbits	The two hobbits run.
-ch11.3-neodav/plurals/i-elves-two-orcs	The elves fear two orcs.
-ch11.4-continuation/g0/g0p0	Frodo runs.
-ch11.4-continuation/g0/g0p1	Gandalf sings.
-ch11.4-continuation/g0/g0p2	Sam sleeps.
-ch11.4-continuation/g1/g1p0	Frodo loves Sam.
-ch11.4-continuation/g1/g1p1	Aragorn helps Boromir.
-ch11.4-continuation/g1/g1p2	Gimli fears Sauron.
-ch11.4-continuation/g2/g2p0	Frodo runs slowly.
-ch11.4-continuation/g2/g2p1	Gandalf sings loudly.
-ch11.4-continuation/g2/g2p2	Frodo runs in Mordor.
-ch11.4-continuation/g3/g3p0	No dog barks.
-ch11.4-continuation/g3/g3p1	Every hobbit sings.
-ch11.4-continuation/g3/g3p2	Frodo loves every elf.
-ch11.4-continuation/g4/g4p0	Frodo smoked and drank.
-ch11.4-continuation/g4/g4p1	Frodo smoked slowly and drank quickly.
-ch11.4-continuation/g5/g5p0	Sam didn't sleep.
-ch11.4-continuation/g5/g5p1	Frodo didn't love Sam.
-ch11.4-continuation/g5/g5p2	Gandalf didn't sing loudly.
-ch11.4-continuation/plurals/i-two-hobbits	Two hobbits run.
-ch11.4-continuation/plurals/i-helps-two-orcs	Frodo fears two orcs.
-ch11.5-conjneg/g0/g0p0	Frodo smoked and drank.
-ch11.5-conjneg/g0/g0p1	Gandalf sang and slept.
-ch11.5-conjneg/g0/g0p2	Sam ran and sang.
-ch11.5-conjneg/g1/g1p0	Frodo smoked slowly and drank quickly.
-ch11.5-conjneg/g2/g2p0	Spot didn't bark.
-ch11.5-conjneg/g2/g2p1	Frodo didn't sing.
-ch11.5-conjneg/g3/g3p0	Spot didn't bark.
-ch11.5-conjneg/g3/g3p1	Frodo didn't love Sam.
-ch11.5-conjneg/g3/g3p2	Gandalf didn't sing.
-ch11.5-conjneg/sums/i-smoked-drank-sum	Frodo smoked slowly and drank quickly.
-ch12.1-times/g0/g0p0	Frodo forged the sword.
-ch12.1-times/g0/g0p1	Gandalf read the map.
-ch12.1-times/g1/g1p0	Frodo is forging the sword.
-ch12.1-times/g1/g1p1	Gandalf is reading the map.
-ch12.1-times/g2/g2p0	At dawn, Frodo forged the sword.
-ch12.1-times/g2/g2p1	At dusk, Gandalf read the map.
-ch12.1-times/g3/g3p0	At dawn, Frodo was forging the sword.
-ch12.1-times/g3/g3p1	At dusk, Gandalf was reading the map.
-ch12.1-times/g4/g4p0	Frodo forges the sword. (simple present)
-ch12.2-aspects/g0/g0p0	At dawn, Frodo had forged the sword.
-ch12.2-aspects/g1/g1p0	Frodo has forged the sword.
-ch12.2-aspects/g2/g2p0	Gandalf has been reading the map.
-ch12.3-future/g0/g0p0	Frodo will forge the sword. (ignoring aspect)
-ch12.3-future/g0/g0p1	Gandalf will read the map. (ignoring aspect)
-ch12.3-future/g1/g1p0	Frodo will forge the sword. (perfective)
-ch12.3-future/g2/g2p0	At dawn, Frodo would forge the sword.
-ch12.3-future/g2/g2p1	At dusk, Gandalf would read the map.
-ch12.3-future/other-aspects/i-will-be	Frodo will be forging the sword.
-ch12.3-future/other-aspects/i-will-have-been	Frodo will have been forging the sword.
-ch13.1-worlds/g0/g0p0	Frodo rides.
-ch13.1-worlds/g0/g0p1	Gandalf sings.
-ch13.1-worlds/g0/g0p2	Aragorn rests.
-ch13.1-worlds/g1/g1p0	Frodo finds the ring.
-ch13.1-worlds/g1/g1p1	Gandalf reads the map.
-ch13.1-worlds/g1/g1p2	Sam sees the gate.
-ch13.1-worlds/g2/g2p0	Every hobbit rides.
-ch13.1-worlds/g2/g2p1	Some elf sings.
-ch13.1-worlds/g2/g2p2	Gandalf finds some ring.
-ch13.2-modals/g0/g0p0	Necessarily, Frodo rides.
-ch13.2-modals/g0/g0p1	Necessarily, Gandalf sings.
-ch13.2-modals/g0/g0p2	Necessarily, Frodo finds the ring.
-ch13.2-modals/g1/g1p0	Possibly, Aragorn rests.
-ch13.2-modals/g1/g1p1	Possibly, Gandalf finds the ring.
-ch13.2-modals/g2/g2p0	It is obligatory that Frodo guards the gate. (deontic)
-ch13.2-modals/g2/g2p1	Circumstances allow Sam to sing. (circumstantial)
-ch13.2-modals/g2/g2p2	It is epistemically possible that the elf finds the ring.
-ch13.3-intensional/g0/g0p0	Frodo finds the ring.
-ch13.3-intensional/g0/g0p1	Gandalf sees the dragon.
-ch13.3-intensional/g1/i-gandalf-map	Gandalf seeks a map.
-ch13.3-intensional/g1/g1p1	Sam seeks a ring.
-ch13.3-intensional/g2/g2p0	Frodo finds a dragon. (existential import)
-ch13.3-intensional/g2/g2p1	Frodo seeks a dragon. (no existential import)
-ch13.4-attitudes/g0/g0p0	Gandalf believes Frodo rides.
-ch13.4-attitudes/g0/g0p1	Frodo believes Sam sings.
-ch13.4-attitudes/g0/g0p2	Sam believes Gandalf reads the map.
-ch13.4-attitudes/g1/g1p0	Frodo wants Sam to sing.
-ch13.4-attitudes/g1/g1p1	Gandalf wants Frodo to find the ring.
-ch13.4-attitudes/g2/g2p0	Necessarily, Gandalf believes Frodo rides.
-ch13.4-attitudes/g2/g2p1	Gandalf believes Sam necessarily sings.
-ch13.5-dere/g0/i-every-hobbit	Sam believes every hobbit finds the ring. (de dicto)
-ch13.5-dere/g0/i-some-elf-sings	Necessarily, some elf sings. (de dicto)
-ch13.5-dere/g1/i-a-hobbit	Sam believes a hobbit finds the ring. (de re)
-ch13.5-dere/g2/i-dragon	Gandalf believes a dragon rides.
-ch13.5-dere/g2/i-elf	Frodo wants some elf to sing.
-ch13.5-dere/g2/i-necessarily	Necessarily some hobbit finds the ring.
-ch13.5-dere/pro/i-he-wants	He₁ wants to find a dragon.
-ch13.6-worlds-times/g0/g0p0	At dawn, Frodo rode.
-ch13.6-worlds-times/g0/g0p1	At dusk, Gandalf read the map.
-ch13.6-worlds-times/g1/g1p0	Necessarily, at dawn, Frodo rode.
-ch13.6-worlds-times/g1/g1p1	Possibly, at dusk, Gandalf read the map.
-ch13.6-worlds-times/g2/g2p0	Gandalf believes Frodo rode at dawn.
-ch13.6-worlds-times/g2/g2p1	Frodo hopes Sam rode at dawn.
-ch13.7-haveto/g0/g0p0	Frodo has to ride. (context-supplied rules, no presupposition)
-ch13.7-haveto/g0/g0p1	Gandalf has to guard the gate. (context-supplied rules)
-ch13.7-haveto/g1/g1p0	Frodo has to ride. (presupposing R is deontic)
-ch13.7-haveto/g1/g1p1	Gandalf has to guard the gate. (presupposing R is deontic)
-ch13.7-haveto/g2/g2p0	Frodo is allowed to ride.
-ch13.7-haveto/g2/g2p1	Sam is allowed to guard the gate.
+ch10.1-dav/g0/g0p0	Frodo runs.
+ch10.1-dav/g0/g0p1	Gandalf sings.
+ch10.1-dav/g0/g0p2	Sam sleeps.
+ch10.1-dav/g1/g1p0	Frodo loves Sam.
+ch10.1-dav/g1/g1p1	Aragorn helps Boromir.
+ch10.1-dav/g1/g1p2	Gimli fears Sauron.
+ch10.1-dav/g2/g2p0	Every hobbit runs.
+ch10.1-dav/g2/g2p1	Some elf fears Sauron.
+ch10.1-dav/g2/g2p2	No dwarf helps Frodo.
+ch10.1-dav/g3/g3p0	Frodo loves every elf.
+ch10.1-dav/g3/g3p1	Aragorn helps some dwarf.
+ch10.1-dav/g3/g3p2	Gandalf fears no orc.
+ch10.1-dav/g4/g4p0	Every hobbit loves some elf.
+ch10.1-dav/g4/g4p1	Some dwarf helps every hobbit.
+ch10.1-dav/g4/g4p2	Every dwarf fears some orc.
+ch10.1-dav/g5/g5p0	Aragorn fears the orc.
+ch10.1-dav/g5/g5p1	Frodo loves Sam's horse.
+ch10.1-dav/g5/g5p2	Gandalf helps the hobbit who sleeps.
+ch10.2-neodav/g0/g0p0	Frodo runs.
+ch10.2-neodav/g0/g0p1	Gandalf sings.
+ch10.2-neodav/g0/g0p2	Sam sleeps.
+ch10.2-neodav/g1/g1p0	Frodo loves Sam.
+ch10.2-neodav/g1/g1p1	Aragorn helps Boromir.
+ch10.2-neodav/g1/g1p2	Gimli fears Sauron.
+ch10.2-neodav/g2/g2p0	Frodo runs quickly.
+ch10.2-neodav/g2/g2p1	Gandalf sings slowly.
+ch10.2-neodav/g2/g2p2	Frodo loves Sam slowly.
+ch10.2-neodav/g3/g3p0	Every hobbit runs.
+ch10.2-neodav/g3/g3p1	Some elf helps Frodo.
+ch10.2-neodav/g3/g3p2	No brave dwarf runs.
+ch10.2-neodav/g4/g4p0	Frodo loves every elf.
+ch10.2-neodav/g4/g4p1	Aragorn helps some brave dwarf.
+ch10.2-neodav/g4/g4p2	Frodo helps no brave orc.
+ch10.2-neodav/g5/g5p0	Every hobbit loves some elf.
+ch10.2-neodav/g5/g5p1	Some dwarf helps every hobbit.
+ch10.2-neodav/g5/g5p2	Every brave hobbit loves some elf.
+ch10.2-neodav/g6/g6p0	Frodo runs in Mordor.
+ch10.2-neodav/g6/g6p1	Aragorn loves Sam's horse.
+ch10.2-neodav/g6/g6p2	Frodo loves Sam in Mordor.
+ch10.2-neodav/plurals/i-two-hobbits	Two hobbits run.
+ch10.2-neodav/plurals/i-the-two-hobbits	The two hobbits run.
+ch10.2-neodav/plurals/i-elves-two-orcs	The elves fear two orcs.
+ch10.3-conjneg/g0/g0p0	Frodo smoked and drank.
+ch10.3-conjneg/g0/g0p1	Gandalf sang and slept.
+ch10.3-conjneg/g0/g0p2	Sam ran and sang.
+ch10.3-conjneg/g1/g1p0	Frodo smoked slowly and drank quickly.
+ch10.3-conjneg/g2/g2p0	Spot didn't bark.
+ch10.3-conjneg/g2/g2p1	Frodo didn't sing.
+ch10.3-conjneg/g3/g3p0	Spot didn't bark.
+ch10.3-conjneg/g3/g3p1	Frodo didn't love Sam.
+ch10.3-conjneg/g3/g3p2	Gandalf didn't sing.
+ch10.3-conjneg/sums/i-smoked-drank-sum	Frodo smoked slowly and drank quickly.
+ch10.4-continuation/g0/g0p0	Frodo runs.
+ch10.4-continuation/g0/g0p1	Gandalf sings.
+ch10.4-continuation/g0/g0p2	Sam sleeps.
+ch10.4-continuation/g1/g1p0	Frodo loves Sam.
+ch10.4-continuation/g1/g1p1	Aragorn helps Boromir.
+ch10.4-continuation/g1/g1p2	Gimli fears Sauron.
+ch10.4-continuation/g2/g2p0	Frodo runs slowly.
+ch10.4-continuation/g2/g2p1	Gandalf sings loudly.
+ch10.4-continuation/g2/g2p2	Frodo runs in Mordor.
+ch10.4-continuation/g3/g3p0	No dog barks.
+ch10.4-continuation/g3/g3p1	Every hobbit sings.
+ch10.4-continuation/g3/g3p2	Frodo loves every elf.
+ch10.4-continuation/g4/g4p0	Frodo smoked and drank.
+ch10.4-continuation/g4/g4p1	Frodo smoked slowly and drank quickly.
+ch10.4-continuation/g5/g5p0	Sam didn't sleep.
+ch10.4-continuation/g5/g5p1	Frodo didn't love Sam.
+ch10.4-continuation/g5/g5p2	Gandalf didn't sing loudly.
+ch10.4-continuation/plurals/i-two-hobbits	Two hobbits run.
+ch10.4-continuation/plurals/i-helps-two-orcs	Frodo fears two orcs.
+ch11.1-times/g0/g0p0	Frodo forged the sword.
+ch11.1-times/g0/g0p1	Gandalf read the map.
+ch11.1-times/g1/g1p0	Frodo is forging the sword.
+ch11.1-times/g1/g1p1	Gandalf is reading the map.
+ch11.1-times/g2/g2p0	At dawn, Frodo forged the sword.
+ch11.1-times/g2/g2p1	At dusk, Gandalf read the map.
+ch11.1-times/g3/g3p0	At dawn, Frodo was forging the sword.
+ch11.1-times/g3/g3p1	At dusk, Gandalf was reading the map.
+ch11.1-times/g4/g4p0	Frodo forges the sword. (simple present)
+ch11.2-aspects/g0/g0p0	At dawn, Frodo had forged the sword.
+ch11.2-aspects/g1/g1p0	Frodo has forged the sword.
+ch11.2-aspects/g2/g2p0	Gandalf has been reading the map.
+ch11.3-future/g0/g0p0	Frodo will forge the sword. (ignoring aspect)
+ch11.3-future/g0/g0p1	Gandalf will read the map. (ignoring aspect)
+ch11.3-future/g1/g1p0	Frodo will forge the sword. (perfective)
+ch11.3-future/g2/g2p0	At dawn, Frodo would forge the sword.
+ch11.3-future/g2/g2p1	At dusk, Gandalf would read the map.
+ch11.3-future/other-aspects/i-will-be	Frodo will be forging the sword.
+ch11.3-future/other-aspects/i-will-have-been	Frodo will have been forging the sword.
+ch12.1-worlds/g0/g0p0	Frodo rides.
+ch12.1-worlds/g0/g0p1	Gandalf sings.
+ch12.1-worlds/g0/g0p2	Aragorn rests.
+ch12.1-worlds/g1/g1p0	Frodo finds the ring.
+ch12.1-worlds/g1/g1p1	Gandalf reads the map.
+ch12.1-worlds/g1/g1p2	Sam sees the gate.
+ch12.1-worlds/g2/g2p0	Every hobbit rides.
+ch12.1-worlds/g2/g2p1	Some elf sings.
+ch12.1-worlds/g2/g2p2	Gandalf finds some ring.
+ch12.2-modals/g0/g0p0	Necessarily, Frodo rides.
+ch12.2-modals/g0/g0p1	Necessarily, Gandalf sings.
+ch12.2-modals/g0/g0p2	Necessarily, Frodo finds the ring.
+ch12.2-modals/g1/g1p0	Possibly, Aragorn rests.
+ch12.2-modals/g1/g1p1	Possibly, Gandalf finds the ring.
+ch12.2-modals/g2/g2p0	It is obligatory that Frodo guards the gate. (deontic)
+ch12.2-modals/g2/g2p1	Circumstances allow Sam to sing. (circumstantial)
+ch12.2-modals/g2/g2p2	It is epistemically possible that the elf finds the ring.
+ch12.3-intensional/g0/g0p0	Frodo finds the ring.
+ch12.3-intensional/g0/g0p1	Gandalf sees the dragon.
+ch12.3-intensional/g1/i-gandalf-map	Gandalf seeks a map.
+ch12.3-intensional/g1/g1p1	Sam seeks a ring.
+ch12.3-intensional/g2/g2p0	Frodo finds a dragon. (existential import)
+ch12.3-intensional/g2/g2p1	Frodo seeks a dragon. (no existential import)
+ch12.4-haveto/g0/g0p0	Frodo has to ride. (context-supplied rules, no presupposition)
+ch12.4-haveto/g0/g0p1	Gandalf has to guard the gate. (context-supplied rules)
+ch12.4-haveto/g1/g1p0	Frodo has to ride. (presupposing R is deontic)
+ch12.4-haveto/g1/g1p1	Gandalf has to guard the gate. (presupposing R is deontic)
+ch12.4-haveto/g2/g2p0	Frodo is allowed to ride.
+ch12.4-haveto/g2/g2p1	Sam is allowed to guard the gate.
+ch12.5-attitudes/g0/g0p0	Gandalf believes Frodo rides.
+ch12.5-attitudes/g0/g0p1	Frodo believes Sam sings.
+ch12.5-attitudes/g0/g0p2	Sam believes Gandalf reads the map.
+ch12.5-attitudes/g1/g1p0	Frodo wants Sam to sing.
+ch12.5-attitudes/g1/g1p1	Gandalf wants Frodo to find the ring.
+ch12.5-attitudes/g2/g2p0	Necessarily, Gandalf believes Frodo rides.
+ch12.5-attitudes/g2/g2p1	Gandalf believes Sam necessarily sings.
+ch12.6-dere/g0/i-every-hobbit	Sam believes every hobbit finds the ring. (de dicto)
+ch12.6-dere/g0/i-some-elf-sings	Necessarily, some elf sings. (de dicto)
+ch12.6-dere/g1/i-a-hobbit	Sam believes a hobbit finds the ring. (de re)
+ch12.6-dere/g2/i-dragon	Gandalf believes a dragon rides.
+ch12.6-dere/g2/i-elf	Frodo wants some elf to sing.
+ch12.6-dere/g2/i-necessarily	Necessarily some hobbit finds the ring.
+ch12.6-dere/pro/i-he-wants	He₁ wants to find a dragon.
+ch12.7-worlds-times/g0/g0p0	At dawn, Frodo rode.
+ch12.7-worlds-times/g0/g0p1	At dusk, Gandalf read the map.
+ch12.7-worlds-times/g1/g1p0	Necessarily, at dawn, Frodo rode.
+ch12.7-worlds-times/g1/g1p1	Possibly, at dusk, Gandalf read the map.
+ch12.7-worlds-times/g2/g2p0	Gandalf believes Frodo rode at dawn.
+ch12.7-worlds-times/g2/g2p1	Frodo hopes Sam rode at dawn.
 ch6.1-fa/g1/i-d1	Frodo runs.
 ch6.1-fa/g1/i-d2	Strider hikes.
 ch6.1-fa/g1/i-d3	Sam gardens.
@@ -520,6 +470,56 @@ ch8.4-definedness/g1/g1p0	Every ring is golden.
 ch8.4-definedness/g1/g1p1	Every wizard is wise.
 ch8.4-definedness/g2/g2p0	Not every ring is golden.
 ch8.4-definedness/g3/g3p0	Some ring is golden.
+ch9.1-coord/g0/g0p0	Frodo sings and Gandalf rides.
+ch9.1-coord/g0/g0p1	Frodo rests or Gandalf sings.
+ch9.1-coord/g0/g0p2	Aragorn guards the ring and Sam reads the map.
+ch9.1-coord/g1/g1p0	Frodo rides and sings.
+ch9.1-coord/g1/g1p1	Gandalf sings or rests.
+ch9.1-coord/g1/g1p2	Sam rides and guards the ring.
+ch9.1-coord/g2/g2p0	Frodo carries and guards the ring.
+ch9.1-coord/g2/g2p1	Sam finds and reads the map.
+ch9.1-coord/g3/g3p0	Frodo and Sam smoke. (Exercise 5)
+ch9.1-coord/g3/g3p1	Frodo rides and sings. (Exercise 6)
+ch9.2-lift/g0/g0p0	Every hobbit and some elf ride.
+ch9.2-lift/g0/g0p1	Some dwarf or every elf sings.
+ch9.2-lift/g1/g1p0	Frodo and every hobbit ride.
+ch9.2-lift/g1/g1p1	Sam and some elf guard the ring.
+ch9.2-lift/g1/g1p2	Gandalf or every dwarf sings.
+ch9.3-mereology/g0/g0p0	Frodo and Sam (the sum f⊕s).
+ch9.3-mereology/g0/g0p1	Frodo, Sam and Aragorn (the sum f⊕s⊕a).
+ch9.3-mereology/g0/g0p2	Gandalf and Aragorn carry the ring (collective subject).
+ch9.3-mereology/g1/g1p0	Frodo is part of Frodo and Sam. (f ≤ f⊕s)
+ch9.3-mereology/g1/g1p1	Frodo is part of Sam and Gandalf. (f ≤ s⊕g)
+ch9.3-mereology/g2/g2p0	Frodo and Sam are two. (|f⊕s| = 2)
+ch9.3-mereology/g2/g2p1	Frodo, Sam and Gandalf are three. (|f⊕s⊕g| = 3)
+ch9.3-mereology/g3/g3p0	Two hobbits ride.
+ch9.3-mereology/g3/g3p1	Three elves sing.
+ch9.4-plural/g0/g0p0	hobbits (∗hobbit)
+ch9.4-plural/g0/g0p1	elves (∗elf)
+ch9.4-plural/g0/g0p2	dwarves (∗dwarf)
+ch9.4-plural/g1/g1p0	the hobbits
+ch9.4-plural/g1/g1p1	the elves
+ch9.4-plural/g2/g2p0	The hobbits ride.
+ch9.4-plural/g2/g2p1	The elves sing.
+ch9.4-plural/g3/g3p0	singers ( [singer -s] = ∗singer )
+ch9.4-plural/g3/g3p1	Frodo and Sam are singers. (33b)
+ch9.4-plural/g3/g3p2	Some singers met. (32b)
+ch9.4-plural/g3/g3p3	Frodo, Sam and Pippin met. (32a)
+ch9.4-plural/g4/g4p0	theSUM singers met.
+ch9.4-plural/g4/g4p1	theSUM two singers met. (the over-summing problem)
+ch9.4-plural/g5/g5p0	Two singers met.
+ch9.4-plural/supr-two/i-supr-singers	theSUPR singers met.
+ch9.4-plural/supr-two/i-supr-two-singers	theSUPR two singers met.
+ch9.5-cumulative/g0/i-dwarves-guarded	The dwarves guarded the rings. (cumulative)
+ch9.5-cumulative/g0/g0p1	The elves read the maps. (cumulative)
+ch9.5-cumulative/g1/g1p0	Every hobbit carried every ring. (distributive)
+ch9.5-cumulative/g1/g1p1	The hobbits carried the rings. (cumulative)
+ch9.6-fragment/g0/g0p0	Maxine and LaVerne smoke.
+ch9.6-fragment/g0/g0p1	Maxine, LaVerne and Patty drink.
+ch9.6-fragment/g1/g1p0	Maxine caught Sue.
+ch9.6-fragment/g1/g1p1	Maxine and LaVerne caught Mary.
+ch9.6-fragment/g2/g2p0	Some singers smoke.
+ch9.6-fragment/g3/g3p0	Maxine, LaVerne and Patty own four toothbrushes. (cumulative)
 davidson-events/g1/i-d1	Shem kicked Shaun.
 davidson-events/g1/i-d2	Jones buttered the toast.
 davidson-events/g2/i-d1	Jones buttered the toast in the bathroom.

@@ -23,7 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import esbuild from 'esbuild';
 import { buildParts, assemblePage, inlineLibraryJS, libraryMap, safe, IDENTITY_TOKEN, LIBRARY_TOKEN, ownFonts, lookHead } from './assemble.mjs';
-import { CC_CHAPTERS, HK_CHAPTERS, APS_CHAPTERS, VFH_CHAPTERS, PAPERS_PREFIXES, curatedTable, HELD, isHeld, publishedText } from './curated-map.mjs';
+import { CC_CHAPTERS, HK_CHAPTERS, APS_CHAPTERS, VFH_CHAPTERS, PAPERS_PREFIXES, RENAMED, curatedTable, HELD, isHeld, publishedText } from './curated-map.mjs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 const { COMPOSE_VERSION, COMPOSE_DATE } = createRequire(import.meta.url)('../compose/version.js');
@@ -629,12 +629,15 @@ for (const b of ['coppock-champollion', 'heim-kratzer', 'altshuler-parsons-schwa
 }
 fs.mkdirSync(path.join(OUT, 'pb_public', 'files', 'worksheets'), { recursive: true });
 for (const k of Object.keys(LIB)) {
-  fs.copyFileSync(path.join(SRC, 'exercises', k + '.compose.json'), path.join(OUT, 'pb_public', 'files', 'worksheets', k + '.compose.json'));
+  // S177: a renumbered worksheet is at its old address too, for a link to the file
+  // and for an app that a browser kept from before
+  for (const name of [k, RENAMED[k]]) if (name) fs.copyFileSync(path.join(SRC, 'exercises', k + '.compose.json'), path.join(OUT, 'pb_public', 'files', 'worksheets', name + '.compose.json'));
 }
 // S175: pb_public is built over the last build, on the server too, so what is no
 // longer published has to be taken away: a file left there would still be served
 for (const f of fs.readdirSync(path.join(OUT, 'pb_public', 'files', 'worksheets'))) {
-  if (!LIB[f.replace('.compose.json', '')]) fs.rmSync(path.join(OUT, 'pb_public', 'files', 'worksheets', f));
+  const k = f.replace('.compose.json', '');
+  if (!LIB[k] && !Object.keys(RENAMED).some((now) => RENAMED[now] === k && LIB[now])) fs.rmSync(path.join(OUT, 'pb_public', 'files', 'worksheets', f));
 }
 for (const fam of HELD) fs.rmSync(path.join(OUT, 'pb_public', fam), { recursive: true, force: true });
 if (isHeld('vfh')) fs.rmSync(path.join(OUT, 'pb_public', 'files', 'von-fintel-heim.compose-bundle.json'), { force: true });

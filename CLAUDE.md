@@ -307,9 +307,19 @@ format.
 ## Coppock & Champollion: which draft
 
 The worksheets ch6–ch13 follow the authors' draft of 2 September 2026
-(https://eecoppock.info/bootcamp/semantics-boot-camp.pdf), S155. Keys keep the
-numbers of an earlier draft (`ch11.3-neodav` is Chapter 10 now); titles and texts
-have the draft's own. Codes hang on the keys, so never rename one.
+(https://eecoppock.info/bootcamp/semantics-boot-camp.pdf), S155. Since S177 the
+chapter in a key is the draft's too (`ch10.2-neodav` is of Chapter 10); the number
+after the dot is the worksheet's place in its chapter, and its title has the section.
+
+- **A key that changes** goes into `RENAMED` in `build/curated-map.mjs`, new → old, and
+  the old one is never used again. From that table the code stays what it was
+  (`codeSeed`), the registry carries the old key as `was`, saved work, unlocked
+  chapters, highlights and `/?ws=` are read under the new one (`composeKeyNow`,
+  `composeKeysNow` in app.jsx), the Assign page recognises the copy a version has, and
+  `/files/worksheets/` serves the file under both names. A hosted version keeps the
+  keys it was saved with. The `id` in a file does not change: `defaultAllowed` goes by
+  it, and it still has the older chapter numbers.
+- `lc2-unlocked` holds codes (S177): `cc/ch10` was one chapter and is another.
 
 - AGENT and THEME are of type ⟨v,e⟩ and take an individual after IND (`ind`) or
   IND⁺ (`indPlus`); FREE-R (`freeR`) makes a sortal noun relational, with `R` free.

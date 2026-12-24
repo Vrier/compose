@@ -170,7 +170,7 @@ ok(B.unreadable(aps, '[∃x: Cat(x)](Run(x)') === 'A “(” is never closed.' &
 {
   const sheetOf = (key) => { const r = F.parseFile(fs.readFileSync(path.join(EX, key + '.compose.json'), 'utf8'), key); return r.set || r; };
   const said = (key, gi, pi) => { const set = sheetOf(key), pr = set.groups[gi].problems[pi], root = F.parseTree(pr.tree), m = F.solveTree(root, set)[root.id]; return m ? B.unmatched(set, m.term, pr.targets, window.LCData.defaultAllowed(set)) : null; };
-  const pron = said('ch7.6-pron', 1, 0), dere = said('ch13.5-dere', 1, 0);
+  const pron = said('ch7.6-pron', 1, 0), dere = said('ch12.6-dere', 1, 0);
   ok(pron && /\u201cx\u2081\u201d is free in it/.test(pron) && /raised above it/.test(pron) && !/type shift/.test(pron), 'a pronoun left free is named, where no shift is allowed', pron);
   ok(dere && /which phrase is raised/.test(dere) && !/type shift/.test(dere), 'raising is named where the worksheet has no shifts', dere);
   const t0 = t('run(f)');

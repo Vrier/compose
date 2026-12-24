@@ -18,9 +18,44 @@
 
 export const CC_CHAPTERS = [
   ['ch6', '§6 Function Application & Quantifiers'], ['ch7', '§7 Adjectives, Relatives & Pronouns'],
-  ['ch8', '§8 Definites & Possessives'], ['ch10', '§9 Coordination & Plurals'],
-  ['ch11', '§10 Event Semantics'], ['ch12', '§11 Tense & Aspect'], ['ch13', '§12 Intensional Semantics'],
+  ['ch8', '§8 Definites & Possessives'], ['ch9', '§9 Coordination & Plurals'],
+  ['ch10', '§10 Event Semantics'], ['ch11', '§11 Tense & Aspect'], ['ch12', '§12 Intensional Semantics'],
 ];
+
+/* S177: chapters 9 to 12 of Coppock & Champollion took the numbers they have in
+   the authors' draft; until then they went by an earlier draft's, one higher.
+   new key → the key it had. What was handed out or saved under the old one goes
+   on working: scripts/gen-curated-codes.mjs makes the code from the old key and
+   writes the old key into the registry as `was`, from which the app reads saved
+   work, bookmarks and hosted versions (composeKeyNow in app.jsx), and
+   build/server.mjs serves the worksheet's file under both names. A key in the
+   second column is never given to anything else. */
+export const RENAMED = {
+  'ch9.1-coord': 'ch10-coord',
+  'ch9.2-lift': 'ch10-lift',
+  'ch9.3-mereology': 'ch10-mereology',
+  'ch9.4-plural': 'ch10-plural',
+  'ch9.5-cumulative': 'ch10-cumulative',
+  'ch9.6-fragment': 'ch10.5-fragment',
+  'ch10.1-dav': 'ch11.1-dav',
+  'ch10.2-neodav': 'ch11.3-neodav',
+  'ch10.3-conjneg': 'ch11.5-conjneg',
+  'ch10.4-continuation': 'ch11.4-continuation',
+  'ch11.1-times': 'ch12.1-times',
+  'ch11.2-aspects': 'ch12.2-aspects',
+  'ch11.3-future': 'ch12.3-future',
+  'ch12.1-worlds': 'ch13.1-worlds',
+  'ch12.2-modals': 'ch13.2-modals',
+  'ch12.3-intensional': 'ch13.3-intensional',
+  'ch12.4-haveto': 'ch13.7-haveto',
+  'ch12.5-attitudes': 'ch13.4-attitudes',
+  'ch12.6-dere': 'ch13.5-dere',
+  'ch12.7-worlds-times': 'ch13.6-worlds-times',
+  'cc/ch9': 'cc/ch10', 'cc/ch10': 'cc/ch11', 'cc/ch11': 'cc/ch12', 'cc/ch12': 'cc/ch13',
+};
+/* What the code of a key is made from. The code made from cc/ch13 is that of the
+   chapter now numbered 12, so chapter 13 has a name of its own here. */
+export const codeSeed = (key) => RENAMED[key] || (key === 'cc/ch13' ? 'cc/ch13 synthesis' : key);
 
 export const HK_CHAPTERS = [
   ['hk1', 'ch. 1 Conventions'], ['hk2', 'ch. 2 Function Application'], ['hk4', 'ch. 4 Definites'],

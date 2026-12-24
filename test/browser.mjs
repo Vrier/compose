@@ -84,7 +84,7 @@ async function still(p, sel) {
 }
 const until = (p, fn, arg) => p.waitForFunction(fn, arg);
 const fits = async (p, where) => must(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), where + ' is wider than the screen');
-const openSheet = async (p, base, key) => { await p.goto(base + '/?code=' + CODES[key]); await until(p, (k) => (localStorage.getItem('lc2-unlocked') || '').includes(k), key); };
+const openSheet = async (p, base, key) => { await p.goto(base + '/?code=' + CODES[key]); await until(p, (c) => (localStorage.getItem('lc2-unlocked') || '').includes(c), CODES[key]); };
 // the same on a phone, at the exercise whose row has the text
 const openPhone = async (p, base, key, text) => {
   await openSheet(p, base, key);
@@ -290,8 +290,8 @@ const JOURNEYS = [
   // S155: a condition the student typed goes on as a presupposition: under "necessarily" the clause can
   // be finished, with the condition inside or brought out. And AGENT stood in the tree as ∀G.ENT.
   ['a presupposition under an operator, and a word that looks like a binder', 'desk', async ({ p, base }) => {
-    const set = sheet('ch13.6-worlds-times'), probs = set.groups.flatMap((g) => g.problems), at = probs.findIndex((x) => /^Necessarily, at dawn/.test(x.gloss)), tree = F.parseTree(probs[at].tree), steps = stepsOf(set, tree), top = steps[steps.length - 1];
-    await openSheet(p, base, 'ch13.6-worlds-times');
+    const set = sheet('ch12.7-worlds-times'), probs = set.groups.flatMap((g) => g.problems), at = probs.findIndex((x) => /^Necessarily, at dawn/.test(x.gloss)), tree = F.parseTree(probs[at].tree), steps = stepsOf(set, tree), top = steps[steps.length - 1];
+    await openSheet(p, base, 'ch12.7-worlds-times');
     await p.locator('.colx-item').nth(at).click();
     await seen(p, node(steps[0].id));
     for (const s of steps.slice(0, -1)) await step(p, s);
@@ -300,7 +300,7 @@ const JOURNEYS = [
     await p.locator('.dock input').first().fill("∀w'[acc(w0,w') → [∂(t1<now) ∧ [dawn=t1 ∧ ∃t'[t'⊆t1 ∧ ride(w',t',f)]]]]");
     await p.keyboard.press('Enter');
     await isSolved(p);
-    await openSheet(p, base, 'ch11.3-neodav');
+    await openSheet(p, base, 'ch10.2-neodav');
     await p.locator('.colx-item').first().click();
     await until(p, () => [...document.querySelectorAll('.tree-wrap .node-word')].some((x) => x.textContent.trim() === 'AGENT'));
   }],
@@ -1442,7 +1442,7 @@ const JOURNEYS = [
     const at = (set, gloss) => set.groups.flatMap((g) => g.problems).findIndex((x) => x.gloss.startsWith(gloss));
     const open = async (key, gloss) => { await openSheet(p, base, key); const set = sheet(key), i = at(set, gloss); await p.locator('.colx-item').nth(i).click(); await p.locator('.colx-item').nth(i).and(p.locator('.on')).waitFor(); return { set, pr: set.groups.flatMap((g) => g.problems)[i] }; };
     const find = (n, w) => (words(n) === w ? n : (n.children || []).map((c) => find(c, w)).find(Boolean));
-    let { set, pr } = await open('ch13.5-dere', 'He₁ wants to find a dragon');
+    let { set, pr } = await open('ch12.6-dere', 'He₁ wants to find a dragon');
     let tree = F.parseTree(pr.tree); const dp = find(tree, 'a dragon'), inDP = (function ids(n) { return [n.id].concat(...(n.children || []).map(ids)); })(dp);
     for (const s of stepsOf(set, tree)) if (inDP.includes(s.id)) await step(p, s);
     await p.locator(node(dp.id)).focus(); await p.keyboard.press('r'); await seen(p, '.qr-site');
@@ -1458,7 +1458,7 @@ const JOURNEYS = [
     must(await p.evaluate(() => { const y = (s) => document.querySelector(s).getBoundingClientRect().top; return y('[data-nodeid^="qrs-"]') > y('.tree-wrap [data-nodeid]') + 100; }), 'inside the infinitive, under the top clause');
     must(await p.evaluate((id) => !!document.querySelector('[data-nodeid="' + id + '"]'), find(tree, 'wants').id), 'the rest of the tree stands');
     // PRED: "two hobbits" is a predicate, and AGENT takes it after the shift
-    ({ set, pr } = await open('ch11.3-neodav', 'Two hobbits run')); tree = F.parseTree(pr.tree);
+    ({ set, pr } = await open('ch10.2-neodav', 'Two hobbits run')); tree = F.parseTree(pr.tree);
     await click(p, node(find(tree, 'AGENT').children[0].id)); await click(p, '.shift-card:has-text("PRED")');
     await seen(p, node(find(tree, 'AGENT').children[0].id) + '.shifted');
     // Exercise 5 of chapter 6: the passive is written before it composes
@@ -1472,7 +1472,7 @@ const JOURNEYS = [
   }],
 
   ['a large tree on a phone', 'phone', async ({ p, base }) => {
-    await openSheet(p, base, 'ch13.5-dere');
+    await openSheet(p, base, 'ch12.6-dere');
     await intoFirst(p);
     await fits(p, 'a large tree on a phone');
   }],
@@ -1642,11 +1642,47 @@ const JOURNEYS = [
     // under the id it read in the file goes to the same place. Put there from a
     // page of text, since the app writes its own on opening
     await p.goto(base + '/about/');
-    await p.evaluate(() => localStorage.setItem('build-hosted-root:lc2-progress', JSON.stringify({ 'ch11.1-dav/g0/g0p0': true, 'ch11.1-dav/g0/i-g0p2': true })));
-    await openSheet(p, base, 'ch11.1-dav');
+    await p.evaluate(() => localStorage.setItem('build-hosted-root:lc2-progress', JSON.stringify({ 'ch10.1-dav/g0/g0p0': true, 'ch10.1-dav/g0/i-g0p2': true })));
+    await openSheet(p, base, 'ch10.1-dav');
     await until(p, () => [...document.querySelectorAll('.ex-place-n')].some((n) => n.textContent === '2 solved'));
     const kept = await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('build-hosted-root:lc2-progress'))).sort().join(' '));
-    must(kept === 'ch11.1-dav/g0/g0p0 ch11.1-dav/g0/g0p2', 'both are under the keys of old: ' + kept);
+    must(kept === 'ch10.1-dav/g0/g0p0 ch10.1-dav/g0/g0p2', 'both are under the keys of old: ' + kept);
+  }],
+  // S177: chapters 9 to 12 of Coppock & Champollion were renumbered. Whatever a
+  // browser, a class or a printed code has from before opens the same worksheet.
+  ['work and codes from before the chapters were renumbered', 'desk', async ({ p, base }) => {
+    const { RENAMED } = await import('../build/curated-map.mjs');
+    const now = 'ch10.1-dav', was = RENAMED[now], set = sheet(now), [first, second, third] = set.groups.flatMap((g) => g.problems.map((x) => '/' + g.id + '/' + x.id));
+    const steps = stepsOf(set, F.parseTree(set.groups[0].problems[1].tree));
+    await p.goto(base + '/about/');
+    await p.evaluate(({ was, now, first, second, third, id, src }) => {
+      const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+      put('build-hosted-root:lc2-progress', { [was + first]: true, [was + third]: true, [now + third]: true, 'ch10-coord/g0/g0p0': true });
+      put('build-hosted-root:lc2-work', { [was + second]: { meanings: { [id]: { src, rule: 'FA' } } } });
+      put('build-hosted-root:lc2-recents', [{ ws: was, ex: 'g0.g0p1', at: Date.now() }]);
+      put('build-hosted-root:lc2-file', was);
+      put('lc2-unlocked', ['cc/ch10', was]);
+      put('lc2-read-annot:' + was, { hls: [{ id: 'h1', quote: 'event', occ: 0, color: 'yellow' }] });
+    }, { was, now, first, second, third, id: steps[0].id, src: steps[0].answer });
+    await p.goto(base + '/');
+    // the last worksheet opens, with what was solved in it
+    await p.locator('.colx-title').filter({ hasText: sheet(now).title }).first().waitFor();
+    await until(p, () => [...document.querySelectorAll('.ex-place-n')].some((n) => n.textContent === '2 solved'));
+    const kept = await p.evaluate(() => [Object.keys(JSON.parse(localStorage.getItem('build-hosted-root:lc2-progress'))).sort().join(' '), Object.keys(JSON.parse(localStorage.getItem('build-hosted-root:lc2-work'))).join(' ')]);
+    must(kept[0] === [now + first, now + third, 'ch9.1-coord/g0/g0p0'].sort().join(' '), 'the ticks are under the keys of now: ' + kept[0]);
+    must(kept[1].split(' ').includes(now + second), 'and so are the steps: ' + kept[1]);
+    // chapter 10 of then is chapter 9 of now, and Event Semantics was not unlocked whole
+    const listed = await p.locator('.sb-scroll').innerText();
+    must(/Coordination & Plurals/i.test(listed), 'the chapter unlocked then is listed: ' + listed.slice(0, 300));
+    // an address and a code of then
+    for (const [key, address] of [['ch12.6-dere', '/?ws=' + RENAMED['ch12.6-dere']], ['ch9.1-coord', '/?code=JV5NKN'], ['ch11.1-times', '/?code=4TC5QP'], ['ch10.1-dav', '/cc/ch10/']]) {
+      await p.goto(base + address);
+      await p.locator('.colx-title').filter({ hasText: sheet(key).title }).first().waitFor();
+      checks++;
+    }
+    for (const [k, old] of Object.entries(RENAMED)) if (!k.includes('/')) must(await (await p.request.get(base + '/files/worksheets/' + old + '.compose.json')).text() === fs.readFileSync(path.join(EX, k + '.compose.json'), 'utf8'), 'the file is at its old address too: ' + old);
+    const codes = await p.evaluate(() => localStorage.getItem('lc2-unlocked'));
+    must(codes.includes('JV5NKN') && !codes.includes('cc/'), 'what is unlocked is kept as codes: ' + codes);
   }],
   // S152: a class signs in together and the server turns some away for a
   // moment. The form waits and tries again by itself.
@@ -1722,13 +1758,14 @@ const JOURNEYS = [
 
   ['a new instructor assigns from the whole library', 'desk', async ({ p, base }) => {
     await p.goto(base + '/');
-    await p.evaluate(async (m) => {
+    // S177: the class has a worksheet from before the chapters were renumbered, edited since
+    await p.evaluate(async ({ m, old }) => {
       const j = (u, b, t) => fetch(u, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, t ? { Authorization: t } : {}), body: JSON.stringify(b) }).then((r) => r.json());
       await j('/api/compose/register', { email: m, password: 'longpassword1', inviteCode: 'COMPOSE-INVITE-2026' });
       const a = await j('/api/collections/users/auth-with-password', { identity: m, password: 'longpassword1' });
-      await j('/api/collections/versions/records', { title: 'First class', bundle: { compose_bundle: 1, title: 'First class', chapters: [], worksheets: [] } }, a.token);
+      await j('/api/collections/versions/records', { title: 'First class', bundle: { compose_bundle: 1, title: 'First class', chapters: [], worksheets: [old] } }, a.token);
       localStorage.setItem('lc2-auth', JSON.stringify({ token: a.token, record: a.record }));
-    }, email('library'));
+    }, { m: email('library'), old: { key: 'ch10-coord', title: 'Our own coordination', text: fs.readFileSync(path.join(EX, 'ch9.1-coord.compose.json'), 'utf8') } });
     await p.reload();
     // My versions, by keyboard: the row opens and says so
     await click(p, '[data-foot-pop="instr"]');
@@ -1742,6 +1779,7 @@ const JOURNEYS = [
     await click(p, '.vd-btn:has-text("Assign")');
     await seen(p, '.as-item');
     must(await count(p, '.as-item') >= PUBLISHED.length, 'the whole library is listed: ' + await count(p, '.as-item'));
+    must(await count(p, '.as-item.on') === 1 && (await p.locator('.as-item.on').innerText()).includes(sheet('ch9.1-coord').title), 'the one the class has is ticked in the library, once');
     for (const key of ['hk4-definites', 'ch7.3-relcl']) {
       await p.locator('.as-filter input').fill(key);
       await click(p, '.as-item');
@@ -1750,8 +1788,8 @@ const JOURNEYS = [
     await click(p, '.as-save');
     await seen(p, '.as-save:has-text("Saved")');
     const bundle = await p.evaluate(async () => (await (await fetch('/api/collections/versions/records', { headers: { Authorization: JSON.parse(localStorage.getItem('lc2-auth')).token } })).json()).items[0].bundle);
-    must(bundle.worksheets.map((w) => w.key).join() === 'hk4-definites,ch7.3-relcl', 'both are in the version: ' + bundle.worksheets.map((w) => w.key).join());
-    must(JSON.stringify(bundle.worksheets[1].content || JSON.parse(bundle.worksheets[1].text)) === JSON.stringify(JSON.parse(fs.readFileSync(path.join(EX, 'ch7.3-relcl.compose.json'), 'utf8'))), 'as the library has it');
+    must(bundle.worksheets.map((w) => w.key).join() === 'ch10-coord,hk4-definites,ch7.3-relcl', 'both are in the version, after the one it had: ' + bundle.worksheets.map((w) => w.key).join());
+    must(JSON.stringify(bundle.worksheets[2].content || JSON.parse(bundle.worksheets[2].text)) === JSON.stringify(JSON.parse(fs.readFileSync(path.join(EX, 'ch7.3-relcl.compose.json'), 'utf8'))), 'as the library has it');
   }],
 
   ['one worksheet edited in two tabs', 'desk', async ({ p, base, context, watch }) => {
@@ -1849,9 +1887,9 @@ const JOURNEYS = [
     await box.fill('relative clauses');
     await seen(p, '.sb-kicker:has-text("Library")');
     must((await p.locator('.sb-scroll .sb-ws-row').first().innerText()).includes(title), 'a title that matches comes first');
-    must(!(await p.evaluate(() => localStorage.getItem('lc2-unlocked') || '')).includes(key), 'finding it does not add it');
+    must(!(await p.evaluate(() => localStorage.getItem('lc2-unlocked') || '')).includes(CODES[key]), 'finding it does not add it');
     await click(p, '.sb-scroll .sb-ws-row:has-text("' + title + '")');
-    await until(p, (k) => (localStorage.getItem('lc2-unlocked') || '').includes(k), key);
+    await until(p, (c) => (localStorage.getItem('lc2-unlocked') || '').includes(c), CODES[key]);
     await p.locator('.colx-title').filter({ hasText: title }).first().waitFor();
     // it is one of the visitor's own from here on
     await box.fill('relative clauses');
@@ -1864,7 +1902,7 @@ const JOURNEYS = [
     await p.locator('.pal input').fill('partee');
     await seen(p, '.pal-head:has-text("Library")');
     await p.keyboard.press('Enter');
-    await until(p, () => (localStorage.getItem('lc2-unlocked') || '').includes('partee'));
+    await until(p, (c) => c.some((x) => (localStorage.getItem('lc2-unlocked') || '').includes(x)), KEYS.filter((k) => k.startsWith('partee')).map((k) => CODES[k]));
     checks++;
   }],
 
@@ -1875,7 +1913,7 @@ const JOURNEYS = [
     await seen(p, '.mb-shelf-name:has-text("library")');
     await fits(p, 'the search of the library');
     await p.locator('.mb-shelf[aria-label="Search results"] .mb-wsrow').first().tap();
-    await until(p, () => (localStorage.getItem('lc2-unlocked') || '').includes('barwise'));
+    await until(p, (c) => c.some((x) => (localStorage.getItem('lc2-unlocked') || '').includes(x)), KEYS.filter((k) => k.startsWith('barwise')).map((k) => CODES[k]));
     await seen(p, '.mb-sheet-title:has-text("Barwise")');
     // it is on Home from then on
     await p.locator('.mb-back').first().tap();

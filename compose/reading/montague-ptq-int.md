@@ -89,7 +89,7 @@ both readings; compare each with its *seek* counterpart under MP9.
 
 ## 4 Believing
 
-*believe that* (category IV/t, rule S7) takes a proposition. The ch13 worksheets differ here: PTQ leaves $believe'$ **unanalysed**, with no quantification over doxastic alternatives; that analysis is Hintikka's. MPs 5–7 make *believe*, *assert*, *try*, *wish* extensional
+*believe that* (category IV/t, rule S7) takes a proposition. The ch12 worksheets differ here: PTQ leaves $believe'$ **unanalysed**, with no quantification over doxastic alternatives; that analysis is Hintikka's. MPs 5–7 make *believe*, *assert*, *try*, *wish* extensional
 in subject position only.
 
 \ex Mary believes that John finds a unicorn.

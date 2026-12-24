@@ -431,14 +431,48 @@ function composeCuratedForWorksheet(key) {
 function composeCuratedForPrefix(prefix) {
   return composeCuratedRegistry().find((e) => e.kind === 'chapter' && e.prefix === prefix) || null;
 }
+/* S177: chapters 9 to 12 of Coppock & Champollion were renumbered, and the
+   registry says what a worksheet or a chapter was called before (`was`, from
+   RENAMED in build/curated-map.mjs). composeKeyNow gives the key of today for a
+   key of then, and composeKeyWas the reverse. No worksheet has a key that another
+   had, so a worksheet's key can be read either way at any time; a chapter's
+   cannot, since cc/ch10 was Coordination and is Event Semantics. The page of a
+   hosted version goes by the version's own keys, which nothing has renamed. */
+const COMPOSE_KEYS = { now: {}, was: {} };
+if (!(typeof window !== 'undefined' && window.COMPOSE_CONFIG && window.COMPOSE_CONFIG.assignment)) composeCuratedRegistry().forEach((e) => { if (e.was) { COMPOSE_KEYS.now[e.was] = e.key; COMPOSE_KEYS.was[e.key] = e.was; } });
+const composeKeyNow = (key) => { const e = typeof key === 'string' && COMPOSE_KEYS.now[key]; return e && e.indexOf('/') === -1 ? e : key; };
+const composeKeyWas = (key) => COMPOSE_KEYS.was[key] || null;
+/* a store whose names begin with a worksheet's key ("ch10-coord/g0/g0p1"): what
+   is under an old key goes under the new one, unless there is something there */
+function composeKeysNow(store) {
+  if (!store || typeof store !== 'object' || Array.isArray(store)) return store;
+  let out = store;
+  for (const k of Object.keys(store)) {
+    const at = k.indexOf('/'), ws = at > 0 ? k.slice(0, at) : k, now = composeKeyNow(ws);
+    if (now === ws) continue;
+    if (out === store) out = { ...store };
+    const to = now + k.slice(ws.length);
+    if (!(to in store)) out[to] = store[k];
+    delete out[k];
+  }
+  return out;
+}
+/* What a visitor has unlocked is kept as codes since S177, because a code goes on
+   meaning the same chapter. A key in the list is from before, and is read as the
+   key it was then. */
 function composeReadUnlocked() {
   try {
     const a = JSON.parse(window.localStorage.getItem('lc2-unlocked') || '[]');
-    return Array.isArray(a) ? a.filter((k) => typeof k === 'string') : [];
+    if (!Array.isArray(a)) return [];
+    const keys = a.filter((k) => typeof k === 'string').map((k) => {
+      if (/^[A-Z0-9]{6}$/.test(k)) { const e = composeCuratedByCode(k); return e ? e.key : k; }
+      return COMPOSE_KEYS.now[k] || k;
+    });
+    return keys.filter((k, i) => keys.indexOf(k) === i);
   } catch (e) { return []; }
 }
 function composeWriteUnlocked(list) {
-  try { window.localStorage.setItem('lc2-unlocked', JSON.stringify(list)); } catch (e) {}
+  try { window.localStorage.setItem('lc2-unlocked', JSON.stringify(list.map((k) => { const e = composeCuratedByKey(k); return e ? e.code : k; }))); } catch (e) {}
 }
 
 /* ===========================================================================
@@ -550,6 +584,9 @@ function composePlaceKeys(store) {
   }
   return out;
 }
+
+/* progress or work as it was stored, under the keys of today */
+const composeSaved = (store) => composeKeysNow(composePlaceKeys(store));
 
 /* ---- Curated code + QR dialog (S43) ---------------------------------------
    One dialog for every registry entry — a worksheet's footer buttons, a
@@ -1213,10 +1250,16 @@ function AccountDialog({ kind, auth, versions, onClose, onChanged, onDeleted, on
    copyable, regenerable) and the published toggle. Saving REPLACES the
    version's worksheet list via the normal versions PATCH — the server
    re-validates the bundle with the real engine. */
-function AssignPage({ token, initialVersionId, catalogue, onBack, onAuthGone }) {
+function AssignPage({ token, initialVersionId, catalogue: library, onBack, onAuthGone }) {
   const [versions, setVersions] = useState(null);
   const [err, setErr] = useState(null);
   const [vid, setVid] = useState(initialVersionId || null);
+  // S177: a worksheet the version took in before it was renumbered is listed under
+  // the key the version has it by, so that it shows as chosen and is not added twice
+  const catalogue = React.useMemo(() => {
+    const of = (versions || []).find((x) => x.id === vid), has = new Set(of ? window.ComposeAuthoring.assignedRows(of.bundle).map((r) => r.key) : []);
+    return library.map((c) => { const was = c.mine ? null : composeKeyWas(c.key); return was && has.has(was) && !has.has(c.key) ? { ...c, key: was } : c; });
+  }, [library, versions, vid]);
   const vidRef = useRef(vid); vidRef.current = vid;
   const [sel, setSel] = useState(null); // ordered [{ key, title, text, n, extra }]
   const [filter, setFilter] = useState('');
@@ -1244,7 +1287,7 @@ function AssignPage({ token, initialVersionId, catalogue, onBack, onAuthGone }) 
     // S115: always the version's own copy (it may have been edited); `extra` only
     // says that the catalogue has no worksheet of that key to list it under
     return window.ComposeAuthoring.assignedRows(version.bundle)
-      .map((r) => ({ ...r, n: derivCountOf(r.text), extra: !catalogue.some((c) => c.key === r.key) }));
+      .map((r) => ({ ...r, n: derivCountOf(r.text), extra: !library.some((c) => c.key === r.key || (!c.mine && composeKeyWas(c.key) === r.key)) }));
   }
   function pick(version) { setVid(version.id); setSel(selectionFrom(version)); setSaveState(null); setErr(null); }
   useEffect(() => {
@@ -1504,14 +1547,14 @@ function App() {
   const initialSavedFile = useRef(null);
   const [fileKey, setFileKey] = useState(() => {
     const first = BUILTIN[0] ? BUILTIN[0].key : null;
-    const saved = load('lc2-file', first);
+    const saved = composeKeyNow(load('lc2-file', first));
     initialSavedFile.current = saved;
     return BUILTIN.find(b => b.key === saved) ? saved : first;
   });
   const [sel, setSel] = useState(() => load('lc2-sel', { gi: 0, pi: 0 }));
   const initialSavedSel = useRef(sel);
-  const [progress, setProgress] = useState(() => composePlaceKeys(load('lc2-progress', {})));
-  const [work, setWork] = useState(() => composePlaceKeys(load('lc2-work', {})));
+  const [progress, setProgress] = useState(() => composeSaved(load('lc2-progress', {})));
+  const [work, setWork] = useState(() => composeSaved(load('lc2-work', {})));
   const [modal, setModal] = useState(null); // 'files' | 'editor' | 'rules' | null
   const [custom, setCustom] = useState(null); // {set, problem}
   const [allowedMap, setAllowedMap] = useState(() => sanitizeAllowedMap(load('lc2-allowed', {})));
@@ -1727,7 +1770,7 @@ function App() {
   // S160: the exercises column folds to a strip of numbers, and stays as it was left
   const [exSlim, setExSlim] = useState(() => load('lc2-ex-slim', false));
   useEffect(() => { save('lc2-ex-slim', exSlim); }, [exSlim]);
-  const [recents, setRecents] = useState(() => load('lc2-recents', []));
+  const [recents, setRecents] = useState(() => { const r = load('lc2-recents', []); return Array.isArray(r) ? r.map((x) => (x && x.ws ? { ...x, ws: composeKeyNow(x.ws) } : x)) : r; });
   const [navQuery, setNavQuery] = useState('');
   const [openColl, setOpenColl] = useState(null);
   const [codesOpen, setCodesOpen] = useState(false); // S170: Codes you have used, in the sidebar
@@ -1901,8 +1944,8 @@ function App() {
         const rec = j && Array.isArray(j.items) && j.items.find((x) => x.island === ISLAND);
         if (rec) {
           syncRef.current.recordId = rec.id;
-          const srv = (rec.data && typeof rec.data === 'object' && !Array.isArray(rec.data)) ? rec.data : {};
-          syncRef.current.lastSent = JSON.stringify(srv);
+          const sent = (rec.data && typeof rec.data === 'object' && !Array.isArray(rec.data)) ? rec.data : {}, srv = composeKeysNow(sent);
+          syncRef.current.lastSent = JSON.stringify(sent);
           setProgress((loc) => {
             const merged = Object.assign({}, srv, loc);
             return Object.keys(merged).length > Object.keys(loc).length ? merged : loc;
@@ -2609,7 +2652,8 @@ function App() {
     if (!m) return;
     try { const u = new URL(window.location.href); u.searchParams.delete('ws'); window.history.replaceState(window.history.state, '', u.pathname + (u.search || '') + u.hash); } catch (e) {}
     if ((window.LCData.SETS || {})[m[1]]) { openWorksheetKey(m[1]); return; }
-    if (isFullBuild && composeCuratedForWorksheet(m[1])) { ensureLibKeys([m[1]]); setPendingOpen({ key: m[1], force: true }); }
+    const ws = composeKeyNow(m[1]);
+    if (isFullBuild && composeCuratedForWorksheet(ws)) { ensureLibKeys([ws]); setPendingOpen({ key: ws, force: true }); }
     // eslint-disable-next-line
   }, []);
 

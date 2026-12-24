@@ -517,754 +517,519 @@ barwise-cooper | i-d1 | \forall x.\mathit{solution}(x) \rightarrow \mathit{solut
 barwise-cooper | i-d2 | \lnot (\exists x.\mathit{computer}(x) \land \mathit{computer}(x))
 barwise-cooper | i-d1 | \exists x.\mathit{new}(x) \land \mathit{problem}(x) \land \mathit{exist}(x)
 barwise-cooper | i-d2 | \forall x.\mathit{linguistics\_student}(x) \rightarrow \mathit{exist}(x)
-ch10-coord | g0p0 | \mathit{sing}(f) \land \mathit{ride}(g)
-ch10-coord | g0p0 | F | % ============================================================
-ch10-coord | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
-ch10-coord | g0p0 | F | % Requires in your document preamble:
-ch10-coord | g0p0 | F | %   \usepackage{forest}
-ch10-coord | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
-ch10-coord | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
-ch10-coord | g0p0 | F | % ============================================================
-ch10-coord | g0p0 | F | % "Frodo sings and Gandalf rides."
-ch10-coord | g0p0 | F | \begin{forest}
-ch10-coord | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
-ch10-coord | g0p0 | F |   [{\cnode{S} \\ {$\mathit{sing}(f) \land \mathit{ride}(g)$} \\ {\footnotesize $t$} \\ \crule{FA}}
-ch10-coord | g0p0 | F |     [{\cnode{S} \\ {$\mathit{sing}(f)$} \\ {\footnotesize $t$} \\ \crule{FA}}
-ch10-coord | g0p0 | F |       [{\cnode{DP} \\ {$f$} \\ {\footnotesize $e$} \\ \crule{NN}}
-ch10-coord | g0p0 | F |         [{\textit{Frodo} \\ {$f$} \\ {\footnotesize $e$}}]
-ch10-coord | g0p0 | F |       ]
-ch10-coord | g0p0 | F |       [{\cnode{VP} \\ {$\lambda x.\mathit{sing}(x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
-ch10-coord | g0p0 | F |         [{\textit{sings} \\ {$\lambda x.\mathit{sing}(x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
-ch10-coord | g0p0 | F |       ]
-ch10-coord | g0p0 | F |     ]
-ch10-coord | g0p0 | F |     [{\cnode{\&S} \\ {$\lambda p.p \land \mathit{ride}(g)$} \\ {\footnotesize $\langle t,t\rangle$} \\ \crule{FA}}
-ch10-coord | g0p0 | F |       [{\cnode{\&} \\ {$\lambda q \lambda p.p \land q$} \\ {\footnotesize $\langle t,\langle t,t\rangle\rangle$} \\ \crule{NN}}
-ch10-coord | g0p0 | F |         [{\textit{andS} \\ {$\lambda q \lambda p.p \land q$} \\ {\footnotesize $\langle t,\langle t,t\rangle\rangle$}}]
-ch10-coord | g0p0 | F |       ]
-ch10-coord | g0p0 | F |       [{\cnode{S} \\ {$\mathit{ride}(g)$} \\ {\footnotesize $t$} \\ \crule{FA}}
-ch10-coord | g0p0 | F |         [{\cnode{DP} \\ {$g$} \\ {\footnotesize $e$} \\ \crule{NN}}
-ch10-coord | g0p0 | F |           [{\textit{Gandalf} \\ {$g$} \\ {\footnotesize $e$}}]
-ch10-coord | g0p0 | F |         ]
-ch10-coord | g0p0 | F |         [{\cnode{VP} \\ {$\lambda x.\mathit{ride}(x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
-ch10-coord | g0p0 | F |           [{\textit{rides} \\ {$\lambda x.\mathit{ride}(x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
-ch10-coord | g0p0 | F |         ]
-ch10-coord | g0p0 | F |       ]
-ch10-coord | g0p0 | F |     ]
-ch10-coord | g0p0 | F |   ]
-ch10-coord | g0p0 | F | \end{forest}
-ch10-coord | g0p0 | F | 
-ch10-coord | g0p1 | \mathit{rest}(f) \lor \mathit{sing}(g)
-ch10-coord | g0p2 | \mathit{guard}(a, \iota x.\mathit{ring}(x)) \land \mathit{read}(s, \iota x.\mathit{map}(x))
-ch10-coord | g1p0 | \mathit{ride}(f) \land \mathit{sing}(f)
-ch10-coord | g1p1 | \mathit{sing}(g) \lor \mathit{rest}(g)
-ch10-coord | g1p2 | \mathit{ride}(s) \land \mathit{guard}(s, \iota x.\mathit{ring}(x))
-ch10-coord | g2p0 | \mathit{carry}(f, \iota x.\mathit{ring}(x)) \land \mathit{guard}(f, \iota x.\mathit{ring}(x))
-ch10-coord | g2p1 | \mathit{find}(s, \iota x.\mathit{map}(x)) \land \mathit{read}(s, \iota x.\mathit{map}(x))
-ch10-coord | g3p0 | UNSOLVED
-ch10-coord | g3p1 | \mathit{ride}(f) \land \mathit{sing}(f)
-ch10-cumulative | i-dwarves-guarded | {\ast}\mathit{guard}(\iota x.{\ast}(\lambda x.\mathit{dwarf}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{dwarf}(x))(y) \rightarrow y \leq x))(\iota x.{\ast}(\lambda x.\mathit{ring}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{ring}(x))(y) \rightarrow y \leq x))
-ch10-cumulative | i-dwarves-guarded | F | % ============================================================
-ch10-cumulative | i-dwarves-guarded | F | % COMPOSE derivation export — compose.tstephen.com
-ch10-cumulative | i-dwarves-guarded | F | % Requires in your document preamble:
-ch10-cumulative | i-dwarves-guarded | F | %   \usepackage{forest}
-ch10-cumulative | i-dwarves-guarded | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
-ch10-cumulative | i-dwarves-guarded | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
-ch10-cumulative | i-dwarves-guarded | F | % ============================================================
-ch10-cumulative | i-dwarves-guarded | F | % "The dwarves guarded the rings. (cumulative)"
-ch10-cumulative | i-dwarves-guarded | F | \begin{forest}
-ch10-cumulative | i-dwarves-guarded | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
-ch10-cumulative | i-dwarves-guarded | F |   [{\cnode{S} \\ {${\ast}\mathit{guard}(\iota x.{\ast}(\lambda x.\mathit{dwarf}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{dwarf}(x))(y) \rightarrow y \leq x))(\iota x.{\ast}(\lambda x.\mathit{ring}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{ring}(x))(y) \rightarrow y \leq x))$} \\ {\footnotesize $t$} \\ \crule{FA}}
-ch10-cumulative | i-dwarves-guarded | F |     [{\cnode{DP} \\ {$\iota x.{\ast}(\lambda x.\mathit{dwarf}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{dwarf}(x))(y) \rightarrow y \leq x)$} \\ {\footnotesize $e$} \\ \crule{FA}}
-ch10-cumulative | i-dwarves-guarded | F |       [{\cnode{D} \\ {$\lambda X.\iota x.X(x) \land (\forall y.X(y) \rightarrow y \leq x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$} \\ \crule{NN}}
-ch10-cumulative | i-dwarves-guarded | F |         [{\textit{theSUPR} \\ {$\lambda X.\iota x.X(x) \land (\forall y.X(y) \rightarrow y \leq x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$}}]
-ch10-cumulative | i-dwarves-guarded | F |       ]
-ch10-cumulative | i-dwarves-guarded | F |       [{\cnode{NP} \\ {${\ast}(\lambda x.\mathit{dwarf}(x))$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
-ch10-cumulative | i-dwarves-guarded | F |         [{\textit{dwarves} \\ {${\ast}(\lambda x.\mathit{dwarf}(x))$} \\ {\footnotesize $\langle e,t\rangle$}}]
-ch10-cumulative | i-dwarves-guarded | F |       ]
-ch10-cumulative | i-dwarves-guarded | F |     ]
-ch10-cumulative | i-dwarves-guarded | F |     [{\cnode{VP} \\ {$\lambda x.{\ast}\mathit{guard}(x)(\iota x.{\ast}(\lambda x.\mathit{ring}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{ring}(x))(y) \rightarrow y \leq x))$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{FA}}
-ch10-cumulative | i-dwarves-guarded | F |       [{\cnode{V} \\ {$\lambda y \lambda x.{\ast}\mathit{guard}(x)(y)$} \\ {\footnotesize $\langle e,\langle e,t\rangle\rangle$} \\ \crule{NN}}
-ch10-cumulative | i-dwarves-guarded | F |         [{\textit{cum\_guard} \\ {$\lambda y \lambda x.{\ast}\mathit{guard}(x)(y)$} \\ {\footnotesize $\langle e,\langle e,t\rangle\rangle$}}]
-ch10-cumulative | i-dwarves-guarded | F |       ]
-ch10-cumulative | i-dwarves-guarded | F |       [{\cnode{DP} \\ {$\iota x.{\ast}(\lambda x.\mathit{ring}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{ring}(x))(y) \rightarrow y \leq x)$} \\ {\footnotesize $e$} \\ \crule{FA}}
-ch10-cumulative | i-dwarves-guarded | F |         [{\cnode{D} \\ {$\lambda X.\iota x.X(x) \land (\forall y.X(y) \rightarrow y \leq x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$} \\ \crule{NN}}
-ch10-cumulative | i-dwarves-guarded | F |           [{\textit{theSUPR} \\ {$\lambda X.\iota x.X(x) \land (\forall y.X(y) \rightarrow y \leq x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$}}]
-ch10-cumulative | i-dwarves-guarded | F |         ]
-ch10-cumulative | i-dwarves-guarded | F |         [{\cnode{NP} \\ {${\ast}(\lambda x.\mathit{ring}(x))$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
-ch10-cumulative | i-dwarves-guarded | F |           [{\textit{rings} \\ {${\ast}(\lambda x.\mathit{ring}(x))$} \\ {\footnotesize $\langle e,t\rangle$}}]
-ch10-cumulative | i-dwarves-guarded | F |         ]
-ch10-cumulative | i-dwarves-guarded | F |       ]
-ch10-cumulative | i-dwarves-guarded | F |     ]
-ch10-cumulative | i-dwarves-guarded | F |   ]
-ch10-cumulative | i-dwarves-guarded | F | \end{forest}
-ch10-cumulative | i-dwarves-guarded | F | 
-ch10-cumulative | g0p1 | {\ast}\mathit{read}(\iota x.{\ast}(\lambda x.\mathit{elf}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{elf}(x))(y) \rightarrow y \leq x))(\iota x.{\ast}(\lambda x.\mathit{map}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{map}(x))(y) \rightarrow y \leq x))
-ch10-cumulative | g1p0 | UNSOLVED
-ch10-cumulative | g1p1 | {\ast}\mathit{carry}(\iota x.{\ast}(\lambda x.\mathit{hobbit}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{hobbit}(x))(y) \rightarrow y \leq x))(\iota x.{\ast}(\lambda x.\mathit{ring}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{ring}(x))(y) \rightarrow y \leq x))
-ch10-lift | g0p0 | (\forall x.\mathit{hobbit}(x) \rightarrow \mathit{ride}(x)) \land (\exists x.\mathit{elf}(x) \land \mathit{ride}(x))
-ch10-lift | g0p0 | F | % ============================================================
-ch10-lift | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
-ch10-lift | g0p0 | F | % Requires in your document preamble:
-ch10-lift | g0p0 | F | %   \usepackage{forest}
-ch10-lift | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
-ch10-lift | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
-ch10-lift | g0p0 | F | % ============================================================
-ch10-lift | g0p0 | F | % "Every hobbit and some elf ride."
-ch10-lift | g0p0 | F | \begin{forest}
-ch10-lift | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
-ch10-lift | g0p0 | F |   [{\cnode{S} \\ {$(\forall x.\mathit{hobbit}(x) \rightarrow \mathit{ride}(x)) \land (\exists x.\mathit{elf}(x) \land \mathit{ride}(x))$} \\ {\footnotesize $t$} \\ \crule{FA}}
-ch10-lift | g0p0 | F |     [{\cnode{DP} \\ {$\lambda P.(\forall x.\mathit{hobbit}(x) \rightarrow P(x)) \land (\exists x.\mathit{elf}(x) \land P(x))$} \\ {\footnotesize $\langle \langle e,t\rangle,t\rangle$} \\ \crule{FA}}
-ch10-lift | g0p0 | F |       [{\cnode{DP} \\ {$\lambda Y.\forall x.\mathit{hobbit}(x) \rightarrow Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,t\rangle$} \\ \crule{FA}}
-ch10-lift | g0p0 | F |         [{\cnode{D} \\ {$\lambda X \lambda Y.\forall x.X(x) \rightarrow Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle$} \\ \crule{NN}}
-ch10-lift | g0p0 | F |           [{\textit{every} \\ {$\lambda X \lambda Y.\forall x.X(x) \rightarrow Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle$}}]
-ch10-lift | g0p0 | F |         ]
-ch10-lift | g0p0 | F |         [{\cnode{NP} \\ {$\lambda x.\mathit{hobbit}(x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
-ch10-lift | g0p0 | F |           [{\textit{hobbit} \\ {$\lambda x.\mathit{hobbit}(x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
-ch10-lift | g0p0 | F |         ]
-ch10-lift | g0p0 | F |       ]
-ch10-lift | g0p0 | F |       [{\cnode{\&DP} \\ {$\lambda U \lambda P.U(P) \land (\exists x.\mathit{elf}(x) \land P(x))$} \\ {\footnotesize $\langle \langle \langle e,t\rangle,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle$} \\ \crule{FA}}
-ch10-lift | g0p0 | F |         [{\cnode{\&} \\ {$\lambda T \lambda U \lambda P.U(P) \land T(P)$} \\ {\footnotesize $\langle \langle \langle e,t\rangle,t\rangle,\langle \langle \langle e,t\rangle,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle\rangle$} \\ \crule{NN}}
-ch10-lift | g0p0 | F |           [{\textit{andDP} \\ {$\lambda T \lambda U \lambda P.U(P) \land T(P)$} \\ {\footnotesize $\langle \langle \langle e,t\rangle,t\rangle,\langle \langle \langle e,t\rangle,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle\rangle$}}]
-ch10-lift | g0p0 | F |         ]
-ch10-lift | g0p0 | F |         [{\cnode{DP} \\ {$\lambda Y.\exists x.\mathit{elf}(x) \land Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,t\rangle$} \\ \crule{FA}}
-ch10-lift | g0p0 | F |           [{\cnode{D} \\ {$\lambda X \lambda Y.\exists x.X(x) \land Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle$} \\ \crule{NN}}
-ch10-lift | g0p0 | F |             [{\textit{some} \\ {$\lambda X \lambda Y.\exists x.X(x) \land Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle$}}]
-ch10-lift | g0p0 | F |           ]
-ch10-lift | g0p0 | F |           [{\cnode{NP} \\ {$\lambda x.\mathit{elf}(x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
-ch10-lift | g0p0 | F |             [{\textit{elf} \\ {$\lambda x.\mathit{elf}(x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
-ch10-lift | g0p0 | F |           ]
-ch10-lift | g0p0 | F |         ]
-ch10-lift | g0p0 | F |       ]
-ch10-lift | g0p0 | F |     ]
-ch10-lift | g0p0 | F |     [{\cnode{VP} \\ {$\lambda x.\mathit{ride}(x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
-ch10-lift | g0p0 | F |       [{\textit{rides} \\ {$\lambda x.\mathit{ride}(x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
-ch10-lift | g0p0 | F |     ]
-ch10-lift | g0p0 | F |   ]
-ch10-lift | g0p0 | F | \end{forest}
-ch10-lift | g0p0 | F | 
-ch10-lift | g0p1 | (\exists x.\mathit{dwarf}(x) \land \mathit{sing}(x)) \lor (\forall x.\mathit{elf}(x) \rightarrow \mathit{sing}(x))
-ch10-lift | g1p0 | UNSOLVED
-ch10-lift | g1p1 | UNSOLVED
-ch10-lift | g1p2 | UNSOLVED
-ch10-mereology | g0p0 | f \oplus s
-ch10-mereology | g0p0 | F | % ============================================================
-ch10-mereology | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
-ch10-mereology | g0p0 | F | % Requires in your document preamble:
-ch10-mereology | g0p0 | F | %   \usepackage{forest}
-ch10-mereology | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
-ch10-mereology | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
-ch10-mereology | g0p0 | F | % ============================================================
-ch10-mereology | g0p0 | F | % "Frodo and Sam (the sum f⊕s)."
-ch10-mereology | g0p0 | F | \begin{forest}
-ch10-mereology | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
-ch10-mereology | g0p0 | F |   [{\cnode{DP} \\ {$f \oplus s$} \\ {\footnotesize $e$} \\ \crule{FA}}
-ch10-mereology | g0p0 | F |     [{\cnode{DP} \\ {$f$} \\ {\footnotesize $e$} \\ \crule{NN}}
-ch10-mereology | g0p0 | F |       [{\textit{Frodo} \\ {$f$} \\ {\footnotesize $e$}}]
-ch10-mereology | g0p0 | F |     ]
-ch10-mereology | g0p0 | F |     [{\cnode{\&DP} \\ {$\lambda z.z \oplus s$} \\ {\footnotesize $\langle e,e\rangle$} \\ \crule{FA}}
-ch10-mereology | g0p0 | F |       [{\cnode{\&} \\ {$\lambda y \lambda z.z \oplus y$} \\ {\footnotesize $\langle e,\langle e,e\rangle\rangle$} \\ \crule{NN}}
-ch10-mereology | g0p0 | F |         [{\textit{andE} \\ {$\lambda y \lambda z.z \oplus y$} \\ {\footnotesize $\langle e,\langle e,e\rangle\rangle$}}]
-ch10-mereology | g0p0 | F |       ]
-ch10-mereology | g0p0 | F |       [{\cnode{DP} \\ {$s$} \\ {\footnotesize $e$} \\ \crule{NN}}
-ch10-mereology | g0p0 | F |         [{\textit{Sam} \\ {$s$} \\ {\footnotesize $e$}}]
-ch10-mereology | g0p0 | F |       ]
-ch10-mereology | g0p0 | F |     ]
-ch10-mereology | g0p0 | F |   ]
-ch10-mereology | g0p0 | F | \end{forest}
-ch10-mereology | g0p0 | F | 
-ch10-mereology | g0p1 | f \oplus s \oplus a
-ch10-mereology | g0p2 | \mathit{carry\_coll}(g \oplus a, \iota x.\mathit{ring}(x))
-ch10-mereology | g1p0 | f \leq f \oplus s
-ch10-mereology | g1p1 | f \leq s \oplus g
-ch10-mereology | g2p0 | \lvert f \oplus s\rvert = \mathit{2}
-ch10-mereology | g2p1 | \lvert f \oplus s \oplus g\rvert = \mathit{3}
-ch10-mereology | g3p0 | \exists x.\lvert x\rvert = \mathit{2} \land {\ast}(\lambda x.\mathit{hobbit}(x))(x) \land \mathit{ride}(x)
-ch10-mereology | g3p1 | \exists x.\lvert x\rvert = \mathit{3} \land {\ast}(\lambda x.\mathit{elf}(x))(x) \land \mathit{sing}(x)
-ch10-plural | g0p0 | {\ast}\mathit{hobbit}
-ch10-plural | g0p0 | F | % ============================================================
-ch10-plural | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
-ch10-plural | g0p0 | F | % Requires in your document preamble:
-ch10-plural | g0p0 | F | %   \usepackage{forest}
-ch10-plural | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
-ch10-plural | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
-ch10-plural | g0p0 | F | % ============================================================
-ch10-plural | g0p0 | F | % "hobbits (∗hobbit)"
-ch10-plural | g0p0 | F | \begin{forest}
-ch10-plural | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
-ch10-plural | g0p0 | F |   [{\cnode{NP} \\ {${\ast}\mathit{hobbit}$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{FA}}
-ch10-plural | g0p0 | F |     [{\cnode{N} \\ {$\mathit{hobbit}$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
-ch10-plural | g0p0 | F |       [{\textit{hobbit} \\ {$\mathit{hobbit}$} \\ {\footnotesize $\langle e,t\rangle$}}]
-ch10-plural | g0p0 | F |     ]
-ch10-plural | g0p0 | F |     [{\cnode{Pl} \\ {$\lambda P.{\ast}P$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle e,t\rangle\rangle$} \\ \crule{NN}}
-ch10-plural | g0p0 | F |       [{\textit{-s} \\ {$\lambda P.{\ast}P$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle e,t\rangle\rangle$}}]
-ch10-plural | g0p0 | F |     ]
-ch10-plural | g0p0 | F |   ]
-ch10-plural | g0p0 | F | \end{forest}
-ch10-plural | g0p0 | F | 
-ch10-plural | g0p1 | {\ast}\mathit{elf}
-ch10-plural | g0p2 | {\ast}\mathit{dwarf}
-ch10-plural | g1p0 | \iota x.{\ast}\mathit{hobbit}(x) \land (\forall y.{\ast}\mathit{hobbit}(y) \rightarrow y \leq x)
-ch10-plural | g1p1 | \iota x.{\ast}\mathit{elf}(x) \land (\forall y.{\ast}\mathit{elf}(y) \rightarrow y \leq x)
-ch10-plural | g2p0 | \mathit{ride}(\iota x.{\ast}\mathit{hobbit}(x) \land (\forall y.{\ast}\mathit{hobbit}(y) \rightarrow y \leq x))
-ch10-plural | g2p1 | \mathit{sing}(\iota x.{\ast}\mathit{elf}(x) \land (\forall y.{\ast}\mathit{elf}(y) \rightarrow y \leq x))
-ch10-plural | g3p0 | {\ast}\mathit{singer}
-ch10-plural | g3p1 | {\ast}\mathit{singer}(f \oplus s)
-ch10-plural | g3p2 | \exists x.{\ast}\mathit{singer}(x) \land \mathit{meet}(x)
-ch10-plural | g3p3 | \mathit{meet}(f \oplus s \oplus \mathit{pi})
-ch10-plural | g4p0 | \mathit{meet}({\textstyle\bigoplus}{\ast}\mathit{singer})
-ch10-plural | g4p1 | \mathit{meet}({\textstyle\bigoplus}(\lambda x.\lvert x\rvert = \mathit{2} \land {\ast}\mathit{singer}(x)))
-ch10-plural | g5p0 | \exists x.\lvert x\rvert = \mathit{2} \land {\ast}\mathit{singer}(x) \land \mathit{meet}(x)
-ch10-plural | i-supr-singers | \mathit{meet}(\iota x.{\ast}\mathit{singer}(x) \land (\forall y.{\ast}\mathit{singer}(y) \rightarrow y \leq x))
-ch10-plural | i-supr-two-singers | \mathit{meet}(\iota x.\lvert x\rvert = \mathit{2} \land {\ast}\mathit{singer}(x) \land (\forall y.\lvert y\rvert = \mathit{2} \land {\ast}\mathit{singer}(y) \rightarrow y \leq x))
-ch10.5-fragment | g0p0 | {\ast}\mathit{smoke}(\mathit{mx} \oplus l)
-ch10.5-fragment | g0p0 | F | % ============================================================
-ch10.5-fragment | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
-ch10.5-fragment | g0p0 | F | % Requires in your document preamble:
-ch10.5-fragment | g0p0 | F | %   \usepackage{forest}
-ch10.5-fragment | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
-ch10.5-fragment | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
-ch10.5-fragment | g0p0 | F | % ============================================================
-ch10.5-fragment | g0p0 | F | % "Maxine and LaVerne smoke."
-ch10.5-fragment | g0p0 | F | \begin{forest}
-ch10.5-fragment | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
-ch10.5-fragment | g0p0 | F |   [{\cnode{S} \\ {${\ast}\mathit{smoke}(\mathit{mx} \oplus l)$} \\ {\footnotesize $t$} \\ \crule{FA}}
-ch10.5-fragment | g0p0 | F |     [{\cnode{DP} \\ {$\mathit{mx} \oplus l$} \\ {\footnotesize $e$} \\ \crule{FA}}
-ch10.5-fragment | g0p0 | F |       [{\cnode{DP} \\ {$\mathit{mx}$} \\ {\footnotesize $e$} \\ \crule{NN}}
-ch10.5-fragment | g0p0 | F |         [{\textit{Maxine} \\ {$\mathit{mx}$} \\ {\footnotesize $e$}}]
-ch10.5-fragment | g0p0 | F |       ]
-ch10.5-fragment | g0p0 | F |       [{\cnode{\&DP} \\ {$\lambda z.z \oplus l$} \\ {\footnotesize $\langle e,e\rangle$} \\ \crule{FA}}
-ch10.5-fragment | g0p0 | F |         [{\cnode{\&} \\ {$\lambda y \lambda z.z \oplus y$} \\ {\footnotesize $\langle e,\langle e,e\rangle\rangle$} \\ \crule{NN}}
-ch10.5-fragment | g0p0 | F |           [{\textit{andE} \\ {$\lambda y \lambda z.z \oplus y$} \\ {\footnotesize $\langle e,\langle e,e\rangle\rangle$}}]
-ch10.5-fragment | g0p0 | F |         ]
-ch10.5-fragment | g0p0 | F |         [{\cnode{DP} \\ {$l$} \\ {\footnotesize $e$} \\ \crule{NN}}
-ch10.5-fragment | g0p0 | F |           [{\textit{LaVerne} \\ {$l$} \\ {\footnotesize $e$}}]
-ch10.5-fragment | g0p0 | F |         ]
-ch10.5-fragment | g0p0 | F |       ]
-ch10.5-fragment | g0p0 | F |     ]
-ch10.5-fragment | g0p0 | F |     [{\cnode{VP} \\ {$\lambda x.{\ast}\mathit{smoke}(x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
-ch10.5-fragment | g0p0 | F |       [{\textit{smoke} \\ {$\lambda x.{\ast}\mathit{smoke}(x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
-ch10.5-fragment | g0p0 | F |     ]
-ch10.5-fragment | g0p0 | F |   ]
-ch10.5-fragment | g0p0 | F | \end{forest}
-ch10.5-fragment | g0p0 | F | 
-ch10.5-fragment | g0p1 | {\ast}\mathit{drink}(\mathit{mx} \oplus l \oplus \mathit{pt})
-ch10.5-fragment | g1p0 | {\ast}\mathit{catch}(\mathit{mx})(\mathit{su})
-ch10.5-fragment | g1p1 | {\ast}\mathit{catch}(\mathit{mx} \oplus l)(\mathit{my})
-ch10.5-fragment | g2p0 | \exists x.{\ast}\mathit{singer}(x) \land {\ast}\mathit{smoke}(x)
-ch10.5-fragment | g3p0 | UNSOLVED
-ch11.1-dav | g0p0 | \lambda e.\mathit{run}(e, f)
-ch11.1-dav | g0p0 | F | % ============================================================
-ch11.1-dav | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
-ch11.1-dav | g0p0 | F | % Requires in your document preamble:
-ch11.1-dav | g0p0 | F | %   \usepackage{forest}
-ch11.1-dav | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
-ch11.1-dav | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
-ch11.1-dav | g0p0 | F | % ============================================================
-ch11.1-dav | g0p0 | F | % "Frodo runs."
-ch11.1-dav | g0p0 | F | \begin{forest}
-ch11.1-dav | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
-ch11.1-dav | g0p0 | F |   [{\cnode{S} \\ {$\lambda e.\mathit{run}(e, f)$} \\ {\footnotesize $\langle v,t\rangle$} \\ \crule{FA}}
-ch11.1-dav | g0p0 | F |     [{\cnode{DP} \\ {$f$} \\ {\footnotesize $e$} \\ \crule{NN}}
-ch11.1-dav | g0p0 | F |       [{\textit{Frodo} \\ {$f$} \\ {\footnotesize $e$}}]
-ch11.1-dav | g0p0 | F |     ]
-ch11.1-dav | g0p0 | F |     [{\cnode{VP} \\ {$\lambda x \lambda e.\mathit{run}(e, x)$} \\ {\footnotesize $\langle e,\langle v,t\rangle\rangle$} \\ \crule{NN}}
-ch11.1-dav | g0p0 | F |       [{\textit{runs} \\ {$\lambda x \lambda e.\mathit{run}(e, x)$} \\ {\footnotesize $\langle e,\langle v,t\rangle\rangle$}}]
-ch11.1-dav | g0p0 | F |     ]
-ch11.1-dav | g0p0 | F |   ]
-ch11.1-dav | g0p0 | F | \end{forest}
-ch11.1-dav | g0p0 | F | 
-ch11.1-dav | g0p1 | \lambda e.\mathit{sing}(e, g)
-ch11.1-dav | g0p2 | \lambda e.\mathit{sleep}(e, s)
-ch11.1-dav | g1p0 | \lambda e.\mathit{love}(e, f, s)
-ch11.1-dav | g1p1 | \lambda e.\mathit{help}(e, a, b)
-ch11.1-dav | g1p2 | \lambda e.\mathit{fear}(e, m, n)
-ch11.1-dav | g2p0 | UNSOLVED
-ch11.1-dav | g2p1 | UNSOLVED
-ch11.1-dav | g2p2 | UNSOLVED
-ch11.1-dav | g3p0 | UNSOLVED
-ch11.1-dav | g3p1 | UNSOLVED
-ch11.1-dav | g3p2 | UNSOLVED
-ch11.1-dav | g4p0 | UNSOLVED
-ch11.1-dav | g4p1 | UNSOLVED
-ch11.1-dav | g4p2 | UNSOLVED
-ch11.1-dav | g5p0 | \lambda e.\mathit{fear}(e, a, \iota x.\mathit{orc}(x))
-ch11.1-dav | g5p1 | UNSOLVED
-ch11.1-dav | g5p2 | UNSOLVED
-ch11.3-neodav | g0p0 | UNSOLVED
-ch11.3-neodav | g0p1 | UNSOLVED
-ch11.3-neodav | g0p2 | UNSOLVED
-ch11.3-neodav | g1p0 | UNSOLVED
-ch11.3-neodav | g1p1 | UNSOLVED
-ch11.3-neodav | g1p2 | UNSOLVED
-ch11.3-neodav | g2p0 | UNSOLVED
-ch11.3-neodav | g2p1 | UNSOLVED
-ch11.3-neodav | g2p2 | UNSOLVED
-ch11.3-neodav | g3p0 | UNSOLVED
-ch11.3-neodav | g3p1 | UNSOLVED
-ch11.3-neodav | g3p2 | UNSOLVED
-ch11.3-neodav | g4p0 | UNSOLVED
-ch11.3-neodav | g4p1 | UNSOLVED
-ch11.3-neodav | g4p2 | UNSOLVED
-ch11.3-neodav | g5p0 | UNSOLVED
-ch11.3-neodav | g5p1 | UNSOLVED
-ch11.3-neodav | g5p2 | UNSOLVED
-ch11.3-neodav | g6p0 | UNSOLVED
-ch11.3-neodav | g6p1 | UNSOLVED
-ch11.3-neodav | g6p2 | UNSOLVED
-ch11.3-neodav | i-two-hobbits | UNSOLVED
-ch11.3-neodav | i-the-two-hobbits | UNSOLVED
-ch11.3-neodav | i-elves-two-orcs | UNSOLVED
-ch11.4-continuation | g0p0 | UNSOLVED
-ch11.4-continuation | g0p1 | UNSOLVED
-ch11.4-continuation | g0p2 | UNSOLVED
-ch11.4-continuation | g1p0 | UNSOLVED
-ch11.4-continuation | g1p1 | UNSOLVED
-ch11.4-continuation | g1p2 | UNSOLVED
-ch11.4-continuation | g2p0 | UNSOLVED
-ch11.4-continuation | g2p1 | UNSOLVED
-ch11.4-continuation | g2p2 | UNSOLVED
-ch11.4-continuation | g3p0 | UNSOLVED
-ch11.4-continuation | g3p1 | UNSOLVED
-ch11.4-continuation | g3p2 | UNSOLVED
-ch11.4-continuation | g4p0 | UNSOLVED
-ch11.4-continuation | g4p1 | UNSOLVED
-ch11.4-continuation | g5p0 | UNSOLVED
-ch11.4-continuation | g5p1 | UNSOLVED
-ch11.4-continuation | g5p2 | UNSOLVED
-ch11.4-continuation | i-two-hobbits | UNSOLVED
-ch11.4-continuation | i-helps-two-orcs | UNSOLVED
-ch11.5-conjneg | g0p0 | UNSOLVED
-ch11.5-conjneg | g0p1 | UNSOLVED
-ch11.5-conjneg | g0p2 | UNSOLVED
-ch11.5-conjneg | g1p0 | UNSOLVED
-ch11.5-conjneg | g2p0 | UNSOLVED
-ch11.5-conjneg | g2p1 | UNSOLVED
-ch11.5-conjneg | g3p0 | UNSOLVED
-ch11.5-conjneg | g3p1 | UNSOLVED
-ch11.5-conjneg | g3p2 | UNSOLVED
-ch11.5-conjneg | i-smoked-drank-sum | UNSOLVED
-ch12.1-times | g0p0 | \partial(t_{1} < \mathit{now}) \land (\exists t'.t' \subseteq t_{1} \land \mathit{forge}(t', f, \iota x.\mathit{sword}(x)))
-ch12.1-times | g0p0 | F | % ============================================================
-ch12.1-times | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
-ch12.1-times | g0p0 | F | % Requires in your document preamble:
-ch12.1-times | g0p0 | F | %   \usepackage{forest}
-ch12.1-times | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
-ch12.1-times | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
-ch12.1-times | g0p0 | F | % ============================================================
-ch12.1-times | g0p0 | F | % "Frodo forged the sword."
-ch12.1-times | g0p0 | F | \begin{forest}
-ch12.1-times | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
-ch12.1-times | g0p0 | F |   [{\cnode{TP} \\ {$\partial(t_{1} < \mathit{now}) \land (\exists t'.t' \subseteq t_{1} \land \mathit{forge}(t', f, \iota x.\mathit{sword}(x)))$} \\ {\footnotesize $t$} \\ \crule{FA}}
-ch12.1-times | g0p0 | F |     [{\cnode{T\ensuremath{'}} \\ {$t_{1} < \mathit{now} : t_{1}$} \\ {\footnotesize $i$} \\ \crule{FA}}
-ch12.1-times | g0p0 | F |       [{\textit{PAST} \\ {$\lambda t : t < \mathit{now} \,.\, t$} \\ {\footnotesize $\langle i,i\rangle$}}]
-ch12.1-times | g0p0 | F |       [{\textit{T₁} \\ {$t_{1}$} \\ {\footnotesize $i$}}]
-ch12.1-times | g0p0 | F |     ]
-ch12.1-times | g0p0 | F |     [{\cnode{AspOrdP} \\ {$\lambda t.\exists t'.t' \subseteq t \land \mathit{forge}(t', f, \iota x.\mathit{sword}(x))$} \\ {\footnotesize $\langle i,t\rangle$} \\ \crule{FA}}
-ch12.1-times | g0p0 | F |       [{\textit{NPERF} \\ {$\lambda P \lambda t.P(t)$} \\ {\footnotesize $\langle \langle i,t\rangle,\langle i,t\rangle\rangle$}}]
-ch12.1-times | g0p0 | F |       [{\cnode{AspIncP} \\ {$\lambda t.\exists t'.t' \subseteq t \land \mathit{forge}(t', f, \iota x.\mathit{sword}(x))$} \\ {\footnotesize $\langle i,t\rangle$} \\ \crule{FA}}
-ch12.1-times | g0p0 | F |         [{\textit{PFV} \\ {$\lambda P \lambda t.\exists t'.t' \subseteq t \land P(t')$} \\ {\footnotesize $\langle \langle i,t\rangle,\langle i,t\rangle\rangle$}}]
-ch12.1-times | g0p0 | F |         [{\cnode{vP} \\ {$\lambda t.\mathit{forge}(t, f, \iota x.\mathit{sword}(x))$} \\ {\footnotesize $\langle i,t\rangle$} \\ \crule{FA}}
-ch12.1-times | g0p0 | F |           [{\cnode{DP} \\ {$f$} \\ {\footnotesize $e$} \\ \crule{NN}}
-ch12.1-times | g0p0 | F |             [{\textit{Frodo} \\ {$f$} \\ {\footnotesize $e$}}]
-ch12.1-times | g0p0 | F |           ]
-ch12.1-times | g0p0 | F |           [{\cnode{VP} \\ {$\lambda x \lambda t.\mathit{forge}(t, x, \iota x.\mathit{sword}(x))$} \\ {\footnotesize $\langle e,\langle i,t\rangle\rangle$} \\ \crule{FA}}
-ch12.1-times | g0p0 | F |             [{\cnode{V} \\ {$\lambda y \lambda x \lambda t.\mathit{forge}(t, x, y)$} \\ {\footnotesize $\langle e,\langle e,\langle i,t\rangle\rangle\rangle$} \\ \crule{NN}}
-ch12.1-times | g0p0 | F |               [{\textit{forges} \\ {$\lambda y \lambda x \lambda t.\mathit{forge}(t, x, y)$} \\ {\footnotesize $\langle e,\langle e,\langle i,t\rangle\rangle\rangle$}}]
-ch12.1-times | g0p0 | F |             ]
-ch12.1-times | g0p0 | F |             [{\cnode{DP} \\ {$\iota x.\mathit{sword}(x)$} \\ {\footnotesize $e$} \\ \crule{FA}}
-ch12.1-times | g0p0 | F |               [{\cnode{D} \\ {$\lambda X.\iota x.X(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$} \\ \crule{NN}}
-ch12.1-times | g0p0 | F |                 [{\textit{the} \\ {$\lambda X.\iota x.X(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$}}]
-ch12.1-times | g0p0 | F |               ]
-ch12.1-times | g0p0 | F |               [{\cnode{NP} \\ {$\lambda x.\mathit{sword}(x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
-ch12.1-times | g0p0 | F |                 [{\textit{sword} \\ {$\lambda x.\mathit{sword}(x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
-ch12.1-times | g0p0 | F |               ]
-ch12.1-times | g0p0 | F |             ]
-ch12.1-times | g0p0 | F |           ]
-ch12.1-times | g0p0 | F |         ]
-ch12.1-times | g0p0 | F |       ]
-ch12.1-times | g0p0 | F |     ]
-ch12.1-times | g0p0 | F |   ]
-ch12.1-times | g0p0 | F | \end{forest}
-ch12.1-times | g0p0 | F | 
-ch12.1-times | g0p1 | \partial(t_{1} < \mathit{now}) \land (\exists t'.t' \subseteq t_{1} \land \mathit{read}(t', g, \iota x.\mathit{map}(x)))
-ch12.1-times | g1p0 | \partial(t_{1} = \mathit{now}) \land (\exists t'.t_{1} \subseteq t' \land \mathit{forge}(t', f, \iota x.\mathit{sword}(x)))
-ch12.1-times | g1p1 | \partial(t_{1} = \mathit{now}) \land (\exists t'.t_{1} \subseteq t' \land \mathit{read}(t', g, \iota x.\mathit{map}(x)))
-ch12.1-times | g2p0 | \partial(t_{1} < \mathit{now}) \land \mathit{dawn} = t_{1} \land (\exists t'.t' \subseteq t_{1} \land \mathit{forge}(t', f, \iota x.\mathit{sword}(x)))
-ch12.1-times | g2p1 | \partial(t_{1} < \mathit{now}) \land \mathit{dusk} = t_{1} \land (\exists t'.t' \subseteq t_{1} \land \mathit{read}(t', g, \iota x.\mathit{map}(x)))
-ch12.1-times | g3p0 | \partial(t_{1} < \mathit{now}) \land \mathit{dawn} = t_{1} \land (\exists t'.t_{1} \subseteq t' \land \mathit{forge}(t', f, \iota x.\mathit{sword}(x)))
-ch12.1-times | g3p1 | \partial(t_{1} < \mathit{now}) \land \mathit{dusk} = t_{1} \land (\exists t'.t_{1} \subseteq t' \land \mathit{read}(t', g, \iota x.\mathit{map}(x)))
-ch12.1-times | g4p0 | \partial(t_{1} = \mathit{now}) \land (\exists t'.t' \subseteq t_{1} \land \mathit{forge}(t', f, \iota x.\mathit{sword}(x)))
-ch12.2-aspects | g0p0 | \partial(t_{1} < \mathit{now}) \land \mathit{dawn} = t_{1} \land (\exists t'.t' < t_{1} \land (\exists t_{2}.t_{2} \subseteq t' \land \mathit{forge}(t_{2}, f, \iota x.\mathit{sword}(x))))
-ch12.2-aspects | g0p0 | F | % ============================================================
-ch12.2-aspects | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
-ch12.2-aspects | g0p0 | F | % Requires in your document preamble:
-ch12.2-aspects | g0p0 | F | %   \usepackage{forest}
-ch12.2-aspects | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
-ch12.2-aspects | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
-ch12.2-aspects | g0p0 | F | % ============================================================
-ch12.2-aspects | g0p0 | F | % "At dawn, Frodo had forged the sword."
-ch12.2-aspects | g0p0 | F | \begin{forest}
-ch12.2-aspects | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
-ch12.2-aspects | g0p0 | F |   [{\cnode{TP} \\ {$\partial(t_{1} < \mathit{now}) \land \mathit{dawn} = t_{1} \land (\exists t'.t' < t_{1} \land (\exists t_{2}.t_{2} \subseteq t' \land \mathit{forge}(t_{2}, f, \iota x.\mathit{sword}(x))))$} \\ {\footnotesize $t$} \\ \crule{FA}}
-ch12.2-aspects | g0p0 | F |     [{\cnode{PP} \\ {$\mathit{dawn}$} \\ {\footnotesize $i$} \\ \crule{FA}}
-ch12.2-aspects | g0p0 | F |       [{\cnode{P} \\ {$\lambda t.t$} \\ {\footnotesize $\langle i,i\rangle$} \\ \crule{NN}}
-ch12.2-aspects | g0p0 | F |         [{\textit{at} \\ {$\lambda t.t$} \\ {\footnotesize $\langle i,i\rangle$}}]
-ch12.2-aspects | g0p0 | F |       ]
-ch12.2-aspects | g0p0 | F |       [{\cnode{DP} \\ {$\mathit{dawn}$} \\ {\footnotesize $i$} \\ \crule{NN}}
-ch12.2-aspects | g0p0 | F |         [{\textit{dawn} \\ {$\mathit{dawn}$} \\ {\footnotesize $i$}}]
-ch12.2-aspects | g0p0 | F |       ]
-ch12.2-aspects | g0p0 | F |     ]
-ch12.2-aspects | g0p0 | F |     [{\cnode{TP} \\ {$t_{1} < \mathit{now} : \lambda t'.t' = t_{1} \land (\exists t'.t' < t_{1} \land (\exists t_{2}.t_{2} \subseteq t' \land \mathit{forge}(t_{2}, f, \iota x.\mathit{sword}(x))))$} \\ {\footnotesize $\langle i,t\rangle$} \\ \crule{FA}}
-ch12.2-aspects | g0p0 | F |       [{\cnode{T\ensuremath{'}} \\ {$t_{1} < \mathit{now} : \lambda P \lambda t'.t' = t_{1} \land P(t_{1})$} \\ {\footnotesize $\langle \langle i,t\rangle,\langle i,t\rangle\rangle$} \\ \crule{FA}}
-ch12.2-aspects | g0p0 | F |         [{\textit{PAST*} \\ {$\lambda t : t < \mathit{now} \,.\, \lambda P \lambda t'.t' = t \land P(t)$} \\ {\footnotesize $\langle i,\langle \langle i,t\rangle,\langle i,t\rangle\rangle\rangle$}}]
-ch12.2-aspects | g0p0 | F |         [{\textit{T₁} \\ {$t_{1}$} \\ {\footnotesize $i$}}]
-ch12.2-aspects | g0p0 | F |       ]
-ch12.2-aspects | g0p0 | F |       [{\cnode{AspOrdP} \\ {$\lambda t.\exists t'.t' < t \land (\exists t_{1}.t_{1} \subseteq t' \land \mathit{forge}(t_{1}, f, \iota x.\mathit{sword}(x)))$} \\ {\footnotesize $\langle i,t\rangle$} \\ \crule{FA}}
-ch12.2-aspects | g0p0 | F |         [{\textit{PERF} \\ {$\lambda P \lambda t.\exists t'.t' < t \land P(t')$} \\ {\footnotesize $\langle \langle i,t\rangle,\langle i,t\rangle\rangle$}}]
-ch12.2-aspects | g0p0 | F |         [{\cnode{AspIncP} \\ {$\lambda t.\exists t'.t' \subseteq t \land \mathit{forge}(t', f, \iota x.\mathit{sword}(x))$} \\ {\footnotesize $\langle i,t\rangle$} \\ \crule{FA}}
-ch12.2-aspects | g0p0 | F |           [{\textit{PFV} \\ {$\lambda P \lambda t.\exists t'.t' \subseteq t \land P(t')$} \\ {\footnotesize $\langle \langle i,t\rangle,\langle i,t\rangle\rangle$}}]
-ch12.2-aspects | g0p0 | F |           [{\cnode{vP} \\ {$\lambda t.\mathit{forge}(t, f, \iota x.\mathit{sword}(x))$} \\ {\footnotesize $\langle i,t\rangle$} \\ \crule{FA}}
-ch12.2-aspects | g0p0 | F |             [{\cnode{DP} \\ {$f$} \\ {\footnotesize $e$} \\ \crule{NN}}
-ch12.2-aspects | g0p0 | F |               [{\textit{Frodo} \\ {$f$} \\ {\footnotesize $e$}}]
-ch12.2-aspects | g0p0 | F |             ]
-ch12.2-aspects | g0p0 | F |             [{\cnode{VP} \\ {$\lambda x \lambda t.\mathit{forge}(t, x, \iota x.\mathit{sword}(x))$} \\ {\footnotesize $\langle e,\langle i,t\rangle\rangle$} \\ \crule{FA}}
-ch12.2-aspects | g0p0 | F |               [{\cnode{V} \\ {$\lambda y \lambda x \lambda t.\mathit{forge}(t, x, y)$} \\ {\footnotesize $\langle e,\langle e,\langle i,t\rangle\rangle\rangle$} \\ \crule{NN}}
-ch12.2-aspects | g0p0 | F |                 [{\textit{forges} \\ {$\lambda y \lambda x \lambda t.\mathit{forge}(t, x, y)$} \\ {\footnotesize $\langle e,\langle e,\langle i,t\rangle\rangle\rangle$}}]
-ch12.2-aspects | g0p0 | F |               ]
-ch12.2-aspects | g0p0 | F |               [{\cnode{DP} \\ {$\iota x.\mathit{sword}(x)$} \\ {\footnotesize $e$} \\ \crule{FA}}
-ch12.2-aspects | g0p0 | F |                 [{\cnode{D} \\ {$\lambda X.\iota x.X(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$} \\ \crule{NN}}
-ch12.2-aspects | g0p0 | F |                   [{\textit{the} \\ {$\lambda X.\iota x.X(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$}}]
-ch12.2-aspects | g0p0 | F |                 ]
-ch12.2-aspects | g0p0 | F |                 [{\cnode{NP} \\ {$\lambda x.\mathit{sword}(x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
-ch12.2-aspects | g0p0 | F |                   [{\textit{sword} \\ {$\lambda x.\mathit{sword}(x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
-ch12.2-aspects | g0p0 | F |                 ]
-ch12.2-aspects | g0p0 | F |               ]
-ch12.2-aspects | g0p0 | F |             ]
-ch12.2-aspects | g0p0 | F |           ]
-ch12.2-aspects | g0p0 | F |         ]
-ch12.2-aspects | g0p0 | F |       ]
-ch12.2-aspects | g0p0 | F |     ]
-ch12.2-aspects | g0p0 | F |   ]
-ch12.2-aspects | g0p0 | F | \end{forest}
-ch12.2-aspects | g0p0 | F | 
-ch12.2-aspects | g1p0 | \partial(t_{1} = \mathit{now}) \land (\exists t'.t' < t_{1} \land (\exists t_{2}.t_{2} \subseteq t' \land \mathit{forge}(t_{2}, f, \iota x.\mathit{sword}(x))))
-ch12.2-aspects | g2p0 | \partial(t_{1} = \mathit{now}) \land (\exists t'.t' < t_{1} \land (\exists t_{2}.t' \subseteq t_{2} \land \mathit{read}(t_{2}, g, \iota x.\mathit{map}(x))))
-ch12.3-future | g0p0 | \partial(t_{1} = \mathit{now}) \land (\exists t'.t_{1} < t' \land \mathit{forge}(t', f, \iota x.\mathit{sword}(x)))
-ch12.3-future | g0p0 | F | % ============================================================
-ch12.3-future | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
-ch12.3-future | g0p0 | F | % Requires in your document preamble:
-ch12.3-future | g0p0 | F | %   \usepackage{forest}
-ch12.3-future | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
-ch12.3-future | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
-ch12.3-future | g0p0 | F | % ============================================================
-ch12.3-future | g0p0 | F | % "Frodo will forge the sword. (ignoring aspect)"
-ch12.3-future | g0p0 | F | \begin{forest}
-ch12.3-future | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
-ch12.3-future | g0p0 | F |   [{\cnode{TP} \\ {$\partial(t_{1} = \mathit{now}) \land (\exists t'.t_{1} < t' \land \mathit{forge}(t', f, \iota x.\mathit{sword}(x)))$} \\ {\footnotesize $t$} \\ \crule{FA}}
-ch12.3-future | g0p0 | F |     [{\cnode{T\ensuremath{'}} \\ {$t_{1} = \mathit{now} : t_{1}$} \\ {\footnotesize $i$} \\ \crule{FA}}
-ch12.3-future | g0p0 | F |       [{\textit{PRES} \\ {$\lambda t : t = \mathit{now} \,.\, t$} \\ {\footnotesize $\langle i,i\rangle$}}]
-ch12.3-future | g0p0 | F |       [{\textit{T₁} \\ {$t_{1}$} \\ {\footnotesize $i$}}]
-ch12.3-future | g0p0 | F |     ]
-ch12.3-future | g0p0 | F |     [{\cnode{AspOrdP} \\ {$\lambda t.\exists t'.t < t' \land \mathit{forge}(t', f, \iota x.\mathit{sword}(x))$} \\ {\footnotesize $\langle i,t\rangle$} \\ \crule{FA}}
-ch12.3-future | g0p0 | F |       [{\textit{WOLL} \\ {$\lambda P \lambda t.\exists t'.t < t' \land P(t')$} \\ {\footnotesize $\langle \langle i,t\rangle,\langle i,t\rangle\rangle$}}]
-ch12.3-future | g0p0 | F |       [{\cnode{vP} \\ {$\lambda t.\mathit{forge}(t, f, \iota x.\mathit{sword}(x))$} \\ {\footnotesize $\langle i,t\rangle$} \\ \crule{FA}}
-ch12.3-future | g0p0 | F |         [{\cnode{DP} \\ {$f$} \\ {\footnotesize $e$} \\ \crule{NN}}
-ch12.3-future | g0p0 | F |           [{\textit{Frodo} \\ {$f$} \\ {\footnotesize $e$}}]
-ch12.3-future | g0p0 | F |         ]
-ch12.3-future | g0p0 | F |         [{\cnode{VP} \\ {$\lambda x \lambda t.\mathit{forge}(t, x, \iota x.\mathit{sword}(x))$} \\ {\footnotesize $\langle e,\langle i,t\rangle\rangle$} \\ \crule{FA}}
-ch12.3-future | g0p0 | F |           [{\cnode{V} \\ {$\lambda y \lambda x \lambda t.\mathit{forge}(t, x, y)$} \\ {\footnotesize $\langle e,\langle e,\langle i,t\rangle\rangle\rangle$} \\ \crule{NN}}
-ch12.3-future | g0p0 | F |             [{\textit{forges} \\ {$\lambda y \lambda x \lambda t.\mathit{forge}(t, x, y)$} \\ {\footnotesize $\langle e,\langle e,\langle i,t\rangle\rangle\rangle$}}]
-ch12.3-future | g0p0 | F |           ]
-ch12.3-future | g0p0 | F |           [{\cnode{DP} \\ {$\iota x.\mathit{sword}(x)$} \\ {\footnotesize $e$} \\ \crule{FA}}
-ch12.3-future | g0p0 | F |             [{\cnode{D} \\ {$\lambda X.\iota x.X(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$} \\ \crule{NN}}
-ch12.3-future | g0p0 | F |               [{\textit{the} \\ {$\lambda X.\iota x.X(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$}}]
-ch12.3-future | g0p0 | F |             ]
-ch12.3-future | g0p0 | F |             [{\cnode{NP} \\ {$\lambda x.\mathit{sword}(x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
-ch12.3-future | g0p0 | F |               [{\textit{sword} \\ {$\lambda x.\mathit{sword}(x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
-ch12.3-future | g0p0 | F |             ]
-ch12.3-future | g0p0 | F |           ]
-ch12.3-future | g0p0 | F |         ]
-ch12.3-future | g0p0 | F |       ]
-ch12.3-future | g0p0 | F |     ]
-ch12.3-future | g0p0 | F |   ]
-ch12.3-future | g0p0 | F | \end{forest}
-ch12.3-future | g0p0 | F | 
-ch12.3-future | g0p1 | \partial(t_{1} = \mathit{now}) \land (\exists t'.t_{1} < t' \land \mathit{read}(t', g, \iota x.\mathit{map}(x)))
-ch12.3-future | g1p0 | \partial(t_{1} = \mathit{now}) \land (\exists t'.t_{1} < t' \land (\exists t_{2}.t_{2} \subseteq t' \land \mathit{forge}(t_{2}, f, \iota x.\mathit{sword}(x))))
-ch12.3-future | g2p0 | \partial(t_{1} < \mathit{now}) \land \mathit{dawn} = t_{1} \land (\exists t'.t_{1} < t' \land (\exists t_{2}.t_{2} \subseteq t' \land \mathit{forge}(t_{2}, f, \iota x.\mathit{sword}(x))))
-ch12.3-future | g2p1 | \partial(t_{1} < \mathit{now}) \land \mathit{dusk} = t_{1} \land (\exists t'.t_{1} < t' \land (\exists t_{2}.t_{2} \subseteq t' \land \mathit{read}(t_{2}, g, \iota x.\mathit{map}(x))))
-ch12.3-future | i-will-be | \partial(t_{1} = \mathit{now}) \land (\exists t'.t_{1} < t' \land (\exists t_{2}.t' \subseteq t_{2} \land \mathit{forge}(t_{2}, f, \iota x.\mathit{sword}(x))))
-ch12.3-future | i-will-have-been | \partial(t_{1} = \mathit{now}) \land (\exists t'.t_{1} < t' \land (\exists t_{2}.t_{2} < t' \land (\exists t.t_{2} \subseteq t \land \mathit{forge}(t, f, \iota x.\mathit{sword}(x)))))
-ch13.1-worlds | g0p0 | \mathit{ride}(w_{0}, f)
-ch13.1-worlds | g0p0 | F | % ============================================================
-ch13.1-worlds | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
-ch13.1-worlds | g0p0 | F | % Requires in your document preamble:
-ch13.1-worlds | g0p0 | F | %   \usepackage{forest}
-ch13.1-worlds | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
-ch13.1-worlds | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
-ch13.1-worlds | g0p0 | F | % ============================================================
-ch13.1-worlds | g0p0 | F | % "Frodo rides."
-ch13.1-worlds | g0p0 | F | \begin{forest}
-ch13.1-worlds | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
-ch13.1-worlds | g0p0 | F |   [{\cnode{S} \\ {$\mathit{ride}(w_{0}, f)$} \\ {\footnotesize $t$} \\ \crule{FA}}
-ch13.1-worlds | g0p0 | F |     [{\cnode{DP} \\ {$f$} \\ {\footnotesize $e$} \\ \crule{NN}}
-ch13.1-worlds | g0p0 | F |       [{\textit{Frodo} \\ {$f$} \\ {\footnotesize $e$}}]
-ch13.1-worlds | g0p0 | F |     ]
-ch13.1-worlds | g0p0 | F |     [{\cnode{VP} \\ {$\lambda x.\mathit{ride}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
-ch13.1-worlds | g0p0 | F |       [{\textit{rides} \\ {$\lambda x.\mathit{ride}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
-ch13.1-worlds | g0p0 | F |     ]
-ch13.1-worlds | g0p0 | F |   ]
-ch13.1-worlds | g0p0 | F | \end{forest}
-ch13.1-worlds | g0p0 | F | 
-ch13.1-worlds | g0p1 | \mathit{sing}(w_{0}, g)
-ch13.1-worlds | g0p2 | \mathit{rest}(w_{0}, a)
-ch13.1-worlds | g1p0 | \mathit{find}(w_{0}, f, \iota x.\mathit{ring}(w_{0}, x))
-ch13.1-worlds | g1p1 | \mathit{read}(w_{0}, g, \iota x.\mathit{map}(w_{0}, x))
-ch13.1-worlds | g1p2 | \mathit{see}(w_{0}, s, \iota x.\mathit{gate}(w_{0}, x))
-ch13.1-worlds | g2p0 | \forall x.\mathit{hobbit}(w_{0}, x) \rightarrow \mathit{ride}(w_{0}, x)
-ch13.1-worlds | g2p1 | \exists x.\mathit{elf}(w_{0}, x) \land \mathit{sing}(w_{0}, x)
-ch13.1-worlds | g2p2 | UNSOLVED
-ch13.2-modals | g0p0 | \forall w'.\mathit{acc}(w_{0}, w') \rightarrow \mathit{ride}(w', f)
-ch13.2-modals | g0p0 | F | % ============================================================
-ch13.2-modals | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
-ch13.2-modals | g0p0 | F | % Requires in your document preamble:
-ch13.2-modals | g0p0 | F | %   \usepackage{forest}
-ch13.2-modals | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
-ch13.2-modals | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
-ch13.2-modals | g0p0 | F | % ============================================================
-ch13.2-modals | g0p0 | F | % "Necessarily, Frodo rides."
-ch13.2-modals | g0p0 | F | \begin{forest}
-ch13.2-modals | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
-ch13.2-modals | g0p0 | F |   [{\cnode{IP} \\ {$\forall w'.\mathit{acc}(w_{0}, w') \rightarrow \mathit{ride}(w', f)$} \\ {\footnotesize $t$} \\ \crule{IFA}}
-ch13.2-modals | g0p0 | F |     [{\cnode{Adv} \\ {$\lambda p.\forall w'.\mathit{acc}(w_{0}, w') \rightarrow p(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,t\rangle$} \\ \crule{NN}}
-ch13.2-modals | g0p0 | F |       [{\textit{necessarily} \\ {$\lambda p.\forall w'.\mathit{acc}(w_{0}, w') \rightarrow p(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,t\rangle$}}]
-ch13.2-modals | g0p0 | F |     ]
-ch13.2-modals | g0p0 | F |     [{\cnode{S} \\ {$\mathit{ride}(w_{0}, f)$} \\ {\footnotesize $t$} \\ \crule{FA}}
-ch13.2-modals | g0p0 | F |       [{\cnode{DP} \\ {$f$} \\ {\footnotesize $e$} \\ \crule{NN}}
-ch13.2-modals | g0p0 | F |         [{\textit{Frodo} \\ {$f$} \\ {\footnotesize $e$}}]
-ch13.2-modals | g0p0 | F |       ]
-ch13.2-modals | g0p0 | F |       [{\cnode{VP} \\ {$\lambda x.\mathit{ride}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
-ch13.2-modals | g0p0 | F |         [{\textit{rides} \\ {$\lambda x.\mathit{ride}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
-ch13.2-modals | g0p0 | F |       ]
-ch13.2-modals | g0p0 | F |     ]
-ch13.2-modals | g0p0 | F |   ]
-ch13.2-modals | g0p0 | F | \end{forest}
-ch13.2-modals | g0p0 | F | 
-ch13.2-modals | g0p1 | \forall w'.\mathit{acc}(w_{0}, w') \rightarrow \mathit{sing}(w', g)
-ch13.2-modals | g0p2 | \forall w'.\mathit{acc}(w_{0}, w') \rightarrow \mathit{find}(w', f, \iota x.\mathit{ring}(w', x))
-ch13.2-modals | g1p0 | \exists w'.\mathit{acc}(w_{0}, w') \land \mathit{rest}(w', a)
-ch13.2-modals | g1p1 | \exists w'.\mathit{acc}(w_{0}, w') \land \mathit{find}(w', g, \iota x.\mathit{ring}(w', x))
-ch13.2-modals | g2p0 | \forall w'.\mathit{deon\_acc}(w_{0}, w') \rightarrow \mathit{guard}(w', f, \iota x.\mathit{gate}(w', x))
-ch13.2-modals | g2p1 | \exists w'.\mathit{circ\_acc}(w_{0}, w') \land \mathit{sing}(w', s)
-ch13.2-modals | g2p2 | \exists w'.\mathit{epist\_acc}(w_{0}, w') \land \mathit{find}(w', \iota x.\mathit{elf}(w', x), \iota x.\mathit{ring}(w', x))
-ch13.3-intensional | g0p0 | \mathit{find}(w_{0}, f, \iota x.\mathit{ring}(w_{0}, x))
-ch13.3-intensional | g0p0 | F | % ============================================================
-ch13.3-intensional | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
-ch13.3-intensional | g0p0 | F | % Requires in your document preamble:
-ch13.3-intensional | g0p0 | F | %   \usepackage{forest}
-ch13.3-intensional | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
-ch13.3-intensional | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
-ch13.3-intensional | g0p0 | F | % ============================================================
-ch13.3-intensional | g0p0 | F | % "Frodo finds the ring."
-ch13.3-intensional | g0p0 | F | \begin{forest}
-ch13.3-intensional | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
-ch13.3-intensional | g0p0 | F |   [{\cnode{S} \\ {$\mathit{find}(w_{0}, f, \iota x.\mathit{ring}(w_{0}, x))$} \\ {\footnotesize $t$} \\ \crule{FA}}
-ch13.3-intensional | g0p0 | F |     [{\cnode{DP} \\ {$f$} \\ {\footnotesize $e$} \\ \crule{NN}}
-ch13.3-intensional | g0p0 | F |       [{\textit{Frodo} \\ {$f$} \\ {\footnotesize $e$}}]
-ch13.3-intensional | g0p0 | F |     ]
-ch13.3-intensional | g0p0 | F |     [{\cnode{VP} \\ {$\lambda x.\mathit{find}(w_{0}, x, \iota x.\mathit{ring}(w_{0}, x))$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{FA}}
-ch13.3-intensional | g0p0 | F |       [{\cnode{V} \\ {$\lambda y \lambda x.\mathit{find}(w_{0}, x, y)$} \\ {\footnotesize $\langle e,\langle e,t\rangle\rangle$} \\ \crule{NN}}
-ch13.3-intensional | g0p0 | F |         [{\textit{finds} \\ {$\lambda y \lambda x.\mathit{find}(w_{0}, x, y)$} \\ {\footnotesize $\langle e,\langle e,t\rangle\rangle$}}]
-ch13.3-intensional | g0p0 | F |       ]
-ch13.3-intensional | g0p0 | F |       [{\cnode{DP} \\ {$\iota x.\mathit{ring}(w_{0}, x)$} \\ {\footnotesize $e$} \\ \crule{FA}}
-ch13.3-intensional | g0p0 | F |         [{\cnode{D} \\ {$\lambda X.\iota x.X(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$} \\ \crule{NN}}
-ch13.3-intensional | g0p0 | F |           [{\textit{the} \\ {$\lambda X.\iota x.X(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$}}]
-ch13.3-intensional | g0p0 | F |         ]
-ch13.3-intensional | g0p0 | F |         [{\cnode{NP} \\ {$\lambda x.\mathit{ring}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
-ch13.3-intensional | g0p0 | F |           [{\textit{ring} \\ {$\lambda x.\mathit{ring}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
-ch13.3-intensional | g0p0 | F |         ]
-ch13.3-intensional | g0p0 | F |       ]
-ch13.3-intensional | g0p0 | F |     ]
-ch13.3-intensional | g0p0 | F |   ]
-ch13.3-intensional | g0p0 | F | \end{forest}
-ch13.3-intensional | g0p0 | F | 
-ch13.3-intensional | g0p1 | \mathit{see}(w_{0}, g, \iota x.\mathit{dragon}(w_{0}, x))
-ch13.3-intensional | i-gandalf-map | \mathit{seek}(w_{0}, g, \lambda w_{0} \lambda x.\mathit{map}(w_{0}, x))
-ch13.3-intensional | g1p1 | \mathit{seek}(w_{0}, s, \lambda w_{0} \lambda x.\mathit{ring}(w_{0}, x))
-ch13.3-intensional | g2p0 | UNSOLVED
-ch13.3-intensional | g2p1 | \mathit{seek}(w_{0}, f, \lambda w_{0} \lambda x.\mathit{dragon}(w_{0}, x))
-ch13.4-attitudes | g0p0 | \forall w'.\mathit{dox}(w_{0}, g, w') \rightarrow \mathit{ride}(w', f)
-ch13.4-attitudes | g0p0 | F | % ============================================================
-ch13.4-attitudes | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
-ch13.4-attitudes | g0p0 | F | % Requires in your document preamble:
-ch13.4-attitudes | g0p0 | F | %   \usepackage{forest}
-ch13.4-attitudes | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
-ch13.4-attitudes | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
-ch13.4-attitudes | g0p0 | F | % ============================================================
-ch13.4-attitudes | g0p0 | F | % "Gandalf believes Frodo rides."
-ch13.4-attitudes | g0p0 | F | \begin{forest}
-ch13.4-attitudes | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
-ch13.4-attitudes | g0p0 | F |   [{\cnode{S} \\ {$\forall w'.\mathit{dox}(w_{0}, g, w') \rightarrow \mathit{ride}(w', f)$} \\ {\footnotesize $t$} \\ \crule{FA}}
-ch13.4-attitudes | g0p0 | F |     [{\cnode{DP} \\ {$g$} \\ {\footnotesize $e$} \\ \crule{NN}}
-ch13.4-attitudes | g0p0 | F |       [{\textit{Gandalf} \\ {$g$} \\ {\footnotesize $e$}}]
-ch13.4-attitudes | g0p0 | F |     ]
-ch13.4-attitudes | g0p0 | F |     [{\cnode{VP} \\ {$\lambda x.\forall w'.\mathit{dox}(w_{0}, x, w') \rightarrow \mathit{ride}(w', f)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{IFA}}
-ch13.4-attitudes | g0p0 | F |       [{\cnode{V} \\ {$\lambda p \lambda x.\forall w'.\mathit{dox}(w_{0}, x, w') \rightarrow p(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,\langle e,t\rangle\rangle$} \\ \crule{NN}}
-ch13.4-attitudes | g0p0 | F |         [{\textit{believes} \\ {$\lambda p \lambda x.\forall w'.\mathit{dox}(w_{0}, x, w') \rightarrow p(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,\langle e,t\rangle\rangle$}}]
-ch13.4-attitudes | g0p0 | F |       ]
-ch13.4-attitudes | g0p0 | F |       [{\cnode{CP} \\ {$\mathit{ride}(w_{0}, f)$} \\ {\footnotesize $t$} \\ \crule{NN}}
-ch13.4-attitudes | g0p0 | F |         [{\cnode{S} \\ {$\mathit{ride}(w_{0}, f)$} \\ {\footnotesize $t$} \\ \crule{FA}}
-ch13.4-attitudes | g0p0 | F |           [{\cnode{DP} \\ {$f$} \\ {\footnotesize $e$} \\ \crule{NN}}
-ch13.4-attitudes | g0p0 | F |             [{\textit{Frodo} \\ {$f$} \\ {\footnotesize $e$}}]
-ch13.4-attitudes | g0p0 | F |           ]
-ch13.4-attitudes | g0p0 | F |           [{\cnode{VP} \\ {$\lambda x.\mathit{ride}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
-ch13.4-attitudes | g0p0 | F |             [{\textit{rides} \\ {$\lambda x.\mathit{ride}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
-ch13.4-attitudes | g0p0 | F |           ]
-ch13.4-attitudes | g0p0 | F |         ]
-ch13.4-attitudes | g0p0 | F |       ]
-ch13.4-attitudes | g0p0 | F |     ]
-ch13.4-attitudes | g0p0 | F |   ]
-ch13.4-attitudes | g0p0 | F | \end{forest}
-ch13.4-attitudes | g0p0 | F | 
-ch13.4-attitudes | g0p1 | \forall w'.\mathit{dox}(w_{0}, f, w') \rightarrow \mathit{sing}(w', s)
-ch13.4-attitudes | g0p2 | \forall w'.\mathit{dox}(w_{0}, s, w') \rightarrow \mathit{read}(w', g, \iota x.\mathit{map}(w', x))
-ch13.4-attitudes | g1p0 | \forall w'.\mathit{boul}(w_{0}, f, w') \rightarrow \mathit{sing}(w', s)
-ch13.4-attitudes | g1p1 | \forall w'.\mathit{boul}(w_{0}, g, w') \rightarrow \mathit{find}(w', f, \iota x.\mathit{ring}(w', x))
-ch13.4-attitudes | g2p0 | \forall w'.\mathit{acc}(w_{0}, w') \rightarrow (\forall \mathit{w''}.\mathit{dox}(w', g, \mathit{w''}) \rightarrow \mathit{ride}(\mathit{w''}, f))
-ch13.4-attitudes | g2p1 | \forall w'.\mathit{dox}(w_{0}, g, w') \rightarrow (\forall \mathit{w''}.\mathit{acc}(w', \mathit{w''}) \rightarrow \mathit{sing}(\mathit{w''}, s))
-ch13.5-dere | i-every-hobbit | \forall w'.\mathit{dox}(w_{0}, s, w') \rightarrow (\forall x.\mathit{hobbit}(w', x) \rightarrow \mathit{find}(w', x, \iota x.\mathit{ring}(w', x)))
-ch13.5-dere | i-every-hobbit | F | % ============================================================
-ch13.5-dere | i-every-hobbit | F | % COMPOSE derivation export — compose.tstephen.com
-ch13.5-dere | i-every-hobbit | F | % Requires in your document preamble:
-ch13.5-dere | i-every-hobbit | F | %   \usepackage{forest}
-ch13.5-dere | i-every-hobbit | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
-ch13.5-dere | i-every-hobbit | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
-ch13.5-dere | i-every-hobbit | F | % ============================================================
-ch13.5-dere | i-every-hobbit | F | % "Sam believes every hobbit finds the ring. (de dicto)"
-ch13.5-dere | i-every-hobbit | F | \begin{forest}
-ch13.5-dere | i-every-hobbit | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
-ch13.5-dere | i-every-hobbit | F |   [{\cnode{S} \\ {$\forall w'.\mathit{dox}(w_{0}, s, w') \rightarrow (\forall x.\mathit{hobbit}(w', x) \rightarrow \mathit{find}(w', x, \iota x.\mathit{ring}(w', x)))$} \\ {\footnotesize $t$} \\ \crule{FA}}
-ch13.5-dere | i-every-hobbit | F |     [{\cnode{DP} \\ {$s$} \\ {\footnotesize $e$} \\ \crule{NN}}
-ch13.5-dere | i-every-hobbit | F |       [{\textit{Sam} \\ {$s$} \\ {\footnotesize $e$}}]
-ch13.5-dere | i-every-hobbit | F |     ]
-ch13.5-dere | i-every-hobbit | F |     [{\cnode{VP} \\ {$\lambda x.\forall w'.\mathit{dox}(w_{0}, x, w') \rightarrow (\forall x.\mathit{hobbit}(w', x) \rightarrow \mathit{find}(w', x, \iota x.\mathit{ring}(w', x)))$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{IFA}}
-ch13.5-dere | i-every-hobbit | F |       [{\cnode{V} \\ {$\lambda p \lambda x.\forall w'.\mathit{dox}(w_{0}, x, w') \rightarrow p(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,\langle e,t\rangle\rangle$} \\ \crule{NN}}
-ch13.5-dere | i-every-hobbit | F |         [{\textit{believes} \\ {$\lambda p \lambda x.\forall w'.\mathit{dox}(w_{0}, x, w') \rightarrow p(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,\langle e,t\rangle\rangle$}}]
-ch13.5-dere | i-every-hobbit | F |       ]
-ch13.5-dere | i-every-hobbit | F |       [{\cnode{CP} \\ {$\forall x.\mathit{hobbit}(w_{0}, x) \rightarrow \mathit{find}(w_{0}, x, \iota x.\mathit{ring}(w_{0}, x))$} \\ {\footnotesize $t$} \\ \crule{NN}}
-ch13.5-dere | i-every-hobbit | F |         [{\cnode{S} \\ {$\forall x.\mathit{hobbit}(w_{0}, x) \rightarrow \mathit{find}(w_{0}, x, \iota x.\mathit{ring}(w_{0}, x))$} \\ {\footnotesize $t$} \\ \crule{FA}}
-ch13.5-dere | i-every-hobbit | F |           [{\cnode{DP} \\ {$\lambda Y.\forall x.\mathit{hobbit}(w_{0}, x) \rightarrow Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,t\rangle$} \\ \crule{FA}}
-ch13.5-dere | i-every-hobbit | F |             [{\cnode{D} \\ {$\lambda X \lambda Y.\forall x.X(x) \rightarrow Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle$} \\ \crule{NN}}
-ch13.5-dere | i-every-hobbit | F |               [{\textit{every} \\ {$\lambda X \lambda Y.\forall x.X(x) \rightarrow Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle$}}]
-ch13.5-dere | i-every-hobbit | F |             ]
-ch13.5-dere | i-every-hobbit | F |             [{\cnode{NP} \\ {$\lambda x.\mathit{hobbit}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
-ch13.5-dere | i-every-hobbit | F |               [{\textit{hobbit} \\ {$\lambda x.\mathit{hobbit}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
-ch13.5-dere | i-every-hobbit | F |             ]
-ch13.5-dere | i-every-hobbit | F |           ]
-ch13.5-dere | i-every-hobbit | F |           [{\cnode{VP} \\ {$\lambda x.\mathit{find}(w_{0}, x, \iota x.\mathit{ring}(w_{0}, x))$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{FA}}
-ch13.5-dere | i-every-hobbit | F |             [{\cnode{V} \\ {$\lambda y \lambda x.\mathit{find}(w_{0}, x, y)$} \\ {\footnotesize $\langle e,\langle e,t\rangle\rangle$} \\ \crule{NN}}
-ch13.5-dere | i-every-hobbit | F |               [{\textit{finds} \\ {$\lambda y \lambda x.\mathit{find}(w_{0}, x, y)$} \\ {\footnotesize $\langle e,\langle e,t\rangle\rangle$}}]
-ch13.5-dere | i-every-hobbit | F |             ]
-ch13.5-dere | i-every-hobbit | F |             [{\cnode{DP} \\ {$\iota x.\mathit{ring}(w_{0}, x)$} \\ {\footnotesize $e$} \\ \crule{FA}}
-ch13.5-dere | i-every-hobbit | F |               [{\cnode{D} \\ {$\lambda X.\iota x.X(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$} \\ \crule{NN}}
-ch13.5-dere | i-every-hobbit | F |                 [{\textit{the} \\ {$\lambda X.\iota x.X(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$}}]
-ch13.5-dere | i-every-hobbit | F |               ]
-ch13.5-dere | i-every-hobbit | F |               [{\cnode{NP} \\ {$\lambda x.\mathit{ring}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
-ch13.5-dere | i-every-hobbit | F |                 [{\textit{ring} \\ {$\lambda x.\mathit{ring}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
-ch13.5-dere | i-every-hobbit | F |               ]
-ch13.5-dere | i-every-hobbit | F |             ]
-ch13.5-dere | i-every-hobbit | F |           ]
-ch13.5-dere | i-every-hobbit | F |         ]
-ch13.5-dere | i-every-hobbit | F |       ]
-ch13.5-dere | i-every-hobbit | F |     ]
-ch13.5-dere | i-every-hobbit | F |   ]
-ch13.5-dere | i-every-hobbit | F | \end{forest}
-ch13.5-dere | i-every-hobbit | F | 
-ch13.5-dere | i-some-elf-sings | \forall w'.\mathit{acc}(w_{0}, w') \rightarrow (\exists x.\mathit{elf}(w', x) \land \mathit{sing}(w', x))
-ch13.5-dere | i-a-hobbit | \forall w'.\mathit{dox}(w_{0}, s, w') \rightarrow (\exists x.\mathit{hobbit}(w', x) \land \mathit{find}(w', x, \iota x.\mathit{ring}(w', x)))
-ch13.5-dere | i-dragon | \forall w'.\mathit{dox}(w_{0}, g, w') \rightarrow (\exists x.\mathit{dragon}(w', x) \land \mathit{ride}(w', x))
-ch13.5-dere | i-elf | \forall w'.\mathit{boul}(w_{0}, f, w') \rightarrow (\exists x.\mathit{elf}(w', x) \land \mathit{sing}(w', x))
-ch13.5-dere | i-necessarily | \forall w'.\mathit{acc}(w_{0}, w') \rightarrow (\exists x.\mathit{hobbit}(w', x) \land \mathit{find}(w', x, \iota x.\mathit{ring}(w', x)))
-ch13.5-dere | i-he-wants | UNSOLVED
-ch13.6-worlds-times | g0p0 | \partial(t_{1} < \mathit{now}) \land \mathit{dawn} = t_{1} \land (\exists t'.t' \subseteq t_{1} \land \mathit{ride}(w_{0}, t', f))
-ch13.6-worlds-times | g0p0 | F | % ============================================================
-ch13.6-worlds-times | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
-ch13.6-worlds-times | g0p0 | F | % Requires in your document preamble:
-ch13.6-worlds-times | g0p0 | F | %   \usepackage{forest}
-ch13.6-worlds-times | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
-ch13.6-worlds-times | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
-ch13.6-worlds-times | g0p0 | F | % ============================================================
-ch13.6-worlds-times | g0p0 | F | % "At dawn, Frodo rode."
-ch13.6-worlds-times | g0p0 | F | \begin{forest}
-ch13.6-worlds-times | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
-ch13.6-worlds-times | g0p0 | F |   [{\cnode{TP} \\ {$\partial(t_{1} < \mathit{now}) \land \mathit{dawn} = t_{1} \land (\exists t'.t' \subseteq t_{1} \land \mathit{ride}(w_{0}, t', f))$} \\ {\footnotesize $t$} \\ \crule{FA}}
-ch13.6-worlds-times | g0p0 | F |     [{\cnode{PP} \\ {$\mathit{dawn}$} \\ {\footnotesize $i$} \\ \crule{FA}}
-ch13.6-worlds-times | g0p0 | F |       [{\cnode{P} \\ {$\lambda t.t$} \\ {\footnotesize $\langle i,i\rangle$} \\ \crule{NN}}
-ch13.6-worlds-times | g0p0 | F |         [{\textit{at} \\ {$\lambda t.t$} \\ {\footnotesize $\langle i,i\rangle$}}]
-ch13.6-worlds-times | g0p0 | F |       ]
-ch13.6-worlds-times | g0p0 | F |       [{\cnode{DP} \\ {$\mathit{dawn}$} \\ {\footnotesize $i$} \\ \crule{NN}}
-ch13.6-worlds-times | g0p0 | F |         [{\textit{dawn} \\ {$\mathit{dawn}$} \\ {\footnotesize $i$}}]
-ch13.6-worlds-times | g0p0 | F |       ]
-ch13.6-worlds-times | g0p0 | F |     ]
-ch13.6-worlds-times | g0p0 | F |     [{\cnode{TP} \\ {$t_{1} < \mathit{now} : \lambda t'.t' = t_{1} \land (\exists t'.t' \subseteq t_{1} \land \mathit{ride}(w_{0}, t', f))$} \\ {\footnotesize $\langle i,t\rangle$} \\ \crule{FA}}
-ch13.6-worlds-times | g0p0 | F |       [{\cnode{T\ensuremath{'}} \\ {$t_{1} < \mathit{now} : \lambda H \lambda t'.t' = t_{1} \land H(t_{1})$} \\ {\footnotesize $\langle \langle i,t\rangle,\langle i,t\rangle\rangle$} \\ \crule{FA}}
-ch13.6-worlds-times | g0p0 | F |         [{\textit{PAST*} \\ {$\lambda t : t < \mathit{now} \,.\, \lambda H \lambda t'.t' = t \land H(t)$} \\ {\footnotesize $\langle i,\langle \langle i,t\rangle,\langle i,t\rangle\rangle\rangle$}}]
-ch13.6-worlds-times | g0p0 | F |         [{\textit{T₁} \\ {$t_{1}$} \\ {\footnotesize $i$}}]
-ch13.6-worlds-times | g0p0 | F |       ]
-ch13.6-worlds-times | g0p0 | F |       [{\cnode{AspOrdP} \\ {$\lambda t.\exists t'.t' \subseteq t \land \mathit{ride}(w_{0}, t', f)$} \\ {\footnotesize $\langle i,t\rangle$} \\ \crule{FA}}
-ch13.6-worlds-times | g0p0 | F |         [{\textit{NPERF} \\ {$\lambda H \lambda t.H(t)$} \\ {\footnotesize $\langle \langle i,t\rangle,\langle i,t\rangle\rangle$}}]
-ch13.6-worlds-times | g0p0 | F |         [{\cnode{AspIncP} \\ {$\lambda t.\exists t'.t' \subseteq t \land \mathit{ride}(w_{0}, t', f)$} \\ {\footnotesize $\langle i,t\rangle$} \\ \crule{FA}}
-ch13.6-worlds-times | g0p0 | F |           [{\textit{PFV} \\ {$\lambda H \lambda t.\exists t'.t' \subseteq t \land H(t')$} \\ {\footnotesize $\langle \langle i,t\rangle,\langle i,t\rangle\rangle$}}]
-ch13.6-worlds-times | g0p0 | F |           [{\cnode{vP} \\ {$\lambda t.\mathit{ride}(w_{0}, t, f)$} \\ {\footnotesize $\langle i,t\rangle$} \\ \crule{FA}}
-ch13.6-worlds-times | g0p0 | F |             [{\cnode{DP} \\ {$f$} \\ {\footnotesize $e$} \\ \crule{NN}}
-ch13.6-worlds-times | g0p0 | F |               [{\textit{Frodo} \\ {$f$} \\ {\footnotesize $e$}}]
-ch13.6-worlds-times | g0p0 | F |             ]
-ch13.6-worlds-times | g0p0 | F |             [{\cnode{VP} \\ {$\lambda x \lambda t.\mathit{ride}(w_{0}, t, x)$} \\ {\footnotesize $\langle e,\langle i,t\rangle\rangle$} \\ \crule{NN}}
-ch13.6-worlds-times | g0p0 | F |               [{\textit{rides} \\ {$\lambda x \lambda t.\mathit{ride}(w_{0}, t, x)$} \\ {\footnotesize $\langle e,\langle i,t\rangle\rangle$}}]
-ch13.6-worlds-times | g0p0 | F |             ]
-ch13.6-worlds-times | g0p0 | F |           ]
-ch13.6-worlds-times | g0p0 | F |         ]
-ch13.6-worlds-times | g0p0 | F |       ]
-ch13.6-worlds-times | g0p0 | F |     ]
-ch13.6-worlds-times | g0p0 | F |   ]
-ch13.6-worlds-times | g0p0 | F | \end{forest}
-ch13.6-worlds-times | g0p0 | F | 
-ch13.6-worlds-times | g0p1 | \partial(t_{1} < \mathit{now}) \land \mathit{dusk} = t_{1} \land (\exists t'.t' \subseteq t_{1} \land \mathit{read}(w_{0}, t', g, \iota x.\mathit{map}(w_{0}, x)))
-ch13.6-worlds-times | g1p0 | \partial(t_{1} < \mathit{now}) \land (\forall w'.\mathit{acc}(w_{0}, w') \rightarrow \mathit{dawn} = t_{1} \land (\exists t'.t' \subseteq t_{1} \land \mathit{ride}(w', t', f)))
-ch13.6-worlds-times | g1p1 | \partial(t_{1} < \mathit{now}) \land (\exists w'.\mathit{acc}(w_{0}, w') \land \mathit{dusk} = t_{1} \land (\exists t'.t' \subseteq t_{1} \land \mathit{read}(w', t', g, \iota x.\mathit{map}(w', x))))
-ch13.6-worlds-times | g2p0 | \partial(t_{1} < \mathit{now}) \land (\forall w'.\mathit{dox}(w_{0}, g, w') \rightarrow \mathit{dawn} = t_{1} \land (\exists t'.t' \subseteq t_{1} \land \mathit{ride}(w', t', f)))
-ch13.6-worlds-times | g2p1 | \partial(t_{1} < \mathit{now}) \land (\forall w'.\mathit{boul}(w_{0}, f, w') \rightarrow \mathit{dawn} = t_{1} \land (\exists t'.t' \subseteq t_{1} \land \mathit{ride}(w', t', s)))
-ch13.7-haveto | g0p0 | \forall w'.R(w_{0}, w') \rightarrow \mathit{ride}(w', f)
-ch13.7-haveto | g0p0 | F | % ============================================================
-ch13.7-haveto | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
-ch13.7-haveto | g0p0 | F | % Requires in your document preamble:
-ch13.7-haveto | g0p0 | F | %   \usepackage{forest}
-ch13.7-haveto | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
-ch13.7-haveto | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
-ch13.7-haveto | g0p0 | F | % ============================================================
-ch13.7-haveto | g0p0 | F | % "Frodo has to ride. (context-supplied rules, no presupposition)"
-ch13.7-haveto | g0p0 | F | \begin{forest}
-ch13.7-haveto | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
-ch13.7-haveto | g0p0 | F |   [{\cnode{ModP} \\ {$\forall w'.R(w_{0}, w') \rightarrow \mathit{ride}(w', f)$} \\ {\footnotesize $t$} \\ \crule{IFA}}
-ch13.7-haveto | g0p0 | F |     [{\cnode{Mod} \\ {$\lambda p.\forall w'.R(w_{0}, w') \rightarrow p(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,t\rangle$} \\ \crule{NN}}
-ch13.7-haveto | g0p0 | F |       [{\textit{have\_to\_bare} \\ {$\lambda p.\forall w'.R(w_{0}, w') \rightarrow p(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,t\rangle$}}]
-ch13.7-haveto | g0p0 | F |     ]
-ch13.7-haveto | g0p0 | F |     [{\cnode{S} \\ {$\mathit{ride}(w_{0}, f)$} \\ {\footnotesize $t$} \\ \crule{FA}}
-ch13.7-haveto | g0p0 | F |       [{\cnode{DP} \\ {$f$} \\ {\footnotesize $e$} \\ \crule{NN}}
-ch13.7-haveto | g0p0 | F |         [{\textit{Frodo} \\ {$f$} \\ {\footnotesize $e$}}]
-ch13.7-haveto | g0p0 | F |       ]
-ch13.7-haveto | g0p0 | F |       [{\cnode{VP} \\ {$\lambda x.\mathit{ride}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
-ch13.7-haveto | g0p0 | F |         [{\textit{rides} \\ {$\lambda x.\mathit{ride}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
-ch13.7-haveto | g0p0 | F |       ]
-ch13.7-haveto | g0p0 | F |     ]
-ch13.7-haveto | g0p0 | F |   ]
-ch13.7-haveto | g0p0 | F | \end{forest}
-ch13.7-haveto | g0p0 | F | 
-ch13.7-haveto | g0p1 | \forall w'.R(w_{0}, w') \rightarrow \mathit{guard}(w', g, \iota x.\mathit{gate}(w', x))
-ch13.7-haveto | g1p0 | \partial(\mathit{deontic}(R)) \land (\forall w'.R(w_{0}, w') \rightarrow \mathit{ride}(w', f))
-ch13.7-haveto | g1p1 | \partial(\mathit{deontic}(R)) \land (\forall w'.R(w_{0}, w') \rightarrow \mathit{guard}(w', g, \iota x.\mathit{gate}(w', x)))
-ch13.7-haveto | g2p0 | \partial(\mathit{deontic}(R)) \land (\exists w'.R(w_{0}, w') \land \mathit{ride}(w', f))
-ch13.7-haveto | g2p1 | \partial(\mathit{deontic}(R)) \land (\exists w'.R(w_{0}, w') \land \mathit{guard}(w', s, \iota x.\mathit{gate}(w', x)))
+ch10.1-dav | g0p0 | \lambda e.\mathit{run}(e, f)
+ch10.1-dav | g0p0 | F | % ============================================================
+ch10.1-dav | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch10.1-dav | g0p0 | F | % Requires in your document preamble:
+ch10.1-dav | g0p0 | F | %   \usepackage{forest}
+ch10.1-dav | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+ch10.1-dav | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+ch10.1-dav | g0p0 | F | % ============================================================
+ch10.1-dav | g0p0 | F | % "Frodo runs."
+ch10.1-dav | g0p0 | F | \begin{forest}
+ch10.1-dav | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+ch10.1-dav | g0p0 | F |   [{\cnode{S} \\ {$\lambda e.\mathit{run}(e, f)$} \\ {\footnotesize $\langle v,t\rangle$} \\ \crule{FA}}
+ch10.1-dav | g0p0 | F |     [{\cnode{DP} \\ {$f$} \\ {\footnotesize $e$} \\ \crule{NN}}
+ch10.1-dav | g0p0 | F |       [{\textit{Frodo} \\ {$f$} \\ {\footnotesize $e$}}]
+ch10.1-dav | g0p0 | F |     ]
+ch10.1-dav | g0p0 | F |     [{\cnode{VP} \\ {$\lambda x \lambda e.\mathit{run}(e, x)$} \\ {\footnotesize $\langle e,\langle v,t\rangle\rangle$} \\ \crule{NN}}
+ch10.1-dav | g0p0 | F |       [{\textit{runs} \\ {$\lambda x \lambda e.\mathit{run}(e, x)$} \\ {\footnotesize $\langle e,\langle v,t\rangle\rangle$}}]
+ch10.1-dav | g0p0 | F |     ]
+ch10.1-dav | g0p0 | F |   ]
+ch10.1-dav | g0p0 | F | \end{forest}
+ch10.1-dav | g0p0 | F | 
+ch10.1-dav | g0p1 | \lambda e.\mathit{sing}(e, g)
+ch10.1-dav | g0p2 | \lambda e.\mathit{sleep}(e, s)
+ch10.1-dav | g1p0 | \lambda e.\mathit{love}(e, f, s)
+ch10.1-dav | g1p1 | \lambda e.\mathit{help}(e, a, b)
+ch10.1-dav | g1p2 | \lambda e.\mathit{fear}(e, m, n)
+ch10.1-dav | g2p0 | UNSOLVED
+ch10.1-dav | g2p1 | UNSOLVED
+ch10.1-dav | g2p2 | UNSOLVED
+ch10.1-dav | g3p0 | UNSOLVED
+ch10.1-dav | g3p1 | UNSOLVED
+ch10.1-dav | g3p2 | UNSOLVED
+ch10.1-dav | g4p0 | UNSOLVED
+ch10.1-dav | g4p1 | UNSOLVED
+ch10.1-dav | g4p2 | UNSOLVED
+ch10.1-dav | g5p0 | \lambda e.\mathit{fear}(e, a, \iota x.\mathit{orc}(x))
+ch10.1-dav | g5p1 | UNSOLVED
+ch10.1-dav | g5p2 | UNSOLVED
+ch10.2-neodav | g0p0 | UNSOLVED
+ch10.2-neodav | g0p1 | UNSOLVED
+ch10.2-neodav | g0p2 | UNSOLVED
+ch10.2-neodav | g1p0 | UNSOLVED
+ch10.2-neodav | g1p1 | UNSOLVED
+ch10.2-neodav | g1p2 | UNSOLVED
+ch10.2-neodav | g2p0 | UNSOLVED
+ch10.2-neodav | g2p1 | UNSOLVED
+ch10.2-neodav | g2p2 | UNSOLVED
+ch10.2-neodav | g3p0 | UNSOLVED
+ch10.2-neodav | g3p1 | UNSOLVED
+ch10.2-neodav | g3p2 | UNSOLVED
+ch10.2-neodav | g4p0 | UNSOLVED
+ch10.2-neodav | g4p1 | UNSOLVED
+ch10.2-neodav | g4p2 | UNSOLVED
+ch10.2-neodav | g5p0 | UNSOLVED
+ch10.2-neodav | g5p1 | UNSOLVED
+ch10.2-neodav | g5p2 | UNSOLVED
+ch10.2-neodav | g6p0 | UNSOLVED
+ch10.2-neodav | g6p1 | UNSOLVED
+ch10.2-neodav | g6p2 | UNSOLVED
+ch10.2-neodav | i-two-hobbits | UNSOLVED
+ch10.2-neodav | i-the-two-hobbits | UNSOLVED
+ch10.2-neodav | i-elves-two-orcs | UNSOLVED
+ch10.3-conjneg | g0p0 | UNSOLVED
+ch10.3-conjneg | g0p1 | UNSOLVED
+ch10.3-conjneg | g0p2 | UNSOLVED
+ch10.3-conjneg | g1p0 | UNSOLVED
+ch10.3-conjneg | g2p0 | UNSOLVED
+ch10.3-conjneg | g2p1 | UNSOLVED
+ch10.3-conjneg | g3p0 | UNSOLVED
+ch10.3-conjneg | g3p1 | UNSOLVED
+ch10.3-conjneg | g3p2 | UNSOLVED
+ch10.3-conjneg | i-smoked-drank-sum | UNSOLVED
+ch10.4-continuation | g0p0 | UNSOLVED
+ch10.4-continuation | g0p1 | UNSOLVED
+ch10.4-continuation | g0p2 | UNSOLVED
+ch10.4-continuation | g1p0 | UNSOLVED
+ch10.4-continuation | g1p1 | UNSOLVED
+ch10.4-continuation | g1p2 | UNSOLVED
+ch10.4-continuation | g2p0 | UNSOLVED
+ch10.4-continuation | g2p1 | UNSOLVED
+ch10.4-continuation | g2p2 | UNSOLVED
+ch10.4-continuation | g3p0 | UNSOLVED
+ch10.4-continuation | g3p1 | UNSOLVED
+ch10.4-continuation | g3p2 | UNSOLVED
+ch10.4-continuation | g4p0 | UNSOLVED
+ch10.4-continuation | g4p1 | UNSOLVED
+ch10.4-continuation | g5p0 | UNSOLVED
+ch10.4-continuation | g5p1 | UNSOLVED
+ch10.4-continuation | g5p2 | UNSOLVED
+ch10.4-continuation | i-two-hobbits | UNSOLVED
+ch10.4-continuation | i-helps-two-orcs | UNSOLVED
+ch11.1-times | g0p0 | \partial(t_{1} < \mathit{now}) \land (\exists t'.t' \subseteq t_{1} \land \mathit{forge}(t', f, \iota x.\mathit{sword}(x)))
+ch11.1-times | g0p0 | F | % ============================================================
+ch11.1-times | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch11.1-times | g0p0 | F | % Requires in your document preamble:
+ch11.1-times | g0p0 | F | %   \usepackage{forest}
+ch11.1-times | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+ch11.1-times | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+ch11.1-times | g0p0 | F | % ============================================================
+ch11.1-times | g0p0 | F | % "Frodo forged the sword."
+ch11.1-times | g0p0 | F | \begin{forest}
+ch11.1-times | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+ch11.1-times | g0p0 | F |   [{\cnode{TP} \\ {$\partial(t_{1} < \mathit{now}) \land (\exists t'.t' \subseteq t_{1} \land \mathit{forge}(t', f, \iota x.\mathit{sword}(x)))$} \\ {\footnotesize $t$} \\ \crule{FA}}
+ch11.1-times | g0p0 | F |     [{\cnode{T\ensuremath{'}} \\ {$t_{1} < \mathit{now} : t_{1}$} \\ {\footnotesize $i$} \\ \crule{FA}}
+ch11.1-times | g0p0 | F |       [{\textit{PAST} \\ {$\lambda t : t < \mathit{now} \,.\, t$} \\ {\footnotesize $\langle i,i\rangle$}}]
+ch11.1-times | g0p0 | F |       [{\textit{T₁} \\ {$t_{1}$} \\ {\footnotesize $i$}}]
+ch11.1-times | g0p0 | F |     ]
+ch11.1-times | g0p0 | F |     [{\cnode{AspOrdP} \\ {$\lambda t.\exists t'.t' \subseteq t \land \mathit{forge}(t', f, \iota x.\mathit{sword}(x))$} \\ {\footnotesize $\langle i,t\rangle$} \\ \crule{FA}}
+ch11.1-times | g0p0 | F |       [{\textit{NPERF} \\ {$\lambda P \lambda t.P(t)$} \\ {\footnotesize $\langle \langle i,t\rangle,\langle i,t\rangle\rangle$}}]
+ch11.1-times | g0p0 | F |       [{\cnode{AspIncP} \\ {$\lambda t.\exists t'.t' \subseteq t \land \mathit{forge}(t', f, \iota x.\mathit{sword}(x))$} \\ {\footnotesize $\langle i,t\rangle$} \\ \crule{FA}}
+ch11.1-times | g0p0 | F |         [{\textit{PFV} \\ {$\lambda P \lambda t.\exists t'.t' \subseteq t \land P(t')$} \\ {\footnotesize $\langle \langle i,t\rangle,\langle i,t\rangle\rangle$}}]
+ch11.1-times | g0p0 | F |         [{\cnode{vP} \\ {$\lambda t.\mathit{forge}(t, f, \iota x.\mathit{sword}(x))$} \\ {\footnotesize $\langle i,t\rangle$} \\ \crule{FA}}
+ch11.1-times | g0p0 | F |           [{\cnode{DP} \\ {$f$} \\ {\footnotesize $e$} \\ \crule{NN}}
+ch11.1-times | g0p0 | F |             [{\textit{Frodo} \\ {$f$} \\ {\footnotesize $e$}}]
+ch11.1-times | g0p0 | F |           ]
+ch11.1-times | g0p0 | F |           [{\cnode{VP} \\ {$\lambda x \lambda t.\mathit{forge}(t, x, \iota x.\mathit{sword}(x))$} \\ {\footnotesize $\langle e,\langle i,t\rangle\rangle$} \\ \crule{FA}}
+ch11.1-times | g0p0 | F |             [{\cnode{V} \\ {$\lambda y \lambda x \lambda t.\mathit{forge}(t, x, y)$} \\ {\footnotesize $\langle e,\langle e,\langle i,t\rangle\rangle\rangle$} \\ \crule{NN}}
+ch11.1-times | g0p0 | F |               [{\textit{forges} \\ {$\lambda y \lambda x \lambda t.\mathit{forge}(t, x, y)$} \\ {\footnotesize $\langle e,\langle e,\langle i,t\rangle\rangle\rangle$}}]
+ch11.1-times | g0p0 | F |             ]
+ch11.1-times | g0p0 | F |             [{\cnode{DP} \\ {$\iota x.\mathit{sword}(x)$} \\ {\footnotesize $e$} \\ \crule{FA}}
+ch11.1-times | g0p0 | F |               [{\cnode{D} \\ {$\lambda X.\iota x.X(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$} \\ \crule{NN}}
+ch11.1-times | g0p0 | F |                 [{\textit{the} \\ {$\lambda X.\iota x.X(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$}}]
+ch11.1-times | g0p0 | F |               ]
+ch11.1-times | g0p0 | F |               [{\cnode{NP} \\ {$\lambda x.\mathit{sword}(x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+ch11.1-times | g0p0 | F |                 [{\textit{sword} \\ {$\lambda x.\mathit{sword}(x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+ch11.1-times | g0p0 | F |               ]
+ch11.1-times | g0p0 | F |             ]
+ch11.1-times | g0p0 | F |           ]
+ch11.1-times | g0p0 | F |         ]
+ch11.1-times | g0p0 | F |       ]
+ch11.1-times | g0p0 | F |     ]
+ch11.1-times | g0p0 | F |   ]
+ch11.1-times | g0p0 | F | \end{forest}
+ch11.1-times | g0p0 | F | 
+ch11.1-times | g0p1 | \partial(t_{1} < \mathit{now}) \land (\exists t'.t' \subseteq t_{1} \land \mathit{read}(t', g, \iota x.\mathit{map}(x)))
+ch11.1-times | g1p0 | \partial(t_{1} = \mathit{now}) \land (\exists t'.t_{1} \subseteq t' \land \mathit{forge}(t', f, \iota x.\mathit{sword}(x)))
+ch11.1-times | g1p1 | \partial(t_{1} = \mathit{now}) \land (\exists t'.t_{1} \subseteq t' \land \mathit{read}(t', g, \iota x.\mathit{map}(x)))
+ch11.1-times | g2p0 | \partial(t_{1} < \mathit{now}) \land \mathit{dawn} = t_{1} \land (\exists t'.t' \subseteq t_{1} \land \mathit{forge}(t', f, \iota x.\mathit{sword}(x)))
+ch11.1-times | g2p1 | \partial(t_{1} < \mathit{now}) \land \mathit{dusk} = t_{1} \land (\exists t'.t' \subseteq t_{1} \land \mathit{read}(t', g, \iota x.\mathit{map}(x)))
+ch11.1-times | g3p0 | \partial(t_{1} < \mathit{now}) \land \mathit{dawn} = t_{1} \land (\exists t'.t_{1} \subseteq t' \land \mathit{forge}(t', f, \iota x.\mathit{sword}(x)))
+ch11.1-times | g3p1 | \partial(t_{1} < \mathit{now}) \land \mathit{dusk} = t_{1} \land (\exists t'.t_{1} \subseteq t' \land \mathit{read}(t', g, \iota x.\mathit{map}(x)))
+ch11.1-times | g4p0 | \partial(t_{1} = \mathit{now}) \land (\exists t'.t' \subseteq t_{1} \land \mathit{forge}(t', f, \iota x.\mathit{sword}(x)))
+ch11.2-aspects | g0p0 | \partial(t_{1} < \mathit{now}) \land \mathit{dawn} = t_{1} \land (\exists t'.t' < t_{1} \land (\exists t_{2}.t_{2} \subseteq t' \land \mathit{forge}(t_{2}, f, \iota x.\mathit{sword}(x))))
+ch11.2-aspects | g0p0 | F | % ============================================================
+ch11.2-aspects | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch11.2-aspects | g0p0 | F | % Requires in your document preamble:
+ch11.2-aspects | g0p0 | F | %   \usepackage{forest}
+ch11.2-aspects | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+ch11.2-aspects | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+ch11.2-aspects | g0p0 | F | % ============================================================
+ch11.2-aspects | g0p0 | F | % "At dawn, Frodo had forged the sword."
+ch11.2-aspects | g0p0 | F | \begin{forest}
+ch11.2-aspects | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+ch11.2-aspects | g0p0 | F |   [{\cnode{TP} \\ {$\partial(t_{1} < \mathit{now}) \land \mathit{dawn} = t_{1} \land (\exists t'.t' < t_{1} \land (\exists t_{2}.t_{2} \subseteq t' \land \mathit{forge}(t_{2}, f, \iota x.\mathit{sword}(x))))$} \\ {\footnotesize $t$} \\ \crule{FA}}
+ch11.2-aspects | g0p0 | F |     [{\cnode{PP} \\ {$\mathit{dawn}$} \\ {\footnotesize $i$} \\ \crule{FA}}
+ch11.2-aspects | g0p0 | F |       [{\cnode{P} \\ {$\lambda t.t$} \\ {\footnotesize $\langle i,i\rangle$} \\ \crule{NN}}
+ch11.2-aspects | g0p0 | F |         [{\textit{at} \\ {$\lambda t.t$} \\ {\footnotesize $\langle i,i\rangle$}}]
+ch11.2-aspects | g0p0 | F |       ]
+ch11.2-aspects | g0p0 | F |       [{\cnode{DP} \\ {$\mathit{dawn}$} \\ {\footnotesize $i$} \\ \crule{NN}}
+ch11.2-aspects | g0p0 | F |         [{\textit{dawn} \\ {$\mathit{dawn}$} \\ {\footnotesize $i$}}]
+ch11.2-aspects | g0p0 | F |       ]
+ch11.2-aspects | g0p0 | F |     ]
+ch11.2-aspects | g0p0 | F |     [{\cnode{TP} \\ {$t_{1} < \mathit{now} : \lambda t'.t' = t_{1} \land (\exists t'.t' < t_{1} \land (\exists t_{2}.t_{2} \subseteq t' \land \mathit{forge}(t_{2}, f, \iota x.\mathit{sword}(x))))$} \\ {\footnotesize $\langle i,t\rangle$} \\ \crule{FA}}
+ch11.2-aspects | g0p0 | F |       [{\cnode{T\ensuremath{'}} \\ {$t_{1} < \mathit{now} : \lambda P \lambda t'.t' = t_{1} \land P(t_{1})$} \\ {\footnotesize $\langle \langle i,t\rangle,\langle i,t\rangle\rangle$} \\ \crule{FA}}
+ch11.2-aspects | g0p0 | F |         [{\textit{PAST*} \\ {$\lambda t : t < \mathit{now} \,.\, \lambda P \lambda t'.t' = t \land P(t)$} \\ {\footnotesize $\langle i,\langle \langle i,t\rangle,\langle i,t\rangle\rangle\rangle$}}]
+ch11.2-aspects | g0p0 | F |         [{\textit{T₁} \\ {$t_{1}$} \\ {\footnotesize $i$}}]
+ch11.2-aspects | g0p0 | F |       ]
+ch11.2-aspects | g0p0 | F |       [{\cnode{AspOrdP} \\ {$\lambda t.\exists t'.t' < t \land (\exists t_{1}.t_{1} \subseteq t' \land \mathit{forge}(t_{1}, f, \iota x.\mathit{sword}(x)))$} \\ {\footnotesize $\langle i,t\rangle$} \\ \crule{FA}}
+ch11.2-aspects | g0p0 | F |         [{\textit{PERF} \\ {$\lambda P \lambda t.\exists t'.t' < t \land P(t')$} \\ {\footnotesize $\langle \langle i,t\rangle,\langle i,t\rangle\rangle$}}]
+ch11.2-aspects | g0p0 | F |         [{\cnode{AspIncP} \\ {$\lambda t.\exists t'.t' \subseteq t \land \mathit{forge}(t', f, \iota x.\mathit{sword}(x))$} \\ {\footnotesize $\langle i,t\rangle$} \\ \crule{FA}}
+ch11.2-aspects | g0p0 | F |           [{\textit{PFV} \\ {$\lambda P \lambda t.\exists t'.t' \subseteq t \land P(t')$} \\ {\footnotesize $\langle \langle i,t\rangle,\langle i,t\rangle\rangle$}}]
+ch11.2-aspects | g0p0 | F |           [{\cnode{vP} \\ {$\lambda t.\mathit{forge}(t, f, \iota x.\mathit{sword}(x))$} \\ {\footnotesize $\langle i,t\rangle$} \\ \crule{FA}}
+ch11.2-aspects | g0p0 | F |             [{\cnode{DP} \\ {$f$} \\ {\footnotesize $e$} \\ \crule{NN}}
+ch11.2-aspects | g0p0 | F |               [{\textit{Frodo} \\ {$f$} \\ {\footnotesize $e$}}]
+ch11.2-aspects | g0p0 | F |             ]
+ch11.2-aspects | g0p0 | F |             [{\cnode{VP} \\ {$\lambda x \lambda t.\mathit{forge}(t, x, \iota x.\mathit{sword}(x))$} \\ {\footnotesize $\langle e,\langle i,t\rangle\rangle$} \\ \crule{FA}}
+ch11.2-aspects | g0p0 | F |               [{\cnode{V} \\ {$\lambda y \lambda x \lambda t.\mathit{forge}(t, x, y)$} \\ {\footnotesize $\langle e,\langle e,\langle i,t\rangle\rangle\rangle$} \\ \crule{NN}}
+ch11.2-aspects | g0p0 | F |                 [{\textit{forges} \\ {$\lambda y \lambda x \lambda t.\mathit{forge}(t, x, y)$} \\ {\footnotesize $\langle e,\langle e,\langle i,t\rangle\rangle\rangle$}}]
+ch11.2-aspects | g0p0 | F |               ]
+ch11.2-aspects | g0p0 | F |               [{\cnode{DP} \\ {$\iota x.\mathit{sword}(x)$} \\ {\footnotesize $e$} \\ \crule{FA}}
+ch11.2-aspects | g0p0 | F |                 [{\cnode{D} \\ {$\lambda X.\iota x.X(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$} \\ \crule{NN}}
+ch11.2-aspects | g0p0 | F |                   [{\textit{the} \\ {$\lambda X.\iota x.X(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$}}]
+ch11.2-aspects | g0p0 | F |                 ]
+ch11.2-aspects | g0p0 | F |                 [{\cnode{NP} \\ {$\lambda x.\mathit{sword}(x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+ch11.2-aspects | g0p0 | F |                   [{\textit{sword} \\ {$\lambda x.\mathit{sword}(x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+ch11.2-aspects | g0p0 | F |                 ]
+ch11.2-aspects | g0p0 | F |               ]
+ch11.2-aspects | g0p0 | F |             ]
+ch11.2-aspects | g0p0 | F |           ]
+ch11.2-aspects | g0p0 | F |         ]
+ch11.2-aspects | g0p0 | F |       ]
+ch11.2-aspects | g0p0 | F |     ]
+ch11.2-aspects | g0p0 | F |   ]
+ch11.2-aspects | g0p0 | F | \end{forest}
+ch11.2-aspects | g0p0 | F | 
+ch11.2-aspects | g1p0 | \partial(t_{1} = \mathit{now}) \land (\exists t'.t' < t_{1} \land (\exists t_{2}.t_{2} \subseteq t' \land \mathit{forge}(t_{2}, f, \iota x.\mathit{sword}(x))))
+ch11.2-aspects | g2p0 | \partial(t_{1} = \mathit{now}) \land (\exists t'.t' < t_{1} \land (\exists t_{2}.t' \subseteq t_{2} \land \mathit{read}(t_{2}, g, \iota x.\mathit{map}(x))))
+ch11.3-future | g0p0 | \partial(t_{1} = \mathit{now}) \land (\exists t'.t_{1} < t' \land \mathit{forge}(t', f, \iota x.\mathit{sword}(x)))
+ch11.3-future | g0p0 | F | % ============================================================
+ch11.3-future | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch11.3-future | g0p0 | F | % Requires in your document preamble:
+ch11.3-future | g0p0 | F | %   \usepackage{forest}
+ch11.3-future | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+ch11.3-future | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+ch11.3-future | g0p0 | F | % ============================================================
+ch11.3-future | g0p0 | F | % "Frodo will forge the sword. (ignoring aspect)"
+ch11.3-future | g0p0 | F | \begin{forest}
+ch11.3-future | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+ch11.3-future | g0p0 | F |   [{\cnode{TP} \\ {$\partial(t_{1} = \mathit{now}) \land (\exists t'.t_{1} < t' \land \mathit{forge}(t', f, \iota x.\mathit{sword}(x)))$} \\ {\footnotesize $t$} \\ \crule{FA}}
+ch11.3-future | g0p0 | F |     [{\cnode{T\ensuremath{'}} \\ {$t_{1} = \mathit{now} : t_{1}$} \\ {\footnotesize $i$} \\ \crule{FA}}
+ch11.3-future | g0p0 | F |       [{\textit{PRES} \\ {$\lambda t : t = \mathit{now} \,.\, t$} \\ {\footnotesize $\langle i,i\rangle$}}]
+ch11.3-future | g0p0 | F |       [{\textit{T₁} \\ {$t_{1}$} \\ {\footnotesize $i$}}]
+ch11.3-future | g0p0 | F |     ]
+ch11.3-future | g0p0 | F |     [{\cnode{AspOrdP} \\ {$\lambda t.\exists t'.t < t' \land \mathit{forge}(t', f, \iota x.\mathit{sword}(x))$} \\ {\footnotesize $\langle i,t\rangle$} \\ \crule{FA}}
+ch11.3-future | g0p0 | F |       [{\textit{WOLL} \\ {$\lambda P \lambda t.\exists t'.t < t' \land P(t')$} \\ {\footnotesize $\langle \langle i,t\rangle,\langle i,t\rangle\rangle$}}]
+ch11.3-future | g0p0 | F |       [{\cnode{vP} \\ {$\lambda t.\mathit{forge}(t, f, \iota x.\mathit{sword}(x))$} \\ {\footnotesize $\langle i,t\rangle$} \\ \crule{FA}}
+ch11.3-future | g0p0 | F |         [{\cnode{DP} \\ {$f$} \\ {\footnotesize $e$} \\ \crule{NN}}
+ch11.3-future | g0p0 | F |           [{\textit{Frodo} \\ {$f$} \\ {\footnotesize $e$}}]
+ch11.3-future | g0p0 | F |         ]
+ch11.3-future | g0p0 | F |         [{\cnode{VP} \\ {$\lambda x \lambda t.\mathit{forge}(t, x, \iota x.\mathit{sword}(x))$} \\ {\footnotesize $\langle e,\langle i,t\rangle\rangle$} \\ \crule{FA}}
+ch11.3-future | g0p0 | F |           [{\cnode{V} \\ {$\lambda y \lambda x \lambda t.\mathit{forge}(t, x, y)$} \\ {\footnotesize $\langle e,\langle e,\langle i,t\rangle\rangle\rangle$} \\ \crule{NN}}
+ch11.3-future | g0p0 | F |             [{\textit{forges} \\ {$\lambda y \lambda x \lambda t.\mathit{forge}(t, x, y)$} \\ {\footnotesize $\langle e,\langle e,\langle i,t\rangle\rangle\rangle$}}]
+ch11.3-future | g0p0 | F |           ]
+ch11.3-future | g0p0 | F |           [{\cnode{DP} \\ {$\iota x.\mathit{sword}(x)$} \\ {\footnotesize $e$} \\ \crule{FA}}
+ch11.3-future | g0p0 | F |             [{\cnode{D} \\ {$\lambda X.\iota x.X(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$} \\ \crule{NN}}
+ch11.3-future | g0p0 | F |               [{\textit{the} \\ {$\lambda X.\iota x.X(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$}}]
+ch11.3-future | g0p0 | F |             ]
+ch11.3-future | g0p0 | F |             [{\cnode{NP} \\ {$\lambda x.\mathit{sword}(x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+ch11.3-future | g0p0 | F |               [{\textit{sword} \\ {$\lambda x.\mathit{sword}(x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+ch11.3-future | g0p0 | F |             ]
+ch11.3-future | g0p0 | F |           ]
+ch11.3-future | g0p0 | F |         ]
+ch11.3-future | g0p0 | F |       ]
+ch11.3-future | g0p0 | F |     ]
+ch11.3-future | g0p0 | F |   ]
+ch11.3-future | g0p0 | F | \end{forest}
+ch11.3-future | g0p0 | F | 
+ch11.3-future | g0p1 | \partial(t_{1} = \mathit{now}) \land (\exists t'.t_{1} < t' \land \mathit{read}(t', g, \iota x.\mathit{map}(x)))
+ch11.3-future | g1p0 | \partial(t_{1} = \mathit{now}) \land (\exists t'.t_{1} < t' \land (\exists t_{2}.t_{2} \subseteq t' \land \mathit{forge}(t_{2}, f, \iota x.\mathit{sword}(x))))
+ch11.3-future | g2p0 | \partial(t_{1} < \mathit{now}) \land \mathit{dawn} = t_{1} \land (\exists t'.t_{1} < t' \land (\exists t_{2}.t_{2} \subseteq t' \land \mathit{forge}(t_{2}, f, \iota x.\mathit{sword}(x))))
+ch11.3-future | g2p1 | \partial(t_{1} < \mathit{now}) \land \mathit{dusk} = t_{1} \land (\exists t'.t_{1} < t' \land (\exists t_{2}.t_{2} \subseteq t' \land \mathit{read}(t_{2}, g, \iota x.\mathit{map}(x))))
+ch11.3-future | i-will-be | \partial(t_{1} = \mathit{now}) \land (\exists t'.t_{1} < t' \land (\exists t_{2}.t' \subseteq t_{2} \land \mathit{forge}(t_{2}, f, \iota x.\mathit{sword}(x))))
+ch11.3-future | i-will-have-been | \partial(t_{1} = \mathit{now}) \land (\exists t'.t_{1} < t' \land (\exists t_{2}.t_{2} < t' \land (\exists t.t_{2} \subseteq t \land \mathit{forge}(t, f, \iota x.\mathit{sword}(x)))))
+ch12.1-worlds | g0p0 | \mathit{ride}(w_{0}, f)
+ch12.1-worlds | g0p0 | F | % ============================================================
+ch12.1-worlds | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch12.1-worlds | g0p0 | F | % Requires in your document preamble:
+ch12.1-worlds | g0p0 | F | %   \usepackage{forest}
+ch12.1-worlds | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+ch12.1-worlds | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+ch12.1-worlds | g0p0 | F | % ============================================================
+ch12.1-worlds | g0p0 | F | % "Frodo rides."
+ch12.1-worlds | g0p0 | F | \begin{forest}
+ch12.1-worlds | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+ch12.1-worlds | g0p0 | F |   [{\cnode{S} \\ {$\mathit{ride}(w_{0}, f)$} \\ {\footnotesize $t$} \\ \crule{FA}}
+ch12.1-worlds | g0p0 | F |     [{\cnode{DP} \\ {$f$} \\ {\footnotesize $e$} \\ \crule{NN}}
+ch12.1-worlds | g0p0 | F |       [{\textit{Frodo} \\ {$f$} \\ {\footnotesize $e$}}]
+ch12.1-worlds | g0p0 | F |     ]
+ch12.1-worlds | g0p0 | F |     [{\cnode{VP} \\ {$\lambda x.\mathit{ride}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+ch12.1-worlds | g0p0 | F |       [{\textit{rides} \\ {$\lambda x.\mathit{ride}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+ch12.1-worlds | g0p0 | F |     ]
+ch12.1-worlds | g0p0 | F |   ]
+ch12.1-worlds | g0p0 | F | \end{forest}
+ch12.1-worlds | g0p0 | F | 
+ch12.1-worlds | g0p1 | \mathit{sing}(w_{0}, g)
+ch12.1-worlds | g0p2 | \mathit{rest}(w_{0}, a)
+ch12.1-worlds | g1p0 | \mathit{find}(w_{0}, f, \iota x.\mathit{ring}(w_{0}, x))
+ch12.1-worlds | g1p1 | \mathit{read}(w_{0}, g, \iota x.\mathit{map}(w_{0}, x))
+ch12.1-worlds | g1p2 | \mathit{see}(w_{0}, s, \iota x.\mathit{gate}(w_{0}, x))
+ch12.1-worlds | g2p0 | \forall x.\mathit{hobbit}(w_{0}, x) \rightarrow \mathit{ride}(w_{0}, x)
+ch12.1-worlds | g2p1 | \exists x.\mathit{elf}(w_{0}, x) \land \mathit{sing}(w_{0}, x)
+ch12.1-worlds | g2p2 | UNSOLVED
+ch12.2-modals | g0p0 | \forall w'.\mathit{acc}(w_{0}, w') \rightarrow \mathit{ride}(w', f)
+ch12.2-modals | g0p0 | F | % ============================================================
+ch12.2-modals | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch12.2-modals | g0p0 | F | % Requires in your document preamble:
+ch12.2-modals | g0p0 | F | %   \usepackage{forest}
+ch12.2-modals | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+ch12.2-modals | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+ch12.2-modals | g0p0 | F | % ============================================================
+ch12.2-modals | g0p0 | F | % "Necessarily, Frodo rides."
+ch12.2-modals | g0p0 | F | \begin{forest}
+ch12.2-modals | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+ch12.2-modals | g0p0 | F |   [{\cnode{IP} \\ {$\forall w'.\mathit{acc}(w_{0}, w') \rightarrow \mathit{ride}(w', f)$} \\ {\footnotesize $t$} \\ \crule{IFA}}
+ch12.2-modals | g0p0 | F |     [{\cnode{Adv} \\ {$\lambda p.\forall w'.\mathit{acc}(w_{0}, w') \rightarrow p(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,t\rangle$} \\ \crule{NN}}
+ch12.2-modals | g0p0 | F |       [{\textit{necessarily} \\ {$\lambda p.\forall w'.\mathit{acc}(w_{0}, w') \rightarrow p(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,t\rangle$}}]
+ch12.2-modals | g0p0 | F |     ]
+ch12.2-modals | g0p0 | F |     [{\cnode{S} \\ {$\mathit{ride}(w_{0}, f)$} \\ {\footnotesize $t$} \\ \crule{FA}}
+ch12.2-modals | g0p0 | F |       [{\cnode{DP} \\ {$f$} \\ {\footnotesize $e$} \\ \crule{NN}}
+ch12.2-modals | g0p0 | F |         [{\textit{Frodo} \\ {$f$} \\ {\footnotesize $e$}}]
+ch12.2-modals | g0p0 | F |       ]
+ch12.2-modals | g0p0 | F |       [{\cnode{VP} \\ {$\lambda x.\mathit{ride}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+ch12.2-modals | g0p0 | F |         [{\textit{rides} \\ {$\lambda x.\mathit{ride}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+ch12.2-modals | g0p0 | F |       ]
+ch12.2-modals | g0p0 | F |     ]
+ch12.2-modals | g0p0 | F |   ]
+ch12.2-modals | g0p0 | F | \end{forest}
+ch12.2-modals | g0p0 | F | 
+ch12.2-modals | g0p1 | \forall w'.\mathit{acc}(w_{0}, w') \rightarrow \mathit{sing}(w', g)
+ch12.2-modals | g0p2 | \forall w'.\mathit{acc}(w_{0}, w') \rightarrow \mathit{find}(w', f, \iota x.\mathit{ring}(w', x))
+ch12.2-modals | g1p0 | \exists w'.\mathit{acc}(w_{0}, w') \land \mathit{rest}(w', a)
+ch12.2-modals | g1p1 | \exists w'.\mathit{acc}(w_{0}, w') \land \mathit{find}(w', g, \iota x.\mathit{ring}(w', x))
+ch12.2-modals | g2p0 | \forall w'.\mathit{deon\_acc}(w_{0}, w') \rightarrow \mathit{guard}(w', f, \iota x.\mathit{gate}(w', x))
+ch12.2-modals | g2p1 | \exists w'.\mathit{circ\_acc}(w_{0}, w') \land \mathit{sing}(w', s)
+ch12.2-modals | g2p2 | \exists w'.\mathit{epist\_acc}(w_{0}, w') \land \mathit{find}(w', \iota x.\mathit{elf}(w', x), \iota x.\mathit{ring}(w', x))
+ch12.3-intensional | g0p0 | \mathit{find}(w_{0}, f, \iota x.\mathit{ring}(w_{0}, x))
+ch12.3-intensional | g0p0 | F | % ============================================================
+ch12.3-intensional | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch12.3-intensional | g0p0 | F | % Requires in your document preamble:
+ch12.3-intensional | g0p0 | F | %   \usepackage{forest}
+ch12.3-intensional | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+ch12.3-intensional | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+ch12.3-intensional | g0p0 | F | % ============================================================
+ch12.3-intensional | g0p0 | F | % "Frodo finds the ring."
+ch12.3-intensional | g0p0 | F | \begin{forest}
+ch12.3-intensional | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+ch12.3-intensional | g0p0 | F |   [{\cnode{S} \\ {$\mathit{find}(w_{0}, f, \iota x.\mathit{ring}(w_{0}, x))$} \\ {\footnotesize $t$} \\ \crule{FA}}
+ch12.3-intensional | g0p0 | F |     [{\cnode{DP} \\ {$f$} \\ {\footnotesize $e$} \\ \crule{NN}}
+ch12.3-intensional | g0p0 | F |       [{\textit{Frodo} \\ {$f$} \\ {\footnotesize $e$}}]
+ch12.3-intensional | g0p0 | F |     ]
+ch12.3-intensional | g0p0 | F |     [{\cnode{VP} \\ {$\lambda x.\mathit{find}(w_{0}, x, \iota x.\mathit{ring}(w_{0}, x))$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{FA}}
+ch12.3-intensional | g0p0 | F |       [{\cnode{V} \\ {$\lambda y \lambda x.\mathit{find}(w_{0}, x, y)$} \\ {\footnotesize $\langle e,\langle e,t\rangle\rangle$} \\ \crule{NN}}
+ch12.3-intensional | g0p0 | F |         [{\textit{finds} \\ {$\lambda y \lambda x.\mathit{find}(w_{0}, x, y)$} \\ {\footnotesize $\langle e,\langle e,t\rangle\rangle$}}]
+ch12.3-intensional | g0p0 | F |       ]
+ch12.3-intensional | g0p0 | F |       [{\cnode{DP} \\ {$\iota x.\mathit{ring}(w_{0}, x)$} \\ {\footnotesize $e$} \\ \crule{FA}}
+ch12.3-intensional | g0p0 | F |         [{\cnode{D} \\ {$\lambda X.\iota x.X(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$} \\ \crule{NN}}
+ch12.3-intensional | g0p0 | F |           [{\textit{the} \\ {$\lambda X.\iota x.X(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$}}]
+ch12.3-intensional | g0p0 | F |         ]
+ch12.3-intensional | g0p0 | F |         [{\cnode{NP} \\ {$\lambda x.\mathit{ring}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+ch12.3-intensional | g0p0 | F |           [{\textit{ring} \\ {$\lambda x.\mathit{ring}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+ch12.3-intensional | g0p0 | F |         ]
+ch12.3-intensional | g0p0 | F |       ]
+ch12.3-intensional | g0p0 | F |     ]
+ch12.3-intensional | g0p0 | F |   ]
+ch12.3-intensional | g0p0 | F | \end{forest}
+ch12.3-intensional | g0p0 | F | 
+ch12.3-intensional | g0p1 | \mathit{see}(w_{0}, g, \iota x.\mathit{dragon}(w_{0}, x))
+ch12.3-intensional | i-gandalf-map | \mathit{seek}(w_{0}, g, \lambda w_{0} \lambda x.\mathit{map}(w_{0}, x))
+ch12.3-intensional | g1p1 | \mathit{seek}(w_{0}, s, \lambda w_{0} \lambda x.\mathit{ring}(w_{0}, x))
+ch12.3-intensional | g2p0 | UNSOLVED
+ch12.3-intensional | g2p1 | \mathit{seek}(w_{0}, f, \lambda w_{0} \lambda x.\mathit{dragon}(w_{0}, x))
+ch12.4-haveto | g0p0 | \forall w'.R(w_{0}, w') \rightarrow \mathit{ride}(w', f)
+ch12.4-haveto | g0p0 | F | % ============================================================
+ch12.4-haveto | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch12.4-haveto | g0p0 | F | % Requires in your document preamble:
+ch12.4-haveto | g0p0 | F | %   \usepackage{forest}
+ch12.4-haveto | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+ch12.4-haveto | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+ch12.4-haveto | g0p0 | F | % ============================================================
+ch12.4-haveto | g0p0 | F | % "Frodo has to ride. (context-supplied rules, no presupposition)"
+ch12.4-haveto | g0p0 | F | \begin{forest}
+ch12.4-haveto | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+ch12.4-haveto | g0p0 | F |   [{\cnode{ModP} \\ {$\forall w'.R(w_{0}, w') \rightarrow \mathit{ride}(w', f)$} \\ {\footnotesize $t$} \\ \crule{IFA}}
+ch12.4-haveto | g0p0 | F |     [{\cnode{Mod} \\ {$\lambda p.\forall w'.R(w_{0}, w') \rightarrow p(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,t\rangle$} \\ \crule{NN}}
+ch12.4-haveto | g0p0 | F |       [{\textit{have\_to\_bare} \\ {$\lambda p.\forall w'.R(w_{0}, w') \rightarrow p(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,t\rangle$}}]
+ch12.4-haveto | g0p0 | F |     ]
+ch12.4-haveto | g0p0 | F |     [{\cnode{S} \\ {$\mathit{ride}(w_{0}, f)$} \\ {\footnotesize $t$} \\ \crule{FA}}
+ch12.4-haveto | g0p0 | F |       [{\cnode{DP} \\ {$f$} \\ {\footnotesize $e$} \\ \crule{NN}}
+ch12.4-haveto | g0p0 | F |         [{\textit{Frodo} \\ {$f$} \\ {\footnotesize $e$}}]
+ch12.4-haveto | g0p0 | F |       ]
+ch12.4-haveto | g0p0 | F |       [{\cnode{VP} \\ {$\lambda x.\mathit{ride}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+ch12.4-haveto | g0p0 | F |         [{\textit{rides} \\ {$\lambda x.\mathit{ride}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+ch12.4-haveto | g0p0 | F |       ]
+ch12.4-haveto | g0p0 | F |     ]
+ch12.4-haveto | g0p0 | F |   ]
+ch12.4-haveto | g0p0 | F | \end{forest}
+ch12.4-haveto | g0p0 | F | 
+ch12.4-haveto | g0p1 | \forall w'.R(w_{0}, w') \rightarrow \mathit{guard}(w', g, \iota x.\mathit{gate}(w', x))
+ch12.4-haveto | g1p0 | \partial(\mathit{deontic}(R)) \land (\forall w'.R(w_{0}, w') \rightarrow \mathit{ride}(w', f))
+ch12.4-haveto | g1p1 | \partial(\mathit{deontic}(R)) \land (\forall w'.R(w_{0}, w') \rightarrow \mathit{guard}(w', g, \iota x.\mathit{gate}(w', x)))
+ch12.4-haveto | g2p0 | \partial(\mathit{deontic}(R)) \land (\exists w'.R(w_{0}, w') \land \mathit{ride}(w', f))
+ch12.4-haveto | g2p1 | \partial(\mathit{deontic}(R)) \land (\exists w'.R(w_{0}, w') \land \mathit{guard}(w', s, \iota x.\mathit{gate}(w', x)))
+ch12.5-attitudes | g0p0 | \forall w'.\mathit{dox}(w_{0}, g, w') \rightarrow \mathit{ride}(w', f)
+ch12.5-attitudes | g0p0 | F | % ============================================================
+ch12.5-attitudes | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch12.5-attitudes | g0p0 | F | % Requires in your document preamble:
+ch12.5-attitudes | g0p0 | F | %   \usepackage{forest}
+ch12.5-attitudes | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+ch12.5-attitudes | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+ch12.5-attitudes | g0p0 | F | % ============================================================
+ch12.5-attitudes | g0p0 | F | % "Gandalf believes Frodo rides."
+ch12.5-attitudes | g0p0 | F | \begin{forest}
+ch12.5-attitudes | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+ch12.5-attitudes | g0p0 | F |   [{\cnode{S} \\ {$\forall w'.\mathit{dox}(w_{0}, g, w') \rightarrow \mathit{ride}(w', f)$} \\ {\footnotesize $t$} \\ \crule{FA}}
+ch12.5-attitudes | g0p0 | F |     [{\cnode{DP} \\ {$g$} \\ {\footnotesize $e$} \\ \crule{NN}}
+ch12.5-attitudes | g0p0 | F |       [{\textit{Gandalf} \\ {$g$} \\ {\footnotesize $e$}}]
+ch12.5-attitudes | g0p0 | F |     ]
+ch12.5-attitudes | g0p0 | F |     [{\cnode{VP} \\ {$\lambda x.\forall w'.\mathit{dox}(w_{0}, x, w') \rightarrow \mathit{ride}(w', f)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{IFA}}
+ch12.5-attitudes | g0p0 | F |       [{\cnode{V} \\ {$\lambda p \lambda x.\forall w'.\mathit{dox}(w_{0}, x, w') \rightarrow p(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,\langle e,t\rangle\rangle$} \\ \crule{NN}}
+ch12.5-attitudes | g0p0 | F |         [{\textit{believes} \\ {$\lambda p \lambda x.\forall w'.\mathit{dox}(w_{0}, x, w') \rightarrow p(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,\langle e,t\rangle\rangle$}}]
+ch12.5-attitudes | g0p0 | F |       ]
+ch12.5-attitudes | g0p0 | F |       [{\cnode{CP} \\ {$\mathit{ride}(w_{0}, f)$} \\ {\footnotesize $t$} \\ \crule{NN}}
+ch12.5-attitudes | g0p0 | F |         [{\cnode{S} \\ {$\mathit{ride}(w_{0}, f)$} \\ {\footnotesize $t$} \\ \crule{FA}}
+ch12.5-attitudes | g0p0 | F |           [{\cnode{DP} \\ {$f$} \\ {\footnotesize $e$} \\ \crule{NN}}
+ch12.5-attitudes | g0p0 | F |             [{\textit{Frodo} \\ {$f$} \\ {\footnotesize $e$}}]
+ch12.5-attitudes | g0p0 | F |           ]
+ch12.5-attitudes | g0p0 | F |           [{\cnode{VP} \\ {$\lambda x.\mathit{ride}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+ch12.5-attitudes | g0p0 | F |             [{\textit{rides} \\ {$\lambda x.\mathit{ride}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+ch12.5-attitudes | g0p0 | F |           ]
+ch12.5-attitudes | g0p0 | F |         ]
+ch12.5-attitudes | g0p0 | F |       ]
+ch12.5-attitudes | g0p0 | F |     ]
+ch12.5-attitudes | g0p0 | F |   ]
+ch12.5-attitudes | g0p0 | F | \end{forest}
+ch12.5-attitudes | g0p0 | F | 
+ch12.5-attitudes | g0p1 | \forall w'.\mathit{dox}(w_{0}, f, w') \rightarrow \mathit{sing}(w', s)
+ch12.5-attitudes | g0p2 | \forall w'.\mathit{dox}(w_{0}, s, w') \rightarrow \mathit{read}(w', g, \iota x.\mathit{map}(w', x))
+ch12.5-attitudes | g1p0 | \forall w'.\mathit{boul}(w_{0}, f, w') \rightarrow \mathit{sing}(w', s)
+ch12.5-attitudes | g1p1 | \forall w'.\mathit{boul}(w_{0}, g, w') \rightarrow \mathit{find}(w', f, \iota x.\mathit{ring}(w', x))
+ch12.5-attitudes | g2p0 | \forall w'.\mathit{acc}(w_{0}, w') \rightarrow (\forall \mathit{w''}.\mathit{dox}(w', g, \mathit{w''}) \rightarrow \mathit{ride}(\mathit{w''}, f))
+ch12.5-attitudes | g2p1 | \forall w'.\mathit{dox}(w_{0}, g, w') \rightarrow (\forall \mathit{w''}.\mathit{acc}(w', \mathit{w''}) \rightarrow \mathit{sing}(\mathit{w''}, s))
+ch12.6-dere | i-every-hobbit | \forall w'.\mathit{dox}(w_{0}, s, w') \rightarrow (\forall x.\mathit{hobbit}(w', x) \rightarrow \mathit{find}(w', x, \iota x.\mathit{ring}(w', x)))
+ch12.6-dere | i-every-hobbit | F | % ============================================================
+ch12.6-dere | i-every-hobbit | F | % COMPOSE derivation export — compose.tstephen.com
+ch12.6-dere | i-every-hobbit | F | % Requires in your document preamble:
+ch12.6-dere | i-every-hobbit | F | %   \usepackage{forest}
+ch12.6-dere | i-every-hobbit | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+ch12.6-dere | i-every-hobbit | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+ch12.6-dere | i-every-hobbit | F | % ============================================================
+ch12.6-dere | i-every-hobbit | F | % "Sam believes every hobbit finds the ring. (de dicto)"
+ch12.6-dere | i-every-hobbit | F | \begin{forest}
+ch12.6-dere | i-every-hobbit | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+ch12.6-dere | i-every-hobbit | F |   [{\cnode{S} \\ {$\forall w'.\mathit{dox}(w_{0}, s, w') \rightarrow (\forall x.\mathit{hobbit}(w', x) \rightarrow \mathit{find}(w', x, \iota x.\mathit{ring}(w', x)))$} \\ {\footnotesize $t$} \\ \crule{FA}}
+ch12.6-dere | i-every-hobbit | F |     [{\cnode{DP} \\ {$s$} \\ {\footnotesize $e$} \\ \crule{NN}}
+ch12.6-dere | i-every-hobbit | F |       [{\textit{Sam} \\ {$s$} \\ {\footnotesize $e$}}]
+ch12.6-dere | i-every-hobbit | F |     ]
+ch12.6-dere | i-every-hobbit | F |     [{\cnode{VP} \\ {$\lambda x.\forall w'.\mathit{dox}(w_{0}, x, w') \rightarrow (\forall x.\mathit{hobbit}(w', x) \rightarrow \mathit{find}(w', x, \iota x.\mathit{ring}(w', x)))$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{IFA}}
+ch12.6-dere | i-every-hobbit | F |       [{\cnode{V} \\ {$\lambda p \lambda x.\forall w'.\mathit{dox}(w_{0}, x, w') \rightarrow p(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,\langle e,t\rangle\rangle$} \\ \crule{NN}}
+ch12.6-dere | i-every-hobbit | F |         [{\textit{believes} \\ {$\lambda p \lambda x.\forall w'.\mathit{dox}(w_{0}, x, w') \rightarrow p(w')$} \\ {\footnotesize $\langle \langle s,t\rangle,\langle e,t\rangle\rangle$}}]
+ch12.6-dere | i-every-hobbit | F |       ]
+ch12.6-dere | i-every-hobbit | F |       [{\cnode{CP} \\ {$\forall x.\mathit{hobbit}(w_{0}, x) \rightarrow \mathit{find}(w_{0}, x, \iota x.\mathit{ring}(w_{0}, x))$} \\ {\footnotesize $t$} \\ \crule{NN}}
+ch12.6-dere | i-every-hobbit | F |         [{\cnode{S} \\ {$\forall x.\mathit{hobbit}(w_{0}, x) \rightarrow \mathit{find}(w_{0}, x, \iota x.\mathit{ring}(w_{0}, x))$} \\ {\footnotesize $t$} \\ \crule{FA}}
+ch12.6-dere | i-every-hobbit | F |           [{\cnode{DP} \\ {$\lambda Y.\forall x.\mathit{hobbit}(w_{0}, x) \rightarrow Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,t\rangle$} \\ \crule{FA}}
+ch12.6-dere | i-every-hobbit | F |             [{\cnode{D} \\ {$\lambda X \lambda Y.\forall x.X(x) \rightarrow Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle$} \\ \crule{NN}}
+ch12.6-dere | i-every-hobbit | F |               [{\textit{every} \\ {$\lambda X \lambda Y.\forall x.X(x) \rightarrow Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle$}}]
+ch12.6-dere | i-every-hobbit | F |             ]
+ch12.6-dere | i-every-hobbit | F |             [{\cnode{NP} \\ {$\lambda x.\mathit{hobbit}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+ch12.6-dere | i-every-hobbit | F |               [{\textit{hobbit} \\ {$\lambda x.\mathit{hobbit}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+ch12.6-dere | i-every-hobbit | F |             ]
+ch12.6-dere | i-every-hobbit | F |           ]
+ch12.6-dere | i-every-hobbit | F |           [{\cnode{VP} \\ {$\lambda x.\mathit{find}(w_{0}, x, \iota x.\mathit{ring}(w_{0}, x))$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{FA}}
+ch12.6-dere | i-every-hobbit | F |             [{\cnode{V} \\ {$\lambda y \lambda x.\mathit{find}(w_{0}, x, y)$} \\ {\footnotesize $\langle e,\langle e,t\rangle\rangle$} \\ \crule{NN}}
+ch12.6-dere | i-every-hobbit | F |               [{\textit{finds} \\ {$\lambda y \lambda x.\mathit{find}(w_{0}, x, y)$} \\ {\footnotesize $\langle e,\langle e,t\rangle\rangle$}}]
+ch12.6-dere | i-every-hobbit | F |             ]
+ch12.6-dere | i-every-hobbit | F |             [{\cnode{DP} \\ {$\iota x.\mathit{ring}(w_{0}, x)$} \\ {\footnotesize $e$} \\ \crule{FA}}
+ch12.6-dere | i-every-hobbit | F |               [{\cnode{D} \\ {$\lambda X.\iota x.X(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$} \\ \crule{NN}}
+ch12.6-dere | i-every-hobbit | F |                 [{\textit{the} \\ {$\lambda X.\iota x.X(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$}}]
+ch12.6-dere | i-every-hobbit | F |               ]
+ch12.6-dere | i-every-hobbit | F |               [{\cnode{NP} \\ {$\lambda x.\mathit{ring}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+ch12.6-dere | i-every-hobbit | F |                 [{\textit{ring} \\ {$\lambda x.\mathit{ring}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+ch12.6-dere | i-every-hobbit | F |               ]
+ch12.6-dere | i-every-hobbit | F |             ]
+ch12.6-dere | i-every-hobbit | F |           ]
+ch12.6-dere | i-every-hobbit | F |         ]
+ch12.6-dere | i-every-hobbit | F |       ]
+ch12.6-dere | i-every-hobbit | F |     ]
+ch12.6-dere | i-every-hobbit | F |   ]
+ch12.6-dere | i-every-hobbit | F | \end{forest}
+ch12.6-dere | i-every-hobbit | F | 
+ch12.6-dere | i-some-elf-sings | \forall w'.\mathit{acc}(w_{0}, w') \rightarrow (\exists x.\mathit{elf}(w', x) \land \mathit{sing}(w', x))
+ch12.6-dere | i-a-hobbit | \forall w'.\mathit{dox}(w_{0}, s, w') \rightarrow (\exists x.\mathit{hobbit}(w', x) \land \mathit{find}(w', x, \iota x.\mathit{ring}(w', x)))
+ch12.6-dere | i-dragon | \forall w'.\mathit{dox}(w_{0}, g, w') \rightarrow (\exists x.\mathit{dragon}(w', x) \land \mathit{ride}(w', x))
+ch12.6-dere | i-elf | \forall w'.\mathit{boul}(w_{0}, f, w') \rightarrow (\exists x.\mathit{elf}(w', x) \land \mathit{sing}(w', x))
+ch12.6-dere | i-necessarily | \forall w'.\mathit{acc}(w_{0}, w') \rightarrow (\exists x.\mathit{hobbit}(w', x) \land \mathit{find}(w', x, \iota x.\mathit{ring}(w', x)))
+ch12.6-dere | i-he-wants | UNSOLVED
+ch12.7-worlds-times | g0p0 | \partial(t_{1} < \mathit{now}) \land \mathit{dawn} = t_{1} \land (\exists t'.t' \subseteq t_{1} \land \mathit{ride}(w_{0}, t', f))
+ch12.7-worlds-times | g0p0 | F | % ============================================================
+ch12.7-worlds-times | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch12.7-worlds-times | g0p0 | F | % Requires in your document preamble:
+ch12.7-worlds-times | g0p0 | F | %   \usepackage{forest}
+ch12.7-worlds-times | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+ch12.7-worlds-times | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+ch12.7-worlds-times | g0p0 | F | % ============================================================
+ch12.7-worlds-times | g0p0 | F | % "At dawn, Frodo rode."
+ch12.7-worlds-times | g0p0 | F | \begin{forest}
+ch12.7-worlds-times | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+ch12.7-worlds-times | g0p0 | F |   [{\cnode{TP} \\ {$\partial(t_{1} < \mathit{now}) \land \mathit{dawn} = t_{1} \land (\exists t'.t' \subseteq t_{1} \land \mathit{ride}(w_{0}, t', f))$} \\ {\footnotesize $t$} \\ \crule{FA}}
+ch12.7-worlds-times | g0p0 | F |     [{\cnode{PP} \\ {$\mathit{dawn}$} \\ {\footnotesize $i$} \\ \crule{FA}}
+ch12.7-worlds-times | g0p0 | F |       [{\cnode{P} \\ {$\lambda t.t$} \\ {\footnotesize $\langle i,i\rangle$} \\ \crule{NN}}
+ch12.7-worlds-times | g0p0 | F |         [{\textit{at} \\ {$\lambda t.t$} \\ {\footnotesize $\langle i,i\rangle$}}]
+ch12.7-worlds-times | g0p0 | F |       ]
+ch12.7-worlds-times | g0p0 | F |       [{\cnode{DP} \\ {$\mathit{dawn}$} \\ {\footnotesize $i$} \\ \crule{NN}}
+ch12.7-worlds-times | g0p0 | F |         [{\textit{dawn} \\ {$\mathit{dawn}$} \\ {\footnotesize $i$}}]
+ch12.7-worlds-times | g0p0 | F |       ]
+ch12.7-worlds-times | g0p0 | F |     ]
+ch12.7-worlds-times | g0p0 | F |     [{\cnode{TP} \\ {$t_{1} < \mathit{now} : \lambda t'.t' = t_{1} \land (\exists t'.t' \subseteq t_{1} \land \mathit{ride}(w_{0}, t', f))$} \\ {\footnotesize $\langle i,t\rangle$} \\ \crule{FA}}
+ch12.7-worlds-times | g0p0 | F |       [{\cnode{T\ensuremath{'}} \\ {$t_{1} < \mathit{now} : \lambda H \lambda t'.t' = t_{1} \land H(t_{1})$} \\ {\footnotesize $\langle \langle i,t\rangle,\langle i,t\rangle\rangle$} \\ \crule{FA}}
+ch12.7-worlds-times | g0p0 | F |         [{\textit{PAST*} \\ {$\lambda t : t < \mathit{now} \,.\, \lambda H \lambda t'.t' = t \land H(t)$} \\ {\footnotesize $\langle i,\langle \langle i,t\rangle,\langle i,t\rangle\rangle\rangle$}}]
+ch12.7-worlds-times | g0p0 | F |         [{\textit{T₁} \\ {$t_{1}$} \\ {\footnotesize $i$}}]
+ch12.7-worlds-times | g0p0 | F |       ]
+ch12.7-worlds-times | g0p0 | F |       [{\cnode{AspOrdP} \\ {$\lambda t.\exists t'.t' \subseteq t \land \mathit{ride}(w_{0}, t', f)$} \\ {\footnotesize $\langle i,t\rangle$} \\ \crule{FA}}
+ch12.7-worlds-times | g0p0 | F |         [{\textit{NPERF} \\ {$\lambda H \lambda t.H(t)$} \\ {\footnotesize $\langle \langle i,t\rangle,\langle i,t\rangle\rangle$}}]
+ch12.7-worlds-times | g0p0 | F |         [{\cnode{AspIncP} \\ {$\lambda t.\exists t'.t' \subseteq t \land \mathit{ride}(w_{0}, t', f)$} \\ {\footnotesize $\langle i,t\rangle$} \\ \crule{FA}}
+ch12.7-worlds-times | g0p0 | F |           [{\textit{PFV} \\ {$\lambda H \lambda t.\exists t'.t' \subseteq t \land H(t')$} \\ {\footnotesize $\langle \langle i,t\rangle,\langle i,t\rangle\rangle$}}]
+ch12.7-worlds-times | g0p0 | F |           [{\cnode{vP} \\ {$\lambda t.\mathit{ride}(w_{0}, t, f)$} \\ {\footnotesize $\langle i,t\rangle$} \\ \crule{FA}}
+ch12.7-worlds-times | g0p0 | F |             [{\cnode{DP} \\ {$f$} \\ {\footnotesize $e$} \\ \crule{NN}}
+ch12.7-worlds-times | g0p0 | F |               [{\textit{Frodo} \\ {$f$} \\ {\footnotesize $e$}}]
+ch12.7-worlds-times | g0p0 | F |             ]
+ch12.7-worlds-times | g0p0 | F |             [{\cnode{VP} \\ {$\lambda x \lambda t.\mathit{ride}(w_{0}, t, x)$} \\ {\footnotesize $\langle e,\langle i,t\rangle\rangle$} \\ \crule{NN}}
+ch12.7-worlds-times | g0p0 | F |               [{\textit{rides} \\ {$\lambda x \lambda t.\mathit{ride}(w_{0}, t, x)$} \\ {\footnotesize $\langle e,\langle i,t\rangle\rangle$}}]
+ch12.7-worlds-times | g0p0 | F |             ]
+ch12.7-worlds-times | g0p0 | F |           ]
+ch12.7-worlds-times | g0p0 | F |         ]
+ch12.7-worlds-times | g0p0 | F |       ]
+ch12.7-worlds-times | g0p0 | F |     ]
+ch12.7-worlds-times | g0p0 | F |   ]
+ch12.7-worlds-times | g0p0 | F | \end{forest}
+ch12.7-worlds-times | g0p0 | F | 
+ch12.7-worlds-times | g0p1 | \partial(t_{1} < \mathit{now}) \land \mathit{dusk} = t_{1} \land (\exists t'.t' \subseteq t_{1} \land \mathit{read}(w_{0}, t', g, \iota x.\mathit{map}(w_{0}, x)))
+ch12.7-worlds-times | g1p0 | \partial(t_{1} < \mathit{now}) \land (\forall w'.\mathit{acc}(w_{0}, w') \rightarrow \mathit{dawn} = t_{1} \land (\exists t'.t' \subseteq t_{1} \land \mathit{ride}(w', t', f)))
+ch12.7-worlds-times | g1p1 | \partial(t_{1} < \mathit{now}) \land (\exists w'.\mathit{acc}(w_{0}, w') \land \mathit{dusk} = t_{1} \land (\exists t'.t' \subseteq t_{1} \land \mathit{read}(w', t', g, \iota x.\mathit{map}(w', x))))
+ch12.7-worlds-times | g2p0 | \partial(t_{1} < \mathit{now}) \land (\forall w'.\mathit{dox}(w_{0}, g, w') \rightarrow \mathit{dawn} = t_{1} \land (\exists t'.t' \subseteq t_{1} \land \mathit{ride}(w', t', f)))
+ch12.7-worlds-times | g2p1 | \partial(t_{1} < \mathit{now}) \land (\forall w'.\mathit{boul}(w_{0}, f, w') \rightarrow \mathit{dawn} = t_{1} \land (\exists t'.t' \subseteq t_{1} \land \mathit{ride}(w', t', s)))
 ch6.1-fa | i-d1 | \mathit{run}(f)
 ch6.1-fa | i-d1 | F | % ============================================================
 ch6.1-fa | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
@@ -1756,6 +1521,241 @@ ch8.4-definedness | g1p0 | \partial(\exists x.\mathit{ring}(x)) \land (\forall x
 ch8.4-definedness | g1p1 | \partial(\exists x.\mathit{wizard}(x)) \land (\forall x.\mathit{wizard}(x) \rightarrow \mathit{wise}(x))
 ch8.4-definedness | g2p0 | \lnot (\partial(\exists x.\mathit{ring}(x)) \land (\forall x.\mathit{ring}(x) \rightarrow \mathit{golden}(x)))
 ch8.4-definedness | g3p0 | \exists x.\mathit{ring}(x) \land \mathit{golden}(x)
+ch9.1-coord | g0p0 | \mathit{sing}(f) \land \mathit{ride}(g)
+ch9.1-coord | g0p0 | F | % ============================================================
+ch9.1-coord | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch9.1-coord | g0p0 | F | % Requires in your document preamble:
+ch9.1-coord | g0p0 | F | %   \usepackage{forest}
+ch9.1-coord | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+ch9.1-coord | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+ch9.1-coord | g0p0 | F | % ============================================================
+ch9.1-coord | g0p0 | F | % "Frodo sings and Gandalf rides."
+ch9.1-coord | g0p0 | F | \begin{forest}
+ch9.1-coord | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+ch9.1-coord | g0p0 | F |   [{\cnode{S} \\ {$\mathit{sing}(f) \land \mathit{ride}(g)$} \\ {\footnotesize $t$} \\ \crule{FA}}
+ch9.1-coord | g0p0 | F |     [{\cnode{S} \\ {$\mathit{sing}(f)$} \\ {\footnotesize $t$} \\ \crule{FA}}
+ch9.1-coord | g0p0 | F |       [{\cnode{DP} \\ {$f$} \\ {\footnotesize $e$} \\ \crule{NN}}
+ch9.1-coord | g0p0 | F |         [{\textit{Frodo} \\ {$f$} \\ {\footnotesize $e$}}]
+ch9.1-coord | g0p0 | F |       ]
+ch9.1-coord | g0p0 | F |       [{\cnode{VP} \\ {$\lambda x.\mathit{sing}(x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+ch9.1-coord | g0p0 | F |         [{\textit{sings} \\ {$\lambda x.\mathit{sing}(x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+ch9.1-coord | g0p0 | F |       ]
+ch9.1-coord | g0p0 | F |     ]
+ch9.1-coord | g0p0 | F |     [{\cnode{\&S} \\ {$\lambda p.p \land \mathit{ride}(g)$} \\ {\footnotesize $\langle t,t\rangle$} \\ \crule{FA}}
+ch9.1-coord | g0p0 | F |       [{\cnode{\&} \\ {$\lambda q \lambda p.p \land q$} \\ {\footnotesize $\langle t,\langle t,t\rangle\rangle$} \\ \crule{NN}}
+ch9.1-coord | g0p0 | F |         [{\textit{andS} \\ {$\lambda q \lambda p.p \land q$} \\ {\footnotesize $\langle t,\langle t,t\rangle\rangle$}}]
+ch9.1-coord | g0p0 | F |       ]
+ch9.1-coord | g0p0 | F |       [{\cnode{S} \\ {$\mathit{ride}(g)$} \\ {\footnotesize $t$} \\ \crule{FA}}
+ch9.1-coord | g0p0 | F |         [{\cnode{DP} \\ {$g$} \\ {\footnotesize $e$} \\ \crule{NN}}
+ch9.1-coord | g0p0 | F |           [{\textit{Gandalf} \\ {$g$} \\ {\footnotesize $e$}}]
+ch9.1-coord | g0p0 | F |         ]
+ch9.1-coord | g0p0 | F |         [{\cnode{VP} \\ {$\lambda x.\mathit{ride}(x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+ch9.1-coord | g0p0 | F |           [{\textit{rides} \\ {$\lambda x.\mathit{ride}(x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+ch9.1-coord | g0p0 | F |         ]
+ch9.1-coord | g0p0 | F |       ]
+ch9.1-coord | g0p0 | F |     ]
+ch9.1-coord | g0p0 | F |   ]
+ch9.1-coord | g0p0 | F | \end{forest}
+ch9.1-coord | g0p0 | F | 
+ch9.1-coord | g0p1 | \mathit{rest}(f) \lor \mathit{sing}(g)
+ch9.1-coord | g0p2 | \mathit{guard}(a, \iota x.\mathit{ring}(x)) \land \mathit{read}(s, \iota x.\mathit{map}(x))
+ch9.1-coord | g1p0 | \mathit{ride}(f) \land \mathit{sing}(f)
+ch9.1-coord | g1p1 | \mathit{sing}(g) \lor \mathit{rest}(g)
+ch9.1-coord | g1p2 | \mathit{ride}(s) \land \mathit{guard}(s, \iota x.\mathit{ring}(x))
+ch9.1-coord | g2p0 | \mathit{carry}(f, \iota x.\mathit{ring}(x)) \land \mathit{guard}(f, \iota x.\mathit{ring}(x))
+ch9.1-coord | g2p1 | \mathit{find}(s, \iota x.\mathit{map}(x)) \land \mathit{read}(s, \iota x.\mathit{map}(x))
+ch9.1-coord | g3p0 | UNSOLVED
+ch9.1-coord | g3p1 | \mathit{ride}(f) \land \mathit{sing}(f)
+ch9.2-lift | g0p0 | (\forall x.\mathit{hobbit}(x) \rightarrow \mathit{ride}(x)) \land (\exists x.\mathit{elf}(x) \land \mathit{ride}(x))
+ch9.2-lift | g0p0 | F | % ============================================================
+ch9.2-lift | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch9.2-lift | g0p0 | F | % Requires in your document preamble:
+ch9.2-lift | g0p0 | F | %   \usepackage{forest}
+ch9.2-lift | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+ch9.2-lift | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+ch9.2-lift | g0p0 | F | % ============================================================
+ch9.2-lift | g0p0 | F | % "Every hobbit and some elf ride."
+ch9.2-lift | g0p0 | F | \begin{forest}
+ch9.2-lift | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+ch9.2-lift | g0p0 | F |   [{\cnode{S} \\ {$(\forall x.\mathit{hobbit}(x) \rightarrow \mathit{ride}(x)) \land (\exists x.\mathit{elf}(x) \land \mathit{ride}(x))$} \\ {\footnotesize $t$} \\ \crule{FA}}
+ch9.2-lift | g0p0 | F |     [{\cnode{DP} \\ {$\lambda P.(\forall x.\mathit{hobbit}(x) \rightarrow P(x)) \land (\exists x.\mathit{elf}(x) \land P(x))$} \\ {\footnotesize $\langle \langle e,t\rangle,t\rangle$} \\ \crule{FA}}
+ch9.2-lift | g0p0 | F |       [{\cnode{DP} \\ {$\lambda Y.\forall x.\mathit{hobbit}(x) \rightarrow Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,t\rangle$} \\ \crule{FA}}
+ch9.2-lift | g0p0 | F |         [{\cnode{D} \\ {$\lambda X \lambda Y.\forall x.X(x) \rightarrow Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle$} \\ \crule{NN}}
+ch9.2-lift | g0p0 | F |           [{\textit{every} \\ {$\lambda X \lambda Y.\forall x.X(x) \rightarrow Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle$}}]
+ch9.2-lift | g0p0 | F |         ]
+ch9.2-lift | g0p0 | F |         [{\cnode{NP} \\ {$\lambda x.\mathit{hobbit}(x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+ch9.2-lift | g0p0 | F |           [{\textit{hobbit} \\ {$\lambda x.\mathit{hobbit}(x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+ch9.2-lift | g0p0 | F |         ]
+ch9.2-lift | g0p0 | F |       ]
+ch9.2-lift | g0p0 | F |       [{\cnode{\&DP} \\ {$\lambda U \lambda P.U(P) \land (\exists x.\mathit{elf}(x) \land P(x))$} \\ {\footnotesize $\langle \langle \langle e,t\rangle,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle$} \\ \crule{FA}}
+ch9.2-lift | g0p0 | F |         [{\cnode{\&} \\ {$\lambda T \lambda U \lambda P.U(P) \land T(P)$} \\ {\footnotesize $\langle \langle \langle e,t\rangle,t\rangle,\langle \langle \langle e,t\rangle,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle\rangle$} \\ \crule{NN}}
+ch9.2-lift | g0p0 | F |           [{\textit{andDP} \\ {$\lambda T \lambda U \lambda P.U(P) \land T(P)$} \\ {\footnotesize $\langle \langle \langle e,t\rangle,t\rangle,\langle \langle \langle e,t\rangle,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle\rangle$}}]
+ch9.2-lift | g0p0 | F |         ]
+ch9.2-lift | g0p0 | F |         [{\cnode{DP} \\ {$\lambda Y.\exists x.\mathit{elf}(x) \land Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,t\rangle$} \\ \crule{FA}}
+ch9.2-lift | g0p0 | F |           [{\cnode{D} \\ {$\lambda X \lambda Y.\exists x.X(x) \land Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle$} \\ \crule{NN}}
+ch9.2-lift | g0p0 | F |             [{\textit{some} \\ {$\lambda X \lambda Y.\exists x.X(x) \land Y(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle \langle e,t\rangle,t\rangle\rangle$}}]
+ch9.2-lift | g0p0 | F |           ]
+ch9.2-lift | g0p0 | F |           [{\cnode{NP} \\ {$\lambda x.\mathit{elf}(x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+ch9.2-lift | g0p0 | F |             [{\textit{elf} \\ {$\lambda x.\mathit{elf}(x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+ch9.2-lift | g0p0 | F |           ]
+ch9.2-lift | g0p0 | F |         ]
+ch9.2-lift | g0p0 | F |       ]
+ch9.2-lift | g0p0 | F |     ]
+ch9.2-lift | g0p0 | F |     [{\cnode{VP} \\ {$\lambda x.\mathit{ride}(x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+ch9.2-lift | g0p0 | F |       [{\textit{rides} \\ {$\lambda x.\mathit{ride}(x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+ch9.2-lift | g0p0 | F |     ]
+ch9.2-lift | g0p0 | F |   ]
+ch9.2-lift | g0p0 | F | \end{forest}
+ch9.2-lift | g0p0 | F | 
+ch9.2-lift | g0p1 | (\exists x.\mathit{dwarf}(x) \land \mathit{sing}(x)) \lor (\forall x.\mathit{elf}(x) \rightarrow \mathit{sing}(x))
+ch9.2-lift | g1p0 | UNSOLVED
+ch9.2-lift | g1p1 | UNSOLVED
+ch9.2-lift | g1p2 | UNSOLVED
+ch9.3-mereology | g0p0 | f \oplus s
+ch9.3-mereology | g0p0 | F | % ============================================================
+ch9.3-mereology | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch9.3-mereology | g0p0 | F | % Requires in your document preamble:
+ch9.3-mereology | g0p0 | F | %   \usepackage{forest}
+ch9.3-mereology | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+ch9.3-mereology | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+ch9.3-mereology | g0p0 | F | % ============================================================
+ch9.3-mereology | g0p0 | F | % "Frodo and Sam (the sum f⊕s)."
+ch9.3-mereology | g0p0 | F | \begin{forest}
+ch9.3-mereology | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+ch9.3-mereology | g0p0 | F |   [{\cnode{DP} \\ {$f \oplus s$} \\ {\footnotesize $e$} \\ \crule{FA}}
+ch9.3-mereology | g0p0 | F |     [{\cnode{DP} \\ {$f$} \\ {\footnotesize $e$} \\ \crule{NN}}
+ch9.3-mereology | g0p0 | F |       [{\textit{Frodo} \\ {$f$} \\ {\footnotesize $e$}}]
+ch9.3-mereology | g0p0 | F |     ]
+ch9.3-mereology | g0p0 | F |     [{\cnode{\&DP} \\ {$\lambda z.z \oplus s$} \\ {\footnotesize $\langle e,e\rangle$} \\ \crule{FA}}
+ch9.3-mereology | g0p0 | F |       [{\cnode{\&} \\ {$\lambda y \lambda z.z \oplus y$} \\ {\footnotesize $\langle e,\langle e,e\rangle\rangle$} \\ \crule{NN}}
+ch9.3-mereology | g0p0 | F |         [{\textit{andE} \\ {$\lambda y \lambda z.z \oplus y$} \\ {\footnotesize $\langle e,\langle e,e\rangle\rangle$}}]
+ch9.3-mereology | g0p0 | F |       ]
+ch9.3-mereology | g0p0 | F |       [{\cnode{DP} \\ {$s$} \\ {\footnotesize $e$} \\ \crule{NN}}
+ch9.3-mereology | g0p0 | F |         [{\textit{Sam} \\ {$s$} \\ {\footnotesize $e$}}]
+ch9.3-mereology | g0p0 | F |       ]
+ch9.3-mereology | g0p0 | F |     ]
+ch9.3-mereology | g0p0 | F |   ]
+ch9.3-mereology | g0p0 | F | \end{forest}
+ch9.3-mereology | g0p0 | F | 
+ch9.3-mereology | g0p1 | f \oplus s \oplus a
+ch9.3-mereology | g0p2 | \mathit{carry\_coll}(g \oplus a, \iota x.\mathit{ring}(x))
+ch9.3-mereology | g1p0 | f \leq f \oplus s
+ch9.3-mereology | g1p1 | f \leq s \oplus g
+ch9.3-mereology | g2p0 | \lvert f \oplus s\rvert = \mathit{2}
+ch9.3-mereology | g2p1 | \lvert f \oplus s \oplus g\rvert = \mathit{3}
+ch9.3-mereology | g3p0 | \exists x.\lvert x\rvert = \mathit{2} \land {\ast}(\lambda x.\mathit{hobbit}(x))(x) \land \mathit{ride}(x)
+ch9.3-mereology | g3p1 | \exists x.\lvert x\rvert = \mathit{3} \land {\ast}(\lambda x.\mathit{elf}(x))(x) \land \mathit{sing}(x)
+ch9.4-plural | g0p0 | {\ast}\mathit{hobbit}
+ch9.4-plural | g0p0 | F | % ============================================================
+ch9.4-plural | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch9.4-plural | g0p0 | F | % Requires in your document preamble:
+ch9.4-plural | g0p0 | F | %   \usepackage{forest}
+ch9.4-plural | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+ch9.4-plural | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+ch9.4-plural | g0p0 | F | % ============================================================
+ch9.4-plural | g0p0 | F | % "hobbits (∗hobbit)"
+ch9.4-plural | g0p0 | F | \begin{forest}
+ch9.4-plural | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+ch9.4-plural | g0p0 | F |   [{\cnode{NP} \\ {${\ast}\mathit{hobbit}$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{FA}}
+ch9.4-plural | g0p0 | F |     [{\cnode{N} \\ {$\mathit{hobbit}$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+ch9.4-plural | g0p0 | F |       [{\textit{hobbit} \\ {$\mathit{hobbit}$} \\ {\footnotesize $\langle e,t\rangle$}}]
+ch9.4-plural | g0p0 | F |     ]
+ch9.4-plural | g0p0 | F |     [{\cnode{Pl} \\ {$\lambda P.{\ast}P$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle e,t\rangle\rangle$} \\ \crule{NN}}
+ch9.4-plural | g0p0 | F |       [{\textit{-s} \\ {$\lambda P.{\ast}P$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle e,t\rangle\rangle$}}]
+ch9.4-plural | g0p0 | F |     ]
+ch9.4-plural | g0p0 | F |   ]
+ch9.4-plural | g0p0 | F | \end{forest}
+ch9.4-plural | g0p0 | F | 
+ch9.4-plural | g0p1 | {\ast}\mathit{elf}
+ch9.4-plural | g0p2 | {\ast}\mathit{dwarf}
+ch9.4-plural | g1p0 | \iota x.{\ast}\mathit{hobbit}(x) \land (\forall y.{\ast}\mathit{hobbit}(y) \rightarrow y \leq x)
+ch9.4-plural | g1p1 | \iota x.{\ast}\mathit{elf}(x) \land (\forall y.{\ast}\mathit{elf}(y) \rightarrow y \leq x)
+ch9.4-plural | g2p0 | \mathit{ride}(\iota x.{\ast}\mathit{hobbit}(x) \land (\forall y.{\ast}\mathit{hobbit}(y) \rightarrow y \leq x))
+ch9.4-plural | g2p1 | \mathit{sing}(\iota x.{\ast}\mathit{elf}(x) \land (\forall y.{\ast}\mathit{elf}(y) \rightarrow y \leq x))
+ch9.4-plural | g3p0 | {\ast}\mathit{singer}
+ch9.4-plural | g3p1 | {\ast}\mathit{singer}(f \oplus s)
+ch9.4-plural | g3p2 | \exists x.{\ast}\mathit{singer}(x) \land \mathit{meet}(x)
+ch9.4-plural | g3p3 | \mathit{meet}(f \oplus s \oplus \mathit{pi})
+ch9.4-plural | g4p0 | \mathit{meet}({\textstyle\bigoplus}{\ast}\mathit{singer})
+ch9.4-plural | g4p1 | \mathit{meet}({\textstyle\bigoplus}(\lambda x.\lvert x\rvert = \mathit{2} \land {\ast}\mathit{singer}(x)))
+ch9.4-plural | g5p0 | \exists x.\lvert x\rvert = \mathit{2} \land {\ast}\mathit{singer}(x) \land \mathit{meet}(x)
+ch9.4-plural | i-supr-singers | \mathit{meet}(\iota x.{\ast}\mathit{singer}(x) \land (\forall y.{\ast}\mathit{singer}(y) \rightarrow y \leq x))
+ch9.4-plural | i-supr-two-singers | \mathit{meet}(\iota x.\lvert x\rvert = \mathit{2} \land {\ast}\mathit{singer}(x) \land (\forall y.\lvert y\rvert = \mathit{2} \land {\ast}\mathit{singer}(y) \rightarrow y \leq x))
+ch9.5-cumulative | i-dwarves-guarded | {\ast}\mathit{guard}(\iota x.{\ast}(\lambda x.\mathit{dwarf}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{dwarf}(x))(y) \rightarrow y \leq x))(\iota x.{\ast}(\lambda x.\mathit{ring}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{ring}(x))(y) \rightarrow y \leq x))
+ch9.5-cumulative | i-dwarves-guarded | F | % ============================================================
+ch9.5-cumulative | i-dwarves-guarded | F | % COMPOSE derivation export — compose.tstephen.com
+ch9.5-cumulative | i-dwarves-guarded | F | % Requires in your document preamble:
+ch9.5-cumulative | i-dwarves-guarded | F | %   \usepackage{forest}
+ch9.5-cumulative | i-dwarves-guarded | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+ch9.5-cumulative | i-dwarves-guarded | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+ch9.5-cumulative | i-dwarves-guarded | F | % ============================================================
+ch9.5-cumulative | i-dwarves-guarded | F | % "The dwarves guarded the rings. (cumulative)"
+ch9.5-cumulative | i-dwarves-guarded | F | \begin{forest}
+ch9.5-cumulative | i-dwarves-guarded | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+ch9.5-cumulative | i-dwarves-guarded | F |   [{\cnode{S} \\ {${\ast}\mathit{guard}(\iota x.{\ast}(\lambda x.\mathit{dwarf}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{dwarf}(x))(y) \rightarrow y \leq x))(\iota x.{\ast}(\lambda x.\mathit{ring}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{ring}(x))(y) \rightarrow y \leq x))$} \\ {\footnotesize $t$} \\ \crule{FA}}
+ch9.5-cumulative | i-dwarves-guarded | F |     [{\cnode{DP} \\ {$\iota x.{\ast}(\lambda x.\mathit{dwarf}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{dwarf}(x))(y) \rightarrow y \leq x)$} \\ {\footnotesize $e$} \\ \crule{FA}}
+ch9.5-cumulative | i-dwarves-guarded | F |       [{\cnode{D} \\ {$\lambda X.\iota x.X(x) \land (\forall y.X(y) \rightarrow y \leq x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$} \\ \crule{NN}}
+ch9.5-cumulative | i-dwarves-guarded | F |         [{\textit{theSUPR} \\ {$\lambda X.\iota x.X(x) \land (\forall y.X(y) \rightarrow y \leq x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$}}]
+ch9.5-cumulative | i-dwarves-guarded | F |       ]
+ch9.5-cumulative | i-dwarves-guarded | F |       [{\cnode{NP} \\ {${\ast}(\lambda x.\mathit{dwarf}(x))$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+ch9.5-cumulative | i-dwarves-guarded | F |         [{\textit{dwarves} \\ {${\ast}(\lambda x.\mathit{dwarf}(x))$} \\ {\footnotesize $\langle e,t\rangle$}}]
+ch9.5-cumulative | i-dwarves-guarded | F |       ]
+ch9.5-cumulative | i-dwarves-guarded | F |     ]
+ch9.5-cumulative | i-dwarves-guarded | F |     [{\cnode{VP} \\ {$\lambda x.{\ast}\mathit{guard}(x)(\iota x.{\ast}(\lambda x.\mathit{ring}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{ring}(x))(y) \rightarrow y \leq x))$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{FA}}
+ch9.5-cumulative | i-dwarves-guarded | F |       [{\cnode{V} \\ {$\lambda y \lambda x.{\ast}\mathit{guard}(x)(y)$} \\ {\footnotesize $\langle e,\langle e,t\rangle\rangle$} \\ \crule{NN}}
+ch9.5-cumulative | i-dwarves-guarded | F |         [{\textit{cum\_guard} \\ {$\lambda y \lambda x.{\ast}\mathit{guard}(x)(y)$} \\ {\footnotesize $\langle e,\langle e,t\rangle\rangle$}}]
+ch9.5-cumulative | i-dwarves-guarded | F |       ]
+ch9.5-cumulative | i-dwarves-guarded | F |       [{\cnode{DP} \\ {$\iota x.{\ast}(\lambda x.\mathit{ring}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{ring}(x))(y) \rightarrow y \leq x)$} \\ {\footnotesize $e$} \\ \crule{FA}}
+ch9.5-cumulative | i-dwarves-guarded | F |         [{\cnode{D} \\ {$\lambda X.\iota x.X(x) \land (\forall y.X(y) \rightarrow y \leq x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$} \\ \crule{NN}}
+ch9.5-cumulative | i-dwarves-guarded | F |           [{\textit{theSUPR} \\ {$\lambda X.\iota x.X(x) \land (\forall y.X(y) \rightarrow y \leq x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$}}]
+ch9.5-cumulative | i-dwarves-guarded | F |         ]
+ch9.5-cumulative | i-dwarves-guarded | F |         [{\cnode{NP} \\ {${\ast}(\lambda x.\mathit{ring}(x))$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+ch9.5-cumulative | i-dwarves-guarded | F |           [{\textit{rings} \\ {${\ast}(\lambda x.\mathit{ring}(x))$} \\ {\footnotesize $\langle e,t\rangle$}}]
+ch9.5-cumulative | i-dwarves-guarded | F |         ]
+ch9.5-cumulative | i-dwarves-guarded | F |       ]
+ch9.5-cumulative | i-dwarves-guarded | F |     ]
+ch9.5-cumulative | i-dwarves-guarded | F |   ]
+ch9.5-cumulative | i-dwarves-guarded | F | \end{forest}
+ch9.5-cumulative | i-dwarves-guarded | F | 
+ch9.5-cumulative | g0p1 | {\ast}\mathit{read}(\iota x.{\ast}(\lambda x.\mathit{elf}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{elf}(x))(y) \rightarrow y \leq x))(\iota x.{\ast}(\lambda x.\mathit{map}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{map}(x))(y) \rightarrow y \leq x))
+ch9.5-cumulative | g1p0 | UNSOLVED
+ch9.5-cumulative | g1p1 | {\ast}\mathit{carry}(\iota x.{\ast}(\lambda x.\mathit{hobbit}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{hobbit}(x))(y) \rightarrow y \leq x))(\iota x.{\ast}(\lambda x.\mathit{ring}(x))(x) \land (\forall y.{\ast}(\lambda x.\mathit{ring}(x))(y) \rightarrow y \leq x))
+ch9.6-fragment | g0p0 | {\ast}\mathit{smoke}(\mathit{mx} \oplus l)
+ch9.6-fragment | g0p0 | F | % ============================================================
+ch9.6-fragment | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch9.6-fragment | g0p0 | F | % Requires in your document preamble:
+ch9.6-fragment | g0p0 | F | %   \usepackage{forest}
+ch9.6-fragment | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+ch9.6-fragment | g0p0 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+ch9.6-fragment | g0p0 | F | % ============================================================
+ch9.6-fragment | g0p0 | F | % "Maxine and LaVerne smoke."
+ch9.6-fragment | g0p0 | F | \begin{forest}
+ch9.6-fragment | g0p0 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+ch9.6-fragment | g0p0 | F |   [{\cnode{S} \\ {${\ast}\mathit{smoke}(\mathit{mx} \oplus l)$} \\ {\footnotesize $t$} \\ \crule{FA}}
+ch9.6-fragment | g0p0 | F |     [{\cnode{DP} \\ {$\mathit{mx} \oplus l$} \\ {\footnotesize $e$} \\ \crule{FA}}
+ch9.6-fragment | g0p0 | F |       [{\cnode{DP} \\ {$\mathit{mx}$} \\ {\footnotesize $e$} \\ \crule{NN}}
+ch9.6-fragment | g0p0 | F |         [{\textit{Maxine} \\ {$\mathit{mx}$} \\ {\footnotesize $e$}}]
+ch9.6-fragment | g0p0 | F |       ]
+ch9.6-fragment | g0p0 | F |       [{\cnode{\&DP} \\ {$\lambda z.z \oplus l$} \\ {\footnotesize $\langle e,e\rangle$} \\ \crule{FA}}
+ch9.6-fragment | g0p0 | F |         [{\cnode{\&} \\ {$\lambda y \lambda z.z \oplus y$} \\ {\footnotesize $\langle e,\langle e,e\rangle\rangle$} \\ \crule{NN}}
+ch9.6-fragment | g0p0 | F |           [{\textit{andE} \\ {$\lambda y \lambda z.z \oplus y$} \\ {\footnotesize $\langle e,\langle e,e\rangle\rangle$}}]
+ch9.6-fragment | g0p0 | F |         ]
+ch9.6-fragment | g0p0 | F |         [{\cnode{DP} \\ {$l$} \\ {\footnotesize $e$} \\ \crule{NN}}
+ch9.6-fragment | g0p0 | F |           [{\textit{LaVerne} \\ {$l$} \\ {\footnotesize $e$}}]
+ch9.6-fragment | g0p0 | F |         ]
+ch9.6-fragment | g0p0 | F |       ]
+ch9.6-fragment | g0p0 | F |     ]
+ch9.6-fragment | g0p0 | F |     [{\cnode{VP} \\ {$\lambda x.{\ast}\mathit{smoke}(x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+ch9.6-fragment | g0p0 | F |       [{\textit{smoke} \\ {$\lambda x.{\ast}\mathit{smoke}(x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+ch9.6-fragment | g0p0 | F |     ]
+ch9.6-fragment | g0p0 | F |   ]
+ch9.6-fragment | g0p0 | F | \end{forest}
+ch9.6-fragment | g0p0 | F | 
+ch9.6-fragment | g0p1 | {\ast}\mathit{drink}(\mathit{mx} \oplus l \oplus \mathit{pt})
+ch9.6-fragment | g1p0 | {\ast}\mathit{catch}(\mathit{mx})(\mathit{su})
+ch9.6-fragment | g1p1 | {\ast}\mathit{catch}(\mathit{mx} \oplus l)(\mathit{my})
+ch9.6-fragment | g2p0 | \exists x.{\ast}\mathit{singer}(x) \land {\ast}\mathit{smoke}(x)
+ch9.6-fragment | g3p0 | UNSOLVED
 davidson-events | i-d1 | \lambda e.\mathit{kick}(\mathit{shem}, \mathit{shaun}, e)
 davidson-events | i-d1 | F | % ============================================================
 davidson-events | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com

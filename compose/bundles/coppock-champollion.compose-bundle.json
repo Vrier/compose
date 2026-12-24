@@ -19,22 +19,22 @@
       "title": "Definites & Possessives"
     },
     {
-      "prefix": "ch10",
+      "prefix": "ch9",
       "label": "§9",
       "title": "Coordination & Plurals"
     },
     {
-      "prefix": "ch11",
+      "prefix": "ch10",
       "label": "§10",
       "title": "Event Semantics"
     },
     {
-      "prefix": "ch12",
+      "prefix": "ch11",
       "label": "§11",
       "title": "Tense & Aspect"
     },
     {
-      "prefix": "ch13",
+      "prefix": "ch12",
       "label": "§12",
       "title": "Intensional Semantics"
     }
@@ -5989,7 +5989,7 @@
       }
     },
     {
-      "key": "ch10-coord",
+      "key": "ch9.1-coord",
       "title": "Coordination (§9.1)",
       "content": {
         "compose": 1,
@@ -6495,7 +6495,7 @@
       }
     },
     {
-      "key": "ch10-lift",
+      "key": "ch9.2-lift",
       "title": "DP Coordination & Montague Lift (§9.1)",
       "content": {
         "compose": 1,
@@ -6913,7 +6913,7 @@
       }
     },
     {
-      "key": "ch10-mereology",
+      "key": "ch9.3-mereology",
       "title": "Mereology: Sums and Parthood (§9.2)",
       "content": {
         "compose": 1,
@@ -7411,7 +7411,7 @@
       }
     },
     {
-      "key": "ch10-plural",
+      "key": "ch9.4-plural",
       "title": "Plurals & the Star Operator (§9.3)",
       "content": {
         "compose": 1,
@@ -8022,7 +8022,7 @@
       }
     },
     {
-      "key": "ch10-cumulative",
+      "key": "ch9.5-cumulative",
       "title": "Cumulative Readings (§9.4)",
       "content": {
         "compose": 1,
@@ -8451,7 +8451,7 @@
       }
     },
     {
-      "key": "ch10.5-fragment",
+      "key": "ch9.6-fragment",
       "title": "The Full Fragment (§9.5)",
       "content": {
         "compose": 1,
@@ -8762,7 +8762,7 @@
       }
     },
     {
-      "key": "ch11.1-dav",
+      "key": "ch10.1-dav",
       "title": "Davidsonian Event Semantics (§10.1)",
       "content": {
         "compose": 1,
@@ -9258,7 +9258,7 @@
       }
     },
     {
-      "key": "ch11.3-neodav",
+      "key": "ch10.2-neodav",
       "title": "Neo-Davidsonian Event Semantics (§10.1.1–10.2)",
       "content": {
         "compose": 1,
@@ -9899,7 +9899,371 @@
       }
     },
     {
-      "key": "ch11.4-continuation",
+      "key": "ch10.3-conjneg",
+      "title": "Conjunction & Negation in Event Semantics (§10.3–10.4)",
+      "content": {
+        "compose": 1,
+        "id": "ch11-conjneg",
+        "title": "Conjunction & Negation in Event Semantics (§10.3–10.4)",
+        "subtitle": "The event-predicate approach of §10.2, applied to VP coordination and negation, with the diagnostics that motivate the event-quantifier approach.",
+        "domain": {
+          "multiLetterNames": true,
+          "constants": {
+            "e": "f s g n a b l m o w sp",
+            "<v,e>": "agent theme"
+          },
+          "variables": {
+            "e": "x y z",
+            "v": "e e' e''",
+            "<v,t>": "V V'",
+            "t": "p q"
+          }
+        },
+        "lexicon": [
+          {
+            "words": [
+              "Frodo"
+            ],
+            "denotation": "f"
+          },
+          {
+            "words": [
+              "Sam"
+            ],
+            "denotation": "s"
+          },
+          {
+            "words": [
+              "Gandalf"
+            ],
+            "denotation": "g"
+          },
+          {
+            "words": [
+              "Sauron"
+            ],
+            "denotation": "n"
+          },
+          {
+            "words": [
+              "Aragorn"
+            ],
+            "denotation": "a"
+          },
+          {
+            "words": [
+              "Boromir"
+            ],
+            "denotation": "b"
+          },
+          {
+            "words": [
+              "Spot"
+            ],
+            "denotation": "sp"
+          },
+          {
+            "words": [
+              "barked",
+              "bark",
+              "barks"
+            ],
+            "denotation": "λe.bark(e)"
+          },
+          {
+            "words": [
+              "drank",
+              "drink",
+              "drinks"
+            ],
+            "denotation": "λe.drink(e)"
+          },
+          {
+            "words": [
+              "smoked",
+              "smoke",
+              "smokes"
+            ],
+            "denotation": "λe.smoke(e)"
+          },
+          {
+            "words": [
+              "fears",
+              "fear"
+            ],
+            "denotation": "λe.fear(e)"
+          },
+          {
+            "words": [
+              "helps",
+              "help"
+            ],
+            "denotation": "λe.help(e)"
+          },
+          {
+            "words": [
+              "loves",
+              "love"
+            ],
+            "denotation": "λe.love(e)"
+          },
+          {
+            "words": [
+              "sleeps",
+              "sleep",
+              "slept"
+            ],
+            "denotation": "λe.sleep(e)"
+          },
+          {
+            "words": [
+              "sings",
+              "sing",
+              "sang"
+            ],
+            "denotation": "λe.sing(e)"
+          },
+          {
+            "words": [
+              "runs",
+              "run",
+              "ran"
+            ],
+            "denotation": "λe.run(e)"
+          },
+          {
+            "words": [
+              "slowly"
+            ],
+            "denotation": "Le.slow(e)"
+          },
+          {
+            "words": [
+              "quickly"
+            ],
+            "denotation": "Le.quick(e)"
+          },
+          {
+            "words": [
+              "loudly"
+            ],
+            "denotation": "Le.loud(e)"
+          },
+          {
+            "words": [
+              "AGENT"
+            ],
+            "denotation": "agent"
+          },
+          {
+            "words": [
+              "THEME"
+            ],
+            "denotation": "theme"
+          },
+          {
+            "words": [
+              "andVP",
+              "and"
+            ],
+            "denotation": "λV'.λV.λe.[V(e) ∧ V'(e)]"
+          },
+          {
+            "words": [
+              "notVP"
+            ],
+            "denotation": "λV.λe.¬V(e)"
+          },
+          {
+            "words": [
+              "not"
+            ],
+            "denotation": "λV.¬∃e[V(e)]"
+          },
+          {
+            "words": [
+              "did"
+            ],
+            "denotation": "λV.V"
+          },
+          {
+            "words": [
+              "andSUM"
+            ],
+            "denotation": "λV'.λV.λe.∃e'[∃e''[e=e'⊕e'' ∧ V(e') ∧ V'(e'')]]"
+          }
+        ],
+        "rules": {
+          "composition": {
+            "functionApplication": true,
+            "nonBranchingNodes": true,
+            "predicateModification": true,
+            "predicateAbstraction": false
+          },
+          "typeShifts": [
+            "ec-v",
+            "ind"
+          ],
+          "quantifierRaising": false
+        },
+        "exercises": [
+          {
+            "id": "g0",
+            "title": "A. VP conjunction with one shared event",
+            "instructions": "On the event-predicate approach a VP is a set of events ⟨v,t⟩. The generalised conjunction schema gives andVP ↝ λV′.λV.λe.[V(e) ∧ V′(e)] at that type (57). It takes the right conjunct first and then the left, both by FA, giving one event predicate. AGENT takes the subject after the IND shift, the subject joins by Predicate Modification, and Existential Closure binds the single event. The prediction is one event that is both a smoking and a drinking.",
+            "items": [
+              {
+                "id": "g0p0",
+                "sentence": "Frodo smoked and drank.",
+                "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP smoked ] [.&VP [.& andVP ] [.VP drank ] ] ] ]",
+                "reading": {
+                  "section": "10.4"
+                },
+                "targets": [
+                  "∃e[agent(e)=f ∧ smoke(e) ∧ drink(e)]"
+                ]
+              },
+              {
+                "id": "g0p1",
+                "sentence": "Gandalf sang and slept.",
+                "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.VP sang ] [.&VP [.& andVP ] [.VP slept ] ] ] ]",
+                "reading": {
+                  "section": "10.4"
+                },
+                "targets": [
+                  "∃e[agent(e)=g ∧ sing(e) ∧ sleep(e)]"
+                ]
+              },
+              {
+                "id": "g0p2",
+                "sentence": "Sam ran and sang.",
+                "tree": "[.S [.DP [.θ AGENT ] [.DP Sam ] ] [.VP [.VP ran ] [.&VP [.& andVP ] [.VP sang ] ] ] ]",
+                "reading": {
+                  "section": "10.4"
+                },
+                "targets": [
+                  "∃e[agent(e)=s ∧ run(e) ∧ sing(e)]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "g1",
+            "title": "B. The single-event prediction",
+            "instructions": "Add a manner adverb to each conjunct. The single-event entry forces both predicates onto the same event, so the derivation makes one event both slow and quick. The event-quantifier entry for \"and\" (60) hands each conjunct its own event quantifier, and Exercise 3 of §10.4 asks for a demonstration that the contradiction is gone.",
+            "items": [
+              {
+                "id": "g1p0",
+                "sentence": "Frodo smoked slowly and drank quickly.",
+                "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP [.VP smoked ] [.AdvP slowly ] ] [.&VP [.& andVP ] [.VP [.VP drank ] [.AdvP quickly ] ] ] ] ]",
+                "reading": {
+                  "section": "10.4"
+                },
+                "targets": [
+                  "∃e[agent(e)=f ∧ slow(e) ∧ smoke(e) ∧ quick(e) ∧ drink(e)]"
+                ],
+                "note": "One event e is forced to be both slow and quick. The event-quantifier approach derives a two-event reading instead (§10.4; Event Quantifiers, group E)."
+              }
+            ]
+          },
+          {
+            "id": "g2",
+            "title": "C. Negation as complement: Hypothesis 2 (§10.3)",
+            "instructions": "notVP ↝ λV.λe.¬V(e), type ⟨⟨v,t⟩,⟨v,t⟩⟩ (47), maps the verb's event set to its complement, and the auxiliary did ↝ λV.V passes it up. The subject joins by Predicate Modification and Existential Closure binds the event. The result asserts only that some event by the subject is not a barking, true whenever Spot did anything besides barking. The textbook rejects this hypothesis on the strength of tree (49).",
+            "items": [
+              {
+                "id": "g2p0",
+                "sentence": "Spot didn't bark.",
+                "tree": "[.S [.DP [.θ AGENT ] [.DP Spot ] ] [.VP [.Aux did ] [.NegP [.Neg notVP ] [.VP bark ] ] ] ]",
+                "reading": {
+                  "section": "10.3"
+                },
+                "targets": [
+                  "∃e[agent(e)=sp ∧ ¬bark(e)]"
+                ],
+                "note": "Too weak: true whenever Spot does anything that is not a barking."
+              },
+              {
+                "id": "g2p1",
+                "sentence": "Frodo didn't sing.",
+                "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.Aux did ] [.NegP [.Neg notVP ] [.VP sing ] ] ] ]",
+                "reading": {
+                  "section": "10.3"
+                },
+                "targets": [
+                  "∃e[agent(e)=f ∧ ¬sing(e)]"
+                ],
+                "note": "Same problem: any non-singing event by Frodo verifies it."
+              }
+            ]
+          },
+          {
+            "id": "g3",
+            "title": "D. Negation over the event quantifier: Hypothesis 1 (§10.3)",
+            "instructions": "not ↝ λV.¬∃e[V(e)], type ⟨⟨v,t⟩,t⟩ (45), takes the event predicate of the whole clause and binds the event itself, so no Existential Closure is needed. Build the clause to an event predicate ⟨v,t⟩, then apply not by Function Application. The result says there is no such event, which is what \"Spot didn't bark\" means.",
+            "items": [
+              {
+                "id": "g3p0",
+                "sentence": "Spot didn't bark.",
+                "tree": "[.S [.Neg not ] [.S [.DP [.θ AGENT ] [.DP Spot ] ] [.VP bark ] ] ]",
+                "reading": {
+                  "section": "10.3"
+                },
+                "targets": [
+                  "¬∃e[agent(e)=sp ∧ bark(e)]"
+                ]
+              },
+              {
+                "id": "g3p1",
+                "sentence": "Frodo didn't love Sam.",
+                "tree": "[.S [.Neg not ] [.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP love ] [.DP [.θ THEME ] [.DP Sam ] ] ] ] ]",
+                "reading": {
+                  "section": "10.3"
+                },
+                "targets": [
+                  "¬∃e[agent(e)=f ∧ love(e) ∧ theme(e)=s]"
+                ]
+              },
+              {
+                "id": "g3p2",
+                "sentence": "Gandalf didn't sing.",
+                "tree": "[.S [.Neg not ] [.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP sing ] ] ]",
+                "reading": {
+                  "section": "10.3"
+                },
+                "targets": [
+                  "¬∃e[agent(e)=g ∧ sing(e)]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "sums",
+            "title": "E. A conjunction that sums events (Exercise 5)",
+            "instructions": "The event-predicate approach can keep the two events apart with another entry: andSUM ↝ λV′.λV.λe.∃e′∃e″[e = e′⊕e″ ∧ V(e′) ∧ V′(e″)]. The event of the sentence is the sum of a slow smoking and a quick drinking, and no event is both slow and quick. The book leaves the entry to the reader; this is one answer to it.",
+            "items": [
+              {
+                "id": "smoked-drank-sum",
+                "sentence": "Frodo smoked slowly and drank quickly.",
+                "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP [.VP smoked ] [.AdvP slowly ] ] [.&VP [.& andSUM ] [.VP [.VP drank ] [.AdvP quickly ] ] ] ] ]",
+                "targets": [
+                  "∃e[agent(e)=f ∧ ∃e'[∃e''[e=e'⊕e'' ∧ smoke(e') ∧ slow(e') ∧ drink(e'') ∧ quick(e'')]]]"
+                ],
+                "reading": {
+                  "section": "10.4"
+                }
+              }
+            ]
+          }
+        ],
+        "reading": {
+          "format": "latex",
+          "markdown": "# Chapter 10 · Negation and conjunction with event predicates\n\nIf a verb phrase denotes a set of events, *not* and *and* have to do something to\nsuch sets. The chapter tries the entries that suggest themselves and shows what\nthey predict.\n\n## 10.4 Conjunction in event semantics\n\nThe schema of §9.1 gives, at type `⟨v,t⟩`, *and* ↝ `λV′ . λV . λe . [V(e) ∧ V′(e)]`\n(57). *John smoked and drank* comes out as one event that is a smoking and a\ndrinking (59). The book rejects this: John may have smoked slowly and drunk\nquickly, and \"there is only one event for two such contradictory adverbs to\nmodify\".\n\nGroup A: the coordinated VP is type `⟨v,t⟩`, the subject joins by IND and PM, and\nEC binds the one event.\n\nGroup B: the same with an adverb in each conjunct. The formula makes one event\nslow and quick.\n\nA sum-based entry keeps to the approach: the event of the sentence is a sum, with one\npart for each verb phrase. The book asks for such an entry in Exercise 5, with the\nassumption that `θ(e ⊕ e′) = θ(e) ⊕ θ(e′)`.\n\nGroup E: `andSUM` is one answer. Each adverb joins its own verb before the coordinator\napplies.\n\n## 10.3 Negation in event semantics\n\n*Spot didn't bark* means that there is no barking by Spot (43). It lacks the\nreading that some event is not a barking by Spot (44), and \"negation always takes\nscope over the event quantifier\".\n\n**Hypothesis 1** (45): *not* ↝ `λV . ¬∃e.V(e)`, type `⟨⟨v,t⟩,t⟩`, takes the whole\nclause and binds the event itself. The truth conditions are right, and *not* has\nto be interpreted above the subject and above any modifier over the subject.\n\n**Hypothesis 2** (47): *not* ↝ `λV . λe . ¬V(e)`, type `⟨⟨v,t⟩,⟨v,t⟩⟩`, stays in\nplace and maps a set of events to its complement. The result (48) is true if Spot\ndid anything other than bark, and the hypothesis is ruled out.\n\nHypothesis 3 adds negative events and is set aside. Hypothesis 4 changes the\ntype of the verb and is the subject of the next worksheet.\n\nEngine note: the lexicon has Hypothesis 1 as `not` and Hypothesis 2 as `notVP`.\n*did* is the identity function.\n\nGroup C: `notVP` applies to the verb, *did* passes the result up, and EC binds the\nevent over the negation.\n\nGroup D: build the clause to type `⟨v,t⟩` and give it to `not`. No EC is needed.\n"
+        }
+      }
+    },
+    {
+      "key": "ch10.4-continuation",
       "title": "Event Quantifiers (§10.3–10.5)",
       "content": {
         "compose": 1,
@@ -10490,371 +10854,7 @@
       }
     },
     {
-      "key": "ch11.5-conjneg",
-      "title": "Conjunction & Negation in Event Semantics (§10.3–10.4)",
-      "content": {
-        "compose": 1,
-        "id": "ch11-conjneg",
-        "title": "Conjunction & Negation in Event Semantics (§10.3–10.4)",
-        "subtitle": "The event-predicate approach of §10.2, applied to VP coordination and negation, with the diagnostics that motivate the event-quantifier approach.",
-        "domain": {
-          "multiLetterNames": true,
-          "constants": {
-            "e": "f s g n a b l m o w sp",
-            "<v,e>": "agent theme"
-          },
-          "variables": {
-            "e": "x y z",
-            "v": "e e' e''",
-            "<v,t>": "V V'",
-            "t": "p q"
-          }
-        },
-        "lexicon": [
-          {
-            "words": [
-              "Frodo"
-            ],
-            "denotation": "f"
-          },
-          {
-            "words": [
-              "Sam"
-            ],
-            "denotation": "s"
-          },
-          {
-            "words": [
-              "Gandalf"
-            ],
-            "denotation": "g"
-          },
-          {
-            "words": [
-              "Sauron"
-            ],
-            "denotation": "n"
-          },
-          {
-            "words": [
-              "Aragorn"
-            ],
-            "denotation": "a"
-          },
-          {
-            "words": [
-              "Boromir"
-            ],
-            "denotation": "b"
-          },
-          {
-            "words": [
-              "Spot"
-            ],
-            "denotation": "sp"
-          },
-          {
-            "words": [
-              "barked",
-              "bark",
-              "barks"
-            ],
-            "denotation": "λe.bark(e)"
-          },
-          {
-            "words": [
-              "drank",
-              "drink",
-              "drinks"
-            ],
-            "denotation": "λe.drink(e)"
-          },
-          {
-            "words": [
-              "smoked",
-              "smoke",
-              "smokes"
-            ],
-            "denotation": "λe.smoke(e)"
-          },
-          {
-            "words": [
-              "fears",
-              "fear"
-            ],
-            "denotation": "λe.fear(e)"
-          },
-          {
-            "words": [
-              "helps",
-              "help"
-            ],
-            "denotation": "λe.help(e)"
-          },
-          {
-            "words": [
-              "loves",
-              "love"
-            ],
-            "denotation": "λe.love(e)"
-          },
-          {
-            "words": [
-              "sleeps",
-              "sleep",
-              "slept"
-            ],
-            "denotation": "λe.sleep(e)"
-          },
-          {
-            "words": [
-              "sings",
-              "sing",
-              "sang"
-            ],
-            "denotation": "λe.sing(e)"
-          },
-          {
-            "words": [
-              "runs",
-              "run",
-              "ran"
-            ],
-            "denotation": "λe.run(e)"
-          },
-          {
-            "words": [
-              "slowly"
-            ],
-            "denotation": "Le.slow(e)"
-          },
-          {
-            "words": [
-              "quickly"
-            ],
-            "denotation": "Le.quick(e)"
-          },
-          {
-            "words": [
-              "loudly"
-            ],
-            "denotation": "Le.loud(e)"
-          },
-          {
-            "words": [
-              "AGENT"
-            ],
-            "denotation": "agent"
-          },
-          {
-            "words": [
-              "THEME"
-            ],
-            "denotation": "theme"
-          },
-          {
-            "words": [
-              "andVP",
-              "and"
-            ],
-            "denotation": "λV'.λV.λe.[V(e) ∧ V'(e)]"
-          },
-          {
-            "words": [
-              "notVP"
-            ],
-            "denotation": "λV.λe.¬V(e)"
-          },
-          {
-            "words": [
-              "not"
-            ],
-            "denotation": "λV.¬∃e[V(e)]"
-          },
-          {
-            "words": [
-              "did"
-            ],
-            "denotation": "λV.V"
-          },
-          {
-            "words": [
-              "andSUM"
-            ],
-            "denotation": "λV'.λV.λe.∃e'[∃e''[e=e'⊕e'' ∧ V(e') ∧ V'(e'')]]"
-          }
-        ],
-        "rules": {
-          "composition": {
-            "functionApplication": true,
-            "nonBranchingNodes": true,
-            "predicateModification": true,
-            "predicateAbstraction": false
-          },
-          "typeShifts": [
-            "ec-v",
-            "ind"
-          ],
-          "quantifierRaising": false
-        },
-        "exercises": [
-          {
-            "id": "g0",
-            "title": "A. VP conjunction with one shared event",
-            "instructions": "On the event-predicate approach a VP is a set of events ⟨v,t⟩. The generalised conjunction schema gives andVP ↝ λV′.λV.λe.[V(e) ∧ V′(e)] at that type (57). It takes the right conjunct first and then the left, both by FA, giving one event predicate. AGENT takes the subject after the IND shift, the subject joins by Predicate Modification, and Existential Closure binds the single event. The prediction is one event that is both a smoking and a drinking.",
-            "items": [
-              {
-                "id": "g0p0",
-                "sentence": "Frodo smoked and drank.",
-                "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP smoked ] [.&VP [.& andVP ] [.VP drank ] ] ] ]",
-                "reading": {
-                  "section": "10.4"
-                },
-                "targets": [
-                  "∃e[agent(e)=f ∧ smoke(e) ∧ drink(e)]"
-                ]
-              },
-              {
-                "id": "g0p1",
-                "sentence": "Gandalf sang and slept.",
-                "tree": "[.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP [.VP sang ] [.&VP [.& andVP ] [.VP slept ] ] ] ]",
-                "reading": {
-                  "section": "10.4"
-                },
-                "targets": [
-                  "∃e[agent(e)=g ∧ sing(e) ∧ sleep(e)]"
-                ]
-              },
-              {
-                "id": "g0p2",
-                "sentence": "Sam ran and sang.",
-                "tree": "[.S [.DP [.θ AGENT ] [.DP Sam ] ] [.VP [.VP ran ] [.&VP [.& andVP ] [.VP sang ] ] ] ]",
-                "reading": {
-                  "section": "10.4"
-                },
-                "targets": [
-                  "∃e[agent(e)=s ∧ run(e) ∧ sing(e)]"
-                ]
-              }
-            ]
-          },
-          {
-            "id": "g1",
-            "title": "B. The single-event prediction",
-            "instructions": "Add a manner adverb to each conjunct. The single-event entry forces both predicates onto the same event, so the derivation makes one event both slow and quick. The event-quantifier entry for \"and\" (60) hands each conjunct its own event quantifier, and Exercise 3 of §10.4 asks for a demonstration that the contradiction is gone.",
-            "items": [
-              {
-                "id": "g1p0",
-                "sentence": "Frodo smoked slowly and drank quickly.",
-                "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP [.VP smoked ] [.AdvP slowly ] ] [.&VP [.& andVP ] [.VP [.VP drank ] [.AdvP quickly ] ] ] ] ]",
-                "reading": {
-                  "section": "10.4"
-                },
-                "targets": [
-                  "∃e[agent(e)=f ∧ slow(e) ∧ smoke(e) ∧ quick(e) ∧ drink(e)]"
-                ],
-                "note": "One event e is forced to be both slow and quick. The event-quantifier approach derives a two-event reading instead (§10.4; Event Quantifiers, group E)."
-              }
-            ]
-          },
-          {
-            "id": "g2",
-            "title": "C. Negation as complement: Hypothesis 2 (§10.3)",
-            "instructions": "notVP ↝ λV.λe.¬V(e), type ⟨⟨v,t⟩,⟨v,t⟩⟩ (47), maps the verb's event set to its complement, and the auxiliary did ↝ λV.V passes it up. The subject joins by Predicate Modification and Existential Closure binds the event. The result asserts only that some event by the subject is not a barking, true whenever Spot did anything besides barking. The textbook rejects this hypothesis on the strength of tree (49).",
-            "items": [
-              {
-                "id": "g2p0",
-                "sentence": "Spot didn't bark.",
-                "tree": "[.S [.DP [.θ AGENT ] [.DP Spot ] ] [.VP [.Aux did ] [.NegP [.Neg notVP ] [.VP bark ] ] ] ]",
-                "reading": {
-                  "section": "10.3"
-                },
-                "targets": [
-                  "∃e[agent(e)=sp ∧ ¬bark(e)]"
-                ],
-                "note": "Too weak: true whenever Spot does anything that is not a barking."
-              },
-              {
-                "id": "g2p1",
-                "sentence": "Frodo didn't sing.",
-                "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.Aux did ] [.NegP [.Neg notVP ] [.VP sing ] ] ] ]",
-                "reading": {
-                  "section": "10.3"
-                },
-                "targets": [
-                  "∃e[agent(e)=f ∧ ¬sing(e)]"
-                ],
-                "note": "Same problem: any non-singing event by Frodo verifies it."
-              }
-            ]
-          },
-          {
-            "id": "g3",
-            "title": "D. Negation over the event quantifier: Hypothesis 1 (§10.3)",
-            "instructions": "not ↝ λV.¬∃e[V(e)], type ⟨⟨v,t⟩,t⟩ (45), takes the event predicate of the whole clause and binds the event itself, so no Existential Closure is needed. Build the clause to an event predicate ⟨v,t⟩, then apply not by Function Application. The result says there is no such event, which is what \"Spot didn't bark\" means.",
-            "items": [
-              {
-                "id": "g3p0",
-                "sentence": "Spot didn't bark.",
-                "tree": "[.S [.Neg not ] [.S [.DP [.θ AGENT ] [.DP Spot ] ] [.VP bark ] ] ]",
-                "reading": {
-                  "section": "10.3"
-                },
-                "targets": [
-                  "¬∃e[agent(e)=sp ∧ bark(e)]"
-                ]
-              },
-              {
-                "id": "g3p1",
-                "sentence": "Frodo didn't love Sam.",
-                "tree": "[.S [.Neg not ] [.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP love ] [.DP [.θ THEME ] [.DP Sam ] ] ] ] ]",
-                "reading": {
-                  "section": "10.3"
-                },
-                "targets": [
-                  "¬∃e[agent(e)=f ∧ love(e) ∧ theme(e)=s]"
-                ]
-              },
-              {
-                "id": "g3p2",
-                "sentence": "Gandalf didn't sing.",
-                "tree": "[.S [.Neg not ] [.S [.DP [.θ AGENT ] [.DP Gandalf ] ] [.VP sing ] ] ]",
-                "reading": {
-                  "section": "10.3"
-                },
-                "targets": [
-                  "¬∃e[agent(e)=g ∧ sing(e)]"
-                ]
-              }
-            ]
-          },
-          {
-            "id": "sums",
-            "title": "E. A conjunction that sums events (Exercise 5)",
-            "instructions": "The event-predicate approach can keep the two events apart with another entry: andSUM ↝ λV′.λV.λe.∃e′∃e″[e = e′⊕e″ ∧ V(e′) ∧ V′(e″)]. The event of the sentence is the sum of a slow smoking and a quick drinking, and no event is both slow and quick. The book leaves the entry to the reader; this is one answer to it.",
-            "items": [
-              {
-                "id": "smoked-drank-sum",
-                "sentence": "Frodo smoked slowly and drank quickly.",
-                "tree": "[.S [.DP [.θ AGENT ] [.DP Frodo ] ] [.VP [.VP [.VP smoked ] [.AdvP slowly ] ] [.&VP [.& andSUM ] [.VP [.VP drank ] [.AdvP quickly ] ] ] ] ]",
-                "targets": [
-                  "∃e[agent(e)=f ∧ ∃e'[∃e''[e=e'⊕e'' ∧ smoke(e') ∧ slow(e') ∧ drink(e'') ∧ quick(e'')]]]"
-                ],
-                "reading": {
-                  "section": "10.4"
-                }
-              }
-            ]
-          }
-        ],
-        "reading": {
-          "format": "latex",
-          "markdown": "# Chapter 10 · Negation and conjunction with event predicates\n\nIf a verb phrase denotes a set of events, *not* and *and* have to do something to\nsuch sets. The chapter tries the entries that suggest themselves and shows what\nthey predict.\n\n## 10.4 Conjunction in event semantics\n\nThe schema of §9.1 gives, at type `⟨v,t⟩`, *and* ↝ `λV′ . λV . λe . [V(e) ∧ V′(e)]`\n(57). *John smoked and drank* comes out as one event that is a smoking and a\ndrinking (59). The book rejects this: John may have smoked slowly and drunk\nquickly, and \"there is only one event for two such contradictory adverbs to\nmodify\".\n\nGroup A: the coordinated VP is type `⟨v,t⟩`, the subject joins by IND and PM, and\nEC binds the one event.\n\nGroup B: the same with an adverb in each conjunct. The formula makes one event\nslow and quick.\n\nA sum-based entry keeps to the approach: the event of the sentence is a sum, with one\npart for each verb phrase. The book asks for such an entry in Exercise 5, with the\nassumption that `θ(e ⊕ e′) = θ(e) ⊕ θ(e′)`.\n\nGroup E: `andSUM` is one answer. Each adverb joins its own verb before the coordinator\napplies.\n\n## 10.3 Negation in event semantics\n\n*Spot didn't bark* means that there is no barking by Spot (43). It lacks the\nreading that some event is not a barking by Spot (44), and \"negation always takes\nscope over the event quantifier\".\n\n**Hypothesis 1** (45): *not* ↝ `λV . ¬∃e.V(e)`, type `⟨⟨v,t⟩,t⟩`, takes the whole\nclause and binds the event itself. The truth conditions are right, and *not* has\nto be interpreted above the subject and above any modifier over the subject.\n\n**Hypothesis 2** (47): *not* ↝ `λV . λe . ¬V(e)`, type `⟨⟨v,t⟩,⟨v,t⟩⟩`, stays in\nplace and maps a set of events to its complement. The result (48) is true if Spot\ndid anything other than bark, and the hypothesis is ruled out.\n\nHypothesis 3 adds negative events and is set aside. Hypothesis 4 changes the\ntype of the verb and is the subject of the next worksheet.\n\nEngine note: the lexicon has Hypothesis 1 as `not` and Hypothesis 2 as `notVP`.\n*did* is the identity function.\n\nGroup C: `notVP` applies to the verb, *did* passes the result up, and EC binds the\nevent over the negation.\n\nGroup D: build the clause to type `⟨v,t⟩` and give it to `not`. No EC is needed.\n"
-        }
-      }
-    },
-    {
-      "key": "ch12.1-times",
+      "key": "ch11.1-times",
       "title": "Tense (§11.2.5)",
       "content": {
         "compose": 1,
@@ -11294,7 +11294,7 @@
       }
     },
     {
-      "key": "ch12.2-aspects",
+      "key": "ch11.2-aspects",
       "title": "The Perfect (§11.2.4)",
       "content": {
         "compose": 1,
@@ -11648,7 +11648,7 @@
       }
     },
     {
-      "key": "ch12.3-future",
+      "key": "ch11.3-future",
       "title": "The Future: WOLL, will & would (§11.2.5)",
       "content": {
         "compose": 1,
@@ -11992,7 +11992,7 @@
       }
     },
     {
-      "key": "ch13.1-worlds",
+      "key": "ch12.1-worlds",
       "title": "World-Indexed Predicates (§12.3.2)",
       "content": {
         "compose": 1,
@@ -12427,7 +12427,7 @@
       }
     },
     {
-      "key": "ch13.2-modals",
+      "key": "ch12.2-modals",
       "title": "Modals: Necessity & Possibility (§12.4.4)",
       "content": {
         "compose": 1,
@@ -12851,7 +12851,7 @@
       }
     },
     {
-      "key": "ch13.3-intensional",
+      "key": "ch12.3-intensional",
       "title": "Intensional Transitive Verbs (§12.4.4)",
       "content": {
         "compose": 1,
@@ -13260,7 +13260,233 @@
       }
     },
     {
-      "key": "ch13.4-attitudes",
+      "key": "ch12.4-haveto",
+      "title": "Contextual Modal Base & Presupposition: have to (§12.5.1)",
+      "content": {
+        "compose": 1,
+        "id": "ch13-haveto",
+        "title": "Contextual Modal Base & Presupposition: have to (§12.5.1)",
+        "subtitle": "A context-supplied accessibility relation R, with a ∂-presupposition that R is deontic (the book's (51))",
+        "domain": {
+          "multiLetterNames": true,
+          "constants": {
+            "e": "f s g n a b"
+          },
+          "variables": {
+            "e": "x y z",
+            "s": "w0 w w' w''",
+            "<s,t>": "p q",
+            "<s,<s,t>>": "R",
+            "et": "P Q"
+          }
+        },
+        "lexicon": [
+          {
+            "words": [
+              "Frodo"
+            ],
+            "denotation": "f"
+          },
+          {
+            "words": [
+              "Sam"
+            ],
+            "denotation": "s"
+          },
+          {
+            "words": [
+              "Gandalf"
+            ],
+            "denotation": "g"
+          },
+          {
+            "words": [
+              "Sauron"
+            ],
+            "denotation": "n"
+          },
+          {
+            "words": [
+              "Aragorn"
+            ],
+            "denotation": "a"
+          },
+          {
+            "words": [
+              "Boromir"
+            ],
+            "denotation": "b"
+          },
+          {
+            "words": [
+              "rides",
+              "ride"
+            ],
+            "denotation": "Lx.ride(w0,x)"
+          },
+          {
+            "words": [
+              "sings",
+              "sing"
+            ],
+            "denotation": "Lx.sing(w0,x)"
+          },
+          {
+            "words": [
+              "rests",
+              "rest"
+            ],
+            "denotation": "Lx.rest(w0,x)"
+          },
+          {
+            "words": [
+              "guards",
+              "guard"
+            ],
+            "denotation": "Ly.Lx.guard(w0,x,y)"
+          },
+          {
+            "words": [
+              "gate"
+            ],
+            "denotation": "Lx.gate(w0,x)"
+          },
+          {
+            "words": [
+              "the"
+            ],
+            "denotation": "LX.Ix.X(x)"
+          },
+          {
+            "words": [
+              "have_to_bare",
+              "must_bare"
+            ],
+            "denotation": "Lp.Aw'[R(w0)(w') -> p(w')]"
+          },
+          {
+            "words": [
+              "have_to",
+              "has_to",
+              "must"
+            ],
+            "denotation": "Lp.[∂(deontic(R)) & Aw'[R(w0)(w') -> p(w')]]"
+          },
+          {
+            "words": [
+              "allowed_to",
+              "may"
+            ],
+            "denotation": "Lp.[∂(deontic(R)) & Ew'[R(w0)(w') & p(w')]]"
+          }
+        ],
+        "rules": {
+          "composition": {
+            "functionApplication": true,
+            "nonBranchingNodes": true,
+            "predicateModification": false,
+            "predicateAbstraction": true,
+            "intensionalFunctionApplication": true
+          },
+          "quantifierRaising": true
+        },
+        "exercises": [
+          {
+            "id": "g0",
+            "title": "A. A contextual modal base",
+            "instructions": "The modal verb \"have to\" is unambiguously deontic in flavour, while the rules in force vary with context (the rules of the country, the rules of the house). A free variable R models this, of type ⟨s,⟨s,t⟩⟩ whose value the context supplies, a relation between worlds: have_to_bare ↝ λp.∀w′[R(w0)(w′) → p(w′)]. R(w0)(w′) says w′ conforms to the contextually relevant rules in force at the evaluation world w0. The modal takes the intension of its clausal sister by IFA, as necessarily does.",
+            "items": [
+              {
+                "id": "g0p0",
+                "sentence": "Frodo has to ride. (context-supplied rules, no presupposition)",
+                "tree": "[.ModP [.Mod have_to_bare ] [.S [.DP Frodo ] [.VP rides ] ] ]",
+                "reading": {
+                  "section": "12.5.1"
+                },
+                "targets": [
+                  "∀w'[R(w0)(w') → ride(w',f)]"
+                ]
+              },
+              {
+                "id": "g0p1",
+                "sentence": "Gandalf has to guard the gate. (context-supplied rules)",
+                "tree": "[.ModP [.Mod have_to_bare ] [.S [.DP Gandalf ] [.VP [.V guards ] [.DP [.D the ] [.NP gate ] ] ] ] ]",
+                "reading": {
+                  "section": "12.5.1"
+                },
+                "targets": [
+                  "∀w'[R(w0)(w') → guard(w',g,ιz[gate(w',z)])]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "g1",
+            "title": "B. have to: R presupposed to be deontic (51)",
+            "instructions": "The bare entry in A places no constraints on R, so context could supply any relation. The textbook's entry has the relation with a superscript \"deon\", which stands for R with the presupposition that it is deontic. With ∂ that is have_to ↝ λp.[∂(deontic(R)) ∧ ∀w′[R(w0)(w′) → p(w′)]]. The ∂(deontic(R)) conjunct presupposes, without asserting, that the contextual relation is a genuinely deontic one. Compare the result with A, where the presuppositional ∂ conjunct is the only difference.",
+            "items": [
+              {
+                "id": "g1p0",
+                "sentence": "Frodo has to ride. (presupposing R is deontic)",
+                "tree": "[.ModP [.Mod have_to ] [.S [.DP Frodo ] [.VP rides ] ] ]",
+                "reading": {
+                  "section": "12.5.1"
+                },
+                "targets": [
+                  "∂(deontic(R)) ∧ ∀w'[R(w0)(w') → ride(w',f)]"
+                ]
+              },
+              {
+                "id": "g1p1",
+                "sentence": "Gandalf has to guard the gate. (presupposing R is deontic)",
+                "tree": "[.ModP [.Mod have_to ] [.S [.DP Gandalf ] [.VP [.V guards ] [.DP [.D the ] [.NP gate ] ] ] ] ]",
+                "reading": {
+                  "section": "12.5.1"
+                },
+                "targets": [
+                  "∂(deontic(R)) ∧ ∀w'[R(w0)(w') → guard(w',g,ιz[gate(w',z)])]"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "g2",
+            "title": "C. allowed to: the existential deontic dual",
+            "instructions": "Deontic possibility (permission) is the existential dual of deontic necessity (obligation), over the same contextual modal base R: allowed_to ↝ λp.[∂(deontic(R)) ∧ ∃w′[R(w0)(w′) ∧ p(w′)]]. The presupposition is identical and the force flips from ∀…→ to ∃…∧. \"Have to\" and \"allowed to\" relate as duals exactly as necessarily and possibly do.",
+            "items": [
+              {
+                "id": "g2p0",
+                "sentence": "Frodo is allowed to ride.",
+                "tree": "[.ModP [.Mod allowed_to ] [.S [.DP Frodo ] [.VP rides ] ] ]",
+                "reading": {
+                  "section": "12.5.1"
+                },
+                "targets": [
+                  "∂(deontic(R)) ∧ ∃w'[R(w0)(w') ∧ ride(w',f)]"
+                ]
+              },
+              {
+                "id": "g2p1",
+                "sentence": "Sam is allowed to guard the gate.",
+                "tree": "[.ModP [.Mod allowed_to ] [.S [.DP Sam ] [.VP [.V guards ] [.DP [.D the ] [.NP gate ] ] ] ] ]",
+                "reading": {
+                  "section": "12.5.1"
+                },
+                "targets": [
+                  "∂(deontic(R)) ∧ ∃w'[R(w0)(w') ∧ guard(w',s,ιz[gate(w',z)])]"
+                ]
+              }
+            ]
+          }
+        ],
+        "reading": {
+          "format": "latex",
+          "markdown": "# Chapter 12 · have to\n\n*have to* is always about rules, and which rules depends on the context. The entry\nhas a free variable for them and a presupposition about its value.\n\n## 12.5.1 Modal flavour\n\n*have to* is \"unambiguously deontic in flavor\". The rules it is about vary with the\ncontext: the law of the land in one, the rules of the house in another.\n\n**have to** (51): `λp . ∀w′[R(w₀)(w′) → p(w′)]`, with R a free variable of type\n`⟨s,⟨s,t⟩⟩`. The assignment supplies the relation. The book writes R with the\nsuperscript *deon*, which presupposes that the relation is deontic.\n\nThe superscript is the device it uses for gender on pronouns and for tense:\ncontent that restricts a variable without being asserted (§8.3.2, §11.2.5).\n\n**Possibility**: the entries for *possibly* are \"analogous, using existential\ninstead of universal quantification\" (55).\n\nEngine note: `∂(deontic(R))` is the presupposition written as a conjunct (§8.2.2).\n`have_to_bare` is the entry without it, and `allowed_to`, with `∃` and `∧`, is this\nset's.\n\nGroup A: IFA joins the modal and its clause. R and the `w₀` of the modal stay free\nin the result.\n\nGroup B: the same derivation. The presupposition comes out as the first conjunct\nand has no world in it.\n\nGroup C: the dual of group B. The presupposition is the same.\n"
+        }
+      }
+    },
+    {
+      "key": "ch12.5-attitudes",
       "title": "Propositional Attitudes (§12.5.2)",
       "content": {
         "compose": 1,
@@ -13674,7 +13900,7 @@
       }
     },
     {
-      "key": "ch13.5-dere",
+      "key": "ch12.6-dere",
       "title": "De dicto and de re (§12.6)",
       "content": {
         "compose": 1,
@@ -14107,7 +14333,7 @@
       }
     },
     {
-      "key": "ch13.6-worlds-times",
+      "key": "ch12.7-worlds-times",
       "title": "Worlds & Times Combined (§11–12)",
       "content": {
         "compose": 1,
@@ -14447,232 +14673,6 @@
         "reading": {
           "format": "latex",
           "markdown": "# Chapters 11 and 12 · Worlds and times together\n\nThe verbs of this set take a world, a time and their participants. The rules of\nthe two chapters apply without change.\n\n## 11.2.5 Tense\n\n**Verbs**: *rides* ↝ `λx . λt . ride(w₀,t,x)`, type `⟨e,⟨i,t⟩⟩`, with `w₀` free\n(§11.2.2, §12.3.2).\n\n**PFV** (40): `λH . λt . ∃t′[t′ ⊆ t ∧ H(t′)]`. **NPERF** (44) adds nothing. **T₁** (45)\ndenotes the reference time, which the past tense presupposes to precede the time\nof speech (47).\n\nEngine note: `PAST*` is the answer to Exercise 10 given in the Tense worksheet, a\npast tense that takes a modifier. The combination of the two chapters is this\nset's. The book takes up tense with modality in chapter 13.\n\nGroup A: the steps are those of the Tense worksheet. The formula has two free\nvariables, `w₀` and `t1`.\n\n## 12.4.4 Composition rules for an intensional fragment\n\n**IFA**: the operator takes `λw₀.β′`, the intension of the clause beside it. **necessarily**\n(43): `λp . ∀w′[acc(w₀)(w′) → p(w′)]`.\n\nGroup B: the clause is of type t and complete as to its times before IFA binds its\nworld.\n\n## 12.5.2 Propositional attitudes\n\n**believes** (56): `λp . λx . ∀w′[dox(w₀)(x,w′) → p(w′)]`. *hopes* has the relation of\n*wants* (57) in this set, an entry the book does not give.\n\nGroup C: IFA under the verb, FA with the subject.\n\nEngine note: the presupposition of the past tense mentions no world, so\n`∂(t1 < now)` stands in front of the quantifier over worlds in groups B and C.\n"
-        }
-      }
-    },
-    {
-      "key": "ch13.7-haveto",
-      "title": "Contextual Modal Base & Presupposition: have to (§12.5.1)",
-      "content": {
-        "compose": 1,
-        "id": "ch13-haveto",
-        "title": "Contextual Modal Base & Presupposition: have to (§12.5.1)",
-        "subtitle": "A context-supplied accessibility relation R, with a ∂-presupposition that R is deontic (the book's (51))",
-        "domain": {
-          "multiLetterNames": true,
-          "constants": {
-            "e": "f s g n a b"
-          },
-          "variables": {
-            "e": "x y z",
-            "s": "w0 w w' w''",
-            "<s,t>": "p q",
-            "<s,<s,t>>": "R",
-            "et": "P Q"
-          }
-        },
-        "lexicon": [
-          {
-            "words": [
-              "Frodo"
-            ],
-            "denotation": "f"
-          },
-          {
-            "words": [
-              "Sam"
-            ],
-            "denotation": "s"
-          },
-          {
-            "words": [
-              "Gandalf"
-            ],
-            "denotation": "g"
-          },
-          {
-            "words": [
-              "Sauron"
-            ],
-            "denotation": "n"
-          },
-          {
-            "words": [
-              "Aragorn"
-            ],
-            "denotation": "a"
-          },
-          {
-            "words": [
-              "Boromir"
-            ],
-            "denotation": "b"
-          },
-          {
-            "words": [
-              "rides",
-              "ride"
-            ],
-            "denotation": "Lx.ride(w0,x)"
-          },
-          {
-            "words": [
-              "sings",
-              "sing"
-            ],
-            "denotation": "Lx.sing(w0,x)"
-          },
-          {
-            "words": [
-              "rests",
-              "rest"
-            ],
-            "denotation": "Lx.rest(w0,x)"
-          },
-          {
-            "words": [
-              "guards",
-              "guard"
-            ],
-            "denotation": "Ly.Lx.guard(w0,x,y)"
-          },
-          {
-            "words": [
-              "gate"
-            ],
-            "denotation": "Lx.gate(w0,x)"
-          },
-          {
-            "words": [
-              "the"
-            ],
-            "denotation": "LX.Ix.X(x)"
-          },
-          {
-            "words": [
-              "have_to_bare",
-              "must_bare"
-            ],
-            "denotation": "Lp.Aw'[R(w0)(w') -> p(w')]"
-          },
-          {
-            "words": [
-              "have_to",
-              "has_to",
-              "must"
-            ],
-            "denotation": "Lp.[∂(deontic(R)) & Aw'[R(w0)(w') -> p(w')]]"
-          },
-          {
-            "words": [
-              "allowed_to",
-              "may"
-            ],
-            "denotation": "Lp.[∂(deontic(R)) & Ew'[R(w0)(w') & p(w')]]"
-          }
-        ],
-        "rules": {
-          "composition": {
-            "functionApplication": true,
-            "nonBranchingNodes": true,
-            "predicateModification": false,
-            "predicateAbstraction": true,
-            "intensionalFunctionApplication": true
-          },
-          "quantifierRaising": true
-        },
-        "exercises": [
-          {
-            "id": "g0",
-            "title": "A. A contextual modal base",
-            "instructions": "The modal verb \"have to\" is unambiguously deontic in flavour, while the rules in force vary with context (the rules of the country, the rules of the house). A free variable R models this, of type ⟨s,⟨s,t⟩⟩ whose value the context supplies, a relation between worlds: have_to_bare ↝ λp.∀w′[R(w0)(w′) → p(w′)]. R(w0)(w′) says w′ conforms to the contextually relevant rules in force at the evaluation world w0. The modal takes the intension of its clausal sister by IFA, as necessarily does.",
-            "items": [
-              {
-                "id": "g0p0",
-                "sentence": "Frodo has to ride. (context-supplied rules, no presupposition)",
-                "tree": "[.ModP [.Mod have_to_bare ] [.S [.DP Frodo ] [.VP rides ] ] ]",
-                "reading": {
-                  "section": "12.5.1"
-                },
-                "targets": [
-                  "∀w'[R(w0)(w') → ride(w',f)]"
-                ]
-              },
-              {
-                "id": "g0p1",
-                "sentence": "Gandalf has to guard the gate. (context-supplied rules)",
-                "tree": "[.ModP [.Mod have_to_bare ] [.S [.DP Gandalf ] [.VP [.V guards ] [.DP [.D the ] [.NP gate ] ] ] ] ]",
-                "reading": {
-                  "section": "12.5.1"
-                },
-                "targets": [
-                  "∀w'[R(w0)(w') → guard(w',g,ιz[gate(w',z)])]"
-                ]
-              }
-            ]
-          },
-          {
-            "id": "g1",
-            "title": "B. have to: R presupposed to be deontic (51)",
-            "instructions": "The bare entry in A places no constraints on R, so context could supply any relation. The textbook's entry has the relation with a superscript \"deon\", which stands for R with the presupposition that it is deontic. With ∂ that is have_to ↝ λp.[∂(deontic(R)) ∧ ∀w′[R(w0)(w′) → p(w′)]]. The ∂(deontic(R)) conjunct presupposes, without asserting, that the contextual relation is a genuinely deontic one. Compare the result with A, where the presuppositional ∂ conjunct is the only difference.",
-            "items": [
-              {
-                "id": "g1p0",
-                "sentence": "Frodo has to ride. (presupposing R is deontic)",
-                "tree": "[.ModP [.Mod have_to ] [.S [.DP Frodo ] [.VP rides ] ] ]",
-                "reading": {
-                  "section": "12.5.1"
-                },
-                "targets": [
-                  "∂(deontic(R)) ∧ ∀w'[R(w0)(w') → ride(w',f)]"
-                ]
-              },
-              {
-                "id": "g1p1",
-                "sentence": "Gandalf has to guard the gate. (presupposing R is deontic)",
-                "tree": "[.ModP [.Mod have_to ] [.S [.DP Gandalf ] [.VP [.V guards ] [.DP [.D the ] [.NP gate ] ] ] ] ]",
-                "reading": {
-                  "section": "12.5.1"
-                },
-                "targets": [
-                  "∂(deontic(R)) ∧ ∀w'[R(w0)(w') → guard(w',g,ιz[gate(w',z)])]"
-                ]
-              }
-            ]
-          },
-          {
-            "id": "g2",
-            "title": "C. allowed to: the existential deontic dual",
-            "instructions": "Deontic possibility (permission) is the existential dual of deontic necessity (obligation), over the same contextual modal base R: allowed_to ↝ λp.[∂(deontic(R)) ∧ ∃w′[R(w0)(w′) ∧ p(w′)]]. The presupposition is identical and the force flips from ∀…→ to ∃…∧. \"Have to\" and \"allowed to\" relate as duals exactly as necessarily and possibly do.",
-            "items": [
-              {
-                "id": "g2p0",
-                "sentence": "Frodo is allowed to ride.",
-                "tree": "[.ModP [.Mod allowed_to ] [.S [.DP Frodo ] [.VP rides ] ] ]",
-                "reading": {
-                  "section": "12.5.1"
-                },
-                "targets": [
-                  "∂(deontic(R)) ∧ ∃w'[R(w0)(w') ∧ ride(w',f)]"
-                ]
-              },
-              {
-                "id": "g2p1",
-                "sentence": "Sam is allowed to guard the gate.",
-                "tree": "[.ModP [.Mod allowed_to ] [.S [.DP Sam ] [.VP [.V guards ] [.DP [.D the ] [.NP gate ] ] ] ] ]",
-                "reading": {
-                  "section": "12.5.1"
-                },
-                "targets": [
-                  "∂(deontic(R)) ∧ ∃w'[R(w0)(w') ∧ guard(w',s,ιz[gate(w',z)])]"
-                ]
-              }
-            ]
-          }
-        ],
-        "reading": {
-          "format": "latex",
-          "markdown": "# Chapter 12 · have to\n\n*have to* is always about rules, and which rules depends on the context. The entry\nhas a free variable for them and a presupposition about its value.\n\n## 12.5.1 Modal flavour\n\n*have to* is \"unambiguously deontic in flavor\". The rules it is about vary with the\ncontext: the law of the land in one, the rules of the house in another.\n\n**have to** (51): `λp . ∀w′[R(w₀)(w′) → p(w′)]`, with R a free variable of type\n`⟨s,⟨s,t⟩⟩`. The assignment supplies the relation. The book writes R with the\nsuperscript *deon*, which presupposes that the relation is deontic.\n\nThe superscript is the device it uses for gender on pronouns and for tense:\ncontent that restricts a variable without being asserted (§8.3.2, §11.2.5).\n\n**Possibility**: the entries for *possibly* are \"analogous, using existential\ninstead of universal quantification\" (55).\n\nEngine note: `∂(deontic(R))` is the presupposition written as a conjunct (§8.2.2).\n`have_to_bare` is the entry without it, and `allowed_to`, with `∃` and `∧`, is this\nset's.\n\nGroup A: IFA joins the modal and its clause. R and the `w₀` of the modal stay free\nin the result.\n\nGroup B: the same derivation. The presupposition comes out as the first conjunct\nand has no world in it.\n\nGroup C: the dual of group B. The presupposition is the same.\n"
         }
       }
     }
