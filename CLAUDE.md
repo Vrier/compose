@@ -150,7 +150,7 @@ compares a rating with a three-point answer. Verb keys may end in a sense
 suffix (`worry.oe`).
 
 Routes: `/` = THE app (demo worksheet + on-demand library, S13/S44);
-`/cc` `/hk` `/aps` `/vfh` `/papers` + 32 chapter pages + `/editor` = tiny REDIRECT STUBS
+`/cc` `/hk` `/aps` `/vfh` `/papers` + 33 chapter pages + `/editor` = tiny REDIRECT STUBS
 (S44, `<!--compose-stub-->` marker, noindex) → `/?code=<fixed code>` and
 `/?editor=1` (the in-app editor is open to ANON as the sandbox at that
 address; since S100 the authoring rows show only to a signed-in instructor,
@@ -325,6 +325,12 @@ after the dot is the worksheet's place in its chapter, and its title has the sec
   IND⁺ (`indPlus`); FREE-R (`freeR`) makes a sortal noun relational, with `R` free.
   A phrase of type ⟨e,t⟩, such as *two hobbits*, goes with PRED (`pred`) or PRED⁺
   (`predPlus`), and REL (`rel`) puts *former* on a relational noun (S174).
+- Chapter 13 (S178) puts tense, aspect and modals over events. EQ (`eq`) turns a quantifier
+  over events into a property of times and worlds with the constants `τ` ⟨v,i⟩ and `χ` ⟨v,s⟩
+  (typed `\tau`, `\chi`; the palette has them where the worksheet does), and a TP is of type
+  ⟨s,t⟩. What a tense requires stands before it, `t1 < now : λw.φ`, once however often the
+  time occurs (`andCond`, engine.js), and a target may be written so: `readTarget` takes a
+  comparison of the worksheet's own names for no label.
 - Labels are the book's (S173): `&` and `&VP` for a coordinator, AspOrdP over WOLL, *is*
   over *not*, an adverb after its verb. Predicative *a hobbit* stays NP, as the owner decided.
 - What a file states under `rules` is what `defaultAllowed` has for it (S173): change both.

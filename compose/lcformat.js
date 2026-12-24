@@ -529,6 +529,10 @@
       desc: 'IND ⟨v,e⟩ → ⟨e,⟨v,t⟩⟩: a θ-head, a function from events to their participant, takes an individual and gives the events whose participant that is, λxλe.θ(e) = x (Coppock & Champollion, §10.2.1).' },
     { key: 'indPlus', name: 'IND⁺', group: 'Thematic roles', input: '<v,e>', output: '<e,<<<v,t>,t>,<<v,t>,t>>>', term: 'LH.Lx.LQ.LV.Q(Le.[H(e)=x & V(e)])',
       desc: 'IND⁺ ⟨v,e⟩ → ⟨e,⟨⟨⟨v,t⟩,t⟩,⟨⟨v,t⟩,t⟩⟩⟩: IND where verbs are event quantifiers, λxλQλV.Q(λe.θ(e) = x ∧ V(e)) (Coppock & Champollion, §10.3).' },
+    // S178: the runtime function τ and the world function χ take an event to its time and
+    // its world, so that tense, aspect and modals can stand over a verb phrase (§13.4)
+    { key: 'eq', name: 'EQ', group: 'Closure', input: '<<v,t>,t>', output: '<i,<s,t>>', term: 'LQ.Lt.Lw.Q(Le.[τ(e)=t & χ(e)=w])',
+      desc: 'Event Quantification ⟨⟨v,t⟩,t⟩ → ⟨i,⟨s,t⟩⟩: a quantifier over events becomes a property of times and worlds, λtλw.Q(λe.τ(e) = t ∧ χ(e) = w), where τ(e) is the time of e and χ(e) its world (Coppock & Champollion, §13.4).' },
     // S174: the same for a phrase of type ⟨e,t⟩, such as two hobbits (§10.2.1, §10.3)
     { key: 'pred', name: 'PRED', group: 'Thematic roles', input: '<v,e>', output: '<<e,t>,<v,t>>', term: 'LH.LP.Le.P(H(e))',
       desc: 'PRED ⟨v,e⟩ → ⟨⟨e,t⟩,⟨v,t⟩⟩: a θ-head takes a predicate and gives the events whose participant satisfies it, λPλe.P(θ(e)) (Coppock & Champollion, §10.2.1).' },
@@ -1522,6 +1526,14 @@
   // A label ends at the first colon, but in the H&K notation a formula may hold
   // one of its own (∃x[cat(x)] : ιx.cat(x), a presupposition and a value), so a
   // left half that is a formula with a binder or ∂ in it is not a label.
+  // S178: nor is what a tense requires, t1 < now, before a proposition: a comparison
+  // of things the worksheet has names for (*every < some* is one of words).
+  function states(set, label, read) {
+    if (!set || !/[<=]/.test(label)) return false;
+    const r = read(label); if (!r.ok) return false;
+    const known = (n) => (set.typeEnv && set.typeEnv[n] !== undefined) || (set.constEnv && set.constEnv[n] !== undefined);
+    return [...E.freeVars(r.ast)].every(known);
+  }
   function readTarget(set, str) {
     const notation = set && set.notation, text = String(str || '').trim();
     const read = (src) => parseIn(set, src);
@@ -1530,7 +1542,7 @@
     if (notation === 'aps') { label = sp.label; formula = sp.formula; }
     else if (sp.label || text.indexOf(':') === 0) {
       const binds = /[λ∀∃ι]\s*[A-Za-z]|\b[LAEI][a-z]['’ 0-9]*\s*[.[]/.test(sp.label) || sp.label.indexOf('∂') !== -1;
-      if (!(binds && read(sp.label).ok)) { label = sp.label; formula = sp.formula; }
+      if (!((binds || states(set, sp.label, read)) && read(sp.label).ok)) { label = sp.label; formula = sp.formula; }
     }
     const sub = label.match(/\((linear|inverse|bound|free|deictic|unbound)\)\s*$/i);
     const r = formula ? read(formula) : { ok: false, error: 'the meaning is missing' };
@@ -1681,6 +1693,8 @@
           partial: pick('partial', pre),
           top:     pick('top', pre),
           bot:     pick('bot', pre),
+          // S178: the time and the world of an event, where the worksheet has them
+          traces:  /[τχ]/.test(hay),
         };
       })(),
     };

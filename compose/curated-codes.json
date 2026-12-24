@@ -372,6 +372,27 @@
       "url": "/?code=KWBI86"
     },
     {
+      "code": "FXIKP2",
+      "kind": "worksheet",
+      "key": "ch13.1-modality",
+      "title": "Tensed Modals (§13.1)",
+      "url": "/?code=FXIKP2"
+    },
+    {
+      "code": "ZVEZWY",
+      "kind": "worksheet",
+      "key": "ch13.2-content",
+      "title": "Attitude Verbs and Content (§13.2)",
+      "url": "/?code=ZVEZWY"
+    },
+    {
+      "code": "NQNCIK",
+      "kind": "worksheet",
+      "key": "ch13.3-fragment",
+      "title": "The Unified Fragment (§13.4)",
+      "url": "/?code=NQNCIK"
+    },
+    {
       "code": "KSVNS2",
       "kind": "worksheet",
       "key": "davidson-events",
@@ -654,6 +675,14 @@
       "title": "C&C §12 Intensional Semantics",
       "url": "/?code=VYDXIG",
       "prefix": "ch12"
+    },
+    {
+      "code": "M7VRKH",
+      "kind": "chapter",
+      "key": "cc/ch13",
+      "title": "C&C §13 Synthesis",
+      "url": "/?code=M7VRKH",
+      "prefix": "ch13"
     },
     {
       "code": "2U95R2",

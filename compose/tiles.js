@@ -55,9 +55,9 @@
    =========================================================================== */
 (function () {
   const BINDERS = { 'λ': 'lambda', '∀': 'for all', '∃': 'exists', 'ι': 'iota' };
-  const NAME = /^[A-Za-z][A-Za-z0-9_'‘’′]*/;
-  const WORD_END = /[A-Za-z0-9_'‘’′]$/;
-  const WORD_START = /^[A-Za-z0-9_]/;
+  const NAME = /^[A-Za-zτχ][A-Za-z0-9_'‘’′]*/;
+  const WORD_END = /[A-Za-zτχ0-9_'‘’′]$/;
+  const WORD_START = /^[A-Za-zτχ0-9_]/;
   const SYMBOLS = {
     '∧': 'and', '∨': 'or', '¬': 'not', '→': 'implies', '↔': 'if and only if',
     '=': 'equals', '≠': 'not equal', '<': 'less than', '>': 'greater than',
@@ -92,7 +92,7 @@
   }
   const tokens = (s) => tokensAt(s).map((t) => t.text);
   const isBinder = (t) => !!BINDERS[Array.from(t)[0]] && Array.from(t).length > 1;
-  const isName = (t) => /^[A-Za-z0-9]/.test(t);
+  const isName = (t) => /^[A-Za-zτχ0-9]/.test(t);
 
   function names(terms, E) {
     const out = {};
@@ -171,11 +171,11 @@
     let m;
     // a closing bracket belongs to its predicate or pair: step inside it
     if (/[)\]]$/.test(before)) return { value, caret: s - 1 };
-    if ((m = before.match(/[A-Za-z][A-Za-z0-9_'‘’′]*\($/)) && /^\)/.test(after)) return { value: before.slice(0, -m[0].length) + after.slice(1), caret: s - m[0].length };
+    if ((m = before.match(/[A-Za-zτχ][A-Za-z0-9_'‘’′]*\($/)) && /^\)/.test(after)) return { value: before.slice(0, -m[0].length) + after.slice(1), caret: s - m[0].length };
     if (/[(\[]$/.test(before) && /^[)\]]/.test(after)) return { value: before.slice(0, -1) + after.slice(1), caret: s - 1 };
     if ((m = before.match(/[λ∀∃ι][A-Za-z][A-Za-z0-9_'‘’′]*(\.|: )$/))) return { value: before.slice(0, -m[0].length) + after, caret: s - m[0].length };
     if ((m = before.match(/ ?[∧∨→↔=≠<>≤⊆⊕⊓&] $/)) || (m = before.match(/[,:] $/))) return { value: before.slice(0, -m[0].length) + after, caret: s - m[0].length };
-    if ((m = before.match(/[A-Za-z][A-Za-z0-9_'‘’′]*$/))) return { value: before.slice(0, -m[0].length) + after, caret: s - m[0].length };
+    if ((m = before.match(/[A-Za-zτχ][A-Za-z0-9_'‘’′]*$/))) return { value: before.slice(0, -m[0].length) + after, caret: s - m[0].length };
     const chars = Array.from(before);
     const last = chars.pop();
     return { value: chars.join('') + after, caret: s - last.length };
@@ -206,7 +206,7 @@
     if (!E.toLinkedHTML) return out;
     E.toLinkedHTML(term).split('<span class="lk"').slice(1).forEach((h) => {
       const at = h.indexOf('>'), a = h.slice(0, at), text = h.slice(at + 1).replace(/<[^>]*>/g, '').trim();
-      if (/^[A-Za-z0-9λ∀∃ι]/.test(text)) named.push({ b: (a.match(/data-b="(\d+)"/) || [])[1], n: (a.match(/data-n="([^"]*)"/) || [])[1] });
+      if (/^[A-Za-zτχ0-9λ∀∃ι]/.test(text)) named.push({ b: (a.match(/data-b="(\d+)"/) || [])[1], n: (a.match(/data-n="([^"]*)"/) || [])[1] });
     });
     const mine = toks.map((t, i) => i).filter((i) => isName(toks[i].text) || isBinder(toks[i].text));
     if (mine.length === named.length) mine.forEach((i, k) => { if (named[k].b) out[i] = named[k]; });

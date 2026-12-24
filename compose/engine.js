@@ -205,6 +205,8 @@
       if (c === ',') { toks.push({ k: ',' }); i++; continue; }
       if (c === '.') { toks.push({ k: '.' }); i++; continue; }
       if (c === ':') { toks.push({ k: 'colon' }); i++; continue; }  // H&K partial-function definedness: λx : φ . ψ
+      // S178: the time and the world of an event (EQ in lcformat.js)
+      if (c === 'τ' || c === 'χ') { toks.push({ k: 'id', v: c }); i++; continue; }
       if (/[A-Za-z]/.test(c)) {
         // ASCII binder (L/A/E/I) — only when followed by a SINGLE-letter variable.
         // "Agent", "Every", "Legolas" stay as identifiers; "LxLe" = two binders.
@@ -616,20 +618,26 @@
   // conditions — mirroring how simplifyOplus flattens ⊕. It is projection-LITE: a
   // condition cannot escape a binder of one of its free variables (kept inside).
   // Treated opaquely, like ∂: carried and merged, never decided.
+  // S178: the same condition from two parts of a term is one condition: a modal takes
+  // the tense in twice, once for its relation and once for what it is about.
+  function andCond(a, b) {
+    const parts = (x) => (x.t === 'bin' && x.op === '∧' ? parts(x.l).concat(parts(x.r)) : [x]), have = parts(a);
+    return parts(b).reduce((c, x) => (have.some((h) => alphaEqual(h, x)) ? c : Bin('∧', c, x)), a);
+  }
   function floatDef(e) { return keepO(floatDefRaw(e), e); }
   function floatDefRaw(e) {
     if (!e || typeof e !== 'object') return e;
     switch (e.t) {
       case 'def': {
         const cond = floatDef(e.cond), inner = floatDef(e.e);
-        if (inner.t === 'def') return Def(Bin('∧', cond, inner.cond), inner.e);
+        if (inner.t === 'def') return Def(andCond(cond, inner.cond), inner.e);
         return Def(cond, inner);
       }
       case 'app': {
         const fn = floatDef(e.fn), arg = floatDef(e.arg);
         const fd = fn.t === 'def', ad = arg.t === 'def';
         if (fd || ad) {
-          const cond = fd && ad ? Bin('∧', fn.cond, arg.cond) : (fd ? fn.cond : arg.cond);
+          const cond = fd && ad ? andCond(fn.cond, arg.cond) : (fd ? fn.cond : arg.cond);
           return Def(cond, App(fd ? fn.e : fn, ad ? arg.e : arg));
         }
         return App(fn, arg);
@@ -638,7 +646,7 @@
         const l = floatDef(e.l), r = floatDef(e.r);
         const ld = l.t === 'def', rd = r.t === 'def';
         if (ld || rd) {
-          const cond = ld && rd ? Bin('∧', l.cond, r.cond) : (ld ? l.cond : r.cond);
+          const cond = ld && rd ? andCond(l.cond, r.cond) : (ld ? l.cond : r.cond);
           return Def(cond, Bin(e.op, ld ? l.e : l, rd ? r.e : r));
         }
         return Bin(e.op, l, r);
@@ -1223,7 +1231,7 @@
       [/\\iota|\\i\b/g, 'ι'], [/\\and/g, '∧'], [/\\or/g, '∨'], [/\\not|\\neg/g, '¬'],
       [/\\to\b|\\imp\b/g, '→'], [/\\iff/g, '↔'], [/\\neq/g, '≠'],
       [/\\subseteq|\\sub\b/g, '⊆'], [/\\prec\b/g, '<'],
-      [/\\leq\b/g, '≤'], [/\\oplus\b/g, '⊕'], [/\\star\b/g, '∗'],
+      [/\\leq\b/g, '≤'], [/\\oplus\b/g, '⊕'], [/\\star\b/g, '∗'], [/\\tau\b/g, 'τ'], [/\\chi\b/g, 'χ'],
       [/\\partial\b|\\dd\b/g, '∂'],
       [/\\top\b|\\verum\b/g, '⊤'], [/\\bot\b|\\falsum\b/g, '⊥'],
       [/\\sum\b/g, '⊕'],

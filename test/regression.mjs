@@ -43,7 +43,8 @@ const typeStr = (t) => { try { return E.typeToStr ? E.typeToStr(t) : JSON.string
 function labelIsFormula(labelPart) {
   if (!labelPart) return false;
   const binder = /[λ∀∃ι]\s*[A-Za-z]|\b[LAEI][a-z]['’ 0-9]*\s*[.[]/;
-  if (!binder.test(labelPart) && labelPart.indexOf('∂') === -1) return false;
+  // S178: what a tense requires (t1 < now) is no label either
+  if (!binder.test(labelPart) && labelPart.indexOf('∂') === -1 && !/^(t\d|now|[<=∧\s])+$/.test(labelPart)) return false;
   return E.tryParse(labelPart).ok;
 }
 function parseTarget(str) {

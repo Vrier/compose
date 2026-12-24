@@ -1,0 +1,293 @@
+{
+  "compose": 1,
+  "id": "ch13-synth-content",
+  "title": "Attitude Verbs and Content (§13.2)",
+  "subtitle": "A that-clause as a predicate of things with content, and believing as an event with a theme",
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "f s g b st",
+      "<v,e>": "agent theme exp",
+      "<v,i>": "τ",
+      "<v,s>": "χ",
+      "<e,<s,t>>": "cont"
+    },
+    "variables": {
+      "e": "x y z",
+      "i": "t t' t'' t1 t2 t3",
+      "s": "w0 w w' w''",
+      "t": "φ",
+      "<s,t>": "p q",
+      "v": "e e'",
+      "<v,t>": "V",
+      "<<v,t>,t>": "Q Q'",
+      "<e,t>": "X Y"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Frodo"
+      ],
+      "denotation": "f"
+    },
+    {
+      "words": [
+        "Sam"
+      ],
+      "denotation": "s"
+    },
+    {
+      "words": [
+        "Gandalf"
+      ],
+      "denotation": "g"
+    },
+    {
+      "words": [
+        "Boromir"
+      ],
+      "denotation": "b"
+    },
+    {
+      "words": [
+        "Strider"
+      ],
+      "denotation": "st"
+    },
+    {
+      "words": [
+        "is"
+      ],
+      "denotation": "λX.X"
+    },
+    {
+      "words": [
+        "a"
+      ],
+      "denotation": "λX.X"
+    },
+    {
+      "words": [
+        "the"
+      ],
+      "denotation": "λX.ιx[X(x)]"
+    },
+    {
+      "words": [
+        "king"
+      ],
+      "denotation": "λx.king(w0,x)"
+    },
+    {
+      "words": [
+        "elf"
+      ],
+      "denotation": "λx.elf(w0,x)"
+    },
+    {
+      "words": [
+        "brave"
+      ],
+      "denotation": "λx.brave(w0,x)"
+    },
+    {
+      "words": [
+        "belief"
+      ],
+      "denotation": "λx.belief(x)"
+    },
+    {
+      "words": [
+        "claim"
+      ],
+      "denotation": "λx.claim(x)"
+    },
+    {
+      "words": [
+        "rumour"
+      ],
+      "denotation": "λx.rumour(x)"
+    },
+    {
+      "words": [
+        "that"
+      ],
+      "denotation": "λp.λx.cont(x) = p"
+    },
+    {
+      "words": [
+        "believes",
+        "believe"
+      ],
+      "denotation": "λV.∃e[believe(e) ∧ V(e)]"
+    },
+    {
+      "words": [
+        "hopes",
+        "hope"
+      ],
+      "denotation": "λV.∃e[hope(e) ∧ V(e)]"
+    },
+    {
+      "words": [
+        "EXP"
+      ],
+      "denotation": "exp"
+    },
+    {
+      "words": [
+        "THEME"
+      ],
+      "denotation": "theme"
+    },
+    {
+      "words": [
+        "does"
+      ],
+      "denotation": "λQ.λV.Q(V)"
+    },
+    {
+      "words": [
+        "not"
+      ],
+      "denotation": "λQ.λV.¬Q(V)"
+    },
+    {
+      "words": [
+        "andVP"
+      ],
+      "denotation": "λQ'.λQ.λV.[Q(V) ∧ Q'(V)]"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "functionApplication": true,
+      "nonBranchingNodes": true,
+      "predicateModification": true,
+      "predicateAbstraction": false,
+      "intensionalFunctionApplication": true
+    },
+    "typeShifts": [
+      "indPlus",
+      "predPlus",
+      "eq"
+    ],
+    "quantifierRaising": false
+  },
+  "exercises": [
+    {
+      "id": "nouns",
+      "title": "A. Content nouns",
+      "instructions": "A belief, a claim and a rumour are individuals with propositional content, and cont, of type ⟨e,⟨s,t⟩⟩, gives the content of each. The word \"that\" ↝ λp.λx.cont(x) = p takes the clause by Intensional Function Application. The CP is a predicate of type ⟨e,t⟩ and goes with the noun by Predicate Modification.",
+      "items": [
+        {
+          "id": "belief-king",
+          "sentence": "the belief that Strider is a king",
+          "tree": "[.DP [.D the ] [.NP [.NP belief ] [.CP [.C that ] [.S [.DP Strider ] [.VP [.V is ] [.NP [.D a ] [.NP king ] ] ] ] ] ] ]",
+          "targets": [
+            "ιx[belief(x) ∧ cont(x) = (λw.king(w,st))]"
+          ],
+          "reading": {
+            "section": "13.2"
+          }
+        },
+        {
+          "id": "claim-elf",
+          "sentence": "the claim that Boromir is an elf",
+          "tree": "[.DP [.D the ] [.NP [.NP claim ] [.CP [.C that ] [.S [.DP Boromir ] [.VP [.V is ] [.NP [.D a ] [.NP elf ] ] ] ] ] ] ]",
+          "targets": [
+            "ιx[claim(x) ∧ cont(x) = (λw.elf(w,b))]"
+          ],
+          "reading": {
+            "section": "13.2"
+          }
+        },
+        {
+          "id": "rumour-brave",
+          "sentence": "the rumour that Frodo is brave",
+          "tree": "[.DP [.D the ] [.NP [.NP rumour ] [.CP [.C that ] [.S [.DP Frodo ] [.VP [.V is ] [.AP brave ] ] ] ] ] ]",
+          "targets": [
+            "ιx[rumour(x) ∧ cont(x) = (λw.brave(w,f))]"
+          ],
+          "reading": {
+            "section": "13.2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "believe",
+      "title": "B. The content as theme",
+      "instructions": "A verb of attitude is a quantifier over events: believes ↝ λV.∃e[believe(e) ∧ V(e)]. The that-clause is a predicate, so THEME takes it after the PRED⁺ shift, and the theme of the believing is something with that content. EXP takes the one who believes after IND⁺. At the vP, shift by EQ: λQ.λt.λw.Q(λe[τ(e) = t ∧ χ(e) = w]) puts the event at a time and in a world.",
+      "items": [
+        {
+          "id": "gandalf-believes",
+          "sentence": "Gandalf believes that Strider is a king.",
+          "tree": "[.vP [.DP [.θ EXP ] [.DP Gandalf ] ] [.VP [.VP believes ] [.DP [.θ THEME ] [.CP [.C that ] [.S [.DP Strider ] [.VP [.V is ] [.NP [.D a ] [.NP king ] ] ] ] ] ] ] ]",
+          "targets": [
+            "λt.λw.∃e[believe(e) ∧ cont(theme(e)) = (λw'.king(w',st)) ∧ exp(e) = g ∧ τ(e) = t ∧ χ(e) = w]"
+          ],
+          "reading": {
+            "section": "13.2"
+          }
+        },
+        {
+          "id": "sam-believes",
+          "sentence": "Sam believes that Frodo is brave.",
+          "tree": "[.vP [.DP [.θ EXP ] [.DP Sam ] ] [.VP [.VP believes ] [.DP [.θ THEME ] [.CP [.C that ] [.S [.DP Frodo ] [.VP [.V is ] [.AP brave ] ] ] ] ] ] ]",
+          "targets": [
+            "λt.λw.∃e[believe(e) ∧ cont(theme(e)) = (λw'.brave(w',f)) ∧ exp(e) = s ∧ τ(e) = t ∧ χ(e) = w]"
+          ],
+          "reading": {
+            "section": "13.2"
+          }
+        },
+        {
+          "id": "frodo-hopes",
+          "sentence": "Frodo hopes that Boromir is brave.",
+          "tree": "[.vP [.DP [.θ EXP ] [.DP Frodo ] ] [.VP [.VP hopes ] [.DP [.θ THEME ] [.CP [.C that ] [.S [.DP Boromir ] [.VP [.V is ] [.AP brave ] ] ] ] ] ] ]",
+          "targets": [
+            "λt.λw.∃e[hope(e) ∧ cont(theme(e)) = (λw'.brave(w',b)) ∧ exp(e) = f ∧ τ(e) = t ∧ χ(e) = w]"
+          ],
+          "reading": {
+            "section": "13.2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "neg-and",
+      "title": "C. Negation and conjunction",
+      "instructions": "Negation and conjunction are those of chapter 10, for verbs that quantify over events: not ↝ λQ.λV.¬Q(V) and andVP ↝ λQ′.λQ.λV.[Q(V) ∧ Q′(V)]. Neither looks inside the that-clause. EQ comes last, at the vP.",
+      "items": [
+        {
+          "id": "boromir-not",
+          "sentence": "Boromir does not believe that Strider is a king.",
+          "tree": "[.vP [.DP [.θ EXP ] [.DP Boromir ] ] [.VP [.Aux does ] [.VP [.Neg not ] [.VP [.VP believe ] [.DP [.θ THEME ] [.CP [.C that ] [.S [.DP Strider ] [.VP [.V is ] [.NP [.D a ] [.NP king ] ] ] ] ] ] ] ] ] ]",
+          "targets": [
+            "λt.λw.¬∃e[believe(e) ∧ cont(theme(e)) = (λw'.king(w',st)) ∧ exp(e) = b ∧ τ(e) = t ∧ χ(e) = w]"
+          ],
+          "reading": {
+            "section": "13.2"
+          }
+        },
+        {
+          "id": "sam-both",
+          "sentence": "Sam believes that Frodo is brave and hopes that Strider is a king.",
+          "tree": "[.vP [.DP [.θ EXP ] [.DP Sam ] ] [.VP [.VP [.VP believes ] [.DP [.θ THEME ] [.CP [.C that ] [.S [.DP Frodo ] [.VP [.V is ] [.AP brave ] ] ] ] ] ] [.&VP [.& andVP ] [.VP [.VP hopes ] [.DP [.θ THEME ] [.CP [.C that ] [.S [.DP Strider ] [.VP [.V is ] [.NP [.D a ] [.NP king ] ] ] ] ] ] ] ] ] ]",
+          "targets": [
+            "λt.λw.[∃e[believe(e) ∧ cont(theme(e)) = (λw'.brave(w',f)) ∧ exp(e) = s ∧ τ(e) = t ∧ χ(e) = w] ∧ ∃e[hope(e) ∧ cont(theme(e)) = (λw'.king(w',st)) ∧ exp(e) = s ∧ τ(e) = t ∧ χ(e) = w]]"
+          ],
+          "reading": {
+            "section": "13.2"
+          }
+        }
+      ]
+    }
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapter 13 · Attitude verbs and content\n\nIn Chapter 12 *believe* takes a proposition and an individual. With events the\nbeliever comes in through a θ-head, and the content needs another way in.\n\n## 13.2 Attitude verbs in event semantics\n\nThe analysis builds on \"a striking parallel in the nominal domain\" (Kratzer 2016,\nMoulton 2009, Bondarenko 2022).\n\n**Content nouns**: *belief*, *fact*, *claim* and *rumor* are true of individuals that\nhave a proposition as their content. In *the belief that Leo is a drummer* (5) the\nthat-clause modifies the noun. An argument of a noun can be a pronoun after *of*, and\na that-clause cannot (6).\n\n**cont**: a function of type `⟨e,⟨s,t⟩⟩`, from things with content to their content.\n\n**that S** (7): `λb . cont(b) = λw₀ . φ`, type `⟨e,t⟩`, where S ↝ φ.\n\n**believes** (8): `λV . ∃e[believe(e) ∧ V(e)]`, type `⟨⟨v,t⟩,t⟩`. A believing has two\nparticipants: the one who believes, through EXP, and something with content, through\nTHEME.\n\n**The theme** (9): THEME takes the that-clause after PRED⁺. With the verb this gives\n`λV . ∃e[believe(e) ∧ cont(theme(e)) = p ∧ V(e)]`.\n\n**The accessibility relation** leaves the entry. It becomes \"a model-theoretic\nconstraint on what events count as believing events\": the worlds compatible with what\nthe believer believes are worlds in which the content is true.\n\n**EQ** (§13.4.1): `λt . λw . Q(λe[τ(e) = t ∧ χ(e) = w])`, where τ gives the time of an\nevent and χ its world.\n\nEngine note: *that* is an entry here, `λp . λx . cont(x) = p`, the one of the fragment\n(§13.4.1). It takes the clause by IFA (§12.4.4), which supplies `λw₀`.\n\nGroup A: IFA for *that* and its clause, Predicate Modification for the noun and the\nCP, and iota from *the*. The `w₀` of the clause is bound inside the content.\n\nGroup B: PRED⁺ on THEME, IND⁺ on EXP, then EQ at the vP. The result is a property of\ntimes and worlds, ready for aspect and tense. `hopes` is this set's, on the pattern of\n(8).\n\nGroup C: *not* and `andVP` are the entries of §10.3 and §10.4. A conjunction of two\nattitudes has two events, each with a content of its own.\n"
+  }
+}

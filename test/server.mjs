@@ -164,6 +164,8 @@ async function main() {
     // so what each opens is stated here and not read from the table
     const opens = { YJB8SZ: 'ch9.1-coord', PH72N8: 'ch9.6-fragment', HNAWBH: 'ch10.1-dav', M8IYND: 'ch10.4-continuation', '4TC5QP': 'ch11.1-times', IESWEU: 'ch12.6-dere',
       JV5NKN: 'cc/ch9', F7Q8Y7: 'cc/ch10', '7N7UWF': 'cc/ch11', VYDXIG: 'cc/ch12' };
+    // S178: and the chapter that has the number now has a code of its own
+    expect('chapter 13 has a code that nothing else had (S178)', entries.filter((x) => x.key === 'cc/ch13').length === 1 && entries.find((x) => x.key === 'cc/ch13').code !== 'VYDXIG');
     for (const [code, key] of Object.entries(opens)) expect('the code ' + code + ' still opens ' + key + ' (S177)', entries.some((x) => x.code === code && x.key === key));
     const renamedKeys = Object.keys(RENAMED).filter((k) => !k.includes('/'));
     expect('every renamed worksheet exists, says what it was, and leaves its old key unused (S177)',
@@ -419,7 +421,7 @@ async function main() {
   {
     const reg = JSON.parse(fs.readFileSync(path.join(ROOT, 'compose', 'curated-codes.json'), 'utf8')).entries;
     const pageEntries = reg.filter((e) => e.kind === 'chapter' || e.kind === 'family');
-    expect('registry covers all 37 curated paths', pageEntries.length === 37, pageEntries.length);
+    expect('registry covers all 38 curated paths', pageEntries.length === 38, pageEntries.length);
     const { isHeld } = await import(pathToFileURL(path.join(ROOT, 'build', 'curated-map.mjs')).href);
     for (const e of pageEntries.filter((x) => isHeld(x.key))) {
       const rr = await req('GET', '/' + e.key + '/', { raw: true });

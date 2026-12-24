@@ -59,6 +59,7 @@ function treeFormulaHeight(html) {
     return h > 0 ? h : null;
   } catch (e) { return null; }
 }
+const NOTHING = {};
 function layoutTree(root, density, sizeOf) {
   const P = { compact: { gap: 14, gy: 92, run: 22 }, regular: { gap: 24, gy: 100, run: 30 }, roomy: { gap: 40, gy: 124, run: 48 } }[density || 'regular'];
   const GAP = P.gap, LEVEL_GAP = P.gy, RUN = P.run, PADX = 34, PADY = 80, ONE = 92, FOOT = 48;
@@ -662,6 +663,15 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const r = slotTree || baseTree;
     return { root: r, solution: D.solveTree(r, set) };
   }, [slotTree, baseTree, set]);
+  // S178: at a node the student shifts, and over it, the solution has nothing or
+  // another meaning, so the one the node has now says how much room it needs. `under` is what stands
+  // below the node, and a shifted meaning stands above it.
+  const unforeseen = React.useMemo(() => {
+    const now = (shown ? shown.meanings : store ? store.now : meanings) || {}, out = {};
+    let any = false;
+    (function walk(n) { const m = now[n.id]; const s = solution[n.id]; if (m && m.term && (!s || m.shifted || !s.term || (m.term !== s.term && E.toStr(m.term) !== E.toStr(s.term)))) { out[n.id] = { under: m.shifted && m.baseMeaning && m.baseMeaning.term ? m.baseMeaning : m, over: m.shifted ? m : null }; any = true; } (n.children || []).forEach(walk); })(root);
+    return any ? out : NOTHING;
+  }, [root, solution, shown, store, meanings]);
   // S105: each node's width, from what it shows: its word or label and the
   // words it spans, and the formula it will carry (known from the solution, so
   // the tree does not move as the derivation fills in)
@@ -674,7 +684,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   }, [fontsReady]);
   const nodeWidthOf = React.useMemo(() => (node) => {
     const leaf = !node.children || node.children.length === 0;
-    const sol = solution[node.id];
+    const met = unforeseen[node.id], sol = met ? met.under : solution[node.id];
     const term = sol && (sol.term || (sol.alts && sol.alts[0] && sol.alts[0].term));
     let formula = 0, type = 0, lines = 0, high = null;
     if (term) {
@@ -698,6 +708,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const cat = catOf(sol);   // S159
     if (cat) type = Math.max(...window.LCFormat.SL_CAT_SHORT[cat].split(' ').map((w) => treeTextWidth(w, '12px Spectral, Georgia, serif'))) + 14; // on two lines, to keep the tree narrow
     else if (ty) { try { type = treeTextWidth(treeHtmlText(E.typeToHTML(typeof ty === 'string' ? E.parseType(ty) : ty)), '12px Spectral, Georgia, serif') + 8; } catch (e) {} }
+    if (met && met.over) { try { formula = Math.max(formula, Math.min(NODE_MAX, treeTextWidth(treeHtmlText(E.toHTML(met.over.term)), '14.5px Spectral, Georgia, serif') + 24)); } catch (e) {} }
     if (leaf) {
       const box = treeTextWidth(window.LCFormat.plainLeaf(node.word), '600 16px Spectral, Georgia, serif') + 32;
       const wait = window.LCFormat.studentEntryOf(set, node) ? 100 : 0; // "write its entry"
@@ -707,7 +718,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const span = Math.min(150, treeTextWidth(spanOf(node, 4, set), 'italic 12px Spectral, Georgia, serif')) + 32;
     const pending = 100; // "awaiting children" wraps at this width
     return { w: Math.max(label, span, pending, formula, type), h };
-  }, [solution, fontsReady, set]);
+  }, [solution, unforeseen, fontsReady, set]);
   const layout = React.useMemo(() => layoutTree(root, density, nodeWidthOf), [root, density, nodeWidthOf]);
   const parentMap = React.useMemo(() => {
     const pm = {};
@@ -1880,11 +1891,12 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   // the zoom the whole tree was last shown at, while it is still shown so: the
   // percentage button then goes back to the reading size
   const [wholeZ, setWholeZ] = useState(null);
+  const layoutNow = useRef(layout); layoutNow.current = layout;
   const fitTree = React.useCallback((opts) => {
     const whole = !!(opts && opts.whole);
     const canvas = canvasRef.current; if (!canvas) return;
     const cw = canvas.clientWidth, ch = canvas.clientHeight;
-    const lw = layout.width, lh = layout.height;
+    const lw = layoutNow.current.width, lh = layoutNow.current.height;
     if (!cw || !ch || !lw || !lh) return;
     const pad = 48; // breathing room around the tree
     const fz = Math.min((cw - pad) / lw, (ch - pad) / lh);
@@ -1896,12 +1908,14 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       canvas.scrollTop = 0;
       if (!whole && z > fz + 0.001) requestAnimationFrame(() => revealReady(true));
     });
-  }, [layout.width, layout.height]);
-  // Re-fit whenever the exercise (or its layout footprint) changes.
+  }, []);
+  // Re-fit whenever the exercise or its tree changes. S178: and not when a step
+  // makes a row taller (`unforeseen`): the student is at work there, and the
+  // zoom and the place on the stage are theirs.
   React.useLayoutEffect(() => {
     const id = requestAnimationFrame(() => fitTree());
     return () => cancelAnimationFrame(id);
-  }, [problem.id, fitTree, focusMode]);
+  }, [problem.id, fitTree, focusMode, solution, density, fontsReady]);
 
   // ---- S105: the stage follows the work -----------------------------------
   // A node chosen, and the node that comes up next, are brought into view with
@@ -2484,6 +2498,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         {/* compute per-node extra downward push for shift-chain display */}
         {(() => {
           const SHIFT_STEP_H = 82; // px per shift step (meaning + type + arrow)
+          // S178: that is with a formula of one line; a longer one needs what it has over that
+          const stepH = (term) => { let h = null; try { h = fontsReady && term ? treeFormulaHeight(E.toHTML(term)) : null; } catch (e) {} return SHIFT_STEP_H + Math.max(0, (h || 27) - 27); };
           // S141: a shifted node stands lower by its chain, which is drawn over
           // it, and so does every row under its own: the rows are too close for
           // the chain to fit between two of them
@@ -2492,7 +2508,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             const m = getMeaning(node);
             const leaf = !node.children || node.children.length === 0;
             if (m && m.shifted && m.shiftChain && !leaf) {
-              ownExtra[node.id] = m.shiftChain.length * SHIFT_STEP_H;
+              ownExtra[node.id] = m.shiftChain.reduce((sum, x) => sum + stepH(x.term), 0);
               rowExtra[depth] = Math.max(rowExtra[depth] || 0, ownExtra[node.id]);
             }
           });

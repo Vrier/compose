@@ -185,6 +185,8 @@ const PALETTE_GROUPS = [
   { keys: [{ g: '∧', code: '⌃7', alias: '&', ins: '∧' }, { g: '∨', code: '⌃\\', alias: '|', ins: '∨' }, { g: '¬', code: '⌃N', alias: '~', ins: '¬' }, { g: '→', code: '⌃M', alias: '->', ins: '→' }, { g: '↔', code: '⌃B', alias: '<->', ins: '↔' }] },
   { label: 'Mereology', tag: 'mereology', keys: [{ g: '∗', code: '\\star', alias: '\\star', ins: '∗', op: 'star' }, { g: '⊕', code: '⌃O', alias: '\\oplus', ins: '⊕', op: 'oplus' }, { g: '≤', code: '<=', alias: '<=', ins: '≤', op: 'leq' }] },
   { label: 'Presupposition', tag: 'presup', keys: [{ g: '∂', code: '⌃D', alias: '\\partial', ins: '∂', op: 'partial' }, { g: '⊤', code: '\\top', alias: '\\top', ins: '⊤', op: 'top' }, { g: '⊥', code: '\\bot', alias: '\\bot', ins: '⊥', op: 'bot' }] },
+  // S178: only where the worksheet has them (`ops.traces`)
+  { label: 'Events', tag: 'traces', keys: [{ g: 'τ', alias: '\\tau', ins: 'τ', op: 'traces' }, { g: 'χ', alias: '\\chi', ins: 'χ', op: 'traces' }] },
   { keys: [{ g: '[', ins: '[' }, { g: ']', ins: ']' }, { g: '(', ins: '(' }, { g: ')', ins: ')' }] },
 ];
 // S86: the palette for the aps idiom, the symbols of the book's logic SL. A
@@ -224,7 +226,7 @@ const LC_PALETTE_GROUPS = [
 const TOUCH_KEYS = { keys: [{ g: 'x', ins: 'x' }, { g: 'y', ins: 'y' }, { g: 'z', ins: 'z' }, { g: '.', ins: '.' }, { g: ',', ins: ', ' }, { g: '=', ins: '=' }] };
 const TOUCH_KEYS_SL = { keys: [{ g: 'x', ins: 'x' }, { g: 'y', ins: 'y' }, { g: 'z', ins: 'z' }, { g: ',', ins: ', ' }, { g: '=', ins: '=' }] };
 function SymbolPalette({ onInsert, enabledOps, idiom, syntax, touch }) {
-  const isOn = (op) => !op || !enabledOps || enabledOps[op] !== false;
+  const isOn = (op) => op === 'traces' ? !!(enabledOps && enabledOps.traces) : !op || !enabledOps || enabledOps[op] !== false;
   const base = idiom === 'aps' ? SL_PALETTE_GROUPS : syntax === 'lc' ? LC_PALETTE_GROUPS : PALETTE_GROUPS;
   const groups = (touch ? base.concat([idiom === 'aps' ? TOUCH_KEYS_SL : TOUCH_KEYS]) : base)
     .map((grp) => ({ ...grp, keys: grp.keys.filter((k) => isOn(k.op)) }))

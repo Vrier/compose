@@ -39,6 +39,18 @@ eq('IND', by('ind', ag).s, 'λxλe.agent(e) = x'); eq('its type', by('ind', ag).
 eq('the type of IND⁺', by('indPlus', leaf(cont, 'AGENT')).t, '⟨e,⟨⟨⟨v,t⟩,t⟩,⟨⟨v,t⟩,t⟩⟩⟩');
 eq('PRED takes a predicate (S174)', by('pred', ag).s, 'λPλe.P(agent(e))'); eq('its type', by('pred', ag).t, '⟨⟨e,t⟩,⟨v,t⟩⟩');
 eq('the type of PRED⁺', by('predPlus', leaf(cont, 'AGENT')).t, '⟨⟨e,t⟩,⟨⟨⟨v,t⟩,t⟩,⟨⟨v,t⟩,t⟩⟩⟩');
+// S178: Event Quantification (§13.4), and what the modals of §13.1 give
+const frag = sheet('ch13.3-fragment'), eqd = by('eq', leaf(frag, 'ride'));
+eq('EQ gives an event a time and a world', eqd.s, 'λtλw.∃e.ride(e) ∧ τ(e) = t ∧ χ(e) = w'); eq('its type', eqd.t, '⟨i,⟨s,t⟩⟩');
+ok('EQ is offered on a quantifier over events and on nothing else in the sheet', F.applicableShifts(leaf(frag, 'ride').type).some((s) => s.key === 'eq') && !['Frodo', 'AGENT', 'hobbit', 'PFV', 'some'].some((w) => F.applicableShifts(leaf(frag, w).type).some((s) => s.key === 'eq')));
+{
+  const m = sheet('ch13.1-modality'), p = m.groups.flatMap((g) => g.problems).find((x) => /had to be resting/.test(x.gloss)), tr = F.parseTree(p.tree), got = F.solveTree(tr, m)[tr.id], want = F.readTarget(m, p.targets[0]);
+  ok('a tense under a modal states its condition once', E.toStr(got.term).indexOf('t1 < now : λw.') === 0, E.toStr(got.term));
+  ok('which a target may state too, and it is no label', want.label === '' && F.meetsTarget(got.term, want.term) === true);
+  const pres = F.readTarget(m, p.targets[0].replace('t1 < now', 't1 = now'));
+  ok('the wrong tense does not meet it', F.meetsTarget(got.term, pres.term) === false);
+  ok('a scope order is a label still', F.readTarget(m, 'every < some: ∃x[ride(x)]').label === 'every < some');
+}
 const poss = sheet('ch6.9-possessives'), fm = leaf(poss, 'former');
 eq('REL lifts a modifier to relational nouns (S174)', by('rel', fm).t, '⟨⟨e,⟨e,t⟩⟩,⟨e,⟨e,t⟩⟩⟩');
 ok('REL is offered on former', F.applicableShifts(fm.type).some((s) => s.key === 'rel'));
