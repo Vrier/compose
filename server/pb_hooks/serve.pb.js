@@ -32,6 +32,8 @@ routerAdd('GET', '/v/{slug}', (e) => {
   } catch (_) { /* counting must never break serving */ }
 
   e.response.header().set('Cache-Control', 'no-cache');
+  // S176: a class is found by its link or its code, and by no search engine
+  e.response.header().set('X-Robots-Tag', 'noindex, nofollow');
   return e.html(200, html);
 });
 
@@ -43,6 +45,7 @@ routerAdd('GET', '/v/{slug}/bundle.json', (e) => {
   catch (_) { /* not found */ }
   if (!v) return e.json(404, { error: 'not found' });
 
+  e.response.header().set('X-Robots-Tag', 'noindex, nofollow'); // S176
   e.response.header().set('Content-Disposition', 'attachment; filename="' + slug + '.compose-bundle.json"');
   return e.json(200, v.get('bundle'));
 });
