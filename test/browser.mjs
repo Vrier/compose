@@ -199,6 +199,14 @@ const JOURNEYS = [
     await until(p, (n) => document.querySelectorAll('.tree-wrap [data-nodeid]').length === n, (function size(n) { return 1 + (n.children || []).reduce((s, c) => s + size(c), 0); })(raised));
     for (const s of stepsOf(set, raised)) if (!(await count(p, '.tree-wrap .node-meaning[data-fn="' + s.id + '"]'))) await step(p, s);
     await isSolved(p);
+    // S157: the target this raised tree has reached names the words its parts come from
+    await click(p, '.tc-toggle');
+    await seen(p, '.prob-target-line.reached[data-part="t"]');
+    await still(p, '.tree-wrap [data-lkbox]');
+    await p.locator('.prob-target-line.reached .lk', { hasText: 'hobbit' }).first().hover();
+    await until(p, () => !!document.querySelector('.tree-wrap [data-lkbox][data-lk]'));
+    const litFrom = await p.evaluate(() => Array.from(document.querySelectorAll('.tree-wrap [data-lkbox][data-lk]')).map((x) => x.textContent.trim()));
+    must(litFrom.length === 1 && litFrom[0] === 'hobbit', 'hobbit in the target of a raised tree lights the leaf hobbit: ' + litFrom.join(' | '));
   }],
 
   // S150: steps written on a tree go once the tree is edited. The tick stays,
@@ -503,6 +511,44 @@ const JOURNEYS = [
     await until(p, () => { const n = document.querySelector('.link-note'); return !!n && !n.hidden; });
     must(/^“runs” stands at one place in the tree/.test(await p.locator('.link-note').innerText()), 'the keyboard lights an entry’s place and the line says where: ' + (await p.locator('.link-note').innerText()));
     must(!/I for more/.test(await p.locator('.link-note').innerText()), 'with no card promised');
+  }],
+  // S157: the target a finished derivation has reached, and the words its parts come from
+  ['the parts of a target and the words they come from', 'desk', async ({ p, base }) => {
+    const key = 'ch6.1-fa', set = sheet(key), pr = problemOf(set, 'Frodo runs');
+    const dark = () => until(p, () => !document.querySelector('[data-lk]')), away = async () => { await p.mouse.move(2, 2, { steps: 5 }); await dark(); };
+    const lit = () => p.evaluate(() => ({
+      boxes: Array.from(document.querySelectorAll('.tree-wrap [data-lkbox][data-lk]')).map((x) => x.textContent.trim()),
+      rows: Array.from(document.querySelectorAll('.lex-item[data-lk]')).map((x) => JSON.parse(x.getAttribute('data-lexrow'))[0]),
+      target: Array.from(document.querySelectorAll('.prob-target-line .lk[data-lk]')).map((x) => x.textContent.trim()).join('') }));
+    await openSheet(p, base, key);
+    await click(p, '.colx-item:has-text("Frodo runs")');
+    await seen(p, '.tree-wrap [data-nodeid]');
+    await click(p, '.tc-toggle');
+    await seen(p, '.prob-target-line');
+    must((await p.locator('.prob-target-line').innerText()).trim() === 'run(f)' && !(await count(p, '.prob-target-line .lk, .prob-target-line[data-fn]')), 'before the derivation is finished the target is text, with no part that leads anywhere');
+    for (const s of stepsOf(set, F.parseTree(pr.tree))) await step(p, s);
+    await seen(p, '.prob-target-line.reached[data-part="t"]');
+    must((await p.locator('.prob-target-line.reached').innerText()).replace(/\s+/g, '') === 'run(f)', 'the target reached is printed as a formula: ' + (await p.locator('.prob-target-line.reached').innerText()));
+    await still(p, '.tree-wrap [data-lkbox]');
+    // a part of the target leads to its word, in the tree and in the Lexicon tab
+    await p.locator('.prob-target-line.reached .lk', { hasText: 'run' }).first().hover();
+    await until(p, () => !!document.querySelector('.lex-item[data-lk]'));
+    let now = await lit();
+    must(now.boxes.join() === 'runs' && now.rows.join() === 'runs' && now.target === 'run()', 'run in the target lights the leaf runs, its entry and itself: ' + JSON.stringify(now));
+    await seen(p, '.lcard');
+    must((await p.locator('.lcard-kicker').first().innerText()) === 'Word' && (await p.locator('.lcard-title').first().innerText()) === 'runs', 'and opens the card of the word');
+    await away();
+    // and a word lights its part of the target
+    const frodo = await p.evaluate(() => { const x = Array.from(document.querySelectorAll('.tree-wrap [data-lkbox]')).filter((b) => b.textContent.trim() === 'Frodo').pop(); return x.getAttribute('data-lkbox'); });
+    await p.locator('.tree-wrap [data-lkbox="' + frodo + '"]').hover();
+    await until(p, () => !!document.querySelector('.prob-target-line .lk[data-lk]'));
+    now = await lit();
+    must(now.target === 'f' && now.rows.join() === 'Frodo', 'the leaf Frodo lights f in the target: ' + JSON.stringify(now));
+    await away();
+    // a reset takes the links away again
+    await click(p, '.reset-deriv-btn');
+    await until(p, () => !document.querySelector('.prob-target-line.reached'));
+    must((await p.locator('.prob-target-line').innerText()).trim() === 'run(f)', 'after a reset the target is text again');
   }],
   ['cards on the red X, the lexicon, a reading and the keys of SL', 'desk', async ({ p, base }) => {
     const none = () => until(p, () => !document.querySelector('.lcard')), away = async () => { await p.mouse.move(2, 2, { steps: 5 }); await none(); };

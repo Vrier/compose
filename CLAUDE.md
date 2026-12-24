@@ -677,8 +677,16 @@ links to definitions of their own. The type under a node has a card too.
   stands outside the stage, so `useLinks` listens on the document for it (`rowAt`):
   an entry pointed at, or holding the keyboard, lights its places and opens no card.
   A leaf's card (`Word`) opens for the pointer only when something above is marked.
+- A target and its words (S157). `layOn(M, id, term)` in links.js lays a target
+  against the formula of the root, and `reachedTarget` in `TreeView` asks for it
+  only when the root's meaning meets that target: an unfinished derivation is not
+  told which word gives which part. The line (`.prob-target-line.reached`), and the
+  formula of the reading the tree on the stage gives (`ReadingSlots`), then carry
+  `data-fn` of the root and `data-part="t"`, so `paint` lights them with the root's
+  own formula, and a part pointed at leads to the node it came from (`at` in
+  `useLinks`). Where the two cannot be laid together the target stays as it was.
 - Not yet: the prose of a reading (the reader keeps highlights by their place in
-  the text), the parts of the target.
+  the text).
 
 ## Entries the student writes
 

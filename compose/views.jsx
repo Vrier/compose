@@ -255,6 +255,9 @@ function useLinks({ model, busy, stage, note, announce, notes, onReference, ligh
       if (t.closest('[data-card]')) return null;   // what carries a card of its own (S142) is left to it
       const v = t.closest('.lk[data-b], .lk[data-v]');
       if (v && v.closest('[data-fn]')) return { by, tok: L.readToken(v), el: v };
+      // S157: any other part of a target the derivation has reached leads to the node it came from
+      const tg = t.closest('[data-part="t"] .lk[data-o]'), from = tg && tg.getAttribute('data-o');
+      if (from && latest.current.model.at[from]) return { by, node: from, step: false, el: tg, target: true };
       const ty = t.closest('.node-type-badge');
       if (ty && ty.querySelector('.ty')) return { by, type: ty.textContent.trim(), el: ty };
       const box = t.closest('[data-lkbox]');
@@ -279,7 +282,9 @@ function useLinks({ model, busy, stage, note, announce, notes, onReference, ligh
       const v = f ? L.tokenNear(f, e.clientX, e.clientY, 26) : node ? null : L.tokenNear(el, e.clientX, e.clientY, 14, '[data-fn] .lk[data-b], [data-fn] .lk[data-v]');
       // on a phone a tap on another node goes there, and that is all it does
       const goes = e.target.closest && e.target.closest('.ft-tree button, .phone-stage .tree-wrap:not(.ft-tree) [data-lkbox]');
-      set(v ? { by: 'tap', tok: L.readToken(v), el: v } : goes ? null : at(e.target, 'tap'));
+      // S157: a finger on a part of a reached target means that part
+      const part = e.target.closest && e.target.closest('[data-part="t"] .lk[data-o]:not([data-b]):not([data-v])') ? at(e.target, 'tap') : null;
+      set(part || (v ? { by: 'tap', tok: L.readToken(v), el: v } : goes ? null : at(e.target, 'tap')));
     };
     const focus = (e) => {
       let seen = false;
@@ -497,7 +502,7 @@ function LexiconWriteRow({ set, entry, entries, answerKey }) {
 const ROUTE_NAME = { raise: 'By raising', shift: 'By type shifting' };
 // The readings of an exercise, each found or still open. A phone draws them in
 // one row of small tabs.
-function ReadingSlots({ slots, found, base, notation, compact, showing, onShow, formulas }) {
+function ReadingSlots({ slots, found, base, notation, compact, showing, onShow, formulas, reached, rootId }) {
   const Rd = window.ComposeReadings;
   const how = (at) => Rd.wayOf(base, found[at].tree, found[at].meanings).how;
   const show = (at, name) => (
@@ -523,7 +528,11 @@ function ReadingSlots({ slots, found, base, notation, compact, showing, onShow, 
               {s.tag && <span className="reading-tag" data-card={(window.ComposeCards && window.ComposeCards.TAGS[s.tag]) || undefined} {...(window.ComposeCards && window.ComposeCards.TAGS[s.tag] ? cardStop : {})}>{s.tag}</span>}
               {got && !s.lines && show(s.at, s.name)}
             </div>
-            {((got && !s.lines) || formulas) && s.term && !compact && <div className="reading-formula"><Notation ast={s.term} mode={notation} /></div>}
+            {((got && !s.lines) || formulas) && s.term && !compact && (() => {
+              // S157: the reading the derivation on the stage gives is laid against it
+              const lt = reached ? reached(s.term) : null;
+              return <div className="reading-formula" data-fn={lt ? rootId : undefined} data-part={lt ? 't' : undefined}><Notation ast={lt || s.term} mode={notation} /></div>;
+            })()}
             {!s.lines ? <div className="reading-how">{got ? how(s.at) : 'not found yet'}</div>
               : s.lines.map((l) => (
                 <div key={l.route} className="reading-line">
@@ -1070,6 +1079,14 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     try { return window.ComposeLinks.model(set, root, getMeaning); } catch (e) { return null; }
   }, [links, cards, set, root, getMeaning]);
   const linkedTerm = (id, part, term) => (linkModel && window.ComposeLinks.termAt(linkModel, id, part)) || term;
+  // S157: a target the derivation on the stage has reached, each part marked with
+  // the word it came from; null until then, so that an unfinished derivation is
+  // not told which word gives which part
+  const reachedTarget = (term) => {
+    const m = getMeaning(root);
+    if (!linkModel || !term || !m || !m.term) return null;
+    try { return window.LCFormat.meetsTarget(m.term, term) === true ? window.ComposeLinks.layOn(linkModel, root.id, term) : null; } catch (e) { return null; }
+  };
   const stageRef = useRef(null), linkNoteRef = useRef(null);
   const linkKeys = useLinks({ model: linkModel, busy: !!(qrDrag || qrPick), stage: stageRef, note: linkNoteRef, announce: setLive, notes: !!hasNotes, onReference, light: links !== false, cards: cards !== false });
 
@@ -2326,10 +2343,15 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           {problem.instructions && <span className="prob-sent-text">{problem.instructions}</span>}
           {store ? (
             <ReadingSlots slots={Rd.slots(problem, set, store.found)} found={store.found} base={baseTree} notation={set && set.notation} compact={!!phone}
-              showing={shown ? showing : null} onShow={showReading} formulas={showTC && !LC_ASSESSMENT} />
+              showing={shown ? showing : null} onShow={showReading} formulas={showTC && !LC_ASSESSMENT} reached={reachedTarget} rootId={root.id} />
           ) : problem.targets && problem.targets.length === 1 && showTC && !LC_ASSESSMENT ? (
             <div className="prob-targets">
-              <div className="prob-target-line">{problem.targets[0]}</div>
+              {(() => {
+                const rt = window.LCFormat.readTarget(set, problem.targets[0]), lt = reachedTarget(rt.term);
+                return lt
+                  ? <div className="prob-target-line reached" data-fn={root.id} data-part="t">{rt.label ? <span className="prob-target-label">{rt.label}: </span> : null}<Notation ast={lt} /></div>
+                  : <div className="prob-target-line">{problem.targets[0]}</div>;
+              })()}
             </div>
           ) : null}
         </div>

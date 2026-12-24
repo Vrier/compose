@@ -13,6 +13,8 @@
                                 formula above that came from it
      what a composition did     the slot of the function, the argument, and the
                                 argument in the result
+     what a target is made of   the target a finished derivation has reached,
+                                each part with the word it came from (S157)
      where a word stands        a word of the lexicon, the leaves that hold it,
                                 its part of the formulas above and its entry in
                                 the Lexicon tab (S156)
@@ -390,6 +392,18 @@
     });
     return n;
   }
+  // A target laid against the formula of the root (S157): the target's own term
+  // with the marks of the derivation that reached it, so that each part says
+  // which word it came from. Null where the root has no formula, where the two
+  // cannot be laid together, and where the root's formula itself took no marks:
+  // nothing is claimed then.
+  function layOn(M, id, term) {
+    const r = M && M.at[id];
+    if (!r || !r.parts.length || !term) return null;
+    const got = lay(lastPart(r).term, term);
+    const fromBelow = (t) => (t.o !== undefined && t.o !== id) || KIDS.some((k) => isTerm(t[k]) && fromBelow(t[k]));
+    return got && fromBelow(got) ? got : null;
+  }
   // The entries of the Lexicon tab a link names (S156). A row says which words
   // it is the entry of in data-lexrow, a JSON list; `skip` is a row not to light,
   // the one pointed at.
@@ -423,7 +437,7 @@
       o: same.length ? same[0].getAttribute('data-o') : t.getAttribute('data-o'), text: same.length ? same[0].textContent.replace(/[.:]\s*$/, '').trim() : '', n: Math.max(0, same.length - 1) };
   }
 
-  const LINKS_API = { model, termAt, nodeLink, varLink, wordLink, leavesOf, isWord, wordKey, rowWords, paintWords, lit, paint, clear, tokenNear, readToken, align, mark, within };
+  const LINKS_API = { model, termAt, nodeLink, varLink, layOn, wordLink, leavesOf, isWord, wordKey, rowWords, paintWords, lit, paint, clear, tokenNear, readToken, align, mark, within };
   if (typeof window !== 'undefined') window.ComposeLinks = LINKS_API;
   if (typeof module !== 'undefined' && module.exports) module.exports = LINKS_API;
 })();

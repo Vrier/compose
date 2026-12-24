@@ -3390,6 +3390,9 @@ html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44p
 .node-box[data-lk], .ft-ghost[data-lk] { --lk: var(--link-a); outline: 2px solid var(--lk); outline-offset: 2px; }
 .node-box[data-lk="b"], .ft-ghost[data-lk="b"] { --lk: var(--link-b); outline-style: dashed; }
 .pc-tok.lk[data-lk] { border-bottom: 0; box-shadow: 0 1.5px 0 var(--lk); border-radius: 0; }
+/* S157: a target the derivation has reached is printed as the tree prints a formula, and its parts light */
+.prob-target-line.reached { font-family: inherit; font-size: 15px; color: var(--ink); padding: 4px 11px; }
+.prob-target-label { color: var(--ink-soft); font-size: 12.5px; }
 /* S156: the entry of a word that is lit in the tree, and the entry whose places are lit */
 .lex-item[data-lk] { box-shadow: inset 3px 0 0 var(--link-a); background-color: color-mix(in oklab, var(--link-a) 9%, var(--panel)); }
 .lex-item { transition: background-color .12s; }

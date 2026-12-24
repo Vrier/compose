@@ -275,5 +275,39 @@ for (const f of files) {
 }
 ok(wordsSeen > 1500 && entriesSeen > 1500, 'the words of the library were read', wordsSeen + ' leaves, ' + entriesSeen + ' entries');
 
+/* ---- H. A target and the words its parts come from (S157) */
+let laid = 0, unlaid = 0, reachedN = 0;
+{
+  const d = derive('ch7.4-objraise', '[.S [.DP Gandalf ] [.VP [.V loves ] [.DP [.D every ] [.NP hobbit ] ] ] ]', ['every hobbit']), M = d.M;
+  const t = L.layOn(M, d.root.id, F.readTarget(d.set, '∀y[hobbit(y) → love(g, y)]').term);
+  ok(!!t, 'a target with its variable renamed is laid against the root');
+  const toks = tokens(E.toLinkedHTML(t)), word = (o) => (M.at[o] ? (M.at[o].node.word || M.at[o].node.label) : '?');
+  eq(toks.map((x) => x.text.trim() + '‹' + word(x.o) + '›').join(' '), '∀y‹every› .‹every› hobbit‹hobbit› (‹hobbit› y‹every› )‹hobbit› →‹every› love‹loves› (‹loves› g‹Gandalf› ,‹loves› y‹every› )‹loves›', 'each part of the target names its word');
+  // the word's link marks the root, which the target stands at
+  const hob = L.leavesOf(M, ['hobbit'])[0], k = L.nodeLink(M, hob).marks.find((x) => x.id === d.root.id);
+  eq(toks.map((x, i) => (L.lit(M, k, toks)[i] ? '«' + x.text + '»' : x.text)).join('').replace(/»«/g, ''), '∀y.«hobbit(»y«)»→love(g, y)', 'a leaf lights its part of the target');
+  ok(L.layOn(M, d.root.id, F.readTarget(d.set, '∀y[hobbit(y) → love(y, g)]').term) === null, 'another formula is not laid');
+  ok(L.layOn(M, d.at('loves t_1') || 'none', t) === null, 'nor a node without that formula');
+}
+for (const f of files) {
+  const set = load(f);
+  if (set.idiom) continue;
+  for (const p of items(set)) {
+    if (!p.targets || p.targets.length !== 1) continue;
+    const root = F.parseTree(p.tree); let m; try { m = solved(set, root); } catch (e) { continue; }
+    const top = m(root), tg = F.readTarget(set, p.targets[0]);
+    if (!top || !tg.term || F.meetsTarget(top.term, tg.term) !== true) continue;      // reached by raising or a shift: not this tree
+    reachedN++;
+    const M = L.model(set, root, m), t = L.layOn(M, root.id, tg.term);
+    if (!t) { unlaid++; continue; }
+    laid++;
+    const toks = tokens(E.toLinkedHTML(t)), here = f + ': ' + p.targets[0];
+    ok(E.alphaEqual(t, tg.term), here + ': the target laid is the target');
+    ok(toks.every((x) => x.o === null || !!M.at[x.o]), here + ': every part names a node of the tree');
+    ok(toks.some((x) => x.o && M.at[x.o] && L.isWord(M, x.o)), here + ': some part names a word');
+  }
+}
+ok(reachedN > 150 && laid > reachedN * 0.9, 'the targets the trees reach as they stand are laid against their roots', laid + ' of ' + reachedN + ', ' + unlaid + ' not');
+
 if (fails.length) { console.error('✗ links suite: ' + fails.length + ' of ' + n + ' checks failed\n    - ' + fails.slice(0, 25).join('\n    - ')); process.exit(1); }
-console.log('✓ links suite OK — ' + n + ' checks (' + nodes + ' nodes of ' + trees + ' library trees, ' + terms + ' terms; ' + tiles + ' formulas linked in their pieces, ' + untiled + ' without; ' + wordsSeen + ' words with their entries)');
+console.log('✓ links suite OK — ' + n + ' checks (' + nodes + ' nodes of ' + trees + ' library trees, ' + terms + ' terms; ' + tiles + ' formulas linked in their pieces, ' + untiled + ' without; ' + wordsSeen + ' words with their entries; ' + laid + ' targets laid against their roots, ' + unlaid + ' not)');

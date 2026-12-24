@@ -19,8 +19,10 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(HERE
 globalThis.window = globalThis;
 window.LC_FILES = {}; window.LC_ORDER = [];
 globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
-['engine.js', 'lcformat.js', 'exercises.js', 'readings.js', 'authoring.js'].forEach((f) => vm.runInThisContext(fs.readFileSync(path.join(ROOT, 'compose', f), 'utf8'), { filename: f }));
+['engine.js', 'lcformat.js', 'exercises.js', 'readings.js', 'links.js', 'authoring.js'].forEach((f) => vm.runInThisContext(fs.readFileSync(path.join(ROOT, 'compose', f), 'utf8'), { filename: f }));
 const F = window.LCFormat, R = window.ComposeReadings, A = window.ComposeAuthoring, E = window.LC;
+const L = window.ComposeLinks;
+let laidOn = 0, notLaid = 0;
 
 let n = 0; const fails = [];
 const ok = (c, name, extra) => { n++; if (!c) fails.push(name + (extra !== undefined ? '\n      ' + String(extra).slice(0, 400) : '')); return !!c; };
@@ -101,6 +103,14 @@ for (const { key, set } of library) for (const g of set.groups) for (const p of 
       ok(again.kind === 'again' && again.t === r.v.t && r.found[again.at].t === r.v.t, name + ': and is known the second time');
       ok(r.w.how && !/undefined|qr/.test(r.w.how), name + ': and says how', r.w.how);
       found = r.found; seen.push(r.v.t); readings++;
+      // S157: the reading just found is the one target the root meets, and it is laid against the root so that its parts name their words
+      {
+        const here = rootOf(d), solved = F.solveTree(here, set), M = L.model(set, here, (x) => meaning(d, x, solved));
+        const met = R.slots(p, set, found).filter((x) => x.term && F.meetsTarget(top(d).term, x.term) === true);
+        ok(met.length === 1, name + ': the root meets one reading and no other', met.length);
+        const t = met.length ? L.layOn(M, here.id, met[0].term) : null;
+        if (t) { laidOn++; ok(E.alphaEqual(t, met[0].term), name + ': the reading laid is the reading'); } else notLaid++;
+      }
       kept = R.keptOf(d.base, d.tree, d.meanings);
       ok(Object.keys(kept).length > 0 && Object.keys(kept).every((id) => (!kept[id].shifted || kept[id].op === 'ind') && !!F.findNodeById(d.base, id)), name + ': something is kept, and nothing raised or shifted but a θ-head');
       ok(same(R.tally(p, { meanings: R.pack({}, found, null) }), { got: found.length, of: p.targets.length }), name + ': the list counts it');
@@ -214,5 +224,6 @@ ok(items === 20 && readings === 82, 'the library has its readings', items + ' ' 
   ok(!R.hasGiven(R.pack(sol, [{ t: 0, meanings: given }], 0)), 'a reading found before is not looked into');
 }
 
+ok(laidOn > (laidOn + notLaid) * 0.8, 'the readings found are laid against the roots that gave them', laidOn + ' laid, ' + notLaid + ' not');
 if (fails.length) { console.error('✗ readings suite: ' + fails.length + ' of ' + n + ' checks failed\n    - ' + fails.slice(0, 40).join('\n    - ')); process.exit(1); }
-console.log('✓ readings suite OK — ' + n + ' checks (' + items + ' library sentences with two readings, derived in both orders; the routes, the slots, the store and the settings)');
+console.log('✓ readings suite OK — ' + n + ' checks (' + items + ' library sentences with two readings, derived in both orders; the routes, the slots, the store and the settings; ' + laidOn + ' readings laid against their roots, ' + notLaid + ' not)');
