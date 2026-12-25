@@ -22,6 +22,11 @@
         with its sentence; something put in, taken out or moved, in a file or in
         the editor, moves no other key. After a worksheet or an exercise is
         ADDED, or a sentence reworded: node test/authoring.mjs --update
+     G. ENTRIES — an entry taken from another worksheet means there what it means
+        here, or is refused with a reason, and no entry already here changes:
+        every library worksheet into a new one and into a sample of the others.
+     H. CHECK — the check of a whole worksheet finds nothing in the library, and
+        finds each fault put into one, at its place.
 
    No external dependencies.
    =========================================================================== */
@@ -410,5 +415,77 @@ for (const { key, text } of library) {
   ok((said.diagnostics || []).filter((d) => /used twice/.test(d.message || d.msg || '')).length === 2, 'an id used twice is reported', JSON.stringify(said.diagnostics || Object.keys(said)));
 }
 
+/* ---- G. entries from another worksheet ------------------------------------ */
+let taken = 0, refused = 0;
+{
+  const means = (a, b) => !!(a && b && a.term && b.term && a.type && b.type) && E.typeToStr(a.type) === E.typeToStr(b.type) && E.equivACη(a.term, b.term);
+  const setOf = (st) => A.worksheetSet({ ...st, groups: [] });
+  const others = library.map((w) => ({ key: w.key, st: open(w.text) }));
+  const fresh = { key: 'a new worksheet', st: Object.assign(A.emptyState(), { title: 'New' }) };
+  for (const to of [fresh].concat(others.filter((w, i) => i % 9 === 0))) for (const from of others) {
+    if (to === from) continue;
+    const name = to.key + ' from ' + from.key, offer = A.entriesOffered(to.st, from.st);
+    if (A.idiomOf(to.st) !== A.idiomOf(from.st)) { ok(offer.error && !offer.rows, name + ': the two idioms do not mix'); continue; }
+    const picked = offer.rows.filter((r) => r.status === 'new' || r.status === 'differs').map((r) => r.at), next = stored(A.takeEntries(to.st, from.st, offer.rows, picked));
+    const was = setOf(to.st), now = setOf(next), there = setOf(from.st), bad = [], coming = new Set(), consts = {};
+    for (const r of offer.rows) {
+      if (r.status === 'stopped') { refused++; if (!r.note) bad.push(r.words[0] + ' refused with no reason'); continue; }
+      if (picked.indexOf(r.at) === -1 || from.st.lex[r.at].kind !== undefined) continue;
+      taken++;
+      for (const w of r.words) {
+        coming.add(w);
+        if (r.renamed ? !(now.lex[w].term.name === r.renamed.to && E.typeToStr(now.lex[w].type) === E.typeToStr(there.lex[w].type)) : !means(now.lex[w], there.lex[w])) bad.push(w + ' ↝ ' + r.den);
+      }
+      if (r.renamed) { if (consts[r.renamed.to] || was.typeEnv[r.renamed.to] !== undefined) bad.push(r.renamed.to + ' is taken'); consts[r.renamed.to] = true; }
+    }
+    for (const w of Object.keys(was.lex)) if (was.lex[w].term && !coming.has(w) && !means(was.lex[w], now.lex[w])) bad.push('the entry for ' + w + ' has changed');
+    ok(!bad.length, name + ': each entry means what it meant', bad.slice(0, 6).join('; '));
+  }
+  const newOnes = others.filter((w) => !A.idiomOf(w.st)).reduce((a, w) => a.concat(A.entriesOffered(fresh.st, w.st).rows), []);
+  ok(newOnes.filter((r) => r.status === 'stopped').length <= 2, 'nearly every entry goes into a new worksheet', newOnes.filter((r) => r.status === 'stopped').map((r) => r.words[0] + ': ' + r.note).join('; '));
+
+  const sheet = (lexicon, domain, tree) => open({ compose: 1, title: 'T', domain: domain || { constants: { e: 'a-d f-s' }, variables: { e: 'x y z', '<e,t>': 'P Q', t: 'p q' } }, lexicon, exercises: [{ id: 'a', items: tree ? [{ id: 'd', tree }] : [] }] });
+  const L = (words, denotation) => ({ words, denotation }), row = (to, from, w) => A.entriesOffered(to, from).rows.find((r) => r.words.indexOf(w) !== -1);
+  const take = (to, from) => { const o = A.entriesOffered(to, from).rows; return A.takeEntries(to, from, o, o.map((r) => r.at)); };
+  // a constant that is someone else's here takes another name
+  const fro = row(sheet([L(['Faramir'], 'f')]), sheet([L(['Frodo'], 'f')]), 'Frodo');
+  ok(fro.status === 'new' && fro.den === 'fr' && /Faramir/.test(fro.note), 'Frodo comes in as fr where f is Faramir', JSON.stringify(fro));
+  ok(row(sheet([L(['Frodo'], 'f')]), sheet([L(['Frodo'], 'f')]), 'Frodo').status === 'here', 'an entry that is here is not offered again');
+  // synonyms: only the words that are missing, or the ones replaced
+  const some = row(sheet([L(['run'], 'Lx.run(x)')]), sheet([L(['runs', 'run'], 'Ly.run(y)')]), 'runs');
+  ok(some.status === 'new' && some.words.join() === 'runs', 'of two synonyms the missing one comes', JSON.stringify(some));
+  const old = sheet([L(['run', 'jog'], 'Lx.jog(x)')]), rep = take(old, sheet([L(['run'], 'Lx.run(x)')]));
+  ok(rep.lex.map((l) => l.word + '=' + l.den).join() === 'jog=Lx.jog(x),run=Lx.run(x)', 'a word replaced leaves its synonyms their entry', JSON.stringify(rep.lex));
+  // letters: declared with the entry, declared again where unused, another where used, refused where free
+  const prop = { constants: { e: 'a-d f-s' }, variables: { e: 'x', '<s,t>': 'p', s: 'w' } };
+  const bel = sheet([L(['believes'], 'Lp.Lx.believe(x,p)')], prop);
+  ok(take(sheet([]), bel).vars.some((v) => v.type === '<s,t>' && v.letters === 'p') && take(sheet([]), bel).vars.some((v) => v.type === 't' && v.letters === 'q'), 'a letter used nowhere is declared again');
+  const held = sheet([L(['not'], 'Lp.~p')], { constants: { e: 'a-d f-s' }, variables: { e: 'x', t: 'p', '<s,t>': 'r' } }), b2 = row(held, bel, 'believes');
+  ok(b2.status === 'new' && /`r` for `p`/.test(b2.note) && means(setOf(take(held, bel)).lex.believes, setOf(bel).lex.believes), 'a bound letter in use here takes another of its type', JSON.stringify(b2));
+  const pro = row(sheet([L(['not'], 'Lp.~p')]), sheet([L(['it'], 'p')], prop), 'it');
+  ok(pro.status === 'stopped' && /⟨s,t⟩/.test(pro.note), 'a free one is refused, with its types', JSON.stringify(pro));
+  // what the trees want, and an entry begun and not written
+  const wants = sheet([L(['Frodo'], 'f')], null, '[.S Frodo runs ]'); wants.lex.push({ word: 'runs', den: '' });
+  ok(row(wants, sheet([L(['runs'], 'Lx.run(x)'), L(['sings'], 'Lx.sing(x)')]), 'runs').wanted === true, 'an entry a tree needs is marked');
+  ok(take(wants, sheet([L(['runs'], 'Lx.run(x)')])).lex.filter((l) => l.word === 'runs').length === 1, 'and stands in place of the empty row');
+}
+
+/* ---- H. the whole worksheet checked --------------------------------------- */
+{
+  for (const { key, text } of library) { const got = A.checkWorksheet(open(text)); ok(!got.length, key + ': the check finds nothing', got.map((x) => x.kind + ' ' + x.msg).join('; ')); }
+  const j = () => ({ compose: 1, title: 'T', domain: { constants: { e: 'a-d f-s' }, variables: { e: 'x' } }, lexicon: [{ words: ['Frodo'], denotation: 'f' }, { words: ['runs'], denotation: 'Lx.run(x)' }], rules: { composition: { functionApplication: true } }, exercises: [{ id: 'a', items: [{ id: 'd', tree: '[.S Frodo runs ]', targets: ['run(f)'] }] }] });
+  const said = (change, opts) => { const w = j(); change(w); return A.checkWorksheet(open(w), opts).map((x) => x.kind + '@' + JSON.stringify(x.at)); };
+  const is = (name, change, want, opts) => { const got = said(change, opts); ok(same(got, want), 'the check: ' + name, got.join(' ')); };
+  is('a sound worksheet', () => {}, []);
+  is('no title', (w) => { w.title = ''; }, ['notitle@{"title":true}']);
+  is('an entry that cannot be read', (w) => { w.lexicon.push({ words: ['sings'], denotation: 'Lx.sing(x' }); }, ['unread@{"row":2}']);
+  is('a word with no entry', (w) => { w.exercises[0].items[0].tree = '[.S Frodo walks ]'; }, ['unknown@{"tree":[0,0]}']);
+  is('a target out of reach', (w) => { w.exercises[0].items[0].targets = ['walk(f)']; }, ['unreached@{"tree":[0,0]}']);
+  is('a tree that stops', (w) => { w.exercises[0].items.push({ id: 'e', tree: '[.S runs runs ]' }); }, ['ruleoff@{"tree":[0,1]}']);
+  is('no tree at all', (w) => { w.exercises[0].items = []; }, ['noexercise@{"group":0}']);
+  is('an exercise with none', (w) => { w.exercises.push({ id: 'b', title: 'B', items: [] }); }, ['empty@{"group":1}']);
+  is('a section the notes have not', (w) => { w.exercises[0].items[0].reading = { section: '2' }; }, ['nosection@{"tree":[0,0]}'], { sections: ['1'] });
+}
+
 if (fails.length) { console.error('✗ authoring suite: ' + fails.length + ' of ' + n + ' checks failed\n    - ' + fails.join('\n    - ')); process.exit(1); }
-console.log('✓ authoring suite OK — ' + n + ' checks (' + library.length + ' worksheets round-trip, ' + looked + ' library trees read, ' + nTargets + ' targets against ' + nMeanings + ' meanings found, ' + drawn + ' trees drawn and edited, the messages and their repairs)');
+console.log('✓ authoring suite OK — ' + n + ' checks (' + library.length + ' worksheets round-trip, ' + looked + ' library trees read, ' + nTargets + ' targets against ' + nMeanings + ' meanings found, ' + drawn + ' trees drawn and edited, the messages and their repairs; ' + taken + ' entries taken into other worksheets, ' + refused + ' refused)');

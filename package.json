@@ -9,7 +9,7 @@
   "scripts": {
     "build": "node build.mjs",
     "build:server": "node build/server.mjs",
-    "test": "node test/regression.mjs && node test/schema-check.mjs && node test/getting-started.mjs && node test/answer-letters.mjs && node test/latex.mjs && node test/notes.mjs && node test/a11y.mjs && node test/linglib-rules.mjs && node test/idiom.mjs && node test/lambda-calculator.mjs && node test/no-composition.mjs && node test/student-entries.mjs && node test/typed-traces.mjs && node test/studylog.mjs && node test/event-shifts.mjs && node test/von-fintel-heim.mjs && node test/authoring.mjs && node test/readings.mjs && node test/links.mjs && node test/cards.mjs && node test/grading.mjs && node test/feedback.mjs && node test/server.mjs",
+    "test": "node test/regression.mjs && node test/schema-check.mjs && node test/getting-started.mjs && node test/answer-letters.mjs && node test/latex.mjs && node test/notes.mjs && node test/a11y.mjs && node test/linglib-rules.mjs && node test/idiom.mjs && node test/lambda-calculator.mjs && node test/no-composition.mjs && node test/student-entries.mjs && node test/several-entries.mjs && node test/own-shifts.mjs && node test/typed-traces.mjs && node test/studylog.mjs && node test/event-shifts.mjs && node test/von-fintel-heim.mjs && node test/authoring.mjs && node test/readings.mjs && node test/links.mjs && node test/cards.mjs && node test/grading.mjs && node test/feedback.mjs && node test/server.mjs",
     "test:browser": "node test/browser.mjs",
     "test:update": "node test/regression.mjs --update && node test/latex.mjs --update",
     "bundle:cc": "node scripts/make-cc-bundle.mjs",

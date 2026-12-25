@@ -102,7 +102,7 @@ function FeIssue({ issue, onFix, id }) {
 }
 
 /* ---- RulesPanel ----------------------------------------------------------- */
-function RulesPanel({ rules, shifts, behaviour, ops, idiom, setRules, setShifts, setBehaviour }) {
+function RulesPanel({ rules, shifts, behaviour, ops, idiom, setRules, setShifts, setBehaviour, own, setOwn, trialSet, onOwn }) {
   const setOp = (key, val) => setRules(r => ({ ...r, ops: { ...ops, [key]: val } }));
   const COMP = idiom === 'aps' ? Object.keys(F.SL_RULES).map((k) => ({ key: k, label: F.SL_RULES[k].name })).concat({ key: 'nn', label: 'Non-Branching Nodes' }) : [
     { key: 'fa', label: 'Function Application', abbr: 'FA' },
@@ -161,6 +161,22 @@ function RulesPanel({ rules, shifts, behaviour, ops, idiom, setRules, setShifts,
           </div>
         );
       })}
+
+      {/* S188: the worksheet's own */}
+      {own.map((o, i) => {
+        const bad = Authoring.ownIssues(trialSet, o, own).some((x) => x.level === 'error'), name = (o.name || '').trim() || 'No name yet';
+        return (
+          <div key={o.id} className={'fe-own-row' + (bad ? ' err' : o.off ? '' : ' on')} data-own={i}>
+            <label className={'fe-shift-row' + (o.off ? '' : ' on')}>
+              <input type="checkbox" checked={!o.off} onChange={(e) => setOwn((l) => l.map((x, k) => (k === i ? { ...x, off: e.target.checked ? undefined : true } : x)))} />
+              <span className="fe-shift-name">{name}</span>
+            </label>
+            {bad && <span className="fe-own-bad" title="This type shift cannot be used yet">{ico('alert-triangle', 13)}<span className="sr-only">cannot be used yet</span></span>}
+            <button type="button" className="fe-own-edit" aria-label={'Change ' + name} title="Change" onClick={() => onOwn(i)}>{ico('edit-3', 14)}</button>
+          </div>
+        );
+      })}
+      <button type="button" className="fe-add-btn fe-own-add" onClick={() => onOwn(-1)}>+ Define a type shift</button>
 
       <div className="fe-section-head" style={{ marginTop: 16 }}>Behaviour</div>
       {BEH.map(b => (
@@ -304,7 +320,7 @@ function ConstTypesPanel({ consts, setConsts, std }) {
 }
 
 /* ---- LexiconPanel --------------------------------------------------------- */
-function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, trialSet, goTo }) {
+function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, trialSet, goTo, onBring }) {
   // S110: a message on a tree sends the author to the entry it is about
   const tableRef = React.useRef(null);
   React.useEffect(() => {
@@ -353,6 +369,7 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, tria
               ))}
             </div>
           </details>
+          <button type="button" className="fe-add-btn" onClick={onBring} title="Choose entries from the lexicon of another worksheet">+ From a worksheet</button>
           <button className="fe-add-btn" onClick={addRow}>+ Add entry</button>
         </div>
       </div>
@@ -362,7 +379,7 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, tria
         </div>
         {lex.map((row, i) => {
           const w0 = row.word.split(',')[0].trim();
-          const entry = trialSet && w0 && row.den.trim() ? trialSet.lex[w0] : null;
+          const entry = Authoring.entryOf(row, trialSet), several = trialSet && trialSet.idiom !== 'aps' ? Authoring.choiceOf(row, lex) : 0;
           const issue = Authoring.diagnoseRow(row, i, lex, trialSet);
           const bad = issue && issue.level === 'error';
           return (
@@ -386,7 +403,9 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, tria
                 onClick={() => setWrites(i, !row.studentWrites)}>{ico('edit-3', 15)}</button>
               <button className="fe-del-btn" onClick={() => delRow(i)} title="Remove">×</button>
               {row.studentWrites && !(issue && issue.kind === 'nokey') && <div className="fe-lex-writes">Students write this entry. The denotation above is the answer key.</div>}
-              {issue && <FeIssue issue={issue} id={'fe-row-msg-' + i} onFix={(f) => { if (f.type) setType(i, f.type); }} />}
+              {issue && <FeIssue issue={issue} id={'fe-row-msg-' + i} onFix={(f) => { if (f.type) setType(i, f.type); else if (f.choose) setLex(l => Authoring.offerChoice(l, f.choose, true)); }} />}
+              {several > 0 && <div className="fe-lex-writes fe-lex-several"><span>One of {several} entries for {w0}. Students choose between them in the tree.</span>
+                <button type="button" className="fe-msg-fix" onClick={() => setLex(l => row.word.split(',').map((w) => w.trim()).filter(Boolean).reduce((a, w) => Authoring.offerChoice(a, w, false), l))}>Offer no choice</button></div>}
             </div>
           );
         })}
@@ -543,9 +562,13 @@ function DerivationRow({ item, id, set, allow, lex, sections, drawn, labels, onC
   const found = React.useMemo(() => {
     if (!set || !look || marked || !has || look.issues.some((x) => x.level === 'error') || look.stops) return null;
     try {
-      const r = Authoring.meaningsOf(item.tree, set, allow, { targets: nTargets ? ['x', 'y'] : [], budget: 120 });
+      const r = Authoring.meaningsOf(item.tree, set, allow, { targets: JSON.parse(targets).filter(Boolean), budget: 120 });
       const near = r.list.filter((m) => !m.far).map((m) => ({ ...m, name: '' })), far = r.list.filter((m) => m.far);
-      if (near.length > 1) near.forEach((m) => { m.name = Authoring.scopeName(item.tree, set, m.term); });
+      if (near.length > 1) {
+        const picks = Authoring.pickNames(near);        // S187
+        const told = new Set(picks).size === near.length;      // the entries alone tell the readings apart
+        near.forEach((m, i) => { m.name = [told ? '' : Authoring.scopeName(item.tree, set, m.term), picks[i]].filter(Boolean).join(', '); });
+      }
       near.sort((a, b) => /linear/.test(b.name) - /linear/.test(a.name));      // surface scope first
       return { list: near.concat(far), near: near.length, complete: r.complete };
     } catch (e) { return null; }
@@ -578,14 +601,15 @@ function DerivationRow({ item, id, set, allow, lex, sections, drawn, labels, onC
     <div key={i} className="fe-tree-ok">
       <span className="fe-msg-ico" title="A meaning the tree can have under this worksheet's rules">✓</span>
       <span className="fe-means"><Notation ast={m.term} mode={notation} /> <span className="fe-means-ty">: <TypeBadge type={m.type} /></span>
-        {(m.raised > 0 || m.shifts.length > 0) && <span className="fe-means-by">{m.raised > 0 && m.shifts.length > 0 ? 'by raising and a type shift' : m.raised > 0 ? 'by raising' : 'by a type shift'}</span>}</span>
+        {(m.raised > 0 || m.shifts.length > 0) && <span className="fe-means-by">{m.raised > 0 && m.shifts.length > 0 ? 'by raising and a type shift' : m.raised > 0 ? 'by raising' : 'by a type shift'}</span>}
+        {Object.keys(m.picks || {}).length > 0 && <span className="fe-means-by">{Object.values(m.picks).map((x) => x.word + ' as ' + x.as).join(', ')}</span>}</span>
       {found && (targeted(i) ? <span className="fe-means-tag">target</span>
         : <button type="button" className="fe-msg-fix" onClick={() => useMeanings([m])}>{outOfReach ? 'Use this instead' : checks.some((c) => c.formula) ? 'Use this too' : 'Use this meaning'}</button>)}
     </div>
   );
   const issues = none ? [{ kind: 'notree', level: 'info', msg: 'No tree yet. The worksheet leaves this derivation out until it has one.' }] : ((look && look.issues) || []).filter((x) => !(x.kind === 'byhand' && shown.length) && !(x.kind === 'nobracket' && drawn));      // the drawing says it
   return (
-    <div className="fe-tree-item">
+    <div className="fe-tree-item" data-deriv={id.replace(/^fe-d-/, '')}>
       <div className="fe-tree-row">
         <input className="fe-tree-inst" value={item.instructions} placeholder="Sentence / instructions (optional)…"
           onChange={e => onChange({ instructions: e.target.value })} spellCheck={false} />
@@ -778,6 +802,255 @@ function ExercisesPanel({ groups, setGroups, trialSet, allow, lex, onTest, onFix
   );
 }
 
+/* ---- entries from another worksheet (S186) --------------------------------- */
+// `sources` lists the worksheets there are, { key, title, coll, text }; one of the
+// library that is not loaded has no text, and `loadSource` fetches it. What may
+// come over, and how it is written here, is Authoring.entriesOffered's to say.
+function BringEntries({ state, sources, loadSource, onTake, onClose }) {
+  const [key, setKey] = useState('');
+  const [from, setFrom] = useState(null);              // { name, state, rows } or { error }
+  const [busy, setBusy] = useState(false);
+  const [picked, setPicked] = useState([]);
+  const [find, setFind] = useState('');
+  const boxRef = React.useRef(null), firstRef = React.useRef(null), asked = React.useRef(0);
+  useEffect(() => {
+    const opener = document.activeElement;
+    if (firstRef.current) firstRef.current.focus();
+    return () => { try { if (opener && opener.focus) opener.focus(); } catch (e) {} };
+  }, []);
+  const colls = React.useMemo(() => {
+    const by = [];
+    (sources || []).forEach((w) => { const c = by.find((x) => x.name === w.coll); if (c) c.list.push(w); else by.push({ name: w.coll, list: [w] }); });
+    return by;
+  }, [sources]);
+  function read(name, text) {
+    setFind(''); setPicked([]);
+    const got = Authoring.openWorksheet(text);
+    if (got.error) { setFrom({ error: '“' + name + '” was not opened. ' + got.error }); return; }
+    const offer = Authoring.entriesOffered(state, got.state);
+    if (offer.error) { setFrom({ error: offer.error }); return; }
+    setFrom({ name, state: got.state, rows: offer.rows });
+    setPicked(offer.rows.filter((r) => r.wanted && r.status === 'new').map((r) => r.at));
+  }
+  async function choose(k) {
+    setKey(k); setFrom(null); setPicked([]);
+    const w = (sources || []).find((x) => x.key === k), turn = ++asked.current;
+    if (!w) return;
+    if (w.text) { read(w.title, w.text); return; }
+    setBusy(true);
+    try { const text = await loadSource(w); if (turn === asked.current) read(w.title, text); }
+    catch (e) { if (turn === asked.current) setFrom({ error: '“' + w.title + '” could not be fetched. Check your connection and choose it again.' }); }
+    if (turn === asked.current) setBusy(false);
+  }
+  function fromFile() {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = '.json,.compose.json,.txt';
+    inp.onchange = async () => { const f = inp.files[0]; if (!f) return; asked.current++; setBusy(false); setKey(''); read(f.name, await f.text()); };
+    inp.click();
+  }
+  const rows = (from && from.rows) || [], open = (r) => r.status === 'new' || r.status === 'differs';
+  const q = find.trim().toLowerCase();
+  const shown = rows.filter((r) => !q || r.words.some((w) => w.toLowerCase().indexOf(q) !== -1) || r.den.toLowerCase().indexOf(q) !== -1)
+    .map((r, i) => [r, i]).sort((a, b) => (b[0].wanted - a[0].wanted) || (open(b[0]) - open(a[0])) || a[1] - b[1]).map((x) => x[0]);
+  const fresh = shown.filter((r) => r.status === 'new').map((r) => r.at), allIn = fresh.length > 0 && fresh.every((at) => picked.indexOf(at) !== -1);
+  const flip = (at) => setPicked((p) => (p.indexOf(at) === -1 ? p.concat([at]) : p.filter((x) => x !== at)));
+  const wanted = rows.filter((r) => r.wanted).length;
+  const STATUS = { here: 'Already in this worksheet', differs: 'Another entry here', stopped: 'Cannot come over' };
+  return (
+    <div className="pal-scrim ul-scrim" onClick={onClose}>
+      <div className="ul-dialog fe-bring" ref={boxRef} role="dialog" aria-modal="true" aria-label="Entries from another worksheet" onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); return; } window.composeKeepTabIn(e, boxRef.current); }}>
+        <div className="ul-head">
+          <div className="ul-title">Entries from another worksheet</div>
+          <button type="button" className="ul-x" aria-label="Close" onClick={onClose}>✕</button>
+        </div>
+        <div className="fe-bring-from">
+          <select ref={firstRef} className="fe-vt-sel" value={key} aria-label="Worksheet" onChange={(e) => choose(e.target.value)}>
+            <option value="">Choose a worksheet…</option>
+            {colls.map((c) => <optgroup key={c.name} label={c.name}>{c.list.map((w) => <option key={w.key} value={w.key}>{w.title}</option>)}</optgroup>)}
+          </select>
+          <button type="button" className="btn-ghost" onClick={fromFile}>{icoL('upload')}From a file…</button>
+        </div>
+        <div role="status" className="fe-bring-says">
+          {busy ? 'Fetching the worksheet…' : from && from.error ? from.error
+            : from ? (rows.length ? rows.length + (rows.length === 1 ? ' entry' : ' entries') + ' in “' + from.name + '”.' + (wanted ? ' Your trees need ' + (wanted === 1 ? 'one of them' : wanted + ' of them') + ', first in the list.' : '') : '“' + from.name + '” has no entries.')
+            : 'The declarations an entry needs come with it.'}
+        </div>
+        {rows.length > 0 && <React.Fragment>
+          <div className="fe-bring-tools">
+            <input className="fe-exp-input" value={find} placeholder="Find a word…" aria-label="Find a word" spellCheck={false} onChange={(e) => setFind(e.target.value)} />
+            {fresh.length > 1 && <button type="button" className="fe-msg-fix" onClick={() => setPicked((p) => (allIn ? p.filter((x) => fresh.indexOf(x) === -1) : p.concat(fresh.filter((x) => p.indexOf(x) === -1))))}>{allIn ? 'Clear the new ones' : 'Choose all ' + fresh.length + ' new'}</button>}
+          </div>
+          <div className="fe-bring-list" role="group" aria-label="Entries">
+            {shown.map((r) => (
+              <label key={r.at} className={'fe-bring-row ' + r.status + (picked.indexOf(r.at) !== -1 ? ' on' : '')}>
+                <input type="checkbox" checked={picked.indexOf(r.at) !== -1} disabled={!open(r)} onChange={() => flip(r.at)} />
+                <span className="fe-bring-word mono">{r.words.join(', ')}{r.wanted && <span className="fe-means-tag">needed</span>}</span>
+                <span className="fe-bring-den">{r.term ? <Notation ast={r.term} mode={r.status === 'stopped' ? from.state.base && from.state.base.notation : state.base && state.base.notation} /> : r.den || 'translated by its rule'}</span>
+                <span className="fe-bring-type">{r.type && Authoring.idiomOf(state) !== 'aps' ? E.typeToStr(r.type) : ''}</span>
+                {(r.note || STATUS[r.status]) && <span className="fe-bring-note"><CodeText>{r.note || STATUS[r.status] + '.'}</CodeText></span>}
+              </label>
+            ))}
+            {!shown.length && <div className="fe-bring-none">No entry has “{find.trim()}” in it.</div>}
+          </div>
+        </React.Fragment>}
+        <div className="fe-bring-foot">
+          <button type="button" className="btn-ghost" onClick={onClose}>Cancel</button>
+          <button type="button" className="btn btn-primary" disabled={!picked.length} onClick={() => onTake(Authoring.takeEntries(state, from.state, rows, picked), picked.length, from.name)}>
+            {picked.length > 1 ? 'Add ' + picked.length + ' entries' : 'Add entry'}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---- a type shift of the worksheet's own (S188) --------------------------- */
+const OWN_STARTS = [
+  { label: 'Geach', what: 'waits for an argument', o: { name: 'Geach', from: '<σ,τ>', to: '<<e,σ>,<e,τ>>', den: 'Lf.Lg.Lx.f(g(x))' } },
+  { label: 'z', what: 'binds a pronoun below (Jacobson)', o: { name: 'z', from: '<σ,<e,τ>>', to: '<<e,σ>,<e,τ>>', den: 'Lf.Lg.Lx.f(g(x))(x)' } },
+  { label: 'Lift, any type', what: 'argument to function', o: { name: 'Lift (any type)', from: 'σ', to: '<<σ,t>,t>', den: 'Lx.Lf.f(x)' } },
+  { label: 'Unit set', what: 'a meaning to its alternatives', o: { name: 'Unit set', from: 'σ', to: '<σ,t>', den: 'Lx.Ly.(y=x)' } },
+];
+function ShiftDialog({ set, all, first, onSave, onDelete, onClose }) {
+  const [o, setO] = useState(first || Authoring.emptyOwn());
+  const boxRef = React.useRef(null), nameRef = React.useRef(null);
+  useEffect(() => {
+    const opener = document.activeElement;
+    if (nameRef.current) nameRef.current.focus();
+    return () => { try { if (opener && opener.isConnected) opener.focus(); } catch (e) {} };
+  }, []);
+  const put = (p) => setO((x) => ({ ...x, ...p }));
+  const read = React.useMemo(() => Authoring.readOwn(set, o), [set, o]);
+  const issues = React.useMemo(() => Authoring.ownIssues(set, o, all), [set, o, all]);
+  const tried = React.useMemo(() => Authoring.ownTried(set, read.op), [set, read]);
+  const blank = !(o.name || '').trim() && !(o.from || '').trim() && !(o.den || '').trim();
+  // nothing is said of a field that has not been reached
+  const reached = { name: !!((o.from || '').trim() || (o.den || '').trim()), from: !!((o.from || '').trim() || (o.den || '').trim()), to: true, denotation: !!(o.den || '').trim(), den: true };
+  const said = (f) => issues.filter((x) => (x.field === f || (f === 'denotation' && x.field === 'den')) && reached[x.field]);
+  const ready = !!read.op && !issues.some((x) => x.level === 'error');
+  const typeIn = (key, label, hint, extra) => (
+    <div className="fe-own-field">
+      <label htmlFor={'own-' + key}>{label}</label>
+      <input id={'own-' + key} className="fe-exp-input mono" value={o[key] || ''} placeholder={hint} spellCheck={false} autoComplete="off" autoCapitalize="none" aria-describedby={said(key).length ? 'own-msg-' + key : undefined}
+        onChange={(e) => put({ [key]: e.target.value })} onBlur={(e) => { const t = F.readShiftType(e.target.value); if (t) put({ [key]: E.typeToStr(t) }); }} />
+      {extra}
+      {said(key).map((x) => <FeIssue key={x.kind} id={'own-msg-' + key} issue={x.kind === 'open' ? { ...x, fixes: [{ label: 'Use `' + read.guess + '`' }] } : x} onFix={() => put({ to: read.guess })} />)}
+    </div>
+  );
+  return (
+    <div className="pal-scrim ul-scrim">
+      <div className="ul-dialog fe-bring fe-own" ref={boxRef} role="dialog" aria-modal="true" aria-label={first ? 'Change a type shift' : 'Define a type shift'} onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); return; } window.composeKeepTabIn(e, boxRef.current); }}>
+        <div className="ul-head">
+          <div className="ul-title">{first ? 'Change a type shift' : 'Define a type shift'}</div>
+          <button type="button" className="ul-x" aria-label="Close" onClick={onClose}>✕</button>
+        </div>
+        <div className="fe-own-body">
+          {!first && blank && <div className="fe-own-starts" role="group" aria-label="Start from">
+            <span className="fe-own-lab">Start from</span>
+            {OWN_STARTS.map((s) => <button key={s.label} type="button" className="fe-msg-fix" title={s.what} onClick={() => put({ ...s.o, from: E.typeToStr(F.readShiftType(s.o.from)), to: E.typeToStr(F.readShiftType(s.o.to)) })}>{s.label}</button>)}
+          </div>}
+          <div className="fe-own-field">
+            <label htmlFor="own-name">Name</label>
+            <input id="own-name" ref={nameRef} className="fe-exp-input" value={o.name || ''} placeholder="as students see it" autoComplete="off" onChange={(e) => put({ name: e.target.value })} />
+            {said('name').map((x) => <FeIssue key={x.kind} issue={x} onFix={() => {}} />)}
+          </div>
+          <div className="fe-own-two">
+            {typeIn('from', 'From', '⟨e,t⟩')}
+            {typeIn('to', 'To', read.to ? E.typeToStr(read.to) : 'worked out where it can be')}
+          </div>
+          <div className="fe-own-vars">A Greek letter stands for any type:
+            {['σ', 'τ', 'ρ'].map((g) => <button key={g} type="button" className="fe-draw-chip" aria-label={'Put in ' + g} onMouseDown={(e) => e.preventDefault()} onClick={() => insertSym(g)}>{g}</button>)}
+          </div>
+          <div className="fe-own-field">
+            <label htmlFor="own-den">What it does</label>
+            <input id="own-den" className="fe-exp-input mono" value={o.den || ''} placeholder="LP.Ex.P(x), a function from the meaning of the node" spellCheck={false} autoComplete="off" autoCapitalize="none" onChange={(e) => put({ den: e.target.value })} />
+            {said('denotation').map((x) => <FeIssue key={x.kind} issue={x} onFix={() => {}} />)}
+          </div>
+          <div className="fe-own-field">
+            <label htmlFor="own-says">In words <span className="fe-own-opt">optional, shown to students</span></label>
+            <input id="own-says" className="fe-exp-input" value={o.says || ''} placeholder="a predicate becomes a statement that something satisfies it" autoComplete="off" onChange={(e) => put({ says: e.target.value })} />
+          </div>
+          {read.op && <div className="fe-own-shows" role="status">
+            <div className="fe-own-line"><Notation ast={read.op.ast} /> <span className="fe-means-ty">: {read.op.input} → {read.op.output}</span></div>
+            {tried.length ? <React.Fragment>
+              <div className="fe-own-lab">In your lexicon it applies to {tried.length === 1 ? 'one entry' : tried.length + ' entries'}</div>
+              {tried.slice(0, 4).map((x, i) => <div key={i} className="fe-own-tried"><b>{x.word.replace(/_/g, ' ')}</b> <Notation ast={x.term} mode={set && set.notation} /> <TypeBadge type={x.type} /></div>)}
+              {tried.length > 4 && <div className="fe-own-lab">and {tried.length - 4} more</div>}
+            </React.Fragment> : <div className="fe-own-lab">It applies to no entry of your lexicon. It may still apply to a phrase.</div>}
+          </div>}
+        </div>
+        <div className="fe-bring-foot">
+          {first && <button type="button" className="btn-ghost fe-own-del" onClick={onDelete}>{icoL('trash-2')}Delete</button>}
+          <button type="button" className="btn-ghost" onClick={onClose}>Cancel</button>
+          <button type="button" className="btn btn-primary" disabled={!ready} onClick={() => onSave(o)}>{first ? 'Save' : 'Add type shift'}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---- the whole worksheet checked (S186) ------------------------------------ */
+// The work of Authoring.checkSteps, a few steps between two paints, done again a
+// moment after each edit while the panel is open. → { items, busy }
+const CHECK_OPTS = (sections) => ({ budget: 200, sections: sections.map((x) => x.key) });
+function runCheck(state, sections, done) {
+  let off = false; const out = [];
+  const steps = Authoring.checkSteps(state, CHECK_OPTS(sections));
+  (function some() {
+    if (off) return;
+    const until = Date.now() + 30;
+    while (steps.length && Date.now() < until) out.push(...steps.shift()());
+    if (steps.length) setTimeout(some, 0); else done(out);
+  })();
+  return () => { off = true; };
+}
+function CheckPanel({ state, sections, then, onGo, onFix, onClose, onAnyway }) {
+  const [found, setFound] = useState(then ? then.items : null);
+  const [busy, setBusy] = useState(!then);
+  const headRef = React.useRef(null), seenState = React.useRef(then ? state : null);
+  useEffect(() => { if (headRef.current) headRef.current.focus(); }, []);
+  useEffect(() => {
+    if (seenState.current === state) return undefined;
+    const first = seenState.current === null;
+    seenState.current = state;
+    let stop = null;
+    setBusy(true);
+    const t = setTimeout(() => { stop = runCheck(state, sections, (items) => { setFound(items); setBusy(false); }); }, first ? 0 : 500);
+    return () => { clearTimeout(t); if (stop) stop(); };
+    // eslint-disable-next-line
+  }, [state]);
+  const items = found || [], errors = items.filter((x) => x.level === 'error').length, n = items.length;
+  const where = (at) => {
+    if (at.tree) { const g = state.groups[at.tree[0]], t = g && g.trees[at.tree[1]]; return t ? (t.instructions || '').trim() || (g.title || 'Exercise ' + (at.tree[0] + 1)) + ', derivation ' + (at.tree[1] + 1) : 'A derivation'; }
+    if (at.row !== undefined) { const r = state.lex[at.row]; return 'Lexicon: ' + (r && r.word.trim() || 'row ' + (at.row + 1)); }
+    if (at.shift !== undefined) return 'Type shift: ' + ((state.own[at.shift] && state.own[at.shift].name || '').trim() || 'no name');
+    if (at.group !== undefined) { const g = state.groups[at.group]; return (g && g.title.trim()) || 'Exercise ' + (at.group + 1); }
+    return 'Title';
+  };
+  const says = found === null ? 'Checking the worksheet…' : !n ? 'Nothing to put right.' : (n === 1 ? 'One thing' : n + ' things') + ' to look at' + (errors && errors < n ? ', ' + (errors === 1 ? 'one of them an error' : errors + ' of them errors') : '') + '.';
+  return (
+    <section className="fe-check" aria-label="What the check found" aria-busy={busy}>
+      <div className="fe-check-head">
+        <h2 tabIndex={-1} ref={headRef}>{then && n > 0 ? 'Before students get it' : 'Check'}</h2>
+        <span role="status">{says}</span>
+        <span className="fe-check-acts">
+          {then && <button type="button" className={n ? 'btn-ghost' : 'btn btn-primary'} disabled={busy && !n} onClick={() => onAnyway(items)}>{n ? then.label + ' anyway' : then.label}</button>}
+          <button type="button" className="fe-notice-x" aria-label="Close the check" onClick={onClose}>{ico('x', 13)}</button>
+        </span>
+      </div>
+      {n > 0 && <ul className="fe-check-list">
+        {items.map((x, i) => (
+          <li key={i}>
+            <button type="button" className="fe-check-where" onClick={() => onGo(x.at)}>{where(x.at)}</button>
+            <FeIssue issue={x} onFix={(f) => onFix(x, f)} />
+          </li>
+        ))}
+      </ul>}
+    </section>
+  );
+}
+
 /* ---- the draft ------------------------------------------------------------- */
 // S110. The draft is kept in this browser; its history of undo steps lasts as
 // long as the app is open, so it survives Test and Minimise. A draft with
@@ -856,7 +1129,7 @@ function useDraft({ initialText, initialKey, fresh }) {
 }
 
 /* ---- FileEditor (main) ---------------------------------------------------- */
-function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimize, initialText, initialKey, fresh, asPage, hosted, onLeaveHosted, onHostedSaved, onOpenHosted, onRestoreHosted, hostedUser, hostedToken, canShare, shareBusy, onShare }) {
+function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimize, initialText, initialKey, fresh, asPage, hosted, onLeaveHosted, onHostedSaved, onOpenHosted, onRestoreHosted, hostedUser, hostedToken, canShare, shareBusy, onShare, sources, loadSource }) {
   const draft = useDraft({ initialText, initialKey, fresh });
   const { state, setState, editKey, setEditKey, undo, redo } = draft;
   // S137: a draft that is a hosted worksheet stays one. The app holds `hosted`
@@ -929,7 +1202,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
 
   // The set a student gets from this worksheet, its exercises aside: every
   // preview, type and message reads it (S110).
-  const trialSet = React.useMemo(() => Authoring.worksheetSet({ ...state, groups: [] }), [state.base, lex, state.vars, state.consts, state.std, rules, shifts, behaviour]);
+  const trialSet = React.useMemo(() => Authoring.worksheetSet({ ...state, groups: [] }), [state.base, lex, state.vars, state.consts, state.std, rules, shifts, behaviour, state.own]);
   const allow = React.useMemo(() => (trialSet ? Authoring.allowedOn(trialSet) : {}), [trialSet]);
   const ops = React.useMemo(() => Authoring.opsOf(state), [state]);
   const idiom = Authoring.idiomOf(state);
@@ -962,6 +1235,8 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       setGoTo((g) => ({ word: open, n: g.n + 1 }));
     } else if (f.entry) setGoTo((g) => ({ word: f.entry, n: g.n + 1 }));
     else if (f.typeOf) setState(s => ({ ...s, lex: s.lex.map((l) => (l.word.split(',').some((w) => w.trim() === f.typeOf) ? { ...l, type: f.type } : l)) }));
+    else if (f.choose) setState(s => ({ ...s, lex: Authoring.offerChoice(s.lex, f.choose, true) }));
+    else if (f.shift && /^own-/.test(f.shift)) setState(s => ({ ...s, own: (s.own || []).map((o) => ('own-' + o.id === f.shift ? { ...o, off: undefined } : o)) }));
     else if (f.shift) setState(s => ({ ...s, shifts: { ...s.shifts, [f.shift]: true } }));
     else if (f.rules) setState(s => ({ ...s, rules: { ...s.rules, ...Object.fromEntries(f.rules.filter((k) => k !== 'qr').map((k) => [k, true])) }, behaviour: f.rules.indexOf('qr') !== -1 ? { ...s.behaviour, qr: true } : s.behaviour }));
   }
@@ -995,6 +1270,41 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
     if (key) { setEditKey(key); draft.markSaved(state); }
   }
   // the draft put aside is a local one, whatever the editor was opened on
+  // S186: what the check finds stands between a worksheet and its students, once:
+  // the same findings let go the first time do not stop the next save
+  const [check, setCheck] = useState(null);            // { then?: { label, go, items } }
+  const [checking, setChecking] = useState(false);
+  const letGo = React.useRef('');
+  const [bring, setBring] = useState(false);
+  // S188: the type shift being written: its place, -1 for a new one, or null
+  const [ownAt, setOwnAt] = useState(null);
+  const own = state.own || [];
+  const findings = (items) => JSON.stringify(items.map((x) => [x.kind, x.msg]));
+  function checked(label, go) {
+    if (checking) return;
+    setChecking(true);
+    runCheck(state, sections, (items) => {
+      setChecking(false);
+      if (!items.length || findings(items) === letGo.current) { setCheck(null); go(); } else setCheck({ then: { label, go, items }, n: Date.now() });
+    });
+  }
+  // the panel stays over edits, so what goes on is the worksheet as it is by then
+  const goRef = React.useRef({});
+  goRef.current = { share, save: saveToServer };
+  function goToPlace(at) {
+    if (at.shift !== undefined) { setOwnAt(at.shift); return; }
+    const root = rootRef.current; if (!root) return;
+    const box = at.row !== undefined ? root.querySelector('[data-row="' + at.row + '"]') : at.tree ? root.querySelector('[data-deriv="' + at.tree.join('-') + '"]') : at.group !== undefined ? root.querySelectorAll('.fe-group')[at.group] : null;
+    const row = at.row !== undefined && state.lex[at.row];
+    const el = !box ? root.querySelector('.fe-title-input') : box.querySelector(row ? (row.word.trim() ? '.fe-lex-den' : '.fe-lex-word') : at.tree ? '.fe-tree-input' : '.fe-group-title');
+    if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus({ preventScroll: true }); }
+  }
+  function fixFound(x, f) {
+    const at = x.at;
+    if (f.src !== undefined && at.tree) setState((s) => ({ ...s, groups: s.groups.map((g, i) => (i !== at.tree[0] ? g : { ...g, trees: g.trees.map((t, k) => (k !== at.tree[1] ? t : { ...t, tree: f.src })) })) }));
+    else if (at.row !== undefined && f.type) setState((s) => ({ ...s, lex: s.lex.map((r, i) => (i === at.row ? { ...r, type: f.type } : r)) }));
+    else applyFix(f);
+  }
   function goBack() { draft.backToAside(); if (hosted && onLeaveHosted) onLeaveHosted(); }
   function minimize() {
     if (onMinimize) onMinimize({ title: (title || '').trim() || 'Untitled exercise', editKey });
@@ -1137,6 +1447,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
               disabled={!trialSet || noTrees}
               title="Load this worksheet into the app as a selectable exercise and open it for testing">{icoL('play')}Load into app</button>
             <button className="btn-ghost" onClick={() => setShowReading(true)} title="Attach or edit notes (Markdown) and link sections to exercises">{icoL('file-text')}Notes{reading.markdown && reading.markdown.trim() ? <span className="fe-reading-dot" /> : null}</button>
+            <button type="button" className={'btn-ghost fe-check-btn' + (check ? ' on' : '')} aria-expanded={!!check} title="Look through the whole worksheet for what would stop a student" onClick={() => setCheck((c) => (c ? null : { n: Date.now() }))}>{icoL('check-circle')}Check</button>
             <span className="fe-undo">
               <button type="button" className="icon-btn" onClick={undo} disabled={!draft.canUndo} aria-label="Undo" title="Undo (⌘Z)">{ico('corner-up-left', 15)}</button>
               <button type="button" className="icon-btn" onClick={redo} disabled={!draft.canRedo} aria-label="Redo" title="Redo (⇧⌘Z)">{ico('corner-up-right', 15)}</button>
@@ -1155,14 +1466,14 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
               )}
             </span>
             {hosted && (
-              <button className="btn-primary fe-export-btn" onClick={() => saveToServer()} disabled={srvBusy}
+              <button className="btn-primary fe-export-btn" onClick={() => checked('Save to server', () => goRef.current.save())} disabled={srvBusy || checking}
                 title={'Save this worksheet into the hosted version "' + hosted.title + '" — students see the change immediately'}>
                 {srvBusy ? '⟳ Saving…' : <>{icoL('upload-cloud')}Save to server</>}
               </button>
             )}
             {canShare && onShare && (
-              <button className="btn-primary fe-share-btn" disabled={shareBusy || (!hosted && noTrees)}
-                onClick={share}
+              <button className="btn-primary fe-share-btn" disabled={shareBusy || checking || (!hosted && noTrees)}
+                onClick={() => (hosted ? share() : checked('Host & get code', () => goRef.current.share()))}
                 title={hosted ? 'Show this version\'s unlock code and QR to share with students' : 'Host this worksheet now and get its unlock code + QR — one click'}>
                 {shareBusy ? '⟳ …' : <>{icoL('share')}{hosted ? 'Share · code + QR' : 'Host & get code'}</>}
               </button>
@@ -1193,16 +1504,20 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
           </div>
         )}
 
+        {check && <CheckPanel key={check.n} state={state} sections={sections} then={check.then} onGo={goToPlace} onFix={fixFound} onClose={() => setCheck(null)}
+          onAnyway={(items) => { letGo.current = findings(items); const go = check.then.go; setCheck(null); go(); }} />}
+
         {/* Body */}
         <div className="fe-body">
-          <RulesPanel rules={rules} shifts={shifts} behaviour={behaviour} ops={ops} idiom={idiom}
+          <RulesPanel rules={rules} shifts={shifts} behaviour={behaviour} ops={ops} idiom={idiom} own={own} trialSet={trialSet} onOwn={setOwnAt}
+            setOwn={(fn) => setState((s) => ({ ...s, own: fn(s.own || []) }))}
             setRules={v => set({ rules: typeof v === 'function' ? v(rules) : v })}
             setShifts={v => set({ shifts: typeof v === 'function' ? v(shifts) : v })}
             setBehaviour={v => set({ behaviour: typeof v === 'function' ? v(behaviour) : v })} />
           <LexiconPanel lex={lex} setLex={v => set({ lex: typeof v === 'function' ? v(lex) : v })}
             vars={vars} setVars={v => set({ vars: typeof v === 'function' ? v(vars) : v })}
             consts={consts} setConsts={v => set({ consts: typeof v === 'function' ? v(consts) : v })}
-            std={state.std} trialSet={trialSet} goTo={goTo} />
+            std={state.std} trialSet={trialSet} goTo={goTo} onBring={() => setBring(true)} />
           <ExercisesPanel groups={groups} setGroups={v => set({ groups: typeof v === 'function' ? v(groups) : v })}
             trialSet={trialSet} allow={allow} lex={lex} onTest={test} onFix={applyFix} sections={sections} />
         </div>
@@ -1221,6 +1536,11 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
             title="Open the worksheet at its first derivation, as a student gets it" onClick={testFirst}>{icoL('play')}Test worksheet</button>
         </div>
 
+        {ownAt !== null && <ShiftDialog key={ownAt} set={trialSet} all={own} first={ownAt >= 0 ? own[ownAt] : null} onClose={() => setOwnAt(null)}
+          onSave={(o) => { setState((s) => ({ ...s, own: ownAt >= 0 ? (s.own || []).map((x, k) => (k === ownAt ? o : x)) : (s.own || []).concat([o]) })); setOwnAt(null); }}
+          onDelete={() => { setState((s) => ({ ...s, own: (s.own || []).filter((x, k) => k !== ownAt) })); setOwnAt(null); }} />}
+        {bring && <BringEntries state={{ ...state, vars }} sources={(sources || []).filter((w) => w.key !== editKey)} loadSource={loadSource} onClose={() => setBring(false)}
+          onTake={(next, n, name) => { setState((s) => ({ ...s, lex: next.lex, vars: next.vars, consts: next.consts })); setBring(false); draft.setNotice({ kind: 'text', msg: (n === 1 ? 'One entry' : n + ' entries') + ' added from “' + name + '”.', undo: true }); }} />}
         {showReading && ReadingEditorC && (
           <ReadingEditorC markdown={reading.markdown} title={(title || '').trim()}
             onChange={(mdv) => set({ reading: { ...reading, markdown: mdv } })}

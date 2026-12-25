@@ -5,7 +5,8 @@
    ========================================================================= */
 
 /* ---- RulesContent — the shared rule inventory ------------------------- */
-function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly }) {
+function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly, set }) {
+  const SHIFTERS = window.LCFormat.shiftersOf(set);      // S188: the worksheet's own among them
   // S86: a worksheet in the aps idiom lists the book's rules of translation,
   // as set in its file; the FA/PM/PA toggles do not apply to it.
   if (allowed && allowed.idiom === 'aps' && window.LCFormat && window.LCFormat.SL_RULES) {
@@ -43,9 +44,9 @@ function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly }
       </div>
     );
   }
-  const shiftOnCount = window.LCData.SHIFTERS.filter(s => allowed.shift && allowed.shift[s.key]).length;
+  const shiftOnCount = SHIFTERS.filter(s => allowed.shift && allowed.shift[s.key]).length;
   const groups = {};
-  for (const s of window.LCData.SHIFTERS) { if (!groups[s.group]) groups[s.group] = []; groups[s.group].push(s); }
+  for (const s of SHIFTERS) { if (!groups[s.group]) groups[s.group] = []; groups[s.group].push(s); }
   const [openGrps, setOpenGrps] = React.useState(() => Object.fromEntries(Object.keys(groups).map(g => [g, false])));
   if (readOnly) return (
     <div className="rules-student-view">
@@ -69,11 +70,11 @@ function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly }
           </div>
           );
         })}
-      {window.LCData.SHIFTERS.some(s => allowed.shift && allowed.shift[s.key]) && <>
+      {SHIFTERS.some(s => allowed.shift && allowed.shift[s.key]) && <>
         <div className="rsv-section-head">Type-shifting</div>
-        {window.LCData.SHIFTERS.filter(s => allowed.shift && allowed.shift[s.key]).map(s => (
+        {SHIFTERS.filter(s => allowed.shift && allowed.shift[s.key]).map(s => (
           <div key={s.key} className="rsv-shift-card">
-            <div className="rsv-rule-hdr"><span className="rsv-abbr rsv-abbr-shift">{s.abbr||s.key.toUpperCase()}</span><span className="rsv-name">{s.name}</span></div>
+            <div className="rsv-rule-hdr">{!s.own && <span className="rsv-abbr rsv-abbr-shift">{s.abbr||s.key.toUpperCase()}</span>}<span className="rsv-name">{s.name}</span>{s.own && <span className="rsv-own-tag">this worksheet’s own</span>}</div>
             <div className="rsv-rule-desc">{s.desc}</div>
           </div>
         ))}

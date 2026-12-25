@@ -30,6 +30,8 @@
   // the type shifts that fix scope; Closure and the noun-phrase shifts do not
   const SCOPE_SHIFTS = F.SHIFTERS.filter((s) => s.group === 'Argument raising').map((s) => s.key);
 
+  // S188: a worksheet's own shifts count too, since what they do is not known here
+  const counts = (s) => SCOPE_SHIFTS.indexOf(s.op) !== -1 || /^own-/.test(String(s.op));
   const targetsOf = (problem) => ((problem && problem.targets) || []);
   const has = (problem) => targetsOf(problem).length > 1 && problem.targetsMode !== 'any';
   const byBoth = (problem) => problem.targetsRoutes === 'both';
@@ -48,14 +50,18 @@
   }
   const phrase = (n) => wordsOf(n).join(' ');
 
+  // S187: the entry chosen for a word that has several, also under a type shift
+  const chosen = (m) => { const b = m && m.shifted && m.baseMeaning ? m.baseMeaning : m; return b && b.alt !== undefined ? b : null; };
   // How a derivation was reached: { route, raises: [{ phrase, over }], shifts:
-  // [{ names, on }], how }. The raises are told from the lowest landing site up,
+  // [{ names, on }], picks: [{ word, as }], how }. The raises are told from the lowest landing site up,
   // which is an order that gives the tree, whatever order the student took.
   function wayOf(base, tree, meanings) {
-    const raises = [], shifts = [], root = tree || base;
+    const raises = [], shifts = [], picks = [], root = tree || base;
     (function walk(n) {
       (n.children || []).forEach(walk);
-      const ops = chainOf(meanings && meanings[n.id]).filter((s) => SCOPE_SHIFTS.indexOf(s.op) !== -1);
+      const c = isLeaf(n) && chosen(meanings && meanings[n.id]);
+      if (c) picks.push({ word: phrase(n), as: window.LC.toStr(c.term) });
+      const ops = chainOf(meanings && meanings[n.id]).filter(counts);
       if (ops.length) shifts.push({ names: ops.map((s) => (F.SHIFTERS.find((x) => x.key === s.op) || {}).name || s.rule), on: phrase(n) });
       if (!isRaise(n)) return;
       const dp = n.children[0], sister = n.children[1], own = /^qradj-/.test(String(n.id)), clause = own ? sister : sister.children && sister.children[1];
@@ -63,8 +69,8 @@
       raises.push({ phrase: phrase(dp), over: clause && isRaise(clause) ? '' : clause && sites > 1 ? phrase(clause) : null });
     })(root);
     const how = raises.map((r, i) => (i ? 'then ' + r.phrase + (r.over === '' ? ' over it' : ' raised') : r.phrase + ' raised') + (r.over ? ' over ⟨' + r.over + '⟩' : ''))
-      .concat(shifts.map((s) => s.names.join(', then ') + ' on ' + s.on)).join(', ');
-    return { raises, shifts, how: how || 'composed as it stands', route: raises.length ? (shifts.length ? 'mixed' : 'raise') : shifts.length ? 'shift' : 'plain' };
+      .concat(shifts.map((s) => s.names.join(', then ') + ' on ' + s.on)).concat(picks.map((x) => x.word + ' as ' + x.as)).join(', ');
+    return { raises, shifts, picks, how: how || 'composed as it stands', route: raises.length ? (shifts.length ? 'mixed' : 'raise') : shifts.length ? 'shift' : 'plain' };
   }
 
   // What stays for the next derivation: the nodes that were composed before
@@ -82,7 +88,7 @@
       const m = meanings[n.id], cur = F.findNodeById(now, n.id);
       const kids = (n.children || []).map(walk).every(Boolean);
       const same = !!cur && (cur.children || []).length === (n.children || []).length && (cur.children || []).every((c, i) => c.id === n.children[i].id);
-      if (!kids || !same || (m && !stays(m))) return false;
+      if (!kids || !same || (m && !stays(m)) || chosen(m)) return false;      // S187: a word with several entries asks again
       if (isLeaf(n)) { if (m) out[n.id] = m; return true; }
       if (!m) return false;
       out[n.id] = m;

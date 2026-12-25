@@ -891,6 +891,8 @@ function keepTabIn(e, box) {
   else if (!e.shiftKey && (at === f[f.length - 1] || !inside)) { e.preventDefault(); f[0].focus(); }
 }
 
+window.composeKeepTabIn = keepTabIn;
+
 function UnlockDialog({ token, initialCode, initialError, auto, onClose, onSignin, onRedeem, onCurated }) {
   const [code, setCode] = useState(initialCode || '');
   const [busy, setBusy] = useState(false);
@@ -2987,7 +2989,7 @@ function App() {
   }, [set, custom, fileKey, JSON.stringify([allowed.fa, allowed.pm, allowed.nn, allowed.pa, allowed.ifa, allowed.fc, allowed.efa, allowed.qr, allowed.shift])]);
   function toggleRule(key) { const a = { ...allowed }; a[key] = !a[key]; setAllowed(a); }
   function toggleShift(key) { const sh = { ...allowed.shift, [key]: !allowed.shift[key] }; setAllowed({ ...allowed, shift: sh }); }
-  const shiftOnCount = window.LCData.SHIFTERS.filter((s) => allowed.shift && allowed.shift[s.key]).length;
+  const shiftOnCount = window.LCFormat.shiftersOf(set).filter((s) => allowed.shift && allowed.shift[s.key]).length;
 
   function renderCenter() {
     if (!group || !problem) {
@@ -3087,9 +3089,13 @@ function App() {
     );
   }
   function renderLexEntry(e, i, foot) {
+    // S187: one of several entries for a word says which it is
+    const several = (e.words || []).filter((w) => set.lexAlts && set.lexAlts[w] && set.lexAlts[w].length > 1 && set.lexAlts[w].includes(e));
+    const placeOf = (w) => set.lexAlts[w].filter((a) => a.term && a.type).indexOf(e);
     return (
-          <div className="lex-item" key={i} data-lexrow={JSON.stringify(e.words || [])}>
+          <div className="lex-item" key={i} data-lexrow={JSON.stringify(e.words || [])} data-lexalt={several.length ? JSON.stringify(Object.fromEntries(several.map((w) => [w.toLowerCase(), placeOf(w)]))) : undefined}>
             <div className="lex-word">{e.words.join(', ')}
+              {several.length > 0 && <span className="lex-one-of">{placeOf(several[0]) + 1} of {set.lexAlts[several[0]].length}</span>}
               {e.type && <span className="lex-type" data-card={catOf(e) ? 'cat:' + catOf(e) : 'type:' + (typeof e.type === 'string' ? e.type : E.typeToStr(e.type))} {...cardStop}><TypeBadge type={e.type} m={e} /></span>}</div>
             {e.term && <div className="lex-den"><Notation ast={e.term} /></div>}
             {!e.term && e.kind && <div className="lex-den" style={{ fontSize: 13, color: 'var(--muted)' }}>{
@@ -3176,6 +3182,8 @@ function App() {
     return open.filter((w) => w.mine || !listed.has(w.key))
       .concat(library.filter((w) => !open.some((o) => o.mine && o.key === w.key)).map((w) => { const o = open.find((x) => x.key === w.key); return o ? { ...o, coll: w.coll } : w; }));
   }, [LIB]);
+  // S186: whose entries the editor can take: the author's own worksheets first
+  const editorSources = React.useMemo(() => assignCatalogue.filter((w) => w.mine).concat(assignCatalogue.filter((w) => !w.mine)), [assignCatalogue]);
   function openWorksheetKey(key, opts) {
     // S124: the worksheet restored on loading leaves the page alone, which an
     // /?edit= link may have turned to the editor at the same moment
@@ -4123,6 +4131,11 @@ function App() {
         hosted={hosted} onLeaveHosted={() => setHosted(null)} onHostedSaved={(base) => setHosted((h) => (h ? { ...h, base } : h))} onOpenHosted={openHostedEditor} hostedToken={auth && auth.token}
         onRestoreHosted={(h) => { if (tier === 'instructor' && auth) setHosted(h); }} hostedUser={auth && auth.record ? auth.record.id : null}
         canShare={tier === 'instructor' && !!auth} shareBusy={shareBusy}
+        sources={editorSources} loadSource={async (w) => {
+          const r = await fetch('/files/worksheets/' + w.key + '.compose.json', { credentials: 'same-origin' });
+          if (!r.ok) throw new Error(String(r.status));
+          return r.text();
+        }}
         onShare={(w) => { if (hosted && hosted.versionId) { shareVersionById(hosted.versionId); return null; } return hostAndShare(w); }}
         initialText={editorInit && editorInit.text} initialKey={editorInit && editorInit.key} fresh={!!(editorInit && editorInit.fresh)}
         onSaveToLibrary={({ title, text, editKey }) => saveUserExercise({ title, text, editKey })}
@@ -4819,7 +4832,7 @@ function App() {
               <div className="rp-rules-intro">{asTeacher
                 ? <React.Fragment>Choose which rules and type-shifts are active for <b>{custom ? customName : (lib && lib.title)}</b>.</React.Fragment>
                 : 'Rules available in this exercise. Instructors can switch these on or off in the editor.'}</div>
-              <RulesContent allowed={allowed} setAllowed={setAllowed} toggleRule={toggleRule} toggleShift={toggleShift} readOnly={!asTeacher} />
+              <RulesContent allowed={allowed} setAllowed={setAllowed} toggleRule={toggleRule} toggleShift={toggleShift} readOnly={!asTeacher} set={set} />
               {asTeacher && <div className="rp-rules-foot"><button type="button" className="btn-ghost" onClick={() => setAllowedMap((m) => { const n = { ...m }; delete n[allowKey]; return n; })}>Reset to defaults</button></div>}
             </div>
           ) : tab === 'notes' && hasReading && window.ReaderPanel
@@ -5225,7 +5238,7 @@ function App() {
                   <div className="rp-rules-intro">{asTeacher
                     ? <React.Fragment>Choose which rules and type-shifts are active for <b>{custom ? customName : (lib && lib.title)}</b>.</React.Fragment>
                     : 'Rules available in this exercise. Instructors can switch these on or off in the editor.'}</div>
-                  <RulesContent allowed={allowed} setAllowed={setAllowed} toggleRule={toggleRule} toggleShift={toggleShift} readOnly={!asTeacher} />
+                  <RulesContent allowed={allowed} setAllowed={setAllowed} toggleRule={toggleRule} toggleShift={toggleShift} readOnly={!asTeacher} set={set} />
                   {asTeacher && <div className="rp-rules-foot"><button type="button" className="btn-ghost" onClick={() => setAllowedMap((m) => { const n = { ...m }; delete n[allowKey]; return n; })}>Reset to defaults</button></div>}
                 </div>
               ) : panelTab === 'notes' && hasReading && window.ReaderPanel

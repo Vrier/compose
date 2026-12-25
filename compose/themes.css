@@ -3957,3 +3957,74 @@ html.kb-up .sheet-backdrop { inset: auto; left: 0; right: 0; top: var(--vvt, 0);
 .ak-more .btn-ghost { white-space: nowrap; }
 /* while an entry is written its own buttons lead on */
 .app.is-mobile .dock:has(.entry-writer) > .focus-pager { display: none; }
+
+/* ---- S186: entries from another worksheet, and the whole worksheet checked --- */
+.fe-lex-head-actions { flex-wrap: wrap; justify-content: flex-end; }
+.ul-dialog.fe-bring { max-width: 660px; max-height: calc(100dvh - 40px); display: flex; flex-direction: column; gap: 10px; }
+.fe-bring-from { display: flex; flex-wrap: wrap; gap: 8px; }
+.fe-bring-from .fe-vt-sel { flex: 1 1 240px; min-width: 0; min-height: 36px; font-size: 14px; }
+.fe-bring-says { font-size: 13px; line-height: 1.45; color: var(--ink-soft); }
+.fe-bring-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.fe-bring-tools .fe-exp-input { flex: 1 1 180px; min-width: 0; min-height: 32px; }
+.fe-bring-list { flex: 1 1 auto; min-height: 90px; overflow-y: auto; border: var(--bw) solid var(--line); border-radius: 10px; }
+.fe-bring-row { display: grid; grid-template-columns: 20px minmax(90px, 1fr) minmax(0, 1.7fr) 118px; gap: 2px 10px; align-items: baseline; padding: 7px 11px; font-size: 13px; cursor: pointer; }
+.fe-bring-row + .fe-bring-row { border-top: var(--bw) solid var(--line-soft); }
+.fe-bring-row:hover { background: var(--hover); }
+.fe-bring-row.on { background: var(--accent-soft); }
+.fe-bring-row.here, .fe-bring-row.stopped { cursor: default; }
+.fe-bring-row.here > span, .fe-bring-row.stopped > span { color: var(--muted); }
+.fe-bring-row input { accent-color: var(--accent); align-self: center; }
+.fe-bring-word { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.fe-bring-word .fe-means-tag { margin-left: 7px; }
+.fe-bring-den { color: var(--ink-soft); overflow-wrap: anywhere; }
+.fe-bring-type { font-size: 12px; font-style: italic; color: var(--muted); overflow-wrap: anywhere; text-align: right; }
+.fe-bring-note { grid-column: 2 / -1; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+.fe-bring-none { padding: 14px; font-size: 13px; color: var(--muted); }
+.fe-bring-foot { display: flex; justify-content: flex-end; gap: 8px; }
+.app.is-mobile .ul-dialog.fe-bring { max-height: 92dvh; }
+.app.is-mobile .fe-bring .fe-vt-sel, .app.is-mobile .fe-bring .fe-exp-input { font-size: 16px; min-height: 44px; }
+.app.is-mobile .fe-bring-row { grid-template-columns: 24px minmax(0, 1fr) auto; padding: 10px 11px; }
+.app.is-mobile .fe-bring-den { grid-column: 2 / -1; grid-row: 2; }
+.app.is-mobile .fe-bring-foot > button { flex: 1; min-height: 44px; }
+.fe-check-btn.on { background: var(--panel-2); }
+.fe-check { flex-shrink: 0; max-height: 38vh; display: flex; flex-direction: column; background: var(--panel); border-bottom: var(--bw) solid var(--line); }
+.fe-check-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 8px 20px; font-size: 13.5px; color: var(--ink-soft); }
+.fe-check-head h2 { margin: 0; font-size: 14.5px; font-weight: 600; color: var(--ink); outline: none; }
+.fe-check-acts { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
+.fe-check-list { list-style: none; margin: 0; padding: 0 20px 10px; overflow-y: auto; }
+.fe-check-list li { display: grid; grid-template-columns: minmax(140px, 260px) minmax(0, 1fr); gap: 2px 14px; align-items: baseline; padding: 6px 0; border-top: var(--bw) solid var(--line-soft); }
+.fe-check-where { justify-self: start; max-width: 100%; border: 0; background: none; padding: 3px 0; font: inherit; font-size: 13.5px; text-align: left; color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; overflow-wrap: anywhere; }
+.app.is-mobile .fe-check { max-height: 46vh; }
+.app.is-mobile .fe-check-head, .app.is-mobile .fe-check-list { padding-left: 14px; padding-right: 14px; }
+.app.is-mobile .fe-check-list li { grid-template-columns: minmax(0, 1fr); }
+.app.is-mobile .fe-check-where { min-height: 34px; }
+
+/* ---- S187: a word with several entries --------------------------------------- */
+.lex-one-of { flex: none; margin-left: 8px; font-size: 11.5px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.rule-card.lex-card.on { border-color: var(--accent); background: var(--accent-soft); }
+.fe-lex-several { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+
+/* ---- S188: type shifts an author defines ------------------------------------- */
+.fe-own-row { display: flex; align-items: center; gap: 4px; min-height: 28px; }
+.fe-own-row .fe-shift-row { flex: 1; min-width: 0; }
+.fe-own-row .fe-shift-name { overflow-wrap: anywhere; }
+.fe-own-bad { color: var(--bad); display: inline-grid; place-items: center; }
+.fe-own-edit { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--muted); cursor: pointer; }
+.fe-own-edit:hover { background: var(--hover); color: var(--ink); }
+.fe-own-add { margin-top: 6px; }
+.ul-dialog.fe-own { max-width: 560px; }
+.fe-own-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 2px; }
+.fe-own-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.fe-own-field label { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.fe-own-field .fe-exp-input { width: 100%; box-sizing: border-box; min-height: 36px; font-size: 14px; }
+.fe-own-opt { font-weight: 400; color: var(--muted); }
+.fe-own-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.fe-own-vars, .fe-own-starts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+.fe-own-lab { font-size: 12.5px; color: var(--muted); }
+.fe-own-shows { display: flex; flex-direction: column; gap: 5px; padding: 10px 12px; border-radius: 10px; background: var(--panel-2); font-size: 14px; overflow-wrap: anywhere; }
+.fe-own-del { margin-right: auto; }
+.rsv-own-tag { margin-left: 8px; font-size: 11.5px; font-weight: 500; color: var(--muted); }
+.app.is-mobile .fe-own-field .fe-exp-input { font-size: 16px; min-height: 44px; }
+.app.is-mobile .fe-own-edit { width: 40px; height: 40px; }
+.app.is-mobile .fe-own-vars .fe-draw-chip { min-width: 44px; min-height: 40px; }
+@media (max-width: 420px) { .fe-own-two { grid-template-columns: minmax(0, 1fr); } }
