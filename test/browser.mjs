@@ -2388,6 +2388,180 @@ const JOURNEYS = [
     await click(p, '.fe-test-btn:not([disabled])');
     await seen(p, '.tree-wrap [data-nodeid]');
   }],
+  ...['desk', 'phone'].map((size) => ['entries from another worksheet, on a ' + size, size, async ({ p, base }) => {
+    await p.goto(base + '/?editor=1');
+    await p.locator('.fe-tree-input').first().fill('[.S [.DP [.D every ] [.NP hobbit ] ] [.VP zorks ] ]');
+    await click(p, 'button:has-text("From a worksheet")');
+    // one of the library, fetched when it is chosen
+    await p.locator('.fe-bring select').selectOption('ch6.2-quant');
+    await seen(p, '.fe-bring-row');
+    must(await p.locator('.fe-bring-row.on').count() > 0 && await p.locator('.fe-bring-row.on:not(:has-text("needed"))').count() === 0, 'the entries the trees need are chosen, and no others');
+    await until(p, () => { const b = document.querySelector('.fe-bring'), r = b.getBoundingClientRect(); return b.scrollWidth <= b.clientWidth + 1 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight + 1; });
+    await click(p, '.fe-bring-foot .btn-primary');
+    await p.locator('.fe-bring').waitFor({ state: 'detached' });
+    const words = await p.locator('.fe-lex-word').evaluateAll((els) => els.map((e) => e.value).join(' '));
+    must(/every/.test(words) && !(await p.locator('.fe-lex-row.err').count()), 'they are in the lexicon, and each is read: ' + words);
+    // the word that is in no lexicon is what the check finds, and it leads there
+    await click(p, '.fe-check-btn');
+    await seen(p, '.fe-check-list li:has-text("zorks")');
+    await click(p, '.fe-check-list li:has-text("zorks") .fe-check-where');
+    must(await p.evaluate(() => document.activeElement.classList.contains('fe-tree-input')), 'a finding leads to its tree');
+    // put right by its button, and then by a title and an entry: nothing is left
+    await click(p, '.fe-check-list li:has-text("zorks") .fe-msg-fix:has-text("Add it")');
+    await p.locator('.fe-lex-row', { has: p.locator('input[value="zorks"]') }).locator('.fe-lex-den').fill('Lx.zork(x)');
+    await p.locator('.fe-title-input').fill('Hobbits');
+    await seen(p, '.fe-check-head:has-text("Nothing to put right")');
+    await seen(p, '.fe-tree-ok');
+  }]),
+
+  // S187: made in the editor from two entries of one word, and worked: each entry gives a
+  // reading, a word asks again for the second, and an entry of the wrong type is pointed to
+  ...['desk', 'phone'].map((size) => ['a word with several entries, on a ' + size, size, async ({ p, base }) => {
+    const phone = size === 'phone', L = (words, denotation) => ({ words, denotation });
+    const j = { compose: 1, title: 'Two entries', domain: { constants: { e: 'b k' }, variables: { e: 'x y', '<e,t>': 'P' } },
+      lexicon: [L(['Boromir'], 'b'), L(['him'], 'b'), L(['him'], 'k'), L(['loves'], 'Ly.Lx.love(x,y)'), L(['the'], 'LP.Ix.P(x)'), L(['bank'], 'Lx.Ly.bank_of(x,y)'), L(['bank'], 'Lx.shore(x)'), L(['opens'], 'Lx.open(x)')],
+      rules: { composition: { functionApplication: true } },
+      exercises: [{ id: 'a', title: 'A', items: [{ id: 'd', sentence: 'Boromir loves him.', tree: '[.S Boromir [.VP loves him ] ]', targets: ['himself: love(b,b)', 'the king: love(b,k)'] }, { id: 'e', sentence: 'The bank opens.', tree: '[.S [.DP the bank ] opens ]', targets: ['open(Ix.shore(x))'] }] }] };
+    await p.goto(base + '/?editor=1');
+    await click(p, '.fe-file-btn');
+    const [chooser] = await Promise.all([p.waitForEvent('filechooser'), click(p, '.fe-file-item:has-text("Import")')]);
+    await chooser.setFiles({ name: 'two.compose.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(j)) });
+    for (const w of ['him', 'bank']) await click(p, '.fe-lex-row:has(input[value="' + w + '"]) .fe-msg-fix:has-text("Let students choose")');
+    must(await count(p, '.fe-lex-several') === 4, 'the four entries say that students choose');
+    await seen(p, '.fe-tree-ok:has-text("him as k") .fe-means-tag');
+    if (process.env.COMPOSE_SHOTS) await p.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'several-editor-' + size + '.png') });
+    await click(p, '.fe-test-btn:not([disabled])');
+    const chosen = (x) => p.locator('.lex-card').filter({ hasText: x }).first();
+    const tap = async (sel) => { await still(p, sel); await click(p, sel); };
+    const T = F.parseJSON({ ...j, lexicon: j.lexicon.map((e) => ({ ...e, alternative: true })) }), tree = F.parseTree(j.exercises[0].items[0].tree), VP = tree.children[1], H = VP.children[1];
+    const work = async (k) => {
+      const sol = F.solveTree(tree, T, [F.readTarget(T, 'love(b,' + k + ')').term]);
+      await tap(node(H.id));
+      await seen(p, '.lex-card');
+      must(await count(p, '.lex-card') === 2, 'two entries to choose from');
+      await chosen(new RegExp('^' + k)).click();
+      for (const id of [VP.id, tree.id]) await step(p, { id, rule: 'Function Application', answer: F.printIn(T, sol[id].term) });
+      return sol;
+    };
+    if (!phone) {
+      await work('b');
+      await seen(p, '.reading-says');
+      await click(p, '.reading-next');
+      await seen(p, '.tree-wrap .node-meaning:has-text("choose an entry")');
+      await work('k');
+      await until(p, () => document.querySelectorAll('.reading-ring.on').length === 2);
+      must((await p.locator('.readings').innerText()).includes('him as k'), 'each reading says which entry gave it');
+      // the noun that wants an argument: every rule is refused, and the pointer leads to its other entry
+      await p.locator('.colx-row, .colx-item').filter({ hasText: 'The bank opens' }).first().click();
+      const b = F.parseTree(j.exercises[0].items[1].tree), DP = b.children[0], N = DP.children[1];
+      await tap(node(N.id));
+      await chosen('bank_of').click();
+      await tap(node(DP.id));
+      await click(p, card('Function Application'));
+      for (const r of await p.locator('.rule-chooser .rule-card:not(.rejected)').all()) await r.click();
+      await seen(p, '.way-on:has-text("Choose another entry for “bank”")');
+      if (process.env.COMPOSE_SHOTS) await p.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'several-pointer.png') });
+      await click(p, '.way-act:has-text("Another entry for")');
+      await chosen('shore').click();
+      const s2 = F.solveTree(b, T);
+      for (const id of [DP.id, b.id]) await step(p, { id, rule: 'Function Application', answer: F.printIn(T, s2[id].term) });
+      await seen(p, ':text("Correct derivation")');
+    } else {
+      // the focus view leads to the word, and the entry chosen is on it
+      await until(p, () => /choose an entry/.test(document.body.innerText));
+      await p.locator('.ft-tree button').filter({ hasText: 'him' }).last().tap();
+      await seen(p, '.lex-card');
+      if (process.env.COMPOSE_SHOTS) await p.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'several-phone.png') });
+      await chosen(/^k/).tap();
+      await p.locator('.lex-card').first().waitFor({ state: 'detached' });
+      must(!/choose an entry/.test(await p.locator('body').innerText()), 'the word has its entry');
+      await fits(p, 'the choice of an entry');
+    }
+  }]),
+
+  // S188: a shift is defined in the editor, tried on the lexicon there, and used by a student
+  ...['desk', 'phone'].map((size) => ['a type shift an author defines, on a ' + size, size, async ({ p, base }) => {
+    const phone = size === 'phone';
+    await p.goto(base + '/?editor=1');
+    await p.locator('.fe-title-input').fill('Reflexives');
+    await p.locator('.fe-lex-word').first().fill('Al'); await p.locator('.fe-lex-den').first().fill('a');
+    await click(p, '.fe-add-btn:has-text("Add entry")');
+    await p.locator('.fe-lex-word').nth(1).fill('shaves'); await p.locator('.fe-lex-den').nth(1).fill('Ly.Lx.shave(x,y)');
+    await p.locator('.fe-tree-input').first().fill('[.S Al shaves ]');
+    await click(p, '.fe-own-add');
+    await seen(p, '.fe-own');
+    must(await p.evaluate(() => document.activeElement.id === 'own-name'), 'the box takes the keyboard');
+    await p.locator('#own-name').fill('Reflexive');
+    await p.locator('#own-from').fill('<e,<e,t>>');
+    await p.locator('#own-to').fill('e');
+    await p.locator('#own-den').fill('LR.Lx.R(x)(x)');
+    await seen(p, '.fe-own .fe-msg.error:has-text("gives a meaning of type")');
+    must(await p.locator('.fe-own .btn-primary').isDisabled(), 'a shift that is wrong cannot be added');
+    await p.locator('#own-to').fill('');
+    await seen(p, '.fe-own-tried:has-text("shaves")');
+    must((await p.locator('#own-from').inputValue()) === '⟨e,⟨e,t⟩⟩', 'a type is set in its brackets');
+    await until(p, () => { const b = document.querySelector('.fe-own'), r = b.getBoundingClientRect(); return b.scrollWidth <= b.clientWidth + 1 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight + 1; });
+    if (process.env.COMPOSE_SHOTS) await p.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'shift-dialog-' + size + '.png') });
+    await click(p, '.fe-own .btn-primary');
+    await seen(p, '.fe-own-row.on:has-text("Reflexive")');
+    await click(p, '.fe-tree-ok:has-text("shave(a, a)") .fe-msg-fix');
+    await seen(p, '.fe-tree-ok:has-text("shave(a, a)") .fe-means-tag');
+    if (process.env.COMPOSE_SHOTS) await p.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'shift-editor-' + size + '.png') });
+    await click(p, '.fe-test-btn:not([disabled])');
+    const t = F.parseTree('[.S Al shaves ]');
+    if (phone) await p.locator('.ft-tree button').filter({ hasText: 'shaves' }).last().tap();
+    else { await still(p, node(t.children[1].id)); await click(p, node(t.children[1].id)); }
+    await seen(p, '.shift-card:has-text("Reflexive")');
+    if (process.env.COMPOSE_SHOTS) await p.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'shift-student-' + size + '.png') });
+    if (!phone) {
+      // its card says what it makes of the verb
+      await p.locator('.shift-card .rc-name [data-card]').first().hover();
+      await seen(p, '.lcard:has-text("Type shift of this worksheet"):has-text("shave")');
+      await p.mouse.move(5, 5);
+    }
+    await click(p, '.shift-card:has-text("Reflexive")');
+    if (!phone) {
+      await step(p, { id: t.id, rule: 'Function Application', answer: 'shave(a,a)' });
+      await seen(p, ':text("Correct derivation")');
+    } else await seen(p, '.shift-tag:has-text("Reflexive")');
+  }]),
+
+  ['a worksheet checked before it is hosted', 'desk', async ({ p, base }) => {
+    await p.goto(base + '/');
+    // made by the administrator: the journeys before this one have used up the sign-ups of a minute
+    const j = (u, b, k) => fetch(base + u, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, k ? { Authorization: k } : {}), body: JSON.stringify(b) }).then((r) => r.json());
+    const m = email('check'), admin = await j('/api/collections/_superusers/auth-with-password', ADMIN);
+    await j('/api/collections/users/records', { email: m, password: 'longpassword1', passwordConfirm: 'longpassword1', role: 'instructor' }, admin.token);
+    const a = await j('/api/collections/users/auth-with-password', { identity: m, password: 'longpassword1' });
+    await p.evaluate((x) => localStorage.setItem('lc2-auth', JSON.stringify(x)), { token: a.token, record: a.record });
+    const versions = () => p.evaluate(async () => (await (await fetch('/api/collections/versions/records', { headers: { Authorization: JSON.parse(localStorage.getItem('lc2-auth')).token } })).json()).items);
+    await p.goto(base + '/?editor=1');
+    await p.locator('.fe-title-input').fill('Two hobbits');
+    await p.locator('.fe-lex-word').first().fill('Frodo'); await p.locator('.fe-lex-den').first().fill('f');
+    await click(p, 'button:has-text("Add entry")');
+    await p.locator('.fe-lex-word').nth(1).fill('runs'); await p.locator('.fe-lex-den').nth(1).fill('Lx.run(x)');
+    await p.locator('.fe-tree-input').first().fill('[.S [.DP Frodo ] [.VP walks ] ]');
+    await click(p, 'button:has-text("Host & get code")');
+    // a word with no entry: nothing is hosted, and the finding says what is wrong
+    await seen(p, '.fe-check-list li:has-text("walks")');
+    must(!(await versions()).length, 'nothing is hosted while something is found');
+    await p.locator('.fe-tree-input').first().fill('[.S [.DP Frodo ] [.VP runs ] ]');
+    await seen(p, '.fe-check-head:has-text("Nothing to put right")');
+    await click(p, '.fe-check-acts .btn-primary:has-text("Host & get code")');
+    await seen(p, '.vd-share .vd-share-code-big');
+    const v = await versions();
+    must(v.length === 1 && v[0].bundle.worksheets[0].content.exercises[0].items[0].tree.includes('runs'), 'the worksheet hosted is the one put right');
+    await click(p, '.vd-share button:has-text("Close")');
+    // what is let go once does not stop the next save
+    await p.locator('.fe-tree-input').first().fill('[.S [.DP Frodo ] [.VP walks ] ]');
+    await click(p, '.fe-export-btn');
+    await click(p, '.fe-check-acts button:has-text("Save to server anyway")');
+    await seen(p, '.fe-srv-ok');
+    await p.locator('.fe-title-input').fill('Two hobbits, again');
+    await click(p, '.fe-export-btn');
+    await until(p, () => !document.querySelector('.fe-check') && !!document.querySelector('.fe-srv-ok'));
+    must((await versions())[0].bundle.worksheets[0].content.title === 'Two hobbits, again', 'the second save goes through');
+  }],
 ];
 
 /* ---- run ------------------------------------------------------------------ */

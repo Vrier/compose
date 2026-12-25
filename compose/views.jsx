@@ -197,7 +197,7 @@ function useLinks({ model, busy, stage, note, announce, notes, onReference, ligh
     // a type, and a type in the reason a rule is refused (S146), have no link of the tree's
     const typed = !!(now.current && (now.current.type || now.current.lit)) && !!M && !latest.current.busy;
     if (now.current && now.current.words && !(now.current.el && now.current.el.isConnected)) now.current = null;   // S156: its entry has left the Lexicon tab
-    if (now.current && !now.current.type && !now.current.lit && M && !latest.current.busy) { try { link = now.current.words ? L.wordLink(M, L.leavesOf(M, now.current.words), 'lexicon') : now.current.tok ? L.varLink(M, now.current.tok) : L.nodeLink(M, now.current.node, now.current.step); } catch (e) { link = null; } }
+    if (now.current && !now.current.type && !now.current.lit && M && !latest.current.busy) { try { link = now.current.words ? L.wordLink(M, L.leavesOf(M, now.current.words, now.current.el && L.rowAlts(now.current.el)), 'lexicon') : now.current.tok ? L.varLink(M, now.current.tok) : L.nodeLink(M, now.current.node, now.current.step); } catch (e) { link = null; } }
     if (!link && !typed) now.current = null;
     if (el) L.paint(el, M, latest.current.light ? link : null);
     // S156: the entry of a word that is lit lights in the Lexicon tab, and a word of the tab keeps its own ring
@@ -669,10 +669,12 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
 
   // Parse the base tree ONCE per problem so node ids stay stable.
   const baseTree = React.useMemo(() => D.parseTree(problem.tree), [problem.tree]);
+  // S187: where a word has several entries, the choice that gives a reading still to find
+  const openTargets = set && set.lexAlts ? (problem.targets || []).map((t, i) => (store && store.found.some((f) => f.t === i) ? '' : t)).join('\n') : '';
   const { root, solution } = React.useMemo(() => {
-    const r = slotTree || baseTree;
-    return { root: r, solution: D.solveTree(r, set) };
-  }, [slotTree, baseTree, set]);
+    const r = slotTree || baseTree, want = openTargets.split('\n').filter(Boolean).map((t) => window.LCFormat.readTarget(set, t).term).filter(Boolean);
+    return { root: r, solution: D.solveTree(r, set, want) };
+  }, [slotTree, baseTree, set, openTargets]);
   // S178: at a node the student shifts, and over it, the solution has nothing or
   // another meaning, so the one the node has now says how much room it needs. `under` is what stands
   // below the node, and a shifted meaning stands above it.
@@ -1214,13 +1216,15 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         typeOf: (n) => { const m = getMeaning(n); return m ? m.type : null; },
         before: (n) => { const m = getMeaning(n); return m && m.shifted && m.baseMeaning ? m.baseMeaning.type : null; },
         raises: (n) => isRaisable(n) && !landed(n) && qrSitesFor(n).length > 0,
+        others: set.lexAlts ? (n) => { const s = solution[n.id], m = getMeaning(n), i = m && (m.shifted && m.baseMeaning ? m.baseMeaning : m).alt; return s && s.alts && i !== undefined ? s.alts.filter((x, k) => k !== i).map((x) => x.type) : []; } : null,
       }, allow);
       const at = (ids) => ids.map((id) => window.LCFormat.findNodeById(root, id)).filter(Boolean);
-      const out = { shift: at(w.shift), raise: at(w.raise), undo: at(w.undo) };
-      if (!out.shift.length && !out.raise.length && !out.undo.length) return null;
-      out.ids = new Set([...w.shift, ...w.raise, ...w.undo]);
+      const out = { shift: at(w.shift), raise: at(w.raise), undo: at(w.undo), entry: at(w.entry) };
+      if (!out.shift.length && !out.raise.length && !out.undo.length && !out.entry.length) return null;
+      out.ids = new Set([...w.shift, ...w.raise, ...w.undo, ...w.entry]);
       out.says = out.undo.length ? 'Every rule is refused, but this node can still compose. The type shift below it gives a type no rule accepts here. Undo it, or choose another.'
-        : 'Every rule is refused, but this node can still compose. ' + (out.raise.length && out.shift.length ? 'Raise a phrase below it, which leaves a trace of another type, or shift the type of a node.'
+        : 'Every rule is refused, but this node can still compose. ' + (out.entry.length ? 'Choose another entry for ' + out.entry.map((n) => '“' + window.LCFormat.plainLeaf(n.word).replace(/_/g, ' ') + '”').join(' or ') + (out.raise.length ? ', or raise a phrase below it.' : out.shift.length ? ', or shift the type of a node below it.' : '.')
+          : out.raise.length && out.shift.length ? 'Raise a phrase below it, which leaves a trace of another type, or shift the type of a node.'
           : out.raise.length ? 'Raise a phrase below it: the trace it leaves has another type.' : 'Shift the type of a node below it, so that a rule accepts the types.');
       return out;
     } catch (e) { return null; }
@@ -1286,7 +1290,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const out = cat ? [{ text: 'Its translation is ' + (cat === 'neg' ? '' : /^[aeiou]/.test(window.LCFormat.SL_CAT_SHORT[cat]) ? 'an ' : 'a ') }, { text: window.LCFormat.SL_CAT_SHORT[cat], term: 'cat:' + cat }, { text: '.' }]
       : [{ text: 'Its type is ' }, { text: ty, term: 'type:' + ty }, { text: '.' }];
     const chain = m.shifted ? (m.shiftChain && m.shiftChain.length ? m.shiftChain : [{ rule: m.rule, op: m.op }]).filter((x) => x && x.rule) : [];
-    chain.forEach((x, i) => { out.push({ text: i ? ' and ' : ' It is shifted by ' }, { text: x.rule, term: 'shift:' + (x.op || m.op) }); });
+    chain.forEach((x, i) => { out.push({ text: i ? ' and ' : ' It is shifted by ' }, { text: x.rule, term: window.ComposeCards.shiftKey(set, x.op || m.op) }); });
     if (chain.length) out.push({ text: '.' });
     return out;
   };
@@ -1467,7 +1471,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const avail = isAvailable(n);
     const shiftable = !!(m && allowedShiftsFor(m.type).length > 0);
     return {
-      node: n, leaf, m, shiftable, linked: m ? focusLinked(n) : null,
+      node: n, leaf, m, shiftable, shiftKey: m && m.op ? window.ComposeCards.shiftKey(set, m.op) : null, linked: m ? focusLinked(n) : null,
       // S91: a word with several entries waits for a choice; a node that
       // does not compose shows the red X here too
       altLeaf: leaf && needsEntry(n), toWrite: leaf && !!writeEntryOf(n), stuck: !leaf && stuckHere(n),
@@ -1676,7 +1680,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     onSetMeanings(Rd.pack(Rd.keptOf(baseTree, slotTree, effectiveMeanings), store.found, null));
     if (onLfChange) onLfChange({});
     setSelected(null); setFocusId(null); setQrPick(null);
-    setFb(null); setLive('The tree is as it was before raising and shifting. What was composed before that is kept.');
+    setFb(null); setLive('The tree is as it was before raising and shifting. What was composed before that is kept.' + (set.lexAlts ? ' A word with several entries waits for one again.' : ''));
   }
   function showReading(at) {
     setShowing(at); setSelected(null); setChosen(null); setFb(null); setQrPick(null); setFocusId(null);
@@ -1709,7 +1713,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     } else {
       study('done', { verdict: 'missed', input: printHere(rootMeaning.term) });
       // S137: what the worksheet allows that gives another meaning, or the variable left free
-      setSingleFb({ ok: false, msg: window.ComposeFeedback.unmatched(set, rootMeaning.term, problem.targets, allow) });
+      setSingleFb({ ok: false, msg: window.ComposeFeedback.unmatched(set, rootMeaning.term, problem.targets, allow, [...new Set(layout.nodes.filter(({ node }) => hasEntries(node)).map(({ node }) => window.LCFormat.plainLeaf(node.word).replace(/_/g, ' ')))]) });
     }
   }, [allDone, answerGiven]);
 
@@ -1735,8 +1739,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
 
   const allowedShiftsFor = useCallback((type) => {
     if (type == null || shown) return [];
-    return D.applicableShifts(type).filter((s) => allow.shift && allow.shift[s.key]);
-  }, [allow, shown]);
+    return D.applicableShifts(type, set).filter((s) => allow.shift && allow.shift[s.key]);
+  }, [allow, shown, set]);
 
   // Type-shifts are offered wherever they are applicable (the node's type
   // matches) AND the shift has been enabled in the exercise's settings — no
@@ -2050,6 +2054,13 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     setSelected(null); setFb(null);
   }
 
+  // S187: one of the entries of a word, for the first time or in place of another
+  const hasEntries = (node) => (!node.children || !node.children.length) && !!(solution[node.id] && solution[node.id].alts);
+  function chooseEntry(node) {
+    const m = getMeaning(node);
+    setSelected({ node, mode: 'lex', alts: solution[node.id].alts, now: m ? (m.shifted && m.baseMeaning ? m.baseMeaning : m).alt : undefined });
+    setChosen(null); setVal(''); setFb(null); setRejected({});
+  }
   function pickNode(node) {
     setLive(''); lastRefusalRef.current = '';
     const leaf = !node.children || node.children.length === 0;
@@ -2068,11 +2079,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       setChosen(null); setVal(''); setFb(null); setRejected({});
       return;
     }
-    if (leaf && needsEntry(node)) {
-      setSelected({ node, mode: 'lex', alts: solution[node.id].alts });
-      setChosen(null); setVal(''); setFb(null); setRejected({});
-      return;
-    }
+    if (leaf && needsEntry(node)) { chooseEntry(node); return; }
     if (leaf || !isAvailable(node)) return;
     setSelected({ node, mode: 'compose' });
     setChosen(null); setVal(''); setFb(null); setRejected({});
@@ -2599,7 +2606,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                       <React.Fragment key={si}>
                         <span className="node-meaning shift-top" data-fn={node.id} data-part={'s' + ((m.shiftChain ? m.shiftChain.length : 1) - 1 - si)}><Notation ast={linkedTerm(node.id, 's' + ((m.shiftChain ? m.shiftChain.length : 1) - 1 - si), step.term)} /></span>
                         <span className="node-type-badge shift-top-type"><TypeBadge type={step.type} /></span>
-                        <div className="shift-uparrow">⇑<span className="shift-op-name" data-card={(step.op || m.op) ? 'shift:' + (step.op || m.op) : 'shift'}>{step.rule}</span></div>
+                        <div className="shift-uparrow">⇑<span className="shift-op-name" data-card={(step.op || m.op) ? window.ComposeCards.shiftKey(set, step.op || m.op) : 'shift'}>{step.rule}</span></div>
                       </React.Fragment>
                     ))}
                   </div>
@@ -2815,7 +2822,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             </div>
             {inWords(selected.m.term)}
             <div style={{display:'flex',gap:10}}>
-              {shown ? null : writeEntryOf(selected.node) ? <button className="btn-ghost" onClick={() => openWriter(selected.node)}>Change the entry</button> : <button className="btn-ghost" onClick={() => resetNode(selected.node)}>↺ Reset this node</button>}
+              {shown ? null : writeEntryOf(selected.node) ? <button className="btn-ghost" onClick={() => openWriter(selected.node)}>Change the entry</button> : hasEntries(selected.node) ? <button className="btn-ghost" onClick={() => chooseEntry(selected.node)}>Choose another entry</button> : <button className="btn-ghost" onClick={() => resetNode(selected.node)}>↺ Reset this node</button>}
               <button className="btn-ghost" onClick={() => { setSelected(null); setFb(null); }}>Close</button>
             </div>
           </>
@@ -2867,13 +2874,13 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
 
         {selected && !qrPick && selected.mode === 'lex' && (
           <>
-            <div className="dock-label">Choose the entry for ⟨{selected.node.word}⟩ <span className="dock-sub">the worksheet defines this word {selected.alts.length} times</span></div>
+            <div className="dock-label">Choose the entry for ⟨{window.LCFormat.plainLeaf(selected.node.word).replace(/_/g, ' ')}⟩ <span className="dock-sub">{selected.now === undefined ? 'the worksheet has ' + (selected.alts.length === 2 ? 'two' : selected.alts.length) + ' for this word' : 'what stands over it is composed again'}</span></div>
             <div className="rule-row">
               {selected.alts.map((a, i) => (
-                <button key={i} className="rule-card lex-card"
+                <button key={i} className={'rule-card lex-card' + (selected.now === i ? ' on' : '')} aria-current={selected.now === i ? 'true' : undefined}
                   onClick={() => {
                     study('lex', { node: studyNode(selected.node), verdict: 'ok', x: { choice: i, of: selected.alts.length, type: E.typeToStr(a.type) } });
-                    resolveNode(selected.node.id, { term: a.term, type: a.type, rule: 'lex', alt: i });
+                    if (selected.now !== i) effectiveSetMeanings(Object.assign(clearFrom(selected.node.id, effectiveMeanings), { [selected.node.id]: { term: a.term, type: a.type, rule: 'lex', alt: i } }));
                     setLive('Entry ' + (i + 1) + ' chosen for ' + selected.node.word + '.');
                     setSelected(null); setFb(null);
                   }}>
@@ -2893,7 +2900,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
               {selected.shifts.length === 0 && <Feedback kind="info">No type-shifting operations are enabled for a node of this type.</Feedback>}
               {selected.shifts.map((op) => {
                 // S146: the card says what the shift is and what it makes of this node
-                const card = () => window.ComposeCards.shiftCard(op.key, getMeaning(selected.node));
+                const card = () => window.ComposeCards.shiftCard(op.key, getMeaning(selected.node), op);
                 return (
                   <button key={op.key} className="rule-card shift-card" data-card-key="*" ref={holdCard(card)} onClick={() => applyShift(op)}>
                     <span className="rc-name"><span data-card="*" ref={holdCard(card)}>{op.name}</span> <span className="rc-abbr shift-abbr">{shiftArrow(op, selected.m && selected.m.type)}</span></span>
@@ -2903,6 +2910,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
               })}
               {selected.m.shifted && <button className="btn-ghost" style={{ alignSelf: 'center' }} onClick={revertShift}>Undo shift</button>}
               {!selected.m.shifted && writeEntryOf(selected.node) && <button className="btn-ghost" style={{ alignSelf: 'center' }} onClick={() => openWriter(selected.node)}>Change the entry</button>}
+              {!selected.m.shifted && hasEntries(selected.node) && <button className="btn-ghost" style={{ alignSelf: 'center' }} onClick={() => chooseEntry(selected.node)}>Choose another entry</button>}
               <button className="btn-ghost" style={{ alignSelf: 'center' }} onClick={() => { setSelected(null); setFb(null); }}>Cancel</button>
             </div>
             <div className="dock-hint" style={{ fontSize: 13 }}>A type-shift rewrites this node’s denotation in place, so it can combine with its sister.</div>
@@ -2933,6 +2941,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                     <Feedback kind="info"><Glossed text={wayOn.says} /></Feedback>
                     <div className="focus-acts" role="group" aria-label="Ways on">
                       {wayOn.back && <button type="button" className="btn-ghost focus-act way-act" onClick={undoQR}>{icoL('corner-up-left')}Undo raise</button>}
+                      {(wayOn.entry || []).map((n) => act(n, 'e', 'edit-3', 'Another entry for', () => { focusIntoDockRef.current = true; chooseEntry(n); }))}
                       {wayOn.raise.map((n) => act(n, 'r', 'raise', 'Raise', () => startQRPick(n)))}
                       {wayOn.shift.map((n) => act(n, 's', 'type-shift', 'Type-shift', shift(n)))}
                       {wayOn.undo.map((n) => act(n, 'u', 'type-shift', 'Change the shift on', shift(n)))}

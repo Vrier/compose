@@ -376,8 +376,11 @@
   }
   // The card of a type shift at a node (S146): what the shift is, and what it
   // makes of the meaning and the type the node has now.
-  function shiftCard(key, m) {
-    const c = cardFor('shift:' + key), sh = c && F.SHIFTERS.find((x) => x.key === key);
+  // S188: `op` is the shift itself where it is a worksheet's own. `shiftKey` names the
+  // card of a shift of `set`: such a shift is in no table, so its card is written out.
+  const shiftKey = (set, key) => { const op = /^own-/.test(String(key)) ? F.shifterOf(set, key) : null; return op ? JSON.stringify({ k: 'Type shift of this worksheet', t: op.name, s: op.desc, f: 1 }) : 'shift:' + key; };
+  function shiftCard(key, m, op) {
+    const c = op && op.own ? { kicker: 'Type shift of this worksheet', title: op.name, say: gloss(op.desc), def: null, step: null, formula: op.ast, foot: [{ label: 'Rules', ref: 'rules' }] } : cardFor('shift:' + key), sh = c && (op || F.SHIFTERS.find((x) => x.key === key));
     if (!c || !m || !m.term || m.type === undefined || m.type === null) return c;
     let res = null;
     try { res = F.applyShift(sh, m.term, m.type); } catch (e) { res = null; }
@@ -756,7 +759,7 @@
     return n;
   }
 
-  const CARDS_API = { TERMS, SL_TERMS, CATS, catCard, RULES, SYMS, SL_SYMS, TAGS, WORDS, NAMES, ABBRS, proseNames, pieces, sentence, gloss, glossDOM, cardOf, cardFor, typeCard, termCard, symCard, shiftCard, host, the, auto, times };
+  const CARDS_API = { TERMS, SL_TERMS, CATS, catCard, RULES, SYMS, SL_SYMS, TAGS, WORDS, NAMES, ABBRS, proseNames, pieces, sentence, gloss, glossDOM, cardOf, cardFor, typeCard, termCard, symCard, shiftCard, shiftKey, host, the, auto, times };
   if (typeof window !== 'undefined') window.ComposeCards = CARDS_API;
   if (typeof document !== 'undefined' && document.addEventListener) { const A = auto(); CARDS_API.openAt = A.open; }
   if (typeof module !== 'undefined' && module.exports) module.exports = CARDS_API;

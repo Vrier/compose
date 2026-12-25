@@ -835,6 +835,57 @@ leaks. `test/student-entries.mjs` (in `npm test`) checks the mark, the refusals
 and that every library entry accepts itself. Not yet: words a Lambda Calculator
 file leaves undefined, which have no key.
 
+## Words with several entries
+
+An entry marked `"alternative": true` stands beside the other entries of its words
+(S187), and the student chooses one at the leaf, as in a Lambda Calculator file. Both
+come to `set.lexAlts`, which holds only words that have a choice in a JSON worksheet, so
+test `set.lexAlts` before asking for a word. Without the mark the last entry holds, as it
+always did: no worksheet made before S187 reads differently.
+
+- A leaf's meaning carries `alt`, its place among the readable entries, also in
+  `baseMeaning` under a type shift. `solveTree(root, set, want)` takes the choice that
+  gives one of the terms in `want`; `TreeView` passes the targets still to find, so Show
+  answer fills in a reading that is wanted.
+- `chooseEntry` (views.jsx) opens the choice, for the first time or again. Another entry
+  clears what was composed over the word.
+- `waysOn` names in `entry` the words another entry of which lets a node compose, and
+  `unmatched` (feedback.js) the words chosen for in a derivation that misses its target.
+- Two entries can give two readings: `wayOf` says "him as k", and `keptOf` leaves such a
+  word out, so that it asks again for the next reading.
+- `data-lexalt` on a row of the Lexicon tab says which entry of a word it is
+  (`rowAlts`, `leavesOf`, links.js): it lights only the leaves that have that one.
+- In the editor `offerChoice` marks a word's rows and `entryOf` finds the entry a row
+  became: never look a row's entry up by its word. `meaningsOf` gives `picks`, the entry
+  taken at each leaf, and `pickNames` names readings by them.
+- `test/several-entries.mjs` (in `npm test`) holds these. No library worksheet has a
+  choice: it tells the senses of a word apart in the tree, `must_EPIST` and `might_CIRC`,
+  and pronouns by their index.
+
+## Type shifts an author defines
+
+`rules.ownShifts` (S188) gives a worksheet type shifts of its own. `readOwnShift(set, d)`
+(lcformat.js) reads one and checks its function against the types stated; `parseJSON` puts
+those that hold into `set.ownShifts`, as shifts like those of `SHIFTERS`, with keys
+`own-<id>`, and switches them on in `set.config.shift`.
+
+- Ask `shiftersOf(set)` or `shifterOf(set, key)` for the shifts there are, and
+  `applicableShifts(type, set)` for those of a type. `SHIFTERS` alone is the built-in ones:
+  a list made from it leaves out the worksheet's own.
+- A type is read by `readShiftType` and compared by `matchType`; its Greek letters are type
+  variables (`{ var: 'σ' }`). `inferType` with `{ poly: true }` gives the most general type
+  of the function and grounds nothing.
+- Such a shift is in no table of cards. `shiftKey(set, key)` (cards.js) gives the card for
+  its name, and `shiftCard` takes the shift itself.
+- One over any type can make more types than `compositionReach` keeps. A node over such a
+  one (`cut`) is never reported as failing, since a false X is worse than none.
+- They count as scope shifts for the way a reading was reached (`wayOf`), since what they do
+  is not known.
+- In the editor they are `state.own`; `ShiftDialog` writes one, `ownIssues` says what is
+  wrong, and the check of the worksheet has it.
+- `test/own-shifts.mjs` (in `npm test`) defines the built-in shifts again as an author would
+  and compares the two on every entry of the library.
+
 ## The worksheet editor
 
 `compose/authoring.js` (S110, plain JS, loaded after `exercises.js`) is the
@@ -887,6 +938,21 @@ editor's model; `editor.jsx` is its views.
 - Test (`launchCustom` in `app.jsx`) opens the whole worksheet as a custom set
   with `test: true`: the student's view even in teacher mode (`asTeacher`), keys
   under `custom<n>/`, dropped at the next launch and never counted.
+- **Entries from another worksheet** (S186): `entriesOffered(state, from)` says for each
+  entry of another worksheet whether it is new, here already, another entry for a word
+  that has one, or stopped, with the reason; `takeEntries` brings the chosen ones in with
+  the names they need. The one rule is that an entry means here what it meant there:
+  `alone` reads it in this worksheet and compares, whatever the steps before it decided.
+  A letter this worksheet uses nowhere is declared again (`instead`), a bound one that is
+  in use takes another of its type, and a constant that is another word's gets a new name.
+  `BringEntries` in `editor.jsx` is the box, and `editorSources` in `app.jsx` its list.
+- **The check of a worksheet** (S186): `checkSteps(state, { budget, sections })` gives the
+  work in pieces and `checkWorksheet` does it at once. It says nothing of its own about an
+  entry or a tree: it collects what `diagnoseRow`, `diagnoseTree`, `checkTargets` and
+  `routeIssues` say, leaves out `info`, and adds what belongs to no single place. A new
+  message of theirs is in it at once. It has to find nothing in the library, or an
+  instructor would be stopped for no reason. Host & get code and Save to server go through
+  `checked` (`FileEditor`); findings let go once do not stop the next save (`letGo`).
 - `test/authoring.mjs` (in `npm test`) round-trips every library worksheet,
   compares the switches with the rules the app applies, and checks every message
   and that its repair repairs.

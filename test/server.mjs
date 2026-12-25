@@ -266,6 +266,16 @@ async function main() {
   contains('…naming the broken denotation path', r.text, 'lexicon[0].denotation');
   contains('…naming the broken target path', r.text, 'targets[0]');
   contains('…with a structured diagnostics payload', r.text, '"diagnostics"');
+  // S187, S188: words with several entries and an author's own type shifts are read by the
+  // same engine in this VM, and a shift whose function has other types is refused
+  const shiftWs = (to) => ({ ...ws('Own shifts'), lexicon: [{ words: ['shaves'], denotation: 'Ly.Lx.shave(x,y)', alternative: true }, { words: ['shaves', 'runs'], denotation: 'Lx.run(x)' }],
+    rules: { composition: { functionApplication: true }, ownShifts: [{ id: 'geach', name: 'Geach', from: '<σ,τ>', to, denotation: 'Lf.Lg.Lx.f(g(x))' }, { id: 'refl', name: 'Reflexive', from: '⟨e,⟨e,t⟩⟩', denotation: 'LR.Lx.R(x)(x)' }] } });
+  r = await req('POST', '/api/collections/versions/records', { token: TA, body: { title: 'Own shifts', bundle: bundleOf([{ key: 'own', content: shiftWs('<<e,σ>,<e,τ>>') }]) } });
+  expect('a worksheet with type shifts of its own is accepted', r.status === 200, r.text.slice(0, 300));
+  if (r.json && r.json.id) await req('DELETE', '/api/collections/versions/records/' + r.json.id, { token: TA });
+  r = await req('POST', '/api/collections/versions/records', { token: TA, body: { title: 'Own shifts', bundle: bundleOf([{ key: 'own', content: shiftWs('<e,τ>') }]) } });
+  expect('one whose function has other types is refused', r.status === 400, r.status);
+  contains('…naming the shift', r.text, 'rules.ownShifts[0].to');
   r = await req('POST', '/api/collections/versions/records', { token: TA,
     body: { title: 'Dup', bundle: bundleOf([{ key: 'k1', content: ws('A') }, { key: 'k1', content: ws('B') }]) } });
   contains('duplicate worksheet keys rejected', r.text, 'duplicate key');

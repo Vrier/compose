@@ -128,6 +128,23 @@
             "type": "string"
           }
         },
+        "ownShifts": {
+          "type": "array",
+          "description": "Type shifts the worksheet defines itself (default idiom only). Each is on unless off is true.",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "from", "denotation"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,24}$", "description": "Stable: students' work is saved under it." },
+              "name": { "type": "string", "description": "The name students see." },
+              "from": { "type": "string", "description": "The type it applies to. A Greek letter stands for any type: ⟨σ,t⟩." },
+              "to": { "type": "string", "description": "The type it gives. May be left out where the function settles it. Its Greek letters have to be in from." },
+              "denotation": { "type": "string", "description": "What it does: a function from the meaning of the node, such as λP.∃x.P(x)." },
+              "says": { "type": "string", "description": "The same in words, for students." },
+              "off": { "type": "boolean", "description": "true keeps the shift in the file and does not offer it." }
+            }
+          }
+        },
         "quantifierRaising": {
           "type": "boolean"
         },
@@ -296,6 +313,10 @@
         "studentWrites": {
           "type": "boolean",
           "description": "true leaves the entry for the student to write; the denotation is the answer key it is checked against (default idiom only)."
+        },
+        "alternative": {
+          "type": "boolean",
+          "description": "true makes this one of several entries for its words: where a word has more than one entry and one of them is marked, the student chooses among them at the leaf (default idiom only)."
         },
         "den": {
           "type": "string",
