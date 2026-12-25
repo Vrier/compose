@@ -2548,6 +2548,71 @@ const JOURNEYS = [
     }
   }]),
 
+  // S192: a version's notes and its name, which only the old dashboard could change
+  ...['desk', 'phone'].map((size) => ['the notes of a version, on a ' + size, size, async ({ p, base, browser, watch }) => {
+    const phone = size === 'phone';
+    const j = (u, b, k, m) => fetch(base + u, { method: m || (b ? 'POST' : 'GET'), headers: Object.assign({ 'Content-Type': 'application/json' }, k ? { Authorization: k } : {}), body: b ? JSON.stringify(b) : undefined }).then((r) => r.json());
+    const who = email('notes-' + size), admin = await j('/api/collections/_superusers/auth-with-password', ADMIN);
+    await j('/api/collections/users/records', { email: who, password: 'longpassword1', passwordConfirm: 'longpassword1', role: 'instructor' }, admin.token);
+    const a = await j('/api/collections/users/auth-with-password', { identity: who, password: 'longpassword1' });
+    const content = JSON.parse(fs.readFileSync(path.join(EX, 'ch6.1-fa.compose.json'), 'utf8')); delete content.reading;
+    const v = await j('/api/collections/versions/records', { title: 'Week one', bundle: { compose_bundle: 1, title: 'Week one', chapters: [], worksheets: [{ key: 'plain', title: content.title, content }] } }, a.token);
+    const record = () => j('/api/collections/versions/records/' + v.id, null, a.token);
+    // the old address asks for the sign-in and leads to My versions after it
+    await p.goto(base + '/dash/');
+    await p.locator('.si-input[type=email]').fill(who); await p.locator('.si-input[type=password]').fill('longpassword1');
+    await click(p, '.si-submit');
+    await seen(p, '.vd-row-title:has-text("Week one")');
+    must(!/versions=1/.test(p.url()) && !/dash/.test(p.url()), 'the address is the app’s: ' + p.url());
+    if (phone) must(await p.evaluate(() => document.querySelector('.vd-row-actions').getBoundingClientRect().top >= document.querySelector('.vd-row-main').getBoundingClientRect().bottom), 'the buttons stand under the name');
+    await click(p, '.vd-caret');
+    await click(p, '.vd-btn:has-text("Add notes")');
+    await seen(p, '.re-modal[role=dialog]');
+    must(await p.evaluate(() => document.activeElement.classList.contains('re-ta')), 'the text takes the keyboard');
+    must(!(await count(p, '.re-modal button:has-text("Auto-generate")')) && await p.locator('button:has-text("Save notes")').isDisabled(), 'nothing to generate from them, and nothing to save yet');
+    await p.locator('.re-ta').fill('## 1 Before you start\n\nA verb is of type $<e,t>$: $\\lambda x.run(x)$.');
+    await seen(p, '.re-preview .ld-math:has-text("λx.run(x)")');
+    // it slides up on a phone, and then it is inside the window, its buttons too
+    await until(p, () => { const m = document.querySelector('.re-modal'), r = m.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && m.scrollWidth <= m.clientWidth + 1 && [...m.querySelectorAll('.re-foot button')].every((b) => { const q = b.getBoundingClientRect(); return q.right <= innerWidth && q.bottom <= innerHeight; }); });
+    if (process.env.COMPOSE_SHOTS) await p.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'version-notes-' + size + '.png') });
+    // closing with something unsaved asks, and No keeps the text
+    p.once('dialog', (d) => d.dismiss());
+    await p.keyboard.press('Escape');
+    must((await p.locator('.re-ta').inputValue()).includes('Before you start'), 'the text is still there');
+    await click(p, 'button:has-text("Save notes")');
+    await seen(p, '.re-state:has-text("Saved.")');
+    must((await record()).notes.includes('Before you start'), 'the notes are on the server');
+    // changed in another tab meanwhile: asked, and nothing is written over
+    await j('/api/collections/versions/records/' + v.id, { notes: 'From the other tab.' }, a.token, 'PATCH');
+    await p.locator('.re-ta').fill('## 1 Before you start\n\nMine.');
+    await click(p, 'button:has-text("Save notes")');
+    await seen(p, '.re-state.err:has-text("somewhere else")');
+    must((await record()).notes === 'From the other tab.', 'nothing is written over unasked');
+    await click(p, 'button:has-text("Save mine over them")');
+    await seen(p, '.re-state:has-text("Saved.")');
+    // a student who joins changes the record and is no reason to ask
+    await j('/api/collections/versions/records/' + v.id, { published: true }, a.token, 'PATCH');
+    await p.locator('.re-ta').fill('## 1 Before you start\n\nMine, again.');
+    await click(p, 'button:has-text("Save notes")');
+    await seen(p, '.re-state:has-text("Saved.")');
+    must((await record()).notes.endsWith('Mine, again.'), 'the last text is saved');
+    await click(p, '.re-foot button:has-text("Close")');
+    await seen(p, '.vd-btn:has-text("Edit notes")');
+    await until(p, () => !!document.activeElement.dataset.notesOf); // the button has the keyboard again
+    p.once('dialog', (d) => d.accept('Week 1'));
+    await click(p, '.vd-link-btn:has-text("rename")');
+    await seen(p, '.vd-row-title:has-text("Week 1")');
+    must((await record()).title === 'Week 1', 'the version has its new name');
+    // what a student sees
+    const q = await (await browser.newContext({ viewport: SIZES[size] })).newPage(); watch(q);
+    await q.goto(base + '/v/' + v.slug);
+    if (phone) { await click(q, 'button:has-text("Start here")'); await click(q, 'button:has-text("Read the notes"), button:has-text("Reference")'); if (await count(q, '.rp-tab, [role=tab]')) await click(q, '[role=tab]:has-text("Notes"), .rp-tab:has-text("Notes")'); } else await click(q, '.rp-tab:has-text("Notes")');
+    await seen(q, '.ld-doc:has-text("Mine, again.")');
+    await q.context().close();
+    // signed in already, the old address goes straight there
+    await p.goto(base + '/dash/');
+    await seen(p, '.vd-row-title:has-text("Week 1")');
+  }]),
   // S191: what the guide says of the notes, in a worksheet of an instructor's own
   ['the notes as the guide describes them', 'desk', async ({ p, base }) => {
     const S = String.raw;

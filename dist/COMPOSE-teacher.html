@@ -1480,8 +1480,11 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .app.is-mobile .pg-head-main { flex: 0 0 auto; min-width: 0; }
 
 .app.is-mobile .pg-row { padding: 11px 6px; }
+/* S192: the title has its line and the buttons theirs; left to the widths, Firefox put them side by side */
 .app.is-mobile .vd-row-head { flex-wrap: wrap; }
-.app.is-mobile .vd-row-actions { flex-wrap: wrap; }
+.app.is-mobile .vd-row-main { flex: 1 1 calc(100% - 60px); }
+.app.is-mobile .vd-row-actions { flex: 1 1 100%; flex-wrap: wrap; justify-content: flex-start; }
+.app.is-mobile .vd-row-foot .vd-flex { display: none; }
 .app.is-mobile .as-left, .app.is-mobile .as-right { min-width: 100%; border-right: 0; }
 .app.is-mobile .as-left { border-bottom: var(--bw) solid var(--line); }
 
@@ -2115,9 +2118,6 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
   background: var(--panel); border: var(--bw) solid var(--line); border-radius: 6px; padding: 2px 8px;
 }
 .vd-flex { flex: 1; }
-.vd-notes-state { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
-.vd-foot { margin-top: 20px; font-size: 12px; color: var(--faint-text); text-align: center; }
-.vd-foot a { color: var(--accent-ink); }
 /* S138: the box has its own margins and scrolls when the window is lower than it;
    the QR code is drawn at 300px for the PNG and shown as large as the height allows */
 .vd-share { max-width: 480px; max-height: 92vh; text-align: center; border-radius: 13px; box-sizing: border-box; padding: 0 22px 18px; overflow-y: auto; }
@@ -4471,6 +4471,17 @@ html.kb-up .sheet-backdrop { inset: auto; left: 0; right: 0; top: var(--vvt, 0);
 .rd-note-ta:focus { border-color: var(--accent); }
 .rd-note-foot { display: flex; align-items: center; gap: 8px; margin-top: 11px; }
 
+
+/* S192: the notes of a hosted version: what saves them, and one pane over the other on a phone */
+.re-foot .re-state { font-size: 12.5px; color: var(--ink-soft); min-width: 0; }
+.re-foot .re-state.err { color: var(--bad); }
+@media (max-width: 760px) {
+  .re-head { flex-wrap: wrap; }
+  .re-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  .re-pane.left { border-right: 0; border-bottom: 1px solid var(--line); }
+  .re-ta { font-size: 16px; } /* smaller, and Safari zooms the page in */
+  .re-foot { flex-wrap: wrap; }
+}
 
 </style>
 <template id="__bundler_thumbnail">
@@ -21254,7 +21265,11 @@ function AutogenPanel({ result, onApply, onClose }) {
   const nItems = result.groups.reduce((a, g) => a + g.items.length, 0);
   return /* @__PURE__ */ React.createElement("div", { className: "modal-backdrop re-ag-backdrop", onClick: onClose }, /* @__PURE__ */ React.createElement("div", { className: "modal re-ag", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("div", { className: "re-ag-head" }, /* @__PURE__ */ React.createElement("h3", null, "Auto-generate exercises from the reading"), /* @__PURE__ */ React.createElement("p", null, "Found ", /* @__PURE__ */ React.createElement("b", null, result.lexicon.length), " lexicon entr", result.lexicon.length === 1 ? "y" : "ies", " and ", /* @__PURE__ */ React.createElement("b", null, nItems), " tree", nItems === 1 ? "" : "s", " across ", /* @__PURE__ */ React.createElement("b", null, result.groups.length), " group", result.groups.length === 1 ? "" : "s", ". Validation is advisory, and you can link anyway.")), /* @__PURE__ */ React.createElement("div", { className: "re-ag-body" }, nItems === 0 && /* @__PURE__ */ React.createElement("div", { className: "re-ag-empty" }, "No ", /* @__PURE__ */ React.createElement("code", null, "tree"), " blocks found. Add at least one fenced ", /* @__PURE__ */ React.createElement("code", null, "```tree"), " block (and a ", /* @__PURE__ */ React.createElement("code", null, "```deriv"), " or ", /* @__PURE__ */ React.createElement("code", null, "```lexicon"), " block for the word meanings), then try again."), result.lexicon.length > 0 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "re-ag-sec" }, "Lexicon"), /* @__PURE__ */ React.createElement("div", { className: "re-ag-lex" }, result.lexicon.map((e, i) => /* @__PURE__ */ React.createElement("span", { className: "row", key: i }, /* @__PURE__ */ React.createElement("span", { className: "w" }, e.word), /* @__PURE__ */ React.createElement("span", { className: "d" }, e.den))))), result.groups.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "re-ag-sec" }, "Exercises"), result.groups.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 11.5, color: "var(--muted)", marginBottom: 8, fontStyle: "italic" } }, "Validation uses base Function Application / Predicate Modification / Non-branching only. Sentences that need a type-shift (e.g. Existential Closure, which is switched on automatically when events are detected) show \u201Ccheck in app\u201D and still link fine."), result.groups.map((g, gi) => /* @__PURE__ */ React.createElement("div", { className: "re-ag-group", key: gi }, /* @__PURE__ */ React.createElement("div", { className: "re-ag-group-hdr" }, /* @__PURE__ */ React.createElement("span", { className: "t" }, g.title), g.section && /* @__PURE__ */ React.createElement("span", { className: "sec" }, "\xA7 ", g.section)), g.items.map((it, ii) => /* @__PURE__ */ React.createElement("div", { className: "re-ag-item", key: ii }, /* @__PURE__ */ React.createElement("span", { className: "s" }, it.sentence || /* @__PURE__ */ React.createElement("em", { style: { color: "var(--faint)" } }, "(no sentence)")), /* @__PURE__ */ React.createElement("span", { className: "tree" }, it.tree), badge(it)))))), /* @__PURE__ */ React.createElement("div", { className: "re-ag-foot" }, /* @__PURE__ */ React.createElement("span", { className: "warnnote" }, result.warnings.length ? result.warnings.length + " advisory warning" + (result.warnings.length === 1 ? "" : "s") + ". Linking is still allowed." : "Everything checks out."), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: onClose }, "Cancel"), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", disabled: nItems === 0, onClick: () => onApply(result) }, "\u27F3 Overwrite exercises & lexicon"))));
 }
-function ReadingEditor({ markdown, onChange, onClose, onApplyAutogen, title, standalone, onSendToEditor }) {
+function ReadingEditor({ markdown, onChange, onClose, onApplyAutogen, title, standalone, onSendToEditor, version, foot }) {
+  const boxRef = React.useRef(null);
+  React.useEffect(() => {
+    if (version && taRef.current) taRef.current.focus();
+  }, []);
   const taRef = React.useRef(null);
   const prevRef = React.useRef(null);
   const [autogen, setAutogen] = React.useState(null);
@@ -21304,28 +21319,50 @@ function ReadingEditor({ markdown, onChange, onClose, onApplyAutogen, title, sta
   function runAutogen() {
     setAutogen(composeAutogen(md));
   }
-  return /* @__PURE__ */ React.createElement("div", { className: "modal-backdrop re-backdrop", onClick: onClose }, /* @__PURE__ */ React.createElement("div", { className: "modal re-modal", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("div", { className: "re-head" }, /* @__PURE__ */ React.createElement("span", { className: "re-ttl" }, /* @__PURE__ */ React.createElement("span", { className: "ico" }, ico("file-text", 16)), "Notes"), /* @__PURE__ */ React.createElement("span", { className: "re-sub" }, standalone ? "standalone draft, to send to the exercise editor when ready" : title ? "\u201C" + title + "\u201D" : "notes attached to this set"), /* @__PURE__ */ React.createElement("span", { className: "sp" }), /* @__PURE__ */ React.createElement("div", { className: "re-actions" }, /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: exportMd }, icoL("download"), ".md"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: exportHtml }, icoL("download"), ".html"), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", onClick: runAutogen, title: "Generate exercises from the tree + deriv/lexicon blocks in these notes" }, icoL("zap"), "Auto-generate exercises"), /* @__PURE__ */ React.createElement("button", { className: "icon-btn", onClick: onClose, "aria-label": "Close" }, "\u2715"))), /* @__PURE__ */ React.createElement("div", { className: "re-body" }, /* @__PURE__ */ React.createElement("div", { className: "re-pane left" }, /* @__PURE__ */ React.createElement("div", { className: "re-pane-head" }, "Markdown", /* @__PURE__ */ React.createElement("span", { className: "sp" }), /* @__PURE__ */ React.createElement("span", { style: { textTransform: "none", letterSpacing: 0, fontWeight: 400 } }, md.length, " chars")), /* @__PURE__ */ React.createElement("div", { className: "re-tools" }, /* @__PURE__ */ React.createElement("button", { className: "re-tool", onClick: () => insertAtCaret(SNIPPETS.section) }, "\uFF0B ## section"), /* @__PURE__ */ React.createElement("button", { className: "re-tool", onClick: () => insertAtCaret(SNIPPETS.tree) }, "\uFF0B tree"), /* @__PURE__ */ React.createElement("button", { className: "re-tool", onClick: () => insertAtCaret(SNIPPETS.deriv) }, "\uFF0B deriv"), /* @__PURE__ */ React.createElement("button", { className: "re-tool", onClick: () => insertAtCaret(SNIPPETS.lexicon) }, "\uFF0B lexicon"), /* @__PURE__ */ React.createElement("button", { className: "re-tool", onClick: () => insertAtCaret(SNIPPETS.gloss) }, "\uFF0B gloss"), /* @__PURE__ */ React.createElement("button", { className: "re-tool", onClick: () => insertAtCaret(SNIPPETS.ex) }, "\uFF0B examples")), /* @__PURE__ */ React.createElement(
-    "textarea",
+  return /* @__PURE__ */ React.createElement("div", { className: "modal-backdrop re-backdrop", onClick: onClose }, /* @__PURE__ */ React.createElement(
+    "div",
     {
-      ref: taRef,
-      className: "re-ta",
-      value: md,
-      spellCheck: false,
-      placeholder: "# Chapter 11 \xB7 Events\n\nMarkdown skeleton + the LaTeX linguists already write: $\\lambda x. dog(x)$, \\den{dog}, \\ex \u2026 \\xe, \\begingl \u2026 \\endgl,\n\\begin{forest} [S [DP Gandalf] [VP sang]] \\end{forest}, \\begin{derivation} \u2026 \\end{derivation}.\n\nUse ## for sections that exercises can link to.",
-      onChange: (e) => onChange(e.target.value)
-    }
-  ), /* @__PURE__ */ React.createElement("div", { className: "re-guide" }, /* @__PURE__ */ React.createElement("details", null, /* @__PURE__ */ React.createElement("summary", null, /* @__PURE__ */ React.createElement("span", { className: "gi" }, "\u25B8"), " How auto-generate works"), /* @__PURE__ */ React.createElement("div", { className: "gbody" }, /* @__PURE__ */ React.createElement("p", null, "Auto-generate is ", /* @__PURE__ */ React.createElement("b", null, "optional"), ". It reads two kinds of block from the notes and builds exercises with built-in parsing (no AI):"), /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("b", null, "1 \xB7 Word meanings"), ": a ", /* @__PURE__ */ React.createElement("code", null, "\\begin", "{", "derivation", "}", "\u2026\\end", "{", "derivation", "}"), " block. Lines like ", /* @__PURE__ */ React.createElement("code", null, "[[sing]] = lambda e.sing(e) : <v,t>"), ", ", /* @__PURE__ */ React.createElement("code", null, "\u27E6sing\u27E7 = \u2026"), " or ", /* @__PURE__ */ React.createElement("code", null, "sing = lambda e.sing(e)"), " become lexicon entries (\u03BB-notation is converted to COMPOSE\u2019s ", /* @__PURE__ */ React.createElement("code", null, "L \u2026 & ~ ->"), "). Lines whose head is a node label (S, VP, NegP\u2026) are treated as derivation steps and skipped."), /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("b", null, "2 \xB7 Trees"), ": each ", /* @__PURE__ */ React.createElement("code", null, "\\begin", "{", "forest", "}"), " or ", /* @__PURE__ */ React.createElement("code", null, "\\Tree"), " block becomes one exercise. The student-facing sentence is the joined leaf words; the ", /* @__PURE__ */ React.createElement("b", null, "target"), " is the root node\u2019s ", /* @__PURE__ */ React.createElement("code", null, "{\u2026}"), " denotation. (The pre-S14 fenced ", /* @__PURE__ */ React.createElement("code", null, "```tree"), "/", /* @__PURE__ */ React.createElement("code", null, "```deriv"), " blocks still work in old drafts.)"), /* @__PURE__ */ React.createElement("p", null, "Each ", /* @__PURE__ */ React.createElement("code", null, "##"), " heading starts a new exercise group; trees under it become its items and anchor to that section. Generated trees are checked against the engine and flagged, but you can link them anyway and fix later. Applying ", /* @__PURE__ */ React.createElement("b", null, "overwrites"), " the editor\u2019s current lexicon and exercises."), /* @__PURE__ */ React.createElement("pre", null, "## 11.6 Negation", "\n", "\n", "\\begin", "{", "derivation", "}", "\n", "[[Gandalf]] = g          : e", "\n", "[[sing]]    = lambda e.sing(e) : <v,t>", "\n", "\\end", "{", "derivation", "}", "\n", "\n", "\\begin", "{", "forest", "}", "\n", "[S", "{", "~exists e[sing(e)]", "}", " [DP Gandalf] [VP [V sing]]]", "\n", "\\end", "{", "forest", "}"))))), /* @__PURE__ */ React.createElement("div", { className: "re-pane" }, /* @__PURE__ */ React.createElement("div", { className: "re-pane-head" }, "Student preview"), /* @__PURE__ */ React.createElement("div", { className: "re-preview" }, !md.trim() && /* @__PURE__ */ React.createElement("div", { className: "re-empty" }, "Nothing to preview yet."), /* @__PURE__ */ React.createElement("div", { ref: prevRef })), /* @__PURE__ */ React.createElement("div", { className: "re-sections" }, /* @__PURE__ */ React.createElement("span", { className: "re-sec-label" }, "Sections"), sections.length ? sections.map((s, i) => /* @__PURE__ */ React.createElement("span", { className: "re-sec-chip", key: i }, /* @__PURE__ */ React.createElement("span", { className: "k" }, s.key), s.title.replace(/^\s*§?\s*[0-9.]+\s*/, ""))) : /* @__PURE__ */ React.createElement("span", { className: "re-sec-none" }, "Add ", /* @__PURE__ */ React.createElement("code", { className: "mono" }, "## headings"), " so that exercises can anchor to them.")))), /* @__PURE__ */ React.createElement("div", { className: "re-foot" }, /* @__PURE__ */ React.createElement("span", { className: "hint" }, standalone ? "Auto-generate builds a full assignment; \u201CUse in exercise editor\u201D attaches these notes to a new set you can edit and save." : "Embedded in the set as the notes; exercises link to a section. Exports: .md, standalone .html, or inside the .json."), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }), standalone && onSendToEditor && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: onSendToEditor, title: "Create a new exercise set with these notes attached and open it in the exercise editor" }, "Use in exercise editor \u2192"), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", onClick: onClose }, standalone ? "Close" : "Done")), autogen && /* @__PURE__ */ React.createElement(
-    AutogenPanel,
-    {
-      result: autogen,
-      onApply: (res) => {
-        const handled = onApplyAutogen && onApplyAutogen(res);
-        setAutogen(null);
-        if (!handled) onClose();
-      },
-      onClose: () => setAutogen(null)
-    }
-  )));
+      className: "modal re-modal",
+      ref: boxRef,
+      role: "dialog",
+      "aria-modal": "true",
+      "aria-label": title ? "Notes: " + title : "Notes",
+      onClick: (e) => e.stopPropagation(),
+      onKeyDown: version ? (e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          onClose();
+        } else if (window.composeKeepTabIn) window.composeKeepTabIn(e, boxRef.current);
+      } : void 0
+    },
+    /* @__PURE__ */ React.createElement("div", { className: "re-head" }, /* @__PURE__ */ React.createElement("span", { className: "re-ttl" }, /* @__PURE__ */ React.createElement("span", { className: "ico" }, ico("file-text", 16)), "Notes"), /* @__PURE__ */ React.createElement("span", { className: "re-sub" }, standalone ? "standalone draft, to send to the exercise editor when ready" : title ? "\u201C" + title + "\u201D" : "notes attached to this set"), /* @__PURE__ */ React.createElement("span", { className: "sp" }), /* @__PURE__ */ React.createElement("div", { className: "re-actions" }, /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: exportMd }, icoL("download"), ".md"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: exportHtml }, icoL("download"), ".html"), !version && /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", onClick: runAutogen, title: "Generate exercises from the tree + deriv/lexicon blocks in these notes" }, icoL("zap"), "Auto-generate exercises"), /* @__PURE__ */ React.createElement("button", { className: "icon-btn", onClick: onClose, "aria-label": "Close" }, "\u2715"))),
+    /* @__PURE__ */ React.createElement("div", { className: "re-body" }, /* @__PURE__ */ React.createElement("div", { className: "re-pane left" }, /* @__PURE__ */ React.createElement("div", { className: "re-pane-head" }, "Markdown", /* @__PURE__ */ React.createElement("span", { className: "sp" }), /* @__PURE__ */ React.createElement("span", { style: { textTransform: "none", letterSpacing: 0, fontWeight: 400 } }, md.length, " chars")), /* @__PURE__ */ React.createElement("div", { className: "re-tools" }, /* @__PURE__ */ React.createElement("button", { className: "re-tool", onClick: () => insertAtCaret(SNIPPETS.section) }, "\uFF0B ## section"), /* @__PURE__ */ React.createElement("button", { className: "re-tool", onClick: () => insertAtCaret(SNIPPETS.tree) }, "\uFF0B tree"), /* @__PURE__ */ React.createElement("button", { className: "re-tool", onClick: () => insertAtCaret(SNIPPETS.deriv) }, "\uFF0B deriv"), /* @__PURE__ */ React.createElement("button", { className: "re-tool", onClick: () => insertAtCaret(SNIPPETS.lexicon) }, "\uFF0B lexicon"), /* @__PURE__ */ React.createElement("button", { className: "re-tool", onClick: () => insertAtCaret(SNIPPETS.gloss) }, "\uFF0B gloss"), /* @__PURE__ */ React.createElement("button", { className: "re-tool", onClick: () => insertAtCaret(SNIPPETS.ex) }, "\uFF0B examples")), /* @__PURE__ */ React.createElement(
+      "textarea",
+      {
+        ref: taRef,
+        className: "re-ta",
+        value: md,
+        spellCheck: false,
+        "aria-label": "Notes, in Markdown and LaTeX",
+        placeholder: "# Chapter 11 \xB7 Events\n\nMarkdown skeleton + the LaTeX linguists already write: $\\lambda x. dog(x)$, \\den{dog}, \\ex \u2026 \\xe, \\begingl \u2026 \\endgl,\n\\begin{forest} [S [DP Gandalf] [VP sang]] \\end{forest}, \\begin{derivation} \u2026 \\end{derivation}.\n\nUse ## for sections that exercises can link to.",
+        onChange: (e) => onChange(e.target.value)
+      }
+    ), !version && /* @__PURE__ */ React.createElement("div", { className: "re-guide" }, /* @__PURE__ */ React.createElement("details", null, /* @__PURE__ */ React.createElement("summary", null, /* @__PURE__ */ React.createElement("span", { className: "gi" }, "\u25B8"), " How auto-generate works"), /* @__PURE__ */ React.createElement("div", { className: "gbody" }, /* @__PURE__ */ React.createElement("p", null, "Auto-generate is ", /* @__PURE__ */ React.createElement("b", null, "optional"), ". It reads two kinds of block from the notes and builds exercises with built-in parsing (no AI):"), /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("b", null, "1 \xB7 Word meanings"), ": a ", /* @__PURE__ */ React.createElement("code", null, "\\begin", "{", "derivation", "}", "\u2026\\end", "{", "derivation", "}"), " block. Lines like ", /* @__PURE__ */ React.createElement("code", null, "[[sing]] = lambda e.sing(e) : <v,t>"), ", ", /* @__PURE__ */ React.createElement("code", null, "\u27E6sing\u27E7 = \u2026"), " or ", /* @__PURE__ */ React.createElement("code", null, "sing = lambda e.sing(e)"), " become lexicon entries (\u03BB-notation is converted to COMPOSE\u2019s ", /* @__PURE__ */ React.createElement("code", null, "L \u2026 & ~ ->"), "). Lines whose head is a node label (S, VP, NegP\u2026) are treated as derivation steps and skipped."), /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("b", null, "2 \xB7 Trees"), ": each ", /* @__PURE__ */ React.createElement("code", null, "\\begin", "{", "forest", "}"), " or ", /* @__PURE__ */ React.createElement("code", null, "\\Tree"), " block becomes one exercise. The student-facing sentence is the joined leaf words; the ", /* @__PURE__ */ React.createElement("b", null, "target"), " is the root node\u2019s ", /* @__PURE__ */ React.createElement("code", null, "{\u2026}"), " denotation. (The pre-S14 fenced ", /* @__PURE__ */ React.createElement("code", null, "```tree"), "/", /* @__PURE__ */ React.createElement("code", null, "```deriv"), " blocks still work in old drafts.)"), /* @__PURE__ */ React.createElement("p", null, "Each ", /* @__PURE__ */ React.createElement("code", null, "##"), " heading starts a new exercise group; trees under it become its items and anchor to that section. Generated trees are checked against the engine and flagged, but you can link them anyway and fix later. Applying ", /* @__PURE__ */ React.createElement("b", null, "overwrites"), " the editor\u2019s current lexicon and exercises."), /* @__PURE__ */ React.createElement("pre", null, "## 11.6 Negation", "\n", "\n", "\\begin", "{", "derivation", "}", "\n", "[[Gandalf]] = g          : e", "\n", "[[sing]]    = lambda e.sing(e) : <v,t>", "\n", "\\end", "{", "derivation", "}", "\n", "\n", "\\begin", "{", "forest", "}", "\n", "[S", "{", "~exists e[sing(e)]", "}", " [DP Gandalf] [VP [V sing]]]", "\n", "\\end", "{", "forest", "}"))))), /* @__PURE__ */ React.createElement("div", { className: "re-pane" }, /* @__PURE__ */ React.createElement("div", { className: "re-pane-head" }, "Student preview"), /* @__PURE__ */ React.createElement("div", { className: "re-preview" }, !md.trim() && /* @__PURE__ */ React.createElement("div", { className: "re-empty" }, "Nothing to preview yet."), /* @__PURE__ */ React.createElement("div", { ref: prevRef })), !version && /* @__PURE__ */ React.createElement("div", { className: "re-sections" }, /* @__PURE__ */ React.createElement("span", { className: "re-sec-label" }, "Sections"), sections.length ? sections.map((s, i) => /* @__PURE__ */ React.createElement("span", { className: "re-sec-chip", key: i }, /* @__PURE__ */ React.createElement("span", { className: "k" }, s.key), s.title.replace(/^\s*§?\s*[0-9.]+\s*/, ""))) : /* @__PURE__ */ React.createElement("span", { className: "re-sec-none" }, "Add ", /* @__PURE__ */ React.createElement("code", { className: "mono" }, "## headings"), " so that exercises can anchor to them.")))),
+    version ? foot : /* @__PURE__ */ React.createElement("div", { className: "re-foot" }, /* @__PURE__ */ React.createElement("span", { className: "hint" }, standalone ? "Auto-generate builds a full assignment; \u201CUse in exercise editor\u201D attaches these notes to a new set you can edit and save." : "Embedded in the set as the notes; exercises link to a section. Exports: .md, standalone .html, or inside the .json."), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }), standalone && onSendToEditor && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: onSendToEditor, title: "Create a new exercise set with these notes attached and open it in the exercise editor" }, "Use in exercise editor \u2192"), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", onClick: onClose }, standalone ? "Close" : "Done")),
+    autogen && /* @__PURE__ */ React.createElement(
+      AutogenPanel,
+      {
+        result: autogen,
+        onApply: (res) => {
+          const handled = onApplyAutogen && onApplyAutogen(res);
+          setAutogen(null);
+          if (!handled) onClose();
+        },
+        onClose: () => setAutogen(null)
+      }
+    )
+  ));
 }
 function ReadingEditorStandalone({ onClose, onCreateSet }) {
   const KEY = "lc2-reading-draft";
@@ -22425,7 +22462,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
   } }, "Log in"), /* @__PURE__ */ React.createElement("button", { type: "button", role: "tab", "aria-selected": mode === "register", className: "si-tab" + (mode === "register" ? " on" : ""), onClick: () => {
     setMode("register");
     setErr(null);
-  } }, "Register")), classCode && /* @__PURE__ */ React.createElement("div", { className: "si-class", role: "status" }, "Your class code ", /* @__PURE__ */ React.createElement("b", { className: "mono" }, classCode), " is kept. The class opens once ", mode === "register" ? "your account is made" : "you are logged in", "."), /* @__PURE__ */ React.createElement("form", { onSubmit: submit }, /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Email", /* @__PURE__ */ React.createElement("input", { className: "si-input", type: "email", autoComplete: "username", value: email, onChange: (e) => setEmail(e.target.value), placeholder: "you@university.edu", required: true, autoFocus: true })), /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Password", mode === "register" ? /* @__PURE__ */ React.createElement("span", { className: "si-hint-inline" }, " (at least 10 characters)") : null, /* @__PURE__ */ React.createElement("input", { className: "si-input", type: "password", autoComplete: mode === "register" ? "new-password" : "current-password", value: pw, onChange: (e) => setPw(e.target.value), placeholder: "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022", required: true, minLength: mode === "register" ? 10 : void 0 })), mode === "register" && !showCode && !classCode && /* @__PURE__ */ React.createElement("button", { type: "button", className: "si-code-link", onClick: () => setShowCode(true) }, "I have an invite code"), mode === "register" && showCode && /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Instructor invite code ", /* @__PURE__ */ React.createElement("span", { className: "si-hint-inline" }, "(optional)"), /* @__PURE__ */ React.createElement("input", { className: "si-input si-code-input mono", value: code, onChange: (e) => setCode(e.target.value), placeholder: "leave blank for a practice account" }), /* @__PURE__ */ React.createElement("span", { className: "si-hint" }, "With a code you get authoring, hosting, sharing and the instructor tools. Without one you get an account that keeps your classes and progress.")), err && /* @__PURE__ */ React.createElement("div", { className: "si-err", role: "alert" }, err), waiting && /* @__PURE__ */ React.createElement("div", { className: "si-wait", role: "status" }, "Many people are signing in from this network at once. This page is trying again and should get you in within a minute."), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary si-submit", disabled: busy }, waiting ? "Trying again\u2026" : busy ? "\u2026" : mode === "login" ? "Log in" : wantInvite ? "Create instructor account" : "Create practice account")), mode === "register" && /* @__PURE__ */ React.createElement("div", { className: "si-note" }, "The server sends no email at all, for verification or for a reset, so remember your password. If you forget it, only the administrator can reset it.", " ", "The account keeps your email address, a hash of your password, which exercises you have solved and the classes you join, until you delete it. ", /* @__PURE__ */ React.createElement("a", { href: "/privacy/", target: "_blank", rel: "noopener" }, "Privacy: what is kept and why"), ".", classCode ? null : /* @__PURE__ */ React.createElement(React.Fragment, null, " Invite codes come from ", /* @__PURE__ */ React.createElement("a", { href: "mailto:tmurrays@tcd.ie" }, "tmurrays@tcd.ie"), "."))), /* @__PURE__ */ React.createElement("div", { className: "si-tiers" }, /* @__PURE__ */ React.createElement("div", { className: "si-tiers-kicker" }, "What an account changes"), tierRows.map((t) => /* @__PURE__ */ React.createElement("div", { className: "si-tier", key: t.title }, /* @__PURE__ */ React.createElement("span", { className: "si-tier-mark " + t.cls, "aria-hidden": "true" }, t.mark), /* @__PURE__ */ React.createElement("div", { className: "si-tier-main" }, /* @__PURE__ */ React.createElement("div", { className: "si-tier-title" }, t.title), /* @__PURE__ */ React.createElement("div", { className: "si-tier-body" }, t.body)))))));
+  } }, "Register")), classCode && /* @__PURE__ */ React.createElement("div", { className: "si-class", role: "status" }, "Your class code ", /* @__PURE__ */ React.createElement("b", { className: "mono" }, classCode), " is kept. The class opens once ", mode === "register" ? "your account is made" : "you are logged in", "."), /* @__PURE__ */ React.createElement("form", { onSubmit: submit }, /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Email", /* @__PURE__ */ React.createElement("input", { className: "si-input", type: "email", autoComplete: "username", value: email, onChange: (e) => setEmail(e.target.value), placeholder: "you@university.edu", required: true, autoFocus: true })), /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Password", mode === "register" ? /* @__PURE__ */ React.createElement("span", { className: "si-hint-inline" }, " (at least 10 characters)") : null, /* @__PURE__ */ React.createElement("input", { className: "si-input", type: "password", autoComplete: mode === "register" ? "new-password" : "current-password", value: pw, onChange: (e) => setPw(e.target.value), placeholder: "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022", required: true, minLength: mode === "register" ? 10 : void 0 })), mode === "register" && !showCode && !classCode && /* @__PURE__ */ React.createElement("button", { type: "button", className: "si-code-link", onClick: () => setShowCode(true) }, "I have an invite code"), mode === "register" && showCode && /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Instructor invite code ", /* @__PURE__ */ React.createElement("span", { className: "si-hint-inline" }, "(optional)"), /* @__PURE__ */ React.createElement("input", { className: "si-input si-code-input mono", value: code, onChange: (e) => setCode(e.target.value), placeholder: "leave blank for a practice account" }), /* @__PURE__ */ React.createElement("span", { className: "si-hint" }, "With a code you get authoring, hosting, sharing and the instructor tools. Without one you get an account that keeps your classes and progress. To ask for a code, write to ", /* @__PURE__ */ React.createElement("a", { href: "mailto:tmurrays@tcd.ie" }, "tmurrays@tcd.ie"), ".")), err && /* @__PURE__ */ React.createElement("div", { className: "si-err", role: "alert" }, err), waiting && /* @__PURE__ */ React.createElement("div", { className: "si-wait", role: "status" }, "Many people are signing in from this network at once. This page is trying again and should get you in within a minute."), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary si-submit", disabled: busy }, waiting ? "Trying again\u2026" : busy ? "\u2026" : mode === "login" ? "Log in" : wantInvite ? "Create instructor account" : "Create practice account")), mode === "register" && /* @__PURE__ */ React.createElement("div", { className: "si-note" }, "The server sends no email at all, for verification or for a reset, so remember your password. If you forget it, only the administrator can reset it.", " ", "The account keeps your email address, a hash of your password, which exercises you have solved and the classes you join, until you delete it. ", /* @__PURE__ */ React.createElement("a", { href: "/privacy/", target: "_blank", rel: "noopener" }, "Privacy: what is kept and why"), ".", classCode ? null : /* @__PURE__ */ React.createElement(React.Fragment, null, " Invite codes come from ", /* @__PURE__ */ React.createElement("a", { href: "mailto:tmurrays@tcd.ie" }, "tmurrays@tcd.ie"), "."))), /* @__PURE__ */ React.createElement("div", { className: "si-tiers" }, /* @__PURE__ */ React.createElement("div", { className: "si-tiers-kicker" }, "What an account changes"), tierRows.map((t) => /* @__PURE__ */ React.createElement("div", { className: "si-tier", key: t.title }, /* @__PURE__ */ React.createElement("span", { className: "si-tier-mark " + t.cls, "aria-hidden": "true" }, t.mark), /* @__PURE__ */ React.createElement("div", { className: "si-tier-main" }, /* @__PURE__ */ React.createElement("div", { className: "si-tier-title" }, t.title), /* @__PURE__ */ React.createElement("div", { className: "si-tier-body" }, t.body)))))));
 }
 function VersionShareModal({ v, onClose, token, onCode }) {
   const canvasRef = useRef(null);
@@ -22703,12 +22740,68 @@ function CuratedCodeModal({ entry, onClose }) {
   }
   return /* @__PURE__ */ React.createElement("div", { className: "modal-backdrop", onClick: onClose }, /* @__PURE__ */ React.createElement("div", { className: "modal vd-share", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("h3", { className: "vd-share-title" }, entry.title), /* @__PURE__ */ React.createElement("div", { className: "vd-share-code" }, /* @__PURE__ */ React.createElement("span", { className: "vd-share-code-kicker" }, "Unlock code: adds this ", kindLabel, " to the worksheet list; no account needed"), /* @__PURE__ */ React.createElement("div", { className: "vd-share-code-row" }, /* @__PURE__ */ React.createElement("span", { className: "vd-share-code-big mono" }, entry.code), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary", onClick: () => copy(entry.code, setCopiedCode) }, copiedCode ? "\u2713 Copied" : "\u29C9 Copy code"))), /* @__PURE__ */ React.createElement("div", { className: "vd-share-or" }, "or scan / share the link"), window.QRCode ? /* @__PURE__ */ React.createElement("canvas", { ref: canvasRef, className: "vd-qr", width: 300, height: 300 }) : null, /* @__PURE__ */ React.createElement("div", { className: "vd-share-url mono" }, url), /* @__PURE__ */ React.createElement("div", { className: "vd-share-actions" }, /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", onClick: () => copy(url, setCopiedUrl) }, copiedUrl ? "\u2713 Copied" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("copy"), "Copy link")), window.QRCode ? /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: downloadPng }, icoL("download"), "QR as PNG") : null, /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: onClose }, "Close")), /* @__PURE__ */ React.createElement("div", { className: "vd-share-note" }, "Students can also type the code into \u201CUnlock with a code\u201D on any COMPOSE page. The ", kindLabel, " then appears in their sidebar, and their progress in it is kept.")));
 }
+function VersionNotes({ v, api, onClose, onSaved }) {
+  const Editor = window.ReadingEditor;
+  const [md, setMd] = useState(v.notes || "");
+  const [base, setBase] = useState(v.notes || "");
+  const [state, setState] = useState(null);
+  const dirty = md !== base, busy = !!state && state.kind === "busy";
+  useEffect(() => {
+    if (!dirty) return void 0;
+    const ask = (e) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", ask);
+    return () => window.removeEventListener("beforeunload", ask);
+  }, [dirty]);
+  async function save2(over) {
+    setState({ kind: "busy" });
+    const at = "/api/collections/versions/records/" + v.id;
+    try {
+      const now = await api("GET", at), theirs = now.notes || "";
+      if (!over && theirs !== base && theirs !== md) {
+        setState({ kind: "theirs", theirs, msg: "These notes have been changed somewhere else since you opened them." });
+        return;
+      }
+      await api("PATCH", at, { notes: md, basedOn: now.updated });
+      setBase(md);
+      setState({ kind: "ok", msg: "Saved. Students see it the next time they open the class." });
+      onSaved();
+    } catch (e) {
+      setState({ kind: "err", msg: "Not saved: " + e.message + " The text is still here." });
+    }
+  }
+  const close = () => {
+    if (!dirty || window.confirm("Close without saving? What you changed in these notes is lost.")) onClose();
+  };
+  const said = state && state.msg ? state.msg : dirty ? "Not saved yet." : "Students see these notes with every worksheet that has none of its own.";
+  return /* @__PURE__ */ React.createElement(
+    Editor,
+    {
+      version: true,
+      markdown: md,
+      title: v.title,
+      onClose: close,
+      onChange: (t) => {
+        setMd(t);
+        if (state && state.kind !== "busy") setState(null);
+      },
+      foot: /* @__PURE__ */ React.createElement("div", { className: "re-foot" }, /* @__PURE__ */ React.createElement("span", { className: "re-state" + (state && (state.kind === "err" || state.kind === "theirs") ? " err" : ""), role: "status" }, busy ? "Saving\u2026" : said), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }), state && state.kind === "theirs" && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost", onClick: () => {
+        setMd(state.theirs);
+        setBase(state.theirs);
+        setState(null);
+      } }, "Open the saved ones"), state && state.kind === "theirs" && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost", onClick: () => save2(true) }, "Save mine over them"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost", onClick: close }, "Close"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary", disabled: !dirty || busy || !!state && state.kind === "theirs", onClick: () => save2(false) }, icoL("upload-cloud"), "Save notes"))
+    }
+  );
+}
 function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }) {
   const [versions, setVersions] = useState(null);
   const [err, setErr] = useState(null);
   const [openId, setOpenId] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const [sharing, setSharing] = useState(null);
+  const [noting, setNoting] = useState(null);
   const [copiedWhat, setCopiedWhat] = useState(null);
   const bundleNewRef = useRef(null);
   const bundleReplaceRef = useRef(null);
@@ -22780,6 +22873,18 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
     } catch (e) {
       setErr("Delete failed: " + e.message);
     }
+  }
+  function rename(v) {
+    const title = window.prompt("The name of this version, which its students see:", v.title);
+    if (title && title.trim() && title.trim() !== v.title) patch(v, { title: title.trim() });
+  }
+  function closeNotes() {
+    const id = noting.id;
+    setNoting(null);
+    requestAnimationFrame(() => {
+      const b = document.querySelector('[data-notes-of="' + id + '"]');
+      if (b) b.focus();
+    });
   }
   async function newCode(v) {
     if (!window.confirm('Generate a new unlock code for "' + v.title + '"? The old code stops working immediately.')) return;
@@ -22890,7 +22995,10 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
     )), /* @__PURE__ */ React.createElement("div", { className: "vd-row-meta" }, /* @__PURE__ */ React.createElement("a", { className: "vd-slug mono", href: "/v/" + v.slug, target: "_blank", rel: "noopener", onClick: (e) => e.stopPropagation() }, "/v/", v.slug), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-link-btn", onClick: (e) => {
       e.stopPropagation();
       copy(v.id + ":url", window.location.origin + "/v/" + v.slug);
-    } }, copiedWhat === v.id + ":url" ? "\u2713 copied" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("copy", 12), "copy link")), /* @__PURE__ */ React.createElement("span", { className: "vd-sep", "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("span", null, sheets.length, " worksheet", sheets.length === 1 ? "" : "s", ", ", derivN, " derivation", derivN === 1 ? "" : "s"), /* @__PURE__ */ React.createElement("span", { className: "vd-sep", "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("span", { title: "Times the student link has been opened" }, v.opens || 0, " opens"), /* @__PURE__ */ React.createElement("span", { className: "vd-sep", "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("span", null, "updated ", String(v.updated || "").slice(0, 10)))), /* @__PURE__ */ React.createElement("div", { className: "vd-row-actions", onClick: (e) => e.stopPropagation() }, onEdit && /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Open this version's worksheets in the in-app editor", onClick: () => onEdit(v) }, icoL("edit-3", 13), "Edit"), onAssign && /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Choose which worksheets this class sees (Assign & share)", onClick: () => onAssign(v.id) }, icoL("users", 13), "Assign"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Share: QR code, link, printable handout", onClick: () => setSharing(v) }, icoL("share", 13), "Share"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn vd-del", title: "Delete this version", onClick: () => del(v) }, "\u2715"))), isOpen && /* @__PURE__ */ React.createElement("div", { className: "vd-row-body" }, sheets.map((w) => /* @__PURE__ */ React.createElement("div", { className: "vd-ws", key: w.key }, /* @__PURE__ */ React.createElement("div", { className: "vd-ws-main" }, /* @__PURE__ */ React.createElement("div", { className: "vd-ws-title" }, w.title), /* @__PURE__ */ React.createElement("div", { className: "vd-ws-meta" }, /* @__PURE__ */ React.createElement("span", { className: "mono" }, w.key), /* @__PURE__ */ React.createElement("span", { className: "vd-sep", "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("span", null, w.n, " derivation", w.n === 1 ? "" : "s"))), onEdit && /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Edit this worksheet in the app editor", onClick: () => onEdit(v, w.key) }, icoL("edit-3", 13), "Edit"))), sheets.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "vd-ws-none" }, "No worksheets yet. Open the editor and choose Save to server, or import a bundle below."), /* @__PURE__ */ React.createElement("div", { className: "vd-row-foot" }, /* @__PURE__ */ React.createElement("div", { className: "vd-code-box" }, /* @__PURE__ */ React.createElement("span", { className: "vd-code-kicker" }, "Unlock code"), /* @__PURE__ */ React.createElement("span", { className: "vd-code mono" }, v.unlockCode || "\u2014"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Copy the unlock code", onClick: () => copy(v.id + ":code", v.unlockCode || "") }, copiedWhat === v.id + ":code" ? "\u2713 copied" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("copy", 13), "Copy")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", disabled: busyId === v.id, title: "Generate a new code. The old one stops working", onClick: () => newCode(v) }, busyId === v.id ? "\u2026" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("refresh-cw", 13), "New code"))), /* @__PURE__ */ React.createElement("span", { className: "vd-flex" }), /* @__PURE__ */ React.createElement("span", { className: "vd-notes-state" }, (v.notes || "").trim() ? "Notes \u25CF" : "No notes"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Download the companion bundle as a file", onClick: () => window.composeDownload((v.slug || "version") + ".compose-bundle.json", JSON.stringify(v.bundle, null, 2), "application/json") }, icoL("download", 13), "bundle.json"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Import a bundle file (replaces this version's worksheets)", onClick: () => {
+    } }, copiedWhat === v.id + ":url" ? "\u2713 copied" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("copy", 12), "copy link")), /* @__PURE__ */ React.createElement("span", { className: "vd-sep", "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-link-btn", title: "Give this version another name", onClick: (e) => {
+      e.stopPropagation();
+      rename(v);
+    } }, "rename"), /* @__PURE__ */ React.createElement("span", { className: "vd-sep", "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("span", null, sheets.length, " worksheet", sheets.length === 1 ? "" : "s", ", ", derivN, " derivation", derivN === 1 ? "" : "s"), /* @__PURE__ */ React.createElement("span", { className: "vd-sep", "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("span", { title: "Times the student link has been opened" }, v.opens || 0, " opens"), /* @__PURE__ */ React.createElement("span", { className: "vd-sep", "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("span", null, "updated ", String(v.updated || "").slice(0, 10)))), /* @__PURE__ */ React.createElement("div", { className: "vd-row-actions", onClick: (e) => e.stopPropagation() }, onEdit && /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Open this version's worksheets in the in-app editor", onClick: () => onEdit(v) }, icoL("edit-3", 13), "Edit"), onAssign && /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Choose which worksheets this class sees (Assign & share)", onClick: () => onAssign(v.id) }, icoL("users", 13), "Assign"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Share: QR code, link, printable handout", onClick: () => setSharing(v) }, icoL("share", 13), "Share"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn vd-del", title: "Delete this version", onClick: () => del(v) }, "\u2715"))), isOpen && /* @__PURE__ */ React.createElement("div", { className: "vd-row-body" }, sheets.map((w) => /* @__PURE__ */ React.createElement("div", { className: "vd-ws", key: w.key }, /* @__PURE__ */ React.createElement("div", { className: "vd-ws-main" }, /* @__PURE__ */ React.createElement("div", { className: "vd-ws-title" }, w.title), /* @__PURE__ */ React.createElement("div", { className: "vd-ws-meta" }, /* @__PURE__ */ React.createElement("span", { className: "mono" }, w.key), /* @__PURE__ */ React.createElement("span", { className: "vd-sep", "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("span", null, w.n, " derivation", w.n === 1 ? "" : "s"))), onEdit && /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Edit this worksheet in the app editor", onClick: () => onEdit(v, w.key) }, icoL("edit-3", 13), "Edit"))), sheets.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "vd-ws-none" }, "No worksheets yet. Open the editor and choose Save to server, or import a bundle below."), /* @__PURE__ */ React.createElement("div", { className: "vd-row-foot" }, /* @__PURE__ */ React.createElement("div", { className: "vd-code-box" }, /* @__PURE__ */ React.createElement("span", { className: "vd-code-kicker" }, "Unlock code"), /* @__PURE__ */ React.createElement("span", { className: "vd-code mono" }, v.unlockCode || "\u2014"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Copy the unlock code", onClick: () => copy(v.id + ":code", v.unlockCode || "") }, copiedWhat === v.id + ":code" ? "\u2713 copied" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("copy", 13), "Copy")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", disabled: busyId === v.id, title: "Generate a new code. The old one stops working", onClick: () => newCode(v) }, busyId === v.id ? "\u2026" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("refresh-cw", 13), "New code"))), /* @__PURE__ */ React.createElement("span", { className: "vd-flex" }), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", "data-notes-of": v.id, title: "The notes its students read in the Notes tab", onClick: () => setNoting(v) }, icoL("file-text", 13), (v.notes || "").trim() ? "Edit notes" : "Add notes"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Download the companion bundle as a file", onClick: () => window.composeDownload((v.slug || "version") + ".compose-bundle.json", JSON.stringify(v.bundle, null, 2), "application/json") }, icoL("download", 13), "bundle.json"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Import a bundle file (replaces this version's worksheets)", onClick: () => {
       importForRef.current = v;
       if (bundleReplaceRef.current) bundleReplaceRef.current.click();
     } }, icoL("upload", 13), "Replace bundle\u2026"))));
@@ -22905,7 +23013,7 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
         setSharing((sh) => sh && sh.id === id ? Object.assign({}, sh, { unlockCode: uc }) : sh);
       }
     }
-  ), /* @__PURE__ */ React.createElement("div", { className: "vd-foot" }, "The standalone dashboard at ", /* @__PURE__ */ React.createElement("a", { href: "/dash/" }, "/dash"), " keeps working. Notes are edited there for now.")));
+  ), noting && /* @__PURE__ */ React.createElement(VersionNotes, { key: noting.id, v: noting, api, onSaved: refresh, onClose: closeNotes })));
 }
 function keepTabIn(e, box) {
   if (e.key !== "Tab" || !box) return;
@@ -24732,6 +24840,17 @@ function App() {
     else setPage("received");
   }, []);
   useEffect(() => {
+    if (!isFullBuild || !/[?&]versions=1/.test(window.location.search || "")) return;
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.delete("versions");
+      window.history.replaceState(window.history.state, "", u.pathname + (u.search || "") + u.hash);
+    } catch (e) {
+    }
+    if (isMobile) mbPush("dash", MB_TO_INSTR);
+    else setPage("dash");
+  }, []);
+  useEffect(() => {
     if (!isFullBuild) return;
     if (!/[?&]editor=1/.test(window.location.search || "")) return;
     try {
@@ -26393,7 +26512,7 @@ function App() {
           onAuthed: (a) => {
             const to = page;
             signedIn(a);
-            if (to === "received") setPage("received");
+            if (to === "received" || to === "dash" && a.record && a.record.role === "instructor") setPage(to);
           }
         }
       );

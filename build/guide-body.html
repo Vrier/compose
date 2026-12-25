@@ -24,7 +24,6 @@
 <tr><td>The built-in library</td><td>Loaded on demand <em>inside the app</em>. Coppock &amp; Champollion, <em>Invitation to Formal Semantics</em> (37 worksheets, §6–§13): whole collection <a href="/?code=KT6WF4">code <code>KT6WF4</code></a>. Heim &amp; Kratzer, <em>Semantics in Generative Grammar</em> (8 worksheets): <a href="/?code=CETGZ4">code <code>CETGZ4</code></a>. Altshuler, Parsons &amp; Schwarzschild, <em>A Course in Semantics</em> (15 worksheets, chapters 3–5, in the book’s own system of translation into its symbolic logic): <a href="/?code=JEF75G">code <code>JEF75G</code></a>.<!--if:vfh--> von Fintel &amp; Heim, <em>Intensional Semantics</em> (17 worksheets, chapters 1–6 and 8 of the lecture notes): <a href="/?code=7CFQFB">code <code>7CFQFB</code></a>.<!--end:vfh--> Classic papers (Partee 1986, Partee &amp; Rooth 1983, Montague’s PTQ, Davidson 1967, Stalnaker 1975, Carlson 1977, Karttunen 1977, Barwise &amp; Cooper 1981, Kratzer 1981, Link 1983, Bach 1986, Krifka 1989 and 1998): <a href="/?code=QIPYVM">code <code>QIPYVM</code></a>. Every chapter and single worksheet has a code of its own. Find them in the app (the code buttons) or in the table below. Old links (<code>/cc</code>, <code>/hk</code>, <code>/papers</code>, chapter pages) redirect into the app and open the same content.</td></tr>
 <tr><td>Sign-in page</td><td>Not a separate URL: the account row at the foot of the sidebar opens it. Students register free practice accounts (email + password, at least 10 characters); an instructor invite code entered on the same form creates an instructor account. No verification email is sent, since the server sends no email at all.</td></tr>
 <tr><td>Worksheet editor</td><td>In the app, signed in as an instructor: sidebar → <b>For instructors</b> → <b>Worksheet editor</b> (or ⌘E). Without an account the editor opens at <code>/?editor=1</code>, which the old <code>/editor</code> URL redirects to; it exports <code>.compose.json</code>, and publishing to the server needs an instructor sign-in.</td></tr>
-<tr><td><a href="/dash/">/dash</a></td><td>The original instructor dashboard, same accounts and versions as the in-app pages. Version management now lives in the app itself (sidebar → For instructors → <b>My versions</b>); /dash remains for editing version notes and as a fallback.</td></tr>
 <tr><td><a href="/files/">/files</a></td><td>All <!--n:worksheets--> built-in worksheets and the <!--n:bundles--> whole-book bundles as downloadable <code>.compose.json</code>, with a site map.</td></tr>
 <tr><td><a href="/help/">/help</a></td><td>Student reference (rules, symbols, grading) and <a href="/help/guides/">worked derivation guides</a>.</td></tr>
 <tr><td><a href="/about/">/about</a></td><td>Project description, credits, citation formats, what accounts store.</td></tr>
@@ -558,13 +557,19 @@ code and student URL. On the <b>My versions</b> page (sidebar → For instructor
 creates one from a <code>.compose-bundle.json</code> file. Each version row
 shows the published state (● live / ○ hidden; unpublished versions can’t
 be redeemed and their student link returns 404), the <code>/v/…</code> slug,
-worksheet and derivation counts, an opens counter, and, expanded: the
+<b>rename</b>, worksheet and derivation counts, an opens counter, and, expanded: the
 worksheet list (one <b>Edit</b> per worksheet), the <b>unlock code</b> with <b>Copy</b> and <b>New code</b>
 (regenerating invalidates the old code; existing enrolments keep working),
-bundle download/replace, and delete.</p>
+the version’s notes, bundle download/replace, and delete.</p>
+<p><b>Add notes</b>, or <b>Edit notes</b> once there are some, opens the version’s own
+notes: what a class is to read before it starts, or from week to week. They are written as
+the notes of a worksheet are (the <a href="#notes-ref">reference</a> above), with the
+students’ view beside them. Students read them in the Notes tab of every worksheet of the
+version that has no notes of its own. <b>Save notes</b> puts them online at once. If they have
+been changed somewhere else since you opened them, it asks which to keep.</p>
 
 <figure class="guide-fig"><img src="/guide/my-versions.jpg" alt="The My versions page with a version row expanded, showing the unlock code" loading="lazy" />
-<figcaption>The My versions page with one version expanded: worksheet list with per-worksheet <b>Edit</b>, unlock code with Copy and New code, bundle download/replace. (Screenshot from a local test instance of the same build.)</figcaption></figure>
+<figcaption>The My versions page with one version expanded: worksheet list with per-worksheet <b>Edit</b>, unlock code with Copy and New code, notes, bundle download/replace. (Screenshot from a local test instance of the same build.)</figcaption></figure>
 
 <p>Content gets into a version three ways: pick worksheets on the
 <a href="#assign">Assign &amp; share page</a> (below), author in the editor
@@ -611,8 +616,8 @@ is not counted in the class.</p>
 <p><code>/v/&lt;slug&gt;</code> serves the same app, loaded with the
 version’s worksheets, the identical content an enrolled student sees under
 My classes, and the two share one progress record per browser. If the
-version has notes, students get the Notes tab; the Rules tab and hints work
-as on library pages.</p>
+version has notes, students read them in the Notes tab of the worksheets that have none of
+their own; the Rules tab and hints work as on library pages.</p>
 
 <figure class="guide-fig"><img src="/guide/student-version.jpg" alt="The student page a version link opens" loading="lazy" />
 <figcaption>The student view of the version created above. This is what the <code>/v/</code> link opens, and what an enrolled student sees in-app.</figcaption></figure>
@@ -621,8 +626,7 @@ as on library pages.</p>
 <figure class="guide-fig"><img src="/guide/files-page.jpg" alt="The files page listing downloadable worksheets" loading="lazy" />
 <figcaption><a href="/files/">/files</a>: every worksheet and bundle as <code>.compose.json</code>, with titles and derivation counts.</figcaption></figure>
 <p>Offline behaviour: the app works offline after a first visit, including
-library worksheets it has already fetched (service worker; /dash is never
-cached). Worksheets themselves travel as <code>.compose.json</code> files,
+library worksheets it has already fetched (service worker). Worksheets themselves travel as <code>.compose.json</code> files,
 which load on any COMPOSE page straight from disk.</p>
 
 <h3 id="lambda-calculator">Lambda Calculator files</h3>
