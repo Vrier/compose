@@ -3895,7 +3895,7 @@ html.kb-up .sheet-backdrop { inset: auto; left: 0; right: 0; top: var(--vvt, 0);
    keyboard, one row of the symbols it lacks. */
 .ak { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .ak-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
-.ak-switch { display: grid; grid-template-columns: 1fr 1.25fr; flex: 1 1 200px; max-width: 232px; box-sizing: border-box; height: 44px; padding: 3px; border: var(--bw) solid var(--line); border-radius: 13px; background: color-mix(in oklab, var(--ink) 6%, var(--panel)); }
+.ak-switch { display: grid; grid-template-columns: 1fr 1.25fr; flex: 1 1 178px; max-width: 232px; box-sizing: border-box; height: 44px; padding: 3px; border: var(--bw) solid var(--line); border-radius: 13px; background: color-mix(in oklab, var(--ink) 6%, var(--panel)); }
 .ak-way { position: relative; display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--ink-soft); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .ak-way::after { content: ''; position: absolute; inset: -4px 0; }
 .ak-way.on { background: var(--panel); color: var(--accent-ink); box-shadow: 0 0 0 1px var(--line), var(--shadow-sm); }
