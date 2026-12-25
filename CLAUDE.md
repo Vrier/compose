@@ -322,6 +322,22 @@ works it and checks its notes. Ids a1 to b2 carry visitors' work, and the help p
 notes show no web links (`\href{#…}` goes to an exercise only), so other worksheets are named
 by their codes.
 
+## The syntax of the notes
+
+`compose/lingdown.js` typesets the notes, and the guide's Notes input reference
+(`build/guide-body.html`) says what may be written (S191). `test/notes.mjs` reads that
+reference and requires the renderer to do what it says, so a new command goes in both.
+
+- A symbol goes into `COMMANDS`, by its whole name. One that is not there stays as written.
+- `inlineMd` holds aside what it has typeset, with its source beside it (`hold(html, src)`):
+  a footnote is typeset later, from the source.
+- What opens or closes a block gets a line of its own (`onOwnLines`), and prose is cut into
+  blocks by `proseBlocks`; both work without a page, so the suite can read them.
+- A section is `## …` or `\subsection{…}`, for the list of contents and for the exercises
+  made from notes alike (`sectionTitle`, reading-editor.jsx).
+- After a change, compare the library's readings before and after: they hold cases no one
+  thinks of.
+
 ## Coppock & Champollion: which draft
 
 The worksheets ch6–ch13 follow the authors' draft of 2 September 2026

@@ -114,5 +114,68 @@ for (const f of fs.readdirSync(exDir).filter((x) => x.endsWith('.compose.json'))
 }
 ok('all embedded readings are format latex', latexCount === readingCount, latexCount + '/' + readingCount);
 
+/* ---- S191: the guide's reference and the renderer say the same ------------------- */
+{
+  const guide = fs.readFileSync(path.join(HERE, '..', 'build', 'guide-body.html'), 'utf8');
+  const ref = guide.slice(guide.indexOf('id="notes-ref"'), guide.indexOf('id="hosting"'));
+  const plain = (h) => h.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  // every symbol command it names has a sign, and one of its own
+  const listed = plain(ref.slice(ref.indexOf('Symbol commands available'), ref.indexOf('Numbered examples')));
+  const names = [...new Set(listed.match(/\\[A-Za-z]+/g))].filter((c) => !/^\\(text|mathrm|mathcal)$/.test(c));
+  ok('the guide names the symbol commands', names.length > 60, 'got ' + names.length);
+  const greek = 'alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi pi rho sigma tau upsilon phi chi psi omega'.split(' ').map((g) => '\\' + g);
+  for (const c of names.concat(greek)) {
+    const h = L.mathHtml(c);
+    ok(c + ' has a sign', [...h].length === 1 && !/[A-Za-z\\]/.test(h), h);
+  }
+  // each row of signs, in the order it gives them
+  const row = /<tr><td>((?:<code>[^<]*<\/code> ?)+)<\/td><td>([∧∨¬→↔⇒↦≠≤ ]+)<\/td><\/tr>/.exec(ref);
+  ok('the row of connectives', !!row);
+  if (row) ok('the connectives are what it says', plain(row[1]).trim().split(' ').map((c) => plain(L.mathHtml(c))).join(' ') === row[2], plain(L.mathHtml(plain(row[1]))));
+  // its own examples
+  const pres = [...ref.matchAll(/<pre class="guide-pre">([\s\S]*?)<\/pre>/g)].map((m) => plain(m[1]));
+  ok('its examples are blocks', pres.map(types).join(' ') === 'gloss tree,tree deriv', pres.map(types).join(' '));
+  const cell = (input) => { const m = ref.split('<tr>').find((r) => r.includes('<code>' + input + '</code>')); return m ? plain(m.split('</td><td>')[1]) : ''; };
+  ok('its first formula', cell('$\\lambda x. \\neg run(x)$').startsWith(L.mathHtml('\\lambda x. \\neg run(x)')), cell('$\\lambda x. \\neg run(x)$'));
+  ok('its tipa', [...plain(ref.slice(ref.indexOf('IPA (tipa'))).matchAll(/(\S)→(\S)/g)].every((m) => plain(L.tipaHtml(m[1])) === m[2]));
+}
+
+/* ---- S191: formulas -------------------------------------------------------------- */
+for (const [src, want] of [
+  ['\\top \\cdots x |-> y', '⊤ ⋯ x ↦ y'], ['~~p', '¬¬p'], ['a <= b, c >= d', 'a ≤ b, c ≥ d'], ['x < y and y > z', 'x &lt; y and y &gt; z'],
+  ['\\infty \\topic', '\\infty \\topic'], ['\\lambda x.\\exists y[R(x,y)]', 'λx.∃y[R(x,y)]'], ['\\langle s,e \\rangle', '⟨s,e⟩'],
+  ['LP.Ax[man(x) -> P(x)]', 'λP.∀x[man(x) → P(x)]'], ["Lx_1.Ly.R(x_1,y)", 'λx<sub>1</sub>.λy.R(x<sub>1</sub>,y)'], ['LL.L(x)', 'λL.L(x)'],
+  ['Ag(e)=g', 'Ag(e)=g'], ['Ex[man(x) & Ay[love(x,y)]]', '∃x[man(x) &amp; ∀y[love(x,y)]]'], ['Ex[[p & q] & Ay[r(y)]]', '∃x[[p &amp; q] &amp; ∀y[r(y)]]'],
+  ['[[loves [the man]]](x)', '⟦loves [the man]⟧(x)'], ["[[doesn't]] = P'", '⟦doesn’t⟧ = P′'], ['\\square p \\to \\mathcal{Q}', '□p → Q'],
+]) ok('formula ' + src, L.mathHtml(src) === want, L.mathHtml(src));
+
+/* ---- S191: text in text, and notes ------------------------------------------------ */
+{
+  const ctx = L.newCtx(), html = L.inlineMd('See\\footnote{the $x_{1}$ of \\emph{this \\textbf{one}}} and \\emph{the $x$} and *\\*Runs Frodo* for \\$5.', ctx);
+  ok('math in \\emph', html.includes('<em>the <span class="ld-math">x</span></em>'), html);
+  ok('a sign after a backslash', html.includes('<em>*Runs Frodo</em>') && html.includes('for $5.'), html);
+  const note = L.inlineMd(ctx.footnotes[0].text, L.newCtx());
+  ok('math and text commands in a footnote', note === 'the <span class="ld-math">x<sub>1</sub></span> of <em>this <strong>one</strong></em>', note);
+}
+
+/* ---- S191: blocks, and what may stand on one line --------------------------------- */
+const blocks = (md) => L.proseBlocks(md).map((b) => b.type + ':' + (b.items ? b.items.join('|') : b.text)).join(' / ');
+ok('LaTeX headings after text', blocks('Before.\n\n\\section{One}\n\n\\subsection{Two $x_{1}$}\nText.') === 'p:Before. / h1:One / h2:Two $x_{1}$ / p:Text.', blocks('Before.\n\n\\section{One}\n\n\\subsection{Two $x_{1}$}\nText.'));
+ok('a heading over its text', blocks('Text.\n## 7.2 Two\nMore\ntext.') === 'p:Text. / h2:7.2 Two / p:More text.');
+ok('a list under a line', blocks('Two things:\n- one\n- two') === 'p:Two things: / ul:one|two' && blocks('It was in\n1981. A year.') === 'p:It was in 1981. A year.');
+ok('a list on one line', blocks('\\begin{enumerate} \\item one \\item two \\end{enumerate}') === 'ol:one|two');
+d = L.parseDoc('\\ex Frodo runs. \\xe After it.\n\nMore.');
+ok('\\ex … \\xe on one line', d.map((x) => x.type).join() === 'ex,prose' && d[0].items[0].text === 'Frodo runs.' && /^After it\.\n\nMore\.$/.test(d[1].text.trim()));
+d = L.parseDoc('\\pex Context. \\a One. \\a *Two. \\xe');
+ok('\\pex on one line', d.length === 1 && d[0].items.map((x) => x.judge + x.text).join('|') === 'Context.|One.|*Two.');
+d = L.parseDoc('\\begin{exe} \\ex One. \\begin{xlist} \\ex Sub. \\ex *Sub. \\end{xlist} \\end{exe}');
+ok('gb4e on one line', d.length === 1 && d[0].items.map((x) => (x.sub ? '-' : '') + x.judge + x.text).join('|') === 'One.|-Sub.|-*Sub.', JSON.stringify(d));
+ok('a tree and a gloss on one line', types('\\begin{forest} [S [DP Gandalf] [VP sang]] \\end{forest}\n\n\\begingl \\gla a b// \\glb c d// \\glft e// \\endgl') === 'tree,gloss');
+ok('a command named in code is left alone', types('Write `\\ex … \\xe` round it.') === 'prose');
+d = L.parseDoc('\\begin{derivation}\n[[runs]] = Lx.run(x) : <e,t>\n\\end{derivation}');
+ok('a table has no blank rows of its own', d[0].body === '[[runs]] = Lx.run(x) : <e,t>');
+d = L.parseDoc('\\begin{avm}\nAGR & [NUM & sg \\\\ PER & 3] \\\\\n\\end{avm}');
+ok('avm rows within a row', d[0].body.replace(/\s+/g, ' ').trim() === 'AGR : [NUM : sg PER : 3]', d[0].body);
+
 if (failed) { console.error('✗ notes suite: ' + failed + ' failed, ' + passed + ' passed'); process.exit(1); }
 console.log('✓ notes input OK — ' + passed + ' checks (LaTeX front-end + ' + readingCount + ' migrated readings)');

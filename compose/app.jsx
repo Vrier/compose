@@ -2757,7 +2757,9 @@ function App() {
     const gs = entry.set.groups.filter(isShownGroup);
     const gi = gs.findIndex((g) => g.id === gid);
     if (gi < 0) return;
-    const pi = gs[gi].problems.findIndex((pb) => pb.id === pid);
+    // S191: an id as the file has it, d2, or as the app keeps it, i-d2
+    const at = (id) => gs[gi].problems.findIndex((pb) => pb.id === id);
+    const pi = at(pid) >= 0 ? at(pid) : at('i-' + pid);
     if (pi < 0) return;
     setCustom(null);
     if (entry.key !== fileKey) setFileKey(entry.key);

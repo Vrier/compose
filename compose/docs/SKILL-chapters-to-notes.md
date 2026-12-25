@@ -116,7 +116,8 @@ semanticists already use**. No custom fence syntax exists.
   usual symbol commands (`\sqcap`, `\oplus`, `\partial`, …).
 - **Denotation brackets (stmaryrd):** `\llbracket dog \rrbracket`, `\den{…}`
   or `\sv{…}` — or type `⟦…⟧` directly. Inside math/derivations, `[[…]]`
-  also renders as ⟦…⟧.
+  also renders as ⟦…⟧, and the lexicon's letters may be used: `Lx.run(x)`,
+  `Ax[…]`, `Ex[…]` (S191).
 - **Text commands:** `\emph{…}`/`\textit{…}`, `\textbf{…}`, `\textsc{…}`,
   `\texttt{…}`, `\textipa{…}` (common tipa subset → IPA).
 - **Links into exercises:** `\href{#g1.d2}{see the derivation}` scrolls the

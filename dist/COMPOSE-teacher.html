@@ -20154,46 +20154,62 @@ window.__composeDefaultVars = defaultVars;
   }
 
   /* ---- logic / math notation → Unicode + sub/sup HTML --------------------- */
+  // Commands go by their whole name (S191): \top is not \to and a p, and \infty,
+  // which is not here, stays as it was written.
+  const COMMANDS = {
+    alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ε', varepsilon: 'ε', zeta: 'ζ', eta: 'η',
+    theta: 'θ', iota: 'ι', kappa: 'κ', lambda: 'λ', mu: 'μ', nu: 'ν', xi: 'ξ', pi: 'π', rho: 'ρ',
+    sigma: 'σ', tau: 'τ', upsilon: 'υ', phi: 'φ', varphi: 'φ', chi: 'χ', psi: 'ψ', omega: 'ω',
+    Gamma: 'Γ', Delta: 'Δ', Theta: 'Θ', Lambda: 'Λ', Xi: 'Ξ', Pi: 'Π', Sigma: 'Σ', Phi: 'Φ', Psi: 'Ψ', Omega: 'Ω',
+    forall: '∀', exists: '∃', neg: '¬', lnot: '¬', land: '∧', wedge: '∧', lor: '∨', vee: '∨',
+    to: '→', rightarrow: '→', leftrightarrow: '↔', Rightarrow: '⇒', Leftrightarrow: '⇔', mapsto: '↦',
+    models: '⊨', vdash: '⊢', equiv: '≡', square: '□', Box: '□', Diamond: '◇', diamond: '◇',
+    in: '∈', notin: '∉', subseteq: '⊆', subset: '⊂', cup: '∪', cap: '∩', emptyset: '∅', varnothing: '∅', setminus: '∖',
+    leq: '≤', le: '≤', geq: '≥', ge: '≥', neq: '≠', ne: '≠', approx: '≈', sim: '∼',
+    sqsubseteq: '⊑', sqcap: '⊓', sqcup: '⊔', oplus: '⊕', otimes: '⊗', ast: '∗', star: '∗',
+    top: '⊤', bot: '⊥', partial: '∂', circ: '∘', cdot: '·', times: '×', mid: '|', colon: ':',
+    langle: '⟨', rangle: '⟩', llbracket: '⟦', rrbracket: '⟧',
+    ldots: '…', dots: '…', cdots: '⋯', prime: '′', quad: ' ', qquad: '  ',
+  };
+  // what stands against the next letter: λx, ∀x, ¬run(x)
+  const TIGHT = new Set(['lambda', 'forall', 'exists', 'iota', 'neg', 'lnot', 'square', 'Box', 'Diamond', 'diamond', 'partial']);
+  // doesn't, Sam's: an apostrophe within a word, where a prime is P' or x'
+  const apostrophes = (w) => w.replace(/([A-Za-z])'(?=[a-z])/g, '$1’');
+  // [[every man]] is ⟦every man⟧. The brackets of a formula that happen to meet, as in
+  // Ex[man(x) & Ay[love(x,y)]], stay brackets (S191).
+  function denotationBrackets(src) {
+    const s = src.split('');
+    for (let i = 0; i < s.length - 1; i++) {
+      if (s[i] !== '[' || s[i + 1] !== '[' || /[\w'′)₀-₉]/.test(s[i - 1] || '')) continue;
+      let d = 2, j = i + 2;
+      for (; j < s.length; j++) { if (s[j] === '[') d++; else if (s[j] === ']' && --d === 1) break; }
+      if (s[j] === ']' && s[j + 1] === ']') { s[i] = '⟦'; s[i + 1] = ''; s[j] = '⟧'; s[j + 1] = ''; }
+    }
+    return s.join('');
+  }
   function mathHtml(raw) {
-    let s = String(raw);
-    s = s.replace(/\[\[/g, '⟦').replace(/\]\]/g, '⟧');
+    let s = denotationBrackets(String(raw));
+    s = s.replace(/⟦[^⟦⟧]*⟧/g, apostrophes);
     // arrows (longest first), before angle-bracket types
-    s = s.replace(/<->/g, '↔').replace(/<=>/g, '↔').replace(/->/g, '→').replace(/=>/g, '⇒').replace(/\|->/g, '↦');
-    // angle-bracket semantic types, innermost-out
+    s = s.replace(/<->/g, '↔').replace(/<=>/g, '↔').replace(/\|->/g, '↦').replace(/->/g, '→').replace(/=>/g, '⇒');
+    // angle-bracket semantic types, innermost-out; x <= y and x < y are no types
     let prev;
-    do { prev = s; s = s.replace(/<([^<>]*)>/g, '⟨$1⟩'); } while (s !== prev);
-    // backslash command forms
-    const cmd = {
-      '\\lambda': 'λ', '\\forall': '∀', '\\exists': '∃', '\\iota': 'ι', '\\sigma': 'σ',
-      '\\phi': 'φ', '\\psi': 'ψ', '\\chi': 'χ', '\\theta': 'θ', '\\pi': 'π', '\\rho': 'ρ',
-      '\\alpha': 'α', '\\beta': 'β', '\\gamma': 'γ', '\\delta': 'δ', '\\epsilon': 'ε',
-      '\\neg': '¬', '\\wedge': '∧', '\\vee': '∨', '\\to': '→', '\\mapsto': '↦',
-      '\\models': '⊨', '\\vdash': '⊢', '\\in': '∈', '\\notin': '∉', '\\subseteq': '⊆',
-      '\\subset': '⊂', '\\cup': '∪', '\\cap': '∩', '\\emptyset': '∅', '\\top': '⊤',
-      '\\bot': '⊥', '\\equiv': '≡', '\\circ': '∘', '\\cdot': '·', '\\times': '×',
-      '\\langle': '⟨', '\\rangle': '⟩', '\\sqsubseteq': '⊑', '\\leq': '≤', '\\geq': '≥',
-      '\\llbracket': '⟦', '\\rrbracket': '⟧', '\\rightarrow': '→', '\\leftrightarrow': '↔',
-      '\\Rightarrow': '⇒', '\\Leftrightarrow': '⇔', '\\land': '∧', '\\lor': '∨',
-      '\\sqcap': '⊓', '\\sqcup': '⊔', '\\oplus': '⊕', '\\otimes': '⊗', '\\ast': '∗',
-      '\\star': '∗', '\\partial': '∂', '\\varnothing': '∅', '\\setminus': '∖',
-      '\\mu': 'μ', '\\nu': 'ν', '\\tau': 'τ', '\\kappa': 'κ', '\\omega': 'ω',
-      '\\Omega': 'Ω', '\\Sigma': 'Σ', '\\Pi': 'Π', '\\Delta': 'Δ', '\\Gamma': 'Γ',
-      '\\neq': '≠', '\\approx': '≈', '\\sim': '∼', '\\mid': '|', '\\colon': ':',
-      '\\ldots': '…', '\\dots': '…', '\\cdots': '⋯', '\\prime': '′',
-      '\\qquad': '  ', '\\quad': ' ',
-    };
-    // \text{…} / \mathrm{…} / \mathit{…} / \mathbf{…} unwrap to their content
-    s = s.replace(/\\(?:text|mathrm|mathit|mathbf|textit|textrm)\{([^{}]*)\}/g, '$1');
+    do { prev = s; s = s.replace(/<(?![=\s])([^<>]*)>/g, '⟨$1⟩'); } while (s !== prev);
+    // \text{…} / \mathrm{…} / \mathcal{…} … unwrap to their content
+    s = s.replace(/\\(?:text|mathrm|mathit|mathbf|mathcal|mathsf|textit|textrm)\{([^{}]*)\}/g, '$1');
     // thin/negative spaces + escaped braces
     s = s.replace(/\\[,;:!]/g, ' ').replace(/\\\{/g, '{').replace(/\\\}/g, '}');
-    for (const k in cmd) s = s.split(k).join(cmd[k]);
-    // bare word forms (word boundaries)
-    s = s.replace(/\blambda\b/g, 'λ').replace(/\bforall\b/g, '∀').replace(/\bexists\b/g, '∃')
-         .replace(/\biota\b/g, 'ι');
+    s = s.replace(/\\([A-Za-z]+)([ \t]*)/g, (m, name, sp) => (Object.prototype.hasOwnProperty.call(COMMANDS, name) ? COMMANDS[name] + (TIGHT.has(name) ? '' : sp) : m));
+    // bare word forms, and the letters of the lexicon: Lx.run(x), Ax[…], Ex[…]
+    s = s.replace(/(^|[^\\A-Za-z])(lambda|forall|exists|iota)\b[ \t]*/g, (m, b, name) => b + COMMANDS[name]);
+    s = s.replace(/(^|[^\\A-Za-z0-9_])((?:L[A-Za-z](?:_?[0-9]+)?['′]*\.)+)/g, (m, b, run) => b + run.replace(/L(?=[A-Za-z])/g, (l, at) => (at === 0 || run[at - 1] === '.' ? 'λ' : l)));
+    s = s.replace(/(^|[^\\A-Za-z0-9_])([AE])(?=[A-Za-z](?:_?[0-9]+)?['′]*\[)/g, (m, b, q) => b + (q === 'A' ? '∀' : '∃'));
+    s = s.replace(/\{\}/g, '');
+    s = s.replace(/([⟨⟦])[ \t]+/g, '$1').replace(/[ \t]+([⟩⟧])/g, '$1');
     // connectives
     s = s.replace(/\/\\/g, '∧').replace(/\\\//g, '∨');
     s = s.replace(/>=/g, '≥').replace(/<=/g, '≤').replace(/!=/g, '≠');
-    s = s.replace(/(^|[^!=<>])~/g, '$1¬');
+    s = s.replace(/~/g, (m, at, all) => (/[!=<>]/.test(all[at - 1] || '') ? m : '¬'));
     // escape any leftover specials, THEN add tag-based sub/sup
     s = escapeHtml(s);
     s = s.replace(/_\{([^}]*)\}/g, '<sub>$1</sub>').replace(/_([A-Za-z0-9'])/g, '<sub>$1</sub>');
@@ -20279,56 +20295,55 @@ window.__composeDefaultVars = defaultVars;
 
   /* ---- inline layer: Markdown skeleton + LaTeX text commands (S14) -------- */
   function inlineMd(text, ctx) {
-    const stash = [];
-    const hold = (html) => { stash.push(html); return '\u0000' + (stash.length - 1) + '\u0000'; };
-    let s = String(text);
+    // What is typeset is held aside and put back at the end. One may stand in another,
+    // $x$ in an \emph in a \footnote (S191), so each keeps its source as well: a note
+    // is typeset at the end of the document, from what was written.
+    const stash = [], srcs = [];
+    const HELD = /\u0000(\d+)\u0000/g;
+    const back = (list) => (x) => { let t = x; while (t.search(HELD) >= 0) t = t.replace(HELD, (m, i) => list[+i]); return t; };
+    const put = back(stash), written = back(srcs);
+    const hold = (html, src) => { stash.push(html); srcs.push(src); return '\u0000' + (stash.length - 1) + '\u0000'; };
+    let s = String(text).replace(/\u0000/g, '');
+    // \* \$ \% … are the signs themselves
+    s = s.replace(/\\([*$%&#_])/g, (m, c) => hold(escapeHtml(c), m));
     // protected spans first, so their contents are never reinterpreted
-    s = s.replace(/\$([^$]+)\$/g, (m, c) => hold('<span class="ld-math">' + mathHtml(c) + '</span>'));
-    s = s.replace(/\\\(([\s\S]+?)\\\)/g, (m, c) => hold('<span class="ld-math">' + mathHtml(c) + '</span>'));
-    s = s.replace(/\\llbracket([\s\S]+?)\\rrbracket/g, (m, c) => hold('<span class="ld-math">⟦' + mathHtml(c.trim()) + '⟧</span>'));
-    s = s.replace(/\\(?:den|sv)\{([^{}]*)\}/g, (m, c) => hold('<span class="ld-math">⟦' + mathHtml(c.trim()) + '⟧</span>'));
-    s = s.replace(/\\textipa\{([^{}]*)\}/g, (m, c) => hold(tipaHtml(c)));
+    const math = (c) => '<span class="ld-math">' + mathHtml(written(c)) + '</span>';
+    s = s.replace(/\$([^$]+)\$/g, (m, c) => hold(math(c), m));
+    s = s.replace(/\\\(([\s\S]+?)\\\)/g, (m, c) => hold(math(c), m));
+    s = s.replace(/\\llbracket([\s\S]+?)\\rrbracket/g, (m, c) => hold(math('⟦' + c.trim() + '⟧'), m));
+    s = s.replace(/\\(?:den|sv)\{((?:[^{}]|\{[^{}]*\})*)\}/g, (m, c) => hold(math('⟦' + c.trim() + '⟧'), m));
+    s = s.replace(/\\textipa\{([^{}]*)\}/g, (m, c) => hold(tipaHtml(written(c)), m));
     // S103: in a code span, ^w, ^w' and ^{…} are superscripts (⟦α⟧^w), as they read
     const supIn = (h) => h.replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>').replace(/\^([A-Za-z0-9]+'*)/g, '<sup>$1</sup>');
-    s = s.replace(/`([^`]+)`/g, (m, c) => hold('<code>' + supIn(escapeHtml(c)) + '</code>'));
-    // \href{#g.p}{label} — deep link into a derivation (S10 anchors)
+    s = s.replace(/`([^`]+)`/g, (m, c) => hold('<code>' + supIn(escapeHtml(written(c))) + '</code>', m));
+    // text commands, from the inside out
+    const TEXT = { emph: ['<em>', '</em>'], textit: ['<em>', '</em>'], textbf: ['<strong>', '</strong>'], textsc: ['<span class="ld-sc">', '</span>'], texttt: ['<code>', '</code>'] };
+    let prev;
+    do { prev = s; s = s.replace(/\\(emph|textit|textbf|textsc|texttt)\{([^{}]*)\}/g, (m, k, c) => hold(TEXT[k][0] + escapeHtml(c) + TEXT[k][1], m)); } while (s !== prev);
+    // \href{#g.p}{label}: a link to a derivation (S10 anchors)
     s = s.replace(/\\href\{#([^}]*)\}\{([^}]*)\}/g, (m, tgt, label) =>
-      hold('<a class="ld-deriv-link" href="#' + escapeHtml(tgt) + '">' + escapeHtml(label || tgt) + '</a>'));
-    // one-level text commands
-    s = s.replace(/\\(?:emph|textit)\{([^{}]*)\}/g, (m, c) => hold('<em>' + escapeHtml(c) + '</em>'));
-    s = s.replace(/\\textbf\{([^{}]*)\}/g, (m, c) => hold('<strong>' + escapeHtml(c) + '</strong>'));
-    s = s.replace(/\\textsc\{([^{}]*)\}/g, (m, c) => hold('<span class="ld-sc">' + escapeHtml(c) + '</span>'));
-    s = s.replace(/\\texttt\{([^{}]*)\}/g, (m, c) => hold('<code>' + escapeHtml(c) + '</code>'));
+      hold('<a class="ld-deriv-link" href="#' + escapeHtml(written(tgt)).replace(/"/g, '&quot;') + '">' + escapeHtml(label || tgt) + '</a>', m));
     if (ctx && !ctx.noFn) {
       // \footnote{…} (LaTeX) and ^[…] / [^id] (skeleton)
-      s = s.replace(/\\footnote\{([^{}]*)\}/g, (m, t) => {
-        const num = ctx.fnInline(t.trim());
-        return hold('<sup class="ld-fn-ref"><a id="' + ctx.uid + '-fnref-' + num + '" data-target="' + ctx.uid + '-fn-' + num + '">' + num + '</a></sup>');
-      });
-      s = s.replace(/\^\[([^\]]+)\]/g, (m, t) => {
-        const num = ctx.fnInline(t.trim());
-        return hold('<sup class="ld-fn-ref"><a id="' + ctx.uid + '-fnref-' + num + '" data-target="' + ctx.uid + '-fn-' + num + '">' + num + '</a></sup>');
-      });
-      s = s.replace(/\[\^([\w-]+)\]/g, (m, id) => {
-        const num = ctx.fnRef(id, ctx.fnDefs[id] || '');
-        return hold('<sup class="ld-fn-ref"><a id="' + ctx.uid + '-fnref-' + num + '" data-target="' + ctx.uid + '-fn-' + num + '">' + num + '</a></sup>');
-      });
+      const mark = (num) => '<sup class="ld-fn-ref"><a id="' + ctx.uid + '-fnref-' + num + '" data-target="' + ctx.uid + '-fn-' + num + '">' + num + '</a></sup>';
+      s = s.replace(/\\footnote\{([^{}]*)\}/g, (m, t) => hold(mark(ctx.fnInline(written(t).trim())), m));
+      s = s.replace(/\^\[([^\]]+)\]/g, (m, t) => hold(mark(ctx.fnInline(written(t).trim())), m));
+      s = s.replace(/\[\^([\w-]+)\]/g, (m, id) => hold(mark(ctx.fnRef(id, ctx.fnDefs[id] || '')), m));
     }
     if (ctx) {
       // \getfullref{lab} → "(3)" · \ref{lab} / \getref{lab} → "3"
       s = s.replace(/\\getfullref\{([\w:.-]+)\}/g, (m, lab) => ctx.labels[lab]
-        ? hold('<a class="ld-xref" data-target="' + ctx.labels[lab].anchor + '">(' + ctx.labels[lab].display + ')</a>') : m);
+        ? hold('<a class="ld-xref" data-target="' + ctx.labels[lab].anchor + '">(' + ctx.labels[lab].display + ')</a>', m) : m);
       s = s.replace(/\\(?:ref|getref)\{([\w:.-]+)\}/g, (m, lab) => ctx.labels[lab]
-        ? hold('<a class="ld-xref" data-target="' + ctx.labels[lab].anchor + '">' + ctx.labels[lab].display + '</a>') : m);
+        ? hold('<a class="ld-xref" data-target="' + ctx.labels[lab].anchor + '">' + ctx.labels[lab].display + '</a>', m) : m);
     }
     s = escapeHtml(s);
     s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
     s = s.replace(/(^|[^*])\*([^*\s][^*]*?)\*/g, '$1<em>$2</em>');
-    s = s.replace(/\u0000(\d+)\u0000/g, (m, i) => stash[+i]);
-    return s;
+    return put(s);
   }
 
-  /* ======================== TREES ======================================== */  /* ======================== TREES ======================================== */
+  /* ======================== TREES ======================================== */
   function parseBracket(src) {
     let i = 0; const n = src.length;
     const ws = () => { while (i < n && /\s/.test(src[i])) i++; };
@@ -20365,7 +20380,7 @@ window.__composeDefaultVars = defaultVars;
     const el = document.createElement('div'); el.className = 'ld-node';
     const box = document.createElement('div'); box.className = 'ld-box';
     if (node.label === '' && node.terminal != null) {
-      box.classList.add('ld-word'); box.innerHTML = mathHtml(node.terminal);
+      box.classList.add('ld-word'); box.innerHTML = mathHtml(apostrophes(node.terminal));
       el.appendChild(box); return el;
     }
     let inner = '';
@@ -20377,7 +20392,7 @@ window.__composeDefaultVars = defaultVars;
     if (node.terminal != null) kids = [{ label: '', den: null, children: [], terminal: node.terminal, roof: node.roof }];
     if (kids.length) {
       const row = document.createElement('div'); row.className = 'ld-children';
-      kids.forEach((k) => { const ke = treeDom(k); if (k.roof) ke.dataset.roof = '1'; row.appendChild(ke); });
+      kids.forEach((k) => { const ke = treeDom(k); if (k.roof && k.label === '') ke.dataset.roof = '1'; /* the roof is over the words, not over their phrase */ row.appendChild(ke); });
       el.appendChild(row);
     }
     return el;
@@ -20544,17 +20559,19 @@ window.__composeDefaultVars = defaultVars;
     const pre = document.createElement('pre'); pre.className = 'ld-code'; pre.textContent = p.body || ''; return pre;
   }
 
-  // LaTeX prose niceties → the Markdown skeleton renderMarkdown understands.
+  // LaTeX prose niceties → the Markdown skeleton renderMarkdown understands. A heading
+  // is a block of its own (S191), whatever stands on the lines round it.
+  const inCode = (all, at) => { const from = all.lastIndexOf('\n', at - 1) + 1; return (all.slice(from, at).split('`').length - 1) % 2 === 1; };
   function preprocessProse(text) {
+    const HEADS = { section: '#', subsection: '##', subsubsection: '###' };
     return String(text)
-      .replace(/^\s*\\section\*?\{([^}]*)\}\s*$/gm, '# $1')
-      .replace(/^\s*\\subsection\*?\{([^}]*)\}\s*$/gm, '## $1')
-      .replace(/^\s*\\subsubsection\*?\{([^}]*)\}\s*$/gm, '### $1')
+      .replace(/^[ \t]*\\(section|subsection|subsubsection)\*?\{((?:[^{}]|\{[^{}]*\})*)\}[ \t]*/gm, (m, k, t) => '\n' + HEADS[k] + ' ' + t + '\n')
+      .replace(/^(#{1,3}[ \t]+\S.*)$/gm, '\n$1\n')
+      .replace(/\\(?:item(?![A-Za-z])|(?:begin|end)\{(?:itemize|enumerate)\})/g, (m, at, all) => (inCode(all, at) ? m : '\n' + m + (m === '\\item' ? '' : '\n')))
       // an enumerate is numbered (S181); the line before a list stays apart from it
-      .replace(/^[ \t]*\\begin\{enumerate\}([\s\S]*?)\\end\{enumerate\}/gm, (m, body) => { let n = 0; return '\n' + body.replace(/^[ \t]*\\item\s+/gm, () => (++n) + '. ').trim() + '\n'; })
-      .replace(/^[ \t]*\\(?:begin|end)\{(?:itemize|enumerate)\}[ \t]*$/gm, '')
-      .replace(/^[ \t]*\\item\s+/gm, '- ')
-      .replace(/^\s*\\noindent\s*/gm, '');
+      .replace(/^[ \t]*\\begin\{enumerate\}([\s\S]*?)\\end\{enumerate\}/gm, (m, body) => { let n = 0; return '\n' + body.replace(/^[ \t]*\\item\s+/gm, () => (++n) + '. ').replace(/\n\s*\n/g, '\n').trim() + '\n'; })
+      .replace(/^[ \t]*\\begin\{itemize\}([\s\S]*?)\\end\{itemize\}/gm, (m, body) => '\n' + body.replace(/^[ \t]*\\item\s+/gm, '- ').replace(/\n\s*\n/g, '\n').trim() + '\n')
+      .replace(/^[ \t]*\\noindent(?![A-Za-z])[ \t]*/gm, '');
   }
 
   // S181: a block whose first line is "- item" or "1. item" is a list. A line without
@@ -20568,22 +20585,33 @@ window.__composeDefaultVars = defaultVars;
     return out;
   }
 
+  // The blocks of a stretch of prose, in order (DOM-free). A list may stand right
+  // under a line of text; a number does only from 1, since a year can start a line.
+  function proseBlocks(text) {
+    const out = [];
+    const block = (t) => {
+      const h = /^(#{1,3})\s+([\s\S]+)/.exec(t);
+      if (h) { out.push({ type: 'h' + h[1].length, text: h[2] }); return; }
+      const lines = t.split('\n'), items = listItems(lines);
+      if (items) { out.push({ type: items.numbered ? 'ol' : 'ul', items: items.slice(), start: items.start }); return; }
+      const at = lines.findIndex((l, i) => i > 0 && /^\s*(?:-|1[.)])\s+\S/.test(l));
+      if (at > 0) { block(lines.slice(0, at).join('\n')); block(lines.slice(at).join('\n')); return; }
+      out.push({ type: 'p', text: t.replace(/\n/g, ' ') });
+    };
+    preprocessProse(text).split(/\n[ \t]*\n+/).forEach((b) => { const t = b.trim(); if (t) block(t); });
+    return out;
+  }
+
   function renderMarkdown(text, root, ctx) {
-    text.split(/\n{2,}/).forEach((b) => {
-      const t = b.trim(); if (!t) return;
-      let m;
-      if ((m = t.match(/^###\s+([\s\S]+)/))) { const h = document.createElement('div'); h.className = 'ld-h3'; h.innerHTML = inlineMd(m[1], ctx); root.appendChild(h); return; }
-      if ((m = t.match(/^##\s+([\s\S]+)/))) { const h = document.createElement('div'); h.className = 'ld-h2'; h.innerHTML = inlineMd(m[1], ctx); root.appendChild(h); return; }
-      if ((m = t.match(/^#\s+([\s\S]+)/))) { const h = document.createElement('div'); h.className = 'ld-h1'; h.innerHTML = inlineMd(m[1], ctx); root.appendChild(h); return; }
-      const ls = t.split('\n');
-      const items = listItems(ls);
-      if (items) {
-        const el = document.createElement(items.numbered ? 'ol' : 'ul'); el.className = items.numbered ? 'ld-ul ld-ol' : 'ld-ul';
-        if (items.numbered && items.start !== 1) el.setAttribute('start', items.start);
-        items.forEach((x) => { const li = document.createElement('li'); li.innerHTML = inlineMd(x, ctx); el.appendChild(li); });
+    proseBlocks(text).forEach((b) => {
+      if (b.items) {
+        const el = document.createElement(b.type); el.className = b.type === 'ol' ? 'ld-ul ld-ol' : 'ld-ul';
+        if (b.type === 'ol' && b.start !== 1) el.setAttribute('start', b.start);
+        b.items.forEach((x) => { const li = document.createElement('li'); li.innerHTML = inlineMd(x, ctx); el.appendChild(li); });
         root.appendChild(el); return;
       }
-      const p = document.createElement('p'); p.className = 'ld-p'; p.innerHTML = inlineMd(t.replace(/\n/g, ' '), ctx); root.appendChild(p);
+      const el = document.createElement(b.type === 'p' ? 'p' : 'div'); el.className = 'ld-' + b.type;
+      el.innerHTML = inlineMd(b.text, ctx); root.appendChild(el);
     });
   }
 
@@ -20639,9 +20667,23 @@ window.__composeDefaultVars = defaultVars;
     if (gm) item.gloss = parseGl(gm[1]);
     return item;
   }
+  // What opens or closes a block gets a line of its own (S191), so that \ex … \xe and
+  // \begin{forest} … \end{forest} may be written on one line, as in a handout.
+  const ENVS = 'exe|xlist|forest|derivation|deriv|avm';
+  function onOwnLines(md) {
+    const own = new RegExp('\\\\(?:xe(?![A-Za-z])|begingl(?![A-Za-z])|endgl(?![A-Za-z])|(?:begin|end)\\{(?:' + ENVS + ')\\})', 'g');
+    let s = String(md).replace(/\r\n?/g, '\n').replace(own, (m, at, all) => {
+      if (inCode(all, at)) return m;
+      const before = all.slice(all.lastIndexOf('\n', at - 1) + 1, at), after = all.slice(at + m.length).split('\n', 1)[0];
+      return (before.trim() ? '\n' : '') + m + (after.trim() ? '\n' : '');
+    });
+    // in an exe, each \ex begins a line
+    s = s.replace(/\\begin\{exe\}[\s\S]*?\\end\{exe\}/g, (m) => m.replace(/[ \t]+(?=\\ex\s)/g, '\n'));
+    return s;
+  }
   function parseDoc(md) {
     const out = [];
-    const lines = String(md).replace(/\r\n?/g, '\n').split('\n');
+    const lines = onOwnLines(md).split('\n');
     let prose = [];
     const flush = () => { if (prose.join('\n').trim()) out.push({ type: 'prose', text: prose.join('\n') }); prose = []; };
     let i = 0; const n = lines.length;
@@ -20652,10 +20694,10 @@ window.__composeDefaultVars = defaultVars;
       // ---- expex \pex … \a … \xe -----------------------------------------
       if ((m = t.match(/^\\pex(?:<([\w:.-]+)>)?\s*(.*)$/))) {
         flush(); i++;
-        const body = until(/^\s*\\xe\b/);
+        const body = (m[2] || '') + '\n' + until(/^\s*\\xe\b/);
         const items = [];
-        const chunks = ('\n' + body).split(/\n\s*\\a(?![A-Za-z])\s*/);
-        const main = exItem(false, (m[1] ? '<' + m[1] + '> ' : '') + ((m[2] || '') + ' ' + chunks[0]).trim());
+        const chunks = ('\n' + body).split(/\s\\a(?![A-Za-z.])\s*/);
+        const main = exItem(false, (m[1] ? '<' + m[1] + '> ' : '') + chunks[0].trim());
         glossFromChunk(main, chunks[0] || '');
         if (main.gloss) main.text = main.text.replace(/\\begingl[\s\S]*$/, '').trim();
         items.push(main);
@@ -20732,7 +20774,7 @@ window.__composeDefaultVars = defaultVars;
       if (/^\\begin\{avm\}/.test(t)) {
         flush(); i++;
         let body = until(/^\s*\\end\{avm\}/);
-        body = body.split('\n').map((l) => l.replace(/\\\\\s*$/, '')).map((l) => (l.includes('&') && !l.includes(':')) ? l.replace('&', ': ') : l).join('\n');
+        body = body.replace(/\\\\/g, '\n').replace(/[ \t]*&[ \t]*/g, ' : ');
         out.push({ type: 'avm', body });
         continue;
       }
@@ -20772,7 +20814,7 @@ window.__composeDefaultVars = defaultVars;
     });
     // pass 2 — render
     parts.forEach((p) => {
-      if (p.type === 'prose') renderMarkdown(preprocessProse(p.text), root, ctx);
+      if (p.type === 'prose') renderMarkdown(p.text, root, ctx);
       else root.appendChild(renderBlock(p, ctx));
     });
     if (ctx.footnotes.length) root.appendChild(renderFootnotes(ctx));
@@ -20821,7 +20863,7 @@ window.__composeDefaultVars = defaultVars;
   }
   if (typeof module !== 'undefined' && module.exports) {
     // DOM-free surface for node tests (W13-style footer)
-    module.exports = { parseDoc, mathHtml, tipaHtml, listItems, preprocessProse };
+    module.exports = { parseDoc, mathHtml, tipaHtml, listItems, preprocessProse, proseBlocks, inlineMd, newCtx };
   }
 })();
 
@@ -20851,14 +20893,15 @@ function sectionKey(title) {
   if (m) return m[1].replace(/§|\s/g, "");
   return String(title || "").toLowerCase().trim().split(/\s+/).slice(0, 3).join("-").replace(/[^\w-]/g, "") || "section";
 }
+function sectionTitle(line) {
+  const m = line.match(/^##\s+(.+?)\s*$/) || line.match(/^[ \t]*\\subsection\*?\{(.+)\}\s*$/);
+  return m ? m[1].trim() : null;
+}
 function composeReadingSections(md) {
   const out = [];
   String(md || "").split("\n").forEach((l) => {
-    const m = l.match(/^##\s+(.+?)\s*$/);
-    if (m) {
-      const t = m[1].trim();
-      out.push({ key: sectionKey(t), title: t });
-    }
+    const t = sectionTitle(l);
+    if (t) out.push({ key: sectionKey(t), title: t });
   });
   return out;
 }
@@ -21058,9 +21101,8 @@ function composeAutogen(md) {
       }
     } else {
       part.split("\n").forEach((line) => {
-        const h = line.match(/^##\s+(.+?)\s*$/);
-        if (h) {
-          const t = h[1].trim();
+        const t = sectionTitle(line);
+        if (t) {
           curSec = { key: sectionKey(t), title: t };
           cur = null;
         }
@@ -24748,7 +24790,8 @@ function App() {
     const gs = entry.set.groups.filter(isShownGroup);
     const gi = gs.findIndex((g) => g.id === gid);
     if (gi < 0) return;
-    const pi = gs[gi].problems.findIndex((pb) => pb.id === pid);
+    const at = (id) => gs[gi].problems.findIndex((pb) => pb.id === id);
+    const pi = at(pid) >= 0 ? at(pid) : at("i-" + pid);
     if (pi < 0) return;
     setCustom(null);
     if (entry.key !== fileKey) setFileKey(entry.key);
