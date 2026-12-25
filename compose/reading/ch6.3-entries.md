@@ -9,10 +9,10 @@ A transitive verb is `⟨e,⟨e,t⟩⟩` and takes the noun phrase next to it fi
 `λy . λx . love(x,y)`. In `love(x,y)` the first place is the one who loves.
 
 **The passive** (Exercise 5). *is liked by* counts as one word, of the same type as
-*likes*. The book's condition on the entry: *Blake is liked by Casey* has to require that
+*likes*. The book requires that with this entry *Blake is liked by Casey* is true only if
 Casey likes Blake.
 
-Group A: the active is there to compare. In the passive the noun phrase after the verb is
+Group A: the active is given for comparison. In the passive the noun phrase after the verb is
 the first argument, and it names the one who loves.
 
 **Reflexive morphemes** (Exercise 6, due to Maribel Romero). Some languages have a

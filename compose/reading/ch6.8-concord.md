@@ -9,7 +9,7 @@ where they do.
 *Nobody didn't sleep* expresses a double negation in English, and *Ingen sov inte* does in
 Swedish (57). In Spanish *Greta no ve a nadie* and in Russian *Greta nikogo ne vidit* (56)
 a negative indefinite and a verbal negation express one. Russian needs *ne* with a subject
-too: *Nikto ne spal*, and without *ne* the sentence is out (55). Spanish has *Nadie durmió*
+too: *Nikto ne spal*, and without *ne* the sentence is ungrammatical (55). Spanish has *Nadie durmió*
 with no verbal negation. Zeijlstra (2007) calls Russian strict and Spanish non-strict.
 
 ## Swedish
@@ -33,8 +33,8 @@ is `[uNEG]`, an existential quantifier.
 **OP** ↝ `λp . ¬p`, type `⟨t,t⟩`: a silent operator over the clause. It may be there only
 when the tree has an `[uNEG]` element that nothing else licenses.
 
-Group B: Exercise 6. `nikogo_iNEG` is the entry the analysis does without; the result has
-two negations.
+Group B: Exercise 6. `nikogo_iNEG` is an entry with `[iNEG]`, which the analysis does not use.
+The result has two negations.
 
 Group C: Exercise 7. In the first item *no* licenses *nadie*. In the second nothing
 pronounced does, and OP is there.

@@ -1,6 +1,6 @@
 # Chapter 1 · Truth-conditional semantics and the Fregean programme
 
-Notation key for the H&K bundle. No trees to compose yet.
+Notation for the Heim & Kratzer worksheets.
 
 A semantic theory pairs each sentence with its truth conditions, composed from
 the meanings of its parts (§1.1–1.2).
@@ -15,7 +15,7 @@ of the characteristic function at `x` is `1`.
 
 ## 2 Notation key for the bundle
 
-Each convention debuts in chapter 2: `⟦·⟧` and *=1 iff* (§2.1), characteristic
+Each convention is introduced in chapter 2: `⟦·⟧` and *=1 iff* (§2.1), characteristic
 functions (§2.2), the types (§2.3), λ (§2.5).
 
 - `⟦α⟧` is the denotation of `α`. `⟦α⟧^g` adds an assignment (chs. 5, 9),
@@ -29,8 +29,7 @@ functions (§2.2), the types (§2.3), λ (§2.5).
 - λ-notation: `λx . φ` is the function mapping each `x` to `φ`. A partial
   function carries a domain condition after the colon, `λx : ψ . φ`, defined
   only where `ψ` holds. The colon belongs to H&K's λ-notation from its
-  introduction (§2.5) and is usually suppressed; ch. 4 puts it to work for
-  presuppositions.
+  introduction (§2.5) and is usually suppressed. Ch. 4 uses it for presuppositions.
 
 ## The plan
 
@@ -40,5 +39,4 @@ quantifiers (ch. 6), quantifier movement (ch. 7), pronouns and binding (ch. 9),
 intensions (ch. 12).
 
 Group A: a name denotes an individual, type `e`; a predicate denotes a
-characteristic function, type `⟨e,t⟩`, written with `=1`. These two leaf
-denotations are the atoms everything else is built from.
+characteristic function, type `⟨e,t⟩`, written with `=1`.

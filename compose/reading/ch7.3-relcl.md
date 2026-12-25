@@ -16,12 +16,12 @@ identity function `λX . X`, so the abstract passes up unchanged.
 
 ## 7.3.1 Relative clauses
 
-Subject gaps (Group A): the trace sits in subject position, so the movement is
-string-vacuous, and PA turns the clause into the predicate the noun needs.
+Subject gaps (Group A): the trace is in subject position, so the movement is
+string-vacuous, and PA turns the clause into a predicate.
 
 Object gaps (Group B): the subject composes with the verb first and the trace
-fills the object slot; PA over the index yields the predicate, and PM conjoins
-it with the head noun.
+is the object. PA over the index gives the predicate, and PM conjoins it with the
+head noun.
 
 Full sentences (Group C): compose the clause, then PM with the noun, then the
 article or determiner, then the sentence. *a* is the identity function; *every* and

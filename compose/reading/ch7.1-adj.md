@@ -19,18 +19,18 @@ denotes the intersection of the two sets. The copula and article are identity
 functions, `λP . P`, so the conjoined predicate passes up unchanged. Negation
 is the fragment's predicate negation, `λP . λx . ¬P(x)`.
 
-Group A: *mischievous hobbit* composes by PM; the copula and *a* relay it to
-the subject. The third item adds a quantifier.
+Group A: *mischievous hobbit* composes by PM, passes through *a* and the copula, and
+applies to the subject. The third item adds a quantifier.
 
-Group B: stacked adjectives iterate PM, each AP sister adding one conjunct.
-The second item has one adjective under predicate negation; the third has the
+Group B: with several adjectives PM applies once for each, and each adds a conjunct.
+The second item has one adjective under predicate negation, and the third has the
 determiner *no*.
 
 ## 7.1 Non-intersective adjectives
 
 §7.1 classifies adjectives by entailment pattern. Subsective adjectives fail
 the cross-predicate inference: *outstanding physicist* picks out a subset of
-the physicists, with no appeal to a fixed set of outstanding things. Adjectives like *alleged*, *former*, *counterfeit* and *fake* are
+the physicists, and there is no fixed set of outstanding things. Adjectives like *alleged*, *former*, *counterfeit* and *fake* are
 neither intersective nor subsective: *an alleged murderer* does not entail *a
 murderer*. A subclass of these is privative, mapping sets to disjoint sets, so
 that no fake gun is a real gun.

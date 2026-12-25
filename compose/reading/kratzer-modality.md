@@ -1,14 +1,13 @@
 # Kratzer 1981 · The Notional Category of Modality
 
 Companion to Angelika Kratzer, "The Notional Category of Modality" (in H.-J. Eikmeyer
-& H. Rieser (eds.), *Words, Worlds, and Contexts*, de Gruyter, 1981, 38–74). The
-summary is in our words. The paper's examples are German, and the sentences here are
-English versions of some of them, with a few of our own. The paper defines the modal
+& H. Rieser (eds.), *Words, Worlds, and Contexts*, de Gruyter, 1981, 38–74). This is a summary. The paper's examples are German, and the sentences here are
+English versions of some of them, with a few additions. The paper defines the modal
 relations and gives no trees.
 
 ## 1 Backgrounds and modal relations
 
-A modal has two ingredients. One is the force of the conclusion, necessity or
+A modal has two parts. One is the force of the conclusion, necessity or
 possibility. The other is a set of premises, which the context supplies or a phrase such as
 *in view of what is known* names. What is known differs from world to world, so the
 paper takes a **conversational background** to be a function from worlds to sets of
@@ -39,8 +38,8 @@ trees can grow here* can be true where *it can be that plum trees grow here* is 
 
 ## 3 The second background
 
-An accessible world can be more or less far-fetched, and the modals of ordinary language take
-notice. The paper adds a second background, the **ordering source**, which gives an ideal
+An accessible world can be more or less far-fetched, and ordinary modals are
+sensitive to this. The paper adds a second background, the **ordering source**, which gives an ideal
 for each world. The first is now called the **modal base**. For an ideal A, the
 world v is at least as near to it as u if every proposition of A that is true in u is
 true in v.
@@ -72,8 +71,7 @@ With an ordering there are more than two modal relations.
   does not hold.
 
 *It is probable that* expresses human necessity in this paper, and *there is a good
-possibility that* human possibility. The relations between the sentences are then as they
-should be. What is probable is a good possibility, and it cannot be that p and its
+possibility that* human possibility. This gives the relations between the sentences. What is probable is a good possibility, and it cannot be that p and its
 negation are both probable. Both can be good possibilities.
 
 ## 5 Facts and ideals

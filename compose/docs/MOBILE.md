@@ -59,10 +59,10 @@ The same body has a Tree switch off the phone, **Mouse wheel zooms the tree**
   end the code, QR & link and Reset all.
 - **An exercise** has no tabs under it. Reference (`sheet` 'reference') brings
   `renderMobileReference` up over it in a `Sheet`, so the tree stays mounted and
-  what is being written is kept. The tree and the choosing of an exercise never
-  share a screen: the list is the way to another exercise, and it comes back with
-  the one just left in view. A finished exercise ends in Next exercise, or in
-  the way back to the worksheet after the last (`ExerciseOn` in views.jsx).
+  what is being written is kept. The arrows beside the exercise's number lead to the ones on either
+  side (S184); the list has them all, and comes back with the one just left in view. A
+  finished exercise ends in Next exercise, or in the way back to the worksheet after the
+  last (`ExerciseOn` in views.jsx).
 - **Tabs**: Home, Progress and Menu (`renderMobileFoot`), on every page but the
   exercise.
 - **Held sideways** (S124, `sidewaysPhone` in mobile.jsx): a touch screen under
@@ -80,8 +80,11 @@ The same body has a Tree switch off the phone, **Mouse wheel zooms the tree**
   (`.sr-only`), or they make the app itself higher than the screen.
 - **Exercise line** (`ExerciseLine` in views.jsx, S123, S135): `ExercisePlace` on
   one line, "Exercise 9 of 18" beside a bar for how many are solved, with the
-  sentence under it as the heading of the page. The round arrows that stood on
-  either side until S135 looked like those of the ready nodes in the dock.
+  sentence under it as the heading of the page. An arrow on either side (`.ex-arrow`, S184) leads to the exercise
+  before or after, and the one onwards is filled once this one is solved. S135 had taken
+  the arrows out, since they looked like those of the ready nodes in the dock; these are
+  smaller, and the dock's go once no node is ready. Under 316px of line the bar is left to
+  screen readers.
 - **The derivation's buttons** (`.deriv-bar`, S131): one bar, an icon over each
   name. Five stand in a row; with six or more the bar has rows of three with the
   icon beside the name. On a short screen they are in the ⋯ menu, as before. On

@@ -6,7 +6,7 @@ freely available, so the definitions and examples of sections 1 to 4 are quoted 
 Partee's lecture presentation of the paper (Partee 2008, RGGU Lecture 4, "Noun
 Phrases and Generalized Quantifiers"), which states B&C's definitions verbatim.
 Prose that is not quoted is signposting or a flagged rendering note. Sections 5 to 7 are
-a summary in our words, checked against Keenan's commentary on the paper (2022).
+a summary, checked against Keenan's commentary on the paper (2022).
 
 ## 1 NPs as generalised quantifiers
 
@@ -128,11 +128,11 @@ A quantifier is **increasing** if it holds of every set that includes a set it h
 **decreasing** if it holds of every subset of a set it holds of. *Every man*, *some man* and *John* are
 increasing, *no man* and *few men* are decreasing, and *exactly five men* is neither.
 
-The notion has been of most use outside the paper. Words such as *ever* are at home in the scope
-of a decreasing quantifier, *no one here has ever been to Paris*, and out of place under an increasing one,
-as Ladusaw showed.
+The notion is used most in later work. Ladusaw showed that words such as *ever* occur in the scope
+of a decreasing quantifier, as in *no one here has ever been to Paris*, and are excluded under an
+increasing one.
 
-## 7 The universals, and what came of them
+## 7 The universals and later work
 
 The paper proposes a list of universals for all languages. The commentary goes through them.
 

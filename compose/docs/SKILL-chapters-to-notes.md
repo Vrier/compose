@@ -239,8 +239,8 @@ escaped as `\n`, quotes as `\"`. Two ways to produce it:
   embedded when you save the set. The editor's **Sections** chips show exactly
   which `##` headings exist for exercises to anchor to.
 
-Keep the standalone `.md` in `compose/reading/` as the source of truth and
-re-embed when it changes.
+Keep the standalone `.md` in `compose/reading/` as the source of truth and re-embed when it
+changes: `node scripts/embed-readings.mjs`. `test/notes.mjs` compares the two.
 
 ---
 

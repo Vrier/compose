@@ -20,8 +20,7 @@ has, and "Any predicate that holds of John is within the characteristic set of
 this function."
 
 Group A: the determiner takes its noun, the coordinator takes the right DP and
-then the left, and the coordinated quantifier takes the VP. Each determiner
-keeps its own connective, `→` for *every* and `∧` for *some*.
+then the left, and the coordinated quantifier takes the VP. The result has `→` for *every* and `∧` for *some*.
 
 Group B: apply Lift at the DP node of the name. The two conjuncts then have one
 type and the entry for quantifiers applies.

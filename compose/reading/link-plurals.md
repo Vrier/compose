@@ -104,7 +104,7 @@ worksheet on Bach (1986) has this function.
 one is the matter of the other. Landman (1989) takes groups further and lets collective predicates apply to
 them.
 
-The atoms have given the most trouble since. *Fence* and *twig* are count nouns, and what counts as one of them
+Later work has questioned the atoms. *Fence* and *twig* are count nouns, and what counts as one of them
 depends on the occasion. *Furniture* is a mass noun, and its instances are as distinct as chairs.
 Champollion & Brasoveanu's commentary lists the replies, among them Krifka's with natural units: see the
 worksheet on Krifka (1989).

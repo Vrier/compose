@@ -14,8 +14,7 @@ by FA.
 
 **Verb phrases** (10): *and* ↝ `λP′ . λP . λx . [P(x) ∧ P′(x)]`, type
 `⟨⟨e,t⟩,⟨⟨e,t⟩,⟨e,t⟩⟩⟩`. An early analysis took VP coordination to be sentence
-coordination with a deleted subject. Quantified subjects tell the two apart:
-*Somebody smokes and drinks* is `∃x[smokes(x) ∧ drinks(x)]`, which *Somebody
+coordination with a deleted subject. The two differ with quantified subjects: *Somebody smokes and drinks* is `∃x[smokes(x) ∧ drinks(x)]`, which *Somebody
 smokes and somebody drinks* does not entail.
 
 **Transitive verbs** (12): *and* ↝ `λR′ . λR . λy . λx . [R(y)(x) ∧ R′(y)(x)]`.

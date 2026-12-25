@@ -137,7 +137,7 @@
     {
       "id": "attempts",
       "title": "B. Two entries that fail (Ex. 2.1)",
-      "instructions": "The first entry identifies the proposition with the set of belief worlds. The second asks for one belief world in which it is true. Derive what each predicts, then describe a situation in which the prediction and the sentence come apart.",
+      "instructions": "The first entry identifies the proposition with the set of belief worlds. The second asks for one belief world in which it is true. Derive what each predicts, then describe a situation in which the prediction and the sentence differ in truth value.",
       "derivations": [
         {
           "id": "identity",

@@ -837,7 +837,7 @@ const JOURNEYS = [
     // each worksheet keeps its own: the reader opens with the first worksheet's list while the second
     // one loads, and a highlight made then used to be saved over the second one's
     await openSheet(p, base, 'hk4-definites');
-    await toNotes('does the work of');
+    await toNotes('are vacuous');
     must(!(await count(p, '.rd-doc-host .ld-userhl')), 'another worksheet opens with no highlight of this one');
     await highlight();
     await seen(p, '.rd-selpop .rd-sw');
@@ -1400,6 +1400,7 @@ const JOURNEYS = [
     await input.fill('run(f)');
     await click(p, 'button:has-text("Check answer")');
     await isSolved(p);
+    must(!(await count(p, '.fpg-btn')) && await p.locator('.ex-arrow.on').count() === 1, 'the arrows between nodes go, and the one to the next exercise is filled');
     // S123: the place and the number solved are told apart
     await p.locator('.ex-on button:has-text("Next exercise")').tap();
     await seen(p, '.ex-place-at:has-text("Exercise 2 of 7")');
@@ -1427,7 +1428,20 @@ const JOURNEYS = [
     must(await count(p, '.mb-exrow') === many, 'with its exercises');
     await p.locator('.mb-exrow').nth(1).tap();
     await place('.ex-place-at:has-text("Exercise 2 of ' + many + '")', 'an exercise opens from the list');
-    must(!(await count(p, '.mb-tabbar')) && !(await count(p, '[aria-label="Next exercise"], [aria-label="Previous exercise"]')), 'and has the whole screen, the choosing left to the list');
+    must(!(await count(p, '.mb-tabbar')), 'and has the whole screen');
+    // S184: the arrows beside its number
+    await p.locator('.ex-arrow[aria-label="Next exercise"]').tap();
+    await place('.ex-place-at:has-text("Exercise 3 of ' + many + '")', 'an arrow leads to the next exercise');
+    must(await p.evaluate(() => document.activeElement.className) === 'prob-title', 'whose sentence has the focus');
+    for (const n of [2, 1]) { await p.locator('.ex-arrow[aria-label="Previous exercise"]').tap(); await place('.ex-place-at:has-text("Exercise ' + n + ' of ' + many + '")', 'and one leads back'); }
+    must(await p.locator('.ex-arrow[aria-label="Previous exercise"]').isDisabled(), 'the first exercise has none before it');
+    await p.locator('.ex-arrow[aria-label="Next exercise"]').tap();
+    await seen(p, '.ex-place-at:has-text("Exercise 2 of ' + many + '")');
+    const apart = () => p.evaluate(() => { const r = [...document.querySelectorAll('.ex-step > *, .ph-more-btn')].map((e) => e.getBoundingClientRect()).filter((x) => x.width); return r.every((x, i) => x.left >= 0 && x.right <= innerWidth && r.every((y, j) => j <= i || x.right <= y.left + 0.5 || y.right <= x.left + 0.5 || x.bottom <= y.top || y.bottom <= x.top)); });
+    must(await apart(), 'nothing in the line stands over anything else');
+    await p.setViewportSize({ width: 320, height: 568 });
+    must(await apart(), 'nor on the narrowest phone');
+    await p.setViewportSize(SIZES.phone);
     must(await count(p, 'h1') === 1, 'its sentence is the heading of the page');
     must((await p.locator('.mb-dhead .mb-back').getAttribute('aria-label')) === 'Back to ' + sheetTitle, 'the way back is named');
     await p.locator('.mb-top-btn:has-text("Reference")').tap();
@@ -1496,6 +1510,23 @@ const JOURNEYS = [
     await p.locator('.mb-back').tap();
     await seen(p, '.mb-sheet');
     must(await p.locator('.mb-exrow').nth(+last - 1).evaluate((e) => { const r = e.getBoundingClientRect(), v = e.closest('.mb-scroll').getBoundingClientRect(); return r.top >= v.top && r.bottom <= v.bottom + 1; }), 'the list comes back with the exercise in view');
+    // S184: a type mismatch ends in the way on, though its node is still chosen
+    const bad = sheet('ch6.1-fa').groups.flatMap((x) => x.problems).findIndex((x) => x.composes === false);
+    await p.locator('.mb-exrow').nth(bad).tap();
+    await seen(p, '.ex-place-at:has-text("Exercise ' + (bad + 1) + ' of")');
+    for (let i = 0; i < 30 && !(await count(p, '.ex-on')); i++) {
+      const rule = p.locator('.rule-card:not([aria-disabled="true"])'), on = p.locator('.fpg-btn[aria-label="Next node ready to compose"]:not([disabled])');
+      if (await count(p, '.dock-back')) { await p.locator('.dock-back').tap(); if (await on.count()) await on.tap(); }
+      else if (await rule.count()) await rule.last().click({ position: { x: 6, y: 6 } });
+      else if (await on.count()) await on.tap();
+      await p.waitForTimeout(250);
+    }
+    must(await count(p, '.stage-no-compose') === 1, 'the tree does not compose');
+    must(await p.locator('.ex-on button').count() === 1, 'and the exercise leads on');
+    await p.locator('.ex-on button').tap();
+    await place('.ex-place-at:has-text("Exercise ' + (bad + 2) + ' of")', 'to the next one');
+    await p.locator('.mb-back').tap();
+    await seen(p, '.mb-sheet');
     // links: a worksheet's code opens the worksheet, a link to an exercise the exercise
     await p.goto(base + '/?code=' + CODES['ch7.5-objts']);
     await place('.mb-sheet-title:text-is("' + sheet('ch7.5-objts').title + '")', 'the code of a worksheet opens it');
@@ -1617,7 +1648,7 @@ const JOURNEYS = [
     const save = async () => {
       const [file] = await Promise.all([p.waitForEvent('download'), p.locator('.sp-act:has-text("Save as a picture")').tap()]);
       await seen(p, '.said:has-text("The picture is saved")');
-      await seen(p, '.fpg-node');
+      await seen(p, '.ft-focus');
       return fs.readFileSync(await file.path()).readUInt32BE(20);
     };
     const settings = async () => { const more = p.locator('.ph-more-btn'); if (await more.count()) await more.tap(); await p.locator('.view-btn').tap(); await p.locator('.view-more').tap(); await seen(p, '.mb-settings-sheet .sp-act'); };
@@ -1653,7 +1684,7 @@ const JOURNEYS = [
     await seen(p, '.sp-which:has-text("Frodo runs")');
     await p.evaluate(() => { window.__copied = ''; });
     await p.locator('.sp-act:has-text("Copy as LaTeX")').tap();
-    await seen(p, '.fpg-node');
+    await seen(p, '.ft-focus');
     must(await p.evaluate(() => /begin\{forest\}/.test(window.__copied)), 'and from the Menu it is that of the exercise in hand');
     await p.goBack();
     await seen(p, '.mb-tab.on:has-text("Menu")');
