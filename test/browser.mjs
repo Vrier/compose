@@ -94,6 +94,7 @@ const openPhone = async (p, base, key, text) => {
   await seen(p, '.fpg-node');
 };
 async function step(p, s) {
+  await still(p, node(s.id)); // S180: a click on a tree that is still gliding misses
   await click(p, node(s.id));
   await click(p, card(s.rule));
   if (await count(p, '.dock input')) { await p.locator('.dock input').first().fill(s.answer); await p.keyboard.press('Enter'); }
@@ -274,6 +275,7 @@ const JOURNEYS = [
     must(words1.some((w) => w.replace(/\s/g, '') === 'w1') && words1.some((w) => w.replace(/\s/g, '') === 't1') && !words1.some((w) => w.includes('<')), 'the leaves are w₁ and t₁, without their types: ' + words1.join(' | '));
     for (const s of steps.slice(0, -1)) await step(p, s);
     const top = steps[steps.length - 1];
+    await still(p, node(top.id));
     await click(p, node(top.id));
     await click(p, card('Predicate Abstraction'));
     must((await p.locator('.dock').innerText()).includes('w₁'), 'the abstraction is over w₁');
