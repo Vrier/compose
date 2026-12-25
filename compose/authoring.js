@@ -1066,6 +1066,233 @@
     return null;
   }
 
+  /* ---- entries from another worksheet (S186) ------------------------------ */
+  // An entry is brought over when it means there what it means here: the letters
+  // of its formula need the types they had, and a constant or a variable stays
+  // one. What this worksheet does not declare yet comes with the entry; what it
+  // declares otherwise stops it, with the reason.
+
+  const wordsOf = (row) => text(row && row.word).split(',').map((w) => w.trim()).filter(Boolean);
+  // Every name in a formula, bound or free.
+  function namesIn(term) {
+    const out = new Set();
+    (function walk(x) {
+      if (!x || typeof x !== 'object') return;
+      if (Array.isArray(x)) { x.forEach(walk); return; }
+      if (x.t === 'sym') out.add(x.name);
+      if (typeof x.v === 'string') out.add(x.v);
+      Object.keys(x).forEach((k) => { if (k !== 'o') walk(x[k]); });
+    })(term);
+    return Array.from(out);
+  }
+  const asWritten = (ty) => typeStr(ty).replace(/⟨/g, '<').replace(/⟩/g, '>');
+  // a letter of both lists is what was declared last, a variable: p in `a-s : e` and `p q : t`
+  const isConst = (set, n) => !!set.constEnv && set.constEnv[n] !== undefined && (set.typeEnv[n] === undefined || typeStr(set.typeEnv[n]) === typeStr(set.constEnv[n]));
+  const sameEntry = (a, b) => !!(a && b && a.term && b.term && a.type && b.type && typeStr(a.type) === typeStr(b.type) && E.equivACη(a.term, b.term));
+  const declare = (rows, name, type) => {
+    const at = rows.findIndex((r) => normType(r.type) === type);
+    return at === -1 ? rows.concat([{ letters: name, type }]) : rows.map((r, i) => (i === at ? Object.assign({}, r, { letters: text(r.letters) + ' ' + name }) : r));
+  };
+  const varRows = (state) => (state.vars && (state.vars.length || state.base) ? state.vars : defaultVars());
+  const undeclare = (rows, name) => rows.map((r) => { const ls = F.expandList(text(r.letters)); return ls.indexOf(name) === -1 ? r : Object.assign({}, r, { letters: ls.filter((x) => x !== name).join(' ') }); }).filter((r) => text(r.letters) || r.custom);
+  function withNames(state, names) {
+    let vars = varRows(state), consts = state.consts || [];
+    for (const d of names) {
+      if (d.instead) { vars = undeclare(vars, d.name); consts = undeclare(consts, d.name); } if (d.constant) consts = declare(consts, d.name, d.type); else vars = declare(vars, d.name, d.type); }
+    return Object.assign({}, state, { vars, consts });
+  }
+
+  // The words of the worksheet's trees that have no entry yet, in order.
+  function wordsWanted(state, set) {
+    const out = [];
+    if (!set) return out;
+    for (const g of state.groups) for (const t of g.trees) {
+      if (!text(t.tree) || checkBrackets(t.tree)) continue;
+      const w = checkWords(F.parseTree(text(t.tree)), set);
+      for (const u of w.unknown.concat(w.noden)) if (out.indexOf(u.word) === -1) out.push(u.word);
+    }
+    return out;
+  }
+
+  // A constant for a name whose own letter is taken: frodo ↝ fr, fro, … frodo.
+  function freeConstant(word, taken) {
+    const w = String(word).toLowerCase().replace(/[^a-z]/g, '');
+    for (let n = 2; n <= w.length; n++) if (!taken(w.slice(0, n))) return w.slice(0, n);
+    return null;
+  }
+
+  // A formula with its bound variables renamed, { was: is }.
+  function rebound(term, by) {
+    if (!term || typeof term !== 'object') return term;
+    if (Array.isArray(term)) return term.map((x) => rebound(x, by));
+    if (term.t === 'sym') return by[term.name] ? Object.assign({}, term, { name: by[term.name] }) : term;
+    const out = {};
+    Object.keys(term).forEach((k) => { out[k] = k === 'v' && typeof term.v === 'string' ? by[term.v] || term.v : rebound(term[k], by); });
+    return out;
+  }
+
+  /* entriesOffered(state, from) → { rows } or { error }. `from` is the state of
+     the other worksheet (openWorksheet). A row is
+       { at, words, den, term, type, status, note, wanted, names, renamed }
+     `status` is
+       'new'      this worksheet has none of these words
+       'differs'  it has another entry for one of them, which this one replaces
+       'here'     it has the entry already
+       'stopped'  it cannot come over, for the reason in `note`
+     `wanted` is true when a tree here has one of the words and no entry for it. */
+  function entriesOffered(state, from) {
+    const set = worksheetSet(Object.assign({}, state, { groups: [] })), there = worksheetSet(Object.assign({}, from, { groups: [] }));
+    if (!set || !there) return { error: 'The worksheet could not be read.' };
+    if (idiomOf(state) !== idiomOf(from)) return { error: idiomOf(from) ? 'This worksheet is composed by the rules of A Course in Semantics, and its entries go only into others of that kind.' : 'The worksheet being edited is composed by the rules of A Course in Semantics, and takes entries only from others of that kind.' };
+    const want = wordsWanted(state, set), sl = idiomOf(state) === 'aps', used = new Set();
+    set.lexList.forEach((e) => namesIn(e.term).forEach((n) => used.add(n)));
+    state.groups.forEach((g) => g.trees.forEach((t) => written(t.targets).forEach((x) => { const r = F.readTarget(set, x); if (r.term) namesIn(r.term).forEach((n) => used.add(n)); })));
+    // in the other worksheet, the entries each name stands in
+    const uses = {};
+    there.lexList.forEach((e) => namesIn(e.term).forEach((n) => { uses[n] = (uses[n] || 0) + 1; }));
+    const given = {};
+    const rows = [];
+    from.lex.forEach((row, at) => {
+      const words = wordsOf(row);
+      if (!words.length || !text(row.den) && row.kind === undefined) return;
+      const e = there.lex[words[0]], out = { at, words, den: text(row.den), type: e && e.type ? e.type : null, status: 'new', note: '', names: [], wanted: false };
+      rows.push(out);
+      const stop = (note) => { out.status = 'stopped'; out.note = note; };
+      if (row.kind !== undefined) {
+        const same = words.filter((w) => state.lex.some((r) => r.kind === row.kind && wordsOf(r).indexOf(w) !== -1)), other = words.filter((w) => same.indexOf(w) === -1 && set.lex[w]);
+        out.words = words.filter((w) => same.indexOf(w) === -1);
+        if (!out.words.length) { out.words = words; out.status = 'here'; } else if (other.length) { out.status = 'differs'; out.note = 'Replaces the entry for ' + listOf(other.map(code)) + '.'; }
+        out.wanted = out.status !== 'here' && out.words.some((w) => want.indexOf(w) !== -1);
+        return;
+      }
+      if (!e || !e.term || !e.type) { stop('The entry cannot be read in its own worksheet.'); return; }
+
+      // the names it needs
+      let term = e.term;
+      out.term = term;
+      const bare = term.t === 'sym' ? term.name : null;
+      if (bare && !sl && isConst(there, bare) && uses[bare] === 1 && !words.some((w) => sameEntry(set.lex[w], e))) {
+        const type = asWritten(e.type), held = set.lexList.find((x) => x.term && x.term.t === 'sym' && x.term.name === bare && !x.words.some((w) => words.indexOf(w) !== -1));
+        const clash = set.typeEnv[bare] !== undefined && (typeStr(set.typeEnv[bare]) !== typeStr(e.type) || !isConst(set, bare));
+        if (held || clash) {
+          const name = freeConstant(words[0], (n) => set.typeEnv[n] !== undefined || used.has(n) || given[n] || there.typeEnv[n] !== undefined || uses[n]);
+          if (name) {
+            given[name] = true;
+            term = { t: 'sym', name }; out.den = name; out.renamed = { from: bare, to: name }; out.names.push({ name, type, constant: true });
+            out.note = 'Comes in as ' + code(name) + ', since ' + code(bare) + ' is ' + (held ? 'the constant of ' + code(held.words[0]) : 'declared otherwise') + ' here.';
+          }
+        }
+      }
+      const by = {}, names = namesIn(term), free = new Set(E.freeVars(term));
+      if (!out.renamed) for (const n of names) {
+        const was = there.typeEnv[n], now = set.typeEnv[n];
+        if (was === undefined) continue;
+        const constant = isConst(there, n), type = asWritten(was);
+        if (now === undefined) { out.names.push({ name: n, type, constant }); continue; }
+        if (typeStr(now) === typeStr(was) && (isConst(set, n) === constant || !free.has(n))) continue;      // a binder makes its letter a variable
+        // a letter declared here and used nowhere, as a new worksheet's are, is
+        // declared again; a bound variable takes another letter of its type
+        if (!used.has(n)) { out.names.push({ name: n, type, constant, instead: true }); continue; }
+        if (!free.has(n) && !sl) {
+          const other = Object.keys(set.typeEnv).find((x) => !isConst(set, x) && typeStr(set.typeEnv[x]) === typeStr(was) && names.indexOf(x) === -1 && Object.keys(by).every((k) => by[k] !== x)
+            && (used.has(x) || !uses[x] || typeStr(there.typeEnv[x] || was) === typeStr(was)));   // or another entry may declare it again
+          if (other) { by[n] = other; continue; }
+        }
+        const kind = (c) => (c ? 'a constant' : 'a variable');
+        stop(typeStr(now) !== typeStr(was) ? code(n) + ' has type ' + code(typeStr(was)) + ' there and type ' + code(typeStr(now)) + ' here.' : code(n) + ' is ' + kind(constant) + ' there and ' + kind(!constant) + ' here.');
+        return;
+      }
+      if (Object.keys(by).length) { term = rebound(term, by); out.den = printMeaning(set, term); out.note = 'Written here with ' + listOf(Object.keys(by).map((k) => code(by[k]) + ' for ' + code(k))) + '.'; }
+
+      // read here, it has to be the same entry
+      const base = withNames(state, out.names), alone = (den) => { const s = worksheetSet(Object.assign({}, base, { groups: [], lex: [{ word: words[0], den }] })); return s && s.lex[words[0]]; };
+      const wanted = { term, type: e.type };
+      if (!sameEntry(alone(out.den), wanted)) {
+        const printed = printMeaning(set, term);
+        if (sameEntry(alone(printed), wanted)) out.den = printed;
+        else { stop('It would not have the same meaning in this worksheet.'); return; }
+      }
+      // and what it declares may not change an entry that is here
+      if (out.names.some((d) => used.has(d.name) || d.instead)) {
+        const after = worksheetSet(Object.assign({}, base, { groups: [] }));
+        const moved = after && set.lexList.find((x, i) => x.term && !sameEntry(x, after.lexList[i]));
+        if (moved) { stop('It declares ' + listOf(out.names.map((d) => code(d.name))) + ', which would change the entry for ' + code(moved.words[0]) + '.'); return; }
+      }
+
+      out.term = term;
+      const here = words.filter((w) => sameEntry(set.lex[w], wanted)), other = words.filter((w) => here.indexOf(w) === -1 && set.lex[w] && text(set.lex[w].src));
+      if (here.length === words.length) { out.status = 'here'; out.names = []; out.note = ''; return; }
+      out.words = words.filter((w) => here.indexOf(w) === -1);
+      if (other.length) { out.status = 'differs'; out.note = 'Replaces the entry for ' + listOf(other.map(code)) + '.' + (out.note ? ' ' + out.note : ''); }
+      out.wanted = out.words.some((w) => want.indexOf(w) !== -1);
+    });
+    return { rows };
+  }
+
+  // The state with the rows of `entriesOffered` numbered in `picked` (their `at`)
+  // taken in. A word that had an entry loses it to the one that comes.
+  function takeEntries(state, from, offered, picked) {
+    const rows = offered.filter((r) => picked.indexOf(r.at) !== -1 && (r.status === 'new' || r.status === 'differs'));
+    if (!rows.length) return state;
+    const names = [];
+    rows.forEach((r) => r.names.forEach((d) => { if (!names.some((x) => x.name === d.name)) names.push(d); }));
+    const next = withNames(state, names), coming = new Set(rows.reduce((a, r) => a.concat(r.words), []));
+    const kept = state.lex.map((l) => { const ws = wordsOf(l), stay = ws.filter((w) => !coming.has(w)); return stay.length === ws.length ? l : stay.length ? Object.assign({}, l, { word: stay.join(',') }) : null; })
+      .filter((l) => l && (text(l.word) || text(l.den)));
+    next.lex = kept.concat(rows.map((r) => {
+      const l = from.lex[r.at], src = l.src ? without(l.src, ['studentWrites', 'type']) : undefined;
+      return clean({ word: r.words.join(','), den: r.den, kind: l.kind, src });
+    }));
+    return next;
+  }
+
+  /* ---- the whole worksheet checked (S186) --------------------------------- */
+  // Everything the editor says beside the entries and the trees, in one list,
+  // with what belongs to no single place. An item is an issue of diagnoseTree's
+  // form with `at`: { title } | { row: i } | { group: i } | { tree: [i, k] } |
+  // { notes }. `checkSteps` gives the work in pieces, so that a page can draw
+  // between them; `checkWorksheet` does them all.
+  function checkSteps(state, opts) {
+    const o = opts || {}, set = worksheetSet(Object.assign({}, state, { groups: [] })), allow = set ? allowedOn(set) : {};
+    const put = (at, list) => list.filter(Boolean).map((x) => Object.assign({}, x, { at }));
+    const steps = [];
+    steps.push(() => {
+      const out = [];
+      if (!set) return put({ title: true }, [{ kind: 'unread', level: 'error', msg: 'The worksheet could not be read.' }]);
+      if (!text(state.title)) out.push(...put({ title: true }, [{ kind: 'notitle', level: 'warn', msg: 'The worksheet has no title. Students see “Custom Exercise”.' }]));
+      state.lex.forEach((row, i) => {
+        if (text(row.den) && !text(row.word)) out.push(...put({ row: i }, [{ kind: 'noword', level: 'warn', msg: 'An entry has no word, so the worksheet leaves it out: ' + code(text(row.den)) + '.' }]));
+        else out.push(...put({ row: i }, [diagnoseRow(row, i, state.lex, set)]));
+      });
+      if (!state.groups.some((g) => g.trees.some((t) => text(t.tree)))) out.push(...put({ group: 0 }, [{ kind: 'noexercise', level: 'error', msg: 'The worksheet has no derivation with a tree, so there is nothing for students to do.' }]));
+      return out;
+    });
+    state.groups.forEach((g, i) => {
+      const any = g.trees.some((t) => text(t.tree));
+      if (!any && state.groups.some((x) => x.trees.some((t) => text(t.tree)))) steps.push(() => put({ group: i }, [{ kind: 'empty', level: 'warn', msg: 'This exercise has no derivation with a tree. Students see its title with nothing under it.' }]));
+      g.trees.forEach((t, k) => {
+        if (!text(t.tree)) { if (text(t.instructions) && any) steps.push(() => put({ tree: [i, k] }, [{ kind: 'notree', level: 'warn', msg: 'This derivation has no tree, so the worksheet leaves it out.' }])); return; }
+        steps.push(() => put({ tree: [i, k] }, checkDerivation(t, set, allow, state.lex, o)));
+      });
+    });
+    return steps;
+  }
+  function checkDerivation(t, set, allow, lex, o) {
+    if (!set) return [];
+    let look; try { look = diagnoseTree(t.tree, set, allow, { composes: t.composes, targets: t.targets, lex }); } catch (e) { return [{ kind: 'read', level: 'error', msg: 'The tree could not be read: ' + e.message }]; }
+    const marked = t.composes === false, out = look.issues.filter((x) => x.level !== 'info');
+    const targets = written(t.targets), many = targets.length > 1;
+    if (t.section && o.sections && o.sections.indexOf(t.section) === -1) out.push({ kind: 'nosection', level: 'warn', msg: 'It is linked to § ' + t.section + ' of the notes, and the notes have no such section.' });
+    if (marked || look.stops || out.some((x) => x.level === 'error') || !targets.length) return out;
+    try {
+      const found = meaningsOf(t.tree, set, allow, { targets, budget: o.budget });
+      checkTargets(targets, set, found, t.targetsMode).forEach((c) => { if (c.issue && c.issue.level !== 'info') out.push(Object.assign({}, c.issue, many ? { msg: (c.label ? '“' + c.label + '”: ' : code(c.formula) + ': ') + c.issue.msg } : {})); });
+      if (many && t.targetsMode !== 'any' && t.targetsRoutes === 'both' && set.idiom !== 'aps') out.push(...routeIssues(t.tree, set, allow, targets, { targets, budget: o.budget }).filter((x) => x.level !== 'info'));
+    } catch (e) { /* the tree's own messages stand */ }
+    return out;
+  }
+  const checkWorksheet = (state, opts) => checkSteps(state, opts).reduce((a, step) => a.concat(step()), []);
+
   /* ---- Assign & share (S115) ---------------------------------------------- */
   // The worksheets of a hosted version, as rows. A row is the version's own copy
   // of the worksheet, which its instructor may have edited: the library's
@@ -1112,5 +1339,6 @@
     meaningsOf, printMeaning, scopeName, writeTarget, checkTargets, routesMissing, routeIssues, checkBrackets, diagnoseTree, diagnoseRow, nearestWord, replaceWord,
     treeSpans, treePicture, treePlaces, pathAtCaret, chooseNode, joinNodes, renameNode, liftNode, dropNodes, labelsIn,
     assignedRows, assignedBundle, contentStamp, keyed,
+    entriesOffered, takeEntries, wordsWanted, checkSteps, checkWorksheet,
   };
 })();

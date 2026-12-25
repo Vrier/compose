@@ -887,6 +887,21 @@ editor's model; `editor.jsx` is its views.
 - Test (`launchCustom` in `app.jsx`) opens the whole worksheet as a custom set
   with `test: true`: the student's view even in teacher mode (`asTeacher`), keys
   under `custom<n>/`, dropped at the next launch and never counted.
+- **Entries from another worksheet** (S186): `entriesOffered(state, from)` says for each
+  entry of another worksheet whether it is new, here already, another entry for a word
+  that has one, or stopped, with the reason; `takeEntries` brings the chosen ones in with
+  the names they need. The one rule is that an entry means here what it meant there:
+  `alone` reads it in this worksheet and compares, whatever the steps before it decided.
+  A letter this worksheet uses nowhere is declared again (`instead`), a bound one that is
+  in use takes another of its type, and a constant that is another word's gets a new name.
+  `BringEntries` in `editor.jsx` is the box, and `editorSources` in `app.jsx` its list.
+- **The check of a worksheet** (S186): `checkSteps(state, { budget, sections })` gives the
+  work in pieces and `checkWorksheet` does it at once. It says nothing of its own about an
+  entry or a tree: it collects what `diagnoseRow`, `diagnoseTree`, `checkTargets` and
+  `routeIssues` say, leaves out `info`, and adds what belongs to no single place. A new
+  message of theirs is in it at once. It has to find nothing in the library, or an
+  instructor would be stopped for no reason. Host & get code and Save to server go through
+  `checked` (`FileEditor`); findings let go once do not stop the next save (`letGo`).
 - `test/authoring.mjs` (in `npm test`) round-trips every library worksheet,
   compares the switches with the rules the app applies, and checks every message
   and that its repair repairs.

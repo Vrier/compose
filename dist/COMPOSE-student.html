@@ -3996,6 +3996,47 @@ html.kb-up .sheet-backdrop { inset: auto; left: 0; right: 0; top: var(--vvt, 0);
 /* while an entry is written its own buttons lead on */
 .app.is-mobile .dock:has(.entry-writer) > .focus-pager { display: none; }
 
+/* ---- S186: entries from another worksheet, and the whole worksheet checked --- */
+.fe-lex-head-actions { flex-wrap: wrap; justify-content: flex-end; }
+.ul-dialog.fe-bring { max-width: 660px; max-height: calc(100dvh - 40px); display: flex; flex-direction: column; gap: 10px; }
+.fe-bring-from { display: flex; flex-wrap: wrap; gap: 8px; }
+.fe-bring-from .fe-vt-sel { flex: 1 1 240px; min-width: 0; min-height: 36px; font-size: 14px; }
+.fe-bring-says { font-size: 13px; line-height: 1.45; color: var(--ink-soft); }
+.fe-bring-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.fe-bring-tools .fe-exp-input { flex: 1 1 180px; min-width: 0; min-height: 32px; }
+.fe-bring-list { flex: 1 1 auto; min-height: 90px; overflow-y: auto; border: var(--bw) solid var(--line); border-radius: 10px; }
+.fe-bring-row { display: grid; grid-template-columns: 20px minmax(90px, 1fr) minmax(0, 1.7fr) 118px; gap: 2px 10px; align-items: baseline; padding: 7px 11px; font-size: 13px; cursor: pointer; }
+.fe-bring-row + .fe-bring-row { border-top: var(--bw) solid var(--line-soft); }
+.fe-bring-row:hover { background: var(--hover); }
+.fe-bring-row.on { background: var(--accent-soft); }
+.fe-bring-row.here, .fe-bring-row.stopped { cursor: default; }
+.fe-bring-row.here > span, .fe-bring-row.stopped > span { color: var(--muted); }
+.fe-bring-row input { accent-color: var(--accent); align-self: center; }
+.fe-bring-word { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.fe-bring-word .fe-means-tag { margin-left: 7px; }
+.fe-bring-den { color: var(--ink-soft); overflow-wrap: anywhere; }
+.fe-bring-type { font-size: 12px; font-style: italic; color: var(--muted); overflow-wrap: anywhere; text-align: right; }
+.fe-bring-note { grid-column: 2 / -1; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+.fe-bring-none { padding: 14px; font-size: 13px; color: var(--muted); }
+.fe-bring-foot { display: flex; justify-content: flex-end; gap: 8px; }
+.app.is-mobile .ul-dialog.fe-bring { max-height: 92dvh; }
+.app.is-mobile .fe-bring .fe-vt-sel, .app.is-mobile .fe-bring .fe-exp-input { font-size: 16px; min-height: 44px; }
+.app.is-mobile .fe-bring-row { grid-template-columns: 24px minmax(0, 1fr) auto; padding: 10px 11px; }
+.app.is-mobile .fe-bring-den { grid-column: 2 / -1; grid-row: 2; }
+.app.is-mobile .fe-bring-foot > button { flex: 1; min-height: 44px; }
+.fe-check-btn.on { background: var(--panel-2); }
+.fe-check { flex-shrink: 0; max-height: 38vh; display: flex; flex-direction: column; background: var(--panel); border-bottom: var(--bw) solid var(--line); }
+.fe-check-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 8px 20px; font-size: 13.5px; color: var(--ink-soft); }
+.fe-check-head h2 { margin: 0; font-size: 14.5px; font-weight: 600; color: var(--ink); outline: none; }
+.fe-check-acts { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
+.fe-check-list { list-style: none; margin: 0; padding: 0 20px 10px; overflow-y: auto; }
+.fe-check-list li { display: grid; grid-template-columns: minmax(140px, 260px) minmax(0, 1fr); gap: 2px 14px; align-items: baseline; padding: 6px 0; border-top: var(--bw) solid var(--line-soft); }
+.fe-check-where { justify-self: start; max-width: 100%; border: 0; background: none; padding: 3px 0; font: inherit; font-size: 13.5px; text-align: left; color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; overflow-wrap: anywhere; }
+.app.is-mobile .fe-check { max-height: 46vh; }
+.app.is-mobile .fe-check-head, .app.is-mobile .fe-check-list { padding-left: 14px; padding-right: 14px; }
+.app.is-mobile .fe-check-list li { grid-template-columns: minmax(0, 1fr); }
+.app.is-mobile .fe-check-where { min-height: 34px; }
+
 
 /* ===========================================================================
    lingdown.css — typesetting for the lingdown engine. Themable via --ld-*
@@ -13036,6 +13077,233 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     return null;
   }
 
+  /* ---- entries from another worksheet (S186) ------------------------------ */
+  // An entry is brought over when it means there what it means here: the letters
+  // of its formula need the types they had, and a constant or a variable stays
+  // one. What this worksheet does not declare yet comes with the entry; what it
+  // declares otherwise stops it, with the reason.
+
+  const wordsOf = (row) => text(row && row.word).split(',').map((w) => w.trim()).filter(Boolean);
+  // Every name in a formula, bound or free.
+  function namesIn(term) {
+    const out = new Set();
+    (function walk(x) {
+      if (!x || typeof x !== 'object') return;
+      if (Array.isArray(x)) { x.forEach(walk); return; }
+      if (x.t === 'sym') out.add(x.name);
+      if (typeof x.v === 'string') out.add(x.v);
+      Object.keys(x).forEach((k) => { if (k !== 'o') walk(x[k]); });
+    })(term);
+    return Array.from(out);
+  }
+  const asWritten = (ty) => typeStr(ty).replace(/⟨/g, '<').replace(/⟩/g, '>');
+  // a letter of both lists is what was declared last, a variable: p in `a-s : e` and `p q : t`
+  const isConst = (set, n) => !!set.constEnv && set.constEnv[n] !== undefined && (set.typeEnv[n] === undefined || typeStr(set.typeEnv[n]) === typeStr(set.constEnv[n]));
+  const sameEntry = (a, b) => !!(a && b && a.term && b.term && a.type && b.type && typeStr(a.type) === typeStr(b.type) && E.equivACη(a.term, b.term));
+  const declare = (rows, name, type) => {
+    const at = rows.findIndex((r) => normType(r.type) === type);
+    return at === -1 ? rows.concat([{ letters: name, type }]) : rows.map((r, i) => (i === at ? Object.assign({}, r, { letters: text(r.letters) + ' ' + name }) : r));
+  };
+  const varRows = (state) => (state.vars && (state.vars.length || state.base) ? state.vars : defaultVars());
+  const undeclare = (rows, name) => rows.map((r) => { const ls = F.expandList(text(r.letters)); return ls.indexOf(name) === -1 ? r : Object.assign({}, r, { letters: ls.filter((x) => x !== name).join(' ') }); }).filter((r) => text(r.letters) || r.custom);
+  function withNames(state, names) {
+    let vars = varRows(state), consts = state.consts || [];
+    for (const d of names) {
+      if (d.instead) { vars = undeclare(vars, d.name); consts = undeclare(consts, d.name); } if (d.constant) consts = declare(consts, d.name, d.type); else vars = declare(vars, d.name, d.type); }
+    return Object.assign({}, state, { vars, consts });
+  }
+
+  // The words of the worksheet's trees that have no entry yet, in order.
+  function wordsWanted(state, set) {
+    const out = [];
+    if (!set) return out;
+    for (const g of state.groups) for (const t of g.trees) {
+      if (!text(t.tree) || checkBrackets(t.tree)) continue;
+      const w = checkWords(F.parseTree(text(t.tree)), set);
+      for (const u of w.unknown.concat(w.noden)) if (out.indexOf(u.word) === -1) out.push(u.word);
+    }
+    return out;
+  }
+
+  // A constant for a name whose own letter is taken: frodo ↝ fr, fro, … frodo.
+  function freeConstant(word, taken) {
+    const w = String(word).toLowerCase().replace(/[^a-z]/g, '');
+    for (let n = 2; n <= w.length; n++) if (!taken(w.slice(0, n))) return w.slice(0, n);
+    return null;
+  }
+
+  // A formula with its bound variables renamed, { was: is }.
+  function rebound(term, by) {
+    if (!term || typeof term !== 'object') return term;
+    if (Array.isArray(term)) return term.map((x) => rebound(x, by));
+    if (term.t === 'sym') return by[term.name] ? Object.assign({}, term, { name: by[term.name] }) : term;
+    const out = {};
+    Object.keys(term).forEach((k) => { out[k] = k === 'v' && typeof term.v === 'string' ? by[term.v] || term.v : rebound(term[k], by); });
+    return out;
+  }
+
+  /* entriesOffered(state, from) → { rows } or { error }. `from` is the state of
+     the other worksheet (openWorksheet). A row is
+       { at, words, den, term, type, status, note, wanted, names, renamed }
+     `status` is
+       'new'      this worksheet has none of these words
+       'differs'  it has another entry for one of them, which this one replaces
+       'here'     it has the entry already
+       'stopped'  it cannot come over, for the reason in `note`
+     `wanted` is true when a tree here has one of the words and no entry for it. */
+  function entriesOffered(state, from) {
+    const set = worksheetSet(Object.assign({}, state, { groups: [] })), there = worksheetSet(Object.assign({}, from, { groups: [] }));
+    if (!set || !there) return { error: 'The worksheet could not be read.' };
+    if (idiomOf(state) !== idiomOf(from)) return { error: idiomOf(from) ? 'This worksheet is composed by the rules of A Course in Semantics, and its entries go only into others of that kind.' : 'The worksheet being edited is composed by the rules of A Course in Semantics, and takes entries only from others of that kind.' };
+    const want = wordsWanted(state, set), sl = idiomOf(state) === 'aps', used = new Set();
+    set.lexList.forEach((e) => namesIn(e.term).forEach((n) => used.add(n)));
+    state.groups.forEach((g) => g.trees.forEach((t) => written(t.targets).forEach((x) => { const r = F.readTarget(set, x); if (r.term) namesIn(r.term).forEach((n) => used.add(n)); })));
+    // in the other worksheet, the entries each name stands in
+    const uses = {};
+    there.lexList.forEach((e) => namesIn(e.term).forEach((n) => { uses[n] = (uses[n] || 0) + 1; }));
+    const given = {};
+    const rows = [];
+    from.lex.forEach((row, at) => {
+      const words = wordsOf(row);
+      if (!words.length || !text(row.den) && row.kind === undefined) return;
+      const e = there.lex[words[0]], out = { at, words, den: text(row.den), type: e && e.type ? e.type : null, status: 'new', note: '', names: [], wanted: false };
+      rows.push(out);
+      const stop = (note) => { out.status = 'stopped'; out.note = note; };
+      if (row.kind !== undefined) {
+        const same = words.filter((w) => state.lex.some((r) => r.kind === row.kind && wordsOf(r).indexOf(w) !== -1)), other = words.filter((w) => same.indexOf(w) === -1 && set.lex[w]);
+        out.words = words.filter((w) => same.indexOf(w) === -1);
+        if (!out.words.length) { out.words = words; out.status = 'here'; } else if (other.length) { out.status = 'differs'; out.note = 'Replaces the entry for ' + listOf(other.map(code)) + '.'; }
+        out.wanted = out.status !== 'here' && out.words.some((w) => want.indexOf(w) !== -1);
+        return;
+      }
+      if (!e || !e.term || !e.type) { stop('The entry cannot be read in its own worksheet.'); return; }
+
+      // the names it needs
+      let term = e.term;
+      out.term = term;
+      const bare = term.t === 'sym' ? term.name : null;
+      if (bare && !sl && isConst(there, bare) && uses[bare] === 1 && !words.some((w) => sameEntry(set.lex[w], e))) {
+        const type = asWritten(e.type), held = set.lexList.find((x) => x.term && x.term.t === 'sym' && x.term.name === bare && !x.words.some((w) => words.indexOf(w) !== -1));
+        const clash = set.typeEnv[bare] !== undefined && (typeStr(set.typeEnv[bare]) !== typeStr(e.type) || !isConst(set, bare));
+        if (held || clash) {
+          const name = freeConstant(words[0], (n) => set.typeEnv[n] !== undefined || used.has(n) || given[n] || there.typeEnv[n] !== undefined || uses[n]);
+          if (name) {
+            given[name] = true;
+            term = { t: 'sym', name }; out.den = name; out.renamed = { from: bare, to: name }; out.names.push({ name, type, constant: true });
+            out.note = 'Comes in as ' + code(name) + ', since ' + code(bare) + ' is ' + (held ? 'the constant of ' + code(held.words[0]) : 'declared otherwise') + ' here.';
+          }
+        }
+      }
+      const by = {}, names = namesIn(term), free = new Set(E.freeVars(term));
+      if (!out.renamed) for (const n of names) {
+        const was = there.typeEnv[n], now = set.typeEnv[n];
+        if (was === undefined) continue;
+        const constant = isConst(there, n), type = asWritten(was);
+        if (now === undefined) { out.names.push({ name: n, type, constant }); continue; }
+        if (typeStr(now) === typeStr(was) && (isConst(set, n) === constant || !free.has(n))) continue;      // a binder makes its letter a variable
+        // a letter declared here and used nowhere, as a new worksheet's are, is
+        // declared again; a bound variable takes another letter of its type
+        if (!used.has(n)) { out.names.push({ name: n, type, constant, instead: true }); continue; }
+        if (!free.has(n) && !sl) {
+          const other = Object.keys(set.typeEnv).find((x) => !isConst(set, x) && typeStr(set.typeEnv[x]) === typeStr(was) && names.indexOf(x) === -1 && Object.keys(by).every((k) => by[k] !== x)
+            && (used.has(x) || !uses[x] || typeStr(there.typeEnv[x] || was) === typeStr(was)));   // or another entry may declare it again
+          if (other) { by[n] = other; continue; }
+        }
+        const kind = (c) => (c ? 'a constant' : 'a variable');
+        stop(typeStr(now) !== typeStr(was) ? code(n) + ' has type ' + code(typeStr(was)) + ' there and type ' + code(typeStr(now)) + ' here.' : code(n) + ' is ' + kind(constant) + ' there and ' + kind(!constant) + ' here.');
+        return;
+      }
+      if (Object.keys(by).length) { term = rebound(term, by); out.den = printMeaning(set, term); out.note = 'Written here with ' + listOf(Object.keys(by).map((k) => code(by[k]) + ' for ' + code(k))) + '.'; }
+
+      // read here, it has to be the same entry
+      const base = withNames(state, out.names), alone = (den) => { const s = worksheetSet(Object.assign({}, base, { groups: [], lex: [{ word: words[0], den }] })); return s && s.lex[words[0]]; };
+      const wanted = { term, type: e.type };
+      if (!sameEntry(alone(out.den), wanted)) {
+        const printed = printMeaning(set, term);
+        if (sameEntry(alone(printed), wanted)) out.den = printed;
+        else { stop('It would not have the same meaning in this worksheet.'); return; }
+      }
+      // and what it declares may not change an entry that is here
+      if (out.names.some((d) => used.has(d.name) || d.instead)) {
+        const after = worksheetSet(Object.assign({}, base, { groups: [] }));
+        const moved = after && set.lexList.find((x, i) => x.term && !sameEntry(x, after.lexList[i]));
+        if (moved) { stop('It declares ' + listOf(out.names.map((d) => code(d.name))) + ', which would change the entry for ' + code(moved.words[0]) + '.'); return; }
+      }
+
+      out.term = term;
+      const here = words.filter((w) => sameEntry(set.lex[w], wanted)), other = words.filter((w) => here.indexOf(w) === -1 && set.lex[w] && text(set.lex[w].src));
+      if (here.length === words.length) { out.status = 'here'; out.names = []; out.note = ''; return; }
+      out.words = words.filter((w) => here.indexOf(w) === -1);
+      if (other.length) { out.status = 'differs'; out.note = 'Replaces the entry for ' + listOf(other.map(code)) + '.' + (out.note ? ' ' + out.note : ''); }
+      out.wanted = out.words.some((w) => want.indexOf(w) !== -1);
+    });
+    return { rows };
+  }
+
+  // The state with the rows of `entriesOffered` numbered in `picked` (their `at`)
+  // taken in. A word that had an entry loses it to the one that comes.
+  function takeEntries(state, from, offered, picked) {
+    const rows = offered.filter((r) => picked.indexOf(r.at) !== -1 && (r.status === 'new' || r.status === 'differs'));
+    if (!rows.length) return state;
+    const names = [];
+    rows.forEach((r) => r.names.forEach((d) => { if (!names.some((x) => x.name === d.name)) names.push(d); }));
+    const next = withNames(state, names), coming = new Set(rows.reduce((a, r) => a.concat(r.words), []));
+    const kept = state.lex.map((l) => { const ws = wordsOf(l), stay = ws.filter((w) => !coming.has(w)); return stay.length === ws.length ? l : stay.length ? Object.assign({}, l, { word: stay.join(',') }) : null; })
+      .filter((l) => l && (text(l.word) || text(l.den)));
+    next.lex = kept.concat(rows.map((r) => {
+      const l = from.lex[r.at], src = l.src ? without(l.src, ['studentWrites', 'type']) : undefined;
+      return clean({ word: r.words.join(','), den: r.den, kind: l.kind, src });
+    }));
+    return next;
+  }
+
+  /* ---- the whole worksheet checked (S186) --------------------------------- */
+  // Everything the editor says beside the entries and the trees, in one list,
+  // with what belongs to no single place. An item is an issue of diagnoseTree's
+  // form with `at`: { title } | { row: i } | { group: i } | { tree: [i, k] } |
+  // { notes }. `checkSteps` gives the work in pieces, so that a page can draw
+  // between them; `checkWorksheet` does them all.
+  function checkSteps(state, opts) {
+    const o = opts || {}, set = worksheetSet(Object.assign({}, state, { groups: [] })), allow = set ? allowedOn(set) : {};
+    const put = (at, list) => list.filter(Boolean).map((x) => Object.assign({}, x, { at }));
+    const steps = [];
+    steps.push(() => {
+      const out = [];
+      if (!set) return put({ title: true }, [{ kind: 'unread', level: 'error', msg: 'The worksheet could not be read.' }]);
+      if (!text(state.title)) out.push(...put({ title: true }, [{ kind: 'notitle', level: 'warn', msg: 'The worksheet has no title. Students see “Custom Exercise”.' }]));
+      state.lex.forEach((row, i) => {
+        if (text(row.den) && !text(row.word)) out.push(...put({ row: i }, [{ kind: 'noword', level: 'warn', msg: 'An entry has no word, so the worksheet leaves it out: ' + code(text(row.den)) + '.' }]));
+        else out.push(...put({ row: i }, [diagnoseRow(row, i, state.lex, set)]));
+      });
+      if (!state.groups.some((g) => g.trees.some((t) => text(t.tree)))) out.push(...put({ group: 0 }, [{ kind: 'noexercise', level: 'error', msg: 'The worksheet has no derivation with a tree, so there is nothing for students to do.' }]));
+      return out;
+    });
+    state.groups.forEach((g, i) => {
+      const any = g.trees.some((t) => text(t.tree));
+      if (!any && state.groups.some((x) => x.trees.some((t) => text(t.tree)))) steps.push(() => put({ group: i }, [{ kind: 'empty', level: 'warn', msg: 'This exercise has no derivation with a tree. Students see its title with nothing under it.' }]));
+      g.trees.forEach((t, k) => {
+        if (!text(t.tree)) { if (text(t.instructions) && any) steps.push(() => put({ tree: [i, k] }, [{ kind: 'notree', level: 'warn', msg: 'This derivation has no tree, so the worksheet leaves it out.' }])); return; }
+        steps.push(() => put({ tree: [i, k] }, checkDerivation(t, set, allow, state.lex, o)));
+      });
+    });
+    return steps;
+  }
+  function checkDerivation(t, set, allow, lex, o) {
+    if (!set) return [];
+    let look; try { look = diagnoseTree(t.tree, set, allow, { composes: t.composes, targets: t.targets, lex }); } catch (e) { return [{ kind: 'read', level: 'error', msg: 'The tree could not be read: ' + e.message }]; }
+    const marked = t.composes === false, out = look.issues.filter((x) => x.level !== 'info');
+    const targets = written(t.targets), many = targets.length > 1;
+    if (t.section && o.sections && o.sections.indexOf(t.section) === -1) out.push({ kind: 'nosection', level: 'warn', msg: 'It is linked to § ' + t.section + ' of the notes, and the notes have no such section.' });
+    if (marked || look.stops || out.some((x) => x.level === 'error') || !targets.length) return out;
+    try {
+      const found = meaningsOf(t.tree, set, allow, { targets, budget: o.budget });
+      checkTargets(targets, set, found, t.targetsMode).forEach((c) => { if (c.issue && c.issue.level !== 'info') out.push(Object.assign({}, c.issue, many ? { msg: (c.label ? '“' + c.label + '”: ' : code(c.formula) + ': ') + c.issue.msg } : {})); });
+      if (many && t.targetsMode !== 'any' && t.targetsRoutes === 'both' && set.idiom !== 'aps') out.push(...routeIssues(t.tree, set, allow, targets, { targets, budget: o.budget }).filter((x) => x.level !== 'info'));
+    } catch (e) { /* the tree's own messages stand */ }
+    return out;
+  }
+  const checkWorksheet = (state, opts) => checkSteps(state, opts).reduce((a, step) => a.concat(step()), []);
+
   /* ---- Assign & share (S115) ---------------------------------------------- */
   // The worksheets of a hosted version, as rows. A row is the version's own copy
   // of the worksheet, which its instructor may have edited: the library's
@@ -13082,6 +13350,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     meaningsOf, printMeaning, scopeName, writeTarget, checkTargets, routesMissing, routeIssues, checkBrackets, diagnoseTree, diagnoseRow, nearestWord, replaceWord,
     treeSpans, treePicture, treePlaces, pathAtCaret, chooseNode, joinNodes, renameNode, liftNode, dropNodes, labelsIn,
     assignedRows, assignedBundle, contentStamp, keyed,
+    entriesOffered, takeEntries, wordsWanted, checkSteps, checkWorksheet,
   };
 })();
 
@@ -18029,7 +18298,7 @@ function ConstTypesPanel({ consts, setConsts, std }) {
     ), /* @__PURE__ */ React.createElement("span", { className: "fe-vt-badge" }, badge || (r.type ? /* @__PURE__ */ React.createElement("span", { className: "fe-type-err", title: "Unrecognised type" }, "\u2715") : null)), /* @__PURE__ */ React.createElement("button", { className: "fe-del-btn", onClick: () => del(i), title: "Remove" }, "\xD7"));
   })), /* @__PURE__ */ React.createElement("div", { className: "fe-vt-actions" }, /* @__PURE__ */ React.createElement("button", { className: "fe-vt-add", onClick: () => add("", "e") }, "+ Add constant")), /* @__PURE__ */ React.createElement("div", { className: "fe-vt-hint" }, "Declare constants and their types, as in ", /* @__PURE__ */ React.createElement("code", null, "R : <s,<s,t>>"), ". ", std === false ? "This worksheet declares only the constants listed here." : /* @__PURE__ */ React.createElement(React.Fragment, null, "The letters ", /* @__PURE__ */ React.createElement("code", null, "a"), " to ", /* @__PURE__ */ React.createElement("code", null, "s"), " (without ", /* @__PURE__ */ React.createElement("code", null, "e"), ") are entities already."), " A type set in the lexicon\u2019s Type column overrides this.")));
 }
-function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, trialSet, goTo }) {
+function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, trialSet, goTo, onBring }) {
   const tableRef = React.useRef(null);
   React.useEffect(() => {
     if (!goTo || !goTo.n) return;
@@ -18088,7 +18357,7 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, tria
     },
     /* @__PURE__ */ React.createElement("span", { className: "fe-tpl-word mono" }, it.word.split(",")[0]),
     /* @__PURE__ */ React.createElement("span", { className: "fe-tpl-den mono" }, it.den)
-  )))))), /* @__PURE__ */ React.createElement("button", { className: "fe-add-btn", onClick: addRow }, "+ Add entry"))), /* @__PURE__ */ React.createElement("div", { className: "fe-lex-table", ref: tableRef }, /* @__PURE__ */ React.createElement("div", { className: "fe-lex-header" }, /* @__PURE__ */ React.createElement("span", null, "Word(s)"), /* @__PURE__ */ React.createElement("span", null, "Denotation"), /* @__PURE__ */ React.createElement("span", { className: "fe-lh-type" }, "Type"), /* @__PURE__ */ React.createElement("span", null), /* @__PURE__ */ React.createElement("span", null)), lex.map((row, i) => {
+  )))))), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-add-btn", onClick: onBring, title: "Choose entries from the lexicon of another worksheet" }, "+ From a worksheet"), /* @__PURE__ */ React.createElement("button", { className: "fe-add-btn", onClick: addRow }, "+ Add entry"))), /* @__PURE__ */ React.createElement("div", { className: "fe-lex-table", ref: tableRef }, /* @__PURE__ */ React.createElement("div", { className: "fe-lex-header" }, /* @__PURE__ */ React.createElement("span", null, "Word(s)"), /* @__PURE__ */ React.createElement("span", null, "Denotation"), /* @__PURE__ */ React.createElement("span", { className: "fe-lh-type" }, "Type"), /* @__PURE__ */ React.createElement("span", null), /* @__PURE__ */ React.createElement("span", null)), lex.map((row, i) => {
     const w0 = row.word.split(",")[0].trim();
     const entry = trialSet && w0 && row.den.trim() ? trialSet.lex[w0] : null;
     const issue = Authoring.diagnoseRow(row, i, lex, trialSet);
@@ -18303,7 +18572,7 @@ function DerivationRow({ item, id, set, allow, lex, sections, drawn, labels, onC
   const found = React.useMemo(() => {
     if (!set || !look || marked || !has || look.issues.some((x) => x.level === "error") || look.stops) return null;
     try {
-      const r = Authoring.meaningsOf(item.tree, set, allow, { targets: nTargets ? ["x", "y"] : [], budget: 120 });
+      const r = Authoring.meaningsOf(item.tree, set, allow, { targets: JSON.parse(targets).filter(Boolean), budget: 120 });
       const near = r.list.filter((m) => !m.far).map((m) => ({ ...m, name: "" })), far = r.list.filter((m) => m.far);
       if (near.length > 1) near.forEach((m) => {
         m.name = Authoring.scopeName(item.tree, set, m.term);
@@ -18339,7 +18608,7 @@ function DerivationRow({ item, id, set, allow, lex, sections, drawn, labels, onC
   const targeted = (i) => checks.some((c) => c.met === i);
   const meaningRow = (m, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "fe-tree-ok" }, /* @__PURE__ */ React.createElement("span", { className: "fe-msg-ico", title: "A meaning the tree can have under this worksheet's rules" }, "\u2713"), /* @__PURE__ */ React.createElement("span", { className: "fe-means" }, /* @__PURE__ */ React.createElement(Notation, { ast: m.term, mode: notation }), " ", /* @__PURE__ */ React.createElement("span", { className: "fe-means-ty" }, ": ", /* @__PURE__ */ React.createElement(TypeBadge, { type: m.type })), (m.raised > 0 || m.shifts.length > 0) && /* @__PURE__ */ React.createElement("span", { className: "fe-means-by" }, m.raised > 0 && m.shifts.length > 0 ? "by raising and a type shift" : m.raised > 0 ? "by raising" : "by a type shift")), found && (targeted(i) ? /* @__PURE__ */ React.createElement("span", { className: "fe-means-tag" }, "target") : /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: () => useMeanings([m]) }, outOfReach ? "Use this instead" : checks.some((c) => c.formula) ? "Use this too" : "Use this meaning")));
   const issues = none ? [{ kind: "notree", level: "info", msg: "No tree yet. The worksheet leaves this derivation out until it has one." }] : (look && look.issues || []).filter((x) => !(x.kind === "byhand" && shown.length) && !(x.kind === "nobracket" && drawn));
-  return /* @__PURE__ */ React.createElement("div", { className: "fe-tree-item" }, /* @__PURE__ */ React.createElement("div", { className: "fe-tree-row" }, /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { className: "fe-tree-item", "data-deriv": id.replace(/^fe-d-/, "") }, /* @__PURE__ */ React.createElement("div", { className: "fe-tree-row" }, /* @__PURE__ */ React.createElement(
     "input",
     {
       className: "fe-tree-inst",
@@ -18553,6 +18822,173 @@ function ExercisesPanel({ groups, setGroups, trialSet, allow, lex, onTest, onFix
     }
   ))), /* @__PURE__ */ React.createElement("button", { className: "fe-add-tree-btn", onClick: () => addTree(i) }, "+ Add derivation")))));
 }
+function BringEntries({ state, sources, loadSource, onTake, onClose }) {
+  const [key, setKey] = useState("");
+  const [from, setFrom] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [picked, setPicked] = useState([]);
+  const [find, setFind] = useState("");
+  const boxRef = React.useRef(null), firstRef = React.useRef(null), asked = React.useRef(0);
+  useEffect(() => {
+    const opener = document.activeElement;
+    if (firstRef.current) firstRef.current.focus();
+    return () => {
+      try {
+        if (opener && opener.focus) opener.focus();
+      } catch (e) {
+      }
+    };
+  }, []);
+  const colls = React.useMemo(() => {
+    const by = [];
+    (sources || []).forEach((w) => {
+      const c = by.find((x) => x.name === w.coll);
+      if (c) c.list.push(w);
+      else by.push({ name: w.coll, list: [w] });
+    });
+    return by;
+  }, [sources]);
+  function read(name, text) {
+    setFind("");
+    setPicked([]);
+    const got = Authoring.openWorksheet(text);
+    if (got.error) {
+      setFrom({ error: "\u201C" + name + "\u201D was not opened. " + got.error });
+      return;
+    }
+    const offer = Authoring.entriesOffered(state, got.state);
+    if (offer.error) {
+      setFrom({ error: offer.error });
+      return;
+    }
+    setFrom({ name, state: got.state, rows: offer.rows });
+    setPicked(offer.rows.filter((r) => r.wanted && r.status === "new").map((r) => r.at));
+  }
+  async function choose(k) {
+    setKey(k);
+    setFrom(null);
+    setPicked([]);
+    const w = (sources || []).find((x) => x.key === k), turn = ++asked.current;
+    if (!w) return;
+    if (w.text) {
+      read(w.title, w.text);
+      return;
+    }
+    setBusy(true);
+    try {
+      const text = await loadSource(w);
+      if (turn === asked.current) read(w.title, text);
+    } catch (e) {
+      if (turn === asked.current) setFrom({ error: "\u201C" + w.title + "\u201D could not be fetched. Check your connection and choose it again." });
+    }
+    if (turn === asked.current) setBusy(false);
+  }
+  function fromFile() {
+    const inp = document.createElement("input");
+    inp.type = "file";
+    inp.accept = ".json,.compose.json,.txt";
+    inp.onchange = async () => {
+      const f = inp.files[0];
+      if (!f) return;
+      asked.current++;
+      setBusy(false);
+      setKey("");
+      read(f.name, await f.text());
+    };
+    inp.click();
+  }
+  const rows = from && from.rows || [], open = (r) => r.status === "new" || r.status === "differs";
+  const q = find.trim().toLowerCase();
+  const shown = rows.filter((r) => !q || r.words.some((w) => w.toLowerCase().indexOf(q) !== -1) || r.den.toLowerCase().indexOf(q) !== -1).map((r, i) => [r, i]).sort((a, b) => b[0].wanted - a[0].wanted || open(b[0]) - open(a[0]) || a[1] - b[1]).map((x) => x[0]);
+  const fresh = shown.filter((r) => r.status === "new").map((r) => r.at), allIn = fresh.length > 0 && fresh.every((at) => picked.indexOf(at) !== -1);
+  const flip = (at) => setPicked((p) => p.indexOf(at) === -1 ? p.concat([at]) : p.filter((x) => x !== at));
+  const wanted = rows.filter((r) => r.wanted).length;
+  const STATUS = { here: "Already in this worksheet", differs: "Another entry here", stopped: "Cannot come over" };
+  return /* @__PURE__ */ React.createElement("div", { className: "pal-scrim ul-scrim", onClick: onClose }, /* @__PURE__ */ React.createElement(
+    "div",
+    {
+      className: "ul-dialog fe-bring",
+      ref: boxRef,
+      role: "dialog",
+      "aria-modal": "true",
+      "aria-label": "Entries from another worksheet",
+      onClick: (e) => e.stopPropagation(),
+      onKeyDown: (e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          onClose();
+          return;
+        }
+        window.composeKeepTabIn(e, boxRef.current);
+      }
+    },
+    /* @__PURE__ */ React.createElement("div", { className: "ul-head" }, /* @__PURE__ */ React.createElement("div", { className: "ul-title" }, "Entries from another worksheet"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "ul-x", "aria-label": "Close", onClick: onClose }, "\u2715")),
+    /* @__PURE__ */ React.createElement("div", { className: "fe-bring-from" }, /* @__PURE__ */ React.createElement("select", { ref: firstRef, className: "fe-vt-sel", value: key, "aria-label": "Worksheet", onChange: (e) => choose(e.target.value) }, /* @__PURE__ */ React.createElement("option", { value: "" }, "Choose a worksheet\u2026"), colls.map((c) => /* @__PURE__ */ React.createElement("optgroup", { key: c.name, label: c.name }, c.list.map((w) => /* @__PURE__ */ React.createElement("option", { key: w.key, value: w.key }, w.title))))), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost", onClick: fromFile }, icoL("upload"), "From a file\u2026")),
+    /* @__PURE__ */ React.createElement("div", { role: "status", className: "fe-bring-says" }, busy ? "Fetching the worksheet\u2026" : from && from.error ? from.error : from ? rows.length ? rows.length + (rows.length === 1 ? " entry" : " entries") + " in \u201C" + from.name + "\u201D." + (wanted ? " Your trees need " + (wanted === 1 ? "one of them" : wanted + " of them") + ", first in the list." : "") : "\u201C" + from.name + "\u201D has no entries." : "The declarations an entry needs come with it."),
+    rows.length > 0 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "fe-bring-tools" }, /* @__PURE__ */ React.createElement("input", { className: "fe-exp-input", value: find, placeholder: "Find a word\u2026", "aria-label": "Find a word", spellCheck: false, onChange: (e) => setFind(e.target.value) }), fresh.length > 1 && /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: () => setPicked((p) => allIn ? p.filter((x) => fresh.indexOf(x) === -1) : p.concat(fresh.filter((x) => p.indexOf(x) === -1))) }, allIn ? "Clear the new ones" : "Choose all " + fresh.length + " new")), /* @__PURE__ */ React.createElement("div", { className: "fe-bring-list", role: "group", "aria-label": "Entries" }, shown.map((r) => /* @__PURE__ */ React.createElement("label", { key: r.at, className: "fe-bring-row " + r.status + (picked.indexOf(r.at) !== -1 ? " on" : "") }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: picked.indexOf(r.at) !== -1, disabled: !open(r), onChange: () => flip(r.at) }), /* @__PURE__ */ React.createElement("span", { className: "fe-bring-word mono" }, r.words.join(", "), r.wanted && /* @__PURE__ */ React.createElement("span", { className: "fe-means-tag" }, "needed")), /* @__PURE__ */ React.createElement("span", { className: "fe-bring-den" }, r.term ? /* @__PURE__ */ React.createElement(Notation, { ast: r.term, mode: r.status === "stopped" ? from.state.base && from.state.base.notation : state.base && state.base.notation }) : r.den || "translated by its rule"), /* @__PURE__ */ React.createElement("span", { className: "fe-bring-type" }, r.type && Authoring.idiomOf(state) !== "aps" ? E.typeToStr(r.type) : ""), (r.note || STATUS[r.status]) && /* @__PURE__ */ React.createElement("span", { className: "fe-bring-note" }, /* @__PURE__ */ React.createElement(CodeText, null, r.note || STATUS[r.status] + ".")))), !shown.length && /* @__PURE__ */ React.createElement("div", { className: "fe-bring-none" }, "No entry has \u201C", find.trim(), "\u201D in it."))),
+    /* @__PURE__ */ React.createElement("div", { className: "fe-bring-foot" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost", onClick: onClose }, "Cancel"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary", disabled: !picked.length, onClick: () => onTake(Authoring.takeEntries(state, from.state, rows, picked), picked.length, from.name) }, picked.length > 1 ? "Add " + picked.length + " entries" : "Add entry"))
+  ));
+}
+const CHECK_OPTS = (sections) => ({ budget: 200, sections: sections.map((x) => x.key) });
+function runCheck(state, sections, done) {
+  let off = false;
+  const out = [];
+  const steps = Authoring.checkSteps(state, CHECK_OPTS(sections));
+  (function some() {
+    if (off) return;
+    const until = Date.now() + 30;
+    while (steps.length && Date.now() < until) out.push(...steps.shift()());
+    if (steps.length) setTimeout(some, 0);
+    else done(out);
+  })();
+  return () => {
+    off = true;
+  };
+}
+function CheckPanel({ state, sections, then, onGo, onFix, onClose, onAnyway }) {
+  const [found, setFound] = useState(then ? then.items : null);
+  const [busy, setBusy] = useState(!then);
+  const headRef = React.useRef(null), seenState = React.useRef(then ? state : null);
+  useEffect(() => {
+    if (headRef.current) headRef.current.focus();
+  }, []);
+  useEffect(() => {
+    if (seenState.current === state) return void 0;
+    const first = seenState.current === null;
+    seenState.current = state;
+    let stop = null;
+    setBusy(true);
+    const t = setTimeout(() => {
+      stop = runCheck(state, sections, (items2) => {
+        setFound(items2);
+        setBusy(false);
+      });
+    }, first ? 0 : 500);
+    return () => {
+      clearTimeout(t);
+      if (stop) stop();
+    };
+  }, [state]);
+  const items = found || [], errors = items.filter((x) => x.level === "error").length, n = items.length;
+  const where = (at) => {
+    if (at.tree) {
+      const g = state.groups[at.tree[0]], t = g && g.trees[at.tree[1]];
+      return t ? (t.instructions || "").trim() || (g.title || "Exercise " + (at.tree[0] + 1)) + ", derivation " + (at.tree[1] + 1) : "A derivation";
+    }
+    if (at.row !== void 0) {
+      const r = state.lex[at.row];
+      return "Lexicon: " + (r && r.word.trim() || "row " + (at.row + 1));
+    }
+    if (at.group !== void 0) {
+      const g = state.groups[at.group];
+      return g && g.title.trim() || "Exercise " + (at.group + 1);
+    }
+    return "Title";
+  };
+  const says = found === null ? "Checking the worksheet\u2026" : !n ? "Nothing to put right." : (n === 1 ? "One thing" : n + " things") + " to look at" + (errors && errors < n ? ", " + (errors === 1 ? "one of them an error" : errors + " of them errors") : "") + ".";
+  return /* @__PURE__ */ React.createElement("section", { className: "fe-check", "aria-label": "What the check found", "aria-busy": busy }, /* @__PURE__ */ React.createElement("div", { className: "fe-check-head" }, /* @__PURE__ */ React.createElement("h2", { tabIndex: -1, ref: headRef }, then && n > 0 ? "Before students get it" : "Check"), /* @__PURE__ */ React.createElement("span", { role: "status" }, says), /* @__PURE__ */ React.createElement("span", { className: "fe-check-acts" }, then && /* @__PURE__ */ React.createElement("button", { type: "button", className: n ? "btn-ghost" : "btn btn-primary", disabled: busy && !n, onClick: () => onAnyway(items) }, n ? then.label + " anyway" : then.label), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-notice-x", "aria-label": "Close the check", onClick: onClose }, ico("x", 13)))), n > 0 && /* @__PURE__ */ React.createElement("ul", { className: "fe-check-list" }, items.map((x, i) => /* @__PURE__ */ React.createElement("li", { key: i }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-check-where", onClick: () => onGo(x.at) }, where(x.at)), /* @__PURE__ */ React.createElement(FeIssue, { issue: x, onFix: (f) => onFix(x, f) })))));
+}
 const FE_DRAFT = "lc2-fe-state", FE_SAVED = "lc2-fe-saved", FE_ASIDE = "lc2-fe-aside";
 const FE_LINK = "lc2-fe-link";
 const FE_UNDO_MAX = 100;
@@ -18623,7 +19059,7 @@ function useDraft({ initialText, initialKey, fresh }) {
   }
   return { state: h.now.state, editKey: h.now.editKey, doc: h.now.doc, setState, setEditKey, undo, redo, canUndo: h.past.length > 0, canRedo: h.future.length > 0, replace, aside, backToAside, notice, setNotice, markSaved };
 }
-function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimize, initialText, initialKey, fresh, asPage, hosted, onLeaveHosted, onHostedSaved, onOpenHosted, onRestoreHosted, hostedUser, hostedToken, canShare, shareBusy, onShare }) {
+function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimize, initialText, initialKey, fresh, asPage, hosted, onLeaveHosted, onHostedSaved, onOpenHosted, onRestoreHosted, hostedUser, hostedToken, canShare, shareBusy, onShare, sources, loadSource }) {
   const draft = useDraft({ initialText, initialKey, fresh });
   const { state, setState, editKey, setEditKey, undo, redo } = draft;
   useEffect(() => {
@@ -18777,6 +19213,41 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       draft.markSaved(state);
     }
   }
+  const [check, setCheck] = useState(null);
+  const [checking, setChecking] = useState(false);
+  const letGo = React.useRef("");
+  const [bring, setBring] = useState(false);
+  const findings = (items) => JSON.stringify(items.map((x) => [x.kind, x.msg]));
+  function checked(label, go) {
+    if (checking) return;
+    setChecking(true);
+    runCheck(state, sections, (items) => {
+      setChecking(false);
+      if (!items.length || findings(items) === letGo.current) {
+        setCheck(null);
+        go();
+      } else setCheck({ then: { label, go, items }, n: Date.now() });
+    });
+  }
+  const goRef = React.useRef({});
+  goRef.current = { share, save: saveToServer };
+  function goToPlace(at) {
+    const root = rootRef.current;
+    if (!root) return;
+    const box = at.row !== void 0 ? root.querySelector('[data-row="' + at.row + '"]') : at.tree ? root.querySelector('[data-deriv="' + at.tree.join("-") + '"]') : at.group !== void 0 ? root.querySelectorAll(".fe-group")[at.group] : null;
+    const row = at.row !== void 0 && state.lex[at.row];
+    const el = !box ? root.querySelector(".fe-title-input") : box.querySelector(row ? row.word.trim() ? ".fe-lex-den" : ".fe-lex-word" : at.tree ? ".fe-tree-input" : ".fe-group-title");
+    if (el) {
+      el.scrollIntoView({ block: "center", behavior: "smooth" });
+      el.focus({ preventScroll: true });
+    }
+  }
+  function fixFound(x, f) {
+    const at = x.at;
+    if (f.src !== void 0 && at.tree) setState((s) => ({ ...s, groups: s.groups.map((g, i) => i !== at.tree[0] ? g : { ...g, trees: g.trees.map((t, k) => k !== at.tree[1] ? t : { ...t, tree: f.src }) }) }));
+    else if (at.row !== void 0 && f.type) setState((s) => ({ ...s, lex: s.lex.map((r, i) => i === at.row ? { ...r, type: f.type } : r) }));
+    else applyFix(f);
+  }
   function goBack() {
     draft.backToAside();
     if (hosted && onLeaveHosted) onLeaveHosted();
@@ -18919,7 +19390,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
     },
     icoL("play"),
     "Load into app"
-  ), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => setShowReading(true), title: "Attach or edit notes (Markdown) and link sections to exercises" }, icoL("file-text"), "Notes", reading.markdown && reading.markdown.trim() ? /* @__PURE__ */ React.createElement("span", { className: "fe-reading-dot" }) : null), /* @__PURE__ */ React.createElement("span", { className: "fe-undo" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "icon-btn", onClick: undo, disabled: !draft.canUndo, "aria-label": "Undo", title: "Undo (\u2318Z)" }, ico("corner-up-left", 15)), /* @__PURE__ */ React.createElement("button", { type: "button", className: "icon-btn", onClick: redo, disabled: !draft.canRedo, "aria-label": "Redo", title: "Redo (\u21E7\u2318Z)" }, ico("corner-up-right", 15))), /* @__PURE__ */ React.createElement("span", { className: "fe-file-wrap", ref: fileRef }, /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => setShowReading(true), title: "Attach or edit notes (Markdown) and link sections to exercises" }, icoL("file-text"), "Notes", reading.markdown && reading.markdown.trim() ? /* @__PURE__ */ React.createElement("span", { className: "fe-reading-dot" }) : null), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost fe-check-btn" + (check ? " on" : ""), "aria-expanded": !!check, title: "Look through the whole worksheet for what would stop a student", onClick: () => setCheck((c) => c ? null : { n: Date.now() }) }, icoL("check-circle"), "Check"), /* @__PURE__ */ React.createElement("span", { className: "fe-undo" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "icon-btn", onClick: undo, disabled: !draft.canUndo, "aria-label": "Undo", title: "Undo (\u2318Z)" }, ico("corner-up-left", 15)), /* @__PURE__ */ React.createElement("button", { type: "button", className: "icon-btn", onClick: redo, disabled: !draft.canRedo, "aria-label": "Redo", title: "Redo (\u21E7\u2318Z)" }, ico("corner-up-right", 15))), /* @__PURE__ */ React.createElement("span", { className: "fe-file-wrap", ref: fileRef }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -18936,8 +19407,8 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
     "button",
     {
       className: "btn-primary fe-export-btn",
-      onClick: () => saveToServer(),
-      disabled: srvBusy,
+      onClick: () => checked("Save to server", () => goRef.current.save()),
+      disabled: srvBusy || checking,
       title: 'Save this worksheet into the hosted version "' + hosted.title + '" \u2014 students see the change immediately'
     },
     srvBusy ? "\u27F3 Saving\u2026" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("upload-cloud"), "Save to server")
@@ -18945,8 +19416,8 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
     "button",
     {
       className: "btn-primary fe-share-btn",
-      disabled: shareBusy || !hosted && noTrees,
-      onClick: share,
+      disabled: shareBusy || checking || !hosted && noTrees,
+      onClick: () => hosted ? share() : checked("Host & get code", () => goRef.current.share()),
       title: hosted ? "Show this version's unlock code and QR to share with students" : "Host this worksheet now and get its unlock code + QR \u2014 one click"
     },
     shareBusy ? "\u27F3 \u2026" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("share"), hosted ? "Share \xB7 code + QR" : "Host & get code")
@@ -18978,7 +19449,24 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
   )), draft.notice && /* @__PURE__ */ React.createElement("div", { className: "fe-notice", role: "status" }, /* @__PURE__ */ React.createElement("span", { className: "fe-msg-ico" }, ico("info", 14)), /* @__PURE__ */ React.createElement("span", { className: "fe-msg-text" }, draft.notice.kind === "aside" ? "Your draft \u201C" + draft.notice.name + "\u201D had unsaved changes, so it was put aside." : draft.notice.kind === "replaced" ? "\u201C" + draft.notice.name + "\u201D was replaced." : draft.notice.msg), draft.notice.kind === "aside" && /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: goBack }, "Go back to it"), draft.notice.undo && /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: () => {
     undo();
     draft.setNotice(null);
-  } }, "Undo"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-notice-x", "aria-label": "Dismiss", onClick: () => draft.setNotice(null) }, ico("x", 13))), /* @__PURE__ */ React.createElement("div", { className: "fe-body" }, /* @__PURE__ */ React.createElement(
+  } }, "Undo"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-notice-x", "aria-label": "Dismiss", onClick: () => draft.setNotice(null) }, ico("x", 13))), check && /* @__PURE__ */ React.createElement(
+    CheckPanel,
+    {
+      key: check.n,
+      state,
+      sections,
+      then: check.then,
+      onGo: goToPlace,
+      onFix: fixFound,
+      onClose: () => setCheck(null),
+      onAnyway: (items) => {
+        letGo.current = findings(items);
+        const go = check.then.go;
+        setCheck(null);
+        go();
+      }
+    }
+  ), /* @__PURE__ */ React.createElement("div", { className: "fe-body" }, /* @__PURE__ */ React.createElement(
     RulesPanel,
     {
       rules,
@@ -19001,7 +19489,8 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       setConsts: (v) => set({ consts: typeof v === "function" ? v(consts) : v }),
       std: state.std,
       trialSet,
-      goTo
+      goTo,
+      onBring: () => setBring(true)
     }
   ), /* @__PURE__ */ React.createElement(
     ExercisesPanel,
@@ -19025,7 +19514,20 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
     },
     icoL("play"),
     "Test worksheet"
-  )), showReading && ReadingEditorC && /* @__PURE__ */ React.createElement(
+  )), bring && /* @__PURE__ */ React.createElement(
+    BringEntries,
+    {
+      state: { ...state, vars },
+      sources: (sources || []).filter((w) => w.key !== editKey),
+      loadSource,
+      onClose: () => setBring(false),
+      onTake: (next, n, name) => {
+        setState((s) => ({ ...s, lex: next.lex, vars: next.vars, consts: next.consts }));
+        setBring(false);
+        draft.setNotice({ kind: "text", msg: (n === 1 ? "One entry" : n + " entries") + " added from \u201C" + name + "\u201D.", undo: true });
+      }
+    }
+  ), showReading && ReadingEditorC && /* @__PURE__ */ React.createElement(
     ReadingEditorC,
     {
       markdown: reading.markdown,
@@ -21850,6 +22352,7 @@ function keepTabIn(e, box) {
     f[0].focus();
   }
 }
+window.composeKeepTabIn = keepTabIn;
 function UnlockDialog({ token, initialCode, initialError, auto, onClose, onSignin, onRedeem, onCurated }) {
   const [code, setCode] = useState(initialCode || "");
   const [busy, setBusy] = useState(false);
@@ -24158,6 +24661,7 @@ function App() {
       return o ? { ...o, coll: w.coll } : w;
     }));
   }, [LIB]);
+  const editorSources = React.useMemo(() => assignCatalogue.filter((w) => w.mine).concat(assignCatalogue.filter((w) => !w.mine)), [assignCatalogue]);
   function openWorksheetKey(key, opts) {
     if (!(opts && opts.passive)) {
       setPage("practice");
@@ -25000,6 +25504,12 @@ function App() {
         hostedUser: auth && auth.record ? auth.record.id : null,
         canShare: tier === "instructor" && !!auth,
         shareBusy,
+        sources: editorSources,
+        loadSource: async (w) => {
+          const r = await fetch("/files/worksheets/" + w.key + ".compose.json", { credentials: "same-origin" });
+          if (!r.ok) throw new Error(String(r.status));
+          return r.text();
+        },
         onShare: (w) => {
           if (hosted && hosted.versionId) {
             shareVersionById(hosted.versionId);

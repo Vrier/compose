@@ -2388,6 +2388,68 @@ const JOURNEYS = [
     await click(p, '.fe-test-btn:not([disabled])');
     await seen(p, '.tree-wrap [data-nodeid]');
   }],
+  ...['desk', 'phone'].map((size) => ['entries from another worksheet, on a ' + size, size, async ({ p, base }) => {
+    await p.goto(base + '/?editor=1');
+    await p.locator('.fe-tree-input').first().fill('[.S [.DP [.D every ] [.NP hobbit ] ] [.VP zorks ] ]');
+    await click(p, 'button:has-text("From a worksheet")');
+    // one of the library, fetched when it is chosen
+    await p.locator('.fe-bring select').selectOption('ch6.2-quant');
+    await seen(p, '.fe-bring-row');
+    must(await p.locator('.fe-bring-row.on').count() > 0 && await p.locator('.fe-bring-row.on:not(:has-text("needed"))').count() === 0, 'the entries the trees need are chosen, and no others');
+    await until(p, () => { const b = document.querySelector('.fe-bring'), r = b.getBoundingClientRect(); return b.scrollWidth <= b.clientWidth + 1 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight + 1; });
+    await click(p, '.fe-bring-foot .btn-primary');
+    await p.locator('.fe-bring').waitFor({ state: 'detached' });
+    const words = await p.locator('.fe-lex-word').evaluateAll((els) => els.map((e) => e.value).join(' '));
+    must(/every/.test(words) && !(await p.locator('.fe-lex-row.err').count()), 'they are in the lexicon, and each is read: ' + words);
+    // the word that is in no lexicon is what the check finds, and it leads there
+    await click(p, '.fe-check-btn');
+    await seen(p, '.fe-check-list li:has-text("zorks")');
+    await click(p, '.fe-check-list li:has-text("zorks") .fe-check-where');
+    must(await p.evaluate(() => document.activeElement.classList.contains('fe-tree-input')), 'a finding leads to its tree');
+    // put right by its button, and then by a title and an entry: nothing is left
+    await click(p, '.fe-check-list li:has-text("zorks") .fe-msg-fix:has-text("Add it")');
+    await p.locator('.fe-lex-row', { has: p.locator('input[value="zorks"]') }).locator('.fe-lex-den').fill('Lx.zork(x)');
+    await p.locator('.fe-title-input').fill('Hobbits');
+    await seen(p, '.fe-check-head:has-text("Nothing to put right")');
+    await seen(p, '.fe-tree-ok');
+  }]),
+
+  ['a worksheet checked before it is hosted', 'desk', async ({ p, base }) => {
+    await p.goto(base + '/');
+    // made by the administrator: the journeys before this one have used up the sign-ups of a minute
+    const j = (u, b, k) => fetch(base + u, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, k ? { Authorization: k } : {}), body: JSON.stringify(b) }).then((r) => r.json());
+    const m = email('check'), admin = await j('/api/collections/_superusers/auth-with-password', ADMIN);
+    await j('/api/collections/users/records', { email: m, password: 'longpassword1', passwordConfirm: 'longpassword1', role: 'instructor' }, admin.token);
+    const a = await j('/api/collections/users/auth-with-password', { identity: m, password: 'longpassword1' });
+    await p.evaluate((x) => localStorage.setItem('lc2-auth', JSON.stringify(x)), { token: a.token, record: a.record });
+    const versions = () => p.evaluate(async () => (await (await fetch('/api/collections/versions/records', { headers: { Authorization: JSON.parse(localStorage.getItem('lc2-auth')).token } })).json()).items);
+    await p.goto(base + '/?editor=1');
+    await p.locator('.fe-title-input').fill('Two hobbits');
+    await p.locator('.fe-lex-word').first().fill('Frodo'); await p.locator('.fe-lex-den').first().fill('f');
+    await click(p, 'button:has-text("Add entry")');
+    await p.locator('.fe-lex-word').nth(1).fill('runs'); await p.locator('.fe-lex-den').nth(1).fill('Lx.run(x)');
+    await p.locator('.fe-tree-input').first().fill('[.S [.DP Frodo ] [.VP walks ] ]');
+    await click(p, 'button:has-text("Host & get code")');
+    // a word with no entry: nothing is hosted, and the finding says what is wrong
+    await seen(p, '.fe-check-list li:has-text("walks")');
+    must(!(await versions()).length, 'nothing is hosted while something is found');
+    await p.locator('.fe-tree-input').first().fill('[.S [.DP Frodo ] [.VP runs ] ]');
+    await seen(p, '.fe-check-head:has-text("Nothing to put right")');
+    await click(p, '.fe-check-acts .btn-primary:has-text("Host & get code")');
+    await seen(p, '.vd-share .vd-share-code-big');
+    const v = await versions();
+    must(v.length === 1 && v[0].bundle.worksheets[0].content.exercises[0].items[0].tree.includes('runs'), 'the worksheet hosted is the one put right');
+    await click(p, '.vd-share button:has-text("Close")');
+    // what is let go once does not stop the next save
+    await p.locator('.fe-tree-input').first().fill('[.S [.DP Frodo ] [.VP walks ] ]');
+    await click(p, '.fe-export-btn');
+    await click(p, '.fe-check-acts button:has-text("Save to server anyway")');
+    await seen(p, '.fe-srv-ok');
+    await p.locator('.fe-title-input').fill('Two hobbits, again');
+    await click(p, '.fe-export-btn');
+    await until(p, () => !document.querySelector('.fe-check') && !!document.querySelector('.fe-srv-ok'));
+    must((await versions())[0].bundle.worksheets[0].content.title === 'Two hobbits, again', 'the second save goes through');
+  }],
 ];
 
 /* ---- run ------------------------------------------------------------------ */

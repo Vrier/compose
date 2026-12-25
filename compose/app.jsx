@@ -891,6 +891,8 @@ function keepTabIn(e, box) {
   else if (!e.shiftKey && (at === f[f.length - 1] || !inside)) { e.preventDefault(); f[0].focus(); }
 }
 
+window.composeKeepTabIn = keepTabIn;
+
 function UnlockDialog({ token, initialCode, initialError, auto, onClose, onSignin, onRedeem, onCurated }) {
   const [code, setCode] = useState(initialCode || '');
   const [busy, setBusy] = useState(false);
@@ -3175,6 +3177,8 @@ function App() {
     return open.filter((w) => w.mine || !listed.has(w.key))
       .concat(library.filter((w) => !open.some((o) => o.mine && o.key === w.key)).map((w) => { const o = open.find((x) => x.key === w.key); return o ? { ...o, coll: w.coll } : w; }));
   }, [LIB]);
+  // S186: whose entries the editor can take: the author's own worksheets first
+  const editorSources = React.useMemo(() => assignCatalogue.filter((w) => w.mine).concat(assignCatalogue.filter((w) => !w.mine)), [assignCatalogue]);
   function openWorksheetKey(key, opts) {
     // S124: the worksheet restored on loading leaves the page alone, which an
     // /?edit= link may have turned to the editor at the same moment
@@ -4122,6 +4126,11 @@ function App() {
         hosted={hosted} onLeaveHosted={() => setHosted(null)} onHostedSaved={(base) => setHosted((h) => (h ? { ...h, base } : h))} onOpenHosted={openHostedEditor} hostedToken={auth && auth.token}
         onRestoreHosted={(h) => { if (tier === 'instructor' && auth) setHosted(h); }} hostedUser={auth && auth.record ? auth.record.id : null}
         canShare={tier === 'instructor' && !!auth} shareBusy={shareBusy}
+        sources={editorSources} loadSource={async (w) => {
+          const r = await fetch('/files/worksheets/' + w.key + '.compose.json', { credentials: 'same-origin' });
+          if (!r.ok) throw new Error(String(r.status));
+          return r.text();
+        }}
         onShare={(w) => { if (hosted && hosted.versionId) { shareVersionById(hosted.versionId); return null; } return hostAndShare(w); }}
         initialText={editorInit && editorInit.text} initialKey={editorInit && editorInit.key} fresh={!!(editorInit && editorInit.fresh)}
         onSaveToLibrary={({ title, text, editKey }) => saveUserExercise({ title, text, editKey })}
