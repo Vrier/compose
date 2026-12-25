@@ -1836,6 +1836,42 @@ const JOURNEYS = [
     const kept = await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('build-hosted-root:lc2-progress'))).sort().join(' '));
     must(kept === 'ch10.1-dav/g0/g0p0 ch10.1-dav/g0/g0p2', 'both are under the keys of old: ' + kept);
   }],
+  // S193: the cursor stands after a symbol before the next key can come. A page that is
+  // slow to draw is made by holding its frames back.
+  ['typing straight after a symbol', 'desk', async ({ p, base }) => {
+    const set = sheet('ch6.1-fa'), tree = F.parseTree(set.groups[0].problems[0].tree), last = stepsOf(set, tree).pop();
+    await openSheet(p, base, 'ch6.1-fa');
+    await p.locator('.colx-item').first().click();
+    for (const s of stepsOf(set, tree).slice(0, -1)) await step(p, s);
+    await still(p, node(last.id));
+    await click(p, node(last.id));
+    await click(p, card(last.rule));
+    const box = p.locator('.dock input').first(), frames = (on) => p.evaluate((held) => {
+      if (held) { window.__raf = window.requestAnimationFrame; window.__held = []; window.requestAnimationFrame = (f) => window.__held.push(f); return; }
+      window.requestAnimationFrame = window.__raf;
+      window.__held.forEach((f) => f(performance.now()));
+    }, on);
+    const typed = async (first, rest, want, how) => { await frames(true); await first(); await p.keyboard.type(rest[0]); await frames(false); await p.keyboard.type(rest.slice(1)); must(await box.inputValue() === want, how + ' gives ' + await box.inputValue()); };
+    await box.fill('');
+    await typed(() => p.keyboard.press('Control+l'), 'x.run(x)', 'λx.run(x)', 'a shortcut and then letters');
+    await box.fill('run(x)');
+    await p.keyboard.press('Home');
+    await typed(() => p.keyboard.press('Control+l'), 'x.', 'λx.run(x)', 'a shortcut in front of what is there');
+    await box.fill('');
+    await p.locator('.sym-key[aria-label^="Insert λ"]').first().click();
+    await until(p, () => document.activeElement === document.querySelector('.dock input'));
+    await p.keyboard.type('x.run(x)');
+    must(await box.inputValue() === 'λx.run(x)', 'a key of the palette and then letters give ' + await box.inputValue());
+    // the late frame of a key, between the choosing of a text and the typing over it
+    await box.fill('');
+    await frames(true);
+    await p.locator('.sym-key[aria-label^="Insert λ"]').first().click();
+    await box.fill('\\chi(e)');
+    await box.selectText();
+    await frames(false);
+    await p.keyboard.insertText('run(x)');
+    must(await box.inputValue() === 'run(x)', 'typing over a text gives ' + await box.inputValue());
+  }],
   // S178: a clause under an attitude verb, with events, tense and aspect in both. The
   // formulas over a shifted node are in no solution, and the rows make room for them.
   ['events, times and worlds in one derivation', 'desk', async ({ p, base }) => {
@@ -1874,7 +1910,7 @@ const JOURNEYS = [
           await p.locator('.sym-key[aria-label^="Insert τ"]').first().click();
           must(await box.inputValue() === 'τ', 'the palette has the runtime function');
           await box.fill('\\chi(e)');
-          await until(p, () => /χ/.test(document.querySelector('.dock').innerText + document.querySelector('.dock input').value));
+          await until(p, () => /χ/.test([...document.querySelectorAll('.dock .entry .live')].map((e) => e.innerText).join('') + document.querySelector('.dock input').value)); // S193: the palette has a χ of its own
         }
         await box.fill(F.printIn(set, c.result.term));
         await p.keyboard.press('Enter');
