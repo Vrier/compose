@@ -728,3 +728,63 @@ quote and a count, which marking a word does not change).
 **F · With the attempt log.** Which cards students open, and at which step: it
 needs the log, and a line on About.
 
+
+## 15. The instructor guide: what is out of date (checked after S188, 25 December 2026)
+
+Every picture was taken again from the build of this branch and laid beside the
+one the guide shows, and the text of `build/guide-body.html` was read against the
+code. Nothing below is put right yet, apart from the five pictures of the editor,
+which S188 retook.
+
+**Pictures to take again.** All in `server/guide-assets/`.
+
+| Picture | What is old in it |
+|---|---|
+| `mobile-view` | The phone's exercise before S184: no arrows beside the number, a bar for what is solved, and the map of the tree without its labels. The furthest from the site as it is |
+| `files-page` | Lists the von Fintel & Heim bundle, which is held (S175), and old worksheets and counts |
+| `my-versions`, `assign-page` | List von Fintel & Heim in the Full library, which is held; 79 worksheets where there are 75; old titles and counts; no colours of the books |
+| `root-starter`, `card` | Getting Started with 4 exercises; it has 7, and hints (S181) |
+| `student-view`, `rules-panel`, `rule-dock`, `hint`, `notes-panel` | Old titles (§7.2 for §7.1–7.2) and counts, no colours of the books, and in `notes-panel` the old wording of the reading |
+| `mobile-home`, `mobile-sheet` | Old titles and counts, no colours of the books |
+| `student-version` | 18 exercises where there are 20, and an old title |
+| `tablet-view`, `signin` | The old title or the old count of Getting Started, and nothing else |
+
+How: `npm run build:server`, then `capture-guide.mjs` for `student`, `card`, `pages`,
+`mobile` and `tablet`, and `capture-dash.mjs`. The `mobile` scene stops as it is: it
+looks for a worksheet with §7.2 in its title, which is now §7.1–7.2. Puppeteer is
+not among the packages of the repository and has to be installed first.
+
+**Videos to record again.** All five are from S143 (`capture-walkthroughs.mjs`).
+
+- `wt-editor` (the guide): the editor without Check, From a worksheet, Define a type
+  shift, EFA, and the shifts for thematic roles and possession.
+- `wt-host` (the guide): 51 worksheets, with the old sections of chapter 6.
+- `wt-first`, `wt-tv`, `wt-pm` (Help's guides): Getting Started with 4 exercises, and
+  the sidebar before the codes used became one row (S170).
+
+**Text to put right.**
+
+1. *Pages on this site*, `/files`: "All 78 built-in worksheets and the four whole-book
+   bundles". There are 74 and three while von Fintel & Heim is held. Better counted by
+   the build than typed.
+2. *The editor surface*: "the five composition rules (FA, PM, NN, PA, IFA)". There are
+   six, with Extensionalizing Function Application (EFA).
+3. *The editor surface*: the families of type shifts leave out Thematic roles and
+   Possession.
+4. *Saving and exporting*: the header buttons leave out Check.
+5. *What students see*, the palette: "the §10 worksheets show ∗ ⊕ ≤". Since S177 the
+   plurals are chapter 9, and chapter 10 is events.
+6. *What students see*, the View menu: the list leaves out Open a card on hover, which
+   the section on cards does have.
+7. *Getting material to students*, the codes: the list of whole collections leaves out
+   Altshuler, Parsons & Schwarzschild (JEF75G), and the list of chapters its three.
+8. The caption of `hint`: "The built-in ch6 and ch7.1 worksheets ship two hints per
+   derivation". Of chapter 6 only `ch6.1-fa` and `ch6.2-quant` have hints, and not on
+   every derivation. Getting Started has them too.
+9. The captions of `rules-panel`, `hint` and `notes-panel` call the worksheet §7.2 or §7.
+10. *Hosting for a class*: "in your own sidebar under Worksheets → My versions". My
+    versions is a heading of its own there.
+11. The signs ⇗ ⌗ ⧉ ↻ ✎ ☑ before the names of buttons: the interface has drawn icons
+    since S102, so a reader looks for a sign that is not there.
+
+Not checked: the reference for the notes' syntax, construct by construct, and `/dash`.
