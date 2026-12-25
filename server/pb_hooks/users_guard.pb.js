@@ -32,6 +32,8 @@ onRecordUpdateRequest((e) => {
     e.record.set('feedback_admin', orig.getBool('feedback_admin'));
     // who exports the attempt log (migration 1751700017): admin-only too.
     e.record.set('study_admin', orig.getBool('study_admin'));
+    // the day it was last used (migration 1751700018): written by retention.pb.js.
+    e.record.set('last_used', orig.getString('last_used'));
     // DACE judge code (migration 1751700009): assigned by dace.pb.js, never by the user.
     e.record.set('judge_code', orig.getString('judge_code'));
     // `verified` is core-protected on the API, but re-assert defensively: a

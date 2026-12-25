@@ -64,13 +64,8 @@ const ORDER = [
 ];
 
 /* ---- Head boilerplate --------------------------------------------------- */
-const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" crossorigin="anonymous" />`;
-
 /* S124: the hosted pages serve the same fonts themselves (from the @fontsource
-   packages, SIL Open Font License), so a visit tells Google nothing. The
-   single-file builds of dist/ keep the link: they have no server of their own.
+   packages, SIL Open Font License), so a visit tells Google nothing.
    Returns the @font-face rules and the files they need, [name, path]. */
 export function ownFonts() {
   const faces = [['spectral', ['300', '400', '500', '600', '700', '400-italic', '500-italic', '600-italic']], ['ibm-plex-mono', ['400', '500', '600']]];
@@ -83,6 +78,17 @@ export function ownFonts() {
   const out = css.join('\n');
   if (/\.\/files\//.test(out) || !files.size) throw new Error('ownFonts: the @fontsource stylesheets are not in the form expected');
   return { head: '<style>\n' + out + '\n</style>', files: [...files] };
+}
+
+/* S189: the single-file builds of dist/ carry the fonts inside them, so opening
+   one asks nothing of Google either. The Latin letters only (about 300 KB):
+   another script, or a file with no connection before this, is set in the
+   reader's own serif and monospace faces. */
+function fontsInside() {
+  const { head, files } = ownFonts(), from = new Map(files);
+  const faces = (head.match(/@font-face\s*\{[^}]*\}/g) || []).filter((f) => /-latin-\d/.test(f));
+  if (faces.length !== 11) throw new Error('fontsInside: ' + faces.length + ' Latin faces, and 11 are expected');
+  return '<style>\n' + faces.map((f) => f.replace(/url\(\/fonts\/([\w-]+\.woff2)\)/, (_, n) => 'url(data:font/woff2;base64,' + fs.readFileSync(from.get(n)).toString('base64') + ')')).join('\n') + '\n</style>';
 }
 
 const THUMB = `<template id="__bundler_thumbnail">
@@ -222,7 +228,7 @@ export function buildParts(srcDir) {
 }
 
 /* ---- assemblePage -------------------------------------------------------- */
-export function assemblePage(parts, { title, identityJS, libraryJS = '', extraHeadJS = '', headMeta = '', fonts = FONTS }) {
+export function assemblePage(parts, { title, identityJS, libraryJS = '', extraHeadJS = '', headMeta = '', fonts = fontsInside() }) {
   const out = [
     '<!DOCTYPE html>',
     '<html lang="en" data-theme="parchment">',

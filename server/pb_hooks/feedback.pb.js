@@ -83,6 +83,8 @@ routerAdd('PATCH', '/api/compose/feedback/{id}', (e) => {
   try { r = $app.findRecordById('feedback', e.request.pathValue('id')); } catch (err) { return e.json(404, { error: 'That message is no longer there.' }); }
   if (body.state !== undefined) {
     if (lib.STATES.indexOf(body.state) === -1) return e.json(400, { error: 'A message is new, planned or done.' });
+    // a message is deleted a year after it is marked done (retention.pb.js)
+    if (body.state !== r.getString('state') || (body.state === 'done' && !r.getString('done_at'))) r.set('done_at', body.state === 'done' ? new Date().toISOString().replace('T', ' ') : '');
     r.set('state', body.state);
   }
   if (body.note !== undefined) {

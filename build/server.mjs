@@ -240,7 +240,10 @@ account menu. Deleting it removes the address, the password hash, the progress
 and the enrolments from the server at once, and from its nightly backups within
 two weeks. An instructor deletes the hosted versions first, since their students
 lose the class with them. An account that is also used for
-<a href="https://dace.tstephen.com/">DACE</a> is deleted on request.</p>
+<a href="https://dace.tstephen.com/">DACE</a> is deleted on request. An account
+that has not been used for three years, and hosts no version, is deleted.</p>
+<p>The <a href="/privacy/">privacy page</a> says all of this in full: who is
+responsible, what is kept, why, for how long, and what you can ask for.</p>
 <p>The server keeps a log of the requests it answers, for about five days: the
 time, the address of the page, the browser, the account if there is one, and
 the network address the request came from. It is used to find faults and abuse.
@@ -256,7 +259,8 @@ request or a question, with no account. The form is also under <b>Help</b> in th
 app and, on a phone, in the <b>Menu</b>. The server keeps your message, your email
 address if you give one, and the details the form lists (the worksheet and exercise
 open, the version, the layout and your browser), which you can leave out. Only Thomas
-Stephen reads them, and keeps a note of what is to be done. Problems can also be reported on
+Stephen reads them, and keeps a note of what is to be done. A message is deleted a
+year after it has been dealt with. Problems can also be reported on
 <a href="https://github.com/Vrier/compose/issues">GitHub</a>.</p>
 <h2>Credits and lineage</h2>
 <p>The bundled worksheet library tracks Elizabeth Coppock &amp; Lucas
@@ -284,7 +288,7 @@ this tradition.</p>
 It runs on <a href="https://pocketbase.io">PocketBase</a> behind
 <a href="https://caddyserver.com">Caddy</a>. Its navigation icons are from
 <a href="https://feathericons.com">Feather</a> (MIT, © Cole Bemis).</p>
-<div class="about-foot">© ${COMPOSE_DATE} Thomas Stephen · <a href="/">Open the app</a> · <a href="/feedback/">Send feedback</a> · <a href="/dash/">Instructor dashboard</a></div>
+<div class="about-foot">© ${COMPOSE_DATE} Thomas Stephen · <a href="/">Open the app</a> · <a href="/feedback/">Send feedback</a> · <a href="/dash/">Instructor dashboard</a> · <a href="/privacy/">Privacy</a></div>
 </main>
 </body>
 </html>`;
@@ -487,6 +491,7 @@ ${OTHER_KEYS.length ? filesSection('Other worksheets', OTHER_KEYS) : ''}
 <li><a href="/dash/">/dash</a>: instructor dashboard (invite-code registration): host your own versions</li>
 <li><a href="/about/">/about</a>: citation, credits, and how COMPOSE works</li>
 <li><a href="/feedback/">/feedback</a>: send a problem, a feature request or a question</li>
+<li><a href="/privacy/">/privacy</a>: what is kept about you, why and for how long</li>
 <li><a href="/files/">/files</a>: this page</li>
 </ul>
 <p>Old bookmarks to /cc, /hk, /papers, their chapter pages and /editor
@@ -494,7 +499,8 @@ redirect into the app and open the same content there, as do /aps<!--if:vfh-->, 
 <!--if:vfh-->their<!--end:vfh--><!--unless:vfh-->its<!--end:vfh--> chapter pages.</p>
 
 <p class="about-foot">COMPOSE v${COMPOSE_VERSION} · <a href="/about/">how to cite</a> ·
-<a href="https://github.com/Vrier/compose">source on GitHub</a></p>
+<a href="https://github.com/Vrier/compose">source on GitHub</a> ·
+<a href="/privacy/">privacy</a></p>
 </main>
 </body>
 </html>`;
@@ -574,6 +580,7 @@ html { scroll-behavior: smooth; }
 .files-table { width: 100%; border-collapse: collapse; margin: 6px 0 14px; }
 .files-table th, .files-table td { text-align: left; padding: 6px 12px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 .files-table th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-soft); }
+.to-confirm { background: #ffe58a; color: #3a2a00; padding: 0 3px; border-radius: 3px; }
 .guide-fig { margin: 18px 0 26px; }
 .guide-fig img, .guide-fig video { width: 100%; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 2px 10px rgba(60,40,20,.07); }
 .guide-fig figcaption { font-size: 13px; color: var(--ink-soft); margin-top: 8px; line-height: 1.5; }
@@ -600,11 +607,21 @@ const a11yBody = fs.readFileSync(path.join('build', 'a11y-body.html'), 'utf8')
 const a11yPage = docPage({ title: 'Accessibility', path: '/accessibility/',
   desc: 'How COMPOSE is tested for accessibility, what conforms to WCAG 2.2 AA, what does not, and how to report a problem.' }, a11yBody);
 
+/* S189: the privacy notice. What it says about keeping and deleting is done by
+   server/pb_hooks/retention.pb.js; the two are changed together. What only
+   Thomas can confirm is marked in it, and the build says so until it is gone. */
+const privacyBody = fs.readFileSync(path.join('build', 'privacy-body.html'), 'utf8')
+  .split('__VERSION__').join(COMPOSE_VERSION);
+const privacyPage = docPage({ title: 'Privacy', path: '/privacy/',
+  desc: 'What COMPOSE keeps about the people who use it, why, for how long, who can see it, and how to have it corrected or deleted.' }, privacyBody);
+const toConfirm = (privacyBody.match(/class="to-confirm"/g) || []).length;
+if (toConfirm) console.log('  ⚠ /privacy/ still has ' + toConfirm + ' marked gaps to confirm (build/privacy-body.html)');
+
 /* machine sitemap + robots (S14.1) */
 const SITE = 'https://compose.tstephen.com';
 // S44: the curated paths and /editor are noindex redirect stubs — only the
 // real documents stay in the sitemap.
-const sitemapUrls = ['/', '/about/', '/accessibility/', '/files/', '/guide/', '/help/', '/help/guides/'];
+const sitemapUrls = ['/', '/about/', '/accessibility/', '/files/', '/guide/', '/help/', '/help/guides/', '/privacy/'];
 const sitemapXml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
   + sitemapUrls.map((u) => '  <url><loc>' + SITE + u + '</loc></url>').join('\n') + '\n</urlset>\n';
 const robotsTxt = 'User-agent: *\nAllow: /\nDisallow: /dash/\nDisallow: /edit/\nDisallow: /_/\nSitemap: ' + SITE + '/sitemap.xml\n';
@@ -621,6 +638,7 @@ write(path.join('pb_public', 'guide', 'index.html'), guidePage);
 write(path.join('pb_public', 'help', 'index.html'), helpPage);
 write(path.join('pb_public', 'help', 'guides', 'index.html'), helpGuidesPage);
 write(path.join('pb_public', 'accessibility', 'index.html'), a11yPage);
+write(path.join('pb_public', 'privacy', 'index.html'), privacyPage);
 for (const img of fs.readdirSync(path.join('server', 'guide-assets')).filter((f) => f.endsWith('.jpg') || f.endsWith('.mp4'))) {
   fs.copyFileSync(path.join('server', 'guide-assets', img), path.join(OUT, 'pb_public', 'guide', img));
 }
