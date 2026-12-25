@@ -20914,7 +20914,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
       mark: "\u2317",
       cls: "accent",
       title: "Instructor account \u2014 needs an invite code",
-      body: "Author worksheets, host versions, share links, QR codes and exports, and use the instructor tools (auto-resolve composition rules, reveal targets, rule overrides)."
+      body: "Author worksheets, host versions, share links, QR codes and exports, and have a step worked out when you choose its rule (View, above the tree)."
     }
   ];
   return /* @__PURE__ */ React.createElement("div", { className: "page-view si-wrap" }, /* @__PURE__ */ React.createElement("div", { className: "si-col" }, /* @__PURE__ */ React.createElement("div", { className: "page-crumb-row si-crumb" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "page-back", onClick: onBack, title: "Back to practice", "aria-label": "Back to practice" }, "\u2039"), /* @__PURE__ */ React.createElement("span", { className: "page-crumb" }, "Account \xB7 Sign in")), /* @__PURE__ */ React.createElement("div", { className: "si-mark" }, /* @__PURE__ */ React.createElement("div", { className: "si-lambda", "aria-hidden": "true" }, "\u03BB"), /* @__PURE__ */ React.createElement("div", { className: "si-wordmark" }, "Compose")), /* @__PURE__ */ React.createElement("div", { className: "si-card" }, /* @__PURE__ */ React.createElement("div", { className: "si-tabs", role: "tablist", "aria-label": "Sign-in mode" }, /* @__PURE__ */ React.createElement("button", { type: "button", role: "tab", "aria-selected": mode === "login", className: "si-tab" + (mode === "login" ? " on" : ""), onClick: () => {
@@ -23500,11 +23500,12 @@ function App() {
     window.addEventListener("keydown", onNavKey);
     return () => window.removeEventListener("keydown", onNavKey);
   });
+  const mayAutoCompose = (!isStudentBuild || tier === "instructor") && !(custom && custom.test);
   const allowKey = custom ? "custom" : set ? set.key : "none";
   const exerciseDefaults = set ? window.LCData.defaultAllowed(set) : {};
   const _baseAllowed = asTeacher ? allowedMap[allowKey] || exerciseDefaults : exerciseDefaults;
   const _teacherDefault = asTeacher && !allowedMap[allowKey] ? { fa: true, pm: true, nn: true, pa: true } : {};
-  const allowed = Object.assign({}, _baseAllowed, _teacherDefault, { showSpans: true, collapseResolved, autoNN: autoNN || !!(set && set.config && set.config.autoNN), autoCompose, highlightReady }, _baseAllowed.qr ? { pa: true } : {});
+  const allowed = Object.assign({}, _baseAllowed, _teacherDefault, { showSpans: true, collapseResolved, autoNN: autoNN || !!(set && set.config && set.config.autoNN), autoCompose: autoCompose && mayAutoCompose, highlightReady }, _baseAllowed.qr ? { pa: true } : {});
   function setAllowed(next) {
     if (asTeacher) setAllowedMap((m) => ({ ...m, [allowKey]: next }));
   }
@@ -24460,7 +24461,7 @@ function App() {
       { id: "nn", label: "Auto-resolve non-branching", says: "A node with one daughter takes that daughter\u2019s meaning without being asked for a rule.", on: autoNN, toggle: () => setAutoNN((v) => !v) },
       { id: "tiles", label: "Answer tiles", says: "An answer is put together from pieces of the formula the step starts from. The rest is typed.", on: answerTiles, toggle: toggleAnswerTiles }
     ];
-    if (!isStudentBuild) out.push({ id: "compose", label: "Auto-apply composition rules", says: "A rule that applies gives the node its meaning at once, with no formula to write.", on: autoCompose, toggle: () => setAutoCompose((v) => !v) });
+    if (mayAutoCompose) out.push({ id: "compose", label: "Auto-apply composition rules", says: "A rule that applies gives the node its meaning at once, with no formula to write.", on: autoCompose, toggle: () => setAutoCompose((v) => !v) });
     out.push({ id: "collapse", label: "Collapse resolved subtrees", says: "A node that has its meaning hides the nodes under it.", on: collapseResolved, toggle: () => setCollapseResolved((v) => !v) });
     return out;
   }
