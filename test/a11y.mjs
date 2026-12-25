@@ -130,6 +130,7 @@ for (const [ascii, unicode] of ALIASES) {
 // stepOut the tray uses. A name the notation prints in another spelling (hk
 // prints the evaluation world w0 as w) is mapped back by LCTiles.names, so
 // the piece shows w and inserts w0.
+const gapFails = [];
 function assemble(printed, models) {
   const avail = new Map();
   for (const M of models) M.toks.forEach((t, i) => {
@@ -156,10 +157,12 @@ function assemble(printed, models) {
         if (p && p.kind === 'functor') put(p);
         else { if (p) put(p); else type(tok); type('()', -1); }
         i++;
-      } else { const p = avail.get('n:' + tok) || avail.get('f:' + tok); if (p && p.kind === 'name') put(p); else if (p) { put({ insert: p.insert.replace(/\(\)$/, '') }); } else type(tok); }
+      } else { const p = avail.get('n:' + tok) || avail.get('f:' + tok); if (p && p.kind === 'name') put(p); else if (p) { put({ insert: p.insert.replace(/(\([, ]*\))+$/, '') }); } else type(tok); }
     } else if (tok === ')' || tok === ']') caret = T.stepOut(value, caret);
+    else if (tok === '(' && t[i - 1] === ')' && /\)\($/.test(value.slice(0, caret)) && value[caret] === ')') continue; // in its second gap already
     else if (tok === '(' || tok === '[') type(tok + (tok === '(' ? ')' : ']'), -1);
     else if ('∧∨→↔=≠<>≤⊆⊕⊓&'.includes(tok)) { const p = avail.get('s:' + tok); if (p) put(p); else type(' ' + tok + ' '); }
+    else if (tok === ',' && T.nextGap(value, caret) > -1) { const r = T.typeOver(value, value.slice(0, caret) + ',' + value.slice(caret), caret + 1); if (!r || r.caret !== T.stepOut(value, caret)) gapFails.push(`${value.slice(0, caret)}|${value.slice(caret)}: a comma and ⇥ go to different places`); caret = T.stepOut(value, caret); }
     else if (tok === ',' || tok === ':') type(tok + ' ');
     else { const p = avail.get('s:' + tok); if (p) put(p); else type(tok); }
   }
@@ -220,6 +223,7 @@ for (const file of fs.readdirSync(path.join(SRC, 'exercises')).filter((f) => f.e
     }
   });
 }
+if (gapFails.length) fails.push(...gapFails.slice(0, 10)); else pass++;
 if (pieceFails.length) fails.push(...pieceFails.slice(0, 20));
 else pass++;
 // the answer arranged in place (S96): every piece a tap selects in a printed
@@ -273,7 +277,7 @@ if (looseFails.length) fails.push(...looseFails.slice(0, 10)); else pass++;
 E.withNotation('cc', () => {
   const M = T.model(E.parse('(λxλy.greet(y, x))(f)'), E, {});
   const chain = (i) => { const out = []; let s = T.pieceAt(M, i); out.push(s.insert); while ((s = T.grow(M, s.a, s.b))) out.push(T.pieceOf(M, s.a, s.b).insert); return out.join(' → '); };
-  eq('widening from a predicate', chain(4), 'greet() → greet(y, x) → λxλy.greet(y, x) → (λxλy.greet(y, x)) → (λxλy.greet(y, x))(f)');
+  eq('widening from a predicate', chain(4), 'greet(, ) → greet(y, x) → λxλy.greet(y, x) → (λxλy.greet(y, x)) → (λxλy.greet(y, x))(f)');
   eq('widening from a binder', chain(1), 'λx. → λxλy.greet(y, x) → (λxλy.greet(y, x)) → (λxλy.greet(y, x))(f)');
   const pm = T.model(E.parse('λx.wizard(x) ∧ drink(x)'), E, {});
   const c = T.cover(pm, 2, 2, 7, 7);
@@ -287,7 +291,7 @@ E.withNotation('hk', () => {
   const M = T.model(t, E, T.names(t, E));
   // S101: the H&K notation reads plain w back as the world w0, so a piece
   // inserts what is shown
-  eq('hk world piece', M.toks.map((x, i) => x.text + '=' + T.pieceAt(M, i).insert).join(' '), 'loyal=loyal() (=loyal(w, x) w=w ,=loyal(w, x) x=x )=loyal(w, x)');
+  eq('hk world piece', M.toks.map((x, i) => x.text + '=' + T.pieceAt(M, i).insert).join(' '), 'loyal=loyal(, ) (=loyal(w, x) w=w ,=loyal(w, x) x=x )=loyal(w, x)');
   const back = E.tryParse(T.pieceAt(M, 1).insert, 'hk');
   eq('hk world piece reads back as w0', back.ok && E.alphaEqual(back.ast, t), true);
 });
@@ -314,6 +318,35 @@ E.withNotation('aps', () => {
   eq('delete by pieces', back.join(' ; '), 'λx.mischievous(x) ∧ hobbit(x|) ; λx.mischievous(x) ∧ hobbit(|) ; λx.mischievous(x) ∧ | ; λx.mischievous(x)|');
   eq('no names run together', T.insert('[No', 3, 3, { insert: 'x' }).value, '[No x');
 }
+
+// S185: a gap for each place of a predicate
+E.withNotation('cc', () => {
+  const M = T.model(E.parse('(λyλx.love(w0, x, y))(f)'), E, {});
+  let v = '', c = 0;
+  const at = (x) => M.toks.findIndex((t) => t.text === x), show = () => v.slice(0, c) + '|' + v.slice(c);
+  const tap = (x) => { const r = T.insert(v, c, c, T.pieceAt(M, at(x))); v = r.value; c = r.caret; return show(); };
+  const del = () => { const r = T.deleteBack(v, c, c); v = r.value; c = r.caret; return show(); };
+  eq('a gap for each place', tap('λx') + ' ' + tap('love'), 'λx.| λx.love(|, , )');
+  eq('its spoken name', T.pieceAt(M, at('love')).spoken, 'love, with 3 gaps');
+  eq('one name after another fills the gaps', [tap('w0'), tap('x'), tap('f')].join(' ; '), 'λx.love(w0|, , ) ; λx.love(w0, x|, ) ; λx.love(w0, x, f|)');
+  eq('⌫ goes back through them', [del(), del(), del(), del(), del(), del()].join(' ; '), 'λx.love(w0, x, |) ; λx.love(w0, x|, ) ; λx.love(w0, |, ) ; λx.love(w0|, , ) ; λx.love(|, , ) ; λx.|');
+  const step = (x) => { const k = x.indexOf('|'), y = x.replace('|', ''), n = T.stepOut(y, k); return y.slice(0, n) + '|' + y.slice(n); };
+  eq('⇥ to the next gap, then out', [step('love(x|, )'), step('love(x, y|)'), step('love(|x, y)'), step('see(ιx.cat(x|), )'), step('see(ιx.cat(x)|, )'), step('Visited(Jill|)()')].join(' ; '), 'love(x, |) ; love(x, y)| ; love(x, y)| ; see(ιx.cat(x)|, ) ; see(ιx.cat(x), |) ; Visited(Jill)(|)');
+  const key = (x, ch) => { const k = x.indexOf('|'), y = x.replace('|', ''), r = T.typeOver(y, y.slice(0, k) + ch + y.slice(k), k + 1); return r ? r.value.slice(0, r.caret) + '|' + r.value.slice(r.caret) : 'typed'; };
+  eq('a comma typed at a comma moves past it', [key('love(x|, )', ','), key('love(x|, y)', ','), key('love(x|)', ','), key('love(|, )', ',')].join(' ; '), 'love(x, |) ; typed ; typed ; typed');
+  eq('and a bracket at its bracket', [key('love(x, y|)', ')'), key('(λx.run(x|)', ')'), key('Visited(Jill)|()', '('), key('P|(x)', '(')].join(' ; '), 'love(x, y)| ; typed ; Visited(Jill)(|) ; typed');
+  const ins = (x, piece) => { const k = x.indexOf('|'), y = x.replace('|', ''), r = T.insert(y, k, k, piece); return r.value; };
+  eq('an operator stays in the gap it is in', ins('meet(j|, )', { insert: ' ⊕ ' }), 'meet(j ⊕ , )');
+  const press = (x, t) => { const k = x.indexOf('|'), r = T.pressed(x.replace('|', ''), k, t); return r.value.slice(0, r.caret) + '|' + r.value.slice(r.caret); };
+  eq('the keys of the palette go by the same rules', [press('love(x|, )', 'y'), press('love(x|, )', ', '), press('love(x|, )', '∧'), press('run(|)', 'x'), press('x|', 'y')].join(' ; '), 'love(x, y|) ; love(x, |) ; love(x∧|, ) ; run(x|) ; xy|');
+  eq('a predicate with one gap is as before', T.pieceAt(T.model(E.parse('λx.run(x)'), E, {}), 2).insert, 'run()');
+});
+E.withNotation('aps', () => {
+  const M = T.model(E.tryParse('Visited(Jill)(Jack)', 'aps').ast, E, {});
+  eq('SL: a pair of brackets for each place', T.pieceAt(M, 0).insert, 'Visited()()');
+  const p = T.insert('Visited(Jill)()', 12, 12, { insert: 'Jack' });
+  eq('SL: the second name goes into the second pair', p.value, 'Visited(Jill)(Jack)');
+});
 
 // ---- S102: every icon the app names is in its icon set ---------------------
 {

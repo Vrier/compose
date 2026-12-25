@@ -552,7 +552,7 @@ function pieceHTML(M, a, b, piece) {
     if (k > a) html += M.text.slice(M.toks[k - 1].e, M.toks[k].s).replace(/ /g, '&nbsp;');
     html += pieceTokHTML(M.toks[k].text);
   }
-  if (piece && piece.kind === 'functor') html += '<span class="tile-brackets">( )</span>';
+  if (piece && piece.kind === 'functor') html += '<span class="tile-brackets">' + (piece.gaps && piece.gaps !== '()' ? piece.gaps.replace(/\((?=[,)])/g, '( ').replace(/, (?=\))/g, ',  ') : '( )').replace(/ /g, '&nbsp;') + '</span>';
   return html;
 }
 
@@ -606,9 +606,9 @@ function PieceAnswer({ value, input, status, placeholder, boxRef, onPointerDown,
   toks.forEach((t, i) => {
     if (t.s > at) out.push(...piece(at, t.s, null));
     // empty brackets show a slot to drop the argument in, with the cursor
-    // in it when it is there
+    // in it when it is there; so does each gap of a predicate of several places
     const prev = toks[i - 1];
-    if (prev && prev.e === t.s && ((prev.text === '(' && t.text === ')') || (prev.text === '[' && t.text === ']'))) {
+    if (prev && ((prev.e === t.s && prev.text === '[' && t.text === ']') || ((prev.text === '(' || prev.text === ',') && (t.text === ')' || t.text === ',')))) {
       const here = !caretDone && s === t.s;
       if (here) caretDone = true;
       out.push(<span key={'slot' + t.s} className="pa-slot" data-s={t.s} data-e={t.s}>{here && caret('slot')}</span>);
@@ -794,6 +794,10 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax, free, mer
   function onType(v) {
     const el = input();
     const c = el && el.selectionStart != null ? el.selectionStart : v.length;
+    // S185: the comma or the bracket that stands there already. The field takes
+    // its old text back after this event, and the cursor is placed then.
+    const over = T.typeOver(value, v, c);
+    if (over) { onChange(value); queueMicrotask(() => place(over.caret)); return; }
     const conv = syntax === 'lc' ? E.lcToUnicode : E.asciiToUnicode;
     const r = T.convertTyped(v, c, conv);
     if (r.value !== v) pending.current = { caret: r.caret, refocus: false };
@@ -1006,7 +1010,7 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax, free, mer
   const nextLen = (p) => { const ch = Array.from(value.slice(p))[0]; return ch ? ch.length : 0; };
   const del = (e) => { const [s, en] = selection(); apply(en > s ? T.removeSpan(value, s, en) : T.deleteBack(value, s, en), e.detail !== 0); };
   const putKey = !free && key('Put the selected piece in at the cursor', <>↓<span className="tile-key-word"> put in</span></>, (e) => putSelected(e.detail !== 0), { disabled: !sel, className: 'tile-key pc-put' });
-  const outKey = key('Step out of the brackets', <>⇥<span className="tile-key-word"> out</span></>, () => moveTo(T.stepOut(value, cur())));
+  const outKey = key('Go to the next gap, or out of the brackets', <>⇥<span className="tile-key-word"> out</span></>, () => moveTo(T.stepOut(value, cur())));
   const leftKey = touch && key('Move the cursor left', '◀', () => moveTo(cur() - prevLen(cur())));
   const rightKey = touch && key('Move the cursor right', '▶', () => moveTo(cur() + nextLen(cur())));
   const moving = (

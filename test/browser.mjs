@@ -1412,6 +1412,50 @@ const JOURNEYS = [
     for (const tab of ['Home', 'Progress', 'Menu']) { await p.locator('.mb-tab:has-text("' + tab + '")').tap(); await seen(p, '.mb-tab.on:has-text("' + tab + '")'); await fits(p, 'the ' + tab + ' tab'); }
   }],
 
+  // S185: a predicate of two places comes with a gap for each
+  ['the gaps of a predicate on a phone', 'phone', async ({ p, base }) => {
+    const set = sheet('ch6.1-fa'), all = set.groups.flatMap((x) => x.problems);
+    const at = all.findIndex((x) => x.tree && /^\[\.S \[\.DP \w+ \] \[\.VP \[\.V \w+ \] \[\.DP \w+ \] \] \]$/.test(x.tree.trim()));
+    const steps = stepsOf(set, F.parseTree(all[at].tree)), vp = steps.filter((s) => s.rule === 'Function Application')[0].answer; // λx.verb(x, name)
+    const [, verb, name] = vp.match(/^λx\.(\w+)\(x, (\w+)\)$/);
+    await p.goto(base + '/?code=' + CODES['ch6.1-fa']);
+    await p.locator('.mb-exrow').nth(at).tap();
+    await seen(p, '.fpg-node');
+    for (let i = 0; i < 8 && !(await count(p, '.pc-tok')); i++) {
+      const was = await p.locator('.fpg-node').innerText() + await p.locator('.fpg-span').innerText();
+      await p.locator('.rule-card:not([aria-disabled="true"])').filter({ hasText: /^VP/.test(was) ? 'Function Application' : 'Non-branching' }).first().tap();
+      await until(p, (w) => document.querySelector('.pc-tok') || (document.querySelector('.fpg-node') && document.querySelector('.fpg-node').innerText + document.querySelector('.fpg-span').innerText !== w), was);
+    }
+    const input = p.locator('.dock input').first(), now = () => input.evaluate((e) => e.value.slice(0, e.selectionStart) + '|' + e.value.slice(e.selectionStart));
+    const toks = await p.locator('.pc-tok').allInnerTexts(), tok = (t) => p.locator('.pc-tok').nth(toks.lastIndexOf(t));
+    const piece = async (t) => { await tok(t).tap(); await seen(p, '.pc-sel'); await p.locator('.pc-put').first().tap(); await until(p, () => !document.querySelector('.pc-sel')); return now(); };
+    await input.evaluate((el) => { const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(el, ''); el.dispatchEvent(new Event('input', { bubbles: true })); });
+    await piece('λx');
+    const first = await piece(verb);
+    must(first === 'λx.' + verb + '(|, )', 'the predicate has two gaps, the cursor in the first: ' + first);
+    must(await count(p, '.pa-answer .pa-slot') === 2, 'and both are drawn');
+    await piece('x');
+    const both = await piece(name);
+    must(both === 'λx.' + verb + '(x, ' + name + '|)', 'a second name goes into the second gap: ' + both);
+    // the same typed: the comma that stands there is passed over, and so is the bracket
+    for (let i = 0; i < 3; i++) await p.locator('.tile-key[aria-label="Delete"]').tap();
+    must((await now()) === 'λx.' + verb + '(|, )', '⌫ empties the gaps: ' + await now());
+    await p.keyboard.type('x,');
+    must((await now()) === 'λx.' + verb + '(x, |)', 'a comma typed moves to the next gap: ' + await now());
+    // and by the keys on the screen: y after x goes into the second gap
+    await p.locator('.tile-key[aria-label="Delete"]').tap();
+    await p.locator('.dock .sym-key, .dock .ak-letter').filter({ hasText: /^y$/ }).first().tap();
+    await until(p, (v) => document.querySelector('.dock input').value === v, 'λx.' + verb + '(x, y)');
+    checks++;
+    await p.waitForTimeout(60); // the cursor is placed in the next frame
+    await p.locator('.tile-key[aria-label="Delete"]').tap();
+    await p.keyboard.type(name + ')');
+    must((await now()) === 'λx.' + verb + '(x, ' + name + ')|', 'and the bracket past its bracket: ' + await now());
+    await click(p, 'button:has-text("Check")');
+    await until(p, () => !document.querySelector('.pc-tok'));
+    checks++;
+  }],
+
   // S135: Home, a worksheet, an exercise; the arrow on the screen and the
   // phone's own Back lead the same way
   ['finding the way on a phone', 'phone', async ({ p, base }) => {

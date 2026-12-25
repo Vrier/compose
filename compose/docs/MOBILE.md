@@ -166,8 +166,8 @@ The same body has a Tree switch off the phone, **Mouse wheel zooms the tree**
   translation written out) makes the formula it starts from selectable where
   the compose line shows it: the unreduced term, the two sisters, the sentence
   to abstract over, the daughters. A tap or click selects the piece under it (a
-  binder with its dot, a predicate with its brackets, a name, an operator, else
-  the smallest stretch round the token); a tap on the selection widens it to
+  binder with its dot, a predicate with its brackets and a gap for each of its places
+  (S185: `love(, )`, `Visited()()`), a name, an operator, else the smallest stretch round the token); a tap on the selection widens it to
   the sub-term or bracketed group around it, up to the whole formula, and the
   next tap clears it; shift-click covers from the selection to the click.
   **The answer** is drawn as the formula is (`PieceAnswer`, `.pa-answer`), from
@@ -181,13 +181,17 @@ The same body has a Tree switch off the phone, **Mouse wheel zooms the tree**
   answer read by its shape since it need not parse yet; a tap on the selection
   widens it), and a piece is dragged to another place (`moveSpan`) or out of
   the answer to take it away (`removeSpan`, the ghost marked ✕). Empty
-  brackets draw a slot (`.pa-slot`) to drop the argument in. Nothing comes
+  brackets draw a slot (`.pa-slot`) to drop the argument in, and so does each gap of a
+  predicate of several places. A name, a predicate or a binder put in after a filled gap
+  goes into the next one (`insert`), and a comma or bracket typed in front of the one that
+  stands there moves past it (`typeOver`). Nothing comes
   from the result: what it adds (the ∧ of Predicate Modification, the new
   binder of Predicate Abstraction, the brackets of an aps quantifier) is typed
   at the cursor, and `& ~ -> \lambda` become their symbols as typed
   (`convertTyped`, once the next character is typed, so `\lambda` is not
   taken for `\l`); the symbol palette stays on a phone too. **⇥ out** steps
-  past the next closing bracket and ⌫ deletes the selection or by pieces. On a
+  to the next gap, or past the next closing bracket, and ⌫ deletes the selection or by
+  pieces, going back from an empty gap to the one before. On a
   touch screen the field has `inputmode="none"` until the switch or a tap on the
   answer's free space asks for the keyboard (S106, S183, `showKeyboard` in
   `usePieces`); it then stays up while pieces are dragged, and goes when the field
