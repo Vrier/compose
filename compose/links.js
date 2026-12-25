@@ -172,7 +172,7 @@
       rec.parts.push({ part: chain.length ? 'b' : 'm', term: show(made, base.term) });
       let type = base.type;
       chain.forEach((s, i) => {
-        const op = F.SHIFTERS.find((x) => x.key === s.op), prev = rec.parts[rec.parts.length - 1].term;
+        const op = F.shifterOf(set, s.op), prev = rec.parts[rec.parts.length - 1].term;
         let t = null;
         try { t = op ? fill(F.applyShift(op, prev, type).term, node.id) : null; } catch (e) { t = null; }
         rec.parts.push({ part: 's' + i, term: show(t, s.term) });

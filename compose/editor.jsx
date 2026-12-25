@@ -102,7 +102,7 @@ function FeIssue({ issue, onFix, id }) {
 }
 
 /* ---- RulesPanel ----------------------------------------------------------- */
-function RulesPanel({ rules, shifts, behaviour, ops, idiom, setRules, setShifts, setBehaviour }) {
+function RulesPanel({ rules, shifts, behaviour, ops, idiom, setRules, setShifts, setBehaviour, own, setOwn, trialSet, onOwn }) {
   const setOp = (key, val) => setRules(r => ({ ...r, ops: { ...ops, [key]: val } }));
   const COMP = idiom === 'aps' ? Object.keys(F.SL_RULES).map((k) => ({ key: k, label: F.SL_RULES[k].name })).concat({ key: 'nn', label: 'Non-Branching Nodes' }) : [
     { key: 'fa', label: 'Function Application', abbr: 'FA' },
@@ -161,6 +161,22 @@ function RulesPanel({ rules, shifts, behaviour, ops, idiom, setRules, setShifts,
           </div>
         );
       })}
+
+      {/* S188: the worksheet's own */}
+      {own.map((o, i) => {
+        const bad = Authoring.ownIssues(trialSet, o, own).some((x) => x.level === 'error'), name = (o.name || '').trim() || 'No name yet';
+        return (
+          <div key={o.id} className={'fe-own-row' + (bad ? ' err' : o.off ? '' : ' on')} data-own={i}>
+            <label className={'fe-shift-row' + (o.off ? '' : ' on')}>
+              <input type="checkbox" checked={!o.off} onChange={(e) => setOwn((l) => l.map((x, k) => (k === i ? { ...x, off: e.target.checked ? undefined : true } : x)))} />
+              <span className="fe-shift-name">{name}</span>
+            </label>
+            {bad && <span className="fe-own-bad" title="This type shift cannot be used yet">{ico('alert-triangle', 13)}<span className="sr-only">cannot be used yet</span></span>}
+            <button type="button" className="fe-own-edit" aria-label={'Change ' + name} title="Change" onClick={() => onOwn(i)}>{ico('edit-3', 14)}</button>
+          </div>
+        );
+      })}
+      <button type="button" className="fe-add-btn fe-own-add" onClick={() => onOwn(-1)}>+ Define a type shift</button>
 
       <div className="fe-section-head" style={{ marginTop: 16 }}>Behaviour</div>
       {BEH.map(b => (
@@ -888,6 +904,92 @@ function BringEntries({ state, sources, loadSource, onTake, onClose }) {
   );
 }
 
+/* ---- a type shift of the worksheet's own (S188) --------------------------- */
+const OWN_STARTS = [
+  { label: 'Geach', what: 'waits for an argument', o: { name: 'Geach', from: '<σ,τ>', to: '<<e,σ>,<e,τ>>', den: 'Lf.Lg.Lx.f(g(x))' } },
+  { label: 'z', what: 'binds a pronoun below (Jacobson)', o: { name: 'z', from: '<σ,<e,τ>>', to: '<<e,σ>,<e,τ>>', den: 'Lf.Lg.Lx.f(g(x))(x)' } },
+  { label: 'Lift, any type', what: 'argument to function', o: { name: 'Lift (any type)', from: 'σ', to: '<<σ,t>,t>', den: 'Lx.Lf.f(x)' } },
+  { label: 'Unit set', what: 'a meaning to its alternatives', o: { name: 'Unit set', from: 'σ', to: '<σ,t>', den: 'Lx.Ly.(y=x)' } },
+];
+function ShiftDialog({ set, all, first, onSave, onDelete, onClose }) {
+  const [o, setO] = useState(first || Authoring.emptyOwn());
+  const boxRef = React.useRef(null), nameRef = React.useRef(null);
+  useEffect(() => {
+    const opener = document.activeElement;
+    if (nameRef.current) nameRef.current.focus();
+    return () => { try { if (opener && opener.isConnected) opener.focus(); } catch (e) {} };
+  }, []);
+  const put = (p) => setO((x) => ({ ...x, ...p }));
+  const read = React.useMemo(() => Authoring.readOwn(set, o), [set, o]);
+  const issues = React.useMemo(() => Authoring.ownIssues(set, o, all), [set, o, all]);
+  const tried = React.useMemo(() => Authoring.ownTried(set, read.op), [set, read]);
+  const blank = !(o.name || '').trim() && !(o.from || '').trim() && !(o.den || '').trim();
+  // nothing is said of a field that has not been reached
+  const reached = { name: !!((o.from || '').trim() || (o.den || '').trim()), from: !!((o.from || '').trim() || (o.den || '').trim()), to: true, denotation: !!(o.den || '').trim(), den: true };
+  const said = (f) => issues.filter((x) => (x.field === f || (f === 'denotation' && x.field === 'den')) && reached[x.field]);
+  const ready = !!read.op && !issues.some((x) => x.level === 'error');
+  const typeIn = (key, label, hint, extra) => (
+    <div className="fe-own-field">
+      <label htmlFor={'own-' + key}>{label}</label>
+      <input id={'own-' + key} className="fe-exp-input mono" value={o[key] || ''} placeholder={hint} spellCheck={false} autoComplete="off" autoCapitalize="none" aria-describedby={said(key).length ? 'own-msg-' + key : undefined}
+        onChange={(e) => put({ [key]: e.target.value })} onBlur={(e) => { const t = F.readShiftType(e.target.value); if (t) put({ [key]: E.typeToStr(t) }); }} />
+      {extra}
+      {said(key).map((x) => <FeIssue key={x.kind} id={'own-msg-' + key} issue={x.kind === 'open' ? { ...x, fixes: [{ label: 'Use `' + read.guess + '`' }] } : x} onFix={() => put({ to: read.guess })} />)}
+    </div>
+  );
+  return (
+    <div className="pal-scrim ul-scrim">
+      <div className="ul-dialog fe-bring fe-own" ref={boxRef} role="dialog" aria-modal="true" aria-label={first ? 'Change a type shift' : 'Define a type shift'} onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); return; } window.composeKeepTabIn(e, boxRef.current); }}>
+        <div className="ul-head">
+          <div className="ul-title">{first ? 'Change a type shift' : 'Define a type shift'}</div>
+          <button type="button" className="ul-x" aria-label="Close" onClick={onClose}>✕</button>
+        </div>
+        <div className="fe-own-body">
+          {!first && blank && <div className="fe-own-starts" role="group" aria-label="Start from">
+            <span className="fe-own-lab">Start from</span>
+            {OWN_STARTS.map((s) => <button key={s.label} type="button" className="fe-msg-fix" title={s.what} onClick={() => put({ ...s.o, from: E.typeToStr(F.readShiftType(s.o.from)), to: E.typeToStr(F.readShiftType(s.o.to)) })}>{s.label}</button>)}
+          </div>}
+          <div className="fe-own-field">
+            <label htmlFor="own-name">Name</label>
+            <input id="own-name" ref={nameRef} className="fe-exp-input" value={o.name || ''} placeholder="as students see it" autoComplete="off" onChange={(e) => put({ name: e.target.value })} />
+            {said('name').map((x) => <FeIssue key={x.kind} issue={x} onFix={() => {}} />)}
+          </div>
+          <div className="fe-own-two">
+            {typeIn('from', 'From', '⟨e,t⟩')}
+            {typeIn('to', 'To', read.to ? E.typeToStr(read.to) : 'worked out where it can be')}
+          </div>
+          <div className="fe-own-vars">A Greek letter stands for any type:
+            {['σ', 'τ', 'ρ'].map((g) => <button key={g} type="button" className="fe-draw-chip" aria-label={'Put in ' + g} onMouseDown={(e) => e.preventDefault()} onClick={() => insertSym(g)}>{g}</button>)}
+          </div>
+          <div className="fe-own-field">
+            <label htmlFor="own-den">What it does</label>
+            <input id="own-den" className="fe-exp-input mono" value={o.den || ''} placeholder="LP.Ex.P(x), a function from the meaning of the node" spellCheck={false} autoComplete="off" autoCapitalize="none" onChange={(e) => put({ den: e.target.value })} />
+            {said('denotation').map((x) => <FeIssue key={x.kind} issue={x} onFix={() => {}} />)}
+          </div>
+          <div className="fe-own-field">
+            <label htmlFor="own-says">In words <span className="fe-own-opt">optional, shown to students</span></label>
+            <input id="own-says" className="fe-exp-input" value={o.says || ''} placeholder="a predicate becomes a statement that something satisfies it" autoComplete="off" onChange={(e) => put({ says: e.target.value })} />
+          </div>
+          {read.op && <div className="fe-own-shows" role="status">
+            <div className="fe-own-line"><Notation ast={read.op.ast} /> <span className="fe-means-ty">: {read.op.input} → {read.op.output}</span></div>
+            {tried.length ? <React.Fragment>
+              <div className="fe-own-lab">In your lexicon it applies to {tried.length === 1 ? 'one entry' : tried.length + ' entries'}</div>
+              {tried.slice(0, 4).map((x, i) => <div key={i} className="fe-own-tried"><b>{x.word.replace(/_/g, ' ')}</b> <Notation ast={x.term} mode={set && set.notation} /> <TypeBadge type={x.type} /></div>)}
+              {tried.length > 4 && <div className="fe-own-lab">and {tried.length - 4} more</div>}
+            </React.Fragment> : <div className="fe-own-lab">It applies to no entry of your lexicon. It may still apply to a phrase.</div>}
+          </div>}
+        </div>
+        <div className="fe-bring-foot">
+          {first && <button type="button" className="btn-ghost fe-own-del" onClick={onDelete}>{icoL('trash-2')}Delete</button>}
+          <button type="button" className="btn-ghost" onClick={onClose}>Cancel</button>
+          <button type="button" className="btn btn-primary" disabled={!ready} onClick={() => onSave(o)}>{first ? 'Save' : 'Add type shift'}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ---- the whole worksheet checked (S186) ------------------------------------ */
 // The work of Authoring.checkSteps, a few steps between two paints, done again a
 // moment after each edit while the panel is open. → { items, busy }
@@ -922,6 +1024,7 @@ function CheckPanel({ state, sections, then, onGo, onFix, onClose, onAnyway }) {
   const where = (at) => {
     if (at.tree) { const g = state.groups[at.tree[0]], t = g && g.trees[at.tree[1]]; return t ? (t.instructions || '').trim() || (g.title || 'Exercise ' + (at.tree[0] + 1)) + ', derivation ' + (at.tree[1] + 1) : 'A derivation'; }
     if (at.row !== undefined) { const r = state.lex[at.row]; return 'Lexicon: ' + (r && r.word.trim() || 'row ' + (at.row + 1)); }
+    if (at.shift !== undefined) return 'Type shift: ' + ((state.own[at.shift] && state.own[at.shift].name || '').trim() || 'no name');
     if (at.group !== undefined) { const g = state.groups[at.group]; return (g && g.title.trim()) || 'Exercise ' + (at.group + 1); }
     return 'Title';
   };
@@ -1099,7 +1202,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
 
   // The set a student gets from this worksheet, its exercises aside: every
   // preview, type and message reads it (S110).
-  const trialSet = React.useMemo(() => Authoring.worksheetSet({ ...state, groups: [] }), [state.base, lex, state.vars, state.consts, state.std, rules, shifts, behaviour]);
+  const trialSet = React.useMemo(() => Authoring.worksheetSet({ ...state, groups: [] }), [state.base, lex, state.vars, state.consts, state.std, rules, shifts, behaviour, state.own]);
   const allow = React.useMemo(() => (trialSet ? Authoring.allowedOn(trialSet) : {}), [trialSet]);
   const ops = React.useMemo(() => Authoring.opsOf(state), [state]);
   const idiom = Authoring.idiomOf(state);
@@ -1133,6 +1236,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
     } else if (f.entry) setGoTo((g) => ({ word: f.entry, n: g.n + 1 }));
     else if (f.typeOf) setState(s => ({ ...s, lex: s.lex.map((l) => (l.word.split(',').some((w) => w.trim() === f.typeOf) ? { ...l, type: f.type } : l)) }));
     else if (f.choose) setState(s => ({ ...s, lex: Authoring.offerChoice(s.lex, f.choose, true) }));
+    else if (f.shift && /^own-/.test(f.shift)) setState(s => ({ ...s, own: (s.own || []).map((o) => ('own-' + o.id === f.shift ? { ...o, off: undefined } : o)) }));
     else if (f.shift) setState(s => ({ ...s, shifts: { ...s.shifts, [f.shift]: true } }));
     else if (f.rules) setState(s => ({ ...s, rules: { ...s.rules, ...Object.fromEntries(f.rules.filter((k) => k !== 'qr').map((k) => [k, true])) }, behaviour: f.rules.indexOf('qr') !== -1 ? { ...s.behaviour, qr: true } : s.behaviour }));
   }
@@ -1172,6 +1276,9 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
   const [checking, setChecking] = useState(false);
   const letGo = React.useRef('');
   const [bring, setBring] = useState(false);
+  // S188: the type shift being written: its place, -1 for a new one, or null
+  const [ownAt, setOwnAt] = useState(null);
+  const own = state.own || [];
   const findings = (items) => JSON.stringify(items.map((x) => [x.kind, x.msg]));
   function checked(label, go) {
     if (checking) return;
@@ -1185,6 +1292,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
   const goRef = React.useRef({});
   goRef.current = { share, save: saveToServer };
   function goToPlace(at) {
+    if (at.shift !== undefined) { setOwnAt(at.shift); return; }
     const root = rootRef.current; if (!root) return;
     const box = at.row !== undefined ? root.querySelector('[data-row="' + at.row + '"]') : at.tree ? root.querySelector('[data-deriv="' + at.tree.join('-') + '"]') : at.group !== undefined ? root.querySelectorAll('.fe-group')[at.group] : null;
     const row = at.row !== undefined && state.lex[at.row];
@@ -1401,7 +1509,8 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
 
         {/* Body */}
         <div className="fe-body">
-          <RulesPanel rules={rules} shifts={shifts} behaviour={behaviour} ops={ops} idiom={idiom}
+          <RulesPanel rules={rules} shifts={shifts} behaviour={behaviour} ops={ops} idiom={idiom} own={own} trialSet={trialSet} onOwn={setOwnAt}
+            setOwn={(fn) => setState((s) => ({ ...s, own: fn(s.own || []) }))}
             setRules={v => set({ rules: typeof v === 'function' ? v(rules) : v })}
             setShifts={v => set({ shifts: typeof v === 'function' ? v(shifts) : v })}
             setBehaviour={v => set({ behaviour: typeof v === 'function' ? v(behaviour) : v })} />
@@ -1427,6 +1536,9 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
             title="Open the worksheet at its first derivation, as a student gets it" onClick={testFirst}>{icoL('play')}Test worksheet</button>
         </div>
 
+        {ownAt !== null && <ShiftDialog key={ownAt} set={trialSet} all={own} first={ownAt >= 0 ? own[ownAt] : null} onClose={() => setOwnAt(null)}
+          onSave={(o) => { setState((s) => ({ ...s, own: ownAt >= 0 ? (s.own || []).map((x, k) => (k === ownAt ? o : x)) : (s.own || []).concat([o]) })); setOwnAt(null); }}
+          onDelete={() => { setState((s) => ({ ...s, own: (s.own || []).filter((x, k) => k !== ownAt) })); setOwnAt(null); }} />}
         {bring && <BringEntries state={{ ...state, vars }} sources={(sources || []).filter((w) => w.key !== editKey)} loadSource={loadSource} onClose={() => setBring(false)}
           onTake={(next, n, name) => { setState((s) => ({ ...s, lex: next.lex, vars: next.vars, consts: next.consts })); setBring(false); draft.setNotice({ kind: 'text', msg: (n === 1 ? 'One entry' : n + ' entries') + ' added from “' + name + '”.', undo: true }); }} />}
         {showReading && ReadingEditorC && (

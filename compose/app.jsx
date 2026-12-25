@@ -2988,7 +2988,7 @@ function App() {
   }, [set, custom, fileKey, JSON.stringify([allowed.fa, allowed.pm, allowed.nn, allowed.pa, allowed.ifa, allowed.fc, allowed.efa, allowed.qr, allowed.shift])]);
   function toggleRule(key) { const a = { ...allowed }; a[key] = !a[key]; setAllowed(a); }
   function toggleShift(key) { const sh = { ...allowed.shift, [key]: !allowed.shift[key] }; setAllowed({ ...allowed, shift: sh }); }
-  const shiftOnCount = window.LCData.SHIFTERS.filter((s) => allowed.shift && allowed.shift[s.key]).length;
+  const shiftOnCount = window.LCFormat.shiftersOf(set).filter((s) => allowed.shift && allowed.shift[s.key]).length;
 
   function renderCenter() {
     if (!group || !problem) {
@@ -4831,7 +4831,7 @@ function App() {
               <div className="rp-rules-intro">{asTeacher
                 ? <React.Fragment>Choose which rules and type-shifts are active for <b>{custom ? customName : (lib && lib.title)}</b>.</React.Fragment>
                 : 'Rules available in this exercise. Instructors can switch these on or off in the editor.'}</div>
-              <RulesContent allowed={allowed} setAllowed={setAllowed} toggleRule={toggleRule} toggleShift={toggleShift} readOnly={!asTeacher} />
+              <RulesContent allowed={allowed} setAllowed={setAllowed} toggleRule={toggleRule} toggleShift={toggleShift} readOnly={!asTeacher} set={set} />
               {asTeacher && <div className="rp-rules-foot"><button type="button" className="btn-ghost" onClick={() => setAllowedMap((m) => { const n = { ...m }; delete n[allowKey]; return n; })}>Reset to defaults</button></div>}
             </div>
           ) : tab === 'notes' && hasReading && window.ReaderPanel
@@ -5237,7 +5237,7 @@ function App() {
                   <div className="rp-rules-intro">{asTeacher
                     ? <React.Fragment>Choose which rules and type-shifts are active for <b>{custom ? customName : (lib && lib.title)}</b>.</React.Fragment>
                     : 'Rules available in this exercise. Instructors can switch these on or off in the editor.'}</div>
-                  <RulesContent allowed={allowed} setAllowed={setAllowed} toggleRule={toggleRule} toggleShift={toggleShift} readOnly={!asTeacher} />
+                  <RulesContent allowed={allowed} setAllowed={setAllowed} toggleRule={toggleRule} toggleShift={toggleShift} readOnly={!asTeacher} set={set} />
                   {asTeacher && <div className="rp-rules-foot"><button type="button" className="btn-ghost" onClick={() => setAllowedMap((m) => { const n = { ...m }; delete n[allowKey]; return n; })}>Reset to defaults</button></div>}
                 </div>
               ) : panelTab === 'notes' && hasReading && window.ReaderPanel

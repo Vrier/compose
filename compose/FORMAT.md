@@ -80,6 +80,7 @@ to a worksheet file to get editor autocomplete and validation in VS Code.
 | `lexicon[].alternative` | `true` makes the entry one of several for its words (S187). Where a word has more than one entry and one of them is marked, all of them stand beside each other, in the order of the file, and the student chooses one at each leaf that has the word. Without the mark the last entry of a word is the one used. Two entries can give one sentence two readings: write a target for each. An entry among several is not left to the student (`studentWrites` is ignored, with a warning). The default idiom only. |
 | `rules.composition` | Which composition rules are offered. `functionApplication` and `nonBranchingNodes` default on; `predicateModification`, `predicateAbstraction`, `intensionalFunctionApplication` and `extensionalizingFunctionApplication` (S148: a sister of type ⟨s,⟨σ,τ⟩⟩ applies to `w0` and then to its sister of type σ) default off. |
 | `rules.typeShifts` | Array of enabled type-shifter keys: `lift`, `ident`, `iota`, `aop`, `be`, `lower`, `mod`, `modpred`, `ec-e` (EC over individuals), `ec-v` (EC over events), `ec-i` (EC over times), `ec` (polymorphic EC), `qc` (Quantifier Closure), `raiseO`, `raiseS`, `raiseTheta`, and, for Coppock & Champollion's draft of 2026 (S155), `ind` and `indPlus` (a θ-head ⟨v,e⟩ takes an individual), `pred` and `predPlus` (it takes a predicate ⟨e,t⟩, S174), `freeR` (a sortal noun becomes relational; its free variable is `R`) and `rel` (a modifier of sortal nouns becomes one of relational nouns, S174) and `eq` (Event Quantification: a quantifier over events ⟨⟨v,t⟩,t⟩ becomes a property of times and worlds ⟨i,⟨s,t⟩⟩, S178; it uses the constants `τ` of type ⟨v,i⟩ and `χ` of type ⟨v,s⟩, typed `\tau` and `\chi`, which the worksheet declares in its `domain`). |
+| `rules.ownShifts` | Type shifts the worksheet defines itself (S188), offered beside those of `typeShifts`: a list of `{ id, name, from, to, denotation, says, off }`. See **Type shifts of the worksheet's own** below. The default idiom only. |
 | `rules.quantifierRaising` | Enable raising, by dragging or from a list of landing sites. In the `aps` idiom it is the book's: a phrase with an indexed determiner (`every_x`) goes to any node over it and leaves `x` behind, with no binder node, and it can go before it is translated. A phrase whose sister holds a copy of its index is raised already and gets no handle, so a worksheet can hold LFs and base structures together. |
 | `rules.autoResolveNonBranching` | Resolve non-branching nodes for the student as soon as their daughter is resolved. Absent or false leaves the choice to the student's View menu. |
 | `rules.operators` | Per-key gating of the domain-operator palette: `{ "star": true, "oplus": true, "leq": true, "partial": false, "top": false, "bot": false }`. Authoritative when present; the legacy grouped flags `mereologyOperators` / `presuppositionOperators` are honoured when explicitly set. When neither is present, availability is **inferred from the worksheet content** — a group is enabled only if its symbols (∗ ⊕ ≤ / ∂ ⊤ ⊥, Unicode or command forms) appear in the lexicon, exercises, or domain, so students only see palette keys their worksheet actually uses (S14.2). |
@@ -120,6 +121,28 @@ written on it carries the type itself (S148): `2<s>`.
 - A phrase the student raises leaves a trace of type e. A trace of another type is
   written in the tree.
 - Not read in the aps idiom. Lambda Calculator files have their own conventions, below.
+
+**Type shifts of the worksheet's own (S188).** Each has a name, the type it applies to,
+the type it gives and a function from the meaning of the node:
+
+```json
+"ownShifts": [
+  { "id": "refl",  "name": "Reflexive", "from": "<e,<e,t>>", "to": "<e,t>", "denotation": "LR.Lx.R(x)(x)",
+    "says": "both arguments of the verb are the same" },
+  { "id": "geach", "name": "Geach", "from": "<σ,τ>", "to": "<<e,σ>,<e,τ>>", "denotation": "Lf.Lg.Lx.f(g(x))" }
+]
+```
+
+- A Greek letter in `from` or `to` stands for any type, the same one throughout; `\sigma`
+  is read as σ. A letter in `to` has to be in `from`.
+- `to` may be left out where the function settles it, as it does for Reflexive.
+- The function has to have the types stated, or the shift is refused, by the editor and by
+  the check a hosted save goes through. Its bound letters have the types the function gives
+  them, whatever the worksheet declares for those letters.
+- `says` is a line in words for students. `off: true` keeps a shift in the file without
+  offering it.
+- `id` is 1–24 characters of `A–Z a–z 0–9 _ -` and stays as it is: students' work is saved
+  under it.
 
 **LaTeX export.** Settings → Copy as LaTeX, for a finished derivation, emits a
 `forest` tree with denotation, type and rule at every node. Each export

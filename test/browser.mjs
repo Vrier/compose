@@ -2479,6 +2479,53 @@ const JOURNEYS = [
     }
   }]),
 
+  // S188: a shift is defined in the editor, tried on the lexicon there, and used by a student
+  ...['desk', 'phone'].map((size) => ['a type shift an author defines, on a ' + size, size, async ({ p, base }) => {
+    const phone = size === 'phone';
+    await p.goto(base + '/?editor=1');
+    await p.locator('.fe-title-input').fill('Reflexives');
+    await p.locator('.fe-lex-word').first().fill('Al'); await p.locator('.fe-lex-den').first().fill('a');
+    await click(p, '.fe-add-btn:has-text("Add entry")');
+    await p.locator('.fe-lex-word').nth(1).fill('shaves'); await p.locator('.fe-lex-den').nth(1).fill('Ly.Lx.shave(x,y)');
+    await p.locator('.fe-tree-input').first().fill('[.S Al shaves ]');
+    await click(p, '.fe-own-add');
+    await seen(p, '.fe-own');
+    must(await p.evaluate(() => document.activeElement.id === 'own-name'), 'the box takes the keyboard');
+    await p.locator('#own-name').fill('Reflexive');
+    await p.locator('#own-from').fill('<e,<e,t>>');
+    await p.locator('#own-to').fill('e');
+    await p.locator('#own-den').fill('LR.Lx.R(x)(x)');
+    await seen(p, '.fe-own .fe-msg.error:has-text("gives a meaning of type")');
+    must(await p.locator('.fe-own .btn-primary').isDisabled(), 'a shift that is wrong cannot be added');
+    await p.locator('#own-to').fill('');
+    await seen(p, '.fe-own-tried:has-text("shaves")');
+    must((await p.locator('#own-from').inputValue()) === '⟨e,⟨e,t⟩⟩', 'a type is set in its brackets');
+    await until(p, () => { const b = document.querySelector('.fe-own'), r = b.getBoundingClientRect(); return b.scrollWidth <= b.clientWidth + 1 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight + 1; });
+    if (process.env.COMPOSE_SHOTS) await p.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'shift-dialog-' + size + '.png') });
+    await click(p, '.fe-own .btn-primary');
+    await seen(p, '.fe-own-row.on:has-text("Reflexive")');
+    await click(p, '.fe-tree-ok:has-text("shave(a, a)") .fe-msg-fix');
+    await seen(p, '.fe-tree-ok:has-text("shave(a, a)") .fe-means-tag');
+    if (process.env.COMPOSE_SHOTS) await p.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'shift-editor-' + size + '.png') });
+    await click(p, '.fe-test-btn:not([disabled])');
+    const t = F.parseTree('[.S Al shaves ]');
+    if (phone) await p.locator('.ft-tree button').filter({ hasText: 'shaves' }).last().tap();
+    else { await still(p, node(t.children[1].id)); await click(p, node(t.children[1].id)); }
+    await seen(p, '.shift-card:has-text("Reflexive")');
+    if (process.env.COMPOSE_SHOTS) await p.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'shift-student-' + size + '.png') });
+    if (!phone) {
+      // its card says what it makes of the verb
+      await p.locator('.shift-card .rc-name [data-card]').first().hover();
+      await seen(p, '.lcard:has-text("Type shift of this worksheet"):has-text("shave")');
+      await p.mouse.move(5, 5);
+    }
+    await click(p, '.shift-card:has-text("Reflexive")');
+    if (!phone) {
+      await step(p, { id: t.id, rule: 'Function Application', answer: 'shave(a,a)' });
+      await seen(p, ':text("Correct derivation")');
+    } else await seen(p, '.shift-tag:has-text("Reflexive")');
+  }]),
+
   ['a worksheet checked before it is hosted', 'desk', async ({ p, base }) => {
     await p.goto(base + '/');
     // made by the administrator: the journeys before this one have used up the sign-ups of a minute

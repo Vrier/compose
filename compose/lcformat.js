@@ -66,7 +66,11 @@
   // typeEnv: declared variable/constant letter → type (no products)
   // opts.lc (S91, Lambda Calculator files): a bound variable with no declared
   // type is polymorphic, where elsewhere it grounds to t with the rest.
+  // opts.poly (S188, a type shift an author defines): nothing the term leaves open is
+  // grounded, so the type is the most general one.
+  const ordinary = fresh;
   function inferType(term, typeEnv, opts) {
+    const fresh = opts && opts.poly ? freshKeep : ordinary;
     const sub = {};
     const predEnv = {};
     const lc = !!(opts && opts.lc);
@@ -564,12 +568,103 @@
     if (t.from) return { from: stripVars(t.from), to: stripVars(t.to) };
     return t;
   }
-  function applicableShifts(nodeType) {
-    return SHIFTERS.filter((s) => typeMatches(nodeType, s));
+  // S188: the shifts a worksheet can use, its own among them (`rules.ownShifts`).
+  const shiftersOf = (set) => (set && set.ownShifts && set.ownShifts.length ? SHIFTERS.concat(set.ownShifts) : SHIFTERS);
+  const shifterOf = (set, key) => shiftersOf(set).find((s) => s.key === key) || null;
+  function applicableShifts(nodeType, set) {
+    return shiftersOf(set).filter((s) => typeMatches(nodeType, s));
+  }
+
+  /* ---- type shifts an author defines (S188) ------------------------------ */
+  // A type of such a shift, which may hold type variables: Greek letters, σ or
+  // \sigma, each standing for any type. → the type, or null where it is no whole one.
+  const TYPE_VARS = { alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', rho: 'ρ', sigma: 'σ', tau: 'τ' };
+  function readShiftType(src) {
+    const s = String(src || '').replace(/\\?\b(alpha|beta|gamma|delta|rho|sigma|tau)\b/g, (m, w) => TYPE_VARS[w]).replace(/⟨/g, '<').replace(/⟩/g, '>').replace(/\s+/g, '');
+    let i = 0;
+    const atom = () => {
+      if (s[i] === '<') {
+        i++;
+        const from = run(); if (!from) return null;
+        if (s[i] === '>') { i++; return from; }
+        if (s[i] !== ',') return null;
+        i++;
+        const to = run(); if (!to || s[i] !== '>') return null;
+        i++;
+        return { from, to };
+      }
+      if (/[a-z]/.test(s[i] || '')) return s[i++];
+      if (/[α-ω]/.test(s[i] || '')) return { var: s[i++] };
+      return null;
+    };
+    const run = () => { const xs = []; while (i < s.length && s[i] !== ',' && s[i] !== '>') { const a = atom(); if (!a) return null; xs.push(a); } return xs.length ? xs.reduceRight((to, from) => ({ from, to })) : null; };
+    const t = run();
+    return t && i === s.length ? t : null;
+  }
+  const typeVarsIn = (t, out) => { const o = out || []; if (t && typeof t === 'object') { if (t.var) { if (o.indexOf(t.var) === -1) o.push(t.var); } else { typeVarsIn(t.from, o); typeVarsIn(t.to, o); } } return o; };
+  // What the variables of `pattern` stand for in `t` ({ σ: type }), or null.
+  function matchType(pattern, t, found) {
+    const f = found || {};
+    if (pattern == null || t == null || t.prod) return null;
+    if (pattern.var) { if (f[pattern.var] === undefined) { f[pattern.var] = t; return f; } return E.typeToStr(f[pattern.var]) === E.typeToStr(t) ? f : null; }
+    if (typeof pattern === 'string') return pattern === t ? f : null;
+    return isFun(t) && matchType(pattern.from, t.from, f) ? matchType(pattern.to, t.to, f) : null;
+  }
+  const fillType = (t, by) => (typeof t === 'string' ? t : t.var ? (by[t.var] !== undefined ? by[t.var] : t) : { from: fillType(t.from, by), to: fillType(t.to, by) });
+  const OWN_ID = /^[A-Za-z0-9_-]{1,24}$/;
+  /* readOwnShift(set, d) reads one of `rules.ownShifts`, { id, name, from, to?,
+     denotation, says? } → { op, problems: [{ kind, field, msg }], to }. `op` is a shift
+     like those of SHIFTERS, or null; `to` is the type the term gives, where it
+     settles one. The letters of the term have whatever types it gives them: From
+     and To are what the author states, and the term has to agree with both. */
+  function readOwnShift(set, d) {
+    const out = { op: null, problems: [], to: null }, bad = (kind, field, msg) => { out.problems.push({ kind, field, msg }); };
+    const name = String(d.name || '').trim(), src = String(d.denotation || '').trim(), q = (t) => '`' + E.typeToStr(t) + '`';
+    if (!name) bad('noname', 'name', 'The type shift has no name.');
+    const from = readShiftType(d.from), toSrc = String(d.to || '').trim();
+    if (!String(d.from || '').trim()) bad('nofrom', 'from', 'Write the type the shift applies to, as in `⟨e,t⟩` or `⟨σ,t⟩`.');
+    else if (!from) bad('from', 'from', 'This type cannot be read. A type is written as in `⟨e,t⟩`, and a Greek letter such as `σ` stands for any type.');
+    let to = toSrc ? readShiftType(toSrc) : null;
+    if (toSrc && !to) bad('to', 'to', 'This type cannot be read. A type is written as in `⟨⟨e,t⟩,t⟩`, and a Greek letter such as `σ` stands for any type.');
+    if (!src) { bad('noterm', 'denotation', 'Write what the shift does as a function, as in `λx.λP.P(x)`.'); return out; }
+    const pr = E.tryParse(src, set ? set.notation : undefined);
+    if (!pr.ok) { bad('read', 'denotation', 'This function cannot be read: ' + String(pr.error || '').replace(/\.$/, '') + '.'); return out; }
+    if (!from || (toSrc && !to)) return out;
+    const bound = new Set();
+    (function binders(t) { if (!t || typeof t !== 'object') return; if (Array.isArray(t)) { t.forEach(binders); return; } if (typeof t.v === 'string') bound.add(t.v); Object.keys(t).forEach((k) => binders(t[k])); })(pr.ast);
+    const env = {}; for (const k of Object.keys((set && set.typeEnv) || {})) if (!bound.has(k)) env[k] = set.typeEnv[k];
+    let ty; try { ty = inferType(pr.ast, env, { poly: true }); } catch (ex) { bad('types', 'denotation', 'The types inside this function do not fit: ' + String(ex.message).replace(/\.$/, '') + '.'); return out; }
+    // the variables of the term's own type are other ones than the author's
+    const apart = (t) => (typeof t === 'string' ? t : t.var ? { var: "'" + t.var } : { from: apart(t.from), to: apart(t.to) });
+    const mine = apart(ty), by = isFun(mine) ? matchType(mine.from, from) : null;
+    if (!isFun(mine)) { bad('function', 'denotation', 'A type shift is a function from the meaning of the node, so it starts with a λ.'); return out; }
+    if (!by) { bad('takes', 'from', 'The function takes a meaning of type ' + q(ty.from) + ', and From is ' + q(from) + '.'); return out; }
+    const gives = fillType(mine.to, by), open = typeVarsIn(gives).filter((v) => v[0] === "'");
+    if (!open.length) out.to = gives;
+    if (!to) {
+      if (open.length) {
+        // the usual one: t for what some function in it gives, and e for what is only taken
+        const given = (t, v) => !!t && typeof t === 'object' && !t.var && ((t.to && t.to.var === v) || given(t.from, v) || given(t.to, v));
+        out.guess = E.typeToStr(fillType(gives, Object.fromEntries(open.map((v) => [v, given(gives, v) ? 't' : 'e']))));
+        bad('open', 'to', 'The function leaves open which type it gives. Write it under To, for instance `' + out.guess + '`.'); return out;
+      }
+      to = gives;
+    } else if (!matchType(mine.to, to, Object.assign({}, by))) {
+      const asShown = (t) => (typeof t === 'string' ? t : t.var ? { var: t.var.replace(/^'/, '') } : { from: asShown(t.from), to: asShown(t.to) });
+      bad('gives', 'to', 'The function gives a meaning of type ' + q(asShown(gives)) + ', and To is ' + q(to) + '.'); return out;
+    }
+    const known = typeVarsIn(from), extra = typeVarsIn(to).filter((v) => known.indexOf(v) === -1);
+    if (extra.length) { bad('unknown', 'to', '`' + extra[0] + '` is in To and not in From, so the shift does not say what it stands for. Write a type for it, such as `t`.'); return out; }
+    const loose = E.freeVars(pr.ast), names = Array.from(loose).filter((n) => !/^\d+$/.test(n) && !(set && set.typeEnv && set.typeEnv[n] !== undefined));
+    const says = String(d.says || '').trim(), shown = E.toStr(pr.ast, 0, set ? set.notation : undefined);
+    out.op = { key: 'own-' + d.id, id: d.id, name: name || 'Type shift', group: 'This worksheet', own: true, input: E.typeToStr(from), output: E.typeToStr(to), term: src, ast: pr.ast, undeclared: names,
+      matchFun: (t) => !!matchType(from, t), computeOutput: (t) => fillType(to, matchType(from, t) || {}),
+      desc: (name || 'Type shift') + ' ' + E.typeToStr(from) + ' → ' + E.typeToStr(to) + ': ' + (says ? says.replace(/\.$/, '') + ', ' : '') + shown + '.' };
+    return out;
   }
   function applyShift(op, nodeTerm, nodeType, typeEnv) {
     const termStr = (op.computeTerm && nodeType) ? op.computeTerm(nodeType) : op.term;
-    const opTerm = E.parseCore(E.asciiToUnicode(termStr));   // shifter terms are written in the core language, whatever is on screen
+    const opTerm = op.ast || E.parseCore(E.asciiToUnicode(termStr));   // shifter terms are written in the core language, whatever is on screen
     const term = norm(E.App(opTerm, nodeTerm));
     let type;
     if (op.computeOutput && nodeType) type = cleanType(op.computeOutput(nodeType));
@@ -1065,10 +1160,14 @@
     if (!root || (set && set.idiom === 'aps')) return out;
     const a = allow || {};
     const ruleOn = (k) => a[k] !== false;
-    const shifts = SHIFTERS.filter((op) => a.shift && a.shift[op.key]);
+    const shifts = shiftersOf(set).filter((op) => a.shift && a.shift[op.key]);
     const idxTypes = indexTypes(set, root);
     const CAP = 24;
-    const add = (map, t) => { if (t == null) return; const k = E.typeToStr(t); if (!(k in map) && Object.keys(map).length < CAP) map[k] = t; };
+    // S188: `cut` has the nodes with more types than are kept, which a shift over any
+    // type can bring about: what stands over one is not known to fail
+    const cut = new Set();
+    let atNode = null;
+    const add = (map, t) => { if (t == null) return; const k = E.typeToStr(t); if (k in map) return; if (Object.keys(map).length < CAP) map[k] = t; else cut.add(atNode); };
     const close = (map) => {
       for (let depth = 0; depth < 2; depth++) for (const t of Object.values(map)) for (const op of shifts) if (typeMatches(t, op)) add(map, shiftOutput(op, t));
       if (a.qr) for (const t of Object.values(map)) if (isFun(t) && isFun(t.from) && t.to === 't' && t.from.to === 't') add(map, t.from.from);
@@ -1079,6 +1178,7 @@
     function visit(node) {
       const got = {};
       if (!node.children || !node.children.length) {
+        atNode = node.id;
         const m = node.word ? leafMeaning(set, node, idxTypes) : null;
         if (m) (m.alts ? m.alts.map((x) => x.type) : [m.type]).forEach((t) => add(got, t));
         out.reach[node.id] = Object.values(close(got));
@@ -1091,10 +1191,12 @@
       let kids;
       if (paIdx) {
         const inner = visit(idxChild ? realKids[0] : node.children[0]);
+        atNode = node.id;
         kids = [inner];
         if (a.pa !== false) for (const t of Object.values(inner)) add(got, cleanType({ from: refreshVars(idxTypes[paIdx] || 'e', {}), to: refreshVars(t, {}) }));
       } else {
         kids = realKids.map(visit);
+        atNode = node.id;
         if (kids.length === 1 && ruleOn('nn')) Object.values(kids[0]).forEach((t) => add(got, t));
         if (kids.length === 2) {
           for (const l of Object.values(kids[0])) for (const r of Object.values(kids[1])) {
@@ -1107,7 +1209,8 @@
           }
         }
       }
-      if (!some(got) && kids.length && kids.every(some)) out.failures.push(node.id);
+      if (node.children.some((c) => cut.has(c.id))) cut.add(node.id);
+      if (!some(got) && kids.length && kids.every(some) && !cut.has(node.id)) out.failures.push(node.id);
       out.reach[node.id] = Object.values(close(got));
       return got;
     }
@@ -1130,7 +1233,7 @@
   // as in compositionReach.
   function waysOn(set, root, node, at, allow) {
     const a = allow || {}, none = { shift: [], raise: [], undo: [], entry: [] }, typeOf = at.typeOf;
-    const ops = SHIFTERS.filter((op) => a.shift && a.shift[op.key]);
+    const ops = shiftersOf(set).filter((op) => a.shift && a.shift[op.key]);
     if (!node || (set && set.idiom === 'aps') || (!ops.length && !a.qr && !at.others)) return none;
     const on = (k) => a[k] !== false, ph = (t) => ({ term: E.Sym('φ'), type: t });
     const idxTypes = indexTypes(set, root);
@@ -1638,7 +1741,7 @@
       try {
         const root = parseTree(problem.tree), m = solveTree(root, set)[root.id];
         const on = (allow && allow.shift) || {};
-        if (m && m.type != null && !applicableShifts(m.type).some((s) => s.group === 'Closure' && on[s.key])) add(m.type);
+        if (m && m.type != null && !applicableShifts(m.type, set).some((s) => on[s.key] && (s.group === 'Closure' || s.own && s.computeOutput(m.type) === 't'))) add(m.type);
       } catch (e) { /* t alone */ }
     }
     return out;
@@ -1881,6 +1984,27 @@
     if (comp.predicateAbstraction) set.rules.push('predicate abstraction');
     if (comp.intensionalFunctionApplication) set.rules.push('intensional function application');
     if (comp.extensionalizingFunctionApplication) set.rules.push('extensionalizing function application');
+    }
+
+    // S188: the worksheet's own type shifts, on unless `off`
+    const own = obj.rules && obj.rules.ownShifts;
+    if (own !== undefined && !Array.isArray(own)) diag('error', 'rules.ownShifts', '"ownShifts" is a list of type shifts');
+    else if (own && own.length && set.idiom === 'aps') diag('warn', 'rules.ownShifts', '"ownShifts" is not read in the aps idiom, which has no type shifts');
+    else if (own && own.length) {
+      const taken = new Set();
+      set.ownShifts = [];
+      own.forEach((d, i) => {
+        const at = 'rules.ownShifts[' + i + ']';
+        if (!d || typeof d !== 'object') { diag('error', at, 'not a type shift'); return; }
+        if (typeof d.id !== 'string' || !OWN_ID.test(d.id)) { diag('error', at + '.id', 'a type shift needs an id (1–24 chars of A–Z a–z 0–9 _ -): students\' work is saved under it'); return; }
+        if (taken.has(d.id)) { diag('error', at + '.id', 'the id "' + d.id + '" is used twice'); return; }
+        taken.add(d.id);
+        const r = readOwnShift(set, d);
+        r.problems.forEach((p) => diag('error', at + '.' + p.field, (d.name || d.id) + ': ' + p.msg.replace(/`/g, '')));
+        if (!r.op || r.problems.length) return;
+        set.ownShifts.push(r.op);
+        set.config.shift[r.op.key] = d.off !== true;
+      });
     }
 
     // --- exercises (every exercise is a tree; no kind needed) ---
@@ -2323,7 +2447,7 @@
   }
 
   // Universal module footer (W13f): mirror of engine.js.
-  const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, applicable, candidateRules, inferType, expandList, refreshVars, SHIFTERS, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, applyQR, derivationToLaTeX,
+  const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, applicable, candidateRules, inferType, expandList, refreshVars, SHIFTERS, shiftersOf, shifterOf, readOwnShift, readShiftType, matchType, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, applyQR, derivationToLaTeX,
     // the aps idiom (S86)
     candidateRulesFor, slLeaf, slOrders, slWhyNot, slWords, slIndexed, slCategory, slKind, SL_CAT_NAME, SL_CAT_SHORT, SL_RULES, raisableSL, raisedSL, toRaiseSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
     // Lambda Calculator files (S91)

@@ -30,6 +30,8 @@
   // the type shifts that fix scope; Closure and the noun-phrase shifts do not
   const SCOPE_SHIFTS = F.SHIFTERS.filter((s) => s.group === 'Argument raising').map((s) => s.key);
 
+  // S188: a worksheet's own shifts count too, since what they do is not known here
+  const counts = (s) => SCOPE_SHIFTS.indexOf(s.op) !== -1 || /^own-/.test(String(s.op));
   const targetsOf = (problem) => ((problem && problem.targets) || []);
   const has = (problem) => targetsOf(problem).length > 1 && problem.targetsMode !== 'any';
   const byBoth = (problem) => problem.targetsRoutes === 'both';
@@ -59,7 +61,7 @@
       (n.children || []).forEach(walk);
       const c = isLeaf(n) && chosen(meanings && meanings[n.id]);
       if (c) picks.push({ word: phrase(n), as: window.LC.toStr(c.term) });
-      const ops = chainOf(meanings && meanings[n.id]).filter((s) => SCOPE_SHIFTS.indexOf(s.op) !== -1);
+      const ops = chainOf(meanings && meanings[n.id]).filter(counts);
       if (ops.length) shifts.push({ names: ops.map((s) => (F.SHIFTERS.find((x) => x.key === s.op) || {}).name || s.rule), on: phrase(n) });
       if (!isRaise(n)) return;
       const dp = n.children[0], sister = n.children[1], own = /^qradj-/.test(String(n.id)), clause = own ? sister : sister.children && sister.children[1];

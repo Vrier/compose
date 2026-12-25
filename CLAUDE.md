@@ -862,6 +862,30 @@ always did: no worksheet made before S187 reads differently.
   choice: it tells the senses of a word apart in the tree, `must_EPIST` and `might_CIRC`,
   and pronouns by their index.
 
+## Type shifts an author defines
+
+`rules.ownShifts` (S188) gives a worksheet type shifts of its own. `readOwnShift(set, d)`
+(lcformat.js) reads one and checks its function against the types stated; `parseJSON` puts
+those that hold into `set.ownShifts`, as shifts like those of `SHIFTERS`, with keys
+`own-<id>`, and switches them on in `set.config.shift`.
+
+- Ask `shiftersOf(set)` or `shifterOf(set, key)` for the shifts there are, and
+  `applicableShifts(type, set)` for those of a type. `SHIFTERS` alone is the built-in ones:
+  a list made from it leaves out the worksheet's own.
+- A type is read by `readShiftType` and compared by `matchType`; its Greek letters are type
+  variables (`{ var: 'σ' }`). `inferType` with `{ poly: true }` gives the most general type
+  of the function and grounds nothing.
+- Such a shift is in no table of cards. `shiftKey(set, key)` (cards.js) gives the card for
+  its name, and `shiftCard` takes the shift itself.
+- One over any type can make more types than `compositionReach` keeps. A node over such a
+  one (`cut`) is never reported as failing, since a false X is worse than none.
+- They count as scope shifts for the way a reading was reached (`wayOf`), since what they do
+  is not known.
+- In the editor they are `state.own`; `ShiftDialog` writes one, `ownIssues` says what is
+  wrong, and the check of the worksheet has it.
+- `test/own-shifts.mjs` (in `npm test`) defines the built-in shifts again as an author would
+  and compares the two on every entry of the library.
+
 ## The worksheet editor
 
 `compose/authoring.js` (S110, plain JS, loaded after `exercises.js`) is the

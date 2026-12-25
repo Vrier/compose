@@ -4003,3 +4003,28 @@ html.kb-up .sheet-backdrop { inset: auto; left: 0; right: 0; top: var(--vvt, 0);
 .lex-one-of { flex: none; margin-left: 8px; font-size: 11.5px; font-weight: 500; color: var(--muted); white-space: nowrap; }
 .rule-card.lex-card.on { border-color: var(--accent); background: var(--accent-soft); }
 .fe-lex-several { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+
+/* ---- S188: type shifts an author defines ------------------------------------- */
+.fe-own-row { display: flex; align-items: center; gap: 4px; min-height: 28px; }
+.fe-own-row .fe-shift-row { flex: 1; min-width: 0; }
+.fe-own-row .fe-shift-name { overflow-wrap: anywhere; }
+.fe-own-bad { color: var(--bad); display: inline-grid; place-items: center; }
+.fe-own-edit { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--muted); cursor: pointer; }
+.fe-own-edit:hover { background: var(--hover); color: var(--ink); }
+.fe-own-add { margin-top: 6px; }
+.ul-dialog.fe-own { max-width: 560px; }
+.fe-own-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 2px; }
+.fe-own-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.fe-own-field label { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.fe-own-field .fe-exp-input { width: 100%; box-sizing: border-box; min-height: 36px; font-size: 14px; }
+.fe-own-opt { font-weight: 400; color: var(--muted); }
+.fe-own-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.fe-own-vars, .fe-own-starts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+.fe-own-lab { font-size: 12.5px; color: var(--muted); }
+.fe-own-shows { display: flex; flex-direction: column; gap: 5px; padding: 10px 12px; border-radius: 10px; background: var(--panel-2); font-size: 14px; overflow-wrap: anywhere; }
+.fe-own-del { margin-right: auto; }
+.rsv-own-tag { margin-left: 8px; font-size: 11.5px; font-weight: 500; color: var(--muted); }
+.app.is-mobile .fe-own-field .fe-exp-input { font-size: 16px; min-height: 44px; }
+.app.is-mobile .fe-own-edit { width: 40px; height: 40px; }
+.app.is-mobile .fe-own-vars .fe-draw-chip { min-width: 44px; min-height: 40px; }
+@media (max-width: 420px) { .fe-own-two { grid-template-columns: minmax(0, 1fr); } }

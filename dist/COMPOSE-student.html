@@ -4042,6 +4042,31 @@ html.kb-up .sheet-backdrop { inset: auto; left: 0; right: 0; top: var(--vvt, 0);
 .rule-card.lex-card.on { border-color: var(--accent); background: var(--accent-soft); }
 .fe-lex-several { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 
+/* ---- S188: type shifts an author defines ------------------------------------- */
+.fe-own-row { display: flex; align-items: center; gap: 4px; min-height: 28px; }
+.fe-own-row .fe-shift-row { flex: 1; min-width: 0; }
+.fe-own-row .fe-shift-name { overflow-wrap: anywhere; }
+.fe-own-bad { color: var(--bad); display: inline-grid; place-items: center; }
+.fe-own-edit { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--muted); cursor: pointer; }
+.fe-own-edit:hover { background: var(--hover); color: var(--ink); }
+.fe-own-add { margin-top: 6px; }
+.ul-dialog.fe-own { max-width: 560px; }
+.fe-own-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 2px; }
+.fe-own-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.fe-own-field label { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.fe-own-field .fe-exp-input { width: 100%; box-sizing: border-box; min-height: 36px; font-size: 14px; }
+.fe-own-opt { font-weight: 400; color: var(--muted); }
+.fe-own-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.fe-own-vars, .fe-own-starts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+.fe-own-lab { font-size: 12.5px; color: var(--muted); }
+.fe-own-shows { display: flex; flex-direction: column; gap: 5px; padding: 10px 12px; border-radius: 10px; background: var(--panel-2); font-size: 14px; overflow-wrap: anywhere; }
+.fe-own-del { margin-right: auto; }
+.rsv-own-tag { margin-left: 8px; font-size: 11.5px; font-weight: 500; color: var(--muted); }
+.app.is-mobile .fe-own-field .fe-exp-input { font-size: 16px; min-height: 44px; }
+.app.is-mobile .fe-own-edit { width: 40px; height: 40px; }
+.app.is-mobile .fe-own-vars .fe-draw-chip { min-width: 44px; min-height: 40px; }
+@media (max-width: 420px) { .fe-own-two { grid-template-columns: minmax(0, 1fr); } }
+
 
 /* ===========================================================================
    lingdown.css — typesetting for the lingdown engine. Themable via --ld-*
@@ -7136,7 +7161,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   // typeEnv: declared variable/constant letter → type (no products)
   // opts.lc (S91, Lambda Calculator files): a bound variable with no declared
   // type is polymorphic, where elsewhere it grounds to t with the rest.
+  // opts.poly (S188, a type shift an author defines): nothing the term leaves open is
+  // grounded, so the type is the most general one.
+  const ordinary = fresh;
   function inferType(term, typeEnv, opts) {
+    const fresh = opts && opts.poly ? freshKeep : ordinary;
     const sub = {};
     const predEnv = {};
     const lc = !!(opts && opts.lc);
@@ -7634,12 +7663,103 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     if (t.from) return { from: stripVars(t.from), to: stripVars(t.to) };
     return t;
   }
-  function applicableShifts(nodeType) {
-    return SHIFTERS.filter((s) => typeMatches(nodeType, s));
+  // S188: the shifts a worksheet can use, its own among them (`rules.ownShifts`).
+  const shiftersOf = (set) => (set && set.ownShifts && set.ownShifts.length ? SHIFTERS.concat(set.ownShifts) : SHIFTERS);
+  const shifterOf = (set, key) => shiftersOf(set).find((s) => s.key === key) || null;
+  function applicableShifts(nodeType, set) {
+    return shiftersOf(set).filter((s) => typeMatches(nodeType, s));
+  }
+
+  /* ---- type shifts an author defines (S188) ------------------------------ */
+  // A type of such a shift, which may hold type variables: Greek letters, σ or
+  // \sigma, each standing for any type. → the type, or null where it is no whole one.
+  const TYPE_VARS = { alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', rho: 'ρ', sigma: 'σ', tau: 'τ' };
+  function readShiftType(src) {
+    const s = String(src || '').replace(/\\?\b(alpha|beta|gamma|delta|rho|sigma|tau)\b/g, (m, w) => TYPE_VARS[w]).replace(/⟨/g, '<').replace(/⟩/g, '>').replace(/\s+/g, '');
+    let i = 0;
+    const atom = () => {
+      if (s[i] === '<') {
+        i++;
+        const from = run(); if (!from) return null;
+        if (s[i] === '>') { i++; return from; }
+        if (s[i] !== ',') return null;
+        i++;
+        const to = run(); if (!to || s[i] !== '>') return null;
+        i++;
+        return { from, to };
+      }
+      if (/[a-z]/.test(s[i] || '')) return s[i++];
+      if (/[α-ω]/.test(s[i] || '')) return { var: s[i++] };
+      return null;
+    };
+    const run = () => { const xs = []; while (i < s.length && s[i] !== ',' && s[i] !== '>') { const a = atom(); if (!a) return null; xs.push(a); } return xs.length ? xs.reduceRight((to, from) => ({ from, to })) : null; };
+    const t = run();
+    return t && i === s.length ? t : null;
+  }
+  const typeVarsIn = (t, out) => { const o = out || []; if (t && typeof t === 'object') { if (t.var) { if (o.indexOf(t.var) === -1) o.push(t.var); } else { typeVarsIn(t.from, o); typeVarsIn(t.to, o); } } return o; };
+  // What the variables of `pattern` stand for in `t` ({ σ: type }), or null.
+  function matchType(pattern, t, found) {
+    const f = found || {};
+    if (pattern == null || t == null || t.prod) return null;
+    if (pattern.var) { if (f[pattern.var] === undefined) { f[pattern.var] = t; return f; } return E.typeToStr(f[pattern.var]) === E.typeToStr(t) ? f : null; }
+    if (typeof pattern === 'string') return pattern === t ? f : null;
+    return isFun(t) && matchType(pattern.from, t.from, f) ? matchType(pattern.to, t.to, f) : null;
+  }
+  const fillType = (t, by) => (typeof t === 'string' ? t : t.var ? (by[t.var] !== undefined ? by[t.var] : t) : { from: fillType(t.from, by), to: fillType(t.to, by) });
+  const OWN_ID = /^[A-Za-z0-9_-]{1,24}$/;
+  /* readOwnShift(set, d) reads one of `rules.ownShifts`, { id, name, from, to?,
+     denotation, says? } → { op, problems: [{ kind, field, msg }], to }. `op` is a shift
+     like those of SHIFTERS, or null; `to` is the type the term gives, where it
+     settles one. The letters of the term have whatever types it gives them: From
+     and To are what the author states, and the term has to agree with both. */
+  function readOwnShift(set, d) {
+    const out = { op: null, problems: [], to: null }, bad = (kind, field, msg) => { out.problems.push({ kind, field, msg }); };
+    const name = String(d.name || '').trim(), src = String(d.denotation || '').trim(), q = (t) => '`' + E.typeToStr(t) + '`';
+    if (!name) bad('noname', 'name', 'The type shift has no name.');
+    const from = readShiftType(d.from), toSrc = String(d.to || '').trim();
+    if (!String(d.from || '').trim()) bad('nofrom', 'from', 'Write the type the shift applies to, as in `⟨e,t⟩` or `⟨σ,t⟩`.');
+    else if (!from) bad('from', 'from', 'This type cannot be read. A type is written as in `⟨e,t⟩`, and a Greek letter such as `σ` stands for any type.');
+    let to = toSrc ? readShiftType(toSrc) : null;
+    if (toSrc && !to) bad('to', 'to', 'This type cannot be read. A type is written as in `⟨⟨e,t⟩,t⟩`, and a Greek letter such as `σ` stands for any type.');
+    if (!src) { bad('noterm', 'denotation', 'Write what the shift does as a function, as in `λx.λP.P(x)`.'); return out; }
+    const pr = E.tryParse(src, set ? set.notation : undefined);
+    if (!pr.ok) { bad('read', 'denotation', 'This function cannot be read: ' + String(pr.error || '').replace(/\.$/, '') + '.'); return out; }
+    if (!from || (toSrc && !to)) return out;
+    const bound = new Set();
+    (function binders(t) { if (!t || typeof t !== 'object') return; if (Array.isArray(t)) { t.forEach(binders); return; } if (typeof t.v === 'string') bound.add(t.v); Object.keys(t).forEach((k) => binders(t[k])); })(pr.ast);
+    const env = {}; for (const k of Object.keys((set && set.typeEnv) || {})) if (!bound.has(k)) env[k] = set.typeEnv[k];
+    let ty; try { ty = inferType(pr.ast, env, { poly: true }); } catch (ex) { bad('types', 'denotation', 'The types inside this function do not fit: ' + String(ex.message).replace(/\.$/, '') + '.'); return out; }
+    // the variables of the term's own type are other ones than the author's
+    const apart = (t) => (typeof t === 'string' ? t : t.var ? { var: "'" + t.var } : { from: apart(t.from), to: apart(t.to) });
+    const mine = apart(ty), by = isFun(mine) ? matchType(mine.from, from) : null;
+    if (!isFun(mine)) { bad('function', 'denotation', 'A type shift is a function from the meaning of the node, so it starts with a λ.'); return out; }
+    if (!by) { bad('takes', 'from', 'The function takes a meaning of type ' + q(ty.from) + ', and From is ' + q(from) + '.'); return out; }
+    const gives = fillType(mine.to, by), open = typeVarsIn(gives).filter((v) => v[0] === "'");
+    if (!open.length) out.to = gives;
+    if (!to) {
+      if (open.length) {
+        // the usual one: t for what some function in it gives, and e for what is only taken
+        const given = (t, v) => !!t && typeof t === 'object' && !t.var && ((t.to && t.to.var === v) || given(t.from, v) || given(t.to, v));
+        out.guess = E.typeToStr(fillType(gives, Object.fromEntries(open.map((v) => [v, given(gives, v) ? 't' : 'e']))));
+        bad('open', 'to', 'The function leaves open which type it gives. Write it under To, for instance `' + out.guess + '`.'); return out;
+      }
+      to = gives;
+    } else if (!matchType(mine.to, to, Object.assign({}, by))) {
+      const asShown = (t) => (typeof t === 'string' ? t : t.var ? { var: t.var.replace(/^'/, '') } : { from: asShown(t.from), to: asShown(t.to) });
+      bad('gives', 'to', 'The function gives a meaning of type ' + q(asShown(gives)) + ', and To is ' + q(to) + '.'); return out;
+    }
+    const known = typeVarsIn(from), extra = typeVarsIn(to).filter((v) => known.indexOf(v) === -1);
+    if (extra.length) { bad('unknown', 'to', '`' + extra[0] + '` is in To and not in From, so the shift does not say what it stands for. Write a type for it, such as `t`.'); return out; }
+    const loose = E.freeVars(pr.ast), names = Array.from(loose).filter((n) => !/^\d+$/.test(n) && !(set && set.typeEnv && set.typeEnv[n] !== undefined));
+    const says = String(d.says || '').trim(), shown = E.toStr(pr.ast, 0, set ? set.notation : undefined);
+    out.op = { key: 'own-' + d.id, id: d.id, name: name || 'Type shift', group: 'This worksheet', own: true, input: E.typeToStr(from), output: E.typeToStr(to), term: src, ast: pr.ast, undeclared: names,
+      matchFun: (t) => !!matchType(from, t), computeOutput: (t) => fillType(to, matchType(from, t) || {}),
+      desc: (name || 'Type shift') + ' ' + E.typeToStr(from) + ' → ' + E.typeToStr(to) + ': ' + (says ? says.replace(/\.$/, '') + ', ' : '') + shown + '.' };
+    return out;
   }
   function applyShift(op, nodeTerm, nodeType, typeEnv) {
     const termStr = (op.computeTerm && nodeType) ? op.computeTerm(nodeType) : op.term;
-    const opTerm = E.parseCore(E.asciiToUnicode(termStr));   // shifter terms are written in the core language, whatever is on screen
+    const opTerm = op.ast || E.parseCore(E.asciiToUnicode(termStr));   // shifter terms are written in the core language, whatever is on screen
     const term = norm(E.App(opTerm, nodeTerm));
     let type;
     if (op.computeOutput && nodeType) type = cleanType(op.computeOutput(nodeType));
@@ -8135,10 +8255,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     if (!root || (set && set.idiom === 'aps')) return out;
     const a = allow || {};
     const ruleOn = (k) => a[k] !== false;
-    const shifts = SHIFTERS.filter((op) => a.shift && a.shift[op.key]);
+    const shifts = shiftersOf(set).filter((op) => a.shift && a.shift[op.key]);
     const idxTypes = indexTypes(set, root);
     const CAP = 24;
-    const add = (map, t) => { if (t == null) return; const k = E.typeToStr(t); if (!(k in map) && Object.keys(map).length < CAP) map[k] = t; };
+    // S188: `cut` has the nodes with more types than are kept, which a shift over any
+    // type can bring about: what stands over one is not known to fail
+    const cut = new Set();
+    let atNode = null;
+    const add = (map, t) => { if (t == null) return; const k = E.typeToStr(t); if (k in map) return; if (Object.keys(map).length < CAP) map[k] = t; else cut.add(atNode); };
     const close = (map) => {
       for (let depth = 0; depth < 2; depth++) for (const t of Object.values(map)) for (const op of shifts) if (typeMatches(t, op)) add(map, shiftOutput(op, t));
       if (a.qr) for (const t of Object.values(map)) if (isFun(t) && isFun(t.from) && t.to === 't' && t.from.to === 't') add(map, t.from.from);
@@ -8149,6 +8273,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     function visit(node) {
       const got = {};
       if (!node.children || !node.children.length) {
+        atNode = node.id;
         const m = node.word ? leafMeaning(set, node, idxTypes) : null;
         if (m) (m.alts ? m.alts.map((x) => x.type) : [m.type]).forEach((t) => add(got, t));
         out.reach[node.id] = Object.values(close(got));
@@ -8161,10 +8286,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       let kids;
       if (paIdx) {
         const inner = visit(idxChild ? realKids[0] : node.children[0]);
+        atNode = node.id;
         kids = [inner];
         if (a.pa !== false) for (const t of Object.values(inner)) add(got, cleanType({ from: refreshVars(idxTypes[paIdx] || 'e', {}), to: refreshVars(t, {}) }));
       } else {
         kids = realKids.map(visit);
+        atNode = node.id;
         if (kids.length === 1 && ruleOn('nn')) Object.values(kids[0]).forEach((t) => add(got, t));
         if (kids.length === 2) {
           for (const l of Object.values(kids[0])) for (const r of Object.values(kids[1])) {
@@ -8177,7 +8304,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
           }
         }
       }
-      if (!some(got) && kids.length && kids.every(some)) out.failures.push(node.id);
+      if (node.children.some((c) => cut.has(c.id))) cut.add(node.id);
+      if (!some(got) && kids.length && kids.every(some) && !cut.has(node.id)) out.failures.push(node.id);
       out.reach[node.id] = Object.values(close(got));
       return got;
     }
@@ -8200,7 +8328,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   // as in compositionReach.
   function waysOn(set, root, node, at, allow) {
     const a = allow || {}, none = { shift: [], raise: [], undo: [], entry: [] }, typeOf = at.typeOf;
-    const ops = SHIFTERS.filter((op) => a.shift && a.shift[op.key]);
+    const ops = shiftersOf(set).filter((op) => a.shift && a.shift[op.key]);
     if (!node || (set && set.idiom === 'aps') || (!ops.length && !a.qr && !at.others)) return none;
     const on = (k) => a[k] !== false, ph = (t) => ({ term: E.Sym('φ'), type: t });
     const idxTypes = indexTypes(set, root);
@@ -8708,7 +8836,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       try {
         const root = parseTree(problem.tree), m = solveTree(root, set)[root.id];
         const on = (allow && allow.shift) || {};
-        if (m && m.type != null && !applicableShifts(m.type).some((s) => s.group === 'Closure' && on[s.key])) add(m.type);
+        if (m && m.type != null && !applicableShifts(m.type, set).some((s) => on[s.key] && (s.group === 'Closure' || s.own && s.computeOutput(m.type) === 't'))) add(m.type);
       } catch (e) { /* t alone */ }
     }
     return out;
@@ -8951,6 +9079,27 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     if (comp.predicateAbstraction) set.rules.push('predicate abstraction');
     if (comp.intensionalFunctionApplication) set.rules.push('intensional function application');
     if (comp.extensionalizingFunctionApplication) set.rules.push('extensionalizing function application');
+    }
+
+    // S188: the worksheet's own type shifts, on unless `off`
+    const own = obj.rules && obj.rules.ownShifts;
+    if (own !== undefined && !Array.isArray(own)) diag('error', 'rules.ownShifts', '"ownShifts" is a list of type shifts');
+    else if (own && own.length && set.idiom === 'aps') diag('warn', 'rules.ownShifts', '"ownShifts" is not read in the aps idiom, which has no type shifts');
+    else if (own && own.length) {
+      const taken = new Set();
+      set.ownShifts = [];
+      own.forEach((d, i) => {
+        const at = 'rules.ownShifts[' + i + ']';
+        if (!d || typeof d !== 'object') { diag('error', at, 'not a type shift'); return; }
+        if (typeof d.id !== 'string' || !OWN_ID.test(d.id)) { diag('error', at + '.id', 'a type shift needs an id (1–24 chars of A–Z a–z 0–9 _ -): students\' work is saved under it'); return; }
+        if (taken.has(d.id)) { diag('error', at + '.id', 'the id "' + d.id + '" is used twice'); return; }
+        taken.add(d.id);
+        const r = readOwnShift(set, d);
+        r.problems.forEach((p) => diag('error', at + '.' + p.field, (d.name || d.id) + ': ' + p.msg.replace(/`/g, '')));
+        if (!r.op || r.problems.length) return;
+        set.ownShifts.push(r.op);
+        set.config.shift[r.op.key] = d.off !== true;
+      });
     }
 
     // --- exercises (every exercise is a tree; no kind needed) ---
@@ -9393,7 +9542,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   }
 
   // Universal module footer (W13f): mirror of engine.js.
-  const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, applicable, candidateRules, inferType, expandList, refreshVars, SHIFTERS, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, applyQR, derivationToLaTeX,
+  const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, applicable, candidateRules, inferType, expandList, refreshVars, SHIFTERS, shiftersOf, shifterOf, readOwnShift, readShiftType, matchType, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, applyQR, derivationToLaTeX,
     // the aps idiom (S86)
     candidateRulesFor, slLeaf, slOrders, slWhyNot, slWords, slIndexed, slCategory, slKind, SL_CAT_NAME, SL_CAT_SHORT, SL_RULES, raisableSL, raisedSL, toRaiseSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
     // Lambda Calculator files (S91)
@@ -10291,6 +10440,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   // the type shifts that fix scope; Closure and the noun-phrase shifts do not
   const SCOPE_SHIFTS = F.SHIFTERS.filter((s) => s.group === 'Argument raising').map((s) => s.key);
 
+  // S188: a worksheet's own shifts count too, since what they do is not known here
+  const counts = (s) => SCOPE_SHIFTS.indexOf(s.op) !== -1 || /^own-/.test(String(s.op));
   const targetsOf = (problem) => ((problem && problem.targets) || []);
   const has = (problem) => targetsOf(problem).length > 1 && problem.targetsMode !== 'any';
   const byBoth = (problem) => problem.targetsRoutes === 'both';
@@ -10320,7 +10471,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       (n.children || []).forEach(walk);
       const c = isLeaf(n) && chosen(meanings && meanings[n.id]);
       if (c) picks.push({ word: phrase(n), as: window.LC.toStr(c.term) });
-      const ops = chainOf(meanings && meanings[n.id]).filter((s) => SCOPE_SHIFTS.indexOf(s.op) !== -1);
+      const ops = chainOf(meanings && meanings[n.id]).filter(counts);
       if (ops.length) shifts.push({ names: ops.map((s) => (F.SHIFTERS.find((x) => x.key === s.op) || {}).name || s.rule), on: phrase(n) });
       if (!isRaise(n)) return;
       const dp = n.children[0], sister = n.children[1], own = /^qradj-/.test(String(n.id)), clause = own ? sister : sister.children && sister.children[1];
@@ -10636,7 +10787,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       rec.parts.push({ part: chain.length ? 'b' : 'm', term: show(made, base.term) });
       let type = base.type;
       chain.forEach((s, i) => {
-        const op = F.SHIFTERS.find((x) => x.key === s.op), prev = rec.parts[rec.parts.length - 1].term;
+        const op = F.shifterOf(set, s.op), prev = rec.parts[rec.parts.length - 1].term;
         let t = null;
         try { t = op ? fill(F.applyShift(op, prev, type).term, node.id) : null; } catch (e) { t = null; }
         rec.parts.push({ part: 's' + i, term: show(t, s.term) });
@@ -11349,8 +11500,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   }
   // The card of a type shift at a node (S146): what the shift is, and what it
   // makes of the meaning and the type the node has now.
-  function shiftCard(key, m) {
-    const c = cardFor('shift:' + key), sh = c && F.SHIFTERS.find((x) => x.key === key);
+  // S188: `op` is the shift itself where it is a worksheet's own. `shiftKey` names the
+  // card of a shift of `set`: such a shift is in no table, so its card is written out.
+  const shiftKey = (set, key) => { const op = /^own-/.test(String(key)) ? F.shifterOf(set, key) : null; return op ? JSON.stringify({ k: 'Type shift of this worksheet', t: op.name, s: op.desc, f: 1 }) : 'shift:' + key; };
+  function shiftCard(key, m, op) {
+    const c = op && op.own ? { kicker: 'Type shift of this worksheet', title: op.name, say: gloss(op.desc), def: null, step: null, formula: op.ast, foot: [{ label: 'Rules', ref: 'rules' }] } : cardFor('shift:' + key), sh = c && (op || F.SHIFTERS.find((x) => x.key === key));
     if (!c || !m || !m.term || m.type === undefined || m.type === null) return c;
     let res = null;
     try { res = F.applyShift(sh, m.term, m.type); } catch (e) { res = null; }
@@ -11729,7 +11883,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     return n;
   }
 
-  const CARDS_API = { TERMS, SL_TERMS, CATS, catCard, RULES, SYMS, SL_SYMS, TAGS, WORDS, NAMES, ABBRS, proseNames, pieces, sentence, gloss, glossDOM, cardOf, cardFor, typeCard, termCard, symCard, shiftCard, host, the, auto, times };
+  const CARDS_API = { TERMS, SL_TERMS, CATS, catCard, RULES, SYMS, SL_SYMS, TAGS, WORDS, NAMES, ABBRS, proseNames, pieces, sentence, gloss, glossDOM, cardOf, cardFor, typeCard, termCard, symCard, shiftCard, shiftKey, host, the, auto, times };
   if (typeof window !== 'undefined') window.ComposeCards = CARDS_API;
   if (typeof document !== 'undefined' && document.addEventListener) { const A = auto(); CARDS_API.openAt = A.open; }
   if (typeof module !== 'undefined' && module.exports) module.exports = CARDS_API;
@@ -12184,7 +12338,28 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       rules,
       shifts: Object.fromEntries(Sh.map((s) => [s.key, !!(on.shift && on.shift[s.key])])),
       behaviour: { qr: !!on.qr, autoNN: !!cfg.autoNN },
+      own: !idiom && Array.isArray(r.ownShifts) ? r.ownShifts.filter((d) => d && typeof d === 'object').map(ownOf) : [],
     };
+  }
+  // S188: the worksheet's own type shifts, one row each: { id, name, from, to, den, says, off }
+  const ownOf = (d) => clean({ id: d.id === undefined ? undefined : text(d.id), name: text(d.name), from: text(d.from), to: text(d.to), den: text(d.denotation), says: text(d.says), off: d.off === true ? true : undefined, src: d });
+  const ownFields = (o) => clean({ id: o.id, name: text(o.name), from: text(o.from), to: text(o.to), den: text(o.den), says: text(o.says), off: o.off ? true : undefined });
+  function writeOwn(o) {
+    if (o.src && alike(ownFields(o), ownFields(ownOf(o.src)))) return o.src;
+    return clean(Object.assign({}, o.src, { id: o.id, name: text(o.name), from: text(o.from), to: text(o.to) || undefined, denotation: text(o.den), says: text(o.says) || undefined, off: o.off ? true : undefined }));
+  }
+  const emptyOwn = () => ({ id: genId(), name: '', from: '', to: '', den: '', says: '' });
+  // What readOwnShift says of a row, as this worksheet reads it.
+  const readOwn = (set, o) => F.readOwnShift(set, { id: o.id, name: o.name, from: o.from, to: o.to, denotation: o.den, says: o.says });
+  // The entries of the lexicon a shift applies to, each with what it becomes.
+  function ownTried(set, op) {
+    const out = [];
+    if (!set || !op) return out;
+    for (const e of set.lexList) {
+      if (!e.term || !e.type || !op.matchFun(e.type)) continue;
+      try { const r = F.applyShift(op, e.term, e.type); out.push({ word: e.words[0], term: r.term, type: r.type }); } catch (x) { /* no meaning to show */ }
+    }
+    return out;
   }
   function writeRules(state) {
     const { rules, shifts, behaviour } = state, idiom = idiomOf(state), src = (state.base && state.base.rules) || {};
@@ -12194,6 +12369,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     const out = Object.assign({}, src, { composition });
     if (idiom) return out;
     out.typeShifts = Object.keys(shifts || {}).filter((k) => shifts[k]);
+    if (state.own && state.own.length) out.ownShifts = state.own.map(writeOwn); else delete out.ownShifts;
     out.quantifierRaising = !!(behaviour && behaviour.qr);
     out.autoResolveNonBranching = !!(behaviour && behaviour.autoNN);
     if (rules && rules.ops) out.operators = Object.assign(allOps(), rules.ops);
@@ -12287,7 +12463,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       vars: defaultVars(), consts: [], std: true,
       rules: { fa: true, pm: true, nn: true, pa: false, ifa: false, ops: allOps() },
       shifts: Object.fromEntries(Sh.map((s) => [s.key, false])),
-      behaviour: { qr: false, autoNN: false },
+      behaviour: { qr: false, autoNN: false }, own: [],
       reading: { markdown: '' },
     };
   }
@@ -12386,7 +12562,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     out.lexicon = state.lex.filter((l) => l.src && alike(rowFields(l), rowOf(l.src)) || text(l.word) && (text(l.den) || l.kind !== undefined)).map(writeRow);
     out.exercises = state.groups.map(writeGroup);
 
-    const now = { rules: state.rules, shifts: state.shifts, behaviour: state.behaviour };
+    const now = { rules: state.rules, shifts: state.shifts, behaviour: state.behaviour, own: state.own };
     if (!base || !alike(comparable(now), comparable(rulesOf(b)))) {
       out.rules = writeRules(state);
       // the app fixes the rules of a library worksheet by its id, so a changed
@@ -12402,7 +12578,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   // rules, shifts and behaviour in a fixed order, off and absent alike
   function comparable(r) {
     const on = (o) => Object.keys(o || {}).filter((k) => k !== 'ops' && o[k]).sort();
-    return [on(r.rules), on(r.shifts), on(r.behaviour), r.rules && r.rules.ops ? OP_KEYS.map((k) => r.rules.ops[k] !== false) : null];
+    return [on(r.rules), on(r.shifts), on(r.behaviour), r.rules && r.rules.ops ? OP_KEYS.map((k) => r.rules.ops[k] !== false) : null, (r.own || []).map(ownFields)];
   }
   const generateJSON = (state) => JSON.stringify(writeWorksheet(state), null, 2);
 
@@ -12457,13 +12633,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     return added;
   }
   function nodeMeanings(root, set, allow, state) {
-    const ops = Sh.filter((s) => allow.shift && allow.shift[s.key]);
+    const ops = F.shiftersOf(set).filter((s) => allow.shift && allow.shift[s.key]);
     const short = (list) => { list.sort((a, b) => a.shifts.length - b.shifts.length); if (list.length > KEEP) state.complete = false; return list.slice(0, KEEP); };
     function shifted(list) {
       let front = list.slice();
       for (let d = 0; d < 2 && ops.length; d++) {
         const next = [];
-        for (const m of front) for (const op of F.applicableShifts(m.type)) {
+        for (const m of front) for (const op of F.applicableShifts(m.type, set)) {
           if (ops.indexOf(op) === -1) continue;
           try { const r = F.applyShift(op, m.term, m.type), a = addMeaning(list, { term: r.term, type: r.type, shifts: m.shifts.concat(op.key), picks: m.picks }); if (a) next.push(a); } catch (e) { /* no such shift here */ }
         }
@@ -12607,7 +12783,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   // routes that do not reach it: { at: place of the target, route, off }, `off`
   // when the worksheet allows no such step at all.
   function routesMissing(src, set, allow, targets, opts) {
-    const scopal = Sh.filter((s) => s.group === 'Argument raising').map((s) => s.key), out = [];
+    const scopal = F.shiftersOf(set).filter((s) => s.group === 'Argument raising' || s.own).map((s) => s.key), out = [];
     const without1 = {}; Object.keys(allow.shift || {}).forEach((k) => { without1[k] = allow.shift[k] && scopal.indexOf(k) === -1; });
     const can = { raise: !!allow.qr, shift: scopal.some((k) => allow.shift && allow.shift[k]) };
     const via = { raise: Object.assign({}, allow, { shift: without1 }), shift: Object.assign({}, allow, { qr: false }) };
@@ -12795,7 +12971,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     return picked;
   }
   const offRules = (allow) => BASIC.filter((k) => !allow[k]).map((rule) => ({ rule, name: RULE_NAME[rule] }));
-  const offShifts = (allow) => Sh.filter((s) => !(allow.shift && allow.shift[s.key])).map((s) => ({ shift: s.key, name: s.name }));
+  const offShifts = (set, allow) => F.shiftersOf(set).filter((s) => !(allow.shift && allow.shift[s.key])).map((s) => ({ shift: s.key, name: s.name }));
   const QR = { rule: 'qr', name: 'Quantifier Raising' };
 
   // The lowest node at which composition stops, in a sentence.
@@ -12886,7 +13062,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
           fixes: [{ label: 'Switch ' + (more.length === 1 ? 'it' : 'them') + ' on', rules: more.map((r) => r.rule) }] });
         return out;
       }
-      const shifts = needed(root, set, allow, offShifts(allow));
+      const shifts = needed(root, set, allow, offShifts(set, allow));
       // a constant nobody declared is read as type t, the usual cause
       const loose = undeclaredIn(at || root, set);
       if (loose) {
@@ -12902,7 +13078,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       // the search composes it by raising or by a type shift, which the preview does not try
       const fails = (x) => F.compositionReach(root, set, Object.assign({}, allow, x)).failures.length > 0;
       const both = fails({ qr: false, shift: {} }), byQR = both && allow.qr && fails({ qr: false }), byShift = both && !byQR && fails({ shift: {} });
-      const used = byShift ? needed(root, set, Object.assign({}, allow, { shift: {} }), Sh.filter((x) => allow.shift && allow.shift[x.key]).map((x) => ({ shift: x.key, name: x.name }))) : null;
+      const used = byShift ? needed(root, set, Object.assign({}, allow, { shift: {} }), F.shiftersOf(set).filter((x) => allow.shift && allow.shift[x.key]).map((x) => ({ shift: x.key, name: x.name }))) : null;
       out.issues.push({ kind: 'byhand', level: 'info', via: byQR ? 'raising' : byShift ? 'shift' : both ? 'either' : undefined,
         msg: byQR ? 'The tree composes once a quantifier is raised.'
           : byShift ? 'The tree composes with ' + (used && used.length === 1 ? 'the type shift ' + used[0].name : 'a type shift') + '.'
@@ -13123,6 +13299,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     return { at, edges, width: x, height: top * o.row + o.foot };
   }
 
+  // S188: what is wrong with one of the worksheet's own type shifts.
+  function ownIssues(set, o, all) {
+    const r = readOwn(set, o), out = r.problems.map((p) => ({ kind: p.kind, field: p.field, level: 'error', msg: p.msg }));
+    if (r.op && r.op.undeclared.length) out.push({ kind: 'undeclared', field: 'den', level: 'warn', msg: listOf(r.op.undeclared.map(code)) + (r.op.undeclared.length === 1 ? ' is not a declared constant' : ' are not declared constants') + ' of this worksheet. A name that no λ or quantifier binds stays in the meaning.' });
+    const name = text(o.name).toLowerCase();
+    if (name && (Sh.some((s) => s.name.toLowerCase() === name) || (all || []).some((x) => x.id !== o.id && text(x.name).toLowerCase() === name))) out.push({ kind: 'twice', field: 'name', level: 'warn', msg: 'Another type shift is called ' + text(o.name) + ' too. Students tell them apart by their names.' });
+    return out;
+  }
   // S187: how many entries a row's words have between them, where students choose
   // among them; 0 otherwise. `offerChoice` marks a word's entries so, or no longer.
   function choiceOf(row, lex) {
@@ -13353,6 +13537,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
         if (text(row.den) && !text(row.word)) out.push(...put({ row: i }, [{ kind: 'noword', level: 'warn', msg: 'An entry has no word, so the worksheet leaves it out: ' + code(text(row.den)) + '.' }]));
         else out.push(...put({ row: i }, [diagnoseRow(row, i, state.lex, set)]));
       });
+      (state.own || []).forEach((o, i) => { if (!idiomOf(state)) out.push(...put({ shift: i }, ownIssues(set, o, state.own))); });
       if (!state.groups.some((g) => g.trees.some((t) => text(t.tree)))) out.push(...put({ group: 0 }, [{ kind: 'noexercise', level: 'error', msg: 'The worksheet has no derivation with a tree, so there is nothing for students to do.' }]));
       return out;
     });
@@ -13428,6 +13613,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     meaningsOf, printMeaning, scopeName, writeTarget, checkTargets, routesMissing, routeIssues, checkBrackets, diagnoseTree, diagnoseRow, nearestWord, replaceWord,
     treeSpans, treePicture, treePlaces, pathAtCaret, chooseNode, joinNodes, renameNode, liftNode, dropNodes, labelsIn,
     assignedRows, assignedBundle, contentStamp, keyed,
+    emptyOwn, readOwn, ownTried, ownIssues,
     pickNames, choiceOf, offerChoice, entryOf,
     entriesOffered, takeEntries, wordsWanted, checkSteps, checkWorksheet,
   };
@@ -14197,7 +14383,7 @@ function FocusStage({
     if (extra) c.push(extra);
     return c.join(" ");
   };
-  const boxInner = (d) => /* @__PURE__ */ React.createElement(React.Fragment, null, d.m && !d.m.shifted && !d.leaf && d.m.rule && d.m.rule !== "lex" && /* @__PURE__ */ React.createElement("span", { className: "node-rule-tag" }, d.m.rule), d.m && d.m.shifted && /* @__PURE__ */ React.createElement("span", { className: "node-rule-tag shift-tag", "data-card": d.m.op ? "shift:" + d.m.op : "shift" }, d.m.rule), d.leaf ? /* @__PURE__ */ React.createElement("span", { className: "node-word" + (d.index ? " node-index" : "") }, word(d)) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "node-label" }, d.label), /* @__PURE__ */ React.createElement("span", { className: "node-span-label" }, d.span)));
+  const boxInner = (d) => /* @__PURE__ */ React.createElement(React.Fragment, null, d.m && !d.m.shifted && !d.leaf && d.m.rule && d.m.rule !== "lex" && /* @__PURE__ */ React.createElement("span", { className: "node-rule-tag" }, d.m.rule), d.m && d.m.shifted && /* @__PURE__ */ React.createElement("span", { className: "node-rule-tag shift-tag", "data-card": d.shiftKey || "shift" }, d.m.rule), d.leaf ? /* @__PURE__ */ React.createElement("span", { className: "node-word" + (d.index ? " node-index" : "") }, word(d)) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "node-label" }, d.label), /* @__PURE__ */ React.createElement("span", { className: "node-span-label" }, d.span)));
   const ghost = (g, extraClass) => {
     const face = g.leaf ? g.trace ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("i", null, "t"), /* @__PURE__ */ React.createElement("sub", null, g.trace)) : g.index || g.label : g.label;
     const cls = "ft-ghost ftg-" + g.status + (g.leaf ? " ftg-leaf" : "") + (extraClass ? " " + extraClass : "");
@@ -16130,7 +16316,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const out = cat ? [{ text: "Its translation is " + (cat === "neg" ? "" : /^[aeiou]/.test(window.LCFormat.SL_CAT_SHORT[cat]) ? "an " : "a ") }, { text: window.LCFormat.SL_CAT_SHORT[cat], term: "cat:" + cat }, { text: "." }] : [{ text: "Its type is " }, { text: ty, term: "type:" + ty }, { text: "." }];
     const chain = m.shifted ? (m.shiftChain && m.shiftChain.length ? m.shiftChain : [{ rule: m.rule, op: m.op }]).filter((x) => x && x.rule) : [];
     chain.forEach((x, i) => {
-      out.push({ text: i ? " and " : " It is shifted by " }, { text: x.rule, term: "shift:" + (x.op || m.op) });
+      out.push({ text: i ? " and " : " It is shifted by " }, { text: x.rule, term: window.ComposeCards.shiftKey(set, x.op || m.op) });
     });
     if (chain.length) out.push({ text: "." });
     return out;
@@ -16334,6 +16520,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       leaf,
       m,
       shiftable,
+      shiftKey: m && m.op ? window.ComposeCards.shiftKey(set, m.op) : null,
       linked: m ? focusLinked(n) : null,
       // S91: a word with several entries waits for a choice; a node that
       // does not compose shows the red X here too
@@ -16646,8 +16833,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   }, [effectiveMeanings, allow.autoNN, layout, solution, entries && entries.written]);
   const allowedShiftsFor = useCallback((type) => {
     if (type == null || shown) return [];
-    return D.applicableShifts(type).filter((s) => allow.shift && allow.shift[s.key]);
-  }, [allow, shown]);
+    return D.applicableShifts(type, set).filter((s) => allow.shift && allow.shift[s.key]);
+  }, [allow, shown, set]);
   function clearFrom(nodeId, base) {
     const next = Object.assign({}, base);
     let id = parentMap[nodeId];
@@ -17548,7 +17735,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             className: "tree-node" + (dim ? " node-locked" : ""),
             style: { left: px, top: py + extraY, opacity: isCollapsed ? 0.16 : 1, pointerEvents: isCollapsed ? "none" : void 0, transition: qrDrag ? void 0 : "opacity 0.35s" }
           },
-          m && m.shifted && m.baseMeaning && !leaf && ownExtra[node.id] > 0 && /* @__PURE__ */ React.createElement("div", { className: "shift-above-box", style: { position: "absolute", bottom: "100%", left: "50%", transform: "translateX(-50%)", marginBottom: 4 } }, (m.shiftChain && m.shiftChain.length > 1 ? [...m.shiftChain].reverse() : [{ term: m.term, type: m.type, rule: m.rule }]).map((step, si) => /* @__PURE__ */ React.createElement(React.Fragment, { key: si }, /* @__PURE__ */ React.createElement("span", { className: "node-meaning shift-top", "data-fn": node.id, "data-part": "s" + ((m.shiftChain ? m.shiftChain.length : 1) - 1 - si) }, /* @__PURE__ */ React.createElement(Notation, { ast: linkedTerm(node.id, "s" + ((m.shiftChain ? m.shiftChain.length : 1) - 1 - si), step.term) })), /* @__PURE__ */ React.createElement("span", { className: "node-type-badge shift-top-type" }, /* @__PURE__ */ React.createElement(TypeBadge, { type: step.type })), /* @__PURE__ */ React.createElement("div", { className: "shift-uparrow" }, "\u21D1", /* @__PURE__ */ React.createElement("span", { className: "shift-op-name", "data-card": step.op || m.op ? "shift:" + (step.op || m.op) : "shift" }, step.rule))))),
+          m && m.shifted && m.baseMeaning && !leaf && ownExtra[node.id] > 0 && /* @__PURE__ */ React.createElement("div", { className: "shift-above-box", style: { position: "absolute", bottom: "100%", left: "50%", transform: "translateX(-50%)", marginBottom: 4 } }, (m.shiftChain && m.shiftChain.length > 1 ? [...m.shiftChain].reverse() : [{ term: m.term, type: m.type, rule: m.rule }]).map((step, si) => /* @__PURE__ */ React.createElement(React.Fragment, { key: si }, /* @__PURE__ */ React.createElement("span", { className: "node-meaning shift-top", "data-fn": node.id, "data-part": "s" + ((m.shiftChain ? m.shiftChain.length : 1) - 1 - si) }, /* @__PURE__ */ React.createElement(Notation, { ast: linkedTerm(node.id, "s" + ((m.shiftChain ? m.shiftChain.length : 1) - 1 - si), step.term) })), /* @__PURE__ */ React.createElement("span", { className: "node-type-badge shift-top-type" }, /* @__PURE__ */ React.createElement(TypeBadge, { type: step.type })), /* @__PURE__ */ React.createElement("div", { className: "shift-uparrow" }, "\u21D1", /* @__PURE__ */ React.createElement("span", { className: "shift-op-name", "data-card": step.op || m.op ? window.ComposeCards.shiftKey(set, step.op || m.op) : "shift" }, step.rule))))),
           /* @__PURE__ */ React.createElement("div", { className: "node-box-wrap" }, qrCand && /* @__PURE__ */ React.createElement("span", { className: "qr-cand-slot", "aria-hidden": "true" }, qrMovedLabel), /* @__PURE__ */ React.createElement(
             "div",
             {
@@ -17809,7 +17996,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       setFb(null);
     } }, "Cancel"))),
     selected && !qrPick && selected.mode === "shift" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, "Type-shift \u27E8", selected.node.label || window.LCFormat.plainLeaf(selected.node.word) || "\u2022", "\u27E9 ", /* @__PURE__ */ React.createElement("span", { className: "dock-sub" }, "current type ", /* @__PURE__ */ React.createElement(TypeBadge, { type: selected.m.type }))), /* @__PURE__ */ React.createElement("div", { className: "rule-row" }, selected.shifts.length === 0 && /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, "No type-shifting operations are enabled for a node of this type."), selected.shifts.map((op) => {
-      const card = () => window.ComposeCards.shiftCard(op.key, getMeaning(selected.node));
+      const card = () => window.ComposeCards.shiftCard(op.key, getMeaning(selected.node), op);
       return /* @__PURE__ */ React.createElement("button", { key: op.key, className: "rule-card shift-card", "data-card-key": "*", ref: holdCard(card), onClick: () => applyShift(op) }, /* @__PURE__ */ React.createElement("span", { className: "rc-name" }, /* @__PURE__ */ React.createElement("span", { "data-card": "*", ref: holdCard(card) }, op.name), " ", /* @__PURE__ */ React.createElement("span", { className: "rc-abbr shift-abbr" }, shiftArrow(op, selected.m && selected.m.type))), /* @__PURE__ */ React.createElement("span", { className: "rc-desc" }, /* @__PURE__ */ React.createElement(Glossed, { plain: true, text: op.desc })));
     }), selected.m.shifted && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", style: { alignSelf: "center" }, onClick: revertShift }, "Undo shift"), !selected.m.shifted && writeEntryOf(selected.node) && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", style: { alignSelf: "center" }, onClick: () => openWriter(selected.node) }, "Change the entry"), !selected.m.shifted && hasEntries(selected.node) && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", style: { alignSelf: "center" }, onClick: () => chooseEntry(selected.node) }, "Choose another entry"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", style: { alignSelf: "center" }, onClick: () => {
       setSelected(null);
@@ -18225,7 +18412,7 @@ function CodeText({ children, gloss }) {
 function FeIssue({ issue, onFix, id }) {
   return /* @__PURE__ */ React.createElement("div", { className: "fe-msg " + issue.level, id }, /* @__PURE__ */ React.createElement("span", { className: "fe-msg-ico" }, ico(issue.level === "info" ? "info" : "alert-triangle", 13)), /* @__PURE__ */ React.createElement("span", { className: "fe-msg-text" }, /* @__PURE__ */ React.createElement(CodeText, { gloss: true }, issue.msg)), issue.fixes && /* @__PURE__ */ React.createElement("span", { className: "fe-msg-fixes" }, issue.fixes.map((f) => /* @__PURE__ */ React.createElement("button", { key: f.label, type: "button", className: "fe-msg-fix", onClick: () => onFix(f) }, /* @__PURE__ */ React.createElement(CodeText, null, f.label)))));
 }
-function RulesPanel({ rules, shifts, behaviour, ops, idiom, setRules, setShifts, setBehaviour }) {
+function RulesPanel({ rules, shifts, behaviour, ops, idiom, setRules, setShifts, setBehaviour, own, setOwn, trialSet, onOwn }) {
   const setOp = (key, val) => setRules((r) => ({ ...r, ops: { ...ops, [key]: val } }));
   const COMP = idiom === "aps" ? Object.keys(F.SL_RULES).map((k) => ({ key: k, label: F.SL_RULES[k].name })).concat({ key: "nn", label: "Non-Branching Nodes" }) : [
     { key: "fa", label: "Function Application", abbr: "FA" },
@@ -18257,7 +18444,10 @@ function RulesPanel({ rules, shifts, behaviour, ops, idiom, setRules, setShifts,
         return n;
       });
     } }, onN === list.length ? "\u2212" : "+")), openGrps[grp] && list.map((s) => /* @__PURE__ */ React.createElement("label", { key: s.key, className: "fe-shift-row" + (shifts[s.key] ? " on" : "") }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !!shifts[s.key], onChange: (e) => setShifts((sh) => ({ ...sh, [s.key]: e.target.checked })) }), /* @__PURE__ */ React.createElement("span", { className: "fe-shift-name" }, s.name))));
-  }), /* @__PURE__ */ React.createElement("div", { className: "fe-section-head", style: { marginTop: 16 } }, "Behaviour"), BEH.map((b) => /* @__PURE__ */ React.createElement("label", { key: b.key, className: "fe-rule-row" + (behaviour[b.key] ? " on" : "") }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !!behaviour[b.key], onChange: (e) => setBehaviour((bh) => ({ ...bh, [b.key]: e.target.checked })) }), /* @__PURE__ */ React.createElement("span", { className: "fe-rule-label" }, b.label))), /* @__PURE__ */ React.createElement("div", { className: "fe-section-head", style: { marginTop: 16 } }, "Domain operators"), /* @__PURE__ */ React.createElement("div", { className: "fe-dom-hint" }, "The symbol palette shows the operators ticked here, in this editor and in the worksheet.", rules.ops ? "" : " They follow what the worksheet uses until a box is changed."), ["Mereology", "Presupposition"].map((grp) => /* @__PURE__ */ React.createElement("div", { key: grp, className: "fe-dom-grp" }, /* @__PURE__ */ React.createElement("div", { className: "fe-dom-grp-head" }, grp), DOMAIN_OPS.filter((o) => o.group === grp).map((o) => {
+  }), own.map((o, i) => {
+    const bad = Authoring.ownIssues(trialSet, o, own).some((x) => x.level === "error"), name = (o.name || "").trim() || "No name yet";
+    return /* @__PURE__ */ React.createElement("div", { key: o.id, className: "fe-own-row" + (bad ? " err" : o.off ? "" : " on"), "data-own": i }, /* @__PURE__ */ React.createElement("label", { className: "fe-shift-row" + (o.off ? "" : " on") }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !o.off, onChange: (e) => setOwn((l) => l.map((x, k) => k === i ? { ...x, off: e.target.checked ? void 0 : true } : x)) }), /* @__PURE__ */ React.createElement("span", { className: "fe-shift-name" }, name)), bad && /* @__PURE__ */ React.createElement("span", { className: "fe-own-bad", title: "This type shift cannot be used yet" }, ico("alert-triangle", 13), /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, "cannot be used yet")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-own-edit", "aria-label": "Change " + name, title: "Change", onClick: () => onOwn(i) }, ico("edit-3", 14)));
+  }), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-add-btn fe-own-add", onClick: () => onOwn(-1) }, "+ Define a type shift"), /* @__PURE__ */ React.createElement("div", { className: "fe-section-head", style: { marginTop: 16 } }, "Behaviour"), BEH.map((b) => /* @__PURE__ */ React.createElement("label", { key: b.key, className: "fe-rule-row" + (behaviour[b.key] ? " on" : "") }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !!behaviour[b.key], onChange: (e) => setBehaviour((bh) => ({ ...bh, [b.key]: e.target.checked })) }), /* @__PURE__ */ React.createElement("span", { className: "fe-rule-label" }, b.label))), /* @__PURE__ */ React.createElement("div", { className: "fe-section-head", style: { marginTop: 16 } }, "Domain operators"), /* @__PURE__ */ React.createElement("div", { className: "fe-dom-hint" }, "The symbol palette shows the operators ticked here, in this editor and in the worksheet.", rules.ops ? "" : " They follow what the worksheet uses until a box is changed."), ["Mereology", "Presupposition"].map((grp) => /* @__PURE__ */ React.createElement("div", { key: grp, className: "fe-dom-grp" }, /* @__PURE__ */ React.createElement("div", { className: "fe-dom-grp-head" }, grp), DOMAIN_OPS.filter((o) => o.group === grp).map((o) => {
     const on = ops[o.key] !== false;
     return /* @__PURE__ */ React.createElement("label", { key: o.key, className: "fe-rule-row" + (on ? " on" : "") }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: on, onChange: (e) => setOp(o.key, e.target.checked) }), /* @__PURE__ */ React.createElement("span", { className: "fe-rule-abbr" }, o.g), /* @__PURE__ */ React.createElement("span", { className: "fe-rule-label" }, o.label));
   })))));
@@ -19028,6 +19218,77 @@ function BringEntries({ state, sources, loadSource, onTake, onClose }) {
     /* @__PURE__ */ React.createElement("div", { className: "fe-bring-foot" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost", onClick: onClose }, "Cancel"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary", disabled: !picked.length, onClick: () => onTake(Authoring.takeEntries(state, from.state, rows, picked), picked.length, from.name) }, picked.length > 1 ? "Add " + picked.length + " entries" : "Add entry"))
   ));
 }
+const OWN_STARTS = [
+  { label: "Geach", what: "waits for an argument", o: { name: "Geach", from: "<\u03C3,\u03C4>", to: "<<e,\u03C3>,<e,\u03C4>>", den: "Lf.Lg.Lx.f(g(x))" } },
+  { label: "z", what: "binds a pronoun below (Jacobson)", o: { name: "z", from: "<\u03C3,<e,\u03C4>>", to: "<<e,\u03C3>,<e,\u03C4>>", den: "Lf.Lg.Lx.f(g(x))(x)" } },
+  { label: "Lift, any type", what: "argument to function", o: { name: "Lift (any type)", from: "\u03C3", to: "<<\u03C3,t>,t>", den: "Lx.Lf.f(x)" } },
+  { label: "Unit set", what: "a meaning to its alternatives", o: { name: "Unit set", from: "\u03C3", to: "<\u03C3,t>", den: "Lx.Ly.(y=x)" } }
+];
+function ShiftDialog({ set, all, first, onSave, onDelete, onClose }) {
+  const [o, setO] = useState(first || Authoring.emptyOwn());
+  const boxRef = React.useRef(null), nameRef = React.useRef(null);
+  useEffect(() => {
+    const opener = document.activeElement;
+    if (nameRef.current) nameRef.current.focus();
+    return () => {
+      try {
+        if (opener && opener.isConnected) opener.focus();
+      } catch (e) {
+      }
+    };
+  }, []);
+  const put = (p) => setO((x) => ({ ...x, ...p }));
+  const read = React.useMemo(() => Authoring.readOwn(set, o), [set, o]);
+  const issues = React.useMemo(() => Authoring.ownIssues(set, o, all), [set, o, all]);
+  const tried = React.useMemo(() => Authoring.ownTried(set, read.op), [set, read]);
+  const blank = !(o.name || "").trim() && !(o.from || "").trim() && !(o.den || "").trim();
+  const reached = { name: !!((o.from || "").trim() || (o.den || "").trim()), from: !!((o.from || "").trim() || (o.den || "").trim()), to: true, denotation: !!(o.den || "").trim(), den: true };
+  const said = (f) => issues.filter((x) => (x.field === f || f === "denotation" && x.field === "den") && reached[x.field]);
+  const ready = !!read.op && !issues.some((x) => x.level === "error");
+  const typeIn = (key, label, hint, extra) => /* @__PURE__ */ React.createElement("div", { className: "fe-own-field" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "own-" + key }, label), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      id: "own-" + key,
+      className: "fe-exp-input mono",
+      value: o[key] || "",
+      placeholder: hint,
+      spellCheck: false,
+      autoComplete: "off",
+      autoCapitalize: "none",
+      "aria-describedby": said(key).length ? "own-msg-" + key : void 0,
+      onChange: (e) => put({ [key]: e.target.value }),
+      onBlur: (e) => {
+        const t = F.readShiftType(e.target.value);
+        if (t) put({ [key]: E.typeToStr(t) });
+      }
+    }
+  ), extra, said(key).map((x) => /* @__PURE__ */ React.createElement(FeIssue, { key: x.kind, id: "own-msg-" + key, issue: x.kind === "open" ? { ...x, fixes: [{ label: "Use `" + read.guess + "`" }] } : x, onFix: () => put({ to: read.guess }) })));
+  return /* @__PURE__ */ React.createElement("div", { className: "pal-scrim ul-scrim" }, /* @__PURE__ */ React.createElement(
+    "div",
+    {
+      className: "ul-dialog fe-bring fe-own",
+      ref: boxRef,
+      role: "dialog",
+      "aria-modal": "true",
+      "aria-label": first ? "Change a type shift" : "Define a type shift",
+      onClick: (e) => e.stopPropagation(),
+      onKeyDown: (e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          onClose();
+          return;
+        }
+        window.composeKeepTabIn(e, boxRef.current);
+      }
+    },
+    /* @__PURE__ */ React.createElement("div", { className: "ul-head" }, /* @__PURE__ */ React.createElement("div", { className: "ul-title" }, first ? "Change a type shift" : "Define a type shift"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "ul-x", "aria-label": "Close", onClick: onClose }, "\u2715")),
+    /* @__PURE__ */ React.createElement("div", { className: "fe-own-body" }, !first && blank && /* @__PURE__ */ React.createElement("div", { className: "fe-own-starts", role: "group", "aria-label": "Start from" }, /* @__PURE__ */ React.createElement("span", { className: "fe-own-lab" }, "Start from"), OWN_STARTS.map((s) => /* @__PURE__ */ React.createElement("button", { key: s.label, type: "button", className: "fe-msg-fix", title: s.what, onClick: () => put({ ...s.o, from: E.typeToStr(F.readShiftType(s.o.from)), to: E.typeToStr(F.readShiftType(s.o.to)) }) }, s.label))), /* @__PURE__ */ React.createElement("div", { className: "fe-own-field" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "own-name" }, "Name"), /* @__PURE__ */ React.createElement("input", { id: "own-name", ref: nameRef, className: "fe-exp-input", value: o.name || "", placeholder: "as students see it", autoComplete: "off", onChange: (e) => put({ name: e.target.value }) }), said("name").map((x) => /* @__PURE__ */ React.createElement(FeIssue, { key: x.kind, issue: x, onFix: () => {
+    } }))), /* @__PURE__ */ React.createElement("div", { className: "fe-own-two" }, typeIn("from", "From", "\u27E8e,t\u27E9"), typeIn("to", "To", read.to ? E.typeToStr(read.to) : "worked out where it can be")), /* @__PURE__ */ React.createElement("div", { className: "fe-own-vars" }, "A Greek letter stands for any type:", ["\u03C3", "\u03C4", "\u03C1"].map((g) => /* @__PURE__ */ React.createElement("button", { key: g, type: "button", className: "fe-draw-chip", "aria-label": "Put in " + g, onMouseDown: (e) => e.preventDefault(), onClick: () => insertSym(g) }, g))), /* @__PURE__ */ React.createElement("div", { className: "fe-own-field" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "own-den" }, "What it does"), /* @__PURE__ */ React.createElement("input", { id: "own-den", className: "fe-exp-input mono", value: o.den || "", placeholder: "LP.Ex.P(x), a function from the meaning of the node", spellCheck: false, autoComplete: "off", autoCapitalize: "none", onChange: (e) => put({ den: e.target.value }) }), said("denotation").map((x) => /* @__PURE__ */ React.createElement(FeIssue, { key: x.kind, issue: x, onFix: () => {
+    } }))), /* @__PURE__ */ React.createElement("div", { className: "fe-own-field" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "own-says" }, "In words ", /* @__PURE__ */ React.createElement("span", { className: "fe-own-opt" }, "optional, shown to students")), /* @__PURE__ */ React.createElement("input", { id: "own-says", className: "fe-exp-input", value: o.says || "", placeholder: "a predicate becomes a statement that something satisfies it", autoComplete: "off", onChange: (e) => put({ says: e.target.value }) })), read.op && /* @__PURE__ */ React.createElement("div", { className: "fe-own-shows", role: "status" }, /* @__PURE__ */ React.createElement("div", { className: "fe-own-line" }, /* @__PURE__ */ React.createElement(Notation, { ast: read.op.ast }), " ", /* @__PURE__ */ React.createElement("span", { className: "fe-means-ty" }, ": ", read.op.input, " \u2192 ", read.op.output)), tried.length ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "fe-own-lab" }, "In your lexicon it applies to ", tried.length === 1 ? "one entry" : tried.length + " entries"), tried.slice(0, 4).map((x, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "fe-own-tried" }, /* @__PURE__ */ React.createElement("b", null, x.word.replace(/_/g, " ")), " ", /* @__PURE__ */ React.createElement(Notation, { ast: x.term, mode: set && set.notation }), " ", /* @__PURE__ */ React.createElement(TypeBadge, { type: x.type }))), tried.length > 4 && /* @__PURE__ */ React.createElement("div", { className: "fe-own-lab" }, "and ", tried.length - 4, " more")) : /* @__PURE__ */ React.createElement("div", { className: "fe-own-lab" }, "It applies to no entry of your lexicon. It may still apply to a phrase."))),
+    /* @__PURE__ */ React.createElement("div", { className: "fe-bring-foot" }, first && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost fe-own-del", onClick: onDelete }, icoL("trash-2"), "Delete"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost", onClick: onClose }, "Cancel"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary", disabled: !ready, onClick: () => onSave(o) }, first ? "Save" : "Add type shift"))
+  ));
+}
 const CHECK_OPTS = (sections) => ({ budget: 200, sections: sections.map((x) => x.key) });
 function runCheck(state, sections, done) {
   let off = false;
@@ -19078,6 +19339,7 @@ function CheckPanel({ state, sections, then, onGo, onFix, onClose, onAnyway }) {
       const r = state.lex[at.row];
       return "Lexicon: " + (r && r.word.trim() || "row " + (at.row + 1));
     }
+    if (at.shift !== void 0) return "Type shift: " + ((state.own[at.shift] && state.own[at.shift].name || "").trim() || "no name");
     if (at.group !== void 0) {
       const g = state.groups[at.group];
       return g && g.title.trim() || "Exercise " + (at.group + 1);
@@ -19251,7 +19513,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       };
     });
   }
-  const trialSet = React.useMemo(() => Authoring.worksheetSet({ ...state, groups: [] }), [state.base, lex, state.vars, state.consts, state.std, rules, shifts, behaviour]);
+  const trialSet = React.useMemo(() => Authoring.worksheetSet({ ...state, groups: [] }), [state.base, lex, state.vars, state.consts, state.std, rules, shifts, behaviour, state.own]);
   const allow = React.useMemo(() => trialSet ? Authoring.allowedOn(trialSet) : {}, [trialSet]);
   const ops = React.useMemo(() => Authoring.opsOf(state), [state]);
   const idiom = Authoring.idiomOf(state);
@@ -19281,6 +19543,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
     } else if (f.entry) setGoTo((g) => ({ word: f.entry, n: g.n + 1 }));
     else if (f.typeOf) setState((s) => ({ ...s, lex: s.lex.map((l) => l.word.split(",").some((w) => w.trim() === f.typeOf) ? { ...l, type: f.type } : l) }));
     else if (f.choose) setState((s) => ({ ...s, lex: Authoring.offerChoice(s.lex, f.choose, true) }));
+    else if (f.shift && /^own-/.test(f.shift)) setState((s) => ({ ...s, own: (s.own || []).map((o) => "own-" + o.id === f.shift ? { ...o, off: void 0 } : o) }));
     else if (f.shift) setState((s) => ({ ...s, shifts: { ...s.shifts, [f.shift]: true } }));
     else if (f.rules) setState((s) => ({ ...s, rules: { ...s.rules, ...Object.fromEntries(f.rules.filter((k) => k !== "qr").map((k) => [k, true])) }, behaviour: f.rules.indexOf("qr") !== -1 ? { ...s.behaviour, qr: true } : s.behaviour }));
   }
@@ -19316,6 +19579,8 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
   const [checking, setChecking] = useState(false);
   const letGo = React.useRef("");
   const [bring, setBring] = useState(false);
+  const [ownAt, setOwnAt] = useState(null);
+  const own = state.own || [];
   const findings = (items) => JSON.stringify(items.map((x) => [x.kind, x.msg]));
   function checked(label, go) {
     if (checking) return;
@@ -19331,6 +19596,10 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
   const goRef = React.useRef({});
   goRef.current = { share, save: saveToServer };
   function goToPlace(at) {
+    if (at.shift !== void 0) {
+      setOwnAt(at.shift);
+      return;
+    }
     const root = rootRef.current;
     if (!root) return;
     const box = at.row !== void 0 ? root.querySelector('[data-row="' + at.row + '"]') : at.tree ? root.querySelector('[data-deriv="' + at.tree.join("-") + '"]') : at.group !== void 0 ? root.querySelectorAll(".fe-group")[at.group] : null;
@@ -19573,6 +19842,10 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       behaviour,
       ops,
       idiom,
+      own,
+      trialSet,
+      onOwn: setOwnAt,
+      setOwn: (fn) => setState((s) => ({ ...s, own: fn(s.own || []) })),
       setRules: (v) => set({ rules: typeof v === "function" ? v(rules) : v }),
       setShifts: (v) => set({ shifts: typeof v === "function" ? v(shifts) : v }),
       setBehaviour: (v) => set({ behaviour: typeof v === "function" ? v(behaviour) : v })
@@ -19613,7 +19886,24 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
     },
     icoL("play"),
     "Test worksheet"
-  )), bring && /* @__PURE__ */ React.createElement(
+  )), ownAt !== null && /* @__PURE__ */ React.createElement(
+    ShiftDialog,
+    {
+      key: ownAt,
+      set: trialSet,
+      all: own,
+      first: ownAt >= 0 ? own[ownAt] : null,
+      onClose: () => setOwnAt(null),
+      onSave: (o) => {
+        setState((s) => ({ ...s, own: ownAt >= 0 ? (s.own || []).map((x, k) => k === ownAt ? o : x) : (s.own || []).concat([o]) }));
+        setOwnAt(null);
+      },
+      onDelete: () => {
+        setState((s) => ({ ...s, own: (s.own || []).filter((x, k) => k !== ownAt) }));
+        setOwnAt(null);
+      }
+    }
+  ), bring && /* @__PURE__ */ React.createElement(
     BringEntries,
     {
       state: { ...state, vars },
@@ -21100,7 +21390,8 @@ window.ReaderPanel = ReaderPanel;
 
 </script>
 <script>
-function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly }) {
+function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly, set }) {
+  const SHIFTERS = window.LCFormat.shiftersOf(set);
   if (allowed && allowed.idiom === "aps" && window.LCFormat && window.LCFormat.SL_RULES) {
     const R = window.LCFormat.SL_RULES;
     const plain = allowed.writeOut === true ? "You write the translation." : Array.isArray(allowed.writeOut) ? "You write the translation in some of the exercises. In the others the rule resolves when you choose it." : "Resolves on choosing the rule.";
@@ -21114,9 +21405,9 @@ function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly }
     };
     return /* @__PURE__ */ React.createElement("div", { className: "rules-student-view" }, ["merge", "predcon", "idx", "conj", "relpro", "evex"].filter((k) => allowed[k]).map((k) => /* @__PURE__ */ React.createElement("div", { key: k, className: "rsv-rule-card" }, /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-hdr" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-name" }, R[k].name)), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-desc" }, R[k].desc, k === "evex" && allowed.states && allowed.states.length ? " An index of states, such as " + allowed.states[0] + ", gives [\u2203" + allowed.states[0] + ": State(" + allowed.states[0] + ")] in place of Event." : ""), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-when" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-when-label" }, "How to use:"), " ", WHEN[k]))), allowed.qr && /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-card" }, /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-hdr" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-name" }, "Quantifier Raising")), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-desc" }, "A phrase with an indexed determiner is adjoined to a node above it, and a copy of its index stays where it stood. The result is an LF of the sentence."), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-when" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-when-label" }, "How to use:"), " Drag the handle of the phrase to a node above it, or select the handle and choose a node. A phrase can be raised before it is translated.")), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-card" }, /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-hdr" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-name" }, "Wellformedness Filter")), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-desc" }, "A potential translation is a translation only if it is a well-formed expression of SL (3). A rule the filter refuses is marked in red with the reason.")));
   }
-  const shiftOnCount = window.LCData.SHIFTERS.filter((s) => allowed.shift && allowed.shift[s.key]).length;
+  const shiftOnCount = SHIFTERS.filter((s) => allowed.shift && allowed.shift[s.key]).length;
   const groups = {};
-  for (const s of window.LCData.SHIFTERS) {
+  for (const s of SHIFTERS) {
     if (!groups[s.group]) groups[s.group] = [];
     groups[s.group].push(s);
   }
@@ -21131,7 +21422,7 @@ function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly }
   ].map(([k, when]) => [k, window.LCFormat.RULE_SAYS[k].name, window.LCFormat.RULE_SAYS[k].abbr, window.LCFormat.ruleText(k), when]).filter(([k]) => allowed[k]).map(([k, name, abbr, desc, when]) => {
     const auto = k === "nn" && allowed.autoNN;
     return /* @__PURE__ */ React.createElement("div", { key: k, className: "rsv-rule-card" + (auto ? " auto-faded" : "") }, /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-hdr" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-abbr" }, abbr), /* @__PURE__ */ React.createElement("span", { className: "rsv-name" }, name), auto && /* @__PURE__ */ React.createElement("span", { className: "rsv-auto-tag" }, "Automatic")), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-desc" }, desc), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-when" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-when-label" }, "How to use:"), " ", auto ? "Applied automatically while Auto-resolve non-branching is on (the View menu, above the tree)." : when));
-  }), window.LCData.SHIFTERS.some((s) => allowed.shift && allowed.shift[s.key]) && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "rsv-section-head" }, "Type-shifting"), window.LCData.SHIFTERS.filter((s) => allowed.shift && allowed.shift[s.key]).map((s) => /* @__PURE__ */ React.createElement("div", { key: s.key, className: "rsv-shift-card" }, /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-hdr" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-abbr rsv-abbr-shift" }, s.abbr || s.key.toUpperCase()), /* @__PURE__ */ React.createElement("span", { className: "rsv-name" }, s.name)), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-desc" }, s.desc)))), allowed.qr && /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-card" }, /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-hdr" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-abbr" }, "QR"), /* @__PURE__ */ React.createElement("span", { className: "rsv-name" }, "Quantifier Raising")), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-desc" }, window.LCFormat.ruleText("qr")), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-when" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-when-label" }, "How to use:"), " Once a DP has a generalized-quantifier meaning, a drag handle appears. Drag it to the \u21D1 QR site above S.")));
+  }), SHIFTERS.some((s) => allowed.shift && allowed.shift[s.key]) && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "rsv-section-head" }, "Type-shifting"), SHIFTERS.filter((s) => allowed.shift && allowed.shift[s.key]).map((s) => /* @__PURE__ */ React.createElement("div", { key: s.key, className: "rsv-shift-card" }, /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-hdr" }, !s.own && /* @__PURE__ */ React.createElement("span", { className: "rsv-abbr rsv-abbr-shift" }, s.abbr || s.key.toUpperCase()), /* @__PURE__ */ React.createElement("span", { className: "rsv-name" }, s.name), s.own && /* @__PURE__ */ React.createElement("span", { className: "rsv-own-tag" }, "this worksheet\u2019s own")), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-desc" }, s.desc)))), allowed.qr && /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-card" }, /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-hdr" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-abbr" }, "QR"), /* @__PURE__ */ React.createElement("span", { className: "rsv-name" }, "Quantifier Raising")), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-desc" }, window.LCFormat.ruleText("qr")), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-when" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-when-label" }, "How to use:"), " Once a DP has a generalized-quantifier meaning, a drag handle appears. Drag it to the \u21D1 QR site above S.")));
   return /* @__PURE__ */ React.createElement("div", { className: "rules-body" }, /* @__PURE__ */ React.createElement("div", { className: "rules-sec-label" }, "Composition rules"), [
     ["fa", ""],
     ["pm", " The answer is always asked for."],
@@ -24585,7 +24876,7 @@ function App() {
     const sh = { ...allowed.shift, [key]: !allowed.shift[key] };
     setAllowed({ ...allowed, shift: sh });
   }
-  const shiftOnCount = window.LCData.SHIFTERS.filter((s) => allowed.shift && allowed.shift[s.key]).length;
+  const shiftOnCount = window.LCFormat.shiftersOf(set).filter((s) => allowed.shift && allowed.shift[s.key]).length;
   function renderCenter() {
     if (!group || !problem) {
       return /* @__PURE__ */ React.createElement("div", { className: "empty-stage" }, /* @__PURE__ */ React.createElement("div", { className: "empty-stage-card" }, /* @__PURE__ */ React.createElement("div", { className: "empty-stage-glyph" }, "\u03BB"), /* @__PURE__ */ React.createElement("h2", null, isStudentBuild ? "No worksheet loaded yet" : "No worksheet open"), /* @__PURE__ */ React.createElement("p", null, isStudentBuild ? "Load the worksheet your instructor shared with you \u2014 a .compose.json worksheet or a .compose-bundle.json bundle \u2014 to begin." : "Author a worksheet in the exercise editor, or import one to begin."), /* @__PURE__ */ React.createElement("div", { className: "empty-stage-actions" }, /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", onClick: () => {
@@ -26350,7 +26641,7 @@ function App() {
         onClick: () => setRefTab("notes")
       },
       "Notes"
-    )), /* @__PURE__ */ React.createElement("div", { className: "mb-ref-body", role: "tabpanel", id: "mb-ref-panel", tabIndex: 0, "aria-labelledby": "mb-ref-tab-" + tab }, tab === "rules" ? /* @__PURE__ */ React.createElement("div", { className: "rp-rules" }, /* @__PURE__ */ React.createElement("div", { className: "rp-rules-intro" }, asTeacher ? /* @__PURE__ */ React.createElement(React.Fragment, null, "Choose which rules and type-shifts are active for ", /* @__PURE__ */ React.createElement("b", null, custom ? customName : lib && lib.title), ".") : "Rules available in this exercise. Instructors can switch these on or off in the editor."), /* @__PURE__ */ React.createElement(RulesContent, { allowed, setAllowed, toggleRule, toggleShift, readOnly: !asTeacher }), asTeacher && /* @__PURE__ */ React.createElement("div", { className: "rp-rules-foot" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost", onClick: () => setAllowedMap((m) => {
+    )), /* @__PURE__ */ React.createElement("div", { className: "mb-ref-body", role: "tabpanel", id: "mb-ref-panel", tabIndex: 0, "aria-labelledby": "mb-ref-tab-" + tab }, tab === "rules" ? /* @__PURE__ */ React.createElement("div", { className: "rp-rules" }, /* @__PURE__ */ React.createElement("div", { className: "rp-rules-intro" }, asTeacher ? /* @__PURE__ */ React.createElement(React.Fragment, null, "Choose which rules and type-shifts are active for ", /* @__PURE__ */ React.createElement("b", null, custom ? customName : lib && lib.title), ".") : "Rules available in this exercise. Instructors can switch these on or off in the editor."), /* @__PURE__ */ React.createElement(RulesContent, { allowed, setAllowed, toggleRule, toggleShift, readOnly: !asTeacher, set }), asTeacher && /* @__PURE__ */ React.createElement("div", { className: "rp-rules-foot" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost", onClick: () => setAllowedMap((m) => {
       const n = { ...m };
       delete n[allowKey];
       return n;
@@ -26604,7 +26895,7 @@ function App() {
           onClick: () => openPanelTab("notes")
         },
         "Notes"
-      )), /* @__PURE__ */ React.createElement("button", { type: "button", className: "rp-close", title: "Collapse panel", "aria-label": "Collapse the reference panel", onClick: () => touchPanel(false) }, "\u203A")), /* @__PURE__ */ React.createElement("div", { className: "rp-body", role: "tabpanel", id: "rp-tabpanel", "aria-labelledby": "rp-tab-" + panelTab }, panelTab === "rules" ? /* @__PURE__ */ React.createElement("div", { className: "rp-rules" }, /* @__PURE__ */ React.createElement("div", { className: "rp-rules-intro" }, asTeacher ? /* @__PURE__ */ React.createElement(React.Fragment, null, "Choose which rules and type-shifts are active for ", /* @__PURE__ */ React.createElement("b", null, custom ? customName : lib && lib.title), ".") : "Rules available in this exercise. Instructors can switch these on or off in the editor."), /* @__PURE__ */ React.createElement(RulesContent, { allowed, setAllowed, toggleRule, toggleShift, readOnly: !asTeacher }), asTeacher && /* @__PURE__ */ React.createElement("div", { className: "rp-rules-foot" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost", onClick: () => setAllowedMap((m) => {
+      )), /* @__PURE__ */ React.createElement("button", { type: "button", className: "rp-close", title: "Collapse panel", "aria-label": "Collapse the reference panel", onClick: () => touchPanel(false) }, "\u203A")), /* @__PURE__ */ React.createElement("div", { className: "rp-body", role: "tabpanel", id: "rp-tabpanel", "aria-labelledby": "rp-tab-" + panelTab }, panelTab === "rules" ? /* @__PURE__ */ React.createElement("div", { className: "rp-rules" }, /* @__PURE__ */ React.createElement("div", { className: "rp-rules-intro" }, asTeacher ? /* @__PURE__ */ React.createElement(React.Fragment, null, "Choose which rules and type-shifts are active for ", /* @__PURE__ */ React.createElement("b", null, custom ? customName : lib && lib.title), ".") : "Rules available in this exercise. Instructors can switch these on or off in the editor."), /* @__PURE__ */ React.createElement(RulesContent, { allowed, setAllowed, toggleRule, toggleShift, readOnly: !asTeacher, set }), asTeacher && /* @__PURE__ */ React.createElement("div", { className: "rp-rules-foot" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost", onClick: () => setAllowedMap((m) => {
         const n = { ...m };
         delete n[allowKey];
         return n;

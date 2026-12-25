@@ -120,7 +120,28 @@
       rules,
       shifts: Object.fromEntries(Sh.map((s) => [s.key, !!(on.shift && on.shift[s.key])])),
       behaviour: { qr: !!on.qr, autoNN: !!cfg.autoNN },
+      own: !idiom && Array.isArray(r.ownShifts) ? r.ownShifts.filter((d) => d && typeof d === 'object').map(ownOf) : [],
     };
+  }
+  // S188: the worksheet's own type shifts, one row each: { id, name, from, to, den, says, off }
+  const ownOf = (d) => clean({ id: d.id === undefined ? undefined : text(d.id), name: text(d.name), from: text(d.from), to: text(d.to), den: text(d.denotation), says: text(d.says), off: d.off === true ? true : undefined, src: d });
+  const ownFields = (o) => clean({ id: o.id, name: text(o.name), from: text(o.from), to: text(o.to), den: text(o.den), says: text(o.says), off: o.off ? true : undefined });
+  function writeOwn(o) {
+    if (o.src && alike(ownFields(o), ownFields(ownOf(o.src)))) return o.src;
+    return clean(Object.assign({}, o.src, { id: o.id, name: text(o.name), from: text(o.from), to: text(o.to) || undefined, denotation: text(o.den), says: text(o.says) || undefined, off: o.off ? true : undefined }));
+  }
+  const emptyOwn = () => ({ id: genId(), name: '', from: '', to: '', den: '', says: '' });
+  // What readOwnShift says of a row, as this worksheet reads it.
+  const readOwn = (set, o) => F.readOwnShift(set, { id: o.id, name: o.name, from: o.from, to: o.to, denotation: o.den, says: o.says });
+  // The entries of the lexicon a shift applies to, each with what it becomes.
+  function ownTried(set, op) {
+    const out = [];
+    if (!set || !op) return out;
+    for (const e of set.lexList) {
+      if (!e.term || !e.type || !op.matchFun(e.type)) continue;
+      try { const r = F.applyShift(op, e.term, e.type); out.push({ word: e.words[0], term: r.term, type: r.type }); } catch (x) { /* no meaning to show */ }
+    }
+    return out;
   }
   function writeRules(state) {
     const { rules, shifts, behaviour } = state, idiom = idiomOf(state), src = (state.base && state.base.rules) || {};
@@ -130,6 +151,7 @@
     const out = Object.assign({}, src, { composition });
     if (idiom) return out;
     out.typeShifts = Object.keys(shifts || {}).filter((k) => shifts[k]);
+    if (state.own && state.own.length) out.ownShifts = state.own.map(writeOwn); else delete out.ownShifts;
     out.quantifierRaising = !!(behaviour && behaviour.qr);
     out.autoResolveNonBranching = !!(behaviour && behaviour.autoNN);
     if (rules && rules.ops) out.operators = Object.assign(allOps(), rules.ops);
@@ -223,7 +245,7 @@
       vars: defaultVars(), consts: [], std: true,
       rules: { fa: true, pm: true, nn: true, pa: false, ifa: false, ops: allOps() },
       shifts: Object.fromEntries(Sh.map((s) => [s.key, false])),
-      behaviour: { qr: false, autoNN: false },
+      behaviour: { qr: false, autoNN: false }, own: [],
       reading: { markdown: '' },
     };
   }
@@ -322,7 +344,7 @@
     out.lexicon = state.lex.filter((l) => l.src && alike(rowFields(l), rowOf(l.src)) || text(l.word) && (text(l.den) || l.kind !== undefined)).map(writeRow);
     out.exercises = state.groups.map(writeGroup);
 
-    const now = { rules: state.rules, shifts: state.shifts, behaviour: state.behaviour };
+    const now = { rules: state.rules, shifts: state.shifts, behaviour: state.behaviour, own: state.own };
     if (!base || !alike(comparable(now), comparable(rulesOf(b)))) {
       out.rules = writeRules(state);
       // the app fixes the rules of a library worksheet by its id, so a changed
@@ -338,7 +360,7 @@
   // rules, shifts and behaviour in a fixed order, off and absent alike
   function comparable(r) {
     const on = (o) => Object.keys(o || {}).filter((k) => k !== 'ops' && o[k]).sort();
-    return [on(r.rules), on(r.shifts), on(r.behaviour), r.rules && r.rules.ops ? OP_KEYS.map((k) => r.rules.ops[k] !== false) : null];
+    return [on(r.rules), on(r.shifts), on(r.behaviour), r.rules && r.rules.ops ? OP_KEYS.map((k) => r.rules.ops[k] !== false) : null, (r.own || []).map(ownFields)];
   }
   const generateJSON = (state) => JSON.stringify(writeWorksheet(state), null, 2);
 
@@ -393,13 +415,13 @@
     return added;
   }
   function nodeMeanings(root, set, allow, state) {
-    const ops = Sh.filter((s) => allow.shift && allow.shift[s.key]);
+    const ops = F.shiftersOf(set).filter((s) => allow.shift && allow.shift[s.key]);
     const short = (list) => { list.sort((a, b) => a.shifts.length - b.shifts.length); if (list.length > KEEP) state.complete = false; return list.slice(0, KEEP); };
     function shifted(list) {
       let front = list.slice();
       for (let d = 0; d < 2 && ops.length; d++) {
         const next = [];
-        for (const m of front) for (const op of F.applicableShifts(m.type)) {
+        for (const m of front) for (const op of F.applicableShifts(m.type, set)) {
           if (ops.indexOf(op) === -1) continue;
           try { const r = F.applyShift(op, m.term, m.type), a = addMeaning(list, { term: r.term, type: r.type, shifts: m.shifts.concat(op.key), picks: m.picks }); if (a) next.push(a); } catch (e) { /* no such shift here */ }
         }
@@ -543,7 +565,7 @@
   // routes that do not reach it: { at: place of the target, route, off }, `off`
   // when the worksheet allows no such step at all.
   function routesMissing(src, set, allow, targets, opts) {
-    const scopal = Sh.filter((s) => s.group === 'Argument raising').map((s) => s.key), out = [];
+    const scopal = F.shiftersOf(set).filter((s) => s.group === 'Argument raising' || s.own).map((s) => s.key), out = [];
     const without1 = {}; Object.keys(allow.shift || {}).forEach((k) => { without1[k] = allow.shift[k] && scopal.indexOf(k) === -1; });
     const can = { raise: !!allow.qr, shift: scopal.some((k) => allow.shift && allow.shift[k]) };
     const via = { raise: Object.assign({}, allow, { shift: without1 }), shift: Object.assign({}, allow, { qr: false }) };
@@ -731,7 +753,7 @@
     return picked;
   }
   const offRules = (allow) => BASIC.filter((k) => !allow[k]).map((rule) => ({ rule, name: RULE_NAME[rule] }));
-  const offShifts = (allow) => Sh.filter((s) => !(allow.shift && allow.shift[s.key])).map((s) => ({ shift: s.key, name: s.name }));
+  const offShifts = (set, allow) => F.shiftersOf(set).filter((s) => !(allow.shift && allow.shift[s.key])).map((s) => ({ shift: s.key, name: s.name }));
   const QR = { rule: 'qr', name: 'Quantifier Raising' };
 
   // The lowest node at which composition stops, in a sentence.
@@ -822,7 +844,7 @@
           fixes: [{ label: 'Switch ' + (more.length === 1 ? 'it' : 'them') + ' on', rules: more.map((r) => r.rule) }] });
         return out;
       }
-      const shifts = needed(root, set, allow, offShifts(allow));
+      const shifts = needed(root, set, allow, offShifts(set, allow));
       // a constant nobody declared is read as type t, the usual cause
       const loose = undeclaredIn(at || root, set);
       if (loose) {
@@ -838,7 +860,7 @@
       // the search composes it by raising or by a type shift, which the preview does not try
       const fails = (x) => F.compositionReach(root, set, Object.assign({}, allow, x)).failures.length > 0;
       const both = fails({ qr: false, shift: {} }), byQR = both && allow.qr && fails({ qr: false }), byShift = both && !byQR && fails({ shift: {} });
-      const used = byShift ? needed(root, set, Object.assign({}, allow, { shift: {} }), Sh.filter((x) => allow.shift && allow.shift[x.key]).map((x) => ({ shift: x.key, name: x.name }))) : null;
+      const used = byShift ? needed(root, set, Object.assign({}, allow, { shift: {} }), F.shiftersOf(set).filter((x) => allow.shift && allow.shift[x.key]).map((x) => ({ shift: x.key, name: x.name }))) : null;
       out.issues.push({ kind: 'byhand', level: 'info', via: byQR ? 'raising' : byShift ? 'shift' : both ? 'either' : undefined,
         msg: byQR ? 'The tree composes once a quantifier is raised.'
           : byShift ? 'The tree composes with ' + (used && used.length === 1 ? 'the type shift ' + used[0].name : 'a type shift') + '.'
@@ -1059,6 +1081,14 @@
     return { at, edges, width: x, height: top * o.row + o.foot };
   }
 
+  // S188: what is wrong with one of the worksheet's own type shifts.
+  function ownIssues(set, o, all) {
+    const r = readOwn(set, o), out = r.problems.map((p) => ({ kind: p.kind, field: p.field, level: 'error', msg: p.msg }));
+    if (r.op && r.op.undeclared.length) out.push({ kind: 'undeclared', field: 'den', level: 'warn', msg: listOf(r.op.undeclared.map(code)) + (r.op.undeclared.length === 1 ? ' is not a declared constant' : ' are not declared constants') + ' of this worksheet. A name that no λ or quantifier binds stays in the meaning.' });
+    const name = text(o.name).toLowerCase();
+    if (name && (Sh.some((s) => s.name.toLowerCase() === name) || (all || []).some((x) => x.id !== o.id && text(x.name).toLowerCase() === name))) out.push({ kind: 'twice', field: 'name', level: 'warn', msg: 'Another type shift is called ' + text(o.name) + ' too. Students tell them apart by their names.' });
+    return out;
+  }
   // S187: how many entries a row's words have between them, where students choose
   // among them; 0 otherwise. `offerChoice` marks a word's entries so, or no longer.
   function choiceOf(row, lex) {
@@ -1289,6 +1319,7 @@
         if (text(row.den) && !text(row.word)) out.push(...put({ row: i }, [{ kind: 'noword', level: 'warn', msg: 'An entry has no word, so the worksheet leaves it out: ' + code(text(row.den)) + '.' }]));
         else out.push(...put({ row: i }, [diagnoseRow(row, i, state.lex, set)]));
       });
+      (state.own || []).forEach((o, i) => { if (!idiomOf(state)) out.push(...put({ shift: i }, ownIssues(set, o, state.own))); });
       if (!state.groups.some((g) => g.trees.some((t) => text(t.tree)))) out.push(...put({ group: 0 }, [{ kind: 'noexercise', level: 'error', msg: 'The worksheet has no derivation with a tree, so there is nothing for students to do.' }]));
       return out;
     });
@@ -1364,6 +1395,7 @@
     meaningsOf, printMeaning, scopeName, writeTarget, checkTargets, routesMissing, routeIssues, checkBrackets, diagnoseTree, diagnoseRow, nearestWord, replaceWord,
     treeSpans, treePicture, treePlaces, pathAtCaret, chooseNode, joinNodes, renameNode, liftNode, dropNodes, labelsIn,
     assignedRows, assignedBundle, contentStamp, keyed,
+    emptyOwn, readOwn, ownTried, ownIssues,
     pickNames, choiceOf, offerChoice, entryOf,
     entriesOffered, takeEntries, wordsWanted, checkSteps, checkWorksheet,
   };

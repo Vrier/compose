@@ -1290,7 +1290,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const out = cat ? [{ text: 'Its translation is ' + (cat === 'neg' ? '' : /^[aeiou]/.test(window.LCFormat.SL_CAT_SHORT[cat]) ? 'an ' : 'a ') }, { text: window.LCFormat.SL_CAT_SHORT[cat], term: 'cat:' + cat }, { text: '.' }]
       : [{ text: 'Its type is ' }, { text: ty, term: 'type:' + ty }, { text: '.' }];
     const chain = m.shifted ? (m.shiftChain && m.shiftChain.length ? m.shiftChain : [{ rule: m.rule, op: m.op }]).filter((x) => x && x.rule) : [];
-    chain.forEach((x, i) => { out.push({ text: i ? ' and ' : ' It is shifted by ' }, { text: x.rule, term: 'shift:' + (x.op || m.op) }); });
+    chain.forEach((x, i) => { out.push({ text: i ? ' and ' : ' It is shifted by ' }, { text: x.rule, term: window.ComposeCards.shiftKey(set, x.op || m.op) }); });
     if (chain.length) out.push({ text: '.' });
     return out;
   };
@@ -1471,7 +1471,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const avail = isAvailable(n);
     const shiftable = !!(m && allowedShiftsFor(m.type).length > 0);
     return {
-      node: n, leaf, m, shiftable, linked: m ? focusLinked(n) : null,
+      node: n, leaf, m, shiftable, shiftKey: m && m.op ? window.ComposeCards.shiftKey(set, m.op) : null, linked: m ? focusLinked(n) : null,
       // S91: a word with several entries waits for a choice; a node that
       // does not compose shows the red X here too
       altLeaf: leaf && needsEntry(n), toWrite: leaf && !!writeEntryOf(n), stuck: !leaf && stuckHere(n),
@@ -1739,8 +1739,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
 
   const allowedShiftsFor = useCallback((type) => {
     if (type == null || shown) return [];
-    return D.applicableShifts(type).filter((s) => allow.shift && allow.shift[s.key]);
-  }, [allow, shown]);
+    return D.applicableShifts(type, set).filter((s) => allow.shift && allow.shift[s.key]);
+  }, [allow, shown, set]);
 
   // Type-shifts are offered wherever they are applicable (the node's type
   // matches) AND the shift has been enabled in the exercise's settings — no
@@ -2606,7 +2606,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                       <React.Fragment key={si}>
                         <span className="node-meaning shift-top" data-fn={node.id} data-part={'s' + ((m.shiftChain ? m.shiftChain.length : 1) - 1 - si)}><Notation ast={linkedTerm(node.id, 's' + ((m.shiftChain ? m.shiftChain.length : 1) - 1 - si), step.term)} /></span>
                         <span className="node-type-badge shift-top-type"><TypeBadge type={step.type} /></span>
-                        <div className="shift-uparrow">⇑<span className="shift-op-name" data-card={(step.op || m.op) ? 'shift:' + (step.op || m.op) : 'shift'}>{step.rule}</span></div>
+                        <div className="shift-uparrow">⇑<span className="shift-op-name" data-card={(step.op || m.op) ? window.ComposeCards.shiftKey(set, step.op || m.op) : 'shift'}>{step.rule}</span></div>
                       </React.Fragment>
                     ))}
                   </div>
@@ -2900,7 +2900,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
               {selected.shifts.length === 0 && <Feedback kind="info">No type-shifting operations are enabled for a node of this type.</Feedback>}
               {selected.shifts.map((op) => {
                 // S146: the card says what the shift is and what it makes of this node
-                const card = () => window.ComposeCards.shiftCard(op.key, getMeaning(selected.node));
+                const card = () => window.ComposeCards.shiftCard(op.key, getMeaning(selected.node), op);
                 return (
                   <button key={op.key} className="rule-card shift-card" data-card-key="*" ref={holdCard(card)} onClick={() => applyShift(op)}>
                     <span className="rc-name"><span data-card="*" ref={holdCard(card)}>{op.name}</span> <span className="rc-abbr shift-abbr">{shiftArrow(op, selected.m && selected.m.type)}</span></span>
