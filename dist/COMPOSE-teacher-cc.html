@@ -3129,16 +3129,25 @@ html.kb-up .app.is-mobile, html.kb-up .app.is-tablet {
   position: fixed; left: 0; right: 0; top: var(--vvt, 0px);
   height: var(--vvh, 100vh); min-height: 0; overflow: hidden;
 }
+/* S183: what stands over the answer stays there while it has room. The buttons
+   of the derivation and the node's own view step aside, and the map goes where
+   less than its height is left; where the formula and the answer need all of
+   it (html.kb-tight, set by tighten() in mobile.jsx), so do the header, the
+   count and the sentence. */
 html.kb-up .app.is-mobile > .mb-foot,
-html.kb-up .app.is-mobile .mb-dhead,
-html.kb-up .app.is-mobile .stage.phone-stage > .prob-head,
-html.kb-up .app.is-mobile .stage.phone-stage > .focus-shell { display: none; }
-html.kb-up .app.is-mobile .stage.phone-stage > .dock {
-  max-height: none; flex: 1; min-height: 0; overflow-y: auto; border-radius: 0;
-}
-html.kb-up .app.is-mobile .dock-tools .palette,
-html.kb-up .app.is-tablet .dock-tools .palette { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44px; min-width: 44px; height: 40px; }
+html.kb-up .app.is-mobile .stage.phone-stage .deriv-bar,
+html.kb-up .app.is-mobile .stage.phone-stage .focus-shell > :not(.ft-mapbar) { display: none; }
+html.kb-up .app.is-mobile .stage.phone-stage { overflow: hidden; }
+html.kb-up .app.is-mobile .stage.phone-stage > .prob-head { flex: none; }
+html.kb-up .app.is-mobile .stage.phone-stage > .focus-shell { flex: 1 1 0; overflow: hidden; padding-bottom: 0; container-type: size; }
+html.kb-up .app.is-mobile .stage.phone-stage > .canvas-shell { min-height: 0; }
+@container (max-height: 124px) { .focus-shell > .ft-mapbar { visibility: hidden; } }
+html.kb-up .app.is-mobile .stage.phone-stage > .dock { max-height: 100%; flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+html.kb-up .app .dock-tools .palette { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+html.kb-up .app .dock-tools .palette .sym-key { flex: none; width: 44px; min-width: 44px; height: 40px; }
+html.kb-tight .app.is-mobile .mb-dhead,
+html.kb-tight .app.is-mobile .stage.phone-stage > .prob-head,
+html.kb-tight .app.is-mobile .stage.phone-stage > .focus-shell { display: none; }
 /* the keys in a grid of seven a row, whatever group they belong to */
 .app.is-mobile .dock-tools .palette { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .app.is-mobile .dock-tools .palette .grp { display: contents; }
@@ -3916,6 +3925,62 @@ html.kb-up .sheet-backdrop { inset: auto; left: 0; right: 0; top: var(--vvt, 0);
 .mb-over .bk-tag { margin-right: 7px; font-size: 12px; min-width: 50px; vertical-align: 1px; }
 .bk-shelf { display: flex; gap: 9px; }
 @media (forced-colors: active) { .bk-spine, .bk-tag { forced-color-adjust: none; } }
+
+/* ---- S183: the keys under an answer on a touch screen ----------------------
+   One switch, in one place, between the tiles and the phone's keyboard
+   (usePieces panel in mobile.jsx). Under it stand the tiles (the piece and
+   cursor keys, the symbols, the letters of the exercise) or, over the phone's
+   keyboard, one row of the symbols it lacks. */
+.ak { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ak-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.ak-switch { display: grid; grid-template-columns: 1fr 1.25fr; flex: 1 1 200px; max-width: 232px; box-sizing: border-box; height: 44px; padding: 3px; border: var(--bw) solid var(--line); border-radius: 13px; background: color-mix(in oklab, var(--ink) 6%, var(--panel)); }
+.ak-way { position: relative; display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--ink-soft); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ak-way::after { content: ''; position: absolute; inset: -4px 0; }
+.ak-way.on { background: var(--panel); color: var(--accent-ink); box-shadow: 0 0 0 1px var(--line), var(--shadow-sm); }
+:root[data-theme="hc"] .ak-way.on { box-shadow: 0 0 0 2px var(--accent); }
+.ak-way:focus-visible, .ak-letter:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ak-more { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-left: auto; }
+.app.is-mobile .dock .ak-more .btn-ghost { border-color: transparent; background: transparent; color: var(--accent-ink); padding: 0 8px; }
+.ak .pc-tray { gap: 6px; }
+.ak:not(.ak-kb) { gap: 6px; }
+.ak:not(.ak-kb) > .ak-bar { margin-bottom: 4px; }
+.ak .tile-keys { flex-wrap: nowrap; justify-content: stretch; }
+.ak .tile-keys .tile-key { flex: 1 1 0; min-width: 0; padding: 0 4px; white-space: nowrap; }
+.ak .tile-keys .pc-put { flex-grow: 1.8; }
+.ak-symbols .palette { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; width: 100%; }
+.ak-symbols .palette .grp { display: contents; }
+.ak .palette-tip, .ak .palette .sep, .ak .sym-key .hint { display: none; }
+.ak .sym-key, .app.is-mobile .ak-symbols .sym-key { min-width: 0; height: 44px; font-size: 19px; border-radius: 10px; background: var(--panel); }
+.ak-letters { display: flex; flex-wrap: wrap; gap: 6px; }
+.ak-letter { flex: 1 1 30px; min-width: 30px; max-width: 84px; height: 44px; padding: 0 5px; border: var(--bw) solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); font-size: 18px; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.ak-letter.ak-name { flex: 1 0 auto; max-width: none; padding: 0 8px; background: color-mix(in oklab, var(--ink) 9%, var(--panel)); }
+.ak-letter:active, .ak .sym-key:active, .ak .tile-key:active { background: var(--accent-soft); border-color: var(--accent); }
+.ak-strip { display: flex; gap: 6px; }
+.ak-scroll { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.ak-scroll::-webkit-scrollbar { display: none; }
+.ak-scroll .palette { display: flex; flex: none; flex-wrap: nowrap; gap: 6px; width: auto; }
+.ak-scroll .palette .grp { display: flex; flex: none; flex-wrap: nowrap; gap: 6px; }
+.app .ak-scroll .sym-key, .app .ak-scroll > .tile-key { flex: none; width: 42px; min-width: 42px; padding: 0; }
+.app .ak-strip > .tile-key { flex: none; min-width: 78px; height: 44px; }
+.ak-strip > .pc-put:not(:disabled) { background: var(--accent-soft); border-color: var(--accent); }
+/* the answer with Check beside it */
+.app.is-mobile .entry-row.pc-on { flex-wrap: nowrap; align-items: stretch; gap: 8px; }
+.app.is-mobile .entry-row.pc-on .pa-answer { min-width: 0; }
+.app.is-mobile .entry-row.pc-on .btn-primary { flex: none; width: 84px; padding: 0; }
+.app.is-mobile .entry-row.pc-on .ck-what { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (min-height: 821px) { html:not(.kb-up) .app.is-mobile .ak .sym-key, html:not(.kb-up) .app.is-mobile .ak .tile-key, html:not(.kb-up) .app.is-mobile .ak-letter { height: 48px; } }
+@media (max-width: 359px) { .ak-way { gap: 5px; font-size: 14px; } }
+/* the step's words run on into its formula, and the keys may have more of the screen than the rules have */
+.stage.phone-stage .dock > .compose-line:has(.pc-formula) { display: block; }
+.stage.phone-stage .dock > .compose-line:has(.pc-formula) .lead { margin-right: 6px; }
+.stage.phone-stage .dock > .compose-line .pc-tok { padding-top: 5px; padding-bottom: 5px; }
+@media (orientation: portrait) { html:not(.kb-up) .stage.phone-stage.focus-mode > .dock:has(.ak) { max-height: 76%; } }
+/* a phone on its side with its keyboard up: the switch and the symbols share a row */
+@media (orientation: landscape) { html.kb-up .app.is-mobile .ak-kb { flex-direction: row; } html.kb-up .app.is-mobile .ak-kb > .ak-bar { flex: none; flex-wrap: nowrap; } html.kb-up .app.is-mobile .ak-kb > .ak-strip { flex: 1; min-width: 0; } html.kb-up .app.is-mobile .stage.phone-stage > .dock { gap: 6px; padding-top: 8px; padding-bottom: 6px; } }
+@media (max-height: 760px) { .app.is-mobile .ak:not(.ak-kb) .sym-key, .app.is-mobile .ak:not(.ak-kb) .tile-key, .app.is-mobile .ak-letter { height: 40px; } }
+.ak-more .btn-ghost { white-space: nowrap; }
+/* while an entry is written its own buttons lead on */
+.app.is-mobile .dock:has(.entry-writer) > .focus-pager { display: none; }
 
 
 /* ===========================================================================
@@ -7769,6 +7834,42 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     return [...by.values()];
   }
 
+  // S183: the letters a phone has keys for (views.jsx AnswerKeys): variables of the
+  // worksheet and the names of individuals and other basic things in this tree.
+  // Of the variables, those the lexicon's entries use, the first of each type,
+  // x, y and z, and the variable of each index in the tree. Of the names, those
+  // of the tree's own words, which the student has in front of them, so that no
+  // key gives anything away; an entry the student writes is left out. → { vars: [name], names: [name] }
+  function answerLetters(set, root) {
+    const used = new Set();
+    const walk = (n, into) => {
+      if (!n || typeof n !== 'object') return;
+      if (Array.isArray(n)) { n.forEach((x) => walk(x, into)); return; }
+      for (const k of Object.keys(n)) { if (k === 'type' || k === 'ty') continue; const v = n[k]; if (typeof v === 'string') { if (k !== 't') into.add(v); } else walk(v, into); }
+    };
+    const inTree = new Set(), here = new Set(), idx = [];
+    (function scan(n) {
+      if (!n) return;
+      if (n.word) inTree.add(plainLeaf(n.word));
+      const kids = n.children || [];
+      kids.forEach(scan);
+      const i = kids.length ? null : /^(?:t_?)?(\d+)$/.exec(plainLeaf(n.word || ''));
+      if (i && idx.indexOf(i[1]) === -1) idx.push(i[1]);
+    })(root);
+    ((set && set.lexList) || []).forEach((l) => {
+      if (l.studentWrites) return; // the student writes this one, and no key may tell what is in it
+      walk(l.term, used);
+      if ((l.words || []).some((w) => inTree.has(plainLeaf(w)))) walk(l.term, here);
+    });
+    const vars = [];
+    declaredVariables(set).forEach((g) => g.names.forEach((n, i) => { if (used.has(n) || i === 0 || (g.type === 'e' && i < 3)) vars.push(n); }));
+    idx.forEach((i) => { if (vars.indexOf('x' + i) === -1) vars.push('x' + i); });
+    const names = Object.keys((set && set.constEnv) || {}).filter((n) => typeof set.constEnv[n] === 'string' && here.has(n) && vars.indexOf(n) === -1)
+      // the variable of an indexed pronoun is declared with the constants
+      .filter((n) => { if (/^x\d+$/.test(n)) { vars.push(n); return false; } return true; });
+    return { vars, names };
+  }
+
   /* ---- solver: compute meaning of a whole tree -------------------------- */
   // Returns map nodeId → {term, type, rule} for every computable node
   // (leaves included, so the UI can read any node's target meaning). Where a
@@ -9148,7 +9249,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     // one wording per rule (S154)
     RULE_SAYS, ruleSays, ruleLine, ruleText,
     // entries the student writes (S109)
-    entryKey, studentEntryOf, readEntry, checkEntry, entryOutline, declaredVariables };
+    entryKey, studentEntryOf, readEntry, checkEntry, entryOutline, declaredVariables, answerLetters };
   if (typeof window !== 'undefined') window.LCFormat = LCFORMAT_API;
   if (typeof module !== 'undefined' && module.exports) module.exports = LCFORMAT_API;
 })();
@@ -12929,6 +13030,7 @@ const ICONS = {
   "file-text": '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>',
   "folder": '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
   "globe": '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+  "keyboard": '<rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 9.5h.01M10 9.5h.01M14 9.5h.01M18 9.5h.01M8 15h8"/>',
   "grid": '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
   "hash": '<line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/>',
   "help-circle": '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
@@ -13141,10 +13243,20 @@ const LC_PALETTE_GROUPS = [
 ];
 const TOUCH_KEYS = { keys: [{ g: "x", ins: "x" }, { g: "y", ins: "y" }, { g: "z", ins: "z" }, { g: ".", ins: "." }, { g: ",", ins: ", " }, { g: "=", ins: "=" }] };
 const TOUCH_KEYS_SL = { keys: [{ g: "x", ins: "x" }, { g: "y", ins: "y" }, { g: "z", ins: "z" }, { g: ",", ins: ", " }, { g: "=", ins: "=" }] };
-function SymbolPalette({ onInsert, enabledOps, idiom, syntax, touch }) {
+const TOUCH_MARKS = { keys: TOUCH_KEYS.keys.slice(3) }, TOUCH_MARKS_SL = { keys: TOUCH_KEYS_SL.keys.slice(3) };
+const STRIP_ORDER = ["\u03BB", "(", ")", ".", ",", "\u2200", "\u2203", "[", "]", "\u2227", "\u2293", "&", "\u2228", "\xAC", "\u2192", "\u2194", "\u03B9", ":", "="];
+function SymbolPalette({ onInsert, enabledOps, idiom, syntax, touch, plain, strip }) {
   const isOn = (op) => op === "traces" ? !!(enabledOps && enabledOps.traces) : !op || !enabledOps || enabledOps[op] !== false;
   const base = idiom === "aps" ? SL_PALETTE_GROUPS : syntax === "lc" ? LC_PALETTE_GROUPS : PALETTE_GROUPS;
-  const groups = (touch ? base.concat([idiom === "aps" ? TOUCH_KEYS_SL : TOUCH_KEYS]) : base).map((grp) => ({ ...grp, keys: grp.keys.filter((k) => isOn(k.op)) })).filter((grp) => grp.keys.length > 0);
+  const more = plain ? idiom === "aps" ? TOUCH_MARKS_SL : TOUCH_MARKS : idiom === "aps" ? TOUCH_KEYS_SL : TOUCH_KEYS;
+  let groups = (touch ? base.concat([more]) : base).map((grp) => ({ ...grp, keys: grp.keys.filter((k) => isOn(k.op)) })).filter((grp) => grp.keys.length > 0);
+  if (strip) {
+    const at = (k) => {
+      const i = STRIP_ORDER.indexOf(k.g);
+      return i === -1 ? STRIP_ORDER.length : i;
+    };
+    groups = [{ keys: groups.flatMap((grp) => grp.keys).map((k, i) => [k, i]).sort((a, b) => at(a[0]) - at(b[0]) || a[1] - b[1]).map((x) => x[0]) }];
+  }
   const keyBtn = (s) => /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -13163,7 +13275,7 @@ function SymbolPalette({ onInsert, enabledOps, idiom, syntax, touch }) {
   );
   return /* @__PURE__ */ React.createElement("div", { className: "palette" }, /* @__PURE__ */ React.createElement("span", { className: "palette-tip", title: "Click a symbol to insert it, or type the ASCII alias shown under it. The Ctrl shortcuts also work where the browser does not reserve them." }, "Click a symbol, or type the alias under it"), groups.map((grp, gi) => /* @__PURE__ */ React.createElement(React.Fragment, { key: gi }, gi > 0 && /* @__PURE__ */ React.createElement("span", { className: "sep" }), /* @__PURE__ */ React.createElement("div", { className: "grp" }, grp.keys.map(keyBtn)))));
 }
-function ExpressionInput({ value, onChange, onSubmit, placeholder, status, apiRef, autoFocus, syntax }) {
+function ExpressionInput({ value, onChange, onSubmit, placeholder, status, apiRef, autoFocus, syntax, go }) {
   const inputRef = useRef(null);
   useEffect(() => {
     if (apiRef) apiRef.current = {
@@ -13224,6 +13336,7 @@ function ExpressionInput({ value, onChange, onSubmit, placeholder, status, apiRe
       spellCheck: false,
       autoCapitalize: "off",
       autoComplete: "off",
+      enterKeyHint: go ? "go" : void 0,
       onChange: (e) => onChange(e.target.value),
       onKeyDown: handleKey
     }
@@ -13874,6 +13987,7 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax, free, mer
     } else {
       el.setAttribute("inputmode", "none");
       el.blur();
+      el.focus({ preventScroll: true });
     }
     raisingRef.current = false;
   }
@@ -13891,22 +14005,50 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax, free, mer
     row.addEventListener("focusout", onOut);
     return () => row.removeEventListener("focusout", onOut);
   }, [active, touch]);
+  function tighten() {
+    const root = document.documentElement, row = fieldRef.current, dock = row && row.closest(".dock");
+    if (!dock || !root.classList.contains("kb-up")) return;
+    root.classList.remove("kb-tight");
+    if (dock.scrollHeight > dock.clientHeight + 1) root.classList.add("kb-tight");
+  }
+  React.useLayoutEffect(() => {
+    if (keyboard && touch) tighten();
+  });
   React.useEffect(() => {
     const vv = window.visualViewport;
     const root = document.documentElement;
     if (!(keyboard && touch && active)) return;
     root.classList.add("kb-up");
     shrunkRef.current = false;
+    let guess = 0;
+    try {
+      guess = Number(localStorage.getItem("lc2-kb-height")) || 0;
+    } catch (e) {
+    }
+    if (!vv || vv.height < window.innerHeight * 0.85 || guess > window.innerHeight * 0.6) guess = 0;
+    const wait = guess ? setTimeout(() => {
+      guess = 0;
+      fit();
+    }, 900) : 0;
     const fit = () => {
-      const h = vv ? vv.height : window.innerHeight;
+      const real = vv ? vv.height : window.innerHeight;
+      if (vv && real < window.innerHeight * 0.85 && vv.scale === 1) {
+        guess = 0;
+        try {
+          localStorage.setItem("lc2-kb-height", String(Math.round(window.innerHeight - real)));
+        } catch (e) {
+        }
+      }
+      const h = guess ? window.innerHeight - guess : real;
       root.style.setProperty("--vvh", Math.round(h) + "px");
       root.style.setProperty("--vvt", Math.round(vv ? vv.offsetTop : 0) + "px");
       const full = window.innerHeight;
-      if (h < full * 0.85) shrunkRef.current = true;
-      else if (shrunkRef.current && h > full * 0.92) {
+      if (real < full * 0.85) shrunkRef.current = true;
+      else if (shrunkRef.current && real > full * 0.92) {
         shrunkRef.current = false;
         showKeyboard(false);
       }
+      tighten();
     };
     fit();
     if (vv) {
@@ -13918,11 +14060,39 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax, free, mer
         vv.removeEventListener("resize", fit);
         vv.removeEventListener("scroll", fit);
       }
-      root.classList.remove("kb-up");
+      clearTimeout(wait);
+      root.classList.remove("kb-up", "kb-tight");
       root.style.removeProperty("--vvh");
       root.style.removeProperty("--vvt");
     };
   }, [keyboard, touch, active]);
+  React.useEffect(() => {
+    const vv = window.visualViewport, root = document.documentElement;
+    if (active || !touch || !vv) return;
+    const off = () => {
+      root.classList.remove("kb-up", "kb-tight");
+      root.style.removeProperty("--vvh");
+      root.style.removeProperty("--vvt");
+    };
+    const fit = () => {
+      const el = input();
+      if (!el || document.activeElement !== el || vv.height > window.innerHeight * 0.85) {
+        off();
+        return;
+      }
+      root.classList.add("kb-up");
+      root.style.setProperty("--vvh", Math.round(vv.height) + "px");
+      root.style.setProperty("--vvt", Math.round(vv.offsetTop) + "px");
+      tighten();
+    };
+    vv.addEventListener("resize", fit);
+    vv.addEventListener("scroll", fit);
+    return () => {
+      vv.removeEventListener("resize", fit);
+      vv.removeEventListener("scroll", fit);
+      off();
+    };
+  }, [active, touch]);
   React.useEffect(() => {
     setSel(null);
     setFocusTok(null);
@@ -14168,9 +14338,6 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax, free, mer
       choose(null);
     }
   }
-  function toggleKeyboard() {
-    showKeyboard(!keyboard);
-  }
   if (!active) return null;
   const firstSrc = (models || []).findIndex(Boolean);
   const isStop = (src, i) => focusTok ? focusTok.src === src && focusTok.i === i : src === firstSrc && i === 0;
@@ -14225,7 +14392,7 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax, free, mer
       input,
       status: opts && opts.status,
       boxRef: ansRef,
-      placeholder: opts && opts.placeholder || "Drag pieces of the formula here",
+      placeholder: opts && opts.placeholder || (touch ? "Drag pieces here" : "Drag pieces of the formula here"),
       dragSpan: drag && drag.origin === "ans" ? drag.span : null,
       onPointerDown: (e) => onPointerDown(e, "ans"),
       onPointerMove,
@@ -14258,8 +14425,32 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax, free, mer
     const [s, en] = selection();
     apply(en > s ? T.removeSpan(value, s, en) : T.deleteBack(value, s, en), e.detail !== 0);
   };
-  const keys = /* @__PURE__ */ React.createElement("div", { className: "pc-tray" }, /* @__PURE__ */ React.createElement("div", { className: "tile-keys", role: "group", "aria-label": free ? "The cursor and deleting" : "Putting pieces in, the cursor and deleting" }, !free && key("Put the selected piece in at the cursor", /* @__PURE__ */ React.createElement(React.Fragment, null, "\u2193", /* @__PURE__ */ React.createElement("span", { className: "tile-key-word" }, " put in")), (e) => putSelected(e.detail !== 0), { disabled: !sel, className: "tile-key pc-put" }), touch && key("Move the cursor left", "\u25C0", () => moveTo(cur() - prevLen(cur()))), touch && key("Move the cursor right", "\u25B6", () => moveTo(cur() + nextLen(cur()))), key("Step out of the brackets", /* @__PURE__ */ React.createElement(React.Fragment, null, "\u21E5", /* @__PURE__ */ React.createElement("span", { className: "tile-key-word" }, " out")), () => moveTo(T.stepOut(value, cur()))), key("Delete", "\u232B", del), touch && key(keyboard ? "Hide the keyboard" : "Type with the keyboard", "\u2328", toggleKeyboard, { "aria-pressed": keyboard, className: "tile-key" + (keyboard ? " on" : "") })), /* @__PURE__ */ React.createElement("span", { className: "sr-only", "aria-live": "polite" }, said), drag && /* @__PURE__ */ React.createElement("div", { className: "tile-ghost tile" + (drag.origin === "ans" && !drag.hit ? " pa-out" : ""), style: { left: drag.x, top: drag.y }, "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("span", { className: "lx", dangerouslySetInnerHTML: { __html: drag.html } }), drag.origin === "ans" && !drag.hit && /* @__PURE__ */ React.createElement("span", { className: "pa-out-mark" }, "\u2715")), drag && drag.hit && /* @__PURE__ */ React.createElement("div", { className: "tile-drop", style: { left: drag.hit.left, top: drag.hit.top, height: drag.hit.height }, "aria-hidden": "true" }));
-  return { formula, answer, keys, onType };
+  const putKey = !free && key("Put the selected piece in at the cursor", /* @__PURE__ */ React.createElement(React.Fragment, null, "\u2193", /* @__PURE__ */ React.createElement("span", { className: "tile-key-word" }, " put in")), (e) => putSelected(e.detail !== 0), { disabled: !sel, className: "tile-key pc-put" });
+  const outKey = key("Step out of the brackets", /* @__PURE__ */ React.createElement(React.Fragment, null, "\u21E5", /* @__PURE__ */ React.createElement("span", { className: "tile-key-word" }, " out")), () => moveTo(T.stepOut(value, cur())));
+  const leftKey = touch && key("Move the cursor left", "\u25C0", () => moveTo(cur() - prevLen(cur())));
+  const rightKey = touch && key("Move the cursor right", "\u25B6", () => moveTo(cur() + nextLen(cur())));
+  const moving = /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "sr-only", "aria-live": "polite" }, said), drag && /* @__PURE__ */ React.createElement("div", { className: "tile-ghost tile" + (drag.origin === "ans" && !drag.hit ? " pa-out" : ""), style: { left: drag.x, top: drag.y }, "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("span", { className: "lx", dangerouslySetInnerHTML: { __html: drag.html } }), drag.origin === "ans" && !drag.hit && /* @__PURE__ */ React.createElement("span", { className: "pa-out-mark" }, "\u2715")), drag && drag.hit && /* @__PURE__ */ React.createElement("div", { className: "tile-drop", style: { left: drag.hit.left, top: drag.hit.top, height: drag.hit.height }, "aria-hidden": "true" }));
+  const keys = /* @__PURE__ */ React.createElement("div", { className: "pc-tray" }, /* @__PURE__ */ React.createElement("div", { className: "tile-keys", role: "group", "aria-label": free ? "The cursor and deleting" : "Putting pieces in, the cursor and deleting" }, putKey, leftKey, rightKey, outKey, key("Delete", "\u232B", del)), !touch && moving);
+  const swap = (label, icon, on, to) => /* @__PURE__ */ React.createElement("button", { type: "button", className: "ak-way" + (on ? " on" : ""), "aria-pressed": on, onMouseDown: (e) => e.preventDefault(), onClick: () => {
+    if (!on) showKeyboard(to);
+  } }, icon, label);
+  const letterKey = (n, kind) => /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      key: n,
+      type: "button",
+      className: "ak-letter ak-" + kind,
+      "aria-label": "Insert " + T.speak(n),
+      onMouseDown: (e) => e.preventDefault(),
+      onClick: (e) => {
+        const [s, en] = selection();
+        apply(T.insert(value, s, en, { kind: "name", insert: n, spoken: T.speak(n) }), e.detail !== 0);
+      }
+    },
+    /* @__PURE__ */ React.createElement("span", { className: "lx", dangerouslySetInnerHTML: { __html: pieceTokHTML(n) } })
+  );
+  const panel = ({ more, symbols, letters }) => /* @__PURE__ */ React.createElement("div", { className: "ak" + (keyboard ? " ak-kb" : "") }, /* @__PURE__ */ React.createElement("div", { className: "ak-bar" }, /* @__PURE__ */ React.createElement("div", { className: "ak-switch", role: "group", "aria-label": "Answer with" }, swap("Tiles", ico("grid", 16), !keyboard, false), swap("Keyboard", ico("keyboard", 18), keyboard, true)), /* @__PURE__ */ React.createElement("div", { className: "ak-more" }, more)), keyboard ? /* @__PURE__ */ React.createElement("div", { className: "ak-strip" }, /* @__PURE__ */ React.createElement("div", { className: "ak-scroll" }, symbols(true), leftKey, rightKey), sel ? putKey : outKey) : /* @__PURE__ */ React.createElement(React.Fragment, null, keys, /* @__PURE__ */ React.createElement("div", { className: "ak-symbols" }, symbols(false)), letters && letters.vars.length + letters.names.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "ak-letters", role: "group", "aria-label": "Letters: the variables, then the names in this sentence" }, letters.vars.map((n) => letterKey(n, "var")), letters.names.map((n) => letterKey(n, "name")))), moving);
+  return { formula, answer, keys, panel, onType, keyboard };
 }
 Object.assign(window, { treeMapGeometry, TreeMap, FocusStage, FocusPager, PieceAnswer, usePieces, isCoarsePointer });
 
@@ -15861,6 +16052,18 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     onChange: writing ? (v) => entries.setDraft(writing.k, v) : setVal
   });
   const writeFb = writing ? entries.fb(writing.k) : null;
+  const letters = React.useMemo(() => {
+    try {
+      return coarse && !isLCSet ? window.LCFormat.answerLetters(set, baseTree) : null;
+    } catch (e) {
+      return null;
+    }
+  }, [set, baseTree, coarse]);
+  const answerKeys = (more, idiom) => pieces.panel({
+    more,
+    letters,
+    symbols: (strip) => /* @__PURE__ */ React.createElement(SymbolPalette, { enabledOps: allowed && allowed.ops, idiom, syntax: set && set.syntax, touch: true, strip, plain: !strip && !!letters, onInsert: (t) => api.current && api.current.insert(t) })
+  });
   const formulaAt = (k, ast) => pieces && pieceModels && pieceModels[k] ? pieces.formula(k) : /* @__PURE__ */ React.createElement(Notation, { ast });
   const answerGiven = !shown && Rd.hasGiven(effectiveMeanings);
   const stuckNode = (layout.nodes.find(({ node }) => stuckHere(node)) || {}).node || null;
@@ -16789,7 +16992,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       highlightReady: allow.highlightReady !== false,
       moveDir: focusMoveDir,
       location: focusLocation,
-      compact: shortScreen
+      compact: shortScreen || !!(pieces && coarse)
     }
   ) : /* @__PURE__ */ React.createElement("div", { className: "canvas-shell" }, phone && /* @__PURE__ */ React.createElement("button", { className: "focus-back", onClick: () => setPhoneView("focus") }, "Focus view"), /* @__PURE__ */ React.createElement("div", { className: "zoom-controls", role: "group", "aria-label": "Zoom" }, /* @__PURE__ */ React.createElement("button", { className: "zoom-btn", title: "Zoom out", onClick: () => zoomButton(-1) }, "\u2212"), (() => {
     const inWhole = wholeZ != null && Math.abs(zoom - wholeZ) < 2e-3;
@@ -17119,7 +17322,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       const others = entry.words.filter((w) => w !== writing.node.word).map((w) => w.replace(/_/g, " "));
       const hintLabel = LC_ASSESSMENT ? null : entryHintLabel(entries, k, entry);
       const vars = window.LCFormat.declaredVariables(set);
-      return /* @__PURE__ */ React.createElement("div", { className: "entry-writer", role: "group", "aria-labelledby": "entry-writer-label" }, /* @__PURE__ */ React.createElement("div", { className: "dock-label", id: "entry-writer-label" }, "Write the entry for ", /* @__PURE__ */ React.createElement("span", { className: "ew-word" }, "\u27E8", word, "\u27E9"), others.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "dock-sub" }, " it serves ", others.join(", "), " too")), /* @__PURE__ */ React.createElement("div", { className: "entry-row" + (pieces ? " pc-on" : ""), ref: entryRef }, pieces && pieces.answer({ status: writeFb ? "err" : "", placeholder: coarse ? "Tap here to type, or use the keys below" : "The entry, drawn as you type" }), /* @__PURE__ */ React.createElement(
+      return /* @__PURE__ */ React.createElement("div", { className: "entry-writer", role: "group", "aria-labelledby": "entry-writer-label" }, /* @__PURE__ */ React.createElement("div", { className: "dock-label", id: "entry-writer-label" }, "Write the entry for ", /* @__PURE__ */ React.createElement("span", { className: "ew-word" }, "\u27E8", word, "\u27E9"), others.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "dock-sub" }, " it serves ", others.join(", "), " too")), /* @__PURE__ */ React.createElement("div", { className: "entry-row" + (pieces ? " pc-on" : ""), ref: entryRef }, pieces && pieces.answer({ status: writeFb ? "err" : "", placeholder: coarse ? "Write the entry here" : "The entry, drawn as you type" }), /* @__PURE__ */ React.createElement(
         ExpressionInput,
         {
           value: src,
@@ -17129,12 +17332,17 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           autoFocus: writing.from !== "panel",
           syntax: set && set.syntax,
           placeholder: "The entry for " + word + ", a \u03BB-term",
-          status: writeFb ? "err" : ""
+          status: writeFb ? "err" : "",
+          go: coarse
         }
-      ), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", onClick: () => entries.submit(k) }, "Check entry")), /* @__PURE__ */ React.createElement("div", { className: "ew-info" }, /* @__PURE__ */ React.createElement(EntryType, { set, src }), vars.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "ew-vars" }, "Variables ", vars.map((v, i) => /* @__PURE__ */ React.createElement("span", { key: i, className: "ew-var" }, /* @__PURE__ */ React.createElement("span", { className: "lx" }, v.names.join(", ")), ": ", /* @__PURE__ */ React.createElement(TypeBadge, { type: v.type }))))), writeFb && /* @__PURE__ */ React.createElement(Feedback, { kind: writeFb.kind }, writeFb.msg), !LC_ASSESSMENT && /* @__PURE__ */ React.createElement(EntryHints, { entries, k, entry }), pieces && pieces.keys, /* @__PURE__ */ React.createElement("div", { className: "dock-tools" }, /* @__PURE__ */ React.createElement(SymbolPalette, { enabledOps: allowed && allowed.ops, idiom: null, syntax: set && set.syntax, touch: coarse, onInsert: (t) => api.current && api.current.insert(t) }), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }), hintLabel && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost ew-hint-btn", onClick: () => {
-        entries.nextHint(k);
-        if (!coarse) requestAnimationFrame(() => api.current && api.current.focus());
-      } }, icoL("lightbulb"), hintLabel), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: closeWriter }, entries.written[k] ? "Keep the entry as it was" : "Cancel")));
+      ), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", onClick: () => entries.submit(k) }, "Check", /* @__PURE__ */ React.createElement("span", { className: "ck-what" }, " entry"))), /* @__PURE__ */ React.createElement("div", { className: "ew-info" }, /* @__PURE__ */ React.createElement(EntryType, { set, src }), vars.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "ew-vars" }, "Variables ", vars.map((v, i) => /* @__PURE__ */ React.createElement("span", { key: i, className: "ew-var" }, /* @__PURE__ */ React.createElement("span", { className: "lx" }, v.names.join(", ")), ": ", /* @__PURE__ */ React.createElement(TypeBadge, { type: v.type }))))), writeFb && /* @__PURE__ */ React.createElement(Feedback, { kind: writeFb.kind }, writeFb.msg), !LC_ASSESSMENT && /* @__PURE__ */ React.createElement(EntryHints, { entries, k, entry }), (() => {
+        const acts = /* @__PURE__ */ React.createElement(React.Fragment, null, hintLabel && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost ew-hint-btn", onClick: () => {
+          entries.nextHint(k);
+          if (!coarse) requestAnimationFrame(() => api.current && api.current.focus());
+        } }, icoL("lightbulb"), hintLabel), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: closeWriter }, entries.written[k] ? "Keep the entry as it was" : "Cancel"));
+        if (pieces && coarse) return answerKeys(acts, null);
+        return /* @__PURE__ */ React.createElement(React.Fragment, null, pieces && pieces.keys, /* @__PURE__ */ React.createElement("div", { className: "dock-tools" }, /* @__PURE__ */ React.createElement(SymbolPalette, { enabledOps: allowed && allowed.ops, idiom: null, syntax: set && set.syntax, touch: coarse, onInsert: (t) => api.current && api.current.insert(t) }), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }), acts));
+      })());
     })(),
     selected && !qrPick && selected.mode === "lex" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, "Choose the entry for \u27E8", selected.node.word, "\u27E9 ", /* @__PURE__ */ React.createElement("span", { className: "dock-sub" }, "the worksheet defines this word ", selected.alts.length, " times")), /* @__PURE__ */ React.createElement("div", { className: "rule-row" }, selected.alts.map((a, i) => /* @__PURE__ */ React.createElement(
       "button",
@@ -17230,7 +17438,15 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       setFb(null);
     } }, "Back"))),
     selected && !qrPick && chosen && !chosen.orders && (() => {
-      return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, chosen.rule.name, " \u2014 ", chosen.idiom ? "write the translation" : chosen.isPA ? "enter the \u03BB-abstraction over " + traceName(indexVar(chosen.idx)) : chosen.isPM ? "write the modified predicate" : "apply \u03B2-reduction"), /* @__PURE__ */ React.createElement("div", { className: "compose-line" }, chosen.idiom ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "daughters \u2192"), realChildren(selected.node).map((c, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: c.id }, i > 0 && /* @__PURE__ */ React.createElement("span", { className: "lead" }, ","), /* @__PURE__ */ React.createElement("span", { className: "lead", style: { fontStyle: "italic" } }, c.word ? /* @__PURE__ */ React.createElement(LeafWord, { set, word: c.word }) : c.label), formulaAt(i, getMeaning(c).term))), /* @__PURE__ */ React.createElement("span", { className: "lead", style: { marginLeft: 6 } }, chosen.rule.desc)) : chosen.isPM ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "conjoin the sisters \u2192"), /* @__PURE__ */ React.createElement("span", { className: "pm-sisters" }, formulaAt(0, chosen.sisters[0].term), /* @__PURE__ */ React.createElement("span", { className: "pm-op", "aria-hidden": pieces ? "true" : void 0 }, "\u2293"), formulaAt(1, chosen.sisters[1].term))) : chosen.isPA ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "abstract over the index ", /* @__PURE__ */ React.createElement("b", null, chosen.idx), " in \u2192"), formulaAt(0, chosen.result.inner), /* @__PURE__ */ React.createElement("span", { className: "lead", style: { marginLeft: 6 } }, "i.e. bind ", traceName(indexVar(chosen.idx)), " with \u03BB")) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "combine \u2192"), formulaAt(0, chosen.raw || chosen.result.term))), /* @__PURE__ */ React.createElement("div", { className: "entry-row" + (pieces ? " pc-on" : ""), ref: entryRef }, pieces && pieces.answer({ status: fb ? fb.kind === "good" ? "ok" : "err" : "" }), /* @__PURE__ */ React.createElement(
+      const answerSays = fb && /* @__PURE__ */ React.createElement("div", { className: "answer-says", ref: answerSaysRef }, /* @__PURE__ */ React.createElement(Feedback, { kind: fb.kind }, /* @__PURE__ */ React.createElement(Glossed, { text: fb.msg })));
+      const back = /* @__PURE__ */ React.createElement("button", { className: "btn-ghost dock-back", onClick: () => {
+        if (selected.pa) {
+          setSelected(null);
+        }
+        setChosen(null);
+        setFb(null);
+      } }, pieces && coarse ? "Other rules" : "Back");
+      return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, chosen.rule.name, " \u2014 ", chosen.idiom ? "write the translation" : chosen.isPA ? "enter the \u03BB-abstraction over " + traceName(indexVar(chosen.idx)) : chosen.isPM ? "write the modified predicate" : "apply \u03B2-reduction"), /* @__PURE__ */ React.createElement("div", { className: "compose-line" }, chosen.idiom ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "daughters \u2192"), realChildren(selected.node).map((c, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: c.id }, i > 0 && /* @__PURE__ */ React.createElement("span", { className: "lead" }, ","), /* @__PURE__ */ React.createElement("span", { className: "lead", style: { fontStyle: "italic" } }, c.word ? /* @__PURE__ */ React.createElement(LeafWord, { set, word: c.word }) : c.label), formulaAt(i, getMeaning(c).term))), /* @__PURE__ */ React.createElement("span", { className: "lead", style: { marginLeft: 6 } }, chosen.rule.desc)) : chosen.isPM ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "conjoin the sisters \u2192"), /* @__PURE__ */ React.createElement("span", { className: "pm-sisters" }, formulaAt(0, chosen.sisters[0].term), /* @__PURE__ */ React.createElement("span", { className: "pm-op", "aria-hidden": pieces ? "true" : void 0 }, "\u2293"), formulaAt(1, chosen.sisters[1].term))) : chosen.isPA ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "abstract over the index ", /* @__PURE__ */ React.createElement("b", null, chosen.idx), " in \u2192"), formulaAt(0, chosen.result.inner), /* @__PURE__ */ React.createElement("span", { className: "lead", style: { marginLeft: 6 } }, "i.e. bind ", traceName(indexVar(chosen.idx)), " with \u03BB")) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "combine \u2192"), formulaAt(0, chosen.raw || chosen.result.term))), phone && answerSays, /* @__PURE__ */ React.createElement("div", { className: "entry-row" + (pieces ? " pc-on" : ""), ref: entryRef }, pieces && pieces.answer({ status: fb ? fb.kind === "good" ? "ok" : "err" : "" }), /* @__PURE__ */ React.createElement(
         ExpressionInput,
         {
           value: val,
@@ -17240,15 +17456,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           autoFocus: true,
           syntax: set && set.syntax,
           placeholder: pieces ? "The answer, drawn above: drag pieces of the formula in, or type" : chosen.idiom ? chosen.rule.key === "relpro" ? "Enter \u03BBx.\u2026" : chosen.rule.typed ? "Enter the translation, e.g. [\u2203x: \u2026](\u2026)" : "Enter the translation" : chosen.isPA ? "Enter \u03BB" + traceName(indexVar(chosen.idx)) + ".[\u2026]" : chosen.isPM ? "Enter the modified predicate \u03BBx.[ \u2026 ]" : "Enter the \u03B2-reduced result\u2026",
-          status: fb ? fb.kind === "good" ? "ok" : "err" : ""
+          status: fb ? fb.kind === "good" ? "ok" : "err" : "",
+          go: coarse
         }
-      ), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", onClick: check }, "Check answer")), fb && /* @__PURE__ */ React.createElement("div", { className: "answer-says", ref: answerSaysRef }, /* @__PURE__ */ React.createElement(Feedback, { kind: fb.kind }, /* @__PURE__ */ React.createElement(Glossed, { text: fb.msg }))), pieces && pieces.keys, /* @__PURE__ */ React.createElement("div", { className: "dock-tools dt-answer" }, /* @__PURE__ */ React.createElement(SymbolPalette, { enabledOps: allowed && allowed.ops, idiom: isIdiom ? set.idiom : null, syntax: set && set.syntax, touch: coarse, onInsert: (t) => api.current && api.current.insert(t) }), /* @__PURE__ */ React.createElement("span", { className: "dock-space", style: { flex: 1 } }), onToggleAnswerTiles && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost tiles-toggle" + (answerTiles ? " on" : ""), "aria-pressed": !!answerTiles, onClick: onToggleAnswerTiles }, icoL("grid"), "Tiles"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost dock-back", onClick: () => {
-        if (selected.pa) {
-          setSelected(null);
-        }
-        setChosen(null);
-        setFb(null);
-      } }, "Back")));
+      ), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", onClick: check }, "Check", /* @__PURE__ */ React.createElement("span", { className: "ck-what" }, " answer"))), !phone && answerSays, pieces && coarse ? answerKeys(back, isIdiom ? set.idiom : null) : /* @__PURE__ */ React.createElement(React.Fragment, null, pieces && pieces.keys, /* @__PURE__ */ React.createElement("div", { className: "dock-tools dt-answer" }, /* @__PURE__ */ React.createElement(SymbolPalette, { enabledOps: allowed && allowed.ops, idiom: isIdiom ? set.idiom : null, syntax: set && set.syntax, touch: coarse, onInsert: (t) => api.current && api.current.insert(t) }), /* @__PURE__ */ React.createElement("span", { className: "dock-space", style: { flex: 1 } }), onToggleAnswerTiles && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost tiles-toggle" + (answerTiles ? " on" : ""), "aria-pressed": !!answerTiles, onClick: onToggleAnswerTiles }, icoL("grid"), "Tiles"), back)));
     })(),
     focusMode && !qrPick && !chosen && (() => {
       const i = readyIds.indexOf(focusNode.id);

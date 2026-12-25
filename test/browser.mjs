@@ -158,6 +158,55 @@ const JOURNEYS = [
     must(await solved(p) === 1, 'the work is still there after a reload');
   }],
 
+  // S183: one switch between the tiles and the phone's keyboard. The test browser has no such keyboard: a stand-in
+  // for the visual viewport takes its height off the screen, as a phone does
+  ['the keys under an answer, and the phone’s keyboard', 'phone', async ({ p, base }) => {
+    await p.addInitScript(() => {
+      let h = null; const vv = new EventTarget();
+      for (const [k, get] of Object.entries({ height: () => h || innerHeight, width: () => innerWidth, offsetTop: () => 0, scale: () => 1 })) Object.defineProperty(vv, k, { get });
+      Object.defineProperty(window, 'visualViewport', { get: () => vv, configurable: true });
+      window.kbTest = (px) => { h = px ? innerHeight - px : null; vv.dispatchEvent(new Event('resize')); };
+    });
+    const top = async (q) => Math.round((await p.locator(q).first().boundingBox()).y), typed = () => p.locator('.dock .entry input').first().inputValue();
+    const way = (t) => p.locator('.ak-way:has-text("' + t + '")').tap(), up = (px) => p.evaluate((x) => window.kbTest(x), px);
+    await p.goto(base + '/'); await intoFirst(p);
+    for (let i = 0; i < 8 && !(await count(p, '.pa-answer')); i++) { await seen(p, '.rule-card'); await click(p, card(await p.locator('.fpg-node').first().innerText().then((x) => /^S\b/.test(x)) ? 'Function Application' : 'Non-branching')); await p.waitForTimeout(400); }
+    await seen(p, '.ak-switch');
+    must(await count(p, '.tiles-toggle') === 0 && await count(p, '.ak-way') === 2, 'one switch, and no second one for the tiles');
+    must(await p.evaluate(() => { const d = document.querySelector('.dock'); return d.scrollHeight <= d.clientHeight + 1; }), 'every key is on the screen');
+    must((await p.locator('.ak-letter').allInnerTexts()).join(' ') === 'x y z P p f' || (await p.locator('.ak-letter').allInnerTexts()).join(' ') === 'x y z P f', 'the letters of the exercise: ' + (await p.locator('.ak-letter').allInnerTexts()).join(' '));
+    const before = await top('.pa-answer');
+    await way('Keyboard'); await up(336); await seen(p, '.ak-strip');
+    const after = await top('.pa-answer');
+    must(before - after > 0 && before - after <= 190, 'the answer moves by what the keyboard adds, and no more: ' + (before - after) + 'px');
+    const place = await p.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(); return { foot: innerHeight - 336 - r('.dock').bottom, head: r('.prob-title').height > 0, map: r('.tmap').height > 0 && r('.tmap').bottom <= r('.dock').top + 1, says: getComputedStyle(document.querySelector('.ft-mapbar')).visibility }; });
+    must(Math.abs(place.foot) <= 1, 'the keys stand right over the keyboard, with nothing between: ' + place.foot);
+    must(place.head && place.map && place.says === 'visible', 'the sentence and the map stay in view');
+    must(await p.evaluate(() => document.activeElement.matches('.dock .entry input') && !document.activeElement.hasAttribute('inputmode')), 'the field takes the keyboard');
+    await p.keyboard.type('run(');
+    await way('Tiles'); await up(0); await seen(p, '.ak-letters');
+    must(await top('.pa-answer') === before, 'and the answer comes back to its place');
+    must(await p.evaluate(() => document.activeElement.matches('.dock .entry input') && document.activeElement.getAttribute('inputmode') === 'none'), 'the cursor stays in the answer, with the keyboard down');
+    await p.locator('.ak-letter:has-text("f")').tap(); await p.locator('.ak-symbols .sym-key[aria-label^="Insert )"]').tap();
+    await until(p, () => document.querySelector('.dock .entry input').value === 'run(f)').catch(async () => { throw new Error('the keys go on from where the typing stopped: ' + await typed()); });
+    // the phone's own key puts the keyboard away, and the switch follows it
+    await way('Keyboard'); await up(336); await seen(p, '.ak-strip'); await up(0); await seen(p, '.ak-letters');
+    // a small phone, where the formula and the answer need all there is
+    await p.setViewportSize({ width: 375, height: 560 }); await way('Keyboard'); await up(300); await p.waitForTimeout(200);
+    must(await p.evaluate(() => { const d = document.querySelector('.dock').getBoundingClientRect(), a = document.querySelector('.pa-answer').getBoundingClientRect(), s = document.querySelector('.ak-strip').getBoundingClientRect(); return a.top >= 0 && s.bottom <= innerHeight - 300 + 1 && d.top >= 0; }), 'on a small phone the answer and its keys have the room');
+    await fits(p, 'the answer on a small phone'); await up(0); await p.setViewportSize({ width: 390, height: 844 });
+    // Go on the phone's keyboard checks
+    await way('Keyboard'); await p.keyboard.press('Enter'); await isSolved(p);
+    must(!(await p.evaluate(() => document.documentElement.className.includes('kb-'))), 'and the page is as it was');
+    // with the tiles off the page still keeps clear of the keyboard, and Tiles brings them back
+    await p.evaluate(() => localStorage.setItem('lc2-answer-tiles', 'off'));
+    await p.reload(); await p.locator('.ex-on button:has-text("Next exercise")').tap(); await seen(p, '.ex-place-at:has-text("Exercise 2 of 7")');
+    for (let i = 0; i < 8 && !(await count(p, '.dock .entry input')); i++) { await seen(p, '.rule-card'); await click(p, card(await p.locator('.fpg-node').first().innerText().then((x) => /^S\b/.test(x)) ? 'Function Application' : 'Non-branching')); await p.waitForTimeout(400); }
+    await p.locator('.dock .entry input').first().tap(); await up(336); await p.waitForTimeout(200);
+    must(await p.evaluate(() => { const a = document.querySelector('.dock .entry').getBoundingClientRect(); return a.top >= 0 && a.bottom <= innerHeight - 336; }), 'with the tiles off the field is over the keyboard');
+    await up(0); await p.locator('.tiles-toggle').tap(); await seen(p, '.ak-switch');
+  }],
+
   // S181: the first worksheet, every item of it, to the type mismatch at the end
   ['the whole of Getting Started', 'desk', async ({ p, base }) => {
     await p.goto(base + '/');

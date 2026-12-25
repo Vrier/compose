@@ -3091,16 +3091,25 @@ html.kb-up .app.is-mobile, html.kb-up .app.is-tablet {
   position: fixed; left: 0; right: 0; top: var(--vvt, 0px);
   height: var(--vvh, 100vh); min-height: 0; overflow: hidden;
 }
+/* S183: what stands over the answer stays there while it has room. The buttons
+   of the derivation and the node's own view step aside, and the map goes where
+   less than its height is left; where the formula and the answer need all of
+   it (html.kb-tight, set by tighten() in mobile.jsx), so do the header, the
+   count and the sentence. */
 html.kb-up .app.is-mobile > .mb-foot,
-html.kb-up .app.is-mobile .mb-dhead,
-html.kb-up .app.is-mobile .stage.phone-stage > .prob-head,
-html.kb-up .app.is-mobile .stage.phone-stage > .focus-shell { display: none; }
-html.kb-up .app.is-mobile .stage.phone-stage > .dock {
-  max-height: none; flex: 1; min-height: 0; overflow-y: auto; border-radius: 0;
-}
-html.kb-up .app.is-mobile .dock-tools .palette,
-html.kb-up .app.is-tablet .dock-tools .palette { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-html.kb-up .app.is-mobile .dock-tools .palette .sym-key { flex: none; width: 44px; min-width: 44px; height: 40px; }
+html.kb-up .app.is-mobile .stage.phone-stage .deriv-bar,
+html.kb-up .app.is-mobile .stage.phone-stage .focus-shell > :not(.ft-mapbar) { display: none; }
+html.kb-up .app.is-mobile .stage.phone-stage { overflow: hidden; }
+html.kb-up .app.is-mobile .stage.phone-stage > .prob-head { flex: none; }
+html.kb-up .app.is-mobile .stage.phone-stage > .focus-shell { flex: 1 1 0; overflow: hidden; padding-bottom: 0; container-type: size; }
+html.kb-up .app.is-mobile .stage.phone-stage > .canvas-shell { min-height: 0; }
+@container (max-height: 124px) { .focus-shell > .ft-mapbar { visibility: hidden; } }
+html.kb-up .app.is-mobile .stage.phone-stage > .dock { max-height: 100%; flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+html.kb-up .app .dock-tools .palette { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+html.kb-up .app .dock-tools .palette .sym-key { flex: none; width: 44px; min-width: 44px; height: 40px; }
+html.kb-tight .app.is-mobile .mb-dhead,
+html.kb-tight .app.is-mobile .stage.phone-stage > .prob-head,
+html.kb-tight .app.is-mobile .stage.phone-stage > .focus-shell { display: none; }
 /* the keys in a grid of seven a row, whatever group they belong to */
 .app.is-mobile .dock-tools .palette { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .app.is-mobile .dock-tools .palette .grp { display: contents; }
@@ -3878,3 +3887,59 @@ html.kb-up .sheet-backdrop { inset: auto; left: 0; right: 0; top: var(--vvt, 0);
 .mb-over .bk-tag { margin-right: 7px; font-size: 12px; min-width: 50px; vertical-align: 1px; }
 .bk-shelf { display: flex; gap: 9px; }
 @media (forced-colors: active) { .bk-spine, .bk-tag { forced-color-adjust: none; } }
+
+/* ---- S183: the keys under an answer on a touch screen ----------------------
+   One switch, in one place, between the tiles and the phone's keyboard
+   (usePieces panel in mobile.jsx). Under it stand the tiles (the piece and
+   cursor keys, the symbols, the letters of the exercise) or, over the phone's
+   keyboard, one row of the symbols it lacks. */
+.ak { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ak-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.ak-switch { display: grid; grid-template-columns: 1fr 1.25fr; flex: 1 1 200px; max-width: 232px; box-sizing: border-box; height: 44px; padding: 3px; border: var(--bw) solid var(--line); border-radius: 13px; background: color-mix(in oklab, var(--ink) 6%, var(--panel)); }
+.ak-way { position: relative; display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--ink-soft); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ak-way::after { content: ''; position: absolute; inset: -4px 0; }
+.ak-way.on { background: var(--panel); color: var(--accent-ink); box-shadow: 0 0 0 1px var(--line), var(--shadow-sm); }
+:root[data-theme="hc"] .ak-way.on { box-shadow: 0 0 0 2px var(--accent); }
+.ak-way:focus-visible, .ak-letter:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ak-more { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-left: auto; }
+.app.is-mobile .dock .ak-more .btn-ghost { border-color: transparent; background: transparent; color: var(--accent-ink); padding: 0 8px; }
+.ak .pc-tray { gap: 6px; }
+.ak:not(.ak-kb) { gap: 6px; }
+.ak:not(.ak-kb) > .ak-bar { margin-bottom: 4px; }
+.ak .tile-keys { flex-wrap: nowrap; justify-content: stretch; }
+.ak .tile-keys .tile-key { flex: 1 1 0; min-width: 0; padding: 0 4px; white-space: nowrap; }
+.ak .tile-keys .pc-put { flex-grow: 1.8; }
+.ak-symbols .palette { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; width: 100%; }
+.ak-symbols .palette .grp { display: contents; }
+.ak .palette-tip, .ak .palette .sep, .ak .sym-key .hint { display: none; }
+.ak .sym-key, .app.is-mobile .ak-symbols .sym-key { min-width: 0; height: 44px; font-size: 19px; border-radius: 10px; background: var(--panel); }
+.ak-letters { display: flex; flex-wrap: wrap; gap: 6px; }
+.ak-letter { flex: 1 1 30px; min-width: 30px; max-width: 84px; height: 44px; padding: 0 5px; border: var(--bw) solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); font-size: 18px; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.ak-letter.ak-name { flex: 1 0 auto; max-width: none; padding: 0 8px; background: color-mix(in oklab, var(--ink) 9%, var(--panel)); }
+.ak-letter:active, .ak .sym-key:active, .ak .tile-key:active { background: var(--accent-soft); border-color: var(--accent); }
+.ak-strip { display: flex; gap: 6px; }
+.ak-scroll { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.ak-scroll::-webkit-scrollbar { display: none; }
+.ak-scroll .palette { display: flex; flex: none; flex-wrap: nowrap; gap: 6px; width: auto; }
+.ak-scroll .palette .grp { display: flex; flex: none; flex-wrap: nowrap; gap: 6px; }
+.app .ak-scroll .sym-key, .app .ak-scroll > .tile-key { flex: none; width: 42px; min-width: 42px; padding: 0; }
+.app .ak-strip > .tile-key { flex: none; min-width: 78px; height: 44px; }
+.ak-strip > .pc-put:not(:disabled) { background: var(--accent-soft); border-color: var(--accent); }
+/* the answer with Check beside it */
+.app.is-mobile .entry-row.pc-on { flex-wrap: nowrap; align-items: stretch; gap: 8px; }
+.app.is-mobile .entry-row.pc-on .pa-answer { min-width: 0; }
+.app.is-mobile .entry-row.pc-on .btn-primary { flex: none; width: 84px; padding: 0; }
+.app.is-mobile .entry-row.pc-on .ck-what { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (min-height: 821px) { html:not(.kb-up) .app.is-mobile .ak .sym-key, html:not(.kb-up) .app.is-mobile .ak .tile-key, html:not(.kb-up) .app.is-mobile .ak-letter { height: 48px; } }
+@media (max-width: 359px) { .ak-way { gap: 5px; font-size: 14px; } }
+/* the step's words run on into its formula, and the keys may have more of the screen than the rules have */
+.stage.phone-stage .dock > .compose-line:has(.pc-formula) { display: block; }
+.stage.phone-stage .dock > .compose-line:has(.pc-formula) .lead { margin-right: 6px; }
+.stage.phone-stage .dock > .compose-line .pc-tok { padding-top: 5px; padding-bottom: 5px; }
+@media (orientation: portrait) { html:not(.kb-up) .stage.phone-stage.focus-mode > .dock:has(.ak) { max-height: 76%; } }
+/* a phone on its side with its keyboard up: the switch and the symbols share a row */
+@media (orientation: landscape) { html.kb-up .app.is-mobile .ak-kb { flex-direction: row; } html.kb-up .app.is-mobile .ak-kb > .ak-bar { flex: none; flex-wrap: nowrap; } html.kb-up .app.is-mobile .ak-kb > .ak-strip { flex: 1; min-width: 0; } html.kb-up .app.is-mobile .stage.phone-stage > .dock { gap: 6px; padding-top: 8px; padding-bottom: 6px; } }
+@media (max-height: 760px) { .app.is-mobile .ak:not(.ak-kb) .sym-key, .app.is-mobile .ak:not(.ak-kb) .tile-key, .app.is-mobile .ak-letter { height: 40px; } }
+.ak-more .btn-ghost { white-space: nowrap; }
+/* while an entry is written its own buttons lead on */
+.app.is-mobile .dock:has(.entry-writer) > .focus-pager { display: none; }

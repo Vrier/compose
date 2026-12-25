@@ -679,7 +679,8 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax, free, mer
     if (!el) return;
     raisingRef.current = true;
     if (on) { el.removeAttribute('inputmode'); el.blur(); el.focus({ preventScroll: true }); }
-    else { el.setAttribute('inputmode', 'none'); el.blur(); }
+    // S183: the cursor stays in the answer, so that the keys go on from it
+    else { el.setAttribute('inputmode', 'none'); el.blur(); el.focus({ preventScroll: true }); }
     raisingRef.current = false;
   }
   React.useEffect(() => {
@@ -692,29 +693,65 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax, free, mer
     row.addEventListener('focusout', onOut);
     return () => row.removeEventListener('focusout', onOut);
   }, [active, touch]);
+  // S183: the sentence and the map stay over the answer while there is room;
+  // where the formula and the answer need it, they step aside (html.kb-tight)
+  function tighten() {
+    const root = document.documentElement, row = fieldRef.current, dock = row && row.closest('.dock');
+    if (!dock || !root.classList.contains('kb-up')) return;
+    root.classList.remove('kb-tight');
+    if (dock.scrollHeight > dock.clientHeight + 1) root.classList.add('kb-tight');
+  }
+  React.useLayoutEffect(() => { if (keyboard && touch) tighten(); });
   React.useEffect(() => {
     const vv = window.visualViewport;
     const root = document.documentElement;
     if (!(keyboard && touch && active)) return;
     root.classList.add('kb-up');
     shrunkRef.current = false;
+    // S183: the screen is fitted to the keyboard's last height at once, and to
+    // its real one when it has come, so that the answer moves once
+    let guess = 0;
+    try { guess = Number(localStorage.getItem('lc2-kb-height')) || 0; } catch (e) { /* private mode */ }
+    if (!vv || vv.height < window.innerHeight * 0.85 || guess > window.innerHeight * 0.6) guess = 0;
+    const wait = guess ? setTimeout(() => { guess = 0; fit(); }, 900) : 0;
     const fit = () => {
-      const h = vv ? vv.height : window.innerHeight;
+      const real = vv ? vv.height : window.innerHeight;
+      if (vv && real < window.innerHeight * 0.85 && vv.scale === 1) { guess = 0; try { localStorage.setItem('lc2-kb-height', String(Math.round(window.innerHeight - real))); } catch (e) { /* private mode */ } }
+      const h = guess ? window.innerHeight - guess : real;
       root.style.setProperty('--vvh', Math.round(h) + 'px');
       root.style.setProperty('--vvt', Math.round(vv ? vv.offsetTop : 0) + 'px');
       // the keyboard came up and has gone again by the phone's own key
       const full = window.innerHeight;
-      if (h < full * 0.85) shrunkRef.current = true;
-      else if (shrunkRef.current && h > full * 0.92) { shrunkRef.current = false; showKeyboard(false); }
+      if (real < full * 0.85) shrunkRef.current = true;
+      else if (shrunkRef.current && real > full * 0.92) { shrunkRef.current = false; showKeyboard(false); }
+      tighten();
     };
     fit();
     if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
     return () => {
       if (vv) { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); }
-      root.classList.remove('kb-up');
+      clearTimeout(wait);
+      root.classList.remove('kb-up', 'kb-tight');
       root.style.removeProperty('--vvh'); root.style.removeProperty('--vvt');
     };
   }, [keyboard, touch, active]);
+
+  // S183: with the tiles off the field is an ordinary one, and the page is fitted
+  // to the keyboard for as long as that one covers a part of it
+  React.useEffect(() => {
+    const vv = window.visualViewport, root = document.documentElement;
+    if (active || !touch || !vv) return;
+    const off = () => { root.classList.remove('kb-up', 'kb-tight'); root.style.removeProperty('--vvh'); root.style.removeProperty('--vvt'); };
+    const fit = () => {
+      const el = input();
+      if (!el || document.activeElement !== el || vv.height > window.innerHeight * 0.85) { off(); return; }
+      root.classList.add('kb-up');
+      root.style.setProperty('--vvh', Math.round(vv.height) + 'px'); root.style.setProperty('--vvt', Math.round(vv.offsetTop) + 'px');
+      tighten();
+    };
+    vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit);
+    return () => { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); off(); };
+  }, [active, touch]);
 
   React.useEffect(() => { setSel(null); setFocusTok(null); setSaid(''); }, [models]);
   React.useEffect(() => {
@@ -915,7 +952,6 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax, free, mer
     else if (e.key === 'End') go(M.toks.length - 1);
     else if (e.key === 'Escape' && sel) { e.preventDefault(); e.stopPropagation(); choose(null); } // else the dock's Escape goes back
   }
-  function toggleKeyboard() { showKeyboard(!keyboard); }
   if (!active) return null;
 
   const firstSrc = (models || []).findIndex(Boolean);
@@ -956,7 +992,7 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax, free, mer
   }
   const answer = (opts) => (
     <PieceAnswer value={value} input={input} status={opts && opts.status} boxRef={ansRef}
-      placeholder={(opts && opts.placeholder) || 'Drag pieces of the formula here'}
+      placeholder={(opts && opts.placeholder) || (touch ? 'Drag pieces here' : 'Drag pieces of the formula here')}
       dragSpan={drag && drag.origin === 'ans' ? drag.span : null}
       onPointerDown={(e) => onPointerDown(e, 'ans')} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={cancel} />
   );
@@ -969,16 +1005,12 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax, free, mer
   const prevLen = (p) => { const ch = Array.from(value.slice(0, p)).pop(); return ch ? ch.length : 0; };
   const nextLen = (p) => { const ch = Array.from(value.slice(p))[0]; return ch ? ch.length : 0; };
   const del = (e) => { const [s, en] = selection(); apply(en > s ? T.removeSpan(value, s, en) : T.deleteBack(value, s, en), e.detail !== 0); };
-  const keys = (
-    <div className="pc-tray">
-      <div className="tile-keys" role="group" aria-label={free ? 'The cursor and deleting' : 'Putting pieces in, the cursor and deleting'}>
-        {!free && key('Put the selected piece in at the cursor', <>↓<span className="tile-key-word"> put in</span></>, (e) => putSelected(e.detail !== 0), { disabled: !sel, className: 'tile-key pc-put' })}
-        {touch && key('Move the cursor left', '◀', () => moveTo(cur() - prevLen(cur())))}
-        {touch && key('Move the cursor right', '▶', () => moveTo(cur() + nextLen(cur())))}
-        {key('Step out of the brackets', <>⇥<span className="tile-key-word"> out</span></>, () => moveTo(T.stepOut(value, cur())))}
-        {key('Delete', '⌫', del)}
-        {touch && key(keyboard ? 'Hide the keyboard' : 'Type with the keyboard', '⌨', toggleKeyboard, { 'aria-pressed': keyboard, className: 'tile-key' + (keyboard ? ' on' : '') })}
-      </div>
+  const putKey = !free && key('Put the selected piece in at the cursor', <>↓<span className="tile-key-word"> put in</span></>, (e) => putSelected(e.detail !== 0), { disabled: !sel, className: 'tile-key pc-put' });
+  const outKey = key('Step out of the brackets', <>⇥<span className="tile-key-word"> out</span></>, () => moveTo(T.stepOut(value, cur())));
+  const leftKey = touch && key('Move the cursor left', '◀', () => moveTo(cur() - prevLen(cur())));
+  const rightKey = touch && key('Move the cursor right', '▶', () => moveTo(cur() + nextLen(cur())));
+  const moving = (
+    <>
       <span className="sr-only" aria-live="polite">{said}</span>
       {drag && (
         <div className={'tile-ghost tile' + (drag.origin === 'ans' && !drag.hit ? ' pa-out' : '')} style={{ left: drag.x, top: drag.y }} aria-hidden="true">
@@ -987,9 +1019,56 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax, free, mer
         </div>
       )}
       {drag && drag.hit && <div className="tile-drop" style={{ left: drag.hit.left, top: drag.hit.top, height: drag.hit.height }} aria-hidden="true" />}
+    </>
+  );
+  const keys = (
+    <div className="pc-tray">
+      <div className="tile-keys" role="group" aria-label={free ? 'The cursor and deleting' : 'Putting pieces in, the cursor and deleting'}>
+        {putKey}{leftKey}{rightKey}{outKey}{key('Delete', '⌫', del)}
+      </div>
+      {!touch && moving}
     </div>
   );
-  return { formula, answer, keys, onType };
+  /* S183: on a touch screen one switch under the answer says what stands below
+     it, in the same place both ways: the tiles, or the phone's keyboard with a
+     row of the symbols it lacks. `more` are the step's other buttons, `symbols`
+     draws the palette, `letters` is LCFormat.answerLetters. */
+  const swap = (label, icon, on, to) => (
+    <button type="button" className={'ak-way' + (on ? ' on' : '')} aria-pressed={on} onMouseDown={(e) => e.preventDefault()} onClick={() => { if (!on) showKeyboard(to); }}>{icon}{label}</button>
+  );
+  const letterKey = (n, kind) => (
+    <button key={n} type="button" className={'ak-letter ak-' + kind} aria-label={'Insert ' + T.speak(n)} onMouseDown={(e) => e.preventDefault()}
+      onClick={(e) => { const [s, en] = selection(); apply(T.insert(value, s, en, { kind: 'name', insert: n, spoken: T.speak(n) }), e.detail !== 0); }}><span className="lx" dangerouslySetInnerHTML={{ __html: pieceTokHTML(n) }} /></button>
+  );
+  const panel = ({ more, symbols, letters }) => (
+    <div className={'ak' + (keyboard ? ' ak-kb' : '')}>
+      <div className="ak-bar">
+        <div className="ak-switch" role="group" aria-label="Answer with">
+          {swap('Tiles', ico('grid', 16), !keyboard, false)}
+          {swap('Keyboard', ico('keyboard', 18), keyboard, true)}
+        </div>
+        <div className="ak-more">{more}</div>
+      </div>
+      {keyboard ? (
+        <div className="ak-strip">
+          <div className="ak-scroll">{symbols(true)}{leftKey}{rightKey}</div>
+          {sel ? putKey : outKey}
+        </div>
+      ) : (
+        <>
+          {keys}
+          <div className="ak-symbols">{symbols(false)}</div>
+          {letters && letters.vars.length + letters.names.length > 0 && (
+            <div className="ak-letters" role="group" aria-label="Letters: the variables, then the names in this sentence">
+              {letters.vars.map((n) => letterKey(n, 'var'))}{letters.names.map((n) => letterKey(n, 'name'))}
+            </div>
+          )}
+        </>
+      )}
+      {moving}
+    </div>
+  );
+  return { formula, answer, keys, panel, onType, keyboard };
 }
 
 Object.assign(window, { treeMapGeometry, TreeMap, FocusStage, FocusPager, PieceAnswer, usePieces, isCoarsePointer });
