@@ -482,6 +482,51 @@ aps5.4-review | i-d1 | F | \end{forest}
 aps5.4-review | i-d1 | F | 
 aps5.4-review | i-d2 | [\mathrm{The}\,x\colon \mathit{Reporter}(x)]([\exists y\colon \mathit{PlaneCrash}(y)]([\exists e\colon ((\mathit{Agent}(x) \sqcap (\mathit{Investigate} \sqcap \mathit{Patient}(y))) \sqcap \mathit{On}(\mathit{Thursday}))(e)]([\exists s\colon \mathit{Completed}(e)(s)](\mathit{Past}(s)))))
 aps5.4-review | i-d3 | [\mathrm{The}\,x\colon \mathit{Reporter}(x)]([\exists y\colon \mathit{PlaneCrash}(y)]([\exists e\colon (\mathit{Agent}(x) \sqcap (\mathit{Investigate} \sqcap \mathit{Patient}(y)))(e)]([\exists s\colon (\mathit{Completed}(e) \sqcap \mathit{On}(\mathit{Thursday}))(s)](\mathit{Past}(s)))))
+bach-events | i-d1 | \mathit{new}(\iota x.\mathit{ring}(x))
+bach-events | i-d1 | F | % ============================================================
+bach-events | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+bach-events | i-d1 | F | % Requires in your document preamble:
+bach-events | i-d1 | F | %   \usepackage{forest}
+bach-events | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+bach-events | i-d1 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+bach-events | i-d1 | F | % ============================================================
+bach-events | i-d1 | F | % "The ring is new."
+bach-events | i-d1 | F | \begin{forest}
+bach-events | i-d1 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+bach-events | i-d1 | F |   [{\cnode{S} \\ {$\mathit{new}(\iota x.\mathit{ring}(x))$} \\ {\footnotesize $t$} \\ \crule{FA}}
+bach-events | i-d1 | F |     [{\cnode{DP} \\ {$\iota x.\mathit{ring}(x)$} \\ {\footnotesize $e$} \\ \crule{FA}}
+bach-events | i-d1 | F |       [{\cnode{D} \\ {$\lambda P.\iota x.P(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$} \\ \crule{NN}}
+bach-events | i-d1 | F |         [{\textit{the} \\ {$\lambda P.\iota x.P(x)$} \\ {\footnotesize $\langle \langle e,t\rangle,e\rangle$}}]
+bach-events | i-d1 | F |       ]
+bach-events | i-d1 | F |       [{\cnode{NP} \\ {$\lambda x.\mathit{ring}(x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+bach-events | i-d1 | F |         [{\textit{ring} \\ {$\lambda x.\mathit{ring}(x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+bach-events | i-d1 | F |       ]
+bach-events | i-d1 | F |     ]
+bach-events | i-d1 | F |     [{\cnode{VP} \\ {$\lambda x.\mathit{new}(x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{FA}}
+bach-events | i-d1 | F |       [{\cnode{Cop} \\ {$\lambda P.P$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle e,t\rangle\rangle$} \\ \crule{NN}}
+bach-events | i-d1 | F |         [{\textit{is} \\ {$\lambda P.P$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle e,t\rangle\rangle$}}]
+bach-events | i-d1 | F |       ]
+bach-events | i-d1 | F |       [{\cnode{AP} \\ {$\lambda x.\mathit{new}(x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+bach-events | i-d1 | F |         [{\textit{new} \\ {$\lambda x.\mathit{new}(x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+bach-events | i-d1 | F |       ]
+bach-events | i-d1 | F |     ]
+bach-events | i-d1 | F |   ]
+bach-events | i-d1 | F | \end{forest}
+bach-events | i-d1 | F | 
+bach-events | i-d2 | \mathit{old}(\iota x.\mathit{gold}(x) \land x = h(\iota x.\mathit{ring}(x)))
+bach-events | i-d3 | \lnot \mathit{old}(\iota x.\mathit{ring}(x))
+bach-events | i-d1 | \mathit{new}(\iota x.\mathit{snow}(x) \land x = h(\iota x.\mathit{snowman}(x)))
+bach-events | i-d2 | \mathit{old}(\iota x.\mathit{water}(x) \land x = h(\iota x.\mathit{snowman}(x)))
+bach-events | i-d1 | \lambda e.\mathit{kiss}(e, j, m)
+bach-events | i-d2 | \lambda e.\mathit{stumble}(e, m)
+bach-events | i-d3 | \lambda e.\exists e'.\exists \mathit{e''}.e = e' \oplus \mathit{e''} \land \mathit{stumble}(e', m) \land \mathit{twist\_ankle}(\mathit{e''}, m)
+bach-events | i-d4 | \lambda e.\exists x.{\ast}\mathit{person}(x) \land \mathit{discover}(e, x, \iota x.\mathit{cove}(x))
+bach-events | i-d1 | \lambda e.{\ast}(\lambda e.\mathit{stumble}(e, m))(e) \land \lvert e\rvert = \mathit{3}
+bach-events | i-d2 | \lambda e.{\ast}(\lambda e.\mathit{sleep}(\mathit{he}(e), j))(e) \land \lvert e\rvert = \mathit{3}
+bach-events | i-d1 | \exists x.(\exists y.\mathit{apple}(y) \land x \leq h(y)) \land \mathit{in}(x, \iota y.\mathit{salad}(y))
+bach-events | i-d2 | \exists x.(\exists y.\mathit{aqueduct}(y) \land x \leq h(y)) \land \mathit{found}(x)
+bach-events | i-d3 | \lambda e.\mathit{cross}(e, j, \iota x.\mathit{street}(x))
+bach-events | i-d4 | \lambda e.\exists e'.\mathit{cross}(e', j, \iota x.\mathit{street}(x)) \land e \leq \mathit{he}(e')
 barwise-cooper | i-d1 | \forall x.\mathit{man}(x) \rightarrow \mathit{walk}(x)
 barwise-cooper | i-d1 | F | % ============================================================
 barwise-cooper | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
@@ -517,6 +562,50 @@ barwise-cooper | i-d1 | \forall x.\mathit{solution}(x) \rightarrow \mathit{solut
 barwise-cooper | i-d2 | \lnot (\exists x.\mathit{computer}(x) \land \mathit{computer}(x))
 barwise-cooper | i-d1 | \exists x.\mathit{new}(x) \land \mathit{problem}(x) \land \mathit{exist}(x)
 barwise-cooper | i-d2 | \forall x.\mathit{linguistics\_student}(x) \rightarrow \mathit{exist}(x)
+carlson-bare-plurals | i-d1 | \mathit{intelligent}(w_{0}, \mathit{jk})
+carlson-bare-plurals | i-d1 | F | % ============================================================
+carlson-bare-plurals | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+carlson-bare-plurals | i-d1 | F | % Requires in your document preamble:
+carlson-bare-plurals | i-d1 | F | %   \usepackage{forest}
+carlson-bare-plurals | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+carlson-bare-plurals | i-d1 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+carlson-bare-plurals | i-d1 | F | % ============================================================
+carlson-bare-plurals | i-d1 | F | % "Jake is intelligent."
+carlson-bare-plurals | i-d1 | F | \begin{forest}
+carlson-bare-plurals | i-d1 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+carlson-bare-plurals | i-d1 | F |   [{\cnode{t} \\ {$\mathit{intelligent}(w_{0}, \mathit{jk})$} \\ {\footnotesize $t$} \\ \crule{FA}}
+carlson-bare-plurals | i-d1 | F |     [{\cnode{T} \\ {$\mathit{jk}$} \\ {\footnotesize $e$} \\ \crule{NN}}
+carlson-bare-plurals | i-d1 | F |       [{\textit{Jake} \\ {$\mathit{jk}$} \\ {\footnotesize $e$}}]
+carlson-bare-plurals | i-d1 | F |     ]
+carlson-bare-plurals | i-d1 | F |     [{\cnode{IV} \\ {$\lambda x.\mathit{intelligent}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{FA}}
+carlson-bare-plurals | i-d1 | F |       [{\cnode{Cop} \\ {$\lambda P.P$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle e,t\rangle\rangle$} \\ \crule{NN}}
+carlson-bare-plurals | i-d1 | F |         [{\textit{is} \\ {$\lambda P.P$} \\ {\footnotesize $\langle \langle e,t\rangle,\langle e,t\rangle\rangle$}}]
+carlson-bare-plurals | i-d1 | F |       ]
+carlson-bare-plurals | i-d1 | F |       [{\cnode{AP} \\ {$\lambda x.\mathit{intelligent}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+carlson-bare-plurals | i-d1 | F |         [{\textit{intelligent} \\ {$\lambda x.\mathit{intelligent}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+carlson-bare-plurals | i-d1 | F |       ]
+carlson-bare-plurals | i-d1 | F |     ]
+carlson-bare-plurals | i-d1 | F |   ]
+carlson-bare-plurals | i-d1 | F | \end{forest}
+carlson-bare-plurals | i-d1 | F | 
+carlson-bare-plurals | i-d2 | \mathit{intelligent}(w_{0}, d)
+carlson-bare-plurals | i-d3 | \mathit{run}(w_{0}, \mathit{jk})
+carlson-bare-plurals | i-d4 | \mathit{run}(w_{0}, d)
+carlson-bare-plurals | i-d1 | \exists y.R(y, \mathit{jk}) \land \mathit{sick}(w_{0}, y)
+carlson-bare-plurals | i-d2 | \exists y.R(y, d) \land \mathit{sick}(w_{0}, y)
+carlson-bare-plurals | i-d3 | \exists y.R(y, \mathit{jk}) \land \mathit{run}(w_{0}, y)
+carlson-bare-plurals | i-d4 | \exists y.R(y, d) \land \mathit{run}(w_{0}, y)
+carlson-bare-plurals | i-d1 | \mathit{intelligent}(w_{0}, d) \land (\exists y.R(y, d) \land \mathit{run}(w_{0}, y))
+carlson-bare-plurals | i-d1 | \lnot (\exists x.\mathit{dog}(w_{0}, x) \land (\exists y.R(y, x) \land \mathit{here}(w_{0}, y)))
+carlson-bare-plurals | i-d2 | \lnot (\exists y.R(y, d) \land \mathit{here}(w_{0}, y))
+carlson-bare-plurals | i-d3 | (\exists y.R(y, \mathit{ct}) \land \mathit{here}(w_{0}, y)) \land \lnot (\exists y.R(y, \mathit{ct}) \land \mathit{here}(w_{0}, y))
+carlson-bare-plurals | i-d1 | \mathit{believe}(w_{0}, \mathit{mx}, \lambda w_{0}.\exists x.\mathit{dog}(w_{0}, x) \land (\exists y.R(y, x) \land \mathit{here}(w_{0}, y)))
+carlson-bare-plurals | i-d2 | \mathit{believe}(w_{0}, \mathit{mx}, \lambda w_{0}.\exists y.R(y, d) \land \mathit{here}(w_{0}, y))
+carlson-bare-plurals | i-d1 | \forall y.\mathit{place}(w_{0}, y) \rightarrow (\exists z.R(z, \mathit{jk}) \land \mathit{at}(w_{0}, z, y))
+carlson-bare-plurals | i-d2 | \exists x.\mathit{dog}(w_{0}, x) \land (\forall y.\mathit{place}(w_{0}, y) \rightarrow (\exists z.R(z, x) \land \mathit{at}(w_{0}, z, y)))
+carlson-bare-plurals | i-d3 | \forall y.\mathit{place}(w_{0}, y) \rightarrow (\exists z.R(z, d) \land \mathit{at}(w_{0}, z, y))
+carlson-bare-plurals | i-d1 | \forall x.\mathit{person}(w_{0}, x) \rightarrow (\exists z.R(z, \mathit{mv}) \land \mathit{see}(w_{0}, x, z))
+carlson-bare-plurals | i-d2 | \forall x.\mathit{dog}(w_{0}, x) \rightarrow (\exists y.R(y, x) \land \mathit{run}(w_{0}, y))
 ch10.1-dav | g0p0 | \lambda e.\mathit{run}(e, f)
 ch10.1-dav | g0p0 | F | % ============================================================
 ch10.1-dav | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
@@ -2150,6 +2239,84 @@ hk9-pronouns | g1p0 | \mathit{blame}(j, x_{1})
 hk9-pronouns | g2p0 | \mathit{blame}(j, j)
 hk9-pronouns | g2p1 | \forall x.\mathit{woman}(x) \rightarrow \mathit{blame}(x, x)
 hk9-pronouns | g2p2 | \lnot (\exists x.\mathit{man}(x) \land \mathit{like}(x, x))
+karttunen-questions | i-d1 | \lambda p.p(w_{0}) \land p = (\lambda w_{0}.\mathit{cook}(w_{0}, m))
+karttunen-questions | i-d1 | F | % ============================================================
+karttunen-questions | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+karttunen-questions | i-d1 | F | % Requires in your document preamble:
+karttunen-questions | i-d1 | F | %   \usepackage{forest}
+karttunen-questions | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+karttunen-questions | i-d1 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+karttunen-questions | i-d1 | F | % ============================================================
+karttunen-questions | i-d1 | F | % "?Mary cooks"
+karttunen-questions | i-d1 | F | \begin{forest}
+karttunen-questions | i-d1 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+karttunen-questions | i-d1 | F |   [{\cnode{Q} \\ {$\lambda p.p(w_{0}) \land p = (\lambda w_{0}.\mathit{cook}(w_{0}, m))$} \\ {\footnotesize $\langle \langle s,t\rangle,t\rangle$} \\ \crule{IFA}}
+karttunen-questions | i-d1 | F |     [{\textit{?} \\ {$\lambda q \lambda p.p(w_{0}) \land p = q$} \\ {\footnotesize $\langle \langle s,t\rangle,\langle \langle s,t\rangle,t\rangle\rangle$}}]
+karttunen-questions | i-d1 | F |     [{\cnode{t} \\ {$\mathit{cook}(w_{0}, m)$} \\ {\footnotesize $t$} \\ \crule{FA}}
+karttunen-questions | i-d1 | F |       [{\cnode{T} \\ {$m$} \\ {\footnotesize $e$} \\ \crule{NN}}
+karttunen-questions | i-d1 | F |         [{\textit{Mary} \\ {$m$} \\ {\footnotesize $e$}}]
+karttunen-questions | i-d1 | F |       ]
+karttunen-questions | i-d1 | F |       [{\cnode{IV} \\ {$\lambda x.\mathit{cook}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+karttunen-questions | i-d1 | F |         [{\textit{cooks} \\ {$\lambda x.\mathit{cook}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+karttunen-questions | i-d1 | F |       ]
+karttunen-questions | i-d1 | F |     ]
+karttunen-questions | i-d1 | F |   ]
+karttunen-questions | i-d1 | F | \end{forest}
+karttunen-questions | i-d1 | F | 
+karttunen-questions | i-d1 | \lambda p.p(w_{0}) \land (p = (\lambda w_{0}.\mathit{cook}(w_{0}, m)) \lor p = (\lambda w.\lnot \mathit{cook}(w, m)))
+karttunen-questions | i-d2 | \lambda p.p(w_{0}) \land p = (\lambda w_{0}.\mathit{cook}(w_{0}, m)) \lor p(w_{0}) \land p = (\lambda w'.\mathit{eat\_out}(w', j))
+karttunen-questions | i-d3 | \lambda p.p(w_{0}) \land p = (\lambda w_{0}.\mathit{smoke}(w_{0}, m)) \lor p(w_{0}) \land p = (\lambda w'.\mathit{drink}(w', b))
+karttunen-questions | i-d4 | \lambda p.p(w_{0}) \land (p = (\lambda w_{0}.\mathit{smoke}(w_{0}, m) \lor \mathit{drink}(w_{0}, b)) \lor p = (\lambda w.\lnot (\mathit{smoke}(w, m) \lor \mathit{drink}(w, b))))
+karttunen-questions | i-d1 | \lambda p.\exists x.p(w_{0}) \land p = (\lambda w_{0}.\mathit{date}(w_{0}, x, m))
+karttunen-questions | i-d2 | \lambda p.\exists x.\mathit{girl}(w_{0}, x) \land p(w_{0}) \land p = (\lambda w_{0}.\mathit{sleep}(w_{0}, x))
+karttunen-questions | i-d3 | \lambda p.\exists x.p(w_{0}) \land p = (\lambda w_{0}.\mathit{read}(w_{0}, j, x))
+karttunen-questions | i-d4 | \lambda p.\exists x.\mathit{girl}(w_{0}, x) \land (\exists y.p(w_{0}) \land p = (\lambda w_{0}.\mathit{date}(w_{0}, y, x)))
+karttunen-questions | i-d1 | \lambda p.\exists x.\mathit{grade}(w_{0}, x) \land p(w_{0}) \land p = (\lambda w_{0}.\forall y.\mathit{student}(w_{0}, y) \rightarrow \mathit{deserve}(w_{0}, y, x))
+karttunen-questions | i-d2 | \forall x.\mathit{student}(w_{0}, x) \rightarrow \mathit{know}(w_{0}, j, \lambda w_{0} \lambda p.\exists y.\mathit{grade}(w_{0}, y) \land p(w_{0}) \land p = (\lambda w_{0}.\mathit{deserve}(w_{0}, x, y)))
+karttunen-questions | i-d1 | \mathit{know}(w_{0}, b, \lambda w_{0} \lambda p.p(w_{0}) \land (p = (\lambda w_{0}.\mathit{sleep}(w_{0}, j)) \lor p = (\lambda w.\lnot \mathit{sleep}(w, j))))
+karttunen-questions | i-d2 | \mathit{wonder}(w_{0}, b, \lambda w_{0} \lambda p.\exists x.p(w_{0}) \land p = (\lambda w_{0}.\mathit{date}(w_{0}, x, m)))
+karttunen-questions | i-d3 | (\forall p.p(w_{0}) \land (p = (\lambda w_{0}.\mathit{sleep}(w_{0}, j)) \lor p = (\lambda w.\lnot \mathit{sleep}(w, j))) \rightarrow \mathit{know\_that}(w_{0}, b, p)) \land (\lnot (\exists p.p(w_{0}) \land (p = (\lambda w_{0}.\mathit{sleep}(w_{0}, j)) \lor p = (\lambda w.\lnot \mathit{sleep}(w, j)))) \rightarrow \mathit{know\_that}(w_{0}, b, \lambda w.\lnot (\exists p.p(w) \land (p = (\lambda w_{0}.\mathit{sleep}(w_{0}, j)) \lor p = (\lambda w'.\lnot \mathit{sleep}(w', j))))))
+karttunen-questions | i-d4 | (\forall p.(\exists x.p(w_{0}) \land p = (\lambda w_{0}.\mathit{sleep}(w_{0}, x))) \rightarrow \mathit{know\_that}(w_{0}, b, p)) \land (\lnot (\exists p.\exists x.p(w_{0}) \land p = (\lambda w_{0}.\mathit{sleep}(w_{0}, x))) \rightarrow \mathit{know\_that}(w_{0}, b, \lambda w.\lnot (\exists p.\exists x.p(w) \land p = (\lambda w_{0}.\mathit{sleep}(w_{0}, x)))))
+karttunen-questions | i-d1 | \lambda p.\exists x.p(w_{0}) \land p = (\lambda w_{0}.\mathit{remember}(w_{0}, x, \lambda w_{0} \lambda p.\exists y.\mathit{book}(w_{0}, y) \land (\exists z.p(w_{0}) \land p = (\lambda w_{0}.\mathit{keep}(w_{0}, m, y, z)))))
+karttunen-questions | i-d2 | \lambda p.\exists x.\mathit{book}(w_{0}, x) \land (\exists y.p(w_{0}) \land p = (\lambda w_{0}.\mathit{remember}(w_{0}, y, \lambda w_{0} \lambda p.\exists z.p(w_{0}) \land p = (\lambda w_{0}.\mathit{keep}(w_{0}, m, x, z)))))
+karttunen-questions | i-d1 | \lambda p.p = (\lambda w_{0}.\mathit{cook}(w_{0}, m))
+karttunen-questions | i-d2 | \lambda p.\exists x.p = (\lambda w_{0}.\mathit{date}(w_{0}, x, m))
+krifka-nominal-reference | i-d1 | \lambda x.\mathit{girl}(x, \mathit{2})
+krifka-nominal-reference | i-d1 | F | % ============================================================
+krifka-nominal-reference | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+krifka-nominal-reference | i-d1 | F | % Requires in your document preamble:
+krifka-nominal-reference | i-d1 | F | %   \usepackage{forest}
+krifka-nominal-reference | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+krifka-nominal-reference | i-d1 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+krifka-nominal-reference | i-d1 | F | % ============================================================
+krifka-nominal-reference | i-d1 | F | % "two girls"
+krifka-nominal-reference | i-d1 | F | \begin{forest}
+krifka-nominal-reference | i-d1 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+krifka-nominal-reference | i-d1 | F |   [{\cnode{NP} \\ {$\lambda x.\mathit{girl}(x, \mathit{2})$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{FA}}
+krifka-nominal-reference | i-d1 | F |     [{\cnode{Num} \\ {$\mathit{2}$} \\ {\footnotesize $n$} \\ \crule{NN}}
+krifka-nominal-reference | i-d1 | F |       [{\textit{two} \\ {$\mathit{2}$} \\ {\footnotesize $n$}}]
+krifka-nominal-reference | i-d1 | F |     ]
+krifka-nominal-reference | i-d1 | F |     [{\cnode{N} \\ {$\lambda n \lambda x.\mathit{girl}(x, n)$} \\ {\footnotesize $\langle n,\langle e,t\rangle\rangle$} \\ \crule{NN}}
+krifka-nominal-reference | i-d1 | F |       [{\textit{girls} \\ {$\lambda n \lambda x.\mathit{girl}(x, n)$} \\ {\footnotesize $\langle n,\langle e,t\rangle\rangle$}}]
+krifka-nominal-reference | i-d1 | F |     ]
+krifka-nominal-reference | i-d1 | F |   ]
+krifka-nominal-reference | i-d1 | F | \end{forest}
+krifka-nominal-reference | i-d1 | F | 
+krifka-nominal-reference | i-d2 | \lambda x.\exists n.\mathit{cow}(x, n)
+krifka-nominal-reference | i-d3 | \lambda x.\mathit{gold}(x) \land \mathit{oz}(x) = \mathit{5}
+krifka-nominal-reference | i-d4 | \lambda x.\mathit{cattle}(x) \land \mathit{NU}(\lambda x.\mathit{cattle}(x), x) = \mathit{5}
+krifka-nominal-reference | i-d1 | \exists e.\mathit{sing}(e) \land \mathit{ag}(e, m)
+krifka-nominal-reference | i-d2 | \exists e.\exists x.(\exists x.\mathit{eat}(e) \land \mathit{pat}(e, x) \land \mathit{apple}(x, \mathit{7})) \land \mathit{ag}(e, x) \land \mathit{girl}(x, \mathit{2})
+krifka-nominal-reference | i-d1 | \lambda e.\exists x.\mathit{drink}(e) \land \mathit{pat}(e, x) \land \mathit{wine}(x)
+krifka-nominal-reference | i-d2 | \lambda e.\exists x.\mathit{drink}(e) \land \mathit{pat}(e, x) \land \mathit{glass\_of\_wine}(x, \mathit{1})
+krifka-nominal-reference | i-d3 | \lambda e.\exists x.\mathit{eat}(e) \land \mathit{pat}(e, x) \land \mathit{apple}(x, \mathit{1})
+krifka-nominal-reference | i-d4 | \lambda e.\exists x.\mathit{eat}(e) \land \mathit{pat}(e, x) \land (\exists n.\mathit{apple}(x, n))
+krifka-nominal-reference | i-d1 | \exists e.\partial(\lnot \mathit{QUA}(\lambda e.\exists x.\mathit{drink}(e) \land \mathit{pat}(e, x) \land \mathit{wine}(x))) \land (\exists x.\mathit{drink}(e) \land \mathit{pat}(e, x) \land \mathit{wine}(x)) \land \mathit{hr}(\mathit{τ}(e)) = \mathit{1} \land \mathit{ag}(e, m)
+krifka-nominal-reference | i-d2 | \exists e.\partial(\lnot \mathit{QUA}(\lambda e.\exists x.\mathit{drink}(e) \land \mathit{pat}(e, x) \land \mathit{glass\_of\_wine}(x, \mathit{1}))) \land (\exists x.\mathit{drink}(e) \land \mathit{pat}(e, x) \land \mathit{glass\_of\_wine}(x, \mathit{1})) \land \mathit{hr}(\mathit{τ}(e)) = \mathit{1} \land \mathit{ag}(e, m)
+krifka-nominal-reference | i-d3 | \exists e.(\exists x.\mathit{drink}(e) \land \mathit{pat}(e, x) \land \mathit{glass\_of\_wine}(x, \mathit{1})) \land (\exists t.\mathit{CONV}(t) \land \mathit{hr}(t) = \mathit{1} \land \mathit{τ}(e) \subseteq t) \land \mathit{ag}(e, m)
+krifka-nominal-reference | i-d1 | \exists e.\mathit{MXE}(e) \land \lnot (\exists e'.\mathit{laugh}(e') \land \mathit{ag}(e', j) \land e' \leq e)
+krifka-nominal-reference | i-d1 | \exists e.(\exists x.\mathit{write}(e) \land \mathit{pat}(e, x) \land \mathit{letter}(x, \mathit{1})) \land (\exists t.\mathit{CONV}(t) \land \mathit{hr}(t) = \mathit{1} \land \mathit{τ}(e) \subseteq t) \land \mathit{ag}(e, m)
+krifka-nominal-reference | i-d2 | \exists e.\exists x.\partial(\lnot \mathit{QUA}(\lambda e.\exists x.\mathit{eat}(e) \land \mathit{pat}(e, x) \land (\exists n.\mathit{apple}(x, n)))) \land (\exists x.\mathit{eat}(e) \land \mathit{pat}(e, x) \land (\exists n.\mathit{apple}(x, n))) \land \mathit{hr}(\mathit{τ}(e)) = \mathit{1} \land \mathit{ag}(e, x) \land \mathit{girl}(x, \mathit{2})
 krifka-telicity | i-d1 | (\exists x.\exists y.{\ast}\mathit{apple}(x) \land {\ast}\mathit{apple}(y) \land \lnot (x = y)) \land (\forall x.\forall y.{\ast}\mathit{apple}(x) \land {\ast}\mathit{apple}(y) \rightarrow {\ast}\mathit{apple}(x \oplus y))
 krifka-telicity | i-d1 | F | % ============================================================
 krifka-telicity | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
@@ -2343,6 +2510,54 @@ partee-triangle | i-d2 | \exists x.(\forall y.\mathit{king}(y) \leftrightarrow y
 partee-triangle | i-d1 | UNSOLVED
 partee-triangle | i-d1 | UNSOLVED
 partee-triangle | i-d2 | UNSOLVED
+stalnaker-conditionals | i-d1 | \mathit{ice\_pick}(\mathit{sel}(\lambda w_{0}.\mathit{do\_it}(w_{0}, b), w_{0}))
+stalnaker-conditionals | i-d1 | F | % ============================================================
+stalnaker-conditionals | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+stalnaker-conditionals | i-d1 | F | % Requires in your document preamble:
+stalnaker-conditionals | i-d1 | F | %   \usepackage{forest}
+stalnaker-conditionals | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
+stalnaker-conditionals | i-d1 | F | %   \newcommand{\crule}[1]{{\tiny\sffamily [#1]}}  % composition rule tag
+stalnaker-conditionals | i-d1 | F | % ============================================================
+stalnaker-conditionals | i-d1 | F | % "If the butler did it, an ice pick was used."
+stalnaker-conditionals | i-d1 | F | \begin{forest}
+stalnaker-conditionals | i-d1 | F |   for tree={align=center, l sep=26pt, s sep=22pt, inner sep=2pt}
+stalnaker-conditionals | i-d1 | F |   [{\cnode{S} \\ {$\mathit{ice\_pick}(\mathit{sel}(\lambda w_{0}.\mathit{do\_it}(w_{0}, b), w_{0}))$} \\ {\footnotesize $t$} \\ \crule{IFA}}
+stalnaker-conditionals | i-d1 | F |     [{\cnode{CP} \\ {$\lambda q.q(\mathit{sel}(\lambda w_{0}.\mathit{do\_it}(w_{0}, b), w_{0}))$} \\ {\footnotesize $\langle \langle s,t\rangle,t\rangle$} \\ \crule{IFA}}
+stalnaker-conditionals | i-d1 | F |       [{\textit{if} \\ {$\lambda p \lambda q.q(\mathit{sel}(p, w_{0}))$} \\ {\footnotesize $\langle \langle s,t\rangle,\langle \langle s,t\rangle,t\rangle\rangle$}}]
+stalnaker-conditionals | i-d1 | F |       [{\cnode{S} \\ {$\mathit{do\_it}(w_{0}, b)$} \\ {\footnotesize $t$} \\ \crule{FA}}
+stalnaker-conditionals | i-d1 | F |         [{\cnode{DP} \\ {$b$} \\ {\footnotesize $e$} \\ \crule{NN}}
+stalnaker-conditionals | i-d1 | F |           [{\textit{the-butler} \\ {$b$} \\ {\footnotesize $e$}}]
+stalnaker-conditionals | i-d1 | F |         ]
+stalnaker-conditionals | i-d1 | F |         [{\cnode{VP} \\ {$\lambda x.\mathit{do\_it}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$} \\ \crule{NN}}
+stalnaker-conditionals | i-d1 | F |           [{\textit{did-it} \\ {$\lambda x.\mathit{do\_it}(w_{0}, x)$} \\ {\footnotesize $\langle e,t\rangle$}}]
+stalnaker-conditionals | i-d1 | F |         ]
+stalnaker-conditionals | i-d1 | F |       ]
+stalnaker-conditionals | i-d1 | F |     ]
+stalnaker-conditionals | i-d1 | F |     [{\cnode{S} \\ {$\mathit{ice\_pick}(w_{0})$} \\ {\footnotesize $t$} \\ \crule{NN}}
+stalnaker-conditionals | i-d1 | F |       [{\textit{an-ice-pick-was-used} \\ {$\mathit{ice\_pick}(w_{0})$} \\ {\footnotesize $t$}}]
+stalnaker-conditionals | i-d1 | F |     ]
+stalnaker-conditionals | i-d1 | F |   ]
+stalnaker-conditionals | i-d1 | F | \end{forest}
+stalnaker-conditionals | i-d1 | F | 
+stalnaker-conditionals | i-d2 | \mathit{do\_it}(\mathit{sel}(\lambda w_{0}.\lnot \mathit{do\_it}(w_{0}, b), w_{0}), g)
+stalnaker-conditionals | i-d1 | \mathit{do\_it}(w_{0}, b) \lor \mathit{do\_it}(w_{0}, g)
+stalnaker-conditionals | i-d2 | \lnot \mathit{do\_it}(w_{0}, b) \rightarrow \mathit{do\_it}(w_{0}, g)
+stalnaker-conditionals | i-d3 | \mathit{do\_it}(\mathit{sel}(\lambda w_{0}.\lnot \mathit{do\_it}(w_{0}, b), w_{0}), g)
+stalnaker-conditionals | i-d1 | \lnot (\lnot \mathit{do\_it}(w_{0}, b) \rightarrow \mathit{do\_it}(w_{0}, g))
+stalnaker-conditionals | i-d2 | \lnot \mathit{do\_it}(\mathit{sel}(\lambda w_{0}.\lnot \mathit{do\_it}(w_{0}, b), w_{0}), g)
+stalnaker-conditionals | i-d1 | \lambda w.c_{1}(w) \land (\mathit{do\_it}(w, b) \lor \mathit{do\_it}(w, g))
+stalnaker-conditionals | i-d2 | \lambda w.c_{1}(w) \land \mathit{do\_it}(\mathit{sel}(\lambda w_{0}.\lnot \mathit{do\_it}(w_{0}, b), w), g)
+stalnaker-conditionals | i-d3 | \lambda w.c_{1}(w) \land (\mathit{do\_it}(w, b) \lor \mathit{do\_it}(w, g)) \land \mathit{do\_it}(\mathit{sel}(\lambda w_{0}.\lnot \mathit{do\_it}(w_{0}, b), w), g)
+stalnaker-conditionals | i-d1 | \mathit{ice\_pick}(\mathit{sel}(\lambda w_{0}.\mathit{do\_it}(w_{0}, b), w_{0}))
+stalnaker-conditionals | i-d2 | \lnot \mathit{do\_it}(\mathit{sel}(\lambda w_{0}.\lnot \mathit{ice\_pick}(w_{0}), w_{0}), b)
+stalnaker-conditionals | i-d3 | \mathit{do\_it}(\mathit{sel}(\lambda w_{0}.\mathit{do\_it}(w_{0}, \mathit{md}), w_{0}), b)
+stalnaker-conditionals | i-d4 | \mathit{ice\_pick}(\mathit{sel}(\lambda w_{0}.\mathit{do\_it}(w_{0}, b), w_{0}))
+stalnaker-conditionals | i-d5 | \mathit{ice\_pick}(\mathit{sel}(\lambda w_{0}.\mathit{do\_it}(w_{0}, \mathit{md}), w_{0}))
+stalnaker-conditionals | i-d1 | \mathit{killed}(\mathit{sel}(\lambda w_{0}.\mathit{precautions}(w_{0}), w_{0}))
+stalnaker-conditionals | i-d2 | \lnot \mathit{killed}(\mathit{sel}(\lambda w_{0}.\lnot \mathit{precautions}(w_{0}), w_{0}))
+stalnaker-conditionals | i-d1 | \lnot \mathit{ice\_pick}(\mathit{sel}(\lambda w_{0}.\mathit{do\_it}(w_{0}, b), w_{0}))
+stalnaker-conditionals | i-d2 | \lnot \mathit{ice\_pick}(\mathit{sel}(\lambda w_{0}.\mathit{do\_it}(w_{0}, b), w_{0}))
+stalnaker-conditionals | i-d3 | \mathit{do\_it}(\mathit{sel}(\lambda w_{0}.\lnot \mathit{do\_it}(w_{0}, \mathit{md}), \mathit{sel}(\lambda w_{0}.\lnot \mathit{do\_it}(w_{0}, b), w_{0})), g)
 vfh1-intensions | i-ex13 | \exists x.\mathit{patient}(w_{0}, x) \land \mathit{gardener}(w_{0}, x) \land \mathit{live\_at}(w_{0}, x, \mathit{hill\_house})
 vfh1-intensions | i-ex13 | F | % ============================================================
 vfh1-intensions | i-ex13 | F | % COMPOSE derivation export — compose.tstephen.com

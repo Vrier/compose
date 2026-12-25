@@ -116,6 +116,13 @@ function snapshot() {
   return lines.sort().join('\n') + '\n';
 }
 
+/* S180: brackets where ∧ and ∨ meet. The printer gave both the same precedence
+   and the parser does not, so p ∧ (q ∨ r) was shown as another formula. */
+for (const [src, want] of [['p & [q ∨ r]', 'p ∧ (q ∨ r)'], ['[p ∨ q] & r', '(p ∨ q) ∧ r'], ['[p & q] ∨ r', 'p ∧ q ∨ r'], ['[p ∨ q] -> r', 'p ∨ q → r'], ['[p -> q] -> r', '(p → q) → r'], ['p & [q -> r]', 'p ∧ (q → r)']]) {
+  const got = E.toStr(E.parse(E.asciiToUnicode(src)));
+  if (got !== want || !E.alphaEqual(E.parse(got), E.parse(E.asciiToUnicode(src)))) { console.error(`✗ PRINTER: ${src} is shown as ${got}, not ${want}`); process.exit(1); }
+}
+
 const snap = snapshot();
 const count = snap.trim().split('\n').length;
 

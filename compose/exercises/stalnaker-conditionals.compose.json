@@ -1,0 +1,399 @@
+{
+  "compose": 1,
+  "id": "stalnaker-conditionals",
+  "title": "Stalnaker 1975: Indicative Conditionals",
+  "subtitle": "A selection function in place of the truth table, and what assertion does to a context",
+  "notation": "cc",
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "b g md",
+      "s": "w0",
+      "<<s,t>,<s,s>>": "sel"
+    },
+    "variables": {
+      "e": "x y z",
+      "s": "w w' w''",
+      "st": "p q c1 C",
+      "t": "u v"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "the-butler"
+      ],
+      "denotation": "b",
+      "displayAs": "the butler"
+    },
+    {
+      "words": [
+        "the-gardener"
+      ],
+      "denotation": "g",
+      "displayAs": "the gardener"
+    },
+    {
+      "words": [
+        "the-maid"
+      ],
+      "denotation": "md",
+      "displayAs": "the maid"
+    },
+    {
+      "words": [
+        "did-it"
+      ],
+      "denotation": "Lx.do_it(w0,x)",
+      "displayAs": "did it"
+    },
+    {
+      "words": [
+        "an-ice-pick-was-used"
+      ],
+      "denotation": "ice_pick(w0)",
+      "displayAs": "an ice pick was used"
+    },
+    {
+      "words": [
+        "I-am-killed"
+      ],
+      "denotation": "killed(w0)",
+      "displayAs": "I am killed"
+    },
+    {
+      "words": [
+        "I-take-precautions"
+      ],
+      "denotation": "precautions(w0)",
+      "displayAs": "I take precautions"
+    },
+    {
+      "words": [
+        "not"
+      ],
+      "denotation": "Lu.~u"
+    },
+    {
+      "words": [
+        "or"
+      ],
+      "denotation": "Lu.Lv.[v ∨ u]"
+    },
+    {
+      "words": [
+        "if"
+      ],
+      "denotation": "Lp.Lq.q(sel(p)(w0))"
+    },
+    {
+      "words": [
+        "if_MAT"
+      ],
+      "denotation": "Lp.Lq.[p(w0) -> q(w0)]",
+      "displayAs": "if"
+    },
+    {
+      "words": [
+        "CONTEXT"
+      ],
+      "denotation": "c1"
+    },
+    {
+      "words": [
+        "ASSERT"
+      ],
+      "denotation": "Lp.LC.Lw.[C(w) & p(w)]"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "functionApplication": true,
+      "predicateModification": false,
+      "nonBranchingNodes": true,
+      "predicateAbstraction": false,
+      "intensionalFunctionApplication": true
+    }
+  },
+  "exercises": [
+    {
+      "id": "g1",
+      "title": "A. The selection function",
+      "instructions": "sel(p)(w) is the world most like w among those in which p is true, and w itself if p is true there. A conditional is true at w0 when its consequent is true at the world its antecedent selects. \"If\" takes the intensions of both clauses, by Intensional Function Application twice.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.S [.CP if [.S [.DP the-butler ] [.VP did-it ] ] ] [.S an-ice-pick-was-used ] ]",
+          "sentence": "If the butler did it, an ice pick was used.",
+          "targets": [
+            "ice_pick(sel(Lw.do_it(w,b))(w0))"
+          ],
+          "reading": {
+            "section": "1"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.S [.CP if [.S [.Neg not ] [.S [.DP the-butler ] [.VP did-it ] ] ] ] [.S [.DP the-gardener ] [.VP did-it ] ] ]",
+          "sentence": "If the butler didn't do it, the gardener did.",
+          "targets": [
+            "do_it(sel(Lw.~do_it(w,b))(w0),g)"
+          ],
+          "reading": {
+            "section": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g2",
+      "title": "B. The direct argument",
+      "instructions": "The premise is the disjunction. The conclusion is derived twice, with the material conditional and with the selection function. On the first entry the conclusion is equivalent to the premise. On the second it says something of one world, which may differ from w0, and the premise does not entail it.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.S [.S [.DP the-butler ] [.VP did-it ] ] [.OrP or [.S [.DP the-gardener ] [.VP did-it ] ] ] ]",
+          "sentence": "Either the butler or the gardener did it.",
+          "targets": [
+            "do_it(w0,b) ∨ do_it(w0,g)"
+          ],
+          "reading": {
+            "section": "2"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.S [.CP if_MAT [.S [.Neg not ] [.S [.DP the-butler ] [.VP did-it ] ] ] ] [.S [.DP the-gardener ] [.VP did-it ] ] ]",
+          "sentence": "If the butler didn't do it, the gardener did. (material conditional)",
+          "targets": [
+            "~do_it(w0,b) -> do_it(w0,g)"
+          ],
+          "reading": {
+            "section": "2"
+          }
+        },
+        {
+          "id": "d3",
+          "tree": "[.S [.CP if [.S [.Neg not ] [.S [.DP the-butler ] [.VP did-it ] ] ] ] [.S [.DP the-gardener ] [.VP did-it ] ] ]",
+          "sentence": "If the butler didn't do it, the gardener did. (selection function)",
+          "targets": [
+            "do_it(sel(Lw.~do_it(w,b))(w0),g)"
+          ],
+          "reading": {
+            "section": "2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g3",
+      "title": "C. Denying a conditional",
+      "instructions": "To deny the material conditional is to say that its antecedent is true and its consequent false, so the first result entails that the butler is innocent. With the selection function the denial leaves the actual world open.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.S [.Neg not ] [.S [.CP if_MAT [.S [.Neg not ] [.S [.DP the-butler ] [.VP did-it ] ] ] ] [.S [.DP the-gardener ] [.VP did-it ] ] ] ]",
+          "sentence": "It is not the case that if the butler didn't do it, the gardener did. (material conditional)",
+          "targets": [
+            "~[~do_it(w0,b) -> do_it(w0,g)]"
+          ],
+          "reading": {
+            "section": "3"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.S [.Neg not ] [.S [.CP if [.S [.Neg not ] [.S [.DP the-butler ] [.VP did-it ] ] ] ] [.S [.DP the-gardener ] [.VP did-it ] ] ] ]",
+          "sentence": "It is not the case that if the butler didn't do it, the gardener did. (selection function)",
+          "targets": [
+            "~do_it(sel(Lw.~do_it(w,b))(w0),g)"
+          ],
+          "reading": {
+            "section": "3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g4",
+      "title": "D. Assertion and the context",
+      "instructions": "A context is represented by the set of worlds that the speakers take to be open, c1. An assertion leaves in the set the worlds where the asserted proposition is true. ASSERT takes the proposition and then the context. In the last item the disjunction is asserted first and the conditional second. If the context leaves open that the butler is innocent and every selection stays within it, as the paper asks, the second step takes no more worlds away. This is why the inference is reasonable.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.C CONTEXT [.A ASSERT [.S [.S [.DP the-butler ] [.VP did-it ] ] [.OrP or [.S [.DP the-gardener ] [.VP did-it ] ] ] ] ] ]",
+          "sentence": "Either the butler or the gardener did it. (the context after it)",
+          "targets": [
+            "Lw.[c1(w) & [do_it(w,b) ∨ do_it(w,g)]]"
+          ],
+          "reading": {
+            "section": "4"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.C CONTEXT [.A ASSERT [.S [.CP if [.S [.Neg not ] [.S [.DP the-butler ] [.VP did-it ] ] ] ] [.S [.DP the-gardener ] [.VP did-it ] ] ] ] ]",
+          "sentence": "If the butler didn't do it, the gardener did. (the context after it)",
+          "targets": [
+            "Lw.[c1(w) & do_it(sel(Lw'.~do_it(w',b))(w),g)]"
+          ],
+          "reading": {
+            "section": "4"
+          }
+        },
+        {
+          "id": "d3",
+          "tree": "[.C [.C CONTEXT [.A ASSERT [.S [.S [.DP the-butler ] [.VP did-it ] ] [.OrP or [.S [.DP the-gardener ] [.VP did-it ] ] ] ] ] ] [.A ASSERT [.S [.CP if [.S [.Neg not ] [.S [.DP the-butler ] [.VP did-it ] ] ] ] [.S [.DP the-gardener ] [.VP did-it ] ] ] ] ]",
+          "sentence": "Either the butler or the gardener did it. If the butler didn't do it, the gardener did.",
+          "targets": [
+            "Lw.[[c1(w) & [do_it(w,b) ∨ do_it(w,g)]] & do_it(sel(Lw'.~do_it(w',b))(w),g)]"
+          ],
+          "reading": {
+            "section": "4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g5",
+      "title": "E. Contraposition and hypothetical syllogism",
+      "instructions": "Two forms of argument that hold for the material conditional and fail for this one. The first two items are a conditional and its contrapositive. The last three are the premises and the conclusion of a syllogism. Each conditional looks at the world its own antecedent selects, so the worlds need not be the same.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.S [.CP if [.S [.DP the-butler ] [.VP did-it ] ] ] [.S an-ice-pick-was-used ] ]",
+          "sentence": "If the butler did it, an ice pick was used.",
+          "targets": [
+            "ice_pick(sel(Lw.do_it(w,b))(w0))"
+          ],
+          "reading": {
+            "section": "5"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.S [.CP if [.S [.Neg not ] [.S an-ice-pick-was-used ] ] ] [.S [.Neg not ] [.S [.DP the-butler ] [.VP did-it ] ] ] ]",
+          "sentence": "If no ice pick was used, the butler didn't do it.",
+          "targets": [
+            "~do_it(sel(Lw.~ice_pick(w))(w0),b)"
+          ],
+          "reading": {
+            "section": "5"
+          }
+        },
+        {
+          "id": "d3",
+          "tree": "[.S [.CP if [.S [.DP the-maid ] [.VP did-it ] ] ] [.S [.DP the-butler ] [.VP did-it ] ] ]",
+          "sentence": "If the maid did it, the butler did it. (first premise)",
+          "targets": [
+            "do_it(sel(Lw.do_it(w,md))(w0),b)"
+          ],
+          "reading": {
+            "section": "5"
+          }
+        },
+        {
+          "id": "d4",
+          "tree": "[.S [.CP if [.S [.DP the-butler ] [.VP did-it ] ] ] [.S an-ice-pick-was-used ] ]",
+          "sentence": "If the butler did it, an ice pick was used. (second premise)",
+          "targets": [
+            "ice_pick(sel(Lw.do_it(w,b))(w0))"
+          ],
+          "reading": {
+            "section": "5"
+          }
+        },
+        {
+          "id": "d5",
+          "tree": "[.S [.CP if [.S [.DP the-maid ] [.VP did-it ] ] ] [.S an-ice-pick-was-used ] ]",
+          "sentence": "If the maid did it, an ice pick was used. (conclusion)",
+          "targets": [
+            "ice_pick(sel(Lw.do_it(w,md))(w0))"
+          ],
+          "reading": {
+            "section": "5"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g6",
+      "title": "F. The argument for fatalism",
+      "instructions": "The argument supposes first that the speaker will be killed and then that the speaker will not, and draws a conditional from each supposition. Each step is a reasonable inference within its own supposition. The conditionals are not entailed by what is supposed, so nothing follows once the suppositions are dropped.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.S [.CP if [.S I-take-precautions ] ] [.S I-am-killed ] ]",
+          "sentence": "If I take precautions, I am killed.",
+          "targets": [
+            "killed(sel(Lw.precautions(w))(w0))"
+          ],
+          "reading": {
+            "section": "6"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.S [.CP if [.S [.Neg not ] [.S I-take-precautions ] ] ] [.S [.Neg not ] [.S I-am-killed ] ] ]",
+          "sentence": "If I don't take precautions, I am not killed.",
+          "targets": [
+            "~killed(sel(Lw.~precautions(w))(w0))"
+          ],
+          "reading": {
+            "section": "6"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g7",
+      "title": "G. Supplement: negation, and one conditional inside another",
+      "instructions": "The selected world is a single world, so negation over the conditional and negation in its consequent come to the same formula: derive both. In the last item the second \"if\" stands in the consequent of the first, and its selection starts from the world that the first has selected.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.S [.Neg not ] [.S [.CP if [.S [.DP the-butler ] [.VP did-it ] ] ] [.S an-ice-pick-was-used ] ] ]",
+          "sentence": "It is not the case that if the butler did it, an ice pick was used.",
+          "targets": [
+            "~ice_pick(sel(Lw.do_it(w,b))(w0))"
+          ],
+          "reading": {
+            "section": "7"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.S [.CP if [.S [.DP the-butler ] [.VP did-it ] ] ] [.S [.Neg not ] [.S an-ice-pick-was-used ] ] ]",
+          "sentence": "If the butler did it, no ice pick was used.",
+          "targets": [
+            "~ice_pick(sel(Lw.do_it(w,b))(w0))"
+          ],
+          "reading": {
+            "section": "7"
+          }
+        },
+        {
+          "id": "d3",
+          "tree": "[.S [.CP if [.S [.Neg not ] [.S [.DP the-butler ] [.VP did-it ] ] ] ] [.S [.CP if [.S [.Neg not ] [.S [.DP the-maid ] [.VP did-it ] ] ] ] [.S [.DP the-gardener ] [.VP did-it ] ] ] ]",
+          "sentence": "If the butler didn't do it, then if the maid didn't do it, the gardener did.",
+          "targets": [
+            "do_it(sel(Lw.~do_it(w,md))(sel(Lw.~do_it(w,b))(w0)),g)"
+          ],
+          "reading": {
+            "section": "7"
+          }
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "author": "Thomas Stephen",
+    "source": "after Stalnaker 1975, Indicative Conditionals, Philosophia 5, 269–286",
+    "license": "MIT",
+    "difficulty": "challenge"
+  },
+  "reading": {
+    "format": "latex",
+    "markdown": "# Stalnaker 1975 · Indicative Conditionals\n\nCompanion to Robert Stalnaker, \"Indicative Conditionals\" (*Philosophia* 5, 1975,\n269–286). The summary is in our words. The paper gives no compositional fragment:\nthe entries and trees are this worksheet's, on the truth clause the paper states.\n\n## 1 The selection function\n\nA selection function takes a proposition A and a world w and gives a world where A is\ntrue, the one most like w in the respects that matter in the context. If A is true at w,\nthe world selected is w. The conditional *if A, B* is true at w when B is true at\nthe selected world.\n\nRendering note: the function is `sel`, of type `⟨⟨s,t⟩,⟨s,s⟩⟩`, and\n*if* is `λp.λq.q(sel(p)(w0))`. Where A is impossible there is nothing to select. The\npaper counts such conditionals as true, and the worksheet leaves the case out.\n\n## 2 The direct argument\n\nFrom a disjunction one passes without hesitation to a conditional: one of two people did\nit, so if the first did not, the second did. If the inference is valid, the conditional is\nentailed by the disjunction, and it is then no stronger than the material conditional.\nThe material conditional has well-known consequences that seem absurd, such as that a\nfalse antecedent is enough to make it true.\n\nThe paper's way out is to say that the inference is reasonable and not valid. Section 4\nhas the difference.\n\n## 3 Denying a conditional\n\nA second difficulty for the material conditional comes from denials. Whoever denies *if\nthe butler didn't do it, the gardener did* does not thereby say that neither of them did\nit, and that is what the negated material conditional says. With the selection\nfunction the denial says that at the selected world the gardener did not do it.\n\n## 4 Assertion, context and reasonable inference\n\nThe context of a conversation is a set of worlds, those compatible with what is taken for\ngranted. To assert P is to propose to keep only the worlds of the context where P is true.\n\nAn inference is **reasonable** when, in every context in which the premises can be\nasserted, the context that results from asserting them entails the conclusion. An inference\nis **valid** when the conclusion is true in every world in which the premises are.\n\nTwo constraints on contexts make the direct argument reasonable.\n\n1. For an indicative conditional, the world selected from a world in the context is\n   itself in the context, if it can be. The subjunctive is a sign that the constraint\n   is given up.\n2. A disjunction can be asserted only if the context leaves open each disjunct without the\n   other.\n\nAfter the disjunction is accepted, every world of the context is one where the butler or the\ngardener did it, and by the second constraint there are some where the butler did not. By the\nfirst, the world selected is one of these. There the gardener did it. So the\nconditional is true throughout the context.\n\nRendering note: ASSERT is `λp.λC.λw.[C(w) ∧ p(w)]`. The constraints are on\ncontexts and are no part of any truth conditions, so they do not show in the formulas.\n\n## 5 Contraposition and hypothetical syllogism\n\nNeither is valid with a selection function. The contrapositive selects a world without an\nice pick, and the original conditional says nothing of it. In the syllogism the maid-world and\nthe butler-world can be different worlds. Both forms are reasonable, by the same\nconstraint on selection, when the conclusion can be asserted in the context.\n\n## 6 The argument for fatalism\n\nEither I will be killed or I will not. Suppose I will. Then I will be even if I take\nprecautions, so precautions are useless. Suppose I will not. Then I will not be even if I\ntake none, so they are unnecessary. In either case there is no point in them.\n\nThe steps from each supposition to its conditional are reasonable and not valid. Reasoning\nby cases is good for entailment. It does not carry over to reasonable\ninference, for each conditional is acceptable only in a context where its supposition has been\naccepted.\n\n## 7 Supplement: negation, and conditionals in the consequent\n\nThis group is ours. Since one world is selected, negation passes through the\nconditional, and for any A and B one of *if A, B* and *if A, not B* is true. This is\nconditional excluded middle, a principle that separates this theory from Lewis's\n(1973), where a conditional quantifies over worlds.\n\nA conditional in the consequent is evaluated at the world the outer antecedent selects. That\nworld need not be one where both antecedents hold after the second selection: `sel` looks\nfor the world most like the first one in which the maid did not do it, and the first\nantecedent plays no further part.\n\n## Credits\n\nStalnaker, R. (1975). Indicative conditionals. *Philosophia* 5, 269–286. Stalnaker, R. (1968). A\ntheory of conditionals. In N. Rescher (ed.), *Studies in Logical Theory*, 98–112.\nLewis, D. (1973). *Counterfactuals*. For a commentary see F. Cariani in McNally & Szabó (eds.),\n*A Reader's Guide to Classic Papers in Formal Semantics* (Springer, 2022),\nch. 20.\n"
+  }
+}

@@ -215,7 +215,7 @@ searching for its title, chapter or book in the app. No account needed:</p>
 <li><a href="/?code=${CODE_BY_KEY.hk}">Heim &amp; Kratzer companion</a> — code <code>${CODE_BY_KEY.hk}</code></li>
 <li><a href="/?code=${CODE_BY_KEY.aps}">Altshuler, Parsons &amp; Schwarzschild companion</a> (chapters 3–5) — code <code>${CODE_BY_KEY.aps}</code></li>
 <!--if:vfh--><li><a href="/?code=${CODE_BY_KEY.vfh}">von Fintel &amp; Heim companion</a> (<em>Intensional Semantics</em>, chapters 1–6 and 8) — code <code>${CODE_BY_KEY.vfh}</code></li><!--end:vfh-->
-<li><a href="/?code=${CODE_BY_KEY.papers}">Classic papers</a> (Partee 1986, Partee &amp; Rooth 1983, Montague's PTQ, Davidson 1967, Krifka 1998, Barwise &amp; Cooper 1981, Link 1983) — code <code>${CODE_BY_KEY.papers}</code></li>
+<li><a href="/?code=${CODE_BY_KEY.papers}">Classic papers</a> (Partee 1986, Partee &amp; Rooth 1983, Montague's PTQ, Davidson 1967, Stalnaker 1975, Carlson 1977, Karttunen 1977, Barwise &amp; Cooper 1981, Link 1983, Bach 1986, Krifka 1989 and 1998) — code <code>${CODE_BY_KEY.papers}</code></li>
 <li><a href="/editor/">/editor</a> — the worksheet editor: write and export .compose.json worksheets without an account. Signed-in instructors also find it under <b>For instructors</b>, with the pages for hosting worksheets for a class — see the <a href="/guide/">guide</a></li>
 <li><a href="/files/">/files</a> — download every worksheet and bundle as .compose.json, plus the full site map</li>
 <li><a href="/guide/">/guide</a> — the instructor guide: what students see, authoring, sharing codes, and hosting your own course (per-chapter codes are listed there)</li>
@@ -266,7 +266,8 @@ Daniel Altshuler, Terence Parsons &amp; Roger Schwarzschild's <em>A Course in
 Semantics</em> (2019)<!--if:vfh--> and Kai von Fintel &amp; Irene Heim's lecture notes
 <a href="https://github.com/fintelkai/fintel-heim-intensional-notes"><em>Intensional
 Semantics</em></a> (MIT, 1997–2023)<!--end:vfh-->, plus a classic-papers shelf: Partee (1986), Partee &amp; Rooth (1983), Montague's PTQ (1973), Davidson
-(1967), Krifka (1998), Barwise &amp; Cooper (1981) and Link (1983). The textbook
+(1967), Stalnaker (1975), Carlson (1977), Karttunen (1977), Barwise &amp;
+Cooper (1981), Link (1983), Bach (1986) and Krifka (1989, 1998). The textbook
 companions follow the books in their own words and quote them briefly, with
 section references. The exercises are marked with the sections they practise.
 <!--if:vfh-->The von Fintel &amp; Heim worksheets take their structures, lexical entries and

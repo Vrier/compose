@@ -107,11 +107,25 @@
       "url": "/?code=7749BC"
     },
     {
+      "code": "P79ZU3",
+      "kind": "worksheet",
+      "key": "bach-events",
+      "title": "Bach 1986: The Algebra of Events",
+      "url": "/?code=P79ZU3"
+    },
+    {
       "code": "VRAQC9",
       "kind": "worksheet",
       "key": "barwise-cooper",
       "title": "Barwise & Cooper 1981: Generalized Quantifiers and Natural Language",
       "url": "/?code=VRAQC9"
+    },
+    {
+      "code": "T5W476",
+      "kind": "worksheet",
+      "key": "carlson-bare-plurals",
+      "title": "Carlson 1977: A Unified Analysis of the English Bare Plural",
+      "url": "/?code=T5W476"
     },
     {
       "code": "ZTVEGQ",
@@ -456,6 +470,20 @@
       "url": "/?code=AVZ5MK"
     },
     {
+      "code": "A6SYIN",
+      "kind": "worksheet",
+      "key": "karttunen-questions",
+      "title": "Karttunen 1977: Syntax and Semantics of Questions",
+      "url": "/?code=A6SYIN"
+    },
+    {
+      "code": "XFMH6T",
+      "kind": "worksheet",
+      "key": "krifka-nominal-reference",
+      "title": "Krifka 1989: Nominal Reference, Temporal Constitution and Quantification",
+      "url": "/?code=XFMH6T"
+    },
+    {
       "code": "XVCBZZ",
       "kind": "worksheet",
       "key": "krifka-telicity",
@@ -496,6 +524,13 @@
       "key": "partee-triangle",
       "title": "Partee 1986: The Type-Shifting Triangle",
       "url": "/?code=6GEFQ4"
+    },
+    {
+      "code": "PZ4E6U",
+      "kind": "worksheet",
+      "key": "stalnaker-conditionals",
+      "title": "Stalnaker 1975: Indicative Conditionals",
+      "url": "/?code=PZ4E6U"
     },
     {
       "code": "GZXNXB",
@@ -876,6 +911,41 @@
       "key": "papers/link",
       "title": "Link 1983: Plurals and Mass Terms",
       "url": "/?code=SBG4MN"
+    },
+    {
+      "code": "42ZFCT",
+      "kind": "chapter",
+      "key": "papers/stalnaker",
+      "title": "Stalnaker 1975: Indicative Conditionals",
+      "url": "/?code=42ZFCT"
+    },
+    {
+      "code": "5JE9Q6",
+      "kind": "chapter",
+      "key": "papers/carlson",
+      "title": "Carlson 1977: Bare Plurals",
+      "url": "/?code=5JE9Q6"
+    },
+    {
+      "code": "7H9FHQ",
+      "kind": "chapter",
+      "key": "papers/karttunen",
+      "title": "Karttunen 1977: Questions",
+      "url": "/?code=7H9FHQ"
+    },
+    {
+      "code": "8IWC68",
+      "kind": "chapter",
+      "key": "papers/bach",
+      "title": "Bach 1986: The Algebra of Events",
+      "url": "/?code=8IWC68"
+    },
+    {
+      "code": "SNY99K",
+      "kind": "chapter",
+      "key": "papers/krifka-1989",
+      "title": "Krifka 1989: Nominal Reference",
+      "url": "/?code=SNY99K"
     },
     {
       "code": "KT6WF4",

@@ -979,7 +979,8 @@
   const isFun = (t) => t && typeof t === 'object' && t.from !== undefined;
 
   // ---- pretty printer (HTML, journal style) -------------------------------
-  // Precedence for bracketing: atom/app 5, ¬ 4, cmp 3, ∧ 2, ∨ 2, → 1, ↔ 0
+  // Precedence for bracketing: atom/app 5, ¬ 4, cmp 3, ∧ 2, ∨ 1.5, → 1, ↔ 0
+  // (S180: ∨ had 2, so p ∧ (q ∨ r) was printed without its brackets and read as (p ∧ q) ∨ r.)
   function prec(e) {
     switch (e.t) {
       case 'sym': case 'app': return 5;
@@ -988,7 +989,7 @@
         if (CMP_OPS.includes(e.op)) return 3;
         if (TIGHT_OPS.includes(e.op) || e.op === '⊓') return 4; // ⊕ ∩ ∪ · and ⊓ bind tighter than comparison
         if (e.op === '∧') return 2;
-        if (e.op === '∨') return 2;
+        if (e.op === '∨') return 1.5;
         if (e.op === '→') return 1;
         return 0;
       case 'star': return 5;
@@ -1108,7 +1109,7 @@
         if (colonDef(e)) return '<span class="lx-presup">' + toHTML(e.cond, 3) + '</span>' + T('<span class="lx-colon"> : </span>') + toHTML(e.e, 0);
         return render(keepO(Bin('∧', keepO(Partial(e.cond), e), e.e), e));
       }
-      case 'bin': return toHTML(e.l, prec(e) + (e.op === '→' || e.op === '↔' ? 1 : 0)) + op(opClass(e.op), opGlyph(e.op)) + (_lk ? '<wbr>' : '') + toHTML(e.r, prec(e));
+      case 'bin': return toHTML(e.l, prec(e) + (e.op === '→' || e.op === '↔' ? 0.5 : 0)) + op(opClass(e.op), opGlyph(e.op)) + (_lk ? '<wbr>' : '') + toHTML(e.r, prec(e));
       case 'lam': {
         // partial λ (H&K): λx : φ . ψ
         if (e.dom) return lkBind([{ v: e.v, e, html: '<span class="lx-binder">λ' + varNoItalic(e.v) + '</span>' }], () => T('<span class="lx-colon"> : </span>') + toHTML(e.dom, 1) + T('<span class="lx-dot"> . </span>') + toHTML(e.body, 0));
@@ -1147,7 +1148,7 @@
       case 'gsum': s = '⊕' + toStr(e.e, 5); break;
       case 'card': s = '|' + toStr(e.e, 0) + '|'; break;
       case 'def': s = colonDef(e) ? (toStr(e.cond, 3) + ' : ' + toStr(e.e, 0)) : ('∂(' + toStr(e.cond, 0) + ') ∧ ' + toStr(e.e, 2)); break;
-      case 'bin': s = toStr(e.l, prec(e) + (e.op === '→' || e.op === '↔' ? 1 : 0)) + ' ' + opGlyph(e.op) + ' ' + toStr(e.r, prec(e)); break;
+      case 'bin': s = toStr(e.l, prec(e) + (e.op === '→' || e.op === '↔' ? 0.5 : 0)) + ' ' + opGlyph(e.op) + ' ' + toStr(e.r, prec(e)); break;
       case 'lam': { if (e.dom) { s = 'λ' + boundName(e.v) + ' : ' + toStr(e.dom, 1) + ' . ' + toStr(e.body, 0); break; } let chain = [], cur = e; while (cur.t === 'lam' && !cur.dom) { chain.push(cur.v); cur = cur.body; } s = chain.map((v) => 'λ' + boundName(v)).join('') + '.' + toStr(cur, 0); break; }
       case 'quant': s = e.q + boundName(e.v) + '.' + toStr(e.body, 0); break;
     }
@@ -1197,7 +1198,7 @@
       case 'gsum': s = '{\\textstyle\\bigoplus}' + toLaTeX(e.e, 5); break;
       case 'card': s = '\\lvert ' + toLaTeX(e.e, 0) + '\\rvert'; break;
       case 'def': s = colonDef(e) ? (toLaTeX(e.cond, 3) + ' : ' + toLaTeX(e.e, 0)) : ('\\partial(' + toLaTeX(e.cond, 0) + ') \\land ' + toLaTeX(e.e, 2)); break;
-      case 'bin': s = toLaTeX(e.l, prec(e) + (e.op === '→' || e.op === '↔' ? 1 : 0)) + ' ' + (LATEX_OPS[e.op] || latexEscape(e.op)) + ' ' + toLaTeX(e.r, prec(e)); break;
+      case 'bin': s = toLaTeX(e.l, prec(e) + (e.op === '→' || e.op === '↔' ? 0.5 : 0)) + ' ' + (LATEX_OPS[e.op] || latexEscape(e.op)) + ' ' + toLaTeX(e.r, prec(e)); break;
       case 'lam': {
         if (e.dom) { s = '\\lambda ' + symLaTeX(e.v) + ' : ' + toLaTeX(e.dom, 1) + ' \\,.\\, ' + toLaTeX(e.body, 0); break; }
         let chain = [], cur = e;

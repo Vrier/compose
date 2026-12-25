@@ -1,0 +1,496 @@
+{
+  "compose": 1,
+  "id": "karttunen-questions",
+  "title": "Karttunen 1977: Syntax and Semantics of Questions",
+  "subtitle": "Proto-questions, whether, wh-phrases quantified in, and the verbs that embed them",
+  "notation": "cc",
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "m j b",
+      "s": "w0"
+    },
+    "variables": {
+      "e": "x y z",
+      "s": "w w' w''",
+      "st": "p q r",
+      "et": "P Q",
+      "t": "u v",
+      "<<s,t>,t>": "F G",
+      "<<e,t>,t>": "T",
+      "<e,<<s,t>,t>>": "K",
+      "<s,<<s,t>,t>>": "H"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Mary"
+      ],
+      "denotation": "m"
+    },
+    {
+      "words": [
+        "John"
+      ],
+      "denotation": "j"
+    },
+    {
+      "words": [
+        "Bill"
+      ],
+      "denotation": "b"
+    },
+    {
+      "words": [
+        "cooks"
+      ],
+      "denotation": "Lx.cook(w0,x)"
+    },
+    {
+      "words": [
+        "sleeps"
+      ],
+      "denotation": "Lx.sleep(w0,x)"
+    },
+    {
+      "words": [
+        "smokes"
+      ],
+      "denotation": "Lx.smoke(w0,x)"
+    },
+    {
+      "words": [
+        "drinks"
+      ],
+      "denotation": "Lx.drink(w0,x)"
+    },
+    {
+      "words": [
+        "eats-out"
+      ],
+      "denotation": "Lx.eat_out(w0,x)",
+      "displayAs": "eats out"
+    },
+    {
+      "words": [
+        "dates"
+      ],
+      "denotation": "Ly.Lx.date(w0,x,y)"
+    },
+    {
+      "words": [
+        "reads"
+      ],
+      "denotation": "Ly.Lx.read(w0,x,y)"
+    },
+    {
+      "words": [
+        "deserves"
+      ],
+      "denotation": "Ly.Lx.deserve(w0,x,y)"
+    },
+    {
+      "words": [
+        "keeps"
+      ],
+      "denotation": "Lz.Ly.Lx.keep(w0,x,y,z)"
+    },
+    {
+      "words": [
+        "girl"
+      ],
+      "denotation": "Lx.girl(w0,x)"
+    },
+    {
+      "words": [
+        "book"
+      ],
+      "denotation": "Lx.book(w0,x)"
+    },
+    {
+      "words": [
+        "grade"
+      ],
+      "denotation": "Lx.grade(w0,x)"
+    },
+    {
+      "words": [
+        "student"
+      ],
+      "denotation": "Lx.student(w0,x)"
+    },
+    {
+      "words": [
+        "every"
+      ],
+      "denotation": "LP.LQ.Ax[P(x) -> Q(x)]"
+    },
+    {
+      "words": [
+        "?"
+      ],
+      "denotation": "Lq.Lp.[p(w0) & p = q]"
+    },
+    {
+      "words": [
+        "whether_YN"
+      ],
+      "denotation": "Lq.Lp.[p(w0) & [p = q ∨ p = Lw.~q(w)]]",
+      "displayAs": "whether"
+    },
+    {
+      "words": [
+        "whether_ALT"
+      ],
+      "denotation": "LF.F",
+      "displayAs": "whether"
+    },
+    {
+      "words": [
+        "or_Q"
+      ],
+      "denotation": "LF.LG.Lp.[G(p) ∨ F(p)]",
+      "displayAs": "or"
+    },
+    {
+      "words": [
+        "or_S"
+      ],
+      "denotation": "Lu.Lv.[v ∨ u]",
+      "displayAs": "or"
+    },
+    {
+      "words": [
+        "who",
+        "what",
+        "where"
+      ],
+      "denotation": "LP.Ex[P(x)]"
+    },
+    {
+      "words": [
+        "which",
+        "what_D"
+      ],
+      "denotation": "LP.LQ.Ex[P(x) & Q(x)]"
+    },
+    {
+      "words": [
+        "WHQ"
+      ],
+      "denotation": "LT.LK.Lp.T(Lx.K(x)(p))"
+    },
+    {
+      "words": [
+        "knows"
+      ],
+      "denotation": "LH.Lx.know(w0,x,H)"
+    },
+    {
+      "words": [
+        "wonders"
+      ],
+      "denotation": "LH.Lx.wonder(w0,x,H)"
+    },
+    {
+      "words": [
+        "remembers"
+      ],
+      "denotation": "LH.Lx.remember(w0,x,H)"
+    },
+    {
+      "words": [
+        "knows_POST"
+      ],
+      "denotation": "LH.Lx.[Ap[H(w0)(p) -> know_that(w0,x,p)] & [~Ep[H(w0)(p)] -> know_that(w0,x,Lw.~Ep[H(w)(p)])]]",
+      "displayAs": "knows"
+    },
+    {
+      "words": [
+        "?_POSS"
+      ],
+      "denotation": "Lq.Lp.(p = q)",
+      "displayAs": "?"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "functionApplication": true,
+      "predicateModification": false,
+      "nonBranchingNodes": true,
+      "predicateAbstraction": true,
+      "intensionalFunctionApplication": true
+    }
+  },
+  "exercises": [
+    {
+      "id": "g1",
+      "title": "A. The proto-question",
+      "instructions": "An indirect question denotes a set of propositions, those that are true and answer it. The silent \"?\" takes the intension of a sentence by Intensional Function Application and gives a set with one member at most: the proposition the sentence expresses, if it is true. In the formulas p(w0) says that p is true.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.Q ? [.t [.T Mary ] [.IV cooks ] ] ]",
+          "sentence": "?Mary cooks",
+          "targets": [
+            "Lp.[p(w0) & p = Lw.cook(w,m)]"
+          ],
+          "reading": {
+            "section": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g2",
+      "title": "B. Whether",
+      "instructions": "Two rules lead to \"whether\". In the yes/no question \"whether\" takes a sentence, and its set holds the proposition or its negation, whichever is true. In the alternative question \"or\" joins two proto-questions and \"whether\" adds nothing. A sentence with \"or\" has a derivation of each kind, and the two sets are different.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.Q whether_YN [.t [.T Mary ] [.IV cooks ] ] ]",
+          "sentence": "whether Mary cooks",
+          "targets": [
+            "Lp.[p(w0) & [p = (Lw.cook(w,m)) ∨ p = (Lw.~cook(w,m))]]"
+          ],
+          "reading": {
+            "section": "2"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.Q whether_ALT [.Q [.Q ? [.t [.T Mary ] [.IV cooks ] ] ] [.OrP or_Q [.Q ? [.t [.T John ] [.IV eats-out ] ] ] ] ] ]",
+          "sentence": "whether Mary cooks or John eats out (alternative question)",
+          "targets": [
+            "Lp.[[p(w0) & p = Lw.cook(w,m)] ∨ [p(w0) & p = Lw.eat_out(w,j)]]"
+          ],
+          "reading": {
+            "section": "2"
+          }
+        },
+        {
+          "id": "d3",
+          "tree": "[.Q whether_ALT [.Q [.Q ? [.t [.T Mary ] [.IV smokes ] ] ] [.OrP or_Q [.Q ? [.t [.T Bill ] [.IV drinks ] ] ] ] ] ]",
+          "sentence": "whether Mary smokes or Bill drinks (alternative question)",
+          "targets": [
+            "Lp.[[p(w0) & p = Lw.smoke(w,m)] ∨ [p(w0) & p = Lw.drink(w,b)]]"
+          ],
+          "reading": {
+            "section": "2"
+          }
+        },
+        {
+          "id": "d4",
+          "tree": "[.Q whether_YN [.t [.t [.T Mary ] [.IV smokes ] ] [.OrP or_S [.t [.T Bill ] [.IV drinks ] ] ] ] ]",
+          "sentence": "whether Mary smokes or Bill drinks (yes/no question)",
+          "targets": [
+            "Lp.[p(w0) & [p = (Lw.[smoke(w,m) ∨ drink(w,b)]) ∨ p = (Lw.~[smoke(w,m) ∨ drink(w,b)])]]"
+          ],
+          "reading": {
+            "section": "2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g3",
+      "title": "C. Wh-phrases",
+      "instructions": "A wh-phrase is an existential quantifier over individuals. The paper quantifies it into a proto-question with a rule of its own, and the rule is the silent word WHQ here: it takes the wh-phrase, then the abstract over the proto-question, and gives a set of propositions again. The set has one true proposition for each individual that fits.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.Q [.WH WHQ [.WH who ] ] [.LP 1 [.Q ? [.t [.T t1 ] [.IV [.TV dates ] [.T Mary ] ] ] ] ] ]",
+          "sentence": "who dates Mary",
+          "targets": [
+            "Lp.Ex[p(w0) & p = Lw.date(w,x,m)]"
+          ],
+          "reading": {
+            "section": "3"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.Q [.WH WHQ [.WH [.D which ] [.CN girl ] ] ] [.LP 1 [.Q ? [.t [.T t1 ] [.IV sleeps ] ] ] ] ]",
+          "sentence": "which girl sleeps",
+          "targets": [
+            "Lp.Ex[girl(w0,x) & [p(w0) & p = Lw.sleep(w,x)]]"
+          ],
+          "reading": {
+            "section": "3"
+          }
+        },
+        {
+          "id": "d3",
+          "tree": "[.Q [.WH WHQ [.WH what ] ] [.LP 1 [.Q ? [.t [.T John ] [.IV [.TV reads ] [.T t1 ] ] ] ] ] ]",
+          "sentence": "what John reads",
+          "targets": [
+            "Lp.Ex[p(w0) & p = Lw.read(w,j,x)]"
+          ],
+          "reading": {
+            "section": "3"
+          }
+        },
+        {
+          "id": "d4",
+          "tree": "[.Q [.WH WHQ [.WH [.D which ] [.CN girl ] ] ] [.LP 2 [.Q [.WH WHQ [.WH who ] ] [.LP 1 [.Q ? [.t [.T t1 ] [.IV [.TV dates ] [.T t2 ] ] ] ] ] ] ] ]",
+          "sentence": "who dates which girl",
+          "targets": [
+            "Lp.Ey[girl(w0,y) & Ex[p(w0) & p = Lw.date(w,x,y)]]"
+          ],
+          "reading": {
+            "section": "3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g4",
+      "title": "D. A quantifier inside a question",
+      "instructions": "\"Every student\" stays in the sentence under \"?\", so each member of the set is about all the students. In the second item it has raised out of the question, over \"knows\", and there is a question for each student.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.Q [.WH WHQ [.WH [.D what_D ] [.CN grade ] ] ] [.LP 1 [.Q ? [.t [.T [.D every ] [.CN student ] ] [.IV [.TV deserves ] [.T t1 ] ] ] ] ] ]",
+          "sentence": "what grade every student deserves",
+          "targets": [
+            "Lp.Ex[grade(w0,x) & [p(w0) & p = Lw.Ay[student(w,y) -> deserve(w,y,x)]]]"
+          ],
+          "reading": {
+            "section": "4"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.t [.T [.D every ] [.CN student ] ] [.LP 2 [.t [.T John ] [.IV [.IV/Q knows ] [.Q [.WH WHQ [.WH [.D what_D ] [.CN grade ] ] ] [.LP 1 [.Q ? [.t [.T t2 ] [.IV [.TV deserves ] [.T t1 ] ] ] ] ] ] ] ] ] ]",
+          "sentence": "John knows what grade every student deserves. (every student > knows)",
+          "targets": [
+            "Ay[student(w0,y) -> know(w0,j,Lw.Lp.Ex[grade(w,x) & [p(w) & p = Lw'.deserve(w',y,x)]])]"
+          ],
+          "reading": {
+            "section": "4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g5",
+      "title": "E. Verbs that embed questions",
+      "instructions": "The verb takes the intension of the question, by Intensional Function Application. \"Wonder\" is a relation to that intension and reduces to nothing simpler. \"Know\" is tied by a postulate to \"know that\", and the last two items have the postulate as the entry: every member of the set is known, and where the set is empty, that it is empty is known.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.t [.T Bill ] [.IV [.IV/Q knows ] [.Q whether_YN [.t [.T John ] [.IV sleeps ] ] ] ] ]",
+          "sentence": "Bill knows whether John sleeps.",
+          "targets": [
+            "know(w0,b,Lw.Lp.[p(w) & [p = (Lw'.sleep(w',j)) ∨ p = (Lw'.~sleep(w',j))]])"
+          ],
+          "reading": {
+            "section": "5"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.t [.T Bill ] [.IV [.IV/Q wonders ] [.Q [.WH WHQ [.WH who ] ] [.LP 1 [.Q ? [.t [.T t1 ] [.IV [.TV dates ] [.T Mary ] ] ] ] ] ] ] ]",
+          "sentence": "Bill wonders who dates Mary.",
+          "targets": [
+            "wonder(w0,b,Lw.Lp.Ex[p(w) & p = Lw'.date(w',x,m)])"
+          ],
+          "reading": {
+            "section": "5"
+          }
+        },
+        {
+          "id": "d3",
+          "tree": "[.t [.T Bill ] [.IV [.IV/Q knows_POST ] [.Q whether_YN [.t [.T John ] [.IV sleeps ] ] ] ] ]",
+          "sentence": "Bill knows whether John sleeps. (by the postulate)",
+          "targets": [
+            "Ap[[p(w0) & [p = (Lw.sleep(w,j)) ∨ p = (Lw.~sleep(w,j))]] -> know_that(w0,b,p)] & [~Ep[p(w0) & [p = (Lw.sleep(w,j)) ∨ p = (Lw.~sleep(w,j))]] -> know_that(w0,b,Lw'.~Ep[p(w') & [p = (Lw.sleep(w,j)) ∨ p = (Lw.~sleep(w,j))]])]"
+          ],
+          "reading": {
+            "section": "5"
+          }
+        },
+        {
+          "id": "d4",
+          "tree": "[.t [.T Bill ] [.IV [.IV/Q knows_POST ] [.Q [.WH WHQ [.WH who ] ] [.LP 1 [.Q ? [.t [.T t1 ] [.IV sleeps ] ] ] ] ] ] ]",
+          "sentence": "Bill knows who sleeps. (by the postulate)",
+          "targets": [
+            "Ap[Ex[p(w0) & p = Lw.sleep(w,x)] -> know_that(w0,b,p)] & [~Ep[Ex[p(w0) & p = Lw.sleep(w,x)]] -> know_that(w0,b,Lw'.~Ep[Ex[p(w') & p = Lw.sleep(w,x)]])]"
+          ],
+          "reading": {
+            "section": "5"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g6",
+      "title": "F. A wh-phrase that belongs to either question",
+      "instructions": "\"Who remembers where Mary keeps which book\" is two questions, one inside the other, and \"which book\" can be quantified into either. In the first tree an answer names a person. In the second an answer names a person and a book.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.Q [.WH WHQ [.WH who ] ] [.LP 1 [.Q ? [.t [.T t1 ] [.IV [.IV/Q remembers ] [.Q [.WH WHQ [.WH [.D which ] [.CN book ] ] ] [.LP 3 [.Q [.WH WHQ [.WH where ] ] [.LP 2 [.Q ? [.t [.T Mary ] [.IV [.IV/T [.TTV keeps ] [.T t2 ] ] [.T t3 ] ] ] ] ] ] ] ] ] ] ] ] ]",
+          "sentence": "who remembers where Mary keeps which book (which book in the lower question)",
+          "targets": [
+            "Lp.Ex[p(w0) & p = Lw.remember(w,x,Lw'.Lq.Ey[book(w',y) & Ez[q(w') & q = Lw''.keep(w'',m,y,z)]])]"
+          ],
+          "reading": {
+            "section": "6"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.Q [.WH WHQ [.WH [.D which ] [.CN book ] ] ] [.LP 3 [.Q [.WH WHQ [.WH who ] ] [.LP 1 [.Q ? [.t [.T t1 ] [.IV [.IV/Q remembers ] [.Q [.WH WHQ [.WH where ] ] [.LP 2 [.Q ? [.t [.T Mary ] [.IV [.IV/T [.TTV keeps ] [.T t2 ] ] [.T t3 ] ] ] ] ] ] ] ] ] ] ] ] ]",
+          "sentence": "who remembers where Mary keeps which book (which book in the higher question)",
+          "targets": [
+            "Lp.Ey[book(w0,y) & Ex[p(w0) & p = Lw.remember(w,x,Lw'.Lq.Ez[q(w') & q = Lw''.keep(w'',m,y,z)])]]"
+          ],
+          "reading": {
+            "section": "6"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g7",
+      "title": "G. Supplement: true answers and possible answers",
+      "instructions": "Karttunen starts from Hamblin (1973), whose sets hold every possible answer, true or false. The two differ in one conjunct of \"?\". The items repeat two questions of groups A and C with the entry that leaves it out. Compare the results.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.Q ?_POSS [.t [.T Mary ] [.IV cooks ] ] ]",
+          "sentence": "?Mary cooks (possible answers)",
+          "targets": [
+            "Lp.(p = Lw.cook(w,m))"
+          ],
+          "reading": {
+            "section": "7"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.Q [.WH WHQ [.WH who ] ] [.LP 1 [.Q ?_POSS [.t [.T t1 ] [.IV [.TV dates ] [.T Mary ] ] ] ] ] ]",
+          "sentence": "who dates Mary (possible answers)",
+          "targets": [
+            "Lp.Ex[p = Lw.date(w,x,m)]"
+          ],
+          "reading": {
+            "section": "7"
+          }
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "author": "Thomas Stephen",
+    "source": "after Karttunen 1977, Syntax and Semantics of Questions, Linguistics and Philosophy 1, 3–44",
+    "license": "MIT",
+    "difficulty": "challenge"
+  },
+  "reading": {
+    "format": "latex",
+    "markdown": "# Karttunen 1977 · Syntax and Semantics of Questions\n\nCompanion to Lauri Karttunen, \"Syntax and Semantics of Questions\" (*Linguistics\nand Philosophy* 1, 1977, 3–44). The paper works in the framework of Montague's\nPTQ. What follows is a summary in our words, with notes on how the worksheet\nrenders the rules.\n\n## 1 The proto-question\n\nThe paper reduces direct questions to indirect ones and asks what an indirect\nquestion denotes. The answer is a set of propositions: those that are true and\nthat jointly answer the question. In Hamblin's earlier account the set held every\npossible answer.\n\nThe first rule turns a sentence φ into a proto-question ?φ, whose set holds the\nproposition that φ expresses, provided that it is true.\n\nRendering note: the rule is the silent word \"?\" here, `λq.λp.[p(w0) ∧ p = q]`.\nIt takes the intension of the sentence by IFA. The conjunct `p(w0)` is the paper's\nˇp, true at the world of evaluation.\n\n## 2 Whether\n\nThere are two rules, for yes/no questions and for alternative questions.\n\nIn a yes/no question the set holds the proposition or its negation, whichever is\ntrue, so it never lacks a member. In an alternative question the sentences joined by\n*or* are proto-questions first, and the set holds those of the alternatives that\nare true. It can have no member, one, or two.\n\nA sentence with *or* under *whether* has both derivations. As a yes/no question it\nasks whether the disjunction is true. As an alternative question it asks which of\nthe two is.\n\nRendering note: the paper's yes/no rule starts from a proto-question. The worksheet's\n*whether* takes the sentence itself and has the paper's result.\n\n## 3 Wh-phrases\n\nA wh-phrase has the category and the meaning of a noun phrase with *some*: *who* is\n`λP.∃x.P(x)`, and *which girl* adds the condition that x is a girl. It is quantified\ninto a proto-question that has a variable in it, and the existential quantifier ends\nup inside the set: `λp.∃x[p(w0) ∧ p = λw.date(w,x,m)]`. There is one member for\neach person who dates Mary. Together the members say who does, though the quantifier is\nexistential.\n\nFor a question with two wh-phrases the rule applies twice.\n\nRendering note: the rule is the silent word WHQ here,\n`λT.λK.λp.T(λx.K(x)(p))`. It is what the paper's rule does: the wh-phrase T\napplies to the property of being an x such that p is in the question K for x. The\ncondition from *which girl* is evaluated at w0, outside the propositions.\n\n## 4 A quantifier inside a question\n\nIn *what grade every student deserves* the noun phrase *every student* belongs to\nthe sentence under \"?\". Each proposition in the set is about all students and one\ngrade. Embedded under *know*, the sentence has another reading, with a grade for each\nstudent. On the paper's account the noun phrase is then quantified in above the\nverb: the rules give no way to quantify it into the question itself.\n\n## 5 Verbs that embed questions\n\nQuestion-embedding verbs form one category. The verb is a relation between an\nindividual and the intension of a question.\n\n- *Know* is tied to the *know* of that-clauses by a meaning postulate. Whoever knows\n  the question knows each proposition in the set, and where the set is empty knows that it\n  is.\n- *Tell* reduces to telling each member of the set.\n- *Wonder*, *ask* and *depend on* have no such reduction.\n\nRendering note: the last two items of group E have the postulate for *know* as a lexical\nentry. `know_that` is the relation to a proposition. For *whether John sleeps* the\nsecond conjunct is idle, since that set always has a member.\n\n## 6 Two questions, one inside the other\n\nWhen a question with two wh-phrases is embedded in another question, a wh-phrase\ncan be quantified into the lower question or into the higher one. The syntax of\nEnglish puts the first wh-phrase at the front and leaves the others in place, so the\nstring is the same. The meanings differ in what an answer names.\n\n## 7 Supplement: Hamblin's sets\n\nThis group is ours. Without the conjunct `p(w0)` the set of *who dates Mary*\nhas a proposition for every individual, true or false. The choice matters for the verbs\nof section 5. What someone knows or tells is the true answers, and Karttunen's sets give\nthose directly. With Hamblin's sets the verb has to pick them out.\n\n## Credits\n\nKarttunen, L. (1977). Syntax and semantics of questions. *Linguistics and\nPhilosophy* 1, 3–44. Hamblin, C. L. (1973). Questions in Montague English.\n*Foundations of Language* 10, 41–53. For a commentary see E. Guerzoni in McNally\n& Szabó (eds.), *A Reader's Guide to Classic Papers in Formal Semantics*\n(Springer, 2022), ch. 12.\n"
+  }
+}

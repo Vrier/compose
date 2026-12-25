@@ -1,0 +1,446 @@
+{
+  "compose": 1,
+  "id": "krifka-nominal-reference",
+  "title": "Krifka 1989: Nominal Reference, Temporal Constitution and Quantification",
+  "subtitle": "Nouns with a number argument, objects as modifiers of event predicates, adverbials and negation",
+  "notation": "cc",
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "m j",
+      "<e,n>": "oz",
+      "<<e,t>,<e,n>>": "NU",
+      "<i,n>": "hr",
+      "<<v,t>,t>": "QUA",
+      "<v,t>": "MXE"
+    },
+    "variables": {
+      "e": "x y z",
+      "v": "e e' e''",
+      "n": "n",
+      "i": "t t'",
+      "et": "P Q",
+      "vt": "V",
+      "<n,<e,t>>": "N"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Mary"
+      ],
+      "denotation": "Lx.(x = m)"
+    },
+    {
+      "words": [
+        "John"
+      ],
+      "denotation": "Lx.(x = j)"
+    },
+    {
+      "words": [
+        "a",
+        "an"
+      ],
+      "denotation": "1"
+    },
+    {
+      "words": [
+        "two"
+      ],
+      "denotation": "2"
+    },
+    {
+      "words": [
+        "five"
+      ],
+      "denotation": "5"
+    },
+    {
+      "words": [
+        "seven"
+      ],
+      "denotation": "7"
+    },
+    {
+      "words": [
+        "girls"
+      ],
+      "denotation": "Ln.Lx.girl(x,n)"
+    },
+    {
+      "words": [
+        "apple",
+        "apples"
+      ],
+      "denotation": "Ln.Lx.apple(x,n)"
+    },
+    {
+      "words": [
+        "cow"
+      ],
+      "denotation": "Ln.Lx.cow(x,n)"
+    },
+    {
+      "words": [
+        "letter"
+      ],
+      "denotation": "Ln.Lx.letter(x,n)"
+    },
+    {
+      "words": [
+        "gold"
+      ],
+      "denotation": "Lx.gold(x)"
+    },
+    {
+      "words": [
+        "wine"
+      ],
+      "denotation": "Lx.wine(x)"
+    },
+    {
+      "words": [
+        "cattle"
+      ],
+      "denotation": "Lx.cattle(x)"
+    },
+    {
+      "words": [
+        "-s"
+      ],
+      "denotation": "LN.Lx.En[N(n)(x)]"
+    },
+    {
+      "words": [
+        "ounces-of"
+      ],
+      "denotation": "Ln.LP.Lx.[P(x) & oz(x) = n]",
+      "displayAs": "ounces of"
+    },
+    {
+      "words": [
+        "head-of"
+      ],
+      "denotation": "Ln.LP.Lx.[P(x) & NU(P)(x) = n]",
+      "displayAs": "head of"
+    },
+    {
+      "words": [
+        "glass-of-wine"
+      ],
+      "denotation": "Ln.Lx.glass_of_wine(x,n)",
+      "displayAs": "glass of wine"
+    },
+    {
+      "words": [
+        "AG"
+      ],
+      "denotation": "LQ.LV.Le.Ex[V(e) & ag(e,x) & Q(x)]"
+    },
+    {
+      "words": [
+        "PAT"
+      ],
+      "denotation": "LQ.LV.Le.Ex[V(e) & pat(e,x) & Q(x)]"
+    },
+    {
+      "words": [
+        "sings"
+      ],
+      "denotation": "Le.sing(e)"
+    },
+    {
+      "words": [
+        "ate",
+        "eat"
+      ],
+      "denotation": "Le.eat(e)"
+    },
+    {
+      "words": [
+        "drank",
+        "drink"
+      ],
+      "denotation": "Le.drink(e)"
+    },
+    {
+      "words": [
+        "laugh"
+      ],
+      "denotation": "Le.laugh(e)"
+    },
+    {
+      "words": [
+        "wrote"
+      ],
+      "denotation": "Le.write(e)"
+    },
+    {
+      "words": [
+        "DEC"
+      ],
+      "denotation": "LV.Ee.V(e)"
+    },
+    {
+      "words": [
+        "for-an-hour"
+      ],
+      "denotation": "LV.Le.[∂(~QUA(V)) & [V(e) & hr(τ(e)) = 1]]",
+      "displayAs": "for an hour"
+    },
+    {
+      "words": [
+        "in-an-hour"
+      ],
+      "denotation": "LV.Le.[V(e) & Et[CONV(t) & [hr(t) = 1 & τ(e) ⊆ t]]]",
+      "displayAs": "in an hour"
+    },
+    {
+      "words": [
+        "did-not"
+      ],
+      "denotation": "LV.Le.[MXE(e) & ~Ee'[V(e') & e' ≤ e]]",
+      "displayAs": "did not"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "functionApplication": true,
+      "predicateModification": false,
+      "nonBranchingNodes": true,
+      "predicateAbstraction": false,
+      "intensionalFunctionApplication": false
+    }
+  },
+  "exercises": [
+    {
+      "id": "g1",
+      "title": "A. Mass nouns, count nouns and measures",
+      "instructions": "A count noun is a relation between individuals and numbers, so a numeral fills its first argument. The plural -s binds that argument. A mass noun is a plain predicate and needs a measure: \"ounces of\" uses a measure function, and \"head of\" the function NU, which counts the natural units of a kind of thing.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.NP [.Num two ] [.N girls ] ]",
+          "sentence": "two girls",
+          "targets": [
+            "Lx.girl(x,2)"
+          ],
+          "reading": {
+            "section": "1"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.NP [.N cow ] [.Pl -s ] ]",
+          "sentence": "cows",
+          "targets": [
+            "Lx.En.cow(x,n)"
+          ],
+          "reading": {
+            "section": "1"
+          }
+        },
+        {
+          "id": "d3",
+          "tree": "[.NP [.MP [.Num five ] [.M ounces-of ] ] [.N gold ] ]",
+          "sentence": "five ounces of gold",
+          "targets": [
+            "Lx.[gold(x) & oz(x) = 5]"
+          ],
+          "reading": {
+            "section": "1"
+          }
+        },
+        {
+          "id": "d4",
+          "tree": "[.NP [.MP [.Num five ] [.M head-of ] ] [.N cattle ] ]",
+          "sentence": "five head of cattle",
+          "targets": [
+            "Lx.[cattle(x) & NU(Lx.cattle(x))(x) = 5]"
+          ],
+          "reading": {
+            "section": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g2",
+      "title": "B. Noun phrases as modifiers of event predicates",
+      "instructions": "A verb is a predicate of events. A noun phrase with its thematic role takes an event predicate and gives another: it says that some individual that fits the noun phrase has that role in the event. AG and PAT are written here as heads that take the noun phrase first. A name is the predicate of being that individual. DEC binds the event of a declarative sentence.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.S [.C DEC ] [.S [.NPs [.θ AG ] [.NP Mary ] ] [.VP sings ] ] ]",
+          "sentence": "Mary sings.",
+          "targets": [
+            "Ee.Ex[sing(e) & ag(e,x) & x = m]"
+          ],
+          "reading": {
+            "section": "2"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.S [.C DEC ] [.S [.NPs [.θ AG ] [.NP [.Num two ] [.N girls ] ] ] [.VP [.V ate ] [.NPo [.θ PAT ] [.NP [.Num seven ] [.N apples ] ] ] ] ] ]",
+          "sentence": "Two girls ate seven apples.",
+          "targets": [
+            "Ee.Ex[Ey[eat(e) & pat(e,y) & apple(y,7)] & ag(e,x) & girl(x,2)]"
+          ],
+          "reading": {
+            "section": "2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g3",
+      "title": "C. The object and the verb phrase",
+      "instructions": "The verb phrases have one form and differ in the predicate of the object. Wine is cumulative: two quantities of wine are together wine. A glass of wine and an apple are quantized: no proper part of what falls under the predicate falls under it. The patient role carries the property over to the verb phrase (section 3 of the notes).",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.VP [.V drink ] [.NPo [.θ PAT ] [.NP wine ] ] ]",
+          "sentence": "drink wine",
+          "targets": [
+            "Le.Ex[drink(e) & pat(e,x) & wine(x)]"
+          ],
+          "reading": {
+            "section": "3"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.VP [.V drink ] [.NPo [.θ PAT ] [.NP [.Num a ] [.N glass-of-wine ] ] ] ]",
+          "sentence": "drink a glass of wine",
+          "targets": [
+            "Le.Ex[drink(e) & pat(e,x) & glass_of_wine(x,1)]"
+          ],
+          "reading": {
+            "section": "3"
+          }
+        },
+        {
+          "id": "d3",
+          "tree": "[.VP [.V eat ] [.NPo [.θ PAT ] [.NP [.Num an ] [.N apple ] ] ] ]",
+          "sentence": "eat an apple",
+          "targets": [
+            "Le.Ex[eat(e) & pat(e,x) & apple(x,1)]"
+          ],
+          "reading": {
+            "section": "3"
+          }
+        },
+        {
+          "id": "d4",
+          "tree": "[.VP [.V eat ] [.NPo [.θ PAT ] [.NP [.N apple ] [.Pl -s ] ] ] ]",
+          "sentence": "eat apples",
+          "targets": [
+            "Le.Ex[eat(e) & pat(e,x) & En.apple(x,n)]"
+          ],
+          "reading": {
+            "section": "3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g4",
+      "title": "D. For an hour and in an hour",
+      "instructions": "τ(e) is the time that e takes, and hr measures times in hours. \"For an hour\" presupposes that its event predicate is not quantized, and the condition stands under ∂. In the second item the condition fails, for the predicate is quantized. \"In an hour\" places the event within an hour. It has no such condition, and with a cumulative predicate it says too little to be of use.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.S [.C DEC ] [.S [.NPs [.θ AG ] [.NP Mary ] ] [.VP [.VP [.V drank ] [.NPo [.θ PAT ] [.NP wine ] ] ] [.AdvP for-an-hour ] ] ] ]",
+          "sentence": "Mary drank wine for an hour.",
+          "targets": [
+            "Ee.Ex[[∂(~QUA(Le.Ex[drink(e) & pat(e,x) & wine(x)])) & [Ey[drink(e) & pat(e,y) & wine(y)] & hr(τ(e)) = 1]] & ag(e,x) & x = m]"
+          ],
+          "reading": {
+            "section": "4"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.S [.C DEC ] [.S [.NPs [.θ AG ] [.NP Mary ] ] [.VP [.VP [.V drank ] [.NPo [.θ PAT ] [.NP [.Num a ] [.N glass-of-wine ] ] ] ] [.AdvP for-an-hour ] ] ] ]",
+          "sentence": "#Mary drank a glass of wine for an hour.",
+          "targets": [
+            "Ee.Ex[[∂(~QUA(Le.Ex[drink(e) & pat(e,x) & glass_of_wine(x,1)])) & [Ey[drink(e) & pat(e,y) & glass_of_wine(y,1)] & hr(τ(e)) = 1]] & ag(e,x) & x = m]"
+          ],
+          "reading": {
+            "section": "4"
+          }
+        },
+        {
+          "id": "d3",
+          "tree": "[.S [.C DEC ] [.S [.NPs [.θ AG ] [.NP Mary ] ] [.VP [.VP [.V drank ] [.NPo [.θ PAT ] [.NP [.Num a ] [.N glass-of-wine ] ] ] ] [.AdvP in-an-hour ] ] ] ]",
+          "sentence": "Mary drank a glass of wine in an hour.",
+          "targets": [
+            "Ee.Ex[[Ey[drink(e) & pat(e,y) & glass_of_wine(y,1)] & Et[CONV(t) & [hr(t) = 1 & τ(e) ⊆ t]]] & ag(e,x) & x = m]"
+          ],
+          "reading": {
+            "section": "4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g5",
+      "title": "E. Negation and maximal events",
+      "instructions": "A negated sentence is a predicate of events too. MXE(e) says that e is the sum of everything that happens in some stretch of time, and the negated sentence is true of such an event when no part of it is of the kind described.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.S [.C DEC ] [.S [.Neg did-not ] [.S [.NPs [.θ AG ] [.NP John ] ] [.VP laugh ] ] ] ]",
+          "sentence": "John did not laugh.",
+          "targets": [
+            "Ee[MXE(e) & ~Ee'[Ex[laugh(e') & ag(e',x) & x = j] & e' ≤ e]]"
+          ],
+          "reading": {
+            "section": "5"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g6",
+      "title": "F. Supplement: the object decides",
+      "instructions": "\"A letter\" is quantized, and the verb phrase with it, so \"in an hour\" is the adverbial that goes with it. In the second sentence the subject has a number and the object has none. The adverbial joins the verb phrase under the subject, where the predicate is cumulative, and \"for an hour\" is allowed.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.S [.C DEC ] [.S [.NPs [.θ AG ] [.NP Mary ] ] [.VP [.VP [.V wrote ] [.NPo [.θ PAT ] [.NP [.Num a ] [.N letter ] ] ] ] [.AdvP in-an-hour ] ] ] ]",
+          "sentence": "Mary wrote a letter in an hour.",
+          "targets": [
+            "Ee.Ex[[Ey[write(e) & pat(e,y) & letter(y,1)] & Et[CONV(t) & [hr(t) = 1 & τ(e) ⊆ t]]] & ag(e,x) & x = m]"
+          ],
+          "reading": {
+            "section": "6"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.S [.C DEC ] [.S [.NPs [.θ AG ] [.NP [.Num two ] [.N girls ] ] ] [.VP [.VP [.V ate ] [.NPo [.θ PAT ] [.NP [.N apple ] [.Pl -s ] ] ] ] [.AdvP for-an-hour ] ] ] ]",
+          "sentence": "Two girls ate apples for an hour.",
+          "targets": [
+            "Ee.Ex[[∂(~QUA(Le.Ex[eat(e) & pat(e,x) & En.apple(x,n)])) & [Ey[eat(e) & pat(e,y) & En.apple(y,n)] & hr(τ(e)) = 1]] & ag(e,x) & girl(x,2)]"
+          ],
+          "reading": {
+            "section": "6"
+          }
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "author": "Thomas Stephen",
+    "source": "after Krifka 1989, Nominal Reference, Temporal Constitution and Quantification in Event Semantics, in Bartsch, van Benthem & van Emde Boas (eds.), 75–115",
+    "license": "MIT",
+    "difficulty": "challenge"
+  },
+  "reading": {
+    "format": "latex",
+    "markdown": "# Krifka 1989 · Nominal Reference, Temporal Constitution and Quantification\n\nCompanion to Manfred Krifka, \"Nominal Reference, Temporal Constitution and\nQuantification in Event Semantics\" (in R. Bartsch, J. van Benthem & P. van Emde Boas\n(eds.), *Semantics and Contextual Expression*, Foris, 1989, 75–115). The summary is in our\nwords. The worksheet on Krifka 1998 has the later version of the theory.\n\n## 1 Nouns, numbers and measures\n\nA count noun is a relation between things and numbers: `cow(x,2)` says that x is two cows. The\nrelation comes from a function NU, which gives the number of natural units of a kind in an\nindividual. The bare plural leaves the number open, `λx.∃n.cow(x,n)`. A mass noun is a\nplain predicate, and *five ounces of gold* adds a measure to it.\n\nTwo properties of predicates matter in what follows, with ≤ for part and ⊕ for sum.\n\n- P is **cumulative** if the sum of any two things in P is in P: *gold*, *cows*.\n- P is **quantized** if nothing in P has a proper part in P: *five ounces of gold*, *two girls*.\n\nRendering note: *head of* in the paper's example has the entry\n`λn.λP.λx.[P(x) ∧ NU(P)(x) = n]`. The paper adds the condition that a measure\napplies only to a predicate that is not yet quantized, and the worksheet leaves it out here.\n\n## 2 Combining noun phrases and verbs\n\nA verb is a predicate of events, and its arguments are related to the event by thematic roles.\nA noun phrase is a function from event predicates to event predicates. An operator closes the\nevent in a declarative sentence.\n\nRendering note: in the paper the verb comes with its roles and with free variables for its\narguments, and the noun phrase binds the variable. The trees here have no free\nvariables, so the role is a head, `ag` or `pat` in the formulas, that takes the noun phrase\nfirst. The results are the paper's. *Two girls ate seven apples* comes out with one event, two\ngirls and seven apples. How the apples are divided among the girls is left open, and this is\nthe cumulative reading.\n\n## 3 From the object to the verb phrase\n\nWhether a verb phrase is telic depends on its object. The paper derives this from properties of the\npatient role.\n\n- If the role is summative, the sum of two events has the sum of their patients as its\n  patient. A cumulative object then gives a cumulative verb phrase: *drink wine*, *eat apples*.\n- If each event has one patient, and the parts of an event correspond to parts of the patient, a\n  quantized object gives a quantized verb phrase: *drink a glass of wine*, *eat an apple*.\n\nThe second condition holds of verbs of eating, drinking, writing and building, where the\nobject is used up or comes about bit by bit. It fails for *see* and *touch*.\n\n## 4 Adverbials\n\n*For an hour* measures the event by the time it takes. A measure is of use only for a\npredicate that is not quantized, as in the nominal domain, where *five ounces of* goes with *gold*\nand not with *ring*. So *drank a glass of wine for an hour* is odd.\n\n*In an hour* says that the event falls within an hour. For a cumulative predicate this\nsays little: any drinking of wine has parts that fall within an hour. The paper\nexplains the oddity of *drank wine in an hour* pragmatically.\n\nRendering note: τ gives the time of an event, `hr` measures a time in hours, and `CONV` says that a\ntime has no gaps. The condition on *for an hour* is under ∂ here. QUA\nis the predicate of event predicates that says they are quantized.\n\n## 5 Negation\n\nIf a negated sentence were a denial that there is an event, nothing would be left for an adverbial\nto modify. The paper lets it denote events as well: *John did not laugh* is true of the maximal event\nof a stretch of time, the sum of all that happens then, if no part of it is a laughing by John.\nQuantifiers such as *less than three girls* are treated with maximal events too, and the worksheet\ndoes not have them.\n\nRendering note: negation stands above the subject in the tree. For a name the result is the same as in\nthe paper, where the subject is added after it.\n\n## 6 Supplement: the object decides\n\nThis group is ours. *Two girls* is quantized and it is the subject. The adverbial is joined to\nthe verb phrase before the subject, so the number of girls has no bearing on it.\n\n## Credits\n\nKrifka, M. (1989). Nominal reference, temporal constitution and quantification in event\nsemantics. For a commentary see H. Filip in McNally & Szabó (eds.), *A Reader's Guide to Classic\nPapers in Formal Semantics* (Springer, 2022), ch. 14.\n"
+  }
+}

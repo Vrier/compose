@@ -163,6 +163,21 @@ aps5.4-review/D/i-d1	No lawyer gave Amaya a book about himself.
 aps5.4-review/E/i-d1	The reporter had investigated a plane crash on Thursday. (the crash)
 aps5.4-review/E/i-d2	The reporter had investigated a plane crash on Thursday. (the investigating)
 aps5.4-review/E/i-d3	The reporter had investigated a plane crash on Thursday. (the completion)
+bach-events/g1/i-d1	The ring is new.
+bach-events/g1/i-d2	The gold making up the ring is old.
+bach-events/g1/i-d3	The ring is not old.
+bach-events/g2/i-d1	The snow making up the snowman is new.
+bach-events/g2/i-d2	The water making up the snowman is old.
+bach-events/g3/i-d1	John kiss Mary
+bach-events/g3/i-d2	Mary stumble
+bach-events/g3/i-d3	Mary stumble and Mary twist her ankle
+bach-events/g3/i-d4	people discover the cove
+bach-events/g4/i-d1	Mary stumble three times
+bach-events/g4/i-d2	John sleep three times
+bach-events/g5/i-d1	There is apple in the salad.
+bach-events/g5/i-d2	Part of an aqueduct was found.
+bach-events/g5/i-d3	John cross the street
+bach-events/g5/i-d4	John be crossing the street
 barwise-cooper/g1/i-d1	Every man walks.
 barwise-cooper/g1/i-d2	A student walks.
 barwise-cooper/g1/i-d3	The king walks.
@@ -173,6 +188,25 @@ barwise-cooper/g3/i-d1	Every solution is a solution.
 barwise-cooper/g3/i-d2	No computer is a computer.
 barwise-cooper/g4/i-d1	There is a new problem.
 barwise-cooper/g4/i-d2	#There is every linguistics student.
+carlson-bare-plurals/g1/i-d1	Jake is intelligent.
+carlson-bare-plurals/g1/i-d2	Dogs are intelligent.
+carlson-bare-plurals/g1/i-d3	Jake runs.
+carlson-bare-plurals/g1/i-d4	Dogs run.
+carlson-bare-plurals/g2/i-d1	Jake is sick.
+carlson-bare-plurals/g2/i-d2	Dogs are sick.
+carlson-bare-plurals/g2/i-d3	Jake is running.
+carlson-bare-plurals/g2/i-d4	Dogs are running.
+carlson-bare-plurals/g3/i-d1	Dogs are intelligent and are running.
+carlson-bare-plurals/g4/i-d1	Some dogs are not here.
+carlson-bare-plurals/g4/i-d2	Dogs are not here.
+carlson-bare-plurals/g4/i-d3	Cats are here and cats are not here.
+carlson-bare-plurals/g5/i-d1	Max believes some dogs are here.
+carlson-bare-plurals/g5/i-d2	Max believes dogs are here.
+carlson-bare-plurals/g6/i-d1	Jake is everywhere.
+carlson-bare-plurals/g6/i-d2	Some dog is everywhere.
+carlson-bare-plurals/g6/i-d3	Dogs are everywhere.
+carlson-bare-plurals/g7/i-d1	Everyone saw movies.
+carlson-bare-plurals/g7/i-d2	Every dog is running.
 ch10.1-dav/g0/g0p0	Frodo runs.
 ch10.1-dav/g0/g0p1	Gandalf sings.
 ch10.1-dav/g0/g0p2	Sam sleeps.
@@ -615,6 +649,41 @@ hk9-pronouns/g1/g1p0	John blamed himself. (co-reference LF)
 hk9-pronouns/g2/g2p0	John blamed himself. (binding LF)
 hk9-pronouns/g2/g2p1	Every woman blamed herself.
 hk9-pronouns/g2/g2p2	No man likes himself.
+karttunen-questions/g1/i-d1	?Mary cooks
+karttunen-questions/g2/i-d1	whether Mary cooks
+karttunen-questions/g2/i-d2	whether Mary cooks or John eats out (alternative question)
+karttunen-questions/g2/i-d3	whether Mary smokes or Bill drinks (alternative question)
+karttunen-questions/g2/i-d4	whether Mary smokes or Bill drinks (yes/no question)
+karttunen-questions/g3/i-d1	who dates Mary
+karttunen-questions/g3/i-d2	which girl sleeps
+karttunen-questions/g3/i-d3	what John reads
+karttunen-questions/g3/i-d4	who dates which girl
+karttunen-questions/g4/i-d1	what grade every student deserves
+karttunen-questions/g4/i-d2	John knows what grade every student deserves. (every student > knows)
+karttunen-questions/g5/i-d1	Bill knows whether John sleeps.
+karttunen-questions/g5/i-d2	Bill wonders who dates Mary.
+karttunen-questions/g5/i-d3	Bill knows whether John sleeps. (by the postulate)
+karttunen-questions/g5/i-d4	Bill knows who sleeps. (by the postulate)
+karttunen-questions/g6/i-d1	who remembers where Mary keeps which book (which book in the lower question)
+karttunen-questions/g6/i-d2	who remembers where Mary keeps which book (which book in the higher question)
+karttunen-questions/g7/i-d1	?Mary cooks (possible answers)
+karttunen-questions/g7/i-d2	who dates Mary (possible answers)
+krifka-nominal-reference/g1/i-d1	two girls
+krifka-nominal-reference/g1/i-d2	cows
+krifka-nominal-reference/g1/i-d3	five ounces of gold
+krifka-nominal-reference/g1/i-d4	five head of cattle
+krifka-nominal-reference/g2/i-d1	Mary sings.
+krifka-nominal-reference/g2/i-d2	Two girls ate seven apples.
+krifka-nominal-reference/g3/i-d1	drink wine
+krifka-nominal-reference/g3/i-d2	drink a glass of wine
+krifka-nominal-reference/g3/i-d3	eat an apple
+krifka-nominal-reference/g3/i-d4	eat apples
+krifka-nominal-reference/g4/i-d1	Mary drank wine for an hour.
+krifka-nominal-reference/g4/i-d2	#Mary drank a glass of wine for an hour.
+krifka-nominal-reference/g4/i-d3	Mary drank a glass of wine in an hour.
+krifka-nominal-reference/g5/i-d1	John did not laugh.
+krifka-nominal-reference/g6/i-d1	Mary wrote a letter in an hour.
+krifka-nominal-reference/g6/i-d2	Two girls ate apples for an hour.
 krifka-telicity/g1/i-d1	Apples are cumulative.
 krifka-telicity/g1/i-d2	Two liters of water is quantized.
 krifka-telicity/g2/i-d1	Mary sleeps.
@@ -663,6 +732,26 @@ partee-triangle/g3/i-d2	The king walks. (GQ route)
 partee-triangle/g4/i-d1	Hesperus is Phosphorus.
 partee-triangle/g5/i-d1	The teacher and every student arrived.
 partee-triangle/g5/i-d2	Mary is tall and a teacher.
+stalnaker-conditionals/g1/i-d1	If the butler did it, an ice pick was used.
+stalnaker-conditionals/g1/i-d2	If the butler didn't do it, the gardener did.
+stalnaker-conditionals/g2/i-d1	Either the butler or the gardener did it.
+stalnaker-conditionals/g2/i-d2	If the butler didn't do it, the gardener did. (material conditional)
+stalnaker-conditionals/g2/i-d3	If the butler didn't do it, the gardener did. (selection function)
+stalnaker-conditionals/g3/i-d1	It is not the case that if the butler didn't do it, the gardener did. (material conditional)
+stalnaker-conditionals/g3/i-d2	It is not the case that if the butler didn't do it, the gardener did. (selection function)
+stalnaker-conditionals/g4/i-d1	Either the butler or the gardener did it. (the context after it)
+stalnaker-conditionals/g4/i-d2	If the butler didn't do it, the gardener did. (the context after it)
+stalnaker-conditionals/g4/i-d3	Either the butler or the gardener did it. If the butler didn't do it, the gardener did.
+stalnaker-conditionals/g5/i-d1	If the butler did it, an ice pick was used.
+stalnaker-conditionals/g5/i-d2	If no ice pick was used, the butler didn't do it.
+stalnaker-conditionals/g5/i-d3	If the maid did it, the butler did it. (first premise)
+stalnaker-conditionals/g5/i-d4	If the butler did it, an ice pick was used. (second premise)
+stalnaker-conditionals/g5/i-d5	If the maid did it, an ice pick was used. (conclusion)
+stalnaker-conditionals/g6/i-d1	If I take precautions, I am killed.
+stalnaker-conditionals/g6/i-d2	If I don't take precautions, I am not killed.
+stalnaker-conditionals/g7/i-d1	It is not the case that if the butler did it, an ice pick was used.
+stalnaker-conditionals/g7/i-d2	If the butler did it, no ice pick was used.
+stalnaker-conditionals/g7/i-d3	If the butler didn't do it, then if the maid didn't do it, the gardener did.
 vfh1-intensions/extensions/i-ex13	A patient gardener lives at Hill House. (Ex. 1.3)
 vfh1-intensions/extensions/i-the	The gardener is patient.
 vfh1-intensions/extensions/i-every	Every gardener is quick.

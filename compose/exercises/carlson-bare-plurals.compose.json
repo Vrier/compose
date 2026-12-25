@@ -1,0 +1,445 @@
+{
+  "compose": 1,
+  "id": "carlson-bare-plurals",
+  "title": "Carlson 1977: A Unified Analysis of the English Bare Plural",
+  "subtitle": "Bare plurals as names of kinds, and the stages that realise them",
+  "notation": "cc",
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "jk mx d ct mv",
+      "s": "w0",
+      "<e,<e,t>>": "R"
+    },
+    "variables": {
+      "e": "x y z",
+      "s": "w w' w''",
+      "st": "p q",
+      "et": "P Q",
+      "t": "u v"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Jake"
+      ],
+      "denotation": "jk"
+    },
+    {
+      "words": [
+        "Max"
+      ],
+      "denotation": "mx"
+    },
+    {
+      "words": [
+        "dogs",
+        "Dogs"
+      ],
+      "denotation": "d"
+    },
+    {
+      "words": [
+        "cats",
+        "Cats"
+      ],
+      "denotation": "ct"
+    },
+    {
+      "words": [
+        "movies"
+      ],
+      "denotation": "mv"
+    },
+    {
+      "words": [
+        "is",
+        "are"
+      ],
+      "denotation": "LP.P"
+    },
+    {
+      "words": [
+        "intelligent"
+      ],
+      "denotation": "Lx.intelligent(w0,x)"
+    },
+    {
+      "words": [
+        "runs",
+        "run"
+      ],
+      "denotation": "Lx.run(w0,x)"
+    },
+    {
+      "words": [
+        "sick"
+      ],
+      "denotation": "Lx.Ey[R(y,x) & sick(w0,y)]"
+    },
+    {
+      "words": [
+        "here"
+      ],
+      "denotation": "Lx.Ey[R(y,x) & here(w0,y)]"
+    },
+    {
+      "words": [
+        "-ing"
+      ],
+      "denotation": "LP.Lx.Ey[R(y,x) & P(y)]"
+    },
+    {
+      "words": [
+        "everywhere"
+      ],
+      "denotation": "Lx.Ay[place(w0,y) -> Ez[R(z,x) & at(w0,z,y)]]"
+    },
+    {
+      "words": [
+        "saw"
+      ],
+      "denotation": "Ly.Lx.Ez[R(z,y) & see(w0,x,z)]"
+    },
+    {
+      "words": [
+        "dogs_N"
+      ],
+      "denotation": "Lx.dog(w0,x)",
+      "displayAs": "dogs"
+    },
+    {
+      "words": [
+        "dog"
+      ],
+      "denotation": "Lx.dog(w0,x)"
+    },
+    {
+      "words": [
+        "some",
+        "Some"
+      ],
+      "denotation": "LP.LQ.Ex[P(x) & Q(x)]"
+    },
+    {
+      "words": [
+        "Every"
+      ],
+      "denotation": "LP.LQ.Ax[P(x) -> Q(x)]"
+    },
+    {
+      "words": [
+        "everyone"
+      ],
+      "denotation": "LP.Ax[person(w0,x) -> P(x)]"
+    },
+    {
+      "words": [
+        "not"
+      ],
+      "denotation": "Lu.~u"
+    },
+    {
+      "words": [
+        "and"
+      ],
+      "denotation": "Lu.Lv.[v & u]"
+    },
+    {
+      "words": [
+        "andVP"
+      ],
+      "denotation": "LQ.LP.Lx.[P(x) & Q(x)]",
+      "displayAs": "and"
+    },
+    {
+      "words": [
+        "believes"
+      ],
+      "denotation": "Lp.Lx.believe(w0,x,p)"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "functionApplication": true,
+      "predicateModification": false,
+      "nonBranchingNodes": true,
+      "predicateAbstraction": true,
+      "intensionalFunctionApplication": true
+    },
+    "quantifierRaising": true
+  },
+  "exercises": [
+    {
+      "id": "g1",
+      "title": "A. Kinds and individuals",
+      "instructions": "\"Dogs\" is a name. It names the kind d, as \"Jake\" names an individual, and both are of type e. A predicate such as \"intelligent\", or a verb in the simple present, is about the individual or the kind itself. The copula adds nothing.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.t [.T Jake ] [.IV [.Cop is ] [.AP intelligent ] ] ]",
+          "sentence": "Jake is intelligent.",
+          "targets": [
+            "intelligent(w0,jk)"
+          ],
+          "reading": {
+            "section": "1"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.t [.T Dogs ] [.IV [.Cop are ] [.AP intelligent ] ] ]",
+          "sentence": "Dogs are intelligent.",
+          "targets": [
+            "intelligent(w0,d)"
+          ],
+          "reading": {
+            "section": "1"
+          }
+        },
+        {
+          "id": "d3",
+          "tree": "[.t [.T Jake ] [.IV runs ] ]",
+          "sentence": "Jake runs.",
+          "targets": [
+            "run(w0,jk)"
+          ],
+          "reading": {
+            "section": "1"
+          }
+        },
+        {
+          "id": "d4",
+          "tree": "[.t [.T Dogs ] [.IV run ] ]",
+          "sentence": "Dogs run.",
+          "targets": [
+            "run(w0,d)"
+          ],
+          "reading": {
+            "section": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g2",
+      "title": "B. Stages",
+      "instructions": "A state such as being sick is a matter of a time and place. It holds of a stage, and R(y,x) says that the stage y realises x, an individual or a kind. The existential quantifier is in the entry of the predicate. The progressive -ing is an operator that does the same to a verb.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.t [.T Jake ] [.IV [.Cop is ] [.AP sick ] ] ]",
+          "sentence": "Jake is sick.",
+          "targets": [
+            "Ey[R(y,jk) & sick(w0,y)]"
+          ],
+          "reading": {
+            "section": "2"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.t [.T Dogs ] [.IV [.Cop are ] [.AP sick ] ] ]",
+          "sentence": "Dogs are sick.",
+          "targets": [
+            "Ey[R(y,d) & sick(w0,y)]"
+          ],
+          "reading": {
+            "section": "2"
+          }
+        },
+        {
+          "id": "d3",
+          "tree": "[.t [.T Jake ] [.IV [.Cop is ] [.IV [.Prog -ing ] [.IV run ] ] ] ]",
+          "sentence": "Jake is running.",
+          "targets": [
+            "Ey[R(y,jk) & run(w0,y)]"
+          ],
+          "reading": {
+            "section": "2"
+          }
+        },
+        {
+          "id": "d4",
+          "tree": "[.t [.T Dogs ] [.IV [.Cop are ] [.IV [.Prog -ing ] [.IV run ] ] ] ]",
+          "sentence": "Dogs are running.",
+          "targets": [
+            "Ey[R(y,d) & run(w0,y)]"
+          ],
+          "reading": {
+            "section": "2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g3",
+      "title": "C. One subject for two predicates",
+      "instructions": "The two uses of the bare plural come from the predicates, so one \"dogs\" can be the subject of a predicate of each sort. The conjunction joins the predicates before the subject is added.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.t [.T Dogs ] [.IV [.IV [.Cop are ] [.AP intelligent ] ] [.ConjP andVP [.IV [.Cop are ] [.IV [.Prog -ing ] [.IV run ] ] ] ] ] ]",
+          "sentence": "Dogs are intelligent and are running.",
+          "targets": [
+            "intelligent(w0,d) & Ey[R(y,d) & run(w0,y)]"
+          ],
+          "reading": {
+            "section": "3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g4",
+      "title": "D. Scope with negation",
+      "instructions": "\"Some dogs\" is a quantifier. It can stay under the negation or be raised over it, and the sentence has two readings. \"Dogs\" is a name, and its existential quantifier is inside the predicate, under the negation. Raising it changes nothing. The last sentence is then a contradiction.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.t [.Neg not ] [.t [.T [.Det Some ] [.CN dogs_N ] ] [.IV [.Cop are ] [.AP here ] ] ] ]",
+          "sentence": "Some dogs are not here.",
+          "targets": [
+            "not > some: ~Ex[dog(w0,x) & Ey[R(y,x) & here(w0,y)]]",
+            "some > not: Ex[dog(w0,x) & ~Ey[R(y,x) & here(w0,y)]]"
+          ],
+          "reading": {
+            "section": "4"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.t [.Neg not ] [.t [.T Dogs ] [.IV [.Cop are ] [.AP here ] ] ] ]",
+          "sentence": "Dogs are not here.",
+          "targets": [
+            "~Ey[R(y,d) & here(w0,y)]"
+          ],
+          "reading": {
+            "section": "4"
+          }
+        },
+        {
+          "id": "d3",
+          "tree": "[.t [.t [.T Cats ] [.IV [.Cop are ] [.AP here ] ] ] [.ConjP and [.t [.Neg not ] [.t [.T cats ] [.IV [.Cop are ] [.AP here ] ] ] ] ] ]",
+          "sentence": "Cats are here and cats are not here.",
+          "targets": [
+            "Ey[R(y,ct) & here(w0,y)] & ~Ey[R(y,ct) & here(w0,y)]"
+          ],
+          "reading": {
+            "section": "4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g5",
+      "title": "E. Scope with an attitude verb",
+      "instructions": "The verb takes the intension of its clause, by Intensional Function Application. \"Some dogs\" can be raised out of the clause: there are then dogs of whom Max believes that they are here. The sentence with \"dogs\" has the other reading alone, on which Max has no dogs in particular in mind.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.t [.T Max ] [.IV [.IV/t believes ] [.t [.T [.Det some ] [.CN dogs_N ] ] [.IV [.Cop are ] [.AP here ] ] ] ] ]",
+          "sentence": "Max believes some dogs are here.",
+          "targets": [
+            "opaque: believe(w0,mx,Lw.Ex[dog(w,x) & Ey[R(y,x) & here(w,y)]])",
+            "transparent: Ex[dog(w0,x) & believe(w0,mx,Lw.Ey[R(y,x) & here(w,y)])]"
+          ],
+          "reading": {
+            "section": "5"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.t [.T Max ] [.IV [.IV/t believes ] [.t [.T dogs ] [.IV [.Cop are ] [.AP here ] ] ] ] ]",
+          "sentence": "Max believes dogs are here.",
+          "targets": [
+            "believe(w0,mx,Lw.Ey[R(y,d) & here(w,y)])"
+          ],
+          "reading": {
+            "section": "5"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g6",
+      "title": "F. Everywhere",
+      "instructions": "\"Everywhere\" is a predicate with a universal quantifier over places above the existential one over stages. A kind can have a different stage in each place. The sentences about Jake and about some dog say that one individual has a stage in every place, and they are strange for that reason.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.t [.T Jake ] [.IV [.Cop is ] [.AP everywhere ] ] ]",
+          "sentence": "Jake is everywhere.",
+          "targets": [
+            "Ay[place(w0,y) -> Ez[R(z,jk) & at(w0,z,y)]]"
+          ],
+          "reading": {
+            "section": "6"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.t [.T [.Det Some ] [.CN dog ] ] [.IV [.Cop is ] [.AP everywhere ] ] ]",
+          "sentence": "Some dog is everywhere.",
+          "targets": [
+            "Ex[dog(w0,x) & Ay[place(w0,y) -> Ez[R(z,x) & at(w0,z,y)]]]"
+          ],
+          "reading": {
+            "section": "6"
+          }
+        },
+        {
+          "id": "d3",
+          "tree": "[.t [.T Dogs ] [.IV [.Cop are ] [.AP everywhere ] ] ]",
+          "sentence": "Dogs are everywhere.",
+          "targets": [
+            "Ay[place(w0,y) -> Ez[R(z,d) & at(w0,z,y)]]"
+          ],
+          "reading": {
+            "section": "6"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g7",
+      "title": "G. Supplement: bare plural objects and quantified subjects",
+      "instructions": "The paper observes that \"everyone saw movies\" has no reading on which there are movies that everyone saw. An entry for \"saw\" with the stages of its object inside it predicts this. The second item has the quantifier over stages under \"every dog\", so each dog has a stage of its own.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.t [.T everyone ] [.IV [.TV saw ] [.T movies ] ] ]",
+          "sentence": "Everyone saw movies.",
+          "targets": [
+            "Ax[person(w0,x) -> Ez[R(z,mv) & see(w0,x,z)]]"
+          ],
+          "reading": {
+            "section": "7"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.t [.T [.Det Every ] [.CN dog ] ] [.IV [.Cop is ] [.IV [.Prog -ing ] [.IV run ] ] ] ]",
+          "sentence": "Every dog is running.",
+          "targets": [
+            "Ax[dog(w0,x) -> Ey[R(y,x) & run(w0,y)]]"
+          ],
+          "reading": {
+            "section": "7"
+          }
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "author": "Thomas Stephen",
+    "source": "after Carlson 1977, A Unified Analysis of the English Bare Plural, Linguistics and Philosophy 1, 413–457",
+    "license": "MIT",
+    "difficulty": "challenge"
+  },
+  "reading": {
+    "format": "latex",
+    "markdown": "# Carlson 1977 · A Unified Analysis of the English Bare Plural\n\nCompanion to Greg N. Carlson, \"A Unified Analysis of the English Bare Plural\"\n(*Linguistics and Philosophy* 1, 1977, 413–457). The summary is in our words. The\npaper sketches a treatment in Montague's framework at its end, and the worksheet\nfollows that sketch.\n\n## 1 Kinds and individuals\n\nA bare plural has two uses that look like two meanings. In *dogs are intelligent* it is\nabout dogs in general. In *dogs are running* it is about some dogs. The paper argues that\nthe noun phrase has one meaning in both: it is the name of a kind of thing. A kind is an\nindividual, and it differs from other individuals in that it can be in many places\nat once.\n\nA predicate in the simple present applies to the kind as it applies to a person. The paper\ndoes not reduce *dogs run* to a quantifier over dogs, since how many dogs have to run, and how\noften, varies with the predicate and is settled by what we know of the world.\n\nRendering note: names denote individuals of type e here. The paper has the\ngeneralised quantifier `λP.P(d)`, which comes to the same after conversion. Every predicate has\nthe world w0 as its first argument.\n\n## 2 Stages\n\nBeing sick, being available or being in the next room are states, and they hold of\nsomeone for a time. The paper takes them to be predicated of a stage of the individual. R relates a\nstage to what it realises, a person or a kind, and `R(y,d)` amounts to y being some dog or dogs\nat a time and place.\n\nThe quantifier over stages comes with the predicate. This is where the sense of\n*some* in *dogs are sick* comes from. The progressive is an operator that makes a predicate of\nthis sort from a verb.\n\nRendering note: *-ing* is `λP.λx.∃y[R(y,x) ∧ P(y)]`, and the copula is the identity function.\n\n## 3 One noun phrase, two uses\n\nIf bare plurals were ambiguous, one occurrence could not have both uses. Conjoined\npredicates and pronouns show that it can. On this account nothing special has to be said.\n\n## 4 Scope with negation\n\nThe indefinite article and *some* take scope over negation or under it. The existential\nuse of a bare plural takes the narrowest scope there is. This follows if the noun phrase\nis a name, for names do not take scope, and the quantifier is inside the predicate. So\n*cats are here and cats are not here* is contradictory, and *some cats are here and some\ncats are not here* is not.\n\n## 5 Attitude verbs\n\nThe same contrast appears under *believe*. *Some dogs* has a transparent reading. *Dogs* does not,\nand the belief is about dogs in general being represented here by some stage or other.\n\nRendering note: raising *dogs* out of the clause is possible in the tree, and gives the same\nformula.\n\n## 6 Everywhere\n\n*Everywhere* puts a universal quantifier over places above the one over stages. A kind has\nenough stages for it. One dog does not, and one person does not. The paper\ncalls this differentiated scope: the existential quantifier of the bare plural is under\nanother quantifier of the same predicate.\n\n## 7 Supplement: objects and quantified subjects\n\nThe paper notes that *everyone saw movies* has no reading with *movies* over *everyone*. It gives\nno entry for the verb. The one here, `λy.λx.∃z[R(z,y) ∧ see(w0,x,z)]`, is ours and\nputs the stages of the object inside the verb.\n\nLater work took other ways. In Chierchia (1998) the existential quantifier comes from\na type shift that applies when a predicate of objects meets a kind.\n\n## Credits\n\nCarlson, G. N. (1977). A unified analysis of the English bare plural. *Linguistics\nand Philosophy* 1, 413–457. Chierchia, G. (1998). Reference to kinds across languages.\n*Natural Language Semantics* 6, 339–405. For a commentary see D. Farkas in McNally & Szabó\n(eds.), *A Reader's Guide to Classic Papers in Formal Semantics* (Springer,\n2022), ch. 4.\n"
+  }
+}

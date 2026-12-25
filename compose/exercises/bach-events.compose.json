@@ -1,0 +1,451 @@
+{
+  "compose": 1,
+  "id": "bach-events",
+  "title": "Bach 1986: The Algebra of Events",
+  "subtitle": "Things and stuff, events and processes, and the function from the one to the other",
+  "notation": "cc",
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "m j",
+      "<e,e>": "h",
+      "<v,v>": "he"
+    },
+    "variables": {
+      "e": "x y z",
+      "v": "e e' e''",
+      "et": "P Q",
+      "vt": "V W",
+      "t": "u v",
+      "<e,<v,t>>": "K"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Mary"
+      ],
+      "denotation": "m"
+    },
+    {
+      "words": [
+        "John"
+      ],
+      "denotation": "j"
+    },
+    {
+      "words": [
+        "the"
+      ],
+      "denotation": "LP.Ix.P(x)"
+    },
+    {
+      "words": [
+        "is"
+      ],
+      "denotation": "LP.P"
+    },
+    {
+      "words": [
+        "not"
+      ],
+      "denotation": "LP.Lx.~P(x)"
+    },
+    {
+      "words": [
+        "ring"
+      ],
+      "denotation": "Lx.ring(x)"
+    },
+    {
+      "words": [
+        "gold"
+      ],
+      "denotation": "Lx.gold(x)"
+    },
+    {
+      "words": [
+        "snowman"
+      ],
+      "denotation": "Lx.snowman(x)"
+    },
+    {
+      "words": [
+        "snow"
+      ],
+      "denotation": "Lx.snow(x)"
+    },
+    {
+      "words": [
+        "water"
+      ],
+      "denotation": "Lx.water(x)"
+    },
+    {
+      "words": [
+        "apple"
+      ],
+      "denotation": "Lx.apple(x)"
+    },
+    {
+      "words": [
+        "aqueduct"
+      ],
+      "denotation": "Lx.aqueduct(x)"
+    },
+    {
+      "words": [
+        "street"
+      ],
+      "denotation": "Lx.street(x)"
+    },
+    {
+      "words": [
+        "cove"
+      ],
+      "denotation": "Lx.cove(x)"
+    },
+    {
+      "words": [
+        "old"
+      ],
+      "denotation": "Lx.old(x)"
+    },
+    {
+      "words": [
+        "new"
+      ],
+      "denotation": "Lx.new(x)"
+    },
+    {
+      "words": [
+        "making-up"
+      ],
+      "denotation": "Ly.Lx.(x = h(y))",
+      "displayAs": "making up"
+    },
+    {
+      "words": [
+        "GRIND"
+      ],
+      "denotation": "LP.Lx.Ey[P(y) & x ≤ h(y)]"
+    },
+    {
+      "words": [
+        "there-is-in-the-salad"
+      ],
+      "denotation": "LP.Ex[P(x) & in(x,Iy.salad(y))]",
+      "displayAs": "there is … in the salad"
+    },
+    {
+      "words": [
+        "part-of"
+      ],
+      "denotation": "LP.Lx.Ey[P(y) & x ≤ h(y)]",
+      "displayAs": "part of"
+    },
+    {
+      "words": [
+        "was-found"
+      ],
+      "denotation": "LP.Ex[P(x) & found(x)]",
+      "displayAs": "was found"
+    },
+    {
+      "words": [
+        "kiss"
+      ],
+      "denotation": "Ly.Lx.Le.kiss(e,x,y)"
+    },
+    {
+      "words": [
+        "stumble"
+      ],
+      "denotation": "Lx.Le.stumble(e,x)"
+    },
+    {
+      "words": [
+        "twist-her-ankle"
+      ],
+      "denotation": "Lx.Le.twist_ankle(e,x)",
+      "displayAs": "twist her ankle"
+    },
+    {
+      "words": [
+        "sleep"
+      ],
+      "denotation": "Lx.Le.sleep(e,x)"
+    },
+    {
+      "words": [
+        "cross"
+      ],
+      "denotation": "Ly.Lx.Le.cross(e,x,y)"
+    },
+    {
+      "words": [
+        "discover"
+      ],
+      "denotation": "Ly.Lx.Le.discover(e,x,y)"
+    },
+    {
+      "words": [
+        "people"
+      ],
+      "denotation": "Lx.*person(x)"
+    },
+    {
+      "words": [
+        "∅"
+      ],
+      "denotation": "LP.LK.Le.Ex[P(x) & K(x)(e)]"
+    },
+    {
+      "words": [
+        "and"
+      ],
+      "denotation": "LW.LV.Le.Ee'[Ee''[e = e'⊕e'' & V(e') & W(e'')]]"
+    },
+    {
+      "words": [
+        "three-times"
+      ],
+      "denotation": "LV.Le.[*V(e) & |e| = 3]",
+      "displayAs": "three times"
+    },
+    {
+      "words": [
+        "PACK"
+      ],
+      "denotation": "LV.Le.V(he(e))"
+    },
+    {
+      "words": [
+        "be-ing"
+      ],
+      "denotation": "LV.Le.Ee'[V(e') & e ≤ he(e')]",
+      "displayAs": "be -ing"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "functionApplication": true,
+      "predicateModification": true,
+      "nonBranchingNodes": true,
+      "predicateAbstraction": false,
+      "intensionalFunctionApplication": false
+    }
+  },
+  "exercises": [
+    {
+      "id": "g1",
+      "title": "A. A ring and its gold",
+      "instructions": "Following Link, each thing has the stuff it is made of, and h gives it: h(x) is a portion of matter and another individual than x. \"Making up\" is the relation of being that portion. The gold can be old and the ring new, for the two sentences are about different individuals.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.S [.DP [.D the ] [.NP ring ] ] [.VP [.Cop is ] [.AP new ] ] ]",
+          "sentence": "The ring is new.",
+          "targets": [
+            "new(Ix.ring(x))"
+          ],
+          "reading": {
+            "section": "1"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.S [.DP [.D the ] [.NP [.NP gold ] [.PartP [.V making-up ] [.DP [.D the ] [.NP ring ] ] ] ] ] [.VP [.Cop is ] [.AP old ] ] ]",
+          "sentence": "The gold making up the ring is old.",
+          "targets": [
+            "old(Ix[gold(x) & x = h(Iy.ring(y))])"
+          ],
+          "reading": {
+            "section": "1"
+          }
+        },
+        {
+          "id": "d3",
+          "tree": "[.S [.DP [.D the ] [.NP ring ] ] [.VP [.Cop is ] [.NegP not [.AP old ] ] ] ]",
+          "sentence": "The ring is not old.",
+          "targets": [
+            "~old(Ix.ring(x))"
+          ],
+          "reading": {
+            "section": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g2",
+      "title": "B. The snowman",
+      "instructions": "The same analysis applied to a thing with two descriptions of its matter. Since h is a function, the snow and the water that make up the snowman are both h of the snowman, and so they are one individual. The two sentences then contradict each other, though they are not felt to. The paper takes this as a problem for h.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.S [.DP [.D the ] [.NP [.NP snow ] [.PartP [.V making-up ] [.DP [.D the ] [.NP snowman ] ] ] ] ] [.VP [.Cop is ] [.AP new ] ] ]",
+          "sentence": "The snow making up the snowman is new.",
+          "targets": [
+            "new(Ix[snow(x) & x = h(Iy.snowman(y))])"
+          ],
+          "reading": {
+            "section": "2"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.S [.DP [.D the ] [.NP [.NP water ] [.PartP [.V making-up ] [.DP [.D the ] [.NP snowman ] ] ] ] ] [.VP [.Cop is ] [.AP old ] ] ]",
+          "sentence": "The water making up the snowman is old.",
+          "targets": [
+            "old(Ix[water(x) & x = h(Iy.snowman(y))])"
+          ],
+          "reading": {
+            "section": "2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g3",
+      "title": "C. Sentences without tense",
+      "instructions": "A sentence without tense denotes a set of eventualities. \"Mary stumble\" is true of single events. \"And\" makes sums, so the conjunction is true of plural events, and a stumbling is a part of each of them. In the last item the subject is a plural noun with a silent determiner.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.S [.DP John ] [.VP [.V kiss ] [.DP Mary ] ] ]",
+          "sentence": "John kiss Mary",
+          "targets": [
+            "Le.kiss(e,j,m)"
+          ],
+          "reading": {
+            "section": "3"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.S [.DP Mary ] [.VP stumble ] ]",
+          "sentence": "Mary stumble",
+          "targets": [
+            "Le.stumble(e,m)"
+          ],
+          "reading": {
+            "section": "3"
+          }
+        },
+        {
+          "id": "d3",
+          "tree": "[.S [.S [.DP Mary ] [.VP stumble ] ] [.ConjP and [.S [.DP Mary ] [.VP twist-her-ankle ] ] ] ]",
+          "sentence": "Mary stumble and Mary twist her ankle",
+          "targets": [
+            "Le.Ee'[Ee''[e = e'⊕e'' & stumble(e',m) & twist_ankle(e'',m)]]"
+          ],
+          "reading": {
+            "section": "3"
+          }
+        },
+        {
+          "id": "d4",
+          "tree": "[.S [.DP [.D ∅ ] [.NP people ] ] [.VP [.V discover ] [.DP [.D the ] [.NP cove ] ] ] ]",
+          "sentence": "people discover the cove",
+          "targets": [
+            "Le.Ex[*person(x) & discover(e,x,Iy.cove(y))]"
+          ],
+          "reading": {
+            "section": "3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g4",
+      "title": "D. Counting events and packaging processes",
+      "instructions": "\"Three times\" counts atomic events, and the predicate of stumblings has them. Sleep is a process. To be counted it has to be packaged into events first, as beer is in \"three beers\". PACK is this worksheet's rendering: the event e falls under it when he(e), the process e is made of, falls under the predicate.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.S [.S [.DP Mary ] [.VP stumble ] ] [.AdvP three-times ] ]",
+          "sentence": "Mary stumble three times",
+          "targets": [
+            "Le.[*(Le.stumble(e,m))(e) & |e| = 3]"
+          ],
+          "reading": {
+            "section": "4"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.S [.S PACK [.S [.DP John ] [.VP sleep ] ] ] [.AdvP three-times ] ]",
+          "sentence": "John sleep three times",
+          "targets": [
+            "Le.[*(Le.sleep(he(e),j))(e) & |e| = 3]"
+          ],
+          "reading": {
+            "section": "4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g5",
+      "title": "E. The partitive puzzle and the progressive",
+      "instructions": "The operator GRIND turns a count noun into a predicate of the stuff that its instances are made of, and \"part of\" is given the same meaning here. Both say that there is a whole apple or a whole aqueduct. The progressive is given the same pattern in this worksheet, with processes. Each result requires a whole, and the paper's point is that \"part of an aqueduct\" and \"John was crossing the street\" can be true without one.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.S there-is-in-the-salad [.NP GRIND [.N apple ] ] ]",
+          "sentence": "There is apple in the salad.",
+          "targets": [
+            "Ex[Ey[apple(y) & x ≤ h(y)] & in(x,Iz.salad(z))]"
+          ],
+          "reading": {
+            "section": "5"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.S [.NP part-of [.N aqueduct ] ] was-found ]",
+          "sentence": "Part of an aqueduct was found.",
+          "targets": [
+            "Ex[Ey[aqueduct(y) & x ≤ h(y)] & found(x)]"
+          ],
+          "reading": {
+            "section": "5"
+          }
+        },
+        {
+          "id": "d3",
+          "tree": "[.S [.DP John ] [.VP [.V cross ] [.DP [.D the ] [.NP street ] ] ] ]",
+          "sentence": "John cross the street",
+          "targets": [
+            "Le.cross(e,j,Ix.street(x))"
+          ],
+          "reading": {
+            "section": "5"
+          }
+        },
+        {
+          "id": "d4",
+          "tree": "[.S be-ing [.S [.DP John ] [.VP [.V cross ] [.DP [.D the ] [.NP street ] ] ] ] ]",
+          "sentence": "John be crossing the street",
+          "targets": [
+            "Le.Ee'[cross(e',j,Ix.street(x)) & e ≤ he(e')]"
+          ],
+          "reading": {
+            "section": "5"
+          }
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "author": "Thomas Stephen",
+    "source": "after Bach 1986, The Algebra of Events, Linguistics and Philosophy 9, 5–16",
+    "license": "MIT",
+    "difficulty": "challenge"
+  },
+  "reading": {
+    "format": "latex",
+    "markdown": "# Bach 1986 · The Algebra of Events\n\nCompanion to Emmon Bach, \"The Algebra of Events\" (*Linguistics and Philosophy* 9, 1986,\n5–16). The summary is in our words. The paper describes a structure for events and has no\ncompositional fragment: the trees and most entries are this worksheet's.\n\n## 1 Things and stuff\n\nThe paper starts from a proportion: events stand to processes as things stand to stuff. It takes\nover Link's structure for nouns. There are individuals, with sums, and there are portions of\nmatter, which are ordered by a part relation of their own. A function h gives for each\nindividual the matter it is made of. The matter is another individual than the thing, so a ring and\nits gold can differ in age.\n\nRendering note: *making up* is `λy.λx.(x = h(y))`. One sign ≤ stands here for the paper's\nseveral part relations.\n\n## 2 A problem for h\n\nA snowman is made of snow, and it is made of water. If h is a function, the snow is the water, and\nthey cannot differ in age either. The paper considers two ways out: to read *make up* as\nsomething looser than h, so that a thing can be made of stuff that is made of other stuff,\nor to deny that stuff as such has any properties.\n\n## 3 Events\n\nEvents have sums as things do, and some events are atoms. A second function, h with the subscript e,\ngives the process that an event is made of, and it respects sums and the order in time. A sentence without\ntense denotes the set of eventualities it is true of. *John kiss Mary* is true of atomic events. A\nconjunction or a plural subject gives plural events.\n\nRendering note: the function is written `he`. *And* is\n`λW.λV.λe.∃e′∃e″[e = e′⊕e″ ∧ V(e′) ∧ W(e″)]`, and the silent determiner is existential. Both are\nthe worksheet's.\n\n## 4 Counting and packaging\n\nThe parallel shows in what can be counted. *Three times* goes with predicates of events as\nnumerals go with count nouns, and *a lot* goes with processes as *much* goes with mass nouns.\nThere are ways across. A count noun can be used for stuff, as if put through a\ngrinder, and a mass noun can be used for portions or for kinds, as if packaged. A process verb in a\nplace for an event verb is understood as some bounded event of that process.\n\nRendering note: the paper has no operator for packaging. PACK is `λV.λe.V(he(e))`: an event of\nsleep is one that is made of sleep.\n\n## 5 The partitive puzzle and the progressive\n\nIf stuff is got from things by h, there is apple in the salad only if there is a whole apple that it\nis part of. For apples this seems harmless. For *part of a Roman aqueduct* it is wrong, since the\naqueduct may never have been finished, and part of a paper can exist when the paper will never be. The\nprogressive has the same problem, known from Dowty's work as the imperfective paradox: someone\nwas crossing the street, and the crossing never took place.\n\nThe paper suggests that the connection is less direct, by way of kinds or properties,\nand leaves the solution open.\n\nRendering note: the paper gives no truth conditions for the progressive. *Be -ing* here is the\noperator that the parallel with *part of* leads to, and the exercise is to see what is wrong with\nits result.\n\n## Credits\n\nBach, E. (1986). The algebra of events. *Linguistics and Philosophy* 9, 5–16. Link, G. (1983). The\nlogical analysis of plurals and mass terms. Dowty, D. (1979). *Word Meaning and Montague\nGrammar*. For a commentary see S. Rothstein in McNally & Szabó (eds.), *A Reader's Guide to\nClassic Papers in Formal Semantics* (Springer, 2022), ch. 2.\n"
+  }
+}

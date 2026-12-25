@@ -85,7 +85,7 @@
         'This demo is the smallest possible worksheet. On the site, the full',
         'library — Coppock & Champollion \u00a76\u201313, all of Heim & Kratzer,',
         'chapters 3\u20135 of Altshuler, Parsons & Schwarzschild, and classic',
-        'papers (Montague, Partee, Davidson, Krifka, Barwise & Cooper, Link) —',
+        'papers (Montague, Partee, Davidson, Karttunen, Link and others) —',
         'lives in the sidebar\u2019s **Worksheets** section, with per-chapter pages',
         'at [/cc](https://compose.tstephen.com/cc/),',
         '[/hk](https://compose.tstephen.com/hk/),',

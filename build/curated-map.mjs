@@ -83,16 +83,23 @@ export const VFH_CHAPTERS = [
   ['vfh8', 'ch. 8 Interrogative Clauses'],
 ];
 
-export const PAPERS_PREFIXES = ['partee', 'montague', 'krifka', 'davidson', 'barwise-cooper', 'link-plurals'];
+export const PAPERS_PREFIXES = ['partee', 'montague', 'krifka', 'davidson', 'barwise-cooper', 'link-plurals',
+  'karttunen-questions', 'stalnaker-conditionals', 'carlson-bare-plurals', 'bach-events'];
 
 export const PAPER_PAGES = [
   ['papers/partee', 'Partee 1986: The Type-Shifting Triangle', ['partee-triangle']],
   ['papers/ptq', 'Montague 1973: PTQ', ['montague']],
-  ['papers/krifka', 'Krifka 1998: The Origins of Telicity', ['krifka']],
+  ['papers/krifka', 'Krifka 1998: The Origins of Telicity', ['krifka-telicity']],
   ['papers/davidson', 'Davidson 1967: Action Sentences', ['davidson']],
   ['papers/partee-rooth', 'Partee & Rooth 1983: Generalized Conjunction', ['partee-rooth']],
   ['papers/barwise-cooper', 'Barwise & Cooper 1981: Generalized Quantifiers', ['barwise-cooper']],
   ['papers/link', 'Link 1983: Plurals and Mass Terms', ['link-plurals']],
+  // S180
+  ['papers/stalnaker', 'Stalnaker 1975: Indicative Conditionals', ['stalnaker-conditionals']],
+  ['papers/carlson', 'Carlson 1977: Bare Plurals', ['carlson-bare-plurals']],
+  ['papers/karttunen', 'Karttunen 1977: Questions', ['karttunen-questions']],
+  ['papers/bach', 'Bach 1986: The Algebra of Events', ['bach-events']],
+  ['papers/krifka-1989', 'Krifka 1989: Nominal Reference', ['krifka-nominal-reference']],
 ];
 
 export const FAMILY_TITLES = {
