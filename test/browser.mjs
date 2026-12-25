@@ -158,6 +158,28 @@ const JOURNEYS = [
     must(await solved(p) === 1, 'the work is still there after a reload');
   }],
 
+  // S181: the first worksheet, every item of it, to the type mismatch at the end
+  ['the whole of Getting Started', 'desk', async ({ p, base }) => {
+    await p.goto(base + '/');
+    const text = await p.evaluate(() => window.COMPOSE_SAMPLE.text), set = (() => { const x = F.parseFile(text, 'sample'); return x.set || x; })();
+    const items = set.groups.flatMap((g) => g.problems);
+    must(items.length === 7, 'seven exercises');
+    for (let i = 0; i < items.length; i++) {
+      const d = items[i], root = F.parseTree(d.tree);
+      if (i) await p.locator('.colx-item').nth(i).click();
+      await seen(p, node(root.children[1].id));
+      if (d.composes !== false) for (const s of stepsOf(set, root)) await step(p, s);
+      else {
+        const vp = stepsOf(set, root.children[1]);
+        await click(p, node(root.children[0].id)); await click(p, card('Non-branching'));
+        for (const s of vp) await step(p, s);
+        await seen(p, '.node-nocompose');
+      }
+      await until(p, (n) => Object.values(JSON.parse(localStorage.getItem('build-hosted-root:lc2-progress') || '{}')).filter(Boolean).length === n, i + 1).catch(() => { throw new Error('exercise ' + (i + 1) + ' is not solved'); });
+    }
+    must(await count(p, '.colx-item.done') === 7, 'and all of them are ticked');
+  }],
+
   ['a reset undone', 'desk', async ({ p, base }) => {
     const key = 'ch6.1-fa', set = sheet(key), steps = stepsOf(set, F.parseTree(set.groups[0].problems[0].tree));
     await openSheet(p, base, key);
@@ -563,6 +585,18 @@ const JOURNEYS = [
     }
   }],
   // S170: a worksheet opened with its code stands in the library once; the code is under a row of its own, and Help brings no second main landmark
+  // S181: a spine for each textbook and for the papers, five colours apart, and the open one's dots in its colour
+  ['the colours of the books in the sidebar', 'desk', async ({ p, base }) => {
+    for (const k of ['cc', 'hk', 'aps', 'papers']) await openSheet(p, base, k);
+    await until(p, () => document.querySelectorAll('.sb-fam-head .bk-spine').length === 4);
+    const colours = await p.locator('.sb-fam-head .bk-spine').evaluateAll((l) => l.map((e) => getComputedStyle(e).backgroundColor));
+    must(new Set(colours).size === 4, 'four colours: ' + colours.join(' '));
+    await p.locator('.sb-fam-head:has-text("Classic papers")').click().catch(() => {});
+    if (!(await count(p, '.bk-papers .sb-ws-dot'))) await p.locator('.sb-fam-head:has-text("Classic papers")').click();
+    const dot = await p.locator('.bk-papers .sb-ws-dot').first().evaluate((e) => getComputedStyle(e).backgroundColor);
+    must(dot === colours[3], 'the worksheets of the open one have its colour');
+  }],
+
   ['the codes used, in the sidebar, and Help inside the app', 'desk', async ({ p, base }) => {
     await openSheet(p, base, 'hk2-fa');
     // the page opens on the demo worksheet, so wait for the one asked for to be the one marked
@@ -1317,11 +1351,11 @@ const JOURNEYS = [
     await isSolved(p);
     // S123: the place and the number solved are told apart
     await p.locator('.ex-on button:has-text("Next exercise")').tap();
-    await seen(p, '.ex-place-at:has-text("Exercise 2 of 4")');
-    must(await p.locator('.ex-place-bar').first().getAttribute('aria-valuetext') === '1 of 4 solved', 'the bar counts what is solved');
+    await seen(p, '.ex-place-at:has-text("Exercise 2 of 7")');
+    must(await p.locator('.ex-place-bar').first().getAttribute('aria-valuetext') === '1 of 7 solved', 'the bar counts what is solved');
     await p.locator('.mb-back').tap();
     await seen(p, '.mb-exrow.done:has-text("Frodo runs")');
-    must((await p.locator('.mb-sheet-prog').innerText()).includes('1 of 4 solved'), 'the worksheet says how much is solved');
+    must((await p.locator('.mb-sheet-prog').innerText()).includes('1 of 7 solved'), 'the worksheet says how much is solved');
     must((await p.locator('.mb-go').first().innerText()).includes('exercise 2'), 'and goes on with the next');
     for (const tab of ['Home', 'Progress', 'Menu']) { await p.locator('.mb-tab:has-text("' + tab + '")').tap(); await seen(p, '.mb-tab.on:has-text("' + tab + '")'); await fits(p, 'the ' + tab + ' tab'); }
   }],
@@ -1477,6 +1511,32 @@ const JOURNEYS = [
     await openSheet(p, base, 'ch12.6-dere');
     await intoFirst(p);
     await fits(p, 'a large tree on a phone');
+    // S181: the map has the category of every node and every word, and follows the node in focus
+    await seen(p, '.tmap');
+    const inView = () => p.evaluate(() => { const f = document.querySelector('.tmap .tm-focus rect').getBoundingClientRect(), m = document.querySelector('.tmap').getBoundingClientRect(); return f.left >= m.left && f.right <= m.right && f.top >= m.top && f.bottom <= m.bottom; });
+    const inTree = (n) => (n.children || []).length ? n.children.reduce((a, c) => { const x = inTree(c); return [a[0] + x[0], a[1] + x[1]]; }, [1, 0]) : [0, 1];
+    const sizes = sheet('ch12.6-dere').groups.flatMap((g) => g.problems).map((x) => inTree(F.parseTree(x.tree)).join());
+    must(sizes[0] === await count(p, '.tmap .tm-node rect') + ',' + await count(p, '.tmap .tm-word'), 'every node and every word is on the map');
+    for (let i = 0; i < 5; i++) { must(await inView(), 'the node in focus is in view on the map'); await p.locator('.fpg-btn').last().tap(); await p.waitForTimeout(700); }
+    // every tree of the library: no two things on a row meet, and the type is never under 10.5px
+    const trees = PUBLISHED.flatMap((k) => sheet(k).groups.flatMap((g) => g.problems.filter((x) => x.tree).map((x) => { try { return { k, x: x.gloss, root: F.parseTree(x.tree) }; } catch (e) { return null; } }))).filter(Boolean);
+    const map = await p.evaluate((all) => {
+      const out = { met: [], small: 0, over: 0, tall: 0 };
+      for (const t of all) for (const compact of [false, true]) {
+        const nodes = [], edges = [];
+        (function walk(n) { nodes.push({ node: n }); (n.children || []).forEach((c) => { edges.push({ parentId: n.id, childId: c.id }); walk(c); }); })(t.root);
+        const g = window.treeMapGeometry({ nodes, edges }, 364, compact), rows = {};
+        Object.values(g.pos).forEach((q) => { (rows[Math.round(q.y)] = rows[Math.round(q.y)] || []).push(q); });
+        Object.values(rows).forEach((r) => { r.sort((a, b) => a.x - b.x).forEach((q, i) => { if (i && r[i - 1].x + r[i - 1].bw / 2 > q.x - q.bw / 2 - 3) out.met.push(t.k + ' ' + t.x); }); });
+        if (Object.values(g.pos).some((q) => q.x - q.bw / 2 < 0 || q.x + q.bw / 2 > g.W || !q.label)) out.met.push(t.k + ' ' + t.x + ' (outside)');
+        if (g.size < 10.5) out.small++;
+        if (g.W > 364) out.over++;
+        if (!compact && g.tall > g.H) out.tall++;
+      }
+      return Object.assign(out, { met: out.met.slice(0, 5), n: all.length });
+    }, trees);
+    if (process.env.SAY) console.log('    the map: ' + JSON.stringify(map));
+    must(map.n > 700 && !map.met.length && !map.small, 'the map of every tree is legible: ' + JSON.stringify(map));
   }],
 
   ['every worksheet opens', 'desk', async ({ p, base }) => {
@@ -1941,6 +2001,9 @@ const JOURNEYS = [
       await seen(p, '.sb-kicker:has-text("Library")');
       const n = Number((await p.locator('.sb-scroll .sb-kicker').first().innerText()).replace(/\D/g, ''));
       must(n >= least && n === await count(p, '.sb-scroll .sb-ws-row'), 'a search for "' + q + '" lists all it counts');
+      // S181: each with the short name of its book, on the book's colour
+      const tags = await p.locator('.sb-scroll .sb-ws-row .bk-tag').allTextContents();
+      must(tags.length === n && tags.filter((t) => t === (q === 'heim' ? 'H&K' : 'AP&S')).length >= (q === 'heim' ? PUBLISHED.filter((k) => /^hk/.test(k)).length : least), 'every result says which book it is from: ' + tags.join());
     }
     await box.fill('relative clauses');
     await seen(p, '.sb-kicker:has-text("Library")');
@@ -1970,6 +2033,7 @@ const JOURNEYS = [
     await p.locator('.mb-search input').fill('barwise');
     await seen(p, '.mb-shelf-name:has-text("library")');
     await fits(p, 'the search of the library');
+    must(await p.locator('.mb-shelf[aria-label="Search results"] .mb-wsrow .bk-tag').first().innerText() === 'paper', 'a result says which book it is from');
     await p.locator('.mb-shelf[aria-label="Search results"] .mb-wsrow').first().tap();
     await until(p, (c) => c.some((x) => (localStorage.getItem('lc2-unlocked') || '').includes(x)), KEYS.filter((k) => k.startsWith('barwise')).map((k) => CODES[k]));
     await seen(p, '.mb-sheet-title:has-text("Barwise")');
