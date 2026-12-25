@@ -28,7 +28,7 @@ routerAdd('GET', '/edit/{id}', (e) => {
 main{text-align:center;padding:2rem;max-width:34rem}h1{font-size:34px;margin:0 0 8px}p{color:#6b6152;line-height:1.5}a{color:#b5532f}</style></head>
 <body><main><h1>λ … this editor moved into the app</h1>
 <p>Hosted worksheets are now edited inside COMPOSE itself: sign in, open
-<b>My versions</b> in the sidebar and press <b>✎ Edit</b>.</p>
+<b>My versions</b> in the sidebar and press <b>Edit</b>.</p>
 <p><a href="/?edit=${safeId}">Open this version in the app →</a></p></main></body></html>`;
 
   e.response.header().set('Cache-Control', 'no-cache');
