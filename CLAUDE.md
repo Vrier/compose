@@ -835,6 +835,33 @@ leaks. `test/student-entries.mjs` (in `npm test`) checks the mark, the refusals
 and that every library entry accepts itself. Not yet: words a Lambda Calculator
 file leaves undefined, which have no key.
 
+## Words with several entries
+
+An entry marked `"alternative": true` stands beside the other entries of its words
+(S187), and the student chooses one at the leaf, as in a Lambda Calculator file. Both
+come to `set.lexAlts`, which holds only words that have a choice in a JSON worksheet, so
+test `set.lexAlts` before asking for a word. Without the mark the last entry holds, as it
+always did: no worksheet made before S187 reads differently.
+
+- A leaf's meaning carries `alt`, its place among the readable entries, also in
+  `baseMeaning` under a type shift. `solveTree(root, set, want)` takes the choice that
+  gives one of the terms in `want`; `TreeView` passes the targets still to find, so Show
+  answer fills in a reading that is wanted.
+- `chooseEntry` (views.jsx) opens the choice, for the first time or again. Another entry
+  clears what was composed over the word.
+- `waysOn` names in `entry` the words another entry of which lets a node compose, and
+  `unmatched` (feedback.js) the words chosen for in a derivation that misses its target.
+- Two entries can give two readings: `wayOf` says "him as k", and `keptOf` leaves such a
+  word out, so that it asks again for the next reading.
+- `data-lexalt` on a row of the Lexicon tab says which entry of a word it is
+  (`rowAlts`, `leavesOf`, links.js): it lights only the leaves that have that one.
+- In the editor `offerChoice` marks a word's rows and `entryOf` finds the entry a row
+  became: never look a row's entry up by its word. `meaningsOf` gives `picks`, the entry
+  taken at each leaf, and `pickNames` names readings by them.
+- `test/several-entries.mjs` (in `npm test`) holds these. No library worksheet has a
+  choice: it tells the senses of a word apart in the tree, `must_EPIST` and `might_CIRC`,
+  and pronouns by their index.
+
 ## The worksheet editor
 
 `compose/authoring.js` (S110, plain JS, loaded after `exercises.js`) is the

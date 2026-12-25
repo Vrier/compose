@@ -312,7 +312,8 @@
   // names what the worksheet allows that gives another meaning, and a pronoun or
   // trace left free, which is the usual reason where a binder had to be raised.
   // `targets` are the exercise's own strings.
-  function unmatched(set, term, targets, allow) {
+  // `picked` has the words in the tree with several entries, which the student chose among (S187)
+  function unmatched(set, term, targets, allow, picked) {
     const lead = 'That is a complete derivation, but the result doesn\u2019t match the intended meaning. ';
     const a = allow || {}, shifts = Object.keys(a.shift || {}).some((k) => a.shift[k]);
     let free = null;
@@ -324,6 +325,10 @@
     if (free) {
       const name = free.replace(/\d/g, (d) => '\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089'[d]);
       return lead + '\u201c' + name + '\u201d is free in it: nothing binds it.' + (a.qr ? ' A phrase raised above it would.' : '');
+    }
+    if (picked && picked.length) {
+      const names = picked.map((w) => '\u201c' + w + '\u201d'), which = names.length < 2 ? names[0] : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+      return lead + 'Another derivation gives it: look at the entry you chose for ' + which + (a.qr ? ', and at which phrase is raised' : shifts ? ', and at which node is shifted' : '') + '.';
     }
     if (a.qr && shifts) return lead + 'Another derivation gives it: look at which phrase is raised and where it lands, and at which node is shifted.';
     if (a.qr) return lead + 'Another derivation gives it: look at which phrase is raised, and where it lands.';

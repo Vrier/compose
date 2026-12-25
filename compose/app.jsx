@@ -3088,9 +3088,13 @@ function App() {
     );
   }
   function renderLexEntry(e, i, foot) {
+    // S187: one of several entries for a word says which it is
+    const several = (e.words || []).filter((w) => set.lexAlts && set.lexAlts[w] && set.lexAlts[w].length > 1 && set.lexAlts[w].includes(e));
+    const placeOf = (w) => set.lexAlts[w].filter((a) => a.term && a.type).indexOf(e);
     return (
-          <div className="lex-item" key={i} data-lexrow={JSON.stringify(e.words || [])}>
+          <div className="lex-item" key={i} data-lexrow={JSON.stringify(e.words || [])} data-lexalt={several.length ? JSON.stringify(Object.fromEntries(several.map((w) => [w.toLowerCase(), placeOf(w)]))) : undefined}>
             <div className="lex-word">{e.words.join(', ')}
+              {several.length > 0 && <span className="lex-one-of">{placeOf(several[0]) + 1} of {set.lexAlts[several[0]].length}</span>}
               {e.type && <span className="lex-type" data-card={catOf(e) ? 'cat:' + catOf(e) : 'type:' + (typeof e.type === 'string' ? e.type : E.typeToStr(e.type))} {...cardStop}><TypeBadge type={e.type} m={e} /></span>}</div>
             {e.term && <div className="lex-den"><Notation ast={e.term} /></div>}
             {!e.term && e.kind && <div className="lex-den" style={{ fontSize: 13, color: 'var(--muted)' }}>{

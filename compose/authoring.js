@@ -146,15 +146,16 @@
   /* ---- lexicon ------------------------------------------------------------ */
   function rowOf(e) {
     const words = Array.isArray(e.words) ? e.words.join(',') : text(e.words || e.word);
-    return clean({ word: words, den: text(e.denotation || e.den), studentWrites: e.studentWrites === true ? true : undefined, kind: e.kind });
+    return clean({ word: words, den: text(e.denotation || e.den), studentWrites: e.studentWrites === true ? true : undefined, alternative: e.alternative === true ? true : undefined, kind: e.kind });
   }
-  const rowFields = (r) => clean({ word: r.word, den: r.den, studentWrites: r.studentWrites ? true : undefined, kind: r.kind });
+  const rowFields = (r) => clean({ word: r.word, den: r.den, studentWrites: r.studentWrites ? true : undefined, alternative: r.alternative ? true : undefined, kind: r.kind });
   function writeRow(row) {
     if (row.src && alike(rowFields(row), rowOf(row.src))) return row.src;
     const out = { words: row.word.split(',').map((w) => w.trim()).filter(Boolean) };
     if (row.kind === undefined) out.denotation = row.den.trim();
-    Object.assign(out, without(row.src, ['words', 'word', 'denotation', 'den', 'studentWrites']));
+    Object.assign(out, without(row.src, ['words', 'word', 'denotation', 'den', 'studentWrites', 'alternative']));
     if (row.studentWrites) out.studentWrites = true;
+    if (row.alternative) out.alternative = true;
     return out;
   }
 
@@ -400,7 +401,7 @@
         const next = [];
         for (const m of front) for (const op of F.applicableShifts(m.type)) {
           if (ops.indexOf(op) === -1) continue;
-          try { const r = F.applyShift(op, m.term, m.type), a = addMeaning(list, { term: r.term, type: r.type, shifts: m.shifts.concat(op.key) }); if (a) next.push(a); } catch (e) { /* no such shift here */ }
+          try { const r = F.applyShift(op, m.term, m.type), a = addMeaning(list, { term: r.term, type: r.type, shifts: m.shifts.concat(op.key), picks: m.picks }); if (a) next.push(a); } catch (e) { /* no such shift here */ }
         }
         front = next;
       }
@@ -408,17 +409,17 @@
     }
     const idxTypes = F.indexTypes(set, root);
     return (function visit(n) {
-      if (isLeaf(n)) { const m = n.word ? F.leafMeaning(set, n, idxTypes) : null; return m && m.term && m.type ? shifted([Object.assign({ shifts: [] }, { term: m.term, type: m.type, ty: E.typeToStr(m.type), str: E.toStr(m.term) })]) : []; }
+      if (isLeaf(n)) { const m = n.word ? F.leafMeaning(set, n, idxTypes) : null; if (!m || !m.term || !m.type) return []; const one = (a, i) => ({ shifts: [], term: a.term, type: a.type, ty: E.typeToStr(a.type), str: E.toStr(a.term), picks: i === undefined ? {} : { [n.id]: { word: F.plainLeaf(n.word).replace(/_/g, ' '), as: E.toStr(a.term, 0, set.notation) } } }); return shifted(m.alts ? m.alts.map(one) : [one(m)]); }
       const ixOf = (c) => F.treeIndexOf(set, c), binder = n.children.find((c) => ixOf(c) !== null), idx = binder && ixOf(binder), kids = n.children.filter((c) => ixOf(c) === null), out = [];
       if (Date.now() > state.until) { state.complete = false; return []; }
       if (idx && kids.length === 1) {
         if (allow.pa === false) return [];
-        for (const m of visit(kids[0])) addMeaning(out, { term: E.normalize(E.Lam(F.indexVar(set, idx, idxTypes[idx]), m.term)), type: { from: idxTypes[idx] || 'e', to: m.type }, shifts: m.shifts });
+        for (const m of visit(kids[0])) addMeaning(out, { term: E.normalize(E.Lam(F.indexVar(set, idx, idxTypes[idx]), m.term)), type: { from: idxTypes[idx] || 'e', to: m.type }, shifts: m.shifts, picks: m.picks });
         return shifted(out);
       }
       const lists = kids.map(visit);
       if (!lists.length || lists.length > 2 || lists.some((l) => !l.length)) return [];
-      const combine = (ms) => { for (const r of F.candidateRules(ms).concat(allow.efa ? F.candidateEFA(ms) : [])) if (r.ok && (r.key === 'efa' ? allow.efa : allow[r.key] !== false)) addMeaning(out, { term: r.result.term, type: r.result.type, shifts: ms.reduce((a, m) => a.concat(m.shifts), []) }); };
+      const combine = (ms) => { for (const r of F.candidateRules(ms).concat(allow.efa ? F.candidateEFA(ms) : [])) if (r.ok && (r.key === 'efa' ? allow.efa : allow[r.key] !== false)) addMeaning(out, { term: r.result.term, type: r.result.type, shifts: ms.reduce((a, m) => a.concat(m.shifts), []), picks: Object.assign({}, ...ms.map((m) => m.picks)) }); };
       if (lists.length === 1) lists[0].forEach((m) => combine([m]));
       else for (const a of lists[0]) for (const b of lists[1]) {
         // S178: a clause inside an attitude verb's has shifts of its own (IND⁺ and EQ in each)
@@ -432,7 +433,8 @@
     for (const c of n.children || []) { const r = pronounIn(c); if (r) return r; }
     return null;
   }
-  // → { list: [{ term, type, raised: n, shifts: [keys] }], complete }, the
+  // S187: `picks` has the entry taken for each word that has several, by leaf.
+  // → { list: [{ term, type, raised: n, shifts: [keys], picks }], complete }, the
   // simplest derivation of each meaning first.
   function meaningsOf(src, set, allow, opts) {
     const o = opts || {}, state = { complete: true, until: Date.now() + (o.budget || 1e9) }, list = [];
@@ -529,6 +531,13 @@
     })(root);
     const linear = !given && ranked.every((q, i) => q.i === i), inverse = !given && ranked.every((q, i) => q.i === ranked.length - 1 - i);
     return ranked.map((q) => q.word).join(' > ') + (linear ? ' (linear)' : inverse ? ' (inverse)' : '');
+  }
+  // S187: names for the readings that differ in the entry of a word, "him as k" in
+  // each: what a meaning's `picks` have that the others' do not all share.
+  function pickNames(list) {
+    const all = list.map((m) => m.picks || {}), ids = Object.keys(Object.assign({}, ...all));
+    const telling = ids.filter((id) => new Set(all.map((p) => (p[id] ? p[id].as : ''))).size > 1);
+    return all.map((p) => telling.filter((id) => p[id]).map((id) => p[id].word + ' as ' + p[id].as.replace(/:/g, '')).join(', '));
   }
   // S113: where each reading is asked for by raising and by type shifting, the
   // routes that do not reach it: { at: place of the target, route, off }, `off`
@@ -1050,6 +1059,15 @@
     return { at, edges, width: x, height: top * o.row + o.foot };
   }
 
+  // S187: how many entries a row's words have between them, where students choose
+  // among them; 0 otherwise. `offerChoice` marks a word's entries so, or no longer.
+  function choiceOf(row, lex) {
+    const ws = wordsOf(row), mates = lex.filter((r) => text(r.den) && wordsOf(r).some((x) => ws.indexOf(x) !== -1));
+    return text(row.den) && mates.length > 1 && mates.some((r) => r.alternative) ? mates.length : 0;
+  }
+  const offerChoice = (lex, word, on) => lex.map((r) => (wordsOf(r).indexOf(word) === -1 || !!r.alternative === on ? r : Object.assign({}, r, { alternative: on || undefined })));
+  // The entry of the set that a row became.
+  const entryOf = (row, set) => { const ws = wordsOf(row), den = text(row.den); return (set && ws.length && den && set.lexList.find((x) => x.src === den && x.words[0] === ws[0])) || null; };
   // What is wrong with a row of the lexicon: { level, msg, fixes? } or null.
   function diagnoseRow(row, i, lex, set) {
     const w = text(row.word).split(',')[0].trim(), den = text(row.den);
@@ -1058,8 +1076,11 @@
     const ws = text(row.word).split(',').map((x) => x.trim()).filter(Boolean);
     const e = set && set.lexList.find((x) => x.src === den && x.words[0] === w);
     if (e && e.err) return { kind: 'unread', level: 'error', msg: 'This denotation cannot be read: ' + String(e.err).replace(/\.$/, '') + '.' };
-    const later = lex.slice(i + 1).find((r) => (text(r.den) || r.kind !== undefined) && text(r.word).split(',').some((x) => ws.indexOf(x.trim()) !== -1));
-    if (later) { const dup = ws.find((x) => text(later.word).split(',').some((y) => y.trim() === x)); return { kind: 'twice', level: 'warn', msg: code(dup) + ' has another entry further down, and that one is used.' }; }
+    // S187: the entries of a word marked as alternatives stand beside each other
+    const mates = lex.filter((r) => text(r.den) && wordsOf(r).some((x) => ws.indexOf(x) !== -1)), choice = !!(set && set.idiom !== 'aps' && mates.length > 1 && mates.some((r) => r.alternative));
+    if (choice && row.studentWrites) return { kind: 'bothways', level: 'warn', msg: 'Students choose among the entries for ' + code(ws[0]) + ', so this one is given and not left for them to write.' };
+    const later = !choice && lex.slice(i + 1).find((r) => (text(r.den) || r.kind !== undefined) && text(r.word).split(',').some((x) => ws.indexOf(x.trim()) !== -1));
+    if (later) { const dup = ws.find((x) => text(later.word).split(',').some((y) => y.trim() === x)); return { kind: 'twice', level: 'warn', msg: code(dup) + ' has another entry further down, and that one is used.', fixes: set && set.idiom === 'aps' ? undefined : [{ label: 'Let students choose', choose: dup }] }; }
     if (set && set.idiom !== 'aps' && isUndeclared(e, set) && !text(row.type)) {
       return { kind: 'undeclared', level: 'warn', msg: code(e.term.name) + ' is not a declared constant, so its type is a guess.', fixes: [{ label: 'Make it type e', type: 'e' }] };
     }
@@ -1152,10 +1173,11 @@
     there.lexList.forEach((e) => namesIn(e.term).forEach((n) => { uses[n] = (uses[n] || 0) + 1; }));
     const given = {};
     const rows = [];
+    const hereOf = (w) => (set.lexAlts && set.lexAlts[w]) || (set.lex[w] ? [set.lex[w]] : []);
     from.lex.forEach((row, at) => {
       const words = wordsOf(row);
       if (!words.length || !text(row.den) && row.kind === undefined) return;
-      const e = there.lex[words[0]], out = { at, words, den: text(row.den), type: e && e.type ? e.type : null, status: 'new', note: '', names: [], wanted: false };
+      const e = row.kind !== undefined ? there.lex[words[0]] : entryOf(row, there), out = { at, words, den: text(row.den), type: e && e.type ? e.type : null, status: 'new', note: '', names: [], wanted: false };
       rows.push(out);
       const stop = (note) => { out.status = 'stopped'; out.note = note; };
       if (row.kind !== undefined) {
@@ -1171,7 +1193,7 @@
       let term = e.term;
       out.term = term;
       const bare = term.t === 'sym' ? term.name : null;
-      if (bare && !sl && isConst(there, bare) && uses[bare] === 1 && !words.some((w) => sameEntry(set.lex[w], e))) {
+      if (bare && !sl && isConst(there, bare) && uses[bare] === 1 && !words.some((w) => hereOf(w).some((x) => sameEntry(x, e)))) {
         const type = asWritten(e.type), held = set.lexList.find((x) => x.term && x.term.t === 'sym' && x.term.name === bare && !x.words.some((w) => words.indexOf(w) !== -1));
         const clash = set.typeEnv[bare] !== undefined && (typeStr(set.typeEnv[bare]) !== typeStr(e.type) || !isConst(set, bare));
         if (held || clash) {
@@ -1220,7 +1242,9 @@
       }
 
       out.term = term;
-      const here = words.filter((w) => sameEntry(set.lex[w], wanted)), other = words.filter((w) => here.indexOf(w) === -1 && set.lex[w] && text(set.lex[w].src));
+      const here = words.filter((w) => hereOf(w).some((x) => sameEntry(x, wanted)));
+      // one of several entries stands beside those here that are such themselves (S187)
+      const beside = (w) => row.alternative && !!(set.lexAlts && set.lexAlts[w]), other = words.filter((w) => here.indexOf(w) === -1 && !beside(w) && hereOf(w).some((x) => text(x.src)));
       if (here.length === words.length) { out.status = 'here'; out.names = []; out.note = ''; return; }
       out.words = words.filter((w) => here.indexOf(w) === -1);
       if (other.length) { out.status = 'differs'; out.note = 'Replaces the entry for ' + listOf(other.map(code)) + '.' + (out.note ? ' ' + out.note : ''); }
@@ -1237,11 +1261,12 @@
     const names = [];
     rows.forEach((r) => r.names.forEach((d) => { if (!names.some((x) => x.name === d.name)) names.push(d); }));
     const next = withNames(state, names), coming = new Set(rows.reduce((a, r) => a.concat(r.words), []));
-    const kept = state.lex.map((l) => { const ws = wordsOf(l), stay = ws.filter((w) => !coming.has(w)); return stay.length === ws.length ? l : stay.length ? Object.assign({}, l, { word: stay.join(',') }) : null; })
+    const among = new Set(rows.filter((r) => from.lex[r.at].alternative).reduce((a, r) => a.concat(r.words), []));
+    const kept = state.lex.map((l) => { const ws = wordsOf(l), stay = ws.filter((w) => !coming.has(w) || (l.alternative && text(l.den) && among.has(w))); return stay.length === ws.length ? l : stay.length ? Object.assign({}, l, { word: stay.join(',') }) : null; })
       .filter((l) => l && (text(l.word) || text(l.den)));
     next.lex = kept.concat(rows.map((r) => {
       const l = from.lex[r.at], src = l.src ? without(l.src, ['studentWrites', 'type']) : undefined;
-      return clean({ word: r.words.join(','), den: r.den, kind: l.kind, src });
+      return clean({ word: r.words.join(','), den: r.den, kind: l.kind, alternative: l.alternative, src });
     }));
     return next;
   }
@@ -1339,6 +1364,7 @@
     meaningsOf, printMeaning, scopeName, writeTarget, checkTargets, routesMissing, routeIssues, checkBrackets, diagnoseTree, diagnoseRow, nearestWord, replaceWord,
     treeSpans, treePicture, treePlaces, pathAtCaret, chooseNode, joinNodes, renameNode, liftNode, dropNodes, labelsIn,
     assignedRows, assignedBundle, contentStamp, keyed,
+    pickNames, choiceOf, offerChoice, entryOf,
     entriesOffered, takeEntries, wordsWanted, checkSteps, checkWorksheet,
   };
 })();

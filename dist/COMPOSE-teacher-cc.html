@@ -4037,6 +4037,11 @@ html.kb-up .sheet-backdrop { inset: auto; left: 0; right: 0; top: var(--vvt, 0);
 .app.is-mobile .fe-check-list li { grid-template-columns: minmax(0, 1fr); }
 .app.is-mobile .fe-check-where { min-height: 34px; }
 
+/* ---- S187: a word with several entries --------------------------------------- */
+.lex-one-of { flex: none; margin-left: 8px; font-size: 11.5px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.rule-card.lex-card.on { border-color: var(--accent); background: var(--accent-soft); }
+.fe-lex-several { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+
 
 /* ===========================================================================
    lingdown.css — typesetting for the lingdown engine. Themable via --ld-*
@@ -7999,7 +8004,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   // (leaves included, so the UI can read any node's target meaning). Where a
   // word has several entries, the first choice of entries that composes the
   // root is the one returned.
-  function solveTree(root, set) {
+  // Where a word has several entries, the first choice of them that gives the root a
+  // meaning, and one of `want` (terms) if any choice does (S187).
+  function solveTree(root, set, want) {
     if (set && set.idiom === 'aps') return solveTreeSL(root, set);
     const idxTypes = indexTypes(set, root);
     const altLeaves = [];
@@ -8009,14 +8016,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     })(root);
     if (!altLeaves.length) return solveOnce(root, set, idxTypes, {});
     const choice = {};
-    let first = null, tries = 0;
+    let first = null, some = null, tries = 0;
     function search(k) {
       if (tries > 512) return null;
-      if (k === altLeaves.length) { tries++; const r = solveOnce(root, set, idxTypes, choice); if (!first) first = r; return r[root.id] ? r : null; }
+      if (k === altLeaves.length) { tries++; const r = solveOnce(root, set, idxTypes, choice); if (!first) first = r; if (!r[root.id]) return null; if (!want || !want.length || want.some((t) => meetsTarget(r[root.id].term, t) === true)) return r; if (!some) some = r; return null; }
       for (let i = 0; i < altLeaves[k].n; i++) { choice[altLeaves[k].id] = i; const r = search(k + 1); if (r) return r; }
       return null;
     }
-    return search(0) || first;
+    return search(0) || some || first;
   }
   function solveOnce(root, set, idxTypes, choice) {
     const result = {};
@@ -8189,13 +8196,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   // empty where the worksheet allows neither. `at` reads the student's
   // derivation: `typeOf(node)` is the type a node has, `raises(node)` says
   // whether a phrase can raise, and `before(node)` is the type a shifted node
-  // had before its shifts. The daughters are tried first and the nodes under them only if
+  // had before its shifts. `others(node)`, where given, lists the types of the other
+  // entries of a word that has several, and `entry` then has the words another entry of
+  // which helps (S187). The daughters are tried first and the nodes under them only if
   // no daughter helps; everything beside the way up stays as it is. Types only,
   // as in compositionReach.
   function waysOn(set, root, node, at, allow) {
-    const a = allow || {}, none = { shift: [], raise: [], undo: [] }, typeOf = at.typeOf;
+    const a = allow || {}, none = { shift: [], raise: [], undo: [], entry: [] }, typeOf = at.typeOf;
     const ops = SHIFTERS.filter((op) => a.shift && a.shift[op.key]);
-    if (!node || (set && set.idiom === 'aps') || (!ops.length && !a.qr)) return none;
+    if (!node || (set && set.idiom === 'aps') || (!ops.length && !a.qr && !at.others)) return none;
     const on = (k) => a[k] !== false, ph = (t) => ({ term: E.Sym('φ'), type: t });
     const idxTypes = indexTypes(set, root);
     const real = (n) => (n.children || []).filter((c) => indexOf(set, c) === null && !isVacuous(set, c));
@@ -8240,19 +8249,20 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       levels.push(level);
     }
     for (const level of levels) {
-      const out = { shift: [], raise: [], undo: [] };
+      const out = { shift: [], raise: [], undo: [], entry: [] };
       const trace = (p) => { const t = typeOf(last(p)); return a.qr && at.raises(last(p)) && isFun(t) && isFun(t.from) ? [t.from.from] : []; };
       const chain = (n) => (p) => shifted([typeOf(last(p))], n);
       const pick = (list, typesOf, also) => level.filter((p) => { const ts = typesOf(p); return ts.length && works(p, ts, also); }).forEach((p) => list.push(last(p).id));
       pick(out.shift, chain(1));
       pick(out.raise, trace);
+      if (at.others) pick(out.entry, (p) => at.others(last(p)));
       if (!out.shift.length) pick(out.shift, chain(2));
-      if (!out.shift.length && !out.raise.length) { pick(out.shift, chain(1), true); pick(out.raise, trace, true); }
-      if (out.shift.length || out.raise.length) return out;
+      if (!out.shift.length && !out.raise.length && !out.entry.length) { pick(out.shift, chain(1), true); pick(out.raise, trace, true); }
+      if (out.shift.length || out.raise.length || out.entry.length) return out;
     }
     for (const level of levels) {
       const undo = level.filter((p) => { const t = at.before && at.before(last(p)); return t != null && works(p, [t].concat(shifted([t], 2))); });
-      if (undo.length) return { shift: [], raise: [], undo: undo.map((p) => last(p).id) };
+      if (undo.length) return { shift: [], raise: [], entry: [], undo: undo.map((p) => last(p).id) };
     }
     return none;
   }
@@ -8904,9 +8914,31 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
         if (set.idiom === 'aps' && typeof e.inWords === 'string' && /\{1\}/.test(e.inWords)) entry.inWords = e.inWords;
         else diag('warn', 'lexicon[' + li + '].inWords', (words.join(', ') || '(no words)') + ': "inWords" is a phrase with {1} in it, for the first argument, on a worksheet of the aps idiom');
       }
+      // S187: one of several entries for its words, among which the student chooses
+      if (e.alternative !== undefined && e.alternative !== false) {
+        const at = 'lexicon[' + li + '].alternative', who = words.join(', ') || '(no words)';
+        if (e.alternative !== true) diag('error', at, who + ': "alternative" is true or false');
+        else if (set.idiom === 'aps') diag('warn', at, who + ': "alternative" is not read in the aps idiom; the last entry of a word is used');
+        else entry.alternative = true;
+      }
       set.lexList.push(entry);
       for (const w of words) set.lex[w] = entry;
     });
+    // S187: where one entry of a word is marked "alternative", all its entries stand
+    // beside each other, in the order of the file, as in a Lambda Calculator file
+    if (set.lexList.some((e) => e.alternative)) {
+      const by = {};
+      for (const e of set.lexList) for (const w of e.words) if (!(by[w] = by[w] || []).includes(e)) by[w].push(e);
+      set.lexAlts = {};
+      for (const w of Object.keys(by)) if (by[w].length > 1 && by[w].some((e) => e.alternative)) {
+        set.lexAlts[w] = by[w];
+        set.lex[w] = by[w].find((e) => e.term && e.type) || by[w][0];
+        by[w].filter((e) => e.studentWrites).forEach((e) => {
+          delete e.studentWrites;
+          diag('warn', 'lexicon[' + set.lexList.indexOf(e) + '].studentWrites', w + ': a word with several entries is not left for the student to write; its entries are given');
+        });
+      }
+    }
 
     // --- rule configuration (composition rules, type-shifts, behaviour) ---
     set.config = rulesToConfig(obj.rules, JSON.stringify(obj.lexicon || []) + JSON.stringify(obj.exercises || []) + JSON.stringify(obj.domain || {}), set.idiom);
@@ -10201,7 +10233,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   // names what the worksheet allows that gives another meaning, and a pronoun or
   // trace left free, which is the usual reason where a binder had to be raised.
   // `targets` are the exercise's own strings.
-  function unmatched(set, term, targets, allow) {
+  // `picked` has the words in the tree with several entries, which the student chose among (S187)
+  function unmatched(set, term, targets, allow, picked) {
     const lead = 'That is a complete derivation, but the result doesn\u2019t match the intended meaning. ';
     const a = allow || {}, shifts = Object.keys(a.shift || {}).some((k) => a.shift[k]);
     let free = null;
@@ -10213,6 +10246,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     if (free) {
       const name = free.replace(/\d/g, (d) => '\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089'[d]);
       return lead + '\u201c' + name + '\u201d is free in it: nothing binds it.' + (a.qr ? ' A phrase raised above it would.' : '');
+    }
+    if (picked && picked.length) {
+      const names = picked.map((w) => '\u201c' + w + '\u201d'), which = names.length < 2 ? names[0] : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+      return lead + 'Another derivation gives it: look at the entry you chose for ' + which + (a.qr ? ', and at which phrase is raised' : shifts ? ', and at which node is shifted' : '') + '.';
     }
     if (a.qr && shifts) return lead + 'Another derivation gives it: look at which phrase is raised and where it lands, and at which node is shifted.';
     if (a.qr) return lead + 'Another derivation gives it: look at which phrase is raised, and where it lands.';
@@ -10275,13 +10312,17 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   }
   const phrase = (n) => wordsOf(n).join(' ');
 
+  // S187: the entry chosen for a word that has several, also under a type shift
+  const chosen = (m) => { const b = m && m.shifted && m.baseMeaning ? m.baseMeaning : m; return b && b.alt !== undefined ? b : null; };
   // How a derivation was reached: { route, raises: [{ phrase, over }], shifts:
-  // [{ names, on }], how }. The raises are told from the lowest landing site up,
+  // [{ names, on }], picks: [{ word, as }], how }. The raises are told from the lowest landing site up,
   // which is an order that gives the tree, whatever order the student took.
   function wayOf(base, tree, meanings) {
-    const raises = [], shifts = [], root = tree || base;
+    const raises = [], shifts = [], picks = [], root = tree || base;
     (function walk(n) {
       (n.children || []).forEach(walk);
+      const c = isLeaf(n) && chosen(meanings && meanings[n.id]);
+      if (c) picks.push({ word: phrase(n), as: window.LC.toStr(c.term) });
       const ops = chainOf(meanings && meanings[n.id]).filter((s) => SCOPE_SHIFTS.indexOf(s.op) !== -1);
       if (ops.length) shifts.push({ names: ops.map((s) => (F.SHIFTERS.find((x) => x.key === s.op) || {}).name || s.rule), on: phrase(n) });
       if (!isRaise(n)) return;
@@ -10290,8 +10331,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       raises.push({ phrase: phrase(dp), over: clause && isRaise(clause) ? '' : clause && sites > 1 ? phrase(clause) : null });
     })(root);
     const how = raises.map((r, i) => (i ? 'then ' + r.phrase + (r.over === '' ? ' over it' : ' raised') : r.phrase + ' raised') + (r.over ? ' over ⟨' + r.over + '⟩' : ''))
-      .concat(shifts.map((s) => s.names.join(', then ') + ' on ' + s.on)).join(', ');
-    return { raises, shifts, how: how || 'composed as it stands', route: raises.length ? (shifts.length ? 'mixed' : 'raise') : shifts.length ? 'shift' : 'plain' };
+      .concat(shifts.map((s) => s.names.join(', then ') + ' on ' + s.on)).concat(picks.map((x) => x.word + ' as ' + x.as)).join(', ');
+    return { raises, shifts, picks, how: how || 'composed as it stands', route: raises.length ? (shifts.length ? 'mixed' : 'raise') : shifts.length ? 'shift' : 'plain' };
   }
 
   // What stays for the next derivation: the nodes that were composed before
@@ -10309,7 +10350,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       const m = meanings[n.id], cur = F.findNodeById(now, n.id);
       const kids = (n.children || []).map(walk).every(Boolean);
       const same = !!cur && (cur.children || []).length === (n.children || []).length && (cur.children || []).every((c, i) => c.id === n.children[i].id);
-      if (!kids || !same || (m && !stays(m))) return false;
+      if (!kids || !same || (m && !stays(m)) || chosen(m)) return false;      // S187: a word with several entries asks again
       if (isLeaf(n)) { if (m) out[n.id] = m; return true; }
       if (!m) return false;
       out[n.id] = m;
@@ -10574,6 +10615,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       const base = m.shifted && m.baseMeaning ? m.baseMeaning : m;
       const show = (made, term) => { const got = made && lay(made, term); if (!got) M.lost++; return got || mark(term, node.id); };
       rec.type = m.type; rec.rule = base.rule;
+      if (base.alt !== undefined) rec.alt = base.alt;      // S187: which of the word's entries
       const top = (id) => { const p = M.at[id].parts; return p.length ? p[p.length - 1].term : null; };
       let made = null;
       if (rec.leaf) made = mark(base.term, node.id);
@@ -10765,10 +10807,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     return !!n && r.leaf && !!n.word && n.entry == null && !F.traceOf(M.set, n.word) && indexOf(M.set, n) === null && !(F.isVacuous && F.isVacuous(M.set, n));
   };
   // the leaves that hold one of an entry's words, in the order of the tree
-  function leavesOf(M, words) {
+  // S187: `alts` ({ word: place }) is given for one of several entries of a word: a
+  // leaf that has another of them is not its place
+  function leavesOf(M, words, alts) {
     const want = new Set((words || []).map(wordKey)), out = [];
+    const other = (n) => { const k = wordKey(baseWord(M, n)), a = M.at[n.id].alt; return !!alts && alts[k] !== undefined && a !== undefined && a !== alts[k]; };
     if (!M) return out;
-    (function walk(n) { if (isWord(M, n.id) && want.has(wordKey(baseWord(M, n)))) out.push(n.id); (n.children || []).forEach(walk); })(M.root);
+    (function walk(n) { if (isWord(M, n.id) && want.has(wordKey(baseWord(M, n))) && !other(n)) out.push(n.id); (n.children || []).forEach(walk); })(M.root);
     return out;
   }
   // `from` is 'tree' for a leaf pointed at and 'lexicon' for an entry of the
@@ -10787,13 +10832,19 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       });
     });
     const n = ids.length, part = above ? ', and its part of the formulas above is marked.' : '.';
-    return { kind: 'word', id: ids[0], ids, words: ids.map((id) => wordKey(baseWord(M, M.at[id].node))), boxes: ids.map((id) => ({ id, c: 'a' })), marks,
+    return { kind: 'word', id: ids[0], ids, alts: altsOf(M, ids), words: ids.map((id) => wordKey(baseWord(M, M.at[id].node))), boxes: ids.map((id) => ({ id, c: 'a' })), marks,
       say: say(M, ids[0]) + (from === 'lexicon' ? ' stands at ' + (n === 1 ? 'one place' : n + ' places') + ' in the tree' : ' takes its meaning from the lexicon') + part };
   }
   // The link of a node: where it goes for a phrase, a trace or an index, what
   // was done there for any other node. `step` asks for the second only.
   // a link reached from a word of the lexicon says which word, so that its entry lights too
-  const named = (M, id, link) => { if (link && !link.words && M && isWord(M, id)) link.words = [wordKey(baseWord(M, M.at[id].node))]; return link; };
+  const named = (M, id, link) => { if (link && !link.words && M && isWord(M, id)) { link.words = [wordKey(baseWord(M, M.at[id].node))]; link.alts = altsOf(M, [id]); } return link; };
+  // the entry each of these leaves has, by word, where the word has several (S187)
+  function altsOf(M, ids) {
+    const out = {};
+    ids.forEach((id) => { const r = M.at[id]; if (r.alt !== undefined) { const k = wordKey(baseWord(M, r.node)); (out[k] = out[k] || []).push(r.alt); } });
+    return out;
+  }
   const nodeLink = (M, id, step) => (step ? stepLink(M, id) : named(M, id, linkOf(M, id)));
   function linkOf(M, id) {
     const r = M && M.at[id]; if (!r) return null;
@@ -10885,11 +10936,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   // it is the entry of in data-lexrow, a JSON list; `skip` is a row not to light,
   // the one pointed at.
   const rowWords = (x) => { try { return JSON.parse(x.getAttribute('data-lexrow')).map(wordKey); } catch (e) { return []; } };
+  // and data-lexalt, on one of several entries of a word, which of them it is (S187)
+  const rowAlts = (x) => { try { return JSON.parse(x.getAttribute('data-lexalt')) || null; } catch (e) { return null; } };
   function paintWords(doc, link, skip) {
     if (!doc) return 0;
     let n = 0;
     doc.querySelectorAll('[data-lexrow]').forEach((x) => {
-      const on = x !== skip && !!link && !!link.words && rowWords(x).some((w) => link.words.indexOf(w) !== -1);
+      const on = x !== skip && !!link && !!link.words && rowWords(x).some((w) => { const a = rowAlts(x), b = link.alts && link.alts[w]; return link.words.indexOf(w) !== -1 && (!a || !b || a[w] === undefined || b.indexOf(a[w]) !== -1); });
       if (on) { x.setAttribute('data-lk', 'a'); n++; } else if (x.hasAttribute('data-lk')) x.removeAttribute('data-lk');
     });
     return n;
@@ -10914,7 +10967,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       o: same.length ? same[0].getAttribute('data-o') : t.getAttribute('data-o'), text: same.length ? same[0].textContent.replace(/[.:]\s*$/, '').trim() : '', n: Math.max(0, same.length - 1) };
   }
 
-  const LINKS_API = { model, termAt, nodeLink, varLink, layOn, wordLink, leavesOf, isWord, wordKey, rowWords, paintWords, lit, paint, clear, tokenNear, readToken, align, mark, within };
+  const LINKS_API = { model, termAt, nodeLink, varLink, layOn, wordLink, leavesOf, isWord, wordKey, rowWords, rowAlts, paintWords, lit, paint, clear, tokenNear, readToken, align, mark, within };
   if (typeof window !== 'undefined') window.ComposeLinks = LINKS_API;
   if (typeof module !== 'undefined' && module.exports) module.exports = LINKS_API;
 })();
@@ -12160,15 +12213,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   /* ---- lexicon ------------------------------------------------------------ */
   function rowOf(e) {
     const words = Array.isArray(e.words) ? e.words.join(',') : text(e.words || e.word);
-    return clean({ word: words, den: text(e.denotation || e.den), studentWrites: e.studentWrites === true ? true : undefined, kind: e.kind });
+    return clean({ word: words, den: text(e.denotation || e.den), studentWrites: e.studentWrites === true ? true : undefined, alternative: e.alternative === true ? true : undefined, kind: e.kind });
   }
-  const rowFields = (r) => clean({ word: r.word, den: r.den, studentWrites: r.studentWrites ? true : undefined, kind: r.kind });
+  const rowFields = (r) => clean({ word: r.word, den: r.den, studentWrites: r.studentWrites ? true : undefined, alternative: r.alternative ? true : undefined, kind: r.kind });
   function writeRow(row) {
     if (row.src && alike(rowFields(row), rowOf(row.src))) return row.src;
     const out = { words: row.word.split(',').map((w) => w.trim()).filter(Boolean) };
     if (row.kind === undefined) out.denotation = row.den.trim();
-    Object.assign(out, without(row.src, ['words', 'word', 'denotation', 'den', 'studentWrites']));
+    Object.assign(out, without(row.src, ['words', 'word', 'denotation', 'den', 'studentWrites', 'alternative']));
     if (row.studentWrites) out.studentWrites = true;
+    if (row.alternative) out.alternative = true;
     return out;
   }
 
@@ -12414,7 +12468,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
         const next = [];
         for (const m of front) for (const op of F.applicableShifts(m.type)) {
           if (ops.indexOf(op) === -1) continue;
-          try { const r = F.applyShift(op, m.term, m.type), a = addMeaning(list, { term: r.term, type: r.type, shifts: m.shifts.concat(op.key) }); if (a) next.push(a); } catch (e) { /* no such shift here */ }
+          try { const r = F.applyShift(op, m.term, m.type), a = addMeaning(list, { term: r.term, type: r.type, shifts: m.shifts.concat(op.key), picks: m.picks }); if (a) next.push(a); } catch (e) { /* no such shift here */ }
         }
         front = next;
       }
@@ -12422,17 +12476,17 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     }
     const idxTypes = F.indexTypes(set, root);
     return (function visit(n) {
-      if (isLeaf(n)) { const m = n.word ? F.leafMeaning(set, n, idxTypes) : null; return m && m.term && m.type ? shifted([Object.assign({ shifts: [] }, { term: m.term, type: m.type, ty: E.typeToStr(m.type), str: E.toStr(m.term) })]) : []; }
+      if (isLeaf(n)) { const m = n.word ? F.leafMeaning(set, n, idxTypes) : null; if (!m || !m.term || !m.type) return []; const one = (a, i) => ({ shifts: [], term: a.term, type: a.type, ty: E.typeToStr(a.type), str: E.toStr(a.term), picks: i === undefined ? {} : { [n.id]: { word: F.plainLeaf(n.word).replace(/_/g, ' '), as: E.toStr(a.term, 0, set.notation) } } }); return shifted(m.alts ? m.alts.map(one) : [one(m)]); }
       const ixOf = (c) => F.treeIndexOf(set, c), binder = n.children.find((c) => ixOf(c) !== null), idx = binder && ixOf(binder), kids = n.children.filter((c) => ixOf(c) === null), out = [];
       if (Date.now() > state.until) { state.complete = false; return []; }
       if (idx && kids.length === 1) {
         if (allow.pa === false) return [];
-        for (const m of visit(kids[0])) addMeaning(out, { term: E.normalize(E.Lam(F.indexVar(set, idx, idxTypes[idx]), m.term)), type: { from: idxTypes[idx] || 'e', to: m.type }, shifts: m.shifts });
+        for (const m of visit(kids[0])) addMeaning(out, { term: E.normalize(E.Lam(F.indexVar(set, idx, idxTypes[idx]), m.term)), type: { from: idxTypes[idx] || 'e', to: m.type }, shifts: m.shifts, picks: m.picks });
         return shifted(out);
       }
       const lists = kids.map(visit);
       if (!lists.length || lists.length > 2 || lists.some((l) => !l.length)) return [];
-      const combine = (ms) => { for (const r of F.candidateRules(ms).concat(allow.efa ? F.candidateEFA(ms) : [])) if (r.ok && (r.key === 'efa' ? allow.efa : allow[r.key] !== false)) addMeaning(out, { term: r.result.term, type: r.result.type, shifts: ms.reduce((a, m) => a.concat(m.shifts), []) }); };
+      const combine = (ms) => { for (const r of F.candidateRules(ms).concat(allow.efa ? F.candidateEFA(ms) : [])) if (r.ok && (r.key === 'efa' ? allow.efa : allow[r.key] !== false)) addMeaning(out, { term: r.result.term, type: r.result.type, shifts: ms.reduce((a, m) => a.concat(m.shifts), []), picks: Object.assign({}, ...ms.map((m) => m.picks)) }); };
       if (lists.length === 1) lists[0].forEach((m) => combine([m]));
       else for (const a of lists[0]) for (const b of lists[1]) {
         // S178: a clause inside an attitude verb's has shifts of its own (IND⁺ and EQ in each)
@@ -12446,7 +12500,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     for (const c of n.children || []) { const r = pronounIn(c); if (r) return r; }
     return null;
   }
-  // → { list: [{ term, type, raised: n, shifts: [keys] }], complete }, the
+  // S187: `picks` has the entry taken for each word that has several, by leaf.
+  // → { list: [{ term, type, raised: n, shifts: [keys], picks }], complete }, the
   // simplest derivation of each meaning first.
   function meaningsOf(src, set, allow, opts) {
     const o = opts || {}, state = { complete: true, until: Date.now() + (o.budget || 1e9) }, list = [];
@@ -12543,6 +12598,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     })(root);
     const linear = !given && ranked.every((q, i) => q.i === i), inverse = !given && ranked.every((q, i) => q.i === ranked.length - 1 - i);
     return ranked.map((q) => q.word).join(' > ') + (linear ? ' (linear)' : inverse ? ' (inverse)' : '');
+  }
+  // S187: names for the readings that differ in the entry of a word, "him as k" in
+  // each: what a meaning's `picks` have that the others' do not all share.
+  function pickNames(list) {
+    const all = list.map((m) => m.picks || {}), ids = Object.keys(Object.assign({}, ...all));
+    const telling = ids.filter((id) => new Set(all.map((p) => (p[id] ? p[id].as : ''))).size > 1);
+    return all.map((p) => telling.filter((id) => p[id]).map((id) => p[id].word + ' as ' + p[id].as.replace(/:/g, '')).join(', '));
   }
   // S113: where each reading is asked for by raising and by type shifting, the
   // routes that do not reach it: { at: place of the target, route, off }, `off`
@@ -13064,6 +13126,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     return { at, edges, width: x, height: top * o.row + o.foot };
   }
 
+  // S187: how many entries a row's words have between them, where students choose
+  // among them; 0 otherwise. `offerChoice` marks a word's entries so, or no longer.
+  function choiceOf(row, lex) {
+    const ws = wordsOf(row), mates = lex.filter((r) => text(r.den) && wordsOf(r).some((x) => ws.indexOf(x) !== -1));
+    return text(row.den) && mates.length > 1 && mates.some((r) => r.alternative) ? mates.length : 0;
+  }
+  const offerChoice = (lex, word, on) => lex.map((r) => (wordsOf(r).indexOf(word) === -1 || !!r.alternative === on ? r : Object.assign({}, r, { alternative: on || undefined })));
+  // The entry of the set that a row became.
+  const entryOf = (row, set) => { const ws = wordsOf(row), den = text(row.den); return (set && ws.length && den && set.lexList.find((x) => x.src === den && x.words[0] === ws[0])) || null; };
   // What is wrong with a row of the lexicon: { level, msg, fixes? } or null.
   function diagnoseRow(row, i, lex, set) {
     const w = text(row.word).split(',')[0].trim(), den = text(row.den);
@@ -13072,8 +13143,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     const ws = text(row.word).split(',').map((x) => x.trim()).filter(Boolean);
     const e = set && set.lexList.find((x) => x.src === den && x.words[0] === w);
     if (e && e.err) return { kind: 'unread', level: 'error', msg: 'This denotation cannot be read: ' + String(e.err).replace(/\.$/, '') + '.' };
-    const later = lex.slice(i + 1).find((r) => (text(r.den) || r.kind !== undefined) && text(r.word).split(',').some((x) => ws.indexOf(x.trim()) !== -1));
-    if (later) { const dup = ws.find((x) => text(later.word).split(',').some((y) => y.trim() === x)); return { kind: 'twice', level: 'warn', msg: code(dup) + ' has another entry further down, and that one is used.' }; }
+    // S187: the entries of a word marked as alternatives stand beside each other
+    const mates = lex.filter((r) => text(r.den) && wordsOf(r).some((x) => ws.indexOf(x) !== -1)), choice = !!(set && set.idiom !== 'aps' && mates.length > 1 && mates.some((r) => r.alternative));
+    if (choice && row.studentWrites) return { kind: 'bothways', level: 'warn', msg: 'Students choose among the entries for ' + code(ws[0]) + ', so this one is given and not left for them to write.' };
+    const later = !choice && lex.slice(i + 1).find((r) => (text(r.den) || r.kind !== undefined) && text(r.word).split(',').some((x) => ws.indexOf(x.trim()) !== -1));
+    if (later) { const dup = ws.find((x) => text(later.word).split(',').some((y) => y.trim() === x)); return { kind: 'twice', level: 'warn', msg: code(dup) + ' has another entry further down, and that one is used.', fixes: set && set.idiom === 'aps' ? undefined : [{ label: 'Let students choose', choose: dup }] }; }
     if (set && set.idiom !== 'aps' && isUndeclared(e, set) && !text(row.type)) {
       return { kind: 'undeclared', level: 'warn', msg: code(e.term.name) + ' is not a declared constant, so its type is a guess.', fixes: [{ label: 'Make it type e', type: 'e' }] };
     }
@@ -13166,10 +13240,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     there.lexList.forEach((e) => namesIn(e.term).forEach((n) => { uses[n] = (uses[n] || 0) + 1; }));
     const given = {};
     const rows = [];
+    const hereOf = (w) => (set.lexAlts && set.lexAlts[w]) || (set.lex[w] ? [set.lex[w]] : []);
     from.lex.forEach((row, at) => {
       const words = wordsOf(row);
       if (!words.length || !text(row.den) && row.kind === undefined) return;
-      const e = there.lex[words[0]], out = { at, words, den: text(row.den), type: e && e.type ? e.type : null, status: 'new', note: '', names: [], wanted: false };
+      const e = row.kind !== undefined ? there.lex[words[0]] : entryOf(row, there), out = { at, words, den: text(row.den), type: e && e.type ? e.type : null, status: 'new', note: '', names: [], wanted: false };
       rows.push(out);
       const stop = (note) => { out.status = 'stopped'; out.note = note; };
       if (row.kind !== undefined) {
@@ -13185,7 +13260,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       let term = e.term;
       out.term = term;
       const bare = term.t === 'sym' ? term.name : null;
-      if (bare && !sl && isConst(there, bare) && uses[bare] === 1 && !words.some((w) => sameEntry(set.lex[w], e))) {
+      if (bare && !sl && isConst(there, bare) && uses[bare] === 1 && !words.some((w) => hereOf(w).some((x) => sameEntry(x, e)))) {
         const type = asWritten(e.type), held = set.lexList.find((x) => x.term && x.term.t === 'sym' && x.term.name === bare && !x.words.some((w) => words.indexOf(w) !== -1));
         const clash = set.typeEnv[bare] !== undefined && (typeStr(set.typeEnv[bare]) !== typeStr(e.type) || !isConst(set, bare));
         if (held || clash) {
@@ -13234,7 +13309,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       }
 
       out.term = term;
-      const here = words.filter((w) => sameEntry(set.lex[w], wanted)), other = words.filter((w) => here.indexOf(w) === -1 && set.lex[w] && text(set.lex[w].src));
+      const here = words.filter((w) => hereOf(w).some((x) => sameEntry(x, wanted)));
+      // one of several entries stands beside those here that are such themselves (S187)
+      const beside = (w) => row.alternative && !!(set.lexAlts && set.lexAlts[w]), other = words.filter((w) => here.indexOf(w) === -1 && !beside(w) && hereOf(w).some((x) => text(x.src)));
       if (here.length === words.length) { out.status = 'here'; out.names = []; out.note = ''; return; }
       out.words = words.filter((w) => here.indexOf(w) === -1);
       if (other.length) { out.status = 'differs'; out.note = 'Replaces the entry for ' + listOf(other.map(code)) + '.' + (out.note ? ' ' + out.note : ''); }
@@ -13251,11 +13328,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     const names = [];
     rows.forEach((r) => r.names.forEach((d) => { if (!names.some((x) => x.name === d.name)) names.push(d); }));
     const next = withNames(state, names), coming = new Set(rows.reduce((a, r) => a.concat(r.words), []));
-    const kept = state.lex.map((l) => { const ws = wordsOf(l), stay = ws.filter((w) => !coming.has(w)); return stay.length === ws.length ? l : stay.length ? Object.assign({}, l, { word: stay.join(',') }) : null; })
+    const among = new Set(rows.filter((r) => from.lex[r.at].alternative).reduce((a, r) => a.concat(r.words), []));
+    const kept = state.lex.map((l) => { const ws = wordsOf(l), stay = ws.filter((w) => !coming.has(w) || (l.alternative && text(l.den) && among.has(w))); return stay.length === ws.length ? l : stay.length ? Object.assign({}, l, { word: stay.join(',') }) : null; })
       .filter((l) => l && (text(l.word) || text(l.den)));
     next.lex = kept.concat(rows.map((r) => {
       const l = from.lex[r.at], src = l.src ? without(l.src, ['studentWrites', 'type']) : undefined;
-      return clean({ word: r.words.join(','), den: r.den, kind: l.kind, src });
+      return clean({ word: r.words.join(','), den: r.den, kind: l.kind, alternative: l.alternative, src });
     }));
     return next;
   }
@@ -13353,6 +13431,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     meaningsOf, printMeaning, scopeName, writeTarget, checkTargets, routesMissing, routeIssues, checkBrackets, diagnoseTree, diagnoseRow, nearestWord, replaceWord,
     treeSpans, treePicture, treePlaces, pathAtCaret, chooseNode, joinNodes, renameNode, liftNode, dropNodes, labelsIn,
     assignedRows, assignedBundle, contentStamp, keyed,
+    pickNames, choiceOf, offerChoice, entryOf,
     entriesOffered, takeEntries, wordsWanted, checkSteps, checkWorksheet,
   };
 })();
@@ -14994,7 +15073,7 @@ function useLinks({ model, busy, stage, note, announce, notes, onReference, ligh
     if (now.current && now.current.words && !(now.current.el && now.current.el.isConnected)) now.current = null;
     if (now.current && !now.current.type && !now.current.lit && M && !latest.current.busy) {
       try {
-        link = now.current.words ? L.wordLink(M, L.leavesOf(M, now.current.words), "lexicon") : now.current.tok ? L.varLink(M, now.current.tok) : L.nodeLink(M, now.current.node, now.current.step);
+        link = now.current.words ? L.wordLink(M, L.leavesOf(M, now.current.words, now.current.el && L.rowAlts(now.current.el)), "lexicon") : now.current.tok ? L.varLink(M, now.current.tok) : L.nodeLink(M, now.current.node, now.current.step);
       } catch (e) {
         link = null;
       }
@@ -15445,10 +15524,11 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     });
   };
   const baseTree = React.useMemo(() => D.parseTree(problem.tree), [problem.tree]);
+  const openTargets = set && set.lexAlts ? (problem.targets || []).map((t, i) => store && store.found.some((f) => f.t === i) ? "" : t).join("\n") : "";
   const { root, solution } = React.useMemo(() => {
-    const r = slotTree || baseTree;
-    return { root: r, solution: D.solveTree(r, set) };
-  }, [slotTree, baseTree, set]);
+    const r = slotTree || baseTree, want = openTargets.split("\n").filter(Boolean).map((t) => window.LCFormat.readTarget(set, t).term).filter(Boolean);
+    return { root: r, solution: D.solveTree(r, set, want) };
+  }, [slotTree, baseTree, set, openTargets]);
   const unforeseen = React.useMemo(() => {
     const now = (shown ? shown.meanings : store ? store.now : meanings) || {}, out = {};
     let any = false;
@@ -15968,13 +16048,17 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           const m = getMeaning(n);
           return m && m.shifted && m.baseMeaning ? m.baseMeaning.type : null;
         },
-        raises: (n) => isRaisable(n) && !landed(n) && qrSitesFor(n).length > 0
+        raises: (n) => isRaisable(n) && !landed(n) && qrSitesFor(n).length > 0,
+        others: set.lexAlts ? (n) => {
+          const s = solution[n.id], m = getMeaning(n), i = m && (m.shifted && m.baseMeaning ? m.baseMeaning : m).alt;
+          return s && s.alts && i !== void 0 ? s.alts.filter((x, k) => k !== i).map((x) => x.type) : [];
+        } : null
       }, allow);
       const at = (ids) => ids.map((id) => window.LCFormat.findNodeById(root, id)).filter(Boolean);
-      const out = { shift: at(w.shift), raise: at(w.raise), undo: at(w.undo) };
-      if (!out.shift.length && !out.raise.length && !out.undo.length) return null;
-      out.ids = /* @__PURE__ */ new Set([...w.shift, ...w.raise, ...w.undo]);
-      out.says = out.undo.length ? "Every rule is refused, but this node can still compose. The type shift below it gives a type no rule accepts here. Undo it, or choose another." : "Every rule is refused, but this node can still compose. " + (out.raise.length && out.shift.length ? "Raise a phrase below it, which leaves a trace of another type, or shift the type of a node." : out.raise.length ? "Raise a phrase below it: the trace it leaves has another type." : "Shift the type of a node below it, so that a rule accepts the types.");
+      const out = { shift: at(w.shift), raise: at(w.raise), undo: at(w.undo), entry: at(w.entry) };
+      if (!out.shift.length && !out.raise.length && !out.undo.length && !out.entry.length) return null;
+      out.ids = /* @__PURE__ */ new Set([...w.shift, ...w.raise, ...w.undo, ...w.entry]);
+      out.says = out.undo.length ? "Every rule is refused, but this node can still compose. The type shift below it gives a type no rule accepts here. Undo it, or choose another." : "Every rule is refused, but this node can still compose. " + (out.entry.length ? "Choose another entry for " + out.entry.map((n) => "\u201C" + window.LCFormat.plainLeaf(n.word).replace(/_/g, " ") + "\u201D").join(" or ") + (out.raise.length ? ", or raise a phrase below it." : out.shift.length ? ", or shift the type of a node below it." : ".") : out.raise.length && out.shift.length ? "Raise a phrase below it, which leaves a trace of another type, or shift the type of a node." : out.raise.length ? "Raise a phrase below it: the trace it leaves has another type." : "Shift the type of a node below it, so that a rule accepts the types.");
       return out;
     } catch (e) {
       return null;
@@ -16493,7 +16577,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     setFocusId(null);
     setQrPick(null);
     setFb(null);
-    setLive("The tree is as it was before raising and shifting. What was composed before that is kept.");
+    setLive("The tree is as it was before raising and shifting. What was composed before that is kept." + (set.lexAlts ? " A word with several entries waits for one again." : ""));
   }
   function showReading(at) {
     setShowing(at);
@@ -16538,7 +16622,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       onComplete && onComplete();
     } else {
       study("done", { verdict: "missed", input: printHere(rootMeaning.term) });
-      setSingleFb({ ok: false, msg: window.ComposeFeedback.unmatched(set, rootMeaning.term, problem.targets, allow) });
+      setSingleFb({ ok: false, msg: window.ComposeFeedback.unmatched(set, rootMeaning.term, problem.targets, allow, [...new Set(layout.nodes.filter(({ node }) => hasEntries(node)).map(({ node }) => window.LCFormat.plainLeaf(node.word).replace(/_/g, " ")))]) });
     }
   }, [allDone, answerGiven]);
   useEffect(() => {
@@ -16874,6 +16958,15 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     setSelected(null);
     setFb(null);
   }
+  const hasEntries = (node) => (!node.children || !node.children.length) && !!(solution[node.id] && solution[node.id].alts);
+  function chooseEntry(node) {
+    const m = getMeaning(node);
+    setSelected({ node, mode: "lex", alts: solution[node.id].alts, now: m ? (m.shifted && m.baseMeaning ? m.baseMeaning : m).alt : void 0 });
+    setChosen(null);
+    setVal("");
+    setFb(null);
+    setRejected({});
+  }
   function pickNode(node) {
     setLive("");
     lastRefusalRef.current = "";
@@ -16899,11 +16992,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       return;
     }
     if (leaf && needsEntry(node)) {
-      setSelected({ node, mode: "lex", alts: solution[node.id].alts });
-      setChosen(null);
-      setVal("");
-      setFb(null);
-      setRejected({});
+      chooseEntry(node);
       return;
     }
     if (leaf || !isAvailable(node)) return;
@@ -17670,7 +17759,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     shown && !selected && /* @__PURE__ */ React.createElement("div", { className: "reading-says" }, /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, /* @__PURE__ */ React.createElement("b", null, Rd.nameOf(problem, set, shown.t), ":"), " ", shownHow, ". This is the derivation you found."), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary reading-next", onClick: () => showReading(null) }, "Back to the derivation")),
     exNav && exNav.done && (allDone || stuckNode) && !answerGiven && !shown && !selected && !qrPick && /* @__PURE__ */ React.createElement(ExerciseOn, { nav: exNav }),
     allNodesDone && !rootDone && rootMeaning && (isIdiom ? /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, "All nodes are translated, but the sentence is not a formula. A node lower down took a rule that leaves a quantifier with no scope; reset and choose again.") : /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, "All nodes resolved, but the root is type ", /* @__PURE__ */ React.createElement(TypeBadge, { type: rootMeaning.type }), ", and the answer is type ", /* @__PURE__ */ React.createElement(TypeBadge, { type: goalType }), ". ", rootNext)),
-    selected && !qrPick && selected.mode === "view" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, "\u27E8", selected.node.label || window.LCFormat.plainLeaf(selected.node.word) || "\u2022", "\u27E9 \xB7 resolved by ", /* @__PURE__ */ React.createElement("span", { style: { color: "var(--good)", fontWeight: 600 } }, selected.m.rule)), /* @__PURE__ */ React.createElement("div", { className: "compose-line", style: { fontSize: 18 } }, /* @__PURE__ */ React.createElement(Notation, { ast: selected.m.term }), /* @__PURE__ */ React.createElement(TypeBadge, { type: selected.m.type, m: selected.m })), inWords(selected.m.term), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10 } }, shown ? null : writeEntryOf(selected.node) ? /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => openWriter(selected.node) }, "Change the entry") : /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => resetNode(selected.node) }, "\u21BA Reset this node"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => {
+    selected && !qrPick && selected.mode === "view" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, "\u27E8", selected.node.label || window.LCFormat.plainLeaf(selected.node.word) || "\u2022", "\u27E9 \xB7 resolved by ", /* @__PURE__ */ React.createElement("span", { style: { color: "var(--good)", fontWeight: 600 } }, selected.m.rule)), /* @__PURE__ */ React.createElement("div", { className: "compose-line", style: { fontSize: 18 } }, /* @__PURE__ */ React.createElement(Notation, { ast: selected.m.term }), /* @__PURE__ */ React.createElement(TypeBadge, { type: selected.m.type, m: selected.m })), inWords(selected.m.term), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10 } }, shown ? null : writeEntryOf(selected.node) ? /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => openWriter(selected.node) }, "Change the entry") : hasEntries(selected.node) ? /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => chooseEntry(selected.node) }, "Choose another entry") : /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => resetNode(selected.node) }, "\u21BA Reset this node"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => {
       setSelected(null);
       setFb(null);
     } }, "Close"))),
@@ -17702,14 +17791,15 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         return /* @__PURE__ */ React.createElement(React.Fragment, null, pieces && pieces.keys, /* @__PURE__ */ React.createElement("div", { className: "dock-tools" }, /* @__PURE__ */ React.createElement(SymbolPalette, { enabledOps: allowed && allowed.ops, idiom: null, syntax: set && set.syntax, touch: coarse, onInsert: (t) => api.current && api.current.insert(t) }), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }), acts));
       })());
     })(),
-    selected && !qrPick && selected.mode === "lex" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, "Choose the entry for \u27E8", selected.node.word, "\u27E9 ", /* @__PURE__ */ React.createElement("span", { className: "dock-sub" }, "the worksheet defines this word ", selected.alts.length, " times")), /* @__PURE__ */ React.createElement("div", { className: "rule-row" }, selected.alts.map((a, i) => /* @__PURE__ */ React.createElement(
+    selected && !qrPick && selected.mode === "lex" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, "Choose the entry for \u27E8", window.LCFormat.plainLeaf(selected.node.word).replace(/_/g, " "), "\u27E9 ", /* @__PURE__ */ React.createElement("span", { className: "dock-sub" }, selected.now === void 0 ? "the worksheet has " + (selected.alts.length === 2 ? "two" : selected.alts.length) + " for this word" : "what stands over it is composed again")), /* @__PURE__ */ React.createElement("div", { className: "rule-row" }, selected.alts.map((a, i) => /* @__PURE__ */ React.createElement(
       "button",
       {
         key: i,
-        className: "rule-card lex-card",
+        className: "rule-card lex-card" + (selected.now === i ? " on" : ""),
+        "aria-current": selected.now === i ? "true" : void 0,
         onClick: () => {
           study("lex", { node: studyNode(selected.node), verdict: "ok", x: { choice: i, of: selected.alts.length, type: E.typeToStr(a.type) } });
-          resolveNode(selected.node.id, { term: a.term, type: a.type, rule: "lex", alt: i });
+          if (selected.now !== i) effectiveSetMeanings(Object.assign(clearFrom(selected.node.id, effectiveMeanings), { [selected.node.id]: { term: a.term, type: a.type, rule: "lex", alt: i } }));
           setLive("Entry " + (i + 1) + " chosen for " + selected.node.word + ".");
           setSelected(null);
           setFb(null);
@@ -17724,7 +17814,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     selected && !qrPick && selected.mode === "shift" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, "Type-shift \u27E8", selected.node.label || window.LCFormat.plainLeaf(selected.node.word) || "\u2022", "\u27E9 ", /* @__PURE__ */ React.createElement("span", { className: "dock-sub" }, "current type ", /* @__PURE__ */ React.createElement(TypeBadge, { type: selected.m.type }))), /* @__PURE__ */ React.createElement("div", { className: "rule-row" }, selected.shifts.length === 0 && /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, "No type-shifting operations are enabled for a node of this type."), selected.shifts.map((op) => {
       const card = () => window.ComposeCards.shiftCard(op.key, getMeaning(selected.node));
       return /* @__PURE__ */ React.createElement("button", { key: op.key, className: "rule-card shift-card", "data-card-key": "*", ref: holdCard(card), onClick: () => applyShift(op) }, /* @__PURE__ */ React.createElement("span", { className: "rc-name" }, /* @__PURE__ */ React.createElement("span", { "data-card": "*", ref: holdCard(card) }, op.name), " ", /* @__PURE__ */ React.createElement("span", { className: "rc-abbr shift-abbr" }, shiftArrow(op, selected.m && selected.m.type))), /* @__PURE__ */ React.createElement("span", { className: "rc-desc" }, /* @__PURE__ */ React.createElement(Glossed, { plain: true, text: op.desc })));
-    }), selected.m.shifted && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", style: { alignSelf: "center" }, onClick: revertShift }, "Undo shift"), !selected.m.shifted && writeEntryOf(selected.node) && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", style: { alignSelf: "center" }, onClick: () => openWriter(selected.node) }, "Change the entry"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", style: { alignSelf: "center" }, onClick: () => {
+    }), selected.m.shifted && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", style: { alignSelf: "center" }, onClick: revertShift }, "Undo shift"), !selected.m.shifted && writeEntryOf(selected.node) && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", style: { alignSelf: "center" }, onClick: () => openWriter(selected.node) }, "Change the entry"), !selected.m.shifted && hasEntries(selected.node) && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", style: { alignSelf: "center" }, onClick: () => chooseEntry(selected.node) }, "Choose another entry"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", style: { alignSelf: "center" }, onClick: () => {
       setSelected(null);
       setFb(null);
     } }, "Cancel")), /* @__PURE__ */ React.createElement("div", { className: "dock-hint", style: { fontSize: 13 } }, "A type-shift rewrites this node\u2019s denotation in place, so it can combine with its sister.")),
@@ -17747,7 +17837,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             focusIntoDockRef.current = true;
             pickNode(n);
           };
-          return /* @__PURE__ */ React.createElement("div", { className: "way-on", ref: wayRef }, /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, /* @__PURE__ */ React.createElement(Glossed, { text: wayOn.says })), /* @__PURE__ */ React.createElement("div", { className: "focus-acts", role: "group", "aria-label": "Ways on" }, wayOn.back && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost focus-act way-act", onClick: undoQR }, icoL("corner-up-left"), "Undo raise"), wayOn.raise.map((n) => act(n, "r", "raise", "Raise", () => startQRPick(n))), wayOn.shift.map((n) => act(n, "s", "type-shift", "Type-shift", shift(n))), wayOn.undo.map((n) => act(n, "u", "type-shift", "Change the shift on", shift(n)))));
+          return /* @__PURE__ */ React.createElement("div", { className: "way-on", ref: wayRef }, /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, /* @__PURE__ */ React.createElement(Glossed, { text: wayOn.says })), /* @__PURE__ */ React.createElement("div", { className: "focus-acts", role: "group", "aria-label": "Ways on" }, wayOn.back && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost focus-act way-act", onClick: undoQR }, icoL("corner-up-left"), "Undo raise"), (wayOn.entry || []).map((n) => act(n, "e", "edit-3", "Another entry for", () => {
+            focusIntoDockRef.current = true;
+            chooseEntry(n);
+          })), wayOn.raise.map((n) => act(n, "r", "raise", "Raise", () => startQRPick(n))), wayOn.shift.map((n) => act(n, "s", "type-shift", "Type-shift", shift(n))), wayOn.undo.map((n) => act(n, "u", "type-shift", "Change the shift on", shift(n)))));
         })(), /* @__PURE__ */ React.createElement("div", { className: "rule-row" }, rules.map((entry) => {
           const rej = rejected[entry.key];
           const reasonId = "rc-reason-" + entry.key;
@@ -18362,7 +18455,7 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, tria
     /* @__PURE__ */ React.createElement("span", { className: "fe-tpl-den mono" }, it.den)
   )))))), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-add-btn", onClick: onBring, title: "Choose entries from the lexicon of another worksheet" }, "+ From a worksheet"), /* @__PURE__ */ React.createElement("button", { className: "fe-add-btn", onClick: addRow }, "+ Add entry"))), /* @__PURE__ */ React.createElement("div", { className: "fe-lex-table", ref: tableRef }, /* @__PURE__ */ React.createElement("div", { className: "fe-lex-header" }, /* @__PURE__ */ React.createElement("span", null, "Word(s)"), /* @__PURE__ */ React.createElement("span", null, "Denotation"), /* @__PURE__ */ React.createElement("span", { className: "fe-lh-type" }, "Type"), /* @__PURE__ */ React.createElement("span", null), /* @__PURE__ */ React.createElement("span", null)), lex.map((row, i) => {
     const w0 = row.word.split(",")[0].trim();
-    const entry = trialSet && w0 && row.den.trim() ? trialSet.lex[w0] : null;
+    const entry = Authoring.entryOf(row, trialSet), several = trialSet && trialSet.idiom !== "aps" ? Authoring.choiceOf(row, lex) : 0;
     const issue = Authoring.diagnoseRow(row, i, lex, trialSet);
     const bad = issue && issue.level === "error";
     return /* @__PURE__ */ React.createElement("div", { key: i, "data-row": i, className: "fe-lex-row" + (entry && !bad ? " ok" : "") + (bad ? " err" : "") }, /* @__PURE__ */ React.createElement(
@@ -18410,7 +18503,8 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, tria
       ico("edit-3", 15)
     ), /* @__PURE__ */ React.createElement("button", { className: "fe-del-btn", onClick: () => delRow(i), title: "Remove" }, "\xD7"), row.studentWrites && !(issue && issue.kind === "nokey") && /* @__PURE__ */ React.createElement("div", { className: "fe-lex-writes" }, "Students write this entry. The denotation above is the answer key."), issue && /* @__PURE__ */ React.createElement(FeIssue, { issue, id: "fe-row-msg-" + i, onFix: (f) => {
       if (f.type) setType(i, f.type);
-    } }));
+      else if (f.choose) setLex((l) => Authoring.offerChoice(l, f.choose, true));
+    } }), several > 0 && /* @__PURE__ */ React.createElement("div", { className: "fe-lex-writes fe-lex-several" }, /* @__PURE__ */ React.createElement("span", null, "One of ", several, " entries for ", w0, ". Students choose between them in the tree."), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: () => setLex((l) => row.word.split(",").map((w) => w.trim()).filter(Boolean).reduce((a, w) => Authoring.offerChoice(a, w, false), l)) }, "Offer no choice")));
   })), /* @__PURE__ */ React.createElement("div", { className: "fe-lex-hint" }, "Separate synonyms with commas: ", /* @__PURE__ */ React.createElement("code", null, "runs,run"), ". Use ", /* @__PURE__ */ React.createElement("code", null, "L"), "=\u03BB, ", /* @__PURE__ */ React.createElement("code", null, "A"), "=\u2200, ", /* @__PURE__ */ React.createElement("code", null, "E"), "=\u2203, ", /* @__PURE__ */ React.createElement("code", null, "&"), "=\u2227, ", /* @__PURE__ */ React.createElement("code", null, "V"), "=\u2228, ", /* @__PURE__ */ React.createElement("code", null, "~"), "=\xAC, ", /* @__PURE__ */ React.createElement("code", null, "->"), "=\u2192. The pencil leaves an entry for students to write."), /* @__PURE__ */ React.createElement(ConstTypesPanel, { consts, setConsts, std }), /* @__PURE__ */ React.createElement(VarTypesPanel, { vars, setVars }));
 }
 const DRAW_WORD = { moved: "after raising or a type shift", stops: "composition stops here", unread: "no entry in the lexicon can be read for it" };
@@ -18577,9 +18671,13 @@ function DerivationRow({ item, id, set, allow, lex, sections, drawn, labels, onC
     try {
       const r = Authoring.meaningsOf(item.tree, set, allow, { targets: JSON.parse(targets).filter(Boolean), budget: 120 });
       const near = r.list.filter((m) => !m.far).map((m) => ({ ...m, name: "" })), far = r.list.filter((m) => m.far);
-      if (near.length > 1) near.forEach((m) => {
-        m.name = Authoring.scopeName(item.tree, set, m.term);
-      });
+      if (near.length > 1) {
+        const picks = Authoring.pickNames(near);
+        const told = new Set(picks).size === near.length;
+        near.forEach((m, i) => {
+          m.name = [told ? "" : Authoring.scopeName(item.tree, set, m.term), picks[i]].filter(Boolean).join(", ");
+        });
+      }
       near.sort((a, b) => /linear/.test(b.name) - /linear/.test(a.name));
       return { list: near.concat(far), near: near.length, complete: r.complete };
     } catch (e) {
@@ -18609,7 +18707,7 @@ function DerivationRow({ item, id, set, allow, lex, sections, drawn, labels, onC
   const shown = found && found.list.length ? found.list : lone ? [lone] : [];
   const nearN = found && found.list.length ? found.near : shown.length;
   const targeted = (i) => checks.some((c) => c.met === i);
-  const meaningRow = (m, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "fe-tree-ok" }, /* @__PURE__ */ React.createElement("span", { className: "fe-msg-ico", title: "A meaning the tree can have under this worksheet's rules" }, "\u2713"), /* @__PURE__ */ React.createElement("span", { className: "fe-means" }, /* @__PURE__ */ React.createElement(Notation, { ast: m.term, mode: notation }), " ", /* @__PURE__ */ React.createElement("span", { className: "fe-means-ty" }, ": ", /* @__PURE__ */ React.createElement(TypeBadge, { type: m.type })), (m.raised > 0 || m.shifts.length > 0) && /* @__PURE__ */ React.createElement("span", { className: "fe-means-by" }, m.raised > 0 && m.shifts.length > 0 ? "by raising and a type shift" : m.raised > 0 ? "by raising" : "by a type shift")), found && (targeted(i) ? /* @__PURE__ */ React.createElement("span", { className: "fe-means-tag" }, "target") : /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: () => useMeanings([m]) }, outOfReach ? "Use this instead" : checks.some((c) => c.formula) ? "Use this too" : "Use this meaning")));
+  const meaningRow = (m, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "fe-tree-ok" }, /* @__PURE__ */ React.createElement("span", { className: "fe-msg-ico", title: "A meaning the tree can have under this worksheet's rules" }, "\u2713"), /* @__PURE__ */ React.createElement("span", { className: "fe-means" }, /* @__PURE__ */ React.createElement(Notation, { ast: m.term, mode: notation }), " ", /* @__PURE__ */ React.createElement("span", { className: "fe-means-ty" }, ": ", /* @__PURE__ */ React.createElement(TypeBadge, { type: m.type })), (m.raised > 0 || m.shifts.length > 0) && /* @__PURE__ */ React.createElement("span", { className: "fe-means-by" }, m.raised > 0 && m.shifts.length > 0 ? "by raising and a type shift" : m.raised > 0 ? "by raising" : "by a type shift"), Object.keys(m.picks || {}).length > 0 && /* @__PURE__ */ React.createElement("span", { className: "fe-means-by" }, Object.values(m.picks).map((x) => x.word + " as " + x.as).join(", "))), found && (targeted(i) ? /* @__PURE__ */ React.createElement("span", { className: "fe-means-tag" }, "target") : /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: () => useMeanings([m]) }, outOfReach ? "Use this instead" : checks.some((c) => c.formula) ? "Use this too" : "Use this meaning")));
   const issues = none ? [{ kind: "notree", level: "info", msg: "No tree yet. The worksheet leaves this derivation out until it has one." }] : (look && look.issues || []).filter((x) => !(x.kind === "byhand" && shown.length) && !(x.kind === "nobracket" && drawn));
   return /* @__PURE__ */ React.createElement("div", { className: "fe-tree-item", "data-deriv": id.replace(/^fe-d-/, "") }, /* @__PURE__ */ React.createElement("div", { className: "fe-tree-row" }, /* @__PURE__ */ React.createElement(
     "input",
@@ -19185,6 +19283,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       setGoTo((g) => ({ word: open, n: g.n + 1 }));
     } else if (f.entry) setGoTo((g) => ({ word: f.entry, n: g.n + 1 }));
     else if (f.typeOf) setState((s) => ({ ...s, lex: s.lex.map((l) => l.word.split(",").some((w) => w.trim() === f.typeOf) ? { ...l, type: f.type } : l) }));
+    else if (f.choose) setState((s) => ({ ...s, lex: Authoring.offerChoice(s.lex, f.choose, true) }));
     else if (f.shift) setState((s) => ({ ...s, shifts: { ...s.shifts, [f.shift]: true } }));
     else if (f.rules) setState((s) => ({ ...s, rules: { ...s.rules, ...Object.fromEntries(f.rules.filter((k) => k !== "qr").map((k) => [k, true])) }, behaviour: f.rules.indexOf("qr") !== -1 ? { ...s.behaviour, qr: true } : s.behaviour }));
   }
@@ -24596,7 +24695,9 @@ function App() {
     }), renderLexKeys());
   }
   function renderLexEntry(e, i, foot) {
-    return /* @__PURE__ */ React.createElement("div", { className: "lex-item", key: i, "data-lexrow": JSON.stringify(e.words || []) }, /* @__PURE__ */ React.createElement("div", { className: "lex-word" }, e.words.join(", "), e.type && /* @__PURE__ */ React.createElement("span", { className: "lex-type", "data-card": catOf(e) ? "cat:" + catOf(e) : "type:" + (typeof e.type === "string" ? e.type : E.typeToStr(e.type)), ...cardStop }, /* @__PURE__ */ React.createElement(TypeBadge, { type: e.type, m: e }))), e.term && /* @__PURE__ */ React.createElement("div", { className: "lex-den" }, /* @__PURE__ */ React.createElement(Notation, { ast: e.term })), !e.term && e.kind && /* @__PURE__ */ React.createElement("div", { className: "lex-den", style: { fontSize: 13, color: "var(--muted)" } }, e.kind === "pronoun" ? "Pronoun: translates as its index" : e.kind === "relative" ? "Relative pronoun: read by RelPro" : "Read by Conjunction"), foot);
+    const several = (e.words || []).filter((w) => set.lexAlts && set.lexAlts[w] && set.lexAlts[w].length > 1 && set.lexAlts[w].includes(e));
+    const placeOf = (w) => set.lexAlts[w].filter((a) => a.term && a.type).indexOf(e);
+    return /* @__PURE__ */ React.createElement("div", { className: "lex-item", key: i, "data-lexrow": JSON.stringify(e.words || []), "data-lexalt": several.length ? JSON.stringify(Object.fromEntries(several.map((w) => [w.toLowerCase(), placeOf(w)]))) : void 0 }, /* @__PURE__ */ React.createElement("div", { className: "lex-word" }, e.words.join(", "), several.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "lex-one-of" }, placeOf(several[0]) + 1, " of ", set.lexAlts[several[0]].length), e.type && /* @__PURE__ */ React.createElement("span", { className: "lex-type", "data-card": catOf(e) ? "cat:" + catOf(e) : "type:" + (typeof e.type === "string" ? e.type : E.typeToStr(e.type)), ...cardStop }, /* @__PURE__ */ React.createElement(TypeBadge, { type: e.type, m: e }))), e.term && /* @__PURE__ */ React.createElement("div", { className: "lex-den" }, /* @__PURE__ */ React.createElement(Notation, { ast: e.term })), !e.term && e.kind && /* @__PURE__ */ React.createElement("div", { className: "lex-den", style: { fontSize: 13, color: "var(--muted)" } }, e.kind === "pronoun" ? "Pronoun: translates as its index" : e.kind === "relative" ? "Relative pronoun: read by RelPro" : "Read by Conjunction"), foot);
   }
   function renderLexKeys() {
     return /* @__PURE__ */ React.createElement("div", { className: "lex-kbd-ref" }, /* @__PURE__ */ React.createElement("div", { className: "panel-head", style: { marginTop: 8 } }, "Entering symbols"), /* @__PURE__ */ React.createElement("div", { className: "ref-row" }, (set && set.idiom === "aps" ? SL_REF_KEYS : REF_KEYS).map((r) => /* @__PURE__ */ React.createElement("div", { className: "ref-key", key: r.g }, /* @__PURE__ */ React.createElement("span", { className: "g" }, r.g), r.n, /* @__PURE__ */ React.createElement("span", { className: "k" }, r.k)))), /* @__PURE__ */ React.createElement("div", { style: { padding: "0 18px 22px", fontSize: 12.5, color: "var(--muted)", lineHeight: 1.5 } }, set && set.idiom === "aps" ? /* @__PURE__ */ React.createElement(React.Fragment, null, "Write a quantifier as ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "[exists x: Dish(x)]"), "; ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "^"), ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "&"), ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "~"), " and the words ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "forall"), ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "exists"), ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "lambda"), " convert as you type.") : /* @__PURE__ */ React.createElement(React.Fragment, null, "Type binder letters before a variable (", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "Lx"), " \u2192 \u03BBx). ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "&"), ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "~"), ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "->"), " convert as you type.")));

@@ -363,7 +363,7 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, tria
         </div>
         {lex.map((row, i) => {
           const w0 = row.word.split(',')[0].trim();
-          const entry = trialSet && w0 && row.den.trim() ? trialSet.lex[w0] : null;
+          const entry = Authoring.entryOf(row, trialSet), several = trialSet && trialSet.idiom !== 'aps' ? Authoring.choiceOf(row, lex) : 0;
           const issue = Authoring.diagnoseRow(row, i, lex, trialSet);
           const bad = issue && issue.level === 'error';
           return (
@@ -387,7 +387,9 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, tria
                 onClick={() => setWrites(i, !row.studentWrites)}>{ico('edit-3', 15)}</button>
               <button className="fe-del-btn" onClick={() => delRow(i)} title="Remove">×</button>
               {row.studentWrites && !(issue && issue.kind === 'nokey') && <div className="fe-lex-writes">Students write this entry. The denotation above is the answer key.</div>}
-              {issue && <FeIssue issue={issue} id={'fe-row-msg-' + i} onFix={(f) => { if (f.type) setType(i, f.type); }} />}
+              {issue && <FeIssue issue={issue} id={'fe-row-msg-' + i} onFix={(f) => { if (f.type) setType(i, f.type); else if (f.choose) setLex(l => Authoring.offerChoice(l, f.choose, true)); }} />}
+              {several > 0 && <div className="fe-lex-writes fe-lex-several"><span>One of {several} entries for {w0}. Students choose between them in the tree.</span>
+                <button type="button" className="fe-msg-fix" onClick={() => setLex(l => row.word.split(',').map((w) => w.trim()).filter(Boolean).reduce((a, w) => Authoring.offerChoice(a, w, false), l))}>Offer no choice</button></div>}
             </div>
           );
         })}
@@ -546,7 +548,11 @@ function DerivationRow({ item, id, set, allow, lex, sections, drawn, labels, onC
     try {
       const r = Authoring.meaningsOf(item.tree, set, allow, { targets: JSON.parse(targets).filter(Boolean), budget: 120 });
       const near = r.list.filter((m) => !m.far).map((m) => ({ ...m, name: '' })), far = r.list.filter((m) => m.far);
-      if (near.length > 1) near.forEach((m) => { m.name = Authoring.scopeName(item.tree, set, m.term); });
+      if (near.length > 1) {
+        const picks = Authoring.pickNames(near);        // S187
+        const told = new Set(picks).size === near.length;      // the entries alone tell the readings apart
+        near.forEach((m, i) => { m.name = [told ? '' : Authoring.scopeName(item.tree, set, m.term), picks[i]].filter(Boolean).join(', '); });
+      }
       near.sort((a, b) => /linear/.test(b.name) - /linear/.test(a.name));      // surface scope first
       return { list: near.concat(far), near: near.length, complete: r.complete };
     } catch (e) { return null; }
@@ -579,7 +585,8 @@ function DerivationRow({ item, id, set, allow, lex, sections, drawn, labels, onC
     <div key={i} className="fe-tree-ok">
       <span className="fe-msg-ico" title="A meaning the tree can have under this worksheet's rules">✓</span>
       <span className="fe-means"><Notation ast={m.term} mode={notation} /> <span className="fe-means-ty">: <TypeBadge type={m.type} /></span>
-        {(m.raised > 0 || m.shifts.length > 0) && <span className="fe-means-by">{m.raised > 0 && m.shifts.length > 0 ? 'by raising and a type shift' : m.raised > 0 ? 'by raising' : 'by a type shift'}</span>}</span>
+        {(m.raised > 0 || m.shifts.length > 0) && <span className="fe-means-by">{m.raised > 0 && m.shifts.length > 0 ? 'by raising and a type shift' : m.raised > 0 ? 'by raising' : 'by a type shift'}</span>}
+        {Object.keys(m.picks || {}).length > 0 && <span className="fe-means-by">{Object.values(m.picks).map((x) => x.word + ' as ' + x.as).join(', ')}</span>}</span>
       {found && (targeted(i) ? <span className="fe-means-tag">target</span>
         : <button type="button" className="fe-msg-fix" onClick={() => useMeanings([m])}>{outOfReach ? 'Use this instead' : checks.some((c) => c.formula) ? 'Use this too' : 'Use this meaning'}</button>)}
     </div>
@@ -1125,6 +1132,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       setGoTo((g) => ({ word: open, n: g.n + 1 }));
     } else if (f.entry) setGoTo((g) => ({ word: f.entry, n: g.n + 1 }));
     else if (f.typeOf) setState(s => ({ ...s, lex: s.lex.map((l) => (l.word.split(',').some((w) => w.trim() === f.typeOf) ? { ...l, type: f.type } : l)) }));
+    else if (f.choose) setState(s => ({ ...s, lex: Authoring.offerChoice(s.lex, f.choose, true) }));
     else if (f.shift) setState(s => ({ ...s, shifts: { ...s.shifts, [f.shift]: true } }));
     else if (f.rules) setState(s => ({ ...s, rules: { ...s.rules, ...Object.fromEntries(f.rules.filter((k) => k !== 'qr').map((k) => [k, true])) }, behaviour: f.rules.indexOf('qr') !== -1 ? { ...s.behaviour, qr: true } : s.behaviour }));
   }

@@ -2414,6 +2414,71 @@ const JOURNEYS = [
     await seen(p, '.fe-tree-ok');
   }]),
 
+  // S187: made in the editor from two entries of one word, and worked: each entry gives a
+  // reading, a word asks again for the second, and an entry of the wrong type is pointed to
+  ...['desk', 'phone'].map((size) => ['a word with several entries, on a ' + size, size, async ({ p, base }) => {
+    const phone = size === 'phone', L = (words, denotation) => ({ words, denotation });
+    const j = { compose: 1, title: 'Two entries', domain: { constants: { e: 'b k' }, variables: { e: 'x y', '<e,t>': 'P' } },
+      lexicon: [L(['Boromir'], 'b'), L(['him'], 'b'), L(['him'], 'k'), L(['loves'], 'Ly.Lx.love(x,y)'), L(['the'], 'LP.Ix.P(x)'), L(['bank'], 'Lx.Ly.bank_of(x,y)'), L(['bank'], 'Lx.shore(x)'), L(['opens'], 'Lx.open(x)')],
+      rules: { composition: { functionApplication: true } },
+      exercises: [{ id: 'a', title: 'A', items: [{ id: 'd', sentence: 'Boromir loves him.', tree: '[.S Boromir [.VP loves him ] ]', targets: ['himself: love(b,b)', 'the king: love(b,k)'] }, { id: 'e', sentence: 'The bank opens.', tree: '[.S [.DP the bank ] opens ]', targets: ['open(Ix.shore(x))'] }] }] };
+    await p.goto(base + '/?editor=1');
+    await click(p, '.fe-file-btn');
+    const [chooser] = await Promise.all([p.waitForEvent('filechooser'), click(p, '.fe-file-item:has-text("Import")')]);
+    await chooser.setFiles({ name: 'two.compose.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(j)) });
+    for (const w of ['him', 'bank']) await click(p, '.fe-lex-row:has(input[value="' + w + '"]) .fe-msg-fix:has-text("Let students choose")');
+    must(await count(p, '.fe-lex-several') === 4, 'the four entries say that students choose');
+    await seen(p, '.fe-tree-ok:has-text("him as k") .fe-means-tag');
+    if (process.env.COMPOSE_SHOTS) await p.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'several-editor-' + size + '.png') });
+    await click(p, '.fe-test-btn:not([disabled])');
+    const chosen = (x) => p.locator('.lex-card').filter({ hasText: x }).first();
+    const tap = async (sel) => { await still(p, sel); await click(p, sel); };
+    const T = F.parseJSON({ ...j, lexicon: j.lexicon.map((e) => ({ ...e, alternative: true })) }), tree = F.parseTree(j.exercises[0].items[0].tree), VP = tree.children[1], H = VP.children[1];
+    const work = async (k) => {
+      const sol = F.solveTree(tree, T, [F.readTarget(T, 'love(b,' + k + ')').term]);
+      await tap(node(H.id));
+      await seen(p, '.lex-card');
+      must(await count(p, '.lex-card') === 2, 'two entries to choose from');
+      await chosen(new RegExp('^' + k)).click();
+      for (const id of [VP.id, tree.id]) await step(p, { id, rule: 'Function Application', answer: F.printIn(T, sol[id].term) });
+      return sol;
+    };
+    if (!phone) {
+      await work('b');
+      await seen(p, '.reading-says');
+      await click(p, '.reading-next');
+      await seen(p, '.tree-wrap .node-meaning:has-text("choose an entry")');
+      await work('k');
+      await until(p, () => document.querySelectorAll('.reading-ring.on').length === 2);
+      must((await p.locator('.readings').innerText()).includes('him as k'), 'each reading says which entry gave it');
+      // the noun that wants an argument: every rule is refused, and the pointer leads to its other entry
+      await p.locator('.colx-row, .colx-item').filter({ hasText: 'The bank opens' }).first().click();
+      const b = F.parseTree(j.exercises[0].items[1].tree), DP = b.children[0], N = DP.children[1];
+      await tap(node(N.id));
+      await chosen('bank_of').click();
+      await tap(node(DP.id));
+      await click(p, card('Function Application'));
+      for (const r of await p.locator('.rule-chooser .rule-card:not(.rejected)').all()) await r.click();
+      await seen(p, '.way-on:has-text("Choose another entry for “bank”")');
+      if (process.env.COMPOSE_SHOTS) await p.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'several-pointer.png') });
+      await click(p, '.way-act:has-text("Another entry for")');
+      await chosen('shore').click();
+      const s2 = F.solveTree(b, T);
+      for (const id of [DP.id, b.id]) await step(p, { id, rule: 'Function Application', answer: F.printIn(T, s2[id].term) });
+      await seen(p, ':text("Correct derivation")');
+    } else {
+      // the focus view leads to the word, and the entry chosen is on it
+      await until(p, () => /choose an entry/.test(document.body.innerText));
+      await p.locator('.ft-tree button').filter({ hasText: 'him' }).last().tap();
+      await seen(p, '.lex-card');
+      if (process.env.COMPOSE_SHOTS) await p.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'several-phone.png') });
+      await chosen(/^k/).tap();
+      await p.locator('.lex-card').first().waitFor({ state: 'detached' });
+      must(!/choose an entry/.test(await p.locator('body').innerText()), 'the word has its entry');
+      await fits(p, 'the choice of an entry');
+    }
+  }]),
+
   ['a worksheet checked before it is hosted', 'desk', async ({ p, base }) => {
     await p.goto(base + '/');
     // made by the administrator: the journeys before this one have used up the sign-ups of a minute

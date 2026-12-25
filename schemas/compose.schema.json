@@ -297,6 +297,10 @@
           "type": "boolean",
           "description": "true leaves the entry for the student to write; the denotation is the answer key it is checked against (default idiom only)."
         },
+        "alternative": {
+          "type": "boolean",
+          "description": "true makes this one of several entries for its words: where a word has more than one entry and one of them is marked, the student chooses among them at the leaf (default idiom only)."
+        },
         "den": {
           "type": "string",
           "deprecated": true,

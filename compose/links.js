@@ -148,6 +148,7 @@
       const base = m.shifted && m.baseMeaning ? m.baseMeaning : m;
       const show = (made, term) => { const got = made && lay(made, term); if (!got) M.lost++; return got || mark(term, node.id); };
       rec.type = m.type; rec.rule = base.rule;
+      if (base.alt !== undefined) rec.alt = base.alt;      // S187: which of the word's entries
       const top = (id) => { const p = M.at[id].parts; return p.length ? p[p.length - 1].term : null; };
       let made = null;
       if (rec.leaf) made = mark(base.term, node.id);
@@ -339,10 +340,13 @@
     return !!n && r.leaf && !!n.word && n.entry == null && !F.traceOf(M.set, n.word) && indexOf(M.set, n) === null && !(F.isVacuous && F.isVacuous(M.set, n));
   };
   // the leaves that hold one of an entry's words, in the order of the tree
-  function leavesOf(M, words) {
+  // S187: `alts` ({ word: place }) is given for one of several entries of a word: a
+  // leaf that has another of them is not its place
+  function leavesOf(M, words, alts) {
     const want = new Set((words || []).map(wordKey)), out = [];
+    const other = (n) => { const k = wordKey(baseWord(M, n)), a = M.at[n.id].alt; return !!alts && alts[k] !== undefined && a !== undefined && a !== alts[k]; };
     if (!M) return out;
-    (function walk(n) { if (isWord(M, n.id) && want.has(wordKey(baseWord(M, n)))) out.push(n.id); (n.children || []).forEach(walk); })(M.root);
+    (function walk(n) { if (isWord(M, n.id) && want.has(wordKey(baseWord(M, n))) && !other(n)) out.push(n.id); (n.children || []).forEach(walk); })(M.root);
     return out;
   }
   // `from` is 'tree' for a leaf pointed at and 'lexicon' for an entry of the
@@ -361,13 +365,19 @@
       });
     });
     const n = ids.length, part = above ? ', and its part of the formulas above is marked.' : '.';
-    return { kind: 'word', id: ids[0], ids, words: ids.map((id) => wordKey(baseWord(M, M.at[id].node))), boxes: ids.map((id) => ({ id, c: 'a' })), marks,
+    return { kind: 'word', id: ids[0], ids, alts: altsOf(M, ids), words: ids.map((id) => wordKey(baseWord(M, M.at[id].node))), boxes: ids.map((id) => ({ id, c: 'a' })), marks,
       say: say(M, ids[0]) + (from === 'lexicon' ? ' stands at ' + (n === 1 ? 'one place' : n + ' places') + ' in the tree' : ' takes its meaning from the lexicon') + part };
   }
   // The link of a node: where it goes for a phrase, a trace or an index, what
   // was done there for any other node. `step` asks for the second only.
   // a link reached from a word of the lexicon says which word, so that its entry lights too
-  const named = (M, id, link) => { if (link && !link.words && M && isWord(M, id)) link.words = [wordKey(baseWord(M, M.at[id].node))]; return link; };
+  const named = (M, id, link) => { if (link && !link.words && M && isWord(M, id)) { link.words = [wordKey(baseWord(M, M.at[id].node))]; link.alts = altsOf(M, [id]); } return link; };
+  // the entry each of these leaves has, by word, where the word has several (S187)
+  function altsOf(M, ids) {
+    const out = {};
+    ids.forEach((id) => { const r = M.at[id]; if (r.alt !== undefined) { const k = wordKey(baseWord(M, r.node)); (out[k] = out[k] || []).push(r.alt); } });
+    return out;
+  }
   const nodeLink = (M, id, step) => (step ? stepLink(M, id) : named(M, id, linkOf(M, id)));
   function linkOf(M, id) {
     const r = M && M.at[id]; if (!r) return null;
@@ -459,11 +469,13 @@
   // it is the entry of in data-lexrow, a JSON list; `skip` is a row not to light,
   // the one pointed at.
   const rowWords = (x) => { try { return JSON.parse(x.getAttribute('data-lexrow')).map(wordKey); } catch (e) { return []; } };
+  // and data-lexalt, on one of several entries of a word, which of them it is (S187)
+  const rowAlts = (x) => { try { return JSON.parse(x.getAttribute('data-lexalt')) || null; } catch (e) { return null; } };
   function paintWords(doc, link, skip) {
     if (!doc) return 0;
     let n = 0;
     doc.querySelectorAll('[data-lexrow]').forEach((x) => {
-      const on = x !== skip && !!link && !!link.words && rowWords(x).some((w) => link.words.indexOf(w) !== -1);
+      const on = x !== skip && !!link && !!link.words && rowWords(x).some((w) => { const a = rowAlts(x), b = link.alts && link.alts[w]; return link.words.indexOf(w) !== -1 && (!a || !b || a[w] === undefined || b.indexOf(a[w]) !== -1); });
       if (on) { x.setAttribute('data-lk', 'a'); n++; } else if (x.hasAttribute('data-lk')) x.removeAttribute('data-lk');
     });
     return n;
@@ -488,7 +500,7 @@
       o: same.length ? same[0].getAttribute('data-o') : t.getAttribute('data-o'), text: same.length ? same[0].textContent.replace(/[.:]\s*$/, '').trim() : '', n: Math.max(0, same.length - 1) };
   }
 
-  const LINKS_API = { model, termAt, nodeLink, varLink, layOn, wordLink, leavesOf, isWord, wordKey, rowWords, paintWords, lit, paint, clear, tokenNear, readToken, align, mark, within };
+  const LINKS_API = { model, termAt, nodeLink, varLink, layOn, wordLink, leavesOf, isWord, wordKey, rowWords, rowAlts, paintWords, lit, paint, clear, tokenNear, readToken, align, mark, within };
   if (typeof window !== 'undefined') window.ComposeLinks = LINKS_API;
   if (typeof module !== 'undefined' && module.exports) module.exports = LINKS_API;
 })();

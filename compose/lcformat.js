@@ -931,7 +931,9 @@
   // (leaves included, so the UI can read any node's target meaning). Where a
   // word has several entries, the first choice of entries that composes the
   // root is the one returned.
-  function solveTree(root, set) {
+  // Where a word has several entries, the first choice of them that gives the root a
+  // meaning, and one of `want` (terms) if any choice does (S187).
+  function solveTree(root, set, want) {
     if (set && set.idiom === 'aps') return solveTreeSL(root, set);
     const idxTypes = indexTypes(set, root);
     const altLeaves = [];
@@ -941,14 +943,14 @@
     })(root);
     if (!altLeaves.length) return solveOnce(root, set, idxTypes, {});
     const choice = {};
-    let first = null, tries = 0;
+    let first = null, some = null, tries = 0;
     function search(k) {
       if (tries > 512) return null;
-      if (k === altLeaves.length) { tries++; const r = solveOnce(root, set, idxTypes, choice); if (!first) first = r; return r[root.id] ? r : null; }
+      if (k === altLeaves.length) { tries++; const r = solveOnce(root, set, idxTypes, choice); if (!first) first = r; if (!r[root.id]) return null; if (!want || !want.length || want.some((t) => meetsTarget(r[root.id].term, t) === true)) return r; if (!some) some = r; return null; }
       for (let i = 0; i < altLeaves[k].n; i++) { choice[altLeaves[k].id] = i; const r = search(k + 1); if (r) return r; }
       return null;
     }
-    return search(0) || first;
+    return search(0) || some || first;
   }
   function solveOnce(root, set, idxTypes, choice) {
     const result = {};
@@ -1121,13 +1123,15 @@
   // empty where the worksheet allows neither. `at` reads the student's
   // derivation: `typeOf(node)` is the type a node has, `raises(node)` says
   // whether a phrase can raise, and `before(node)` is the type a shifted node
-  // had before its shifts. The daughters are tried first and the nodes under them only if
+  // had before its shifts. `others(node)`, where given, lists the types of the other
+  // entries of a word that has several, and `entry` then has the words another entry of
+  // which helps (S187). The daughters are tried first and the nodes under them only if
   // no daughter helps; everything beside the way up stays as it is. Types only,
   // as in compositionReach.
   function waysOn(set, root, node, at, allow) {
-    const a = allow || {}, none = { shift: [], raise: [], undo: [] }, typeOf = at.typeOf;
+    const a = allow || {}, none = { shift: [], raise: [], undo: [], entry: [] }, typeOf = at.typeOf;
     const ops = SHIFTERS.filter((op) => a.shift && a.shift[op.key]);
-    if (!node || (set && set.idiom === 'aps') || (!ops.length && !a.qr)) return none;
+    if (!node || (set && set.idiom === 'aps') || (!ops.length && !a.qr && !at.others)) return none;
     const on = (k) => a[k] !== false, ph = (t) => ({ term: E.Sym('φ'), type: t });
     const idxTypes = indexTypes(set, root);
     const real = (n) => (n.children || []).filter((c) => indexOf(set, c) === null && !isVacuous(set, c));
@@ -1172,19 +1176,20 @@
       levels.push(level);
     }
     for (const level of levels) {
-      const out = { shift: [], raise: [], undo: [] };
+      const out = { shift: [], raise: [], undo: [], entry: [] };
       const trace = (p) => { const t = typeOf(last(p)); return a.qr && at.raises(last(p)) && isFun(t) && isFun(t.from) ? [t.from.from] : []; };
       const chain = (n) => (p) => shifted([typeOf(last(p))], n);
       const pick = (list, typesOf, also) => level.filter((p) => { const ts = typesOf(p); return ts.length && works(p, ts, also); }).forEach((p) => list.push(last(p).id));
       pick(out.shift, chain(1));
       pick(out.raise, trace);
+      if (at.others) pick(out.entry, (p) => at.others(last(p)));
       if (!out.shift.length) pick(out.shift, chain(2));
-      if (!out.shift.length && !out.raise.length) { pick(out.shift, chain(1), true); pick(out.raise, trace, true); }
-      if (out.shift.length || out.raise.length) return out;
+      if (!out.shift.length && !out.raise.length && !out.entry.length) { pick(out.shift, chain(1), true); pick(out.raise, trace, true); }
+      if (out.shift.length || out.raise.length || out.entry.length) return out;
     }
     for (const level of levels) {
       const undo = level.filter((p) => { const t = at.before && at.before(last(p)); return t != null && works(p, [t].concat(shifted([t], 2))); });
-      if (undo.length) return { shift: [], raise: [], undo: undo.map((p) => last(p).id) };
+      if (undo.length) return { shift: [], raise: [], entry: [], undo: undo.map((p) => last(p).id) };
     }
     return none;
   }
@@ -1836,9 +1841,31 @@
         if (set.idiom === 'aps' && typeof e.inWords === 'string' && /\{1\}/.test(e.inWords)) entry.inWords = e.inWords;
         else diag('warn', 'lexicon[' + li + '].inWords', (words.join(', ') || '(no words)') + ': "inWords" is a phrase with {1} in it, for the first argument, on a worksheet of the aps idiom');
       }
+      // S187: one of several entries for its words, among which the student chooses
+      if (e.alternative !== undefined && e.alternative !== false) {
+        const at = 'lexicon[' + li + '].alternative', who = words.join(', ') || '(no words)';
+        if (e.alternative !== true) diag('error', at, who + ': "alternative" is true or false');
+        else if (set.idiom === 'aps') diag('warn', at, who + ': "alternative" is not read in the aps idiom; the last entry of a word is used');
+        else entry.alternative = true;
+      }
       set.lexList.push(entry);
       for (const w of words) set.lex[w] = entry;
     });
+    // S187: where one entry of a word is marked "alternative", all its entries stand
+    // beside each other, in the order of the file, as in a Lambda Calculator file
+    if (set.lexList.some((e) => e.alternative)) {
+      const by = {};
+      for (const e of set.lexList) for (const w of e.words) if (!(by[w] = by[w] || []).includes(e)) by[w].push(e);
+      set.lexAlts = {};
+      for (const w of Object.keys(by)) if (by[w].length > 1 && by[w].some((e) => e.alternative)) {
+        set.lexAlts[w] = by[w];
+        set.lex[w] = by[w].find((e) => e.term && e.type) || by[w][0];
+        by[w].filter((e) => e.studentWrites).forEach((e) => {
+          delete e.studentWrites;
+          diag('warn', 'lexicon[' + set.lexList.indexOf(e) + '].studentWrites', w + ': a word with several entries is not left for the student to write; its entries are given');
+        });
+      }
+    }
 
     // --- rule configuration (composition rules, type-shifts, behaviour) ---
     set.config = rulesToConfig(obj.rules, JSON.stringify(obj.lexicon || []) + JSON.stringify(obj.exercises || []) + JSON.stringify(obj.domain || {}), set.idiom);
