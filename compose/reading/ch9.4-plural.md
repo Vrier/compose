@@ -37,11 +37,11 @@ individuals satisfy `∗singer`. The book considers two other entries.
 
 **The sum** (38): *the* ↝ `λP . ⊕P`, the sum of all the Ps. *The two singers* then
 denotes the sum of every singer in a model with three, because `card(x) = 2`
-restricts the things summed and leaves the result free.
+restricts the things summed and puts no condition on their sum.
 
 **The supremum** (41): *the* ↝ `λP . ιx[P(x) ∧ ∀y[P(y) → y ⊑ x]]`, the P of which
 every P is a part. With three singers no pair contains the others, so *the two
-singers* is undefined, as it should be. With exactly one singer the entry picks
+singers* is undefined. With exactly one singer the entry picks
 out that singer, and it serves for the singular too. The proposal is Sharvy's
 (1980).
 

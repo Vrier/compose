@@ -1492,7 +1492,21 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .ph-controls .ex-place-bar { height: 8px; }
 .ph-controls .ex-place-n { font-size: 13.5px; }
 .ph-controls .ex-place-at b { font-weight: 700; }
-.ex-line .ex-place { display: flex; align-items: center; gap: 12px; }
+.ex-line .ex-place { flex: 1 1 auto; display: flex; align-items: center; gap: 12px; }
+/* S184: the arrows to the exercises on either side. A finger has 44px of each.
+   Where the line is too short for the bar, the bar is for a screen reader only. */
+.ex-line { container: ex-line / inline-size; }
+@container ex-line (max-width: 315px) {
+  .ex-line .ex-place { justify-content: center; }
+  .ex-line .ex-place-prog { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}
+.ex-step { display: flex; align-items: center; gap: 12px; }
+.ex-arrow { position: relative; flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ex-arrow::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; }
+.ex-arrow svg { stroke-width: 2.4; }
+.ex-arrow.on { background: var(--accent); color: var(--on-accent); }
+.ex-arrow:disabled { background: color-mix(in oklab, var(--ink) 6%, transparent); color: var(--faint-text); opacity: .55; cursor: default; }
+.ex-arrow:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ex-line .ex-place-at { flex: none; font-size: 15px; }
 .ex-line .ex-place-prog { flex: 1 1 auto; min-width: 0; gap: 9px; }
 .ex-line .ex-place-bar { height: 8px; }
@@ -3685,7 +3699,7 @@ html:not(.kb-up) .app.is-mobile .dt-answer .dock-back { grid-column: 7; }
   html:not(.kb-up) .app.is-mobile .dt-answer .tiles-toggle { grid-column: 4 / span 3; }
   html:not(.kb-up) .app.is-mobile .dt-answer .dock-back { grid-column: 7 / span 2; }
 }
-:root[data-theme="hc"] .ph-arrow, :root[data-theme="hc"] .tb-arrow, :root[data-theme="hc"] .fpg-btn { border: var(--bw) solid var(--line); }
+:root[data-theme="hc"] .ph-arrow, :root[data-theme="hc"] .ex-arrow, :root[data-theme="hc"] .tb-arrow, :root[data-theme="hc"] .fpg-btn { border: var(--bw) solid var(--line); }
 /* a small laptop with both columns open: the buttons and the head take less height */
 @media (max-width: 1340px) {
   .app:not(.is-mobile):not(.is-tablet) .col-ex ~ .col-center:has(~ .col-right) .prob-head-row { gap: 6px; }
@@ -10746,7 +10760,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     type: { title: 'Type', text: 'The kind of meaning a node has: e for an individual, t for a truth value, and ⟨σ,τ⟩ for a [[function]] from meanings of type σ to meanings of type τ.' },
     function: { title: 'Function', text: 'A meaning of a [[type]] ⟨σ,τ⟩. Applied to an [[argument]] of type σ it gives a meaning of type τ.' },
     argument: { title: 'Argument', text: 'The sister a [[function]] applies to. Its [[type]] is the type the function takes.' },
-    beta: { title: 'β-reduction', text: 'The step that carries out an application: the [[argument]] goes in for the variable of the λ, and the λ goes. (λx.run(x))(f) reduces to run(f).' },
+    beta: { title: 'β-reduction', text: 'The step that carries out an application: the [[argument]] replaces the variable that the λ binds, and the λ is removed. (λx.run(x))(f) reduces to run(f).' },
     predicate: { title: 'Predicate', text: 'A meaning of [[type]] ⟨e,t⟩: true or false of each individual. Any meaning of a type ⟨σ,t⟩ is a predicate in the wider sense.' },
     gq: { title: 'Generalized quantifier', text: 'A meaning of [[type]] ⟨⟨e,t⟩,t⟩: true or false of each [[predicate]]. ⟦every hobbit⟧ is true of the predicates that hold of every hobbit.' },
     intension: { title: 'Intension', text: 'A [[function]] from possible worlds, of a [[type]] ⟨s,σ⟩: what an expression means in each world.' },
@@ -14855,7 +14869,8 @@ function ProbTitle({ phone, children }) {
 }
 function ExerciseLine({ nav, long, children }) {
   if (!nav) return children;
-  return /* @__PURE__ */ React.createElement("div", { className: "ex-line" + (long ? " long" : "") }, /* @__PURE__ */ React.createElement(ExercisePlace, { nav }), children);
+  const arrow = (d, name, icon, off) => /* @__PURE__ */ React.createElement("button", { type: "button", className: "ex-arrow" + (d > 0 && nav.done ? " on" : ""), disabled: off, onClick: () => nav.go(d), "aria-label": name, title: name }, ico(icon, 20));
+  return /* @__PURE__ */ React.createElement("div", { className: "ex-line" + (long ? " long" : "") }, /* @__PURE__ */ React.createElement("div", { className: "ex-step" }, nav.of > 1 && arrow(-1, "Previous exercise", "chevron-left", nav.at <= 1), /* @__PURE__ */ React.createElement(ExercisePlace, { nav }), nav.of > 1 && arrow(1, "Next exercise", "chevron-right", nav.at >= nav.of)), children);
 }
 function ExerciseOn({ nav, quiet }) {
   const look = quiet ? "btn-ghost" : "btn btn-primary";
@@ -17171,7 +17186,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
            aria-modal is deliberately absent: the chooser is a panel under
            the tree, not an overlay, and claiming modality would hide the
            derivation the student is reasoning about from a screen reader. */
-        /* @__PURE__ */ React.createElement("div", { role: "dialog", "aria-labelledby": "rule-chooser-label", className: "rule-chooser" }, /* @__PURE__ */ React.createElement("div", { className: "dock-label", id: "rule-chooser-label" }, "Choose a composition rule for \u27E8", selected.node.label || "\u2022", "\u27E9"), stuckHere(selected.node) && /* @__PURE__ */ React.createElement(Feedback, { kind: "bad" }, "This node does not compose: every rule below is refused, and no type shift or raising this worksheet allows changes that."), wayOn && (() => {
+        /* @__PURE__ */ React.createElement("div", { role: "dialog", "aria-labelledby": "rule-chooser-label", className: "rule-chooser" }, /* @__PURE__ */ React.createElement("div", { className: "dock-label", id: "rule-chooser-label" }, "Choose a composition rule for \u27E8", selected.node.label || "\u2022", "\u27E9"), stuckHere(selected.node) && /* @__PURE__ */ React.createElement(Feedback, { kind: "bad" }, "This node does not compose: every rule below is refused, and no type shift or raising this worksheet allows changes that."), stuckHere(selected.node) && exNav && exNav.done && !answerGiven && !shown && /* @__PURE__ */ React.createElement(ExerciseOn, { nav: exNav }), wayOn && (() => {
           const name = (n) => /* @__PURE__ */ React.createElement("i", null, (spanOf(n, 5, set) || n.word || n.label || "\u2022").replace(/_/g, " "));
           const act = (n, k, glyph, word, go) => /* @__PURE__ */ React.createElement("button", { type: "button", key: k + n.id, className: "btn-ghost focus-act way-act", onClick: go }, icoL(glyph), word, " ", name(n));
           const shift = (n) => () => {
@@ -17247,10 +17262,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         setFb(null);
       } }, "Back")));
     })(),
-    focusMode && !qrPick && !chosen && (() => {
+    focusMode && !qrPick && !chosen && !((allDone || stuckNode) && !readyIds.length) && (() => {
       const i = readyIds.indexOf(focusNode.id);
       const title = /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("i", { className: "fpg-node" }, focusNode.label || "\u2022"), " ", /* @__PURE__ */ React.createElement("span", { className: "fpg-span" }, spanOf(focusNode, 5, set)));
-      const sub = i > -1 ? "ready node " + (i + 1) + " of " + readyIds.length : readyIds.length ? readyIds.length + (readyIds.length === 1 ? " node is" : " nodes are") + " ready: use the arrows" : allDone ? "every node is composed" : "";
+      const sub = i > -1 ? "ready node " + (i + 1) + " of " + readyIds.length : readyIds.length ? readyIds.length + (readyIds.length === 1 ? " node is" : " nodes are") + " ready: use the arrows" : "";
       return /* @__PURE__ */ React.createElement(
         FocusPager,
         {
@@ -17352,7 +17367,7 @@ function TypesView({ set, group, problem, work, onWork, onComplete, teacherMode,
         }
       }
     }
-  ), typed && /* @__PURE__ */ React.createElement("span", { className: "live" }, /* @__PURE__ */ React.createElement(TypeBadge, { type: typed }))), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", onClick: check }, "Check"), teacherMode && !lcAssessment() && problem.answerType && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => setVal(typeToLC(problem.answerType)) }, "Show the answer")), fb && /* @__PURE__ */ React.createElement(Feedback, { kind: fb.kind }, fb.msg), /* @__PURE__ */ React.createElement("div", { className: "sr-only", "aria-live": "polite" }, fb ? fb.msg : "")));
+  ), typed && /* @__PURE__ */ React.createElement("span", { className: "live" }, /* @__PURE__ */ React.createElement(TypeBadge, { type: typed }))), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", onClick: check }, "Check"), teacherMode && !lcAssessment() && problem.answerType && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => setVal(typeToLC(problem.answerType)) }, "Show the answer")), fb && /* @__PURE__ */ React.createElement(Feedback, { kind: fb.kind }, fb.msg), exNav && exNav.done && /* @__PURE__ */ React.createElement(ExerciseOn, { nav: exNav }), /* @__PURE__ */ React.createElement("div", { className: "sr-only", "aria-live": "polite" }, fb ? fb.msg : "")));
 }
 function ConversionView({ set, group, problem, work, onWork, onComplete, teacherMode, exNav }) {
   const start = React.useMemo(() => {
@@ -17432,7 +17447,7 @@ function ConversionView({ set, group, problem, work, onWork, onComplete, teacher
         setFb(null);
       })
     }
-  ), /* @__PURE__ */ React.createElement("div", { className: "canvas lcx-canvas" }, /* @__PURE__ */ React.createElement("div", { className: "expr-stack", "aria-label": "Conversion steps" }, !start && /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, "COMPOSE could not read this expression: ", problem.err || problem.src), chain.map((t, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: i }, i > 0 && /* @__PURE__ */ React.createElement("div", { className: "expr-conn", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("div", { className: "expr-line" + (i === 0 ? " start" : "") }, /* @__PURE__ */ React.createElement("span", { className: "step-no" }, i === 0 ? "start" : i), /* @__PURE__ */ React.createElement(Notation, { ast: t })))), done && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "expr-conn", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement(Feedback, { kind: "good" }, "Done. No lambda conversion remains.")))), !done && current && /* @__PURE__ */ React.createElement("div", { className: "dock" }, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, "Next expression"), /* @__PURE__ */ React.createElement("div", { className: "entry-row" }, /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("div", { className: "canvas lcx-canvas" }, /* @__PURE__ */ React.createElement("div", { className: "expr-stack", "aria-label": "Conversion steps" }, !start && /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, "COMPOSE could not read this expression: ", problem.err || problem.src), chain.map((t, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: i }, i > 0 && /* @__PURE__ */ React.createElement("div", { className: "expr-conn", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("div", { className: "expr-line" + (i === 0 ? " start" : "") }, /* @__PURE__ */ React.createElement("span", { className: "step-no" }, i === 0 ? "start" : i), /* @__PURE__ */ React.createElement(Notation, { ast: t })))), done && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "expr-conn", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement(Feedback, { kind: "good" }, "Done. No lambda conversion remains."), exNav && /* @__PURE__ */ React.createElement(ExerciseOn, { nav: exNav })))), !done && current && /* @__PURE__ */ React.createElement("div", { className: "dock" }, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, "Next expression"), /* @__PURE__ */ React.createElement("div", { className: "entry-row" }, /* @__PURE__ */ React.createElement(
     ExpressionInput,
     {
       value: val,

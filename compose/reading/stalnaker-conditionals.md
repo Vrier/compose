@@ -1,7 +1,7 @@
 # Stalnaker 1975 · Indicative Conditionals
 
 Companion to Robert Stalnaker, "Indicative Conditionals" (*Philosophia* 5, 1975,
-269–286). The summary is in our words. The paper gives no compositional fragment:
+269–286). This is a summary. The paper gives no compositional fragment:
 the entries and trees are this worksheet's, on the truth clause the paper states.
 
 ## 1 The selection function
@@ -23,7 +23,7 @@ entailed by the disjunction, and it is then no stronger than the material condit
 The material conditional has well-known consequences that seem absurd, such as that a
 false antecedent is enough to make it true.
 
-The paper's way out is to say that the inference is reasonable and not valid. Section 4
+The paper's answer is that the inference is reasonable and not valid. Section 4
 has the difference.
 
 ## 3 Denying a conditional
@@ -63,8 +63,7 @@ contexts and are no part of any truth conditions, so they do not show in the for
 Neither is valid with a selection function. The contrapositive selects a world without an
 ice pick, and the original conditional says nothing of it. In the syllogism the maid-world and
 the butler-world can be different worlds. Both forms are reasonable, by the same
-constraint on selection, when the conclusion can be asserted in the context. The proviso matters. If
-the context has no world without an ice pick, the first constraint is idle and the contrapositive
+constraint on selection, when the conclusion can be asserted in the context. If the context has no world without an ice pick, the first constraint has no effect and the contrapositive
 can be false there.
 
 ## 6 The argument for fatalism
@@ -81,7 +80,7 @@ accepted.
 
 ## 7 Supplement: negation, and conditionals in the consequent
 
-This group is ours. Since one world is selected, negation passes through the
+This group is an addition of the worksheet's. Since one world is selected, negation passes through the
 conditional, and for any A and B one of *if A, B* and *if A, not B* is true. This is
 conditional excluded middle, a principle that separates this theory from Lewis's
 (1973), where a conditional quantifies over worlds.
@@ -97,12 +96,11 @@ This group follows Cariani's commentary. That the butler is innocent entails tha
 or the gardener did it. The disjunction and the conditional *if the butler did it, the
 gardener did* are related by the direct argument, which is reasonable. Yet the step from the
 butler's innocence to the conditional is not reasonable. In a context where he is known to be
-innocent the disjunction cannot be asserted, for it needs a world where he did it. So the
-two steps are never good in one context.
+innocent the disjunction cannot be asserted, for it needs a world where he did it. So the two steps are never reasonable in one context.
 
-This is welcome. A chain of good steps would lead to the absurd consequence of the material
-conditional in section 2, and the chain breaks. If the proviso of section 5 is added to the
-definition, the absurd step is let in again, so the theory has to choose between it
+If reasonable inference were transitive, the two steps would lead to the absurd consequence
+of the material conditional in section 2. If the proviso of section 5 is added to the
+definition, the absurd step becomes reasonable again, so the theory has to choose between it
 and an account of contraposition.
 
 ## Credits

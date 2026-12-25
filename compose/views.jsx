@@ -600,12 +600,22 @@ function ExercisePlace({ nav }) {
 function ProbTitle({ phone, children }) {
   return phone ? <h1 className="prob-title">{children}</h1> : <h2 className="prob-title">{children}</h2>;
 }
-/* S135: over a phone's tree, the sentence and which exercise it is. The way to
-   another exercise is the worksheet's list, so that the tree and the choosing
-   never share a screen. */
+/* S135: over a phone's tree, the sentence and which exercise it is. S184: between
+   the arrows to the exercise before and the one after; the way on is filled once
+   this one is solved. */
 function ExerciseLine({ nav, long, children }) {
   if (!nav) return children;
-  return <div className={'ex-line' + (long ? ' long' : '')}><ExercisePlace nav={nav} />{children}</div>;
+  const arrow = (d, name, icon, off) => <button type="button" className={'ex-arrow' + (d > 0 && nav.done ? ' on' : '')} disabled={off} onClick={() => nav.go(d)} aria-label={name} title={name}>{ico(icon, 20)}</button>;
+  return (
+    <div className={'ex-line' + (long ? ' long' : '')}>
+      <div className="ex-step">
+        {nav.of > 1 && arrow(-1, 'Previous exercise', 'chevron-left', nav.at <= 1)}
+        <ExercisePlace nav={nav} />
+        {nav.of > 1 && arrow(1, 'Next exercise', 'chevron-right', nav.at >= nav.of)}
+      </div>
+      {children}
+    </div>
+  );
 }
 
 /* S135: on a phone a finished exercise leads on, from the dock: to the next one,
@@ -2900,6 +2910,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             <div role="dialog" aria-labelledby="rule-chooser-label" className="rule-chooser">
               <div className="dock-label" id="rule-chooser-label">Choose a composition rule for ⟨{selected.node.label || '•'}⟩</div>
               {stuckHere(selected.node) && <Feedback kind="bad">This node does not compose: every rule below is refused, and no type shift or raising this worksheet allows changes that.</Feedback>}
+              {/* S184: the exercise ends here, with the node still chosen */}
+              {stuckHere(selected.node) && exNav && exNav.done && !answerGiven && !shown && <ExerciseOn nav={exNav} />}
               {wayOn && (() => {
                 const name = (n) => <i>{(spanOf(n, 5, set) || n.word || n.label || '•').replace(/_/g, ' ')}</i>;
                 const act = (n, k, glyph, word, go) => <button type="button" key={k + n.id} className="btn-ghost focus-act way-act" onClick={go}>{icoL(glyph)}{word} {name(n)}</button>;
@@ -3020,12 +3032,12 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         })()}
 
         {/* S153: at the foot of the dock, so that the rule buttons are off the edge of the screen */}
-        {focusMode && !qrPick && !chosen && (() => {
+        {focusMode && !qrPick && !chosen && !((allDone || stuckNode) && !readyIds.length) && (() => {
           const i = readyIds.indexOf(focusNode.id);
           const title = <><i className="fpg-node">{focusNode.label || '•'}</i> <span className="fpg-span">{spanOf(focusNode, 5, set)}</span></>;
           const sub = i > -1 ? 'ready node ' + (i + 1) + ' of ' + readyIds.length
             : readyIds.length ? readyIds.length + (readyIds.length === 1 ? ' node is' : ' nodes are') + ' ready: use the arrows'
-            : allDone ? 'every node is composed' : '';
+            : '';
           return <FocusPager title={title} sub={sub} disabled={!readyIds.length || (readyIds.length === 1 && i === 0)}
             onPrev={() => stepReady(-1)} onNext={() => stepReady(1)} />;
         })()}
@@ -3120,6 +3132,7 @@ function TypesView({ set, group, problem, work, onWork, onComplete, teacherMode,
           )}
         </div>
         {fb && <Feedback kind={fb.kind}>{fb.msg}</Feedback>}
+        {exNav && exNav.done && <ExerciseOn nav={exNav} />}
         <div className="sr-only" aria-live="polite">{fb ? fb.msg : ''}</div>
       </div>
     </div>
@@ -3182,7 +3195,7 @@ function ConversionView({ set, group, problem, work, onWork, onComplete, teacher
               </div>
             </React.Fragment>
           ))}
-          {done && <><div className="expr-conn" aria-hidden="true" /><Feedback kind="good">Done. No lambda conversion remains.</Feedback></>}
+          {done && <><div className="expr-conn" aria-hidden="true" /><Feedback kind="good">Done. No lambda conversion remains.</Feedback>{exNav && <ExerciseOn nav={exNav} />}</>}
         </div>
       </div>
       {!done && current && (

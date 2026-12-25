@@ -51,7 +51,7 @@
     type: { title: 'Type', text: 'The kind of meaning a node has: e for an individual, t for a truth value, and ⟨σ,τ⟩ for a [[function]] from meanings of type σ to meanings of type τ.' },
     function: { title: 'Function', text: 'A meaning of a [[type]] ⟨σ,τ⟩. Applied to an [[argument]] of type σ it gives a meaning of type τ.' },
     argument: { title: 'Argument', text: 'The sister a [[function]] applies to. Its [[type]] is the type the function takes.' },
-    beta: { title: 'β-reduction', text: 'The step that carries out an application: the [[argument]] goes in for the variable of the λ, and the λ goes. (λx.run(x))(f) reduces to run(f).' },
+    beta: { title: 'β-reduction', text: 'The step that carries out an application: the [[argument]] replaces the variable that the λ binds, and the λ is removed. (λx.run(x))(f) reduces to run(f).' },
     predicate: { title: 'Predicate', text: 'A meaning of [[type]] ⟨e,t⟩: true or false of each individual. Any meaning of a type ⟨σ,t⟩ is a predicate in the wider sense.' },
     gq: { title: 'Generalized quantifier', text: 'A meaning of [[type]] ⟨⟨e,t⟩,t⟩: true or false of each [[predicate]]. ⟦every hobbit⟧ is true of the predicates that hold of every hobbit.' },
     intension: { title: 'Intension', text: 'A [[function]] from possible worlds, of a [[type]] ⟨s,σ⟩: what an expression means in each world.' },

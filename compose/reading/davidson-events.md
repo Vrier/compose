@@ -34,10 +34,10 @@ Ee[kick(shem, shaun, e)] : t
 \end{derivation}
 
 Rendering note: the worksheet keeps Davidson's ordered-argument form: the verb
-takes its arguments plus one extra event place, exactly (17). The
+takes its arguments and an event, as in (17). The
 neo-Davidsonian decomposition into thematic-role conjuncts (AGENT, PATIENT) is
-later work (Castañeda's comment on this paper and Parsons 1990) and is what the
-ch10.2 worksheet implements; compare the two.
+later work (Castañeda's comment on this paper and Parsons 1990) and is the analysis of the
+ch10.2 worksheet.
 
 ## 2 Modifiers are predicates of events
 
@@ -49,12 +49,11 @@ remaining modifiers become predicates of the event variable.
 Rendering note: in the worksheet each PP denotes an event predicate ⟨v,t⟩ (e.g.
 λe.in(e, ιy.bathroom(y))), conjoined by Predicate Modification, with Existential
 Closure binding the event on top. Each formula extends the previous by one
-conjunct, so ∧-elimination delivers exactly the entailments whose loss Davidson
-complained of in the quote above.
+conjunct, so the entailments that Davidson asks for in section 1 follow by ∧-elimination.
 
-What does not follow matters as much. If Jones buttered the toast in the kitchen with a spoon and again in the
+Other inferences have to fail. If Jones buttered the toast in the kitchen with a spoon and again in the
 bathroom with a knife, then he buttered it in the bathroom and he buttered it with a spoon. He need not have
-buttered it in the bathroom with a spoon. The formulas get this right, since two sentences about some event may be
+buttered it in the bathroom with a spoon. The formulas allow for this, since two sentences about some event may be
 about two events. Nouns with modifiers show the same pattern: that there is a banker from
 Dallas and a banker with a hat does not give a banker from Dallas with a hat.
 

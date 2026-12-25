@@ -33,8 +33,7 @@ cats: `⟦neither⟧ = λf : |f|=2 . λg . ¬∃x[f(x)=1 ∧ g(x)=1]`, and `⟦b
 same condition with `∀x[f(x)=1 → g(x)=1]`.
 
 §6.7.2: such presupposition is incompatible with a strictly relational theory,
-since a relation between sets is total and cannot leave the
-not-exactly-two-cats case truth-valueless. Partiality is essential.
+since a relation between sets is total and gives a truth value whatever the number of cats.
 
 Engine note: `card2(f)` and `|f|=2` are the same condition on the
 characteristic function.

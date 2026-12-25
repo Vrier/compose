@@ -16,7 +16,7 @@ at t:        p ⊓ q = p ∧ q
 at <a,b>:    f ⊓ g = λx[f(x) ⊓ g(x)]   (b conjoinable)
 \end{derivation}
 
-At ⟨e,t⟩ this gives λP.λQ.λx[P(x) ∧ Q(x)], your *walks and talks*. COMPOSE is
+At ⟨e,t⟩ this gives λP.λQ.λx[P(x) ∧ Q(x)], the *and* of *walks and talks*. COMPOSE is
 simply typed, so the worksheet provides ⊓ at each type as its own lexical entry
 (all displayed as *and*); the recursion above is the single definition they
 instantiate.

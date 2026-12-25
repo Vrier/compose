@@ -1454,7 +1454,21 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .ph-controls .ex-place-bar { height: 8px; }
 .ph-controls .ex-place-n { font-size: 13.5px; }
 .ph-controls .ex-place-at b { font-weight: 700; }
-.ex-line .ex-place { display: flex; align-items: center; gap: 12px; }
+.ex-line .ex-place { flex: 1 1 auto; display: flex; align-items: center; gap: 12px; }
+/* S184: the arrows to the exercises on either side. A finger has 44px of each.
+   Where the line is too short for the bar, the bar is for a screen reader only. */
+.ex-line { container: ex-line / inline-size; }
+@container ex-line (max-width: 315px) {
+  .ex-line .ex-place { justify-content: center; }
+  .ex-line .ex-place-prog { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}
+.ex-step { display: flex; align-items: center; gap: 12px; }
+.ex-arrow { position: relative; flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ex-arrow::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; }
+.ex-arrow svg { stroke-width: 2.4; }
+.ex-arrow.on { background: var(--accent); color: var(--on-accent); }
+.ex-arrow:disabled { background: color-mix(in oklab, var(--ink) 6%, transparent); color: var(--faint-text); opacity: .55; cursor: default; }
+.ex-arrow:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ex-line .ex-place-at { flex: none; font-size: 15px; }
 .ex-line .ex-place-prog { flex: 1 1 auto; min-width: 0; gap: 9px; }
 .ex-line .ex-place-bar { height: 8px; }
@@ -3647,7 +3661,7 @@ html:not(.kb-up) .app.is-mobile .dt-answer .dock-back { grid-column: 7; }
   html:not(.kb-up) .app.is-mobile .dt-answer .tiles-toggle { grid-column: 4 / span 3; }
   html:not(.kb-up) .app.is-mobile .dt-answer .dock-back { grid-column: 7 / span 2; }
 }
-:root[data-theme="hc"] .ph-arrow, :root[data-theme="hc"] .tb-arrow, :root[data-theme="hc"] .fpg-btn { border: var(--bw) solid var(--line); }
+:root[data-theme="hc"] .ph-arrow, :root[data-theme="hc"] .ex-arrow, :root[data-theme="hc"] .tb-arrow, :root[data-theme="hc"] .fpg-btn { border: var(--bw) solid var(--line); }
 /* a small laptop with both columns open: the buttons and the head take less height */
 @media (max-width: 1340px) {
   .app:not(.is-mobile):not(.is-tablet) .col-ex ~ .col-center:has(~ .col-right) .prob-head-row { gap: 6px; }
