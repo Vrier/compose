@@ -64,6 +64,9 @@ www.tstephen.com {
 			wrap json
 		}
 	}
+	# /recipes/make/: the page behind a recipe link is read by a small
+	# service of its own (recipes/make/fetch.py in vrier.github.io, unit recipe-fetch).
+	reverse_proxy /recipes/make/api 127.0.0.1:8095
 	root * /srv/www
 	file_server {
 		hide .git .github
