@@ -2479,6 +2479,44 @@ const JOURNEYS = [
     }
   }]),
 
+  // S191: what the guide says of the notes, in a worksheet of an instructor's own
+  ['the notes as the guide describes them', 'desk', async ({ p, base }) => {
+    const S = String.raw;
+    const reading = S`\section{Week 3}
+
+\subsection{1 Verbs}
+A verb of type $<e,t>$\footnote{written $\lambda x.run(x)$}, see \href{#g1.d2}{the second one} and \href{#g0.g0p1}{another}.
+
+\ex Frodo runs. \xe
+
+After the example.
+
+\subsection{2 Trees}
+
+\begin{forest} [S [DP <the tall wizard>] [VP{Lx.run(x)} doesn't]] \end{forest}`;
+    const tree = '[.S Al runs ]', other = '[.S Bo runs ]';
+    const file = JSON.stringify({ compose: 1, id: 'own-notes', title: 'Own notes', domain: { constants: { e: 'a b' }, variables: { e: 'x y z' } }, rules: { fa: true },
+      lexicon: [{ words: ['Al'], denotation: 'a' }, { words: ['Bo'], denotation: 'b' }, { words: ['runs'], denotation: 'Lx.run(x)' }],
+      reading: { format: 'latex', markdown: reading },
+      exercises: [{ title: 'A', derivations: [{ tree, sentence: 'Al runs one.' }, { tree: other, sentence: 'Bo runs two.' }] },
+        { id: 'g1', title: 'B', derivations: [{ id: 'd1', tree, sentence: 'Al runs three.' }, { id: 'd2', tree: other, sentence: 'Bo runs four.' }] }] });
+    await p.goto(base + '/');
+    const [chooser] = await Promise.all([p.waitForEvent('filechooser'), (async () => { await click(p, 'text=Open a file'); await click(p, '.ffs-load-btn'); })()]);
+    await chooser.setFiles({ name: 'own-notes.compose.json', mimeType: 'application/json', buffer: Buffer.from(file) });
+    const open = (t) => seen(p, '[aria-current="true"]:has-text("' + t + '")');
+    await open('Al runs one.');
+    await click(p, '.rp-tab:has-text("Notes")');
+    await seen(p, '.ld-doc');
+    const all = (sel) => p.locator('.ld-doc ' + sel).allTextContents();
+    must((await all('.ld-h1, .ld-h2')).join() === 'Week 3,1 Verbs,2 Trees', 'the headings are headings');
+    must((await all('.ld-ex-txt')).join() === 'Frodo runs.' && (await all('.ld-p')).includes('After the example.'), 'an example on one line ends there');
+    must(/^written λx\.run\(x\)/.test((await all('.ld-fn-b')).join()), 'a formula in a footnote');
+    must((await all('.ld-word')).join() === 'the tall wizard,doesn’t' && (await all('.ld-den')).join() === 'λx.run(x)', 'the words and the meaning in the tree');
+    await until(p, () => document.querySelectorAll('.ld-doc .ld-roof').length === 1); // over the words alone
+    if (process.env.COMPOSE_SHOTS) await p.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'notes.png') });
+    await click(p, '.ld-deriv-link:has-text("the second one")'); await open('Bo runs four.');
+    await click(p, '.ld-deriv-link:has-text("another")'); await open('Bo runs two.');
+  }],
   // S188: a shift is defined in the editor, tried on the lexicon there, and used by a student
   ...['desk', 'phone'].map((size) => ['a type shift an author defines, on a ' + size, size, async ({ p, base }) => {
     const phone = size === 'phone';

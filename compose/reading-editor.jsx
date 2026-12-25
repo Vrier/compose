@@ -40,11 +40,16 @@ function sectionKey(title) {
   if (m) return m[1].replace(/§|\s/g, '');
   return String(title || '').toLowerCase().trim().split(/\s+/).slice(0, 3).join('-').replace(/[^\w-]/g, '') || 'section';
 }
+/* the title of a section, written ## … or \subsection{…} (S191); null for any other line */
+function sectionTitle(line) {
+  const m = line.match(/^##\s+(.+?)\s*$/) || line.match(/^[ \t]*\\subsection\*?\{(.+)\}\s*$/);
+  return m ? m[1].trim() : null;
+}
 function composeReadingSections(md) {
   const out = [];
   String(md || '').split('\n').forEach((l) => {
-    const m = l.match(/^##\s+(.+?)\s*$/);
-    if (m) { const t = m[1].trim(); out.push({ key: sectionKey(t), title: t }); }
+    const t = sectionTitle(l);
+    if (t) out.push({ key: sectionKey(t), title: t });
   });
   return out;
 }
@@ -163,8 +168,8 @@ function composeAutogen(md) {
       }
     } else {
       part.split('\n').forEach((line) => {
-        const h = line.match(/^##\s+(.+?)\s*$/);
-        if (h) { const t = h[1].trim(); curSec = { key: sectionKey(t), title: t }; cur = null; }
+        const t = sectionTitle(line);
+        if (t) { curSec = { key: sectionKey(t), title: t }; cur = null; }
       });
     }
   });

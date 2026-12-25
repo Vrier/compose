@@ -419,7 +419,8 @@ source rather than dropped.</p>
 <tr><td><code>**bold**</code>, <code>*italic*</code>, <code>`code`</code></td><td><b>bold</b>, <em>italic</em>, <code>code</code>. <code>\textbf</code>, <code>\emph</code>/<code>\textit</code>, <code>\texttt</code> are equivalent; <code>\textsc{…}</code> renders small caps.</td></tr>
 <tr><td><code>- item</code> or <code>\item</code> inside <code>itemize</code>/<code>enumerate</code></td><td>List item, numbered in an <code>enumerate</code>. <code>1. item</code> is numbered too.</td></tr>
 <tr><td><code>[^a]</code> + <code>[^a]: text</code>, or <code>\footnote{text}</code></td><td>Footnote; all footnotes are collected at the end with back-links.</td></tr>
-<tr><td><code>\href{#g1.d2}{see (12)}</code></td><td>A link that opens derivation d2 of group g1 in the current worksheet.</td></tr>
+<tr><td><code>\href{#g1.d2}{see (12)}</code></td><td>A link that opens derivation d2 of group g1 in the current worksheet, by the ids in its file. A worksheet written in the editor has no ids, and there a derivation goes by its place, counted from 0: <code>\href{#g0.g0p1}{…}</code> opens the second derivation of the first exercise.</td></tr>
+<tr><td><code>\*</code> <code>\$</code> <code>\%</code> <code>\&amp;</code> <code>\#</code> <code>\_</code></td><td>The sign itself: <code>*\*Runs Frodo*</code> is <em>*Runs Frodo</em>.</td></tr>
 </tbody>
 </table>
 
@@ -427,25 +428,26 @@ source rather than dropped.</p>
 <table class="files-table">
 <thead><tr><th>Input</th><th>Renders as</th></tr></thead>
 <tbody>
-<tr><td><code>$\lambda x. \neg run(x)$</code> or <code>\(…\)</code></td><td>λx.¬run(x)</td></tr>
+<tr><td><code>$\lambda x. \neg run(x)$</code> or <code>\(…\)</code></td><td>λx. ¬run(x)</td></tr>
 <tr><td><code>$$ … $$</code> or <code>\[ … \]</code></td><td>The same, as a centred display line.</td></tr>
 <tr><td><code>&lt;e,&lt;e,t&gt;&gt;</code> (in math)</td><td>⟨e,⟨e,t⟩⟩</td></tr>
 <tr><td><code>\llbracket runs \rrbracket</code>, <code>\den{runs}</code>, <code>\sv{runs}</code></td><td>⟦runs⟧ (stmaryrd-style denotation brackets; ⟦…⟧ may also be typed directly, and <code>[[…]]</code> works inside math and derivation blocks)</td></tr>
 <tr><td><code>x_1</code>, <code>x^2</code>, <code>x_{12}</code></td><td>Sub/superscripts: x₁, x².</td></tr>
 <tr><td><code>/\</code> <code>\/</code> <code>~</code> <code>-&gt;</code> <code>&lt;-&gt;</code> <code>=&gt;</code> <code>|-&gt;</code> <code>!=</code> <code>&lt;=</code></td><td>∧ ∨ ¬ → ↔ ⇒ ↦ ≠ ≤</td></tr>
 <tr><td><code>lambda forall exists iota</code> (bare words in math)</td><td>λ ∀ ∃ ι</td></tr>
+<tr><td><code>Lx.run(x)</code>, <code>Ax[run(x)]</code>, <code>Ex[run(x)]</code> (in math, trees and derivation blocks)</td><td>λx.run(x), ∀x[run(x)], ∃x[run(x)], as in the lexicon</td></tr>
 </tbody>
 </table>
 <p>Symbol commands available in math: Greek letters
-(<code>\alpha</code>…<code>\omega</code>, <code>\Gamma \Delta \Sigma \Pi \Omega</code>);
+(<code>\alpha</code>…<code>\omega</code>, <code>\Gamma \Delta \Theta \Lambda \Xi \Pi \Sigma \Phi \Psi \Omega</code>);
 logic <code>\neg \land \wedge \lor \vee \to \rightarrow \leftrightarrow
-\Rightarrow \Leftrightarrow \models \vdash \equiv</code>; sets
+\Rightarrow \Leftrightarrow \models \vdash \equiv \square \Diamond</code>; sets
 <code>\in \notin \subseteq \subset \cup \cap \emptyset \varnothing
 \setminus</code>; orders and mereology <code>\leq \geq \sqsubseteq \sqcap
 \sqcup \oplus \otimes \ast \star</code>; other
 <code>\top \bot \partial \circ \cdot \times \mapsto \mid \neq \approx \sim
-\langle \rangle \ldots \cdots \prime</code>. <code>\text{…}</code> and
-<code>\mathrm{…}</code> unwrap to plain text; <code>\,</code> and other
+\langle \rangle \ldots \cdots \prime</code>. <code>\text{…}</code>,
+<code>\mathrm{…}</code> and <code>\mathcal{…}</code> unwrap to plain text; <code>\,</code> and other
 spacing commands become spaces.</p>
 
 <h3>Numbered examples (expex, linguex, gb4e)</h3>
