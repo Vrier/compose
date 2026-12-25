@@ -127,6 +127,13 @@
         "dance"
       ],
       "denotation": "Lx.*dance(x)"
+    },
+    {
+      "words": [
+        "-s_TWO"
+      ],
+      "denotation": "LP.Lx.[*P(x) & ~atom(x)]",
+      "displayAs": "-s"
     }
   ],
   "rules": {
@@ -141,7 +148,7 @@
     {
       "id": "g1",
       "title": "A. Sums and conjoined terms",
-      "instructions": "\"And\" between terms denotes sum formation: it maps two individuals to their mereological sum. Predicates like \"met\" apply directly to sum individuals (collective predication).",
+      "instructions": "\"And\" between terms denotes sum formation: it maps two individuals to their mereological sum. \"Met\" and \"carried the piano\" apply to the sum itself (collective predication). \"Sang\" is distributive. It has the star in its entry, so it holds of a sum when it holds of things that make up the sum.",
       "derivations": [
         {
           "id": "d1",
@@ -175,13 +182,24 @@
           "reading": {
             "section": "1"
           }
+        },
+        {
+          "id": "d4",
+          "tree": "[.t [.DP [.DP John ] [.and' [.Conj andI ] [.DP Mary ] ] ] [.VP sang ] ]",
+          "sentence": "John and Mary sang.",
+          "targets": [
+            "*sing(j⊕m)"
+          ],
+          "reading": {
+            "section": "1"
+          }
         }
       ]
     },
     {
       "id": "g2",
       "title": "B. Plurals as algebraic closure",
-      "instructions": "The plural morpheme denotes the star operator: ∗P contains everything in P together with all sums of things in P. Two definite articles: theSUP picks the supremum of a set, and theSUM forms the sum of a set.",
+      "instructions": "The plural morpheme denotes the star operator: ∗P contains everything in P together with all sums of things in P. Two definite articles: theSUP picks the supremum of a set, and theSUM forms the sum of a set. In the last item -s has Link's own meaning for the plural, which leaves out the single things: \"cats\" then means two or more cats.",
       "derivations": [
         {
           "id": "d1",
@@ -211,6 +229,17 @@
           "sentence": "the water",
           "targets": [
             "⊕water"
+          ],
+          "reading": {
+            "section": "2"
+          }
+        },
+        {
+          "id": "d4",
+          "tree": "[.NP [.N cat ] [.Pl -s_TWO ] ]",
+          "sentence": "cats (two or more)",
+          "targets": [
+            "Lx.[*cat(x) & ~atom(x)]"
           ],
           "reading": {
             "section": "2"
@@ -274,6 +303,6 @@
   },
   "reading": {
     "format": "latex",
-    "markdown": "# Link 1983 · The Logical Analysis of Plurals and Mass Terms\n\nCompanion to Godehard Link, \"The logical analysis of plurals and mass terms:\nA lattice-theoretical approach\" (in Bäuerle, Schwarze & von Stechow (eds.),\n*Meaning, Use, and Interpretation of Language*, de Gruyter, 1983). The\noriginal is not freely available, so the definitions below are quoted from\nChampollion & Krifka (2016), \"Mereology\" (*The Cambridge Handbook of Formal\nSemantics*, ch. 13), cited by their numbering. Prose that is not quoted is\nsignposting or a flagged rendering note. The operators ∗, ⊕, ≤ are the same\nones as in the §10 worksheets.\n\n## 1 Sums and conjoined terms\n\nChampollion & Krifka's (9): \"Definition Binary sum: x⊕y = ιz sum(z, {x, y}). For\nexample, the meaning of the term John and Mary can be written as j⊕m.\" The\nproposal is Link's: \"Link (1983) proposes to represent the denotation of the\nconjoined term John and Mary as the sum of the individual John with the\nindividual Mary.\" Their (10): \"Definition Generalized sum: For any nonempty set\nP, its sum ⊕P is defined as ιz sum(z,P). For example, the meaning of the term\nthe water can be written as ⊕water\"; the latter credits Sharvy (1980).\n\nRendering note: the worksheet's *and* between terms is λy.λz.z⊕y, and collective\npredicates (*met*, *carried the piano*) apply to the sum individual directly.\n\n\\pex\n\\a John and Mary met.\n\\a John and Mary carried the piano.\n\\xe\n\n## 2 Plurals as algebraic closure\n\nCumulative reference, their (16): \"CUM(P) ⇔ ∀x∀y[P(x) ∧ P(y) → P(x⊕y)]\", with\nLink's slogan as they quote it: \"if you add some horses to some other horses\nthen you again get some horses (Link, 1983)\". Their (21): \"Definition Algebraic\nclosure: If set P is nonempty, *P = {x|∃P′ ⊆ P[x=⊕P′]}. (The algebraic closure\nof a set P is the set that contains any sum of things taken from P.)\" Their toy\nmodel: \"suppose the set C = {a, b, c} is the set of all cats. … The algebraic\nclosure of C is written *C and is the set {a, b, c, a⊕b, b⊕c, a⊕c, a⊕b⊕c}.\"\n\nOn what plurals denote: \"In most mereological approaches to the semantics of\ncount nouns, a plural count noun denotes the algebraic closure of the set\ndenoted by its singular form.\" The worksheet's plural morpheme -s = λP.∗P is the\n*inclusive* variant: \"On the inclusive view, the plural form of a count noun\ndenotes its algebraic closure (Krifka, 1986; Sauerland, 2003 …)\".\n\nTwo definite articles. Their (27): \"Definition Supremum of a set P: sup(P) = ιz\n[P(z) ∧ ∀x[P(x) → x ≤ z]]\", introduced \"Following a proposal of Montague (1973)\n… (cf. Krifka 1986)\". The worksheet's theSUP is exactly (27). theSUM is Sharvy's\ngeneralised-sum article; on cumulative sets they agree: \"the cats would refer to\n⊕cat = a⊕b⊕c, the sum of all cats.\"\n\n\\pex\n\\a the cats\n\\a the water\n\\xe\n\n## 3 Measured plurals\n\nTheir (25): \"Definition Atomic number: atoms(x) = card({y | y ≤ x ∧ atom(y)}).\n(The atomic number of x is the cardinality of the set of atoms that are part of\nx.)\" Then: \"With this, we can interpret two cats as {x | *cat(x) ∧ atoms(x) =\n2}, which can be shown to be a quantized set\". For the definite: \"For a\nnon-cumulative set like {x | x∈*C ∧ atoms(x) = 2}, the supremum exists only if\nit is a singleton set … hence, only if there are exactly two cats. This captures\nthe intuitive meaning of the two cats.\"\n\n\\pex\n\\a two cats\n\\a the two cats\n\\xe\n\n## 4 Sums of predicates\n\nQuoted in full: \"Mereological notions have been applied to predicates to model\ncertain cases of conjunction, as in the girls sang and danced, which is true if\nsome of the girls sang and the other girls danced. Link (1983) proposed to lift\nsum formation to predicates. Take *S and *D to be the set of singers and\ndancers; then sang and danced denotes the set {x⊕y | x∈*S ∧ y∈*D}.\"\n\nRendering note: the worksheet's second *and*, λQ.λP.λz.∃x∃y[z = x⊕y ∧ P(x) ∧\nQ(y)], is that set comprehension written as a λ-term.\n\n\\ex The girls sang and danced.\n\\xe\n\nOmitted from the worksheet: Link's separate mass/count domains and the\nmaterialisation homomorphism, his distributivity operator, and the\nindividual/group distinction; see Champollion & Krifka (2016, §§2–3) for the\nfull picture.\n\n## Credits\n\nLink, G. (1983). The logical analysis of plurals and mass terms: A\nlattice-theoretical approach. In R. Bäuerle et al. (eds.), *Meaning, Use, and\nInterpretation of Language*, 302–323. de Gruyter. Champollion, L. & M. Krifka\n(2016). Mereology. In M. Aloni & P. Dekker (eds.), *The Cambridge Handbook of\nFormal Semantics*, 369–388. CUP; all definitions above quoted from the preprint,\nwith their numbering. Sharvy, R. (1980) and Montague, R. (1973), for the two\ndefinite articles. Notes text: quotes as marked, plus flagged rendering notes;\nremaining prose is signposting.\n"
+    "markdown": "# Link 1983 · The Logical Analysis of Plurals and Mass Terms\n\nCompanion to Godehard Link, \"The logical analysis of plurals and mass terms:\nA lattice-theoretical approach\" (in Bäuerle, Schwarze & von Stechow (eds.),\n*Meaning, Use, and Interpretation of Language*, de Gruyter, 1983). The\noriginal is not freely available, so the definitions below are quoted from\nChampollion & Krifka (2016), \"Mereology\" (*The Cambridge Handbook of Formal\nSemantics*, ch. 13), cited by their numbering. Prose that is not quoted is\nsignposting or a flagged rendering note. The operators ∗, ⊕, ≤ are the same\nones as in the §10 worksheets.\n\n## 1 Sums and conjoined terms\n\nChampollion & Krifka's (9): \"Definition Binary sum: x⊕y = ιz sum(z, {x, y}). For\nexample, the meaning of the term John and Mary can be written as j⊕m.\" The\nproposal is Link's: \"Link (1983) proposes to represent the denotation of the\nconjoined term John and Mary as the sum of the individual John with the\nindividual Mary.\" Their (10): \"Definition Generalized sum: For any nonempty set\nP, its sum ⊕P is defined as ιz sum(z,P). For example, the meaning of the term\nthe water can be written as ⊕water\"; the latter credits Sharvy (1980).\n\nRendering note: the worksheet's *and* between terms is λy.λz.z⊕y, and collective\npredicates (*met*, *carried the piano*) apply to the sum individual directly.\n\n\\pex\n\\a John and Mary met.\n\\a John and Mary carried the piano.\n\\xe\n\n*Sing* is different. If John and Mary sang, then John sang, and that they met does not mean that John met. Link calls\nsuch predicates distributive. They are true of single things, and the star of section 2 extends them to\nsums. In the paper this is a property of the word. Phrases such as *had an espresso* are distributive as well,\nwith an espresso for each, and for these Link's later papers have an operator on the verb phrase.\n\n## 2 Plurals as algebraic closure\n\nCumulative reference, their (16): \"CUM(P) ⇔ ∀x∀y[P(x) ∧ P(y) → P(x⊕y)]\", with\nLink's slogan as they quote it: \"if you add some horses to some other horses\nthen you again get some horses (Link, 1983)\". Their (21): \"Definition Algebraic\nclosure: If set P is nonempty, *P = {x|∃P′ ⊆ P[x=⊕P′]}. (The algebraic closure\nof a set P is the set that contains any sum of things taken from P.)\" Their toy\nmodel: \"suppose the set C = {a, b, c} is the set of all cats. … The algebraic\nclosure of C is written *C and is the set {a, b, c, a⊕b, b⊕c, a⊕c, a⊕b⊕c}.\"\n\nOn what plurals denote: \"In most mereological approaches to the semantics of\ncount nouns, a plural count noun denotes the algebraic closure of the set\ndenoted by its singular form.\" The worksheet's plural morpheme -s = λP.∗P is the\n*inclusive* variant: \"On the inclusive view, the plural form of a count noun\ndenotes its algebraic closure (Krifka, 1986; Sauerland, 2003 …)\".\n\nThis is not Link's own view. His plural operator leaves out the atoms, so *cats* means two or\nmore cats, and the last item of group B has that entry. It explains why *John is cats* is out. It gives the wrong\nresult under negation: *no cats are in the room* is false if there is one. Most\nlater authors keep the atoms in and look to pragmatics for the oddity of *John is cats*.\n\nTwo definite articles. Their (27): \"Definition Supremum of a set P: sup(P) = ιz\n[P(z) ∧ ∀x[P(x) → x ≤ z]]\", introduced \"Following a proposal of Montague (1973)\n… (cf. Krifka 1986)\". The worksheet's theSUP is exactly (27). theSUM is Sharvy's\ngeneralised-sum article; on cumulative sets they agree: \"the cats would refer to\n⊕cat = a⊕b⊕c, the sum of all cats.\"\n\n\\pex\n\\a the cats\n\\a the water\n\\xe\n\n## 3 Measured plurals\n\nTheir (25): \"Definition Atomic number: atoms(x) = card({y | y ≤ x ∧ atom(y)}).\n(The atomic number of x is the cardinality of the set of atoms that are part of\nx.)\" Then: \"With this, we can interpret two cats as {x | *cat(x) ∧ atoms(x) =\n2}, which can be shown to be a quantized set\". For the definite: \"For a\nnon-cumulative set like {x | x∈*C ∧ atoms(x) = 2}, the supremum exists only if\nit is a singleton set … hence, only if there are exactly two cats. This captures\nthe intuitive meaning of the two cats.\"\n\n\\pex\n\\a two cats\n\\a the two cats\n\\xe\n\n## 4 Sums of predicates\n\nQuoted in full: \"Mereological notions have been applied to predicates to model\ncertain cases of conjunction, as in the girls sang and danced, which is true if\nsome of the girls sang and the other girls danced. Link (1983) proposed to lift\nsum formation to predicates. Take *S and *D to be the set of singers and\ndancers; then sang and danced denotes the set {x⊕y | x∈*S ∧ y∈*D}.\"\n\nRendering note: the worksheet's second *and*, λQ.λP.λz.∃x∃y[z = x⊕y ∧ P(x) ∧\nQ(y)], is that set comprehension written as a λ-term.\n\n\\ex The girls sang and danced.\n\\xe\n\n## 5 Things, stuff and groups\n\nThe paper has two domains with sums. Individuals have atoms. Portions of matter need not have, and\nthis is what separates *cats* from *water* where both are cumulative. A function h takes each\nindividual to the matter it is made of, so that a ring can be new and its gold old. The\nworksheet on Bach (1986) has this function.\n\n*Committee* and *deck of cards* apply to atoms. A deck is not the sum of its cards, though the matter of the\none is the matter of the other. Landman (1989) takes groups further and lets collective predicates apply to\nthem.\n\nThe atoms have given the most trouble since. *Fence* and *twig* are count nouns, and what counts as one of them\ndepends on the occasion. *Furniture* is a mass noun, and its instances are as distinct as chairs.\nChampollion & Brasoveanu's commentary lists the replies, among them Krifka's with natural units: see the\nworksheet on Krifka (1989).\n\nThe worksheet leaves out the function h, groups, and the paper's relative clauses with two heads,\n*boy and girl who dated each other*.\n\n## Credits\n\nLink, G. (1983). The logical analysis of plurals and mass terms: A\nlattice-theoretical approach. In R. Bäuerle et al. (eds.), *Meaning, Use, and\nInterpretation of Language*, 302–323. de Gruyter. Champollion, L. & M. Krifka\n(2016). Mereology. In M. Aloni & P. Dekker (eds.), *The Cambridge Handbook of\nFormal Semantics*, 369–388. CUP; all definitions above quoted from the preprint,\nwith their numbering. Sharvy, R. (1980) and Montague, R. (1973), for the two\ndefinite articles. Champollion, L. & A. Brasoveanu (2022). On Link's \"The logical analysis of plurals and mass\nterms\". In L. McNally & Z. G. Szabó (eds.), *A Reader's Guide to Classic Papers in Formal Semantics*,\nch. 17. Springer. Notes text: quotes as marked, plus flagged rendering notes;\nremaining prose is signposting.\n"
   }
 }

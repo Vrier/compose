@@ -17,6 +17,10 @@ Two properties of predicates matter in what follows, with ≤ for part and ⊕ f
 - P is **cumulative** if the sum of any two things in P is in P: *gold*, *cows*.
 - P is **quantized** if nothing in P has a proper part in P: *five ounces of gold*, *two girls*.
 
+Quantized predicates need not have atoms. *Five ounces of gold* is quantized, and gold has no
+smallest parts that the grammar knows of. In this the paper departs from Link and Bach, who have
+one domain with atoms for things and another without for stuff.
+
 Rendering note: *head of* in the paper's example has the entry
 `λn.λP.λx.[P(x) ∧ NU(P)(x) = n]`. The paper adds the condition that a measure
 applies only to a predicate that is not yet quantized, and the worksheet leaves it out here.
@@ -41,11 +45,19 @@ patient role.
 
 - If the role is summative, the sum of two events has the sum of their patients as its
   patient. A cumulative object then gives a cumulative verb phrase: *drink wine*, *eat apples*.
-- If each event has one patient, and the parts of an event correspond to parts of the patient, a
-  quantized object gives a quantized verb phrase: *drink a glass of wine*, *eat an apple*.
+- Suppose that each event has one patient, that each patient has one event, and that every part of an
+  event has a part of the patient as its patient. Then a quantized object gives a quantized verb
+  phrase: *drink a glass of wine*, *eat an apple*.
 
-The second condition holds of verbs of eating, drinking, writing and building, where the
-object is used up or comes about bit by bit. It fails for *see* and *touch*.
+The roles of verbs differ in which of these properties they have. In all of them the role is
+summative and an event has one patient.
+
+- *Eat, drink, write, build*: the parts correspond in both directions, and an object
+  has one event. It is used up or comes about bit by bit. The paper speaks of a gradual patient, and since Dowty
+  (1991) the usual term is **incremental theme**.
+- *Read*: the parts correspond, and a book can be read twice, so an object can have many events.
+- *See, touch, push*: the parts do not correspond. *Push a cart* is not quantized, though
+  *a cart* is.
 
 ## 4 Adverbials
 
@@ -77,8 +89,24 @@ the paper, where the subject is added after it.
 This group is ours. *Two girls* is quantized and it is the subject. The adverbial is joined to
 the verb phrase before the subject, so the number of girls has no bearing on it.
 
+## 7 After the paper
+
+Filip's commentary has the later history. Some of the points bear on the worksheet.
+
+- **Count nouns that are not quantized.** A part of a sequence can be a sequence, and a part of a twig a
+  twig. *Write a sequence of numbers* is telic all the same. The usual answer is
+  that the context fixes what counts as one.
+- **Objects such as *at least three apples*.** They are not quantized, and the verb phrase is telic. In Krifka
+  (1998) the noun phrase takes scope over the adverbial.
+- **Quantized objects without telicity.** *She ate the sandwich for five minutes* is possible. The
+  object makes a telic reading available and does not always force one.
+- **Paths.** The commentary gives *walk to the post office* as a predicate that is telic and not
+  quantized. The paper of 1998 has a weaker condition for telicity: any part of an event in P
+  that is in P as well begins and ends with it. The worksheet on that paper has the definition.
+
 ## Credits
 
 Krifka, M. (1989). Nominal reference, temporal constitution and quantification in event
-semantics. For a commentary see H. Filip in McNally & Szabó (eds.), *A Reader's Guide to Classic
+semantics. Dowty, D. (1991). Thematic proto-roles and argument selection. *Language* 67, 547–619. Krifka, M.
+(1998). The origins of telicity. For a commentary see H. Filip in McNally & Szabó (eds.), *A Reader's Guide to Classic
 Papers in Formal Semantics* (Springer, 2022), ch. 14.

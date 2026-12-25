@@ -477,6 +477,13 @@
       "url": "/?code=A6SYIN"
     },
     {
+      "code": "4Q5KU3",
+      "kind": "worksheet",
+      "key": "kratzer-modality",
+      "title": "Kratzer 1981: The Notional Category of Modality",
+      "url": "/?code=4Q5KU3"
+    },
+    {
       "code": "XFMH6T",
       "kind": "worksheet",
       "key": "krifka-nominal-reference",
@@ -932,6 +939,13 @@
       "key": "papers/karttunen",
       "title": "Karttunen 1977: Questions",
       "url": "/?code=7H9FHQ"
+    },
+    {
+      "code": "ERGTR7",
+      "kind": "chapter",
+      "key": "papers/kratzer",
+      "title": "Kratzer 1981: The Notional Category of Modality",
+      "url": "/?code=ERGTR7"
     },
     {
       "code": "8IWC68",

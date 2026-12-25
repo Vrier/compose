@@ -1955,7 +1955,7 @@ const JOURNEYS = [
     checks++;
     // a book's name finds its worksheets, and the palette has them too
     await box.fill('kratzer');
-    await until(p, () => document.querySelectorAll('.sb-scroll .sb-ws-row').length === 8);
+    await until(p, (n) => document.querySelectorAll('.sb-scroll .sb-ws-row').length === n, PUBLISHED.filter((k) => /^(hk|kratzer)/.test(k)).length);
     await p.keyboard.press('ControlOrMeta+k');
     await p.locator('.pal input').fill('partee');
     await seen(p, '.pal-head:has-text("Library")');

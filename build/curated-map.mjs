@@ -84,7 +84,7 @@ export const VFH_CHAPTERS = [
 ];
 
 export const PAPERS_PREFIXES = ['partee', 'montague', 'krifka', 'davidson', 'barwise-cooper', 'link-plurals',
-  'karttunen-questions', 'stalnaker-conditionals', 'carlson-bare-plurals', 'bach-events'];
+  'karttunen-questions', 'stalnaker-conditionals', 'carlson-bare-plurals', 'kratzer-modality', 'bach-events'];
 
 export const PAPER_PAGES = [
   ['papers/partee', 'Partee 1986: The Type-Shifting Triangle', ['partee-triangle']],
@@ -98,6 +98,7 @@ export const PAPER_PAGES = [
   ['papers/stalnaker', 'Stalnaker 1975: Indicative Conditionals', ['stalnaker-conditionals']],
   ['papers/carlson', 'Carlson 1977: Bare Plurals', ['carlson-bare-plurals']],
   ['papers/karttunen', 'Karttunen 1977: Questions', ['karttunen-questions']],
+  ['papers/kratzer', 'Kratzer 1981: The Notional Category of Modality', ['kratzer-modality']],
   ['papers/bach', 'Bach 1986: The Algebra of Events', ['bach-events']],
   ['papers/krifka-1989', 'Krifka 1989: Nominal Reference', ['krifka-nominal-reference']],
 ];

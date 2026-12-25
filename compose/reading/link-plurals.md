@@ -27,6 +27,11 @@ predicates (*met*, *carried the piano*) apply to the sum individual directly.
 \a John and Mary carried the piano.
 \xe
 
+*Sing* is different. If John and Mary sang, then John sang, and that they met does not mean that John met. Link calls
+such predicates distributive. They are true of single things, and the star of section 2 extends them to
+sums. In the paper this is a property of the word. Phrases such as *had an espresso* are distributive as well,
+with an espresso for each, and for these Link's later papers have an operator on the verb phrase.
+
 ## 2 Plurals as algebraic closure
 
 Cumulative reference, their (16): "CUM(P) ⇔ ∀x∀y[P(x) ∧ P(y) → P(x⊕y)]", with
@@ -42,6 +47,11 @@ count nouns, a plural count noun denotes the algebraic closure of the set
 denoted by its singular form." The worksheet's plural morpheme -s = λP.∗P is the
 *inclusive* variant: "On the inclusive view, the plural form of a count noun
 denotes its algebraic closure (Krifka, 1986; Sauerland, 2003 …)".
+
+This is not Link's own view. His plural operator leaves out the atoms, so *cats* means two or
+more cats, and the last item of group B has that entry. It explains why *John is cats* is out. It gives the wrong
+result under negation: *no cats are in the room* is false if there is one. Most
+later authors keep the atoms in and look to pragmatics for the oddity of *John is cats*.
 
 Two definite articles. Their (27): "Definition Supremum of a set P: sup(P) = ιz
 [P(z) ∧ ∀x[P(x) → x ≤ z]]", introduced "Following a proposal of Montague (1973)
@@ -83,10 +93,24 @@ Q(y)], is that set comprehension written as a λ-term.
 \ex The girls sang and danced.
 \xe
 
-Omitted from the worksheet: Link's separate mass/count domains and the
-materialisation homomorphism, his distributivity operator, and the
-individual/group distinction; see Champollion & Krifka (2016, §§2–3) for the
-full picture.
+## 5 Things, stuff and groups
+
+The paper has two domains with sums. Individuals have atoms. Portions of matter need not have, and
+this is what separates *cats* from *water* where both are cumulative. A function h takes each
+individual to the matter it is made of, so that a ring can be new and its gold old. The
+worksheet on Bach (1986) has this function.
+
+*Committee* and *deck of cards* apply to atoms. A deck is not the sum of its cards, though the matter of the
+one is the matter of the other. Landman (1989) takes groups further and lets collective predicates apply to
+them.
+
+The atoms have given the most trouble since. *Fence* and *twig* are count nouns, and what counts as one of them
+depends on the occasion. *Furniture* is a mass noun, and its instances are as distinct as chairs.
+Champollion & Brasoveanu's commentary lists the replies, among them Krifka's with natural units: see the
+worksheet on Krifka (1989).
+
+The worksheet leaves out the function h, groups, and the paper's relative clauses with two heads,
+*boy and girl who dated each other*.
 
 ## Credits
 
@@ -96,5 +120,7 @@ Interpretation of Language*, 302–323. de Gruyter. Champollion, L. & M. Krifka
 (2016). Mereology. In M. Aloni & P. Dekker (eds.), *The Cambridge Handbook of
 Formal Semantics*, 369–388. CUP; all definitions above quoted from the preprint,
 with their numbering. Sharvy, R. (1980) and Montague, R. (1973), for the two
-definite articles. Notes text: quotes as marked, plus flagged rendering notes;
+definite articles. Champollion, L. & A. Brasoveanu (2022). On Link's "The logical analysis of plurals and mass
+terms". In L. McNally & Z. G. Szabó (eds.), *A Reader's Guide to Classic Papers in Formal Semantics*,
+ch. 17. Springer. Notes text: quotes as marked, plus flagged rendering notes;
 remaining prose is signposting.

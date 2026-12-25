@@ -26,6 +26,10 @@ lift([[John]])    = lambda P.P(j)                       : <<e,t>,t>
 [[every man]]     = lambda Y.forall x[man(x) -> Y(x)]   : <<e,t>,t>
 \end{derivation}
 
+Rendering note: PTQ has no entries for determiners. *Every*, *the* and *a* come in with
+three rules, each of which turns a noun into a term phrase, and there are no other determiners. The
+worksheet has them as words, which came later (Barwise & Cooper 1981). The results are the same.
+
 A quantifier subject takes the VP as *its* argument (\ref{npq}):
 
 \begin{forest}
@@ -155,10 +159,25 @@ Intensional Fragment**, the companion worksheet on this page, which states
 explicitly how COMPOSE renders Montague's intensional logic in Gallin's
 two-sorted TY2.
 
+## 7 After the paper
+
+Zimmermann's commentary has the framework and its later history. Three points concern this worksheet.
+
+- **The worst case.** Montague gives all expressions of one category the type that the most demanding
+  of them needs. Names are quantifiers because *every man* is, and *find* takes quantifiers because *seek* does. Partee
+  and Rooth, and Partee after them, keep the simple types and shift when there is need.
+- **Where a quantifier can go.** Quantifying-in is allowed at sentences, nouns and verb phrases, and nothing
+  restricts it. *A woman such that every man loves her loves him* gets a reading that nobody
+  finds, with *every man* taking scope from inside the relative clause.
+- **Donkey sentences.** *Every farmer who owns a donkey beats it* has no derivation with the right meaning, since the
+  existential quantifier of *a donkey* cannot reach the pronoun. The dynamic theories of Kamp and Heim
+  start here.
+
 ## Credits
 
 Montague, R. (1973). The proper treatment of quantification in ordinary English.
 In K. J. J. Hintikka et al. (eds.), *Approaches to Natural Language*, 221–242.
 Reidel. Translations quoted from T1–T2 with notation adapted as flagged above.
-Notes text: quotes as marked, plus flagged rendering notes; remaining prose is
-signposting.
+Zimmermann, T. E. (2022). On Montague's "The proper treatment of quantification in
+ordinary English". In L. McNally & Z. G. Szabó (eds.), *A Reader's Guide to Classic Papers in Formal Semantics*, ch. 18. Springer. Notes text:
+quotes as marked, plus flagged rendering notes; remaining prose is signposting.

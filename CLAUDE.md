@@ -150,7 +150,7 @@ compares a rating with a three-point answer. Verb keys may end in a sense
 suffix (`worry.oe`).
 
 Routes: `/` = THE app (demo worksheet + on-demand library, S13/S44);
-`/cc` `/hk` `/aps` `/vfh` `/papers` + 38 chapter pages + `/editor` = tiny REDIRECT STUBS
+`/cc` `/hk` `/aps` `/vfh` `/papers` + 39 chapter pages + `/editor` = tiny REDIRECT STUBS
 (S44, `<!--compose-stub-->` marker, noindex) → `/?code=<fixed code>` and
 `/?editor=1` (the in-app editor is open to ANON as the sandbox at that
 address; since S100 the authoring rows show only to a signed-in instructor,

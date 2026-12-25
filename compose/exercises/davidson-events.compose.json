@@ -11,7 +11,8 @@
     "variables": {
       "e": "x y z",
       "v": "e e' e''",
-      "et": "P Q"
+      "et": "P Q",
+      "vt": "V"
     }
   },
   "lexicon": [
@@ -94,6 +95,18 @@
         "at"
       ],
       "denotation": "Lz.Le.at(e,z)"
+    },
+    {
+      "words": [
+        "shriek"
+      ],
+      "denotation": "Lx.Le.shriek(x,e)"
+    },
+    {
+      "words": [
+        "heard"
+      ],
+      "denotation": "LV.Lx.Le.Ee'[hear(x,e',e) & V(e')]"
     }
   ],
   "rules": {
@@ -168,11 +181,51 @@
           }
         }
       ]
+    },
+    {
+      "id": "g3",
+      "title": "C. Supplement: hearing an event",
+      "instructions": "This group is later work, after Higginbotham (1983). The complement of \"heard\" is a clause without tense, which denotes a predicate of events, and what is heard is one of them. The place in the last two items can be said of the shriek or of the hearing: the PP joins the small clause in the one and the whole clause in the other.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.t [.DP Shem ] [.VP [.V heard ] [.SC [.DP Shaun ] [.V shriek ] ] ] ]",
+          "sentence": "Shem heard Shaun shriek.",
+          "targets": [
+            "Ee.Ee'[hear(shem,e',e) & shriek(shaun,e')]"
+          ],
+          "reading": {
+            "section": "3"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.t [.DP Shem ] [.VP [.V heard ] [.SC [.SC [.DP Shaun ] [.V shriek ] ] [.PP [.P in ] [.DP [.Det the ] [.CN bathroom ] ] ] ] ] ]",
+          "sentence": "Shem heard Shaun shriek in the bathroom. (the shriek is in the bathroom)",
+          "targets": [
+            "Ee.Ee'[hear(shem,e',e) & [shriek(shaun,e') & in(e',Iy[bathroom(y)])]]"
+          ],
+          "reading": {
+            "section": "3"
+          }
+        },
+        {
+          "id": "d3",
+          "tree": "[.t [.S [.DP Shem ] [.VP [.V heard ] [.SC [.DP Shaun ] [.V shriek ] ] ] ] [.PP [.P in ] [.DP [.Det the ] [.CN bathroom ] ] ] ]",
+          "sentence": "Shem heard Shaun shriek in the bathroom. (the hearing is in the bathroom)",
+          "targets": [
+            "Ee.[Ee'[hear(shem,e',e) & shriek(shaun,e')] & in(e,Iy[bathroom(y)])]"
+          ],
+          "reading": {
+            "section": "3"
+          }
+        }
+      ]
     }
   ],
   "reading": {
     "format": "latex",
-    "markdown": "# Davidson 1967 · The Logical Form of Action Sentences\n\nCompanion to Donald Davidson, \"The Logical Form of Action Sentences\" (in N.\nRescher (ed.), *The Logic of Decision and Action*, 1967, 81–95; quoted here from\nthe reprint in *The Essential Davidson*, OUP 2006). Prose that is not quoted is\nsignposting or a flagged rendering note.\n\n## 1 The event argument\n\nThe paper opens: \"Strange goings on! Jones did it slowly, deliberately, in the\nbathroom, with a knife, at midnight. What he did was butter a piece of toast.\"\nAgainst the polyadic analysis (his (2), *Jones buttered the toast in the\nbathroom with a knife at midnight*), Davidson objects: \"If we go on to analyse\n'Jones buttered the toast' as containing a two-place predicate, 'Jones buttered\nthe toast in the bathroom' as containing a three-place predicate, and so forth,\nwe obliterate the logical relations between these sentences, namely that (2)\nentails the others.\"\n\nHis proposal: \"The basic idea is that verbs of action — verbs that say 'what\nsomeone did' — should be construed as containing a place, for singular terms or\nvariables, that they do not appear to. For example, we would normally suppose\nthat 'Shem kicked Shaun' consisted in two names and a two-place predicate. I\nsuggest, though, that we think of 'kicked' as a three-place predicate, and that\nthe sentence to be given in this form: (17) (∃x)(Kicked(Shem, Shaun, x)).\" His\ngloss: \"'There is an event x such that x is a kicking of Shaun by Shem' is about\nthe best I can do\".\n\n\\ex Shem kicked Shaun.\n\\xe\n\n\\begin{derivation}\n[[kicked]] = Ly.Lx.Le.kick(x,y,e) : <e,<e,<v,t>>>\nEe[kick(shem, shaun, e)] : t\n\\end{derivation}\n\nRendering note: the worksheet keeps Davidson's ordered-argument form: the verb\ntakes its arguments plus one extra event place, exactly (17). The\nneo-Davidsonian decomposition into thematic-role conjuncts (AGENT, PATIENT) is\nlater work (Castañeda's comment on this paper and Parsons 1990) and is what the\nch10.2 worksheet implements; compare the two.\n\n## 2 Modifiers are predicates of events\n\nDavidson postpones *slowly* and *deliberately* in (1): \"'Slowly', unlike the\nother adverbial clauses, fails to introduce a new entity (a place, an\ninstrument, a time)\", and \"It alone imputes intention\" (of *deliberately*). The\nremaining modifiers become predicates of the event variable.\n\nRendering note: in the worksheet each PP denotes an event predicate ⟨v,t⟩ (e.g.\nλe.in(e, ιy.bathroom(y))), conjoined by Predicate Modification, with Existential\nClosure binding the event on top. Each formula extends the previous by one\nconjunct, so ∧-elimination delivers exactly the entailments whose loss Davidson\ncomplained of in the quote above.\n\n\\pex\n\\a Jones buttered the toast.\n\\a Jones buttered the toast in the bathroom.\n\\a Jones buttered the toast in the bathroom with the knife at midnight.\n\\xe\n\nOmitted from the worksheet: the intentional adverbs Davidson set aside, his\ndiscussion of Reichenbach and Kenny, and the identity of events under\nredescription (the Susan Channel-crossing and spaceship cases).\n\n## Credits\n\nDavidson, D. (1967). The logical form of action sentences. In N. Rescher (ed.),\n*The Logic of Decision and Action*, 81–95. University of Pittsburgh Press;\nreprinted in *Essays on Actions and Events* (OUP 1980) and *The Essential\nDavidson* (OUP 2006), from which the quotes above are taken (OCR-checked,\nspelling normalised). Parsons, T. (1990). *Events in the Semantics of English*.\nMIT Press (the neo-Davidsonian development, cf. ch10.2). Notes text: quotes as\nmarked, plus flagged rendering notes; remaining prose is signposting.\n"
+    "markdown": "# Davidson 1967 · The Logical Form of Action Sentences\n\nCompanion to Donald Davidson, \"The Logical Form of Action Sentences\" (in N.\nRescher (ed.), *The Logic of Decision and Action*, 1967, 81–95; quoted here from\nthe reprint in *The Essential Davidson*, OUP 2006). Prose that is not quoted is\nsignposting or a flagged rendering note.\n\n## 1 The event argument\n\nThe paper opens: \"Strange goings on! Jones did it slowly, deliberately, in the\nbathroom, with a knife, at midnight. What he did was butter a piece of toast.\"\nAgainst the polyadic analysis (his (2), *Jones buttered the toast in the\nbathroom with a knife at midnight*), Davidson objects: \"If we go on to analyse\n'Jones buttered the toast' as containing a two-place predicate, 'Jones buttered\nthe toast in the bathroom' as containing a three-place predicate, and so forth,\nwe obliterate the logical relations between these sentences, namely that (2)\nentails the others.\"\n\nHis proposal: \"The basic idea is that verbs of action — verbs that say 'what\nsomeone did' — should be construed as containing a place, for singular terms or\nvariables, that they do not appear to. For example, we would normally suppose\nthat 'Shem kicked Shaun' consisted in two names and a two-place predicate. I\nsuggest, though, that we think of 'kicked' as a three-place predicate, and that\nthe sentence to be given in this form: (17) (∃x)(Kicked(Shem, Shaun, x)).\" His\ngloss: \"'There is an event x such that x is a kicking of Shaun by Shem' is about\nthe best I can do\".\n\n\\ex Shem kicked Shaun.\n\\xe\n\n\\begin{derivation}\n[[kicked]] = Ly.Lx.Le.kick(x,y,e) : <e,<e,<v,t>>>\nEe[kick(shem, shaun, e)] : t\n\\end{derivation}\n\nRendering note: the worksheet keeps Davidson's ordered-argument form: the verb\ntakes its arguments plus one extra event place, exactly (17). The\nneo-Davidsonian decomposition into thematic-role conjuncts (AGENT, PATIENT) is\nlater work (Castañeda's comment on this paper and Parsons 1990) and is what the\nch10.2 worksheet implements; compare the two.\n\n## 2 Modifiers are predicates of events\n\nDavidson postpones *slowly* and *deliberately* in (1): \"'Slowly', unlike the\nother adverbial clauses, fails to introduce a new entity (a place, an\ninstrument, a time)\", and \"It alone imputes intention\" (of *deliberately*). The\nremaining modifiers become predicates of the event variable.\n\nRendering note: in the worksheet each PP denotes an event predicate ⟨v,t⟩ (e.g.\nλe.in(e, ιy.bathroom(y))), conjoined by Predicate Modification, with Existential\nClosure binding the event on top. Each formula extends the previous by one\nconjunct, so ∧-elimination delivers exactly the entailments whose loss Davidson\ncomplained of in the quote above.\n\nWhat does not follow matters as much. If Jones buttered the toast in the kitchen with a spoon and again in the\nbathroom with a knife, then he buttered it in the bathroom and he buttered it with a spoon. He need not have\nbuttered it in the bathroom with a spoon. The formulas get this right, since two sentences about some event may be\nabout two events. Nouns with modifiers show the same pattern: that there is a banker from\nDallas and a banker with a hat does not give a banker from Dallas with a hat.\n\n\\pex\n\\a Jones buttered the toast.\n\\a Jones buttered the toast in the bathroom.\n\\a Jones buttered the toast in the bathroom with the knife at midnight.\n\\xe\n\n## 3 Supplement: hearing an event\n\nThe complement of a verb of perception can be a clause without tense, as in *Shem heard Shaun shriek*.\nHigginbotham (1983) takes such a clause to describe an event, and the sentence to say that Shem heard\none. This is further evidence for the event argument, and it explains some facts.\n\n- The clause is transparent. If Shaun is the postman, then Shem heard the postman shriek. From *Shem heard that Shaun\n  shrieked* nothing of the kind follows.\n- The sentence speaks of two events, so a modifier can belong to either. *Shem heard Shaun shriek in the\n  bathroom* has a reading on which the shriek was in the bathroom and Shem perhaps in the hall, and a reading\n  with the hearing in the bathroom.\n\nRendering note: `hear(x,e′,e)` says that e is a hearing of e′ by x.\n\n## 4 Modifiers that are no conjuncts\n\nPietroski's commentary weighs the limits of the analysis. *Allegedly* cannot add a conjunct, for\nwhoever allegedly buttered the toast may not have done so. *A fake diamond* is the same case among nouns.\n*Slowly* and *gently* are matters of comparison, as *big* is, and *deliberately* depends on how the action\nis described. For these the question is whether they are conjuncts of a more complicated kind or a different\nkind of modifier. That many modifiers can be dropped, and cannot be recombined, still\nhas to be explained, and conjunction explains it.\n\nLater work divides the verb further. Kratzer (1996) keeps the object as an argument of the\nverb and adds the agent with a silent head. Schein (1993) has thematic roles for both.\n\nOmitted from the worksheet: the intentional adverbs Davidson set aside, his\ndiscussion of Reichenbach and Kenny, and the identity of events under\nredescription (the Susan Channel-crossing and spaceship cases).\n\n## Credits\n\nDavidson, D. (1967). The logical form of action sentences. In N. Rescher (ed.),\n*The Logic of Decision and Action*, 81–95. University of Pittsburgh Press;\nreprinted in *Essays on Actions and Events* (OUP 1980) and *The Essential\nDavidson* (OUP 2006), from which the quotes above are taken (OCR-checked,\nspelling normalised). Parsons, T. (1990). *Events in the Semantics of English*.\nMIT Press (the neo-Davidsonian development, cf. ch10.2). Higginbotham, J. (1983). The logic of perceptual\nreports. *Journal of Philosophy* 80, 100–127. Pietroski, P. (2022). On Davidson's \"The logical form of action\nsentences\". In L. McNally & Z. G. Szabó (eds.), *A Reader's Guide to Classic Papers in Formal Semantics*, ch. 6. Springer. Notes text: quotes as\nmarked, plus flagged rendering notes; remaining prose is signposting.\n"
   },
   "meta": {
     "author": "Thomas Stephen",

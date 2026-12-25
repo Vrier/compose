@@ -1,0 +1,581 @@
+{
+  "compose": 1,
+  "id": "kratzer-modality",
+  "title": "Kratzer 1981: The Notional Category of Modality",
+  "subtitle": "Modals with two conversational backgrounds, grades of possibility, and if-clauses that restrict them",
+  "notation": "cc",
+  "domain": {
+    "multiLetterNames": true,
+    "constants": {
+      "e": "mi kj",
+      "s": "w0",
+      "<s,<<s,t>,t>>": "known circ normal law moral wants facts",
+      "<<<s,t>,t>,<s,t>>": "acc",
+      "<<<s,t>,t>,<s,<s,t>>>": "leq"
+    },
+    "variables": {
+      "e": "x y",
+      "s": "w w' u v z",
+      "st": "p q r",
+      "t": "a b",
+      "<s,<<s,t>,t>>": "f g"
+    }
+  },
+  "lexicon": [
+    {
+      "words": [
+        "Michl"
+      ],
+      "denotation": "mi"
+    },
+    {
+      "words": [
+        "Kastenjakl"
+      ],
+      "denotation": "kj"
+    },
+    {
+      "words": [
+        "be-the-murderer"
+      ],
+      "denotation": "Lx.murderer(w0,x)",
+      "displayAs": "be the murderer"
+    },
+    {
+      "words": [
+        "have-an-alibi"
+      ],
+      "denotation": "Lx.alibi(w0,x)",
+      "displayAs": "have an alibi"
+    },
+    {
+      "words": [
+        "be-in-the-village"
+      ],
+      "denotation": "Lx.village(w0,x)",
+      "displayAs": "be in the village"
+    },
+    {
+      "words": [
+        "plum-trees-grow-here"
+      ],
+      "denotation": "grow(w0)",
+      "displayAs": "plum trees grow here"
+    },
+    {
+      "words": [
+        "this-is-the-town-hall"
+      ],
+      "denotation": "town_hall(w0)",
+      "displayAs": "this is the town hall"
+    },
+    {
+      "words": [
+        "someone-else-uses-this-ticket"
+      ],
+      "denotation": "transfer(w0)",
+      "displayAs": "someone else uses this ticket"
+    },
+    {
+      "words": [
+        "I-go-to-the-pub"
+      ],
+      "denotation": "pub(w0)",
+      "displayAs": "I go to the pub"
+    },
+    {
+      "words": [
+        "I-become-mayor"
+      ],
+      "denotation": "mayor(w0)",
+      "displayAs": "I become mayor"
+    },
+    {
+      "words": [
+        "everyone-is-given-justice"
+      ],
+      "denotation": "just(w0)",
+      "displayAs": "everyone is given justice"
+    },
+    {
+      "words": [
+        "someone-is-treated-unjustly"
+      ],
+      "denotation": "unjust(w0)",
+      "displayAs": "someone is treated unjustly"
+    },
+    {
+      "words": [
+        "the-injustice-is-amended"
+      ],
+      "denotation": "amend(w0)",
+      "displayAs": "the injustice is amended"
+    },
+    {
+      "words": [
+        "the-door-opens"
+      ],
+      "denotation": "open(w0)",
+      "displayAs": "the door opens"
+    },
+    {
+      "words": [
+        "the-bell-rings"
+      ],
+      "denotation": "ring(w0)",
+      "displayAs": "the bell rings"
+    },
+    {
+      "words": [
+        "not"
+      ],
+      "denotation": "La.~a"
+    },
+    {
+      "words": [
+        "and"
+      ],
+      "denotation": "Lb.La.[a & b]"
+    },
+    {
+      "words": [
+        "KNOWN"
+      ],
+      "denotation": "known"
+    },
+    {
+      "words": [
+        "CIRCUMSTANCES"
+      ],
+      "denotation": "circ"
+    },
+    {
+      "words": [
+        "NORMAL"
+      ],
+      "denotation": "normal"
+    },
+    {
+      "words": [
+        "LAW"
+      ],
+      "denotation": "law"
+    },
+    {
+      "words": [
+        "MORAL"
+      ],
+      "denotation": "moral"
+    },
+    {
+      "words": [
+        "WANTS"
+      ],
+      "denotation": "wants"
+    },
+    {
+      "words": [
+        "FACTS"
+      ],
+      "denotation": "facts"
+    },
+    {
+      "words": [
+        "NONE"
+      ],
+      "denotation": "Lw.Lq.⊥"
+    },
+    {
+      "words": [
+        "must_S"
+      ],
+      "denotation": "Lf.Lp.Au[Aq[f(w0)(q) -> q(u)] -> p(u)]",
+      "displayAs": "must"
+    },
+    {
+      "words": [
+        "can_S"
+      ],
+      "denotation": "Lf.Lp.Eu[Aq[f(w0)(q) -> q(u)] & p(u)]",
+      "displayAs": "can"
+    },
+    {
+      "words": [
+        "must"
+      ],
+      "denotation": "Lf.Lg.Lp.Au[acc(f(w0),u) -> Ev[acc(f(w0),v) & leq(g(w0),v,u) & Az[[acc(f(w0),z) & leq(g(w0),z,v)] -> p(z)]]]"
+    },
+    {
+      "words": [
+        "NEC"
+      ],
+      "denotation": "Lf.Lg.Lp.Au[acc(f(w0),u) -> Ev[acc(f(w0),v) & leq(g(w0),v,u) & Az[[acc(f(w0),z) & leq(g(w0),z,v)] -> p(z)]]]"
+    },
+    {
+      "words": [
+        "can"
+      ],
+      "denotation": "Lf.Lg.Lp.~Au[acc(f(w0),u) -> Ev[acc(f(w0),v) & leq(g(w0),v,u) & Az[[acc(f(w0),z) & leq(g(w0),z,v)] -> ~p(z)]]]"
+    },
+    {
+      "words": [
+        "it-is-probable-that"
+      ],
+      "denotation": "Lf.Lg.Lp.Au[acc(f(w0),u) -> Ev[acc(f(w0),v) & leq(g(w0),v,u) & Az[[acc(f(w0),z) & leq(g(w0),z,v)] -> p(z)]]]",
+      "displayAs": "it is probable that"
+    },
+    {
+      "words": [
+        "there-is-a-good-possibility-that"
+      ],
+      "denotation": "Lf.Lg.Lp.~Au[acc(f(w0),u) -> Ev[acc(f(w0),v) & leq(g(w0),v,u) & Az[[acc(f(w0),z) & leq(g(w0),z,v)] -> ~p(z)]]]",
+      "displayAs": "there is a good possibility that"
+    },
+    {
+      "words": [
+        "there-is-a-slight-possibility-that"
+      ],
+      "denotation": "Lf.Lg.Lp.[Eu[acc(f(w0),u) & p(u)] & Au[acc(f(w0),u) -> Ev[acc(f(w0),v) & leq(g(w0),v,u) & Az[[acc(f(w0),z) & leq(g(w0),z,v)] -> ~p(z)]]]]",
+      "displayAs": "there is a slight possibility that"
+    },
+    {
+      "words": [
+        "is-more-likely-than"
+      ],
+      "denotation": "Lf.Lg.Lq.Lp.[Au[[acc(f(w0),u) & q(u)] -> Ev[acc(f(w0),v) & leq(g(w0),v,u) & p(v)]] & ~Au[[acc(f(w0),u) & p(u)] -> Ev[acc(f(w0),v) & leq(g(w0),v,u) & q(v)]]]",
+      "displayAs": "is more likely than"
+    },
+    {
+      "words": [
+        "probably_91"
+      ],
+      "denotation": "Lf.Lg.Lp.[Au[[acc(f(w0),u) & ~p(u)] -> Ev[acc(f(w0),v) & leq(g(w0),v,u) & p(v)]] & ~Au[[acc(f(w0),u) & p(u)] -> Ev[acc(f(w0),v) & leq(g(w0),v,u) & ~p(v)]]]",
+      "displayAs": "probably"
+    },
+    {
+      "words": [
+        "if"
+      ],
+      "denotation": "Lp.Lf.Lw.Lq.[f(w)(q) ∨ q = p]"
+    }
+  ],
+  "rules": {
+    "composition": {
+      "functionApplication": true,
+      "predicateModification": false,
+      "nonBranchingNodes": true,
+      "predicateAbstraction": false,
+      "intensionalFunctionApplication": true
+    }
+  },
+  "exercises": [
+    {
+      "id": "g1",
+      "title": "A. Simple necessity and possibility",
+      "instructions": "A conversational background gives a set of propositions for each world, and known(w0) is the set of what is known in w0. The modal takes the background first and then the intension of the sentence, by Intensional Function Application. \"Must\" says that the sentence follows from the set: it is true in every world where all the propositions in the set are true. \"Can\" says that it is compatible with the set.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.S [.M can_S KNOWN ] [.S [.DP Kastenjakl ] [.VP be-the-murderer ] ] ]",
+          "sentence": "Kastenjakl can be the murderer. (in view of what is known)",
+          "targets": [
+            "Eu[Aq[known(w0,q) -> q(u)] & murderer(u,kj)]"
+          ],
+          "reading": {
+            "section": "1"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.S [.M must_S KNOWN ] [.S [.DP Michl ] [.VP be-the-murderer ] ] ]",
+          "sentence": "Michl must be the murderer. (in view of what is known)",
+          "targets": [
+            "Au[Aq[known(w0,q) -> q(u)] -> murderer(u,mi)]"
+          ],
+          "reading": {
+            "section": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g2",
+      "title": "B. One modal and two backgrounds",
+      "instructions": "The entry for \"can\" is the same in both items and the background differs. Suppose that the soil and the climate are right for plum trees and that no plum tree was ever brought to the country. The first sentence is then true and the second false, since what is known has a proposition in it that the circumstances under discussion leave out.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.S [.M can_S CIRCUMSTANCES ] [.S plum-trees-grow-here ] ]",
+          "sentence": "Plum trees can grow here. (in view of the soil and the climate)",
+          "targets": [
+            "Eu[Aq[circ(w0,q) -> q(u)] & grow(u)]"
+          ],
+          "reading": {
+            "section": "2"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.S [.M can_S KNOWN ] [.S plum-trees-grow-here ] ]",
+          "sentence": "It can be that plum trees grow here. (in view of what is known)",
+          "targets": [
+            "Eu[Aq[known(w0,q) -> q(u)] & grow(u)]"
+          ],
+          "reading": {
+            "section": "2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g3",
+      "title": "C. A second background",
+      "instructions": "From here on a modal takes two backgrounds. The first is the modal base, and acc(X,u) says that every proposition in the set X is true in u. The second is the ordering source, and leq(X,v,u) says that v comes at least as near to the ideal X as u does. \"Must\" expresses human necessity: from any accessible world one can go to a world that is at least as near to the ideal, from which on the sentence stays true. In the second item what is known is the modal base, and the ideal is given by the normal course of events.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.S this-is-the-town-hall ]",
+          "sentence": "This is the town hall.",
+          "targets": [
+            "town_hall(w0)"
+          ],
+          "reading": {
+            "section": "3"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.S [.M [.M must KNOWN ] NORMAL ] [.S this-is-the-town-hall ] ]",
+          "sentence": "This must be the town hall.",
+          "targets": [
+            "Au[acc(known(w0),u) -> Ev[acc(known(w0),v) & leq(normal(w0),v,u) & Az[[acc(known(w0),z) & leq(normal(w0),z,v)] -> town_hall(z)]]]"
+          ],
+          "reading": {
+            "section": "3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g4",
+      "title": "D. Grades of possibility",
+      "instructions": "The four expressions have the same two backgrounds. \"Probable\" is human necessity. \"A good possibility\" is human possibility: the negation is no human necessity. \"A slight possibility\" is compatible with what is known, and its negation is a human necessity. \"More likely\" compares two propositions: for every accessible world of the one there is a world of the other that is at least as near to the ideal, and the converse fails.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.S [.M [.M it-is-probable-that KNOWN ] NORMAL ] [.S [.DP Michl ] [.VP be-the-murderer ] ] ]",
+          "sentence": "It is probable that Michl is the murderer.",
+          "targets": [
+            "Au[acc(known(w0),u) -> Ev[acc(known(w0),v) & leq(normal(w0),v,u) & Az[[acc(known(w0),z) & leq(normal(w0),z,v)] -> murderer(z,mi)]]]"
+          ],
+          "reading": {
+            "section": "4"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.S [.M [.M there-is-a-good-possibility-that KNOWN ] NORMAL ] [.S [.DP Michl ] [.VP be-the-murderer ] ] ]",
+          "sentence": "There is a good possibility that Michl is the murderer.",
+          "targets": [
+            "~Au[acc(known(w0),u) -> Ev[acc(known(w0),v) & leq(normal(w0),v,u) & Az[[acc(known(w0),z) & leq(normal(w0),z,v)] -> ~murderer(z,mi)]]]"
+          ],
+          "reading": {
+            "section": "4"
+          }
+        },
+        {
+          "id": "d3",
+          "tree": "[.S [.M [.M there-is-a-slight-possibility-that KNOWN ] NORMAL ] [.S [.DP Kastenjakl ] [.VP be-the-murderer ] ] ]",
+          "sentence": "There is a slight possibility that Kastenjakl is the murderer.",
+          "targets": [
+            "Eu[acc(known(w0),u) & murderer(u,kj)] & Au[acc(known(w0),u) -> Ev[acc(known(w0),v) & leq(normal(w0),v,u) & Az[[acc(known(w0),z) & leq(normal(w0),z,v)] -> ~murderer(z,kj)]]]"
+          ],
+          "reading": {
+            "section": "4"
+          }
+        },
+        {
+          "id": "d4",
+          "tree": "[.S [.S [.DP Michl ] [.VP be-the-murderer ] ] [.M [.M [.M is-more-likely-than KNOWN ] NORMAL ] [.S [.DP Kastenjakl ] [.VP be-the-murderer ] ] ] ]",
+          "sentence": "Michl is more likely to be the murderer than Kastenjakl.",
+          "targets": [
+            "Au[[acc(known(w0),u) & murderer(u,kj)] -> Ev[acc(known(w0),v) & leq(normal(w0),v,u) & murderer(v,mi)]] & ~Au[[acc(known(w0),u) & murderer(u,mi)] -> Ev[acc(known(w0),v) & leq(normal(w0),v,u) & murderer(v,kj)]]"
+          ],
+          "reading": {
+            "section": "4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g5",
+      "title": "E. Facts and ideals",
+      "instructions": "The modal base has the relevant circumstances, and the ordering source a law or somebody's wishes. In the last two items the circumstances are that I become mayor only if I go to the pub. In the second item becoming mayor is all I want, and the sentence is true. In the third I want to become mayor and to stay away from the pub. The sentence is false, because no accessible world has both. With one background for facts and wishes together it would come out true.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.S not [.S [.M [.M can CIRCUMSTANCES ] LAW ] [.S someone-else-uses-this-ticket ] ] ]",
+          "sentence": "This ticket is not transferable.",
+          "targets": [
+            "~~Au[acc(circ(w0),u) -> Ev[acc(circ(w0),v) & leq(law(w0),v,u) & Az[[acc(circ(w0),z) & leq(law(w0),z,v)] -> ~transfer(z)]]]"
+          ],
+          "reading": {
+            "section": "5"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.S [.M [.M must CIRCUMSTANCES ] WANTS ] [.S I-go-to-the-pub ] ]",
+          "sentence": "I must go to the pub.",
+          "targets": [
+            "Au[acc(circ(w0),u) -> Ev[acc(circ(w0),v) & leq(wants(w0),v,u) & Az[[acc(circ(w0),z) & leq(wants(w0),z,v)] -> pub(z)]]]"
+          ],
+          "reading": {
+            "section": "5"
+          }
+        },
+        {
+          "id": "d3",
+          "tree": "[.S [.M [.M can CIRCUMSTANCES ] WANTS ] [.S [.S I-become-mayor ] [.S and [.S not [.S I-go-to-the-pub ] ] ] ] ]",
+          "sentence": "I can become mayor and not go to the pub.",
+          "targets": [
+            "~Au[acc(circ(w0),u) -> Ev[acc(circ(w0),v) & leq(wants(w0),v,u) & Az[[acc(circ(w0),z) & leq(wants(w0),z,v)] -> ~[mayor(z) & ~pub(z)]]]]"
+          ],
+          "reading": {
+            "section": "5"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g6",
+      "title": "F. Conditionals",
+      "instructions": "\"If\" gives no conditional operator. It takes a proposition and a modal base and gives a modal base with that proposition added to the set for each world. The modal of the main clause then works as before. NONE is the empty background, which leaves every world accessible. The second sentence is about the best among the worlds with an injustice in them, so it does not follow from the first.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.S [.M [.M must NONE ] MORAL ] [.S everyone-is-given-justice ] ]",
+          "sentence": "Everyone must be given justice.",
+          "targets": [
+            "Au[acc(Lq.⊥,u) -> Ev[acc(Lq.⊥,v) & leq(moral(w0),v,u) & Az[[acc(Lq.⊥,z) & leq(moral(w0),z,v)] -> just(z)]]]"
+          ],
+          "reading": {
+            "section": "6"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.S [.M [.M [.f [.CP if [.S someone-is-treated-unjustly ] ] NONE ] must ] MORAL ] [.S the-injustice-is-amended ] ]",
+          "sentence": "If someone is treated unjustly, the injustice must be amended.",
+          "targets": [
+            "Au[acc(Lq.(q = (Lw.unjust(w))),u) -> Ev[acc(Lq.(q = (Lw.unjust(w))),v) & leq(moral(w0),v,u) & Az[[acc(Lq.(q = (Lw.unjust(w))),z) & leq(moral(w0),z,v)] -> amend(z)]]]"
+          ],
+          "reading": {
+            "section": "6"
+          }
+        },
+        {
+          "id": "d3",
+          "tree": "[.S [.M [.M [.f [.CP if [.S [.DP Kastenjakl ] [.VP have-an-alibi ] ] ] KNOWN ] must ] NORMAL ] [.S [.DP Michl ] [.VP be-the-murderer ] ] ]",
+          "sentence": "If Kastenjakl has an alibi, Michl must be the murderer.",
+          "targets": [
+            "Au[acc(Lq.[known(w0,q) ∨ q = (Lw.alibi(w,kj))],u) -> Ev[acc(Lq.[known(w0,q) ∨ q = (Lw.alibi(w,kj))],v) & leq(normal(w0),v,u) & Az[[acc(Lq.[known(w0,q) ∨ q = (Lw.alibi(w,kj))],z) & leq(normal(w0),z,v)] -> murderer(z,mi)]]]"
+          ],
+          "reading": {
+            "section": "6"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g7",
+      "title": "G. Three kinds of conditional",
+      "instructions": "The sentences have no modal, and a silent NEC stands for human necessity. FACTS is a background that describes each world completely: w0 is the only world where all of facts(w0) is true. As the modal base, with no ordering source, it gives the material conditional. With both backgrounds empty the result is strict implication. As the ordering source, with an empty modal base, FACTS gives the counterfactual.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.S [.M [.M [.f [.CP if [.S the-door-opens ] ] FACTS ] NEC ] NONE ] [.S the-bell-rings ] ]",
+          "sentence": "If the door opens, the bell rings. (material implication)",
+          "targets": [
+            "Au[acc(Lq.[facts(w0,q) ∨ q = (Lw.open(w))],u) -> Ev[acc(Lq.[facts(w0,q) ∨ q = (Lw.open(w))],v) & leq(Lq.⊥,v,u) & Az[[acc(Lq.[facts(w0,q) ∨ q = (Lw.open(w))],z) & leq(Lq.⊥,z,v)] -> ring(z)]]]"
+          ],
+          "reading": {
+            "section": "7"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.S [.M [.M [.f [.CP if [.S the-door-opens ] ] NONE ] NEC ] NONE ] [.S the-bell-rings ] ]",
+          "sentence": "If the door opens, the bell rings. (strict implication)",
+          "targets": [
+            "Au[acc(Lq.(q = (Lw.open(w))),u) -> Ev[acc(Lq.(q = (Lw.open(w))),v) & leq(Lq.⊥,v,u) & Az[[acc(Lq.(q = (Lw.open(w))),z) & leq(Lq.⊥,z,v)] -> ring(z)]]]"
+          ],
+          "reading": {
+            "section": "7"
+          }
+        },
+        {
+          "id": "d3",
+          "tree": "[.S [.M [.M [.f [.CP if [.S the-door-opens ] ] NONE ] NEC ] FACTS ] [.S the-bell-rings ] ]",
+          "sentence": "If the door opened, the bell would ring. (counterfactual)",
+          "targets": [
+            "Au[acc(Lq.(q = (Lw.open(w))),u) -> Ev[acc(Lq.(q = (Lw.open(w))),v) & leq(facts(w0),v,u) & Az[[acc(Lq.(q = (Lw.open(w))),z) & leq(facts(w0),z,v)] -> ring(z)]]]"
+          ],
+          "reading": {
+            "section": "7"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g8",
+      "title": "H. Supplement: \"probably\" in 1991, and two if-clauses",
+      "instructions": "In Kratzer (1991) \"probably\" is weaker than human necessity: the proposition is more likely than its negation. The other two items are additions of this worksheet. Two if-clauses add two propositions to one modal base, and a conjunction in a single if-clause adds one. The accessible worlds are the same, so the sentences are equivalent.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.S [.M [.M probably_91 KNOWN ] NORMAL ] [.S [.DP Michl ] [.VP be-the-murderer ] ] ]",
+          "sentence": "Probably, Michl is the murderer. (Kratzer 1991)",
+          "targets": [
+            "Au[[acc(known(w0),u) & ~murderer(u,mi)] -> Ev[acc(known(w0),v) & leq(normal(w0),v,u) & murderer(v,mi)]] & ~Au[[acc(known(w0),u) & murderer(u,mi)] -> Ev[acc(known(w0),v) & leq(normal(w0),v,u) & ~murderer(v,mi)]]"
+          ],
+          "reading": {
+            "section": "8"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.S [.M [.M [.f [.CP if [.S [.DP Kastenjakl ] [.VP have-an-alibi ] ] ] [.f [.CP if [.S [.DP Michl ] [.VP be-in-the-village ] ] ] KNOWN ] ] must ] NORMAL ] [.S [.DP Michl ] [.VP be-the-murderer ] ] ]",
+          "sentence": "If Kastenjakl has an alibi, then if Michl was in the village, he must be the murderer.",
+          "targets": [
+            "Au[acc(Lq.[[known(w0,q) ∨ q = (Lw.village(w,mi))] ∨ q = (Lw.alibi(w,kj))],u) -> Ev[acc(Lq.[[known(w0,q) ∨ q = (Lw.village(w,mi))] ∨ q = (Lw.alibi(w,kj))],v) & leq(normal(w0),v,u) & Az[[acc(Lq.[[known(w0,q) ∨ q = (Lw.village(w,mi))] ∨ q = (Lw.alibi(w,kj))],z) & leq(normal(w0),z,v)] -> murderer(z,mi)]]]"
+          ],
+          "reading": {
+            "section": "8"
+          }
+        },
+        {
+          "id": "d3",
+          "tree": "[.S [.M [.M [.f [.CP if [.S [.S [.DP Kastenjakl ] [.VP have-an-alibi ] ] [.S and [.S [.DP Michl ] [.VP be-in-the-village ] ] ] ] ] KNOWN ] must ] NORMAL ] [.S [.DP Michl ] [.VP be-the-murderer ] ] ]",
+          "sentence": "If Kastenjakl has an alibi and Michl was in the village, he must be the murderer.",
+          "targets": [
+            "Au[acc(Lq.[known(w0,q) ∨ q = (Lw.[alibi(w,kj) & village(w,mi)])],u) -> Ev[acc(Lq.[known(w0,q) ∨ q = (Lw.[alibi(w,kj) & village(w,mi)])],v) & leq(normal(w0),v,u) & Az[[acc(Lq.[known(w0,q) ∨ q = (Lw.[alibi(w,kj) & village(w,mi)])],z) & leq(normal(w0),z,v)] -> murderer(z,mi)]]]"
+          ],
+          "reading": {
+            "section": "8"
+          }
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "author": "Thomas Stephen",
+    "source": "after Kratzer 1981, The Notional Category of Modality, in Eikmeyer & Rieser (eds.), Words, Worlds, and Contexts, 38–74",
+    "license": "MIT",
+    "difficulty": "challenge"
+  },
+  "reading": {
+    "format": "latex",
+    "markdown": "# Kratzer 1981 · The Notional Category of Modality\n\nCompanion to Angelika Kratzer, \"The Notional Category of Modality\" (in H.-J. Eikmeyer\n& H. Rieser (eds.), *Words, Worlds, and Contexts*, de Gruyter, 1981, 38–74). The\nsummary is in our words. The paper's examples are German, and the sentences here are\nEnglish versions of some of them, with a few of our own. The paper defines the modal\nrelations and gives no trees.\n\n## 1 Backgrounds and modal relations\n\nA modal has two ingredients. One is the force of the conclusion, necessity or\npossibility. The other is a set of premises, which the context supplies or a phrase such as\n*in view of what is known* names. What is known differs from world to world, so the\npaper takes a **conversational background** to be a function from worlds to sets of\npropositions.\n\n- p **follows** from a set of propositions if p is true in every world where all of them\n  are true.\n- p is **compatible** with the set if some world makes all of them true and p as well.\n\nRelative to a background f, p is a simple necessity in w if it follows from f(w), and a\nsimple possibility if it is compatible with f(w).\n\nRendering note: a background has the type `⟨s,⟨⟨s,t⟩,t⟩⟩`. It is a silent word in\nthe tree, next to the modal.\n\n## 2 Kinds of background\n\n*Must* and *can* are not many ways ambiguous. The kinds of modality that are usually told\napart come from the backgrounds: what is known, what is commanded, what is normal, what\nsomebody wants. A background is **realistic** if everything in f(w) is true in w. It is\n**totally realistic** if w is the only world where all of f(w) is true, and **empty** if f(w) has\nnothing in it.\n\nEpistemic and circumstantial modals both have realistic backgrounds and differ in the\nfacts that count. Someone who speaks of what the soil and the climate allow leaves out\nsome things that are known, such as that no tree of the sort was ever planted. So *plum\ntrees can grow here* can be true where *it can be that plum trees grow here* is false.\n\n## 3 The second background\n\nAn accessible world can be more or less far-fetched, and the modals of ordinary language take\nnotice. The paper adds a second background, the **ordering source**, which gives an ideal\nfor each world. The first is now called the **modal base**. For an ideal A, the\nworld v is at least as near to it as u if every proposition of A that is true in u is\ntrue in v.\n\nA proposition p is a **human necessity** if for every accessible world u there is an accessible\nworld v, at least as near to the ideal, such that p is true in v and in all the accessible\nworlds that are at least as near as v. If there are always nearest worlds, this comes to saying that p\nis true in those. The definition does without that assumption. With an empty ordering\nsource, human necessity is simple necessity.\n\nThis accounts for the weakness of *this must be the town hall*, which claims less than *this is the\ntown hall*. If *must* were simple necessity with a realistic background, it would\nclaim more. The speaker relies on something besides established facts, such as a guidebook or\na memory of the place, and that is in the ordering source.\n\nRendering note: `acc(X,u)` abbreviates `∀q[q ∈ X → q(u)]`, which group A\nwrites out, and `leq(X,v,u)` abbreviates `∀q[[q ∈ X ∧ q(u)] → q(v)]`. In the worksheet the ordering\nsource of the town hall sentence is NORMAL.\n\n## 4 Grades of possibility\n\nWith an ordering there are more than two modal relations.\n\n- p is a **human possibility** if its negation is not a human necessity.\n- p is a **slight possibility** if it is compatible with the modal base and its negation is a human\n  necessity.\n- p is **at least as good a possibility** as q if for every accessible q-world there is an\n  accessible p-world that is at least as near to the ideal. It is a better possibility if the converse\n  does not hold.\n\n*It is probable that* expresses human necessity in this paper, and *there is a good\npossibility that* human possibility. The relations between the sentences are then as they\nshould be. What is probable is a good possibility, and it cannot be that p and its\nnegation are both probable. Both can be good possibilities.\n\n## 5 Facts and ideals\n\nModals of permission, obligation and purpose have a circumstantial modal base, and an ordering\nsource from a law, a plan, a wish. Which ordering sources a modal accepts is part of\nits meaning. German *dürfen* has to have one, and *können* can do without.\n\nThe reason for keeping the two backgrounds apart shows when they conflict. Suppose that I want to be\nmayor and want to stay away from the pub, and that I become mayor only if I go to the pub. Then\nit is possible, in view of the circumstances and of what I want, that I go, and it is\npossible that I do not. It is not possible that I stay away and become mayor. The author's\nearlier theory put facts and wishes in one set and looked at its largest consistent subsets.\nThe two wishes together are part of one of these, and the third sentence came out true.\n\n## 6 If-clauses\n\nA sentence *if p, then modal q* is a sentence with a modal, and the *if*-clause adds p to\nthe modal base. For each world w the new modal base is `f(w) ∪ {p}`. It is one rule for all modals,\nwhere an operator for *if … then* would need another for each.\n\nThe paper applies this to a puzzle about duties. In an ideal world nobody is treated\nunjustly. If the conditional duty were a duty with a material conditional in its scope, it\nwould then be true whatever followed *then*. On the present account the *if*-clause makes\nthe worlds with an injustice the accessible ones, and the sentence is about the best\nof those.\n\nRendering note: *if* is `λp.λf.λw.λq.[f(w)(q) ∨ q = p]`, the union of the two sets, and it takes the\nmodal base as its second argument.\n\n## 7 Kinds of conditional\n\nA conditional without a modal has a silent necessity modal. The known kinds of\nconditional differ in the backgrounds.\n\n- Material implication: a totally realistic modal base and an empty ordering source. If p is\n  false in w, no world is accessible and the conditional is true.\n- Strict implication: both are empty.\n- Counterfactual: an empty modal base and a totally realistic ordering source. The\n  p-worlds are ordered by how much of what is the case in w is true in them.\n\nA world can be described completely by many sets of propositions, and they give different\norderings. This is the source of the vagueness of counterfactuals. No such\nvagueness arises for the material conditional, since a modal base matters only through\nthe worlds it leaves.\n\n## 8 Supplement: the grades in 1991, and two if-clauses\n\nKratzer (1991) revises the grades. *Probably* expresses **weak necessity** there: p is a better possibility\nthan its negation. Every human necessity with accessible worlds is one, and the converse does not hold.\n\nSince an *if*-clause only adds to the modal base, a modal can have several, and the order does\nnot matter. A conditional whose consequent is a conditional says the same as one with a conjunction as\nits antecedent. For the theory of Stalnaker (1975) they differ: see section 7 of the notes on that paper.\n\n## 9 After the paper\n\nCondoravdi's commentary, on which this section draws, reports what has been debated since.\n\n- **The strength of *must*.** Von Fintel & Gillies (2010) hold that epistemic *must* is simple\n  necessity after all, and that it carries a condition on the evidence: what is known does not settle the\n  matter directly.\n- **Probability.** Yalcin (2010) and Lassiter (2017) show that the comparison of section 4 licenses\n  wrong inferences. If p is at least as likely as q and at least as likely as r, it comes out at least as likely\n  as *q or r*. Later versions change the definition of comparison or use a scale of probabilities.\n- **Conditions on norms.** In a sentence such as *if smoking is illegal here, that man has to pay*, the\n  antecedent changes what the law is, and adding it to the modal base has no effect on the\n  ordering source. Frank (1997) proposes two modals for such sentences, and the *if*-clause\n  restricts the outer one.\n- **Epistemic or circumstantial.** Neither kind of background contains the other. A fact about the\n  soil matters to *plum trees can grow here* even if nobody knows it. In her book of 2012\n  Kratzer gives up looking for a formal property that separates the two kinds.\n\n## Credits\n\nKratzer, A. (1981). The notional category of modality. In H.-J. Eikmeyer & H. Rieser (eds.),\n*Words, Worlds, and Contexts*, 38–74. De Gruyter. Kratzer, A. (1991). Modality. In A. von\nStechow & D. Wunderlich (eds.), *Semantics: An International Handbook of Contemporary Research*,\n639–650. Kratzer, A. (2012). *Modals and Conditionals*. Oxford University Press. Von Fintel,\nK. & A. Gillies (2010). Must … stay … strong! *Natural Language Semantics* 18, 351–383. Yalcin, S. (2010).\nProbability operators. *Philosophy Compass* 5, 916–937. Lassiter,\nD. (2017). *Graded Modality*. Oxford University Press. For the commentary see C. Condoravdi in McNally &\nSzabó (eds.), *A Reader's Guide to Classic Papers in Formal Semantics* (Springer, 2022), ch. 13.\n"
+  }
+}

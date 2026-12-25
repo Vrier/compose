@@ -7,7 +7,8 @@ renders the rules.
 
 ## 1 The proto-question
 
-The paper reduces direct questions to indirect ones and asks what an indirect
+The paper reduces direct questions to indirect ones, as if *who called?* were a request to be told
+who called, and asks what an indirect
 question denotes. The answer is a set of propositions: those that are true and
 that jointly answer the question. In Hamblin's earlier account the set held every
 possible answer.
@@ -32,8 +33,13 @@ A sentence with *or* under *whether* has both derivations. As a yes/no question 
 asks whether the disjunction is true. As an alternative question it asks which of
 the two is.
 
-Rendering note: the paper's yes/no rule starts from a proto-question. The worksheet's
-*whether* takes the sentence itself and has the paper's result.
+Nothing in the second rule says that exactly one of the alternatives is true, which
+such questions seem to take for granted. The paper points this out itself.
+
+Rendering note: the paper's yes/no rule starts from the intension of a proto-question. It
+keeps the member of the set if there is one, and if there is none it gives the proposition that
+the set is empty, which is the negation of the sentence. The worksheet's *whether* takes the
+sentence itself and has the same result.
 
 ## 3 Wh-phrases
 
@@ -50,6 +56,8 @@ Rendering note: the rule is the silent word WHQ here,
 `λT.λK.λp.T(λx.K(x)(p))`. It is what the paper's rule does: the wh-phrase T
 applies to the property of being an x such that p is in the question K for x. The
 condition from *which girl* is evaluated at w0, outside the propositions.
+Later accounts often do without a rule of this kind: the wh-phrase itself has the meaning
+that the rule and the quantifier have together here.
 
 ## 4 A quantifier inside a question
 
@@ -86,12 +94,38 @@ string is the same. The meanings differ in what an answer names.
 This group is ours. Without the conjunct `p(w0)` the set of *who dates Mary*
 has a proposition for every individual, true or false. The choice matters for the verbs
 of section 5. What someone knows or tells is the true answers, and Karttunen's sets give
-those directly. With Hamblin's sets the verb has to pick them out.
+those directly. With Hamblin's sets the verb has to pick them out, and it can: the true members
+of Hamblin's set are Karttunen's set. Beck & Rullmann (1999) take this as a reason to start from
+Hamblin, since two people can agree on who was elected and both be wrong.
+
+## 8 Supplement: weak and strong knowledge
+
+This group is later work. By the postulate of section 5, to know who sleeps is to know of each
+sleeper that they sleep. From *Mary knows who sleeps* and *Bill does not sleep* it does not follow
+that Mary knows that Bill does not. Groenendijk & Stokhof hold that it should, and the two notions
+are called weakly and strongly exhaustive.
+
+*Which girl* has a similar gap. If Mary knows who sleeps, then by the postulate she knows which girl
+sleeps, since each proposition about a sleeping girl is among those that she knows. On another
+reading she also has to know which of the sleepers are girls.
+
+Heim (1994) gets the stronger notions from Karttunen's sets. The strong answer to a question in w0 is
+the proposition that its set of true answers is the one it has in w0, `λw.(H(w) = H(w0))`. A
+set with one proposition for each sleeper settles who does not sleep as well. With *which girl* the
+condition `girl(w,x)` is inside the proposition known, and this gives the second reading.
+The weak notion is still of use. It can surprise Ann who called when those people did and she
+had not expected them. That someone else did not call is no part of the surprise.
+
+Rendering note: Heim defines the strong answer by the conjunction of the true answers. With
+Karttunen's sets the conjunction is the same in two worlds if and only if the sets are.
 
 ## Credits
 
 Karttunen, L. (1977). Syntax and semantics of questions. *Linguistics and
 Philosophy* 1, 3–44. Hamblin, C. L. (1973). Questions in Montague English.
-*Foundations of Language* 10, 41–53. For a commentary see E. Guerzoni in McNally
+*Foundations of Language* 10, 41–53. Beck, S. & H. Rullmann (1999). A flexible approach to
+exhaustivity in questions. *Natural Language Semantics* 7, 249–298. Groenendijk, J. & M. Stokhof (1982).
+Semantic analysis of wh-complements. *Linguistics and Philosophy* 5, 175–233. Heim, I. (1994). Interrogative
+semantics and Karttunen's semantics for *know*. *IATL* 1, 128–144. For a commentary see E. Guerzoni in McNally
 & Szabó (eds.), *A Reader's Guide to Classic Papers in Formal Semantics*
 (Springer, 2022), ch. 12.

@@ -181,17 +181,24 @@ bach-events/g5/i-d4	John be crossing the street
 barwise-cooper/g1/i-d1	Every man walks.
 barwise-cooper/g1/i-d2	A student walks.
 barwise-cooper/g1/i-d3	The king walks.
+barwise-cooper/g1/i-d4	The king walks. (Barwise & Cooper's the)
 barwise-cooper/g2/i-d1	Every is conservative.
 barwise-cooper/g2/i-d2	No solution is perfect.
 barwise-cooper/g2/i-d3	No solution is a perfect solution.
 barwise-cooper/g3/i-d1	Every solution is a solution.
 barwise-cooper/g3/i-d2	No computer is a computer.
+barwise-cooper/g3/i-d3	Neither computer is a computer.
 barwise-cooper/g4/i-d1	There is a new problem.
 barwise-cooper/g4/i-d2	#There is every linguistics student.
+barwise-cooper/g5/i-d1	Both solutions are perfect.
+barwise-cooper/g5/i-d2	Most students walk.
+barwise-cooper/g6/i-d1	Every man is increasing.
+barwise-cooper/g6/i-d2	No man is decreasing.
 carlson-bare-plurals/g1/i-d1	Jake is intelligent.
 carlson-bare-plurals/g1/i-d2	Dogs are intelligent.
 carlson-bare-plurals/g1/i-d3	Jake runs.
 carlson-bare-plurals/g1/i-d4	Dogs run.
+carlson-bare-plurals/g1/i-d5	Dogs are widespread.
 carlson-bare-plurals/g2/i-d1	Jake is sick.
 carlson-bare-plurals/g2/i-d2	Dogs are sick.
 carlson-bare-plurals/g2/i-d3	Jake is running.
@@ -207,6 +214,7 @@ carlson-bare-plurals/g6/i-d2	Some dog is everywhere.
 carlson-bare-plurals/g6/i-d3	Dogs are everywhere.
 carlson-bare-plurals/g7/i-d1	Everyone saw movies.
 carlson-bare-plurals/g7/i-d2	Every dog is running.
+carlson-bare-plurals/g7/i-d3	Harriet caught rabbits and Ozzie caught them.
 ch10.1-dav/g0/g0p0	Frodo runs.
 ch10.1-dav/g0/g0p1	Gandalf sings.
 ch10.1-dav/g0/g0p2	Sam sleeps.
@@ -588,6 +596,9 @@ davidson-events/g1/i-d1	Shem kicked Shaun.
 davidson-events/g1/i-d2	Jones buttered the toast.
 davidson-events/g2/i-d1	Jones buttered the toast in the bathroom.
 davidson-events/g2/i-d2	Jones buttered the toast in the bathroom with the knife at midnight.
+davidson-events/g3/i-d1	Shem heard Shaun shriek.
+davidson-events/g3/i-d2	Shem heard Shaun shriek in the bathroom. (the shriek is in the bathroom)
+davidson-events/g3/i-d3	Shem heard Shaun shriek in the bathroom. (the hearing is in the bathroom)
 hk1-conventions/g0/g0p0	Ann
 hk1-conventions/g0/g0p1	cat
 hk1-conventions/g0/g0p2	Ann smokes.
@@ -668,6 +679,31 @@ karttunen-questions/g6/i-d1	who remembers where Mary keeps which book (which boo
 karttunen-questions/g6/i-d2	who remembers where Mary keeps which book (which book in the higher question)
 karttunen-questions/g7/i-d1	?Mary cooks (possible answers)
 karttunen-questions/g7/i-d2	who dates Mary (possible answers)
+karttunen-questions/g8/i-d1	Bill knows who sleeps. (strong)
+karttunen-questions/g8/i-d2	Bill knows which girl sleeps. (weak, by the postulate)
+karttunen-questions/g8/i-d3	Bill knows which girl sleeps. (strong)
+kratzer-modality/g1/i-d1	Kastenjakl can be the murderer. (in view of what is known)
+kratzer-modality/g1/i-d2	Michl must be the murderer. (in view of what is known)
+kratzer-modality/g2/i-d1	Plum trees can grow here. (in view of the soil and the climate)
+kratzer-modality/g2/i-d2	It can be that plum trees grow here. (in view of what is known)
+kratzer-modality/g3/i-d1	This is the town hall.
+kratzer-modality/g3/i-d2	This must be the town hall.
+kratzer-modality/g4/i-d1	It is probable that Michl is the murderer.
+kratzer-modality/g4/i-d2	There is a good possibility that Michl is the murderer.
+kratzer-modality/g4/i-d3	There is a slight possibility that Kastenjakl is the murderer.
+kratzer-modality/g4/i-d4	Michl is more likely to be the murderer than Kastenjakl.
+kratzer-modality/g5/i-d1	This ticket is not transferable.
+kratzer-modality/g5/i-d2	I must go to the pub.
+kratzer-modality/g5/i-d3	I can become mayor and not go to the pub.
+kratzer-modality/g6/i-d1	Everyone must be given justice.
+kratzer-modality/g6/i-d2	If someone is treated unjustly, the injustice must be amended.
+kratzer-modality/g6/i-d3	If Kastenjakl has an alibi, Michl must be the murderer.
+kratzer-modality/g7/i-d1	If the door opens, the bell rings. (material implication)
+kratzer-modality/g7/i-d2	If the door opens, the bell rings. (strict implication)
+kratzer-modality/g7/i-d3	If the door opened, the bell would ring. (counterfactual)
+kratzer-modality/g8/i-d1	Probably, Michl is the murderer. (Kratzer 1991)
+kratzer-modality/g8/i-d2	If Kastenjakl has an alibi, then if Michl was in the village, he must be the murderer.
+kratzer-modality/g8/i-d3	If Kastenjakl has an alibi and Michl was in the village, he must be the murderer.
 krifka-nominal-reference/g1/i-d1	two girls
 krifka-nominal-reference/g1/i-d2	cows
 krifka-nominal-reference/g1/i-d3	five ounces of gold
@@ -694,9 +730,11 @@ krifka-telicity/g3/i-d3	John pushes a cart.
 link-plurals/g1/i-d1	John and Mary
 link-plurals/g1/i-d2	John and Mary met.
 link-plurals/g1/i-d3	John and Mary carried the piano.
+link-plurals/g1/i-d4	John and Mary sang.
 link-plurals/g2/i-d1	cats
 link-plurals/g2/i-d2	the cats
 link-plurals/g2/i-d3	the water
+link-plurals/g2/i-d4	cats (two or more)
 link-plurals/g3/i-d1	two cats
 link-plurals/g3/i-d2	the two cats
 link-plurals/g4/i-d1	The girls sang and danced.
@@ -727,6 +765,7 @@ partee-triangle/g1/i-d2	Mary is tall.
 partee-triangle/g1/i-d3	Every man walks.
 partee-triangle/g2/i-d1	John is a man.
 partee-triangle/g2/i-d2	John is the president.
+partee-triangle/g2/i-d3	?John is every man.
 partee-triangle/g3/i-d1	The king walks.
 partee-triangle/g3/i-d2	The king walks. (GQ route)
 partee-triangle/g4/i-d1	Hesperus is Phosphorus.
@@ -752,6 +791,9 @@ stalnaker-conditionals/g6/i-d2	If I don't take precautions, I am not killed.
 stalnaker-conditionals/g7/i-d1	It is not the case that if the butler did it, an ice pick was used.
 stalnaker-conditionals/g7/i-d2	If the butler did it, no ice pick was used.
 stalnaker-conditionals/g7/i-d3	If the butler didn't do it, then if the maid didn't do it, the gardener did.
+stalnaker-conditionals/g8/i-d1	The butler didn't do it.
+stalnaker-conditionals/g8/i-d2	Either the butler didn't do it or the gardener did.
+stalnaker-conditionals/g8/i-d3	If the butler did it, the gardener did.
 vfh1-intensions/extensions/i-ex13	A patient gardener lives at Hill House. (Ex. 1.3)
 vfh1-intensions/extensions/i-the	The gardener is patient.
 vfh1-intensions/extensions/i-every	Every gardener is quick.

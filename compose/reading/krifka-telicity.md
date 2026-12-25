@@ -94,10 +94,24 @@ they quantify over the thematic relation itself, one level up from what tree
 composition manipulates. The definitions quoted are Krifka's own, cited by his
 numbering throughout.
 
+## 5 After the paper
+
+Filip's commentary covers this paper with that of 1989. Verbs such as *read* have every property in SINC except uniqueness
+of events, since a book can be read twice. Krifka's term for these is an **incremental** relation without the *strictly*.
+
+The definition of telicity by initial and final parts is weaker than quantization, and it is wanted
+for paths. The commentary gives *walk to the post office* as a predicate that is telic and
+not quantized.
+
+Others put a scale in the place of the parts of the object (Hay, Kennedy & Levin 1999): the
+temperature rises along a scale, and nothing is used up. How the two ideas are to be joined is open.
+The worksheet on Krifka (1989) has more of the discussion.
+
 ## Credits
 
 Krifka, M. (1998). The origins of telicity. In S. Rothstein (ed.), *Events and
 Grammar*, 197–235. Kluwer. The mereological machinery follows the §10 (Coppock &
-Champollion ch. 10) worksheets; the event argument and EC follow ch. 11. Notes
+Champollion ch. 10) worksheets; the event argument and EC follow ch. 11. Filip, H. (2022). On Krifka's "Nominal reference, temporal constitution
+and quantification in event semantics". In L. McNally & Z. G. Szabó (eds.), *A Reader's Guide to Classic Papers in Formal Semantics*, ch. 14. Springer. Notes
 text: quotes and definitions with the paper's own numbering, plus flagged
 rendering notes; remaining prose is signposting.

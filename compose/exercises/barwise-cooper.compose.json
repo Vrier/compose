@@ -133,6 +133,43 @@
       ],
       "displayAs": "There is",
       "denotation": "LT.T(Lx.exist(x))"
+    },
+    {
+      "words": [
+        "the_BC"
+      ],
+      "denotation": "LQ.LP.[∂(|Q| = 1) & Ax[Q(x) -> P(x)]]",
+      "displayAs": "the"
+    },
+    {
+      "words": [
+        "both"
+      ],
+      "denotation": "LQ.LP.[∂(|Q| = 2) & Ax[Q(x) -> P(x)]]"
+    },
+    {
+      "words": [
+        "neither"
+      ],
+      "denotation": "LQ.LP.[∂(|Q| = 2) & ~Ex[Q(x) & P(x)]]"
+    },
+    {
+      "words": [
+        "most"
+      ],
+      "denotation": "LQ.LP.|Lx.[Q(x) & P(x)]| > |Lx.[Q(x) & ~P(x)]|"
+    },
+    {
+      "words": [
+        "increasing"
+      ],
+      "denotation": "LT.AP.AQ.[[T(P) & Ax[P(x) -> Q(x)]] -> T(Q)]"
+    },
+    {
+      "words": [
+        "decreasing"
+      ],
+      "denotation": "LT.AP.AQ.[[T(P) & Ax[Q(x) -> P(x)]] -> T(Q)]"
     }
   ],
   "rules": {
@@ -147,7 +184,7 @@
     {
       "id": "g1",
       "title": "A. NPs as generalised quantifiers",
-      "instructions": "Every NP denotes a set of sets, type ⟨⟨e,t⟩,t⟩; the determiner applies to the CN and the resulting quantifier applies to the VP. The determiner entries are the ones given in Partee (2008, §2).",
+      "instructions": "Every NP denotes a set of sets, type ⟨⟨e,t⟩,t⟩; the determiner applies to the CN and the resulting quantifier applies to the VP. The first three determiner entries are the ones given in Partee (2008, §2), and her \"the\" is Montague's. In the last item \"the\" has Barwise & Cooper's meaning: it is defined only if exactly one thing falls under the noun, which stands under ∂, and it then means what \"every\" means.",
       "derivations": [
         {
           "id": "d1",
@@ -177,6 +214,17 @@
           "sentence": "The king walks.",
           "targets": [
             "Ex[[king(x) & Ay[king(y) -> y = x]] & walk(x)]"
+          ],
+          "reading": {
+            "section": "1"
+          }
+        },
+        {
+          "id": "d4",
+          "tree": "[.t [.DP [.Det the_BC ] [.NP king ] ] [.VP walks ] ]",
+          "sentence": "The king walks. (Barwise & Cooper's the)",
+          "targets": [
+            "∂(|king| = 1) & Ax[king(x) -> walk(x)]"
           ],
           "reading": {
             "section": "1"
@@ -227,7 +275,7 @@
     {
       "id": "g3",
       "title": "C. Weak and strong determiners",
-      "instructions": "B&C's test: compute \"Det CN is a CN\". If the result is a tautology the determiner is positive strong; if a contradiction, negative strong; if contingent, weak.",
+      "instructions": "B&C's test: compute \"Det CN is a CN\". If the result is a tautology the determiner is positive strong; if a contradiction, negative strong; if contingent, weak. \"Neither\" is defined only if there are two things that fall under the noun. \"Neither\" is defined only if there are two things that fall under the noun. \"Neither\" is defined only if there are two things that fall under the noun.",
       "derivations": [
         {
           "id": "d1",
@@ -246,6 +294,17 @@
           "sentence": "No computer is a computer.",
           "targets": [
             "~Ex[computer(x) & computer(x)]"
+          ],
+          "reading": {
+            "section": "3"
+          }
+        },
+        {
+          "id": "d3",
+          "tree": "[.t [.DP [.Det neither ] [.NP computer ] ] [.VP [.Cop is-a ] [.N computer ] ] ]",
+          "sentence": "Neither computer is a computer.",
+          "targets": [
+            "∂(|computer| = 2) & ~Ex[computer(x) & computer(x)]"
           ],
           "reading": {
             "section": "3"
@@ -281,6 +340,64 @@
           }
         }
       ]
+    },
+    {
+      "id": "g5",
+      "title": "E. Both and most",
+      "instructions": "\"Both\" is \"every\" with a condition of definedness. \"Most\" compares two numbers, and the paper proves that it cannot be defined with the quantifiers of first-order logic, however the formula is built. This is an argument for giving determiners meanings of their own.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.t [.DP [.Det both ] [.NP solution ] ] [.VP [.V is ] [.AP perfect ] ] ]",
+          "sentence": "Both solutions are perfect.",
+          "targets": [
+            "∂(|solution| = 2) & Ax[solution(x) -> perfect(x)]"
+          ],
+          "reading": {
+            "section": "5"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.t [.DP [.Det most ] [.NP student ] ] [.VP walks ] ]",
+          "sentence": "Most students walk.",
+          "targets": [
+            "|Lx.[student(x) & walk(x)]| > |Lx.[student(x) & ~walk(x)]|"
+          ],
+          "reading": {
+            "section": "5"
+          }
+        }
+      ]
+    },
+    {
+      "id": "g6",
+      "title": "F. Supplement: increasing and decreasing quantifiers",
+      "instructions": "\"Increasing\" is a property of the meanings of NPs: if the quantifier holds of a set, it holds of every larger set. For \"decreasing\" it is every smaller set. Applying the property to an NP spells out what has to be checked, and both results are true in every model.",
+      "derivations": [
+        {
+          "id": "d1",
+          "tree": "[.t [.DP [.Det every ] [.NP man ] ] increasing ]",
+          "sentence": "Every man is increasing.",
+          "targets": [
+            "AP[AQ[[Ax[man(x) -> P(x)] & Ay[P(y) -> Q(y)]] -> Az[man(z) -> Q(z)]]]"
+          ],
+          "reading": {
+            "section": "6"
+          }
+        },
+        {
+          "id": "d2",
+          "tree": "[.t [.DP [.Det no ] [.NP man ] ] decreasing ]",
+          "sentence": "No man is decreasing.",
+          "targets": [
+            "AP[AQ[[~Ex[man(x) & P(x)] & Ay[Q(y) -> P(y)]] -> ~Ez[man(z) & Q(z)]]]"
+          ],
+          "reading": {
+            "section": "6"
+          }
+        }
+      ]
     }
   ],
   "meta": {
@@ -291,6 +408,6 @@
   },
   "reading": {
     "format": "latex",
-    "markdown": "# Barwise & Cooper 1981 · Generalized Quantifiers and Natural Language\n\nCompanion to Jon Barwise & Robin Cooper, \"Generalized quantifiers and natural\nlanguage\", *Linguistics and Philosophy* 4 (1981), 159–219. The original is not\nfreely available, so every definition and example below is quoted from Barbara\nPartee's lecture presentation of the paper (Partee 2008, RGGU Lecture 4, \"Noun\nPhrases and Generalized Quantifiers\"), which states B&C's definitions verbatim.\nProse that is not quoted is signposting or a flagged rendering note.\n\n## 1 NPs as generalised quantifiers\n\nPartee (2008, §2), reviewing Montague (1973): \"Uniform type for all NP\ninterpretations: (e → t) → t\". Her list (notation adapted to this app's λ):\n\n\\begin{derivation}\n[[every student]] = LP.Ax[student(x) -> P(x)]\n[[a student]]     = LP.Ex[student(x) & P(x)]\n[[the king]]      = LP.Ex[[king(x) & Ay[king(y) -> y = x]] & P(x)]\n\\end{derivation}\n\n\"Determiner meanings: Relations between sets, or functions which apply to one\nset (the interpretation of the CNP) … or equivalently, a set of sets (the\ninterpretation of the NP).\" In relational terms (quoted from the same page):\n\"Every: as a relation between sets A and B ('Every A B'): A ⊆ B. Some, a:\nA ∩ B ≠ ∅. No: A ∩ B = ∅. Most (not first-order expressible):\n|A ∩ B| > |A − B|.\" The parenthesis on *most* is B&C's point that determiner\nmeanings cannot in general be reduced to first-order quantifier prefixes.\n\n\\ex Every man walks.\n\\xe\n\n\\ex The king walks.\n\\xe\n\n## 2 Conservativity\n\nQuoted from Partee (2008, §2): \"Linguistic universal: Natural language\ndeterminers are conservative functions. (Barwise and Cooper 1981) Definition: A\ndeterminer meaning D is conservative iff for all A,B, D(A)(B) = D(A)(A ∩ B).\"\nHer examples, verbatim: \"No solution is perfect = No solution is a perfect\nsolution.\"; \"Every boy is singing = every boy is a boy who is singing.\" And the\nnon-example: \"Only is not conservative; but it can be argued that only is not a\ndeterminer.\"\n\nRendering note: the worksheet's *conservative* is a property of determiner\nmeanings, type ⟨⟨⟨e,t⟩,⟨⟨e,t⟩,t⟩⟩,t⟩, so applying it to a determiner unfolds the\ndefinition compositionally, the same device as CUM and QUA in the Krifka\nworksheet on this page. A ∩ B is rendered λx[A(x) ∧ B(x)].\n\n\\ex every is conservative.\n\\xe\n\n\\pex\n\\a No solution is perfect.\n\\a No solution is a perfect solution.\n\\xe\n\n## 3 Weak and strong determiners\n\nB&C's definitions, quoted from Partee (2008, §3.2.1): \"(i) A determiner D is\npositive strong if for every model M and every A ⊆ E, if D(A) is defined, then\nD(A)(A) = 1. (ii) A determiner D is negative strong if for every model M and\nevery A ⊆ E, if D(A) is defined, then D(A)(A) = 0. (iii) A determiner D is weak\nif it is neither positive strong nor negative strong.\"\n\nThe natural-language test, quoted: \"if 'Det CNP' is semantically defined (has no\npresupposition failure), then 'Det CNP is a CNP' is true in every model.\nExample: 'Every solution is a solution'. … If there are no solutions, 'every\nsolution is a solution' is still true, 'vacuously'.\" Compute the two worksheet\ncases and check: the *every* sentence is a tautology (positive strong); the *no*\nsentence is contingent, true exactly when there are no computers, so *no* is\nweak.\n\n\\pex\n\\a Every solution is a solution.\n\\a No computer is a computer.\n\\xe\n\n## 4 Existential sentences\n\nQuoted from Partee (2008, §3.2.1), presenting B&C's semantics: \"To 'exist' is to\nbe a member of the domain E of the model. A sentence of the form 'There be Det\nCNP' is interpreted as 'Det CNP exist(s)', i.e. as E ∈ ⟦Det CNP⟧. … Because of\nconservativity, this is equivalent to: D(A)(A ∩ E) = 1. Since A ∩ E = A, this is\nequivalent to D(A)(A) = 1.\"\n\nTheir explanation of the definiteness effect, quoted: \"For positive strong\ndeterminers, the formula D(A)(A) = 1 is a tautology (hence never informative),\nfor negative strong determiners it is a contradiction. Only for weak determiners\nis it a contingent sentence that can give us information.\"\n\nRendering note: the worksheet renders membership in E by an ordinary predicate\n*exist* (λx.x ∈ E), so *There-is* denotes λT.T(exist). B&C's data as reported by\nPartee (2008, §3.2.1): \"OK, normal: There is a new problem.\"; \"Anomalous, not\nOK: #There is every linguistics student.\"\n\n\\pex\n\\a There is a new problem.\n\\a #There is every linguistics student.\n\\xe\n\nOmitted from the worksheet: B&C's witness sets and \"lives on\" property, their\nmonotonicity universals, and the later refinements of the weak/strong\ncharacterisation by Keenan (1987, 2003) via intersectivity and symmetry, which\nPartee (2008, §3) also presents.\n\n## Credits\n\nBarwise, J. & R. Cooper (1981). Generalized quantifiers and natural\nlanguage. *Linguistics and Philosophy* 4, 159–219. Partee, B. H. (2008).\n*Formal Semantics and Current Problems of Semantics*, RGGU Lecture 4\n(people.umass.edu/partee/RGGU_2008/); all definitions, examples and data\nabove are quoted from this presentation. Montague, R. (1973), for the\nuniform NP type. Notes text: quotes as marked, plus flagged rendering notes;\nremaining prose is signposting.\n"
+    "markdown": "# Barwise & Cooper 1981 · Generalized Quantifiers and Natural Language\n\nCompanion to Jon Barwise & Robin Cooper, \"Generalized quantifiers and natural\nlanguage\", *Linguistics and Philosophy* 4 (1981), 159–219. The original is not\nfreely available, so the definitions and examples of sections 1 to 4 are quoted from Barbara\nPartee's lecture presentation of the paper (Partee 2008, RGGU Lecture 4, \"Noun\nPhrases and Generalized Quantifiers\"), which states B&C's definitions verbatim.\nProse that is not quoted is signposting or a flagged rendering note. Sections 5 to 7 are\na summary in our words, checked against Keenan's commentary on the paper (2022).\n\n## 1 NPs as generalised quantifiers\n\nPartee (2008, §2), reviewing Montague (1973): \"Uniform type for all NP\ninterpretations: (e → t) → t\". Her list (notation adapted to this app's λ):\n\n\\begin{derivation}\n[[every student]] = LP.Ax[student(x) -> P(x)]\n[[a student]]     = LP.Ex[student(x) & P(x)]\n[[the king]]      = LP.Ex[[king(x) & Ay[king(y) -> y = x]] & P(x)]\n\\end{derivation}\n\n\"Determiner meanings: Relations between sets, or functions which apply to one\nset (the interpretation of the CNP) … or equivalently, a set of sets (the\ninterpretation of the NP).\" In relational terms (quoted from the same page):\n\"Every: as a relation between sets A and B ('Every A B'): A ⊆ B. Some, a:\nA ∩ B ≠ ∅. No: A ∩ B = ∅. Most (not first-order expressible):\n|A ∩ B| > |A − B|.\" The parenthesis on *most* is B&C's point that determiner\nmeanings cannot in general be reduced to first-order quantifier prefixes.\n\n\\ex Every man walks.\n\\xe\n\n\\ex The king walks.\n\\xe\n\nThe entry for *the* in Partee's list is Montague's, and it makes the sentence false\nif there is no king. Barwise & Cooper have another. Their *the*, like their *both* and *neither*,\nis a partial function: *the king* has a denotation only if there is exactly one king, and\nit is then the denotation of *every king*. The last item of group A has this entry.\n\nRendering note: the condition of definedness stands under ∂.\n\n## 2 Conservativity\n\nQuoted from Partee (2008, §2): \"Linguistic universal: Natural language\ndeterminers are conservative functions. (Barwise and Cooper 1981) Definition: A\ndeterminer meaning D is conservative iff for all A,B, D(A)(B) = D(A)(A ∩ B).\"\nHer examples, verbatim: \"No solution is perfect = No solution is a perfect\nsolution.\"; \"Every boy is singing = every boy is a boy who is singing.\" And the\nnon-example: \"Only is not conservative; but it can be argued that only is not a\ndeterminer.\"\n\nRendering note: the worksheet's *conservative* is a property of determiner\nmeanings, type ⟨⟨⟨e,t⟩,⟨⟨e,t⟩,t⟩⟩,t⟩, so applying it to a determiner unfolds the\ndefinition compositionally, the same device as CUM and QUA in the Krifka\nworksheet on this page. A ∩ B is rendered λx[A(x) ∧ B(x)].\n\n\\ex every is conservative.\n\\xe\n\n\\pex\n\\a No solution is perfect.\n\\a No solution is a perfect solution.\n\\xe\n\n## 3 Weak and strong determiners\n\nB&C's definitions, quoted from Partee (2008, §3.2.1): \"(i) A determiner D is\npositive strong if for every model M and every A ⊆ E, if D(A) is defined, then\nD(A)(A) = 1. (ii) A determiner D is negative strong if for every model M and\nevery A ⊆ E, if D(A) is defined, then D(A)(A) = 0. (iii) A determiner D is weak\nif it is neither positive strong nor negative strong.\"\n\nThe natural-language test, quoted: \"if 'Det CNP' is semantically defined (has no\npresupposition failure), then 'Det CNP is a CNP' is true in every model.\nExample: 'Every solution is a solution'. … If there are no solutions, 'every\nsolution is a solution' is still true, 'vacuously'.\" Compute the two worksheet\ncases and check: the *every* sentence is a tautology (positive strong); the *no*\nsentence is contingent, true exactly when there are no computers, so *no* is\nweak. *Neither* is defined only if there are two, and then the sentence is false. It is\nnegative strong.\n\n\\pex\n\\a Every solution is a solution.\n\\a No computer is a computer.\n\\xe\n\n## 4 Existential sentences\n\nQuoted from Partee (2008, §3.2.1), presenting B&C's semantics: \"To 'exist' is to\nbe a member of the domain E of the model. A sentence of the form 'There be Det\nCNP' is interpreted as 'Det CNP exist(s)', i.e. as E ∈ ⟦Det CNP⟧. … Because of\nconservativity, this is equivalent to: D(A)(A ∩ E) = 1. Since A ∩ E = A, this is\nequivalent to D(A)(A) = 1.\"\n\nTheir explanation of the definiteness effect, quoted: \"For positive strong\ndeterminers, the formula D(A)(A) = 1 is a tautology (hence never informative),\nfor negative strong determiners it is a contradiction. Only for weak determiners\nis it a contingent sentence that can give us information.\"\n\nRendering note: the worksheet renders membership in E by an ordinary predicate\n*exist* (λx.x ∈ E), so *There-is* denotes λT.T(exist). B&C's data as reported by\nPartee (2008, §3.2.1): \"OK, normal: There is a new problem.\"; \"Anomalous, not\nOK: #There is every linguistics student.\"\n\n\\pex\n\\a There is a new problem.\n\\a #There is every linguistics student.\n\\xe\n\n## 5 Both and most\n\nThe definite determiners are those whose quantifier, where it is defined, consists of all the sets that\ninclude some one non-empty set: *the*, *both*, *the ten*. From such a quantifier the set can be got\nback. This is how the paper interprets *of* in *two of the ten cats*, and it explains why *two of\nmost cats* is out.\n\n*Most* is the paper's chief example of a determiner beyond first-order logic. *Most students walk*\nsays that more students walk than do not. No formula with `∀x` and `∃x` over all individuals says\nthis, whatever connective is put between *student* and *walk*. As a relation between two sets it is as simple\nas the others.\n\nRendering note: `|P|` is the number of things in P.\n\n## 6 Supplement: monotone quantifiers\n\nA quantifier is **increasing** if it holds of every set that includes a set it holds of, and\n**decreasing** if it holds of every subset of a set it holds of. *Every man*, *some man* and *John* are\nincreasing, *no man* and *few men* are decreasing, and *exactly five men* is neither.\n\nThe notion has been of most use outside the paper. Words such as *ever* are at home in the scope\nof a decreasing quantifier, *no one here has ever been to Paris*, and out of place under an increasing one,\nas Ladusaw showed.\n\n## 7 The universals, and what came of them\n\nThe paper proposes a list of universals for all languages. The commentary goes through them.\n\n- **Every language has noun phrases that express quantifiers, formed with determiners.** This is the most\n  disputed. Jelinek argues that Straits Salish quantifies with adverbs and predicates only, and Matthewson\n  that the determiners of another Salish language are never simple. In a survey of 36\n  languages every one has quantifiers made of a determiner and a noun, and every one has adverbs of quantification\n  as well.\n- **Determiners are conservative.** The paper says that the quantifier *lives on* the set of the noun. The\n  condition is strong: with two individuals there are 65,536 functions of the type of determiners, and 512 are\n  conservative. *Only* and the *fifty per cent* of *they hired fifty per cent women* are the known\n  difficulties.\n- **Simple noun phrases are monotone, or conjunctions of monotone ones.** No counterexample is known. *Two men*, read\n  as *exactly two men*, is the conjunction of *at least two* and *at most two*.\n\nLater work looks for the determiners allowed in *there is …* among those for which only the\nintersection of the two sets matters, such as *some*, *no* and *five*. The paper's own notion\nis that of a weak determiner in section 3.\n\n## Credits\n\nBarwise, J. & R. Cooper (1981). Generalized quantifiers and natural\nlanguage. *Linguistics and Philosophy* 4, 159–219. Partee, B. H. (2008).\n*Formal Semantics and Current Problems of Semantics*, RGGU Lecture 4\n(people.umass.edu/partee/RGGU_2008/); the definitions, examples and data\nof sections 1 to 4 are quoted from this presentation. Keenan, E. L. (2022). On Barwise and Cooper's\n\"Generalized quantifiers and natural language\". In L. McNally & Z. G. Szabó (eds.),\n*A Reader's Guide to Classic Papers in Formal Semantics*, ch. 3. Springer. Montague, R. (1973), for the\nuniform NP type. Notes text: quotes as marked, plus flagged rendering notes;\nremaining prose is signposting.\n"
   }
 }

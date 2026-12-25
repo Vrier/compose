@@ -63,7 +63,9 @@ contexts and are no part of any truth conditions, so they do not show in the for
 Neither is valid with a selection function. The contrapositive selects a world without an
 ice pick, and the original conditional says nothing of it. In the syllogism the maid-world and
 the butler-world can be different worlds. Both forms are reasonable, by the same
-constraint on selection, when the conclusion can be asserted in the context.
+constraint on selection, when the conclusion can be asserted in the context. The proviso matters. If
+the context has no world without an ice pick, the first constraint is idle and the contrapositive
+can be false there.
 
 ## 6 The argument for fatalism
 
@@ -71,7 +73,8 @@ Either I will be killed or I will not. Suppose I will. Then I will be even if I 
 precautions, so precautions are useless. Suppose I will not. Then I will not be even if I
 take none, so they are unnecessary. In either case there is no point in them.
 
-The steps from each supposition to its conditional are reasonable and not valid. Reasoning
+The steps from each supposition to its conditional are not valid. They are reasonable with the proviso
+of section 5: the context has to leave open that I take precautions, and that I do not. Reasoning
 by cases is good for entailment. It does not carry over to reasonable
 inference, for each conditional is acceptable only in a context where its supposition has been
 accepted.
@@ -88,10 +91,24 @@ world need not be one where both antecedents hold after the second selection: `s
 for the world most like the first one in which the maid did not do it, and the first
 antecedent plays no further part.
 
+## 8 Supplement: reasonable inference is not transitive
+
+This group follows Cariani's commentary. That the butler is innocent entails that he is innocent
+or the gardener did it. The disjunction and the conditional *if the butler did it, the
+gardener did* are related by the direct argument, which is reasonable. Yet the step from the
+butler's innocence to the conditional is not reasonable. In a context where he is known to be
+innocent the disjunction cannot be asserted, for it needs a world where he did it. So the
+two steps are never good in one context.
+
+This is welcome. A chain of good steps would lead to the absurd consequence of the material
+conditional in section 2, and the chain breaks. If the proviso of section 5 is added to the
+definition, the absurd step is let in again, so the theory has to choose between it
+and an account of contraposition.
+
 ## Credits
 
 Stalnaker, R. (1975). Indicative conditionals. *Philosophia* 5, 269–286. Stalnaker, R. (1968). A
 theory of conditionals. In N. Rescher (ed.), *Studies in Logical Theory*, 98–112.
-Lewis, D. (1973). *Counterfactuals*. For a commentary see F. Cariani in McNally & Szabó (eds.),
+Lewis, D. (1973). *Counterfactuals*. Blackwell. For a commentary see F. Cariani in McNally & Szabó (eds.),
 *A Reader's Guide to Classic Papers in Formal Semantics* (Springer, 2022),
 ch. 20.

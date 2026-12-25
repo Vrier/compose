@@ -54,6 +54,7 @@
     'stalnaker-conditionals',
     'carlson-bare-plurals',
     'karttunen-questions',
+    'kratzer-modality',
     'bach-events',
     'krifka-nominal-reference',
     'hk1-conventions',

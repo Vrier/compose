@@ -421,7 +421,7 @@ async function main() {
   {
     const reg = JSON.parse(fs.readFileSync(path.join(ROOT, 'compose', 'curated-codes.json'), 'utf8')).entries;
     const pageEntries = reg.filter((e) => e.kind === 'chapter' || e.kind === 'family');
-    expect('registry covers all 43 curated paths', pageEntries.length === 43, pageEntries.length);
+    expect('registry covers all 44 curated paths', pageEntries.length === 44, pageEntries.length);
     const { isHeld } = await import(pathToFileURL(path.join(ROOT, 'build', 'curated-map.mjs')).href);
     for (const e of pageEntries.filter((x) => isHeld(x.key))) {
       const rr = await req('GET', '/' + e.key + '/', { raw: true });

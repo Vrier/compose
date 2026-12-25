@@ -51,6 +51,9 @@ states the equivalent λx[president(x) ∧ ∀y[president(y) ↔ y = x]]. Her (1
 records the bare-nominal contrast: *John is {the president / president}* but
 *John is {the teacher / \*teacher}*.
 
+BE applies to any quantifier. By the computation above, *John is every man* says that there is no man
+besides John. See section 6.
+
 ## 3 THE and iota
 
 THE (her (14)): Q ⇒ λP[∃x[∀y[Q(y) ↔ y = x]] ∧ P(x)], the generalised quantifier
@@ -79,13 +82,36 @@ indefinite. (The full conjunction story has its own worksheet on this page.)
 \a Mary is tall and a teacher.
 \xe
 
+## 6 After the paper
+
+This section draws on Winter's commentary.
+
+- **Categories and types.** In PTQ the category of an expression settles its type. The paper gives this up
+  for noun phrases, and most work since has followed it.
+- **Universal noun phrases as predicates.** *John is every man* is odd. The paper blames the
+  competition with *John is the man*, which is a better way to say the same. Winter replies that
+  the oddity stays where *every* has a use for one thing: after *Beethoven was the only pianist
+  there*, one can say that every pianist there performed, and still not that the soloist was every
+  pianist there.
+- **Names as predicates.** *I consider her a champion* is fine, and with a name in the place of *a champion* the
+  sentence needs *to be*. The shifts make no difference between names and descriptions here.
+- **Languages without articles.** The paper suggests that iota, THE and A are natural operations, which a language can
+  apply without a word for them. In Polish *Anna je jabłko* is about the apple or an apple, and never
+  about every apple. Later work finds that the free use of these shifts is more restricted (Chierchia 1998, Dayal 2004).
+
+Two shifts of the paper are not in the worksheet. NOM turns a property into an individual, as for
+*blue* in *blue is my favourite colour*, and PRED is its inverse. LINK and DELINK relate Link's sums to
+quantifiers.
+
 ## Credits
 
 Partee, B. H. (1986). Noun phrase interpretation and type-shifting
 principles. In Groenendijk, de Jongh & Stokhof (eds.), *Studies in Discourse
 Representation Theory and the Theory of Generalized Quantifiers*, 115–143.
 Foris. Reprinted in Portner & Partee (2002) and Partee (2004). Partee, B. H. (2006). *The Structure of Meaning*, Lecture 14 (people.umass.edu/partee); definitions, data and computations quoted from
-it with Partee's numbering. Williams, E. (1983), for the analysis of
+it with Partee's numbering. Winter, Y. (2022). On Partee's "Noun phrase interpretation and type-shifting principles". In L. McNally & Z. G.
+Szabó (eds.), *A Reader's Guide to Classic Papers in Formal Semantics*, ch. 19. Springer.
+Williams, E. (1983), for the analysis of
 *be*. Notes text: quotes and numbered definitions as marked, plus flagged
 rendering notes (the derived-form target in §2); remaining prose is
 signposting.

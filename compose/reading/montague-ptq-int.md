@@ -48,6 +48,9 @@ The embedded sentence denotes a truth value, so Intensional Function Application
 supplies its intension: it abstracts the evaluation world $w_0$, handing
 *necessarily* the proposition $\lambda w.walk(w,j)$.
 
+In the paper the points of evaluation are pairs of a world and a time, and *necessarily* means truth at all of
+them. The worksheet has no times, so its $\square$ ranges over worlds.
+
 \ex Necessarily John walks.
 \xe
 
@@ -127,6 +130,23 @@ used here except the morphological details. The starred reductions used
 throughout are Montague's own MPs applied as rewrites, shown one by one in the
 notes above.
 
+## 7 After the paper
+
+These points are from Zimmermann's commentary.
+
+- **What the postulates leave open.** *Seek* escapes the postulate that makes *find* extensional, and nothing says that it
+  is not extensional. The analysis leaves room for the de dicto reading. In the same way nothing says
+  whether *try to* is a relation to a property or to a proposition about the subject. The first fits later work
+  on attitudes to oneself (Lewis 1979, Chierchia 1989).
+- **Other quantifiers.** The type of *seek* predicts a de dicto reading for every object. For *John seeks every
+  unicorn* it is hard to find.
+- **De re.** Raising the object makes the belief or the search about the individual, however John thinks of
+  it. Kaplan (1968) and many since hold that the way in which the subject is acquainted with the individual has to
+  come in.
+- **Adverbs and prepositions.** *In* is a relation between a verb phrase meaning and a term in PTQ. *John meets a woman in Paris*
+  then does not come out as saying that there is a woman whom he meets in Paris, and the postulates that
+  would mend this make the modifier idle. Events are the known way out: see the worksheet on Davidson (1967).
+
 ## Credits
 
 Montague, R. (1973). The proper treatment of quantification in ordinary English.
@@ -135,6 +155,7 @@ Reidel. Gallin, D. (1975). *Intensional and Higher-Order Modal Logic*.
 North-Holland; TY2 and the embedding of IL. Zimmermann, T. E. (1989).
 Intensional logic and two-sorted type theory. *Journal of Symbolic Logic* 54(1);
 the exact IL–TY2 relationship. The explicit-world presentation follows the style
-of von Fintel & Heim's *Intensional Semantics* notes. Notes text: Montague's own
+of von Fintel & Heim's *Intensional Semantics* notes. Zimmermann, T. E. (2022). On Montague's "The proper
+treatment of quantification in ordinary English". In L. McNally & Z. G. Szabó (eds.), *A Reader's Guide to Classic Papers in Formal Semantics*, ch. 18. Springer. Notes text: Montague's own
 translations quoted from §4, plus the flagged IL→TY2 rendering dictionary in §0;
 remaining prose is signposting.

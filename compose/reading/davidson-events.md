@@ -52,11 +52,43 @@ Closure binding the event on top. Each formula extends the previous by one
 conjunct, so ∧-elimination delivers exactly the entailments whose loss Davidson
 complained of in the quote above.
 
+What does not follow matters as much. If Jones buttered the toast in the kitchen with a spoon and again in the
+bathroom with a knife, then he buttered it in the bathroom and he buttered it with a spoon. He need not have
+buttered it in the bathroom with a spoon. The formulas get this right, since two sentences about some event may be
+about two events. Nouns with modifiers show the same pattern: that there is a banker from
+Dallas and a banker with a hat does not give a banker from Dallas with a hat.
+
 \pex
 \a Jones buttered the toast.
 \a Jones buttered the toast in the bathroom.
 \a Jones buttered the toast in the bathroom with the knife at midnight.
 \xe
+
+## 3 Supplement: hearing an event
+
+The complement of a verb of perception can be a clause without tense, as in *Shem heard Shaun shriek*.
+Higginbotham (1983) takes such a clause to describe an event, and the sentence to say that Shem heard
+one. This is further evidence for the event argument, and it explains some facts.
+
+- The clause is transparent. If Shaun is the postman, then Shem heard the postman shriek. From *Shem heard that Shaun
+  shrieked* nothing of the kind follows.
+- The sentence speaks of two events, so a modifier can belong to either. *Shem heard Shaun shriek in the
+  bathroom* has a reading on which the shriek was in the bathroom and Shem perhaps in the hall, and a reading
+  with the hearing in the bathroom.
+
+Rendering note: `hear(x,e′,e)` says that e is a hearing of e′ by x.
+
+## 4 Modifiers that are no conjuncts
+
+Pietroski's commentary weighs the limits of the analysis. *Allegedly* cannot add a conjunct, for
+whoever allegedly buttered the toast may not have done so. *A fake diamond* is the same case among nouns.
+*Slowly* and *gently* are matters of comparison, as *big* is, and *deliberately* depends on how the action
+is described. For these the question is whether they are conjuncts of a more complicated kind or a different
+kind of modifier. That many modifiers can be dropped, and cannot be recombined, still
+has to be explained, and conjunction explains it.
+
+Later work divides the verb further. Kratzer (1996) keeps the object as an argument of the
+verb and adds the agent with a silent head. Schein (1993) has thematic roles for both.
 
 Omitted from the worksheet: the intentional adverbs Davidson set aside, his
 discussion of Reichenbach and Kenny, and the identity of events under
@@ -69,5 +101,7 @@ Davidson, D. (1967). The logical form of action sentences. In N. Rescher (ed.),
 reprinted in *Essays on Actions and Events* (OUP 1980) and *The Essential
 Davidson* (OUP 2006), from which the quotes above are taken (OCR-checked,
 spelling normalised). Parsons, T. (1990). *Events in the Semantics of English*.
-MIT Press (the neo-Davidsonian development, cf. ch10.2). Notes text: quotes as
+MIT Press (the neo-Davidsonian development, cf. ch10.2). Higginbotham, J. (1983). The logic of perceptual
+reports. *Journal of Philosophy* 80, 100–127. Pietroski, P. (2022). On Davidson's "The logical form of action
+sentences". In L. McNally & Z. G. Szabó (eds.), *A Reader's Guide to Classic Papers in Formal Semantics*, ch. 6. Springer. Notes text: quotes as
 marked, plus flagged rendering notes; remaining prose is signposting.
