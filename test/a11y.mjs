@@ -356,9 +356,9 @@ E.withNotation('aps', () => {
   const have = new Set([...block.matchAll(/^  '([a-z0-9-]+)':/gm)].map((m) => m[1]));
   const all = fs.readdirSync(SRC).filter((f) => f.endsWith('.jsx')).map((f) => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n');
   const used = new Set([...all.matchAll(/\bicoL?\('([a-z0-9-]+)'/g), ...all.matchAll(/<Icon name="([a-z0-9-]+)"/g)].map((m) => m[1]));
-  // and no pictographic emoji is left in the interface (the legacy /dash page aside)
+  // and no pictographic emoji is left in the interface
   const EMOJI = /[\u{1F300}-\u{1FAFF}]/u;
-  const withEmoji = fs.readdirSync(SRC).filter((f) => f.endsWith('.jsx') && f !== 'dash.jsx')
+  const withEmoji = fs.readdirSync(SRC).filter((f) => f.endsWith('.jsx'))
     .flatMap((f) => fs.readFileSync(path.join(SRC, f), 'utf8').split('\n').map((l, i) => [f, i + 1, l]))
     .filter(([, , l]) => EMOJI.test(l) && !/^\s*(\/\/|\*|\/\*)/.test(l)).map(([f, n]) => f + ':' + n);
   eq('no pictographic emoji in the interface', withEmoji.join(', '), '');

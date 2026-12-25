@@ -240,8 +240,7 @@ async function main() {
   r = await req('GET', '/edit/nonexistent12345', { raw: true });
   expect('edit page for unknown id 404s', r.status === 404, r.status);
   r = await req('GET', '/dash/', { raw: true });
-  contains('dash page serves', r.text, 'COMPOSE: Dashboard');
-  contains('dash page carries the QR library', r.text, 'QRCode');
+  expect('/dash is a stub that leads to My versions (S192)', r.status === 200 && r.text.includes('<!--compose-stub-->') && r.text.includes('/?versions=1') && r.text.length < 2000, r.status + ' ' + r.text.length);
 
   // W4 — live upsert propagation (editor Save-to-server equivalent)
   r = await req('PATCH', `/api/collections/versions/records/${VID}`, { token: TA,
@@ -351,8 +350,6 @@ async function main() {
   contains('web manifest served', r.text, '"short_name": "COMPOSE"');
   r = await req('GET', '/icon.svg', { raw: true });
   expect('icon served', r.status === 200 && r.text.includes('svg'), r.status);
-  r = await req('GET', '/dash/', { raw: true });
-  lacks('dash page does NOT register the service worker', r.text, "serviceWorker.register");
 
   // S13 — curated library entry points
   // NB: assert the inline-map entry syntax "key":{ — the app bundle itself
@@ -446,9 +443,8 @@ async function main() {
         'status ' + rr.status + ': ' + rr.text.slice(0, 120));
     }
   }
-  r = await req('GET', '/dash/', { raw: true });
-  contains('/dash offers the invite-code contact (S26)', r.text, 'tmurrays@tcd.ie');
-  contains('/dash links back to the site (S26)', r.text, 'dash-back');
+  r = await req('GET', '/', { raw: true });
+  contains('the sign-in page says whom to ask for an invite code (S26, S192)', r.text, 'To ask for a code, write to');
   r = await req('GET', '/help/', { raw: true });
   contains('/help serves the student reference (S23)', r.text, 'How grading works');
   r = await req('GET', '/help/guides/', { raw: true });

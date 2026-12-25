@@ -105,7 +105,7 @@ function composeImportProgress(file, onDone) {
    tier is derived from a persisted auth token (localStorage `lc2-auth`,
    deliberately UN-namespaced so /, /cc, /hk and /papers share one session).
    The API is plain JSON, so these talk to PocketBase with fetch() — the main
-   bundle does not carry the SDK (only /edit and /dash do).
+   bundle does not carry PocketBase's own client.
    =========================================================================== */
 /* S133: the palette in its light form, as [property, value], for a part of the
    page that is to be light on a dark screen. The page is turned light and back
@@ -144,8 +144,7 @@ function composeWriteAuth(a) {
   } catch (e) {}
 }
 
-/* Structural bundle validation for create-from-bundle (mirrors dash.jsx /
-   schemas/; the server runs the full semantic pass on save anyway). */
+/* Structural bundle validation for create-from-bundle (mirrors schemas/; the server runs the full semantic pass on save anyway). */
 function composeValidateBundleStruct(obj, byteSize) {
   const errs = [];
   if (byteSize > 2 * 1024 * 1024) errs.push('bundle is larger than the 2 MB limit');
@@ -260,7 +259,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
             {mode === 'register' && showCode && (
               <label className="si-label">Instructor invite code <span className="si-hint-inline">(optional)</span>
                 <input className="si-input si-code-input mono" value={code} onChange={(e) => setCode(e.target.value)} placeholder="leave blank for a practice account" />
-                <span className="si-hint">With a code you get authoring, hosting, sharing and the instructor tools. Without one you get an account that keeps your classes and progress.</span>
+                <span className="si-hint">With a code you get authoring, hosting, sharing and the instructor tools. Without one you get an account that keeps your classes and progress. To ask for a code, write to <a href="mailto:tmurrays@tcd.ie">tmurrays@tcd.ie</a>.</span>
               </label>
             )}
             {err && <div className="si-err" role="alert">{err}</div>}
@@ -290,7 +289,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
   );
 }
 
-/* ---- Share modal (ported from dash.jsx; QR renders when the vendored
+/* ---- Share modal (S41; QR renders when the vendored
    window.QRCode is present — build/server.mjs adds it to site pages) ------- */
 function VersionShareModal({ v, onClose, token, onCode }) {
   const canvasRef = useRef(null);
@@ -663,6 +662,49 @@ function CuratedCodeModal({ entry, onClose }) {
   );
 }
 
+/* S192: the notes of a hosted version, which its students read in the Notes tab. They
+   were edited at /dash until then. Saving looks at the server's copy first: notes that
+   have been changed elsewhere since they were opened here are not written over unasked.
+   A student who joins the class changes the record too, so only the notes are compared. */
+function VersionNotes({ v, api, onClose, onSaved }) {
+  const Editor = window.ReadingEditor;
+  const [md, setMd] = useState(v.notes || '');
+  const [base, setBase] = useState(v.notes || '');
+  const [state, setState] = useState(null); // { kind: 'busy' | 'ok' | 'err' | 'theirs', msg, theirs }
+  const dirty = md !== base, busy = !!state && state.kind === 'busy';
+  useEffect(() => {
+    if (!dirty) return undefined;
+    const ask = (e) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', ask);
+    return () => window.removeEventListener('beforeunload', ask);
+  }, [dirty]);
+  async function save(over) {
+    setState({ kind: 'busy' });
+    const at = '/api/collections/versions/records/' + v.id;
+    try {
+      const now = await api('GET', at), theirs = now.notes || '';
+      if (!over && theirs !== base && theirs !== md) { setState({ kind: 'theirs', theirs, msg: 'These notes have been changed somewhere else since you opened them.' }); return; }
+      await api('PATCH', at, { notes: md, basedOn: now.updated });
+      setBase(md); setState({ kind: 'ok', msg: 'Saved. Students see it the next time they open the class.' });
+      onSaved();
+    } catch (e) { setState({ kind: 'err', msg: 'Not saved: ' + e.message + ' The text is still here.' }); }
+  }
+  const close = () => { if (!dirty || window.confirm('Close without saving? What you changed in these notes is lost.')) onClose(); };
+  const said = state && state.msg ? state.msg : dirty ? 'Not saved yet.' : 'Students see these notes with every worksheet that has none of its own.';
+  return (
+    <Editor version markdown={md} title={v.title} onClose={close}
+      onChange={(t) => { setMd(t); if (state && state.kind !== 'busy') setState(null); }}
+      foot={<div className="re-foot">
+        <span className={'re-state' + (state && (state.kind === 'err' || state.kind === 'theirs') ? ' err' : '')} role="status">{busy ? 'Saving…' : said}</span>
+        <span style={{ flex: 1 }} />
+        {state && state.kind === 'theirs' && <button type="button" className="btn-ghost" onClick={() => { setMd(state.theirs); setBase(state.theirs); setState(null); }}>Open the saved ones</button>}
+        {state && state.kind === 'theirs' && <button type="button" className="btn-ghost" onClick={() => save(true)}>Save mine over them</button>}
+        <button type="button" className="btn-ghost" onClick={close}>Close</button>
+        <button type="button" className="btn btn-primary" disabled={!dirty || busy || (!!state && state.kind === 'theirs')} onClick={() => save(false)}>{icoL('upload-cloud')}Save notes</button>
+      </div>} />
+  );
+}
+
 /* ---- My versions page (instructor tier; spec: max-width 940px rows) ------ */
 function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }) {
   const [versions, setVersions] = useState(null);
@@ -670,6 +712,7 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
   const [openId, setOpenId] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const [sharing, setSharing] = useState(null);
+  const [noting, setNoting] = useState(null); // the version whose notes are open
   const [copiedWhat, setCopiedWhat] = useState(null);
   const bundleNewRef = useRef(null);
   const bundleReplaceRef = useRef(null);
@@ -717,6 +760,14 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
     if (!window.confirm('Delete "' + v.title + '"? The student link /v/' + v.slug + ' and its unlock code stop working. This cannot be undone.')) return;
     try { await api('DELETE', '/api/collections/versions/records/' + v.id); await refresh(); }
     catch (e) { setErr('Delete failed: ' + e.message); }
+  }
+  function rename(v) {
+    const title = window.prompt('The name of this version, which its students see:', v.title);
+    if (title && title.trim() && title.trim() !== v.title) patch(v, { title: title.trim() });
+  }
+  function closeNotes() {
+    const id = noting.id; setNoting(null);
+    requestAnimationFrame(() => { const b = document.querySelector('[data-notes-of="' + id + '"]'); if (b) b.focus(); });
   }
   async function newCode(v) {
     if (!window.confirm('Generate a new unlock code for "' + v.title + '"? The old code stops working immediately.')) return;
@@ -822,6 +873,8 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
                       <a className="vd-slug mono" href={'/v/' + v.slug} target="_blank" rel="noopener" onClick={(e) => e.stopPropagation()}>/v/{v.slug}</a>
                       <button type="button" className="vd-link-btn" onClick={(e) => { e.stopPropagation(); copy(v.id + ':url', window.location.origin + '/v/' + v.slug); }}>{copiedWhat === v.id + ':url' ? '✓ copied' : <>{icoL('copy', 12)}copy link</>}</button>
                       <span className="vd-sep" aria-hidden="true">·</span>
+                      <button type="button" className="vd-link-btn" title="Give this version another name" onClick={(e) => { e.stopPropagation(); rename(v); }}>rename</button>
+                      <span className="vd-sep" aria-hidden="true">·</span>
                       <span>{sheets.length} worksheet{sheets.length === 1 ? '' : 's'}, {derivN} derivation{derivN === 1 ? '' : 's'}</span>
                       <span className="vd-sep" aria-hidden="true">·</span>
                       <span title="Times the student link has been opened">{v.opens || 0} opens</span>
@@ -856,7 +909,7 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
                         <button type="button" className="vd-btn" disabled={busyId === v.id} title="Generate a new code. The old one stops working" onClick={() => newCode(v)}>{busyId === v.id ? '…' : <>{icoL('refresh-cw', 13)}New code</>}</button>
                       </div>
                       <span className="vd-flex" />
-                      <span className="vd-notes-state">{(v.notes || '').trim() ? 'Notes ●' : 'No notes'}</span>
+                      <button type="button" className="vd-btn" data-notes-of={v.id} title="The notes its students read in the Notes tab" onClick={() => setNoting(v)}>{icoL('file-text', 13)}{(v.notes || '').trim() ? 'Edit notes' : 'Add notes'}</button>
                       <button type="button" className="vd-btn" title="Download the companion bundle as a file" onClick={() => window.composeDownload((v.slug || 'version') + '.compose-bundle.json', JSON.stringify(v.bundle, null, 2), 'application/json')}>{icoL('download', 13)}bundle.json</button>
                       <button type="button" className="vd-btn" title="Import a bundle file (replaces this version's worksheets)" onClick={() => { importForRef.current = v; if (bundleReplaceRef.current) bundleReplaceRef.current.click(); }}>{icoL('upload', 13)}Replace bundle…</button>
                     </div>
@@ -869,7 +922,7 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
         <input ref={bundleReplaceRef} type="file" accept=".json,application/json" style={{ display: 'none' }} onChange={replaceBundle} />
         {sharing && <VersionShareModal v={sharing} token={token} onClose={() => setSharing(null)}
           onCode={(id, uc) => { setVersions((list) => (list || []).map((x) => x.id === id ? Object.assign({}, x, { unlockCode: uc }) : x)); setSharing((sh) => sh && sh.id === id ? Object.assign({}, sh, { unlockCode: uc }) : sh); }} />}
-        <div className="vd-foot">The standalone dashboard at <a href="/dash/">/dash</a> keeps working. Notes are edited there for now.</div>
+        {noting && <VersionNotes key={noting.id} v={noting} api={api} onSaved={refresh} onClose={closeNotes} />}
       </div>
     </div>
   );
@@ -2699,6 +2752,14 @@ function App() {
     // eslint-disable-next-line
   }, []);
 
+  // S192: /?versions=1, where the old dashboard at /dash leads
+  useEffect(() => {
+    if (!isFullBuild || !/[?&]versions=1/.test(window.location.search || '')) return;
+    try { const u = new URL(window.location.href); u.searchParams.delete('versions'); window.history.replaceState(window.history.state, '', u.pathname + (u.search || '') + u.hash); } catch (e) {}
+    if (isMobile) mbPush('dash', MB_TO_INSTR); else setPage('dash');
+    // eslint-disable-next-line
+  }, []);
+
   // S44: /?editor=1 — where the retired standalone /editor sandbox redirects.
   // Opens the in-app editor for anyone, no account (the authoring surfaces
   // are open on the root; server hosting stays instructor-only).
@@ -4488,7 +4549,7 @@ function App() {
     if (page === 'signin' || ((page === 'dash' || page === 'assign') && tier !== 'instructor') || (page === 'received' && tier === 'anon')) {
       return <SigninPage key={signinMode} initialMode={signinMode} classCode={classCode}
         onBack={() => { setClassCode(''); setPage('practice'); }}
-        onAuthed={(a) => { const to = page; signedIn(a); if (to === 'received') setPage('received'); }} />;
+        onAuthed={(a) => { const to = page; signedIn(a); if (to === 'received' || (to === 'dash' && a.record && a.record.role === 'instructor')) setPage(to); }} />;
     }
     if (page === 'dash') {
       return <VersionsPage token={auth.token}

@@ -184,3 +184,14 @@
 .rd-note-ta:focus { border-color: var(--accent); }
 .rd-note-foot { display: flex; align-items: center; gap: 8px; margin-top: 11px; }
 
+
+/* S192: the notes of a hosted version: what saves them, and one pane over the other on a phone */
+.re-foot .re-state { font-size: 12.5px; color: var(--ink-soft); min-width: 0; }
+.re-foot .re-state.err { color: var(--bad); }
+@media (max-width: 760px) {
+  .re-head { flex-wrap: wrap; }
+  .re-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  .re-pane.left { border-right: 0; border-bottom: 1px solid var(--line); }
+  .re-ta { font-size: 16px; } /* smaller, and Safari zooms the page in */
+  .re-foot { flex-wrap: wrap; }
+}
