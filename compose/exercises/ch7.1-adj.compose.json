@@ -199,7 +199,7 @@
             "mischievous(pi) ∧ hobbit(pi)"
           ],
           "hints": [
-            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application — one sister denotes a function whose type matches the other sister.",
+            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application: one sister denotes a function whose type matches the other sister.",
             "At the root, the sisters denote pi and λx.mischievous(x) ∧ hobbit(x). Combine them and β-reduce."
           ],
           "id": "d1"
@@ -214,7 +214,7 @@
             "¬(mundane(tm) ∧ creature(tm))"
           ],
           "hints": [
-            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application — one sister denotes a function whose type matches the other sister.",
+            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application: one sister denotes a function whose type matches the other sister.",
             "At the root, the sisters denote tm and λx.¬(mundane(x) ∧ creature(x)). Combine them and β-reduce."
           ],
           "id": "d2"
@@ -229,7 +229,7 @@
             "∀x.traveling(x) ∧ hobbit(x) → brave(x) ∧ creature(x)"
           ],
           "hints": [
-            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application — one sister denotes a function whose type matches the other sister.",
+            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application: one sister denotes a function whose type matches the other sister.",
             "At the root, the sisters denote λY.∀x.traveling(x) ∧ hobbit(x) → Y(x) and λx.brave(x) ∧ creature(x). Combine them and β-reduce."
           ],
           "id": "d3"
@@ -251,7 +251,7 @@
             "mischievous(tm) ∧ magical(tm) ∧ creature(tm)"
           ],
           "hints": [
-            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application — one sister denotes a function whose type matches the other sister.",
+            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application: one sister denotes a function whose type matches the other sister.",
             "At the root, the sisters denote tm and λx.mischievous(x) ∧ magical(x) ∧ creature(x). Combine them and β-reduce."
           ],
           "id": "d1"
@@ -266,7 +266,7 @@
             "¬(human(st) ∧ ranger(st))"
           ],
           "hints": [
-            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application — one sister denotes a function whose type matches the other sister.",
+            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application: one sister denotes a function whose type matches the other sister.",
             "At the root, the sisters denote st and λx.¬(human(x) ∧ ranger(x)). Combine them and β-reduce."
           ],
           "id": "d2"
@@ -281,7 +281,7 @@
             "¬(∃x.traveling(x) ∧ hobbit(x) ∧ mischievous(x) ∧ brave(x) ∧ creature(x))"
           ],
           "hints": [
-            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application — one sister denotes a function whose type matches the other sister.",
+            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application: one sister denotes a function whose type matches the other sister.",
             "At the root, the sisters denote λY.¬(∃x.traveling(x) ∧ hobbit(x) ∧ Y(x)) and λx.mischievous(x) ∧ brave(x) ∧ creature(x). Combine them and β-reduce."
           ],
           "id": "d3"
@@ -303,7 +303,7 @@
             "alleged(λx.king(x), st)"
           ],
           "hints": [
-            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application — one sister denotes a function whose type matches the other sister.",
+            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application: one sister denotes a function whose type matches the other sister.",
             "At the root, the sisters denote st and λx.alleged(λx.king(x), x). Combine them and β-reduce."
           ],
           "id": "d1"
@@ -318,7 +318,7 @@
             "former(λx.traveling(x) ∧ hobbit(x), bi)"
           ],
           "hints": [
-            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application — one sister denotes a function whose type matches the other sister.",
+            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application: one sister denotes a function whose type matches the other sister.",
             "At the root, the sisters denote bi and λx.former(λx.traveling(x) ∧ hobbit(x), x). Combine them and β-reduce."
           ],
           "id": "d2"
@@ -333,7 +333,7 @@
             "∃x.alleged(λx.wise(x) ∧ wizard(x), x) ∧ see(x, n)"
           ],
           "hints": [
-            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application — one sister denotes a function whose type matches the other sister.",
+            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application: one sister denotes a function whose type matches the other sister.",
             "At the root, the sisters denote λY.∃x.alleged(λx.wise(x) ∧ wizard(x), x) ∧ Y(x) and λx.see(x, n). Combine them and β-reduce."
           ],
           "id": "d3"

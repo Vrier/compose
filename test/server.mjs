@@ -240,7 +240,7 @@ async function main() {
   r = await req('GET', '/edit/nonexistent12345', { raw: true });
   expect('edit page for unknown id 404s', r.status === 404, r.status);
   r = await req('GET', '/dash/', { raw: true });
-  contains('dash page serves', r.text, 'COMPOSE — Dashboard');
+  contains('dash page serves', r.text, 'COMPOSE: Dashboard');
   contains('dash page carries the QR library', r.text, 'QRCode');
 
   // W4 — live upsert propagation (editor Save-to-server equivalent)

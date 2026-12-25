@@ -137,7 +137,7 @@
           "tree": "[.t [.NP apples ] [.Pred [.Cop are ] [.A cumulative ] ] ]",
           "sentence": "Apples are cumulative.",
           "hints": [
-            "are is vacuous here; cumulative denotes a property of predicates — apply it to ⟦apples⟧ = λx.∗apple(x).",
+            "are is vacuous here; cumulative denotes a property of predicates. Apply it to ⟦apples⟧ = λx.∗apple(x).",
             "The result unfolds definition (3): non-triviality (two distinct instances) plus closure under sum ⊕."
           ],
           "targets": [

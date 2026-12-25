@@ -10,6 +10,7 @@
    =========================================================================== */
 import fs from 'node:fs';
 import path from 'node:path';
+import esbuild from 'esbuild';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -171,6 +172,21 @@ for (const f of (fs.existsSync(fxDir) ? fs.readdirSync(fxDir) : []).filter((f) =
   const v = (read('compose/version.js').match(/COMPOSE_VERSION = '([^']+)'/) || [])[1];
   if (JSON.parse(read('package.json')).version !== v) err('package.json', 'version', `must be ${v}, as in compose/version.js`);
   if ((read('CITATION.cff').match(/^version: (\S+)$/m) || [])[1] !== v) err('CITATION.cff', 'version', `must be ${v}, as in compose/version.js`);
+}
+
+// S190: no em-dash in the site's own words. esbuild leaves the comments out of a
+// script; a dash alone stands for a value that is missing. A quotation in a
+// reading keeps its own punctuation, so readings are left to the lint.
+{
+  const root = path.join(HERE, '..'), read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+  const named = (dir, re) => fs.readdirSync(path.join(root, dir)).filter((f) => re.test(f)).map((f) => dir + '/' + f);
+  const dash = (f, text) => { for (const m of text.matchAll(/—|&mdash;/g)) err(f, 'text', 'an em-dash: ' + text.slice(Math.max(0, m.index - 50), m.index + 30).replace(/\s+/g, ' ')); };
+  for (const f of [...named('compose', /\.jsx?$/), ...named('server/pb_hooks', /\.js$/)]) {
+    const { code } = esbuild.transformSync(read(f), { loader: f.endsWith('x') ? 'jsx' : 'js', charset: 'utf8', minifyWhitespace: true, legalComments: 'none' });
+    dash(f, code.replace(/(["'`])—\1/g, ''));
+  }
+  for (const f of named('build', /-body\.html$/)) dash(f, read(f).replace(/<!--[\s\S]*?-->/g, ''));
+  for (const f of named('compose/exercises', /\.compose\.json$/)) { const set = JSON.parse(read(f)); delete set.reading; dash(f, JSON.stringify(set)); }
 }
 
 if (errors.length) {

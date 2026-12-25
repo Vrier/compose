@@ -501,7 +501,7 @@
       matchFun: (t) => isFun(t) && isFun(t.from) && t.from.from === 'v' && t.from.to === 't' && t.to === 't',
       computeOutput: () => 't',
       term: 'LV.V(Le.⊤)',
-      desc: 'Quantifier Closure ⟨⟨v,t⟩,t⟩ → t: closes a continuized event quantifier by feeding it the trivial continuation λe.⊤ — the set of all events (Champollion 2014).' },
+      desc: 'Quantifier Closure ⟨⟨v,t⟩,t⟩ → t: closes a continuized event quantifier by feeding it the trivial continuation λe.⊤, the set of all events (Champollion 2014).' },
     { key: 'raiseO', name: 'RaiseO', group: 'Argument raising',
       matchFun: (t) => isFun(t) && isFun(t.to) && t.from === 'e' && (t.to.to === 't' || t.to.from === 'e'),
       computeOutput: (t) => ({ from: { from: { from: 'e', to: 't' }, to: 't' }, to: { from: t.to.from, to: t.to.to } }),
@@ -1773,7 +1773,7 @@
     }
     if (collect) {
       const set = parseDSL(text, fallbackTitle);
-      return { set, diagnostics: [{ level: 'warn', path: '', message: 'legacy DSL input — hosted uploads accept the JSON worksheet format only' }] };
+      return { set, diagnostics: [{ level: 'warn', path: '', message: 'legacy DSL input: hosted uploads accept the JSON worksheet format only' }] };
     }
     return parseDSL(text, fallbackTitle);
   }
@@ -1890,8 +1890,8 @@
     const applyDecls = (map, isConst, dpath) => {
       for (const typeStr in (map || {})) {
         let ty; try { ty = E.parseType(String(typeStr).replace(/⟨/g, '<').replace(/⟩/g, '>').trim()); }
-        catch (e) { diag('warn', dpath + '["' + typeStr + '"]', 'unparseable type — declaration skipped'); continue; }
-        if (containsProd(ty)) { diag('warn', dpath + '["' + typeStr + '"]', 'product types are not supported in declarations — skipped (left to inference)'); continue; }
+        catch (e) { diag('warn', dpath + '["' + typeStr + '"]', 'unparseable type: declaration skipped'); continue; }
+        if (containsProd(ty)) { diag('warn', dpath + '["' + typeStr + '"]', 'product types are not supported in declarations: skipped (left to inference)'); continue; }
         for (const sym of expandList(map[typeStr])) { set.typeEnv[sym] = ty; if (isConst) set.constEnv[sym] = ty; }
       }
     };
@@ -1900,9 +1900,9 @@
 
     // --- lexicon ---
     (obj.lexicon || []).forEach((e, li) => {
-      if (e.den !== undefined) diag('warn', 'lexicon[' + li + '].den', 'deprecated field alias — use "denotation"');
-      if (e.display !== undefined) diag('warn', 'lexicon[' + li + '].display', 'deprecated field alias — use "displayAs"');
-      if (e.word !== undefined && e.words === undefined) diag('warn', 'lexicon[' + li + '].word', 'deprecated field alias — use "words" (array)');
+      if (e.den !== undefined) diag('warn', 'lexicon[' + li + '].den', 'deprecated field alias: use "denotation"');
+      if (e.display !== undefined) diag('warn', 'lexicon[' + li + '].display', 'deprecated field alias: use "displayAs"');
+      if (e.word !== undefined && e.words === undefined) diag('warn', 'lexicon[' + li + '].word', 'deprecated field alias: use "words" (array)');
       const words = Array.isArray(e.words) ? e.words.map((w) => String(w).trim()).filter(Boolean)
         : String(e.words || e.word || '').split(',').map((w) => w.trim()).filter(Boolean);
       const src = String(e.denotation || e.den || '').trim();
@@ -2021,27 +2021,27 @@
     const groupKeys = new Set((obj.exercises || []).map(idIn).filter(Boolean)), seenGroups = new Set();
     (obj.exercises || []).forEach((g, gi) => {
       const gpath = 'exercises[' + gi + ']';
-      if (g.directions !== undefined && g.instructions === undefined) diag('warn', gpath + '.directions', 'deprecated field alias — use "instructions"');
+      if (g.directions !== undefined && g.instructions === undefined) diag('warn', gpath + '.directions', 'deprecated field alias: use "instructions"');
       let gid = null;
       if (g.id !== undefined) {
         if (typeof g.id === 'string' && STABLE_ID_RE.test(g.id)) gid = g.id;
-        else diag('warn', gpath + '.id', 'invalid id (allowed: 1–32 chars of A–Z a–z 0–9 _ -) — positional fallback used');
-      } else diag('warn', gpath, 'missing stable id — inserting or reordering exercises will scramble saved student progress');
-      if (gid && seenGroups.has(gid)) diag('warn', gpath + '.id', 'the id "' + gid + '" is used twice — saved progress of the two exercises would be mixed up');
+        else diag('warn', gpath + '.id', 'invalid id (allowed: 1–32 chars of A–Z a–z 0–9 _ -): positional fallback used');
+      } else diag('warn', gpath, 'missing stable id: inserting or reordering exercises will scramble saved student progress');
+      if (gid && seenGroups.has(gid)) diag('warn', gpath + '.id', 'the id "' + gid + '" is used twice: saved progress of the two exercises would be mixed up');
       if (gid) seenGroups.add(gid);
       const group = { id: gid || byPlace('g', gi, groupKeys), kind: 'tree', title: g.title || '', directions: g.instructions || g.directions || '', problems: [] };
       const rawItems = g.derivations || g.items || g.trees || [];
-      if (!g.derivations && !g.items && g.trees) diag('warn', gpath + '.trees', 'deprecated field alias — use "derivations"');
+      if (!g.derivations && !g.items && g.trees) diag('warn', gpath + '.trees', 'deprecated field alias: use "derivations"');
       const itemKeys = new Set(rawItems.map(idIn).filter(Boolean).map((x) => itemKey(group.id, x))), seenItems = new Set();
       rawItems.forEach((item, pi) => {
         const ipath = gpath + '.derivations[' + pi + ']';
-        if (item.target !== undefined && item.targets === undefined) diag('warn', ipath + '.target', 'deprecated field alias — use "targets" (array)');
+        if (item.target !== undefined && item.targets === undefined) diag('warn', ipath + '.target', 'deprecated field alias: use "targets" (array)');
         let iid = null;
         if (item.id !== undefined) {
           if (typeof item.id === 'string' && STABLE_ID_RE.test(item.id)) iid = item.id;
-          else diag('warn', ipath + '.id', 'invalid id (allowed: 1–32 chars of A–Z a–z 0–9 _ -) — positional fallback used');
-        } else diag('warn', ipath, 'missing stable id — inserting or reordering derivations will scramble saved student progress');
-        if (iid && seenItems.has(iid)) diag('warn', ipath + '.id', 'the id "' + iid + '" is used twice in this exercise — saved progress of the two derivations would be mixed up');
+          else diag('warn', ipath + '.id', 'invalid id (allowed: 1–32 chars of A–Z a–z 0–9 _ -): positional fallback used');
+        } else diag('warn', ipath, 'missing stable id: inserting or reordering derivations will scramble saved student progress');
+        if (iid && seenItems.has(iid)) diag('warn', ipath + '.id', 'the id "' + iid + '" is used twice in this exercise: saved progress of the two derivations would be mixed up');
         if (iid) seenItems.add(iid);
         if (item.targetsShown !== undefined && item.targetsShown !== 'names' && item.targetsShown !== 'count') diag('warn', ipath + '.targetsShown', 'must be "names" or "count"; read as "names"');
         if (item.targetsRoutes !== undefined && item.targetsRoutes !== 'any' && item.targetsRoutes !== 'both') diag('warn', ipath + '.targetsRoutes', 'must be "any" or "both"; read as "any"');
@@ -2058,7 +2058,7 @@
           }
           tgts.forEach((ts, ti) => {
             const r = readTarget(set, ts);
-            if (!r.term) diag('error', ipath + '.targets[' + ti + ']', 'target does not parse — the grader could not check answers against it: ' + (r.err || ''));
+            if (!r.term) diag('error', ipath + '.targets[' + ti + ']', 'target does not parse, so the grader could not check answers against it: ' + (r.err || ''));
           });
         }
         group.problems.push({ id: iid ? itemKey(group.id, iid) : byPlace(group.id + 'p', pi, itemKeys), kind: 'tree', tree: String(item.tree || '').trim(),
@@ -2397,7 +2397,7 @@
   // the snippet is self-documenting.
   const LATEX_PREAMBLE_NOTE = [
     '% ============================================================',
-    '% COMPOSE derivation export — compose.tstephen.com',
+    '% COMPOSE derivation export: compose.tstephen.com',
     '% Requires in your document preamble:',
     '%   \\usepackage{forest}',
     '%   \\newcommand{\\cnode}[1]{{\\sffamily #1}}          % category label',

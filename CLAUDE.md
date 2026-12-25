@@ -46,6 +46,7 @@ Champollion's *Invitation to Formal Semantics*.
   British spelling. Verbatim quotes keep the source's wording and spelling, and
   code identifiers and the papers' defined terms are untouched. Lint with
   `node scripts/claudism-grep.mjs [--readings] [<key> …]` before committing.
+  `test/schema-check.mjs` fails on an em-dash in any text the site shows (S190).
 
 ## Architecture (hosted V1.2 — LIVE at compose.tstephen.com)
 

@@ -382,6 +382,7 @@ Suites: regression 3730+331, schema 46+2, latex 1657, notes 124, server 219; che
 - **2026-12-22 — S118 (a class code is kept through sign-up; on branch `s118-class-code`).** S117 is merged (#30) and live. A new student who entered a class code read "No library set matches that code", was sent to a page that opened on Log in, and after registering landed on the demo with the code gone (F1 of the review). DONE: the dialog offers Create an account and Log in; the code is kept meanwhile, shown on the sign-in page, and redeemed as soon as the student is signed in; the first worksheet of the class then opens, as a library code opens its own. The same when a signed-in student enters a class code, and from a `/?code=` link, which no longer needs a press on Unlock. A code no class has comes back in the dialog, to be corrected, after the account is made (the server is not asked about a code before sign-in, so that codes cannot be tried without an account). A reload half way keeps the code; closing the dialog or going back from the sign-in page drops it. The invite-code field is not offered beside a class code. ALSO: the last-open worksheet of a class is open again on the next visit (it fell back to *Frodo runs*), and the account page says that a class code needs an account. No server change. CHECKED: `npm test` green; headless Chrome against a local PocketBase: new and returning students, typed and by link, desktop, tablet and phone; a wrong code; an email that has an account; a reload half way; giving up; a class with no worksheets; `my-classes` answers out of order. Not tried on a real phone. NEXT, from the review: a test that opens the site in a browser (H1), then fixed ids for the library's exercises (R1). A2 (progress passes between students on a shared computer) is still open and matters more once students have accounts.
 - **2026-12-22 — S119 (a shown answer does not solve an exercise; on branch `s119-answer-shown`).** S118 is merged (#31) and live. Show answer, after the last hint, filled in the tree and ticked the exercise (T2 of the review). DONE: each step it fills in is marked `given` (`give`, `hasGiven`, readings.js), and a derivation that holds such a step solves nothing and finds no reading, over a reload too. The dock says so and offers Start again. Working every step takes the marks away, so a real solve after a shown answer counts; an exercise solved before keeps its tick. The same for Reveal solution in teacher mode, and for a structure that does not compose. Ticks given by shown answers before this change stay. TESTS: `test/readings.mjs` (the marks). CHECKED: `npm test` green; headless Chrome at desktop and phone size: shown, reloaded, one step worked again, started again and solved, shown after solving, a type mismatch, a sentence with two readings. OWNER DECISIONS: the shared-computer change (A2 of the review) is not wanted for now. General hints and diagnosis (T3, and the vague refusals) are under discussion: a prototype outside the repository measured what the solver can give without handwriting.
 - **2026-12-24 — S171 (reading notes for Coppock & Champollion chapters 9 to 12; on branch `s171-reading-cc9-12`, which stands on S170).** OWNER ASK: as S170. The twenty worksheets with keys `ch10` to `ch13` had no notes; each has them now, `compose/reading/<key>.md`, 29 to 59 lines on the sparse template of S69, written from the authors' draft of 2 September 2026 with its section and example numbers. Every exercise points at a section of its notes (`reading.section`), and every group has a line. The notes say where the engine writes a thing another way (`≤` for the book's part sign, the world and the event as first arguments, `∂` for a superscript) and which entries are the set's and not the book's: the collective verb, the Davidsonian lexicon of §10.1, adverbs on the event-quantifier approach, `PAST*`, *hopes*, *allowed to*. CORRECTED on the way, in the worksheets: Exercise 10 on `PAST*` is in §11.2.5 of the draft, where three worksheets said §11.5; and ch13.3 group A said that a sentence with a definite is false in a world with no ring, where the book's ι leaves it undefined (§8.3.1). CHECKED: each quotation against the text of the draft (none over fourteen words); each λ-term against the lexicon of its worksheet; each set of notes drawn in the app. The owner still reads them. The bundle is rebuilt.
+- **2026-12-25 — S190 (no em-dashes in the site's words, and the guide's pictures retaken; on branch `s190-dashes-and-pictures`).** S185 is merged (#86). OWNER ASK: the em-dashes in the app's messages, and the pictures of the guide. (1) *The dashes.* Some 210 texts reworded: the app, the editor, the dashboard, the server's messages, Help, the guide, /about, /files, the Accessibility page and the README. FOUND: 24 hints of ch6.1 and ch7.1 and six elsewhere had them, since the lint did not read hints; it does now. The titles of pages end in · COMPOSE, and the citation on /about has a comma, as CITATION.cff has. `test/schema-check.mjs` fails on an em-dash in a script (its comments left out by esbuild), in a page body or in a worksheet; a dash alone, for a missing value, may stand, and quotations in readings are left to the lint. (2) *The pictures.* All 21 pictures and the five videos of the guide and of Help are taken again. The scripts of the videos were mended: the one on a transitive verb ended under a card, and the one on the editor added an empty exercise. (3) *The guide's text.* The ten faults listed in §15 after S188 are put right, and the signs before the names of buttons are gone (§15, 11). The numbers of worksheets and bundles are counted by the build (`<!--n:worksheets-->`).
 - **2026-12-25 — S189 (a privacy page, and what is kept is deleted in time; on branch `s189-privacy`).** OWNER ASK: is there GDPR information, is the site compliant, and is there a page that explains it? There was a paragraph on About. OWNER DECISIONS: build the page, name Thomas as responsible, mark what only he can confirm, take the Google Fonts calls out, feedback goes a year after it is dealt with and an account after three years unused. **The page:** `/privacy/` (`build/privacy-body.html`), with what a notice under Article 13 has to say: controller, purposes, lawful bases, recipients, periods, rights, the Data Protection Commission; and browser storage. Linked from sign-up, the dashboard's Register, the feedback form, Help (the app and the phone's Menu), the footers and the sitemap. The gaps marked for the owner are filled from his answers: Trinity has no part in it, the server is in Falkenstein, Hetzner's data processing agreement is accepted. A new `.to-confirm` mark makes the build warn and the server suite fail. **Deleting:** migration 1751700018 adds `users.last_used` (the day, noted at sign-in and at auth-refresh) and `feedback.done_at`, both counted from the day it runs, so nothing goes in the first year; `retention.pb.js` runs at 03:40, 200 of each at most. Never an account with versions, DACE's, or with `feedback_admin` or `study_admin`. No warning is sent, since the server sends no email; the page says so. **Fonts:** the four files of `dist/` and the page exported from the notes editor carry the Latin faces inside them (about 260 KB and 200 KB) where they called Google. `compose/*.html` and `compose/website/`, which are not published, still name Google. He keeps no copy of the backups himself, so the page's "within two weeks" holds; DEPLOY §8 now says what a copy would mean.
 - **2026-12-25 — S188 (type shifts an author defines; on branch `s188-author-shifts`, which stands on S187).** S186 and S187 are pushed, not merged. OWNER ASK: push, then the type shifts. DONE: (a) **The format**: `rules.ownShifts`, each with a name, a type from and a type to, a function, and a line in words. A Greek letter stands for any type, so Geach, Jacobson's z and Lift over any type can be written. (b) **The check**: the function's most general type has to agree with the types stated (`readOwnShift`), and each way it does not is named at its field, in the editor and by the server on a hosted save. A type the function settles need not be written. (c) **For the student** it stands beside the other shifts, in the chooser, the Rules tab and the cards; the red X, the pointer, the meanings found for a target, the readings and the lighting count it. (d) **The editor**: + Define a type shift opens a box with four to start from, the messages as one types, and what the shift makes of the entries in the lexicon. The check of a worksheet has it too. CHECKED: the suites, with the new `test/own-shifts.mjs`, where the built-in shifts are defined again and agree with ours on the library's entries; two new journeys, desk and phone, in the three engines. The guide's pictures of the editor are retaken and show **Check**, **+ From a worksheet** and **+ Define a type shift** (`capture-guide.mjs editor`). NOT CHECKED: a real phone. SEEN AND LEFT: a shifted word shows its meaning before the shift, as it did before (noted in S146). NEXT: rules of composition an author defines, which take two daughters, are left for COMPOSE 2.0 (owner, 25 December); offered, a table that tests a whole fragment.
 - **2026-12-25 — S187 (a word with several entries; on branch `s187-several-entries`, which stands on S186).** OWNER ASK: words with several entries in a worksheet of our own, the student choosing between them. DONE: (a) **The format**: `"alternative": true` on an entry puts it beside the other entries of its words, in `set.lexAlts`, where Lambda Calculator files have theirs (S91). Without it the last entry holds, so nothing that exists reads differently. (b) **The tree**: the leaf asks for an entry; another can be chosen later, which clears what stands over it; the Lexicon tab numbers the entries and lights the leaves that have the one pointed at. Show answer takes the entries that give a reading still to find. (c) **Readings**: two entries can give one tree two readings. Each says which entry gave it, and the word asks again for the next. (d) **Help**: once every rule at a node is refused, the pointer names a word whose other entry composes, with a button to it; a derivation that misses its target points at the entry chosen. Lambda Calculator files have both now. (e) **The editor**: a word entered twice offers **Let students choose**; the meanings under a tree are named by their entries (*him as k*) and can be used as readings; the check and + From a worksheet know such entries. Found on the way: a row's type was looked up by its word, so the first of two rows showed the type of the second. CHECKED: the suites, with the new `test/several-entries.mjs`; two new journeys, on a desk and on a phone, in the three engines. NOT CHECKED: a real phone. The library is unchanged: it tells senses apart in the tree (`might_EPIST`, `might_CIRC`). NEXT, offered: type shifts an author defines.
@@ -730,62 +731,13 @@ quote and a count, which marking a word does not change).
 needs the log, and a line on About.
 
 
-## 15. The instructor guide: what is out of date (checked after S188, 25 December 2026)
+## 15. The instructor guide
 
-Every picture was taken again from the build of this branch and laid beside the
-one the guide shows, and the text of `build/guide-body.html` was read against the
-code. Nothing below is put right yet, apart from the five pictures of the editor,
-which S188 retook.
+Put right in S190: every picture and video in `server/guide-assets/` was taken again
+and the text read against the code. Not checked: the reference for the notes' syntax,
+construct by construct, and `/dash`.
 
-**Pictures to take again.** All in `server/guide-assets/`.
-
-| Picture | What is old in it |
-|---|---|
-| `mobile-view` | The phone's exercise before S184: no arrows beside the number, a bar for what is solved, and the map of the tree without its labels. The furthest from the site as it is |
-| `files-page` | Lists the von Fintel & Heim bundle, which is held (S175), and old worksheets and counts |
-| `my-versions`, `assign-page` | List von Fintel & Heim in the Full library, which is held; 79 worksheets where there are 75; old titles and counts; no colours of the books |
-| `root-starter`, `card` | Getting Started with 4 exercises; it has 7, and hints (S181) |
-| `student-view`, `rules-panel`, `rule-dock`, `hint`, `notes-panel` | Old titles (§7.2 for §7.1–7.2) and counts, no colours of the books, and in `notes-panel` the old wording of the reading |
-| `mobile-home`, `mobile-sheet` | Old titles and counts, no colours of the books |
-| `student-version` | 18 exercises where there are 20, and an old title |
-| `tablet-view`, `signin` | The old title or the old count of Getting Started, and nothing else |
-
-How: `npm run build:server`, then `capture-guide.mjs` for `student`, `card`, `pages`,
-`mobile` and `tablet`, and `capture-dash.mjs`. The `mobile` scene stops as it is: it
-looks for a worksheet with §7.2 in its title, which is now §7.1–7.2. Puppeteer is
-not among the packages of the repository and has to be installed first.
-
-**Videos to record again.** All five are from S143 (`capture-walkthroughs.mjs`).
-
-- `wt-editor` (the guide): the editor without Check, From a worksheet, Define a type
-  shift, EFA, and the shifts for thematic roles and possession.
-- `wt-host` (the guide): 51 worksheets, with the old sections of chapter 6.
-- `wt-first`, `wt-tv`, `wt-pm` (Help's guides): Getting Started with 4 exercises, and
-  the sidebar before the codes used became one row (S170).
-
-**Text to put right.**
-
-1. *Pages on this site*, `/files`: "All 78 built-in worksheets and the four whole-book
-   bundles". There are 74 and three while von Fintel & Heim is held. Better counted by
-   the build than typed.
-2. *The editor surface*: "the five composition rules (FA, PM, NN, PA, IFA)". There are
-   six, with Extensionalizing Function Application (EFA).
-3. *The editor surface*: the families of type shifts leave out Thematic roles and
-   Possession.
-4. *Saving and exporting*: the header buttons leave out Check.
-5. *What students see*, the palette: "the §10 worksheets show ∗ ⊕ ≤". Since S177 the
-   plurals are chapter 9, and chapter 10 is events.
-6. *What students see*, the View menu: the list leaves out Open a card on hover, which
-   the section on cards does have.
-7. *Getting material to students*, the codes: the list of whole collections leaves out
-   Altshuler, Parsons & Schwarzschild (JEF75G), and the list of chapters its three.
-8. The caption of `hint`: "The built-in ch6 and ch7.1 worksheets ship two hints per
-   derivation". Of chapter 6 only `ch6.1-fa` and `ch6.2-quant` have hints, and not on
-   every derivation. Getting Started has them too.
-9. The captions of `rules-panel`, `hint` and `notes-panel` call the worksheet §7.2 or §7.
-10. *Hosting for a class*: "in your own sidebar under Worksheets → My versions". My
-    versions is a heading of its own there.
-11. The signs ⇗ ⌗ ⧉ ↻ ✎ ☑ before the names of buttons: the interface has drawn icons
-    since S102, so a reader looks for a sign that is not there.
-
-Not checked: the reference for the notes' syntax, construct by construct, and `/dash`.
+To take them again: `PUPPETEER_SKIP_DOWNLOAD=1 npm i --no-save puppeteer`, then
+`npm run build:server`, `capture-guide.mjs` for `student`, `card`, `pages`, `mobile`,
+`tablet` and `editor`, `capture-dash.mjs`, and `capture-walkthroughs.mjs` for its five
+scenes, with `PUPPETEER_EXECUTABLE_PATH` set to a Chromium.

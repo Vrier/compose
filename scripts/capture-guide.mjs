@@ -157,7 +157,7 @@ if (SCENE === 'student') {
   });
   await page.goto(B + '/', { waitUntil: 'networkidle2' });
   await page.waitForFunction(() => document.querySelectorAll('.mb-wsrow').length > 3, { timeout: 20000 });
-  await clickText('.mb-wsrow', '§7.2');
+  await clickText('.mb-wsrow', '§7.1');
   await sleep(700);
   await shot('mobile-sheet');
   await clickText('.mb-go', 'Continue');
@@ -190,7 +190,7 @@ if (SCENE === 'student') {
   await clickText('button', 'File');
   await clickText('button', 'New worksheet');
   await sleep(400);
-  await setVal('.fe-title-input', 0, 'Week 3 — Transitive verbs');
+  await setVal('.fe-title-input', 0, 'Week 3: Transitive verbs');
   await clickText('button.fe-vt-toggle', 'Constants');
   await sleep(200);
   await clickText('button', '+ Add constant');

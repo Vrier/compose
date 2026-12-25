@@ -203,8 +203,8 @@
           "tree": "[.t [.DP John ] [.Pred [.Cop is ] [.DP [.Det a ] [.CN man ] ] ] ]",
           "sentence": "John is a man.",
           "hints": [
-            "a man is a quantifier λY.∃x[man(x) ∧ Y(x)] — but is wants a predicate. Apply the BE shift.",
-            "BE(⟦a man⟧) = λx.∃y[man(y) ∧ y = x] = λx.man(x) — Partee's computation (21): BE(a man) = man."
+            "a man is a quantifier λY.∃x[man(x) ∧ Y(x)], and is takes a predicate. Apply the BE shift.",
+            "BE(⟦a man⟧) = λx.∃y[man(y) ∧ y = x] = λx.man(x), Partee's computation (21): BE(a man) = man."
           ],
           "targets": [
             "man(j)"

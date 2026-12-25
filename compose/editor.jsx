@@ -26,21 +26,21 @@ const VAR_PRESETS = [
 ];
 // Curated type menu for the variable-types dropdown (value is engine notation).
 const TYPE_OPTIONS = [
-  { v: 'e', l: 'e — entity' },
-  { v: 't', l: 't — truth value' },
-  { v: 'v', l: 'v — event' },
-  { v: 's', l: 's — world' },
-  { v: 'i', l: 'i — time' },
-  { v: '<e,t>', l: '⟨e,t⟩ — predicate' },
-  { v: '<v,t>', l: '⟨v,t⟩ — event predicate' },
-  { v: '<i,t>', l: '⟨i,t⟩ — temporal predicate' },
-  { v: '<s,t>', l: '⟨s,t⟩ — proposition' },
-  { v: '<e,e>', l: '⟨e,e⟩ — function on entities' },
-  { v: '<e,<e,t>>', l: '⟨e,⟨e,t⟩⟩ — transitive relation' },
-  { v: '<<e,t>,t>', l: '⟨⟨e,t⟩,t⟩ — generalised quantifier' },
-  { v: '<<e,t>,<e,t>>', l: '⟨⟨e,t⟩,⟨e,t⟩⟩ — predicate modifier' },
-  { v: '<<e,t>,<<e,t>,t>>', l: '⟨⟨e,t⟩,⟨⟨e,t⟩,t⟩⟩ — determiner' },
-  { v: '<s,<e,t>>', l: '⟨s,⟨e,t⟩⟩ — property intension' },
+  { v: 'e', l: 'e: entity' },
+  { v: 't', l: 't: truth value' },
+  { v: 'v', l: 'v: event' },
+  { v: 's', l: 's: world' },
+  { v: 'i', l: 'i: time' },
+  { v: '<e,t>', l: '⟨e,t⟩: predicate' },
+  { v: '<v,t>', l: '⟨v,t⟩: event predicate' },
+  { v: '<i,t>', l: '⟨i,t⟩: temporal predicate' },
+  { v: '<s,t>', l: '⟨s,t⟩: proposition' },
+  { v: '<e,e>', l: '⟨e,e⟩: function on entities' },
+  { v: '<e,<e,t>>', l: '⟨e,⟨e,t⟩⟩: transitive relation' },
+  { v: '<<e,t>,t>', l: '⟨⟨e,t⟩,t⟩: generalised quantifier' },
+  { v: '<<e,t>,<e,t>>', l: '⟨⟨e,t⟩,⟨e,t⟩⟩: predicate modifier' },
+  { v: '<<e,t>,<<e,t>,t>>', l: '⟨⟨e,t⟩,⟨⟨e,t⟩,t⟩⟩: determiner' },
+  { v: '<s,<e,t>>', l: '⟨s,⟨e,t⟩⟩: property intension' },
 ];
 const TYPE_OPTION_SET = new Set(TYPE_OPTIONS.map(o => o.v));
 
@@ -260,7 +260,7 @@ function VarTypesPanel({ vars, setVars }) {
             onClick={() => add(p.letters, p.type)}>+ {p.label}</button>
         ))}
       </div>
-      <div className="fe-vt-hint">Types: <code>e</code>, <code>t</code>, <code>v</code> events, <code>s</code> worlds, <code>i</code> times — and functions like <code>&lt;e,t&gt;</code> or <code>&lt;&lt;e,t&gt;,t&gt;</code>.</div>
+      <div className="fe-vt-hint">Types: <code>e</code>, <code>t</code>, <code>v</code> events, <code>s</code> worlds, <code>i</code> times, and functions like <code>&lt;e,t&gt;</code> or <code>&lt;&lt;e,t&gt;,t&gt;</code>.</div>
       </>)}
     </div>
   );
@@ -667,7 +667,7 @@ function DerivationRow({ item, id, set, allow, lex, sections, drawn, labels, onC
             <span className="lab">{icoL('file-text', 13)}§</span>
             <select className="fe-sec-sel" value={item.section || ''} title="Link this exercise to a notes section" aria-label="Notes section"
               onChange={e => onChange({ section: e.target.value })}>
-              <option value="">— none —</option>
+              <option value="">none</option>
               {sections.map(s => <option key={s.key} value={s.key}>{s.key} · {s.title.replace(/^\s*§?\s*[0-9.]+\s*/, '').slice(0, 22)}</option>)}
             </select>
           </span>
@@ -1323,7 +1323,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
   async function saveToServer(over) {
     const H = hosted;
     if (!H) return;
-    if (!hostedToken) { setSrvMsg({ kind: 'err', msg: 'Not signed in — sign in and try again.' }); return; }
+    if (!hostedToken) { setSrvMsg({ kind: 'err', msg: 'Not signed in. Sign in and try again.' }); return; }
     setSrvBusy(true); setSrvMsg(null);
     try {
       const text = generateJSON(state);
@@ -1467,19 +1467,19 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
             </span>
             {hosted && (
               <button className="btn-primary fe-export-btn" onClick={() => checked('Save to server', () => goRef.current.save())} disabled={srvBusy || checking}
-                title={'Save this worksheet into the hosted version "' + hosted.title + '" — students see the change immediately'}>
+                title={'Save this worksheet into the hosted version "' + hosted.title + '". Students see the change immediately'}>
                 {srvBusy ? '⟳ Saving…' : <>{icoL('upload-cloud')}Save to server</>}
               </button>
             )}
             {canShare && onShare && (
               <button className="btn-primary fe-share-btn" disabled={shareBusy || checking || (!hosted && noTrees)}
                 onClick={() => (hosted ? share() : checked('Host & get code', () => goRef.current.share()))}
-                title={hosted ? 'Show this version\'s unlock code and QR to share with students' : 'Host this worksheet now and get its unlock code + QR — one click'}>
+                title={hosted ? 'Show this version\'s unlock code and QR to share with students' : 'Host this worksheet now and get its unlock code and QR in one click'}>
                 {shareBusy ? '⟳ …' : <>{icoL('share')}{hosted ? 'Share · code + QR' : 'Host & get code'}</>}
               </button>
             )}
             {srvMsg && srvMsg.kind !== 'conflict' && <span className={srvMsg.kind === 'ok' ? 'fe-srv-ok' : 'fe-srv-err'} onClick={() => setSrvMsg(null)}>{srvMsg.msg}</span>}
-            <button className="icon-btn" onClick={minimize} aria-label="Minimise editor" title="Minimise — keep editing later from the floating tab">–</button>
+            <button className="icon-btn" onClick={minimize} aria-label="Minimise editor" title="Minimise, and keep editing later from the floating tab">–</button>
             <button className="icon-btn" onClick={onClose} aria-label="Close">✕</button>
           </div>
         </div>

@@ -1,6 +1,6 @@
 aps3.2-quantifiers | i-d1 | \mathit{Sang}(\mathit{Bruce})
 aps3.2-quantifiers | i-d1 | F | % ============================================================
-aps3.2-quantifiers | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+aps3.2-quantifiers | i-d1 | F | % COMPOSE derivation export: compose.tstephen.com
 aps3.2-quantifiers | i-d1 | F | % Requires in your document preamble:
 aps3.2-quantifiers | i-d1 | F | %   \usepackage{forest}
 aps3.2-quantifiers | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -39,7 +39,7 @@ aps3.3-scope | i-d2 | UNSOLVED
 aps3.3-scope | i-d3 | UNSOLVED
 aps3.3-scope | i-d1 | [\exists x\colon \mathit{Bottle}(x)](\mathit{Fell}(x))
 aps3.3-scope | i-d1 | F | % ============================================================
-aps3.3-scope | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+aps3.3-scope | i-d1 | F | % COMPOSE derivation export: compose.tstephen.com
 aps3.3-scope | i-d1 | F | % Requires in your document preamble:
 aps3.3-scope | i-d1 | F | %   \usepackage{forest}
 aps3.3-scope | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -72,7 +72,7 @@ aps3.3-scope | i-d1 | UNSOLVED
 aps3.3-scope | i-d2 | UNSOLVED
 aps3.4-adjectives | i-d1 | [\mathrm{No}\,x\colon (\mathit{Cheerful} \sqcap \mathit{Sailor})(x)]([\forall y\colon (\mathit{Museum} \sqcap \mathit{In}(\mathit{Texas}))(y)](\mathit{Visited}(y)(x)))
 aps3.4-adjectives | i-d1 | F | % ============================================================
-aps3.4-adjectives | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+aps3.4-adjectives | i-d1 | F | % COMPOSE derivation export: compose.tstephen.com
 aps3.4-adjectives | i-d1 | F | % Requires in your document preamble:
 aps3.4-adjectives | i-d1 | F | %   \usepackage{forest}
 aps3.4-adjectives | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -126,7 +126,7 @@ aps3.4-adjectives | i-d4 | (\mathit{Fly} \sqcap \mathit{To}(\mathit{Bombay}))(\m
 aps3.4-adjectives | i-d5 | UNSOLVED
 aps3.4-modifiers | i-d1 | (\mathit{Sang} \sqcap \mathit{Quiet})(\mathit{Jack})
 aps3.4-modifiers | i-d1 | F | % ============================================================
-aps3.4-modifiers | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+aps3.4-modifiers | i-d1 | F | % COMPOSE derivation export: compose.tstephen.com
 aps3.4-modifiers | i-d1 | F | % Requires in your document preamble:
 aps3.4-modifiers | i-d1 | F | %   \usepackage{forest}
 aps3.4-modifiers | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -162,7 +162,7 @@ aps3.5-relatives | i-d1 | UNSOLVED
 aps3.5-relatives | i-d2 | UNSOLVED
 aps3.6-coordination | i-d1 | (\lnot (\mathit{Dance}(\mathit{Aparajita})) \mathbin{\&} \lnot (\mathit{Sing}(\mathit{Gadarine})))
 aps3.6-coordination | i-d1 | F | % ============================================================
-aps3.6-coordination | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+aps3.6-coordination | i-d1 | F | % COMPOSE derivation export: compose.tstephen.com
 aps3.6-coordination | i-d1 | F | % Requires in your document preamble:
 aps3.6-coordination | i-d1 | F | %   \usepackage{forest}
 aps3.6-coordination | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -203,7 +203,7 @@ aps3.7-pronouns | i-d1 | UNSOLVED
 aps3.7-pronouns | i-d2 | UNSOLVED
 aps3.7-pronouns | i-d1 | (\mathit{Tickled}(\mathit{Stanley})(\mathit{Phil}) \mathbin{\&} \mathit{Poked}(x)(\mathit{Liz}))
 aps3.7-pronouns | i-d1 | F | % ============================================================
-aps3.7-pronouns | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+aps3.7-pronouns | i-d1 | F | % COMPOSE derivation export: compose.tstephen.com
 aps3.7-pronouns | i-d1 | F | % Requires in your document preamble:
 aps3.7-pronouns | i-d1 | F | %   \usepackage{forest}
 aps3.7-pronouns | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -236,7 +236,7 @@ aps3.7-pronouns | i-d3 | \mathit{Met}(\mathit{NormanBaldy})(y)
 aps3.7-pronouns | i-d1 | UNSOLVED
 aps4.1-events | i-d1 | [\exists e\colon \mathit{Event}(e)]((\mathit{Agent}(\mathit{Jill}) \sqcap (\mathit{Called} \sqcap \mathit{Patient}(\mathit{Jack})))(e))
 aps4.1-events | i-d1 | F | % ============================================================
-aps4.1-events | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+aps4.1-events | i-d1 | F | % COMPOSE derivation export: compose.tstephen.com
 aps4.1-events | i-d1 | F | % Requires in your document preamble:
 aps4.1-events | i-d1 | F | %   \usepackage{forest}
 aps4.1-events | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -279,7 +279,7 @@ aps4.1-events | i-d1 | UNSOLVED
 aps4.1-events | i-d1 | UNSOLVED
 aps4.5-states | i-d1 | [\exists s\colon \mathit{State}(s)]((\mathit{Hold}(\mathit{Natchaya}) \sqcap \mathit{Nervous})(s))
 aps4.5-states | i-d1 | F | % ============================================================
-aps4.5-states | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+aps4.5-states | i-d1 | F | % COMPOSE derivation export: compose.tstephen.com
 aps4.5-states | i-d1 | F | % Requires in your document preamble:
 aps4.5-states | i-d1 | F | %   \usepackage{forest}
 aps4.5-states | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -307,7 +307,7 @@ aps4.5-states | i-d1 | UNSOLVED
 aps4.5-states | i-d2 | [\exists s\colon \mathit{State}(s)](((\mathit{Hold}(x) \sqcap \mathit{Completed}) \sqcap \mathit{By}(\mathit{NinePM}))(s))
 aps4.6-adverbials | i-d1 | [\exists e\colon \mathit{Event}(e)](((\mathit{Agent}(\mathit{Jack}) \sqcap \mathit{Sang}) \sqcap \mathit{Quiet})(e))
 aps4.6-adverbials | i-d1 | F | % ============================================================
-aps4.6-adverbials | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+aps4.6-adverbials | i-d1 | F | % COMPOSE derivation export: compose.tstephen.com
 aps4.6-adverbials | i-d1 | F | % Requires in your document preamble:
 aps4.6-adverbials | i-d1 | F | %   \usepackage{forest}
 aps4.6-adverbials | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -348,7 +348,7 @@ aps4.6-adverbials | i-d1 | ([\exists x\colon \mathit{Politician}(x)]([\exists e\
 aps5.1-tense | i-d1 | UNSOLVED
 aps5.1-tense | i-d2 | [\exists e\colon (\mathit{Patient}(\mathit{Jack}) \sqcap \mathit{Fall})(e)](\mathit{Past}(e))
 aps5.1-tense | i-d2 | F | % ============================================================
-aps5.1-tense | i-d2 | F | % COMPOSE derivation export — compose.tstephen.com
+aps5.1-tense | i-d2 | F | % COMPOSE derivation export: compose.tstephen.com
 aps5.1-tense | i-d2 | F | % Requires in your document preamble:
 aps5.1-tense | i-d2 | F | %   \usepackage{forest}
 aps5.1-tense | i-d2 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -420,7 +420,7 @@ aps5.4-review | i-d2 | UNSOLVED
 aps5.4-review | i-d1 | UNSOLVED
 aps5.4-review | i-d1 | [\mathrm{The}\,x\colon \mathit{Reporter}(x)]([\exists y\colon (\mathit{PlaneCrash} \sqcap \mathit{On}(\mathit{Thursday}))(y)]([\exists e\colon (\mathit{Agent}(x) \sqcap (\mathit{Investigate} \sqcap \mathit{Patient}(y)))(e)]([\exists s\colon \mathit{Completed}(e)(s)](\mathit{Past}(s)))))
 aps5.4-review | i-d1 | F | % ============================================================
-aps5.4-review | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+aps5.4-review | i-d1 | F | % COMPOSE derivation export: compose.tstephen.com
 aps5.4-review | i-d1 | F | % Requires in your document preamble:
 aps5.4-review | i-d1 | F | %   \usepackage{forest}
 aps5.4-review | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -484,7 +484,7 @@ aps5.4-review | i-d2 | [\mathrm{The}\,x\colon \mathit{Reporter}(x)]([\exists y\c
 aps5.4-review | i-d3 | [\mathrm{The}\,x\colon \mathit{Reporter}(x)]([\exists y\colon \mathit{PlaneCrash}(y)]([\exists e\colon (\mathit{Agent}(x) \sqcap (\mathit{Investigate} \sqcap \mathit{Patient}(y)))(e)]([\exists s\colon (\mathit{Completed}(e) \sqcap \mathit{On}(\mathit{Thursday}))(s)](\mathit{Past}(s)))))
 bach-events | i-d1 | \mathit{new}(\iota x.\mathit{ring}(x))
 bach-events | i-d1 | F | % ============================================================
-bach-events | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+bach-events | i-d1 | F | % COMPOSE derivation export: compose.tstephen.com
 bach-events | i-d1 | F | % Requires in your document preamble:
 bach-events | i-d1 | F | %   \usepackage{forest}
 bach-events | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -529,7 +529,7 @@ bach-events | i-d3 | \lambda e.\mathit{cross}(e, j, \iota x.\mathit{street}(x))
 bach-events | i-d4 | \lambda e.\exists e'.\mathit{cross}(e', j, \iota x.\mathit{street}(x)) \land e \leq \mathit{he}(e')
 barwise-cooper | i-d1 | \forall x.\mathit{man}(x) \rightarrow \mathit{walk}(x)
 barwise-cooper | i-d1 | F | % ============================================================
-barwise-cooper | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+barwise-cooper | i-d1 | F | % COMPOSE derivation export: compose.tstephen.com
 barwise-cooper | i-d1 | F | % Requires in your document preamble:
 barwise-cooper | i-d1 | F | %   \usepackage{forest}
 barwise-cooper | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -570,7 +570,7 @@ barwise-cooper | i-d1 | \forall P.\forall Q.(\forall x.\mathit{man}(x) \rightarr
 barwise-cooper | i-d2 | \forall P.\forall Q.\lnot (\exists x.\mathit{man}(x) \land P(x)) \land (\forall x.Q(x) \rightarrow P(x)) \rightarrow \lnot (\exists x.\mathit{man}(x) \land Q(x))
 carlson-bare-plurals | i-d1 | \mathit{intelligent}(w_{0}, \mathit{jk})
 carlson-bare-plurals | i-d1 | F | % ============================================================
-carlson-bare-plurals | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+carlson-bare-plurals | i-d1 | F | % COMPOSE derivation export: compose.tstephen.com
 carlson-bare-plurals | i-d1 | F | % Requires in your document preamble:
 carlson-bare-plurals | i-d1 | F | %   \usepackage{forest}
 carlson-bare-plurals | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -616,7 +616,7 @@ carlson-bare-plurals | i-d2 | \forall x.\mathit{dog}(w_{0}, x) \rightarrow (\exi
 carlson-bare-plurals | i-d3 | (\exists z.R(z, \mathit{rb}) \land \mathit{catch}(w_{0}, \mathit{hr}, z)) \land (\exists z.R(z, \mathit{rb}) \land \mathit{catch}(w_{0}, \mathit{oz}, z))
 ch10.1-dav | g0p0 | \lambda e.\mathit{run}(e, f)
 ch10.1-dav | g0p0 | F | % ============================================================
-ch10.1-dav | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch10.1-dav | g0p0 | F | % COMPOSE derivation export: compose.tstephen.com
 ch10.1-dav | g0p0 | F | % Requires in your document preamble:
 ch10.1-dav | g0p0 | F | %   \usepackage{forest}
 ch10.1-dav | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -707,7 +707,7 @@ ch10.4-continuation | i-two-hobbits | UNSOLVED
 ch10.4-continuation | i-helps-two-orcs | UNSOLVED
 ch11.1-times | g0p0 | \partial(t_{1} < \mathit{now}) \land (\exists t'.t' \subseteq t_{1} \land \mathit{forge}(t', f, \iota x.\mathit{sword}(x)))
 ch11.1-times | g0p0 | F | % ============================================================
-ch11.1-times | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch11.1-times | g0p0 | F | % COMPOSE derivation export: compose.tstephen.com
 ch11.1-times | g0p0 | F | % Requires in your document preamble:
 ch11.1-times | g0p0 | F | %   \usepackage{forest}
 ch11.1-times | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -758,7 +758,7 @@ ch11.1-times | g3p1 | \partial(t_{1} < \mathit{now}) \land \mathit{dusk} = t_{1}
 ch11.1-times | g4p0 | \partial(t_{1} = \mathit{now}) \land (\exists t'.t' \subseteq t_{1} \land \mathit{forge}(t', f, \iota x.\mathit{sword}(x)))
 ch11.2-aspects | g0p0 | \partial(t_{1} < \mathit{now}) \land \mathit{dawn} = t_{1} \land (\exists t'.t' < t_{1} \land (\exists t_{2}.t_{2} \subseteq t' \land \mathit{forge}(t_{2}, f, \iota x.\mathit{sword}(x))))
 ch11.2-aspects | g0p0 | F | % ============================================================
-ch11.2-aspects | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch11.2-aspects | g0p0 | F | % COMPOSE derivation export: compose.tstephen.com
 ch11.2-aspects | g0p0 | F | % Requires in your document preamble:
 ch11.2-aspects | g0p0 | F | %   \usepackage{forest}
 ch11.2-aspects | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -813,7 +813,7 @@ ch11.2-aspects | g1p0 | \partial(t_{1} = \mathit{now}) \land (\exists t'.t' < t_
 ch11.2-aspects | g2p0 | \partial(t_{1} = \mathit{now}) \land (\exists t'.t' < t_{1} \land (\exists t_{2}.t' \subseteq t_{2} \land \mathit{read}(t_{2}, g, \iota x.\mathit{map}(x))))
 ch11.3-future | g0p0 | \partial(t_{1} = \mathit{now}) \land (\exists t'.t_{1} < t' \land \mathit{forge}(t', f, \iota x.\mathit{sword}(x)))
 ch11.3-future | g0p0 | F | % ============================================================
-ch11.3-future | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch11.3-future | g0p0 | F | % COMPOSE derivation export: compose.tstephen.com
 ch11.3-future | g0p0 | F | % Requires in your document preamble:
 ch11.3-future | g0p0 | F | %   \usepackage{forest}
 ch11.3-future | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -859,7 +859,7 @@ ch11.3-future | i-will-be | \partial(t_{1} = \mathit{now}) \land (\exists t'.t_{
 ch11.3-future | i-will-have-been | \partial(t_{1} = \mathit{now}) \land (\exists t'.t_{1} < t' \land (\exists t_{2}.t_{2} < t' \land (\exists t.t_{2} \subseteq t \land \mathit{forge}(t, f, \iota x.\mathit{sword}(x)))))
 ch12.1-worlds | g0p0 | \mathit{ride}(w_{0}, f)
 ch12.1-worlds | g0p0 | F | % ============================================================
-ch12.1-worlds | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch12.1-worlds | g0p0 | F | % COMPOSE derivation export: compose.tstephen.com
 ch12.1-worlds | g0p0 | F | % Requires in your document preamble:
 ch12.1-worlds | g0p0 | F | %   \usepackage{forest}
 ch12.1-worlds | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -888,7 +888,7 @@ ch12.1-worlds | g2p1 | \exists x.\mathit{elf}(w_{0}, x) \land \mathit{sing}(w_{0
 ch12.1-worlds | g2p2 | UNSOLVED
 ch12.2-modals | g0p0 | \forall w'.\mathit{acc}(w_{0}, w') \rightarrow \mathit{ride}(w', f)
 ch12.2-modals | g0p0 | F | % ============================================================
-ch12.2-modals | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch12.2-modals | g0p0 | F | % COMPOSE derivation export: compose.tstephen.com
 ch12.2-modals | g0p0 | F | % Requires in your document preamble:
 ch12.2-modals | g0p0 | F | %   \usepackage{forest}
 ch12.2-modals | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -921,7 +921,7 @@ ch12.2-modals | g2p1 | \exists w'.\mathit{circ\_acc}(w_{0}, w') \land \mathit{si
 ch12.2-modals | g2p2 | \exists w'.\mathit{epist\_acc}(w_{0}, w') \land \mathit{find}(w', \iota x.\mathit{elf}(w', x), \iota x.\mathit{ring}(w', x))
 ch12.3-intensional | g0p0 | \mathit{find}(w_{0}, f, \iota x.\mathit{ring}(w_{0}, x))
 ch12.3-intensional | g0p0 | F | % ============================================================
-ch12.3-intensional | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch12.3-intensional | g0p0 | F | % COMPOSE derivation export: compose.tstephen.com
 ch12.3-intensional | g0p0 | F | % Requires in your document preamble:
 ch12.3-intensional | g0p0 | F | %   \usepackage{forest}
 ch12.3-intensional | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -957,7 +957,7 @@ ch12.3-intensional | g2p0 | UNSOLVED
 ch12.3-intensional | g2p1 | \mathit{seek}(w_{0}, f, \lambda w_{0} \lambda x.\mathit{dragon}(w_{0}, x))
 ch12.4-haveto | g0p0 | \forall w'.R(w_{0}, w') \rightarrow \mathit{ride}(w', f)
 ch12.4-haveto | g0p0 | F | % ============================================================
-ch12.4-haveto | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch12.4-haveto | g0p0 | F | % COMPOSE derivation export: compose.tstephen.com
 ch12.4-haveto | g0p0 | F | % Requires in your document preamble:
 ch12.4-haveto | g0p0 | F | %   \usepackage{forest}
 ch12.4-haveto | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -988,7 +988,7 @@ ch12.4-haveto | g2p0 | \partial(\mathit{deontic}(R)) \land (\exists w'.R(w_{0}, 
 ch12.4-haveto | g2p1 | \partial(\mathit{deontic}(R)) \land (\exists w'.R(w_{0}, w') \land \mathit{guard}(w', s, \iota x.\mathit{gate}(w', x)))
 ch12.5-attitudes | g0p0 | \forall w'.\mathit{dox}(w_{0}, g, w') \rightarrow \mathit{ride}(w', f)
 ch12.5-attitudes | g0p0 | F | % ============================================================
-ch12.5-attitudes | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch12.5-attitudes | g0p0 | F | % COMPOSE derivation export: compose.tstephen.com
 ch12.5-attitudes | g0p0 | F | % Requires in your document preamble:
 ch12.5-attitudes | g0p0 | F | %   \usepackage{forest}
 ch12.5-attitudes | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -1027,7 +1027,7 @@ ch12.5-attitudes | g2p0 | \forall w'.\mathit{acc}(w_{0}, w') \rightarrow (\foral
 ch12.5-attitudes | g2p1 | \forall w'.\mathit{dox}(w_{0}, g, w') \rightarrow (\forall \mathit{w''}.\mathit{acc}(w', \mathit{w''}) \rightarrow \mathit{sing}(\mathit{w''}, s))
 ch12.6-dere | i-every-hobbit | \forall w'.\mathit{dox}(w_{0}, s, w') \rightarrow (\forall x.\mathit{hobbit}(w', x) \rightarrow \mathit{find}(w', x, \iota x.\mathit{ring}(w', x)))
 ch12.6-dere | i-every-hobbit | F | % ============================================================
-ch12.6-dere | i-every-hobbit | F | % COMPOSE derivation export — compose.tstephen.com
+ch12.6-dere | i-every-hobbit | F | % COMPOSE derivation export: compose.tstephen.com
 ch12.6-dere | i-every-hobbit | F | % Requires in your document preamble:
 ch12.6-dere | i-every-hobbit | F | %   \usepackage{forest}
 ch12.6-dere | i-every-hobbit | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -1081,7 +1081,7 @@ ch12.6-dere | i-necessarily | \forall w'.\mathit{acc}(w_{0}, w') \rightarrow (\e
 ch12.6-dere | i-he-wants | UNSOLVED
 ch12.7-worlds-times | g0p0 | \partial(t_{1} < \mathit{now}) \land \mathit{dawn} = t_{1} \land (\exists t'.t' \subseteq t_{1} \land \mathit{ride}(w_{0}, t', f))
 ch12.7-worlds-times | g0p0 | F | % ============================================================
-ch12.7-worlds-times | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch12.7-worlds-times | g0p0 | F | % COMPOSE derivation export: compose.tstephen.com
 ch12.7-worlds-times | g0p0 | F | % Requires in your document preamble:
 ch12.7-worlds-times | g0p0 | F | %   \usepackage{forest}
 ch12.7-worlds-times | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -1129,7 +1129,7 @@ ch12.7-worlds-times | g2p0 | \partial(t_{1} < \mathit{now}) \land (\forall w'.\m
 ch12.7-worlds-times | g2p1 | \partial(t_{1} < \mathit{now}) \land (\forall w'.\mathit{boul}(w_{0}, f, w') \rightarrow \mathit{dawn} = t_{1} \land (\exists t'.t' \subseteq t_{1} \land \mathit{ride}(w', t', s)))
 ch13.1-modality | i-frodo-rode | t_{1} < \mathit{now} : \lambda w.\exists t'.t' \subseteq t_{1} \land \mathit{ride}(w, t', f)
 ch13.1-modality | i-frodo-rode | F | % ============================================================
-ch13.1-modality | i-frodo-rode | F | % COMPOSE derivation export — compose.tstephen.com
+ch13.1-modality | i-frodo-rode | F | % COMPOSE derivation export: compose.tstephen.com
 ch13.1-modality | i-frodo-rode | F | % Requires in your document preamble:
 ch13.1-modality | i-frodo-rode | F | %   \usepackage{forest}
 ch13.1-modality | i-frodo-rode | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -1173,7 +1173,7 @@ ch13.1-modality | i-has-to-guard | t_{1} = \mathit{now} : \lambda w.\forall w'.\
 ch13.1-modality | i-had-to-guard | t_{1} < \mathit{now} : \lambda w.\forall w'.\mathit{R\_deon}(w, t_{1}, w') \rightarrow (\exists t'.t_{1} < t' \land (\exists t_{2}.t_{2} \subseteq t' \land \mathit{guard}(w', t_{2}, s, f)))
 ch13.2-content | i-belief-king | \iota x.\mathit{belief}(x) \land \mathit{cont}(x) = (\lambda w_{0}.\mathit{king}(w_{0}, \mathit{st}))
 ch13.2-content | i-belief-king | F | % ============================================================
-ch13.2-content | i-belief-king | F | % COMPOSE derivation export — compose.tstephen.com
+ch13.2-content | i-belief-king | F | % COMPOSE derivation export: compose.tstephen.com
 ch13.2-content | i-belief-king | F | % Requires in your document preamble:
 ch13.2-content | i-belief-king | F | %   \usepackage{forest}
 ch13.2-content | i-belief-king | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -1236,7 +1236,7 @@ ch13.3-fragment | i-believed-had-to | UNSOLVED
 ch13.3-fragment | i-believes-might | UNSOLVED
 ch6.1-fa | i-d1 | \mathit{run}(f)
 ch6.1-fa | i-d1 | F | % ============================================================
-ch6.1-fa | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+ch6.1-fa | i-d1 | F | % COMPOSE derivation export: compose.tstephen.com
 ch6.1-fa | i-d1 | F | % Requires in your document preamble:
 ch6.1-fa | i-d1 | F | %   \usepackage{forest}
 ch6.1-fa | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -1276,7 +1276,7 @@ ch6.1-fa | i-d2 | UNSOLVED
 ch6.1-fa | i-d3 | UNSOLVED
 ch6.2-quant | g0p0 | \forall x.\mathit{beautiful}(x)
 ch6.2-quant | g0p0 | F | % ============================================================
-ch6.2-quant | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch6.2-quant | g0p0 | F | % COMPOSE derivation export: compose.tstephen.com
 ch6.2-quant | g0p0 | F | % Requires in your document preamble:
 ch6.2-quant | g0p0 | F | %   \usepackage{forest}
 ch6.2-quant | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -1319,7 +1319,7 @@ ch6.2-quant | i-d1 | \lambda x.\mathit{hobbit}(x) \land \mathit{sleep}(x)
 ch6.2-quant | i-d2 | UNSOLVED
 ch6.3-entries | i-active | \mathit{love}(\mathit{bi}, f)
 ch6.3-entries | i-active | F | % ============================================================
-ch6.3-entries | i-active | F | % COMPOSE derivation export — compose.tstephen.com
+ch6.3-entries | i-active | F | % COMPOSE derivation export: compose.tstephen.com
 ch6.3-entries | i-active | F | % Requires in your document preamble:
 ch6.3-entries | i-active | F | %   \usepackage{forest}
 ch6.3-entries | i-active | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -1350,7 +1350,7 @@ ch6.3-entries | i-self2 | \mathit{introduce}(f, s, f)
 ch6.3-entries | i-self3 | \mathit{introduce}(f, s, s)
 ch6.8-concord | i-nagon-sov | \exists x.\mathit{slept}(x)
 ch6.8-concord | i-nagon-sov | F | % ============================================================
-ch6.8-concord | i-nagon-sov | F | % COMPOSE derivation export — compose.tstephen.com
+ch6.8-concord | i-nagon-sov | F | % COMPOSE derivation export: compose.tstephen.com
 ch6.8-concord | i-nagon-sov | F | % Requires in your document preamble:
 ch6.8-concord | i-nagon-sov | F | %   \usepackage{forest}
 ch6.8-concord | i-nagon-sov | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -1379,7 +1379,7 @@ ch6.8-concord | i-no-ve | UNSOLVED
 ch6.8-concord | i-nadie-durmio | \lnot (\exists x.\mathit{slept}(x))
 ch6.9-possessives | i-daughter | \lambda x.\mathit{daughter}(x, \mathit{el})
 ch6.9-possessives | i-daughter | F | % ============================================================
-ch6.9-possessives | i-daughter | F | % COMPOSE derivation export — compose.tstephen.com
+ch6.9-possessives | i-daughter | F | % COMPOSE derivation export: compose.tstephen.com
 ch6.9-possessives | i-daughter | F | % Requires in your document preamble:
 ch6.9-possessives | i-daughter | F | %   \usepackage{forest}
 ch6.9-possessives | i-daughter | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -1411,7 +1411,7 @@ ch6.9-possessives | i-former-over-noun | UNSOLVED
 ch6.9-possessives | i-former-over-relation | UNSOLVED
 ch7.1-adj | i-d1 | \mathit{mischievous}(\mathit{pi}) \land \mathit{hobbit}(\mathit{pi})
 ch7.1-adj | i-d1 | F | % ============================================================
-ch7.1-adj | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+ch7.1-adj | i-d1 | F | % COMPOSE derivation export: compose.tstephen.com
 ch7.1-adj | i-d1 | F | % Requires in your document preamble:
 ch7.1-adj | i-d1 | F | %   \usepackage{forest}
 ch7.1-adj | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -1455,7 +1455,7 @@ ch7.1-adj | i-d2 | \mathit{former}(\lambda x.\mathit{traveling}(x) \land \mathit
 ch7.1-adj | i-d3 | \exists x.\mathit{alleged}(\lambda x.\mathit{wise}(x) \land \mathit{wizard}(x), x) \land \mathit{see}(x, n)
 ch7.2-adjts | i-d1 | \mathit{mischievous}(\mathit{pi}) \land \mathit{hobbit}(\mathit{pi})
 ch7.2-adjts | i-d1 | F | % ============================================================
-ch7.2-adjts | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+ch7.2-adjts | i-d1 | F | % COMPOSE derivation export: compose.tstephen.com
 ch7.2-adjts | i-d1 | F | % Requires in your document preamble:
 ch7.2-adjts | i-d1 | F | %   \usepackage{forest}
 ch7.2-adjts | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -1499,7 +1499,7 @@ ch7.2-adjts | i-d2 | \mathit{former}(\lambda x.\mathit{traveling}(x) \land \math
 ch7.2-adjts | i-d3 | \exists x.\mathit{alleged}(\lambda x.\mathit{wise}(x) \land \mathit{wizard}(x), x) \land \mathit{see}(x, n)
 ch7.3-relcl | i-d1 | \lambda x.\mathit{wizard}(x) \land \mathit{drink}(x)
 ch7.3-relcl | i-d1 | F | % ============================================================
-ch7.3-relcl | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+ch7.3-relcl | i-d1 | F | % COMPOSE derivation export: compose.tstephen.com
 ch7.3-relcl | i-d1 | F | % Requires in your document preamble:
 ch7.3-relcl | i-d1 | F | %   \usepackage{forest}
 ch7.3-relcl | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -1561,7 +1561,7 @@ ch7.5-objts | g1p2 | UNSOLVED
 ch7.5-objts | i-one-elf | UNSOLVED
 ch7.6-pron | g0p0 | \mathit{king}(x_{1})
 ch7.6-pron | g0p0 | F | % ============================================================
-ch7.6-pron | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch7.6-pron | g0p0 | F | % COMPOSE derivation export: compose.tstephen.com
 ch7.6-pron | g0p0 | F | % Requires in your document preamble:
 ch7.6-pron | g0p0 | F | %   \usepackage{forest}
 ch7.6-pron | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -1603,7 +1603,7 @@ ch7.6-pron | i-book-free | \lnot (\exists x.\mathit{dwarf}(x) \land \mathit{carr
 ch7.6-pron | i-book-bound | \lnot (\exists x.\mathit{dwarf}(x) \land \mathit{carry}(x, \iota x.\mathit{book}(x) \land \mathit{about}(x, x_{1})))
 ch8.1-defn | g0p0 | \mathit{carry}(f, \iota x.\mathit{ring}(x))
 ch8.1-defn | g0p0 | F | % ============================================================
-ch8.1-defn | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch8.1-defn | g0p0 | F | % COMPOSE derivation export: compose.tstephen.com
 ch8.1-defn | g0p0 | F | % Requires in your document preamble:
 ch8.1-defn | g0p0 | F | %   \usepackage{forest}
 ch8.1-defn | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -1654,7 +1654,7 @@ ch8.1-defn | i-the-q | \exists x.\mathit{king}(x) \land (\forall y.\mathit{king}
 ch8.1-defn | i-the-iota | \mathit{wise}(\iota x.\mathit{king}(x))
 ch8.3-gender | i-nitsa | \partial(\mathit{female}(\mathit{sa})) \land \mathit{teacher}(\mathit{sa})
 ch8.3-gender | i-nitsa | F | % ============================================================
-ch8.3-gender | i-nitsa | F | % COMPOSE derivation export — compose.tstephen.com
+ch8.3-gender | i-nitsa | F | % COMPOSE derivation export: compose.tstephen.com
 ch8.3-gender | i-nitsa | F | % Requires in your document preamble:
 ch8.3-gender | i-nitsa | F | %   \usepackage{forest}
 ch8.3-gender | i-nitsa | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -1691,7 +1691,7 @@ ch8.3-gender | i-every-her | UNSOLVED
 ch8.3-gender | i-some-his | UNSOLVED
 ch8.4-definedness | g0p0 | \partial(\mathit{card}_{2}(\lambda x.\mathit{tower}(x))) \land \lnot (\exists x.\mathit{tower}(x) \land \mathit{white}(x))
 ch8.4-definedness | g0p0 | F | % ============================================================
-ch8.4-definedness | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch8.4-definedness | g0p0 | F | % COMPOSE derivation export: compose.tstephen.com
 ch8.4-definedness | g0p0 | F | % Requires in your document preamble:
 ch8.4-definedness | g0p0 | F | %   \usepackage{forest}
 ch8.4-definedness | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -1727,7 +1727,7 @@ ch8.4-definedness | g2p0 | \lnot (\partial(\exists x.\mathit{ring}(x)) \land (\f
 ch8.4-definedness | g3p0 | \exists x.\mathit{ring}(x) \land \mathit{golden}(x)
 ch9.1-coord | g0p0 | \mathit{sing}(f) \land \mathit{ride}(g)
 ch9.1-coord | g0p0 | F | % ============================================================
-ch9.1-coord | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch9.1-coord | g0p0 | F | % COMPOSE derivation export: compose.tstephen.com
 ch9.1-coord | g0p0 | F | % Requires in your document preamble:
 ch9.1-coord | g0p0 | F | %   \usepackage{forest}
 ch9.1-coord | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -1772,7 +1772,7 @@ ch9.1-coord | g3p0 | UNSOLVED
 ch9.1-coord | g3p1 | \mathit{ride}(f) \land \mathit{sing}(f)
 ch9.2-lift | g0p0 | (\forall x.\mathit{hobbit}(x) \rightarrow \mathit{ride}(x)) \land (\exists x.\mathit{elf}(x) \land \mathit{ride}(x))
 ch9.2-lift | g0p0 | F | % ============================================================
-ch9.2-lift | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch9.2-lift | g0p0 | F | % COMPOSE derivation export: compose.tstephen.com
 ch9.2-lift | g0p0 | F | % Requires in your document preamble:
 ch9.2-lift | g0p0 | F | %   \usepackage{forest}
 ch9.2-lift | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -1817,7 +1817,7 @@ ch9.2-lift | g1p1 | UNSOLVED
 ch9.2-lift | g1p2 | UNSOLVED
 ch9.3-mereology | g0p0 | f \oplus s
 ch9.3-mereology | g0p0 | F | % ============================================================
-ch9.3-mereology | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch9.3-mereology | g0p0 | F | % COMPOSE derivation export: compose.tstephen.com
 ch9.3-mereology | g0p0 | F | % Requires in your document preamble:
 ch9.3-mereology | g0p0 | F | %   \usepackage{forest}
 ch9.3-mereology | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -1851,7 +1851,7 @@ ch9.3-mereology | g3p0 | \exists x.\lvert x\rvert = \mathit{2} \land {\ast}\math
 ch9.3-mereology | g3p1 | \exists x.\lvert x\rvert = \mathit{3} \land {\ast}\mathit{elf}(x) \land \mathit{sing}(x)
 ch9.4-plural | g0p0 | {\ast}\mathit{hobbit}
 ch9.4-plural | g0p0 | F | % ============================================================
-ch9.4-plural | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch9.4-plural | g0p0 | F | % COMPOSE derivation export: compose.tstephen.com
 ch9.4-plural | g0p0 | F | % Requires in your document preamble:
 ch9.4-plural | g0p0 | F | %   \usepackage{forest}
 ch9.4-plural | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -1887,7 +1887,7 @@ ch9.4-plural | i-supr-singers | \mathit{meet}(\iota x.{\ast}\mathit{singer}(x) \
 ch9.4-plural | i-supr-two-singers | \mathit{meet}(\iota x.\lvert x\rvert = \mathit{2} \land {\ast}\mathit{singer}(x) \land (\forall y.\lvert y\rvert = \mathit{2} \land {\ast}\mathit{singer}(y) \rightarrow y \leq x))
 ch9.5-cumulative | i-dwarves-guarded | {\ast}\mathit{guard}(\iota x.{\ast}\mathit{dwarf}(x) \land (\forall y.{\ast}\mathit{dwarf}(y) \rightarrow y \leq x))(\iota x.{\ast}\mathit{ring}(x) \land (\forall y.{\ast}\mathit{ring}(y) \rightarrow y \leq x))
 ch9.5-cumulative | i-dwarves-guarded | F | % ============================================================
-ch9.5-cumulative | i-dwarves-guarded | F | % COMPOSE derivation export — compose.tstephen.com
+ch9.5-cumulative | i-dwarves-guarded | F | % COMPOSE derivation export: compose.tstephen.com
 ch9.5-cumulative | i-dwarves-guarded | F | % Requires in your document preamble:
 ch9.5-cumulative | i-dwarves-guarded | F | %   \usepackage{forest}
 ch9.5-cumulative | i-dwarves-guarded | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -1926,7 +1926,7 @@ ch9.5-cumulative | g1p0 | UNSOLVED
 ch9.5-cumulative | g1p1 | {\ast}\mathit{carry}(\iota x.{\ast}\mathit{hobbit}(x) \land (\forall y.{\ast}\mathit{hobbit}(y) \rightarrow y \leq x))(\iota x.{\ast}\mathit{ring}(x) \land (\forall y.{\ast}\mathit{ring}(y) \rightarrow y \leq x))
 ch9.6-fragment | g0p0 | {\ast}\mathit{smoke}(\mathit{mx} \oplus l)
 ch9.6-fragment | g0p0 | F | % ============================================================
-ch9.6-fragment | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+ch9.6-fragment | g0p0 | F | % COMPOSE derivation export: compose.tstephen.com
 ch9.6-fragment | g0p0 | F | % Requires in your document preamble:
 ch9.6-fragment | g0p0 | F | %   \usepackage{forest}
 ch9.6-fragment | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -1962,7 +1962,7 @@ ch9.6-fragment | g2p0 | \exists x.{\ast}\mathit{singer}(x) \land {\ast}\mathit{s
 ch9.6-fragment | g3p0 | UNSOLVED
 davidson-events | i-d1 | \lambda e.\mathit{kick}(\mathit{shem}, \mathit{shaun}, e)
 davidson-events | i-d1 | F | % ============================================================
-davidson-events | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+davidson-events | i-d1 | F | % COMPOSE derivation export: compose.tstephen.com
 davidson-events | i-d1 | F | % Requires in your document preamble:
 davidson-events | i-d1 | F | %   \usepackage{forest}
 davidson-events | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -1994,7 +1994,7 @@ davidson-events | i-d2 | \lambda e.\exists e'.\mathit{hear}(\mathit{shem}, e', e
 davidson-events | i-d3 | \lambda e.(\exists e'.\mathit{hear}(\mathit{shem}, e', e) \land \mathit{shriek}(\mathit{shaun}, e')) \land \mathit{in}(e, \iota x.\mathit{bathroom}(x))
 hk1-conventions | g0p0 | a
 hk1-conventions | g0p0 | F | % ============================================================
-hk1-conventions | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+hk1-conventions | g0p0 | F | % COMPOSE derivation export: compose.tstephen.com
 hk1-conventions | g0p0 | F | % Requires in your document preamble:
 hk1-conventions | g0p0 | F | %   \usepackage{forest}
 hk1-conventions | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -2014,7 +2014,7 @@ hk1-conventions | g0p1 | \lambda x.\mathit{cat}(x)
 hk1-conventions | g0p2 | \mathit{smoke}(a)
 hk12-intensions | g0p0 | \mathit{loyal}(w_{0}, \mathit{jn})
 hk12-intensions | g0p0 | F | % ============================================================
-hk12-intensions | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+hk12-intensions | g0p0 | F | % COMPOSE derivation export: compose.tstephen.com
 hk12-intensions | g0p0 | F | % Requires in your document preamble:
 hk12-intensions | g0p0 | F | %   \usepackage{forest}
 hk12-intensions | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -2046,7 +2046,7 @@ hk12-intensions | g2p0 | \forall w'.\mathit{hope}(w_{0}, m, w') \rightarrow \mat
 hk12-intensions | g2p1 | \forall w'.\mathit{dox}(w_{0}, d, w') \rightarrow \mathit{happy}(w', m)
 hk2-fa | g0p0 | \mathit{smoke}(a)
 hk2-fa | g0p0 | F | % ============================================================
-hk2-fa | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+hk2-fa | g0p0 | F | % COMPOSE derivation export: compose.tstephen.com
 hk2-fa | g0p0 | F | % Requires in your document preamble:
 hk2-fa | g0p0 | F | %   \usepackage{forest}
 hk2-fa | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -2079,7 +2079,7 @@ hk2-fa | g2p1 | \mathit{work}(\mathit{jn}) \land \lnot \mathit{smoke}(\mathit{jn
 hk2-fa | g2p2 | \mathit{smoke}(a) \land \mathit{work}(\mathit{mr})
 hk4-definites | g0p0 | \lambda x.\mathit{gray}(x) \land \mathit{cat}(x)
 hk4-definites | g0p0 | F | % ============================================================
-hk4-definites | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+hk4-definites | g0p0 | F | % COMPOSE derivation export: compose.tstephen.com
 hk4-definites | g0p0 | F | % Requires in your document preamble:
 hk4-definites | g0p0 | F | %   \usepackage{forest}
 hk4-definites | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -2106,7 +2106,7 @@ hk4-definites | g2p0 | (\exists x.\mathit{gray}(x) \land \mathit{cat}(x) \land (
 hk4-definites | g2p1 | \partial(\exists x.\mathit{gray}(x) \land \mathit{cat}(x) \land (\forall y.\mathit{gray}(y) \land \mathit{cat}(y) \rightarrow y = x)) \land \mathit{fond}(\iota x.\mathit{gray}(x) \land \mathit{cat}(x), o)
 hk5-relatives | g0p0 | \lambda x_{1}.\mathit{empty}(x_{1})
 hk5-relatives | g0p0 | F | % ============================================================
-hk5-relatives | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+hk5-relatives | g0p0 | F | % COMPOSE derivation export: compose.tstephen.com
 hk5-relatives | g0p0 | F | % Requires in your document preamble:
 hk5-relatives | g0p0 | F | %   \usepackage{forest}
 hk5-relatives | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -2148,7 +2148,7 @@ hk5-relatives | g2p1 | \forall x.\mathit{picture}(x) \land \mathit{abandon}(j, x
 hk5-relatives | g2p2 | \lnot (\exists x.\mathit{movie}(x) \land \mathit{see}(m, x) \land \mathit{expensive}(x))
 hk6-quantifiers | g0p0 | \exists x.\mathit{vanish}(x)
 hk6-quantifiers | g0p0 | F | % ============================================================
-hk6-quantifiers | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+hk6-quantifiers | g0p0 | F | % COMPOSE derivation export: compose.tstephen.com
 hk6-quantifiers | g0p0 | F | % Requires in your document preamble:
 hk6-quantifiers | g0p0 | F | %   \usepackage{forest}
 hk6-quantifiers | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -2180,7 +2180,7 @@ hk7-quantification | g0p1 | UNSOLVED
 hk7-quantification | g0p2 | UNSOLVED
 hk7-quantification | g1p0 | \forall x.\mathit{linguist}(x) \rightarrow \mathit{offend}(j, x)
 hk7-quantification | g1p0 | F | % ============================================================
-hk7-quantification | g1p0 | F | % COMPOSE derivation export — compose.tstephen.com
+hk7-quantification | g1p0 | F | % COMPOSE derivation export: compose.tstephen.com
 hk7-quantification | g1p0 | F | % Requires in your document preamble:
 hk7-quantification | g1p0 | F | %   \usepackage{forest}
 hk7-quantification | g1p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -2225,7 +2225,7 @@ hk7-quantification | g3p0 | \forall x.\mathit{publisher}(x) \rightarrow \mathit{
 hk7-quantification | g3p1 | \exists x.\mathit{linguist}(x) \land \mathit{know}(x, x)
 hk9-pronouns | g0p0 | \mathit{smoke}(x_{1})
 hk9-pronouns | g0p0 | F | % ============================================================
-hk9-pronouns | g0p0 | F | % COMPOSE derivation export — compose.tstephen.com
+hk9-pronouns | g0p0 | F | % COMPOSE derivation export: compose.tstephen.com
 hk9-pronouns | g0p0 | F | % Requires in your document preamble:
 hk9-pronouns | g0p0 | F | %   \usepackage{forest}
 hk9-pronouns | g0p0 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -2252,7 +2252,7 @@ hk9-pronouns | g2p1 | \forall x.\mathit{woman}(x) \rightarrow \mathit{blame}(x, 
 hk9-pronouns | g2p2 | \lnot (\exists x.\mathit{man}(x) \land \mathit{like}(x, x))
 karttunen-questions | i-d1 | \lambda p.p(w_{0}) \land p = (\lambda w_{0}.\mathit{cook}(w_{0}, m))
 karttunen-questions | i-d1 | F | % ============================================================
-karttunen-questions | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+karttunen-questions | i-d1 | F | % COMPOSE derivation export: compose.tstephen.com
 karttunen-questions | i-d1 | F | % Requires in your document preamble:
 karttunen-questions | i-d1 | F | %   \usepackage{forest}
 karttunen-questions | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -2297,7 +2297,7 @@ karttunen-questions | i-d2 | (\forall p.(\exists x.\mathit{girl}(w_{0}, x) \land
 karttunen-questions | i-d3 | \mathit{know\_that}(w_{0}, b, \lambda w.(\lambda p.\exists x.\mathit{girl}(w, x) \land p(w) \land p = (\lambda w_{0}.\mathit{sleep}(w_{0}, x))) = (\lambda p.\exists x.\mathit{girl}(w_{0}, x) \land p(w_{0}) \land p = (\lambda w_{0}.\mathit{sleep}(w_{0}, x))))
 kratzer-modality | i-d1 | \exists u.(\forall q.\mathit{known}(w_{0}, q) \rightarrow q(u)) \land \mathit{murderer}(u, \mathit{kj})
 kratzer-modality | i-d1 | F | % ============================================================
-kratzer-modality | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+kratzer-modality | i-d1 | F | % COMPOSE derivation export: compose.tstephen.com
 kratzer-modality | i-d1 | F | % Requires in your document preamble:
 kratzer-modality | i-d1 | F | %   \usepackage{forest}
 kratzer-modality | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -2345,7 +2345,7 @@ kratzer-modality | i-d2 | \forall u.\mathit{acc}(\lambda q.\mathit{known}(w_{0},
 kratzer-modality | i-d3 | \forall u.\mathit{acc}(\lambda q.\mathit{known}(w_{0}, q) \lor q = (\lambda w'.\mathit{alibi}(w', \mathit{kj}) \land \mathit{village}(w', \mathit{mi})), u) \rightarrow (\exists v.\mathit{acc}(\lambda q.\mathit{known}(w_{0}, q) \lor q = (\lambda w'.\mathit{alibi}(w', \mathit{kj}) \land \mathit{village}(w', \mathit{mi})), v) \land \mathit{leq}(\mathit{normal}(w_{0}), v, u) \land (\forall z.\mathit{acc}(\lambda q.\mathit{known}(w_{0}, q) \lor q = (\lambda w'.\mathit{alibi}(w', \mathit{kj}) \land \mathit{village}(w', \mathit{mi})), z) \land \mathit{leq}(\mathit{normal}(w_{0}), z, v) \rightarrow \mathit{murderer}(z, \mathit{mi})))
 krifka-nominal-reference | i-d1 | \lambda x.\mathit{girl}(x, \mathit{2})
 krifka-nominal-reference | i-d1 | F | % ============================================================
-krifka-nominal-reference | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+krifka-nominal-reference | i-d1 | F | % COMPOSE derivation export: compose.tstephen.com
 krifka-nominal-reference | i-d1 | F | % Requires in your document preamble:
 krifka-nominal-reference | i-d1 | F | %   \usepackage{forest}
 krifka-nominal-reference | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -2381,7 +2381,7 @@ krifka-nominal-reference | i-d1 | \exists e.(\exists x.\mathit{write}(e) \land \
 krifka-nominal-reference | i-d2 | \exists e.\exists x.\partial(\lnot \mathit{QUA}(\lambda e.\exists x.\mathit{eat}(e) \land \mathit{pat}(e, x) \land (\exists n.\mathit{apple}(x, n)))) \land (\exists x.\mathit{eat}(e) \land \mathit{pat}(e, x) \land (\exists n.\mathit{apple}(x, n))) \land \mathit{hr}(\mathit{τ}(e)) = \mathit{1} \land \mathit{ag}(e, x) \land \mathit{girl}(x, \mathit{2})
 krifka-telicity | i-d1 | (\exists x.\exists y.{\ast}\mathit{apple}(x) \land {\ast}\mathit{apple}(y) \land \lnot (x = y)) \land (\forall x.\forall y.{\ast}\mathit{apple}(x) \land {\ast}\mathit{apple}(y) \rightarrow {\ast}\mathit{apple}(x \oplus y))
 krifka-telicity | i-d1 | F | % ============================================================
-krifka-telicity | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+krifka-telicity | i-d1 | F | % COMPOSE derivation export: compose.tstephen.com
 krifka-telicity | i-d1 | F | % Requires in your document preamble:
 krifka-telicity | i-d1 | F | %   \usepackage{forest}
 krifka-telicity | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -2413,7 +2413,7 @@ krifka-telicity | i-d2 | \lambda e.\exists y.\mathit{water}(y) \land \mathit{lit
 krifka-telicity | i-d3 | \lambda e.\exists y.\mathit{cart}(y) \land \mathit{push}(j, y, e)
 link-plurals | i-d1 | j \oplus m
 link-plurals | i-d1 | F | % ============================================================
-link-plurals | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+link-plurals | i-d1 | F | % COMPOSE derivation export: compose.tstephen.com
 link-plurals | i-d1 | F | % Requires in your document preamble:
 link-plurals | i-d1 | F | %   \usepackage{forest}
 link-plurals | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -2449,7 +2449,7 @@ link-plurals | i-d2 | \iota z.{\ast}\mathit{cat}(z) \land \mathit{atoms}(z) = \m
 link-plurals | i-d1 | \exists x.\exists y.(\iota z.{\ast}\mathit{girl}(z) \land (\forall u.{\ast}\mathit{girl}(u) \rightarrow u \leq z)) = x \oplus y \land {\ast}\mathit{sing}(x) \land {\ast}\mathit{dance}(y)
 montague-ptq-int | i-d1 | \forall w'.\mathit{walk}(w', j)
 montague-ptq-int | i-d1 | F | % ============================================================
-montague-ptq-int | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+montague-ptq-int | i-d1 | F | % COMPOSE derivation export: compose.tstephen.com
 montague-ptq-int | i-d1 | F | % Requires in your document preamble:
 montague-ptq-int | i-d1 | F | %   \usepackage{forest}
 montague-ptq-int | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -2481,7 +2481,7 @@ montague-ptq-int | i-d2 | \exists c.(\forall c'.\mathit{temp}(w_{0}, c') \leftri
 montague-ptq-int | i-d3 | \mathit{rise}(w_{0}, \lambda w.n)
 montague-ptq | i-d1 | \mathit{walk}(b)
 montague-ptq | i-d1 | F | % ============================================================
-montague-ptq | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+montague-ptq | i-d1 | F | % COMPOSE derivation export: compose.tstephen.com
 montague-ptq | i-d1 | F | % Requires in your document preamble:
 montague-ptq | i-d1 | F | %   \usepackage{forest}
 montague-ptq | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -2512,7 +2512,7 @@ montague-ptq | g4p0 | \forall x.\mathit{man}(x) \rightarrow (\exists y.\mathit{w
 montague-ptq | g4p1 | UNSOLVED
 partee-rooth-conj | i-d1 | \mathit{walk}(j) \land \mathit{talk}(j)
 partee-rooth-conj | i-d1 | F | % ============================================================
-partee-rooth-conj | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+partee-rooth-conj | i-d1 | F | % COMPOSE derivation export: compose.tstephen.com
 partee-rooth-conj | i-d1 | F | % Requires in your document preamble:
 partee-rooth-conj | i-d1 | F | %   \usepackage{forest}
 partee-rooth-conj | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -2547,7 +2547,7 @@ partee-rooth-conj | i-d1 | UNSOLVED
 partee-rooth-conj | i-d2 | \mathit{need\_Q}(j, \lambda Y.\exists x.\mathit{car}(x) \land Y(x)) \land (\exists y.\mathit{car}(y) \land \mathit{buy}(j, y))
 partee-triangle | i-d1 | \mathit{walk}(j)
 partee-triangle | i-d1 | F | % ============================================================
-partee-triangle | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+partee-triangle | i-d1 | F | % COMPOSE derivation export: compose.tstephen.com
 partee-triangle | i-d1 | F | % Requires in your document preamble:
 partee-triangle | i-d1 | F | %   \usepackage{forest}
 partee-triangle | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -2578,7 +2578,7 @@ partee-triangle | i-d1 | UNSOLVED
 partee-triangle | i-d2 | UNSOLVED
 stalnaker-conditionals | i-d1 | \mathit{ice\_pick}(\mathit{sel}(\lambda w_{0}.\mathit{do\_it}(w_{0}, b), w_{0}))
 stalnaker-conditionals | i-d1 | F | % ============================================================
-stalnaker-conditionals | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com
+stalnaker-conditionals | i-d1 | F | % COMPOSE derivation export: compose.tstephen.com
 stalnaker-conditionals | i-d1 | F | % Requires in your document preamble:
 stalnaker-conditionals | i-d1 | F | %   \usepackage{forest}
 stalnaker-conditionals | i-d1 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -2629,7 +2629,7 @@ stalnaker-conditionals | i-d2 | \lnot \mathit{do\_it}(w_{0}, b) \lor \mathit{do\
 stalnaker-conditionals | i-d3 | \mathit{do\_it}(\mathit{sel}(\lambda w_{0}.\mathit{do\_it}(w_{0}, b), w_{0}), g)
 vfh1-intensions | i-ex13 | \exists x.\mathit{patient}(w_{0}, x) \land \mathit{gardener}(w_{0}, x) \land \mathit{live\_at}(w_{0}, x, \mathit{hill\_house})
 vfh1-intensions | i-ex13 | F | % ============================================================
-vfh1-intensions | i-ex13 | F | % COMPOSE derivation export — compose.tstephen.com
+vfh1-intensions | i-ex13 | F | % COMPOSE derivation export: compose.tstephen.com
 vfh1-intensions | i-ex13 | F | % Requires in your document preamble:
 vfh1-intensions | i-ex13 | F | %   \usepackage{forest}
 vfh1-intensions | i-ex13 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -2662,7 +2662,7 @@ vfh1-intensions | i-ext | \forall w'.\mathit{told}(w_{0}, w') \rightarrow \mathi
 vfh1-intensions | i-int | \forall w'.\mathit{told}(w_{0}, w') \rightarrow \mathit{quick}(w', \mathit{nora}) \land \mathit{patient}(w', \mathit{idris})
 vfh2.1-attitudes | i-spy | \forall w'.\mathit{dox}(w_{0}, \mathit{nora}, w') \rightarrow \mathit{courier}(w', \mathit{rosa})
 vfh2.1-attitudes | i-spy | F | % ============================================================
-vfh2.1-attitudes | i-spy | F | % COMPOSE derivation export — compose.tstephen.com
+vfh2.1-attitudes | i-spy | F | % COMPOSE derivation export: compose.tstephen.com
 vfh2.1-attitudes | i-spy | F | % Requires in your document preamble:
 vfh2.1-attitudes | i-spy | F | %   \usepackage{forest}
 vfh2.1-attitudes | i-spy | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -2699,7 +2699,7 @@ vfh2.1-attitudes | i-verb | \forall w'.\mathit{allege}(w_{0}, \mathit{petra}, w'
 vfh2.1-attitudes | i-ex24 | \forall w'.\mathit{dox}(w_{0}, \mathit{nora}, w') \rightarrow (\forall \mathit{w''}.\mathit{dox}(w', \mathit{idris}, \mathit{w''}) \rightarrow \mathit{from\_cork}(\mathit{w''}, \mathit{petra}))
 vfh2.2-conditionals | i-strict | \forall w'.\mathit{flood}(w') \land \mathit{like}(w_{0}, w') \rightarrow \mathit{close}(w')
 vfh2.2-conditionals | i-strict | F | % ============================================================
-vfh2.2-conditionals | i-strict | F | % COMPOSE derivation export — compose.tstephen.com
+vfh2.2-conditionals | i-strict | F | % COMPOSE derivation export: compose.tstephen.com
 vfh2.2-conditionals | i-strict | F | % Requires in your document preamble:
 vfh2.2-conditionals | i-strict | F | %   \usepackage{forest}
 vfh2.2-conditionals | i-strict | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -2723,7 +2723,7 @@ vfh2.2-conditionals | i-simple | \forall w'.c_{4}(w') \land \mathit{flood}(w') \
 vfh2.2-conditionals | i-embedded | \forall w'.\mathit{dox}(w_{0}, \mathit{nora}, w') \rightarrow (\forall \mathit{w''}.c_{4}(\mathit{w''}) \land \mathit{flood}(\mathit{w''}) \rightarrow \mathit{close}(\mathit{w''}))
 vfh2.3-modals | i-raised | \exists w'.\mathit{smart}(w', \mathit{nora})
 vfh2.3-modals | i-raised | F | % ============================================================
-vfh2.3-modals | i-raised | F | % COMPOSE derivation export — compose.tstephen.com
+vfh2.3-modals | i-raised | F | % COMPOSE derivation export: compose.tstephen.com
 vfh2.3-modals | i-raised | F | % Requires in your document preamble:
 vfh2.3-modals | i-raised | F | %   \usepackage{forest}
 vfh2.3-modals | i-raised | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -2763,7 +2763,7 @@ vfh2.3-modals | i-may | \exists w'.f_{17}(w_{0}, w') \land \mathit{quiet}(w', \m
 vfh2.3-modals | i-ex213 | \exists w'.f_{1}(w_{0}, w') \land (\forall \mathit{w''}.f_{2}(w', \mathit{w''}) \rightarrow \mathit{wait}(\mathit{w''}, \mathit{nora}))
 vfh2.4-backgrounds | i-kratzer | \forall w'.(\forall q.m_{1}(w_{0}, q) \rightarrow q(w')) \rightarrow \mathit{win}(w', \mathit{idris})
 vfh2.4-backgrounds | i-kratzer | F | % ============================================================
-vfh2.4-backgrounds | i-kratzer | F | % COMPOSE derivation export — compose.tstephen.com
+vfh2.4-backgrounds | i-kratzer | F | % COMPOSE derivation export: compose.tstephen.com
 vfh2.4-backgrounds | i-kratzer | F | % Requires in your document preamble:
 vfh2.4-backgrounds | i-kratzer | F | %   \usepackage{forest}
 vfh2.4-backgrounds | i-kratzer | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -2787,7 +2787,7 @@ vfh2.4-backgrounds | i-kratzer | F |
 vfh2.4-backgrounds | i-acc | \forall w'.(\forall p.m_{1}(w_{0}, p) \rightarrow p(w')) \rightarrow \mathit{win}(w', \mathit{idris})
 vfh3.1-if-and-modals | i-pay | \forall w'.f_{1}(w_{0}, w') \land (\forall \mathit{w''}.f_{2}(w', \mathit{w''}) \rightarrow \mathit{pay}(\mathit{w''}, \mathit{idris})) \rightarrow \mathit{broke}(w', \mathit{idris})
 vfh3.1-if-and-modals | i-pay | F | % ============================================================
-vfh3.1-if-and-modals | i-pay | F | % COMPOSE derivation export — compose.tstephen.com
+vfh3.1-if-and-modals | i-pay | F | % COMPOSE derivation export: compose.tstephen.com
 vfh3.1-if-and-modals | i-pay | F | % Requires in your document preamble:
 vfh3.1-if-and-modals | i-pay | F | %   \usepackage{forest}
 vfh3.1-if-and-modals | i-pay | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -2829,7 +2829,7 @@ vfh3.1-if-and-modals | i-must | \forall w'.f_{1}(w_{0}, w') \land \mathit{coast\
 vfh3.1-if-and-modals | i-wide | \forall w'.f_{2}(w_{0}, w') \rightarrow (\forall \mathit{w''}.f_{1}(w', \mathit{w''}) \land \mathit{coast\_road}(\mathit{w''}) \rightarrow \mathit{arran}(\mathit{w''}))
 vfh3.2-restrictors | i-must | \forall w'.f_{3}(w_{0}, w') \land \mathit{coast\_road}(w') \rightarrow \mathit{arran}(w')
 vfh3.2-restrictors | i-must | F | % ============================================================
-vfh3.2-restrictors | i-must | F | % COMPOSE derivation export — compose.tstephen.com
+vfh3.2-restrictors | i-must | F | % COMPOSE derivation export: compose.tstephen.com
 vfh3.2-restrictors | i-must | F | % Requires in your document preamble:
 vfh3.2-restrictors | i-must | F | %   \usepackage{forest}
 vfh3.2-restrictors | i-must | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -2858,7 +2858,7 @@ vfh3.2-restrictors | i-bare | \forall w'.f_{3}(w_{0}, w') \land \mathit{leave\_e
 vfh3.2-restrictors | i-both | (\forall w'.f_{3}(w_{0}, w') \land \mathit{coast\_road}(w') \rightarrow \mathit{arran}(w')) \land (\exists w'.f_{3}(w_{0}, w') \land \mathit{coast\_road}(w') \land \mathit{pier}(w'))
 vfh3.3-ordering | i-must | \forall w'.\mathit{best}(g_{4}(w_{0}), f_{3}(w_{0}), w') \rightarrow \mathit{pay\_fine}(w', \mathit{idris})
 vfh3.3-ordering | i-must | F | % ============================================================
-vfh3.3-ordering | i-must | F | % COMPOSE derivation export — compose.tstephen.com
+vfh3.3-ordering | i-must | F | % COMPOSE derivation export: compose.tstephen.com
 vfh3.3-ordering | i-must | F | % Requires in your document preamble:
 vfh3.3-ordering | i-must | F | %   \usepackage{forest}
 vfh3.3-ordering | i-must | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -2891,7 +2891,7 @@ vfh4.1-specificity | i-want | UNSOLVED
 vfh4.1-specificity | i-must | UNSOLVED
 vfh4.1-specificity | i-s7 | \forall w'.\mathit{des}(w_{0}, \mathit{idris}, w') \rightarrow (\exists x.\mathit{pilot}(w', x) \land \mathit{marry}(w', x_{2}, x))
 vfh4.1-specificity | i-s7 | F | % ============================================================
-vfh4.1-specificity | i-s7 | F | % COMPOSE derivation export — compose.tstephen.com
+vfh4.1-specificity | i-s7 | F | % COMPOSE derivation export: compose.tstephen.com
 vfh4.1-specificity | i-s7 | F | % Requires in your document preamble:
 vfh4.1-specificity | i-s7 | F | %   \usepackage{forest}
 vfh4.1-specificity | i-s7 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -2929,7 +2929,7 @@ vfh4.1-specificity | i-s8 | \forall w'.\mathit{dox}(w_{0}, \mathit{nora}, w') \r
 vfh4.1-specificity | i-s10 | \forall w'.\mathit{dox}(w_{0}, \mathit{nora}, w') \rightarrow \mathit{win\_prize}(w', \iota x.\mathit{your\_essay}(w_{0}, x))
 vfh4.2-raised-subjects | i-s12 | \exists x.\mathit{person}(w_{0}, x) \land (\forall w'.f_{1}(w_{0}, w') \rightarrow \mathit{sleep\_here}(w', x))
 vfh4.2-raised-subjects | i-s12 | F | % ============================================================
-vfh4.2-raised-subjects | i-s12 | F | % COMPOSE derivation export — compose.tstephen.com
+vfh4.2-raised-subjects | i-s12 | F | % COMPOSE derivation export: compose.tstephen.com
 vfh4.2-raised-subjects | i-s12 | F | % Requires in your document preamble:
 vfh4.2-raised-subjects | i-s12 | F | %   \usepackage{forest}
 vfh4.2-raised-subjects | i-s12 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -2970,7 +2970,7 @@ vfh4.2-raised-subjects | i-ex47 | \forall w'.f_{1}(w_{0}, w') \rightarrow (\exis
 vfh4.2-raised-subjects | i-s28 | \forall w'.f_{1}(w_{0}, w') \rightarrow (\exists x.\mathit{perfectionist}(w', x) \land \mathit{sleep\_here}(w', x))
 vfh5.1-world-variables | i-s11 | \lambda w_{1}.\mathit{leave}(w_{1}, \mathit{nora})
 vfh5.1-world-variables | i-s11 | F | % ============================================================
-vfh5.1-world-variables | i-s11 | F | % COMPOSE derivation export — compose.tstephen.com
+vfh5.1-world-variables | i-s11 | F | % COMPOSE derivation export: compose.tstephen.com
 vfh5.1-world-variables | i-s11 | F | % Requires in your document preamble:
 vfh5.1-world-variables | i-s11 | F | %   \usepackage{forest}
 vfh5.1-world-variables | i-s11 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -3001,7 +3001,7 @@ vfh5.1-world-variables | i-wide | \lambda w_{1}.\forall w'.\mathit{dox}(w_{1}, \
 vfh5.1-world-variables | i-transparent | \lambda w_{1}.\forall w'.\mathit{dox}(w_{1}, \mathit{petra}, w') \rightarrow \mathit{win}(w', \iota x.\mathit{your\_essay}(w_{1}, x))
 vfh5.2-more-variables | i-transparent | \lambda w_{1}.\forall w'.f_{1}(w_{1}, w') \land (\forall x.\mathit{singer}(w_{1}, x) \rightarrow \mathit{retire}(w', x)) \rightarrow \mathit{differ}(w')
 vfh5.2-more-variables | i-transparent | F | % ============================================================
-vfh5.2-more-variables | i-transparent | F | % COMPOSE derivation export — compose.tstephen.com
+vfh5.2-more-variables | i-transparent | F | % COMPOSE derivation export: compose.tstephen.com
 vfh5.2-more-variables | i-transparent | F | % Requires in your document preamble:
 vfh5.2-more-variables | i-transparent | F | %   \usepackage{forest}
 vfh5.2-more-variables | i-transparent | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -3058,7 +3058,7 @@ vfh5.2-more-variables | i-s21 | \lambda w_{1}.\forall w'.\mathit{des}(w_{1}, \ma
 vfh5.2-more-variables | i-s5 | \lambda w_{1}.\forall w'.f_{1}(w_{1}, w') \rightarrow (\exists x.\mathit{poet}(w', x) \land \mathit{sleep\_here}(w', x))
 vfh6.1-tense | i-s2 | \mathit{tired}(w_{0}, \mathit{greta})
 vfh6.1-tense | i-s2 | F | % ============================================================
-vfh6.1-tense | i-s2 | F | % COMPOSE derivation export — compose.tstephen.com
+vfh6.1-tense | i-s2 | F | % COMPOSE derivation export: compose.tstephen.com
 vfh6.1-tense | i-s2 | F | % Requires in your document preamble:
 vfh6.1-tense | i-s2 | F | %   \usepackage{forest}
 vfh6.1-tense | i-s2 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -3090,7 +3090,7 @@ vfh6.1-tense | i-r26a | \partial(\exists t.t < \mathit{time}(w_{0}) \land c(\mat
 vfh6.1-tense | i-r26b | \partial(\exists t.t < \mathit{time}(w_{0}) \land c(\mathit{at}(w_{0}, t))) \land \lnot (\exists t.t < \mathit{time}(w_{0}) \land c(\mathit{at}(w_{0}, t)) \land \mathit{lock}(\mathit{at}(w_{0}, t), \mathit{speaker}))
 vfh6.2-aspect | i-s58 | \partial(t_{7} < \mathit{time}(w_{0})) \land (\exists e.\mathit{lock}(e, \mathit{greta}, \mathit{gate}) \land \mathit{run}(e) \subseteq \mathit{time}(\mathit{at}(w_{0}, t_{7})) \land \mathit{occur}(e, \mathit{at}(w_{0}, t_{7})))
 vfh6.2-aspect | i-s58 | F | % ============================================================
-vfh6.2-aspect | i-s58 | F | % COMPOSE derivation export — compose.tstephen.com
+vfh6.2-aspect | i-s58 | F | % COMPOSE derivation export: compose.tstephen.com
 vfh6.2-aspect | i-s58 | F | % Requires in your document preamble:
 vfh6.2-aspect | i-s58 | F | %   \usepackage{forest}
 vfh6.2-aspect | i-s58 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -3124,7 +3124,7 @@ vfh6.2-aspect | i-tired | \exists e.\mathit{tired}(e, \mathit{tomas}) \land \mat
 vfh6.2-aspect | i-adv | \partial(t_{7} < \mathit{time}(w_{0}) \land \mathit{time}(\mathit{at}(w_{0}, t_{7})) \subseteq \mathit{may\_day}) \land (\exists e.\mathit{lock}(e, \mathit{greta}, \mathit{gate}) \land \mathit{run}(e) \subseteq \mathit{time}(\mathit{at}(w_{0}, t_{7})) \land \mathit{occur}(e, \mathit{at}(w_{0}, t_{7})))
 vfh8.1-interrogatives | i-s9 | \lambda p_{1}.\exists x.\mathit{human}(w_{0}, x) \land p_{1} = (\lambda w_{0}.\mathit{see}(w_{0}, \mathit{nora}, x))
 vfh8.1-interrogatives | i-s9 | F | % ============================================================
-vfh8.1-interrogatives | i-s9 | F | % COMPOSE derivation export — compose.tstephen.com
+vfh8.1-interrogatives | i-s9 | F | % COMPOSE derivation export: compose.tstephen.com
 vfh8.1-interrogatives | i-s9 | F | % Requires in your document preamble:
 vfh8.1-interrogatives | i-s9 | F | %   \usepackage{forest}
 vfh8.1-interrogatives | i-s9 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -3168,7 +3168,7 @@ vfh8.1-interrogatives | i-ex82alt | \lambda p_{1}.p_{1} = (\lambda w_{0}.\mathit
 vfh8.1-interrogatives | i-ex82pol | \lambda p_{1}.p_{1} = (\lambda w_{0}.\mathit{talk\_to}(w_{0}, \mathit{addressee}, \mathit{idris}) \lor \mathit{talk\_to}(w_{0}, \mathit{addressee}, \mathit{petra}))
 vfh8.2-embedded-questions | i-s25 | \partial(\mathit{call}(w_{0}, \mathit{petra})) \land (\forall w'.\mathit{dox}(w_{0}, \mathit{nora}, w') \rightarrow \mathit{call}(w', \mathit{petra}))
 vfh8.2-embedded-questions | i-s25 | F | % ============================================================
-vfh8.2-embedded-questions | i-s25 | F | % COMPOSE derivation export — compose.tstephen.com
+vfh8.2-embedded-questions | i-s25 | F | % COMPOSE derivation export: compose.tstephen.com
 vfh8.2-embedded-questions | i-s25 | F | % Requires in your document preamble:
 vfh8.2-embedded-questions | i-s25 | F | %   \usepackage{forest}
 vfh8.2-embedded-questions | i-s25 | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
@@ -3200,7 +3200,7 @@ vfh8.2-embedded-questions | i-ex84 | \forall w'.\mathit{des}(w_{0}, \mathit{nora
 vfh8.2-embedded-questions | i-that | UNSOLVED
 vfh8.3-how-many | i-s40a | \exists x.\lvert x\rvert = n_{7} \land (\forall y.\mathit{atom}(y, x) \rightarrow \mathit{goat}(w_{0}, y)) \land (\forall y.\mathit{atom}(y, x) \rightarrow \mathit{bleat}(w_{0}, y))
 vfh8.3-how-many | i-s40a | F | % ============================================================
-vfh8.3-how-many | i-s40a | F | % COMPOSE derivation export — compose.tstephen.com
+vfh8.3-how-many | i-s40a | F | % COMPOSE derivation export: compose.tstephen.com
 vfh8.3-how-many | i-s40a | F | % Requires in your document preamble:
 vfh8.3-how-many | i-s40a | F | %   \usepackage{forest}
 vfh8.3-how-many | i-s40a | F | %   \newcommand{\cnode}[1]{{\sffamily #1}}          % category label
