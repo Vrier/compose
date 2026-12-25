@@ -90,7 +90,7 @@ const rootPage = assemblePage(parts, {
   identityJS: rootIdentityJS,
   libraryJS: '',
   extraHeadJS: qrLib,
-  headMeta: metaFor('COMPOSE — compositional semantics practice',
+  headMeta: metaFor('COMPOSE: compositional semantics practice',
     'Practise compositional formal semantics in the browser: build derivations tree by tree with Function Application, Predicate Modification, type-shifting and more. Free, no login.', '/'),
 });
 
@@ -108,7 +108,7 @@ const stubPage = (title, dest) => `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="robots" content="noindex" />
 <meta http-equiv="refresh" content="0; url=${dest}" />
-<title>${title} — COMPOSE</title>
+<title>${title} · COMPOSE</title>
 <script>location.replace(${JSON.stringify(dest)});</script>
 </head>
 <body>
@@ -185,7 +185,7 @@ html, body { height: auto !important; overflow: auto !important; }
 <div class="app-grain"></div>
 <main class="about-wrap">
 <h1>COMPOSE</h1>
-<div class="about-sub">COmpositional Meaning Practice · Online Semantics Engine — version ${COMPOSE_VERSION}</div>
+<div class="about-sub">COmpositional Meaning Practice · Online Semantics Engine · version ${COMPOSE_VERSION}</div>
 <p>COMPOSE is a browser-based companion for learning compositional formal
 semantics in the Heim &amp; Kratzer / Coppock &amp; Champollion tradition. Students
 compose a sentence's meaning bottom-up over a syntactic tree, choosing
@@ -195,10 +195,10 @@ The Altshuler, Parsons &amp; Schwarzschild worksheets keep that book's own
 system: rules of translation into its symbolic logic, graded the same way.</p>
 <h2>How to cite</h2>
 <p>If COMPOSE plays a role in your teaching or research, please cite it:</p>
-<div class="about-cite">Stephen, Thomas (${COMPOSE_DATE}). COMPOSE: Compositional Meaning Practice — an online semantics engine (version ${COMPOSE_VERSION}). https://compose.tstephen.com</div>
+<div class="about-cite">Stephen, Thomas (${COMPOSE_DATE}). COMPOSE: Compositional Meaning Practice, an online semantics engine (version ${COMPOSE_VERSION}). https://compose.tstephen.com</div>
 <div class="about-cite">@misc{stephen${COMPOSE_DATE}compose,
   author = {Stephen, Thomas},
-  title  = {{COMPOSE}: Compositional Meaning Practice --- an online semantics engine},
+  title  = {{COMPOSE}: Compositional Meaning Practice, an online semantics engine},
   year   = {${COMPOSE_DATE}},
   note   = {Version ${COMPOSE_VERSION}},
   url    = {https://compose.tstephen.com}
@@ -206,32 +206,32 @@ system: rules of translation into its symbolic logic, graded the same way.</p>
 <h2>The library</h2>
 <p>Everything lives in one app at <a href="/">compose.tstephen.com</a>. The
 starter page opens with a sample worksheet; the built-in library loads on
-demand through fixed six-character <b>unlock codes</b> — enter one in the app
+demand through fixed six-character <b>unlock codes</b>. Enter one in the app
 ("⊕ Unlock with a code"), or open its <code>/?code=…</code> link or QR, and
 the collection joins your sidebar. A single worksheet can also be found by
 searching for its title, chapter or book in the app. No account needed:</p>
 <ul>
-<li><a href="/?code=${CODE_BY_KEY.cc}">Coppock &amp; Champollion companion</a> (§6–§13, all worksheets) — code <code>${CODE_BY_KEY.cc}</code></li>
-<li><a href="/?code=${CODE_BY_KEY.hk}">Heim &amp; Kratzer companion</a> — code <code>${CODE_BY_KEY.hk}</code></li>
-<li><a href="/?code=${CODE_BY_KEY.aps}">Altshuler, Parsons &amp; Schwarzschild companion</a> (chapters 3–5) — code <code>${CODE_BY_KEY.aps}</code></li>
-<!--if:vfh--><li><a href="/?code=${CODE_BY_KEY.vfh}">von Fintel &amp; Heim companion</a> (<em>Intensional Semantics</em>, chapters 1–6 and 8) — code <code>${CODE_BY_KEY.vfh}</code></li><!--end:vfh-->
-<li><a href="/?code=${CODE_BY_KEY.papers}">Classic papers</a> (Partee 1986, Partee &amp; Rooth 1983, Montague's PTQ, Davidson 1967, Stalnaker 1975, Carlson 1977, Karttunen 1977, Barwise &amp; Cooper 1981, Kratzer 1981, Link 1983, Bach 1986, Krifka 1989 and 1998) — code <code>${CODE_BY_KEY.papers}</code></li>
-<li><a href="/editor/">/editor</a> — the worksheet editor: write and export .compose.json worksheets without an account. Signed-in instructors also find it under <b>For instructors</b>, with the pages for hosting worksheets for a class — see the <a href="/guide/">guide</a></li>
-<li><a href="/files/">/files</a> — download every worksheet and bundle as .compose.json, plus the full site map</li>
-<li><a href="/guide/">/guide</a> — the instructor guide: what students see, authoring, sharing codes, and hosting your own course (per-chapter codes are listed there)</li>
-<li><a href="/help/">/help</a> — student help: rules, symbols, grading, and worked derivation guides</li>
+<li><a href="/?code=${CODE_BY_KEY.cc}">Coppock &amp; Champollion companion</a> (§6–§13, all worksheets), code <code>${CODE_BY_KEY.cc}</code></li>
+<li><a href="/?code=${CODE_BY_KEY.hk}">Heim &amp; Kratzer companion</a>, code <code>${CODE_BY_KEY.hk}</code></li>
+<li><a href="/?code=${CODE_BY_KEY.aps}">Altshuler, Parsons &amp; Schwarzschild companion</a> (chapters 3–5), code <code>${CODE_BY_KEY.aps}</code></li>
+<!--if:vfh--><li><a href="/?code=${CODE_BY_KEY.vfh}">von Fintel &amp; Heim companion</a> (<em>Intensional Semantics</em>, chapters 1–6 and 8), code <code>${CODE_BY_KEY.vfh}</code></li><!--end:vfh-->
+<li><a href="/?code=${CODE_BY_KEY.papers}">Classic papers</a> (Partee 1986, Partee &amp; Rooth 1983, Montague's PTQ, Davidson 1967, Stalnaker 1975, Carlson 1977, Karttunen 1977, Barwise &amp; Cooper 1981, Kratzer 1981, Link 1983, Bach 1986, Krifka 1989 and 1998), code <code>${CODE_BY_KEY.papers}</code></li>
+<li><a href="/editor/">/editor</a>: the worksheet editor: write and export .compose.json worksheets without an account. Signed-in instructors also find it under <b>For instructors</b>, with the pages for hosting worksheets for a class; see the <a href="/guide/">guide</a></li>
+<li><a href="/files/">/files</a>: download every worksheet and bundle as .compose.json, plus the full site map</li>
+<li><a href="/guide/">/guide</a>: the instructor guide: what students see, authoring, sharing codes, and hosting your own course (per-chapter codes are listed there)</li>
+<li><a href="/help/">/help</a>: student help: rules, symbols, grading, and worked derivation guides</li>
 </ul>
 <p>Older links (<code>/cc</code>, <code>/hk</code>, <code>/papers</code>, the
 chapter pages, <code>/editor</code>) still work: they forward into the app,
 unlocking the right content as they land. <code>/aps</code><!--if:vfh-->, <code>/vfh</code><!--end:vfh--> and
 <!--if:vfh-->their<!--end:vfh--><!--unless:vfh-->its<!--end:vfh--> chapter pages forward the same way.</p>
 <h2 id="accounts">Accounts</h2>
-<p>Everything above works without an account — including the library's own
-unlock codes: every built-in worksheet, chapter and collection has a fixed
+<p>Everything above works without an account, the library's own
+unlock codes included: every built-in worksheet, chapter and collection has a fixed
 six-character code (shown on its page in the app) that adds it to the
 sidebar of whoever enters it, account or not. An optional account (created from
 the app's sign-in page) stores: your email address, a password hash, your
-exercise progress, and — for class codes you redeem — which versions you are
+exercise progress and, for class codes you redeem, which versions you are
 enrolled in. Instructor accounts additionally own the versions they host. The
 server sends no email of any kind: there is no address verification, and a
 forgotten password is reset by the administrator.</p>
@@ -340,7 +340,7 @@ self.addEventListener('fetch', (e) => {
 `;
 
 const manifestJson = JSON.stringify({
-  name: 'COMPOSE — Compositional Meaning Practice',
+  name: 'COMPOSE: Compositional Meaning Practice',
   short_name: 'COMPOSE',
   description: 'Compose sentence meanings bottom-up over syntactic trees. Typed λ-calculus, graded by meaning.',
   start_url: '/',
@@ -362,7 +362,7 @@ const dashPage = [
   '<head>',
   '<meta charset="UTF-8" />',
   '<meta name="viewport" content="width=device-width, initial-scale=1.0" />',
-  '<title>COMPOSE — Dashboard</title>',
+  '<title>COMPOSE: Dashboard</title>',
   lookHead,
   '<link rel="icon" href="/icon.svg" type="image/svg+xml" />',
   '<style>\n' + safe(parts.css) + '\n</style>',
@@ -425,7 +425,7 @@ const filesPage = `<!DOCTYPE html>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="description" content="Download COMPOSE worksheets and textbook bundles (.compose.json), and find every page on the site." />
-<title>Files &amp; site map — COMPOSE</title>
+<title>Files &amp; site map · COMPOSE</title>
 ${lookHead}
 <link rel="icon" href="/icon.svg" type="image/svg+xml" />
 <style>
@@ -455,7 +455,7 @@ html, body { height: auto !important; overflow: auto !important; }
 <p class="about-sub">Everything COMPOSE publishes, in one place.</p>
 
 <h2>Worksheet files</h2>
-<p>Every built-in worksheet is a plain <code>.compose.json</code> file — a
+<p>Every built-in worksheet is a plain <code>.compose.json</code> file, a
 self-contained problem set (domain, lexicon, rules, trees, targets, and the
 reading notes). These same files are what <a href="/">the app</a> loads when
 you unlock a collection with a code. Load one by hand on the starter page,
@@ -471,23 +471,23 @@ use it as the template for your own set. The format is documented in
 <!--if:vfh--><tr><td><a href="/files/von-fintel-heim.compose-bundle.json" download>von-fintel-heim.compose-bundle.json</a></td><td>All von Fintel &amp; Heim worksheets (chapters 1–6 and 8) in one bundle</td></tr>
 <!--end:vfh--></tbody></table>
 
-${filesSection('Coppock &amp; Champollion — <em>Invitation to Formal Semantics</em>', CC_KEYS)}
-${filesSection('Heim &amp; Kratzer — <em>Semantics in Generative Grammar</em>', HK_KEYS)}
-${filesSection('Altshuler, Parsons &amp; Schwarzschild — <em>A Course in Semantics</em>', APS_KEYS)}
-<!--if:vfh-->${filesSection('von Fintel &amp; Heim — <em>Intensional Semantics</em>', VFH_KEYS)}<!--end:vfh-->
+${filesSection('Coppock &amp; Champollion, <em>Invitation to Formal Semantics</em>', CC_KEYS)}
+${filesSection('Heim &amp; Kratzer, <em>Semantics in Generative Grammar</em>', HK_KEYS)}
+${filesSection('Altshuler, Parsons &amp; Schwarzschild, <em>A Course in Semantics</em>', APS_KEYS)}
+<!--if:vfh-->${filesSection('von Fintel &amp; Heim, <em>Intensional Semantics</em>', VFH_KEYS)}<!--end:vfh-->
 ${filesSection('Classic papers', PAPER_KEYS)}
 ${OTHER_KEYS.length ? filesSection('Other worksheets', OTHER_KEYS) : ''}
 
 <h2>Site map</h2>
 <ul>
-<li><a href="/">/</a> — the app: sample worksheet, unlock codes, the whole library on demand</li>
+<li><a href="/">/</a>: the app: sample worksheet, unlock codes, the whole library on demand</li>
 <li><a href="/?code=${CODE_BY_KEY.cc}">Coppock &amp; Champollion in the app</a> (code <code>${CODE_BY_KEY.cc}</code>) · <a href="/?code=${CODE_BY_KEY.hk}">Heim &amp; Kratzer</a> (code <code>${CODE_BY_KEY.hk}</code>) · <a href="/?code=${CODE_BY_KEY.aps}">Altshuler, Parsons &amp; Schwarzschild</a> (code <code>${CODE_BY_KEY.aps}</code>)<!--if:vfh--> · <a href="/?code=${CODE_BY_KEY.vfh}">von Fintel &amp; Heim</a> (code <code>${CODE_BY_KEY.vfh}</code>)<!--end:vfh--> · <a href="/?code=${CODE_BY_KEY.papers}">Classic papers</a> (code <code>${CODE_BY_KEY.papers}</code>)</li>
-<li><a href="/guide/">/guide</a> — instructor guide with screenshots: navigation, authoring, sharing codes, hosting</li>
-<li><a href="/help/">/help</a> — student reference: rules, symbols, grading · <a href="/help/guides/">/help/guides</a> — worked walkthroughs</li>
-<li><a href="/dash/">/dash</a> — instructor dashboard (invite-code registration): host your own versions</li>
-<li><a href="/about/">/about</a> — citation, credits, and how COMPOSE works</li>
-<li><a href="/feedback/">/feedback</a> — send a problem, a feature request or a question</li>
-<li><a href="/files/">/files</a> — this page</li>
+<li><a href="/guide/">/guide</a>: instructor guide with screenshots: navigation, authoring, sharing codes, hosting</li>
+<li><a href="/help/">/help</a>: student reference: rules, symbols, grading · <a href="/help/guides/">/help/guides</a>: worked walkthroughs</li>
+<li><a href="/dash/">/dash</a>: instructor dashboard (invite-code registration): host your own versions</li>
+<li><a href="/about/">/about</a>: citation, credits, and how COMPOSE works</li>
+<li><a href="/feedback/">/feedback</a>: send a problem, a feature request or a question</li>
+<li><a href="/files/">/files</a>: this page</li>
 </ul>
 <p>Old bookmarks to /cc, /hk, /papers, their chapter pages and /editor
 redirect into the app and open the same content there, as do /aps<!--if:vfh-->, /vfh<!--end:vfh--> and
@@ -500,7 +500,10 @@ redirect into the app and open the same content there, as do /aps<!--if:vfh-->, 
 </html>`;
 
 /* ---- 4d · /guide — instructor guide with live screenshots (S17) -------- */
-const guideBody = fs.readFileSync(path.join('build', 'guide-body.html'), 'utf8');
+const inWords = (n) => ['no', 'one', 'two', 'three', 'four', 'five', 'six'][n] || String(n);
+const guideBody = fs.readFileSync(path.join('build', 'guide-body.html'), 'utf8')
+  .split('<!--n:worksheets-->').join(String([CC_KEYS, HK_KEYS, APS_KEYS, PAPER_KEYS, isHeld('vfh') ? [] : VFH_KEYS].flat().length)) // S190: counted
+  .split('<!--n:bundles-->').join(inWords(isHeld('vfh') ? 3 : 4));
 // S142: the glossary of the help page is the definitions the cards give (compose/cards.js)
 // S154: the cards' definitions and the one wording of each rule are read out of the
 // app's own files, so that Help says what the app says
@@ -520,7 +523,7 @@ function glossaryHTML() {
 // the rows of Help's table of rules, in the one wording
 function rulesHTML() {
   const R = wording.F.RULE_SAYS;
-  return ['fa', 'nn', 'pm', 'pa', 'ifa', 'efa', 'fc'].map((k) => '<tr><td><b>' + R[k].abbr + '</b> — ' + escWords(R[k].name) + '</td><td>' + linkedWords(wording.F.ruleSays(k)) + '</td></tr>').join('\n');
+  return ['fa', 'nn', 'pm', 'pa', 'ifa', 'efa', 'fc'].map((k) => '<tr><td><b>' + R[k].abbr + '</b>: ' + escWords(R[k].name) + '</td><td>' + linkedWords(wording.F.ruleSays(k)) + '</td></tr>').join('\n');
 }
 const helpBody = fs.readFileSync(path.join('build', 'help-body.html'), 'utf8')
   .split('<!--glossary-->').join(glossaryHTML())
@@ -536,7 +539,7 @@ const docPage = (meta, body) => `<!DOCTYPE html>
 <meta name="description" content="${meta.desc}" />
 <link rel="canonical" href="https://compose.tstephen.com${meta.path}" />
 <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-<title>${meta.title} — COMPOSE</title>
+<title>${meta.title} · COMPOSE</title>
 ${lookHead}
 <style>
 ${safe(parts.css)}

@@ -2177,7 +2177,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       if (allow.autoCompose || !writesOut(entry) || (filtered && !entry.typed)) {   // what is left after the filter is the translation
         resolveNode(node.id, { term: entry.result.term, type: entry.result.type, rule: entry.abbr });
         setSelected(null); setChosen(null); setRejected({});
-        setFb({ kind: 'good', msg: entry.name + (allow.autoCompose ? ' — auto-applied.' : ' applied.') });
+        setFb({ kind: 'good', msg: entry.name + (allow.autoCompose ? ' auto-applied.' : ' applied.') });
         return;
       }
       setChosen({ rule: entry, result: entry.result, raw: null, idiom: true });
@@ -2188,7 +2188,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     if (entry.key === 'pa') {
       if (allow.autoCompose) {
         resolveNode(node.id, { term: E.prettifyVars(entry.result.term), type: entry.result.type, rule: 'PA' });
-        setSelected(null); setFb({ kind: 'good', msg: 'Predicate Abstraction — auto-applied.' });
+        setSelected(null); setFb({ kind: 'good', msg: 'Predicate Abstraction auto-applied.' });
         return;
       }
       setChosen({ rule: entry, isPA: true, idx: entry.paData.idx, result: entry.result });
@@ -2202,7 +2202,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     if (allow.autoCompose || (!isPM && E.isNormal(result.term) && (!entry.raw || E.alphaEqual(result.term, entry.raw)))) {
       resolveNode(node.id, { term: E.prettifyVars(result.term), type: result.type, rule: entry.abbr });
       setSelected(null); setChosen(null); setRejected({});
-      setFb({ kind: 'good', msg: entry.name + (allow.autoCompose ? ' — auto-applied.' : ' applied — nothing to β-reduce.') });
+      setFb({ kind: 'good', msg: entry.name + (allow.autoCompose ? ' auto-applied.' : ' applied, with nothing to β-reduce.') });
       return;
     }
     const sisters = isPM ? realChildren(node).map(getMeaning) : null;
@@ -2222,7 +2222,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       baseMeaning, fromType: base.type, shiftChain };
     effectiveSetMeanings(Object.assign(clearFrom(node.id, effectiveMeanings), { [node.id]: m }));
     setSelected(null); setChosen(null);
-    setFb({ kind: 'good', msg: op.name + ' applied — this node’s meaning is type-shifted.' });
+    setFb({ kind: 'good', msg: op.name + ' applied. This node’s meaning is type-shifted.' });
   }
   function revertShift() {
     const node = selected.node;
@@ -2298,7 +2298,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       const resolved = { term: E.hasDef(target.term) ? E.presupposed(parsed.ast) : parsed.ast, type: target.type, rule: chosen.rule.abbr };
       resolveNode(node.id, resolved);
       setSelected(null); setChosen(null); setVal('');
-      setFb({ kind: 'good', msg: 'Correct — node resolved by ' + chosen.rule.name + '.' });
+      setFb({ kind: 'good', msg: 'Correct. Node resolved by ' + chosen.rule.name + '.' });
       return;
     }
     if (judged === 'reduce') {
@@ -2315,7 +2315,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     } else if (!E.isNormal(parsed.ast)) {
       setFb({ kind: 'bad', msg: 'Not equivalent yet, and a function is still applied to its argument. Check which variable the argument replaces, and reduce it fully.' });
     } else if (chosen.isPM) {
-      setFb({ kind: 'bad', msg: 'Not quite. Predicate Modification gives λx.[ A(x) ∧ B(x) ] — conjoin the two sisters under one variable.' });
+      setFb({ kind: 'bad', msg: 'Not quite. Predicate Modification gives λx.[ A(x) ∧ B(x) ]: conjoin the two sisters under one variable.' });
     } else {
       setFb({ kind: 'bad', msg: 'Not equivalent yet. Check which variable each argument replaces.' });
     }
@@ -2437,7 +2437,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             <button className="btn-ghost reveal-soln-btn" title="Fill in the full worked solution (teacher answer key)" onClick={revealSolution}>{icoL('key')}Reveal solution</button>
           )}
           {slotHistory.length > 0 && (
-            <button className="btn-ghost reset-deriv-btn" title="Undo the last Quantifier Raising — restores the tree and the compositions you had before raising" onClick={undoQR}>{icoL('corner-up-left')}Undo raise</button>
+            <button className="btn-ghost reset-deriv-btn" title="Undo the last Quantifier Raising. Restores the tree and the compositions you had before raising" onClick={undoQR}>{icoL('corner-up-left')}Undo raise</button>
           )}
             </>);
             // S94: a short screen in the focus view has no room for this row
@@ -2781,7 +2781,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             {mapMode ? 'Tap a node to work on it.'
               : toWriteCount > 0 ? (toWriteCount > 1 ? toWriteCount + ' words have no entry yet. Select one to write it.' : 'One word has no entry yet. Select it to write its entry.')
               : availCount > 0 ? 'Select a highlighted node to compute its meaning.'
-              : 'Work bottom-up — the next node lights up once its children are resolved.'}
+              : 'Work bottom-up. The next node lights up once its children are resolved.'}
           </div>
         )}
         {answerGiven && (allDone || stuckNode) && !selected && !qrPick && (
@@ -2791,9 +2791,9 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             {exNav && <ExerciseOn nav={exNav} quiet />}
           </div>
         )}
-        {allDone && !answerGiven && !hasReadings && !hasSingleTarget && <Feedback kind="good">Derivation complete — the root meaning is computed.{phone ? '' : ' Pick the next exercise on the left.'}</Feedback>}
-        {allDone && hasSingleTarget && singleFb && singleFb.ok && !singleFb.targetError && <Feedback kind="good">Correct derivation — the meaning matches the target.</Feedback>}
-        {allDone && hasSingleTarget && singleFb && singleFb.ok && singleFb.targetError && <Feedback kind="warn">Derivation complete, but the target could not be checked — tell your instructor.</Feedback>}
+        {allDone && !answerGiven && !hasReadings && !hasSingleTarget && <Feedback kind="good">Derivation complete. The root meaning is computed.{phone ? '' : ' Pick the next exercise on the left.'}</Feedback>}
+        {allDone && hasSingleTarget && singleFb && singleFb.ok && !singleFb.targetError && <Feedback kind="good">Correct derivation. The meaning matches the target.</Feedback>}
+        {allDone && hasSingleTarget && singleFb && singleFb.ok && singleFb.targetError && <Feedback kind="warn">Derivation complete, but the target could not be checked. Tell your instructor.</Feedback>}
         {allDone && hasSingleTarget && singleFb && !singleFb.ok && <Feedback kind="bad">{singleFb.msg}</Feedback>}
         {allDone && !answerGiven && !selected && !qrPick && rootMeaning && inWords(rootMeaning.term)}
         {verdict && !qrPick && (
@@ -2976,7 +2976,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                 })}
                 {!focusMode && <button className="btn-ghost" style={{ alignSelf: 'center' }} onClick={() => { setSelected(null); setFb(null); setRejected({}); }}>Cancel</button>}
               </div>
-              <div className="dock-hint" style={{ fontSize: 13 }}>Pick the rule you think applies — invalid choices are marked in red with the reason.</div>
+              <div className="dock-hint" style={{ fontSize: 13 }}>Pick the rule you think applies. Invalid choices are marked in red with the reason.</div>
               {fb && <Feedback kind={fb.kind}>{fb.msg}</Feedback>}
             </div>
           );
@@ -2984,7 +2984,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
 
         {selected && !qrPick && chosen && chosen.orders && (
           <div className="wf-step">
-            <div className="dock-label">Merge — two potential translations</div>
+            <div className="dock-label">Merge: two potential translations</div>
             <div className="dock-hint"><Glossed text="Strike out each one that the Wellformedness Filter discards. It may discard one of them, or both." /></div>
             <div className="wf-orders">
               {chosen.orders.map((o, i) => (
@@ -3006,7 +3006,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             const answerSays = fb && <div className="answer-says" ref={answerSaysRef}><Feedback kind={fb.kind}><Glossed text={fb.msg} /></Feedback></div>;
             const back = <button className="btn-ghost dock-back" onClick={() => { if (selected.pa) { setSelected(null); } setChosen(null); setFb(null); }}>{pieces && coarse ? 'Other rules' : 'Back'}</button>;
             return (<>
-            <div className="dock-label">{chosen.rule.name} — {chosen.idiom ? 'write the translation' : chosen.isPA ? 'enter the λ-abstraction over ' + traceName(indexVar(chosen.idx)) : chosen.isPM ? 'write the modified predicate' : 'apply β-reduction'}</div>
+            <div className="dock-label">{chosen.rule.name}: {chosen.idiom ? 'write the translation' : chosen.isPA ? 'enter the λ-abstraction over ' + traceName(indexVar(chosen.idx)) : chosen.isPM ? 'write the modified predicate' : 'apply β-reduction'}</div>
             <div className="compose-line">
               {chosen.idiom
                 ? <><span className="lead">daughters →</span>

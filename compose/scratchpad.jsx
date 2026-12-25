@@ -48,7 +48,7 @@ function ScratchpadPanel({ onClose, onLaunch, onPromote }) {
       const root = F.parseTree(treeSrc);
       const sol = F.solveTree(root, trial);
       return sol[root.id] ? { kind: 'ok', term: sol[root.id].term, type: sol[root.id].type }
-        : { kind: 'open', msg: 'Won’t auto-derive — you’ll compose it by hand (that may be the point).' };
+        : { kind: 'open', msg: 'Won’t auto-derive: you’ll compose it by hand (that may be the point).' };
     } catch (e) { return { kind: 'err', msg: e.message }; }
   }, [treeSrc, trial]);
 
@@ -87,7 +87,7 @@ function ScratchpadPanel({ onClose, onLaunch, onPromote }) {
         </div>
         <div className="scratch-head">
           <div className="pg-kicker">Scratchpad</div>
-          <h1 className="scratch-title">Free composition — no worksheet, no target</h1>
+          <h1 className="scratch-title">Free composition: no worksheet, no target</h1>
           <div className="scratch-sub">Type a quick lexicon, sketch a bracketed tree, and compose upward. Nothing is graded here, and nothing is saved.</div>
         </div>
         <div className="scratch-card">

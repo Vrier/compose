@@ -4,7 +4,7 @@
  * "X, not Y" contrasts, no caps-for-emphasis, no first-person, no rhetorical
  * nudges or payoff lines, British spelling. Advisory, not a gate: run it and
  * read the hits. Scope: exercises[].title/instructions, .subtitle,
- * items[].note/instructions, and compose/reading/*.md.
+ * items[].note/instructions/hints, and compose/reading/*.md.
  *
  *   node scripts/claudism-grep.mjs [--readings] [<key> ...]
  */
@@ -100,6 +100,7 @@ for (const f of fs.readdirSync(exDir).filter((x) => x.endsWith('.compose.json'))
     for (const [i, it] of (ex.items || []).entries()) {
       scan(key, `${g}.item${i + 1}.note`, it.note);
       scan(key, `${g}.item${i + 1}.instr`, it.instructions);
+      scan(key, `${g}.item${i + 1}.hints`, (it.hints || []).join(' '));
     }
   }
 }

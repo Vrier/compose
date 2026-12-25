@@ -20,12 +20,12 @@
 <table class="files-table">
 <thead><tr><th>Page</th><th>Contents</th></tr></thead>
 <tbody>
-<tr><td><a href="/">compose.tstephen.com</a></td><td>The app — the single entry point since v1.2.0. It loads with one demo worksheet; everything else arrives through <b>unlock codes</b> (below), <code>/?code=…</code> links/QRs, or <code>.compose.json</code> files. Works without an account.</td></tr>
-<tr><td>The built-in library</td><td>Loaded on demand <em>inside the app</em>. Coppock &amp; Champollion, <em>Invitation to Formal Semantics</em> (37 worksheets, §6–§13): whole collection <a href="/?code=KT6WF4">code <code>KT6WF4</code></a>. Heim &amp; Kratzer, <em>Semantics in Generative Grammar</em> (8 worksheets): <a href="/?code=CETGZ4">code <code>CETGZ4</code></a>. Altshuler, Parsons &amp; Schwarzschild, <em>A Course in Semantics</em> (15 worksheets, chapters 3–5, in the book’s own system of translation into its symbolic logic): <a href="/?code=JEF75G">code <code>JEF75G</code></a>.<!--if:vfh--> von Fintel &amp; Heim, <em>Intensional Semantics</em> (17 worksheets, chapters 1–6 and 8 of the lecture notes): <a href="/?code=7CFQFB">code <code>7CFQFB</code></a>.<!--end:vfh--> Classic papers (Partee 1986, Partee &amp; Rooth 1983, Montague’s PTQ, Davidson 1967, Stalnaker 1975, Carlson 1977, Karttunen 1977, Barwise &amp; Cooper 1981, Kratzer 1981, Link 1983, Bach 1986, Krifka 1989 and 1998): <a href="/?code=QIPYVM">code <code>QIPYVM</code></a>. Every chapter and single worksheet has a code of its own — find them in the app (⌗ buttons) or in the table below. Old links (<code>/cc</code>, <code>/hk</code>, <code>/papers</code>, chapter pages) redirect into the app and open the same content.</td></tr>
-<tr><td>Sign-in page</td><td>Not a separate URL: the account row at the foot of the sidebar opens it. Students register free practice accounts (email + password, at least 10 characters); an instructor invite code entered on the same form creates an instructor account. No verification email is sent — the server sends no email at all.</td></tr>
+<tr><td><a href="/">compose.tstephen.com</a></td><td>The app, the single entry point since v1.2.0. It loads with one demo worksheet; everything else arrives through <b>unlock codes</b> (below), <code>/?code=…</code> links/QRs, or <code>.compose.json</code> files. Works without an account.</td></tr>
+<tr><td>The built-in library</td><td>Loaded on demand <em>inside the app</em>. Coppock &amp; Champollion, <em>Invitation to Formal Semantics</em> (37 worksheets, §6–§13): whole collection <a href="/?code=KT6WF4">code <code>KT6WF4</code></a>. Heim &amp; Kratzer, <em>Semantics in Generative Grammar</em> (8 worksheets): <a href="/?code=CETGZ4">code <code>CETGZ4</code></a>. Altshuler, Parsons &amp; Schwarzschild, <em>A Course in Semantics</em> (15 worksheets, chapters 3–5, in the book’s own system of translation into its symbolic logic): <a href="/?code=JEF75G">code <code>JEF75G</code></a>.<!--if:vfh--> von Fintel &amp; Heim, <em>Intensional Semantics</em> (17 worksheets, chapters 1–6 and 8 of the lecture notes): <a href="/?code=7CFQFB">code <code>7CFQFB</code></a>.<!--end:vfh--> Classic papers (Partee 1986, Partee &amp; Rooth 1983, Montague’s PTQ, Davidson 1967, Stalnaker 1975, Carlson 1977, Karttunen 1977, Barwise &amp; Cooper 1981, Kratzer 1981, Link 1983, Bach 1986, Krifka 1989 and 1998): <a href="/?code=QIPYVM">code <code>QIPYVM</code></a>. Every chapter and single worksheet has a code of its own. Find them in the app (the code buttons) or in the table below. Old links (<code>/cc</code>, <code>/hk</code>, <code>/papers</code>, chapter pages) redirect into the app and open the same content.</td></tr>
+<tr><td>Sign-in page</td><td>Not a separate URL: the account row at the foot of the sidebar opens it. Students register free practice accounts (email + password, at least 10 characters); an instructor invite code entered on the same form creates an instructor account. No verification email is sent, since the server sends no email at all.</td></tr>
 <tr><td>Worksheet editor</td><td>In the app, signed in as an instructor: sidebar → <b>For instructors</b> → <b>Worksheet editor</b> (or ⌘E). Without an account the editor opens at <code>/?editor=1</code>, which the old <code>/editor</code> URL redirects to; it exports <code>.compose.json</code>, and publishing to the server needs an instructor sign-in.</td></tr>
 <tr><td><a href="/dash/">/dash</a></td><td>The original instructor dashboard, same accounts and versions as the in-app pages. Version management now lives in the app itself (sidebar → For instructors → <b>My versions</b>); /dash remains for editing version notes and as a fallback.</td></tr>
-<tr><td><a href="/files/">/files</a></td><td>All 78 built-in worksheets and the four whole-book bundles as downloadable <code>.compose.json</code>, with a site map.</td></tr>
+<tr><td><a href="/files/">/files</a></td><td>All <!--n:worksheets--> built-in worksheets and the <!--n:bundles--> whole-book bundles as downloadable <code>.compose.json</code>, with a site map.</td></tr>
 <tr><td><a href="/help/">/help</a></td><td>Student reference (rules, symbols, grading) and <a href="/help/guides/">worked derivation guides</a>.</td></tr>
 <tr><td><a href="/about/">/about</a></td><td>Project description, credits, citation formats, what accounts store.</td></tr>
 </tbody>
@@ -57,7 +57,7 @@ instructor: the worksheet editor, scratchpad, reading editor, import, Assign
 contrast, layout and whether the mouse wheel zooms the tree, and, for the derivation on the screen, <b>Save as a picture</b> and <b>Copy as LaTeX</b>) and the account row. For instructors, Help and the account open a
 pop-up beside the sidebar, so the library stays open. The switches for
 derivations (highlight ready nodes, light up linked parts, auto-resolve
-non-branching nodes, answer tiles, collapse resolved subtrees) are in the <b>View</b> menu above the tree. A signed-in
+non-branching nodes, answer tiles, opening a card on hover, collapse resolved subtrees) are in the <b>View</b> menu above the tree. A signed-in
 instructor has one more there, <b>Auto-apply composition rules</b>: choosing a rule
 that applies gives the node its meaning at once, with no formula to write, for
 working through a derivation in front of a class. Students do not have it. The sidebar loads
@@ -94,10 +94,10 @@ and actions; <b>J</b>/<b>K</b> step to the previous/next exercise; a
 shortcuts dialog listing the rest is in the palette’s Actions group.</p>
 
 <figure class="guide-fig"><img src="/guide/student-view.jpg" alt="A worksheet page: sidebar, exercises column, derivation tree, reference panel on Lexicon" loading="lazy" />
-<figcaption>The §7 adjectives worksheet, first derivation, with the reference panel on the Lexicon tab. Nodes marked “ready — select” have resolved children; leaves resolve from the lexicon.</figcaption></figure>
+<figcaption>The worksheet on adjectives (§7.1–7.2), first derivation, with the reference panel on the Lexicon tab. Nodes marked “ready · select” have resolved children; leaves resolve from the lexicon.</figcaption></figure>
 
 <figure class="guide-fig"><img src="/guide/rules-panel.jpg" alt="The Rules tab of the reference panel listing FA, PM and NN" loading="lazy" />
-<figcaption>The Rules tab for a §7.2 worksheet: FA, PM and NN are enabled; PA, IFA, type-shifting and QR are not. The panel remembers the tab and open/closed state the student chose.</figcaption></figure>
+<figcaption>The Rules tab for the same worksheet: FA, PM and NN are enabled; PA, IFA, type-shifting and QR are not. The panel remembers the tab and open/closed state the student chose.</figcaption></figure>
 
 <figure class="guide-fig"><img src="/guide/rule-dock.jpg" alt="The rule chooser dock under the tree" loading="lazy" />
 <figcaption>The rule chooser, opened by selecting the DP node. Inapplicable rules remain listed; choosing one shows the type-theoretic reason it fails.</figcaption></figure>
@@ -139,7 +139,7 @@ from the start. The definitions are listed in the
 <code>~</code> → ¬, <code>-&gt;</code> → →, and a clickable symbol palette
 covers the rest. The palette shows only the operator symbols the current
 worksheet uses (a §6 worksheet shows no mereology or presupposition keys; the
-§10 worksheets show ∗ ⊕ ≤; the definedness and tense/modal worksheets show
+§9 worksheets show ∗ ⊕ ≤; the definedness and tense/modal worksheets show
 ∂ ⊤ ⊥).</p>
 
 <p>Where the author provided them, derivations carry staged <b>hints</b>
@@ -148,10 +148,10 @@ the exercise. Exercises can anchor to sections of the
 notes; opening an exercise scrolls the Notes tab to its section.</p>
 
 <figure class="guide-fig"><img src="/guide/hint.jpg" alt="A staged hint above the derivation" loading="lazy" />
-<figcaption>Hint 1 of 2 on the §7.2 worksheet’s first derivation. The built-in ch6 and ch7.1 worksheets ship two hints per derivation.</figcaption></figure>
+<figcaption>Hint 1 of 2 on the first derivation. Among the worksheets with hints are Getting Started and the first ones of chapters 6 and 7.</figcaption></figure>
 
 <figure class="guide-fig"><img src="/guide/notes-panel.jpg" alt="The Notes tab open next to a derivation" loading="lazy" />
-<figcaption>The Notes tab on the §7 worksheet showing section 7.2: prose, numbered examples, and a denotation table, with a contents bar at the top.</figcaption></figure>
+<figcaption>The Notes tab of the same worksheet, at section 7.2: prose, numbered examples, and a denotation table, with a contents bar at the top.</figcaption></figure>
 
 <p>The layout adapts to screen width in three bands (v1.3.0). On <b>tablets</b>
 (760–1180px) the derivation stage is full-width under a slim app-bar; a menu
@@ -176,7 +176,7 @@ about and Settings. The code of a worksheet opens that worksheet, and the code o
 a chapter, a book or a class opens Home with its worksheets in view.</p>
 
 <figure class="guide-fig guide-fig-mid"><img src="/guide/tablet-view.jpg" alt="The tablet layout: left navigation drawer over the full-width derivation stage" loading="lazy" />
-<figcaption>The tablet layout (760–1180px): the navigation drawer — worksheet sections, exercises and the code / QR &amp; progress foot — slides over the full-width stage; the app-bar keeps the exercise steppers and the 𝑓 Reference drawer button.</figcaption></figure>
+<figcaption>The tablet layout (760–1180px): the navigation drawer, with the worksheet sections, the exercises and the code / QR &amp; progress foot, slides over the full-width stage; the app-bar keeps the exercise steppers and the Reference drawer button.</figcaption></figure>
 
 <figure class="guide-fig guide-fig-narrow"><img src="/guide/mobile-home.jpg" alt="Home on a phone: a card for the exercise in hand, Unlock with a code, and the worksheets of a chapter with what is solved of each" loading="lazy" />
 <figcaption>Home on a phone.</figcaption></figure>
@@ -188,25 +188,25 @@ a chapter, a book or a class opens Home with its worksheets in view.</p>
 <figcaption>An exercise, on the whole screen.</figcaption></figure>
 
 <p><b>Progress.</b> Progress is stored in the browser’s localStorage. Since
-v1.2.0 the app keeps ONE store for everything opened in it — the demo, the
-whole built-in library, loaded files — while each hosted version’s
+v1.2.0 the app keeps ONE store for everything opened in it (the demo, the
+whole built-in library, loaded files), while each hosted version’s
 <code>/v/</code> page keeps its own isolated store. (Progress students made
 on the retired /cc-style pages is migrated into the app store automatically
 on their first visit.) The sidebar’s <b>Progress</b> page shows
 per-worksheet solved counts and has “Save to a file” / “Restore” buttons for
 moving progress between machines. A signed-in student’s progress
 additionally syncs to their account, so it follows them across browsers.
-The app registers a service worker on first visit and afterwards loads —
-including already-fetched library worksheets — without a network
-connection.</p>
+The app registers a service worker on first visit and afterwards loads
+without a network connection, library worksheets already fetched
+included.</p>
 
 <h2 id="sending">Getting material to students</h2>
 <p>Three ways, in the order we recommend them:</p>
 <table class="files-table">
 <thead><tr><th>Method</th><th>Behaviour</th></tr></thead>
 <tbody>
-<tr><td><b>An unlock code</b></td><td>For hosted material you control (a <em>version</em>, <a href="#hosting">below</a>). Students enter the six-character code once, and register or log in when asked; the class then opens at its first worksheet, stays in their sidebar under <b>My classes</b>, and their progress syncs to their account. You can change the content after distribution. Hosting a version is instructor-only — students can register, redeem codes and sync progress, but cannot publish hosted material.</td></tr>
-<tr><td><b>A library code / QR / link</b></td><td>Every built-in worksheet, chapter and whole collection has a fixed six-character code — no account needed on either side. Students enter it under “Unlock with a code” (or scan the QR / open the link, which encodes <code>/?code=CODE</code>): the content is fetched into the app, opens immediately, and its worksheets stay in the library of their sidebar, with the code listed under <b>Codes you have used</b>. Students don’t see the full library by default, so the code is how you point a class at exactly the right shelf; a student who searches for a library worksheet by its title, chapter or book does find it and can open it. Find the codes in the app: a worksheet’s <b>Code</b> and <b>QR &amp; link</b> rows at the foot of its exercise list, the code button (#) beside chapter headings and the Full-library rows (instructor sidebar) — or simply right-click any worksheet or chapter row in the sidebar: a small menu offers <b>Share code</b>, <b>QR &amp; link</b> and, on a worksheet row for an instructor, <b>Copy to editor</b>. Your own hosted versions’ sidebar rows offer the same right-click share menu — there it carries the version’s <em>unlock code</em>, with <b>Edit</b> opening the hosted editor instead of Copy to editor. The whole-collection codes: C&amp;C <code>KT6WF4</code>, H&amp;K <code>CETGZ4</code>, papers <code>QIPYVM</code>. Chapter codes: <code>cc/ch6 DXKHFU</code> · <code>cc/ch7 QI753D</code> · <code>cc/ch8 U9INJS</code> · <code>cc/ch9 JV5NKN</code> · <code>cc/ch10 F7Q8Y7</code> · <code>cc/ch11 7N7UWF</code> · <code>cc/ch12 VYDXIG</code> · <code>cc/ch13 M7VRKH</code> · <code>hk/ch1 2U95R2</code> · <code>hk/ch2 IWAHYZ</code> · <code>hk/ch4 YPEQCQ</code> · <code>hk/ch5 8IIRCE</code> · <code>hk/ch6 3FCWXC</code> · <code>hk/ch7 AUY39C</code> · <code>hk/ch9 C64QMV</code> · <code>hk/ch12 R53MVA</code> · <code>papers/partee 4UV9HE</code> · <code>papers/ptq JKTYCU</code> · <code>papers/krifka QGAWIZ</code> · <code>papers/davidson TRGU6C</code> · <code>papers/partee-rooth 3IKHNW</code> · <code>papers/barwise-cooper Y97C9T</code> · <code>papers/link SBG4MN</code> · <code>papers/stalnaker 42ZFCT</code> · <code>papers/carlson 5JE9Q6</code> · <code>papers/karttunen 7H9FHQ</code> · <code>papers/kratzer ERGTR7</code> · <code>papers/bach 8IWC68</code> · <code>papers/krifka-1989 SNY99K</code>.</td></tr>
+<tr><td><b>An unlock code</b></td><td>For hosted material you control (a <em>version</em>, <a href="#hosting">below</a>). Students enter the six-character code once, and register or log in when asked; the class then opens at its first worksheet, stays in their sidebar under <b>My classes</b>, and their progress syncs to their account. You can change the content after distribution. Hosting a version is instructor-only: students can register, redeem codes and sync progress, but cannot publish hosted material.</td></tr>
+<tr><td><b>A library code / QR / link</b></td><td>Every built-in worksheet, chapter and whole collection has a fixed six-character code, with no account needed on either side. Students enter it under “Unlock with a code” (or scan the QR / open the link, which encodes <code>/?code=CODE</code>): the content is fetched into the app, opens immediately, and its worksheets stay in the library of their sidebar, with the code listed under <b>Codes you have used</b>. Students don’t see the full library by default, so the code is how you point a class at exactly the right shelf; a student who searches for a library worksheet by its title, chapter or book does find it and can open it. Find the codes in the app: a worksheet’s <b>Code</b> and <b>QR &amp; link</b> rows at the foot of its exercise list, the code button (#) beside chapter headings and the Full-library rows (instructor sidebar). Or right-click any worksheet or chapter row in the sidebar: a small menu offers <b>Share code</b>, <b>QR &amp; link</b> and, on a worksheet row for an instructor, <b>Copy to editor</b>. Your own hosted versions’ sidebar rows offer the same right-click share menu, where it carries the version’s <em>unlock code</em>, with <b>Edit</b> opening the hosted editor instead of Copy to editor. The whole-collection codes: C&amp;C <code>KT6WF4</code>, H&amp;K <code>CETGZ4</code>, Altshuler, Parsons &amp; Schwarzschild <code>JEF75G</code>, papers <code>QIPYVM</code>. Chapter codes: <code>cc/ch6 DXKHFU</code> · <code>cc/ch7 QI753D</code> · <code>cc/ch8 U9INJS</code> · <code>cc/ch9 JV5NKN</code> · <code>cc/ch10 F7Q8Y7</code> · <code>cc/ch11 7N7UWF</code> · <code>cc/ch12 VYDXIG</code> · <code>cc/ch13 M7VRKH</code> · <code>hk/ch1 2U95R2</code> · <code>hk/ch2 IWAHYZ</code> · <code>hk/ch4 YPEQCQ</code> · <code>hk/ch5 8IIRCE</code> · <code>hk/ch6 3FCWXC</code> · <code>hk/ch7 AUY39C</code> · <code>hk/ch9 C64QMV</code> · <code>hk/ch12 R53MVA</code> · <code>aps/ch3 4W3P64</code> · <code>aps/ch4 JGUS6F</code> · <code>aps/ch5 7S35IV</code> · <code>papers/partee 4UV9HE</code> · <code>papers/ptq JKTYCU</code> · <code>papers/krifka QGAWIZ</code> · <code>papers/davidson TRGU6C</code> · <code>papers/partee-rooth 3IKHNW</code> · <code>papers/barwise-cooper Y97C9T</code> · <code>papers/link SBG4MN</code> · <code>papers/stalnaker 42ZFCT</code> · <code>papers/carlson 5JE9Q6</code> · <code>papers/karttunen 7H9FHQ</code> · <code>papers/kratzer ERGTR7</code> · <code>papers/bach 8IWC68</code> · <code>papers/krifka-1989 SNY99K</code>.</td></tr>
 <tr><td><code>/v/&lt;slug&gt;</code></td><td>A version’s direct student link: the same content the unlock code enrols students in, without an account. Progress stays in that browser only. This is the link and QR code the Share dialog gives under <b>Without an account</b>; a printed one keeps working alongside the code.</td></tr>
 </tbody>
 </table>
@@ -223,7 +223,7 @@ targets, hints and notes anchors). The file format is JSON, documented in
 any worksheet from <a href="/files/">/files</a> can be used as a template.</p>
 
 <figure class="guide-fig"><video controls muted playsinline loop preload="metadata" src="/guide/wt-editor.mp4"></video>
-<figcaption>Authoring in the editor page, recorded end to end: title, two lexicon entries typed with live type-checking, an exercise with a derivation tree, and ▶ Load into app to try it as a student.</figcaption></figure>
+<figcaption>Authoring in the editor page, recorded end to end: title, two lexicon entries typed with live type-checking, an exercise with a derivation tree, and <b>Load into app</b> to try it as a student.</figcaption></figure>
 
 <h3>Opening and importing</h3>
 <p>The editor opens on the draft it last held, kept in this browser (a blank
@@ -246,9 +246,9 @@ notation, its subtitle or a word's display form, is written back unchanged.</p>
 <figcaption>The editor page: back button and live save-status dot in the header strip; rules and domain left, lexicon centre, exercises right.</figcaption></figure>
 
 <h3>The editor surface</h3>
-<p>Left column: checkboxes for the five composition rules (FA, PM, NN, PA,
-IFA), the type-shifting inventory grouped by family (NP shifts, adjectives,
-closure, argument raising), behaviour switches (Quantifier Raising, which
+<p>Left column: checkboxes for the six composition rules (FA, PM, NN, PA,
+IFA, EFA), the type-shifting inventory grouped by family (NP shifts, adjectives,
+closure, argument raising, thematic roles, possession), behaviour switches (Quantifier Raising, which
 brings Predicate Abstraction with it, and auto-resolve non-branching nodes),
 and domain operators (∗ ⊕ ≤ ∂ ⊤ ⊥): students’ symbol palettes show exactly the
 operators enabled here. A worksheet composed by the rules of <i>A Course in
@@ -349,11 +349,11 @@ A target is compared with an answer up to the names of bound variables, β- and
 any of those forms. ✓ marks a target that a derivation reaches. A target that
 none reaches, because of a slip in the formula, the tree, or the rules left
 switched on, is reported under it.</p>
-<p><b>▶ Test</b> opens the worksheet at that derivation as a student gets it,
+<p><b>Test</b> opens the worksheet at that derivation as a student gets it,
 with its rules, its hints and targets, the entries left for students to write,
 and an empty tree each time. The other exercises are listed beside it.
 <b>Back to the editor</b>, over the list, returns to the draft. Nothing done
-under Test counts as progress. <b>▶ Load into app</b> puts the worksheet in
+under Test counts as progress. <b>Load into app</b> puts the worksheet in
 <b>My worksheets</b> and opens it from there.</p>
 <p><b>Check</b>, at the top, looks through the whole worksheet and lists what
 would trip a student up: words with no entry, trees that do not compose, targets
@@ -381,7 +381,7 @@ group F, and Quantifiers, group E.</p>
 <h3>Notes</h3>
 <p>The <b>Reading editor</b> row under For instructors opens a two-pane editor: source on
 the left, rendered student preview on the right. The input format is Markdown
-for document structure with LaTeX for linguistic content — the full construct
+for document structure with LaTeX for linguistic content. The full construct
 list is in the <a href="#notes-ref">reference below</a>. <code>##</code>
 headings become sections; a derivation’s “section” field anchors it to one,
 and the student Notes tab scrolls there when the derivation is opened.</p>
@@ -391,11 +391,12 @@ and the student Notes tab scrolls there when the derivation is opened.</p>
 
 <h3>Saving and exporting</h3>
 <p>Header buttons: <b>Save to library</b> (stores in this browser),
-<b>▶ Load into app</b>, <b>Notes</b>, undo and redo, and the <b>File</b> menu
+<b>Load into app</b>, <b>Notes</b>, <b>Check</b>, which looks
+through the whole worksheet, undo and redo, and the <b>File</b> menu
 with <b>New worksheet</b>, <b>Import a worksheet…</b> and <b>Download as
 .json</b> (the worksheet source);
-signed-in instructors also get <b>⇗ Share · code + QR</b> / <b>⇗ Host &amp;
-get code</b> here — hosting the current worksheet and opening the share
+signed-in instructors also get <b>Share · code + QR</b> / <b>Host &amp;
+get code</b> here, which hosts the current worksheet and opens the share
 dialog in one step (<a href="#hosting">below</a>).
 The <code>.compose.json</code> file is the worksheet: it is what you
 re-import, hand to students directly, or upload to a hosted version. To
@@ -451,11 +452,11 @@ spacing commands become spaces.</p>
 <table class="files-table">
 <thead><tr><th>Input</th><th>Result</th></tr></thead>
 <tbody>
-<tr><td><code>\ex Frodo runs.</code><br /><code>\xe</code></td><td>(1)&nbsp;&nbsp;Frodo runs. — numbering is automatic and continuous through the document.</td></tr>
+<tr><td><code>\ex Frodo runs.</code><br /><code>\xe</code></td><td>(1)&nbsp;&nbsp;Frodo runs. Numbering is automatic and continuous through the document.</td></tr>
 <tr><td><code>\pex Context sentence.</code><br /><code>\a First variant.</code><br /><code>\a *Second variant.</code><br /><code>\xe</code></td><td>(2) with lettered sub-examples a., b. A leading <code>*</code> <code>?</code> <code>??</code> <code>?*</code> <code>*?</code> <code>#</code> <code>%</code> <code>✓</code> is set off as a judgment (glued or spaced).</td></tr>
 <tr><td><code>\ex. Frodo runs.</code><br /><code>\a. *Runs Frodo.</code></td><td>linguex equivalents of the above.</td></tr>
 <tr><td><code>\begin{exe} \ex … \begin{xlist} \ex … \end{xlist} \end{exe}</code></td><td>gb4e equivalents.</td></tr>
-<tr><td><code>\ex&lt;neg&gt; …</code> or <code>\label{neg}</code>, then <code>\ref{neg}</code> / <code>\getfullref{neg}</code></td><td>Label an example; references render as the example’s number — 3 / (3) — and click-scroll to it.</td></tr>
+<tr><td><code>\ex&lt;neg&gt; …</code> or <code>\label{neg}</code>, then <code>\ref{neg}</code> / <code>\getfullref{neg}</code></td><td>Label an example; references render as the example’s number, 3 / (3), and click-scroll to it.</td></tr>
 </tbody>
 </table>
 
@@ -513,27 +514,27 @@ then appears in their sidebar under <b>My classes</b>, and their progress is
 kept on their account. Hosting versions is <b>instructor-only</b> and enforced
 by the server: a free student account can register, redeem codes and sync its
 progress, but cannot create or publish a hosted <code>/v/</code> version.
-Your hosted versions also appear in your own sidebar under Worksheets →
+Your hosted versions also appear in your own sidebar, under
 <b>My versions</b>: open a worksheet there to preview it exactly as an
 enrolled student sees it (progress shares the version’s store), or
-right-click a row for its code, QR and ✎ Edit.</p>
+right-click a row for its code, QR and <b>Edit</b>.</p>
 
 <p>Signed in as an instructor, sharing is also <em>one click from the
-worksheet itself</em>: the editor header shows <b>⇗ Share · code + QR</b>
-for a hosted worksheet — or <b>⇗ Host &amp; get code</b> for one not hosted
-yet, which creates the version for you — and the same ⇗ Share button sits
+worksheet itself</em>: the editor header shows <b>Share · code + QR</b>
+for a hosted worksheet, or <b>Host &amp; get code</b> for one not hosted
+yet, which creates the version for you. The same Share button sits
 above a hosted worksheet’s derivation. Every entry point opens the share
-dialog, which leads with the unlock code (⧉ Copy, ↻ New code) and carries
+dialog, which leads with the unlock code (<b>Copy</b>, <b>New code</b>) and carries
 a link, its QR code and a printable handout below. A switch says what the
 link and the QR code open: the class <b>with an account</b>, which is shown
 first, or the worksheets <b>without an account</b>.</p>
 
 <figure class="guide-fig"><video controls muted playsinline loop preload="metadata" src="/guide/wt-host.mp4"></video>
-<figcaption>The instructor side, recorded end to end: signing in, the My versions page, copying the unlock code, the ⇗ Share dialog that leads with the code, and choosing the class content on the Assign &amp; share page.</figcaption></figure>
+<figcaption>The instructor side, recorded end to end: signing in, the My versions page, copying the unlock code, the Share dialog that leads with the code, and choosing the class content on the Assign &amp; share page.</figcaption></figure>
 
 <h3>Accounts</h3>
 <p>Instructor registration needs an email address, a password of at least
-10 characters, and an invite code (available from the administrator — see
+10 characters, and an invite code (available from the administrator; see
 <a href="/about/">/about</a>): open the account row at the foot of the sidebar →
 <b>Sign in</b> → Register tab → “I have an invite code”. Students register
 on the same form without a code. No confirmation email is sent, and a
@@ -553,20 +554,20 @@ account can be deleted once its versions are: delete them on My versions, where
 code and student URL. On the <b>My versions</b> page (sidebar → For instructors):
 <b>+ New version</b> creates one from a title; <b>New from bundle</b>
 creates one from a <code>.compose-bundle.json</code> file. Each version row
-shows the published state (● live / ○ hidden — unpublished versions can’t
+shows the published state (● live / ○ hidden; unpublished versions can’t
 be redeemed and their student link returns 404), the <code>/v/…</code> slug,
 worksheet and derivation counts, an opens counter, and, expanded: the
-worksheet list (one ✎ Edit per worksheet), the <b>unlock code</b> with ⧉ Copy and ↻ New code
+worksheet list (one <b>Edit</b> per worksheet), the <b>unlock code</b> with <b>Copy</b> and <b>New code</b>
 (regenerating invalidates the old code; existing enrolments keep working),
 bundle download/replace, and delete.</p>
 
 <figure class="guide-fig"><img src="/guide/my-versions.jpg" alt="The My versions page with a version row expanded, showing the unlock code" loading="lazy" />
-<figcaption>The My versions page with one version expanded: worksheet list with per-worksheet ✎ Edit, unlock code with Copy and New code, bundle download/replace. (Screenshot from a local test instance of the same build.)</figcaption></figure>
+<figcaption>The My versions page with one version expanded: worksheet list with per-worksheet <b>Edit</b>, unlock code with Copy and New code, bundle download/replace. (Screenshot from a local test instance of the same build.)</figcaption></figure>
 
 <p>Content gets into a version three ways: pick worksheets on the
 <a href="#assign">Assign &amp; share page</a> (below), author in the editor
-and save to the version (✎ Edit on the version row or on any single
-worksheet inside it — both open the in-app editor), or import a bundle
+and save to the version (<b>Edit</b> on the version row or on any single
+worksheet inside it, both of which open the in-app editor), or import a bundle
 file. Every save is validated server-side: the same engine parses every
 worksheet and rejects the save with exact error paths (for example
 <code>worksheets[0].content.lexicon[2].denotation</code>) if anything fails;
@@ -575,10 +576,10 @@ worksheet keys.</p>
 
 <h3 id="assign">Assigning and sharing</h3>
 <p>The <b>Assign &amp; share</b> page (sidebar → For instructors, or
-☑ Assign on a version row) is where you choose what the class sees: the left
+<b>Assign</b> on a version row) is where you choose what the class sees: the left
 column lists every worksheet you can reach (the built-in library, your own,
 the version’s current content), the right column shows the resulting
-student-visible set, the unlock code large with ⧉ Copy and ↻ New code, the
+student-visible set, the unlock code large with <b>Copy</b> and <b>New code</b>, the
 <code>/v/</code> link, and the published toggle. Saving changes
 which worksheets the class has; students see it on their next load, without
 re-entering the code. A worksheet already in the version stays as you last saved
@@ -589,10 +590,10 @@ worksheet out, save, and add it again.</p>
 <figcaption>The Assign &amp; share page. “What students get” ends with the unlock code to hand out.</figcaption></figure>
 
 <p>To distribute: give students the code (say it, write it on the board, put
-it in the LMS). They sign in — creating the free account if needed — and
+it in the LMS). They sign in (creating the free account if needed) and
 enter it in the sidebar’s “Unlock with a code” row (on a phone, on Home). Codes are case-insensitive; entering one twice is harmless.</p>
 
-<p><em>The ⇗ Share dialog</em> (on the My versions row, in the editor
+<p><em>The Share dialog</em> (on the My versions row, in the editor
 header, or above a hosted worksheet’s derivation) is the one complete
 share surface: the unlock code first, then a link as text, its QR code, a
 PNG download and a printable A4 handout. The switch above the QR code
@@ -606,7 +607,7 @@ is not counted in the class.</p>
 
 <h3>What the student link opens</h3>
 <p><code>/v/&lt;slug&gt;</code> serves the same app, loaded with the
-version’s worksheets — the identical content an enrolled student sees under
+version’s worksheets, the identical content an enrolled student sees under
 My classes, and the two share one progress record per browser. If the
 version has notes, students get the Notes tab; the Rules tab and hints work
 as on library pages.</p>

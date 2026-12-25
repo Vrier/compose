@@ -157,7 +157,7 @@
           "sentence": "Necessarily John walks.",
           "hints": [
             "Resolve the inner sentence first: it denotes a truth value at the evaluation world, walk(w0, j).",
-            "necessarily needs a proposition ⟨s,t⟩ — Intensional Function Application abstracts w0 from the inner sentence, giving λw.walk(w, j)."
+            "necessarily needs a proposition ⟨s,t⟩. Intensional Function Application abstracts w0 from the inner sentence, giving λw.walk(w, j)."
           ],
           "targets": [
             "Aw'[walk(w',j)]"
@@ -178,7 +178,7 @@
           "tree": "[.t [.T John ] [.IV [.TV seeks ] [.T [.Det a ] [.CN unicorn ] ] ] ]",
           "sentence": "John seeks a unicorn.",
           "hints": [
-            "For de dicto: compose in situ. seek wants type ⟨s,⟨⟨e,t⟩,t⟩⟩ — IFA wraps the object quantifier as λw.λQ.∃u[unicorn(w,u) ∧ Q(u)].",
+            "For de dicto: compose in situ. seek takes type ⟨s,⟨⟨e,t⟩,t⟩⟩, and IFA wraps the object quantifier as λw.λQ.∃u[unicorn(w,u) ∧ Q(u)].",
             "For de re: drag a unicorn up (QR), leaving a trace. Inside, LIFT the trace to quantifier type, let IFA wrap it, finish with seek; then Predicate Abstraction and the raised quantifier."
           ],
           "targets": [
