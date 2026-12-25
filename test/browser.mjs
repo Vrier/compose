@@ -1797,24 +1797,9 @@ const JOURNEYS = [
     must(!(await p.evaluate(() => localStorage.getItem('lc2-auth'))) && await logIn('otherpassword2') === 400, 'nobody is signed in, and the account is gone');
   }],
 
-  ['an instructor with a class keeps the account', 'desk', async ({ p, base }) => {
-    await p.goto(base + '/');
-    await p.evaluate(async (m) => {
-      const j = (u, b, t) => fetch(u, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, t ? { Authorization: t } : {}), body: JSON.stringify(b) }).then((r) => r.json());
-      await j('/api/compose/register', { email: m, password: 'longpassword1', inviteCode: 'COMPOSE-INVITE-2026' });
-      const a = await j('/api/collections/users/auth-with-password', { identity: m, password: 'longpassword1' });
-      await j('/api/collections/versions/records', { title: 'Their class', bundle: { compose_bundle: 1, title: 'Their class', chapters: [], worksheets: [] } }, a.token);
-      localStorage.setItem('lc2-auth', JSON.stringify({ token: a.token, record: a.record }));
-    }, email('keeper'));
-    await p.reload();
-    await click(p, '.sb-acct:has-text("Instructor")');
-    await click(p, '.foot-pop .sb-row:has-text("Delete account")');
-    await click(p, 'button:has-text("Open My versions")');
-    await p.locator('.page-view').filter({ hasText: 'Their class' }).or(p.locator('.page-view input[value="Their class"]')).first().waitFor();
-    checks++;
-  }],
-
-  ['auto-apply composition rules is for a signed-in instructor', 'desk', async ({ p, base }) => {
+  // S182: one account for both, since the server takes five new instructors a minute
+  // from one address and the journeys around this one make theirs
+  ['auto-apply composition rules is for a signed-in instructor, and one with a class keeps the account', 'desk', async ({ p, base }) => {
     const key = 'ch6.1-fa', set = sheet(key), steps = stepsOf(set, F.parseTree(set.groups[0].problems[0].tree));
     const row = '.view-pop .settings-row:has-text("Auto-apply composition rules")';
     const view = async (there) => {
@@ -1843,12 +1828,13 @@ const JOURNEYS = [
     await view(false); await shut();
     must(!(await choose()), 'without an account a formula is asked for, whatever the browser has kept');
     await p.evaluate(async (m) => {
-      const j = (u, b) => fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then((r) => r.json());
+      const j = (u, b, t) => fetch(u, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, t ? { Authorization: t } : {}), body: JSON.stringify(b) }).then((r) => r.json());
       await j('/api/compose/register', { email: m, password: 'longpassword1', inviteCode: 'COMPOSE-INVITE-2026' });
       const a = await j('/api/collections/users/auth-with-password', { identity: m, password: 'longpassword1' });
+      await j('/api/collections/versions/records', { title: 'Their class', bundle: { compose_bundle: 1, title: 'Their class', chapters: [], worksheets: [] } }, a.token);
       localStorage.setItem('build-hosted-root:lc2-auto-compose', 'false');
       localStorage.setItem('lc2-auth', JSON.stringify({ token: a.token, record: a.record }));
-    }, email('auto'));
+    }, email('keeper'));
     await p.reload();
     await seen(p, '.sb-acct:has-text("Instructor")');
     await seen(p, node(steps[0].id));
@@ -1856,6 +1842,12 @@ const JOURNEYS = [
     must((await p.locator(row + ' .beh-toggle').getAttribute('aria-checked')) === 'false', 'it is off to begin with');
     await click(p, row + ' .beh-toggle'); await shut();
     must(await choose(), 'with it on, choosing the rules is enough');
+    // the class belongs to the account, so the account is not deleted
+    await click(p, '.sb-acct:has-text("Instructor")');
+    await click(p, '.foot-pop .sb-row:has-text("Delete account")');
+    await click(p, 'button:has-text("Open My versions")');
+    await p.locator('.page-view').filter({ hasText: 'Their class' }).or(p.locator('.page-view input[value="Their class"]')).first().waitFor();
+    checks++;
   }],
 
   ['a new instructor assigns from the whole library', 'desk', async ({ p, base }) => {
