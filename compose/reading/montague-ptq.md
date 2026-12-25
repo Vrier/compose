@@ -9,7 +9,7 @@ quoted at the point of use, with PTQ's P{x} notation adapted to P(x) and
 intension/extension marks dropped as licensed by his meaning postulates; see
 §6).
 
-This reading develops the **extensional skeleton** of PTQ. The intensional half,
+This reading covers the **extensional part** of PTQ. The intensional half,
 covering the de dicto reading of *seek* and the rising-temperature puzzle, needs
 functions from possible worlds and is noted in §6 but not derived here.
 
@@ -48,9 +48,8 @@ A quantifier subject takes the VP as *its* argument (\ref{npq}):
 
 ## 2 Transitive verbs take quantifier objects
 
-In PTQ a transitive verb does not combine with an individual but with a
-*quantifier*. Its denotation feeds the object quantifier the relation's second
-slot:
+In PTQ a transitive verb combines with a *quantifier*. The object quantifier applies to the
+property of being the second argument of the relation:
 
 \begin{derivation}
 [[loves]]            = lambda T.lambda x.T(lambda y.love(x,y)) : <<<e,t>,t>,<e,t>>
@@ -121,7 +120,7 @@ There is a man, he is the only man, and he walks (\ref{theman}).
 
 ## 5 Quantifying-in and scope
 
-Surface scope falls out in situ (§2). The **inverse** reading, and de re
+Surface scope is derived in situ (§2). The **inverse** reading, and de re
 readings generally, come from *quantifying-in*: build an open sentence with a
 pronoun, itself a lifted variable `λP.P(xₙ)`, and then let a quantifier bind it.
 In COMPOSE this is Quantifier Raising: move the object to the front, leaving a
@@ -150,13 +149,11 @@ lambda-bind x1         = lambda x1.forall x[man(x) -> love(x,x1)]  : <e,t>
 
 ## 6 A note on intensionality
 
-This worksheet stays inside the extensional core: by Montague's own meaning
+This worksheet keeps to the extensional core. By Montague's own meaning
 postulates (MP1–MP4), names are rigid, ordinary common nouns and verbs are
 extensional, and the starred (reduced) translations used here are what those
-postulates license. The paper's real subject, covering *seek*, *believe that*,
-*try to*, *necessarily* and the temperature puzzle, lives in **Part B: The
-Intensional Fragment**, the companion worksheet on this page, which states
-explicitly how COMPOSE renders Montague's intensional logic in Gallin's
+postulates license. *seek*, *believe that*, *try to*, *necessarily* and the temperature puzzle are in **Part B:
+The Intensional Fragment**, the companion worksheet on this page, which states how COMPOSE renders Montague's intensional logic in Gallin's
 two-sorted TY2.
 
 ## 7 After the paper

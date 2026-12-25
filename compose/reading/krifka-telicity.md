@@ -3,11 +3,11 @@
 Worksheet companion to Manfred Krifka, "The Origins of Telicity" (in S.
 Rothstein (ed.), *Events and Grammar*, Kluwer, 1998). The paper derives the
 telic/atelic distinction from the algebra of parts: the same ⊕ and ≤ as in the
-§10 worksheets, applied to objects *and* events, linked by thematic relations.
+§10 worksheets, applied to objects and events, linked by thematic relations.
 
 ## 1 Cumulative and quantized reference
 
-Telicity talk starts on the nominal side. With respect to a part structure,
+The paper begins with nominal predicates. With respect to a part structure,
 Krifka defines (his (3), (4)):
 
 \begin{derivation}
@@ -54,8 +54,8 @@ TEL(X) ↔ Ae,e'[X(e) & X(e') & e' ≤ e -> INI(e',e) & FIN(e',e)]
 \end{derivation}
 
 and shows that quantized event predicates are telic, cumulative ones
-(non-contemporaneous) atelic. What transmits the object's reference type to the
-event predicate is the **thematic relation** and its homomorphism properties
+(non-contemporaneous) atelic. The object's reference type carries over to the
+event predicate through the **thematic relation** and its homomorphism properties
 (his (43)–(51)): mapping to subevents MSE (46): every proper part of the apples
 is eaten in a proper part of the event; mapping to subobjects MSO (49): every
 proper part of the event eats a proper part of the apples; with uniqueness of
@@ -65,8 +65,7 @@ incrementality**, SINC (51).
 
 If the patient relation of *eat* is strictly incremental and the object
 predicate is quantized, the VP's event predicate is quantized, hence telic; if
-the object is cumulative (*apples*), the VP is cumulative, hence atelic. Compare
-your three formulas below; they differ only in the object conjuncts:
+the object is cumulative (*apples*), the VP is cumulative, hence atelic. The three formulas below differ only in the object conjuncts:
 
 \pex
 \a Mary eats two apples. (telic: quantized object, incremental θ)
@@ -74,24 +73,22 @@ your three formulas below; they differ only in the object conjuncts:
 \a John pushes a cart. (atelic: θ of push is not incremental: no part of the cart is pushed in a part of the pushing; MSE/MSO fail)
 \xe
 
-The *push a cart* case is the paper's warning against reading telicity off the
-object alone: the object description is quantized, but without an incremental
-thematic relation nothing transmits that to the event predicate. Krifka's
+*Push a cart* shows that the object alone does not settle telicity. The object description is
+quantized, but the thematic relation is not incremental, and the event predicate need not be
+quantized. Krifka's
 counter-cases to weaker definitions, namely *see a picture*, *touch a cup*
 (satisfy mapping but not uniqueness) and *make a dot* (atomic on both sides),
-are what force the full SINC package.
+are the reason for the full condition SINC.
 
 ## 4 What is simplified or omitted
 
-The worksheet stops where the engine's comfortable expressivity stops: Krifka's
-extensive measure functions appear only as the $liter(x) = two$ conjunct (his
+The worksheet covers part of the paper. Krifka's extensive measure functions appear only as the $liter(x) = two$ conjunct (his
 §2.3 develops the theory: additivity, commensurability, the remainder
 principle); the paths-and-movement half of the paper (*walk from the university
 to the capitol*, adjacency structures, §§4–5) and the property-change cases
 (*bake the lobster*, §6) are not derived; and the homomorphism properties
-(43)–(51) are stated and used in these notes instead of being composed in trees:
-they quantify over the thematic relation itself, one level up from what tree
-composition manipulates. The definitions quoted are Krifka's own, cited by his
+(43)–(51) are stated in these notes and have no trees, since they quantify over the thematic
+relation itself. The definitions quoted are Krifka's own, cited by his
 numbering throughout.
 
 ## 5 After the paper
@@ -104,7 +101,7 @@ for paths. The commentary gives *walk to the post office* as a predicate that is
 not quantized.
 
 Others put a scale in the place of the parts of the object (Hay, Kennedy & Levin 1999): the
-temperature rises along a scale, and nothing is used up. How the two ideas are to be joined is open.
+temperature rises along a scale, with no object used up. How the two ideas are to be joined is open.
 The worksheet on Krifka (1989) has more of the discussion.
 
 ## Credits

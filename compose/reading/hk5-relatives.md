@@ -2,8 +2,8 @@
 
 A restrictive relative clause is an intersective modifier: following Quine,
 *which is empty* denotes the same `⟨e,t⟩` property as *empty* and combines with
-the head noun by PM. The chapter's problem is how a clause containing a gap
-comes to denote a property at all.
+the head noun by PM. The chapter asks how a clause that contains a gap comes to
+denote a property.
 
 ## 5.1 Relative clauses as predicates
 
@@ -14,8 +14,8 @@ empty, is available*, presuppose a unique house and are set aside (§5.1).
 
 ## 5.2 Inside the relative clause: traces and variables
 
-An object gap is the hard case: the target is the property true of `x` iff John
-abandoned `x`, and that is the value of no subtree. The trace cannot pick up a
+With an object gap the clause has to denote the property true of `x` iff John abandoned
+`x`, and no subtree has that value. The trace cannot pick up a
 referent (§5.2.1), since no individual-denoting constituent is available and
 using the containing DP is circular. §5.2.2 makes the trace a variable,
 interpreted relative to an assignment.
@@ -28,11 +28,10 @@ pronoun denotes `g(i)`, type `e`.
 **PA** (§5.2.3): if α is a branching node whose daughters are an index `i` and a
 node β, then `⟦α⟧^g = λx . ⟦β⟧^{g[i→x]}`.
 
-The relative pronoun passes the abstract up unchanged. Seam: in §5.2.3 the
-pronoun is syncategorematic, "not simply vacuous"; the vacuous-pronoun treatment
-implemented here is the ch. 7 revision, back-applied so that one rule set serves
-both chapters. The rule as stated above is likewise the book's final form, while
-§5.2.3's debut version abstracts directly over the pronoun's index.
+The relative pronoun passes the abstract up unchanged. In §5.2.3 the pronoun is
+syncategorematic, "not simply vacuous". The vacuous pronoun is the revision of ch. 7, used
+here so that both chapters have one set of rules. The rule stated above is likewise the
+book's final form. The first version in §5.2.3 abstracts over the pronoun's index.
 
 Group A: subject gaps compose the same way, with PA over the trace index.
 
@@ -41,9 +40,9 @@ the index afterwards.
 
 ## 5.3 Multiple variables and such-that relatives
 
-PA scales to multiple variables and to *such that* relatives, where *such* binds
-the clause-internal index. Once indices drive PA the rule serves every binder in
-the grammar, and ch. 7 reuses it for quantifier raising.
+PA also covers clauses with several variables and *such that* relatives, where *such* binds
+the index inside the clause. Triggered by an index, the rule serves for every binder in the
+grammar, and ch. 7 uses it for quantifier raising.
 
-Group C: the quantified heads borrow `⟦every⟧` and `⟦no⟧` from §6.4; ch. 5
-itself stops at definite heads.
+Group C: the quantified heads have `⟦every⟧` and `⟦no⟧` from §6.4. Ch. 5 has definite
+heads only.

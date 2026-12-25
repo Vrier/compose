@@ -108,6 +108,9 @@ for (const f of fs.readdirSync(exDir).filter((x) => x.endsWith('.compose.json'))
   readingCount++;
   if (obj.reading.format === 'latex') latexCount++;
   ok(f + ': embedded reading has no fences', !obj.reading.markdown.includes('```'));
+  // S184: the copy in the worksheet is what students read
+  const md = path.join(readingDir, f.replace('.compose.json', '.md'));
+  if (fs.existsSync(md)) ok(f + ': its reading is the one in compose/reading', fs.readFileSync(md, 'utf8').trim() === obj.reading.markdown.trim(), 'run node scripts/embed-readings.mjs');
 }
 ok('all embedded readings are format latex', latexCount === readingCount, latexCount + '/' + readingCount);
 

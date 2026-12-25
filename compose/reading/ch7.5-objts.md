@@ -1,8 +1,7 @@
 # Chapter 7 · Object and subject type-shifting
 
-The in-situ alternative to QR: interpret the quantifier phrase where it is
-pronounced and shift the type of the verb instead. This is the flexible-types
-route associated with Direct Compositionality (§7.4.1). RaiseO and RaiseS
+An alternative to QR interprets the quantifier phrase where it is pronounced and shifts
+the type of the verb. It is associated with Direct Compositionality (§7.4.1). RaiseO and RaiseS
 instantiate Hendriks's (1993) Argument Raising schema.
 
 ## 6.6.4 RaiseO: object raising
@@ -11,7 +10,7 @@ instantiate Hendriks's (1993) Argument Raising schema.
 `⟨e,⟨a,t⟩⟩`, for any type `a`, then `α` also has a translation of type
 `⟨⟨⟨e,t⟩,t⟩,⟨a,t⟩⟩`, namely `λQ . λx . Q(λy . α′(y)(x))`.
 
-The shifted verb takes the object quantifier directly by FA, and the subject
+The shifted verb takes the object quantifier by FA, and the subject
 applies to the result.
 
 Engine note: the shift applies at the V node and the bracketing does not
@@ -30,12 +29,11 @@ object (§6.6.4, Exercise 19).
 RaiseO alone gives surface scope when both arguments are quantificational.
 Applying RaiseS first and RaiseO second produces a doubly lifted verb that
 combines with a quantificational subject and a quantificational object, and
-yields inverse scope. The two shifts lift different argument positions: RaiseO
-the object slot, RaiseS the subject slot.
+yields inverse scope. RaiseO shifts the object argument and
+RaiseS the subject argument.
 
-Group B: RaiseO alone derives surface scope; RaiseS then RaiseO derives inverse
-scope. Shifting in the other order hands the object in first but leaves the
-subject on top, reproducing surface scope (§7.4.1, Exercise 13).
+Group B: RaiseO alone derives surface scope, and RaiseS followed by RaiseO derives
+inverse scope. Shifting in the other order gives surface scope again (§7.4.1, Exercise 13).
 
 ## 7.4.2 In place inside the subject
 

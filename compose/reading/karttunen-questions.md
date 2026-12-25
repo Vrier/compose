@@ -2,7 +2,7 @@
 
 Companion to Lauri Karttunen, "Syntax and Semantics of Questions" (*Linguistics
 and Philosophy* 1, 1977, 3–44). The paper works in the framework of Montague's
-PTQ. What follows is a summary in our words, with notes on how the worksheet
+PTQ. What follows is a summary, with notes on how the worksheet
 renders the rules.
 
 ## 1 The proto-question
@@ -79,8 +79,7 @@ individual and the intension of a question.
 - *Wonder*, *ask* and *depend on* have no such reduction.
 
 Rendering note: the last two items of group E have the postulate for *know* as a lexical
-entry. `know_that` is the relation to a proposition. For *whether John sleeps* the
-second conjunct is idle, since that set always has a member.
+entry. `know_that` is the relation to a proposition. For *whether John sleeps* the second conjunct adds nothing, since that set always has a member.
 
 ## 6 Two questions, one inside the other
 
@@ -91,11 +90,11 @@ string is the same. The meanings differ in what an answer names.
 
 ## 7 Supplement: Hamblin's sets
 
-This group is ours. Without the conjunct `p(w0)` the set of *who dates Mary*
+This group is an addition of the worksheet's. Without the conjunct `p(w0)` the set of *who dates Mary*
 has a proposition for every individual, true or false. The choice matters for the verbs
 of section 5. What someone knows or tells is the true answers, and Karttunen's sets give
-those directly. With Hamblin's sets the verb has to pick them out, and it can: the true members
-of Hamblin's set are Karttunen's set. Beck & Rullmann (1999) take this as a reason to start from
+those directly. With Hamblin's sets the verb has to select them. The true members of
+Hamblin's set are Karttunen's set. Beck & Rullmann (1999) take this as a reason to start from
 Hamblin, since two people can agree on who was elected and both be wrong.
 
 ## 8 Supplement: weak and strong knowledge
@@ -113,8 +112,8 @@ Heim (1994) gets the stronger notions from Karttunen's sets. The strong answer t
 the proposition that its set of true answers is the one it has in w0, `λw.(H(w) = H(w0))`. A
 set with one proposition for each sleeper settles who does not sleep as well. With *which girl* the
 condition `girl(w,x)` is inside the proposition known, and this gives the second reading.
-The weak notion is still of use. It can surprise Ann who called when those people did and she
-had not expected them. That someone else did not call is no part of the surprise.
+The weak notion is still needed. *It surprised Ann who called* can be true because of the people who
+called, whatever she expected of the others.
 
 Rendering note: Heim defines the strong answer by the conjunction of the true answers. With
 Karttunen's sets the conjunction is the same in two worlds if and only if the sets are.

@@ -17,9 +17,8 @@ Chapter 2 states these only as the anonymous rules (S1)–(S6); the names FA and
 NN, the general statements and the type labels are §3.1's. The bundle uses them
 from the start.
 
-Group A: the subject feeds the verb by FA. *Ann is boring* looks ahead, since
-the chapter 2 fragment has no adjectives; the vacuous copula `⟦is⟧ = λf . f` is
-§4.1's entry, previewed here.
+Group A: the verb applies to the subject by FA. The chapter 2 fragment has no adjectives,
+and *Ann is boring* uses the vacuous copula of §4.1, `⟦is⟧ = λf . f`.
 
 ## 2.3 Transitive verbs and Schönfinkelisation
 
@@ -37,5 +36,5 @@ Group C: the entries answer the book's own exercises, §2.1's exercise on
 connectives (Exercises 2 and 3).
 
 Engine note: chapter 3 recasts composition as type-driven, with the types
-deciding which rule applies, and FA firing where one sister is a function
+deciding which rule applies, and FA applying where one sister is a function
 defined on the other's denotation. The engine works the same way.

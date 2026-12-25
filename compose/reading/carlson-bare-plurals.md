@@ -1,7 +1,7 @@
 # Carlson 1977 · A Unified Analysis of the English Bare Plural
 
 Companion to Greg N. Carlson, "A Unified Analysis of the English Bare Plural"
-(*Linguistics and Philosophy* 1, 1977, 413–457). The summary is in our words. The
+(*Linguistics and Philosophy* 1, 1977, 413–457). This is a summary. The
 paper sketches a treatment in Montague's framework at its end, and the worksheet
 follows that sketch.
 
@@ -15,7 +15,7 @@ at once.
 
 A predicate in the simple present applies to the kind as it applies to a person. The paper
 does not reduce *dogs run* to a quantifier over dogs, since how many dogs have to run, and how
-often, varies with the predicate and is settled by what we know of the world. Some predicates, such as
+often, varies with the predicate and is settled by knowledge of the world. Some predicates, such as
 *widespread* and *extinct*, fit nothing except kinds, and *dogs are widespread* says nothing
 about any one dog.
 
@@ -39,7 +39,7 @@ Rendering note: *-ing* is `λP.λx.∃y[R(y,x) ∧ P(y)]`, and the copula is the
 ## 3 One noun phrase, two uses
 
 If bare plurals were ambiguous, one occurrence could not have both uses. Conjoined
-predicates and pronouns show that it can. On this account nothing special has to be said.
+predicates and pronouns show that it can. On this account both follow from one meaning.
 
 Where a sentence with a bare plural has both uses, the predicate is ambiguous. *Dinosaurs ate kelp* reports
 an event or tells of their habits, and *Maxwell ate kelp* has the same two readings.
@@ -70,17 +70,16 @@ another quantifier of the same predicate.
 ## 7 Supplement: objects and quantified subjects
 
 The paper notes that *everyone saw movies* has no reading with *movies* over *everyone*. It gives
-no entry for the verb. The one here, `λy.λx.∃z[R(z,y) ∧ see(w0,x,z)]`, is ours and
-puts the stages of the object inside the verb.
+no entry for the verb. The one here, `λy.λx.∃z[R(z,y) ∧ see(w0,x,z)]`, is this worksheet's and puts the stages of the object inside the verb.
 
-The same entry has something to say about pronouns. In *Harriet caught a rabbit and Ozzie caught it*
+The same entry bears on pronouns. In *Harriet caught a rabbit and Ozzie caught it*
 there is one rabbit. In *Harriet caught rabbits and Ozzie caught them* there can be different ones,
 and so there should be if *them* takes up a kind. Mass nouns behave alike.
 
 ## 8 After the paper
 
 - **Two sorts of predicate.** The division between predicates of individuals and predicates of stages has
-  become common property. Kratzer (1995) puts the difference in the verb's arguments: stage-level
+  become standard. Kratzer (1995) puts the difference in the verb's arguments: stage-level
   predicates have one for an event.
 - **Generic sentences.** The paper leaves open how many dogs have to be intelligent if *dogs are
   intelligent* is to be true. Carlson's dissertation has an operator that turns a predicate of

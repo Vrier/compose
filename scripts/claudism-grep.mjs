@@ -31,6 +31,8 @@ const RULES = [
   ['evaluative',         /\b(?:disastrously|wrongly|merely|simply|obviously|clearly|of course|exactly what|the whole point|the key evidence|far-too|near-contradiction)\b/g],
   ['first person',       /\b(?:we|our|ours|us|let's|We|Our|Us)\b/g],
   ['payoff line',        /\b(?:This is exactly why|which is why|falls out of|the upshot|in other words|turns out)\b/gi],
+  // S184: meanings that eat, ride and want things, and lines that announce themselves
+  ['figure of speech',   /\b(?:feeds|peels? off|rides? up|hands? (?:it|the|in)\b|hands \*|does the work|do the rest|does real work|meets? (?:a|an|its|the)\b|wants? (?:a|an|type)\b|comes? apart|come into its own|cares about|lives in|looks ahead|the hard case|the centrepiece|same recipe|same pipeline|puts it to work|[Ss]eam:|syntactic sugar|read as sugar|falls? out in situ|as it should be|plainly|nothing is lost)/gi],
   // -ize/-yze and the usual American forms. QUA_TERMS below are the papers' own
   // defined vocabulary (Krifka's quantized reference) and are left alone.
   ['American spelling',  /\b\w*(?:ize|izes|ized|izing|ization|izations|yze|yzed|yzes)\b|\b(?:flavor|flavors|behavior|behaviors|color|colors|neighbor|center|centers|modeled|labeled)\b/g],

@@ -8,8 +8,7 @@ sums of individuals to the domain, following Link (1983).
 *John and Mary are a happy couple* (21) entails neither that John is a happy
 couple nor that Mary is. Predicates like *be a couple* are collective: they
 "apply to collections of individuals directly, without applying to those
-individuals". Here *and* forms a collection, and logical conjunction plays no
-part.
+individuals". Here *and* forms a collection of individuals.
 
 **Sum**: `x⊕y` is type e. It is "that individual *k*" of which x and y are parts
 and no proper part of which has both as parts (27).
@@ -30,8 +29,8 @@ collective verb `carry_coll` is this worksheet's.
 Group A: FA twice builds the sum, an individual, which fills an argument of the
 verb like any other.
 
-Group B: *is part of* relates the subject to a sum. The formula can be false:
-derive it as it stands.
+Group B: *is part of* relates the subject to a sum. The exercise is to derive the
+formula, which may be false.
 
 ## 9.3.2 Numerals
 

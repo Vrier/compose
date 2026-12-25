@@ -15,8 +15,8 @@ Group A: FA alone. After *is* the phrase is a predicate, and it applies to the s
 
 *car* is of type `⟨e,t⟩` (62), and the marker above cannot take it (Exercise 2; the
 worksheet on Function Application has that tree). The meaning wanted is
-`λx . car(x) ∧ R(b)(x)` (63), where R is a free variable and the context gives its value:
-ownership, a loan.
+`λx . car(x) ∧ R(b)(x)` (63), where R is a free variable and the context gives its value, such
+as ownership.
 
 **Ambiguity**: *'s* has a second entry for sortal nouns, which brings in R.
 
@@ -32,7 +32,7 @@ noun is S, since `R` is the relation the context gives.
 does not entail that anything is a mansion now. The book calls a truth-functional
 `formerly` a simplification and leaves the proper treatment to chapter 12.
 
-The question is whether *former* applies before or after R comes in. **REL**,
+*former* can apply before or after R is added. **REL**,
 `λf . λR . λy . f(R(y))`, lifts *former* to take a relational noun. FREE-R can then apply
 to *mansion* first, and the relation falls under *former*.
 

@@ -31,7 +31,7 @@ negation.
 
 The book treats *sister* as a relational noun of type `⟨e,⟨e,t⟩⟩` with
 `'s ↝ λy . λR . λx . R(y)(x)`, and shifts a possessive in argument position by a
-silent iota type-shift, so the uniqueness presupposition comes from that shift.
+silent iota type-shift, from which the uniqueness presupposition comes.
 
 A sortal noun such as *sword* is type `⟨e,t⟩` and has no place for a possessor.
 The type shift **FREE-R** (chapter 6, appendix on possessives) makes it
@@ -57,8 +57,8 @@ Group D: on the free reading the possessor index comes from the assignment, so
 `her₁` assigned to Galadriel gives the reflexive reading and any other salient
 individual gives the non-reflexive one. In the last two items *him₁* is Boromir. *he*
 with the same index has the same value, and *he₂* is free to be the king. By the
-Pronouns and Traces Rule (§7.3.1) the formulas have `x₁` and `x₂`; which individuals
-those are is a matter of the assignment.
+Pronouns and Traces Rule (§7.3.1) the formulas have `x₁` and `x₂`, whose values the assignment
+gives.
 
 ### More on the article
 
@@ -68,8 +68,7 @@ it (Exercise 9; *the king of France*, Exercise 15).
 
 Group E: *of* is the identity function, and the relational noun takes its PP by FA.
 
-Group F: with the PP in the NP the phrase is type e. With the PP outside, the DP *the
-ring* fills the argument of the preposition, and the phrase is type t (Exercise 10).
+Group F: with the PP in the NP the phrase is type e. With the PP outside, *the ring* fills the argument of the preposition, and the phrase is type t (Exercise 10).
 
 Group G: `the_Q` is to be written. In the book's (28), `∃x . [princess(x) ∧
 ∀y . [princess(y) → x = y] ∧ smokes(x)]`, the sentence is false where there is no

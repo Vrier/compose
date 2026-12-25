@@ -23,8 +23,7 @@ competent in semantics and an authority on unicorns*).
 
 ## 2 BE: predicative noun phrases
 
-Partee's (15)–(16), following Williams: English *be* is just apply-predicate,
-λP.λx.P(x). When its complement is a quantifier, the **BE** shift applies (her
+Partee's (15)–(16), following Williams: English *be* applies a predicate, λP.λx.P(x). When its complement is a quantifier, the **BE** shift applies (her
 (14)): BE(𝒫) = λx.𝒫(λy.y = x): find the singletons in the quantifier, collect
 their members. Her computations (21):
 
@@ -72,7 +71,7 @@ ident/iota are inverse pairs (up to partiality).
 
 ## 5 Coercion by conjunction
 
-Partee's own motivation for the whole system (§1.2) comes from Partee & Rooth
+Partee's motivation for the system (§1.2) comes from Partee & Rooth
 1983: unlike-type conjunctions force shifts. The e-type definite lifts to
 conjoin with a quantifier; a predicative AP conjoins with a BE-shifted
 indefinite. (The full conjunction story has its own worksheet on this page.)

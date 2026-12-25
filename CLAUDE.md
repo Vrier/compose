@@ -20,8 +20,9 @@ Champollion's *Invitation to Formal Semantics*.
 - Readings must stay faithful to the chapter (same section numbers, example
   sentences, types, rule names) AND locked to the exercises (every λ-term, tree
   bracketing, and type α-equivalent and same-typed to the set's `lexicon`/`domain`).
-- Keep the standalone `.md` in `compose/reading/` as the source of truth; re-embed
-  into the `.compose.json` when it changes.
+- Keep the standalone `.md` in `compose/reading/` as the source of truth; after a change run
+  `node scripts/embed-readings.mjs`, then `npm run bundle:cc` and `bundle:hk`.
+  `test/notes.mjs` fails on a copy that is out of date (S184).
 - **Sourcing — quote where the wording carries the content.** All shelves follow
   the S22 standard: rule statements, lexical entries, definitions and the
   load-bearing claims of an argument are quoted verbatim and attributed; what is
@@ -441,8 +442,10 @@ these pointers alone, and requires each to be finished.
 `ExercisePlace` (views.jsx, S123) says which exercise is open over a bar for how
 many are solved, in all three layouts; a bare count such as 1/10 reads as the place
 one is at, so none stands beside the arrows. On a phone `ExerciseLine` puts it on one
-line over the sentence (`exNav` in app.jsx), with no arrows: the worksheet's list is the
-way to another exercise, and the tree never shares a screen with the choosing (S135).
+line over the sentence (`exNav` in app.jsx), between arrows to the exercises on either
+side (S184; S135 had left them out); the bar goes where the line is too short. A solved
+exercise ends in Next exercise (`ExerciseOn`), a type mismatch and the type and conversion
+exercises too, and the arrows between ready nodes (`FocusPager`) go once no node is ready.
 
 ## The codes used, and the pages of Help
 

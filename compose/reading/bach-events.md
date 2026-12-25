@@ -1,7 +1,7 @@
 # Bach 1986 · The Algebra of Events
 
 Companion to Emmon Bach, "The Algebra of Events" (*Linguistics and Philosophy* 9, 1986,
-5–16). The summary is in our words. The paper describes a structure for events and has no
+5–16). This is a summary. The paper describes a structure for events and has no
 compositional fragment: the trees and most entries are this worksheet's.
 
 ## 1 Things and stuff
@@ -37,8 +37,8 @@ the worksheet's.
 
 The parallel shows in what can be counted. *Three times* goes with predicates of events as
 numerals go with count nouns, and *a lot* goes with processes as *much* goes with mass nouns.
-There are ways across. A count noun can be used for stuff, as if put through a
-grinder, and a mass noun can be used for portions or for kinds, as if packaged. A process verb in a
+A count noun can also be used for stuff, as if put through a
+grinder, and a mass noun for portions or for kinds, as if packaged. A process verb in a
 place for an event verb is understood as some bounded event of that process, as in *John finished
 looking for the book*. The other direction is found as well: *John read a book for an hour*.
 
@@ -76,11 +76,11 @@ Rothstein's commentary asks how far the parallel goes.
   still be one event of running.
 - **Counting.** *I have been in Brazil three times* and *I smoked once* count states and processes, and nothing
   needs to be added. Packaging is much freer with verbs than with English nouns, where
-  it is at home in the language of restaurants.
+  it is found mostly in the language of restaurants.
 - **The progressive.** *I am writing a story* requires some prospect that the story will be finished,
   as things normally go. *This is part of a story* requires no such thing. Dowty (1979) and Landman (1992) state
   the condition on the progressive with possible worlds. If the difference is real, the progressive is
-  no plain case of *part of*.
+  more than a case of *part of*.
 
 ## Credits
 

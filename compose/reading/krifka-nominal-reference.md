@@ -2,8 +2,7 @@
 
 Companion to Manfred Krifka, "Nominal Reference, Temporal Constitution and
 Quantification in Event Semantics" (in R. Bartsch, J. van Benthem & P. van Emde Boas
-(eds.), *Semantics and Contextual Expression*, Foris, 1989, 75–115). The summary is in our
-words. The worksheet on Krifka 1998 has the later version of the theory.
+(eds.), *Semantics and Contextual Expression*, Foris, 1989, 75–115). This is a summary. The worksheet on Krifka 1998 has the later version of the theory.
 
 ## 1 Nouns, numbers and measures
 
@@ -86,8 +85,8 @@ the paper, where the subject is added after it.
 
 ## 6 Supplement: the object decides
 
-This group is ours. *Two girls* is quantized and it is the subject. The adverbial is joined to
-the verb phrase before the subject, so the number of girls has no bearing on it.
+This group is an addition of the worksheet's. *Two girls* is quantized and it is the subject. The adverbial is joined to
+the verb phrase before the subject, so the number of girls does not affect it.
 
 ## 7 After the paper
 
