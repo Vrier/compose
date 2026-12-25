@@ -105,10 +105,10 @@
             {err && <div className="dash-err">{err}</div>}
             <button className="btn-primary dash-submit" disabled={busy}>{busy ? '…' : mode === 'login' ? 'Log in' : 'Register'}</button>
           </form>
-          {mode === 'register' && <div className="dash-note">Registration requires an invite code — no code yet? Email <a href="mailto:tmurrays@tcd.ie">tmurrays@tcd.ie</a>. No emails are sent by the server — remember your password; only the administrator can reset it.</div>}
+          {mode === 'register' && <div className="dash-note">Registration requires an invite code — no code yet? Email <a href="mailto:tmurrays@tcd.ie">tmurrays@tcd.ie</a>. No emails are sent by the server — remember your password; only the administrator can reset it. <a href="/privacy/" target="_blank" rel="noopener">Privacy: what is kept and why</a>.</div>}
         </div>
         <div className="dash-back">
-          <a href="/">← compose.tstephen.com</a> · <a href="/guide/">instructor guide</a> · <a href="/about/">about</a>
+          <a href="/">← compose.tstephen.com</a> · <a href="/guide/">instructor guide</a> · <a href="/about/">about</a> · <a href="/privacy/">privacy</a>
         </div>
       </div>
     );
@@ -343,7 +343,7 @@
         {versions === null ? <div className="dash-empty">Loading…</div>
           : versions.length === 0 ? <div className="dash-empty">No versions yet. Create one, then fork a built-in worksheet in the editor to get started.</div>
           : versions.map(v => <VersionRow key={v.id} v={v} onChanged={refresh} onErr={setErr} />)}
-        <div className="dash-foot"><a href="/about/">About COMPOSE & how to cite</a> · v{window.COMPOSE_VERSION || '1.0.0'} · <a href="/">student app</a></div>
+        <div className="dash-foot"><a href="/about/">About COMPOSE & how to cite</a> · v{window.COMPOSE_VERSION || '1.0.0'} · <a href="/">student app</a> · <a href="/privacy/">privacy</a></div>
       </div>
     );
   }

@@ -511,6 +511,23 @@ async function main() {
   (heldVfh ? lacks : contains)('about page credits the notes if it is (S148, S175)', r.text, 'fintelkai/fintel-heim-intensional-notes');
   contains('about page states what accounts store (N7)', r.text, 'password hash');
 
+  // S189 — the privacy notice: what the GDPR asks a notice to say, and the ways to it
+  contains('about page points at the privacy page (S189)', r.text, '<a href="/privacy/">');
+  r = await req('GET', '/privacy/', { raw: true });
+  contains('the privacy page serves (S189)', r.text, '<h1>Privacy</h1>');
+  for (const [what, has] of [['who is responsible', 'is the controller'], ['how to reach him', 'mailto:tmurrays@tcd.ie'], ['the lawful bases', 'Article 6(1)(b)'],
+    ['the legitimate interests', 'Article 6(1)(f)'], ['how long things are kept', 'unused for three years'], ['who else has the data', 'Hetzner Online GmbH'],
+    ['the rights', 'object to the uses'], ['where to complain', 'Data Protection Commission'], ['what the browser keeps', 'sets no cookies'],
+    ['automatic decisions', 'no decision about anyone is made automatically']]) contains('it says ' + what, r.text, has);
+  lacks('and carries the version', r.text, '__VERSION__');
+  r = await req('GET', '/sitemap.xml', { raw: true });
+  contains('it is in the sitemap', r.text, '/privacy/</loc>');
+  r = await req('GET', '/', { raw: true });
+  contains('and in the app\'s help and sign-up form', r.text, 'Privacy: what is kept and why');
+  for (const f of ['index.html', 'dash/index.html', 'about/index.html', 'privacy/index.html']) {
+    lacks(f + ' asks nothing of Google', fs.readFileSync(path.join(SERVER, 'pb_public', f), 'utf8'), 'fonts.googleapis');
+  }
+
   // N0 (§11) — student accounts, unlock codes, enrollments, progress, drafts
   r = await req('POST', '/api/compose/register-student', { body: { email: 'stu@suite.org', password: 'short' } });
   expect('student register rejects short password', r.status === 400, r.status);
@@ -1145,6 +1162,52 @@ async function main() {
   r = await req('GET', '/api/collections/progress/records/' + kept132, { token: TS });
   const gone132 = await req('GET', '/api/collections/enrollments/records?filter=' + encodeURIComponent("user='" + S1.id + "'"), { token: TS });
   expect('its progress and its place in the class go with it', r.status === 404 && gone132.json.totalItems === 0, r.status + ' ' + gone132.text.slice(0, 120));
+
+  // ---- how long things are kept (S189, retention.pb.js)
+  {
+    const sql = (q) => execFileSync('python3', ['-c', 'import sqlite3,sys\nc=sqlite3.connect(sys.argv[1],timeout=5)\nr=c.execute(sys.argv[2]).fetchone()\nc.commit()\nprint("" if r is None or r[0] is None else r[0])', path.join(DATA, 'data.db'), q], { encoding: 'utf8' }).trim();
+    const today = new Date().toISOString().slice(0, 10);
+    const day = async (id) => ((await req('GET', '/api/collections/users/records/' + id, { token: TS })).json || {}).last_used || '';
+    const night = async () => { const n = await req('POST', '/api/crons/compose_retention', { token: TS }); await new Promise((ok) => setTimeout(ok, 700)); return n.status; };
+    const P = {};
+    for (const n of ['idle', 'recent', 'fresh', 'judge', 'reader']) P[n] = await person(n + '@suite.org', 'student');
+    expect('signing in notes the day on the account', (await day(P.idle.id)).startsWith(today), await day(P.idle.id));
+    await req('POST', '/api/collections/progress/records', { token: P.idle.token, body: { user: P.idle.id, island: 'x', data: { a: 1 } } });
+    r = await req('PATCH', '/api/collections/users/records/' + P.recent.id, { token: P.recent.token, body: { last_used: '2031-01-01 00:00:00.000Z' } });
+    expect('nobody sets that day for himself', (await day(P.recent.id)).startsWith(today), await day(P.recent.id));
+    const old = (days) => new Date(Date.now() - days * 864e5).toISOString().replace('T', ' ');
+    const ids = (l) => l.map((n) => "'" + P[n].id + "'").join(',');
+    sql(`UPDATE users SET created='${old(2000)}', last_used='${old(1100)}' WHERE id IN (${ids(['idle', 'judge', 'reader'])}, '${I1.id}')`);
+    sql(`UPDATE users SET created='${old(2000)}', last_used='${old(1090)}' WHERE id='${P.recent.id}'`);
+    sql(`UPDATE users SET judge=TRUE WHERE id='${P.judge.id}'`);
+    sql(`UPDATE users SET feedback_admin=TRUE WHERE id='${P.reader.id}'`);
+    const V = await req('GET', '/api/collections/versions/records?filter=' + encodeURIComponent("owner='" + I1.id + "'"), { token: TS });
+    expect('the instructor to try it on has a version', V.json.totalItems > 0, V.text.slice(0, 120));
+    const say = async (message, done) => {
+      await req('POST', '/api/collections/feedback/records', { token: TS, body: { kind: 'idea', message, state: done === null ? 'new' : 'done', done_at: done === null ? '' : old(done) } });
+      return sql(`SELECT id FROM feedback WHERE message='${message}'`);
+    };
+    const F = { dealt: await say('retention dealt with', 370), lately: await say('retention dealt with lately', 360), open: await say('retention not dealt with', null) };
+    expect('three messages to try it on', !!(F.dealt && F.lately && F.open), JSON.stringify(F));
+    sql(`UPDATE feedback SET created='${old(900)}' WHERE id='${F.open}'`);
+    expect('the night\'s round runs', (await night()) === 204);
+    const kept = {};
+    for (const n of Object.keys(P)) kept[n] = await standing(P[n].id);
+    expect('an account unused for three years goes, and one used since stays', !kept.idle && kept.recent && kept.fresh, JSON.stringify(kept));
+    expect('its progress goes with it', sql(`SELECT count(*) FROM progress WHERE user='${P.idle.id}'`) === '0');
+    expect('not one that is DACE\'s, or that reads the feedback', kept.judge && kept.reader, JSON.stringify(kept));
+    expect('nor an instructor\'s with a version', await standing(I1.id));
+    const left = sql(`SELECT group_concat(message, '|') FROM feedback WHERE id IN ('${F.dealt}','${F.lately}','${F.open}')`);
+    expect('a message goes a year after it is dealt with, and one that is not stays', !/with$|with\|/.test(left.replace('not dealt with', '')) && /lately/.test(left) && /not dealt with/.test(left), left);
+    r = await req('PATCH', `/api/collections/users/records/${AID}`, { token: TS, body: { feedback_admin: true } });
+    await req('PATCH', '/api/compose/feedback/' + F.open, { token: TA, body: { state: 'done' } });
+    expect('marking a message done starts its year', sql(`SELECT done_at FROM feedback WHERE id='${F.open}'`).startsWith(today));
+    await req('PATCH', '/api/compose/feedback/' + F.open, { token: TA, body: { state: 'planned' } });
+    expect('and opening it again stops it', sql(`SELECT done_at FROM feedback WHERE id='${F.open}'`) === '');
+    await req('PATCH', `/api/collections/users/records/${AID}`, { token: TS, body: { feedback_admin: false } });
+    sql(`DELETE FROM feedback WHERE id IN ('${F.lately}','${F.open}')`);
+    for (const n of Object.keys(P)) if (kept[n]) await req('DELETE', '/api/collections/users/records/' + P[n].id, { token: TS });
+  }
 
   r = await goes(I1.token, { password: 'firstpassword' });
   expect('an instructor with a version keeps the account', r.status === 409 && r.json.reason === 'versions' && r.json.versions === 1 && await standing(I1.id), r.text);
