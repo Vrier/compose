@@ -386,6 +386,14 @@ https://www.tstephen.com; the apex redirects to www. Setup:
   unique per repo, so the compose key could not be reused).
 - No build step, no service restart — Caddy serves the files directly.
 
+## 11c · Demo pages at compose.tstephen.com/demo/ (2026-12-25)
+
+Caddy serves the `demo/` folder of the clone at `/srv/papers` (Vrier/Papers, private) under
+`/demo/`, before anything reaches PocketBase. The pages are static and unlisted: every
+response is marked noindex, `/demo/` itself answers 404, and research.tstephen.com does not
+serve the folder. A page shares the site's browser storage, so it keeps its own prefix there
+and has no accounts. To add or change one, push it to Vrier/Papers; nothing here changes.
+
 ## 12 · Troubleshooting
 
 Service logs: `journalctl -u compose -f` · Caddy logs: `journalctl -u caddy -f`

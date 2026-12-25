@@ -114,7 +114,8 @@ dace.tstephen.com {
 # repo, fetched with a read-only deploy key) at /srv/papers, owned by
 # `compose`; that repo's Actions workflow resets it to main on every green
 # push. Public but unlisted: every response is marked noindex, and the
-# repo's scripts/ folder is not served.
+# repo's scripts/ folder is not served. Its demo/ folder is served under
+# compose.tstephen.com/demo/ (below) and not here.
 research.tstephen.com {
 	header {
 		Strict-Transport-Security "max-age=15768000"
@@ -124,7 +125,7 @@ research.tstephen.com {
 	}
 	root * /srv/papers
 	file_server {
-		hide .git .github scripts
+		hide .git .github scripts /srv/papers/demo
 	}
 	encode gzip
 }
@@ -142,6 +143,16 @@ compose.tstephen.com {
 		X-Content-Type-Options "nosniff"
 		X-Frame-Options "SAMEORIGIN"
 	}
-	reverse_proxy 127.0.0.1:8090
+	# Demo pages: static, from the demo/ folder of the clone at /srv/papers.
+	# Unlisted: marked noindex, and a folder's contents are never listed.
+	handle_path /demo/* {
+		header X-Robots-Tag "noindex, nofollow"
+		header Cache-Control "no-cache"
+		root * /srv/papers/demo
+		file_server
+	}
+	handle {
+		reverse_proxy 127.0.0.1:8090
+	}
 	encode gzip
 }
