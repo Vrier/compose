@@ -226,7 +226,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
     { mark: '＋', cls: 'accent', title: 'Practice account',
       body: 'Opens the classes your instructor gives you a code for. Your classes and progress are kept and follow you to any device you sign in on.' },
     { mark: '⌗', cls: 'accent', title: 'Instructor account — needs an invite code',
-      body: 'Author worksheets, host versions, share links, QR codes and exports, and use the instructor tools (auto-resolve composition rules, reveal targets, rule overrides).' },
+      body: 'Author worksheets, host versions, share links, QR codes and exports, and have a step worked out when you choose its rule (View, above the tree).' },
   ];
 
   return (
@@ -2958,6 +2958,10 @@ function App() {
     return () => window.removeEventListener('keydown', onNavKey);
   });
 
+  // S182: Auto-apply composition rules is for an instructor: signed in on the
+  // site, or in the offline builds that are theirs. What a browser has kept of
+  // it does nothing for anyone else, nor in Test, which is the student's view.
+  const mayAutoCompose = (!isStudentBuild || tier === 'instructor') && !(custom && custom.test);
   const allowKey = custom ? 'custom' : (set ? set.key : 'none');
   const exerciseDefaults = set ? window.LCData.defaultAllowed(set) : {};
   const _baseAllowed = asTeacher ? (allowedMap[allowKey] || exerciseDefaults) : exerciseDefaults;
@@ -2967,7 +2971,7 @@ function App() {
   const _teacherDefault = asTeacher && !allowedMap[allowKey]
     ? { fa: true, pm: true, nn: true, pa: true }
     : {};
-  const allowed = Object.assign({}, _baseAllowed, _teacherDefault, { showSpans: true, collapseResolved, autoNN: autoNN || !!(set && set.config && set.config.autoNN), autoCompose, highlightReady }, _baseAllowed.qr ? { pa: true } : {});
+  const allowed = Object.assign({}, _baseAllowed, _teacherDefault, { showSpans: true, collapseResolved, autoNN: autoNN || !!(set && set.config && set.config.autoNN), autoCompose: autoCompose && mayAutoCompose, highlightReady }, _baseAllowed.qr ? { pa: true } : {});
   function setAllowed(next) { if (asTeacher) setAllowedMap((m) => ({ ...m, [allowKey]: next })); }
   // S91: the trees of this worksheet that do not compose under the rules in
   // force; a solved one is marked in red in the exercise list.
@@ -4028,7 +4032,7 @@ function App() {
       { id: 'nn', label: 'Auto-resolve non-branching', says: 'A node with one daughter takes that daughter’s meaning without being asked for a rule.', on: autoNN, toggle: () => setAutoNN((v) => !v) },
       { id: 'tiles', label: 'Answer tiles', says: 'An answer is put together from pieces of the formula the step starts from. The rest is typed.', on: answerTiles, toggle: toggleAnswerTiles },
     ];
-    if (!isStudentBuild) out.push({ id: 'compose', label: 'Auto-apply composition rules', says: 'A rule that applies gives the node its meaning at once, with no formula to write.', on: autoCompose, toggle: () => setAutoCompose((v) => !v) });
+    if (mayAutoCompose) out.push({ id: 'compose', label: 'Auto-apply composition rules', says: 'A rule that applies gives the node its meaning at once, with no formula to write.', on: autoCompose, toggle: () => setAutoCompose((v) => !v) });
     out.push({ id: 'collapse', label: 'Collapse resolved subtrees', says: 'A node that has its meaning hides the nodes under it.', on: collapseResolved, toggle: () => setCollapseResolved((v) => !v) });
     return out;
   }

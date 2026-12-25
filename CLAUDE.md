@@ -763,6 +763,10 @@ links to definitions of their own. The type under a node has a card too.
 - Every key of the palette has a card (`SYMS`; `SL_SYMS` for the aps idiom), the
   variables and the punctuation of a touch screen aside. A new key needs a name
   and a sentence there, or the suite fails. The tags of a reading are in `TAGS`.
+- Auto-apply composition rules (S182) is an instructor's: `mayAutoCompose` in app.jsx
+  admits one signed in on the site and the offline builds of an instructor, and never
+  Test. The choice is kept in the browser (`lc2-auto-compose`), so whatever reads it
+  goes through `allowed`, or it would act for a student on the same computer.
 - A switch of the View menu has a line that says what it does (`says` in
   `viewSwitches`, app.jsx); the menu moves left where the stage would cut it off.
 - Reach (S151). **Keyboard:** I opens the card of what holds the keyboard. On a

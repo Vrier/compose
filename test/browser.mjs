@@ -1859,16 +1859,52 @@ const JOURNEYS = [
     must(!(await p.evaluate(() => localStorage.getItem('lc2-auth'))) && await logIn('otherpassword2') === 400, 'nobody is signed in, and the account is gone');
   }],
 
-  ['an instructor with a class keeps the account', 'desk', async ({ p, base }) => {
-    await p.goto(base + '/');
+  // S182: one account for both, since the server takes five new instructors a minute
+  // from one address and the journeys around this one make theirs
+  ['auto-apply composition rules is for a signed-in instructor, and one with a class keeps the account', 'desk', async ({ p, base }) => {
+    const key = 'ch6.1-fa', set = sheet(key), steps = stepsOf(set, F.parseTree(set.groups[0].problems[0].tree));
+    const row = '.view-pop .settings-row:has-text("Auto-apply composition rules")';
+    const view = async (there) => {
+      await click(p, '.view-btn');
+      await seen(p, '.view-pop .settings-row:has-text("Collapse resolved subtrees")');
+      must(!!(await count(p, row)) === there, there ? 'an instructor has the switch' : 'nobody else has the switch');
+    };
+    const shut = async () => { await p.keyboard.press('Escape'); await until(p, () => !document.querySelector('.view-pop')); };
+    // works the steps by choosing rules alone: false as soon as one asks for a formula
+    const choose = async () => {
+      for (const s of steps) {
+        if (await count(p, '.tree-wrap .node-meaning[data-fn="' + s.id + '"]')) continue;
+        await still(p, node(s.id));
+        await click(p, node(s.id));
+        await click(p, card(s.rule));
+        await p.locator('.dock input, .tree-wrap .node-meaning[data-fn="' + s.id + '"]').first().waitFor();
+        if (await count(p, '.dock input')) return false;
+      }
+      return true;
+    };
+    // a choice left in the browser by somebody else
+    await p.goto(base + '/about/');
+    await p.evaluate(() => localStorage.setItem('build-hosted-root:lc2-auto-compose', 'true'));
+    await openSheet(p, base, key);
+    await seen(p, node(steps[0].id));
+    await view(false); await shut();
+    must(!(await choose()), 'without an account a formula is asked for, whatever the browser has kept');
     await p.evaluate(async (m) => {
       const j = (u, b, t) => fetch(u, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, t ? { Authorization: t } : {}), body: JSON.stringify(b) }).then((r) => r.json());
       await j('/api/compose/register', { email: m, password: 'longpassword1', inviteCode: 'COMPOSE-INVITE-2026' });
       const a = await j('/api/collections/users/auth-with-password', { identity: m, password: 'longpassword1' });
       await j('/api/collections/versions/records', { title: 'Their class', bundle: { compose_bundle: 1, title: 'Their class', chapters: [], worksheets: [] } }, a.token);
+      localStorage.setItem('build-hosted-root:lc2-auto-compose', 'false');
       localStorage.setItem('lc2-auth', JSON.stringify({ token: a.token, record: a.record }));
     }, email('keeper'));
     await p.reload();
+    await seen(p, '.sb-acct:has-text("Instructor")');
+    await seen(p, node(steps[0].id));
+    await view(true);
+    must((await p.locator(row + ' .beh-toggle').getAttribute('aria-checked')) === 'false', 'it is off to begin with');
+    await click(p, row + ' .beh-toggle'); await shut();
+    must(await choose(), 'with it on, choosing the rules is enough');
+    // the class belongs to the account, so the account is not deleted
     await click(p, '.sb-acct:has-text("Instructor")');
     await click(p, '.foot-pop .sb-row:has-text("Delete account")');
     await click(p, 'button:has-text("Open My versions")');
