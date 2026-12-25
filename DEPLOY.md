@@ -239,6 +239,9 @@ Three layers, cheapest-first:
    machine — PB admin UI → Settings → Backups → download, or:
    `scp compose@167.233.233.109:/srv/compose-data/backups/$(ssh compose@167.233.233.109 ls -1t /srv/compose-data/backups | head -1) .`
    The irreplaceable data (instructor versions) is tiny; this takes seconds.
+   None is kept at present (S189). `/privacy/` says that what is deleted leaves the
+   backups within two weeks, so a copy made this way is deleted within two weeks too,
+   or the page is changed first.
 
 **A check every morning (S133).** `.github/workflows/watch.yml` runs at 06:20 UTC:
 it asks whether the site answers, and runs `deploy/backup-check.sh` on the server,

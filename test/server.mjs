@@ -520,6 +520,7 @@ async function main() {
     ['the rights', 'object to the uses'], ['where to complain', 'Data Protection Commission'], ['what the browser keeps', 'sets no cookies'],
     ['automatic decisions', 'no decision about anyone is made automatically']]) contains('it says ' + what, r.text, has);
   lacks('and carries the version', r.text, '__VERSION__');
+  lacks('and has no gap left to confirm', r.text, 'class="to-confirm"');
   r = await req('GET', '/sitemap.xml', { raw: true });
   contains('it is in the sitemap', r.text, '/privacy/</loc>');
   r = await req('GET', '/', { raw: true });
