@@ -61,6 +61,13 @@ ok('tipa', L.tipaHtml('T').includes('θ') && L.tipaHtml('@').includes('ə'));
 /* ---- prose passthrough --------------------------------------------------------- */
 ok('markdown skeleton stays prose', types('# H\n\nSome *prose* with $\\lambda x.x$.') === 'prose');
 
+/* ---- lists (S181): an item may run over lines, and an enumerate is numbered ------ */
+const list = (md) => L.listItems(md.split('\n'));
+ok('an item over two lines', list('- One\n  goes on.\n- Two.').join('|') === 'One goes on.|Two.' && !list('- One').numbered);
+ok('a numbered list', list('2. Two\nand more\n3. Three').join('|') === 'Two and more|Three' && list('2. Two').numbered && list('2. Two').start === 2);
+ok('no list', list('1981 was the year.\n- a dash') === null && list('*Runs Frodo.') === null && list('Text\n- a') === null);
+ok('enumerate and itemize', /\n\n1\. One\n2\. Two\n/.test(L.preprocessProse('Before.\n\n\\begin{enumerate}\n\\item One\n\\item Two\n\\end{enumerate}\n\nAfter.')) && /Before\.\n\n+- One\n/.test(L.preprocessProse('Before.\n\n\\begin{itemize}\n\\item One\n\\end{itemize}')));
+
 /* ---- S40: the notes editor's snippet toolbar must emit RENDERABLE blocks -------- */
 // Root cause of the S40 preview bug: the toolbar inserted pre-S14 ```fenced
 // blocks that parseDoc treats as prose (raw backticks in the student view).

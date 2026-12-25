@@ -164,6 +164,8 @@ const JOURNEYS = [
     const text = await p.evaluate(() => window.COMPOSE_SAMPLE.text), set = (() => { const x = F.parseFile(text, 'sample'); return x.set || x; })();
     const items = set.groups.flatMap((g) => g.problems);
     must(items.length === 7, 'seven exercises');
+    await click(p, 'button:has-text("Notes")');
+    await until(p, () => document.querySelectorAll('.ld-doc ol.ld-ol > li').length === 4 && document.querySelectorAll('.ld-doc ul.ld-ul > li').length === 4);
     for (let i = 0; i < items.length; i++) {
       const d = items[i], root = F.parseTree(d.tree);
       if (i) await p.locator('.colx-item').nth(i).click();

@@ -47,6 +47,7 @@ for (const [word, inNotes] of [['Frodo', 'f'], ['runs', 'λx . run(x)'], ['greet
 const codes = JSON.parse(fs.readFileSync(path.join(SRC, 'curated-codes.json'), 'utf8')).entries;
 for (const key of ['cc', 'hk', 'aps', 'papers', 'ch6.1-fa']) ok(raw.reading.markdown.includes('`' + codes.find((c) => c.key === key).code + '`'), 'the notes have the code of ' + key);
 ok(!/\]\(|https?:/.test(raw.reading.markdown), 'no web link, which the notes cannot show');
+ok(!/^\d+\. /m.test(raw.reading.markdown), 'no list numbered by hand, which the notes run together');
 
 const prose = [raw.subtitle, raw.reading.markdown].concat(raw.exercises.flatMap((g) => [g.title, g.instructions].concat(g.items.flatMap((d) => d.hints))));
 for (const t of prose) for (const [re, what] of [[/—/, 'an em-dash'], [/, not |rather than|\bnot \w+ but /, 'a contrast'], [/\b(Note that|Notice|Crucially|simply|merely|clearly)\b/, 'a nudge'], [/\b([Ww]e|[Oo]ur|[Ll]et's)\b/, 'the first person'], [/\?/, 'a question'], [/[“”‘’]/, 'a curly quotation mark']]) ok(!re.test(t), 'no ' + what.replace(/^an? /, '') + ' in: ' + t.slice(0, 60));
