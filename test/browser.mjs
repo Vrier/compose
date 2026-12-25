@@ -2268,8 +2268,41 @@ const JOURNEYS = [
     must(ul.y >= -1 && ul.y + ul.height <= 226, 'the unlock box is in the window: ' + JSON.stringify(ul));
   }],
 
+  // S189: the privacy notice, read inside the app; and what leaves the site carries its fonts
+  ['the privacy page, and files that ask nothing of Google', 'desk', async ({ p, base }) => {
+    const away = [];
+    p.context().on('request', (r) => { if (/^https?:/.test(r.url()) && !r.url().startsWith(base)) away.push(r.url()); });
+    await p.goto(base + '/');
+    await click(p, '[data-foot-pop="help"]');
+    await click(p, '.foot-pop button:has-text("Privacy")');
+    await seen(p, '.doc-embed h1:has-text("Privacy")');
+    must((await p.locator('.doc-embed a[href^="mailto:"]').count()) > 0, 'the page in the app says whom to write to');
+
+    const page = await p.evaluate(() => window.buildReadingHtml('# A note\n\nSome *text* and `code`.', 'A note'));
+    must(!/googleapis|gstatic/.test(page), 'an exported page names no Google address');
+    must((page.match(/url\(data:font\/woff2/g) || []).length === 8, 'it carries its eight faces: ' + (page.match(/url\(data:font\/woff2/g) || []).length);
+    const q = await p.context().newPage();
+    const drawn = async (what) => {
+      await q.evaluate(() => document.fonts.ready);
+      const got = await q.evaluate(async () => (await document.fonts.load('400 16px Spectral', 'note')).length > 0 && (await document.fonts.load('400 16px "IBM Plex Mono"', 'code')).length > 0);
+      must(got, what + ' has its own Spectral and Plex Mono');
+    };
+    await q.setContent(page);
+    await drawn('the exported page');
+
+    // the builds that run from a double-click, if they have been made
+    const build = path.join(ROOT, 'dist', 'COMPOSE-student.html');
+    if (fs.existsSync(build)) {
+      await q.goto('file://' + build);
+      await seen(q, '.ex-tree, .tree-wrap, svg');
+      await drawn('the offline file');
+    }
+    await q.close();
+    must(!away.length, 'something asked another site: ' + away.join(', '));
+  }],
+
   ['the pages beside the app', 'desk', async ({ p, base }) => {
-    for (const page of ['/help/', '/help/guides/', '/guide/', '/about/', '/files/', '/accessibility/']) {
+    for (const page of ['/help/', '/help/guides/', '/guide/', '/about/', '/files/', '/accessibility/', '/privacy/']) {
       const r = await p.goto(base + page);
       must(r.ok() && (await p.locator('h1').count()) === 1, page + ' opens');
       const broken = await p.evaluate(() => Promise.all([...document.images].map((i) => { i.loading = 'eager'; return i.decode().then(() => 0, () => i.src); })).then((l) => l.filter(Boolean)));

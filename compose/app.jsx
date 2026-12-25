@@ -269,7 +269,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
             </button>
           </form>
           {mode === 'register' && (
-            <div className="si-note">The server sends no email at all, for verification or for a reset, so remember your password. If you forget it, only the administrator can reset it.{' '}The account keeps your email address, a hash of your password, which exercises you have solved and the classes you join, until you delete it. <a href="/about/#accounts" target="_blank" rel="noopener">What is stored</a>.{classCode ? null : <> Invite codes come from <a href="mailto:tmurrays@tcd.ie">tmurrays@tcd.ie</a>.</>}</div>
+            <div className="si-note">The server sends no email at all, for verification or for a reset, so remember your password. If you forget it, only the administrator can reset it.{' '}The account keeps your email address, a hash of your password, which exercises you have solved and the classes you join, until you delete it. <a href="/privacy/" target="_blank" rel="noopener">Privacy: what is kept and why</a>.{classCode ? null : <> Invite codes come from <a href="mailto:tmurrays@tcd.ie">tmurrays@tcd.ie</a>.</>}</div>
           )}
         </div>
         <div className="si-tiers">
@@ -1075,7 +1075,7 @@ function FeedbackDialog({ context, onClose }) {
             <dl className={'fbk-details' + (d.attach ? '' : ' off')}>{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
             {state.err && <div className="ul-msg err" role="alert">{state.err}</div>}
             <button type="submit" className="btn btn-primary ul-submit" disabled={state.busy}>{state.busy ? 'Sending…' : 'Send'}</button>
-            <div className="fbk-foot">Your account, if you have one, is not sent. Problems can also be reported on <a href="https://github.com/Vrier/compose/issues" target="_blank" rel="noopener noreferrer">GitHub</a>.</div>
+            <div className="fbk-foot">Your account, if you have one, is not sent. Problems can also be reported on <a href="https://github.com/Vrier/compose/issues" target="_blank" rel="noopener noreferrer">GitHub</a>. <a href="/privacy/" target="_blank" rel="noopener">What is kept, and for how long</a>.</div>
           </form>
         )}
       </div>
@@ -1885,6 +1885,7 @@ function App() {
     { path: '/files/', title: 'Downloads & site map', glyph: ico('download'), hay: 'files downloads site map worksheets json' },
     { path: '/about/', title: 'About & how to cite', glyph: ico('info'), hay: 'about cite citation credits accounts' },
     { path: '/accessibility/', title: 'Accessibility', glyph: ico('accessibility'), hay: 'accessibility wcag screen reader keyboard contrast conformance' },
+    { path: '/privacy/', title: 'Privacy', glyph: ico('lock'), hay: 'privacy gdpr data protection cookies account delete stored rights' },
   ];
   const [docPath, setDocPath] = useState(null);
   const [, setDocTick] = useState(0); // bump when a fetch settles

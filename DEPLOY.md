@@ -172,6 +172,9 @@ open it before the Research Ethics Committee has approved the study.**
 
 To open it, in the admin dashboard (`/_/`):
 
+0. **The privacy page.** Add the study to `build/privacy-body.html` and publish it
+   first: `/privacy/` promises that a new use of the data is described there before
+   it begins.
 1. **Settings → Logs: switch off "Log IP".** The leaflet says no address is
    kept, and PocketBase's own log of requests would keep one. While that
    switch is on, no record is taken whatever else is set.
@@ -203,6 +206,20 @@ another way: delete the `study_events` records with that `pid` and the
 `study_participants` record. The nightly backups keep them for two weeks
 longer (seven kept by PocketBase, seven by Hetzner).
 
+## 7d · What is deleted in time (S189)
+
+`server/pb_hooks/retention.pb.js` runs every night at 03:40 and deletes feedback
+marked done a year ago, and accounts unused for three years (never one that hosts a
+version, belongs to DACE, or has `feedback_admin` or `study_admin`). Both counts
+start on the day migration 1751700018 runs. `/privacy/` gives the same periods:
+change `build/privacy-body.html` and the hook together. A message that is never
+marked done is never deleted. To run it at once: admin dashboard → Settings →
+Crons → `compose_retention`. What it did is in the logs, under `retention`.
+
+A request about someone's data (a copy, a correction, a deletion) is answered within
+a month: the records are in `users`, `progress`, `enrollments` and, if they gave an
+address, `feedback`.
+
 ## 8 · Backups (DECIDED 2026-07-10: Hetzner Backups + nightly PB zips)
 
 Three layers, cheapest-first:
@@ -222,6 +239,9 @@ Three layers, cheapest-first:
    machine — PB admin UI → Settings → Backups → download, or:
    `scp compose@167.233.233.109:/srv/compose-data/backups/$(ssh compose@167.233.233.109 ls -1t /srv/compose-data/backups | head -1) .`
    The irreplaceable data (instructor versions) is tiny; this takes seconds.
+   None is kept at present (S189). `/privacy/` says that what is deleted leaves the
+   backups within two weeks, so a copy made this way is deleted within two weeks too,
+   or the page is changed first.
 
 **A check every morning (S133).** `.github/workflows/watch.yml` runs at 06:20 UTC:
 it asks whether the site answers, and runs `deploy/backup-check.sh` on the server,

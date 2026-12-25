@@ -213,6 +213,38 @@ function validateAutogen(res) {
 }
 
 /* ---- standalone reading HTML export ------------------------------------ */
+/* S189: the exported page carries its fonts (the Latin letters), taken from the
+   faces this page has, so that whoever opens it asks nothing of Google. A face
+   that cannot be read is left out: the reader's own serif stands in. */
+async function facesInside() {
+  const want = { 'Spectral': ['400 normal', '500 normal', '600 normal', '400 italic', '500 italic'], 'IBM Plex Mono': ['400 normal', '500 normal', '600 normal'] };
+  const rules = [];
+  for (const sheet of Array.from(document.styleSheets)) {
+    let list = [];
+    try { list = Array.from(sheet.cssRules || []); } catch (e) { continue; }
+    for (const r of list) {
+      if (!(window.CSSFontFaceRule && r instanceof window.CSSFontFaceRule)) continue;
+      const get = (k) => r.style.getPropertyValue(k).trim(), range = get('unicode-range'), family = get('font-family').replace(/["']/g, '');
+      const weight = { normal: '400', bold: '700' }[get('font-weight')] || get('font-weight');
+      if (/^U\+0{0,4}-0*FF\b/i.test(range) && (want[family] || []).includes(weight + ' ' + (get('font-style') || 'normal'))) rules.push(r.cssText);
+    }
+  }
+  const inside = await Promise.all(rules.map(async (css) => {
+    const m = css.match(/url\(["']?([^"')]+)["']?\)/);
+    if (!m) return '';
+    if (/^data:/.test(m[1])) return css;
+    try {
+      const res = await fetch(m[1]);
+      if (!res.ok) return '';
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      if (String.fromCharCode(...bytes.slice(0, 4)) !== 'wOF2') return '';
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+      return css.replace(m[0], 'url(data:font/woff2;base64,' + btoa(bin) + ')');
+    } catch (e) { return ''; }
+  }));
+  return inside.filter(Boolean).join('\n');
+}
 async function buildReadingHtml(md, title) {
   let css = '', js = '';
   // Absolute paths: these are served from the site root (build/server.mjs
@@ -224,11 +256,12 @@ async function buildReadingHtml(md, title) {
   if (/^\s*</.test(css)) css = '';
   if (/^\s*</.test(js)) js = '';
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const faces = await facesInside();
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>${esc(title || 'Reading')}</title>
-<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-<style>${css}
+<style>${faces}
+${css}
 :root{--ink:oklch(0.285 0.022 52);--ink-soft:oklch(0.42 0.02 55);--muted:oklch(0.56 0.018 58);--faint:oklch(0.69 0.014 62);--line:oklch(0.875 0.016 72);--line-soft:oklch(0.915 0.012 74);--panel:oklch(0.985 0.008 82);--panel-2:oklch(0.972 0.011 80);--accent:oklch(0.585 0.13 44);--accent-ink:oklch(0.46 0.13 42);--good:oklch(0.55 0.1 150);}
 html,body{margin:0;background:oklch(0.961 0.013 78);}
 .wrap{max-width:760px;margin:0 auto;padding:46px 28px 90px;}
@@ -445,5 +478,6 @@ function ReadingEditorStandalone({ onClose, onCreateSet }) {
 
 window.ReadingEditor = ReadingEditor;
 window.ReadingEditorStandalone = ReadingEditorStandalone;
+window.buildReadingHtml = buildReadingHtml;
 window.composeAutogen = composeAutogen;
 window.composeReadingSections = composeReadingSections;

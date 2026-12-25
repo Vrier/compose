@@ -6,7 +6,7 @@
    the "cc" builds — the full exercise library (so no server/XHR is needed).
 
    Result: open any dist/*.html directly in a browser. No build tools, no CDN,
-   no Babel-in-the-browser, no internet (except optional web fonts).
+   no Babel-in-the-browser, no internet: the fonts are inside too (S189).
 
    Page assembly lives in build/assemble.mjs (shared with the server builds —
    see `npm run build:server`); this file only defines the four offline build
