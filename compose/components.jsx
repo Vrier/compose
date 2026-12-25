@@ -264,9 +264,10 @@ function ExpressionInput({ value, onChange, onSubmit, placeholder, status, apiRe
       insert: (txt) => {
         const el = inputRef.current; if (!el) return;
         const s = el.selectionStart ?? value.length, e = el.selectionEnd ?? value.length;
-        const nv = value.slice(0, s) + txt + value.slice(e);
-        onChange(nv);
-        requestAnimationFrame(() => { el.focus(); const p = s + txt.length; el.setSelectionRange(p, p); });
+        // S185: in the gaps of a predicate a key goes where the pieces go
+        const T = window.LCTiles, r = s === e && T ? T.pressed(value, s, txt) : { value: value.slice(0, s) + txt + value.slice(e), caret: s + txt.length };
+        if (r.value !== value) onChange(r.value);
+        requestAnimationFrame(() => { el.focus(); el.setSelectionRange(r.caret, r.caret); });
       },
       focus: () => inputRef.current && inputRef.current.focus(),
     };

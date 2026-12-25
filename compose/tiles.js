@@ -13,6 +13,11 @@
    with its dot; ⇥ steps out past the next closing bracket. On by default on
    a phone, where the field then keeps the phone keyboard down until it is
    asked for.
+   S185: a predicate of several places comes with a gap for each, love(, ),
+   and the cursor in the first. A name put in after a gap that is filled goes
+   into the next one, ⇥ goes to the next gap before it steps out, a comma
+   typed before the comma that stands there moves past it, and ⌫ in an empty
+   gap goes back to the one before.
 
    Pure functions over the engine's printed form, tested without a browser in
    test/a11y.mjs, section C:
@@ -38,7 +43,14 @@
      insert(value, s, e, piece)  the field after a piece goes in at the
                               selection s..e: { value, caret }; a space is added
                               only where two names would run together
-     stepOut(value, s)        the cursor past the next closing bracket
+     pressed(value, s, text)  the field after a key of the palette, by the same
+                              rules: { value, caret }
+     stepOut(value, s)        the cursor in the next empty gap of the brackets
+                              it is in, or past the next closing bracket
+     nextGap(value, s)        that gap, or -1
+     typeOver(value, typed, caret)  a comma or a bracket typed in front
+                              of the one that stands there: { value, caret }, or
+                              null for any other typing
      deleteBack(value, s, e)  ⌫ by pieces: after a closing bracket it steps
                               inside; then a name, a symbol, a binder with its
                               dot, and an emptied predicate with its brackets
@@ -129,10 +141,27 @@
     return sayName(t);
   }
 
+  // S185: where a piece put in at s belongs. Nothing can follow a finished
+  // argument but an operator, so a name, a predicate, a binder or a negation goes
+  // into the next gap.
+  function placeFor(value, s, ins) {
+    if (!/[A-Za-zτχ0-9_'‘’′)\]]$/.test(value.slice(0, s)) || !/^[A-Za-zτχ0-9λ∀∃ι¬∂]/.test(ins)) return s;
+    const m = value.slice(s).match(/^(?:, *(?=[,)])|\)\((?=[,)]))/);
+    return m ? s + m[0].length : s;
+  }
+  // a key of the palette, which puts its text in as it stands
+  function pressed(value, s, txt) {
+    const ch = txt.trim(); // the comma's key brings a space with it
+    const over = Array.from(ch).length === 1 && typeOver(value, value.slice(0, s) + ch + value.slice(s), s + 1);
+    if (over) return over;
+    const at = placeFor(value, s, txt);
+    return { value: value.slice(0, at) + txt + value.slice(at), caret: at + txt.length };
+  }
   function insert(value, s, e, piece) {
     value = String(value || '');
     if (s == null) s = value.length;
     if (e == null) e = s;
+    if (s === e) s = e = placeFor(value, s, piece.insert);
     let before = value.slice(0, s), after = value.slice(e);
     let ins = piece.insert;
     let caret = ins.length + (piece.caret || 0);
@@ -155,10 +184,32 @@
     return front && { value: front, caret: front.length };
   }
 
+  function nextGap(value, s) {
+    const v = String(value || '');
+    let depth = 0;
+    for (let k = s; k < v.length; k++) {
+      const c = v[k];
+      if (c === '(' || c === '[') depth++;
+      else if (c === ')' || c === ']') { if (!depth) return /^\)\( *[,)]/.test(v.slice(k)) ? k + 2 : -1; depth--; }
+      else if (c === ',' && !depth) { const m = v.slice(k).match(/^, *(?=[,)])/); if (m) return k + m[0].length; }
+    }
+    return -1;
+  }
   function stepOut(value, s) {
+    const gap = nextGap(value, s);
+    if (gap > -1) return gap;
     const rest = String(value || '').slice(s);
     const m = rest.search(/[)\]]/);
     return m < 0 ? String(value || '').length : s + m + 1;
+  }
+  function typeOver(value, typed, caret) {
+    const at = caret - 1, ch = typed[at];
+    if (',)('.indexOf(ch) < 0 || !ch || typed.length !== value.length + 1 || typed.slice(0, at) + typed.slice(caret) !== value) return null;
+    if (ch === ',') { const m = value.slice(at).match(/^, *(?=[,)])/); return m && !/[(,] *$/.test(value.slice(0, at)) ? { value, caret: at + m[0].length } : null; }
+    if (ch === '(') return /\)$/.test(value.slice(0, at)) && /^\( *[,)]/.test(value.slice(at)) ? { value, caret } : null;
+    let depth = 0;
+    for (const c of value) { if (c === '(') depth++; else if (c === ')') depth--; }
+    return value[at] === ')' && depth === 0 ? { value, caret } : null;
   }
 
   function deleteBack(value, s, e) {
@@ -171,7 +222,9 @@
     let m;
     // a closing bracket belongs to its predicate or pair: step inside it
     if (/[)\]]$/.test(before)) return { value, caret: s - 1 };
-    if ((m = before.match(/[A-Za-zτχ][A-Za-z0-9_'‘’′]*\($/)) && /^\)/.test(after)) return { value: before.slice(0, -m[0].length) + after.slice(1), caret: s - m[0].length };
+    if ((m = before.match(/[A-Za-zτχ][A-Za-z0-9_'‘’′]*\($/)) && /^[, ]*\)/.test(after)) return { value: before.slice(0, -m[0].length) + after.replace(/^[, ]*\)(\([, ]*\))*/, ''), caret: s - m[0].length };
+    // S185: an empty gap: back to the end of the one before it
+    if ((m = before.match(/, *$/)) && /^ *[,)]/.test(after)) return { value, caret: s - m[0].length };
     if (/[(\[]$/.test(before) && /^[)\]]/.test(after)) return { value: before.slice(0, -1) + after.slice(1), caret: s - 1 };
     if ((m = before.match(/[λ∀∃ι][A-Za-z][A-Za-z0-9_'‘’′]*(\.|: )$/))) return { value: before.slice(0, -m[0].length) + after, caret: s - m[0].length };
     if ((m = before.match(/ ?[∧∨→↔=≠<>≤⊆⊕⊓&] $/)) || (m = before.match(/[,:] $/))) return { value: before.slice(0, -m[0].length) + after, caret: s - m[0].length };
@@ -278,6 +331,22 @@
     }
     return null;
   }
+  // S185: the brackets of a predicate with a gap for each of its places. `i` is
+  // the opening bracket; a second pair after the first, Visited(Jill)(Jack), counts
+  function gapsAfter(tk, i) {
+    let text = '', n = 0;
+    while (tk[i] && tk[i].text === '(') {
+      let depth = 0, commas = 0;
+      for (; i < tk.length; i++) {
+        const c = tk[i].text;
+        if (c === '(' || c === '[') depth++;
+        else if (c === ')' || c === ']') { if (--depth === 0) { i++; break; } }
+        else if (c === ',' && depth === 1) commas++;
+      }
+      text += '(' + ', '.repeat(commas) + ')'; n += commas + 1;
+    }
+    return { text, n, first: 1 };
+  }
   function pieceAt(M, i) {
     const tk = M.toks, t = tk[i] && tk[i].text;
     if (t == null) return null;
@@ -286,7 +355,7 @@
     if ((t === '.' || t === ':') && prev && isBinder(prev)) return binderPiece(M, i - 1);
     if (isName(t)) {
       const v = valueOf(t, M.map);
-      if (next === '(') return { a: i, b: i, kind: 'functor', insert: v + '()', caret: -1, spoken: speak(t) + ', with brackets' };
+      if (next === '(') { const g = gapsAfter(tk, i + 1); return { a: i, b: i, kind: 'functor', insert: v + g.text, caret: g.first - g.text.length, gaps: g.text, spoken: speak(t) + (g.n > 1 ? ', with ' + g.n + ' gaps' : ', with brackets') }; }
       return { a: i, b: i, kind: 'name', insert: v, spoken: speak(t) };
     }
     if (BINARY.indexOf(t) > -1) return { a: i, b: i, kind: 'symbol', insert: ' ' + t + ' ', spoken: speak(t) };
@@ -440,7 +509,7 @@
     return { value: out, caret: toUnicode(value.slice(0, caret)).length };
   }
 
-  const API = { tokens, tokensAt, names, model, pieceAt, pieceOf, grow, cover, insert, beside, stepOut, deleteBack, speak, loose, loosePiece, offsets, tokensIn, removeSpan, moveSpan, convertTyped };
+  const API = { tokens, tokensAt, names, model, pieceAt, pieceOf, grow, cover, insert, pressed, beside, stepOut, nextGap, typeOver, deleteBack, speak, loose, loosePiece, offsets, tokensIn, removeSpan, moveSpan, convertTyped };
   if (typeof window !== 'undefined') window.LCTiles = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })();
