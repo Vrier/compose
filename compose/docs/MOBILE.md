@@ -89,10 +89,17 @@ The same body has a Tree switch off the phone, **Mouse wheel zooms the tree**
   name. Five stand in a row; with six or more the bar has rows of three with the
   icon beside the name. On a short screen they are in the ⋯ menu, as before. On
   wider layouts `.deriv-bar` is `display: contents`.
-- **The answer's keys** (`.dt-answer`, S131): Tiles and Back are cells of the
-  same grid as the symbols and stand at the end of the last row where there is
-  room. The tablet's app-bar and the
-  desktop header show the same `ExercisePlace`.
+- **The answer's keys** (`.ak`, S183, on every touch screen with the tiles on): the
+  formula, a refusal if there is one, the answer with **Check** beside it, then one
+  bar with the switch **Tiles | Keyboard** (`.ak-switch`) and **Other rules** (the
+  way back to the rules). Under it, with Tiles, the keys for pieces and the cursor,
+  the symbols eight a row and the letters of the exercise
+  (`LCFormat.answerLetters`: the variables, then the names in the sentence, none of
+  them from an entry the student writes); with Keyboard, one row of symbols that
+  scrolls (`.ak-strip`), brackets first, over the phone's keyboard, with ↓ put in or
+  ⇥ out at its end. `panel` in `usePieces` draws it. With a mouse, or with the tiles
+  off, the dock keeps `.dt-answer`, where Tiles turns them on. The tablet's
+  app-bar and the desktop header show the same `ExercisePlace`.
 - **Menu** (`renderMobileMenu`): the account card (signed out → the sign-in page;
   signed in → the Account page), For instructors (`instructors`; only when
   `showInstr`: a signed-in instructor on the site, always on the offline builds),
@@ -185,16 +192,18 @@ The same body has a Tree switch off the phone, **Mouse wheel zooms the tree**
   taken for `\l`); the symbol palette stays on a phone too. **⇥ out** steps
   to the next gap, or past the next closing bracket, and ⌫ deletes the selection or by
   pieces, going back from an empty gap to the one before. On a
-  touch screen the field has `inputmode="none"` until a tap on the answer's
-  free space or **⌨** asks for the keyboard (S106, `showKeyboard` in
-  `usePieces`); it then stays up while pieces are dragged, and goes when the
-  field loses focus or the visual viewport grows back (the phone's own key).
-  While it is up, `html.kb-up` fits the app to the visual viewport (`--vvh`,
-  `--vvt`), hides the phone's header, sentence, focus view and tab bar, and
-  puts the palette in one row that scrolls. A touch on the answer calls
-  `preventDefault` on its pointerdown, so no mousedown lands beside the moved
-  dock and takes the focus. On a touch screen the palette also has x y z . , =
-  (`TOUCH_KEYS` in components.jsx), seven keys a row on a phone. An entry the
+  touch screen the field has `inputmode="none"` until the switch or a tap on the
+  answer's free space asks for the keyboard (S106, S183, `showKeyboard` in
+  `usePieces`); it then stays up while pieces are dragged, and goes when the field
+  loses focus or the visual viewport grows back (the phone's own key). While it is
+  up, `html.kb-up` fits the app to the visual viewport (`--vvh`, `--vvt`), at once to
+  the height the keyboard had last (`localStorage['lc2-kb-height']`) and then to its
+  real one. The header, the count, the sentence and the map stay over the dock while
+  there is room; the buttons of the derivation and the node's own view step aside,
+  and so do the map, where less than its height is left, and the rest, where the
+  formula and the answer need all of it (`html.kb-tight`, `tighten`). A touch on the
+  answer calls `preventDefault` on its pointerdown, so no mousedown lands beside the
+  moved dock and takes the focus. An entry the
   student writes (S109) uses the same drawn answer, keys and keyboard, with no
   formula to take pieces from (`usePieces({ free })`); the focus view offers it
   as a button in the dock, and Reference carries the count to write. ◀ ▶ move the
@@ -205,8 +214,8 @@ The same body has a Tree switch off the phone, **Mouse wheel zooms the tree**
   `LCTiles.model` finds where each sub-term prints by printing the formula
   with the sub-term swapped for a placeholder; `LCTiles.names` maps a name the
   notation prints differently (hk's `w0` as `w`) back to the parser's. The
-  **Answer tiles** setting (Display, both settings panels, and **Tiles** in
-  the dock) is kept per device in `localStorage['lc2-answer-tiles']`; unset,
+  **Answer tiles** setting (the View sheet, and **Tiles** in the dock with a
+  mouse or while they are off) is kept per device in `localStorage['lc2-answer-tiles']`; unset,
   it is on for a phone and off elsewhere. `test/a11y.mjs` section C checks
   every composition step in the library: no piece brings anything the
   formulas lack, every sub-term piece reads back as itself, the result can be

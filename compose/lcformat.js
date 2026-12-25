@@ -890,6 +890,42 @@
     return [...by.values()];
   }
 
+  // S183: the letters a phone has keys for (views.jsx AnswerKeys): variables of the
+  // worksheet and the names of individuals and other basic things in this tree.
+  // Of the variables, those the lexicon's entries use, the first of each type,
+  // x, y and z, and the variable of each index in the tree. Of the names, those
+  // of the tree's own words, which the student has in front of them, so that no
+  // key gives anything away; an entry the student writes is left out. → { vars: [name], names: [name] }
+  function answerLetters(set, root) {
+    const used = new Set();
+    const walk = (n, into) => {
+      if (!n || typeof n !== 'object') return;
+      if (Array.isArray(n)) { n.forEach((x) => walk(x, into)); return; }
+      for (const k of Object.keys(n)) { if (k === 'type' || k === 'ty') continue; const v = n[k]; if (typeof v === 'string') { if (k !== 't') into.add(v); } else walk(v, into); }
+    };
+    const inTree = new Set(), here = new Set(), idx = [];
+    (function scan(n) {
+      if (!n) return;
+      if (n.word) inTree.add(plainLeaf(n.word));
+      const kids = n.children || [];
+      kids.forEach(scan);
+      const i = kids.length ? null : /^(?:t_?)?(\d+)$/.exec(plainLeaf(n.word || ''));
+      if (i && idx.indexOf(i[1]) === -1) idx.push(i[1]);
+    })(root);
+    ((set && set.lexList) || []).forEach((l) => {
+      if (l.studentWrites) return; // the student writes this one, and no key may tell what is in it
+      walk(l.term, used);
+      if ((l.words || []).some((w) => inTree.has(plainLeaf(w)))) walk(l.term, here);
+    });
+    const vars = [];
+    declaredVariables(set).forEach((g) => g.names.forEach((n, i) => { if (used.has(n) || i === 0 || (g.type === 'e' && i < 3)) vars.push(n); }));
+    idx.forEach((i) => { if (vars.indexOf('x' + i) === -1) vars.push('x' + i); });
+    const names = Object.keys((set && set.constEnv) || {}).filter((n) => typeof set.constEnv[n] === 'string' && here.has(n) && vars.indexOf(n) === -1)
+      // the variable of an indexed pronoun is declared with the constants
+      .filter((n) => { if (/^x\d+$/.test(n)) { vars.push(n); return false; } return true; });
+    return { vars, names };
+  }
+
   /* ---- solver: compute meaning of a whole tree -------------------------- */
   // Returns map nodeId → {term, type, rule} for every computable node
   // (leaves included, so the UI can read any node's target meaning). Where a
@@ -2269,7 +2305,7 @@
     // one wording per rule (S154)
     RULE_SAYS, ruleSays, ruleLine, ruleText,
     // entries the student writes (S109)
-    entryKey, studentEntryOf, readEntry, checkEntry, entryOutline, declaredVariables };
+    entryKey, studentEntryOf, readEntry, checkEntry, entryOutline, declaredVariables, answerLetters };
   if (typeof window !== 'undefined') window.LCFormat = LCFORMAT_API;
   if (typeof module !== 'undefined' && module.exports) module.exports = LCFORMAT_API;
 })();

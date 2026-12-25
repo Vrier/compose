@@ -1581,6 +1581,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const pieces = usePieces({ models: writing ? null : pieceModels, free: !!(writing && answerTiles && window.LCTiles), merges: !!(chosen && chosen.idiom && chosen.rule.key === 'merge'), fieldRef: entryRef, touch: coarse, syntax: set && set.syntax,
     value: writing ? entries.draft(writing.k) : val, onChange: writing ? ((v) => entries.setDraft(writing.k, v)) : setVal });
   const writeFb = writing ? entries.fb(writing.k) : null;
+  // S183: on a touch screen the keys under an answer are one panel with a switch
+  const letters = React.useMemo(() => { try { return coarse && !isLCSet ? window.LCFormat.answerLetters(set, baseTree) : null; } catch (e) { return null; } }, [set, baseTree, coarse]);
+  const answerKeys = (more, idiom) => pieces.panel({ more, letters,
+    symbols: (strip) => <SymbolPalette enabledOps={allowed && allowed.ops} idiom={idiom} syntax={set && set.syntax} touch strip={strip} plain={!strip && !!letters} onInsert={(t) => api.current && api.current.insert(t)} /> });
   const formulaAt = (k, ast) => (pieces && pieceModels && pieceModels[k] ? pieces.formula(k) : <Notation ast={ast} />);
 
   // S119: steps that Show answer filled in, on the stage now
@@ -2478,7 +2482,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           onShift={(n) => { focusIntoDockRef.current = true; pickNode(n); }}
           onSwipe={stepReady} onKeyNav={focusKeys}
           showLeaves={showLeaves !== false} highlightReady={allow.highlightReady !== false}
-          moveDir={focusMoveDir} location={focusLocation} compact={shortScreen} />
+          moveDir={focusMoveDir} location={focusLocation} compact={shortScreen || !!(pieces && coarse)} />
       ) : (
       <div className="canvas-shell">
         {phone && (
@@ -2827,10 +2831,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             <div className="entry-writer" role="group" aria-labelledby="entry-writer-label">
               <div className="dock-label" id="entry-writer-label">Write the entry for <span className="ew-word">⟨{word}⟩</span>{others.length > 0 && <span className="dock-sub"> it serves {others.join(', ')} too</span>}</div>
               <div className={'entry-row' + (pieces ? ' pc-on' : '')} ref={entryRef}>
-                {pieces && pieces.answer({ status: writeFb ? 'err' : '', placeholder: coarse ? 'Tap here to type, or use the keys below' : 'The entry, drawn as you type' })}
+                {pieces && pieces.answer({ status: writeFb ? 'err' : '', placeholder: coarse ? 'Write the entry here' : 'The entry, drawn as you type' })}
                 <ExpressionInput value={src} onChange={pieces ? pieces.onType : ((v) => entries.setDraft(k, v))} onSubmit={() => entries.submit(k)} apiRef={api}
-                  autoFocus={writing.from !== 'panel'} syntax={set && set.syntax} placeholder={'The entry for ' + word + ', a λ-term'} status={writeFb ? 'err' : ''} />
-                <button className="btn btn-primary" onClick={() => entries.submit(k)}>Check entry</button>
+                  autoFocus={writing.from !== 'panel'} syntax={set && set.syntax} placeholder={'The entry for ' + word + ', a λ-term'} status={writeFb ? 'err' : ''} go={coarse} />
+                <button className="btn btn-primary" onClick={() => entries.submit(k)}>Check<span className="ck-what"> entry</span></button>
               </div>
               <div className="ew-info">
                 <EntryType set={set} src={src} />
@@ -2842,13 +2846,21 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
               </div>
               {writeFb && <Feedback kind={writeFb.kind}>{writeFb.msg}</Feedback>}
               {!LC_ASSESSMENT && <EntryHints entries={entries} k={k} entry={entry} />}
-              {pieces && pieces.keys}
-              <div className="dock-tools">
-                <SymbolPalette enabledOps={allowed && allowed.ops} idiom={null} syntax={set && set.syntax} touch={coarse} onInsert={(t) => api.current && api.current.insert(t)} />
-                <span style={{ flex: 1 }} />
-                {hintLabel && <button className="btn-ghost ew-hint-btn" onClick={() => { entries.nextHint(k); if (!coarse) requestAnimationFrame(() => api.current && api.current.focus()); }}>{icoL('lightbulb')}{hintLabel}</button>}
-                <button className="btn-ghost" onClick={closeWriter}>{entries.written[k] ? 'Keep the entry as it was' : 'Cancel'}</button>
-              </div>
+              {(() => {
+                const acts = (<>
+                  {hintLabel && <button className="btn-ghost ew-hint-btn" onClick={() => { entries.nextHint(k); if (!coarse) requestAnimationFrame(() => api.current && api.current.focus()); }}>{icoL('lightbulb')}{hintLabel}</button>}
+                  <button className="btn-ghost" onClick={closeWriter}>{entries.written[k] ? 'Keep the entry as it was' : 'Cancel'}</button>
+                </>);
+                if (pieces && coarse) return answerKeys(acts, null);
+                return (<>
+                  {pieces && pieces.keys}
+                  <div className="dock-tools">
+                    <SymbolPalette enabledOps={allowed && allowed.ops} idiom={null} syntax={set && set.syntax} touch={coarse} onInsert={(t) => api.current && api.current.insert(t)} />
+                    <span style={{ flex: 1 }} />
+                    {acts}
+                  </div>
+                </>);
+              })()}
             </div>
           );
         })()}
@@ -2982,6 +2994,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           </div>
         )}
         {selected && !qrPick && chosen && !chosen.orders && (() => {
+            const answerSays = fb && <div className="answer-says" ref={answerSaysRef}><Feedback kind={fb.kind}><Glossed text={fb.msg} /></Feedback></div>;
+            const back = <button className="btn-ghost dock-back" onClick={() => { if (selected.pa) { setSelected(null); } setChosen(null); setFb(null); }}>{pieces && coarse ? 'Other rules' : 'Back'}</button>;
             return (<>
             <div className="dock-label">{chosen.rule.name} — {chosen.idiom ? 'write the translation' : chosen.isPA ? 'enter the λ-abstraction over ' + traceName(indexVar(chosen.idx)) : chosen.isPM ? 'write the modified predicate' : 'apply β-reduction'}</div>
             <div className="compose-line">
@@ -3012,22 +3026,26 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                       </>
               }
             </div>
+            {phone && answerSays}
             <div className={'entry-row' + (pieces ? ' pc-on' : '')} ref={entryRef}>
               {pieces && pieces.answer({ status: fb ? (fb.kind === 'good' ? 'ok' : 'err') : '' })}
               <ExpressionInput value={val} onChange={pieces ? pieces.onType : setVal} onSubmit={check} apiRef={api} autoFocus syntax={set && set.syntax}
                 placeholder={pieces ? 'The answer, drawn above: drag pieces of the formula in, or type' : chosen.idiom ? (chosen.rule.key === 'relpro' ? 'Enter λx.…' : chosen.rule.typed ? 'Enter the translation, e.g. [∃x: …](…)' : 'Enter the translation') : chosen.isPA ? 'Enter λ' + traceName(indexVar(chosen.idx)) + '.[…]' : chosen.isPM ? 'Enter the modified predicate λx.[ … ]' : 'Enter the β-reduced result…'}
-                status={fb ? (fb.kind === 'good' ? 'ok' : 'err') : ''} />
-              <button className="btn btn-primary" onClick={check}>Check answer</button>
+                status={fb ? (fb.kind === 'good' ? 'ok' : 'err') : ''} go={coarse} />
+              <button className="btn btn-primary" onClick={check}>Check<span className="ck-what"> answer</span></button>
             </div>
-            {/* S115: under the answer, above the keys. Below them it was out of sight on a phone. */}
-            {fb && <div className="answer-says" ref={answerSaysRef}><Feedback kind={fb.kind}><Glossed text={fb.msg} /></Feedback></div>}
-            {pieces && pieces.keys}
-            <div className="dock-tools dt-answer">
-              <SymbolPalette enabledOps={allowed && allowed.ops} idiom={isIdiom ? set.idiom : null} syntax={set && set.syntax} touch={coarse} onInsert={(t) => api.current && api.current.insert(t)} />
-              <span className="dock-space" style={{ flex: 1 }} />
-              {onToggleAnswerTiles && <button className={'btn-ghost tiles-toggle' + (answerTiles ? ' on' : '')} aria-pressed={!!answerTiles} onClick={onToggleAnswerTiles}>{icoL('grid')}Tiles</button>}
-              <button className="btn-ghost dock-back" onClick={() => { if (selected.pa) { setSelected(null); } setChosen(null); setFb(null); }}>Back</button>
-            </div>
+            {/* S115: under the answer, above the keys. Below them it was out of sight on a phone.
+                S183: over it on a phone, where the answer keeps its place over the keys. */}
+            {!phone && answerSays}
+            {pieces && coarse ? answerKeys(back, isIdiom ? set.idiom : null) : (<>
+              {pieces && pieces.keys}
+              <div className="dock-tools dt-answer">
+                <SymbolPalette enabledOps={allowed && allowed.ops} idiom={isIdiom ? set.idiom : null} syntax={set && set.syntax} touch={coarse} onInsert={(t) => api.current && api.current.insert(t)} />
+                <span className="dock-space" style={{ flex: 1 }} />
+                {onToggleAnswerTiles && <button className={'btn-ghost tiles-toggle' + (answerTiles ? ' on' : '')} aria-pressed={!!answerTiles} onClick={onToggleAnswerTiles}>{icoL('grid')}Tiles</button>}
+                {back}
+              </div>
+            </>)}
           </>);
         })()}
 

@@ -35,6 +35,7 @@ const ICONS = {
   'file-text': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>',
   'folder': '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
   'globe': '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+  'keyboard': '<rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 9.5h.01M10 9.5h.01M14 9.5h.01M18 9.5h.01M8 15h8"/>',
   'grid': '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
   'hash': '<line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/>',
   'help-circle': '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
@@ -225,12 +226,22 @@ const LC_PALETTE_GROUPS = [
 // punctuation an answer adds, so a step rarely needs the phone's keyboard.
 const TOUCH_KEYS = { keys: [{ g: 'x', ins: 'x' }, { g: 'y', ins: 'y' }, { g: 'z', ins: 'z' }, { g: '.', ins: '.' }, { g: ',', ins: ', ' }, { g: '=', ins: '=' }] };
 const TOUCH_KEYS_SL = { keys: [{ g: 'x', ins: 'x' }, { g: 'y', ins: 'y' }, { g: 'z', ins: 'z' }, { g: ',', ins: ', ' }, { g: '=', ins: '=' }] };
-function SymbolPalette({ onInsert, enabledOps, idiom, syntax, touch }) {
+// S183: with the letters on keys of their own (`plain`), the palette keeps the
+// punctuation. Over the phone's keyboard the keys are one row (`strip`), and
+// what that keyboard has behind its 123 comes first.
+const TOUCH_MARKS = { keys: TOUCH_KEYS.keys.slice(3) }, TOUCH_MARKS_SL = { keys: TOUCH_KEYS_SL.keys.slice(3) };
+const STRIP_ORDER = ['λ', '(', ')', '.', ',', '∀', '∃', '[', ']', '∧', '⊓', '&', '∨', '¬', '→', '↔', 'ι', ':', '='];
+function SymbolPalette({ onInsert, enabledOps, idiom, syntax, touch, plain, strip }) {
   const isOn = (op) => op === 'traces' ? !!(enabledOps && enabledOps.traces) : !op || !enabledOps || enabledOps[op] !== false;
   const base = idiom === 'aps' ? SL_PALETTE_GROUPS : syntax === 'lc' ? LC_PALETTE_GROUPS : PALETTE_GROUPS;
-  const groups = (touch ? base.concat([idiom === 'aps' ? TOUCH_KEYS_SL : TOUCH_KEYS]) : base)
+  const more = plain ? (idiom === 'aps' ? TOUCH_MARKS_SL : TOUCH_MARKS) : (idiom === 'aps' ? TOUCH_KEYS_SL : TOUCH_KEYS);
+  let groups = (touch ? base.concat([more]) : base)
     .map((grp) => ({ ...grp, keys: grp.keys.filter((k) => isOn(k.op)) }))
     .filter((grp) => grp.keys.length > 0);
+  if (strip) {
+    const at = (k) => { const i = STRIP_ORDER.indexOf(k.g); return i === -1 ? STRIP_ORDER.length : i; };
+    groups = [{ keys: groups.flatMap((grp) => grp.keys).map((k, i) => [k, i]).sort((a, b) => at(a[0]) - at(b[0]) || a[1] - b[1]).map((x) => x[0]) }];
+  }
   const keyBtn = (s) => (
     <button key={s.g} className="sym-key"
       data-card={(window.ComposeCards && window.ComposeCards.symCard(s.g, s.alias || s.code, idiom)) || undefined}
@@ -257,7 +268,7 @@ function SymbolPalette({ onInsert, enabledOps, idiom, syntax, touch }) {
 
 /* expression input with live unicode preview + parse feedback.
    exposes an imperative-ish API via a ref object {insert} */
-function ExpressionInput({ value, onChange, onSubmit, placeholder, status, apiRef, autoFocus, syntax }) {
+function ExpressionInput({ value, onChange, onSubmit, placeholder, status, apiRef, autoFocus, syntax, go }) {
   const inputRef = useRef(null);
   useEffect(() => {
     if (apiRef) apiRef.current = {
@@ -298,7 +309,7 @@ function ExpressionInput({ value, onChange, onSubmit, placeholder, status, apiRe
       <input
         ref={inputRef} value={value} placeholder={placeholder || 'Enter an expression…'}
         aria-label={placeholder || 'Enter an expression'}
-        spellCheck={false} autoCapitalize="off" autoComplete="off"
+        spellCheck={false} autoCapitalize="off" autoComplete="off" enterKeyHint={go ? 'go' : undefined}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={handleKey}
       />
