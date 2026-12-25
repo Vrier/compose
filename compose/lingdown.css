@@ -28,6 +28,7 @@
 .ld-p { font-size: 14.5px; line-height: 1.62; color: var(--ld-soft); margin: 0 0 11px; }
 .ld-ul { margin: 0 0 12px; padding-left: 20px; }
 .ld-ul li { font-size: 14px; line-height: 1.55; color: var(--ld-soft); margin-bottom: 4px; }
+.ld-ol { list-style: decimal; }
 .ld-doc code { font-family: var(--ld-mono); font-size: 0.86em; background: var(--ld-panel2); border: 1px solid var(--ld-line-soft); border-radius: 4px; padding: 0 4px; color: var(--ld-ink); }
 .ld-doc strong { color: var(--ld-ink); font-weight: 600; }
 .ld-doc em { color: var(--ld-ink); }

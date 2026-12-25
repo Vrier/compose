@@ -146,6 +146,11 @@ for (const f of fs.readdirSync(exDir).filter((f) => f.endsWith('.compose.json'))
   catch (e) { err(f, '', 'not valid JSON: ' + e.message); }
 }
 const bunDir = path.join(SRC, 'bundles');
+// S181: the Getting Started worksheet is a script, outside the folder
+{
+  const win = {}; new Function('window', fs.readFileSync(path.join(SRC, 'sample-exercise.js'), 'utf8'))(win);
+  try { checkWorksheet(JSON.parse(win.COMPOSE_SAMPLE.text), 'sample-exercise.js'); sets++; } catch (e) { err('sample-exercise.js', '', e.message); }
+}
 for (const f of fs.readdirSync(bunDir).filter((f) => f.endsWith('.compose-bundle.json')).sort()) {
   try { checkBundle(JSON.parse(fs.readFileSync(path.join(bunDir, f), 'utf8')), f); bundles++; }
   catch (e) { err(f, '', 'not valid JSON: ' + e.message); }

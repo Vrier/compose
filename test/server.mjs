@@ -442,7 +442,7 @@ async function main() {
   r = await req('GET', '/help/', { raw: true });
   contains('/help serves the student reference (S23)', r.text, 'How grading works');
   r = await req('GET', '/help/guides/', { raw: true });
-  contains('/help/guides serves the walkthroughs (S23)', r.text, 'your first derivation');
+  contains('/help/guides serves the walkthroughs (S23)', r.text, 'the Getting Started worksheet');
   contains('/help/guides embeds the walkthrough videos (S24)', r.text, '/guide/wt-first.mp4');
   for (const v of ['wt-first', 'wt-tv', 'wt-pm', 'wt-editor', 'wt-host']) {
     r = await req('GET', '/guide/' + v + '.mp4', { raw: true });

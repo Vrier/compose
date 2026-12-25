@@ -1,6 +1,6 @@
 <main class="about-wrap guide-wrap" id="top">
 <h1>Derivation guides</h1>
-<p class="about-sub">Worked, step-by-step walkthroughs of three derivations, from the demo worksheet to Predicate Modification. The rule reference lives at <a href="/help/">Help with derivations</a>.</p>
+<p class="about-sub">Worked, step-by-step walkthroughs of three derivations, from the Getting Started worksheet to Predicate Modification. The rule reference lives at <a href="/help/">Help with derivations</a>.</p>
 
 <div class="guide-layout">
 <aside class="guide-side"><nav class="guide-toc">
@@ -13,45 +13,47 @@
 </nav></aside>
 <div class="guide-main">
 
-<h2 id="first">1 · "Frodo runs" — your first derivation</h2>
-<p>Open <a href="/">the demo worksheet</a>. The tree is
+<h2 id="first">1 · "Frodo runs"</h2>
+<p>Open <a href="/">the Getting Started worksheet</a> at its first exercise. The tree is
 <code>[S [DP Frodo] [VP runs]]</code>; the lexicon gives
 ⟦Frodo⟧ = f (type e) and ⟦runs⟧ = λx.run(x) (type ⟨e,t⟩).</p>
 <ol>
-<li><b>Click the VP node.</b> It has one child, <i>runs</i>, so the only rule
-that fits is <b>NN</b> — the leaf's meaning λx.run(x) passes up unchanged.</li>
-<li><b>Click the DP node</b> and choose <b>NN</b> again: it receives f.</li>
-<li><b>Click the S node.</b> Its two daughters are now resolved. Their types
-are ⟨e,t⟩ and e — a function and its argument — so choose <b>FA</b>.</li>
+<li><b>Select the VP node.</b> It has one child, <i>runs</i>, so the rule is
+<b>NN</b>, Non-branching Node: VP has the meaning λx.run(x).</li>
+<li><b>Select the DP node</b> and choose <b>NN</b> again: DP has the meaning f.</li>
+<li><b>Select the S node.</b> Its daughters are of types e and ⟨e,t⟩, an
+argument and a function that takes it, so the rule is <b>FA</b>, Function
+Application.</li>
 <li><b>Type the result.</b> The application is (λx.run(x))(f); β-reduction
-substitutes f for x. Type <code>run(f)</code> and submit. ✓</li>
+puts f in the place of x. Type <code>run(f)</code> and select <b>Check
+answer</b>. ✓</li>
 </ol>
-<p>If you instead type <code>(Lx.run(x))(f)</code>, it is rejected: the
-unreduced application is not the computed value — performing the reduction is
-the exercise.</p>
+<p>The answer <code>(Lx.run(x))(f)</code> is refused: it is the application
+before the reduction, and the exercise asks for its value.</p>
 <figure class="guide-fig"><video controls muted playsinline loop preload="metadata" src="/guide/wt-first.mp4"></video>
 <figcaption>The whole derivation, as recorded in the app: NN on VP and DP, then FA at S and typing <code>run(f)</code>.</figcaption></figure>
 
 
-<h2 id="tv">2 · A transitive verb — "Frodo greets Gandalf"</h2>
+<h2 id="tv">2 · A transitive verb: "Frodo greets Gandalf"</h2>
 <p>Same worksheet, group B. The verb is
-⟦greets⟧ = λx.λy.greet(y,x), type ⟨e,⟨e,t⟩⟩ — it takes the <b>object
-first</b>, then the subject. The tree is
+⟦greets⟧ = λx.λy.greet(y,x), type ⟨e,⟨e,t⟩⟩. It takes its <b>object
+first</b> and its subject second. The tree is
 <code>[S [DP Frodo] [VP [V greets] [DP Gandalf]]]</code>.</p>
 <ol>
-<li>Resolve the leaves (NN on the DPs and V as needed).</li>
-<li><b>VP node</b>: ⟨e,⟨e,t⟩⟩ meets e → <b>FA</b>. The reduction is
-(λx.λy.greet(y,x))(g): substitute g for x <i>only</i>. Type
+<li>Compose the nodes over the words, V and the two DPs, by <b>NN</b>.</li>
+<li><b>VP node</b>: ⟨e,⟨e,t⟩⟩ and e, so <b>FA</b>. In
+(λx.λy.greet(y,x))(g), put g in the place of x and keep λy. Type
 <code>Ly.greet(y,g)</code>.</li>
-<li><b>S node</b>: ⟨e,t⟩ meets e → <b>FA</b> again. (λy.greet(y,g))(f) →
+<li><b>S node</b>: e and ⟨e,t⟩, so <b>FA</b> again. (λy.greet(y,g))(f) is
 <code>greet(f,g)</code>. ✓</li>
 </ol>
-<p>The common slip at the VP: substituting g for the wrong variable and
-typing λy.greet(g,y) — which says Gandalf greets y. The grader refuses it
-and names the two that are the wrong way round. The λ that gets
-the first argument is the <i>outermost</i> one.</p>
+<p>A common slip at the VP is λy.greet(g,y), where Gandalf does the greeting.
+It is refused, with a message naming the two that are the wrong way round. The
+first argument goes to the <i>outermost</i> λ.</p>
 <figure class="guide-fig"><video controls muted playsinline loop preload="metadata" src="/guide/wt-tv.mp4"></video>
-<figcaption>Recorded end to end: switching to the exercise in the drill-in exercises column, then both FA steps — the object composes first (typing <code>Ly.greet(y,g)</code> at VP), then the subject at S.</figcaption></figure>
+<figcaption>The exercise is chosen in the exercises column and worked by two FA steps: the object at VP, typing <code>Ly.greet(y,g)</code>, and the subject at S.</figcaption></figure>
+<p>Group C of the same worksheet has negation, and group D a tree that does not
+compose.</p>
 
 
 <h2 id="pm">3 · Predicate Modification — an adjective plus a noun</h2>

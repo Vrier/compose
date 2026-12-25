@@ -507,6 +507,30 @@ function composePapersKeySet() {
   return new Set(f ? (f.chapters || []).flatMap((c) => (c.worksheets || []).map((w) => w.key)) : []);
 }
 
+/* S181: each textbook, and the classic papers as a group, has a colour (--bk-*
+   in themes.css) and a short name. In the library's list the colour is a spine
+   beside the title; in a search the short name stands before each result. */
+const COMPOSE_BOOKS = {
+  cc: { name: 'Coppock & Champollion', tag: 'C&C' },
+  hk: { name: 'Heim & Kratzer', tag: 'H&K' },
+  aps: { name: 'Altshuler, Parsons & Schwarzschild', tag: 'AP&S' },
+  vfh: { name: 'von Fintel & Heim', tag: 'vF&H' },
+  papers: { name: 'Classic papers', tag: 'paper' },
+};
+let composeBookByKey = null;
+function composeBookOf(key) {
+  if (!composeBookByKey) {
+    composeBookByKey = {};
+    composeLibraryFamilies().forEach((f) => (f.chapters || []).forEach((c) => (c.worksheets || []).forEach((w) => { composeBookByKey[w.key] = f.key; })));
+  }
+  return COMPOSE_BOOKS[composeBookByKey[key]] ? composeBookByKey[key] : null;
+}
+function BookTag({ book }) {
+  const b = COMPOSE_BOOKS[book];
+  if (!b) return null;
+  return <React.Fragment><span className={'bk-tag bk-' + book} title={b.name} aria-hidden="true">{b.tag}</span><span className="sr-only">{b.name}: </span></React.Fragment>;
+}
+
 /* ---------------------------------------------------------------------------
    S44 — one-time progress migration. Before consolidation the curated pages
    kept ISOLATED island stores (localStorage prefixes lib-cc: / lib-hk: /
@@ -2568,7 +2592,7 @@ function App() {
     if (!isFullBuild) return out;
     composeLibraryFamilies().forEach((f) => (f.chapters || []).forEach((c) => (c.worksheets || []).forEach((w) => {
       const entry = composeCuratedForWorksheet(w.key);
-      if (entry) out.push({ key: w.key, title: w.title, n: w.n, chapter: c.title, entry, hay: (w.title + ' ' + c.title + ' ' + f.title).toLowerCase() });
+      if (entry) out.push({ key: w.key, title: w.title, n: w.n, chapter: c.title, book: f.key, entry, hay: (w.title + ' ' + c.title + ' ' + f.title).toLowerCase() });
     })));
     return out;
   }, []);
@@ -3435,15 +3459,16 @@ function App() {
       ? [{ glyph: ico('edit-3', 14), label: 'Copy to editor', act: () => ctxCopyToEditor(l.key, l.title) }]
       : []);
   }
-  function renderWsRow(l) {
+  function renderWsRow(l, found) {
+    const book = found ? composeBookOf(l.key) : null;
     const active = !custom && l.key === fileKey;
     const n = l.set.groups.reduce((acc, g) => acc + g.problems.length, 0);
     return (
-      <button type="button" key={l.key} className={'sb-row sb-ws-row' + (active ? ' on' : '')}
+      <button type="button" key={l.key} className={'sb-row sb-ws-row' + (book ? ' sb-found' : '') + (active ? ' on' : '')}
         aria-current={active ? 'true' : undefined}
         onContextMenu={(e) => openCtxMenu(e, ctxItemsForWs(l))}
         onClick={() => openWorksheetKey(l.key)}>
-        <span className="sb-ws-dot" aria-hidden="true" />
+        {book ? <BookTag book={book} /> : <span className="sb-ws-dot" aria-hidden="true" />}
         <span className="sb-row-label">{l.title}</span>
         <span className="sb-row-note">{n}</span>
         <span className="sb-ws-caret" aria-hidden="true">›</span>
@@ -3464,27 +3489,29 @@ function App() {
                     ? (composeCuratedForPrefix(c.id)
                       || (['cc', 'hk', 'papers'].indexOf(c.id) !== -1 ? composeCuratedByKey(c.id) : null))
                     : null;
+                  const papers = c.id === 'papers';
+                  const rows = openId === c.id ? c.items.map((l) => renderWsRow(l)) : null;
                   return (
-                    <div key={c.id}>
+                    <div key={c.id} className={papers ? 'bk-papers' : undefined}>
                       <div className="sb-coll-row">
-                        <button type="button" className="sb-coll-head" aria-expanded={openId === c.id}
+                        <button type="button" className={'sb-coll-head' + (papers ? ' sb-fam-head' : '')} aria-expanded={openId === c.id}
                           onContextMenu={(e) => openCtxMenu(e, ctxCodeItems(ce))}
                           onClick={() => setOpenColl(openId === c.id ? '' : c.id)}>
                           <span className="sb-coll-caret" aria-hidden="true">{openId === c.id ? '▾' : '▸'}</span>
+                          {papers && <span className="bk-spine" aria-hidden="true" />}
                           <span className="sb-coll-label">{c.label}</span>
                           <span className="sb-coll-count">{c.items.length}</span>
                         </button>
                         {ce && <button type="button" className="sb-code-btn" title={'Unlock code for “' + c.label + '” — code + QR'}
                           aria-label={'Unlock code for ' + c.label} onClick={() => setCodeEntry(ce)}>{ico('hash', 13)}</button>}
                       </div>
-                      {openId === c.id && c.items.map((l) => renderWsRow(l))}
+                      {papers && rows ? <div className="sb-fam-body">{rows}</div> : rows}
                     </div>
                   );
                 };
                 // S53: chapter collections in a textbook family (cc, hk, aps, vfh) nest
                 // under one family dropdown; the loose demo, Classic papers,
                 // bundles and My worksheets stay top-level.
-                const FAMS = { cc: 'Coppock & Champollion', hk: 'Heim & Kratzer', aps: 'Altshuler, Parsons & Schwarzschild', vfh: 'von Fintel & Heim' };
                 const activeFam = activeCol ? activeCol.family : null;
                 const out = []; const seenFam = {};
                 // S98: a lone loose collection lists its worksheets directly,
@@ -3499,14 +3526,15 @@ function App() {
                   const famOpen = (openFam != null ? openFam : activeFam) === fk;
                   const total = famCols.reduce((a, x) => a + x.items.length, 0);
                   const fce = isFullBuild ? composeCuratedByKey(fk) : null;
-                  const fLabel = FAMS[fk] || fk;
+                  const fLabel = COMPOSE_BOOKS[fk] ? COMPOSE_BOOKS[fk].name : fk;
                   out.push(
-                    <div key={'fam:' + fk}>
+                    <div key={'fam:' + fk} className={'bk-' + fk}>
                       <div className="sb-coll-row">
                         <button type="button" className="sb-coll-head sb-fam-head" aria-expanded={famOpen}
                           onContextMenu={(e) => openCtxMenu(e, ctxCodeItems(fce))}
                           onClick={() => setOpenFam(famOpen ? '' : fk)}>
                           <span className="sb-coll-caret" aria-hidden="true">{famOpen ? '▾' : '▸'}</span>
+                          <span className="bk-spine" aria-hidden="true" />
                           <span className="sb-coll-label">{fLabel}</span>
                           <span className="sb-coll-count">{total}</span>
                         </button>
@@ -3613,14 +3641,15 @@ function App() {
                       IN-APP (adding it to Unlocked) — the /cc /hk /papers
                       pages are redirect stubs now */}
                   <div className="sb-kicker">Full library</div>
-                  {[['cc', 'Coppock & Champollion'], ['hk', 'Heim & Kratzer'], ['aps', 'Altshuler, Parsons & Schwarzschild'], ['vfh', 'von Fintel & Heim'], ['papers', 'Classic papers']].map(([fk, label]) => {
+                  {Object.keys(COMPOSE_BOOKS).map((fk) => {
+                    const label = COMPOSE_BOOKS[fk].name;
                     const fe = composeCuratedByKey(fk);
                     if (!fe) return null; // a family the site does not publish (S175)
                     return (
-                      <div className="sb-row-split" key={fk}>
+                      <div className={'sb-row-split bk-' + fk} key={fk}>
                         <button type="button" className="sb-row"
                           onContextMenu={(ev) => openCtxMenu(ev, ctxCodeItems(fe))}
-                          onClick={() => { if (fe) applyCuratedEntry(fe); }}><span className="sb-ico" aria-hidden="true">{ico('book', 14)}</span><span className="sb-row-label">{label}</span></button>
+                          onClick={() => { if (fe) applyCuratedEntry(fe); }}><span className="sb-ico bk-ico" aria-hidden="true">{ico('book', 14)}</span><span className="sb-row-label">{label}</span></button>
                         {fe && <button type="button" className="sb-code-btn" title={'Unlock code for the whole ' + label + ' collection — code + QR'}
                           aria-label={'Unlock code for ' + label} onClick={() => setCodeEntry(fe)}>{ico('hash', 13)}</button>}
                       </div>
@@ -3658,13 +3687,13 @@ function App() {
           {results ? (
             <div>
               {(results.mine.length > 0 || results.library.length === 0) && <div className="sb-kicker">{results.mine.length} {results.mine.length === 1 ? 'result' : 'results'}</div>}
-              {results.mine.map((l) => renderWsRow(l))}
+              {results.mine.map((l) => renderWsRow(l, true))}
               {results.library.length > 0 && <div className="sb-kicker">Library · {results.library.length}</div>}
               {results.library.length > 0 && <div className="sb-empty-note">Open to everyone. Opening one adds it to your list.</div>}
               {results.library.map((w) => (
-                <button type="button" key={'lib:' + w.key} className="sb-row sb-ws-row"
+                <button type="button" key={'lib:' + w.key} className="sb-row sb-ws-row sb-found"
                   onClick={() => applyCuratedEntry(w.entry)}>
-                  <span className="sb-ico" aria-hidden="true">{ico('book', 14)}</span>
+                  <BookTag book={w.book} />
                   <span className="ws-lib-label"><span className="sb-row-label">{w.title}</span><span className="ws-lib-ch">{w.chapter}</span></span>
                   <span className="sb-row-note">{w.n}</span>
                   <span className="sb-ws-caret" aria-hidden="true">›</span>
@@ -4125,12 +4154,12 @@ function App() {
     LIB.forEach((l) => {
       const coll = collectionOf(l) || 'Worksheets';
       if (q && !((l.title || '') + ' ' + coll + ' ' + (libraryHay[l.key] || '')).toLowerCase().includes(q)) return;
-      out.push({ glyph: ico('layers', 15), label: l.title, kicker: coll, act: () => openWorksheetKey(l.key) });
+      out.push({ glyph: ico('layers', 15), book: composeBookOf(l.key), label: l.title, kicker: coll, act: () => openWorksheetKey(l.key) });
     });
     return out;
   }
   function paletteLibraryRows(q) {
-    return searchWorksheets(q).library.map((w) => ({ glyph: ico('book', 15), label: w.title, kicker: w.chapter, act: () => applyCuratedEntry(w.entry) }));
+    return searchWorksheets(q).library.map((w) => ({ glyph: ico('book', 15), book: w.book, label: w.title, kicker: w.chapter, act: () => applyCuratedEntry(w.entry) }));
   }
   function paletteExerciseRows(q) {
     const out = [];
@@ -4260,7 +4289,7 @@ function App() {
                   id={'pal-opt-' + my} role="option" aria-selected={on}
                   onMouseEnter={() => { if (paletteIdx !== my) setPaletteIdx(my); }}
                   onClick={() => paletteRun(r)}>
-                  <span className="pal-ico" aria-hidden="true">{r.glyph}</span>
+                  {r.book ? <BookTag book={r.book} /> : <span className="pal-ico" aria-hidden="true">{r.glyph}</span>}
                   <span className="pal-label lx">{r.label}</span>
                   <span className="pal-kicker">{r.kicker}</span>
                   <span className="pal-enter" aria-hidden="true">↵</span>
@@ -4821,13 +4850,13 @@ function App() {
     );
   }
   // a worksheet on Home: how much of it is solved, and its name
-  function mbWsRow(l, over) {
-    const t = mbTally(l);
+  function mbWsRow(l, over, found) {
+    const t = mbTally(l), book = found ? composeBookOf(l.key) : null;
     return (
       <button type="button" key={l.key} className="mb-wsrow" onClick={() => openWorksheetKey(l.key)}>
         <MbRing at={t.at} of={t.of} />
         <span className="mb-wsrow-main">
-          {over && <span className="mb-over">{over}</span>}
+          {(book || over) && <span className="mb-over">{book && <BookTag book={book} />}{over}</span>}
           <span className="mb-wsrow-title">{l.title}</span>
           <span className="mb-wsrow-note">{t.at === 0 ? t.of + (t.of === 1 ? ' exercise' : ' exercises') : t.at === t.of ? 'All ' + t.of + ' solved' : t.at + ' of ' + t.of + ' solved'}</span>
         </span>
@@ -4978,7 +5007,7 @@ function App() {
       </div>
     );
   }
-  const MB_FAMS = { cc: 'Coppock & Champollion', hk: 'Heim & Kratzer', aps: 'Altshuler, Parsons & Schwarzschild', vfh: 'von Fintel & Heim' };
+  const MB_FAMS = {}; ['cc', 'hk', 'aps', 'vfh'].forEach((k) => { MB_FAMS[k] = COMPOSE_BOOKS[k].name; });
   // Home: the way back into what was being done, the way in for a code, and
   // every worksheet under its class, book or chapter. One group is open at a
   // time; with few worksheets they are all in view.
@@ -5009,7 +5038,7 @@ function App() {
       const on = all || openId === c.id;
       const t = c.items.reduce((a, l) => { const x = mbTally(l); return { at: a.at + x.at, of: a.of + x.of }; }, { at: 0, of: 0 });
       const says = c.items.length === 0 ? 'No worksheets yet' : c.items.length + ' worksheets' + (t.at ? ' · ' + (t.at === t.of ? 'all solved' : t.at + ' of ' + t.of + ' solved') : '');
-      const label = <span className="mb-group-main"><span className="mb-group-name">{c.label}</span><span className="mb-wsrow-note">{says}</span></span>;
+      const label = <React.Fragment>{c.id === 'papers' && <span className="bk-spine bk-papers" aria-hidden="true" />}<span className="mb-group-main"><span className="mb-group-name">{c.label}</span><span className="mb-wsrow-note">{says}</span></span></React.Fragment>;
       return (
         <div className={'mb-card mb-group' + (on ? ' open' : '')} key={c.id}>
           <h3 className="mb-group-h">{all
@@ -5065,7 +5094,7 @@ function App() {
           {results ? (
             <section className="mb-shelf" aria-label="Search results">
               <h2 className="mb-shelf-name" role="status">{found === 0 ? 'Nothing matches “' + mbQuery.trim() + '”' : found + (found === 1 ? ' worksheet' : ' worksheets')}</h2>
-              {results.mine.length > 0 && <div className="mb-card">{results.mine.map((l) => mbWsRow(l, collectionOf(l) === l.title ? null : collectionOf(l)))}</div>}
+              {results.mine.length > 0 && <div className="mb-card">{results.mine.map((l) => mbWsRow(l, collectionOf(l) === l.title ? null : collectionOf(l), true))}</div>}
               {/* S138: the library's, which anyone may open; one opened is on Home from then on */}
               {results.library.length > 0 && (
                 <React.Fragment>
@@ -5073,9 +5102,8 @@ function App() {
                   <p className="mb-page-says mb-lib-says">Open to everyone. Opening one adds it to your worksheets.</p>
                   <div className="mb-card">{results.library.map((w) => (
                     <button type="button" key={'lib:' + w.key} className="mb-wsrow" onClick={() => applyCuratedEntry(w.entry)}>
-                      <span className="mb-lib-ico" aria-hidden="true">{ico('book', 20)}</span>
                       <span className="mb-wsrow-main">
-                        <span className="mb-over">{w.chapter}</span>
+                        <span className="mb-over"><BookTag book={w.book} />{w.chapter}</span>
                         <span className="mb-wsrow-title">{w.title}</span>
                         <span className="mb-wsrow-note">{w.n + (w.n === 1 ? ' exercise' : ' exercises')}</span>
                       </span>
@@ -5088,8 +5116,8 @@ function App() {
           ) : (
             <React.Fragment>
               {!start && shelves.map((s, i) => (
-                <section className="mb-shelf" key={s.f + i} aria-label={MB_FAMS[s.f] || undefined}>
-                  <h2 className="mb-shelf-name">{MB_FAMS[s.f] || (s.f === 'class' ? (s.cols.length > 1 ? 'Your classes' : 'Your class') : i === 0 ? 'Worksheets' : 'More worksheets')}</h2>
+                <section className={'mb-shelf' + (MB_FAMS[s.f] ? ' bk-' + s.f : '')} key={s.f + i} aria-label={MB_FAMS[s.f] || undefined}>
+                  <h2 className={'mb-shelf-name' + (MB_FAMS[s.f] ? ' bk-shelf' : '')}>{MB_FAMS[s.f] && <span className="bk-spine" aria-hidden="true" />}{MB_FAMS[s.f] || (s.f === 'class' ? (s.cols.length > 1 ? 'Your classes' : 'Your class') : i === 0 ? 'Worksheets' : 'More worksheets')}</h2>
                   {s.cols.map(group)}
                 </section>
               ))}
@@ -5098,11 +5126,12 @@ function App() {
                 <section className="mb-shelf" aria-label="Full library">
                   <h2 className="mb-shelf-name">Full library</h2>
                   <div className="mb-card">
-                    {[['cc', MB_FAMS.cc], ['hk', MB_FAMS.hk], ['aps', MB_FAMS.aps], ['vfh', MB_FAMS.vfh], ['papers', 'Classic papers']].map(([fk, label]) => {
+                    {Object.keys(COMPOSE_BOOKS).map((fk) => {
+                      const label = COMPOSE_BOOKS[fk].name;
                       const fe = composeCuratedByKey(fk);
                       if (!fe) return null;
                       return (
-                        <div className="mb-row-split" key={'lib:' + fk}>
+                        <div className={'mb-row-split bk-row bk-' + fk} key={'lib:' + fk}>
                           {mbRow('lib:' + fk, ico('book', 18), label, null, () => { if (fe) applyCuratedEntry(fe); })}
                           {fe && <button type="button" className="mb-row-side" title={'Unlock code for the whole ' + label + ' collection: code and QR'}
                             aria-label={'Unlock code for ' + label} onClick={() => setCodeEntry(fe)}>{ico('hash', 15)}</button>}

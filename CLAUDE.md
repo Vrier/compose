@@ -304,6 +304,22 @@ format.
 - `test/typed-traces.mjs` (in `npm test`) works overt world variables, interrogatives and
   a high trace; `test/browser.mjs` has a journey.
 
+## The colours of the books (S181)
+
+`COMPOSE_BOOKS` in `app.jsx` has the name and the short name of each textbook and of the
+classic papers; `--bk-cc`, `--bk-hk`, `--bk-aps`, `--bk-vfh` and `--bk-papers`, with `--on-bk`
+for text on them, are in the last block of `themes.css`, for every theme, 4.5:1 or better
+(7:1 in high contrast). The library's list has a spine (`.bk-spine`) and the rule and dots of
+an open book; a search has the short name (`BookTag`). A new book needs an entry in both.
+
+## The Getting Started worksheet (S181)
+
+`compose/sample-exercise.js`, a script outside `compose/exercises`. `test/getting-started.mjs`
+works it and checks its notes. Ids a1 to b2 carry visitors' work, and the help page
+`build/help-guides-body.html` and its two videos follow the first and the third item. The
+notes show no web links (`\href{#…}` goes to an exercise only), so other worksheets are named
+by their codes.
+
 ## Coppock & Champollion: which draft
 
 The worksheets ch6–ch13 follow the authors' draft of 2 September 2026

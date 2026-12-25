@@ -127,10 +127,12 @@ The same body has a Tree switch off the phone, **Mouse wheel zooms the tree**
   `hl-ready` look) at reading size. Faded and dashed round it (`.ft-ghost`):
   the mother and the nearest sister on each side above (`focusMother`), the
   granddaughters below (`focusInfo(...).kids`); a tap on one moves there. Over
-  it, sticky, the **map strip**: the tree's own layout scaled into the strip,
-  node labels coloured as in the tree, the words under them, the route from
-  the root (`focusRoute`) in the accent colour and a frame round the node and
-  its daughters. A crowded tree drops the words, then the labels (dots). The
+  it, sticky, the **map strip** (S181): the whole tree in miniature, laid out by
+  `treeMapGeometry` from the widths of its own labels, with the category of every
+  node and the word of every leaf at 10.5 to 13px, coloured as in the tree, the
+  route from the root (`focusRoute`) in the accent colour, the node in focus
+  filled, and a frame round it and its daughters. A tree too large for the strip
+  (`.tmap-over`) keeps its type and the strip scrolls to the node in focus. The
   strip is one control: a tap goes to the nearest node (a word, to its mother),
   Enter or the corner button opens the whole tree, where a tapped node opens in
   the focus view. A move slides the piece in from the side the new node lies

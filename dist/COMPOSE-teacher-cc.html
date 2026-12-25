@@ -1697,8 +1697,8 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .sb-fam-body .sb-coll-head { font-weight: 600; }
 .sb-coll-count { flex: none; white-space: nowrap; font-size: 10.5px; color: var(--faint-text); font-weight: 500; }
 .sb-ws-row { padding-left: 20px; }
-.sb-ws-dot { width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--line); }
-.sb-ws-row.on .sb-ws-dot { background: var(--accent); }
+.sb-ws-dot { width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--bk, var(--line)); }
+.sb-ws-row.on .sb-ws-dot { background: var(--bk, var(--accent)); }
 .sb-ws-caret { font-size: 10px; color: var(--faint); flex: none; }
 
 /* recents (Continue) */
@@ -2036,7 +2036,6 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .ws-lib-label { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left; }
 .ws-lib-ch { display: block; margin-top: 1px; font-size: 11px; font-weight: 400; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* on the phone's Home: a book where a worksheet of one's own has its ring */
-.mb-lib-ico { flex: none; display: grid; place-items: center; width: 30px; color: var(--muted); }
 .mb-page-says.mb-lib-says { margin: 0 0 8px; padding: 0 18px; }
 /* S138: which of the two links the QR carries */
 .vd-share-how { display: flex; flex-direction: column; align-items: center; margin: 4px 0 12px; }
@@ -2661,27 +2660,27 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 /* S94: the map strip (mobile.jsx TreeMap), kept in view while the stage scrolls */
 .ft-mapbar { position: sticky; top: 0; z-index: 4; padding: 4px 0 6px; background: var(--bg); }
 .tmap { position: relative; border: var(--bw) solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; }
-.tmap-hit { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; display: block; text-align: left; }
+.tmap-scroll { position: absolute; inset: 0; overflow: hidden; }
+.tmap-over .tmap-scroll { overflow: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.tmap-over .tmap-scroll::-webkit-scrollbar { display: none; }
+.tmap-tall .tmap-scroll { -webkit-mask-image: linear-gradient(transparent, #000 12px, #000 calc(100% - 12px), transparent); mask-image: linear-gradient(transparent, #000 12px, #000 calc(100% - 12px), transparent); }
+.tmap-hit { position: relative; box-sizing: border-box; min-width: 100%; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; display: block; text-align: left; }
 .tmap-hit svg { position: absolute; left: 0; top: 0; display: block; }
 .tmap .tm-edge { stroke: var(--faint); stroke-width: 1; }
 .tmap .tm-edge.tm-route { stroke: var(--accent); stroke-width: 2.2; }
 .tmap .tm-node rect { fill: var(--panel); stroke: var(--faint); stroke-width: 1.1; }
-.tmap .tm-node text { font-family: inherit; font-size: 9.5px; font-style: italic; font-weight: 500; fill: var(--muted); }
+.tmap .tm-node text { font-family: 'Spectral', serif; font-style: italic; font-weight: 600; fill: var(--ink-soft); }
 .tmap .tm-node.tm-done rect { fill: var(--panel); stroke: var(--good); stroke-width: 1.3; }
 .tmap .tm-node.tm-done text { fill: var(--ink); }
 .tmap .tm-node.tm-ready rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.7; }
-.tmap .tm-node.tm-ready text { fill: var(--accent-ink); font-weight: 700; }
-.tmap .tm-node.tm-focus rect { stroke-width: 2.4; }
+.tmap .tm-node.tm-ready text { fill: var(--accent-ink); }
+.tmap .tm-node.tm-focus rect { fill: var(--accent); stroke: var(--accent); stroke-width: 1.7; }
+.tmap .tm-node.tm-focus > text { fill: var(--on-accent); }
 .tmap .tm-node.tm-stuck rect { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 1.7; }
-.tmap .tm-node.tm-stuck text { fill: var(--bad); font-weight: 700; }
-.tmap circle.tm-node.tm-stuck { fill: var(--bad); stroke: var(--bad); }
-.tmap circle.tm-node { fill: var(--panel); stroke: var(--faint); stroke-width: 1.2; }
-.tmap circle.tm-node.tm-done { fill: var(--good); stroke: var(--good); }
-.tmap circle.tm-node.tm-ready { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.6; }
-.tmap .tm-word { font-family: inherit; font-size: 9px; fill: var(--ink-soft); }
-.tmap .tm-leafdot { fill: var(--faint); }
+.tmap .tm-node.tm-stuck text { fill: var(--bad); }
+.tmap .tm-word { font-family: 'Spectral', serif; fill: var(--ink); }
 .tmap-frame { position: absolute; box-sizing: border-box; border: 1.5px solid var(--accent); border-radius: 9px; background: color-mix(in oklab, var(--accent) 9%, transparent); pointer-events: none; transition: left .25s ease, top .25s ease, width .25s ease, height .25s ease; }
-.tmap-expand { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; display: grid; place-items: center; border: var(--bw) solid var(--line); border-radius: 9px; background: var(--panel-2); color: var(--ink); cursor: pointer; z-index: 2; }
+.tmap-expand { position: absolute; right: 6px; top: 6px; width: 34px; height: 34px; display: grid; place-items: center; border: var(--bw) solid var(--line); border-radius: 9px; background: var(--panel-2); color: var(--ink); cursor: pointer; z-index: 2; }
 .tmap-expand::after { content: ''; position: absolute; inset: -6px; }
 .tmap-hit:focus-visible, .tmap-expand:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 
@@ -2751,8 +2750,6 @@ button.ft-ghost:hover { border-style: solid; color: var(--ink); }
 }
 
 /* a short screen: a lower strip and a tighter stage and dock */
-.tmap.tmap-compact .tm-node text { font-size: 8.5px; }
-.tmap.tmap-compact .tm-word { font-size: 8.5px; }
 .ft-tree.ft-compact .ft-fan { height: 20px; }
 .ft-tree.ft-compact .ft-fan.ft-fan-ghost { height: 16px; }
 .ft-tree.ft-compact .ft-focus .node-box { padding: 6px 14px 5px; }
@@ -3879,7 +3876,7 @@ html.kb-up .sheet-backdrop { inset: auto; left: 0; right: 0; top: var(--vvt, 0);
 .lex-type .ty-cat { font-size: 13px; }
 
 /* ---- S162: the landing sites on the phone's map ---- */
-.tmap .tm-node.tm-site rect, .tmap circle.tm-node.tm-site { stroke: var(--link-b, oklch(0.55 0.15 255)); stroke-width: 1.6; stroke-dasharray: 3 2; }
+.tmap .tm-node.tm-site rect { stroke: var(--link-b, oklch(0.55 0.15 255)); stroke-width: 1.6; stroke-dasharray: 3 2; }
 .tmap .tm-num circle { fill: oklch(0.5 0.15 255); }
 .tmap .tm-node .tm-num text, .tmap .tm-num text { fill: white; font-size: 9px; font-style: normal; font-weight: 600; font-family: system-ui, sans-serif; }
 
@@ -3893,6 +3890,32 @@ html.kb-up .sheet-backdrop { inset: auto; left: 0; right: 0; top: var(--vvt, 0);
 .wf-acts { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
 .sl-words { margin: 6px 0; line-height: 1.45; color: var(--ink); }
 .sl-words-k { color: var(--muted); }
+
+/* ---- S181: a colour for each textbook, and one for the classic papers ------
+   A spine beside the title in the library's list, with the rule and the dots
+   under an open book; the book's short name on the colour in a search. Text on
+   the colour is 4.5:1 or better in every theme, 7:1 in high contrast. */
+:root { --bk-cc: #1f689d; --bk-hk: #6f2e73; --bk-aps: #177b7b; --bk-vfh: #433f76; --bk-papers: #856717; --on-bk: #ffffff; }
+:root[data-dark="true"] { --bk-cc: #79b8ed; --bk-hk: #cd87d1; --bk-aps: #7bdad9; --bk-vfh: #a29fe4; --bk-papers: #edce79; --on-bk: #1c1410; }
+:root[data-theme="hc"] { --bk-cc: #0d4a78; --bk-hk: #5c1a60; --bk-aps: #0b5454; --bk-vfh: #332f6b; --bk-papers: #5f4700; --on-bk: #ffffff; }
+:root[data-theme="hc"][data-dark="true"] { --bk-cc: #9ccbf5; --bk-hk: #e3aee6; --bk-aps: #93eeec; --bk-vfh: #bdbaf5; --bk-papers: #f5dc96; --on-bk: #000000; }
+.bk-cc { --bk: var(--bk-cc); }
+.bk-hk { --bk: var(--bk-hk); }
+.bk-aps { --bk: var(--bk-aps); }
+.bk-vfh { --bk: var(--bk-vfh); }
+.bk-papers { --bk: var(--bk-papers); }
+.bk-spine { flex: none; align-self: stretch; width: 5px; min-height: 18px; border-radius: 2px; background: var(--bk); }
+[class*="bk-"] > .sb-fam-body { border-left: 2px solid var(--bk); }
+.bk-ico, .bk-row .mb-row-glyph { color: var(--bk); opacity: 1; }
+.bk-tag {
+  flex: none; display: inline-block; box-sizing: border-box; min-width: 44px; padding: 2px 4px; border-radius: 4px;
+  background: var(--bk); color: var(--on-bk); font: 500 10.5px/1.3 'IBM Plex Mono', ui-monospace, monospace; letter-spacing: 0; text-align: center;
+}
+.sb-ws-row.sb-found { padding-left: 8px; }
+.pal-row .bk-tag { margin-left: -2px; }
+.mb-over .bk-tag { margin-right: 7px; font-size: 12px; min-width: 50px; vertical-align: 1px; }
+.bk-shelf { display: flex; gap: 9px; }
+@media (forced-colors: active) { .bk-spine, .bk-tag { forced-color-adjust: none; } }
 
 
 /* ===========================================================================
@@ -3925,6 +3948,7 @@ html.kb-up .sheet-backdrop { inset: auto; left: 0; right: 0; top: var(--vvt, 0);
 .ld-p { font-size: 14.5px; line-height: 1.62; color: var(--ld-soft); margin: 0 0 11px; }
 .ld-ul { margin: 0 0 12px; padding-left: 20px; }
 .ld-ul li { font-size: 14px; line-height: 1.55; color: var(--ld-soft); margin-bottom: 4px; }
+.ld-ol { list-style: decimal; }
 .ld-doc code { font-family: var(--ld-mono); font-size: 0.86em; background: var(--ld-panel2); border: 1px solid var(--ld-line-soft); border-radius: 4px; padding: 0 4px; color: var(--ld-ink); }
 .ld-doc strong { color: var(--ld-ink); font-weight: 600; }
 .ld-doc em { color: var(--ld-ink); }
@@ -9132,23 +9156,27 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
 </script>
 <script>
 /* ===========================================================================
-   COMPOSE — starter sample problem set
+   COMPOSE — starter sample problem set (rebuilt S181)
    Bundled into the "clean" teacher build so the authoring surface is never an
    intimidating blank slate: it gives a working example to open, derive, and
    copy from. Injected into LC_FILES by exercise-files.js when preload==='none'
    (teacher builds always; student builds when BUILD.sample is set - the
    hosted root serves it as its default demo set).
-   The shape mirrors the editor's own generateJSON() output exactly.
+   test/getting-started.mjs works every item and checks the notes.
    =========================================================================== */
 (function () {
   'use strict';
+  // The ids a1 to b2 carry visitors' saved work: a new item takes a new id.
+  var up = 'Begin with the nodes over the words. Each has one daughter, so the rule is Non-branching Node.';
   var sample = {
     compose: 1,
     title: 'Getting Started',
+    subtitle: 'One composition rule at a time, from the words up to the sentence',
+    notation: 'cc',
     domain: {
       multiLetterNames: true,
       constants: { e: 'a b c d f g h i j k l m n o p q r s' },
-      variables: { e: 'x y z', t: 'p q', v: 'v' },
+      variables: { e: 'x y z', et: 'P Q', t: 'p q' },
     },
     lexicon: [
       { words: ['Frodo'],  denotation: 'f' },
@@ -9157,6 +9185,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       { words: ['runs', 'run'],     denotation: 'Lx.run(x)' },
       { words: ['sleeps', 'sleep'], denotation: 'Lx.sleep(x)' },
       { words: ['greets', 'greet'], denotation: 'Lx.Ly.greet(y,x)' },
+      { words: ["doesn't", 'doesnt'], denotation: 'LP.Lx.~P(x)' },
     ],
     rules: {
       composition: {
@@ -9174,83 +9203,127 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       markdown: [
         '# Getting started',
         '',
-        'COMPOSE lets you compute the meaning of a sentence the way formal',
-        'semantics courses do it on the board: bottom-up through the tree, one',
-        'composition rule at a time. This page walks you through your first',
-        'derivation.',
+        'Each exercise is a sentence with its tree. The words have their meanings',
+        'from the lexicon. Every node above them gets its meaning from its daughters,',
+        'by one composition rule at a time, from the bottom of the tree to the top.',
         '',
-        '## 1 Solve your first tree',
+        '## 1 A first tree',
         '',
-        'Open \"Frodo runs\" on the left. Then:',
+        'In "Frodo runs", the lexicon gives *Frodo* the meaning `f`, type `e`, and',
+        '*runs* the meaning `λx . run(x)`, type `⟨e,t⟩`. A node marked "ready" can be',
+        'composed.',
         '',
-        '1. **Click the VP node** (*runs*). It has one child, so choose **NN**',
-        '   (Non-branching Node) — the meaning passes up unchanged.',
-        '2. **Click the DP node** (*Frodo*) and choose **NN** again.',
-        '3. **Click the S node.** Both daughters are resolved, so choose',
-        '   **FA** (Function Application): \u27e6runs\u27e7 = \u03bbx.run(x) applies to \u27e6Frodo\u27e7 = f.',
-        '4. **Type the \u03b2-reduced result** — `run(f)` — and submit. A \u2713 appears',
-        '   when your answer matches the target meaning.',
+        '\\begin{enumerate}',
+        '\\item Select VP. It has one daughter, so the rule is **NN**, Non-branching Node: VP has the meaning of *runs*.',
+        '\\item Do the same at DP, which has the meaning of *Frodo*.',
+        '\\item Select S. One daughter is a function of type `⟨e,t⟩` and the other an argument of type `e`, so the rule is **FA**, Function Application.',
+        '\\item The formula `(λx . run(x))(f)` appears. Put `f` in the place of `x` and drop the `λx`. Type `run(f)` and select "Check answer".',
+        '\\end{enumerate}',
         '',
-        'Leaves take their meanings from the **lexicon** in the right panel.',
-        'If a rule doesn\'t apply, COMPOSE refuses it and tells you why (a type',
-        'mismatch, for example) — that feedback is part of the exercise.',
+        'The exercise is solved when S has its meaning. On a phone, the map above the',
+        'tree has every node: tap one to go to it.',
         '',
-        '## 2 Typing answers, and how grading works',
+        'Group A: a subject and an intransitive verb.',
         '',
-        'ASCII shortcuts: `Lx.` becomes \u03bbx., `&` becomes \u2227, `~` becomes \u00ac, `->`',
-        'becomes \u2192. The symbol palette under the input has the rest — it only',
-        'shows the operators this worksheet actually uses.',
+        '## 2 Answers',
         '',
-        'Grading is by **meaning, not spelling**: any answer that is',
-        '\u03b1-equivalent to the target after normalization counts, and the order',
-        'of conjuncts doesn\'t matter. `run(f)` and its fully reduced variants',
-        'are all the same answer; an unreduced application is not — the point',
-        'of the exercise is the reduction.',
+        'Type `Lx.` for `λx.`, `&` for `∧`, `~` for `¬` and `->` for `→`. The',
+        'Lexicon tab lists the other keys.',
+        '',
+        'An answer is checked for its meaning. Bound variables can have other letters,',
+        'and the two sides of `∧` can come in either order. The answer has to be',
+        'reduced: `run(f)` is accepted, and `(λx . run(x))(f)` is refused.',
+        '',
+        'A rule that does not fit the types of the daughters is refused, with the',
+        'types it needs. "Hint" gives help in steps, and after the last hint "Show',
+        'answer" fills in the derivation.',
         '',
         '## 3 Transitive verbs',
         '',
-        '*greets* is type \u27e8e,\u27e8e,t\u27e9\u27e9: it takes the **object first**, then the',
-        'subject. So in \"Frodo greets Gandalf\", FA applies twice: once at VP',
-        '(*greets* + *Gandalf*), once at S. Two FA steps, two typed answers.',
+        '*greets* is `λx . λy . greet(y,x)`, type `⟨e,⟨e,t⟩⟩`. It takes its object first',
+        'and its subject second.',
         '',
-        '## 4 Where to go next',
+        'Group B: Function Application applies twice. At VP the outer `λ` takes the',
+        'object, and the answer is still a function: `λy . greet(y,g)`, typed',
+        '`Ly.greet(y,g)`. At S the subject takes the place of `y`.',
         '',
-        'This demo is the smallest possible worksheet. On the site, the full',
-        'library — Coppock & Champollion \u00a76\u201313, all of Heim & Kratzer,',
-        'chapters 3\u20135 of Altshuler, Parsons & Schwarzschild, and classic',
-        'papers (Montague, Partee, Davidson, Karttunen, Link and others) —',
-        'lives in the sidebar\u2019s **Worksheets** section, with per-chapter pages',
-        'at [/cc](https://compose.tstephen.com/cc/),',
-        '[/hk](https://compose.tstephen.com/hk/),',
-        '[/aps](https://compose.tstephen.com/aps/) and',
-        '[/papers](https://compose.tstephen.com/papers/); every worksheet is',
-        'also downloadable at',
-        '[compose.tstephen.com/files](https://compose.tstephen.com/files/).',
-        'Stuck mid-derivation? The sidebar\u2019s Guide & help section (or',
-        '[/help](https://compose.tstephen.com/help/)) has the rule reference',
-        'and worked walkthroughs.',
+        '## 4 Negation',
+        '',
+        "*doesn't* is `λP . λx . ¬P(x)`, type `⟨⟨e,t⟩,⟨e,t⟩⟩`. Its argument is a",
+        'predicate, the meaning of the verb phrase, and its value is another predicate.',
+        '',
+        'Group C: at the upper VP, put the meaning of the lower VP in the place of `P`,',
+        'then reduce again. With *sleep*, `(λx . sleep(x))(x)` becomes `sleep(x)`, and',
+        'the answer is `λx . ¬sleep(x)`.',
+        '',
+        '## 5 Type mismatches',
+        '',
+        'Two sisters compose by Function Application when one is of type `⟨a,b⟩` and the',
+        'other of type `a`. Any other pair is a type mismatch, and composition stops',
+        'there.',
+        '',
+        'Group D: *sleeps* takes one argument, and the tree gives it two. Compose from',
+        'the bottom until a node has the red X. The X completes the exercise.',
+        '',
+        '## 6 The library',
+        '',
+        'The library is open to everyone. Search for a title, or choose "Unlock with a',
+        'code" and enter the code of a book, a chapter or a worksheet.',
+        '',
+        '- Coppock & Champollion: `KT6WF4`',
+        '- Heim & Kratzer: `CETGZ4`',
+        '- Altshuler, Parsons & Schwarzschild: `JEF75G`',
+        '- Classic papers: `QIPYVM`',
+        '',
+        'The worksheet "Function Application", `ZTVEGQ`, goes on from here. The',
+        'rules and the symbols are listed in Help.',
       ].join('\n'),
     },
     exercises: [
       {
         id: 'a',
         title: 'A. Intransitive verbs',
-        instructions: 'Compose each tree bottom-up with Function Application: click a node, pick the rule, and \u03b2-reduce. The \u2713 appears when your result matches the target meaning.',
+        instructions: 'A subject of type e combines with an intransitive verb of type ⟨e,t⟩. Compose the DP and the VP by Non-branching Node and the S by Function Application.',
         items: [
-          { id: 'a1', tree: '[.S [.DP Frodo ] [.VP runs ] ]', sentence: 'Frodo runs', targets: ['run(f)'], reading: { section: '1' } },
-          { id: 'a2', tree: '[.S [.DP Sam ] [.VP sleeps ] ]', sentence: 'Sam sleeps', targets: ['sleep(s)'], reading: { section: '2' } },
+          { id: 'a1', tree: '[.S [.DP Frodo ] [.VP runs ] ]', sentence: 'Frodo runs.', targets: ['run(f)'], reading: { section: '1' },
+            hints: [up, 'At S, one daughter is λx.run(x) and the other is f. Choose Function Application, then put f in the place of x.'] },
+          { id: 'a2', tree: '[.S [.DP Sam ] [.VP sleeps ] ]', sentence: 'Sam sleeps.', targets: ['sleep(s)'], reading: { section: '2' },
+            hints: [up, 'At S, one daughter is λx.sleep(x) and the other is s. Choose Function Application, then put s in the place of x.'] },
         ],
       },
       {
         id: 'b',
         title: 'B. Transitive verbs',
-        instructions: 'The verb takes its object first, then its subject.',
+        instructions: 'A transitive verb is of type ⟨e,⟨e,t⟩⟩. It takes its object first, at VP, and then its subject, at S.',
         items: [
-          { id: 'b1', tree: '[.S [.DP Frodo ] [.VP [.V greets ] [.DP Gandalf ] ] ]', sentence: 'Frodo greets Gandalf', targets: ['greet(f,g)'], reading: { section: '3' } },
-          { id: 'b2', tree: '[.S [.DP Gandalf ] [.VP [.V greets ] [.DP Sam ] ] ]', sentence: 'Gandalf greets Sam', targets: ['greet(g,s)'], reading: { section: '3' } },
+          { id: 'b1', tree: '[.S [.DP Frodo ] [.VP [.V greets ] [.DP Gandalf ] ] ]', sentence: 'Frodo greets Gandalf.', targets: ['greet(f,g)'], reading: { section: '3' },
+            hints: [up, 'At VP, the outer λ is λx. Put g in the place of x and keep λy.', 'At S, put f in the place of y.'] },
+          { id: 'b2', tree: '[.S [.DP Gandalf ] [.VP [.V greets ] [.DP Sam ] ] ]', sentence: 'Gandalf greets Sam.', targets: ['greet(g,s)'], reading: { section: '3' },
+            hints: [up, 'At VP, the outer λ is λx. Put s in the place of x and keep λy.', 'At S, put g in the place of y.'] },
+        ],
+      },
+      {
+        id: 'c',
+        title: 'C. Negation',
+        instructions: 'The word "doesn\'t" takes the meaning of a verb phrase, type ⟨e,t⟩, and gives another meaning of type ⟨e,t⟩. Type ~ for ¬.',
+        items: [
+          { id: 'c1', tree: "[.S [.DP Sam ] [.VP [.Neg doesn't ] [.VP sleep ] ] ]", sentence: "Sam doesn't sleep.", targets: ['~sleep(s)'], reading: { section: '4' },
+            hints: [up, 'At the upper VP, put λx.sleep(x) in the place of P. The function is then applied to x, so reduce again: λx.¬sleep(x).', 'At S, put s in the place of x.'] },
+          { id: 'c2', tree: "[.S [.DP Frodo ] [.VP [.Neg doesn't ] [.VP [.V greet ] [.DP Sam ] ] ] ]", sentence: "Frodo doesn't greet Sam.", targets: ['~greet(f,s)'], reading: { section: '4' },
+            hints: [up, 'The lower VP is composed as in group B: λy.greet(y,s).', 'At the upper VP, put that predicate in the place of P and reduce until one λ is left.'] },
+        ],
+      },
+      {
+        id: 'd',
+        title: 'D. A type mismatch',
+        instructions: 'One node of this tree cannot be composed. Compose the other nodes, from the bottom up, until the red X marks it. The X completes the exercise.',
+        items: [
+          { id: 'd1', tree: '[.S [.DP Frodo ] [.VP [.V sleeps ] [.DP Sam ] ] ]', sentence: 'Frodo sleeps Sam.', composes: false, reading: { section: '5' },
+            hints: ['At VP, "sleeps" takes "Sam" as its argument, and the result is of type t.', 'At S, the daughters are of type e and type t. Neither is a function.'] },
         ],
       },
     ],
+    meta: { author: 'Thomas Stephen', license: 'MIT', difficulty: 'intro' },
   };
 
   window.COMPOSE_SAMPLE = {
@@ -13314,64 +13387,106 @@ function MbRing({ at, of }) {
 function MbBar({ at, of }) {
   return /* @__PURE__ */ React.createElement("span", { className: "mb-bar", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("span", { style: { width: (of ? 100 * at / of : 0) + "%" } }));
 }
-function treeMapGeometry(layout, W, compact) {
-  const nodes = layout.nodes;
-  const ys = Array.from(new Set(nodes.map((n) => n.py))).sort((a, b) => a - b);
-  const R = ys.length;
-  const row = {};
-  ys.forEach((y, i) => {
-    row[y] = i;
-  });
-  const xs = nodes.map((n) => n.px);
-  const minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs);
-  const padL = 27, padR = 57;
-  const span = Math.max(maxX - minX, 1);
-  const room = Math.max(W - padL - padR, 60);
-  let gap = Infinity;
-  ys.forEach((y) => {
-    const r = nodes.filter((n) => n.py === y).map((n) => n.px).sort((a, b) => a - b);
-    for (let i = 1; i < r.length; i++) gap = Math.min(gap, r[i] - r[i - 1]);
-  });
-  const usable = Math.min(room, span * 84 / Math.max(gap === Infinity ? span : gap, 1));
-  const x0 = padL + (room - usable) / 2;
-  const sx = (x) => maxX === minX ? padL + room / 2 : x0 + (x - minX) / span * usable;
-  let minDx = Infinity, minLeafDx = Infinity;
-  const byRow = {};
-  nodes.forEach((n) => {
-    (byRow[row[n.py]] = byRow[row[n.py]] || []).push(n);
-  });
-  Object.keys(byRow).forEach((r) => {
-    const list = byRow[r].slice().sort((a, b) => a.px - b.px);
-    for (let i = 1; i < list.length; i++) {
-      const d = sx(list[i].px) - sx(list[i - 1].px);
-      minDx = Math.min(minDx, d);
-      const leafA = !list[i].node.children || !list[i].node.children.length;
-      const leafB = !list[i - 1].node.children || !list[i - 1].node.children.length;
-      if (leafA && leafB) minLeafDx = Math.min(minLeafDx, d);
+const MAP_SIZES = [[13, 14, true], [12, 12, true], [12, 12], [11, 10, true], [11, 10], [10.5, 9]];
+let mapPen = null;
+function mapTextWidth(text, font) {
+  if (mapPen === null) {
+    try {
+      mapPen = document.createElement("canvas").getContext("2d") || false;
+    } catch (e) {
+      mapPen = false;
     }
-  });
-  const leafCount = nodes.filter((n) => !n.node.children || !n.node.children.length).length;
-  const HMAX = compact ? 108 : 136, boxH = compact ? 13 : 15, padT = compact ? 7 : 9, padB = compact ? 7 : 9;
-  const pitchMax = compact ? 16 : 19, pitchMin = compact ? 14 : 16.5;
-  const pitchLabels = R > 1 ? Math.min(pitchMax, (HMAX - padT - padB - boxH) / (R - 1)) : pitchMax;
-  let mode = pitchLabels >= pitchMin && minDx >= 27 ? "labels" : "dots";
-  const words = mode === "labels" && leafCount <= 8 && minLeafDx >= 34 && minDx >= 27;
-  const dotPitch = compact ? 10 : 13;
-  const pitch = mode === "labels" ? pitchLabels : R > 1 ? Math.min(dotPitch, (HMAX - padT - padB - 8) / (R - 1)) : dotPitch;
-  const top = mode === "labels" ? padT + boxH / 2 : padT + 4;
-  const H = Math.round(top + (R - 1) * pitch + (mode === "labels" ? boxH / 2 : 4) + padB);
-  const pos = {};
-  nodes.forEach((n) => {
-    const leaf = !n.node.children || !n.node.children.length;
-    const label = leaf ? "" : String(n.node.label || "\u2022");
-    const bw = mode === "labels" ? leaf ? words ? 40 : 6 : Math.max(24, 8 + 6.4 * Array.from(label).length) : 8;
-    const bh = mode === "labels" ? leaf ? words ? 11 : 6 : boxH : 8;
-    pos[n.node.id] = { x: sx(n.px), y: top + row[n.py] * pitch, leaf, label, bw: compact && !leaf && mode === "labels" ? bw - 2 : bw, bh, node: n.node };
-  });
-  return { pos, H, mode, words };
+  }
+  const size = parseFloat(font.match(/([\d.]+)px/)[1]);
+  if (!mapPen) return Array.from(text).length * size * 0.54;
+  mapPen.font = font;
+  return mapPen.measureText(text).width;
+}
+function mapWord(node, most) {
+  const w = window.LCFormat.plainLeaf(node.word);
+  const tr = w.match(/^t_?(\d+)$/i);
+  const t = Array.from(tr ? "t" + tr[1] : w.replace(/_/g, " "));
+  return t.length > most ? t.slice(0, most - 1).join("") + "\u2026" : t.join("");
+}
+function treeMapGeometry(layout, W, compact) {
+  const under = new Set(layout.edges.map((e) => e.childId));
+  const root = (layout.nodes.find((n) => !under.has(n.node.id)) || layout.nodes[0]).node;
+  const isLeaf = (n) => !n.children || !n.children.length;
+  const levels = [];
+  (function walk(n, d) {
+    (levels[d] = levels[d] || []).push(n);
+    (n.children || []).forEach((c) => walk(c, d + 1));
+  })(root, 0);
+  const HMAX = compact ? 112 : 186, PAD = 9, SEP = 8;
+  let best = null;
+  for (let k = compact ? 1 : 0; k < MAP_SIZES.length; k++) {
+    const [size, most, roomy] = MAP_SIZES[k];
+    const boxH = Math.round(size + (compact ? 3 : 5));
+    const text = {}, w = {};
+    levels.forEach((row) => row.forEach((n) => {
+      text[n.id] = isLeaf(n) ? mapWord(n, most) : String(n.label || "\u2022");
+      w[n.id] = isLeaf(n) ? Math.max(10, mapTextWidth(text[n.id], size + "px Spectral, serif") + 2) : Math.max(boxH + 4, mapTextWidth(text[n.id], "italic 600 " + size + "px Spectral, serif") + 10);
+    }));
+    const rel = {};
+    const place = (n) => {
+      const half = w[n.id] / 2, kids = (n.children || []).map(place);
+      if (!kids.length) return { l: [-half], r: [half] };
+      const at = [0], L = kids[0].l.slice(), R = kids[0].r.slice();
+      for (let i = 1; i < kids.length; i++) {
+        let x = at[i - 1];
+        kids[i].l.forEach((v, d) => {
+          if (d < R.length) x = Math.max(x, R[d] - v + SEP);
+        });
+        at.push(x);
+        kids[i].l.forEach((v, d) => {
+          L[d] = d < L.length ? Math.min(L[d], v + x) : v + x;
+          R[d] = d < R.length ? Math.max(R[d], kids[i].r[d] + x) : kids[i].r[d] + x;
+        });
+      }
+      const mid = (at[0] + at[at.length - 1]) / 2;
+      n.children.forEach((c2, i) => {
+        rel[c2.id] = at[i] - mid;
+      });
+      if (roomy) return { l: [Math.min(-half, L[0] - mid)].concat(L.map((v) => v - mid)), r: [Math.max(half, R[0] - mid)].concat(R.map((v) => v - mid)) };
+      return { l: [-half].concat(L.map((v) => v - mid)), r: [half].concat(R.map((v) => v - mid)) };
+    };
+    const c = place(root);
+    const left = Math.min.apply(null, c.l), wide = Math.max.apply(null, c.r) - left;
+    const pitchMin = boxH + (compact ? 5 : 6), pitchMax = boxH + (compact ? 8 : 12);
+    const words = levels.map((row) => row.every(isLeaf));
+    const gaps = levels.length - 1, less = words.filter(Boolean).length * 3;
+    const pitch = gaps ? Math.max(pitchMin, Math.min(pitchMax, (HMAX - 2 * PAD - boxH + less) / gaps)) : pitchMax;
+    const ys = [];
+    levels.forEach((row, d) => {
+      ys[d] = d ? ys[d - 1] + pitch - (words[d] ? 3 : 0) : PAD + boxH / 2;
+    });
+    const tall = Math.round(ys[ys.length - 1] + boxH / 2 + PAD);
+    const draw = (room) => {
+      const k2 = Math.max(1, Math.min(1.5, room / wide));
+      const x0 = PAD + Math.max(0, (room - wide * k2) / 2) - left * k2;
+      const pos2 = {};
+      (function put(n, x, d) {
+        const leaf = isLeaf(n);
+        pos2[n.id] = { x, y: ys[d], leaf, label: text[n.id], bw: w[n.id], bh: boxH, node: n };
+        (n.children || []).forEach((ch) => put(ch, x + rel[ch.id] * k2, d + 1));
+      })(root, x0, 0);
+      return pos2;
+    };
+    const full = W - 2 * PAD, clear = full - 40;
+    const reaches = (pos2) => Object.keys(pos2).some((id) => pos2[id].y - boxH / 2 < 46 && pos2[id].x + pos2[id].bw / 2 > W - 48);
+    let pos = draw(full), fits = wide <= full;
+    if (tall > HMAX || reaches(pos)) {
+      pos = draw(clear);
+      fits = wide <= clear;
+    }
+    const width = fits ? W : Math.ceil(wide + 2 * PAD + 40);
+    best = { pos, W: width, tall, H: Math.min(tall, HMAX), size };
+    if (fits && tall <= HMAX) break;
+  }
+  return best;
 }
 function TreeMap({ layout, statusOf, focusId, routeIds, frameIds, onPick, onExpand, focusName, compact, sites, onSite }) {
-  const boxRef = React.useRef(null);
+  const boxRef = React.useRef(null), scrollRef = React.useRef(null), shown = React.useRef(false);
   const [W, setW] = React.useState(358);
   React.useLayoutEffect(() => {
     const el = boxRef.current;
@@ -13386,21 +13501,14 @@ function TreeMap({ layout, statusOf, focusId, routeIds, frameIds, onPick, onExpa
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const g = React.useMemo(() => layout && layout.nodes && layout.nodes.length ? treeMapGeometry(layout, W, compact) : null, [layout, W, compact]);
-  if (!g) return null;
-  const route = new Set(routeIds || []);
-  const parentOf = {};
-  layout.edges.forEach((e) => {
-    if (e.parentId && e.childId) parentOf[e.childId] = e.parentId;
-  });
-  const wordOf = (node) => {
-    const w = window.LCFormat.plainLeaf(node.word);
-    const tr = w.match(/^t_?(\d+)$/i);
-    const t = tr ? "t" + tr[1] : w.replace(/_/g, " ");
-    return Array.from(t).length > 9 ? Array.from(t).slice(0, 8).join("") + "\u2026" : t;
-  };
+  const [fonts, setFonts] = React.useState(0);
+  React.useEffect(() => {
+    const f = document.fonts;
+    if (f && f.status !== "loaded" && f.ready) f.ready.then(() => setFonts(1));
+  }, []);
+  const g = React.useMemo(() => layout && layout.nodes && layout.nodes.length ? treeMapGeometry(layout, W, compact) : null, [layout, W, compact, fonts]);
   let fx0 = Infinity, fy0 = Infinity, fx1 = -Infinity, fy1 = -Infinity;
-  (frameIds || []).forEach((id) => {
+  (g ? frameIds || [] : []).forEach((id) => {
     const p = g.pos[id];
     if (!p) return;
     fx0 = Math.min(fx0, p.x - p.bw / 2);
@@ -13408,7 +13516,22 @@ function TreeMap({ layout, statusOf, focusId, routeIds, frameIds, onPick, onExpa
     fy0 = Math.min(fy0, p.y - p.bh / 2);
     fy1 = Math.max(fy1, p.y + p.bh / 2);
   });
-  const frame = isFinite(fx0) ? { left: fx0 - 6, top: fy0 - 5, width: fx1 - fx0 + 12, height: fy1 - fy0 + 10 } : null;
+  const frame = isFinite(fx0) ? { left: fx0 - 5, top: fy0 - 4, width: fx1 - fx0 + 10, height: fy1 - fy0 + 8 } : null;
+  const over = !!g && (g.W > W || g.tall > g.H);
+  const midX = frame ? frame.left + frame.width / 2 : 0, midY = frame ? frame.top + frame.height / 2 : 0;
+  React.useLayoutEffect(() => {
+    const el = scrollRef.current;
+    if (!el || !over || !frame) return;
+    const reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    el.scrollTo({ left: midX - el.clientWidth / 2, top: midY - el.clientHeight / 2, behavior: shown.current && !reduce ? "smooth" : "auto" });
+    shown.current = true;
+  }, [over, midX, midY]);
+  if (!g) return null;
+  const route = new Set(routeIds || []);
+  const parentOf = {};
+  layout.edges.forEach((e) => {
+    if (e.parentId && e.childId) parentOf[e.childId] = e.parentId;
+  });
   function pick(e) {
     if (e.detail === 0) {
       onExpand();
@@ -13434,15 +13557,16 @@ function TreeMap({ layout, statusOf, focusId, routeIds, frameIds, onPick, onExpa
     const target = g.pos[best].leaf ? parentOf[best] : best;
     if (target) onPick(target);
   }
-  return /* @__PURE__ */ React.createElement("div", { className: "tmap tmap-" + g.mode + (compact ? " tmap-compact" : ""), ref: boxRef, style: { height: g.H } }, /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { className: "tmap" + (over ? " tmap-over" : "") + (g.tall > g.H ? " tmap-tall" : ""), ref: boxRef, style: { height: g.H } }, /* @__PURE__ */ React.createElement("div", { className: "tmap-scroll", ref: scrollRef }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
       className: "tmap-hit",
       onClick: pick,
+      style: { width: g.W > W ? g.W : "100%", height: g.tall },
       "aria-label": "Map of the tree, with " + focusName + " marked. " + (sites && sites.length ? "Tap a numbered node to raise the phrase to it." : "Tap a node to go to it; Enter opens the whole tree.")
     },
-    /* @__PURE__ */ React.createElement("svg", { width: W, height: g.H, "aria-hidden": "true", focusable: "false" }, layout.edges.map((e, i) => {
+    /* @__PURE__ */ React.createElement("svg", { width: g.W, height: g.tall, style: { fontSize: g.size }, "aria-hidden": "true", focusable: "false" }, layout.edges.map((e, i) => {
       const a = g.pos[e.parentId], b = g.pos[e.childId];
       if (!a || !b) return null;
       const on = route.has(e.childId) && route.has(e.parentId);
@@ -13463,14 +13587,11 @@ function TreeMap({ layout, statusOf, focusId, routeIds, frameIds, onPick, onExpa
       const at = sites ? sites.indexOf(id) : -1;
       const cls = "tm-node tm-" + st + (id === focusId ? " tm-focus" : "") + (at !== -1 ? " tm-site" : "");
       const num = at === -1 ? null : /* @__PURE__ */ React.createElement("g", { className: "tm-num" }, /* @__PURE__ */ React.createElement("circle", { cx: p.x + p.bw / 2 + 2, cy: p.y - p.bh / 2 + 1, r: "6.5" }), /* @__PURE__ */ React.createElement("text", { x: p.x + p.bw / 2 + 2, y: p.y - p.bh / 2 + 4, textAnchor: "middle" }, at + 1));
-      if (p.leaf) {
-        return g.words ? /* @__PURE__ */ React.createElement("text", { key: id, className: "tm-word", x: p.x, y: p.y + 3.5, textAnchor: "middle" }, wordOf(p.node)) : /* @__PURE__ */ React.createElement("circle", { key: id, className: "tm-leafdot", cx: p.x, cy: p.y, r: g.mode === "labels" ? 2.2 : 2 });
-      }
-      if (g.mode === "dots") return /* @__PURE__ */ React.createElement("g", { key: id }, /* @__PURE__ */ React.createElement("circle", { className: cls, cx: p.x, cy: p.y, r: id === focusId ? 4.6 : 3.6 }), num);
-      return /* @__PURE__ */ React.createElement("g", { key: id, className: cls }, /* @__PURE__ */ React.createElement("rect", { x: p.x - p.bw / 2, y: p.y - p.bh / 2, width: p.bw, height: p.bh, rx: "3.5" }), /* @__PURE__ */ React.createElement("text", { x: p.x, y: p.y + (compact ? 3 : 3.4), textAnchor: "middle" }, p.label), num);
+      if (p.leaf) return /* @__PURE__ */ React.createElement("text", { key: id, className: "tm-word", x: p.x, y: p.y + g.size * 0.32, textAnchor: "middle" }, p.label);
+      return /* @__PURE__ */ React.createElement("g", { key: id, className: cls }, /* @__PURE__ */ React.createElement("rect", { x: p.x - p.bw / 2, y: p.y - p.bh / 2, width: p.bw, height: p.bh, rx: "3.5" }), /* @__PURE__ */ React.createElement("text", { x: p.x, y: p.y + g.size * 0.32, textAnchor: "middle" }, p.label), num);
     })),
     frame && /* @__PURE__ */ React.createElement("span", { className: "tmap-frame", "aria-hidden": "true", style: frame })
-  ), /* @__PURE__ */ React.createElement("button", { type: "button", className: "tmap-expand", onClick: onExpand, "aria-label": "Open the whole tree", title: "Whole tree" }, /* @__PURE__ */ React.createElement("svg", { width: "18", height: "18", viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("path", { d: "M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" }))));
+  )), /* @__PURE__ */ React.createElement("button", { type: "button", className: "tmap-expand", onClick: onExpand, "aria-label": "Open the whole tree", title: "Whole tree" }, /* @__PURE__ */ React.createElement("svg", { width: "18", height: "18", viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("path", { d: "M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" }))));
 }
 function FocusStage({
   self,
@@ -14140,7 +14261,7 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax, free, mer
   const keys = /* @__PURE__ */ React.createElement("div", { className: "pc-tray" }, /* @__PURE__ */ React.createElement("div", { className: "tile-keys", role: "group", "aria-label": free ? "The cursor and deleting" : "Putting pieces in, the cursor and deleting" }, !free && key("Put the selected piece in at the cursor", /* @__PURE__ */ React.createElement(React.Fragment, null, "\u2193", /* @__PURE__ */ React.createElement("span", { className: "tile-key-word" }, " put in")), (e) => putSelected(e.detail !== 0), { disabled: !sel, className: "tile-key pc-put" }), touch && key("Move the cursor left", "\u25C0", () => moveTo(cur() - prevLen(cur()))), touch && key("Move the cursor right", "\u25B6", () => moveTo(cur() + nextLen(cur()))), key("Step out of the brackets", /* @__PURE__ */ React.createElement(React.Fragment, null, "\u21E5", /* @__PURE__ */ React.createElement("span", { className: "tile-key-word" }, " out")), () => moveTo(T.stepOut(value, cur()))), key("Delete", "\u232B", del), touch && key(keyboard ? "Hide the keyboard" : "Type with the keyboard", "\u2328", toggleKeyboard, { "aria-pressed": keyboard, className: "tile-key" + (keyboard ? " on" : "") })), /* @__PURE__ */ React.createElement("span", { className: "sr-only", "aria-live": "polite" }, said), drag && /* @__PURE__ */ React.createElement("div", { className: "tile-ghost tile" + (drag.origin === "ans" && !drag.hit ? " pa-out" : ""), style: { left: drag.x, top: drag.y }, "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("span", { className: "lx", dangerouslySetInnerHTML: { __html: drag.html } }), drag.origin === "ans" && !drag.hit && /* @__PURE__ */ React.createElement("span", { className: "pa-out-mark" }, "\u2715")), drag && drag.hit && /* @__PURE__ */ React.createElement("div", { className: "tile-drop", style: { left: drag.hit.left, top: drag.hit.top, height: drag.hit.height }, "aria-hidden": "true" }));
   return { formula, answer, keys, onType };
 }
-Object.assign(window, { TreeMap, FocusStage, FocusPager, PieceAnswer, usePieces, isCoarsePointer });
+Object.assign(window, { treeMapGeometry, TreeMap, FocusStage, FocusPager, PieceAnswer, usePieces, isCoarsePointer });
 
 </script>
 <script>
@@ -19153,10 +19274,22 @@ window.__composeDefaultVars = defaultVars;
       .replace(/^\s*\\section\*?\{([^}]*)\}\s*$/gm, '# $1')
       .replace(/^\s*\\subsection\*?\{([^}]*)\}\s*$/gm, '## $1')
       .replace(/^\s*\\subsubsection\*?\{([^}]*)\}\s*$/gm, '### $1')
-      .replace(/^\s*\\begin\{(itemize|enumerate)\}\s*$/gm, '')
-      .replace(/^\s*\\end\{(itemize|enumerate)\}\s*$/gm, '')
-      .replace(/^\s*\\item\s+/gm, '- ')
+      // an enumerate is numbered (S181); the line before a list stays apart from it
+      .replace(/^[ \t]*\\begin\{enumerate\}([\s\S]*?)\\end\{enumerate\}/gm, (m, body) => { let n = 0; return '\n' + body.replace(/^[ \t]*\\item\s+/gm, () => (++n) + '. ').trim() + '\n'; })
+      .replace(/^[ \t]*\\(?:begin|end)\{(?:itemize|enumerate)\}[ \t]*$/gm, '')
+      .replace(/^[ \t]*\\item\s+/gm, '- ')
       .replace(/^\s*\\noindent\s*/gm, '');
+  }
+
+  // S181: a block whose first line is "- item" or "1. item" is a list. A line without
+  // a mark of its own goes on with the item above it.
+  function listItems(lines) {
+    const first = lines[0].trim(), num = /^(\d{1,2})[.)]\s/.exec(first), mark = num ? /^\d{1,2}[.)]\s+/ : /^[-*]\s+/;
+    if (!mark.test(first)) return null;
+    const out = [];
+    lines.forEach((l) => { const t = l.trim(); if (mark.test(t)) out.push(t.replace(mark, '')); else if (t) out[out.length - 1] += ' ' + t; });
+    out.numbered = !!num; out.start = num ? Number(num[1]) : 1;
+    return out;
   }
 
   function renderMarkdown(text, root, ctx) {
@@ -19167,10 +19300,12 @@ window.__composeDefaultVars = defaultVars;
       if ((m = t.match(/^##\s+([\s\S]+)/))) { const h = document.createElement('div'); h.className = 'ld-h2'; h.innerHTML = inlineMd(m[1], ctx); root.appendChild(h); return; }
       if ((m = t.match(/^#\s+([\s\S]+)/))) { const h = document.createElement('div'); h.className = 'ld-h1'; h.innerHTML = inlineMd(m[1], ctx); root.appendChild(h); return; }
       const ls = t.split('\n');
-      if (ls.every((l) => /^[-*]\s/.test(l.trim()) || !l.trim())) {
-        const ul = document.createElement('ul'); ul.className = 'ld-ul';
-        ls.forEach((l) => { if (/^[-*]\s/.test(l.trim())) { const li = document.createElement('li'); li.innerHTML = inlineMd(l.trim().replace(/^[-*]\s/, ''), ctx); ul.appendChild(li); } });
-        root.appendChild(ul); return;
+      const items = listItems(ls);
+      if (items) {
+        const el = document.createElement(items.numbered ? 'ol' : 'ul'); el.className = items.numbered ? 'ld-ul ld-ol' : 'ld-ul';
+        if (items.numbered && items.start !== 1) el.setAttribute('start', items.start);
+        items.forEach((x) => { const li = document.createElement('li'); li.innerHTML = inlineMd(x, ctx); el.appendChild(li); });
+        root.appendChild(el); return;
       }
       const p = document.createElement('p'); p.className = 'ld-p'; p.innerHTML = inlineMd(t.replace(/\n/g, ' '), ctx); root.appendChild(p);
     });
@@ -19410,7 +19545,7 @@ window.__composeDefaultVars = defaultVars;
   }
   if (typeof module !== 'undefined' && module.exports) {
     // DOM-free surface for node tests (W13-style footer)
-    module.exports = { parseDoc, mathHtml, tipaHtml };
+    module.exports = { parseDoc, mathHtml, tipaHtml, listItems, preprocessProse };
   }
 })();
 
@@ -21080,6 +21215,28 @@ function composeCuratedScopeKeys(entry) {
 function composePapersKeySet() {
   const f = composeLibraryFamilies().find((x) => x.key === "papers");
   return new Set(f ? (f.chapters || []).flatMap((c) => (c.worksheets || []).map((w) => w.key)) : []);
+}
+const COMPOSE_BOOKS = {
+  cc: { name: "Coppock & Champollion", tag: "C&C" },
+  hk: { name: "Heim & Kratzer", tag: "H&K" },
+  aps: { name: "Altshuler, Parsons & Schwarzschild", tag: "AP&S" },
+  vfh: { name: "von Fintel & Heim", tag: "vF&H" },
+  papers: { name: "Classic papers", tag: "paper" }
+};
+let composeBookByKey = null;
+function composeBookOf(key) {
+  if (!composeBookByKey) {
+    composeBookByKey = {};
+    composeLibraryFamilies().forEach((f) => (f.chapters || []).forEach((c) => (c.worksheets || []).forEach((w) => {
+      composeBookByKey[w.key] = f.key;
+    })));
+  }
+  return COMPOSE_BOOKS[composeBookByKey[key]] ? composeBookByKey[key] : null;
+}
+function BookTag({ book }) {
+  const b = COMPOSE_BOOKS[book];
+  if (!b) return null;
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "bk-tag bk-" + book, title: b.name, "aria-hidden": "true" }, b.tag), /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, b.name, ": "));
 }
 (function composeMigrateIslands() {
   try {
@@ -23093,7 +23250,7 @@ function App() {
     if (!isFullBuild) return out;
     composeLibraryFamilies().forEach((f) => (f.chapters || []).forEach((c) => (c.worksheets || []).forEach((w) => {
       const entry = composeCuratedForWorksheet(w.key);
-      if (entry) out.push({ key: w.key, title: w.title, n: w.n, chapter: c.title, entry, hay: (w.title + " " + c.title + " " + f.title).toLowerCase() });
+      if (entry) out.push({ key: w.key, title: w.title, n: w.n, chapter: c.title, book: f.key, entry, hay: (w.title + " " + c.title + " " + f.title).toLowerCase() });
     })));
     return out;
   }, []);
@@ -23968,7 +24125,8 @@ function App() {
     const entry = isFullBuild && !l.classSlug ? composeCuratedForWorksheet(l.key) : null;
     return ctxCodeItems(entry).concat(showInstr ? [{ glyph: ico("edit-3", 14), label: "Copy to editor", act: () => ctxCopyToEditor(l.key, l.title) }] : []);
   }
-  function renderWsRow(l) {
+  function renderWsRow(l, found) {
+    const book = found ? composeBookOf(l.key) : null;
     const active = !custom && l.key === fileKey;
     const n = l.set.groups.reduce((acc, g) => acc + g.problems.length, 0);
     return /* @__PURE__ */ React.createElement(
@@ -23976,12 +24134,12 @@ function App() {
       {
         type: "button",
         key: l.key,
-        className: "sb-row sb-ws-row" + (active ? " on" : ""),
+        className: "sb-row sb-ws-row" + (book ? " sb-found" : "") + (active ? " on" : ""),
         "aria-current": active ? "true" : void 0,
         onContextMenu: (e) => openCtxMenu(e, ctxItemsForWs(l)),
         onClick: () => openWorksheetKey(l.key)
       },
-      /* @__PURE__ */ React.createElement("span", { className: "sb-ws-dot", "aria-hidden": "true" }),
+      book ? /* @__PURE__ */ React.createElement(BookTag, { book }) : /* @__PURE__ */ React.createElement("span", { className: "sb-ws-dot", "aria-hidden": "true" }),
       /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, l.title),
       /* @__PURE__ */ React.createElement("span", { className: "sb-row-note" }, n),
       /* @__PURE__ */ React.createElement("span", { className: "sb-ws-caret", "aria-hidden": "true" }, "\u203A")
@@ -23994,16 +24152,19 @@ function App() {
     return /* @__PURE__ */ React.createElement("div", null, (() => {
       const renderColl = (c) => {
         const ce = isFullBuild ? composeCuratedForPrefix(c.id) || (["cc", "hk", "papers"].indexOf(c.id) !== -1 ? composeCuratedByKey(c.id) : null) : null;
-        return /* @__PURE__ */ React.createElement("div", { key: c.id }, /* @__PURE__ */ React.createElement("div", { className: "sb-coll-row" }, /* @__PURE__ */ React.createElement(
+        const papers = c.id === "papers";
+        const rows = openId === c.id ? c.items.map((l) => renderWsRow(l)) : null;
+        return /* @__PURE__ */ React.createElement("div", { key: c.id, className: papers ? "bk-papers" : void 0 }, /* @__PURE__ */ React.createElement("div", { className: "sb-coll-row" }, /* @__PURE__ */ React.createElement(
           "button",
           {
             type: "button",
-            className: "sb-coll-head",
+            className: "sb-coll-head" + (papers ? " sb-fam-head" : ""),
             "aria-expanded": openId === c.id,
             onContextMenu: (e) => openCtxMenu(e, ctxCodeItems(ce)),
             onClick: () => setOpenColl(openId === c.id ? "" : c.id)
           },
           /* @__PURE__ */ React.createElement("span", { className: "sb-coll-caret", "aria-hidden": "true" }, openId === c.id ? "\u25BE" : "\u25B8"),
+          papers && /* @__PURE__ */ React.createElement("span", { className: "bk-spine", "aria-hidden": "true" }),
           /* @__PURE__ */ React.createElement("span", { className: "sb-coll-label" }, c.label),
           /* @__PURE__ */ React.createElement("span", { className: "sb-coll-count" }, c.items.length)
         ), ce && /* @__PURE__ */ React.createElement(
@@ -24016,9 +24177,8 @@ function App() {
             onClick: () => setCodeEntry(ce)
           },
           ico("hash", 13)
-        )), openId === c.id && c.items.map((l) => renderWsRow(l)));
+        )), papers && rows ? /* @__PURE__ */ React.createElement("div", { className: "sb-fam-body" }, rows) : rows);
       };
-      const FAMS = { cc: "Coppock & Champollion", hk: "Heim & Kratzer", aps: "Altshuler, Parsons & Schwarzschild", vfh: "von Fintel & Heim" };
       const activeFam = activeCol ? activeCol.family : null;
       const out = [];
       const seenFam = {};
@@ -24035,9 +24195,9 @@ function App() {
         const famOpen = (openFam != null ? openFam : activeFam) === fk;
         const total = famCols.reduce((a, x) => a + x.items.length, 0);
         const fce = isFullBuild ? composeCuratedByKey(fk) : null;
-        const fLabel = FAMS[fk] || fk;
+        const fLabel = COMPOSE_BOOKS[fk] ? COMPOSE_BOOKS[fk].name : fk;
         out.push(
-          /* @__PURE__ */ React.createElement("div", { key: "fam:" + fk }, /* @__PURE__ */ React.createElement("div", { className: "sb-coll-row" }, /* @__PURE__ */ React.createElement(
+          /* @__PURE__ */ React.createElement("div", { key: "fam:" + fk, className: "bk-" + fk }, /* @__PURE__ */ React.createElement("div", { className: "sb-coll-row" }, /* @__PURE__ */ React.createElement(
             "button",
             {
               type: "button",
@@ -24047,6 +24207,7 @@ function App() {
               onClick: () => setOpenFam(famOpen ? "" : fk)
             },
             /* @__PURE__ */ React.createElement("span", { className: "sb-coll-caret", "aria-hidden": "true" }, famOpen ? "\u25BE" : "\u25B8"),
+            /* @__PURE__ */ React.createElement("span", { className: "bk-spine", "aria-hidden": "true" }),
             /* @__PURE__ */ React.createElement("span", { className: "sb-coll-label" }, fLabel),
             /* @__PURE__ */ React.createElement("span", { className: "sb-coll-count" }, total)
           ), fce && /* @__PURE__ */ React.createElement(
@@ -24139,10 +24300,11 @@ function App() {
         onClick: () => removeUnlocked(e.key)
       },
       ico("x", 14)
-    )))), isFullBuild && tier === "instructor" && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "sb-kicker" }, "Full library"), [["cc", "Coppock & Champollion"], ["hk", "Heim & Kratzer"], ["aps", "Altshuler, Parsons & Schwarzschild"], ["vfh", "von Fintel & Heim"], ["papers", "Classic papers"]].map(([fk, label]) => {
+    )))), isFullBuild && tier === "instructor" && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "sb-kicker" }, "Full library"), Object.keys(COMPOSE_BOOKS).map((fk) => {
+      const label = COMPOSE_BOOKS[fk].name;
       const fe = composeCuratedByKey(fk);
       if (!fe) return null;
-      return /* @__PURE__ */ React.createElement("div", { className: "sb-row-split", key: fk }, /* @__PURE__ */ React.createElement(
+      return /* @__PURE__ */ React.createElement("div", { className: "sb-row-split bk-" + fk, key: fk }, /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
@@ -24152,7 +24314,7 @@ function App() {
             if (fe) applyCuratedEntry(fe);
           }
         },
-        /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, ico("book", 14)),
+        /* @__PURE__ */ React.createElement("span", { className: "sb-ico bk-ico", "aria-hidden": "true" }, ico("book", 14)),
         /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, label)
       ), fe && /* @__PURE__ */ React.createElement(
         "button",
@@ -24185,15 +24347,15 @@ function App() {
         "aria-label": "Search worksheets",
         placeholder: "Search worksheets\u2026"
       }
-    ), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-kbd", title: "Command palette (\u2318K)", "aria-label": "\u2318K, command palette", onClick: () => openPalette() }, "\u2318K"))), /* @__PURE__ */ React.createElement("div", { className: "sb-scroll" }, results ? /* @__PURE__ */ React.createElement("div", null, (results.mine.length > 0 || results.library.length === 0) && /* @__PURE__ */ React.createElement("div", { className: "sb-kicker" }, results.mine.length, " ", results.mine.length === 1 ? "result" : "results"), results.mine.map((l) => renderWsRow(l)), results.library.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "sb-kicker" }, "Library \xB7 ", results.library.length), results.library.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "sb-empty-note" }, "Open to everyone. Opening one adds it to your list."), results.library.map((w) => /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-kbd", title: "Command palette (\u2318K)", "aria-label": "\u2318K, command palette", onClick: () => openPalette() }, "\u2318K"))), /* @__PURE__ */ React.createElement("div", { className: "sb-scroll" }, results ? /* @__PURE__ */ React.createElement("div", null, (results.mine.length > 0 || results.library.length === 0) && /* @__PURE__ */ React.createElement("div", { className: "sb-kicker" }, results.mine.length, " ", results.mine.length === 1 ? "result" : "results"), results.mine.map((l) => renderWsRow(l, true)), results.library.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "sb-kicker" }, "Library \xB7 ", results.library.length), results.library.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "sb-empty-note" }, "Open to everyone. Opening one adds it to your list."), results.library.map((w) => /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
         key: "lib:" + w.key,
-        className: "sb-row sb-ws-row",
+        className: "sb-row sb-ws-row sb-found",
         onClick: () => applyCuratedEntry(w.entry)
       },
-      /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, ico("book", 14)),
+      /* @__PURE__ */ React.createElement(BookTag, { book: w.book }),
       /* @__PURE__ */ React.createElement("span", { className: "ws-lib-label" }, /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, w.title), /* @__PURE__ */ React.createElement("span", { className: "ws-lib-ch" }, w.chapter)),
       /* @__PURE__ */ React.createElement("span", { className: "sb-row-note" }, w.n),
       /* @__PURE__ */ React.createElement("span", { className: "sb-ws-caret", "aria-hidden": "true" }, "\u203A")
@@ -24584,12 +24746,12 @@ function App() {
     LIB.forEach((l) => {
       const coll = collectionOf(l) || "Worksheets";
       if (q && !((l.title || "") + " " + coll + " " + (libraryHay[l.key] || "")).toLowerCase().includes(q)) return;
-      out.push({ glyph: ico("layers", 15), label: l.title, kicker: coll, act: () => openWorksheetKey(l.key) });
+      out.push({ glyph: ico("layers", 15), book: composeBookOf(l.key), label: l.title, kicker: coll, act: () => openWorksheetKey(l.key) });
     });
     return out;
   }
   function paletteLibraryRows(q) {
-    return searchWorksheets(q).library.map((w) => ({ glyph: ico("book", 15), label: w.title, kicker: w.chapter, act: () => applyCuratedEntry(w.entry) }));
+    return searchWorksheets(q).library.map((w) => ({ glyph: ico("book", 15), book: w.book, label: w.title, kicker: w.chapter, act: () => applyCuratedEntry(w.entry) }));
   }
   function paletteExerciseRows(q) {
     const out = [];
@@ -24747,7 +24909,7 @@ function App() {
           },
           onClick: () => paletteRun(r)
         },
-        /* @__PURE__ */ React.createElement("span", { className: "pal-ico", "aria-hidden": "true" }, r.glyph),
+        r.book ? /* @__PURE__ */ React.createElement(BookTag, { book: r.book }) : /* @__PURE__ */ React.createElement("span", { className: "pal-ico", "aria-hidden": "true" }, r.glyph),
         /* @__PURE__ */ React.createElement("span", { className: "pal-label lx" }, r.label),
         /* @__PURE__ */ React.createElement("span", { className: "pal-kicker" }, r.kicker),
         /* @__PURE__ */ React.createElement("span", { className: "pal-enter", "aria-hidden": "true" }, "\u21B5")
@@ -25296,9 +25458,9 @@ function App() {
     }
     return /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-row", key, onClick: onActivate, disabled: o.disabled || void 0 }, /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, glyph), /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, label), note != null && /* @__PURE__ */ React.createElement("span", { className: "mb-row-note" }, note), /* @__PURE__ */ React.createElement("span", { className: "mb-caret", "aria-hidden": "true" }, ico("chevron-right", 18)));
   }
-  function mbWsRow(l, over) {
-    const t2 = mbTally(l);
-    return /* @__PURE__ */ React.createElement("button", { type: "button", key: l.key, className: "mb-wsrow", onClick: () => openWorksheetKey(l.key) }, /* @__PURE__ */ React.createElement(MbRing, { at: t2.at, of: t2.of }), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-main" }, over && /* @__PURE__ */ React.createElement("span", { className: "mb-over" }, over), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-title" }, l.title), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-note" }, t2.at === 0 ? t2.of + (t2.of === 1 ? " exercise" : " exercises") : t2.at === t2.of ? "All " + t2.of + " solved" : t2.at + " of " + t2.of + " solved")), /* @__PURE__ */ React.createElement("span", { className: "mb-caret", "aria-hidden": "true" }, ico("chevron-right", 18)));
+  function mbWsRow(l, over, found) {
+    const t2 = mbTally(l), book = found ? composeBookOf(l.key) : null;
+    return /* @__PURE__ */ React.createElement("button", { type: "button", key: l.key, className: "mb-wsrow", onClick: () => openWorksheetKey(l.key) }, /* @__PURE__ */ React.createElement(MbRing, { at: t2.at, of: t2.of }), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-main" }, (book || over) && /* @__PURE__ */ React.createElement("span", { className: "mb-over" }, book && /* @__PURE__ */ React.createElement(BookTag, { book }), over), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-title" }, l.title), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-note" }, t2.at === 0 ? t2.of + (t2.of === 1 ? " exercise" : " exercises") : t2.at === t2.of ? "All " + t2.of + " solved" : t2.at + " of " + t2.of + " solved")), /* @__PURE__ */ React.createElement("span", { className: "mb-caret", "aria-hidden": "true" }, ico("chevron-right", 18)));
   }
   function renderMobileMenu() {
     const id = accountIdent();
@@ -25382,7 +25544,10 @@ function App() {
       /* @__PURE__ */ React.createElement("span", { className: "mb-tab-label" }, tb.label)
     ))));
   }
-  const MB_FAMS = { cc: "Coppock & Champollion", hk: "Heim & Kratzer", aps: "Altshuler, Parsons & Schwarzschild", vfh: "von Fintel & Heim" };
+  const MB_FAMS = {};
+  ["cc", "hk", "aps", "vfh"].forEach((k) => {
+    MB_FAMS[k] = COMPOSE_BOOKS[k].name;
+  });
   function renderMobileHome() {
     const q = mbQuery.trim().toLowerCase();
     const results = q ? searchWorksheets(q) : null, found = results ? results.mine.length + results.library.length : 0;
@@ -25403,7 +25568,7 @@ function App() {
         return { at: a.at + x.at, of: a.of + x.of };
       }, { at: 0, of: 0 });
       const says = c.items.length === 0 ? "No worksheets yet" : c.items.length + " worksheets" + (t2.at ? " \xB7 " + (t2.at === t2.of ? "all solved" : t2.at + " of " + t2.of + " solved") : "");
-      const label = /* @__PURE__ */ React.createElement("span", { className: "mb-group-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-group-name" }, c.label), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-note" }, says));
+      const label = /* @__PURE__ */ React.createElement(React.Fragment, null, c.id === "papers" && /* @__PURE__ */ React.createElement("span", { className: "bk-spine bk-papers", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "mb-group-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-group-name" }, c.label), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-note" }, says)));
       return /* @__PURE__ */ React.createElement("div", { className: "mb-card mb-group" + (on ? " open" : ""), key: c.id }, /* @__PURE__ */ React.createElement("h3", { className: "mb-group-h" }, all ? /* @__PURE__ */ React.createElement("span", { className: "mb-group-head" }, label) : /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-group-head", "aria-expanded": on, onClick: () => setOpenColl(on ? "" : c.id) }, label, /* @__PURE__ */ React.createElement("span", { className: "mb-caret", "aria-hidden": "true" }, ico("chevron-down", 20)))), on && c.items.map((l) => mbWsRow(l)), on && extras(c));
     };
     const shelves = [];
@@ -25419,10 +25584,11 @@ function App() {
     } }, ico("user", 18), /* @__PURE__ */ React.createElement("span", null, "Sign in"))), !cont && grandSolved === 0 && /* @__PURE__ */ React.createElement("p", { className: "mb-home-says" }, "Each exercise is a sentence with its tree. Work out what every node means, from the words up to the sentence.", ASSIGNMENT ? " Your work is kept in this browser, so come back on this device to go on with it." : ""), unlockSays && /* @__PURE__ */ React.createElement("div", { className: "mb-said" }, ico("unlock", 17), /* @__PURE__ */ React.createElement("span", null, unlockSays)), cont && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-cont", onClick: () => mbOpen(cont) }, /* @__PURE__ */ React.createElement("span", { className: "mb-cont-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-over" }, cont.visited ? "Continue" : "Next exercise"), /* @__PURE__ */ React.createElement("span", { className: "mb-cont-ex lx" }, navLabel(cont.g, cont.p)), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-note" }, cont.l.title, " \xB7 exercise ", cont.n, " of ", cont.of)), /* @__PURE__ */ React.createElement("span", { className: "mb-cont-go", "aria-hidden": "true" }, ico("chevron-right", 24))), start && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-cont", onClick: () => openWorksheetKey(start.key) }, /* @__PURE__ */ React.createElement("span", { className: "mb-cont-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-over" }, "Start here"), /* @__PURE__ */ React.createElement("span", { className: "mb-cont-ex" }, start.title), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-note" }, mbTally(start).of, " exercises")), /* @__PURE__ */ React.createElement("span", { className: "mb-cont-go", "aria-hidden": "true" }, ico("chevron-right", 24))), isFullBuild && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost mb-unlock-btn", onClick: () => {
       setSheet(null);
       setUnlockOpen(true);
-    } }, ico("unlock", 17), /* @__PURE__ */ React.createElement("span", null, "Unlock with a code")), (total > 8 || libraryIndex.length > 0) && /* @__PURE__ */ React.createElement("div", { className: "mb-search" }, /* @__PURE__ */ React.createElement("span", { className: "mb-search-glyph", "aria-hidden": "true" }, ico("search", 17)), /* @__PURE__ */ React.createElement("input", { type: "search", value: mbQuery, onChange: (e) => setMbQuery(e.target.value), "aria-label": "Search worksheets", placeholder: libraryIndex.length > 0 ? "Search worksheets and the library" : "Search worksheets" })), results ? /* @__PURE__ */ React.createElement("section", { className: "mb-shelf", "aria-label": "Search results" }, /* @__PURE__ */ React.createElement("h2", { className: "mb-shelf-name", role: "status" }, found === 0 ? "Nothing matches \u201C" + mbQuery.trim() + "\u201D" : found + (found === 1 ? " worksheet" : " worksheets")), results.mine.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "mb-card" }, results.mine.map((l) => mbWsRow(l, collectionOf(l) === l.title ? null : collectionOf(l)))), results.library.length > 0 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("h2", { className: "mb-shelf-name" }, results.mine.length > 0 ? "In the library" : "From the library"), /* @__PURE__ */ React.createElement("p", { className: "mb-page-says mb-lib-says" }, "Open to everyone. Opening one adds it to your worksheets."), /* @__PURE__ */ React.createElement("div", { className: "mb-card" }, results.library.map((w) => /* @__PURE__ */ React.createElement("button", { type: "button", key: "lib:" + w.key, className: "mb-wsrow", onClick: () => applyCuratedEntry(w.entry) }, /* @__PURE__ */ React.createElement("span", { className: "mb-lib-ico", "aria-hidden": "true" }, ico("book", 20)), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-over" }, w.chapter), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-title" }, w.title), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-note" }, w.n + (w.n === 1 ? " exercise" : " exercises"))), /* @__PURE__ */ React.createElement("span", { className: "mb-caret", "aria-hidden": "true" }, ico("chevron-right", 18))))))) : /* @__PURE__ */ React.createElement(React.Fragment, null, !start && shelves.map((s, i) => /* @__PURE__ */ React.createElement("section", { className: "mb-shelf", key: s.f + i, "aria-label": MB_FAMS[s.f] || void 0 }, /* @__PURE__ */ React.createElement("h2", { className: "mb-shelf-name" }, MB_FAMS[s.f] || (s.f === "class" ? s.cols.length > 1 ? "Your classes" : "Your class" : i === 0 ? "Worksheets" : "More worksheets")), s.cols.map(group2))), LIB.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "empty-note" }, "No worksheets yet. Open a file, or unlock some with a code."), isFullBuild && tier === "instructor" && /* @__PURE__ */ React.createElement("section", { className: "mb-shelf", "aria-label": "Full library" }, /* @__PURE__ */ React.createElement("h2", { className: "mb-shelf-name" }, "Full library"), /* @__PURE__ */ React.createElement("div", { className: "mb-card" }, [["cc", MB_FAMS.cc], ["hk", MB_FAMS.hk], ["aps", MB_FAMS.aps], ["vfh", MB_FAMS.vfh], ["papers", "Classic papers"]].map(([fk, label]) => {
+    } }, ico("unlock", 17), /* @__PURE__ */ React.createElement("span", null, "Unlock with a code")), (total > 8 || libraryIndex.length > 0) && /* @__PURE__ */ React.createElement("div", { className: "mb-search" }, /* @__PURE__ */ React.createElement("span", { className: "mb-search-glyph", "aria-hidden": "true" }, ico("search", 17)), /* @__PURE__ */ React.createElement("input", { type: "search", value: mbQuery, onChange: (e) => setMbQuery(e.target.value), "aria-label": "Search worksheets", placeholder: libraryIndex.length > 0 ? "Search worksheets and the library" : "Search worksheets" })), results ? /* @__PURE__ */ React.createElement("section", { className: "mb-shelf", "aria-label": "Search results" }, /* @__PURE__ */ React.createElement("h2", { className: "mb-shelf-name", role: "status" }, found === 0 ? "Nothing matches \u201C" + mbQuery.trim() + "\u201D" : found + (found === 1 ? " worksheet" : " worksheets")), results.mine.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "mb-card" }, results.mine.map((l) => mbWsRow(l, collectionOf(l) === l.title ? null : collectionOf(l), true))), results.library.length > 0 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("h2", { className: "mb-shelf-name" }, results.mine.length > 0 ? "In the library" : "From the library"), /* @__PURE__ */ React.createElement("p", { className: "mb-page-says mb-lib-says" }, "Open to everyone. Opening one adds it to your worksheets."), /* @__PURE__ */ React.createElement("div", { className: "mb-card" }, results.library.map((w) => /* @__PURE__ */ React.createElement("button", { type: "button", key: "lib:" + w.key, className: "mb-wsrow", onClick: () => applyCuratedEntry(w.entry) }, /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-over" }, /* @__PURE__ */ React.createElement(BookTag, { book: w.book }), w.chapter), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-title" }, w.title), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-note" }, w.n + (w.n === 1 ? " exercise" : " exercises"))), /* @__PURE__ */ React.createElement("span", { className: "mb-caret", "aria-hidden": "true" }, ico("chevron-right", 18))))))) : /* @__PURE__ */ React.createElement(React.Fragment, null, !start && shelves.map((s, i) => /* @__PURE__ */ React.createElement("section", { className: "mb-shelf" + (MB_FAMS[s.f] ? " bk-" + s.f : ""), key: s.f + i, "aria-label": MB_FAMS[s.f] || void 0 }, /* @__PURE__ */ React.createElement("h2", { className: "mb-shelf-name" + (MB_FAMS[s.f] ? " bk-shelf" : "") }, MB_FAMS[s.f] && /* @__PURE__ */ React.createElement("span", { className: "bk-spine", "aria-hidden": "true" }), MB_FAMS[s.f] || (s.f === "class" ? s.cols.length > 1 ? "Your classes" : "Your class" : i === 0 ? "Worksheets" : "More worksheets")), s.cols.map(group2))), LIB.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "empty-note" }, "No worksheets yet. Open a file, or unlock some with a code."), isFullBuild && tier === "instructor" && /* @__PURE__ */ React.createElement("section", { className: "mb-shelf", "aria-label": "Full library" }, /* @__PURE__ */ React.createElement("h2", { className: "mb-shelf-name" }, "Full library"), /* @__PURE__ */ React.createElement("div", { className: "mb-card" }, Object.keys(COMPOSE_BOOKS).map((fk) => {
+      const label = COMPOSE_BOOKS[fk].name;
       const fe = composeCuratedByKey(fk);
       if (!fe) return null;
-      return /* @__PURE__ */ React.createElement("div", { className: "mb-row-split", key: "lib:" + fk }, mbRow("lib:" + fk, ico("book", 18), label, null, () => {
+      return /* @__PURE__ */ React.createElement("div", { className: "mb-row-split bk-row bk-" + fk, key: "lib:" + fk }, mbRow("lib:" + fk, ico("book", 18), label, null, () => {
         if (fe) applyCuratedEntry(fe);
       }), fe && /* @__PURE__ */ React.createElement(
         "button",

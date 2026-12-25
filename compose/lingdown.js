@@ -433,10 +433,22 @@
       .replace(/^\s*\\section\*?\{([^}]*)\}\s*$/gm, '# $1')
       .replace(/^\s*\\subsection\*?\{([^}]*)\}\s*$/gm, '## $1')
       .replace(/^\s*\\subsubsection\*?\{([^}]*)\}\s*$/gm, '### $1')
-      .replace(/^\s*\\begin\{(itemize|enumerate)\}\s*$/gm, '')
-      .replace(/^\s*\\end\{(itemize|enumerate)\}\s*$/gm, '')
-      .replace(/^\s*\\item\s+/gm, '- ')
+      // an enumerate is numbered (S181); the line before a list stays apart from it
+      .replace(/^[ \t]*\\begin\{enumerate\}([\s\S]*?)\\end\{enumerate\}/gm, (m, body) => { let n = 0; return '\n' + body.replace(/^[ \t]*\\item\s+/gm, () => (++n) + '. ').trim() + '\n'; })
+      .replace(/^[ \t]*\\(?:begin|end)\{(?:itemize|enumerate)\}[ \t]*$/gm, '')
+      .replace(/^[ \t]*\\item\s+/gm, '- ')
       .replace(/^\s*\\noindent\s*/gm, '');
+  }
+
+  // S181: a block whose first line is "- item" or "1. item" is a list. A line without
+  // a mark of its own goes on with the item above it.
+  function listItems(lines) {
+    const first = lines[0].trim(), num = /^(\d{1,2})[.)]\s/.exec(first), mark = num ? /^\d{1,2}[.)]\s+/ : /^[-*]\s+/;
+    if (!mark.test(first)) return null;
+    const out = [];
+    lines.forEach((l) => { const t = l.trim(); if (mark.test(t)) out.push(t.replace(mark, '')); else if (t) out[out.length - 1] += ' ' + t; });
+    out.numbered = !!num; out.start = num ? Number(num[1]) : 1;
+    return out;
   }
 
   function renderMarkdown(text, root, ctx) {
@@ -447,10 +459,12 @@
       if ((m = t.match(/^##\s+([\s\S]+)/))) { const h = document.createElement('div'); h.className = 'ld-h2'; h.innerHTML = inlineMd(m[1], ctx); root.appendChild(h); return; }
       if ((m = t.match(/^#\s+([\s\S]+)/))) { const h = document.createElement('div'); h.className = 'ld-h1'; h.innerHTML = inlineMd(m[1], ctx); root.appendChild(h); return; }
       const ls = t.split('\n');
-      if (ls.every((l) => /^[-*]\s/.test(l.trim()) || !l.trim())) {
-        const ul = document.createElement('ul'); ul.className = 'ld-ul';
-        ls.forEach((l) => { if (/^[-*]\s/.test(l.trim())) { const li = document.createElement('li'); li.innerHTML = inlineMd(l.trim().replace(/^[-*]\s/, ''), ctx); ul.appendChild(li); } });
-        root.appendChild(ul); return;
+      const items = listItems(ls);
+      if (items) {
+        const el = document.createElement(items.numbered ? 'ol' : 'ul'); el.className = items.numbered ? 'ld-ul ld-ol' : 'ld-ul';
+        if (items.numbered && items.start !== 1) el.setAttribute('start', items.start);
+        items.forEach((x) => { const li = document.createElement('li'); li.innerHTML = inlineMd(x, ctx); el.appendChild(li); });
+        root.appendChild(el); return;
       }
       const p = document.createElement('p'); p.className = 'ld-p'; p.innerHTML = inlineMd(t.replace(/\n/g, ' '), ctx); root.appendChild(p);
     });
@@ -690,6 +704,6 @@
   }
   if (typeof module !== 'undefined' && module.exports) {
     // DOM-free surface for node tests (W13-style footer)
-    module.exports = { parseDoc, mathHtml, tipaHtml };
+    module.exports = { parseDoc, mathHtml, tipaHtml, listItems, preprocessProse };
   }
 })();

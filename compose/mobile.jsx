@@ -166,72 +166,104 @@ function MbBar({ at, of }) {
    pieces and the editing come from LCTiles (tiles.js).
    =========================================================================== */
 
-/* ---- S94: the map strip ---------------------------------------------------
-   The whole tree in miniature above the focus view, drawn from the tree's own
-   layout: node labels in boxes coloured as in the tree (ready, composed,
-   waiting), the words under them, the route from the root to the node in
-   focus in the accent colour, and a frame round what the focus view shows.
-   A tree too crowded for labels drops the words, then the labels (dots).
+/* ---- S94, S181: the map strip ----------------------------------------------
+   The whole tree in miniature above the focus view: every node with its
+   category, every leaf with its word, the boxes coloured as in the tree
+   (ready, composed, waiting), the route from the root to the node in focus in
+   the accent colour, and a frame round what the focus view shows.
+   The strip lays the tree out for itself, as close as the labels allow, at the
+   largest size of type that fits. A tree that does not fit at the smallest is
+   drawn at that size, and the strip scrolls to the node in focus.
    The strip is one control: a tap goes to the nearest node (a word, to its
    mother); Enter, or the corner button, opens the whole tree. */
+// type size, the most characters of a word, and whether a mother keeps the whole
+// width of her daughters clear beside her, so that a frame round them meets no other node
+const MAP_SIZES = [[13, 14, true], [12, 12, true], [12, 12], [11, 10, true], [11, 10], [10.5, 9]];
+let mapPen = null;
+function mapTextWidth(text, font) {
+  if (mapPen === null) { try { mapPen = document.createElement('canvas').getContext('2d') || false; } catch (e) { mapPen = false; } }
+  const size = parseFloat(font.match(/([\d.]+)px/)[1]);
+  if (!mapPen) return Array.from(text).length * size * 0.54;
+  mapPen.font = font;
+  return mapPen.measureText(text).width;
+}
+function mapWord(node, most) {
+  const w = window.LCFormat.plainLeaf(node.word);
+  const tr = w.match(/^t_?(\d+)$/i);
+  const t = Array.from(tr ? 't' + tr[1] : w.replace(/_/g, ' '));
+  return t.length > most ? t.slice(0, most - 1).join('') + '…' : t.join('');
+}
 function treeMapGeometry(layout, W, compact) {
-  const nodes = layout.nodes;
-  const ys = Array.from(new Set(nodes.map((n) => n.py))).sort((a, b) => a - b);
-  const R = ys.length;
-  const row = {}; ys.forEach((y, i) => { row[y] = i; });
-  const xs = nodes.map((n) => n.px);
-  const minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs);
-  // S135: room for a word and its frame on the left, and for the button that
-  // opens the whole tree on the right. A small tree keeps its shape in the
-  // middle: neighbours stand at most 84px apart.
-  const padL = 27, padR = 57;
-  const span = Math.max(maxX - minX, 1);
-  const room = Math.max(W - padL - padR, 60);
-  let gap = Infinity;
-  ys.forEach((y) => { const r = nodes.filter((n) => n.py === y).map((n) => n.px).sort((a, b) => a - b); for (let i = 1; i < r.length; i++) gap = Math.min(gap, r[i] - r[i - 1]); });
-  const usable = Math.min(room, span * 84 / Math.max(gap === Infinity ? span : gap, 1));
-  const x0 = padL + (room - usable) / 2;
-  const sx = (x) => (maxX === minX ? padL + room / 2 : x0 + (x - minX) / span * usable);
-  // the smallest gap between neighbours on one row decides how much is drawn
-  let minDx = Infinity, minLeafDx = Infinity;
-  const byRow = {};
-  nodes.forEach((n) => { (byRow[row[n.py]] = byRow[row[n.py]] || []).push(n); });
-  Object.keys(byRow).forEach((r) => {
-    const list = byRow[r].slice().sort((a, b) => a.px - b.px);
-    for (let i = 1; i < list.length; i++) {
-      const d = sx(list[i].px) - sx(list[i - 1].px);
-      minDx = Math.min(minDx, d);
-      const leafA = !list[i].node.children || !list[i].node.children.length;
-      const leafB = !list[i - 1].node.children || !list[i - 1].node.children.length;
-      if (leafA && leafB) minLeafDx = Math.min(minLeafDx, d);
-    }
-  });
-  const leafCount = nodes.filter((n) => !n.node.children || !n.node.children.length).length;
-  // a short screen (compact) gets a lower strip with smaller boxes
-  const HMAX = compact ? 108 : 136, boxH = compact ? 13 : 15, padT = compact ? 7 : 9, padB = compact ? 7 : 9;
-  const pitchMax = compact ? 16 : 19, pitchMin = compact ? 14 : 16.5;
-  const pitchLabels = R > 1 ? Math.min(pitchMax, (HMAX - padT - padB - boxH) / (R - 1)) : pitchMax;
-  let mode = (pitchLabels >= pitchMin && minDx >= 27) ? 'labels' : 'dots';
-  const words = mode === 'labels' && leafCount <= 8 && minLeafDx >= 34 && minDx >= 27;
-  const dotPitch = compact ? 10 : 13;
-  const pitch = mode === 'labels' ? pitchLabels : (R > 1 ? Math.min(dotPitch, (HMAX - padT - padB - 8) / (R - 1)) : dotPitch);
-  const top = mode === 'labels' ? padT + boxH / 2 : padT + 4;
-  const H = Math.round(top + (R - 1) * pitch + (mode === 'labels' ? boxH / 2 : 4) + padB);
-  const pos = {};
-  nodes.forEach((n) => {
-    const leaf = !n.node.children || !n.node.children.length;
-    const label = leaf ? '' : String(n.node.label || '•');
-    const bw = mode === 'labels' ? (leaf ? (words ? 40 : 6) : Math.max(24, 8 + 6.4 * Array.from(label).length)) : 8;
-    const bh = mode === 'labels' ? (leaf ? (words ? 11 : 6) : boxH) : 8;
-    pos[n.node.id] = { x: sx(n.px), y: top + row[n.py] * pitch, leaf, label, bw: compact && !leaf && mode === 'labels' ? bw - 2 : bw, bh, node: n.node };
-  });
-  return { pos, H, mode, words };
+  const under = new Set(layout.edges.map((e) => e.childId));
+  const root = (layout.nodes.find((n) => !under.has(n.node.id)) || layout.nodes[0]).node;
+  const isLeaf = (n) => !n.children || !n.children.length;
+  // each level is as close to the one above as its type allows, and a level of words closer still
+  const levels = [];
+  (function walk(n, d) { (levels[d] = levels[d] || []).push(n); (n.children || []).forEach((c) => walk(c, d + 1)); })(root, 0);
+  const HMAX = compact ? 112 : 186, PAD = 9, SEP = 8;
+  let best = null;
+  for (let k = compact ? 1 : 0; k < MAP_SIZES.length; k++) {
+    const [size, most, roomy] = MAP_SIZES[k];
+    const boxH = Math.round(size + (compact ? 3 : 5));
+    const text = {}, w = {};
+    levels.forEach((row) => row.forEach((n) => {
+      text[n.id] = isLeaf(n) ? mapWord(n, most) : String(n.label || '•');
+      w[n.id] = isLeaf(n) ? Math.max(10, mapTextWidth(text[n.id], size + 'px Spectral, serif') + 2)
+        : Math.max(boxH + 4, mapTextWidth(text[n.id], 'italic 600 ' + size + 'px Spectral, serif') + 10);
+    }));
+    // the daughters side by side, as near as their outlines let them stand, the mother over their middle
+    const rel = {};
+    const place = (n) => {
+      const half = w[n.id] / 2, kids = (n.children || []).map(place);
+      if (!kids.length) return { l: [-half], r: [half] };
+      const at = [0], L = kids[0].l.slice(), R = kids[0].r.slice();
+      for (let i = 1; i < kids.length; i++) {
+        let x = at[i - 1];
+        kids[i].l.forEach((v, d) => { if (d < R.length) x = Math.max(x, R[d] - v + SEP); });
+        at.push(x);
+        kids[i].l.forEach((v, d) => { L[d] = d < L.length ? Math.min(L[d], v + x) : v + x; R[d] = d < R.length ? Math.max(R[d], kids[i].r[d] + x) : kids[i].r[d] + x; });
+      }
+      const mid = (at[0] + at[at.length - 1]) / 2;
+      n.children.forEach((c, i) => { rel[c.id] = at[i] - mid; });
+      if (roomy) return { l: [Math.min(-half, L[0] - mid)].concat(L.map((v) => v - mid)), r: [Math.max(half, R[0] - mid)].concat(R.map((v) => v - mid)) };
+      return { l: [-half].concat(L.map((v) => v - mid)), r: [half].concat(R.map((v) => v - mid)) };
+    };
+    const c = place(root);
+    const left = Math.min.apply(null, c.l), wide = Math.max.apply(null, c.r) - left;
+    const pitchMin = boxH + (compact ? 5 : 6), pitchMax = boxH + (compact ? 8 : 12);
+    const words = levels.map((row) => row.every(isLeaf));
+    const gaps = levels.length - 1, less = words.filter(Boolean).length * 3;
+    const pitch = gaps ? Math.max(pitchMin, Math.min(pitchMax, (HMAX - 2 * PAD - boxH + less) / gaps)) : pitchMax;
+    const ys = []; levels.forEach((row, d) => { ys[d] = d ? ys[d - 1] + pitch - (words[d] ? 3 : 0) : PAD + boxH / 2; });
+    const tall = Math.round(ys[ys.length - 1] + boxH / 2 + PAD);
+    // the corner button stands over the first 46px of the right-hand side: a tree
+    // that reaches it there keeps clear of it all the way down
+    const draw = (room) => {
+      const k2 = Math.max(1, Math.min(1.5, room / wide));
+      const x0 = PAD + Math.max(0, (room - wide * k2) / 2) - left * k2;
+      const pos = {};
+      (function put(n, x, d) {
+        const leaf = isLeaf(n);
+        pos[n.id] = { x, y: ys[d], leaf, label: text[n.id], bw: w[n.id], bh: boxH, node: n };
+        (n.children || []).forEach((ch) => put(ch, x + rel[ch.id] * k2, d + 1));
+      })(root, x0, 0);
+      return pos;
+    };
+    const full = W - 2 * PAD, clear = full - 40;
+    const reaches = (pos) => Object.keys(pos).some((id) => pos[id].y - boxH / 2 < 46 && pos[id].x + pos[id].bw / 2 > W - 48);
+    let pos = draw(full), fits = wide <= full;
+    if (tall > HMAX || reaches(pos)) { pos = draw(clear); fits = wide <= clear; }
+    const width = fits ? W : Math.ceil(wide + 2 * PAD + 40);
+    best = { pos, W: width, tall, H: Math.min(tall, HMAX), size };
+    if (fits && tall <= HMAX) break;
+  }
+  return best;
 }
 
 // S162: `sites` are the landing sites while a phrase is being raised, in the order
 // the dock lists them. The map marks each with its number, and a tap goes to the nearest.
 function TreeMap({ layout, statusOf, focusId, routeIds, frameIds, onPick, onExpand, focusName, compact, sites, onSite }) {
-  const boxRef = React.useRef(null);
+  const boxRef = React.useRef(null), scrollRef = React.useRef(null), shown = React.useRef(false);
   const [W, setW] = React.useState(358);
   React.useLayoutEffect(() => {
     const el = boxRef.current;
@@ -243,27 +275,33 @@ function TreeMap({ layout, statusOf, focusId, routeIds, frameIds, onPick, onExpa
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const g = React.useMemo(() => (layout && layout.nodes && layout.nodes.length ? treeMapGeometry(layout, W, compact) : null), [layout, W, compact]);
-  if (!g) return null;
-  const route = new Set(routeIds || []);
-  const parentOf = {};
-  layout.edges.forEach((e) => { if (e.parentId && e.childId) parentOf[e.childId] = e.parentId; });
-  const wordOf = (node) => {
-    const w = window.LCFormat.plainLeaf(node.word);
-    const tr = w.match(/^t_?(\d+)$/i);
-    const t = tr ? 't' + tr[1] : w.replace(/_/g, ' ');
-    // (a word is cut to nine characters so neighbours do not run together)
-    return Array.from(t).length > 9 ? Array.from(t).slice(0, 8).join('') + '…' : t;
-  };
+  // the page's fonts may arrive after the first drawing: measure again
+  const [fonts, setFonts] = React.useState(0);
+  React.useEffect(() => { const f = document.fonts; if (f && f.status !== 'loaded' && f.ready) f.ready.then(() => setFonts(1)); }, []);
+  const g = React.useMemo(() => (layout && layout.nodes && layout.nodes.length ? treeMapGeometry(layout, W, compact) : null), [layout, W, compact, fonts]);
   // the frame: the node in focus and its daughters
   let fx0 = Infinity, fy0 = Infinity, fx1 = -Infinity, fy1 = -Infinity;
-  (frameIds || []).forEach((id) => {
+  (g ? frameIds || [] : []).forEach((id) => {
     const p = g.pos[id];
     if (!p) return;
     fx0 = Math.min(fx0, p.x - p.bw / 2); fx1 = Math.max(fx1, p.x + p.bw / 2);
     fy0 = Math.min(fy0, p.y - p.bh / 2); fy1 = Math.max(fy1, p.y + p.bh / 2);
   });
-  const frame = isFinite(fx0) ? { left: fx0 - 6, top: fy0 - 5, width: fx1 - fx0 + 12, height: fy1 - fy0 + 10 } : null;
+  const frame = isFinite(fx0) ? { left: fx0 - 5, top: fy0 - 4, width: fx1 - fx0 + 10, height: fy1 - fy0 + 8 } : null;
+  // a tree larger than the strip: the strip follows the node in focus
+  const over = !!g && (g.W > W || g.tall > g.H);
+  const midX = frame ? frame.left + frame.width / 2 : 0, midY = frame ? frame.top + frame.height / 2 : 0;
+  React.useLayoutEffect(() => {
+    const el = scrollRef.current;
+    if (!el || !over || !frame) return;
+    const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    el.scrollTo({ left: midX - el.clientWidth / 2, top: midY - el.clientHeight / 2, behavior: shown.current && !reduce ? 'smooth' : 'auto' });
+    shown.current = true;
+  }, [over, midX, midY]);
+  if (!g) return null;
+  const route = new Set(routeIds || []);
+  const parentOf = {};
+  layout.edges.forEach((e) => { if (e.parentId && e.childId) parentOf[e.childId] = e.parentId; });
 
   function pick(e) {
     if (e.detail === 0) { onExpand(); return; }
@@ -283,10 +321,11 @@ function TreeMap({ layout, statusOf, focusId, routeIds, frameIds, onPick, onExpa
   }
 
   return (
-    <div className={'tmap tmap-' + g.mode + (compact ? ' tmap-compact' : '')} ref={boxRef} style={{ height: g.H }}>
-      <button type="button" className="tmap-hit" onClick={pick}
+    <div className={'tmap' + (over ? ' tmap-over' : '') + (g.tall > g.H ? ' tmap-tall' : '')} ref={boxRef} style={{ height: g.H }}>
+      <div className="tmap-scroll" ref={scrollRef}>
+      <button type="button" className="tmap-hit" onClick={pick} style={{ width: g.W > W ? g.W : '100%', height: g.tall }}
         aria-label={'Map of the tree, with ' + focusName + ' marked. ' + (sites && sites.length ? 'Tap a numbered node to raise the phrase to it.' : 'Tap a node to go to it; Enter opens the whole tree.')}>
-        <svg width={W} height={g.H} aria-hidden="true" focusable="false">
+        <svg width={g.W} height={g.tall} style={{ fontSize: g.size }} aria-hidden="true" focusable="false">
           {layout.edges.map((e, i) => {
             const a = g.pos[e.parentId], b = g.pos[e.childId];
             if (!a || !b) return null;
@@ -300,16 +339,11 @@ function TreeMap({ layout, statusOf, focusId, routeIds, frameIds, onPick, onExpa
             const at = sites ? sites.indexOf(id) : -1;
             const cls = 'tm-node tm-' + st + (id === focusId ? ' tm-focus' : '') + (at !== -1 ? ' tm-site' : '');
             const num = at === -1 ? null : <g className="tm-num"><circle cx={p.x + p.bw / 2 + 2} cy={p.y - p.bh / 2 + 1} r="6.5" /><text x={p.x + p.bw / 2 + 2} y={p.y - p.bh / 2 + 4} textAnchor="middle">{at + 1}</text></g>;
-            if (p.leaf) {
-              return g.words
-                ? <text key={id} className="tm-word" x={p.x} y={p.y + 3.5} textAnchor="middle">{wordOf(p.node)}</text>
-                : <circle key={id} className="tm-leafdot" cx={p.x} cy={p.y} r={g.mode === 'labels' ? 2.2 : 2} />;
-            }
-            if (g.mode === 'dots') return <g key={id}><circle className={cls} cx={p.x} cy={p.y} r={id === focusId ? 4.6 : 3.6} />{num}</g>;
+            if (p.leaf) return <text key={id} className="tm-word" x={p.x} y={p.y + g.size * 0.32} textAnchor="middle">{p.label}</text>;
             return (
               <g key={id} className={cls}>
                 <rect x={p.x - p.bw / 2} y={p.y - p.bh / 2} width={p.bw} height={p.bh} rx="3.5" />
-                <text x={p.x} y={p.y + (compact ? 3 : 3.4)} textAnchor="middle">{p.label}</text>
+                <text x={p.x} y={p.y + g.size * 0.32} textAnchor="middle">{p.label}</text>
                 {num}
               </g>
             );
@@ -317,6 +351,7 @@ function TreeMap({ layout, statusOf, focusId, routeIds, frameIds, onPick, onExpa
         </svg>
         {frame && <span className="tmap-frame" aria-hidden="true" style={frame} />}
       </button>
+      </div>
       <button type="button" className="tmap-expand" onClick={onExpand} aria-label="Open the whole tree" title="Whole tree">
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>
       </button>
@@ -957,4 +992,4 @@ function usePieces({ models, value, onChange, fieldRef, touch, syntax, free, mer
   return { formula, answer, keys, onType };
 }
 
-Object.assign(window, { TreeMap, FocusStage, FocusPager, PieceAnswer, usePieces, isCoarsePointer });
+Object.assign(window, { treeMapGeometry, TreeMap, FocusStage, FocusPager, PieceAnswer, usePieces, isCoarsePointer });
