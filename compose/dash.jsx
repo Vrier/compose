@@ -105,7 +105,7 @@
             {err && <div className="dash-err">{err}</div>}
             <button className="btn-primary dash-submit" disabled={busy}>{busy ? '…' : mode === 'login' ? 'Log in' : 'Register'}</button>
           </form>
-          {mode === 'register' && <div className="dash-note">Registration requires an invite code — no code yet? Email <a href="mailto:tmurrays@tcd.ie">tmurrays@tcd.ie</a>. No emails are sent by the server — remember your password; only the administrator can reset it.</div>}
+          {mode === 'register' && <div className="dash-note">Registration requires an invite code. No code yet? Email <a href="mailto:tmurrays@tcd.ie">tmurrays@tcd.ie</a>. No emails are sent by the server, so remember your password. Only the administrator can reset it.</div>}
         </div>
         <div className="dash-back">
           <a href="/">← compose.tstephen.com</a> · <a href="/guide/">instructor guide</a> · <a href="/about/">about</a>
@@ -140,7 +140,7 @@
       if (!canvasRef.current) return;
       const png = canvasRef.current.toDataURL('image/png');
       const w = window.open('', '_blank');
-      if (!w) { alert('Pop-up blocked — allow pop-ups to print the handout.'); return; }
+      if (!w) { alert('Pop-up blocked. Allow pop-ups to print the handout.'); return; }
       w.document.write('<!DOCTYPE html><html><head><title>' + '</title><style>' +
         '@page { size: A4; margin: 25mm; }' +
         'body { font-family: Georgia, serif; color: #222; text-align: center; margin: 0; }' +
@@ -151,10 +151,10 @@
         '</style></head><body>' +
         '<h1></h1><div class="url"></div>' +
         '<img src="' + png + '" alt="QR code" />' +
-        '<div class="foot">Scan the code or type the address. Your progress is saved in your own browser — use the same device and browser to continue.</div>' +
+        '<div class="foot">Scan the code or type the address. Your progress is saved in your own browser. Use the same device and browser to continue.</div>' +
         '</body></html>');
       const doc = w.document;
-      doc.title = 'COMPOSE — ' + v.title;
+      doc.title = 'COMPOSE: ' + v.title;
       doc.querySelector('h1').textContent = v.title;
       doc.querySelector('.url').textContent = url;
       doc.close();
@@ -174,7 +174,7 @@
             <button className="btn-ghost" onClick={printHandout}>🖨 Print A4 handout</button>
             <button className="btn-ghost" onClick={onClose}>Close</button>
           </div>
-          <div className="dash-note">Links are live: editing the version updates what students see at this same URL — printed QR codes stay valid.</div>
+          <div className="dash-note">Links are live: editing the version updates what students see at this same URL, and printed QR codes stay valid.</div>
         </div>
       </div>
     );
@@ -204,7 +204,7 @@
     return (
       <div className="dash-modal-back" onClick={onClose}>
         <div className="dash-modal dash-notes-modal" onClick={(e) => e.stopPropagation()}>
-          <h2 className="dash-modal-title">📖 Notes — {v.title}</h2>
+          <h2 className="dash-modal-title">📖 Notes: {v.title}</h2>
           <div className="dash-notes-cols">
             <textarea className="dash-notes-ta" value={md} spellCheck={false}
               placeholder={'## sections and prose, with LaTeX for the linguistics:\n$\\lambda x. dog(x)$ · \\llbracket dog \\rrbracket · \\ex … \\xe · \\Tree [.S …] · \\begin{forest}…\nStudents see this as a 📝 Notes panel on the worksheet page.'}
@@ -249,7 +249,7 @@
       if (!f) return;
       f.text().then((text) => {
         let obj;
-        try { obj = JSON.parse(text); } catch (e) { onErr('Import failed: not valid JSON — ' + e.message); return; }
+        try { obj = JSON.parse(text); } catch (e) { onErr('Import failed: not valid JSON. ' + e.message); return; }
         const errs = validateBundleStruct(obj, text.length);
         if (errs.length) { onErr('Import rejected:\n• ' + errs.slice(0, 8).join('\n• ')); return; }
         if (!window.confirm('Replace the ' + wsCount + ' worksheet(s) of "' + v.title + '" with the imported bundle (' + ((obj.worksheets || obj.exercises || []).length) + ' worksheets)?')) return;
@@ -273,13 +273,13 @@
         </div>
         <div className="dash-row-actions">
           <button className={'dash-mode' + (v.published ? '' : ' off')}
-            title={v.published ? 'Published — students can open the link. Click to unpublish.' : 'Unpublished — the student link returns 404. Click to publish.'}
+            title={v.published ? 'Published: students can open the link. Click to unpublish.' : 'Unpublished: the student link returns 404. Click to publish.'}
             onClick={() => patch({ published: !v.published })}>
             {v.published ? '● live' : '○ hidden'}
           </button>
           <a className="btn-primary dash-edit-btn" href={'/?edit=' + v.id} title="Opens the in-app editor (the standalone /edit page was retired)">✎ Open editor</a>
           <button className="btn-ghost dash-mini" title="Share: QR code, link, printable handout" onClick={() => setSharing(true)}>▤ Share</button>
-          <button className="btn-ghost dash-mini" title="Instructor notes shown to students on this version — Markdown skeleton + LaTeX (expex, forest, \\llbracket…)" onClick={() => setNoting(true)}>📖 Notes{(v.notes || '').trim() ? ' ●' : ''}</button>
+          <button className="btn-ghost dash-mini" title="Instructor notes shown to students on this version: Markdown skeleton + LaTeX (expex, forest, \\llbracket…)" onClick={() => setNoting(true)}>📖 Notes{(v.notes || '').trim() ? ' ●' : ''}</button>
           {sharing && <ShareModal v={v} onClose={() => setSharing(false)} />}
           {noting && <NotesModal v={v} onClose={() => setNoting(false)} onSaved={onChanged} onErr={onErr} />}
           <button className="btn-ghost dash-mini" title="Download the companion bundle as a file" onClick={() => downloadJson((v.slug || 'version') + '.compose-bundle.json', v.bundle)}>⬇ bundle</button>

@@ -74,8 +74,8 @@ if (SIGNED) {
     content: JSON.parse(fs.readFileSync(`compose/exercises/${key}.compose.json`, 'utf8')) });
   r = await fetch(`http://127.0.0.1:${PORT}/api/collections/versions/records`, {
     method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: token },
-    body: JSON.stringify({ title: 'Semantics I — Weeks 1–3',
-      bundle: { compose_bundle: 1, title: 'Semantics I — Weeks 1–3', chapters: [], worksheets: [ws('ch6.1-fa'), ws('ch7.1-adj')] } }),
+    body: JSON.stringify({ title: 'Semantics I: Weeks 1–3',
+      bundle: { compose_bundle: 1, title: 'Semantics I: Weeks 1–3', chapters: [], worksheets: [ws('ch6.1-fa'), ws('ch7.1-adj')] } }),
   });
   if (!r.ok) throw new Error('version create failed: ' + await r.text());
 }
@@ -281,6 +281,8 @@ if (SCENE === 'first') {
   await solve('DP', 'NN');                 // Gandalf (next available DP)
   await solve('VP', 'FA', 'Ly.greet(y,g)');
   await solve('S', 'FA', 'greet(f,g)');
+  // S190: off the tree, where resting would open a card over the result
+  await page.mouse.move(420, 755); await moveTo(420, 755);
   await rec(14);
 } else if (SCENE === 'pm') {
   // S44: the curated pages are redirect stubs — open the worksheet in the
@@ -331,7 +333,7 @@ if (SCENE === 'first') {
   await new Promise((r) => setTimeout(r, 300));
   await act(() => center(null, `() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'New worksheet')`), 'clear');
   await rec(3);
-  await typeInto(() => center(null, `() => document.querySelector('.fe-title-input')`), 'title', 'Week 1 — first derivations');
+  await typeInto(() => center(null, `() => document.querySelector('.fe-title-input')`), 'title', 'Week 1: first derivations');
   await typeInto(() => center(null, `() => [...document.querySelectorAll('.fe-lex-word')].find(i => !i.value)`), 'lex word 1', 'Frodo');
   await typeInto(() => center(null, `() => [...document.querySelectorAll('.fe-lex-den')].find(i => !i.value)`), 'lex den 1', 'f');
   await act(() => center(null, `() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '+ Add entry')`), 'add entry');
@@ -339,11 +341,7 @@ if (SCENE === 'first') {
   await typeInto(() => center(null, `() => [...document.querySelectorAll('.fe-lex-word')].find(i => !i.value)`), 'lex word 2', 'runs,run');
   await typeInto(() => center(null, `() => [...document.querySelectorAll('.fe-lex-den')].find(i => !i.value)`), 'lex den 2', 'Lx.run(x)');
   await rec(3);
-  // an exercise with one derivation tree — the live ✓ badge computes
-  await act(() => center(null, `() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '+ Add exercise')`), 'add exercise');
-  await rec(3);
-  await act(() => center(null, `() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === '+ Add derivation')`), 'add derivation');
-  await rec(3);
+  // the new worksheet's own exercise takes the tree; the live ✓ badge computes
   await typeInto(() => center(null, `() => [...document.querySelectorAll('.fe-tree-input')].find(t => !t.value)`), 'tree', '[.S [.DP Frodo ] [.VP runs ] ]');
   await rec(10); // the ✓ auto-derives badge computes
   // load into the app

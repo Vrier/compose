@@ -247,7 +247,7 @@
             "run(f)"
           ],
           "hints": [
-            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application — one sister denotes a function whose type matches the other sister.",
+            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application: one sister denotes a function whose type matches the other sister.",
             "At the root, the sisters denote f and λx.run(x). Combine them and β-reduce."
           ],
           "id": "d1"
@@ -262,7 +262,7 @@
             "hike(st)"
           ],
           "hints": [
-            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application — one sister denotes a function whose type matches the other sister.",
+            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application: one sister denotes a function whose type matches the other sister.",
             "At the root, the sisters denote st and λx.hike(x). Combine them and β-reduce."
           ],
           "id": "d2"
@@ -277,7 +277,7 @@
             "garden(s)"
           ],
           "hints": [
-            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application — one sister denotes a function whose type matches the other sister.",
+            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application: one sister denotes a function whose type matches the other sister.",
             "At the root, the sisters denote s and λx.garden(x). Combine them and β-reduce."
           ],
           "id": "d3"
@@ -299,7 +299,7 @@
             "love(bi, f)"
           ],
           "hints": [
-            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application — one sister denotes a function whose type matches the other sister.",
+            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application: one sister denotes a function whose type matches the other sister.",
             "At the root, the sisters denote bi and λx.love(x, f). Combine them and β-reduce."
           ],
           "id": "d1"
@@ -314,7 +314,7 @@
             "trust(f, s)"
           ],
           "hints": [
-            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application — one sister denotes a function whose type matches the other sister.",
+            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application: one sister denotes a function whose type matches the other sister.",
             "At the root, the sisters denote f and λx.trust(x, s). Combine them and β-reduce."
           ],
           "id": "d2"
@@ -329,7 +329,7 @@
             "give(g, s, f)"
           ],
           "hints": [
-            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application — one sister denotes a function whose type matches the other sister.",
+            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application: one sister denotes a function whose type matches the other sister.",
             "At the root, the sisters denote g and λx.give(x, s, f). Combine them and β-reduce."
           ],
           "id": "d3"
@@ -362,7 +362,7 @@
             "hobbit(f)"
           ],
           "hints": [
-            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application — one sister denotes a function whose type matches the other sister.",
+            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application: one sister denotes a function whose type matches the other sister.",
             "At the root, the sisters denote f and λx.hobbit(x). Combine them and β-reduce."
           ],
           "id": "d1"
@@ -377,7 +377,7 @@
             "wizard(g)"
           ],
           "hints": [
-            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application — one sister denotes a function whose type matches the other sister.",
+            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application: one sister denotes a function whose type matches the other sister.",
             "At the root, the sisters denote g and λx.wizard(x). Combine them and β-reduce."
           ],
           "id": "d2"
@@ -392,7 +392,7 @@
             "brave(s)"
           ],
           "hints": [
-            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application — one sister denotes a function whose type matches the other sister.",
+            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application: one sister denotes a function whose type matches the other sister.",
             "At the root, the sisters denote s and λx.brave(x). Combine them and β-reduce."
           ],
           "id": "d3"
@@ -414,7 +414,7 @@
             "with(s, f)"
           ],
           "hints": [
-            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application — one sister denotes a function whose type matches the other sister.",
+            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application: one sister denotes a function whose type matches the other sister.",
             "At the root, the sisters denote s and λx.with(x, f). Combine them and β-reduce."
           ],
           "id": "d1"
@@ -429,7 +429,7 @@
             "in(n, o)"
           ],
           "hints": [
-            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application — one sister denotes a function whose type matches the other sister.",
+            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application: one sister denotes a function whose type matches the other sister.",
             "At the root, the sisters denote n and λx.in(x, o). Combine them and β-reduce."
           ],
           "id": "d2"
@@ -444,7 +444,7 @@
             "near(g, rv)"
           ],
           "hints": [
-            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application — one sister denotes a function whose type matches the other sister.",
+            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application: one sister denotes a function whose type matches the other sister.",
             "At the root, the sisters denote g and λx.near(x, rv). Combine them and β-reduce."
           ],
           "id": "d3"
@@ -477,7 +477,7 @@
             "¬fight(f)"
           ],
           "hints": [
-            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application — one sister denotes a function whose type matches the other sister.",
+            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application: one sister denotes a function whose type matches the other sister.",
             "At the root, the sisters denote f and λx.¬fight(x). Combine them and β-reduce."
           ],
           "id": "d1"
@@ -492,7 +492,7 @@
             "¬hobbit(n)"
           ],
           "hints": [
-            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application — one sister denotes a function whose type matches the other sister.",
+            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application: one sister denotes a function whose type matches the other sister.",
             "At the root, the sisters denote n and λx.¬hobbit(x). Combine them and β-reduce."
           ],
           "id": "d2"
@@ -507,7 +507,7 @@
             "¬in(n, rv)"
           ],
           "hints": [
-            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application — one sister denotes a function whose type matches the other sister.",
+            "Work bottom-up: resolve every leaf from the lexicon first. The root node is resolved by Function Application: one sister denotes a function whose type matches the other sister.",
             "At the root, the sisters denote n and λx.¬in(x, rv). Combine them and β-reduce."
           ],
           "id": "d3"

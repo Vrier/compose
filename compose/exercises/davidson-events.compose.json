@@ -131,7 +131,7 @@
           "sentence": "Shem kicked Shaun.",
           "hints": [
             "kick takes object, subject, and an event: λy.λx.λe.kick(x,y,e).",
-            "After the subject composes you have an event predicate ⟨v,t⟩ — close it with EC over events."
+            "After the subject composes you have an event predicate ⟨v,t⟩. Close it with EC over events."
           ],
           "targets": [
             "Ee[kick(shem,shaun,e)]"

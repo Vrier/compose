@@ -203,7 +203,7 @@ function validateAutogen(res) {
         it.status = ok ? 'ok' : 'mismatch';
         if (!ok) res.warnings.push('“' + (it.sentence || it.tree) + '” derives, but not to the stated target.');
       } else { it.status = 'no-target'; }
-    } catch (e) { it.status = 'parse-error'; res.warnings.push('“' + (it.sentence || it.tree) + '” — tree did not parse.'); }
+    } catch (e) { it.status = 'parse-error'; res.warnings.push('“' + (it.sentence || it.tree) + '”: the tree did not parse.'); }
   }));
 }
 
@@ -252,7 +252,7 @@ function AutogenPanel({ result, onApply, onClose }) {
       <div className="modal re-ag" onClick={(e) => e.stopPropagation()}>
         <div className="re-ag-head">
           <h3>Auto-generate exercises from the reading</h3>
-          <p>Found <b>{result.lexicon.length}</b> lexicon entr{result.lexicon.length === 1 ? 'y' : 'ies'} and <b>{nItems}</b> tree{nItems === 1 ? '' : 's'} across <b>{result.groups.length}</b> group{result.groups.length === 1 ? '' : 's'}. Validation is advisory — you can link anyway.</p>
+          <p>Found <b>{result.lexicon.length}</b> lexicon entr{result.lexicon.length === 1 ? 'y' : 'ies'} and <b>{nItems}</b> tree{nItems === 1 ? '' : 's'} across <b>{result.groups.length}</b> group{result.groups.length === 1 ? '' : 's'}. Validation is advisory, and you can link anyway.</p>
         </div>
         <div className="re-ag-body">
           {nItems === 0 && (
@@ -267,7 +267,7 @@ function AutogenPanel({ result, onApply, onClose }) {
             </div>
           </>)}
           {result.groups.length > 0 && <div className="re-ag-sec">Exercises</div>}
-          {result.groups.length > 0 && <div style={{ fontSize: 11.5, color: 'var(--muted)', marginBottom: 8, fontStyle: 'italic' }}>Validation uses base Function Application / Predicate Modification / Non-branching only — sentences that need a type-shift (e.g. Existential Closure, which is switched on automatically when events are detected) show “check in app” and still link fine.</div>}
+          {result.groups.length > 0 && <div style={{ fontSize: 11.5, color: 'var(--muted)', marginBottom: 8, fontStyle: 'italic' }}>Validation uses base Function Application / Predicate Modification / Non-branching only. Sentences that need a type-shift (e.g. Existential Closure, which is switched on automatically when events are detected) show “check in app” and still link fine.</div>}
           {result.groups.map((g, gi) => (
             <div className="re-ag-group" key={gi}>
               <div className="re-ag-group-hdr">
@@ -285,7 +285,7 @@ function AutogenPanel({ result, onApply, onClose }) {
           ))}
         </div>
         <div className="re-ag-foot">
-          <span className="warnnote">{result.warnings.length ? (result.warnings.length + ' advisory warning' + (result.warnings.length === 1 ? '' : 's') + ' — linking is still allowed.') : 'Everything checks out.'}</span>
+          <span className="warnnote">{result.warnings.length ? (result.warnings.length + ' advisory warning' + (result.warnings.length === 1 ? '' : 's') + '. Linking is still allowed.') : 'Everything checks out.'}</span>
           <button className="btn-ghost" onClick={onClose}>Cancel</button>
           <button className="btn btn-primary" disabled={nItems === 0} onClick={() => onApply(result)}>
             ⟳ Overwrite exercises &amp; lexicon
@@ -343,7 +343,7 @@ function ReadingEditor({ markdown, onChange, onClose, onApplyAutogen, title, sta
       <div className="modal re-modal" onClick={(e) => e.stopPropagation()}>
         <div className="re-head">
           <span className="re-ttl"><span className="ico">{ico('file-text', 16)}</span>Notes</span>
-          <span className="re-sub">{standalone ? 'standalone draft — send to the exercise editor when ready' : (title ? '“' + title + '”' : 'notes attached to this set')}</span>
+          <span className="re-sub">{standalone ? 'standalone draft, to send to the exercise editor when ready' : (title ? '“' + title + '”' : 'notes attached to this set')}</span>
           <span className="sp" />
           <div className="re-actions">
             <button className="btn-ghost" onClick={exportMd}>{icoL('download')}.md</button>
@@ -373,8 +373,8 @@ function ReadingEditor({ markdown, onChange, onClose, onApplyAutogen, title, sta
                 <summary><span className="gi">▸</span> How auto-generate works</summary>
                 <div className="gbody">
                   <p>Auto-generate is <b>optional</b>. It reads two kinds of block from the notes and builds exercises with built-in parsing (no AI):</p>
-                  <p><b>1 · Word meanings</b> — a <code>\begin{'{'}derivation{'}'}…\end{'{'}derivation{'}'}</code> block. Lines like <code>[[sing]] = lambda e.sing(e) : &lt;v,t&gt;</code>, <code>⟦sing⟧ = …</code> or <code>sing = lambda e.sing(e)</code> become lexicon entries (λ-notation is converted to COMPOSE’s <code>L … &amp; ~ -&gt;</code>). Lines whose head is a node label (S, VP, NegP…) are treated as derivation steps and skipped.</p>
-                  <p><b>2 · Trees</b> — each <code>\begin{'{'}forest{'}'}</code> or <code>\Tree</code> block becomes one exercise. The student-facing sentence is the joined leaf words; the <b>target</b> is the root node’s <code>{'{…}'}</code> denotation. (The pre-S14 fenced <code>```tree</code>/<code>```deriv</code> blocks still work in old drafts.)</p>
+                  <p><b>1 · Word meanings</b>: a <code>\begin{'{'}derivation{'}'}…\end{'{'}derivation{'}'}</code> block. Lines like <code>[[sing]] = lambda e.sing(e) : &lt;v,t&gt;</code>, <code>⟦sing⟧ = …</code> or <code>sing = lambda e.sing(e)</code> become lexicon entries (λ-notation is converted to COMPOSE’s <code>L … &amp; ~ -&gt;</code>). Lines whose head is a node label (S, VP, NegP…) are treated as derivation steps and skipped.</p>
+                  <p><b>2 · Trees</b>: each <code>\begin{'{'}forest{'}'}</code> or <code>\Tree</code> block becomes one exercise. The student-facing sentence is the joined leaf words; the <b>target</b> is the root node’s <code>{'{…}'}</code> denotation. (The pre-S14 fenced <code>```tree</code>/<code>```deriv</code> blocks still work in old drafts.)</p>
                   <p>Each <code>##</code> heading starts a new exercise group; trees under it become its items and anchor to that section. Generated trees are checked against the engine and flagged, but you can link them anyway and fix later. Applying <b>overwrites</b> the editor’s current lexicon and exercises.</p>
                   <pre>## 11.6 Negation{'\n'}{'\n'}\begin{'{'}derivation{'}'}{'\n'}[[Gandalf]] = g          : e{'\n'}[[sing]]    = lambda e.sing(e) : &lt;v,t&gt;{'\n'}\end{'{'}derivation{'}'}{'\n'}{'\n'}\begin{'{'}forest{'}'}{'\n'}[S{'{'}~exists e[sing(e)]{'}'} [DP Gandalf] [VP [V sing]]]{'\n'}\end{'{'}forest{'}'}</pre>
                 </div>
@@ -393,7 +393,7 @@ function ReadingEditor({ markdown, onChange, onClose, onApplyAutogen, title, sta
               <span className="re-sec-label">Sections</span>
               {sections.length
                 ? sections.map((s, i) => <span className="re-sec-chip" key={i}><span className="k">{s.key}</span>{s.title.replace(/^\s*§?\s*[0-9.]+\s*/, '')}</span>)
-                : <span className="re-sec-none">Add <code className="mono">## headings</code> — exercises can anchor to them.</span>}
+                : <span className="re-sec-none">Add <code className="mono">## headings</code> so that exercises can anchor to them.</span>}
             </div>
           </div>
         </div>

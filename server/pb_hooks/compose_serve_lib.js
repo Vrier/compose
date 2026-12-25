@@ -20,7 +20,7 @@ module.exports = {
   },
 
   NOT_FOUND_HTML: `<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8" /><title>COMPOSE — not found</title>
+<html lang="en"><head><meta charset="UTF-8" /><title>COMPOSE: not found</title>
 <style>body{font-family:Georgia,serif;background:#efe7d6;color:#3a3226;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}
 main{text-align:center;padding:2rem}h1{font-size:42px;margin:0 0 8px}p{color:#6b6152}a{color:#b5532f}</style></head>
 <body><main><h1>λ … 404</h1><p>This worksheet link doesn't exist (or is unpublished).<br/>

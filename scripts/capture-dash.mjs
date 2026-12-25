@@ -55,8 +55,8 @@ const ws = (key) => ({ key, title: JSON.parse(fs.readFileSync(`compose/exercises
 r = await fetch(B + '/api/collections/versions/records', {
   method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: auth.token },
   body: JSON.stringify({
-    title: 'Semantics I — Weeks 1–3',
-    bundle: { compose_bundle: 1, title: 'Semantics I — Weeks 1–3', chapters: [],
+    title: 'Semantics I: Weeks 1–3',
+    bundle: { compose_bundle: 1, title: 'Semantics I: Weeks 1–3', chapters: [],
       worksheets: [ws('ch6.1-fa'), ws('ch7.1-adj')] },
   }),
 });

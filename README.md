@@ -5,15 +5,15 @@
 COMPOSE is a browser-based companion for learning compositional formal
 semantics in the Heim & Kratzer / Coppock & Champollion tradition. Every
 exercise is a syntactic tree; the task is to compose its meaning from the
-bottom up — choosing the right rule at each node until the root yields a truth
+bottom up, choosing the right rule at each node until the root yields a truth
 condition. Denotations are genuine typed λ-terms: the engine infers types,
 β-reduces, and recognises α-equivalent answers, so it grades *meaning*, not
 surface strings.
 
-**Use it now: [compose.tstephen.com](https://compose.tstephen.com)** — one
+**Use it now: [compose.tstephen.com](https://compose.tstephen.com)**, one
 app, one address. It opens with a sample worksheet; the whole built-in
 library loads on demand through fixed six-character **unlock codes** (typed
-into the app, or carried by `/?code=…` links and QR codes) — no login, no
+into the app, or carried by `/?code=…` links and QR codes), with no login, no
 install; progress lives in the browser, in one store. Navigation is a left
 sidebar (worksheets, recents, author, display, help, account) with a ⌘K
 command palette; a phone opens on Home, from which one goes into a worksheet
@@ -24,13 +24,13 @@ class codes; an invite code makes an account an instructor account.
 | Entry point | Contents |
 |---|---|
 | [compose.tstephen.com](https://compose.tstephen.com) | the app: demo worksheet, unlock codes, the editor (sidebar → Author), the whole library on demand |
-| [`/?code=KT6WF4`](https://compose.tstephen.com/?code=KT6WF4) | Coppock & Champollion, *Invitation to Formal Semantics* — all worksheets (per-chapter codes in the guide) |
-| [`/?code=CETGZ4`](https://compose.tstephen.com/?code=CETGZ4) | Heim & Kratzer, *Semantics in Generative Grammar* — all worksheets |
-| [`/?code=JEF75G`](https://compose.tstephen.com/?code=JEF75G) | Altshuler, Parsons & Schwarzschild, *A Course in Semantics* — chapters 3–5, in the book's own system of translation into its symbolic logic |
-| [`/?code=QIPYVM`](https://compose.tstephen.com/?code=QIPYVM) | classic papers — Partee 1986, Partee & Rooth 1983, Montague's PTQ (two parts), Davidson 1967, Stalnaker 1975, Carlson 1977, Karttunen 1977, Barwise & Cooper 1981, Kratzer 1981, Link 1983, Bach 1986, Krifka 1989 and 1998 |
+| [`/?code=KT6WF4`](https://compose.tstephen.com/?code=KT6WF4) | Coppock & Champollion, *Invitation to Formal Semantics*, all worksheets (per-chapter codes in the guide) |
+| [`/?code=CETGZ4`](https://compose.tstephen.com/?code=CETGZ4) | Heim & Kratzer, *Semantics in Generative Grammar*, all worksheets |
+| [`/?code=JEF75G`](https://compose.tstephen.com/?code=JEF75G) | Altshuler, Parsons & Schwarzschild, *A Course in Semantics*, chapters 3–5, in the book's own system of translation into its symbolic logic |
+| [`/?code=QIPYVM`](https://compose.tstephen.com/?code=QIPYVM) | classic papers: Partee 1986, Partee & Rooth 1983, Montague's PTQ (two parts), Davidson 1967, Stalnaker 1975, Carlson 1977, Karttunen 1977, Barwise & Cooper 1981, Kratzer 1981, Link 1983, Bach 1986, Krifka 1989 and 1998 |
 | [/files](https://compose.tstephen.com/files/) | every worksheet + bundle as downloadable .compose.json, plus the site map |
 | [/guide](https://compose.tstephen.com/guide/) | the instructor guide, with screenshots, all the codes, and the notes input reference |
-| [/help](https://compose.tstephen.com/help/) | student help: rules, symbols, grading — plus [/help/guides](https://compose.tstephen.com/help/guides/), worked walkthroughs with videos |
+| [/help](https://compose.tstephen.com/help/) | student help: rules, symbols, grading, with [/help/guides](https://compose.tstephen.com/help/guides/), worked walkthroughs with videos |
 
 Old-style URLs (`/cc`, `/cc/ch7`, `/hk`, `/aps`, `/papers/...`, `/editor`) survive as
 redirects into the app. The full catalogue is listed on
@@ -43,13 +43,13 @@ Ask the administrator for an invite code, then register from the app's
 sign-in page (sidebar → Account). You create a **version** (your own hosted
 worksheet collection) on the in-app **My versions** page, choose what the
 class sees on the **Assign & share** page, and hand students the version's
-six-character **unlock code** — they sign in, enter it once, and the class
+six-character **unlock code**: they sign in, enter it once, and the class
 appears in their sidebar with progress kept on their account. Author or
 adapt worksheets in the editor with live validation (any built-in from
 [/files](https://compose.tstephen.com/files/) works as a template) and
 attach **notes** students see alongside the exercises (Markdown + LaTeX:
-expex, forest/qtree, stmaryrd). The version's direct `/v/` link — with QR
-code and printable A4 handout — still works without any account. Everything
+expex, forest/qtree, stmaryrd). The version's direct `/v/` link, with its QR
+code and printable A4 handout, still works without any account. Everything
 is live: mid-semester fixes update what students see at the same address.
 
 Everything an instructor saves is validated server-side by the real engine:
@@ -61,7 +61,7 @@ with messages naming the exact location.
 Hosted pages are a PWA: a version you have visited keeps working without
 connectivity (conference wifi, trains), and live edits still propagate the
 next time you are online. There is also a **Scratchpad**
-page (sidebar → Author) for free composition with an ad-hoc lexicon — no
+page (sidebar → Author) for free composition with an ad-hoc lexicon, with no
 worksheet, no target.
 
 ## Offline / single-file builds
@@ -74,7 +74,7 @@ built-in library) that run from a double-click with no server at all.
 
     compose/            the app: engine.js (λ-calculus core), lcformat.js
                         (format/solver), *.jsx UI, lingdown.js (notes renderer:
-                        Markdown + LaTeX input — internal filename only),
+                        Markdown + LaTeX input; internal filename only),
                         exercises/ (78 built-in worksheets), reading/, bundles/
     build/              page assembler + server-artifact builder
     server/             PocketBase: migrations, hooks (serving, validation), pin script

@@ -221,11 +221,11 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
   }
 
   const tierRows = [
-    { mark: '✓', cls: 'good', title: 'No account — everything works',
+    { mark: '✓', cls: 'good', title: 'No account: everything works',
       body: 'Derive, use the rules and notes, enter library codes, work through any worksheet. Nothing is saved server-side; progress and unlocks stay in this browser.' },
     { mark: '＋', cls: 'accent', title: 'Practice account',
       body: 'Opens the classes your instructor gives you a code for. Your classes and progress are kept and follow you to any device you sign in on.' },
-    { mark: '⌗', cls: 'accent', title: 'Instructor account — needs an invite code',
+    { mark: '⌗', cls: 'accent', title: 'Instructor account: needs an invite code',
       body: 'Author worksheets, host versions, share links, QR codes and exports, and have a step worked out when you choose its rule (View, above the tree).' },
   ];
 
@@ -250,7 +250,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
             <label className="si-label">Email
               <input className="si-input" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@university.edu" required autoFocus />
             </label>
-            <label className="si-label">Password{mode === 'register' ? <span className="si-hint-inline"> — at least 10 characters</span> : null}
+            <label className="si-label">Password{mode === 'register' ? <span className="si-hint-inline"> (at least 10 characters)</span> : null}
               <input className="si-input" type="password" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} value={pw} onChange={(e) => setPw(e.target.value)} placeholder="••••••••••" required minLength={mode === 'register' ? 10 : undefined} />
             </label>
             {/* S118: not beside a class code, which a student would take it for */}
@@ -258,7 +258,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
               <button type="button" className="si-code-link" onClick={() => setShowCode(true)}>I have an invite code</button>
             )}
             {mode === 'register' && showCode && (
-              <label className="si-label">Instructor invite code <span className="si-hint-inline">— optional</span>
+              <label className="si-label">Instructor invite code <span className="si-hint-inline">(optional)</span>
                 <input className="si-input si-code-input mono" value={code} onChange={(e) => setCode(e.target.value)} placeholder="leave blank for a practice account" />
                 <span className="si-hint">With a code you get authoring, hosting, sharing and the instructor tools. Without one you get an account that keeps your classes and progress.</span>
               </label>
@@ -270,7 +270,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
             </button>
           </form>
           {mode === 'register' && (
-            <div className="si-note">The server sends no email at all — no verification, no reset — so remember your password; if you forget it, only the administrator can reset it.{' '}The account keeps your email address, a hash of your password, which exercises you have solved and the classes you join, until you delete it. <a href="/about/#accounts" target="_blank" rel="noopener">What is stored</a>.{classCode ? null : <> Invite codes come from <a href="mailto:tmurrays@tcd.ie">tmurrays@tcd.ie</a>.</>}</div>
+            <div className="si-note">The server sends no email at all, for verification or for a reset, so remember your password. If you forget it, only the administrator can reset it.{' '}The account keeps your email address, a hash of your password, which exercises you have solved and the classes you join, until you delete it. <a href="/about/#accounts" target="_blank" rel="noopener">What is stored</a>.{classCode ? null : <> Invite codes come from <a href="mailto:tmurrays@tcd.ie">tmurrays@tcd.ie</a>.</>}</div>
           )}
         </div>
         <div className="si-tiers">
@@ -343,7 +343,7 @@ function VersionShareModal({ v, onClose, token, onCode }) {
     if (!canvasRef.current) return;
     const png = canvasRef.current.toDataURL('image/png');
     const w = window.open('', '_blank');
-    if (!w) { window.alert('Pop-up blocked — allow pop-ups to print the handout.'); return; }
+    if (!w) { window.alert('Pop-up blocked. Allow pop-ups to print the handout.'); return; }
     w.document.write('<!DOCTYPE html><html><head><title></title><style>' +
       '@page { size: A4; margin: 25mm; }' +
       'body { font-family: Georgia, serif; color: #222; text-align: center; margin: 0; }' +
@@ -356,10 +356,10 @@ function VersionShareModal({ v, onClose, token, onCode }) {
       '<img src="' + png + '" alt="QR code" />' +
       '<div class="foot">' + (withAccount
         ? 'Scan the code or type the address, then sign in or create a free account. Your progress is kept on your account and follows you to any device.'
-        : 'Scan the code or type the address. Your progress is saved in your own browser — use the same device and browser to continue.') + '</div>' +
+        : 'Scan the code or type the address. Your progress is saved in your own browser. Use the same device and browser to continue.') + '</div>' +
       '</body></html>');
     const doc = w.document;
-    doc.title = 'COMPOSE — ' + v.title;
+    doc.title = 'COMPOSE: ' + v.title;
     doc.querySelector('h1').textContent = v.title;
     doc.querySelector('.url').textContent = url;
     doc.close();
@@ -371,11 +371,11 @@ function VersionShareModal({ v, onClose, token, onCode }) {
       <div className="modal vd-share" onClick={(e) => e.stopPropagation()}>
         <h3 className="vd-share-title">{v.title}</h3>
         <div className="vd-share-code">
-          <span className="vd-share-code-kicker">Unlock code — students sign in and enter this</span>
+          <span className="vd-share-code-kicker">Unlock code: students sign in and enter this</span>
           <div className="vd-share-code-row">
             <span className="vd-share-code-big mono">{code || '—'}</span>
             <button type="button" className="btn btn-primary" onClick={copyCode} disabled={!code}>{copiedCode ? '✓ Copied' : <>{icoL('copy')}Copy code</>}</button>
-            {token ? <button type="button" className="btn-ghost" onClick={newCode} disabled={busyCode} title="Generate a new code — the old one stops working">{busyCode ? '…' : <>{icoL('refresh-cw')}New code</>}</button> : null}
+            {token ? <button type="button" className="btn-ghost" onClick={newCode} disabled={busyCode} title="Generate a new code. The old one stops working">{busyCode ? '…' : <>{icoL('refresh-cw')}New code</>}</button> : null}
           </div>
         </div>
         <div className="vd-share-how">
@@ -643,7 +643,7 @@ function CuratedCodeModal({ entry, onClose }) {
       <div className="modal vd-share" onClick={(e) => e.stopPropagation()}>
         <h3 className="vd-share-title">{entry.title}</h3>
         <div className="vd-share-code">
-          <span className="vd-share-code-kicker">Unlock code — adds this {kindLabel} to the worksheet list; no account needed</span>
+          <span className="vd-share-code-kicker">Unlock code: adds this {kindLabel} to the worksheet list; no account needed</span>
           <div className="vd-share-code-row">
             <span className="vd-share-code-big mono">{entry.code}</span>
             <button type="button" className="btn btn-primary" onClick={() => copy(entry.code, setCopiedCode)}>{copiedCode ? '\u2713 Copied' : '\u29c9 Copy code'}</button>
@@ -657,7 +657,7 @@ function CuratedCodeModal({ entry, onClose }) {
           {window.QRCode ? <button className="btn-ghost" onClick={downloadPng}>{icoL('download')}QR as PNG</button> : null}
           <button className="btn-ghost" onClick={onClose}>Close</button>
         </div>
-        <div className="vd-share-note">Students can also type the code into “Unlock with a code” on any COMPOSE page — the {kindLabel} then appears in their sidebar, and their progress in it is kept.</div>
+        <div className="vd-share-note">Students can also type the code into “Unlock with a code” on any COMPOSE page. The {kindLabel} then appears in their sidebar, and their progress in it is kept.</div>
       </div>
     </div>
   );
@@ -679,7 +679,7 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
     const headers = { Authorization: token };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     const r = await fetch(path, { method: method, headers: headers, body: body === undefined ? undefined : JSON.stringify(body) });
-    if (r.status === 401) { onAuthGone(); throw new Error('Signed out — please sign in again.'); }
+    if (r.status === 401) { onAuthGone(); throw new Error('Signed out. Please sign in again.'); }
     const text = await r.text();
     let j = null; try { j = JSON.parse(text); } catch (e) {}
     if (!r.ok) throw new Error((j && (j.error || j.message)) || ('Request failed (' + r.status + ')'));
@@ -742,7 +742,7 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
   function readBundleFile(f, cb) {
     f.text().then((text) => {
       let obj;
-      try { obj = JSON.parse(text); } catch (e) { setErr('Import failed: not valid JSON — ' + e.message); return; }
+      try { obj = JSON.parse(text); } catch (e) { setErr('Import failed: not valid JSON. ' + e.message); return; }
       const errs = composeValidateBundleStruct(obj, text.length);
       if (errs.length) { setErr('Import rejected:\n• ' + errs.slice(0, 8).join('\n• ')); return; }
       cb(obj);
@@ -785,7 +785,7 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
         <div className="vd-head">
           <div className="vd-head-main">
             <h1 className="vd-title">My versions</h1>
-            <div className="vd-sub">A version is a hosted collection of worksheets with its own student link and unlock code. Open one to see what's inside it — edits go live at the same address.</div>
+            <div className="vd-sub">A version is a hosted collection of worksheets with its own student link and unlock code. Open one to see what's inside it. Edits go live at the same address.</div>
           </div>
           <div className="vd-head-actions">
             <button type="button" className="btn btn-primary" onClick={create}>+ New version</button>
@@ -813,7 +813,7 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
                     <div className="vd-row-titleline">
                       <span className="vd-row-title">{v.title}</span>
                       <button type="button" className={'vd-state' + (v.published ? '' : ' off')}
-                        title={v.published ? 'Published — students can open the link and redeem the code. Click to unpublish.' : 'Unpublished — the student link returns 404. Click to publish.'}
+                        title={v.published ? 'Published: students can open the link and redeem the code. Click to unpublish.' : 'Unpublished: the student link returns 404. Click to publish.'}
                         onClick={(e) => { e.stopPropagation(); patch(v, { published: !v.published }); }}>
                         {v.published ? '● live' : '○ hidden'}
                       </button>
@@ -847,13 +847,13 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
                         {onEdit && <button type="button" className="vd-btn" title="Edit this worksheet in the app editor" onClick={() => onEdit(v, w.key)}>{icoL('edit-3', 13)}Edit</button>}
                       </div>
                     ))}
-                    {sheets.length === 0 && <div className="vd-ws-none">No worksheets yet — open the editor and choose Save to server, or import a bundle below.</div>}
+                    {sheets.length === 0 && <div className="vd-ws-none">No worksheets yet. Open the editor and choose Save to server, or import a bundle below.</div>}
                     <div className="vd-row-foot">
                       <div className="vd-code-box">
                         <span className="vd-code-kicker">Unlock code</span>
                         <span className="vd-code mono">{v.unlockCode || '—'}</span>
                         <button type="button" className="vd-btn" title="Copy the unlock code" onClick={() => copy(v.id + ':code', v.unlockCode || '')}>{copiedWhat === v.id + ':code' ? '✓ copied' : <>{icoL('copy', 13)}Copy</>}</button>
-                        <button type="button" className="vd-btn" disabled={busyId === v.id} title="Generate a new code — the old one stops working" onClick={() => newCode(v)}>{busyId === v.id ? '…' : <>{icoL('refresh-cw', 13)}New code</>}</button>
+                        <button type="button" className="vd-btn" disabled={busyId === v.id} title="Generate a new code. The old one stops working" onClick={() => newCode(v)}>{busyId === v.id ? '…' : <>{icoL('refresh-cw', 13)}New code</>}</button>
                       </div>
                       <span className="vd-flex" />
                       <span className="vd-notes-state">{(v.notes || '').trim() ? 'Notes ●' : 'No notes'}</span>
@@ -869,7 +869,7 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
         <input ref={bundleReplaceRef} type="file" accept=".json,application/json" style={{ display: 'none' }} onChange={replaceBundle} />
         {sharing && <VersionShareModal v={sharing} token={token} onClose={() => setSharing(null)}
           onCode={(id, uc) => { setVersions((list) => (list || []).map((x) => x.id === id ? Object.assign({}, x, { unlockCode: uc }) : x)); setSharing((sh) => sh && sh.id === id ? Object.assign({}, sh, { unlockCode: uc }) : sh); }} />}
-        <div className="vd-foot">The standalone dashboard at <a href="/dash/">/dash</a> keeps working — notes editing lives there for now.</div>
+        <div className="vd-foot">The standalone dashboard at <a href="/dash/">/dash</a> keeps working. Notes are edited there for now.</div>
       </div>
     </div>
   );
@@ -914,7 +914,7 @@ function UnlockDialog({ token, initialCode, initialError, auto, onClose, onSigni
     // server codes) and work with no account at all.
     const entry = composeCuratedByCode(c);
     if (entry) {
-      setResult({ kind: 'ok', msg: 'Unlocked — “' + entry.title + '” is joining your worksheet list…' });
+      setResult({ kind: 'ok', msg: 'Unlocked: “' + entry.title + '” is joining your worksheet list…' });
       if (onCurated) onCurated(entry);
       return;
     }
@@ -1297,7 +1297,7 @@ function AssignPage({ token, initialVersionId, catalogue: library, onBack, onAut
     const headers = { Authorization: token };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     const r = await fetch(path, { method: method, headers: headers, body: body === undefined ? undefined : JSON.stringify(body) });
-    if (r.status === 401) { onAuthGone(); throw new Error('Signed out — please sign in again.'); }
+    if (r.status === 401) { onAuthGone(); throw new Error('Signed out. Please sign in again.'); }
     const text = await r.text();
     let j = null; try { j = JSON.parse(text); } catch (e) {}
     if (!r.ok) throw new Error((j && (j.error || j.message)) || ('Request failed (' + r.status + ')'));
@@ -1389,14 +1389,14 @@ function AssignPage({ token, initialVersionId, catalogue: library, onBack, onAut
             <span className="page-crumb">Assign &amp; share</span>
           </div>
           <h1 className="as-title">Choose what a class sees</h1>
-          <div className="as-sub">Pick one of your versions — each version is one class's worksheet list, student link and unlock code.</div>
+          <div className="as-sub">Pick one of your versions. Each version is one class's worksheet list, student link and unlock code.</div>
           {err && <div className="vd-err" onClick={() => setErr(null)} title="Click to dismiss">{err}</div>}
           {versions === null ? <div className="vd-empty">Loading…</div>
             : versions.length === 0 ? (
               <div className="vd-none">
                 <div className="vd-none-glyph" aria-hidden="true">◈</div>
                 <div className="vd-none-title">No versions yet</div>
-                <div className="vd-none-sub">Create one on the My versions page first — then choose here what its students see.</div>
+                <div className="vd-none-sub">Create one on the My versions page first, then choose here what its students see.</div>
               </div>
             ) : versions.map((x) => (
               <button type="button" className="as-pick-row" key={x.id} onClick={() => pick(x)}>
@@ -1434,7 +1434,7 @@ function AssignPage({ token, initialVersionId, catalogue: library, onBack, onAut
               <span className="page-crumb">Assign &amp; share · {v.title}</span>
             </div>
             <h1 className="as-title">Choose what this class sees</h1>
-            <div className="as-sub">Pick from the whole library and your own worksheets. Students at the link see only your selection, in this order — never the full library.</div>
+            <div className="as-sub">Pick from the whole library and your own worksheets. Students at the link see only your selection, in this order, and nothing else from the library.</div>
           </div>
           <div className="as-head-actions">
             {versions && versions.length > 1 && (
@@ -1513,9 +1513,9 @@ function AssignPage({ token, initialVersionId, catalogue: library, onBack, onAut
                     ))}
                   </div>
                 ) : (
-                  <div className="as-none">Nothing selected — students would see an empty worksheet list.</div>
+                  <div className="as-none">Nothing selected: students would see an empty worksheet list.</div>
                 )}
-                <div className="as-card-foot">Nothing else in the library is visible to them. {derivTotal} derivation{derivTotal === 1 ? '' : 's'} in total.{dirty ? ' Unsaved changes — students still see the last saved list.' : ''}</div>
+                <div className="as-card-foot">Nothing else in the library is visible to them. {derivTotal} derivation{derivTotal === 1 ? '' : 's'} in total.{dirty ? ' Unsaved changes: students still see the last saved list.' : ''}</div>
               </div>
               <div className="as-card as-code-card">
                 <div className="as-card-head">Unlock code</div>
@@ -1523,13 +1523,13 @@ function AssignPage({ token, initialVersionId, catalogue: library, onBack, onAut
                   <span className="as-code mono">{v.unlockCode || '—'}</span>
                   <button type="button" className="vd-btn" title="Copy the unlock code"
                     onClick={() => { navigator.clipboard.writeText(v.unlockCode || '').then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }); }}>{copied ? '✓ copied' : <>{icoL('copy', 13)}Copy</>}</button>
-                  <button type="button" className="vd-btn" disabled={busyCode} title="Generate a new code — the old one stops working" onClick={newCode}>{busyCode ? '…' : <>{icoL('refresh-cw')}New code</>}</button>
+                  <button type="button" className="vd-btn" disabled={busyCode} title="Generate a new code. The old one stops working" onClick={newCode}>{busyCode ? '…' : <>{icoL('refresh-cw')}New code</>}</button>
                 </div>
-                <div className="as-code-note">Students sign in and enter this code — the class then appears in their “My classes”. The student link keeps working too:</div>
+                <div className="as-code-note">Students sign in and enter this code, and the class appears in their “My classes”. The student link keeps working too:</div>
                 <div className="as-link-row">
                   <a className="vd-slug mono" href={'/v/' + v.slug} target="_blank" rel="noopener">/v/{v.slug}</a>
                   <button type="button" className={'vd-state' + (v.published ? '' : ' off')} onClick={togglePublished}
-                    title={v.published ? 'Published — students can open the link and redeem the code. Click to unpublish.' : 'Unpublished — the link 404s and the code is refused. Click to publish.'}>
+                    title={v.published ? 'Published: students can open the link and redeem the code. Click to unpublish.' : 'Unpublished: the link 404s and the code is refused. Click to publish.'}>
                     {v.published ? '● live' : '○ hidden'}</button>
                 </div>
               </div>
@@ -2308,7 +2308,7 @@ function App() {
       link.rel = 'manifest'; link.href = '/manifest.json';
       document.head.appendChild(link);
     } catch (e) {}
-    const onOffline = () => setNetNotice('Offline — you are working from your saved copy. Progress still saves on this device.');
+    const onOffline = () => setNetNotice('Offline: you are working from your saved copy. Progress still saves on this device.');
     const onOnline = () => { setNetNotice('Back online.'); setTimeout(() => setNetNotice(null), 3000); };
     window.addEventListener('offline', onOffline);
     window.addEventListener('online', onOnline);
@@ -2360,14 +2360,14 @@ function App() {
     const text = await file.text();
     let bundle;
     try { bundle = JSON.parse(text); } catch(e) { setLoadErr('Not valid JSON: ' + e.message); return; }
-    if (!bundle.compose_bundle) { setLoadErr('Not a COMPOSE bundle — missing compose_bundle field.'); return; }
+    if (!bundle.compose_bundle) { setLoadErr('Not a COMPOSE bundle: missing compose_bundle field.'); return; }
     if (bundle.compose_bundle !== 1 && typeof console !== 'undefined' && console.warn) console.warn('COMPOSE: unsupported bundle version compose_bundle: ' + JSON.stringify(bundle.compose_bundle) + ' (this app understands version 1)');
     // resolve exercise text: either inline or via URL relative to nothing (user must provide inline)
     const id = 'bundle-' + Date.now();
     const sets = [];
     for (const s of (bundle.worksheets || bundle.exercises || [])) {
       const exerciseText = s.text || (s.content ? JSON.stringify(s.content) : null);
-      if (!exerciseText) { setLoadErr('Exercise "' + (s.title||s.key) + '" has no inline text — bundle must include content.'); return; }
+      if (!exerciseText) { setLoadErr('Exercise "' + (s.title||s.key) + '" has no inline text. A bundle must include the content.'); return; }
       sets.push({ key: id + '-' + (s.key||sets.length), title: s.title || s.key || 'Exercise', text: exerciseText });
     }
     if (!sets.length) { setLoadErr('Bundle has no exercises.'); return; }
@@ -2419,7 +2419,7 @@ function App() {
               const d = window.LCFormat.parseFile(text, title, { collect: true });
               const errs = ((d && d.diagnostics) || []).filter((x) => x.level === 'error').slice(0, 2);
               if (errs.length) msg = 'Could not load “' + file.name + '”: '
-                + errs.map((x) => (x.path ? x.path + ' — ' : '') + x.message).join('; ')
+                + errs.map((x) => (x.path ? x.path + ': ' : '') + x.message).join('; ')
                 + (errs.length > 1 ? ' …' : '');
             }
           } catch (e) {}
@@ -2526,7 +2526,7 @@ function App() {
   async function hostAndShare({ text, title, editKey }) {
     if (tier !== 'instructor' || !auth || !auth.token) return;
     let obj = null;
-    try { obj = JSON.parse(text); } catch (e) { window.alert('This worksheet is not ready to host yet — finish it and try again.'); return; }
+    try { obj = JSON.parse(text); } catch (e) { window.alert('This worksheet is not ready to host yet. Finish it and try again.'); return; }
     const wsTitle = (obj && obj.title) || title || 'My worksheet';
     const key = editKey || window.composeSlug(wsTitle) + '-' + Math.random().toString(36).slice(2, 6);
     let done = null;
@@ -2998,7 +2998,7 @@ function App() {
             <div className="empty-stage-glyph">λ</div>
             <h2>{isStudentBuild ? 'No worksheet loaded yet' : 'No worksheet open'}</h2>
             <p>{isStudentBuild
-              ? 'Load the worksheet your instructor shared with you — a .compose.json worksheet or a .compose-bundle.json bundle — to begin.'
+              ? 'Load the worksheet your instructor shared with you to begin: a .compose.json worksheet or a .compose-bundle.json bundle.'
               : 'Author a worksheet in the exercise editor, or import one to begin.'}</p>
             <div className="empty-stage-actions">
               <button className="btn btn-primary" onClick={() => { setLoadErr(null); if (fileInput.current) fileInput.current.click(); }}>{icoL('folder')}Load a worksheet</button>
@@ -3510,7 +3510,7 @@ function App() {
                           <span className="sb-coll-label">{c.label}</span>
                           <span className="sb-coll-count">{c.items.length}</span>
                         </button>
-                        {ce && <button type="button" className="sb-code-btn" title={'Unlock code for “' + c.label + '” — code + QR'}
+                        {ce && <button type="button" className="sb-code-btn" title={'Unlock code for “' + c.label + '”: code and QR'}
                           aria-label={'Unlock code for ' + c.label} onClick={() => setCodeEntry(ce)}>{ico('hash', 13)}</button>}
                       </div>
                       {papers && rows ? <div className="sb-fam-body">{rows}</div> : rows}
@@ -3546,7 +3546,7 @@ function App() {
                           <span className="sb-coll-label">{fLabel}</span>
                           <span className="sb-coll-count">{total}</span>
                         </button>
-                        {fce && <button type="button" className="sb-code-btn" title={'Unlock code for “' + fLabel + '” — code + QR'}
+                        {fce && <button type="button" className="sb-code-btn" title={'Unlock code for “' + fLabel + '”: code and QR'}
                           aria-label={'Unlock code for ' + fLabel} onClick={() => setCodeEntry(fce)}>{ico('hash', 13)}</button>}
                       </div>
                       {famOpen && <div className="sb-fam-body">{famCols.map(renderColl)}</div>}
@@ -3605,7 +3605,7 @@ function App() {
                             <span className="sb-coll-label">{v.title}</span>
                             <span className="sb-coll-count">{items.length}</span>
                           </button>
-                          <button type="button" className="sb-code-btn" title={'Unlock code for “' + v.title + '” — code + QR'}
+                          <button type="button" className="sb-code-btn" title={'Unlock code for “' + v.title + '”: code and QR'}
                             aria-label={'Unlock code for ' + v.title} onClick={() => shareVersionById(v.id)}>{ico('hash', 13)}</button>
                         </div>
                         {openId === oid && items.map((l) => renderWsRow(l))}
@@ -3658,7 +3658,7 @@ function App() {
                         <button type="button" className="sb-row"
                           onContextMenu={(ev) => openCtxMenu(ev, ctxCodeItems(fe))}
                           onClick={() => { if (fe) applyCuratedEntry(fe); }}><span className="sb-ico bk-ico" aria-hidden="true">{ico('book', 14)}</span><span className="sb-row-label">{label}</span></button>
-                        {fe && <button type="button" className="sb-code-btn" title={'Unlock code for the whole ' + label + ' collection — code + QR'}
+                        {fe && <button type="button" className="sb-code-btn" title={'Unlock code for the whole ' + label + ' collection: code and QR'}
                           aria-label={'Unlock code for ' + label} onClick={() => setCodeEntry(fe)}>{ico('hash', 13)}</button>}
                       </div>
                     );
@@ -3729,7 +3729,7 @@ function App() {
           <div className="sb-foot">
             {!isStudentBuild && (
               <button className={'mode-toggle' + (teacherMode ? ' teacher' : ' student')}
-                title={teacherMode ? 'Teacher mode — click to switch to student view' : 'Student mode — click to enable teacher mode'}
+                title={teacherMode ? 'Teacher mode: click to switch to student view' : 'Student mode: click to enable teacher mode'}
                 onClick={() => setTeacherMode((m) => {
                   const next = !m;
                   if (next) {
@@ -3886,12 +3886,12 @@ function App() {
                 const entry = composeCuratedForWorksheet(lib.key);
                 if (entry) return (
                   <React.Fragment>
-                    <button type="button" className="sb-row" title="Copy the unlock code — entering it on any COMPOSE page adds this set to the sidebar"
+                    <button type="button" className="sb-row" title="Copy the unlock code. Entering it on any COMPOSE page adds this set to the sidebar"
                       onClick={() => { try { navigator.clipboard.writeText(entry.code); } catch (e) {} setFootCopied(true); setTimeout(() => setFootCopied(false), 1500); }}>
                       <span className="sb-ico" aria-hidden="true">{ico('hash', 14)}</span>
                       <span className="sb-row-label">{footCopied ? '✓ Code copied' : 'Code · '}{!footCopied && <span className="mono">{entry.code}</span>}</span>
                     </button>
-                    <button type="button" className="sb-row" title="QR code that unlocks this worksheet — scan or project it"
+                    <button type="button" className="sb-row" title="QR code that unlocks this worksheet, to scan or project"
                       onClick={() => setCodeEntry(entry)}>
                       <span className="sb-ico" aria-hidden="true">{ico('grid', 14)}</span>
                       <span className="sb-row-label">QR &amp; link</span>
@@ -3932,7 +3932,7 @@ function App() {
           {exPlace && <ExercisePlace nav={exPlace} />}
           {tier === 'instructor' && hosted && hosted.versionId && (
             <button type="button" className="ph-share-btn" disabled={shareBusy}
-              title="Share this hosted worksheet — unlock code + QR" aria-label="Share · code + QR"
+              title="Share this hosted worksheet: unlock code and QR" aria-label="Share · code + QR"
               onClick={() => shareVersionById(hosted.versionId)}>{shareBusy ? '⟳ …' : <>{icoL('share')}Share · code + QR</>}</button>
           )}
         </div>
@@ -4101,7 +4101,7 @@ function App() {
           <button type="button" className="tb-btn tb-back" onClick={() => setPage('practice')} title="Back to derivations">{'\u2039'} Derive</button>
         )}
         <button type="button" className={'tb-btn tb-ref' + (drawer === 'ref' ? ' on' : '')} aria-label="Open reference panel"
-          title="Reference — Lexicon, Rules, Notes" onClick={() => setDrawer(drawer === 'ref' ? null : 'ref')}>
+          title="Reference: Lexicon, Rules, Notes" onClick={() => setDrawer(drawer === 'ref' ? null : 'ref')}>
           {ico('book-open', 17)}<span className="tb-ref-label">Reference</span>{lexTodo > 0 && <span className="todo-dot" key={curKey}>{lexTodo}<span className="sr-only"> to write</span></span>}</button>
         {renderSettingsCog()}
       </div>
@@ -4418,7 +4418,7 @@ function App() {
             {rows.length === 0 && (
               <div className="pg-none">
                 <div className="pg-none-title">No worksheets unlocked yet</div>
-                <div className="pg-none-sub">Enter the code your instructor gave you and the worksheet — and your progress through it — appears here.</div>
+                <div className="pg-none-sub">Enter the code your instructor gave you and the worksheet appears here, with your progress through it.</div>
                 {isFullBuild && <button type="button" className="btn-ghost pg-unlock" onClick={() => setUnlockOpen(true)}>{icoL('unlock')}Unlock with a code</button>}
               </div>
             )}
@@ -4431,7 +4431,7 @@ function App() {
                 ? 'Clearing site data loses it, and it will not follow you to another device. Export a file as a backup' + (isFullBuild ? ', or create an account.' : '.')
                 : 'It follows you to any device you sign in on. A file export is still worth keeping as a backup.'}</div>
               {!anon && syncState === 'synced' && <div className="pg-synced">✓ Synced to your account</div>}
-              {!anon && syncState === 'error' && <div className="pg-sync-err">Could not reach the server just now — progress is safe in this browser and syncs when you are back online.</div>}
+              {!anon && syncState === 'error' && <div className="pg-sync-err">Could not reach the server just now. Your progress is safe in this browser and syncs when you are back online.</div>}
             </div>
             {anon && isFullBuild && <button type="button" className="btn btn-primary pg-signup" onClick={() => { setSigninMode('register'); setPage('signin'); }}>Create an account</button>}
           </div>
@@ -4712,12 +4712,12 @@ function App() {
       const entry = composeCuratedForWorksheet(lib.key);
       if (entry) return (
         <React.Fragment>
-          <button type="button" className="mb-row" title="Copy the unlock code — entering it on any COMPOSE page adds this set to the worksheet list"
+          <button type="button" className="mb-row" title="Copy the unlock code. Entering it on any COMPOSE page adds this set to the worksheet list"
             onClick={() => { try { navigator.clipboard.writeText(entry.code).catch(() => {}); } catch (e) {} setMbFootCopied(true); setTimeout(() => setMbFootCopied(false), 1500); }}>
             <span className="mb-row-glyph" aria-hidden="true">{ico('hash', 18)}</span>
             <span className="mb-row-label">{mbFootCopied ? '✓ Code copied' : 'Code · '}{!mbFootCopied && <span className="mono">{entry.code}</span>}</span>
           </button>
-          <button type="button" className="mb-row" title="QR code that unlocks this worksheet — scan or project it"
+          <button type="button" className="mb-row" title="QR code that unlocks this worksheet, to scan or project"
             onClick={() => setCodeEntry(entry)}>
             <span className="mb-row-glyph" aria-hidden="true">{ico('grid', 18)}</span>
             <span className="mb-row-label">QR &amp; link</span>
@@ -5385,7 +5385,7 @@ function App() {
                 ? <span className="ffs-err">{loadErr}</span>
                 : isStudentBuild
                   ? <span>Drag a worksheet onto this panel, or <button className="ffs-load-btn" onClick={() => { setLoadErr(null); if (fileInput.current) fileInput.current.click(); }}>choose a file…</button></span>
-                  : <span>Drag a <code className="mono">.compose.json</code> or <code className="mono">.compose-bundle.json</code> onto this panel to load it — or use <b>For instructors → Import worksheet…</b> in the sidebar.</span>}
+                  : <span>Drag a <code className="mono">.compose.json</code> or <code className="mono">.compose-bundle.json</code> onto this panel to load it, or use <b>For instructors → Import worksheet…</b> in the sidebar.</span>}
             </div>
           </div>
         </div>
