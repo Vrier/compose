@@ -447,7 +447,7 @@ async function main() {
     }
   }
   r = await req('GET', '/dash/', { raw: true });
-  contains('/dash offers the invite-code contact (S26)', r.text, 'tmurrays@tcd.ie');
+  contains('/dash offers the invite-code contact (S26)', r.text, 'tom.stephen64@gmail.com');
   contains('/dash links back to the site (S26)', r.text, 'dash-back');
   r = await req('GET', '/help/', { raw: true });
   contains('/help serves the student reference (S23)', r.text, 'How grading works');
@@ -525,10 +525,11 @@ async function main() {
   contains('about page points at the privacy page (S189)', r.text, '<a href="/privacy/">');
   r = await req('GET', '/privacy/', { raw: true });
   contains('the privacy page serves (S189)', r.text, '<h1>Privacy</h1>');
-  for (const [what, has] of [['who is responsible', 'is the controller'], ['how to reach him', 'mailto:tmurrays@tcd.ie'], ['the lawful bases', 'Article 6(1)(b)'],
+  for (const [what, has] of [['who is responsible', 'is the controller'], ['how to reach him', 'mailto:tom.stephen64@gmail.com'], ['the lawful bases', 'Article 6(1)(b)'],
     ['the legitimate interests', 'Article 6(1)(f)'], ['how long things are kept', 'unused for three years'], ['who else has the data', 'Hetzner Online GmbH'],
     ['the rights', 'object to the uses'], ['where to complain', 'Data Protection Commission'], ['what the browser keeps', 'sets no cookies'],
     ['automatic decisions', 'no decision about anyone is made automatically']]) contains('it says ' + what, r.text, has);
+  lacks('and no longer the address at Trinity (S194)', r.text, 'tmurrays@tcd.ie');
   lacks('and carries the version', r.text, '__VERSION__');
   lacks('and has no gap left to confirm', r.text, 'class="to-confirm"');
   r = await req('GET', '/sitemap.xml', { raw: true });

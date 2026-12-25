@@ -105,7 +105,7 @@
             {err && <div className="dash-err">{err}</div>}
             <button className="btn-primary dash-submit" disabled={busy}>{busy ? '…' : mode === 'login' ? 'Log in' : 'Register'}</button>
           </form>
-          {mode === 'register' && <div className="dash-note">Registration requires an invite code. No code yet? Email <a href="mailto:tmurrays@tcd.ie">tmurrays@tcd.ie</a>. No emails are sent by the server, so remember your password. Only the administrator can reset it. <a href="/privacy/" target="_blank" rel="noopener">Privacy: what is kept and why</a>.</div>}
+          {mode === 'register' && <div className="dash-note">Registration requires an invite code. No code yet? Email <a href="mailto:tom.stephen64@gmail.com">tom.stephen64@gmail.com</a>. No emails are sent by the server, so remember your password. Only the administrator can reset it. <a href="/privacy/" target="_blank" rel="noopener">Privacy: what is kept and why</a>.</div>}
         </div>
         <div className="dash-back">
           <a href="/">← compose.tstephen.com</a> · <a href="/guide/">instructor guide</a> · <a href="/about/">about</a> · <a href="/privacy/">privacy</a>
