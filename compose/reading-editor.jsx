@@ -337,7 +337,11 @@ function AutogenPanel({ result, onApply, onClose }) {
 /* ===========================================================================
    ReadingEditor — the tool
    =========================================================================== */
-function ReadingEditor({ markdown, onChange, onClose, onApplyAutogen, title, standalone, onSendToEditor }) {
+// S192: `version` makes it the editor of a hosted version's notes (VersionNotes in
+// app.jsx): no exercises are made from them, and what saves them stands at the foot.
+function ReadingEditor({ markdown, onChange, onClose, onApplyAutogen, title, standalone, onSendToEditor, version, foot }) {
+  const boxRef = React.useRef(null);
+  React.useEffect(() => { if (version && taRef.current) taRef.current.focus(); }, []);
   const taRef = React.useRef(null);
   const prevRef = React.useRef(null);
   const [autogen, setAutogen] = React.useState(null);
@@ -378,7 +382,8 @@ function ReadingEditor({ markdown, onChange, onClose, onApplyAutogen, title, sta
 
   return (
     <div className="modal-backdrop re-backdrop" onClick={onClose}>
-      <div className="modal re-modal" onClick={(e) => e.stopPropagation()}>
+      <div className="modal re-modal" ref={boxRef} role="dialog" aria-modal="true" aria-label={title ? 'Notes: ' + title : 'Notes'} onClick={(e) => e.stopPropagation()}
+        onKeyDown={version ? (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); } else if (window.composeKeepTabIn) window.composeKeepTabIn(e, boxRef.current); } : undefined}>
         <div className="re-head">
           <span className="re-ttl"><span className="ico">{ico('file-text', 16)}</span>Notes</span>
           <span className="re-sub">{standalone ? 'standalone draft, to send to the exercise editor when ready' : (title ? '“' + title + '”' : 'notes attached to this set')}</span>
@@ -386,7 +391,7 @@ function ReadingEditor({ markdown, onChange, onClose, onApplyAutogen, title, sta
           <div className="re-actions">
             <button className="btn-ghost" onClick={exportMd}>{icoL('download')}.md</button>
             <button className="btn-ghost" onClick={exportHtml}>{icoL('download')}.html</button>
-            <button className="btn btn-primary" onClick={runAutogen} title="Generate exercises from the tree + deriv/lexicon blocks in these notes">{icoL('zap')}Auto-generate exercises</button>
+            {!version && <button className="btn btn-primary" onClick={runAutogen} title="Generate exercises from the tree + deriv/lexicon blocks in these notes">{icoL('zap')}Auto-generate exercises</button>}
             <button className="icon-btn" onClick={onClose} aria-label="Close">✕</button>
           </div>
         </div>
@@ -403,10 +408,10 @@ function ReadingEditor({ markdown, onChange, onClose, onApplyAutogen, title, sta
               <button className="re-tool" onClick={() => insertAtCaret(SNIPPETS.gloss)}>＋ gloss</button>
               <button className="re-tool" onClick={() => insertAtCaret(SNIPPETS.ex)}>＋ examples</button>
             </div>
-            <textarea ref={taRef} className="re-ta" value={md} spellCheck={false}
+            <textarea ref={taRef} className="re-ta" value={md} spellCheck={false} aria-label="Notes, in Markdown and LaTeX"
               placeholder={'# Chapter 11 \u00b7 Events\n\nMarkdown skeleton + the LaTeX linguists already write: $\\lambda x. dog(x)$, \\den{dog}, \\ex \u2026 \\xe, \\begingl \u2026 \\endgl,\n\\begin{forest} [S [DP Gandalf] [VP sang]] \\end{forest}, \\begin{derivation} \u2026 \\end{derivation}.\n\nUse ## for sections that exercises can link to.'}
               onChange={(e) => onChange(e.target.value)} />
-            <div className="re-guide">
+            {!version && <div className="re-guide">
               <details>
                 <summary><span className="gi">▸</span> How auto-generate works</summary>
                 <div className="gbody">
@@ -417,7 +422,7 @@ function ReadingEditor({ markdown, onChange, onClose, onApplyAutogen, title, sta
                   <pre>## 11.6 Negation{'\n'}{'\n'}\begin{'{'}derivation{'}'}{'\n'}[[Gandalf]] = g          : e{'\n'}[[sing]]    = lambda e.sing(e) : &lt;v,t&gt;{'\n'}\end{'{'}derivation{'}'}{'\n'}{'\n'}\begin{'{'}forest{'}'}{'\n'}[S{'{'}~exists e[sing(e)]{'}'} [DP Gandalf] [VP [V sing]]]{'\n'}\end{'{'}forest{'}'}</pre>
                 </div>
               </details>
-            </div>
+            </div>}
           </div>
 
           {/* right: preview */}
@@ -427,16 +432,16 @@ function ReadingEditor({ markdown, onChange, onClose, onApplyAutogen, title, sta
               {!md.trim() && <div className="re-empty">Nothing to preview yet.</div>}
               <div ref={prevRef} />
             </div>
-            <div className="re-sections">
+            {!version && <div className="re-sections">
               <span className="re-sec-label">Sections</span>
               {sections.length
                 ? sections.map((s, i) => <span className="re-sec-chip" key={i}><span className="k">{s.key}</span>{s.title.replace(/^\s*§?\s*[0-9.]+\s*/, '')}</span>)
                 : <span className="re-sec-none">Add <code className="mono">## headings</code> so that exercises can anchor to them.</span>}
-            </div>
+            </div>}
           </div>
         </div>
 
-        <div className="re-foot">
+        {version ? foot : <div className="re-foot">
           <span className="hint">{standalone
             ? 'Auto-generate builds a full assignment; “Use in exercise editor” attaches these notes to a new set you can edit and save.'
             : 'Embedded in the set as the notes; exercises link to a section. Exports: .md, standalone .html, or inside the .json.'}</span>
@@ -445,7 +450,7 @@ function ReadingEditor({ markdown, onChange, onClose, onApplyAutogen, title, sta
             <button className="btn-ghost" onClick={onSendToEditor} title="Create a new exercise set with these notes attached and open it in the exercise editor">Use in exercise editor →</button>
           )}
           <button className="btn btn-primary" onClick={onClose}>{standalone ? 'Close' : 'Done'}</button>
-        </div>
+        </div>}
 
         {autogen && <AutogenPanel result={autogen}
           onApply={(res) => { const handled = onApplyAutogen && onApplyAutogen(res); setAutogen(null); if (!handled) onClose(); }}

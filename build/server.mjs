@@ -11,7 +11,7 @@
                                no server route reads it since S13.4/S40)
    server/pb_public/index.html the hosted root instance (full C&C companion)
    server/pb_public/dash/index.html
-                               the instructor dashboard (compose/dash.jsx)
+                               a stub: the old dashboard is My versions in the app (S192)
 
    Substitution notes for hooks: use split/join (never String.replace with a
    string 2nd arg — `$`-sequences in bundle JSON get mangled), and escape the
@@ -34,7 +34,6 @@ const OUT = process.env.COMPOSE_SERVER_OUT || 'server';
 export { IDENTITY_TOKEN, LIBRARY_TOKEN };
 
 const parts = buildParts(SRC);
-const sdk = fs.readFileSync('node_modules/pocketbase/dist/pocketbase.umd.js', 'utf8');
 
 /* qrcode ships no prebuilt browser bundle — bundle it here at build time
    (no CDN, zero runtime deps; S5/W5). Exposes window.QRCode. */
@@ -120,6 +119,8 @@ const stubPage = (title, dest) => `<!DOCTYPE html>
 const sandboxPage = stubPage('Editor sandbox', '/?editor=1');
 // S121: a short address for the feedback form, for print and for the page footers
 const feedbackPage = stubPage('Send feedback', '/?feedback=1');
+// S192: the instructor dashboard. All it did is on My versions in the app.
+const dashPage = stubPage('My versions', '/?versions=1');
 
 /* ---- 3b · Curated library entry points (S13) ----------------------------
    Stable, linkable, static pages: whole textbook bundles and per-chapter
@@ -148,11 +149,7 @@ function curatedPage(entry) {
   return stubPage(entry.title, '/?code=' + code);
 }
 
-/* ---- 4 · The dashboard (standalone page, own script chain) ------------- */
-const dashJs = esbuild.transformSync(fs.readFileSync(path.join(SRC, 'dash.jsx'), 'utf8'), {
-  loader: 'jsx', jsx: 'transform',
-  jsxFactory: 'React.createElement', jsxFragment: 'React.Fragment',
-}).code;
+
 
 /* ---- 4b · About / citation page (static) ------------------------------- */
 const aboutPage = `<!DOCTYPE html>
@@ -288,12 +285,10 @@ this tradition.</p>
 It runs on <a href="https://pocketbase.io">PocketBase</a> behind
 <a href="https://caddyserver.com">Caddy</a>. Its navigation icons are from
 <a href="https://feathericons.com">Feather</a> (MIT, © Cole Bemis).</p>
-<div class="about-foot">© ${COMPOSE_DATE} Thomas Stephen · <a href="/">Open the app</a> · <a href="/feedback/">Send feedback</a> · <a href="/dash/">Instructor dashboard</a> · <a href="/privacy/">Privacy</a></div>
+<div class="about-foot">© ${COMPOSE_DATE} Thomas Stephen · <a href="/">Open the app</a> · <a href="/feedback/">Send feedback</a> · <a href="/?versions=1">My versions (instructors)</a> · <a href="/privacy/">Privacy</a></div>
 </main>
 </body>
 </html>`;
-
-const lingdownJs = fs.readFileSync(path.join(SRC, 'lingdown.js'), 'utf8');
 
 /* ---- 4c · PWA: service worker, manifest, icon (S11/W16) ---------------- */
 // Cache name carries the version: every deploy activates a fresh cache and
@@ -359,30 +354,6 @@ const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <rect width="100" height="100" rx="18" fill="#efe7d6"/>
   <text x="50" y="68" font-family="Georgia, serif" font-size="56" fill="#b5532f" text-anchor="middle">&#955;</text>
 </svg>`;
-
-const dashPage = [
-  '<!DOCTYPE html>',
-  '<html lang="en" data-theme="parchment">',
-  '<head>',
-  '<meta charset="UTF-8" />',
-  '<meta name="viewport" content="width=device-width, initial-scale=1.0" />',
-  '<title>COMPOSE: Dashboard</title>',
-  lookHead,
-  '<link rel="icon" href="/icon.svg" type="image/svg+xml" />',
-  '<style>\n' + safe(parts.css) + '\n</style>',
-  '</head>',
-  '<body>',
-  '<div class="app-grain"></div>',
-  '<div id="root"></div>',
-  '<script>\n' + safe(parts.reactProd) + '\n</script>',
-  '<script>\n' + safe(parts.reactDomProd) + '\n</script>',
-  '<script>\n' + safe(sdk) + '\n</script>',
-  '<script>\n' + safe(qrLib) + '\n</script>',
-  '<script>\n' + safe(lingdownJs) + '\n</script>',
-  '<script>\n' + safe(dashJs) + '\n</script>',
-  '</body>',
-  '</html>',
-].join('\n');
 
 /* ---- 5 · Write ---------------------------------------------------------- */
 fs.mkdirSync(path.join(OUT, 'pb_public', 'dash'), { recursive: true });
@@ -488,7 +459,6 @@ ${OTHER_KEYS.length ? filesSection('Other worksheets', OTHER_KEYS) : ''}
 <li><a href="/?code=${CODE_BY_KEY.cc}">Coppock &amp; Champollion in the app</a> (code <code>${CODE_BY_KEY.cc}</code>) · <a href="/?code=${CODE_BY_KEY.hk}">Heim &amp; Kratzer</a> (code <code>${CODE_BY_KEY.hk}</code>) · <a href="/?code=${CODE_BY_KEY.aps}">Altshuler, Parsons &amp; Schwarzschild</a> (code <code>${CODE_BY_KEY.aps}</code>)<!--if:vfh--> · <a href="/?code=${CODE_BY_KEY.vfh}">von Fintel &amp; Heim</a> (code <code>${CODE_BY_KEY.vfh}</code>)<!--end:vfh--> · <a href="/?code=${CODE_BY_KEY.papers}">Classic papers</a> (code <code>${CODE_BY_KEY.papers}</code>)</li>
 <li><a href="/guide/">/guide</a>: instructor guide with screenshots: navigation, authoring, sharing codes, hosting</li>
 <li><a href="/help/">/help</a>: student reference: rules, symbols, grading · <a href="/help/guides/">/help/guides</a>: worked walkthroughs</li>
-<li><a href="/dash/">/dash</a>: instructor dashboard (invite-code registration): host your own versions</li>
 <li><a href="/about/">/about</a>: citation, credits, and how COMPOSE works</li>
 <li><a href="/feedback/">/feedback</a>: send a problem, a feature request or a question</li>
 <li><a href="/privacy/">/privacy</a>: what is kept about you, why and for how long</li>
@@ -624,7 +594,7 @@ const SITE = 'https://compose.tstephen.com';
 const sitemapUrls = ['/', '/about/', '/accessibility/', '/files/', '/guide/', '/help/', '/help/guides/', '/privacy/'];
 const sitemapXml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
   + sitemapUrls.map((u) => '  <url><loc>' + SITE + u + '</loc></url>').join('\n') + '\n</urlset>\n';
-const robotsTxt = 'User-agent: *\nAllow: /\nDisallow: /dash/\nDisallow: /edit/\nDisallow: /_/\nSitemap: ' + SITE + '/sitemap.xml\n';
+const robotsTxt = 'User-agent: *\nAllow: /\nDisallow: /edit/\nDisallow: /_/\nSitemap: ' + SITE + '/sitemap.xml\n';
 
 write('template.html', template);
 write('library.json', JSON.stringify(libraryMap(SRC)));

@@ -58,8 +58,7 @@ foot of Progress, For instructors (a signed-in instructor's only, `showInstr`),
 Feedback received (the owner's only, S145), Help, Settings and the account, the last three opening pop-ups beside the
 sidebar; S102, S104: the interface draws one icon set, `ICONS`/`Icon`/`ico()`/
 `icoL()` in components.jsx, Feather outlines and ⟦ ⟧ for truth conditions, and test/a11y.mjs checks every
-name the app uses is in it and that no pictographic emoji is left outside the
-legacy /dash) with drill-in exercises column, right
+name the app uses is in it and that no pictographic emoji is left) with drill-in exercises column, right
 reference panel (Lexicon/Rules/Notes), the derivation switches in a View menu
 in the tree's header (S99); the tree (S105, `layoutTree` in views.jsx) is laid
 out from each node's measured width with formulas wrapped at 220px, its rows as
@@ -159,7 +158,7 @@ address; since S100 the authoring rows show only to a signed-in instructor,
 and hosting stays instructor-only);
 `/v/:slug` = per-version student pages, kept as the no-account path
 (server-side template substitution, isolated localStorage via `island`);
-`/dash/` = legacy instructor dashboard (notes editing); `/edit/:id` =
+`/dash/` = a stub to My versions, `/?versions=1` (S192); `/edit/:id` =
 retired (S40): serves a "moved" page linking to `/?edit=<id>`; `/files/` =
 worksheet downloads + site map AND the app's content source; `/help/`
 (+`/help/guides/`, video walkthroughs) = student help (S23/S24); `/guide/`
@@ -973,6 +972,16 @@ editor's model; `editor.jsx` is its views.
 - `test/authoring.mjs` (in `npm test`) round-trips every library worksheet,
   compares the switches with the rules the app applies, and checks every message
   and that its repair repairs.
+
+## The notes of a version (S192)
+
+A hosted version has notes of its own (`versions.notes`), which its students read in the
+Notes tab of the worksheets that have no reading. `VersionNotes` in app.jsx edits them from
+My versions, in `ReadingEditor` with `version` set: nothing there makes exercises, and
+`foot` holds what saves them. Saving fetches the record first and asks when its notes are
+others than those opened. It compares the notes and nothing else, since a student who joins
+changes the record's `updated`. The old dashboard at `/dash` (dash.jsx) is gone with it;
+all it did is on My versions, renaming too.
 
 ## Finding a worksheet (S138)
 

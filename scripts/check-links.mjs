@@ -6,7 +6,7 @@
 
    Checks, against server/pb_public:
      1. every href/src in every built .html resolves to a built file or a
-        known dynamic route (/dash /edit /v /_ /api);
+        known dynamic route (/edit /v /_ /api);
      2. /files lists every compose/exercises worksheet, and the downloadable
         copies in files/worksheets/ match the source directory exactly;
      3. sitemap.xml ↔ built index.html pages agree in both directions.
@@ -18,7 +18,7 @@ import path from 'node:path';
 import { RENAMED, isHeld } from '../build/curated-map.mjs';
 
 const ROOT = 'server/pb_public';
-const DYNAMIC = ['/dash', '/edit/', '/v/', '/_/', '/api/'];
+const DYNAMIC = ['/edit/', '/v/', '/_/', '/api/'];
 let bad = 0;
 const fail = (msg) => { console.log('  ✗ ' + msg); bad++; };
 
@@ -51,7 +51,7 @@ for (const pg of pages) {
     let p = url.split('#')[0].split('?')[0];
     if (!p) continue;
     if (!p.startsWith('/')) p = path.posix.normalize(path.posix.join(path.posix.dirname(rel), p));
-    if (DYNAMIC.some((d) => p.startsWith(d)) || ['/dash', '/edit', '/_'].includes(p.replace(/\/$/, ''))) continue;
+    if (DYNAMIC.some((d) => p.startsWith(d)) || ['/edit', '/_'].includes(p.replace(/\/$/, ''))) continue;
     checked++;
     if (!exists(p)) fail(`broken link in ${rel}: ${url}`);
   }
@@ -84,7 +84,6 @@ const built = new Set();
     }
   }
 })(ROOT);
-built.delete('/dash/');
 for (const u of smUrls) if (!built.has(u)) fail(`sitemap lists unbuilt page ${u}`);
 for (const b of built) if (!smUrls.has(b) && !b.startsWith('/files/worksheets')) fail(`built page missing from sitemap: ${b}`);
 console.log(`sitemap: ${smUrls.size} urls, two-way consistent${bad ? '' : ' ✓'}`);
