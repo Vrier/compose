@@ -702,8 +702,8 @@ kratzer-modality/g7/i-d1	If the door opens, the bell rings. (material implicatio
 kratzer-modality/g7/i-d2	If the door opens, the bell rings. (strict implication)
 kratzer-modality/g7/i-d3	If the door opened, the bell would ring. (counterfactual)
 kratzer-modality/g8/i-d1	Probably, Michl is the murderer. (Kratzer 1991)
-kratzer-modality/g8/i-d2	If Kastenjakl has an alibi, then if Michl was in the village, he must be the murderer.
-kratzer-modality/g8/i-d3	If Kastenjakl has an alibi and Michl was in the village, he must be the murderer.
+kratzer-modality/g8/i-d2	If Kastenjakl has an alibi, then if Michl was in the village, Michl must be the murderer.
+kratzer-modality/g8/i-d3	If Kastenjakl has an alibi and Michl was in the village, Michl must be the murderer.
 krifka-nominal-reference/g1/i-d1	two girls
 krifka-nominal-reference/g1/i-d2	cows
 krifka-nominal-reference/g1/i-d3	five ounces of gold
@@ -760,6 +760,7 @@ partee-rooth-conj/g1/i-d1	John walks and talks.
 partee-rooth-conj/g2/i-d1	John and every woman arrived.
 partee-rooth-conj/g2/i-d2	The teacher and every student arrived.
 partee-rooth-conj/g3/i-d1	John needed and bought a car.
+partee-rooth-conj/g3/i-d2	John needed and bought a car. (any car needed, one bought)
 partee-triangle/g1/i-d1	John walks.
 partee-triangle/g1/i-d2	Mary is tall.
 partee-triangle/g1/i-d3	Every man walks.

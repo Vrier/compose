@@ -44,9 +44,16 @@ Partee's summary (2008, Lecture 4, §1) of the paper's claim, verbatim: "It is
 argued in Partee and Rooth (1983) that this is the correct type for intensional
 verbs like seek and need, but not for extensional verbs, which form the great
 majority, like love, eat, hit, buy", where "this" is the quantifier-taking TV
-type ⟨⟨⟨e,t⟩,t⟩,⟨e,t⟩⟩. Their higher-type analysis of intensional verbs with
-lowering as the default is omitted here; see the PTQ Part B worksheet for the
-machinery it presupposes.
+type ⟨⟨⟨e,t⟩,t⟩,⟨e,t⟩⟩.
+
+Two verbs of one type are conjoined at that type. For two extensional verbs this gives one
+object for both, as in *caught and ate a fish*. When an intensional verb is joined with an extensional
+one, the extensional verb is lifted to the higher type, λT.λx.T(λy.buy(x,y)), and the object goes to
+each of them. The second item has this analysis. John needed a car, with no car in particular
+in question, and there is a car that he bought.
+
+Rendering note: *need* takes the quantifier here in the place of its intension, since the worksheet has no
+worlds. The PTQ Part B worksheet has the intensions.
 
 \ex John needed and bought a car.
 \xe

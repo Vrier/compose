@@ -217,7 +217,7 @@
     {
       "id": "g4",
       "title": "D. Assertion and the context",
-      "instructions": "A context is represented by the set of worlds that the speakers take to be open, c1. An assertion leaves in the set the worlds where the asserted proposition is true. ASSERT takes the proposition and then the context. In the last item the disjunction is asserted first and the conditional second. If the context leaves open that the butler is innocent and every selection stays within it, as the paper asks, the second step takes no more worlds away. This is why the inference is reasonable.",
+      "instructions": "A context is represented by the set of worlds that the speakers take to be open, c1. An assertion leaves in the set the worlds where the asserted proposition is true. ASSERT takes the proposition and then the context. In the last item the disjunction is asserted first and the conditional second. Suppose that the first context leaves open that the gardener did it and the butler did not, and that a selection from a world of the new context stays within the new context, as the paper asks. Then the second step takes no more worlds away. This is why the inference is reasonable.",
       "derivations": [
         {
           "id": "d1",

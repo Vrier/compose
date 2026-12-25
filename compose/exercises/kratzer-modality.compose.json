@@ -410,7 +410,7 @@
     {
       "id": "g5",
       "title": "E. Facts and ideals",
-      "instructions": "The modal base has the relevant circumstances, and the ordering source a law or somebody's wishes. In the last two items the circumstances are that I become mayor only if I go to the pub. In the second item becoming mayor is all I want, and the sentence is true. In the third I want to become mayor and to stay away from the pub. The sentence is false, because no accessible world has both. With one background for facts and wishes together it would come out true.",
+      "instructions": "The modal base has the relevant circumstances, and the ordering source a law or somebody's wishes. In the last two items the circumstances are that I become mayor only if I go to the pub. In the second item becoming mayor is all I want, and the sentence is true. In the third I want to become mayor and to stay away from the pub. The sentence is false, because no accessible world has both. The author's earlier theory put facts and wishes in one background and looked at its largest consistent subsets. On that theory the sentence is true.",
       "derivations": [
         {
           "id": "d1",
@@ -546,7 +546,7 @@
         {
           "id": "d2",
           "tree": "[.S [.M [.M [.f [.CP if [.S [.DP Kastenjakl ] [.VP have-an-alibi ] ] ] [.f [.CP if [.S [.DP Michl ] [.VP be-in-the-village ] ] ] KNOWN ] ] must ] NORMAL ] [.S [.DP Michl ] [.VP be-the-murderer ] ] ]",
-          "sentence": "If Kastenjakl has an alibi, then if Michl was in the village, he must be the murderer.",
+          "sentence": "If Kastenjakl has an alibi, then if Michl was in the village, Michl must be the murderer.",
           "targets": [
             "Au[acc(Lq.[[known(w0,q) ∨ q = (Lw.village(w,mi))] ∨ q = (Lw.alibi(w,kj))],u) -> Ev[acc(Lq.[[known(w0,q) ∨ q = (Lw.village(w,mi))] ∨ q = (Lw.alibi(w,kj))],v) & leq(normal(w0),v,u) & Az[[acc(Lq.[[known(w0,q) ∨ q = (Lw.village(w,mi))] ∨ q = (Lw.alibi(w,kj))],z) & leq(normal(w0),z,v)] -> murderer(z,mi)]]]"
           ],
@@ -557,7 +557,7 @@
         {
           "id": "d3",
           "tree": "[.S [.M [.M [.f [.CP if [.S [.S [.DP Kastenjakl ] [.VP have-an-alibi ] ] [.S and [.S [.DP Michl ] [.VP be-in-the-village ] ] ] ] ] KNOWN ] must ] NORMAL ] [.S [.DP Michl ] [.VP be-the-murderer ] ] ]",
-          "sentence": "If Kastenjakl has an alibi and Michl was in the village, he must be the murderer.",
+          "sentence": "If Kastenjakl has an alibi and Michl was in the village, Michl must be the murderer.",
           "targets": [
             "Au[acc(Lq.[known(w0,q) ∨ q = (Lw.[alibi(w,kj) & village(w,mi)])],u) -> Ev[acc(Lq.[known(w0,q) ∨ q = (Lw.[alibi(w,kj) & village(w,mi)])],v) & leq(normal(w0),v,u) & Az[[acc(Lq.[known(w0,q) ∨ q = (Lw.[alibi(w,kj) & village(w,mi)])],z) & leq(normal(w0),z,v)] -> murderer(z,mi)]]]"
           ],

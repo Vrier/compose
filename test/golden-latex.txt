@@ -2544,6 +2544,7 @@ partee-rooth-conj | i-d1 | F |
 partee-rooth-conj | i-d1 | UNSOLVED
 partee-rooth-conj | i-d2 | UNSOLVED
 partee-rooth-conj | i-d1 | UNSOLVED
+partee-rooth-conj | i-d2 | \mathit{need\_Q}(j, \lambda Y.\exists x.\mathit{car}(x) \land Y(x)) \land (\exists y.\mathit{car}(y) \land \mathit{buy}(j, y))
 partee-triangle | i-d1 | \mathit{walk}(j)
 partee-triangle | i-d1 | F | % ============================================================
 partee-triangle | i-d1 | F | % COMPOSE derivation export — compose.tstephen.com

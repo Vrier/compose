@@ -117,7 +117,7 @@ most cats* is out.
 
 *Most* is the paper's chief example of a determiner beyond first-order logic. *Most students walk*
 says that more students walk than do not. No formula with `∀x` and `∃x` over all individuals says
-this, whatever connective is put between *student* and *walk*. As a relation between two sets it is as simple
+this (the paper's proof is for *more than half*), whatever connective is put between *student* and *walk*. As a relation between two sets it is as simple
 as the others.
 
 Rendering note: `|P|` is the number of things in P.
