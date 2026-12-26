@@ -1103,9 +1103,27 @@ async function main() {
   r = await req('GET', '/api/collections/progress/records?perPage=50', { token: TSTU });
   const mine = r.json.items || [];
   expect('it has twelve at most, its own', mine.length === 12, mine.length);
-  r = await req('PATCH', `/api/collections/progress/records/${mine[0].id}`, { token: TSTU, body: { user: AID, data: { a: 2 } } });
-  expect('a progress record still saves', r.status === 200 && r.json.data.a === 2, r.text.slice(0, 160));
+  r = await req('PATCH', `/api/collections/progress/records/${mine[0].id}`, { token: TSTU, body: { user: AID, data: { a: 'ta' } } });
+  expect('a progress record still saves', r.status === 200 && r.json.data.a === 'ta', r.text.slice(0, 160));
   expect('and stays with the account that made it', r.json && r.json.user === STUID, r.text.slice(0, 160));
+  // S198: two browsers that know nothing of each other
+  const saves = async (data, token = TSTU) => (await req('PATCH', `/api/collections/progress/records/${mine[0].id}`, { token, body: { data } }));
+  r = await saves({ a: 'tb', b: 'ta' });
+  expect('what a browser sends is joined with what the account holds', r.json && r.json.data.a === 'ta tb' && r.json.data.b === 'ta', r.text.slice(0, 200));
+  r = await saves({ c: 'tc' });
+  expect('and what it does not mention stays', r.json && r.json.data.a === 'ta tb' && r.json.data.b === 'ta' && r.json.data.c === 'tc', r.text.slice(0, 200));
+  r = await saves({ a: 'r1' });
+  r = await saves({ a: 'ta' });
+  expect('a reset holds against a browser that has not heard of it', r.json && r.json.data.a === 'r1', r.text.slice(0, 200));
+  r = await saves({ a: 'r1 ta' });
+  expect('and what is solved after it counts', r.json && r.json.data.a === 'r1 ta', r.text.slice(0, 200));
+  const both = await Promise.all(Array.from({ length: 12 }, (_, i) => saves({ ['k' + i]: 'ta' })));
+  r = await req('GET', `/api/collections/progress/records/${mine[0].id}`, { token: TSTU });
+  expect('twelve saves at once all arrive', both.every((x) => x.status === 200) && Array.from({ length: 12 }, (_, i) => i).every((i) => r.json.data['k' + i] === 'ta'), r.text.slice(0, 300));
+  r = await saves(Object.fromEntries(Array.from({ length: 9000 }, (_, i) => ['class:abcdefgh:worksheet/g' + i + '/i-a', 'tabcdefg'])));
+  expect('a record too large is refused as before', r.status === 400, r.status + ' ' + r.text.slice(0, 200));
+  r = await saves([1, 2]);
+  expect('anything but ticks changes nothing', r.status === 200 && r.json.data.c === 'tc', r.text.slice(0, 200));
   r = await req('POST', '/api/collections/drafts/records', { token: TSTU, body: { user: STUID, title: 'x', text: 'y' } });
   expect('nobody writes to drafts', r.status === 403 || r.status === 400, r.status);
 
