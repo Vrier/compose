@@ -1643,7 +1643,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const [hintStage, setHintStage] = useState(0);
   hintStageRef.current = hintStage;
   useEffect(() => { setHintStage(0); }, [problem]);
-  // S201: a phone shows one hint at a time, the newest once it is asked for, and folds it to one line
+  // S201, S203: one hint shows at a time, the newest once it is asked for, and folds it to one line
   const [hintAt, setHintAt] = useState(0);
   const [hintOpen, setHintOpen] = useState(true);
   const hintsOut = hintList ? Math.min(hintStage, hintList.length) : 0;
@@ -2475,7 +2475,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         </div>
         {beforeReset && !shown && <ResetNotice what="derivation" onUndo={undoReset} />}
         {mismatchNote && <p className="prob-sent-text mismatch-note">{mismatchNote}</p>}
-        {hintList && hintStage > 0 && phone && (() => {
+        {hintList && hintStage > 0 && (() => {
           const at = Math.min(hintAt, hintsOut - 1), turn = (to) => { setHintAt(to); setLive('Hint ' + (to + 1) + '. ' + hintList[to]); };
           return (
             <div className="hint-one" role="group" aria-label="Hints">
@@ -2492,13 +2492,6 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             </div>
           );
         })()}
-        {hintList && hintStage > 0 && !phone && (
-          <div className="hint-list">
-            {hintList.slice(0, Math.min(hintStage, hintList.length)).map((h, i) => (
-              <div key={i} className="feedback info hint-item"><span className="fi">{ico('lightbulb', 16)}</span><span><b>Hint {i + 1}.</b> <Glossed text={h} /></span></div>
-            ))}
-          </div>
-        )}
         <div className="prob-instr">
           {problem.instructions && <span className="prob-sent-text">{problem.instructions}</span>}
           {store ? (
