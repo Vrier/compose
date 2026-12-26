@@ -14,6 +14,8 @@
      C. REDUCED — LCFormat.judgeAnswer accepts every step's answer as the app
         prints it, and sends the formula the step starts from back to be
         reduced wherever there is something to reduce (S116).
+     D. THE WORKED ANSWER — Show answer works a derivation that needs type shifts
+        too (LCFormat.solveShifted, S195), and never to another meaning.
 
    No external dependencies.
    =========================================================================== */
@@ -106,6 +108,26 @@ for (const f of fs.readdirSync(EX).filter((x) => x.endsWith('.compose.json')).so
   }
 }
 ok(unreduced > 500, 'the library has steps to reduce', unreduced);
+
+/* ---- D. the worked answer where a shift is part of it ----------------------- */
+let byShift = 0;
+for (const f of fs.readdirSync(EX).filter((x) => x.endsWith('.compose.json')).sort()) {
+  const read = F.parseFile(fs.readFileSync(path.join(EX, f), 'utf8'), f), set = read.set || read;
+  if (set.idiom) continue;
+  E.setNotation(set.notation || 'cc');
+  const allow = window.LCData.defaultAllowed(set);
+  for (const p of set.groups.flatMap((g) => g.problems)) {
+    if (!p.tree || p.composes === false) continue;
+    const root = F.parseTree(p.tree), goals = (p.targets || []).map((t) => F.readTarget(set, t).term).filter(Boolean);
+    if (F.solveTree(root, set)[root.id]) continue;
+    const full = F.solveShifted(root, set, allow, goals);
+    if (!full) continue;
+    byShift++;
+    ok(!goals.length || goals.some((t) => F.meetsTarget(full[root.id].term, t) === true), f + ' ' + p.id + ': the worked answer is another meaning', E.toStr(full[root.id].term));
+    ok(Object.keys(full).every((id) => !full[id].shifted || allow.shift[full[id].op]), f + ' ' + p.id + ': a shift the worksheet does not have');
+  }
+}
+ok(byShift >= 102, 'the derivations worked with type shifts', byShift);
 ok(phrases >= 35, 'the library has its phrases', phrases);
 
 /* ---- chosen cases ---------------------------------------------------------- */
