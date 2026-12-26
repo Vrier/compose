@@ -1764,7 +1764,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   function revealSolution() {
     study('show', {});
     const steps = new Set(layout.nodes.filter(({ node }) => node.children && node.children.length).map(({ node }) => node.id));
-    effectiveSetMeanings(Rd.give(shownSolution, (id) => steps.has(id)));
+    // S195: where the rules alone do not reach the root, with the type shifts the worksheet has
+    const open1 = (problem.targets || []).filter((t, i) => !(store && store.found.some((f) => f.t === i))).map((t) => window.LCFormat.readTarget(set, t).term).filter(Boolean);
+    const withShifts = !shownSolution[root.id] && !failSet.size ? window.LCFormat.solveShifted(root, set, allow, open1) : null;
+    effectiveSetMeanings(Rd.give(withShifts || shownSolution, (id) => steps.has(id)));
     setSelected(null); setFb(null);
     setSingleFb(null);
   }
