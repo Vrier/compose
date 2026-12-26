@@ -421,7 +421,10 @@
           "tree": "[.EP ∃_e [.VP [.VP [.ΘP Agent Jack ] sang ] quietly ] ]",
           "targets": [
             "[∃e: Event(e)](((Agent(Jack) ⊓ Sang) ⊓ Quiet)(e))"
-          ]
+          ],
+          "reading": {
+            "section": "4.6"
+          }
         },
         {
           "id": "d2",
@@ -429,7 +432,10 @@
           "tree": "[.EP ∃_e [.VP [.VP [.ΘP Agent Jack ] walked ] noisily ] ]",
           "targets": [
             "[∃e: Event(e)](((Agent(Jack) ⊓ Walked) ⊓ Noisy)(e))"
-          ]
+          ],
+          "reading": {
+            "section": "4.6"
+          }
         },
         {
           "id": "d3",
@@ -437,7 +443,10 @@
           "tree": "[.EP ∃_e [.VP [.VP [.ΘP Agent Jack ] smiled ] broadly ] ]",
           "targets": [
             "[∃e: Event(e)](((Agent(Jack) ⊓ Smiled) ⊓ Broadly)(e))"
-          ]
+          ],
+          "reading": {
+            "section": "4.6"
+          }
         }
       ]
     },
@@ -452,7 +461,10 @@
           "tree": "[.EP ∃_e [.VP [.VP [.ΘP Agent Jack ] cried ] [.PP on February-4-2000 ] ] ]",
           "targets": [
             "[∃e: Event(e)](((Agent(Jack) ⊓ Cried) ⊓ On(Feb42000))(e))"
-          ]
+          ],
+          "reading": {
+            "section": "4.6"
+          }
         },
         {
           "id": "d2",
@@ -460,7 +472,10 @@
           "tree": "[.EP ∃_e [.VP [.VP [.VP [.ΘP Agent Jack ] cried ] quietly ] [.PP on February-4-2000 ] ] ]",
           "targets": [
             "[∃e: Event(e)]((((Agent(Jack) ⊓ Cried) ⊓ Quiet) ⊓ On(Feb42000))(e))"
-          ]
+          ],
+          "reading": {
+            "section": "4.6"
+          }
         }
       ]
     },
@@ -475,7 +490,10 @@
           "tree": "[.EP ∃_e [.VP [.PP On July-11 ] [.VP [.ΘP Agent Nadir ] [.V′ clumsily [.V′ assembled [.ΘP Patient [.DP a_x [.NP metal bookcase ] ] ] ] ] ] ] ]",
           "targets": [
             "[∃x: (Metal ⊓ Bookcase)(x)]([∃e: Event(e)]((On(July11) ⊓ (Agent(Nadir) ⊓ (Clumsy ⊓ (Assembled ⊓ Patient(x)))))(e)))"
-          ]
+          ],
+          "reading": {
+            "section": "4.6"
+          }
         },
         {
           "id": "d2",
@@ -483,7 +501,10 @@
           "tree": "[.EP ∃_e [.VP [.VP [.ΘP Agent Nadir ] [.V′ assembled [.ΘP Patient [.DP a_x bookcase ] ] ] ] [.PP on July-11 ] ] ]",
           "targets": [
             "[∃x: Bookcase(x)]([∃e: Event(e)](((Agent(Nadir) ⊓ (Assembled ⊓ Patient(x))) ⊓ On(July11))(e)))"
-          ]
+          ],
+          "reading": {
+            "section": "4.6"
+          }
         }
       ]
     },
@@ -498,7 +519,10 @@
           "tree": "[.EP ∃_e [.VP [.ΘP Agent Nixon ] [.V′ closed [.ΘP Patient UCLA ] ] ] ]",
           "targets": [
             "[∃e: Event(e)]((Agent(Nixon) ⊓ (Closed ⊓ Patient(UCLA)))(e))"
-          ]
+          ],
+          "reading": {
+            "section": "4.6"
+          }
         },
         {
           "id": "d2",
@@ -506,7 +530,10 @@
           "tree": "[.EP ∃_e [.VP [.ΘP Agent Jack ] [.V′ observed [.ΘP Patient [.DP the_x [.NP [.N′ closing [.PP of UCLA ] ] [.PP by Nixon ] ] ] ] ] ] ]",
           "targets": [
             "[The x: ((Closing ⊓ Of(UCLA)) ⊓ By(Nixon))(x)]([∃e: Event(e)]((Agent(Jack) ⊓ (Observed ⊓ Patient(x)))(e)))"
-          ]
+          ],
+          "reading": {
+            "section": "4.6"
+          }
         }
       ]
     },
@@ -521,7 +548,10 @@
           "tree": "[.NegP not [.EP ∃_e [.VP [.VP [.ΘP Agent Aparajita ] [.V′ praise [.ΘP Patient Baboloki ] ] ] loudly ] ] ]",
           "targets": [
             "¬([∃e: Event(e)](((Agent(Aparajita) ⊓ (Praise ⊓ Patient(Baboloki))) ⊓ Loud)(e)))"
-          ]
+          ],
+          "reading": {
+            "section": "4.7"
+          }
         },
         {
           "id": "d2",
@@ -530,7 +560,10 @@
           "targets": [
             "not > every: ¬([∀x: Passenger(x)]([∃e: Event(e)](((Agent(x) ⊓ Run) ⊓ Quick)(e))))",
             "every > not: [∀x: Passenger(x)](¬([∃e: Event(e)](((Agent(x) ⊓ Run) ⊓ Quick)(e))))"
-          ]
+          ],
+          "reading": {
+            "section": "4.7"
+          }
         }
       ]
     },
@@ -546,7 +579,10 @@
           "targets": [
             "a > every: [∃x: Gift(x)]([∀y: Student(y)]([∃e: Event(e)]((Agent(Baboloki) ⊓ ((Bought ⊓ Patient(x)) ⊓ For(y)))(e))))",
             "every > a: [∀y: Student(y)]([∃x: Gift(x)]([∃e: Event(e)]((Agent(Baboloki) ⊓ ((Bought ⊓ Patient(x)) ⊓ For(y)))(e))))"
-          ]
+          ],
+          "reading": {
+            "section": "4.7"
+          }
         },
         {
           "id": "d2",
@@ -555,7 +591,10 @@
           "targets": [
             "no > every: [No x: Manager(x)]([∀y: (Athlete ⊓ From(Miami))(y)]([∃e: Event(e)]((Agent(x) ⊓ (Called ⊓ Patient(y)))(e))))",
             "every > no: [∀y: (Athlete ⊓ From(Miami))(y)]([No x: Manager(x)]([∃e: Event(e)]((Agent(x) ⊓ (Called ⊓ Patient(y)))(e))))"
-          ]
+          ],
+          "reading": {
+            "section": "4.7"
+          }
         },
         {
           "id": "d3",
@@ -564,7 +603,10 @@
           "targets": [
             "no > every: [No x: Manager(x)]([∀y: Athlete(y)]([∃e: Event(e)]((Agent(x) ⊓ ((Called ⊓ Patient(y)) ⊓ From(Miami)))(e))))",
             "every > no: [∀y: Athlete(y)]([No x: Manager(x)]([∃e: Event(e)]((Agent(x) ⊓ ((Called ⊓ Patient(y)) ⊓ From(Miami)))(e))))"
-          ]
+          ],
+          "reading": {
+            "section": "4.7"
+          }
         }
       ]
     },
@@ -579,9 +621,16 @@
           "tree": "[.EP [.EP [.DP at-least-one_x politician ] [.EP ∃_e [.VP [.ΘP Agent x ] [.V′ carefully [.V′ avoided [.ΘP Patient Arash ] ] ] ] ] ] and [.EP [.DP no_z doctor ] [.EP ∃_e [.VP [.ΘP Agent z ] [.V′ spoke [.PP to him_y ] ] ] ] ] ]",
           "targets": [
             "([∃x: Politician(x)]([∃e: Event(e)]((Agent(x) ⊓ (Careful ⊓ (Avoided ⊓ Patient(Arash))))(e))) & [No z: Doctor(z)]([∃e: Event(e)]((Agent(z) ⊓ (Spoke ⊓ To(y)))(e))))"
-          ]
+          ],
+          "reading": {
+            "section": "4.7"
+          }
         }
       ]
     }
-  ]
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapter 4 · Adverbial modifiers\n\nAn adverb or a prepositional phrase beside a verb is a predicate of the event that the verb describes.\n\n## 4.6 Adverbs as predicates of events\n\n*quietly* ⇝ `Quiet`, a one-place predicate of events. A preposition translates as a two-place predicate, so\n`On(July11)` is a one-place predicate of events. PredCon joins either to the VP or to V′.\n\n*Jack sang quietly* and *Jack walked noisily* do not entail *Jack sang noisily*. Chapter 3 predicted that they\ndo, since its adverbs described Jack (§3.4). Now each formula has an event quantifier of its own, and nothing\nsays that the two events are the same. Exercise (4.11) calls the bad inference a *jump argument*.\n\nA conjunct can be dropped: `(π ⊓ π′)(e)` entails `π(e)`. *On July 11, Nadir clumsily assembled a metal\nbookcase* entails *Nadir assembled a bookcase on July 11* (exercise (4.13)).\n\nGroup A: PredCon at the lower VP, then with the adverb at the higher one (figure 4.19).\n\nGroup B: *February 4, 2000* names a day and translates as the constant `Feb42000`.\n\nGroup C: raise the object to EP. Compare the two translations conjunct by conjunct.\n\nGroup D: *closing* is a noun and *closed* a verb, and each is a predicate of events. In the second tree raise\nthe phrase headed by *the* to EP.\n\n## 4.7 Sentences of the chapter summary\n\nThe summary of the chapter lists these sentences as ones that its grammar should cover.\n\nGroup E: *not* is above EP and the adverb below it, so the negation has the adverb in its scope. In the second\nsentence adjoin the determiner phrase to EP or to NegP.\n\nGroup F: raise both determiner phrases to EP, in either order. *from Miami* describes the athlete inside the\nNP, and the calling where it is attached to V′. Two attachments and two scopes give the four translations\nthat the book asks for.\n\nGroup G: Conjunction (61) joins two formulas, so each clause is an EP with its determiner phrase raised.\n$\\text{him}_y$ is free. The first conjunct mentions Arash, which can pair *y* with him in the context lexicon.\n"
+  }
 }

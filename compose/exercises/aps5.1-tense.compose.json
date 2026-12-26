@@ -288,7 +288,10 @@
           "tree": "[.TP Past [.EP ∃_e [.VP [.ΘP Patient Jack ] fall ] ] ]",
           "targets": [
             "[∃e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"
-          ]
+          ],
+          "reading": {
+            "section": "5.1.3"
+          }
         },
         {
           "id": "d2",
@@ -296,7 +299,10 @@
           "tree": "[.TP [.EP ∃_e [.VP [.ΘP Patient Jack ] fell ] ] [.TP Past e ] ]",
           "targets": [
             "[∃e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"
-          ]
+          ],
+          "reading": {
+            "section": "5.1.3"
+          }
         }
       ]
     },
@@ -311,7 +317,10 @@
           "tree": "[.TP [.EP ∃_e [.VP [.ΘP Patient Jack ] falling ] ] [.TP [.EP ∃_s [.VP be_PROG e ] ] [.TP Past s ] ] ]",
           "targets": [
             "[∃e: (Patient(Jack) ⊓ Fall)(e)]([∃s: InProgress(e)(s)](Past(s)))"
-          ]
+          ],
+          "reading": {
+            "section": "5.2.2"
+          }
         }
       ]
     },
@@ -326,7 +335,10 @@
           "tree": "[.TP [.EP ∃_e [.VP [.ΘP Agent Jack ] spoken ] ] [.TP [.EP ∃_s [.VP have_PERF e ] ] [.TP Pres s ] ] ]",
           "targets": [
             "[∃e: (Agent(Jack) ⊓ Speak)(e)]([∃s: Completed(e)(s)](Pres(s)))"
-          ]
+          ],
+          "reading": {
+            "section": "5.3.1"
+          }
         }
       ]
     },
@@ -338,7 +350,10 @@
         {
           "id": "d1",
           "sentence": "Jack didn't fall. (part [A])",
-          "tree": "[.TP [.EP ∃_e [.VP [.ΘP Patient Jack ] fall ] ] [.TP Past [.NegP not e ] ] ]"
+          "tree": "[.TP [.EP ∃_e [.VP [.ΘP Patient Jack ] fall ] ] [.TP Past [.NegP not e ] ] ]",
+          "reading": {
+            "section": "5.1.3"
+          }
         },
         {
           "id": "d2",
@@ -346,7 +361,10 @@
           "tree": "[.TP [.NegP NOT_e [.VP [.ΘP Patient Jack ] fall ] ] [.TP Past e ] ]",
           "targets": [
             "[No e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"
-          ]
+          ],
+          "reading": {
+            "section": "5.1.3"
+          }
         }
       ]
     },
@@ -361,7 +379,10 @@
           "tree": "[.TP Past [.EP ∃_s [.VP be_PROG [.EP ∃_e [.VP [.ΘP Patient Jack ] falling ] ] ] ] ]",
           "targets": [
             "[∃e: (Patient(Jack) ⊓ Fall)(e)]([∃s: InProgress(e)(s)](Past(s)))"
-          ]
+          ],
+          "reading": {
+            "section": "5.2.2"
+          }
         },
         {
           "id": "d2",
@@ -369,7 +390,10 @@
           "tree": "[.TP Pres [.EP ∃_s [.VP have_PERF [.EP ∃_e [.VP [.ΘP Agent Jack ] spoken ] ] ] ] ]",
           "targets": [
             "[∃e: (Agent(Jack) ⊓ Speak)(e)]([∃s: Completed(e)(s)](Pres(s)))"
-          ]
+          ],
+          "reading": {
+            "section": "5.3.1"
+          }
         }
       ]
     },
@@ -384,7 +408,10 @@
           "tree": "[.TP will [.EP ∃_s [.VP [.ΘP Hold Jack ] [.V′ like [.ΘP Theme Jill ] ] ] ] ]",
           "targets": [
             "[∃s: (Hold(Jack) ⊓ (Like ⊓ Theme(Jill)))(s)](Fut(s))"
-          ]
+          ],
+          "reading": {
+            "section": "5.1.1"
+          }
         },
         {
           "id": "d2",
@@ -392,7 +419,10 @@
           "tree": "[.TP Pres [.EP ∃_s [.VP [.ΘP Hold Jack ] [.V′ know [.ΘP Theme Jill ] ] ] ] ]",
           "targets": [
             "[∃s: (Hold(Jack) ⊓ (Know ⊓ Theme(Jill)))(s)](Pres(s))"
-          ]
+          ],
+          "reading": {
+            "section": "5.1.1"
+          }
         }
       ]
     },
@@ -407,7 +437,10 @@
           "tree": "[.TP Past [.EP ∃_e [.VP [.ΘP Agent Musya ] [.V′ cross [.ΘP Patient Montana-Avenue ] ] ] ] ]",
           "targets": [
             "[∃e: (Agent(Musya) ⊓ (Cross ⊓ Patient(MontanaAvenue)))(e)](Past(e))"
-          ]
+          ],
+          "reading": {
+            "section": "5.1.3"
+          }
         },
         {
           "id": "d2",
@@ -415,7 +448,10 @@
           "tree": "[.TP Past [.EP ∃_e [.VP [.VP [.ΘP Patient Jack ] fall ] [.PP On yesterday ] ] ] ]",
           "targets": [
             "[∃e: ((Patient(Jack) ⊓ Fall) ⊓ On(Yest))(e)](Past(e))"
-          ]
+          ],
+          "reading": {
+            "section": "5.1.3"
+          }
         },
         {
           "id": "d3",
@@ -423,7 +459,10 @@
           "tree": "[.TP will [.EP ∃_e [.VP [.VP [.ΘP Agent you ] sit ] [.PP At here ] ] ] ]",
           "targets": [
             "[∃e: ((Agent(You) ⊓ Sit) ⊓ At(Here))(e)](Fut(e))"
-          ]
+          ],
+          "reading": {
+            "section": "5.1.3"
+          }
         },
         {
           "id": "d4",
@@ -431,7 +470,10 @@
           "tree": "[.TP Past [.EP ∃_e [.VP [.VP [.ΘP Agent Emily ] swim ] for-20-minutes ] ] ]",
           "targets": [
             "[∃e: ((Agent(Emily) ⊓ Swim) ⊓ For20)(e)](Past(e))"
-          ]
+          ],
+          "reading": {
+            "section": "5.1.3"
+          }
         }
       ]
     },
@@ -446,7 +488,10 @@
           "tree": "[.TP Past [.EP ∃_e [.VP slowly [.VP [.ΘP Patient [.DP every_x star ] ] fade ] ] ] ]",
           "targets": [
             "[∀x: Star(x)]([∃e: (Slow ⊓ (Patient(x) ⊓ Fade))(e)](Past(e)))"
-          ]
+          ],
+          "reading": {
+            "section": "5.1.3"
+          }
         }
       ]
     },
@@ -461,7 +506,10 @@
           "tree": "[.TP Past [.NegP NOT_e [.VP [.ΘP Patient Jack ] fell ] ] ]",
           "targets": [
             "[No e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"
-          ]
+          ],
+          "reading": {
+            "section": "5.1.3"
+          }
         },
         {
           "id": "d2",
@@ -469,9 +517,16 @@
           "tree": "[.TP Past [.NegP NOT_e [.VP [.ΘP Agent Barbara ] turn-off-the-stove ] ] ]",
           "targets": [
             "[No e: (Agent(Barbara) ⊓ TurnOffTheStove)(e)](Past(e))"
-          ]
+          ],
+          "reading": {
+            "section": "5.1.3"
+          }
         }
       ]
     }
-  ]
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapter 5 · Tense and aspect\n\nA tense phrase, TP, stands above the event phrase of chapter 4. This worksheet has the three analyses of the\nchapter: tense (§5.1), the progressive (§5.2) and the perfect (§5.3).\n\n## 5.1.1 Meanings for tenses\n\n*Past*, *Pres* and *will* translate as `Past`, `Pres` and `Fut`, one-place predicates. What is past depends on\nwhen a sentence is uttered, so the context lexicon gives them their extension. $K_p(\\text{Past})$ holds events\nthat occur before the point of utterance *p*, $K_p(\\text{Fut})$ events that occur after it and $K_p(\\text{Pres})$ states\nthat co-occur with it, (4), (7) and (10).\n\nThe value is a set that the discourse picks out among the past events (§5.1.2). *I didn't turn off the stove*\nspeaks of a particular time (exercise (5.5)).\n\nGroup F: *like* and *know* are stative, so the event phrase has the index *s* and the role heads *Hold* and\n*Theme*. Translate as in group A.\n\n## 5.1.3 Translating tense phrases\n\nIn the base structure of *Jack fell* (figure 5.4) `Past` stands beside EP. By EvExist, EP is a formula, and no\nrule joins a predicate and a formula (23).\n\nEP has an indexed daughter, so Quantifier Raising can adjoin it to TP and leave a copy of *e* beside *Past*\n(figure 5.5).\n\n- **IndexedDaughter** at EP: `[∃e: (Patient(Jack) ⊓ Fall)(e)]` (26).\n- **Merge** at the lower TP: `Past(e)` (27).\n- **Merge** at the higher TP: `[∃e: (Patient(Jack) ⊓ Fall)(e)](Past(e))` (28).\n\nThe verb describes the event in the restrictor, and the tense places it in the scope. EvExist has no more\nwork to do and is given up.\n\nGroup A: raise EP to TP in the first tree. The second is the result.\n\nGroup D: the first tree is that of part [A] of exercise (5.9), which asks what goes wrong. In part [B] *not* is a\nnegative quantifier in the place of `∃`, *not* ⇝ `No` (figure 5.8).\n\nGroup G: *yesterday* names a day. A silent *On* makes it a predicate of events, and PredCon joins it to the VP\nbefore EP is raised over the tense.\n\nGroup H: raise EP first and *every star* after it. The restrictor of the event quantifier has a copy of *x*, so\nthe determiner phrase has to end above it.\n\nGroup I: NegP has the indexed daughter here. Raise it to TP as EP is raised in group A.\n\n## 5.2.2 Progressive *be*\n\n**be** (55): $\\text{be}_{[\\text{PROG}]}$ ⇝ `InProgress`, a two-place predicate. `InProgress(e)(s)` is true if\n*s* is a state that *e* is in when it is in progress (50).\n\n*be* heads an event phrase of its own, indexed *s*, with the event phrase of the main verb inside it. The\nhigher one is raised to TP first and the lower one above it (figures 5.12 and 5.13). The lower one leaves its\ncopy beside *be*.\n\nGroup B: the tree is that LF. Figure 5.14 has the eight steps.\n\nGroup E, first tree: raise the phrase indexed *s*, then the phrase indexed *e*.\n\n## 5.3.1 Perfect *have*\n\n**have** (64): $\\text{have}_{[\\text{PERF}]}$ ⇝ `Completed`. `Completed(e)(s)` is true if *s* is the state that *e*\nis in once it is complete. The syntax is that of the progressive.\n\n*Jack has spoken* describes a past event and is in the present tense. `Pres` applies to the state of\ncompletion, which holds when the sentence is uttered (65), (66).\n\nGroup C: the tree is the LF of figure 5.17.\n\nGroup E, second tree: raise the two event phrases as with *be*.\n"
+  }
 }

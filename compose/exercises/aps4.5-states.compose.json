@@ -196,7 +196,10 @@
           "tree": "[.EP ∃_s [.VP [.ΘP Hold Natchaya ] nervous ] ]",
           "targets": [
             "[∃s: State(s)]((Hold(Natchaya) ⊓ Nervous)(s))"
-          ]
+          ],
+          "reading": {
+            "section": "4.5"
+          }
         },
         {
           "id": "d2",
@@ -204,7 +207,10 @@
           "tree": "[.EP ∃_s [.VP [.ΘP Hold Aparan ] deserted ] ]",
           "targets": [
             "[∃s: State(s)]((Hold(Aparan) ⊓ Deserted)(s))"
-          ]
+          ],
+          "reading": {
+            "section": "4.5"
+          }
         }
       ]
     },
@@ -219,7 +225,10 @@
           "tree": "[.EP ∃_s [.VP [.ΘP Hold Gadarine ] [.V′ owns [.ΘP Theme Fido ] ] ] ]",
           "targets": [
             "[∃s: State(s)]((Hold(Gadarine) ⊓ (Own ⊓ Theme(Fido)))(s))"
-          ]
+          ],
+          "reading": {
+            "section": "4.5"
+          }
         },
         {
           "id": "d2",
@@ -227,7 +236,10 @@
           "tree": "[.EP ∃_s [.VP [.ΘP Hold Avi ] [.V′ knows [.ΘP Theme Natalie ] ] ] ]",
           "targets": [
             "[∃s: State(s)]((Hold(Avi) ⊓ (Know ⊓ Theme(Natalie)))(s))"
-          ]
+          ],
+          "reading": {
+            "section": "4.5"
+          }
         }
       ]
     },
@@ -242,7 +254,10 @@
           "tree": "[.EP ∃_s [.VP [.ΘP Hold [.DP the_x [.NP [.N′ closing [.PP of UCLA ] ] [.PP by Nixon ] ] ] ] was-in-progress ] ]",
           "targets": [
             "[The x: ((Closing ⊓ Of(UCLA)) ⊓ By(Nixon))(x)]([∃s: State(s)]((Hold(x) ⊓ InProgress)(s)))"
-          ]
+          ],
+          "reading": {
+            "section": "4.6"
+          }
         },
         {
           "id": "d2",
@@ -250,9 +265,16 @@
           "tree": "[.EP ∃_s [.VP [.VP [.ΘP Hold it_x ] was-completed ] [.PP by 9pm ] ] ]",
           "targets": [
             "[∃s: State(s)](((Hold(x) ⊓ Completed) ⊓ By(NinePM))(s))"
-          ]
+          ],
+          "reading": {
+            "section": "4.6"
+          }
         }
       ]
     }
-  ]
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapter 4 · States\n\nAn event happens, and a state holds of something. The section gives states their own role heads and the\ntranslation used for verbs, adjectives and prepositional phrases that describe them.\n\n## 4.5 Stative predicates\n\nA *stative* verb describes a state: *own*, *know*, *like*. Adjectives and prepositional phrases do too.\nStatives and eventives differ in five ways (table 4.2). Two of them return in chapter 5: a stative\nis odd in the progressive, *#Akna is owning a bike*, and in the simple present it describes what holds at\nthe time of utterance.\n\nAn agent acts and a patient has something done to it, and neither fits the owner of a bike. Two new role\nheads take their place.\n\n- *Hold*: `Hold(Natchaya)` is true of the states that hold of Natchaya.\n- *Theme*: `Theme(Fido)` is true of the states whose theme is Fido.\n\n*Natchaya is nervous* ⇝ `[∃s: State(s)]((Hold(Natchaya) ⊓ Nervous)(s))` (47).\n\nEngine note: EvExist (24) has `Event`, and the translations (47) to (49) have `State`. In this worksheet the\nrule writes `State` for the index *s*.\n\nGroup A: the copula is left out of the tree. Merge at ΘP, PredCon at VP, EvExist at EP.\n\nGroup B: the object stands beside *Theme*, and PredCon joins it to the verb first.\n\n## 4.6 States of events\n\nA noun can describe events. *closing* ⇝ `Closing`, and *of UCLA* and *by Nixon* add its participants\n(figure 4.18). Exercise (4.17) uses such nouns to speak of an event in progress and of an event completed,\nwhich is how chapter 5 analyses *be* and *have*.\n\nThe event is then what the state holds of. In `Hold(x)` the variable *x* stands for an event.\n\nGroup C: raise *the closing of UCLA by Nixon* to EP. In the second sentence nothing is raised. The pronoun\n*it* translates as `x`, free, and the context lexicon gives its value (§3.7.2).\n"
+  }
 }

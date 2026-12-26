@@ -217,7 +217,10 @@
           "tree": "[.EP ∃_e [.VP [.ΘP Agent Jill ] [.V′ called [.ΘP Patient Jack ] ] ] ]",
           "targets": [
             "[∃e: Event(e)]((Agent(Jill) ⊓ (Called ⊓ Patient(Jack)))(e))"
-          ]
+          ],
+          "reading": {
+            "section": "4.2"
+          }
         }
       ]
     },
@@ -232,7 +235,10 @@
           "tree": "[.EP [.DP a_x wedding ] [.EP ∃_e [.VP [.ΘP Agent Jack ] [.V′ [.V′ discussed [.ΘP Patient x ] ] [.PP in Boston ] ] ] ] ]",
           "targets": [
             "[∃x: Wedding(x)]([∃e: Event(e)]((Agent(Jack) ⊓ ((Discussed ⊓ Patient(x)) ⊓ In(Boston)))(e)))"
-          ]
+          ],
+          "reading": {
+            "section": "4.6"
+          }
         }
       ]
     },
@@ -247,12 +253,18 @@
           "tree": "[.EP [.DP every_x tourist ] [.EP ∃_e [.VP [.ΘP Agent x ] smiled ] ] ]",
           "targets": [
             "[∀x: Tourist(x)]([∃e: Event(e)]((Agent(x) ⊓ Smiled)(e)))"
-          ]
+          ],
+          "reading": {
+            "section": "4.2"
+          }
         },
         {
           "id": "d2",
           "sentence": "Every tourist smiled. (raised to VP)",
-          "tree": "[.EP ∃_e [.VP [.DP every_x tourist ] [.VP [.ΘP Agent x ] smiled ] ] ]"
+          "tree": "[.EP ∃_e [.VP [.DP every_x tourist ] [.VP [.ΘP Agent x ] smiled ] ] ]",
+          "reading": {
+            "section": "4.2"
+          }
         }
       ]
     },
@@ -267,7 +279,10 @@
           "tree": "[.EP ∃_e [.VP [.ΘP Agent [.DP every_x tourist ] ] smiled ] ]",
           "targets": [
             "[∀x: Tourist(x)]([∃e: Event(e)]((Agent(x) ⊓ Smiled)(e)))"
-          ]
+          ],
+          "reading": {
+            "section": "4.2"
+          }
         },
         {
           "id": "d2",
@@ -275,7 +290,10 @@
           "tree": "[.EP ∃_e [.VP [.ΘP Agent Jack ] [.V′ [.V′ discussed [.ΘP Patient [.DP a_x wedding ] ] ] [.PP in Boston ] ] ] ]",
           "targets": [
             "[∃x: Wedding(x)]([∃e: Event(e)]((Agent(Jack) ⊓ ((Discussed ⊓ Patient(x)) ⊓ In(Boston)))(e)))"
-          ]
+          ],
+          "reading": {
+            "section": "4.6"
+          }
         }
       ]
     },
@@ -290,7 +308,10 @@
           "tree": "[.EP ∃_e [.VP [.ΘP Patient Jack ] fell ] ]",
           "targets": [
             "[∃e: Event(e)]((Patient(Jack) ⊓ Fell)(e))"
-          ]
+          ],
+          "reading": {
+            "section": "4.2"
+          }
         },
         {
           "id": "d2",
@@ -298,7 +319,10 @@
           "tree": "[.EP ∃_e [.VP [.ΘP Agent Jack ] ran ] ]",
           "targets": [
             "[∃e: Event(e)]((Agent(Jack) ⊓ Ran)(e))"
-          ]
+          ],
+          "reading": {
+            "section": "4.2"
+          }
         },
         {
           "id": "d3",
@@ -306,7 +330,10 @@
           "tree": "[.EP ∃_e [.VP [.ΘP Agent Jack ] [.V′ ventured [.PP into Hollywood ] ] ] ]",
           "targets": [
             "[∃e: Event(e)]((Agent(Jack) ⊓ (Ventured ⊓ Into(Hollywood)))(e))"
-          ]
+          ],
+          "reading": {
+            "section": "4.2"
+          }
         },
         {
           "id": "d4",
@@ -314,12 +341,18 @@
           "tree": "[.EP ∃_e [.VP [.VP [.ΘP Agent Jack ] ventured ] [.PP into Hollywood ] ] ]",
           "targets": [
             "[∃e: Event(e)](((Agent(Jack) ⊓ Ventured) ⊓ Into(Hollywood))(e))"
-          ]
+          ],
+          "reading": {
+            "section": "4.2"
+          }
         },
         {
           "id": "d5",
           "sentence": "Jack ventured into Hollywood. (figure 4.7, right)",
-          "tree": "[.EP [.EP ∃_e [.VP [.ΘP Agent Jack ] ventured ] ] [.PP into Hollywood ] ]"
+          "tree": "[.EP [.EP ∃_e [.VP [.ΘP Agent Jack ] ventured ] ] [.PP into Hollywood ] ]",
+          "reading": {
+            "section": "4.2"
+          }
         }
       ]
     },
@@ -334,12 +367,18 @@
           "tree": "[.VP Jack fell ]",
           "targets": [
             "Fell(Jack)"
-          ]
+          ],
+          "reading": {
+            "section": "4.1"
+          }
         },
         {
           "id": "d2",
           "sentence": "Jill called Jack. (figure 4.4)",
-          "tree": "[.VP Jill [.V′ called Jack ] ]"
+          "tree": "[.VP Jill [.V′ called Jack ] ]",
+          "reading": {
+            "section": "4.1"
+          }
         }
       ]
     },
@@ -355,7 +394,10 @@
           "targets": [
             "not > every: ¬([∀x: (Neglected ⊓ Plant)(x)]([∃e: Event(e)]((Patient(x) ⊓ Die)(e))))",
             "every > not: [∀x: (Neglected ⊓ Plant)(x)](¬([∃e: Event(e)]((Patient(x) ⊓ Die)(e))))"
-          ]
+          ],
+          "reading": {
+            "section": "4.2"
+          }
         }
       ]
     },
@@ -370,9 +412,16 @@
           "tree": "[.EP ∃_e [.VP [.ΘP Agent Jack ] [.V′ sent [.VP [.ΘP Goal Jill ] [.V′ sent [.ΘP Patient [.DP a_x letter ] ] ] ] ] ] ]",
           "targets": [
             "[∃x: Letter(x)]([∃e: Event(e)]((Agent(Jack) ⊓ (Sent ⊓ (Goal(Jill) ⊓ (Sent ⊓ Patient(x)))))(e)))"
-          ]
+          ],
+          "reading": {
+            "section": "4.2"
+          }
         }
       ]
     }
-  ]
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapter 4 · Events and thematic roles\n\nIn chapter 3 a verb is a predicate of individuals. Here it is a predicate of events, and the\nnoun phrases around it say who took part and how.\n\n## 4.1 Events and thematic roles\n\nA verb translates as a one-place predicate of events. `Called` is true of the events of calling\n(16).\n\n**Thematic role heads**: a silent preposition stands beside each argument of the verb, written with\na capital. *Agent* and *Patient* translate as two-place predicates. `Agent(Jill)` is true of the\nevents whose agent is Jill (17), and `Patient(Jack)` of those whose patient is Jack (18). An agent\nacts, and a patient is affected.\n\nEvery part is a one-place predicate of events, so the VP is put together by PredCon. *Jill called\nJack* ⇝ `(Agent(Jill) ⊓ (Called ⊓ Patient(Jack)))` (figure 4.3).\n\nThe single argument of *run* is an agent and that of *fall* a patient. The book leaves open whether\nthe verb or the syntax decides this.\n\nGroup F: the trees are those of chapter 3, with no role heads (figure 4.4), and the verbs are\npredicates of events. Translate as far as the rules allow and read what the result says.\n\n## 4.2 The event phrase\n\nA VP is a predicate, and a sentence needs a formula. The VP stands in an *event phrase*, EP, headed by\nan indexed `∃` (figure 4.5).\n\nIndexedDaughter gives `[∃e: (Agent(Jill) ⊓ (Called ⊓ Patient(Jack)))(e)]` at EP (23), a quantifier with\nno scope. A special rule gives a formula.\n\n**EvExist** (24): $\\{∃_u, α\\}$ ⇝ $[∃u: Event(u)](α′(u))$. The book keeps it until chapter 5, where the\ntense supplies a scope.\n\n*Jill called Jack* ⇝ `[∃e: Event(e)]((Agent(Jill) ⊓ (Called ⊓ Patient(Jack)))(e))` (26): there is an event\nof calling with Jill as its agent and Jack as its patient. By (27) the inner brackets of a repeated `⊓`\ncan be left out. The order of its parts makes no difference to the meaning.\n\nGroup A: Merge at each ΘP, PredCon at V′ and VP, EvExist at EP.\n\nGroups C and D: a raised determiner phrase needs a formula beside it. EP translates as a formula,\nand VP as a predicate.\n\nGroup E: the PP *into Hollywood* is a predicate of events like the ΘPs. Its three positions are those of\nfigures 4.6 and 4.7.\n\nGroup G: *not* is above EP. The determiner phrase can be adjoined to EP or to NegP (figure 4.9).\n\nGroup H: the verb of a double object stands in the tree twice (figure 4.12), and *Goal* is the role head of\n*Jill*. Both copies translate as `Sent`.\n\n## 4.6 Adverbial modifiers\n\n*in Boston* attached to V′ describes the discussion: `In(Boston)` is a predicate of events, and PredCon joins\nit to the verb. In chapter 3 the same structure put Jack in Boston (§3.4).\n\n*a wedding* is adjoined to EP (figure 4.17). Its translation has the event quantifier in its scope.\n\nGroup B, and the second tree of group D: PredCon twice at V′, first with the object and then with the PP.\n"
+  }
 }
