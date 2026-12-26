@@ -97,7 +97,12 @@ for (const { key, set } of library) for (const g of set.groups) for (const p of 
   const plans = [];
   if (allow.shift && allow.shift.raiseO && !allow.qr) { const v = ['trusts', 'councils', 'fears', 'loves', 'helps'].find((w) => p.tree.indexOf(w) !== -1); plans.push((d) => shift(d, v, 'raiseO'), (d) => shift(shift(d, v, 'raiseS'), v, 'raiseO')); }
   else if (key === 'montague-ptq-int') plans.push((d) => d, (d) => { raise(d, say(gqs[0])); return shift(d, 't_1', 'lift'); });      // a term phrase is lifted to stand where a verb takes one
-  else if (gqs.length === 2) plans.push((d) => raise(raise(d, say(gqs[1])), say(gqs[0])), (d) => raise(raise(d, say(gqs[0])), say(gqs[1])));
+  else if (gqs.length === 2) {
+    // S204: beside a tense the event phrases are raised first, from the outermost in
+    const eps = []; if (set.idiom && /\[\.TP /.test(p.tree)) (function go(x) { if (x.label === 'EP') eps.push(say(x)); (x.children || []).forEach(go); })(base);
+    const ready = (d) => eps.reduce((a, w) => raise(a, w), d);
+    plans.push((d) => raise(raise(ready(d), say(gqs[1])), say(gqs[0])), (d) => raise(raise(ready(d), say(gqs[0])), say(gqs[1])));
+  }
   else for (let c = p.targets.length - 1; c >= 0; c--) plans.push((d) => raise(d, say(gqs[0]), c));      // one landing site to a reading (three in vfh4.1, S148)
   const inTurn = plans.map((_, i) => i);
   for (const order of [inTurn, inTurn.slice().reverse()]) {
@@ -125,7 +130,7 @@ for (const { key, set } of library) for (const g of set.groups) for (const p of 
     ok(R.slots(p, set, found).every((s) => s.done && s.name), name + ': and every slot is filled');
   }
 }
-ok(items === 40 && readings === 162, 'the library has its readings', items + ' ' + readings);
+ok(items === 41 && readings === 166, 'the library has its readings', items + ' ' + readings);
 
 /* ---- B. one sentence by every route --------------------------------------- */
 {
