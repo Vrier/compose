@@ -88,7 +88,32 @@ for (const { key, text } of library) {
     const a = keys(j), b = keys(A.writeWorksheet(m));
     ok(JSON.stringify(b) === JSON.stringify([a[a.length - 1]].concat(a.slice(0, -1))), key + ': a moved exercise keeps its key');
   }
+
+  // S206: a derivation taken down through every exercise and back up again
+  {
+    const was = keys(j), first = open(text), n = first.groups.reduce((x, g) => x + g.trees.length, 0);
+    let gs = first.groups, i = 0, k = 0, steps = 0, clash = false, others = true, m;
+    const id = gs[0].trees[0].id;
+    const go = (dir) => {
+      m = A.moveTree(gs, i, k, dir);
+      if (!m) return false;
+      gs = m.groups; steps++; i = m.to; k = gs[i].trees.findIndex((t) => t.id === m.id);
+      const now = keys(A.writeWorksheet({ ...first, groups: gs }));
+      if (now.some(([, ps]) => new Set(ps).size !== ps.length)) clash = true;
+      // every other derivation has the key it had, in the exercise it was in
+      now.forEach(([g, ps], x) => { const o = was[x][1].filter((_, y) => x || y); if (g !== was[x][0] || o.some((p) => ps.indexOf(p) === -1)) others = false; });
+      return true;
+    };
+    while (go(1)); const down = steps, end = i === gs.length - 1 && k === gs[i].trees.length - 1;
+    while (go(-1));
+    ok(end && down === n - 1 + gs.length - 1, key + ': a derivation goes to the end of the worksheet, one place at a time', [down, n]);
+    ok(!clash, key + ': no two derivations of an exercise have one key on the way');
+    ok(others, key + ': the others keep theirs');
+    ok(JSON.stringify(keys(A.writeWorksheet({ ...first, groups: gs }))) === JSON.stringify(was) && gs[0].trees[0].id === id, key + ': moved back, it has the key it had');
+  }
 }
+ok(A.wordsIn('[.S [.DP Frodo ] [.VP runs') === 'Frodo runs' && A.wordsIn('') === '' && A.wordsIn('every hobbit') === 'every hobbit', 'the words of a tree, half typed too', [A.wordsIn('[.S [.DP Frodo ] [.VP runs'), A.wordsIn('every hobbit')]);
+ok(A.moveTree([{ id: 'a', trees: [{ id: 'x' }] }], 0, 0, 1) === null && A.moveTree([{ id: 'a', trees: [{ id: 'x' }] }], 0, 0, -1) === null, 'there is nowhere past the ends');
 
 /* ---- B. rules ------------------------------------------------------------- */
 const RULES = ['fa', 'pm', 'nn', 'pa', 'ifa'];
