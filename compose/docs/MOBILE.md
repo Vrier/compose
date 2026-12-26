@@ -71,7 +71,7 @@ The same body has a Tree switch off the phone, **Mouse wheel zooms the tree**
   is hidden there. Turning the phone keeps what is being written.
 - **The hints** (S201): one at a time (`.hint-one`), the newest once it is asked for, with
   arrows to those before it. Its heading folds it to one line, and Show answer folds it too.
-  A computer and a tablet show the hints as a list.
+  A computer and a tablet have the same (S203).
 - **A low and narrow window** (S138, the block before the buttons in themes.css):
   under 421px high and under 540px wide, which is a desk's page at 400% (some 360
   by 225). As when held sideways, the tabs, or an exercise's way back and
