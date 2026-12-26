@@ -316,7 +316,8 @@ an open book; a search has the short name (`BookTag`). A new book needs an entry
 ## The Getting Started worksheet (S181)
 
 `compose/sample-exercise.js`, a script outside `compose/exercises`. `test/getting-started.mjs`
-works it and checks its notes. Ids a1 to b2 carry visitors' work, and the help page
+works it and checks its notes. Its ids carry visitors' work (`d` and `d1` are gone and not used
+again, S195). The last exercise, `e1`, is a long tree with a type shift; the help page
 `build/help-guides-body.html` and its two videos follow the first and the third item. The
 notes show no web links (`\href{#…}` goes to an exercise only), so other worksheets are named
 by their codes.
@@ -390,6 +391,9 @@ to either.
 Reset keeps what it took in `beforeReset` (S129, `TreeView`) until the student takes
 a step, so that Undo can put it back. A step goes through `effectiveSetMeanings`, which
 forgets it; what resolves on its own goes through `putMeanings`, which does not.
+
+Show answer works a derivation by `solveTree`, and by `solveShifted` (S195) where the rules
+alone do not reach the root and the worksheet has type shifts. Raising it does not do.
 
 A step filled in by Show answer is marked `given` (S119: `give` and `hasGiven` in
 readings.js). A derivation that holds one solves nothing and finds no reading.

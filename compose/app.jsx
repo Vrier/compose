@@ -2944,7 +2944,13 @@ function App() {
   const probCount = groups.reduce((a, g) => a + g.problems.length, 0);
   // N4: island-wide solved count (progress keys are set-key/group/problem;
   // scratch derivations land under custom/ and stay out of the tally)
-  const grandSolved = Object.keys(progress).filter((k) => progress[k] && !/^custom\d*\//.test(k)).length;
+  // S195: a tick on an exercise that a worksheet no longer has is kept and not counted;
+  // of a worksheet that is not open here every tick counts
+  const stillThere = (k) => {
+    const [sheetKey, g, p] = [k.split('/').slice(0, -2).join('/')].concat(k.split('/').slice(-2)), l = LIB.find((x) => x.key === sheetKey);
+    return !l || (l.set.groups || []).some((x) => x.id === g && (x.problems || []).some((y) => y.id === p));
+  };
+  const grandSolved = Object.keys(progress).filter((k) => progress[k] && !/^custom\d*\//.test(k) && stillThere(k)).length;
 
   // Flattened exercise order for one-tap prev/next on mobile
   const flatNav = [];

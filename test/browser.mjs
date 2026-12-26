@@ -174,7 +174,7 @@ const JOURNEYS = [
     await seen(p, '.ak-switch');
     must(await count(p, '.tiles-toggle') === 0 && await count(p, '.ak-way') === 2, 'one switch, and no second one for the tiles');
     must(await p.evaluate(() => { const d = document.querySelector('.dock'); return d.scrollHeight <= d.clientHeight + 1; }), 'every key is on the screen');
-    must((await p.locator('.ak-letter').allInnerTexts()).join(' ') === 'x y z P p f' || (await p.locator('.ak-letter').allInnerTexts()).join(' ') === 'x y z P f', 'the letters of the exercise: ' + (await p.locator('.ak-letter').allInnerTexts()).join(' '));
+    must((await p.locator('.ak-letter').allInnerTexts()).join(' ') === 'x y z P p f' || (await p.locator('.ak-letter').allInnerTexts()).join(' ') === 'x y z P Q f', 'the letters of the exercise: ' + (await p.locator('.ak-letter').allInnerTexts()).join(' '));
     const before = await top('.pa-answer');
     await way('Keyboard'); await up(336); await seen(p, '.ak-strip');
     const after = await top('.pa-answer');
@@ -207,28 +207,45 @@ const JOURNEYS = [
     await up(0); await p.locator('.tiles-toggle').tap(); await seen(p, '.ak-switch');
   }],
 
-  // S181: the first worksheet, every item of it, to the type mismatch at the end
+  // S181: the first worksheet, every item of it. S195: the last has a verb to shift, and
+  // Show answer works it through the shift and solves nothing.
   ['the whole of Getting Started', 'desk', async ({ p, base }) => {
     await p.goto(base + '/');
     const text = await p.evaluate(() => window.COMPOSE_SAMPLE.text), set = (() => { const x = F.parseFile(text, 'sample'); return x.set || x; })();
     const items = set.groups.flatMap((g) => g.problems);
     must(items.length === 7, 'seven exercises');
     await click(p, 'button:has-text("Notes")');
-    await until(p, () => document.querySelectorAll('.ld-doc ol.ld-ol > li').length === 4 && document.querySelectorAll('.ld-doc ul.ld-ul > li').length === 4);
+    await until(p, () => document.querySelectorAll('.ld-doc ol.ld-ol > li').length === 4 && document.querySelectorAll('.ld-doc ul.ld-ul > li').length === 8);
     for (let i = 0; i < items.length; i++) {
       const d = items[i], root = F.parseTree(d.tree);
       if (i) await p.locator('.colx-item').nth(i).click();
       await seen(p, node(root.children[1].id));
-      if (d.composes !== false) for (const s of stepsOf(set, root)) await step(p, s);
+      const plain = F.solveTree(root, set)[root.id], full = plain ? null : F.solveShifted(root, set, window.LCData.defaultAllowed(set), d.targets.map((t) => F.readTarget(set, t).term));
+      if (plain) for (const s of stepsOf(set, root)) await step(p, s);
       else {
-        const vp = stepsOf(set, root.children[1]);
-        await click(p, node(root.children[0].id)); await click(p, card('Non-branching'));
-        for (const s of vp) await step(p, s);
-        await seen(p, '.node-nocompose');
+        must(await count(p, '.colx-item.done') === items.length - 1, 'the long tree is the last');
+        for (let h = 0; h <= d.hints.length; h++) await click(p, '.hint-btn');
+        await until(p, (n) => document.querySelectorAll('.tree-wrap .node-meaning[data-fn="' + n + '"]').length, root.id);
+        must(await count(p, '.tree-wrap .shifted') === 1 && await count(p, '.colx-item.done') === items.length - 1, 'the worked answer has the shift, and solves nothing');
+        if (process.env.COMPOSE_SHOTS) await p.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'final-shown.png') });
+        await click(p, '.reset-deriv-btn');
+        await until(p, () => !document.querySelector('.tree-wrap .shifted'));
+        const todo = []; (function go(n) { if (!n.children || !n.children.length) return; n.children.forEach(go); if (full[n.id]) todo.push(n.id); })(root);
+        for (const id of todo) {
+          const m = full[id].shifted ? full[id].baseMeaning : full[id];
+          await step(p, { id, rule: RULE[m.rule], answer: F.printIn(set, m.term) });
+          if (full[id].shifted) { await still(p, node(id)); await click(p, node(id)); await click(p, '.shift-card:has-text("RaiseO")'); await seen(p, node(id) + '.shifted'); }
+        }
+        if (process.env.COMPOSE_SHOTS) await p.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'final-done.png') });
       }
       await until(p, (n) => Object.values(JSON.parse(localStorage.getItem('build-hosted-root:lc2-progress') || '{}')).filter(Boolean).length === n, i + 1).catch(() => { throw new Error('exercise ' + (i + 1) + ' is not solved'); });
     }
     must(await count(p, '.colx-item.done') === 7, 'and all of them are ticked');
+    // a tick from before S195, on the exercise that was taken out, is not counted
+    await p.evaluate(() => { const k = 'build-hosted-root:lc2-progress', o = JSON.parse(localStorage.getItem(k)); o[Object.keys(o)[0].replace(/\/a\/.*$/, '/d/i-d1')] = true; localStorage.setItem(k, JSON.stringify(o)); });
+    await p.reload();
+    await seen(p, '.colx-item.done');
+    must(/(^|\D)7 solved/.test(await p.locator('.sidebar button:has-text("Progress")').first().innerText()), 'the total has the seven and no more');
   }],
 
   ['a reset undone', 'desk', async ({ p, base }) => {

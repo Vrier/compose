@@ -1090,6 +1090,65 @@
     if (!result[root.id] && isLC(set)) { const found = searchRules(root, set, idxTypes, choice, fc); if (found) return found; }
     return result;
   }
+  // S195: the worked answer where a type shift is part of it. solveTree uses the rules of
+  // composition alone, so it stops under a node that a shift lets compose. This tries the
+  // shifts `allow` admits as well, as few as there can be and eight at most, for a meaning
+  // of the root that is one of `want` (terms), or of type t where nothing is wanted.
+  // → a map like solveTree's, in which a shifted node has the meaning the app gives it,
+  // or null when the search finds none within its time (ms).
+  function solveShifted(root, set, allow, want, budget) {
+    const ops = set && !set.idiom ? shiftersOf(set).filter((s) => allow && allow.shift && allow.shift[s.key]) : [];
+    if (!ops.length) return null;
+    const idxTypes = indexTypes(set, root), until = Date.now() + (budget || 1500), KEEP = 40;
+    const right = (m) => (want && want.length ? want.some((t) => meetsTarget(m.term, t) === true) : m.type === 't');
+    for (let most = 1; most <= 8; most++) {
+      const same = (a, b) => a.n === b.n && typeAlphaEqual(a.m.type, b.m.type) && E.alphaEqual(a.m.term, b.m.term);
+      const add = (list, x) => { if (list.length < KEEP && !list.some((y) => same(x, y))) list.push(x); };
+      const over = (node, m, below, n) => ({ m, n, map: Object.assign({}, below, { [node.id]: m }) });
+      const shifted = (node, list) => {
+        const out = list.slice();
+        for (const x of list) if (x.n < most) for (const op of applicableShifts(x.m.type, set)) if (ops.indexOf(op) !== -1) {
+          try {
+            const r = applyShift(op, x.m.term, x.m.type), step = { term: r.term, type: r.type, rule: op.name, op: op.key };
+            add(out, over(node, Object.assign({}, step, { shifted: true, baseMeaning: x.m, fromType: x.m.type, shiftChain: [step] }), x.map, x.n + 1));
+          } catch (e) { /* no such shift here */ }
+        }
+        return out;
+      };
+      const visit = (node, lone) => {
+        if (Date.now() > until) return [];
+        if (!node.children || !node.children.length) {
+          const m = node.word ? leafMeaning(set, node, idxTypes) : null;
+          if (!m || m.type == null) return [];
+          const list = (m.alts ? m.alts.map((x, i) => leafMeaning(set, node, idxTypes, i)) : [m]).map((x) => over(node, x, {}, 0));
+          return lone ? list : shifted(node, list);          // a word alone under its category is shifted there
+        }
+        const idxChild = node.children.find((c) => indexOf(set, c) !== null);
+        const kids = node.children.filter((c) => indexOf(set, c) === null && !isVacuous(set, c)), out = [];
+        if (idxChild && kids.length === 1) {
+          if (allow.pa === false) return [];
+          const idx = indexOf(set, idxChild), from = idxTypes[idx] || 'e';
+          for (const x of visit(kids[0])) {
+            const raw = E.Lam(indexVar(set, idx, from), x.m.term);
+            add(out, over(node, { term: norm(raw), raw, idx, type: { from, to: x.m.type }, rule: 'PA' }, x.map, x.n));
+          }
+          return shifted(node, out);
+        }
+        const lists = kids.map((k) => visit(k, kids.length === 1));
+        if (!lists.length || lists.length > 2) return [];
+        for (const a of lists[0]) for (const b of lists[1] || [null]) {
+          const n = a.n + (b ? b.n : 0);
+          if (n > most) continue;
+          for (const r of candidateRules(b ? [a.m, b.m] : [a.m])) if (r.ok && allow[r.key] !== false) add(out, over(node, { term: r.result.term, type: r.result.type, raw: r.raw, rule: r.abbr || r.key }, Object.assign({}, a.map, b && b.map), n));
+        }
+        return shifted(node, out);
+      };
+      const hit = visit(root).find((x) => x.n === most && right(x.m));
+      if (hit) return hit.map;
+      if (Date.now() > until) return null;
+    }
+    return null;
+  }
   function searchRules(root, set, idxTypes, choice, fc) {
     const CAP = 24;
     function alts(node) {
@@ -2447,7 +2506,7 @@
   }
 
   // Universal module footer (W13f): mirror of engine.js.
-  const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, applicable, candidateRules, inferType, expandList, refreshVars, SHIFTERS, shiftersOf, shifterOf, readOwnShift, readShiftType, matchType, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, applyQR, derivationToLaTeX,
+  const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, solveShifted, applicable, candidateRules, inferType, expandList, refreshVars, SHIFTERS, shiftersOf, shifterOf, readOwnShift, readShiftType, matchType, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, applyQR, derivationToLaTeX,
     // the aps idiom (S86)
     candidateRulesFor, slLeaf, slOrders, slWhyNot, slWords, slIndexed, slCategory, slKind, SL_CAT_NAME, SL_CAT_SHORT, SL_RULES, raisableSL, raisedSL, toRaiseSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
     // Lambda Calculator files (S91)
