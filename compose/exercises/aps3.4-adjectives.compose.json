@@ -390,7 +390,10 @@
           "tree": "[.VP [.DP no_x [.NP cheerful sailor ] ] [.VP [.DP every_y [.NP museum [.PP in Texas ] ] ] [.VP x [.V′ visited y ] ] ] ]",
           "targets": [
             "[No x: (Cheerful ⊓ Sailor)(x)]([∀y: (Museum ⊓ In(Texas))(y)](Visited(y)(x)))"
-          ]
+          ],
+          "reading": {
+            "section": "3.4"
+          }
         }
       ]
     },
@@ -405,7 +408,10 @@
           "tree": "[.VP [.DP no_x [.NP grey pig ] ] sings ]",
           "targets": [
             "[No x: (Grey ⊓ Pig)(x)](Sings(x))"
-          ]
+          ],
+          "reading": {
+            "section": "3.4"
+          }
         },
         {
           "id": "d2",
@@ -413,7 +419,10 @@
           "tree": "[.VP [.DP every_x [.NP round coin ] ] silver ]",
           "targets": [
             "[∀x: (Round ⊓ Coin)(x)](Silver(x))"
-          ]
+          ],
+          "reading": {
+            "section": "3.4"
+          }
         },
         {
           "id": "d3",
@@ -421,7 +430,10 @@
           "tree": "[.VP [.DP some_x [.NP boy [.PP from Texas ] ] ] danced ]",
           "targets": [
             "[∃x: (Boy ⊓ From(Texas))(x)](Danced(x))"
-          ]
+          ],
+          "reading": {
+            "section": "3.4"
+          }
         },
         {
           "id": "d4",
@@ -429,7 +441,10 @@
           "tree": "[.VP [.DP some_x [.NP black horse ] ] [.V′ liked Mary ] ]",
           "targets": [
             "[∃x: (Black ⊓ Horse)(x)](Liked(Mary)(x))"
-          ]
+          ],
+          "reading": {
+            "section": "3.4"
+          }
         },
         {
           "id": "d5",
@@ -437,7 +452,10 @@
           "tree": "[.VP [.DP the_x [.NP visible world ] ] stinks ]",
           "targets": [
             "[The x: (Visible ⊓ World)(x)](Stinks(x))"
-          ]
+          ],
+          "reading": {
+            "section": "3.4"
+          }
         }
       ]
     },
@@ -453,7 +471,10 @@
           "targets": [
             "no > every: [No x: Candidate(x)]([∀y: (Current ⊓ Issue)(y)](Knows(y)(x)))",
             "every > no: [∀y: (Current ⊓ Issue)(y)]([No x: Candidate(x)](Knows(y)(x)))"
-          ]
+          ],
+          "reading": {
+            "section": "3.4"
+          }
         }
       ]
     },
@@ -468,7 +489,10 @@
           "tree": "[.VP Jack [.V′ liked [.DP a_x [.NP forthright [.NP portrayal [.PP of Nixon ] ] ] ] ] ]",
           "targets": [
             "[∃x: (Forthright ⊓ (Portrayal ⊓ Of(Nixon)))(x)](Liked(x)(Jack))"
-          ]
+          ],
+          "reading": {
+            "section": "3.4"
+          }
         }
       ]
     },
@@ -483,7 +507,10 @@
           "tree": "[.VP [.DP some_x [.NP bridge [.PP in [.DP every_y city ] ] ] ] collapsed ]",
           "targets": [
             "[∀y: City(y)]([∃x: (Bridge ⊓ In(y))(x)](Collapsed(x)))"
-          ]
+          ],
+          "reading": {
+            "section": "3.4"
+          }
         }
       ]
     },
@@ -498,7 +525,10 @@
           "tree": "[.VP Jack [.V′ [.V′ discussed [.DP a_x wedding ] ] [.PP in Boston ] ] ]",
           "targets": [
             "[∃x: Wedding(x)]((Discussed(x) ⊓ In(Boston))(Jack))"
-          ]
+          ],
+          "reading": {
+            "section": "3.4"
+          }
         },
         {
           "id": "d2",
@@ -506,7 +536,10 @@
           "tree": "[.VP Jack [.V′ looked [.PP toward [.DP the_x door ] ] ] ]",
           "targets": [
             "[The x: Door(x)]((Looked ⊓ Toward(x))(Jack))"
-          ]
+          ],
+          "reading": {
+            "section": "3.4"
+          }
         },
         {
           "id": "d3",
@@ -514,7 +547,10 @@
           "tree": "[.VP Jack [.V′ walked noisily ] ]",
           "targets": [
             "(Walked ⊓ Noisy)(Jack)"
-          ]
+          ],
+          "reading": {
+            "section": "3.4"
+          }
         },
         {
           "id": "d4",
@@ -522,7 +558,10 @@
           "tree": "[.VP Jack [.V′ is-flying [.PP to Bombay ] ] ]",
           "targets": [
             "(Fly ⊓ To(Bombay))(Jack)"
-          ]
+          ],
+          "reading": {
+            "section": "3.4"
+          }
         },
         {
           "id": "d5",
@@ -530,9 +569,16 @@
           "tree": "[.VP Jack [.V′ is-walking [.PP to [.DP the_x bathroom ] ] ] ]",
           "targets": [
             "[The x: Bathroom(x)]((Walk ⊓ To(x))(Jack))"
-          ]
+          ],
+          "reading": {
+            "section": "3.4"
+          }
         }
       ]
     }
-  ]
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapter 3 · Adjectives and prepositional phrases\n\nA modifier of a noun translates as a one-place predicate, as the noun does. The section adds one\nrule that joins the two, and then tries the rule on modifiers of a verb.\n\n## 3.4 Predicate conjunction\n\nA preposition translates as a two-place predicate, so *in Boston* ⇝ `In(Boston)` by Merge, a\none-place predicate. An adjective is a one-place predicate by Lexicon.\n\nMerge cannot join a noun and its modifier. `Wedding(In(Boston))` and `In(Boston)(Wedding)` are both\nill-formed, since a one-place predicate takes a variable or an individual constant.\n\n**PredCon** (38): $\\{α, β\\}$ ⇝ $(α′ ⊓ β′)$. *wedding in Boston* ⇝ `(Wedding ⊓ In(Boston))`.\n\n`(π ⊓ π′)(a)` is equivalent to `(π(a) & π′(a))`, the *conjunction equivalence* of §2.4. The\ntranslation is the first of the two.\n\nIndexedDaughter takes the whole predicate into the restrictor: *a wedding in Boston*, with index\n*x*, ⇝ `[∃x: (Wedding ⊓ In(Boston))(x)]`.\n\nGroups A and B: PredCon at each NP that has a modifier, then IndexedDaughter at the DP. *is* does\nnot stand in the tree of *Every round coin is silver*, and *silver* is the predicate.\n\nGroup C: raise the two phrases in either order. Part (iv) of exercise (3.19) has *no candidate*\nwith wide scope.\n\nGroup D: PredCon at the lower NP and again at the higher one.\n\nGroup E: *every city* stands inside the phrase headed by *some*. Its copy stays in the restrictor\nof that phrase, `[∃x: (Bridge ⊓ In(y))(x)]`, so *every city* has to end above it to bind *y*.\n\n### Modifiers of a verb\n\n*Jack discussed a wedding in Boston* has a second base structure, with *in Boston* attached to V′\n(figure 3.30). PredCon applies there too and gives `(Discussed(x) ⊓ In(Boston))(Jack)`, which\nputs Jack in Boston.\n\nThe book finds fault with this. The formula does not say that Jack was in Boston when he discussed\nthe wedding. With an adverb, `(Sang ⊓ Quiet)(Jack)` and `(Walked ⊓ Noisy)(Jack)` together entail\n`(Sang ⊓ Noisy)(Jack)`, so a man who sings quietly as he walks noisily is predicted to sing noisily,\n(40) to (42). Chapter 4 returns to verbs and their modifiers with events.\n\nGroup F: raise *a wedding*, *the door* or *the bathroom* alone, and leave the preposition in\nplace. PredCon applies at V′, and Merge then adds *Jack*.\n"
+  }
 }

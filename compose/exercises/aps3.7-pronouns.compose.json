@@ -273,7 +273,10 @@
           "tree": "[.VP [.DP every_x [.NP organization [.PP in Portland ] ] ] [.V′ supports itself_x ] ]",
           "targets": [
             "[∀x: (Organization ⊓ In(Portland))(x)](Supports(x)(x))"
-          ]
+          ],
+          "reading": {
+            "section": "3.7.1"
+          }
         },
         {
           "id": "d2",
@@ -281,7 +284,10 @@
           "tree": "[.VP [.DP no_y fireman ] [.V′ saw [.DP a_x [.NP reporter [.PP near him_y ] ] ] ] ]",
           "targets": [
             "[No y: Fireman(y)]([∃x: (Reporter ⊓ Near(y))(x)](Saw(x)(y)))"
-          ]
+          ],
+          "reading": {
+            "section": "3.7.1"
+          }
         }
       ]
     },
@@ -296,7 +302,10 @@
           "tree": "[.VP [.VP [.DP no_y fireman ] cried ] and [.VP [.DP a_x reporter ] [.V′ photographed him_y ] ] ]",
           "targets": [
             "([No y: Fireman(y)](Cried(y)) & [∃x: Reporter(x)](Photographed(y)(x)))"
-          ]
+          ],
+          "reading": {
+            "section": "3.7.1"
+          }
         },
         {
           "id": "d2",
@@ -308,7 +317,10 @@
           "equivalents": [
             "[No y: Fireman(y)]([∃x: Reporter(x)]((Cried(y) & Photographed(y)(x))))"
           ],
-          "crossesIsland": true
+          "crossesIsland": true,
+          "reading": {
+            "section": "3.7.1"
+          }
         }
       ]
     },
@@ -323,7 +335,10 @@
           "tree": "[.VP [.DP no_x child ] [.V′ discussed [.DP a_y [.NP story [.VP that_z [.VP she_x [.V′ [.V′ read z ] [.PP in class ] ] ] ] ] ] ] ]",
           "targets": [
             "[No x: Child(x)]([∃y: (Story ⊓ λz.(Read(z) ⊓ In(Class))(x))(y)](Discussed(y)(x)))"
-          ]
+          ],
+          "reading": {
+            "section": "3.7.1"
+          }
         },
         {
           "id": "d2",
@@ -332,7 +347,10 @@
           "targets": [
             "no > a: [No x: Child(x)]([∃y: (Story ⊓ λz.(Read(z) ⊓ In(Class))(u))(y)](Discussed(y)(x)))",
             "a > no: [∃y: (Story ⊓ λz.(Read(z) ⊓ In(Class))(u))(y)]([No x: Child(x)](Discussed(y)(x)))"
-          ]
+          ],
+          "reading": {
+            "section": "3.7.1"
+          }
         }
       ]
     },
@@ -347,7 +365,10 @@
           "tree": "[.VP [.VP Phil [.V′ tickled Stanley ] ] and [.VP Liz [.V′ poked him_x ] ] ]",
           "targets": [
             "(Tickled(Stanley)(Phil) & Poked(x)(Liz))"
-          ]
+          ],
+          "reading": {
+            "section": "3.7.2"
+          }
         },
         {
           "id": "d2",
@@ -355,7 +376,10 @@
           "tree": "[.NegP not [.VP it_x funny ] ]",
           "targets": [
             "¬(Funny(x))"
-          ]
+          ],
+          "reading": {
+            "section": "3.7.2"
+          }
         },
         {
           "id": "d3",
@@ -363,7 +387,10 @@
           "tree": "[.VP she_y [.V′ met Norman-Baldy ] ]",
           "targets": [
             "Met(NormanBaldy)(y)"
-          ]
+          ],
+          "reading": {
+            "section": "3.7.2"
+          }
         }
       ]
     },
@@ -379,9 +406,16 @@
           "targets": [
             "not > the: ¬([The x: (Clever ⊓ Clerk)(x)](Know(y)(x)))",
             "the > not: [The x: (Clever ⊓ Clerk)(x)](¬(Know(y)(x)))"
-          ]
+          ],
+          "reading": {
+            "section": "3.7.2"
+          }
         }
       ]
     }
-  ]
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapter 3 · Pronouns\n\nA pronoun translates as a variable. A quantifier may bind the variable, and otherwise the discourse\ngives it a value.\n\n## 3.7 Bound pronouns and free pronouns\n\nThe value of *himself* in *Every musician nominated himself* (67) varies with the musicians, and the\npronoun is *bound*. *She* in *She smiled* (68) picks out one individual. It is called *free*,\n*referential* or a *discourse pronoun*. (69), in group C, allows both.\n\n## 3.7.1 Pronoun Indexing\n\n**Pronoun Indexing** (70): a pronoun carries a variable as its index.\n\n**Pronoun** (71): a pronoun with index *u* translates as *u*. $\\text{herself}_y$ ⇝ `y` (figure 3.44).\n\nA quantifier binds the variable if it has the same index and the pronoun is in its scope after\nraising.\n\nGroup A: raise the phrase that has the index of the pronoun. In *No fireman saw a reporter near him*\nthe pronoun is inside the restrictor of *a reporter*, so *no fireman* has to stand above that phrase.\n\nGroup B: the pronoun is in the second conjunct. *no fireman* raised inside the first does not have it\nin its scope, and the last `y` is free. The second tree breaks the ban on movement out of a\nconjunction (exercise (3.35)) to give the bound reading, which the sentence does not have.\n\nGroup C: $\\text{she}_x$ has the index of *no child* and is inside the restrictor of *a story*, so *no\nchild* has to stand above it. $\\text{she}_u$ has an index of its own, and the phrases can be raised in\neither order. RelPro (59) translates the clause, with *that* as its relative pronoun.\n\n## 3.7.2 The context lexicon\n\n*L* gives no value to a variable, so `Smiled(y)` is undefined relative to *L*. The *context lexicon*\n$K_p$ is the set of pairs of a variable and an individual that represents what is salient at point *p*\nof a discourse.\n\n**Felicity and Truth** (72): an utterance at *p* is *infelicitous* if its translation is undefined\nrelative to $K_p + L$. Otherwise it is true or false as its translation is relative to $K_p + L$.\n\nAfter *Jill was present*, the pair ⟨*y*, Jill⟩ is in the context lexicon, and $\\text{She}_y$ *smiled*\nis true iff Jill smiled (table 3.8). At the start of the discourse the lexicon is empty and the\nsentence is infelicitous.\n\nGroup D: nothing is raised. *Phil tickled Stanley, and Liz poked him* has one translation. Two\nconversations with different context lexicons make *him* pick out Phil or Stanley (exercise\n(3.42)).\n\nGroup E: adjoin *the clever clerk* to VP or to NegP. `y` is free on both readings.\n"
+  }
 }

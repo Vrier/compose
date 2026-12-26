@@ -21,7 +21,7 @@ Champollion's *Invitation to Formal Semantics*.
   sentences, types, rule names) AND locked to the exercises (every λ-term, tree
   bracketing, and type α-equivalent and same-typed to the set's `lexicon`/`domain`).
 - Keep the standalone `.md` in `compose/reading/` as the source of truth; after a change run
-  `node scripts/embed-readings.mjs`, then `npm run bundle:cc` and `bundle:hk`.
+  `node scripts/embed-readings.mjs`, then `npm run bundle:cc`, `bundle:hk` and `bundle:aps`.
   `test/notes.mjs` fails on a copy that is out of date (S184).
 - **Sourcing — quote where the wording carries the content.** All shelves follow
   the S22 standard: rule statements, lexical entries, definitions and the

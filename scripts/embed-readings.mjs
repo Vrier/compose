@@ -4,7 +4,7 @@
  *
  *   node scripts/embed-readings.mjs [<key> ...]
  *
- * Then rebuild the bundles: npm run bundle:cc && npm run bundle:hk */
+ * Then rebuild the bundles: npm run bundle:cc && npm run bundle:hk && npm run bundle:aps */
 import fs from 'node:fs';
 import path from 'node:path';
 

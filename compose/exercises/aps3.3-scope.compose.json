@@ -263,7 +263,10 @@
           "tree": "[.VP [.DP no_x computer ] crashed ]",
           "targets": [
             "[No x: Computer(x)](Crashed(x))"
-          ]
+          ],
+          "reading": {
+            "section": "3.3"
+          }
         },
         {
           "id": "d2",
@@ -271,7 +274,10 @@
           "tree": "[.VP Jack [.V′ liked [.DP every_x dish ] ] ]",
           "targets": [
             "[∀x: Dish(x)](Liked(x)(Jack))"
-          ]
+          ],
+          "reading": {
+            "section": "3.3"
+          }
         },
         {
           "id": "d3",
@@ -279,7 +285,10 @@
           "tree": "[.VP [.DP every_x bridge ] collapsed ]",
           "targets": [
             "[∀x: Bridge(x)](Collapsed(x))"
-          ]
+          ],
+          "reading": {
+            "section": "3.3"
+          }
         }
       ]
     },
@@ -294,17 +303,26 @@
           "tree": "[.VP [.VP x fell ] [.DP some_x bottle ] ]",
           "targets": [
             "[∃x: Bottle(x)](Fell(x))"
-          ]
+          ],
+          "reading": {
+            "section": "3.3"
+          }
         },
         {
           "id": "d2",
           "sentence": "Some bottle fell. (raised twice)",
-          "tree": "[.VP [.DP some_x bottle ] [.VP x [.VP x fell ] ] ]"
+          "tree": "[.VP [.DP some_x bottle ] [.VP x [.VP x fell ] ] ]",
+          "reading": {
+            "section": "3.3"
+          }
         },
         {
           "id": "d3",
           "sentence": "Jack liked every dish. (raised to V′)",
-          "tree": "[.VP Jack [.V′ [.DP every_x dish ] [.V′ liked x ] ] ]"
+          "tree": "[.VP Jack [.V′ [.DP every_x dish ] [.V′ liked x ] ] ]",
+          "reading": {
+            "section": "3.3"
+          }
         }
       ]
     },
@@ -320,7 +338,10 @@
           "targets": [
             "a > every: [∃x: Nurse(x)]([∀y: Patient(y)](Visited(y)(x)))",
             "every > a: [∀y: Patient(y)]([∃x: Nurse(x)](Visited(y)(x)))"
-          ]
+          ],
+          "reading": {
+            "section": "3.3.1"
+          }
         },
         {
           "id": "d2",
@@ -329,7 +350,10 @@
           "targets": [
             "at least one > every: [∃x: Triangle(x)]([∀y: Circle(y)](Touches(y)(x)))",
             "every > at least one: [∀y: Circle(y)]([∃x: Triangle(x)](Touches(y)(x)))"
-          ]
+          ],
+          "reading": {
+            "section": "3.3.1"
+          }
         }
       ]
     },
@@ -345,7 +369,10 @@
           "targets": [
             "not > every: ¬([∀x: Giraffe(x)](See(Agatha)(x)))",
             "every > not: [∀x: Giraffe(x)](¬(See(Agatha)(x)))"
-          ]
+          ],
+          "reading": {
+            "section": "3.3.2"
+          }
         },
         {
           "id": "d2",
@@ -354,7 +381,10 @@
           "targets": [
             "not > every: ¬([∀x: Poem(x)](Like(x)(Rihanna)))",
             "every > not: [∀x: Poem(x)](¬(Like(x)(Rihanna)))"
-          ]
+          ],
+          "reading": {
+            "section": "3.3.2"
+          }
         },
         {
           "id": "d3",
@@ -363,7 +393,10 @@
           "targets": [
             "LF-not: ¬([The x: Shuttle(x)](Explode(x)))",
             "LF-the: [The x: Shuttle(x)](¬(Explode(x)))"
-          ]
+          ],
+          "reading": {
+            "section": "3.3.2"
+          }
         },
         {
           "id": "d4",
@@ -372,7 +405,10 @@
           "targets": [
             "not > every: ¬([∀x: Passenger(x)](Run(x)))",
             "every > not: [∀x: Passenger(x)](¬(Run(x)))"
-          ]
+          ],
+          "reading": {
+            "section": "3.3.2"
+          }
         }
       ]
     },
@@ -387,7 +423,10 @@
           "tree": "[.NegP not [.VP Fido [.V′ see [.DP any_x cat ] ] ] ]",
           "targets": [
             "¬([∃x: Cat(x)](See(x)(Fido)))"
-          ]
+          ],
+          "reading": {
+            "section": "3.3.3"
+          }
         },
         {
           "id": "d2",
@@ -395,9 +434,16 @@
           "tree": "[.NegP not [.VP Fido [.V′ see [.DP some_x cat ] ] ] ]",
           "targets": [
             "[∃x: Cat(x)](¬(See(x)(Fido)))"
-          ]
+          ],
+          "reading": {
+            "section": "3.3.3"
+          }
         }
       ]
     }
-  ]
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapter 3 · Raising, scope and negation\n\nQuantifier Raising (QR) takes a base structure to a logical form (LF). The node a phrase is\nadjoined to decides whether the result has a translation, and which.\n\n## 3.3 Landing sites\n\n**QR** (7): a phrase with an indexed daughter can be adjoined to a node that dominates it, and a\ncopy of the index stays in its old position. The rule names no landing site. Some choices give a\nstructure with no translation.\n\nA quantifier takes a formula as its scope. A VP with its subject in place, or with the copy of a\nraised subject, translates as a formula. V′ translates as a predicate.\n\nGroup A: raise the phrase to VP. IndexedDaughter gives the quantifier, and Merge puts it in front\nof the formula beside it.\n\nGroup B: translate from the leaves up. Merge does not fix the order of the daughters, so a phrase\nto the right of its scope translates as one to the left does (figure 3.19). In the second and\nthird trees there is a node where neither order is well-formed: a copy of an index beside a\nformula, and a quantifier beside a predicate.\n\n## 3.3.1 Restrictor, scope and scopal ambiguity\n\nIn `[Qu: φ](ψ)` the formula φ is the *restrictor* and ψ the *scope*. A quantifier *takes scope\nover* another that stands in its scope. The first has *wide scope* and the second *narrow scope*.\nA sentence with a reading for each order is *scopally ambiguous*.\n\nGroup C: raise both phrases. The one adjoined higher takes scope over the other. The paraphrase in\nexercise (3.11), *For every patient, there was a nurse who visited that patient*, has *every\npatient* with wide scope.\n\n## 3.3.2 Negation and scope\n\n*not* ⇝ `¬` (18). The scope of `¬` in `¬(φ)` is φ. The daughter of NegP beside *not* is a VP, so a\nphrase has a landing site on each side of the negation.\n\nGroup D: adjoin the phrase to VP for wide scope negation, and to NegP for narrow scope negation.\n\n*The* is a quantificational determiner here, as in the first of the two grammars of exercise\n(3.14), which the book calls the Russell Grammar. `[The x: φ](ψ)` is true iff exactly one thing satisfies\nφ and that thing satisfies ψ. The LFs of *The space shuttle didn't explode* differ in the order of\n*not* and *the space shuttle*.\n\n## 3.3.3 Constraints on Quantifier Raising\n\nQR is \"optional and unconstrained\", so it gives a sentence with several quantificational phrases\nmore readings than speakers find. The section has three limits.\n\n- Movement: no phrase leaves a relative clause, (29) to (31).\n- The determiner: *any* is a *negative polarity item*, with its place in the scope of negation,\n  (32) and (33). *Some* is a *positive polarity item* and tends to take scope over it, (34) and (35).\n- Ellipsis: the scopes in the two conjuncts of (36) have to match.\n\nGroup E: *any* and *some* both translate as `∃`. Adjoin the phrase with *any* to VP and the phrase\nwith *some* to NegP.\n"
+  }
 }
