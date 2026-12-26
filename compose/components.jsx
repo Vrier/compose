@@ -271,6 +271,24 @@ function SymbolPalette({ onInsert, enabledOps, idiom, syntax, touch, plain, stri
    exposes an imperative-ish API via a ref object {insert} */
 function ExpressionInput({ value, onChange, onSubmit, placeholder, status, apiRef, autoFocus, syntax, go }) {
   const inputRef = useRef(null);
+  // S193: after a symbol the cursor stands where it belongs as soon as the text is in
+  // the field, before the next key can come. Where a key of the palette has taken the
+  // focus it is placed with the focus, a frame later, and never in a text that has
+  // changed since.
+  const pending = useRef(null);
+  const settle = () => {
+    const el = inputRef.current, q = pending.current;
+    if (!el || !q || el.value !== q.value) return;
+    pending.current = null;
+    el.setSelectionRange(q.caret, q.caret);
+  };
+  const put = (next, caret) => {
+    const el = inputRef.current, q = { value: next, caret };
+    pending.current = q;
+    if (next !== value) onChange(next); else if (document.activeElement === el) settle();
+    requestAnimationFrame(() => { el.focus(); settle(); if (pending.current === q) pending.current = null; });
+  };
+  React.useLayoutEffect(() => { if (document.activeElement === inputRef.current) settle(); });
   useEffect(() => {
     if (apiRef) apiRef.current = {
       insert: (txt) => {
@@ -278,8 +296,7 @@ function ExpressionInput({ value, onChange, onSubmit, placeholder, status, apiRe
         const s = el.selectionStart ?? value.length, e = el.selectionEnd ?? value.length;
         // S185: in the gaps of a predicate a key goes where the pieces go
         const T = window.LCTiles, r = s === e && T ? T.pressed(value, s, txt) : { value: value.slice(0, s) + txt + value.slice(e), caret: s + txt.length };
-        if (r.value !== value) onChange(r.value);
-        requestAnimationFrame(() => { el.focus(); el.setSelectionRange(r.caret, r.caret); });
+        put(r.value, r.caret);
       },
       focus: () => inputRef.current && inputRef.current.focus(),
     };
@@ -299,9 +316,7 @@ function ExpressionInput({ value, onChange, onSubmit, placeholder, status, apiRe
         e.preventDefault();
         const el = inputRef.current;
         const s = el.selectionStart ?? value.length, en = el.selectionEnd ?? value.length;
-        const nv = value.slice(0, s) + sym + value.slice(en);
-        onChange(nv);
-        requestAnimationFrame(() => { el.focus(); const p = s + sym.length; el.setSelectionRange(p, p); });
+        put(value.slice(0, s) + sym + value.slice(en), s + sym.length);
       }
     }
   }
