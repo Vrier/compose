@@ -367,9 +367,9 @@ const write = (rel, html) => {
 /* Engine files for the validation hook (goja runs them via the W13 module
    footers). Generated copies — gitignored; source of truth stays compose/. */
 fs.mkdirSync(path.join(OUT, 'pb_hooks', 'vendor'), { recursive: true });
-for (const f of ['version.js', 'engine.js', 'lcformat.js']) {
+for (const f of ['version.js', 'engine.js', 'lcformat.js', 'ticks.js']) {
   fs.copyFileSync(path.join(SRC, f), path.join(OUT, 'pb_hooks', 'vendor', f));
-  console.log('  ' + ('pb_hooks/vendor/' + f).padEnd(32) + ' (vendored for goja validation)');
+  console.log('  ' + ('pb_hooks/vendor/' + f).padEnd(32) + ' (vendored for the hooks)');
 }
 /* ---- 4c · /files — downloads + human site map (S14.1) ------------------- */
 const wsMeta = (key) => {
