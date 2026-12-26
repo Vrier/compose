@@ -345,6 +345,12 @@ aps4.6-adverbials | i-d1 | UNSOLVED
 aps4.6-adverbials | i-d2 | UNSOLVED
 aps4.6-adverbials | i-d3 | UNSOLVED
 aps4.6-adverbials | i-d1 | ([\exists x\colon \mathit{Politician}(x)]([\exists e\colon \mathit{Event}(e)]((\mathit{Agent}(x) \sqcap (\mathit{Careful} \sqcap (\mathit{Avoided} \sqcap \mathit{Patient}(\mathit{Arash}))))(e))) \mathbin{\&} [\mathrm{No}\,z\colon \mathit{Doctor}(z)]([\exists e\colon \mathit{Event}(e)]((\mathit{Agent}(z) \sqcap (\mathit{Spoke} \sqcap \mathit{To}(y)))(e))))
+aps4.6-adverbials | i-d1 | ([\exists e\colon \mathit{Event}(e)]((((\mathit{Agent}(\mathit{Jack}) \sqcap \mathit{Cried}) \sqcap \mathit{Soft}) \sqcap \mathit{At}(\mathit{FourPMFeb}_{42000}))(e)) \mathbin{\&} [\exists e\colon \mathit{Event}(e)]((((\mathit{Agent}(\mathit{Jack}) \sqcap \mathit{Walked}) \sqcap \mathit{Noisy}) \sqcap \mathit{At}(\mathit{FourPMFeb}_{42000}))(e)))
+aps4.6-adverbials | i-d2 | [\exists e\colon \mathit{Event}(e)]((((\mathit{Agent}(\mathit{Jack}) \sqcap \mathit{Cried}) \sqcap \mathit{Noisy}) \sqcap \mathit{At}(\mathit{FourPMFeb}_{42000}))(e))
+aps4.6-adverbials | i-d3 | ([\exists e\colon \mathit{Event}(e)]((((\mathit{Agent}(\mathit{Jack}) \sqcap \mathit{Cried}) \sqcap \mathit{Soft}) \sqcap \mathit{At}(\mathit{FourPMFeb}_{42000}))(e)) \mathbin{\&} [\exists e\colon \mathit{Event}(e)]((((\mathit{Agent}(\mathit{Jack}) \sqcap \mathit{Walked}) \sqcap \mathit{In}(\mathit{CentralPark})) \sqcap \mathit{At}(\mathit{FourPMFeb}_{42000}))(e)))
+aps4.6-adverbials | i-d4 | [\exists e\colon \mathit{Event}(e)]((((\mathit{Agent}(\mathit{Jack}) \sqcap \mathit{Cried}) \sqcap \mathit{In}(\mathit{CentralPark})) \sqcap \mathit{At}(\mathit{FourPMFeb}_{42000}))(e))
+aps4.6-adverbials | i-d1 | UNSOLVED
+aps4.6-adverbials | i-d1 | UNSOLVED
 aps5.1-tense | i-d1 | UNSOLVED
 aps5.1-tense | i-d2 | [\exists e\colon (\mathit{Patient}(\mathit{Jack}) \sqcap \mathit{Fall})(e)](\mathit{Past}(e))
 aps5.1-tense | i-d2 | F | % ============================================================
@@ -415,6 +421,8 @@ aps5.4-review | i-d1 | UNSOLVED
 aps5.4-review | i-d2 | UNSOLVED
 aps5.4-review | i-d1 | UNSOLVED
 aps5.4-review | i-d2 | UNSOLVED
+aps5.4-review | i-d3 | UNSOLVED
+aps5.4-review | i-d4 | UNSOLVED
 aps5.4-review | i-d1 | UNSOLVED
 aps5.4-review | i-d2 | UNSOLVED
 aps5.4-review | i-d1 | UNSOLVED
@@ -482,6 +490,10 @@ aps5.4-review | i-d1 | F | \end{forest}
 aps5.4-review | i-d1 | F | 
 aps5.4-review | i-d2 | [\mathrm{The}\,x\colon \mathit{Reporter}(x)]([\exists y\colon \mathit{PlaneCrash}(y)]([\exists e\colon ((\mathit{Agent}(x) \sqcap (\mathit{Investigate} \sqcap \mathit{Patient}(y))) \sqcap \mathit{On}(\mathit{Thursday}))(e)]([\exists s\colon \mathit{Completed}(e)(s)](\mathit{Past}(s)))))
 aps5.4-review | i-d3 | [\mathrm{The}\,x\colon \mathit{Reporter}(x)]([\exists y\colon \mathit{PlaneCrash}(y)]([\exists e\colon (\mathit{Agent}(x) \sqcap (\mathit{Investigate} \sqcap \mathit{Patient}(y)))(e)]([\exists s\colon (\mathit{Completed}(e) \sqcap \mathit{On}(\mathit{Thursday}))(s)](\mathit{Past}(s)))))
+aps5.4-review | i-d1 | UNSOLVED
+aps5.4-review | i-d1 | UNSOLVED
+aps5.4-review | i-d2 | UNSOLVED
+aps5.4-review | i-d3 | UNSOLVED
 bach-events | i-d1 | \mathit{new}(\iota x.\mathit{ring}(x))
 bach-events | i-d1 | F | % ============================================================
 bach-events | i-d1 | F | % COMPOSE derivation export: compose.tstephen.com

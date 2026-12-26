@@ -10,12 +10,12 @@
   "domain": {
     "multiLetterNames": true,
     "constants": {
-      "e": "Jack Nadir Nixon UCLA Aparajita Baboloki Arash Miami Feb42000 July11",
-      "<e,t>": "Sang Walked Smiled Cried Assembled Closed Closing Observed Praise Run Bought Called Avoided Spoke Quiet Noisy Broadly Clumsy Loud Quick Careful Metal Bookcase Passenger Gift Student Manager Athlete Politician Doctor Event",
-      "<e,<e,t>>": "Agent Patient On Of By For From To"
+      "e": "Jack Nadir Nixon UCLA Aparajita Baboloki Arash Miami Feb42000 July11 FourPMFeb42000 CentralPark",
+      "<e,t>": "Sang Walked Smiled Cried Assembled Closed Closing Observed Praise Run Bought Called Avoided Spoke Quiet Noisy Broadly Clumsy Loud Quick Careful Metal Bookcase Passenger Gift Student Manager Athlete Politician Doctor Event Beat Soft FourPM Ignominious Farmer Donkey Stick",
+      "<e,<e,t>>": "Agent Patient On Of By For From To At In With"
     },
     "variables": {
-      "e": "x y z e"
+      "e": "x y z e t d"
     }
   },
   "lexicon": [
@@ -76,10 +76,24 @@
     },
     {
       "words": [
+        "4pm-on-February-4-2000"
+      ],
+      "denotation": "FourPMFeb42000",
+      "inWords": "4 pm on February 4 2000"
+    },
+    {
+      "words": [
         "July-11"
       ],
       "denotation": "July11",
       "inWords": "July 11"
+    },
+    {
+      "words": [
+        "Central-Park"
+      ],
+      "denotation": "CentralPark",
+      "inWords": "Central Park"
     },
     {
       "words": [
@@ -181,10 +195,24 @@
     },
     {
       "words": [
+        "beat"
+      ],
+      "denotation": "Beat",
+      "inWords": "{1} is a beating"
+    },
+    {
+      "words": [
         "quietly"
       ],
       "denotation": "Quiet",
       "inWords": "{1} is quiet"
+    },
+    {
+      "words": [
+        "softly"
+      ],
+      "denotation": "Soft",
+      "inWords": "{1} is soft"
     },
     {
       "words": [
@@ -293,6 +321,41 @@
     },
     {
       "words": [
+        "4pm"
+      ],
+      "denotation": "FourPM",
+      "inWords": "{1} is 4 pm"
+    },
+    {
+      "words": [
+        "ignominious"
+      ],
+      "denotation": "Ignominious",
+      "inWords": "{1} is ignominious"
+    },
+    {
+      "words": [
+        "farmer"
+      ],
+      "denotation": "Farmer",
+      "inWords": "{1} is a farmer"
+    },
+    {
+      "words": [
+        "donkey"
+      ],
+      "denotation": "Donkey",
+      "inWords": "{1} is a donkey"
+    },
+    {
+      "words": [
+        "stick"
+      ],
+      "denotation": "Stick",
+      "inWords": "{1} is a stick"
+    },
+    {
+      "words": [
         "Agent"
       ],
       "denotation": "Agent",
@@ -350,6 +413,27 @@
     },
     {
       "words": [
+        "at"
+      ],
+      "denotation": "At",
+      "inWords": "{2} is at {1}"
+    },
+    {
+      "words": [
+        "in"
+      ],
+      "denotation": "In",
+      "inWords": "{2} is in {1}"
+    },
+    {
+      "words": [
+        "with"
+      ],
+      "denotation": "With",
+      "inWords": "{2} is with {1}"
+    },
+    {
+      "words": [
         "every"
       ],
       "denotation": "∀"
@@ -357,6 +441,7 @@
     {
       "words": [
         "a",
+        "some",
         "at-least-one"
       ],
       "denotation": "∃"
@@ -387,7 +472,8 @@
     },
     {
       "words": [
-        "him"
+        "him",
+        "pro"
       ],
       "kind": "pronoun"
     },
@@ -627,10 +713,104 @@
           }
         }
       ]
+    },
+    {
+      "id": "H",
+      "title": "H. Two adverbials at one time (exercise (4.11), part [F])",
+      "instructions": "Part [F] compares two pairs of sentences. The first of a pair entails the second in one of them only. 4 p.m. on February 4, 2000 is the name of a time and translates as the individual constant FourPMFeb42000. Nothing is raised. Translate the four sentences and compare the translations of each pair.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Jack cried softly at 4 p.m. on February 4, 2000, and Jack walked noisily at 4 p.m. on February 4, 2000.",
+          "tree": "[.EP [.EP ∃_e [.VP [.VP [.VP [.ΘP Agent Jack ] cried ] softly ] [.PP at 4pm-on-February-4-2000 ] ] ] and [.EP ∃_e [.VP [.VP [.VP [.ΘP Agent Jack ] walked ] noisily ] [.PP at 4pm-on-February-4-2000 ] ] ] ]",
+          "targets": [
+            "([∃e: Event(e)]((((Agent(Jack) ⊓ Cried) ⊓ Soft) ⊓ At(FourPMFeb42000))(e)) & [∃e: Event(e)]((((Agent(Jack) ⊓ Walked) ⊓ Noisy) ⊓ At(FourPMFeb42000))(e)))"
+          ],
+          "reading": {
+            "section": "4.6"
+          }
+        },
+        {
+          "id": "d2",
+          "sentence": "Jack cried noisily at 4 p.m. on February 4, 2000.",
+          "tree": "[.EP ∃_e [.VP [.VP [.VP [.ΘP Agent Jack ] cried ] noisily ] [.PP at 4pm-on-February-4-2000 ] ] ]",
+          "targets": [
+            "[∃e: Event(e)]((((Agent(Jack) ⊓ Cried) ⊓ Noisy) ⊓ At(FourPMFeb42000))(e))"
+          ],
+          "reading": {
+            "section": "4.6"
+          }
+        },
+        {
+          "id": "d3",
+          "sentence": "Jack cried softly at 4 p.m. on February 4, 2000, and Jack walked in Central Park at 4 p.m. on February 4, 2000.",
+          "tree": "[.EP [.EP ∃_e [.VP [.VP [.VP [.ΘP Agent Jack ] cried ] softly ] [.PP at 4pm-on-February-4-2000 ] ] ] and [.EP ∃_e [.VP [.VP [.VP [.ΘP Agent Jack ] walked ] [.PP in Central-Park ] ] [.PP at 4pm-on-February-4-2000 ] ] ] ]",
+          "targets": [
+            "([∃e: Event(e)]((((Agent(Jack) ⊓ Cried) ⊓ Soft) ⊓ At(FourPMFeb42000))(e)) & [∃e: Event(e)]((((Agent(Jack) ⊓ Walked) ⊓ In(CentralPark)) ⊓ At(FourPMFeb42000))(e)))"
+          ],
+          "reading": {
+            "section": "4.6"
+          }
+        },
+        {
+          "id": "d4",
+          "sentence": "Jack cried in Central Park at 4 p.m. on February 4, 2000.",
+          "tree": "[.EP ∃_e [.VP [.VP [.VP [.ΘP Agent Jack ] cried ] [.PP in Central-Park ] ] [.PP at 4pm-on-February-4-2000 ] ] ]",
+          "targets": [
+            "[∃e: Event(e)]((((Agent(Jack) ⊓ Cried) ⊓ In(CentralPark)) ⊓ At(FourPMFeb42000))(e))"
+          ],
+          "reading": {
+            "section": "4.6"
+          }
+        }
+      ]
+    },
+    {
+      "id": "I",
+      "title": "I. A time of day (exercise (4.14))",
+      "instructions": "The structure is one answer to the exercise, which asks for an analysis. Every day has a point known as 4 p.m., so 4 p.m. translates as FourPM, a one-place predicate of times. The day is that of a silent pronoun, written pro and indexed d, and the context lexicon gives its value. The determiner the is silent in English. Raise the determiner phrase to EP. The variable d stays free.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Nadir cried at 4 p.m.",
+          "tree": "[.EP ∃_e [.VP [.VP [.ΘP Agent Nadir ] cried ] [.PP at [.DP the_t [.NP 4pm [.PP On pro_d ] ] ] ] ] ]",
+          "targets": [
+            "[The t: (FourPM ⊓ On(d))(t)]([∃e: Event(e)](((Agent(Nadir) ⊓ Cried) ⊓ At(t))(e)))"
+          ],
+          "reading": {
+            "section": "4.6"
+          }
+        }
+      ]
+    },
+    {
+      "id": "J",
+      "title": "J. Three determiner phrases (§4.7)",
+      "instructions": "The sentence is one of the examples of the chapter summary. With a stick is attached to V′ and describes the beating. Raise the three determiner phrases to EP. Each translates with ∃, so the six orders of raising give equivalent formulas, and any of them is accepted.",
+      "derivations": [
+        {
+          "id": "d1",
+          "sentence": "Some ignominious farmer beat a donkey with a stick.",
+          "tree": "[.EP ∃_e [.VP [.ΘP Agent [.DP some_x [.NP ignominious farmer ] ] ] [.V′ [.V′ beat [.ΘP Patient [.DP a_y donkey ] ] ] [.PP with [.DP a_z stick ] ] ] ] ]",
+          "targets": [
+            "[∃x: (Ignominious ⊓ Farmer)(x)]([∃y: Donkey(y)]([∃z: Stick(z)]([∃e: Event(e)]((Agent(x) ⊓ ((Beat ⊓ Patient(y)) ⊓ With(z)))(e)))))"
+          ],
+          "equivalents": [
+            "[∃x: (Ignominious ⊓ Farmer)(x)]([∃z: Stick(z)]([∃y: Donkey(y)]([∃e: Event(e)]((Agent(x) ⊓ ((Beat ⊓ Patient(y)) ⊓ With(z)))(e)))))",
+            "[∃y: Donkey(y)]([∃x: (Ignominious ⊓ Farmer)(x)]([∃z: Stick(z)]([∃e: Event(e)]((Agent(x) ⊓ ((Beat ⊓ Patient(y)) ⊓ With(z)))(e)))))",
+            "[∃y: Donkey(y)]([∃z: Stick(z)]([∃x: (Ignominious ⊓ Farmer)(x)]([∃e: Event(e)]((Agent(x) ⊓ ((Beat ⊓ Patient(y)) ⊓ With(z)))(e)))))",
+            "[∃z: Stick(z)]([∃x: (Ignominious ⊓ Farmer)(x)]([∃y: Donkey(y)]([∃e: Event(e)]((Agent(x) ⊓ ((Beat ⊓ Patient(y)) ⊓ With(z)))(e)))))",
+            "[∃z: Stick(z)]([∃y: Donkey(y)]([∃x: (Ignominious ⊓ Farmer)(x)]([∃e: Event(e)]((Agent(x) ⊓ ((Beat ⊓ Patient(y)) ⊓ With(z)))(e)))))"
+          ],
+          "reading": {
+            "section": "4.7"
+          }
+        }
+      ]
     }
   ],
   "reading": {
     "format": "latex",
-    "markdown": "# Chapter 4 · Adverbial modifiers\n\nAn adverb or a prepositional phrase beside a verb is a predicate of the event that the verb describes.\n\n## 4.6 Adverbs as predicates of events\n\n*quietly* ⇝ `Quiet`, a one-place predicate of events. A preposition translates as a two-place predicate, so\n`On(July11)` is a one-place predicate of events. PredCon joins either to the VP or to V′.\n\n*Jack sang quietly* and *Jack walked noisily* do not entail *Jack sang noisily*. Chapter 3 predicted that they\ndo, since its adverbs described Jack (§3.4). Now each formula has an event quantifier of its own, and nothing\nsays that the two events are the same. Exercise (4.11) calls the bad inference a *jump argument*.\n\nA conjunct can be dropped: `(π ⊓ π′)(e)` entails `π(e)`. *On July 11, Nadir clumsily assembled a metal\nbookcase* entails *Nadir assembled a bookcase on July 11* (exercise (4.13)).\n\nGroup A: PredCon at the lower VP, then with the adverb at the higher one (figure 4.19).\n\nGroup B: *February 4, 2000* names a day and translates as the constant `Feb42000`.\n\nGroup C: raise the object to EP. Compare the two translations conjunct by conjunct.\n\nGroup D: *closing* is a noun and *closed* a verb, and each is a predicate of events. In the second tree raise\nthe phrase headed by *the* to EP.\n\n## 4.7 Sentences of the chapter summary\n\nThe summary of the chapter lists these sentences as ones that its grammar should cover.\n\nGroup E: *not* is above EP and the adverb below it, so the negation has the adverb in its scope. In the second\nsentence adjoin the determiner phrase to EP or to NegP.\n\nGroup F: raise both determiner phrases to EP, in either order. *from Miami* describes the athlete inside the\nNP, and the calling where it is attached to V′. Two attachments and two scopes give the four translations\nthat the book asks for.\n\nGroup G: Conjunction (61) joins two formulas, so each clause is an EP with its determiner phrase raised.\n$\\text{him}_y$ is free. The first conjunct mentions Arash, which can pair *y* with him in the context lexicon.\n"
+    "markdown": "# Chapter 4 · Adverbial modifiers\n\nAn adverb or a prepositional phrase beside a verb is a predicate of the event that the verb describes.\n\n## 4.6 Adverbs as predicates of events\n\n*quietly* ⇝ `Quiet`, a one-place predicate of events. A preposition translates as a two-place predicate, so\n`On(July11)` is a one-place predicate of events. PredCon joins either to the VP or to V′.\n\n*Jack sang quietly* and *Jack walked noisily* do not entail *Jack sang noisily*. Chapter 3 predicted that they\ndo, since its adverbs described Jack (§3.4). Now each formula has an event quantifier of its own, and nothing\nsays that the two events are the same. Exercise (4.11) calls the bad inference a *jump argument*.\n\nA conjunct can be dropped: `(π ⊓ π′)(e)` entails `π(e)`. *On July 11, Nadir clumsily assembled a metal\nbookcase* entails *Nadir assembled a bookcase on July 11* (exercise (4.13)).\n\nGroup A: PredCon at the lower VP, then with the adverb at the higher one (figure 4.19).\n\nGroup B: *February 4, 2000* names a day and translates as the constant `Feb42000`.\n\nGroup C: raise the object to EP. Compare the two translations conjunct by conjunct.\n\nGroup D: *closing* is a noun and *closed* a verb, and each is a predicate of events. In the second tree raise\nthe phrase headed by *the* to EP.\n\nGroup H: the time is a name, `FourPMFeb42000`, and *at* relates it to the events at that time. In part [F] of\nexercise (4.11) the adverb *noisily* gives no valid inference and *in Central Park* gives one. The exercise asks what\nthe grammar has to say about the two.\n\nGroup I: *at 4 p.m.* leaves the day to the discourse (exercise (4.14)). `FourPM` is true of the 4 p.m. of every\nday, `On(d)` picks out the times of one day, and the context lexicon gives *d* its value (§3.7.2). `The` adds that the\nday has one such time. The exercise leaves the analysis open, and this is one.\n\n## 4.7 Sentences of the chapter summary\n\nThe summary of the chapter lists these sentences as ones that its grammar should cover.\n\nGroup E: *not* is above EP and the adverb below it, so the negation has the adverb in its scope. In the second\nsentence adjoin the determiner phrase to EP or to NegP.\n\nGroup F: raise both determiner phrases to EP, in either order. *from Miami* describes the athlete inside the\nNP, and the calling where it is attached to V′. Two attachments and two scopes give the four translations\nthat the book asks for.\n\nGroup G: Conjunction (61) joins two formulas, so each clause is an EP with its determiner phrase raised.\n$\\text{him}_y$ is free. The first conjunct mentions Arash, which can pair *y* with him in the context lexicon.\n\nGroup J: *with a stick* has a determiner phrase inside a PP. It is raised out of the PP to EP, and *with* keeps the\ncopy, `With(z)`. The three quantifiers are all `∃`, so their order makes no difference to the meaning.\n"
   }
 }

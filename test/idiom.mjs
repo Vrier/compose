@@ -124,7 +124,9 @@ for (const file of fs.readdirSync(DIR).filter((f) => f.endsWith('.compose.json')
     const base = F.parseTree(p.tree), targets = p.targets && p.targets.length ? p.targets : [null];
     const lfs = set.config.qr ? lfsOf(base, set, Math.max(1, F.toRaiseSL(base, set).length)).map((x) => { const sol = F.solveTree(x.root, set); return Object.assign(x, { sol, r: sol[x.root.id] }); }) : null;
     if (lfs && !(p.targets && p.targets.length)) ok(!lfs.some((x) => x.r && tstr(x.r.type) === 't'), id0 + ': no target, and yet an LF of it has a translation');
-    if (lfs && p.targets && p.targets.length > 1) ok(lfs.filter((x) => x.r && tstr(x.r.type) === 't').every((x) => p.targets.some((t) => E.equivACη(x.r.term, readSL(F.splitTarget(t, set.notation).formula)))), id0 + ': an LF gives a reading that is not asked for');
+    const freeIn = (t) => [...E.freeVars(t)].filter((v) => set.constEnv[v] === undefined && E.slQuantLabel(v) === undefined).sort().join();
+    // an LF that leaves unbound a variable the targets bind is no reading (S204): four phrases can be raised in such an order
+    if (lfs && p.targets && p.targets.length > 1) ok(lfs.filter((x) => x.r && tstr(x.r.type) === 't' && p.targets.some((t) => freeIn(readSL(F.splitTarget(t, set.notation).formula)) === freeIn(x.r.term))).every((x) => p.targets.some((t) => E.equivACη(x.r.term, readSL(F.splitTarget(t, set.notation).formula)))), id0 + ': an LF gives a reading that is not asked for');
     for (const [ti, target] of targets.entries()) {
     const id = id0 + (targets.length > 1 ? ' t' + ti : '');
     // the base structure where it translates as it stands, and otherwise the LF nearest to it that gives the target
