@@ -382,7 +382,7 @@ systemctl restart ssh
 
 ## 11 · Update procedure (between terms only)
 
-PocketBase is pinned (currently **v0.39.5** in `server/get-pocketbase.sh`).
+PocketBase is pinned (currently **v0.39.7** in `server/get-pocketbase.sh`).
 To update: read the changelog for breaking changes → bump `PB_VERSION` in a
 Cowork session → tests run in CI against the new pin → push. The deploy
 script notices the pin change and fetches the new binary. Never update
