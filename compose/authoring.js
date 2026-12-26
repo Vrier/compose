@@ -891,7 +891,10 @@
     const cat = (n) => { const m = sol[n.id], c = m && F.slCategory(m); return c ? nodeName(n) + ' is ' + F.SL_CAT_NAME[c] : null; };
     const kids = at ? at.children.map(cat).filter(Boolean) : [];
     // S161: a base structure, which the student raises into an LF
-    if (!extra && allow && allow.qr && F.toRaiseSL(root, set).length && meaningsOf(src, set, allow, { budget: 400 }).list.length) {
+    // S204: the search takes longer than its time over four phrases, so the plain way is tried first:
+    // every phrase to the topmost node, from the outermost in
+    const plainly = () => { let t = root; for (let k = 0; k < 9; k++) { const n = F.toRaiseSL(t, set)[0]; if (!n) break; t = F.applyQRSL(t, n.id, F.landingSitesSL(t, n.id)[0].id, set); } const m = F.solveTree(t, set)[t.id]; return !!m && m.type === 't'; };
+    if (!extra && allow && allow.qr && F.toRaiseSL(root, set).length && (plainly() || meaningsOf(src, set, allow, { budget: 400 }).list.length)) {
       out.issues.push({ kind: 'byhand', level: 'info', via: 'raising', msg: 'This is a base structure. It has a translation once a phrase is raised, which the student does.' });
       out.stops = false;
       return;
