@@ -1524,9 +1524,7 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 /* W11 (S9): phone interstitial */
 
 /* S10 (W15): hints + latex */
-.hint-list { margin: 8px 0 4px; display: flex; flex-direction: column; gap: 6px; }
-.hint-item { font-size: 13.5px; }
-/* S201: the hints on a phone, one at a time under a line that folds them */
+/* S201, S203: one hint at a time, under a line that folds it */
 .hint-one { margin: 8px 0 4px; border-radius: 10px; background: var(--panel-2); color: var(--ink-soft); text-align: left; }
 .hint-head { display: flex; align-items: center; }
 .hint-fold { flex: 1 1 auto; display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 12px; border: 0; background: none; color: inherit; font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
@@ -3079,7 +3077,6 @@ html.kb-up .stage.focus-mode > .dock { padding-bottom: 12px; }
 .feedback .fi { display: inline-flex; align-items: center; min-height: 1.3em; }
 .feedback.warn { background: color-mix(in oklab, var(--warn, #b5762f) 12%, var(--panel)); color: var(--ink); }
 .feedback.warn .fi { color: var(--warn, #b5762f); }
-.hint-item .fi { color: var(--accent-ink); }
 .fe-gt-btn, .ue-btn, .rd-note-btn, .rd-saved-acts button { display: inline-grid; place-items: center; padding: 0; }
 .fc-icon, .ue-folder, .emp-ico, .ffs-icon, .re-ttl .ico { display: inline-flex; align-items: center; justify-content: center; }
 .fc-ch-label { display: inline-flex; align-items: center; }

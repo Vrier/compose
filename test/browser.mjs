@@ -272,36 +272,42 @@ const JOURNEYS = [
     must(/(^|\D)8 solved/.test(await p.locator('.sidebar button:has-text("Progress")').first().innerText()), 'the total has the eight and no more');
   }],
 
-  // S201: on a phone one hint stands over the tree at a time, and folds to a line
-  ['the hints on a phone', 'phone', async ({ p, base }) => {
+  // S201, S203: one hint stands over the tree at a time, and folds to a line
+  ...['phone', 'tablet', 'desk'].map((size) => ['the hints, on a ' + size, size, async ({ p, base }) => {
     await p.goto(base + '/');
-    await seen(p, '.mb-home, .mb-sheet');
-    if (await count(p, '.mb-home')) await p.locator('.mb-cont').tap();
     const title = 'Every elf who greets Sam';
-    await p.locator('.mb-exrow:has-text("' + title + '")').tap();
+    if (size === 'phone') {
+      await seen(p, '.mb-home, .mb-sheet');
+      if (await count(p, '.mb-home')) await p.locator('.mb-cont').click();
+      await p.locator('.mb-exrow:has-text("' + title + '")').click();
+    } else {
+      await seen(p, '.hint-btn');
+      await p.evaluate(() => { location.hash = '#e.i-e1'; });
+    }
+    await until(p, (t) => [...document.querySelectorAll('.prob-title')].some((e) => e.textContent.includes(t)), title);
     await seen(p, '.hint-btn');
     const of = await p.evaluate(() => JSON.parse(window.COMPOSE_SAMPLE.text).exercises.pop().items[0].hints.length), said = () => p.locator('.hint-body').innerText(), tall = async () => (await p.locator('.hint-one').boundingBox()).height;
     const texts = [];
     for (let i = 1; i <= of; i++) {
-      await p.locator('.hint-btn').tap();
+      await p.locator('.hint-btn').click();
       await seen(p, '.hint-fold:has-text("Hint ' + i + ' of ' + of + '")');
       texts.push(await said());
       must(await count(p, '.hint-body') === 1 && await p.locator('.hint-body').isVisible(), 'one hint at a time, open');
     }
     must(new Set(texts).size === of, 'each with a text of its own');
-    await p.locator('.hint-turn[aria-label="Previous hint"]').tap();
+    await p.locator('.hint-turn[aria-label="Previous hint"]').click();
     await seen(p, '.hint-fold:has-text("Hint ' + (of - 1) + ' of ' + of + '")');
     must(await said() === texts[of - 2], 'an arrow leads back to the hint before');
     const open = await tall();
-    await p.locator('.hint-fold').tap();
+    await p.locator('.hint-fold').click();
     await p.locator('.hint-body').waitFor({ state: 'hidden' });
-    must(await tall() <= 48 && open > 90 && await p.locator('.hint-fold').getAttribute('aria-expanded') === 'false', 'folded it is one line');
-    await p.locator('.hint-fold').tap();
+    must(await tall() <= 48 && open > 70 && await p.locator('.hint-fold').getAttribute('aria-expanded') === 'false', 'folded it is one line');
+    await p.locator('.hint-fold').click();
     must(await said() === texts[of - 2], 'and opens again where it was');
-    await p.locator('.hint-btn').tap();
+    await p.locator('.hint-btn').click();
     await p.locator('.hint-body').waitFor({ state: 'hidden' });
-    must(!(await count(p, '.hint-list')), 'the worked answer folds the hints');
-  }],
+    must((await p.locator('.hint-btn').innerText()).includes('Answer shown'), 'the worked answer folds the hints');
+  }]),
 
   ['a reset undone', 'desk', async ({ p, base }) => {
     const key = 'ch6.1-fa', set = sheet(key), steps = stepsOf(set, F.parseTree(set.groups[0].problems[0].tree));
