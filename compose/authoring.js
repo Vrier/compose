@@ -236,6 +236,35 @@
     return clean(out);
   }
 
+  /* A derivation one place up or down (S206). From the first place of an exercise
+     it goes to the end of the one before, and from the last to the start of the
+     one after. In the exercise it came from it has the key it had, also when it is
+     moved back (`home`), and there are no two derivations of one id in an exercise:
+     a new one is given where it would be so.
+     → { groups, id, from: exercise, to: exercise }, or null where it is at the end */
+  function moveTree(groups, i, k, dir) {
+    const from = groups[i], t = from && from.trees[k];
+    if (!t) return null;
+    if (from.trees[k + dir]) {
+      const trees = from.trees.slice();
+      trees[k] = trees[k + dir]; trees[k + dir] = t;
+      return { groups: groups.map((g, n) => (n === i ? Object.assign({}, g, { trees }) : g)), id: t.id, from: i, to: i };
+    }
+    const to = groups[i + dir];
+    if (!to) return null;
+    // its place in the file was a place in the other exercise
+    const home = t.home || { group: from.id, id: t.id }, id = home.group === to.id ? home.id : t.id;
+    const moved = Object.assign({}, t, { at: undefined, home, id: to.trees.some((x) => x.id === id) ? genId() : id });
+    return { id: moved.id, from: i, to: i + dir, groups: groups.map((g, n) => (n === i ? Object.assign({}, g, { trees: g.trees.filter((x) => x !== t) })
+      : n === i + dir ? Object.assign({}, g, { trees: dir < 0 ? g.trees.concat([moved]) : [moved].concat(g.trees) }) : g)) };
+  }
+  // the words of a tree, from the text as far as it is written
+  function wordsIn(src) {
+    const out = [];
+    (function walk(list) { for (const n of list) if (n.word !== undefined) out.push(F.plainLeaf(n.word)); else walk(n.children || []); })(treeSpans(src));
+    return out.join(' ');
+  }
+
   /* ---- the whole worksheet ------------------------------------------------ */
   const emptyTree = () => ({ id: genId(), instructions: '', tree: '', expected: '', note: '' });
   const emptyGroup = () => ({ id: genId(), title: '', instructions: '', trees: [emptyTree()] });
@@ -1393,7 +1422,7 @@
   }
 
   window.ComposeAuthoring = {
-    STD_E_CONSTS, defaultVars, normType, typeValid, genId, emptyTree, emptyGroup, emptyState, allOps, SL_COMP_KEYS,
+    STD_E_CONSTS, defaultVars, normType, typeValid, genId, emptyTree, emptyGroup, emptyState, moveTree, wordsIn, allOps, SL_COMP_KEYS,
     openWorksheet, writeWorksheet, generateJSON, worksheetSet, placeIn, allowedOn, opsOf, idiomOf, hasBuiltInRules, hasContent, signature,
     meaningsOf, printMeaning, scopeName, writeTarget, checkTargets, routesMissing, routeIssues, checkBrackets, diagnoseTree, diagnoseRow, nearestWord, replaceWord,
     treeSpans, treePicture, treePlaces, pathAtCaret, chooseNode, joinNodes, renameNode, liftNode, dropNodes, labelsIn,

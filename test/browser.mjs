@@ -2727,6 +2727,61 @@ const JOURNEYS = [
     await click(p, '.fe-test-btn:not([disabled])');
     await seen(p, '.tree-wrap [data-nodeid]');
   }],
+  // S206: a long worksheet, folded; Test and back; a derivation moved; an exercise removed
+  ...['desk', 'phone'].map((size) => ['the exercises of a long worksheet in the editor, on a ' + size, size, async ({ p, base }) => {
+    await p.goto(base + '/?editor=1');
+    await click(p, '.fe-file-btn');
+    const [chooser] = await Promise.all([p.waitForEvent('filechooser'), click(p, '[role="menuitem"]:has-text("Import")')]);
+    await chooser.setFiles(path.join(ROOT, 'compose', 'exercises', 'ch6.2-quant.compose.json'));
+    await seen(p, '.fe-tree-item.is-folded:has-text("Everything is beautiful.")');
+    const n = await count(p, '.fe-tree-item'), row = (k) => '.fe-tree-item >> nth=' + k, box = size === 'phone' ? '.fe-body' : '.fe-ex-panel';
+    must(n > 10 && await count(p, '.fe-tree-item.is-folded') === n && await count(p, '.is-folded .fe-stands.good') === n, 'each derivation is a line, and nothing is to be put right');
+    // opened, spoilt and folded: the line says what is wrong
+    const text = await (async () => { await click(p, row(n - 3) + ' >> .fe-fold'); return p.locator('.fe-tree-input').inputValue(); })();
+    await p.locator('.fe-tree-input').fill(text.replace(/\]\s*$/, '[.X zorks ] ]'));
+    await click(p, row(n - 3) + ' >> .fe-fold');
+    await seen(p, '.is-folded .fe-stands.bad');
+    await seen(p, '.is-folded .fe-msg.error');
+    await click(p, row(n - 3) + ' >> .fe-fold');
+    await p.locator('.fe-tree-input').fill(text);
+    // Test, and back to the same place
+    await p.locator(row(n - 3) + ' >> .fe-test-btn').scrollIntoViewIfNeeded();
+    // where the column stood at the press itself, which may scroll it first
+    await p.evaluate((q) => document.addEventListener('click', () => { window.stood = document.querySelector(q).scrollTop; }, { capture: true, once: true }), box);
+    await click(p, row(n - 3) + ' >> .fe-test-btn');
+    await seen(p, '.deriv-bar, .tree-wrap [data-nodeid]');
+    const stood = await p.evaluate(() => window.stood);
+    must(stood > 100, 'the column was scrolled: ' + stood);
+    await p.locator('.fe-tree-item').first().waitFor({ state: 'detached' });
+    await click(p, size === 'phone' ? 'button:has-text("Editor")' : 'button:has-text("Back to the editor")');
+    await seen(p, '.fe-tree-item');
+    await until(p, ([q, top]) => Math.abs(document.querySelector(q).scrollTop - top) < 3, [box, stood]);
+    must(await count(p, '.fe-tree-item:not(.is-folded)') === 1 && await p.evaluate(() => document.activeElement.classList.contains('fe-test-btn')), 'with the same one open, at its Test');
+    await click(p, '.fe-fold-all');
+    must(await count(p, '.fe-tree-item.is-folded') === n, 'Fold all folds them');
+    // the keyboard moves one from the end of an exercise into the next, and back
+    const names = (g) => p.locator('.fe-group >> nth=' + g + ' >> .fe-fold-name').allInnerTexts(), a = await names(0), b = await names(1);
+    const down = p.locator('.fe-group >> nth=0 >> .fe-tree-item >> nth=' + (a.length - 1) + ' >> .fe-move-down');
+    must(/^Move to the start of “B\./.test(await down.getAttribute('aria-label')), 'the arrow says where it leads');
+    await down.focus(); await p.keyboard.press('Enter');
+    await until(p, (k) => document.querySelectorAll('.fe-group')[0].querySelectorAll('.fe-tree-item').length === k, a.length - 1);
+    must(JSON.stringify(await names(1)) === JSON.stringify([a[a.length - 1]].concat(b)), 'it is the first of the next exercise');
+    must(await p.evaluate(() => document.activeElement.classList.contains('fe-move-down')), 'and the arrow has the keyboard still');
+    await p.keyboard.press('Shift+Tab'); await p.keyboard.press('Enter');
+    await until(p, (k) => document.querySelectorAll('.fe-group')[0].querySelectorAll('.fe-tree-item').length === k, a.length);
+    must(JSON.stringify(await names(0)) === JSON.stringify(a), 'and back');
+    // an exercise removed is said, and can be put back there
+    await click(p, 'button[aria-label="Remove exercise"] >> nth=1');
+    await seen(p, '.fe-notice:has-text("and its ' + b.length + ' derivations were removed.")');
+    must(await count(p, '.fe-tree-item') === n - b.length, 'it is gone');
+    await until(p, () => document.activeElement.textContent === 'Undo');
+    await click(p, '.fe-notice button:has-text("Undo")');
+    await until(p, (k) => document.querySelectorAll('.fe-tree-item').length === k, n);
+    must(JSON.stringify(await names(1)) === JSON.stringify(b) && !(await count(p, '.fe-notice')), 'and it is where it was');
+    // a new derivation is open
+    await click(p, '.fe-add-tree-btn >> nth=0');
+    await seen(p, '.fe-tree-item:not(.is-folded) .fe-tree-input');
+  }]),
   ...['desk', 'phone'].map((size) => ['entries from another worksheet, on a ' + size, size, async ({ p, base }) => {
     await p.goto(base + '/?editor=1');
     await p.locator('.fe-tree-input').first().fill('[.S [.DP [.D every ] [.NP hobbit ] ] [.VP zorks ] ]');

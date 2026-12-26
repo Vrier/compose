@@ -542,7 +542,11 @@ const upperFirst = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1)
 // One derivation: its sentence, its tree and what the tree comes to under the
 // worksheet's rules (S110: Authoring.diagnoseTree, worked out again only when
 // the tree, its marks, the lexicon or the rules change).
-function DerivationRow({ item, id, set, allow, lex, sections, drawn, labels, onChange, onFix, onTest, onDuplicate, onDelete }) {
+// S206: folded, it is one line: how it stands, its sentence, and what is wrong
+// with it if anything is. The button that folds it is one element in both states,
+// so it keeps the keyboard.
+const ROW_STATE = { good: ['check-circle', 'Nothing to put right'], warn: ['alert-triangle', 'To look at'], bad: ['x', 'To put right'], none: ['file-text', 'No tree yet'] };
+function DerivationRow({ item, id, set, allow, lex, sections, drawn, labels, open, onFold, moves, onMove, onChange, onFix, onTest, onDuplicate, onDelete }) {
   const targets = JSON.stringify(item.targets || []);
   const look = React.useMemo(() => {
     if (!set) return null;
@@ -608,18 +612,40 @@ function DerivationRow({ item, id, set, allow, lex, sections, drawn, labels, onC
     </div>
   );
   const issues = none ? [{ kind: 'notree', level: 'info', msg: 'No tree yet. The worksheet leaves this derivation out until it has one.' }] : ((look && look.issues) || []).filter((x) => !(x.kind === 'byhand' && shown.length) && !(x.kind === 'nobracket' && drawn));      // the drawing says it
-  return (
-    <div className="fe-tree-item" data-deriv={id.replace(/^fe-d-/, '')}>
-      <div className="fe-tree-row">
-        <input className="fe-tree-inst" value={item.instructions} placeholder="Sentence / instructions (optional)…"
-          onChange={e => onChange({ instructions: e.target.value })} spellCheck={false} />
-        <div className="fe-tree-actions">
-          {look && look.stops && marked && <span className="fe-tree-nc" title="Does not compose under this worksheet's rules, as marked: the student sees a red X where composition stops">✕ does not compose</span>}
-          <button className="fe-test-btn" disabled={!has || !set} onClick={onTest} title="Open the worksheet at this derivation, as a student gets it">{icoL('play', 12)}Test</button>
-          <button className="fe-gt-btn" onClick={onDuplicate} title="Duplicate this derivation" aria-label="Duplicate this derivation">{ico('copy', 13)}</button>
-          <button className="fe-del-btn" onClick={onDelete} title="Remove derivation" aria-label="Remove derivation">×</button>
-        </div>
+  const wrong = issues.concat(checks.map((c) => c.issue).filter(Boolean), routes).filter((x) => x.level !== 'info');
+  const worst = wrong.find((x) => x.level === 'error') || wrong[0];
+  const stands = !has ? 'none' : worst ? (worst.level === 'error' ? 'bad' : 'warn') : 'good';
+  const name = item.instructions.trim() || Authoring.wordsIn(item.tree) || 'Empty derivation';
+  const arrow = (dir) => (
+    <button className={'fe-gt-btn fe-move-' + (dir < 0 ? 'up' : 'down')} disabled={!moves[dir]} onClick={() => onMove(dir)}
+      title={moves[dir] || undefined} aria-label={moves[dir] || (dir < 0 ? 'Move derivation up' : 'Move derivation down')}>{dir < 0 ? '↑' : '↓'}</button>
+  );
+  const row = (
+    <div className="fe-tree-row">
+      <button type="button" className="fe-fold" aria-expanded={open} aria-label={open ? 'Fold this derivation' : undefined} title={open ? 'Fold this derivation' : undefined} onClick={onFold}>
+        {ico(open ? 'chevron-down' : 'chevron-right', 14)}
+        {!open && <span className={'fe-stands ' + stands}>{ico(ROW_STATE[stands][0], 13)}<span className="sr-only">{ROW_STATE[stands][1]}: </span></span>}
+        {!open && <span className="fe-fold-name">{name}</span>}
+      </button>
+      {open && <input className="fe-tree-inst" value={item.instructions} placeholder="Sentence / instructions (optional)…" aria-label="Sentence or instructions"
+        onChange={e => onChange({ instructions: e.target.value })} spellCheck={false} />}
+      <div className="fe-tree-actions">
+        <button className="fe-test-btn" disabled={!has || !set} onClick={onTest} aria-label={open ? undefined : 'Test'} title="Open the worksheet at this derivation, as a student gets it">{open ? <>{icoL('play', 12)}Test</> : ico('play', 12)}</button>
+        {arrow(-1)}{arrow(1)}
       </div>
+    </div>
+  );
+  const place = { 'data-deriv': id.replace(/^fe-d-/, ''), 'data-did': item.id };
+  if (!open) return (
+    <div className="fe-tree-item is-folded" {...place}>
+      {row}
+      {worst && <div className="fe-msgs"><FeIssue issue={{ ...worst, fixes: [] }} onFix={onFix} /></div>}
+    </div>
+  );
+  return (
+    <div className="fe-tree-item" {...place}>
+      {row}
+      {look && look.stops && marked && <span className="fe-tree-nc" title="Does not compose under this worksheet's rules, as marked: the student sees a red X where composition stops">✕ does not compose</span>}
       <textarea className="fe-tree-input mono" value={item.tree} rows={2} aria-label="Tree" aria-describedby={issues.length || shown.length ? id + '-msg' : undefined}
         placeholder="[.S [.DP Frodo ] [.VP runs ] ]"
         onSelect={e => setCaret(e.currentTarget.selectionStart)} onBlur={() => setCaret(null)}
@@ -672,6 +698,10 @@ function DerivationRow({ item, id, set, allow, lex, sections, drawn, labels, onC
             </select>
           </span>
         )}
+        <div className="fe-tree-foot">
+          <button type="button" className="fe-foot-btn" onClick={onDuplicate}>{icoL('copy', 13)}Duplicate</button>
+          <button type="button" className="fe-foot-btn fe-foot-del" onClick={onDelete}>{icoL('x', 13)}Remove</button>
+        </div>
       </div>
     </div>
   );
@@ -737,20 +767,52 @@ function TargetRow({ id, src, many, check, set, n, onChange, onDelete }) {
   );
 }
 
-function ExercisesPanel({ groups, setGroups, trialSet, allow, lex, onTest, onFix, sections }) {
+const filledTree = (t) => !!((t.tree || '').trim() || (t.instructions || '').trim());
+function ExercisesPanel({ groups, setGroups, trialSet, allow, lex, onTest, onFix, sections, folds, onRemoved }) {
   function addGroup()  { setGroups(g => [...g, emptyGroup()]); }
-  function delGroup(i) { setGroups(g => g.filter((_, j) => j !== i)); }
+  const titleOf = (g) => '“' + ((g.title || '').trim() || 'Untitled exercise') + '”';
+  function delGroup(i) {
+    const g = groups[i], n = g.trees.filter(filledTree).length;
+    setGroups(x => x.filter((_, j) => j !== i));
+    if (n || (g.title || '').trim() || (g.instructions || '').trim()) onRemoved(titleOf(g) + (n ? ' and its ' + (n === 1 ? 'derivation' : n + ' derivations') : '') + (n ? ' were' : ' was') + ' removed.');
+  }
   function updGroup(i, patch) { setGroups(g => g.map((x, j) => j === i ? { ...x, ...patch } : x)); }
   function moveGroup(i, dir) { setGroups(g => { const j = i + dir; if (j < 0 || j >= g.length) return g; const n = g.slice(); const [it] = n.splice(i, 1); n.splice(j, 0, it); return n; }); }
   function dupGroup(i) { setGroups(g => { const n = g.slice(); const copy = JSON.parse(JSON.stringify(g[i])); copy.title = (g[i].title || 'Group') + ' (copy)'; copy.id = genId(); copy.trees = (copy.trees || []).map(t => ({ ...t, id: genId(), at: undefined })); n.splice(i + 1, 0, copy); return n; }); }
-  function addTree(i)  { setGroups(g => g.map((x, j) => j === i ? { ...x, trees: [...x.trees, emptyTree()] } : x)); }
-  function delTree(i, k) { setGroups(g => g.map((x, j) => j === i ? { ...x, trees: x.trees.filter((_, m) => m !== k) } : x)); }
+  function addTree(i)  { const t = emptyTree(); folds.set(t.id, true); setGroups(g => g.map((x, j) => j === i ? { ...x, trees: [...x.trees, t] } : x)); }
+  function delTree(i, k) {
+    const t = groups[i].trees[k];
+    setGroups(g => g.map((x, j) => j === i ? { ...x, trees: x.trees.filter((_, m) => m !== k) } : x));
+    if (filledTree(t)) onRemoved('“' + (t.instructions.trim() || Authoring.wordsIn(t.tree) || 'A derivation') + '” was removed.');
+  }
+  // S206: one place up or down, into the exercise before or after at either end.
+  // The arrow keeps the keyboard, or its fellow where it has come to the end.
+  const boxRef = React.useRef(null), moved = React.useRef(null);
+  function moveTree(i, k, dir) {
+    const m = Authoring.moveTree(groups, i, k, dir), was = groups[i].trees[k].id;
+    if (!m) return;
+    if (m.id !== was) folds.set(m.id, folds.isOpen(was));
+    moved.current = { id: m.id, dir };
+    setGroups(m.groups);
+  }
+  React.useLayoutEffect(() => {
+    const m = moved.current; moved.current = null;
+    const row = m && Array.from(boxRef.current.querySelectorAll('[data-did]')).find((e) => e.getAttribute('data-did') === m.id);
+    if (!row) return;
+    const [a, b] = m.dir < 0 ? ['.fe-move-up', '.fe-move-down'] : ['.fe-move-down', '.fe-move-up'], el = row.querySelector(a + ':not(:disabled)') || row.querySelector(b);
+    el.focus({ preventScroll: true }); row.scrollIntoView({ block: 'nearest' });
+  }, [groups]);
+  const movesOf = (i, k) => ({
+    [-1]: k > 0 ? 'Move derivation up' : i > 0 ? 'Move to the end of ' + titleOf(groups[i - 1]) : '',
+    1: k < groups[i].trees.length - 1 ? 'Move derivation down' : i < groups.length - 1 ? 'Move to the start of ' + titleOf(groups[i + 1]) : '',
+  });
+  const all = groups.reduce((a, g) => a.concat(g.trees.map((t) => t.id)), []), anyOpen = all.some(folds.isOpen);
   // duplicate a single derivation (the exercise a student solves): insert a
   // fresh-id copy right after the original so it appears in the list, editable.
-  function dupTree(i, k) { setGroups(g => g.map((x, j) => {
+  function dupTree(i, k) { const copyId = genId(); folds.set(copyId, true); setGroups(g => g.map((x, j) => {
     if (j !== i) return x;
     const src = x.trees[k];
-    const copy = { ...JSON.parse(JSON.stringify(src)), id: genId(), at: undefined };
+    const copy = { ...JSON.parse(JSON.stringify(src)), id: copyId, at: undefined };
     const trees = x.trees.slice(); trees.splice(k + 1, 0, copy);
     return { ...x, trees };
   })); }
@@ -761,10 +823,11 @@ function ExercisesPanel({ groups, setGroups, trialSet, allow, lex, onTest, onFix
   function updTree(i, k, patch) { setGroups(g => g.map((x, j) => j === i ? { ...x, trees: x.trees.map((t, m) => m === k ? { ...t, ...patch } : t) } : x)); }
 
   return (
-    <div className="fe-ex-panel">
+    <div className="fe-ex-panel" ref={boxRef}>
       <div className="fe-panel-head">
         <span>Exercises</span>
         <div className="fe-lex-head-actions">
+          {all.length > 1 && <button type="button" className="fe-foot-btn fe-fold-all" onClick={() => folds.setAll(!anyOpen)}>{anyOpen ? 'Fold all' : 'Open all'}</button>}
           <label className="fe-draw-switch"><input type="checkbox" checked={drawn} onChange={flipDrawn} />Draw the trees</label>
           <button className="fe-add-btn" onClick={addGroup}>+ Add exercise</button>
         </div>
@@ -789,6 +852,7 @@ function ExercisesPanel({ groups, setGroups, trialSet, allow, lex, onTest, onFix
             <div className="fe-trees">
               {g.trees.map((item, k) => (
                 <DerivationRow key={item.id || k} id={'fe-d-' + i + '-' + k} item={item} set={trialSet} allow={allow} lex={lex} sections={sections} drawn={drawn} labels={labels}
+                  open={folds.isOpen(item.id)} onFold={() => folds.set(item.id, !folds.isOpen(item.id))} moves={movesOf(i, k)} onMove={(dir) => moveTree(i, k, dir)}
                   onChange={(patch) => updTree(i, k, patch)}
                   onFix={(f) => { if (f.src !== undefined) updTree(i, k, { tree: f.src }); else onFix(f); }}
                   onTest={() => onTest(i, k)} onDuplicate={() => dupTree(i, k)} onDelete={() => delTree(i, k)} />
@@ -1062,6 +1126,12 @@ const FE_DRAFT = 'lc2-fe-state', FE_SAVED = 'lc2-fe-saved', FE_ASIDE = 'lc2-fe-a
 const FE_LINK = 'lc2-fe-link';
 const FE_UNDO_MAX = 100;
 let feHistory = null;       // { past, future, doc } of the draft in FE_DRAFT
+// S206: where the author was in the draft: { doc, folds, scroll, did }, so that
+// Test, Minimise and Close come back to the same place. A worksheet with more
+// derivations than FOLD_OVER opens with each folded to its line.
+let fePlace = null;
+const FOLD_OVER = 3, FE_SCROLLS = ['.fe-body', '.fe-rules-panel', '.fe-lex-panel', '.fe-ex-panel'];
+const foldsOf = (doc, groups) => ({ doc, open: groups.reduce((n, g) => n + g.trees.length, 0) <= FOLD_OVER, by: {} });
 const draftName = (state) => (state.title || '').trim() || 'Untitled worksheet';
 const isUnsaved = (state) => Authoring.hasContent(state) && Authoring.signature(state) !== load(FE_SAVED, null);
 
@@ -1106,7 +1176,7 @@ function useDraft({ initialText, initialKey, fresh }) {
   };
   // The key the worksheet was saved under
   const setEditKey = (editKey, doc = h.now.doc) => setH((x) => Authoring.keyed(x, doc, editKey));
-  const undo = () => setH((x) => (x.past.length ? { now: x.past[x.past.length - 1], past: x.past.slice(0, -1), future: [x.now].concat(x.future) } : x));
+  const undo = () => { if (notice && notice.undo) setNotice(null); setH((x) => (x.past.length ? { now: x.past[x.past.length - 1], past: x.past.slice(0, -1), future: [x.now].concat(x.future) } : x)); };
   const redo = () => setH((x) => (x.future.length ? { now: x.future[0], past: x.past.concat([x.now]), future: x.future.slice(1) } : x));
   // Put another worksheet in the editor: one undo step, and the draft it
   // replaces is put aside if it is saved nowhere else.
@@ -1180,6 +1250,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
   const sections = React.useMemo(() => (window.composeReadingSections ? window.composeReadingSections(reading.markdown) : []), [reading.markdown]);
   // Replace the editor's lexicon + exercises with auto-generated ones (overwrite).
   function applyAutogen(res) {
+    setFoldState(foldsOf(draft.doc, (res.groups || []).map((g) => ({ trees: g.items || [] }))));
     setState(s => {
       const lex2 = (res.lexicon && res.lexicon.length)
         ? res.lexicon.map(e => ({ word: e.word, den: e.den, ...(e.constType ? { type: e.constType } : {}) }))
@@ -1208,10 +1279,43 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
   const idiom = Authoring.idiomOf(state);
   const noTrees = groups.every(g => g.trees.every(t => !t.tree.trim()));
   const [goTo, setGoTo] = useState({ word: null, n: 0 });
+  const rootRef = React.useRef(null);
+  const [foldState, setFoldState] = useState(() => (fePlace && fePlace.doc === draft.doc ? fePlace.folds : foldsOf(draft.doc, groups)));
+  if (foldState.doc !== draft.doc) setFoldState(foldsOf(draft.doc, groups));          // another worksheet
+  const folds = {
+    isOpen: (id) => (foldState.by[id] === undefined ? foldState.open : foldState.by[id]),
+    set: (id, open) => setFoldState((x) => ({ ...x, by: { ...x.by, [id]: open } })),
+    setAll: (open) => setFoldState((x) => ({ ...x, open, by: {} })),
+  };
+
+  // S206: back where the author was. The drawings take their width after the first
+  // layout, so the place is set once more when they have. It is noted as the author
+  // scrolls: by the time the editor goes, the page has laid out what comes in its
+  // place, and the columns have another width.
+  const placeNow = React.useRef(null);
+  placeNow.current = { doc: draft.doc, folds: foldState, did: placeNow.current && placeNow.current.did };
+  React.useLayoutEffect(() => {
+    const root = rootRef.current, was = fePlace && fePlace.doc === draft.doc ? fePlace : null;
+    const put = () => FE_SCROLLS.forEach((q) => { const el = root.querySelector(q); if (el && was.scroll[q]) el.scrollTop = was.scroll[q]; });
+    const scroll = Object.assign({}, was && was.scroll);
+    const note = (e) => { const q = FE_SCROLLS.find((x) => e.target.matches && e.target.matches(x)); if (q) scroll[q] = e.target.scrollTop; };
+    root.addEventListener('scroll', note, true);
+    let frame = 0;
+    if (was) {
+      put();
+      const row = was.did && Array.from(root.querySelectorAll('[data-did]')).find((e) => e.getAttribute('data-did') === was.did);
+      if (row) row.querySelector('.fe-test-btn').focus({ preventScroll: true });
+      frame = requestAnimationFrame(put);
+    }
+    return () => {
+      cancelAnimationFrame(frame);
+      root.removeEventListener('scroll', note, true);
+      fePlace = { ...placeNow.current, scroll };
+    };
+  }, []);
 
   // Undo and redo, wherever the focus is in the editor. The notes editor and
   // fields outside the editor keep the browser's own.
-  const rootRef = React.useRef(null);
   React.useEffect(() => {
     if (showReading) return;
     const onKey = (e) => {
@@ -1293,12 +1397,23 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
   goRef.current = { share, save: saveToServer };
   function goToPlace(at) {
     if (at.shift !== undefined) { setOwnAt(at.shift); return; }
-    const root = rootRef.current; if (!root) return;
+    const t = at.tree && groups[at.tree[0]] && groups[at.tree[0]].trees[at.tree[1]];
+    if (t) folds.set(t.id, true);
+    setGoing({ at });
+  }
+  // once what was folded is open
+  const [going, setGoing] = useState(null);
+  React.useLayoutEffect(() => {
+    const at = going && going.at, root = rootRef.current; if (!at || !root) return;
     const box = at.row !== undefined ? root.querySelector('[data-row="' + at.row + '"]') : at.tree ? root.querySelector('[data-deriv="' + at.tree.join('-') + '"]') : at.group !== undefined ? root.querySelectorAll('.fe-group')[at.group] : null;
     const row = at.row !== undefined && state.lex[at.row];
     const el = !box ? root.querySelector('.fe-title-input') : box.querySelector(row ? (row.word.trim() ? '.fe-lex-den' : '.fe-lex-word') : at.tree ? '.fe-tree-input' : '.fe-group-title');
     if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus({ preventScroll: true }); }
-  }
+  }, [going]);
+  // S206: what was removed is said, with its Undo, which takes the keyboard from the button that is gone
+  const undoRef = React.useRef(null);
+  const removed = (msg) => { draft.setNotice({ kind: 'text', msg, undo: true, at: Date.now() }); };
+  React.useEffect(() => { if (draft.notice && draft.notice.at && undoRef.current) undoRef.current.focus({ preventScroll: true }); }, [draft.notice]);
   function fixFound(x, f) {
     const at = x.at;
     if (f.src !== undefined && at.tree) setState((s) => ({ ...s, groups: s.groups.map((g, i) => (i !== at.tree[0] ? g : { ...g, trees: g.trees.map((t, k) => (k !== at.tree[1] ? t : { ...t, tree: f.src })) })) }));
@@ -1405,6 +1520,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
     const place = Authoring.placeIn(state, i, k), set = Authoring.worksheetSet(state);
     const g = place && set && set.groups[place.group], p = g && g.problems[place.problem];
     if (!p) return;
+    placeNow.current.did = groups[i].trees[k].id;
     onTest({ set, group: g.id, problem: p.id, title: draftName(state) });
     if (onMinimize) onMinimize({ title: draftName(state), editKey });
   }
@@ -1499,7 +1615,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
             <span className="fe-msg-text">{draft.notice.kind === 'aside' ? 'Your draft “' + draft.notice.name + '” had unsaved changes, so it was put aside.'
               : draft.notice.kind === 'replaced' ? '“' + draft.notice.name + '” was replaced.' : draft.notice.msg}</span>
             {draft.notice.kind === 'aside' && <button type="button" className="fe-msg-fix" onClick={goBack}>Go back to it</button>}
-            {draft.notice.undo && <button type="button" className="fe-msg-fix" onClick={() => { undo(); draft.setNotice(null); }}>Undo</button>}
+            {draft.notice.undo && <button type="button" ref={undoRef} className="fe-msg-fix" onClick={() => { undo(); draft.setNotice(null); }}>Undo</button>}
             <button type="button" className="fe-notice-x" aria-label="Dismiss" onClick={() => draft.setNotice(null)}>{ico('x', 13)}</button>
           </div>
         )}
@@ -1519,7 +1635,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
             consts={consts} setConsts={v => set({ consts: typeof v === 'function' ? v(consts) : v })}
             std={state.std} trialSet={trialSet} goTo={goTo} onBring={() => setBring(true)} />
           <ExercisesPanel groups={groups} setGroups={v => set({ groups: typeof v === 'function' ? v(groups) : v })}
-            trialSet={trialSet} allow={allow} lex={lex} onTest={test} onFix={applyFix} sections={sections} />
+            trialSet={trialSet} allow={allow} lex={lex} onTest={test} onFix={applyFix} sections={sections} folds={folds} onRemoved={removed} />
         </div>
 
         {/* Symbol palette — inserts into whichever denotation / tree / expected field is focused */}
