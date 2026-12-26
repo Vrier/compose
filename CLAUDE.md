@@ -980,6 +980,14 @@ editor's model; `editor.jsx` is its views.
 - Test (`launchCustom` in `app.jsx`) opens the whole worksheet as a custom set
   with `test: true`: the student's view even in teacher mode (`asTeacher`), keys
   under `custom<n>/`, dropped at the next launch and never counted.
+- **The exercises column** (S206): a derivation folds to a line (`DerivationRow`, `open`),
+  which has how it stands and the worst of its messages, so nothing wrong is hidden. A
+  worksheet of more than `FOLD_OVER` derivations opens folded. `fePlace` keeps the folds,
+  the scrolling and the derivation tested, by the id of the draft, for the next time the
+  editor opens. What leads to a derivation opens it first (`goToPlace`, which acts once it
+  is drawn). `Authoring.moveTree` takes a derivation one place up or down, over the end of
+  an exercise into the next: there its key is new, and students' work on it stays behind.
+  What removes something says so through `onRemoved`, with its Undo.
 - **Entries from another worksheet** (S186): `entriesOffered(state, from)` says for each
   entry of another worksheet whether it is new, here already, another entry for a word
   that has one, or stopped, with the reason; `takeEntries` brings the chosen ones in with

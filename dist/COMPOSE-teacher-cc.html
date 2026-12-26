@@ -973,6 +973,31 @@ kbd { font-family: var(--mono); font-size: 0.88em; background: var(--panel-2); b
   color: var(--ink-soft); font-family: inherit;
 }
 .fe-tree-inst::placeholder { color: var(--faint-text); }
+/* S206: a derivation folds to a line */
+.fe-tree-item.is-folded { padding: 4px 14px 4px 8px; }
+.fe-tree-item.is-folded .fe-tree-row { margin-bottom: 0; }
+.fe-tree-item.is-folded .fe-msgs { margin: 0 0 6px 44px; }
+.fe-tree-item:not(.is-folded) .fe-tree-row { margin-left: -6px; }
+.fe-fold {
+  display: flex; align-items: center; gap: 7px; flex: none; min-width: 24px; min-height: 28px; padding: 2px 4px;
+  border: 0; border-radius: 6px; background: none; color: var(--muted); font: inherit; text-align: left; cursor: pointer;
+}
+.fe-fold:hover { background: var(--hover); color: var(--ink); }
+.fe-fold svg { flex: none; }
+.is-folded .fe-fold { flex: 1 1 auto; min-width: 0; }
+.fe-fold-name { flex: 1 1 auto; min-width: 0; font-size: 13.5px; line-height: 1.35; color: var(--ink); overflow-wrap: anywhere; }
+.fe-stands { display: grid; place-items: center; flex: none; color: var(--muted); }
+.fe-stands.good { color: color-mix(in oklab, var(--good) 72%, var(--ink)); }
+.fe-stands.warn { color: var(--accent-ink); }
+.fe-stands.bad { color: var(--bad); }
+.fe-tree-actions .fe-gt-btn { margin: 0 -2px; }
+.fe-tree-foot { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 4px; }
+.fe-foot-btn { display: inline-flex; align-items: center; min-height: 26px; padding: 2px 8px; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--ink-soft); font: inherit; font-size: 12.5px; cursor: pointer; }
+.fe-foot-btn:hover { background: var(--hover); border-color: var(--line); color: var(--ink); }
+.fe-foot-del:hover { color: var(--bad); border-color: color-mix(in oklab, var(--bad) 40%, var(--line)); }
+.app.is-mobile .fe-fold, .app.is-mobile .fe-foot-btn { min-height: 40px; }
+.app.is-mobile .fe-tree-actions .fe-gt-btn { width: 34px; height: 38px; }
+.app.is-mobile .fe-tree-actions .fe-test-btn { min-height: 34px; }
 .fe-tree-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .fe-tree-ok { display: flex; align-items: baseline; gap: 8px; font-size: 14px; line-height: 1.45; color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
 .fe-tree-ok .fe-msg-ico { color: var(--good); font-weight: 700; font-size: 13px; }
@@ -12861,6 +12886,35 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     return clean(out);
   }
 
+  /* A derivation one place up or down (S206). From the first place of an exercise
+     it goes to the end of the one before, and from the last to the start of the
+     one after. In the exercise it came from it has the key it had, also when it is
+     moved back (`home`), and there are no two derivations of one id in an exercise:
+     a new one is given where it would be so.
+     → { groups, id, from: exercise, to: exercise }, or null where it is at the end */
+  function moveTree(groups, i, k, dir) {
+    const from = groups[i], t = from && from.trees[k];
+    if (!t) return null;
+    if (from.trees[k + dir]) {
+      const trees = from.trees.slice();
+      trees[k] = trees[k + dir]; trees[k + dir] = t;
+      return { groups: groups.map((g, n) => (n === i ? Object.assign({}, g, { trees }) : g)), id: t.id, from: i, to: i };
+    }
+    const to = groups[i + dir];
+    if (!to) return null;
+    // its place in the file was a place in the other exercise
+    const home = t.home || { group: from.id, id: t.id }, id = home.group === to.id ? home.id : t.id;
+    const moved = Object.assign({}, t, { at: undefined, home, id: to.trees.some((x) => x.id === id) ? genId() : id });
+    return { id: moved.id, from: i, to: i + dir, groups: groups.map((g, n) => (n === i ? Object.assign({}, g, { trees: g.trees.filter((x) => x !== t) })
+      : n === i + dir ? Object.assign({}, g, { trees: dir < 0 ? g.trees.concat([moved]) : [moved].concat(g.trees) }) : g)) };
+  }
+  // the words of a tree, from the text as far as it is written
+  function wordsIn(src) {
+    const out = [];
+    (function walk(list) { for (const n of list) if (n.word !== undefined) out.push(F.plainLeaf(n.word)); else walk(n.children || []); })(treeSpans(src));
+    return out.join(' ');
+  }
+
   /* ---- the whole worksheet ------------------------------------------------ */
   const emptyTree = () => ({ id: genId(), instructions: '', tree: '', expected: '', note: '' });
   const emptyGroup = () => ({ id: genId(), title: '', instructions: '', trees: [emptyTree()] });
@@ -14018,7 +14072,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   }
 
   window.ComposeAuthoring = {
-    STD_E_CONSTS, defaultVars, normType, typeValid, genId, emptyTree, emptyGroup, emptyState, allOps, SL_COMP_KEYS,
+    STD_E_CONSTS, defaultVars, normType, typeValid, genId, emptyTree, emptyGroup, emptyState, moveTree, wordsIn, allOps, SL_COMP_KEYS,
     openWorksheet, writeWorksheet, generateJSON, worksheetSet, placeIn, allowedOn, opsOf, idiomOf, hasBuiltInRules, hasContent, signature,
     meaningsOf, printMeaning, scopeName, writeTarget, checkTargets, routesMissing, routeIssues, checkBrackets, diagnoseTree, diagnoseRow, nearestWord, replaceWord,
     treeSpans, treePicture, treePlaces, pathAtCaret, chooseNode, joinNodes, renameNode, liftNode, dropNodes, labelsIn,
@@ -19289,7 +19343,8 @@ function TreeDrawing({ src, set, allow, caret, labels, onEdit }) {
   ), !leaf && chips((l) => edit(Authoring.renameNode(src, one.path, l)), " quiet"))), /* @__PURE__ */ React.createElement("div", { className: "fe-draw-set" }, one && !leaf && one.node.children.length > 0 && /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-draw-act", onClick: () => edit(Authoring.liftNode(src, one.path)) }, "Remove only this node"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-draw-act del", onClick: () => edit(Authoring.dropNodes(src, chosen)) }, one ? leaf || !one.node.children.length ? "Delete" : "Delete it and its words" : "Delete " + (chosen.length === 2 ? "both" : "all " + chosen.length)))));
 }
 const upperFirst = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
-function DerivationRow({ item, id, set, allow, lex, sections, drawn, labels, onChange, onFix, onTest, onDuplicate, onDelete }) {
+const ROW_STATE = { good: ["check-circle", "Nothing to put right"], warn: ["alert-triangle", "To look at"], bad: ["x", "To put right"], none: ["file-text", "No tree yet"] };
+function DerivationRow({ item, id, set, allow, lex, sections, drawn, labels, open, onFold, moves, onMove, onChange, onFix, onTest, onDuplicate, onDelete }) {
   const targets = JSON.stringify(item.targets || []);
   const look = React.useMemo(() => {
     if (!set) return null;
@@ -19348,16 +19403,35 @@ function DerivationRow({ item, id, set, allow, lex, sections, drawn, labels, onC
   const targeted = (i) => checks.some((c) => c.met === i);
   const meaningRow = (m, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "fe-tree-ok" }, /* @__PURE__ */ React.createElement("span", { className: "fe-msg-ico", title: "A meaning the tree can have under this worksheet's rules" }, "\u2713"), /* @__PURE__ */ React.createElement("span", { className: "fe-means" }, /* @__PURE__ */ React.createElement(Notation, { ast: m.term, mode: notation }), " ", /* @__PURE__ */ React.createElement("span", { className: "fe-means-ty" }, ": ", /* @__PURE__ */ React.createElement(TypeBadge, { type: m.type })), (m.raised > 0 || m.shifts.length > 0) && /* @__PURE__ */ React.createElement("span", { className: "fe-means-by" }, m.raised > 0 && m.shifts.length > 0 ? "by raising and a type shift" : m.raised > 0 ? "by raising" : "by a type shift"), Object.keys(m.picks || {}).length > 0 && /* @__PURE__ */ React.createElement("span", { className: "fe-means-by" }, Object.values(m.picks).map((x) => x.word + " as " + x.as).join(", "))), found && (targeted(i) ? /* @__PURE__ */ React.createElement("span", { className: "fe-means-tag" }, "target") : /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: () => useMeanings([m]) }, outOfReach ? "Use this instead" : checks.some((c) => c.formula) ? "Use this too" : "Use this meaning")));
   const issues = none ? [{ kind: "notree", level: "info", msg: "No tree yet. The worksheet leaves this derivation out until it has one." }] : (look && look.issues || []).filter((x) => !(x.kind === "byhand" && shown.length) && !(x.kind === "nobracket" && drawn));
-  return /* @__PURE__ */ React.createElement("div", { className: "fe-tree-item", "data-deriv": id.replace(/^fe-d-/, "") }, /* @__PURE__ */ React.createElement("div", { className: "fe-tree-row" }, /* @__PURE__ */ React.createElement(
+  const wrong = issues.concat(checks.map((c) => c.issue).filter(Boolean), routes).filter((x) => x.level !== "info");
+  const worst = wrong.find((x) => x.level === "error") || wrong[0];
+  const stands = !has ? "none" : worst ? worst.level === "error" ? "bad" : "warn" : "good";
+  const name = item.instructions.trim() || Authoring.wordsIn(item.tree) || "Empty derivation";
+  const arrow = (dir) => /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      className: "fe-gt-btn fe-move-" + (dir < 0 ? "up" : "down"),
+      disabled: !moves[dir],
+      onClick: () => onMove(dir),
+      title: moves[dir] || void 0,
+      "aria-label": moves[dir] || (dir < 0 ? "Move derivation up" : "Move derivation down")
+    },
+    dir < 0 ? "\u2191" : "\u2193"
+  );
+  const row = /* @__PURE__ */ React.createElement("div", { className: "fe-tree-row" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-fold", "aria-expanded": open, "aria-label": open ? "Fold this derivation" : void 0, title: open ? "Fold this derivation" : void 0, onClick: onFold }, ico(open ? "chevron-down" : "chevron-right", 14), !open && /* @__PURE__ */ React.createElement("span", { className: "fe-stands " + stands }, ico(ROW_STATE[stands][0], 13), /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, ROW_STATE[stands][1], ": ")), !open && /* @__PURE__ */ React.createElement("span", { className: "fe-fold-name" }, name)), open && /* @__PURE__ */ React.createElement(
     "input",
     {
       className: "fe-tree-inst",
       value: item.instructions,
       placeholder: "Sentence / instructions (optional)\u2026",
+      "aria-label": "Sentence or instructions",
       onChange: (e) => onChange({ instructions: e.target.value }),
       spellCheck: false
     }
-  ), /* @__PURE__ */ React.createElement("div", { className: "fe-tree-actions" }, look && look.stops && marked && /* @__PURE__ */ React.createElement("span", { className: "fe-tree-nc", title: "Does not compose under this worksheet's rules, as marked: the student sees a red X where composition stops" }, "\u2715 does not compose"), /* @__PURE__ */ React.createElement("button", { className: "fe-test-btn", disabled: !has || !set, onClick: onTest, title: "Open the worksheet at this derivation, as a student gets it" }, icoL("play", 12), "Test"), /* @__PURE__ */ React.createElement("button", { className: "fe-gt-btn", onClick: onDuplicate, title: "Duplicate this derivation", "aria-label": "Duplicate this derivation" }, ico("copy", 13)), /* @__PURE__ */ React.createElement("button", { className: "fe-del-btn", onClick: onDelete, title: "Remove derivation", "aria-label": "Remove derivation" }, "\xD7"))), /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("div", { className: "fe-tree-actions" }, /* @__PURE__ */ React.createElement("button", { className: "fe-test-btn", disabled: !has || !set, onClick: onTest, "aria-label": open ? void 0 : "Test", title: "Open the worksheet at this derivation, as a student gets it" }, open ? /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("play", 12), "Test") : ico("play", 12)), arrow(-1), arrow(1)));
+  const place = { "data-deriv": id.replace(/^fe-d-/, ""), "data-did": item.id };
+  if (!open) return /* @__PURE__ */ React.createElement("div", { className: "fe-tree-item is-folded", ...place }, row, worst && /* @__PURE__ */ React.createElement("div", { className: "fe-msgs" }, /* @__PURE__ */ React.createElement(FeIssue, { issue: { ...worst, fixes: [] }, onFix })));
+  return /* @__PURE__ */ React.createElement("div", { className: "fe-tree-item", ...place }, row, look && look.stops && marked && /* @__PURE__ */ React.createElement("span", { className: "fe-tree-nc", title: "Does not compose under this worksheet's rules, as marked: the student sees a red X where composition stops" }, "\u2715 does not compose"), /* @__PURE__ */ React.createElement(
     "textarea",
     {
       className: "fe-tree-input mono",
@@ -19411,7 +19485,7 @@ function DerivationRow({ item, id, set, allow, lex, sections, drawn, labels, onC
     },
     /* @__PURE__ */ React.createElement("option", { value: "" }, "none"),
     sections.map((s) => /* @__PURE__ */ React.createElement("option", { key: s.key, value: s.key }, s.key, " \xB7 ", s.title.replace(/^\s*§?\s*[0-9.]+\s*/, "").slice(0, 22)))
-  ))));
+  )), /* @__PURE__ */ React.createElement("div", { className: "fe-tree-foot" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-foot-btn", onClick: onDuplicate }, icoL("copy", 13), "Duplicate"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-foot-btn fe-foot-del", onClick: onDelete }, icoL("x", 13), "Remove"))));
 }
 function TargetRows({ id, targets, checks, item, set, onChange }) {
   const many = targets.length > 1, mode = item.targetsMode;
@@ -19464,12 +19538,16 @@ function TargetRow({ id, src, many, check, set, n, onChange, onDelete }) {
   ), check && check.met !== -1 && /* @__PURE__ */ React.createElement("span", { className: "fe-exp-tick", title: "A derivation this worksheet allows reaches this meaning" }, "\u2713"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-del-btn", onClick: onDelete, "aria-label": "Remove target " + n, title: "Remove" }, "\xD7")), issue && /* @__PURE__ */ React.createElement(FeIssue, { issue, id, onFix: () => {
   } }));
 }
-function ExercisesPanel({ groups, setGroups, trialSet, allow, lex, onTest, onFix, sections }) {
+const filledTree = (t) => !!((t.tree || "").trim() || (t.instructions || "").trim());
+function ExercisesPanel({ groups, setGroups, trialSet, allow, lex, onTest, onFix, sections, folds, onRemoved }) {
   function addGroup() {
     setGroups((g) => [...g, emptyGroup()]);
   }
+  const titleOf = (g) => "\u201C" + ((g.title || "").trim() || "Untitled exercise") + "\u201D";
   function delGroup(i) {
-    setGroups((g) => g.filter((_, j) => j !== i));
+    const g = groups[i], n = g.trees.filter(filledTree).length;
+    setGroups((x) => x.filter((_, j) => j !== i));
+    if (n || (g.title || "").trim() || (g.instructions || "").trim()) onRemoved(titleOf(g) + (n ? " and its " + (n === 1 ? "derivation" : n + " derivations") : "") + (n ? " were" : " was") + " removed.");
   }
   function updGroup(i, patch) {
     setGroups((g) => g.map((x, j) => j === i ? { ...x, ...patch } : x));
@@ -19496,16 +19574,44 @@ function ExercisesPanel({ groups, setGroups, trialSet, allow, lex, onTest, onFix
     });
   }
   function addTree(i) {
-    setGroups((g) => g.map((x, j) => j === i ? { ...x, trees: [...x.trees, emptyTree()] } : x));
+    const t = emptyTree();
+    folds.set(t.id, true);
+    setGroups((g) => g.map((x, j) => j === i ? { ...x, trees: [...x.trees, t] } : x));
   }
   function delTree(i, k) {
+    const t = groups[i].trees[k];
     setGroups((g) => g.map((x, j) => j === i ? { ...x, trees: x.trees.filter((_, m) => m !== k) } : x));
+    if (filledTree(t)) onRemoved("\u201C" + (t.instructions.trim() || Authoring.wordsIn(t.tree) || "A derivation") + "\u201D was removed.");
   }
+  const boxRef = React.useRef(null), moved = React.useRef(null);
+  function moveTree(i, k, dir) {
+    const m = Authoring.moveTree(groups, i, k, dir), was = groups[i].trees[k].id;
+    if (!m) return;
+    if (m.id !== was) folds.set(m.id, folds.isOpen(was));
+    moved.current = { id: m.id, dir };
+    setGroups(m.groups);
+  }
+  React.useLayoutEffect(() => {
+    const m = moved.current;
+    moved.current = null;
+    const row = m && Array.from(boxRef.current.querySelectorAll("[data-did]")).find((e) => e.getAttribute("data-did") === m.id);
+    if (!row) return;
+    const [a, b] = m.dir < 0 ? [".fe-move-up", ".fe-move-down"] : [".fe-move-down", ".fe-move-up"], el = row.querySelector(a + ":not(:disabled)") || row.querySelector(b);
+    el.focus({ preventScroll: true });
+    row.scrollIntoView({ block: "nearest" });
+  }, [groups]);
+  const movesOf = (i, k) => ({
+    [-1]: k > 0 ? "Move derivation up" : i > 0 ? "Move to the end of " + titleOf(groups[i - 1]) : "",
+    1: k < groups[i].trees.length - 1 ? "Move derivation down" : i < groups.length - 1 ? "Move to the start of " + titleOf(groups[i + 1]) : ""
+  });
+  const all = groups.reduce((a, g) => a.concat(g.trees.map((t) => t.id)), []), anyOpen = all.some(folds.isOpen);
   function dupTree(i, k) {
+    const copyId = genId();
+    folds.set(copyId, true);
     setGroups((g) => g.map((x, j) => {
       if (j !== i) return x;
       const src = x.trees[k];
-      const copy = { ...JSON.parse(JSON.stringify(src)), id: genId(), at: void 0 };
+      const copy = { ...JSON.parse(JSON.stringify(src)), id: copyId, at: void 0 };
       const trees = x.trees.slice();
       trees.splice(k + 1, 0, copy);
       return { ...x, trees };
@@ -19520,7 +19626,7 @@ function ExercisesPanel({ groups, setGroups, trialSet, allow, lex, onTest, onFix
   function updTree(i, k, patch) {
     setGroups((g) => g.map((x, j) => j === i ? { ...x, trees: x.trees.map((t, m) => m === k ? { ...t, ...patch } : t) } : x));
   }
-  return /* @__PURE__ */ React.createElement("div", { className: "fe-ex-panel" }, /* @__PURE__ */ React.createElement("div", { className: "fe-panel-head" }, /* @__PURE__ */ React.createElement("span", null, "Exercises"), /* @__PURE__ */ React.createElement("div", { className: "fe-lex-head-actions" }, /* @__PURE__ */ React.createElement("label", { className: "fe-draw-switch" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: drawn, onChange: flipDrawn }), "Draw the trees"), /* @__PURE__ */ React.createElement("button", { className: "fe-add-btn", onClick: addGroup }, "+ Add exercise"))), /* @__PURE__ */ React.createElement("div", { className: "fe-groups" }, groups.map((g, i) => /* @__PURE__ */ React.createElement("div", { key: g.id || i, className: "fe-group" }, /* @__PURE__ */ React.createElement("div", { className: "fe-group-hdr" }, /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { className: "fe-ex-panel", ref: boxRef }, /* @__PURE__ */ React.createElement("div", { className: "fe-panel-head" }, /* @__PURE__ */ React.createElement("span", null, "Exercises"), /* @__PURE__ */ React.createElement("div", { className: "fe-lex-head-actions" }, all.length > 1 && /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-foot-btn fe-fold-all", onClick: () => folds.setAll(!anyOpen) }, anyOpen ? "Fold all" : "Open all"), /* @__PURE__ */ React.createElement("label", { className: "fe-draw-switch" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: drawn, onChange: flipDrawn }), "Draw the trees"), /* @__PURE__ */ React.createElement("button", { className: "fe-add-btn", onClick: addGroup }, "+ Add exercise"))), /* @__PURE__ */ React.createElement("div", { className: "fe-groups" }, groups.map((g, i) => /* @__PURE__ */ React.createElement("div", { key: g.id || i, className: "fe-group" }, /* @__PURE__ */ React.createElement("div", { className: "fe-group-hdr" }, /* @__PURE__ */ React.createElement(
     "input",
     {
       className: "fe-group-title",
@@ -19551,6 +19657,10 @@ function ExercisesPanel({ groups, setGroups, trialSet, allow, lex, onTest, onFix
       sections,
       drawn,
       labels,
+      open: folds.isOpen(item.id),
+      onFold: () => folds.set(item.id, !folds.isOpen(item.id)),
+      moves: movesOf(i, k),
+      onMove: (dir) => moveTree(i, k, dir),
       onChange: (patch) => updTree(i, k, patch),
       onFix: (f) => {
         if (f.src !== void 0) updTree(i, k, { tree: f.src });
@@ -19805,6 +19915,9 @@ const FE_DRAFT = "lc2-fe-state", FE_SAVED = "lc2-fe-saved", FE_ASIDE = "lc2-fe-a
 const FE_LINK = "lc2-fe-link";
 const FE_UNDO_MAX = 100;
 let feHistory = null;
+let fePlace = null;
+const FOLD_OVER = 3, FE_SCROLLS = [".fe-body", ".fe-rules-panel", ".fe-lex-panel", ".fe-ex-panel"];
+const foldsOf = (doc, groups) => ({ doc, open: groups.reduce((n, g) => n + g.trees.length, 0) <= FOLD_OVER, by: {} });
 const draftName = (state) => (state.title || "").trim() || "Untitled worksheet";
 const isUnsaved = (state) => Authoring.hasContent(state) && Authoring.signature(state) !== load(FE_SAVED, null);
 function useDraft({ initialText, initialKey, fresh }) {
@@ -19852,7 +19965,10 @@ function useDraft({ initialText, initialKey, fresh }) {
     change((n) => ({ ...n, state: typeof v === "function" ? v(n.state) : v }));
   };
   const setEditKey = (editKey, doc = h.now.doc) => setH((x) => Authoring.keyed(x, doc, editKey));
-  const undo = () => setH((x) => x.past.length ? { now: x.past[x.past.length - 1], past: x.past.slice(0, -1), future: [x.now].concat(x.future) } : x);
+  const undo = () => {
+    if (notice && notice.undo) setNotice(null);
+    setH((x) => x.past.length ? { now: x.past[x.past.length - 1], past: x.past.slice(0, -1), future: [x.now].concat(x.future) } : x);
+  };
   const redo = () => setH((x) => x.future.length ? { now: x.future[0], past: x.past.concat([x.now]), future: x.future.slice(1) } : x);
   function replace(state, msg) {
     const old = h.now.state, keep = isUnsaved(old);
@@ -19938,6 +20054,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
   const ReadingEditorC = window.ReadingEditor;
   const sections = React.useMemo(() => window.composeReadingSections ? window.composeReadingSections(reading.markdown) : [], [reading.markdown]);
   function applyAutogen(res) {
+    setFoldState(foldsOf(draft.doc, (res.groups || []).map((g) => ({ trees: g.items || [] }))));
     setState((s) => {
       const lex2 = res.lexicon && res.lexicon.length ? res.lexicon.map((e) => ({ word: e.word, den: e.den, ...e.constType ? { type: e.constType } : {} })) : s.lex;
       const groups2 = (res.groups || []).map((g) => ({
@@ -19972,6 +20089,40 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
   const noTrees = groups.every((g) => g.trees.every((t) => !t.tree.trim()));
   const [goTo, setGoTo] = useState({ word: null, n: 0 });
   const rootRef = React.useRef(null);
+  const [foldState, setFoldState] = useState(() => fePlace && fePlace.doc === draft.doc ? fePlace.folds : foldsOf(draft.doc, groups));
+  if (foldState.doc !== draft.doc) setFoldState(foldsOf(draft.doc, groups));
+  const folds = {
+    isOpen: (id) => foldState.by[id] === void 0 ? foldState.open : foldState.by[id],
+    set: (id, open) => setFoldState((x) => ({ ...x, by: { ...x.by, [id]: open } })),
+    setAll: (open) => setFoldState((x) => ({ ...x, open, by: {} }))
+  };
+  const placeNow = React.useRef(null);
+  placeNow.current = { doc: draft.doc, folds: foldState, did: placeNow.current && placeNow.current.did };
+  React.useLayoutEffect(() => {
+    const root = rootRef.current, was = fePlace && fePlace.doc === draft.doc ? fePlace : null;
+    const put = () => FE_SCROLLS.forEach((q) => {
+      const el = root.querySelector(q);
+      if (el && was.scroll[q]) el.scrollTop = was.scroll[q];
+    });
+    const scroll = Object.assign({}, was && was.scroll);
+    const note = (e) => {
+      const q = FE_SCROLLS.find((x) => e.target.matches && e.target.matches(x));
+      if (q) scroll[q] = e.target.scrollTop;
+    };
+    root.addEventListener("scroll", note, true);
+    let frame = 0;
+    if (was) {
+      put();
+      const row = was.did && Array.from(root.querySelectorAll("[data-did]")).find((e) => e.getAttribute("data-did") === was.did);
+      if (row) row.querySelector(".fe-test-btn").focus({ preventScroll: true });
+      frame = requestAnimationFrame(put);
+    }
+    return () => {
+      cancelAnimationFrame(frame);
+      root.removeEventListener("scroll", note, true);
+      fePlace = { ...placeNow.current, scroll };
+    };
+  }, []);
   React.useEffect(() => {
     if (showReading) return;
     const onKey = (e) => {
@@ -20052,8 +20203,14 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       setOwnAt(at.shift);
       return;
     }
-    const root = rootRef.current;
-    if (!root) return;
+    const t = at.tree && groups[at.tree[0]] && groups[at.tree[0]].trees[at.tree[1]];
+    if (t) folds.set(t.id, true);
+    setGoing({ at });
+  }
+  const [going, setGoing] = useState(null);
+  React.useLayoutEffect(() => {
+    const at = going && going.at, root = rootRef.current;
+    if (!at || !root) return;
     const box = at.row !== void 0 ? root.querySelector('[data-row="' + at.row + '"]') : at.tree ? root.querySelector('[data-deriv="' + at.tree.join("-") + '"]') : at.group !== void 0 ? root.querySelectorAll(".fe-group")[at.group] : null;
     const row = at.row !== void 0 && state.lex[at.row];
     const el = !box ? root.querySelector(".fe-title-input") : box.querySelector(row ? row.word.trim() ? ".fe-lex-den" : ".fe-lex-word" : at.tree ? ".fe-tree-input" : ".fe-group-title");
@@ -20061,7 +20218,14 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       el.scrollIntoView({ block: "center", behavior: "smooth" });
       el.focus({ preventScroll: true });
     }
-  }
+  }, [going]);
+  const undoRef = React.useRef(null);
+  const removed = (msg) => {
+    draft.setNotice({ kind: "text", msg, undo: true, at: Date.now() });
+  };
+  React.useEffect(() => {
+    if (draft.notice && draft.notice.at && undoRef.current) undoRef.current.focus({ preventScroll: true });
+  }, [draft.notice]);
   function fixFound(x, f) {
     const at = x.at;
     if (f.src !== void 0 && at.tree) setState((s) => ({ ...s, groups: s.groups.map((g, i) => i !== at.tree[0] ? g : { ...g, trees: g.trees.map((t, k) => k !== at.tree[1] ? t : { ...t, tree: f.src }) }) }));
@@ -20177,6 +20341,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
     const place = Authoring.placeIn(state, i, k), set2 = Authoring.worksheetSet(state);
     const g = place && set2 && set2.groups[place.group], p = g && g.problems[place.problem];
     if (!p) return;
+    placeNow.current.did = groups[i].trees[k].id;
     onTest({ set: set2, group: g.id, problem: p.id, title: draftName(state) });
     if (onMinimize) onMinimize({ title: draftName(state), editKey });
   }
@@ -20266,7 +20431,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       title: "Replace the copy on the server with this draft"
     },
     "Save mine over it"
-  )), draft.notice && /* @__PURE__ */ React.createElement("div", { className: "fe-notice", role: "status" }, /* @__PURE__ */ React.createElement("span", { className: "fe-msg-ico" }, ico("info", 14)), /* @__PURE__ */ React.createElement("span", { className: "fe-msg-text" }, draft.notice.kind === "aside" ? "Your draft \u201C" + draft.notice.name + "\u201D had unsaved changes, so it was put aside." : draft.notice.kind === "replaced" ? "\u201C" + draft.notice.name + "\u201D was replaced." : draft.notice.msg), draft.notice.kind === "aside" && /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: goBack }, "Go back to it"), draft.notice.undo && /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: () => {
+  )), draft.notice && /* @__PURE__ */ React.createElement("div", { className: "fe-notice", role: "status" }, /* @__PURE__ */ React.createElement("span", { className: "fe-msg-ico" }, ico("info", 14)), /* @__PURE__ */ React.createElement("span", { className: "fe-msg-text" }, draft.notice.kind === "aside" ? "Your draft \u201C" + draft.notice.name + "\u201D had unsaved changes, so it was put aside." : draft.notice.kind === "replaced" ? "\u201C" + draft.notice.name + "\u201D was replaced." : draft.notice.msg), draft.notice.kind === "aside" && /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: goBack }, "Go back to it"), draft.notice.undo && /* @__PURE__ */ React.createElement("button", { type: "button", ref: undoRef, className: "fe-msg-fix", onClick: () => {
     undo();
     draft.setNotice(null);
   } }, "Undo"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-notice-x", "aria-label": "Dismiss", onClick: () => draft.setNotice(null) }, ico("x", 13))), check && /* @__PURE__ */ React.createElement(
@@ -20326,7 +20491,9 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       lex,
       onTest: test,
       onFix: applyFix,
-      sections
+      sections,
+      folds,
+      onRemoved: removed
     }
   )), /* @__PURE__ */ React.createElement("div", { className: "fe-palette-bar" }, /* @__PURE__ */ React.createElement(SymbolPalette, { enabledOps: ops, onInsert: insertSym })), /* @__PURE__ */ React.createElement("div", { className: "fe-footer" }, /* @__PURE__ */ React.createElement("span", { className: "fe-footer-hint" }, "Trees are checked as you type, under this worksheet\u2019s rules. Test opens the worksheet as students get it."), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: onClose }, "Close"), /* @__PURE__ */ React.createElement(
     "button",
