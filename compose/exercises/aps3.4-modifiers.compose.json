@@ -196,7 +196,10 @@
           "tree": "[.VP Jack [.V′ sang quietly ] ]",
           "targets": [
             "(Sang ⊓ Quiet)(Jack)"
-          ]
+          ],
+          "reading": {
+            "section": "3.4"
+          }
         },
         {
           "id": "d2",
@@ -204,7 +207,10 @@
           "tree": "[.VP [.DP a_x [.NP wedding [.PP in Boston ] ] ] [.VP Jack [.V′ discussed x ] ] ]",
           "targets": [
             "[∃x: (Wedding ⊓ In(Boston))(x)](Discussed(x)(Jack))"
-          ]
+          ],
+          "reading": {
+            "section": "3.4"
+          }
         }
       ]
     },
@@ -219,7 +225,10 @@
           "tree": "[.VP [.DP every_z [.NP actor [.VP who_x [.VP Sue [.V′ likes x ] ] ] ] ] [.VP Jack [.V′ met z ] ] ]",
           "targets": [
             "[∀z: (Actor ⊓ λx.Likes(x)(Sue))(z)](Met(z)(Jack))"
-          ]
+          ],
+          "reading": {
+            "section": "3.5"
+          }
         }
       ]
     },
@@ -234,7 +243,10 @@
           "tree": "[.VP [.VP Maria sings ] and [.VP Fred dances ] ]",
           "targets": [
             "(Sings(Maria) & Dances(Fred))"
-          ]
+          ],
+          "reading": {
+            "section": "3.6"
+          }
         }
       ]
     },
@@ -249,7 +261,10 @@
           "tree": "[.VP [.DP every_y musician ] [.VP y [.V′ nominated herself_y ] ] ]",
           "targets": [
             "[∀y: Musician(y)](Nominated(y)(y))"
-          ]
+          ],
+          "reading": {
+            "section": "3.7"
+          }
         },
         {
           "id": "d2",
@@ -257,7 +272,10 @@
           "tree": "[.VP she_y smiled ]",
           "targets": [
             "Smiled(y)"
-          ]
+          ],
+          "reading": {
+            "section": "3.7"
+          }
         }
       ]
     },
@@ -272,7 +290,10 @@
           "tree": "[.VP Jack [.V′ met [.DP every_z [.NP actor [.VP who_x [.VP Sue [.V′ likes x ] ] ] ] ] ] ]",
           "targets": [
             "[∀z: (Actor ⊓ λx.Likes(x)(Sue))(z)](Met(z)(Jack))"
-          ]
+          ],
+          "reading": {
+            "section": "3.5"
+          }
         },
         {
           "id": "d2",
@@ -280,7 +301,10 @@
           "tree": "[.VP Jack [.V′ discussed [.DP a_x [.NP wedding [.PP in Boston ] ] ] ] ]",
           "targets": [
             "[∃x: (Wedding ⊓ In(Boston))(x)](Discussed(x)(Jack))"
-          ]
+          ],
+          "reading": {
+            "section": "3.4"
+          }
         },
         {
           "id": "d3",
@@ -288,9 +312,16 @@
           "tree": "[.VP [.DP every_y musician ] [.V′ nominated herself_y ] ]",
           "targets": [
             "[∀y: Musician(y)](Nominated(y)(y))"
-          ]
+          ],
+          "reading": {
+            "section": "3.7"
+          }
         }
       ]
     }
-  ]
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapter 3 · Four rules for modifiers, clauses and pronouns\n\nEach group of this worksheet has one rule of §3.4 to §3.7. The worksheets on adjectives, relative\nclauses, coordination and pronouns go further with them.\n\n## 3.4 Adverbs and prepositional phrases\n\n**PredCon** (38): $\\{α, β\\}$ ⇝ $(α′ ⊓ β′)$, for two daughters that translate as one-place predicates.\nMerge would put one predicate in front of the other, which is ill-formed.\n\n*sang quietly* ⇝ `(Sang ⊓ Quiet)`, and Merge with *Jack* gives `(Sang ⊓ Quiet)(Jack)` (figure 3.33).\nA preposition is a two-place predicate, and Merge with its object gives a one-place predicate,\n`In(Boston)`.\n\nGroup A: PredCon at V′ in the first tree and at NP in the second.\n\n## 3.5 Relative clauses\n\n*who* is generated in the gap and moved by Quantifier Raising, which leaves a copy of its index\n(figure 3.34). *Sue likes x* translates as a formula, and a noun needs a predicate beside it.\n\n**RelPro** (59): $\\{\\text{who}_u, α\\}$ ⇝ $λu.α′$. By (48), `λu.φ` is a one-place predicate if φ is a\nformula. `λx.Likes(x)(Sue)` is true of whatever Sue likes.\n\nGroup B: Merge inside the clause, RelPro at the node over *who*, then PredCon with the noun\n(figure 3.37).\n\n## 3.6 Coordination\n\n**Conjunction** (61): $\\{\\text{and}, α, β\\}$ ⇝ $(α′ & β′)$. The node has three daughters, and α and β\ntranslate as formulas (figure 3.39).\n\nGroup C: translate each sentence, then apply Conjunction.\n\n## 3.7 Pronouns\n\n**Pronoun Indexing** (70): a pronoun carries a variable as its index. **Pronoun** (71): a pronoun\nwith index *u* translates as *u*.\n\nIn *Every musician nominated herself* the pronoun has the index of the raised phrase, and the\nquantifier binds the variable (figure 3.44). In *She smiled* nothing binds it. `Smiled(y)` has a\ntruth value only where the discourse gives *y* one (§3.7.2).\n\nGroup D: the second translation keeps its free variable.\n\nGroup E: the first tree has a relative clause, the second a prepositional phrase and the third a\npronoun. Raise the determiner phrase whole, then translate as in groups A, B and D.\n"
+  }
 }

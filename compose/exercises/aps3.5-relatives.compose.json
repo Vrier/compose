@@ -266,7 +266,10 @@
           "tree": "[.VP [.DP every_y [.NP actor [.VP who_x [.VP Aparajita [.V′ likes x ] ] ] ] ] performs-well ]",
           "targets": [
             "[∀y: (Actor ⊓ λx.Likes(x)(Aparajita))(y)](PerformsWell(y))"
-          ]
+          ],
+          "reading": {
+            "section": "3.5.3"
+          }
         },
         {
           "id": "d2",
@@ -274,7 +277,10 @@
           "tree": "[.VP [.DP a_y [.NP child [.VP who_x [.VP Sue [.V′ hired x ] ] ] ] ] survived ]",
           "targets": [
             "[∃y: (Child ⊓ λx.Hired(x)(Sue))(y)](Survived(y))"
-          ]
+          ],
+          "reading": {
+            "section": "3.5.3"
+          }
         }
       ]
     },
@@ -289,7 +295,10 @@
           "tree": "[.VP [.DP a_x [.NP [.NP man [.PP from Belgium ] ] [.VP who_z [.VP z [.V′ knew [.DP every_y answer ] ] ] ] ] ] resigned ]",
           "targets": [
             "[∃x: ((Man ⊓ From(Belgium)) ⊓ λz.[∀y: Answer(y)](Knew(y)(z)))(x)](Resigned(x))"
-          ]
+          ],
+          "reading": {
+            "section": "3.3.3"
+          }
         },
         {
           "id": "d2",
@@ -297,7 +306,10 @@
           "tree": "[.NegP not [.VP Aparajita [.V′ know [.DP any_x [.NP actor [.VP who_z [.VP z [.V′ memorized [.DP every_y poem ] ] ] ] ] ] ] ] ]",
           "targets": [
             "¬([∃x: (Actor ⊓ λz.[∀y: Poem(y)](Memorized(y)(z)))(x)](Know(x)(Aparajita)))"
-          ]
+          ],
+          "reading": {
+            "section": "3.3.3"
+          }
         }
       ]
     },
@@ -312,7 +324,10 @@
           "tree": "[.VP [.DP a_y [.NP student [.VP who_z [.VP z [.V′ solved [.DP every_x problem ] ] ] ] ] ] was-included-in-our-survey ]",
           "targets": [
             "[∃y: (Student ⊓ λz.[∀x: Problem(x)](Solved(x)(z)))(y)](IncludedInSurvey(y))"
-          ]
+          ],
+          "reading": {
+            "section": "3.3.3"
+          }
         },
         {
           "id": "d2",
@@ -321,7 +336,10 @@
           "targets": [
             "[∀x: Problem(x)]([∃y: (Student ⊓ λz.Solved(x)(z))(y)](IncludedInSurvey(y)))"
           ],
-          "crossesIsland": true
+          "crossesIsland": true,
+          "reading": {
+            "section": "3.3.3"
+          }
         }
       ]
     },
@@ -336,7 +354,10 @@
           "tree": "[.VP Natchaya [.V′ knows [.DP the_u [.NP doctor [.VP who_x [.VP x [.V′ cured [.DP the_v [.NP woman [.VP who_y [.VP [.DP the_w boy ] [.V′ rescued y ] ] ] ] ] ] ] ] ] ] ] ]",
           "targets": [
             "[The u: (Doctor ⊓ λx.[The v: (Woman ⊓ λy.[The w: Boy(w)](Rescued(y)(w)))(v)](Cured(v)(x)))(u)](Knows(u)(Natchaya))"
-          ]
+          ],
+          "reading": {
+            "section": "3.5.3"
+          }
         },
         {
           "id": "d2",
@@ -344,9 +365,16 @@
           "tree": "[.VP Natchaya [.V′ knows [.DP the_u [.NP doctor [.VP who_x [.VP x [.V′ cured [.DP the_v [.NP woman [.VP who_y [.VP y [.V′ rescued [.DP the_w boy ] ] ] ] ] ] ] ] ] ] ] ] ]",
           "targets": [
             "[The u: (Doctor ⊓ λx.[The v: (Woman ⊓ λy.[The w: Boy(w)](Rescued(w)(y)))(v)](Cured(v)(x)))(u)](Knows(u)(Natchaya))"
-          ]
+          ],
+          "reading": {
+            "section": "3.5.3"
+          }
         }
       ]
     }
-  ]
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapter 3 · Relative clauses\n\nA *restrictive* relative clause restricts the noun it modifies. *Every actor who Aparajita likes\nperforms well* makes a claim about the actors she likes and about no others. Nonrestrictive\nclauses, set off by commas, are left aside.\n\n## 3.5.1 Movement of the relative pronoun\n\nA relative clause is a sentence with a gap where a DP would stand. The relative pronoun is\ngenerated in the gap and carries an index. Quantifier Raising moves it to the front of its clause\nand leaves a copy of the index (figure 3.34).\n\nIn the trees of this worksheet the pronoun has been moved. The copy shows the position it left,\nwhich is the object in *who Sue hired x* and the subject in *who z knew every answer*.\n\n## 3.5.2 The λ operator\n\nA clause such as *Sue likes x* translates as a formula, and PredCon needs a predicate.\n\nBy (48), if φ is a formula and *u* a variable, `λu.φ` is a one-place predicate. Its extension is\nthe set of things that make φ true as the value of *u* (49): `λx.Likes(x)(Sue)` is true of whatever\nSue likes (58).\n\n## 3.5.3 RelPro\n\n**RelPro** (59): $\\{\\text{who}_u, α\\}$ ⇝ $λu.α′$.\n\n*actor who Sue likes* ⇝ `(Actor ⊓ λx.Likes(x)(Sue))`, by RelPro and then PredCon (figure 3.37).\nIndexedDaughter takes the whole predicate into the restrictor, as in (60).\n\nGroup A: raise the determiner phrase to the VP of the sentence. The clause goes up with it.\n\nGroup D: each clause has a phrase of its own to raise. Adjoin *the boy* inside the inner clause,\nthe phrase headed by *woman* inside the outer clause and the phrase headed by *doctor* to the VP of\nthe sentence. Each clause then translates as `λ` over a formula with a quantifier in front. Exercise (3.24)\nasks for the position each pronoun has left.\n\n## 3.3.3 Raising and relative clauses\n\nNo movement takes a phrase out of a relative clause. *\\*Which problem was a student who solved\nincluded in our survey?* (28) is ungrammatical. QR is a movement, so a quantifier inside the clause\nhas no scope outside it.\n\n*A student who solved every problem was included in our survey* (29) says that some student solved\nthem all. It does not have the reading (30), on which each problem may have a solver of its own.\n\nGroup B: adjoin the inner phrase to the VP beside *who*, then raise the larger phrase. *any* stays in\nthe scope of *not*.\n\nGroup C: the first tree has the reading of the sentence. The second asks for the missing one, so\n*every problem* leaves the clause and stands above *a student*. It translates with `λz.Solved(x)(z)`\nwhere (30) has the equivalent `Solved(x)`.\n"
+  }
 }

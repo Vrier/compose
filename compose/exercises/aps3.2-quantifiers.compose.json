@@ -253,7 +253,10 @@
           "tree": "[.VP Bruce sang ]",
           "targets": [
             "Sang(Bruce)"
-          ]
+          ],
+          "reading": {
+            "section": "3.2"
+          }
         },
         {
           "id": "d2",
@@ -265,7 +268,10 @@
           "hints": [
             "Merge at V′ gives two potential translations, Visited(Jill) and Jill(Visited). One is an expression of SL.",
             "Visited(Jill) is a one-place predicate. Merge at VP writes it in front of Jack."
-          ]
+          ],
+          "reading": {
+            "section": "3.2"
+          }
         },
         {
           "id": "d3",
@@ -273,7 +279,10 @@
           "tree": "[.VP Jill [.V′ visited Jack ] ]",
           "targets": [
             "Visited(Jack)(Jill)"
-          ]
+          ],
+          "reading": {
+            "section": "3.2"
+          }
         }
       ]
     },
@@ -292,7 +301,10 @@
           "hints": [
             "IndexedDaughter at DP: the determiner is indexed x and its sister translates as Computer, so the quantifier is [No x: Computer(x)].",
             "The lower VP translates as Crashed(x), a formula. Merge writes the quantifier in front of it."
-          ]
+          ],
+          "reading": {
+            "section": "3.3"
+          }
         },
         {
           "id": "d2",
@@ -300,7 +312,10 @@
           "tree": "[.VP [.DP some_x bottle ] [.VP x fell ] ]",
           "targets": [
             "[∃x: Bottle(x)](Fell(x))"
-          ]
+          ],
+          "reading": {
+            "section": "3.3"
+          }
         },
         {
           "id": "d3",
@@ -308,7 +323,10 @@
           "tree": "[.VP [.DP every_x giraffe ] [.VP x [.V′ saw Agatha ] ] ]",
           "targets": [
             "[∀x: Giraffe(x)](Saw(Agatha)(x))"
-          ]
+          ],
+          "reading": {
+            "section": "3.3"
+          }
         },
         {
           "id": "d4",
@@ -316,7 +334,10 @@
           "tree": "[.VP [.DP the_x bottle ] [.VP Henry [.V′ opened x ] ] ]",
           "targets": [
             "[The x: Bottle(x)](Opened(x)(Henry))"
-          ]
+          ],
+          "reading": {
+            "section": "3.3"
+          }
         }
       ]
     },
@@ -331,7 +352,10 @@
           "tree": "[.VP [.DP some_y person ] [.VP [.DP every_x dish ] [.VP y [.V′ liked x ] ] ] ]",
           "targets": [
             "some > every: [∃y: Person(y)]([∀x: Dish(x)](Liked(x)(y)))"
-          ]
+          ],
+          "reading": {
+            "section": "3.3"
+          }
         },
         {
           "id": "d2",
@@ -339,7 +363,10 @@
           "tree": "[.VP [.DP every_x dish ] [.VP [.DP some_y person ] [.VP y [.V′ liked x ] ] ] ]",
           "targets": [
             "every > some: [∀x: Dish(x)]([∃y: Person(y)](Liked(x)(y)))"
-          ]
+          ],
+          "reading": {
+            "section": "3.3"
+          }
         }
       ]
     },
@@ -354,7 +381,10 @@
           "tree": "[.NegP not [.VP Jack sing ] ]",
           "targets": [
             "¬(Sing(Jack))"
-          ]
+          ],
+          "reading": {
+            "section": "3.3.2"
+          }
         },
         {
           "id": "d2",
@@ -362,7 +392,10 @@
           "tree": "[.NegP not [.VP [.DP every_x character ] [.VP x survived ] ] ]",
           "targets": [
             "not > every: ¬([∀x: Character(x)](Survived(x)))"
-          ]
+          ],
+          "reading": {
+            "section": "3.3.2"
+          }
         },
         {
           "id": "d3",
@@ -370,7 +403,10 @@
           "tree": "[.NegP [.DP every_x character ] [.NegP not [.VP x survived ] ] ]",
           "targets": [
             "every > not: [∀x: Character(x)](¬(Survived(x)))"
-          ]
+          ],
+          "reading": {
+            "section": "3.3.2"
+          }
         }
       ]
     },
@@ -385,7 +421,10 @@
           "tree": "[.VP [.DP some_x bottle ] fell ]",
           "targets": [
             "[∃x: Bottle(x)](Fell(x))"
-          ]
+          ],
+          "reading": {
+            "section": "3.3"
+          }
         },
         {
           "id": "d2",
@@ -393,7 +432,10 @@
           "tree": "[.VP [.DP every_x giraffe ] [.V′ saw Agatha ] ]",
           "targets": [
             "[∀x: Giraffe(x)](Saw(Agatha)(x))"
-          ]
+          ],
+          "reading": {
+            "section": "3.3"
+          }
         },
         {
           "id": "d3",
@@ -401,7 +443,10 @@
           "tree": "[.VP Henry [.V′ opened [.DP the_x bottle ] ] ]",
           "targets": [
             "[The x: Bottle(x)](Opened(x)(Henry))"
-          ]
+          ],
+          "reading": {
+            "section": "3.3"
+          }
         }
       ]
     },
@@ -417,7 +462,10 @@
           "targets": [
             "some > every: [∃y: Person(y)]([∀x: Dish(x)](Liked(x)(y)))",
             "every > some: [∀x: Dish(x)]([∃y: Person(y)](Liked(x)(y)))"
-          ]
+          ],
+          "reading": {
+            "section": "3.3"
+          }
         },
         {
           "id": "d2",
@@ -426,7 +474,10 @@
           "targets": [
             "not > every: ¬([∀x: Character(x)](Survived(x)))",
             "every > not: [∀x: Character(x)](¬(Survived(x)))"
-          ]
+          ],
+          "reading": {
+            "section": "3.3.2"
+          }
         }
       ]
     },
@@ -441,7 +492,10 @@
           "tree": "[.VP Amaya danced ]",
           "targets": [
             "Danced(Amaya)"
-          ]
+          ],
+          "reading": {
+            "section": "3.2"
+          }
         },
         {
           "id": "d2",
@@ -449,7 +503,10 @@
           "tree": "[.VP Bruce [.V′ saw Janet ] ]",
           "targets": [
             "Saw(Janet)(Bruce)"
-          ]
+          ],
+          "reading": {
+            "section": "3.2"
+          }
         },
         {
           "id": "d3",
@@ -457,9 +514,16 @@
           "tree": "[.VP Nadir [.V′ knows Gadarine ] ]",
           "targets": [
             "Knows(Gadarine)(Nadir)"
-          ]
+          ],
+          "reading": {
+            "section": "3.2"
+          }
         }
       ]
     }
-  ]
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapter 3 · Translation and quantificational determiner phrases\n\nThe book interprets English indirectly (§3.2). Rules of translation take a tree to a\nformula of the symbolic logic SL, and the rules of SL give the formula its truth value.\n\n## 3.2 Lexicon, Merge and the Wellformedness Filter\n\n**Lexicon** (1): a word translates as a symbol of SL that has the same extension relative to\nthe lexicon *L*. A name translates as an individual constant, an intransitive verb or a noun as\na one-place predicate, and a transitive verb as a two-place predicate (table 3.1).\n\n**Merge** (2): $\\{α, β\\}$ ⇝ $α′(β′)$. The sign ⇝ links a node to a potential translation, α and β\nare its daughters, and a prime marks a translation. The rule does not fix which daughter is α,\nso *visited Jill* has two potential translations, `Visited(Jill)` and `Jill(Visited)`.\n\n**Wellformedness Filter** (3): a potential translation that is a well-formed expression of SL is\na translation. `Jill(Visited)` is not one.\n\nThe object is the first argument of the verb: *Jack visited Jill* ⇝ `Visited(Jill)(Jack)`\n(figure 3.6).\n\nGroups A and G: start at the lowest node. Strike out the potential translation that has the\nname in front.\n\n## 3.3 Quantifier Raising and IndexedDaughter\n\n**Quantifier Indexing** (6): a quantificational determiner carries a variable as its index, as\nin $\\text{every}_x$. The trees have the indices already.\n\n**Quantifier Raising**, QR (7): a phrase with an indexed daughter can be adjoined to a node that\ndominates it, and a copy of the index stays in its old position. A structure that has a\ntranslation, raised or not, is a *logical form* (LF).\n\n**SpecificVocab** (9): *every*, *all* ⇝ `∀`; *a*, *at least one*, *some* ⇝ `∃`; *no* ⇝ `No`;\n*the* ⇝ `The`.\n\n**IndexedDaughter** (8): $\\{α_u, β\\}$ ⇝ $[α′u: β′(u)]$. $\\text{every}_x$ *dish* translates as\n`[∀x: Dish(x)]` (10).\n\n**Variable** (12): the copy left by raising translates as the variable itself.\n\nA quantifier takes a formula. In the base structure of *Some bottle fell* the phrase stands\nbeside the predicate `Fell`, and neither order is well-formed. After raising it stands beside\n`Fell(x)`, a formula, and Merge gives `[∃x: Bottle(x)](Fell(x))`.\n\n*Some person liked every dish* (4) has one base structure and two LFs (figures 3.14 and 3.15).\nThey translate as (14), with `∃` in front, and (13), with `∀` in front.\n\nGroups B and C: IndexedDaughter at each DP, and Merge puts the quantifier in front of the formula\nbeside it.\n\nGroups E and F: raise each phrase to VP, or to NegP where the tree has one. A phrase has what is\nbelow it in its scope.\n\n## 3.3.2 Negation and scope\n\n*not* ⇝ `¬` joins SpecificVocab (18). Merge writes `¬` in front of a formula: *Jack didn't sing* ⇝\n`¬(Sing(Jack))` (figure 3.21).\n\nIn `[Qu: φ](ψ)` the formula φ is the *restrictor* of the quantifier and ψ its *scope* (§3.3.1). In\n`¬(φ)` the scope of `¬` is φ. *Every character didn't survive* has two readings, one with each in\nthe scope of the other.\n\nGroup D: in the second tree the phrase is adjoined to VP, under *not*. In the third it is\nadjoined to NegP, above *not*.\n"
+  }
 }

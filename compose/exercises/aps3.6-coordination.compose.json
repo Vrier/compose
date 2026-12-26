@@ -175,7 +175,10 @@
           "tree": "[.NegP [.NegP not [.VP Aparajita dance ] ] and [.NegP not [.VP Gadarine sing ] ] ]",
           "targets": [
             "(¬(Dance(Aparajita)) & ¬(Sing(Gadarine)))"
-          ]
+          ],
+          "reading": {
+            "section": "3.6"
+          }
         },
         {
           "id": "d2",
@@ -183,7 +186,10 @@
           "tree": "[.VP [.VP [.DP at-least-one_x politician ] [.V′ called Nadir ] ] and [.VP Nadir [.V′ called Gadarine ] ] ]",
           "targets": [
             "([∃x: Politician(x)](Called(Nadir)(x)) & Called(Gadarine)(Nadir))"
-          ]
+          ],
+          "reading": {
+            "section": "3.6"
+          }
         }
       ]
     },
@@ -198,7 +204,10 @@
           "tree": "[.VP [.VP [.DP no_x fireman ] laughed ] and [.VP [.DP a_y policeman ] cried ] ]",
           "targets": [
             "([No x: Fireman(x)](Laughed(x)) & [∃y: Policeman(y)](Cried(y)))"
-          ]
+          ],
+          "reading": {
+            "section": "3.6"
+          }
         },
         {
           "id": "d2",
@@ -210,7 +219,10 @@
           "equivalents": [
             "[No x: Fireman(x)]([∃y: Policeman(y)]((Laughed(x) & Cried(y))))"
           ],
-          "crossesIsland": true
+          "crossesIsland": true,
+          "reading": {
+            "section": "3.6"
+          }
         }
       ]
     },
@@ -225,7 +237,10 @@
           "tree": "[.VP [.VP [.DP a_x dog ] [.V′ chased [.DP every_y cat ] ] ] and [.VP [.DP a_x squirrel ] [.V′ chased [.DP every_y cat ] ] ] ]",
           "targets": [
             "([∀y: Cat(y)]([∃x: Dog(x)](Chased(y)(x))) & [∀y: Cat(y)]([∃x: Squirrel(x)](Chased(y)(x))))"
-          ]
+          ],
+          "reading": {
+            "section": "3.3.3"
+          }
         },
         {
           "id": "d2",
@@ -233,9 +248,16 @@
           "tree": "[.VP [.VP [.DP a_x dog ] [.V′ chased [.DP every_y cat ] ] ] and [.VP [.DP a_x squirrel ] [.V′ chased [.DP every_y cat ] ] ] ]",
           "targets": [
             "([∀y: Cat(y)]([∃x: Dog(x)](Chased(y)(x))) & [∃x: Squirrel(x)]([∀y: Cat(y)](Chased(y)(x))))"
-          ]
+          ],
+          "reading": {
+            "section": "3.3.3"
+          }
         }
       ]
     }
-  ]
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapter 3 · Coordination\n\n*and* joins expressions of many kinds. The section treats it as a conjoiner of sentences.\n\n## 3.6 Conjunction\n\n**Conjunction** (61): $\\{\\text{and}, α, β\\}$ ⇝ $(α′ & β′)$. The node has three daughters, *and* and two\nsentences, and both sentences translate as formulas.\n\n`&` says nothing about order in time. The order understood in *They got married, and they had a baby*\n(62) comes from a pragmatic rule, Narrative Progression, and a speaker can cancel it, as in (65).\n\nGroup A: Conjunction is the last step. In the first tree each conjunct is a NegP. In the second,\nraise the determiner phrase to the VP of its conjunct.\n\nMovement out of a conjunction is prohibited, as movement out of a relative clause is: *\\*Which\nfireman laughed, and a policeman cried?* (exercise (3.35)). QR is a movement, so a quantifier in one\nconjunct has no scope over the other.\n\nGroup B: raised inside its conjunct, `[No x: Fireman(x)]` has `Laughed(x)` alone in its scope. Adjoined\nto the highest VP, it has the whole conjunction. There *a policeman* may stay in its conjunct or be\nadjoined below *no fireman*. The two formulas are equivalent, and both are accepted.\n\n## 3.3.3 Scope and ellipsis\n\n*A dog chased every cat, and a squirrel did too* (36) is formed from (37), with the second verb phrase\nin full, by deletion. Two quantifiers in each conjunct would give four readings, and (36) has two. The\nscopes in the conjuncts match, so \"some form of identity\" is needed for ellipsis and it includes scope.\n\nGroup C: the tree is that of (37). Raise both phrases of each conjunct to the VP of that conjunct. The\none adjoined higher has wide scope. The first tree has *every cat* above in both conjuncts. The second\nhas it above in the first and below in the second, which (36) does not allow.\n"
+  }
 }
