@@ -33,7 +33,7 @@ routerAdd('POST', '/api/compose/delete-account', (e) => {
   const user = $app.findRecordById('users', e.auth.id);
   if (!user.validatePassword(String(body.password || ''))) return e.json(400, { error: 'The password is not right.', field: 'password' });
   if (user.getBool('judge') || user.getBool('dace_admin') || $app.countRecords('dace_events', $dbx.hashExp({ user: user.id })) > 0) {
-    return e.json(409, { reason: 'judge', error: 'This account is also used for DACE. Write to tmurrays@tcd.ie to have it deleted.' });
+    return e.json(409, { reason: 'judge', error: 'This account is also used for DACE. Write to tom.stephen64@gmail.com to have it deleted.' });
   }
   const versions = $app.countRecords('versions', $dbx.hashExp({ owner: user.id }));
   if (versions > 0) {

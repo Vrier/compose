@@ -259,7 +259,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
             {mode === 'register' && showCode && (
               <label className="si-label">Instructor invite code <span className="si-hint-inline">(optional)</span>
                 <input className="si-input si-code-input mono" value={code} onChange={(e) => setCode(e.target.value)} placeholder="leave blank for a practice account" />
-                <span className="si-hint">With a code you get authoring, hosting, sharing and the instructor tools. Without one you get an account that keeps your classes and progress. To ask for a code, write to <a href="mailto:tmurrays@tcd.ie">tmurrays@tcd.ie</a>.</span>
+                <span className="si-hint">With a code you get authoring, hosting, sharing and the instructor tools. Without one you get an account that keeps your classes and progress. To ask for a code, write to <a href="mailto:tom.stephen64@gmail.com">tom.stephen64@gmail.com</a>.</span>
               </label>
             )}
             {err && <div className="si-err" role="alert">{err}</div>}
@@ -269,7 +269,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
             </button>
           </form>
           {mode === 'register' && (
-            <div className="si-note">The server sends no email at all, for verification or for a reset, so remember your password. If you forget it, only the administrator can reset it.{' '}The account keeps your email address, a hash of your password, which exercises you have solved and the classes you join, until you delete it. <a href="/privacy/" target="_blank" rel="noopener">Privacy: what is kept and why</a>.{classCode ? null : <> Invite codes come from <a href="mailto:tmurrays@tcd.ie">tmurrays@tcd.ie</a>.</>}</div>
+            <div className="si-note">The server sends no email at all, for verification or for a reset, so remember your password. If you forget it, only the administrator can reset it.{' '}The account keeps your email address, a hash of your password, which exercises you have solved and the classes you join, until you delete it. <a href="/privacy/" target="_blank" rel="noopener">Privacy: what is kept and why</a>.{classCode ? null : <> Invite codes come from <a href="mailto:tom.stephen64@gmail.com">tom.stephen64@gmail.com</a>.</>}</div>
           )}
         </div>
         <div className="si-tiers">
@@ -1298,7 +1298,7 @@ function AccountDialog({ kind, auth, versions, onClose, onChanged, onDeleted, on
           </div>
         ) : stop === 'judge' ? (
           <div role="status">
-            <div className="ul-sub acct-text">This account is also used for DACE, whose judgements are kept with it. To have it deleted, write to <a href="mailto:tmurrays@tcd.ie">tmurrays@tcd.ie</a>.</div>
+            <div className="ul-sub acct-text">This account is also used for DACE, whose judgements are kept with it. To have it deleted, write to <a href="mailto:tom.stephen64@gmail.com">tom.stephen64@gmail.com</a>.</div>
             <button type="button" ref={doneRef} className="btn btn-primary ul-submit" onClick={onClose}>Close</button>
           </div>
         ) : (
