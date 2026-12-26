@@ -256,7 +256,10 @@
           "tree": "[.TP Pres [.EP ∃_s [.VP be_PROG [.EP ∃_e [.VP [.ΘP Patient Jack ] falling ] ] ] ] ]",
           "targets": [
             "[∃e: (Patient(Jack) ⊓ Fall)(e)]([∃s: InProgress(e)(s)](Pres(s)))"
-          ]
+          ],
+          "reading": {
+            "section": "5.2.2"
+          }
         },
         {
           "id": "d2",
@@ -264,7 +267,10 @@
           "tree": "[.TP will [.EP ∃_s [.VP be_PROG [.EP ∃_e [.VP [.ΘP Agent Akna ] [.V′ feeding [.ΘP Patient Baboloki ] ] ] ] ] ] ]",
           "targets": [
             "[∃e: (Agent(Akna) ⊓ (Feed ⊓ Patient(Baboloki)))(e)]([∃s: InProgress(e)(s)](Fut(s)))"
-          ]
+          ],
+          "reading": {
+            "section": "5.2.2"
+          }
         }
       ]
     },
@@ -279,7 +285,10 @@
           "tree": "[.TP Past [.EP ∃_s [.VP be_PROG [.EP ∃_e [.VP [.ΘP Agent Henry ] [.V′ opening [.ΘP Patient [.DP the_x bottle ] ] ] ] ] ] ] ]",
           "targets": [
             "[The x: Bottle(x)]([∃e: (Agent(Henry) ⊓ (Open ⊓ Patient(x)))(e)]([∃s: InProgress(e)(s)](Past(s))))"
-          ]
+          ],
+          "reading": {
+            "section": "5.2.2"
+          }
         },
         {
           "id": "d2",
@@ -287,7 +296,10 @@
           "tree": "[.TP Pres [.EP ∃_s [.VP be_PROG [.EP ∃_e [.VP [.ΘP Agent Akna ] [.V′ making [.ΘP Patient [.DP an_x omelette ] ] ] ] ] ] ] ]",
           "targets": [
             "[∃x: Omelette(x)]([∃e: (Agent(Akna) ⊓ (Make ⊓ Patient(x)))(e)]([∃s: InProgress(e)(s)](Pres(s))))"
-          ]
+          ],
+          "reading": {
+            "section": "5.2.2"
+          }
         },
         {
           "id": "d3",
@@ -295,7 +307,10 @@
           "tree": "[.TP Past [.EP ∃_s [.VP be_PROG [.EP ∃_e [.VP [.ΘP Agent Jack ] [.V′ write [.ΘP Patient [.DP a_x letter ] ] ] ] ] ] ] ]",
           "targets": [
             "[∃x: Letter(x)]([∃e: (Agent(Jack) ⊓ (Write ⊓ Patient(x)))(e)]([∃s: InProgress(e)(s)](Past(s))))"
-          ]
+          ],
+          "reading": {
+            "section": "5.2.2"
+          }
         },
         {
           "id": "d4",
@@ -303,7 +318,10 @@
           "tree": "[.TP Past [.EP ∃_s [.VP be_PROG [.EP ∃_e [.VP [.ΘP Agent [.DP every_x child ] ] smiling ] ] ] ] ]",
           "targets": [
             "[∀x: Child(x)]([∃e: (Agent(x) ⊓ Smile)(e)]([∃s: InProgress(e)(s)](Past(s))))"
-          ]
+          ],
+          "reading": {
+            "section": "5.2.2"
+          }
         }
       ]
     },
@@ -318,7 +336,10 @@
           "tree": "[.TP Past [.EP ∃_s [.VP [.PP On Thursday ] [.VP be_PROG [.EP ∃_e [.VP [.ΘP Agent Joshua ] dancing ] ] ] ] ] ]",
           "targets": [
             "[∃e: (Agent(Joshua) ⊓ Dance)(e)]([∃s: (On(Thursday) ⊓ InProgress(e))(s)](Past(s)))"
-          ]
+          ],
+          "reading": {
+            "section": "5.2.2"
+          }
         },
         {
           "id": "d2",
@@ -326,7 +347,10 @@
           "tree": "[.TP Past [.EP ∃_s [.VP be_PROG [.EP ∃_e [.VP [.VP [.ΘP Agent Joshua ] dancing ] [.PP on Thursday ] ] ] ] ] ]",
           "targets": [
             "[∃e: ((Agent(Joshua) ⊓ Dance) ⊓ On(Thursday))(e)]([∃s: InProgress(e)(s)](Past(s)))"
-          ]
+          ],
+          "reading": {
+            "section": "5.2.2"
+          }
         }
       ]
     },
@@ -341,9 +365,16 @@
           "tree": "[.TP Pres [.EP ∃_s' [.VP be_PROG [.EP ∃_s [.VP [.ΘP Hold Akna ] [.V′ owning [.ΘP Theme Fido ] ] ] ] ] ] ]",
           "targets": [
             "[∃s: (Hold(Akna) ⊓ (Own ⊓ Theme(Fido)))(s)]([∃s': InProgress(s)(s')](Pres(s')))"
-          ]
+          ],
+          "reading": {
+            "section": "5.2.2"
+          }
         }
       ]
     }
-  ]
+  ],
+  "reading": {
+    "format": "latex",
+    "markdown": "# Chapter 5 · The progressive\n\n*Henry opened the bottle* and *Henry was opening the bottle* both speak of an opening by Henry. The second\ndescribes a state that the opening is in.\n\n## 5.2.1 The meaning of the progressive\n\nA progressive behaves as a stative. It does not move a narrative forward, it is good in the present tense for\nwhat is happening now, and it is odd in *what X did was …*, (36) to (41).\n\nAn event is in an *in-progress state* from its beginning until it stops. *Henry was opening the bottle* (43)\nthen has the paraphrase (46), with an event of opening *e* and a past in-progress state that *e* was in.\n\n**InProgress** (50): `InProgress(e)(s)` is true if *s* is a state that *e* is in when it is in progress.\n\n## 5.2.2 Translating progressive *be*\n\n$\\text{be}_{[\\text{PROG}]}$ ⇝ `InProgress` (55), and *falling* ⇝ `Fall`. The meaning of *-ing* is part of\n`InProgress`.\n\n*be* heads a VP inside an event phrase indexed *s*, and its complement is the event phrase of the main verb,\nindexed *e* (figure 5.11). Two raisings give the LF.\n\n- The phrase indexed *s* is adjoined to TP. Its copy stands beside the tense, as `Pres(s)`.\n- The phrase indexed *e* is adjoined above it. Its copy stands beside *be*, as `InProgress(e)`.\n\n*Jack is falling* ⇝ `[∃e: (Patient(Jack) ⊓ Fall)(e)]([∃s: InProgress(e)(s)](Pres(s)))` (52).\n\nGroup A: raise the outer phrase first, then the inner one out of it.\n\nGroup B: the determiner phrase is inside the phrase indexed *e* and is raised last. Each phrase ends above the\none that holds its copy.\n\nGroup C: the clause has two VPs. *on Thursday* in the higher one is a predicate of the state, and in the lower\none a predicate of the dancing. The sentences are those of exercise (5.24), in §5.3.1.\n\nGroup D: *own* is stative, so the inner phrase is indexed *s* and the outer one *s'*. The grammar gives the\nsentence a translation, and exercise (5.17) asks whether what it says explains the `#`.\n\n## 5.2.3 Aspectual classes\n\n*Jack was writing a letter* does not entail *Jack wrote a letter*. *Jill was playing volleyball* entails *Jill\nplayed volleyball*. Writing a letter is an *accomplishment*, with a culmination, and playing volleyball an\n*activity*, without one. The book explains the difference by the nature of the events: a stretch of volleyball is\nmade of smaller ones.\n"
+  }
 }

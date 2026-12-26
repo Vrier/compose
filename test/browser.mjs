@@ -1195,6 +1195,20 @@ const JOURNEYS = [
     await click(p, '.node-box.available'); await click(p, card('Merge'));
     await until(p, () => !!document.querySelector('.tree-wrap .node-rule-tag, .tree-wrap .node-meaning') && !document.querySelector('.dock input'));
   }],
+  // S202: on a phone the sheet, or the page, scrolls and the box round the note does not
+  ['a note on a phone opens at the section of the exercise', 'phone', async ({ p, base }) => {
+    const at = (words) => p.evaluate((w) => { const h = Array.from(document.querySelectorAll('.ld-h2')).find((x) => x.textContent.includes(w)); return h ? Math.round(h.getBoundingClientRect().top) : null; }, words);
+    const under = (words, sel, what) => until(p, ([w, q]) => { const h = Array.from(document.querySelectorAll('.ld-h2')).find((x) => x.textContent.includes(w)), b = document.querySelector(q); if (!h || !b) return false; const d = h.getBoundingClientRect().top - b.getBoundingClientRect().bottom; return d >= 0 && d < 60; }, [words, sel]).catch(async () => { throw new Error(what + ': ' + await at(words)); });
+    await openPhone(p, base, 'aps5.1-tense', 'Every star slowly faded');
+    await p.locator('.mb-top-btn:has-text("Reference")').tap();
+    await p.locator('.mb-ref-sheet [role=tab]:has-text("Notes")').tap();
+    await under('5.1.3', '.mb-ref-sheet [role=tab]:has-text("Notes")'.replace(':has-text("Notes")', ':last-child'), 'the sheet opens at the section of the exercise');
+    await p.goBack(); await p.goBack();
+    await click(p, 'button:has-text("Read the notes")');
+    await seen(p, '.rd-toc-item');
+    await p.locator('.rd-toc-item:has-text("5.2.2")').tap();
+    await under('5.2.2', '.mb-back', 'an entry of the contents leads to its section');
+  }],
   // S197: every step of a derivation with the raisings given, [words of the phrase, place among the landing sites]
   ['a reading by two routes, an island, and a step written another way', 'desk', async ({ p, base }) => {
     const N = (id) => '.tree-wrap[role="group"] [data-nodeid="' + id + '"]', dock = () => p.locator('.dock').first().innerText();

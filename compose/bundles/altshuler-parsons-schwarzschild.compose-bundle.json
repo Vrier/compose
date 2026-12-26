@@ -3223,7 +3223,10 @@
                 "tree": "[.EP ∃_e [.VP [.ΘP Agent Jill ] [.V′ called [.ΘP Patient Jack ] ] ] ]",
                 "targets": [
                   "[∃e: Event(e)]((Agent(Jill) ⊓ (Called ⊓ Patient(Jack)))(e))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.2"
+                }
               }
             ]
           },
@@ -3238,7 +3241,10 @@
                 "tree": "[.EP [.DP a_x wedding ] [.EP ∃_e [.VP [.ΘP Agent Jack ] [.V′ [.V′ discussed [.ΘP Patient x ] ] [.PP in Boston ] ] ] ] ]",
                 "targets": [
                   "[∃x: Wedding(x)]([∃e: Event(e)]((Agent(Jack) ⊓ ((Discussed ⊓ Patient(x)) ⊓ In(Boston)))(e)))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.6"
+                }
               }
             ]
           },
@@ -3253,12 +3259,18 @@
                 "tree": "[.EP [.DP every_x tourist ] [.EP ∃_e [.VP [.ΘP Agent x ] smiled ] ] ]",
                 "targets": [
                   "[∀x: Tourist(x)]([∃e: Event(e)]((Agent(x) ⊓ Smiled)(e)))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.2"
+                }
               },
               {
                 "id": "d2",
                 "sentence": "Every tourist smiled. (raised to VP)",
-                "tree": "[.EP ∃_e [.VP [.DP every_x tourist ] [.VP [.ΘP Agent x ] smiled ] ] ]"
+                "tree": "[.EP ∃_e [.VP [.DP every_x tourist ] [.VP [.ΘP Agent x ] smiled ] ] ]",
+                "reading": {
+                  "section": "4.2"
+                }
               }
             ]
           },
@@ -3273,7 +3285,10 @@
                 "tree": "[.EP ∃_e [.VP [.ΘP Agent [.DP every_x tourist ] ] smiled ] ]",
                 "targets": [
                   "[∀x: Tourist(x)]([∃e: Event(e)]((Agent(x) ⊓ Smiled)(e)))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.2"
+                }
               },
               {
                 "id": "d2",
@@ -3281,7 +3296,10 @@
                 "tree": "[.EP ∃_e [.VP [.ΘP Agent Jack ] [.V′ [.V′ discussed [.ΘP Patient [.DP a_x wedding ] ] ] [.PP in Boston ] ] ] ]",
                 "targets": [
                   "[∃x: Wedding(x)]([∃e: Event(e)]((Agent(Jack) ⊓ ((Discussed ⊓ Patient(x)) ⊓ In(Boston)))(e)))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.6"
+                }
               }
             ]
           },
@@ -3296,7 +3314,10 @@
                 "tree": "[.EP ∃_e [.VP [.ΘP Patient Jack ] fell ] ]",
                 "targets": [
                   "[∃e: Event(e)]((Patient(Jack) ⊓ Fell)(e))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.2"
+                }
               },
               {
                 "id": "d2",
@@ -3304,7 +3325,10 @@
                 "tree": "[.EP ∃_e [.VP [.ΘP Agent Jack ] ran ] ]",
                 "targets": [
                   "[∃e: Event(e)]((Agent(Jack) ⊓ Ran)(e))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.2"
+                }
               },
               {
                 "id": "d3",
@@ -3312,7 +3336,10 @@
                 "tree": "[.EP ∃_e [.VP [.ΘP Agent Jack ] [.V′ ventured [.PP into Hollywood ] ] ] ]",
                 "targets": [
                   "[∃e: Event(e)]((Agent(Jack) ⊓ (Ventured ⊓ Into(Hollywood)))(e))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.2"
+                }
               },
               {
                 "id": "d4",
@@ -3320,12 +3347,18 @@
                 "tree": "[.EP ∃_e [.VP [.VP [.ΘP Agent Jack ] ventured ] [.PP into Hollywood ] ] ]",
                 "targets": [
                   "[∃e: Event(e)](((Agent(Jack) ⊓ Ventured) ⊓ Into(Hollywood))(e))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.2"
+                }
               },
               {
                 "id": "d5",
                 "sentence": "Jack ventured into Hollywood. (figure 4.7, right)",
-                "tree": "[.EP [.EP ∃_e [.VP [.ΘP Agent Jack ] ventured ] ] [.PP into Hollywood ] ]"
+                "tree": "[.EP [.EP ∃_e [.VP [.ΘP Agent Jack ] ventured ] ] [.PP into Hollywood ] ]",
+                "reading": {
+                  "section": "4.2"
+                }
               }
             ]
           },
@@ -3340,12 +3373,18 @@
                 "tree": "[.VP Jack fell ]",
                 "targets": [
                   "Fell(Jack)"
-                ]
+                ],
+                "reading": {
+                  "section": "4.1"
+                }
               },
               {
                 "id": "d2",
                 "sentence": "Jill called Jack. (figure 4.4)",
-                "tree": "[.VP Jill [.V′ called Jack ] ]"
+                "tree": "[.VP Jill [.V′ called Jack ] ]",
+                "reading": {
+                  "section": "4.1"
+                }
               }
             ]
           },
@@ -3361,7 +3400,10 @@
                 "targets": [
                   "not > every: ¬([∀x: (Neglected ⊓ Plant)(x)]([∃e: Event(e)]((Patient(x) ⊓ Die)(e))))",
                   "every > not: [∀x: (Neglected ⊓ Plant)(x)](¬([∃e: Event(e)]((Patient(x) ⊓ Die)(e))))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.2"
+                }
               }
             ]
           },
@@ -3376,11 +3418,18 @@
                 "tree": "[.EP ∃_e [.VP [.ΘP Agent Jack ] [.V′ sent [.VP [.ΘP Goal Jill ] [.V′ sent [.ΘP Patient [.DP a_x letter ] ] ] ] ] ] ]",
                 "targets": [
                   "[∃x: Letter(x)]([∃e: Event(e)]((Agent(Jack) ⊓ (Sent ⊓ (Goal(Jill) ⊓ (Sent ⊓ Patient(x)))))(e)))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.2"
+                }
               }
             ]
           }
-        ]
+        ],
+        "reading": {
+          "format": "latex",
+          "markdown": "# Chapter 4 · Events and thematic roles\n\nIn chapter 3 a verb is a predicate of individuals. Here it is a predicate of events, and the\nnoun phrases around it say who took part and how.\n\n## 4.1 Events and thematic roles\n\nA verb translates as a one-place predicate of events. `Called` is true of the events of calling\n(16).\n\n**Thematic role heads**: a silent preposition stands beside each argument of the verb, written with\na capital. *Agent* and *Patient* translate as two-place predicates. `Agent(Jill)` is true of the\nevents whose agent is Jill (17), and `Patient(Jack)` of those whose patient is Jack (18). An agent\nacts, and a patient is affected.\n\nEvery part is a one-place predicate of events, so the VP is put together by PredCon. *Jill called\nJack* ⇝ `(Agent(Jill) ⊓ (Called ⊓ Patient(Jack)))` (figure 4.3).\n\nThe single argument of *run* is an agent and that of *fall* a patient. The book leaves open whether\nthe verb or the syntax decides this.\n\nGroup F: the trees are those of chapter 3, with no role heads (figure 4.4), and the verbs are\npredicates of events. Translate as far as the rules allow and read what the result says.\n\n## 4.2 The event phrase\n\nA VP is a predicate, and a sentence needs a formula. The VP stands in an *event phrase*, EP, headed by\nan indexed `∃` (figure 4.5).\n\nIndexedDaughter gives `[∃e: (Agent(Jill) ⊓ (Called ⊓ Patient(Jack)))(e)]` at EP (23), a quantifier with\nno scope. A special rule gives a formula.\n\n**EvExist** (24): $\\{∃_u, α\\}$ ⇝ $[∃u: Event(u)](α′(u))$. The book keeps it until chapter 5, where the\ntense supplies a scope.\n\n*Jill called Jack* ⇝ `[∃e: Event(e)]((Agent(Jill) ⊓ (Called ⊓ Patient(Jack)))(e))` (26): there is an event\nof calling with Jill as its agent and Jack as its patient. By (27) the inner brackets of a repeated `⊓`\ncan be left out. The order of its parts makes no difference to the meaning.\n\nGroup A: Merge at each ΘP, PredCon at V′ and VP, EvExist at EP.\n\nGroups C and D: a raised determiner phrase needs a formula beside it. EP translates as a formula,\nand VP as a predicate.\n\nGroup E: the PP *into Hollywood* is a predicate of events like the ΘPs. Its three positions are those of\nfigures 4.6 and 4.7.\n\nGroup G: *not* is above EP. The determiner phrase can be adjoined to EP or to NegP (figure 4.9).\n\nGroup H: the verb of a double object stands in the tree twice (figure 4.12), and *Goal* is the role head of\n*Jill*. Both copies translate as `Sent`.\n\n## 4.6 Adverbial modifiers\n\n*in Boston* attached to V′ describes the discussion: `In(Boston)` is a predicate of events, and PredCon joins\nit to the verb. In chapter 3 the same structure put Jack in Boston (§3.4).\n\n*a wedding* is adjoined to EP (figure 4.17). Its translation has the event quantifier in its scope.\n\nGroup B, and the second tree of group D: PredCon twice at V′, first with the object and then with the PP.\n"
+        }
       }
     },
     {
@@ -3584,7 +3633,10 @@
                 "tree": "[.EP ∃_s [.VP [.ΘP Hold Natchaya ] nervous ] ]",
                 "targets": [
                   "[∃s: State(s)]((Hold(Natchaya) ⊓ Nervous)(s))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.5"
+                }
               },
               {
                 "id": "d2",
@@ -3592,7 +3644,10 @@
                 "tree": "[.EP ∃_s [.VP [.ΘP Hold Aparan ] deserted ] ]",
                 "targets": [
                   "[∃s: State(s)]((Hold(Aparan) ⊓ Deserted)(s))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.5"
+                }
               }
             ]
           },
@@ -3607,7 +3662,10 @@
                 "tree": "[.EP ∃_s [.VP [.ΘP Hold Gadarine ] [.V′ owns [.ΘP Theme Fido ] ] ] ]",
                 "targets": [
                   "[∃s: State(s)]((Hold(Gadarine) ⊓ (Own ⊓ Theme(Fido)))(s))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.5"
+                }
               },
               {
                 "id": "d2",
@@ -3615,7 +3673,10 @@
                 "tree": "[.EP ∃_s [.VP [.ΘP Hold Avi ] [.V′ knows [.ΘP Theme Natalie ] ] ] ]",
                 "targets": [
                   "[∃s: State(s)]((Hold(Avi) ⊓ (Know ⊓ Theme(Natalie)))(s))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.5"
+                }
               }
             ]
           },
@@ -3630,7 +3691,10 @@
                 "tree": "[.EP ∃_s [.VP [.ΘP Hold [.DP the_x [.NP [.N′ closing [.PP of UCLA ] ] [.PP by Nixon ] ] ] ] was-in-progress ] ]",
                 "targets": [
                   "[The x: ((Closing ⊓ Of(UCLA)) ⊓ By(Nixon))(x)]([∃s: State(s)]((Hold(x) ⊓ InProgress)(s)))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.6"
+                }
               },
               {
                 "id": "d2",
@@ -3638,11 +3702,18 @@
                 "tree": "[.EP ∃_s [.VP [.VP [.ΘP Hold it_x ] was-completed ] [.PP by 9pm ] ] ]",
                 "targets": [
                   "[∃s: State(s)](((Hold(x) ⊓ Completed) ⊓ By(NinePM))(s))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.6"
+                }
               }
             ]
           }
-        ]
+        ],
+        "reading": {
+          "format": "latex",
+          "markdown": "# Chapter 4 · States\n\nAn event happens, and a state holds of something. The section gives states their own role heads and the\ntranslation used for verbs, adjectives and prepositional phrases that describe them.\n\n## 4.5 Stative predicates\n\nA *stative* verb describes a state: *own*, *know*, *like*. Adjectives and prepositional phrases do too.\nStatives and eventives differ in five ways (table 4.2). Two of them return in chapter 5: a stative\nis odd in the progressive, *#Akna is owning a bike*, and in the simple present it describes what holds at\nthe time of utterance.\n\nAn agent acts and a patient has something done to it, and neither fits the owner of a bike. Two new role\nheads take their place.\n\n- *Hold*: `Hold(Natchaya)` is true of the states that hold of Natchaya.\n- *Theme*: `Theme(Fido)` is true of the states whose theme is Fido.\n\n*Natchaya is nervous* ⇝ `[∃s: State(s)]((Hold(Natchaya) ⊓ Nervous)(s))` (47).\n\nEngine note: EvExist (24) has `Event`, and the translations (47) to (49) have `State`. In this worksheet the\nrule writes `State` for the index *s*.\n\nGroup A: the copula is left out of the tree. Merge at ΘP, PredCon at VP, EvExist at EP.\n\nGroup B: the object stands beside *Theme*, and PredCon joins it to the verb first.\n\n## 4.6 States of events\n\nA noun can describe events. *closing* ⇝ `Closing`, and *of UCLA* and *by Nixon* add its participants\n(figure 4.18). Exercise (4.17) uses such nouns to speak of an event in progress and of an event completed,\nwhich is how chapter 5 analyses *be* and *have*.\n\nThe event is then what the state holds of. In `Hold(x)` the variable *x* stands for an event.\n\nGroup C: raise *the closing of UCLA by Nixon* to EP. In the second sentence nothing is raised. The pronoun\n*it* translates as `x`, free, and the context lexicon gives its value (§3.7.2).\n"
+        }
       }
     },
     {
@@ -4071,7 +4142,10 @@
                 "tree": "[.EP ∃_e [.VP [.VP [.ΘP Agent Jack ] sang ] quietly ] ]",
                 "targets": [
                   "[∃e: Event(e)](((Agent(Jack) ⊓ Sang) ⊓ Quiet)(e))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.6"
+                }
               },
               {
                 "id": "d2",
@@ -4079,7 +4153,10 @@
                 "tree": "[.EP ∃_e [.VP [.VP [.ΘP Agent Jack ] walked ] noisily ] ]",
                 "targets": [
                   "[∃e: Event(e)](((Agent(Jack) ⊓ Walked) ⊓ Noisy)(e))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.6"
+                }
               },
               {
                 "id": "d3",
@@ -4087,7 +4164,10 @@
                 "tree": "[.EP ∃_e [.VP [.VP [.ΘP Agent Jack ] smiled ] broadly ] ]",
                 "targets": [
                   "[∃e: Event(e)](((Agent(Jack) ⊓ Smiled) ⊓ Broadly)(e))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.6"
+                }
               }
             ]
           },
@@ -4102,7 +4182,10 @@
                 "tree": "[.EP ∃_e [.VP [.VP [.ΘP Agent Jack ] cried ] [.PP on February-4-2000 ] ] ]",
                 "targets": [
                   "[∃e: Event(e)](((Agent(Jack) ⊓ Cried) ⊓ On(Feb42000))(e))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.6"
+                }
               },
               {
                 "id": "d2",
@@ -4110,7 +4193,10 @@
                 "tree": "[.EP ∃_e [.VP [.VP [.VP [.ΘP Agent Jack ] cried ] quietly ] [.PP on February-4-2000 ] ] ]",
                 "targets": [
                   "[∃e: Event(e)]((((Agent(Jack) ⊓ Cried) ⊓ Quiet) ⊓ On(Feb42000))(e))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.6"
+                }
               }
             ]
           },
@@ -4125,7 +4211,10 @@
                 "tree": "[.EP ∃_e [.VP [.PP On July-11 ] [.VP [.ΘP Agent Nadir ] [.V′ clumsily [.V′ assembled [.ΘP Patient [.DP a_x [.NP metal bookcase ] ] ] ] ] ] ] ]",
                 "targets": [
                   "[∃x: (Metal ⊓ Bookcase)(x)]([∃e: Event(e)]((On(July11) ⊓ (Agent(Nadir) ⊓ (Clumsy ⊓ (Assembled ⊓ Patient(x)))))(e)))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.6"
+                }
               },
               {
                 "id": "d2",
@@ -4133,7 +4222,10 @@
                 "tree": "[.EP ∃_e [.VP [.VP [.ΘP Agent Nadir ] [.V′ assembled [.ΘP Patient [.DP a_x bookcase ] ] ] ] [.PP on July-11 ] ] ]",
                 "targets": [
                   "[∃x: Bookcase(x)]([∃e: Event(e)](((Agent(Nadir) ⊓ (Assembled ⊓ Patient(x))) ⊓ On(July11))(e)))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.6"
+                }
               }
             ]
           },
@@ -4148,7 +4240,10 @@
                 "tree": "[.EP ∃_e [.VP [.ΘP Agent Nixon ] [.V′ closed [.ΘP Patient UCLA ] ] ] ]",
                 "targets": [
                   "[∃e: Event(e)]((Agent(Nixon) ⊓ (Closed ⊓ Patient(UCLA)))(e))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.6"
+                }
               },
               {
                 "id": "d2",
@@ -4156,7 +4251,10 @@
                 "tree": "[.EP ∃_e [.VP [.ΘP Agent Jack ] [.V′ observed [.ΘP Patient [.DP the_x [.NP [.N′ closing [.PP of UCLA ] ] [.PP by Nixon ] ] ] ] ] ] ]",
                 "targets": [
                   "[The x: ((Closing ⊓ Of(UCLA)) ⊓ By(Nixon))(x)]([∃e: Event(e)]((Agent(Jack) ⊓ (Observed ⊓ Patient(x)))(e)))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.6"
+                }
               }
             ]
           },
@@ -4171,7 +4269,10 @@
                 "tree": "[.NegP not [.EP ∃_e [.VP [.VP [.ΘP Agent Aparajita ] [.V′ praise [.ΘP Patient Baboloki ] ] ] loudly ] ] ]",
                 "targets": [
                   "¬([∃e: Event(e)](((Agent(Aparajita) ⊓ (Praise ⊓ Patient(Baboloki))) ⊓ Loud)(e)))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.7"
+                }
               },
               {
                 "id": "d2",
@@ -4180,7 +4281,10 @@
                 "targets": [
                   "not > every: ¬([∀x: Passenger(x)]([∃e: Event(e)](((Agent(x) ⊓ Run) ⊓ Quick)(e))))",
                   "every > not: [∀x: Passenger(x)](¬([∃e: Event(e)](((Agent(x) ⊓ Run) ⊓ Quick)(e))))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.7"
+                }
               }
             ]
           },
@@ -4196,7 +4300,10 @@
                 "targets": [
                   "a > every: [∃x: Gift(x)]([∀y: Student(y)]([∃e: Event(e)]((Agent(Baboloki) ⊓ ((Bought ⊓ Patient(x)) ⊓ For(y)))(e))))",
                   "every > a: [∀y: Student(y)]([∃x: Gift(x)]([∃e: Event(e)]((Agent(Baboloki) ⊓ ((Bought ⊓ Patient(x)) ⊓ For(y)))(e))))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.7"
+                }
               },
               {
                 "id": "d2",
@@ -4205,7 +4312,10 @@
                 "targets": [
                   "no > every: [No x: Manager(x)]([∀y: (Athlete ⊓ From(Miami))(y)]([∃e: Event(e)]((Agent(x) ⊓ (Called ⊓ Patient(y)))(e))))",
                   "every > no: [∀y: (Athlete ⊓ From(Miami))(y)]([No x: Manager(x)]([∃e: Event(e)]((Agent(x) ⊓ (Called ⊓ Patient(y)))(e))))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.7"
+                }
               },
               {
                 "id": "d3",
@@ -4214,7 +4324,10 @@
                 "targets": [
                   "no > every: [No x: Manager(x)]([∀y: Athlete(y)]([∃e: Event(e)]((Agent(x) ⊓ ((Called ⊓ Patient(y)) ⊓ From(Miami)))(e))))",
                   "every > no: [∀y: Athlete(y)]([No x: Manager(x)]([∃e: Event(e)]((Agent(x) ⊓ ((Called ⊓ Patient(y)) ⊓ From(Miami)))(e))))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.7"
+                }
               }
             ]
           },
@@ -4229,11 +4342,18 @@
                 "tree": "[.EP [.EP [.DP at-least-one_x politician ] [.EP ∃_e [.VP [.ΘP Agent x ] [.V′ carefully [.V′ avoided [.ΘP Patient Arash ] ] ] ] ] ] and [.EP [.DP no_z doctor ] [.EP ∃_e [.VP [.ΘP Agent z ] [.V′ spoke [.PP to him_y ] ] ] ] ] ]",
                 "targets": [
                   "([∃x: Politician(x)]([∃e: Event(e)]((Agent(x) ⊓ (Careful ⊓ (Avoided ⊓ Patient(Arash))))(e))) & [No z: Doctor(z)]([∃e: Event(e)]((Agent(z) ⊓ (Spoke ⊓ To(y)))(e))))"
-                ]
+                ],
+                "reading": {
+                  "section": "4.7"
+                }
               }
             ]
           }
-        ]
+        ],
+        "reading": {
+          "format": "latex",
+          "markdown": "# Chapter 4 · Adverbial modifiers\n\nAn adverb or a prepositional phrase beside a verb is a predicate of the event that the verb describes.\n\n## 4.6 Adverbs as predicates of events\n\n*quietly* ⇝ `Quiet`, a one-place predicate of events. A preposition translates as a two-place predicate, so\n`On(July11)` is a one-place predicate of events. PredCon joins either to the VP or to V′.\n\n*Jack sang quietly* and *Jack walked noisily* do not entail *Jack sang noisily*. Chapter 3 predicted that they\ndo, since its adverbs described Jack (§3.4). Now each formula has an event quantifier of its own, and nothing\nsays that the two events are the same. Exercise (4.11) calls the bad inference a *jump argument*.\n\nA conjunct can be dropped: `(π ⊓ π′)(e)` entails `π(e)`. *On July 11, Nadir clumsily assembled a metal\nbookcase* entails *Nadir assembled a bookcase on July 11* (exercise (4.13)).\n\nGroup A: PredCon at the lower VP, then with the adverb at the higher one (figure 4.19).\n\nGroup B: *February 4, 2000* names a day and translates as the constant `Feb42000`.\n\nGroup C: raise the object to EP. Compare the two translations conjunct by conjunct.\n\nGroup D: *closing* is a noun and *closed* a verb, and each is a predicate of events. In the second tree raise\nthe phrase headed by *the* to EP.\n\n## 4.7 Sentences of the chapter summary\n\nThe summary of the chapter lists these sentences as ones that its grammar should cover.\n\nGroup E: *not* is above EP and the adverb below it, so the negation has the adverb in its scope. In the second\nsentence adjoin the determiner phrase to EP or to NegP.\n\nGroup F: raise both determiner phrases to EP, in either order. *from Miami* describes the athlete inside the\nNP, and the calling where it is attached to V′. Two attachments and two scopes give the four translations\nthat the book asks for.\n\nGroup G: Conjunction (61) joins two formulas, so each clause is an EP with its determiner phrase raised.\n$\\text{him}_y$ is free. The first conjunct mentions Arash, which can pair *y* with him in the context lexicon.\n"
+        }
       }
     },
     {
@@ -4529,7 +4649,10 @@
                 "tree": "[.TP Past [.EP ∃_e [.VP [.ΘP Patient Jack ] fall ] ] ]",
                 "targets": [
                   "[∃e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.1.3"
+                }
               },
               {
                 "id": "d2",
@@ -4537,7 +4660,10 @@
                 "tree": "[.TP [.EP ∃_e [.VP [.ΘP Patient Jack ] fell ] ] [.TP Past e ] ]",
                 "targets": [
                   "[∃e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.1.3"
+                }
               }
             ]
           },
@@ -4552,7 +4678,10 @@
                 "tree": "[.TP [.EP ∃_e [.VP [.ΘP Patient Jack ] falling ] ] [.TP [.EP ∃_s [.VP be_PROG e ] ] [.TP Past s ] ] ]",
                 "targets": [
                   "[∃e: (Patient(Jack) ⊓ Fall)(e)]([∃s: InProgress(e)(s)](Past(s)))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.2.2"
+                }
               }
             ]
           },
@@ -4567,7 +4696,10 @@
                 "tree": "[.TP [.EP ∃_e [.VP [.ΘP Agent Jack ] spoken ] ] [.TP [.EP ∃_s [.VP have_PERF e ] ] [.TP Pres s ] ] ]",
                 "targets": [
                   "[∃e: (Agent(Jack) ⊓ Speak)(e)]([∃s: Completed(e)(s)](Pres(s)))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.3.1"
+                }
               }
             ]
           },
@@ -4579,7 +4711,10 @@
               {
                 "id": "d1",
                 "sentence": "Jack didn't fall. (part [A])",
-                "tree": "[.TP [.EP ∃_e [.VP [.ΘP Patient Jack ] fall ] ] [.TP Past [.NegP not e ] ] ]"
+                "tree": "[.TP [.EP ∃_e [.VP [.ΘP Patient Jack ] fall ] ] [.TP Past [.NegP not e ] ] ]",
+                "reading": {
+                  "section": "5.1.3"
+                }
               },
               {
                 "id": "d2",
@@ -4587,7 +4722,10 @@
                 "tree": "[.TP [.NegP NOT_e [.VP [.ΘP Patient Jack ] fall ] ] [.TP Past e ] ]",
                 "targets": [
                   "[No e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.1.3"
+                }
               }
             ]
           },
@@ -4602,7 +4740,10 @@
                 "tree": "[.TP Past [.EP ∃_s [.VP be_PROG [.EP ∃_e [.VP [.ΘP Patient Jack ] falling ] ] ] ] ]",
                 "targets": [
                   "[∃e: (Patient(Jack) ⊓ Fall)(e)]([∃s: InProgress(e)(s)](Past(s)))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.2.2"
+                }
               },
               {
                 "id": "d2",
@@ -4610,7 +4751,10 @@
                 "tree": "[.TP Pres [.EP ∃_s [.VP have_PERF [.EP ∃_e [.VP [.ΘP Agent Jack ] spoken ] ] ] ] ]",
                 "targets": [
                   "[∃e: (Agent(Jack) ⊓ Speak)(e)]([∃s: Completed(e)(s)](Pres(s)))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.3.1"
+                }
               }
             ]
           },
@@ -4625,7 +4769,10 @@
                 "tree": "[.TP will [.EP ∃_s [.VP [.ΘP Hold Jack ] [.V′ like [.ΘP Theme Jill ] ] ] ] ]",
                 "targets": [
                   "[∃s: (Hold(Jack) ⊓ (Like ⊓ Theme(Jill)))(s)](Fut(s))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.1.1"
+                }
               },
               {
                 "id": "d2",
@@ -4633,7 +4780,10 @@
                 "tree": "[.TP Pres [.EP ∃_s [.VP [.ΘP Hold Jack ] [.V′ know [.ΘP Theme Jill ] ] ] ] ]",
                 "targets": [
                   "[∃s: (Hold(Jack) ⊓ (Know ⊓ Theme(Jill)))(s)](Pres(s))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.1.1"
+                }
               }
             ]
           },
@@ -4648,7 +4798,10 @@
                 "tree": "[.TP Past [.EP ∃_e [.VP [.ΘP Agent Musya ] [.V′ cross [.ΘP Patient Montana-Avenue ] ] ] ] ]",
                 "targets": [
                   "[∃e: (Agent(Musya) ⊓ (Cross ⊓ Patient(MontanaAvenue)))(e)](Past(e))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.1.3"
+                }
               },
               {
                 "id": "d2",
@@ -4656,7 +4809,10 @@
                 "tree": "[.TP Past [.EP ∃_e [.VP [.VP [.ΘP Patient Jack ] fall ] [.PP On yesterday ] ] ] ]",
                 "targets": [
                   "[∃e: ((Patient(Jack) ⊓ Fall) ⊓ On(Yest))(e)](Past(e))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.1.3"
+                }
               },
               {
                 "id": "d3",
@@ -4664,7 +4820,10 @@
                 "tree": "[.TP will [.EP ∃_e [.VP [.VP [.ΘP Agent you ] sit ] [.PP At here ] ] ] ]",
                 "targets": [
                   "[∃e: ((Agent(You) ⊓ Sit) ⊓ At(Here))(e)](Fut(e))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.1.3"
+                }
               },
               {
                 "id": "d4",
@@ -4672,7 +4831,10 @@
                 "tree": "[.TP Past [.EP ∃_e [.VP [.VP [.ΘP Agent Emily ] swim ] for-20-minutes ] ] ]",
                 "targets": [
                   "[∃e: ((Agent(Emily) ⊓ Swim) ⊓ For20)(e)](Past(e))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.1.3"
+                }
               }
             ]
           },
@@ -4687,7 +4849,10 @@
                 "tree": "[.TP Past [.EP ∃_e [.VP slowly [.VP [.ΘP Patient [.DP every_x star ] ] fade ] ] ] ]",
                 "targets": [
                   "[∀x: Star(x)]([∃e: (Slow ⊓ (Patient(x) ⊓ Fade))(e)](Past(e)))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.1.3"
+                }
               }
             ]
           },
@@ -4702,7 +4867,10 @@
                 "tree": "[.TP Past [.NegP NOT_e [.VP [.ΘP Patient Jack ] fell ] ] ]",
                 "targets": [
                   "[No e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.1.3"
+                }
               },
               {
                 "id": "d2",
@@ -4710,11 +4878,18 @@
                 "tree": "[.TP Past [.NegP NOT_e [.VP [.ΘP Agent Barbara ] turn-off-the-stove ] ] ]",
                 "targets": [
                   "[No e: (Agent(Barbara) ⊓ TurnOffTheStove)(e)](Past(e))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.1.3"
+                }
               }
             ]
           }
-        ]
+        ],
+        "reading": {
+          "format": "latex",
+          "markdown": "# Chapter 5 · Tense and aspect\n\nA tense phrase, TP, stands above the event phrase of chapter 4. This worksheet has the three analyses of the\nchapter: tense (§5.1), the progressive (§5.2) and the perfect (§5.3).\n\n## 5.1.1 Meanings for tenses\n\n*Past*, *Pres* and *will* translate as `Past`, `Pres` and `Fut`, one-place predicates. What is past depends on\nwhen a sentence is uttered, so the context lexicon gives them their extension. $K_p(\\text{Past})$ holds events\nthat occur before the point of utterance *p*, $K_p(\\text{Fut})$ events that occur after it and $K_p(\\text{Pres})$ states\nthat co-occur with it, (4), (7) and (10).\n\nThe value is a set that the discourse picks out among the past events (§5.1.2). *I didn't turn off the stove*\nspeaks of a particular time (exercise (5.5)).\n\nGroup F: *like* and *know* are stative, so the event phrase has the index *s* and the role heads *Hold* and\n*Theme*. Translate as in group A.\n\n## 5.1.3 Translating tense phrases\n\nIn the base structure of *Jack fell* (figure 5.4) `Past` stands beside EP. By EvExist, EP is a formula, and no\nrule joins a predicate and a formula (23).\n\nEP has an indexed daughter, so Quantifier Raising can adjoin it to TP and leave a copy of *e* beside *Past*\n(figure 5.5).\n\n- **IndexedDaughter** at EP: `[∃e: (Patient(Jack) ⊓ Fall)(e)]` (26).\n- **Merge** at the lower TP: `Past(e)` (27).\n- **Merge** at the higher TP: `[∃e: (Patient(Jack) ⊓ Fall)(e)](Past(e))` (28).\n\nThe verb describes the event in the restrictor, and the tense places it in the scope. EvExist has no more\nwork to do and is given up.\n\nGroup A: raise EP to TP in the first tree. The second is the result.\n\nGroup D: the first tree is that of part [A] of exercise (5.9), which asks what goes wrong. In part [B] *not* is a\nnegative quantifier in the place of `∃`, *not* ⇝ `No` (figure 5.8).\n\nGroup G: *yesterday* names a day. A silent *On* makes it a predicate of events, and PredCon joins it to the VP\nbefore EP is raised over the tense.\n\nGroup H: raise EP first and *every star* after it. The restrictor of the event quantifier has a copy of *x*, so\nthe determiner phrase has to end above it.\n\nGroup I: NegP has the indexed daughter here. Raise it to TP as EP is raised in group A.\n\n## 5.2.2 Progressive *be*\n\n**be** (55): $\\text{be}_{[\\text{PROG}]}$ ⇝ `InProgress`, a two-place predicate. `InProgress(e)(s)` is true if\n*s* is a state that *e* is in when it is in progress (50).\n\n*be* heads an event phrase of its own, indexed *s*, with the event phrase of the main verb inside it. The\nhigher one is raised to TP first and the lower one above it (figures 5.12 and 5.13). The lower one leaves its\ncopy beside *be*.\n\nGroup B: the tree is that LF. Figure 5.14 has the eight steps.\n\nGroup E, first tree: raise the phrase indexed *s*, then the phrase indexed *e*.\n\n## 5.3.1 Perfect *have*\n\n**have** (64): $\\text{have}_{[\\text{PERF}]}$ ⇝ `Completed`. `Completed(e)(s)` is true if *s* is the state that *e*\nis in once it is complete. The syntax is that of the progressive.\n\n*Jack has spoken* describes a past event and is in the present tense. `Pres` applies to the state of\ncompletion, which holds when the sentence is uttered (65), (66).\n\nGroup C: the tree is the LF of figure 5.17.\n\nGroup E, second tree: raise the two event phrases as with *be*.\n"
+        }
       }
     },
     {
@@ -4884,7 +5059,10 @@
                 "tree": "[.TP [.T Past pro_t ] [.EP ∃_e [.VP [.ΘP Agent Baboloki ] run ] ] ]",
                 "targets": [
                   "[∃e: (Agent(Baboloki) ⊓ Run)(e)](Past(t)(e))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.1.3"
+                }
               },
               {
                 "id": "d2",
@@ -4892,7 +5070,10 @@
                 "tree": "[.TP [.T Pres pro_t ] [.EP ∃_s [.VP [.ΘP Hold Ava ] [.V′ love [.ΘP Theme Anna ] ] ] ] ]",
                 "targets": [
                   "[∃s: (Hold(Ava) ⊓ (Love ⊓ Theme(Anna)))(s)](Pres(t)(s))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.1.3"
+                }
               },
               {
                 "id": "d3",
@@ -4900,7 +5081,10 @@
                 "tree": "[.TP [.T will pro_t ] [.EP ∃_e [.VP [.ΘP Agent Baboloki ] sing ] ] ]",
                 "targets": [
                   "[∃e: (Agent(Baboloki) ⊓ Sing)(e)](Fut(t)(e))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.1.3"
+                }
               }
             ]
           },
@@ -4915,11 +5099,18 @@
                 "tree": "[.VP [.DP every_x [.NP rabbit C ] ] survived ]",
                 "targets": [
                   "[∀x: (Rabbit ⊓ C)(x)](Survived(x))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.1.3"
+                }
               }
             ]
           }
-        ]
+        ],
+        "reading": {
+          "format": "latex",
+          "markdown": "# Chapter 5 · Tense and hidden variables\n\nTwo exercises of §5.1 add a silent variable to the tree: a pronoun beside the tense, and a predicate beside a\nnoun.\n\n## 5.1.2 Tenses as variables\n\nIn the main text the tenses translate as predicate variables. The context lexicon pairs `Past` with a set of\nevents before the point of utterance, as it pairs the variable of a pronoun with an individual. The book\ncompares them to plural pronouns.\n\n## 5.1.3 Two uses of a hidden variable\n\n**A null pronoun beside the tense** (exercise (5.13)). On this alternative the context lexicon gives values to\nindividual variables alone. *Past* ⇝ `Past`, now a two-place predicate with a fixed meaning. `Past(t)(e)` says\nthat *e* occurs before *t*. The silent pronoun *pro* carries an index and translates as a variable, by Pronoun\n(71).\n\nThe variable is free, and the discourse has to give it a value, as with *She smiled* (§3.7.2).\n\nGroup A: Merge joins the tense and *pro* and gives a one-place predicate of events. The rest is as in §5.1.3:\nraise EP to TP and leave a copy beside that predicate. *love* is stative, so its event phrase is indexed *s*.\n\n**A domain variable beside a noun** (exercise (5.14)). *Every rabbit survived*, said of the rabbits near the\nhouse, makes no claim about other rabbits. The silent `C` is a predicate variable. The discourse gives it a\nset, and PredCon joins it to the noun: `(Rabbit ⊓ C)`.\n\nGroup B: the syntax is that of chapter 3, with no event phrase and no tense (figure 5.10). PredCon at NP, then\nraise the determiner phrase.\n"
+        }
       }
     },
     {
@@ -5183,7 +5374,10 @@
                 "tree": "[.TP Pres [.EP ∃_s [.VP be_PROG [.EP ∃_e [.VP [.ΘP Patient Jack ] falling ] ] ] ] ]",
                 "targets": [
                   "[∃e: (Patient(Jack) ⊓ Fall)(e)]([∃s: InProgress(e)(s)](Pres(s)))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.2.2"
+                }
               },
               {
                 "id": "d2",
@@ -5191,7 +5385,10 @@
                 "tree": "[.TP will [.EP ∃_s [.VP be_PROG [.EP ∃_e [.VP [.ΘP Agent Akna ] [.V′ feeding [.ΘP Patient Baboloki ] ] ] ] ] ] ]",
                 "targets": [
                   "[∃e: (Agent(Akna) ⊓ (Feed ⊓ Patient(Baboloki)))(e)]([∃s: InProgress(e)(s)](Fut(s)))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.2.2"
+                }
               }
             ]
           },
@@ -5206,7 +5403,10 @@
                 "tree": "[.TP Past [.EP ∃_s [.VP be_PROG [.EP ∃_e [.VP [.ΘP Agent Henry ] [.V′ opening [.ΘP Patient [.DP the_x bottle ] ] ] ] ] ] ] ]",
                 "targets": [
                   "[The x: Bottle(x)]([∃e: (Agent(Henry) ⊓ (Open ⊓ Patient(x)))(e)]([∃s: InProgress(e)(s)](Past(s))))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.2.2"
+                }
               },
               {
                 "id": "d2",
@@ -5214,7 +5414,10 @@
                 "tree": "[.TP Pres [.EP ∃_s [.VP be_PROG [.EP ∃_e [.VP [.ΘP Agent Akna ] [.V′ making [.ΘP Patient [.DP an_x omelette ] ] ] ] ] ] ] ]",
                 "targets": [
                   "[∃x: Omelette(x)]([∃e: (Agent(Akna) ⊓ (Make ⊓ Patient(x)))(e)]([∃s: InProgress(e)(s)](Pres(s))))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.2.2"
+                }
               },
               {
                 "id": "d3",
@@ -5222,7 +5425,10 @@
                 "tree": "[.TP Past [.EP ∃_s [.VP be_PROG [.EP ∃_e [.VP [.ΘP Agent Jack ] [.V′ write [.ΘP Patient [.DP a_x letter ] ] ] ] ] ] ] ]",
                 "targets": [
                   "[∃x: Letter(x)]([∃e: (Agent(Jack) ⊓ (Write ⊓ Patient(x)))(e)]([∃s: InProgress(e)(s)](Past(s))))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.2.2"
+                }
               },
               {
                 "id": "d4",
@@ -5230,7 +5436,10 @@
                 "tree": "[.TP Past [.EP ∃_s [.VP be_PROG [.EP ∃_e [.VP [.ΘP Agent [.DP every_x child ] ] smiling ] ] ] ] ]",
                 "targets": [
                   "[∀x: Child(x)]([∃e: (Agent(x) ⊓ Smile)(e)]([∃s: InProgress(e)(s)](Past(s))))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.2.2"
+                }
               }
             ]
           },
@@ -5245,7 +5454,10 @@
                 "tree": "[.TP Past [.EP ∃_s [.VP [.PP On Thursday ] [.VP be_PROG [.EP ∃_e [.VP [.ΘP Agent Joshua ] dancing ] ] ] ] ] ]",
                 "targets": [
                   "[∃e: (Agent(Joshua) ⊓ Dance)(e)]([∃s: (On(Thursday) ⊓ InProgress(e))(s)](Past(s)))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.2.2"
+                }
               },
               {
                 "id": "d2",
@@ -5253,7 +5465,10 @@
                 "tree": "[.TP Past [.EP ∃_s [.VP be_PROG [.EP ∃_e [.VP [.VP [.ΘP Agent Joshua ] dancing ] [.PP on Thursday ] ] ] ] ] ]",
                 "targets": [
                   "[∃e: ((Agent(Joshua) ⊓ Dance) ⊓ On(Thursday))(e)]([∃s: InProgress(e)(s)](Past(s)))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.2.2"
+                }
               }
             ]
           },
@@ -5268,11 +5483,18 @@
                 "tree": "[.TP Pres [.EP ∃_s' [.VP be_PROG [.EP ∃_s [.VP [.ΘP Hold Akna ] [.V′ owning [.ΘP Theme Fido ] ] ] ] ] ] ]",
                 "targets": [
                   "[∃s: (Hold(Akna) ⊓ (Own ⊓ Theme(Fido)))(s)]([∃s': InProgress(s)(s')](Pres(s')))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.2.2"
+                }
               }
             ]
           }
-        ]
+        ],
+        "reading": {
+          "format": "latex",
+          "markdown": "# Chapter 5 · The progressive\n\n*Henry opened the bottle* and *Henry was opening the bottle* both speak of an opening by Henry. The second\ndescribes a state that the opening is in.\n\n## 5.2.1 The meaning of the progressive\n\nA progressive behaves as a stative. It does not move a narrative forward, it is good in the present tense for\nwhat is happening now, and it is odd in *what X did was …*, (36) to (41).\n\nAn event is in an *in-progress state* from its beginning until it stops. *Henry was opening the bottle* (43)\nthen has the paraphrase (46), with an event of opening *e* and a past in-progress state that *e* was in.\n\n**InProgress** (50): `InProgress(e)(s)` is true if *s* is a state that *e* is in when it is in progress.\n\n## 5.2.2 Translating progressive *be*\n\n$\\text{be}_{[\\text{PROG}]}$ ⇝ `InProgress` (55), and *falling* ⇝ `Fall`. The meaning of *-ing* is part of\n`InProgress`.\n\n*be* heads a VP inside an event phrase indexed *s*, and its complement is the event phrase of the main verb,\nindexed *e* (figure 5.11). Two raisings give the LF.\n\n- The phrase indexed *s* is adjoined to TP. Its copy stands beside the tense, as `Pres(s)`.\n- The phrase indexed *e* is adjoined above it. Its copy stands beside *be*, as `InProgress(e)`.\n\n*Jack is falling* ⇝ `[∃e: (Patient(Jack) ⊓ Fall)(e)]([∃s: InProgress(e)(s)](Pres(s)))` (52).\n\nGroup A: raise the outer phrase first, then the inner one out of it.\n\nGroup B: the determiner phrase is inside the phrase indexed *e* and is raised last. Each phrase ends above the\none that holds its copy.\n\nGroup C: the clause has two VPs. *on Thursday* in the higher one is a predicate of the state, and in the lower\none a predicate of the dancing. The sentences are those of exercise (5.24), in §5.3.1.\n\nGroup D: *own* is stative, so the inner phrase is indexed *s* and the outer one *s'*. The grammar gives the\nsentence a translation, and exercise (5.17) asks whether what it says explains the `#`.\n\n## 5.2.3 Aspectual classes\n\n*Jack was writing a letter* does not entail *Jack wrote a letter*. *Jill was playing volleyball* entails *Jill\nplayed volleyball*. Writing a letter is an *accomplishment*, with a culmination, and playing volleyball an\n*activity*, without one. The book explains the difference by the nature of the events: a stretch of volleyball is\nmade of smaller ones.\n"
+        }
       }
     },
     {
@@ -5512,7 +5734,10 @@
                 "tree": "[.TP Past [.EP ∃_s [.VP have_PERF [.EP ∃_e [.VP [.ΘP Agent Mr.Butler ] [.V′ spoken [.PP to Billy ] ] ] ] ] ] ]",
                 "targets": [
                   "[∃e: (Agent(MrButler) ⊓ (Speak ⊓ To(Billy)))(e)]([∃s: Completed(e)(s)](Past(s)))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.3.1"
+                }
               },
               {
                 "id": "d2",
@@ -5520,7 +5745,10 @@
                 "tree": "[.TP Pres [.EP ∃_s [.VP have_PERF [.EP ∃_e [.VP [.ΘP Agent Musya ] [.V′ crossed [.ΘP Patient [.DP the_x street ] ] ] ] ] ] ] ]",
                 "targets": [
                   "[The x: Street(x)]([∃e: (Agent(Musya) ⊓ (Cross ⊓ Patient(x)))(e)]([∃s: Completed(e)(s)](Pres(s))))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.3.1"
+                }
               }
             ]
           },
@@ -5535,7 +5763,10 @@
                 "tree": "[.TP Pres [.EP ∃_s [.VP [.VP have_PERF [.EP ∃_e [.VP [.ΘP Agent Jack ] spoken ] ] ] [.PP on Monday ] ] ] ]",
                 "targets": [
                   "[∃e: (Agent(Jack) ⊓ Speak)(e)]([∃s: (Completed(e) ⊓ On(Monday))(s)](Pres(s)))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.3.1"
+                }
               },
               {
                 "id": "d2",
@@ -5543,7 +5774,10 @@
                 "tree": "[.TP Pres [.EP ∃_s [.VP have_PERF [.EP ∃_e [.VP [.VP [.ΘP Agent Jack ] spoken ] [.PP on Monday ] ] ] ] ] ]",
                 "targets": [
                   "[∃e: ((Agent(Jack) ⊓ Speak) ⊓ On(Monday))(e)]([∃s: Completed(e)(s)](Pres(s)))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.3.1"
+                }
               }
             ]
           },
@@ -5558,7 +5792,10 @@
                 "tree": "[.TP Pres [.EP ∃_s' [.VP have_PERF [.EP ∃_s [.VP been_PROG [.EP ∃_e [.VP [.ΘP Agent Jack ] sleeping ] ] ] ] ] ] ]",
                 "targets": [
                   "[∃e: (Agent(Jack) ⊓ Sleep)(e)]([∃s: InProgress(e)(s)]([∃s': Completed(s)(s')](Pres(s'))))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.3.1"
+                }
               },
               {
                 "id": "d2",
@@ -5566,7 +5803,10 @@
                 "tree": "[.TP Pres [.EP ∃_s' [.VP be_PROG [.EP ∃_s [.VP having_PERF [.EP ∃_e [.VP [.ΘP Agent Jack ] slept ] ] ] ] ] ] ]",
                 "targets": [
                   "[∃e: (Agent(Jack) ⊓ Sleep)(e)]([∃s: Completed(e)(s)]([∃s': InProgress(s)(s')](Pres(s'))))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.3.1"
+                }
               },
               {
                 "id": "d3",
@@ -5574,7 +5814,10 @@
                 "tree": "[.TP Past [.EP ∃_s' [.VP have_PERF [.EP ∃_s [.VP been_PROG [.EP ∃_e [.VP [.ΘP Agent [.DP every_x child ] ] smiling ] ] ] ] ] ] ]",
                 "targets": [
                   "[∀x: Child(x)]([∃e: (Agent(x) ⊓ Smile)(e)]([∃s: InProgress(e)(s)]([∃s': Completed(s)(s')](Past(s')))))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.3.1"
+                }
               }
             ]
           },
@@ -5589,11 +5832,18 @@
                 "tree": "[.TP Pres [.EP ∃_s' [.VP have_PERF [.EP ∃_s [.VP [.ΘP Hold Akna ] [.V′ owned [.ΘP Theme [.DP a_x car ] ] ] ] ] ] ] ]",
                 "targets": [
                   "[∃x: Car(x)]([∃s: (Hold(Akna) ⊓ (Own ⊓ Theme(x)))(s)]([∃s': Completed(s)(s')](Pres(s'))))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.3.2"
+                }
               }
             ]
           }
-        ]
+        ],
+        "reading": {
+          "format": "latex",
+          "markdown": "# Chapter 5 · The perfect\n\n*Jack has spoken* is in the present tense and speaks of an event that is over. The section explains this with a\nstate that begins when the event is complete.\n\n## 5.3.1 The meaning of the perfect\n\nA perfect is stative by the tests of §4.5. It is odd in a *what X did was …* sentence and in the progressive,\n(60) and (61), and it is odd with *yesterday* in the present tense.\n\n**Completed** (64): $\\text{have}_{[\\text{PERF}]}$ ⇝ `Completed`. `Completed(e)(s)` is true if *s* is the state that\n*e* is in once it is complete. *spoken* ⇝ `Speak`, and the meaning of *-en* is part of `Completed`.\n\nThe syntax is that of the progressive (figure 5.16). Raise the phrase indexed *s* to TP, then the phrase indexed\n*e* above it.\n\n*Jack has spoken* ⇝ `[∃e: (Agent(Jack) ⊓ Speak)(e)]([∃s: Completed(e)(s)](Pres(s)))` (65). The state holds\nwhen the sentence is uttered, and so the speaking is over by then (66).\n\nIn a story, *Mr. Butler had spoken to Billy* puts the speaking before the last event mentioned. The state of\ncompletion overlaps that event, as a state does by Narrative Progression, and the speaking comes before the\nstate (67).\n\nGroup A: raise *the street* last, above the phrase that holds its copy.\n\nGroup B: attached *high*, to the VP of *have*, *on Monday* describes the state of completion. Attached *low* it\ndescribes the speaking.\n\nGroup C: *been* is progressive *be* inside the complement of *have*, so there are three event phrases. Raise them\nfrom the outermost in. In the first sentence the state of the sleeping being in progress is itself completed. The\nsecond has the two heads the other way round and is ungrammatical, though the rules translate it. Exercise (5.25)\nasks whether that is expected.\n\n## 5.3.2 Varieties of the perfect\n\nHow long the state of completion lasts differs with the use. In a *resultative* perfect it lasts as long as the\neffects of the event, as in *I have spilled my coffee on the table*. In an *experiential* perfect it does not end,\nas in *Have you ever tasted eggplant?*\n\nThe complement of *have* can be stative. *Akna has owned a car* has the experiential reading, with an owning that\nwas at some point. With *for four years* or *since her father died* there is also a *universal* reading, on which she\nowns one now.\n\nGroup D: the owning is indexed *s* and the state of its completion *s'*. Raise the phrase indexed *s'*, then the\nphrase indexed *s*, then *a car*.\n"
+        }
       }
     },
     {
@@ -5876,7 +6126,10 @@
                 "tree": "[.TP Past [.EP ∃_e' [.VP [.ΘP Experiencer Rihanna ] [.V′ hear [.EP ∃_e [.VP [.ΘP Agent Aparajita ] leave ] ] ] ] ] ]",
                 "targets": [
                   "[∃e: (Agent(Aparajita) ⊓ Leave)(e)]([∃e': (Experiencer(Rihanna) ⊓ Hear(e))(e')](Past(e')))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.4"
+                }
               },
               {
                 "id": "d2",
@@ -5884,7 +6137,10 @@
                 "tree": "[.TP Past [.EP ∃_e' [.VP [.ΘP Agent Rihanna ] [.V′ make [.EP ∃_e [.VP [.ΘP Agent Aparajita ] laugh ] ] ] ] ] ]",
                 "targets": [
                   "[∃e: (Agent(Aparajita) ⊓ Laugh)(e)]([∃e': (Agent(Rihanna) ⊓ Make(e))(e')](Past(e')))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.4"
+                }
               }
             ]
           },
@@ -5899,7 +6155,10 @@
                 "tree": "[.TP Past [.EP ∃_e' [.VP [.VP [.ΘP Experiencer Rihanna ] [.V′ hear [.EP ∃_e [.VP [.ΘP Agent Aparajita ] laugh ] ] ] ] [.PP on Monday ] ] ] ]",
                 "targets": [
                   "[∃e: (Agent(Aparajita) ⊓ Laugh)(e)]([∃e': ((Experiencer(Rihanna) ⊓ Hear(e)) ⊓ On(Monday))(e')](Past(e')))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.4"
+                }
               },
               {
                 "id": "d2",
@@ -5907,7 +6166,10 @@
                 "tree": "[.TP Past [.EP ∃_e' [.VP [.ΘP Experiencer Rihanna ] [.V′ hear [.EP ∃_e [.VP [.VP [.ΘP Agent Aparajita ] laugh ] [.PP on Monday ] ] ] ] ] ] ]",
                 "targets": [
                   "[∃e: ((Agent(Aparajita) ⊓ Laugh) ⊓ On(Monday))(e)]([∃e': (Experiencer(Rihanna) ⊓ Hear(e))(e')](Past(e')))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.4"
+                }
               }
             ]
           },
@@ -5922,7 +6184,10 @@
                 "tree": "[.TP [.TP Past [.EP ∃_e [.VP [.ΘP Agent Gadarine ] arrive ] ] ] and [.TP Past [.EP ∃_e [.VP [.ΘP Agent Nadir ] [.V′ open [.ΘP Patient [.DP a_x bottle ] ] ] ] ] ] ]",
                 "targets": [
                   "([∃e: (Agent(Gadarine) ⊓ Arrive)(e)](Past(e)) & [∃x: Bottle(x)]([∃e: (Agent(Nadir) ⊓ (Open ⊓ Patient(x)))(e)](Past(e))))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.5"
+                }
               },
               {
                 "id": "d2",
@@ -5930,7 +6195,10 @@
                 "tree": "[.TP [.TP Past [.EP ∃_e [.VP [.ΘP Agent Gadarine ] arrive ] ] ] and [.TP Past [.EP ∃_s [.VP be_PROG [.EP ∃_e [.VP [.ΘP Agent Nadir ] [.V′ opening [.ΘP Patient [.DP a_x bottle ] ] ] ] ] ] ] ] ]",
                 "targets": [
                   "([∃e: (Agent(Gadarine) ⊓ Arrive)(e)](Past(e)) & [∃x: Bottle(x)]([∃e: (Agent(Nadir) ⊓ (Open ⊓ Patient(x)))(e)]([∃s: InProgress(e)(s)](Past(s)))))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.5"
+                }
               }
             ]
           },
@@ -5945,7 +6213,10 @@
                 "tree": "[.TP Past [.EP ∃_e [.VP [.ΘP Agent [.DP no_y lawyer ] ] [.V′ give [.VP [.ΘP Goal Amaya ] [.V′ give [.ΘP Patient [.DP a_x [.NP book [.PP about himself_y ] ] ] ] ] ] ] ] ] ]",
                 "targets": [
                   "[No y: Lawyer(y)]([∃x: (Book ⊓ About(y))(x)]([∃e: (Agent(y) ⊓ (Give ⊓ (Goal(Amaya) ⊓ (Give ⊓ Patient(x)))))(e)](Past(e))))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.5"
+                }
               }
             ]
           },
@@ -5960,7 +6231,10 @@
                 "tree": "[.TP [.DP the_x reporter ] [.TP [.DP a_y [.NP plane-crash [.PP on Thursday ] ] ] [.TP [.EP ∃_e [.VP [.ΘP Agent x ] [.V′ investigated [.ΘP Patient y ] ] ] ] [.TP [.EP ∃_s [.VP have_PERF e ] ] [.TP Past s ] ] ] ] ]",
                 "targets": [
                   "[The x: Reporter(x)]([∃y: (PlaneCrash ⊓ On(Thursday))(y)]([∃e: (Agent(x) ⊓ (Investigate ⊓ Patient(y)))(e)]([∃s: Completed(e)(s)](Past(s)))))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.5"
+                }
               },
               {
                 "id": "d2",
@@ -5968,7 +6242,10 @@
                 "tree": "[.TP [.DP the_x reporter ] [.TP [.DP a_y plane-crash ] [.TP [.EP ∃_e [.VP [.VP [.ΘP Agent x ] [.V′ investigated [.ΘP Patient y ] ] ] [.PP on Thursday ] ] ] [.TP [.EP ∃_s [.VP have_PERF e ] ] [.TP Past s ] ] ] ] ]",
                 "targets": [
                   "[The x: Reporter(x)]([∃y: PlaneCrash(y)]([∃e: ((Agent(x) ⊓ (Investigate ⊓ Patient(y))) ⊓ On(Thursday))(e)]([∃s: Completed(e)(s)](Past(s)))))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.5"
+                }
               },
               {
                 "id": "d3",
@@ -5976,11 +6253,18 @@
                 "tree": "[.TP [.DP the_x reporter ] [.TP [.DP a_y plane-crash ] [.TP [.EP ∃_e [.VP [.ΘP Agent x ] [.V′ investigated [.ΘP Patient y ] ] ] ] [.TP [.EP ∃_s [.VP [.VP have_PERF e ] [.PP on Thursday ] ] ] [.TP Past s ] ] ] ] ]",
                 "targets": [
                   "[The x: Reporter(x)]([∃y: PlaneCrash(y)]([∃e: (Agent(x) ⊓ (Investigate ⊓ Patient(y)))(e)]([∃s: (Completed(e) ⊓ On(Thursday))(s)](Past(s)))))"
-                ]
+                ],
+                "reading": {
+                  "section": "5.5"
+                }
               }
             ]
           }
-        ]
+        ],
+        "reading": {
+          "format": "latex",
+          "markdown": "# Chapter 5 · Bare infinitives, conjunction and attachment\n\nThe sentences come from the last exercise of §5.4 and from the summary of the chapter. They need no new rule of\ntranslation.\n\n## 5.4 Bare infinitive complements\n\nIn *Rihanna heard Aparajita leave* the complement of *heard* has no *to* and no tense. The book compares the\nstructure with progressives and perfects, where a higher verb also takes a lower verb with its arguments. The\nsentence entails that Aparajita left (exercise (5.29)).\n\nThe trees are one answer to part [A], which asks for a proposal. *hear* and *make* translate as two-place\npredicates, as *be* and *have* do. `Hear(e)(e')` relates the event heard to the event of hearing.\n\nThe hearer does not act, so *Rihanna* has the role head *Experiencer*, which is not in the book. The subject of\n*make* is an agent.\n\nGroup A: raise the phrase indexed *e'* to TP, then the phrase indexed *e* above it.\n\nGroup B: *on Monday* in the higher VP describes the hearing, and in the lower one the laughing. Part [E] asks how\nthe truth conditions of the two are related.\n\n## 5.5 Sentences of the chapter summary\n\nGroup C: Conjunction (61) joins two formulas, so each TP is translated on its own. No phrase leaves its conjunct\n(exercise (3.35)). In the second clause raise *a bottle* last.\n\nGroup D: $\\text{himself}_y$ is inside the object, *a book about himself*. The object has a copy of *y* in its\nrestrictor, so *no lawyer* has to end above it to bind the pronoun (§3.7.1). *gave* stands in the tree twice, as\n*sent* does in figure 4.12.\n\nGroup E: the book marks the sentence as ambiguous in three ways. *on Thursday* inside the NP describes the crash.\nIn the lower VP it describes the investigating, and in the VP of *have* the state of its completion. The trees are\nLFs, and nothing is left to raise.\n"
+        }
       }
     }
   ]

@@ -76,13 +76,23 @@ function ReaderPanel({ set, section, onClose, embedded }) {
   const headings = () => (docRef.current ? [...docRef.current.querySelectorAll('.ld-h2')] : []);
   function paletteCss(k) { const p = HL_PALETTE.find((x) => x.key === k); return p ? p.css : HL_PALETTE[0].css; }
 
+  // S202: what scrolls. In a panel it is the box round the note. On a phone the sheet or
+  // the page does, and that box is as high as the note.
+  function scroller() {
+    for (let e = scrollRef.current; e; e = e.parentElement) if (e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY)) return e;
+    return document.scrollingElement;
+  }
+  // S81 (SC 2.3.3): a scripted smooth scroll is not reachable by CSS.
+  const calm = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  function bringTo(el, above, smooth) {
+    const box = scroller(), top = box === document.scrollingElement ? 0 : box.getBoundingClientRect().top;
+    box.scrollTo({ top: box.scrollTop + (el.getBoundingClientRect().top - top) - above, behavior: smooth && !calm() ? 'smooth' : 'auto' });
+  }
   function scrollToSection(key, smooth) {
     if (!key || !scrollRef.current || !docRef.current) return;
     const idx = sections.findIndex((s) => s.key === key);
     const h = idx >= 0 ? headings()[idx] : null;
-    if (!h) return;
-    const sr = scrollRef.current.getBoundingClientRect(), hr = h.getBoundingClientRect();
-    scrollRef.current.scrollTo({ top: scrollRef.current.scrollTop + (hr.top - sr.top) - 12, behavior: smooth ? 'smooth' : 'auto' });
+    if (h) bringTo(h, 12, smooth);
   }
   function reapply() {
     if (!docRef.current) return;
@@ -138,10 +148,7 @@ function ReaderPanel({ set, section, onClose, embedded }) {
   function jumpToMark(id) {
     const m = docRef.current && docRef.current.querySelector('.ld-userhl[data-hl="' + id + '"]');
     if (!m || !scrollRef.current) return;
-    const sr = scrollRef.current.getBoundingClientRect(), mr = m.getBoundingClientRect();
-    // S81 (SC 2.3.3): a scripted smooth scroll is not reachable by CSS.
-    const reduce = (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
-    scrollRef.current.scrollTo({ top: scrollRef.current.scrollTop + (mr.top - sr.top) - 40, behavior: reduce ? 'auto' : 'smooth' });
+    bringTo(m, 40, true);
     m.classList.remove('ld-flash'); void m.offsetWidth; m.classList.add('ld-flash');
     setTimeout(() => m.classList.remove('ld-flash'), 1300);
   }
