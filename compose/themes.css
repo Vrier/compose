@@ -848,6 +848,31 @@ kbd { font-family: var(--mono); font-size: 0.88em; background: var(--panel-2); b
   color: var(--ink-soft); font-family: inherit;
 }
 .fe-tree-inst::placeholder { color: var(--faint-text); }
+/* S206: a derivation folds to a line */
+.fe-tree-item.is-folded { padding: 4px 14px 4px 8px; }
+.fe-tree-item.is-folded .fe-tree-row { margin-bottom: 0; }
+.fe-tree-item.is-folded .fe-msgs { margin: 0 0 6px 44px; }
+.fe-tree-item:not(.is-folded) .fe-tree-row { margin-left: -6px; }
+.fe-fold {
+  display: flex; align-items: center; gap: 7px; flex: none; min-width: 24px; min-height: 28px; padding: 2px 4px;
+  border: 0; border-radius: 6px; background: none; color: var(--muted); font: inherit; text-align: left; cursor: pointer;
+}
+.fe-fold:hover { background: var(--hover); color: var(--ink); }
+.fe-fold svg { flex: none; }
+.is-folded .fe-fold { flex: 1 1 auto; min-width: 0; }
+.fe-fold-name { flex: 1 1 auto; min-width: 0; font-size: 13.5px; line-height: 1.35; color: var(--ink); overflow-wrap: anywhere; }
+.fe-stands { display: grid; place-items: center; flex: none; color: var(--muted); }
+.fe-stands.good { color: color-mix(in oklab, var(--good) 72%, var(--ink)); }
+.fe-stands.warn { color: var(--accent-ink); }
+.fe-stands.bad { color: var(--bad); }
+.fe-tree-actions .fe-gt-btn { margin: 0 -2px; }
+.fe-tree-foot { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 4px; }
+.fe-foot-btn { display: inline-flex; align-items: center; min-height: 26px; padding: 2px 8px; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--ink-soft); font: inherit; font-size: 12.5px; cursor: pointer; }
+.fe-foot-btn:hover { background: var(--hover); border-color: var(--line); color: var(--ink); }
+.fe-foot-del:hover { color: var(--bad); border-color: color-mix(in oklab, var(--bad) 40%, var(--line)); }
+.app.is-mobile .fe-fold, .app.is-mobile .fe-foot-btn { min-height: 40px; }
+.app.is-mobile .fe-tree-actions .fe-gt-btn { width: 34px; height: 38px; }
+.app.is-mobile .fe-tree-actions .fe-test-btn { min-height: 34px; }
 .fe-tree-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .fe-tree-ok { display: flex; align-items: baseline; gap: 8px; font-size: 14px; line-height: 1.45; color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
 .fe-tree-ok .fe-msg-ico { color: var(--good); font-weight: 700; font-size: 13px; }
