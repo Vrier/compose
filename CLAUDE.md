@@ -557,14 +557,22 @@ had; an id in the file is never changed, reused or handed to another sentence.
 - The tick goes with the tree too (S196, `compose/ticks.js`). What `lc2-progress`, the
   account's record and a class's store hold for an exercise is a string of the marks of
   the trees it was solved on, or `true` where no tree is known. Whatever joins two of
-  them goes through `joinAll`, which only adds: a tick on another tree is kept and does
-  not count, so an edit undone brings it back.
+  them goes through `joinAll`: a tick on another tree is kept and does not count, so an
+  edit undone brings it back.
+- A reset is kept too (S198): `r1 t…` is an exercise reset once and solved since. The
+  side with more resets holds in a joining. So never delete a tick or write one by hand:
+  `reset` and `solve` do it, or another browser brings the old one back. Steps carry the
+  number as `resets` (`updWork`), and `composeWorkOnTrees` leaves out those from before a
+  reset, since a finished tree that is opened counts as solved.
+- The server joins as well (`limits.pb.js`, with `vendor/ticks.js`, in one transaction):
+  a browser's save never writes over another's, and the answer is the record as joined,
+  which the browser takes in (`takeSynced`, app.jsx).
 - In app.jsx `ticks` and `savedWork` are what is kept: save, send and join those.
   `progress` and `work` are what is shown, those of the trees as they are now: every
   view reads these. A tick that is kept and does not count shows as "Changed since you
   solved it" (`nav.changed`, `ExercisePlace`).
 - `test/ticks.mjs` (in `npm test`) holds the joining; `test/browser.mjs` has two
-  browsers on one account, a class and its `/v/` page.
+  browsers on one account, open at once too, a class and its `/v/` page.
 
 ## Saves, storage and what is kept
 

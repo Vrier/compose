@@ -125,6 +125,30 @@ async function holdOn(p, sel) {
 }
 const problemOf = (set, words) => { for (const g of set.groups) for (const x of g.problems || []) if (x.tree && (x.gloss || x.sentence || '').includes(words)) return x; throw new Error('no exercise "' + words + '"'); };
 const email = (who) => who + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7) + '@example.com';
+// S196: a class of one worksheet with two exercises, and a student in it; what the
+// journeys on ticks do with them
+async function tickClass(base) {
+  const file = (verb) => ({ compose: 1, id: 'ticks', title: 'Ticks', domain: { constants: { e: 'f s' }, variables: { e: 'x y z' } },
+    lexicon: [{ words: ['Frodo'], denotation: 'f' }, { words: ['runs'], denotation: 'Lx.run(x)' }, { words: ['sleeps'], denotation: 'Lx.sleep(x)' }],
+    rules: { composition: { functionApplication: true } },
+    exercises: [{ id: 'g', title: 'A', derivations: [{ id: 'a', sentence: 'Frodo ' + verb + '.', tree: '[.S [.DP Frodo ] [.VP ' + verb + ' ] ]', targets: [] }, { id: 'b', sentence: 'Frodo runs again.', tree: '[.S [.DP Frodo ] [.VP runs ] ]', targets: [] }] }] });
+  const bundle = (verb) => ({ compose_bundle: 1, title: 'Tick class', chapters: [], worksheets: [{ key: 'w1', title: 'Ticks', content: file(verb) }] });
+  const steps = (verb) => { const set = F.parseJSON(file(verb)); return stepsOf(set, F.parseTree(set.groups[0].problems[0].tree)); };
+  const send = async (u, b, k, method) => { const r = await fetch(base + u, { method: method || 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, k ? { Authorization: k } : {}), body: b && JSON.stringify(b) }); const j = await r.json(); must(r.ok, u + ' answers ' + r.status + ' ' + JSON.stringify(j).slice(0, 200)); return j; };
+  const admin = (await send('/api/collections/_superusers/auth-with-password', ADMIN)).token, pass = 'longpassword1';
+  const person = async (role) => { const m = email(role); await send('/api/collections/users/records', { email: m, password: pass, passwordConfirm: pass, role }, admin); return send('/api/collections/users/auth-with-password', { identity: m, password: pass }); };
+  const teacher = await person('instructor'), student = await person('student');
+  const v = await send('/api/collections/versions/records', { title: 'Tick class', bundle: bundle('runs') }, teacher.token);
+  await send('/api/compose/redeem', { code: v.unlockCode }, student.token);
+  const key = 'class:' + v.slug + ':w1/g/i-a';
+  const enter = async (q) => { await q.goto(base + '/about/'); await q.evaluate((x) => localStorage.setItem('lc2-auth', JSON.stringify(x)), { token: student.token, record: student.record }); };
+  const openIn = async (q) => { await q.goto('about:blank'); await q.goto(base + '/#class:' + v.slug + ':w1/g.i-a'); await seen(q, '.colx-title:has-text("Ticks")'); await seen(q, '.colx-item'); };
+  const kept = (q, at) => q.evaluate((k) => (JSON.parse(localStorage.getItem(k[0]) || '{}'))[k[1]], at || ['build-hosted-root:lc2-progress', key]);
+  const onServer = async (at) => { const r = await send('/api/collections/progress/records', null, student.token, 'GET'); return ((r.items[0] || {}).data || {})[at || key]; };
+  const reaches = async (want, at) => { for (let i = 0; i < 60; i++) { if (await onServer(at) === want) return; await new Promise((r) => setTimeout(r, 200)); } throw new Error('the account has ' + await onServer(at) + ' and not ' + want); };
+  return { bundle, steps, send, teacher, v, key, enter, openIn, kept, onServer, reaches };
+}
+
 async function register(p, address) {
   await click(p, 'button:has-text("Create an account")');
   await p.locator('.si-input[type=email]').fill(address);
@@ -361,24 +385,7 @@ const JOURNEYS = [
 
   // S196: a tick carries its tree through the account, a class and its /v/ page
   ['a tick follows its tree on two browsers', 'desk', async ({ p, base, browser, watch }) => {
-    const file = (verb) => ({ compose: 1, id: 'ticks', title: 'Ticks', domain: { constants: { e: 'f s' }, variables: { e: 'x y z' } },
-      lexicon: [{ words: ['Frodo'], denotation: 'f' }, { words: ['runs'], denotation: 'Lx.run(x)' }, { words: ['sleeps'], denotation: 'Lx.sleep(x)' }],
-      rules: { composition: { functionApplication: true } },
-      exercises: [{ id: 'g', title: 'A', derivations: [{ id: 'a', sentence: 'Frodo ' + verb + '.', tree: '[.S [.DP Frodo ] [.VP ' + verb + ' ] ]', targets: [] }, { id: 'b', sentence: 'Frodo runs again.', tree: '[.S [.DP Frodo ] [.VP runs ] ]', targets: [] }] }] });
-    const bundle = (verb) => ({ compose_bundle: 1, title: 'Tick class', chapters: [], worksheets: [{ key: 'w1', title: 'Ticks', content: file(verb) }] });
-    const steps = (verb) => { const set = F.parseJSON(file(verb)); return stepsOf(set, F.parseTree(set.groups[0].problems[0].tree)); };
-    const send = async (u, b, k, method) => { const r = await fetch(base + u, { method: method || 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, k ? { Authorization: k } : {}), body: b && JSON.stringify(b) }); const j = await r.json(); must(r.ok, u + ' answers ' + r.status + ' ' + JSON.stringify(j).slice(0, 200)); return j; };
-    const admin = (await send('/api/collections/_superusers/auth-with-password', ADMIN)).token, pass = 'longpassword1';
-    const person = async (role) => { const m = email(role); await send('/api/collections/users/records', { email: m, password: pass, passwordConfirm: pass, role }, admin); return send('/api/collections/users/auth-with-password', { identity: m, password: pass }); };
-    const teacher = await person('instructor'), student = await person('student');
-    const v = await send('/api/collections/versions/records', { title: 'Tick class', bundle: bundle('runs') }, teacher.token);
-    await send('/api/compose/redeem', { code: v.unlockCode }, student.token);
-    const key = 'class:' + v.slug + ':w1/g/i-a';
-    const enter = async (q) => { await q.goto(base + '/about/'); await q.evaluate((x) => localStorage.setItem('lc2-auth', JSON.stringify(x)), { token: student.token, record: student.record }); };
-    const openIn = async (q) => { await q.goto(base + '/#class:' + v.slug + ':w1/g.i-a'); await q.reload(); await seen(q, '.colx-title:has-text("Ticks")'); await seen(q, '.colx-item'); };
-    const kept = (q, at) => q.evaluate((k) => (JSON.parse(localStorage.getItem(k[0]) || '{}'))[k[1]], at || ['build-hosted-root:lc2-progress', key]);
-    const onServer = async () => { const r = await send('/api/collections/progress/records', null, student.token, 'GET'); return ((r.items[0] || {}).data || {})[key]; };
-    const reaches = async (want) => { for (let i = 0; i < 60; i++) { if (await onServer() === want) return; await new Promise((r) => setTimeout(r, 200)); } throw new Error('the account has ' + await onServer() + ' and not ' + want); };
+    const { bundle, steps, send, teacher, v, key, enter, openIn, kept, onServer, reaches } = await tickClass(base);
     // solved in the first browser
     await enter(p); await openIn(p);
     for (const s of steps('runs')) await step(p, s);
@@ -420,6 +427,64 @@ const JOURNEYS = [
       await seen(q, '.colx-item.done');
       must(await kept(q) === two && await onServer() === two, 'and nothing is lost on the way');
     } catch (e) { if (process.env.COMPOSE_SHOTS) await q.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'ticks-second.png') }); throw e; } finally { await context.close(); }
+  }],
+
+  // S198: both open at once, neither loaded again after the other's work
+  ['two browsers on one account, open at once', 'desk', async ({ p, base, browser, watch }) => {
+    const { steps, v, key, enter, openIn, kept, reaches } = await tickClass(base), second = key.replace(/i-a$/, 'i-b');
+    const context = await browser.newContext({ viewport: SIZES.desk }), q = watch(await context.newPage());
+    q.setDefaultTimeout(15000);
+    try {
+      await enter(p); await openIn(p); await enter(q); await openIn(q);
+      for (const s of steps('runs')) await step(p, s);
+      await until(p, () => document.querySelectorAll('.colx-item.done').length === 1);
+      const mark = await kept(p);
+      await reaches(mark);
+      // the second browser has not heard of it, and solves the other exercise (the same tree)
+      must(!(await count(q, '.colx-item.done')), 'the second browser shows what it had');
+      await click(q, '.colx-item >> nth=1');
+      await seen(q, '.colx-item.on:has-text("again")');
+      for (const s of steps('runs')) await step(q, s);
+      await reaches(mark, second);
+      await reaches(mark);
+      await until(q, () => document.querySelectorAll('.colx-item.done').length === 2);
+      checks++;
+      // a reset in one of them holds, though the other still has the tick
+      let asked = '';
+      q.once('dialog', (d) => { asked = d.message(); d.accept(); });
+      await click(q, 'button:has-text("Reset all derivations")');
+      await until(q, () => !document.querySelector('.colx-item.done'));
+      must(/on your account too/.test(asked) && !(await count(q, '.ex-place-changed')), 'it says that the account is cleared, and nothing is said to have changed');
+      await reaches('r1'); await reaches('r1', second);
+      must(await count(p, '.colx-item.done') === 1, 'the first browser still has its tick');
+      await openIn(p);
+      await seen(p, '.said:has-text("You reset an exercise in another browser. Your steps on it are cleared here too.")');
+      await until(p, (k) => JSON.parse(localStorage.getItem('build-hosted-root:lc2-progress'))[k] === 'r1', key);
+      must(!(await count(p, '.colx-item.done')), 'and not once it has loaded again');
+      must(await kept(p, [v.slug + ':lc2-progress', 'w1/g/i-a']) === 'r1', 'nor does the class keep it');
+      must(!(await count(p, '.tree-wrap .node-meaning[data-fn="' + steps('runs')[0].id + '"]')), 'the steps are gone with it, or the finished tree would be solved again');
+      // solved after the reset, it counts in both
+      for (const s of steps('runs')) await step(p, s);
+      await seen(p, '.colx-item.done');
+      await reaches('r1 ' + mark);
+      await openIn(q);
+      await seen(q, '.colx-item.done');
+      // a file saved before a reset brings back what the reset took
+      await click(p, '.sb-nav-row:has-text("Progress")');
+      const [file] = await Promise.all([p.waitForEvent('download'), click(p, 'button:has-text("Save to a file")')]), saved = await file.path();
+      await openIn(p);
+      p.once('dialog', (d) => d.accept());
+      await click(p, 'button:has-text("Reset all derivations")');
+      await reaches('r2');
+      await click(p, '.sb-nav-row:has-text("Progress")');
+      p.once('dialog', (d) => d.accept());
+      await p.locator('input[type=file][accept*=json]').last().setInputFiles({ name: 'progress.json', mimeType: 'application/json', buffer: fs.readFileSync(saved) });
+      await reaches('r2 ' + mark);
+      await openIn(p);
+      await seen(p, '.colx-item.done');
+      await seen(p, '.tree-wrap .node-meaning[data-fn="' + steps('runs').slice(-1)[0].id + '"]');
+      checks++;
+    } catch (e) { if (process.env.COMPOSE_SHOTS) await q.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'ticks-both.png') }); throw e; } finally { await context.close(); }
   }],
 
   // S147: a worksheet with world variables, served in the place of a library one
