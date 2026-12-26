@@ -26,16 +26,17 @@ main{text-align:center;padding:2rem}h1{font-size:42px;margin:0 0 8px}p{color:#6b
 <body><main><h1>λ … 404</h1><p>This worksheet link doesn't exist (or is unpublished).<br/>
 Check the URL with your instructor, or try the <a href="/">main COMPOSE library</a>.</p></main></body></html>`,
 
-  /* `</script` must not terminate the host <script> block (same as build-time safe()). */
+  /* `</script` must not terminate the host <script> block (same as build-time safe()),
+     and `<!--` must not open a comment in it (S205). */
   escapeForScript: function (s) {
-    return String(s).replace(/<\/(script|style)/gi, '<\\/$1');
+    return String(s).replace(/<\/(script|style)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
   },
 
-  /* Token substitution via split/join — String.replace() string-mode mangles
+  /* Tokens are filled in one pass (S205), so that what goes in is never read for a
+     token again, and with no String.replace(), whose string mode mangles
      `$`-sequences, and bundle JSON is author-controlled text (S1 session log). */
   buildVersionPage: function (v, template) {
     const esc = module.exports.escapeForScript;
-    const substitute = (tpl, token, payload) => tpl.split(token).join(esc(payload));
 
     const bundle = module.exports.parseBundle(v);
     const files = {};
@@ -68,9 +69,9 @@ Check the URL with your instructor, or try the <a href="/">main COMPOSE library<
       : identity;
     const library = 'window.LC_FILES_INLINE = ' + JSON.stringify(files) + ';';
 
-    let html = substitute(template, '/*__COMPOSE_IDENTITY__*/', identityFull);
-    html = substitute(html, '/*__COMPOSE_LIBRARY__*/', library);
-    return html;
+    const fill = { '/*__COMPOSE_IDENTITY__*/': esc(identityFull), '/*__COMPOSE_LIBRARY__*/': esc(library) };
+    return template.split(/(\/\*__COMPOSE_(?:IDENTITY|LIBRARY)__\*\/)/)
+      .map((part) => (Object.prototype.hasOwnProperty.call(fill, part) ? fill[part] : part)).join('');
   },
 
   /* buildEditPage (S4 /edit/:id) was removed in S40 — hosted worksheets are

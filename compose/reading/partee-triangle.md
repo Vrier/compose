@@ -74,7 +74,7 @@ ident/iota are inverse pairs (up to partiality).
 Partee's motivation for the system (§1.2) comes from Partee & Rooth
 1983: unlike-type conjunctions force shifts. The e-type definite lifts to
 conjoin with a quantifier; a predicative AP conjoins with a BE-shifted
-indefinite. (The full conjunction story has its own worksheet on this page.)
+indefinite. (The full conjunction story has a worksheet of its own, on Partee & Rooth 1983.)
 
 \pex
 \a The teacher and every student arrived.

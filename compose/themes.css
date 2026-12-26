@@ -1925,7 +1925,7 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .fe-header-title { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .fe-page-kicker { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .fe-page-kicker-label {
-  flex: none; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint-text);
+  flex: none; margin: 0; font-weight: inherit; line-height: inherit; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint-text);
   white-space: nowrap;
 }
 .fe-page-status { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -1961,7 +1961,7 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .vd-row-titleline { display: flex; align-items: baseline; gap: 9px; min-width: 0; }
 .vd-row-title { font-size: 16px; font-weight: 600; color: var(--ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vd-state {
-  flex: none; font-family: inherit; font-size: 11px; color: var(--good);
+  flex: none; font-family: inherit; font-size: 11px; color: var(--ink);
   border: var(--bw) solid var(--line); background: var(--good-soft);
   border-radius: 999px; padding: 2px 9px; cursor: pointer; white-space: nowrap;
 }

@@ -153,7 +153,7 @@ This worksheet keeps to the extensional core. By Montague's own meaning
 postulates (MP1–MP4), names are rigid, ordinary common nouns and verbs are
 extensional, and the starred (reduced) translations used here are what those
 postulates license. *seek*, *believe that*, *try to*, *necessarily* and the temperature puzzle are in **Part B:
-The Intensional Fragment**, the companion worksheet on this page, which states how COMPOSE renders Montague's intensional logic in Gallin's
+The Intensional Fragment**, the companion worksheet, which states how COMPOSE renders Montague's intensional logic in Gallin's
 two-sorted TY2.
 
 ## 7 After the paper

@@ -174,6 +174,13 @@ for (const f of (fs.existsSync(fxDir) ? fs.readdirSync(fxDir) : []).filter((f) =
   if ((read('CITATION.cff').match(/^version: (\S+)$/m) || [])[1] !== v) err('CITATION.cff', 'version', `must be ${v}, as in compose/version.js`);
 }
 
+// S205: the number of worksheets README gives.
+{
+  const { isHeld } = await import('../build/curated-map.mjs');
+  const root = path.join(HERE, '..'), n = fs.readdirSync(path.join(root, 'compose/exercises')).filter((f) => f.endsWith('.compose.json') && !isHeld(f.replace('.compose.json', ''))).length;
+  if (!fs.readFileSync(path.join(root, 'README.md'), 'utf8').includes(`(${n} published worksheets)`)) err('README.md', 'worksheets', `must say (${n} published worksheets)`);
+}
+
 // S190: no em-dash in the site's own words. esbuild leaves the comments out of a
 // script; a dash alone stands for a value that is missing. A quotation in a
 // reading keeps its own punctuation, so readings are left to the lint.

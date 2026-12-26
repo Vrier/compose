@@ -2371,7 +2371,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     if (live) return { kind: 'info', text: live };
     if (writeFb) return { kind: 'bad', text: 'Not accepted. ' + writeFb.msg };
     if (fb) {
-      const lead = fb.kind === 'good' ? 'Correct. ' : fb.kind === 'bad' ? 'Not accepted. ' : '';
+      const lead = fb.kind === 'good' ? (/^Correct\b/.test(txt(fb.msg, '')) ? '' : 'Correct. ') : fb.kind === 'bad' ? 'Not accepted. ' : '';
       return { kind: fb.kind, text: lead + txt(fb.msg, '') };
     }
     if (shown) return { kind: 'info', text: 'Looking at a reading you found: ' + Rd.nameOf(problem, set, shown.t) + '. ' + shownHow + '.' };

@@ -219,6 +219,17 @@ async function main() {
   contains('student page injects picker chapters for uncovered keys', page, 'COMPOSE_CHAPTERS_EXTRA');
   contains('student page carries version title', page, 'Suite Version');
   await req('GET', `/v/${SLUG}`, { raw: true }); // second open
+  // S205: what an instructor writes is put into the page as it is, whatever it says
+  {
+    const odd = '/*__COMPOSE_LIBRARY__*/ and /*__COMPOSE_IDENTITY__*/ and <!--<script>';
+    r = await req('POST', '/api/collections/versions/records', { token: TA, body: { title: 'Odd ' + odd, notes: odd, bundle: bundleOf([{ key: 'odd', title: odd, content: ws('Odd') }]) } });
+    const oddPage = (await req('GET', `/v/${r.json && r.json.slug}`, { raw: true })).text, win = {};
+    const scripts = Array.from(oddPage.matchAll(/<script>([\s\S]*?)<\/script>/g)).map((m) => m[1]).filter((s) => /^\s*window\.(COMPOSE_BUILD|LC_FILES_INLINE) = /.test(s));
+    try { scripts.forEach((s) => new Function('window', s)(win)); } catch (e) { win.failed = String(e); }
+    expect('the notes and titles of a version stay text in its page', scripts.length === 2 && !win.failed && win.COMPOSE_NOTES === odd && win.COMPOSE_BUILD.label === 'Odd ' + odd && win.LC_FILES_INLINE.odd.title === odd, JSON.stringify([scripts.length, win.failed, win.COMPOSE_NOTES]));
+    lacks('and open no comment in a script', scripts.join(''), '<!--');
+    await req('DELETE', `/api/collections/versions/records/${r.json && r.json.id}`, { token: TA });
+  }
   r = await req('POST', '/api/collections/_superusers/auth-with-password', { body: { identity: 'suite@compose.test', password: 'SuitePass1234!' } });
   const TS = r.json && r.json.token;
   r = await req('GET', `/api/collections/versions/records/${VID}`, { token: TS });
@@ -290,9 +301,18 @@ async function main() {
   contains('oversize bundle rejected', r.text, 'limit is 2 MB');
 
   // W2 — ownership isolation (register budget: 4 of 5; auth budget: 2 of 5)
-  await req('POST', '/api/compose/register', { body: { email: 'b@suite.org', password: 'bobpassword12', inviteCode: 'COMPOSE-INVITE-2026' } });
+  await req('POST', '/api/compose/register', { body: { email: 'B@Suite.org', password: 'bobpassword12', inviteCode: 'COMPOSE-INVITE-2026' } });
   r = await req('POST', '/api/collections/users/auth-with-password', { body: { identity: 'b@suite.org', password: 'bobpassword12' } });
   const TB = r.json && r.json.token;
+  // S205: an address is the same with capitals or without
+  expect('an address registered with capitals is kept without', !!TB && r.json.record.email === 'b@suite.org', r.text.slice(0, 160));
+  r = await req('POST', '/api/collections/users/auth-with-password', { body: { identity: 'B@Suite.org', password: 'bobpassword12' } });
+  expect('and signs in as it was typed', r.status === 200, r.text.slice(0, 160));
+  r = await req('POST', '/api/collections/users/auth-with-password', { body: { identity: 'B@Suite.org', password: 'notbobpassword' } });
+  expect('with the right password only', r.status === 400, r.status);
+  await req('POST', '/api/collections/users/records', { token: TS, body: { email: 'Old.Timer@Suite.org', password: 'oldpassword12', passwordConfirm: 'oldpassword12', role: 'instructor' } });
+  r = await req('POST', '/api/collections/users/auth-with-password', { body: { identity: 'old.timer@suite.org', password: 'oldpassword12' } });
+  expect('an account kept with capitals from before signs in without them', r.status === 200 && r.json.record.email === 'Old.Timer@Suite.org', r.text.slice(0, 160));
   r = await req('GET', '/api/collections/versions/records', { token: TB });
   expect("second account's list is empty", r.json && r.json.totalItems === 0, r.text.slice(0, 120));
   // S176: an instructor's worksheet is reached by its link or its code alone
@@ -541,7 +561,7 @@ async function main() {
   expect('student register rejects short password', r.status === 400, r.status);
   r = await req('POST', '/api/compose/register-student', { body: { email: 'stu@suite.org', password: 'studentpass12' } });
   contains('student register succeeds without invite', r.text, '"ok":true');
-  r = await req('POST', '/api/compose/register-student', { body: { email: 'stu@suite.org', password: 'studentpass12' } });
+  r = await req('POST', '/api/compose/register-student', { body: { email: 'Stu@Suite.org', password: 'studentpass12' } });
   expect('duplicate student email rejected', r.status === 400, r.status);
   r = await req('POST', '/api/collections/users/auth-with-password', { body: { identity: 'stu@suite.org', password: 'studentpass12' } });
   const TSTU = r.json && r.json.token;

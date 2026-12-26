@@ -1426,7 +1426,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
             <div className="fe-header-title">
               {asPage && (
                 <div className="fe-page-kicker">
-                  <span className="fe-page-kicker-label">Worksheet editor{hosted ? ' · ' + hosted.title : ''}</span>
+                  <h1 className="fe-page-kicker-label">Worksheet editor{hosted ? ' · ' + hosted.title : ''}</h1>
                   <span className={'fe-page-status' + (srvMsg ? (srvMsg.kind === 'ok' ? ' ok' : ' err') : (savedFlash ? ' ok' : ''))} role="status" aria-live="polite">
                     <span className="fe-status-dot" aria-hidden="true" />
                     {srvMsg ? (srvMsg.kind === 'conflict' ? 'Not saved' : srvMsg.msg) : (savedFlash ? 'Saved' : (editKey ? 'Editing a saved worksheet' : 'Draft, kept in this browser'))}

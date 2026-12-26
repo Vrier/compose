@@ -2050,7 +2050,7 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .fe-header-title { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .fe-page-kicker { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .fe-page-kicker-label {
-  flex: none; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint-text);
+  flex: none; margin: 0; font-weight: inherit; line-height: inherit; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint-text);
   white-space: nowrap;
 }
 .fe-page-status { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -2086,7 +2086,7 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .vd-row-titleline { display: flex; align-items: baseline; gap: 9px; min-width: 0; }
 .vd-row-title { font-size: 16px; font-weight: 600; color: var(--ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vd-state {
-  flex: none; font-family: inherit; font-size: 11px; color: var(--good);
+  flex: none; font-family: inherit; font-size: 11px; color: var(--ink);
   border: var(--bw) solid var(--line); background: var(--good-soft);
   border-radius: 999px; padding: 2px 9px; cursor: pointer; white-space: nowrap;
 }
@@ -10177,7 +10177,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     { prefix: 'ch11', label: '§11', title: 'Tense & Aspect', family: 'cc' },
     { prefix: 'ch12', label: '§12', title: 'Intensional Semantics', family: 'cc' },
     { prefix: 'ch13', label: '§13', title: 'Synthesis', family: 'cc' },
-    { prefix: 'partee', label: '★', title: 'Partee 1986: NP Type-Shifting' },
+    { prefix: 'partee-triangle', label: '★', title: 'Partee 1986: NP Type-Shifting' },
     { prefix: 'montague', label: '★', title: 'Montague 1973: PTQ' },
     { prefix: 'hk1',  label: '§1',  title: 'Conventions', family: 'hk' },
     { prefix: 'hk2',  label: '§2',  title: 'Function Application', family: 'hk' },
@@ -17922,7 +17922,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     if (live) return { kind: "info", text: live };
     if (writeFb) return { kind: "bad", text: "Not accepted. " + writeFb.msg };
     if (fb) {
-      const lead = fb.kind === "good" ? "Correct. " : fb.kind === "bad" ? "Not accepted. " : "";
+      const lead = fb.kind === "good" ? /^Correct\b/.test(txt(fb.msg, "")) ? "" : "Correct. " : fb.kind === "bad" ? "Not accepted. " : "";
       return { kind: fb.kind, text: lead + txt(fb.msg, "") };
     }
     if (shown) return { kind: "info", text: "Looking at a reading you found: " + Rd.nameOf(problem, set, shown.t) + ". " + shownHow + "." };
@@ -20180,7 +20180,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
   function testFirst() {
     for (let i = 0; i < groups.length; i++) for (let k = 0; k < groups[i].trees.length; k++) if (groups[i].trees[k].tree.trim()) return test(i, k);
   }
-  const body = /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "fe-header" }, asPage && /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-page-back", onClick: onClose, title: "Back to practice", "aria-label": "Back to practice" }, "\u2039"), /* @__PURE__ */ React.createElement("div", { className: "fe-header-left" }, /* @__PURE__ */ React.createElement("div", { className: "fe-header-title" }, asPage && /* @__PURE__ */ React.createElement("div", { className: "fe-page-kicker" }, /* @__PURE__ */ React.createElement("span", { className: "fe-page-kicker-label" }, "Worksheet editor", hosted ? " \xB7 " + hosted.title : ""), /* @__PURE__ */ React.createElement("span", { className: "fe-page-status" + (srvMsg ? srvMsg.kind === "ok" ? " ok" : " err" : savedFlash ? " ok" : ""), role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("span", { className: "fe-status-dot", "aria-hidden": "true" }), srvMsg ? srvMsg.kind === "conflict" ? "Not saved" : srvMsg.msg : savedFlash ? "Saved" : editKey ? "Editing a saved worksheet" : "Draft, kept in this browser")), /* @__PURE__ */ React.createElement(
+  const body = /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "fe-header" }, asPage && /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-page-back", onClick: onClose, title: "Back to practice", "aria-label": "Back to practice" }, "\u2039"), /* @__PURE__ */ React.createElement("div", { className: "fe-header-left" }, /* @__PURE__ */ React.createElement("div", { className: "fe-header-title" }, asPage && /* @__PURE__ */ React.createElement("div", { className: "fe-page-kicker" }, /* @__PURE__ */ React.createElement("h1", { className: "fe-page-kicker-label" }, "Worksheet editor", hosted ? " \xB7 " + hosted.title : ""), /* @__PURE__ */ React.createElement("span", { className: "fe-page-status" + (srvMsg ? srvMsg.kind === "ok" ? " ok" : " err" : savedFlash ? " ok" : ""), role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("span", { className: "fe-status-dot", "aria-hidden": "true" }), srvMsg ? srvMsg.kind === "conflict" ? "Not saved" : srvMsg.msg : savedFlash ? "Saved" : editKey ? "Editing a saved worksheet" : "Draft, kept in this browser")), /* @__PURE__ */ React.createElement(
     "input",
     {
       className: "fe-title-input",
@@ -20699,7 +20699,7 @@ window.__composeDefaultVars = defaultVars;
         ? hold('<a class="ld-xref" data-target="' + ctx.labels[lab].anchor + '">' + ctx.labels[lab].display + '</a>', m) : m);
     }
     s = escapeHtml(s);
-    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/\*\*((?:[^*]|\*(?!\*)[^*]+\*(?!\*))+)\*\*/g, '<strong>$1</strong>'); // S205: italics may stand inside
     s = s.replace(/(^|[^*])\*([^*\s][^*]*?)\*/g, '$1<em>$2</em>');
     return put(s);
   }
@@ -22752,14 +22752,23 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
     ev.preventDefault();
     setErr(null);
     setBusy(true);
+    const ask = async (url, body) => {
+      let r;
+      try {
+        r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      } catch (e) {
+        throw new Error("The server could not be reached. Check your connection and try again.");
+      }
+      if (r.status >= 500) throw new Error("The server is not answering at the moment. Try again in a few minutes.");
+      return r;
+    };
     try {
       if (mode === "register" && made.current !== email) {
         if (pw.length < 10) throw new Error("Password must be at least 10 characters.");
-        const r = await fetch(wantInvite ? "/api/compose/register" : "/api/compose/register-student", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(wantInvite ? { email, password: pw, inviteCode: code.trim() } : { email, password: pw })
-        });
+        const r = await ask(
+          wantInvite ? "/api/compose/register" : "/api/compose/register-student",
+          wantInvite ? { email, password: pw, inviteCode: code.trim() } : { email, password: pw }
+        );
         const j = await r.json().catch(() => ({}));
         if (r.status === 429) throw new Error("Many accounts are being made from this network at once. Wait a minute and try again.");
         if (!r.ok) throw new Error(j.error || j.message || "Registration failed.");
@@ -22767,11 +22776,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
       }
       let r2, j2;
       for (let n = 0; ; n++) {
-        r2 = await fetch("/api/collections/users/auth-with-password", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ identity: email, password: pw })
-        });
+        r2 = await ask("/api/collections/users/auth-with-password", { identity: email, password: pw });
         j2 = await r2.json().catch(() => ({}));
         if (r2.status !== 429 || n >= SIGNIN_WAITS.length) break;
         setWaiting(true);
@@ -22780,7 +22785,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
       }
       setWaiting(false);
       if (r2.status === 429) throw new Error("The server is still turning sign-ins away. Wait a minute and try again.");
-      if (!r2.ok || !j2.token || !j2.record) throw new Error(j2 && j2.message || "Could not sign in. Check the email and password.");
+      if (!r2.ok || !j2.token || !j2.record) throw new Error("Could not sign in. Check the email and password.");
       onAuthed({ token: j2.token, record: j2.record });
     } catch (e) {
       setWaiting(false);
@@ -24111,10 +24116,10 @@ function App() {
   const [libFiles, setLibFiles] = useState({});
   const libFetchRef = useRef({});
   const [pendingOpen, setPendingOpen] = useState(null);
-  const [, setLibTries] = useState(0);
+  const [libTries, setLibTries] = useState(0);
   function ensureLibKeys(keys) {
     if (!isFullBuild) return;
-    const need = (keys || []).filter((k) => k && !libFetchRef.current[k] && !(window.LC_FILES && window.LC_FILES[k]));
+    const need = (keys || []).filter((k) => k && (!libFetchRef.current[k] || libFetchRef.current[k] === "error") && !(window.LC_FILES && window.LC_FILES[k]));
     need.forEach((k) => {
       libFetchRef.current[k] = "pending";
     });
@@ -25129,10 +25134,16 @@ function App() {
   }, [LIB]);
   useEffect(() => {
     if (!pendingOpen) return;
+    if (!isMobile && pendingOpen.force && libFetchRef.current[pendingOpen.key] === "error") {
+      const w = libraryIndex.find((x) => x.key === pendingOpen.key);
+      setNetNotice((w ? "\u201C" + w.title + "\u201D" : "The worksheet") + " did not arrive. Check your connection and open it again.");
+      setPendingOpen(null);
+      return;
+    }
     if (!LIB.some((l) => l.key === pendingOpen.key)) return;
     if (pendingOpen.force || page === "practice") openWorksheetKey(pendingOpen.key, { keepSel: pendingOpen.keepSel, passive: !pendingOpen.force, home: pendingOpen.home });
     setPendingOpen(null);
-  }, [pendingOpen, LIB]);
+  }, [pendingOpen, LIB, libTries]);
   const urlCodeSeenRef = useRef(false);
   useEffect(() => {
     if (!isFullBuild) return;

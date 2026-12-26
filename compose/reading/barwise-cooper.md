@@ -52,8 +52,8 @@ determiner."
 
 Rendering note: the worksheet's *conservative* is a property of determiner
 meanings, type ⟨⟨⟨e,t⟩,⟨⟨e,t⟩,t⟩⟩,t⟩, so applying it to a determiner unfolds the
-definition compositionally, the same device as CUM and QUA in the Krifka
-worksheet on this page. A ∩ B is rendered λx[A(x) ∧ B(x)].
+definition compositionally, the same device as CUM and QUA in the
+worksheet on Krifka 1998. A ∩ B is rendered λx[A(x) ∧ B(x)].
 
 \ex every is conservative.
 \xe

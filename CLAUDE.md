@@ -183,8 +183,9 @@ Key gotchas (hard-won; see PLAN.md §8 session log for details): PB hook
 handlers run in isolated VMs (require() shared code INSIDE handlers); goja
 returns raw bytes for json fields (`parseBundle()`) and struct copies for
 nested settings (assign whole objects); always pass explicit
-`--hooksDir/--migrationsDir/--publicDir`; substitute template tokens with
-split/join, never String.replace.
+`--hooksDir/--migrationsDir/--publicDir`; fill the tokens of a template in
+one pass over it (`compose_serve_lib.js`), never with String.replace; an address is
+compared without regard to capitals (`email:lower`), in every hook that looks one up (S205).
 
 ## Hosted V1 build (multi-session)
 

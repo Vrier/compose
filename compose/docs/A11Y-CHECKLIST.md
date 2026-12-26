@@ -41,7 +41,7 @@ valid entry; anything else should be quoted.
 | 10 | Press Escape | The dialog closes and focus returns to the node it came from | |
 | 11 | Re-open, choose Function Application | Focus moves to the term input, which reads its label "Enter the beta-reduced result" | |
 | 12 | Type a wrong answer, press Enter | Interrupts with "Not accepted. Not equivalent yet. Check which variable each argument replaces." | |
-| 13 | Type the right answer with ASCII only (`lambda Q.forall z.hobbit(z) -> Q(z)`) | Accepted, and politely announced "Correct. Correct — node resolved by Function Application." | |
+| 13 | Type the right answer with ASCII only (`lambda Q.forall z.hobbit(z) -> Q(z)`) | Accepted, and politely announced "Correct. Node resolved by Function Application." | |
 | 14 | Reach the raised DP and press R | "Choose a landing site for every hobbit. 1 site available, use the arrow keys and press Enter."; focus is on the first site | |
 | 15 | Press Enter | "Raised every hobbit to S; trace t1 inserted. Focus is on the new lambda binder node, which Predicate Abstraction resolves." | |
 | 16 | Confirm where focus landed | The new binder node | |
