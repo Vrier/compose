@@ -53,11 +53,11 @@ const block = (code) => `<script>\n${safe(code)}\n</script>`;
    wrapping) so top-level declarations stay in the shared global scope, exactly
    as the original separate <script> tags relied on. */
 const PLAIN = new Set(['version.js', 'engine.js', 'speech.js', 'tiles.js', 'lcformat.js', 'sample-exercise.js',
-  'exercise-files.js', 'exercises.js', 'feedback.js', 'readings.js', 'links.js', 'cards.js', 'studylog.js', 'authoring.js', 'lingdown.js']);
+  'exercise-files.js', 'exercises.js', 'feedback.js', 'readings.js', 'ticks.js', 'links.js', 'cards.js', 'studylog.js', 'authoring.js', 'lingdown.js']);
 
 const ORDER = [
   'version.js',
-  'engine.js', 'speech.js', 'tiles.js', 'lcformat.js', 'sample-exercise.js', 'exercise-files.js', 'exercises.js', 'feedback.js', 'readings.js', 'links.js', 'cards.js', 'studylog.js', 'authoring.js',
+  'engine.js', 'speech.js', 'tiles.js', 'lcformat.js', 'sample-exercise.js', 'exercise-files.js', 'exercises.js', 'feedback.js', 'readings.js', 'ticks.js', 'links.js', 'cards.js', 'studylog.js', 'authoring.js',
   'components.jsx', 'mobile.jsx', 'views.jsx', 'editor.jsx',
   'lingdown.js',
   'reading-editor.jsx', 'reader.jsx', 'modals.jsx', 'export.jsx', 'tweaks-panel.jsx', 'scratchpad.jsx', 'app.jsx',

@@ -565,17 +565,9 @@ function BookTag({ book }) {
   } catch (e) {}
 })();
 
-/* S150: a mark for the tree of an exercise, kept with the steps a student wrote
-   on it. The steps hang on the nodes of the tree, so once the tree is edited
-   they are on nodes that are no longer there, or on others: they go. Spacing
-   in the bracketed tree does not count as an edit. */
-function composeTreeMark(tree) {
-  if (typeof tree !== 'string' || !tree.trim()) return null;
-  const t = tree.replace(/\s+/g, ' ').replace(/ ?([\[\]]) ?/g, '$1').trim();
-  let h = 0x811c9dc5;
-  for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193); }
-  return 't' + (h >>> 0).toString(36);
-}
+/* S150: the steps of an exercise carry the mark of its tree (treeMark, ticks.js).
+   They hang on the nodes of the tree, so once the tree is edited they are on
+   nodes that are no longer there, or on others: they go. */
 const composeHasSteps = (w) => !!w && !!((w.meanings && Object.keys(w.meanings).length) || (w.lf && Object.keys(w.lf).length));
 /* The saved work with each exercise's steps on the tree it has now: work with
    no mark takes the mark of the tree it meets, and work marked for another
@@ -1632,8 +1624,10 @@ function App() {
   });
   const [sel, setSel] = useState(() => load('lc2-sel', { gi: 0, pi: 0 }));
   const initialSavedSel = useRef(sel);
-  const [progress, setProgress] = useState(() => composeSaved(load('lc2-progress', {})));
-  const [work, setWork] = useState(() => composeSaved(load('lc2-work', {})));
+  // S196: the ticks and the steps as they are kept. What is shown is read from
+  // `progress` and `work`, further down: those that are of the trees as they are now.
+  const [ticks, setTicks] = useState(() => composeSaved(load('lc2-progress', {})));
+  const [savedWork, setWork] = useState(() => composeSaved(load('lc2-work', {})));
   const [modal, setModal] = useState(null); // 'files' | 'editor' | 'rules' | null
   const [custom, setCustom] = useState(null); // {set, problem}
   const [allowedMap, setAllowedMap] = useState(() => sanitizeAllowedMap(load('lc2-allowed', {})));
@@ -2000,8 +1994,8 @@ function App() {
     if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
   }, [palette, paletteIdx, paletteQ]);
   // Server progress sync (signed-in, site builds only): pull ONCE per
-  // identity on boot/sign-in and merge per island — the record with more
-  // solved items wins via a union, so local progress is never deleted.
+  // identity on boot/sign-in and merge per island. The two are joined tick by
+  // tick with their marks (ticks.js), so local progress is never deleted.
   // After the pull, local changes debounce-push (~2s) to the user's own
   // `progress` record (create, or update after a duplicate-create 400).
   // Every failure degrades silently to localStorage-only behaviour.
@@ -2026,10 +2020,7 @@ function App() {
           syncRef.current.recordId = rec.id;
           const sent = (rec.data && typeof rec.data === 'object' && !Array.isArray(rec.data)) ? rec.data : {}, srv = composeKeysNow(sent);
           syncRef.current.lastSent = JSON.stringify(sent);
-          setProgress((loc) => {
-            const merged = Object.assign({}, srv, loc);
-            return Object.keys(merged).length > Object.keys(loc).length ? merged : loc;
-          });
+          setTicks((loc) => window.ComposeTicks.joinAll(loc, srv));
           setSyncState('synced');
         }
         setPullDone(true);
@@ -2038,9 +2029,9 @@ function App() {
   }, [canSync, authId]);
   useEffect(() => {
     if (!canSync || !authId || !pullDone) return;
-    if (JSON.stringify(progress) === syncRef.current.lastSent) return;
-    if (!syncRef.current.recordId && Object.keys(progress).length === 0) return;
-    const body = JSON.stringify({ user: authId, island: ISLAND, data: progress });
+    if (JSON.stringify(ticks) === syncRef.current.lastSent) return;
+    if (!syncRef.current.recordId && Object.keys(ticks).length === 0) return;
+    const body = JSON.stringify({ user: authId, island: ISLAND, data: ticks });
     const timer = setTimeout(async () => {
       const H = { 'Content-Type': 'application/json', Authorization: auth.token };
       const send = (method, url) => fetch(url, { method, headers: H, body });
@@ -2058,13 +2049,13 @@ function App() {
         if (r && r.ok) {
           const j = await r.json().catch(() => null);
           if (j && j.id) syncRef.current.recordId = j.id;
-          syncRef.current.lastSent = JSON.stringify(progress);
+          syncRef.current.lastSent = JSON.stringify(ticks);
           setSyncState('synced');
         } else setSyncState('error');
       } catch (e) { setSyncState('error'); }
     }, 2000);
     return () => clearTimeout(timer);
-  }, [progress, canSync, authId, pullDone]);
+  }, [ticks, canSync, authId, pullDone]);
   // ---- N5 (S33): unlock dialog, My classes, assign & share ---------------
   const [unlockOpen, setUnlockOpen] = useState(false);
   const [classes, setClasses] = useState(null); // [{id,slug,title,notes,mode,enrollment,bundle}]
@@ -2244,25 +2235,26 @@ function App() {
   }, [libFiles]);
   const LIB = React.useMemo(() => [...BUILTIN, ...curatedLib, ...userLib, ...bundleLib, ...classLib, ...ownedLib], [curatedLib, userLib, bundleLib, classLib, ownedLib]);
   // S150: steps written on a tree that has since been edited are cleared, and
-  // a line says so. The tick stays. See composeTreeMark.
+  // a line says so. S196: a tick earned on another tree is kept and does not count.
   const treeMarks = React.useMemo(() => {
     const out = {};
     for (const l of LIB) {
       const at = (l.set && l.set.key) || l.key;
       for (const g of (l.set && l.set.groups) || []) for (const pb of g.problems || []) {
-        const mark = composeTreeMark(pb.tree);
+        const mark = window.ComposeTicks.treeMark(pb.tree);
         if (mark) out[at + '/' + g.id + '/' + pb.id] = mark;
       }
     }
     return out;
   }, [LIB]);
+  const work = React.useMemo(() => composeWorkOnTrees(savedWork, treeMarks), [savedWork, treeMarks]);
+  const progress = React.useMemo(() => window.ComposeTicks.counting(ticks, treeMarks), [ticks, treeMarks]);
   useEffect(() => {
-    const next = composeWorkOnTrees(work, treeMarks);
-    if (next === work) return;
-    const gone = Object.keys(work).filter((k) => !(k in next) && composeHasSteps(work[k])).length;
+    if (work === savedWork) return;
+    const gone = Object.keys(savedWork).filter((k) => !(k in work) && composeHasSteps(savedWork[k])).length;
     setWork((w) => composeWorkOnTrees(w, treeMarks));
     if (gone) setSaid({ text: gone === 1 ? 'An exercise was changed since you worked on it. Your steps on it are cleared.' : gone + ' exercises were changed since you worked on them. Your steps on them are cleared.' });
-  }, [work, treeMarks]);
+  }, [savedWork, treeMarks]);
 
   // N5: class progress lives in the version's OWN island — localStorage
   // `<slug>:lc2-progress`, exactly where /v/<slug> keeps it — so solving in
@@ -2288,33 +2280,35 @@ function App() {
       let ext = null;
       try { ext = JSON.parse(localStorage.getItem(slug + ':lc2-progress') || 'null'); } catch (e) {}
       const keys = (ext && typeof ext === 'object' && !Array.isArray(ext)) ? Object.keys(ext).filter((k) => ext[k]) : [];
-      if (keys.length) { found[slug] = keys; classIslandsIn.current[slug] = keys; }
+      if (keys.length) { keys.forEach((k) => { found['class:' + slug + ':' + k] = ext[k]; }); classIslandsIn.current[slug] = keys; }
       else classIslandsIn.current[slug] = true; // nothing stored — safe at once
     });
     if (!Object.keys(found).length) return;
-    setProgress((pr) => {
-      const next = Object.assign({}, pr);
-      Object.keys(found).forEach((slug) => found[slug].forEach((k) => { next['class:' + slug + ':' + k] = true; }));
-      return next;
-    });
+    setTicks((pr) => window.ComposeTicks.joinAll(pr, found));
   }, [islandSlugs]);
+  // S196: a tick from before takes the mark of the tree it meets, once the ticks
+  // of the account and of the class are in: one of them may say which tree it was.
+  useEffect(() => {
+    if (canSync && !pullDone) return;
+    setTicks((pr) => window.ComposeTicks.marked(pr, treeMarks));
+  }, [ticks, treeMarks, canSync, pullDone]);
   useEffect(() => {
     islandSlugs.forEach((slug) => {
       const st = classIslandsIn.current[slug];
       if (!st) return;
       const pre = 'class:' + slug + ':';
       if (st !== true) {
-        if (!st.every((k) => progress[pre + k])) return; // import not applied yet
+        if (!st.every((k) => ticks[pre + k])) return; // import not applied yet
         classIslandsIn.current[slug] = true;
       }
       const mine = {};
-      Object.keys(progress).forEach((k) => { if (progress[k] && k.indexOf(pre) === 0) mine[k.slice(pre.length)] = true; });
+      Object.keys(ticks).forEach((k) => { if (ticks[k] && k.indexOf(pre) === 0) mine[k.slice(pre.length)] = ticks[k]; });
       try {
         const next = JSON.stringify(mine);
         if (localStorage.getItem(slug + ':lc2-progress') !== next) localStorage.setItem(slug + ':lc2-progress', next);
       } catch (e) {}
     });
-  }, [progress, islandSlugs]);
+  }, [ticks, islandSlugs]);
 
   useEffect(() => {
     try { localStorage.setItem(LC_NS + 'lc2-userfiles', JSON.stringify(userFiles)); window.__lcUserFilesQuotaWarned = false; }
@@ -2336,8 +2330,8 @@ function App() {
   useEffect(() => { document.documentElement.style.setProperty('--lx-scale', t.notation); }, [t.notation]);
   useEffect(() => { save('lc2-file', fileKey); }, [fileKey]);
   useEffect(() => { save('lc2-sel', sel); }, [sel]);
-  useEffect(() => { save('lc2-progress', progress); }, [progress]);
-  useEffect(() => { save('lc2-work', work); }, [work]);
+  useEffect(() => { save('lc2-progress', ticks); }, [ticks]);
+  useEffect(() => { save('lc2-work', savedWork); }, [savedWork]);
   useEffect(() => { save('lc2-allowed', allowedMap); }, [allowedMap]);
   useEffect(() => { save('lc2-teacher', teacherMode); }, [teacherMode]);
 
@@ -2799,7 +2793,7 @@ function App() {
   const asTeacher = teacherMode && !(custom && custom.test);
   function launchCustom(c, at) {
     const drop = (m) => Object.fromEntries(Object.entries(m).filter(([k]) => !/^custom\d*\//.test(k)));
-    setWork(drop); setProgress(drop);
+    setWork(drop); setTicks(drop);
     customRun.current += 1;
     setCustom({ ...c, run: customRun.current });
     setSel(at);
@@ -2923,7 +2917,7 @@ function App() {
     const was = studyRefSeen.current; studyRefSeen.current = studyRef;
     if (window.StudyLog && was !== null && studyRef && studyRef !== was) window.StudyLog.record('ref', { x: { tab: studyRef } });
   }, [studyRef]);
-  const markDone = useCallback((g, p) => setProgress((pr) => ({ ...pr, [keyOf(g, p)]: true })), [custom, fileKey]);
+  const markDone = useCallback((g, p) => setTicks((pr) => window.ComposeTicks.joinAll(pr, { [keyOf(g, p)]: window.ComposeTicks.treeMark(p.tree) || true })), [custom, fileKey]);
   const updWork = useCallback((k, patch) => setWork((w) => ({ ...w, [k]: { ...(w[k] || {}), ...patch } })), []);
   // S109: the entries a student writes serve the whole worksheet, so they are
   // kept beside its derivations, under a key no exercise can have.
@@ -2957,7 +2951,7 @@ function App() {
   };
 
   // S123: which exercise this is, and how many are solved
-  const exPlace = flatIdx >= 0 ? { at: flatIdx + 1, of: flatNav.length, solved: doneCount, done: !!(curKey && progress[curKey]), go: gotoFlat } : null;
+  const exPlace = flatIdx >= 0 ? { at: flatIdx + 1, of: flatNav.length, solved: doneCount, done: !!(curKey && progress[curKey]), changed: !!(curKey && ticks[curKey] && !progress[curKey]), go: gotoFlat } : null;
   // S135: on a phone the finished exercise leads to the next one, and the last back to the worksheet
   const exNav = isMobile && exPlace ? Object.assign({ list: single || (custom && custom.test) ? null : () => mbShow('sheet') }, exPlace) : null;
 
@@ -3274,7 +3268,7 @@ function App() {
     if (!window.confirm('Reset all derivation progress for this worksheet?' + (studentEntries && Object.keys(studentEntries.written).length ? ' The entries you wrote go too.' : ''))) return;
     const keys = new Set([entriesKey]); groups.forEach((g) => g.problems.forEach((p) => keys.add(keyOf(g, p))));
     setWork((w) => Object.fromEntries(Object.entries(w).filter(([k]) => !keys.has(k))));
-    setProgress((pr) => Object.fromEntries(Object.entries(pr).filter(([k]) => !keys.has(k))));
+    setTicks((pr) => Object.fromEntries(Object.entries(pr).filter(([k]) => !keys.has(k))));
   }
   const sidebarExpanded = !railShown;
   function drillOut(section) {

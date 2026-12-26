@@ -1575,6 +1575,7 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .ex-place-bar { flex: 1 1 auto; min-width: 36px; height: 6px; border-radius: 4px; overflow: hidden; background: color-mix(in oklab, var(--muted) 30%, var(--panel)); }
 .ex-place-bar > span { display: block; height: 100%; background: color-mix(in oklab, var(--good) 82%, var(--ink)); transition: width .3s ease; }
 .ex-place-n { flex: none; font-size: 11.5px; }
+.ex-place-changed { margin-top: 2px; font-size: 12.5px; }
 .tb-step .ex-place { padding: 0 2px; min-width: 122px; text-align: center; }
 .tb-step .ex-place-at { font-size: 15px; }
 .ph-controls .ex-place { min-width: 134px; }
@@ -1582,7 +1583,8 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .ph-controls .ex-place-bar { height: 8px; }
 .ph-controls .ex-place-n { font-size: 13.5px; }
 .ph-controls .ex-place-at b { font-weight: 700; }
-.ex-line .ex-place { flex: 1 1 auto; display: flex; align-items: center; gap: 12px; }
+.ex-line .ex-place { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+.ex-line .ex-place-changed { flex: 1 1 100%; min-width: 0; text-align: center; font-size: 13.5px; line-height: 1.25; white-space: normal; }
 /* S184: the arrows to the exercises on either side. A finger has 44px of each.
    Where the line is too short for the bar, the bar is for a screen reader only. */
 .ex-line { container: ex-line / inline-size; }
@@ -10715,6 +10717,84 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
 </script>
 <script>
 /* ===========================================================================
+   COMPOSE — which exercises count as solved (S196).
+
+   A tick is kept with the mark of the tree it was earned on, so that it goes
+   when the tree is edited and is there again when the edit is undone. What is
+   kept under an exercise's key is a string of marks with a space between them,
+   one for each tree it was solved on, or `true`: a tick from before S196 whose
+   tree is not known yet, or an exercise that has no tree.
+
+   Ticks are kept in three places (this browser, the account on the server, and
+   a class's own store), and what one of them holds is joined with what another
+   holds. A joining only ever adds marks and nothing here takes one away: a tick
+   on another tree is kept and does not count. A page left open from before S196
+   reads any of these values as solved.
+
+   Plain JS, no page needed: test/ticks.mjs runs it.
+   =========================================================================== */
+(function () {
+  /* S150: a mark for the tree of an exercise, made from the bracketed tree.
+     Spacing does not count as an edit. The saved steps carry it too. */
+  function treeMark(tree) {
+    if (typeof tree !== 'string' || !tree.trim()) return null;
+    const t = tree.replace(/\s+/g, ' ').replace(/ ?([\[\]]) ?/g, '$1').trim();
+    let h = 0x811c9dc5;
+    for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    return 't' + (h >>> 0).toString(36);
+  }
+  const isMap = (s) => !!s && typeof s === 'object' && !Array.isArray(s);
+  const marksOf = (v) => (typeof v === 'string' ? v.split(' ').filter(Boolean) : []);
+
+  // two values for one exercise. Marks say more than a plain `true`, which was
+  // earned on a tree nobody noted, so they stand in its place.
+  function join(a, b) {
+    const all = marksOf(a);
+    for (const m of marksOf(b)) if (all.indexOf(m) === -1) all.push(m);
+    return all.length ? all.join(' ') : !!(a || b);
+  }
+  // two stores. The first comes back as it is when the second adds nothing.
+  function joinAll(a, b) {
+    let out = a;
+    for (const k of Object.keys(isMap(b) ? b : {})) {
+      if (!b[k]) continue;
+      const v = join(a[k], b[k]);
+      if (v === a[k]) continue;
+      if (out === a) out = { ...a };
+      out[k] = v;
+    }
+    return out;
+  }
+  // a tick from before S196 takes the mark of the tree it meets, as steps do
+  function marked(store, marks) {
+    let out = store;
+    for (const k of Object.keys(store)) {
+      if (!store[k] || !marks[k] || marksOf(store[k]).length) continue;
+      if (out === store) out = { ...store };
+      out[k] = marks[k];
+    }
+    return out;
+  }
+  // does it count on this tree? Where no tree is known (a worksheet that is not
+  // loaded, a type exercise) a tick counts.
+  const counts = (v, mark) => !!v && (!mark || !marksOf(v).length || marksOf(v).indexOf(mark) !== -1);
+  // the ticks that count
+  function counting(store, marks) {
+    let out = store;
+    for (const k of Object.keys(store)) {
+      if (!store[k] || counts(store[k], marks[k])) continue;
+      if (out === store) out = { ...store };
+      delete out[k];
+    }
+    return out;
+  }
+
+  window.ComposeTicks = { treeMark, join, joinAll, marked, counts, counting };
+})();
+
+</script>
+<script>
+/* ===========================================================================
    COMPOSE — what goes with what in a derivation (S114)
 
    The tree shows a formula at every node, and this file says how the parts of
@@ -15774,7 +15854,7 @@ function ResetNotice({ what, onUndo }) {
   return /* @__PURE__ */ React.createElement("div", { className: "reset-notice", role: "status" }, /* @__PURE__ */ React.createElement("span", null, "The ", what, " is reset."), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost", onClick: onUndo }, icoL("corner-up-left"), "Undo"));
 }
 function ExercisePlace({ nav }) {
-  return /* @__PURE__ */ React.createElement("div", { className: "ex-place" }, /* @__PURE__ */ React.createElement("div", { className: "ex-place-at" }, /* @__PURE__ */ React.createElement("b", null, "Exercise ", nav.at, " of ", nav.of), nav.done && /* @__PURE__ */ React.createElement("span", { className: "ex-place-tick", title: "This exercise is solved" }, "\u2713", /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " solved"))), /* @__PURE__ */ React.createElement("div", { className: "ex-place-prog" }, /* @__PURE__ */ React.createElement("span", { className: "ex-place-bar", role: "progressbar", "aria-label": "Exercises solved", "aria-valuemin": 0, "aria-valuemax": nav.of, "aria-valuenow": nav.solved, "aria-valuetext": nav.solved + " of " + nav.of + " solved" }, /* @__PURE__ */ React.createElement("span", { style: { width: 100 * nav.solved / nav.of + "%" } })), /* @__PURE__ */ React.createElement("span", { className: "ex-place-n", "aria-hidden": "true" }, nav.solved, " solved")));
+  return /* @__PURE__ */ React.createElement("div", { className: "ex-place" }, /* @__PURE__ */ React.createElement("div", { className: "ex-place-at" }, /* @__PURE__ */ React.createElement("b", null, "Exercise ", nav.at, " of ", nav.of), nav.done && /* @__PURE__ */ React.createElement("span", { className: "ex-place-tick", title: "This exercise is solved" }, "\u2713", /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " solved"))), /* @__PURE__ */ React.createElement("div", { className: "ex-place-prog" }, /* @__PURE__ */ React.createElement("span", { className: "ex-place-bar", role: "progressbar", "aria-label": "Exercises solved", "aria-valuemin": 0, "aria-valuemax": nav.of, "aria-valuenow": nav.solved, "aria-valuetext": nav.solved + " of " + nav.of + " solved" }, /* @__PURE__ */ React.createElement("span", { style: { width: 100 * nav.solved / nav.of + "%" } })), /* @__PURE__ */ React.createElement("span", { className: "ex-place-n", "aria-hidden": "true" }, nav.solved, " solved")), nav.changed && /* @__PURE__ */ React.createElement("div", { className: "ex-place-changed" }, "Changed since you solved it"));
 }
 function ProbTitle({ phone, children }) {
   return phone ? /* @__PURE__ */ React.createElement("h1", { className: "prob-title" }, children) : /* @__PURE__ */ React.createElement("h2", { className: "prob-title" }, children);
@@ -22681,16 +22761,6 @@ function BookTag({ book }) {
   } catch (e) {
   }
 })();
-function composeTreeMark(tree) {
-  if (typeof tree !== "string" || !tree.trim()) return null;
-  const t = tree.replace(/\s+/g, " ").replace(/ ?([\[\]]) ?/g, "$1").trim();
-  let h = 2166136261;
-  for (let i = 0; i < t.length; i++) {
-    h ^= t.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return "t" + (h >>> 0).toString(36);
-}
 const composeHasSteps = (w) => !!w && !!(w.meanings && Object.keys(w.meanings).length || w.lf && Object.keys(w.lf).length);
 function composeWorkOnTrees(work, marks) {
   let out = work;
@@ -23608,8 +23678,8 @@ function App() {
   });
   const [sel, setSel] = useState(() => load("lc2-sel", { gi: 0, pi: 0 }));
   const initialSavedSel = useRef(sel);
-  const [progress, setProgress] = useState(() => composeSaved(load("lc2-progress", {})));
-  const [work, setWork] = useState(() => composeSaved(load("lc2-work", {})));
+  const [ticks, setTicks] = useState(() => composeSaved(load("lc2-progress", {})));
+  const [savedWork, setWork] = useState(() => composeSaved(load("lc2-work", {})));
   const [modal, setModal] = useState(null);
   const [custom, setCustom] = useState(null);
   const [allowedMap, setAllowedMap] = useState(() => sanitizeAllowedMap(load("lc2-allowed", {})));
@@ -24048,10 +24118,7 @@ function App() {
         syncRef.current.recordId = rec.id;
         const sent = rec.data && typeof rec.data === "object" && !Array.isArray(rec.data) ? rec.data : {}, srv = composeKeysNow(sent);
         syncRef.current.lastSent = JSON.stringify(sent);
-        setProgress((loc) => {
-          const merged = Object.assign({}, srv, loc);
-          return Object.keys(merged).length > Object.keys(loc).length ? merged : loc;
-        });
+        setTicks((loc) => window.ComposeTicks.joinAll(loc, srv));
         setSyncState("synced");
       }
       setPullDone(true);
@@ -24061,9 +24128,9 @@ function App() {
   }, [canSync, authId]);
   useEffect(() => {
     if (!canSync || !authId || !pullDone) return;
-    if (JSON.stringify(progress) === syncRef.current.lastSent) return;
-    if (!syncRef.current.recordId && Object.keys(progress).length === 0) return;
-    const body = JSON.stringify({ user: authId, island: ISLAND, data: progress });
+    if (JSON.stringify(ticks) === syncRef.current.lastSent) return;
+    if (!syncRef.current.recordId && Object.keys(ticks).length === 0) return;
+    const body = JSON.stringify({ user: authId, island: ISLAND, data: ticks });
     const timer = setTimeout(async () => {
       const H = { "Content-Type": "application/json", Authorization: auth.token };
       const send = (method, url) => fetch(url, { method, headers: H, body });
@@ -24080,7 +24147,7 @@ function App() {
         if (r && r.ok) {
           const j = await r.json().catch(() => null);
           if (j && j.id) syncRef.current.recordId = j.id;
-          syncRef.current.lastSent = JSON.stringify(progress);
+          syncRef.current.lastSent = JSON.stringify(ticks);
           setSyncState("synced");
         } else setSyncState("error");
       } catch (e) {
@@ -24088,7 +24155,7 @@ function App() {
       }
     }, 2e3);
     return () => clearTimeout(timer);
-  }, [progress, canSync, authId, pullDone]);
+  }, [ticks, canSync, authId, pullDone]);
   const [unlockOpen, setUnlockOpen] = useState(false);
   const [classes, setClasses] = useState(null);
   const [assignFor, setAssignFor] = useState(null);
@@ -24313,19 +24380,20 @@ function App() {
     for (const l of LIB) {
       const at = l.set && l.set.key || l.key;
       for (const g of l.set && l.set.groups || []) for (const pb of g.problems || []) {
-        const mark = composeTreeMark(pb.tree);
+        const mark = window.ComposeTicks.treeMark(pb.tree);
         if (mark) out[at + "/" + g.id + "/" + pb.id] = mark;
       }
     }
     return out;
   }, [LIB]);
+  const work = React.useMemo(() => composeWorkOnTrees(savedWork, treeMarks), [savedWork, treeMarks]);
+  const progress = React.useMemo(() => window.ComposeTicks.counting(ticks, treeMarks), [ticks, treeMarks]);
   useEffect(() => {
-    const next = composeWorkOnTrees(work, treeMarks);
-    if (next === work) return;
-    const gone = Object.keys(work).filter((k) => !(k in next) && composeHasSteps(work[k])).length;
+    if (work === savedWork) return;
+    const gone = Object.keys(savedWork).filter((k) => !(k in work) && composeHasSteps(savedWork[k])).length;
     setWork((w) => composeWorkOnTrees(w, treeMarks));
     if (gone) setSaid({ text: gone === 1 ? "An exercise was changed since you worked on it. Your steps on it are cleared." : gone + " exercises were changed since you worked on them. Your steps on them are cleared." });
-  }, [work, treeMarks]);
+  }, [savedWork, treeMarks]);
   const islandSlugs = React.useMemo(() => {
     const seen = {};
     const out = [];
@@ -24349,31 +24417,31 @@ function App() {
       }
       const keys = ext && typeof ext === "object" && !Array.isArray(ext) ? Object.keys(ext).filter((k) => ext[k]) : [];
       if (keys.length) {
-        found[slug] = keys;
+        keys.forEach((k) => {
+          found["class:" + slug + ":" + k] = ext[k];
+        });
         classIslandsIn.current[slug] = keys;
       } else classIslandsIn.current[slug] = true;
     });
     if (!Object.keys(found).length) return;
-    setProgress((pr) => {
-      const next = Object.assign({}, pr);
-      Object.keys(found).forEach((slug) => found[slug].forEach((k) => {
-        next["class:" + slug + ":" + k] = true;
-      }));
-      return next;
-    });
+    setTicks((pr) => window.ComposeTicks.joinAll(pr, found));
   }, [islandSlugs]);
+  useEffect(() => {
+    if (canSync && !pullDone) return;
+    setTicks((pr) => window.ComposeTicks.marked(pr, treeMarks));
+  }, [ticks, treeMarks, canSync, pullDone]);
   useEffect(() => {
     islandSlugs.forEach((slug) => {
       const st = classIslandsIn.current[slug];
       if (!st) return;
       const pre = "class:" + slug + ":";
       if (st !== true) {
-        if (!st.every((k) => progress[pre + k])) return;
+        if (!st.every((k) => ticks[pre + k])) return;
         classIslandsIn.current[slug] = true;
       }
       const mine = {};
-      Object.keys(progress).forEach((k) => {
-        if (progress[k] && k.indexOf(pre) === 0) mine[k.slice(pre.length)] = true;
+      Object.keys(ticks).forEach((k) => {
+        if (ticks[k] && k.indexOf(pre) === 0) mine[k.slice(pre.length)] = ticks[k];
       });
       try {
         const next = JSON.stringify(mine);
@@ -24381,7 +24449,7 @@ function App() {
       } catch (e) {
       }
     });
-  }, [progress, islandSlugs]);
+  }, [ticks, islandSlugs]);
   useEffect(() => {
     try {
       localStorage.setItem(LC_NS + "lc2-userfiles", JSON.stringify(userFiles));
@@ -24413,11 +24481,11 @@ function App() {
     save("lc2-sel", sel);
   }, [sel]);
   useEffect(() => {
-    save("lc2-progress", progress);
-  }, [progress]);
+    save("lc2-progress", ticks);
+  }, [ticks]);
   useEffect(() => {
-    save("lc2-work", work);
-  }, [work]);
+    save("lc2-work", savedWork);
+  }, [savedWork]);
   useEffect(() => {
     save("lc2-allowed", allowedMap);
   }, [allowedMap]);
@@ -24897,7 +24965,7 @@ function App() {
   function launchCustom(c, at) {
     const drop = (m) => Object.fromEntries(Object.entries(m).filter(([k]) => !/^custom\d*\//.test(k)));
     setWork(drop);
-    setProgress(drop);
+    setTicks(drop);
     customRun.current += 1;
     setCustom({ ...c, run: customRun.current });
     setSel(at);
@@ -25041,7 +25109,7 @@ function App() {
     studyRefSeen.current = studyRef;
     if (window.StudyLog && was !== null && studyRef && studyRef !== was) window.StudyLog.record("ref", { x: { tab: studyRef } });
   }, [studyRef]);
-  const markDone = useCallback((g, p) => setProgress((pr) => ({ ...pr, [keyOf(g, p)]: true })), [custom, fileKey]);
+  const markDone = useCallback((g, p) => setTicks((pr) => window.ComposeTicks.joinAll(pr, { [keyOf(g, p)]: window.ComposeTicks.treeMark(p.tree) || true })), [custom, fileKey]);
   const updWork = useCallback((k, patch) => setWork((w) => ({ ...w, [k]: { ...w[k] || {}, ...patch } })), []);
   const entriesKey = scopeKey + "/__lex";
   const studentEntries = useStudentEntries({ set, storeKey: entriesKey, saved: work[entriesKey] && work[entriesKey].entries, onSave: (entries) => updWork(entriesKey, { entries }) });
@@ -25065,7 +25133,7 @@ function App() {
     const n = flatNav[flatIdx + delta];
     if (n) setSel({ gi: n.gi, pi: n.pi });
   };
-  const exPlace = flatIdx >= 0 ? { at: flatIdx + 1, of: flatNav.length, solved: doneCount, done: !!(curKey && progress[curKey]), go: gotoFlat } : null;
+  const exPlace = flatIdx >= 0 ? { at: flatIdx + 1, of: flatNav.length, solved: doneCount, done: !!(curKey && progress[curKey]), changed: !!(curKey && ticks[curKey] && !progress[curKey]), go: gotoFlat } : null;
   const exNav = isMobile && exPlace ? Object.assign({ list: single || custom && custom.test ? null : () => mbShow("sheet") }, exPlace) : null;
   const onStage = !isMobile || page === "practice" && mtab === "derive";
   useEffect(() => {
@@ -25396,7 +25464,7 @@ function App() {
     const keys = /* @__PURE__ */ new Set([entriesKey]);
     groups.forEach((g) => g.problems.forEach((p) => keys.add(keyOf(g, p))));
     setWork((w) => Object.fromEntries(Object.entries(w).filter(([k]) => !keys.has(k))));
-    setProgress((pr) => Object.fromEntries(Object.entries(pr).filter(([k]) => !keys.has(k))));
+    setTicks((pr) => Object.fromEntries(Object.entries(pr).filter(([k]) => !keys.has(k))));
   }
   const sidebarExpanded = !railShown;
   function drillOut(section) {

@@ -323,7 +323,8 @@ const JOURNEYS = [
     await until(p, (k) => !(k in JSON.parse(localStorage.getItem('build-hosted-root:lc2-work') || '{}')), at('b'));
     const now = await work();
     must(Object.keys(now[at('a')].meanings).length === 1 && now[at('a')].treeMark === was[at('a')].treeMark, 'steps on a tree that is only spaced differently are kept');
-    must(await solved(p) === 1, 'the tick stays');
+    must(await solved(p) === 1, 'the tick is kept');
+    await seen(p, '.sb-nav-row:has-text("Progress"):has-text("0 solved")');
     await p.goto(base + '/#' + key + '/g.i-b');
     await seen(p, '.node-box:has(.node-label:text-is("S"))');
     must((await p.locator('.tree-wrap .node-word').allInnerTexts()).some((w) => w.trim() === 'sleeps'), 'the edited tree is shown');
@@ -331,6 +332,77 @@ const JOURNEYS = [
     await p.reload();
     await seen(p, '.node-box:has(.node-label:text-is("S"))');
     must(!(await count(p, '.said span')), 'it is said once');
+    // S196: the tick went with the tree, and the edit undone brings it back
+    await seen(p, '.ex-place-changed');
+    must(!(await count(p, '.colx-item.done')), 'no exercise is ticked in the list');
+    await p.unroute('**/files/worksheets/' + key + '.compose.json');
+    await p.route('**/files/worksheets/' + key + '.compose.json', (r) => r.fulfill({ json: before }));
+    await p.reload();
+    await seen(p, '.colx-item.done');
+    must(await count(p, '.colx-item.done') === 1 && !(await count(p, '.ex-place-changed')), 'with the first tree the tick is there again');
+  }],
+
+  // S196: a tick carries its tree through the account, a class and its /v/ page
+  ['a tick follows its tree on two browsers', 'desk', async ({ p, base, browser, watch }) => {
+    const file = (verb) => ({ compose: 1, id: 'ticks', title: 'Ticks', domain: { constants: { e: 'f s' }, variables: { e: 'x y z' } },
+      lexicon: [{ words: ['Frodo'], denotation: 'f' }, { words: ['runs'], denotation: 'Lx.run(x)' }, { words: ['sleeps'], denotation: 'Lx.sleep(x)' }],
+      rules: { composition: { functionApplication: true } },
+      exercises: [{ id: 'g', title: 'A', derivations: [{ id: 'a', sentence: 'Frodo ' + verb + '.', tree: '[.S [.DP Frodo ] [.VP ' + verb + ' ] ]', targets: [] }, { id: 'b', sentence: 'Frodo runs again.', tree: '[.S [.DP Frodo ] [.VP runs ] ]', targets: [] }] }] });
+    const bundle = (verb) => ({ compose_bundle: 1, title: 'Tick class', chapters: [], worksheets: [{ key: 'w1', title: 'Ticks', content: file(verb) }] });
+    const steps = (verb) => { const set = F.parseJSON(file(verb)); return stepsOf(set, F.parseTree(set.groups[0].problems[0].tree)); };
+    const send = async (u, b, k, method) => { const r = await fetch(base + u, { method: method || 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, k ? { Authorization: k } : {}), body: b && JSON.stringify(b) }); const j = await r.json(); must(r.ok, u + ' answers ' + r.status + ' ' + JSON.stringify(j).slice(0, 200)); return j; };
+    const admin = (await send('/api/collections/_superusers/auth-with-password', ADMIN)).token, pass = 'longpassword1';
+    const person = async (role) => { const m = email(role); await send('/api/collections/users/records', { email: m, password: pass, passwordConfirm: pass, role }, admin); return send('/api/collections/users/auth-with-password', { identity: m, password: pass }); };
+    const teacher = await person('instructor'), student = await person('student');
+    const v = await send('/api/collections/versions/records', { title: 'Tick class', bundle: bundle('runs') }, teacher.token);
+    await send('/api/compose/redeem', { code: v.unlockCode }, student.token);
+    const key = 'class:' + v.slug + ':w1/g/i-a';
+    const enter = async (q) => { await q.goto(base + '/about/'); await q.evaluate((x) => localStorage.setItem('lc2-auth', JSON.stringify(x)), { token: student.token, record: student.record }); };
+    const openIn = async (q) => { await q.goto(base + '/#class:' + v.slug + ':w1/g.i-a'); await q.reload(); await seen(q, '.colx-title:has-text("Ticks")'); await seen(q, '.colx-item'); };
+    const kept = (q, at) => q.evaluate((k) => (JSON.parse(localStorage.getItem(k[0]) || '{}'))[k[1]], at || ['build-hosted-root:lc2-progress', key]);
+    const onServer = async () => { const r = await send('/api/collections/progress/records', null, student.token, 'GET'); return ((r.items[0] || {}).data || {})[key]; };
+    const reaches = async (want) => { for (let i = 0; i < 60; i++) { if (await onServer() === want) return; await new Promise((r) => setTimeout(r, 200)); } throw new Error('the account has ' + await onServer() + ' and not ' + want); };
+    // solved in the first browser
+    await enter(p); await openIn(p);
+    for (const s of steps('runs')) await step(p, s);
+    await seen(p, '.colx-item.done');
+    const one = await kept(p);
+    must(/^t[0-9a-z]+$/.test(one || ''), 'the tick has the mark of its tree: ' + one);
+    await reaches(one);
+    // seen in the second
+    const context = await browser.newContext({ viewport: SIZES.desk }), q = watch(await context.newPage());
+    q.setDefaultTimeout(15000);
+    try {
+      await enter(q);
+      // a tick this browser kept from before the marks: the account knows its tree, and the tree is edited since
+      await q.evaluate((k) => localStorage.setItem('build-hosted-root:lc2-progress', JSON.stringify({ [k]: true })), key);
+      await send('/api/collections/versions/records/' + v.id, { bundle: bundle('sleeps') }, teacher.token, 'PATCH');
+      await openIn(q);
+      await until(q, (k) => (JSON.parse(localStorage.getItem('build-hosted-root:lc2-progress')) || {})[k[0]] === k[1], [key, one]);
+      await seen(q, '.ex-place-changed');
+      must(!(await count(q, '.colx-item.done')), 'the second browser shows no tick on the edited tree');
+      // the page of the class with no account, in the first browser: one store
+      await p.goto(base + '/v/' + v.slug);
+      await seen(p, '.tree-wrap [data-nodeid]');
+      must(!(await count(p, '.colx-item.done')), 'nor does the page of the class');
+      must(await kept(p, [v.slug + ':lc2-progress', 'w1/g/i-a']) === one, 'where the tick is kept with its mark');
+      await seen(p, '.ex-place-changed');
+      for (const s of steps('sleeps')) await step(p, s);
+      await until(p, () => !document.querySelector('.ex-place-changed') && !!document.querySelector('.ex-place-tick'));
+      const two = await kept(p, [v.slug + ':lc2-progress', 'w1/g/i-a']);
+      must(two.split(' ').length === 2 && two.split(' ')[0] === one, 'solved again, it has the marks of both trees: ' + two);
+      // and back in the app, on to the account and the second browser
+      await openIn(p);
+      await seen(p, '.colx-item.done');
+      await reaches(two);
+      await openIn(q);
+      await seen(q, '.colx-item.done');
+      // the edit undone: solved on that tree too
+      await send('/api/collections/versions/records/' + v.id, { bundle: bundle('runs') }, teacher.token, 'PATCH');
+      await openIn(q);
+      await seen(q, '.colx-item.done');
+      must(await kept(q) === two && await onServer() === two, 'and nothing is lost on the way');
+    } catch (e) { if (process.env.COMPOSE_SHOTS) await q.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'ticks-second.png') }); throw e; } finally { await context.close(); }
   }],
 
   // S147: a worksheet with world variables, served in the place of a library one

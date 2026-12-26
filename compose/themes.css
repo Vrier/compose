@@ -1450,6 +1450,7 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .ex-place-bar { flex: 1 1 auto; min-width: 36px; height: 6px; border-radius: 4px; overflow: hidden; background: color-mix(in oklab, var(--muted) 30%, var(--panel)); }
 .ex-place-bar > span { display: block; height: 100%; background: color-mix(in oklab, var(--good) 82%, var(--ink)); transition: width .3s ease; }
 .ex-place-n { flex: none; font-size: 11.5px; }
+.ex-place-changed { margin-top: 2px; font-size: 12.5px; }
 .tb-step .ex-place { padding: 0 2px; min-width: 122px; text-align: center; }
 .tb-step .ex-place-at { font-size: 15px; }
 .ph-controls .ex-place { min-width: 134px; }
@@ -1457,7 +1458,8 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .ph-controls .ex-place-bar { height: 8px; }
 .ph-controls .ex-place-n { font-size: 13.5px; }
 .ph-controls .ex-place-at b { font-weight: 700; }
-.ex-line .ex-place { flex: 1 1 auto; display: flex; align-items: center; gap: 12px; }
+.ex-line .ex-place { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+.ex-line .ex-place-changed { flex: 1 1 100%; min-width: 0; text-align: center; font-size: 13.5px; line-height: 1.25; white-space: normal; }
 /* S184: the arrows to the exercises on either side. A finger has 44px of each.
    Where the line is too short for the bar, the bar is for a screen reader only. */
 .ex-line { container: ex-line / inline-size; }

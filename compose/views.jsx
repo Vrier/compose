@@ -592,6 +592,7 @@ function ExercisePlace({ nav }) {
         <span className="ex-place-bar" role="progressbar" aria-label="Exercises solved" aria-valuemin={0} aria-valuemax={nav.of} aria-valuenow={nav.solved} aria-valuetext={nav.solved + ' of ' + nav.of + ' solved'}><span style={{ width: (100 * nav.solved / nav.of) + '%' }} /></span>
         <span className="ex-place-n" aria-hidden="true">{nav.solved} solved</span>
       </div>
+      {nav.changed && <div className="ex-place-changed">Changed since you solved it</div>}
     </div>
   );
 }
