@@ -224,7 +224,7 @@ const JOURNEYS = [
     must(!(await p.evaluate(() => document.documentElement.className.includes('kb-'))), 'and the page is as it was');
     // with the tiles off the page still keeps clear of the keyboard, and Tiles brings them back
     await p.evaluate(() => localStorage.setItem('lc2-answer-tiles', 'off'));
-    await p.reload(); await p.locator('.ex-on button:has-text("Next exercise")').tap(); await seen(p, '.ex-place-at:has-text("Exercise 2 of 7")');
+    await p.reload(); await p.locator('.ex-on button:has-text("Next exercise")').tap(); await seen(p, '.ex-place-at:has-text("Exercise 2 of 8")');
     for (let i = 0; i < 8 && !(await count(p, '.dock .entry input')); i++) { await seen(p, '.rule-card'); await click(p, card(await p.locator('.fpg-node').first().innerText().then((x) => /^S\b/.test(x)) ? 'Function Application' : 'Non-branching')); await p.waitForTimeout(400); }
     await p.locator('.dock .entry input').first().tap(); await up(336); await p.waitForTimeout(200);
     must(await p.evaluate(() => { const a = document.querySelector('.dock .entry').getBoundingClientRect(); return a.top >= 0 && a.bottom <= innerHeight - 336; }), 'with the tiles off the field is over the keyboard');
@@ -237,9 +237,9 @@ const JOURNEYS = [
     await p.goto(base + '/');
     const text = await p.evaluate(() => window.COMPOSE_SAMPLE.text), set = (() => { const x = F.parseFile(text, 'sample'); return x.set || x; })();
     const items = set.groups.flatMap((g) => g.problems);
-    must(items.length === 7, 'seven exercises');
+    must(items.length === 8, 'eight exercises');
     await click(p, 'button:has-text("Notes")');
-    await until(p, () => document.querySelectorAll('.ld-doc ol.ld-ol > li').length === 4 && document.querySelectorAll('.ld-doc ul.ld-ul > li').length === 8);
+    await until(p, () => document.querySelectorAll('.ld-doc ol.ld-ol > li').length === 4 && document.querySelectorAll('.ld-doc ul.ld-ul > li').length === 7);
     for (let i = 0; i < items.length; i++) {
       const d = items[i], root = F.parseTree(d.tree);
       if (i) await p.locator('.colx-item').nth(i).click();
@@ -264,12 +264,12 @@ const JOURNEYS = [
       }
       await until(p, (n) => Object.values(JSON.parse(localStorage.getItem('build-hosted-root:lc2-progress') || '{}')).filter(Boolean).length === n, i + 1).catch(() => { throw new Error('exercise ' + (i + 1) + ' is not solved'); });
     }
-    must(await count(p, '.colx-item.done') === 7, 'and all of them are ticked');
+    must(await count(p, '.colx-item.done') === 8, 'and all of them are ticked');
     // a tick from before S195, on the exercise that was taken out, is not counted
     await p.evaluate(() => { const k = 'build-hosted-root:lc2-progress', o = JSON.parse(localStorage.getItem(k)); o[Object.keys(o)[0].replace(/\/a\/.*$/, '/d/i-d1')] = true; localStorage.setItem(k, JSON.stringify(o)); });
     await p.reload();
     await seen(p, '.colx-item.done');
-    must(/(^|\D)7 solved/.test(await p.locator('.sidebar button:has-text("Progress")').first().innerText()), 'the total has the seven and no more');
+    must(/(^|\D)8 solved/.test(await p.locator('.sidebar button:has-text("Progress")').first().innerText()), 'the total has the eight and no more');
   }],
 
   ['a reset undone', 'desk', async ({ p, base }) => {
@@ -1600,11 +1600,11 @@ const JOURNEYS = [
     must(!(await count(p, '.fpg-btn')) && await p.locator('.ex-arrow.on').count() === 1, 'the arrows between nodes go, and the one to the next exercise is filled');
     // S123: the place and the number solved are told apart
     await p.locator('.ex-on button:has-text("Next exercise")').tap();
-    await seen(p, '.ex-place-at:has-text("Exercise 2 of 7")');
-    must(await p.locator('.ex-place-bar').first().getAttribute('aria-valuetext') === '1 of 7 solved', 'the bar counts what is solved');
+    await seen(p, '.ex-place-at:has-text("Exercise 2 of 8")');
+    must(await p.locator('.ex-place-bar').first().getAttribute('aria-valuetext') === '1 of 8 solved', 'the bar counts what is solved');
     await p.locator('.mb-back').tap();
     await seen(p, '.mb-exrow.done:has-text("Frodo runs")');
-    must((await p.locator('.mb-sheet-prog').innerText()).includes('1 of 7 solved'), 'the worksheet says how much is solved');
+    must((await p.locator('.mb-sheet-prog').innerText()).includes('1 of 8 solved'), 'the worksheet says how much is solved');
     must((await p.locator('.mb-go').first().innerText()).includes('exercise 2'), 'and goes on with the next');
     for (const tab of ['Home', 'Progress', 'Menu']) { await p.locator('.mb-tab:has-text("' + tab + '")').tap(); await seen(p, '.mb-tab.on:has-text("' + tab + '")'); await fits(p, 'the ' + tab + ' tab'); }
   }],

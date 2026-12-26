@@ -22,6 +22,7 @@ ok(sample.key === 'sample-getting-started' && raw.title === 'Getting Started', '
 const items = raw.exercises.flatMap((g) => g.items.map((d) => Object.assign({ at: g.id + '.' + d.id, group: g }, d)));
 ok(['a.a1 Frodo runs.', 'a.a2 Sam sleeps.', 'b.b1 Frodo greets Gandalf.', 'b.b2 Gandalf greets Sam.'].every((x, i) => items[i].at + ' ' + items[i].sentence === x), 'the first four items keep their ids and sentences');
 ok(new Set(items.map((d) => d.id)).size === items.length, 'no id is used twice');
+ok(items.length === 8 && items[7].id === 'e1', 'the long tree is the last of eight');
 ok(!items.some((d) => d.id === 'd1' || d.group.id === 'd'), 'the ids of the type mismatch, taken out in S195, are not used again');
 
 const parsed = F.parseFile(sample.text, sample.key), set = parsed.set || parsed;
@@ -35,6 +36,12 @@ for (const d of items) {
   ok(words.join(' ').toLowerCase() === d.sentence.replace(/\.$/, '').toLowerCase(), d.at + ' has the words of its sentence: ' + words.join(' '));
   const goal = F.readTarget(set, d.targets[0]).term, gives = (m) => !!m && E.typeToStr(m.type) === 't' && E.alphaEqual(E.normalize(m.term), E.normalize(goal));
   ok(d.targets.length === 1 && d.composes === undefined, d.at + ' composes, to one meaning');
+  // what the hints and the notes state is what the steps come to
+  const at = (f) => { const out = []; (function go(n) { if (f(n)) out.push(n); (n.children || []).forEach(go); })(root); return out; }, said = d.hints.join(' '), states = (n, src, from) => ok(E.alphaEqual((from || res)[n.id].term, parse(src)) && (said.includes(src) || raw.reading.markdown.includes('`' + src + '`')), d.at + ' and its texts agree on ' + src);
+  if (d.id === 'r1') {
+    const LP = at((n) => n.label === 'LP')[0], NP = at((n) => n.label === 'NP' && n.children.length === 2)[0];
+    states(LP.children[1], 'sleep(x₁)'); states(LP, 'λx₁ . sleep(x₁)'); states(NP, 'λx.elf(x) ∧ sleep(x)'); states(NP, 'λx . elf(x) ∧ sleep(x)');
+  }
   if (d.id !== 'e1') { ok(gives(top), d.at + ' gives its target'); continue; }
   // the last: the rules stop at the main VP, and one shift of the main verb leads to the only meaning there is
   const allow = window.LCData.defaultAllowed(set), all = window.ComposeAuthoring.meaningsOf(d.tree, set, allow, { targets: d.targets });
@@ -42,11 +49,9 @@ for (const d of items) {
   ok(all.complete && all.list.length === 1 && F.meetsTarget(all.list[0].term, goal) === true && all.list[0].shifts.join() === 'raiseO', d.at + ' has one meaning, by RaiseO');
   const full = F.solveShifted(root, set, allow, [goal]), shifted = Object.keys(full || {}).filter((id) => full[id].shifted);
   ok(full && gives(full[root.id]) && shifted.length === 1 && shifted[0] === root.children[1].children[0].id, d.at + ' is worked in full by Show answer, with the main V shifted');
-  // what the hints and the notes state is what the steps come to
-  const at = (f) => { const out = []; (function go(n) { if (f(n)) out.push(n); (n.children || []).forEach(go); })(root); return out; }, said = d.hints.join(' '), states = (n, src) => ok(E.alphaEqual(full[n.id].term, parse(src)) && (said.includes(src) || raw.reading.markdown.includes('`' + src + '`')), d.at + ' and its texts agree on ' + src);
-  const S = at((n) => n.label === 'S'), LP = at((n) => n.label === 'LP'), NP = at((n) => n.label === 'NP' && n.children.length === 2);
-  states(S[1], 'greet(x₁,s)'); states(S[2], '¬sleep(x₂)'); states(LP[0], 'λx₁ . greet(x₁,s)'); states(NP[0], 'λx.elf(x) ∧ greet(x,s)'); states(NP[0], 'λx . elf(x) ∧ greet(x,s)');
-  states(root.children[1], 'λx.∃y.wizard(y) ∧ ¬sleep(y) ∧ greet(x,y)'); states(root.children[1].children[0], 'λQ . λx . Q(λy . greet(x,y))');
+  const S = at((n) => n.label === 'S'), NP = at((n) => n.label === 'NP' && n.children.length === 2);
+  states(S[1], 'greet(x₁,s)', full); states(S[2], '¬sleep(x₂)', full); states(NP[0], 'λx.elf(x) ∧ greet(x,s)', full);
+  states(root.children[1], 'λx.∃y.wizard(y) ∧ ¬sleep(y) ∧ greet(x,y)', full); states(root.children[1].children[0], 'λQ . λx . Q(λy . greet(x,y))', full);
 }
 
 // a formula the notes give for a word is that of the lexicon

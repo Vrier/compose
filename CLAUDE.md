@@ -320,7 +320,8 @@ an open book; a search has the short name (`BookTag`). A new book needs an entry
 
 `compose/sample-exercise.js`, a script outside `compose/exercises`. `test/getting-started.mjs`
 works it and checks its notes. Its ids carry visitors' work (`d` and `d1` are gone and not used
-again, S195). The last exercise, `e1`, is a long tree with a type shift; the help page
+again, S195). `r1` has the first relative clause (S200), and the last exercise, `e1`, is a long
+tree with a type shift; the help page
 `build/help-guides-body.html` and its two videos follow the first and the third item. The
 notes show no web links (`\href{#…}` goes to an exercise only), so other worksheets are named
 by their codes.
