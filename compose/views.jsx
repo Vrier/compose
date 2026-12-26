@@ -1643,6 +1643,11 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const [hintStage, setHintStage] = useState(0);
   hintStageRef.current = hintStage;
   useEffect(() => { setHintStage(0); }, [problem]);
+  // S201: a phone shows one hint at a time, the newest once it is asked for, and folds it to one line
+  const [hintAt, setHintAt] = useState(0);
+  const [hintOpen, setHintOpen] = useState(true);
+  const hintsOut = hintList ? Math.min(hintStage, hintList.length) : 0;
+  useEffect(() => { if (hintStage > 0) { setHintAt(hintsOut - 1); setHintOpen(hintStage <= hintsOut); } }, [hintStage]);
   const allDone = allNodesDone && rootDone;
   // S136: what Settings asks of the tree on the screen: its LaTeX, once it is
   // finished, and the whole of it to take a picture of, which on a phone stands
@@ -2470,7 +2475,24 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         </div>
         {beforeReset && !shown && <ResetNotice what="derivation" onUndo={undoReset} />}
         {mismatchNote && <p className="prob-sent-text mismatch-note">{mismatchNote}</p>}
-        {hintList && hintStage > 0 && (
+        {hintList && hintStage > 0 && phone && (() => {
+          const at = Math.min(hintAt, hintsOut - 1), turn = (to) => { setHintAt(to); setLive('Hint ' + (to + 1) + '. ' + hintList[to]); };
+          return (
+            <div className="hint-one" role="group" aria-label="Hints">
+              <div className="hint-head">
+                <button type="button" className="hint-fold" aria-expanded={hintOpen} aria-controls="hint-body" onClick={() => setHintOpen(!hintOpen)}>
+                  <span className="fi">{ico('lightbulb', 16)}</span><b>Hint {at + 1} of {hintList.length}</b><span className="hint-chev">{ico(hintOpen ? 'chevron-down' : 'chevron-right', 18)}</span>
+                </button>
+                {hintOpen && hintsOut > 1 && <>
+                  <button type="button" className="hint-turn" aria-label="Previous hint" disabled={at === 0} onClick={() => turn(at - 1)}>{ico('chevron-left', 18)}</button>
+                  <button type="button" className="hint-turn" aria-label="Next hint" disabled={at === hintsOut - 1} onClick={() => turn(at + 1)}>{ico('chevron-right', 18)}</button>
+                </>}
+              </div>
+              <div id="hint-body" className="hint-body" hidden={!hintOpen}><Glossed text={hintList[at]} /></div>
+            </div>
+          );
+        })()}
+        {hintList && hintStage > 0 && !phone && (
           <div className="hint-list">
             {hintList.slice(0, Math.min(hintStage, hintList.length)).map((h, i) => (
               <div key={i} className="feedback info hint-item"><span className="fi">{ico('lightbulb', 16)}</span><span><b>Hint {i + 1}.</b> <Glossed text={h} /></span></div>

@@ -1651,6 +1651,14 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 /* S10 (W15): hints + latex */
 .hint-list { margin: 8px 0 4px; display: flex; flex-direction: column; gap: 6px; }
 .hint-item { font-size: 13.5px; }
+/* S201: the hints on a phone, one at a time under a line that folds them */
+.hint-one { margin: 8px 0 4px; border-radius: 10px; background: var(--panel-2); color: var(--ink-soft); text-align: left; }
+.hint-head { display: flex; align-items: center; }
+.hint-fold { flex: 1 1 auto; display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 12px; border: 0; background: none; color: inherit; font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+.hint-fold .fi, .hint-chev { display: inline-flex; color: var(--accent-ink); }
+.hint-turn { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--accent-ink); cursor: pointer; }
+.hint-turn:disabled { opacity: 0.35; cursor: default; }
+.hint-body { padding: 0 14px 12px 37px; font-size: 14px; line-height: 1.45; }
 
 /* S11 (W16): scratchpad — a page since S37 (prototype: dashed 10px-radius
    area under a kicker + title head; crumb/back via the shared scaffold) */
@@ -17133,6 +17141,15 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   useEffect(() => {
     setHintStage(0);
   }, [problem]);
+  const [hintAt, setHintAt] = useState(0);
+  const [hintOpen, setHintOpen] = useState(true);
+  const hintsOut = hintList ? Math.min(hintStage, hintList.length) : 0;
+  useEffect(() => {
+    if (hintStage > 0) {
+      setHintAt(hintsOut - 1);
+      setHintOpen(hintStage <= hintsOut);
+    }
+  }, [hintStage]);
   const allDone = allNodesDone && rootDone;
   React.useLayoutEffect(() => {
     if (!stageApi) return;
@@ -18009,7 +18026,13 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     return /* @__PURE__ */ React.createElement("details", { className: "ph-more", onClick: (e) => {
       if (e.target.closest && e.target.closest(".ph-more-menu button")) e.currentTarget.removeAttribute("open");
     } }, /* @__PURE__ */ React.createElement("summary", { className: "btn-ghost ph-more-btn", "aria-label": "More: truth conditions, reset, hints" }, "\u22EF"), /* @__PURE__ */ React.createElement("div", { className: "ph-more-menu" }, headActions));
-  })()), beforeReset && !shown && /* @__PURE__ */ React.createElement(ResetNotice, { what: "derivation", onUndo: undoReset }), mismatchNote && /* @__PURE__ */ React.createElement("p", { className: "prob-sent-text mismatch-note" }, mismatchNote), hintList && hintStage > 0 && /* @__PURE__ */ React.createElement("div", { className: "hint-list" }, hintList.slice(0, Math.min(hintStage, hintList.length)).map((h, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "feedback info hint-item" }, /* @__PURE__ */ React.createElement("span", { className: "fi" }, ico("lightbulb", 16)), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("b", null, "Hint ", i + 1, "."), " ", /* @__PURE__ */ React.createElement(Glossed, { text: h }))))), /* @__PURE__ */ React.createElement("div", { className: "prob-instr" }, problem.instructions && /* @__PURE__ */ React.createElement("span", { className: "prob-sent-text" }, problem.instructions), store ? /* @__PURE__ */ React.createElement(
+  })()), beforeReset && !shown && /* @__PURE__ */ React.createElement(ResetNotice, { what: "derivation", onUndo: undoReset }), mismatchNote && /* @__PURE__ */ React.createElement("p", { className: "prob-sent-text mismatch-note" }, mismatchNote), hintList && hintStage > 0 && phone && (() => {
+    const at = Math.min(hintAt, hintsOut - 1), turn = (to) => {
+      setHintAt(to);
+      setLive("Hint " + (to + 1) + ". " + hintList[to]);
+    };
+    return /* @__PURE__ */ React.createElement("div", { className: "hint-one", role: "group", "aria-label": "Hints" }, /* @__PURE__ */ React.createElement("div", { className: "hint-head" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "hint-fold", "aria-expanded": hintOpen, "aria-controls": "hint-body", onClick: () => setHintOpen(!hintOpen) }, /* @__PURE__ */ React.createElement("span", { className: "fi" }, ico("lightbulb", 16)), /* @__PURE__ */ React.createElement("b", null, "Hint ", at + 1, " of ", hintList.length), /* @__PURE__ */ React.createElement("span", { className: "hint-chev" }, ico(hintOpen ? "chevron-down" : "chevron-right", 18))), hintOpen && hintsOut > 1 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { type: "button", className: "hint-turn", "aria-label": "Previous hint", disabled: at === 0, onClick: () => turn(at - 1) }, ico("chevron-left", 18)), /* @__PURE__ */ React.createElement("button", { type: "button", className: "hint-turn", "aria-label": "Next hint", disabled: at === hintsOut - 1, onClick: () => turn(at + 1) }, ico("chevron-right", 18)))), /* @__PURE__ */ React.createElement("div", { id: "hint-body", className: "hint-body", hidden: !hintOpen }, /* @__PURE__ */ React.createElement(Glossed, { text: hintList[at] })));
+  })(), hintList && hintStage > 0 && !phone && /* @__PURE__ */ React.createElement("div", { className: "hint-list" }, hintList.slice(0, Math.min(hintStage, hintList.length)).map((h, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "feedback info hint-item" }, /* @__PURE__ */ React.createElement("span", { className: "fi" }, ico("lightbulb", 16)), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("b", null, "Hint ", i + 1, "."), " ", /* @__PURE__ */ React.createElement(Glossed, { text: h }))))), /* @__PURE__ */ React.createElement("div", { className: "prob-instr" }, problem.instructions && /* @__PURE__ */ React.createElement("span", { className: "prob-sent-text" }, problem.instructions), store ? /* @__PURE__ */ React.createElement(
     ReadingSlots,
     {
       slots: Rd.slots(problem, set, store.found),

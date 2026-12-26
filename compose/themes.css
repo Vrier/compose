@@ -1526,6 +1526,14 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 /* S10 (W15): hints + latex */
 .hint-list { margin: 8px 0 4px; display: flex; flex-direction: column; gap: 6px; }
 .hint-item { font-size: 13.5px; }
+/* S201: the hints on a phone, one at a time under a line that folds them */
+.hint-one { margin: 8px 0 4px; border-radius: 10px; background: var(--panel-2); color: var(--ink-soft); text-align: left; }
+.hint-head { display: flex; align-items: center; }
+.hint-fold { flex: 1 1 auto; display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 12px; border: 0; background: none; color: inherit; font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+.hint-fold .fi, .hint-chev { display: inline-flex; color: var(--accent-ink); }
+.hint-turn { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--accent-ink); cursor: pointer; }
+.hint-turn:disabled { opacity: 0.35; cursor: default; }
+.hint-body { padding: 0 14px 12px 37px; font-size: 14px; line-height: 1.45; }
 
 /* S11 (W16): scratchpad — a page since S37 (prototype: dashed 10px-radius
    area under a kicker + title head; crumb/back via the shared scaffold) */
