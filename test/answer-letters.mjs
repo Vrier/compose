@@ -36,7 +36,7 @@ for (const f of fs.readdirSync(path.join(SRC, 'exercises')).filter((x) => x.ends
 }
 const demo = setOf(window.COMPOSE_SAMPLE.text, 'sample'), b1 = demo.groups[1].problems[0];
 const L = F.answerLetters(demo, F.parseTree(b1.tree));
-ok(L.vars.join(' ') === 'x y z P p' || L.vars.join(' ') === 'x y z P', 'the variables of Getting Started: ' + L.vars.join(' '));
+ok(L.vars.join(' ') === 'x y z P Q', 'the variables of Getting Started: ' + L.vars.join(' '));
 ok(L.names.join(' ') === 'f g', 'Frodo and Gandalf, and not Sam: ' + L.names.join(' '));
 ok(trees > 700, 'the library was read: ' + trees);
 ok(most <= 24, 'no exercise has more keys than fit: ' + most);
