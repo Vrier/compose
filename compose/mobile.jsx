@@ -188,7 +188,7 @@ function mapTextWidth(text, font) {
   return mapPen.measureText(text).width;
 }
 function mapWord(node, most) {
-  const w = window.LCFormat.plainLeaf(node.word);
+  const w = window.LCFormat.plainLeaf(node.word).replace(/_[A-Z]{2,}$/, '');
   const tr = w.match(/^t_?(\d+)$/i);
   const t = Array.from(tr ? 't' + tr[1] : w.replace(/_/g, ' '));
   return t.length > most ? t.slice(0, most - 1).join('') + '…' : t.join('');

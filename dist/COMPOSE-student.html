@@ -3982,6 +3982,7 @@ html.kb-up .sheet-backdrop { inset: auto; left: 0; right: 0; top: var(--vvt, 0);
 .ty-cat { font-family: var(--serif, Spectral, Georgia, serif); font-style: normal; color: var(--muted); white-space: nowrap; }
 .cat-w { white-space: nowrap; }
 .tree-wrap:not(.ft-tree) .ty-cat { display: inline-block; width: min-content; white-space: normal; text-align: center; line-height: 1.15; }
+.leaf-ft { font-style: normal; font-weight: 500; font-size: 0.62em; letter-spacing: 0.02em; margin-left: 1px; line-height: 0; }
 .leaf-ix { font-style: italic; font-weight: 500; font-size: 0.82em; margin-left: 1px; line-height: 0; }
 .lex-type .ty-cat { font-size: 13px; }
 
@@ -8599,6 +8600,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     const m = set && set.idiom ? String(word || '').match(/^(.+)_([A-Za-z][A-Za-z0-9'’]*)$/) : null;
     return m && set.lex[m[1]] && set.typeEnv[m[2]] !== undefined ? { word: m[1], index: m[2] } : null;
   }
+  // S197: be_PROG and have_PERF, which the book writes be[PROG] and have[PERF] with
+  // the brackets below the line; one word of the lexicon, with no index
+  function slFeature(set, word) {
+    const m = set && set.idiom ? String(word || '').match(/^(.+)_([A-Z]{2,})$/) : null;
+    return m && set.lex[word] ? { word: m[1], feature: '[' + m[2] + ']' } : null;
+  }
+  // The word of a leaf as text, for a list or a spoken line
+  const leafText = (set, word) => { const x = slIndexed(set, word) || slFeature(set, word); return x ? x.word + (x.feature || '') : plainLeaf(word); };
   const slShow = (m) => E.slToStr(m.term);
   const slIsA = (m) => SL_CAT_NAME[slCategory(m)] || 'not an expression of SL';
 
@@ -8629,6 +8638,18 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       return { f: f.term, a: a.term, text, ok: !!one.ok, why: one.ok
         ? text + ' is well formed: ' + one.keeps + ', and ' + slShow(a) + ' is ' + slIsA(a) + '.' : one.reason };
     });
+  }
+  // S197: is a formula the one a rule writes? Bound variables may have other
+  // letters, and the parts of ⊓ and & may stand in another order or without the inner
+  // brackets, as the book prints them. Nothing is unfolded: a formula that is
+  // equivalent by the meaning of a quantifier or of ⊓ is another formula.
+  function sameSL(a, b) {
+    const plain = (e) => {
+      if (!e || typeof e !== 'object') return e;
+      if (e.t === 'bin' && e.op === '⊓') return { t: 'bin', op: '⊕', l: plain(e.l), r: plain(e.r) };   // SL has no ⊕, which the engine compares in any order
+      const out = Array.isArray(e) ? [] : {}; for (const k of Object.keys(e)) out[k] = plain(e[k]); return out;
+    };
+    try { return E.alphaEqualAC(plain(a), plain(b)); } catch (e) { return false; }
   }
   // S168: what is wrong with an answer to a step by Merge, PredCon or Conjunction.
   // `answer` is a term that reads and is not the translation; `parts` are the
@@ -8792,33 +8813,45 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   /* ---- a formula of SL in words (S165) -------------------------------------
      From the lexicon entries' own `inWords`: "{2} visited {1}", where {1} is the
      argument written first. Where a predicate has none, there are no words. */
+  // S197: two formulas that differ in what a quantifier has in its scope read
+  // differently. Where a conjunction has a quantifier or a negation in it, "both"
+  // says where it starts, and in a restrictor it stands in round brackets, which
+  // say where it ends. A name reads as its
+  // entry's `inWords`, where it has one.
   const SL_WORDS = { Event: '{1} is an event', State: '{1} is a state' };
-  const SL_Q_WORDS = { '∀': (u, a, b) => 'for every ' + u + ' such that ' + a + ', ' + b, '∃': (u, a, b) => 'for some ' + u + ' such that ' + a + ', ' + b,
-    No: (u, a, b) => 'for no ' + u + ' such that ' + a + ', ' + b, The: (u, a, b) => 'for the one ' + u + ' such that ' + a + ', ' + b };
+  const SL_Q_WORDS = { '∀': 'every', '∃': 'some', No: 'no', The: 'the one' };
   function slWords(term, set) {
-    const says = {};
-    (set.lexList || []).forEach((e) => { if (e.inWords && e.term && e.term.t === 'sym') says[e.term.name] = e.inWords; });
+    const says = {}, names = {};
+    (set.lexList || []).forEach((e) => { if (e.inWords && e.term && e.term.t === 'sym') (e.type === 'e' ? names : says)[e.term.name] = e.inWords; });
+    // { text, joined: a conjunction, deep: a quantifier or a negation in it, both: said with "both" }
     const say = (e) => {
       if (!e) return null;
       if (E.slIsQuantified(e)) {
         const q = SL_Q_WORDS[E.slQuantLabel(e.fn.fn.name)], a = say(e.fn.arg.body), u = e.fn.arg.v;
         const b = say(e.arg.v === u ? e.arg.body : E.normalize(E.App(e.arg, E.Sym(u))));
-        return q && a && b ? q(u, a, b) : null;
+        return q && a && b ? { text: 'for ' + q + ' ' + u + ' such that ' + (a.deep ? '(' + a.text + ')' : a.text) + ', ' + scoped(b), deep: true } : null;
       }
-      if (e.t === 'not') { const a = say(e.e); return a && 'it is not the case that ' + a; }
-      if (e.t === 'bin' && e.op === '∧') { const a = say(e.l), b = say(e.r); return a && b ? a + ' and ' + b : null; }
+      if (e.t === 'not') { const a = say(e.e); return a && { text: 'it is not the case that ' + scoped(a), deep: true }; }
+      if (e.t === 'bin' && e.op === '∧') return joined(say(e.l), say(e.r));
       if (e.t !== 'app') return null;
       const args = []; let h = e;
       while (h.t === 'app') { args.unshift(h.arg); h = h.fn; }
-      if (h.t === 'bin' && h.op === '⊓' && args.length === 1) { const a = say(E.App(h.l, args[0])), b = say(E.App(h.r, args[0])); return a && b ? a + ' and ' + b : null; }
+      if (h.t === 'bin' && h.op === '⊓' && args.length === 1) return joined(say(E.App(h.l, args[0])), say(E.App(h.r, args[0])));
       if (h.t === 'lam') return say(E.normalize(e));
       const form = h.t === 'sym' ? says[h.name] || SL_WORDS[h.name] : null;
       if (!form || args.some((x) => x.t !== 'sym') || (form.match(/\{\d\}/g) || []).length !== args.length) return null;
-      return form.replace(/\{(\d)\}/g, (m, i) => (args[i - 1] ? args[i - 1].name : m));
+      return { text: form.replace(/\{(\d)\}/g, (m, i) => (args[i - 1] ? names[args[i - 1].name] || args[i - 1].name : m)).replace(/^you is\b/, 'you are') };
+    };
+    const scoped = (x) => (x.joined && x.deep && !x.both ? 'both ' : '') + x.text;
+    const joined = (a, b) => {
+      if (!a || !b) return null;
+      // a first part that ends in a scope would take the second into it
+      if (a.deep) return { text: 'both ' + a.text + ', and ' + scoped(b), joined: true, both: true, deep: true };
+      return { text: a.text + ' and ' + (b.both ? '(' + b.text + ')' : b.text), joined: true, deep: b.deep };
     };
     const out = set && set.idiom === 'aps' ? say(term) : null;
     // a variable keeps its small letter at the start
-    return out ? (/^\p{Ll}\S/u.test(out) ? out[0].toUpperCase() + out.slice(1) : out) + '.' : null;
+    return out ? (/^\p{Ll}\S/u.test(out.text) ? out.text[0].toUpperCase() + out.text.slice(1) : out.text) + '.' : null;
   }
   // The rule chooser for any worksheet. The default idiom keeps candidateRules,
   // with the index leaf of a λ-binder node left to the view as before.
@@ -8906,6 +8939,21 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     siteParent.children[siteParent.children.findIndex((c) => c.id === siteId)] = adjoined;
     tree.__qrIndex = k;
     return tree;
+  }
+
+  // S197: a raising out of a relative clause or out of a conjunction, both prohibited
+  // in the aps idiom ((3.27), (3.35)). The path runs from where a phrase has landed
+  // to the copy it left. { from: 'relative' | 'conjunction', node } or null.
+  function islandCrossedSL(root, set) {
+    let out = null;
+    const marks = (n, kind) => (n.children || []).some((c) => { const l = !(c.children && c.children.length) && slLeaf(c, set); return !!l && l.marker === kind; });
+    const under = (n, id) => (n.id === id ? [n] : (n.children || []).reduce((got, c) => { if (got) return got; const p = under(c, id); return p && [n].concat(p); }, null));
+    (function walkTree(n) {
+      const k = /^qradj-(\d+)$/.exec(String(n.id)), path = k && !out ? under(n.children[1], 'qrv-' + k[1]) : null;
+      if (path) path.slice(0, -1).forEach((at) => { if (out) return; const from = marks(at, 'rel') ? 'relative' : marks(at, 'and') ? 'conjunction' : null; if (from) out = { from, node: n.children[0] }; });
+      (n.children || []).forEach(walkTree);
+    })(root);
+    return out;
   }
 
   // "label: formula" → its two halves. In the aps notation the label ends at the
@@ -9193,8 +9241,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       }
       // S165: how the predicate reads in a sentence, for `slWords`
       if (e.inWords !== undefined) {
-        if (set.idiom === 'aps' && typeof e.inWords === 'string' && /\{1\}/.test(e.inWords)) entry.inWords = e.inWords;
-        else diag('warn', 'lexicon[' + li + '].inWords', (words.join(', ') || '(no words)') + ': "inWords" is a phrase with {1} in it, for the first argument, on a worksheet of the aps idiom');
+        if (set.idiom === 'aps' && typeof e.inWords === 'string' && e.inWords.trim() && (type === 'e' ? !/[{}]/.test(e.inWords) : /\{1\}/.test(e.inWords))) entry.inWords = e.inWords;
+        else diag('warn', 'lexicon[' + li + '].inWords', (words.join(', ') || '(no words)') + ': "inWords" is a phrase with {1} in it, for the first argument, or the words for a name, on a worksheet of the aps idiom');
       }
       // S187: one of several entries for its words, among which the student chooses
       if (e.alternative !== undefined && e.alternative !== false) {
@@ -9308,6 +9356,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
               for (const x of typedLeafIssues(set, troot)) diag('error', ipath + '.tree', x.msg.replace(/`/g, ''));
             } catch (ex) { diag('error', ipath + '.tree', 'tree does not parse: ' + ex.message); }
           }
+          if (item.equivalents !== undefined && !Array.isArray(item.equivalents)) diag('warn', ipath + '.equivalents', 'must be a list of formulas');
+          else (item.equivalents || []).forEach((ts, ti) => { const r = readTarget(set, ts); if (!r.term) diag('error', ipath + '.equivalents[' + ti + ']', 'the formula does not parse: ' + (r.err || '')); });
+          if (item.crossesIsland !== undefined && (typeof item.crossesIsland !== 'boolean' || set.idiom !== 'aps')) diag('warn', ipath + '.crossesIsland', 'is true or false, on a worksheet of the aps idiom');
           tgts.forEach((ts, ti) => {
             const r = readTarget(set, ts);
             if (!r.term) diag('error', ipath + '.targets[' + ti + ']', 'target does not parse, so the grader could not check answers against it: ' + (r.err || ''));
@@ -9324,6 +9375,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
           targetsRoutes: item.targetsRoutes === 'both' ? 'both' : undefined,
           // S91: the author's mark for a structure designed not to compose
           composes: item.composes === false ? false : undefined,
+          // S197: further formulas accepted for the meaning of the targets, and the mark
+          // of a reading that only a raising out of an island gives
+          equivalents: Array.isArray(item.equivalents) && item.equivalents.length ? item.equivalents.filter((x) => typeof x === 'string' && x.trim()) : undefined,
+          crossesIsland: item.crossesIsland === true && set.idiom === 'aps' ? true : undefined,
           targets: tgts.length ? tgts : undefined });
       });
       set.groups.push(group);
@@ -9676,7 +9731,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       if (node.children && node.children.length) {
         parts.push('\\cnode{' + latexTextEscape(node.label || '·') + '}');
       } else {
-        const ix = E.notation() === 'aps' && String(node.word || '').match(/^(.+)_([a-z]['’]?)$/);   // S159: every_x
+        const ix = E.notation() === 'aps' && (String(node.word || '').match(/^(.+)_([a-z]['’]?)$/)   // S159: every_x
+          || String(node.word || '').replace(/_([A-Z]{2,})$/, '_\\text{[$1]}').match(/^(.+)_(\\text\{\[[A-Z]+\]\})$/));   // S197: be_PROG
         parts.push('\\textit{' + latexTextEscape(ix ? ix[1] : (node.word && plainLeaf(node.word)) || node.label || '') + '}' + (ix ? '$_{' + ix[2].replace('’', "'") + '}$' : ''));
       }
       if (m && m.term != null) {
@@ -9701,7 +9757,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   // Universal module footer (W13f): mirror of engine.js.
   const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, solveShifted, applicable, candidateRules, inferType, expandList, refreshVars, SHIFTERS, shiftersOf, shifterOf, readOwnShift, readShiftType, matchType, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, applyQR, derivationToLaTeX,
     // the aps idiom (S86)
-    candidateRulesFor, slLeaf, slOrders, slWhyNot, slWords, slIndexed, slCategory, slKind, SL_CAT_NAME, SL_CAT_SHORT, SL_RULES, raisableSL, raisedSL, toRaiseSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
+    candidateRulesFor, slLeaf, slOrders, slWhyNot, slWords, slIndexed, slFeature, leafText, sameSL, slCategory, slKind, SL_CAT_NAME, SL_CAT_SHORT, SL_RULES, raisableSL, raisedSL, toRaiseSL, landingSitesSL, applyQRSL, islandCrossedSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
     // Lambda Calculator files (S91)
     isLC, parseIn, printIn, traceOf, treeIndexOf: indexOf, isVacuous, indexTypes, indexVar, plainLeaf, typedLeafIssues, leafMeaning, candidateFC, candidateEFA,
     readType, typeAlphaEqual, conversionStep, LBD_MESSAGE, compositionReach, waysOn,
@@ -10557,7 +10613,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   // trace left free, which is the usual reason where a binder had to be raised.
   // `targets` are the exercise's own strings.
   // `picked` has the words in the tree with several entries, which the student chose among (S187)
-  function unmatched(set, term, targets, allow, picked) {
+  // `island` is { from, phrase }: a phrase was raised out of a relative clause or a
+  // conjunction, which the book prohibits (S197). The formula may still be
+  // equivalent to the target, so nothing is said of its meaning.
+  function unmatched(set, term, targets, allow, picked, island) {
     const lead = 'That is a complete derivation, but the result doesn\u2019t match the intended meaning. ';
     const a = allow || {}, shifts = Object.keys(a.shift || {}).some((k) => a.shift[k]);
     let free = null;
@@ -10569,6 +10628,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     if (free) {
       const name = free.replace(/\d/g, (d) => '\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089'[d]);
       return lead + '\u201c' + name + '\u201d is free in it: nothing binds it.' + (a.qr ? ' A phrase raised above it would.' : '');
+    }
+    if (island) {
+      const rel = island.from === 'relative';
+      return 'That is a complete derivation, but ' + island.phrase + ' has been raised out of a ' + (rel ? 'relative clause' : 'conjunction') + ', and movement out of a ' + (rel ? 'relative clause' : 'conjunction') + ' is prohibited. '
+        + (rel ? 'Adjoin it to a node inside the clause.' : 'Adjoin it to a node inside its own conjunct.');
     }
     if (picked && picked.length) {
       const names = picked.map((w) => '\u201c' + w + '\u201d'), which = names.length < 2 ? names[0] : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
@@ -10914,7 +10978,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     if (!isLeaf(n)) return n.children.reduce((a, c) => a.concat(wordsOf(set, c)), []);
     const w = F.plainLeaf(n.word), t = w.match(/^t_?(\d+)$/i);
     if (!w || /^\d+$/.test(w)) return [];
-    return [t ? 't' + sub(t[1]) : (set && set.idiom ? w.replace(/_[A-Za-z]['’]?$/, '') : w).replace(/_/g, ' ')];
+    return [t ? 't' + sub(t[1]) : (set && set.idiom ? w.replace(/_(?:[A-Za-z]['’]?|[A-Z]{2,})$/, '') : w).replace(/_/g, ' ')];
   }
   // the index a daughter carries, and the index of a trace or an indexed pronoun
   const indexOf = (set, n) => (isLeaf(n) && n.word ? F.treeIndexOf(set, n) : null);
@@ -13997,8 +14061,8 @@ function TypeBadge({ type, m, className }) {
   );
 }
 function LeafWord({ set, word }) {
-  const ix = window.LCFormat.slIndexed(set, word);
-  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Notation, { ...E.wordSource(ix ? ix.word : word) }), ix && /* @__PURE__ */ React.createElement("sub", { className: "leaf-ix" }, ix.index));
+  const ix = window.LCFormat.slIndexed(set, word), ft = ix ? null : window.LCFormat.slFeature(set, word);
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Notation, { ...E.wordSource(ix ? ix.word : ft ? ft.word : word) }), ix && /* @__PURE__ */ React.createElement("sub", { className: "leaf-ix" }, ix.index), ft && /* @__PURE__ */ React.createElement("sub", { className: "leaf-ft" }, ft.feature));
 }
 const PALETTE_GROUPS = [
   // S81: `alias` is what can be TYPED. The Ctrl codes stay as a second route,
@@ -14318,7 +14382,7 @@ function mapTextWidth(text, font) {
   return mapPen.measureText(text).width;
 }
 function mapWord(node, most) {
-  const w = window.LCFormat.plainLeaf(node.word);
+  const w = window.LCFormat.plainLeaf(node.word).replace(/_[A-Z]{2,}$/, "");
   const tr = w.match(/^t_?(\d+)$/i);
   const t = Array.from(tr ? "t" + tr[1] : w.replace(/_/g, " "));
   return t.length > most ? t.slice(0, most - 1).join("") + "\u2026" : t.join("");
@@ -15382,6 +15446,8 @@ function leafToken(word, set) {
   if (ix !== null) return { index: ix };
   const sl = window.LCFormat.slIndexed(set, word);
   if (sl) return { word: sl.word, sub: sl.index };
+  const ft = window.LCFormat.slFeature(set, word);
+  if (ft) return { word: ft.word, feature: ft.feature };
   return { word };
 }
 function sayIn(line, stage, link, more) {
@@ -16051,7 +16117,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     if (el) el.focus();
   }, [qrPick ? qrPick.nodeId : null]);
   function nodeA11yLabel(node, m, leaf, avail, shiftable, tok) {
-    const name = leaf ? tok.pronoun ? tok.pronoun + " " + tok.trace : tok.trace ? "trace t" + tok.trace : tok.relative ? tok.relative + ", index " + tok.index : tok.index ? "index " + tok.index : tok.sub ? tok.word + ", index " + tok.sub : String(node.word || "") : node.label || "phrase";
+    const name = leaf ? tok.pronoun ? tok.pronoun + " " + tok.trace : tok.trace ? "trace t" + tok.trace : tok.relative ? tok.relative + ", index " + tok.index : tok.index ? "index " + tok.index : tok.sub ? tok.word + ", index " + tok.sub : tok.feature ? tok.word + ", " + tok.feature.replace(/\W/g, "").toLowerCase() : String(node.word || "") : node.label || "phrase";
     const bits = [(leaf ? "Leaf " : "Node ") + name];
     if (m) {
       try {
@@ -16720,7 +16786,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       trace: leaf && tok.trace && !tok.pronoun ? tok.trace : null,
       marker: leaf && isMarkerLeaf(n),
       status: m ? "done" : avail || !leaf && needsChoiceBelow(n) ? "ready" : leaf ? "leaf" : "wait",
-      label: leaf ? tok.sub ? tok.word : window.LCFormat.plainLeaf(n.word) : n.label || "\u2022",
+      label: leaf ? tok.sub ? tok.word : window.LCFormat.leafText(set, n.word) : n.label || "\u2022",
       sub: leaf ? tok.sub : null,
       span: leaf ? "" : spanOf(n, 5, set),
       a11y: nodeA11yLabel(n, m, leaf, avail, shiftable, tok) + (!leaf && stuckHere(n) ? ". This does not compose" : "") + (leaf && needsEntry(n) && !m ? writeEntryOf(n) ? ". Write its entry" : ". Choose an entry" : ""),
@@ -16736,7 +16802,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       id: n.id,
       leaf,
       status: focusStatusOf(n),
-      label: leaf ? tok.sub ? tok.word : window.LCFormat.plainLeaf(n.word).replace(/_/g, " ") : n.label || "\u2022",
+      label: leaf ? tok.sub ? tok.word : window.LCFormat.leafText(set, n.word).replace(/_/g, " ") : n.label || "\u2022",
       sub: leaf ? tok.sub : null,
       span: leaf ? "" : spanOf(n, 4, set),
       trace: leaf && tok.trace && !tok.pronoun ? tok.trace : null,
@@ -16961,6 +17027,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     setFocusId(null);
     setLive(at === null ? "Back to the derivation in hand." : "");
   }
+  function islandHere() {
+    const x = isIdiom && !problem.crossesIsland ? window.LCFormat.islandCrossedSL(root, set) : null;
+    return x && { from: x.from, phrase: x.node.label === "DP" ? "\u201C" + spanOf(x.node, 6, set) + "\u201D" : x.node.label ? "the " + x.node.label : "a phrase" };
+  }
   useEffect(() => {
     if (!allDone || hasReadings) return;
     if (answerGiven) {
@@ -16985,6 +17055,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     } else {
       matched = matchesTarget(rootMeaning, problem.targets[0]);
     }
+    if (!matched) matched = (problem.equivalents || []).some((t) => matchesTarget(rootMeaning, t) === true);
     if (matched === "target-error") {
       setSingleFb({ ok: true, targetError: true });
       study("done", { verdict: "target" });
@@ -16995,7 +17066,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       onComplete && onComplete();
     } else {
       study("done", { verdict: "missed", input: printHere(rootMeaning.term) });
-      setSingleFb({ ok: false, msg: window.ComposeFeedback.unmatched(set, rootMeaning.term, problem.targets, allow, [...new Set(layout.nodes.filter(({ node }) => hasEntries(node)).map(({ node }) => window.LCFormat.plainLeaf(node.word).replace(/_/g, " ")))]) });
+      setSingleFb({ ok: false, msg: window.ComposeFeedback.unmatched(set, rootMeaning.term, problem.targets, allow, [...new Set(layout.nodes.filter(({ node }) => hasEntries(node)).map(({ node }) => window.LCFormat.plainLeaf(node.word).replace(/_/g, " ")))], islandHere()) });
     }
   }, [allDone, answerGiven]);
   useEffect(() => {
@@ -17579,6 +17650,11 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       setFb({ kind: "bad", msg: window.ComposeFeedback.unreadable(set, val) + " A quantifier is written [\u2203x: \u2026], and \u2293 can be typed as ^." });
       return;
     }
+    if (!window.LCFormat.sameSL(parsed.ast, target.term) && E.equivAC\u03B7(parsed.ast, target.term)) {
+      said("equivalent");
+      setFb({ kind: "bad", msg: "That formula is equivalent to the one " + chosen.rule.name + " gives here, and it is written another way. " + chosen.rule.desc });
+      return;
+    }
     if (!E.equivAC\u03B7(parsed.ast, target.term)) {
       said("other");
       const parts = realChildren(node).filter((c) => !isMarkerLeaf(c)).map(getMeaning).filter(Boolean);
@@ -18134,7 +18210,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     shown && !selected && /* @__PURE__ */ React.createElement("div", { className: "reading-says" }, /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, /* @__PURE__ */ React.createElement("b", null, Rd.nameOf(problem, set, shown.t), ":"), " ", shownHow, ". This is the derivation you found."), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary reading-next", onClick: () => showReading(null) }, "Back to the derivation")),
     exNav && exNav.done && (allDone || stuckNode) && !answerGiven && !shown && !selected && !qrPick && /* @__PURE__ */ React.createElement(ExerciseOn, { nav: exNav }),
     allNodesDone && !rootDone && rootMeaning && (isIdiom ? /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, "All nodes are translated, but the sentence is not a formula. A node lower down took a rule that leaves a quantifier with no scope; reset and choose again.") : /* @__PURE__ */ React.createElement(Feedback, { kind: "info" }, "All nodes resolved, but the root is type ", /* @__PURE__ */ React.createElement(TypeBadge, { type: rootMeaning.type }), ", and the answer is type ", /* @__PURE__ */ React.createElement(TypeBadge, { type: goalType }), ". ", rootNext)),
-    selected && !qrPick && selected.mode === "view" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, "\u27E8", selected.node.label || window.LCFormat.plainLeaf(selected.node.word) || "\u2022", "\u27E9 \xB7 resolved by ", /* @__PURE__ */ React.createElement("span", { style: { color: "var(--good)", fontWeight: 600 } }, selected.m.rule)), /* @__PURE__ */ React.createElement("div", { className: "compose-line", style: { fontSize: 18 } }, /* @__PURE__ */ React.createElement(Notation, { ast: selected.m.term }), /* @__PURE__ */ React.createElement(TypeBadge, { type: selected.m.type, m: selected.m })), inWords(selected.m.term), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10 } }, shown ? null : writeEntryOf(selected.node) ? /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => openWriter(selected.node) }, "Change the entry") : hasEntries(selected.node) ? /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => chooseEntry(selected.node) }, "Choose another entry") : /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => resetNode(selected.node) }, "\u21BA Reset this node"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => {
+    selected && !qrPick && selected.mode === "view" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, "\u27E8", selected.node.label || window.LCFormat.leafText(set, selected.node.word) || "\u2022", "\u27E9 \xB7 resolved by ", /* @__PURE__ */ React.createElement("span", { style: { color: "var(--good)", fontWeight: 600 } }, selected.m.rule)), /* @__PURE__ */ React.createElement("div", { className: "compose-line", style: { fontSize: 18 } }, /* @__PURE__ */ React.createElement(Notation, { ast: selected.m.term }), /* @__PURE__ */ React.createElement(TypeBadge, { type: selected.m.type, m: selected.m })), inWords(selected.m.term), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10 } }, shown ? null : writeEntryOf(selected.node) ? /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => openWriter(selected.node) }, "Change the entry") : hasEntries(selected.node) ? /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => chooseEntry(selected.node) }, "Choose another entry") : /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => resetNode(selected.node) }, "\u21BA Reset this node"), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => {
       setSelected(null);
       setFb(null);
     } }, "Close"))),
@@ -18497,7 +18573,8 @@ function spanOf(node, maxWords, set) {
         return;
       }
       const ix = window.LCFormat.slIndexed(set, w);
-      words.push(ix ? ix.word : w);
+      const ft = ix ? null : window.LCFormat.slFeature(set, w);
+      words.push(ix ? ix.word : ft ? ft.word : w);
     } else {
       (n.children || []).forEach(walk);
     }
@@ -25369,7 +25446,7 @@ function App() {
   function renderLexEntry(e, i, foot) {
     const several = (e.words || []).filter((w) => set.lexAlts && set.lexAlts[w] && set.lexAlts[w].length > 1 && set.lexAlts[w].includes(e));
     const placeOf = (w) => set.lexAlts[w].filter((a) => a.term && a.type).indexOf(e);
-    return /* @__PURE__ */ React.createElement("div", { className: "lex-item", key: i, "data-lexrow": JSON.stringify(e.words || []), "data-lexalt": several.length ? JSON.stringify(Object.fromEntries(several.map((w) => [w.toLowerCase(), placeOf(w)]))) : void 0 }, /* @__PURE__ */ React.createElement("div", { className: "lex-word" }, e.words.join(", "), several.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "lex-one-of" }, placeOf(several[0]) + 1, " of ", set.lexAlts[several[0]].length), e.type && /* @__PURE__ */ React.createElement("span", { className: "lex-type", "data-card": catOf(e) ? "cat:" + catOf(e) : "type:" + (typeof e.type === "string" ? e.type : E.typeToStr(e.type)), ...cardStop }, /* @__PURE__ */ React.createElement(TypeBadge, { type: e.type, m: e }))), e.term && /* @__PURE__ */ React.createElement("div", { className: "lex-den" }, /* @__PURE__ */ React.createElement(Notation, { ast: e.term })), !e.term && e.kind && /* @__PURE__ */ React.createElement("div", { className: "lex-den", style: { fontSize: 13, color: "var(--muted)" } }, e.kind === "pronoun" ? "Pronoun: translates as its index" : e.kind === "relative" ? "Relative pronoun: read by RelPro" : "Read by Conjunction"), foot);
+    return /* @__PURE__ */ React.createElement("div", { className: "lex-item", key: i, "data-lexrow": JSON.stringify(e.words || []), "data-lexalt": several.length ? JSON.stringify(Object.fromEntries(several.map((w) => [w.toLowerCase(), placeOf(w)]))) : void 0 }, /* @__PURE__ */ React.createElement("div", { className: "lex-word" }, e.words.map((w) => window.LCFormat.leafText(set, w)).join(", "), several.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "lex-one-of" }, placeOf(several[0]) + 1, " of ", set.lexAlts[several[0]].length), e.type && /* @__PURE__ */ React.createElement("span", { className: "lex-type", "data-card": catOf(e) ? "cat:" + catOf(e) : "type:" + (typeof e.type === "string" ? e.type : E.typeToStr(e.type)), ...cardStop }, /* @__PURE__ */ React.createElement(TypeBadge, { type: e.type, m: e }))), e.term && /* @__PURE__ */ React.createElement("div", { className: "lex-den" }, /* @__PURE__ */ React.createElement(Notation, { ast: e.term })), !e.term && e.kind && /* @__PURE__ */ React.createElement("div", { className: "lex-den", style: { fontSize: 13, color: "var(--muted)" } }, e.kind === "pronoun" ? "Pronoun: translates as its index" : e.kind === "relative" ? "Relative pronoun: read by RelPro" : "Read by Conjunction"), foot);
   }
   function renderLexKeys() {
     return /* @__PURE__ */ React.createElement("div", { className: "lex-kbd-ref" }, /* @__PURE__ */ React.createElement("div", { className: "panel-head", style: { marginTop: 8 } }, "Entering symbols"), /* @__PURE__ */ React.createElement("div", { className: "ref-row" }, (set && set.idiom === "aps" ? SL_REF_KEYS : REF_KEYS).map((r) => /* @__PURE__ */ React.createElement("div", { className: "ref-key", key: r.g }, /* @__PURE__ */ React.createElement("span", { className: "g" }, r.g), r.n, /* @__PURE__ */ React.createElement("span", { className: "k" }, r.k)))), /* @__PURE__ */ React.createElement("div", { style: { padding: "0 18px 22px", fontSize: 12.5, color: "var(--muted)", lineHeight: 1.5 } }, set && set.idiom === "aps" ? /* @__PURE__ */ React.createElement(React.Fragment, null, "Write a quantifier as ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "[exists x: Dish(x)]"), "; ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "^"), ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "&"), ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "~"), " and the words ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "forall"), ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "exists"), ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "lambda"), " convert as you type.") : /* @__PURE__ */ React.createElement(React.Fragment, null, "Type binder letters before a variable (", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "Lx"), " \u2192 \u03BBx). ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "&"), ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "~"), ", ", /* @__PURE__ */ React.createElement("span", { className: "mono" }, "->"), " convert as you type.")));

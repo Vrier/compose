@@ -174,8 +174,8 @@ function TypeBadge({ type, m, className }) {
 
 // S159: the word of a leaf, with the index the book writes below it (every_x)
 function LeafWord({ set, word }) {
-  const ix = window.LCFormat.slIndexed(set, word);
-  return <><Notation {...E.wordSource(ix ? ix.word : word)} />{ix && <sub className="leaf-ix">{ix.index}</sub>}</>;
+  const ix = window.LCFormat.slIndexed(set, word), ft = ix ? null : window.LCFormat.slFeature(set, word);   // S197: be[PROG]
+  return <><Notation {...E.wordSource(ix ? ix.word : ft ? ft.word : word)} />{ix && <sub className="leaf-ix">{ix.index}</sub>}{ft && <sub className="leaf-ft">{ft.feature}</sub>}</>;
 }
 
 /* clickable symbol reference / palette */

@@ -281,7 +281,7 @@
     {
       "id": "B",
       "title": "B. A quantifier inside the relative clause (exercise (3.27), §3.3.3)",
-      "instructions": "Movement out of a relative clause is prohibited, so the phrase inside the clause is adjoined to the VP that is the sister of who. The larger phrase is adjoined to the VP of the sentence. In the second tree that VP is under not, and any keeps its phrase there (§3.3.3). The first formula is the one in exercise (3.27).",
+      "instructions": "Movement out of a relative clause is prohibited, so the phrase inside the clause is adjoined to the VP that is the sister of who. The larger phrase is adjoined to the VP of the sentence. In the second tree that VP is under not, and any keeps its phrase there (§3.3.3). The first formula is the one in exercise (3.27), which leaves out the brackets around Man ⊓ From(Belgium).",
       "derivations": [
         {
           "id": "d1",
@@ -320,7 +320,8 @@
           "tree": "[.VP [.DP a_y [.NP student [.VP who_z [.VP z [.V′ solved [.DP every_x problem ] ] ] ] ] ] was-included-in-our-survey ]",
           "targets": [
             "[∀x: Problem(x)]([∃y: (Student ⊓ λz.Solved(x)(z))(y)](IncludedInSurvey(y)))"
-          ]
+          ],
+          "crossesIsland": true
         }
       ]
     },

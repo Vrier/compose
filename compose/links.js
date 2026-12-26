@@ -122,7 +122,7 @@
     if (!isLeaf(n)) return n.children.reduce((a, c) => a.concat(wordsOf(set, c)), []);
     const w = F.plainLeaf(n.word), t = w.match(/^t_?(\d+)$/i);
     if (!w || /^\d+$/.test(w)) return [];
-    return [t ? 't' + sub(t[1]) : (set && set.idiom ? w.replace(/_[A-Za-z]['’]?$/, '') : w).replace(/_/g, ' ')];
+    return [t ? 't' + sub(t[1]) : (set && set.idiom ? w.replace(/_(?:[A-Za-z]['’]?|[A-Z]{2,})$/, '') : w).replace(/_/g, ' ')];
   }
   // the index a daughter carries, and the index of a trace or an indexed pronoun
   const indexOf = (set, n) => (isLeaf(n) && n.word ? F.treeIndexOf(set, n) : null);

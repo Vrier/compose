@@ -131,6 +131,8 @@ function leafToken(word, set) {
   if (ix !== null) return { index: ix };
   const sl = window.LCFormat.slIndexed(set, word);   // S159: every_x
   if (sl) return { word: sl.word, sub: sl.index };
+  const ft = window.LCFormat.slFeature(set, word);   // S197: be_PROG
+  if (ft) return { word: ft.word, feature: ft.feature };
   return { word };
 }
 
@@ -823,7 +825,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   // Plain-text description of a node for screen readers.
   function nodeA11yLabel(node, m, leaf, avail, shiftable, tok) {
     const name = leaf
-      ? (tok.pronoun ? tok.pronoun + ' ' + tok.trace : tok.trace ? 'trace t' + tok.trace : tok.relative ? tok.relative + ', index ' + tok.index : tok.index ? 'index ' + tok.index : tok.sub ? tok.word + ', index ' + tok.sub : String(node.word || ''))
+      ? (tok.pronoun ? tok.pronoun + ' ' + tok.trace : tok.trace ? 'trace t' + tok.trace : tok.relative ? tok.relative + ', index ' + tok.index : tok.index ? 'index ' + tok.index : tok.sub ? tok.word + ', index ' + tok.sub : tok.feature ? tok.word + ', ' + tok.feature.replace(/\W/g, '').toLowerCase() : String(node.word || ''))
       : (node.label || 'phrase');
     const bits = [(leaf ? 'Leaf ' : 'Node ') + name];
     if (m) {
@@ -1479,7 +1481,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       trace: leaf && tok.trace && !tok.pronoun ? tok.trace : null,
       marker: leaf && isMarkerLeaf(n),
       status: m ? 'done' : (avail || (!leaf && needsChoiceBelow(n))) ? 'ready' : leaf ? 'leaf' : 'wait',
-      label: leaf ? (tok.sub ? tok.word : window.LCFormat.plainLeaf(n.word)) : (n.label || '•'), sub: leaf ? tok.sub : null,
+      label: leaf ? (tok.sub ? tok.word : window.LCFormat.leafText(set, n.word)) : (n.label || '•'), sub: leaf ? tok.sub : null,
       span: leaf ? '' : spanOf(n, 5, set),
       a11y: nodeA11yLabel(n, m, leaf, avail, shiftable, tok) + (!leaf && stuckHere(n) ? '. This does not compose' : '') + (leaf && needsEntry(n) && !m ? (writeEntryOf(n) ? '. Write its entry' : '. Choose an entry') : ''),
       waitingFor: leaf ? [] : realChildren(n).filter((c) => !getMeaning(c)).map((c) => c.label || c.word || '•'),
@@ -1496,7 +1498,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const tok = leafToken(n.word || '', set);
     return {
       id: n.id, leaf, status: focusStatusOf(n),
-      label: leaf ? (tok.sub ? tok.word : window.LCFormat.plainLeaf(n.word).replace(/_/g, ' ')) : (n.label || '•'), sub: leaf ? tok.sub : null,
+      label: leaf ? (tok.sub ? tok.word : window.LCFormat.leafText(set, n.word).replace(/_/g, ' ')) : (n.label || '•'), sub: leaf ? tok.sub : null,
       span: leaf ? '' : spanOf(n, 4, set),
       trace: leaf && tok.trace && !tok.pronoun ? tok.trace : null,
       index: leaf && tok.index ? tok.index : null,
@@ -1687,6 +1689,11 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     setLive(at === null ? 'Back to the derivation in hand.' : '');
   }
 
+  // S197: a phrase raised out of a relative clause or a conjunction, in words
+  function islandHere() {
+    const x = isIdiom && !problem.crossesIsland ? window.LCFormat.islandCrossedSL(root, set) : null;
+    return x && { from: x.from, phrase: x.node.label === 'DP' ? '“' + spanOf(x.node, 6, set) + '”' : x.node.label ? 'the ' + x.node.label : 'a phrase' };
+  }
   useEffect(() => {
     if (!allDone || hasReadings) return;
     if (answerGiven) { setSingleFb(null); return; }
@@ -1702,6 +1709,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     } else {
       matched = matchesTarget(rootMeaning, problem.targets[0]);
     }
+    if (!matched) matched = (problem.equivalents || []).some((t) => matchesTarget(rootMeaning, t) === true);   // S197
     if (matched === 'target-error') {
       setSingleFb({ ok: true, targetError: true });
       study('done', { verdict: 'target' });
@@ -1713,7 +1721,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     } else {
       study('done', { verdict: 'missed', input: printHere(rootMeaning.term) });
       // S137: what the worksheet allows that gives another meaning, or the variable left free
-      setSingleFb({ ok: false, msg: window.ComposeFeedback.unmatched(set, rootMeaning.term, problem.targets, allow, [...new Set(layout.nodes.filter(({ node }) => hasEntries(node)).map(({ node }) => window.LCFormat.plainLeaf(node.word).replace(/_/g, ' ')))]) });
+      setSingleFb({ ok: false, msg: window.ComposeFeedback.unmatched(set, rootMeaning.term, problem.targets, allow, [...new Set(layout.nodes.filter(({ node }) => hasEntries(node)).map(({ node }) => window.LCFormat.plainLeaf(node.word).replace(/_/g, ' ')))], islandHere()) });
     }
   }, [allDone, answerGiven]);
 
@@ -2261,6 +2269,12 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     if (!parsed.ok) {
       said('unreadable');
       setFb({ kind: 'bad', msg: window.ComposeFeedback.unreadable(set, val) + ' A quantifier is written [∃x: …], and ⊓ can be typed as ^.' });
+      return;
+    }
+    // S197: a formula equivalent to the rule's is told so, and is not the step
+    if (!window.LCFormat.sameSL(parsed.ast, target.term) && E.equivACη(parsed.ast, target.term)) {
+      said('equivalent');
+      setFb({ kind: 'bad', msg: 'That formula is equivalent to the one ' + chosen.rule.name + ' gives here, and it is written another way. ' + chosen.rule.desc });
       return;
     }
     if (!E.equivACη(parsed.ast, target.term)) {
@@ -2818,7 +2832,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
 
         {selected && !qrPick && selected.mode === 'view' && (
           <>
-            <div className="dock-label">⟨{selected.node.label || window.LCFormat.plainLeaf(selected.node.word) || '•'}⟩ · resolved by <span style={{color:'var(--good)',fontWeight:600}}>{selected.m.rule}</span></div>
+            <div className="dock-label">⟨{selected.node.label || window.LCFormat.leafText(set, selected.node.word) || '•'}⟩ · resolved by <span style={{color:'var(--good)',fontWeight:600}}>{selected.m.rule}</span></div>
             <div className="compose-line" style={{fontSize:18}}>
               <Notation ast={selected.m.term} />
               <TypeBadge type={selected.m.type} m={selected.m} />
@@ -3257,7 +3271,8 @@ function spanOf(node, maxWords, set) {
       const w = window.LCFormat.plainLeaf(n.word); if (!w || /^\d+$/.test(w)) return;
       if (/^t_?\d+$/i.test(w)) { words.push('t'); return; }
       const ix = window.LCFormat.slIndexed(set, w);   // S159: the index stands on the leaf
-      words.push(ix ? ix.word : w);
+      const ft = ix ? null : window.LCFormat.slFeature(set, w);
+      words.push(ix ? ix.word : ft ? ft.word : w);
     } else { (n.children || []).forEach(walk); }
   })(node);
   const max = maxWords || 5;

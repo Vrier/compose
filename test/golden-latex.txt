@@ -466,7 +466,7 @@ aps5.4-review | i-d1 | F |         [{\cnode{TP} \\ {$[\exists s\colon \mathit{Co
 aps5.4-review | i-d1 | F |           [{\cnode{EP} \\ {$[\exists s\colon \mathit{Completed}(e)(s)]$} \\ {\footnotesize\itshape quantifier} \\ \crule{IndexedDaughter}}
 aps5.4-review | i-d1 | F |             [{\textit{\ensuremath{\exists}}$_{s}$ \\ {$\exists$} \\ {\footnotesize\itshape quantifier symbol}}]
 aps5.4-review | i-d1 | F |             [{\cnode{VP} \\ {$\mathit{Completed}(e)$} \\ {\footnotesize\itshape one-place predicate} \\ \crule{Merge}}
-aps5.4-review | i-d1 | F |               [{\textit{have} \\ {$\mathit{Completed}$} \\ {\footnotesize\itshape two-place predicate}}]
+aps5.4-review | i-d1 | F |               [{\textit{have}$_{\text{[PERF]}}$ \\ {$\mathit{Completed}$} \\ {\footnotesize\itshape two-place predicate}}]
 aps5.4-review | i-d1 | F |               [{\textit{e} \\ {$e$} \\ {\footnotesize\itshape variable}}]
 aps5.4-review | i-d1 | F |             ]
 aps5.4-review | i-d1 | F |           ]

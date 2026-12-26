@@ -308,7 +308,7 @@
         },
         "inWords": {
           "type": "string",
-          "description": "aps idiom only: how the predicate reads in a sentence, with {1} for the argument written first and {2} for the second: \"{2} visited {1}\" for Visited."
+          "description": "aps idiom only: how the predicate reads in a sentence, with {1} for the argument written first and {2} for the second: \"{2} visited {1}\" for Visited. On the entry of a name, the words for it: \"Montana Avenue\" for MontanaAvenue."
         },
         "studentWrites": {
           "type": "boolean",
@@ -458,6 +458,17 @@
             "count"
           ],
           "description": "With several targets, all wanted: what a student sees of the readings at the start, their names (default) or only how many there are."
+        },
+        "equivalents": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Further formulas accepted at the end of the derivation. Each has the meaning of one of the targets and another form, which the comparison of formulas does not see. They are not shown and are not readings to find."
+        },
+        "crossesIsland": {
+          "type": "boolean",
+          "description": "aps idiom only: true for a reading that only a raising out of a relative clause or a conjunction gives. The message on such a raising is then left out."
         },
         "targetsRoutes": {
           "enum": [

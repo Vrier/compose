@@ -231,6 +231,9 @@ for the filter's step (`rules.wellformednessFilter`), and `slWords` a formula in
 - The textbook bundle is `compose/bundles/altshuler-parsons-schwarzschild.compose-bundle.json`,
   generated from those worksheets: run `npm run bundle:aps` after editing one.
   `test/idiom.mjs` fails on a stale bundle.
+- `test/altshuler-readings.mjs` (in `npm test`) tries every LF of every aps
+  derivation. A finished one equivalent to a target has to be accepted (list its
+  formula under `equivalents`) or to have left an island.
 - The views play the idiom (S86). In `views.jsx`, `rulesFor` asks
   `candidateRulesFor`; a plain step resolves on choosing the rule, and a step
   marked `typed` is written out and checked in SL by `checkIdiom` (the

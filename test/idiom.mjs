@@ -236,7 +236,7 @@ ok(F.splitTarget('every > some (inverse): ∀x.P(x)', 'cc').formula === '∀x.P(
   ok(F.toRaiseSL(base, set).map((x) => x.id).join() === [subj.id, obj.id].join() && F.toRaiseSL(a, set).length === 0, 'a phrase with a copy of its index beside it is raised');
   { const s4 = sets['aps3.4-modifiers'], t = F.parseTree('[.VP [.DP every_y musician ] [.V′ nominated herself_y ] ]'); ok(F.toRaiseSL(t, s4).length === 1, 'a pronoun with the index is no copy of it'); }
   { const s4 = sets['aps4.1-events'], t = F.parseTree('[.TP Past [.EP ∃_e [.VP [.θP Agent Jack ] smiled ] ] ]'); ok(F.toRaiseSL(t, s4).length === 0 && F.toRaiseSL(t, sets['aps5.1-tense']).length === 1, 'the event phrase is raised where EvExist is off'); }
-  { const s5 = sets['aps5.1-tense'], t = F.parseTree('[.TP Past [.EP ∃_s [.VP be [.EP ∃_e [.VP [.θP Patient Jack ] falling ] ] ] ] ]'), id = (w) => find(t, w).id;
+  { const s5 = sets['aps5.1-tense'], t = F.parseTree('[.TP Past [.EP ∃_s [.VP be_PROG [.EP ∃_e [.VP [.θP Patient Jack ] falling ] ] ] ] ]'), id = (w) => find(t, w).id;
     let x = F.applyQRSL(t, id('∃_e'), t.id, s5); x = F.applyQRSL(x, id('∃_s'), x.id, s5);
     const m = F.solveTree(x, s5)[x.id];
     ok(F.toRaiseSL(x, s5).length === 0 && !!m && E.freeVars(m.term).has('e'), 'raised in the wrong order the copy goes along: nothing is left to raise, and e is free'); }
@@ -276,6 +276,13 @@ ok(F.splitTarget('every > some (inverse): ∀x.P(x)', 'cc').formula === '∀x.P(
   ok(say('[∀x: Giraffe(x)](Saw(Agatha)(x))') === 'For every x such that x is a giraffe, x saw Agatha.', 'a quantifier in words');
   ok(say('Smiled(y)', 'aps3.4-modifiers') === 'y smiled.', 'a variable keeps its small letter');
   ok(F.slWords(L.visited.term, set) === null, 'a predicate with no argument is no sentence');
+  // S197: a leaf with a feature, and the words for a name
+  { const s5 = sets['aps5.1-tense'], ft = F.slFeature(s5, 'be_PROG');
+    ok(ft && ft.word === 'be' && ft.feature === '[PROG]' && F.leafText(s5, 'be_PROG') === 'be[PROG]' && F.slFeature(s5, 'every_x') === null && F.slFeature(set, 'be_PROG') === null && F.leafText(s5, 'every_x') === 'every', 'be[PROG] is a word and what stands below the line');
+    const bad = (e) => F.parseFile(JSON.stringify({ compose: 1, idiom: 'aps', title: 't', domain: { constants: { e: 'Jack', '<e,t>': 'Sang' } }, lexicon: [Object.assign({ words: ['Jack'], denotation: 'Jack' }, e), { words: ['sang'], denotation: 'Sang', inWords: '{1} sang' }], exercises: [{ id: 'A', derivations: [{ id: 'd1', tree: '[.VP Jack sang ]', targets: ['Sang(Jack)'], equivalents: ['Sang('] }] }] }), 'x', { collect: true });
+    const one = bad({ inWords: 'the man Jack' }), two = bad({ inWords: '{1} is Jack' });
+    ok(F.slWords(F.readTarget(one.set, 'Sang(Jack)').term, one.set) === 'The man Jack sang.' && !one.diagnostics.some((x) => /inWords/.test(x.path)) && two.diagnostics.some((x) => /inWords/.test(x.path)), 'a name in words of its own');
+    ok(one.diagnostics.some((x) => x.level === 'error' && /equivalents\[0\]/.test(x.path)), 'a further formula has to parse'); }
 }
 
 /* ---- a step written out, and what is wrong with an answer (S168) -------------- */

@@ -53,7 +53,8 @@
       "words": [
         "Mr.Butler"
       ],
-      "denotation": "MrButler"
+      "denotation": "MrButler",
+      "inWords": "Mr Butler"
     },
     {
       "words": [
@@ -114,16 +115,16 @@
     },
     {
       "words": [
-        "been",
-        "be"
+        "been_PROG",
+        "be_PROG"
       ],
       "denotation": "InProgress",
       "inWords": "{1} is in progress in {2}"
     },
     {
       "words": [
-        "have",
-        "having"
+        "have_PERF",
+        "having_PERF"
       ],
       "denotation": "Completed",
       "inWords": "{1} is completed in {2}"
@@ -228,7 +229,7 @@
         {
           "id": "d1",
           "sentence": "Mr. Butler had spoken to Billy.",
-          "tree": "[.TP Past [.EP ∃_s [.VP have [.EP ∃_e [.VP [.ΘP Agent Mr.Butler ] [.V′ spoken [.PP to Billy ] ] ] ] ] ] ]",
+          "tree": "[.TP Past [.EP ∃_s [.VP have_PERF [.EP ∃_e [.VP [.ΘP Agent Mr.Butler ] [.V′ spoken [.PP to Billy ] ] ] ] ] ] ]",
           "targets": [
             "[∃e: (Agent(MrButler) ⊓ (Speak ⊓ To(Billy)))(e)]([∃s: Completed(e)(s)](Past(s)))"
           ]
@@ -236,7 +237,7 @@
         {
           "id": "d2",
           "sentence": "Musya has crossed the street.",
-          "tree": "[.TP Pres [.EP ∃_s [.VP have [.EP ∃_e [.VP [.ΘP Agent Musya ] [.V′ crossed [.ΘP Patient [.DP the_x street ] ] ] ] ] ] ] ]",
+          "tree": "[.TP Pres [.EP ∃_s [.VP have_PERF [.EP ∃_e [.VP [.ΘP Agent Musya ] [.V′ crossed [.ΘP Patient [.DP the_x street ] ] ] ] ] ] ] ]",
           "targets": [
             "[The x: Street(x)]([∃e: (Agent(Musya) ⊓ (Cross ⊓ Patient(x)))(e)]([∃s: Completed(e)(s)](Pres(s))))"
           ]
@@ -251,7 +252,7 @@
         {
           "id": "d1",
           "sentence": "Jack has spoken on Monday. (High PP)",
-          "tree": "[.TP Pres [.EP ∃_s [.VP [.VP have [.EP ∃_e [.VP [.ΘP Agent Jack ] spoken ] ] ] [.PP on Monday ] ] ] ]",
+          "tree": "[.TP Pres [.EP ∃_s [.VP [.VP have_PERF [.EP ∃_e [.VP [.ΘP Agent Jack ] spoken ] ] ] [.PP on Monday ] ] ] ]",
           "targets": [
             "[∃e: (Agent(Jack) ⊓ Speak)(e)]([∃s: (Completed(e) ⊓ On(Monday))(s)](Pres(s)))"
           ]
@@ -259,7 +260,7 @@
         {
           "id": "d2",
           "sentence": "Jack has spoken on Monday. (Low PP)",
-          "tree": "[.TP Pres [.EP ∃_s [.VP have [.EP ∃_e [.VP [.VP [.ΘP Agent Jack ] spoken ] [.PP on Monday ] ] ] ] ] ]",
+          "tree": "[.TP Pres [.EP ∃_s [.VP have_PERF [.EP ∃_e [.VP [.VP [.ΘP Agent Jack ] spoken ] [.PP on Monday ] ] ] ] ] ]",
           "targets": [
             "[∃e: ((Agent(Jack) ⊓ Speak) ⊓ On(Monday))(e)]([∃s: Completed(e)(s)](Pres(s)))"
           ]
@@ -274,7 +275,7 @@
         {
           "id": "d1",
           "sentence": "Jack has been sleeping.",
-          "tree": "[.TP Pres [.EP ∃_s' [.VP have [.EP ∃_s [.VP been [.EP ∃_e [.VP [.ΘP Agent Jack ] sleeping ] ] ] ] ] ] ]",
+          "tree": "[.TP Pres [.EP ∃_s' [.VP have_PERF [.EP ∃_s [.VP been_PROG [.EP ∃_e [.VP [.ΘP Agent Jack ] sleeping ] ] ] ] ] ] ]",
           "targets": [
             "[∃e: (Agent(Jack) ⊓ Sleep)(e)]([∃s: InProgress(e)(s)]([∃s': Completed(s)(s')](Pres(s'))))"
           ]
@@ -282,7 +283,7 @@
         {
           "id": "d2",
           "sentence": "*Jack is having slept.",
-          "tree": "[.TP Pres [.EP ∃_s' [.VP be [.EP ∃_s [.VP having [.EP ∃_e [.VP [.ΘP Agent Jack ] slept ] ] ] ] ] ] ]",
+          "tree": "[.TP Pres [.EP ∃_s' [.VP be_PROG [.EP ∃_s [.VP having_PERF [.EP ∃_e [.VP [.ΘP Agent Jack ] slept ] ] ] ] ] ] ]",
           "targets": [
             "[∃e: (Agent(Jack) ⊓ Sleep)(e)]([∃s: Completed(e)(s)]([∃s': InProgress(s)(s')](Pres(s'))))"
           ]
@@ -290,7 +291,7 @@
         {
           "id": "d3",
           "sentence": "Every child had been smiling.",
-          "tree": "[.TP Past [.EP ∃_s' [.VP have [.EP ∃_s [.VP been [.EP ∃_e [.VP [.ΘP Agent [.DP every_x child ] ] smiling ] ] ] ] ] ] ]",
+          "tree": "[.TP Past [.EP ∃_s' [.VP have_PERF [.EP ∃_s [.VP been_PROG [.EP ∃_e [.VP [.ΘP Agent [.DP every_x child ] ] smiling ] ] ] ] ] ] ]",
           "targets": [
             "[∀x: Child(x)]([∃e: (Agent(x) ⊓ Smile)(e)]([∃s: InProgress(e)(s)]([∃s': Completed(s)(s')](Past(s')))))"
           ]
@@ -305,7 +306,7 @@
         {
           "id": "d1",
           "sentence": "Akna has owned a car.",
-          "tree": "[.TP Pres [.EP ∃_s' [.VP have [.EP ∃_s [.VP [.ΘP Hold Akna ] [.V′ owned [.ΘP Theme [.DP a_x car ] ] ] ] ] ] ] ]",
+          "tree": "[.TP Pres [.EP ∃_s' [.VP have_PERF [.EP ∃_s [.VP [.ΘP Hold Akna ] [.V′ owned [.ΘP Theme [.DP a_x car ] ] ] ] ] ] ] ]",
           "targets": [
             "[∃x: Car(x)]([∃s: (Hold(Akna) ⊓ (Own ⊓ Theme(x)))(s)]([∃s': Completed(s)(s')](Pres(s'))))"
           ]

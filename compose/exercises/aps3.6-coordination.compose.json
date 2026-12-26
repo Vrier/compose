@@ -206,7 +206,11 @@
           "tree": "[.VP [.VP [.DP no_x fireman ] laughed ] and [.VP [.DP a_y policeman ] cried ] ]",
           "targets": [
             "[No x: Fireman(x)]((Laughed(x) & [∃y: Policeman(y)](Cried(y))))"
-          ]
+          ],
+          "equivalents": [
+            "[No x: Fireman(x)]([∃y: Policeman(y)]((Laughed(x) & Cried(y))))"
+          ],
+          "crossesIsland": true
         }
       ]
     },

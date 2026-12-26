@@ -41,7 +41,8 @@
       "words": [
         "Montana-Avenue"
       ],
-      "denotation": "MontanaAvenue"
+      "denotation": "MontanaAvenue",
+      "inWords": "Montana Avenue"
     },
     {
       "words": [
@@ -59,19 +60,22 @@
       "words": [
         "yesterday"
       ],
-      "denotation": "Yest"
+      "denotation": "Yest",
+      "inWords": "the day before today"
     },
     {
       "words": [
         "you"
       ],
-      "denotation": "You"
+      "denotation": "You",
+      "inWords": "you"
     },
     {
       "words": [
         "here"
       ],
-      "denotation": "Here"
+      "denotation": "Here",
+      "inWords": "this place"
     },
     {
       "words": [
@@ -231,14 +235,14 @@
     },
     {
       "words": [
-        "be"
+        "be_PROG"
       ],
       "denotation": "InProgress",
       "inWords": "{1} is in progress in {2}"
     },
     {
       "words": [
-        "have"
+        "have_PERF"
       ],
       "denotation": "Completed",
       "inWords": "{1} is completed in {2}"
@@ -281,7 +285,7 @@
         {
           "id": "d1",
           "sentence": "Jack fell. (base structure)",
-          "tree": "[.TP Past [.EP ∃_e [.VP [.ΘP Patient Jack ] fell ] ] ]",
+          "tree": "[.TP Past [.EP ∃_e [.VP [.ΘP Patient Jack ] fall ] ] ]",
           "targets": [
             "[∃e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"
           ]
@@ -304,7 +308,7 @@
         {
           "id": "d1",
           "sentence": "Jack was falling.",
-          "tree": "[.TP [.EP ∃_e [.VP [.ΘP Patient Jack ] falling ] ] [.TP [.EP ∃_s [.VP be e ] ] [.TP Past s ] ] ]",
+          "tree": "[.TP [.EP ∃_e [.VP [.ΘP Patient Jack ] falling ] ] [.TP [.EP ∃_s [.VP be_PROG e ] ] [.TP Past s ] ] ]",
           "targets": [
             "[∃e: (Patient(Jack) ⊓ Fall)(e)]([∃s: InProgress(e)(s)](Past(s)))"
           ]
@@ -319,7 +323,7 @@
         {
           "id": "d1",
           "sentence": "Jack has spoken.",
-          "tree": "[.TP [.EP ∃_e [.VP [.ΘP Agent Jack ] spoken ] ] [.TP [.EP ∃_s [.VP have e ] ] [.TP Pres s ] ] ]",
+          "tree": "[.TP [.EP ∃_e [.VP [.ΘP Agent Jack ] spoken ] ] [.TP [.EP ∃_s [.VP have_PERF e ] ] [.TP Pres s ] ] ]",
           "targets": [
             "[∃e: (Agent(Jack) ⊓ Speak)(e)]([∃s: Completed(e)(s)](Pres(s)))"
           ]
@@ -354,7 +358,7 @@
         {
           "id": "d1",
           "sentence": "Jack was falling.",
-          "tree": "[.TP Past [.EP ∃_s [.VP be [.EP ∃_e [.VP [.ΘP Patient Jack ] falling ] ] ] ] ]",
+          "tree": "[.TP Past [.EP ∃_s [.VP be_PROG [.EP ∃_e [.VP [.ΘP Patient Jack ] falling ] ] ] ] ]",
           "targets": [
             "[∃e: (Patient(Jack) ⊓ Fall)(e)]([∃s: InProgress(e)(s)](Past(s)))"
           ]
@@ -362,7 +366,7 @@
         {
           "id": "d2",
           "sentence": "Jack has spoken.",
-          "tree": "[.TP Pres [.EP ∃_s [.VP have [.EP ∃_e [.VP [.ΘP Agent Jack ] spoken ] ] ] ] ]",
+          "tree": "[.TP Pres [.EP ∃_s [.VP have_PERF [.EP ∃_e [.VP [.ΘP Agent Jack ] spoken ] ] ] ] ]",
           "targets": [
             "[∃e: (Agent(Jack) ⊓ Speak)(e)]([∃s: Completed(e)(s)](Pres(s)))"
           ]
@@ -454,7 +458,7 @@
         {
           "id": "d1",
           "sentence": "Jack didn't fall.",
-          "tree": "[.TP Past [.NegP NOT_e [.VP [.ΘP Patient Jack ] fall ] ] ]",
+          "tree": "[.TP Past [.NegP NOT_e [.VP [.ΘP Patient Jack ] fell ] ] ]",
           "targets": [
             "[No e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"
           ]

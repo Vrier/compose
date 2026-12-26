@@ -47,13 +47,15 @@
       "words": [
         "Norman-Baldy"
       ],
-      "denotation": "NormanBaldy"
+      "denotation": "NormanBaldy",
+      "inWords": "Norman Baldy"
     },
     {
       "words": [
         "class"
       ],
-      "denotation": "Class"
+      "denotation": "Class",
+      "inWords": "class"
     },
     {
       "words": [
@@ -302,14 +304,18 @@
           "tree": "[.VP [.VP [.DP no_y fireman ] cried ] and [.VP [.DP a_x reporter ] [.V′ photographed him_y ] ] ]",
           "targets": [
             "[No y: Fireman(y)]((Cried(y) & [∃x: Reporter(x)](Photographed(y)(x))))"
-          ]
+          ],
+          "equivalents": [
+            "[No y: Fireman(y)]([∃x: Reporter(x)]((Cried(y) & Photographed(y)(x))))"
+          ],
+          "crossesIsland": true
         }
       ]
     },
     {
       "id": "C",
       "title": "C. Bound or free ((69), §3.7)",
-      "instructions": "She can be bound by no child or refer to someone salient in the discourse. The two trees differ in the index of she. Where she is bound, no child has to take scope over the story. Where she is free, both orders give a translation with the same free variable. Find both. That is a relative pronoun here, and in class describes the reader, as in §3.4.",
+      "instructions": "She can be bound by no child or refer to someone salient in the discourse. The two trees differ in the index of she. Where she is bound, no child has to take scope over the story. Where she is free, both orders give a translation with the same free variable. Find both. That is a relative pronoun here, and in class describes the reader, as in §3.4. Class is translated here as a name.",
       "derivations": [
         {
           "id": "d1",

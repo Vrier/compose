@@ -313,7 +313,10 @@
   // trace left free, which is the usual reason where a binder had to be raised.
   // `targets` are the exercise's own strings.
   // `picked` has the words in the tree with several entries, which the student chose among (S187)
-  function unmatched(set, term, targets, allow, picked) {
+  // `island` is { from, phrase }: a phrase was raised out of a relative clause or a
+  // conjunction, which the book prohibits (S197). The formula may still be
+  // equivalent to the target, so nothing is said of its meaning.
+  function unmatched(set, term, targets, allow, picked, island) {
     const lead = 'That is a complete derivation, but the result doesn\u2019t match the intended meaning. ';
     const a = allow || {}, shifts = Object.keys(a.shift || {}).some((k) => a.shift[k]);
     let free = null;
@@ -325,6 +328,11 @@
     if (free) {
       const name = free.replace(/\d/g, (d) => '\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089'[d]);
       return lead + '\u201c' + name + '\u201d is free in it: nothing binds it.' + (a.qr ? ' A phrase raised above it would.' : '');
+    }
+    if (island) {
+      const rel = island.from === 'relative';
+      return 'That is a complete derivation, but ' + island.phrase + ' has been raised out of a ' + (rel ? 'relative clause' : 'conjunction') + ', and movement out of a ' + (rel ? 'relative clause' : 'conjunction') + ' is prohibited. '
+        + (rel ? 'Adjoin it to a node inside the clause.' : 'Adjoin it to a node inside its own conjunct.');
     }
     if (picked && picked.length) {
       const names = picked.map((w) => '\u201c' + w + '\u201d'), which = names.length < 2 ? names[0] : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];

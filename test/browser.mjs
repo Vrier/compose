@@ -1021,6 +1021,49 @@ const JOURNEYS = [
     await click(p, '.node-box.available'); await click(p, card('Merge'));
     await until(p, () => !!document.querySelector('.tree-wrap .node-rule-tag, .tree-wrap .node-meaning') && !document.querySelector('.dock input'));
   }],
+  // S197: every step of a derivation with the raisings given, [words of the phrase, place among the landing sites]
+  ['a reading by two routes, an island, and a step written another way', 'desk', async ({ p, base }) => {
+    const N = (id) => '.tree-wrap[role="group"] [data-nodeid="' + id + '"]', dock = () => p.locator('.dock').first().innerText();
+    const wordsIn = (n) => (n.children && n.children.length ? n.children.map(wordsIn).join(' ') : n.word);
+    const derive = async (key, group, item, raises) => {
+      const set = sheet(key), flat = set.groups.flatMap((g) => g.problems.map((x) => ({ g: g.id, x }))), at = flat.findIndex((z) => z.g === group && z.x.id === 'i-' + item);
+      await openSheet(p, base, key); await p.locator('.colx-item').nth(at).click();
+      let t = F.parseTree(flat[at].x.tree);
+      for (const [phrase, k] of raises) {
+        const n = F.toRaiseSL(t, set).find((x) => wordsIn(x) === phrase);
+        await p.locator(N(n.id)).first().focus(); await p.keyboard.press('r'); await seen(p, '.qr-site');
+        await p.locator('.qr-site').nth(k).click(); await until(p, () => !document.querySelector('.qr-site'));
+        t = F.applyQRSL(t, n.id, F.landingSitesSL(t, n.id)[k].id, set);
+      }
+      const sol = F.solveTree(t, set), order = []; (function walk(n) { if (n.children && n.children.length) { n.children.forEach(walk); order.push(n); } })(t);
+      for (const n of order) {
+        await p.locator(N(n.id)).first().click(); await click(p, card(sol[n.id].rule));
+        await until(p, (id) => !!document.querySelector('.dock input') || !!document.querySelector('.tree-wrap[role="group"] [data-nodeid="' + id + '"] .node-meaning'), n.id);
+        if (await count(p, '.dock input')) { await p.locator('.dock input').first().fill(window.LC.slToStr(sol[n.id].term)); await p.keyboard.press('Enter'); await until(p, () => !document.querySelector('.dock input')); }
+      }
+      await until(p, () => /complete derivation|Correct derivation/.test(document.querySelector('.dock').innerText));
+      return dock();
+    };
+    const two = await derive('aps3.6-coordination', 'B', 'd2', [['a_y policeman', 0], ['no_x fireman', 0]]);
+    must(/Correct derivation/.test(two), 'the missing reading with both phrases raised is accepted: ' + two);
+    const out = await derive('aps3.6-coordination', 'B', 'd1', [['no_x fireman', 1], ['a_y policeman', 0]]);
+    must(/“a policeman” has been raised out of a conjunction, and movement out of a conjunction is prohibited/.test(out) && !/intended meaning/.test(out), 'a raising out of a conjunction is named: ' + out);
+    must(/both|Both/.test(out), 'a conjunction is marked in the words');
+    // a formula equivalent to the rule's, by the meaning of the quantifier
+    await openSheet(p, base, 'aps5.1-tense'); await p.locator('.colx-item').nth(1).click();
+    must(!(await p.locator('.tree-wrap[role="group"]').innerText()).includes('_'), 'no underscore in the tree');
+    const set = sheet('aps5.1-tense'), t = F.parseTree(set.groups[0].problems[1].tree), sol = F.solveTree(t, set), order = []; (function walk(n) { if (n.children && n.children.length) { n.children.forEach(walk); if (n !== t) order.push(n); } })(t);
+    const write = async (ans) => { await p.locator('.dock input').first().fill(ans); await p.keyboard.press('Enter'); };
+    for (const n of order) { await p.locator(N(n.id)).first().click(); await click(p, card(sol[n.id].rule)); await seen(p, '.dock input'); await write(window.LC.slToStr(sol[n.id].term)); await until(p, () => !document.querySelector('.dock input')); }
+    await p.locator(N(t.id)).first().click(); await click(p, card('Merge')); await seen(p, '.dock input');
+    await write('[∃e: Past(e)]((Patient(Jack) ⊓ Fall)(e))');
+    await until(p, () => /equivalent to the one Merge gives here/.test((document.querySelector('.answer-says') || {}).innerText || ''));
+    await write('[∃e: (Fall ^ Patient(Jack))(e)](Past(e))');
+    await until(p, () => /Correct derivation/.test(document.querySelector('.dock').innerText));
+    await openSheet(p, base, 'aps5.2-progressive'); await p.locator('.colx-item').first().click();
+    must((await p.locator('.tree-wrap[role="group"] .node-word:has(.leaf-ft)').innerText()).replace(/\s/g, '') === 'be[PROG]', 'the progressive is written as in the book');
+    must((await p.locator('.lex-item').allInnerTexts()).some((x) => /be\[PROG\]/.test(x)), 'and in the Lexicon tab');
+  }],
   ['Merge from the pieces of the two daughters, on a phone', 'phone', async ({ p, base }) => {
     await openPhone(p, base, 'aps3.4-modifiers', 'She smiled');
     const piece = async (k) => { await p.locator('.compose-line .pc-tok').nth(k).tap(); await p.locator('.pc-put').tap(); };

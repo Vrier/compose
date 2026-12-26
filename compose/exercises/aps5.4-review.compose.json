@@ -155,14 +155,14 @@
     },
     {
       "words": [
-        "be"
+        "be_PROG"
       ],
       "denotation": "InProgress",
       "inWords": "{1} is in progress in {2}"
     },
     {
       "words": [
-        "have"
+        "have_PERF"
       ],
       "denotation": "Completed",
       "inWords": "{1} is completed in {2}"
@@ -326,7 +326,7 @@
         {
           "id": "d2",
           "sentence": "Gadarine arrived, and Nadir was opening a bottle.",
-          "tree": "[.TP [.TP Past [.EP ∃_e [.VP [.ΘP Agent Gadarine ] arrive ] ] ] and [.TP Past [.EP ∃_s [.VP be [.EP ∃_e [.VP [.ΘP Agent Nadir ] [.V′ opening [.ΘP Patient [.DP a_x bottle ] ] ] ] ] ] ] ] ]",
+          "tree": "[.TP [.TP Past [.EP ∃_e [.VP [.ΘP Agent Gadarine ] arrive ] ] ] and [.TP Past [.EP ∃_s [.VP be_PROG [.EP ∃_e [.VP [.ΘP Agent Nadir ] [.V′ opening [.ΘP Patient [.DP a_x bottle ] ] ] ] ] ] ] ] ]",
           "targets": [
             "([∃e: (Agent(Gadarine) ⊓ Arrive)(e)](Past(e)) & [∃x: Bottle(x)]([∃e: (Agent(Nadir) ⊓ (Open ⊓ Patient(x)))(e)]([∃s: InProgress(e)(s)](Past(s)))))"
           ]
@@ -356,7 +356,7 @@
         {
           "id": "d1",
           "sentence": "The reporter had investigated a plane crash on Thursday. (the crash)",
-          "tree": "[.TP [.DP the_x reporter ] [.TP [.DP a_y [.NP plane-crash [.PP on Thursday ] ] ] [.TP [.EP ∃_e [.VP [.ΘP Agent x ] [.V′ investigated [.ΘP Patient y ] ] ] ] [.TP [.EP ∃_s [.VP have e ] ] [.TP Past s ] ] ] ] ]",
+          "tree": "[.TP [.DP the_x reporter ] [.TP [.DP a_y [.NP plane-crash [.PP on Thursday ] ] ] [.TP [.EP ∃_e [.VP [.ΘP Agent x ] [.V′ investigated [.ΘP Patient y ] ] ] ] [.TP [.EP ∃_s [.VP have_PERF e ] ] [.TP Past s ] ] ] ] ]",
           "targets": [
             "[The x: Reporter(x)]([∃y: (PlaneCrash ⊓ On(Thursday))(y)]([∃e: (Agent(x) ⊓ (Investigate ⊓ Patient(y)))(e)]([∃s: Completed(e)(s)](Past(s)))))"
           ]
@@ -364,7 +364,7 @@
         {
           "id": "d2",
           "sentence": "The reporter had investigated a plane crash on Thursday. (the investigating)",
-          "tree": "[.TP [.DP the_x reporter ] [.TP [.DP a_y plane-crash ] [.TP [.EP ∃_e [.VP [.VP [.ΘP Agent x ] [.V′ investigated [.ΘP Patient y ] ] ] [.PP on Thursday ] ] ] [.TP [.EP ∃_s [.VP have e ] ] [.TP Past s ] ] ] ] ]",
+          "tree": "[.TP [.DP the_x reporter ] [.TP [.DP a_y plane-crash ] [.TP [.EP ∃_e [.VP [.VP [.ΘP Agent x ] [.V′ investigated [.ΘP Patient y ] ] ] [.PP on Thursday ] ] ] [.TP [.EP ∃_s [.VP have_PERF e ] ] [.TP Past s ] ] ] ] ]",
           "targets": [
             "[The x: Reporter(x)]([∃y: PlaneCrash(y)]([∃e: ((Agent(x) ⊓ (Investigate ⊓ Patient(y))) ⊓ On(Thursday))(e)]([∃s: Completed(e)(s)](Past(s)))))"
           ]
@@ -372,7 +372,7 @@
         {
           "id": "d3",
           "sentence": "The reporter had investigated a plane crash on Thursday. (the completion)",
-          "tree": "[.TP [.DP the_x reporter ] [.TP [.DP a_y plane-crash ] [.TP [.EP ∃_e [.VP [.ΘP Agent x ] [.V′ investigated [.ΘP Patient y ] ] ] ] [.TP [.EP ∃_s [.VP [.VP have e ] [.PP on Thursday ] ] ] [.TP Past s ] ] ] ] ]",
+          "tree": "[.TP [.DP the_x reporter ] [.TP [.DP a_y plane-crash ] [.TP [.EP ∃_e [.VP [.ΘP Agent x ] [.V′ investigated [.ΘP Patient y ] ] ] ] [.TP [.EP ∃_s [.VP [.VP have_PERF e ] [.PP on Thursday ] ] ] [.TP Past s ] ] ] ] ]",
           "targets": [
             "[The x: Reporter(x)]([∃y: PlaneCrash(y)]([∃e: (Agent(x) ⊓ (Investigate ⊓ Patient(y)))(e)]([∃s: (Completed(e) ⊓ On(Thursday))(s)](Past(s)))))"
           ]

@@ -71,13 +71,15 @@
       "words": [
         "February-4-2000"
       ],
-      "denotation": "Feb42000"
+      "denotation": "Feb42000",
+      "inWords": "February 4 2000"
     },
     {
       "words": [
         "July-11"
       ],
-      "denotation": "July11"
+      "denotation": "July11",
+      "inWords": "July 11"
     },
     {
       "words": [

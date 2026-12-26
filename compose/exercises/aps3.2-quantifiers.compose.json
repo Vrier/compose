@@ -280,7 +280,7 @@
     {
       "id": "B",
       "title": "B. Quantifiers after raising (§3.3)",
-      "instructions": "Each tree is an LF. The raised phrase has left a copy of its index in its old position. IndexedDaughter forms a quantifier from an indexed determiner and its sister. Merge writes the quantifier in front of its scope.",
+      "instructions": "Each tree is an LF. The raised phrase has left a copy of its index in its old position. IndexedDaughter forms a quantifier from an indexed determiner and its sister. Merge writes the quantifier in front of its scope. Henry opened the bottle is a sentence of §5.2.1.",
       "derivations": [
         {
           "id": "d1",
@@ -377,7 +377,7 @@
     {
       "id": "E",
       "title": "E. From the base structure to an LF (§3.3)",
-      "instructions": "Each tree is a base structure, with every determiner phrase in its place. A quantifier takes a formula as its scope, and beside a predicate every rule is refused. Quantifier Raising adjoins the phrase to a node above it and leaves a copy of its index. Raise the phrase, then translate the LF. The phrase can be raised before or after it is translated.",
+      "instructions": "Each tree is a base structure, with every determiner phrase in its place. A quantifier takes a formula as its scope, and beside a predicate every rule is refused. Quantifier Raising adjoins the phrase to a node above it and leaves a copy of its index. Raise the phrase, then translate the LF. The phrase can be raised before or after it is translated. Henry opened the bottle is a sentence of §5.2.1.",
       "derivations": [
         {
           "id": "d1",

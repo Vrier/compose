@@ -1406,6 +1406,14 @@
     const m = set && set.idiom ? String(word || '').match(/^(.+)_([A-Za-z][A-Za-z0-9'’]*)$/) : null;
     return m && set.lex[m[1]] && set.typeEnv[m[2]] !== undefined ? { word: m[1], index: m[2] } : null;
   }
+  // S197: be_PROG and have_PERF, which the book writes be[PROG] and have[PERF] with
+  // the brackets below the line; one word of the lexicon, with no index
+  function slFeature(set, word) {
+    const m = set && set.idiom ? String(word || '').match(/^(.+)_([A-Z]{2,})$/) : null;
+    return m && set.lex[word] ? { word: m[1], feature: '[' + m[2] + ']' } : null;
+  }
+  // The word of a leaf as text, for a list or a spoken line
+  const leafText = (set, word) => { const x = slIndexed(set, word) || slFeature(set, word); return x ? x.word + (x.feature || '') : plainLeaf(word); };
   const slShow = (m) => E.slToStr(m.term);
   const slIsA = (m) => SL_CAT_NAME[slCategory(m)] || 'not an expression of SL';
 
@@ -1436,6 +1444,18 @@
       return { f: f.term, a: a.term, text, ok: !!one.ok, why: one.ok
         ? text + ' is well formed: ' + one.keeps + ', and ' + slShow(a) + ' is ' + slIsA(a) + '.' : one.reason };
     });
+  }
+  // S197: is a formula the one a rule writes? Bound variables may have other
+  // letters, and the parts of ⊓ and & may stand in another order or without the inner
+  // brackets, as the book prints them. Nothing is unfolded: a formula that is
+  // equivalent by the meaning of a quantifier or of ⊓ is another formula.
+  function sameSL(a, b) {
+    const plain = (e) => {
+      if (!e || typeof e !== 'object') return e;
+      if (e.t === 'bin' && e.op === '⊓') return { t: 'bin', op: '⊕', l: plain(e.l), r: plain(e.r) };   // SL has no ⊕, which the engine compares in any order
+      const out = Array.isArray(e) ? [] : {}; for (const k of Object.keys(e)) out[k] = plain(e[k]); return out;
+    };
+    try { return E.alphaEqualAC(plain(a), plain(b)); } catch (e) { return false; }
   }
   // S168: what is wrong with an answer to a step by Merge, PredCon or Conjunction.
   // `answer` is a term that reads and is not the translation; `parts` are the
@@ -1599,33 +1619,45 @@
   /* ---- a formula of SL in words (S165) -------------------------------------
      From the lexicon entries' own `inWords`: "{2} visited {1}", where {1} is the
      argument written first. Where a predicate has none, there are no words. */
+  // S197: two formulas that differ in what a quantifier has in its scope read
+  // differently. Where a conjunction has a quantifier or a negation in it, "both"
+  // says where it starts, and in a restrictor it stands in round brackets, which
+  // say where it ends. A name reads as its
+  // entry's `inWords`, where it has one.
   const SL_WORDS = { Event: '{1} is an event', State: '{1} is a state' };
-  const SL_Q_WORDS = { '∀': (u, a, b) => 'for every ' + u + ' such that ' + a + ', ' + b, '∃': (u, a, b) => 'for some ' + u + ' such that ' + a + ', ' + b,
-    No: (u, a, b) => 'for no ' + u + ' such that ' + a + ', ' + b, The: (u, a, b) => 'for the one ' + u + ' such that ' + a + ', ' + b };
+  const SL_Q_WORDS = { '∀': 'every', '∃': 'some', No: 'no', The: 'the one' };
   function slWords(term, set) {
-    const says = {};
-    (set.lexList || []).forEach((e) => { if (e.inWords && e.term && e.term.t === 'sym') says[e.term.name] = e.inWords; });
+    const says = {}, names = {};
+    (set.lexList || []).forEach((e) => { if (e.inWords && e.term && e.term.t === 'sym') (e.type === 'e' ? names : says)[e.term.name] = e.inWords; });
+    // { text, joined: a conjunction, deep: a quantifier or a negation in it, both: said with "both" }
     const say = (e) => {
       if (!e) return null;
       if (E.slIsQuantified(e)) {
         const q = SL_Q_WORDS[E.slQuantLabel(e.fn.fn.name)], a = say(e.fn.arg.body), u = e.fn.arg.v;
         const b = say(e.arg.v === u ? e.arg.body : E.normalize(E.App(e.arg, E.Sym(u))));
-        return q && a && b ? q(u, a, b) : null;
+        return q && a && b ? { text: 'for ' + q + ' ' + u + ' such that ' + (a.deep ? '(' + a.text + ')' : a.text) + ', ' + scoped(b), deep: true } : null;
       }
-      if (e.t === 'not') { const a = say(e.e); return a && 'it is not the case that ' + a; }
-      if (e.t === 'bin' && e.op === '∧') { const a = say(e.l), b = say(e.r); return a && b ? a + ' and ' + b : null; }
+      if (e.t === 'not') { const a = say(e.e); return a && { text: 'it is not the case that ' + scoped(a), deep: true }; }
+      if (e.t === 'bin' && e.op === '∧') return joined(say(e.l), say(e.r));
       if (e.t !== 'app') return null;
       const args = []; let h = e;
       while (h.t === 'app') { args.unshift(h.arg); h = h.fn; }
-      if (h.t === 'bin' && h.op === '⊓' && args.length === 1) { const a = say(E.App(h.l, args[0])), b = say(E.App(h.r, args[0])); return a && b ? a + ' and ' + b : null; }
+      if (h.t === 'bin' && h.op === '⊓' && args.length === 1) return joined(say(E.App(h.l, args[0])), say(E.App(h.r, args[0])));
       if (h.t === 'lam') return say(E.normalize(e));
       const form = h.t === 'sym' ? says[h.name] || SL_WORDS[h.name] : null;
       if (!form || args.some((x) => x.t !== 'sym') || (form.match(/\{\d\}/g) || []).length !== args.length) return null;
-      return form.replace(/\{(\d)\}/g, (m, i) => (args[i - 1] ? args[i - 1].name : m));
+      return { text: form.replace(/\{(\d)\}/g, (m, i) => (args[i - 1] ? names[args[i - 1].name] || args[i - 1].name : m)).replace(/^you is\b/, 'you are') };
+    };
+    const scoped = (x) => (x.joined && x.deep && !x.both ? 'both ' : '') + x.text;
+    const joined = (a, b) => {
+      if (!a || !b) return null;
+      // a first part that ends in a scope would take the second into it
+      if (a.deep) return { text: 'both ' + a.text + ', and ' + scoped(b), joined: true, both: true, deep: true };
+      return { text: a.text + ' and ' + (b.both ? '(' + b.text + ')' : b.text), joined: true, deep: b.deep };
     };
     const out = set && set.idiom === 'aps' ? say(term) : null;
     // a variable keeps its small letter at the start
-    return out ? (/^\p{Ll}\S/u.test(out) ? out[0].toUpperCase() + out.slice(1) : out) + '.' : null;
+    return out ? (/^\p{Ll}\S/u.test(out.text) ? out.text[0].toUpperCase() + out.text.slice(1) : out.text) + '.' : null;
   }
   // The rule chooser for any worksheet. The default idiom keeps candidateRules,
   // with the index leaf of a λ-binder node left to the view as before.
@@ -1713,6 +1745,21 @@
     siteParent.children[siteParent.children.findIndex((c) => c.id === siteId)] = adjoined;
     tree.__qrIndex = k;
     return tree;
+  }
+
+  // S197: a raising out of a relative clause or out of a conjunction, both prohibited
+  // in the aps idiom ((3.27), (3.35)). The path runs from where a phrase has landed
+  // to the copy it left. { from: 'relative' | 'conjunction', node } or null.
+  function islandCrossedSL(root, set) {
+    let out = null;
+    const marks = (n, kind) => (n.children || []).some((c) => { const l = !(c.children && c.children.length) && slLeaf(c, set); return !!l && l.marker === kind; });
+    const under = (n, id) => (n.id === id ? [n] : (n.children || []).reduce((got, c) => { if (got) return got; const p = under(c, id); return p && [n].concat(p); }, null));
+    (function walkTree(n) {
+      const k = /^qradj-(\d+)$/.exec(String(n.id)), path = k && !out ? under(n.children[1], 'qrv-' + k[1]) : null;
+      if (path) path.slice(0, -1).forEach((at) => { if (out) return; const from = marks(at, 'rel') ? 'relative' : marks(at, 'and') ? 'conjunction' : null; if (from) out = { from, node: n.children[0] }; });
+      (n.children || []).forEach(walkTree);
+    })(root);
+    return out;
   }
 
   // "label: formula" → its two halves. In the aps notation the label ends at the
@@ -2000,8 +2047,8 @@
       }
       // S165: how the predicate reads in a sentence, for `slWords`
       if (e.inWords !== undefined) {
-        if (set.idiom === 'aps' && typeof e.inWords === 'string' && /\{1\}/.test(e.inWords)) entry.inWords = e.inWords;
-        else diag('warn', 'lexicon[' + li + '].inWords', (words.join(', ') || '(no words)') + ': "inWords" is a phrase with {1} in it, for the first argument, on a worksheet of the aps idiom');
+        if (set.idiom === 'aps' && typeof e.inWords === 'string' && e.inWords.trim() && (type === 'e' ? !/[{}]/.test(e.inWords) : /\{1\}/.test(e.inWords))) entry.inWords = e.inWords;
+        else diag('warn', 'lexicon[' + li + '].inWords', (words.join(', ') || '(no words)') + ': "inWords" is a phrase with {1} in it, for the first argument, or the words for a name, on a worksheet of the aps idiom');
       }
       // S187: one of several entries for its words, among which the student chooses
       if (e.alternative !== undefined && e.alternative !== false) {
@@ -2115,6 +2162,9 @@
               for (const x of typedLeafIssues(set, troot)) diag('error', ipath + '.tree', x.msg.replace(/`/g, ''));
             } catch (ex) { diag('error', ipath + '.tree', 'tree does not parse: ' + ex.message); }
           }
+          if (item.equivalents !== undefined && !Array.isArray(item.equivalents)) diag('warn', ipath + '.equivalents', 'must be a list of formulas');
+          else (item.equivalents || []).forEach((ts, ti) => { const r = readTarget(set, ts); if (!r.term) diag('error', ipath + '.equivalents[' + ti + ']', 'the formula does not parse: ' + (r.err || '')); });
+          if (item.crossesIsland !== undefined && (typeof item.crossesIsland !== 'boolean' || set.idiom !== 'aps')) diag('warn', ipath + '.crossesIsland', 'is true or false, on a worksheet of the aps idiom');
           tgts.forEach((ts, ti) => {
             const r = readTarget(set, ts);
             if (!r.term) diag('error', ipath + '.targets[' + ti + ']', 'target does not parse, so the grader could not check answers against it: ' + (r.err || ''));
@@ -2131,6 +2181,10 @@
           targetsRoutes: item.targetsRoutes === 'both' ? 'both' : undefined,
           // S91: the author's mark for a structure designed not to compose
           composes: item.composes === false ? false : undefined,
+          // S197: further formulas accepted for the meaning of the targets, and the mark
+          // of a reading that only a raising out of an island gives
+          equivalents: Array.isArray(item.equivalents) && item.equivalents.length ? item.equivalents.filter((x) => typeof x === 'string' && x.trim()) : undefined,
+          crossesIsland: item.crossesIsland === true && set.idiom === 'aps' ? true : undefined,
           targets: tgts.length ? tgts : undefined });
       });
       set.groups.push(group);
@@ -2483,7 +2537,8 @@
       if (node.children && node.children.length) {
         parts.push('\\cnode{' + latexTextEscape(node.label || '·') + '}');
       } else {
-        const ix = E.notation() === 'aps' && String(node.word || '').match(/^(.+)_([a-z]['’]?)$/);   // S159: every_x
+        const ix = E.notation() === 'aps' && (String(node.word || '').match(/^(.+)_([a-z]['’]?)$/)   // S159: every_x
+          || String(node.word || '').replace(/_([A-Z]{2,})$/, '_\\text{[$1]}').match(/^(.+)_(\\text\{\[[A-Z]+\]\})$/));   // S197: be_PROG
         parts.push('\\textit{' + latexTextEscape(ix ? ix[1] : (node.word && plainLeaf(node.word)) || node.label || '') + '}' + (ix ? '$_{' + ix[2].replace('’', "'") + '}$' : ''));
       }
       if (m && m.term != null) {
@@ -2508,7 +2563,7 @@
   // Universal module footer (W13f): mirror of engine.js.
   const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, solveShifted, applicable, candidateRules, inferType, expandList, refreshVars, SHIFTERS, shiftersOf, shifterOf, readOwnShift, readShiftType, matchType, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, applyQR, derivationToLaTeX,
     // the aps idiom (S86)
-    candidateRulesFor, slLeaf, slOrders, slWhyNot, slWords, slIndexed, slCategory, slKind, SL_CAT_NAME, SL_CAT_SHORT, SL_RULES, raisableSL, raisedSL, toRaiseSL, landingSitesSL, applyQRSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
+    candidateRulesFor, slLeaf, slOrders, slWhyNot, slWords, slIndexed, slFeature, leafText, sameSL, slCategory, slKind, SL_CAT_NAME, SL_CAT_SHORT, SL_RULES, raisableSL, raisedSL, toRaiseSL, landingSitesSL, applyQRSL, islandCrossedSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
     // Lambda Calculator files (S91)
     isLC, parseIn, printIn, traceOf, treeIndexOf: indexOf, isVacuous, indexTypes, indexVar, plainLeaf, typedLeafIssues, leafMeaning, candidateFC, candidateEFA,
     readType, typeAlphaEqual, conversionStep, LBD_MESSAGE, compositionReach, waysOn,

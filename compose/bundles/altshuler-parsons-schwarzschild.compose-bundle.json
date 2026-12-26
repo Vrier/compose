@@ -305,7 +305,7 @@
           {
             "id": "B",
             "title": "B. Quantifiers after raising (§3.3)",
-            "instructions": "Each tree is an LF. The raised phrase has left a copy of its index in its old position. IndexedDaughter forms a quantifier from an indexed determiner and its sister. Merge writes the quantifier in front of its scope.",
+            "instructions": "Each tree is an LF. The raised phrase has left a copy of its index in its old position. IndexedDaughter forms a quantifier from an indexed determiner and its sister. Merge writes the quantifier in front of its scope. Henry opened the bottle is a sentence of §5.2.1.",
             "derivations": [
               {
                 "id": "d1",
@@ -402,7 +402,7 @@
           {
             "id": "E",
             "title": "E. From the base structure to an LF (§3.3)",
-            "instructions": "Each tree is a base structure, with every determiner phrase in its place. A quantifier takes a formula as its scope, and beside a predicate every rule is refused. Quantifier Raising adjoins the phrase to a node above it and leaves a copy of its index. Raise the phrase, then translate the LF. The phrase can be raised before or after it is translated.",
+            "instructions": "Each tree is a base structure, with every determiner phrase in its place. A quantifier takes a formula as its scope, and beside a predicate every rule is refused. Quantifier Raising adjoins the phrase to a node above it and leaves a copy of its index. Raise the phrase, then translate the LF. The phrase can be raised before or after it is translated. Henry opened the bottle is a sentence of §5.2.1.",
             "derivations": [
               {
                 "id": "d1",
@@ -2024,7 +2024,7 @@
           {
             "id": "B",
             "title": "B. A quantifier inside the relative clause (exercise (3.27), §3.3.3)",
-            "instructions": "Movement out of a relative clause is prohibited, so the phrase inside the clause is adjoined to the VP that is the sister of who. The larger phrase is adjoined to the VP of the sentence. In the second tree that VP is under not, and any keeps its phrase there (§3.3.3). The first formula is the one in exercise (3.27).",
+            "instructions": "Movement out of a relative clause is prohibited, so the phrase inside the clause is adjoined to the VP that is the sister of who. The larger phrase is adjoined to the VP of the sentence. In the second tree that VP is under not, and any keeps its phrase there (§3.3.3). The first formula is the one in exercise (3.27), which leaves out the brackets around Man ⊓ From(Belgium).",
             "derivations": [
               {
                 "id": "d1",
@@ -2063,7 +2063,8 @@
                 "tree": "[.VP [.DP a_y [.NP student [.VP who_z [.VP z [.V′ solved [.DP every_x problem ] ] ] ] ] ] was-included-in-our-survey ]",
                 "targets": [
                   "[∀x: Problem(x)]([∃y: (Student ⊓ λz.Solved(x)(z))(y)](IncludedInSurvey(y)))"
-                ]
+                ],
+                "crossesIsland": true
               }
             ]
           },
@@ -2304,7 +2305,11 @@
                 "tree": "[.VP [.VP [.DP no_x fireman ] laughed ] and [.VP [.DP a_y policeman ] cried ] ]",
                 "targets": [
                   "[No x: Fireman(x)]((Laughed(x) & [∃y: Policeman(y)](Cried(y))))"
-                ]
+                ],
+                "equivalents": [
+                  "[No x: Fireman(x)]([∃y: Policeman(y)]((Laughed(x) & Cried(y))))"
+                ],
+                "crossesIsland": true
               }
             ]
           },
@@ -2386,13 +2391,15 @@
             "words": [
               "Norman-Baldy"
             ],
-            "denotation": "NormanBaldy"
+            "denotation": "NormanBaldy",
+            "inWords": "Norman Baldy"
           },
           {
             "words": [
               "class"
             ],
-            "denotation": "Class"
+            "denotation": "Class",
+            "inWords": "class"
           },
           {
             "words": [
@@ -2641,14 +2648,18 @@
                 "tree": "[.VP [.VP [.DP no_y fireman ] cried ] and [.VP [.DP a_x reporter ] [.V′ photographed him_y ] ] ]",
                 "targets": [
                   "[No y: Fireman(y)]((Cried(y) & [∃x: Reporter(x)](Photographed(y)(x))))"
-                ]
+                ],
+                "equivalents": [
+                  "[No y: Fireman(y)]([∃x: Reporter(x)]((Cried(y) & Photographed(y)(x))))"
+                ],
+                "crossesIsland": true
               }
             ]
           },
           {
             "id": "C",
             "title": "C. Bound or free ((69), §3.7)",
-            "instructions": "She can be bound by no child or refer to someone salient in the discourse. The two trees differ in the index of she. Where she is bound, no child has to take scope over the story. Where she is free, both orders give a translation with the same free variable. Find both. That is a relative pronoun here, and in class describes the reader, as in §3.4.",
+            "instructions": "She can be bound by no child or refer to someone salient in the discourse. The two trees differ in the index of she. Where she is bound, no child has to take scope over the story. Where she is free, both orders give a translation with the same free variable. Find both. That is a relative pronoun here, and in class describes the reader, as in §3.4. Class is translated here as a name.",
             "derivations": [
               {
                 "id": "d1",
@@ -3006,7 +3017,7 @@
           {
             "id": "E",
             "title": "E. Intransitive verbs and a goal (exercises (4.1) and (4.4))",
-            "instructions": "The verb fall takes a patient and the verb run takes an agent (§4.1). Into translates as Into, a two-place predicate that relates entities to sets of events. The three structures for the last sentence differ in where into Hollywood is attached (figures 4.6 and 4.7). One of them has no translation.",
+            "instructions": "The verb fall takes a patient and the verb run takes an agent (§4.1). Exercise (4.1) comes before the event phrase, and the first two trees have one, as in part [D] of exercise (4.4). Into translates as Into, a two-place predicate that relates entities to sets of events. The three structures for the last sentence differ in where into Hollywood is attached (figures 4.6 and 4.7). One of them has no translation.",
             "derivations": [
               {
                 "id": "d1",
@@ -3177,7 +3188,8 @@
             "words": [
               "9pm"
             ],
-            "denotation": "NinePM"
+            "denotation": "NinePM",
+            "inWords": "9 pm"
           },
           {
             "words": [
@@ -3438,13 +3450,15 @@
             "words": [
               "February-4-2000"
             ],
-            "denotation": "Feb42000"
+            "denotation": "Feb42000",
+            "inWords": "February 4 2000"
           },
           {
             "words": [
               "July-11"
             ],
-            "denotation": "July11"
+            "denotation": "July11",
+            "inWords": "July 11"
           },
           {
             "words": [
@@ -3997,7 +4011,8 @@
             "words": [
               "Montana-Avenue"
             ],
-            "denotation": "MontanaAvenue"
+            "denotation": "MontanaAvenue",
+            "inWords": "Montana Avenue"
           },
           {
             "words": [
@@ -4015,19 +4030,22 @@
             "words": [
               "yesterday"
             ],
-            "denotation": "Yest"
+            "denotation": "Yest",
+            "inWords": "the day before today"
           },
           {
             "words": [
               "you"
             ],
-            "denotation": "You"
+            "denotation": "You",
+            "inWords": "you"
           },
           {
             "words": [
               "here"
             ],
-            "denotation": "Here"
+            "denotation": "Here",
+            "inWords": "this place"
           },
           {
             "words": [
@@ -4187,14 +4205,14 @@
           },
           {
             "words": [
-              "be"
+              "be_PROG"
             ],
             "denotation": "InProgress",
             "inWords": "{1} is in progress in {2}"
           },
           {
             "words": [
-              "have"
+              "have_PERF"
             ],
             "denotation": "Completed",
             "inWords": "{1} is completed in {2}"
@@ -4237,7 +4255,7 @@
               {
                 "id": "d1",
                 "sentence": "Jack fell. (base structure)",
-                "tree": "[.TP Past [.EP ∃_e [.VP [.ΘP Patient Jack ] fell ] ] ]",
+                "tree": "[.TP Past [.EP ∃_e [.VP [.ΘP Patient Jack ] fall ] ] ]",
                 "targets": [
                   "[∃e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"
                 ]
@@ -4260,7 +4278,7 @@
               {
                 "id": "d1",
                 "sentence": "Jack was falling.",
-                "tree": "[.TP [.EP ∃_e [.VP [.ΘP Patient Jack ] falling ] ] [.TP [.EP ∃_s [.VP be e ] ] [.TP Past s ] ] ]",
+                "tree": "[.TP [.EP ∃_e [.VP [.ΘP Patient Jack ] falling ] ] [.TP [.EP ∃_s [.VP be_PROG e ] ] [.TP Past s ] ] ]",
                 "targets": [
                   "[∃e: (Patient(Jack) ⊓ Fall)(e)]([∃s: InProgress(e)(s)](Past(s)))"
                 ]
@@ -4275,7 +4293,7 @@
               {
                 "id": "d1",
                 "sentence": "Jack has spoken.",
-                "tree": "[.TP [.EP ∃_e [.VP [.ΘP Agent Jack ] spoken ] ] [.TP [.EP ∃_s [.VP have e ] ] [.TP Pres s ] ] ]",
+                "tree": "[.TP [.EP ∃_e [.VP [.ΘP Agent Jack ] spoken ] ] [.TP [.EP ∃_s [.VP have_PERF e ] ] [.TP Pres s ] ] ]",
                 "targets": [
                   "[∃e: (Agent(Jack) ⊓ Speak)(e)]([∃s: Completed(e)(s)](Pres(s)))"
                 ]
@@ -4310,7 +4328,7 @@
               {
                 "id": "d1",
                 "sentence": "Jack was falling.",
-                "tree": "[.TP Past [.EP ∃_s [.VP be [.EP ∃_e [.VP [.ΘP Patient Jack ] falling ] ] ] ] ]",
+                "tree": "[.TP Past [.EP ∃_s [.VP be_PROG [.EP ∃_e [.VP [.ΘP Patient Jack ] falling ] ] ] ] ]",
                 "targets": [
                   "[∃e: (Patient(Jack) ⊓ Fall)(e)]([∃s: InProgress(e)(s)](Past(s)))"
                 ]
@@ -4318,7 +4336,7 @@
               {
                 "id": "d2",
                 "sentence": "Jack has spoken.",
-                "tree": "[.TP Pres [.EP ∃_s [.VP have [.EP ∃_e [.VP [.ΘP Agent Jack ] spoken ] ] ] ] ]",
+                "tree": "[.TP Pres [.EP ∃_s [.VP have_PERF [.EP ∃_e [.VP [.ΘP Agent Jack ] spoken ] ] ] ] ]",
                 "targets": [
                   "[∃e: (Agent(Jack) ⊓ Speak)(e)]([∃s: Completed(e)(s)](Pres(s)))"
                 ]
@@ -4410,7 +4428,7 @@
               {
                 "id": "d1",
                 "sentence": "Jack didn't fall.",
-                "tree": "[.TP Past [.NegP NOT_e [.VP [.ΘP Patient Jack ] fall ] ] ]",
+                "tree": "[.TP Past [.NegP NOT_e [.VP [.ΘP Patient Jack ] fell ] ] ]",
                 "targets": [
                   "[No e: (Patient(Jack) ⊓ Fall)(e)](Past(e))"
                 ]
@@ -4729,7 +4747,7 @@
           },
           {
             "words": [
-              "writing"
+              "write"
             ],
             "denotation": "Write",
             "inWords": "{1} is a writing"
@@ -4785,7 +4803,7 @@
           },
           {
             "words": [
-              "be"
+              "be_PROG"
             ],
             "denotation": "InProgress",
             "inWords": "{1} is in progress in {2}"
@@ -4891,7 +4909,7 @@
               {
                 "id": "d1",
                 "sentence": "Jack is falling.",
-                "tree": "[.TP Pres [.EP ∃_s [.VP be [.EP ∃_e [.VP [.ΘP Patient Jack ] falling ] ] ] ] ]",
+                "tree": "[.TP Pres [.EP ∃_s [.VP be_PROG [.EP ∃_e [.VP [.ΘP Patient Jack ] falling ] ] ] ] ]",
                 "targets": [
                   "[∃e: (Patient(Jack) ⊓ Fall)(e)]([∃s: InProgress(e)(s)](Pres(s)))"
                 ]
@@ -4899,7 +4917,7 @@
               {
                 "id": "d2",
                 "sentence": "Akna will be feeding Baboloki.",
-                "tree": "[.TP will [.EP ∃_s [.VP be [.EP ∃_e [.VP [.ΘP Agent Akna ] [.V′ feeding [.ΘP Patient Baboloki ] ] ] ] ] ] ]",
+                "tree": "[.TP will [.EP ∃_s [.VP be_PROG [.EP ∃_e [.VP [.ΘP Agent Akna ] [.V′ feeding [.ΘP Patient Baboloki ] ] ] ] ] ] ]",
                 "targets": [
                   "[∃e: (Agent(Akna) ⊓ (Feed ⊓ Patient(Baboloki)))(e)]([∃s: InProgress(e)(s)](Fut(s)))"
                 ]
@@ -4909,12 +4927,12 @@
           {
             "id": "B",
             "title": "B. A determiner phrase as well (exercises (5.15) and (5.16), figure 5.15)",
-            "instructions": "Three phrases are raised to TP: the event phrase indexed s, the event phrase indexed e, and the determiner phrase, in that order. The event phrase indexed e leaves its copy inside the one indexed s, and the determiner phrase leaves its copy inside the one indexed e, so the determiner phrase ends up highest. The first sentence translates as (53).",
+            "instructions": "Three phrases are raised to TP: the event phrase indexed s, the event phrase indexed e, and the determiner phrase, in that order. The event phrase indexed e leaves its copy inside the one indexed s, and the determiner phrase leaves its copy inside the one indexed e, so the determiner phrase ends up highest. The first sentence translates as (53). The second is made from the paraphrase in part [A] of exercise (5.15).",
             "derivations": [
               {
                 "id": "d1",
                 "sentence": "Henry was opening the bottle.",
-                "tree": "[.TP Past [.EP ∃_s [.VP be [.EP ∃_e [.VP [.ΘP Agent Henry ] [.V′ opening [.ΘP Patient [.DP the_x bottle ] ] ] ] ] ] ] ]",
+                "tree": "[.TP Past [.EP ∃_s [.VP be_PROG [.EP ∃_e [.VP [.ΘP Agent Henry ] [.V′ opening [.ΘP Patient [.DP the_x bottle ] ] ] ] ] ] ] ]",
                 "targets": [
                   "[The x: Bottle(x)]([∃e: (Agent(Henry) ⊓ (Open ⊓ Patient(x)))(e)]([∃s: InProgress(e)(s)](Past(s))))"
                 ]
@@ -4922,7 +4940,7 @@
               {
                 "id": "d2",
                 "sentence": "Akna is making an omelette.",
-                "tree": "[.TP Pres [.EP ∃_s [.VP be [.EP ∃_e [.VP [.ΘP Agent Akna ] [.V′ making [.ΘP Patient [.DP an_x omelette ] ] ] ] ] ] ] ]",
+                "tree": "[.TP Pres [.EP ∃_s [.VP be_PROG [.EP ∃_e [.VP [.ΘP Agent Akna ] [.V′ making [.ΘP Patient [.DP an_x omelette ] ] ] ] ] ] ] ]",
                 "targets": [
                   "[∃x: Omelette(x)]([∃e: (Agent(Akna) ⊓ (Make ⊓ Patient(x)))(e)]([∃s: InProgress(e)(s)](Pres(s))))"
                 ]
@@ -4930,7 +4948,7 @@
               {
                 "id": "d3",
                 "sentence": "Jack was writing a letter.",
-                "tree": "[.TP Past [.EP ∃_s [.VP be [.EP ∃_e [.VP [.ΘP Agent Jack ] [.V′ writing [.ΘP Patient [.DP a_x letter ] ] ] ] ] ] ] ]",
+                "tree": "[.TP Past [.EP ∃_s [.VP be_PROG [.EP ∃_e [.VP [.ΘP Agent Jack ] [.V′ write [.ΘP Patient [.DP a_x letter ] ] ] ] ] ] ] ]",
                 "targets": [
                   "[∃x: Letter(x)]([∃e: (Agent(Jack) ⊓ (Write ⊓ Patient(x)))(e)]([∃s: InProgress(e)(s)](Past(s))))"
                 ]
@@ -4938,7 +4956,7 @@
               {
                 "id": "d4",
                 "sentence": "Every child was smiling.",
-                "tree": "[.TP Past [.EP ∃_s [.VP be [.EP ∃_e [.VP [.ΘP Agent [.DP every_x child ] ] smiling ] ] ] ] ]",
+                "tree": "[.TP Past [.EP ∃_s [.VP be_PROG [.EP ∃_e [.VP [.ΘP Agent [.DP every_x child ] ] smiling ] ] ] ] ]",
                 "targets": [
                   "[∀x: Child(x)]([∃e: (Agent(x) ⊓ Smile)(e)]([∃s: InProgress(e)(s)](Past(s))))"
                 ]
@@ -4953,7 +4971,7 @@
               {
                 "id": "d1",
                 "sentence": "On Thursday, Joshua was dancing. (High-adverb)",
-                "tree": "[.TP Past [.EP ∃_s [.VP [.PP On Thursday ] [.VP be [.EP ∃_e [.VP [.ΘP Agent Joshua ] dancing ] ] ] ] ] ]",
+                "tree": "[.TP Past [.EP ∃_s [.VP [.PP On Thursday ] [.VP be_PROG [.EP ∃_e [.VP [.ΘP Agent Joshua ] dancing ] ] ] ] ] ]",
                 "targets": [
                   "[∃e: (Agent(Joshua) ⊓ Dance)(e)]([∃s: (On(Thursday) ⊓ InProgress(e))(s)](Past(s)))"
                 ]
@@ -4961,7 +4979,7 @@
               {
                 "id": "d2",
                 "sentence": "Joshua was dancing on Thursday. (Low-adverb)",
-                "tree": "[.TP Past [.EP ∃_s [.VP be [.EP ∃_e [.VP [.VP [.ΘP Agent Joshua ] dancing ] [.PP on Thursday ] ] ] ] ] ]",
+                "tree": "[.TP Past [.EP ∃_s [.VP be_PROG [.EP ∃_e [.VP [.VP [.ΘP Agent Joshua ] dancing ] [.PP on Thursday ] ] ] ] ] ]",
                 "targets": [
                   "[∃e: ((Agent(Joshua) ⊓ Dance) ⊓ On(Thursday))(e)]([∃s: InProgress(e)(s)](Past(s)))"
                 ]
@@ -4976,7 +4994,7 @@
               {
                 "id": "d1",
                 "sentence": "#Akna is owning Fido.",
-                "tree": "[.TP Pres [.EP ∃_s' [.VP be [.EP ∃_s [.VP [.ΘP Hold Akna ] [.V′ owning [.ΘP Theme Fido ] ] ] ] ] ] ]",
+                "tree": "[.TP Pres [.EP ∃_s' [.VP be_PROG [.EP ∃_s [.VP [.ΘP Hold Akna ] [.V′ owning [.ΘP Theme Fido ] ] ] ] ] ] ]",
                 "targets": [
                   "[∃s: (Hold(Akna) ⊓ (Own ⊓ Theme(Fido)))(s)]([∃s': InProgress(s)(s')](Pres(s')))"
                 ]
@@ -5044,7 +5062,8 @@
             "words": [
               "Mr.Butler"
             ],
-            "denotation": "MrButler"
+            "denotation": "MrButler",
+            "inWords": "Mr Butler"
           },
           {
             "words": [
@@ -5105,16 +5124,16 @@
           },
           {
             "words": [
-              "been",
-              "be"
+              "been_PROG",
+              "be_PROG"
             ],
             "denotation": "InProgress",
             "inWords": "{1} is in progress in {2}"
           },
           {
             "words": [
-              "have",
-              "having"
+              "have_PERF",
+              "having_PERF"
             ],
             "denotation": "Completed",
             "inWords": "{1} is completed in {2}"
@@ -5219,7 +5238,7 @@
               {
                 "id": "d1",
                 "sentence": "Mr. Butler had spoken to Billy.",
-                "tree": "[.TP Past [.EP ∃_s [.VP have [.EP ∃_e [.VP [.ΘP Agent Mr.Butler ] [.V′ spoken [.PP to Billy ] ] ] ] ] ] ]",
+                "tree": "[.TP Past [.EP ∃_s [.VP have_PERF [.EP ∃_e [.VP [.ΘP Agent Mr.Butler ] [.V′ spoken [.PP to Billy ] ] ] ] ] ] ]",
                 "targets": [
                   "[∃e: (Agent(MrButler) ⊓ (Speak ⊓ To(Billy)))(e)]([∃s: Completed(e)(s)](Past(s)))"
                 ]
@@ -5227,7 +5246,7 @@
               {
                 "id": "d2",
                 "sentence": "Musya has crossed the street.",
-                "tree": "[.TP Pres [.EP ∃_s [.VP have [.EP ∃_e [.VP [.ΘP Agent Musya ] [.V′ crossed [.ΘP Patient [.DP the_x street ] ] ] ] ] ] ] ]",
+                "tree": "[.TP Pres [.EP ∃_s [.VP have_PERF [.EP ∃_e [.VP [.ΘP Agent Musya ] [.V′ crossed [.ΘP Patient [.DP the_x street ] ] ] ] ] ] ] ]",
                 "targets": [
                   "[The x: Street(x)]([∃e: (Agent(Musya) ⊓ (Cross ⊓ Patient(x)))(e)]([∃s: Completed(e)(s)](Pres(s))))"
                 ]
@@ -5242,7 +5261,7 @@
               {
                 "id": "d1",
                 "sentence": "Jack has spoken on Monday. (High PP)",
-                "tree": "[.TP Pres [.EP ∃_s [.VP [.VP have [.EP ∃_e [.VP [.ΘP Agent Jack ] spoken ] ] ] [.PP on Monday ] ] ] ]",
+                "tree": "[.TP Pres [.EP ∃_s [.VP [.VP have_PERF [.EP ∃_e [.VP [.ΘP Agent Jack ] spoken ] ] ] [.PP on Monday ] ] ] ]",
                 "targets": [
                   "[∃e: (Agent(Jack) ⊓ Speak)(e)]([∃s: (Completed(e) ⊓ On(Monday))(s)](Pres(s)))"
                 ]
@@ -5250,7 +5269,7 @@
               {
                 "id": "d2",
                 "sentence": "Jack has spoken on Monday. (Low PP)",
-                "tree": "[.TP Pres [.EP ∃_s [.VP have [.EP ∃_e [.VP [.VP [.ΘP Agent Jack ] spoken ] [.PP on Monday ] ] ] ] ] ]",
+                "tree": "[.TP Pres [.EP ∃_s [.VP have_PERF [.EP ∃_e [.VP [.VP [.ΘP Agent Jack ] spoken ] [.PP on Monday ] ] ] ] ] ]",
                 "targets": [
                   "[∃e: ((Agent(Jack) ⊓ Speak) ⊓ On(Monday))(e)]([∃s: Completed(e)(s)](Pres(s)))"
                 ]
@@ -5265,7 +5284,7 @@
               {
                 "id": "d1",
                 "sentence": "Jack has been sleeping.",
-                "tree": "[.TP Pres [.EP ∃_s' [.VP have [.EP ∃_s [.VP been [.EP ∃_e [.VP [.ΘP Agent Jack ] sleeping ] ] ] ] ] ] ]",
+                "tree": "[.TP Pres [.EP ∃_s' [.VP have_PERF [.EP ∃_s [.VP been_PROG [.EP ∃_e [.VP [.ΘP Agent Jack ] sleeping ] ] ] ] ] ] ]",
                 "targets": [
                   "[∃e: (Agent(Jack) ⊓ Sleep)(e)]([∃s: InProgress(e)(s)]([∃s': Completed(s)(s')](Pres(s'))))"
                 ]
@@ -5273,7 +5292,7 @@
               {
                 "id": "d2",
                 "sentence": "*Jack is having slept.",
-                "tree": "[.TP Pres [.EP ∃_s' [.VP be [.EP ∃_s [.VP having [.EP ∃_e [.VP [.ΘP Agent Jack ] slept ] ] ] ] ] ] ]",
+                "tree": "[.TP Pres [.EP ∃_s' [.VP be_PROG [.EP ∃_s [.VP having_PERF [.EP ∃_e [.VP [.ΘP Agent Jack ] slept ] ] ] ] ] ] ]",
                 "targets": [
                   "[∃e: (Agent(Jack) ⊓ Sleep)(e)]([∃s: Completed(e)(s)]([∃s': InProgress(s)(s')](Pres(s'))))"
                 ]
@@ -5281,7 +5300,7 @@
               {
                 "id": "d3",
                 "sentence": "Every child had been smiling.",
-                "tree": "[.TP Past [.EP ∃_s' [.VP have [.EP ∃_s [.VP been [.EP ∃_e [.VP [.ΘP Agent [.DP every_x child ] ] smiling ] ] ] ] ] ] ]",
+                "tree": "[.TP Past [.EP ∃_s' [.VP have_PERF [.EP ∃_s [.VP been_PROG [.EP ∃_e [.VP [.ΘP Agent [.DP every_x child ] ] smiling ] ] ] ] ] ] ]",
                 "targets": [
                   "[∀x: Child(x)]([∃e: (Agent(x) ⊓ Smile)(e)]([∃s: InProgress(e)(s)]([∃s': Completed(s)(s')](Past(s')))))"
                 ]
@@ -5296,7 +5315,7 @@
               {
                 "id": "d1",
                 "sentence": "Akna has owned a car.",
-                "tree": "[.TP Pres [.EP ∃_s' [.VP have [.EP ∃_s [.VP [.ΘP Hold Akna ] [.V′ owned [.ΘP Theme [.DP a_x car ] ] ] ] ] ] ] ]",
+                "tree": "[.TP Pres [.EP ∃_s' [.VP have_PERF [.EP ∃_s [.VP [.ΘP Hold Akna ] [.V′ owned [.ΘP Theme [.DP a_x car ] ] ] ] ] ] ] ]",
                 "targets": [
                   "[∃x: Car(x)]([∃s: (Hold(Akna) ⊓ (Own ⊓ Theme(x)))(s)]([∃s': Completed(s)(s')](Pres(s'))))"
                 ]
@@ -5466,14 +5485,14 @@
           },
           {
             "words": [
-              "be"
+              "be_PROG"
             ],
             "denotation": "InProgress",
             "inWords": "{1} is in progress in {2}"
           },
           {
             "words": [
-              "have"
+              "have_PERF"
             ],
             "denotation": "Completed",
             "inWords": "{1} is completed in {2}"
@@ -5637,7 +5656,7 @@
               {
                 "id": "d2",
                 "sentence": "Gadarine arrived, and Nadir was opening a bottle.",
-                "tree": "[.TP [.TP Past [.EP ∃_e [.VP [.ΘP Agent Gadarine ] arrive ] ] ] and [.TP Past [.EP ∃_s [.VP be [.EP ∃_e [.VP [.ΘP Agent Nadir ] [.V′ opening [.ΘP Patient [.DP a_x bottle ] ] ] ] ] ] ] ] ]",
+                "tree": "[.TP [.TP Past [.EP ∃_e [.VP [.ΘP Agent Gadarine ] arrive ] ] ] and [.TP Past [.EP ∃_s [.VP be_PROG [.EP ∃_e [.VP [.ΘP Agent Nadir ] [.V′ opening [.ΘP Patient [.DP a_x bottle ] ] ] ] ] ] ] ] ]",
                 "targets": [
                   "([∃e: (Agent(Gadarine) ⊓ Arrive)(e)](Past(e)) & [∃x: Bottle(x)]([∃e: (Agent(Nadir) ⊓ (Open ⊓ Patient(x)))(e)]([∃s: InProgress(e)(s)](Past(s)))))"
                 ]
@@ -5667,7 +5686,7 @@
               {
                 "id": "d1",
                 "sentence": "The reporter had investigated a plane crash on Thursday. (the crash)",
-                "tree": "[.TP [.DP the_x reporter ] [.TP [.DP a_y [.NP plane-crash [.PP on Thursday ] ] ] [.TP [.EP ∃_e [.VP [.ΘP Agent x ] [.V′ investigated [.ΘP Patient y ] ] ] ] [.TP [.EP ∃_s [.VP have e ] ] [.TP Past s ] ] ] ] ]",
+                "tree": "[.TP [.DP the_x reporter ] [.TP [.DP a_y [.NP plane-crash [.PP on Thursday ] ] ] [.TP [.EP ∃_e [.VP [.ΘP Agent x ] [.V′ investigated [.ΘP Patient y ] ] ] ] [.TP [.EP ∃_s [.VP have_PERF e ] ] [.TP Past s ] ] ] ] ]",
                 "targets": [
                   "[The x: Reporter(x)]([∃y: (PlaneCrash ⊓ On(Thursday))(y)]([∃e: (Agent(x) ⊓ (Investigate ⊓ Patient(y)))(e)]([∃s: Completed(e)(s)](Past(s)))))"
                 ]
@@ -5675,7 +5694,7 @@
               {
                 "id": "d2",
                 "sentence": "The reporter had investigated a plane crash on Thursday. (the investigating)",
-                "tree": "[.TP [.DP the_x reporter ] [.TP [.DP a_y plane-crash ] [.TP [.EP ∃_e [.VP [.VP [.ΘP Agent x ] [.V′ investigated [.ΘP Patient y ] ] ] [.PP on Thursday ] ] ] [.TP [.EP ∃_s [.VP have e ] ] [.TP Past s ] ] ] ] ]",
+                "tree": "[.TP [.DP the_x reporter ] [.TP [.DP a_y plane-crash ] [.TP [.EP ∃_e [.VP [.VP [.ΘP Agent x ] [.V′ investigated [.ΘP Patient y ] ] ] [.PP on Thursday ] ] ] [.TP [.EP ∃_s [.VP have_PERF e ] ] [.TP Past s ] ] ] ] ]",
                 "targets": [
                   "[The x: Reporter(x)]([∃y: PlaneCrash(y)]([∃e: ((Agent(x) ⊓ (Investigate ⊓ Patient(y))) ⊓ On(Thursday))(e)]([∃s: Completed(e)(s)](Past(s)))))"
                 ]
@@ -5683,7 +5702,7 @@
               {
                 "id": "d3",
                 "sentence": "The reporter had investigated a plane crash on Thursday. (the completion)",
-                "tree": "[.TP [.DP the_x reporter ] [.TP [.DP a_y plane-crash ] [.TP [.EP ∃_e [.VP [.ΘP Agent x ] [.V′ investigated [.ΘP Patient y ] ] ] ] [.TP [.EP ∃_s [.VP [.VP have e ] [.PP on Thursday ] ] ] [.TP Past s ] ] ] ] ]",
+                "tree": "[.TP [.DP the_x reporter ] [.TP [.DP a_y plane-crash ] [.TP [.EP ∃_e [.VP [.ΘP Agent x ] [.V′ investigated [.ΘP Patient y ] ] ] ] [.TP [.EP ∃_s [.VP [.VP have_PERF e ] [.PP on Thursday ] ] ] [.TP Past s ] ] ] ] ]",
                 "targets": [
                   "[The x: Reporter(x)]([∃y: PlaneCrash(y)]([∃e: (Agent(x) ⊓ (Investigate ⊓ Patient(y)))(e)]([∃s: (Completed(e) ⊓ On(Thursday))(s)](Past(s)))))"
                 ]
