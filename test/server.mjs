@@ -586,6 +586,7 @@ async function main() {
   r = await req('GET', '/api/compose/my-classes');
   expect('my-classes requires auth', r.status === 401, r.status);
   r = await req('GET', '/api/compose/my-classes', { token: TSTU });
+  expect('my-classes says which colour the version has (S216)', r.json && r.json.classes && r.json.classes[0].colour === '', JSON.stringify(r.json && r.json.classes && r.json.classes[0] && r.json.classes[0].colour));
   expect('my-classes lists the enrolled version', r.status === 200 && r.json && Array.isArray(r.json.classes) && r.json.classes.length === 1, r.text.slice(0, 160));
   const CLS = r.json && r.json.classes && r.json.classes[0];
   expect('…with slug, title, mode and enrollment id', !!(CLS && CLS.slug === SLUG && CLS.title === 'Suite Version' && CLS.mode && CLS.enrollment), JSON.stringify(CLS || {}).slice(0, 160));

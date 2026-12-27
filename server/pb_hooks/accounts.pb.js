@@ -120,6 +120,7 @@ routerAdd('GET', '/api/compose/my-classes', (e) => {
       slug: v.getString('slug'),
       title: v.getString('title'),
       notes: v.getString('notes'),
+      colour: v.getString('colour'), // S216
       mode: v.getString('mode') || 'practice',
       enrollment: en.id, // lets the client leave the class (delete own enrollment)
       // json fields come back as raw bytes in goja — parse via the shared helper
