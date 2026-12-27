@@ -159,6 +159,14 @@ async function main() {
       const text = fs.readFileSync(path.join(pub, page, 'index.html'), 'utf8');
       expect('/' + page + '/ names von Fintel & Heim only if published (S175)', /von Fintel/.test(text) === !isHeld('vfh') && !/<!--(if|unless|end):/.test(text));
     }
+    // S218: nor is it in the app's scripts, and the rule EFA, which is from the notes,
+    // is in no list the editor, Help or the guide offers; what composes by it stays
+    expect('the app\'s scripts name what is held only if it is published (S218)',
+      ["'vfh1-intensions'", "prefix: 'vfh1'", 'von Fintel & Heim'].every((x) => rootHtml.includes(x) === !isHeld('vfh')) && !/\/\*(if|unless|end):[a-z]+\*\//.test(rootHtml));
+    expect('the editor offers EFA only if the notes are published (S218)',
+      /key: "efa", label: "Extensionalizing/.test(rootHtml) === !isHeld('vfh') && /const BASIC = \[[^\]]*'efa'/.test(rootHtml) === !isHeld('vfh') && rootHtml.includes('function candidateEFA('));
+    for (const page of ['guide', 'help']) expect('/' + page + '/ has EFA only if the notes are published (S218)',
+      /\bEFA\b|Extensionalizing/.test(fs.readFileSync(path.join(pub, page, 'index.html'), 'utf8')) === !isHeld('vfh'));
     expect('manifest lists the intensional worksheets (S44)', rootHtml.includes('"ch12.1-worlds"'));
     // S177: chapters 9 to 12 were renumbered. These codes were given out before,
     // so what each opens is stated here and not read from the table

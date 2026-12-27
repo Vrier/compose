@@ -540,7 +540,7 @@ const COMPOSE_BOOKS = {
   cc: { name: 'Coppock & Champollion', tag: 'C&C' },
   hk: { name: 'Heim & Kratzer', tag: 'H&K' },
   aps: { name: 'Altshuler, Parsons & Schwarzschild', tag: 'AP&S' },
-  vfh: { name: 'von Fintel & Heim', tag: 'vF&H' },
+  /*if:vfh*/vfh: { name: 'von Fintel & Heim', tag: 'vF&H' },/*end:vfh*/
   papers: { name: 'Classic papers', tag: 'paper' },
 };
 let composeBookByKey = null;

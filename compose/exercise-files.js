@@ -80,6 +80,7 @@
     'aps5.2-progressive',
     'aps5.3-perfect',
     'aps5.4-review',
+    /*if:vfh*/
     'vfh1-intensions',
     'vfh2.1-attitudes',
     'vfh2.2-conditionals',
@@ -97,6 +98,7 @@
     'vfh8.1-interrogatives',
     'vfh8.2-embedded-questions',
     'vfh8.3-how-many'
+    /*end:vfh*/
   ];
   window.LC_ORDER = ORDER;
 

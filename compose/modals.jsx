@@ -92,7 +92,7 @@ function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly, 
     <div className="rules-body">
       <div className="rules-sec-label">Composition rules</div>
       {/* S154: the sentence that states each rule, from the one wording; the second entry is a note for the one who sets the rules */}
-      {[['fa', ''], ['pm', ' The answer is always asked for.'], ['nn', ''], ['pa', ''], ['ifa', ''], ['efa', '']
+      {[['fa', ''], ['pm', ' The answer is always asked for.'], ['nn', ''], ['pa', ''], ['ifa', '']/*if:vfh*/, ['efa', '']/*end:vfh*/
       ].map(([k, note]) => [k, window.LCFormat.RULE_SAYS[k].name, window.LCFormat.ruleLine(k) + note]).map(([k,name,desc]) => (
         <label key={k} className={'rule-opt'+(allowed[k]?' on':'')+(k === 'nn' && allowed.autoNN ? ' auto-faded' : '')}>
           <input type="checkbox" checked={!!allowed[k]} onChange={() => toggleRule(k)} />
