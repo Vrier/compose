@@ -839,6 +839,48 @@ const JOURNEYS = [
     must(dot === colours[3], 'the worksheets of the open one have its colour');
   }],
 
+  // S215: the textbooks and the groups of a worksheet fold, on a computer and on a phone, and stay as they were left
+  ['textbooks and groups of exercises that fold', 'desk', async ({ p, base }) => {
+    for (const k of ['hk', 'ch6.1-fa']) await openSheet(p, base, k);
+    const book = (name) => p.locator('.sb-fam-head:has-text("' + name + '")'), head = (n) => p.locator('button.colx-group').nth(n), said = (l) => l.getAttribute('aria-expanded');
+    await seen(p, 'button.colx-group'); await seen(p, '.sb-fam-head:has-text("Heim")');
+    const all = await count(p, '.colx-item'), first = +(await head(0).locator('.colx-group-count').innerText()).split('/')[1], second = +(await head(1).locator('.colx-group-count').innerText()).split('/')[1];
+    await head(1).click();
+    must(await said(head(1)) === 'false' && await count(p, '.colx-item') === all - second, 'a folded group takes its exercises off the list');
+    must(await said(book('Coppock')) === 'true' && await said(book('Heim')) === 'false', 'the textbook in hand is open, the other folded');
+    await book('Heim').click(); await book('Coppock').click();
+    must(await said(book('Coppock')) === 'false' && await said(book('Heim')) === 'true' && !(await count(p, '.bk-cc .sb-fam-body')), 'each folds on its own');
+    await p.reload(); await seen(p, 'button.colx-group'); await seen(p, '.sb-fam-head:has-text("Heim")');
+    must(await said(head(1)) === 'false' && await said(book('Coppock')) === 'false' && await said(book('Heim')) === 'true', 'and all stay as they were left');
+    // going on into the folded group opens it
+    await p.locator('.colx-item').nth(first - 1).click();
+    must(await said(head(1)) === 'false', 'the group before it leaves it folded');
+    await p.keyboard.press('k');
+    await until(p, () => document.querySelectorAll('button.colx-group')[1].getAttribute('aria-expanded') === 'true' && !!document.querySelector('.colx-item.on'));
+    await head(1).focus(); await p.keyboard.press('Enter');
+    must(await said(head(1)) === 'false', 'the keyboard folds it as well');
+  }],
+  ['textbooks and groups of exercises that fold, on a phone', 'phone', async ({ p, base }) => {
+    for (const k of ['hk', 'papers', 'cc']) await openSheet(p, base, k);
+    await p.goto(base + '/'); await seen(p, '.mb-home');
+    await until(p, () => document.querySelectorAll('.mb-shelf .mb-fold').length === 3);
+    const book = (name) => p.locator('.mb-shelf .mb-fold:has-text("' + name + '")'), said = (l) => l.getAttribute('aria-expanded');
+    await until(p, () => /37/.test(document.querySelector('.bk-cc .mb-fold').textContent));
+    for (const b of ['Coppock', 'Heim', 'Classic']) if (await said(book(b)) === 'true') await book(b).tap();
+    must(!(await count(p, '.bk-cc .mb-card, .bk-hk .mb-card, .bk-papers .mb-card')), 'folded, a textbook is one line');
+    await fits(p, 'Home with the textbooks folded');
+    await book('Classic').tap(); await seen(p, '.bk-papers .mb-wsrow');
+    await book('Coppock').tap(); await seen(p, '.bk-cc .mb-card');
+    if (!(await count(p, '.bk-cc .mb-wsrow'))) await p.locator('.bk-cc .mb-group-head').first().tap();
+    await p.locator('.bk-cc .mb-wsrow').first().tap(); await seen(p, '.mb-sheet .mb-exrow');
+    const heads = p.locator('.mb-exs .mb-fold'), rows = await count(p, '.mb-exrow'), nums = () => p.locator('.mb-exrow .mb-exnum').allInnerTexts();
+    await heads.first().tap();
+    const left = await nums();
+    must(left.length < rows && +left[0] === rows - left.length + 1, 'a folded group takes its exercises off, and the others keep their numbers: ' + left[0]);
+    await fits(p, 'the worksheet with a group folded');
+    await p.locator('.mb-go').first().tap(); await seen(p, '.fpg-node'); await p.locator('.mb-back').tap(); await seen(p, '.mb-sheet .mb-exrow');
+    must(await said(heads.first()) === 'false', 'it stays folded, the exercise in hand being the one it was');
+  }],
   ['the codes used, in the sidebar, and Help inside the app', 'desk', async ({ p, base }) => {
     await openSheet(p, base, 'hk2-fa');
     // the page opens on the demo worksheet, so wait for the one asked for to be the one marked
@@ -2903,7 +2945,7 @@ const JOURNEYS = [
     await click(p, '.fe-fold-all'); await text('its derivations');
     await click(p, '.fe-check-btn'); await seen(p, '.fe-check-list li'); await text('its check');
     await click(p, '.fe-file-btn'); await click(p, '[role="menuitem"]:has-text("Open in the app")');
-    if (phone) { await seen(p, ':text("' + P + '")'); await text('the worksheet on a phone'); await click(p, '.mb-exs button'); }
+    if (phone) { await seen(p, ':text("' + P + '")'); await text('the worksheet on a phone'); await click(p, '.mb-exs .mb-exrow'); }
     await seen(p, phone ? '.deriv-bar' : '.tree-wrap [data-nodeid]'); await text('an exercise');
     for (let i = 0; i < 2; i++) { await click(p, 'button:has-text("Hint")'); await text('hint ' + (i + 1)); }
     await click(p, phone ? '.deriv-bar button:has-text("ruth")' : 'button:has-text("Truth conditions")'); await text('the truth conditions'); if (phone) await p.keyboard.press('Escape');

@@ -1878,7 +1878,13 @@ function App() {
   const [navQuery, setNavQuery] = useState('');
   const [openColl, setOpenColl] = useState(null);
   const [codesOpen, setCodesOpen] = useState(false); // S170: Codes you have used, in the sidebar
-  const [openFam, setOpenFam] = useState(null); // S53: which textbook family (cc|hk|aps|vfh) is expanded
+  // S215: what the reader has folded (true) or opened (false), kept in the browser: a
+  // textbook in the lists of worksheets (`bk:cc`) and a group of exercises in a worksheet
+  // (`<worksheet>/<group>`). What is not in it stands as the list has it to begin with.
+  const [folds, setFolds] = useState(() => { const f = load('lc2-folds', {}); return f && typeof f === 'object' && !Array.isArray(f) ? f : {}; });
+  useEffect(() => { save('lc2-folds', Object.fromEntries(Object.entries(folds).filter(([k]) => k.indexOf('custom') !== 0))); }, [folds]);
+  const isFolded = (id, first) => (typeof folds[id] === 'boolean' ? folds[id] : !!first);
+  const setFold = (id, to) => setFolds((f) => ({ ...f, [id]: to }));
   const searchRef = useRef(null);
   useEffect(() => { save('lc2-rail', railCollapsed); }, [railCollapsed]);
   useEffect(() => { save('lc2-nav-section', navSection); }, [navSection]);
@@ -2956,6 +2962,26 @@ function App() {
 
   const scopeKey = custom ? 'custom' + (custom.run || '') : (set ? set.key : 'none');
   const keyOf = (g, p) => scopeKey + '/' + g.id + '/' + p.id;
+  // S215: the groups of a worksheet fold, unless there is only one. Going on to an
+  // exercise opens the group and the textbook it is in; a page that is loaded again
+  // stands as it was left.
+  const canFold = !single && groups.length > 1;
+  const groupFold = (g) => scopeKey + '/' + g.id;
+  const groupFolded = (g) => canFold && isFolded(groupFold(g));
+  const bookHere = !custom && lib ? composeBookOf(lib.key) : null, bookTint = bookHere ? ' bk-tint bk-' + bookHere : '';
+  const foldedAt = useRef(null), acted = useRef(false);   // a worksheet that arrives while the page loads is no move of the reader's
+  useEffect(() => {
+    const on = () => { acted.current = true; }, off = () => { window.removeEventListener('pointerdown', on, true); window.removeEventListener('keydown', on, true); };
+    window.addEventListener('pointerdown', on, true); window.addEventListener('keydown', on, true);
+    return off;
+  }, []);
+  useEffect(() => {
+    const g = groups[sel.gi], at = scopeKey + '|' + sel.gi + '|' + sel.pi, was = foldedAt.current;
+    foldedAt.current = at;
+    if (was === null || was === at || !acted.current) return;
+    const open = [g && groupFold(g), was.split('|')[0] !== scopeKey && bookHere && 'bk:' + bookHere].filter((id) => id && folds[id] === true);
+    if (open.length) setFolds((f) => ({ ...f, ...Object.fromEntries(open.map((id) => [id, false])) }));
+  }, [scopeKey, sel.gi, sel.pi]);
   const curKey = (group && problem) ? keyOf(group, problem) : null;
   // S164: the attempt log is told which exercise is on the stage and how it is shown.
   // studylog.js records nothing unless this browser takes part in the study; `off`
@@ -3619,7 +3645,7 @@ function App() {
                   const rows = openId === c.id ? c.items.map((l) => renderWsRow(l)) : null;
                   return (
                     <div key={c.id} className={papers ? 'bk-papers' : undefined}>
-                      <div className="sb-coll-row">
+                      <div className={'sb-coll-row' + (papers ? ' bk-tint' : '')}>
                         <button type="button" className={'sb-coll-head' + (papers ? ' sb-fam-head' : '')} aria-expanded={openId === c.id}
                           onContextMenu={(e) => openCtxMenu(e, ctxCodeItems(ce))}
                           onClick={() => setOpenColl(openId === c.id ? '' : c.id)}>
@@ -3649,16 +3675,16 @@ function App() {
                   seenFam[c.family] = true;
                   const fk = c.family;
                   const famCols = cols.filter((x) => x.family === fk);
-                  const famOpen = (openFam != null ? openFam : activeFam) === fk;
+                  const famOpen = !isFolded('bk:' + fk, activeFam !== fk);
                   const total = famCols.reduce((a, x) => a + x.items.length, 0);
                   const fce = isFullBuild ? composeCuratedByKey(fk) : null;
                   const fLabel = COMPOSE_BOOKS[fk] ? COMPOSE_BOOKS[fk].name : fk;
                   out.push(
                     <div key={'fam:' + fk} className={'bk-' + fk}>
-                      <div className="sb-coll-row">
+                      <div className="sb-coll-row bk-tint">
                         <button type="button" className="sb-coll-head sb-fam-head" aria-expanded={famOpen}
                           onContextMenu={(e) => openCtxMenu(e, ctxCodeItems(fce))}
-                          onClick={() => setOpenFam(famOpen ? '' : fk)}>
+                          onClick={() => setFold('bk:' + fk, famOpen)}>
                           <span className="sb-coll-caret" aria-hidden="true">{famOpen ? '▾' : '▸'}</span>
                           <span className="bk-spine" aria-hidden="true" />
                           <span className="sb-coll-label">{fLabel}</span>
@@ -3935,11 +3961,11 @@ function App() {
       </nav>
     );
   }
-  // S160: `folds` is the column beside the sidebar on a computer. Folded, it is a
+  // S160: `slims` is the column beside the sidebar on a computer. Folded, it is a
   // strip with the exercises by number, as Exercise 3 of 18 counts them; the list
   // in a tablet's drawer does not fold.
-  function renderExColumn(folds) {
-    if (folds && exSlim && !single) {
+  function renderExColumn(slims) {
+    if (slims && exSlim && !single) {
       let n = 0;
       return (
         <aside className="col-ex slim" aria-label="Exercises in this worksheet">
@@ -3973,7 +3999,7 @@ function App() {
           </span>
           <span className="colx-score">{doneCount}/{probCount}</span>
         </button>
-        {folds && !single && <button type="button" className="colx-fold" aria-expanded="true" title="Fold the list of exercises" aria-label="Fold the list of exercises" onClick={() => setExSlim(true)}>«</button>}
+        {slims && !single && <button type="button" className="colx-fold" aria-expanded="true" title="Fold the list of exercises" aria-label="Fold the list of exercises" onClick={() => setExSlim(true)}>«</button>}
         </div>
         <div className="col-scroll colx-scroll">
           {single && (
@@ -3988,11 +4014,18 @@ function App() {
           {custom && !single && testRows()}
           {!single && groups.map((g, gi) => (
             <div key={g.id}>
-              <div className="colx-group">
-                <span className="colx-group-title">{g.title || g.id}</span>
-                <span className="colx-group-count">{g.problems.filter((p) => progress[keyOf(g, p)]).length}/{g.problems.length}</span>
-              </div>
-              {g.problems.map((p, pi) => {
+              {(() => {
+                const inner = <React.Fragment>
+                  <span className="colx-group-title">{g.title || g.id}</span>
+                  <span className="colx-group-count">{g.problems.filter((p) => progress[keyOf(g, p)]).length}/{g.problems.length}</span>
+                </React.Fragment>;
+                return !canFold ? <div className={'colx-group' + bookTint}>{inner}</div> : (
+                  <button type="button" className={'colx-group' + bookTint + (gi === sel.gi ? ' has-on' : '')} aria-expanded={!groupFolded(g)} onClick={() => setFold(groupFold(g), !groupFolded(g))}>
+                    <span className="sb-coll-caret" aria-hidden="true">{groupFolded(g) ? '▸' : '▾'}</span>{inner}
+                  </button>
+                );
+              })()}
+              {!groupFolded(g) && g.problems.map((p, pi) => {
                 const k = keyOf(g, p);
                 const active = gi === sel.gi && pi === sel.pi;
                 return (
@@ -4913,8 +4946,15 @@ function App() {
           {custom && custom.test && testRows()}
           {groups.map((g, gi) => (
             <section className="mb-exs" key={g.id} aria-label={g.title || undefined}>
-              {g.title && !single && <h2 className="mb-exs-title">{g.title}</h2>}
-              <div className="mb-card">
+              {g.title && !single && (!canFold ? <h2 className={'mb-exs-title' + bookTint}>{g.title}</h2> : (
+                <h2 className="mb-fold-h">
+                  <button type="button" className={'mb-fold' + bookTint} aria-expanded={!groupFolded(g)} onClick={() => setFold(groupFold(g), !groupFolded(g))}>
+                    <span className="mb-group-main"><span className="mb-fold-name">{g.title}</span><span className="mb-wsrow-note">{(() => { const d = g.problems.filter((p) => progress[keyOf(g, p)]).length; return g.problems.length + (g.problems.length === 1 ? ' exercise' : ' exercises') + (d ? ' · ' + (d === g.problems.length ? 'all solved' : d + ' solved') : ''); })()}</span></span>
+                    <span className="mb-caret" aria-hidden="true">{ico('chevron-down', 20)}</span>
+                  </button>
+                </h2>
+              ))}
+              {groupFolded(g) ? void (n += g.problems.length) : <div className="mb-card">
                 {g.problems.map((p, pi) => {
                   const k = keyOf(g, p), done = !!progress[k], nc = done && noComposeKeys[k], begun = !done && mbBegun(k), here = next && next.key === k;
                   n += 1;
@@ -4932,7 +4972,7 @@ function App() {
                     </button>
                   );
                 })}
-              </div>
+              </div>}
             </section>
           ))}
           {!custom && (
@@ -5159,7 +5199,7 @@ function App() {
       </div>
     );
   }
-  const MB_FAMS = {}; ['cc', 'hk', 'aps', 'vfh'].forEach((k) => { MB_FAMS[k] = COMPOSE_BOOKS[k].name; });
+  const MB_FAMS = {}; Object.keys(COMPOSE_BOOKS).forEach((k) => { MB_FAMS[k] = COMPOSE_BOOKS[k].name; });
   // Home: the way back into what was being done, the way in for a code, and
   // every worksheet under its class, book or chapter. One group is open at a
   // time; with few worksheets they are all in view.
@@ -5190,7 +5230,7 @@ function App() {
       const on = all || openId === c.id;
       const t = c.items.reduce((a, l) => { const x = mbTally(l); return { at: a.at + x.at, of: a.of + x.of }; }, { at: 0, of: 0 });
       const says = c.items.length === 0 ? 'No worksheets yet' : c.items.length + ' worksheets' + (t.at ? ' · ' + (t.at === t.of ? 'all solved' : t.at + ' of ' + t.of + ' solved') : '');
-      const label = <React.Fragment>{c.id === 'papers' && <span className="bk-spine bk-papers" aria-hidden="true" />}<span className="mb-group-main"><span className="mb-group-name">{c.label}</span><span className="mb-wsrow-note">{says}</span></span></React.Fragment>;
+      const label = <React.Fragment><span className="mb-group-main"><span className="mb-group-name">{c.label}</span><span className="mb-wsrow-note">{says}</span></span></React.Fragment>;
       return (
         <div className={'mb-card mb-group' + (on ? ' open' : '')} key={c.id}>
           <h3 className="mb-group-h">{all
@@ -5203,10 +5243,29 @@ function App() {
     };
     const shelves = [];
     cols.forEach((c) => {
-      const f = c.family || (c.klass ? 'class' : '');
+      const f = c.family || (c.klass ? 'class' : c.id === 'papers' ? c.id : '');
       const last = shelves[shelves.length - 1];
       if (last && last.f === f) last.cols.push(c); else shelves.push({ f, cols: [c] });
     });
+    // S215: a textbook folds, as it does in the sidebar. The one in hand is open to begin
+    // with, and so are all where the list is short or there is no other.
+    const books = shelves.filter((s) => MB_FAMS[s.f]).length;
+    const bookShelf = (s) => {
+      const id = 'bk:' + s.f, shut = isFolded(id, !(all || books === 1 || (activeCol && (activeCol.family || activeCol.id) === s.f)));
+      const t = s.cols.reduce((a, c) => { c.items.forEach((l) => { const x = mbTally(l); a.n += 1; a.at += x.at; a.of += x.of; }); return a; }, { n: 0, at: 0, of: 0 });
+      return (
+        <section className={'mb-shelf bk-' + s.f} key={s.f} aria-label={MB_FAMS[s.f]}>
+          <h2 className="mb-fold-h">
+            <button type="button" className="mb-fold bk-tint" aria-expanded={!shut} onClick={() => setFold(id, !shut)}>
+              <span className="bk-spine" aria-hidden="true" />
+              <span className="mb-group-main"><span className="mb-fold-name">{MB_FAMS[s.f]}</span><span className="mb-wsrow-note">{t.n + (t.n === 1 ? ' worksheet' : ' worksheets') + (t.at ? ' · ' + (t.at === t.of ? 'all solved' : t.at + ' of ' + t.of + ' solved') : '')}</span></span>
+              <span className="mb-caret" aria-hidden="true">{ico('chevron-down', 20)}</span>
+            </button>
+          </h2>
+          {!shut && (s.f === 'papers' ? <div className="mb-card">{s.cols[0].items.map((l) => mbWsRow(l))}</div> : s.cols.map(group))}
+        </section>
+      );
+    };
     return (
       <div className="mb-view mb-home">
         <div className="mb-scroll" {...mbKeep('home')}>
@@ -5267,9 +5326,9 @@ function App() {
             </section>
           ) : (
             <React.Fragment>
-              {!start && shelves.map((s, i) => (
-                <section className={'mb-shelf' + (MB_FAMS[s.f] ? ' bk-' + s.f : '')} key={s.f + i} aria-label={MB_FAMS[s.f] || undefined}>
-                  <h2 className={'mb-shelf-name' + (MB_FAMS[s.f] ? ' bk-shelf' : '')}>{MB_FAMS[s.f] && <span className="bk-spine" aria-hidden="true" />}{MB_FAMS[s.f] || (s.f === 'class' ? (s.cols.length > 1 ? 'Your classes' : 'Your class') : i === 0 ? 'Worksheets' : 'More worksheets')}</h2>
+              {!start && shelves.map((s, i) => MB_FAMS[s.f] ? bookShelf(s) : (
+                <section className="mb-shelf" key={s.f + i}>
+                  <h2 className="mb-shelf-name">{s.f === 'class' ? (s.cols.length > 1 ? 'Your classes' : 'Your class') : i === 0 ? 'Worksheets' : 'More worksheets'}</h2>
                   {s.cols.map(group)}
                 </section>
               ))}
