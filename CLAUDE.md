@@ -979,6 +979,17 @@ editor's model; `editor.jsx` is its views.
 - Test (`launchCustom` in `app.jsx`) opens the whole worksheet as a custom set
   with `test: true`: the student's view even in teacher mode (`asTeacher`), keys
   under `custom<n>/`, dropped at the next launch and never counted.
+- **The layout** (S207, `FileEditor`): one header row, the rules as a line (`RulesLine`) whose
+  switches open under it (`RulesPanel`), and the lexicon and the exercises side by side. On a
+  phone (`asPage` false) the editor is the whole screen: `paneOf` gives each panel its tab, a
+  tab not shown is `.is-off` (it keeps its width and its place), and the symbols come with the
+  fields in `SYM_FIELDS`. A new button goes into the File menu (`fileItems`), which both have.
+  Save has one meaning at a time: a worksheet of a class goes back to it, and any other to My
+  worksheets. A copy taken of a class's worksheet never gives the draft its key (`keepCopy`,
+  `stay`). `savedAs` compares the draft with what was saved by `contentStamp`, so the line by
+  the title is true. The arrow is the one way out (`leave`); the draft waits in the sidebar's
+  foot, the rail or the tablet's bar (`waiting`, app.jsx). The Share button over a derivation
+  goes by `shareVid`: the worksheet that is open, never the draft that waits.
 - **The exercises column** (S206): a derivation folds to a line (`DerivationRow`, `open`),
   which has how it stands and the worst of its messages, so nothing wrong is hidden. A
   worksheet of more than `FOLD_OVER` derivations opens folded. `fePlace` keeps the folds,
@@ -1000,7 +1011,7 @@ editor's model; `editor.jsx` is its views.
   entry or a tree: it collects what `diagnoseRow`, `diagnoseTree`, `checkTargets` and
   `routeIssues` say, leaves out `info`, and adds what belongs to no single place. A new
   message of theirs is in it at once. It has to find nothing in the library, or an
-  instructor would be stopped for no reason. Host & get code and Save to server go through
+  instructor would be stopped for no reason. Host & get code and Save on a hosted worksheet go through
   `checked` (`FileEditor`); findings let go once do not stop the next save (`letGo`).
 - `test/authoring.mjs` (in `npm test`) round-trips every library worksheet,
   compares the switches with the rules the app applies, and checks every message
