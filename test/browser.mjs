@@ -863,6 +863,9 @@ const JOURNEYS = [
     const paint = (sel) => p.locator(sel).first().evaluate((e) => getComputedStyle(e).backgroundColor);
     must(await paint('.sb-scroll .bk-own-green .bk-spine') === 'rgb(15, 103, 45)', 'the spine of the class: ' + await paint('.sb-scroll .bk-own-green .bk-spine'));
     await p.goto(base + '/v/' + v.slug); await seen(p, '.colx-group.bk-own-green');
+    must(await paint('.sb-scroll .bk-own-green .bk-spine') === 'rgb(15, 103, 45)', 'and beside the name of the class on its own page');
+    await p.setViewportSize({ width: 390, height: 844 }); await p.goto(base + '/v/' + v.slug); if (!(await count(p, '.mb-home'))) { await seen(p, '.mb-back'); await click(p, '.mb-back'); if (!(await count(p, '.mb-home'))) await click(p, '.mb-back'); }
+    await seen(p, '.mb-home-name.bk-own-green'); await fits(p, 'the page of a class on a phone'); await p.setViewportSize({ width: 1440, height: 900 });
     // a name that is not on the list is no colour, and one that could be markup is refused
     await send('/api/collections/versions/records/' + v.id, { colour: 'mauve' }, teacher.token, 'PATCH');
     await p.goto(base + '/v/' + v.slug); await seen(p, '.colx-group'); must(!(await count(p, '[class*="bk-own-"]')), 'an unknown colour is none');
@@ -879,7 +882,8 @@ const JOURNEYS = [
     must(await said(book('Coppock')) === 'true' && await said(book('Heim')) === 'false', 'the textbook in hand is open, the other folded');
     await book('Heim').click(); await book('Coppock').click();
     must(await said(book('Coppock')) === 'false' && await said(book('Heim')) === 'true' && !(await count(p, '.bk-cc .sb-fam-body')), 'each folds on its own');
-    await p.reload(); await seen(p, 'button.colx-group'); await seen(p, '.sb-fam-head:has-text("Heim")');
+    // the page opens on the demo worksheet, so wait for the one that was open
+    await p.reload(); await seen(p, '.colx-title:has-text("Function Application")'); await seen(p, '.sb-fam-head:has-text("Heim")');
     must(await said(head(1)) === 'false' && await said(book('Coppock')) === 'false' && await said(book('Heim')) === 'true', 'and all stay as they were left');
     // going on into the folded group opens it
     await p.locator('.colx-item').nth(first - 1).click();
@@ -3019,6 +3023,26 @@ const JOURNEYS = [
     }
     must(looked > 9, 'and all of it was looked at');
   }]),
+  // S218: the rule EFA is held with the notes it is from. The editor does not offer it,
+  // and a worksheet that has it on keeps it, composes by it and says what it does
+  ['a rule that is held, in the editor', 'desk', async ({ p, base }) => {
+    const offered = !isHeld('vfh'), efa = '.fe-rule-row:has-text("Extensionalizing")';
+    await p.goto(base + '/?editor=1');
+    await click(p, '.fe-rules-change'); await seen(p, '.fe-rule-row:has-text("Intensional Function Application")');
+    must((await count(p, efa) > 0) === offered, 'the switch is there only if the notes are published');
+    await click(p, '.fe-rules-change');
+    await click(p, '.fe-file-btn');
+    const [chooser] = await Promise.all([p.waitForEvent('filechooser'), click(p, '[role="menuitem"]:has-text("Import")')]);
+    await chooser.setFiles(path.join(ROOT, 'compose', 'exercises', 'vfh4.2-raised-subjects.compose.json'));
+    await seen(p, '.fe-rules-on:has-text("IFA")');
+    must(/EFA/.test(await p.locator('.fe-rules-on').innerText()) === offered, 'nor is it in the line of the rules');
+    await p.locator('.fe-title-input').fill('Raised subjects, changed');
+    await click(p, '.fe-file-btn');
+    const [file] = await Promise.all([p.waitForEvent('download'), click(p, '[role="menuitem"]:has-text("Download as .json")')]);
+    const kept = JSON.parse(fs.readFileSync(await file.path(), 'utf8'));
+    must(kept.title === 'Raised subjects, changed' && kept.rules.composition.extensionalizingFunctionApplication === true, 'the file keeps the rule');
+    await click(p, '.fe-check-btn'); await seen(p, '.fe-check[aria-busy="false"]'); must(!(await count(p, '.fe-check-list li')), 'and the check finds nothing in it');
+  }],
   // S210: a link that carries a worksheet, one with markup in it, and one that cannot be read
   ...['desk', 'phone'].map((size) => ['a worksheet in a link, on a ' + size, size, async ({ p, base }) => {
     const link = (j) => base + '/?editor=1#ws=' + Buffer.from(JSON.stringify(j)).toString('base64url');

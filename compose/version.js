@@ -1,6 +1,6 @@
 /* ===========================================================================
    COMPOSE — the ONE canonical version string (S8/W9).
-   1.6.0 (S124-S216, 2026-12-31): the stable release.
+   1.6.0 (S124-S218, 2026-12-31): the stable release.
      Library: Coppock & Champollion on the authors' draft of September 2026, to
        chapter 13; Altshuler, Parsons & Schwarzschild for chapters 3 to 5 in the
        book's own system; six more classic papers; reading notes for every
@@ -19,7 +19,8 @@
        with a type, notes for a class.
      Accounts: anyone who teaches can make an instructor account; a password
        can be changed and an account deleted; a tick belongs to its tree, and two
-       browsers on one account are put together; a class can sign in at once; an
+       browsers on one account are put together, and work that does not reach the
+       account is sent again; a class can sign in at once; an
        address is the same with capitals or without.
      Site: light or dark as the device has it, a privacy page, a policy for what a
        page may load, a page for an address with nothing at it, a daily check of

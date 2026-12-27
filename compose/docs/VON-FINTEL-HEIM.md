@@ -7,7 +7,8 @@ Seventeen worksheets and 127 derivations after:
 
 **Not on the site at present (S175, 24 December 2026).** The owner is to write to the
 authors first. `HELD` in `build/curated-map.mjs` keeps the family out of the builds; take
-`vfh` out of it to publish the worksheets again.
+`vfh` out of it to publish the worksheets again. The rule EFA is held with them (S218): it
+is in no list of the editor, Help or the guide until then.
 
 The worksheets are `compose/exercises/vfh*.compose.json`, in the library with the rest
 (the owner's decision, 2026-12-23): family `vfh`, code `7CFQFB`. After editing one, run

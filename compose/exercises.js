@@ -30,6 +30,7 @@
     { prefix: 'aps3', label: '§3', title: 'Sentences and Determiner Phrases', family: 'aps' },
     { prefix: 'aps4', label: '§4', title: 'Events and States', family: 'aps' },
     { prefix: 'aps5', label: '§5', title: 'Tense and Aspect', family: 'aps' },
+    /*if:vfh*/
     { prefix: 'vfh1', label: '§1', title: 'Beginnings', family: 'vfh' },
     { prefix: 'vfh2', label: '§2', title: 'Attitudes, Conditionals, Modals', family: 'vfh' },
     { prefix: 'vfh3', label: '§3', title: 'Restricting and Ordering', family: 'vfh' },
@@ -37,6 +38,7 @@
     { prefix: 'vfh5', label: '§5', title: 'The Third Reading', family: 'vfh' },
     { prefix: 'vfh6', label: '§6', title: 'Beginnings of Tense and Aspect', family: 'vfh' },
     { prefix: 'vfh8', label: '§8', title: 'Interrogative Clauses', family: 'vfh' },
+    /*end:vfh*/
   ];
   // Hosted versions (W3): the serving route can append picker chapters for
   // instructor worksheets whose keys match no built-in prefix — without this

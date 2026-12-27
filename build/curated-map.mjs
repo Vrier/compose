@@ -132,6 +132,13 @@ export const isHeld = (key) => HELD.some((p) => String(key).startsWith(p));
    what is said while it is held between <!--unless:vfh--> and <!--end:vfh-->. */
 export const publishedText = (html) => html.replace(/<!--(if|unless):([a-z]+)-->([\s\S]*?)<!--end:\2-->/g,
   (_, how, fam, text) => (HELD.includes(fam) === (how === 'unless') ? text : ''));
+/* S218: the same in the app's scripts, between /*if:vfh*\/ and /*end:vfh*\/. The
+   builds take a held family's part out, and the suites, which read the files as they
+   are, still work it. The rule EFA goes with the notes it comes from: it is offered
+   by the editor and stated in Help and the guide only when they are published. A
+   worksheet that already has it switched on is composed by it as before. */
+export const publishedScript = (js) => js.replace(/\/\*(if|unless):([a-z]+)\*\/([\s\S]*?)\/\*end:\2\*\//g,
+  (_, how, fam, text) => (HELD.includes(fam) === (how === 'unless') ? text : ''));
 
 /* The CURATED table build/server.mjs iterates. `prefix` (cc chapters only)
    lets the app map a sidebar chapter collection to its registry entry. */

@@ -293,7 +293,10 @@ conventions.
 **Held (S175):** `HELD` in `build/curated-map.mjs` lists the families that the site does
 not publish; `vfh` is held until the owner has written to the authors. Files, codes,
 bundle and suites stay as they are. Text about a held family in the page bodies goes
-between `<!--if:vfh-->` and `<!--end:vfh-->`.
+between `<!--if:vfh-->` and `<!--end:vfh-->`, and in the app's scripts between `/*if:vfh*/`
+and `/*end:vfh*/` (S218, `publishedScript`). The rule EFA comes from the notes and is held
+with them: the editor, Help and the guide leave it out, and a worksheet that has it
+switched on is still composed by it. The suites read the files as they are and work both.
 
 `compose/exercises/vfh*.compose.json` (S148) are a companion to the lecture notes
 *Intensional Semantics*: family `vfh` in `build/curated-map.mjs`, chapters in

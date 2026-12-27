@@ -8,7 +8,7 @@
 # ===========================================================================
 set -euo pipefail
 
-PB_VERSION="0.39.5"   # ← the pin. Recorded in PLAN.md §8 (S3).
+PB_VERSION="0.39.7"   # ← the pin. Recorded in PLAN.md §8 (S3, S205).
 
 cd "$(dirname "$0")"
 

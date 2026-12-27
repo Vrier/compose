@@ -4054,6 +4054,7 @@ button.colx-group.has-on[aria-expanded="false"] .colx-group-title { color: var(-
 .mb-fold[aria-expanded="true"] .mb-caret { transform: rotate(180deg); }
 .mb-group-h.bk-tint, .mb-group.open > .mb-group-h.bk-tint { background: color-mix(in oklab, var(--bk) 7%, transparent); }
 /* S216: the colour of a version, on My versions */
+.mb-home-name[class*="bk-own-"] { border-left: 6px solid var(--bk); padding-left: 12px; }   /* a class's own page, on a phone */
 .vd-row[class*="bk-own-"] { border-left: 5px solid var(--bk); }
 .vd-row[class*="bk-own-"] > .vd-row-head { background: color-mix(in oklab, var(--bk) 7%, transparent); }
 .vd-row[class*="bk-own-"] > .vd-row-head:hover { background: color-mix(in oklab, var(--bk) 12%, transparent); }
@@ -4976,7 +4977,7 @@ window.COMPOSE_LIBRARY = {"families":[{"key":"cc","title":"Coppock & Champollion
 <script>
 /* ===========================================================================
    COMPOSE — the ONE canonical version string (S8/W9).
-   1.6.0 (S124-S216, 2026-12-31): the stable release.
+   1.6.0 (S124-S218, 2026-12-31): the stable release.
      Library: Coppock & Champollion on the authors' draft of September 2026, to
        chapter 13; Altshuler, Parsons & Schwarzschild for chapters 3 to 5 in the
        book's own system; six more classic papers; reading notes for every
@@ -4995,7 +4996,8 @@ window.COMPOSE_LIBRARY = {"families":[{"key":"cc","title":"Coppock & Champollion
        with a type, notes for a class.
      Accounts: anyone who teaches can make an instructor account; a password
        can be changed and an account deleted; a tick belongs to its tree, and two
-       browsers on one account are put together; a class can sign in at once; an
+       browsers on one account are put together, and work that does not reach the
+       account is sent again; a class can sign in at once; an
        address is the same with capitals or without.
      Site: light or dark as the device has it, a privacy page, a policy for what a
        page may load, a page for an address with nothing at it, a daily check of
@@ -7811,8 +7813,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       ? 'Function Composition needs one sister of type ⟨β,γ⟩ and the other of type ⟨α,β⟩.'
       : 'Function Composition combines exactly two sisters; this node has ' + children.length + '.' });
   }
-  // S148: Extensionalizing Function Application (von Fintel & Heim, Intensional
-  // Semantics, §4.2.3), offered only on a worksheet that asks for it: a sister of
+  // S148: Extensionalizing Function Application (compose/docs/VON-FINTEL-HEIM.md), offered only on a worksheet that asks for it: a sister of
   // type ⟨s,⟨σ,τ⟩⟩ is applied to the world of evaluation and then to the other,
   // of type σ. It undoes an intension where IFA makes one.
   function tryEFA(l, r) {
@@ -10304,23 +10305,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     'aps5.2-progressive',
     'aps5.3-perfect',
     'aps5.4-review',
-    'vfh1-intensions',
-    'vfh2.1-attitudes',
-    'vfh2.2-conditionals',
-    'vfh2.3-modals',
-    'vfh2.4-backgrounds',
-    'vfh3.1-if-and-modals',
-    'vfh3.2-restrictors',
-    'vfh3.3-ordering',
-    'vfh4.1-specificity',
-    'vfh4.2-raised-subjects',
-    'vfh5.1-world-variables',
-    'vfh5.2-more-variables',
-    'vfh6.1-tense',
-    'vfh6.2-aspect',
-    'vfh8.1-interrogatives',
-    'vfh8.2-embedded-questions',
-    'vfh8.3-how-many'
+    
   ];
   window.LC_ORDER = ORDER;
 
@@ -10411,13 +10396,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     { prefix: 'aps3', label: '§3', title: 'Sentences and Determiner Phrases', family: 'aps' },
     { prefix: 'aps4', label: '§4', title: 'Events and States', family: 'aps' },
     { prefix: 'aps5', label: '§5', title: 'Tense and Aspect', family: 'aps' },
-    { prefix: 'vfh1', label: '§1', title: 'Beginnings', family: 'vfh' },
-    { prefix: 'vfh2', label: '§2', title: 'Attitudes, Conditionals, Modals', family: 'vfh' },
-    { prefix: 'vfh3', label: '§3', title: 'Restricting and Ordering', family: 'vfh' },
-    { prefix: 'vfh4', label: '§4', title: 'Specificity and Transparency', family: 'vfh' },
-    { prefix: 'vfh5', label: '§5', title: 'The Third Reading', family: 'vfh' },
-    { prefix: 'vfh6', label: '§6', title: 'Beginnings of Tense and Aspect', family: 'vfh' },
-    { prefix: 'vfh8', label: '§8', title: 'Interrogative Clauses', family: 'vfh' },
+    
   ];
   // Hosted versions (W3): the serving route can append picker chapters for
   // instructor worksheets whose keys match no built-in prefix — without this
@@ -13661,7 +13640,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   }
 
   const RULE_NAME = { fa: 'Function Application', pm: 'Predicate Modification', nn: 'Non-Branching Nodes', pa: 'Predicate Abstraction', ifa: 'Intensional Function Application', efa: 'Extensionalizing Function Application' };
-  const BASIC = ['fa', 'pm', 'nn', 'pa', 'ifa', 'efa'];
+  const BASIC = ['fa', 'pm', 'nn', 'pa', 'ifa'];
 
   // Which switched-off rules the tree needs: turn on everything in `pool`,
   // then take away what is not needed. null when they do not help.
@@ -19207,8 +19186,7 @@ const compRules = (idiom) => idiom === "aps" ? Object.keys(F.SL_RULES).map((k) =
   { key: "pm", label: "Predicate Modification", abbr: "PM" },
   { key: "nn", label: "Non-Branching Nodes", abbr: "NN" },
   { key: "pa", label: "Predicate Abstraction", abbr: "PA" },
-  { key: "ifa", label: "Intensional Function Application", abbr: "IFA" },
-  { key: "efa", label: "Extensionalizing Function Application", abbr: "EFA" }
+  { key: "ifa", label: "Intensional Function Application", abbr: "IFA" }
 ];
 const rulesOn = (idiom, rules, behaviour) => compRules(idiom).filter((c) => rules[c.key] || c.key === "pa" && behaviour.qr);
 function RulesLine({ rules, shifts, behaviour, idiom, own, trialSet, open, onOpen }) {
@@ -22582,8 +22560,7 @@ function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly, 
     ["pm", " The answer is always asked for."],
     ["nn", ""],
     ["pa", ""],
-    ["ifa", ""],
-    ["efa", ""]
+    ["ifa", ""]
   ].map(([k, note]) => [k, window.LCFormat.RULE_SAYS[k].name, window.LCFormat.ruleLine(k) + note]).map(([k, name, desc]) => /* @__PURE__ */ React.createElement("label", { key: k, className: "rule-opt" + (allowed[k] ? " on" : "") + (k === "nn" && allowed.autoNN ? " auto-faded" : "") }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !!allowed[k], onChange: () => toggleRule(k) }), /* @__PURE__ */ React.createElement("span", { className: "ro-box" }), /* @__PURE__ */ React.createElement("span", { className: "ro-text" }, /* @__PURE__ */ React.createElement("span", { className: "ro-name" }, name), /* @__PURE__ */ React.createElement("span", { className: "ro-desc" }, desc, k === "nn" && allowed.autoNN ? " Applied automatically while Auto-resolve non-branching is on." : "")))), /* @__PURE__ */ React.createElement("label", { className: "rule-opt" + (allowed.qr ? " on" : "") }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !!allowed.qr, onChange: () => setAllowed({ ...allowed, qr: !allowed.qr, pa: allowed.qr ? allowed.pa : true }) }), /* @__PURE__ */ React.createElement("span", { className: "ro-box" }), /* @__PURE__ */ React.createElement("span", { className: "ro-text" }, /* @__PURE__ */ React.createElement("span", { className: "ro-name" }, "Quantifier Raising"), /* @__PURE__ */ React.createElement("span", { className: "ro-desc" }, window.LCFormat.ruleText("qr")))), /* @__PURE__ */ React.createElement("div", { className: "rules-sec-label" }, "Type-shifting ", /* @__PURE__ */ React.createElement("span", { className: "ro-count" }, shiftOnCount, " on")), Object.entries(groups).map(([grp, shifters]) => {
     const onCount = shifters.filter((s) => allowed.shift && allowed.shift[s.key]).length;
     return /* @__PURE__ */ React.createElement("div", { key: grp, className: "shift-group" }, /* @__PURE__ */ React.createElement("button", { className: "shift-group-hdr", onClick: () => setOpenGrps((o) => ({ ...o, [grp]: !o[grp] })) }, /* @__PURE__ */ React.createElement("span", { className: "sg-name" }, grp), /* @__PURE__ */ React.createElement("span", { className: "sg-count" }, onCount, "/", shifters.length, " on"), /* @__PURE__ */ React.createElement("button", { className: "ro-selall sg-selall", onClick: (ev) => {
@@ -23591,7 +23568,6 @@ const COMPOSE_BOOKS = {
   cc: { name: "Coppock & Champollion", tag: "C&C" },
   hk: { name: "Heim & Kratzer", tag: "H&K" },
   aps: { name: "Altshuler, Parsons & Schwarzschild", tag: "AP&S" },
-  vfh: { name: "von Fintel & Heim", tag: "vF&H" },
   papers: { name: "Classic papers", tag: "paper" }
 };
 let composeBookByKey = null;
@@ -26651,6 +26627,9 @@ function App() {
     });
     const papers = LIB.filter((l) => !l.user && !l.classSlug && paperKeys.has(l.key));
     if (papers.length) cols.push({ id: "papers", label: "Classic papers", items: papers });
+    if (isStudentBuild && ASSIGNMENT) cols.forEach((c) => {
+      c.colour = ASSIGNMENT.colour;
+    });
     bundles.forEach((b) => {
       const items = bundleLib.filter((l) => l.bundleId === b.id);
       if (items.length) cols.push({ id: b.id, label: b.title, items });
@@ -26732,9 +26711,9 @@ function App() {
     return /* @__PURE__ */ React.createElement("div", null, (() => {
       const renderColl = (c) => {
         const ce = isFullBuild ? composeCuratedForPrefix(c.id) || (["cc", "hk", "papers"].indexOf(c.id) !== -1 ? composeCuratedByKey(c.id) : null) : null;
-        const papers = c.id === "papers";
+        const papers = c.id === "papers", tone = composeColourClass(c.colour) || (papers ? "bk-papers" : "");
         const rows = openId === c.id ? c.items.map((l) => renderWsRow(l)) : null;
-        return /* @__PURE__ */ React.createElement("div", { key: c.id, className: papers ? "bk-papers" : void 0 }, /* @__PURE__ */ React.createElement("div", { className: "sb-coll-row" + (papers ? " bk-tint" : "") }, /* @__PURE__ */ React.createElement(
+        return /* @__PURE__ */ React.createElement("div", { key: c.id, className: tone || void 0 }, /* @__PURE__ */ React.createElement("div", { className: "sb-coll-row" + (tone ? " bk-tint" : "") }, /* @__PURE__ */ React.createElement(
           "button",
           {
             type: "button",
@@ -26744,7 +26723,7 @@ function App() {
             onClick: () => setOpenColl(openId === c.id ? "" : c.id)
           },
           /* @__PURE__ */ React.createElement("span", { className: "sb-coll-caret", "aria-hidden": "true" }, openId === c.id ? "\u25BE" : "\u25B8"),
-          papers && /* @__PURE__ */ React.createElement("span", { className: "bk-spine", "aria-hidden": "true" }),
+          tone && /* @__PURE__ */ React.createElement("span", { className: "bk-spine", "aria-hidden": "true" }),
           /* @__PURE__ */ React.createElement("span", { className: "sb-coll-label" }, c.label),
           /* @__PURE__ */ React.createElement("span", { className: "sb-coll-count" }, c.items.length)
         ), ce && /* @__PURE__ */ React.createElement(
@@ -26757,7 +26736,7 @@ function App() {
             onClick: () => setCodeEntry(ce)
           },
           ico("hash", 13)
-        )), papers && rows ? /* @__PURE__ */ React.createElement("div", { className: "sb-fam-body" }, rows) : rows);
+        )), tone && rows ? /* @__PURE__ */ React.createElement("div", { className: "sb-fam-body" }, rows) : rows);
       };
       const activeFam = activeCol ? activeCol.family : null;
       const out = [];
@@ -28196,7 +28175,7 @@ function App() {
       }, { n: 0, at: 0, of: 0 });
       return /* @__PURE__ */ React.createElement("section", { className: "mb-shelf bk-" + s.f, key: s.f, "aria-label": MB_FAMS[s.f] }, /* @__PURE__ */ React.createElement("h2", { className: "mb-fold-h" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-fold bk-tint", "aria-expanded": !shut, onClick: () => setFold(id, !shut) }, /* @__PURE__ */ React.createElement("span", { className: "bk-spine", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "mb-group-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-fold-name" }, MB_FAMS[s.f]), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-note" }, t2.n + (t2.n === 1 ? " worksheet" : " worksheets") + (t2.at ? " \xB7 " + (t2.at === t2.of ? "all solved" : t2.at + " of " + t2.of + " solved") : ""))), /* @__PURE__ */ React.createElement("span", { className: "mb-caret", "aria-hidden": "true" }, ico("chevron-down", 20)))), !shut && (s.f === "papers" ? /* @__PURE__ */ React.createElement("div", { className: "mb-card" }, s.cols[0].items.map((l) => mbWsRow(l))) : s.cols.map(group2)));
     };
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-view mb-home" }, /* @__PURE__ */ React.createElement("div", { className: "mb-scroll", ...mbKeep("home") }, /* @__PURE__ */ React.createElement("header", { className: "mb-home-top" }, /* @__PURE__ */ React.createElement("h1", { className: "mb-h mb-home-name" }, name), isFullBuild && tier === "anon" && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-top-btn", onClick: () => {
+    return /* @__PURE__ */ React.createElement("div", { className: "mb-view mb-home" }, /* @__PURE__ */ React.createElement("div", { className: "mb-scroll", ...mbKeep("home") }, /* @__PURE__ */ React.createElement("header", { className: "mb-home-top" }, /* @__PURE__ */ React.createElement("h1", { className: ["mb-h mb-home-name", isStudentBuild && ASSIGNMENT ? composeColourClass(ASSIGNMENT.colour) : ""].filter(Boolean).join(" ") }, name), isFullBuild && tier === "anon" && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-top-btn", onClick: () => {
       setSigninMode("login");
       mbPush("signin", MB_TO_HOME);
     } }, ico("user", 18), /* @__PURE__ */ React.createElement("span", null, "Sign in"))), !cont && grandSolved === 0 && /* @__PURE__ */ React.createElement("p", { className: "mb-home-says" }, "Each exercise is a sentence with its tree. Work out what every node means, from the words up to the sentence.", ASSIGNMENT ? " Your work is kept in this browser, so come back on this device to go on with it." : ""), unlockSays && /* @__PURE__ */ React.createElement("div", { className: "mb-said" }, ico("unlock", 17), /* @__PURE__ */ React.createElement("span", null, unlockSays)), cont && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-cont", onClick: () => mbOpen(cont) }, /* @__PURE__ */ React.createElement("span", { className: "mb-cont-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-over" }, cont.visited ? "Continue" : "Next exercise"), /* @__PURE__ */ React.createElement("span", { className: "mb-cont-ex lx" }, navLabel(cont.g, cont.p)), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-note" }, cont.l.title, " \xB7 exercise ", cont.n, " of ", cont.of)), /* @__PURE__ */ React.createElement("span", { className: "mb-cont-go", "aria-hidden": "true" }, ico("chevron-right", 24))), start && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-cont", onClick: () => openWorksheetKey(start.key) }, /* @__PURE__ */ React.createElement("span", { className: "mb-cont-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-over" }, "Start here"), /* @__PURE__ */ React.createElement("span", { className: "mb-cont-ex" }, start.title), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-note" }, mbTally(start).of, " exercises")), /* @__PURE__ */ React.createElement("span", { className: "mb-cont-go", "aria-hidden": "true" }, ico("chevron-right", 24))), isFullBuild && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost mb-unlock-btn", onClick: () => {

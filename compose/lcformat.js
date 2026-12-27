@@ -389,8 +389,7 @@
       ? 'Function Composition needs one sister of type ⟨β,γ⟩ and the other of type ⟨α,β⟩.'
       : 'Function Composition combines exactly two sisters; this node has ' + children.length + '.' });
   }
-  // S148: Extensionalizing Function Application (von Fintel & Heim, Intensional
-  // Semantics, §4.2.3), offered only on a worksheet that asks for it: a sister of
+  // S148: Extensionalizing Function Application (compose/docs/VON-FINTEL-HEIM.md), offered only on a worksheet that asks for it: a sister of
   // type ⟨s,⟨σ,τ⟩⟩ is applied to the world of evaluation and then to the other,
   // of type σ. It undoes an intension where IFA makes one.
   function tryEFA(l, r) {
