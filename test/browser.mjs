@@ -882,7 +882,8 @@ const JOURNEYS = [
     must(await said(book('Coppock')) === 'true' && await said(book('Heim')) === 'false', 'the textbook in hand is open, the other folded');
     await book('Heim').click(); await book('Coppock').click();
     must(await said(book('Coppock')) === 'false' && await said(book('Heim')) === 'true' && !(await count(p, '.bk-cc .sb-fam-body')), 'each folds on its own');
-    await p.reload(); await seen(p, 'button.colx-group'); await seen(p, '.sb-fam-head:has-text("Heim")');
+    // the page opens on the demo worksheet, so wait for the one that was open
+    await p.reload(); await seen(p, '.colx-title:has-text("Function Application")'); await seen(p, '.sb-fam-head:has-text("Heim")');
     must(await said(head(1)) === 'false' && await said(book('Coppock')) === 'false' && await said(book('Heim')) === 'true', 'and all stay as they were left');
     // going on into the folded group opens it
     await p.locator('.colx-item').nth(first - 1).click();
