@@ -12,6 +12,7 @@ const REF_KEYS = [
   { g: '∃', k: 'E', n: 'exists' }, { g: 'ι', k: 'I', n: 'iota' },
   { g: '∧', k: '&', n: 'and' }, { g: '∨', k: 'V', n: 'or' },
   { g: '¬', k: '~', n: 'not' }, { g: '→', k: '->', n: 'implies' },
+  { g: 'x₁', k: 'x_1', n: 'subscript' },
 ];
 
 

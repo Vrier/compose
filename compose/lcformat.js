@@ -20,7 +20,7 @@
       if (!tok) continue;
       const m = tok.match(/^([A-Za-z])-([A-Za-z])$/);
       if (m) { for (let c = m[1].charCodeAt(0); c <= m[2].charCodeAt(0); c++) out.push(String.fromCharCode(c)); }
-      else out.push(tok);
+      else out.push(E.plainName(tok));
     }
     return out;
   }

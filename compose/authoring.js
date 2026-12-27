@@ -59,7 +59,7 @@
       (byType[ty] = byType[ty] || []).push(...ls.split(/\s+/));
     }
     for (const l of (lex || [])) {
-      const ty = normType(text(l.type)), den = text(l.den);
+      const ty = normType(text(l.type)), den = E.plainName(text(l.den));
       if (!ty || !typeValid(ty) || !BARE.test(den)) continue;
       for (const k of Object.keys(byType)) if (F.expandList(byType[k].join(' ')).indexOf(den) !== -1) byType[k] = F.expandList(byType[k].join(' ')).filter((s) => s !== den);
       (byType[ty] = byType[ty] || []).push(den);
