@@ -1667,7 +1667,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
   if (asPage) return <div className="fe-page" ref={rootRef}>{body}</div>;
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal fe-modal" ref={rootRef} onClick={e => e.stopPropagation()}>{body}</div>
+      <div className="modal fe-modal" role="dialog" aria-modal="true" aria-label="Worksheet editor" ref={rootRef} onClick={e => e.stopPropagation()}>{body}</div>
     </div>
   );
 }

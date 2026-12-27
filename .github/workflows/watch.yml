@@ -18,7 +18,9 @@ name: watch
 
 on:
   schedule:
-    - cron: '20 6 * * *'
+    # The backup is made at 03:00 UTC. GitHub starts this late, by seven hours in
+    # December 2026, so it is asked for early (S208).
+    - cron: '23 4 * * *'
   workflow_dispatch: {}
 
 permissions:

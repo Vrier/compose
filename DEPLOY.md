@@ -154,7 +154,7 @@ in the sidebar on a computer, in the Menu on a phone. The page opens for account
 if that is an instructor's account; for another account: admin dashboard → `users` → the
 record → tick `feedback_admin` → Save, and reload the app.
 
-**The nudge.** `.github/workflows/watch.yml` counts every morning at 06:20 UTC how many
+**The nudge.** `.github/workflows/watch.yml` counts every morning (asked for at 04:23 UTC; GitHub starts it some hours late) how many
 messages have not been opened, and opens an issue that gives the number, assigned to the
 owner; GitHub sends that on by email when its notifications are set to (GitHub → Settings →
 Notifications → Participating, @mentions and custom → Email). It closes the issue on the
@@ -243,7 +243,7 @@ Three layers, cheapest-first:
    backups within two weeks, so a copy made this way is deleted within two weeks too,
    or the page is changed first.
 
-**A check every morning (S133).** `.github/workflows/watch.yml` runs at 06:20 UTC:
+**A check every morning (S133).** `.github/workflows/watch.yml` is asked for at 04:23 UTC, and GitHub starts it some hours late:
 it asks whether the site answers, and runs `deploy/backup-check.sh` on the server,
 which wants a zip from the last 26 hours that is whole and holds a database that
 opens, and a tenth of the disk free. When something is wrong it opens an issue in
@@ -406,13 +406,19 @@ https://www.tstephen.com; the apex redirects to www. Setup:
   unique per repo, so the compose key could not be reused).
 - No build step, no service restart — Caddy serves the files directly.
 
-## 11c · Demo pages at compose.tstephen.com/demo/ (2026-12-25)
+## 11c · Demo pages at demo.tstephen.com (2026-12-25; an address of their own since S208)
 
-Caddy serves the `demo/` folder of the clone at `/srv/papers` (Vrier/Papers, private) under
-`/demo/`, before anything reaches PocketBase. The pages are static and unlisted: every
-response is marked noindex, `/demo/` itself answers 404, and research.tstephen.com does not
-serve the folder. A page shares the site's browser storage, so it keeps its own prefix there
-and has no accounts. To add or change one, push it to Vrier/Papers; nothing here changes.
+Caddy serves the `demo/` folder of the clone at `/srv/papers` (Vrier/Papers, private) at
+https://demo.tstephen.com. The pages are static and unlisted: every response is marked
+noindex, the address by itself answers 404, and research.tstephen.com does not serve the
+folder. They stood under compose.tstephen.com/demo/ first, where a page shared the browser
+storage of the site, sign-ins included; an address there leads to the new one. What a visitor
+had done on a page at the old address stays in that browser under the old address. To add or
+change a page, push it to Vrier/Papers; nothing here changes.
+
+To put it in place, once: (1) Porkbun: A record `demo` → 167.233.233.109; (2) when
+`getent hosts demo.tstephen.com` answers on the server, run `deploy/apply-caddyfile.sh` (§11b).
+Until then the server goes on as it is, with the pages under `/demo/`.
 
 ## 12 · Troubleshooting
 

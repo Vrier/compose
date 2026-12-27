@@ -10,7 +10,8 @@
 # It fetches the Caddyfile from the main branch, validates it, backs up the
 # current one, installs it and reloads Caddy. If validation or the reload
 # fails, the previous file is restored and Caddy keeps serving the old
-# config. Finally it checks all five sites answer. Safe to run again.
+# config. Finally it checks all six sites answer. Safe to run again. It
+# changes nothing while one of the addresses is missing from the DNS (S208).
 # ===========================================================================
 set -euo pipefail
 
@@ -25,6 +26,10 @@ command -v caddy >/dev/null || { echo "caddy is not installed."; exit 1; }
 echo "== 1/4  Fetching deploy/Caddyfile from GitHub"
 curl -fsSL -o "$NEW" "$RAW"
 grep -q "^compose.tstephen.com" "$NEW" || { echo "   the fetched file doesn't look like our Caddyfile; stopping."; exit 1; }
+# Caddy cannot get a certificate for an address the DNS does not have
+for h in $(grep -oE '^[a-z.]*tstephen\.com' "$NEW"); do
+  getent hosts "$h" >/dev/null || { echo "   there is no DNS record for $h yet (Porkbun, A record to this server); nothing changed."; exit 1; }
+done
 
 # Validating opens the log files, and as root it would make them root's, which
 # Caddy could then not write to (S126). So they are made first, as Caddy's own.
@@ -91,4 +96,12 @@ for s in www.tstephen.com slides.tstephen.com research.tstephen.com; do
   echo "   $s/.git/HEAD -> $code (want 404)"
   [ "$code" = "404" ] || fail=1
 done
+# demo.tstephen.com has nothing at its root (S208); a new address waits for its certificate
+for i in 1 2 3 4 5 6; do
+  code="$(curl -s -o /dev/null -w '%{http_code}' "https://demo.tstephen.com/" || true)"
+  [ "$code" = "404" ] && break
+  sleep 10
+done
+echo "   demo.tstephen.com -> $code (want 404)"
+[ "$code" = "404" ] || fail=1
 [ "$fail" = "0" ] && echo "== Done: all sites up, .git hidden." || { echo "== Done, but something above isn't right."; exit 1; }

@@ -1712,7 +1712,8 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .scratch-actions { display: flex; gap: 8px; align-items: center; margin-top: 16px; }
 
 /* S11 (W16): offline notice */
-.net-notice { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 350; background: var(--panel); border: var(--bw) solid var(--line); border-radius: 999px; padding: 8px 18px; font-size: 13px; color: var(--ink-soft); box-shadow: 0 4px 18px rgba(0,0,0,.12); }
+.net-notice { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 28px); box-sizing: border-box; text-align: center; z-index: 350; background: var(--panel); border: var(--bw) solid var(--line); border-radius: 20px; padding: 8px 18px; font-size: 13px; color: var(--ink-soft); box-shadow: 0 4px 18px rgba(0,0,0,.12); }
+@media (max-width: 759px) { .net-notice { bottom: calc(68px + env(safe-area-inset-bottom)); } } /* S208: over the tabs */
 
 /* W14: hints authoring */
 .fe-hints-det { flex-basis: 100%; }
@@ -14162,7 +14163,7 @@ function ico(name, size) {
 function icoL(name, size) {
   return /* @__PURE__ */ React.createElement(Icon, { name, size: size || 14, className: "ic-l" });
 }
-const LC_NS = function() {
+const LC_NS = (function() {
   try {
     const a = window.COMPOSE_CONFIG && window.COMPOSE_CONFIG.assignment;
     if (a && a.island) return a.island + ":";
@@ -14171,7 +14172,7 @@ const LC_NS = function() {
   } catch (e) {
     return "";
   }
-}();
+})();
 function load(key, fallback) {
   try {
     const v = localStorage.getItem(LC_NS + key);
@@ -17120,7 +17121,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   }
   const entryRef = useRef(null);
   const coarse = isCoarsePointer();
-  const pieceSources = () => {
+  const pieceSources = (() => {
     if (!chosen || !selected || chosen.orders) return [];
     if (chosen.idiom) return realChildren(selected.node).map((c) => {
       const m = getMeaning(c);
@@ -17129,7 +17130,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     if (chosen.isPM) return (chosen.sisters || []).map((x) => x ? x.term : null);
     if (chosen.isPA) return [chosen.result.inner];
     return [chosen.raw || chosen.result.term];
-  };
+  });
   const pieceModels = React.useMemo(() => {
     if (!answerTiles || !chosen || !selected || !window.LCTiles) return null;
     try {
@@ -17150,7 +17151,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     touch: coarse,
     syntax: set && set.syntax,
     value: writing ? entries.draft(writing.k) : val,
-    onChange: writing ? (v) => entries.setDraft(writing.k, v) : setVal
+    onChange: writing ? ((v) => entries.setDraft(writing.k, v)) : setVal
   });
   const writeFb = writing ? entries.fb(writing.k) : null;
   const letters = React.useMemo(() => {
@@ -18459,7 +18460,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         ExpressionInput,
         {
           value: src,
-          onChange: pieces ? pieces.onType : (v) => entries.setDraft(k, v),
+          onChange: pieces ? pieces.onType : ((v) => entries.setDraft(k, v)),
           onSubmit: () => entries.submit(k),
           apiRef: api,
           autoFocus: writing.from !== "panel",
@@ -20543,7 +20544,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
     }
   ));
   if (asPage) return /* @__PURE__ */ React.createElement("div", { className: "fe-page", ref: rootRef }, body);
-  return /* @__PURE__ */ React.createElement("div", { className: "modal-backdrop", onClick: onClose }, /* @__PURE__ */ React.createElement("div", { className: "modal fe-modal", ref: rootRef, onClick: (e) => e.stopPropagation() }, body));
+  return /* @__PURE__ */ React.createElement("div", { className: "modal-backdrop", onClick: onClose }, /* @__PURE__ */ React.createElement("div", { className: "modal fe-modal", role: "dialog", "aria-modal": "true", "aria-label": "Worksheet editor", ref: rootRef, onClick: (e) => e.stopPropagation() }, body));
 }
 function UserExerciseManager({ items, fileKey, custom, instructor, onOpen, onRename, onSetGroup, onEdit, onDelete, onClearAll, onNew }) {
   const [renaming, setRenaming] = useState(null);
@@ -24546,9 +24547,32 @@ function App() {
   const ISLAND = LC_NS ? LC_NS.slice(0, -1) : "local";
   const authId = auth && auth.record && auth.record.id;
   const canSync = isFullBuild && tier !== "anon" && !!(auth && auth.token);
-  const syncRef = useRef({ recordId: null, pulledFor: null, known: {} });
+  const syncRef = useRef({ recordId: null, pulledFor: null, missed: false, known: {} });
   const [pullDone, setPullDone] = useState(false);
   const [syncState, setSyncState] = useState(null);
+  const [syncTry, setSyncTry] = useState(0);
+  const syncWait = useRef(3e4);
+  const synced = () => {
+    syncWait.current = 3e4;
+    setSyncState("synced");
+  };
+  useEffect(() => {
+    if (syncState !== "error") return;
+    const again = () => {
+      syncWait.current = Math.min(syncWait.current * 2, 3e5);
+      setSyncTry((n) => n + 1);
+    };
+    const back = () => {
+      syncWait.current = 3e4;
+      setSyncTry((n) => n + 1);
+    };
+    const timer = setTimeout(again, syncWait.current);
+    window.addEventListener("online", back);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("online", back);
+    };
+  }, [syncState, syncTry]);
   const takeSynced = (data) => {
     const held = composeKeysNow(window.ComposeTicks.shared(data && typeof data === "object" && !Array.isArray(data) ? data : {}));
     syncRef.current.known = held;
@@ -24559,27 +24583,38 @@ function App() {
       setSyncState(null);
       return;
     }
-    if (syncRef.current.pulledFor === authId) return;
+    if (syncRef.current.pulledFor === authId && !syncRef.current.missed) return;
     syncRef.current.pulledFor = authId;
+    syncRef.current.missed = false;
     syncRef.current.recordId = null;
     syncRef.current.known = {};
     setPullDone(false);
-    fetch("/api/collections/progress/records?perPage=200", { headers: { Authorization: auth.token } }).then((r) => r.ok ? r.json() : null).then((j) => {
+    fetch("/api/collections/progress/records?perPage=200", { headers: { Authorization: auth.token } }).then((r) => {
+      if (!r.ok) throw new Error(String(r.status));
+      return r.json();
+    }).then((j) => {
+      if (syncRef.current.pulledFor !== authId) return;
       const rec = j && Array.isArray(j.items) && j.items.find((x) => x.island === ISLAND);
       if (rec) {
         syncRef.current.recordId = rec.id;
         takeSynced(rec.data);
-        setSyncState("synced");
       }
+      if (rec || syncState === "error") synced();
       setPullDone(true);
     }).catch(() => {
+      if (syncRef.current.pulledFor !== authId) return;
+      syncRef.current.missed = true;
+      setSyncState("error");
       setPullDone(true);
     });
-  }, [canSync, authId]);
+  }, [canSync, authId, syncTry]);
   useEffect(() => {
     if (!canSync || !authId || !pullDone) return;
     const mine = window.ComposeTicks.shared(ticks);
-    if (window.ComposeTicks.joinAll(syncRef.current.known, mine) === syncRef.current.known) return;
+    if (window.ComposeTicks.joinAll(syncRef.current.known, mine) === syncRef.current.known) {
+      if (syncState === "error" && !syncRef.current.missed) synced();
+      return;
+    }
     const body = JSON.stringify({ user: authId, island: ISLAND, data: mine });
     const timer = setTimeout(async () => {
       const H = { "Content-Type": "application/json", Authorization: auth.token };
@@ -24603,14 +24638,14 @@ function App() {
             syncRef.current.recordId = j.id;
             takeSynced(j.data);
           }
-          setSyncState("synced");
+          synced();
         } else setSyncState("error");
       } catch (e) {
         setSyncState("error");
       }
     }, 2e3);
     return () => clearTimeout(timer);
-  }, [ticks, canSync, authId, pullDone]);
+  }, [ticks, canSync, authId, pullDone, syncTry]);
   const [unlockOpen, setUnlockOpen] = useState(false);
   const [classes, setClasses] = useState(null);
   const [assignFor, setAssignFor] = useState(null);
@@ -24984,6 +25019,16 @@ function App() {
       window.removeEventListener("online", onOnline);
     };
   }, []);
+  useEffect(() => {
+    if (syncState !== "error" || navigator.onLine === false) return;
+    const says = "Your progress has not reached your account. It is kept in this browser and will be sent again.";
+    setNetNotice(says);
+    const timer = setTimeout(() => setNetNotice((n) => n === says ? null : n), 8e3);
+    return () => {
+      clearTimeout(timer);
+      setNetNotice((n) => n === says ? null : n);
+    };
+  }, [syncState]);
   const lib = LIB.find((l) => l.key === fileKey) || LIB[0] || null;
   const set = custom ? custom.set : lib ? lib.set : null;
   const hasContent = !!set;
@@ -26031,7 +26076,7 @@ function App() {
       anon,
       initial: anon ? "" : (name || email || "?").trim().charAt(0).toUpperCase() || "?",
       main: anon ? "Not signed in" : name || email || "Signed in",
-      sub: anon ? "Sign in to sync your progress" : (tier === "instructor" ? "Instructor" : "Student") + " \xB7 signed in"
+      sub: anon ? "Sign in to sync your progress" : syncState === "error" ? "Progress not saved to the account yet" : (tier === "instructor" ? "Instructor" : "Student") + " \xB7 signed in"
     };
   }
   function renderAccountRow() {
@@ -27004,7 +27049,7 @@ function App() {
       const cur = !custom && r.key === fileKey;
       const pct = r.total ? Math.round(100 * r.solved / r.total) : 0;
       return /* @__PURE__ */ React.createElement("div", { className: "pg-row", key: r.key }, /* @__PURE__ */ React.createElement("div", { className: "pg-row-main" }, /* @__PURE__ */ React.createElement("div", { className: "pg-row-title" }, r.title), /* @__PURE__ */ React.createElement("div", { className: "pg-row-sub" }, (r.coll || "Worksheets") + (cur ? " \xB7 open now" : r.solved ? "" : " \xB7 not started"))), /* @__PURE__ */ React.createElement("div", { className: "pg-bar", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("span", { className: "pg-bar-fill" + (r.solved ? " has" : ""), style: { width: pct + "%" } })), /* @__PURE__ */ React.createElement("span", { className: "pg-count" }, r.solved, "/", r.total), /* @__PURE__ */ React.createElement("button", { type: "button", className: "pg-go", onClick: () => openWorksheetKey(r.key) }, r.solved ? "Resume" : "Start"));
-    }), rows.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "pg-none" }, /* @__PURE__ */ React.createElement("div", { className: "pg-none-title" }, "No worksheets unlocked yet"), /* @__PURE__ */ React.createElement("div", { className: "pg-none-sub" }, "Enter the code your instructor gave you and the worksheet appears here, with your progress through it."), isFullBuild && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost pg-unlock", onClick: () => setUnlockOpen(true) }, icoL("unlock"), "Unlock with a code"))), /* @__PURE__ */ React.createElement("div", { className: "pg-callout" }, /* @__PURE__ */ React.createElement("span", { className: "pg-callout-glyph" + (anon ? " warn" : " ok"), "aria-hidden": "true" }, anon ? "\u25B3" : "\u2713"), /* @__PURE__ */ React.createElement("div", { className: "pg-callout-main" }, /* @__PURE__ */ React.createElement("div", { className: "pg-callout-title" }, anon ? "This progress lives in this browser only" : "Progress is saved to your account"), /* @__PURE__ */ React.createElement("div", { className: "pg-callout-body" }, anon ? "Clearing site data loses it, and it will not follow you to another device. Export a file as a backup" + (isFullBuild ? ", or create an account." : ".") : "It follows you to any device you sign in on. A file export is still worth keeping as a backup."), !anon && syncState === "synced" && /* @__PURE__ */ React.createElement("div", { className: "pg-synced" }, "\u2713 Synced to your account"), !anon && syncState === "error" && /* @__PURE__ */ React.createElement("div", { className: "pg-sync-err" }, "Could not reach the server just now. Your progress is safe in this browser and syncs when you are back online.")), anon && isFullBuild && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary pg-signup", onClick: () => {
+    }), rows.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "pg-none" }, /* @__PURE__ */ React.createElement("div", { className: "pg-none-title" }, "No worksheets unlocked yet"), /* @__PURE__ */ React.createElement("div", { className: "pg-none-sub" }, "Enter the code your instructor gave you and the worksheet appears here, with your progress through it."), isFullBuild && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost pg-unlock", onClick: () => setUnlockOpen(true) }, icoL("unlock"), "Unlock with a code"))), /* @__PURE__ */ React.createElement("div", { className: "pg-callout" }, /* @__PURE__ */ React.createElement("span", { className: "pg-callout-glyph" + (anon ? " warn" : " ok"), "aria-hidden": "true" }, anon ? "\u25B3" : "\u2713"), /* @__PURE__ */ React.createElement("div", { className: "pg-callout-main" }, /* @__PURE__ */ React.createElement("div", { className: "pg-callout-title" }, anon ? "This progress lives in this browser only" : "Progress is saved to your account"), /* @__PURE__ */ React.createElement("div", { className: "pg-callout-body" }, anon ? "Clearing site data loses it, and it will not follow you to another device. Export a file as a backup" + (isFullBuild ? ", or create an account." : ".") : "It follows you to any device you sign in on. A file export is still worth keeping as a backup."), !anon && syncState === "synced" && /* @__PURE__ */ React.createElement("div", { className: "pg-synced" }, "\u2713 Synced to your account"), !anon && syncState === "error" && /* @__PURE__ */ React.createElement("div", { className: "pg-sync-err" }, "Could not reach the server just now. Your progress is kept in this browser and will be sent again.")), anon && isFullBuild && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary pg-signup", onClick: () => {
       setSigninMode("register");
       setPage("signin");
     } }, "Create an account"))));
@@ -27125,10 +27170,10 @@ function App() {
             setPage("practice");
             setMtab("derive");
           },
-          onPromote: canAuthor ? (text) => {
+          onPromote: canAuthor ? ((text) => {
             setHosted(null);
             openInEditor({ text, key: null });
-          } : null
+          }) : null
         }
       );
     }
@@ -27982,7 +28027,7 @@ function App() {
       }
     ),
     codeEntry && /* @__PURE__ */ React.createElement(CuratedCodeModal, { entry: codeEntry, onClose: () => setCodeEntry(null) }),
-    netNotice && /* @__PURE__ */ React.createElement("div", { className: "net-notice" }, netNotice),
+    netNotice && /* @__PURE__ */ React.createElement("div", { className: "net-notice", role: "status" }, netNotice),
     modal === "reading" && window.ReadingEditorStandalone && (() => {
       const ReadingStandalone = window.ReadingEditorStandalone;
       return /* @__PURE__ */ React.createElement(

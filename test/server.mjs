@@ -224,7 +224,7 @@ async function main() {
     const odd = '/*__COMPOSE_LIBRARY__*/ and /*__COMPOSE_IDENTITY__*/ and <!--<script>';
     r = await req('POST', '/api/collections/versions/records', { token: TA, body: { title: 'Odd ' + odd, notes: odd, bundle: bundleOf([{ key: 'odd', title: odd, content: ws('Odd') }]) } });
     const oddPage = (await req('GET', `/v/${r.json && r.json.slug}`, { raw: true })).text, win = {};
-    const scripts = Array.from(oddPage.matchAll(/<script>([\s\S]*?)<\/script>/g)).map((m) => m[1]).filter((s) => /^\s*window\.(COMPOSE_BUILD|LC_FILES_INLINE) = /.test(s));
+    const scripts = Array.from(oddPage.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)).map((m) => m[1]).filter((s) => /^\s*window\.(COMPOSE_BUILD|LC_FILES_INLINE) = /.test(s));
     try { scripts.forEach((s) => new Function('window', s)(win)); } catch (e) { win.failed = String(e); }
     expect('the notes and titles of a version stay text in its page', scripts.length === 2 && !win.failed && win.COMPOSE_NOTES === odd && win.COMPOSE_BUILD.label === 'Odd ' + odd && win.LC_FILES_INLINE.odd.title === odd, JSON.stringify([scripts.length, win.failed, win.COMPOSE_NOTES]));
     lacks('and open no comment in a script', scripts.join(''), '<!--');
@@ -238,6 +238,22 @@ async function main() {
   contains('bundle.json serves the raw companion', r.text, '"compose_bundle":1');
   r = await req('GET', '/v/nosuchsl', { raw: true });
   expect('unknown slug 404s with the branded page', r.status === 404 && r.text.includes('404'), r.status);
+  // S208: an address with nothing at it, and what a page may load
+  {
+    const page = (p) => fetch(B + p, { headers: { Accept: 'text/html' } }), r1 = await page('/no/such/page'), t1 = await r1.text();
+    expect('an address with nothing at it is a 404 with a page', r1.status === 404 && t1.includes('There is no page at this address') && /noindex/.test(r1.headers.get('x-robots-tag') || ''), r1.status);
+    r = await req('GET', '/files/worksheets/none.compose.json');
+    expect('a file that is not there too', r.status === 404 && !!r.json, r.status);
+    for (const p of ['/', '/about/', '/help/guides/', '/files/', '/guide/', '/cc/', '/privacy/', '/sw.js', '/manifest.json', '/robots.txt', '/lingdown.css']) expect('there is something at ' + p, (await fetch(B + p)).status === 200);
+    const nonces = [];
+    for (const p of ['/', '/about/', `/v/${SLUG}`, `/v/${SLUG}`]) {
+      const html = await (await page(p)).text(), policy = (html.match(/http-equiv="Content-Security-Policy" content="([^"]*)"/) || [])[1] || '';
+      const { createHash } = await import('node:crypto');
+      const stray = Array.from(html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)).filter((m) => { const n = (m[1].match(/nonce="([^"]+)"/) || [])[1]; if (n) nonces.push(n); return !policy.includes(n ? `'nonce-${n}'` : `'sha256-${createHash('sha256').update(m[2]).digest('base64')}'`); });
+      expect('the policy of ' + p + ' admits its scripts and no others', policy.includes("script-src '") && !/script-src[^;]*unsafe/.test(policy) && !stray.length && !html.includes('__COMPOSE_NONCE__'), stray.length + ' ' + policy.slice(0, 80));
+    }
+    expect('each class page has a number of its own', new Set(nonces).size === 2, nonces.join(' '));
+  }
   r = await req('GET', '/', { raw: true });
   contains('root serves the hosted root instance', r.text, 'hosted-root');
 
