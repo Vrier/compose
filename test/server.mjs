@@ -301,6 +301,26 @@ async function main() {
   contains('oversize bundle rejected', r.text, 'limit is 2 MB');
 
   // W2 — ownership isolation (register budget: 4 of 5; auth budget: 2 of 5)
+  // S214: the code for anyone who teaches, and how many versions an account holds
+  {
+    const shown = async () => (await req('GET', '/api/compose/instructor-code')).json.code;
+    const row = (await req('GET', "/api/collections/invite_codes/records?filter=(published=true)", { token: TS })).json.items;
+    const set = (d) => req('PATCH', '/api/collections/invite_codes/records/' + row[0].id, { token: TS, body: d });
+    expect('one code is published, and it is the one shown', row.length === 1 && row[0].active && !row[0].judge && await shown() === row[0].code, JSON.stringify(row).slice(0, 200));
+    await set({ active: false }); expect('none is shown once it is switched off', await shown() === '');
+    await set({ active: true, max_uses: 1, used_count: 1 }); expect('nor one that is used up', await shown() === '');
+    await set({ max_uses: 0, used_count: 0, judge: true }); expect('nor a code for judges', await shown() === '');
+    await set({ judge: false }); expect('and it is shown again', await shown() === row[0].code);
+    r = await req('GET', '/api/collections/invite_codes/records'); expect('the list of codes stays closed', r.status === 403, r.status);
+    await req('POST', '/api/collections/users/records', { token: TS, body: { email: 'many@suite.org', password: 'manypassword12', passwordConfirm: 'manypassword12', role: 'instructor' } });
+    const TM = (await req('POST', '/api/collections/users/auth-with-password', { body: { identity: 'many@suite.org', password: 'manypassword12' } })).json.token;
+    const make = () => req('POST', '/api/collections/versions/records', { token: TM, body: { title: 'One of many', bundle: bundleOf([]) } });
+    let n = 0; for (r = await make(); r.status === 200 && n < 60; r = await make()) n++;
+    expect('an account holds fifty versions and says so', n === 50 && r.status === 400 && /50 versions/.test(r.text), n + ' ' + r.text.slice(0, 160));
+    const one = (await req('GET', '/api/collections/versions/records?perPage=1', { token: TM })).json.items[0];
+    await req('DELETE', '/api/collections/versions/records/' + one.id, { token: TM });
+    expect('deleting one makes room', (await make()).status === 200);
+  }
   await req('POST', '/api/compose/register', { body: { email: 'B@Suite.org', password: 'bobpassword12', inviteCode: 'COMPOSE-INVITE-2026' } });
   r = await req('POST', '/api/collections/users/auth-with-password', { body: { identity: 'b@suite.org', password: 'bobpassword12' } });
   const TB = r.json && r.json.token;
@@ -464,7 +484,7 @@ async function main() {
     }
   }
   r = await req('GET', '/', { raw: true });
-  contains('the sign-in page says whom to ask for an invite code (S26, S192)', r.text, 'To ask for a code, write to');
+  contains('the sign-in page says whom to ask for a code when none is published (S26, S214)', r.text, 'To ask for one, write to');
   r = await req('GET', '/help/', { raw: true });
   contains('/help serves the student reference (S23)', r.text, 'How grading works');
   r = await req('GET', '/help/guides/', { raw: true });

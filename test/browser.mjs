@@ -1177,6 +1177,33 @@ const JOURNEYS = [
 
   // S159: the Altshuler, Parsons & Schwarzschild sheets show the book's categories and no type, the index stands
   // below its word, the Lexicon tab has the determiner, and the index can be followed before anything is translated
+  // S214
+  ['an instructor makes an account', 'desk', async ({ p, base }) => {
+    const m = email('Teacher');
+    const form = async () => { await p.goto(base + '/'); await click(p, '.sb-acct'); await click(p, '.sb-signin-btn:has-text("Create an account")'); await seen(p, '.si-submit:has-text("Create practice account")'); };
+    await form();
+    await click(p, '.si-code-link:has-text("I teach")');
+    await until(p, () => !!document.querySelector('.si-code-input').value);
+    await seen(p, '.si-code-says:has-text("for anyone who teaches")');
+    // there and back
+    await click(p, '.si-code-link:has-text("I am a student")');
+    await seen(p, '.si-submit:has-text("Create practice account")');
+    must(!(await count(p, '.si-code-input')), 'a student is asked for no code');
+    await click(p, '.si-code-link:has-text("I teach")');
+    await p.locator('.si-input[type=email]').fill(m); await p.locator('.si-input[type=password]').fill('longpassword1');
+    await click(p, '.si-submit:has-text("Create instructor account")');
+    await until(p, () => ((JSON.parse(localStorage.getItem('lc2-auth') || '{}').record) || {}).role === 'instructor');
+    checks++;
+    // none is published: the form says whom to write to
+    await p.evaluate(() => localStorage.removeItem('lc2-auth'));
+    await p.route('**/api/compose/instructor-code', (r) => r.fulfill({ json: { code: '' } }));
+    await form();
+    await click(p, '.si-code-link:has-text("I teach")');
+    await seen(p, '.si-code-says:has-text("To ask for one, write to")');
+    must(!(await p.locator('.si-code-input').inputValue()), 'and the field is empty');
+    checks++;
+  }],
+
   ['the book\'s categories and indices', 'desk', async ({ p, base }) => {
     await openSheet(p, base, 'aps3.2-quantifiers');
     await click(p, '.colx-item:has-text("Every giraffe saw Agatha")');

@@ -180,13 +180,23 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
   const [pw, setPw] = useState('');
   const [code, setCode] = useState('');
   const [showCode, setShowCode] = useState(false);
+  const [given, setGiven] = useState(null); // S214: the code for anyone who teaches; null until the server has said, '' where there is none
   const [err, setErr] = useState(null);
   const [busy, setBusy] = useState(false);
   const [waiting, setWaiting] = useState(false);
   const here = useRef(true);
   const made = useRef('');
   useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
-  const wantInvite = mode === 'register' && showCode && !!code.trim();
+  const wantInvite = mode === 'register' && showCode;
+  function teaches() {
+    setShowCode(true); setErr(null);
+    if (given) return;
+    fetch('/api/compose/instructor-code').then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((j) => {
+      if (!here.current) return;
+      setGiven((j && j.code) || '');
+      if (j && j.code) setCode((c) => c || j.code);
+    });
+  }
 
   async function submit(ev) {
     ev.preventDefault();
@@ -236,7 +246,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
       body: 'Derive, use the rules and notes, enter library codes, work through any worksheet. Nothing is saved server-side; progress and unlocks stay in this browser.' },
     { mark: '＋', cls: 'accent', title: 'Practice account',
       body: 'Opens the classes your instructor gives you a code for. Your classes and progress are kept and follow you to any device you sign in on.' },
-    { mark: '⌗', cls: 'accent', title: 'Instructor account: needs an invite code',
+    { mark: '⌗', cls: 'accent', title: 'Instructor account: for anyone who teaches',
       body: 'Author worksheets, host versions, share links, QR codes and exports, and have a step worked out when you choose its rule (View, above the tree).' },
   ];
 
@@ -266,13 +276,18 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
             </label>
             {/* S118: not beside a class code, which a student would take it for */}
             {mode === 'register' && !showCode && !classCode && (
-              <button type="button" className="si-code-link" onClick={() => setShowCode(true)}>I have an invite code</button>
+              <button type="button" className="si-code-link" onClick={teaches}>I teach: make an instructor account</button>
             )}
             {mode === 'register' && showCode && (
-              <label className="si-label">Instructor invite code <span className="si-hint-inline">(optional)</span>
-                <input className="si-input si-code-input mono" value={code} onChange={(e) => setCode(e.target.value)} placeholder="leave blank for a practice account" />
-                <span className="si-hint">With a code you get authoring, hosting, sharing and the instructor tools. Without one you get an account that keeps your classes and progress. To ask for a code, write to <a href="mailto:tom.stephen64@gmail.com">tom.stephen64@gmail.com</a>.</span>
-              </label>
+              <React.Fragment>
+                <label className="si-label">Instructor code
+                  <input className="si-input si-code-input mono" value={code} onChange={(e) => setCode(e.target.value)} required aria-describedby="si-code-says" />
+                </label>
+                <span className="si-hint si-code-says" id="si-code-says" role="status">{given
+                  ? 'This is the code for anyone who teaches. An instructor account writes worksheets, puts them online for a class, and shares them by link, code and QR code.'
+                  : given === '' ? <>An instructor account needs a code. To ask for one, write to <a href="mailto:tom.stephen64@gmail.com">tom.stephen64@gmail.com</a>.</> : 'Looking for the code…'}</span>
+                <button type="button" className="si-code-link" onClick={() => { setShowCode(false); setErr(null); }}>I am a student: make a practice account</button>
+              </React.Fragment>
             )}
             {err && <div className="si-err" role="alert">{err}</div>}
             {waiting && <div className="si-wait" role="status">Many people are signing in from this network at once. This page is trying again and should get you in within a minute.</div>}
@@ -281,7 +296,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
             </button>
           </form>
           {mode === 'register' && (
-            <div className="si-note">The server sends no email at all, for verification or for a reset, so remember your password. If you forget it, only the administrator can reset it.{' '}The account keeps your email address, a hash of your password, which exercises you have solved and the classes you join, until you delete it. <a href="/privacy/" target="_blank" rel="noopener">Privacy: what is kept and why</a>.{classCode ? null : <> Invite codes come from <a href="mailto:tom.stephen64@gmail.com">tom.stephen64@gmail.com</a>.</>}</div>
+            <div className="si-note">The server sends no email at all, for verification or for a reset, so remember your password. If you forget it, only the administrator can reset it.{' '}The account keeps your email address, a hash of your password, which exercises you have solved and the classes you join, until you delete it. <a href="/privacy/" target="_blank" rel="noopener">Privacy: what is kept and why</a>.</div>
           )}
         </div>
         <div className="si-tiers">
@@ -3458,7 +3473,7 @@ function App() {
         ))}
         {isFullBuild && renderFootPop('account', 'Account', tier === 'anon' ? (
           <div>
-            <div className="sb-empty-note">Everything works without an account. An account keeps your classes and progress on every device, and an invite code makes it an instructor account.</div>
+            <div className="sb-empty-note">Everything works without an account. An account keeps your classes and progress on every device. Anyone who teaches can make an instructor account.</div>
             <div className="sb-account-btns">
               <button type="button" className="btn btn-primary sb-signin-btn" onClick={() => { setFootPop(null); setDrawer(null); setSigninMode('login'); setPage('signin'); }}>Sign in</button>
               <button type="button" className="btn-ghost sb-signin-btn" onClick={() => { setFootPop(null); setDrawer(null); setSigninMode('register'); setPage('signin'); }}>Create an account</button>

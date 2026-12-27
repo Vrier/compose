@@ -1899,6 +1899,7 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 }
 .si-code-link:hover { filter: brightness(1.02); }
 .si-hint { display: block; font-size: 11px; color: var(--faint-text); margin-top: 5px; line-height: 1.45; }
+.si-hint.si-code-says { font-size: 12px; margin: -5px 0 12px; }
 .si-err { background: var(--bad-soft); color: var(--bad); border-radius: 9px; padding: 9px 12px; margin: 10px 0; font-size: 13px; line-height: 1.45; }
 .si-submit { width: 100%; min-height: 36px; margin-top: 4px; border-radius: 9px !important; font-size: 13.5px !important; }
 .si-wait { margin: 10px 0; padding: 9px 12px; border-radius: 9px; background: var(--accent-soft); color: var(--ink); font-size: 13px; line-height: 1.45; }

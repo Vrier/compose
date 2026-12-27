@@ -8,6 +8,11 @@
    =========================================================================== */
 onRecordCreateRequest((e) => {
   if (!e.auth) throw new ForbiddenError('authentication required');
+  // S214: anyone who teaches can make an account, so one holds only so many
+  const MAX_VERSIONS = 50;
+  if (!e.hasSuperuserAuth() && $app.countRecords('versions', $dbx.hashExp({ owner: e.auth.id })) >= MAX_VERSIONS) {
+    throw new BadRequestError('This account has ' + MAX_VERSIONS + ' versions, which is as many as it can have. Delete one on My versions to make room.');
+  }
 
   // ownership is never client-controlled
   e.record.set('owner', e.auth.id);
