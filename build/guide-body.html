@@ -228,10 +228,12 @@ any worksheet from <a href="/files/">/files</a> can be used as a template.</p>
 
 <h3>Opening and importing</h3>
 <p>The editor opens on the draft it last held, kept in this browser (a blank
-sheet the first time). To start from a worksheet in the library, right-click
-its row in the sidebar and choose <b>Copy to editor</b>; <b>New worksheet</b>
-in the editor's <b>File</b> menu starts a blank sheet, and
-<b>Import a worksheet…</b> beside it opens a file for editing. To add a file to
+sheet the first time). Over a blank sheet are three ways to start: <b>A small
+example</b>, two sentences to change into your own; <b>A copy of a
+worksheet…</b>, from your own worksheets or the library; and <b>A file…</b>.
+They go once you write something. The <b>File</b> menu has the same at any time:
+<b>New worksheet</b> for a blank sheet, <b>Copy a worksheet…</b> and <b>Import a
+worksheet…</b>. To add a file to
 your worksheets without editing it, use the
 <b>Import worksheet…</b> row under For instructors or drop a
 <code>.compose.json</code> / <code>.compose-bundle.json</code> file anywhere
@@ -258,7 +260,9 @@ operators enabled here. A worksheet composed by the rules of <i>A Course in
 Semantics</i> shows that book's rules in their place. The lexicon
 is on the left. Words are comma-separated for synonyms
 (<code>runs,run</code>); denotations are typed in ASCII
-(<code>Lx.Ly.greet(y,x)</code>). The engine parses each entry as you type and
+(<code>Lx.Ly.greet(y,x)</code>). Enter goes from a word to its
+denotation and on to the next word, and after the last entry it adds another.
+The engine parses each entry as you type and
 displays its computed type. A line under the entry says what is wrong with it: a
 denotation that cannot be read, a word entered twice, or a constant nobody has
 declared, whose type is then a guess (<b>Make it type e</b> declares it). Below
@@ -402,7 +406,7 @@ and the student Notes tab scrolls there when the derivation is opened.</p>
 <figcaption>The notes editor. The source (left) uses <code>\llbracket…\rrbracket</code>, <code>$…$</code>, an expex example and a <code>derivation</code> environment; the preview (right) is what students see.</figcaption></figure>
 
 <h3>Saving and exporting</h3>
-<p><b>Save</b> puts the worksheet where it belongs. One that is in a class
+<p><b>Save</b> (⌘S, or Ctrl+S) puts the worksheet where it belongs. One that is in a class
 goes back to the class, and students see the change at once. Any other goes
 into <b>My worksheets</b>, in this browser. The line over the title says which
 class it is in and whether anything has changed since it was saved.</p>
