@@ -840,6 +840,33 @@ const JOURNEYS = [
   }],
 
   // S215: the textbooks and the groups of a worksheet fold, on a computer and on a phone, and stay as they were left
+  // S216: an instructor gives a version a colour, and its students see it on its headings
+  ['the colour of a class', 'desk', async ({ p, base, context }) => {
+    const { teacher, v, enter, openIn, send } = await tickClass(base);
+    await p.goto(base + '/about/'); await p.evaluate((x) => localStorage.setItem('lc2-auth', JSON.stringify(x)), { token: teacher.token, record: teacher.record });
+    await p.goto(base + '/?versions=1'); await seen(p, '.vd-row');
+    const own = '.sb-scroll [class*="bk-own-"]';
+    must(!(await count(p, own + ', .vd-row[class*="bk-own-"]')), 'a version has none to begin with');
+    await click(p, '[data-colour-of]');
+    must(await count(p, '.vd-colour') === 8 && await p.locator('.vd-colour.on').innerText() === 'None', 'seven colours, and none');
+    await click(p, '.vd-colour:has-text("Olive")');
+    await seen(p, '.vd-row.bk-own-olive'); await seen(p, '.sb-scroll .bk-own-olive .bk-spine');
+    must(await p.locator('.vd-colour .vd-swatch').first().evaluate((e) => getComputedStyle(e).backgroundColor) === 'rgba(0, 0, 0, 0)', 'None stays empty');
+    must((await send('/api/collections/versions/records/' + v.id, null, teacher.token, 'GET')).colour === 'olive', 'it is kept with the version');
+    await p.locator('.vd-colour input:checked').focus(); await p.keyboard.press('ArrowRight');
+    await seen(p, '.vd-row.bk-own-green'); await p.keyboard.press('Escape');
+    must(!(await count(p, '.vd-colours')) && await p.evaluate(() => !!document.activeElement.getAttribute('data-colour-of')), 'the arrows choose, and Escape closes and hands the keyboard back');
+    // the student's side: the class in the sidebar, and the groups of its worksheet
+    await enter(p); await openIn(p); await seen(p, '.colx-group.bk-own-green');
+    const paint = (sel) => p.locator(sel).first().evaluate((e) => getComputedStyle(e).backgroundColor);
+    must(await paint('.sb-scroll .bk-own-green .bk-spine') === 'rgb(15, 103, 45)', 'the spine of the class: ' + await paint('.sb-scroll .bk-own-green .bk-spine'));
+    await p.goto(base + '/v/' + v.slug); await seen(p, '.colx-group.bk-own-green');
+    // a name that is not on the list is no colour, and one that could be markup is refused
+    await send('/api/collections/versions/records/' + v.id, { colour: 'mauve' }, teacher.token, 'PATCH');
+    await p.goto(base + '/v/' + v.slug); await seen(p, '.colx-group'); must(!(await count(p, '[class*="bk-own-"]')), 'an unknown colour is none');
+    const bad = await fetch(base + '/api/collections/versions/records/' + v.id, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: teacher.token }, body: JSON.stringify({ colour: '"><b>' }) });
+    must(bad.status === 400, 'anything but a name is refused: ' + bad.status);
+  }],
   ['textbooks and groups of exercises that fold', 'desk', async ({ p, base }) => {
     for (const k of ['hk', 'ch6.1-fa']) await openSheet(p, base, k);
     const book = (name) => p.locator('.sb-fam-head:has-text("' + name + '")'), head = (n) => p.locator('button.colx-group').nth(n), said = (l) => l.getAttribute('aria-expanded');

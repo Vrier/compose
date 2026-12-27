@@ -319,6 +319,12 @@ for text on them, are in the last block of `themes.css`, for every theme, 4.5:1 
 (7:1 in high contrast). The library's list has a spine (`.bk-spine`) and the rule and dots of
 an open book; a search has the short name (`BookTag`). A new book needs an entry in both.
 
+A version may have a colour of its instructor's choosing (S216): `versions.colour` holds a name
+of `COMPOSE_COLOURS` (app.jsx), `composeColourClass` turns it into a class, and its shades are
+`--own-*` beside the books'. A name that is not on the list is no colour. In a class the colour
+of the class goes before that of the book (`bookTint`). A new one has to be apart from the
+others and from the books in all four themes.
+
 ## The Getting Started worksheet (S181)
 
 `compose/sample-exercise.js`, a script outside `compose/exercises`. `test/getting-started.mjs`

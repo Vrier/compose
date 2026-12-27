@@ -551,6 +551,10 @@ function composeBookOf(key) {
   }
   return COMPOSE_BOOKS[composeBookByKey[key]] ? composeBookByKey[key] : null;
 }
+/* S216: what an instructor may give a version of theirs (--own-* in themes.css), by the
+   name its record holds. Its headings then stand as a textbook's do. */
+const COMPOSE_COLOURS = { red: 'Red', pink: 'Pink', brown: 'Brown', olive: 'Olive', green: 'Green', violet: 'Violet', slate: 'Slate' };
+const composeColourClass = (c) => (typeof c === 'string' && Object.prototype.hasOwnProperty.call(COMPOSE_COLOURS, c) ? 'bk-own-' + c : '');
 function BookTag({ book }) {
   const b = COMPOSE_BOOKS[book];
   if (!b) return null;
@@ -788,6 +792,8 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
     const title = window.prompt('The name of this version, which its students see:', v.title);
     if (title && title.trim() && title.trim() !== v.title) patch(v, { title: title.trim() });
   }
+  // S216: the version whose colours are shown, a row under its name
+  const [colouring, setColouring] = useState(null);
   function closeNotes() {
     const id = noting.id; setNoting(null);
     requestAnimationFrame(() => { const b = document.querySelector('[data-notes-of="' + id + '"]'); if (b) b.focus(); });
@@ -879,7 +885,7 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
             const derivN = sheets.reduce((a, w) => a + w.n, 0);
             const isOpen = openId === v.id;
             return (
-              <div className="vd-row" key={v.id}>
+              <div className={['vd-row', composeColourClass(v.colour)].filter(Boolean).join(' ')} key={v.id}>
                 <div className="vd-row-head" onClick={() => setOpenId(isOpen ? null : v.id)}>
                   <button type="button" className="vd-caret" aria-expanded={isOpen} aria-label={'Worksheets and unlock code of ' + v.title}
                     onClick={(e) => { e.stopPropagation(); setOpenId(isOpen ? null : v.id); }}><span aria-hidden="true">{isOpen ? '▾' : '▸'}</span></button>
@@ -898,6 +904,9 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
                       <span className="vd-sep" aria-hidden="true">·</span>
                       <button type="button" className="vd-link-btn" title="Give this version another name" onClick={(e) => { e.stopPropagation(); rename(v); }}>rename</button>
                       <span className="vd-sep" aria-hidden="true">·</span>
+                      <button type="button" className="vd-link-btn" data-colour-of={v.id} aria-expanded={colouring === v.id} title="The colour of this version's headings, which its students see"
+                        aria-label={'Colour of ' + v.title + ': ' + (COMPOSE_COLOURS[v.colour] || 'none')} onClick={(e) => { e.stopPropagation(); setColouring(colouring === v.id ? null : v.id); }}><span className="vd-swatch" aria-hidden="true" />colour</button>
+                      <span className="vd-sep" aria-hidden="true">·</span>
                       <span>{sheets.length} worksheet{sheets.length === 1 ? '' : 's'}, {derivN} derivation{derivN === 1 ? '' : 's'}</span>
                       <span className="vd-sep" aria-hidden="true">·</span>
                       <span title="Times the student link has been opened">{v.opens || 0} opens</span>
@@ -912,6 +921,20 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
                     <button type="button" className="vd-btn vd-del" title="Delete this version" onClick={() => del(v)}>✕</button>
                   </div>
                 </div>
+                {colouring === v.id && (
+                  <fieldset className="vd-colours" onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setColouring(null); const b = document.querySelector('[data-colour-of="' + v.id + '"]'); if (b) b.focus(); } }}>
+                    <legend>Colour</legend>
+                    {[['', 'None']].concat(Object.entries(COMPOSE_COLOURS)).map(([k, name]) => {
+                      const on = k ? v.colour === k : !composeColourClass(v.colour);
+                      return (
+                        <label key={k || 'none'} className={['vd-colour', composeColourClass(k), on ? 'on' : ''].filter(Boolean).join(' ')}>
+                          <input type="radio" name={'colour-' + v.id} checked={on} onChange={() => patch(v, { colour: k })} />
+                          <span className="vd-swatch" aria-hidden="true" />{name}
+                        </label>
+                      );
+                    })}
+                  </fieldset>
+                )}
                 {isOpen && (
                   <div className="vd-row-body">
                     {sheets.map((w) => (
@@ -2968,7 +2991,10 @@ function App() {
   const canFold = !single && groups.length > 1;
   const groupFold = (g) => scopeKey + '/' + g.id;
   const groupFolded = (g) => canFold && isFolded(groupFold(g));
-  const bookHere = !custom && lib ? composeBookOf(lib.key) : null, bookTint = bookHere ? ' bk-tint bk-' + bookHere : '';
+  const bookHere = !custom && lib ? composeBookOf(lib.key) : null, classHere = custom || !lib ? null : lib.classSlug ? (classes || []).find((c) => c.slug === lib.classSlug) : lib.ownSlug ? (ownVersions || []).find((v) => v.slug === lib.ownSlug) : isStudentBuild ? ASSIGNMENT : null;
+  // a worksheet in a class has the colour of the class (S216), and any other that of its book
+  const colourHere = classHere ? composeColourClass(classHere.colour) : '';
+  const bookTint = colourHere ? ' bk-tint ' + colourHere : bookHere ? ' bk-tint bk-' + bookHere : '';
   const foldedAt = useRef(null), acted = useRef(false);   // a worksheet that arrives while the page loads is no move of the reader's
   useEffect(() => {
     const on = () => { acted.current = true; }, off = () => { window.removeEventListener('pointerdown', on, true); window.removeEventListener('keydown', on, true); };
@@ -3704,16 +3730,19 @@ function App() {
                   <div className="sb-kicker">My classes</div>
                   {classes.map((c) => {
                     const items = classLib.filter((l) => l.classSlug === c.slug);
-                    const cid = 'class:' + c.slug;
+                    const cid = 'class:' + c.slug, col = composeColourClass(c.colour);
                     return (
-                      <div key={cid}>
+                      <div key={cid} className={col || undefined}>
+                        <div className={'sb-coll-row' + (col ? ' bk-tint' : '')}>
                         <button type="button" className="sb-coll-head" aria-expanded={openId === cid}
                           onClick={() => setOpenColl(openId === cid ? '' : cid)}>
                           <span className="sb-coll-caret" aria-hidden="true">{openId === cid ? '▾' : '▸'}</span>
+                          {col && <span className="bk-spine" aria-hidden="true" />}
                           <span className="sb-coll-label">{c.title}</span>
                           <span className="sb-coll-count">{items.length}</span>
                         </button>
-                        {openId === cid && items.map((l) => renderWsRow(l))}
+                        </div>
+                        {openId === cid && items.length > 0 && (col ? <div className="sb-fam-body">{items.map((l) => renderWsRow(l))}</div> : items.map((l) => renderWsRow(l)))}
                         {openId === cid && items.length === 0 && <div className="sb-empty-note">This class has no worksheets yet.</div>}
                         {openId === cid && (
                           <button type="button" className="sb-row sb-leave-row" title="Remove this class from your list" onClick={() => leaveClass(c)}>
@@ -3734,10 +3763,10 @@ function App() {
                   <div className="sb-kicker">My versions</div>
                   {ownVersions.map((v) => {
                     const items = ownedLib.filter((l) => l.ownSlug === v.slug);
-                    const oid = 'own:' + v.slug;
+                    const oid = 'own:' + v.slug, col = composeColourClass(v.colour);
                     return (
-                      <div key={oid}>
-                        <div className="sb-coll-row">
+                      <div key={oid} className={col || undefined}>
+                        <div className={'sb-coll-row' + (col ? ' bk-tint' : '')}>
                           <button type="button" className="sb-coll-head" aria-expanded={openId === oid}
                             onContextMenu={(e) => openCtxMenu(e, [
                               { glyph: ico('hash', 14), label: 'Share code', act: () => shareVersionById(v.id) },
@@ -3746,13 +3775,14 @@ function App() {
                             ])}
                             onClick={() => setOpenColl(openId === oid ? '' : oid)}>
                             <span className="sb-coll-caret" aria-hidden="true">{openId === oid ? '▾' : '▸'}</span>
+                            {col && <span className="bk-spine" aria-hidden="true" />}
                             <span className="sb-coll-label">{v.title}</span>
                             <span className="sb-coll-count">{items.length}</span>
                           </button>
                           <button type="button" className="sb-code-btn" title={'Unlock code for “' + v.title + '”: code and QR'}
                             aria-label={'Unlock code for ' + v.title} onClick={() => shareVersionById(v.id)}>{ico('hash', 13)}</button>
                         </div>
-                        {openId === oid && items.map((l) => renderWsRow(l))}
+                        {openId === oid && items.length > 0 && (col ? <div className="sb-fam-body">{items.map((l) => renderWsRow(l))}</div> : items.map((l) => renderWsRow(l)))}
                         {openId === oid && items.length === 0 && <div className="sb-empty-note">This version has no worksheets yet.</div>}
                       </div>
                     );
@@ -5230,10 +5260,11 @@ function App() {
       const on = all || openId === c.id;
       const t = c.items.reduce((a, l) => { const x = mbTally(l); return { at: a.at + x.at, of: a.of + x.of }; }, { at: 0, of: 0 });
       const says = c.items.length === 0 ? 'No worksheets yet' : c.items.length + ' worksheets' + (t.at ? ' · ' + (t.at === t.of ? 'all solved' : t.at + ' of ' + t.of + ' solved') : '');
-      const label = <React.Fragment><span className="mb-group-main"><span className="mb-group-name">{c.label}</span><span className="mb-wsrow-note">{says}</span></span></React.Fragment>;
+      const col = composeColourClass((c.klass || c.own || {}).colour);
+      const label = <React.Fragment>{col && <span className="bk-spine" aria-hidden="true" />}<span className="mb-group-main"><span className="mb-group-name">{c.label}</span><span className="mb-wsrow-note">{says}</span></span></React.Fragment>;
       return (
-        <div className={'mb-card mb-group' + (on ? ' open' : '')} key={c.id}>
-          <h3 className="mb-group-h">{all
+        <div className={'mb-card mb-group' + (on ? ' open' : '') + (col ? ' ' + col : '')} key={c.id}>
+          <h3 className={'mb-group-h' + (col ? ' bk-tint' : '')}>{all
             ? <span className="mb-group-head">{label}</span>
             : <button type="button" className="mb-group-head" aria-expanded={on} onClick={() => setOpenColl(on ? '' : c.id)}>{label}<span className="mb-caret" aria-hidden="true">{ico('chevron-down', 20)}</span></button>}</h3>
           {on && c.items.map((l) => mbWsRow(l))}
