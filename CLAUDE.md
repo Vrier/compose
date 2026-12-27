@@ -107,7 +107,9 @@ files, opens it in place, and records it in localStorage `lc2-unlocked`
 client-side migration (app.jsx, flag `lc2-migrated-islands`) copies the old
 lib-cc/lib-hk/lib-papers island stores in without overwriting. Accounts:
 open student registration (`/api/compose/register-student`, no email ever
-sent), invite-gated instructor registration; instructors manage versions on
+sent), instructor registration by a code that the form fills in (S214: the row of
+`invite_codes` with `published`, `GET /api/compose/instructor-code`; unticking it closes
+sign-up with no deploy; an account holds 50 versions); instructors manage versions on
 the in-app My versions + Assign & share pages and hand out per-version
 six-char **unlock codes** (`/api/compose/redeem` → enrollment; progress
 syncs per account); curated codes are checked client-side BEFORE the server

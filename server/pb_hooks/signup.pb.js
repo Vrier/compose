@@ -49,3 +49,15 @@ routerAdd('POST', '/api/compose/register', (e) => {
 
   return e.json(200, { ok: true });
 });
+
+/* The code for anyone who teaches (S214), for the sign-up form to show: the one
+   marked `published` in invite_codes, or none. Any other code stays between the
+   administrator and the person it was given to. */
+routerAdd('GET', '/api/compose/instructor-code', (e) => {
+  let code = '';
+  try {
+    code = $app.findFirstRecordByFilter('invite_codes', 'published = true && active = true && judge != true && (max_uses = 0 || used_count < max_uses)').getString('code');
+  } catch (_) { /* none is published */ }
+  e.response.header().set('Cache-Control', 'no-store');
+  return e.json(200, { code: code });
+});
