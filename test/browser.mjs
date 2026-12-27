@@ -2806,6 +2806,73 @@ const JOURNEYS = [
     await tab('exercises');
     await seen(p, '.fe-tree-ok');
   }]),
+  // S210: a file or a class is somebody else's. Whatever is written in a worksheet is text
+  // wherever the app shows it, the notes included
+  ...['desk', 'phone'].map((size) => ['a worksheet with markup in every field, on a ' + size, size, async ({ p, base }) => {
+    const P = '<u>hit</u>', phone = size === 'phone';
+    const src = JSON.parse(fs.readFileSync(path.join(ROOT, 'compose', 'exercises', 'ch6.2-quant.compose.json'), 'utf8'));
+    const put = (x, k) => (typeof x === 'string' ? (['tree', 'denotation', 'type', 'id', 'idiom', 'notation'].includes(k) ? x : x + ' ' + P) : Array.isArray(x) ? x.map((y) => put(y, k)) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([a, v]) => [a, a === 'domain' || a === 'rules' ? v : put(v, a)])) : x);
+    const w = put(src);
+    w.title = 'AA ' + P;
+    w.lexicon = src.lexicon.map((e, i) => ({ ...put(e), words: e.words, ...(i ? {} : { denotation: P }), display: P, gloss: P, note: P })).concat([{ words: [P, 'zz'], denotation: 'Lx.' + P }, { words: ['yy'], denotation: 'f' }, { words: [P + '1'], denotation: 'g' }]);
+    w.exercises = [{ id: 'q', title: P, instructions: P, items: [
+      { id: 'q1', sentence: P, tree: '[.S [.DP ' + P + '1 ] [.VP sleeps ] ]', targets: [P + ': sleep(g)', P + ' two: sleep(n)'], hints: ['h ' + P, '`' + P + '`'], note: P },
+      { id: 'q2', sentence: P, tree: '[.' + P + ' [.DP ' + P + ' ] [.VP zz ] ]', targets: [P + ': ' + P], hints: [P], note: P }] }].concat(w.exercises);
+    w.reading = { markdown: ['# T ' + P, '## 1 ' + P, 'text ' + P + ' **b ' + P + '** *i ' + P + '* $' + P + '$ `' + P + '` \\emph{' + P + '} \\footnote{n ' + P + '} [l ' + P + '](javascript:void(0)) \\href{javascript:void(0)}{' + P + '} \\href{#q.q1"><u>hit</u>}{x}', '- li ' + P, '\\ex ' + P + '\n\\xe', '\\begin{derivation}\n[[' + P + ']] = ' + P + ' : ' + P + '\n\\end{derivation}', '[.S [.DP ' + P + ' ] [.VP ' + P + ' ] ]', '| a | ' + P + ' |\n|---|---|\n| ' + P + ' | b |', '> ' + P, '```\n' + P + '\n```', '$$' + P + '$$'].join('\n\n') };
+    let looked = 0;
+    const text = async (at) => { await p.waitForTimeout(150); looked++; const hit = await p.evaluate(() => Array.from(document.querySelectorAll('u, a[href^="javascript"]')).map((e) => e.parentElement.outerHTML.slice(0, 160))); must(!hit.length, at + ': ' + hit[0]); };
+    await p.goto(base + '/?editor=1');
+    await click(p, '.fe-file-btn');
+    const [chooser] = await Promise.all([p.waitForEvent('filechooser'), click(p, '[role="menuitem"]:has-text("Import")')]);
+    await chooser.setFiles({ name: 'w.compose.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(w)) });
+    await seen(p, '.fe-tree-item'); await text('the editor');
+    await click(p, '.fe-fold-all'); await text('its derivations');
+    await click(p, '.fe-check-btn'); await seen(p, '.fe-check-list li'); await text('its check');
+    await click(p, '.fe-file-btn'); await click(p, '[role="menuitem"]:has-text("Open in the app")');
+    if (phone) { await seen(p, ':text("' + P + '")'); await text('the worksheet on a phone'); await click(p, '.mb-exs button'); }
+    await seen(p, phone ? '.deriv-bar' : '.tree-wrap [data-nodeid]'); await text('an exercise');
+    for (let i = 0; i < 2; i++) { await click(p, 'button:has-text("Hint")'); await text('hint ' + (i + 1)); }
+    await click(p, phone ? '.deriv-bar button:has-text("ruth")' : 'button:has-text("Truth conditions")'); await text('the truth conditions'); if (phone) await p.keyboard.press('Escape');
+    if (phone) await click(p, '.mb-top-btn:has-text("Reference")');
+    for (const t of ['Lexicon', 'Rules', 'Notes']) { await click(p, (phone ? '.mb-ref-tab' : '.rp-tab') + ':has-text("' + t + '")'); if (t === 'Notes') await seen(p, '.ld-doc'); await text('the tab ' + t); }
+    must((await p.locator('.ld-doc').first().innerText()).split(P).length > 8, 'the notes show it as it was written');
+    if (!phone) {
+      await p.keyboard.press('Escape'); await click(p, '.sb-row:has-text("Settings"), .cog-btn'); await text('Settings'); await p.keyboard.press('Escape');
+      await p.locator('.tree-wrap [data-nodeid]').last().hover(); await p.waitForTimeout(900); await text('a card');
+      await p.locator('.colx-title, .colx button').filter({ hasText: P }).nth(1).click().catch(() => {}); await text('the next exercise');
+    }
+    must(looked > 9, 'and all of it was looked at');
+  }]),
+  // S210: a link that carries a worksheet, one with markup in it, and one that cannot be read
+  ...['desk', 'phone'].map((size) => ['a worksheet in a link, on a ' + size, size, async ({ p, base }) => {
+    const link = (j) => base + '/?editor=1#ws=' + Buffer.from(JSON.stringify(j)).toString('base64url');
+    const j = { title: 'From a link', domain: { constants: { e: 'f' }, variables: { e: 'x' } }, lexicon: [{ words: ['Frodo'], denotation: 'f' }, { words: ['runs'], denotation: 'Lx.run(x)' }], rules: { composition: { functionApplication: true, nonBranchingNodes: true } }, exercises: [{ title: 'Yours', items: [{ sentence: 'Frodo runs', tree: '[.S [.DP Frodo ] [.VP runs ] ]' }] }] };
+    const title = () => p.locator('.fe-title-input').inputValue();
+    await p.goto(link(j));
+    await seen(p, '.fe-tree-ok:has-text("run(f)")');
+    must(await title() === 'From a link' && !(await p.evaluate(() => location.hash + location.search)), 'the worksheet is a draft, and the address is clean');
+    await p.locator('.fe-title-input').fill('Mine now');
+    // another link does not throw the changed draft away
+    const bad = '<img src=x onerror="window.hit=1">';
+    await p.goto(base + '/about/');
+    await p.goto(link({ ...j, title: bad, lexicon: [{ words: ['Frodo', bad], denotation: bad }, { words: [bad], denotation: 'L' + bad + '.f' }], exercises: [{ title: bad, items: [{ sentence: bad, tree: '[.' + bad + ' [.DP Frodo ] ' + bad + ' ]' }] }] }));
+    await seen(p, '.fe-notice:has-text("Mine now")');
+    if (size === 'phone') await click(p, '#fe-tab-lexicon');
+    await click(p, '.fe-check-btn');
+    await seen(p, '.fe-check-list li');
+    must(!(await p.evaluate(() => window.hit || document.querySelector('.fe-page img[src="x"], .fe-modal img[src="x"]'))), 'markup in a link stays text');
+    // and in the tree a student would get from it
+    const one = '<u>hit</u>';
+    await p.goto(base + '/about/');
+    await p.goto(link({ ...j, lexicon: [{ words: [one], denotation: 'f' }, j.lexicon[1]], exercises: [{ title: one, items: [{ sentence: one, tree: '[.' + one + ' [.DP ' + one + ' ] [.VP runs ] ]' }] }] }));
+    await seen(p, '.fe-tree-ok:has-text("run(f)")');
+    await click(p, '.fe-test-btn:not([disabled])');
+    await seen(p, '.deriv-bar, .tree-wrap [data-nodeid]');
+    must(!(await p.evaluate(() => window.hit || document.querySelector('.app u'))), 'there too');
+    await p.goto(base + '/about/');
+    await p.goto(base + '/?editor=1#ws=nonsense');
+    await seen(p, ':text("could not be read, so the editor has opened without it")');
+  }]),
   // S209: a worksheet begun from the example, from a copy and field by field with Enter; ⌘S
   ...['desk', 'phone'].map((size) => ['a new worksheet in the editor, on a ' + size, size, async ({ p, base }) => {
     const phone = size === 'phone', tab = (name) => (phone ? click(p, '#fe-tab-' + name) : null);
