@@ -907,7 +907,7 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
                         {onEdit && <button type="button" className="vd-btn" title="Edit this worksheet in the app editor" onClick={() => onEdit(v, w.key)}>{icoL('edit-3', 13)}Edit</button>}
                       </div>
                     ))}
-                    {sheets.length === 0 && <div className="vd-ws-none">No worksheets yet. Open the editor and choose Save to server, or import a bundle below.</div>}
+                    {sheets.length === 0 && <div className="vd-ws-none">No worksheets yet. Open the editor and choose Save, or import a bundle below.</div>}
                     <div className="vd-row-foot">
                       <div className="vd-code-box">
                         <span className="vd-code-kicker">Unlock code</span>
@@ -1743,7 +1743,7 @@ function App() {
   // S40: hosted editing context — set when the in-app editor opens on a
   // hosted version's worksheet (My versions ✎ Edit, or a /?edit=<id> link
   // from a retired /edit/:id bookmark). Cleared when a local edit starts or
-  // the editor is closed outright; survives minimise so ☁ Save keeps working.
+  // the editor is closed outright; survives leaving by the arrow, so that Test still knows the class.
   const [hosted, setHosted] = useState(null); // { versionId, slug, mode, title, base } | null; base: the copy on the server the draft goes back to (S124)
   const [editorMin, setEditorMin] = useState(null); // minimized editor: { title, key } | null
   // S41: one-click Share (code + QR) from an instructor's own worksheet.
@@ -2608,6 +2608,12 @@ function App() {
     setHosted(null);
     openInEditor({ text: f ? f.text : null, key });
   }
+
+  // S207: the version whose code goes with the worksheet on the stage: the
+  // instructor's own version it was opened from (S58), or under Test the one that
+  // the editor saves to. A draft waiting in the editor says nothing about another
+  // worksheet that is open.
+  const shareVid = tier !== 'instructor' ? null : custom ? (custom.test && hosted ? hosted.versionId : null) : (lib && lib.versionId) || null;
 
   // S41: open the Share dialog (code + QR) for a hosted version the instructor
   // owns — fetch the fresh record so the unlock code is current.
@@ -3848,6 +3854,7 @@ function App() {
             </div>
           )}
         </div>
+        {renderEditorTab()}
         <div className="sb-nav">
           {footRow('progress', ico('check-circle'), 'Progress', grandSolved + ' solved', () => { setFootPop(null); setDrawer(null); setPage('progress'); }, { current: page === 'progress' })}
           {showInstr && footRow('instr', ico('briefcase'), 'For instructors', null, (e) => toggleFootPop('instr', e), { pop: true, current: instrOn && !instrOpen })}
@@ -3881,6 +3888,21 @@ function App() {
       </div>
     );
   }
+  // S207: the way back to a draft that is waiting in the editor: a card over the
+  // sidebar's foot, and a button in the rail or in the tablet's bar. On a phone Menu
+  // holds the editor, and Test has its own way back.
+  const waiting = editorMin && page !== 'editor' && canAuthor && !isMobile;
+  function renderEditorTab() {
+    return waiting && (
+      <div className="ed-tab">
+        <button type="button" className="ed-tab-open" title="Back to the worksheet editor" onClick={() => { setDrawer(null); openEditorSurface(); }}>
+          <span className="emp-ico">{ico('edit-3', 16)}</span>
+          <span className="emp-text"><span className="emp-title">{editorMin.title}</span><span className="emp-sub">In the editor. Press to go on</span></span>
+        </button>
+        <button type="button" className="emp-close" aria-label="Put this away. The draft is kept" title="Put this away. The draft is kept" onClick={() => setEditorMin(null)}>{ico('x', 13)}</button>
+      </div>
+    );
+  }
   function renderRail() {
     const t = resumeTarget();
     const railPop = (id, glyph, title) => (
@@ -3902,6 +3924,7 @@ function App() {
           onClick={() => resumeNow(t)}>{ico('play', 17)}</button>}
         <button type="button" className={'rail-btn' + (page === 'progress' ? ' on' : '')} title="Progress" aria-label="Progress"
           onClick={() => setPage('progress')}>{ico('check-circle', 18)}</button>
+        {waiting && <button type="button" className="rail-btn ed-rail" title={'Back to the editor: ' + editorMin.title} aria-label={'Back to the editor: ' + editorMin.title} onClick={() => openEditorSurface()}>{ico('edit-3', 17)}</button>}
         {showInstr && railPop('instr', ico('briefcase', 18), 'For instructors')}
         {seesFeedback && <button type="button" className={'rail-btn' + (page === 'received' ? ' on' : '')} title="Feedback received" aria-label={'Feedback received' + (newNote ? ', ' + newNote : '')}
           onClick={() => setPage('received')}>{ico('inbox', 18)}</button>}
@@ -4030,7 +4053,7 @@ function App() {
                     </button>
                   </React.Fragment>
                 );
-                const vid = lib.versionId || (hosted && hosted.versionId && !lib.classSlug ? hosted.versionId : null); // S58: sidebar-opened own worksheets carry versionId
+                const vid = shareVid;
                 if (tier === 'instructor' && vid) return (
                   <button type="button" className="sb-row" disabled={shareBusy} title="Unlock code + QR for this hosted worksheet"
                     onClick={() => shareVersionById(vid)}>
@@ -4062,10 +4085,10 @@ function App() {
             <button type="button" className="ph-arrow" disabled={flatIdx < 0 || flatIdx >= flatNav.length - 1} onClick={() => gotoFlat(1)} title="Next exercise (K)" aria-label="Next exercise (K)">{ico('chevron-right', 20)}</button>
           </div>
           {exPlace && <ExercisePlace nav={exPlace} />}
-          {tier === 'instructor' && hosted && hosted.versionId && (
+          {shareVid && (
             <button type="button" className="ph-share-btn" disabled={shareBusy}
               title="Share this hosted worksheet: unlock code and QR" aria-label="Share · code + QR"
-              onClick={() => shareVersionById(hosted.versionId)}>{shareBusy ? '⟳ …' : <>{icoL('share')}Share · code + QR</>}</button>
+              onClick={() => shareVersionById(shareVid)}>{shareBusy ? '⟳ …' : <>{icoL('share')}Share · code + QR</>}</button>
           )}
         </div>
       </div>
@@ -4229,7 +4252,8 @@ function App() {
             <button type="button" className="tb-arrow" disabled={flatIdx < 0 || flatIdx >= flatNav.length - 1} onClick={() => gotoFlat(1)} title="Next exercise (K)" aria-label="Next exercise (K)">{ico('chevron-right', 21)}</button>
           </div>
         )}
-        {pushed && (
+        {waiting && <button type="button" className="tb-btn ed-bar" title={'Back to the editor: ' + editorMin.title} onClick={() => openEditorSurface()}>{ico('edit-3', 17)}<span className="tb-ref-label">Editor</span></button>}
+        {pushed && page !== 'editor' && (
           <button type="button" className="tb-btn tb-back" onClick={() => setPage('practice')} title="Back to derivations">{'\u2039'} Derive</button>
         )}
         <button type="button" className={'tb-btn tb-ref' + (drawer === 'ref' ? ' on' : '')} aria-label="Open reference panel"
@@ -4271,12 +4295,15 @@ function App() {
         initialText={editorInit && editorInit.text} initialKey={editorInit && editorInit.key} fresh={!!(editorInit && editorInit.fresh)}
         onSaveToLibrary={({ title, text, editKey }) => saveUserExercise({ title, text, editKey })}
         onMinimize={({ title, editKey }) => { setEditorMin({ title: (title || '').trim() || 'Untitled exercise', key: editKey || null }); setEditorInit({ text: null, key: editKey || null }); closeEditorSurface(); }}
-        onLoadIntoApp={({ title, text, editKey }) => {
+        files={userFiles}
+        onLoadIntoApp={({ title, text, editKey, stay }) => {
           const key = commitUserExercise({ title, text, editKey });
           if (key) {
             setCustom(null); setFileKey(key); setSel({ gi: 0, pi: 0 }); setMtab('sheet');
-            setEditorMin({ title: (title || '').trim() || 'Untitled exercise', key });
-            setEditorInit({ text: null, key }); closeEditorSurface();
+            // a worksheet of a class keeps the key it has there: `stay`
+            const kept = stay === undefined ? key : stay;
+            setEditorMin({ title: (title || '').trim() || 'Untitled exercise', key: kept });
+            setEditorInit({ text: null, key: kept }); closeEditorSurface();
           }
           return key;
         }}
@@ -4346,8 +4373,8 @@ function App() {
       rows.push({ glyph: ico('image', 15), label: 'Save this derivation as a picture', kicker: 'action', hay: 'save export picture image png download tree', act: saveDerivation });
       if (stageApi.current.latex) rows.push({ glyph: ico('copy', 15), label: 'Copy this derivation as LaTeX', kicker: 'action', hay: 'copy export latex forest tree', act: copyDerivation });
     }
-    if (tier === 'instructor' && hosted && hosted.versionId) {
-      rows.push({ glyph: ico('share', 15), label: 'Share this worksheet · code + QR', kicker: 'action', hay: 'share unlock code qr version link students', act: () => shareVersionById(hosted.versionId) });
+    if (shareVid) {
+      rows.push({ glyph: ico('share', 15), label: 'Share this worksheet · code + QR', kicker: 'action', hay: 'share unlock code qr version link students', act: () => shareVersionById(shareVid) });
     }
     if (isFullBuild) {
       rows.push({ glyph: ico('unlock', 15), label: 'Unlock a worksheet set', kicker: 'action', hay: 'unlock code class enrol redeem worksheet set', act: () => setUnlockOpen(true) });
@@ -4856,7 +4883,7 @@ function App() {
           </button>
         </React.Fragment>
       );
-      const vid = lib.versionId || (hosted && hosted.versionId && !lib.classSlug ? hosted.versionId : null);
+      const vid = shareVid;
       if (tier === 'instructor' && vid) return (
         <button type="button" className="mb-row" disabled={shareBusy} title="Unlock code + QR for this hosted worksheet"
           onClick={() => shareVersionById(vid)}>
@@ -5568,20 +5595,6 @@ function App() {
           onClose={() => setModal(null)}
           onCreateSet={(text) => { setHosted(null); openInEditor({ text, key: null }); }} />;
       })()}
-
-      {/* on a phone the pill would sit on the tab bar: Test has its own way back, and Menu holds the editor */}
-      {editorMin && !modal && page !== 'editor' && canAuthor && !isMobile && (
-        <button className="editor-min-pill" title="Reopen the worksheet editor" onClick={() => openEditorSurface()}>
-          <span className="emp-ico">{ico('edit-3', 16)}</span>
-          <span className="emp-text">
-            <span className="emp-title">{editorMin.title}</span>
-            <span className="emp-sub">Exercise editor · tap to open</span>
-          </span>
-          <span className="emp-close" role="button" aria-label="Discard editor draft" title="Close"
-            onClick={(e) => { e.stopPropagation(); setEditorMin(null); }}>✕</span>
-        </button>
-      )}
-
 
       <TweaksPanel title="Tweaks">
         <TweakSection label="Notation" />
