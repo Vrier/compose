@@ -19,6 +19,7 @@
 
    Usage: npm run build:server
    =========================================================================== */
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import esbuild from 'esbuild';
@@ -360,8 +361,30 @@ const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
 /* ---- 5 · Write ---------------------------------------------------------- */
 fs.mkdirSync(path.join(OUT, 'pb_public', 'dash'), { recursive: true });
 fs.mkdirSync(path.join(OUT, 'pb_public', 'about'), { recursive: true });
+/* S208: what a page may load. Its own scripts are admitted by their hashes, so that
+   one put into the page by other means does not run; the two that the server fills
+   (template.html) carry the number it makes for each page. Everything else comes from
+   this site. Styles stand in the elements, so they are allowed as they are. It is a
+   meta element and no header, since the hashes are the page's own and /_/ is
+   PocketBase's. X-Frame-Options is Caddy's (deploy/Caddyfile). */
+const NONCE = '__COMPOSE_NONCE__';
+const policed = (html) => {
+  const hashes = new Set();
+  let filled = false;
+  html = html.replace(/<script>([\s\S]*?)<\/script>/g, (all, js) => {
+    if (/\/\*__COMPOSE_(IDENTITY|LIBRARY)__\*\//.test(js)) { filled = true; return '<script nonce="' + NONCE + '">' + js + '</script>'; }
+    hashes.add("'sha256-" + createHash('sha256').update(js.replace(/\r\n?/g, '\n')).digest('base64') + "'");
+    return all;
+  });
+  const scripts = [...hashes, ...(filled ? ["'nonce-" + NONCE + "'"] : [])].join(' ') || "'none'";
+  const policy = "default-src 'self'; script-src " + scripts + "; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; "
+    + "worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'";
+  const charset = html.match(/<meta charset="[^"]*"\s*\/?>/i);
+  if (!charset) throw new Error('a page with no charset');
+  return html.replace(charset[0], () => charset[0] + '\n<meta http-equiv="Content-Security-Policy" content="' + policy + '" />\n<meta name="referrer" content="strict-origin-when-cross-origin" />');
+};
 const write = (rel, html) => {
-  if (rel.endsWith('.html')) html = publishedText(html); // S175
+  if (rel.endsWith('.html')) html = policed(publishedText(html)); // S175, S208
   fs.mkdirSync(path.dirname(path.join(OUT, rel)), { recursive: true });
   fs.writeFileSync(path.join(OUT, rel), html);
   console.log('  ' + rel.padEnd(32) + ' ' + (Buffer.byteLength(html) / 1024).toFixed(0) + ' KB');

@@ -2061,13 +2061,26 @@ function App() {
   // S198: the server joins what is sent with what it holds (limits.pb.js) and
   // answers with the two joined, which this browser takes in; "known" is what
   // the account is known to hold, and nothing goes that adds nothing to it.
-  // Every failure degrades silently to localStorage-only behaviour.
+  // S208: what does not get there is said once and shown on the account's row, and is
+  // sent again after half a minute, then a minute, up to five, or when the connection
+  // is back. The work itself is in this browser all the while.
   const ISLAND = LC_NS ? LC_NS.slice(0, -1) : 'local';
   const authId = auth && auth.record && auth.record.id;
   const canSync = isFullBuild && tier !== 'anon' && !!(auth && auth.token);
-  const syncRef = useRef({ recordId: null, pulledFor: null, known: {} });
+  const syncRef = useRef({ recordId: null, pulledFor: null, missed: false, known: {} });
   const [pullDone, setPullDone] = useState(false);
   const [syncState, setSyncState] = useState(null); // null | 'synced' | 'error'
+  const [syncTry, setSyncTry] = useState(0); // counts up to look and send again
+  const syncWait = useRef(30000);
+  const synced = () => { syncWait.current = 30000; setSyncState('synced'); };
+  useEffect(() => {
+    if (syncState !== 'error') return;
+    const again = () => { syncWait.current = Math.min(syncWait.current * 2, 300000); setSyncTry((n) => n + 1); };
+    const back = () => { syncWait.current = 30000; setSyncTry((n) => n + 1); };
+    const timer = setTimeout(again, syncWait.current);
+    window.addEventListener('online', back);
+    return () => { clearTimeout(timer); window.removeEventListener('online', back); };
+  }, [syncState, syncTry]);
   const takeSynced = (data) => {
     const held = composeKeysNow(window.ComposeTicks.shared(data && typeof data === 'object' && !Array.isArray(data) ? data : {}));
     syncRef.current.known = held;
@@ -2075,28 +2088,37 @@ function App() {
   };
   useEffect(() => {
     if (!canSync || !authId) { setSyncState(null); return; }
-    if (syncRef.current.pulledFor === authId) return;
+    if (syncRef.current.pulledFor === authId && !syncRef.current.missed) return;
     syncRef.current.pulledFor = authId;
+    syncRef.current.missed = false;
     syncRef.current.recordId = null;
     syncRef.current.known = {};
     setPullDone(false);
     fetch('/api/collections/progress/records?perPage=200', { headers: { Authorization: auth.token } })
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then((j) => {
+        if (syncRef.current.pulledFor !== authId) return;
         const rec = j && Array.isArray(j.items) && j.items.find((x) => x.island === ISLAND);
         if (rec) {
           syncRef.current.recordId = rec.id;
           takeSynced(rec.data);
-          setSyncState('synced');
         }
+        if (rec || syncState === 'error') synced();
         setPullDone(true);
       })
-      .catch(() => { setPullDone(true); });
-  }, [canSync, authId]);
+      .catch(() => {
+        if (syncRef.current.pulledFor !== authId) return;
+        syncRef.current.missed = true; // so that the next try looks again
+        setSyncState('error'); setPullDone(true);
+      });
+  }, [canSync, authId, syncTry]);
   useEffect(() => {
     if (!canSync || !authId || !pullDone) return;
     const mine = window.ComposeTicks.shared(ticks);
-    if (window.ComposeTicks.joinAll(syncRef.current.known, mine) === syncRef.current.known) return;
+    if (window.ComposeTicks.joinAll(syncRef.current.known, mine) === syncRef.current.known) {
+      if (syncState === 'error' && !syncRef.current.missed) synced();
+      return;
+    }
     const body = JSON.stringify({ user: authId, island: ISLAND, data: mine });
     const timer = setTimeout(async () => {
       const H = { 'Content-Type': 'application/json', Authorization: auth.token };
@@ -2119,12 +2141,12 @@ function App() {
           const j = await r.json().catch(() => null);
           if (syncRef.current.pulledFor !== authId) return; // another account has signed in meanwhile
           if (j && j.id) { syncRef.current.recordId = j.id; takeSynced(j.data); }
-          setSyncState('synced');
+          synced();
         } else setSyncState('error');
       } catch (e) { setSyncState('error'); }
     }, 2000);
     return () => clearTimeout(timer);
-  }, [ticks, canSync, authId, pullDone]);
+  }, [ticks, canSync, authId, pullDone, syncTry]);
   // ---- N5 (S33): unlock dialog, My classes, assign & share ---------------
   const [unlockOpen, setUnlockOpen] = useState(false);
   const [classes, setClasses] = useState(null); // [{id,slug,title,notes,mode,enrollment,bundle}]
@@ -2436,6 +2458,15 @@ function App() {
     if (navigator.onLine === false) onOffline();
     return () => { window.removeEventListener('offline', onOffline); window.removeEventListener('online', onOnline); };
   }, []);
+
+  // S208: said once when progress stops reaching the account; the offline notice says it already
+  useEffect(() => {
+    if (syncState !== 'error' || navigator.onLine === false) return;
+    const says = 'Your progress has not reached your account. It is kept in this browser and will be sent again.';
+    setNetNotice(says);
+    const timer = setTimeout(() => setNetNotice((n) => (n === says ? null : n)), 8000);
+    return () => { clearTimeout(timer); setNetNotice((n) => (n === says ? null : n)); };
+  }, [syncState]);
 
   const lib = LIB.find((l) => l.key === fileKey) || LIB[0] || null;
   const set = custom ? custom.set : (lib ? lib.set : null);
@@ -3503,7 +3534,7 @@ function App() {
       anon,
       initial: anon ? '' : ((name || email || '?').trim().charAt(0).toUpperCase() || '?'),
       main: anon ? 'Not signed in' : (name || email || 'Signed in'),
-      sub: anon ? 'Sign in to sync your progress' : (tier === 'instructor' ? 'Instructor' : 'Student') + ' · signed in',
+      sub: anon ? 'Sign in to sync your progress' : syncState === 'error' ? 'Progress not saved to the account yet' : (tier === 'instructor' ? 'Instructor' : 'Student') + ' · signed in',
     };
   }
   function renderAccountRow() {
@@ -4635,7 +4666,7 @@ function App() {
                 ? 'Clearing site data loses it, and it will not follow you to another device. Export a file as a backup' + (isFullBuild ? ', or create an account.' : '.')
                 : 'It follows you to any device you sign in on. A file export is still worth keeping as a backup.'}</div>
               {!anon && syncState === 'synced' && <div className="pg-synced">✓ Synced to your account</div>}
-              {!anon && syncState === 'error' && <div className="pg-sync-err">Could not reach the server just now. Your progress is safe in this browser and syncs when you are back online.</div>}
+              {!anon && syncState === 'error' && <div className="pg-sync-err">Could not reach the server just now. Your progress is kept in this browser and will be sent again.</div>}
             </div>
             {anon && isFullBuild && <button type="button" className="btn btn-primary pg-signup" onClick={() => { setSigninMode('register'); setPage('signin'); }}>Create an account</button>}
           </div>
@@ -5659,7 +5690,7 @@ function App() {
 
       {codeEntry && <CuratedCodeModal entry={codeEntry} onClose={() => setCodeEntry(null)} />}
 
-      {netNotice && <div className="net-notice">{netNotice}</div>}
+      {netNotice && <div className="net-notice" role="status">{netNotice}</div>}
 
       {modal === 'reading' && window.ReadingEditorStandalone && (() => {
         const ReadingStandalone = window.ReadingEditorStandalone;

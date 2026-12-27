@@ -201,7 +201,8 @@ def live_text(pg, role=None):
 
 with sync_playwright() as p:
     b = p.chromium.launch()
-    pg = b.new_page(viewport={"width": 1280, "height": 900})
+    # axe comes from another site, which the page's own policy would keep out (S208)
+    pg = b.new_page(viewport={"width": 1280, "height": 900}, bypass_csp=True)
     pg.goto(BASE, wait_until="networkidle", timeout=60000)
     pg.wait_for_timeout(800)
     axe(pg, "library")

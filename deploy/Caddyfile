@@ -5,8 +5,8 @@
 #
 # This file is the ONLY source of truth for Caddy on the VPS. It is applied by
 # deploy/apply-caddyfile.sh (fetch + validate + reload, with rollback), never
-# by hand-editing on the server. Five sites live here, so a change for one of
-# them must keep the other four.
+# by hand-editing on the server. Six sites live here, so a change for one of
+# them must keep the other five.
 # ===========================================================================
 
 # Personal site — static clone of github.com/Vrier/vrier.github.io at
@@ -117,8 +117,8 @@ dace.tstephen.com {
 # repo, fetched with a read-only deploy key) at /srv/papers, owned by
 # `compose`; that repo's Actions workflow resets it to main on every green
 # push. Public but unlisted: every response is marked noindex, and the
-# repo's scripts/ folder is not served. Its demo/ folder is served under
-# compose.tstephen.com/demo/ (below) and not here.
+# repo's scripts/ folder is not served. Its demo/ folder is served at
+# demo.tstephen.com (below) and not here.
 research.tstephen.com {
 	header {
 		Strict-Transport-Security "max-age=15768000"
@@ -133,26 +133,39 @@ research.tstephen.com {
 	encode gzip
 }
 
+# Demo pages: static, from the demo/ folder of the clone at /srv/papers. They
+# have an address of their own (S208), so that a script on one of them cannot
+# read what compose.tstephen.com keeps in the browser. Unlisted: marked
+# noindex, and a folder's contents are never listed.
+demo.tstephen.com {
+	header {
+		Strict-Transport-Security "max-age=15768000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		X-Robots-Tag "noindex, nofollow"
+		Cache-Control "no-cache"
+	}
+	root * /srv/papers/demo
+	file_server
+	encode gzip
+}
+
 # COMPOSE — reverse proxy to PocketBase (systemd unit `compose`). PocketBase's
 # default CORS (*) lets dace.tstephen.com call /api/ from the browser.
 compose.tstephen.com {
 	# Security headers (S47). HSTS is conservative: ~6 months, NOT preload and
 	# NOT includeSubDomains (tstephen.com is a separate, independently served
-	# site — do not force HTTPS on subdomains we don't control here). No script
-	# CSP: the app injects inline scripts, so a script-src policy would break it;
-	# X-Frame-Options SAMEORIGIN is the safe clickjacking guard instead.
+	# site — do not force HTTPS on subdomains we don't control here). What a page
+	# may load is stated in the page itself, which the build writes with the hashes
+	# of its scripts (S208, `policed` in build/server.mjs).
 	header {
 		Strict-Transport-Security "max-age=15768000"
 		X-Content-Type-Options "nosniff"
 		X-Frame-Options "SAMEORIGIN"
 	}
-	# Demo pages: static, from the demo/ folder of the clone at /srv/papers.
-	# Unlisted: marked noindex, and a folder's contents are never listed.
+	# The demo pages were here until S208; a link to one still leads to it.
 	handle_path /demo/* {
-		header X-Robots-Tag "noindex, nofollow"
-		header Cache-Control "no-cache"
-		root * /srv/papers/demo
-		file_server
+		redir https://demo.tstephen.com{uri}
 	}
 	handle {
 		reverse_proxy 127.0.0.1:8090

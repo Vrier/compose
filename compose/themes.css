@@ -1566,7 +1566,8 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .scratch-actions { display: flex; gap: 8px; align-items: center; margin-top: 16px; }
 
 /* S11 (W16): offline notice */
-.net-notice { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 350; background: var(--panel); border: var(--bw) solid var(--line); border-radius: 999px; padding: 8px 18px; font-size: 13px; color: var(--ink-soft); box-shadow: 0 4px 18px rgba(0,0,0,.12); }
+.net-notice { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 28px); box-sizing: border-box; text-align: center; z-index: 350; background: var(--panel); border: var(--bw) solid var(--line); border-radius: 20px; padding: 8px 18px; font-size: 13px; color: var(--ink-soft); box-shadow: 0 4px 18px rgba(0,0,0,.12); }
+@media (max-width: 759px) { .net-notice { bottom: calc(68px + env(safe-area-inset-bottom)); } } /* S208: over the tabs */
 
 /* W14: hints authoring */
 .fe-hints-det { flex-basis: 100%; }

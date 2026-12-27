@@ -189,6 +189,20 @@ nested settings (assign whole objects); always pass explicit
 one pass over it (`compose_serve_lib.js`), never with String.replace; an address is
 compared without regard to capitals (`email:lower`), in every hook that looks one up (S205).
 
+## What a page may load, and an address with nothing at it (S208)
+
+- Every page the build writes states a content policy (`policed`, build/server.mjs): its
+  own scripts by their hashes, everything else from this site. So a script goes into a page
+  through the build, as an inline `<script>` with no attribute; an `onclick="…"`, a script
+  made in the page or anything from another site does not load, and the browser suite fails
+  on the error. The two scripts of `/v/` that the server fills carry a number made for each
+  page. `dist/` and an exported reading have no policy.
+- `not_found.pb.js` serves `pb_public` in PocketBase's place and answers 404 with a page
+  where there is nothing. A new folder of large files goes into its list, which hands them
+  to PocketBase's own handler.
+- Progress that does not reach the account is sent again by itself (`syncTry`, app.jsx); a
+  notice and the account's row say so meanwhile.
+
 ## Hosted V1 build (multi-session)
 
 The repo is being taken to a hosted service across multiple sessions:
