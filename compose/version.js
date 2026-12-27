@@ -1,24 +1,30 @@
 /* ===========================================================================
    COMPOSE — the ONE canonical version string (S8/W9).
-   1.6.0 (S124-S208, 2026-12-31): the stable release.
+   1.6.0 (S124-S216, 2026-12-31): the stable release.
      Library: Coppock & Champollion on the authors' draft of September 2026, to
        chapter 13; Altshuler, Parsons & Schwarzschild for chapters 3 to 5 in the
        book's own system; six more classic papers; reading notes for every
        worksheet; 74 worksheets, 809 derivations.
      Deriving: a card that explains what is pointed at, a word lit with its entry
        and a target with its words, raising on a phone, a gap for each place of a
-       predicate, a word with several entries, hints that fold away.
+       predicate, a word with several entries, hints that fold away; LaTeX and
+       x_1 are read in an answer.
      Phone: three levels (Home, a worksheet, an exercise), and arrows from one
        exercise to the next.
-     Authoring: a check of the whole worksheet, entries brought from another one,
-       type shifts of the author's own, traces with a type, notes for a class.
-     Accounts: a password can be changed and an account deleted; a tick belongs to
-       its tree, and two browsers on one account are put together; a class can
-       sign in at once; an address is the same with capitals or without.
+     Lists: textbooks and groups of exercises fold, each book has a colour, and an
+       instructor may give a class one.
+     Authoring: the editor laid out anew, with tabs on a phone and derivations that
+       fold; a worksheet in a link; a check of the whole worksheet,
+       entries brought from another one, type shifts of the author's own, traces
+       with a type, notes for a class.
+     Accounts: anyone who teaches can make an instructor account; a password
+       can be changed and an account deleted; a tick belongs to its tree, and two
+       browsers on one account are put together; a class can sign in at once; an
+       address is the same with capitals or without.
      Site: light or dark as the device has it, a privacy page, a policy for what a
        page may load, a page for an address with nothing at it, a daily check of
        the site and its backup.
-     Checks: twenty-seven suites, and the site in three browser engines.
+     Checks: twenty-eight suites, and the site in three browser engines.
    1.5.0 (S83-S123, 2026-12-22): the version of the arXiv paper.
      Library: a companion to Altshuler, Parsons & Schwarzschild in the book's
        own rules of translation and logic; type mismatches and sentences with
