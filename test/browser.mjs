@@ -1560,6 +1560,19 @@ const JOURNEYS = [
     await until(p, () => document.querySelectorAll('.rule-card.rejected').length === 2);
   }],
 
+  // S212: x₁ is typed x1 or x_1
+  ['a subscript typed with an underscore', 'desk', async ({ p, base }) => {
+    const key = 'ch7.3-relcl', name = 'Some wise wizard who fears Sauron visits Saruman', set = sheet(key), tree = F.parseTree(problemOf(set, name).tree); let subs = 0;
+    await openSheet(p, base, key); await click(p, '.colx-item:has-text("' + name + '")'); await seen(p, node(tree.id));
+    for (const s of stepsOf(set, tree)) {
+      const answer = String(s.answer).replace(/\b([a-z])(\d+)\b/g, '$1_$2').replace(/λ([a-z])(\d+)/g, 'λ$1_$2');
+      if (answer !== s.answer) subs++;
+      await step(p, Object.assign({}, s, { answer }));
+    }
+    must(subs >= 3, 'the trace, the clause over it and the λ that binds it are typed with an underscore: ' + subs);
+    must(!(await count(p, '.feedback.bad')), 'and none is refused');
+  }],
+
   ['a card in a large tree', 'desk', async ({ p, base }) => {
     const key = 'ch7.3-relcl', set = sheet(key), pr = problemOf(set, 'Some wise wizard who fears Sauron visits Saruman'), tree = F.parseTree(pr.tree), steps = stepsOf(set, tree);
     await openSheet(p, base, key);

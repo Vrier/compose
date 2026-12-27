@@ -98,6 +98,10 @@
     return String(str).replace(/[A-Za-z0-9'’\-]+/g, (w) => (w.length > 1 ? w.replace(/[AEIL]/g, '\\$&') : w));
   }
 
+  // S212: a subscript may be typed x_1 as well as x1. The page prints both as x₁, so
+  // they are one name to every reader, and to the names a worksheet declares.
+  const plainName = (name) => String(name).replace(/^([A-Za-z]+)_(\d+)$/, '$1$2');
+
   function tokenize(src) {
     const toks = [];
     let i = 0;
@@ -127,7 +131,7 @@
     const lcStart = (c) => !!c && (/[A-Za-z]/.test(c) || lcIsEsc(c) || (/\p{L}/u.test(c) && !'λι'.includes(c)));
     const readLcIdent = () => {
       let j = i + 1;
-      if (_lc.single) { while (j < src.length && /['’0-9]/.test(src[j])) j++; }
+      if (_lc.single) { while (j < src.length && /['’0-9]/.test(src[j])) j++; if (/^_\d/.test(src.slice(j, j + 2))) { j += 2; while (/\d/.test(src[j] || '')) j++; } }
       else {
         while (j < src.length) {
           const c = src[j];
@@ -137,7 +141,7 @@
           break;
         }
       }
-      const v = lcUnesc(src.slice(i, j)); i = j; return v;
+      const v = plainName(lcUnesc(src.slice(i, j))); i = j; return v;
     };
     // Binder letters in the Lambda-Calculator ASCII convention:
     //   L = λ, A = ∀, E = ∃, I = ι.  A binder is one of these uppercase
@@ -146,7 +150,7 @@
     const readVar = () => {                 // single letter + digits/primes
       let j = i + 1;
       while (j < src.length && /[0-9_'’]/.test(src[j])) j++;
-      const v = src.slice(i, j); i = j; return v;
+      const v = plainName(src.slice(i, j)); i = j; return v;
     };
     while (i < src.length) {
       const c = src[i];
@@ -225,7 +229,7 @@
         // identifier: maximal run of letters/digits/prime/hyphen/underscore
         let j = i + 1;
         while (j < src.length && /[A-Za-z0-9_''-]/.test(src[j])) j++;
-        toks.push({ k: 'id', v: src.slice(i, j) });
+        toks.push({ k: 'id', v: plainName(src.slice(i, j)) });
         i = j; continue;
       }
       throw new ParseError('Unexpected character “' + c + '”');
@@ -1338,7 +1342,7 @@
       // No ASCII binder letters: In, At, Is and Ex are ordinary SL names here.
       if (/[A-Za-z]/.test(c)) {
         let j = i + 1; while (j < src.length && /[A-Za-z0-9_'’]/.test(src[j])) j++;
-        toks.push({ k: 'id', v: src.slice(i, j) }); i = j; continue;
+        toks.push({ k: 'id', v: plainName(src.slice(i, j)) }); i = j; continue;
       }
       if ('∨→↔'.includes(c)) throw new ParseError('SL has no “' + c + '”: its connectives are ¬, & and ⊓');
       throw new ParseError('Unexpected character “' + c + '”');
@@ -1601,7 +1605,7 @@
 const LC_API = {
     VERSION: (typeof COMPOSE_VERSION !== 'undefined' ? COMPOSE_VERSION : '1.0.0'),
     Sym, Lam, App, Not, Bin, Quant, Partial, Gsum, Card, Def,
-    parse, parseCore, tokenize, tryParse, asciiToUnicode, setNotation, notation, withNotation,
+    parse, parseCore, tokenize, plainName, tryParse, asciiToUnicode, setNotation, notation, withNotation,
     // SL, the 'aps' notation (S86)
     parseSL, slToStr, slUnfold, slQuantSym, slQuantLabel, slIsQuantSym, slIsPrefix, slIsQuantified, slNeg, slIsNeg,
     freeVars, subst, betaStep, normalize, normalizeInfo, simplifyBool, isNormal, findRedex, reduceAt, floatDef, presupposed, hasDef, wordSource,
