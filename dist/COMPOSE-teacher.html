@@ -4246,6 +4246,22 @@ html.kb-up .sheet-backdrop { inset: auto; left: 0; right: 0; top: var(--vvt, 0);
 .fe-foot .fe-undo .icon-btn { width: 44px; height: 44px; }
 .app.is-mobile .fe-full .fe-palette-bar .sym-key { height: 40px; min-width: 40px; font-size: 18px; }
 
+/* ---- S209: ways to start a worksheet ------------------------------------------ */
+.fe-start { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 7px 9px; padding: 9px 20px; font-size: 13.5px; color: var(--ink-soft); background: var(--accent-soft); border-bottom: var(--bw) solid var(--line); }
+.fe-start .fe-msg-fix { min-height: 30px; padding: 3px 11px; font-size: 13.5px; }
+.app.is-mobile .fe-start { padding: 9px 14px; }
+.app.is-mobile .fe-start > span { flex: 1 1 100%; }
+.app.is-mobile .fe-start > span:last-child { display: none; }
+.app.is-mobile .fe-start .fe-msg-fix { min-height: 40px; }
+.fe-copy-coll h3 { margin: 0; padding: 9px 12px 4px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.fe-copy-coll + .fe-copy-coll { border-top: var(--bw) solid var(--line-soft); }
+.fe-copy-row { display: flex; align-items: baseline; gap: 12px; width: 100%; min-height: 34px; padding: 6px 12px; border: 0; background: none; font: inherit; font-size: 14px; text-align: left; color: var(--ink); cursor: pointer; }
+.fe-copy-row span { flex: 1; min-width: 0; }
+.fe-copy-row small { flex: none; font-size: 12px; color: var(--muted); }
+.fe-copy-row:hover { background: var(--accent-soft); }
+.fe-copy-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.app.is-mobile .fe-copy-row { min-height: 44px; font-size: 15px; }
+
 
 /* ===========================================================================
    lingdown.css — typesetting for the lingdown engine. Themable via --ld-*
@@ -13004,6 +13020,28 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     };
   }
 
+  // S209: a small worksheet to change, for an author with an empty one: a name, a verb of
+  // each kind and a sentence with each, all of it right.
+  const starterText = () => JSON.stringify({
+    compose: 1, title: 'First sentences',
+    domain: { constants: { e: 'f s' }, variables: { e: 'x y z', '<e,t>': 'P Q' } },
+    lexicon: [
+      { words: ['Frodo'], denotation: 'f' },
+      { words: ['Sam'], denotation: 's' },
+      { words: ['runs'], denotation: 'Lx.run(x)' },
+      { words: ['greets'], denotation: 'Ly.Lx.greet(x,y)' },
+    ],
+    rules: { composition: { functionApplication: true, predicateModification: true, nonBranchingNodes: true } },
+    exercises: [{ title: 'A. Names and verbs', items: [
+      { sentence: 'Frodo runs.', tree: '[.S [.DP Frodo ] [.VP runs ] ]', targets: ['run(f)'] },
+      { sentence: 'Frodo greets Sam.', tree: '[.S [.DP Frodo ] [.VP [.V greets ] [.DP Sam ] ] ]', targets: ['greet(f,s)'] },
+    ] }],
+  });
+  // A copy of a worksheet for the editor: its text, under a title that says so
+  function copyText(src, name) {
+    try { const j = JSON.parse(src); return JSON.stringify(Object.assign(j, { title: (text(j.title) || name) + ' (copy)' })); } catch (e) { return src; }
+  }
+
   function fromJSON(j) {
     const dom = j.domain || {}, c = constRows(dom.constants);
     const groups = (j.exercises || []).map((g, i) => Object.assign(groupOf(g), {
@@ -14147,7 +14185,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   }
 
   window.ComposeAuthoring = {
-    STD_E_CONSTS, defaultVars, normType, typeValid, genId, emptyTree, emptyGroup, emptyState, moveTree, wordsIn, allOps, SL_COMP_KEYS,
+    STD_E_CONSTS, defaultVars, normType, typeValid, genId, emptyTree, emptyGroup, emptyState, starterText, copyText, moveTree, wordsIn, allOps, SL_COMP_KEYS,
     openWorksheet, writeWorksheet, generateJSON, worksheetSet, placeIn, allowedOn, opsOf, idiomOf, hasBuiltInRules, hasContent, signature,
     meaningsOf, printMeaning, scopeName, writeTarget, checkTargets, routesMissing, routeIssues, checkBrackets, diagnoseTree, diagnoseRow, nearestWord, replaceWord,
     treeSpans, treePicture, treePlaces, pathAtCaret, chooseNode, joinNodes, renameNode, liftNode, dropNodes, labelsIn,
@@ -19216,8 +19254,25 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, tria
       el.focus({ preventScroll: true });
     }
   }, [goTo && goTo.n]);
+  const toRow = React.useRef(-1);
+  const field = (i, sel) => tableRef.current.querySelector('[data-row="' + i + '"] ' + sel);
+  React.useLayoutEffect(() => {
+    const el = toRow.current >= 0 && field(toRow.current, ".fe-lex-word");
+    if (!el) return;
+    toRow.current = -1;
+    el.focus();
+  }, [lex]);
   function addRow() {
+    toRow.current = lex.length;
     setLex((l) => [...l, { word: "", den: "" }]);
+  }
+  function onEnter(e, i) {
+    if (e.key !== "Enter" || e.nativeEvent.isComposing || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    e.preventDefault();
+    const den = e.currentTarget.classList.contains("fe-lex-word") && field(i, ".fe-lex-den"), next = field(i + 1, ".fe-lex-word");
+    if (den) den.focus();
+    else if (next) next.focus();
+    else if (lex[i].word.trim() || lex[i].den.trim()) addRow();
   }
   function delRow(i) {
     setLex((l) => l.filter((_, j) => j !== i));
@@ -19275,6 +19330,8 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, tria
         className: "fe-lex-word mono",
         value: row.word,
         placeholder: "e.g. runs,run",
+        enterKeyHint: "next",
+        onKeyDown: (e) => onEnter(e, i),
         onChange: (e) => setWord(i, e.target.value),
         spellCheck: false
       }
@@ -19285,6 +19342,8 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, tria
         value: row.den,
         placeholder: "e.g. Lx.run(x)",
         "aria-describedby": issue ? "fe-row-msg-" + i : void 0,
+        enterKeyHint: "next",
+        onKeyDown: (e) => onEnter(e, i),
         onChange: (e) => setDen(i, e.target.value),
         spellCheck: false
       }
@@ -19297,6 +19356,8 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, tria
         disabled: row.kind !== void 0,
         placeholder: entry && !entry.err && entry.type ? E.typeToStr(entry.type) : "type",
         title: "Declare this entry's type. For a bare-constant denotation this registers the constant at that type, overriding the Constants panel.",
+        enterKeyHint: "next",
+        onKeyDown: (e) => onEnter(e, i),
         onChange: (e) => setType(i, e.target.value),
         spellCheck: false
       }
@@ -19316,7 +19377,7 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, tria
       if (f.type) setType(i, f.type);
       else if (f.choose) setLex((l) => Authoring.offerChoice(l, f.choose, true));
     } }), several > 0 && /* @__PURE__ */ React.createElement("div", { className: "fe-lex-writes fe-lex-several" }, /* @__PURE__ */ React.createElement("span", null, "One of ", several, " entries for ", w0, ". Students choose between them in the tree."), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: () => setLex((l) => row.word.split(",").map((w) => w.trim()).filter(Boolean).reduce((a, w) => Authoring.offerChoice(a, w, false), l)) }, "Offer no choice")));
-  })), /* @__PURE__ */ React.createElement("div", { className: "fe-lex-hint" }, "Separate synonyms with commas: ", /* @__PURE__ */ React.createElement("code", null, "runs,run"), ". Use ", /* @__PURE__ */ React.createElement("code", null, "L"), "=\u03BB, ", /* @__PURE__ */ React.createElement("code", null, "A"), "=\u2200, ", /* @__PURE__ */ React.createElement("code", null, "E"), "=\u2203, ", /* @__PURE__ */ React.createElement("code", null, "&"), "=\u2227, ", /* @__PURE__ */ React.createElement("code", null, "V"), "=\u2228, ", /* @__PURE__ */ React.createElement("code", null, "~"), "=\xAC, ", /* @__PURE__ */ React.createElement("code", null, "->"), "=\u2192. The pencil leaves an entry for students to write."), /* @__PURE__ */ React.createElement(ConstTypesPanel, { consts, setConsts, std }), /* @__PURE__ */ React.createElement(VarTypesPanel, { vars, setVars }));
+  })), /* @__PURE__ */ React.createElement("div", { className: "fe-lex-hint" }, "Separate synonyms with commas: ", /* @__PURE__ */ React.createElement("code", null, "runs,run"), ". Enter goes to the next field, and after the last entry adds another. Use ", /* @__PURE__ */ React.createElement("code", null, "L"), "=\u03BB, ", /* @__PURE__ */ React.createElement("code", null, "A"), "=\u2200, ", /* @__PURE__ */ React.createElement("code", null, "E"), "=\u2203, ", /* @__PURE__ */ React.createElement("code", null, "&"), "=\u2227, ", /* @__PURE__ */ React.createElement("code", null, "V"), "=\u2228, ", /* @__PURE__ */ React.createElement("code", null, "~"), "=\xAC, ", /* @__PURE__ */ React.createElement("code", null, "->"), "=\u2192. The pencil leaves an entry for students to write."), /* @__PURE__ */ React.createElement(ConstTypesPanel, { consts, setConsts, std }), /* @__PURE__ */ React.createElement(VarTypesPanel, { vars, setVars }));
 }
 const DRAW_WORD = { moved: "after raising or a type shift", stops: "composition stops here", unread: "no entry in the lexicon can be read for it" };
 const typeLines = (s) => s.split(",").map((x, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: i }, i > 0 && /* @__PURE__ */ React.createElement(React.Fragment, null, ",", /* @__PURE__ */ React.createElement("wbr", null)), x));
@@ -19790,6 +19851,87 @@ function ExercisesPanel({ groups, setGroups, trialSet, allow, lex, onTest, onFix
     }
   ))), /* @__PURE__ */ React.createElement("button", { className: "fe-add-tree-btn", onClick: () => addTree(i) }, "+ Add derivation")))));
 }
+function CopyWorksheet({ sources, loadSource, onTake, onClose }) {
+  const [find, setFind] = useState("");
+  const [says, setSays] = useState("");
+  const boxRef = React.useRef(null), firstRef = React.useRef(null), asked = React.useRef(0);
+  useEffect(() => {
+    const opener = document.activeElement;
+    if (firstRef.current) firstRef.current.focus();
+    return () => {
+      asked.current++;
+      try {
+        if (opener && opener.focus) opener.focus();
+      } catch (e) {
+      }
+    };
+  }, []);
+  const q = find.trim().toLowerCase(), shown = (sources || []).filter((w) => !q || (w.title + " " + w.coll).toLowerCase().indexOf(q) !== -1);
+  const colls = [];
+  shown.forEach((w) => {
+    const c = colls.find((x) => x.name === w.coll);
+    if (c) c.list.push(w);
+    else colls.push({ name: w.coll, list: [w] });
+  });
+  async function take(w) {
+    const turn = ++asked.current;
+    let text = w.text;
+    if (!text) {
+      setSays("Fetching \u201C" + w.title + "\u201D\u2026");
+      try {
+        text = await loadSource(w);
+      } catch (e) {
+        if (turn === asked.current) setSays("\u201C" + w.title + "\u201D could not be fetched. Check your connection and choose it again.");
+        return;
+      }
+      if (turn !== asked.current) return;
+    }
+    const got = Authoring.openWorksheet(Authoring.copyText(text, w.title));
+    if (got.error) setSays("\u201C" + w.title + "\u201D was not opened. " + got.error);
+    else onTake(got.state);
+  }
+  return /* @__PURE__ */ React.createElement("div", { className: "pal-scrim ul-scrim", onClick: onClose }, /* @__PURE__ */ React.createElement(
+    "div",
+    {
+      className: "ul-dialog fe-bring",
+      ref: boxRef,
+      role: "dialog",
+      "aria-modal": "true",
+      "aria-label": "Copy a worksheet",
+      onClick: (e) => e.stopPropagation(),
+      onKeyDown: (e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          onClose();
+          return;
+        }
+        window.composeKeepTabIn(e, boxRef.current);
+      }
+    },
+    /* @__PURE__ */ React.createElement("div", { className: "ul-head" }, /* @__PURE__ */ React.createElement("div", { className: "ul-title" }, "Copy a worksheet"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "ul-x", "aria-label": "Close", onClick: onClose }, "\u2715")),
+    /* @__PURE__ */ React.createElement("div", { className: "fe-bring-tools" }, /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        ref: firstRef,
+        className: "fe-exp-input",
+        value: find,
+        placeholder: "Find a worksheet\u2026",
+        "aria-label": "Find a worksheet",
+        spellCheck: false,
+        onChange: (e) => setFind(e.target.value),
+        onKeyDown: (e) => {
+          if (e.key === "Enter" && !e.nativeEvent.isComposing && q && shown.length) {
+            e.preventDefault();
+            take(shown[0]);
+          }
+        }
+      }
+    )),
+    /* @__PURE__ */ React.createElement("div", { role: "status", className: "fe-bring-says" }, says || "The copy is yours to change. The original stays as it is."),
+    /* @__PURE__ */ React.createElement("div", { className: "fe-bring-list" }, colls.map((c) => /* @__PURE__ */ React.createElement("section", { key: c.name, className: "fe-copy-coll", "aria-label": c.name }, /* @__PURE__ */ React.createElement("h3", null, c.name), c.list.map((w) => /* @__PURE__ */ React.createElement("button", { key: w.key, type: "button", className: "fe-copy-row", onClick: () => take(w) }, /* @__PURE__ */ React.createElement("span", null, w.title), w.n > 0 && /* @__PURE__ */ React.createElement("small", null, w.n === 1 ? "1 derivation" : w.n + " derivations"))))), !shown.length && /* @__PURE__ */ React.createElement("div", { className: "fe-bring-none" }, q ? "No worksheet has \u201C" + find.trim() + "\u201D in its title." : "No worksheets to copy yet."))
+  ));
+}
 function BringEntries({ state, sources, loadSource, onTake, onClose }) {
   const [key, setKey] = useState("");
   const [from, setFrom] = useState(null);
@@ -20200,6 +20342,24 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       fePlace = { ...placeNow.current, scroll };
     };
   }, []);
+  const saveKey = React.useRef(null);
+  React.useEffect(() => {
+    const onKey = (e) => {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== "s") return;
+      e.preventDefault();
+      if (!e.repeat) saveKey.current();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+  const [titleN, setTitleN] = useState(0);
+  React.useEffect(() => {
+    const el = titleN && rootRef.current.querySelector(".fe-title-input");
+    if (el) {
+      el.focus({ preventScroll: true });
+      el.select();
+    }
+  }, [titleN]);
   React.useEffect(() => {
     if (showReading) return;
     const onKey = (e) => {
@@ -20267,6 +20427,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
   const [checking, setChecking] = useState(false);
   const letGo = React.useRef("");
   const [bring, setBring] = useState(false);
+  const [copying, setCopying] = useState(false);
   const [ownAt, setOwnAt] = useState(null);
   const own = state.own || [];
   const findings = (items) => JSON.stringify(items.map((x) => [x.kind, x.msg]));
@@ -20278,7 +20439,10 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       if (!items.length || findings(items) === letGo.current) {
         setCheck(null);
         go();
-      } else setCheck({ then: { label, go, items }, n: Date.now() });
+        return;
+      }
+      setShowReading(false);
+      setCheck({ then: { label, go, items }, n: Date.now() });
     });
   }
   const goRef = React.useRef({});
@@ -20481,6 +20645,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       draft.replace(emptyState());
       setTab("lexicon");
     } },
+    { label: "Copy a worksheet\u2026", glyph: "copy", act: () => setCopying(true), disabled: !(sources || []).length },
     { label: "Import a worksheet\u2026", glyph: "upload", act: doImport },
     null,
     ...hosted ? [{ label: "Keep a copy in My worksheets", glyph: "save", act: keepCopy, disabled: cannot }] : [],
@@ -20491,14 +20656,27 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
   const undoButtons = /* @__PURE__ */ React.createElement("span", { className: "fe-undo" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "icon-btn", onClick: undo, disabled: !draft.canUndo, "aria-label": "Undo", title: "Undo (\u2318Z)" }, ico("corner-up-left", 15)), /* @__PURE__ */ React.createElement("button", { type: "button", className: "icon-btn", onClick: redo, disabled: !draft.canRedo, "aria-label": "Redo", title: "Redo (\u21E7\u2318Z)" }, ico("corner-up-right", 15)));
   const checkButton = /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost fe-check-btn" + (check ? " on" : ""), "aria-expanded": !!check, title: "Look through the whole worksheet for what would stop a student", onClick: doCheck }, icoL("check-circle"), "Check");
   const testButton = /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost fe-test-all", disabled: cannot, title: waits || "Open the worksheet at its first derivation, as a student gets it", onClick: testFirst }, icoL("play"), "Test");
+  const cannotSave = hosted ? srvBusy || checking : cannot;
+  const saveNow = () => hosted ? checked("Save", () => goRef.current.save()) : saveToLibrary();
+  saveKey.current = () => {
+    if (bring || copying || ownAt !== null) return;
+    if (!cannotSave) saveNow();
+    else if (!hosted) draft.setNotice({ kind: "text", msg: "Not saved yet: give an exercise a tree first. The draft is kept in this browser." });
+  };
+  const begin = (state2, where) => {
+    draft.replace(state2);
+    setTab(where || "exercises");
+    setTitleN((n) => n + 1);
+  };
+  const starts = !Authoring.hasContent(state) && /* @__PURE__ */ React.createElement("div", { className: "fe-start", role: "group", "aria-label": "Ways to start" }, /* @__PURE__ */ React.createElement("span", null, "Start with"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: () => begin(Authoring.openWorksheet(Authoring.starterText()).state) }, "A small example"), (sources || []).length > 0 && /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: () => setCopying(true) }, "A copy of a worksheet\u2026"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: doImport }, "A file\u2026"), /* @__PURE__ */ React.createElement("span", null, "or fill in the fields below."));
   const saveButton = /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
       className: "btn btn-primary fe-save-btn",
-      disabled: hosted ? srvBusy || checking : cannot,
-      onClick: () => hosted ? checked("Save", () => goRef.current.save()) : saveToLibrary(),
-      title: hosted ? "Save into \u201C" + hosted.title + "\u201D. Students see the change at once" : waits || "Save into My worksheets, in this browser"
+      disabled: cannotSave,
+      onClick: saveNow,
+      title: hosted ? "Save into \u201C" + hosted.title + "\u201D (\u2318S). Students see the change at once" : waits || "Save into My worksheets, in this browser (\u2318S)"
     },
     savedFlash ? /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("check-circle"), "Saved") : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL(hosted ? "upload-cloud" : "save"), "Save")
   );
@@ -20538,7 +20716,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
     ...canShare ? [hosted ? { label: "Share", glyph: "share", says: "The code, link and QR code for students", disabled: shareBusy, act: share } : host] : [],
     null,
     ...fileItems
-  ] }, ico("more-horizontal", 20)), saveButton) : /* @__PURE__ */ React.createElement("div", { className: "fe-header" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-page-back", onClick: leave, title: "Leave the editor. The draft is kept", "aria-label": "Leave the editor" }, "\u2039"), /* @__PURE__ */ React.createElement("div", { className: "fe-header-left" }, /* @__PURE__ */ React.createElement("div", { className: "fe-header-title" }, /* @__PURE__ */ React.createElement("div", { className: "fe-page-kicker" }, /* @__PURE__ */ React.createElement("span", { className: "fe-page-kicker-label" + (hosted ? "" : " is-plain") }, hosted ? hosted.title : "Worksheet editor"), statusLine), titleField)), /* @__PURE__ */ React.createElement("div", { className: "fe-header-right" }, undoButtons, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost", onClick: () => setShowReading(true), title: "Attach or edit notes (Markdown) and link sections to exercises" }, icoL("file-text"), "Notes", hasNotes ? /* @__PURE__ */ React.createElement("span", { className: "fe-reading-dot" }) : null), checkButton, testButton, canShare && (hosted ? /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost fe-share-btn", disabled: shareBusy, onClick: share, title: "The code, link and QR code for students" }, icoL("share"), "Share") : /* @__PURE__ */ React.createElement(FeMenu, { name: "Share", cls: "fe-share-btn", title: "Give this worksheet to students", items: [host] }, icoL("share"), "Share ", /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u25BE"))), /* @__PURE__ */ React.createElement(FeMenu, { name: "File", cls: "fe-file-btn", title: "New, import, copy and download", items: fileItems }, icoL("folder"), "File ", /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u25BE")), saveButton)), phone ? /* @__PURE__ */ React.createElement("div", { className: "fe-tabs", role: "tablist", "aria-label": "Parts of the worksheet", onKeyDown: onTabKey }, TABS.map(([k, name, n]) => /* @__PURE__ */ React.createElement("button", { key: k, type: "button", role: "tab", id: "fe-tab-" + k, "aria-selected": tab === k, "aria-controls": "fe-pane-" + k, tabIndex: tab === k ? 0 : -1, className: tab === k ? "on" : "", onClick: () => setTab(k) }, name, " ", /* @__PURE__ */ React.createElement("small", null, n)))) : /* @__PURE__ */ React.createElement(RulesLine, { rules, shifts, behaviour, idiom, own, trialSet, open: rulesOpen, onOpen: () => setRulesOpen((v) => !v) }), !phone && rulesOpen && rulesPanel, srvMsg && srvMsg.kind === "err" && /* @__PURE__ */ React.createElement("div", { className: "fe-notice err", role: "alert" }, /* @__PURE__ */ React.createElement("span", { className: "fe-msg-ico" }, ico("alert-triangle", 14)), /* @__PURE__ */ React.createElement("span", { className: "fe-msg-text" }, srvMsg.msg), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-notice-x", "aria-label": "Dismiss", onClick: () => setSrvMsg(null) }, ico("x", 13))), srvMsg && srvMsg.kind === "conflict" && /* @__PURE__ */ React.createElement("div", { className: "fe-conflict", role: "alert" }, /* @__PURE__ */ React.createElement("span", null, srvMsg.msg), /* @__PURE__ */ React.createElement(
+  ] }, ico("more-horizontal", 20)), saveButton) : /* @__PURE__ */ React.createElement("div", { className: "fe-header" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-page-back", onClick: leave, title: "Leave the editor. The draft is kept", "aria-label": "Leave the editor" }, "\u2039"), /* @__PURE__ */ React.createElement("div", { className: "fe-header-left" }, /* @__PURE__ */ React.createElement("div", { className: "fe-header-title" }, /* @__PURE__ */ React.createElement("div", { className: "fe-page-kicker" }, /* @__PURE__ */ React.createElement("span", { className: "fe-page-kicker-label" + (hosted ? "" : " is-plain") }, hosted ? hosted.title : "Worksheet editor"), statusLine), titleField)), /* @__PURE__ */ React.createElement("div", { className: "fe-header-right" }, undoButtons, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost", onClick: () => setShowReading(true), title: "Attach or edit notes (Markdown) and link sections to exercises" }, icoL("file-text"), "Notes", hasNotes ? /* @__PURE__ */ React.createElement("span", { className: "fe-reading-dot" }) : null), checkButton, testButton, canShare && (hosted ? /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost fe-share-btn", disabled: shareBusy, onClick: share, title: "The code, link and QR code for students" }, icoL("share"), "Share") : /* @__PURE__ */ React.createElement(FeMenu, { name: "Share", cls: "fe-share-btn", title: "Give this worksheet to students", items: [host] }, icoL("share"), "Share ", /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u25BE"))), /* @__PURE__ */ React.createElement(FeMenu, { name: "File", cls: "fe-file-btn", title: "New, import, copy and download", items: fileItems }, icoL("folder"), "File ", /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u25BE")), saveButton)), phone ? /* @__PURE__ */ React.createElement("div", { className: "fe-tabs", role: "tablist", "aria-label": "Parts of the worksheet", onKeyDown: onTabKey }, TABS.map(([k, name, n]) => /* @__PURE__ */ React.createElement("button", { key: k, type: "button", role: "tab", id: "fe-tab-" + k, "aria-selected": tab === k, "aria-controls": "fe-pane-" + k, tabIndex: tab === k ? 0 : -1, className: tab === k ? "on" : "", onClick: () => setTab(k) }, name, " ", /* @__PURE__ */ React.createElement("small", null, n)))) : /* @__PURE__ */ React.createElement(RulesLine, { rules, shifts, behaviour, idiom, own, trialSet, open: rulesOpen, onOpen: () => setRulesOpen((v) => !v) }), !phone && rulesOpen && rulesPanel, starts, srvMsg && srvMsg.kind === "err" && /* @__PURE__ */ React.createElement("div", { className: "fe-notice err", role: "alert" }, /* @__PURE__ */ React.createElement("span", { className: "fe-msg-ico" }, ico("alert-triangle", 14)), /* @__PURE__ */ React.createElement("span", { className: "fe-msg-text" }, srvMsg.msg), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-notice-x", "aria-label": "Dismiss", onClick: () => setSrvMsg(null) }, ico("x", 13))), srvMsg && srvMsg.kind === "conflict" && /* @__PURE__ */ React.createElement("div", { className: "fe-conflict", role: "alert" }, /* @__PURE__ */ React.createElement("span", null, srvMsg.msg), /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -20630,7 +20808,10 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
         setOwnAt(null);
       }
     }
-  ), bring && /* @__PURE__ */ React.createElement(
+  ), copying && /* @__PURE__ */ React.createElement(CopyWorksheet, { sources, loadSource, onClose: () => setCopying(false), onTake: (st) => {
+    setCopying(false);
+    begin(st);
+  } }), bring && /* @__PURE__ */ React.createElement(
     BringEntries,
     {
       state: { ...state, vars },
@@ -26283,15 +26464,8 @@ function App() {
     const l = LIB.find((x) => x.key === key);
     const text = l && l.text || window.LC_FILES && window.LC_FILES[key] && window.LC_FILES[key].text || libFiles[key] && libFiles[key].text || null;
     const finish = (t2) => {
-      let out = t2;
-      try {
-        const obj = JSON.parse(t2);
-        obj.title = (obj.title || fallbackTitle || key) + " (copy)";
-        out = JSON.stringify(obj, null, 2);
-      } catch (e) {
-      }
       setHosted(null);
-      openInEditor({ text: out, key: null });
+      openInEditor({ text: window.ComposeAuthoring.copyText(t2, fallbackTitle || key), key: null });
     };
     if (text) {
       finish(text);
@@ -27133,7 +27307,7 @@ function App() {
     const rows = [
       { label: "Search / jump to anything", keys: "\u2318K / Ctrl+K" },
       { label: "Collapse or expand the sidebar", keys: "\u2318\\ / Ctrl+\\" },
-      ...showInstr ? [{ label: "Open the worksheet editor", keys: "\u2318E / Ctrl+E" }] : [],
+      ...showInstr ? [{ label: "Open the worksheet editor", keys: "\u2318E / Ctrl+E" }, { label: "Save, in the editor", keys: "\u2318S / Ctrl+S" }, { label: "Next field of the lexicon, or a new entry", keys: "Enter" }] : [],
       { label: "Previous / next exercise", keys: "J / K" },
       { label: "Go to the derivation tree", keys: "T" },
       { label: "Move between nodes in the tree", keys: "\u2190 \u2191 \u2192 \u2193 \xB7 Home" },

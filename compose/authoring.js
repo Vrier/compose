@@ -279,6 +279,28 @@
     };
   }
 
+  // S209: a small worksheet to change, for an author with an empty one: a name, a verb of
+  // each kind and a sentence with each, all of it right.
+  const starterText = () => JSON.stringify({
+    compose: 1, title: 'First sentences',
+    domain: { constants: { e: 'f s' }, variables: { e: 'x y z', '<e,t>': 'P Q' } },
+    lexicon: [
+      { words: ['Frodo'], denotation: 'f' },
+      { words: ['Sam'], denotation: 's' },
+      { words: ['runs'], denotation: 'Lx.run(x)' },
+      { words: ['greets'], denotation: 'Ly.Lx.greet(x,y)' },
+    ],
+    rules: { composition: { functionApplication: true, predicateModification: true, nonBranchingNodes: true } },
+    exercises: [{ title: 'A. Names and verbs', items: [
+      { sentence: 'Frodo runs.', tree: '[.S [.DP Frodo ] [.VP runs ] ]', targets: ['run(f)'] },
+      { sentence: 'Frodo greets Sam.', tree: '[.S [.DP Frodo ] [.VP [.V greets ] [.DP Sam ] ] ]', targets: ['greet(f,s)'] },
+    ] }],
+  });
+  // A copy of a worksheet for the editor: its text, under a title that says so
+  function copyText(src, name) {
+    try { const j = JSON.parse(src); return JSON.stringify(Object.assign(j, { title: (text(j.title) || name) + ' (copy)' })); } catch (e) { return src; }
+  }
+
   function fromJSON(j) {
     const dom = j.domain || {}, c = constRows(dom.constants);
     const groups = (j.exercises || []).map((g, i) => Object.assign(groupOf(g), {
@@ -1422,7 +1444,7 @@
   }
 
   window.ComposeAuthoring = {
-    STD_E_CONSTS, defaultVars, normType, typeValid, genId, emptyTree, emptyGroup, emptyState, moveTree, wordsIn, allOps, SL_COMP_KEYS,
+    STD_E_CONSTS, defaultVars, normType, typeValid, genId, emptyTree, emptyGroup, emptyState, starterText, copyText, moveTree, wordsIn, allOps, SL_COMP_KEYS,
     openWorksheet, writeWorksheet, generateJSON, worksheetSet, placeIn, allowedOn, opsOf, idiomOf, hasBuiltInRules, hasContent, signature,
     meaningsOf, printMeaning, scopeName, writeTarget, checkTargets, routesMissing, routeIssues, checkBrackets, diagnoseTree, diagnoseRow, nearestWord, replaceWord,
     treeSpans, treePicture, treePlaces, pathAtCaret, chooseNode, joinNodes, renameNode, liftNode, dropNodes, labelsIn,
