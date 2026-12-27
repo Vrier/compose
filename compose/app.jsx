@@ -3225,8 +3225,8 @@ function App() {
           </div>
           <div style={{ padding: '0 18px 22px', fontSize: 12.5, color: 'var(--muted)', lineHeight: 1.5 }}>
             {set && set.idiom === 'aps'
-              ? <>Write a quantifier as <span className="mono">[exists x: Dish(x)]</span>; <span className="mono">^</span>, <span className="mono">&amp;</span>, <span className="mono">~</span> and the words <span className="mono">forall</span>, <span className="mono">exists</span>, <span className="mono">lambda</span> convert as you type.</>
-              : <>Type binder letters before a variable (<span className="mono">Lx</span> → λx). <span className="mono">&amp;</span>, <span className="mono">~</span>, <span className="mono">-&gt;</span> convert as you type.</>}
+              ? <>Write a quantifier as <span className="mono">[exists x: Dish(x)]</span>; <span className="mono">^</span>, <span className="mono">&amp;</span>, <span className="mono">~</span> and the words <span className="mono">forall</span>, <span className="mono">exists</span>, <span className="mono">lambda</span> convert as you type. LaTeX works too, as in <span className="mono">\exists</span> and <span className="mono">\sqcap</span>.</>
+              : <>Type binder letters before a variable (<span className="mono">Lx</span> → λx). <span className="mono">&amp;</span>, <span className="mono">~</span>, <span className="mono">-&gt;</span> convert as you type. LaTeX works too, as in <span className="mono">\forall</span> and <span className="mono">\land</span>.</>}
           </div>
         </div>
     );
