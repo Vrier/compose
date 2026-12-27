@@ -2806,6 +2806,53 @@ const JOURNEYS = [
     await tab('exercises');
     await seen(p, '.fe-tree-ok');
   }]),
+  // S209: a worksheet begun from the example, from a copy and field by field with Enter; ⌘S
+  ...['desk', 'phone'].map((size) => ['a new worksheet in the editor, on a ' + size, size, async ({ p, base }) => {
+    const phone = size === 'phone', tab = (name) => (phone ? click(p, '#fe-tab-' + name) : null);
+    const has = (sel) => p.evaluate((q) => document.activeElement.matches(q), sel), titled = () => p.locator('.fe-title-input').inputValue();
+    const fits = () => p.evaluate(() => Array.from(document.querySelectorAll('.fe-start > *, .fe-bring, .fe-copy-row')).every((e) => { const b = e.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth + 1; }));
+    await p.goto(base + '/?editor=1');
+    await seen(p, '.fe-start');
+    must(await fits(), 'the ways to start fit');
+    if (process.env.COMPOSE_SHOTS) await p.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'start-' + size + '.png') });
+    // nothing to save: the key says so, and the browser's own box stays shut
+    must(await p.evaluate(() => !document.dispatchEvent(new KeyboardEvent('keydown', { key: 's', ctrlKey: true, cancelable: true, bubbles: true }))), 'the editor takes ⌘S');
+    await seen(p, '.fe-notice:has-text("Not saved yet")');
+    // the example
+    await click(p, '.fe-start button:has-text("A small example")');
+    await seen(p, '.fe-tree-ok:has-text("greet(f, s)")');
+    must(!(await count(p, '.fe-start')) && await titled() === 'First sentences' && await has('.fe-title-input'), 'the example is there, with its title chosen');
+    await p.keyboard.type('Week 1');
+    must(await titled() === 'Week 1', 'typing replaces the title');
+    await p.keyboard.press('Control+s');
+    await seen(p, '.fe-page-status.ok:has-text("Saved in My worksheets")');
+    // a copy, by its name
+    await click(p, '.fe-file-btn');
+    await click(p, '[role="menuitem"]:has-text("Copy a worksheet")');
+    must(await has('.fe-bring input') && await count(p, '.fe-copy-row') > 60 && await count(p, '.fe-copy-row:has-text("Week 1")') === 1, 'one\'s own and the library\'s: ' + JSON.stringify([await has('.fe-bring input'), await count(p, '.fe-copy-row'), await count(p, '.fe-copy-row:has-text("Week 1")')]));
+    must(await fits(), 'the list fits');
+    if (process.env.COMPOSE_SHOTS) await p.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'copy-' + size + '.png') });
+    await p.keyboard.type('week 1');
+    await until(p, () => document.querySelectorAll('.fe-copy-row').length === 1);
+    await p.locator('.fe-bring input').fill('Quantifiers (');
+    await p.keyboard.press('Enter');
+    await until(p, () => /^Quantifiers .*\(copy\)$/.test(document.querySelector('.fe-title-input').value));
+    must(!(await count(p, '.fe-bring')) && await count(p, '.fe-tree-item') > 10, 'the copy is open');
+    await seen(p, '.fe-page-status:has-text("Draft, kept in this browser")');
+    // an empty one, by Enter
+    await click(p, '.fe-file-btn');
+    await click(p, '[role="menuitem"]:has-text("New worksheet")');
+    await seen(p, '.fe-start');
+    await tab('lexicon');
+    await p.locator('.fe-lex-word').first().focus();
+    for (const x of ['Frodo', 'f', 'runs', 'Lx.run(x)']) { await p.keyboard.type(x); await p.keyboard.press('Enter'); }
+    must(await count(p, '.fe-lex-row') === 3 && await has('[data-row="2"] .fe-lex-word') && !(await count(p, '.fe-start')), 'two entries, and the cursor in a third');
+    await p.keyboard.press('Enter'); await p.keyboard.press('Enter');
+    must(await count(p, '.fe-lex-row') === 3 && await has('[data-row="2"] .fe-lex-den'), 'an entry with nothing in it is not followed by another');
+    must((await p.locator('.fe-lex-den').evaluateAll((l) => l.map((e) => e.value).join(' '))).trim() === 'f Lx.run(x)', 'each in its field');
+    await click(p, 'button:has-text("Add entry")');
+    must(await has('[data-row="3"] .fe-lex-word'), 'Add entry gives the new one the cursor');
+  }]),
   // S207: the header in one row, the rules on a line or a tab, the parts of a phone's
   // editor, Save into My worksheets, and the way out and back
   ...['desk', 'tablet', 'phone', 'sideways'].map((size) => ['the layout of the editor, on ' + (size === 'sideways' ? 'a phone held sideways' : 'a ' + size), size, async ({ p, base }) => {

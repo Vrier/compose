@@ -3528,15 +3528,7 @@ function App() {
     const text = (l && l.text)
       || (window.LC_FILES && window.LC_FILES[key] && window.LC_FILES[key].text)
       || (libFiles[key] && libFiles[key].text) || null;
-    const finish = (t) => {
-      let out = t;
-      try {
-        const obj = JSON.parse(t);
-        obj.title = (obj.title || fallbackTitle || key) + ' (copy)';
-        out = JSON.stringify(obj, null, 2);
-      } catch (e) {}
-      setHosted(null); openInEditor({ text: out, key: null });
-    };
+    const finish = (t) => { setHosted(null); openInEditor({ text: window.ComposeAuthoring.copyText(t, fallbackTitle || key), key: null }); };
     if (text) { finish(text); return; }
     fetch('/files/worksheets/' + key + '.compose.json', { credentials: 'same-origin' })
       .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
@@ -4455,7 +4447,7 @@ function App() {
     const rows = [
       { label: 'Search / jump to anything', keys: '⌘K / Ctrl+K' },
       { label: 'Collapse or expand the sidebar', keys: '⌘\\ / Ctrl+\\' },
-      ...(showInstr ? [{ label: 'Open the worksheet editor', keys: '⌘E / Ctrl+E' }] : []),
+      ...(showInstr ? [{ label: 'Open the worksheet editor', keys: '⌘E / Ctrl+E' }, { label: 'Save, in the editor', keys: '⌘S / Ctrl+S' }, { label: 'Next field of the lexicon, or a new entry', keys: 'Enter' }] : []),
       { label: 'Previous / next exercise', keys: 'J / K' },
       { label: 'Go to the derivation tree', keys: 'T' },
       { label: 'Move between nodes in the tree', keys: '← ↑ → ↓ · Home' },
