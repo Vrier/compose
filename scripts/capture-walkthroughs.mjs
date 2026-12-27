@@ -20,7 +20,7 @@
               its unlock code — S44): a look at the Rules tab (S46: no
               auto-open), then FA refused with the reason, then PM
      editor — For instructors → the editor PAGE: title, two lexicon rows, a
-              tree with the live ✓ badge, ▶ Load into app  (for /guide)
+              tree with the live ✓ badge, Test  (for /guide)
      host   — THROWAWAY local PocketBase: in-app sign-in → My versions →
               expand the row → copy the unlock code → the ⇗ Share dialog
               (leads with the code, S41) → the Assign & share page → ends
@@ -344,8 +344,8 @@ if (SCENE === 'first') {
   // the new worksheet's own exercise takes the tree; the live ✓ badge computes
   await typeInto(() => center(null, `() => [...document.querySelectorAll('.fe-tree-input')].find(t => !t.value)`), 'tree', '[.S [.DP Frodo ] [.VP runs ] ]');
   await rec(10); // the ✓ auto-derives badge computes
-  // load into the app
-  await act(() => center(null, `() => document.querySelector('.fe-load-app-btn')`), 'load into app');
+  // as a student gets it
+  await act(() => center(null, `() => document.querySelector('.fe-test-all')`), 'test');
   await new Promise((r) => setTimeout(r, 900));
   await rec(14);
 } else if (SCENE === 'host') {

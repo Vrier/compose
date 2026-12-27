@@ -2370,11 +2370,12 @@ const JOURNEYS = [
     }, { m: email('tabs'), content: JSON.parse(fs.readFileSync(path.join(EX, 'ch6.1-fa.compose.json'), 'utf8')) });
     const id = await p.evaluate(() => localStorage.getItem('test-version')), q = watch(await context.newPage());
     q.setDefaultTimeout(15000);
-    const title = (page) => page.locator('.fe-title-input').first(), save = (page) => click(page, 'button:has-text("Save to server")');
-    for (const page of [p, q]) { await page.goto(base + '/?edit=' + id); await seen(page, 'button:has-text("Save to server")'); }
+    const title = (page) => page.locator('.fe-title-input').first(), save = (page) => click(page, '.fe-save-btn');
+    for (const page of [p, q]) { await page.goto(base + '/?edit=' + id); await seen(page, '.fe-page-status.ok:has-text("Saved, live for students")'); }
     await title(p).fill('From the first tab');
+    await seen(p, '.fe-page-status:has-text("Changes not saved")');
     await save(p);
-    await seen(p, '.fe-srv-ok');
+    await seen(p, '.fe-page-status.ok');
     await title(q).fill('From the second tab');
     await save(q);
     await seen(q, '.fe-conflict');
@@ -2383,25 +2384,41 @@ const JOURNEYS = [
     await until(q, () => document.querySelector('.fe-title-input').value === 'From the first tab');
     await title(q).fill('From the second tab, after looking');
     await save(q);
-    await seen(q, '.fe-srv-ok');
+    await seen(q, '.fe-page-status.ok');
     await title(p).fill('From the first tab again');
     await save(p);
     await seen(p, '.fe-conflict');
     await click(p, 'button:has-text("Save mine over it")');
-    await seen(p, '.fe-srv-ok');
+    await seen(p, '.fe-page-status.ok');
     const now = await p.evaluate(async (v) => (await (await fetch('/api/collections/versions/records/' + v, { headers: { Authorization: JSON.parse(localStorage.getItem('lc2-auth')).token } })).json()).bundle.worksheets.map((w) => w.title), id);
     must(now.join() === 'From the first tab again', 'one worksheet, with the title chosen last: ' + now.join());
     // S137: closed, reloaded and opened again by the editor's plain address, the
     // draft is still that hosted worksheet, and a save goes to the same one
     await p.goto(base + '/?editor=1');
-    await seen(p, 'button:has-text("Save to server")');
-    must(!(await count(p, 'button:has-text("Host & get code")')), 'a hosted worksheet is not offered for hosting again');
+    await seen(p, '.fe-page-kicker:has-text("Two tabs")');
+    must(!(await count(p, '.fe-share-btn[aria-haspopup]')), 'a hosted worksheet is not offered for hosting again');
     must(await title(p).inputValue() === 'From the first tab again', 'the draft is the one that was open');
     await title(p).fill('After a reload');
     await save(p);
-    await seen(p, '.fe-srv-ok');
+    await seen(p, '.fe-page-status.ok');
     const after = await p.evaluate(async (v) => (await (await fetch('/api/collections/versions/records/' + v, { headers: { Authorization: JSON.parse(localStorage.getItem('lc2-auth')).token } })).json()).bundle.worksheets.map((w) => w.content.title), id);
     must(after.join() === 'After a reload', 'still one worksheet after a reload: ' + after.join());
+    // S207: a copy goes into My worksheets, and Save still goes to the class's worksheet
+    await click(p, '.fe-file-btn');
+    await click(p, '[role="menuitem"]:has-text("Keep a copy in My worksheets")');
+    await seen(p, '.fe-notice:has-text("A copy of")');
+    await click(p, '.fe-file-btn');
+    p.once('dialog', (d) => d.accept());          // the copy just made has that title
+    await click(p, '[role="menuitem"]:has-text("Open in the app")');
+    await seen(p, '.colx-title:has-text("After a reload")');
+    must(!(await count(p, '.ph-share-btn')), 'the copy is not the class\'s worksheet, and has no code');
+    await click(p, '.ed-tab-open');
+    await seen(p, '.fe-page-status.ok:has-text("live for students")');
+    await title(p).fill('After a copy');
+    await save(p);
+    await seen(p, '.fe-page-status.ok');
+    const copied = await p.evaluate(async (v) => (await (await fetch('/api/collections/versions/records/' + v, { headers: { Authorization: JSON.parse(localStorage.getItem('lc2-auth')).token } })).json()).bundle.worksheets.map((w) => w.content.title), id);
+    must(copied.join() === 'After a copy', 'still one worksheet in the class: ' + copied.join());
     // S138: the Share box gives the link with the code first, and the one without an account on asking
     await click(p, '.fe-share-btn');
     await seen(p, '.vd-share .vd-share-url');
@@ -2767,7 +2784,7 @@ const JOURNEYS = [
     const [chooser] = await Promise.all([p.waitForEvent('filechooser'), click(p, '[role="menuitem"]:has-text("Import")')]);
     await chooser.setFiles(path.join(ROOT, 'compose', 'exercises', 'ch6.2-quant.compose.json'));
     await seen(p, '.fe-tree-item.is-folded:has-text("Everything is beautiful.")');
-    const n = await count(p, '.fe-tree-item'), row = (k) => '.fe-tree-item >> nth=' + k, box = size === 'phone' ? '.fe-body' : '.fe-ex-panel';
+    const n = await count(p, '.fe-tree-item'), row = (k) => '.fe-tree-item >> nth=' + k, box = '.fe-ex-panel';
     must(n > 10 && await count(p, '.fe-tree-item.is-folded') === n && await count(p, '.is-folded .fe-stands.good') === n, 'each derivation is a line, and nothing is to be put right');
     // opened, spoilt and folded: the line says what is wrong
     const text = await (async () => { await click(p, row(n - 3) + ' >> .fe-fold'); return p.locator('.fe-tree-input').inputValue(); })();
@@ -2816,8 +2833,11 @@ const JOURNEYS = [
     await seen(p, '.fe-tree-item:not(.is-folded) .fe-tree-input');
   }]),
   ...['desk', 'phone'].map((size) => ['entries from another worksheet, on a ' + size, size, async ({ p, base }) => {
+    const tab = (name) => (size === 'phone' ? click(p, '#fe-tab-' + name) : null);
     await p.goto(base + '/?editor=1');
+    await tab('exercises');
     await p.locator('.fe-tree-input').first().fill('[.S [.DP [.D every ] [.NP hobbit ] ] [.VP zorks ] ]');
+    await tab('lexicon');
     await click(p, 'button:has-text("From a worksheet")');
     // one of the library, fetched when it is chosen
     await p.locator('.fe-bring select').selectOption('ch6.2-quant');
@@ -2838,8 +2858,67 @@ const JOURNEYS = [
     await p.locator('.fe-lex-row', { has: p.locator('input[value="zorks"]') }).locator('.fe-lex-den').fill('Lx.zork(x)');
     await p.locator('.fe-title-input').fill('Hobbits');
     await seen(p, '.fe-check-head:has-text("Nothing to put right")');
+    await tab('exercises');
     await seen(p, '.fe-tree-ok');
   }]),
+  // S207: the header in one row, the rules on a line or a tab, the parts of a phone's
+  // editor, Save into My worksheets, and the way out and back
+  ...['desk', 'tablet', 'phone', 'sideways'].map((size) => ['the layout of the editor, on ' + (size === 'sideways' ? 'a phone held sideways' : 'a ' + size), size, async ({ p, base }) => {
+    const phone = size === 'phone' || size === 'sideways', tab = (name) => (phone ? click(p, '#fe-tab-' + name) : null);
+    const status = (t) => seen(p, '.fe-page-status:has-text("' + t + '")');
+    await p.goto(base + '/?editor=1');
+    await status('Draft, kept in this browser');
+    must(await p.locator('.fe-save-btn').isDisabled(), 'nothing to save yet');
+    await p.locator('.fe-title-input').fill('Hobbits who run');
+    await p.locator('.fe-lex-word').first().fill('Frodo'); await p.locator('.fe-lex-den').first().fill('f');
+    if (phone) await seen(p, '.fe-palette-bar .sym-key');          // the symbols come with the field
+    await click(p, 'button:has-text("Add entry")');
+    await p.locator('.fe-lex-word').nth(1).fill('runs');
+    await p.locator('.fe-lex-den').nth(1).fill('');
+    await p.locator('.fe-palette-bar .sym-key').first().click();
+    await p.locator('.fe-lex-den').nth(1).pressSequentially('x.run(x)');
+    must((await p.locator('.fe-lex-den').nth(1).inputValue()) === 'λx.run(x)', 'a symbol goes into the field that has the cursor');
+    await tab('exercises');
+    if (phone) must(!(await count(p, '.fe-palette-bar')) && await p.locator('.fe-foot').isVisible() && !(await p.locator('.fe-lex-word').first().isVisible()), 'one part at a time, and the foot is back');
+    await p.locator('.fe-tree-input').first().fill('[.S [.DP Frodo ] [.VP runs ] ]');
+    await seen(p, '.fe-tree-ok');
+    // everything in the header and the foot is on the screen, the header is one row
+    await p.evaluate(() => document.activeElement.blur());
+    if (phone) await seen(p, '.fe-foot');
+    const out = await p.evaluate(() => Array.from(document.querySelectorAll('.fe-header button, .fe-header input, .fe-tabs button, .fe-foot button, .fe-rules-line > *')).filter((e) => { const b = e.getBoundingClientRect(); return b.left < 0 || b.right > innerWidth || b.top < 0 || b.bottom > innerHeight; }).map((e) => e.className));
+    must(!out.length && await p.evaluate(() => document.querySelector('.fe-header').getBoundingClientRect().height < 76), 'the header is one row and fits: ' + out);
+    // the rules: what is on, and switched
+    if (!phone) { must(!(await count(p, '.fe-rules-panel')), 'the rules are folded'); await seen(p, '.fe-rules-part:has-text("No raising")'); await click(p, '.fe-rules-change'); } else await tab('rules');
+    await click(p, '.fe-rule-row:has-text("Quantifier Raising")');
+    if (!phone) { await seen(p, '.fe-rules-part:has-text("Quantifier Raising")'); await seen(p, '.fe-rules-on:has-text("PA")'); await click(p, '.fe-rules-change'); } else await seen(p, '#fe-tab-rules:has-text("4 on")');
+    if (phone) {
+      await p.locator('#fe-tab-rules').focus();
+      await p.keyboard.press('ArrowRight');
+      must(await p.evaluate(() => document.activeElement.id === 'fe-tab-lexicon' && document.activeElement.getAttribute('aria-selected') === 'true'), 'the arrows go through the tabs');
+    }
+    // saved, changed, and saved again under the same name
+    await click(p, '.fe-save-btn');
+    await seen(p, '.fe-page-status.ok:has-text("Saved in My worksheets")');
+    await p.locator('.fe-title-input').fill('Hobbits who run fast');
+    await status('Changes not saved');
+    await click(p, '.fe-save-btn');
+    await seen(p, '.fe-page-status.ok');
+    const mine = () => p.evaluate(() => { const k = Object.keys(localStorage).find((x) => /lc2-userfiles$/.test(x)); return k ? JSON.parse(localStorage.getItem(k)).map((f) => f.title) : null; });
+    must(JSON.stringify(await mine()) === '["Hobbits who run fast"]', 'one worksheet: ' + JSON.stringify(await mine()));
+    // Escape closes the menu and goes back to its button
+    await click(p, '.fe-file-btn');
+    must(await p.evaluate(() => document.activeElement.getAttribute('role') === 'menuitem') && !(await count(p, '[role="menuitem"]:has-text("Keep a copy")')), 'the menu takes the keyboard, and Save is the one way into My worksheets');
+    await p.keyboard.press('Escape');
+    must(!(await count(p, '.fe-file-menu')) && await p.evaluate(() => document.activeElement.classList.contains('fe-file-btn')), 'and gives it back');
+    // out and back
+    await click(p, '.fe-page-back');
+    await p.locator('.fe-header').waitFor({ state: 'detached' });
+    if (!phone) {
+      await click(p, size === 'tablet' ? '.ed-bar' : '.ed-tab-open');
+      await seen(p, '.fe-page-status.ok');
+      must((await p.locator('.fe-title-input').inputValue()) === 'Hobbits who run fast' && !(await count(p, '.ed-tab, .ed-bar')), 'the draft is there');
+    }
+  }, size === 'sideways' ? { engines: ['chromium', 'webkit'] } : undefined]),   // Playwright's Firefox has no phone mode
 
   // S187: made in the editor from two entries of one word, and worked: each entry gives a
   // reading, a word asks again for the second, and an entry of the wrong type is pointed to
@@ -2853,8 +2932,11 @@ const JOURNEYS = [
     await click(p, '.fe-file-btn');
     const [chooser] = await Promise.all([p.waitForEvent('filechooser'), click(p, '.fe-file-item:has-text("Import")')]);
     await chooser.setFiles({ name: 'two.compose.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(j)) });
+    const tab = (name) => (phone ? click(p, '#fe-tab-' + name) : null);
+    await tab('lexicon');
     for (const w of ['him', 'bank']) await click(p, '.fe-lex-row:has(input[value="' + w + '"]) .fe-msg-fix:has-text("Let students choose")');
     must(await count(p, '.fe-lex-several') === 4, 'the four entries say that students choose');
+    await tab('exercises');
     await seen(p, '.fe-tree-ok:has-text("him as k") .fe-means-tag');
     if (process.env.COMPOSE_SHOTS) await p.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'several-editor-' + size + '.png') });
     await click(p, '.fe-test-btn:not([disabled])');
@@ -3013,11 +3095,14 @@ After the example.
   ...['desk', 'phone'].map((size) => ['a type shift an author defines, on a ' + size, size, async ({ p, base }) => {
     const phone = size === 'phone';
     await p.goto(base + '/?editor=1');
+    const tab = (name) => (phone ? click(p, '#fe-tab-' + name) : null);
     await p.locator('.fe-title-input').fill('Reflexives');
     await p.locator('.fe-lex-word').first().fill('Al'); await p.locator('.fe-lex-den').first().fill('a');
     await click(p, '.fe-add-btn:has-text("Add entry")');
     await p.locator('.fe-lex-word').nth(1).fill('shaves'); await p.locator('.fe-lex-den').nth(1).fill('Ly.Lx.shave(x,y)');
+    await tab('exercises');
     await p.locator('.fe-tree-input').first().fill('[.S Al shaves ]');
+    await click(p, phone ? '#fe-tab-rules' : '.fe-rules-change');
     await click(p, '.fe-own-add');
     await seen(p, '.fe-own');
     must(await p.evaluate(() => document.activeElement.id === 'own-name'), 'the box takes the keyboard');
@@ -3034,6 +3119,8 @@ After the example.
     if (process.env.COMPOSE_SHOTS) await p.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'shift-dialog-' + size + '.png') });
     await click(p, '.fe-own .btn-primary');
     await seen(p, '.fe-own-row.on:has-text("Reflexive")');
+    if (!phone) await seen(p, '.fe-rules-part:has-text("Reflexive")');
+    await tab('exercises');
     await click(p, '.fe-tree-ok:has-text("shave(a, a)") .fe-msg-fix');
     await seen(p, '.fe-tree-ok:has-text("shave(a, a)") .fe-means-tag');
     if (process.env.COMPOSE_SHOTS) await p.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, 'shift-editor-' + size + '.png') });
@@ -3071,7 +3158,8 @@ After the example.
     await click(p, 'button:has-text("Add entry")');
     await p.locator('.fe-lex-word').nth(1).fill('runs'); await p.locator('.fe-lex-den').nth(1).fill('Lx.run(x)');
     await p.locator('.fe-tree-input').first().fill('[.S [.DP Frodo ] [.VP walks ] ]');
-    await click(p, 'button:has-text("Host & get code")');
+    await click(p, '.fe-share-btn');
+    await click(p, '[role="menuitem"]:has-text("Host & get code")');
     // a word with no entry: nothing is hosted, and the finding says what is wrong
     await seen(p, '.fe-check-list li:has-text("walks")');
     must(!(await versions()).length, 'nothing is hosted while something is found');
@@ -3084,12 +3172,12 @@ After the example.
     await click(p, '.vd-share button:has-text("Close")');
     // what is let go once does not stop the next save
     await p.locator('.fe-tree-input').first().fill('[.S [.DP Frodo ] [.VP walks ] ]');
-    await click(p, '.fe-export-btn');
-    await click(p, '.fe-check-acts button:has-text("Save to server anyway")');
-    await seen(p, '.fe-srv-ok');
+    await click(p, '.fe-save-btn');
+    await click(p, '.fe-check-acts button:has-text("Save anyway")');
+    await seen(p, '.fe-page-status.ok');
     await p.locator('.fe-title-input').fill('Two hobbits, again');
-    await click(p, '.fe-export-btn');
-    await until(p, () => !document.querySelector('.fe-check') && !!document.querySelector('.fe-srv-ok'));
+    await click(p, '.fe-save-btn');
+    await until(p, () => !document.querySelector('.fe-check') && !!document.querySelector('.fe-page-status.ok'));
     must((await versions())[0].bundle.worksheets[0].content.title === 'Two hobbits, again', 'the second save goes through');
   }],
 ];

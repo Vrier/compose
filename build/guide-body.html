@@ -227,7 +227,7 @@ targets, hints and notes anchors). The file format is JSON, documented in
 any worksheet from <a href="/files/">/files</a> can be used as a template.</p>
 
 <figure class="guide-fig"><video controls muted playsinline loop preload="metadata" src="/guide/wt-editor.mp4"></video>
-<figcaption>Authoring in the editor page, recorded end to end: title, two lexicon entries typed with live type-checking, an exercise with a derivation tree, and <b>Load into app</b> to try it as a student.</figcaption></figure>
+<figcaption>Authoring in the editor page, recorded end to end: title, two lexicon entries typed with live type-checking, an exercise with a derivation tree, and <b>Test</b> to try it as a student.</figcaption></figure>
 
 <h3>Opening and importing</h3>
 <p>The editor opens on the draft it last held, kept in this browser (a blank
@@ -246,18 +246,20 @@ returns to it. The arrows in the header undo and redo every change (⌘Z and ⇧
 Ctrl on Windows), an import included. Whatever a file holds that the editor does not show, such as its
 notation, its subtitle or a word's display form, is written back unchanged.</p>
 
-<figure class="guide-fig"><img src="/guide/editor-page.jpg" alt="The worksheet editor page with its header strip and three columns" loading="lazy" />
-<figcaption>The editor page: back button and live save-status dot in the header strip; rules and domain left, lexicon centre, exercises right.</figcaption></figure>
+<figure class="guide-fig"><img src="/guide/editor-page.jpg" alt="The worksheet editor page: the header, the line of the rules, the lexicon and the exercises" loading="lazy" />
+<figcaption>The editor page. The header has the title, whether it is saved, and the buttons. The line under it says which rules are on. The lexicon is on the left and the exercises are on the right.</figcaption></figure>
 
 <h3>The editor surface</h3>
-<p>Left column: checkboxes for the six composition rules (FA, PM, NN, PA,
+<p>The line under the header says which composition rules are on, which type
+shifts, and whether quantifiers can be raised. <b>Change</b> opens the switches:
+the six composition rules (FA, PM, NN, PA,
 IFA, EFA), the type-shifting inventory grouped by family (NP shifts, adjectives,
 closure, argument raising, thematic roles, possession), behaviour switches (Quantifier Raising, which
 brings Predicate Abstraction with it, and auto-resolve non-branching nodes),
 and domain operators (∗ ⊕ ≤ ∂ ⊤ ⊥): students’ symbol palettes show exactly the
 operators enabled here. A worksheet composed by the rules of <i>A Course in
-Semantics</i> shows that book's rules in their place. Centre:
-the lexicon. Words are comma-separated for synonyms
+Semantics</i> shows that book's rules in their place. The lexicon
+is on the left. Words are comma-separated for synonyms
 (<code>runs,run</code>); denotations are typed in ASCII
 (<code>Lx.Ly.greet(y,x)</code>). The engine parses each entry as you type and
 displays its computed type. A line under the entry says what is wrong with it: a
@@ -296,11 +298,11 @@ meanings, the editor lists both, named by their entries, and you can ask for
 both as readings of one tree. A student who picks an entry that cannot compose is
 pointed back to the word once every rule has been tried.</p>
 
-<figure class="guide-fig"><img src="/guide/editor-lexicon.jpg" alt="The editor: rules, live-typed lexicon, constants, variable types, exercise panel" loading="lazy" />
+<figure class="guide-fig"><img src="/guide/editor-lexicon.jpg" alt="The lexicon in the editor: three entries with their types, the constants and the variable types" loading="lazy" />
 <figcaption>The editor with three lexical entries typed in. The right-hand column of the lexicon shows the type the engine computed for each denotation: e, ⟨e,t⟩, ⟨e,⟨e,t⟩⟩.</figcaption></figure>
 
 <h3>Derivations</h3>
-<p>Right column: exercises. A derivation is a labelled-bracket tree, as in
+<p>The exercises are on the right. A derivation is a labelled-bracket tree, as in
 <code>[.S [.DP Frodo ] [.VP runs ] ]</code>, whose leaves are lexicon words.
 Optional fields per derivation: a display sentence, one or more
 <b>targets</b>, a teacher-only note, and hints (one per line, revealed in
@@ -365,14 +367,15 @@ switched on, is reported under it.</p>
 with its rules, its hints and targets, the entries left for students to write,
 and an empty tree each time. The other exercises are listed beside it.
 <b>Back to the editor</b>, over the list, returns to the draft. Nothing done
-under Test counts as progress. <b>Load into app</b> puts the worksheet in
+under Test counts as progress. <b>Test</b> in the header starts at the first
+derivation. <b>Open in the app</b>, in the <b>File</b> menu, puts the worksheet in
 <b>My worksheets</b> and opens it from there.</p>
 <p><b>Check</b>, at the top, looks through the whole worksheet and lists what
 would trip a student up: words with no entry, trees that do not compose, targets
 no derivation reaches, readings with no name, exercises with nothing in them.
 Each line leads to its place, and the list follows your corrections while it is
-open. The same check runs when you press <b>Host &amp; get code</b> or <b>Save to
-server</b>. It stops only if it finds something, and you can go on anyway.</p>
+open. The same check runs when you press <b>Host &amp; get code</b>, or
+<b>Save</b> on a worksheet of a class. It stops only if it finds something, and you can go on anyway.</p>
 <p>A derivation can be designed not to compose, as when a sentence shows
 an argument with no slot to fill. Tick <b>Does not compose</b> on it. In the
 workspace, a tree that no rule, type shift or raising the worksheet allows can
@@ -402,15 +405,25 @@ and the student Notes tab scrolls there when the derivation is opened.</p>
 <figcaption>The notes editor. The source (left) uses <code>\llbracket…\rrbracket</code>, <code>$…$</code>, an expex example and a <code>derivation</code> environment; the preview (right) is what students see.</figcaption></figure>
 
 <h3>Saving and exporting</h3>
-<p>Header buttons: <b>Save to library</b> (stores in this browser),
-<b>Load into app</b>, <b>Notes</b>, <b>Check</b>, which looks
-through the whole worksheet, undo and redo, and the <b>File</b> menu
-with <b>New worksheet</b>, <b>Import a worksheet…</b> and <b>Download as
-.json</b> (the worksheet source);
-signed-in instructors also get <b>Share · code + QR</b> / <b>Host &amp;
-get code</b> here, which hosts the current worksheet and opens the share
-dialog in one step (<a href="#hosting">below</a>).
-The <code>.compose.json</code> file is the worksheet: it is what you
+<p><b>Save</b> puts the worksheet where it belongs. One that is in a class
+goes back to the class, and students see the change at once. Any other goes
+into <b>My worksheets</b>, in this browser. The line over the title says which
+class it is in and whether anything has changed since it was saved.</p>
+<p><b>Share</b>, for a signed-in instructor, shows the code, link and QR code of
+a worksheet that is in a class. For one that is not, it offers <b>Host &amp; get
+code</b>, which hosts the worksheet and opens the share dialog in one step
+(<a href="#hosting">below</a>). The <b>File</b> menu has <b>New worksheet</b>,
+<b>Import a worksheet…</b>, <b>Open in the app</b> and <b>Download as .json</b>
+(the worksheet source), and for a worksheet of a class <b>Keep a copy in My
+worksheets</b>.</p>
+<p>The arrow at the top left leaves the editor. The draft is kept, and its title
+stays at the foot of the sidebar, or as <b>Editor</b> in the bar at the top on a
+tablet; press it to go on. On a phone the editor fills the screen, with
+<b>Rules</b>, <b>Lexicon</b> and <b>Exercises</b> as tabs. <b>Check</b> and
+<b>Test</b> are at the foot, and the rest is under the three dots. The symbols
+appear while you type in a field that takes them. <b>Worksheet editor</b> in the
+<b>Menu</b> tab goes back to the draft.</p>
+<p>The <code>.compose.json</code> file is the worksheet: it is what you
 re-import, hand to students directly, or upload to a hosted version. To
 distribute worksheets to a class, host them in a version and share the
 unlock code or the <code>/v/</code> link (below), or share the
@@ -534,10 +547,10 @@ enrolled student sees it (progress shares the version’s store), or
 right-click a row for its code, QR and <b>Edit</b>.</p>
 
 <p>Signed in as an instructor, sharing is also <em>one click from the
-worksheet itself</em>: the editor header shows <b>Share · code + QR</b>
-for a hosted worksheet, or <b>Host &amp; get code</b> for one not hosted
-yet, which creates the version for you. The same Share button sits
-above a hosted worksheet’s derivation. Every entry point opens the share
+worksheet itself</em>: <b>Share</b> in the editor’s header shows the code of
+a hosted worksheet, and for one not hosted yet it has <b>Host &amp; get
+code</b>, which creates the version for you. A Share button also stands above the
+derivation when you open a worksheet from <b>My versions</b>. Every entry point opens the share
 dialog, which leads with the unlock code (<b>Copy</b>, <b>New code</b>) and carries
 a link, its QR code and a printable handout below. A switch says what the
 link and the QR code open: the class <b>with an account</b>, which is shown
