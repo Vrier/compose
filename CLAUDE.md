@@ -493,6 +493,15 @@ kept (`lc2-ex-slim`). `renderExColumn(folds)` in app.jsx draws both; the list in
 tablet's drawer is drawn without `folds` and does not fold, and a phone has the
 worksheet's own page.
 
+## Lists that fold (S215)
+
+`folds` in app.jsx (`lc2-folds`) has what was folded (`true`) or opened (`false`) by hand: a
+textbook (`bk:cc`), in the sidebar and on the phone's Home, and a group of exercises
+(`<worksheet>/<group>`), in the column, the drawer and the phone's worksheet page. What is
+not in it stands as `isFolded(id, first)` is told. Moving to an exercise opens the group and
+the textbook it is in, so nothing one goes on to is out of sight. A folded group still counts
+in the numbers of the exercises after it. `.bk-tint` is the faint colour of a book's headings.
+
 ## Buttons
 
 One family (S131, the last block of themes.css): rounded, 14 to 15px, semibold. Round
