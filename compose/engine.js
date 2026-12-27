@@ -69,7 +69,7 @@
   const lcIsEsc = (c) => !!c && c.charCodeAt(0) > LC_ESC + 64 && c.charCodeAt(0) <= LC_ESC + 90;
   const lcUnesc = (s) => s.replace(/[\uE041-\uE05A]/g, (c) => String.fromCharCode(c.charCodeAt(0) - LC_ESC));
   function lcToUnicode(str) {
-    let s = lcGreek(str);
+    let s = commands(lcGreek(plainInput(str)));
     s = s.replace(/\\([A-Z])/g, (m, c) => String.fromCharCode(LC_ESC + c.charCodeAt(0)));
     // a type annotation (X_<e,<e,t>>) is set aside, so its >> is not read as ⊇
     const held = [];
@@ -100,7 +100,7 @@
 
   // S212: a subscript may be typed x_1 as well as x1. The page prints both as x₁, so
   // they are one name to every reader, and to the names a worksheet declares.
-  const plainName = (name) => String(name).replace(/^([A-Za-z]+)_(\d+)$/, '$1$2');
+  const plainName = (name) => String(name).replace(/[\u2018\u2019\u2032]/g, "'").replace(/^([A-Za-z]+)_(\d+)$/, '$1$2');
 
   function tokenize(src) {
     const toks = [];
@@ -232,7 +232,7 @@
         toks.push({ k: 'id', v: plainName(src.slice(i, j)) });
         i = j; continue;
       }
-      throw new ParseError('Unexpected character “' + c + '”');
+      throw new ParseError('Unexpected character “' + ((c === '\\' && /^\\[A-Za-z]+/.exec(src.slice(i))) || [c])[0] + '”');
     }
     return toks;
   }
@@ -1227,21 +1227,65 @@
     return '\\langle ' + typeToLaTeX(t.from) + ',' + typeToLaTeX(t.to) + '\\rangle';
   }
 
+  // ---- LaTeX, and what a keyboard makes of a symbol (S213) ----------------
+  // Every way of typing or pasting a formula comes through here first. A LaTeX
+  // command is read by its whole name, so \leftrightarrow is never \le; what it
+  // stands for is a symbol of the readers, and one that is not listed is refused by
+  // name (the tokenizers). What E.toLaTeX prints is read back: test/latex-entry.mjs.
+  const LATEX_IN = {
+    lambda: 'λ', forall: '∀', exists: '∃', nexists: '¬∃', iota: 'ι',
+    land: '∧', wedge: '∧', bigwedge: '∧', lor: '∨', vee: '∨', bigvee: '∨', lnot: '¬', neg: '¬', not: '¬',
+    to: '→', rightarrow: '→', Rightarrow: '→', longrightarrow: '→', Longrightarrow: '→', implies: '→',
+    leftrightarrow: '↔', Leftrightarrow: '↔', longleftrightarrow: '↔', Longleftrightarrow: '↔', iff: '↔',
+    neq: '≠', ne: '≠', leq: '≤', le: '≤', leqslant: '≤', geq: '≥', ge: '≥', geqslant: '≥', lt: '<', gt: '>', prec: '<', succ: '>',
+    subseteq: '⊆', sqsubseteq: '⊑', subsetneq: '⊊', supseteq: '⊇', supsetneq: '⊋', cap: '∩', cup: '∪', sqcap: '⊓',
+    oplus: '⊕', bigoplus: '⊕', ast: '∗', star: '∗', cdot: '·', partial: '∂', top: '⊤', bot: '⊥', tau: 'τ', chi: 'χ',
+    emptyset: '∅', varnothing: '∅', colon: ':', lbrack: '[', rbrack: ']', langle: '⟨', rangle: '⟩', prime: "'", quad: ' ', qquad: ' ',
+  };
+  // COMPOSE's own short codes, which LaTeX does not have
+  const CODES = { l: 'λ', A: '∀', all: '∀', E: '∃', i: 'ι', and: '∧', or: '∨', imp: '→', sub: '⊆', dd: '∂', verum: '⊤', falsum: '⊥', sum: '⊕' };
+  const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  function commands(s, codes) {
+    if (s.indexOf('\\') === -1) return s;
+    s = s.replace(/\\([A-Za-z]+)/g, (m, n) => {
+      if (own(LATEX_IN, n)) return LATEX_IN[n];
+      if (!codes) return m;
+      if (own(codes, n)) return codes[n];
+      // \lambdax: the variable typed straight after the command
+      const run = n !== 'notin' && /^(lambda|forall|exists|subseteq|iota|all|and|iff|neq|neg|not|or)([A-Za-z]+)$/.exec(n);
+      return run ? (LATEX_IN[run[1]] || codes[run[1]]) + run[2] : m;
+    });
+    return s.replace(/¬\s*=/g, '≠').replace(/¬\s*⊆/g, '⊄').replace(/¬\s*⊇/g, '⊅');      // \not=, \not\subseteq
+  }
+  const FONTS = /\\(?:math(?:it|rm|sf|bf|tt|bin|op)|text(?:it|rm|sf|bf|tt|sc|up|normal)?|operatorname|mbox)\s*\{([^{}]*)\}/g;
+  function plainInput(str) {
+    let s = String(str);
+    // a phone's curly apostrophe, and the primes of a word processor or a PDF
+    s = s.replace(/[\u2018\u2019\u2032\u00B4]/g, "'").replace(/\u2033/g, "''").replace(/\u2034/g, "'''");
+    if (/[^\u0000-\u00FF]/.test(s)) {
+      s = s.replace(/[\u200B-\u200D\u2060\uFEFF]/g, '')                                                       // characters of no width
+        .replace(/\uD835[\uDC00-\uDFFF]|\u210E/g, (c) => c.normalize('NFKC'))                                 // 𝑥, 𝜆: the letters of mathematical type
+        .replace(/[\uFF01-\uFF5E]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/\u3002/g, '.').replace(/\u3010/g, '[').replace(/\u3011/g, ']')   // a Chinese or Japanese keyboard
+        .replace(/[⇒⟹⟶]/g, '→').replace(/[⇔⟺⟷]/g, '↔').replace(/⋀/g, '∧').replace(/⋁/g, '∨').replace(/[∼￢]/g, '¬').replace(/⩽/g, '≤').replace(/⩾/g, '≥').replace(/[⋅∙]/g, '·')
+        .replace(/[\u2013\u2014\u2212]>/g, '->');
+    }
+    s = s.replace(/--+>/g, '->').replace(/\/\\/g, '∧').replace(/\\\//g, '∨');
+    if (!/[\\$_]/.test(s)) return s;
+    s = s.replace(/\$/g, '').replace(/_\{\s*(\d+)\s*\}/g, '_$1');
+    if (s.indexOf('\\') === -1) return s;
+    s = s.replace(/\^\s*(?:\\prime(?![A-Za-z])|\{\s*((?:\\prime\s*)+)\})/g, (m, many) => "'".repeat(many ? many.split('\\prime').length - 1 : 1))
+      .replace(/\\([_#&])/g, '$1').replace(/\\[()]/g, '').replace(/\\([{}])/g, '$1').replace(/\\[,;:! ]/g, ' ')
+      .replace(/\\(?:left|right|[bB]igg?[lrm]?|(?:display|text|script)style)(?![A-Za-z])\s*/g, '')
+      .replace(/\\lvert(?![A-Za-z])\s*/g, '|').replace(/\s*\\rvert(?![A-Za-z])/g, '|')
+      .replace(/\{\s*((?:\\[A-Za-z]+\s*)+)\}/g, '$1 ');                                                       // {\ast}
+    return s.replace(FONTS, (m, name, at) => (/[A-Za-z0-9]/.test(s[at - 1] || '') ? ' ' : '') + name.trim());
+  }
+
   // ---- ASCII shortcuts → unicode (for student input) ----------------------
   function asciiToUnicode(str) {
     let s = str;
-    // backslash codes
-    const codes = [
-      [/\\lambda|\\l\b/g, 'λ'], [/\\forall|\\all|\\A\b/g, '∀'], [/\\exists|\\E\b/g, '∃'],
-      [/\\iota|\\i\b/g, 'ι'], [/\\and/g, '∧'], [/\\or/g, '∨'], [/\\not|\\neg/g, '¬'],
-      [/\\to\b|\\imp\b/g, '→'], [/\\iff/g, '↔'], [/\\neq/g, '≠'],
-      [/\\subseteq|\\sub\b/g, '⊆'], [/\\prec\b/g, '<'],
-      [/\\leq\b/g, '≤'], [/\\oplus\b/g, '⊕'], [/\\star\b/g, '∗'], [/\\tau\b/g, 'τ'], [/\\chi\b/g, 'χ'],
-      [/\\partial\b|\\dd\b/g, '∂'],
-      [/\\top\b|\\verum\b/g, '⊤'], [/\\bot\b|\\falsum\b/g, '⊥'],
-      [/\\sum\b/g, '⊕'],
-    ];
-    for (const [re, ch] of codes) s = s.replace(re, ch);
+    s = commands(plainInput(s), CODES);
+    s = s.replace(/&&/g, '&').replace(/ \|\| /g, ' | ').replace(/=\/=|!=|\/=/g, '≠').replace(/>=/g, '≥');
     // S81: bare words for the binders. The palette's Ctrl shortcuts are not
     // dependable (Ctrl+L and Ctrl+N are taken by the browser on Windows and
     // Linux), so every symbol needs a way to be typed in ASCII. Whole words
@@ -1265,6 +1309,7 @@
   // S91: `opts.syntax === 'lc'` reads it as the Lambda Calculator does (see
   // "the Lambda Calculator reader"); opts.single for single letter identifiers.
   function tryParse(src, mode, opts) {
+    src = String(src).replace(/[₀-₉]/g, (d) => '₀₁₂₃₄₅₆₇₈₉'.indexOf(d));      // x₁, as the page prints it
     if (opts && opts.syntax === 'lc') {
       const prev = _lc; _lc = { single: !!opts.single };
       try { return withNotation(mode, () => { try { return { ok: true, ast: parseCore(lcToUnicode(src)) }; } catch (e) { return { ok: false, error: e.message || 'Parse error' }; } }); }
@@ -1345,7 +1390,7 @@
         toks.push({ k: 'id', v: plainName(src.slice(i, j)) }); i = j; continue;
       }
       if ('∨→↔'.includes(c)) throw new ParseError('SL has no “' + c + '”: its connectives are ¬, & and ⊓');
-      throw new ParseError('Unexpected character “' + c + '”');
+      throw new ParseError('Unexpected character “' + ((c === '\\' && /^\\[A-Za-z]+/.exec(src.slice(i))) || [c])[0] + '”');
     }
     return toks;
   }
