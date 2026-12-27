@@ -101,17 +101,77 @@ function FeIssue({ issue, onFix, id }) {
   );
 }
 
+/* ---- a button that opens a menu --------------------------------------------- */
+// `items` is a list of { label, glyph, act, says, disabled }, with null for a line
+// between two groups. The arrow keys go through it, and Escape goes back to the button.
+function FeMenu({ name, title, cls, items, children }) {
+  const [open, setOpen] = useState(false);
+  const ref = React.useRef(null);
+  React.useEffect(() => {
+    if (!open) return;
+    const away = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); ref.current.querySelector('button').focus(); } };
+    document.addEventListener('mousedown', away);
+    document.addEventListener('keydown', esc, true);
+    const first = ref.current.querySelector('[role="menuitem"]:not(:disabled)'); if (first) first.focus();
+    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc, true); };
+  }, [open]);
+  const onKey = (e) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const all = Array.from(ref.current.querySelectorAll('[role="menuitem"]:not(:disabled)')), i = all.indexOf(document.activeElement);
+    all[(i + (e.key === 'ArrowDown' ? 1 : all.length - 1)) % all.length].focus();
+  };
+  return (
+    <span className="fe-file-wrap" ref={ref}>
+      <button type="button" className={'btn-ghost ' + cls + (open ? ' on' : '')} aria-haspopup="menu" aria-expanded={open} aria-label={name} title={title} onClick={() => setOpen((v) => !v)}>{children}</button>
+      {open && (
+        <div className="fe-file-menu" role="menu" aria-label={name} onKeyDown={onKey}>
+          {items.map((it, i) => (it
+            ? <button key={i} type="button" role="menuitem" className="fe-file-item" disabled={it.disabled} onClick={() => { setOpen(false); it.act(); }}>
+                {icoL(it.glyph, 16)}<span>{it.label}{it.says && <small>{it.says}</small>}</span></button>
+            : <div key={i} className="fe-file-sep" role="separator" />))}
+        </div>
+      )}
+    </span>
+  );
+}
+
 /* ---- RulesPanel ----------------------------------------------------------- */
-function RulesPanel({ rules, shifts, behaviour, ops, idiom, setRules, setShifts, setBehaviour, own, setOwn, trialSet, onOwn }) {
+const compRules = (idiom) => (idiom === 'aps' ? Object.keys(F.SL_RULES).map((k) => ({ key: k, label: F.SL_RULES[k].name })).concat({ key: 'nn', label: 'Non-Branching Nodes' }) : [
+  { key: 'fa', label: 'Function Application', abbr: 'FA' },
+  { key: 'pm', label: 'Predicate Modification', abbr: 'PM' },
+  { key: 'nn', label: 'Non-Branching Nodes', abbr: 'NN' },
+  { key: 'pa', label: 'Predicate Abstraction', abbr: 'PA' },
+  { key: 'ifa', label: 'Intensional Function Application', abbr: 'IFA' },
+  { key: 'efa', label: 'Extensionalizing Function Application', abbr: 'EFA' },
+]);
+// raising a quantifier brings Predicate Abstraction with it (app.jsx, `allowed`)
+const rulesOn = (idiom, rules, behaviour) => compRules(idiom).filter((c) => rules[c.key] || (c.key === 'pa' && behaviour.qr));
+
+// S207: what the worksheet allows, on one line over the lexicon and the exercises.
+// The switches themselves open under it (RulesPanel).
+function RulesLine({ rules, shifts, behaviour, idiom, own, trialSet, open, onOpen }) {
+  const on = rulesOn(idiom, rules, behaviour);
+  const bad = own.some((o) => Authoring.ownIssues(trialSet, o, own).some((x) => x.level === 'error'));
+  const names = Sh.filter((x) => shifts[x.key]).map((x) => x.name).concat(own.filter((o) => !o.off && (o.name || '').trim()).map((o) => o.name.trim()));
+  return (
+    <div className="fe-rules-line">
+      <span className="fe-rules-cap">Rules</span>
+      <span className="fe-rules-on">{on.length ? on.map((c) => <span key={c.key} className="fe-rule-abbr" title={c.abbr ? c.label : undefined}>{c.abbr || c.label}</span>) : 'None on'}</span>
+      {idiom !== 'aps' && <React.Fragment>
+        <span className="fe-rules-part" title={names.length ? names.join(', ') : undefined}>{!names.length ? 'No type shifts' : names.length > 3 ? names.length + ' type shifts' : 'Type shifts: ' + names.join(', ')}
+          {bad && <span className="fe-own-bad" title="A type shift of this worksheet cannot be used yet">{ico('alert-triangle', 13)}<span className="sr-only">one cannot be used yet</span></span>}</span>
+        <span className="fe-rules-part">{behaviour.qr ? 'Quantifier Raising' : 'No raising'}</span>
+      </React.Fragment>}
+      <button type="button" className="fe-rules-change" aria-expanded={open} aria-controls="fe-rules" onClick={onOpen}>{open ? 'Close' : 'Change'} <span aria-hidden="true">{open ? '▴' : '▾'}</span><span className="sr-only"> the rules</span></button>
+    </div>
+  );
+}
+
+function RulesPanel({ rules, shifts, behaviour, ops, idiom, setRules, setShifts, setBehaviour, own, setOwn, trialSet, onOwn, pane }) {
   const setOp = (key, val) => setRules(r => ({ ...r, ops: { ...ops, [key]: val } }));
-  const COMP = idiom === 'aps' ? Object.keys(F.SL_RULES).map((k) => ({ key: k, label: F.SL_RULES[k].name })).concat({ key: 'nn', label: 'Non-Branching Nodes' }) : [
-    { key: 'fa', label: 'Function Application', abbr: 'FA' },
-    { key: 'pm', label: 'Predicate Modification', abbr: 'PM' },
-    { key: 'nn', label: 'Non-Branching Nodes', abbr: 'NN' },
-    { key: 'pa', label: 'Predicate Abstraction', abbr: 'PA' },
-    { key: 'ifa', label: 'Intensional Function Application', abbr: 'IFA' },
-    { key: 'efa', label: 'Extensionalizing Function Application', abbr: 'EFA' },
-  ];
+  const COMP = compRules(idiom);
   const BEH = [
     { key: 'qr',          label: 'Quantifier Raising' },
     { key: 'autoNN',      label: 'Auto-resolve non-branching' },
@@ -123,10 +183,10 @@ function RulesPanel({ rules, shifts, behaviour, ops, idiom, setRules, setShifts,
   const [openGrps, setOpenGrps] = useState(() => Object.fromEntries(Object.keys(shGroups).map(g => [g, false])));
 
   return (
-    <div className="fe-rules-panel">
+    <div id="fe-rules" {...pane.attrs} className={'fe-rules-panel' + (pane.off ? ' is-off' : '')}>
+      <div className="fe-rules-sec">
       <div className="fe-section-head">Composition Rules</div>
       {COMP.map(c => {
-        // raising a quantifier brings Predicate Abstraction with it (app.jsx, `allowed`)
         const forced = c.key === 'pa' && behaviour.qr, on = !!rules[c.key] || forced;
         return (
           <label key={c.key} className={'fe-rule-row' + (on ? ' on' : '')} title={forced ? 'Quantifier Raising needs Predicate Abstraction, so it is on.' : undefined}>
@@ -138,8 +198,10 @@ function RulesPanel({ rules, shifts, behaviour, ops, idiom, setRules, setShifts,
       })}
 
       {idiom === 'aps' && <div className="fe-dom-hint">This worksheet is composed by the rules of <i>A Course in Semantics</i>, which has no type shifts and no raising.</div>}
+      </div>
       {idiom !== 'aps' && <React.Fragment>
-      <div className="fe-section-head" style={{ marginTop: 16 }}>Type Shifting</div>
+      <div className="fe-rules-sec">
+      <div className="fe-section-head">Type Shifting</div>
       {Object.entries(shGroups).map(([grp, list]) => {
         const onN = list.filter(s => shifts[s.key]).length;
         return (
@@ -177,8 +239,10 @@ function RulesPanel({ rules, shifts, behaviour, ops, idiom, setRules, setShifts,
         );
       })}
       <button type="button" className="fe-add-btn fe-own-add" onClick={() => onOwn(-1)}>+ Define a type shift</button>
+      </div>
 
-      <div className="fe-section-head" style={{ marginTop: 16 }}>Behaviour</div>
+      <div className="fe-rules-sec">
+      <div className="fe-section-head">Behaviour</div>
       {BEH.map(b => (
         <label key={b.key} className={'fe-rule-row' + (behaviour[b.key] ? ' on' : '')}>
           <input type="checkbox" checked={!!behaviour[b.key]} onChange={e => setBehaviour(bh => ({ ...bh, [b.key]: e.target.checked }))} />
@@ -186,7 +250,9 @@ function RulesPanel({ rules, shifts, behaviour, ops, idiom, setRules, setShifts,
         </label>
       ))}
 
-      <div className="fe-section-head" style={{ marginTop: 16 }}>Domain operators</div>
+      </div>
+      <div className="fe-rules-sec">
+      <div className="fe-section-head">Domain operators</div>
       <div className="fe-dom-hint">The symbol palette shows the operators ticked here, in this editor and in the worksheet.{rules.ops ? '' : ' They follow what the worksheet uses until a box is changed.'}</div>
       {['Mereology', 'Presupposition'].map(grp => (
         <div key={grp} className="fe-dom-grp">
@@ -203,6 +269,7 @@ function RulesPanel({ rules, shifts, behaviour, ops, idiom, setRules, setShifts,
           })}
         </div>
       ))}
+      </div>
       </React.Fragment>}
     </div>
   );
@@ -320,7 +387,7 @@ function ConstTypesPanel({ consts, setConsts, std }) {
 }
 
 /* ---- LexiconPanel --------------------------------------------------------- */
-function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, trialSet, goTo, onBring }) {
+function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, trialSet, goTo, onBring, pane }) {
   // S110: a message on a tree sends the author to the entry it is about
   const tableRef = React.useRef(null);
   React.useEffect(() => {
@@ -345,7 +412,7 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, tria
   }
 
   return (
-    <div className="fe-lex-panel">
+    <div {...pane.attrs} className={'fe-lex-panel' + (pane.off ? ' is-off' : '')}>
       <div className="fe-panel-head">
         <span>Lexicon</span>
         <div className="fe-lex-head-actions">
@@ -768,7 +835,7 @@ function TargetRow({ id, src, many, check, set, n, onChange, onDelete }) {
 }
 
 const filledTree = (t) => !!((t.tree || '').trim() || (t.instructions || '').trim());
-function ExercisesPanel({ groups, setGroups, trialSet, allow, lex, onTest, onFix, sections, folds, onRemoved }) {
+function ExercisesPanel({ groups, setGroups, trialSet, allow, lex, onTest, onFix, sections, folds, onRemoved, pane }) {
   function addGroup()  { setGroups(g => [...g, emptyGroup()]); }
   const titleOf = (g) => '“' + ((g.title || '').trim() || 'Untitled exercise') + '”';
   function delGroup(i) {
@@ -823,7 +890,7 @@ function ExercisesPanel({ groups, setGroups, trialSet, allow, lex, onTest, onFix
   function updTree(i, k, patch) { setGroups(g => g.map((x, j) => j === i ? { ...x, trees: x.trees.map((t, m) => m === k ? { ...t, ...patch } : t) } : x)); }
 
   return (
-    <div className="fe-ex-panel" ref={boxRef}>
+    <div {...pane.attrs} className={'fe-ex-panel' + (pane.off ? ' is-off' : '')} ref={boxRef}>
       <div className="fe-panel-head">
         <span>Exercises</span>
         <div className="fe-lex-head-actions">
@@ -1117,7 +1184,7 @@ function CheckPanel({ state, sections, then, onGo, onFix, onClose, onAnyway }) {
 
 /* ---- the draft ------------------------------------------------------------- */
 // S110. The draft is kept in this browser; its history of undo steps lasts as
-// long as the app is open, so it survives Test and Minimise. A draft with
+// long as the app is open, so it survives Test and leaving the editor. A draft with
 // changes saved nowhere else is put aside when something replaces it.
 const FE_DRAFT = 'lc2-fe-state', FE_SAVED = 'lc2-fe-saved', FE_ASIDE = 'lc2-fe-aside';
 // S137: what the draft in FE_DRAFT is tied to: { doc, editKey, hosted, user }. It is
@@ -1126,10 +1193,12 @@ const FE_DRAFT = 'lc2-fe-state', FE_SAVED = 'lc2-fe-saved', FE_ASIDE = 'lc2-fe-a
 const FE_LINK = 'lc2-fe-link';
 const FE_UNDO_MAX = 100;
 let feHistory = null;       // { past, future, doc } of the draft in FE_DRAFT
-// S206: where the author was in the draft: { doc, folds, scroll, did }, so that
-// Test, Minimise and Close come back to the same place. A worksheet with more
+// S206: where the author was in the draft: { doc, folds, scroll, did, rulesOpen, tab },
+// so that Test and the way out come back to the same place. A worksheet with more
 // derivations than FOLD_OVER opens with each folded to its line.
 let fePlace = null;
+// the fields the symbols go into
+const SYM_FIELDS = '.fe-lex-den, .fe-tree-input, .fe-ex-panel .fe-exp-input.mono';
 const FOLD_OVER = 3, FE_SCROLLS = ['.fe-body', '.fe-rules-panel', '.fe-lex-panel', '.fe-ex-panel'];
 const foldsOf = (doc, groups) => ({ doc, open: groups.reduce((n, g) => n + g.trees.length, 0) <= FOLD_OVER, by: {} });
 const draftName = (state) => (state.title || '').trim() || 'Untitled worksheet';
@@ -1199,7 +1268,8 @@ function useDraft({ initialText, initialKey, fresh }) {
 }
 
 /* ---- FileEditor (main) ---------------------------------------------------- */
-function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimize, initialText, initialKey, fresh, asPage, hosted, onLeaveHosted, onHostedSaved, onOpenHosted, onRestoreHosted, hostedUser, hostedToken, canShare, shareBusy, onShare, sources, loadSource }) {
+function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimize, initialText, initialKey, fresh, asPage, hosted, onLeaveHosted, onHostedSaved, onOpenHosted, onRestoreHosted, hostedUser, hostedToken, canShare, shareBusy, onShare, sources, loadSource, files }) {
+  const phone = !asPage;
   const draft = useDraft({ initialText, initialKey, fresh });
   const { state, setState, editKey, setEditKey, undo, redo } = draft;
   // S137: a draft that is a hosted worksheet stays one. The app holds `hosted`
@@ -1217,29 +1287,6 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
     save(FE_LINK, { doc: draft.doc, editKey: editKey || null, ...tie });
   }, [draft.doc, editKey, hosted, hostedUser]);
   const [savedFlash, setSavedFlash] = useState(false);
-  // S108 (§13 P7): New, Import and the .json download in one File menu
-  const [fileOpen, setFileOpen] = useState(false);
-  const fileRef = React.useRef(null);
-  React.useEffect(() => {
-    if (!fileOpen) return;
-    const away = (e) => { if (fileRef.current && !fileRef.current.contains(e.target)) setFileOpen(false); };
-    const esc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); setFileOpen(false); const b = fileRef.current && fileRef.current.querySelector('.fe-file-btn'); if (b) b.focus(); } };
-    document.addEventListener('mousedown', away);
-    document.addEventListener('keydown', esc, true);
-    const first = fileRef.current && fileRef.current.querySelector('[role="menuitem"]'); if (first) first.focus();
-    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc, true); };
-  }, [fileOpen]);
-  const fileItem = (label, glyph, act, cls) => (
-    <button type="button" role="menuitem" className={'fe-file-item' + (cls ? ' ' + cls : '')} onClick={() => { setFileOpen(false); act(); }}
-      onKeyDown={(e) => {
-        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-        e.preventDefault();
-        const items = Array.from(e.currentTarget.parentNode.querySelectorAll('[role="menuitem"]'));
-        const i = items.indexOf(e.currentTarget);
-        items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus();
-      }}>{icoL(glyph)}{label}</button>
-  );
-
   const { title, lex, groups, rules, shifts, behaviour } = state;
   const set = p => setState(s => ({ ...s, ...p }));
   const vars = state.vars && (state.vars.length || state.base) ? state.vars : defaultVars();
@@ -1280,6 +1327,9 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
   const noTrees = groups.every(g => g.trees.every(t => !t.tree.trim()));
   const [goTo, setGoTo] = useState({ word: null, n: 0 });
   const rootRef = React.useRef(null);
+  // S207: the rules open under their line, and on a phone one of three tabs is shown
+  const [rulesOpen, setRulesOpen] = useState(() => !!(fePlace && fePlace.doc === draft.doc && fePlace.rulesOpen));
+  const [tab, setTab] = useState(() => (fePlace && fePlace.doc === draft.doc && fePlace.tab) || (noTrees ? 'lexicon' : 'exercises'));
   const [foldState, setFoldState] = useState(() => (fePlace && fePlace.doc === draft.doc ? fePlace.folds : foldsOf(draft.doc, groups)));
   if (foldState.doc !== draft.doc) setFoldState(foldsOf(draft.doc, groups));          // another worksheet
   const folds = {
@@ -1293,7 +1343,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
   // scrolls: by the time the editor goes, the page has laid out what comes in its
   // place, and the columns have another width.
   const placeNow = React.useRef(null);
-  placeNow.current = { doc: draft.doc, folds: foldState, did: placeNow.current && placeNow.current.did };
+  placeNow.current = { doc: draft.doc, folds: foldState, rulesOpen, tab, did: placeNow.current && placeNow.current.did };
   React.useLayoutEffect(() => {
     const root = rootRef.current, was = fePlace && fePlace.doc === draft.doc ? fePlace : null;
     const put = () => FE_SCROLLS.forEach((q) => { const el = root.querySelector(q); if (el && was.scroll[q]) el.scrollTop = was.scroll[q]; });
@@ -1336,8 +1386,8 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
     if (f.add) {
       setState(s => ({ ...s, lex: s.lex.filter((l) => l.word.trim() || l.den.trim()).concat(f.add.map((w) => newRow(w, trialSet))) }));
       const open = f.add.find((w) => !newRow(w, trialSet).den) || f.add[0];
-      setGoTo((g) => ({ word: open, n: g.n + 1 }));
-    } else if (f.entry) setGoTo((g) => ({ word: f.entry, n: g.n + 1 }));
+      setTab('lexicon'); setGoTo((g) => ({ word: open, n: g.n + 1 }));
+    } else if (f.entry) { setTab('lexicon'); setGoTo((g) => ({ word: f.entry, n: g.n + 1 })); }
     else if (f.typeOf) setState(s => ({ ...s, lex: s.lex.map((l) => (l.word.split(',').some((w) => w.trim() === f.typeOf) ? { ...l, type: f.type } : l)) }));
     else if (f.choose) setState(s => ({ ...s, lex: Authoring.offerChoice(s.lex, f.choose, true) }));
     else if (f.shift && /^own-/.test(f.shift)) setState(s => ({ ...s, own: (s.own || []).map((o) => ('own-' + o.id === f.shift ? { ...o, off: undefined } : o)) }));
@@ -1345,29 +1395,31 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
     else if (f.rules) setState(s => ({ ...s, rules: { ...s.rules, ...Object.fromEntries(f.rules.filter((k) => k !== 'qr').map((k) => [k, true])) }, behaviour: f.rules.indexOf('qr') !== -1 ? { ...s.behaviour, qr: true } : s.behaviour }));
   }
 
-  // Save into the in-app library (My worksheets)
+  // S207: Save has one meaning at a time. A worksheet of a class goes back to the
+  // class (saveToServer), and any other into My worksheets.
+  const flash = () => { setSavedFlash(true); clearTimeout(flash._t); flash._t = setTimeout(() => setSavedFlash(false), 1700); };
+  const nameNow = () => (title || '').trim() || 'Untitled exercise';
   function saveToLibrary() {
-    if (!onSaveToLibrary) return;
-    const text = generateJSON(state);
-    const t = (title || '').trim() || 'Untitled exercise';
-    const key = onSaveToLibrary({ title: t, text, editKey });
+    const key = onSaveToLibrary({ title: nameNow(), text: generateJSON(state), editKey });
     if (!key) return;
-    setEditKey(key); draft.markSaved(state);
-    setSavedFlash(true);
-    clearTimeout(saveToLibrary._t);
-    saveToLibrary._t = setTimeout(() => setSavedFlash(false), 1700);
+    setEditKey(key); draft.markSaved(state); flash();
   }
-
-  // Load the working set straight into the app as a selectable, active exercise
-  // (no export/reload round-trip), and minimise the editor to a floating pill.
+  // A copy of a worksheet of a class goes under a key of its own: with the class's
+  // key the next save to the class could go to another worksheet.
+  function keepCopy() {
+    if (onSaveToLibrary({ title: nameNow(), text: generateJSON(state), editKey: null })) draft.setNotice({ kind: 'text', msg: 'A copy of “' + nameNow() + '” is in My worksheets. Save still goes to “' + hosted.title + '”.' });
+  }
+  // Open the worksheet in the app from My worksheets; the editor waits in its tab.
   function loadIntoApp() {
-    if (!onLoadIntoApp) return;
-    const text = generateJSON(state);
-    const t = (title || '').trim() || 'Untitled exercise';
     draft.markSaved(state);
-    const key = onLoadIntoApp({ title: t, text, editKey });
-    if (key) setEditKey(key); else save(FE_SAVED, null);
+    const key = onLoadIntoApp({ title: nameNow(), text: generateJSON(state), editKey: hosted ? null : editKey, stay: hosted ? editKey : undefined });
+    if (!key) save(FE_SAVED, null); else if (!hosted) setEditKey(key);
   }
+  // Whether what is on the screen is what was saved, said beside the title
+  const savedAs = React.useMemo(() => {
+    const stamp = Authoring.contentStamp, was = hosted ? (hosted.base && hosted.base.key === editKey ? hosted.base.stamp : null) : editKey ? stamp((files || []).find((f) => f.key === editKey)) : null;
+    return was === null ? 'never' : was === stamp({ text: generateJSON(state) }) ? 'saved' : 'changed';
+  }, [state, hosted, editKey, files]);
   // Host & get code gives the worksheet its key in the new version (S116)
   async function share() {
     const key = await onShare({ text: generateJSON(state), title, editKey });
@@ -1396,6 +1448,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
   const goRef = React.useRef({});
   goRef.current = { share, save: saveToServer };
   function goToPlace(at) {
+    if (at.row !== undefined) setTab('lexicon'); else if (at.tree || at.group !== undefined) setTab('exercises');
     if (at.shift !== undefined) { setOwnAt(at.shift); return; }
     const t = at.tree && groups[at.tree[0]] && groups[at.tree[0]].trees[at.tree[1]];
     if (t) folds.set(t.id, true);
@@ -1421,9 +1474,9 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
     else applyFix(f);
   }
   function goBack() { draft.backToAside(); if (hosted && onLeaveHosted) onLeaveHosted(); }
-  function minimize() {
-    if (onMinimize) onMinimize({ title: (title || '').trim() || 'Untitled exercise', editKey });
-    else onClose();
+  // S207: the way out. The draft is kept, and on a computer or a tablet a small tab leads back.
+  function leave() {
+    if (!phone && Authoring.hasContent(state)) onMinimize({ title: nameNow(), editKey }); else onClose();
   }
 
   // ---- Save to server (S4/W4, reworked S40): upsert this worksheet into
@@ -1449,7 +1502,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
         save(FE_LINK, { doc: draft.doc, editKey: null, hosted: null, user: null });
         setEditKey(null);
         if (onLeaveHosted) onLeaveHosted();
-        setSrvMsg({ kind: 'err', msg: 'Not saved: this version is no longer on the server. The worksheet is kept here as a draft, and Host & get code makes a new version of it.' });
+        setSrvMsg({ kind: 'err', msg: 'Not saved: this version is no longer on the server. The worksheet is kept here as a draft, and Host & get code, under Share, makes a new version of it.' });
         setSrvBusy(false);
         return;
       }
@@ -1483,9 +1536,9 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       }
       setEditKey(key); draft.markSaved(state);
       if (onHostedSaved) onHostedSaved({ key, stamp: mine });
-      setSrvMsg({ kind: 'ok', msg: (idx >= 0 ? 'Saved' : 'Added as a new worksheet') + ', live for students at /v/' + H.slug });
+      flash();
     } catch (err) {
-      setSrvMsg({ kind: 'err', msg: 'Save to server failed: ' + (err.message || 'unknown error') });
+      setSrvMsg({ kind: 'err', msg: 'Not saved: ' + (err.message || 'unknown error') });
     }
     setSrvBusy(false);
   }
@@ -1511,6 +1564,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       if (got.error) { draft.setNotice({ kind: 'text', msg: '“' + file.name + '” was not opened. ' + got.error }); return; }
       const n = got.leftOut;
       draft.replace(got.state, n ? 'This Lambda Calculator file was rewritten as a COMPOSE worksheet. ' + (n === 1 ? 'One exercise' : n + ' exercises') + ' on types and conversion ' + (n === 1 ? 'was' : 'were') + ' left out.' : undefined);
+      setTab('exercises');
     };
     inp.click();
   }
@@ -1528,77 +1582,120 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
     for (let i = 0; i < groups.length; i++) for (let k = 0; k < groups[i].trees.length; k++) if (groups[i].trees[k].tree.trim()) return test(i, k);
   }
 
-  /* N2 (S30): the editor renders either as the classic modal (mobile) or as a
-     full page in the content area (desktop, `asPage`) — same internals, the
-     page variant adds the spec's header strip (kicker · status · back). */
+  // S207: on a phone the symbols come up with the fields that take them, over the
+  // keyboard, and the editor is as high as what the keyboard leaves of the screen.
+  const [typing, setTyping] = useState(false);
+  React.useEffect(() => {
+    if (!phone) return;
+    const root = rootRef.current, box = root.parentNode, vv = window.visualViewport;
+    const at = () => { const el = document.activeElement; setTyping(!!el && root.contains(el) && el.matches(SYM_FIELDS)); };
+    const out = () => setTimeout(() => { if (rootRef.current) at(); }, 0);
+    const fit = () => {
+      const up = vv && vv.scale === 1 && vv.height < window.innerHeight * 0.85;
+      box.style.top = up ? Math.round(vv.offsetTop) + 'px' : ''; box.style.height = up ? Math.round(vv.height) + 'px' : ''; box.style.bottom = up ? 'auto' : '';
+    };
+    root.addEventListener('focusin', at); root.addEventListener('focusout', out);
+    if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+    return () => { root.removeEventListener('focusin', at); root.removeEventListener('focusout', out); if (vv) { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); } };
+  }, []);
+
+  /* ---- the header and what goes with it (S207) ---- */
+  const cannot = !trialSet || noTrees, waits = cannot ? 'Give an exercise a tree first' : null;
+  const short = phone && hosted;          // the class stands beside it
+  const status = srvBusy ? 'Saving…' : srvMsg ? 'Not saved' : savedAs === 'changed' ? 'Changes not saved' : savedAs === 'saved' ? (short ? 'Saved' : hosted ? 'Saved, live for students' : 'Saved in My worksheets') : hosted ? (short ? 'Not saved yet' : 'Not saved to the class yet') : 'Draft, kept in this browser';
+  const statusLine = <span className={'fe-page-status' + (srvBusy ? '' : srvMsg ? ' err' : savedAs === 'saved' ? ' ok' : '')} role="status" aria-live="polite"><span className="fe-status-dot" aria-hidden="true" />{status}</span>;
+  const titleField = <input className="fe-title-input" value={title} aria-label="Worksheet title" placeholder="Worksheet title…" onChange={e => set({ title: e.target.value })} />;
+  const hasNotes = !!(reading.markdown && reading.markdown.trim());
+  const doCheck = () => setCheck((c) => (c ? null : { n: Date.now() }));
+  const host = { label: 'Host & get code', glyph: 'share', says: 'Puts the worksheet on the server and gives the code and link for students', disabled: shareBusy || checking || noTrees, act: () => checked('Host & get code', () => goRef.current.share()) };
+  const fileItems = [
+    { label: 'New worksheet', glyph: 'plus', act: () => { draft.replace(emptyState()); setTab('lexicon'); } },
+    { label: 'Import a worksheet…', glyph: 'upload', act: doImport },
+    null,
+    ...(hosted ? [{ label: 'Keep a copy in My worksheets', glyph: 'save', act: keepCopy, disabled: cannot }] : []),
+    { label: 'Open in the app', glyph: 'play', act: loadIntoApp, disabled: cannot },
+    { label: 'Download as .json', glyph: 'download', act: doExport },
+    ...(draft.aside ? [null, { label: 'Go back to “' + draftName(draft.aside).slice(0, 28) + '”', glyph: 'corner-up-left', act: goBack }] : []),
+  ];
+  const undoButtons = (
+    <span className="fe-undo">
+      <button type="button" className="icon-btn" onClick={undo} disabled={!draft.canUndo} aria-label="Undo" title="Undo (⌘Z)">{ico('corner-up-left', 15)}</button>
+      <button type="button" className="icon-btn" onClick={redo} disabled={!draft.canRedo} aria-label="Redo" title="Redo (⇧⌘Z)">{ico('corner-up-right', 15)}</button>
+    </span>
+  );
+  const checkButton = <button type="button" className={'btn-ghost fe-check-btn' + (check ? ' on' : '')} aria-expanded={!!check} title="Look through the whole worksheet for what would stop a student" onClick={doCheck}>{icoL('check-circle')}Check</button>;
+  const testButton = <button type="button" className="btn-ghost fe-test-all" disabled={cannot} title={waits || 'Open the worksheet at its first derivation, as a student gets it'} onClick={testFirst}>{icoL('play')}Test</button>;
+  const saveButton = (
+    <button type="button" className="btn btn-primary fe-save-btn" disabled={hosted ? srvBusy || checking : cannot}
+      onClick={() => (hosted ? checked('Save', () => goRef.current.save()) : saveToLibrary())}
+      title={hosted ? 'Save into “' + hosted.title + '”. Students see the change at once' : waits || 'Save into My worksheets, in this browser'}>
+      {savedFlash ? <>{icoL('check-circle')}Saved</> : <>{icoL(hosted ? 'upload-cloud' : 'save')}Save</>}</button>
+  );
+  const TABS = [
+    ['rules', 'Rules', rulesOn(idiom, rules, behaviour).length + ' on'],
+    ['lexicon', 'Lexicon', lex.filter((l) => l.word.trim()).length],
+    ['exercises', 'Exercises', groups.reduce((n, g) => n + g.trees.filter((t) => t.tree.trim()).length, 0)],
+  ];
+  const paneOf = (k) => (phone ? { off: tab !== k, attrs: { id: 'fe-pane-' + k, role: 'tabpanel', 'aria-labelledby': 'fe-tab-' + k } } : {});
+  const onTabKey = (e) => {
+    const by = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? 2 : 0; if (!by) return;
+    const k = TABS[(TABS.findIndex((x) => x[0] === tab) + by) % 3][0];
+    setTab(k); document.getElementById('fe-tab-' + k).focus();
+  };
+  const rulesPanel = (
+    <RulesPanel rules={rules} shifts={shifts} behaviour={behaviour} ops={ops} idiom={idiom} own={own} trialSet={trialSet} onOwn={setOwnAt} pane={paneOf('rules')}
+      setOwn={(fn) => setState((s) => ({ ...s, own: fn(s.own || []) }))}
+      setRules={v => set({ rules: typeof v === 'function' ? v(rules) : v })}
+      setShifts={v => set({ shifts: typeof v === 'function' ? v(shifts) : v })}
+      setBehaviour={v => set({ behaviour: typeof v === 'function' ? v(behaviour) : v })} />
+  );
+
+  /* The editor is a page beside the sidebar (`asPage`), or on a phone the whole
+     screen. The panels are the same; what differs is where the buttons stand. */
   const body = (
     <React.Fragment>
-        {/* Header */}
-        <div className="fe-header">
-          {asPage && (
-            <button type="button" className="fe-page-back" onClick={onClose} title="Back to practice" aria-label="Back to practice">‹</button>
-          )}
-          <div className="fe-header-left">
-            <div className="fe-header-title">
-              {asPage && (
-                <div className="fe-page-kicker">
-                  <span className="fe-page-kicker-label">Worksheet editor{hosted ? ' · ' + hosted.title : ''}</span>
-                  <span className={'fe-page-status' + (srvMsg ? (srvMsg.kind === 'ok' ? ' ok' : ' err') : (savedFlash ? ' ok' : ''))} role="status" aria-live="polite">
-                    <span className="fe-status-dot" aria-hidden="true" />
-                    {srvMsg ? (srvMsg.kind === 'conflict' ? 'Not saved' : srvMsg.msg) : (savedFlash ? 'Saved' : (editKey ? 'Editing a saved worksheet' : 'Draft, kept in this browser'))}
-                  </span>
-                </div>
-              )}
-              <input className="fe-title-input" value={title} placeholder="Worksheet title…"
-                onChange={e => set({ title: e.target.value })} />
+        {phone ? (
+          <div className="fe-header">
+            <button type="button" className="fe-page-back" onClick={leave} aria-label="Leave the editor">{ico('chevron-left', 22)}</button>
+            <div className="fe-header-title">{titleField}<div className="fe-page-kicker">{hosted && <span className="fe-page-kicker-label">{hosted.title}</span>}{statusLine}</div></div>
+            <FeMenu name="More" cls="fe-file-btn fe-more-btn" items={[
+              { label: hasNotes ? 'Notes' : 'Write notes', glyph: 'file-text', act: () => setShowReading(true) },
+              ...(canShare ? [hosted ? { label: 'Share', glyph: 'share', says: 'The code, link and QR code for students', disabled: shareBusy, act: share } : host] : []),
+              null, ...fileItems]}>{ico('more-horizontal', 20)}</FeMenu>
+            {saveButton}
+          </div>
+        ) : (
+          <div className="fe-header">
+            <button type="button" className="fe-page-back" onClick={leave} title="Leave the editor. The draft is kept" aria-label="Leave the editor">‹</button>
+            <div className="fe-header-left"><div className="fe-header-title">
+              <div className="fe-page-kicker"><span className={'fe-page-kicker-label' + (hosted ? '' : ' is-plain')}>{hosted ? hosted.title : 'Worksheet editor'}</span>{statusLine}</div>
+              {titleField}
+            </div></div>
+            <div className="fe-header-right">
+              {undoButtons}
+              <button type="button" className="btn-ghost" onClick={() => setShowReading(true)} title="Attach or edit notes (Markdown) and link sections to exercises">{icoL('file-text')}Notes{hasNotes ? <span className="fe-reading-dot" /> : null}</button>
+              {checkButton}
+              {testButton}
+              {canShare && (hosted
+                ? <button type="button" className="btn-ghost fe-share-btn" disabled={shareBusy} onClick={share} title="The code, link and QR code for students">{icoL('share')}Share</button>
+                : <FeMenu name="Share" cls="fe-share-btn" title="Give this worksheet to students" items={[host]}>{icoL('share')}Share <span aria-hidden="true">▾</span></FeMenu>)}
+              <FeMenu name="File" cls="fe-file-btn" title="New, import, copy and download" items={fileItems}>{icoL('folder')}File <span aria-hidden="true">▾</span></FeMenu>
+              {saveButton}
             </div>
           </div>
-          <div className="fe-header-right">
-            <button className={'btn-ghost fe-save-lib-btn' + (savedFlash ? ' saved' : '')} onClick={saveToLibrary}
-              disabled={!trialSet || noTrees}
-              title="Save into My worksheets so you can name, group, reuse and export it">
-              {savedFlash ? '✓ Saved' : (editKey ? <>{icoL('refresh-cw')}Update in library</> : <>{icoL('save')}Save to library</>)}
-            </button>
-            <button className="btn btn-primary fe-load-app-btn" onClick={loadIntoApp}
-              disabled={!trialSet || noTrees}
-              title="Load this worksheet into the app as a selectable exercise and open it for testing">{icoL('play')}Load into app</button>
-            <button className="btn-ghost" onClick={() => setShowReading(true)} title="Attach or edit notes (Markdown) and link sections to exercises">{icoL('file-text')}Notes{reading.markdown && reading.markdown.trim() ? <span className="fe-reading-dot" /> : null}</button>
-            <button type="button" className={'btn-ghost fe-check-btn' + (check ? ' on' : '')} aria-expanded={!!check} title="Look through the whole worksheet for what would stop a student" onClick={() => setCheck((c) => (c ? null : { n: Date.now() }))}>{icoL('check-circle')}Check</button>
-            <span className="fe-undo">
-              <button type="button" className="icon-btn" onClick={undo} disabled={!draft.canUndo} aria-label="Undo" title="Undo (⌘Z)">{ico('corner-up-left', 15)}</button>
-              <button type="button" className="icon-btn" onClick={redo} disabled={!draft.canRedo} aria-label="Redo" title="Redo (⇧⌘Z)">{ico('corner-up-right', 15)}</button>
-            </span>
-            <span className="fe-file-wrap" ref={fileRef}>
-              <button type="button" className={'btn-ghost fe-file-btn' + (fileOpen ? ' on' : '')} aria-haspopup="menu" aria-expanded={fileOpen}
-                title="Start a new worksheet, import one, or download this one as .json" onClick={() => setFileOpen((v) => !v)}>{icoL('folder')}File <span aria-hidden="true">▾</span></button>
-              {fileOpen && (
-                <div className="fe-file-menu" role="menu" aria-label="File">
-                  {fileItem('New worksheet', 'plus', () => draft.replace(emptyState()))}
-                  {fileItem('Import a worksheet…', 'upload', doImport)}
-                  {fileItem('Download as .json', 'download', doExport)}
-                  {draft.aside && <div className="fe-file-sep" role="separator" />}
-                  {draft.aside && fileItem('Go back to “' + draftName(draft.aside).slice(0, 28) + '”', 'corner-up-left', goBack)}
-                </div>
-              )}
-            </span>
-            {hosted && (
-              <button className="btn-primary fe-export-btn" onClick={() => checked('Save to server', () => goRef.current.save())} disabled={srvBusy || checking}
-                title={'Save this worksheet into the hosted version "' + hosted.title + '". Students see the change immediately'}>
-                {srvBusy ? '⟳ Saving…' : <>{icoL('upload-cloud')}Save to server</>}
-              </button>
-            )}
-            {canShare && onShare && (
-              <button className="btn-primary fe-share-btn" disabled={shareBusy || checking || (!hosted && noTrees)}
-                onClick={() => (hosted ? share() : checked('Host & get code', () => goRef.current.share()))}
-                title={hosted ? 'Show this version\'s unlock code and QR to share with students' : 'Host this worksheet now and get its unlock code and QR in one click'}>
-                {shareBusy ? '⟳ …' : <>{icoL('share')}{hosted ? 'Share · code + QR' : 'Host & get code'}</>}
-              </button>
-            )}
-            {srvMsg && srvMsg.kind !== 'conflict' && <span className={srvMsg.kind === 'ok' ? 'fe-srv-ok' : 'fe-srv-err'} onClick={() => setSrvMsg(null)}>{srvMsg.msg}</span>}
-            <button className="icon-btn" onClick={minimize} aria-label="Minimise editor" title="Minimise, and keep editing later from the floating tab">–</button>
-            <button className="icon-btn" onClick={onClose} aria-label="Close">✕</button>
+        )}
+        {phone
+          ? <div className="fe-tabs" role="tablist" aria-label="Parts of the worksheet" onKeyDown={onTabKey}>
+              {TABS.map(([k, name, n]) => <button key={k} type="button" role="tab" id={'fe-tab-' + k} aria-selected={tab === k} aria-controls={'fe-pane-' + k} tabIndex={tab === k ? 0 : -1} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{name} <small>{n}</small></button>)}
+            </div>
+          : <RulesLine rules={rules} shifts={shifts} behaviour={behaviour} idiom={idiom} own={own} trialSet={trialSet} open={rulesOpen} onOpen={() => setRulesOpen((v) => !v)} />}
+        {!phone && rulesOpen && rulesPanel}
+        {srvMsg && srvMsg.kind === 'err' && (
+          <div className="fe-notice err" role="alert">
+            <span className="fe-msg-ico">{ico('alert-triangle', 14)}</span><span className="fe-msg-text">{srvMsg.msg}</span>
+            <button type="button" className="fe-notice-x" aria-label="Dismiss" onClick={() => setSrvMsg(null)}>{ico('x', 13)}</button>
           </div>
-        </div>
+        )}
         {srvMsg && srvMsg.kind === 'conflict' && (
           <div className="fe-conflict" role="alert">
             <span>{srvMsg.msg}</span>
@@ -1625,32 +1722,20 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
 
         {/* Body */}
         <div className="fe-body">
-          <RulesPanel rules={rules} shifts={shifts} behaviour={behaviour} ops={ops} idiom={idiom} own={own} trialSet={trialSet} onOwn={setOwnAt}
-            setOwn={(fn) => setState((s) => ({ ...s, own: fn(s.own || []) }))}
-            setRules={v => set({ rules: typeof v === 'function' ? v(rules) : v })}
-            setShifts={v => set({ shifts: typeof v === 'function' ? v(shifts) : v })}
-            setBehaviour={v => set({ behaviour: typeof v === 'function' ? v(behaviour) : v })} />
+          {phone && rulesPanel}
           <LexiconPanel lex={lex} setLex={v => set({ lex: typeof v === 'function' ? v(lex) : v })}
             vars={vars} setVars={v => set({ vars: typeof v === 'function' ? v(vars) : v })}
             consts={consts} setConsts={v => set({ consts: typeof v === 'function' ? v(consts) : v })}
-            std={state.std} trialSet={trialSet} goTo={goTo} onBring={() => setBring(true)} />
+            std={state.std} trialSet={trialSet} goTo={goTo} onBring={() => setBring(true)} pane={paneOf('lexicon')} />
           <ExercisesPanel groups={groups} setGroups={v => set({ groups: typeof v === 'function' ? v(groups) : v })}
-            trialSet={trialSet} allow={allow} lex={lex} onTest={test} onFix={applyFix} sections={sections} folds={folds} onRemoved={removed} />
+            trialSet={trialSet} allow={allow} lex={lex} onTest={test} onFix={applyFix} sections={sections} folds={folds} onRemoved={removed} pane={paneOf('exercises')} />
         </div>
 
-        {/* Symbol palette — inserts into whichever denotation / tree / expected field is focused */}
-        <div className="fe-palette-bar">
+        {/* the symbols go into the field that has the cursor */}
+        {(!phone || typing) && <div className="fe-palette-bar">
           <SymbolPalette enabledOps={ops} onInsert={insertSym} />
-        </div>
-
-        {/* Footer */}
-        <div className="fe-footer">
-          <span className="fe-footer-hint">Trees are checked as you type, under this worksheet’s rules. Test opens the worksheet as students get it.</span>
-          <span style={{ flex: 1 }} />
-          <button className="btn-ghost" onClick={onClose}>Close</button>
-          <button className="btn btn-primary" disabled={!trialSet || noTrees}
-            title="Open the worksheet at its first derivation, as a student gets it" onClick={testFirst}>{icoL('play')}Test worksheet</button>
-        </div>
+        </div>}
+        {phone && !typing && <div className="fe-foot">{undoButtons}{checkButton}{testButton}</div>}
 
         {ownAt !== null && <ShiftDialog key={ownAt} set={trialSet} all={own} first={ownAt >= 0 ? own[ownAt] : null} onClose={() => setOwnAt(null)}
           onSave={(o) => { setState((s) => ({ ...s, own: ownAt >= 0 ? (s.own || []).map((x, k) => (k === ownAt ? o : x)) : (s.own || []).concat([o]) })); setOwnAt(null); }}
@@ -1666,8 +1751,8 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
   );
   if (asPage) return <div className="fe-page" ref={rootRef}>{body}</div>;
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal fe-modal" ref={rootRef} onClick={e => e.stopPropagation()}>{body}</div>
+    <div className="modal-backdrop fe-full">
+      <div className="modal fe-modal" ref={rootRef}>{body}</div>
     </div>
   );
 }
