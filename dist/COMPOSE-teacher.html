@@ -713,20 +713,11 @@ kbd { font-family: var(--mono); font-size: 0.88em; background: var(--panel-2); b
 }
 .fe-title-input::placeholder { color: var(--faint-text); }
 .fe-header-right { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; align-items: center; }
-.fe-export-btn { font-size: 13px !important; }
-.fe-export-btn.btn-primary { border: 0; border-radius: 999px; padding: 6px 12px; font-family: inherit; font-weight: 600; cursor: pointer; }
-.fe-load-app-btn { font-size: 13px !important; padding: 6px 12px !important; }
-/* minimized-editor floating pill */
-.editor-min-pill {
-  position: fixed; left: 18px; bottom: 18px; z-index: 1200;
-  display: flex; align-items: center; gap: 11px; max-width: 320px;
-  padding: 9px 12px 9px 13px; border-radius: 13px; cursor: pointer;
-  background: var(--panel); border: var(--bw) solid var(--line);
-  box-shadow: 0 8px 28px oklch(0 0 0 / 0.18); font: inherit; text-align: left;
-  animation: emp-in 0.22s cubic-bezier(.22,.61,.36,1);
-}
-.editor-min-pill:hover { border-color: var(--accent); box-shadow: 0 10px 32px oklch(0 0 0 / 0.24); }
-@keyframes emp-in { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+/* the draft that waits in the editor (S207) */
+.ed-tab { flex: none; display: flex; align-items: center; margin: 8px 12px; border: var(--bw) solid var(--accent); border-radius: 12px; background: var(--panel); }
+.ed-tab-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 7px 0 7px 9px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.ed-tab:hover { background: var(--hover); }
+.ed-tab-open:focus-visible, .emp-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 9px; }
 .emp-ico {
   flex-shrink: 0; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center;
   background: var(--accent-soft); color: var(--accent-ink); font-size: 15px;
@@ -735,26 +726,25 @@ kbd { font-family: var(--mono); font-size: 0.88em; background: var(--panel-2); b
 .emp-title { font-size: 13.5px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .emp-sub { font-size: 11px; color: var(--muted); }
 .emp-close {
-  flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
-  color: var(--muted); font-size: 11px; margin-left: 2px;
+  flex-shrink: 0; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center;
+  color: var(--muted); background: none; margin: 0 7px 0 2px; cursor: pointer;
 }
 .emp-close:hover { background: var(--hover); color: var(--ink); }
 .fe-body {
-  display: grid; grid-template-columns: 196px 1.18fr 1fr;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.32fr);
   flex: 1; overflow: hidden; min-height: 0;
 }
 
 /* Rules panel */
 .fe-rules-panel {
-  padding: 16px 14px; border-right: var(--bw) solid var(--line-soft);
-  overflow-y: auto; background: var(--panel-2);
-  display: flex; flex-direction: column; gap: 3px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px 26px; align-items: start;
+  flex: none; max-height: 46vh; overflow-y: auto; padding: 12px 20px 16px; background: var(--panel-2); border-bottom: var(--bw) solid var(--line);
 }
+.fe-rules-sec { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .fe-section-head {
   font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--muted); font-weight: 700; padding: 4px 0 3px; border-top: var(--bw) solid var(--line-soft);
+  color: var(--muted); font-weight: 700; padding: 4px 0 3px;
 }
-.fe-section-head:first-child { border-top: none; }
 .fe-rule-row {
   display: flex; align-items: center; gap: 7px; padding: 4px 6px; border-radius: 7px;
   cursor: pointer; font-size: 13px; color: var(--ink-soft);
@@ -1020,12 +1010,6 @@ kbd { font-family: var(--mono); font-size: 0.88em; background: var(--panel-2); b
 }
 .fe-add-tree-btn:hover { background: var(--accent-soft); }
 
-/* Footer */
-.fe-footer {
-  display: flex; align-items: center; gap: 10px; padding: 12px 20px;
-  border-top: var(--bw) solid var(--line-soft); flex-shrink: 0; background: var(--panel-2);
-}
-.fe-footer-hint { font-size: 12px; color: var(--faint-text); }
 
 .icon-btn { margin-left: auto; border: var(--bw) solid var(--line); background: var(--panel-2); width: 32px; height: 32px; border-radius: 8px; cursor: pointer; color: var(--ink-soft); font-size: 13px; flex: 0 0 auto; }
 .icon-btn:hover { border-color: var(--accent); }
@@ -1351,9 +1335,6 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .ue-row { display: flex; flex-direction: column; }
 
 /* save-to-library button in editor header */
-.fe-save-lib-btn { font-size: 13px !important; border-color: var(--accent) !important; color: var(--accent-ink) !important; }
-.fe-save-lib-btn:hover:not(:disabled) { background: var(--accent-soft) !important; }
-.fe-save-lib-btn.saved { color: var(--good) !important; border-color: var(--good) !important; background: var(--good-soft) !important; }
 
 /* =========================================================================
    MOBILE / RESPONSIVE  (shared by all four builds)
@@ -1666,8 +1647,6 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 /* S4: editor save-to-server status */
 .fe-conflict { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 9px 16px; background: var(--accent-soft); border-bottom: var(--bw) solid var(--accent); color: var(--ink); font-size: 13.5px; }
 .fe-conflict > span { flex: 1 1 320px; }
-.fe-srv-ok { color: var(--good); font-size: 12.5px; cursor: pointer; }
-.fe-srv-err { color: var(--bad); font-size: 12.5px; cursor: pointer; max-width: 340px; }
 
 /* W11 (S9): progress summary */
 
@@ -2111,7 +2090,7 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .vd-row-titleline { display: flex; align-items: baseline; gap: 9px; min-width: 0; }
 .vd-row-title { font-size: 16px; font-weight: 600; color: var(--ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vd-state {
-  flex: none; font-family: inherit; font-size: 11px; color: var(--good);
+  flex: none; font-family: inherit; font-size: 11px; color: var(--ink);
   border: var(--bw) solid var(--line); background: var(--good-soft);
   border-radius: 999px; padding: 2px 9px; cursor: pointer; white-space: nowrap;
 }
@@ -2178,14 +2157,14 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .vd-share-how .seg-mini-btn:disabled { opacity: .5; cursor: default; }
 .vd-share-how .seg-mini-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .vd-share-what { margin: 0 0 12px; font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
-.ph-share-btn, .fe-share-btn {
+.ph-share-btn {
   font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
   padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--accent);
   color: var(--accent-ink); background: var(--accent-soft); transition: background .15s, border-color .15s;
 }
-.ph-share-btn:hover:not(:disabled), .fe-share-btn:hover:not(:disabled) { background: var(--accent); color: var(--on-accent); }
-.ph-share-btn:disabled, .fe-share-btn:disabled { opacity: 0.55; cursor: default; }
-.ph-share-btn:focus-visible, .fe-share-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ph-share-btn:hover:not(:disabled) { background: var(--accent); color: var(--on-accent); }
+.ph-share-btn:disabled { opacity: 0.55; cursor: default; }
+.ph-share-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* ---- focus parity (S13.5) ------------------------------------------------- */
 .page-back:focus-visible, .fe-page-back:focus-visible,
@@ -3233,7 +3212,6 @@ html.kb-up .stage.focus-mode > .dock { padding-bottom: 12px; }
 .fe-type-err, .re-badge.warn { display: inline-flex; align-items: center; }
 .fe-sec-field .lab { display: inline-flex; align-items: center; }
 .fe-hints-sum .ic { vertical-align: -0.17em; }
-.fe-footer-hint .ic { vertical-align: -0.15em; color: var(--warn, #b5762f); }
 
 /* =========================================================================
    S105 — reading the tree on the desktop: the layout measures each node
@@ -3442,21 +3420,9 @@ html.kb-tight .app.is-mobile .stage.phone-stage > .focus-shell { display: none; 
 .app.is-mobile .fe-msg-fix, .app.is-mobile .fe-notice-x, .fe-modal .fe-msg-fix { min-height: 34px; }
 .test-rows { display: flex; flex-wrap: wrap; gap: 6px 8px; padding: 10px 14px 12px; border-bottom: var(--bw) solid var(--line-soft); }
 .test-rows-note { flex: 1 1 100%; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
-/* the editor on a phone (.fe-modal): one column, the palette in one row */
-.app.is-mobile .fe-body { display: flex; flex-direction: column; overflow-y: auto; }
-.app.is-mobile .fe-body > * { overflow: visible; flex: none; border-right: 0; border-bottom: var(--bw) solid var(--line-soft); }
-.app.is-mobile .fe-body > .fe-rules-panel { order: 3; }
-.app.is-mobile .fe-header { padding: 12px 14px 10px; gap: 8px; }
-.app.is-mobile .fe-header-left { flex-basis: 100%; }
-.app.is-mobile .fe-header-right { justify-content: flex-start; gap: 6px; }
-.app.is-mobile .fe-header-right .btn-ghost, .app.is-mobile .fe-load-app-btn { font-size: 13px !important; padding: 6px 10px !important; }
-.app.is-mobile .fe-lex-row { grid-template-columns: 1fr 1.5fr 56px 28px 24px; }
-.app.is-mobile .fe-lex-header { grid-template-columns: 1fr 1.5fr 56px 28px 24px; }
+/* the editor on a phone: S207, at the end of the file */
 .app.is-mobile .fe-palette-bar { padding: 6px 12px; }
 .app.is-mobile .fe-palette-bar .palette, .app.is-mobile .fe-palette-bar .palette .grp { display: flex; flex-wrap: nowrap; flex: none; width: auto; }
-.app.is-mobile .fe-header-right .icon-btn { margin-left: 0; }
-.app.is-mobile .fe-footer { padding: 8px 14px; justify-content: flex-end; }
-.app.is-mobile .fe-footer-hint { display: none; }
 .app.is-mobile .fe-group-title, .app.is-mobile .fe-tree-input, .app.is-mobile .fe-lex-word, .app.is-mobile .fe-lex-den { font-size: 16px; }
 
 /* ---- S111: target meanings -------------------------------------------------- */
@@ -4186,6 +4152,114 @@ html.kb-up .sheet-backdrop { inset: auto; left: 0; right: 0; top: var(--vvt, 0);
 .app.is-mobile .fe-own-edit { width: 40px; height: 40px; }
 .app.is-mobile .fe-own-vars .fe-draw-chip { min-width: 44px; min-height: 40px; }
 @media (max-width: 420px) { .fe-own-two { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- S207: the editor's header, the line of the rules, and the phone ---------- */
+.fe-header { container-type: inline-size; position: relative; z-index: 6; }
+.fe-page .fe-header { flex-wrap: nowrap; padding: 11px 20px; }
+.fe-page .fe-header-left { flex: 1 1 0; }
+.fe-page .fe-page-kicker-label { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.fe-page .fe-page-status { flex: none; }
+.fe-page .fe-header-right { flex: none; flex-wrap: nowrap; gap: 7px; }
+.fe-header .btn-ghost, .fe-header .btn { display: inline-flex; align-items: center; white-space: nowrap; }
+.fe-header .btn-ghost.on, .fe-foot .btn-ghost.on { background: var(--accent-soft); border-color: var(--accent); }
+.fe-header .btn-ghost > [aria-hidden]:not(.ic) { margin-left: 5px; }
+.fe-title-input { width: 100%; text-overflow: ellipsis; }
+.fe-page .fe-header-right .btn-ghost { padding-left: 11px; padding-right: 11px; }
+@container (max-width: 1000px) { .fe-page-kicker-label.is-plain { display: none; } }
+@container (max-width: 860px) {
+  .fe-header-right .btn-ghost .ic-l { display: none; }
+  .fe-header-left .fe-page-kicker-label { display: none; }
+}
+/* where the lexicon is narrow, the type of an entry goes under it, as on a phone */
+.fe-lex-table { container-type: inline-size; }
+@container (max-width: 360px) {
+  .fe-page .fe-lh-type { display: none; }
+  .fe-page .fe-lex-row, .fe-page .fe-lex-header { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 26px 22px; }
+  .fe-page .fe-lex-row > .fe-lex-den, .fe-page .fe-lex-row > .fe-lex-kind, .fe-page .fe-lex-header > :nth-child(2) { grid-column: 2 / -1; }
+  .fe-page .fe-lex-row > .fe-lex-type { grid-column: 1 / 3; }
+  .fe-page .fe-lex-typein { text-align: left; }
+}
+.fe-file-menu { min-width: 250px; max-width: min(330px, calc(100vw - 24px)); width: max-content; }
+.fe-file-item { gap: 9px; align-items: flex-start; }
+.fe-file-item .ic { margin: 0.2em 0 0; flex: none; color: var(--muted); }
+.fe-file-item small { display: block; margin-top: 1px; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+.fe-file-item:disabled { opacity: 0.5; cursor: default; }
+.fe-notice.err { background: var(--bad-soft); }
+.fe-notice.err .fe-msg-ico { color: var(--bad); }
+
+.fe-rules-line { flex: none; display: flex; align-items: center; min-height: 40px; padding: 3px 20px; font-size: 13px; color: var(--ink-soft); background: var(--panel-2); border-bottom: var(--bw) solid var(--line-soft); }
+.fe-rules-cap { flex: none; margin-right: 12px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.fe-rules-on { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.fe-rules-part { min-width: 0; margin-left: 13px; padding-left: 13px; border-left: 1px solid var(--line); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fe-rules-part .fe-own-bad { display: inline-block; margin-left: 5px; vertical-align: -0.15em; }
+.fe-rules-change { flex: none; margin-left: auto; padding: 5px 8px; border: 0; border-radius: 7px; background: none; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--accent-ink); cursor: pointer; }
+.fe-rules-change:hover { background: var(--accent-soft); }
+
+/* on a phone the editor is the whole screen */
+.app.is-mobile .modal-backdrop.fe-full { display: block; background: var(--bg); }
+.app.is-mobile .fe-full > .modal.fe-modal { height: 100%; max-height: none; border: 0; border-radius: 0; box-shadow: none; background: var(--bg); animation: none; }
+.fe-full .fe-header { flex-wrap: nowrap; gap: 6px; padding: calc(7px + env(safe-area-inset-top, 0px)) 12px 7px 4px; background: var(--panel); border-bottom: 0; }
+.fe-full .fe-page-back { width: 44px; height: 44px; border: 0; color: var(--ink); }
+.fe-full .fe-title-input { flex: none; font-size: 17px; line-height: 1.25; padding: 2px 0; }
+.fe-full .fe-page-kicker { gap: 6px; }
+.fe-full .fe-page-kicker-label { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.fe-full .fe-page-status { flex: 0 1 auto; font-size: 12.5px; }
+.fe-full .fe-page-kicker-label + .fe-page-status { flex: none; }
+.fe-full .fe-more-btn { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+.fe-full .fe-save-btn { min-height: 44px; padding: 0 14px; }
+.fe-full .fe-file-item { min-height: 44px; align-items: center; font-size: 15px; }
+.fe-full .fe-file-item .ic { margin: 0; }
+.fe-full .fe-file-menu { max-height: calc(100dvh - 90px); overflow-y: auto; }
+.fe-tabs { flex: none; display: flex; background: var(--panel); border-bottom: var(--bw) solid var(--line); }
+.fe-tabs button { flex: 1 1 0; min-height: 46px; padding: 3px 2px 0; border: 0; border-bottom: 3px solid transparent; background: none; font: inherit; font-size: 15px; color: var(--ink-soft); cursor: pointer; white-space: nowrap; }
+.fe-tabs button.on { font-weight: 700; color: var(--ink); border-bottom-color: var(--accent); }
+.fe-tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+.fe-tabs small { font-size: 12.5px; font-weight: 400; color: var(--muted); }
+/* a tab that is not shown keeps its width and its place, for the drawings and the scrolling */
+.app.is-mobile .fe-body { display: block; position: relative; }
+.app.is-mobile .fe-body > * { position: absolute; inset: 0; max-height: none; overflow-y: auto; border: 0; }
+.app.is-mobile .fe-body > .is-off { visibility: hidden; }
+.app.is-mobile .fe-lex-panel, .app.is-mobile .fe-ex-panel { padding: 12px 14px 22px; }
+.app.is-mobile .fe-panel-head { border: 0; padding: 0; }
+.app.is-mobile .fe-panel-head > span:first-child { display: none; }
+.app.is-mobile .fe-panel-head .fe-lex-head-actions { flex: 1; justify-content: flex-start; }
+.app.is-mobile .fe-panel-head .fe-add-btn { min-height: 38px; display: inline-flex; align-items: center; }
+.app.is-mobile .fe-ex-panel .fe-panel-head .fe-add-btn { margin-left: auto; }
+.app.is-mobile .fe-tpl-menu { right: auto; left: 0; }
+.app.is-mobile .fe-rules-panel { display: flex; flex-direction: column; align-items: stretch; gap: 16px; padding: 12px 14px 22px; }
+.app.is-mobile .fe-rules-panel .fe-rule-row, .app.is-mobile .fe-rules-panel .fe-shift-row, .app.is-mobile .fe-sg-open { min-height: 44px; font-size: 14.5px; }
+.app.is-mobile .fe-rules-panel .fe-rule-label, .app.is-mobile .fe-rules-panel .fe-shift-name { font-size: 14.5px; }
+.app.is-mobile .fe-sg-all { width: 44px; height: 44px; font-size: 16px; }
+.app.is-mobile .fe-own-add { min-height: 44px; }
+/* the type of an entry goes under it, so that the word and its meaning have the width */
+.app.is-mobile .fe-lex-header { display: none; }
+.app.is-mobile .fe-lex-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px 40px; gap: 5px 6px; padding: 5px; }
+.app.is-mobile .fe-lex-row > .fe-lex-den, .app.is-mobile .fe-lex-row > .fe-lex-kind { grid-column: 2 / -1; }
+.app.is-mobile .fe-lex-row > .fe-lex-type { grid-column: 1 / 3; justify-content: flex-start; gap: 7px; }
+.app.is-mobile .fe-lex-type::before { content: 'type'; flex: none; padding-left: 4px; font-size: 12.5px; color: var(--muted); }
+.app.is-mobile .fe-lex-typein { font-size: 16px; text-align: left; min-height: 34px; }
+.app.is-mobile .fe-writes-btn, .app.is-mobile .fe-lex-row > .fe-del-btn { width: 40px; height: 36px; font-size: 19px; }
+.fe-foot { flex: none; display: flex; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); background: var(--panel); border-top: var(--bw) solid var(--line); }
+.fe-foot > .btn-ghost { flex: 1; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.fe-foot .fe-undo { gap: 6px; }
+.fe-foot .fe-undo .icon-btn { width: 44px; height: 44px; }
+.app.is-mobile .fe-full .fe-palette-bar .sym-key { height: 40px; min-width: 40px; font-size: 18px; }
+
+/* ---- S209: ways to start a worksheet ------------------------------------------ */
+.fe-start { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 7px 9px; padding: 9px 20px; font-size: 13.5px; color: var(--ink-soft); background: var(--accent-soft); border-bottom: var(--bw) solid var(--line); }
+.fe-start .fe-msg-fix { min-height: 30px; padding: 3px 11px; font-size: 13.5px; }
+.app.is-mobile .fe-start { padding: 9px 14px; }
+.app.is-mobile .fe-start > span { flex: 1 1 100%; }
+.app.is-mobile .fe-start > span:last-child { display: none; }
+.app.is-mobile .fe-start .fe-msg-fix { min-height: 40px; }
+.fe-copy-coll h3 { margin: 0; padding: 9px 12px 4px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.fe-copy-coll + .fe-copy-coll { border-top: var(--bw) solid var(--line-soft); }
+.fe-copy-row { display: flex; align-items: baseline; gap: 12px; width: 100%; min-height: 34px; padding: 6px 12px; border: 0; background: none; font: inherit; font-size: 14px; text-align: left; color: var(--ink); cursor: pointer; }
+.fe-copy-row span { flex: 1; min-width: 0; }
+.fe-copy-row small { flex: none; font-size: 12px; color: var(--muted); }
+.fe-copy-row:hover { background: var(--accent-soft); }
+.fe-copy-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.app.is-mobile .fe-copy-row { min-height: 44px; font-size: 15px; }
 
 
 /* ===========================================================================
@@ -5025,6 +5099,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { COMPOSE_
     return String(str).replace(/[A-Za-z0-9'’\-]+/g, (w) => (w.length > 1 ? w.replace(/[AEIL]/g, '\\$&') : w));
   }
 
+  // S212: a subscript may be typed x_1 as well as x1. The page prints both as x₁, so
+  // they are one name to every reader, and to the names a worksheet declares.
+  const plainName = (name) => String(name).replace(/^([A-Za-z]+)_(\d+)$/, '$1$2');
+
   function tokenize(src) {
     const toks = [];
     let i = 0;
@@ -5054,7 +5132,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { COMPOSE_
     const lcStart = (c) => !!c && (/[A-Za-z]/.test(c) || lcIsEsc(c) || (/\p{L}/u.test(c) && !'λι'.includes(c)));
     const readLcIdent = () => {
       let j = i + 1;
-      if (_lc.single) { while (j < src.length && /['’0-9]/.test(src[j])) j++; }
+      if (_lc.single) { while (j < src.length && /['’0-9]/.test(src[j])) j++; if (/^_\d/.test(src.slice(j, j + 2))) { j += 2; while (/\d/.test(src[j] || '')) j++; } }
       else {
         while (j < src.length) {
           const c = src[j];
@@ -5064,7 +5142,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { COMPOSE_
           break;
         }
       }
-      const v = lcUnesc(src.slice(i, j)); i = j; return v;
+      const v = plainName(lcUnesc(src.slice(i, j))); i = j; return v;
     };
     // Binder letters in the Lambda-Calculator ASCII convention:
     //   L = λ, A = ∀, E = ∃, I = ι.  A binder is one of these uppercase
@@ -5073,7 +5151,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { COMPOSE_
     const readVar = () => {                 // single letter + digits/primes
       let j = i + 1;
       while (j < src.length && /[0-9_'’]/.test(src[j])) j++;
-      const v = src.slice(i, j); i = j; return v;
+      const v = plainName(src.slice(i, j)); i = j; return v;
     };
     while (i < src.length) {
       const c = src[i];
@@ -5152,7 +5230,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { COMPOSE_
         // identifier: maximal run of letters/digits/prime/hyphen/underscore
         let j = i + 1;
         while (j < src.length && /[A-Za-z0-9_''-]/.test(src[j])) j++;
-        toks.push({ k: 'id', v: src.slice(i, j) });
+        toks.push({ k: 'id', v: plainName(src.slice(i, j)) });
         i = j; continue;
       }
       throw new ParseError('Unexpected character “' + c + '”');
@@ -6265,7 +6343,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { COMPOSE_
       // No ASCII binder letters: In, At, Is and Ex are ordinary SL names here.
       if (/[A-Za-z]/.test(c)) {
         let j = i + 1; while (j < src.length && /[A-Za-z0-9_'’]/.test(src[j])) j++;
-        toks.push({ k: 'id', v: src.slice(i, j) }); i = j; continue;
+        toks.push({ k: 'id', v: plainName(src.slice(i, j)) }); i = j; continue;
       }
       if ('∨→↔'.includes(c)) throw new ParseError('SL has no “' + c + '”: its connectives are ¬, & and ⊓');
       throw new ParseError('Unexpected character “' + c + '”');
@@ -6528,7 +6606,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { COMPOSE_
 const LC_API = {
     VERSION: (typeof COMPOSE_VERSION !== 'undefined' ? COMPOSE_VERSION : '1.0.0'),
     Sym, Lam, App, Not, Bin, Quant, Partial, Gsum, Card, Def,
-    parse, parseCore, tokenize, tryParse, asciiToUnicode, setNotation, notation, withNotation,
+    parse, parseCore, tokenize, plainName, tryParse, asciiToUnicode, setNotation, notation, withNotation,
     // SL, the 'aps' notation (S86)
     parseSL, slToStr, slUnfold, slQuantSym, slQuantLabel, slIsQuantSym, slIsPrefix, slIsQuantified, slNeg, slIsNeg,
     freeVars, subst, betaStep, normalize, normalizeInfo, simplifyBool, isNormal, findRedex, reduceAt, floatDef, presupposed, hasDef, wordSource,
@@ -7246,7 +7324,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       if (!tok) continue;
       const m = tok.match(/^([A-Za-z])-([A-Za-z])$/);
       if (m) { for (let c = m[1].charCodeAt(0); c <= m[2].charCodeAt(0); c++) out.push(String.fromCharCode(c)); }
-      else out.push(tok);
+      else out.push(E.plainName(tok));
     }
     return out;
   }
@@ -10202,7 +10280,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     { prefix: 'ch11', label: '§11', title: 'Tense & Aspect', family: 'cc' },
     { prefix: 'ch12', label: '§12', title: 'Intensional Semantics', family: 'cc' },
     { prefix: 'ch13', label: '§13', title: 'Synthesis', family: 'cc' },
-    { prefix: 'partee', label: '★', title: 'Partee 1986: NP Type-Shifting' },
+    { prefix: 'partee-triangle', label: '★', title: 'Partee 1986: NP Type-Shifting' },
     { prefix: 'montague', label: '★', title: 'Montague 1973: PTQ' },
     { prefix: 'hk1',  label: '§1',  title: 'Conventions', family: 'hk' },
     { prefix: 'hk2',  label: '§2',  title: 'Function Application', family: 'hk' },
@@ -12706,7 +12784,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       (byType[ty] = byType[ty] || []).push(...ls.split(/\s+/));
     }
     for (const l of (lex || [])) {
-      const ty = normType(text(l.type)), den = text(l.den);
+      const ty = normType(text(l.type)), den = E.plainName(text(l.den));
       if (!ty || !typeValid(ty) || !BARE.test(den)) continue;
       for (const k of Object.keys(byType)) if (F.expandList(byType[k].join(' ')).indexOf(den) !== -1) byType[k] = F.expandList(byType[k].join(' ')).filter((s) => s !== den);
       (byType[ty] = byType[ty] || []).push(den);
@@ -12924,6 +13002,60 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       behaviour: { qr: false, autoNN: false }, own: [],
       reading: { markdown: '' },
     };
+  }
+
+  // S209: a small worksheet to change, for an author with an empty one: a name, a verb of
+  // each kind and a sentence with each, all of it right.
+  const starterText = () => JSON.stringify({
+    compose: 1, title: 'First sentences',
+    domain: { constants: { e: 'f s' }, variables: { e: 'x y z', '<e,t>': 'P Q' } },
+    lexicon: [
+      { words: ['Frodo'], denotation: 'f' },
+      { words: ['Sam'], denotation: 's' },
+      { words: ['runs'], denotation: 'Lx.run(x)' },
+      { words: ['greets'], denotation: 'Ly.Lx.greet(x,y)' },
+    ],
+    rules: { composition: { functionApplication: true, predicateModification: true, nonBranchingNodes: true } },
+    exercises: [{ title: 'A. Names and verbs', items: [
+      { sentence: 'Frodo runs.', tree: '[.S [.DP Frodo ] [.VP runs ] ]', targets: ['run(f)'] },
+      { sentence: 'Frodo greets Sam.', tree: '[.S [.DP Frodo ] [.VP [.V greets ] [.DP Sam ] ] ]', targets: ['greet(f,s)'] },
+    ] }],
+  });
+  // A copy of a worksheet for the editor: its text, under a title that says so
+  function copyText(src, name) {
+    try { const j = JSON.parse(src); return JSON.stringify(Object.assign(j, { title: (text(j.title) || name) + ' (copy)' })); } catch (e) { return src; }
+  }
+
+  // S210: a small worksheet in a link, `/?editor=1#ws=…`, as the demo on the author's
+  // homepage makes one. Anyone can write a link, so what comes out of it is built anew
+  // from the fields named here, each a string of a bounded length; notes, hints and
+  // whatever else a file may hold do not travel.
+  function plainWorksheet(j) {
+    const str = (x, n) => (typeof x === 'string' && x.length <= n ? x : ''), list = (x, n) => (Array.isArray(x) ? x.slice(0, n) : []);
+    const types = (o) => Object.fromEntries(Object.keys(o && typeof o === 'object' ? o : {}).slice(0, 20).filter((k) => /^[a-z<>,⟨⟩]{1,60}$/.test(k) && str(o[k], 400)).map((k) => [k, o[k]]));
+    const d = (j && j.domain) || {}, comp = (j && j.rules && j.rules.composition) || {};
+    return {
+      compose: 1, title: str(j && j.title, 200),
+      domain: { multiLetterNames: true, constants: types(d.constants), variables: types(d.variables) },
+      lexicon: list(j && j.lexicon, 60).map((e) => ({ words: list(e && e.words, 8).map((w) => str(w, 60)).filter(Boolean), denotation: str(e && e.denotation, 400) })).filter((e) => e.words.length),
+      rules: { composition: Object.fromEntries(['functionApplication', 'predicateModification', 'nonBranchingNodes', 'predicateAbstraction'].map((k) => [k, comp[k] === true])) },
+      exercises: list(j && j.exercises, 5).map((g) => ({ title: str(g && g.title, 200), items: list(g && g.items, 20).map((it) => ({ sentence: str(it && it.sentence, 300), tree: str(it && it.tree, 2000) })).filter((it) => it.tree) })),
+    };
+  }
+  // The part of the address after the #
+  function toLink(state) {
+    const bytes = new TextEncoder().encode(JSON.stringify(plainWorksheet(JSON.parse(generateJSON(state)))));
+    let s = ''; bytes.forEach((b) => { s += String.fromCharCode(b); });
+    return '#ws=' + btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  // The worksheet's text, '' for a link that cannot be read, and null for another link
+  function fromLink(hash) {
+    const m = /^#ws=([\w-]*)$/.exec(hash || ''); if (!m) return /^#ws=/.test(hash || '') ? '' : null;
+    if (m[1].length > 60000) return '';
+    try {
+      const s = atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), j = plainWorksheet(JSON.parse(new TextDecoder().decode(Uint8Array.from(s, (c) => c.charCodeAt(0)))));
+      return j.lexicon.length || j.exercises.some((g) => g.items.length) ? JSON.stringify(j) : '';
+    } catch (e) { return ''; }
   }
 
   function fromJSON(j) {
@@ -14069,7 +14201,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   }
 
   window.ComposeAuthoring = {
-    STD_E_CONSTS, defaultVars, normType, typeValid, genId, emptyTree, emptyGroup, emptyState, moveTree, wordsIn, allOps, SL_COMP_KEYS,
+    STD_E_CONSTS, defaultVars, normType, typeValid, genId, emptyTree, emptyGroup, emptyState, starterText, copyText, toLink, fromLink, moveTree, wordsIn, allOps, SL_COMP_KEYS,
     openWorksheet, writeWorksheet, generateJSON, worksheetSet, placeIn, allowedOn, opsOf, idiomOf, hasBuiltInRules, hasContent, signature,
     meaningsOf, printMeaning, scopeName, writeTarget, checkTargets, routesMissing, routeIssues, checkBrackets, diagnoseTree, diagnoseRow, nearestWord, replaceWord,
     treeSpans, treePicture, treePlaces, pathAtCaret, chooseNode, joinNodes, renameNode, liftNode, dropNodes, labelsIn,
@@ -14221,6 +14353,7 @@ const linksOff = () => document.documentElement.getAttribute("data-links") === "
     if (lit.length) off();
   });
 })();
+const asText = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
 function Notation({ ast, src, type, className, syntax, mode }) {
   const node = React.useMemo(() => {
     if (ast) return ast;
@@ -14238,7 +14371,7 @@ function Notation({ ast, src, type, className, syntax, mode }) {
     return null;
   }, [ast, src, syntax]);
   const html = React.useMemo(
-    () => node ? E.toLinkedHTML(node, mode) : '<span class="lx-const">' + (src || "") + "</span>",
+    () => node ? E.toLinkedHTML(node, mode) : '<span class="lx-const">' + asText(src || "") + "</span>",
     [node, src, mode]
   );
   const spoken = React.useMemo(() => {
@@ -17976,7 +18109,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     if (live) return { kind: "info", text: live };
     if (writeFb) return { kind: "bad", text: "Not accepted. " + writeFb.msg };
     if (fb) {
-      const lead = fb.kind === "good" ? "Correct. " : fb.kind === "bad" ? "Not accepted. " : "";
+      const lead = fb.kind === "good" ? /^Correct\b/.test(txt(fb.msg, "")) ? "" : "Correct. " : fb.kind === "bad" ? "Not accepted. " : "";
       return { kind: fb.kind, text: lead + txt(fb.msg, "") };
     }
     if (shown) return { kind: "info", text: "Looking at a reading you found: " + Rd.nameOf(problem, set, shown.t) + ". " + shownHow + "." };
@@ -18915,16 +19048,59 @@ function CodeText({ children, gloss }) {
 function FeIssue({ issue, onFix, id }) {
   return /* @__PURE__ */ React.createElement("div", { className: "fe-msg " + issue.level, id }, /* @__PURE__ */ React.createElement("span", { className: "fe-msg-ico" }, ico(issue.level === "info" ? "info" : "alert-triangle", 13)), /* @__PURE__ */ React.createElement("span", { className: "fe-msg-text" }, /* @__PURE__ */ React.createElement(CodeText, { gloss: true }, issue.msg)), issue.fixes && /* @__PURE__ */ React.createElement("span", { className: "fe-msg-fixes" }, issue.fixes.map((f) => /* @__PURE__ */ React.createElement("button", { key: f.label, type: "button", className: "fe-msg-fix", onClick: () => onFix(f) }, /* @__PURE__ */ React.createElement(CodeText, null, f.label)))));
 }
-function RulesPanel({ rules, shifts, behaviour, ops, idiom, setRules, setShifts, setBehaviour, own, setOwn, trialSet, onOwn }) {
+function FeMenu({ name, title, cls, items, children }) {
+  const [open, setOpen] = useState(false);
+  const ref = React.useRef(null);
+  React.useEffect(() => {
+    if (!open) return;
+    const away = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    };
+    const esc = (e) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        setOpen(false);
+        ref.current.querySelector("button").focus();
+      }
+    };
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", esc, true);
+    const first = ref.current.querySelector('[role="menuitem"]:not(:disabled)');
+    if (first) first.focus();
+    return () => {
+      document.removeEventListener("mousedown", away);
+      document.removeEventListener("keydown", esc, true);
+    };
+  }, [open]);
+  const onKey = (e) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    const all = Array.from(ref.current.querySelectorAll('[role="menuitem"]:not(:disabled)')), i = all.indexOf(document.activeElement);
+    all[(i + (e.key === "ArrowDown" ? 1 : all.length - 1)) % all.length].focus();
+  };
+  return /* @__PURE__ */ React.createElement("span", { className: "fe-file-wrap", ref }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost " + cls + (open ? " on" : ""), "aria-haspopup": "menu", "aria-expanded": open, "aria-label": name, title, onClick: () => setOpen((v) => !v) }, children), open && /* @__PURE__ */ React.createElement("div", { className: "fe-file-menu", role: "menu", "aria-label": name, onKeyDown: onKey }, items.map((it, i) => it ? /* @__PURE__ */ React.createElement("button", { key: i, type: "button", role: "menuitem", className: "fe-file-item", disabled: it.disabled, onClick: () => {
+    setOpen(false);
+    it.act();
+  } }, icoL(it.glyph, 16), /* @__PURE__ */ React.createElement("span", null, it.label, it.says && /* @__PURE__ */ React.createElement("small", null, it.says))) : /* @__PURE__ */ React.createElement("div", { key: i, className: "fe-file-sep", role: "separator" }))));
+}
+const compRules = (idiom) => idiom === "aps" ? Object.keys(F.SL_RULES).map((k) => ({ key: k, label: F.SL_RULES[k].name })).concat({ key: "nn", label: "Non-Branching Nodes" }) : [
+  { key: "fa", label: "Function Application", abbr: "FA" },
+  { key: "pm", label: "Predicate Modification", abbr: "PM" },
+  { key: "nn", label: "Non-Branching Nodes", abbr: "NN" },
+  { key: "pa", label: "Predicate Abstraction", abbr: "PA" },
+  { key: "ifa", label: "Intensional Function Application", abbr: "IFA" },
+  { key: "efa", label: "Extensionalizing Function Application", abbr: "EFA" }
+];
+const rulesOn = (idiom, rules, behaviour) => compRules(idiom).filter((c) => rules[c.key] || c.key === "pa" && behaviour.qr);
+function RulesLine({ rules, shifts, behaviour, idiom, own, trialSet, open, onOpen }) {
+  const on = rulesOn(idiom, rules, behaviour);
+  const bad = own.some((o) => Authoring.ownIssues(trialSet, o, own).some((x) => x.level === "error"));
+  const names = Sh.filter((x) => shifts[x.key]).map((x) => x.name).concat(own.filter((o) => !o.off && (o.name || "").trim()).map((o) => o.name.trim()));
+  return /* @__PURE__ */ React.createElement("div", { className: "fe-rules-line" }, /* @__PURE__ */ React.createElement("span", { className: "fe-rules-cap" }, "Rules"), /* @__PURE__ */ React.createElement("span", { className: "fe-rules-on" }, on.length ? on.map((c) => /* @__PURE__ */ React.createElement("span", { key: c.key, className: "fe-rule-abbr", title: c.abbr ? c.label : void 0 }, c.abbr || c.label)) : "None on"), idiom !== "aps" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "fe-rules-part", title: names.length ? names.join(", ") : void 0 }, !names.length ? "No type shifts" : names.length > 3 ? names.length + " type shifts" : "Type shifts: " + names.join(", "), bad && /* @__PURE__ */ React.createElement("span", { className: "fe-own-bad", title: "A type shift of this worksheet cannot be used yet" }, ico("alert-triangle", 13), /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, "one cannot be used yet"))), /* @__PURE__ */ React.createElement("span", { className: "fe-rules-part" }, behaviour.qr ? "Quantifier Raising" : "No raising")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-rules-change", "aria-expanded": open, "aria-controls": "fe-rules", onClick: onOpen }, open ? "Close" : "Change", " ", /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, open ? "\u25B4" : "\u25BE"), /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " the rules")));
+}
+function RulesPanel({ rules, shifts, behaviour, ops, idiom, setRules, setShifts, setBehaviour, own, setOwn, trialSet, onOwn, pane }) {
   const setOp = (key, val) => setRules((r) => ({ ...r, ops: { ...ops, [key]: val } }));
-  const COMP = idiom === "aps" ? Object.keys(F.SL_RULES).map((k) => ({ key: k, label: F.SL_RULES[k].name })).concat({ key: "nn", label: "Non-Branching Nodes" }) : [
-    { key: "fa", label: "Function Application", abbr: "FA" },
-    { key: "pm", label: "Predicate Modification", abbr: "PM" },
-    { key: "nn", label: "Non-Branching Nodes", abbr: "NN" },
-    { key: "pa", label: "Predicate Abstraction", abbr: "PA" },
-    { key: "ifa", label: "Intensional Function Application", abbr: "IFA" },
-    { key: "efa", label: "Extensionalizing Function Application", abbr: "EFA" }
-  ];
+  const COMP = compRules(idiom);
   const BEH = [
     { key: "qr", label: "Quantifier Raising" },
     { key: "autoNN", label: "Auto-resolve non-branching" }
@@ -18934,10 +19110,10 @@ function RulesPanel({ rules, shifts, behaviour, ops, idiom, setRules, setShifts,
     (shGroups[s.group] = shGroups[s.group] || []).push(s);
   });
   const [openGrps, setOpenGrps] = useState(() => Object.fromEntries(Object.keys(shGroups).map((g) => [g, false])));
-  return /* @__PURE__ */ React.createElement("div", { className: "fe-rules-panel" }, /* @__PURE__ */ React.createElement("div", { className: "fe-section-head" }, "Composition Rules"), COMP.map((c) => {
+  return /* @__PURE__ */ React.createElement("div", { id: "fe-rules", ...pane.attrs, className: "fe-rules-panel" + (pane.off ? " is-off" : "") }, /* @__PURE__ */ React.createElement("div", { className: "fe-rules-sec" }, /* @__PURE__ */ React.createElement("div", { className: "fe-section-head" }, "Composition Rules"), COMP.map((c) => {
     const forced = c.key === "pa" && behaviour.qr, on = !!rules[c.key] || forced;
     return /* @__PURE__ */ React.createElement("label", { key: c.key, className: "fe-rule-row" + (on ? " on" : ""), title: forced ? "Quantifier Raising needs Predicate Abstraction, so it is on." : void 0 }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: on, disabled: forced, onChange: (e) => setRules((r) => ({ ...r, [c.key]: e.target.checked })) }), c.abbr && /* @__PURE__ */ React.createElement("span", { className: "fe-rule-abbr" }, c.abbr), /* @__PURE__ */ React.createElement("span", { className: "fe-rule-label" }, c.label));
-  }), idiom === "aps" && /* @__PURE__ */ React.createElement("div", { className: "fe-dom-hint" }, "This worksheet is composed by the rules of ", /* @__PURE__ */ React.createElement("i", null, "A Course in Semantics"), ", which has no type shifts and no raising."), idiom !== "aps" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "fe-section-head", style: { marginTop: 16 } }, "Type Shifting"), Object.entries(shGroups).map(([grp, list]) => {
+  }), idiom === "aps" && /* @__PURE__ */ React.createElement("div", { className: "fe-dom-hint" }, "This worksheet is composed by the rules of ", /* @__PURE__ */ React.createElement("i", null, "A Course in Semantics"), ", which has no type shifts and no raising.")), idiom !== "aps" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "fe-rules-sec" }, /* @__PURE__ */ React.createElement("div", { className: "fe-section-head" }, "Type Shifting"), Object.entries(shGroups).map(([grp, list]) => {
     const onN = list.filter((s) => shifts[s.key]).length;
     return /* @__PURE__ */ React.createElement("div", { key: grp, className: "fe-shift-group" }, /* @__PURE__ */ React.createElement("div", { className: "fe-shift-grp-hdr" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-sg-open", "aria-expanded": !!openGrps[grp], onClick: () => setOpenGrps((o) => ({ ...o, [grp]: !o[grp] })) }, /* @__PURE__ */ React.createElement("span", { className: "fe-sg-name" }, grp), /* @__PURE__ */ React.createElement("span", { className: "fe-sg-count" }, onN, "/", list.length), /* @__PURE__ */ React.createElement("span", { className: "fe-sg-arrow", "aria-hidden": "true" }, openGrps[grp] ? "\u25BE" : "\u25B8")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-sg-all", "aria-label": (onN === list.length ? "Switch off all: " : "Switch on all: ") + grp, title: onN === list.length ? "Switch all off" : "Switch all on", onClick: () => {
       const allOn = onN === list.length;
@@ -18950,10 +19126,10 @@ function RulesPanel({ rules, shifts, behaviour, ops, idiom, setRules, setShifts,
   }), own.map((o, i) => {
     const bad = Authoring.ownIssues(trialSet, o, own).some((x) => x.level === "error"), name = (o.name || "").trim() || "No name yet";
     return /* @__PURE__ */ React.createElement("div", { key: o.id, className: "fe-own-row" + (bad ? " err" : o.off ? "" : " on"), "data-own": i }, /* @__PURE__ */ React.createElement("label", { className: "fe-shift-row" + (o.off ? "" : " on") }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !o.off, onChange: (e) => setOwn((l) => l.map((x, k) => k === i ? { ...x, off: e.target.checked ? void 0 : true } : x)) }), /* @__PURE__ */ React.createElement("span", { className: "fe-shift-name" }, name)), bad && /* @__PURE__ */ React.createElement("span", { className: "fe-own-bad", title: "This type shift cannot be used yet" }, ico("alert-triangle", 13), /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, "cannot be used yet")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-own-edit", "aria-label": "Change " + name, title: "Change", onClick: () => onOwn(i) }, ico("edit-3", 14)));
-  }), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-add-btn fe-own-add", onClick: () => onOwn(-1) }, "+ Define a type shift"), /* @__PURE__ */ React.createElement("div", { className: "fe-section-head", style: { marginTop: 16 } }, "Behaviour"), BEH.map((b) => /* @__PURE__ */ React.createElement("label", { key: b.key, className: "fe-rule-row" + (behaviour[b.key] ? " on" : "") }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !!behaviour[b.key], onChange: (e) => setBehaviour((bh) => ({ ...bh, [b.key]: e.target.checked })) }), /* @__PURE__ */ React.createElement("span", { className: "fe-rule-label" }, b.label))), /* @__PURE__ */ React.createElement("div", { className: "fe-section-head", style: { marginTop: 16 } }, "Domain operators"), /* @__PURE__ */ React.createElement("div", { className: "fe-dom-hint" }, "The symbol palette shows the operators ticked here, in this editor and in the worksheet.", rules.ops ? "" : " They follow what the worksheet uses until a box is changed."), ["Mereology", "Presupposition"].map((grp) => /* @__PURE__ */ React.createElement("div", { key: grp, className: "fe-dom-grp" }, /* @__PURE__ */ React.createElement("div", { className: "fe-dom-grp-head" }, grp), DOMAIN_OPS.filter((o) => o.group === grp).map((o) => {
+  }), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-add-btn fe-own-add", onClick: () => onOwn(-1) }, "+ Define a type shift")), /* @__PURE__ */ React.createElement("div", { className: "fe-rules-sec" }, /* @__PURE__ */ React.createElement("div", { className: "fe-section-head" }, "Behaviour"), BEH.map((b) => /* @__PURE__ */ React.createElement("label", { key: b.key, className: "fe-rule-row" + (behaviour[b.key] ? " on" : "") }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !!behaviour[b.key], onChange: (e) => setBehaviour((bh) => ({ ...bh, [b.key]: e.target.checked })) }), /* @__PURE__ */ React.createElement("span", { className: "fe-rule-label" }, b.label)))), /* @__PURE__ */ React.createElement("div", { className: "fe-rules-sec" }, /* @__PURE__ */ React.createElement("div", { className: "fe-section-head" }, "Domain operators"), /* @__PURE__ */ React.createElement("div", { className: "fe-dom-hint" }, "The symbol palette shows the operators ticked here, in this editor and in the worksheet.", rules.ops ? "" : " They follow what the worksheet uses until a box is changed."), ["Mereology", "Presupposition"].map((grp) => /* @__PURE__ */ React.createElement("div", { key: grp, className: "fe-dom-grp" }, /* @__PURE__ */ React.createElement("div", { className: "fe-dom-grp-head" }, grp), DOMAIN_OPS.filter((o) => o.group === grp).map((o) => {
     const on = ops[o.key] !== false;
     return /* @__PURE__ */ React.createElement("label", { key: o.key, className: "fe-rule-row" + (on ? " on" : "") }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: on, onChange: (e) => setOp(o.key, e.target.checked) }), /* @__PURE__ */ React.createElement("span", { className: "fe-rule-abbr" }, o.g), /* @__PURE__ */ React.createElement("span", { className: "fe-rule-label" }, o.label));
-  })))));
+  }))))));
 }
 function VarTypesPanel({ vars, setVars }) {
   const rows = vars && vars.length ? vars : [];
@@ -19084,7 +19260,7 @@ function ConstTypesPanel({ consts, setConsts, std }) {
     ), /* @__PURE__ */ React.createElement("span", { className: "fe-vt-badge" }, badge || (r.type ? /* @__PURE__ */ React.createElement("span", { className: "fe-type-err", title: "Unrecognised type" }, "\u2715") : null)), /* @__PURE__ */ React.createElement("button", { className: "fe-del-btn", onClick: () => del(i), title: "Remove" }, "\xD7"));
   })), /* @__PURE__ */ React.createElement("div", { className: "fe-vt-actions" }, /* @__PURE__ */ React.createElement("button", { className: "fe-vt-add", onClick: () => add("", "e") }, "+ Add constant")), /* @__PURE__ */ React.createElement("div", { className: "fe-vt-hint" }, "Declare constants and their types, as in ", /* @__PURE__ */ React.createElement("code", null, "R : <s,<s,t>>"), ". ", std === false ? "This worksheet declares only the constants listed here." : /* @__PURE__ */ React.createElement(React.Fragment, null, "The letters ", /* @__PURE__ */ React.createElement("code", null, "a"), " to ", /* @__PURE__ */ React.createElement("code", null, "s"), " (without ", /* @__PURE__ */ React.createElement("code", null, "e"), ") are entities already."), " A type set in the lexicon\u2019s Type column overrides this.")));
 }
-function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, trialSet, goTo, onBring }) {
+function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, trialSet, goTo, onBring, pane }) {
   const tableRef = React.useRef(null);
   React.useEffect(() => {
     if (!goTo || !goTo.n) return;
@@ -19095,8 +19271,25 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, tria
       el.focus({ preventScroll: true });
     }
   }, [goTo && goTo.n]);
+  const toRow = React.useRef(-1);
+  const field = (i, sel) => tableRef.current.querySelector('[data-row="' + i + '"] ' + sel);
+  React.useLayoutEffect(() => {
+    const el = toRow.current >= 0 && field(toRow.current, ".fe-lex-word");
+    if (!el) return;
+    toRow.current = -1;
+    el.focus();
+  }, [lex]);
   function addRow() {
+    toRow.current = lex.length;
     setLex((l) => [...l, { word: "", den: "" }]);
+  }
+  function onEnter(e, i) {
+    if (e.key !== "Enter" || e.nativeEvent.isComposing || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    e.preventDefault();
+    const den = e.currentTarget.classList.contains("fe-lex-word") && field(i, ".fe-lex-den"), next = field(i + 1, ".fe-lex-word");
+    if (den) den.focus();
+    else if (next) next.focus();
+    else if (lex[i].word.trim() || lex[i].den.trim()) addRow();
   }
   function delRow(i) {
     setLex((l) => l.filter((_, j) => j !== i));
@@ -19119,7 +19312,7 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, tria
       return [...base, ...items.map((it) => ({ word: it.word, den: it.den }))];
     });
   }
-  return /* @__PURE__ */ React.createElement("div", { className: "fe-lex-panel" }, /* @__PURE__ */ React.createElement("div", { className: "fe-panel-head" }, /* @__PURE__ */ React.createElement("span", null, "Lexicon"), /* @__PURE__ */ React.createElement("div", { className: "fe-lex-head-actions" }, /* @__PURE__ */ React.createElement("details", { className: "fe-tpl" }, /* @__PURE__ */ React.createElement("summary", { className: "fe-add-btn" }, "+ Templates"), /* @__PURE__ */ React.createElement("div", { className: "fe-tpl-menu" }, LEX_TEMPLATES.map((grp) => /* @__PURE__ */ React.createElement("div", { key: grp.group, className: "fe-tpl-group" }, /* @__PURE__ */ React.createElement("div", { className: "fe-tpl-grp-title" }, grp.group, /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { ...pane.attrs, className: "fe-lex-panel" + (pane.off ? " is-off" : "") }, /* @__PURE__ */ React.createElement("div", { className: "fe-panel-head" }, /* @__PURE__ */ React.createElement("span", null, "Lexicon"), /* @__PURE__ */ React.createElement("div", { className: "fe-lex-head-actions" }, /* @__PURE__ */ React.createElement("details", { className: "fe-tpl" }, /* @__PURE__ */ React.createElement("summary", { className: "fe-add-btn" }, "+ Templates"), /* @__PURE__ */ React.createElement("div", { className: "fe-tpl-menu" }, LEX_TEMPLATES.map((grp) => /* @__PURE__ */ React.createElement("div", { key: grp.group, className: "fe-tpl-group" }, /* @__PURE__ */ React.createElement("div", { className: "fe-tpl-grp-title" }, grp.group, /* @__PURE__ */ React.createElement(
     "button",
     {
       className: "fe-tpl-all",
@@ -19154,6 +19347,8 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, tria
         className: "fe-lex-word mono",
         value: row.word,
         placeholder: "e.g. runs,run",
+        enterKeyHint: "next",
+        onKeyDown: (e) => onEnter(e, i),
         onChange: (e) => setWord(i, e.target.value),
         spellCheck: false
       }
@@ -19164,6 +19359,8 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, tria
         value: row.den,
         placeholder: "e.g. Lx.run(x)",
         "aria-describedby": issue ? "fe-row-msg-" + i : void 0,
+        enterKeyHint: "next",
+        onKeyDown: (e) => onEnter(e, i),
         onChange: (e) => setDen(i, e.target.value),
         spellCheck: false
       }
@@ -19176,6 +19373,8 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, tria
         disabled: row.kind !== void 0,
         placeholder: entry && !entry.err && entry.type ? E.typeToStr(entry.type) : "type",
         title: "Declare this entry's type. For a bare-constant denotation this registers the constant at that type, overriding the Constants panel.",
+        enterKeyHint: "next",
+        onKeyDown: (e) => onEnter(e, i),
         onChange: (e) => setType(i, e.target.value),
         spellCheck: false
       }
@@ -19195,7 +19394,7 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, tria
       if (f.type) setType(i, f.type);
       else if (f.choose) setLex((l) => Authoring.offerChoice(l, f.choose, true));
     } }), several > 0 && /* @__PURE__ */ React.createElement("div", { className: "fe-lex-writes fe-lex-several" }, /* @__PURE__ */ React.createElement("span", null, "One of ", several, " entries for ", w0, ". Students choose between them in the tree."), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: () => setLex((l) => row.word.split(",").map((w) => w.trim()).filter(Boolean).reduce((a, w) => Authoring.offerChoice(a, w, false), l)) }, "Offer no choice")));
-  })), /* @__PURE__ */ React.createElement("div", { className: "fe-lex-hint" }, "Separate synonyms with commas: ", /* @__PURE__ */ React.createElement("code", null, "runs,run"), ". Use ", /* @__PURE__ */ React.createElement("code", null, "L"), "=\u03BB, ", /* @__PURE__ */ React.createElement("code", null, "A"), "=\u2200, ", /* @__PURE__ */ React.createElement("code", null, "E"), "=\u2203, ", /* @__PURE__ */ React.createElement("code", null, "&"), "=\u2227, ", /* @__PURE__ */ React.createElement("code", null, "V"), "=\u2228, ", /* @__PURE__ */ React.createElement("code", null, "~"), "=\xAC, ", /* @__PURE__ */ React.createElement("code", null, "->"), "=\u2192. The pencil leaves an entry for students to write."), /* @__PURE__ */ React.createElement(ConstTypesPanel, { consts, setConsts, std }), /* @__PURE__ */ React.createElement(VarTypesPanel, { vars, setVars }));
+  })), /* @__PURE__ */ React.createElement("div", { className: "fe-lex-hint" }, "Separate synonyms with commas: ", /* @__PURE__ */ React.createElement("code", null, "runs,run"), ". Enter goes to the next field, and after the last entry adds another. Use ", /* @__PURE__ */ React.createElement("code", null, "L"), "=\u03BB, ", /* @__PURE__ */ React.createElement("code", null, "A"), "=\u2200, ", /* @__PURE__ */ React.createElement("code", null, "E"), "=\u2203, ", /* @__PURE__ */ React.createElement("code", null, "&"), "=\u2227, ", /* @__PURE__ */ React.createElement("code", null, "V"), "=\u2228, ", /* @__PURE__ */ React.createElement("code", null, "~"), "=\xAC, ", /* @__PURE__ */ React.createElement("code", null, "->"), "=\u2192. The pencil leaves an entry for students to write."), /* @__PURE__ */ React.createElement(ConstTypesPanel, { consts, setConsts, std }), /* @__PURE__ */ React.createElement(VarTypesPanel, { vars, setVars }));
 }
 const DRAW_WORD = { moved: "after raising or a type shift", stops: "composition stops here", unread: "no entry in the lexicon can be read for it" };
 const typeLines = (s) => s.split(",").map((x, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: i }, i > 0 && /* @__PURE__ */ React.createElement(React.Fragment, null, ",", /* @__PURE__ */ React.createElement("wbr", null)), x));
@@ -19536,7 +19735,7 @@ function TargetRow({ id, src, many, check, set, n, onChange, onDelete }) {
   } }));
 }
 const filledTree = (t) => !!((t.tree || "").trim() || (t.instructions || "").trim());
-function ExercisesPanel({ groups, setGroups, trialSet, allow, lex, onTest, onFix, sections, folds, onRemoved }) {
+function ExercisesPanel({ groups, setGroups, trialSet, allow, lex, onTest, onFix, sections, folds, onRemoved, pane }) {
   function addGroup() {
     setGroups((g) => [...g, emptyGroup()]);
   }
@@ -19623,7 +19822,7 @@ function ExercisesPanel({ groups, setGroups, trialSet, allow, lex, onTest, onFix
   function updTree(i, k, patch) {
     setGroups((g) => g.map((x, j) => j === i ? { ...x, trees: x.trees.map((t, m) => m === k ? { ...t, ...patch } : t) } : x));
   }
-  return /* @__PURE__ */ React.createElement("div", { className: "fe-ex-panel", ref: boxRef }, /* @__PURE__ */ React.createElement("div", { className: "fe-panel-head" }, /* @__PURE__ */ React.createElement("span", null, "Exercises"), /* @__PURE__ */ React.createElement("div", { className: "fe-lex-head-actions" }, all.length > 1 && /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-foot-btn fe-fold-all", onClick: () => folds.setAll(!anyOpen) }, anyOpen ? "Fold all" : "Open all"), /* @__PURE__ */ React.createElement("label", { className: "fe-draw-switch" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: drawn, onChange: flipDrawn }), "Draw the trees"), /* @__PURE__ */ React.createElement("button", { className: "fe-add-btn", onClick: addGroup }, "+ Add exercise"))), /* @__PURE__ */ React.createElement("div", { className: "fe-groups" }, groups.map((g, i) => /* @__PURE__ */ React.createElement("div", { key: g.id || i, className: "fe-group" }, /* @__PURE__ */ React.createElement("div", { className: "fe-group-hdr" }, /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { ...pane.attrs, className: "fe-ex-panel" + (pane.off ? " is-off" : ""), ref: boxRef }, /* @__PURE__ */ React.createElement("div", { className: "fe-panel-head" }, /* @__PURE__ */ React.createElement("span", null, "Exercises"), /* @__PURE__ */ React.createElement("div", { className: "fe-lex-head-actions" }, all.length > 1 && /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-foot-btn fe-fold-all", onClick: () => folds.setAll(!anyOpen) }, anyOpen ? "Fold all" : "Open all"), /* @__PURE__ */ React.createElement("label", { className: "fe-draw-switch" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: drawn, onChange: flipDrawn }), "Draw the trees"), /* @__PURE__ */ React.createElement("button", { className: "fe-add-btn", onClick: addGroup }, "+ Add exercise"))), /* @__PURE__ */ React.createElement("div", { className: "fe-groups" }, groups.map((g, i) => /* @__PURE__ */ React.createElement("div", { key: g.id || i, className: "fe-group" }, /* @__PURE__ */ React.createElement("div", { className: "fe-group-hdr" }, /* @__PURE__ */ React.createElement(
     "input",
     {
       className: "fe-group-title",
@@ -19668,6 +19867,87 @@ function ExercisesPanel({ groups, setGroups, trialSet, allow, lex, onTest, onFix
       onDelete: () => delTree(i, k)
     }
   ))), /* @__PURE__ */ React.createElement("button", { className: "fe-add-tree-btn", onClick: () => addTree(i) }, "+ Add derivation")))));
+}
+function CopyWorksheet({ sources, loadSource, onTake, onClose }) {
+  const [find, setFind] = useState("");
+  const [says, setSays] = useState("");
+  const boxRef = React.useRef(null), firstRef = React.useRef(null), asked = React.useRef(0);
+  useEffect(() => {
+    const opener = document.activeElement;
+    if (firstRef.current) firstRef.current.focus();
+    return () => {
+      asked.current++;
+      try {
+        if (opener && opener.focus) opener.focus();
+      } catch (e) {
+      }
+    };
+  }, []);
+  const q = find.trim().toLowerCase(), shown = (sources || []).filter((w) => !q || (w.title + " " + w.coll).toLowerCase().indexOf(q) !== -1);
+  const colls = [];
+  shown.forEach((w) => {
+    const c = colls.find((x) => x.name === w.coll);
+    if (c) c.list.push(w);
+    else colls.push({ name: w.coll, list: [w] });
+  });
+  async function take(w) {
+    const turn = ++asked.current;
+    let text = w.text;
+    if (!text) {
+      setSays("Fetching \u201C" + w.title + "\u201D\u2026");
+      try {
+        text = await loadSource(w);
+      } catch (e) {
+        if (turn === asked.current) setSays("\u201C" + w.title + "\u201D could not be fetched. Check your connection and choose it again.");
+        return;
+      }
+      if (turn !== asked.current) return;
+    }
+    const got = Authoring.openWorksheet(Authoring.copyText(text, w.title));
+    if (got.error) setSays("\u201C" + w.title + "\u201D was not opened. " + got.error);
+    else onTake(got.state);
+  }
+  return /* @__PURE__ */ React.createElement("div", { className: "pal-scrim ul-scrim", onClick: onClose }, /* @__PURE__ */ React.createElement(
+    "div",
+    {
+      className: "ul-dialog fe-bring",
+      ref: boxRef,
+      role: "dialog",
+      "aria-modal": "true",
+      "aria-label": "Copy a worksheet",
+      onClick: (e) => e.stopPropagation(),
+      onKeyDown: (e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          onClose();
+          return;
+        }
+        window.composeKeepTabIn(e, boxRef.current);
+      }
+    },
+    /* @__PURE__ */ React.createElement("div", { className: "ul-head" }, /* @__PURE__ */ React.createElement("div", { className: "ul-title" }, "Copy a worksheet"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "ul-x", "aria-label": "Close", onClick: onClose }, "\u2715")),
+    /* @__PURE__ */ React.createElement("div", { className: "fe-bring-tools" }, /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        ref: firstRef,
+        className: "fe-exp-input",
+        value: find,
+        placeholder: "Find a worksheet\u2026",
+        "aria-label": "Find a worksheet",
+        spellCheck: false,
+        onChange: (e) => setFind(e.target.value),
+        onKeyDown: (e) => {
+          if (e.key === "Enter" && !e.nativeEvent.isComposing && q && shown.length) {
+            e.preventDefault();
+            take(shown[0]);
+          }
+        }
+      }
+    )),
+    /* @__PURE__ */ React.createElement("div", { role: "status", className: "fe-bring-says" }, says || "The copy is yours to change. The original stays as it is."),
+    /* @__PURE__ */ React.createElement("div", { className: "fe-bring-list" }, colls.map((c) => /* @__PURE__ */ React.createElement("section", { key: c.name, className: "fe-copy-coll", "aria-label": c.name }, /* @__PURE__ */ React.createElement("h3", null, c.name), c.list.map((w) => /* @__PURE__ */ React.createElement("button", { key: w.key, type: "button", className: "fe-copy-row", onClick: () => take(w) }, /* @__PURE__ */ React.createElement("span", null, w.title), w.n > 0 && /* @__PURE__ */ React.createElement("small", null, w.n === 1 ? "1 derivation" : w.n + " derivations"))))), !shown.length && /* @__PURE__ */ React.createElement("div", { className: "fe-bring-none" }, q ? "No worksheet has \u201C" + find.trim() + "\u201D in its title." : "No worksheets to copy yet."))
+  ));
 }
 function BringEntries({ state, sources, loadSource, onTake, onClose }) {
   const [key, setKey] = useState("");
@@ -19913,6 +20193,7 @@ const FE_LINK = "lc2-fe-link";
 const FE_UNDO_MAX = 100;
 let feHistory = null;
 let fePlace = null;
+const SYM_FIELDS = ".fe-lex-den, .fe-tree-input, .fe-ex-panel .fe-exp-input.mono";
 const FOLD_OVER = 3, FE_SCROLLS = [".fe-body", ".fe-rules-panel", ".fe-lex-panel", ".fe-ex-panel"];
 const foldsOf = (doc, groups) => ({ doc, open: groups.reduce((n, g) => n + g.trees.length, 0) <= FOLD_OVER, by: {} });
 const draftName = (state) => (state.title || "").trim() || "Untitled worksheet";
@@ -19984,7 +20265,8 @@ function useDraft({ initialText, initialKey, fresh }) {
   }
   return { state: h.now.state, editKey: h.now.editKey, doc: h.now.doc, setState, setEditKey, undo, redo, canUndo: h.past.length > 0, canRedo: h.future.length > 0, replace, aside, backToAside, notice, setNotice, markSaved };
 }
-function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimize, initialText, initialKey, fresh, asPage, hosted, onLeaveHosted, onHostedSaved, onOpenHosted, onRestoreHosted, hostedUser, hostedToken, canShare, shareBusy, onShare, sources, loadSource }) {
+function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimize, initialText, initialKey, fresh, asPage, hosted, onLeaveHosted, onHostedSaved, onOpenHosted, onRestoreHosted, hostedUser, hostedToken, canShare, shareBusy, onShare, sources, loadSource, files }) {
+  const phone = !asPage;
   const draft = useDraft({ initialText, initialKey, fresh });
   const { state, setState, editKey, setEditKey, undo, redo } = draft;
   useEffect(() => {
@@ -19997,51 +20279,6 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
     save(FE_LINK, { doc: draft.doc, editKey: editKey || null, ...tie });
   }, [draft.doc, editKey, hosted, hostedUser]);
   const [savedFlash, setSavedFlash] = useState(false);
-  const [fileOpen, setFileOpen] = useState(false);
-  const fileRef = React.useRef(null);
-  React.useEffect(() => {
-    if (!fileOpen) return;
-    const away = (e) => {
-      if (fileRef.current && !fileRef.current.contains(e.target)) setFileOpen(false);
-    };
-    const esc = (e) => {
-      if (e.key === "Escape") {
-        e.stopPropagation();
-        setFileOpen(false);
-        const b = fileRef.current && fileRef.current.querySelector(".fe-file-btn");
-        if (b) b.focus();
-      }
-    };
-    document.addEventListener("mousedown", away);
-    document.addEventListener("keydown", esc, true);
-    const first = fileRef.current && fileRef.current.querySelector('[role="menuitem"]');
-    if (first) first.focus();
-    return () => {
-      document.removeEventListener("mousedown", away);
-      document.removeEventListener("keydown", esc, true);
-    };
-  }, [fileOpen]);
-  const fileItem = (label, glyph, act, cls) => /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      role: "menuitem",
-      className: "fe-file-item" + (cls ? " " + cls : ""),
-      onClick: () => {
-        setFileOpen(false);
-        act();
-      },
-      onKeyDown: (e) => {
-        if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
-        e.preventDefault();
-        const items = Array.from(e.currentTarget.parentNode.querySelectorAll('[role="menuitem"]'));
-        const i = items.indexOf(e.currentTarget);
-        items[(i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length].focus();
-      }
-    },
-    icoL(glyph),
-    label
-  );
   const { title, lex, groups, rules, shifts, behaviour } = state;
   const set = (p) => setState((s) => ({ ...s, ...p }));
   const vars = state.vars && (state.vars.length || state.base) ? state.vars : defaultVars();
@@ -20086,6 +20323,8 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
   const noTrees = groups.every((g) => g.trees.every((t) => !t.tree.trim()));
   const [goTo, setGoTo] = useState({ word: null, n: 0 });
   const rootRef = React.useRef(null);
+  const [rulesOpen, setRulesOpen] = useState(() => !!(fePlace && fePlace.doc === draft.doc && fePlace.rulesOpen));
+  const [tab, setTab] = useState(() => fePlace && fePlace.doc === draft.doc && fePlace.tab || (noTrees ? "lexicon" : "exercises"));
   const [foldState, setFoldState] = useState(() => fePlace && fePlace.doc === draft.doc ? fePlace.folds : foldsOf(draft.doc, groups));
   if (foldState.doc !== draft.doc) setFoldState(foldsOf(draft.doc, groups));
   const folds = {
@@ -20094,7 +20333,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
     setAll: (open) => setFoldState((x) => ({ ...x, open, by: {} }))
   };
   const placeNow = React.useRef(null);
-  placeNow.current = { doc: draft.doc, folds: foldState, did: placeNow.current && placeNow.current.did };
+  placeNow.current = { doc: draft.doc, folds: foldState, rulesOpen, tab, did: placeNow.current && placeNow.current.did };
   React.useLayoutEffect(() => {
     const root = rootRef.current, was = fePlace && fePlace.doc === draft.doc ? fePlace : null;
     const put = () => FE_SCROLLS.forEach((q) => {
@@ -20120,6 +20359,24 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       fePlace = { ...placeNow.current, scroll };
     };
   }, []);
+  const saveKey = React.useRef(null);
+  React.useEffect(() => {
+    const onKey = (e) => {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== "s") return;
+      e.preventDefault();
+      if (!e.repeat) saveKey.current();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+  const [titleN, setTitleN] = useState(0);
+  React.useEffect(() => {
+    const el = titleN && rootRef.current.querySelector(".fe-title-input");
+    if (el) {
+      el.focus({ preventScroll: true });
+      el.select();
+    }
+  }, [titleN]);
   React.useEffect(() => {
     if (showReading) return;
     const onKey = (e) => {
@@ -20139,35 +20396,43 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
     if (f.add) {
       setState((s) => ({ ...s, lex: s.lex.filter((l) => l.word.trim() || l.den.trim()).concat(f.add.map((w) => newRow(w, trialSet))) }));
       const open = f.add.find((w) => !newRow(w, trialSet).den) || f.add[0];
+      setTab("lexicon");
       setGoTo((g) => ({ word: open, n: g.n + 1 }));
-    } else if (f.entry) setGoTo((g) => ({ word: f.entry, n: g.n + 1 }));
-    else if (f.typeOf) setState((s) => ({ ...s, lex: s.lex.map((l) => l.word.split(",").some((w) => w.trim() === f.typeOf) ? { ...l, type: f.type } : l) }));
+    } else if (f.entry) {
+      setTab("lexicon");
+      setGoTo((g) => ({ word: f.entry, n: g.n + 1 }));
+    } else if (f.typeOf) setState((s) => ({ ...s, lex: s.lex.map((l) => l.word.split(",").some((w) => w.trim() === f.typeOf) ? { ...l, type: f.type } : l) }));
     else if (f.choose) setState((s) => ({ ...s, lex: Authoring.offerChoice(s.lex, f.choose, true) }));
     else if (f.shift && /^own-/.test(f.shift)) setState((s) => ({ ...s, own: (s.own || []).map((o) => "own-" + o.id === f.shift ? { ...o, off: void 0 } : o) }));
     else if (f.shift) setState((s) => ({ ...s, shifts: { ...s.shifts, [f.shift]: true } }));
     else if (f.rules) setState((s) => ({ ...s, rules: { ...s.rules, ...Object.fromEntries(f.rules.filter((k) => k !== "qr").map((k) => [k, true])) }, behaviour: f.rules.indexOf("qr") !== -1 ? { ...s.behaviour, qr: true } : s.behaviour }));
   }
+  const flash = () => {
+    setSavedFlash(true);
+    clearTimeout(flash._t);
+    flash._t = setTimeout(() => setSavedFlash(false), 1700);
+  };
+  const nameNow = () => (title || "").trim() || "Untitled exercise";
   function saveToLibrary() {
-    if (!onSaveToLibrary) return;
-    const text = generateJSON(state);
-    const t = (title || "").trim() || "Untitled exercise";
-    const key = onSaveToLibrary({ title: t, text, editKey });
+    const key = onSaveToLibrary({ title: nameNow(), text: generateJSON(state), editKey });
     if (!key) return;
     setEditKey(key);
     draft.markSaved(state);
-    setSavedFlash(true);
-    clearTimeout(saveToLibrary._t);
-    saveToLibrary._t = setTimeout(() => setSavedFlash(false), 1700);
+    flash();
+  }
+  function keepCopy() {
+    if (onSaveToLibrary({ title: nameNow(), text: generateJSON(state), editKey: null })) draft.setNotice({ kind: "text", msg: "A copy of \u201C" + nameNow() + "\u201D is in My worksheets. Save still goes to \u201C" + hosted.title + "\u201D." });
   }
   function loadIntoApp() {
-    if (!onLoadIntoApp) return;
-    const text = generateJSON(state);
-    const t = (title || "").trim() || "Untitled exercise";
     draft.markSaved(state);
-    const key = onLoadIntoApp({ title: t, text, editKey });
-    if (key) setEditKey(key);
-    else save(FE_SAVED, null);
+    const key = onLoadIntoApp({ title: nameNow(), text: generateJSON(state), editKey: hosted ? null : editKey, stay: hosted ? editKey : void 0 });
+    if (!key) save(FE_SAVED, null);
+    else if (!hosted) setEditKey(key);
   }
+  const savedAs = React.useMemo(() => {
+    const stamp = Authoring.contentStamp, was = hosted ? hosted.base && hosted.base.key === editKey ? hosted.base.stamp : null : editKey ? stamp((files || []).find((f) => f.key === editKey)) : null;
+    return was === null ? "never" : was === stamp({ text: generateJSON(state) }) ? "saved" : "changed";
+  }, [state, hosted, editKey, files]);
   async function share() {
     const key = await onShare({ text: generateJSON(state), title, editKey });
     if (key) {
@@ -20179,6 +20444,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
   const [checking, setChecking] = useState(false);
   const letGo = React.useRef("");
   const [bring, setBring] = useState(false);
+  const [copying, setCopying] = useState(false);
   const [ownAt, setOwnAt] = useState(null);
   const own = state.own || [];
   const findings = (items) => JSON.stringify(items.map((x) => [x.kind, x.msg]));
@@ -20190,12 +20456,17 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       if (!items.length || findings(items) === letGo.current) {
         setCheck(null);
         go();
-      } else setCheck({ then: { label, go, items }, n: Date.now() });
+        return;
+      }
+      setShowReading(false);
+      setCheck({ then: { label, go, items }, n: Date.now() });
     });
   }
   const goRef = React.useRef({});
   goRef.current = { share, save: saveToServer };
   function goToPlace(at) {
+    if (at.row !== void 0) setTab("lexicon");
+    else if (at.tree || at.group !== void 0) setTab("exercises");
     if (at.shift !== void 0) {
       setOwnAt(at.shift);
       return;
@@ -20233,8 +20504,8 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
     draft.backToAside();
     if (hosted && onLeaveHosted) onLeaveHosted();
   }
-  function minimize() {
-    if (onMinimize) onMinimize({ title: (title || "").trim() || "Untitled exercise", editKey });
+  function leave() {
+    if (!phone && Authoring.hasContent(state)) onMinimize({ title: nameNow(), editKey });
     else onClose();
   }
   const [srvMsg, setSrvMsg] = useState(null);
@@ -20256,7 +20527,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
         save(FE_LINK, { doc: draft.doc, editKey: null, hosted: null, user: null });
         setEditKey(null);
         if (onLeaveHosted) onLeaveHosted();
-        setSrvMsg({ kind: "err", msg: "Not saved: this version is no longer on the server. The worksheet is kept here as a draft, and Host & get code makes a new version of it." });
+        setSrvMsg({ kind: "err", msg: "Not saved: this version is no longer on the server. The worksheet is kept here as a draft, and Host & get code, under Share, makes a new version of it." });
         setSrvBusy(false);
         return;
       }
@@ -20301,9 +20572,9 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       setEditKey(key);
       draft.markSaved(state);
       if (onHostedSaved) onHostedSaved({ key, stamp: mine });
-      setSrvMsg({ kind: "ok", msg: (idx >= 0 ? "Saved" : "Added as a new worksheet") + ", live for students at /v/" + H.slug });
+      flash();
     } catch (err) {
-      setSrvMsg({ kind: "err", msg: "Save to server failed: " + (err.message || "unknown error") });
+      setSrvMsg({ kind: "err", msg: "Not saved: " + (err.message || "unknown error") });
     }
     setSrvBusy(false);
   }
@@ -20331,6 +20602,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       }
       const n = got.leftOut;
       draft.replace(got.state, n ? "This Lambda Calculator file was rewritten as a COMPOSE worksheet. " + (n === 1 ? "One exercise" : n + " exercises") + " on types and conversion " + (n === 1 ? "was" : "were") + " left out." : void 0);
+      setTab("exercises");
     };
     inp.click();
   }
@@ -20345,65 +20617,123 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
   function testFirst() {
     for (let i = 0; i < groups.length; i++) for (let k = 0; k < groups[i].trees.length; k++) if (groups[i].trees[k].tree.trim()) return test(i, k);
   }
-  const body = /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "fe-header" }, asPage && /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-page-back", onClick: onClose, title: "Back to practice", "aria-label": "Back to practice" }, "\u2039"), /* @__PURE__ */ React.createElement("div", { className: "fe-header-left" }, /* @__PURE__ */ React.createElement("div", { className: "fe-header-title" }, asPage && /* @__PURE__ */ React.createElement("div", { className: "fe-page-kicker" }, /* @__PURE__ */ React.createElement("span", { className: "fe-page-kicker-label" }, "Worksheet editor", hosted ? " \xB7 " + hosted.title : ""), /* @__PURE__ */ React.createElement("span", { className: "fe-page-status" + (srvMsg ? srvMsg.kind === "ok" ? " ok" : " err" : savedFlash ? " ok" : ""), role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("span", { className: "fe-status-dot", "aria-hidden": "true" }), srvMsg ? srvMsg.kind === "conflict" ? "Not saved" : srvMsg.msg : savedFlash ? "Saved" : editKey ? "Editing a saved worksheet" : "Draft, kept in this browser")), /* @__PURE__ */ React.createElement(
-    "input",
-    {
-      className: "fe-title-input",
-      value: title,
-      placeholder: "Worksheet title\u2026",
-      onChange: (e) => set({ title: e.target.value })
+  const [typing, setTyping] = useState(false);
+  React.useEffect(() => {
+    if (!phone) return;
+    const root = rootRef.current, box = root.parentNode, vv = window.visualViewport;
+    const at = () => {
+      const el = document.activeElement;
+      setTyping(!!el && root.contains(el) && el.matches(SYM_FIELDS));
+    };
+    const out = () => setTimeout(() => {
+      if (rootRef.current) at();
+    }, 0);
+    const fit = () => {
+      const up = vv && vv.scale === 1 && vv.height < window.innerHeight * 0.85;
+      box.style.top = up ? Math.round(vv.offsetTop) + "px" : "";
+      box.style.height = up ? Math.round(vv.height) + "px" : "";
+      box.style.bottom = up ? "auto" : "";
+    };
+    root.addEventListener("focusin", at);
+    root.addEventListener("focusout", out);
+    if (vv) {
+      vv.addEventListener("resize", fit);
+      vv.addEventListener("scroll", fit);
     }
-  ))), /* @__PURE__ */ React.createElement("div", { className: "fe-header-right" }, /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      className: "btn-ghost fe-save-lib-btn" + (savedFlash ? " saved" : ""),
-      onClick: saveToLibrary,
-      disabled: !trialSet || noTrees,
-      title: "Save into My worksheets so you can name, group, reuse and export it"
-    },
-    savedFlash ? "\u2713 Saved" : editKey ? /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("refresh-cw"), "Update in library") : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("save"), "Save to library")
-  ), /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      className: "btn btn-primary fe-load-app-btn",
-      onClick: loadIntoApp,
-      disabled: !trialSet || noTrees,
-      title: "Load this worksheet into the app as a selectable exercise and open it for testing"
-    },
-    icoL("play"),
-    "Load into app"
-  ), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: () => setShowReading(true), title: "Attach or edit notes (Markdown) and link sections to exercises" }, icoL("file-text"), "Notes", reading.markdown && reading.markdown.trim() ? /* @__PURE__ */ React.createElement("span", { className: "fe-reading-dot" }) : null), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost fe-check-btn" + (check ? " on" : ""), "aria-expanded": !!check, title: "Look through the whole worksheet for what would stop a student", onClick: () => setCheck((c) => c ? null : { n: Date.now() }) }, icoL("check-circle"), "Check"), /* @__PURE__ */ React.createElement("span", { className: "fe-undo" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "icon-btn", onClick: undo, disabled: !draft.canUndo, "aria-label": "Undo", title: "Undo (\u2318Z)" }, ico("corner-up-left", 15)), /* @__PURE__ */ React.createElement("button", { type: "button", className: "icon-btn", onClick: redo, disabled: !draft.canRedo, "aria-label": "Redo", title: "Redo (\u21E7\u2318Z)" }, ico("corner-up-right", 15))), /* @__PURE__ */ React.createElement("span", { className: "fe-file-wrap", ref: fileRef }, /* @__PURE__ */ React.createElement(
+    return () => {
+      root.removeEventListener("focusin", at);
+      root.removeEventListener("focusout", out);
+      if (vv) {
+        vv.removeEventListener("resize", fit);
+        vv.removeEventListener("scroll", fit);
+      }
+    };
+  }, []);
+  const cannot = !trialSet || noTrees, waits = cannot ? "Give an exercise a tree first" : null;
+  const short = phone && hosted;
+  const status = srvBusy ? "Saving\u2026" : srvMsg ? "Not saved" : savedAs === "changed" ? "Changes not saved" : savedAs === "saved" ? short ? "Saved" : hosted ? "Saved, live for students" : "Saved in My worksheets" : hosted ? short ? "Not saved yet" : "Not saved to the class yet" : "Draft, kept in this browser";
+  const statusLine = /* @__PURE__ */ React.createElement("span", { className: "fe-page-status" + (srvBusy ? "" : srvMsg ? " err" : savedAs === "saved" ? " ok" : ""), role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("span", { className: "fe-status-dot", "aria-hidden": "true" }), status);
+  const titleField = /* @__PURE__ */ React.createElement("input", { className: "fe-title-input", value: title, "aria-label": "Worksheet title", placeholder: "Worksheet title\u2026", onChange: (e) => set({ title: e.target.value }) });
+  const hasNotes = !!(reading.markdown && reading.markdown.trim());
+  const doCheck = () => setCheck((c) => c ? null : { n: Date.now() });
+  const host = { label: "Host & get code", glyph: "share", says: "Puts the worksheet on the server and gives the code and link for students", disabled: shareBusy || checking || noTrees, act: () => checked("Host & get code", () => goRef.current.share()) };
+  const fileItems = [
+    { label: "New worksheet", glyph: "plus", act: () => {
+      draft.replace(emptyState());
+      setTab("lexicon");
+    } },
+    { label: "Copy a worksheet\u2026", glyph: "copy", act: () => setCopying(true), disabled: !(sources || []).length },
+    { label: "Import a worksheet\u2026", glyph: "upload", act: doImport },
+    null,
+    ...hosted ? [{ label: "Keep a copy in My worksheets", glyph: "save", act: keepCopy, disabled: cannot }] : [],
+    { label: "Open in the app", glyph: "play", act: loadIntoApp, disabled: cannot },
+    { label: "Download as .json", glyph: "download", act: doExport },
+    ...draft.aside ? [null, { label: "Go back to \u201C" + draftName(draft.aside).slice(0, 28) + "\u201D", glyph: "corner-up-left", act: goBack }] : []
+  ];
+  const undoButtons = /* @__PURE__ */ React.createElement("span", { className: "fe-undo" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "icon-btn", onClick: undo, disabled: !draft.canUndo, "aria-label": "Undo", title: "Undo (\u2318Z)" }, ico("corner-up-left", 15)), /* @__PURE__ */ React.createElement("button", { type: "button", className: "icon-btn", onClick: redo, disabled: !draft.canRedo, "aria-label": "Redo", title: "Redo (\u21E7\u2318Z)" }, ico("corner-up-right", 15)));
+  const checkButton = /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost fe-check-btn" + (check ? " on" : ""), "aria-expanded": !!check, title: "Look through the whole worksheet for what would stop a student", onClick: doCheck }, icoL("check-circle"), "Check");
+  const testButton = /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost fe-test-all", disabled: cannot, title: waits || "Open the worksheet at its first derivation, as a student gets it", onClick: testFirst }, icoL("play"), "Test");
+  const cannotSave = hosted ? srvBusy || checking : cannot;
+  const saveNow = () => hosted ? checked("Save", () => goRef.current.save()) : saveToLibrary();
+  saveKey.current = () => {
+    if (bring || copying || ownAt !== null) return;
+    if (!cannotSave) saveNow();
+    else if (!hosted) draft.setNotice({ kind: "text", msg: "Not saved yet: give an exercise a tree first. The draft is kept in this browser." });
+  };
+  const begin = (state2, where) => {
+    draft.replace(state2);
+    setTab(where || "exercises");
+    setTitleN((n) => n + 1);
+  };
+  const starts = !Authoring.hasContent(state) && /* @__PURE__ */ React.createElement("div", { className: "fe-start", role: "group", "aria-label": "Ways to start" }, /* @__PURE__ */ React.createElement("span", null, "Start with"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: () => begin(Authoring.openWorksheet(Authoring.starterText()).state) }, "A small example"), (sources || []).length > 0 && /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: () => setCopying(true) }, "A copy of a worksheet\u2026"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: doImport }, "A file\u2026"), /* @__PURE__ */ React.createElement("span", null, "or fill in the fields below."));
+  const saveButton = /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
-      className: "btn-ghost fe-file-btn" + (fileOpen ? " on" : ""),
-      "aria-haspopup": "menu",
-      "aria-expanded": fileOpen,
-      title: "Start a new worksheet, import one, or download this one as .json",
-      onClick: () => setFileOpen((v) => !v)
+      className: "btn btn-primary fe-save-btn",
+      disabled: cannotSave,
+      onClick: saveNow,
+      title: hosted ? "Save into \u201C" + hosted.title + "\u201D (\u2318S). Students see the change at once" : waits || "Save into My worksheets, in this browser (\u2318S)"
     },
-    icoL("folder"),
-    "File ",
-    /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u25BE")
-  ), fileOpen && /* @__PURE__ */ React.createElement("div", { className: "fe-file-menu", role: "menu", "aria-label": "File" }, fileItem("New worksheet", "plus", () => draft.replace(emptyState())), fileItem("Import a worksheet\u2026", "upload", doImport), fileItem("Download as .json", "download", doExport), draft.aside && /* @__PURE__ */ React.createElement("div", { className: "fe-file-sep", role: "separator" }), draft.aside && fileItem("Go back to \u201C" + draftName(draft.aside).slice(0, 28) + "\u201D", "corner-up-left", goBack))), hosted && /* @__PURE__ */ React.createElement(
-    "button",
+    savedFlash ? /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("check-circle"), "Saved") : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL(hosted ? "upload-cloud" : "save"), "Save")
+  );
+  const TABS = [
+    ["rules", "Rules", rulesOn(idiom, rules, behaviour).length + " on"],
+    ["lexicon", "Lexicon", lex.filter((l) => l.word.trim()).length],
+    ["exercises", "Exercises", groups.reduce((n, g) => n + g.trees.filter((t) => t.tree.trim()).length, 0)]
+  ];
+  const paneOf = (k) => phone ? { off: tab !== k, attrs: { id: "fe-pane-" + k, role: "tabpanel", "aria-labelledby": "fe-tab-" + k } } : {};
+  const onTabKey = (e) => {
+    const by = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? 2 : 0;
+    if (!by) return;
+    const k = TABS[(TABS.findIndex((x) => x[0] === tab) + by) % 3][0];
+    setTab(k);
+    document.getElementById("fe-tab-" + k).focus();
+  };
+  const rulesPanel = /* @__PURE__ */ React.createElement(
+    RulesPanel,
     {
-      className: "btn-primary fe-export-btn",
-      onClick: () => checked("Save to server", () => goRef.current.save()),
-      disabled: srvBusy || checking,
-      title: 'Save this worksheet into the hosted version "' + hosted.title + '". Students see the change immediately'
-    },
-    srvBusy ? "\u27F3 Saving\u2026" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("upload-cloud"), "Save to server")
-  ), canShare && onShare && /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      className: "btn-primary fe-share-btn",
-      disabled: shareBusy || checking || !hosted && noTrees,
-      onClick: () => hosted ? share() : checked("Host & get code", () => goRef.current.share()),
-      title: hosted ? "Show this version's unlock code and QR to share with students" : "Host this worksheet now and get its unlock code and QR in one click"
-    },
-    shareBusy ? "\u27F3 \u2026" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("share"), hosted ? "Share \xB7 code + QR" : "Host & get code")
-  ), srvMsg && srvMsg.kind !== "conflict" && /* @__PURE__ */ React.createElement("span", { className: srvMsg.kind === "ok" ? "fe-srv-ok" : "fe-srv-err", onClick: () => setSrvMsg(null) }, srvMsg.msg), /* @__PURE__ */ React.createElement("button", { className: "icon-btn", onClick: minimize, "aria-label": "Minimise editor", title: "Minimise, and keep editing later from the floating tab" }, "\u2013"), /* @__PURE__ */ React.createElement("button", { className: "icon-btn", onClick: onClose, "aria-label": "Close" }, "\u2715"))), srvMsg && srvMsg.kind === "conflict" && /* @__PURE__ */ React.createElement("div", { className: "fe-conflict", role: "alert" }, /* @__PURE__ */ React.createElement("span", null, srvMsg.msg), /* @__PURE__ */ React.createElement(
+      rules,
+      shifts,
+      behaviour,
+      ops,
+      idiom,
+      own,
+      trialSet,
+      onOwn: setOwnAt,
+      pane: paneOf("rules"),
+      setOwn: (fn) => setState((s) => ({ ...s, own: fn(s.own || []) })),
+      setRules: (v) => set({ rules: typeof v === "function" ? v(rules) : v }),
+      setShifts: (v) => set({ shifts: typeof v === "function" ? v(shifts) : v }),
+      setBehaviour: (v) => set({ behaviour: typeof v === "function" ? v(behaviour) : v })
+    }
+  );
+  const body = /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("h1", { className: "sr-only" }, "Worksheet editor", hosted ? " \xB7 " + hosted.title : ""), phone ? /* @__PURE__ */ React.createElement("div", { className: "fe-header" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-page-back", onClick: leave, "aria-label": "Leave the editor" }, ico("chevron-left", 22)), /* @__PURE__ */ React.createElement("div", { className: "fe-header-title" }, titleField, /* @__PURE__ */ React.createElement("div", { className: "fe-page-kicker" }, hosted && /* @__PURE__ */ React.createElement("span", { className: "fe-page-kicker-label" }, hosted.title), statusLine)), /* @__PURE__ */ React.createElement(FeMenu, { name: "More", cls: "fe-file-btn fe-more-btn", items: [
+    { label: hasNotes ? "Notes" : "Write notes", glyph: "file-text", act: () => setShowReading(true) },
+    ...canShare ? [hosted ? { label: "Share", glyph: "share", says: "The code, link and QR code for students", disabled: shareBusy, act: share } : host] : [],
+    null,
+    ...fileItems
+  ] }, ico("more-horizontal", 20)), saveButton) : /* @__PURE__ */ React.createElement("div", { className: "fe-header" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-page-back", onClick: leave, title: "Leave the editor. The draft is kept", "aria-label": "Leave the editor" }, "\u2039"), /* @__PURE__ */ React.createElement("div", { className: "fe-header-left" }, /* @__PURE__ */ React.createElement("div", { className: "fe-header-title" }, /* @__PURE__ */ React.createElement("div", { className: "fe-page-kicker" }, /* @__PURE__ */ React.createElement("span", { className: "fe-page-kicker-label" + (hosted ? "" : " is-plain") }, hosted ? hosted.title : "Worksheet editor"), statusLine), titleField)), /* @__PURE__ */ React.createElement("div", { className: "fe-header-right" }, undoButtons, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost", onClick: () => setShowReading(true), title: "Attach or edit notes (Markdown) and link sections to exercises" }, icoL("file-text"), "Notes", hasNotes ? /* @__PURE__ */ React.createElement("span", { className: "fe-reading-dot" }) : null), checkButton, testButton, canShare && (hosted ? /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost fe-share-btn", disabled: shareBusy, onClick: share, title: "The code, link and QR code for students" }, icoL("share"), "Share") : /* @__PURE__ */ React.createElement(FeMenu, { name: "Share", cls: "fe-share-btn", title: "Give this worksheet to students", items: [host] }, icoL("share"), "Share ", /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u25BE"))), /* @__PURE__ */ React.createElement(FeMenu, { name: "File", cls: "fe-file-btn", title: "New, import, copy and download", items: fileItems }, icoL("folder"), "File ", /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u25BE")), saveButton)), phone ? /* @__PURE__ */ React.createElement("div", { className: "fe-tabs", role: "tablist", "aria-label": "Parts of the worksheet", onKeyDown: onTabKey }, TABS.map(([k, name, n]) => /* @__PURE__ */ React.createElement("button", { key: k, type: "button", role: "tab", id: "fe-tab-" + k, "aria-selected": tab === k, "aria-controls": "fe-pane-" + k, tabIndex: tab === k ? 0 : -1, className: tab === k ? "on" : "", onClick: () => setTab(k) }, name, " ", /* @__PURE__ */ React.createElement("small", null, n)))) : /* @__PURE__ */ React.createElement(RulesLine, { rules, shifts, behaviour, idiom, own, trialSet, open: rulesOpen, onOpen: () => setRulesOpen((v) => !v) }), !phone && rulesOpen && rulesPanel, starts, srvMsg && srvMsg.kind === "err" && /* @__PURE__ */ React.createElement("div", { className: "fe-notice err", role: "alert" }, /* @__PURE__ */ React.createElement("span", { className: "fe-msg-ico" }, ico("alert-triangle", 14)), /* @__PURE__ */ React.createElement("span", { className: "fe-msg-text" }, srvMsg.msg), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-notice-x", "aria-label": "Dismiss", onClick: () => setSrvMsg(null) }, ico("x", 13))), srvMsg && srvMsg.kind === "conflict" && /* @__PURE__ */ React.createElement("div", { className: "fe-conflict", role: "alert" }, /* @__PURE__ */ React.createElement("span", null, srvMsg.msg), /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -20448,23 +20778,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
         go();
       }
     }
-  ), /* @__PURE__ */ React.createElement("div", { className: "fe-body" }, /* @__PURE__ */ React.createElement(
-    RulesPanel,
-    {
-      rules,
-      shifts,
-      behaviour,
-      ops,
-      idiom,
-      own,
-      trialSet,
-      onOwn: setOwnAt,
-      setOwn: (fn) => setState((s) => ({ ...s, own: fn(s.own || []) })),
-      setRules: (v) => set({ rules: typeof v === "function" ? v(rules) : v }),
-      setShifts: (v) => set({ shifts: typeof v === "function" ? v(shifts) : v }),
-      setBehaviour: (v) => set({ behaviour: typeof v === "function" ? v(behaviour) : v })
-    }
-  ), /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("div", { className: "fe-body" }, phone && rulesPanel, /* @__PURE__ */ React.createElement(
     LexiconPanel,
     {
       lex,
@@ -20476,7 +20790,8 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       std: state.std,
       trialSet,
       goTo,
-      onBring: () => setBring(true)
+      onBring: () => setBring(true),
+      pane: paneOf("lexicon")
     }
   ), /* @__PURE__ */ React.createElement(
     ExercisesPanel,
@@ -20490,19 +20805,10 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       onFix: applyFix,
       sections,
       folds,
-      onRemoved: removed
+      onRemoved: removed,
+      pane: paneOf("exercises")
     }
-  )), /* @__PURE__ */ React.createElement("div", { className: "fe-palette-bar" }, /* @__PURE__ */ React.createElement(SymbolPalette, { enabledOps: ops, onInsert: insertSym })), /* @__PURE__ */ React.createElement("div", { className: "fe-footer" }, /* @__PURE__ */ React.createElement("span", { className: "fe-footer-hint" }, "Trees are checked as you type, under this worksheet\u2019s rules. Test opens the worksheet as students get it."), /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }), /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", onClick: onClose }, "Close"), /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      className: "btn btn-primary",
-      disabled: !trialSet || noTrees,
-      title: "Open the worksheet at its first derivation, as a student gets it",
-      onClick: testFirst
-    },
-    icoL("play"),
-    "Test worksheet"
-  )), ownAt !== null && /* @__PURE__ */ React.createElement(
+  )), (!phone || typing) && /* @__PURE__ */ React.createElement("div", { className: "fe-palette-bar" }, /* @__PURE__ */ React.createElement(SymbolPalette, { enabledOps: ops, onInsert: insertSym })), phone && !typing && /* @__PURE__ */ React.createElement("div", { className: "fe-foot" }, undoButtons, checkButton, testButton), ownAt !== null && /* @__PURE__ */ React.createElement(
     ShiftDialog,
     {
       key: ownAt,
@@ -20519,7 +20825,10 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
         setOwnAt(null);
       }
     }
-  ), bring && /* @__PURE__ */ React.createElement(
+  ), copying && /* @__PURE__ */ React.createElement(CopyWorksheet, { sources, loadSource, onClose: () => setCopying(false), onTake: (st) => {
+    setCopying(false);
+    begin(st);
+  } }), bring && /* @__PURE__ */ React.createElement(
     BringEntries,
     {
       state: { ...state, vars },
@@ -20543,7 +20852,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
     }
   ));
   if (asPage) return /* @__PURE__ */ React.createElement("div", { className: "fe-page", ref: rootRef }, body);
-  return /* @__PURE__ */ React.createElement("div", { className: "modal-backdrop", onClick: onClose }, /* @__PURE__ */ React.createElement("div", { className: "modal fe-modal", ref: rootRef, onClick: (e) => e.stopPropagation() }, body));
+  return /* @__PURE__ */ React.createElement("div", { className: "modal-backdrop fe-full" }, /* @__PURE__ */ React.createElement("div", { className: "modal fe-modal", ref: rootRef }, body));
 }
 function UserExerciseManager({ items, fileKey, custom, instructor, onOpen, onRename, onSetGroup, onEdit, onDelete, onClearAll, onNew }) {
   const [renaming, setRenaming] = useState(null);
@@ -20866,7 +21175,7 @@ window.__composeDefaultVars = defaultVars;
         ? hold('<a class="ld-xref" data-target="' + ctx.labels[lab].anchor + '">' + ctx.labels[lab].display + '</a>', m) : m);
     }
     s = escapeHtml(s);
-    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/\*\*((?:[^*]|\*(?!\*)[^*]+\*(?!\*))+)\*\*/g, '<strong>$1</strong>'); // S205: italics may stand inside
     s = s.replace(/(^|[^*])\*([^*\s][^*]*?)\*/g, '$1<em>$2</em>');
     return put(s);
   }
@@ -22746,7 +23055,8 @@ const REF_KEYS = [
   { g: "\u2227", k: "&", n: "and" },
   { g: "\u2228", k: "V", n: "or" },
   { g: "\xAC", k: "~", n: "not" },
-  { g: "\u2192", k: "->", n: "implies" }
+  { g: "\u2192", k: "->", n: "implies" },
+  { g: "x\u2081", k: "x_1", n: "subscript" }
 ];
 function sanitizeAllowedMap(raw) {
   if (!raw || typeof raw !== "object") return {};
@@ -22919,14 +23229,23 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
     ev.preventDefault();
     setErr(null);
     setBusy(true);
+    const ask = async (url, body) => {
+      let r;
+      try {
+        r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      } catch (e) {
+        throw new Error("The server could not be reached. Check your connection and try again.");
+      }
+      if (r.status >= 500) throw new Error("The server is not answering at the moment. Try again in a few minutes.");
+      return r;
+    };
     try {
       if (mode === "register" && made.current !== email) {
         if (pw.length < 10) throw new Error("Password must be at least 10 characters.");
-        const r = await fetch(wantInvite ? "/api/compose/register" : "/api/compose/register-student", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(wantInvite ? { email, password: pw, inviteCode: code.trim() } : { email, password: pw })
-        });
+        const r = await ask(
+          wantInvite ? "/api/compose/register" : "/api/compose/register-student",
+          wantInvite ? { email, password: pw, inviteCode: code.trim() } : { email, password: pw }
+        );
         const j = await r.json().catch(() => ({}));
         if (r.status === 429) throw new Error("Many accounts are being made from this network at once. Wait a minute and try again.");
         if (!r.ok) throw new Error(j.error || j.message || "Registration failed.");
@@ -22934,11 +23253,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
       }
       let r2, j2;
       for (let n = 0; ; n++) {
-        r2 = await fetch("/api/collections/users/auth-with-password", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ identity: email, password: pw })
-        });
+        r2 = await ask("/api/collections/users/auth-with-password", { identity: email, password: pw });
         j2 = await r2.json().catch(() => ({}));
         if (r2.status !== 429 || n >= SIGNIN_WAITS.length) break;
         setWaiting(true);
@@ -22947,7 +23262,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
       }
       setWaiting(false);
       if (r2.status === 429) throw new Error("The server is still turning sign-ins away. Wait a minute and try again.");
-      if (!r2.ok || !j2.token || !j2.record) throw new Error(j2 && j2.message || "Could not sign in. Check the email and password.");
+      if (!r2.ok || !j2.token || !j2.record) throw new Error("Could not sign in. Check the email and password.");
       onAuthed({ token: j2.token, record: j2.record });
     } catch (e) {
       setWaiting(false);
@@ -23513,7 +23828,7 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
     } }, copiedWhat === v.id + ":url" ? "\u2713 copied" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("copy", 12), "copy link")), /* @__PURE__ */ React.createElement("span", { className: "vd-sep", "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-link-btn", title: "Give this version another name", onClick: (e) => {
       e.stopPropagation();
       rename(v);
-    } }, "rename"), /* @__PURE__ */ React.createElement("span", { className: "vd-sep", "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("span", null, sheets.length, " worksheet", sheets.length === 1 ? "" : "s", ", ", derivN, " derivation", derivN === 1 ? "" : "s"), /* @__PURE__ */ React.createElement("span", { className: "vd-sep", "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("span", { title: "Times the student link has been opened" }, v.opens || 0, " opens"), /* @__PURE__ */ React.createElement("span", { className: "vd-sep", "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("span", null, "updated ", String(v.updated || "").slice(0, 10)))), /* @__PURE__ */ React.createElement("div", { className: "vd-row-actions", onClick: (e) => e.stopPropagation() }, onEdit && /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Open this version's worksheets in the in-app editor", onClick: () => onEdit(v) }, icoL("edit-3", 13), "Edit"), onAssign && /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Choose which worksheets this class sees (Assign & share)", onClick: () => onAssign(v.id) }, icoL("users", 13), "Assign"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Share: QR code, link, printable handout", onClick: () => setSharing(v) }, icoL("share", 13), "Share"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn vd-del", title: "Delete this version", onClick: () => del(v) }, "\u2715"))), isOpen && /* @__PURE__ */ React.createElement("div", { className: "vd-row-body" }, sheets.map((w) => /* @__PURE__ */ React.createElement("div", { className: "vd-ws", key: w.key }, /* @__PURE__ */ React.createElement("div", { className: "vd-ws-main" }, /* @__PURE__ */ React.createElement("div", { className: "vd-ws-title" }, w.title), /* @__PURE__ */ React.createElement("div", { className: "vd-ws-meta" }, /* @__PURE__ */ React.createElement("span", { className: "mono" }, w.key), /* @__PURE__ */ React.createElement("span", { className: "vd-sep", "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("span", null, w.n, " derivation", w.n === 1 ? "" : "s"))), onEdit && /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Edit this worksheet in the app editor", onClick: () => onEdit(v, w.key) }, icoL("edit-3", 13), "Edit"))), sheets.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "vd-ws-none" }, "No worksheets yet. Open the editor and choose Save to server, or import a bundle below."), /* @__PURE__ */ React.createElement("div", { className: "vd-row-foot" }, /* @__PURE__ */ React.createElement("div", { className: "vd-code-box" }, /* @__PURE__ */ React.createElement("span", { className: "vd-code-kicker" }, "Unlock code"), /* @__PURE__ */ React.createElement("span", { className: "vd-code mono" }, v.unlockCode || "\u2014"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Copy the unlock code", onClick: () => copy(v.id + ":code", v.unlockCode || "") }, copiedWhat === v.id + ":code" ? "\u2713 copied" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("copy", 13), "Copy")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", disabled: busyId === v.id, title: "Generate a new code. The old one stops working", onClick: () => newCode(v) }, busyId === v.id ? "\u2026" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("refresh-cw", 13), "New code"))), /* @__PURE__ */ React.createElement("span", { className: "vd-flex" }), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", "data-notes-of": v.id, title: "The notes its students read in the Notes tab", onClick: () => setNoting(v) }, icoL("file-text", 13), (v.notes || "").trim() ? "Edit notes" : "Add notes"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Download the companion bundle as a file", onClick: () => window.composeDownload((v.slug || "version") + ".compose-bundle.json", JSON.stringify(v.bundle, null, 2), "application/json") }, icoL("download", 13), "bundle.json"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Import a bundle file (replaces this version's worksheets)", onClick: () => {
+    } }, "rename"), /* @__PURE__ */ React.createElement("span", { className: "vd-sep", "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("span", null, sheets.length, " worksheet", sheets.length === 1 ? "" : "s", ", ", derivN, " derivation", derivN === 1 ? "" : "s"), /* @__PURE__ */ React.createElement("span", { className: "vd-sep", "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("span", { title: "Times the student link has been opened" }, v.opens || 0, " opens"), /* @__PURE__ */ React.createElement("span", { className: "vd-sep", "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("span", null, "updated ", String(v.updated || "").slice(0, 10)))), /* @__PURE__ */ React.createElement("div", { className: "vd-row-actions", onClick: (e) => e.stopPropagation() }, onEdit && /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Open this version's worksheets in the in-app editor", onClick: () => onEdit(v) }, icoL("edit-3", 13), "Edit"), onAssign && /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Choose which worksheets this class sees (Assign & share)", onClick: () => onAssign(v.id) }, icoL("users", 13), "Assign"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Share: QR code, link, printable handout", onClick: () => setSharing(v) }, icoL("share", 13), "Share"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn vd-del", title: "Delete this version", onClick: () => del(v) }, "\u2715"))), isOpen && /* @__PURE__ */ React.createElement("div", { className: "vd-row-body" }, sheets.map((w) => /* @__PURE__ */ React.createElement("div", { className: "vd-ws", key: w.key }, /* @__PURE__ */ React.createElement("div", { className: "vd-ws-main" }, /* @__PURE__ */ React.createElement("div", { className: "vd-ws-title" }, w.title), /* @__PURE__ */ React.createElement("div", { className: "vd-ws-meta" }, /* @__PURE__ */ React.createElement("span", { className: "mono" }, w.key), /* @__PURE__ */ React.createElement("span", { className: "vd-sep", "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("span", null, w.n, " derivation", w.n === 1 ? "" : "s"))), onEdit && /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Edit this worksheet in the app editor", onClick: () => onEdit(v, w.key) }, icoL("edit-3", 13), "Edit"))), sheets.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "vd-ws-none" }, "No worksheets yet. Open the editor and choose Save, or import a bundle below."), /* @__PURE__ */ React.createElement("div", { className: "vd-row-foot" }, /* @__PURE__ */ React.createElement("div", { className: "vd-code-box" }, /* @__PURE__ */ React.createElement("span", { className: "vd-code-kicker" }, "Unlock code"), /* @__PURE__ */ React.createElement("span", { className: "vd-code mono" }, v.unlockCode || "\u2014"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Copy the unlock code", onClick: () => copy(v.id + ":code", v.unlockCode || "") }, copiedWhat === v.id + ":code" ? "\u2713 copied" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("copy", 13), "Copy")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", disabled: busyId === v.id, title: "Generate a new code. The old one stops working", onClick: () => newCode(v) }, busyId === v.id ? "\u2026" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("refresh-cw", 13), "New code"))), /* @__PURE__ */ React.createElement("span", { className: "vd-flex" }), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", "data-notes-of": v.id, title: "The notes its students read in the Notes tab", onClick: () => setNoting(v) }, icoL("file-text", 13), (v.notes || "").trim() ? "Edit notes" : "Add notes"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Download the companion bundle as a file", onClick: () => window.composeDownload((v.slug || "version") + ".compose-bundle.json", JSON.stringify(v.bundle, null, 2), "application/json") }, icoL("download", 13), "bundle.json"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Import a bundle file (replaces this version's worksheets)", onClick: () => {
       importForRef.current = v;
       if (bundleReplaceRef.current) bundleReplaceRef.current.click();
     } }, icoL("upload", 13), "Replace bundle\u2026"))));
@@ -24278,10 +24593,10 @@ function App() {
   const [libFiles, setLibFiles] = useState({});
   const libFetchRef = useRef({});
   const [pendingOpen, setPendingOpen] = useState(null);
-  const [, setLibTries] = useState(0);
+  const [libTries, setLibTries] = useState(0);
   function ensureLibKeys(keys) {
     if (!isFullBuild) return;
-    const need = (keys || []).filter((k) => k && !libFetchRef.current[k] && !(window.LC_FILES && window.LC_FILES[k]));
+    const need = (keys || []).filter((k) => k && (!libFetchRef.current[k] || libFetchRef.current[k] === "error") && !(window.LC_FILES && window.LC_FILES[k]));
     need.forEach((k) => {
       libFetchRef.current[k] = "pending";
     });
@@ -25169,6 +25484,7 @@ function App() {
     setHosted(null);
     openInEditor({ text: f ? f.text : null, key });
   }
+  const shareVid = tier !== "instructor" ? null : custom ? custom.test && hosted ? hosted.versionId : null : lib && lib.versionId || null;
   async function shareVersionById(versionId) {
     if (tier !== "instructor" || !auth || !auth.token) return;
     setShareBusy(true);
@@ -25296,10 +25612,16 @@ function App() {
   }, [LIB]);
   useEffect(() => {
     if (!pendingOpen) return;
+    if (!isMobile && pendingOpen.force && libFetchRef.current[pendingOpen.key] === "error") {
+      const w = libraryIndex.find((x) => x.key === pendingOpen.key);
+      setNetNotice((w ? "\u201C" + w.title + "\u201D" : "The worksheet") + " did not arrive. Check your connection and open it again.");
+      setPendingOpen(null);
+      return;
+    }
     if (!LIB.some((l) => l.key === pendingOpen.key)) return;
     if (pendingOpen.force || page === "practice") openWorksheetKey(pendingOpen.key, { keepSel: pendingOpen.keepSel, passive: !pendingOpen.force, home: pendingOpen.home });
     setPendingOpen(null);
-  }, [pendingOpen, LIB]);
+  }, [pendingOpen, LIB, libTries]);
   const urlCodeSeenRef = useRef(false);
   useEffect(() => {
     if (!isFullBuild) return;
@@ -25377,14 +25699,16 @@ function App() {
   useEffect(() => {
     if (!isFullBuild) return;
     if (!/[?&]editor=1/.test(window.location.search || "")) return;
+    const linked = window.ComposeAuthoring.fromLink(window.location.hash);
     try {
       const u = new URL(window.location.href);
       u.searchParams.delete("editor");
-      window.history.replaceState(window.history.state, "", u.pathname + (u.search || "") + u.hash);
+      window.history.replaceState(window.history.state, "", u.pathname + (u.search || "") + (linked === null ? u.hash : ""));
     } catch (e) {
     }
+    if (linked === "") setSaid({ text: "The worksheet in this link could not be read, so the editor has opened without it." });
     setHosted(null);
-    setEditorInit({ text: null, key: null });
+    setEditorInit({ text: linked || null, key: null });
     openEditorSurface();
   }, []);
   useEffect(() => {
@@ -26116,15 +26440,8 @@ function App() {
     const l = LIB.find((x) => x.key === key);
     const text = l && l.text || window.LC_FILES && window.LC_FILES[key] && window.LC_FILES[key].text || libFiles[key] && libFiles[key].text || null;
     const finish = (t2) => {
-      let out = t2;
-      try {
-        const obj = JSON.parse(t2);
-        obj.title = (obj.title || fallbackTitle || key) + " (copy)";
-        out = JSON.stringify(obj, null, 2);
-      } catch (e) {
-      }
       setHosted(null);
-      openInEditor({ text: out, key: null });
+      openInEditor({ text: window.ComposeAuthoring.copyText(t2, fallbackTitle || key), key: null });
     };
     if (text) {
       finish(text);
@@ -26383,7 +26700,7 @@ function App() {
       /* @__PURE__ */ React.createElement("span", { className: "ws-lib-label" }, /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, w.title), /* @__PURE__ */ React.createElement("span", { className: "ws-lib-ch" }, w.chapter)),
       /* @__PURE__ */ React.createElement("span", { className: "sb-row-note" }, w.n),
       /* @__PURE__ */ React.createElement("span", { className: "sb-ws-caret", "aria-hidden": "true" }, "\u203A")
-    )), results.mine.length + results.library.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "sb-empty-note" }, "Nothing matches \u201C", navQuery.trim(), "\u201D. Try a chapter number, or a phrase from a worksheet title.")) : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "sb-kicker" }, "Library"), renderLibrary())), /* @__PURE__ */ React.createElement("div", { className: "sb-nav" }, footRow("progress", ico("check-circle"), "Progress", grandSolved + " solved", () => {
+    )), results.mine.length + results.library.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "sb-empty-note" }, "Nothing matches \u201C", navQuery.trim(), "\u201D. Try a chapter number, or a phrase from a worksheet title.")) : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "sb-kicker" }, "Library"), renderLibrary())), renderEditorTab(), /* @__PURE__ */ React.createElement("div", { className: "sb-nav" }, footRow("progress", ico("check-circle"), "Progress", grandSolved + " solved", () => {
       setFootPop(null);
       setDrawer(null);
       setPage("progress");
@@ -26409,6 +26726,13 @@ function App() {
       /* @__PURE__ */ React.createElement("span", { className: "mode-knob" }),
       /* @__PURE__ */ React.createElement("span", { className: "mode-label" }, "Teacher")
     ), /* @__PURE__ */ React.createElement("span", { className: "sb-version", title: (BUILD.label || "COMPOSE") + (BUILD.date ? " \xB7 " + BUILD.date : "") }, BUILD.version ? "v" + BUILD.version : "")));
+  }
+  const waiting = editorMin && page !== "editor" && canAuthor && !isMobile;
+  function renderEditorTab() {
+    return waiting && /* @__PURE__ */ React.createElement("div", { className: "ed-tab" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "ed-tab-open", title: "Back to the worksheet editor", onClick: () => {
+      setDrawer(null);
+      openEditorSurface();
+    } }, /* @__PURE__ */ React.createElement("span", { className: "emp-ico" }, ico("edit-3", 16)), /* @__PURE__ */ React.createElement("span", { className: "emp-text" }, /* @__PURE__ */ React.createElement("span", { className: "emp-title" }, editorMin.title), /* @__PURE__ */ React.createElement("span", { className: "emp-sub" }, "In the editor. Press to go on"))), /* @__PURE__ */ React.createElement("button", { type: "button", className: "emp-close", "aria-label": "Put this away. The draft is kept", title: "Put this away. The draft is kept", onClick: () => setEditorMin(null) }, ico("x", 13)));
   }
   function renderRail() {
     const t2 = resumeTarget();
@@ -26479,7 +26803,7 @@ function App() {
         onClick: () => setPage("progress")
       },
       ico("check-circle", 18)
-    ), showInstr && railPop("instr", ico("briefcase", 18), "For instructors"), seesFeedback && /* @__PURE__ */ React.createElement(
+    ), waiting && /* @__PURE__ */ React.createElement("button", { type: "button", className: "rail-btn ed-rail", title: "Back to the editor: " + editorMin.title, "aria-label": "Back to the editor: " + editorMin.title, onClick: () => openEditorSurface() }, ico("edit-3", 17)), showInstr && railPop("instr", ico("briefcase", 18), "For instructors"), seesFeedback && /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -26572,7 +26896,7 @@ function App() {
         /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, ico("grid", 14)),
         /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, "QR & link")
       ));
-      const vid = lib.versionId || (hosted && hosted.versionId && !lib.classSlug ? hosted.versionId : null);
+      const vid = shareVid;
       if (tier === "instructor" && vid) return /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -26592,7 +26916,7 @@ function App() {
     if (!hasContent || !group || !problem) return null;
     const gloss = problemSummary(problem, set) || "Exercise";
     const crumb = custom ? (custom.test ? "Test \xB7 " : "") + customName : [collectionOf(lib), lib ? lib.title : null].filter(Boolean).join(" \xB7 ");
-    return /* @__PURE__ */ React.createElement("div", { className: "practice-head" }, /* @__PURE__ */ React.createElement("div", { className: "ph-main" }, /* @__PURE__ */ React.createElement("div", { className: "ph-crumb" }, crumb), /* @__PURE__ */ React.createElement("h1", { className: "ph-gloss lx" }, gloss)), /* @__PURE__ */ React.createElement("div", { className: "ph-controls" }, /* @__PURE__ */ React.createElement("div", { className: "ph-step", role: "group", "aria-label": "Exercise navigation" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "ph-arrow", disabled: flatIdx <= 0, onClick: () => gotoFlat(-1), title: "Previous exercise (J)", "aria-label": "Previous exercise (J)" }, ico("chevron-left", 20)), /* @__PURE__ */ React.createElement("button", { type: "button", className: "ph-arrow", disabled: flatIdx < 0 || flatIdx >= flatNav.length - 1, onClick: () => gotoFlat(1), title: "Next exercise (K)", "aria-label": "Next exercise (K)" }, ico("chevron-right", 20))), exPlace && /* @__PURE__ */ React.createElement(ExercisePlace, { nav: exPlace }), tier === "instructor" && hosted && hosted.versionId && /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "practice-head" }, /* @__PURE__ */ React.createElement("div", { className: "ph-main" }, /* @__PURE__ */ React.createElement("div", { className: "ph-crumb" }, crumb), /* @__PURE__ */ React.createElement("h1", { className: "ph-gloss lx" }, gloss)), /* @__PURE__ */ React.createElement("div", { className: "ph-controls" }, /* @__PURE__ */ React.createElement("div", { className: "ph-step", role: "group", "aria-label": "Exercise navigation" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "ph-arrow", disabled: flatIdx <= 0, onClick: () => gotoFlat(-1), title: "Previous exercise (J)", "aria-label": "Previous exercise (J)" }, ico("chevron-left", 20)), /* @__PURE__ */ React.createElement("button", { type: "button", className: "ph-arrow", disabled: flatIdx < 0 || flatIdx >= flatNav.length - 1, onClick: () => gotoFlat(1), title: "Next exercise (K)", "aria-label": "Next exercise (K)" }, ico("chevron-right", 20))), exPlace && /* @__PURE__ */ React.createElement(ExercisePlace, { nav: exPlace }), shareVid && /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -26600,7 +26924,7 @@ function App() {
         disabled: shareBusy,
         title: "Share this hosted worksheet: unlock code and QR",
         "aria-label": "Share \xB7 code + QR",
-        onClick: () => shareVersionById(hosted.versionId)
+        onClick: () => shareVersionById(shareVid)
       },
       shareBusy ? "\u27F3 \u2026" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("share"), "Share \xB7 code + QR")
     )));
@@ -26687,7 +27011,7 @@ function App() {
         onClick: () => setDrawer(drawer === "nav" ? null : "nav")
       },
       ico("menu", 20)
-    ), /* @__PURE__ */ React.createElement("div", { className: "tb-title-wrap" }, crumb && /* @__PURE__ */ React.createElement("span", { className: "tb-crumb" }, crumb), /* @__PURE__ */ React.createElement("span", { className: "tb-title lx" }, title)), !pushed && hasContent && flatNav.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "tb-step", role: "group", "aria-label": "Exercise navigation" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "tb-arrow", disabled: flatIdx <= 0, onClick: () => gotoFlat(-1), title: "Previous exercise (J)", "aria-label": "Previous exercise (J)" }, ico("chevron-left", 21)), exPlace && /* @__PURE__ */ React.createElement(ExercisePlace, { nav: exPlace }), /* @__PURE__ */ React.createElement("button", { type: "button", className: "tb-arrow", disabled: flatIdx < 0 || flatIdx >= flatNav.length - 1, onClick: () => gotoFlat(1), title: "Next exercise (K)", "aria-label": "Next exercise (K)" }, ico("chevron-right", 21))), pushed && /* @__PURE__ */ React.createElement("button", { type: "button", className: "tb-btn tb-back", onClick: () => setPage("practice"), title: "Back to derivations" }, "\u2039", " Derive"), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("div", { className: "tb-title-wrap" }, crumb && /* @__PURE__ */ React.createElement("span", { className: "tb-crumb" }, crumb), /* @__PURE__ */ React.createElement("span", { className: "tb-title lx" }, title)), !pushed && hasContent && flatNav.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "tb-step", role: "group", "aria-label": "Exercise navigation" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "tb-arrow", disabled: flatIdx <= 0, onClick: () => gotoFlat(-1), title: "Previous exercise (J)", "aria-label": "Previous exercise (J)" }, ico("chevron-left", 21)), exPlace && /* @__PURE__ */ React.createElement(ExercisePlace, { nav: exPlace }), /* @__PURE__ */ React.createElement("button", { type: "button", className: "tb-arrow", disabled: flatIdx < 0 || flatIdx >= flatNav.length - 1, onClick: () => gotoFlat(1), title: "Next exercise (K)", "aria-label": "Next exercise (K)" }, ico("chevron-right", 21))), waiting && /* @__PURE__ */ React.createElement("button", { type: "button", className: "tb-btn ed-bar", title: "Back to the editor: " + editorMin.title, onClick: () => openEditorSurface() }, ico("edit-3", 17), /* @__PURE__ */ React.createElement("span", { className: "tb-ref-label" }, "Editor")), pushed && page !== "editor" && /* @__PURE__ */ React.createElement("button", { type: "button", className: "tb-btn tb-back", onClick: () => setPage("practice"), title: "Back to derivations" }, "\u2039", " Derive"), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -26749,15 +27073,17 @@ function App() {
           setEditorInit({ text: null, key: editKey || null });
           closeEditorSurface();
         },
-        onLoadIntoApp: ({ title, text, editKey }) => {
+        files: userFiles,
+        onLoadIntoApp: ({ title, text, editKey, stay }) => {
           const key = commitUserExercise({ title, text, editKey });
           if (key) {
             setCustom(null);
             setFileKey(key);
             setSel({ gi: 0, pi: 0 });
             setMtab("sheet");
-            setEditorMin({ title: (title || "").trim() || "Untitled exercise", key });
-            setEditorInit({ text: null, key });
+            const kept = stay === void 0 ? key : stay;
+            setEditorMin({ title: (title || "").trim() || "Untitled exercise", key: kept });
+            setEditorInit({ text: null, key: kept });
             closeEditorSurface();
           }
           return key;
@@ -26825,8 +27151,8 @@ function App() {
       rows.push({ glyph: ico("image", 15), label: "Save this derivation as a picture", kicker: "action", hay: "save export picture image png download tree", act: saveDerivation });
       if (stageApi.current.latex) rows.push({ glyph: ico("copy", 15), label: "Copy this derivation as LaTeX", kicker: "action", hay: "copy export latex forest tree", act: copyDerivation });
     }
-    if (tier === "instructor" && hosted && hosted.versionId) {
-      rows.push({ glyph: ico("share", 15), label: "Share this worksheet \xB7 code + QR", kicker: "action", hay: "share unlock code qr version link students", act: () => shareVersionById(hosted.versionId) });
+    if (shareVid) {
+      rows.push({ glyph: ico("share", 15), label: "Share this worksheet \xB7 code + QR", kicker: "action", hay: "share unlock code qr version link students", act: () => shareVersionById(shareVid) });
     }
     if (isFullBuild) {
       rows.push({ glyph: ico("unlock", 15), label: "Unlock a worksheet set", kicker: "action", hay: "unlock code class enrol redeem worksheet set", act: () => setUnlockOpen(true) });
@@ -26957,7 +27283,7 @@ function App() {
     const rows = [
       { label: "Search / jump to anything", keys: "\u2318K / Ctrl+K" },
       { label: "Collapse or expand the sidebar", keys: "\u2318\\ / Ctrl+\\" },
-      ...showInstr ? [{ label: "Open the worksheet editor", keys: "\u2318E / Ctrl+E" }] : [],
+      ...showInstr ? [{ label: "Open the worksheet editor", keys: "\u2318E / Ctrl+E" }, { label: "Save, in the editor", keys: "\u2318S / Ctrl+S" }, { label: "Next field of the lexicon, or a new entry", keys: "Enter" }] : [],
       { label: "Previous / next exercise", keys: "J / K" },
       { label: "Go to the derivation tree", keys: "T" },
       { label: "Move between nodes in the tree", keys: "\u2190 \u2191 \u2192 \u2193 \xB7 Home" },
@@ -27379,7 +27705,7 @@ function App() {
         /* @__PURE__ */ React.createElement("span", { className: "mb-row-glyph", "aria-hidden": "true" }, ico("grid", 18)),
         /* @__PURE__ */ React.createElement("span", { className: "mb-row-label" }, "QR & link")
       ));
-      const vid = lib.versionId || (hosted && hosted.versionId && !lib.classSlug ? hosted.versionId : null);
+      const vid = shareVid;
       if (tier === "instructor" && vid) return /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -27394,9 +27720,9 @@ function App() {
       );
       return null;
     })();
-    const waiting = pendingOpen && !LIB.some((l) => l.key === pendingOpen.key);
+    const waiting2 = pendingOpen && !LIB.some((l) => l.key === pendingOpen.key);
     const top = /* @__PURE__ */ React.createElement("div", { className: "mb-top" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-back", onClick: () => mbShow("home"), "aria-label": "Back to Home" }, /* @__PURE__ */ React.createElement("span", { className: "mb-back-ico", "aria-hidden": "true" }, ico("chevron-left", 24)), /* @__PURE__ */ React.createElement("span", { className: "mb-back-to" }, "Home")));
-    if (waiting) return /* @__PURE__ */ React.createElement("div", { className: "mb-view" }, top, /* @__PURE__ */ React.createElement("div", { className: "mb-scroll" }, libFetchRef.current[pendingOpen.key] === "error" ? /* @__PURE__ */ React.createElement("div", { className: "empty-note", role: "alert" }, "The worksheet did not arrive. Check your connection.", /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost", onClick: () => {
+    if (waiting2) return /* @__PURE__ */ React.createElement("div", { className: "mb-view" }, top, /* @__PURE__ */ React.createElement("div", { className: "mb-scroll" }, libFetchRef.current[pendingOpen.key] === "error" ? /* @__PURE__ */ React.createElement("div", { className: "empty-note", role: "alert" }, "The worksheet did not arrive. Check your connection.", /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost", onClick: () => {
       delete libFetchRef.current[pendingOpen.key];
       ensureLibKeys([pendingOpen.key]);
       setLibTries((n2) => n2 + 1);
@@ -27985,20 +28311,6 @@ function App() {
         }
       );
     })(),
-    editorMin && !modal && page !== "editor" && canAuthor && !isMobile && /* @__PURE__ */ React.createElement("button", { className: "editor-min-pill", title: "Reopen the worksheet editor", onClick: () => openEditorSurface() }, /* @__PURE__ */ React.createElement("span", { className: "emp-ico" }, ico("edit-3", 16)), /* @__PURE__ */ React.createElement("span", { className: "emp-text" }, /* @__PURE__ */ React.createElement("span", { className: "emp-title" }, editorMin.title), /* @__PURE__ */ React.createElement("span", { className: "emp-sub" }, "Exercise editor \xB7 tap to open")), /* @__PURE__ */ React.createElement(
-      "span",
-      {
-        className: "emp-close",
-        role: "button",
-        "aria-label": "Discard editor draft",
-        title: "Close",
-        onClick: (e) => {
-          e.stopPropagation();
-          setEditorMin(null);
-        }
-      },
-      "\u2715"
-    )),
     /* @__PURE__ */ React.createElement(TweaksPanel, { title: "Tweaks" }, /* @__PURE__ */ React.createElement(TweakSection, { label: "Notation" }), /* @__PURE__ */ React.createElement(TweakSlider, { label: "Expression size", value: t.notation, min: 0.85, max: 1.4, step: 0.05, onChange: (v) => setTweak("notation", v) }), /* @__PURE__ */ React.createElement(TweakSection, { label: "Tree" }), /* @__PURE__ */ React.createElement(TweakRadio, { label: "Spacing", value: t.spacing, options: ["compact", "regular", "roomy"], onChange: (v) => setTweak("spacing", v) }), /* @__PURE__ */ React.createElement(TweakToggle, { label: "Show leaf denotations", value: t.leaves, onChange: (v) => setTweak("leaves", v) }), /* @__PURE__ */ React.createElement(TweakSection, { label: "Practice" }))
   );
 }

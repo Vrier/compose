@@ -7,7 +7,7 @@
    =========================================================================== */
 routerAdd('POST', '/api/compose/register', (e) => {
   const body = e.requestInfo().body || {};
-  const email = String(body.email || '').trim();
+  const email = String(body.email || '').trim().toLowerCase(); // S205: as for a student
   const password = String(body.password || '');
   const inviteCode = String(body.inviteCode || '').trim();
 
@@ -16,6 +16,10 @@ routerAdd('POST', '/api/compose/register', (e) => {
   }
   if (password.length < 10) {
     return e.json(400, { error: 'password must be at least 10 characters' });
+  }
+  // S205: an account made before then may hold the address with capitals
+  if ($app.findRecordsByFilter('users', 'email:lower = {:e}', '', 1, 0, { e: email }).length) {
+    return e.json(400, { error: 'An account with that email already exists. Log in instead.' });
   }
 
   let code = null;

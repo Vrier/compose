@@ -35,10 +35,9 @@ routerAdd('POST', '/api/compose/register-student', (e) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return e.json(400, { error: 'that does not look like an email address' });
   if (password.length < 10) return e.json(400, { error: 'password must be at least 10 characters' });
 
-  try {
-    $app.findAuthRecordByEmail('users', email);
+  if ($app.findRecordsByFilter('users', 'email:lower = {:e}', '', 1, 0, { e: email }).length) { // S205: with capitals or without
     return e.json(400, { error: 'an account with that email already exists' });
-  } catch (_) { /* not found — good */ }
+  }
 
   const users = $app.findCollectionByNameOrId('users');
   const rec = new Record(users);
@@ -129,3 +128,14 @@ routerAdd('GET', '/api/compose/my-classes', (e) => {
   }
   return e.json(200, { classes: classes });
 });
+
+/* S205: an address is the same with capitals or without. PocketBase looks for it as it
+   is typed; where it finds none, the one account that has it in other letters is meant.
+   The password is checked after this, as ever. */
+onRecordAuthWithPasswordRequest((e) => {
+  if (!e.record && e.identity) {
+    const found = $app.findRecordsByFilter('users', 'email:lower = {:e}', '', 2, 0, { e: String(e.identity).trim().toLowerCase() });
+    if (found.length === 1) e.record = found[0];
+  }
+  e.next();
+}, 'users');

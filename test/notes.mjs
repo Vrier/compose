@@ -101,6 +101,8 @@ for (const f of fs.readdirSync(readingDir).filter((x) => x.endsWith('.md')).sort
   // hold is that the `##` anchors the exercises point at are present.
   ok(f + ': has ## anchors', /^## /m.test(md));
 }
+// as sectionKey in reading-editor.jsx has it
+const sectionKey = (t) => { const m = t.match(/^\s*(§?\s*[0-9]+(?:\.[0-9]+)*|§[\w.]+)/); return m ? m[1].replace(/§|\s/g, '') : t.toLowerCase().trim().split(/\s+/).slice(0, 3).join('-').replace(/[^\w-]/g, '') || 'section'; };
 let latexCount = 0, readingCount = 0;
 for (const f of fs.readdirSync(exDir).filter((x) => x.endsWith('.compose.json')).sort()) {
   const obj = JSON.parse(fs.readFileSync(path.join(exDir, f), 'utf8'));
@@ -111,6 +113,14 @@ for (const f of fs.readdirSync(exDir).filter((x) => x.endsWith('.compose.json'))
   // S184: the copy in the worksheet is what students read
   const md = path.join(readingDir, f.replace('.compose.json', '.md'));
   if (fs.existsSync(md)) ok(f + ': its reading is the one in compose/reading', fs.readFileSync(md, 'utf8').trim() === obj.reading.markdown.trim(), 'run node scripts/embed-readings.mjs');
+  // S205: what an exercise points at is there, and what is written comes out: no table
+  // of Markdown's, which the renderer has not, and no star of a formula (*P) read as italics
+  const text = obj.reading.markdown, keys = text.split('\n').map((l) => l.match(/^##\s+(.+)$/) || l.match(/^\s*\\subsection\{(.+)\}\s*$/)).filter(Boolean).map((m) => sectionKey(m[1]));
+  const lost = Array.from(new Set(obj.exercises.flatMap((g) => g.derivations || g.items || []).map((x) => x.reading && x.reading.section).filter((k) => k && !keys.includes(k))));
+  ok(f + ': the sections its exercises point at are in its reading', !lost.length, lost.join(', '));
+  ok(f + ': no table in its reading', !/^\|.*\|\s*$/m.test(text));
+  const slant = L.proseBlocks(text).flatMap((b) => b.items || [b.text]).flatMap((t) => Array.from(L.inlineMd(t, L.newCtx()).matchAll(/<em>([\s\S]*?)<\/em>/g)).map((m) => m[1])).filter((t) => /[∈⊆∧∃∀⊕]/.test(t.replace(/<code>.*?<\/code>|<span class="ld-math">.*?<\/span>/g, '')));
+  ok(f + ': no formula in italics by a star of its own', !slant.length, slant[0]);
 }
 ok('all embedded readings are format latex', latexCount === readingCount, latexCount + '/' + readingCount);
 
@@ -133,7 +143,7 @@ ok('all embedded readings are format latex', latexCount === readingCount, latexC
   ok('the row of connectives', !!row);
   if (row) ok('the connectives are what it says', plain(row[1]).trim().split(' ').map((c) => plain(L.mathHtml(c))).join(' ') === row[2], plain(L.mathHtml(plain(row[1]))));
   // its own examples
-  const pres = [...ref.matchAll(/<pre class="guide-pre">([\s\S]*?)<\/pre>/g)].map((m) => plain(m[1]));
+  const pres = [...ref.matchAll(/<pre class="guide-pre" tabindex="0">([\s\S]*?)<\/pre>/g)].map((m) => plain(m[1]));
   ok('its examples are blocks', pres.map(types).join(' ') === 'gloss tree,tree deriv', pres.map(types).join(' '));
   const cell = (input) => { const m = ref.split('<tr>').find((r) => r.includes('<code>' + input + '</code>')); return m ? plain(m.split('</td><td>')[1]) : ''; };
   ok('its first formula', cell('$\\lambda x. \\neg run(x)$').startsWith(L.mathHtml('\\lambda x. \\neg run(x)')), cell('$\\lambda x. \\neg run(x)$'));
@@ -156,6 +166,8 @@ for (const [src, want] of [
   ok('a sign after a backslash', html.includes('<em>*Runs Frodo</em>') && html.includes('for $5.'), html);
   const note = L.inlineMd(ctx.footnotes[0].text, L.newCtx());
   ok('math and text commands in a footnote', note === 'the <span class="ld-math">x<sub>1</sub></span> of <em>this <strong>one</strong></em>', note);
+  const bold = L.inlineMd('**The strength of *must*.** It **is** *so*.', L.newCtx());
+  ok('italics in bold', bold === '<strong>The strength of <em>must</em>.</strong> It <strong>is</strong> <em>so</em>.', bold);
 }
 
 /* ---- S191: blocks, and what may stand on one line --------------------------------- */

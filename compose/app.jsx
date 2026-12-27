@@ -191,15 +191,21 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
   async function submit(ev) {
     ev.preventDefault();
     setErr(null); setBusy(true);
+    // S205: a server that is away is no fault of the email or the password
+    const ask = async (url, body) => {
+      let r;
+      try { r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
+      catch (e) { throw new Error('The server could not be reached. Check your connection and try again.'); }
+      if (r.status >= 500) throw new Error('The server is not answering at the moment. Try again in a few minutes.');
+      return r;
+    };
     try {
       // S152: an account made a moment ago is not made twice when the
       // sign-in after it was turned away and the form is sent again.
       if (mode === 'register' && made.current !== email) {
         if (pw.length < 10) throw new Error('Password must be at least 10 characters.');
-        const r = await fetch(wantInvite ? '/api/compose/register' : '/api/compose/register-student', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(wantInvite ? { email: email, password: pw, inviteCode: code.trim() } : { email: email, password: pw }),
-        });
+        const r = await ask(wantInvite ? '/api/compose/register' : '/api/compose/register-student',
+          wantInvite ? { email: email, password: pw, inviteCode: code.trim() } : { email: email, password: pw });
         const j = await r.json().catch(() => ({}));
         if (r.status === 429) throw new Error('Many accounts are being made from this network at once. Wait a minute and try again.');
         if (!r.ok) throw new Error(j.error || j.message || 'Registration failed.');
@@ -210,10 +216,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
       // that is tried again here, over the minute the server counts in.
       let r2, j2;
       for (let n = 0; ; n++) {
-        r2 = await fetch('/api/collections/users/auth-with-password', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ identity: email, password: pw }),
-        });
+        r2 = await ask('/api/collections/users/auth-with-password', { identity: email, password: pw });
         j2 = await r2.json().catch(() => ({}));
         if (r2.status !== 429 || n >= SIGNIN_WAITS.length) break;
         setWaiting(true);
@@ -222,7 +225,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
       }
       setWaiting(false);
       if (r2.status === 429) throw new Error('The server is still turning sign-ins away. Wait a minute and try again.');
-      if (!r2.ok || !j2.token || !j2.record) throw new Error((j2 && j2.message) || 'Could not sign in. Check the email and password.');
+      if (!r2.ok || !j2.token || !j2.record) throw new Error('Could not sign in. Check the email and password.');
       onAuthed({ token: j2.token, record: j2.record });
     } catch (e) { setWaiting(false); setErr(e.message || String(e)); }
     setBusy(false);
@@ -1807,11 +1810,11 @@ function App() {
   const [libFiles, setLibFiles] = useState({});
   const libFetchRef = useRef({}); // key -> 'pending' | 'done' | 'error'
   const [pendingOpen, setPendingOpen] = useState(null);
-  const [, setLibTries] = useState(0);    // a worksheet that did not arrive (S135)
+  const [libTries, setLibTries] = useState(0);    // a worksheet that did not arrive (S135)
   function ensureLibKeys(keys) {
     if (!isFullBuild) return;
     const need = (keys || []).filter((k) =>
-      k && !libFetchRef.current[k] && !(window.LC_FILES && window.LC_FILES[k]));
+      k && (!libFetchRef.current[k] || libFetchRef.current[k] === 'error') && !(window.LC_FILES && window.LC_FILES[k]));
     need.forEach((k) => { libFetchRef.current[k] = 'pending'; });
     need.forEach((k) => {
       fetch('/files/worksheets/' + k + '.compose.json', { credentials: 'same-origin' })
@@ -2721,10 +2724,17 @@ function App() {
   // reload-restore only applies while the user is still on the stage.
   useEffect(() => {
     if (!pendingOpen) return;
+    // S205: one that was asked for and did not arrive (a phone says so on its page)
+    if (!isMobile && pendingOpen.force && libFetchRef.current[pendingOpen.key] === 'error') {
+      const w = libraryIndex.find((x) => x.key === pendingOpen.key);
+      setNetNotice((w ? '“' + w.title + '”' : 'The worksheet') + ' did not arrive. Check your connection and open it again.');
+      setPendingOpen(null);
+      return;
+    }
     if (!LIB.some((l) => l.key === pendingOpen.key)) return;
     if (pendingOpen.force || page === 'practice') openWorksheetKey(pendingOpen.key, { keepSel: pendingOpen.keepSel, passive: !pendingOpen.force, home: pendingOpen.home });
     setPendingOpen(null);
-  }, [pendingOpen, LIB]);
+  }, [pendingOpen, LIB, libTries]);
 
   // S43: /?code=XXXXXX — apply an unlock code from the URL exactly as if it
   // had been typed into the dialog (QR codes encode this URL). Curated codes

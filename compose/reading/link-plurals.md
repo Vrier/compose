@@ -37,10 +37,10 @@ with an espresso for each, and for these Link's later papers have an operator on
 Cumulative reference, their (16): "CUM(P) ⇔ ∀x∀y[P(x) ∧ P(y) → P(x⊕y)]", with
 Link's slogan as they quote it: "if you add some horses to some other horses
 then you again get some horses (Link, 1983)". Their (21): "Definition Algebraic
-closure: If set P is nonempty, *P = {x|∃P′ ⊆ P[x=⊕P′]}. (The algebraic closure
+closure: If set P is nonempty, \*P = {x|∃P′ ⊆ P[x=⊕P′]}. (The algebraic closure
 of a set P is the set that contains any sum of things taken from P.)" Their toy
 model: "suppose the set C = {a, b, c} is the set of all cats. … The algebraic
-closure of C is written *C and is the set {a, b, c, a⊕b, b⊕c, a⊕c, a⊕b⊕c}."
+closure of C is written \*C and is the set {a, b, c, a⊕b, b⊕c, a⊕c, a⊕b⊕c}."
 
 On what plurals denote: "In most mereological approaches to the semantics of
 count nouns, a plural count noun denotes the algebraic closure of the set
@@ -68,9 +68,9 @@ generalised-sum article; on cumulative sets they agree: "the cats would refer to
 
 Their (25): "Definition Atomic number: atoms(x) = card({y | y ≤ x ∧ atom(y)}).
 (The atomic number of x is the cardinality of the set of atoms that are part of
-x.)" Then: "With this, we can interpret two cats as {x | *cat(x) ∧ atoms(x) =
+x.)" Then: "With this, we can interpret two cats as {x | \*cat(x) ∧ atoms(x) =
 2}, which can be shown to be a quantized set". For the definite: "For a
-non-cumulative set like {x | x∈*C ∧ atoms(x) = 2}, the supremum exists only if
+non-cumulative set like {x | x∈\*C ∧ atoms(x) = 2}, the supremum exists only if
 it is a singleton set … hence, only if there are exactly two cats. This captures
 the intuitive meaning of the two cats."
 
@@ -84,8 +84,8 @@ the intuitive meaning of the two cats."
 Quoted in full: "Mereological notions have been applied to predicates to model
 certain cases of conjunction, as in the girls sang and danced, which is true if
 some of the girls sang and the other girls danced. Link (1983) proposed to lift
-sum formation to predicates. Take *S and *D to be the set of singers and
-dancers; then sang and danced denotes the set {x⊕y | x∈*S ∧ y∈*D}."
+sum formation to predicates. Take \*S and \*D to be the set of singers and
+dancers; then sang and danced denotes the set {x⊕y | x∈\*S ∧ y∈\*D}."
 
 Rendering note: the worksheet's second *and*, λQ.λP.λz.∃x∃y[z = x⊕y ∧ P(x) ∧
 Q(y)], is that set comprehension written as a λ-term.

@@ -1965,7 +1965,7 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .vd-row-titleline { display: flex; align-items: baseline; gap: 9px; min-width: 0; }
 .vd-row-title { font-size: 16px; font-weight: 600; color: var(--ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vd-state {
-  flex: none; font-family: inherit; font-size: 11px; color: var(--good);
+  flex: none; font-family: inherit; font-size: 11px; color: var(--ink);
   border: var(--bw) solid var(--line); background: var(--good-soft);
   border-radius: 999px; padding: 2px 9px; cursor: pointer; white-space: nowrap;
 }

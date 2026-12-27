@@ -221,7 +221,7 @@
         ? hold('<a class="ld-xref" data-target="' + ctx.labels[lab].anchor + '">' + ctx.labels[lab].display + '</a>', m) : m);
     }
     s = escapeHtml(s);
-    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/\*\*((?:[^*]|\*(?!\*)[^*]+\*(?!\*))+)\*\*/g, '<strong>$1</strong>'); // S205: italics may stand inside
     s = s.replace(/(^|[^*])\*([^*\s][^*]*?)\*/g, '$1<em>$2</em>');
     return put(s);
   }

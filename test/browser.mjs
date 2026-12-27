@@ -2711,6 +2711,20 @@ const JOURNEYS = [
     await c.close();
   }],
 
+  // S205
+  ['an address with capitals, and a server that is away', 'desk', async ({ p, base }) => {
+    const who = email('Anna.Murphy').replace('example', 'Example');
+    const form = async (go) => { await p.goto(base + '/'); await click(p, '.sb-acct'); await click(p, '.sb-signin-btn:has-text("' + go + '")'); await p.locator('.si-input[type=email]').fill(who); await p.locator('.si-input[type=password]').fill('longpassword1'); await click(p, '.si-submit'); };
+    const signedIn = () => until(p, () => !!JSON.parse(localStorage.getItem('lc2-auth') || '{}').token);
+    await form('Create an account'); await signedIn();
+    await p.evaluate(() => localStorage.removeItem('lc2-auth'));
+    await p.route('**/api/collections/users/auth-with-password', (r) => r.fulfill({ status: 502, body: '' }));
+    await form('Sign in');
+    await seen(p, '.si-err:has-text("not answering at the moment")');
+    await p.unroute('**/api/collections/users/auth-with-password');
+    await click(p, '.si-submit'); await signedIn();
+    checks++;
+  }, { expects: /status of 502/ }],
   ['the app without a connection', 'desk', async ({ p, base, context }) => {
     await p.goto(base + '/?code=' + CODES['ch6.1-fa']);
     await seen(p, '.colx-title:has-text("Function Application")');
@@ -2720,6 +2734,14 @@ const JOURNEYS = [
     await p.goto(base + '/');
     await seen(p, '.colx-title:has-text("Function Application")');
     await seen(p, '.tree-wrap [data-nodeid]');
+    // S205: the site's own fonts, and a word on a worksheet that is not here
+    await until(p, () => Array.from(document.fonts).some((f) => /Spectral/.test(f.family) && f.status === 'loaded'));
+    await p.locator('.sidebar input').first().fill('Tensed Modals');
+    await click(p, '.sidebar button:has-text("Tensed Modals")');
+    await seen(p, '.net-notice:has-text("“Tensed Modals (§13.1)” did not arrive")');
+    await context.setOffline(false);
+    await click(p, '.sidebar button:has-text("Tensed Modals")');
+    await seen(p, '.colx-title:has-text("Tensed Modals")');
     checks++;
   }, { engines: ['chromium'], offline: true, expects: /ERR_INTERNET_DISCONNECTED|Failed to load resource/ }],
 

@@ -1755,6 +1755,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
      screen. The panels are the same; what differs is where the buttons stand. */
   const body = (
     <React.Fragment>
+        <h1 className="sr-only">Worksheet editor{hosted ? ' · ' + hosted.title : ''}</h1>
         {phone ? (
           <div className="fe-header">
             <button type="button" className="fe-page-back" onClick={leave} aria-label="Leave the editor">{ico('chevron-left', 22)}</button>

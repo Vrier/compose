@@ -284,7 +284,9 @@ this tradition.</p>
 <p>COMPOSE is open source: <a href="https://github.com/Vrier/compose">github.com/Vrier/compose</a> (MIT).
 It runs on <a href="https://pocketbase.io">PocketBase</a> behind
 <a href="https://caddyserver.com">Caddy</a>. Its navigation icons are from
-<a href="https://feathericons.com">Feather</a> (MIT, © Cole Bemis).</p>
+<a href="https://feathericons.com">Feather</a> (MIT, © Cole Bemis), and its fonts are
+IBM Plex Mono (<a href="/fonts/ibm-plex-mono-LICENSE.txt">licence</a>) and
+Spectral (<a href="/fonts/spectral-LICENSE.txt">licence</a>).</p>
 <div class="about-foot">© ${COMPOSE_DATE} Thomas Stephen · <a href="/">Open the app</a> · <a href="/feedback/">Send feedback</a> · <a href="/?versions=1">My versions (instructors)</a> · <a href="/privacy/">Privacy</a></div>
 </main>
 </body>
@@ -313,7 +315,7 @@ self.addEventListener('fetch', (e) => {
   // S124: a font file never changes under its name
   if (p.startsWith('/fonts/')) {
     e.respondWith(caches.open(CACHE).then(async (cache) => {
-      const hit = await cache.match(e.request);
+      const hit = await cache.match(e.request, { ignoreVary: true }); // S205: kept by a fetch, asked for by a stylesheet
       if (hit) return hit;
       const net = await fetch(e.request);
       if (net && net.ok) cache.put(e.request, net.clone());
@@ -330,7 +332,7 @@ self.addEventListener('fetch', (e) => {
       if (net && net.ok) cache.put(e.request, net.clone());
       return net;
     } catch (err) {
-      const hit = await cache.match(e.request, { ignoreSearch: false });
+      const hit = await cache.match(e.request, { ignoreSearch: false, ignoreVary: true });
       if (hit) return hit;
       throw err;
     }
@@ -501,9 +503,19 @@ function rulesHTML() {
   const R = wording.F.RULE_SAYS;
   return ['fa', 'nn', 'pm', 'pa', 'ifa', 'efa', 'fc'].map((k) => '<tr><td><b>' + R[k].abbr + '</b>: ' + escWords(R[k].name) + '</td><td>' + linkedWords(wording.F.ruleSays(k)) + '</td></tr>').join('\n');
 }
+// S205: Help's table of type shifts, from the app's own list: a shift's description is
+// its name and type, a colon, and what it does
+function shiftsHTML() {
+  return wording.F.SHIFTERS.map((s) => {
+    const cut = s.desc.indexOf(': '), head = s.desc.slice(0, cut), at = head.search(/⟨|\be →/);
+    if (cut < 0 || at < 0) throw new Error('Help: the description of the shift ' + s.key + ' is not in the form expected');
+    return '<tr><td>' + escWords(s.name) + '</td><td>' + escWords(head.slice(at).replace(/ for any .*$/, '')) + '</td><td>' + escWords(s.desc.slice(cut + 2)) + '</td></tr>';
+  }).join('\n');
+}
 const helpBody = fs.readFileSync(path.join('build', 'help-body.html'), 'utf8')
   .split('<!--glossary-->').join(glossaryHTML())
   .split('<!--rules-->').join(rulesHTML())
+  .split('<!--shifts-->').join(shiftsHTML())
   .split('<!--rule-qr-->').join(linkedWords(wording.F.ruleSays('qr')));
 const helpGuidesBody = fs.readFileSync(path.join('build', 'help-guides-body.html'), 'utf8');
 // one wrapper for all long-form doc pages (guide + the /help pages, S23)
@@ -653,6 +665,8 @@ console.log('  pb_public/lingdown.{css,js}         (reading-export assets)');
 write(path.join('pb_public', 'sw.js'), swJs);
 fs.mkdirSync(path.join(OUT, 'pb_public', 'fonts'), { recursive: true });
 for (const [name, from] of fonts.files) fs.copyFileSync(from, path.join(OUT, 'pb_public', 'fonts', name));
+// S205: their licence goes with them
+for (const f of ['ibm-plex-mono', 'spectral']) fs.copyFileSync(path.join('node_modules', '@fontsource', f, 'LICENSE'), path.join(OUT, 'pb_public', 'fonts', f + '-LICENSE.txt'));
 write(path.join('pb_public', 'manifest.json'), manifestJson);
 write(path.join('pb_public', 'icon.svg'), iconSvg);
 console.log('\nServer templates + root instance + dash built into ' + OUT + '/');

@@ -27,6 +27,9 @@
 <tr><td><a href="/files/">/files</a></td><td>All <!--n:worksheets--> built-in worksheets and the <!--n:bundles--> whole-book bundles as downloadable <code>.compose.json</code>, with a site map.</td></tr>
 <tr><td><a href="/help/">/help</a></td><td>Student reference (rules, symbols, grading) and <a href="/help/guides/">worked derivation guides</a>.</td></tr>
 <tr><td><a href="/about/">/about</a></td><td>Project description, credits, citation formats, what accounts store.</td></tr>
+<tr><td><a href="/privacy/">/privacy</a></td><td>What is kept about anyone who uses the site, why and for how long.</td></tr>
+<tr><td><a href="/accessibility/">/accessibility</a></td><td>How the site is tested, what conforms and what does not.</td></tr>
+<tr><td><a href="/feedback/">/feedback</a></td><td>The form for a problem, a feature request or a question. It needs no account.</td></tr>
 </tbody>
 </table>
 
@@ -490,7 +493,7 @@ spacing commands become spaces.</p>
 
 <h3>Glosses (expex <code>\begingl</code>)</h3>
 <p>Input:</p>
-<pre class="guide-pre">\begingl
+<pre class="guide-pre" tabindex="0">\begingl
 \gla neko-ga neru //
 \glb cat-NOM sleep //
 \glft 'the cat sleeps' //
@@ -502,7 +505,7 @@ caps and show their expansion on hover. A <code>\begingl</code> block inside
 
 <h3>Trees (qtree, forest)</h3>
 <p>Input, either form:</p>
-<pre class="guide-pre">\Tree [.S [.NP Frodo ] [.VP runs ] ]
+<pre class="guide-pre" tabindex="0">\Tree [.S [.NP Frodo ] [.VP runs ] ]
 
 \begin{forest}
 [S{run(f)} [DP{f} Frodo] [VP{Lx.run(x)} runs]]
@@ -517,7 +520,7 @@ bracket are ignored.</p>
 this one construct is COMPOSE's own. One step per line,
 <code>expression : type</code>; the types right-align into a column;
 indentation indents the row; blank lines leave a gap.</p>
-<pre class="guide-pre">\begin{derivation}
+<pre class="guide-pre" tabindex="0">\begin{derivation}
 [[runs]]       = Lx.run(x) : &lt;e,t&gt;
 [[Frodo runs]] = run(f)    : t
 \end{derivation}</pre>
