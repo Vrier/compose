@@ -500,6 +500,16 @@ let taken = 0, refused = 0;
   for (const { key, text } of library) { const got = A.checkWorksheet(open(text)); ok(!got.length, key + ': the check finds nothing', got.map((x) => x.kind + ' ' + x.msg).join('; ')); }
   // S209: the example a new worksheet can start from is right, and a copy is the worksheet under another title
   { const st = open(A.starterText()), got = A.checkWorksheet(st); ok(!got.length && st.rules.fa && st.rules.pm && st.rules.nn && !st.rules.pa, 'the small example: the check finds nothing', got.map((x) => x.kind + ' ' + x.msg).join('; ')); }
+  // S210: a worksheet in a link comes out as it went in, and with nothing but the fields a link may hold
+  {
+    const st = open(A.starterText()), back = open(A.fromLink(A.toLink(st)));
+    ok(back.title === 'First sentences' && back.lex.map((r) => r.word + r.den).join() === st.lex.map((r) => r.word + r.den).join() && back.groups[0].trees.map((t) => t.tree).join() === st.groups[0].trees.map((t) => t.tree).join() && !A.checkWorksheet(back).length, 'a worksheet goes through a link');
+    const odd = Object.assign(A.emptyState(), { title: 'Zoë’s λ', lex: [{ word: 'Zoë', den: 'z1' }], vars: st.vars }); ok(open(A.fromLink(A.toLink(odd))).title === 'Zoë’s λ', 'whatever its letters');
+    const link = (j) => '#ws=' + Buffer.from(typeof j === 'string' ? j : JSON.stringify(j)).toString('base64url');
+    const full = JSON.parse(A.fromLink(link({ title: 'T', subtitle: 's', reading: { markdown: '<b>' }, idiom: 'aps', lexicon: [{ words: ['a', 3], denotation: 'x', note: 'n' }, { words: 'b' }], exercises: [{ title: 'g', instructions: 'i', items: [{ tree: '[.S a ]', hints: ['h'], sentence: { a: 1 } }] }] })));
+    ok(JSON.stringify(Object.keys(full)) === '["compose","title","domain","lexicon","rules","exercises"]' && JSON.stringify(full.lexicon) === '[{"words":["a"],"denotation":"x"}]' && JSON.stringify(full.exercises) === '[{"title":"g","items":[{"sentence":"","tree":"[.S a ]"}]}]', 'only the named fields come out of a link', JSON.stringify(full));
+    ok(A.fromLink('#g0.g0p1') === null && A.fromLink('') === null && ['#ws=', '#ws=!!', '#ws=abc', link('null'), link('[]'), link('{}'), link({ lexicon: 4, exercises: 'x', domain: null }), '#ws=' + 'A'.repeat(60001)].every((x) => A.fromLink(x) === ''), 'a link that holds no worksheet is told apart');
+  }
   { const { key, text } = library[0], a = JSON.parse(A.copyText(text, key)), b = JSON.parse(text); ok(a.title === b.title + ' (copy)' && JSON.stringify({ ...a, title: 0 }) === JSON.stringify({ ...b, title: 0 }), 'a copy differs from its worksheet in the title only'); }
   const j = () => ({ compose: 1, title: 'T', domain: { constants: { e: 'a-d f-s' }, variables: { e: 'x' } }, lexicon: [{ words: ['Frodo'], denotation: 'f' }, { words: ['runs'], denotation: 'Lx.run(x)' }], rules: { composition: { functionApplication: true } }, exercises: [{ id: 'a', items: [{ id: 'd', tree: '[.S Frodo runs ]', targets: ['run(f)'] }] }] });
   const said = (change, opts) => { const w = j(); change(w); return A.checkWorksheet(open(w), opts).map((x) => x.kind + '@' + JSON.stringify(x.at)); };

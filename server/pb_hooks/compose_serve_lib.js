@@ -63,7 +63,7 @@ Go to <a href="/">COMPOSE</a>, or see <a href="/about/">every page and worksheet
 
     const identity =
       'window.COMPOSE_BUILD = ' + JSON.stringify({ id: 'hosted-v', role: 'student', preload: 'inline', label: v.getString('title'), version: module.exports.version().COMPOSE_VERSION, date: module.exports.version().COMPOSE_DATE }) + ';\n' +
-      'window.COMPOSE_CONFIG = ' + JSON.stringify({ role: 'student', assignment: { title: v.getString('title'), sets: keys, island: v.getString('slug'), mode: v.getString('mode') || 'practice' } }) + ';\n' +
+      'window.COMPOSE_CONFIG = ' + JSON.stringify({ role: 'student', assignment: { title: v.getString('title'), sets: keys, island: v.getString('slug'), mode: v.getString('mode') || 'practice', colour: v.getString('colour') } }) + ';\n' +
       'window.COMPOSE_CHAPTERS_EXTRA = ' + JSON.stringify(chapters) + ';';
     // W10: instructor notes (lingdown) ride along; the app renders them via
     // the existing ReaderPanel pipeline (escaping audited in S5).

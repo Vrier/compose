@@ -133,6 +133,14 @@ reads('(run(f)]', 'The “(” at the start is closed by a “]”.');
 reads('brave(f), hobbit(f)', 'A comma only stands between arguments, as in love(x, y). Here it follows “brave(f)”.');
 ok(E.tryParse(B.tidy('Ax[hobbit(x)=>drink(x)]')).ok && E.equivACη(E.tryParse(B.tidy('Ax[hobbit(x)=>drink(x)]')).ast, E.tryParse('Ax[hobbit(x)->drink(x)]').ast), '=> is read as →');
 ok(B.tidy('λx₁.fear(g, x₁₂)') === 'λx1.fear(g, x12)', 'a subscript is read as its digit');
+{ // S212: x_1 is x1, for a variable, the λ that binds it and a name a worksheet declares, in each notation
+  const same = (a, b, o, m) => { const x = E.tryParse(a, m, o), y = E.tryParse(b, m, o); ok(x.ok && y.ok && JSON.stringify(x.ast) === JSON.stringify(y.ast), a + ' is read as ' + b, x.error || (x.ast && E.toStr(x.ast))); };
+  same('smoke(x_1)', 'smoke(x1)'); same('Lx_1.smoke(x_1)', 'Lx1.smoke(x1)'); same('LxLe_12.see(e_12,x)', 'LxLe12.see(e12,x)'); same('Ax_1[P(x_1) -> Ey_2.R(x_1,y_2)]', 'Ax1[P(x1) -> Ey2.R(x1,y2)]');
+  same('Lx_1.smoke(x_1)', 'Lx1.smoke(x1)', { syntax: 'lc' }); same('Lx_1.P(x_1)', 'Lx1.P(x1)', { syntax: 'lc', single: true }); same('[∃x_1: Cat(x_1)](Run(x_1))', '[∃x1: Cat(x1)](Run(x1))', undefined, 'aps');
+  ok(E.toStr(E.tryParse('a_b(x)').ast) === 'a_b(x)' && E.tryParse('x_e', undefined, { syntax: 'lc' }).ast.ty === 'e', 'any other underscore stays what it was');
+  const own = F.parseJSON({ compose: 1, domain: { constants: { e: 'k_1' }, variables: { e: 'x_1' } }, lexicon: [{ words: ['Kim'], denotation: 'k_1' }] });
+  ok(own.lexList[0].type === 'e' && !own.lexList[0].err, 'a worksheet that declares k_1 has it', own.lexList[0].err);
+}
 ok(B.tidy('a <=> b') === 'a <-> b' && B.tidy('x=>P', E.tryParse('x = >P').ast) === 'x=>P', '<=> too, and neither where a generalised sum is wanted');
 
 const t = (s) => E.tryParse(s).ast;
