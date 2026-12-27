@@ -818,7 +818,7 @@
   }
 
   const RULE_NAME = { fa: 'Function Application', pm: 'Predicate Modification', nn: 'Non-Branching Nodes', pa: 'Predicate Abstraction', ifa: 'Intensional Function Application', efa: 'Extensionalizing Function Application' };
-  const BASIC = ['fa', 'pm', 'nn', 'pa', 'ifa', 'efa'];
+  const BASIC = ['fa', 'pm', 'nn', 'pa', 'ifa'/*if:vfh*/, 'efa'/*end:vfh*/];
 
   // Which switched-off rules the tree needs: turn on everything in `pool`,
   // then take away what is not needed. null when they do not help.

@@ -31,7 +31,7 @@
 import esbuild from 'esbuild';
 import fs from 'node:fs';
 import path from 'node:path';
-import { curatedTable, FAMILY_TITLES, isHeld } from './curated-map.mjs';
+import { curatedTable, FAMILY_TITLES, isHeld, publishedScript } from './curated-map.mjs';
 
 const NM = 'node_modules';
 
@@ -214,7 +214,8 @@ export function buildParts(srcDir) {
   }
 
   function compile(file) {
-    let code = read(path.join(srcDir, file));
+    let code = publishedScript(read(path.join(srcDir, file))); // S218
+    if (/\/\*(if|unless|end):/.test(code)) throw new Error(file + ': a mark for a held family is open or misspelt');
     if (PLAIN.has(file)) return code;
     code = dedupeTopLevel(code, file);
     return esbuild.transformSync(code, {

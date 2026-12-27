@@ -144,7 +144,7 @@ const compRules = (idiom) => (idiom === 'aps' ? Object.keys(F.SL_RULES).map((k) 
   { key: 'nn', label: 'Non-Branching Nodes', abbr: 'NN' },
   { key: 'pa', label: 'Predicate Abstraction', abbr: 'PA' },
   { key: 'ifa', label: 'Intensional Function Application', abbr: 'IFA' },
-  { key: 'efa', label: 'Extensionalizing Function Application', abbr: 'EFA' },
+  /*if:vfh*/{ key: 'efa', label: 'Extensionalizing Function Application', abbr: 'EFA' },/*end:vfh*/
 ]);
 // raising a quantifier brings Predicate Abstraction with it (app.jsx, `allowed`)
 const rulesOn = (idiom, rules, behaviour) => compRules(idiom).filter((c) => rules[c.key] || (c.key === 'pa' && behaviour.qr));

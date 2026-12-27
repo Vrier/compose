@@ -7787,8 +7787,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       ? 'Function Composition needs one sister of type ⟨β,γ⟩ and the other of type ⟨α,β⟩.'
       : 'Function Composition combines exactly two sisters; this node has ' + children.length + '.' });
   }
-  // S148: Extensionalizing Function Application (von Fintel & Heim, Intensional
-  // Semantics, §4.2.3), offered only on a worksheet that asks for it: a sister of
+  // S148: Extensionalizing Function Application (compose/docs/VON-FINTEL-HEIM.md), offered only on a worksheet that asks for it: a sister of
   // type ⟨s,⟨σ,τ⟩⟩ is applied to the world of evaluation and then to the other,
   // of type σ. It undoes an intension where IFA makes one.
   function tryEFA(l, r) {
@@ -10280,23 +10279,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     'aps5.2-progressive',
     'aps5.3-perfect',
     'aps5.4-review',
-    'vfh1-intensions',
-    'vfh2.1-attitudes',
-    'vfh2.2-conditionals',
-    'vfh2.3-modals',
-    'vfh2.4-backgrounds',
-    'vfh3.1-if-and-modals',
-    'vfh3.2-restrictors',
-    'vfh3.3-ordering',
-    'vfh4.1-specificity',
-    'vfh4.2-raised-subjects',
-    'vfh5.1-world-variables',
-    'vfh5.2-more-variables',
-    'vfh6.1-tense',
-    'vfh6.2-aspect',
-    'vfh8.1-interrogatives',
-    'vfh8.2-embedded-questions',
-    'vfh8.3-how-many'
+    
   ];
   window.LC_ORDER = ORDER;
 
@@ -10387,13 +10370,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     { prefix: 'aps3', label: '§3', title: 'Sentences and Determiner Phrases', family: 'aps' },
     { prefix: 'aps4', label: '§4', title: 'Events and States', family: 'aps' },
     { prefix: 'aps5', label: '§5', title: 'Tense and Aspect', family: 'aps' },
-    { prefix: 'vfh1', label: '§1', title: 'Beginnings', family: 'vfh' },
-    { prefix: 'vfh2', label: '§2', title: 'Attitudes, Conditionals, Modals', family: 'vfh' },
-    { prefix: 'vfh3', label: '§3', title: 'Restricting and Ordering', family: 'vfh' },
-    { prefix: 'vfh4', label: '§4', title: 'Specificity and Transparency', family: 'vfh' },
-    { prefix: 'vfh5', label: '§5', title: 'The Third Reading', family: 'vfh' },
-    { prefix: 'vfh6', label: '§6', title: 'Beginnings of Tense and Aspect', family: 'vfh' },
-    { prefix: 'vfh8', label: '§8', title: 'Interrogative Clauses', family: 'vfh' },
+    
   ];
   // Hosted versions (W3): the serving route can append picker chapters for
   // instructor worksheets whose keys match no built-in prefix — without this
@@ -13637,7 +13614,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   }
 
   const RULE_NAME = { fa: 'Function Application', pm: 'Predicate Modification', nn: 'Non-Branching Nodes', pa: 'Predicate Abstraction', ifa: 'Intensional Function Application', efa: 'Extensionalizing Function Application' };
-  const BASIC = ['fa', 'pm', 'nn', 'pa', 'ifa', 'efa'];
+  const BASIC = ['fa', 'pm', 'nn', 'pa', 'ifa'];
 
   // Which switched-off rules the tree needs: turn on everything in `pool`,
   // then take away what is not needed. null when they do not help.
@@ -19183,8 +19160,7 @@ const compRules = (idiom) => idiom === "aps" ? Object.keys(F.SL_RULES).map((k) =
   { key: "pm", label: "Predicate Modification", abbr: "PM" },
   { key: "nn", label: "Non-Branching Nodes", abbr: "NN" },
   { key: "pa", label: "Predicate Abstraction", abbr: "PA" },
-  { key: "ifa", label: "Intensional Function Application", abbr: "IFA" },
-  { key: "efa", label: "Extensionalizing Function Application", abbr: "EFA" }
+  { key: "ifa", label: "Intensional Function Application", abbr: "IFA" }
 ];
 const rulesOn = (idiom, rules, behaviour) => compRules(idiom).filter((c) => rules[c.key] || c.key === "pa" && behaviour.qr);
 function RulesLine({ rules, shifts, behaviour, idiom, own, trialSet, open, onOpen }) {
@@ -22558,8 +22534,7 @@ function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly, 
     ["pm", " The answer is always asked for."],
     ["nn", ""],
     ["pa", ""],
-    ["ifa", ""],
-    ["efa", ""]
+    ["ifa", ""]
   ].map(([k, note]) => [k, window.LCFormat.RULE_SAYS[k].name, window.LCFormat.ruleLine(k) + note]).map(([k, name, desc]) => /* @__PURE__ */ React.createElement("label", { key: k, className: "rule-opt" + (allowed[k] ? " on" : "") + (k === "nn" && allowed.autoNN ? " auto-faded" : "") }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !!allowed[k], onChange: () => toggleRule(k) }), /* @__PURE__ */ React.createElement("span", { className: "ro-box" }), /* @__PURE__ */ React.createElement("span", { className: "ro-text" }, /* @__PURE__ */ React.createElement("span", { className: "ro-name" }, name), /* @__PURE__ */ React.createElement("span", { className: "ro-desc" }, desc, k === "nn" && allowed.autoNN ? " Applied automatically while Auto-resolve non-branching is on." : "")))), /* @__PURE__ */ React.createElement("label", { className: "rule-opt" + (allowed.qr ? " on" : "") }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !!allowed.qr, onChange: () => setAllowed({ ...allowed, qr: !allowed.qr, pa: allowed.qr ? allowed.pa : true }) }), /* @__PURE__ */ React.createElement("span", { className: "ro-box" }), /* @__PURE__ */ React.createElement("span", { className: "ro-text" }, /* @__PURE__ */ React.createElement("span", { className: "ro-name" }, "Quantifier Raising"), /* @__PURE__ */ React.createElement("span", { className: "ro-desc" }, window.LCFormat.ruleText("qr")))), /* @__PURE__ */ React.createElement("div", { className: "rules-sec-label" }, "Type-shifting ", /* @__PURE__ */ React.createElement("span", { className: "ro-count" }, shiftOnCount, " on")), Object.entries(groups).map(([grp, shifters]) => {
     const onCount = shifters.filter((s) => allowed.shift && allowed.shift[s.key]).length;
     return /* @__PURE__ */ React.createElement("div", { key: grp, className: "shift-group" }, /* @__PURE__ */ React.createElement("button", { className: "shift-group-hdr", onClick: () => setOpenGrps((o) => ({ ...o, [grp]: !o[grp] })) }, /* @__PURE__ */ React.createElement("span", { className: "sg-name" }, grp), /* @__PURE__ */ React.createElement("span", { className: "sg-count" }, onCount, "/", shifters.length, " on"), /* @__PURE__ */ React.createElement("button", { className: "ro-selall sg-selall", onClick: (ev) => {
@@ -23567,7 +23542,6 @@ const COMPOSE_BOOKS = {
   cc: { name: "Coppock & Champollion", tag: "C&C" },
   hk: { name: "Heim & Kratzer", tag: "H&K" },
   aps: { name: "Altshuler, Parsons & Schwarzschild", tag: "AP&S" },
-  vfh: { name: "von Fintel & Heim", tag: "vF&H" },
   papers: { name: "Classic papers", tag: "paper" }
 };
 let composeBookByKey = null;

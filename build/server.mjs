@@ -524,7 +524,7 @@ function glossaryHTML() {
 // the rows of Help's table of rules, in the one wording
 function rulesHTML() {
   const R = wording.F.RULE_SAYS;
-  return ['fa', 'nn', 'pm', 'pa', 'ifa', 'efa', 'fc'].map((k) => '<tr><td><b>' + R[k].abbr + '</b>: ' + escWords(R[k].name) + '</td><td>' + linkedWords(wording.F.ruleSays(k)) + '</td></tr>').join('\n');
+  return ['fa', 'nn', 'pm', 'pa', 'ifa', ...(isHeld('vfh') ? [] : ['efa']), 'fc'].map((k) => '<tr><td><b>' + R[k].abbr + '</b>: ' + escWords(R[k].name) + '</td><td>' + linkedWords(wording.F.ruleSays(k)) + '</td></tr>').join('\n');
 }
 // S205: Help's table of type shifts, from the app's own list: a shift's description is
 // its name and type, a colon, and what it does
