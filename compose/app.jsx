@@ -2802,8 +2802,11 @@ function App() {
   useEffect(() => {
     if (!isFullBuild) return;
     if (!/[?&]editor=1/.test(window.location.search || '')) return;
-    try { const u = new URL(window.location.href); u.searchParams.delete('editor'); window.history.replaceState(window.history.state, '', u.pathname + (u.search || '') + u.hash); } catch (e) {}
-    setHosted(null); setEditorInit({ text: null, key: null });
+    // S210: with #ws=… the link has a worksheet of its own, which opens as a draft
+    const linked = window.ComposeAuthoring.fromLink(window.location.hash);
+    try { const u = new URL(window.location.href); u.searchParams.delete('editor'); window.history.replaceState(window.history.state, '', u.pathname + (u.search || '') + (linked === null ? u.hash : '')); } catch (e) {}
+    if (linked === '') setSaid({ text: 'The worksheet in this link could not be read, so the editor has opened without it.' });
+    setHosted(null); setEditorInit({ text: linked || null, key: null });
     openEditorSurface();
     // eslint-disable-next-line
   }, []);

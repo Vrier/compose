@@ -137,6 +137,9 @@ const linksOff = () => document.documentElement.getAttribute('data-links') === '
   });
 })();
 
+// S210: what cannot be read as a formula is shown as it was typed, and never as markup:
+// it may come from a file or a class that somebody else has made
+const asText = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 function Notation({ ast, src, type, className, syntax, mode }) {
   const node = React.useMemo(() => {
     if (ast) return ast;
@@ -146,7 +149,7 @@ function Notation({ ast, src, type, className, syntax, mode }) {
     return null;
   }, [ast, src, syntax]);
   const html = React.useMemo(
-    () => (node ? E.toLinkedHTML(node, mode) : '<span class="lx-const">' + (src || '') + '</span>'),
+    () => (node ? E.toLinkedHTML(node, mode) : '<span class="lx-const">' + asText(src || '') + '</span>'),
     [node, src, mode]);
   // S81: the glyphs are an image of a term as far as a screen reader is
   // concerned. role="img" with a spoken label replaces the symbol soup, and

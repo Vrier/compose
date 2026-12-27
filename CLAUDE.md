@@ -991,6 +991,13 @@ editor's model; `editor.jsx` is its views.
   the title is true. The arrow is the one way out (`leave`); the draft waits in the sidebar's
   foot, the rail or the tablet's bar (`waiting`, app.jsx). The Share button over a derivation
   goes by `shareVid`: the worksheet that is open, never the draft that waits.
+- **A worksheet in a link** (S210): `/?editor=1#ws=…` opens one as a draft; the demo on the
+  owner's homepage makes such links (`Authoring.toLink`, `fromLink`). Anyone can write one, so
+  `plainWorksheet` builds it anew from named fields of bounded length: add no field there that
+  is ever drawn as markup, notes least of all.
+  A worksheet is somebody else's text: whatever goes into the page as markup is escaped where
+  it is made, and the journey 'a worksheet with markup in every field' holds that. A new place
+  that shows a field of a worksheet gets a line there.
 - **Starting a worksheet** (S209): while a draft has no content `starts` offers the example
   (`Authoring.starterText`, which the check has to find right), a copy (`CopyWorksheet`, with
   the list of `BringEntries`; `Authoring.copyText`) and a file. ⌘S is Save (`saveKey`), and
