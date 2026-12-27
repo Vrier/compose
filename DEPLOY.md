@@ -145,7 +145,7 @@ UI is also where you reset a locked-out instructor's password (users →
 record → change password) — there is no email flow in V1, by design.
 
 **The code for anyone who teaches (S214).** The row with `published` ticked, made as
-`LUMPS-OF-THOUGHT`, is shown and filled in by the sign-up form, so instructors make their
+`BETTER-WORLDS`, is shown and filled in by the sign-up form, so instructors make their
 own accounts. To stop that, untick `active` or `published`: the form then says to write for a
 code, at once and with no deploy, and accounts already made stay. To change the code, edit it
 in the row. An account holds up to 50 versions (`versions.pb.js`).
