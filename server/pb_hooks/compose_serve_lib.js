@@ -4,6 +4,12 @@
    variables in *.pb.js files are NOT visible at request time (S3 finding).
    Only .pb.js files auto-register; this plain .js file is a passive module.
    =========================================================================== */
+const page404 = (says) => `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>COMPOSE: not found</title>
+<style>body{font-family:Georgia,serif;background:#efe7d6;color:#3a3226;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}
+main{text-align:center;padding:2rem}h1{font-size:42px;margin:0 0 8px}p{color:#6b6152}a{color:#963f1e}</style></head>
+<body><main><h1>λ … 404</h1><p>${says}</p></main></body></html>`;
+
 module.exports = {
   version: function () {
     try { return require(__hooks + '/vendor/version.js'); }
@@ -19,12 +25,10 @@ module.exports = {
     try { return JSON.parse(toString(raw)); } catch (e) { return {}; }
   },
 
-  NOT_FOUND_HTML: `<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8" /><title>COMPOSE: not found</title>
-<style>body{font-family:Georgia,serif;background:#efe7d6;color:#3a3226;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}
-main{text-align:center;padding:2rem}h1{font-size:42px;margin:0 0 8px}p{color:#6b6152}a{color:#b5532f}</style></head>
-<body><main><h1>λ … 404</h1><p>This worksheet link doesn't exist (or is unpublished).<br/>
-Check the URL with your instructor, or try the <a href="/">main COMPOSE library</a>.</p></main></body></html>`,
+  NOT_FOUND_HTML: page404(`This worksheet link doesn't exist (or is unpublished).<br/>
+Check the URL with your instructor, or try the <a href="/">main COMPOSE library</a>.`),
+  NO_PAGE_HTML: page404(`There is no page at this address.<br/>
+Go to <a href="/">COMPOSE</a>, or see <a href="/about/">every page and worksheet</a>.`), // S208
 
   /* `</script` must not terminate the host <script> block (same as build-time safe()),
      and `<!--` must not open a comment in it (S205). */
@@ -35,7 +39,7 @@ Check the URL with your instructor, or try the <a href="/">main COMPOSE library<
   /* Tokens are filled in one pass (S205), so that what goes in is never read for a
      token again, and with no String.replace(), whose string mode mangles
      `$`-sequences, and bundle JSON is author-controlled text (S1 session log). */
-  buildVersionPage: function (v, template) {
+  buildVersionPage: function (v, template, nonce) {
     const esc = module.exports.escapeForScript;
 
     const bundle = module.exports.parseBundle(v);
@@ -69,8 +73,10 @@ Check the URL with your instructor, or try the <a href="/">main COMPOSE library<
       : identity;
     const library = 'window.LC_FILES_INLINE = ' + JSON.stringify(files) + ';';
 
-    const fill = { '/*__COMPOSE_IDENTITY__*/': esc(identityFull), '/*__COMPOSE_LIBRARY__*/': esc(library) };
-    return template.split(/(\/\*__COMPOSE_(?:IDENTITY|LIBRARY)__\*\/)/)
+    // S208: the page's policy admits the scripts of the build by their hashes, and the
+    // two filled here by a number made for this page
+    const fill = { '/*__COMPOSE_IDENTITY__*/': esc(identityFull), '/*__COMPOSE_LIBRARY__*/': esc(library), '__COMPOSE_NONCE__': nonce };
+    return template.split(/(\/\*__COMPOSE_(?:IDENTITY|LIBRARY)__\*\/|__COMPOSE_NONCE__)/)
       .map((part) => (Object.prototype.hasOwnProperty.call(fill, part) ? fill[part] : part)).join('');
   },
 

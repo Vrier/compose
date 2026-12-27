@@ -135,7 +135,9 @@ async function tickClass(base) {
   const bundle = (verb) => ({ compose_bundle: 1, title: 'Tick class', chapters: [], worksheets: [{ key: 'w1', title: 'Ticks', content: file(verb) }] });
   const steps = (verb) => { const set = F.parseJSON(file(verb)); return stepsOf(set, F.parseTree(set.groups[0].problems[0].tree)); };
   const send = async (u, b, k, method) => { const r = await fetch(base + u, { method: method || 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, k ? { Authorization: k } : {}), body: b && JSON.stringify(b) }); const j = await r.json(); must(r.ok, u + ' answers ' + r.status + ' ' + JSON.stringify(j).slice(0, 200)); return j; };
-  const admin = (await send('/api/collections/_superusers/auth-with-password', ADMIN)).token, pass = 'longpassword1';
+  // eight sign-ins of an administrator a minute are let through (S152)
+  const signedIn = async (n) => { try { return await send('/api/collections/_superusers/auth-with-password', ADMIN); } catch (e) { if (n > 13 || !/answers 429/.test(e.message)) throw e; await new Promise((r) => setTimeout(r, 5000)); return signedIn(n + 1); } };
+  const admin = (await signedIn(0)).token, pass = 'longpassword1';
   const person = async (role) => { const m = email(role); await send('/api/collections/users/records', { email: m, password: pass, passwordConfirm: pass, role }, admin); return send('/api/collections/users/auth-with-password', { identity: m, password: pass }); };
   const teacher = await person('instructor'), student = await person('student');
   const v = await send('/api/collections/versions/records', { title: 'Tick class', bundle: bundle('runs') }, teacher.token);
@@ -861,6 +863,9 @@ const JOURNEYS = [
     const paint = (sel) => p.locator(sel).first().evaluate((e) => getComputedStyle(e).backgroundColor);
     must(await paint('.sb-scroll .bk-own-green .bk-spine') === 'rgb(15, 103, 45)', 'the spine of the class: ' + await paint('.sb-scroll .bk-own-green .bk-spine'));
     await p.goto(base + '/v/' + v.slug); await seen(p, '.colx-group.bk-own-green');
+    must(await paint('.sb-scroll .bk-own-green .bk-spine') === 'rgb(15, 103, 45)', 'and beside the name of the class on its own page');
+    await p.setViewportSize({ width: 390, height: 844 }); await p.goto(base + '/v/' + v.slug); if (!(await count(p, '.mb-home'))) { await seen(p, '.mb-back'); await click(p, '.mb-back'); if (!(await count(p, '.mb-home'))) await click(p, '.mb-back'); }
+    await seen(p, '.mb-home-name.bk-own-green'); await fits(p, 'the page of a class on a phone'); await p.setViewportSize({ width: 1440, height: 900 });
     // a name that is not on the list is no colour, and one that could be markup is refused
     await send('/api/collections/versions/records/' + v.id, { colour: 'mauve' }, teacher.token, 'PATCH');
     await p.goto(base + '/v/' + v.slug); await seen(p, '.colx-group'); must(!(await count(p, '[class*="bk-own-"]')), 'an unknown colour is none');
@@ -2833,6 +2838,37 @@ const JOURNEYS = [
     await click(p, '.si-submit'); await signedIn();
     checks++;
   }, { expects: /status of 502/ }],
+  // S208
+  ['progress that cannot reach the account', 'desk', async ({ p, base }) => {
+    const c = await tickClass(base), records = '**/api/collections/progress/records**';
+    const away = () => p.route(records, (r) => r.fulfill({ status: 503, body: '' }));
+    const back = async () => { await p.unroute(records); await p.evaluate(() => window.dispatchEvent(new Event('online'))); await seen(p, '.sb-acct-sub:has-text("signed in")'); checks++; };
+    // away as the page opens
+    await c.enter(p); await away(); await p.goto(base + '/');
+    await seen(p, '.net-notice:has-text("has not reached your account")');
+    await seen(p, '.sb-acct-sub:has-text("not saved to the account yet")');
+    await back();
+    // away with something to send: it goes once the server is there
+    await away();
+    await p.evaluate(() => localStorage.setItem('build-hosted-root:lc2-progress', JSON.stringify({ 'suite/one/g0': true })));
+    await p.reload();
+    await seen(p, '.sb-acct-sub:has-text("not saved to the account yet")');
+    must(!(await c.onServer('suite/one/g0')), 'the account does not have it yet');
+    await back();
+    await c.reaches(true, 'suite/one/g0');
+  }, { expects: /status of 503/ }],
+  // S208
+  ['an address that is not there', 'desk', async ({ p, base }) => {
+    const r = await p.goto(base + '/no/such/page');
+    if (r.status() !== 404) throw new Error('status ' + r.status());
+    await seen(p, 'main:has-text("There is no page at this address")');
+    await click(p, 'a:has-text("COMPOSE")');
+    await seen(p, '.tree-wrap [data-nodeid]');
+    // a script that came into the page by other means does not run
+    const ran = await p.evaluate(() => { const s = document.createElement('script'); s.textContent = 'window.__ran = 1'; document.head.appendChild(s); return window.__ran; });
+    if (ran) throw new Error('a script that is not of the build ran');
+    checks++;
+  }, { expects: /status of 404|Content.Security.Policy|Refused to execute|script-src/i }],
   ['the app without a connection', 'desk', async ({ p, base, context }) => {
     await p.goto(base + '/?code=' + CODES['ch6.1-fa']);
     await seen(p, '.colx-title:has-text("Function Application")');

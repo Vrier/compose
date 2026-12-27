@@ -52,10 +52,19 @@ const auth = await r.json();
 
 const ws = (key) => ({ key, title: JSON.parse(fs.readFileSync(`compose/exercises/${key}.compose.json`, 'utf8')).title,
   content: JSON.parse(fs.readFileSync(`compose/exercises/${key}.compose.json`, 'utf8')) });
+// S217: a second class, so that the picture shows what the colours are for (S216)
 r = await fetch(B + '/api/collections/versions/records', {
   method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: auth.token },
   body: JSON.stringify({
-    title: 'Semantics I: Weeks 1–3',
+    title: 'Topics in Semantics', colour: 'violet',
+    bundle: { compose_bundle: 1, title: 'Topics in Semantics', chapters: [], worksheets: [ws('ch7.3-relcl')] },
+  }),
+});
+if (!r.ok) throw new Error('second version create failed: ' + await r.text());
+r = await fetch(B + '/api/collections/versions/records', {
+  method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: auth.token },
+  body: JSON.stringify({
+    title: 'Semantics I: Weeks 1–3', colour: 'green',
     bundle: { compose_bundle: 1, title: 'Semantics I: Weeks 1–3', chapters: [],
       worksheets: [ws('ch6.1-fa'), ws('ch7.1-adj')] },
   }),
@@ -94,7 +103,11 @@ await clickText('.foot-pop button', 'My versions');
 await page.waitForSelector('.vd-row', { timeout: 10000 });
 await page.click('.vd-row-head');
 await page.waitForSelector('.vd-code', { timeout: 8000 });
+await page.click('[data-colour-of]');
+await page.waitForSelector('.vd-colours', { timeout: 8000 });
+await page.mouse.move(700, 880);
 await shot('my-versions');
+await page.keyboard.press('Escape');
 await clickText('.vd-btn', 'Assign');
 await page.waitForSelector('.as-code', { timeout: 10000 });
 await shot('assign-page');

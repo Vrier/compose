@@ -1691,7 +1691,8 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .scratch-actions { display: flex; gap: 8px; align-items: center; margin-top: 16px; }
 
 /* S11 (W16): offline notice */
-.net-notice { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 350; background: var(--panel); border: var(--bw) solid var(--line); border-radius: 999px; padding: 8px 18px; font-size: 13px; color: var(--ink-soft); box-shadow: 0 4px 18px rgba(0,0,0,.12); }
+.net-notice { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 28px); box-sizing: border-box; text-align: center; z-index: 350; background: var(--panel); border: var(--bw) solid var(--line); border-radius: 20px; padding: 8px 18px; font-size: 13px; color: var(--ink-soft); box-shadow: 0 4px 18px rgba(0,0,0,.12); }
+@media (max-width: 759px) { .net-notice { bottom: calc(68px + env(safe-area-inset-bottom)); } } /* S208: over the tabs */
 
 /* W14: hints authoring */
 .fe-hints-det { flex-basis: 100%; }
@@ -4014,6 +4015,19 @@ html.kb-up .sheet-backdrop { inset: auto; left: 0; right: 0; top: var(--vvt, 0);
 .bk-aps { --bk: var(--bk-aps); }
 .bk-vfh { --bk: var(--bk-vfh); }
 .bk-papers { --bk: var(--bk-papers); }
+/* S216: the colours an instructor may give a class. Each is apart from the books' and
+   from the others, and holds 4.5:1 on the page in every theme, 7:1 in high contrast. */
+:root { --own-red: #ac262c; --own-pink: #bc3e78; --own-brown: #6d4024; --own-olive: #516f13; --own-green: #0f672d; --own-slate: #4d5969; --own-violet: #7c44c3; }
+:root[data-dark="true"] { --own-red: #f27d77; --own-pink: #ff9ac0; --own-brown: #bf947a; --own-olive: #b2d188; --own-green: #82c38d; --own-slate: #a7b2c1; --own-violet: #b58afa; }
+:root[data-theme="hc"] { --own-red: #940018; --own-pink: #8d0350; --own-brown: #6d4024; --own-olive: #3d5701; --own-green: #015e25; --own-slate: #424e5e; --own-violet: #6022a2; }
+:root[data-theme="hc"][data-dark="true"] { --own-red: #ffaba5; --own-pink: #fec5d9; --own-brown: #ddbdaa; --own-olive: #d1e8b4; --own-green: #aad8b1; --own-slate: #c3cbd6; --own-violet: #ceb5ff; }
+.bk-own-red { --bk: var(--own-red); }
+.bk-own-pink { --bk: var(--own-pink); }
+.bk-own-brown { --bk: var(--own-brown); }
+.bk-own-olive { --bk: var(--own-olive); }
+.bk-own-green { --bk: var(--own-green); }
+.bk-own-slate { --bk: var(--own-slate); }
+.bk-own-violet { --bk: var(--own-violet); }
 .bk-spine { flex: none; align-self: stretch; width: 5px; min-height: 18px; border-radius: 2px; background: var(--bk); }
 [class*="bk-"] > .sb-fam-body { border-left: 2px solid var(--bk); }
 .bk-ico, .bk-row .mb-row-glyph { color: var(--bk); opacity: 1; }
@@ -4038,8 +4052,25 @@ button.colx-group.has-on[aria-expanded="false"] .colx-group-title { color: var(-
 .mb-fold-name { font-size: 16.5px; font-weight: 600; line-height: 1.25; }
 .mb-fold .mb-caret { color: var(--ink-soft); transition: transform .15s; }
 .mb-fold[aria-expanded="true"] .mb-caret { transform: rotate(180deg); }
+.mb-group-h.bk-tint, .mb-group.open > .mb-group-h.bk-tint { background: color-mix(in oklab, var(--bk) 7%, transparent); }
+/* S216: the colour of a version, on My versions */
+.mb-home-name[class*="bk-own-"] { border-left: 6px solid var(--bk); padding-left: 12px; }   /* a class's own page, on a phone */
+.vd-row[class*="bk-own-"] { border-left: 5px solid var(--bk); }
+.vd-row[class*="bk-own-"] > .vd-row-head { background: color-mix(in oklab, var(--bk) 7%, transparent); }
+.vd-row[class*="bk-own-"] > .vd-row-head:hover { background: color-mix(in oklab, var(--bk) 12%, transparent); }
+.vd-swatch { display: inline-block; flex: none; box-sizing: border-box; width: 12px; height: 12px; border-radius: 50%; background: var(--bk, transparent); border: 1.5px solid var(--bk, var(--ink-soft)); vertical-align: -1px; margin-right: 4px; }
+.vd-colours { margin: 0; border: 0; border-top: var(--bw) solid var(--line-soft); padding: 11px 16px 13px; display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.vd-colours > legend { float: left; padding: 0; margin-right: 6px; font-size: 13px; font-weight: 600; color: var(--ink); }
+.vd-colour { display: inline-flex; align-items: center; gap: 3px; min-height: 32px; box-sizing: border-box; padding: 0 12px 0 9px; border: var(--bw) solid var(--line); border-radius: 16px; background: var(--panel); color: var(--ink); font-size: 13px; cursor: pointer; }
+.vd-colour:not([class*="bk-own-"]) { --bk: initial; }   /* None has no colour, the version's least of all */
+.vd-colour:hover { border-color: var(--bk, var(--ink-soft)); }
+.vd-colour.on { border-color: var(--bk, var(--ink-soft)); box-shadow: inset 0 0 0 1px var(--bk, var(--ink-soft)); background: color-mix(in oklab, var(--bk, var(--ink)) 9%, var(--panel)); font-weight: 600; }
+.vd-colour:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.vd-colour input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.vd-colour .vd-swatch { width: 14px; height: 14px; }
+.app.is-mobile .vd-colour { min-height: 44px; border-radius: 22px; font-size: 15px; padding: 0 15px 0 12px; }
 .mb-fold:focus-visible, button.colx-group:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-@media (forced-colors: active) { .bk-spine, .bk-tag { forced-color-adjust: none; } }
+@media (forced-colors: active) { .bk-spine, .vd-swatch, .bk-tag { forced-color-adjust: none; } }
 
 /* ---- S183: the keys under an answer on a touch screen ----------------------
    One switch, in one place, between the tiles and the phone's keyboard
@@ -14357,7 +14388,7 @@ function ico(name, size) {
 function icoL(name, size) {
   return /* @__PURE__ */ React.createElement(Icon, { name, size: size || 14, className: "ic-l" });
 }
-const LC_NS = function() {
+const LC_NS = (function() {
   try {
     const a = window.COMPOSE_CONFIG && window.COMPOSE_CONFIG.assignment;
     if (a && a.island) return a.island + ":";
@@ -14366,7 +14397,7 @@ const LC_NS = function() {
   } catch (e) {
     return "";
   }
-}();
+})();
 function load(key, fallback) {
   try {
     const v = localStorage.getItem(LC_NS + key);
@@ -17317,7 +17348,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   }
   const entryRef = useRef(null);
   const coarse = isCoarsePointer();
-  const pieceSources = () => {
+  const pieceSources = (() => {
     if (!chosen || !selected || chosen.orders) return [];
     if (chosen.idiom) return realChildren(selected.node).map((c) => {
       const m = getMeaning(c);
@@ -17326,7 +17357,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     if (chosen.isPM) return (chosen.sisters || []).map((x) => x ? x.term : null);
     if (chosen.isPA) return [chosen.result.inner];
     return [chosen.raw || chosen.result.term];
-  };
+  });
   const pieceModels = React.useMemo(() => {
     if (!answerTiles || !chosen || !selected || !window.LCTiles) return null;
     try {
@@ -17347,7 +17378,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     touch: coarse,
     syntax: set && set.syntax,
     value: writing ? entries.draft(writing.k) : val,
-    onChange: writing ? (v) => entries.setDraft(writing.k, v) : setVal
+    onChange: writing ? ((v) => entries.setDraft(writing.k, v)) : setVal
   });
   const writeFb = writing ? entries.fb(writing.k) : null;
   const letters = React.useMemo(() => {
@@ -18656,7 +18687,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         ExpressionInput,
         {
           value: src,
-          onChange: pieces ? pieces.onType : (v) => entries.setDraft(k, v),
+          onChange: pieces ? pieces.onType : ((v) => entries.setDraft(k, v)),
           onSubmit: () => entries.submit(k),
           apiRef: api,
           autoFocus: writing.from !== "panel",
@@ -20916,7 +20947,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
     }
   ));
   if (asPage) return /* @__PURE__ */ React.createElement("div", { className: "fe-page", ref: rootRef }, body);
-  return /* @__PURE__ */ React.createElement("div", { className: "modal-backdrop fe-full" }, /* @__PURE__ */ React.createElement("div", { className: "modal fe-modal", ref: rootRef }, body));
+  return /* @__PURE__ */ React.createElement("div", { className: "modal-backdrop fe-full" }, /* @__PURE__ */ React.createElement("div", { className: "modal fe-modal", role: "dialog", "aria-modal": "true", "aria-label": "Worksheet editor", ref: rootRef }, body));
 }
 function UserExerciseManager({ items, fileKey, custom, instructor, onOpen, onRename, onSetGroup, onEdit, onDelete, onClearAll, onNew }) {
   const [renaming, setRenaming] = useState(null);
@@ -23549,6 +23580,8 @@ function composeBookOf(key) {
   }
   return COMPOSE_BOOKS[composeBookByKey[key]] ? composeBookByKey[key] : null;
 }
+const COMPOSE_COLOURS = { red: "Red", pink: "Pink", brown: "Brown", olive: "Olive", green: "Green", violet: "Violet", slate: "Slate" };
+const composeColourClass = (c) => typeof c === "string" && Object.prototype.hasOwnProperty.call(COMPOSE_COLOURS, c) ? "bk-own-" + c : "";
 function BookTag({ book }) {
   const b = COMPOSE_BOOKS[book];
   if (!b) return null;
@@ -23786,6 +23819,7 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
     const title = window.prompt("The name of this version, which its students see:", v.title);
     if (title && title.trim() && title.trim() !== v.title) patch(v, { title: title.trim() });
   }
+  const [colouring, setColouring] = useState(null);
   function closeNotes() {
     const id = noting.id;
     setNoting(null);
@@ -23875,7 +23909,7 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
     const sheets = sheetsOf(v);
     const derivN = sheets.reduce((a, w) => a + w.n, 0);
     const isOpen = openId === v.id;
-    return /* @__PURE__ */ React.createElement("div", { className: "vd-row", key: v.id }, /* @__PURE__ */ React.createElement("div", { className: "vd-row-head", onClick: () => setOpenId(isOpen ? null : v.id) }, /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: ["vd-row", composeColourClass(v.colour)].filter(Boolean).join(" "), key: v.id }, /* @__PURE__ */ React.createElement("div", { className: "vd-row-head", onClick: () => setOpenId(isOpen ? null : v.id) }, /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -23906,7 +23940,33 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
     } }, copiedWhat === v.id + ":url" ? "\u2713 copied" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("copy", 12), "copy link")), /* @__PURE__ */ React.createElement("span", { className: "vd-sep", "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-link-btn", title: "Give this version another name", onClick: (e) => {
       e.stopPropagation();
       rename(v);
-    } }, "rename"), /* @__PURE__ */ React.createElement("span", { className: "vd-sep", "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("span", null, sheets.length, " worksheet", sheets.length === 1 ? "" : "s", ", ", derivN, " derivation", derivN === 1 ? "" : "s"), /* @__PURE__ */ React.createElement("span", { className: "vd-sep", "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("span", { title: "Times the student link has been opened" }, v.opens || 0, " opens"), /* @__PURE__ */ React.createElement("span", { className: "vd-sep", "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("span", null, "updated ", String(v.updated || "").slice(0, 10)))), /* @__PURE__ */ React.createElement("div", { className: "vd-row-actions", onClick: (e) => e.stopPropagation() }, onEdit && /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Open this version's worksheets in the in-app editor", onClick: () => onEdit(v) }, icoL("edit-3", 13), "Edit"), onAssign && /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Choose which worksheets this class sees (Assign & share)", onClick: () => onAssign(v.id) }, icoL("users", 13), "Assign"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Share: QR code, link, printable handout", onClick: () => setSharing(v) }, icoL("share", 13), "Share"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn vd-del", title: "Delete this version", onClick: () => del(v) }, "\u2715"))), isOpen && /* @__PURE__ */ React.createElement("div", { className: "vd-row-body" }, sheets.map((w) => /* @__PURE__ */ React.createElement("div", { className: "vd-ws", key: w.key }, /* @__PURE__ */ React.createElement("div", { className: "vd-ws-main" }, /* @__PURE__ */ React.createElement("div", { className: "vd-ws-title" }, w.title), /* @__PURE__ */ React.createElement("div", { className: "vd-ws-meta" }, /* @__PURE__ */ React.createElement("span", { className: "mono" }, w.key), /* @__PURE__ */ React.createElement("span", { className: "vd-sep", "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("span", null, w.n, " derivation", w.n === 1 ? "" : "s"))), onEdit && /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Edit this worksheet in the app editor", onClick: () => onEdit(v, w.key) }, icoL("edit-3", 13), "Edit"))), sheets.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "vd-ws-none" }, "No worksheets yet. Open the editor and choose Save, or import a bundle below."), /* @__PURE__ */ React.createElement("div", { className: "vd-row-foot" }, /* @__PURE__ */ React.createElement("div", { className: "vd-code-box" }, /* @__PURE__ */ React.createElement("span", { className: "vd-code-kicker" }, "Unlock code"), /* @__PURE__ */ React.createElement("span", { className: "vd-code mono" }, v.unlockCode || "\u2014"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Copy the unlock code", onClick: () => copy(v.id + ":code", v.unlockCode || "") }, copiedWhat === v.id + ":code" ? "\u2713 copied" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("copy", 13), "Copy")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", disabled: busyId === v.id, title: "Generate a new code. The old one stops working", onClick: () => newCode(v) }, busyId === v.id ? "\u2026" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("refresh-cw", 13), "New code"))), /* @__PURE__ */ React.createElement("span", { className: "vd-flex" }), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", "data-notes-of": v.id, title: "The notes its students read in the Notes tab", onClick: () => setNoting(v) }, icoL("file-text", 13), (v.notes || "").trim() ? "Edit notes" : "Add notes"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Download the companion bundle as a file", onClick: () => window.composeDownload((v.slug || "version") + ".compose-bundle.json", JSON.stringify(v.bundle, null, 2), "application/json") }, icoL("download", 13), "bundle.json"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Import a bundle file (replaces this version's worksheets)", onClick: () => {
+    } }, "rename"), /* @__PURE__ */ React.createElement("span", { className: "vd-sep", "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: "vd-link-btn",
+        "data-colour-of": v.id,
+        "aria-expanded": colouring === v.id,
+        title: "The colour of this version's headings, which its students see",
+        "aria-label": "Colour of " + v.title + ": " + (COMPOSE_COLOURS[v.colour] || "none"),
+        onClick: (e) => {
+          e.stopPropagation();
+          setColouring(colouring === v.id ? null : v.id);
+        }
+      },
+      /* @__PURE__ */ React.createElement("span", { className: "vd-swatch", "aria-hidden": "true" }),
+      "colour"
+    ), /* @__PURE__ */ React.createElement("span", { className: "vd-sep", "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("span", null, sheets.length, " worksheet", sheets.length === 1 ? "" : "s", ", ", derivN, " derivation", derivN === 1 ? "" : "s"), /* @__PURE__ */ React.createElement("span", { className: "vd-sep", "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("span", { title: "Times the student link has been opened" }, v.opens || 0, " opens"), /* @__PURE__ */ React.createElement("span", { className: "vd-sep", "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("span", null, "updated ", String(v.updated || "").slice(0, 10)))), /* @__PURE__ */ React.createElement("div", { className: "vd-row-actions", onClick: (e) => e.stopPropagation() }, onEdit && /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Open this version's worksheets in the in-app editor", onClick: () => onEdit(v) }, icoL("edit-3", 13), "Edit"), onAssign && /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Choose which worksheets this class sees (Assign & share)", onClick: () => onAssign(v.id) }, icoL("users", 13), "Assign"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Share: QR code, link, printable handout", onClick: () => setSharing(v) }, icoL("share", 13), "Share"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn vd-del", title: "Delete this version", onClick: () => del(v) }, "\u2715"))), colouring === v.id && /* @__PURE__ */ React.createElement("fieldset", { className: "vd-colours", onKeyDown: (e) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        setColouring(null);
+        const b = document.querySelector('[data-colour-of="' + v.id + '"]');
+        if (b) b.focus();
+      }
+    } }, /* @__PURE__ */ React.createElement("legend", null, "Colour"), [["", "None"]].concat(Object.entries(COMPOSE_COLOURS)).map(([k, name]) => {
+      const on = k ? v.colour === k : !composeColourClass(v.colour);
+      return /* @__PURE__ */ React.createElement("label", { key: k || "none", className: ["vd-colour", composeColourClass(k), on ? "on" : ""].filter(Boolean).join(" ") }, /* @__PURE__ */ React.createElement("input", { type: "radio", name: "colour-" + v.id, checked: on, onChange: () => patch(v, { colour: k }) }), /* @__PURE__ */ React.createElement("span", { className: "vd-swatch", "aria-hidden": "true" }), name);
+    })), isOpen && /* @__PURE__ */ React.createElement("div", { className: "vd-row-body" }, sheets.map((w) => /* @__PURE__ */ React.createElement("div", { className: "vd-ws", key: w.key }, /* @__PURE__ */ React.createElement("div", { className: "vd-ws-main" }, /* @__PURE__ */ React.createElement("div", { className: "vd-ws-title" }, w.title), /* @__PURE__ */ React.createElement("div", { className: "vd-ws-meta" }, /* @__PURE__ */ React.createElement("span", { className: "mono" }, w.key), /* @__PURE__ */ React.createElement("span", { className: "vd-sep", "aria-hidden": "true" }, "\xB7"), /* @__PURE__ */ React.createElement("span", null, w.n, " derivation", w.n === 1 ? "" : "s"))), onEdit && /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Edit this worksheet in the app editor", onClick: () => onEdit(v, w.key) }, icoL("edit-3", 13), "Edit"))), sheets.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "vd-ws-none" }, "No worksheets yet. Open the editor and choose Save, or import a bundle below."), /* @__PURE__ */ React.createElement("div", { className: "vd-row-foot" }, /* @__PURE__ */ React.createElement("div", { className: "vd-code-box" }, /* @__PURE__ */ React.createElement("span", { className: "vd-code-kicker" }, "Unlock code"), /* @__PURE__ */ React.createElement("span", { className: "vd-code mono" }, v.unlockCode || "\u2014"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Copy the unlock code", onClick: () => copy(v.id + ":code", v.unlockCode || "") }, copiedWhat === v.id + ":code" ? "\u2713 copied" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("copy", 13), "Copy")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", disabled: busyId === v.id, title: "Generate a new code. The old one stops working", onClick: () => newCode(v) }, busyId === v.id ? "\u2026" : /* @__PURE__ */ React.createElement(React.Fragment, null, icoL("refresh-cw", 13), "New code"))), /* @__PURE__ */ React.createElement("span", { className: "vd-flex" }), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", "data-notes-of": v.id, title: "The notes its students read in the Notes tab", onClick: () => setNoting(v) }, icoL("file-text", 13), (v.notes || "").trim() ? "Edit notes" : "Add notes"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Download the companion bundle as a file", onClick: () => window.composeDownload((v.slug || "version") + ".compose-bundle.json", JSON.stringify(v.bundle, null, 2), "application/json") }, icoL("download", 13), "bundle.json"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "vd-btn", title: "Import a bundle file (replaces this version's worksheets)", onClick: () => {
       importForRef.current = v;
       if (bundleReplaceRef.current) bundleReplaceRef.current.click();
     } }, icoL("upload", 13), "Replace bundle\u2026"))));
@@ -24942,9 +25002,32 @@ function App() {
   const ISLAND = LC_NS ? LC_NS.slice(0, -1) : "local";
   const authId = auth && auth.record && auth.record.id;
   const canSync = isFullBuild && tier !== "anon" && !!(auth && auth.token);
-  const syncRef = useRef({ recordId: null, pulledFor: null, known: {} });
+  const syncRef = useRef({ recordId: null, pulledFor: null, missed: false, known: {} });
   const [pullDone, setPullDone] = useState(false);
   const [syncState, setSyncState] = useState(null);
+  const [syncTry, setSyncTry] = useState(0);
+  const syncWait = useRef(3e4);
+  const synced = () => {
+    syncWait.current = 3e4;
+    setSyncState("synced");
+  };
+  useEffect(() => {
+    if (syncState !== "error") return;
+    const again = () => {
+      syncWait.current = Math.min(syncWait.current * 2, 3e5);
+      setSyncTry((n) => n + 1);
+    };
+    const back = () => {
+      syncWait.current = 3e4;
+      setSyncTry((n) => n + 1);
+    };
+    const timer = setTimeout(again, syncWait.current);
+    window.addEventListener("online", back);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("online", back);
+    };
+  }, [syncState, syncTry]);
   const takeSynced = (data) => {
     const held = composeKeysNow(window.ComposeTicks.shared(data && typeof data === "object" && !Array.isArray(data) ? data : {}));
     syncRef.current.known = held;
@@ -24955,27 +25038,38 @@ function App() {
       setSyncState(null);
       return;
     }
-    if (syncRef.current.pulledFor === authId) return;
+    if (syncRef.current.pulledFor === authId && !syncRef.current.missed) return;
     syncRef.current.pulledFor = authId;
+    syncRef.current.missed = false;
     syncRef.current.recordId = null;
     syncRef.current.known = {};
     setPullDone(false);
-    fetch("/api/collections/progress/records?perPage=200", { headers: { Authorization: auth.token } }).then((r) => r.ok ? r.json() : null).then((j) => {
+    fetch("/api/collections/progress/records?perPage=200", { headers: { Authorization: auth.token } }).then((r) => {
+      if (!r.ok) throw new Error(String(r.status));
+      return r.json();
+    }).then((j) => {
+      if (syncRef.current.pulledFor !== authId) return;
       const rec = j && Array.isArray(j.items) && j.items.find((x) => x.island === ISLAND);
       if (rec) {
         syncRef.current.recordId = rec.id;
         takeSynced(rec.data);
-        setSyncState("synced");
       }
+      if (rec || syncState === "error") synced();
       setPullDone(true);
     }).catch(() => {
+      if (syncRef.current.pulledFor !== authId) return;
+      syncRef.current.missed = true;
+      setSyncState("error");
       setPullDone(true);
     });
-  }, [canSync, authId]);
+  }, [canSync, authId, syncTry]);
   useEffect(() => {
     if (!canSync || !authId || !pullDone) return;
     const mine = window.ComposeTicks.shared(ticks);
-    if (window.ComposeTicks.joinAll(syncRef.current.known, mine) === syncRef.current.known) return;
+    if (window.ComposeTicks.joinAll(syncRef.current.known, mine) === syncRef.current.known) {
+      if (syncState === "error" && !syncRef.current.missed) synced();
+      return;
+    }
     const body = JSON.stringify({ user: authId, island: ISLAND, data: mine });
     const timer = setTimeout(async () => {
       const H = { "Content-Type": "application/json", Authorization: auth.token };
@@ -24999,14 +25093,14 @@ function App() {
             syncRef.current.recordId = j.id;
             takeSynced(j.data);
           }
-          setSyncState("synced");
+          synced();
         } else setSyncState("error");
       } catch (e) {
         setSyncState("error");
       }
     }, 2e3);
     return () => clearTimeout(timer);
-  }, [ticks, canSync, authId, pullDone]);
+  }, [ticks, canSync, authId, pullDone, syncTry]);
   const [unlockOpen, setUnlockOpen] = useState(false);
   const [classes, setClasses] = useState(null);
   const [assignFor, setAssignFor] = useState(null);
@@ -25380,6 +25474,16 @@ function App() {
       window.removeEventListener("online", onOnline);
     };
   }, []);
+  useEffect(() => {
+    if (syncState !== "error" || navigator.onLine === false) return;
+    const says = "Your progress has not reached your account. It is kept in this browser and will be sent again.";
+    setNetNotice(says);
+    const timer = setTimeout(() => setNetNotice((n) => n === says ? null : n), 8e3);
+    return () => {
+      clearTimeout(timer);
+      setNetNotice((n) => n === says ? null : n);
+    };
+  }, [syncState]);
   const lib = LIB.find((l) => l.key === fileKey) || LIB[0] || null;
   const set = custom ? custom.set : lib ? lib.set : null;
   const hasContent = !!set;
@@ -25948,7 +26052,9 @@ function App() {
   const canFold = !single && groups.length > 1;
   const groupFold = (g) => scopeKey + "/" + g.id;
   const groupFolded = (g) => canFold && isFolded(groupFold(g));
-  const bookHere = !custom && lib ? composeBookOf(lib.key) : null, bookTint = bookHere ? " bk-tint bk-" + bookHere : "";
+  const bookHere = !custom && lib ? composeBookOf(lib.key) : null, classHere = custom || !lib ? null : lib.classSlug ? (classes || []).find((c) => c.slug === lib.classSlug) : lib.ownSlug ? (ownVersions || []).find((v) => v.slug === lib.ownSlug) : isStudentBuild ? ASSIGNMENT : null;
+  const colourHere = classHere ? composeColourClass(classHere.colour) : "";
+  const bookTint = colourHere ? " bk-tint " + colourHere : bookHere ? " bk-tint bk-" + bookHere : "";
   const foldedAt = useRef(null), acted = useRef(false);
   useEffect(() => {
     const on = () => {
@@ -26453,7 +26559,7 @@ function App() {
       anon,
       initial: anon ? "" : (name || email || "?").trim().charAt(0).toUpperCase() || "?",
       main: anon ? "Not signed in" : name || email || "Signed in",
-      sub: anon ? "Sign in to sync your progress" : (tier === "instructor" ? "Instructor" : "Student") + " \xB7 signed in"
+      sub: anon ? "Sign in to sync your progress" : syncState === "error" ? "Progress not saved to the account yet" : (tier === "instructor" ? "Instructor" : "Student") + " \xB7 signed in"
     };
   }
   function renderAccountRow() {
@@ -26521,6 +26627,9 @@ function App() {
     });
     const papers = LIB.filter((l) => !l.user && !l.classSlug && paperKeys.has(l.key));
     if (papers.length) cols.push({ id: "papers", label: "Classic papers", items: papers });
+    if (isStudentBuild && ASSIGNMENT) cols.forEach((c) => {
+      c.colour = ASSIGNMENT.colour;
+    });
     bundles.forEach((b) => {
       const items = bundleLib.filter((l) => l.bundleId === b.id);
       if (items.length) cols.push({ id: b.id, label: b.title, items });
@@ -26602,9 +26711,9 @@ function App() {
     return /* @__PURE__ */ React.createElement("div", null, (() => {
       const renderColl = (c) => {
         const ce = isFullBuild ? composeCuratedForPrefix(c.id) || (["cc", "hk", "papers"].indexOf(c.id) !== -1 ? composeCuratedByKey(c.id) : null) : null;
-        const papers = c.id === "papers";
+        const papers = c.id === "papers", tone = composeColourClass(c.colour) || (papers ? "bk-papers" : "");
         const rows = openId === c.id ? c.items.map((l) => renderWsRow(l)) : null;
-        return /* @__PURE__ */ React.createElement("div", { key: c.id, className: papers ? "bk-papers" : void 0 }, /* @__PURE__ */ React.createElement("div", { className: "sb-coll-row" + (papers ? " bk-tint" : "") }, /* @__PURE__ */ React.createElement(
+        return /* @__PURE__ */ React.createElement("div", { key: c.id, className: tone || void 0 }, /* @__PURE__ */ React.createElement("div", { className: "sb-coll-row" + (tone ? " bk-tint" : "") }, /* @__PURE__ */ React.createElement(
           "button",
           {
             type: "button",
@@ -26614,7 +26723,7 @@ function App() {
             onClick: () => setOpenColl(openId === c.id ? "" : c.id)
           },
           /* @__PURE__ */ React.createElement("span", { className: "sb-coll-caret", "aria-hidden": "true" }, openId === c.id ? "\u25BE" : "\u25B8"),
-          papers && /* @__PURE__ */ React.createElement("span", { className: "bk-spine", "aria-hidden": "true" }),
+          tone && /* @__PURE__ */ React.createElement("span", { className: "bk-spine", "aria-hidden": "true" }),
           /* @__PURE__ */ React.createElement("span", { className: "sb-coll-label" }, c.label),
           /* @__PURE__ */ React.createElement("span", { className: "sb-coll-count" }, c.items.length)
         ), ce && /* @__PURE__ */ React.createElement(
@@ -26627,7 +26736,7 @@ function App() {
             onClick: () => setCodeEntry(ce)
           },
           ico("hash", 13)
-        )), papers && rows ? /* @__PURE__ */ React.createElement("div", { className: "sb-fam-body" }, rows) : rows);
+        )), tone && rows ? /* @__PURE__ */ React.createElement("div", { className: "sb-fam-body" }, rows) : rows);
       };
       const activeFam = activeCol ? activeCol.family : null;
       const out = [];
@@ -26676,8 +26785,8 @@ function App() {
       return out;
     })(), isFullBuild && tier !== "anon" && classes && classes.length > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "sb-kicker" }, "My classes"), classes.map((c) => {
       const items = classLib.filter((l) => l.classSlug === c.slug);
-      const cid = "class:" + c.slug;
-      return /* @__PURE__ */ React.createElement("div", { key: cid }, /* @__PURE__ */ React.createElement(
+      const cid = "class:" + c.slug, col = composeColourClass(c.colour);
+      return /* @__PURE__ */ React.createElement("div", { key: cid, className: col || void 0 }, /* @__PURE__ */ React.createElement("div", { className: "sb-coll-row" + (col ? " bk-tint" : "") }, /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
@@ -26686,13 +26795,14 @@ function App() {
           onClick: () => setOpenColl(openId === cid ? "" : cid)
         },
         /* @__PURE__ */ React.createElement("span", { className: "sb-coll-caret", "aria-hidden": "true" }, openId === cid ? "\u25BE" : "\u25B8"),
+        col && /* @__PURE__ */ React.createElement("span", { className: "bk-spine", "aria-hidden": "true" }),
         /* @__PURE__ */ React.createElement("span", { className: "sb-coll-label" }, c.title),
         /* @__PURE__ */ React.createElement("span", { className: "sb-coll-count" }, items.length)
-      ), openId === cid && items.map((l) => renderWsRow(l)), openId === cid && items.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "sb-empty-note" }, "This class has no worksheets yet."), openId === cid && /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-row sb-leave-row", title: "Remove this class from your list", onClick: () => leaveClass(c) }, /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, ico("x", 14)), /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, "Leave this class\u2026")));
+      )), openId === cid && items.length > 0 && (col ? /* @__PURE__ */ React.createElement("div", { className: "sb-fam-body" }, items.map((l) => renderWsRow(l))) : items.map((l) => renderWsRow(l))), openId === cid && items.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "sb-empty-note" }, "This class has no worksheets yet."), openId === cid && /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-row sb-leave-row", title: "Remove this class from your list", onClick: () => leaveClass(c) }, /* @__PURE__ */ React.createElement("span", { className: "sb-ico", "aria-hidden": "true" }, ico("x", 14)), /* @__PURE__ */ React.createElement("span", { className: "sb-row-label" }, "Leave this class\u2026")));
     })), isFullBuild && tier === "instructor" && ownVersions && ownVersions.length > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "sb-kicker" }, "My versions"), ownVersions.map((v) => {
       const items = ownedLib.filter((l) => l.ownSlug === v.slug);
-      const oid = "own:" + v.slug;
-      return /* @__PURE__ */ React.createElement("div", { key: oid }, /* @__PURE__ */ React.createElement("div", { className: "sb-coll-row" }, /* @__PURE__ */ React.createElement(
+      const oid = "own:" + v.slug, col = composeColourClass(v.colour);
+      return /* @__PURE__ */ React.createElement("div", { key: oid, className: col || void 0 }, /* @__PURE__ */ React.createElement("div", { className: "sb-coll-row" + (col ? " bk-tint" : "") }, /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
@@ -26706,6 +26816,7 @@ function App() {
           onClick: () => setOpenColl(openId === oid ? "" : oid)
         },
         /* @__PURE__ */ React.createElement("span", { className: "sb-coll-caret", "aria-hidden": "true" }, openId === oid ? "\u25BE" : "\u25B8"),
+        col && /* @__PURE__ */ React.createElement("span", { className: "bk-spine", "aria-hidden": "true" }),
         /* @__PURE__ */ React.createElement("span", { className: "sb-coll-label" }, v.title),
         /* @__PURE__ */ React.createElement("span", { className: "sb-coll-count" }, items.length)
       ), /* @__PURE__ */ React.createElement(
@@ -26718,7 +26829,7 @@ function App() {
           onClick: () => shareVersionById(v.id)
         },
         ico("hash", 13)
-      )), openId === oid && items.map((l) => renderWsRow(l)), openId === oid && items.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "sb-empty-note" }, "This version has no worksheets yet."));
+      )), openId === oid && items.length > 0 && (col ? /* @__PURE__ */ React.createElement("div", { className: "sb-fam-body" }, items.map((l) => renderWsRow(l))) : items.map((l) => renderWsRow(l))), openId === oid && items.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "sb-empty-note" }, "This version has no worksheets yet."));
     })), isFullBuild && /* @__PURE__ */ React.createElement("div", { className: "sb-unlock-wrap" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "sb-unlock-btn", onClick: () => setUnlockOpen(true) }, ico("unlock", 14), /* @__PURE__ */ React.createElement("span", null, "Unlock with a code"))), isFullBuild && unlockedEntries.length > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -27431,7 +27542,7 @@ function App() {
       const cur = !custom && r.key === fileKey;
       const pct = r.total ? Math.round(100 * r.solved / r.total) : 0;
       return /* @__PURE__ */ React.createElement("div", { className: "pg-row", key: r.key }, /* @__PURE__ */ React.createElement("div", { className: "pg-row-main" }, /* @__PURE__ */ React.createElement("div", { className: "pg-row-title" }, r.title), /* @__PURE__ */ React.createElement("div", { className: "pg-row-sub" }, (r.coll || "Worksheets") + (cur ? " \xB7 open now" : r.solved ? "" : " \xB7 not started"))), /* @__PURE__ */ React.createElement("div", { className: "pg-bar", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("span", { className: "pg-bar-fill" + (r.solved ? " has" : ""), style: { width: pct + "%" } })), /* @__PURE__ */ React.createElement("span", { className: "pg-count" }, r.solved, "/", r.total), /* @__PURE__ */ React.createElement("button", { type: "button", className: "pg-go", onClick: () => openWorksheetKey(r.key) }, r.solved ? "Resume" : "Start"));
-    }), rows.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "pg-none" }, /* @__PURE__ */ React.createElement("div", { className: "pg-none-title" }, "No worksheets unlocked yet"), /* @__PURE__ */ React.createElement("div", { className: "pg-none-sub" }, "Enter the code your instructor gave you and the worksheet appears here, with your progress through it."), isFullBuild && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost pg-unlock", onClick: () => setUnlockOpen(true) }, icoL("unlock"), "Unlock with a code"))), /* @__PURE__ */ React.createElement("div", { className: "pg-callout" }, /* @__PURE__ */ React.createElement("span", { className: "pg-callout-glyph" + (anon ? " warn" : " ok"), "aria-hidden": "true" }, anon ? "\u25B3" : "\u2713"), /* @__PURE__ */ React.createElement("div", { className: "pg-callout-main" }, /* @__PURE__ */ React.createElement("div", { className: "pg-callout-title" }, anon ? "This progress lives in this browser only" : "Progress is saved to your account"), /* @__PURE__ */ React.createElement("div", { className: "pg-callout-body" }, anon ? "Clearing site data loses it, and it will not follow you to another device. Export a file as a backup" + (isFullBuild ? ", or create an account." : ".") : "It follows you to any device you sign in on. A file export is still worth keeping as a backup."), !anon && syncState === "synced" && /* @__PURE__ */ React.createElement("div", { className: "pg-synced" }, "\u2713 Synced to your account"), !anon && syncState === "error" && /* @__PURE__ */ React.createElement("div", { className: "pg-sync-err" }, "Could not reach the server just now. Your progress is safe in this browser and syncs when you are back online.")), anon && isFullBuild && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary pg-signup", onClick: () => {
+    }), rows.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "pg-none" }, /* @__PURE__ */ React.createElement("div", { className: "pg-none-title" }, "No worksheets unlocked yet"), /* @__PURE__ */ React.createElement("div", { className: "pg-none-sub" }, "Enter the code your instructor gave you and the worksheet appears here, with your progress through it."), isFullBuild && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost pg-unlock", onClick: () => setUnlockOpen(true) }, icoL("unlock"), "Unlock with a code"))), /* @__PURE__ */ React.createElement("div", { className: "pg-callout" }, /* @__PURE__ */ React.createElement("span", { className: "pg-callout-glyph" + (anon ? " warn" : " ok"), "aria-hidden": "true" }, anon ? "\u25B3" : "\u2713"), /* @__PURE__ */ React.createElement("div", { className: "pg-callout-main" }, /* @__PURE__ */ React.createElement("div", { className: "pg-callout-title" }, anon ? "This progress lives in this browser only" : "Progress is saved to your account"), /* @__PURE__ */ React.createElement("div", { className: "pg-callout-body" }, anon ? "Clearing site data loses it, and it will not follow you to another device. Export a file as a backup" + (isFullBuild ? ", or create an account." : ".") : "It follows you to any device you sign in on. A file export is still worth keeping as a backup."), !anon && syncState === "synced" && /* @__PURE__ */ React.createElement("div", { className: "pg-synced" }, "\u2713 Synced to your account"), !anon && syncState === "error" && /* @__PURE__ */ React.createElement("div", { className: "pg-sync-err" }, "Could not reach the server just now. Your progress is kept in this browser and will be sent again.")), anon && isFullBuild && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-primary pg-signup", onClick: () => {
       setSigninMode("register");
       setPage("signin");
     } }, "Create an account"))));
@@ -27552,10 +27663,10 @@ function App() {
             setPage("practice");
             setMtab("derive");
           },
-          onPromote: canAuthor ? (text) => {
+          onPromote: canAuthor ? ((text) => {
             setHosted(null);
             openInEditor({ text, key: null });
-          } : null
+          }) : null
         }
       );
     }
@@ -28039,8 +28150,9 @@ function App() {
         return { at: a.at + x.at, of: a.of + x.of };
       }, { at: 0, of: 0 });
       const says = c.items.length === 0 ? "No worksheets yet" : c.items.length + " worksheets" + (t2.at ? " \xB7 " + (t2.at === t2.of ? "all solved" : t2.at + " of " + t2.of + " solved") : "");
-      const label = /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "mb-group-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-group-name" }, c.label), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-note" }, says)));
-      return /* @__PURE__ */ React.createElement("div", { className: "mb-card mb-group" + (on ? " open" : ""), key: c.id }, /* @__PURE__ */ React.createElement("h3", { className: "mb-group-h" }, all ? /* @__PURE__ */ React.createElement("span", { className: "mb-group-head" }, label) : /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-group-head", "aria-expanded": on, onClick: () => setOpenColl(on ? "" : c.id) }, label, /* @__PURE__ */ React.createElement("span", { className: "mb-caret", "aria-hidden": "true" }, ico("chevron-down", 20)))), on && c.items.map((l) => mbWsRow(l)), on && extras(c));
+      const col = composeColourClass((c.klass || c.own || {}).colour);
+      const label = /* @__PURE__ */ React.createElement(React.Fragment, null, col && /* @__PURE__ */ React.createElement("span", { className: "bk-spine", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "mb-group-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-group-name" }, c.label), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-note" }, says)));
+      return /* @__PURE__ */ React.createElement("div", { className: "mb-card mb-group" + (on ? " open" : "") + (col ? " " + col : ""), key: c.id }, /* @__PURE__ */ React.createElement("h3", { className: "mb-group-h" + (col ? " bk-tint" : "") }, all ? /* @__PURE__ */ React.createElement("span", { className: "mb-group-head" }, label) : /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-group-head", "aria-expanded": on, onClick: () => setOpenColl(on ? "" : c.id) }, label, /* @__PURE__ */ React.createElement("span", { className: "mb-caret", "aria-hidden": "true" }, ico("chevron-down", 20)))), on && c.items.map((l) => mbWsRow(l)), on && extras(c));
     };
     const shelves = [];
     cols.forEach((c) => {
@@ -28063,7 +28175,7 @@ function App() {
       }, { n: 0, at: 0, of: 0 });
       return /* @__PURE__ */ React.createElement("section", { className: "mb-shelf bk-" + s.f, key: s.f, "aria-label": MB_FAMS[s.f] }, /* @__PURE__ */ React.createElement("h2", { className: "mb-fold-h" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-fold bk-tint", "aria-expanded": !shut, onClick: () => setFold(id, !shut) }, /* @__PURE__ */ React.createElement("span", { className: "bk-spine", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "mb-group-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-fold-name" }, MB_FAMS[s.f]), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-note" }, t2.n + (t2.n === 1 ? " worksheet" : " worksheets") + (t2.at ? " \xB7 " + (t2.at === t2.of ? "all solved" : t2.at + " of " + t2.of + " solved") : ""))), /* @__PURE__ */ React.createElement("span", { className: "mb-caret", "aria-hidden": "true" }, ico("chevron-down", 20)))), !shut && (s.f === "papers" ? /* @__PURE__ */ React.createElement("div", { className: "mb-card" }, s.cols[0].items.map((l) => mbWsRow(l))) : s.cols.map(group2)));
     };
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-view mb-home" }, /* @__PURE__ */ React.createElement("div", { className: "mb-scroll", ...mbKeep("home") }, /* @__PURE__ */ React.createElement("header", { className: "mb-home-top" }, /* @__PURE__ */ React.createElement("h1", { className: "mb-h mb-home-name" }, name), isFullBuild && tier === "anon" && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-top-btn", onClick: () => {
+    return /* @__PURE__ */ React.createElement("div", { className: "mb-view mb-home" }, /* @__PURE__ */ React.createElement("div", { className: "mb-scroll", ...mbKeep("home") }, /* @__PURE__ */ React.createElement("header", { className: "mb-home-top" }, /* @__PURE__ */ React.createElement("h1", { className: ["mb-h mb-home-name", isStudentBuild && ASSIGNMENT ? composeColourClass(ASSIGNMENT.colour) : ""].filter(Boolean).join(" ") }, name), isFullBuild && tier === "anon" && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-top-btn", onClick: () => {
       setSigninMode("login");
       mbPush("signin", MB_TO_HOME);
     } }, ico("user", 18), /* @__PURE__ */ React.createElement("span", null, "Sign in"))), !cont && grandSolved === 0 && /* @__PURE__ */ React.createElement("p", { className: "mb-home-says" }, "Each exercise is a sentence with its tree. Work out what every node means, from the words up to the sentence.", ASSIGNMENT ? " Your work is kept in this browser, so come back on this device to go on with it." : ""), unlockSays && /* @__PURE__ */ React.createElement("div", { className: "mb-said" }, ico("unlock", 17), /* @__PURE__ */ React.createElement("span", null, unlockSays)), cont && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-cont", onClick: () => mbOpen(cont) }, /* @__PURE__ */ React.createElement("span", { className: "mb-cont-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-over" }, cont.visited ? "Continue" : "Next exercise"), /* @__PURE__ */ React.createElement("span", { className: "mb-cont-ex lx" }, navLabel(cont.g, cont.p)), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-note" }, cont.l.title, " \xB7 exercise ", cont.n, " of ", cont.of)), /* @__PURE__ */ React.createElement("span", { className: "mb-cont-go", "aria-hidden": "true" }, ico("chevron-right", 24))), start && /* @__PURE__ */ React.createElement("button", { type: "button", className: "mb-cont", onClick: () => openWorksheetKey(start.key) }, /* @__PURE__ */ React.createElement("span", { className: "mb-cont-main" }, /* @__PURE__ */ React.createElement("span", { className: "mb-over" }, "Start here"), /* @__PURE__ */ React.createElement("span", { className: "mb-cont-ex" }, start.title), /* @__PURE__ */ React.createElement("span", { className: "mb-wsrow-note" }, mbTally(start).of, " exercises")), /* @__PURE__ */ React.createElement("span", { className: "mb-cont-go", "aria-hidden": "true" }, ico("chevron-right", 24))), isFullBuild && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn-ghost mb-unlock-btn", onClick: () => {
@@ -28426,7 +28538,7 @@ function App() {
       }
     ),
     codeEntry && /* @__PURE__ */ React.createElement(CuratedCodeModal, { entry: codeEntry, onClose: () => setCodeEntry(null) }),
-    netNotice && /* @__PURE__ */ React.createElement("div", { className: "net-notice" }, netNotice),
+    netNotice && /* @__PURE__ */ React.createElement("div", { className: "net-notice", role: "status" }, netNotice),
     modal === "reading" && window.ReadingEditorStandalone && (() => {
       const ReadingStandalone = window.ReadingEditorStandalone;
       return /* @__PURE__ */ React.createElement(

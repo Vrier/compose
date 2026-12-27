@@ -1566,7 +1566,8 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 .scratch-actions { display: flex; gap: 8px; align-items: center; margin-top: 16px; }
 
 /* S11 (W16): offline notice */
-.net-notice { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 350; background: var(--panel); border: var(--bw) solid var(--line); border-radius: 999px; padding: 8px 18px; font-size: 13px; color: var(--ink-soft); box-shadow: 0 4px 18px rgba(0,0,0,.12); }
+.net-notice { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 28px); box-sizing: border-box; text-align: center; z-index: 350; background: var(--panel); border: var(--bw) solid var(--line); border-radius: 20px; padding: 8px 18px; font-size: 13px; color: var(--ink-soft); box-shadow: 0 4px 18px rgba(0,0,0,.12); }
+@media (max-width: 759px) { .net-notice { bottom: calc(68px + env(safe-area-inset-bottom)); } } /* S208: over the tabs */
 
 /* W14: hints authoring */
 .fe-hints-det { flex-basis: 100%; }
@@ -3928,6 +3929,7 @@ button.colx-group.has-on[aria-expanded="false"] .colx-group-title { color: var(-
 .mb-fold[aria-expanded="true"] .mb-caret { transform: rotate(180deg); }
 .mb-group-h.bk-tint, .mb-group.open > .mb-group-h.bk-tint { background: color-mix(in oklab, var(--bk) 7%, transparent); }
 /* S216: the colour of a version, on My versions */
+.mb-home-name[class*="bk-own-"] { border-left: 6px solid var(--bk); padding-left: 12px; }   /* a class's own page, on a phone */
 .vd-row[class*="bk-own-"] { border-left: 5px solid var(--bk); }
 .vd-row[class*="bk-own-"] > .vd-row-head { background: color-mix(in oklab, var(--bk) 7%, transparent); }
 .vd-row[class*="bk-own-"] > .vd-row-head:hover { background: color-mix(in oklab, var(--bk) 12%, transparent); }

@@ -23,7 +23,7 @@ routerAdd('GET', '/v/{slug}', (e) => {
   if (!v) return e.html(404, lib.NOT_FOUND_HTML);
 
   const template = toString($os.readFile(__hooks + '/../template.html'));
-  const html = lib.buildVersionPage(v, template);
+  const html = lib.buildVersionPage(v, template, $security.randomString(24));
 
   // open counter via raw UPDATE: $app.save() would churn the `updated`
   // autodate, which the future PWA (W16) uses for cache invalidation.
