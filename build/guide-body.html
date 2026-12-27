@@ -22,7 +22,7 @@
 <tbody>
 <tr><td><a href="/">compose.tstephen.com</a></td><td>The app, the single entry point since v1.2.0. It loads with one demo worksheet; everything else arrives through <b>unlock codes</b> (below), <code>/?code=…</code> links/QRs, or <code>.compose.json</code> files. Works without an account.</td></tr>
 <tr><td>The built-in library</td><td>Loaded on demand <em>inside the app</em>. Coppock &amp; Champollion, <em>Invitation to Formal Semantics</em> (37 worksheets, §6–§13): whole collection <a href="/?code=KT6WF4">code <code>KT6WF4</code></a>. Heim &amp; Kratzer, <em>Semantics in Generative Grammar</em> (8 worksheets): <a href="/?code=CETGZ4">code <code>CETGZ4</code></a>. Altshuler, Parsons &amp; Schwarzschild, <em>A Course in Semantics</em> (15 worksheets, chapters 3–5): <a href="/?code=JEF75G">code <code>JEF75G</code></a>.<!--if:vfh--> von Fintel &amp; Heim, <em>Intensional Semantics</em> (17 worksheets, chapters 1–6 and 8 of the lecture notes): <a href="/?code=7CFQFB">code <code>7CFQFB</code></a>.<!--end:vfh--> Classic papers (Partee 1986, Partee &amp; Rooth 1983, Montague’s PTQ, Davidson 1967, Stalnaker 1975, Carlson 1977, Karttunen 1977, Barwise &amp; Cooper 1981, Kratzer 1981, Link 1983, Bach 1986, Krifka 1989 and 1998): <a href="/?code=QIPYVM">code <code>QIPYVM</code></a>. Every chapter and single worksheet has a code of its own. Find them in the app (the code buttons) or in the table below. Old links (<code>/cc</code>, <code>/hk</code>, <code>/papers</code>, chapter pages) redirect into the app and open the same content.</td></tr>
-<tr><td>Sign-in page</td><td>Not a separate URL: the account row at the foot of the sidebar opens it. Students register free practice accounts (email + password, at least 10 characters); an instructor invite code entered on the same form creates an instructor account. No verification email is sent, since the server sends no email at all.</td></tr>
+<tr><td>Sign-in page</td><td>Not a separate URL: the account row at the foot of the sidebar opens it. Students register free practice accounts (email + password, at least 10 characters); <b>I teach</b> on the same form makes an instructor account. No verification email is sent, since the server sends no email at all.</td></tr>
 <tr><td>Worksheet editor</td><td>In the app, signed in as an instructor: sidebar → <b>For instructors</b> → <b>Worksheet editor</b> (or ⌘E). Without an account the editor opens at <code>/?editor=1</code>, which the old <code>/editor</code> URL redirects to; it exports <code>.compose.json</code>, and publishing to the server needs an instructor sign-in.</td></tr>
 <tr><td><a href="/files/">/files</a></td><td>All <!--n:worksheets--> built-in worksheets and the <!--n:bundles--> whole-book bundles as downloadable <code>.compose.json</code>, with a site map.</td></tr>
 <tr><td><a href="/help/">/help</a></td><td>Student reference (rules, symbols, grading) and <a href="/help/guides/">worked derivation guides</a>.</td></tr>
@@ -564,11 +564,11 @@ first, or the worksheets <b>without an account</b>.</p>
 <figcaption>The instructor side, recorded end to end: signing in, the My versions page, copying the unlock code, the Share dialog that leads with the code, and choosing the class content on the Assign &amp; share page.</figcaption></figure>
 
 <h3>Accounts</h3>
-<p>Instructor registration needs an email address, a password of at least
-10 characters, and an invite code (available from the administrator; see
-<a href="/about/">/about</a>): open the account row at the foot of the sidebar →
-<b>Sign in</b> → Register tab → “I have an invite code”. Students register
-on the same form without a code. No confirmation email is sent, and a
+<p>Anyone who teaches can make an instructor account. Open the account row at the
+foot of the sidebar → <b>Create an account</b> → <b>I teach: make an instructor account</b>.
+It takes an email address and a password of at least 10 characters. The form fills in the
+code for instructors; a code from the administrator can be typed over it. An account holds up
+to 50 versions. Students register on the same form and make a practice account. No confirmation email is sent, and a
 forgotten password is reset by the administrator. What an account stores is
 listed on <a href="/about/">/about</a>.</p>
 <p>The account row also opens <b>Change password</b>, which signs out every
@@ -578,7 +578,7 @@ account can be deleted once its versions are: delete them on My versions, where
 <b>bundle.json</b> saves a copy first.</p>
 
 <figure class="guide-fig"><img src="/guide/signin.jpg" alt="The sign-in page with Log in and Register tabs" loading="lazy" />
-<figcaption>The sign-in page, reached from the account row at the foot of the sidebar. The Register tab has the optional invite-code field; without a code it creates a student practice account.</figcaption></figure>
+<figcaption>The sign-in page, reached from the account row at the foot of the sidebar. The Register tab makes a practice account, or an instructor account under “I teach”.</figcaption></figure>
 
 <h3>Versions</h3>
 <p>A <em>version</em> is a hosted worksheet collection with its own unlock

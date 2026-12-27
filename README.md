@@ -19,7 +19,7 @@ sidebar (worksheets, recents, author, display, help, account) with a ⌘K
 command palette; a phone opens on Home, from which one goes into a worksheet
 and into an exercise. Accounts are
 optional: a free student account syncs progress across devices and redeems
-class codes; an invite code makes an account an instructor account.
+class codes; anyone who teaches can make an instructor account.
 
 | Entry point | Contents |
 |---|---|
@@ -39,8 +39,8 @@ redirects into the app. The full catalogue is listed on
 ## For instructors
 
 Start with the [instructor guide](https://compose.tstephen.com/guide/).
-Ask the administrator for an invite code, then register from the app's
-sign-in page (sidebar → Account). You create a **version** (your own hosted
+Make an account from the app's sign-in page (sidebar → Account → Create an
+account → I teach). You create a **version** (your own hosted
 worksheet collection) on the in-app **My versions** page, choose what the
 class sees on the **Assign & share** page, and hand students the version's
 six-character **unlock code**: they sign in, enter it once, and the class
