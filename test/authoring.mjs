@@ -498,6 +498,9 @@ let taken = 0, refused = 0;
 /* ---- H. the whole worksheet checked --------------------------------------- */
 {
   for (const { key, text } of library) { const got = A.checkWorksheet(open(text)); ok(!got.length, key + ': the check finds nothing', got.map((x) => x.kind + ' ' + x.msg).join('; ')); }
+  // S209: the example a new worksheet can start from is right, and a copy is the worksheet under another title
+  { const st = open(A.starterText()), got = A.checkWorksheet(st); ok(!got.length && st.rules.fa && st.rules.pm && st.rules.nn && !st.rules.pa, 'the small example: the check finds nothing', got.map((x) => x.kind + ' ' + x.msg).join('; ')); }
+  { const { key, text } = library[0], a = JSON.parse(A.copyText(text, key)), b = JSON.parse(text); ok(a.title === b.title + ' (copy)' && JSON.stringify({ ...a, title: 0 }) === JSON.stringify({ ...b, title: 0 }), 'a copy differs from its worksheet in the title only'); }
   const j = () => ({ compose: 1, title: 'T', domain: { constants: { e: 'a-d f-s' }, variables: { e: 'x' } }, lexicon: [{ words: ['Frodo'], denotation: 'f' }, { words: ['runs'], denotation: 'Lx.run(x)' }], rules: { composition: { functionApplication: true } }, exercises: [{ id: 'a', items: [{ id: 'd', tree: '[.S Frodo runs ]', targets: ['run(f)'] }] }] });
   const said = (change, opts) => { const w = j(); change(w); return A.checkWorksheet(open(w), opts).map((x) => x.kind + '@' + JSON.stringify(x.at)); };
   const is = (name, change, want, opts) => { const got = said(change, opts); ok(same(got, want), 'the check: ' + name, got.join(' ')); };
