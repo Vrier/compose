@@ -426,6 +426,9 @@ and types. It is null when it finds nothing, and the caller has a general messag
   itself does not come out at the node's type (`typeOf`).
 - `x_1` and `x1` are one name (S212, `plainName` in engine.js): the readers and the names a
   worksheet declares go through it, so compare names only as they come out of a reader.
+- LaTeX, and what a phone or a paste makes of a symbol, is read by `commands` and `plainInput`
+  in engine.js (S213), ahead of every reader. A new command goes into `LATEX_IN`, one with two
+  meanings stays out, and what `toLaTeX` prints has to be read back: `test/latex-entry.mjs`.
 - A change to the reader (`tokenize`, `parseCore`) has to be made in `walk` too:
   `test/feedback.mjs` (in `npm test`) requires the two to agree on every library
   answer with a symbol taken out or put in. `node test/feedback.mjs --show` prints

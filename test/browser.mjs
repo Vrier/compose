@@ -1588,6 +1588,18 @@ const JOURNEYS = [
   }],
 
   // S212: x₁ is typed x1 or x_1
+  // S213: a whole derivation answered in LaTeX, as Copy as LaTeX writes it
+  ['answers typed in LaTeX', 'desk', async ({ p, base }) => {
+    const key = 'ch7.3-relcl', name = 'Some wise wizard who fears Sauron visits Saruman', set = sheet(key), tree = F.parseTree(problemOf(set, name).tree); let tex = 0;
+    await openSheet(p, base, key); await click(p, '.colx-item:has-text("' + name + '")'); await seen(p, node(tree.id));
+    for (const s of stepsOf(set, tree)) {
+      const read = s.answer && F.parseIn(set, s.answer), answer = read && read.ok ? window.LC.toLaTeX(read.ast) : s.answer;
+      if (answer && answer.includes('\\')) tex++;
+      await step(p, Object.assign({}, s, { answer }));
+    }
+    must(tex >= 5, 'answers with a command in them: ' + tex);
+    must(!(await count(p, '.feedback.bad')), 'and none is refused');
+  }],
   ['a subscript typed with an underscore', 'desk', async ({ p, base }) => {
     const key = 'ch7.3-relcl', name = 'Some wise wizard who fears Sauron visits Saruman', set = sheet(key), tree = F.parseTree(problemOf(set, name).tree); let subs = 0;
     await openSheet(p, base, key); await click(p, '.colx-item:has-text("' + name + '")'); await seen(p, node(tree.id));

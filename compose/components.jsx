@@ -328,7 +328,7 @@ function ExpressionInput({ value, onChange, onSubmit, placeholder, status, apiRe
       <input
         ref={inputRef} value={value} placeholder={placeholder || 'Enter an expression…'}
         aria-label={placeholder || 'Enter an expression'}
-        spellCheck={false} autoCapitalize="off" autoComplete="off" enterKeyHint={go ? 'go' : undefined}
+        spellCheck={false} autoCapitalize="off" autoCorrect="off" autoComplete="off" enterKeyHint={go ? 'go' : undefined}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={handleKey}
       />
