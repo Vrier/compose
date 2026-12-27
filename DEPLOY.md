@@ -142,7 +142,15 @@ Then in a browser: **https://compose.tstephen.com/_/** → log in → collection
 `invite_codes` → the seeded `COMPOSE-INVITE-2026` row → **change the code**
 to something private before telling anyone the dashboard exists. This admin
 UI is also where you reset a locked-out instructor's password (users →
-record → change password) — there is no email flow in V1, by design. An
+record → change password) — there is no email flow in V1, by design.
+
+**The code for anyone who teaches (S214).** The row with `published` ticked, made as
+`BETTER-WORLDS`, is shown and filled in by the sign-up form, so instructors make their
+own accounts. To stop that, untick `active` or `published`: the form then says to write for a
+code, at once and with no deploy, and accounts already made stay. To change the code, edit it
+in the row. An account holds up to 50 versions (`versions.pb.js`).
+
+An
 account used for DACE is deleted there too, on request (S132): deleting the
 record deletes its judgements, so export them first if they are to be kept.
 

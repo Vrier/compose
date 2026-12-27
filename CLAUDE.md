@@ -107,7 +107,9 @@ files, opens it in place, and records it in localStorage `lc2-unlocked`
 client-side migration (app.jsx, flag `lc2-migrated-islands`) copies the old
 lib-cc/lib-hk/lib-papers island stores in without overwriting. Accounts:
 open student registration (`/api/compose/register-student`, no email ever
-sent), invite-gated instructor registration; instructors manage versions on
+sent), instructor registration by a code that the form fills in (S214: the row of
+`invite_codes` with `published`, `GET /api/compose/instructor-code`; unticking it closes
+sign-up with no deploy; an account holds 50 versions); instructors manage versions on
 the in-app My versions + Assign & share pages and hand out per-version
 six-char **unlock codes** (`/api/compose/redeem` → enrollment; progress
 syncs per account); curated codes are checked client-side BEFORE the server
@@ -317,6 +319,12 @@ for text on them, are in the last block of `themes.css`, for every theme, 4.5:1 
 (7:1 in high contrast). The library's list has a spine (`.bk-spine`) and the rule and dots of
 an open book; a search has the short name (`BookTag`). A new book needs an entry in both.
 
+A version may have a colour of its instructor's choosing (S216): `versions.colour` holds a name
+of `COMPOSE_COLOURS` (app.jsx), `composeColourClass` turns it into a class, and its shades are
+`--own-*` beside the books'. A name that is not on the list is no colour. In a class the colour
+of the class goes before that of the book (`bookTint`). A new one has to be apart from the
+others and from the books in all four themes.
+
 ## The Getting Started worksheet (S181)
 
 `compose/sample-exercise.js`, a script outside `compose/exercises`. `test/getting-started.mjs`
@@ -422,6 +430,11 @@ and types. It is null when it finds nothing, and the caller has a general messag
 - A message has to be true of the formula in front of it, and points at the place
   without giving the repair. The type message is left out where the right answer
   itself does not come out at the node's type (`typeOf`).
+- `x_1` and `x1` are one name (S212, `plainName` in engine.js): the readers and the names a
+  worksheet declares go through it, so compare names only as they come out of a reader.
+- LaTeX, and what a phone or a paste makes of a symbol, is read by `commands` and `plainInput`
+  in engine.js (S213), ahead of every reader. A new command goes into `LATEX_IN`, one with two
+  meanings stays out, and what `toLaTeX` prints has to be read back: `test/latex-entry.mjs`.
 - A change to the reader (`tokenize`, `parseCore`) has to be made in `walk` too:
   `test/feedback.mjs` (in `npm test`) requires the two to agree on every library
   answer with a symbol taken out or put in. `node test/feedback.mjs --show` prints
@@ -487,6 +500,15 @@ number, counted as `ExercisePlace` counts them, and » opens it again; the choic
 kept (`lc2-ex-slim`). `renderExColumn(folds)` in app.jsx draws both; the list in a
 tablet's drawer is drawn without `folds` and does not fold, and a phone has the
 worksheet's own page.
+
+## Lists that fold (S215)
+
+`folds` in app.jsx (`lc2-folds`) has what was folded (`true`) or opened (`false`) by hand: a
+textbook (`bk:cc`), in the sidebar and on the phone's Home, and a group of exercises
+(`<worksheet>/<group>`), in the column, the drawer and the phone's worksheet page. What is
+not in it stands as `isFolded(id, first)` is told. Moving to an exercise opens the group and
+the textbook it is in, so nothing one goes on to is out of sight. A folded group still counts
+in the numbers of the exercises after it. `.bk-tint` is the faint colour of a book's headings.
 
 ## Buttons
 
@@ -991,6 +1013,13 @@ editor's model; `editor.jsx` is its views.
   the title is true. The arrow is the one way out (`leave`); the draft waits in the sidebar's
   foot, the rail or the tablet's bar (`waiting`, app.jsx). The Share button over a derivation
   goes by `shareVid`: the worksheet that is open, never the draft that waits.
+- **A worksheet in a link** (S210): `/?editor=1#ws=…` opens one as a draft; the demo on the
+  owner's homepage makes such links (`Authoring.toLink`, `fromLink`). Anyone can write one, so
+  `plainWorksheet` builds it anew from named fields of bounded length: add no field there that
+  is ever drawn as markup, notes least of all.
+  A worksheet is somebody else's text: whatever goes into the page as markup is escaped where
+  it is made, and the journey 'a worksheet with markup in every field' holds that. A new place
+  that shows a field of a worksheet gets a line there.
 - **Starting a worksheet** (S209): while a draft has no content `starts` offers the example
   (`Authoring.starterText`, which the check has to find right), a copy (`CopyWorksheet`, with
   the list of `BringEntries`; `Authoring.copyText`) and a file. ⌘S is Save (`saveKey`), and

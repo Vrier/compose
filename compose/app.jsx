@@ -12,6 +12,7 @@ const REF_KEYS = [
   { g: '∃', k: 'E', n: 'exists' }, { g: 'ι', k: 'I', n: 'iota' },
   { g: '∧', k: '&', n: 'and' }, { g: '∨', k: 'V', n: 'or' },
   { g: '¬', k: '~', n: 'not' }, { g: '→', k: '->', n: 'implies' },
+  { g: 'x₁', k: 'x_1', n: 'subscript' },
 ];
 
 
@@ -179,13 +180,23 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
   const [pw, setPw] = useState('');
   const [code, setCode] = useState('');
   const [showCode, setShowCode] = useState(false);
+  const [given, setGiven] = useState(null); // S214: the code for anyone who teaches; null until the server has said, '' where there is none
   const [err, setErr] = useState(null);
   const [busy, setBusy] = useState(false);
   const [waiting, setWaiting] = useState(false);
   const here = useRef(true);
   const made = useRef('');
   useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
-  const wantInvite = mode === 'register' && showCode && !!code.trim();
+  const wantInvite = mode === 'register' && showCode;
+  function teaches() {
+    setShowCode(true); setErr(null);
+    if (given) return;
+    fetch('/api/compose/instructor-code').then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((j) => {
+      if (!here.current) return;
+      setGiven((j && j.code) || '');
+      if (j && j.code) setCode((c) => c || j.code);
+    });
+  }
 
   async function submit(ev) {
     ev.preventDefault();
@@ -235,7 +246,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
       body: 'Derive, use the rules and notes, enter library codes, work through any worksheet. Nothing is saved server-side; progress and unlocks stay in this browser.' },
     { mark: '＋', cls: 'accent', title: 'Practice account',
       body: 'Opens the classes your instructor gives you a code for. Your classes and progress are kept and follow you to any device you sign in on.' },
-    { mark: '⌗', cls: 'accent', title: 'Instructor account: needs an invite code',
+    { mark: '⌗', cls: 'accent', title: 'Instructor account: for anyone who teaches',
       body: 'Author worksheets, host versions, share links, QR codes and exports, and have a step worked out when you choose its rule (View, above the tree).' },
   ];
 
@@ -265,13 +276,18 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
             </label>
             {/* S118: not beside a class code, which a student would take it for */}
             {mode === 'register' && !showCode && !classCode && (
-              <button type="button" className="si-code-link" onClick={() => setShowCode(true)}>I have an invite code</button>
+              <button type="button" className="si-code-link" onClick={teaches}>I teach: make an instructor account</button>
             )}
             {mode === 'register' && showCode && (
-              <label className="si-label">Instructor invite code <span className="si-hint-inline">(optional)</span>
-                <input className="si-input si-code-input mono" value={code} onChange={(e) => setCode(e.target.value)} placeholder="leave blank for a practice account" />
-                <span className="si-hint">With a code you get authoring, hosting, sharing and the instructor tools. Without one you get an account that keeps your classes and progress. To ask for a code, write to <a href="mailto:tom.stephen64@gmail.com">tom.stephen64@gmail.com</a>.</span>
-              </label>
+              <React.Fragment>
+                <label className="si-label">Instructor code
+                  <input className="si-input si-code-input mono" value={code} onChange={(e) => setCode(e.target.value)} required aria-describedby="si-code-says" />
+                </label>
+                <span className="si-hint si-code-says" id="si-code-says" role="status">{given
+                  ? 'This is the code for anyone who teaches. An instructor account writes worksheets, puts them online for a class, and shares them by link, code and QR code.'
+                  : given === '' ? <>An instructor account needs a code. To ask for one, write to <a href="mailto:tom.stephen64@gmail.com">tom.stephen64@gmail.com</a>.</> : 'Looking for the code…'}</span>
+                <button type="button" className="si-code-link" onClick={() => { setShowCode(false); setErr(null); }}>I am a student: make a practice account</button>
+              </React.Fragment>
             )}
             {err && <div className="si-err" role="alert">{err}</div>}
             {waiting && <div className="si-wait" role="status">Many people are signing in from this network at once. This page is trying again and should get you in within a minute.</div>}
@@ -280,7 +296,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
             </button>
           </form>
           {mode === 'register' && (
-            <div className="si-note">The server sends no email at all, for verification or for a reset, so remember your password. If you forget it, only the administrator can reset it.{' '}The account keeps your email address, a hash of your password, which exercises you have solved and the classes you join, until you delete it. <a href="/privacy/" target="_blank" rel="noopener">Privacy: what is kept and why</a>.{classCode ? null : <> Invite codes come from <a href="mailto:tom.stephen64@gmail.com">tom.stephen64@gmail.com</a>.</>}</div>
+            <div className="si-note">The server sends no email at all, for verification or for a reset, so remember your password. If you forget it, only the administrator can reset it.{' '}The account keeps your email address, a hash of your password, which exercises you have solved and the classes you join, until you delete it. <a href="/privacy/" target="_blank" rel="noopener">Privacy: what is kept and why</a>.</div>
           )}
         </div>
         <div className="si-tiers">
@@ -535,6 +551,10 @@ function composeBookOf(key) {
   }
   return COMPOSE_BOOKS[composeBookByKey[key]] ? composeBookByKey[key] : null;
 }
+/* S216: what an instructor may give a version of theirs (--own-* in themes.css), by the
+   name its record holds. Its headings then stand as a textbook's do. */
+const COMPOSE_COLOURS = { red: 'Red', pink: 'Pink', brown: 'Brown', olive: 'Olive', green: 'Green', violet: 'Violet', slate: 'Slate' };
+const composeColourClass = (c) => (typeof c === 'string' && Object.prototype.hasOwnProperty.call(COMPOSE_COLOURS, c) ? 'bk-own-' + c : '');
 function BookTag({ book }) {
   const b = COMPOSE_BOOKS[book];
   if (!b) return null;
@@ -772,6 +792,8 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
     const title = window.prompt('The name of this version, which its students see:', v.title);
     if (title && title.trim() && title.trim() !== v.title) patch(v, { title: title.trim() });
   }
+  // S216: the version whose colours are shown, a row under its name
+  const [colouring, setColouring] = useState(null);
   function closeNotes() {
     const id = noting.id; setNoting(null);
     requestAnimationFrame(() => { const b = document.querySelector('[data-notes-of="' + id + '"]'); if (b) b.focus(); });
@@ -863,7 +885,7 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
             const derivN = sheets.reduce((a, w) => a + w.n, 0);
             const isOpen = openId === v.id;
             return (
-              <div className="vd-row" key={v.id}>
+              <div className={['vd-row', composeColourClass(v.colour)].filter(Boolean).join(' ')} key={v.id}>
                 <div className="vd-row-head" onClick={() => setOpenId(isOpen ? null : v.id)}>
                   <button type="button" className="vd-caret" aria-expanded={isOpen} aria-label={'Worksheets and unlock code of ' + v.title}
                     onClick={(e) => { e.stopPropagation(); setOpenId(isOpen ? null : v.id); }}><span aria-hidden="true">{isOpen ? '▾' : '▸'}</span></button>
@@ -882,6 +904,9 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
                       <span className="vd-sep" aria-hidden="true">·</span>
                       <button type="button" className="vd-link-btn" title="Give this version another name" onClick={(e) => { e.stopPropagation(); rename(v); }}>rename</button>
                       <span className="vd-sep" aria-hidden="true">·</span>
+                      <button type="button" className="vd-link-btn" data-colour-of={v.id} aria-expanded={colouring === v.id} title="The colour of this version's headings, which its students see"
+                        aria-label={'Colour of ' + v.title + ': ' + (COMPOSE_COLOURS[v.colour] || 'none')} onClick={(e) => { e.stopPropagation(); setColouring(colouring === v.id ? null : v.id); }}><span className="vd-swatch" aria-hidden="true" />colour</button>
+                      <span className="vd-sep" aria-hidden="true">·</span>
                       <span>{sheets.length} worksheet{sheets.length === 1 ? '' : 's'}, {derivN} derivation{derivN === 1 ? '' : 's'}</span>
                       <span className="vd-sep" aria-hidden="true">·</span>
                       <span title="Times the student link has been opened">{v.opens || 0} opens</span>
@@ -896,6 +921,20 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
                     <button type="button" className="vd-btn vd-del" title="Delete this version" onClick={() => del(v)}>✕</button>
                   </div>
                 </div>
+                {colouring === v.id && (
+                  <fieldset className="vd-colours" onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setColouring(null); const b = document.querySelector('[data-colour-of="' + v.id + '"]'); if (b) b.focus(); } }}>
+                    <legend>Colour</legend>
+                    {[['', 'None']].concat(Object.entries(COMPOSE_COLOURS)).map(([k, name]) => {
+                      const on = k ? v.colour === k : !composeColourClass(v.colour);
+                      return (
+                        <label key={k || 'none'} className={['vd-colour', composeColourClass(k), on ? 'on' : ''].filter(Boolean).join(' ')}>
+                          <input type="radio" name={'colour-' + v.id} checked={on} onChange={() => patch(v, { colour: k })} />
+                          <span className="vd-swatch" aria-hidden="true" />{name}
+                        </label>
+                      );
+                    })}
+                  </fieldset>
+                )}
                 {isOpen && (
                   <div className="vd-row-body">
                     {sheets.map((w) => (
@@ -1862,7 +1901,13 @@ function App() {
   const [navQuery, setNavQuery] = useState('');
   const [openColl, setOpenColl] = useState(null);
   const [codesOpen, setCodesOpen] = useState(false); // S170: Codes you have used, in the sidebar
-  const [openFam, setOpenFam] = useState(null); // S53: which textbook family (cc|hk|aps|vfh) is expanded
+  // S215: what the reader has folded (true) or opened (false), kept in the browser: a
+  // textbook in the lists of worksheets (`bk:cc`) and a group of exercises in a worksheet
+  // (`<worksheet>/<group>`). What is not in it stands as the list has it to begin with.
+  const [folds, setFolds] = useState(() => { const f = load('lc2-folds', {}); return f && typeof f === 'object' && !Array.isArray(f) ? f : {}; });
+  useEffect(() => { save('lc2-folds', Object.fromEntries(Object.entries(folds).filter(([k]) => k.indexOf('custom') !== 0))); }, [folds]);
+  const isFolded = (id, first) => (typeof folds[id] === 'boolean' ? folds[id] : !!first);
+  const setFold = (id, to) => setFolds((f) => ({ ...f, [id]: to }));
   const searchRef = useRef(null);
   useEffect(() => { save('lc2-rail', railCollapsed); }, [railCollapsed]);
   useEffect(() => { save('lc2-nav-section', navSection); }, [navSection]);
@@ -2802,8 +2847,11 @@ function App() {
   useEffect(() => {
     if (!isFullBuild) return;
     if (!/[?&]editor=1/.test(window.location.search || '')) return;
-    try { const u = new URL(window.location.href); u.searchParams.delete('editor'); window.history.replaceState(window.history.state, '', u.pathname + (u.search || '') + u.hash); } catch (e) {}
-    setHosted(null); setEditorInit({ text: null, key: null });
+    // S210: with #ws=… the link has a worksheet of its own, which opens as a draft
+    const linked = window.ComposeAuthoring.fromLink(window.location.hash);
+    try { const u = new URL(window.location.href); u.searchParams.delete('editor'); window.history.replaceState(window.history.state, '', u.pathname + (u.search || '') + (linked === null ? u.hash : '')); } catch (e) {}
+    if (linked === '') setSaid({ text: 'The worksheet in this link could not be read, so the editor has opened without it.' });
+    setHosted(null); setEditorInit({ text: linked || null, key: null });
     openEditorSurface();
     // eslint-disable-next-line
   }, []);
@@ -2937,6 +2985,29 @@ function App() {
 
   const scopeKey = custom ? 'custom' + (custom.run || '') : (set ? set.key : 'none');
   const keyOf = (g, p) => scopeKey + '/' + g.id + '/' + p.id;
+  // S215: the groups of a worksheet fold, unless there is only one. Going on to an
+  // exercise opens the group and the textbook it is in; a page that is loaded again
+  // stands as it was left.
+  const canFold = !single && groups.length > 1;
+  const groupFold = (g) => scopeKey + '/' + g.id;
+  const groupFolded = (g) => canFold && isFolded(groupFold(g));
+  const bookHere = !custom && lib ? composeBookOf(lib.key) : null, classHere = custom || !lib ? null : lib.classSlug ? (classes || []).find((c) => c.slug === lib.classSlug) : lib.ownSlug ? (ownVersions || []).find((v) => v.slug === lib.ownSlug) : isStudentBuild ? ASSIGNMENT : null;
+  // a worksheet in a class has the colour of the class (S216), and any other that of its book
+  const colourHere = classHere ? composeColourClass(classHere.colour) : '';
+  const bookTint = colourHere ? ' bk-tint ' + colourHere : bookHere ? ' bk-tint bk-' + bookHere : '';
+  const foldedAt = useRef(null), acted = useRef(false);   // a worksheet that arrives while the page loads is no move of the reader's
+  useEffect(() => {
+    const on = () => { acted.current = true; }, off = () => { window.removeEventListener('pointerdown', on, true); window.removeEventListener('keydown', on, true); };
+    window.addEventListener('pointerdown', on, true); window.addEventListener('keydown', on, true);
+    return off;
+  }, []);
+  useEffect(() => {
+    const g = groups[sel.gi], at = scopeKey + '|' + sel.gi + '|' + sel.pi, was = foldedAt.current;
+    foldedAt.current = at;
+    if (was === null || was === at || !acted.current) return;
+    const open = [g && groupFold(g), was.split('|')[0] !== scopeKey && bookHere && 'bk:' + bookHere].filter((id) => id && folds[id] === true);
+    if (open.length) setFolds((f) => ({ ...f, ...Object.fromEntries(open.map((id) => [id, false])) }));
+  }, [scopeKey, sel.gi, sel.pi]);
   const curKey = (group && problem) ? keyOf(group, problem) : null;
   // S164: the attempt log is told which exercise is on the stage and how it is shown.
   // studylog.js records nothing unless this browser takes part in the study; `off`
@@ -3221,8 +3292,8 @@ function App() {
           </div>
           <div style={{ padding: '0 18px 22px', fontSize: 12.5, color: 'var(--muted)', lineHeight: 1.5 }}>
             {set && set.idiom === 'aps'
-              ? <>Write a quantifier as <span className="mono">[exists x: Dish(x)]</span>; <span className="mono">^</span>, <span className="mono">&amp;</span>, <span className="mono">~</span> and the words <span className="mono">forall</span>, <span className="mono">exists</span>, <span className="mono">lambda</span> convert as you type.</>
-              : <>Type binder letters before a variable (<span className="mono">Lx</span> → λx). <span className="mono">&amp;</span>, <span className="mono">~</span>, <span className="mono">-&gt;</span> convert as you type.</>}
+              ? <>Write a quantifier as <span className="mono">[exists x: Dish(x)]</span>; <span className="mono">^</span>, <span className="mono">&amp;</span>, <span className="mono">~</span> and the words <span className="mono">forall</span>, <span className="mono">exists</span>, <span className="mono">lambda</span> convert as you type. LaTeX works too, as in <span className="mono">\exists</span> and <span className="mono">\sqcap</span>.</>
+              : <>Type binder letters before a variable (<span className="mono">Lx</span> → λx). <span className="mono">&amp;</span>, <span className="mono">~</span>, <span className="mono">-&gt;</span> convert as you type. LaTeX works too, as in <span className="mono">\forall</span> and <span className="mono">\land</span>.</>}
           </div>
         </div>
     );
@@ -3402,7 +3473,7 @@ function App() {
         ))}
         {isFullBuild && renderFootPop('account', 'Account', tier === 'anon' ? (
           <div>
-            <div className="sb-empty-note">Everything works without an account. An account keeps your classes and progress on every device, and an invite code makes it an instructor account.</div>
+            <div className="sb-empty-note">Everything works without an account. An account keeps your classes and progress on every device. Anyone who teaches can make an instructor account.</div>
             <div className="sb-account-btns">
               <button type="button" className="btn btn-primary sb-signin-btn" onClick={() => { setFootPop(null); setDrawer(null); setSigninMode('login'); setPage('signin'); }}>Sign in</button>
               <button type="button" className="btn-ghost sb-signin-btn" onClick={() => { setFootPop(null); setDrawer(null); setSigninMode('register'); setPage('signin'); }}>Create an account</button>
@@ -3600,7 +3671,7 @@ function App() {
                   const rows = openId === c.id ? c.items.map((l) => renderWsRow(l)) : null;
                   return (
                     <div key={c.id} className={papers ? 'bk-papers' : undefined}>
-                      <div className="sb-coll-row">
+                      <div className={'sb-coll-row' + (papers ? ' bk-tint' : '')}>
                         <button type="button" className={'sb-coll-head' + (papers ? ' sb-fam-head' : '')} aria-expanded={openId === c.id}
                           onContextMenu={(e) => openCtxMenu(e, ctxCodeItems(ce))}
                           onClick={() => setOpenColl(openId === c.id ? '' : c.id)}>
@@ -3630,16 +3701,16 @@ function App() {
                   seenFam[c.family] = true;
                   const fk = c.family;
                   const famCols = cols.filter((x) => x.family === fk);
-                  const famOpen = (openFam != null ? openFam : activeFam) === fk;
+                  const famOpen = !isFolded('bk:' + fk, activeFam !== fk);
                   const total = famCols.reduce((a, x) => a + x.items.length, 0);
                   const fce = isFullBuild ? composeCuratedByKey(fk) : null;
                   const fLabel = COMPOSE_BOOKS[fk] ? COMPOSE_BOOKS[fk].name : fk;
                   out.push(
                     <div key={'fam:' + fk} className={'bk-' + fk}>
-                      <div className="sb-coll-row">
+                      <div className="sb-coll-row bk-tint">
                         <button type="button" className="sb-coll-head sb-fam-head" aria-expanded={famOpen}
                           onContextMenu={(e) => openCtxMenu(e, ctxCodeItems(fce))}
-                          onClick={() => setOpenFam(famOpen ? '' : fk)}>
+                          onClick={() => setFold('bk:' + fk, famOpen)}>
                           <span className="sb-coll-caret" aria-hidden="true">{famOpen ? '▾' : '▸'}</span>
                           <span className="bk-spine" aria-hidden="true" />
                           <span className="sb-coll-label">{fLabel}</span>
@@ -3659,16 +3730,19 @@ function App() {
                   <div className="sb-kicker">My classes</div>
                   {classes.map((c) => {
                     const items = classLib.filter((l) => l.classSlug === c.slug);
-                    const cid = 'class:' + c.slug;
+                    const cid = 'class:' + c.slug, col = composeColourClass(c.colour);
                     return (
-                      <div key={cid}>
+                      <div key={cid} className={col || undefined}>
+                        <div className={'sb-coll-row' + (col ? ' bk-tint' : '')}>
                         <button type="button" className="sb-coll-head" aria-expanded={openId === cid}
                           onClick={() => setOpenColl(openId === cid ? '' : cid)}>
                           <span className="sb-coll-caret" aria-hidden="true">{openId === cid ? '▾' : '▸'}</span>
+                          {col && <span className="bk-spine" aria-hidden="true" />}
                           <span className="sb-coll-label">{c.title}</span>
                           <span className="sb-coll-count">{items.length}</span>
                         </button>
-                        {openId === cid && items.map((l) => renderWsRow(l))}
+                        </div>
+                        {openId === cid && items.length > 0 && (col ? <div className="sb-fam-body">{items.map((l) => renderWsRow(l))}</div> : items.map((l) => renderWsRow(l)))}
                         {openId === cid && items.length === 0 && <div className="sb-empty-note">This class has no worksheets yet.</div>}
                         {openId === cid && (
                           <button type="button" className="sb-row sb-leave-row" title="Remove this class from your list" onClick={() => leaveClass(c)}>
@@ -3689,10 +3763,10 @@ function App() {
                   <div className="sb-kicker">My versions</div>
                   {ownVersions.map((v) => {
                     const items = ownedLib.filter((l) => l.ownSlug === v.slug);
-                    const oid = 'own:' + v.slug;
+                    const oid = 'own:' + v.slug, col = composeColourClass(v.colour);
                     return (
-                      <div key={oid}>
-                        <div className="sb-coll-row">
+                      <div key={oid} className={col || undefined}>
+                        <div className={'sb-coll-row' + (col ? ' bk-tint' : '')}>
                           <button type="button" className="sb-coll-head" aria-expanded={openId === oid}
                             onContextMenu={(e) => openCtxMenu(e, [
                               { glyph: ico('hash', 14), label: 'Share code', act: () => shareVersionById(v.id) },
@@ -3701,13 +3775,14 @@ function App() {
                             ])}
                             onClick={() => setOpenColl(openId === oid ? '' : oid)}>
                             <span className="sb-coll-caret" aria-hidden="true">{openId === oid ? '▾' : '▸'}</span>
+                            {col && <span className="bk-spine" aria-hidden="true" />}
                             <span className="sb-coll-label">{v.title}</span>
                             <span className="sb-coll-count">{items.length}</span>
                           </button>
                           <button type="button" className="sb-code-btn" title={'Unlock code for “' + v.title + '”: code and QR'}
                             aria-label={'Unlock code for ' + v.title} onClick={() => shareVersionById(v.id)}>{ico('hash', 13)}</button>
                         </div>
-                        {openId === oid && items.map((l) => renderWsRow(l))}
+                        {openId === oid && items.length > 0 && (col ? <div className="sb-fam-body">{items.map((l) => renderWsRow(l))}</div> : items.map((l) => renderWsRow(l)))}
                         {openId === oid && items.length === 0 && <div className="sb-empty-note">This version has no worksheets yet.</div>}
                       </div>
                     );
@@ -3916,11 +3991,11 @@ function App() {
       </nav>
     );
   }
-  // S160: `folds` is the column beside the sidebar on a computer. Folded, it is a
+  // S160: `slims` is the column beside the sidebar on a computer. Folded, it is a
   // strip with the exercises by number, as Exercise 3 of 18 counts them; the list
   // in a tablet's drawer does not fold.
-  function renderExColumn(folds) {
-    if (folds && exSlim && !single) {
+  function renderExColumn(slims) {
+    if (slims && exSlim && !single) {
       let n = 0;
       return (
         <aside className="col-ex slim" aria-label="Exercises in this worksheet">
@@ -3954,7 +4029,7 @@ function App() {
           </span>
           <span className="colx-score">{doneCount}/{probCount}</span>
         </button>
-        {folds && !single && <button type="button" className="colx-fold" aria-expanded="true" title="Fold the list of exercises" aria-label="Fold the list of exercises" onClick={() => setExSlim(true)}>«</button>}
+        {slims && !single && <button type="button" className="colx-fold" aria-expanded="true" title="Fold the list of exercises" aria-label="Fold the list of exercises" onClick={() => setExSlim(true)}>«</button>}
         </div>
         <div className="col-scroll colx-scroll">
           {single && (
@@ -3969,11 +4044,18 @@ function App() {
           {custom && !single && testRows()}
           {!single && groups.map((g, gi) => (
             <div key={g.id}>
-              <div className="colx-group">
-                <span className="colx-group-title">{g.title || g.id}</span>
-                <span className="colx-group-count">{g.problems.filter((p) => progress[keyOf(g, p)]).length}/{g.problems.length}</span>
-              </div>
-              {g.problems.map((p, pi) => {
+              {(() => {
+                const inner = <React.Fragment>
+                  <span className="colx-group-title">{g.title || g.id}</span>
+                  <span className="colx-group-count">{g.problems.filter((p) => progress[keyOf(g, p)]).length}/{g.problems.length}</span>
+                </React.Fragment>;
+                return !canFold ? <div className={'colx-group' + bookTint}>{inner}</div> : (
+                  <button type="button" className={'colx-group' + bookTint + (gi === sel.gi ? ' has-on' : '')} aria-expanded={!groupFolded(g)} onClick={() => setFold(groupFold(g), !groupFolded(g))}>
+                    <span className="sb-coll-caret" aria-hidden="true">{groupFolded(g) ? '▸' : '▾'}</span>{inner}
+                  </button>
+                );
+              })()}
+              {!groupFolded(g) && g.problems.map((p, pi) => {
                 const k = keyOf(g, p);
                 const active = gi === sel.gi && pi === sel.pi;
                 return (
@@ -4894,8 +4976,15 @@ function App() {
           {custom && custom.test && testRows()}
           {groups.map((g, gi) => (
             <section className="mb-exs" key={g.id} aria-label={g.title || undefined}>
-              {g.title && !single && <h2 className="mb-exs-title">{g.title}</h2>}
-              <div className="mb-card">
+              {g.title && !single && (!canFold ? <h2 className={'mb-exs-title' + bookTint}>{g.title}</h2> : (
+                <h2 className="mb-fold-h">
+                  <button type="button" className={'mb-fold' + bookTint} aria-expanded={!groupFolded(g)} onClick={() => setFold(groupFold(g), !groupFolded(g))}>
+                    <span className="mb-group-main"><span className="mb-fold-name">{g.title}</span><span className="mb-wsrow-note">{(() => { const d = g.problems.filter((p) => progress[keyOf(g, p)]).length; return g.problems.length + (g.problems.length === 1 ? ' exercise' : ' exercises') + (d ? ' · ' + (d === g.problems.length ? 'all solved' : d + ' solved') : ''); })()}</span></span>
+                    <span className="mb-caret" aria-hidden="true">{ico('chevron-down', 20)}</span>
+                  </button>
+                </h2>
+              ))}
+              {groupFolded(g) ? void (n += g.problems.length) : <div className="mb-card">
                 {g.problems.map((p, pi) => {
                   const k = keyOf(g, p), done = !!progress[k], nc = done && noComposeKeys[k], begun = !done && mbBegun(k), here = next && next.key === k;
                   n += 1;
@@ -4913,7 +5002,7 @@ function App() {
                     </button>
                   );
                 })}
-              </div>
+              </div>}
             </section>
           ))}
           {!custom && (
@@ -5140,7 +5229,7 @@ function App() {
       </div>
     );
   }
-  const MB_FAMS = {}; ['cc', 'hk', 'aps', 'vfh'].forEach((k) => { MB_FAMS[k] = COMPOSE_BOOKS[k].name; });
+  const MB_FAMS = {}; Object.keys(COMPOSE_BOOKS).forEach((k) => { MB_FAMS[k] = COMPOSE_BOOKS[k].name; });
   // Home: the way back into what was being done, the way in for a code, and
   // every worksheet under its class, book or chapter. One group is open at a
   // time; with few worksheets they are all in view.
@@ -5171,10 +5260,11 @@ function App() {
       const on = all || openId === c.id;
       const t = c.items.reduce((a, l) => { const x = mbTally(l); return { at: a.at + x.at, of: a.of + x.of }; }, { at: 0, of: 0 });
       const says = c.items.length === 0 ? 'No worksheets yet' : c.items.length + ' worksheets' + (t.at ? ' · ' + (t.at === t.of ? 'all solved' : t.at + ' of ' + t.of + ' solved') : '');
-      const label = <React.Fragment>{c.id === 'papers' && <span className="bk-spine bk-papers" aria-hidden="true" />}<span className="mb-group-main"><span className="mb-group-name">{c.label}</span><span className="mb-wsrow-note">{says}</span></span></React.Fragment>;
+      const col = composeColourClass((c.klass || c.own || {}).colour);
+      const label = <React.Fragment>{col && <span className="bk-spine" aria-hidden="true" />}<span className="mb-group-main"><span className="mb-group-name">{c.label}</span><span className="mb-wsrow-note">{says}</span></span></React.Fragment>;
       return (
-        <div className={'mb-card mb-group' + (on ? ' open' : '')} key={c.id}>
-          <h3 className="mb-group-h">{all
+        <div className={'mb-card mb-group' + (on ? ' open' : '') + (col ? ' ' + col : '')} key={c.id}>
+          <h3 className={'mb-group-h' + (col ? ' bk-tint' : '')}>{all
             ? <span className="mb-group-head">{label}</span>
             : <button type="button" className="mb-group-head" aria-expanded={on} onClick={() => setOpenColl(on ? '' : c.id)}>{label}<span className="mb-caret" aria-hidden="true">{ico('chevron-down', 20)}</span></button>}</h3>
           {on && c.items.map((l) => mbWsRow(l))}
@@ -5184,10 +5274,29 @@ function App() {
     };
     const shelves = [];
     cols.forEach((c) => {
-      const f = c.family || (c.klass ? 'class' : '');
+      const f = c.family || (c.klass ? 'class' : c.id === 'papers' ? c.id : '');
       const last = shelves[shelves.length - 1];
       if (last && last.f === f) last.cols.push(c); else shelves.push({ f, cols: [c] });
     });
+    // S215: a textbook folds, as it does in the sidebar. The one in hand is open to begin
+    // with, and so are all where the list is short or there is no other.
+    const books = shelves.filter((s) => MB_FAMS[s.f]).length;
+    const bookShelf = (s) => {
+      const id = 'bk:' + s.f, shut = isFolded(id, !(all || books === 1 || (activeCol && (activeCol.family || activeCol.id) === s.f)));
+      const t = s.cols.reduce((a, c) => { c.items.forEach((l) => { const x = mbTally(l); a.n += 1; a.at += x.at; a.of += x.of; }); return a; }, { n: 0, at: 0, of: 0 });
+      return (
+        <section className={'mb-shelf bk-' + s.f} key={s.f} aria-label={MB_FAMS[s.f]}>
+          <h2 className="mb-fold-h">
+            <button type="button" className="mb-fold bk-tint" aria-expanded={!shut} onClick={() => setFold(id, !shut)}>
+              <span className="bk-spine" aria-hidden="true" />
+              <span className="mb-group-main"><span className="mb-fold-name">{MB_FAMS[s.f]}</span><span className="mb-wsrow-note">{t.n + (t.n === 1 ? ' worksheet' : ' worksheets') + (t.at ? ' · ' + (t.at === t.of ? 'all solved' : t.at + ' of ' + t.of + ' solved') : '')}</span></span>
+              <span className="mb-caret" aria-hidden="true">{ico('chevron-down', 20)}</span>
+            </button>
+          </h2>
+          {!shut && (s.f === 'papers' ? <div className="mb-card">{s.cols[0].items.map((l) => mbWsRow(l))}</div> : s.cols.map(group))}
+        </section>
+      );
+    };
     return (
       <div className="mb-view mb-home">
         <div className="mb-scroll" {...mbKeep('home')}>
@@ -5248,9 +5357,9 @@ function App() {
             </section>
           ) : (
             <React.Fragment>
-              {!start && shelves.map((s, i) => (
-                <section className={'mb-shelf' + (MB_FAMS[s.f] ? ' bk-' + s.f : '')} key={s.f + i} aria-label={MB_FAMS[s.f] || undefined}>
-                  <h2 className={'mb-shelf-name' + (MB_FAMS[s.f] ? ' bk-shelf' : '')}>{MB_FAMS[s.f] && <span className="bk-spine" aria-hidden="true" />}{MB_FAMS[s.f] || (s.f === 'class' ? (s.cols.length > 1 ? 'Your classes' : 'Your class') : i === 0 ? 'Worksheets' : 'More worksheets')}</h2>
+              {!start && shelves.map((s, i) => MB_FAMS[s.f] ? bookShelf(s) : (
+                <section className="mb-shelf" key={s.f + i}>
+                  <h2 className="mb-shelf-name">{s.f === 'class' ? (s.cols.length > 1 ? 'Your classes' : 'Your class') : i === 0 ? 'Worksheets' : 'More worksheets'}</h2>
                   {s.cols.map(group)}
                 </section>
               ))}
