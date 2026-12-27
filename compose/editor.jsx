@@ -398,7 +398,21 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, tria
     // eslint-disable-next-line
   }, [goTo && goTo.n]);
 
-  function addRow()    { setLex(l => [...l, { word: '', den: '' }]); }
+  // S209: a new entry has the cursor. Enter goes from a word to its meaning and on to the
+  // next word, and after the last entry it makes another.
+  const toRow = React.useRef(-1);
+  const field = (i, sel) => tableRef.current.querySelector('[data-row="' + i + '"] ' + sel);
+  React.useLayoutEffect(() => {
+    const el = toRow.current >= 0 && field(toRow.current, '.fe-lex-word'); if (!el) return;
+    toRow.current = -1; el.focus();
+  }, [lex]);
+  function addRow()    { toRow.current = lex.length; setLex(l => [...l, { word: '', den: '' }]); }
+  function onEnter(e, i) {
+    if (e.key !== 'Enter' || e.nativeEvent.isComposing || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    e.preventDefault();
+    const den = e.currentTarget.classList.contains('fe-lex-word') && field(i, '.fe-lex-den'), next = field(i + 1, '.fe-lex-word');
+    if (den) den.focus(); else if (next) next.focus(); else if (lex[i].word.trim() || lex[i].den.trim()) addRow();
+  }
   function delRow(i)   { setLex(l => l.filter((_, j) => j !== i)); }
   function setWord(i, v) { setLex(l => l.map((r, j) => j === i ? { ...r, word: v } : r)); }
   function setDen(i, v)  { setLex(l => l.map((r, j) => j === i ? { ...r, den: v } : r)); }
@@ -451,17 +465,17 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, tria
           const bad = issue && issue.level === 'error';
           return (
             <div key={i} data-row={i} className={'fe-lex-row' + (entry && !bad ? ' ok' : '') + (bad ? ' err' : '')}>
-              <input className="fe-lex-word mono" value={row.word} placeholder="e.g. runs,run"
+              <input className="fe-lex-word mono" value={row.word} placeholder="e.g. runs,run" enterKeyHint="next" onKeyDown={e => onEnter(e, i)}
                 onChange={e => setWord(i, e.target.value)} spellCheck={false} />
               {row.kind !== undefined
                 ? <span className="fe-lex-kind">{row.kind}, translated by its rule</span>
                 : <input className="fe-lex-den mono" value={row.den} placeholder="e.g. Lx.run(x)" aria-describedby={issue ? 'fe-row-msg-' + i : undefined}
-                    onChange={e => setDen(i, e.target.value)} spellCheck={false} />}
+                    enterKeyHint="next" onKeyDown={e => onEnter(e, i)} onChange={e => setDen(i, e.target.value)} spellCheck={false} />}
               <div className="fe-lex-type">
                 <input className="fe-lex-typein mono" aria-label="Type" value={row.type || ''} disabled={row.kind !== undefined}
                   placeholder={entry && !entry.err && entry.type ? E.typeToStr(entry.type) : 'type'}
                   title="Declare this entry's type. For a bare-constant denotation this registers the constant at that type, overriding the Constants panel."
-                  onChange={e => setType(i, e.target.value)} spellCheck={false} />
+                  enterKeyHint="next" onKeyDown={e => onEnter(e, i)} onChange={e => setType(i, e.target.value)} spellCheck={false} />
               </div>
               {/* S109: leave the entry for the student to write */}
               <button type="button" className={'fe-writes-btn' + (row.studentWrites ? ' on' : '')} aria-pressed={!!row.studentWrites} disabled={!!(trialSet && trialSet.idiom === 'aps')}
@@ -477,7 +491,7 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, tria
           );
         })}
       </div>
-      <div className="fe-lex-hint">Separate synonyms with commas: <code>runs,run</code>. Use <code>L</code>=λ, <code>A</code>=∀, <code>E</code>=∃, <code>&amp;</code>=∧, <code>V</code>=∨, <code>~</code>=¬, <code>-&gt;</code>=→. The pencil leaves an entry for students to write.</div>
+      <div className="fe-lex-hint">Separate synonyms with commas: <code>runs,run</code>. Enter goes to the next field, and after the last entry adds another. Use <code>L</code>=λ, <code>A</code>=∀, <code>E</code>=∃, <code>&amp;</code>=∧, <code>V</code>=∨, <code>~</code>=¬, <code>-&gt;</code>=→. The pencil leaves an entry for students to write.</div>
       <ConstTypesPanel consts={consts} setConsts={setConsts} std={std} />
       <VarTypesPanel vars={vars} setVars={setVars} />
     </div>
@@ -933,6 +947,57 @@ function ExercisesPanel({ groups, setGroups, trialSet, allow, lex, onTest, onFix
   );
 }
 
+/* ---- a copy of a worksheet to start from (S209) ----------------------------- */
+function CopyWorksheet({ sources, loadSource, onTake, onClose }) {
+  const [find, setFind] = useState('');
+  const [says, setSays] = useState('');
+  const boxRef = React.useRef(null), firstRef = React.useRef(null), asked = React.useRef(0);
+  useEffect(() => {
+    const opener = document.activeElement;
+    if (firstRef.current) firstRef.current.focus();
+    return () => { asked.current++; try { if (opener && opener.focus) opener.focus(); } catch (e) {} };
+  }, []);
+  const q = find.trim().toLowerCase(), shown = (sources || []).filter((w) => !q || (w.title + ' ' + w.coll).toLowerCase().indexOf(q) !== -1);
+  const colls = [];
+  shown.forEach((w) => { const c = colls.find((x) => x.name === w.coll); if (c) c.list.push(w); else colls.push({ name: w.coll, list: [w] }); });
+  async function take(w) {
+    const turn = ++asked.current;
+    let text = w.text;
+    if (!text) {
+      setSays('Fetching “' + w.title + '”…');
+      try { text = await loadSource(w); } catch (e) { if (turn === asked.current) setSays('“' + w.title + '” could not be fetched. Check your connection and choose it again.'); return; }
+      if (turn !== asked.current) return;
+    }
+    const got = Authoring.openWorksheet(Authoring.copyText(text, w.title));
+    if (got.error) setSays('“' + w.title + '” was not opened. ' + got.error); else onTake(got.state);
+  }
+  return (
+    <div className="pal-scrim ul-scrim" onClick={onClose}>
+      <div className="ul-dialog fe-bring" ref={boxRef} role="dialog" aria-modal="true" aria-label="Copy a worksheet" onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); return; } window.composeKeepTabIn(e, boxRef.current); }}>
+        <div className="ul-head">
+          <div className="ul-title">Copy a worksheet</div>
+          <button type="button" className="ul-x" aria-label="Close" onClick={onClose}>✕</button>
+        </div>
+        <div className="fe-bring-tools">
+          <input ref={firstRef} className="fe-exp-input" value={find} placeholder="Find a worksheet…" aria-label="Find a worksheet" spellCheck={false} onChange={(e) => setFind(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing && q && shown.length) { e.preventDefault(); take(shown[0]); } }} />
+        </div>
+        <div role="status" className="fe-bring-says">{says || 'The copy is yours to change. The original stays as it is.'}</div>
+        <div className="fe-bring-list">
+          {colls.map((c) => (
+            <section key={c.name} className="fe-copy-coll" aria-label={c.name}>
+              <h3>{c.name}</h3>
+              {c.list.map((w) => <button key={w.key} type="button" className="fe-copy-row" onClick={() => take(w)}><span>{w.title}</span>{w.n > 0 && <small>{w.n === 1 ? '1 derivation' : w.n + ' derivations'}</small>}</button>)}
+            </section>
+          ))}
+          {!shown.length && <div className="fe-bring-none">{q ? 'No worksheet has “' + find.trim() + '” in its title.' : 'No worksheets to copy yet.'}</div>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ---- entries from another worksheet (S186) --------------------------------- */
 // `sources` lists the worksheets there are, { key, title, coll, text }; one of the
 // library that is not loaded has no text, and `loadSource` fetches it. What may
@@ -1366,6 +1431,19 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
 
   // Undo and redo, wherever the focus is in the editor. The notes editor and
   // fields outside the editor keep the browser's own.
+  const saveKey = React.useRef(null);
+  React.useEffect(() => {
+    const onKey = (e) => {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 's') return;
+      e.preventDefault();
+      if (!e.repeat) saveKey.current();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+  // a worksheet that was just begun has its title chosen, to be typed over
+  const [titleN, setTitleN] = useState(0);
+  React.useEffect(() => { const el = titleN && rootRef.current.querySelector('.fe-title-input'); if (el) { el.focus({ preventScroll: true }); el.select(); } }, [titleN]);
   React.useEffect(() => {
     if (showReading) return;
     const onKey = (e) => {
@@ -1432,6 +1510,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
   const [checking, setChecking] = useState(false);
   const letGo = React.useRef('');
   const [bring, setBring] = useState(false);
+  const [copying, setCopying] = useState(false);
   // S188: the type shift being written: its place, -1 for a new one, or null
   const [ownAt, setOwnAt] = useState(null);
   const own = state.own || [];
@@ -1441,7 +1520,9 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
     setChecking(true);
     runCheck(state, sections, (items) => {
       setChecking(false);
-      if (!items.length || findings(items) === letGo.current) { setCheck(null); go(); } else setCheck({ then: { label, go, items }, n: Date.now() });
+      if (!items.length || findings(items) === letGo.current) { setCheck(null); go(); return; }
+      setShowReading(false);          // ⌘S from the notes: what was found stands under them
+      setCheck({ then: { label, go, items }, n: Date.now() });
     });
   }
   // the panel stays over edits, so what goes on is the worksheet as it is by then
@@ -1610,6 +1691,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
   const host = { label: 'Host & get code', glyph: 'share', says: 'Puts the worksheet on the server and gives the code and link for students', disabled: shareBusy || checking || noTrees, act: () => checked('Host & get code', () => goRef.current.share()) };
   const fileItems = [
     { label: 'New worksheet', glyph: 'plus', act: () => { draft.replace(emptyState()); setTab('lexicon'); } },
+    { label: 'Copy a worksheet…', glyph: 'copy', act: () => setCopying(true), disabled: !(sources || []).length },
     { label: 'Import a worksheet…', glyph: 'upload', act: doImport },
     null,
     ...(hosted ? [{ label: 'Keep a copy in My worksheets', glyph: 'save', act: keepCopy, disabled: cannot }] : []),
@@ -1625,10 +1707,29 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
   );
   const checkButton = <button type="button" className={'btn-ghost fe-check-btn' + (check ? ' on' : '')} aria-expanded={!!check} title="Look through the whole worksheet for what would stop a student" onClick={doCheck}>{icoL('check-circle')}Check</button>;
   const testButton = <button type="button" className="btn-ghost fe-test-all" disabled={cannot} title={waits || 'Open the worksheet at its first derivation, as a student gets it'} onClick={testFirst}>{icoL('play')}Test</button>;
+  const cannotSave = hosted ? srvBusy || checking : cannot;
+  const saveNow = () => (hosted ? checked('Save', () => goRef.current.save()) : saveToLibrary());
+  // S209: ⌘S is Save. The browser's own box for saving the page stays shut, also where
+  // there is nothing to save or a box of the editor's is open.
+  saveKey.current = () => {
+    if (bring || copying || ownAt !== null) return;
+    if (!cannotSave) saveNow();
+    else if (!hosted) draft.setNotice({ kind: 'text', msg: 'Not saved yet: give an exercise a tree first. The draft is kept in this browser.' });
+  };
+  // S209: ways to begin, until something is written
+  const begin = (state, where) => { draft.replace(state); setTab(where || 'exercises'); setTitleN((n) => n + 1); };
+  const starts = !Authoring.hasContent(state) && (
+    <div className="fe-start" role="group" aria-label="Ways to start">
+      <span>Start with</span>
+      <button type="button" className="fe-msg-fix" onClick={() => begin(Authoring.openWorksheet(Authoring.starterText()).state)}>A small example</button>
+      {(sources || []).length > 0 && <button type="button" className="fe-msg-fix" onClick={() => setCopying(true)}>A copy of a worksheet…</button>}
+      <button type="button" className="fe-msg-fix" onClick={doImport}>A file…</button>
+      <span>or fill in the fields below.</span>
+    </div>
+  );
   const saveButton = (
-    <button type="button" className="btn btn-primary fe-save-btn" disabled={hosted ? srvBusy || checking : cannot}
-      onClick={() => (hosted ? checked('Save', () => goRef.current.save()) : saveToLibrary())}
-      title={hosted ? 'Save into “' + hosted.title + '”. Students see the change at once' : waits || 'Save into My worksheets, in this browser'}>
+    <button type="button" className="btn btn-primary fe-save-btn" disabled={cannotSave} onClick={saveNow}
+      title={hosted ? 'Save into “' + hosted.title + '” (⌘S). Students see the change at once' : waits || 'Save into My worksheets, in this browser (⌘S)'}>
       {savedFlash ? <>{icoL('check-circle')}Saved</> : <>{icoL(hosted ? 'upload-cloud' : 'save')}Save</>}</button>
   );
   const TABS = [
@@ -1691,6 +1792,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
             </div>
           : <RulesLine rules={rules} shifts={shifts} behaviour={behaviour} idiom={idiom} own={own} trialSet={trialSet} open={rulesOpen} onOpen={() => setRulesOpen((v) => !v)} />}
         {!phone && rulesOpen && rulesPanel}
+        {starts}
         {srvMsg && srvMsg.kind === 'err' && (
           <div className="fe-notice err" role="alert">
             <span className="fe-msg-ico">{ico('alert-triangle', 14)}</span><span className="fe-msg-text">{srvMsg.msg}</span>
@@ -1741,6 +1843,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
         {ownAt !== null && <ShiftDialog key={ownAt} set={trialSet} all={own} first={ownAt >= 0 ? own[ownAt] : null} onClose={() => setOwnAt(null)}
           onSave={(o) => { setState((s) => ({ ...s, own: ownAt >= 0 ? (s.own || []).map((x, k) => (k === ownAt ? o : x)) : (s.own || []).concat([o]) })); setOwnAt(null); }}
           onDelete={() => { setState((s) => ({ ...s, own: (s.own || []).filter((x, k) => k !== ownAt) })); setOwnAt(null); }} />}
+        {copying && <CopyWorksheet sources={sources} loadSource={loadSource} onClose={() => setCopying(false)} onTake={(st) => { setCopying(false); begin(st); }} />}
         {bring && <BringEntries state={{ ...state, vars }} sources={(sources || []).filter((w) => w.key !== editKey)} loadSource={loadSource} onClose={() => setBring(false)}
           onTake={(next, n, name) => { setState((s) => ({ ...s, lex: next.lex, vars: next.vars, consts: next.consts })); setBring(false); draft.setNotice({ kind: 'text', msg: (n === 1 ? 'One entry' : n + ' entries') + ' added from “' + name + '”.', undo: true }); }} />}
         {showReading && ReadingEditorC && (

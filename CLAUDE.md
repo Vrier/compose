@@ -1005,6 +1005,10 @@ editor's model; `editor.jsx` is its views.
   the title is true. The arrow is the one way out (`leave`); the draft waits in the sidebar's
   foot, the rail or the tablet's bar (`waiting`, app.jsx). The Share button over a derivation
   goes by `shareVid`: the worksheet that is open, never the draft that waits.
+- **Starting a worksheet** (S209): while a draft has no content `starts` offers the example
+  (`Authoring.starterText`, which the check has to find right), a copy (`CopyWorksheet`, with
+  the list of `BringEntries`; `Authoring.copyText`) and a file. ⌘S is Save (`saveKey`), and
+  Enter in the lexicon goes on to the next field or makes an entry (`onEnter`).
 - **The exercises column** (S206): a derivation folds to a line (`DerivationRow`, `open`),
   which has how it stands and the worst of its messages, so nothing wrong is hidden. A
   worksheet of more than `FOLD_OVER` derivations opens folded. `fePlace` keeps the folds,
