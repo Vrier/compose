@@ -4119,3 +4119,19 @@ html.kb-up .sheet-backdrop { inset: auto; left: 0; right: 0; top: var(--vvt, 0);
 .fe-foot .fe-undo { gap: 6px; }
 .fe-foot .fe-undo .icon-btn { width: 44px; height: 44px; }
 .app.is-mobile .fe-full .fe-palette-bar .sym-key { height: 40px; min-width: 40px; font-size: 18px; }
+
+/* ---- S209: ways to start a worksheet ------------------------------------------ */
+.fe-start { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 7px 9px; padding: 9px 20px; font-size: 13.5px; color: var(--ink-soft); background: var(--accent-soft); border-bottom: var(--bw) solid var(--line); }
+.fe-start .fe-msg-fix { min-height: 30px; padding: 3px 11px; font-size: 13.5px; }
+.app.is-mobile .fe-start { padding: 9px 14px; }
+.app.is-mobile .fe-start > span { flex: 1 1 100%; }
+.app.is-mobile .fe-start > span:last-child { display: none; }
+.app.is-mobile .fe-start .fe-msg-fix { min-height: 40px; }
+.fe-copy-coll h3 { margin: 0; padding: 9px 12px 4px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.fe-copy-coll + .fe-copy-coll { border-top: var(--bw) solid var(--line-soft); }
+.fe-copy-row { display: flex; align-items: baseline; gap: 12px; width: 100%; min-height: 34px; padding: 6px 12px; border: 0; background: none; font: inherit; font-size: 14px; text-align: left; color: var(--ink); cursor: pointer; }
+.fe-copy-row span { flex: 1; min-width: 0; }
+.fe-copy-row small { flex: none; font-size: 12px; color: var(--muted); }
+.fe-copy-row:hover { background: var(--accent-soft); }
+.fe-copy-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.app.is-mobile .fe-copy-row { min-height: 44px; font-size: 15px; }
