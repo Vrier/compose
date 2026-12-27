@@ -3928,6 +3928,7 @@ button.colx-group.has-on[aria-expanded="false"] .colx-group-title { color: var(-
 .mb-fold[aria-expanded="true"] .mb-caret { transform: rotate(180deg); }
 .mb-group-h.bk-tint, .mb-group.open > .mb-group-h.bk-tint { background: color-mix(in oklab, var(--bk) 7%, transparent); }
 /* S216: the colour of a version, on My versions */
+.mb-home-name[class*="bk-own-"] { border-left: 6px solid var(--bk); padding-left: 12px; }   /* a class's own page, on a phone */
 .vd-row[class*="bk-own-"] { border-left: 5px solid var(--bk); }
 .vd-row[class*="bk-own-"] > .vd-row-head { background: color-mix(in oklab, var(--bk) 7%, transparent); }
 .vd-row[class*="bk-own-"] > .vd-row-head:hover { background: color-mix(in oklab, var(--bk) 12%, transparent); }
