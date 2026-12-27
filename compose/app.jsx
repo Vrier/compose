@@ -3575,6 +3575,8 @@ function App() {
     });
     const papers = LIB.filter((l) => !l.user && !l.classSlug && paperKeys.has(l.key));
     if (papers.length) cols.push({ id: 'papers', label: 'Classic papers', items: papers });
+    // S217: on a class's own page (/v/…) what stands here so far is the class, in its colour
+    if (isStudentBuild && ASSIGNMENT) cols.forEach((c) => { c.colour = ASSIGNMENT.colour; });
     bundles.forEach((b) => {
       const items = bundleLib.filter((l) => l.bundleId === b.id);
       if (items.length) cols.push({ id: b.id, label: b.title, items });
@@ -3667,23 +3669,23 @@ function App() {
                     ? (composeCuratedForPrefix(c.id)
                       || (['cc', 'hk', 'papers'].indexOf(c.id) !== -1 ? composeCuratedByKey(c.id) : null))
                     : null;
-                  const papers = c.id === 'papers';
+                  const papers = c.id === 'papers', tone = composeColourClass(c.colour) || (papers ? 'bk-papers' : '');
                   const rows = openId === c.id ? c.items.map((l) => renderWsRow(l)) : null;
                   return (
-                    <div key={c.id} className={papers ? 'bk-papers' : undefined}>
-                      <div className={'sb-coll-row' + (papers ? ' bk-tint' : '')}>
+                    <div key={c.id} className={tone || undefined}>
+                      <div className={'sb-coll-row' + (tone ? ' bk-tint' : '')}>
                         <button type="button" className={'sb-coll-head' + (papers ? ' sb-fam-head' : '')} aria-expanded={openId === c.id}
                           onContextMenu={(e) => openCtxMenu(e, ctxCodeItems(ce))}
                           onClick={() => setOpenColl(openId === c.id ? '' : c.id)}>
                           <span className="sb-coll-caret" aria-hidden="true">{openId === c.id ? '▾' : '▸'}</span>
-                          {papers && <span className="bk-spine" aria-hidden="true" />}
+                          {tone && <span className="bk-spine" aria-hidden="true" />}
                           <span className="sb-coll-label">{c.label}</span>
                           <span className="sb-coll-count">{c.items.length}</span>
                         </button>
                         {ce && <button type="button" className="sb-code-btn" title={'Unlock code for “' + c.label + '”: code and QR'}
                           aria-label={'Unlock code for ' + c.label} onClick={() => setCodeEntry(ce)}>{ico('hash', 13)}</button>}
                       </div>
-                      {papers && rows ? <div className="sb-fam-body">{rows}</div> : rows}
+                      {tone && rows ? <div className="sb-fam-body">{rows}</div> : rows}
                     </div>
                   );
                 };
@@ -5301,7 +5303,7 @@ function App() {
       <div className="mb-view mb-home">
         <div className="mb-scroll" {...mbKeep('home')}>
           <header className="mb-home-top">
-            <h1 className="mb-h mb-home-name">{name}</h1>
+            <h1 className={['mb-h mb-home-name', isStudentBuild && ASSIGNMENT ? composeColourClass(ASSIGNMENT.colour) : ''].filter(Boolean).join(' ')}>{name}</h1>
             {isFullBuild && tier === 'anon' && <button type="button" className="mb-top-btn" onClick={() => { setSigninMode('login'); mbPush('signin', MB_TO_HOME); }}>{ico('user', 18)}<span>Sign in</span></button>}
           </header>
           {!cont && grandSolved === 0 && <p className="mb-home-says">Each exercise is a sentence with its tree. Work out what every node means, from the words up to the sentence.{ASSIGNMENT ? ' Your work is kept in this browser, so come back on this device to go on with it.' : ''}</p>}

@@ -861,6 +861,9 @@ const JOURNEYS = [
     const paint = (sel) => p.locator(sel).first().evaluate((e) => getComputedStyle(e).backgroundColor);
     must(await paint('.sb-scroll .bk-own-green .bk-spine') === 'rgb(15, 103, 45)', 'the spine of the class: ' + await paint('.sb-scroll .bk-own-green .bk-spine'));
     await p.goto(base + '/v/' + v.slug); await seen(p, '.colx-group.bk-own-green');
+    must(await paint('.sb-scroll .bk-own-green .bk-spine') === 'rgb(15, 103, 45)', 'and beside the name of the class on its own page');
+    await p.setViewportSize({ width: 390, height: 844 }); await p.goto(base + '/v/' + v.slug); if (!(await count(p, '.mb-home'))) { await seen(p, '.mb-back'); await click(p, '.mb-back'); if (!(await count(p, '.mb-home'))) await click(p, '.mb-back'); }
+    await seen(p, '.mb-home-name.bk-own-green'); await fits(p, 'the page of a class on a phone'); await p.setViewportSize({ width: 1440, height: 900 });
     // a name that is not on the list is no colour, and one that could be markup is refused
     await send('/api/collections/versions/records/' + v.id, { colour: 'mauve' }, teacher.token, 'PATCH');
     await p.goto(base + '/v/' + v.slug); await seen(p, '.colx-group'); must(!(await count(p, '[class*="bk-own-"]')), 'an unknown colour is none');
