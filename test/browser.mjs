@@ -841,6 +841,75 @@ const JOURNEYS = [
     must(dot === colours[3], 'the worksheets of the open one have its colour');
   }],
 
+  // S215: the textbooks and the groups of a worksheet fold, on a computer and on a phone, and stay as they were left
+  // S216: an instructor gives a version a colour, and its students see it on its headings
+  ['the colour of a class', 'desk', async ({ p, base, context }) => {
+    const { teacher, v, enter, openIn, send } = await tickClass(base);
+    await p.goto(base + '/about/'); await p.evaluate((x) => localStorage.setItem('lc2-auth', JSON.stringify(x)), { token: teacher.token, record: teacher.record });
+    await p.goto(base + '/?versions=1'); await seen(p, '.vd-row');
+    const own = '.sb-scroll [class*="bk-own-"]';
+    must(!(await count(p, own + ', .vd-row[class*="bk-own-"]')), 'a version has none to begin with');
+    await click(p, '[data-colour-of]');
+    must(await count(p, '.vd-colour') === 8 && await p.locator('.vd-colour.on').innerText() === 'None', 'seven colours, and none');
+    await click(p, '.vd-colour:has-text("Olive")');
+    await seen(p, '.vd-row.bk-own-olive'); await seen(p, '.sb-scroll .bk-own-olive .bk-spine');
+    must(await p.locator('.vd-colour .vd-swatch').first().evaluate((e) => getComputedStyle(e).backgroundColor) === 'rgba(0, 0, 0, 0)', 'None stays empty');
+    must((await send('/api/collections/versions/records/' + v.id, null, teacher.token, 'GET')).colour === 'olive', 'it is kept with the version');
+    await p.locator('.vd-colour input:checked').focus(); await p.keyboard.press('ArrowRight');
+    await seen(p, '.vd-row.bk-own-green'); await p.keyboard.press('Escape');
+    must(!(await count(p, '.vd-colours')) && await p.evaluate(() => !!document.activeElement.getAttribute('data-colour-of')), 'the arrows choose, and Escape closes and hands the keyboard back');
+    // the student's side: the class in the sidebar, and the groups of its worksheet
+    await enter(p); await openIn(p); await seen(p, '.colx-group.bk-own-green');
+    const paint = (sel) => p.locator(sel).first().evaluate((e) => getComputedStyle(e).backgroundColor);
+    must(await paint('.sb-scroll .bk-own-green .bk-spine') === 'rgb(15, 103, 45)', 'the spine of the class: ' + await paint('.sb-scroll .bk-own-green .bk-spine'));
+    await p.goto(base + '/v/' + v.slug); await seen(p, '.colx-group.bk-own-green');
+    // a name that is not on the list is no colour, and one that could be markup is refused
+    await send('/api/collections/versions/records/' + v.id, { colour: 'mauve' }, teacher.token, 'PATCH');
+    await p.goto(base + '/v/' + v.slug); await seen(p, '.colx-group'); must(!(await count(p, '[class*="bk-own-"]')), 'an unknown colour is none');
+    const bad = await fetch(base + '/api/collections/versions/records/' + v.id, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: teacher.token }, body: JSON.stringify({ colour: '"><b>' }) });
+    must(bad.status === 400, 'anything but a name is refused: ' + bad.status);
+  }],
+  ['textbooks and groups of exercises that fold', 'desk', async ({ p, base }) => {
+    for (const k of ['hk', 'ch6.1-fa']) await openSheet(p, base, k);
+    const book = (name) => p.locator('.sb-fam-head:has-text("' + name + '")'), head = (n) => p.locator('button.colx-group').nth(n), said = (l) => l.getAttribute('aria-expanded');
+    await seen(p, 'button.colx-group'); await seen(p, '.sb-fam-head:has-text("Heim")');
+    const all = await count(p, '.colx-item'), first = +(await head(0).locator('.colx-group-count').innerText()).split('/')[1], second = +(await head(1).locator('.colx-group-count').innerText()).split('/')[1];
+    await head(1).click();
+    must(await said(head(1)) === 'false' && await count(p, '.colx-item') === all - second, 'a folded group takes its exercises off the list');
+    must(await said(book('Coppock')) === 'true' && await said(book('Heim')) === 'false', 'the textbook in hand is open, the other folded');
+    await book('Heim').click(); await book('Coppock').click();
+    must(await said(book('Coppock')) === 'false' && await said(book('Heim')) === 'true' && !(await count(p, '.bk-cc .sb-fam-body')), 'each folds on its own');
+    await p.reload(); await seen(p, 'button.colx-group'); await seen(p, '.sb-fam-head:has-text("Heim")');
+    must(await said(head(1)) === 'false' && await said(book('Coppock')) === 'false' && await said(book('Heim')) === 'true', 'and all stay as they were left');
+    // going on into the folded group opens it
+    await p.locator('.colx-item').nth(first - 1).click();
+    must(await said(head(1)) === 'false', 'the group before it leaves it folded');
+    await p.keyboard.press('k');
+    await until(p, () => document.querySelectorAll('button.colx-group')[1].getAttribute('aria-expanded') === 'true' && !!document.querySelector('.colx-item.on'));
+    await head(1).focus(); await p.keyboard.press('Enter');
+    must(await said(head(1)) === 'false', 'the keyboard folds it as well');
+  }],
+  ['textbooks and groups of exercises that fold, on a phone', 'phone', async ({ p, base }) => {
+    for (const k of ['hk', 'papers', 'cc']) await openSheet(p, base, k);
+    await p.goto(base + '/'); await seen(p, '.mb-home');
+    await until(p, () => document.querySelectorAll('.mb-shelf .mb-fold').length === 3);
+    const book = (name) => p.locator('.mb-shelf .mb-fold:has-text("' + name + '")'), said = (l) => l.getAttribute('aria-expanded');
+    await until(p, () => /37/.test(document.querySelector('.bk-cc .mb-fold').textContent));
+    for (const b of ['Coppock', 'Heim', 'Classic']) if (await said(book(b)) === 'true') await book(b).tap();
+    must(!(await count(p, '.bk-cc .mb-card, .bk-hk .mb-card, .bk-papers .mb-card')), 'folded, a textbook is one line');
+    await fits(p, 'Home with the textbooks folded');
+    await book('Classic').tap(); await seen(p, '.bk-papers .mb-wsrow');
+    await book('Coppock').tap(); await seen(p, '.bk-cc .mb-card');
+    if (!(await count(p, '.bk-cc .mb-wsrow'))) await p.locator('.bk-cc .mb-group-head').first().tap();
+    await p.locator('.bk-cc .mb-wsrow').first().tap(); await seen(p, '.mb-sheet .mb-exrow');
+    const heads = p.locator('.mb-exs .mb-fold'), rows = await count(p, '.mb-exrow'), nums = () => p.locator('.mb-exrow .mb-exnum').allInnerTexts();
+    await heads.first().tap();
+    const left = await nums();
+    must(left.length < rows && +left[0] === rows - left.length + 1, 'a folded group takes its exercises off, and the others keep their numbers: ' + left[0]);
+    await fits(p, 'the worksheet with a group folded');
+    await p.locator('.mb-go').first().tap(); await seen(p, '.fpg-node'); await p.locator('.mb-back').tap(); await seen(p, '.mb-sheet .mb-exrow');
+    must(await said(heads.first()) === 'false', 'it stays folded, the exercise in hand being the one it was');
+  }],
   ['the codes used, in the sidebar, and Help inside the app', 'desk', async ({ p, base }) => {
     await openSheet(p, base, 'hk2-fa');
     // the page opens on the demo worksheet, so wait for the one asked for to be the one marked
@@ -1110,6 +1179,33 @@ const JOURNEYS = [
 
   // S159: the Altshuler, Parsons & Schwarzschild sheets show the book's categories and no type, the index stands
   // below its word, the Lexicon tab has the determiner, and the index can be followed before anything is translated
+  // S214
+  ['an instructor makes an account', 'desk', async ({ p, base }) => {
+    const m = email('Teacher');
+    const form = async () => { await p.goto(base + '/'); await click(p, '.sb-acct'); await click(p, '.sb-signin-btn:has-text("Create an account")'); await seen(p, '.si-submit:has-text("Create practice account")'); };
+    await form();
+    await click(p, '.si-code-link:has-text("I teach")');
+    await until(p, () => !!document.querySelector('.si-code-input').value);
+    await seen(p, '.si-code-says:has-text("for anyone who teaches")');
+    // there and back
+    await click(p, '.si-code-link:has-text("I am a student")');
+    await seen(p, '.si-submit:has-text("Create practice account")');
+    must(!(await count(p, '.si-code-input')), 'a student is asked for no code');
+    await click(p, '.si-code-link:has-text("I teach")');
+    await p.locator('.si-input[type=email]').fill(m); await p.locator('.si-input[type=password]').fill('longpassword1');
+    await click(p, '.si-submit:has-text("Create instructor account")');
+    await until(p, () => ((JSON.parse(localStorage.getItem('lc2-auth') || '{}').record) || {}).role === 'instructor');
+    checks++;
+    // none is published: the form says whom to write to
+    await p.evaluate(() => localStorage.removeItem('lc2-auth'));
+    await p.route('**/api/compose/instructor-code', (r) => r.fulfill({ json: { code: '' } }));
+    await form();
+    await click(p, '.si-code-link:has-text("I teach")');
+    await seen(p, '.si-code-says:has-text("To ask for one, write to")');
+    must(!(await p.locator('.si-code-input').inputValue()), 'and the field is empty');
+    checks++;
+  }],
+
   ['the book\'s categories and indices', 'desk', async ({ p, base }) => {
     await openSheet(p, base, 'aps3.2-quantifiers');
     await click(p, '.colx-item:has-text("Every giraffe saw Agatha")');
@@ -1560,6 +1656,31 @@ const JOURNEYS = [
     // a tap is still a tap
     await p.locator(card('Predicate Modification')).tap();
     await until(p, () => document.querySelectorAll('.rule-card.rejected').length === 2);
+  }],
+
+  // S212: x₁ is typed x1 or x_1
+  // S213: a whole derivation answered in LaTeX, as Copy as LaTeX writes it
+  ['answers typed in LaTeX', 'desk', async ({ p, base }) => {
+    const key = 'ch7.3-relcl', name = 'Some wise wizard who fears Sauron visits Saruman', set = sheet(key), tree = F.parseTree(problemOf(set, name).tree); let tex = 0;
+    await openSheet(p, base, key); await click(p, '.colx-item:has-text("' + name + '")'); await seen(p, node(tree.id));
+    for (const s of stepsOf(set, tree)) {
+      const read = s.answer && F.parseIn(set, s.answer), answer = read && read.ok ? window.LC.toLaTeX(read.ast) : s.answer;
+      if (answer && answer.includes('\\')) tex++;
+      await step(p, Object.assign({}, s, { answer }));
+    }
+    must(tex >= 5, 'answers with a command in them: ' + tex);
+    must(!(await count(p, '.feedback.bad')), 'and none is refused');
+  }],
+  ['a subscript typed with an underscore', 'desk', async ({ p, base }) => {
+    const key = 'ch7.3-relcl', name = 'Some wise wizard who fears Sauron visits Saruman', set = sheet(key), tree = F.parseTree(problemOf(set, name).tree); let subs = 0;
+    await openSheet(p, base, key); await click(p, '.colx-item:has-text("' + name + '")'); await seen(p, node(tree.id));
+    for (const s of stepsOf(set, tree)) {
+      const answer = String(s.answer).replace(/\b([a-z])(\d+)\b/g, '$1_$2').replace(/λ([a-z])(\d+)/g, 'λ$1_$2');
+      if (answer !== s.answer) subs++;
+      await step(p, Object.assign({}, s, { answer }));
+    }
+    must(subs >= 3, 'the trace, the clause over it and the λ that binds it are typed with an underscore: ' + subs);
+    must(!(await count(p, '.feedback.bad')), 'and none is refused');
   }],
 
   ['a card in a large tree', 'desk', async ({ p, base }) => {
@@ -2860,6 +2981,73 @@ const JOURNEYS = [
     await seen(p, '.fe-check-head:has-text("Nothing to put right")');
     await tab('exercises');
     await seen(p, '.fe-tree-ok');
+  }]),
+  // S210: a file or a class is somebody else's. Whatever is written in a worksheet is text
+  // wherever the app shows it, the notes included
+  ...['desk', 'phone'].map((size) => ['a worksheet with markup in every field, on a ' + size, size, async ({ p, base }) => {
+    const P = '<u>hit</u>', phone = size === 'phone';
+    const src = JSON.parse(fs.readFileSync(path.join(ROOT, 'compose', 'exercises', 'ch6.2-quant.compose.json'), 'utf8'));
+    const put = (x, k) => (typeof x === 'string' ? (['tree', 'denotation', 'type', 'id', 'idiom', 'notation'].includes(k) ? x : x + ' ' + P) : Array.isArray(x) ? x.map((y) => put(y, k)) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([a, v]) => [a, a === 'domain' || a === 'rules' ? v : put(v, a)])) : x);
+    const w = put(src);
+    w.title = 'AA ' + P;
+    w.lexicon = src.lexicon.map((e, i) => ({ ...put(e), words: e.words, ...(i ? {} : { denotation: P }), display: P, gloss: P, note: P })).concat([{ words: [P, 'zz'], denotation: 'Lx.' + P }, { words: ['yy'], denotation: 'f' }, { words: [P + '1'], denotation: 'g' }]);
+    w.exercises = [{ id: 'q', title: P, instructions: P, items: [
+      { id: 'q1', sentence: P, tree: '[.S [.DP ' + P + '1 ] [.VP sleeps ] ]', targets: [P + ': sleep(g)', P + ' two: sleep(n)'], hints: ['h ' + P, '`' + P + '`'], note: P },
+      { id: 'q2', sentence: P, tree: '[.' + P + ' [.DP ' + P + ' ] [.VP zz ] ]', targets: [P + ': ' + P], hints: [P], note: P }] }].concat(w.exercises);
+    w.reading = { markdown: ['# T ' + P, '## 1 ' + P, 'text ' + P + ' **b ' + P + '** *i ' + P + '* $' + P + '$ `' + P + '` \\emph{' + P + '} \\footnote{n ' + P + '} [l ' + P + '](javascript:void(0)) \\href{javascript:void(0)}{' + P + '} \\href{#q.q1"><u>hit</u>}{x}', '- li ' + P, '\\ex ' + P + '\n\\xe', '\\begin{derivation}\n[[' + P + ']] = ' + P + ' : ' + P + '\n\\end{derivation}', '[.S [.DP ' + P + ' ] [.VP ' + P + ' ] ]', '| a | ' + P + ' |\n|---|---|\n| ' + P + ' | b |', '> ' + P, '```\n' + P + '\n```', '$$' + P + '$$'].join('\n\n') };
+    let looked = 0;
+    const text = async (at) => { await p.waitForTimeout(150); looked++; const hit = await p.evaluate(() => Array.from(document.querySelectorAll('u, a[href^="javascript"]')).map((e) => e.parentElement.outerHTML.slice(0, 160))); must(!hit.length, at + ': ' + hit[0]); };
+    await p.goto(base + '/?editor=1');
+    await click(p, '.fe-file-btn');
+    const [chooser] = await Promise.all([p.waitForEvent('filechooser'), click(p, '[role="menuitem"]:has-text("Import")')]);
+    await chooser.setFiles({ name: 'w.compose.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(w)) });
+    await seen(p, '.fe-tree-item'); await text('the editor');
+    await click(p, '.fe-fold-all'); await text('its derivations');
+    await click(p, '.fe-check-btn'); await seen(p, '.fe-check-list li'); await text('its check');
+    await click(p, '.fe-file-btn'); await click(p, '[role="menuitem"]:has-text("Open in the app")');
+    if (phone) { await seen(p, ':text("' + P + '")'); await text('the worksheet on a phone'); await click(p, '.mb-exs .mb-exrow'); }
+    await seen(p, phone ? '.deriv-bar' : '.tree-wrap [data-nodeid]'); await text('an exercise');
+    for (let i = 0; i < 2; i++) { await click(p, 'button:has-text("Hint")'); await text('hint ' + (i + 1)); }
+    await click(p, phone ? '.deriv-bar button:has-text("ruth")' : 'button:has-text("Truth conditions")'); await text('the truth conditions'); if (phone) await p.keyboard.press('Escape');
+    if (phone) await click(p, '.mb-top-btn:has-text("Reference")');
+    for (const t of ['Lexicon', 'Rules', 'Notes']) { await click(p, (phone ? '.mb-ref-tab' : '.rp-tab') + ':has-text("' + t + '")'); if (t === 'Notes') await seen(p, '.ld-doc'); await text('the tab ' + t); }
+    must((await p.locator('.ld-doc').first().innerText()).split(P).length > 8, 'the notes show it as it was written');
+    if (!phone) {
+      await p.keyboard.press('Escape'); await click(p, '.sb-row:has-text("Settings"), .cog-btn'); await text('Settings'); await p.keyboard.press('Escape');
+      await p.locator('.tree-wrap [data-nodeid]').last().hover(); await p.waitForTimeout(900); await text('a card');
+      await p.locator('.colx-title, .colx button').filter({ hasText: P }).nth(1).click().catch(() => {}); await text('the next exercise');
+    }
+    must(looked > 9, 'and all of it was looked at');
+  }]),
+  // S210: a link that carries a worksheet, one with markup in it, and one that cannot be read
+  ...['desk', 'phone'].map((size) => ['a worksheet in a link, on a ' + size, size, async ({ p, base }) => {
+    const link = (j) => base + '/?editor=1#ws=' + Buffer.from(JSON.stringify(j)).toString('base64url');
+    const j = { title: 'From a link', domain: { constants: { e: 'f' }, variables: { e: 'x' } }, lexicon: [{ words: ['Frodo'], denotation: 'f' }, { words: ['runs'], denotation: 'Lx.run(x)' }], rules: { composition: { functionApplication: true, nonBranchingNodes: true } }, exercises: [{ title: 'Yours', items: [{ sentence: 'Frodo runs', tree: '[.S [.DP Frodo ] [.VP runs ] ]' }] }] };
+    const title = () => p.locator('.fe-title-input').inputValue();
+    await p.goto(link(j));
+    await seen(p, '.fe-tree-ok:has-text("run(f)")');
+    must(await title() === 'From a link' && !(await p.evaluate(() => location.hash + location.search)), 'the worksheet is a draft, and the address is clean');
+    await p.locator('.fe-title-input').fill('Mine now');
+    // another link does not throw the changed draft away
+    const bad = '<img src=x onerror="window.hit=1">';
+    await p.goto(base + '/about/');
+    await p.goto(link({ ...j, title: bad, lexicon: [{ words: ['Frodo', bad], denotation: bad }, { words: [bad], denotation: 'L' + bad + '.f' }], exercises: [{ title: bad, items: [{ sentence: bad, tree: '[.' + bad + ' [.DP Frodo ] ' + bad + ' ]' }] }] }));
+    await seen(p, '.fe-notice:has-text("Mine now")');
+    if (size === 'phone') await click(p, '#fe-tab-lexicon');
+    await click(p, '.fe-check-btn');
+    await seen(p, '.fe-check-list li');
+    must(!(await p.evaluate(() => window.hit || document.querySelector('.fe-page img[src="x"], .fe-modal img[src="x"]'))), 'markup in a link stays text');
+    // and in the tree a student would get from it
+    const one = '<u>hit</u>';
+    await p.goto(base + '/about/');
+    await p.goto(link({ ...j, lexicon: [{ words: [one], denotation: 'f' }, j.lexicon[1]], exercises: [{ title: one, items: [{ sentence: one, tree: '[.' + one + ' [.DP ' + one + ' ] [.VP runs ] ]' }] }] }));
+    await seen(p, '.fe-tree-ok:has-text("run(f)")');
+    await click(p, '.fe-test-btn:not([disabled])');
+    await seen(p, '.deriv-bar, .tree-wrap [data-nodeid]');
+    must(!(await p.evaluate(() => window.hit || document.querySelector('.app u'))), 'there too');
+    await p.goto(base + '/about/');
+    await p.goto(base + '/?editor=1#ws=nonsense');
+    await seen(p, ':text("could not be read, so the editor has opened without it")');
   }]),
   // S209: a worksheet begun from the example, from a copy and field by field with Enter; ⌘S
   ...['desk', 'phone'].map((size) => ['a new worksheet in the editor, on a ' + size, size, async ({ p, base }) => {

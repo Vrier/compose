@@ -59,7 +59,7 @@
       (byType[ty] = byType[ty] || []).push(...ls.split(/\s+/));
     }
     for (const l of (lex || [])) {
-      const ty = normType(text(l.type)), den = text(l.den);
+      const ty = normType(text(l.type)), den = E.plainName(text(l.den));
       if (!ty || !typeValid(ty) || !BARE.test(den)) continue;
       for (const k of Object.keys(byType)) if (F.expandList(byType[k].join(' ')).indexOf(den) !== -1) byType[k] = F.expandList(byType[k].join(' ')).filter((s) => s !== den);
       (byType[ty] = byType[ty] || []).push(den);
@@ -299,6 +299,38 @@
   // A copy of a worksheet for the editor: its text, under a title that says so
   function copyText(src, name) {
     try { const j = JSON.parse(src); return JSON.stringify(Object.assign(j, { title: (text(j.title) || name) + ' (copy)' })); } catch (e) { return src; }
+  }
+
+  // S210: a small worksheet in a link, `/?editor=1#ws=…`, as the demo on the author's
+  // homepage makes one. Anyone can write a link, so what comes out of it is built anew
+  // from the fields named here, each a string of a bounded length; notes, hints and
+  // whatever else a file may hold do not travel.
+  function plainWorksheet(j) {
+    const str = (x, n) => (typeof x === 'string' && x.length <= n ? x : ''), list = (x, n) => (Array.isArray(x) ? x.slice(0, n) : []);
+    const types = (o) => Object.fromEntries(Object.keys(o && typeof o === 'object' ? o : {}).slice(0, 20).filter((k) => /^[a-z<>,⟨⟩]{1,60}$/.test(k) && str(o[k], 400)).map((k) => [k, o[k]]));
+    const d = (j && j.domain) || {}, comp = (j && j.rules && j.rules.composition) || {};
+    return {
+      compose: 1, title: str(j && j.title, 200),
+      domain: { multiLetterNames: true, constants: types(d.constants), variables: types(d.variables) },
+      lexicon: list(j && j.lexicon, 60).map((e) => ({ words: list(e && e.words, 8).map((w) => str(w, 60)).filter(Boolean), denotation: str(e && e.denotation, 400) })).filter((e) => e.words.length),
+      rules: { composition: Object.fromEntries(['functionApplication', 'predicateModification', 'nonBranchingNodes', 'predicateAbstraction'].map((k) => [k, comp[k] === true])) },
+      exercises: list(j && j.exercises, 5).map((g) => ({ title: str(g && g.title, 200), items: list(g && g.items, 20).map((it) => ({ sentence: str(it && it.sentence, 300), tree: str(it && it.tree, 2000) })).filter((it) => it.tree) })),
+    };
+  }
+  // The part of the address after the #
+  function toLink(state) {
+    const bytes = new TextEncoder().encode(JSON.stringify(plainWorksheet(JSON.parse(generateJSON(state)))));
+    let s = ''; bytes.forEach((b) => { s += String.fromCharCode(b); });
+    return '#ws=' + btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  // The worksheet's text, '' for a link that cannot be read, and null for another link
+  function fromLink(hash) {
+    const m = /^#ws=([\w-]*)$/.exec(hash || ''); if (!m) return /^#ws=/.test(hash || '') ? '' : null;
+    if (m[1].length > 60000) return '';
+    try {
+      const s = atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), j = plainWorksheet(JSON.parse(new TextDecoder().decode(Uint8Array.from(s, (c) => c.charCodeAt(0)))));
+      return j.lexicon.length || j.exercises.some((g) => g.items.length) ? JSON.stringify(j) : '';
+    } catch (e) { return ''; }
   }
 
   function fromJSON(j) {
@@ -1444,7 +1476,7 @@
   }
 
   window.ComposeAuthoring = {
-    STD_E_CONSTS, defaultVars, normType, typeValid, genId, emptyTree, emptyGroup, emptyState, starterText, copyText, moveTree, wordsIn, allOps, SL_COMP_KEYS,
+    STD_E_CONSTS, defaultVars, normType, typeValid, genId, emptyTree, emptyGroup, emptyState, starterText, copyText, toLink, fromLink, moveTree, wordsIn, allOps, SL_COMP_KEYS,
     openWorksheet, writeWorksheet, generateJSON, worksheetSet, placeIn, allowedOn, opsOf, idiomOf, hasBuiltInRules, hasContent, signature,
     meaningsOf, printMeaning, scopeName, writeTarget, checkTargets, routesMissing, routeIssues, checkBrackets, diagnoseTree, diagnoseRow, nearestWord, replaceWord,
     treeSpans, treePicture, treePlaces, pathAtCaret, chooseNode, joinNodes, renameNode, liftNode, dropNodes, labelsIn,

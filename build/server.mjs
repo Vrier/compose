@@ -278,7 +278,7 @@ rules from the notes, with sentences and instructions of their own.
 short attributed quotes (from the papers or published presentations of them),
 the papers' own numbered definitions, and explicitly flagged notes on how this
 implementation renders them.</p>
-<p>COMPOSE is written in homage to the <a href="http://lambdacalculator.com/">Lambda
+<p>COMPOSE is inspired by the <a href="http://lambdacalculator.com/">Lambda
 Calculator</a> (Champollion, Tauberer &amp; Romero), the classic teaching tool of
 this tradition.</p>
 <h2>Source</h2>

@@ -19,14 +19,14 @@ sidebar (worksheets, recents, author, display, help, account) with a ⌘K
 command palette; a phone opens on Home, from which one goes into a worksheet
 and into an exercise. Accounts are
 optional: a free student account syncs progress across devices and redeems
-class codes; an invite code makes an account an instructor account.
+class codes; anyone who teaches can make an instructor account.
 
 | Entry point | Contents |
 |---|---|
 | [compose.tstephen.com](https://compose.tstephen.com) | the app: demo worksheet, unlock codes, the editor (sidebar → Author), the whole library on demand |
 | [`/?code=KT6WF4`](https://compose.tstephen.com/?code=KT6WF4) | Coppock & Champollion, *Invitation to Formal Semantics*, all worksheets (per-chapter codes in the guide) |
 | [`/?code=CETGZ4`](https://compose.tstephen.com/?code=CETGZ4) | Heim & Kratzer, *Semantics in Generative Grammar*, all worksheets |
-| [`/?code=JEF75G`](https://compose.tstephen.com/?code=JEF75G) | Altshuler, Parsons & Schwarzschild, *A Course in Semantics*, chapters 3–5, in the book's own system of translation into its symbolic logic |
+| [`/?code=JEF75G`](https://compose.tstephen.com/?code=JEF75G) | Altshuler, Parsons & Schwarzschild, *A Course in Semantics*, chapters 3–5 |
 | [`/?code=QIPYVM`](https://compose.tstephen.com/?code=QIPYVM) | classic papers: Partee 1986, Partee & Rooth 1983, Montague's PTQ (two parts), Davidson 1967, Stalnaker 1975, Carlson 1977, Karttunen 1977, Barwise & Cooper 1981, Kratzer 1981, Link 1983, Bach 1986, Krifka 1989 and 1998 |
 | [/files](https://compose.tstephen.com/files/) | every worksheet + bundle as downloadable .compose.json, plus the site map |
 | [/guide](https://compose.tstephen.com/guide/) | the instructor guide, with screenshots, all the codes, and the notes input reference |
@@ -39,8 +39,8 @@ redirects into the app. The full catalogue is listed on
 ## For instructors
 
 Start with the [instructor guide](https://compose.tstephen.com/guide/).
-Ask the administrator for an invite code, then register from the app's
-sign-in page (sidebar → Account). You create a **version** (your own hosted
+Make an account from the app's sign-in page (sidebar → Account → Create an
+account → I teach). You create a **version** (your own hosted
 worksheet collection) on the in-app **My versions** page, choose what the
 class sees on the **Assign & share** page, and hand students the version's
 six-character **unlock code**: they sign in, enter it once, and the class
@@ -100,7 +100,7 @@ and `IMPLEMENTATION.md`.
 ## Citation & credits
 
 See [compose.tstephen.com/about](https://compose.tstephen.com/about/) for
-citation formats, or `CITATION.cff`. COMPOSE is written in homage to the Lambda Calculator
+citation formats, or `CITATION.cff`. COMPOSE is inspired by the Lambda Calculator
 (Champollion, Tauberer & Romero). The bundled notes follow the cited textbooks
 in their own words and quote them briefly, with section references. MIT
 licensed.
