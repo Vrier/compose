@@ -21,6 +21,7 @@
    =========================================================================== */
 import { spawn, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -57,8 +58,13 @@ const contains = (desc, hay, needle) =>
 const lacks = (desc, hay, needle) =>
   expect(desc, !(typeof hay === 'string' && hay.includes(needle)), `expected NO …${needle}…`);
 
-async function req(method, p, { body, token, raw, noRedirect } = {}) {
+// S223: one address makes only so many versions and records in ten minutes, and the suite
+// makes more, so each it makes comes from an address of its own
+let made = 0;
+async function req(method, p, { body, token, raw, noRedirect, ip } = {}) {
   const headers = {};
+  if (ip) headers['X-Forwarded-For'] = ip;
+  else if (/collections\/(versions|progress)\/records/.test(p) && method !== 'GET') headers['X-Forwarded-For'] = '10.9.' + (++made >> 8) + '.' + (made & 255);
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (token) headers['Authorization'] = token;
   const res = await fetch(B + p, { method, headers, body: body === undefined ? undefined : JSON.stringify(body),
@@ -78,10 +84,13 @@ const bundleOf = (worksheets) => ({ compose_bundle: 1, title: 'Suite Bundle', ch
 /* ---- boot ---------------------------------------------------------------- */
 const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'compose-pb-'));
 execFileSync(PB, ['superuser', 'upsert', 'suite@compose.test', 'SuitePass1234!', '--dir', DATA], { stdio: 'ignore' });
+const whosPage = http.createServer((q, w) => { w.setHeader('Content-Type', 'application/json'); w.end(JSON.stringify({ start: '2026-12-28', days: ['one', 'two', 'three'] })); });
+await new Promise((go) => whosPage.listen(0, '127.0.0.1', go));
 const child = spawn(PB, ['serve', '--http', `127.0.0.1:${PORT}`, '--dir', DATA,
   // explicit dirs — PB's relative-default resolution is unreliable behind mounts (S3 finding)
   '--hooksDir', './pb_hooks', '--migrationsDir', './pb_migrations', '--publicDir', './pb_public'],
-  { cwd: SERVER, stdio: ['ignore', 'pipe', 'pipe'] });
+  // S222: a stand-in for the list of daily games on www.tstephen.com
+  { cwd: SERVER, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, WHOS_PAGE: `http://127.0.0.1:${whosPage.address().port}` } });
 let serverLog = '';
 child.stdout.on('data', (d) => { serverLog += d; });
 child.stderr.on('data', (d) => { serverLog += d; });
@@ -344,6 +353,20 @@ async function main() {
     const one = (await req('GET', '/api/collections/versions/records?perPage=1', { token: TM })).json.items[0];
     await req('DELETE', '/api/collections/versions/records/' + one.id, { token: TM });
     expect('deleting one makes room', (await make()).status === 200);
+    // S223: requests sent at the same moment do not each find room, and there is a limit in all
+    const body = (n, ch) => ({ title: 'Large', notes: '', bundle: Object.assign(bundleOf([]), { padding: ch.repeat(n) }) });
+    const account = async (mail) => { await req('POST', '/api/collections/users/records', { token: TS, body: { email: mail, password: 'manypassword12', passwordConfirm: 'manypassword12', role: 'instructor' } }); return (await req('POST', '/api/collections/users/auth-with-password', { ip: '10.8.0.1', body: { identity: mail, password: 'manypassword12' } })).json.token; };
+    const TP = await account('parallel@suite.org');
+    const all = await Promise.all(Array.from({ length: 70 }, () => req('POST', '/api/collections/versions/records', { token: TP, body: { title: 'At once', bundle: bundleOf([]) } })));
+    expect('seventy at the same moment leave fifty', all.filter((x) => x.status === 200).length === 50, all.filter((x) => x.status === 200).length);
+    const TL = await account('large@suite.org');
+    let kept = 0, last = null; for (; kept < 20; kept++) { last = await req('POST', '/api/collections/versions/records', { token: TL, body: body(1990000, 'a') }); if (last.status !== 200) break; }
+    expect('an account holds twenty-five million characters and says so', kept === 12 && last.status === 400 && /as much room as they can have/.test(last.text), kept + ' ' + last.status + ' ' + last.text.slice(0, 160));
+    const small = (await req('POST', '/api/collections/versions/records', { token: TL, body: body(500000, 'a') })).json;
+    let up = await req('PATCH', '/api/collections/versions/records/' + small.id, { token: TL, body: { bundle: body(1990000, 'a').bundle } });
+    expect('nor does a change get past it', up.status === 400 && /as much room/.test(up.text), up.status + ' ' + up.text.slice(0, 120));
+    up = await req('PATCH', '/api/collections/versions/records/' + small.id, { token: TL, body: { title: 'Renamed', bundle: body(1000, 'a').bundle } });
+    expect('one that makes it smaller goes through', up.status === 200 && up.json.title === 'Renamed', up.status + ' ' + up.text.slice(0, 120));
   }
   await req('POST', '/api/compose/register', { body: { email: 'B@Suite.org', password: 'bobpassword12', inviteCode: 'COMPOSE-INVITE-2026' } });
   r = await req('POST', '/api/collections/users/auth-with-password', { body: { identity: 'b@suite.org', password: 'bobpassword12' } });
@@ -910,11 +933,17 @@ async function main() {
     r = await req('POST', '/api/collections/feedback/records', { token: t, body: { kind: 'idea', message: 'round the route' } });
     expect('nor writes to it past the route', r.status === 403 || r.status === 400, r.status);
   }
+  // S223: the picture beside a link to the site
+  {
+    const pic = await fetch(B + '/preview.png'), bytes = Buffer.from(await pic.arrayBuffer());
+    expect('the preview picture is a PNG of 1200 by 630', pic.status === 200 && pic.headers.get('content-type') === 'image/png' && bytes.readUInt32BE(16) === 1200 && bytes.readUInt32BE(20) === 630, pic.status + ' ' + pic.headers.get('content-type'));
+    for (const at of ['/', '/about/', '/guide/', '/help/', '/files/']) contains('it is named in the head of ' + at, (await req('GET', at, { raw: true })).text, 'property="og:image" content="https://compose.tstephen.com/preview.png"');
+  }
   r = await req('GET', '/feedback/', { raw: true });
   contains('/feedback opens the form in the app', r.text, '/?feedback=1');
   r = await req('GET', '/api/settings', { token: TS });
   const limits = ((r.json && r.json.rateLimits && r.json.rateLimits.rules) || []).map((x) => x.label + ' ' + x.maxRequests + '/' + x.duration);
-  expect('the limits in force before are kept, and the new ones are added', ['*:auth 8/60', 'POST /api/compose/register 5/60', 'POST /api/compose/register-student 5/60', 'POST /api/compose/redeem 10/60', 'POST /api/dace/register 5/60', 'POST /api/compose/feedback 10/60', 'POST /api/whos/games 10/60', 'POST /api/compose/change-password 5/60', 'POST /api/compose/delete-account 5/60', 'users:authWithPassword 40/60', 'users:authRefresh 120/60', 'POST /api/compose/study/events 300/60', 'POST /api/compose/study/withdraw 10/60'].every((x) => limits.includes(x)) && limits.length === 13 && r.json.rateLimits.enabled, limits.join(', '));
+  expect('the limits in force before are kept, and the new ones are added', ['*:auth 8/60', 'POST /api/compose/register 5/60', 'POST /api/compose/register-student 40/60', 'POST /api/compose/redeem 40/60', 'versions:create 40/600', 'versions:update 60/60', 'progress:create 120/600', 'POST /api/dace/register 5/60', 'POST /api/compose/feedback 10/60', 'POST /api/whos/games 10/60', 'POST /api/whos/daily 20/60', 'POST /api/compose/change-password 5/60', 'POST /api/compose/delete-account 5/60', 'users:authWithPassword 40/60', 'users:authRefresh 120/60', 'POST /api/compose/study/events 300/60', 'POST /api/compose/study/withdraw 10/60'].every((x) => limits.includes(x)) && limits.length === 17 && r.json.rateLimits.enabled, limits.join(', '));
   const sent = [];
   for (let i = 0; i < 12; i++) sent.push((await fb({ message: 'again ' + i })).status);
   expect('a flood of messages is stopped (429)', sent.includes(429), sent.join(' '));
@@ -999,6 +1028,37 @@ async function main() {
   const flood = [];
   for (let i = 0; i < 12; i++) flood.push((await whos({ gid: 'floodfloodflood' + i })).status);
   expect('a flood of games is stopped (429)', flood.includes(429), flood.join(' '));
+
+  // ---- the daily game's totals (S222): counts and nothing else, read by the owner at /whos/
+  {
+    const add = (b, token) => req('POST', '/api/whos/daily', { token, body: b });
+    r = await add({ day: 1, what: 'start', name: 'Thomas' }, TA);
+    expect('a start is counted', r.status === 200 && r.text.trim() === '{"ok":true}', r.text.slice(0, 160));
+    await add({ day: 1, what: 'you', asked: 7 }); await add({ day: 1, what: 'start', late: true }); await add({ day: 1, what: 'you', asked: 7 });
+    await Promise.all([add({ day: 1, what: 'it' }), add({ day: 1, what: 'quit' }), add({ day: 1, what: 'you', asked: 12 })]);
+    const no = [];
+    for (const b of [{}, { day: 0, what: 'it' }, { day: 400, what: 'it' }, { day: 1.5, what: 'it' }, { day: '1', what: 'it' }, { day: 1, what: 'won' }, { day: 1, what: 'you' }, { day: 1, what: 'you', asked: 99 }]) no.push((await add(b)).status);
+    const early = Date.now() < Date.UTC(2028, 0, 1);
+    expect('anything else is refused, a day to come among it', no.every((x, i) => x === 400 || (i === 2 && !early)), no.join(' '));
+    r = await req('GET', '/api/whos/daily');
+    expect('the totals need an account', r.status === 401, r.status);
+    r = await req('GET', '/api/whos/daily', { token: TA });
+    expect('and the right to read them', r.status === 403, r.status);
+    await req('PATCH', `/api/collections/users/records/${AID}`, { token: TS, body: { feedback_admin: true } });
+    r = await req('GET', '/api/whos/daily', { token: TA });
+    const t = (r.json && r.json.totals) || [];
+    expect('the owner reads them, with the page\'s own list up to the last day played', r.status === 200 && t.length === 1 && JSON.stringify(t[0]) === '{"day":1,"gave":1,"late":1,"lost":1,"started":2,"wins":{"7":2,"12":1},"won":3}' && JSON.stringify(r.json.days) === '["one"]', r.text.slice(0, 300));
+    await req('PATCH', `/api/collections/users/records/${AID}`, { token: TS, body: { feedback_admin: false } });
+    r = await req('GET', '/api/collections/whos_daily/records', { token: TS });
+    expect('nothing is kept but the totals', r.json && r.json.items.length === 1 && Object.keys(r.json.items[0]).sort().join() === 'collectionId,collectionName,day,gave,id,late,lost,started,wins,won', r.text.slice(0, 300));
+    r = await req('GET', '/api/collections/whos_daily/records', { token: TA });
+    expect('nobody else lists them', r.status === 403, r.status);
+    r = await req('GET', '/whos/');
+    expect('their page is there, and is not for search engines', r.status === 200 && r.text.includes('Daily game totals') && r.text.includes('noindex'), r.status);
+    const many = [];
+    for (let i = 0; i < 22; i++) many.push((await add({ day: 1, what: 'it' })).status);
+    expect('a flood of them is stopped (429)', many.includes(429), many.join(' '));
+  }
 
   // ---- the attempt log (S163): dark until it is opened, then records by study number only
   {
@@ -1393,7 +1453,7 @@ async function main() {
     r = await req('GET', '/api/settings', { token: TS });
     const lim = {}; for (const x of (r.json && r.json.rateLimits.rules) || []) lim[x.label] = x.maxRequests;
     expect('sign-ins and session checks have budgets of their own', lim['users:authWithPassword'] === 40 && lim['users:authRefresh'] === 120 && lim['*:auth'] === 8, JSON.stringify(lim));
-    expect('the limits on making accounts are as they were', lim['POST /api/compose/register'] === 5 && lim['POST /api/compose/register-student'] === 5, JSON.stringify(lim));
+    expect('a class makes its accounts together, and an instructor\'s stays at 5', lim['POST /api/compose/register'] === 5 && lim['POST /api/compose/register-student'] === 40 && lim['POST /api/compose/redeem'] === 40, JSON.stringify(lim));
     expect('the visitor\'s address is read from Caddy\'s header, last entry', r.json && r.json.trustedProxy.headers.join() === 'X-Forwarded-For' && r.json.trustedProxy.useLeftmostIP === false, JSON.stringify(r.json && r.json.trustedProxy));
     const wrong = { identity: 'nobody@suite.org', password: 'not-the-password' };
     let got = await many(43, '10.48.0.1', '/api/collections/users/auth-with-password', wrong);
@@ -1402,6 +1462,11 @@ async function main() {
     expect('another address is not held up by the first', got.every((c) => c === 400), got.join(' '));
     got = await many(2, '203.0.113.9, 10.48.0.1', '/api/collections/users/auth-with-password', wrong);
     expect('an address a visitor writes in front of the header does not count', got.every((c) => c === 429), got.join(' '));
+    // S223
+    got = await Promise.all(Array.from({ length: 43 }, (_, i) => from('10.48.0.4', '/api/compose/register-student', { email: 'class' + i + '@suite.org', password: 'classpassword1' })));
+    expect('40 students of a class make accounts at the same moment, and more wait', got.filter((c) => c === 200).length === 40 && got.filter((c) => c === 429).length === 3, got.join(' '));
+    got = await many(42, '10.48.0.5', '/api/collections/versions/records', { title: 'x', bundle: {} }, TA);
+    expect('40 versions in ten minutes from one address, then 429', got.slice(0, 40).every((c) => c === 400) && got.slice(40).every((c) => c === 429), got.join(' '));
     got = await many(12, '10.48.0.1', '/api/collections/users/auth-refresh', null, 'not-a-token');
     expect('session checks are not held up by the sign-ins', got.every((c) => c === 401), got.join(' '));
     got = await many(10, '10.48.0.3', '/api/collections/_superusers/auth-with-password', wrong);

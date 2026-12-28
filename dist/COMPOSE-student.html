@@ -3171,11 +3171,11 @@ html.kb-up .stage.focus-mode > .dock { padding-bottom: 12px; }
    and the contents numbers meet AA contrast, and the phone's small controls
    reach a 40px target.
    ========================================================================= */
-/* sentences in the exercise lists: two lines, so "(surface scope)" and
-   "(inverse scope)" both show */
+/* sentences in the exercise lists: whole, so that two of them that begin alike can
+   be told apart (S221, S223); five lines hold any in the library */
 .colx-gloss, .nav-item .gloss {
   white-space: normal; overflow: hidden; text-overflow: clip;
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; line-height: 1.35;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; line-height: 1.35;
 }
 /* worksheet and chapter titles in the sidebar and the phone's library */
 .sb-scroll .sb-row-label, .sb-coll-label, .sb-resume-sub {
@@ -4977,14 +4977,14 @@ window.COMPOSE_LIBRARY = {"families":[{"key":"cc","title":"Coppock & Champollion
 <script>
 /* ===========================================================================
    COMPOSE — the ONE canonical version string (S8/W9).
-   1.6.0 (S124-S221, 2026-12-31): the stable release.
+   1.6.0 (S124-S223, 2026-12-31): the stable release.
      Library: Coppock & Champollion on the authors' draft of September 2026, to
        chapter 13; Altshuler, Parsons & Schwarzschild for chapters 3 to 5 in the
        book's own system; six more classic papers; reading notes for every
        worksheet; 74 worksheets, 809 derivations.
      Deriving: a card that explains what is pointed at, a word lit with its entry
        and a target with its words, raising on a phone and only to the clauses over
-       a phrase, a long sentence shown whole over its tree, a gap for each place of a
+       a phrase, a long sentence shown whole over its tree and in the lists, a gap for each place of a
        predicate, a word with several entries, hints that fold away; LaTeX and
        x_1 are read in an answer.
      Phone: three levels (Home, a worksheet, an exercise), and arrows from one
@@ -4998,13 +4998,15 @@ window.COMPOSE_LIBRARY = {"families":[{"key":"cc","title":"Coppock & Champollion
      Accounts: anyone who teaches can make an instructor account; a password
        can be changed and an account deleted; a tick belongs to its tree, and two
        browsers on one account are put together, and work that does not reach the
-       account is sent again; a class can sign in at once; an
-       address is the same with capitals or without.
+       account is sent again; a class can make its accounts and
+       sign in at once; an address is the same with capitals or without; an account
+       holds 50 versions, of a size in all.
      Site: light or dark as the device has it, a privacy page, a policy for what a
        page may load, a page for an address with nothing at it, a daily check of
        the site and its backup; a new version is shown at the next visit, an
        earlier one can be put back by hand, and the app opens from the browser's
-       copy while the server restarts; one main heading on every page.
+       copy while the server restarts; one main heading on every page;
+       a picture beside a link to the site.
      Checks: twenty-eight suites, and the site in three browser engines.
    1.5.0 (S83-S123, 2026-12-22): the version of the arXiv paper.
      Library: a companion to Altshuler, Parsons & Schwarzschild in the book's
@@ -14325,6 +14327,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   }
   // S124: a worksheet's content as one string, whatever the order of its fields,
   // to tell whether the copy on the server is still the one that was opened
+  // S223: why the server did not take a version, in words. Its own for a limit are none.
+  function saveRefusal(status, j) {
+    if (status === 429) return 'Many versions are being saved from this network at once. Wait ten minutes and try again.';
+    return (j && (j.error || j.message)) || ('Request failed (' + status + ').');
+  }
   function contentStamp(w) {
     if (!w) return null;
     let c = w.content;
@@ -14352,7 +14359,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   }
 
   window.ComposeAuthoring = {
-    STD_E_CONSTS, defaultVars, normType, typeValid, genId, emptyTree, emptyGroup, emptyState, starterText, copyText, toLink, fromLink, moveTree, wordsIn, allOps, SL_COMP_KEYS,
+    saveRefusal, STD_E_CONSTS, defaultVars, normType, typeValid, genId, emptyTree, emptyGroup, emptyState, starterText, copyText, toLink, fromLink, moveTree, wordsIn, allOps, SL_COMP_KEYS,
     openWorksheet, writeWorksheet, generateJSON, worksheetSet, placeIn, allowedOn, opsOf, idiomOf, hasBuiltInRules, hasContent, signature,
     meaningsOf, printMeaning, scopeName, writeTarget, checkTargets, routesMissing, routeIssues, checkBrackets, diagnoseTree, diagnoseRow, nearestWord, replaceWord,
     treeSpans, treePicture, treePlaces, pathAtCaret, chooseNode, joinNodes, renameNode, liftNode, dropNodes, labelsIn,
@@ -20706,7 +20713,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
           j = await pr.json();
         } catch (e2) {
         }
-        throw new Error(j && (j.error || j.message) || "request failed (" + pr.status + ")");
+        throw new Error(Authoring.saveRefusal(pr.status, j));
       }
       setEditKey(key);
       draft.markSaved(state);
@@ -23389,28 +23396,34 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
       if (r.status >= 500) throw new Error("The server is not answering at the moment. Try again in a few minutes.");
       return r;
     };
+    const patient = async (url, body) => {
+      for (let n = 0; ; n++) {
+        const r = await ask(url, body);
+        if (r.status !== 429 || n >= SIGNIN_WAITS.length) {
+          setWaiting(false);
+          return r;
+        }
+        setWaiting(true);
+        await new Promise((go) => setTimeout(go, SIGNIN_WAITS[n] * 1e3));
+        if (!here.current) return null;
+      }
+    };
     try {
       if (mode === "register" && made.current !== email) {
         if (pw.length < 10) throw new Error("Password must be at least 10 characters.");
-        const r = await ask(
+        const r = await patient(
           wantInvite ? "/api/compose/register" : "/api/compose/register-student",
           wantInvite ? { email, password: pw, inviteCode: code.trim() } : { email, password: pw }
         );
+        if (!r) return;
         const j = await r.json().catch(() => ({}));
         if (r.status === 429) throw new Error("Many accounts are being made from this network at once. Wait a minute and try again.");
         if (!r.ok) throw new Error(j.error || j.message || "Registration failed.");
         made.current = email;
       }
-      let r2, j2;
-      for (let n = 0; ; n++) {
-        r2 = await ask("/api/collections/users/auth-with-password", { identity: email, password: pw });
-        j2 = await r2.json().catch(() => ({}));
-        if (r2.status !== 429 || n >= SIGNIN_WAITS.length) break;
-        setWaiting(true);
-        await new Promise((go) => setTimeout(go, SIGNIN_WAITS[n] * 1e3));
-        if (!here.current) return;
-      }
-      setWaiting(false);
+      const r2 = await patient("/api/collections/users/auth-with-password", { identity: email, password: pw });
+      if (!r2) return;
+      const j2 = await r2.json().catch(() => ({}));
       if (r2.status === 429) throw new Error("The server is still turning sign-ins away. Wait a minute and try again.");
       if (!r2.ok || !j2.token || !j2.record) throw new Error("Could not sign in. Check the email and password.");
       onAuthed({ token: j2.token, record: j2.record });
@@ -23449,7 +23462,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
   } }, "Register")), classCode && /* @__PURE__ */ React.createElement("div", { className: "si-class", role: "status" }, "Your class code ", /* @__PURE__ */ React.createElement("b", { className: "mono" }, classCode), " is kept. The class opens once ", mode === "register" ? "your account is made" : "you are logged in", "."), /* @__PURE__ */ React.createElement("form", { onSubmit: submit }, /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Email", /* @__PURE__ */ React.createElement("input", { className: "si-input", type: "email", autoComplete: "username", value: email, onChange: (e) => setEmail(e.target.value), placeholder: "you@university.edu", required: true, autoFocus: true })), /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Password", mode === "register" ? /* @__PURE__ */ React.createElement("span", { className: "si-hint-inline" }, " (at least 10 characters)") : null, /* @__PURE__ */ React.createElement("input", { className: "si-input", type: "password", autoComplete: mode === "register" ? "new-password" : "current-password", value: pw, onChange: (e) => setPw(e.target.value), placeholder: "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022", required: true, minLength: mode === "register" ? 10 : void 0 })), mode === "register" && !showCode && !classCode && /* @__PURE__ */ React.createElement("button", { type: "button", className: "si-code-link", onClick: teaches }, "I teach: make an instructor account"), mode === "register" && showCode && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("label", { className: "si-label" }, "Instructor code", /* @__PURE__ */ React.createElement("input", { className: "si-input si-code-input mono", value: code, onChange: (e) => setCode(e.target.value), required: true, "aria-describedby": "si-code-says" })), /* @__PURE__ */ React.createElement("span", { className: "si-hint si-code-says", id: "si-code-says", role: "status" }, given ? "This is the code for anyone who teaches. An instructor account writes worksheets, puts them online for a class, and shares them by link, code and QR code." : given === "" ? /* @__PURE__ */ React.createElement(React.Fragment, null, "An instructor account needs a code. To ask for one, write to ", /* @__PURE__ */ React.createElement("a", { href: "mailto:tom.stephen64@gmail.com" }, "tom.stephen64@gmail.com"), ".") : "Looking for the code\u2026"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "si-code-link", onClick: () => {
     setShowCode(false);
     setErr(null);
-  } }, "I am a student: make a practice account")), err && /* @__PURE__ */ React.createElement("div", { className: "si-err", role: "alert" }, err), waiting && /* @__PURE__ */ React.createElement("div", { className: "si-wait", role: "status" }, "Many people are signing in from this network at once. This page is trying again and should get you in within a minute."), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary si-submit", disabled: busy }, waiting ? "Trying again\u2026" : busy ? "\u2026" : mode === "login" ? "Log in" : wantInvite ? "Create instructor account" : "Create practice account")), mode === "register" && /* @__PURE__ */ React.createElement("div", { className: "si-note" }, "The server sends no email at all, for verification or for a reset, so remember your password. If you forget it, only the administrator can reset it.", " ", "The account keeps your email address, a hash of your password, which exercises you have solved and the classes you join, until you delete it. ", /* @__PURE__ */ React.createElement("a", { href: "/privacy/", target: "_blank", rel: "noopener" }, "Privacy: what is kept and why"), ".")), /* @__PURE__ */ React.createElement("div", { className: "si-tiers" }, /* @__PURE__ */ React.createElement("div", { className: "si-tiers-kicker" }, "What an account changes"), tierRows.map((t) => /* @__PURE__ */ React.createElement("div", { className: "si-tier", key: t.title }, /* @__PURE__ */ React.createElement("span", { className: "si-tier-mark " + t.cls, "aria-hidden": "true" }, t.mark), /* @__PURE__ */ React.createElement("div", { className: "si-tier-main" }, /* @__PURE__ */ React.createElement("div", { className: "si-tier-title" }, t.title), /* @__PURE__ */ React.createElement("div", { className: "si-tier-body" }, t.body)))))));
+  } }, "I am a student: make a practice account")), err && /* @__PURE__ */ React.createElement("div", { className: "si-err", role: "alert" }, err), waiting && /* @__PURE__ */ React.createElement("div", { className: "si-wait", role: "status" }, "Many people are signing in from this network at once. This page is trying again and should get you in within a minute."), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary si-submit", disabled: busy }, waiting ? "Trying again\u2026" : busy ? "\u2026" : mode === "login" ? "Log in" : wantInvite ? "Create instructor account" : "Create practice account")), mode === "login" && /* @__PURE__ */ React.createElement("div", { className: "si-note" }, /* @__PURE__ */ React.createElement("b", null, "Forgotten your password?"), " The server sends no email, so the administrator resets it. Write to ", /* @__PURE__ */ React.createElement("a", { href: "mailto:tom.stephen64@gmail.com?subject=COMPOSE%20password" }, "tom.stephen64@gmail.com"), " from the address of your account."), mode === "register" && /* @__PURE__ */ React.createElement("div", { className: "si-note" }, "The server sends no email at all, for verification or for a reset, so remember your password. If you forget it, only the administrator can reset it.", " ", "The account keeps your email address, a hash of your password, which exercises you have solved and the classes you join, until you delete it. ", /* @__PURE__ */ React.createElement("a", { href: "/privacy/", target: "_blank", rel: "noopener" }, "Privacy: what is kept and why"), ".")), /* @__PURE__ */ React.createElement("div", { className: "si-tiers" }, /* @__PURE__ */ React.createElement("div", { className: "si-tiers-kicker" }, "What an account changes"), tierRows.map((t) => /* @__PURE__ */ React.createElement("div", { className: "si-tier", key: t.title }, /* @__PURE__ */ React.createElement("span", { className: "si-tier-mark " + t.cls, "aria-hidden": "true" }, t.mark), /* @__PURE__ */ React.createElement("div", { className: "si-tier-main" }, /* @__PURE__ */ React.createElement("div", { className: "si-tier-title" }, t.title), /* @__PURE__ */ React.createElement("div", { className: "si-tier-body" }, t.body)))))));
 }
 function VersionShareModal({ v, onClose, token, onCode }) {
   const canvasRef = useRef(null);
@@ -23804,7 +23817,7 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
       j = JSON.parse(text);
     } catch (e) {
     }
-    if (!r.ok) throw new Error(j && (j.error || j.message) || "Request failed (" + r.status + ")");
+    if (!r.ok) throw new Error(window.ComposeAuthoring.saveRefusal(r.status, j));
     return j;
   }
   async function refresh() {
@@ -24421,7 +24434,7 @@ function AssignPage({ token, initialVersionId, catalogue: library, onBack, onAut
       j = JSON.parse(text);
     } catch (e) {
     }
-    if (!r.ok) throw new Error(j && (j.error || j.message) || "Request failed (" + r.status + ")");
+    if (!r.ok) throw new Error(window.ComposeAuthoring.saveRefusal(r.status, j));
     return j;
   }
   function derivCountOf(text) {
@@ -25195,7 +25208,7 @@ function App() {
       throw new Error("The server could not be reached. Check your connection and press Unlock again.");
     });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(r.status === 404 ? "No class has the code " + code + ". Check it with your instructor." : j.error || j.message || "That code did not work. Check it with your instructor.");
+    if (!r.ok) throw new Error(r.status === 404 ? "No class has the code " + code + ". Check it with your instructor." : r.status === 429 ? "Many codes are being entered from this network at once. Wait a minute and press Unlock again." : j.error || j.message || "That code did not work. Check it with your instructor.");
     setClassCode("");
     const v = j.version || {}, title = v.title || "the class";
     const mine = (await loadClasses(token) || []).find((c) => c.slug === v.slug);
@@ -25773,7 +25786,7 @@ function App() {
         body: JSON.stringify({ title: wsTitle, bundle, mode: "practice" })
       });
       const v = await r.json().catch(() => null);
-      if (!r.ok || !v || !v.id) throw new Error(v && (v.message || v.error) || "request failed (" + r.status + ")");
+      if (!r.ok || !v || !v.id) throw new Error(window.ComposeAuthoring.saveRefusal(r.status, v));
       setHosted({ versionId: v.id, slug: v.slug, mode: v.mode || "practice", title: v.title, base: { key, stamp: window.ComposeAuthoring.contentStamp({ content: obj }) } });
       setShareVersion(v);
       done = key;

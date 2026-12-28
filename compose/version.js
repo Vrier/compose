@@ -1,13 +1,13 @@
 /* ===========================================================================
    COMPOSE — the ONE canonical version string (S8/W9).
-   1.6.0 (S124-S221, 2026-12-31): the stable release.
+   1.6.0 (S124-S223, 2026-12-31): the stable release.
      Library: Coppock & Champollion on the authors' draft of September 2026, to
        chapter 13; Altshuler, Parsons & Schwarzschild for chapters 3 to 5 in the
        book's own system; six more classic papers; reading notes for every
        worksheet; 74 worksheets, 809 derivations.
      Deriving: a card that explains what is pointed at, a word lit with its entry
        and a target with its words, raising on a phone and only to the clauses over
-       a phrase, a long sentence shown whole over its tree, a gap for each place of a
+       a phrase, a long sentence shown whole over its tree and in the lists, a gap for each place of a
        predicate, a word with several entries, hints that fold away; LaTeX and
        x_1 are read in an answer.
      Phone: three levels (Home, a worksheet, an exercise), and arrows from one
@@ -21,13 +21,15 @@
      Accounts: anyone who teaches can make an instructor account; a password
        can be changed and an account deleted; a tick belongs to its tree, and two
        browsers on one account are put together, and work that does not reach the
-       account is sent again; a class can sign in at once; an
-       address is the same with capitals or without.
+       account is sent again; a class can make its accounts and
+       sign in at once; an address is the same with capitals or without; an account
+       holds 50 versions, of a size in all.
      Site: light or dark as the device has it, a privacy page, a policy for what a
        page may load, a page for an address with nothing at it, a daily check of
        the site and its backup; a new version is shown at the next visit, an
        earlier one can be put back by hand, and the app opens from the browser's
-       copy while the server restarts; one main heading on every page.
+       copy while the server restarts; one main heading on every page;
+       a picture beside a link to the site.
      Checks: twenty-eight suites, and the site in three browser engines.
    1.5.0 (S83-S123, 2026-12-22): the version of the arXiv paper.
      Library: a companion to Altshuler, Parsons & Schwarzschild in the book's

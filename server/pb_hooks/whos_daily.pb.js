@@ -1,0 +1,57 @@
+/// <reference path="../pb_data/types.d.ts" />
+/* ===========================================================================
+   Who's on my head? — the totals of the daily game (S222).
+
+     POST /api/whos/daily   { day, what: start | you | it | quit, asked?, late? }
+       from the page at https://www.tstephen.com, for anyone. It adds one to that
+       day's totals (collection whos_daily) and keeps nothing else: no record of
+       the game, of who played, or of when.
+     GET  /api/whos/daily   the totals, for the page at /whos/. Only for the
+       owner's account, the one that reads the feedback (users.feedback_admin).
+       `days` are the rows of the page's own list up to today, as they stand in
+       its daily.json, so that /whos/ can say who the footballers were.
+   =========================================================================== */
+routerAdd('POST', '/api/whos/daily', (e) => {
+  const START = Date.UTC(2026, 11, 28), MOST = 60;
+  const b = e.requestInfo().body || {};
+  const whole = (v, lo, hi) => typeof v === 'number' && Math.floor(v) === v && v >= lo && v <= hi;
+  // the day it is where the clocks are furthest ahead, so that nobody can fill days to come
+  const newest = Math.floor((Date.now() + 14 * 3600e3 - START) / 864e5) + 1;
+  if (!whole(b.day, 1, newest) || ['start', 'you', 'it', 'quit'].indexOf(b.what) === -1) return e.json(400, { error: 'That is not a daily game.' });
+  if (b.what === 'you' && !whole(b.asked, 1, MOST)) return e.json(400, { error: 'That is not a daily game.' });
+
+  $app.runInTransaction((app) => {
+    let r = null;
+    try { r = app.findFirstRecordByData('whos_daily', 'day', b.day); } catch (_) { r = null; }
+    if (!r) { r = new Record(app.findCollectionByNameOrId('whos_daily')); r.set('day', b.day); r.set('wins', {}); }
+    const add = (f) => r.set(f, r.getInt(f) + 1);
+    add({ start: 'started', you: 'won', it: 'lost', quit: 'gave' }[b.what]);
+    if (b.what === 'start' && b.late === true) add('late');
+    if (b.what === 'you') {
+      let wins = {};
+      try { wins = JSON.parse(r.getString('wins') || '{}') || {}; } catch (_) { wins = {}; }
+      wins[b.asked] = (wins[b.asked] || 0) + 1;
+      r.set('wins', wins);
+    }
+    app.save(r);
+  });
+  return e.json(200, { ok: true });
+}, $apis.bodyLimit(1024));
+
+routerAdd('GET', '/api/whos/daily', (e) => {
+  if (!e.auth || e.auth.collection().name !== 'users') return e.json(401, { error: 'Sign in first.' });
+  if (!e.auth.getBool('feedback_admin')) return e.json(403, { error: 'This account cannot see the totals.' });
+  const totals = $app.findRecordsByFilter('whos_daily', 'day > 0', 'day', 0, 0).map((r) => {
+    let wins = {};
+    try { wins = JSON.parse(r.getString('wins') || '{}') || {}; } catch (_) { /* none */ }
+    return { day: r.getInt('day'), started: r.getInt('started'), late: r.getInt('late'), won: r.getInt('won'), lost: r.getInt('lost'), gave: r.getInt('gave'), wins: wins };
+  });
+  let days = [];
+  try {
+    const page = $os.getenv('WHOS_PAGE') || 'https://www.tstephen.com/whos-on-my-head';
+    const got = $http.send({ url: page + '/daily.json', timeout: 5 });
+    if (got.statusCode === 200 && Array.isArray(got.json.days)) days = got.json.days.slice(0, totals.length ? totals[totals.length - 1].day : 0);
+  } catch (_) { /* the totals are worth having without the names */ }
+  e.response.header().set('Cache-Control', 'no-store');
+  return e.json(200, { totals: totals, days: days });
+});
