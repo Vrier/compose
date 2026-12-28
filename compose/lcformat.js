@@ -2463,6 +2463,9 @@
     if (!anc || anc.id === nodeId) return false;
     return !!findNodeById(anc, nodeId);
   }
+  /* S220: the clauses a phrase can raise to, which are those over it. The one
+     statement of it: the views, the editor's search and the suites ask here. */
+  const landingSites = (root, nodeId) => allSNodes(root).filter((n) => isDominatedBy(root, n.id, nodeId));
   // S111: the index a raised quantifier carries. Predicate Abstraction binds
   // every variable of that index under the landing site, so it is the index of
   // a pronoun the phrase c-commands where it stands (the bound reading: every
@@ -2576,7 +2579,7 @@
   }
 
   // Universal module footer (W13f): mirror of engine.js.
-  const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, solveShifted, applicable, candidateRules, inferType, expandList, twiceDeclared, refreshVars, SHIFTERS, shiftersOf, shifterOf, readOwnShift, readShiftType, matchType, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, applyQR, derivationToLaTeX,
+  const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, solveShifted, applicable, candidateRules, inferType, expandList, twiceDeclared, refreshVars, SHIFTERS, shiftersOf, shifterOf, readOwnShift, readShiftType, matchType, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, landingSites, applyQR, derivationToLaTeX,
     // the aps idiom (S86)
     candidateRulesFor, slLeaf, slOrders, slWhyNot, slWords, slIndexed, slFeature, leafText, sameSL, slCategory, slKind, SL_CAT_NAME, SL_CAT_SHORT, SL_RULES, raisableSL, raisedSL, toRaiseSL, landingSitesSL, applyQRSL, islandCrossedSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
     // Lambda Calculator files (S91)

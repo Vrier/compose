@@ -9858,6 +9858,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     if (!anc || anc.id === nodeId) return false;
     return !!findNodeById(anc, nodeId);
   }
+  /* S220: the clauses a phrase can raise to, which are those over it. The one
+     statement of it: the views, the editor's search and the suites ask here. */
+  const landingSites = (root, nodeId) => allSNodes(root).filter((n) => isDominatedBy(root, n.id, nodeId));
   // S111: the index a raised quantifier carries. Predicate Abstraction binds
   // every variable of that index under the landing site, so it is the index of
   // a pronoun the phrase c-commands where it stands (the bound reading: every
@@ -9971,7 +9974,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   }
 
   // Universal module footer (W13f): mirror of engine.js.
-  const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, solveShifted, applicable, candidateRules, inferType, expandList, twiceDeclared, refreshVars, SHIFTERS, shiftersOf, shifterOf, readOwnShift, readShiftType, matchType, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, applyQR, derivationToLaTeX,
+  const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, solveShifted, applicable, candidateRules, inferType, expandList, twiceDeclared, refreshVars, SHIFTERS, shiftersOf, shifterOf, readOwnShift, readShiftType, matchType, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, landingSites, applyQR, derivationToLaTeX,
     // the aps idiom (S86)
     candidateRulesFor, slLeaf, slOrders, slWhyNot, slWords, slIndexed, slFeature, leafText, sameSL, slCategory, slKind, SL_CAT_NAME, SL_CAT_SHORT, SL_RULES, raisableSL, raisedSL, toRaiseSL, landingSitesSL, applyQRSL, islandCrossedSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
     // Lambda Calculator files (S91)
@@ -13384,12 +13387,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       done++;
       for (const m of nodeMeanings(tree, set, allow, state)) if (!list.some((x) => x.ty === m.ty && (x.str === m.str || E.equivACη(x.term, m.term)))) list.push(Object.assign(m, { raised }));
       if (!allow.qr) continue;
-      const sol = F.solveTree(tree, set), sites = F.allSNodes(tree), next = [];
+      const sol = F.solveTree(tree, set), next = [];
       (function walk(n, parent) {
         const ty = sol[n.id] && sol[n.id].type, landed = parent && parent.children.some((c) => String(c.id).indexOf('qrlp') === 0);
         if (parent && ty && !landed && parent.children.length > 1) {
           const gq = isGQ(ty), name = ty === 'e' && n.label === 'DP' && bind && !pronounIn(n) && !F.findNodeById(tree, 'qrlp-' + bind);
-          if (gq || name) for (const s of sites) if (F.isDominatedBy(tree, s.id, n.id)) {
+          if (gq || name) for (const s of F.landingSites(tree, n.id)) {
             next.push(F.applyQR(tree, n.id, s.id, name ? parseInt(bind, 10) : F.raiseIndex(set, tree, n.id)));
           }
         }
@@ -14048,6 +14051,37 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     return Object.assign({}, state, { vars, consts });
   }
 
+  // The names in the entries and the targets, as far as they can be read.
+  function namesUsed(state, set, fits) {
+    const used = new Set(), add = (term) => namesIn(term).forEach((n) => used.add(n));
+    set.lexList.forEach((e) => { if (e.term && (!fits || e.type)) add(e.term); });
+    state.groups.forEach((g) => g.trees.forEach((t) => written(t.targets).forEach((x) => { const r = F.readTarget(set, x); if (r.term) add(r.term); })));
+    return used;
+  }
+
+  // The rows of letters the editor offers with one press.
+  const VAR_PRESETS = [
+    { label: 'Events', letters: 'e e\u2032 e\u2033', type: 'v' },
+    { label: 'Worlds', letters: 'w w\u2032 w\u2033', type: 's' },
+    { label: 'Times', letters: 't t\u2032 t\u2033', type: 'i' },
+    { label: 'Propositions ⟨s,t⟩', letters: 'p q', type: '<s,t>' },
+    { label: 'Gen. quantifier ⟨⟨e,t⟩,t⟩', letters: 'T U', type: '<<e,t>,t>' },
+    { label: 'Quant. det ⟨⟨e,t⟩,⟨⟨e,t⟩,t⟩⟩', letters: 'D', type: '<<e,t>,<<e,t>,t>>' },
+  ];
+
+  /* S220: the worksheet's variables with letters of a further type, a letter having
+     one type. One that is declared otherwise and stands in no entry and no target
+     changes its type, and one that is in use stays: the new type has it with a prime. */
+  function addLetters(state, letters, type) {
+    const set = worksheetSet(Object.assign({}, state, { groups: [] })), used = set ? namesUsed(state, set, true) : new Set();
+    const held = (n) => F.expandList(varRows(state).map((r) => text(r.letters)).join(' ')).indexOf(n) !== -1 || used.has(n);
+    return F.expandList(letters).reduce((s, name) => {
+      let n = name;
+      if (used.has(n)) do n += '\u2032'; while (held(n));
+      return withNames(s, [{ name: n, type: normType(type), instead: varRows(s).some((r) => F.expandList(text(r.letters)).indexOf(n) !== -1) }]);
+    }, state).vars;
+  }
+
   // The words of the worksheet's trees that have no entry yet, in order.
   function wordsWanted(state, set) {
     const out = [];
@@ -14090,9 +14124,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     const set = worksheetSet(Object.assign({}, state, { groups: [] })), there = worksheetSet(Object.assign({}, from, { groups: [] }));
     if (!set || !there) return { error: 'The worksheet could not be read.' };
     if (idiomOf(state) !== idiomOf(from)) return { error: idiomOf(from) ? 'This worksheet is composed by the rules of A Course in Semantics, and its entries go only into others of that kind.' : 'The worksheet being edited is composed by the rules of A Course in Semantics, and takes entries only from others of that kind.' };
-    const want = wordsWanted(state, set), sl = idiomOf(state) === 'aps', used = new Set();
-    set.lexList.forEach((e) => namesIn(e.term).forEach((n) => used.add(n)));
-    state.groups.forEach((g) => g.trees.forEach((t) => written(t.targets).forEach((x) => { const r = F.readTarget(set, x); if (r.term) namesIn(r.term).forEach((n) => used.add(n)); })));
+    const want = wordsWanted(state, set), sl = idiomOf(state) === 'aps', used = namesUsed(state, set);
     // in the other worksheet, the entries each name stands in
     const uses = {};
     there.lexList.forEach((e) => namesIn(e.term).forEach((n) => { uses[n] = (uses[n] || 0) + 1; }));
@@ -14295,7 +14327,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     assignedRows, assignedBundle, contentStamp, keyed,
     emptyOwn, readOwn, ownTried, ownIssues,
     pickNames, choiceOf, offerChoice, entryOf,
-    entriesOffered, takeEntries, wordsWanted, checkSteps, checkWorksheet,
+    VAR_PRESETS, addLetters, entriesOffered, takeEntries, wordsWanted, checkSteps, checkWorksheet,
   };
 })();
 
@@ -16620,11 +16652,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     if (m && m.type === "e" && bindIdx != null) return parseInt(bindIdx, 10);
     return window.LCFormat.raiseIndex(set, root, node.id);
   };
-  const potentialDropZones = React.useMemo(() => {
-    if (!allow.qr) return [];
-    return D.allSNodes ? D.allSNodes(root) : [];
-  }, [allow.qr, root]);
-  const sitesOver = (id) => isIdiom ? window.LCFormat.landingSitesSL(root, id) : potentialDropZones.filter((n) => n.id !== id && !(D.isDominatedBy ? D.isDominatedBy(root, id, n.id) : false));
+  const sitesOver = (id) => !allow.qr ? [] : isIdiom ? window.LCFormat.landingSitesSL(root, id) : window.LCFormat.landingSites(root, id);
   const raiseIds = (k) => isIdiom ? { top: "qradj-" + k, gap: "qrv-" + k, next: "qradj-" + k, fresh: ["qradj-" + k] } : { top: "qrs-" + k, gap: "qrt-" + k, next: "qrlp-" + k, fresh: ["qrs-" + k, "qrlp-" + k, "qridx-" + k] };
   function raisedTree(id, site, bindIdx) {
     if (isIdiom) return { tree: window.LCFormat.applyQRSL(root, id, site, set), idx: (root.__qrIndex || 0) + 1 };
@@ -16639,7 +16667,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const dropZones = React.useMemo(() => {
     if (!qrDrag || !allow.qr) return [];
     return sitesOver(qrDrag.nodeId);
-  }, [qrDrag, potentialDropZones, root, allow.qr]);
+  }, [qrDrag, root, allow.qr]);
   const qrFind = (n, id) => {
     if (!n) return null;
     if (n.id === id) return n;
@@ -19070,14 +19098,6 @@ const F = window.LCFormat;
 const Sh = F.SHIFTERS;
 const Authoring = window.ComposeAuthoring;
 const { defaultVars, normType, typeValid, genId, emptyGroup, emptyTree, emptyState, generateJSON } = Authoring;
-const VAR_PRESETS = [
-  { label: "Events", letters: "e e\u2032 e\u2033", type: "v" },
-  { label: "Worlds", letters: "w w\u2032 w\u2033", type: "s" },
-  { label: "Times", letters: "t t\u2032 t\u2033", type: "i" },
-  { label: "Propositions \u27E8s,t\u27E9", letters: "p q", type: "<s,t>" },
-  { label: "Gen. quantifier \u27E8\u27E8e,t\u27E9,t\u27E9", letters: "T U", type: "<<e,t>,t>" },
-  { label: "Quant. det \u27E8\u27E8e,t\u27E9,\u27E8\u27E8e,t\u27E9,t\u27E9\u27E9", letters: "D", type: "<<e,t>,<<e,t>,t>>" }
-];
 const TYPE_OPTIONS = [
   { v: "e", l: "e: entity" },
   { v: "t", l: "t: truth value" },
@@ -19218,7 +19238,7 @@ function RulesPanel({ rules, shifts, behaviour, ops, idiom, setRules, setShifts,
     return /* @__PURE__ */ React.createElement("label", { key: o.key, className: "fe-rule-row" + (on ? " on" : "") }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: on, onChange: (e) => setOp(o.key, e.target.checked) }), /* @__PURE__ */ React.createElement("span", { className: "fe-rule-abbr" }, o.g), /* @__PURE__ */ React.createElement("span", { className: "fe-rule-label" }, o.label));
   }))))));
 }
-function VarTypesPanel({ vars, setVars }) {
+function VarTypesPanel({ vars, setVars, onPreset }) {
   const rows = vars && vars.length ? vars : [];
   const [open, setOpen] = useState(true);
   function upd(i, patch) {
@@ -19276,13 +19296,13 @@ function VarTypesPanel({ vars, setVars }) {
       TYPE_OPTIONS.map((o) => /* @__PURE__ */ React.createElement("option", { key: o.v, value: o.v }, o.l)),
       /* @__PURE__ */ React.createElement("option", { value: "__custom__" }, "Custom\u2026")
     ), /* @__PURE__ */ React.createElement("span", { className: "fe-vt-badge" }, badge || (r.type ? /* @__PURE__ */ React.createElement("span", { className: "fe-type-err", title: "Unrecognised type" }, "\u2715") : null)), /* @__PURE__ */ React.createElement("button", { className: "fe-del-btn", onClick: () => del(i), title: "Remove" }, "\xD7"));
-  })), /* @__PURE__ */ React.createElement("div", { className: "fe-vt-actions" }, /* @__PURE__ */ React.createElement("button", { className: "fe-vt-add", onClick: () => add("", "") }, "+ Add row"), VAR_PRESETS.filter((p) => !usedTypes.has(normType(p.type))).map((p) => /* @__PURE__ */ React.createElement(
+  })), /* @__PURE__ */ React.createElement("div", { className: "fe-vt-actions" }, /* @__PURE__ */ React.createElement("button", { className: "fe-vt-add", onClick: () => add("", "") }, "+ Add row"), Authoring.VAR_PRESETS.filter((p) => !usedTypes.has(normType(p.type))).map((p) => /* @__PURE__ */ React.createElement(
     "button",
     {
       key: p.label,
       className: "fe-vt-preset",
-      title: "Add  " + p.letters + " : " + p.type,
-      onClick: () => add(p.letters, p.type)
+      title: "Add letters of type " + p.type,
+      onClick: () => onPreset(p)
     },
     "+ ",
     p.label
@@ -19347,7 +19367,7 @@ function ConstTypesPanel({ consts, setConsts, std }) {
     ), /* @__PURE__ */ React.createElement("span", { className: "fe-vt-badge" }, badge || (r.type ? /* @__PURE__ */ React.createElement("span", { className: "fe-type-err", title: "Unrecognised type" }, "\u2715") : null)), /* @__PURE__ */ React.createElement("button", { className: "fe-del-btn", onClick: () => del(i), title: "Remove" }, "\xD7"));
   })), /* @__PURE__ */ React.createElement("div", { className: "fe-vt-actions" }, /* @__PURE__ */ React.createElement("button", { className: "fe-vt-add", onClick: () => add("", "e") }, "+ Add constant")), /* @__PURE__ */ React.createElement("div", { className: "fe-vt-hint" }, "Declare constants and their types, as in ", /* @__PURE__ */ React.createElement("code", null, "R : <s,<s,t>>"), ". ", std === false ? "This worksheet declares only the constants listed here." : /* @__PURE__ */ React.createElement(React.Fragment, null, "The letters ", /* @__PURE__ */ React.createElement("code", null, "a"), " to ", /* @__PURE__ */ React.createElement("code", null, "s"), " (without ", /* @__PURE__ */ React.createElement("code", null, "e"), ") are entities already."), " A type set in the lexicon\u2019s Type column overrides this.")));
 }
-function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, trialSet, goTo, onBring, pane }) {
+function LexiconPanel({ lex, setLex, vars, setVars, onPreset, consts, setConsts, std, trialSet, goTo, onBring, pane }) {
   const tableRef = React.useRef(null);
   React.useEffect(() => {
     if (!goTo || !goTo.n) return;
@@ -19481,7 +19501,7 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, tria
       if (f.type) setType(i, f.type);
       else if (f.choose) setLex((l) => Authoring.offerChoice(l, f.choose, true));
     } }), several > 0 && /* @__PURE__ */ React.createElement("div", { className: "fe-lex-writes fe-lex-several" }, /* @__PURE__ */ React.createElement("span", null, "One of ", several, " entries for ", w0, ". Students choose between them in the tree."), /* @__PURE__ */ React.createElement("button", { type: "button", className: "fe-msg-fix", onClick: () => setLex((l) => row.word.split(",").map((w) => w.trim()).filter(Boolean).reduce((a, w) => Authoring.offerChoice(a, w, false), l)) }, "Offer no choice")));
-  })), /* @__PURE__ */ React.createElement("div", { className: "fe-lex-hint" }, "Separate synonyms with commas: ", /* @__PURE__ */ React.createElement("code", null, "runs,run"), ". Enter goes to the next field, and after the last entry adds another. Use ", /* @__PURE__ */ React.createElement("code", null, "L"), "=\u03BB, ", /* @__PURE__ */ React.createElement("code", null, "A"), "=\u2200, ", /* @__PURE__ */ React.createElement("code", null, "E"), "=\u2203, ", /* @__PURE__ */ React.createElement("code", null, "&"), "=\u2227, ", /* @__PURE__ */ React.createElement("code", null, "V"), "=\u2228, ", /* @__PURE__ */ React.createElement("code", null, "~"), "=\xAC, ", /* @__PURE__ */ React.createElement("code", null, "->"), "=\u2192. The pencil leaves an entry for students to write."), /* @__PURE__ */ React.createElement(ConstTypesPanel, { consts, setConsts, std }), /* @__PURE__ */ React.createElement(VarTypesPanel, { vars, setVars }));
+  })), /* @__PURE__ */ React.createElement("div", { className: "fe-lex-hint" }, "Separate synonyms with commas: ", /* @__PURE__ */ React.createElement("code", null, "runs,run"), ". Enter goes to the next field, and after the last entry adds another. Use ", /* @__PURE__ */ React.createElement("code", null, "L"), "=\u03BB, ", /* @__PURE__ */ React.createElement("code", null, "A"), "=\u2200, ", /* @__PURE__ */ React.createElement("code", null, "E"), "=\u2203, ", /* @__PURE__ */ React.createElement("code", null, "&"), "=\u2227, ", /* @__PURE__ */ React.createElement("code", null, "V"), "=\u2228, ", /* @__PURE__ */ React.createElement("code", null, "~"), "=\xAC, ", /* @__PURE__ */ React.createElement("code", null, "->"), "=\u2192. The pencil leaves an entry for students to write."), /* @__PURE__ */ React.createElement(ConstTypesPanel, { consts, setConsts, std }), /* @__PURE__ */ React.createElement(VarTypesPanel, { vars, setVars, onPreset }));
 }
 const DRAW_WORD = { moved: "after raising or a type shift", stops: "composition stops here", unread: "no entry in the lexicon can be read for it" };
 const typeLines = (s) => s.split(",").map((x, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: i }, i > 0 && /* @__PURE__ */ React.createElement(React.Fragment, null, ",", /* @__PURE__ */ React.createElement("wbr", null)), x));
@@ -20872,6 +20892,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       setLex: (v) => set({ lex: typeof v === "function" ? v(lex) : v }),
       vars,
       setVars: (v) => set({ vars: typeof v === "function" ? v(vars) : v }),
+      onPreset: (p) => set({ vars: Authoring.addLetters(state, p.letters, p.type) }),
       consts,
       setConsts: (v) => set({ consts: typeof v === "function" ? v(consts) : v }),
       std: state.std,

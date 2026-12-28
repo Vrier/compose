@@ -206,7 +206,8 @@ compared without regard to capitals (`email:lower`), in every hook that looks on
 - The worker (`swJs`, build/server.mjs) asks the server for the app and a worksheet each time
   (`cache: 'no-cache'`, S219): the pages say nothing of how long they hold, and a browser
   left to itself shows the app from before a release for a tenth of its age. It keeps a copy
-  once the whole of it is here (`keep`). What the page had loaded before the worker took
+  once the whole of it is here (`keep`). The copy answers with no connection, and where the
+  server is away as it restarts (502 to 504, S220). What the page had loaded before the worker took
   over, or had on its way, is asked for again (`controllerchange`, app.jsx): a chapter's or
   a book's code is no file.
 
@@ -570,7 +571,9 @@ GitHub release is published, so set `date-released` to that day first.
 
 A phrase raises to any clause above it: `allSNodes` goes by label
 (`CLAUSE_LABELS`: S, IP, TP, t, CP and the tense and aspect projections), so a
-clause with another label has no landing site. The raised phrase takes the index
+clause with another label has no landing site. `LCFormat.landingSites(root, id)` is the
+one statement of which they are (S220): a clause beside the phrase, such as the relative
+clause of the subject, is none. The raised phrase takes the index
 `LCFormat.raiseIndex` gives it (S111): that of a pronoun it c-commands where it
 stands, which it then binds, and otherwise one nothing in the tree uses, since
 Predicate Abstraction binds every variable of its index under the landing site.
@@ -1074,6 +1077,9 @@ editor's model; `editor.jsx` is its views.
 - `test/authoring.mjs` (in `npm test`) round-trips every library worksheet,
   compares the switches with the rules the app applies, and checks every message
   and that its repair repairs.
+- **The letters added with one press** (S220) are `Authoring.VAR_PRESETS`, and `addLetters`
+  declares them: a letter that no entry and no target uses changes its type, and one in use
+  stays, so that the new type has it with a prime. A letter never stands in two rows.
 - **Nothing goes by the order of a file's keys** (S219). Host & get code, the editor's save
   and the bundles of /files send a worksheet as an object, and PocketBase stores an object
   with its keys in alphabetical order. A letter declared at two types was read by whichever
