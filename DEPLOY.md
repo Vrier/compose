@@ -155,6 +155,11 @@ An
 account used for DACE is deleted there too, on request (S132): deleting the
 record deletes its judgements, so export them first if they are to be kept.
 
+**DACE.** A judge code is a row of `invite_codes` with `judge` ticked; a volunteer code is one
+with `volunteer` ticked and `judge` not (S225). Set `max_uses` on a judge code. Unticking
+`active` stops new people and leaves those who have joined. The Judges panel at
+https://dace.tstephen.com/judge/ makes the link and the QR code.
+
 ## 7b · Reading the feedback (S145)
 
 Messages from the Send feedback form are on the **Feedback received** page of the app:

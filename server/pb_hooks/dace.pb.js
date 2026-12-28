@@ -1,7 +1,7 @@
 /// <reference path="../pb_data/types.d.ts" />
 /* ===========================================================================
    DACE — routes and hooks for the Judge at https://dace.tstephen.com/judge/
-   (migrations 1751700008 + 1751700009; plan in Vrier/dace PLAN.md, "Judge
+   (migrations 1751700008, 1751700009, 1751700013 and 1751700023; plan in Vrier/dace PLAN.md, "Judge
    accounts" and "Judgement data"). The Judge is a static page on another
    origin: it signs in here with the PocketBase SDK (bearer token, no cookies),
    APPENDS its judge's events to dace_events through the collection API, reads
@@ -18,11 +18,17 @@
      applied to the judge's dace_judgements cache record — except `repeat`
      events (test–retest), which are logged but never change the cache.
 
+   Two kinds of judge (users.dace_tier): the panel ('' — J01 …, every card) and
+   volunteers ('volunteer' — V001 …, anonymous, short rounds). The routes named
+   for judges, events.csv and the agreement routes are about the panel alone;
+   volunteers have routes of their own in dace_volunteers.pb.js. The per-judge
+   files work for either.
+
    GET  /api/dace/judges                          (dace_admin only)
-     Every judge: id, email, judge code, profile, cells judged, flagged,
+     Every panel judge: id, email, judge code, profile, cells judged, flagged,
      events, last activity.
    GET  /api/dace/events.csv                      (dace_admin only)
-     The whole event log, oldest first, judges by code only (no emails):
+     The panel's event log, oldest first, judges by code only (no emails):
      event_id,judge,verb,feature,kind,response,item,frame_v,sentence,gold,repeat,at
    GET  /api/dace/judges.csv                      (dace_admin only)
      judge,variety,linguist,consent_publish,joined,events,cells,last_activity
@@ -57,7 +63,7 @@ routerAdd('POST', '/api/dace/register', (e) => {
 
   let code = null;
   try {
-    code = $app.findFirstRecordByFilter('invite_codes', 'code = {:c} && active = true && judge = true', { c: inviteCode });
+    code = $app.findFirstRecordByFilter('invite_codes', 'code = {:c} && active = true && judge = true && volunteer != true', { c: inviteCode });
   } catch (_) { /* not found */ }
   if (!code || (code.getInt('max_uses') > 0 && code.getInt('used_count') >= code.getInt('max_uses'))) {
     return e.json(400, { error: 'Invalid judge code' });
@@ -93,6 +99,8 @@ onRecordCreateRequest((e) => {
   const lib = require(__hooks + '/dace_lib.js');
   const r = e.record;
   const kind = r.getString('kind'), fk = r.getString('feature'), resp = r.getString('response');
+  // a volunteer rates cards and nothing else: no free text from an anonymous account
+  if (kind !== 'judge' && e.auth && lib.isVolunteer(e.auth)) throw new BadRequestError('volunteers only rate cards');
   if (!/^[a-z][a-z0-9_'-]*(\.[a-z]+)?$/.test(r.getString('verb'))) throw new BadRequestError('bad verb key');
   if (['judge', 'flag', 'unflag', 'reading', 'unreading', 'note'].includes(kind) && !/^[a-z][a-z0-9_]*$/.test(fk)) throw new BadRequestError(kind + ' events need a feature');
   if (['sentence', 'nominal'].includes(kind) && fk) throw new BadRequestError(kind + ' events have no feature');
@@ -130,25 +138,15 @@ routerAdd('GET', '/api/dace/judges', (e) => {
   if (!e.auth) return e.json(401, { error: 'sign in first' });
   if (!e.auth.getBool('dace_admin')) return e.json(403, { error: 'not a DACE admin' });
   const lib = require(__hooks + '/dace_lib.js');
-  const judges = $app.findRecordsByFilter('users', 'judge = true', 'judge_code,email', 0, 0);
   const out = [];
-  for (const j of judges) {
-    const records = $app.findRecordsByFilter('dace_judgements', 'user = {:u}', '', 0, 0, { u: j.id });
-    let cells = 0, flagged = 0, last = '';
-    for (const r of records) {
-      const d = lib.dataOf(r);
-      cells += Object.keys(d.r || {}).length;
-      flagged += Object.keys(d.flags || {}).length;
-      const u = lib.iso(r.get('updated'));
-      if (u > last) last = u;
-    }
+  for (const j of $app.findRecordsByFilter('users', lib.PANEL, 'judge_code,email', 0, 0)) {
+    const s = lib.standing($app, j);
     out.push({
       id: j.id, email: j.getString('email'), judge_code: j.getString('judge_code'),
       variety: j.getString('variety'), linguist: j.getBool('linguist'),
       consent_publish: j.getBool('consent_publish'), profile_done: j.getBool('profile_done'),
-      cells, flagged, records: records.length,
-      events: $app.countRecords('dace_events', $dbx.hashExp({ user: j.id })),
-      last_activity: last || null,
+      cells: s.cells, flagged: s.flagged, records: s.records, events: s.events,
+      last_activity: s.last || null,
     });
   }
   e.response.header().set('Cache-Control', 'no-store');
@@ -156,39 +154,17 @@ routerAdd('GET', '/api/dace/judges', (e) => {
 });
 
 routerAdd('GET', '/api/dace/events.csv', (e) => {
-  if (!e.auth) return e.json(401, { error: 'sign in first' });
-  if (!e.auth.getBool('dace_admin')) return e.json(403, { error: 'not a DACE admin' });
   const lib = require(__hooks + '/dace_lib.js');
-  const codeOf = lib.codeMap($app);
-  const lines = [lib.EVENT_COLUMNS.join(',')];
-  lib.eachEvent($app, "id != ''", {}, (ev) => lines.push(lib.eventRow(ev, codeOf)));
-  e.response.header().set('Cache-Control', 'no-store');
-  e.response.header().set('Content-Disposition', 'attachment; filename="dace_events.csv"');
-  return e.blob(200, 'text/csv; charset=utf-8', toBytes(lines.join('\n') + '\n'));
+  const no = lib.refusal(e);
+  if (no) return e.json(no.status, { error: no.error });
+  return lib.sendCsv(e, 'dace_events.csv', lib.eventsCsv($app, lib.PANEL_EVENTS, {}));
 });
 
 routerAdd('GET', '/api/dace/judges.csv', (e) => {
-  if (!e.auth) return e.json(401, { error: 'sign in first' });
-  if (!e.auth.getBool('dace_admin')) return e.json(403, { error: 'not a DACE admin' });
   const lib = require(__hooks + '/dace_lib.js');
-  const q = lib.csvq;
-  const judges = $app.findRecordsByFilter('users', "judge = true && judge_code != ''", 'judge_code', 0, 0);
-  const lines = ['judge,variety,linguist,consent_publish,joined,events,cells,last_activity'];
-  for (const j of judges) {
-    const records = $app.findRecordsByFilter('dace_judgements', 'user = {:u}', '', 0, 0, { u: j.id });
-    let cells = 0, last = '';
-    for (const r of records) {
-      cells += Object.keys(lib.dataOf(r).r || {}).length;
-      const u = lib.iso(r.get('updated'));
-      if (u > last) last = u;
-    }
-    lines.push([q(j.getString('judge_code')), q(j.getString('variety')), j.getBool('linguist') ? '1' : '0',
-      j.getBool('consent_publish') ? '1' : '0', q(lib.iso(j.get('created')).slice(0, 10)),
-      String($app.countRecords('dace_events', $dbx.hashExp({ user: j.id }))), String(cells), q(last)].join(','));
-  }
-  e.response.header().set('Cache-Control', 'no-store');
-  e.response.header().set('Content-Disposition', 'attachment; filename="dace_judges.csv"');
-  return e.blob(200, 'text/csv; charset=utf-8', toBytes(lines.join('\n') + '\n'));
+  const no = lib.refusal(e);
+  if (no) return e.json(no.status, { error: no.error });
+  return lib.sendCsv(e, 'dace_judges.csv', lib.registerCsv($app, lib.PANEL));
 });
 
 routerAdd('GET', '/api/dace/judges/{id}/judgements.csv', (e) => {

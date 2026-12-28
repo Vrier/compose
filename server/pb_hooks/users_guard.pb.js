@@ -36,6 +36,9 @@ onRecordUpdateRequest((e) => {
     e.record.set('last_used', orig.getString('last_used'));
     // DACE judge code (migration 1751700009): assigned by dace.pb.js, never by the user.
     e.record.set('judge_code', orig.getString('judge_code'));
+    // DACE volunteers (migration 1751700023): which kind of judge, and what they agreed to.
+    e.record.set('dace_tier', orig.getString('dace_tier'));
+    e.record.set('dace_consent', orig.getString('dace_consent'));
     // `verified` is core-protected on the API, but re-assert defensively: a
     // regular user must not flip their own verification either.
     e.record.set('verified', orig.getBool('verified'));
