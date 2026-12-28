@@ -759,6 +759,14 @@ The page offers the switch only while `GET /api/whos/games` says games are being
 taken. Something new kept goes in the hook, in the page's Shared games section and in
 the export.
 
+The daily game there is counted (S222: `server/pb_hooks/whos_daily.pb.js`): the page
+posts to `/api/whos/daily` when a first question is asked and when a game first ends,
+and the hook adds one to that day's record in `whos_daily`. It keeps totals only, and
+the page says so under Daily totals, so nothing about a single game may be added.
+`/whos/` (`server/whos-daily.html`) shows them to the account with `feedback_admin`.
+The names there come from the page's own `daily.json` (`WHOS_PAGE` points a test
+elsewhere).
+
 Visits to that page are logged by Caddy (S126: the www block of `deploy/Caddyfile`,
 applied by hand with `deploy/apply-caddyfile.sh`) and counted by
 `deploy/visits.mjs`; DEPLOY.md §9 has both. The page says what a line holds and that

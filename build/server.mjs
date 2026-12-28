@@ -638,7 +638,7 @@ const SITE = 'https://compose.tstephen.com';
 const sitemapUrls = ['/', '/about/', '/accessibility/', '/files/', '/guide/', '/help/', '/help/guides/', '/privacy/'];
 const sitemapXml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
   + sitemapUrls.map((u) => '  <url><loc>' + SITE + u + '</loc></url>').join('\n') + '\n</urlset>\n';
-const robotsTxt = 'User-agent: *\nAllow: /\nDisallow: /edit/\nDisallow: /_/\nSitemap: ' + SITE + '/sitemap.xml\n';
+const robotsTxt = 'User-agent: *\nAllow: /\nDisallow: /edit/\nDisallow: /_/\nDisallow: /whos/\nSitemap: ' + SITE + '/sitemap.xml\n';
 
 write('template.html', template);
 write('library.json', JSON.stringify(libraryMap(SRC)));
@@ -653,6 +653,8 @@ write(path.join('pb_public', 'help', 'index.html'), helpPage);
 write(path.join('pb_public', 'help', 'guides', 'index.html'), helpGuidesPage);
 write(path.join('pb_public', 'accessibility', 'index.html'), a11yPage);
 write(path.join('pb_public', 'privacy', 'index.html'), privacyPage);
+// S222: the totals of the daily game of Who's on my head?, for the owner
+write(path.join('pb_public', 'whos', 'index.html'), fs.readFileSync(path.join('server', 'whos-daily.html'), 'utf8'));
 for (const img of fs.readdirSync(path.join('server', 'guide-assets')).filter((f) => f.endsWith('.jpg') || f.endsWith('.mp4'))) {
   fs.copyFileSync(path.join('server', 'guide-assets', img), path.join(OUT, 'pb_public', 'guide', img));
 }
