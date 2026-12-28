@@ -307,6 +307,24 @@ the live page with the build. If either fails the run is red and the site may be
 down: look at `journalctl -u compose -n 50` on the server. To go back, revert the
 commit on `main` and push.
 
+**Going back at once (S219).** A revert arrives only after its own run, some twenty
+minutes of tests. When the live site is broken, put the last good commit up by hand
+first, and revert on `main` afterwards:
+
+**[server]**
+
+```
+sudo -u compose bash /srv/compose/deploy/deploy.sh --back COMMIT
+```
+
+`COMMIT` is a commit of `main` from before the fault: the deploy runs on GitHub name
+theirs, and `git -C /srv/compose log --oneline -5` lists the last ones. The script builds
+that commit, restarts the server and waits for its answer, as any deploy does. Three
+things to know. The data is not taken back: a migration that has run stays, and an older
+PocketBase is fetched again if the pin was other then. A run of the faulty commit that is
+started again puts the fault back, so revert on `main` soon. And the browsers that hold
+the newer page keep it until they next ask for it.
+
 **Caddy caveat (S47).** The auto-deploy (`deploy/deploy.sh`) pulls the repo,
 rebuilds, and restarts the `compose` service — it does **not** touch Caddy.
 So changes to `deploy/Caddyfile` (e.g. the S47 security headers:

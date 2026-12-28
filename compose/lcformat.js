@@ -13,6 +13,19 @@
   // sibling module. The require branch is never evaluated in browsers.
   const E = (typeof window !== 'undefined') ? window.LC : (typeof require === 'function' ? require : module.require)('./engine.js');
 
+  /* S219: the letters a map of declarations gives two types, each with the two as
+     they print, in an order that does not depend on the map's. */
+  function twiceDeclared(map) {
+    const at = {}, out = [];
+    for (const typeStr in (map || {})) {
+      let ty; try { ty = E.typeToStr(E.parseType(String(typeStr).replace(/⟨/g, '<').replace(/⟩/g, '>').trim())); } catch (e) { continue; }
+      for (const sym of expandList(String(map[typeStr]))) {
+        if (at[sym] === undefined) at[sym] = ty;
+        else if (at[sym] !== ty && !out.some((d) => d.sym === sym)) out.push({ sym, types: [at[sym], ty].sort() });
+      }
+    }
+    return out.sort((a, b) => (a.sym < b.sym ? -1 : 1));
+  }
   /* ---- list / range expansion: "a-o", "x-z", bare tokens ---------------- */
   function expandList(str) {
     const out = [];
@@ -389,7 +402,7 @@
       ? 'Function Composition needs one sister of type ⟨β,γ⟩ and the other of type ⟨α,β⟩.'
       : 'Function Composition combines exactly two sisters; this node has ' + children.length + '.' });
   }
-  // S148: Extensionalizing Function Application (compose/docs/VON-FINTEL-HEIM.md), offered only on a worksheet that asks for it: a sister of
+  // S148: Extensionalizing Function Application/*if:vfh*/ (compose/docs/VON-FINTEL-HEIM.md)/*end:vfh*/, offered only on a worksheet that asks for it: a sister of
   // type ⟨s,⟨σ,τ⟩⟩ is applied to the world of evaluation and then to the other,
   // of type σ. It undoes an intension where IFA makes one.
   function tryEFA(l, r) {
@@ -1999,6 +2012,9 @@
         if (containsProd(ty)) { diag('warn', dpath + '["' + typeStr + '"]', 'product types are not supported in declarations: skipped (left to inference)'); continue; }
         for (const sym of expandList(map[typeStr])) { set.typeEnv[sym] = ty; if (isConst) set.constEnv[sym] = ty; }
       }
+      // S219: which of two types holds would go by the order of the file's keys, and a
+      // server that stores the file may put them in another order
+      for (const d of twiceDeclared(map)) diag('error', dpath, '"' + d.sym + '" is declared at two types, ' + d.types.join(' and ') + ': a letter has one type');
     };
     applyDecls(dom.constants, true, 'domain.constants');
     applyDecls(dom.variables, false, 'domain.variables');
@@ -2560,7 +2576,7 @@
   }
 
   // Universal module footer (W13f): mirror of engine.js.
-  const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, solveShifted, applicable, candidateRules, inferType, expandList, refreshVars, SHIFTERS, shiftersOf, shifterOf, readOwnShift, readShiftType, matchType, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, applyQR, derivationToLaTeX,
+  const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, solveShifted, applicable, candidateRules, inferType, expandList, twiceDeclared, refreshVars, SHIFTERS, shiftersOf, shifterOf, readOwnShift, readShiftType, matchType, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, applyQR, derivationToLaTeX,
     // the aps idiom (S86)
     candidateRulesFor, slLeaf, slOrders, slWhyNot, slWords, slIndexed, slFeature, leafText, sameSL, slCategory, slKind, SL_CAT_NAME, SL_CAT_SHORT, SL_RULES, raisableSL, raisedSL, toRaiseSL, landingSitesSL, applyQRSL, islandCrossedSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
     // Lambda Calculator files (S91)
