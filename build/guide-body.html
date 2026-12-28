@@ -20,7 +20,7 @@
 <table class="files-table">
 <thead><tr><th>Page</th><th>Contents</th></tr></thead>
 <tbody>
-<tr><td><a href="/">compose.tstephen.com</a></td><td>The app, the single entry point since v1.2.0. It loads with one demo worksheet; everything else arrives through <b>unlock codes</b> (below), <code>/?code=…</code> links/QRs, or <code>.compose.json</code> files. Works without an account.</td></tr>
+<tr><td><a href="/">compose.tstephen.com</a></td><td>The app. It loads with one demo worksheet; everything else arrives through <b>unlock codes</b> (below), <code>/?code=…</code> links/QRs, or <code>.compose.json</code> files. Works without an account.</td></tr>
 <tr><td>The built-in library</td><td>Loaded on demand <em>inside the app</em>. Coppock &amp; Champollion, <em>Invitation to Formal Semantics</em> (37 worksheets, §6–§13): whole collection <a href="/?code=KT6WF4">code <code>KT6WF4</code></a>. Heim &amp; Kratzer, <em>Semantics in Generative Grammar</em> (8 worksheets): <a href="/?code=CETGZ4">code <code>CETGZ4</code></a>. Altshuler, Parsons &amp; Schwarzschild, <em>A Course in Semantics</em> (15 worksheets, chapters 3–5): <a href="/?code=JEF75G">code <code>JEF75G</code></a>.<!--if:vfh--> von Fintel &amp; Heim, <em>Intensional Semantics</em> (17 worksheets, chapters 1–6 and 8 of the lecture notes): <a href="/?code=7CFQFB">code <code>7CFQFB</code></a>.<!--end:vfh--> Classic papers (Partee 1986, Partee &amp; Rooth 1983, Montague’s PTQ, Davidson 1967, Stalnaker 1975, Carlson 1977, Karttunen 1977, Barwise &amp; Cooper 1981, Kratzer 1981, Link 1983, Bach 1986, Krifka 1989 and 1998): <a href="/?code=QIPYVM">code <code>QIPYVM</code></a>. Every chapter and single worksheet has a code of its own. Find them in the app (the code buttons) or in the table below. Old links (<code>/cc</code>, <code>/hk</code>, <code>/papers</code>, chapter pages) redirect into the app and open the same content. These are unofficial companions: the authors and publishers have not endorsed them.</td></tr>
 <tr><td>Sign-in page</td><td>Not a separate URL: the account row at the foot of the sidebar opens it. Students register free practice accounts (email + password, at least 10 characters); <b>I teach</b> on the same form makes an instructor account. No verification email is sent, since the server sends no email at all.</td></tr>
 <tr><td>Worksheet editor</td><td>In the app, signed in as an instructor: sidebar → <b>For instructors</b> → <b>Worksheet editor</b> (or ⌘E). Without an account the editor opens at <code>/?editor=1</code>, which the old <code>/editor</code> URL redirects to; it exports <code>.compose.json</code>, and publishing to the server needs an instructor sign-in.</td></tr>
@@ -51,28 +51,33 @@ worksheets, My worksheets, and any unlocked classes; the curated library nests
 by book: a <b>Coppock &amp; Champollion</b>, a <b>Heim &amp; Kratzer</b><!--if:vfh-->,<!--end:vfh--><!--unless:vfh--> and<!--end:vfh--> an
 <b>Altshuler, Parsons &amp; Schwarzschild</b><!--if:vfh--> and a <b>von Fintel &amp; Heim</b><!--end:vfh--> family drop down to their chapter
 collections, then to worksheet rows, with Classic papers a single collection
-alongside), ending with Unlock with a code and Open a file. The foot is
+alongside), ending with Unlock with a code and Open a file.</p>
+<p>The foot is
 pinned: <b>Progress</b> (a page with every worksheet's count and saving and
 restoring progress), <b>For instructors</b> (shown only to a signed-in
 instructor: the worksheet editor, scratchpad, reading editor, import, Assign
 &amp; share, My versions and this guide), <b>Help</b>, <b>Settings</b> (light or dark, which follows the device unless you choose,
 contrast, layout and whether the mouse wheel zooms the tree, and, for the derivation on the screen, <b>Save as a picture</b> and <b>Copy as LaTeX</b>) and the account row. For instructors, Help and the account open a
-pop-up beside the sidebar, so the library stays open. The switches for
-derivations (highlight ready nodes, light up linked parts, auto-resolve
+pop-up beside the sidebar, so the library stays open.</p>
+<p>The switches for
+derivations (highlight nodes ready to compose, light up linked parts, auto-resolve
 non-branching nodes, answer tiles, opening a card on hover, collapse resolved subtrees) are in the <b>View</b> menu above the tree. A signed-in
 instructor has one more there, <b>Auto-apply composition rules</b>: choosing a rule
 that applies gives the node its meaning at once, with no formula to write, for
-working through a derivation in front of a class. Students do not have it. The sidebar loads
+working through a derivation in front of a class. Students do not have it.</p>
+<p>The sidebar loads
 <b>expanded</b> by default and stays that way when you pick a worksheet or an
 exercise; the expanded sidebar and the exercises column coexist. Collapsing it
 to a 58px icon rail is a deliberate choice (the ⌘\ shortcut or the header
-button), and that choice persists. Picking a worksheet opens the
+button), and that choice persists.</p>
+<p>Picking a worksheet opens the
 <b>exercises column</b>: the worksheet’s derivations, grouped, with a done
 ring per solved item, and a tinted bar pinned to the foot of that column
 carrying the worksheet’s code, QR &amp; link and the reset-all-derivations
 action. The « at the head of the column folds it to a strip of the exercises by
 number, which leaves the tree more room; » opens it again, and the choice is
-kept. The <b>stage</b> (centre)
+kept.</p>
+<p>The <b>stage</b> (centre)
 shows the current derivation tree. The <b>reference panel</b> (right) has three tabs: <b>Lexicon</b> (the
 worksheet’s words with their typed denotations), <b>Rules</b> (the
 composition rules enabled in this worksheet, each stated in the words the rule
@@ -96,7 +101,7 @@ and actions; <b>J</b>/<b>K</b> step to the previous/next exercise; a
 shortcuts dialog listing the rest is in the palette’s Actions group.</p>
 
 <figure class="guide-fig"><img src="/guide/student-view.jpg" alt="A worksheet page: sidebar, exercises column, derivation tree, reference panel on Lexicon" loading="lazy" />
-<figcaption>The worksheet on adjectives (§7.1–7.2), first derivation, with the reference panel on the Lexicon tab. Nodes marked “ready · select” have resolved children; leaves resolve from the lexicon.</figcaption></figure>
+<figcaption>The worksheet on adjectives (§7.1–7.2), first derivation, with the reference panel on the Lexicon tab. Nodes marked “ready” can be composed, and leaves have their meanings from the lexicon.</figcaption></figure>
 
 <figure class="guide-fig"><img src="/guide/rules-panel.jpg" alt="The Rules tab of the reference panel listing FA, PM and NN" loading="lazy" />
 <figcaption>The Rules tab for the same worksheet: FA, PM and NN are enabled; PA, IFA, type-shifting and QR are not. The panel remembers the tab and open/closed state the student chose.</figcaption></figure>
@@ -141,9 +146,8 @@ from the start. The definitions are listed in the
 <code>~</code> → ¬, <code>-&gt;</code> → →, <code>x_1</code> → x₁, and LaTeX commands such as
 <code>\forall</code>, <code>\land</code> and <code>\rightarrow</code>. A clickable symbol palette
 covers the rest. The palette shows only the operator symbols the current
-worksheet uses (a §6 worksheet shows no mereology or presupposition keys; the
-§9 worksheets show ∗ ⊕ ≤; the definedness and tense/modal worksheets show
-∂ ⊤ ⊥).</p>
+worksheet uses: a worksheet with plurals has ∗ ⊕ ≤, one with definedness
+conditions has ∂ ⊤ ⊥, and the first worksheets have neither.</p>
 
 <p>Where the author provided them, derivations carry staged <b>hints</b>
 (revealed one at a time; the final stage offers “Show answer”). A shown answer does not count as solving
@@ -154,9 +158,9 @@ notes; opening an exercise scrolls the Notes tab to its section.</p>
 <figcaption>Hint 1 of 2 on the first derivation. Among the worksheets with hints are Getting Started and the first ones of chapters 6 and 7.</figcaption></figure>
 
 <figure class="guide-fig"><img src="/guide/notes-panel.jpg" alt="The Notes tab open next to a derivation" loading="lazy" />
-<figcaption>The Notes tab of the same worksheet, at section 7.2: prose, numbered examples, and a denotation table, with a contents bar at the top.</figcaption></figure>
+<figcaption>The Notes tab of the same worksheet, at section 7.2, with a contents bar at the top.</figcaption></figure>
 
-<p>The layout adapts to screen width in three bands (v1.3.0). On <b>tablets</b>
+<p>The layout adapts to screen width in three bands. On <b>tablets</b>
 (760–1180px) the derivation stage is full-width under a slim app-bar; a menu
 button opens a left <b>navigation drawer</b> (the sidebar sections plus the
 drill-in exercises list), and a <b>Reference</b> button opens a right drawer
@@ -179,7 +183,7 @@ about and Settings. The code of a worksheet opens that worksheet, and the code o
 a chapter, a book or a class opens Home with its worksheets in view.</p>
 
 <figure class="guide-fig guide-fig-mid"><img src="/guide/tablet-view.jpg" alt="The tablet layout: left navigation drawer over the full-width derivation stage" loading="lazy" />
-<figcaption>The tablet layout (760–1180px): the navigation drawer, with the worksheet sections, the exercises and the code / QR &amp; progress foot, slides over the full-width stage; the app-bar keeps the exercise steppers and the Reference drawer button.</figcaption></figure>
+<figcaption>The tablet layout (760–1180px): the navigation drawer, with the exercises by group and the code, the QR code and Reset all derivations at its foot, slides over the full-width stage; the app-bar keeps the exercise steppers and the Reference drawer button.</figcaption></figure>
 
 <figure class="guide-fig guide-fig-narrow"><img src="/guide/mobile-home.jpg" alt="Home on a phone: a card for the exercise in hand, Unlock with a code, and the worksheets of a chapter with what is solved of each" loading="lazy" />
 <figcaption>Home on a phone.</figcaption></figure>
@@ -190,12 +194,10 @@ a chapter, a book or a class opens Home with its worksheets in view.</p>
 <figure class="guide-fig guide-fig-narrow"><img src="/guide/mobile-view.jpg" alt="An exercise on a phone: the way back to the worksheet and Reference at the top, then the sentence, the map of the tree and the node in hand" loading="lazy" />
 <figcaption>An exercise, on the whole screen.</figcaption></figure>
 
-<p><b>Progress.</b> Progress is stored in the browser’s localStorage. Since
-v1.2.0 the app keeps ONE store for everything opened in it (the demo, the
-whole built-in library, loaded files), while each hosted version’s
-<code>/v/</code> page keeps its own isolated store. (Progress students made
-on the retired /cc-style pages is migrated into the app store automatically
-on their first visit.) The sidebar’s <b>Progress</b> page shows
+<p><b>Progress.</b> Progress is stored in the browser’s localStorage. The
+app has one store for everything opened in it (the demo, the built-in
+library, loaded files), and each hosted version’s
+<code>/v/</code> page has a store of its own. The sidebar’s <b>Progress</b> page shows
 per-worksheet solved counts and has “Save to a file” / “Restore” buttons for
 moving progress between machines. A signed-in student’s progress
 additionally syncs to their account, so it follows them across browsers. What
@@ -418,7 +420,7 @@ class it is in and whether anything has changed since it was saved.</p>
 a worksheet that is in a class. For one that is not, it offers <b>Host &amp; get
 code</b>, which hosts the worksheet and opens the share dialog in one step
 (<a href="#hosting">below</a>). The <b>File</b> menu has <b>New worksheet</b>,
-<b>Import a worksheet…</b>, <b>Open in the app</b> and <b>Download as .json</b>
+<b>Copy a worksheet…</b>, <b>Import a worksheet…</b>, <b>Open in the app</b> and <b>Download as .json</b>
 (the worksheet source), and for a worksheet of a class <b>Keep a copy in My
 worksheets</b>.</p>
 <p>The arrow at the top left leaves the editor. The draft is kept, and its title
@@ -605,7 +607,7 @@ version that has no notes of its own. <b>Save notes</b> puts them online at once
 been changed somewhere else since you opened them, it asks which to keep.</p>
 
 <figure class="guide-fig"><img src="/guide/my-versions.jpg" alt="The My versions page with two versions, one green and one violet. The green one is expanded and shows the seven colours, its worksheets and the unlock code" loading="lazy" />
-<figcaption>The My versions page with one version expanded and its colours open: worksheet list with per-worksheet <b>Edit</b>, unlock code with Copy and New code, notes, bundle download/replace. (Screenshot from a local test instance of the same build.)</figcaption></figure>
+<figcaption>The My versions page with one version expanded and its colours open: worksheet list with per-worksheet <b>Edit</b>, unlock code with Copy and New code, notes, bundle download/replace.</figcaption></figure>
 
 <p>Content gets into a version three ways: pick worksheets on the
 <a href="#assign">Assign &amp; share page</a> (below), author in the editor
@@ -615,7 +617,7 @@ file. Every save is validated server-side: the same engine parses every
 worksheet and rejects the save with exact error paths (for example
 <code>worksheets[0].content.lexicon[2].denotation</code>) if anything fails;
 limits are 2&nbsp;MB, 40 worksheets, 400 derivations per version, unique
-worksheet keys.</p>
+worksheet keys. An account holds 50 versions, 25 million characters in all.</p>
 
 <h3 id="assign">Assigning and sharing</h3>
 <p>The <b>Assign &amp; share</b> page (sidebar → For instructors, or
