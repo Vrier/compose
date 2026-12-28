@@ -151,6 +151,14 @@ are two more kinds, `reading` / `unreading` (the sentence is better on another
 reading; cached as `alt`). Agreement counts ratings within one point and never
 compares a rating with a three-point answer. Verb keys may end in a sense
 suffix (`worry.oe`).
+Since migration 1751700023 (S225) a judge is on the panel (`users.dace_tier` empty, J01 …)
+or a volunteer (`volunteer`, V001 …; `pb_hooks/dace_volunteers.pb.js`): an account with no
+email, made by `/api/dace/volunteer/join` with an `invite_codes` row that has `volunteer`
+ticked, which no other sign-up accepts. A volunteer writes `judge` events only. The routes
+for judges, `events.csv` and the agreement are the panel's alone; `PANEL`, `VOLUNTEERS`,
+`PANEL_EVENTS` and `VOLUNTEER_EVENTS` in `dace_lib.js` are the filters, and a new route
+uses one of them. In a hook `e.json()` answers null, so a helper that refuses returns the
+refusal for the route to send (`refusal`).
 
 Routes: `/` = THE app (demo worksheet + on-demand library, S13/S44);
 `/cc` `/hk` `/aps` `/vfh` `/papers` + 39 chapter pages + `/editor` = tiny REDIRECT STUBS
