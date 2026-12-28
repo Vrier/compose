@@ -18,7 +18,8 @@
   "lexicon": [
     {
       "words": [
-        "cat"
+        "cat",
+        "cats"
       ],
       "denotation": "Lx.cat(x)"
     },
@@ -239,7 +240,7 @@
         {
           "id": "g2p2",
           "sentence": "Both cats purr.",
-          "tree": "[.S [.DP [.D both ] [.NP cat ] ] [.VP purr ] ]",
+          "tree": "[.S [.DP [.D both ] [.NP cats ] ] [.VP purr ] ]",
           "targets": [
             "card2(λx.cat(x)) : ∀x[cat(x) → purr(x)]"
           ],

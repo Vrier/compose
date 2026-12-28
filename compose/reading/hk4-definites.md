@@ -29,5 +29,4 @@ Group B: the copula is vacuous, so the whole sentence has the presupposition.
 Compose the modifier first (PM), then the article, so *the gray cat*
 presupposes uniqueness among the gray cats.
 
-Group C: the same order of steps with *fond of Joe* and with a relative clause. Ch. 5
-(PA) explains how the clause gets its `⟨e,t⟩` meaning.
+Group C: the same order of steps. In the second item *fond of Joe* is the predicate.
