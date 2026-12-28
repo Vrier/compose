@@ -510,7 +510,7 @@ side (S184; S135 had left them out); the bar goes where the line is too short. A
 exercise ends in Next exercise (`ExerciseOn`), a type mismatch and the type and conversion
 exercises too, and the arrows between ready nodes (`FocusPager`) go once no node is ready.
 
-The sentence stands whole over its derivation, since the reading to derive is in brackets
+The sentence stands whole over its derivation and in the lists of exercises (S223), since the reading to derive is in brackets
 at its end (S221): on a computer five lines at most, and in smaller letters from 60
 characters on. A page has one heading of the first level and leaves out no level under it,
 in every layout; a box over the page starts at the second. On a phone the bar's title is
@@ -566,6 +566,12 @@ after a choice; nothing else sets the attribute.
 - `lightColours` (app.jsx) lends the tree the light palette while the PNG is made.
 - `BOOT` is what stands in `#root` until React draws: a line that it is opening, and
   another when the scripts fail. Both scripts there are in old JavaScript on purpose.
+
+## The picture beside a link (S223)
+
+`build/preview.png`, 1200 by 630, is what Slack and the rest show with a link to the site
+(`og:image` in `metaFor`, build/server.mjs). `scripts/capture-preview.mjs <address>` makes it
+again from a derivation it works in the app: run it when the look of the tree changes.
 
 ## Releases
 
@@ -644,8 +650,14 @@ had; an id in the file is never changed, reused or handed to another sentence.
   rule that fits. The address is the last entry of Caddy's `X-Forwarded-For`
   (`trustedProxy` in the settings): without that setting every visitor counts as
   one address and each limit is a limit on the whole site. The sign-in form waits and
-  tries again by itself when it is turned away (`SIGNIN_WAITS` in app.jsx, a minute in
-  all). Making accounts stays at 5 a minute from one address, as the owner decided.
+  tries again by itself when it is turned away (`patient` and `SIGNIN_WAITS` in app.jsx, a
+  minute in all), for making the account too.
+- A class makes its accounts and enters its code together (S223, migration 1751700022):
+  40 student accounts and 40 codes a minute from one address, and an instructor's account
+  at 5. What fills the disk is held back: 40 versions and 120 progress records in ten
+  minutes from one address, and for one account 50 versions of 25 million characters in
+  all (`versions_lib.js`), counted and saved in one transaction. `test/server.mjs` gives
+  each version it makes an address of its own.
 - `limits.pb.js` holds an account to twelve progress records and keeps each with its
   owner. `drafts` is closed (migration 1751700011): nothing used it.
 - The hosted pages serve their own fonts from `/fonts/` (`ownFonts` in

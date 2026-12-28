@@ -2300,6 +2300,36 @@ const JOURNEYS = [
     must(await count(p, '.boot') === 0, 'and gone once the app is there');
   }],
 
+  // S223: a class makes its accounts together, and what the limit turns away is tried again
+  ['an account made while the limit is reached', 'desk', async ({ p, base }) => {
+    let asked = 0;
+    await p.route('**/api/compose/register-student', (r) => (++asked === 1 ? r.fulfill({ status: 429, json: { data: {}, message: 'Too Many Requests.', status: 429 } }) : r.continue()));
+    await p.goto(base + '/');
+    await click(p, '.sb-acct');
+    await click(p, '.sb-signin-btn');
+    await seen(p, '.si-note a[href^="mailto:"]');
+    must(/Forgotten your password\?/.test(await p.locator('.si-note').innerText()), 'the form says what to do about a forgotten password');
+    await click(p, '.si-tab:has-text("Register")');
+    must(!/Forgotten your password\?/.test(await p.locator('.si-note').innerText()), 'which is no matter for a new account');
+    await p.locator('.si-input[type="email"]').fill('waits@example.com');
+    await p.locator('.si-input[type="password"]').fill('longpassword1');
+    await click(p, '.si-submit');
+    await seen(p, '.si-wait[role=status]:has-text("trying again")');
+    must(!(await count(p, '.si-err')), 'being turned away is not shown as a mistake');
+    await until(p, () => !!localStorage.getItem('lc2-auth'));
+    must(asked === 2, 'the account was asked for again, and once');
+  }, { expects: /status of 429/ }],
+
+  // S223: two sentences that begin alike are told apart by their ends
+  ['the sentences in the list of exercises', 'desk', async ({ p, base }) => {
+    for (const key of ['aps3.5-relatives', 'aps4.6-adverbials']) {
+      await openSheet(p, base, key);
+      await seen(p, '.colx-item');
+      const cut = await p.evaluate(() => Array.from(document.querySelectorAll('.colx-gloss')).filter((e) => e.scrollHeight > e.clientHeight + parseFloat(getComputedStyle(e).lineHeight) / 2).map((e) => e.textContent));
+      must(!cut.length, 'every sentence is whole in ' + key + ': ' + cut.join(' | '));
+    }
+  }],
+
   ['work from before the ids', 'desk', async ({ p, base }) => {
     // S134: a derivation that had no id keeps its key, and what an old page saved
     // under the id it read in the file goes to the same place. Put there from a

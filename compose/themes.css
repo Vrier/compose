@@ -3046,11 +3046,11 @@ html.kb-up .stage.focus-mode > .dock { padding-bottom: 12px; }
    and the contents numbers meet AA contrast, and the phone's small controls
    reach a 40px target.
    ========================================================================= */
-/* sentences in the exercise lists: two lines, so "(surface scope)" and
-   "(inverse scope)" both show */
+/* sentences in the exercise lists: whole, so that two of them that begin alike can
+   be told apart (S221, S223); five lines hold any in the library */
 .colx-gloss, .nav-item .gloss {
   white-space: normal; overflow: hidden; text-overflow: clip;
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; line-height: 1.35;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; line-height: 1.35;
 }
 /* worksheet and chapter titles in the sidebar and the phone's library */
 .sb-scroll .sb-row-label, .sb-coll-label, .sb-resume-sub {

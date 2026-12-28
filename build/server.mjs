@@ -73,6 +73,12 @@ const metaFor = (title, desc, urlPath) => [
   '<meta property="og:title" content="' + title + '" />',
   '<meta property="og:description" content="' + desc + '" />',
   '<meta property="og:url" content="https://compose.tstephen.com' + urlPath + '" />',
+  // S223: the picture beside a link; scripts/capture-preview.mjs makes it
+  '<meta property="og:image" content="https://compose.tstephen.com/preview.png" />',
+  '<meta property="og:image:width" content="1200" />',
+  '<meta property="og:image:height" content="630" />',
+  '<meta property="og:image:alt" content="The name COMPOSE beside a finished derivation, a tree with a meaning at each node" />',
+  '<meta name="twitter:card" content="summary_large_image" />',
 ].join('\n');
 
 const rootIdentityJS =
@@ -160,8 +166,7 @@ const aboutPage = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>About COMPOSE</title>
 ${lookHead}
-<meta name="description" content="What COMPOSE is, how to cite it, and the full library of hosted formal-semantics problem sets." />
-<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+${metaFor('About COMPOSE', 'What COMPOSE is, how to cite it, and the full library of hosted formal-semantics problem sets.', '/about/')}
 <style>
 ${safe(parts.css)}
 /* doc pages are normal scrolling documents — undo the app's fixed-viewport
@@ -433,10 +438,9 @@ const filesPage = `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="Download COMPOSE worksheets and textbook bundles (.compose.json), and find every page on the site." />
+${metaFor('Files &amp; site map · COMPOSE', 'Download COMPOSE worksheets and textbook bundles (.compose.json), and find every page on the site.', '/files/')}
 <title>Files &amp; site map · COMPOSE</title>
 ${lookHead}
-<link rel="icon" href="/icon.svg" type="image/svg+xml" />
 <style>
 ${safe(parts.css)}
 /* doc pages are normal scrolling documents — undo the app's fixed-viewport
@@ -556,9 +560,7 @@ const docPage = (meta, body) => `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="${meta.desc}" />
-<link rel="canonical" href="https://compose.tstephen.com${meta.path}" />
-<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+${metaFor(meta.title, meta.desc, meta.path)}
 <title>${meta.title} · COMPOSE</title>
 ${lookHead}
 <style>
@@ -703,4 +705,5 @@ for (const [name, from] of fonts.files) fs.copyFileSync(from, path.join(OUT, 'pb
 for (const f of ['ibm-plex-mono', 'spectral']) fs.copyFileSync(path.join('node_modules', '@fontsource', f, 'LICENSE'), path.join(OUT, 'pb_public', 'fonts', f + '-LICENSE.txt'));
 write(path.join('pb_public', 'manifest.json'), manifestJson);
 write(path.join('pb_public', 'icon.svg'), iconSvg);
+fs.copyFileSync(path.join('build', 'preview.png'), path.join(OUT, 'pb_public', 'preview.png'));
 console.log('\nServer templates + root instance + dash built into ' + OUT + '/');

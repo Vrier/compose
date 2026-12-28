@@ -1481,6 +1481,11 @@
   }
   // S124: a worksheet's content as one string, whatever the order of its fields,
   // to tell whether the copy on the server is still the one that was opened
+  // S223: why the server did not take a version, in words. Its own for a limit are none.
+  function saveRefusal(status, j) {
+    if (status === 429) return 'Many versions are being saved from this network at once. Wait ten minutes and try again.';
+    return (j && (j.error || j.message)) || ('Request failed (' + status + ').');
+  }
   function contentStamp(w) {
     if (!w) return null;
     let c = w.content;
@@ -1508,7 +1513,7 @@
   }
 
   window.ComposeAuthoring = {
-    STD_E_CONSTS, defaultVars, normType, typeValid, genId, emptyTree, emptyGroup, emptyState, starterText, copyText, toLink, fromLink, moveTree, wordsIn, allOps, SL_COMP_KEYS,
+    saveRefusal, STD_E_CONSTS, defaultVars, normType, typeValid, genId, emptyTree, emptyGroup, emptyState, starterText, copyText, toLink, fromLink, moveTree, wordsIn, allOps, SL_COMP_KEYS,
     openWorksheet, writeWorksheet, generateJSON, worksheetSet, placeIn, allowedOn, opsOf, idiomOf, hasBuiltInRules, hasContent, signature,
     meaningsOf, printMeaning, scopeName, writeTarget, checkTargets, routesMissing, routeIssues, checkBrackets, diagnoseTree, diagnoseRow, nearestWord, replaceWord,
     treeSpans, treePicture, treePlaces, pathAtCaret, chooseNode, joinNodes, renameNode, liftNode, dropNodes, labelsIn,
