@@ -1484,6 +1484,75 @@ const JOURNEYS = [
     await until(p, () => /“every human” is raised to S\. The trace t₁ stays/.test(document.querySelector('.dock').innerText));
   }],
 
+  // S221: what a screen reader lists as the headings of a page: one of the first level, and no level left out
+  ...['desk', 'tablet', 'phone'].map((size) => ['the headings of the pages, ' + size, size, async ({ p, base }) => {
+    const heads = async (where) => {
+      const l = await p.evaluate(() => Array.from(document.querySelectorAll('h1, h2, h3, h4, h5, h6, [role="heading"]')).filter((e) => e.getClientRects().length).map((e) => [+(e.getAttribute('aria-level') || e.tagName[1]), e.textContent.trim().slice(0, 40)]));
+      const says = where + ' has ' + JSON.stringify(l);
+      must(l.filter((x) => x[0] === 1).length === 1, 'one main heading: ' + says);
+      must(l.every((x, i) => (i ? x[0] <= l[i - 1][0] + 1 : x[0] === 1)), 'no level left out: ' + says);
+    };
+    await p.goto(base + '/');
+    await seen(p, size === 'phone' ? '.mb-home' : '.tree-wrap [data-nodeid]');
+    await heads('the first page');
+    if (size === 'phone') await p.locator('.mb-top-btn:has-text("Sign in")').first().tap();
+    else { if (size === 'tablet') { await click(p, '.tb-menu'); await click(p, '.colx-head button, .colx-back'); await still(p, '.sb-acct'); } await click(p, '.sb-acct'); await click(p, '.sb-signin-btn'); }
+    await seen(p, '.si-submit');
+    await heads('Sign in');
+    await click(p, '.si-tab:has-text("Register")');
+    await heads('Register');
+    await p.goto(base + '/');
+    await p.evaluate(async ([mail, content]) => {
+      const j = (u, b, t) => fetch(u, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, t ? { Authorization: t } : {}), body: JSON.stringify(b) }).then((r) => r.json());
+      const { code } = await (await fetch('/api/compose/instructor-code')).json();
+      await j('/api/compose/register', { email: mail, password: 'longpassword1', inviteCode: code });
+      const a = await j('/api/collections/users/auth-with-password', { identity: mail, password: 'longpassword1' });
+      await j('/api/collections/versions/records', { title: 'Headings', bundle: { compose_bundle: 1, title: 'Headings', chapters: [], worksheets: [{ key: 'h1', title: content.title, content }] } }, a.token);
+      localStorage.setItem('lc2-auth', JSON.stringify({ token: a.token, record: a.record }));
+    }, ['headings-' + size + '@example.com', JSON.parse(fs.readFileSync(path.join(EX, 'ch6.1-fa.compose.json'), 'utf8'))]);
+    await p.goto(base + '/?versions=1');
+    await seen(p, '.vd-row, .vd-card, button:has-text("Assign")');
+    await heads('My versions');
+    await p.locator('button:text-is("Share")').first().click();
+    await seen(p, '.vd-share-title');
+    await heads('the Share box');
+    await p.locator('.vd-share button:has-text("Close")').click();
+    await p.locator('button:text-is("Assign")').first().click();
+    await seen(p, '.as-item');
+    await heads('Assign & share');
+    if (size === 'phone') {
+      await p.goto(base + '/');
+      await p.locator('.mb-tab:has-text("Menu")').tap();
+      await heads('the Menu');
+      await p.locator('.mb-row:has-text("Help & about")').tap();
+      await seen(p, '.mb-push-title:has-text("Help & about")');
+      await heads('the list of Help');
+      await p.locator('.mb-row').first().tap();
+      await seen(p, '.doc-embed h1');
+      await heads('a page of Help');
+    }
+    if (size === 'desk') {
+      await p.goto(base + '/?code=' + CODES['ch6.1-fa']);
+      await click(p, '.sb-row:has-text("QR & link")');
+      await seen(p, '.vd-share-title');
+      await heads('the box of a code');
+    }
+  }]),
+
+  // S221: a sentence says at its end which reading to derive, so the head shows it whole
+  ['a long sentence over its derivation', 'desk', async ({ p, base }) => {
+    await p.setViewportSize({ width: 1366, height: 768 });
+    for (const key of ['aps3.5-relatives', 'aps4.6-adverbials', 'stalnaker-conditionals']) {
+      const all = sheet(key).groups.flatMap((g) => g.problems), long = all.reduce((a, x, i) => (x.gloss.length > all[a].gloss.length ? i : a), 0);
+      await p.goto(base + '/?code=' + CODES[key]);
+      await until(p, (n) => document.querySelectorAll('.colx-item').length === n, all.length);
+      await p.locator('.colx-item').nth(long).click();
+      await until(p, (t) => document.querySelector('.ph-gloss').textContent === t, all[long].gloss);
+      must(await p.evaluate(() => { const h = document.querySelector('.ph-gloss'); return h.scrollHeight < h.clientHeight + parseFloat(getComputedStyle(h).lineHeight) / 2; }), 'the sentence is whole: ' + all[long].gloss);
+      await fits(p, key);
+    }
+  }],
+
   // S220: the letters added with one press leave a worksheet that the check has nothing against
   ['the letters the editor adds with one press', 'desk', async ({ p, base }) => {
     await p.goto(base + '/?editor=1');
