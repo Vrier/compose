@@ -34,21 +34,30 @@ module.exports = {
     return m;
   },
 
-  // the next free code: J01, J02 … (max + 1, so a deleted judge's code is never reused)
-  nextJudgeCode: function (app) {
+  // the two kinds of judge (migration 1751700023), as filters on users and on events
+  PANEL: "judge = true && dace_tier != 'volunteer'",
+  VOLUNTEERS: "judge = true && dace_tier = 'volunteer'",
+  PANEL_EVENTS: "user.dace_tier != 'volunteer'",
+  VOLUNTEER_EVENTS: "user.dace_tier = 'volunteer'",
+  isVolunteer: function (u) { return u.getBool('judge') && u.getString('dace_tier') === 'volunteer'; },
+
+  // the next free code: J01, J02 … for the panel, V001, V002 … for volunteers (max + 1,
+  // so a deleted judge's code is used again only if it was the last)
+  nextJudgeCode: function (app, volunteer) {
+    const letter = volunteer ? 'V' : 'J';
     let max = 0;
-    for (const u of app.findRecordsByFilter('users', "judge_code != ''", '', 0, 0)) {
+    for (const u of app.findRecordsByFilter('users', 'judge_code ~ {:c}', '', 0, 0, { c: letter + '%' })) {
       const n = parseInt(u.getString('judge_code').slice(1), 10);
       if (n > max) max = n;
     }
-    return 'J' + String(max + 1).padStart(2, '0');
+    return letter + String(max + 1).padStart(volunteer ? 3 : 2, '0');
   },
 
   // give a judge a code if they have none yet (accounts made judges in the dashboard)
   ensureJudgeCode: function (app, userId) {
     const u = app.findRecordById('users', userId);
     if (u.getString('judge_code')) return u.getString('judge_code');
-    const code = module.exports.nextJudgeCode(app);
+    const code = module.exports.nextJudgeCode(app, module.exports.isVolunteer(u));
     u.set('judge_code', code);
     app.save(u);
     return code;
@@ -73,6 +82,52 @@ module.exports = {
       case 'nominal': if (resp) d.nominal = resp; else delete d.nominal; break;
     }
     return d;
+  },
+
+  // the register's rows (judges.csv and volunteers.csv have the same columns)
+  REGISTER_COLUMNS: ['judge', 'variety', 'linguist', 'consent_publish', 'joined', 'events', 'cells', 'last_activity'],
+  standing: function (app, u) {
+    const lib = module.exports;
+    let cells = 0, flagged = 0, last = '', records = 0;
+    for (const r of app.findRecordsByFilter('dace_judgements', 'user = {:u}', '', 0, 0, { u: u.id })) {
+      const d = lib.dataOf(r);
+      records++;
+      cells += Object.keys(d.r || {}).length;
+      flagged += Object.keys(d.flags || {}).length;
+      const at = lib.iso(r.get('updated'));
+      if (at > last) last = at;
+    }
+    return { cells, flagged, records, last, events: app.countRecords('dace_events', $dbx.hashExp({ user: u.id })) };
+  },
+  registerCsv: function (app, filter) {
+    const lib = module.exports, q = lib.csvq;
+    const lines = [lib.REGISTER_COLUMNS.join(',')];
+    for (const j of app.findRecordsByFilter('users', filter + " && judge_code != ''", 'judge_code', 0, 0)) {
+      const s = lib.standing(app, j);
+      lines.push([q(j.getString('judge_code')), q(j.getString('variety')), j.getBool('linguist') ? '1' : '0',
+        j.getBool('consent_publish') ? '1' : '0', q(lib.iso(j.get('created')).slice(0, 10)),
+        String(s.events), String(s.cells), q(s.last)].join(','));
+    }
+    return lines.join('\n') + '\n';
+  },
+  eventsCsv: function (app, filter, params) {
+    const lib = module.exports, codeOf = lib.codeMap(app);
+    const lines = [lib.EVENT_COLUMNS.join(',')];
+    lib.eachEvent(app, filter, params, (ev) => lines.push(lib.eventRow(ev, codeOf)));
+    return lines.join('\n') + '\n';
+  },
+  // null if the caller may read every judge's data, else { status, error } for the route to
+  // send. (e.json() itself answers null, so a helper that sent the refusal and returned what
+  // it got back would let the route go on.)
+  refusal: function (e) {
+    if (!e.auth) return { status: 401, error: 'sign in first' };
+    if (!e.auth.getBool('dace_admin')) return { status: 403, error: 'not a DACE admin' };
+    return null;
+  },
+  sendCsv: function (e, name, text) {
+    e.response.header().set('Cache-Control', 'no-store');
+    e.response.header().set('Content-Disposition', 'attachment; filename="' + name + '"');
+    return e.blob(200, 'text/csv; charset=utf-8', toBytes(text));
   },
 
   eventRow: function (ev, codeOf) {
@@ -110,10 +165,10 @@ module.exports = {
   },
 
   // cell (verb|feature) → { verb, feature, values: { <email>: response } } over every
-  // judge's current responses (cache v2); cant_judge is not a value to agree on
+  // panel judge's current responses (cache v2); cant_judge is not a value to agree on
   agreementCells: function (app) {
     const lib = module.exports;
-    const judges = app.findRecordsByFilter('users', 'judge = true', 'email', 0, 0);
+    const judges = app.findRecordsByFilter('users', lib.PANEL, 'email', 0, 0);
     const cells = {};
     for (const j of judges) {
       const recs = app.findRecordsByFilter('dace_judgements', 'user = {:u}', '', 0, 0, { u: j.id });

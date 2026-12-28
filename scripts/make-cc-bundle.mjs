@@ -39,7 +39,7 @@ const exercises = chKeys.map((key) => {
 const bundle = {
   compose_bundle: 1,
   title: 'Coppock & Champollion: Invitation to Formal Semantics',
-  authors: 'Elizabeth Coppock & Lucas Champollion',
+  authors: 'Exercises after Elizabeth Coppock & Lucas Champollion. Unofficial: the authors and the publisher have not endorsed them.',
   chapters: CHAPTERS,
   exercises,
 };

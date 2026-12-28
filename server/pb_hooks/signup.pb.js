@@ -24,8 +24,8 @@ routerAdd('POST', '/api/compose/register', (e) => {
 
   let code = null;
   try {
-    // judge codes (migration 1751700008) are for /api/dace/register only
-    code = $app.findFirstRecordByFilter('invite_codes', 'code = {:c} && active = true && judge != true', { c: inviteCode });
+    // judge codes (migration 1751700008) and volunteer codes (1751700023) are DACE's only
+    code = $app.findFirstRecordByFilter('invite_codes', 'code = {:c} && active = true && judge != true && volunteer != true', { c: inviteCode });
   } catch (_) { /* not found */ }
   if (!code || (code.getInt('max_uses') > 0 && code.getInt('used_count') >= code.getInt('max_uses'))) {
     return e.json(400, { error: 'Invalid invite code' });
@@ -56,7 +56,7 @@ routerAdd('POST', '/api/compose/register', (e) => {
 routerAdd('GET', '/api/compose/instructor-code', (e) => {
   let code = '';
   try {
-    code = $app.findFirstRecordByFilter('invite_codes', 'published = true && active = true && judge != true && (max_uses = 0 || used_count < max_uses)').getString('code');
+    code = $app.findFirstRecordByFilter('invite_codes', 'published = true && active = true && judge != true && volunteer != true && (max_uses = 0 || used_count < max_uses)').getString('code');
   } catch (_) { /* none is published */ }
   e.response.header().set('Cache-Control', 'no-store');
   return e.json(200, { code: code });

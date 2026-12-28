@@ -550,6 +550,8 @@ const COMPOSE_BOOKS = {
   /*if:vfh*/vfh: { name: 'von Fintel & Heim', tag: 'vF&H' },/*end:vfh*/
   papers: { name: 'Classic papers', tag: 'paper' },
 };
+// S224: said under the books wherever the app lists them
+const COMPOSE_UNOFFICIAL = 'Unofficial companions: the authors and publishers of these books and papers have not endorsed them.';
 let composeBookByKey = null;
 function composeBookOf(key) {
   if (!composeBookByKey) {
@@ -3769,6 +3771,7 @@ function App() {
                     </div>
                   );
                 });
+                if (cols.some((c) => c.family || c.id === 'papers')) out.push(<div key="unofficial" className="sb-empty-note sb-unofficial">{COMPOSE_UNOFFICIAL}</div>);
                 return out;
               })()}
               {isFullBuild && tier !== 'anon' && classes && classes.length > 0 && (
@@ -5410,6 +5413,7 @@ function App() {
                   {s.cols.map(group)}
                 </section>
               ))}
+              {!start && shelves.some((s) => MB_FAMS[s.f]) && <p className="mb-page-says mb-unofficial">{COMPOSE_UNOFFICIAL}</p>}
               {LIB.length === 0 && <div className="empty-note">No worksheets yet. Open a file, or unlock some with a code.</div>}
               {isFullBuild && tier === 'instructor' && (
                 <section className="mb-shelf" aria-label="Full library">

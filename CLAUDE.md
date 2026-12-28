@@ -151,6 +151,14 @@ are two more kinds, `reading` / `unreading` (the sentence is better on another
 reading; cached as `alt`). Agreement counts ratings within one point and never
 compares a rating with a three-point answer. Verb keys may end in a sense
 suffix (`worry.oe`).
+Since migration 1751700023 (S225) a judge is on the panel (`users.dace_tier` empty, J01 …)
+or a volunteer (`volunteer`, V001 …; `pb_hooks/dace_volunteers.pb.js`): an account with no
+email, made by `/api/dace/volunteer/join` with an `invite_codes` row that has `volunteer`
+ticked, which no other sign-up accepts. A volunteer writes `judge` events only. The routes
+for judges, `events.csv` and the agreement are the panel's alone; `PANEL`, `VOLUNTEERS`,
+`PANEL_EVENTS` and `VOLUNTEER_EVENTS` in `dace_lib.js` are the filters, and a new route
+uses one of them. In a hook `e.json()` answers null, so a helper that refuses returns the
+refusal for the route to send (`refusal`).
 
 Routes: `/` = THE app (demo worksheet + on-demand library, S13/S44);
 `/cc` `/hk` `/aps` `/vfh` `/papers` + 39 chapter pages + `/editor` = tiny REDIRECT STUBS
@@ -349,6 +357,12 @@ of `COMPOSE_COLOURS` (app.jsx), `composeColourClass` turns it into a class, and 
 `--own-*` beside the books'. A name that is not on the list is no colour. In a class the colour
 of the class goes before that of the book (`bookTint`). A new one has to be apart from the
 others and from the books in all four themes.
+
+**Unofficial (S224).** The worksheets on books and papers are companions that nobody has
+endorsed, and the site says so: under the books in the sidebar and on the phone's Home
+(`COMPOSE_UNOFFICIAL`, app.jsx), on /about, /files and in the guide, in the README, and in the
+`authors` line of each bundle. A new book or paper is covered by the same words; its bundle
+says "Exercises after …".
 
 ## The Getting Started worksheet (S181)
 
@@ -661,7 +675,8 @@ had; an id in the file is never changed, reused or handed to another sentence.
 - `limits.pb.js` holds an account to twelve progress records and keeps each with its
   owner. `drafts` is closed (migration 1751700011): nothing used it.
 - The hosted pages serve their own fonts from `/fonts/` (`ownFonts` in
-  build/assemble.mjs, from the @fontsource packages); only `dist/` and an exported
+  build/assemble.mjs, from the @fontsource packages; a page that stands by itself needs
+  `fonts.head` in its head, S224); only `dist/` and an exported
   reading still link Google's. /about, under Accounts, says what the server keeps: a
   new thing stored goes there too, and into the note under the sign-up form.
 

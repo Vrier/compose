@@ -908,6 +908,96 @@ async function main() {
   r = await req('GET', `/api/collections/users/records/${AID}`, { token: TS });
   expect('dashboard-made judge gets the next code (J03)', r.json && r.json.judge_code === 'J03', r.text.slice(0, 200));
 
+  // DACE — volunteers (migration 1751700023, dace_volunteers.pb.js)
+  {
+    const panelBefore = (await req('GET', '/api/dace/events.csv', { token: TJ, raw: true })).text;
+    const registerBefore = (await req('GET', '/api/dace/judges.csv', { token: TJ, raw: true })).text;
+    const agreementBefore = (await req('GET', '/api/dace/agreement', { token: TJ })).text;
+    const join = (body) => req('POST', '/api/dace/volunteer/join', { body: Object.assign({ code: 'DACE-VOL', nickname: 'Wren', variety: 'Irish English', linguist: false, adult: true, consent: 'suite-1' }, body) });
+    r = await join({});
+    expect('nobody can join while there is no volunteer code', r.status === 400 && /not taking volunteers/.test(r.text), r.text);
+    r = await req('POST', '/api/collections/invite_codes/records', { token: TS, body: { code: 'DACE-VOL', note: 'suite volunteers', max_uses: 0, used_count: 0, active: true, volunteer: true } });
+    const VCODE = r.json && r.json.id;
+    expect('the administrator makes a volunteer code', r.status === 200, r.text.slice(0, 160));
+    r = await join({ code: 'DACE-SUITE' });
+    expect('a judge code makes no volunteer', r.status === 400, r.text);
+    r = await req('POST', '/api/dace/register', { body: { email: 'v@suite.org', password: 'judgepass1234', inviteCode: 'DACE-VOL' }, ip: '10.8.0.2' });
+    contains('a volunteer code makes no panel judge', r.text, 'Invalid judge code');
+    r = await req('POST', '/api/compose/register', { body: { email: 'v@suite.org', password: 'judgepass1234', inviteCode: 'DACE-VOL' }, ip: '10.8.0.1' });
+    contains('nor an instructor', r.text, 'Invalid invite code');
+    for (const [why, body] of [['no nickname', { nickname: ' ' }], ['an email address for a nickname', { nickname: 'a@b.org' }], ['no variety', { variety: '' }], ['a minor', { adult: false }], ['no consent', { consent: '' }]]) {
+      r = await join(body);
+      expect('joining is refused: ' + why, r.status === 400, r.text);
+    }
+    const signIn = async (key) => {
+      const [id, ...rest] = key.split('-');
+      return req('POST', '/api/collections/users/auth-with-password', { body: { identity: 'v-' + id.toLowerCase() + '@volunteer.invalid', password: rest.join('') } });
+    };
+    r = await join({ consent_publish: true });
+    expect('a volunteer joins and is given a key', r.status === 200 && /^[A-Z2-9]{8}(-[A-Z2-9]{4}){3}$/.test(r.json.key), r.text);
+    const V1 = (await signIn(r.json.key)).json;
+    expect('the key signs in', !!(V1 && V1.token) && V1.record.judge === true && V1.record.dace_tier === 'volunteer' && V1.record.judge_code === 'V001' && V1.record.role === 'student' && V1.record.dace_admin === false && V1.record.nickname === 'Wren' && V1.record.dace_consent === 'suite-1', JSON.stringify(V1).slice(0, 400));
+    // a class joins at the same moment: a code each
+    const klass = await Promise.all(Array.from({ length: 12 }, (_, i) => join({ nickname: 'Class ' + i })));
+    r = await req('GET', '/api/dace/volunteers', { token: TJ });
+    const vs = (r.json && r.json.volunteers) || [];
+    expect('twelve who join together get a code each', klass.every((x) => x.status === 200) && vs.length === 13 && new Set(vs.map((x) => x.judge_code)).size === 13 && vs[12].judge_code === 'V013', r.text.slice(0, 300));
+    r = await req('GET', '/api/collections/invite_codes/records/' + VCODE, { token: TS });
+    expect('and the code counts them', r.json.used_count === 13, r.json.used_count);
+    const V2 = (await signIn(klass[0].json.key)).json;
+
+    // what a volunteer may do
+    const v1 = (body) => evt(V1.token, V1.record.id, body), v2 = (body) => evt(V2.token, V2.record.id, body);
+    r = await v1(J('know', 'ecm', '3'));
+    expect('a volunteer rates a card', r.status === 200, r.text.slice(0, 200));
+    await v1(J('know', 'ecm', '4')); await v1(J('know', 'comp_inf', '7', { gold: true }));
+    await v2(J('know', 'ecm', '2')); await v2(J('worry.oe', 'comp_that', 'cant_judge')); await v2(J('know', 'raising', '1')); await v2(J('know', 'raising', 'clear'));
+    for (const kind of ['note', 'sentence', 'nominal', 'flag', 'reading']) {
+      r = await v1(Object.assign({ verb: 'know', kind }, ['sentence', 'nominal'].includes(kind) ? { response: 'text' } : { feature: 'ecm', response: kind === 'note' ? 'text' : '' }));
+      expect('a volunteer writes no ' + kind + ' event', r.status === 400, r.text.slice(0, 160));
+    }
+    r = await evt(V1.token, V2.record.id, J('know', 'ecm', '5'));
+    expect('nor rates for another', r.status === 400 || r.status === 403, r.status);
+    r = await req('PATCH', '/api/collections/users/records/' + V1.record.id, { token: V1.token, body: { dace_tier: '', judge_code: 'J09', dace_admin: true, dace_consent: 'none', nickname: 'Robin' } });
+    expect('a volunteer cannot join the panel (guard), but can change the nickname', r.json && r.json.dace_tier === 'volunteer' && r.json.judge_code === 'V001' && r.json.dace_admin === false && r.json.dace_consent === 'suite-1' && r.json.nickname === 'Robin', r.text.slice(0, 300));
+    r = await req('GET', '/api/dace/volunteer/counts', { token: V1.token });
+    expect('the counts: volunteers for each sentence, one a person, no ratings', r.json && r.json.people === 2 && JSON.stringify(Object.entries(r.json.cells).sort()) === JSON.stringify([['know|comp_inf:base@1', 1], ['know|ecm:base@1', 2], ['worry.oe|comp_that:base@1', 1]]), r.text);
+    r = await req('GET', '/api/dace/volunteer/counts', { token: TJ2 });
+    expect('the counts are not for a panel judge', r.status === 403, r.status);
+
+    // kept apart from the panel
+    expect('events.csv is the panel\'s alone', (await req('GET', '/api/dace/events.csv', { token: TJ, raw: true })).text === panelBefore);
+    expect('judges.csv too', (await req('GET', '/api/dace/judges.csv', { token: TJ, raw: true })).text === registerBefore);
+    expect('and the agreement', (await req('GET', '/api/dace/agreement', { token: TJ })).text === agreementBefore);
+    r = await req('GET', '/api/dace/judges', { token: TJ });
+    expect('and the list of judges', r.json.judges.every((x) => /^J/.test(x.judge_code)), r.text.slice(0, 300));
+    r = await req('GET', '/api/dace/volunteer-events.csv', { token: TJ, raw: true });
+    const vrows = r.text.trim().split('\n');
+    expect('volunteer-events.csv has theirs', vrows[0] === HEAD && vrows.length === 8 && vrows.slice(1).every((x) => /^[a-z0-9]+,V\d{3},/.test(x)), r.text.slice(0, 300));
+    r = await req('GET', '/api/dace/volunteers.csv', { token: TJ, raw: true });
+    expect('volunteers.csv: the columns of judges.csv, no nickname or address', r.text.startsWith('judge,variety,linguist,consent_publish,joined,events,cells,last_activity\nV001,Irish English,0,1,') && !/Robin|Class|@/.test(r.text), r.text.slice(0, 300));
+    for (const p of ['volunteers', 'volunteers.csv', 'volunteer-events.csv', 'events.csv', 'judges.csv']) {
+      for (const [who, token, want] of [['a volunteer', V1.token, 403], ['a judge', TJ2, 403], ['anyone', undefined, 401]]) {
+        r = await req('GET', '/api/dace/' + p, { token, raw: true });
+        expect('/api/dace/' + p + ' is refused to ' + who, r.status === want && !/V0|J0/.test(r.text), r.status + ' ' + r.text.slice(0, 120));
+      }
+    }
+    r = await req('PATCH', '/api/collections/invite_codes/records/' + VCODE, { token: TS, body: { active: false } });
+    r = await join({});
+    expect('a code switched off takes nobody', r.status === 400, r.status);
+    expect('and those who have joined go on', (await v2(J('know', 'comp_inf', '6'))).status === 200);
+
+    // withdrawing takes the ratings too
+    r = await req('POST', '/api/dace/volunteer/withdraw', { token: V1.token, body: {} });
+    expect('withdrawing has to be confirmed', r.status === 400, r.status);
+    r = await req('POST', '/api/dace/volunteer/withdraw', { token: TJ2, body: { confirm: true } });
+    expect('a panel judge cannot withdraw that way', r.status === 403, r.status);
+    r = await req('POST', '/api/dace/volunteer/withdraw', { token: V1.token, body: { confirm: true } });
+    const gone = await req('GET', '/api/collections/dace_events/records?filter=' + encodeURIComponent("user='" + V1.record.id + "'"), { token: TS });
+    const after = (await req('GET', '/api/dace/volunteer-events.csv', { token: TJ, raw: true })).text;
+    expect('a volunteer withdraws, and the ratings go', r.status === 200 && gone.json.totalItems === 0 && !after.includes(',V001,') && after.includes(',' + V2.record.judge_code + ','), r.text + after.slice(0, 200));
+  }
+
   // ---- feedback (S121): open to anyone, read by the administrator only
   const fb = (body, token) => req('POST', '/api/compose/feedback', { body, token });
   r = await fb({ kind: 'problem', message: '  The tree is cut off.  ', email: 'reader@suite.org', context: { sheet: 'hk1-conventions', layout: 'phone', secret: 'x', version: 7 } });
@@ -943,7 +1033,7 @@ async function main() {
   contains('/feedback opens the form in the app', r.text, '/?feedback=1');
   r = await req('GET', '/api/settings', { token: TS });
   const limits = ((r.json && r.json.rateLimits && r.json.rateLimits.rules) || []).map((x) => x.label + ' ' + x.maxRequests + '/' + x.duration);
-  expect('the limits in force before are kept, and the new ones are added', ['*:auth 8/60', 'POST /api/compose/register 5/60', 'POST /api/compose/register-student 40/60', 'POST /api/compose/redeem 40/60', 'versions:create 40/600', 'versions:update 60/60', 'progress:create 120/600', 'POST /api/dace/register 5/60', 'POST /api/compose/feedback 10/60', 'POST /api/whos/games 10/60', 'POST /api/whos/daily 20/60', 'POST /api/compose/change-password 5/60', 'POST /api/compose/delete-account 5/60', 'users:authWithPassword 40/60', 'users:authRefresh 120/60', 'POST /api/compose/study/events 300/60', 'POST /api/compose/study/withdraw 10/60'].every((x) => limits.includes(x)) && limits.length === 17 && r.json.rateLimits.enabled, limits.join(', '));
+  expect('the limits in force before are kept, and the new ones are added', ['*:auth 8/60', 'POST /api/compose/register 5/60', 'POST /api/compose/register-student 40/60', 'POST /api/compose/redeem 40/60', 'versions:create 40/600', 'versions:update 60/60', 'progress:create 120/600', 'POST /api/dace/register 5/60', 'POST /api/compose/feedback 10/60', 'POST /api/whos/games 10/60', 'POST /api/whos/daily 20/60', 'POST /api/compose/change-password 5/60', 'POST /api/compose/delete-account 5/60', 'users:authWithPassword 40/60', 'users:authRefresh 120/60', 'POST /api/compose/study/events 300/60', 'POST /api/compose/study/withdraw 10/60', 'POST /api/dace/volunteer/join 40/60'].every((x) => limits.includes(x)) && limits.length === 18 && r.json.rateLimits.enabled, limits.join(', '));
   const sent = [];
   for (let i = 0; i < 12; i++) sent.push((await fb({ message: 'again ' + i })).status);
   expect('a flood of messages is stopped (429)', sent.includes(429), sent.join(' '));

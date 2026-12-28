@@ -1,10 +1,11 @@
 /* ===========================================================================
    COMPOSE — the ONE canonical version string (S8/W9).
-   1.6.0 (S124-S223, 2026-12-31): the stable release.
+   1.6.0 (S124-S225, 2026-12-31): the stable release.
      Library: Coppock & Champollion on the authors' draft of September 2026, to
        chapter 13; Altshuler, Parsons & Schwarzschild for chapters 3 to 5 in the
        book's own system; six more classic papers; reading notes for every
-       worksheet; 74 worksheets, 809 derivations.
+       worksheet; 74 worksheets, 809 derivations. The site says that no author or
+       publisher has endorsed the companions.
      Deriving: a card that explains what is pointed at, a word lit with its entry
        and a target with its words, raising on a phone and only to the clauses over
        a phrase, a long sentence shown whole over its tree and in the lists, a gap for each place of a
@@ -29,7 +30,7 @@
        the site and its backup; a new version is shown at the next visit, an
        earlier one can be put back by hand, and the app opens from the browser's
        copy while the server restarts; one main heading on every page;
-       a picture beside a link to the site.
+       a picture beside a link to the site; every page in the site's own type.
      Checks: twenty-eight suites, and the site in three browser engines.
    1.5.0 (S83-S123, 2026-12-22): the version of the arXiv paper.
      Library: a companion to Altshuler, Parsons & Schwarzschild in the book's

@@ -167,6 +167,7 @@ const aboutPage = `<!DOCTYPE html>
 <title>About COMPOSE</title>
 ${lookHead}
 ${metaFor('About COMPOSE', 'What COMPOSE is, how to cite it, and the full library of hosted formal-semantics problem sets.', '/about/')}
+${fonts.head}
 <style>
 ${safe(parts.css)}
 /* doc pages are normal scrolling documents — undo the app's fixed-viewport
@@ -283,6 +284,9 @@ rules from the notes, with sentences and instructions of their own.
 short attributed quotes (from the papers or published presentations of them),
 the papers' own numbered definitions, and explicitly flagged notes on how this
 implementation renders them.</p>
+<p id="unofficial"><b>The companions are unofficial.</b> The worksheets and notes on these
+textbooks and papers are COMPOSE's own. The authors and publishers of the books and
+papers have not endorsed them, and any mistake in them is COMPOSE's.</p>
 <p>COMPOSE is inspired by the <a href="http://lambdacalculator.com/">Lambda
 Calculator</a> (Champollion, Tauberer &amp; Romero), the classic teaching tool of
 this tradition.</p>
@@ -441,6 +445,7 @@ const filesPage = `<!DOCTYPE html>
 ${metaFor('Files &amp; site map · COMPOSE', 'Download COMPOSE worksheets and textbook bundles (.compose.json), and find every page on the site.', '/files/')}
 <title>Files &amp; site map · COMPOSE</title>
 ${lookHead}
+${fonts.head}
 <style>
 ${safe(parts.css)}
 /* doc pages are normal scrolling documents — undo the app's fixed-viewport
@@ -475,6 +480,9 @@ you unlock a collection with a code. Load one by hand on the starter page,
 adapt it in the <a href="/editor/">worksheet editor</a> (no account needed), or
 use it as the template for your own set. The format is documented in
 <a href="https://github.com/Vrier/compose/blob/main/compose/FORMAT.md">FORMAT.md</a>.</p>
+
+<p>The worksheets on textbooks and papers are unofficial companions. The authors and
+publishers have not endorsed them (<a href="/about/#unofficial">more</a>).</p>
 
 <h3>Whole-book bundles</h3>
 <table class="files-table"><thead><tr><th>File</th><th>Contents</th></tr></thead><tbody>
@@ -563,6 +571,7 @@ const docPage = (meta, body) => `<!DOCTYPE html>
 ${metaFor(meta.title, meta.desc, meta.path)}
 <title>${meta.title} · COMPOSE</title>
 ${lookHead}
+${fonts.head}
 <style>
 ${safe(parts.css)}
 /* doc pages are normal scrolling documents — undo the app's fixed-viewport
