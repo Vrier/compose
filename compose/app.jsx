@@ -2443,8 +2443,14 @@ function App() {
       // version's empties the store, so what the visit opened is asked for once
       // more, through the worker, and kept for offline use
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        const fonts = performance.getEntriesByType('resource').map((r) => new URL(r.name)).filter((u) => u.origin === window.location.origin && u.pathname.startsWith('/fonts/')).map((u) => u.pathname);
-        [window.location.pathname].concat(composeReadUnlocked().map((k) => '/files/worksheets/' + k + '.compose.json'), fonts).forEach((u) => { fetch(u).catch(() => {}); });
+        // S219: a code may be a chapter's or a book's, which is no file; what such a
+        // visit has opened is among what the page has loaded, or is on its way
+        const asked = new Set(), ask = (u) => { if (!asked.has(u)) { asked.add(u); fetch(u).catch(() => {}); } };
+        const take = (list) => list.forEach((r) => { try { const u = new URL(r.name); if (u.origin === window.location.origin && (u.pathname.startsWith('/fonts/') || u.pathname.startsWith('/files/worksheets/'))) ask(u.pathname); } catch (e) {} });
+        ask(window.location.pathname);
+        composeReadUnlocked().filter((k) => { const e = composeCuratedByKey(k); return !e || e.kind === 'worksheet'; }).forEach((k) => ask('/files/worksheets/' + k + '.compose.json'));
+        take(performance.getEntriesByType('resource'));
+        try { const late = new PerformanceObserver((l) => take(l.getEntries())); late.observe({ type: 'resource' }); setTimeout(() => late.disconnect(), 10000); } catch (e) {}
       }, { once: true });
       navigator.serviceWorker.register('/sw.js').catch(() => {});
       const link = document.createElement('link');

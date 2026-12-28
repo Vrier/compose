@@ -174,7 +174,8 @@ push to `main` → GitHub Actions runs every suite of `npm test` and the browser
 suite → SSH → `deploy/deploy.sh` with the commit tested (S149: that commit goes up and
 no other, and never over a later one; fetch, build, restart, `deploy/health.sh`) →
 a comparison of the live page with the build. A server that does not answer
-turns the run red (S122). PB data lives in
+turns the run red (S122). `deploy.sh --back <commit>` puts an earlier commit up by hand
+(S219, DEPLOY.md §9). PB data lives in
 `/srv/compose-data`, never touched by deploys; nightly PB zips + Hetzner
 Backups (restore drill passed 2026-07-11, `deploy/restore-drill.sh`), looked at every
 morning by `.github/workflows/watch.yml`, which opens an issue when the site does not
@@ -202,6 +203,12 @@ compared without regard to capitals (`email:lower`), in every hook that looks on
   to PocketBase's own handler.
 - Progress that does not reach the account is sent again by itself (`syncTry`, app.jsx); a
   notice and the account's row say so meanwhile.
+- The worker (`swJs`, build/server.mjs) asks the server for the app and a worksheet each time
+  (`cache: 'no-cache'`, S219): the pages say nothing of how long they hold, and a browser
+  left to itself shows the app from before a release for a tenth of its age. It keeps a copy
+  once the whole of it is here (`keep`). What the page had loaded before the worker took
+  over, or had on its way, is asked for again (`controllerchange`, app.jsx): a chapter's or
+  a book's code is no file.
 
 ## Hosted V1 build (multi-session)
 
@@ -1067,6 +1074,12 @@ editor's model; `editor.jsx` is its views.
 - `test/authoring.mjs` (in `npm test`) round-trips every library worksheet,
   compares the switches with the rules the app applies, and checks every message
   and that its repair repairs.
+- **Nothing goes by the order of a file's keys** (S219). Host & get code, the editor's save
+  and the bundles of /files send a worksheet as an object, and PocketBase stores an object
+  with its keys in alphabetical order. A letter declared at two types was read by whichever
+  came last, so the server refused what the app had read. `LCFormat.twiceDeclared` finds
+  such a letter: `parseJSON` reports it as an error, the editor's check says so
+  (`twotypes`), and `test/server.mjs` hosts every published worksheet and bundle as an object.
 
 ## The notes of a version (S192)
 
@@ -1111,7 +1124,8 @@ the page fails it.
   runs some of it, and `COMPOSE_SHOTS=<dir>` keeps a picture of what failed.
 - The answers typed come from the engine (`stepsOf`), so a new worksheet needs
   nothing here. Wait for something to appear, never for a time; the tree glides after
-  a step, so take a position with `still`.
+  a step, so take a position with `still`. `until` asks an async condition again until it
+  holds (S219): `waitForFunction` by itself takes the promise for true and goes on at once.
 - WebKit on Linux is not Safari on a phone: that is still checked by hand.
 - The Accessibility page quotes `scripts/a11y-*.py` with a date and a browser. After a
   change to the derive view run them (`python scripts/a11y-audit.py <address>/cc/`) and

@@ -82,7 +82,11 @@ async function still(p, sel) {
   for (let i = 0; i < 60; i++) { const b = await p.locator(sel).first().boundingBox(); if (b && was && Math.abs(b.x - was.x) + Math.abs(b.y - was.y) < 0.5) return b; was = b; await p.waitForTimeout(120); }
   throw new Error(sel + ' does not come to rest');
 }
-const until = (p, fn, arg) => p.waitForFunction(fn, arg);
+// S219: waitForFunction takes the promise of an async condition for true and goes on at
+// once, so such a one is asked again until it holds
+const until = (p, fn, arg) => (fn.constructor.name !== 'AsyncFunction' ? p.waitForFunction(fn, arg) : (async () => {
+  for (const end = Date.now() + 15000; !(await p.evaluate(fn, arg));) { if (Date.now() > end) throw new Error('not reached: ' + String(fn).slice(0, 90)); await p.waitForTimeout(50); }
+})());
 const fits = async (p, where) => must(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), where + ' is wider than the screen');
 const openSheet = async (p, base, key) => { await p.goto(base + '/?code=' + CODES[key]); await until(p, (c) => (localStorage.getItem('lc2-unlocked') || '').includes(c), CODES[key]); };
 // the same on a phone, at the exercise whose row has the text
@@ -2887,6 +2891,36 @@ const JOURNEYS = [
     await context.setOffline(false);
     await click(p, '.sidebar button:has-text("Tensed Modals")');
     await seen(p, '.colx-title:has-text("Tensed Modals")');
+    checks++;
+  }, { engines: ['chromium'], offline: true, expects: /ERR_INTERNET_DISCONNECTED|Failed to load resource/ }],
+
+  // S219: what the worker fetches is asked of the server again, so that a page or a worksheet
+  // that has changed there is not answered from the browser's own store. A file as old as
+  // this one counts as fresh for weeks where nothing says otherwise.
+  ['a worksheet that has changed on the server', 'desk', async ({ p, base }) => {
+    const file = path.join(SERVER, 'pb_public', 'files', 'worksheets', 'zz-s219.compose.json'), ago = (days) => new Date(Date.now() - days * 864e5);
+    const put = (text, days) => { fs.writeFileSync(file, text); fs.utimesSync(file, ago(days), ago(days)); };
+    try {
+      put('{"was":1}', 400);
+      await p.goto(base + '/');
+      await seen(p, '.tree-wrap [data-nodeid]');
+      await until(p, () => !!navigator.serviceWorker.controller);
+      const read = () => p.evaluate(() => fetch('/files/worksheets/zz-s219.compose.json').then((r) => r.text()));
+      must(await read() === '{"was":1}', 'the file is read');
+      put('{"now":2}', 300);
+      must(await read() === '{"now":2}', 'the file as it is now is read, where the browser had kept the one before');
+    } finally { fs.rmSync(file, { force: true }); }
+  }, { engines: ['chromium'], offline: true }],
+
+  // S219: a chapter's code is no file to ask for, and the worksheet it opens is kept
+  ['a chapter opened by its link, kept for a visit without a connection', 'desk', async ({ p, base, context }) => {
+    await p.goto(base + '/?code=' + CODES['cc/ch6']);
+    await seen(p, '.colx-title:has-text("Function Application")');
+    await until(p, async (k) => !!(await caches.match('/')) && !!(await caches.match('/files/worksheets/' + k + '.compose.json')), 'ch6.1-fa');
+    await context.setOffline(true);
+    await p.goto(base + '/');
+    await seen(p, '.tree-wrap [data-nodeid]');
+    await context.setOffline(false);
     checks++;
   }, { engines: ['chromium'], offline: true, expects: /ERR_INTERNET_DISCONNECTED|Failed to load resource/ }],
 

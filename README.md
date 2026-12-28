@@ -15,15 +15,15 @@ app, one address. It opens with a sample worksheet; the whole built-in
 library loads on demand through fixed six-character **unlock codes** (typed
 into the app, or carried by `/?code=…` links and QR codes), with no login, no
 install; progress lives in the browser, in one store. Navigation is a left
-sidebar (worksheets, recents, author, display, help, account) with a ⌘K
-command palette; a phone opens on Home, from which one goes into a worksheet
+sidebar (the exercise in hand, a search and the library, and at its foot
+progress, help, settings and the account) with a ⌘K command palette; a phone opens on Home, from which one goes into a worksheet
 and into an exercise. Accounts are
 optional: a free student account syncs progress across devices and redeems
 class codes; anyone who teaches can make an instructor account.
 
 | Entry point | Contents |
 |---|---|
-| [compose.tstephen.com](https://compose.tstephen.com) | the app: demo worksheet, unlock codes, the editor (sidebar → Author), the whole library on demand |
+| [compose.tstephen.com](https://compose.tstephen.com) | the app: demo worksheet, unlock codes, the whole library on demand, and the editor (at [`/?editor=1`](https://compose.tstephen.com/?editor=1), or sidebar → For instructors once signed in as an instructor) |
 | [`/?code=KT6WF4`](https://compose.tstephen.com/?code=KT6WF4) | Coppock & Champollion, *Invitation to Formal Semantics*, all worksheets (per-chapter codes in the guide) |
 | [`/?code=CETGZ4`](https://compose.tstephen.com/?code=CETGZ4) | Heim & Kratzer, *Semantics in Generative Grammar*, all worksheets |
 | [`/?code=JEF75G`](https://compose.tstephen.com/?code=JEF75G) | Altshuler, Parsons & Schwarzschild, *A Course in Semantics*, chapters 3–5 |
@@ -61,7 +61,7 @@ with messages naming the exact location.
 Hosted pages are a PWA: a version you have visited keeps working without
 connectivity (conference wifi, trains), and live edits still propagate the
 next time you are online. There is also a **Scratchpad**
-page (sidebar → Author) for free composition with an ad-hoc lexicon, with no
+page (sidebar → For instructors) for free composition with an ad-hoc lexicon, with no
 worksheet, no target.
 
 ## Offline / single-file builds
@@ -87,9 +87,10 @@ built-in library) that run from a double-click with no server at all.
 ## Development
 
     npm install
-    npm test              # regression + schema + latex + notes suites (+ the live
-                          # server suite if the PocketBase binary is present:
-                          # bash server/get-pocketbase.sh)
+    npm test              # every suite; the last one runs the server and needs the
+                          # PocketBase binary: bash server/get-pocketbase.sh
+    npm run test:browser  # the site in three browser engines, once
+                          # npx playwright install chromium firefox webkit
     npm run build         # offline single-file builds → dist/
     npm run build:server  # server templates, root instance, dash, about → server/
 

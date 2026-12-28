@@ -7408,6 +7408,19 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   // sibling module. The require branch is never evaluated in browsers.
   const E = (typeof window !== 'undefined') ? window.LC : (typeof require === 'function' ? require : module.require)('./engine.js');
 
+  /* S219: the letters a map of declarations gives two types, each with the two as
+     they print, in an order that does not depend on the map's. */
+  function twiceDeclared(map) {
+    const at = {}, out = [];
+    for (const typeStr in (map || {})) {
+      let ty; try { ty = E.typeToStr(E.parseType(String(typeStr).replace(/⟨/g, '<').replace(/⟩/g, '>').trim())); } catch (e) { continue; }
+      for (const sym of expandList(String(map[typeStr]))) {
+        if (at[sym] === undefined) at[sym] = ty;
+        else if (at[sym] !== ty && !out.some((d) => d.sym === sym)) out.push({ sym, types: [at[sym], ty].sort() });
+      }
+    }
+    return out.sort((a, b) => (a.sym < b.sym ? -1 : 1));
+  }
   /* ---- list / range expansion: "a-o", "x-z", bare tokens ---------------- */
   function expandList(str) {
     const out = [];
@@ -7784,7 +7797,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       ? 'Function Composition needs one sister of type ⟨β,γ⟩ and the other of type ⟨α,β⟩.'
       : 'Function Composition combines exactly two sisters; this node has ' + children.length + '.' });
   }
-  // S148: Extensionalizing Function Application (compose/docs/VON-FINTEL-HEIM.md), offered only on a worksheet that asks for it: a sister of
+  // S148: Extensionalizing Function Application, offered only on a worksheet that asks for it: a sister of
   // type ⟨s,⟨σ,τ⟩⟩ is applied to the world of evaluation and then to the other,
   // of type σ. It undoes an intension where IFA makes one.
   function tryEFA(l, r) {
@@ -9394,6 +9407,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
         if (containsProd(ty)) { diag('warn', dpath + '["' + typeStr + '"]', 'product types are not supported in declarations: skipped (left to inference)'); continue; }
         for (const sym of expandList(map[typeStr])) { set.typeEnv[sym] = ty; if (isConst) set.constEnv[sym] = ty; }
       }
+      // S219: which of two types holds would go by the order of the file's keys, and a
+      // server that stores the file may put them in another order
+      for (const d of twiceDeclared(map)) diag('error', dpath, '"' + d.sym + '" is declared at two types, ' + d.types.join(' and ') + ': a letter has one type');
     };
     applyDecls(dom.constants, true, 'domain.constants');
     applyDecls(dom.variables, false, 'domain.variables');
@@ -9955,7 +9971,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   }
 
   // Universal module footer (W13f): mirror of engine.js.
-  const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, solveShifted, applicable, candidateRules, inferType, expandList, refreshVars, SHIFTERS, shiftersOf, shifterOf, readOwnShift, readShiftType, matchType, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, applyQR, derivationToLaTeX,
+  const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, solveShifted, applicable, candidateRules, inferType, expandList, twiceDeclared, refreshVars, SHIFTERS, shiftersOf, shifterOf, readOwnShift, readShiftType, matchType, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, applyQR, derivationToLaTeX,
     // the aps idiom (S86)
     candidateRulesFor, slLeaf, slOrders, slWhyNot, slWords, slIndexed, slFeature, leafText, sameSL, slCategory, slKind, SL_CAT_NAME, SL_CAT_SHORT, SL_RULES, raisableSL, raisedSL, toRaiseSL, landingSitesSL, applyQRSL, islandCrossedSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
     // Lambda Calculator files (S91)
@@ -14194,6 +14210,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       const out = [];
       if (!set) return put({ title: true }, [{ kind: 'unread', level: 'error', msg: 'The worksheet could not be read.' }]);
       if (!text(state.title)) out.push(...put({ title: true }, [{ kind: 'notitle', level: 'warn', msg: 'The worksheet has no title. Students see “Custom Exercise”.' }]));
+      // S219: a letter with two types is read by the order of the file's keys, which a hosted copy does not keep
+      const dom = writeWorksheet(state).domain || {};
+      for (const d of F.twiceDeclared(dom.variables).concat(F.twiceDeclared(dom.constants))) out.push(...put({ title: true }, [{ kind: 'twotypes', level: 'error', msg: 'The letter ' + code(d.sym) + ' is declared at two types, ' + code(d.types[0]) + ' and ' + code(d.types[1]) + '. Give it one type, or the server refuses the worksheet.' }]));
       state.lex.forEach((row, i) => {
         if (text(row.den) && !text(row.word)) out.push(...put({ row: i }, [{ kind: 'noword', level: 'warn', msg: 'An entry has no word, so the worksheet leaves it out: ' + code(text(row.den)) + '.' }]));
         else out.push(...put({ row: i }, [diagnoseRow(row, i, state.lex, set)]));
@@ -25418,11 +25437,32 @@ function App() {
     if (!hosted2 || !("serviceWorker" in navigator) || !(window.location.protocol === "https:" || window.location.hostname === "localhost")) return;
     try {
       navigator.serviceWorker.addEventListener("controllerchange", () => {
-        const fonts = performance.getEntriesByType("resource").map((r) => new URL(r.name)).filter((u) => u.origin === window.location.origin && u.pathname.startsWith("/fonts/")).map((u) => u.pathname);
-        [window.location.pathname].concat(composeReadUnlocked().map((k) => "/files/worksheets/" + k + ".compose.json"), fonts).forEach((u) => {
-          fetch(u).catch(() => {
-          });
+        const asked = /* @__PURE__ */ new Set(), ask = (u) => {
+          if (!asked.has(u)) {
+            asked.add(u);
+            fetch(u).catch(() => {
+            });
+          }
+        };
+        const take = (list) => list.forEach((r) => {
+          try {
+            const u = new URL(r.name);
+            if (u.origin === window.location.origin && (u.pathname.startsWith("/fonts/") || u.pathname.startsWith("/files/worksheets/"))) ask(u.pathname);
+          } catch (e) {
+          }
         });
+        ask(window.location.pathname);
+        composeReadUnlocked().filter((k) => {
+          const e = composeCuratedByKey(k);
+          return !e || e.kind === "worksheet";
+        }).forEach((k) => ask("/files/worksheets/" + k + ".compose.json"));
+        take(performance.getEntriesByType("resource"));
+        try {
+          const late = new PerformanceObserver((l) => take(l.getEntries()));
+          late.observe({ type: "resource" });
+          setTimeout(() => late.disconnect(), 1e4);
+        } catch (e) {
+        }
       }, { once: true });
       navigator.serviceWorker.register("/sw.js").catch(() => {
       });

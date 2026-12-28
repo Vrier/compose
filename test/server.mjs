@@ -546,6 +546,22 @@ async function main() {
   contains('worksheet file serves as JSON', r.text, '"compose": 1');
   r = await req('GET', '/files/heim-kratzer.compose-bundle.json', { raw: true });
   contains('bundle file serves', r.text, '"compose_bundle": 1');
+  // S219 — the server takes every published worksheet and bundle as the app and /files
+  // send them, as an object, whose keys PocketBase stores in an order of its own
+  {
+    const { isHeld } = await import(pathToFileURL(path.join(ROOT, 'build', 'curated-map.mjs')).href);
+    const exd = path.join(ROOT, 'compose', 'exercises'), refused = [];
+    const host = async (title, bundle) => {
+      const v = await req('POST', '/api/collections/versions/records', { token: TA, body: { title, bundle } });
+      if (v.status !== 200) refused.push(title + ': ' + ((v.json && v.json.message) || v.status));
+      else await req('DELETE', `/api/collections/versions/records/${v.json.id}`, { token: TA });
+    };
+    const sheets = fs.readdirSync(exd).filter((f) => f.endsWith('.compose.json') && !isHeld(f));
+    for (const f of sheets) { const key = f.replace('.compose.json', ''); await host(key, bundleOf([{ key, title: key, content: JSON.parse(fs.readFileSync(path.join(exd, f), 'utf8')) }])); }
+    const bundles = fs.readdirSync(path.join(SERVER, 'pb_public', 'files')).filter((f) => f.endsWith('.compose-bundle.json'));
+    for (const f of bundles) await host(f, JSON.parse(fs.readFileSync(path.join(SERVER, 'pb_public', 'files', f), 'utf8')));
+    expect('every published worksheet and bundle can be hosted as an object (' + sheets.length + ' and ' + bundles.length + ')', sheets.length > 70 && bundles.length >= 3 && !refused.length, refused.join(' | '));
+  }
   r = await req('GET', '/guide/', { raw: true });
   contains('/guide serves the instructor guide (S17)', r.text, 'Instructor guide');
   contains('/guide embeds screenshots', r.text, '/guide/student-view.jpg');
@@ -1356,6 +1372,10 @@ async function main() {
     is('and that one can be tried again', deploy(four), 0, four, 'four');
     const five = commit('five');
     is('by hand, with no commit, the newest on main', deploy(), 0, five, 'five');
+    // S219 — going back by hand, when what is live is broken
+    is('--back puts an earlier one up over a later', deploy('--back', three), 0, three, 'three');
+    is('and the newest goes up again after it', deploy(five), 0, five, 'five');
+    is('--back without a commit changes nothing', deploy('--back'), 1, null, '');
     git(up, 'checkout', '-q', '-b', 'aside', one);
     const aside = commit('aside');
     git(srv, 'fetch', '-q', 'origin', 'aside');

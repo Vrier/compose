@@ -522,6 +522,12 @@ let taken = 0, refused = 0;
   is('a tree that stops', (w) => { w.exercises[0].items.push({ id: 'e', tree: '[.S runs runs ]' }); }, ['ruleoff@{"tree":[0,1]}']);
   is('no tree at all', (w) => { w.exercises[0].items = []; }, ['noexercise@{"group":0}']);
   is('an exercise with none', (w) => { w.exercises.push({ id: 'b', title: 'B', items: [] }); }, ['empty@{"group":1}']);
+  is('a letter at two types', (w) => { w.domain.variables = { e: 'x', '<e,t>': 'P Q', '<<e,t>,t>': 'Q' }; }, ['twotypes@{"title":true}']);
+  { // S219: the reader says so too, and the same whichever key comes first, since a hosted copy has them in the server's order
+    const says = (vars) => F.parseJSON(Object.assign(j(), { domain: { variables: vars } }), 'T', { collect: true }).diagnostics.filter((d) => d.level === 'error').map((d) => d.path + ' ' + d.message).join(';');
+    const a = says({ '<e,t>': 'P Q', '<<e,t>,t>': 'Q' }), b = says({ '<<e,t>,t>': 'Q', '<e,t>': 'P Q' });
+    ok(a === b && /"Q" is declared at two types/.test(a) && !says({ '<e,t>': 'P Q', 'et': 'Q' }) && !says({ '<e,t>': 'P Q' }), 'a letter at two types is an error of the file, in either order', a + ' | ' + b);
+  }
   is('a section the notes have not', (w) => { w.exercises[0].items[0].reading = { section: '2' }; }, ['nosection@{"tree":[0,0]}'], { sections: ['1'] });
 }
 

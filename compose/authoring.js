@@ -1401,6 +1401,9 @@
       const out = [];
       if (!set) return put({ title: true }, [{ kind: 'unread', level: 'error', msg: 'The worksheet could not be read.' }]);
       if (!text(state.title)) out.push(...put({ title: true }, [{ kind: 'notitle', level: 'warn', msg: 'The worksheet has no title. Students see “Custom Exercise”.' }]));
+      // S219: a letter with two types is read by the order of the file's keys, which a hosted copy does not keep
+      const dom = writeWorksheet(state).domain || {};
+      for (const d of F.twiceDeclared(dom.variables).concat(F.twiceDeclared(dom.constants))) out.push(...put({ title: true }, [{ kind: 'twotypes', level: 'error', msg: 'The letter ' + code(d.sym) + ' is declared at two types, ' + code(d.types[0]) + ' and ' + code(d.types[1]) + '. Give it one type, or the server refuses the worksheet.' }]));
       state.lex.forEach((row, i) => {
         if (text(row.den) && !text(row.word)) out.push(...put({ row: i }, [{ kind: 'noword', level: 'warn', msg: 'An entry has no word, so the worksheet leaves it out: ' + code(text(row.den)) + '.' }]));
         else out.push(...put({ row: i }, [diagnoseRow(row, i, state.lex, set)]));
