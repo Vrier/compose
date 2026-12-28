@@ -587,6 +587,15 @@ after a choice; nothing else sets the attribute.
 (`og:image` in `metaFor`, build/server.mjs). `scripts/capture-preview.mjs <address>` makes it
 again from a derivation it works in the app: run it when the look of the tree changes.
 
+## The pictures and videos of the guide and Help (S226)
+
+`server/guide-assets/` holds them; `scripts/capture-guide.mjs`, `capture-dash.mjs` and
+`capture-walkthroughs.mjs` make them again from a local build with a throwaway database.
+The pages are opened at the site's own address, so that a link or a QR code in a picture is a
+real one, and `scripts/capture-site.mjs` answers every request from the local copy: nothing
+reaches the site. Look at each picture and at frames of each video afterwards, and read its
+caption against it.
+
 ## Releases
 
 The version is stated in `compose/version.js`, `package.json` and `CITATION.cff`, and

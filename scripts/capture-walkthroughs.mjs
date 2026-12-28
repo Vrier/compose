@@ -28,6 +28,7 @@
    (Run `npm run build:server` first so server/pb_public is current.)
    =========================================================================== */
 import puppeteer from 'puppeteer';
+import { SITE, SITE_ARGS, asSite } from './capture-site.mjs';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 
@@ -83,10 +84,11 @@ if (SIGNED) {
 const browser = await puppeteer.launch({
   headless: 'shell',
   executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined,
-  args: ['--no-sandbox', '--force-device-scale-factor=1'],
+  args: ['--no-sandbox', '--force-device-scale-factor=1', ...SITE_ARGS],
   defaultViewport: { width: 1200, height: 750 },
 });
 const page = await browser.newPage();
+await asSite(page, `http://127.0.0.1:${PORT}`);
 await page.evaluateOnNewDocument(() => { try { localStorage.setItem('lc2-force-layout', 'desktop'); } catch (e) {} });
 
 let n = 0;
@@ -243,7 +245,7 @@ async function panelToLexicon() {
 }
 
 /* ---- scenes --------------------------------------------------------------- */
-const B = `http://127.0.0.1:${PORT}`;
+const B = SITE;
 const dumpFail = async (e) => {
   console.error('SCENE FAILED:', e.message);
   try {

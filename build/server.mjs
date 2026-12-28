@@ -211,7 +211,7 @@ system: rules of translation into its symbolic logic, graded the same way.</p>
 <p>Everything lives in one app at <a href="/">compose.tstephen.com</a>. The
 starter page opens with a sample worksheet; the built-in library loads on
 demand through fixed six-character <b>unlock codes</b>. Enter one in the app
-("⊕ Unlock with a code"), or open its <code>/?code=…</code> link or QR, and
+(<b>Unlock with a code</b>), or open its <code>/?code=…</code> link or QR, and
 the collection joins your sidebar. A single worksheet can also be found by
 searching for its title, chapter or book in the app. No account needed:</p>
 <ul>
