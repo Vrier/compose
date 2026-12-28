@@ -3,7 +3,7 @@
 Worksheet companion to Manfred Krifka, "The Origins of Telicity" (in S.
 Rothstein (ed.), *Events and Grammar*, Kluwer, 1998). The paper derives the
 telic/atelic distinction from the algebra of parts: the same ⊕ and ≤ as in the
-§10 worksheets, applied to objects and events, linked by thematic relations.
+worksheets of Coppock & Champollion's Chapter 9, applied to objects and events, linked by thematic relations.
 
 ## 1 Cumulative and quantized reference
 
@@ -107,8 +107,8 @@ The worksheet on Krifka (1989) has more of the discussion.
 ## Credits
 
 Krifka, M. (1998). The origins of telicity. In S. Rothstein (ed.), *Events and
-Grammar*, 197–235. Kluwer. The mereological machinery follows the §10 (Coppock &
-Champollion ch. 10) worksheets; the event argument and EC follow ch. 11. Filip, H. (2022). On Krifka's "Nominal reference, temporal constitution
+Grammar*, 197–235. Kluwer. The mereological machinery follows the worksheets of Coppock &
+Champollion's Chapter 9; the event argument and EC follow those of Chapter 10. Filip, H. (2022). On Krifka's "Nominal reference, temporal constitution
 and quantification in event semantics". In L. McNally & Z. G. Szabó (eds.), *A Reader's Guide to Classic Papers in Formal Semantics*, ch. 14. Springer. Notes
 text: quotes and definitions with the paper's own numbering, plus flagged
 rendering notes; remaining prose is signposting.

@@ -7,7 +7,7 @@ original is not freely available, so the definitions below are quoted from
 Champollion & Krifka (2016), "Mereology" (*The Cambridge Handbook of Formal
 Semantics*, ch. 13), cited by their numbering. Prose that is not quoted is
 signposting or a flagged rendering note. The operators ∗, ⊕, ≤ are the same
-ones as in the §10 worksheets.
+ones as in the worksheets of Coppock & Champollion's Chapter 9.
 
 ## 1 Sums and conjoined terms
 

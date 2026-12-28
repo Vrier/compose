@@ -903,15 +903,9 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     return window.LCFormat.raiseIndex(set, root, node.id);
   };
 
-  // All S-nodes (shown as branch hints when QR is on)
-  const potentialDropZones = React.useMemo(() => {
-    if (!allow.qr) return [];
-    return D.allSNodes ? D.allSNodes(root) : [];
-  }, [allow.qr, root]);
   // The nodes one phrase can land at. In the aps idiom any node over it is one
   // (S161): the book sets no limit, and the Wellformedness Filter does the rest.
-  const sitesOver = (id) => (isIdiom ? window.LCFormat.landingSitesSL(root, id)
-    : potentialDropZones.filter((n) => n.id !== id && !(D.isDominatedBy ? D.isDominatedBy(root, id, n.id) : false)));
+  const sitesOver = (id) => (!allow.qr ? [] : isIdiom ? window.LCFormat.landingSitesSL(root, id) : window.LCFormat.landingSites(root, id));
   // The tree with a phrase raised, and the ids of what the raise put in: `top` the
   // node made at the landing site, `gap` what stays behind, `next` the node to go on from.
   const raiseIds = (k) => (isIdiom ? { top: 'qradj-' + k, gap: 'qrv-' + k, next: 'qradj-' + k, fresh: ['qradj-' + k] }
@@ -928,7 +922,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   const dropZones = React.useMemo(() => {
     if (!qrDrag || !allow.qr) return [];
     return sitesOver(qrDrag.nodeId);
-  }, [qrDrag, potentialDropZones, root, allow.qr]);
+  }, [qrDrag, root, allow.qr]);
 
   // S108: while a phrase is dragged over a landing site, the tree is drawn as
   // the raise would leave it: the phrase in a dotted slot at the site, the new
@@ -1032,8 +1026,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
 
   // ---- S81: Quantifier Raising without a pointer -------------------------
   // SC 2.5.7 (Dragging Movements) and 2.1.1 (Keyboard). The landing sites are
-  // the ones the drag would accept: every clause node except the raising DP
-  // itself and anything it dominates.
+  // the ones the drag would accept: every clause node over the phrase.
   function qrSitesFor(node) {
     return sitesOver(node.id)
       .map((n) => ({ id: n.id, label: n.label || 'S', gloss: spanOf(n, 6, set) }));
