@@ -45,6 +45,17 @@ function eq(what, got, want) {
 const nodeName = (root, id) => { let found = null; (function w(n) { if (n.id === id) found = n; (n.children || []).forEach(w); })(root); return found ? (found.label || found.word || '•') : '?'; };
 const failuresAt = (tree, set, allow) => { const root = F.parseTree(tree); return F.compositionReach(root, set, allow).failures.map((id) => nodeName(root, id)).join(','); };
 
+/* ---- where a phrase can raise to: the clauses over it, and no other (S220) */
+{
+  const root = F.parseTree('[.S [.DP every [.NP hobbit [.CP who [.S t_1 travels ] ] ] ] [.VP fears [.DP some creature ] ] ]');
+  const at = (words) => { let hit = null; (function w(n) { const kids = n.children || []; if (!hit && n.label === 'DP' && kids[0] && kids[0].word === words) hit = n; kids.forEach(w); })(root); return hit; };
+  const trav = (function w(n) { return n.word === 'travels' ? n : (n.children || []).map(w).find(Boolean); })(root);
+  const sites = (n) => F.landingSites(root, n.id).map((x) => x.label).join(' ');
+  eq('the object lands at the sentence and not in the relative clause beside it', sites(at('some')), 'S');
+  eq('the subject lands at the sentence and not inside itself', sites(at('every')), 'S');
+  eq('what stands in the relative clause has all three clauses over it', sites(trav), 'S CP S');
+}
+
 /* ---- A. the library ------------------------------------------------------ */
 let derivations = 0, marked = 0;
 for (const f of fs.readdirSync(path.join(SRC, 'exercises')).filter((x) => x.endsWith('.compose.json')).sort()) {
@@ -139,7 +150,7 @@ for (const f of fs.readdirSync(path.join(SRC, 'exercises')).filter((x) => x.ends
         if (!shifts[root.id]) shiftsFor(got[root.id].type).forEach((k) => put(root.id, [k]));
         return;
       }
-      const sites = (id) => F.allSNodes(root).filter((x) => x.id !== id && F.findNodeById(x, id));
+      const sites = (id) => F.landingSites(root, id);
       const landed = (n) => { const up = F.findParentOf(root, n.id); return !!up && up.children.some((c) => c.id !== n.id && binds(set, c)); };
       const way = F.waysOn(set, root, stop, { typeOf: (n) => got[n.id] && got[n.id].type, before: (n) => before[n.id],
         raises: (n) => isGQ(got[n.id].type) && !landed(n) && sites(n.id).length > 0 }, allow);

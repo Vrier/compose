@@ -528,6 +528,20 @@ let taken = 0, refused = 0;
     const a = says({ '<e,t>': 'P Q', '<<e,t>,t>': 'Q' }), b = says({ '<<e,t>,t>': 'Q', '<e,t>': 'P Q' });
     ok(a === b && /"Q" is declared at two types/.test(a) && !says({ '<e,t>': 'P Q', 'et': 'Q' }) && !says({ '<e,t>': 'P Q' }), 'a letter at two types is an error of the file, in either order', a + ' | ' + b);
   }
+  { // S220: the letters added with one press never leave one at two types, nor change an entry
+    const twice = (st) => A.checkWorksheet(st).filter((x) => x.kind === 'twotypes').map((x) => x.msg).join(' '), rows = (st) => st.vars.map((r) => r.type + ':' + r.letters).join(' ');
+    const press = (st, p) => Object.assign({}, st, { vars: A.addLetters(st, p.letters, p.type) }), prop = A.VAR_PRESETS.find((p) => p.type === '<s,t>');
+    const fresh = open(A.starterText());
+    for (const p of A.VAR_PRESETS) { const st = press(fresh, p); ok(!twice(st) && A.checkWorksheet(st).length === 0, 'the button ' + p.label, twice(st) || A.checkWorksheet(st).map((x) => x.msg).join(' ')); }
+    const all = A.VAR_PRESETS.reduce(press, fresh);
+    ok(!twice(all) && A.checkWorksheet(all).length === 0, 'every button in turn', twice(all) + rows(all));
+    ok(/<s,t>:p q$/.test(rows(press(fresh, prop))) && !/(^| )t:/.test(rows(press(fresh, prop))), 'p and q in no entry change their type', rows(press(fresh, prop)));
+    const nec = (st, den) => Object.assign({}, st, { lex: st.lex.concat([{ word: 'necessarily', den }]) }), typed = (st) => { const e = A.worksheetSet(st).lex.necessarily; return e && e.type ? E.typeToStr(e.type) : 'none'; };
+    const worlds = press(fresh, A.VAR_PRESETS.find((p) => p.type === 's'));
+    ok(typed(press(nec(worlds, 'λp.∀w[p(w)]'), prop)) === '⟨⟨s,t⟩,t⟩', 'an entry written before the press takes the letter at its new type', typed(press(nec(worlds, 'λp.∀w[p(w)]'), prop)));
+    const busy = nec(fresh, 'λp.¬p'), after = press(busy, prop);
+    ok(typed(busy) === '⟨t,t⟩' && typed(after) === '⟨t,t⟩' && !twice(after) && /<s,t>:p′ q$/.test(rows(after)), 'a letter that an entry uses keeps its type, and the new one has a prime', typed(after) + ' ' + rows(after));
+  }
   is('a section the notes have not', (w) => { w.exercises[0].items[0].reading = { section: '2' }; }, ['nosection@{"tree":[0,0]}'], { sections: ['1'] });
 }
 

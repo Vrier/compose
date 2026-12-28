@@ -21,6 +21,7 @@
    journey that fails goes to the directory in COMPOSE_SHOTS, if it is set.
    =========================================================================== */
 import { spawn, execFileSync } from 'node:child_process';
+import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -375,6 +376,20 @@ const JOURNEYS = [
     await until(p, () => !!document.querySelector('.tree-wrap [data-lkbox][data-lk]'));
     const litFrom = await p.evaluate(() => Array.from(document.querySelectorAll('.tree-wrap [data-lkbox][data-lk]')).map((x) => x.textContent.trim()));
     must(litFrom.length === 1 && litFrom[0] === 'hobbit', 'hobbit in the target of a raised tree lights the leaf hobbit: ' + litFrom.join(' | '));
+  }],
+
+  // S220: the relative clause of the subject is a clause, and is not over the object
+  ['the places a phrase can raise to', 'desk', async ({ p, base }) => {
+    const key = 'ch7.4-objraise', set = sheet(key), all = set.groups.flatMap((g) => g.problems), at = all.findIndex((x) => /travels fears some evil creature/.test(x.gloss)), tree = F.parseTree(all[at].tree);
+    await openSheet(p, base, key);
+    await p.locator('.colx-item').nth(at).click();
+    const dp = (function find(n) { return words(n) === 'some evil creature' ? n : (n.children || []).map(find).find(Boolean); })(tree);
+    await seen(p, node(dp.id));
+    for (const s of stepsOf(set, dp)) await step(p, s);
+    await p.locator(node(dp.id)).first().focus();
+    await p.keyboard.press('r');
+    await seen(p, '.qr-site');
+    must(await count(p, '.qr-site') === 1, 'the object of a sentence can raise to one place: ' + (await p.locator('.qr-site').allInnerTexts()).join(' | '));
   }],
 
   // S150: steps written on a tree go once the tree is edited. The tick stays,
@@ -1467,6 +1482,18 @@ const JOURNEYS = [
     await seen(p, '.tm-num');
     await onMap(0);
     await until(p, () => /“every human” is raised to S\. The trace t₁ stays/.test(document.querySelector('.dock').innerText));
+  }],
+
+  // S220: the letters added with one press leave a worksheet that the check has nothing against
+  ['the letters the editor adds with one press', 'desk', async ({ p, base }) => {
+    await p.goto(base + '/?editor=1');
+    await click(p, 'button:has-text("A small example")');
+    await until(p, () => document.querySelectorAll('.fe-lex-word').length > 1);
+    for (let n = await count(p, '.fe-vt-preset'), i = n; i > 0; i--) { await click(p, '.fe-vt-preset'); await until(p, (k) => document.querySelectorAll('.fe-vt-preset').length === k, i - 1); }
+    must((await p.locator('.fe-vt-letters').evaluateAll((els) => els.map((e) => e.value))).filter((x) => /(^| )p( |$)/.test(x)).length === 1, 'p stands in one row');
+    await click(p, '.fe-head button:has-text("Check"), button:has-text("Check")');
+    await seen(p, '.fe-check');
+    must(!/two types/.test(await p.locator('.fe-check').first().innerText()), 'the check finds no letter at two types');
   }],
 
   ['a marked word in a message of the editor', 'desk', async ({ p, base }) => {
@@ -2911,6 +2938,32 @@ const JOURNEYS = [
       must(await read() === '{"now":2}', 'the file as it is now is read, where the browser had kept the one before');
     } finally { fs.rmSync(file, { force: true }); }
   }, { engines: ['chromium'], offline: true }],
+
+  // S220: as the server restarts, Caddy answers 502 for it. The app opens from its copy, and
+  // what has no copy is answered as it was
+  ['the app while the server restarts', 'desk', async ({ p, base }) => {
+    let away = false;
+    const front = http.createServer((q, r) => {
+      if (away) { r.writeHead(502); r.end(); return; }
+      const on = http.request(base + q.url, { method: q.method, headers: q.headers }, (a) => { r.writeHead(a.statusCode, a.headers); a.pipe(r); });
+      on.on('error', () => { r.writeHead(502); r.end(); }); q.pipe(on);
+    });
+    await new Promise((done) => front.listen(0, '127.0.0.1', done));
+    const site = 'http://localhost:' + front.address().port;
+    try {
+      await p.goto(site + '/?code=' + CODES['ch6.1-fa']);
+      await seen(p, '.colx-title:has-text("Function Application")');
+      await until(p, async (k) => !!(await caches.match('/')) && !!(await caches.match('/files/worksheets/' + k + '.compose.json')), 'ch6.1-fa');
+      await p.waitForLoadState('networkidle'); // Firefox reports a copy that leaving the page cuts off
+      away = true;
+      await p.goto(site + '/');
+      await seen(p, '.colx-title:has-text("Function Application")');
+      await seen(p, '.tree-wrap [data-nodeid]');
+      must(await p.evaluate(() => fetch('/files/worksheets/ch6.2-quant.compose.json').then((r) => r.status)) === 502, 'a worksheet with no copy is answered as the server left it');
+      away = false;
+      must(await p.evaluate(() => fetch('/files/worksheets/ch6.2-quant.compose.json').then((r) => r.status)) === 200, 'and comes once the server is back');
+    } finally { front.closeAllConnections(); front.close(); }
+  }, { offline: true, expects: /502|Failed to load resource/ }],
 
   // S219: a chapter's code is no file to ask for, and the worksheet it opens is kept
   ['a chapter opened by its link, kept for a visit without a connection', 'desk', async ({ p, base, context }) => {

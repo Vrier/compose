@@ -15,15 +15,6 @@ const { defaultVars, normType, typeValid, genId, emptyGroup, emptyTree, emptySta
 /* `E` (window.LC engine) is already declared globally by components.jsx. */
 
 /* ---- helpers -------------------------------------------------------------- */
-// Quick-add presets surfaced as chips in the editor.
-const VAR_PRESETS = [
-  { label: 'Events',        letters: 'e e\u2032 e\u2033', type: 'v' },
-  { label: 'Worlds',        letters: 'w w\u2032 w\u2033', type: 's' },
-  { label: 'Times',         letters: 't t\u2032 t\u2033', type: 'i' },
-  { label: 'Propositions ⟨s,t⟩', letters: 'p q', type: '<s,t>' },
-  { label: 'Gen. quantifier ⟨⟨e,t⟩,t⟩', letters: 'T U', type: '<<e,t>,t>' },
-  { label: 'Quant. det ⟨⟨e,t⟩,⟨⟨e,t⟩,t⟩⟩', letters: 'D', type: '<<e,t>,<<e,t>,t>>' },
-];
 // Curated type menu for the variable-types dropdown (value is engine notation).
 const TYPE_OPTIONS = [
   { v: 'e', l: 'e: entity' },
@@ -276,7 +267,7 @@ function RulesPanel({ rules, shifts, behaviour, ops, idiom, setRules, setShifts,
 }
 
 /* ---- VarTypesPanel: author-editable variable→type conventions ----------- */
-function VarTypesPanel({ vars, setVars }) {
+function VarTypesPanel({ vars, setVars, onPreset }) {
   const rows = vars && vars.length ? vars : [];
   const [open, setOpen] = useState(true);
   function upd(i, patch) { setVars(v => v.map((r, j) => j === i ? { ...r, ...patch } : r)); }
@@ -322,9 +313,9 @@ function VarTypesPanel({ vars, setVars }) {
       </div>
       <div className="fe-vt-actions">
         <button className="fe-vt-add" onClick={() => add('', '')}>+ Add row</button>
-        {VAR_PRESETS.filter(p => !usedTypes.has(normType(p.type))).map(p => (
-          <button key={p.label} className="fe-vt-preset" title={'Add  ' + p.letters + ' : ' + p.type}
-            onClick={() => add(p.letters, p.type)}>+ {p.label}</button>
+        {Authoring.VAR_PRESETS.filter(p => !usedTypes.has(normType(p.type))).map(p => (
+          <button key={p.label} className="fe-vt-preset" title={'Add letters of type ' + p.type}
+            onClick={() => onPreset(p)}>+ {p.label}</button>
         ))}
       </div>
       <div className="fe-vt-hint">Types: <code>e</code>, <code>t</code>, <code>v</code> events, <code>s</code> worlds, <code>i</code> times, and functions like <code>&lt;e,t&gt;</code> or <code>&lt;&lt;e,t&gt;,t&gt;</code>.</div>
@@ -387,7 +378,7 @@ function ConstTypesPanel({ consts, setConsts, std }) {
 }
 
 /* ---- LexiconPanel --------------------------------------------------------- */
-function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, trialSet, goTo, onBring, pane }) {
+function LexiconPanel({ lex, setLex, vars, setVars, onPreset, consts, setConsts, std, trialSet, goTo, onBring, pane }) {
   // S110: a message on a tree sends the author to the entry it is about
   const tableRef = React.useRef(null);
   React.useEffect(() => {
@@ -493,7 +484,7 @@ function LexiconPanel({ lex, setLex, vars, setVars, consts, setConsts, std, tria
       </div>
       <div className="fe-lex-hint">Separate synonyms with commas: <code>runs,run</code>. Enter goes to the next field, and after the last entry adds another. Use <code>L</code>=λ, <code>A</code>=∀, <code>E</code>=∃, <code>&amp;</code>=∧, <code>V</code>=∨, <code>~</code>=¬, <code>-&gt;</code>=→. The pencil leaves an entry for students to write.</div>
       <ConstTypesPanel consts={consts} setConsts={setConsts} std={std} />
-      <VarTypesPanel vars={vars} setVars={setVars} />
+      <VarTypesPanel vars={vars} setVars={setVars} onPreset={onPreset} />
     </div>
   );
 }
@@ -1828,6 +1819,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
           {phone && rulesPanel}
           <LexiconPanel lex={lex} setLex={v => set({ lex: typeof v === 'function' ? v(lex) : v })}
             vars={vars} setVars={v => set({ vars: typeof v === 'function' ? v(vars) : v })}
+            onPreset={(p) => set({ vars: Authoring.addLetters(state, p.letters, p.type) })}
             consts={consts} setConsts={v => set({ consts: typeof v === 'function' ? v(consts) : v })}
             std={state.std} trialSet={trialSet} goTo={goTo} onBring={() => setBring(true)} pane={paneOf('lexicon')} />
           <ExercisesPanel groups={groups} setGroups={v => set({ groups: typeof v === 'function' ? v(groups) : v })}

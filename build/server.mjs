@@ -339,7 +339,8 @@ self.addEventListener('fetch', (e) => {
       // and a visitor would have the app from before a release for hours or days.
       const net = await fetch(e.request, { cache: 'no-cache' });
       if (net && net.ok) keep(e, cache, net.clone());
-      return net;
+      // S220: while the server restarts, Caddy answers for it that it is away, and the copy serves
+      return (net.status >= 502 && net.status <= 504 && await cache.match(e.request, { ignoreVary: true })) || net;
     } catch (err) {
       const hit = await cache.match(e.request, { ignoreSearch: false, ignoreVary: true });
       if (hit) return hit;

@@ -575,12 +575,12 @@
       done++;
       for (const m of nodeMeanings(tree, set, allow, state)) if (!list.some((x) => x.ty === m.ty && (x.str === m.str || E.equivACη(x.term, m.term)))) list.push(Object.assign(m, { raised }));
       if (!allow.qr) continue;
-      const sol = F.solveTree(tree, set), sites = F.allSNodes(tree), next = [];
+      const sol = F.solveTree(tree, set), next = [];
       (function walk(n, parent) {
         const ty = sol[n.id] && sol[n.id].type, landed = parent && parent.children.some((c) => String(c.id).indexOf('qrlp') === 0);
         if (parent && ty && !landed && parent.children.length > 1) {
           const gq = isGQ(ty), name = ty === 'e' && n.label === 'DP' && bind && !pronounIn(n) && !F.findNodeById(tree, 'qrlp-' + bind);
-          if (gq || name) for (const s of sites) if (F.isDominatedBy(tree, s.id, n.id)) {
+          if (gq || name) for (const s of F.landingSites(tree, n.id)) {
             next.push(F.applyQR(tree, n.id, s.id, name ? parseInt(bind, 10) : F.raiseIndex(set, tree, n.id)));
           }
         }
@@ -1239,6 +1239,37 @@
     return Object.assign({}, state, { vars, consts });
   }
 
+  // The names in the entries and the targets, as far as they can be read.
+  function namesUsed(state, set, fits) {
+    const used = new Set(), add = (term) => namesIn(term).forEach((n) => used.add(n));
+    set.lexList.forEach((e) => { if (e.term && (!fits || e.type)) add(e.term); });
+    state.groups.forEach((g) => g.trees.forEach((t) => written(t.targets).forEach((x) => { const r = F.readTarget(set, x); if (r.term) add(r.term); })));
+    return used;
+  }
+
+  // The rows of letters the editor offers with one press.
+  const VAR_PRESETS = [
+    { label: 'Events', letters: 'e e\u2032 e\u2033', type: 'v' },
+    { label: 'Worlds', letters: 'w w\u2032 w\u2033', type: 's' },
+    { label: 'Times', letters: 't t\u2032 t\u2033', type: 'i' },
+    { label: 'Propositions ⟨s,t⟩', letters: 'p q', type: '<s,t>' },
+    { label: 'Gen. quantifier ⟨⟨e,t⟩,t⟩', letters: 'T U', type: '<<e,t>,t>' },
+    { label: 'Quant. det ⟨⟨e,t⟩,⟨⟨e,t⟩,t⟩⟩', letters: 'D', type: '<<e,t>,<<e,t>,t>>' },
+  ];
+
+  /* S220: the worksheet's variables with letters of a further type, a letter having
+     one type. One that is declared otherwise and stands in no entry and no target
+     changes its type, and one that is in use stays: the new type has it with a prime. */
+  function addLetters(state, letters, type) {
+    const set = worksheetSet(Object.assign({}, state, { groups: [] })), used = set ? namesUsed(state, set, true) : new Set();
+    const held = (n) => F.expandList(varRows(state).map((r) => text(r.letters)).join(' ')).indexOf(n) !== -1 || used.has(n);
+    return F.expandList(letters).reduce((s, name) => {
+      let n = name;
+      if (used.has(n)) do n += '\u2032'; while (held(n));
+      return withNames(s, [{ name: n, type: normType(type), instead: varRows(s).some((r) => F.expandList(text(r.letters)).indexOf(n) !== -1) }]);
+    }, state).vars;
+  }
+
   // The words of the worksheet's trees that have no entry yet, in order.
   function wordsWanted(state, set) {
     const out = [];
@@ -1281,9 +1312,7 @@
     const set = worksheetSet(Object.assign({}, state, { groups: [] })), there = worksheetSet(Object.assign({}, from, { groups: [] }));
     if (!set || !there) return { error: 'The worksheet could not be read.' };
     if (idiomOf(state) !== idiomOf(from)) return { error: idiomOf(from) ? 'This worksheet is composed by the rules of A Course in Semantics, and its entries go only into others of that kind.' : 'The worksheet being edited is composed by the rules of A Course in Semantics, and takes entries only from others of that kind.' };
-    const want = wordsWanted(state, set), sl = idiomOf(state) === 'aps', used = new Set();
-    set.lexList.forEach((e) => namesIn(e.term).forEach((n) => used.add(n)));
-    state.groups.forEach((g) => g.trees.forEach((t) => written(t.targets).forEach((x) => { const r = F.readTarget(set, x); if (r.term) namesIn(r.term).forEach((n) => used.add(n)); })));
+    const want = wordsWanted(state, set), sl = idiomOf(state) === 'aps', used = namesUsed(state, set);
     // in the other worksheet, the entries each name stands in
     const uses = {};
     there.lexList.forEach((e) => namesIn(e.term).forEach((n) => { uses[n] = (uses[n] || 0) + 1; }));
@@ -1486,6 +1515,6 @@
     assignedRows, assignedBundle, contentStamp, keyed,
     emptyOwn, readOwn, ownTried, ownIssues,
     pickNames, choiceOf, offerChoice, entryOf,
-    entriesOffered, takeEntries, wordsWanted, checkSteps, checkWorksheet,
+    VAR_PRESETS, addLetters, entriesOffered, takeEntries, wordsWanted, checkSteps, checkWorksheet,
   };
 })();
