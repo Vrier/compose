@@ -2300,6 +2300,33 @@ const JOURNEYS = [
     must(await count(p, '.boot') === 0, 'and gone once the app is there');
   }],
 
+  // S224: a page that stands by itself is set in the site's own type
+  ['the type of the pages by themselves', 'desk', async ({ p, base }) => {
+    for (const at of ['/about/', '/help/', '/help/guides/', '/guide/', '/privacy/', '/accessibility/', '/files/']) {
+      await p.goto(base + at);
+      await seen(p, 'h1');
+      await until(p, async () => { await document.fonts.ready; return Array.from(document.fonts).some((f) => /Spectral/.test(f.family) && f.status === 'loaded'); });
+      must(await p.evaluate(() => /^["']?Spectral/.test(getComputedStyle(document.querySelector('h1')).fontFamily)), 'the heading is in it: ' + at);
+      must(await p.evaluate(() => !Array.from(document.fonts).some((f) => f.status === 'error')), 'and none is missing: ' + at);
+    }
+  }],
+
+  // S224: under the books, wherever they are listed, and on the pages that name them
+  ...['desk', 'phone'].map((size) => ['the companions are said to be unofficial, ' + size, size, async ({ p, base }) => {
+    const said = 'have not endorsed them';
+    await p.goto(base + '/');
+    await seen(p, size === 'phone' ? '.mb-home' : '.sb-scroll');
+    must(!(await p.locator('.sb-unofficial, .mb-unofficial').count()), 'nothing to say with no book in the list');
+    await p.goto(base + '/?code=' + CODES['hk2-fa']);
+    if (size === 'phone') { await until(p, () => !!localStorage.getItem('lc2-unlocked')); await p.goto(base + '/'); }
+    await seen(p, (size === 'phone' ? '.mb-unofficial' : '.sb-unofficial') + ':has-text("' + said + '")');
+    await fits(p, 'the note under the books');
+    for (const at of ['/about/', '/files/', '/guide/']) {
+      await p.goto(base + at);
+      must((await p.locator('main').innerText()).replace(/\s+/g, ' ').match(/have not endorsed them/), 'said on ' + at);
+    }
+  }]),
+
   // S223: a class makes its accounts together, and what the limit turns away is tried again
   ['an account made while the limit is reached', 'desk', async ({ p, base }) => {
     let asked = 0;
