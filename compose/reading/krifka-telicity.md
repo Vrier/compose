@@ -65,7 +65,8 @@ incrementality**, SINC (51).
 
 If the patient relation of *eat* is strictly incremental and the object
 predicate is quantized, the VP's event predicate is quantized, hence telic; if
-the object is cumulative (*apples*), the VP is cumulative, hence atelic. The three formulas below differ only in the object conjuncts:
+the object is cumulative (*apples*), the VP is cumulative, hence atelic. The object is quantized
+in all three sentences below, and what sets the third apart is the thematic relation of its verb:
 
 \pex
 \a Mary eats two apples. (telic: quantized object, incremental θ)

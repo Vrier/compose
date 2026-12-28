@@ -1850,7 +1850,7 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
   display: grid; place-items: center;
 }
 .page-back:hover { border-color: var(--accent); color: var(--accent-ink); }
-.page-crumb { font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint-text); }
+.page-crumb { margin: 0; font-weight: 400; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint-text); }
 
 /* ---- sidebar: account section (N2) --------------------------------------- */
 .sb-account-btns { padding: 2px 14px 6px; display: flex; flex-direction: column; gap: 6px; }
@@ -2010,7 +2010,7 @@ details[open] > .ue-group-head::before { transform: rotate(90deg); }
 /* S138: the box has its own margins and scrolls when the window is lower than it;
    the QR code is drawn at 300px for the PNG and shown as large as the height allows */
 .vd-share { max-width: 480px; max-height: 92vh; text-align: center; border-radius: 13px; box-sizing: border-box; padding: 0 22px 18px; overflow-y: auto; }
-.modal .vd-share-title, .vd-share-title { margin: 0 0 14px; padding: 20px 0 0; font-size: 20px; }
+.modal .vd-share-title, .vd-share-title { margin: 0 0 14px; padding: 20px 0 0; font-size: 20px; font-weight: 600; }
 .vd-qr { flex: none; align-self: center; border-radius: 8px; background: #fff; width: clamp(170px, 30vh, 300px) !important; height: auto !important; aspect-ratio: 1; }
 .vd-share-url { font-size: 13px; margin: 12px 0; word-break: break-all; color: var(--muted); }
 .vd-share-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 10px; }
@@ -3366,9 +3366,11 @@ html.kb-tight .app.is-mobile .stage.phone-stage > .focus-shell { display: none; 
 .app.is-mobile .fe-draw-name { font-size: 16px; }
 .app.is-mobile .fe-draw-line { grid-template-columns: minmax(0, 1fr); }
 .app.is-mobile .fe-draw-set { gap: 6px; }
-/* the sentence over a derivation takes two lines before it is cut: the reading
-   to derive stands in brackets at its end */
-.ph-gloss { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.25; }
+/* the sentence over a derivation is shown whole, since the reading to derive stands in
+   brackets at its end; a long one in smaller letters. Five lines hold any in the library
+   (S221), and one of an instructor's that is longer than that is cut. */
+.ph-gloss { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-height: 1.25; }
+.ph-gloss.is-long { font-size: 19px; }
 
 /* ---- S113: readings to find ------------------------------------------------- */
 .readings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr)); gap: 8px 10px; margin-top: 8px; }
@@ -3677,6 +3679,7 @@ html:not(.kb-up) .app.is-mobile .dt-answer .dock-back { grid-column: 7; }
   .app:not(.is-mobile):not(.is-tablet) .col-ex ~ .col-center:has(~ .col-right) .prob-head-row .btn-ghost { height: 28px; padding: 0 9px; font-size: 13px; }
   .app:not(.is-mobile):not(.is-tablet) .col-ex ~ .col-center:has(~ .col-right) .practice-head { padding: 12px 24px 6px; row-gap: 6px; }
   .app:not(.is-mobile):not(.is-tablet) .col-ex ~ .col-center:has(~ .col-right) .ph-gloss { margin: 0; font-size: 20px; }
+  .app:not(.is-mobile):not(.is-tablet) .col-ex ~ .col-center:has(~ .col-right) .ph-gloss.is-long { font-size: 18px; }
   .app:not(.is-mobile):not(.is-tablet) .col-ex ~ .col-center:has(~ .col-right) .prob-head { padding-top: 14px; }
 }
 

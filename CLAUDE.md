@@ -510,6 +510,12 @@ side (S184; S135 had left them out); the bar goes where the line is too short. A
 exercise ends in Next exercise (`ExerciseOn`), a type mismatch and the type and conversion
 exercises too, and the arrows between ready nodes (`FocusPager`) go once no node is ready.
 
+The sentence stands whole over its derivation, since the reading to derive is in brackets
+at its end (S221): on a computer five lines at most, and in smaller letters from 60
+characters on. A page has one heading of the first level and leaves out no level under it,
+in every layout; a box over the page starts at the second. On a phone the bar's title is
+the heading of a pushed page that has none itself. `test/browser.mjs` lists them.
+
 ## The codes used, and the pages of Help
 
 A code adds worksheets to the library, where they stand once. The codes themselves are
