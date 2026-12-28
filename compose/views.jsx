@@ -598,10 +598,10 @@ function ExercisePlace({ nav }) {
     </div>
   );
 }
-/* The sentence: the first heading of the page on a phone, where the exercise is
-   the whole of it. */
-function ProbTitle({ phone, children }) {
-  return phone ? <h1 className="prob-title">{children}</h1> : <h2 className="prob-title">{children}</h2>;
+/* The sentence: the first heading of the page on a phone and a tablet. On a computer
+   the head over the stage has it, and this one is not shown. */
+function ProbTitle({ children }) {
+  return <h1 className="prob-title">{children}</h1>;
 }
 /* S135: over a phone's tree, the sentence and which exercise it is. S184: between
    the arrows to the exercise before and the one after; the way on is filled once
@@ -2401,7 +2401,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           <span>{mismatchNote ? 'Type mismatch' : 'Derivation'}</span>
         </div>
         <div className={'prob-head-row' + (focusMode && shortScreen ? ' ph-folded' : '')}>
-          <ExerciseLine nav={exNav} long={String(sentence || '').length > 34}><ProbTitle phone={phone}>{sentence ? sentence : <span className="q">Compute the meaning</span>}</ProbTitle></ExerciseLine>
+          <ExerciseLine nav={exNav} long={String(sentence || '').length > 34}><ProbTitle>{sentence ? sentence : <span className="q">Compute the meaning</span>}</ProbTitle></ExerciseLine>
           {(() => {
             const headActions = (<>
           {problem.targets && problem.targets.length >= 1 && !LC_ASSESSMENT && (teacherMode || !(hasReadings && problem.targetsShown === 'count')) && (
@@ -3120,7 +3120,7 @@ function LCExerciseHead({ eyebrow, title, group, problem, onReset, onUndoReset, 
     <div className="prob-head">
       <div className="prob-eyebrow"><span>{eyebrow}</span></div>
       <div className="prob-head-row">
-        <ExerciseLine nav={exNav}><ProbTitle phone={!!exNav}><span className="q">{title}</span></ProbTitle></ExerciseLine>
+        <ExerciseLine nav={exNav}><ProbTitle><span className="q">{title}</span></ProbTitle></ExerciseLine>
         {onReset && <button className="btn-ghost reset-deriv-btn" title="Reset this exercise" onClick={onReset}>{icoL('rotate-ccw')}Reset</button>}
       </div>
       {onUndoReset && <ResetNotice what="exercise" onUndo={onUndoReset} />}

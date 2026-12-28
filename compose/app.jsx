@@ -255,7 +255,7 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
       <div className="si-col">
         <div className="page-crumb-row si-crumb">
           <button type="button" className="page-back" onClick={onBack} title="Back to practice" aria-label="Back to practice">‹</button>
-          <span className="page-crumb">Account · Sign in</span>
+          <h1 className="page-crumb">{mode === 'register' ? 'Account · Register' : 'Account · Sign in'}</h1>
         </div>
         <div className="si-mark">
           <div className="si-lambda" aria-hidden="true">λ</div>
@@ -395,7 +395,7 @@ function VersionShareModal({ v, onClose, token, onCode }) {
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal vd-share" onClick={(e) => e.stopPropagation()}>
-        <h3 className="vd-share-title">{v.title}</h3>
+        <h2 className="vd-share-title">{v.title}</h2>
         <div className="vd-share-code">
           <span className="vd-share-code-kicker">Unlock code: students sign in and enter this</span>
           <div className="vd-share-code-row">
@@ -667,7 +667,7 @@ function CuratedCodeModal({ entry, onClose }) {
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal vd-share" onClick={(e) => e.stopPropagation()}>
-        <h3 className="vd-share-title">{entry.title}</h3>
+        <h2 className="vd-share-title">{entry.title}</h2>
         <div className="vd-share-code">
           <span className="vd-share-code-kicker">Unlock code: adds this {kindLabel} to the worksheet list; no account needed</span>
           <div className="vd-share-code-row">
@@ -4159,7 +4159,7 @@ function App() {
       <div className="practice-head">
         <div className="ph-main">
           <div className="ph-crumb">{crumb}</div>
-          <h1 className="ph-gloss lx">{gloss}</h1>
+          <h1 className={'ph-gloss lx' + (String(gloss).length > 60 ? ' is-long' : '')}>{gloss}</h1>
         </div>
         <div className="ph-controls">
           <div className="ph-step" role="group" aria-label="Exercise navigation">
@@ -5236,7 +5236,8 @@ function App() {
             <button type="button" className="mb-back" onClick={mbBack} aria-label={'Back to ' + ((mbBackTo && mbBackTo.label) || 'Menu')}>
               <span className="mb-back-ico" aria-hidden="true">{ico('chevron-left', 24)}</span><span className="mb-back-to">{(mbBackTo && mbBackTo.label) || 'Menu'}</span>
             </button>
-            <span className="mb-push-title" role="heading" aria-level="1">{mbPageTitle()}</span>
+            {/* S221: these pages have a main heading of their own under it */}
+            <span className="mb-push-title" {...(['dash', 'assign', 'received'].includes(page) || (page === 'doc' && /<h1/.test((docCache.current[docPath] || {}).html || '')) ? {} : { role: 'heading', 'aria-level': 1 })}>{mbPageTitle()}</span>
           </div>
           <div className="mb-push-body">{renderPageView()}</div>
         </div>
