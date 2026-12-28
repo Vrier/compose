@@ -103,5 +103,6 @@ and `IMPLEMENTATION.md`.
 See [compose.tstephen.com/about](https://compose.tstephen.com/about/) for
 citation formats, or `CITATION.cff`. COMPOSE is inspired by the Lambda Calculator
 (Champollion, Tauberer & Romero). The bundled notes follow the cited textbooks
-in their own words and quote them briefly, with section references. MIT
-licensed.
+in their own words and quote them briefly, with section references. The worksheets
+on textbooks and papers are unofficial companions: the authors and publishers have
+not endorsed them. MIT licensed.

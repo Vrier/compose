@@ -55,7 +55,7 @@ const exercises = ORDER.map((key) => {
 const bundle = {
   compose_bundle: 1,
   title: 'Altshuler, Parsons & Schwarzschild: A Course in Semantics',
-  authors: 'Daniel Altshuler, Terence Parsons & Roger Schwarzschild (2019)',
+  authors: 'Exercises after Daniel Altshuler, Terence Parsons & Roger Schwarzschild (2019). Unofficial: the authors and the publisher have not endorsed them.',
   chapters: CHAPTERS,
   exercises,
 };
