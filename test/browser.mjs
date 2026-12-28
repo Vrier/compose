@@ -2314,15 +2314,17 @@ const JOURNEYS = [
   // S224: under the books, wherever they are listed, and on the pages that name them
   ...['desk', 'phone'].map((size) => ['the companions are said to be unofficial, ' + size, size, async ({ p, base }) => {
     const said = 'have not endorsed them';
+    // Firefox reports a font that leaving the page cuts off
+    const go = async (at) => { await p.waitForLoadState('networkidle'); await p.goto(base + at); };
     await p.goto(base + '/');
     await seen(p, size === 'phone' ? '.mb-home' : '.sb-scroll');
     must(!(await p.locator('.sb-unofficial, .mb-unofficial').count()), 'nothing to say with no book in the list');
-    await p.goto(base + '/?code=' + CODES['hk2-fa']);
-    if (size === 'phone') { await until(p, () => !!localStorage.getItem('lc2-unlocked')); await p.goto(base + '/'); }
+    await go('/?code=' + CODES['hk2-fa']);
+    if (size === 'phone') { await until(p, () => !!localStorage.getItem('lc2-unlocked')); await go('/'); }
     await seen(p, (size === 'phone' ? '.mb-unofficial' : '.sb-unofficial') + ':has-text("' + said + '")');
     await fits(p, 'the note under the books');
     for (const at of ['/about/', '/files/', '/guide/']) {
-      await p.goto(base + at);
+      await go(at);
       must((await p.locator('main').innerText()).replace(/\s+/g, ' ').match(/have not endorsed them/), 'said on ' + at);
     }
   }]),
