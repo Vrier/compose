@@ -21,6 +21,7 @@
    =========================================================================== */
 import { spawn, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -78,10 +79,13 @@ const bundleOf = (worksheets) => ({ compose_bundle: 1, title: 'Suite Bundle', ch
 /* ---- boot ---------------------------------------------------------------- */
 const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'compose-pb-'));
 execFileSync(PB, ['superuser', 'upsert', 'suite@compose.test', 'SuitePass1234!', '--dir', DATA], { stdio: 'ignore' });
+const whosPage = http.createServer((q, w) => { w.setHeader('Content-Type', 'application/json'); w.end(JSON.stringify({ start: '2026-12-28', days: ['one', 'two', 'three'] })); });
+await new Promise((go) => whosPage.listen(0, '127.0.0.1', go));
 const child = spawn(PB, ['serve', '--http', `127.0.0.1:${PORT}`, '--dir', DATA,
   // explicit dirs — PB's relative-default resolution is unreliable behind mounts (S3 finding)
   '--hooksDir', './pb_hooks', '--migrationsDir', './pb_migrations', '--publicDir', './pb_public'],
-  { cwd: SERVER, stdio: ['ignore', 'pipe', 'pipe'] });
+  // S222: a stand-in for the list of daily games on www.tstephen.com
+  { cwd: SERVER, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, WHOS_PAGE: `http://127.0.0.1:${whosPage.address().port}` } });
 let serverLog = '';
 child.stdout.on('data', (d) => { serverLog += d; });
 child.stderr.on('data', (d) => { serverLog += d; });
@@ -914,7 +918,7 @@ async function main() {
   contains('/feedback opens the form in the app', r.text, '/?feedback=1');
   r = await req('GET', '/api/settings', { token: TS });
   const limits = ((r.json && r.json.rateLimits && r.json.rateLimits.rules) || []).map((x) => x.label + ' ' + x.maxRequests + '/' + x.duration);
-  expect('the limits in force before are kept, and the new ones are added', ['*:auth 8/60', 'POST /api/compose/register 5/60', 'POST /api/compose/register-student 5/60', 'POST /api/compose/redeem 10/60', 'POST /api/dace/register 5/60', 'POST /api/compose/feedback 10/60', 'POST /api/whos/games 10/60', 'POST /api/compose/change-password 5/60', 'POST /api/compose/delete-account 5/60', 'users:authWithPassword 40/60', 'users:authRefresh 120/60', 'POST /api/compose/study/events 300/60', 'POST /api/compose/study/withdraw 10/60'].every((x) => limits.includes(x)) && limits.length === 13 && r.json.rateLimits.enabled, limits.join(', '));
+  expect('the limits in force before are kept, and the new ones are added', ['*:auth 8/60', 'POST /api/compose/register 5/60', 'POST /api/compose/register-student 5/60', 'POST /api/compose/redeem 10/60', 'POST /api/dace/register 5/60', 'POST /api/compose/feedback 10/60', 'POST /api/whos/games 10/60', 'POST /api/whos/daily 20/60', 'POST /api/compose/change-password 5/60', 'POST /api/compose/delete-account 5/60', 'users:authWithPassword 40/60', 'users:authRefresh 120/60', 'POST /api/compose/study/events 300/60', 'POST /api/compose/study/withdraw 10/60'].every((x) => limits.includes(x)) && limits.length === 14 && r.json.rateLimits.enabled, limits.join(', '));
   const sent = [];
   for (let i = 0; i < 12; i++) sent.push((await fb({ message: 'again ' + i })).status);
   expect('a flood of messages is stopped (429)', sent.includes(429), sent.join(' '));
@@ -999,6 +1003,37 @@ async function main() {
   const flood = [];
   for (let i = 0; i < 12; i++) flood.push((await whos({ gid: 'floodfloodflood' + i })).status);
   expect('a flood of games is stopped (429)', flood.includes(429), flood.join(' '));
+
+  // ---- the daily game's totals (S222): counts and nothing else, read by the owner at /whos/
+  {
+    const add = (b, token) => req('POST', '/api/whos/daily', { token, body: b });
+    r = await add({ day: 1, what: 'start', name: 'Thomas' }, TA);
+    expect('a start is counted', r.status === 200 && r.text.trim() === '{"ok":true}', r.text.slice(0, 160));
+    await add({ day: 1, what: 'you', asked: 7 }); await add({ day: 1, what: 'start', late: true }); await add({ day: 1, what: 'you', asked: 7 });
+    await Promise.all([add({ day: 1, what: 'it' }), add({ day: 1, what: 'quit' }), add({ day: 1, what: 'you', asked: 12 })]);
+    const no = [];
+    for (const b of [{}, { day: 0, what: 'it' }, { day: 400, what: 'it' }, { day: 1.5, what: 'it' }, { day: '1', what: 'it' }, { day: 1, what: 'won' }, { day: 1, what: 'you' }, { day: 1, what: 'you', asked: 99 }]) no.push((await add(b)).status);
+    const early = Date.now() < Date.UTC(2028, 0, 1);
+    expect('anything else is refused, a day to come among it', no.every((x, i) => x === 400 || (i === 2 && !early)), no.join(' '));
+    r = await req('GET', '/api/whos/daily');
+    expect('the totals need an account', r.status === 401, r.status);
+    r = await req('GET', '/api/whos/daily', { token: TA });
+    expect('and the right to read them', r.status === 403, r.status);
+    await req('PATCH', `/api/collections/users/records/${AID}`, { token: TS, body: { feedback_admin: true } });
+    r = await req('GET', '/api/whos/daily', { token: TA });
+    const t = (r.json && r.json.totals) || [];
+    expect('the owner reads them, with the page\'s own list up to the last day played', r.status === 200 && t.length === 1 && JSON.stringify(t[0]) === '{"day":1,"gave":1,"late":1,"lost":1,"started":2,"wins":{"7":2,"12":1},"won":3}' && JSON.stringify(r.json.days) === '["one"]', r.text.slice(0, 300));
+    await req('PATCH', `/api/collections/users/records/${AID}`, { token: TS, body: { feedback_admin: false } });
+    r = await req('GET', '/api/collections/whos_daily/records', { token: TS });
+    expect('nothing is kept but the totals', r.json && r.json.items.length === 1 && Object.keys(r.json.items[0]).sort().join() === 'collectionId,collectionName,day,gave,id,late,lost,started,wins,won', r.text.slice(0, 300));
+    r = await req('GET', '/api/collections/whos_daily/records', { token: TA });
+    expect('nobody else lists them', r.status === 403, r.status);
+    r = await req('GET', '/whos/');
+    expect('their page is there, and is not for search engines', r.status === 200 && r.text.includes('Daily game totals') && r.text.includes('noindex'), r.status);
+    const many = [];
+    for (let i = 0; i < 22; i++) many.push((await add({ day: 1, what: 'it' })).status);
+    expect('a flood of them is stopped (429)', many.includes(429), many.join(' '));
+  }
 
   // ---- the attempt log (S163): dark until it is opened, then records by study number only
   {
