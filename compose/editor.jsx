@@ -1604,7 +1604,7 @@ function FileEditor({ onClose, onTest, onSaveToLibrary, onLoadIntoApp, onMinimiz
       if (pr.status === 409) throw new Error('the version was being saved from somewhere else at the same moment. Save again.');
       if (!pr.ok) {
         let j = null; try { j = await pr.json(); } catch (e2) {}
-        throw new Error((j && (j.error || j.message)) || ('request failed (' + pr.status + ')'));
+        throw new Error(Authoring.saveRefusal(pr.status, j));
       }
       setEditKey(key); draft.markSaved(state);
       if (onHostedSaved) onHostedSaved({ key, stamp: mine });

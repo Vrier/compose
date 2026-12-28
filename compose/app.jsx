@@ -209,31 +209,35 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
       if (r.status >= 500) throw new Error('The server is not answering at the moment. Try again in a few minutes.');
       return r;
     };
+    // S152: the server takes only so many a minute from one network, and a class
+    // comes together. What is turned away for that is tried again here, over the
+    // minute the server counts in. S223: so is making the account. Null when the
+    // page has been left meanwhile.
+    const patient = async (url, body) => {
+      for (let n = 0; ; n++) {
+        const r = await ask(url, body);
+        if (r.status !== 429 || n >= SIGNIN_WAITS.length) { setWaiting(false); return r; }
+        setWaiting(true);
+        await new Promise((go) => setTimeout(go, SIGNIN_WAITS[n] * 1000));
+        if (!here.current) return null;
+      }
+    };
     try {
       // S152: an account made a moment ago is not made twice when the
       // sign-in after it was turned away and the form is sent again.
       if (mode === 'register' && made.current !== email) {
         if (pw.length < 10) throw new Error('Password must be at least 10 characters.');
-        const r = await ask(wantInvite ? '/api/compose/register' : '/api/compose/register-student',
+        const r = await patient(wantInvite ? '/api/compose/register' : '/api/compose/register-student',
           wantInvite ? { email: email, password: pw, inviteCode: code.trim() } : { email: email, password: pw });
+        if (!r) return;
         const j = await r.json().catch(() => ({}));
         if (r.status === 429) throw new Error('Many accounts are being made from this network at once. Wait a minute and try again.');
         if (!r.ok) throw new Error(j.error || j.message || 'Registration failed.');
         made.current = email;
       }
-      // S152: the server takes only so many sign-ins a minute from one
-      // network, and a class signs in together. A sign-in turned away for
-      // that is tried again here, over the minute the server counts in.
-      let r2, j2;
-      for (let n = 0; ; n++) {
-        r2 = await ask('/api/collections/users/auth-with-password', { identity: email, password: pw });
-        j2 = await r2.json().catch(() => ({}));
-        if (r2.status !== 429 || n >= SIGNIN_WAITS.length) break;
-        setWaiting(true);
-        await new Promise((go) => setTimeout(go, SIGNIN_WAITS[n] * 1000));
-        if (!here.current) return;
-      }
-      setWaiting(false);
+      const r2 = await patient('/api/collections/users/auth-with-password', { identity: email, password: pw });
+      if (!r2) return;
+      const j2 = await r2.json().catch(() => ({}));
       if (r2.status === 429) throw new Error('The server is still turning sign-ins away. Wait a minute and try again.');
       if (!r2.ok || !j2.token || !j2.record) throw new Error('Could not sign in. Check the email and password.');
       onAuthed({ token: j2.token, record: j2.record });
@@ -295,6 +299,9 @@ function SigninPage({ initialMode, classCode, onBack, onAuthed }) {
               {waiting ? 'Trying again…' : busy ? '…' : mode === 'login' ? 'Log in' : (wantInvite ? 'Create instructor account' : 'Create practice account')}
             </button>
           </form>
+          {mode === 'login' && (
+            <div className="si-note"><b>Forgotten your password?</b> The server sends no email, so the administrator resets it. Write to <a href="mailto:tom.stephen64@gmail.com?subject=COMPOSE%20password">tom.stephen64@gmail.com</a> from the address of your account.</div>
+          )}
           {mode === 'register' && (
             <div className="si-note">The server sends no email at all, for verification or for a reset, so remember your password. If you forget it, only the administrator can reset it.{' '}The account keeps your email address, a hash of your password, which exercises you have solved and the classes you join, until you delete it. <a href="/privacy/" target="_blank" rel="noopener">Privacy: what is kept and why</a>.</div>
           )}
@@ -752,7 +759,7 @@ function VersionsPage({ token, onBack, onAssign, onEdit, onAuthGone, onChanged }
     if (r.status === 401) { onAuthGone(); throw new Error('Signed out. Please sign in again.'); }
     const text = await r.text();
     let j = null; try { j = JSON.parse(text); } catch (e) {}
-    if (!r.ok) throw new Error((j && (j.error || j.message)) || ('Request failed (' + r.status + ')'));
+    if (!r.ok) throw new Error(window.ComposeAuthoring.saveRefusal(r.status, j));
     return j;
   }
   async function refresh() {
@@ -1399,7 +1406,7 @@ function AssignPage({ token, initialVersionId, catalogue: library, onBack, onAut
     if (r.status === 401) { onAuthGone(); throw new Error('Signed out. Please sign in again.'); }
     const text = await r.text();
     let j = null; try { j = JSON.parse(text); } catch (e) {}
-    if (!r.ok) throw new Error((j && (j.error || j.message)) || ('Request failed (' + r.status + ')'));
+    if (!r.ok) throw new Error(window.ComposeAuthoring.saveRefusal(r.status, j));
     return j;
   }
   function derivCountOf(text) {
@@ -2186,7 +2193,7 @@ function App() {
       body: JSON.stringify({ code }),
     }).catch(() => { throw new Error('The server could not be reached. Check your connection and press Unlock again.'); });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(r.status === 404 ? 'No class has the code ' + code + '. Check it with your instructor.' : j.error || j.message || 'That code did not work. Check it with your instructor.');
+    if (!r.ok) throw new Error(r.status === 404 ? 'No class has the code ' + code + '. Check it with your instructor.' : r.status === 429 ? 'Many codes are being entered from this network at once. Wait a minute and press Unlock again.' : j.error || j.message || 'That code did not work. Check it with your instructor.');
     setClassCode('');
     const v = j.version || {}, title = v.title || 'the class';
     const mine = ((await loadClasses(token)) || []).find((c) => c.slug === v.slug);
@@ -2702,7 +2709,7 @@ function App() {
         body: JSON.stringify({ title: wsTitle, bundle, mode: 'practice' }),
       });
       const v = await r.json().catch(() => null);
-      if (!r.ok || !v || !v.id) throw new Error((v && (v.message || v.error)) || ('request failed (' + r.status + ')'));
+      if (!r.ok || !v || !v.id) throw new Error(window.ComposeAuthoring.saveRefusal(r.status, v));
       setHosted({ versionId: v.id, slug: v.slug, mode: v.mode || 'practice', title: v.title, base: { key, stamp: window.ComposeAuthoring.contentStamp({ content: obj }) } });
       setShareVersion(v);
       done = key;
