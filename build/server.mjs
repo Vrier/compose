@@ -307,6 +307,11 @@ self.addEventListener('activate', (e) => {
     .then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
+// S219: a copy is kept once the whole of it is here. Put in as it arrives, one cut
+// off half way took the copy from before with it.
+const keep = (e, cache, res) => e.waitUntil(res.arrayBuffer()
+  .then((body) => cache.put(e.request, new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers })))
+  .catch(() => {}));
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
@@ -319,7 +324,7 @@ self.addEventListener('fetch', (e) => {
       const hit = await cache.match(e.request, { ignoreVary: true }); // S205: kept by a fetch, asked for by a stylesheet
       if (hit) return hit;
       const net = await fetch(e.request);
-      if (net && net.ok) cache.put(e.request, net.clone());
+      if (net && net.ok) keep(e, cache, net.clone());
       return net;
     }));
     return;
@@ -329,8 +334,11 @@ self.addEventListener('fetch', (e) => {
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {
-      const net = await fetch(e.request);
-      if (net && net.ok) cache.put(e.request, net.clone());
+      // S219: asked of the server each time. The pages carry no word on how long they
+      // hold, so a browser would answer from its own store for a tenth of their age,
+      // and a visitor would have the app from before a release for hours or days.
+      const net = await fetch(e.request, { cache: 'no-cache' });
+      if (net && net.ok) keep(e, cache, net.clone());
       return net;
     } catch (err) {
       const hit = await cache.match(e.request, { ignoreSearch: false, ignoreVary: true });

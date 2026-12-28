@@ -5,6 +5,7 @@
 # it can also be run by hand after a manual push).
 #
 #   bash /srv/compose/deploy/deploy.sh [commit]
+#   bash /srv/compose/deploy/deploy.sh --back <commit>
 #
 # S149: puts up the commit it is given, which is the one the run on GitHub has
 # tested, and leaves the site alone when a later one is live already. By hand,
@@ -12,18 +13,28 @@
 # is live, for the workflow to go by. What is live is kept in the ref
 # refs/deploy/live of the server's copy, set once the server has answered.
 #
+# S219: --back puts up an earlier commit of main over a later one, by hand, when
+# what is live is broken and a revert on main would take a whole run to arrive.
+# The data stays as it is: a migration that has run is not taken back.
+#
 # PocketBase data lives in /srv/compose-data, untouched by anything here.
 # ===========================================================================
 set -euo pipefail
 
 cd "${COMPOSE_REPO:-/srv/compose}"   # the tests run it on a copy of their own
 
+BACK=""
+if [ "${1:-}" = "--back" ]; then
+  BACK=1; shift
+  [ -n "${1:-}" ] || { echo "== --back needs the commit to go back to" >&2; exit 1; }
+fi
+
 echo "== fetch"
 git fetch origin main
 TAKE=$(git rev-parse --verify --quiet "${1:-origin/main}^{commit}") || { echo "== there is no commit $1" >&2; exit 1; }
 git merge-base --is-ancestor "$TAKE" origin/main || { echo "== $TAKE is not on main: nothing is changed" >&2; exit 1; }
 LIVE=$(git rev-parse --verify --quiet refs/deploy/live || git rev-parse HEAD)
-if [ "$TAKE" != "$LIVE" ] && git merge-base --is-ancestor "$TAKE" "$LIVE"; then
+if [ -z "$BACK" ] && [ "$TAKE" != "$LIVE" ] && git merge-base --is-ancestor "$TAKE" "$LIVE"; then
   echo "== a later version is live already: nothing is changed"
   echo "COMPOSE-LIVE $LIVE"
   exit 0

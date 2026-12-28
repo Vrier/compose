@@ -11,7 +11,7 @@
     },
     "variables": {
       "e": "x y z",
-      "<e,t>": "X Y Z P Q",
+      "<e,t>": "X Y Z P",
       "<<e,t>,t>": "Q",
       "t": "p q"
     }

@@ -1,6 +1,6 @@
 /* ===========================================================================
    COMPOSE — the ONE canonical version string (S8/W9).
-   1.6.0 (S124-S218, 2026-12-31): the stable release.
+   1.6.0 (S124-S219, 2026-12-31): the stable release.
      Library: Coppock & Champollion on the authors' draft of September 2026, to
        chapter 13; Altshuler, Parsons & Schwarzschild for chapters 3 to 5 in the
        book's own system; six more classic papers; reading notes for every
@@ -16,7 +16,7 @@
      Authoring: the editor laid out anew, with tabs on a phone and derivations that
        fold; a worksheet in a link; a check of the whole worksheet,
        entries brought from another one, type shifts of the author's own, traces
-       with a type, notes for a class.
+       with a type, notes for a class; the book bundles can be hosted as they are.
      Accounts: anyone who teaches can make an instructor account; a password
        can be changed and an account deleted; a tick belongs to its tree, and two
        browsers on one account are put together, and work that does not reach the
@@ -24,7 +24,8 @@
        address is the same with capitals or without.
      Site: light or dark as the device has it, a privacy page, a policy for what a
        page may load, a page for an address with nothing at it, a daily check of
-       the site and its backup.
+       the site and its backup; a new version is shown at the next visit, and an
+       earlier one can be put back by hand.
      Checks: twenty-eight suites, and the site in three browser engines.
    1.5.0 (S83-S123, 2026-12-22): the version of the arXiv paper.
      Library: a companion to Altshuler, Parsons & Schwarzschild in the book's
