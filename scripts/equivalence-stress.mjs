@@ -29,7 +29,7 @@ const E = window.LC, F = window.LCFormat, B = window.ComposeFeedback;
 
 /* ---- the nine changes ------------------------------------------------------ */
 const PARTS = ['fn', 'arg', 'dom', 'body', 'l', 'r', 'cond', 'e'];
-const COMMUTES = ['∧', '∨', '=', '≠'];
+const COMMUTES = ['∧', '∨', '=', '≠', '↔'];
 const clone = (x) => JSON.parse(JSON.stringify(x));
 let fresh = 0;
 const newName = () => 'w' + (++fresh);

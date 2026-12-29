@@ -1813,13 +1813,28 @@
     const r = formula ? read(formula) : { ok: false, error: 'the meaning is missing' };
     return { label, sublabel: sub ? sub[1].toLowerCase() : '', formula, term: r.ok ? r.ast : null, err: r.ok ? null : r.error };
   }
+  // S237: the one comparison of two meanings, for a step and for a target alike: up to
+  // the laws of the engine, and up to where a definedness condition stands. The value
+  // of a connective is undefined where a part of it is (Weak Kleene), so ¬[∂(φ) ∧ ψ],
+  // ¬(φ : ψ) and ∂(φ) ∧ ¬ψ are one meaning, however the condition is written.
+  function sameMeaning(a, b) {
+    if (E.equivACη(a, b)) return true;
+    if (!hasCondition(a) && !hasCondition(b)) return false;
+    return E.equivACη(broughtOut(a), broughtOut(b));
+  }
+  const hasCondition = (e) => !!e && typeof e === 'object' && (e.t === 'def' || e.t === 'partial' || ['fn', 'arg', 'l', 'r', 'e', 'body', 'dom', 'cond'].some((k) => hasCondition(e[k])));
+  function broughtOut(e) {
+    let cur = E.normalize(e);
+    for (let i = 0; i < 20; i++) { const next = E.normalize(E.presupposed(cur)); if (E.alphaEqual(next, cur)) break; cur = next; }   // a second condition comes out after the first
+    return cur;
+  }
   // S116: how a student's answer at a node stands to the meaning wanted there.
   // 'ok', 'reduce' (the meaning is right and a β-redex is left in the answer:
   // carrying out the reduction is the exercise) or 'no'.
   function judgeAnswer(answer, wanted) {
-    // S155: where the engine has a presupposition, an answer may have it outside an
-    // operator, as the engine does, or leave it where the reduction puts it.
-    if (!E.equivACη(E.normalize(answer), wanted) && !(E.hasDef(wanted) && E.equivACη(E.normalize(E.presupposed(answer)), E.normalize(E.presupposed(wanted))))) return 'no';
+    // S155: an answer may have a presupposition outside an operator, as the engine
+    // does, or leave it where the reduction puts it.
+    if (!sameMeaning(answer, wanted)) return 'no';
     return E.isNormal(answer) ? 'ok' : 'reduce';
   }
   // Does a derived meaning meet a target? true, false, or 'target-error' when
@@ -1832,7 +1847,8 @@
       if (!nD.complete) return false;
       if (E.alphaEqualAC(nD.term, nT.term)) return true;
       // αβη + AC: also accept η-variants, e.g. ∗(λx.hobbit(x))(x) ≡ ∗hobbit(x)
-      if (E.equivACη(term, target)) return true;
+      // S237: and a definedness condition wherever it stands, as at a step
+      if (sameMeaning(term, target)) return true;
       // Fallback: compare canonical string forms (handles prettification
       // differences). LOAD-BEARING (W14, review 1.6): some equivalences are
       // caught ONLY here, so grading correctness is coupled to printer output:

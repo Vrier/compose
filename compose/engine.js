@@ -879,8 +879,8 @@
           }
           return true;
         }
-        // = and ≠ are commutative (symmetric): a=b ≡ b=a. Match the {l,r} pair unordered.
-        if (a.op === '=' || a.op === '≠') {
+        // =, ≠ and ↔ are symmetric: a=b ≡ b=a. Match the {l,r} pair unordered (↔ since S237).
+        if (a.op === '=' || a.op === '≠' || a.op === '↔') {
           return (alphaEqualAC(a.l, b.l, env) && alphaEqualAC(a.r, b.r, env)) ||
                  (alphaEqualAC(a.l, b.r, env) && alphaEqualAC(a.r, b.l, env));
         }

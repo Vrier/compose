@@ -16,6 +16,9 @@
         reduced wherever there is something to reduce (S116).
      D. THE WORKED ANSWER — Show answer works a derivation that needs type shifts
         too (LCFormat.solveShifted, S195), and never to another meaning.
+     E. STEP AND TARGET AGREE — LCFormat.judgeAnswer and LCFormat.meetsTarget give
+        one verdict, wherever a definedness condition stands and however it is
+        written (S237): steps that are accepted never add up to a target missed.
 
    No external dependencies.
    =========================================================================== */
@@ -48,7 +51,7 @@ function canon(e, env = []) {
     case 'bin': {
       if ('∧∨⊕'.includes(e.op)) { const flat = (x) => (x.t === 'bin' && x.op === e.op ? [...flat(x.l), ...flat(x.r)] : [x]); return sorted(e.op, flat(e).map((x) => canon(x, env))); }
       const l = canon(e.l, env), r = canon(e.r, env);
-      return e.op === '=' || e.op === '≠' ? sorted(e.op, [l, r]) : '<' + l + e.op + r + '>';
+      return '=≠↔'.includes(e.op) ? sorted(e.op, [l, r]) : '<' + l + e.op + r + '>';
     }
     default: return e.t + '(' + canon(e.e, env) + ')';
   }
@@ -130,6 +133,35 @@ for (const f of fs.readdirSync(EX).filter((x) => x.endsWith('.compose.json')).so
 ok(byShift >= 102, 'the derivations worked with type shifts', byShift);
 ok(phrases >= 35, 'the library has its phrases', phrases);
 
+/* ---- E. a definedness condition, at a step and against a target ------------- */
+const mapped = (e, f) => { const o = { ...e }; for (const p of PARTS) if (o[p] && typeof o[p] === 'object') o[p] = mapped(o[p], f); return f(o); };
+const and = (l, r) => ({ t: 'bin', op: '∧', l, r });
+const withPartial = (e) => mapped(e, (x) => (x.t === 'def' ? and({ t: 'partial', e: x.cond }, x.e) : x));
+const withColon = (e) => mapped(e, (x) => (x.t !== 'bin' || x.op !== '∧' ? x : x.l.t === 'partial' ? { t: 'def', cond: x.l.e, e: x.r } : x.r.t === 'partial' ? { t: 'def', cond: x.r.e, e: x.l } : x));
+const reducedInPlace = (e) => { let cur = e; for (let i = 0, s; i < 500 && (s = E.betaStep(cur)); i++) cur = s; return cur; };   // β alone: no condition moves
+let conditions = 0;
+for (const f of fs.readdirSync(EX).filter((x) => x.endsWith('.compose.json')).sort()) {
+  const set = F.parseFile(fs.readFileSync(path.join(EX, f), 'utf8'), f);
+  if (set.idiom) continue;
+  E.setNotation(set.notation || 'cc');
+  const allow = window.LCData.defaultAllowed(set);
+  for (const p of set.groups.flatMap((g) => g.problems)) {
+    const goals = (p.targets || []).map((t) => F.readTarget(set, t).term).filter(Boolean);
+    if (!p.tree || p.composes === false || !goals.length) continue;
+    const root = F.parseTree(p.tree), sol = F.solveTree(root, set)[root.id] ? F.solveTree(root, set) : F.solveShifted(root, set, allow, goals) || {};
+    const m = sol[root.id];
+    if (!m || !goals.some((t) => F.meetsTarget(m.term, t) === true)) continue;
+    const forms = [withPartial(m.term), withColon(m.term), withPartial(reducedInPlace(m.raw || m.term)), withColon(reducedInPlace(m.raw || m.term))];
+    if (E.toStr(forms[0], 0, 'hk') === E.toStr(forms[1], 0, 'hk')) continue;      // no condition in it
+    for (const a of forms) {
+      conditions++;
+      ok(F.judgeAnswer(a, m.term) === 'ok', f + ' ' + p.id + ': the last step refuses its condition written another way', E.toStr(a));
+      ok(goals.some((t) => F.meetsTarget(a, t) === true), f + ' ' + p.id + ': accepted at the step and refused at the target', E.toStr(a));
+    }
+  }
+}
+ok(conditions >= 250, 'the library has its definedness conditions', conditions);
+
 /* ---- chosen cases ---------------------------------------------------------- */
 E.setNotation('cc');
 const ws = (items) => F.parseFile(JSON.stringify({ compose: 1, title: 'T', domain: { constants: { e: 'm' }, variables: { e: 'x y z', v: "e e'", '<e,t>': 'P Q', '<v,t>': 'V' } },
@@ -147,6 +179,16 @@ ok(!eq('Lx.f(x,y)', 'Ly.f(y,y)') && !eq('Lx.f(x,y)', 'Lx.f(x,z)') && eq('Lx.f(x,
 const judge = (a, b) => F.judgeAnswer(E.tryParse(a).ast, E.tryParse(b).ast);
 ok(judge('(Lx.run(x))(f)', 'run(f)') === 'reduce' && judge('run(f)', 'run(f)') === 'ok' && judge('(Lx.run(x))(g)', 'run(f)') === 'no', 'an unreduced answer is told apart from a wrong one');
 ok(judge('Lx.[(Ly.cat(y))(x) & grey(x)]', 'Lx.[cat(x) & grey(x)]') === 'reduce' && judge('Lz.[grey(z) & cat(z)]', 'Lx.[cat(x) & grey(x)]') === 'ok' && judge('cat', 'Lx.cat(x)') === 'ok', 'a redex inside the answer counts, and a predicate by its name is reduced');
+// S237: both checks, on pairs that mean the same and pairs that do not
+const read = (s) => { const r = E.tryParse(s).ok ? E.tryParse(s) : E.tryParse(s, 'hk'); if (!r.ok) throw new Error(s + ': ' + r.error); return r.ast; };
+const both = (a, b) => [[a, b], [b, a]].map(([x, y]) => (F.judgeAnswer(read(x), read(y)) === 'ok') + ' ' + F.meetsTarget(read(x), read(y))).join(' ');
+const K = '∂(king(f))';
+for (const [a, b] of [['sleep(f) ↔ happy(f)', 'happy(f) ↔ sleep(f)'], ['sleep(f) = happy(f)', 'happy(f) = sleep(f)'],
+  ['¬(' + K + ' ∧ happy(f))', '¬(king(f) : happy(f))'], ['sleep(g) ∨ (' + K + ' ∧ happy(f))', 'sleep(g) ∨ (king(f) : happy(f))'],
+  ['sleep(g) → (' + K + ' ∧ happy(f))', 'sleep(g) → (king(f) : happy(f))'], [K + ' ∧ ¬happy(f)', '¬(' + K + ' ∧ happy(f))'],
+  ['¬(' + K + ' ∧ (∂(wise(f)) ∧ happy(f)))', '∂(wise(f)) ∧ (' + K + ' ∧ ¬happy(f))'], ['Ax[elf(x) -> (' + K + ' ∧ love(x,f))]', K + ' ∧ Ax[elf(x) -> love(x,f)]']]) ok(both(a, b) === 'true true true true', 'one meaning at a step and at a target: ' + a + ' and ' + b, both(a, b));
+for (const [a, b] of [['sleep(f) → happy(f)', 'happy(f) → sleep(f)'], ['sleep(f) ↔ happy(f)', 'sleep(f) ↔ king(f)'], ['¬(king(f) ∧ happy(f))', '¬(king(f) : happy(f))'], ['¬happy(f)', '¬(king(f) : happy(f))'],
+  ['¬(∂(king(g)) ∧ happy(f))', '¬(king(f) : happy(f))'], ['¬' + K + ' ∧ happy(f)', '¬(' + K + ' ∧ happy(f))'], ['Ex[∂(king(x)) ∧ happy(x)]', 'Ex[∂(king(f)) ∧ happy(x)]']]) ok(both(a, b) === 'false false false false', 'two meanings at a step and at a target: ' + a + ' and ' + b, both(a, b));
 
 if (fails.length) { console.error('✗ grading suite: ' + fails.length + ' of ' + n + ' checks failed\n    - ' + fails.slice(0, 25).join('\n    - ')); process.exit(1); }
-console.log('✓ grading suite OK — ' + n + ' checks (' + finished + ' library derivations can be finished, ' + phrases + ' of them phrases; ' + steps + ' answers with their binders renamed, ' + tried + ' with a variable misplaced, ' + unreduced + ' left unreduced)');
+console.log('✓ grading suite OK — ' + n + ' checks (' + finished + ' library derivations can be finished, ' + phrases + ' of them phrases; ' + steps + ' answers with their binders renamed, ' + tried + ' with a variable misplaced, ' + unreduced + ' left unreduced; ' + conditions + ' with a definedness condition written another way)');
