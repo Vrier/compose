@@ -45,6 +45,6 @@ PA also covers clauses with several variables and *such that* relatives, where *
 the index inside the clause. Triggered by an index, the rule serves for every binder in the
 grammar, and ch. 7 uses it for quantifier raising.
 
-Group C: the quantified heads have `⟦every⟧` and `⟦no⟧` from §6.4. The
-relative clauses that ch. 5 works out stand under *the* or the predicative *a*. It mentions
-*no movie that Mary saw* in §5.2.1.
+Group C: the quantified heads have `⟦every⟧` and `⟦no⟧` from §6.4. Where a
+relative clause of ch. 5 is inside a DP that the chapter works out, the determiner is *the* or
+the predicative *a*. It mentions *no movie that Mary saw* in §5.2.1.
