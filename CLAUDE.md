@@ -804,6 +804,14 @@ the page says so under Daily totals, so nothing about a single game may be added
 The names there come from the page's own `daily.json` (`WHOS_PAGE` points a test
 elsewhere).
 
+Two people can play each other there (S230: `server/pb_hooks/whos_rooms.pb.js`, with
+`whos_rooms_lib.js`): one record per game in `whos_rooms`, opened by a six-character
+code, with a key for each player that is stored hashed. The page asks for the game every
+few seconds and answers the questions from its own database; the hook keeps the turns
+and settles whether a guess is right. It holds numbers and fixed words, and the hourly
+cron `whos_rooms` deletes a game two days after its last move. The page says both under
+Games with a friend, so a change to either goes there too.
+
 Visits to that page are logged by Caddy (S126: the www block of `deploy/Caddyfile`,
 applied by hand with `deploy/apply-caddyfile.sh`) and counted by
 `deploy/visits.mjs`; DEPLOY.md §9 has both. The page says what a line holds and that
