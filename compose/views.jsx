@@ -2995,7 +2995,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                         {rej && <span className="sr-only">Does not apply. </span>}
                         <span data-card={'rule:' + entry.abbr}>{entry.name}</span>{entry.abbr !== entry.name && <> <span className="rc-abbr">{entry.abbr}</span></>}
                       </span>
-                      <span className="rc-desc" id={rej ? reasonId : undefined}><Glossed plain text={rej || entry.desc} sisters={rej && !isIdiom ? sisters : null} /></span>
+                      {!rej && entry.from && <span className="rc-rule"><RuleSchema rule={entry} /></span>}
+                      <span className="rc-desc" id={rej ? reasonId : undefined}><Glossed plain text={rej || (entry.from ? entry.line : entry.desc)} sisters={rej && !isIdiom ? sisters : null} /></span>
                       {autoNN && <span className="rc-auto">Applied automatically: Auto-resolve non-branching is on.</span>}
                     </button>
                   );
@@ -3033,17 +3034,17 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             const back = <button className="btn-ghost dock-back" onClick={() => { if (selected.pa) { setSelected(null); } setChosen(null); setFb(null); }}>{pieces && coarse ? 'Other rules' : 'Back'}</button>;
             return (<>
             <div className="dock-label">{chosen.rule.name}: {chosen.idiom ? 'write the translation' : chosen.isPA ? 'enter the λ-abstraction over ' + traceName(indexVar(chosen.idx)) : chosen.isPM ? 'write the modified predicate' : 'apply β-reduction'}</div>
-            <div className="compose-line">
+            {/* S229: as the book sets it out: the rule on a line, and under it each daughter ↝ its translation */}
+            <div className={'compose-line' + (chosen.idiom ? ' sl-line' : '')}>
               {chosen.idiom
-                ? <><span className="lead">daughters →</span>
+                ? <>{chosen.rule.from && <span className="sl-rule"><span data-card={'rule:' + chosen.rule.abbr} {...cardStop} className="sl-rule-card"><RuleSchema rule={chosen.rule} /></span></span>}
                     {realChildren(selected.node).map((c, i) => (
                       <React.Fragment key={c.id}>
-                        {i > 0 && <span className="lead">,</span>}
-                        <span className="lead" style={{ fontStyle: 'italic' }}>{c.word ? <LeafWord set={set} word={c.word} /> : c.label}</span>
-                        {formulaAt(i, getMeaning(c).term)}
+                        <span className="sl-name">{c.word ? <LeafWord set={set} word={c.word} /> : c.label}</span>
+                        <span className="sl-to">↝</span>
+                        <span className="sl-formula">{formulaAt(i, getMeaning(c).term)}</span>
                       </React.Fragment>
-                    ))}
-                    <span className="lead" style={{ marginLeft: 6 }}>{chosen.rule.desc}</span></>
+                    ))}</>
               : chosen.isPM
                 ? <><span className="lead">conjoin the sisters →</span>
                     <span className="pm-sisters">

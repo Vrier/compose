@@ -1436,13 +1436,16 @@
   // and EvExist (24) each put the index of a daughter into the translation, so
   // they are written out. So is the Merge that writes a quantifier in front of
   // its scope: the step that fixes the scope.
+  // S229: a rule as the book's tables have it, `from` (the daughters) ↝ `to` (the
+  // translation of the node), and in words, `line` and `more`. `_u` is an index.
+  const slRule = (key, name, from, to, line, more) => ({ key, name, abbr: name, from, to, line: line + '.' + (more ? ' ' + more : ''), desc: line + ': ' + to + '.' + (more ? ' ' + more : '') });
   const SL_RULES = {
-    merge:   { key: 'merge',   name: 'Merge',           abbr: 'Merge',           desc: 'Write the translation of one daughter in front of the other’s, in parentheses: α′(β′). The Wellformedness Filter keeps the order that is an expression of SL.' },
-    predcon: { key: 'predcon', name: 'PredCon',         abbr: 'PredCon',         desc: 'Conjoin the translations of two one-place predicates: (α′ ⊓ β′).' },
-    idx:     { key: 'idx',     name: 'IndexedDaughter', abbr: 'IndexedDaughter', desc: 'A daughter indexed u and its sister, a one-place predicate, form a quantifier: [α′u: β′(u)].' },
-    conj:    { key: 'conj',    name: 'Conjunction',     abbr: 'Conjunction',     desc: 'A node with the daughters and, α, β translates as (α′ & β′).' },
-    relpro:  { key: 'relpro',  name: 'RelPro',          abbr: 'RelPro',          desc: 'A relative pronoun indexed u and its sister, a formula, form a one-place predicate: λu.α′.' },
-    evex:    { key: 'evex',    name: 'EvExist',         abbr: 'EvExist',         desc: 'An ∃ indexed u and its sister, a one-place predicate of events, form a formula: [∃u: Event(u)](α′(u)). A temporary rule of chapter 4, eliminated in chapter 5.' },
+    merge:   slRule('merge', 'Merge', '{α, β}', 'α′(β′)', 'Write the translation of one daughter in front of the other’s, in parentheses', 'The Wellformedness Filter keeps the order that is an expression of SL.'),
+    predcon: slRule('predcon', 'PredCon', '{α, β}', '(α′ ⊓ β′)', 'Conjoin the translations of two one-place predicates'),
+    idx:     slRule('idx', 'IndexedDaughter', '{α_u, β}', '[α′u: β′(u)]', 'A daughter indexed u and its sister, a one-place predicate, form a quantifier'),
+    conj:    slRule('conj', 'Conjunction', '{and, α, β}', '(α′ & β′)', 'Conjoin the translations of the two sisters of “and”'),
+    relpro:  slRule('relpro', 'RelPro', '{who_u, α}', 'λu.α′', 'A relative pronoun indexed u and its sister, a formula, form a one-place predicate'),
+    evex:    slRule('evex', 'EvExist', '{∃_u, α}', '[∃u: Event(u)](α′(u))', 'An ∃ indexed u and its sister, a one-place predicate of events, form a formula', 'A temporary rule of chapter 4, eliminated in chapter 5.'),
   };
   const SL_RULE_ORDER = ['merge', 'predcon', 'idx', 'conj', 'relpro', 'evex'];
 

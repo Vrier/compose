@@ -4310,6 +4310,23 @@ button.colx-group.has-on[aria-expanded="false"] .colx-group-title { color: var(-
 .fe-copy-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .app.is-mobile .fe-copy-row { min-height: 44px; font-size: 15px; }
 
+/* ---- S229: the rules of Altshuler, Parsons & Schwarzschild as the book prints them ---
+   the rule on a line of its own, and the daughters under it with their arrows in a column */
+.rule-schema { font-size: 1em; font-style: normal; }
+.rule-schema .rs-side, .rule-schema .rs-to { white-space: nowrap; }
+.rule-schema sub { font-size: 0.72em; line-height: 0; }
+.rule-card .rc-rule { font-size: 15px; line-height: 1.45; color: var(--ink); }
+.stage.focus-mode .rule-chooser .rule-card .rc-rule { display: none; }
+.rsv-rule-schema { font-size: 15px; line-height: 1.6; color: var(--ink); }
+.compose-line.sl-line, .stage.phone-stage .dock > .compose-line.sl-line, .stage.phone-stage .dock > .compose-line.sl-line:has(.pc-formula) {
+  display: grid; grid-template-columns: max-content max-content minmax(0, 1fr); align-items: baseline; column-gap: 10px; row-gap: 4px;
+}
+.sl-line .sl-rule { grid-column: 1 / -1; font-size: 15.5px; color: var(--ink-soft); padding-bottom: 6px; margin-bottom: 2px; border-bottom: var(--bw) solid var(--line-soft); }
+.sl-line .sl-rule-card { cursor: help; border-radius: 4px; }
+.sl-line .sl-name { font-size: 15px; font-style: italic; color: var(--muted); }
+.sl-line .sl-to { font-size: 16px; color: var(--muted); }
+.sl-line .sl-formula { min-width: 0; }
+
 
 /* ===========================================================================
    lingdown.css — typesetting for the lingdown engine. Themable via --ld-*
@@ -4980,7 +4997,7 @@ window.COMPOSE_LIBRARY = {"families":[{"key":"cc","title":"Coppock & Champollion
 <script>
 /* ===========================================================================
    COMPOSE — the ONE canonical version string (S8/W9).
-   1.6.0 (S124-S226, 2026-12-31): the stable release.
+   1.6.0 (S124-S229, 2026-12-31): the stable release.
      Library: Coppock & Champollion on the authors' draft of September 2026, to
        chapter 13; Altshuler, Parsons & Schwarzschild for chapters 3 to 5 in the
        book's own system; six more classic papers; reading notes for every
@@ -4990,7 +5007,8 @@ window.COMPOSE_LIBRARY = {"families":[{"key":"cc","title":"Coppock & Champollion
        and a target with its words, raising on a phone and only to the clauses over
        a phrase, a long sentence shown whole over its tree and in the lists, a gap for each place of a
        predicate, a word with several entries, hints that fold away; LaTeX and
-       x_1 are read in an answer.
+       x_1 are read in an answer; the rules of Altshuler, Parsons & Schwarzschild
+       are set out as in their tables.
      Phone: three levels (Home, a worksheet, an exercise), and arrows from one
        exercise to the next.
      Lists: textbooks and groups of exercises fold, each book has a colour, and an
@@ -8870,13 +8888,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   // and EvExist (24) each put the index of a daughter into the translation, so
   // they are written out. So is the Merge that writes a quantifier in front of
   // its scope: the step that fixes the scope.
+  // S229: a rule as the book's tables have it, `from` (the daughters) ↝ `to` (the
+  // translation of the node), and in words, `line` and `more`. `_u` is an index.
+  const slRule = (key, name, from, to, line, more) => ({ key, name, abbr: name, from, to, line: line + '.' + (more ? ' ' + more : ''), desc: line + ': ' + to + '.' + (more ? ' ' + more : '') });
   const SL_RULES = {
-    merge:   { key: 'merge',   name: 'Merge',           abbr: 'Merge',           desc: 'Write the translation of one daughter in front of the other’s, in parentheses: α′(β′). The Wellformedness Filter keeps the order that is an expression of SL.' },
-    predcon: { key: 'predcon', name: 'PredCon',         abbr: 'PredCon',         desc: 'Conjoin the translations of two one-place predicates: (α′ ⊓ β′).' },
-    idx:     { key: 'idx',     name: 'IndexedDaughter', abbr: 'IndexedDaughter', desc: 'A daughter indexed u and its sister, a one-place predicate, form a quantifier: [α′u: β′(u)].' },
-    conj:    { key: 'conj',    name: 'Conjunction',     abbr: 'Conjunction',     desc: 'A node with the daughters and, α, β translates as (α′ & β′).' },
-    relpro:  { key: 'relpro',  name: 'RelPro',          abbr: 'RelPro',          desc: 'A relative pronoun indexed u and its sister, a formula, form a one-place predicate: λu.α′.' },
-    evex:    { key: 'evex',    name: 'EvExist',         abbr: 'EvExist',         desc: 'An ∃ indexed u and its sister, a one-place predicate of events, form a formula: [∃u: Event(u)](α′(u)). A temporary rule of chapter 4, eliminated in chapter 5.' },
+    merge:   slRule('merge', 'Merge', '{α, β}', 'α′(β′)', 'Write the translation of one daughter in front of the other’s, in parentheses', 'The Wellformedness Filter keeps the order that is an expression of SL.'),
+    predcon: slRule('predcon', 'PredCon', '{α, β}', '(α′ ⊓ β′)', 'Conjoin the translations of two one-place predicates'),
+    idx:     slRule('idx', 'IndexedDaughter', '{α_u, β}', '[α′u: β′(u)]', 'A daughter indexed u and its sister, a one-place predicate, form a quantifier'),
+    conj:    slRule('conj', 'Conjunction', '{and, α, β}', '(α′ & β′)', 'Conjoin the translations of the two sisters of “and”'),
+    relpro:  slRule('relpro', 'RelPro', '{who_u, α}', 'λu.α′', 'A relative pronoun indexed u and its sister, a formula, form a one-place predicate'),
+    evex:    slRule('evex', 'EvExist', '{∃_u, α}', '[∃u: Event(u)](α′(u))', 'An ∃ indexed u and its sister, a one-place predicate of events, form a formula', 'A temporary rule of chapter 4, eliminated in chapter 5.'),
   };
   const SL_RULE_ORDER = ['merge', 'predcon', 'idx', 'conj', 'relpro', 'evex'];
 
@@ -14580,6 +14601,10 @@ function LeafWord({ set, word }) {
   const ix = window.LCFormat.slIndexed(set, word), ft = ix ? null : window.LCFormat.slFeature(set, word);
   return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Notation, { ...E.wordSource(ix ? ix.word : ft ? ft.word : word) }), ix && /* @__PURE__ */ React.createElement("sub", { className: "leaf-ix" }, ix.index), ft && /* @__PURE__ */ React.createElement("sub", { className: "leaf-ft" }, ft.feature));
 }
+function RuleSchema({ rule }) {
+  const set = (s) => s.split(/(_u|\bu\b|\band\b|\bwho(?=_))/).map((x, i) => x === "_u" ? /* @__PURE__ */ React.createElement("sub", { key: i }, /* @__PURE__ */ React.createElement("i", null, "u")) : i % 2 ? /* @__PURE__ */ React.createElement("i", { key: i }, x) : x);
+  return /* @__PURE__ */ React.createElement("span", { className: "rule-schema" }, /* @__PURE__ */ React.createElement("span", { className: "rs-side" }, set(rule.from)), " ", /* @__PURE__ */ React.createElement("span", { className: "rs-to" }, "\u219D ", set(rule.to)));
+}
 const PALETTE_GROUPS = [
   // S81: `alias` is what can be TYPED. The Ctrl codes stay as a second route,
   // but Ctrl+L and Ctrl+N are taken by the browser on Windows and Linux, so
@@ -14745,7 +14770,7 @@ function Feedback({ kind, children }) {
   const icon = kind === "good" ? "\u2713" : kind === "bad" ? "\u2715" : kind === "warn" ? ico("alert-triangle", 16) : "\u203A";
   return /* @__PURE__ */ React.createElement("div", { className: "feedback " + (kind === "warn" ? "info warn" : kind || "info") + " fade-in" }, /* @__PURE__ */ React.createElement("span", { className: "fi" }, icon), /* @__PURE__ */ React.createElement("div", null, children));
 }
-Object.assign(window, { Notation, TypeBadge, LeafWord, catOf, SymbolPalette, holdCard, cardStop, ExpressionInput, Feedback, PALETTE_GROUPS, SL_PALETTE_GROUPS, LC_PALETTE_GROUPS, DOMAIN_OPS, DEFAULT_OPS });
+Object.assign(window, { Notation, TypeBadge, LeafWord, RuleSchema, catOf, SymbolPalette, holdCard, cardStop, ExpressionInput, Feedback, PALETTE_GROUPS, SL_PALETTE_GROUPS, LC_PALETTE_GROUPS, DOMAIN_OPS, DEFAULT_OPS });
 
 </script>
 <script>
@@ -18838,7 +18863,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
               }
             },
             /* @__PURE__ */ React.createElement("span", { className: "rc-name" }, /* @__PURE__ */ React.createElement("span", { className: "rc-mark", "aria-hidden": "true" }, rej ? "\u2715" : ""), rej && /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, "Does not apply. "), /* @__PURE__ */ React.createElement("span", { "data-card": "rule:" + entry.abbr }, entry.name), entry.abbr !== entry.name && /* @__PURE__ */ React.createElement(React.Fragment, null, " ", /* @__PURE__ */ React.createElement("span", { className: "rc-abbr" }, entry.abbr))),
-            /* @__PURE__ */ React.createElement("span", { className: "rc-desc", id: rej ? reasonId : void 0 }, /* @__PURE__ */ React.createElement(Glossed, { plain: true, text: rej || entry.desc, sisters: rej && !isIdiom ? sisters : null })),
+            !rej && entry.from && /* @__PURE__ */ React.createElement("span", { className: "rc-rule" }, /* @__PURE__ */ React.createElement(RuleSchema, { rule: entry })),
+            /* @__PURE__ */ React.createElement("span", { className: "rc-desc", id: rej ? reasonId : void 0 }, /* @__PURE__ */ React.createElement(Glossed, { plain: true, text: rej || (entry.from ? entry.line : entry.desc), sisters: rej && !isIdiom ? sisters : null })),
             autoNN && /* @__PURE__ */ React.createElement("span", { className: "rc-auto" }, "Applied automatically: Auto-resolve non-branching is on.")
           );
         }), !focusMode && /* @__PURE__ */ React.createElement("button", { className: "btn-ghost", style: { alignSelf: "center" }, onClick: () => {
@@ -18876,7 +18902,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
         setChosen(null);
         setFb(null);
       } }, pieces && coarse ? "Other rules" : "Back");
-      return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, chosen.rule.name, ": ", chosen.idiom ? "write the translation" : chosen.isPA ? "enter the \u03BB-abstraction over " + traceName(indexVar(chosen.idx)) : chosen.isPM ? "write the modified predicate" : "apply \u03B2-reduction"), /* @__PURE__ */ React.createElement("div", { className: "compose-line" }, chosen.idiom ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "daughters \u2192"), realChildren(selected.node).map((c, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: c.id }, i > 0 && /* @__PURE__ */ React.createElement("span", { className: "lead" }, ","), /* @__PURE__ */ React.createElement("span", { className: "lead", style: { fontStyle: "italic" } }, c.word ? /* @__PURE__ */ React.createElement(LeafWord, { set, word: c.word }) : c.label), formulaAt(i, getMeaning(c).term))), /* @__PURE__ */ React.createElement("span", { className: "lead", style: { marginLeft: 6 } }, chosen.rule.desc)) : chosen.isPM ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "conjoin the sisters \u2192"), /* @__PURE__ */ React.createElement("span", { className: "pm-sisters" }, formulaAt(0, chosen.sisters[0].term), /* @__PURE__ */ React.createElement("span", { className: "pm-op", "aria-hidden": pieces ? "true" : void 0 }, "\u2293"), formulaAt(1, chosen.sisters[1].term))) : chosen.isPA ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "abstract over the index ", /* @__PURE__ */ React.createElement("b", null, chosen.idx), " in \u2192"), formulaAt(0, chosen.result.inner), /* @__PURE__ */ React.createElement("span", { className: "lead", style: { marginLeft: 6 } }, "i.e. bind ", traceName(indexVar(chosen.idx)), " with \u03BB")) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "combine \u2192"), formulaAt(0, chosen.raw || chosen.result.term))), phone && answerSays, /* @__PURE__ */ React.createElement("div", { className: "entry-row" + (pieces ? " pc-on" : ""), ref: entryRef }, pieces && pieces.answer({ status: fb ? fb.kind === "good" ? "ok" : "err" : "" }), /* @__PURE__ */ React.createElement(
+      return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "dock-label" }, chosen.rule.name, ": ", chosen.idiom ? "write the translation" : chosen.isPA ? "enter the \u03BB-abstraction over " + traceName(indexVar(chosen.idx)) : chosen.isPM ? "write the modified predicate" : "apply \u03B2-reduction"), /* @__PURE__ */ React.createElement("div", { className: "compose-line" + (chosen.idiom ? " sl-line" : "") }, chosen.idiom ? /* @__PURE__ */ React.createElement(React.Fragment, null, chosen.rule.from && /* @__PURE__ */ React.createElement("span", { className: "sl-rule" }, /* @__PURE__ */ React.createElement("span", { "data-card": "rule:" + chosen.rule.abbr, ...cardStop, className: "sl-rule-card" }, /* @__PURE__ */ React.createElement(RuleSchema, { rule: chosen.rule }))), realChildren(selected.node).map((c, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: c.id }, /* @__PURE__ */ React.createElement("span", { className: "sl-name" }, c.word ? /* @__PURE__ */ React.createElement(LeafWord, { set, word: c.word }) : c.label), /* @__PURE__ */ React.createElement("span", { className: "sl-to" }, "\u219D"), /* @__PURE__ */ React.createElement("span", { className: "sl-formula" }, formulaAt(i, getMeaning(c).term))))) : chosen.isPM ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "conjoin the sisters \u2192"), /* @__PURE__ */ React.createElement("span", { className: "pm-sisters" }, formulaAt(0, chosen.sisters[0].term), /* @__PURE__ */ React.createElement("span", { className: "pm-op", "aria-hidden": pieces ? "true" : void 0 }, "\u2293"), formulaAt(1, chosen.sisters[1].term))) : chosen.isPA ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "abstract over the index ", /* @__PURE__ */ React.createElement("b", null, chosen.idx), " in \u2192"), formulaAt(0, chosen.result.inner), /* @__PURE__ */ React.createElement("span", { className: "lead", style: { marginLeft: 6 } }, "i.e. bind ", traceName(indexVar(chosen.idx)), " with \u03BB")) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "lead" }, "combine \u2192"), formulaAt(0, chosen.raw || chosen.result.term))), phone && answerSays, /* @__PURE__ */ React.createElement("div", { className: "entry-row" + (pieces ? " pc-on" : ""), ref: entryRef }, pieces && pieces.answer({ status: fb ? fb.kind === "good" ? "ok" : "err" : "" }), /* @__PURE__ */ React.createElement(
         ExpressionInput,
         {
           value: val,
@@ -22590,7 +22616,7 @@ function RulesContent({ allowed, setAllowed, toggleRule, toggleShift, readOnly, 
       relpro: "You write the translation, abstracting over the index.",
       evex: "You write the translation, with the index as the variable."
     };
-    return /* @__PURE__ */ React.createElement("div", { className: "rules-student-view" }, ["merge", "predcon", "idx", "conj", "relpro", "evex"].filter((k) => allowed[k]).map((k) => /* @__PURE__ */ React.createElement("div", { key: k, className: "rsv-rule-card" }, /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-hdr" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-name" }, R[k].name)), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-desc" }, R[k].desc, k === "evex" && allowed.states && allowed.states.length ? " An index of states, such as " + allowed.states[0] + ", gives [\u2203" + allowed.states[0] + ": State(" + allowed.states[0] + ")] in place of Event." : ""), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-when" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-when-label" }, "How to use:"), " ", WHEN[k]))), allowed.qr && /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-card" }, /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-hdr" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-name" }, "Quantifier Raising")), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-desc" }, "A phrase with an indexed determiner is adjoined to a node above it, and a copy of its index stays where it stood. The result is an LF of the sentence."), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-when" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-when-label" }, "How to use:"), " Drag the handle of the phrase to a node above it, or select the handle and choose a node. A phrase can be raised before it is translated.")), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-card" }, /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-hdr" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-name" }, "Wellformedness Filter")), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-desc" }, "A potential translation is a translation only if it is a well-formed expression of SL (3). A rule the filter refuses is marked in red with the reason.")));
+    return /* @__PURE__ */ React.createElement("div", { className: "rules-student-view" }, ["merge", "predcon", "idx", "conj", "relpro", "evex"].filter((k) => allowed[k]).map((k) => /* @__PURE__ */ React.createElement("div", { key: k, className: "rsv-rule-card" }, /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-hdr" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-name" }, R[k].name)), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-schema" }, /* @__PURE__ */ React.createElement(RuleSchema, { rule: R[k] })), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-desc" }, R[k].line, k === "evex" && allowed.states && allowed.states.length ? " An index of states, such as " + allowed.states[0] + ", gives [\u2203" + allowed.states[0] + ": State(" + allowed.states[0] + ")] in place of Event." : ""), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-when" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-when-label" }, "How to use:"), " ", WHEN[k]))), allowed.qr && /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-card" }, /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-hdr" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-name" }, "Quantifier Raising")), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-desc" }, "A phrase with an indexed determiner is adjoined to a node above it, and a copy of its index stays where it stood. The result is an LF of the sentence."), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-when" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-when-label" }, "How to use:"), " Drag the handle of the phrase to a node above it, or select the handle and choose a node. A phrase can be raised before it is translated.")), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-card" }, /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-hdr" }, /* @__PURE__ */ React.createElement("span", { className: "rsv-name" }, "Wellformedness Filter")), /* @__PURE__ */ React.createElement("div", { className: "rsv-rule-desc" }, "A potential translation is a translation only if it is a well-formed expression of SL (3). A rule the filter refuses is marked in red with the reason.")));
   }
   const shiftOnCount = SHIFTERS.filter((s) => allowed.shift && allowed.shift[s.key]).length;
   const groups = {};

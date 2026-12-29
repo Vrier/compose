@@ -72,6 +72,8 @@ ok(C.termCard('nothing') === null, 'a term with no definition has no card');
   ok(C.cardFor('rule:FA').title === 'Function Application' && C.cardFor('rule:FA').foot[0].ref === 'rules', 'the card of a rule by its key');
   ok(C.cardFor('type:⟨e,t⟩').title === '⟨e,t⟩' && C.cardFor('nothing') === null && C.cardFor('rule:XX') === null && C.cardFor('{bad') === null, 'the cards of a type and of nothing');
   for (const sh of F.SHIFTERS) { const c = C.cardFor('shift:' + sh.key); ok(!!c && c.title === sh.name && text(c.say) === sh.desc, 'the type shift ' + sh.key + ' has a card that says what the Rules tab says'); ok(!sh.term || !!c.formula, 'the type shift ' + sh.key + ' shows its term'); }
+  // S229: and the same formula in its line of notation and in its words
+  for (const r of Object.values(F.SL_RULES)) ok(/^\{.*\}$/.test(r.from) && r.desc.includes(': ' + r.to + '.') && !r.line.includes('′'), 'the book’s rule ' + r.key + ' has a line of notation, and words without it');
   for (const k of Object.keys(F.SL_RULES)) ok(!!C.cardFor('rule:' + F.SL_RULES[k].abbr), 'the book’s rule ' + k + ' has a card');
   const j = C.cardFor(JSON.stringify({ k: 'Type mismatch', t: 'This does not compose', s: 'The daughters have the types e and ⟨⟨e,t⟩,t⟩.', d: 'Function Application: no.' }));
   ok(j.title === 'This does not compose' && terms(j.say)[0] === 'type:⟨⟨e,t⟩,t⟩' && terms(j.def)[0] === 'rule:FA', 'a card written out is read, with its types and rules as links');
