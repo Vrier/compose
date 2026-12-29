@@ -1404,7 +1404,7 @@
     function unary() {
       if (peek() && peek().k === '¬') {
         next();
-        if (!peek() || peek().k === ')' || peek().k === ']') return slNeg();   // the bare symbol, as in: not ⇝ ¬
+        if (!peek() || peek().k === ')' || peek().k === ']') return slNeg();   // the bare symbol, as in: not ↝ ¬
         return Not(unary());
       }
       return post();
@@ -1434,7 +1434,7 @@
       if (k.k === 'id') {
         next();
         const qs = slQuantSym(k.v);
-        // a quantifier symbol on its own, as in: every ⇝ ∀
+        // a quantifier symbol on its own, as in: every ↝ ∀
         if (qs && (k.v === '∀' || k.v === '∃' || !peek())) return qs;
         return Sym(k.v);
       }

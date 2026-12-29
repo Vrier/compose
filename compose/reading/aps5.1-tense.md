@@ -34,7 +34,7 @@ work to do and is given up.
 Group A: raise EP to TP in the first tree. The second is the result.
 
 Group D: the first tree is that of part [A] of exercise (5.9), which asks what goes wrong. In part [B] *not* is a
-negative quantifier in the place of `∃`, *not* ⇝ `No` (figure 5.8).
+negative quantifier in the place of `∃`, *not* ↝ `No` (figure 5.8).
 
 Group G: *yesterday* names a day. A silent *On* makes it a predicate of events, and PredCon joins it to the VP
 before EP is raised over the tense.
@@ -46,7 +46,7 @@ Group I: NegP has the indexed daughter here. Raise it to TP as EP is raised in g
 
 ## 5.2.2 Progressive *be*
 
-**be** (55): $\text{be}_{[\text{PROG}]}$ ⇝ `InProgress`, a two-place predicate. `InProgress(e)(s)` is true if
+**be** (55): $\text{be}_{[\text{PROG}]}$ ↝ `InProgress`, a two-place predicate. `InProgress(e)(s)` is true if
 *s* is a state that *e* is in when it is in progress (50).
 
 *be* heads an event phrase of its own, indexed *s*, with the event phrase of the main verb inside it. The
@@ -59,7 +59,7 @@ Group E, first tree: raise the phrase indexed *s*, then the phrase indexed *e*.
 
 ## 5.3.1 Perfect *have*
 
-**have** (64): $\text{have}_{[\text{PERF}]}$ ⇝ `Completed`. `Completed(e)(s)` is true if *s* is the state that *e*
+**have** (64): $\text{have}_{[\text{PERF}]}$ ↝ `Completed`. `Completed(e)(s)` is true if *s* is the state that *e*
 is in once it is complete. The syntax is that of the progressive.
 
 *Jack has spoken* describes a past event and is in the present tense. `Pres` applies to the state of

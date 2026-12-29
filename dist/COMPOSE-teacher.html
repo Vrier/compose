@@ -4994,7 +4994,7 @@ window.COMPOSE_LIBRARY = {"families":[{"key":"cc","title":"Coppock & Champollion
 <script>
 /* ===========================================================================
    COMPOSE — the ONE canonical version string (S8/W9).
-   1.6.0 (S124-S229, 2026-12-31): the stable release.
+   1.6.0 (S124-S231, 2026-12-31): the stable release.
      Library: Coppock & Champollion on the authors' draft of September 2026, to
        chapter 13; Altshuler, Parsons & Schwarzschild for chapters 3 to 5 in the
        book's own system; six more classic papers; reading notes for every
@@ -6505,7 +6505,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { COMPOSE_
     function unary() {
       if (peek() && peek().k === '¬') {
         next();
-        if (!peek() || peek().k === ')' || peek().k === ']') return slNeg();   // the bare symbol, as in: not ⇝ ¬
+        if (!peek() || peek().k === ')' || peek().k === ']') return slNeg();   // the bare symbol, as in: not ↝ ¬
         return Not(unary());
       }
       return post();
@@ -6535,7 +6535,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { COMPOSE_
       if (k.k === 'id') {
         next();
         const qs = slQuantSym(k.v);
-        // a quantifier symbol on its own, as in: every ⇝ ∀
+        // a quantifier symbol on its own, as in: every ↝ ∀
         if (qs && (k.v === '∀' || k.v === '∃' || !peek())) return qs;
         return Sym(k.v);
       }

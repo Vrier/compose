@@ -16,7 +16,7 @@ heads take their place.
 - *Hold*: `Hold(Natchaya)` is true of the states that hold of Natchaya.
 - *Theme*: `Theme(Fido)` is true of the states whose theme is Fido.
 
-*Natchaya is nervous* ⇝ `[∃s: State(s)]((Hold(Natchaya) ⊓ Nervous)(s))` (47).
+*Natchaya is nervous* ↝ `[∃s: State(s)]((Hold(Natchaya) ⊓ Nervous)(s))` (47).
 
 Engine note: EvExist (24) has `Event`, and the translations (47) to (49) have `State`. In this worksheet the
 rule writes `State` for the index *s*.
@@ -27,7 +27,7 @@ Group B: the object stands beside *Theme*, and PredCon joins it to the verb firs
 
 ## 4.6 States of events
 
-A noun can describe events. *closing* ⇝ `Closing`, and *of UCLA* and *by Nixon* add its participants
+A noun can describe events. *closing* ↝ `Closing`, and *of UCLA* and *by Nixon* add its participants
 (figure 4.18). Exercise (4.17) uses such nouns to speak of an event in progress and of an event completed,
 which is how chapter 5 analyses *be* and *have*.
 

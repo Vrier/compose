@@ -32,7 +32,7 @@ patient* with wide scope.
 
 ## 3.3.2 Negation and scope
 
-*not* ⇝ `¬` (18). The scope of `¬` in `¬(φ)` is φ. The daughter of NegP beside *not* is a VP, so a
+*not* ↝ `¬` (18). The scope of `¬` in `¬(φ)` is φ. The daughter of NegP beside *not* is a VP, so a
 phrase has a landing site on each side of the negation.
 
 Group D: adjoin the phrase to VP for wide scope negation, and to NegP for narrow scope negation.

@@ -13,7 +13,7 @@ pronoun is *bound*. *She* in *She smiled* (68) picks out one individual. It is c
 
 **Pronoun Indexing** (70): a pronoun carries a variable as its index.
 
-**Pronoun** (71): a pronoun with index *u* translates as *u*. $\text{herself}_y$ ⇝ `y` (figure 3.44).
+**Pronoun** (71): a pronoun with index *u* translates as *u*. $\text{herself}_y$ ↝ `y` (figure 3.44).
 
 A quantifier binds the variable if it has the same index and the pronoun is in its scope after
 raising.
