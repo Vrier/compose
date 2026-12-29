@@ -14,10 +14,17 @@
                                  a question or a guess; n is how many moves the
                                  page has seen, so that nothing is asked twice.
                                  { …, kind: quit } gives up.
+     POST /api/whos/rooms/drop   { code, key, waiting }   takes a game off a
+                                 player's screen (S233). One nobody has joined is
+                                 deleted, and its code opens nothing. In one that
+                                 has begun they give up, and the friend plays on;
+                                 waiting: true says that the page thought nobody
+                                 had joined, and is told so if somebody has.
 
    A question is answered by the page, from its own database, and whether a
    guess is right is settled here. The game goes on until both have found their
-   footballer or given up. It is deleted two days after its last move.
+   footballer or given up. It is deleted two days after its last move. How many
+   games are made, joined and finished in a day is counted in whos_friends.
    =========================================================================== */
 routerAdd('POST', '/api/whos/rooms', (e) => {
   const lib = require(`${__hooks}/whos_rooms_lib.js`);
@@ -46,6 +53,7 @@ routerAdd('POST', '/api/whos/rooms', (e) => {
     r.set('heads', b.how === 'deal' ? [h[0], h[1]] : [-1, b.friend]); r.set('log', []); r.set('ends', ['', '']); r.set('moved', lib.now());
     app.save(r);
     if (old) { old.set('next', code); app.save(old); }
+    lib.tally(app, ['made'].concat(b.how === 'pick' ? ['picked'] : [], old ? ['again'] : []));
     made = r;
   });
   if (taken) return lib.refuse(e, 409, 'Your friend has started the next game.', { next: taken });
@@ -67,7 +75,7 @@ routerAdd('POST', '/api/whos/rooms/join', (e) => {
       heads[0] = b.friend; r.set('heads', heads);
     }
     r.set('keys', keys.concat([$security.sha256(key)])); r.set('moved', lib.now());
-    app.save(r);
+    app.save(r); lib.tally(app, ['joined']);
     out = [200, Object.assign({ key: key }, lib.view(r, 1))];
   });
   return e.json(out[0], out[1]);
@@ -100,8 +108,31 @@ routerAdd('POST', '/api/whos/rooms/move', (e) => {
       r.set('log', log);
     }
     r.set('ends', ends); r.set('moved', lib.now());
-    app.save(r);
+    app.save(r); if (ends[me] && ends[1 - me]) lib.tally(app, ['finished']);
     out = [200, lib.view(r, me)];
+  });
+  return e.json(out[0], out[1]);
+}, $apis.bodyLimit(1024));
+
+routerAdd('POST', '/api/whos/rooms/drop', (e) => {
+  const lib = require(`${__hooks}/whos_rooms_lib.js`);
+  const b = e.requestInfo().body || {};
+  let out = [200, { ok: true }];
+  $app.runInTransaction((app) => {
+    const r = lib.room(app, b.code), me = r ? lib.seat(r, b.key) : -1;
+    if (me < 0) { out = [404, { error: 'That game has gone.' }]; return; }
+    if (lib.json(r, 'keys').length < 2) {
+      let old = null;
+      try { old = app.findFirstRecordByData('whos_rooms', 'next', r.getString('code')); } catch (_) { old = null; }
+      if (old) { old.set('next', ''); app.save(old); }          // the friend is no longer offered it
+      app.delete(r); lib.tally(app, ['dropped']);
+      return;
+    }
+    if (b.waiting === true) { out = [409, Object.assign({ error: 'Your friend has just joined.' }, lib.view(r, me))]; return; }
+    const ends = lib.json(r, 'ends');
+    if (ends[me]) return;
+    ends[me] = 'quit'; r.set('ends', ends); r.set('moved', lib.now());
+    app.save(r); if (ends[1 - me]) lib.tally(app, ['finished']);
   });
   return e.json(out[0], out[1]);
 }, $apis.bodyLimit(1024));
