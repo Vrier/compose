@@ -4,7 +4,7 @@ An adverb or a prepositional phrase beside a verb is a predicate of the event th
 
 ## 4.6 Adverbs as predicates of events
 
-*quietly* ⇝ `Quiet`, a one-place predicate of events. A preposition translates as a two-place predicate, so
+*quietly* ↝ `Quiet`, a one-place predicate of events. A preposition translates as a two-place predicate, so
 `On(July11)` is a one-place predicate of events. PredCon joins either to the VP or to V′.
 
 *Jack sang quietly* and *Jack walked noisily* do not entail *Jack sang noisily*. Chapter 3 predicted that they

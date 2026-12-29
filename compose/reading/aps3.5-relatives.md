@@ -23,9 +23,9 @@ Sue likes (58).
 
 ## 3.5.3 RelPro
 
-**RelPro** (59): $\{\text{who}_u, α\}$ ⇝ $λu.α′$.
+**RelPro** (59): $\{\text{who}_u, α\}$ ↝ $λu.α′$.
 
-*actor who Sue likes* ⇝ `(Actor ⊓ λx.Likes(x)(Sue))`, by RelPro and then PredCon (figure 3.37).
+*actor who Sue likes* ↝ `(Actor ⊓ λx.Likes(x)(Sue))`, by RelPro and then PredCon (figure 3.37).
 IndexedDaughter takes the whole predicate into the restrictor, as in (60).
 
 Group A: raise the determiner phrase to the VP of the sentence. The clause goes up with it.

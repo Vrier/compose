@@ -4,7 +4,7 @@
 
 ## 3.6 Conjunction
 
-**Conjunction** (61): $\{\text{and}, α, β\}$ ⇝ $(α′ & β′)$. The node has three daughters, *and* and two
+**Conjunction** (61): $\{\text{and}, α, β\}$ ↝ $(α′ & β′)$. The node has three daughters, *and* and two
 sentences, and both sentences translate as formulas.
 
 `&` says nothing about order in time. The order understood in *They got married, and they had a baby*

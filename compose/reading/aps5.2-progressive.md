@@ -15,7 +15,7 @@ then has the paraphrase (46), with an event of opening *e* and a past in-progres
 
 ## 5.2.2 Translating progressive *be*
 
-$\text{be}_{[\text{PROG}]}$ ⇝ `InProgress` (55), and *falling* ⇝ `Fall`. The meaning of *-ing* is part of
+$\text{be}_{[\text{PROG}]}$ ↝ `InProgress` (55), and *falling* ↝ `Fall`. The meaning of *-ing* is part of
 `InProgress`.
 
 *be* heads a VP inside an event phrase indexed *s*, and its complement is the event phrase of the main verb,
@@ -24,7 +24,7 @@ indexed *e* (figure 5.11). Two raisings give the LF.
 - The phrase indexed *s* is adjoined to TP. Its copy stands beside the tense, as `Pres(s)`.
 - The phrase indexed *e* is adjoined above it. Its copy stands beside *be*, as `InProgress(e)`.
 
-*Jack is falling* ⇝ `[∃e: (Patient(Jack) ⊓ Fall)(e)]([∃s: InProgress(e)(s)](Pres(s)))` (52).
+*Jack is falling* ↝ `[∃e: (Patient(Jack) ⊓ Fall)(e)]([∃s: InProgress(e)(s)](Pres(s)))` (52).
 
 Group A: raise the outer phrase first, then the inner one out of it.
 

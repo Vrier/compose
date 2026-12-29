@@ -5,19 +5,19 @@ rule that joins the two, and then tries the rule on modifiers of a verb.
 
 ## 3.4 Predicate conjunction
 
-A preposition translates as a two-place predicate, so *in Boston* ⇝ `In(Boston)` by Merge, a
+A preposition translates as a two-place predicate, so *in Boston* ↝ `In(Boston)` by Merge, a
 one-place predicate. An adjective is a one-place predicate by Lexicon.
 
 Merge cannot join a noun and its modifier. `Wedding(In(Boston))` and `In(Boston)(Wedding)` are both
 ill-formed, since a one-place predicate takes a variable or an individual constant.
 
-**PredCon** (38): $\{α, β\}$ ⇝ $(α′ ⊓ β′)$. *wedding in Boston* ⇝ `(Wedding ⊓ In(Boston))`.
+**PredCon** (38): $\{α, β\}$ ↝ $(α′ ⊓ β′)$. *wedding in Boston* ↝ `(Wedding ⊓ In(Boston))`.
 
 `(π ⊓ π′)(a)` is equivalent to `(π(a) & π′(a))`, the *conjunction equivalence* of §2.4. The
 translation is the first of the two.
 
 IndexedDaughter takes the whole predicate into the restrictor: *a wedding in Boston*, with index
-*x*, ⇝ `[∃x: (Wedding ⊓ In(Boston))(x)]`.
+*x*, ↝ `[∃x: (Wedding ⊓ In(Boston))(x)]`.
 
 Groups A and B: PredCon at each NP that has a modifier, then IndexedDaughter at the DP. *is* does
 not stand in the tree of *Every round coin is silver*, and *silver* is the predicate.
