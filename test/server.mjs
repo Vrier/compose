@@ -1033,7 +1033,7 @@ async function main() {
   contains('/feedback opens the form in the app', r.text, '/?feedback=1');
   r = await req('GET', '/api/settings', { token: TS });
   const limits = ((r.json && r.json.rateLimits && r.json.rateLimits.rules) || []).map((x) => x.label + ' ' + x.maxRequests + '/' + x.duration);
-  expect('the limits in force before are kept, and the new ones are added', ['*:auth 8/60', 'POST /api/compose/register 5/60', 'POST /api/compose/register-student 40/60', 'POST /api/compose/redeem 40/60', 'versions:create 40/600', 'versions:update 60/60', 'progress:create 120/600', 'POST /api/dace/register 5/60', 'POST /api/compose/feedback 10/60', 'POST /api/whos/games 10/60', 'POST /api/whos/daily 20/60', 'POST /api/compose/change-password 5/60', 'POST /api/compose/delete-account 5/60', 'users:authWithPassword 40/60', 'users:authRefresh 120/60', 'POST /api/compose/study/events 300/60', 'POST /api/compose/study/withdraw 10/60', 'POST /api/dace/volunteer/join 40/60'].every((x) => limits.includes(x)) && limits.length === 18 && r.json.rateLimits.enabled, limits.join(', '));
+  expect('the limits in force before are kept, and the new ones are added', ['*:auth 8/60', 'POST /api/compose/register 5/60', 'POST /api/compose/register-student 40/60', 'POST /api/compose/redeem 40/60', 'versions:create 40/600', 'versions:update 60/60', 'progress:create 120/600', 'POST /api/dace/register 5/60', 'POST /api/compose/feedback 10/60', 'POST /api/whos/games 10/60', 'POST /api/whos/daily 20/60', 'POST /api/compose/change-password 5/60', 'POST /api/compose/delete-account 5/60', 'users:authWithPassword 40/60', 'users:authRefresh 120/60', 'POST /api/compose/study/events 300/60', 'POST /api/compose/study/withdraw 10/60', 'POST /api/dace/volunteer/join 40/60', 'POST /api/whos/rooms 10/60', 'POST /api/whos/rooms/join 20/60', 'POST /api/whos/rooms/move 60/60', 'POST /api/whos/rooms/look 240/60'].every((x) => limits.includes(x)) && limits.length === 22 && r.json.rateLimits.enabled, limits.join(', '));
   const sent = [];
   for (let i = 0; i < 12; i++) sent.push((await fb({ message: 'again ' + i })).status);
   expect('a flood of messages is stopped (429)', sent.includes(429), sent.join(' '));
@@ -1118,6 +1118,71 @@ async function main() {
   const flood = [];
   for (let i = 0; i < 12; i++) flood.push((await whos({ gid: 'floodfloodflood' + i })).status);
   expect('a flood of games is stopped (429)', flood.includes(429), flood.join(' '));
+
+  // ---- a game between two people, with a code (S230)
+  {
+    const room = (at, b) => req('POST', '/api/whos/rooms' + at, { body: b }), own = (v) => v.hid ^ 10847;
+    let a = (await room('', { how: 'deal', heads: [11, 22], name: 'Thomas' })).json;
+    expect('a game is made, with a code and a key', a && /^[2-9A-HJKMNP-Z]{6}$/.test(a.code) && a.key.length === 24 && a.ready === false && a.turn === '' && a.seen === 22 && own(a) === 11, JSON.stringify(a));
+    const A = { code: a.code, key: a.key };
+    r = await room('/move', { ...A, n: 0, kind: 'ask', k: 1, a: 'y' });
+    expect('nobody asks before the friend is there', r.status === 409, r.status);
+    let b = (await room('/join', { code: a.code.toLowerCase() })).json;
+    expect('the friend joins, and sees the other footballer', b && b.ready && b.seen === 11 && own(b) === 22 && b.key !== a.key && b.first !== (await room('/look', A)).json.first, JSON.stringify(b));
+    const F = { code: a.code, key: b.key };
+    r = await room('/join', { code: a.code });
+    expect('there are two places', r.status === 409, r.status);
+    const none = [];
+    for (const x of [{ code: 'ZZZZZZ' }, { code: 5 }, {}]) none.push((await room('/join', x)).status);
+    for (const x of [{ code: a.code, key: 'x'.repeat(24) }, { code: a.code }, { code: 'ZZZZZZ', key: a.key }]) none.push((await room('/look', x)).status, (await room('/move', { ...x, kind: 'quit' })).status);
+    expect('a wrong code or key opens nothing', none.every((x) => x === 404), none.join(' '));
+    a = (await room('/look', A)).json;
+    const [one, two] = a.turn === 'you' ? [A, F] : [F, A], [h1, h2] = a.turn === 'you' ? [11, 22] : [22, 11];
+    r = await room('/move', { ...two, n: 0, kind: 'ask', k: 1, a: 'y' });
+    expect('one waits for the other', r.status === 409 && r.json.turn === 'it', r.status);
+    r = await room('/move', { ...one, n: 0, kind: 'ask', k: 7, a: 'n', f: 1, q: 'Am I Thomas?' });
+    expect('a question is kept as numbers', r.status === 200 && JSON.stringify(r.json.log) === '[[1,"ask",7,"n",1]]' && r.json.turn === 'it', r.text.slice(0, 200));
+    r = await room('/move', { ...one, n: 0, kind: 'ask', k: 7, a: 'n' });
+    expect('and not asked twice', r.status === 409 && r.json.log.length === 1, r.status);
+    r = await room('/move', { ...two, n: 1, kind: 'guess', k: h2 + 1, a: 'y' });
+    expect('whether a guess is right is settled here', r.status === 200 && r.json.log[1][3] === 'n' && r.json.ends.join() === ',', r.text.slice(0, 200));
+    const odd = [];
+    for (const x of [{ kind: 'ask', k: 'text', a: 'y' }, { kind: 'ask', k: 1, a: 'Thomas' }, { kind: 'ask', k: 1.5, a: 'y' }, { kind: 'say', k: 1 }, { kind: 'guess', k: -1 }]) odd.push((await room('/move', { ...one, n: 2, ...x })).status);
+    expect('anything else is refused', odd.every((x) => x === 400), odd.join(' '));
+    r = await room('/move', { ...one, n: 2, kind: 'guess', k: h1 });
+    expect('the first to name their footballer has found him', r.status === 200 && r.json.ends.join() === 'found,' && r.json.turn === 'it', r.text.slice(0, 200));
+    await room('/move', { ...two, n: 3, kind: 'ask', k: 3, a: '?' });
+    r = await room('/move', { ...two, n: 4, kind: 'ask', k: 4, a: 's' });
+    expect('the other carries on alone', r.status === 200 && r.json.turn === 'you' && r.json.ends.join() === ',found', r.text.slice(0, 200));
+    r = await room('/move', { ...one, kind: 'quit' });
+    expect('one who has finished stays finished', r.status === 409 && r.json.ends[0] === 'found', r.status);
+    r = await room('/move', { ...two, kind: 'quit' });
+    expect('or gives up', r.status === 200 && r.json.ends.join() === 'quit,found' && r.json.turn === '', r.text.slice(0, 200));
+    // another game, where each picks for the other
+    r = await room('', { how: 'pick', friend: 33, after: two });
+    const next = r.json;
+    expect('another game with the same friend, where the one who asked second goes first', r.status === 200 && next.first === 'you' && next.seen === 33 && next.hid === -1 && (await room('/look', one)).json.next === next.code, r.text.slice(0, 200));
+    r = await room('', { how: 'deal', heads: [1, 2], after: one });
+    expect('only one next game is made', r.status === 409 && r.json.next === next.code, r.text.slice(0, 200));
+    r = await room('/join', { code: next.code });
+    expect('the friend is asked to pick', r.status === 422 && r.json.how === 'pick', r.status);
+    r = await room('/join', { code: next.code, friend: 44 });
+    expect('and then it begins', r.status === 200 && r.json.ready && r.json.seen === 44 && own(r.json) === 33, r.text.slice(0, 200));
+    const bad = [];
+    for (const x of [{}, { how: 'deal' }, { how: 'deal', heads: [3, 3] }, { how: 'deal', heads: ['a', 1] }, { how: 'pick' }]) bad.push((await room('', x)).status);
+    expect('nothing else makes a game', bad.every((x) => x === 400), bad.join(' '));
+    r = await req('GET', '/api/collections/whos_rooms/records', { token: TS });
+    const kept = (r.json && r.json.items) || [];
+    expect('only numbers, fixed words and hashed keys are kept', kept.length === 2 && !r.text.includes('Thomas') && !r.text.includes(A.key) && Object.keys(kept[0]).sort().join() === 'code,collectionId,collectionName,ends,first,heads,how,id,keys,log,moved,next', r.text.slice(0, 500));
+    r = await req('GET', '/api/collections/whos_rooms/records', { token: TA });
+    expect('nobody else lists them', r.status === 403, r.status);
+    await req('PATCH', '/api/collections/whos_rooms/records/' + kept[0].id, { token: TS, body: { moved: '2026-01-01 00:00:00.000Z' } });
+    const gone = kept[0].code === A.code ? A : { code: kept[0].code, key: next.key };
+    expect('a game is over two days after its last move', (await room('/look', gone)).status === 404);
+    await req('POST', '/api/crons/whos_rooms', { token: TS }); await new Promise((f) => setTimeout(f, 400));
+    r = await req('GET', '/api/collections/whos_rooms/records', { token: TS });
+    expect('and is deleted', r.json.items.length === 1 && r.json.items[0].id !== kept[0].id, r.text.slice(0, 200));
+  }
 
   // ---- the daily game's totals (S222): counts and nothing else, read by the owner at /whos/
   {
