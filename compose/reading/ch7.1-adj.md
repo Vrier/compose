@@ -32,11 +32,11 @@ determiner *no*.
 the cross-predicate inference: *outstanding physicist* picks out a subset of
 the physicists, and there is no fixed set of outstanding things. Adjectives like *alleged*, *former*, *counterfeit* and *fake* are
 neither intersective nor subsective: *an alleged murderer* does not entail *a
-murderer*. A subclass of these is privative, mapping sets to disjoint sets, so
-that no fake gun is a real gun.
+murderer*. A subclass of these is called privative. They "seemingly map sets
+to disjoint sets, so that no fake gun is a real gun", a question the book sets aside.
 
-The book gives such adjectives type `⟨⟨e,t⟩,⟨e,t⟩⟩`, composing by FA, with the
-subsectivity entailment left to a meaning postulate. This worksheet spells that type
+§7.2 gives subsective and non-subsective adjectives type `⟨⟨e,t⟩,⟨e,t⟩⟩`, composing by
+FA, with the subsectivity entailment left to a meaning postulate. This worksheet spells that type
 out: *alleged* ↝ `λF . λx . alleged(F)(x)`.
 
 Group C: PM cannot apply, since the daughters are not both `⟨e,t⟩`. FA maps the

@@ -37,8 +37,10 @@ Standard English is a double-negation language: in *Nobody is not a ranger* (gro
 both negations are interpreted, and the sentence says that everybody is a ranger
 (Exercise 18).
 
-Group D: each reading has a tree of its own. Derive the one the item names. The inverse readings are given for *every*, as in the book. *some*
-has the surface reading only, since it resists scope under a negation in its own clause.
+Group D: each reading has a tree of its own. Derive the one the item names. The inverse
+readings are given for *every*, as in the book. For *some* the worksheet gives the surface
+reading only. That *some* resists scope under a negation in its own clause is an addition of
+this worksheet.
 
 ## Type mismatches
 

@@ -41,7 +41,7 @@ Group C: LP carries the index, as in the worksheet on relative clauses.
 fills both of its arguments with one individual. *Every sailor likes herself* gets the right truth conditions without QR. In *No sailor bought the book about herself* (56) the reflexive
 combines with the preposition, and the object is a book about itself. With a variable and QR the
 subject binds it. The book adds that the difficulty is one for this entry, and that later
-variable-free work avoids it.
+directly compositional treatments avoid it.
 
 Group D: `himself_R` is the entry (55), with S for its relation, and `himself₁` is the
 variable.

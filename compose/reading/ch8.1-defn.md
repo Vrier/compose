@@ -15,7 +15,7 @@ description denotes an individual, like a proper name, and is type e.
 
 **the** (§8.3.1): `λP . ιx.P(x)`, type `⟨⟨e,t⟩,e⟩`. The iota operator `ιx.P(x)`
 is a type-e expression denoting the unique satisfier of P where there is
-exactly one, and the undefined individual `m_e` otherwise.
+exactly one, and the undefined individual `#ₑ` otherwise.
 
 Group A: *the ring* is `ιx.ring(x)`, and the description fills the verb's
 individual argument. *rightful* is non-intersective, type `⟨⟨e,t⟩,⟨e,t⟩⟩`, and
@@ -64,7 +64,7 @@ gives.
 
 Groups E, F and G go with §8.3.1. *The negative square root of 4* is Frege's example of
 a description built on a relation: `λx . sqrt(x,4)` is a predicate, and *the* applies to
-it (Exercise 9; *the king of France*, Exercise 15).
+it (Exercise 9; *the king of France*, §8.3.4, Exercise 15).
 
 Group E: *of* is the identity function, and the relational noun takes its PP by FA.
 
