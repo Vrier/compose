@@ -47,4 +47,12 @@ function view(r, me) {
     ends: me === 0 ? json(r, 'ends') : json(r, 'ends').slice().reverse(), next: r.getString('next'),
   };
 }
-module.exports = { HOURS, MOST, MAX_HELD, LETTERS, whole, player, now, before, json, refuse, room, seat, ready, turn, view };
+/* one more in that day's totals (S233): made, picked, again, joined, finished, dropped */
+function tally(app, fields) {
+  const day = now().slice(0, 10);
+  let r = null;
+  try { r = app.findFirstRecordByData('whos_friends', 'day', day); } catch (_) { r = new Record(app.findCollectionByNameOrId('whos_friends')); r.set('day', day); }
+  for (const f of fields) r.set(f, r.getInt(f) + 1);
+  app.save(r);
+}
+module.exports = { HOURS, MOST, MAX_HELD, LETTERS, whole, player, now, before, json, refuse, room, seat, ready, turn, view, tally };

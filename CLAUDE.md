@@ -810,7 +810,10 @@ code, with a key for each player that is stored hashed. The page asks for the ga
 few seconds and answers the questions from its own database; the hook keeps the turns
 and settles whether a guess is right. It holds numbers and fixed words, and the hourly
 cron `whos_rooms` deletes a game two days after its last move. The page says both under
-Games with a friend, so a change to either goes there too.
+Games with a friend, so a change to either goes there too. A player can take a game off
+their screen (S233, `/drop`): one nobody has joined is deleted, and in one that has begun
+they give up. Games made, joined, finished and deleted are counted by the day in
+`whos_friends`, totals only, and `/whos/` shows them under Games with friends.
 
 Visits to that page are logged by Caddy (S126: the www block of `deploy/Caddyfile`,
 applied by hand with `deploy/apply-caddyfile.sh`) and counted by
