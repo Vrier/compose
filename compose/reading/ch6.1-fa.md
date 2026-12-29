@@ -3,14 +3,14 @@
 Each word translates into an expression of the typed lambda calculus, and every node
 has a type. Two rules compose the nodes: Function Application and Non-branching Node.
 
+**FA** (§6.2): a branching node whose daughters are of type `⟨a,b⟩` and `a`
+denotes the result of applying the first to the second, type `b`. **NN** (§6.2): a
+node with a single daughter inherits that daughter's denotation.
+
 ## 6.3 Combining verbs with arguments
 
 Two basic types: `e` for individuals, `t` for truth values. A one-place
 predicate is `⟨e,t⟩`.
-
-**FA**: a branching node whose daughters are of type `⟨a,b⟩` and `a`
-denotes the result of applying the first to the second, type `b`. **NN**: a
-node with a single daughter inherits that daughter's denotation.
 
 Group A: the intransitive verb, type `⟨e,t⟩`, applies to the subject, a name of type
 `e`.
