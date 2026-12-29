@@ -2,10 +2,11 @@
 /* ===========================================================================
    Who's on my head? — the totals of the daily game (S222).
 
-     POST /api/whos/daily   { day, what: start | you | it | quit, asked?, late? }
+     POST /api/whos/daily   { day, what: start | you | it | quit | found, asked?, late? }
        from the page at https://www.tstephen.com, for anyone. It adds one to that
        day's totals (collection whos_daily) and keeps nothing else: no record of
-       the game, of who played, or of when.
+       the game, of who played, or of when. `it` is sent when the program gets
+       there first, and `found` (S227) when that player gets there afterwards.
      GET  /api/whos/daily   the totals, for the page at /whos/. Only for the
        owner's account, the one that reads the feedback (users.feedback_admin).
        `days` are the rows of the page's own list up to today, as they stand in
@@ -17,7 +18,7 @@ routerAdd('POST', '/api/whos/daily', (e) => {
   const whole = (v, lo, hi) => typeof v === 'number' && Math.floor(v) === v && v >= lo && v <= hi;
   // the day it is where the clocks are furthest ahead, so that nobody can fill days to come
   const newest = Math.floor((Date.now() + 14 * 3600e3 - START) / 864e5) + 1;
-  if (!whole(b.day, 1, newest) || ['start', 'you', 'it', 'quit'].indexOf(b.what) === -1) return e.json(400, { error: 'That is not a daily game.' });
+  if (!whole(b.day, 1, newest) || ['start', 'you', 'it', 'quit', 'found'].indexOf(b.what) === -1) return e.json(400, { error: 'That is not a daily game.' });
   if (b.what === 'you' && !whole(b.asked, 1, MOST)) return e.json(400, { error: 'That is not a daily game.' });
 
   $app.runInTransaction((app) => {
@@ -25,7 +26,7 @@ routerAdd('POST', '/api/whos/daily', (e) => {
     try { r = app.findFirstRecordByData('whos_daily', 'day', b.day); } catch (_) { r = null; }
     if (!r) { r = new Record(app.findCollectionByNameOrId('whos_daily')); r.set('day', b.day); r.set('wins', {}); }
     const add = (f) => r.set(f, r.getInt(f) + 1);
-    add({ start: 'started', you: 'won', it: 'lost', quit: 'gave' }[b.what]);
+    add({ start: 'started', you: 'won', it: 'lost', quit: 'gave', found: 'found' }[b.what]);
     if (b.what === 'start' && b.late === true) add('late');
     if (b.what === 'you') {
       let wins = {};
@@ -44,7 +45,7 @@ routerAdd('GET', '/api/whos/daily', (e) => {
   const totals = $app.findRecordsByFilter('whos_daily', 'day > 0', 'day', 0, 0).map((r) => {
     let wins = {};
     try { wins = JSON.parse(r.getString('wins') || '{}') || {}; } catch (_) { /* none */ }
-    return { day: r.getInt('day'), started: r.getInt('started'), late: r.getInt('late'), won: r.getInt('won'), lost: r.getInt('lost'), gave: r.getInt('gave'), wins: wins };
+    return { day: r.getInt('day'), started: r.getInt('started'), late: r.getInt('late'), won: r.getInt('won'), lost: r.getInt('lost'), gave: r.getInt('gave'), found: r.getInt('found'), wins: wins };
   });
   let days = [];
   try {

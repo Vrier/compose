@@ -1125,7 +1125,7 @@ async function main() {
     r = await add({ day: 1, what: 'start', name: 'Thomas' }, TA);
     expect('a start is counted', r.status === 200 && r.text.trim() === '{"ok":true}', r.text.slice(0, 160));
     await add({ day: 1, what: 'you', asked: 7 }); await add({ day: 1, what: 'start', late: true }); await add({ day: 1, what: 'you', asked: 7 });
-    await Promise.all([add({ day: 1, what: 'it' }), add({ day: 1, what: 'quit' }), add({ day: 1, what: 'you', asked: 12 })]);
+    await Promise.all([add({ day: 1, what: 'it' }), add({ day: 1, what: 'quit' }), add({ day: 1, what: 'you', asked: 12 }), add({ day: 1, what: 'found' })]);
     const no = [];
     for (const b of [{}, { day: 0, what: 'it' }, { day: 400, what: 'it' }, { day: 1.5, what: 'it' }, { day: '1', what: 'it' }, { day: 1, what: 'won' }, { day: 1, what: 'you' }, { day: 1, what: 'you', asked: 99 }]) no.push((await add(b)).status);
     const early = Date.now() < Date.UTC(2028, 0, 1);
@@ -1137,10 +1137,10 @@ async function main() {
     await req('PATCH', `/api/collections/users/records/${AID}`, { token: TS, body: { feedback_admin: true } });
     r = await req('GET', '/api/whos/daily', { token: TA });
     const t = (r.json && r.json.totals) || [];
-    expect('the owner reads them, with the page\'s own list up to the last day played', r.status === 200 && t.length === 1 && JSON.stringify(t[0]) === '{"day":1,"gave":1,"late":1,"lost":1,"started":2,"wins":{"7":2,"12":1},"won":3}' && JSON.stringify(r.json.days) === '["one"]', r.text.slice(0, 300));
+    expect('the owner reads them, with the page\'s own list up to the last day played', r.status === 200 && t.length === 1 && JSON.stringify(t[0]) === '{"day":1,"found":1,"gave":1,"late":1,"lost":1,"started":2,"wins":{"7":2,"12":1},"won":3}' && JSON.stringify(r.json.days) === '["one"]', r.text.slice(0, 300));
     await req('PATCH', `/api/collections/users/records/${AID}`, { token: TS, body: { feedback_admin: false } });
     r = await req('GET', '/api/collections/whos_daily/records', { token: TS });
-    expect('nothing is kept but the totals', r.json && r.json.items.length === 1 && Object.keys(r.json.items[0]).sort().join() === 'collectionId,collectionName,day,gave,id,late,lost,started,wins,won', r.text.slice(0, 300));
+    expect('nothing is kept but the totals', r.json && r.json.items.length === 1 && Object.keys(r.json.items[0]).sort().join() === 'collectionId,collectionName,day,found,gave,id,late,lost,started,wins,won', r.text.slice(0, 300));
     r = await req('GET', '/api/collections/whos_daily/records', { token: TA });
     expect('nobody else lists them', r.status === 403, r.status);
     r = await req('GET', '/whos/');
