@@ -1192,6 +1192,8 @@ the page fails it.
   a step, so take a position with `still`. `until` asks an async condition again until it
   holds (S219): `waitForFunction` by itself takes the promise for true and goes on at once.
 - WebKit on Linux is not Safari on a phone: that is still checked by hand.
+- The paper on arXiv describes 1.6.0 and quotes `npm run stress` (`scripts/equivalence-stress.mjs`,
+  published worksheets of the default idiom only). It is run by hand and is not one of the suites. (S235)
 - The Accessibility page quotes `scripts/a11y-*.py` with a date and a browser. After a
   change to the derive view run them (`python scripts/a11y-audit.py <address>/cc/`) and
   bring the page up to date.

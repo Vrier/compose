@@ -91,6 +91,8 @@ built-in library) that run from a double-click with no server at all.
                           # PocketBase binary: bash server/get-pocketbase.sh
     npm run test:browser  # the site in three browser engines, once
                           # npx playwright install chromium firefox webkit
+    npm run stress        # the equivalence check against variants of every target,
+                          # the table in the paper on arXiv
     npm run build         # offline single-file builds → dist/
     npm run build:server  # server templates, root instance, dash, about → server/
 

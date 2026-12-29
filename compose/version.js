@@ -1,6 +1,7 @@
 /* ===========================================================================
    COMPOSE — the ONE canonical version string (S8/W9).
-   1.6.0 (S124-S232, 2026-12-31): the stable release.
+   1.6.0 (S124-S235, 2026-12-31): the stable release, and the version of the
+   arXiv paper.
      Library: Coppock & Champollion on the authors' draft of September 2026, to
        chapter 13; Altshuler, Parsons & Schwarzschild for chapters 3 to 5 in the
        book's own system; six more classic papers; reading notes for every
@@ -34,7 +35,7 @@
        a picture beside a link to the site; every page in the site's own type;
        the pictures and videos of the guide and Help are of this version.
      Checks: twenty-eight suites, and the site in three browser engines.
-   1.5.0 (S83-S123, 2026-12-22): the version of the arXiv paper.
+   1.5.0 (S83-S123, 2026-12-22).
      Library: a companion to Altshuler, Parsons & Schwarzschild in the book's
        own rules of translation and logic; type mismatches and sentences with
        several readings to find; 50 worksheets, 429 derivations.
