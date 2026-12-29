@@ -434,7 +434,11 @@ read off the targets, or off the tree where nothing is targeted. Phrases (*the
 cats*, *wizard who drinks*) end in e or ⟨e,t⟩; a clause that still wants a closure
 shift is not done without it. Formulas are compared by `alphaEqual` and
 `alphaEqualAC` (engine.js), which match a variable with its binder in both terms
-(`sameVar`). `LCFormat.judgeAnswer`
+(`sameVar`); ∧, ∨ and ⊕ are read in any order, and =, ≠ and ↔ from either side (S237).
+A step and a target are compared by one function, `sameMeaning` (lcformat.js, S237): a
+definedness condition may stand under a connective or outside it, as ∂(φ) or as φ : ψ,
+since both notations assume Weak Kleene. A new check of an answer goes through it, or steps
+that are accepted can add up to a target that is missed. `LCFormat.judgeAnswer`
 (S116) sends back an answer that is right and still has a β-redex in it.
 `test/grading.mjs` (in `npm test`) finishes every library derivation
 and compares the grader with a second one written there: run it after any change

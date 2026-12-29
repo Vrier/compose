@@ -2329,11 +2329,12 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     } else if (chosen.isPA) {
       setFb({ kind: 'bad', msg: 'Not quite. Form λ' + traceName(indexVar(chosen.idx)) + '.[inner meaning], abstracting over the trace variable ' + traceName(indexVar(chosen.idx)) + '.' });
     } else if (!E.isNormal(parsed.ast)) {
-      setFb({ kind: 'bad', msg: 'Not equivalent yet, and a function is still applied to its argument. Check which variable the argument replaces, and reduce it fully.' });
+      setFb({ kind: 'bad', msg: 'This is not yet the formula the step gives, and a function is still applied to its argument. Check which variable the argument replaces, and reduce it fully.' });
     } else if (chosen.isPM) {
       setFb({ kind: 'bad', msg: 'Not quite. Predicate Modification gives λx.[ A(x) ∧ B(x) ]: conjoin the two sisters under one variable.' });
     } else {
-      setFb({ kind: 'bad', msg: 'Not equivalent yet. Check which variable each argument replaces.' });
+      // S237: a refused formula may be logically equivalent, so nothing is said of that
+      setFb({ kind: 'bad', msg: 'This is not yet the formula the step gives. Check which variable each argument replaces.' });
     }
   }
   // S115: a refusal is brought into the dock's view, which on a phone (and more

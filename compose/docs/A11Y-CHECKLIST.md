@@ -40,7 +40,7 @@ valid entry; anything else should be quoted.
 | 9 | Choose a rule that does not apply | The card reads "Does not apply." before its name, reports itself as disabled, and the reason is read: "Function Application combines exactly two sisters; this node has 1." | |
 | 10 | Press Escape | The dialog closes and focus returns to the node it came from | |
 | 11 | Re-open, choose Function Application | Focus moves to the term input, which reads its label "Enter the beta-reduced result" | |
-| 12 | Type a wrong answer, press Enter | Interrupts with "Not accepted. Not equivalent yet. Check which variable each argument replaces." | |
+| 12 | Type a wrong answer, press Enter | Interrupts with "Not accepted. This is not yet the formula the step gives. Check which variable each argument replaces." | |
 | 13 | Type the right answer with ASCII only (`lambda Q.forall z.hobbit(z) -> Q(z)`) | Accepted, and politely announced "Correct. Node resolved by Function Application." | |
 | 14 | Reach the raised DP and press R | "Choose a landing site for every hobbit. 1 site available, use the arrow keys and press Enter."; focus is on the first site | |
 | 15 | Press Enter | "Raised every hobbit to S; trace t1 inserted. Focus is on the new lambda binder node, which Predicate Abstraction resolves." | |
