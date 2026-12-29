@@ -2642,6 +2642,7 @@ const JOURNEYS = [
     await click(p, '.vd-btn:has-text("Assign")');
     await seen(p, '.as-item');
     must(await count(p, '.as-item') >= PUBLISHED.length, 'the whole library is listed: ' + await count(p, '.as-item'));
+    await seen(p, '.as-item.on'); // the ticks come one drawing after the list
     must(await count(p, '.as-item.on') === 1 && (await p.locator('.as-item.on').innerText()).includes(sheet('ch9.1-coord').title), 'the one the class has is ticked in the library, once');
     for (const key of ['hk4-definites', 'ch7.3-relcl']) {
       await p.locator('.as-filter input').fill(key);
