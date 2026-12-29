@@ -795,8 +795,8 @@ the page says so under Daily totals, so nothing about a single game may be added
 The names there come from the page's own `daily.json` (`WHOS_PAGE` points a test
 elsewhere).
 
-Two people can play each other there (S230: `server/pb_hooks/whos_rooms.pb.js`, with
-`whos_rooms_lib.js`): one record per game in `whos_rooms`, opened by a six-character
+Two to four people can play each other there (S230, S238: `server/pb_hooks/whos_rooms.pb.js`,
+with `whos_rooms_lib.js`): one record per game in `whos_rooms`, opened by a six-character
 code, with a key for each player that is stored hashed. The page asks for the game every
 few seconds and answers the questions from its own database; the hook keeps the turns
 and settles whether a guess is right. It holds numbers and fixed words, and the hourly
@@ -805,6 +805,14 @@ Games with a friend, so a change to either goes there too. A player can take a g
 their screen (S233, `/drop`): one nobody has joined is deleted, and in one that has begun
 they give up. Games made, joined, finished and deleted are counted by the day in
 `whos_friends`, totals only, and `/whos/` shows them under Games with friends.
+
+The page sends `v: 2` with every request since S238 and is told about the whole table
+(`lib.table`); without it the hook answers as before S238 (`lib.view`), for pages still
+open from then, whose games have `seats` 0. A game begins (`lib.begin`) when its last seat
+is taken or whoever made it says so. In a race everybody has one footballer and nobody
+waits. Whoever took the fewest questions has won (`lib.won`), and `begin` carries the score
+and who asks first over from the game before (`old`, `prev`). Somebody skipped twice
+running is passed over until their page looks in again.
 
 Visits to that page are logged by Caddy (S126: the www block of `deploy/Caddyfile`,
 applied by hand with `deploy/apply-caddyfile.sh`) and counted by

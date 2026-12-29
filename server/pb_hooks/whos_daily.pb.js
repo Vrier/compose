@@ -11,7 +11,7 @@
        owner's account, the one that reads the feedback (users.feedback_admin).
        `days` are the rows of the page's own list up to today, as they stand in
        its daily.json, so that /whos/ can say who the footballers were. `friends`
-       are the totals of the games between two people (S233, whos_friends), and
+       are the totals of the games between friends (S233, S238, whos_friends), and
        `now` is how many of those are waiting for a friend and under way.
    =========================================================================== */
 routerAdd('POST', '/api/whos/daily', (e) => {
@@ -49,10 +49,10 @@ routerAdd('GET', '/api/whos/daily', (e) => {
     try { wins = JSON.parse(r.getString('wins') || '{}') || {}; } catch (_) { /* none */ }
     return { day: r.getInt('day'), started: r.getInt('started'), late: r.getInt('late'), won: r.getInt('won'), lost: r.getInt('lost'), gave: r.getInt('gave'), found: r.getInt('found'), wins: wins };
   });
-  const COUNTS = ['made', 'picked', 'again', 'joined', 'finished', 'dropped'], now = { waiting: 0, going: 0 }, lib = require(`${__hooks}/whos_rooms_lib.js`);
+  const COUNTS = ['made', 'picked', 'again', 'joined', 'finished', 'dropped', 'more', 'races', 'linked'], now = { waiting: 0, going: 0 }, lib = require(`${__hooks}/whos_rooms_lib.js`);
   const friends = $app.findRecordsByFilter('whos_friends', "day != ''", 'day', 0, 0).map((r) => { const d = { day: r.getString('day') }; for (const f of COUNTS) d[f] = r.getInt(f); return d; });
   for (const r of $app.findRecordsByFilter('whos_rooms', 'moved >= {:t}', '', 0, 0, { t: lib.before() })) {
-    if (lib.json(r, 'keys').length < 2) now.waiting++;
+    if (!lib.ready(r)) now.waiting++;
     else if (lib.json(r, 'ends').some((x) => !x)) now.going++;
   }
   let days = [];
