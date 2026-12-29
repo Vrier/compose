@@ -18286,11 +18286,11 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     } else if (chosen.isPA) {
       setFb({ kind: "bad", msg: "Not quite. Form \u03BB" + traceName(indexVar(chosen.idx)) + ".[inner meaning], abstracting over the trace variable " + traceName(indexVar(chosen.idx)) + "." });
     } else if (!E.isNormal(parsed.ast)) {
-      setFb({ kind: "bad", msg: "Not equivalent yet, and a function is still applied to its argument. Check which variable the argument replaces, and reduce it fully." });
+      setFb({ kind: "bad", msg: "This is not yet the formula the step gives, and a function is still applied to its argument. Check which variable the argument replaces, and reduce it fully." });
     } else if (chosen.isPM) {
       setFb({ kind: "bad", msg: "Not quite. Predicate Modification gives \u03BBx.[ A(x) \u2227 B(x) ]: conjoin the two sisters under one variable." });
     } else {
-      setFb({ kind: "bad", msg: "Not equivalent yet. Check which variable each argument replaces." });
+      setFb({ kind: "bad", msg: "This is not yet the formula the step gives. Check which variable each argument replaces." });
     }
   }
   useEffect(() => {
