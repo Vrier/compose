@@ -1,8 +1,9 @@
 # Chapter 6 · Quantifiers: their semantic type
 
-Quantificational DPs denote neither individuals (§6.1, where the entailment
-patterns of *no man* and *only John* diverge from those of names) nor sets of
-individuals (§6.2). §6.3 gives the Fregean answer.
+Quantificational DPs denote neither individuals (§6.1) nor sets of individuals (§6.2).
+*Only John left* is false if Sam left too, so *only John* does not denote John. With a name,
+*came yesterday morning* entails *came yesterday*, and with *no* or *at most one letter* it does
+not (§6.1.1). §6.3 gives the Fregean answer.
 
 ## 6.3 Generalised quantifiers
 
