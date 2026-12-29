@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Daily game totals</title>
+<title>Who's on my head? totals</title>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fbf8f6,#1f0a11);--card:light-dark(#fff,#34101d);--ink:light-dark(#2f0a17,#e6f2f8);--soft:light-dark(#6b4c56,#b9a3ab);--line:light-dark(#e5d9d9,#552235);--won:light-dark(#1f6f9c,#7fc4ea);--lost:light-dark(#a3324f,#d8607f);--gave:light-dark(#8d8086,#8f7a82);--found:light-dark(#c77d1a,#e3a94f)}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
 main{max-width:720px;margin:auto;padding:22px 16px 60px}
-h1{font-size:26px;line-height:1.15;margin:0 0 4px}p{margin:6px 0}.soft{color:var(--soft);font-size:14px}
+h1{font-size:26px;line-height:1.15;margin:0 0 4px}section>h2{font-size:21px;margin:30px 0 0}p{margin:6px 0}.soft{color:var(--soft);font-size:14px}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 8px}.tiles div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column-reverse;justify-content:flex-end}.tiles dt{font-size:13px;color:var(--soft)}.tiles dd{margin:0;font-size:25px;font-weight:700;line-height:1.15}
 @media(max-width:520px){.tiles{grid-template-columns:1fr 1fr}}
 .key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:16px 0 8px}.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:6px}
@@ -24,16 +24,23 @@ form{display:grid;gap:10px;max-width:360px;margin-top:18px}label{font-weight:600
 </head>
 <body>
 <main>
-<h1>Daily game totals</h1>
-<p class="soft">Who's on my head? Totals only: nothing is kept about a single game or about who played it.</p>
+<h1>Who's on my head? totals</h1>
+<p class="soft">Totals only: nothing is kept about a single game or about who played it.</p>
 <p id="say" role="status">Loading</p>
 <form id="in" hidden><label>Email<input id="email" type="email" autocomplete="username" required></label><label>Password<input id="word" type="password" autocomplete="current-password" required></label><button>Sign in</button></form>
-<div id="all" hidden>
+<section id="all" hidden>
+  <h2>The daily game</h2>
   <dl class="tiles" id="tiles"></dl>
   <p class="soft" id="late"></p>
   <p class="key"><span><i class="won"></i>Won</span><span><i class="found"></i>Lost, then found</span><span><i class="lost"></i>Lost, not found</span><span><i class="gave"></i>Gave up</span></p>
   <ol id="days"></ol>
-</div>
+</section>
+<section id="friends" hidden>
+  <h2>Games with friends</h2>
+  <dl class="tiles" id="friend-tiles"></dl>
+  <p class="soft" id="friend-now"></p>
+  <ol id="friend-days"></ol>
+</section>
 </main>
 <script>
 {
@@ -43,10 +50,18 @@ const share = (n, of) => of ? `${Math.round(100 * n / of)}%` : '–', done = (t)
    date = (n) => new Date(2026, 11, 27 + n), long = (n) => date(n).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 const wins = (t) => Object.entries(t.wins || {}).map(([q, n]) => [+q, n]).sort((a, b) => a[0] - b[0]), mean = (ws) => { const n = ws.reduce((s, w) => s + w[1], 0); return n ? (ws.reduce((s, w) => s + w[0] * w[1], 0) / n).toFixed(1) : '–'; };
 function names(row) { try { const r = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(row), (c) => c.charCodeAt(0)))); return typeof r[5] === 'string' && typeof r[6] === 'string' ? { hidden: r[5], clue: r[6], par: r[4] } : null; } catch { return null; } }
-function draw({ totals, days }) {
+const tile = ([t, v]) => `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`, plural = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
+function pals(rows, now) {
+  const sum = (f) => rows.reduce((s, t) => s + t[f], 0), made = sum('made'); $('friends').hidden = !rows.length;
+  $('friend-tiles').innerHTML = [['made', made], ['joined by a friend', sum('joined')], ['finished by both', sum('finished')], ['going on now', now.going]].map(tile).join('');
+  $('friend-now').textContent = `${plural(now.waiting, 'game')} waiting for a friend now. Of the ${made} made, the footballers were dealt in ${made - sum('picked')} and picked in ${sum('picked')}. Another game with the same friend: ${sum('again')}. Deleted before anyone joined: ${sum('dropped')}.`;
+  $('friend-days').innerHTML = [...rows].reverse().map((t) => `<li><h2>${esc(new Date(t.day + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }))}</h2><p class="nums"><span><b>${t.made}</b> made</span><span><b>${t.joined}</b> joined</span><span><b>${t.finished}</b> finished</span>${t.again ? `<span><b>${t.again}</b> with the same friend again</span>` : ''}${t.dropped ? `<span><b>${t.dropped}</b> deleted</span>` : ''}</p></li>`).join('');
+}
+function draw({ totals, days, friends, now }) {
+  pals(friends || [], now || { waiting: 0, going: 0 });
   const sum = (f) => totals.reduce((s, t) => s + f(t), 0), ended = sum(done), won = sum((t) => t.won), started = sum((t) => t.started), late = sum((t) => t.late), lost = sum((t) => t.lost), found = sum(later), over = (n) => date(n + 1) <= new Date();
-  $('say').hidden = totals.length > 0; $('say').textContent = 'Nobody has played yet.'; $('all').hidden = !totals.length;
-  $('tiles').innerHTML = [['started', started], ['finished', ended], ['of finished games won', share(won, ended)], ['questions a win', mean(totals.flatMap(wins))]].map(([t, v]) => `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`).join('');
+  $('say').hidden = totals.length > 0; $('say').textContent = 'Nobody has played the daily game yet.'; $('all').hidden = !totals.length;
+  $('tiles').innerHTML = [['started', started], ['finished', ended], ['of finished games won', share(won, ended)], ['questions a win', mean(totals.flatMap(wins))]].map(tile).join('');
   $('late').textContent = [late && `${late} of the ${started} were started after their own day.`, lost && `The program got there first in ${lost}, and the player went on to get there in ${found} of those.`].filter(Boolean).join(' ');
   $('days').innerHTML = [...totals].reverse().map((t) => {
     const w = names(days[t.day - 1]), end = done(t), ws = wins(t), f = later(t), parts = { won: t.won, found: f, lost: t.lost - f, gave: t.gave }, who = !w ? '' : over(t.day) ? `${w.hidden}, with ${w.clue} as the clue` : `${w.clue} is the clue. The answer shows here tomorrow`;
