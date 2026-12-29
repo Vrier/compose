@@ -20,18 +20,19 @@ referent (§5.2.1), since no individual-denoting constituent is available and
 using the containing DP is circular. §5.2.2 makes the trace a variable,
 interpreted relative to an assignment.
 
-**Pronouns and Traces** (§5.2.2): relative to an assignment `g`, a trace `tᵢ` or
-pronoun denotes `g(i)`, type `e`.
+**Pronouns and Traces** (§5.3.4): relative to an assignment `g`, a trace `tᵢ` or
+pronoun denotes `g(i)`, type `e`. The version of §5.2.2 has no index, and an assignment there
+is a single individual.
 
 ## 5.2.3 Predicate Abstraction
 
-**PA** (§5.2.3): if α is a branching node whose daughters are an index `i` and a
+**PA** (§7.3): if α is a branching node whose daughters are an index `i` and a
 node β, then `⟦α⟧^g = λx . ⟦β⟧^{g[i→x]}`.
 
 The relative pronoun passes the abstract up unchanged. In §5.2.3 the pronoun is
-syncategorematic, "not simply vacuous". The vacuous pronoun is the revision of ch. 7, used
-here so that both chapters have one set of rules. The rule stated above is likewise the
-book's final form. The first version in §5.2.3 abstracts over the pronoun's index.
+syncategorematic, "not simply vacuous". The vacuous pronoun and the rule stated above are
+the revision of §7.3, used here so that both chapters have one set of rules. The version of
+§5.2.3 has no index, and that of §5.3.4 abstracts over the index of the relative pronoun.
 
 Group A: subject gaps compose the same way, with PA over the trace index.
 
@@ -44,5 +45,6 @@ PA also covers clauses with several variables and *such that* relatives, where *
 the index inside the clause. Triggered by an index, the rule serves for every binder in the
 grammar, and ch. 7 uses it for quantifier raising.
 
-Group C: the quantified heads have `⟦every⟧` and `⟦no⟧` from §6.4. Ch. 5 has definite
-heads only.
+Group C: the quantified heads have `⟦every⟧` and `⟦no⟧` from §6.4. The
+relative clauses that ch. 5 works out stand under *the* or the predicative *a*. It mentions
+*no movie that Mary saw* in §5.2.1.

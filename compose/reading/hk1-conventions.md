@@ -5,13 +5,13 @@ Notation for the Heim & Kratzer worksheets.
 A semantic theory pairs each sentence with its truth conditions, composed from
 the meanings of its parts (§1.1–1.2).
 
-## 1.3 Sets and characteristic functions
+## 1.3 Sets and functions
 
 A set can be listed (`{a, b, c}`) or abstracted (`{x : x is a cat}`). Every set
-has a characteristic function, `1` for members and `0` otherwise, and a set and
-its characteristic function are interchangeable. The bundle uses functions
-throughout, so `⟦cat⟧` is `λx . cat(x)=1`, where `cat(x)=1` says that the value
-of the characteristic function at `x` is `1`.
+has a characteristic function, `1` for members and `0` otherwise, and the two are
+interchangeable (§2.2). The bundle uses functions throughout, so `⟦cat⟧` is
+`λx . cat(x)=1`, where `cat(x)=1` says that the value of the characteristic function at `x`
+is `1`.
 
 ## 2 Notation key for the bundle
 
