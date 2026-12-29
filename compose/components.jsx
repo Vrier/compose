@@ -181,6 +181,13 @@ function LeafWord({ set, word }) {
   return <><Notation {...E.wordSource(ix ? ix.word : ft ? ft.word : word)} />{ix && <sub className="leaf-ix">{ix.index}</sub>}{ft && <sub className="leaf-ft">{ft.feature}</sub>}</>;
 }
 
+/* S229: a rule of translation in the book's notation, {α, β} ↝ α′(β′): the index is
+   lowered, and the words and the variable u are in italics as the book has them. */
+function RuleSchema({ rule }) {
+  const set = (s) => s.split(/(_u|\bu\b|\band\b|\bwho(?=_))/).map((x, i) => (x === '_u' ? <sub key={i}><i>u</i></sub> : i % 2 ? <i key={i}>{x}</i> : x));
+  return <span className="rule-schema"><span className="rs-side">{set(rule.from)}</span> <span className="rs-to">↝ {set(rule.to)}</span></span>;
+}
+
 /* clickable symbol reference / palette */
 const PALETTE_GROUPS = [
   // S81: `alias` is what can be TYPED. The Ctrl codes stay as a second route,
@@ -375,4 +382,4 @@ function Feedback({ kind, children }) {
   );
 }
 
-Object.assign(window, { Notation, TypeBadge, LeafWord, catOf, SymbolPalette, holdCard, cardStop, ExpressionInput, Feedback, PALETTE_GROUPS, SL_PALETTE_GROUPS, LC_PALETTE_GROUPS, DOMAIN_OPS, DEFAULT_OPS });
+Object.assign(window, { Notation, TypeBadge, LeafWord, RuleSchema, catOf, SymbolPalette, holdCard, cardStop, ExpressionInput, Feedback, PALETTE_GROUPS, SL_PALETTE_GROUPS, LC_PALETTE_GROUPS, DOMAIN_OPS, DEFAULT_OPS });

@@ -105,6 +105,16 @@ async function step(p, s) {
   if (await count(p, '.dock input')) { await p.locator('.dock input').first().fill(s.answer); await p.keyboard.press('Enter'); }
   await seen(p, '.tree-wrap .node-meaning[data-fn="' + s.id + '"]');
 }
+// S229: the rule stands on a line of its own, as the book prints it, and each daughter
+// under it on a line of hers, the arrows in a column
+async function ruleAndDaughters(p, rule, names) {
+  await seen(p, '.sl-line .sl-rule');
+  const at = await p.evaluate(() => { const box = (e) => e.getBoundingClientRect(), all = (s) => Array.from(document.querySelectorAll('.sl-line ' + s)); return { rule: all('.sl-rule')[0].innerText, below: box(all('.sl-rule')[0]).bottom, names: all('.sl-name').map((e) => e.textContent), arrows: all('.sl-to').map((e) => ({ x: Math.round(box(e).left), y: box(e).top })), over: all('.sl-formula').some((e) => box(e).right > box(e.closest('.sl-line')).right + 1) }; });
+  must(at.rule.trim() === rule, 'the rule as the book prints it: ' + at.rule);
+  must(at.names.join() === names.join(), 'the daughters under it: ' + at.names.join());
+  must(at.arrows.every((a, i) => a.x === at.arrows[0].x && a.y >= at.below - 1 && (!i || a.y > at.arrows[i - 1].y + 10)), 'each on a line of its own, the arrows in a column');
+  must(!at.over, 'and no formula out of the box');
+}
 // S135: on a phone a visit opens Home, and an exercise is two taps in
 async function intoFirst(p) { await seen(p, '.mb-home, .mb-sheet'); if (await count(p, '.mb-home')) await p.locator('.mb-cont').tap(); await seen(p, '.mb-sheet'); await p.locator('.mb-go').first().tap(); await seen(p, '.fpg-node'); }
 const solved = (p) => p.evaluate(() => Object.values(JSON.parse(localStorage.getItem('build-hosted-root:lc2-progress') || '{}')).filter(Boolean).length);
@@ -1241,7 +1251,9 @@ const JOURNEYS = [
     await p.mouse.move(2, 2, { steps: 5 });
     await click(p, '.node-box:has(.node-label:text-is("DP"))');
     must((await p.locator('.rule-card .rc-abbr').count()) === 0, 'a rule is named once');
+    must((await p.locator('.rule-card:has-text("IndexedDaughter") .rc-rule').innerText()) === '{αu, β} ↝ [α′u: β′(u)]', 'the chooser has the rule as the book prints it');
     await click(p, card('IndexedDaughter'));
+    await ruleAndDaughters(p, '{αu, β} ↝ [α′u: β′(u)]', ['everyx', 'giraffe']);
     await p.locator('.dock input').first().fill('[∀x: Giraffe(x)]');
     await p.keyboard.press('Enter');
     await until(p, () => Array.from(document.querySelectorAll('.tree-wrap .ty-cat')).some((x) => x.textContent === 'quantifier'));
@@ -1378,6 +1390,7 @@ const JOURNEYS = [
     const piece = async (k) => { await p.locator('.compose-line .pc-tok').nth(k).tap(); await p.locator('.pc-put').tap(); };
     const typed = () => p.locator('.entry input').first().inputValue();
     await click(p, card('Merge')); await seen(p, '.pc-put');
+    await ruleAndDaughters(p, '{α, β} ↝ α′(β′)', ['shey', 'smiled']);
     await piece(0); await piece(1);
     must((await typed()) === 'y(Smiled)', 'the second daughter goes into parentheses: ' + await typed());
     await p.locator('.entry-row .btn-primary, .entry-row button').last().tap();
@@ -2629,6 +2642,7 @@ const JOURNEYS = [
     await click(p, '.vd-btn:has-text("Assign")');
     await seen(p, '.as-item');
     must(await count(p, '.as-item') >= PUBLISHED.length, 'the whole library is listed: ' + await count(p, '.as-item'));
+    await seen(p, '.as-item.on'); // the ticks come one drawing after the list
     must(await count(p, '.as-item.on') === 1 && (await p.locator('.as-item.on').innerText()).includes(sheet('ch9.1-coord').title), 'the one the class has is ticked in the library, once');
     for (const key of ['hk4-definites', 'ch7.3-relcl']) {
       await p.locator('.as-filter input').fill(key);
