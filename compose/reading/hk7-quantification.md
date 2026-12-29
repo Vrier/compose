@@ -25,7 +25,8 @@ the rest of the clause into `⟨e,t⟩`, and the quantifier applies. The book's
 LF is *[every linguist] 1 [John offended t₁]*, obtaining the correct result
 without a type-shifted homonym of *every*. The truth conditions match RaiseO.
 
-Group B: raise the quantifier, then apply PA, which gives the predicate it takes.
+Group B: the quantifier is raised in the tree. PA over the index gives the predicate it
+takes.
 
 ## 7.5.1 Scope ambiguity and inverse scope
 
@@ -42,13 +43,13 @@ choice seems to be just a matter of taste".
 Engine note: the book's `⟦everybody⟧` and `⟦somebody⟧` quantify over persons;
 these entries range over all of `Dₑ`.
 
-Group C: raise the quantifiers in either order and build the LF for each
-reading.
+Group C: each tree is the LF of one reading, with both quantifiers raised. Apply PA at
+each index.
 
 ## 7.5.3 Quantifiers that bind pronouns
 
 A raised quantifier binds a co-indexed pronoun, and PA abstracts over trace
 and pronoun together, as in *[every publisher] 1 [t₁ offended himself₁]*.
 
-Group D: raise the subject over a clause whose object pronoun carries the same
-index.
+Group D: the subject is raised in the tree, over a clause whose object pronoun carries
+the same index. One application of PA binds both.

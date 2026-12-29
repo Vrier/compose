@@ -10525,8 +10525,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       // Chapter 12 — intensional semantics (IFA is the new rule; QR for de re / quantified DPs)
       if (k === 'ch13-worlds')   return base({ pm:true,  pa:true,  ifa:false, shift: allOff(),       qr:true  });
       if (k === 'ch13-modals')   return base({ pm:false, pa:false, ifa:true,  shift: allOff(),       qr:false });
-      if (k === 'ch13-intensional') return base({ pm:false, pa:false, ifa:true,  shift: allOff(),    qr:true  });
-      if (k === 'ch13-attitudes')   return base({ pm:false, pa:false, ifa:true,  shift: allOff(),    qr:true  });
+      if (k === 'ch13-intensional') return base({ pm:false, pa:true,  ifa:true,  shift: allOff(),    qr:true  });
+      if (k === 'ch13-attitudes')   return base({ pm:false, pa:true,  ifa:true,  shift: allOff(),    qr:true  });
       if (k === 'ch13-dere')        return base({ pm:false, pa:true,  ifa:true,  shift: allOff(),    qr:true  });
       if (k === 'ch13-worlds-times')return base({ pm:false, pa:true,  ifa:true,  shift: allOff(),    qr:true  });
       if (k === 'ch13-haveto')      return base({ pm:false, pa:true,  ifa:true,  shift: allOff(),     qr:true  });

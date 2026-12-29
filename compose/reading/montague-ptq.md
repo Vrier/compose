@@ -27,7 +27,7 @@ lift([[John]])    = lambda P.P(j)                       : <<e,t>,t>
 \end{derivation}
 
 Rendering note: PTQ has no entries for determiners. *Every*, *the* and *a* come in with
-three rules, each of which turns a noun into a term phrase, and there are no other determiners. The
+one rule, S2, by three operations that each turn a noun into a term phrase, and there are no other determiners. The
 worksheet has them as words, which came later (Barwise & Cooper 1981). The results are the same.
 
 A quantifier subject takes the VP as *its* argument (\ref{npq}):
@@ -91,11 +91,11 @@ extensionality of be was not explicitly assumed is that it can be proved."
 
 \begin{derivation}
 [[is]]          = lambda T.lambda x.T(lambda y.x=y)   : <<<e,t>,t>,<e,t>>
-[[is Bill]]     = lambda x.(x=b)                       : <e,t>     (Bill lifted)
+[[is Mary]]     = lambda x.(x=m)                       : <e,t>     (Mary lifted)
 [[is a man]]    = lambda x.exists z[man(z) & x=z] = lambda x.man(x) : <e,t>
 \end{derivation}
 
-*Bill is Mary* is the identity `j=b`; *Bill is a man* reduces, by the one-point law, to the predication `man(j)` (\ref{beids}).
+*Bill is Mary* is the identity `b=m`; *Bill is a man* reduces, by the one-point law, to the predication `man(b)` (\ref{beids}).
 
 \ex<beids> Bill is Mary.
 \xe
@@ -142,9 +142,6 @@ lambda-bind x1         = lambda x1.forall x[man(x) -> love(x,x1)]  : <e,t>
 \end{derivation}
 
 \ex<scope> Every man loves a woman.
-\xe
-
-\ex John seeks a unicorn.
 \xe
 
 ## 6 A note on intensionality

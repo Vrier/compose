@@ -27,8 +27,8 @@ below, the paper writes $^{\wedge}$.
 There are two more differences. PTQ builds *analysis trees* annotated with rule numbers in place of phrase-structure trees; the trees here are the
 now-standard phrase-structural rendering, with node labels from PTQ's own
 category system (t, T, IV, TV, CN, t/t, IV/t, IV//IV). And PTQ's
-*quantifying-in* rules (S14–S16) build the scoped reading top-down by
-substitution; here it is derived bottom-up with Quantifier Raising, with the same
+*quantifying-in* rules (S14–S16) build the scoped reading by putting a term phrase in the
+place of a pronoun; here it is derived with Quantifier Raising, which leaves a trace, with the same
 binder and the same result. Finally,
 following Montague's own meaning postulates, the *starred* (reduced) translations are used wherever the postulates license them: names are rigid (MP1), so
 *John* denotes $j$ of type $e$ in place of $\lambda P.P\{^{\wedge}j\}$;
@@ -88,7 +88,7 @@ and compare each with that of *seek* under MP9.
 
 ## 4 Believing
 
-*believe that* (category IV/t, rule S7) takes a proposition. The ch12 worksheets differ here: PTQ leaves $believe'$ **unanalysed**, with no quantification over doxastic alternatives; that analysis is Hintikka's. MPs 5–7 make *believe*, *assert*, *try*, *wish* extensional
+*believe that* (category IV/t, rule S7) takes a proposition. The ch12 worksheets differ here: PTQ leaves $believe'$ **unanalysed**, with no quantification over doxastic alternatives; that analysis is Hintikka's. MPs 5–7 make *seek*, *conceive*, *believe*, *assert*, *try* and *wish* extensional
 in subject position only.
 
 \ex Mary believes that John finds a unicorn.
@@ -117,8 +117,8 @@ translation $\exists x[price'(x) \wedge rise'(x)]$ requires concept variables ev
 ## 6 What is simplified or omitted
 
 Omitted from the fragment as rendered here: tense and negation (S17), the IV-
-and sentence-adverbs (*rapidly, allegedly*), the intensional prepositions (*in,
-about*), *conceive*, *wish to*, the *such that* relatives (S3), pronoun/gender
+and sentence-adverbs (*rapidly, allegedly*), the prepositions *in* (extensional by MP8) and
+*about*, *conceive*, *wish to*, the *such that* relatives (S3), pronoun/gender
 morphology in quantifying-in (S14's he/she/it selection), and *a price rises*.
 Each is discussed in the paper; apart from the morphology they need nothing beyond what is used here. The starred reductions used
 throughout are Montague's own MPs applied as rewrites, shown one by one in the

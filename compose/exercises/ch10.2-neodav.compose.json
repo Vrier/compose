@@ -246,6 +246,7 @@
     "typeShifts": [
       "ec-v",
       "ind",
+      "pred",
       "iota",
       "freeR"
     ],

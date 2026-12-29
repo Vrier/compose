@@ -241,6 +241,7 @@
     "typeShifts": [
       "qc",
       "indPlus",
+      "predPlus",
       "raiseTheta"
     ],
     "quantifierRaising": false
