@@ -8,8 +8,8 @@
        the game, of who played, or of when. `it` is sent when the program gets
        there first, and `found` (S227) when that player gets there afterwards.
        `help` (S239) goes with `you` and `found` when the player had looked at who
-       the program thought they were, and `hint` (S240) when they had only taken the
-       one hint: those are counted among the others and apart.
+       the program thought they were, and `hint` (S240) when they had only taken
+       hints: those are counted among the others and apart.
      GET  /api/whos/daily   the totals, for the page at /whos/. Only for the
        owner's account, the one that reads the feedback (users.feedback_admin).
        `days` are the rows of the page's own list up to today, as they stand in
