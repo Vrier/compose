@@ -2,11 +2,13 @@
 /* ===========================================================================
    Who's on my head? — the totals of the daily game (S222).
 
-     POST /api/whos/daily   { day, what: start | you | it | quit | found, asked?, late? }
+     POST /api/whos/daily   { day, what: start | you | it | quit | found, asked?, late?, help? }
        from the page at https://www.tstephen.com, for anyone. It adds one to that
        day's totals (collection whos_daily) and keeps nothing else: no record of
        the game, of who played, or of when. `it` is sent when the program gets
        there first, and `found` (S227) when that player gets there afterwards.
+       `help` (S239) goes with `you` and `found` when the player had looked at who
+       the program thought they were: those are counted among the others and apart.
      GET  /api/whos/daily   the totals, for the page at /whos/. Only for the
        owner's account, the one that reads the feedback (users.feedback_admin).
        `days` are the rows of the page's own list up to today, as they stand in
@@ -30,11 +32,14 @@ routerAdd('POST', '/api/whos/daily', (e) => {
     const add = (f) => r.set(f, r.getInt(f) + 1);
     add({ start: 'started', you: 'won', it: 'lost', quit: 'gave', found: 'found' }[b.what]);
     if (b.what === 'start' && b.late === true) add('late');
+    if (b.help === true && b.what === 'found') add('found_helped');
     if (b.what === 'you') {
-      let wins = {};
-      try { wins = JSON.parse(r.getString('wins') || '{}') || {}; } catch (_) { wins = {}; }
-      wins[b.asked] = (wins[b.asked] || 0) + 1;
-      r.set('wins', wins);
+      const into = b.help === true ? 'helps' : 'wins';
+      let took = {};
+      try { took = JSON.parse(r.getString(into) || '{}') || {}; } catch (_) { took = {}; }
+      took[b.asked] = (took[b.asked] || 0) + 1;
+      r.set(into, took);
+      if (b.help === true) add('helped');
     }
     app.save(r);
   });
@@ -45,9 +50,8 @@ routerAdd('GET', '/api/whos/daily', (e) => {
   if (!e.auth || e.auth.collection().name !== 'users') return e.json(401, { error: 'Sign in first.' });
   if (!e.auth.getBool('feedback_admin')) return e.json(403, { error: 'This account cannot see the totals.' });
   const totals = $app.findRecordsByFilter('whos_daily', 'day > 0', 'day', 0, 0).map((r) => {
-    let wins = {};
-    try { wins = JSON.parse(r.getString('wins') || '{}') || {}; } catch (_) { /* none */ }
-    return { day: r.getInt('day'), started: r.getInt('started'), late: r.getInt('late'), won: r.getInt('won'), lost: r.getInt('lost'), gave: r.getInt('gave'), found: r.getInt('found'), wins: wins };
+    const took = (f) => { try { return JSON.parse(r.getString(f) || '{}') || {}; } catch (_) { return {}; } };
+    return { day: r.getInt('day'), started: r.getInt('started'), late: r.getInt('late'), won: r.getInt('won'), lost: r.getInt('lost'), gave: r.getInt('gave'), found: r.getInt('found'), wins: took('wins'), helped: r.getInt('helped'), helps: took('helps'), found_helped: r.getInt('found_helped') };
   });
   const COUNTS = ['made', 'picked', 'again', 'joined', 'finished', 'dropped', 'more', 'races', 'linked'], now = { waiting: 0, going: 0 }, lib = require(`${__hooks}/whos_rooms_lib.js`);
   const friends = $app.findRecordsByFilter('whos_friends', "day != ''", 'day', 0, 0).map((r) => { const d = { day: r.getString('day') }; for (const f of COUNTS) d[f] = r.getInt(f); return d; });
