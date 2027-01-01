@@ -822,6 +822,13 @@ waits. Whoever took the fewest questions has won (`lib.won`), and `begin` carrie
 and who asks first over from the game before (`old`, `prev`). Somebody skipped twice
 running is passed over until their page looks in again.
 
+Whoever makes a game says how many hints each player may have (S242, `hints`: none unless
+chosen, 1 to 3, or -1 for no limit). The page works a hint out by itself, a clue or the
+players of a team, and sends `kind: 'hint'` first: the hook keeps who took one, which kind
+and how far the game had got (`used`), and tells everybody. What the hint said and which
+team it was stay in the browser. `GET /api/whos/rooms` says that the server knows of hints,
+and the page offers the choice only then.
+
 Visits to that page are logged by Caddy (S126: the www block of `deploy/Caddyfile`,
 applied by hand with `deploy/apply-caddyfile.sh`) and counted by
 `deploy/visits.mjs`; DEPLOY.md §9 has both. The page says what a line holds and that

@@ -1173,7 +1173,7 @@ async function main() {
     expect('nothing else makes a game', bad.every((x) => x === 400), bad.join(' '));
     r = await req('GET', '/api/collections/whos_rooms/records', { token: TS });
     const kept = (r.json && r.json.items) || [];
-    expect('only numbers, fixed words and hashed keys are kept', kept.length === 2 && !r.text.includes('Thomas') && !r.text.includes(A.key) && Object.keys(kept[0]).sort().join() === 'at,code,collectionId,collectionName,cols,ends,first,heads,how,id,idle,keys,link,log,moved,next,old,picks,pool,prev,score,seats,started', r.text.slice(0, 500));
+    expect('only numbers, fixed words and hashed keys are kept', kept.length === 2 && !r.text.includes('Thomas') && !r.text.includes(A.key) && Object.keys(kept[0]).sort().join() === 'at,code,collectionId,collectionName,cols,ends,first,heads,hints,how,id,idle,keys,link,log,moved,next,old,picks,pool,prev,score,seats,started,used', r.text.slice(0, 500));
     r = await req('GET', '/api/collections/whos_rooms/records', { token: TA });
     expect('nobody else lists them', r.status === 403, r.status);
     await req('PATCH', '/api/collections/whos_rooms/records/' + kept[0].id, { token: TS, body: { moved: '2026-01-01 00:00:00.000Z' } });
@@ -1296,6 +1296,34 @@ async function main() {
     expect('each picks a footballer', r.status === 422 && r.json.seats === 3, r.text.slice(0, 160));
     for (const friend of [102, 103]) { r = await room('/join', { code: pc, friend }); pick.push({ code: pc, key: r.json.key }); }
     expect('who goes on the next head round', r.json.heads[0] === 103 && r.json.heads[1] === 101 && (r.json.heads[2] ^ OWN) === 102, JSON.stringify(r.json.heads));
+    // hints (S242): as many as whoever made the game chose, and everybody is told when one is taken
+    expect('the page can ask whether there are hints', (await req('GET', '/api/whos/rooms')).json.hints === true);
+    expect('a game has none unless it is made with some', g.seen[0].hints === 0 && g.seen[0].used.length === 0);
+    r = await room('/move', { ...g.P[0], kind: 'hint', what: 'clue', n: 0 });
+    expect('and gives none', r.status === 409 && (r.json.used || []).length === 0, r.text.slice(0, 200));
+    const hg = await sit({ how: 'deal', seats: 3, heads: [71, 72, 73], hints: 2 }, [{}, {}]), hint = (s, what, n, more) => room('/move', { ...hg.P[s], kind: 'hint', what, n, ...more });
+    v = await look(hg.P[2]);
+    expect('those who join are told how many', hg.seen[1].hints === 2 && v.hints === 2 && v.used.length === 0, JSON.stringify(v));
+    const before_ = v.turn; r = await hint(1, 'team', 0, { team: 'Arsenal', text: 'Arsenal' });
+    expect('one is taken at any time, and the turn stays where it is', r.status === 200 && JSON.stringify(r.json.used) === '[[1,"team",0]]' && r.json.turn === before_ && r.json.asked.join() === '0,0,0', r.text.slice(0, 300));
+    expect('the others see it', JSON.stringify((await look(hg.P[0])).used) === '[[1,"team",0]]');
+    expect('the same one is not counted twice', (await hint(1, 'team', 0)).status === 409 && (await look(hg.P[1])).used.length === 1);
+    expect('only the two kinds', (await hint(1, 'Arsenal', 1)).status === 400);
+    await play(hg.P, 'ask', 5, 'n'); r = await hint(1, 'clue', 1);
+    expect('with how far the game had got', r.status === 200 && JSON.stringify(r.json.used[1]) === '[1,"clue",1]', r.text.slice(0, 300));
+    r = await hint(1, 'clue', 2);
+    expect('and no more than was agreed', r.status === 409 && /no hints left/.test(r.json.error) && r.json.used.length === 2, r.text.slice(0, 200));
+    expect('another player still has theirs', (await hint(0, 'clue', 0)).status === 200);
+    await room('/move', { ...hg.P[2], kind: 'quit' });
+    expect('none once you have finished', (await hint(2, 'clue', 0)).status === 409);
+    const ag = (await room('', { how: 'race', seats: 2, heads: [74], hints: -1 })).json; const ak = [{ code: ag.code, key: ag.key }], aj = (await room('/join', { code: ag.code })).json; ak.push({ code: ag.code, key: aj.key });
+    const early_ = (await room('', { how: 'deal', seats: 2, heads: [75, 76], hints: 3 })).json, ek = { code: early_.code, key: early_.key };
+    expect('none before the game begins', (await room('/move', { ...ek, kind: 'hint', what: 'clue', n: 0 })).status === 409 && (await look(ek)).used.length === 0);
+    await room('/drop', { ...ek, waiting: true });
+    for (let i = 0; i < 5; i++) r = await room('/move', { ...ak[1], kind: 'hint', what: 'team', n: i });
+    expect('as many as you like where there is no limit', r.status === 200 && r.json.used.length === 5 && r.json.hints === -1, r.text.slice(0, 300));
+    expect('which team it was is not kept', !(await req('GET', '/api/collections/whos_rooms/records?perPage=100', { token: TS })).text.includes('Arsenal'));
+    for (const hints of [4, -2, 1.5, '2', null]) expect(`not ${JSON.stringify(hints)} hints`, (await room('', { how: 'deal', seats: 2, heads: [1, 2], hints })).status === 400);
     const bad = [];
     for (const b of [{ how: 'deal', seats: 5, heads: [1, 2, 3, 4, 5] }, { how: 'deal', seats: 3, heads: [1, 2] }, { how: 'deal', seats: 3, heads: [1, 2, 2] }, { how: 'race', seats: 2, heads: [1, 2] }, { how: 'link', seats: 2, heads: [1, 2] }, { how: 'deal', heads: [1, 2] }]) bad.push((await room('', b)).status);
     expect('nothing else makes one', bad.every((c) => c === 400), bad.join(' '));
@@ -1305,7 +1333,7 @@ async function main() {
     r = await req('GET', '/api/collections/whos_rooms/records?perPage=100', { token: TS });
     expect('still nothing but numbers and fixed words', !r.text.includes('Thomas'));
     const now_ = (await req('GET', '/api/collections/whos_friends/records', { token: TS })).json.items[0], up = (f) => now_[f] - was[f];
-    expect('the new kinds of game are counted', [up('more'), up('races'), up('linked'), up('again')].join() === '3,1,1,1', [up('more'), up('races'), up('linked'), up('again')].join());
+    expect('the new kinds of game are counted', [up('more'), up('races'), up('linked'), up('again')].join() === '4,2,1,1', [up('more'), up('races'), up('linked'), up('again')].join());
   }
 
   // ---- the daily game's totals (S222): counts and nothing else, read by the owner at /whos/
@@ -1341,7 +1369,7 @@ async function main() {
     const left = (await req('GET', '/api/whos/daily', { token: TA })).json.asks;
     expect('the owner takes one off the list, and nobody else does', no1 === 401 && yes1 === 200 && left.length === 1, no1 + ' ' + yes1 + ' ' + left.length);
     r = await req('GET', '/api/whos/daily', { token: TA });
-    expect('with the games between friends', r.json.friends.length === 1 && r.json.friends[0].made === 10 && r.json.friends[0].more === 3 && r.json.now.going === 6 && r.json.now.waiting === 0, JSON.stringify([r.json.friends, r.json.now]));
+    expect('with the games between friends', r.json.friends.length === 1 && r.json.friends[0].made === 13 && r.json.friends[0].more === 4 && r.json.now.going === 8 && r.json.now.waiting === 0, JSON.stringify([r.json.friends, r.json.now]));
     const sh = r.json.shared;
     expect('and how many ordinary games were shared, counted only', sh && Object.keys(sh).sort().join() === 'games,it,quit,week,you' && sh.games >= 2 && sh.week === sh.games && sh.it === 1 && sh.you === sh.games - 2 && sh.quit === 0, JSON.stringify(sh));
     await req('PATCH', `/api/collections/users/records/${AID}`, { token: TS, body: { feedback_admin: false } });

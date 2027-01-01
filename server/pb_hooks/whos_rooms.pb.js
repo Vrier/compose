@@ -8,7 +8,8 @@
    table (lib.table). One from before sends no v: the games it makes are for two,
    and it can neither join nor see the others.
 
-     POST /api/whos/rooms        { v: 2, how, seats, pool, … } and after:
+     GET  /api/whos/rooms        what the server knows of: { hints: true } (S242)
+     POST /api/whos/rooms        { v: 2, how, seats, pool, hints, … } and after:
                                  { code, key } for another game with the same
                                  people. how is one of
                                    deal   heads: one for each seat
@@ -17,6 +18,8 @@
                                    race   heads: [one], the same for everybody
                                    pick   friend: who goes on the head of the
                                           next to sit down
+                                 hints is how many each player may have (S242):
+                                 0 to 3, or -1 for as many as they like.
                                  Makes a game: { key, …the game }.
      POST /api/whos/rooms/join   { v, code, friend?, after? }  takes a seat. The
                                  last one begins the game
@@ -29,6 +32,10 @@
                                  nothing is asked twice. { …, kind: quit } gives
                                  up; { …, kind: skip, at } passes over somebody
                                  who is to ask and hasn't, where three or four play.
+                                 { …, kind: hint, what, n } takes a hint, what being
+                                 clue or team, and n how many this player has had.
+                                 The page works the hint out and keeps what it said;
+                                 the others are told that one was taken, and which kind
      POST /api/whos/rooms/drop   { v, code, key, waiting }  takes a game off a
                                  player's screen (S233). Before it has begun,
                                  whoever made it deletes it, and its code opens
@@ -43,12 +50,14 @@
    it. It is deleted two days after its last move. How many games are made,
    joined and finished in a day is counted in whos_friends.
    =========================================================================== */
+routerAdd('GET', '/api/whos/rooms', (e) => e.json(200, { hints: true }));
+
 routerAdd('POST', '/api/whos/rooms', (e) => {
   const lib = require(`${__hooks}/whos_rooms_lib.js`);
   const b = e.requestInfo().body || {}, h = b.heads, two = b.v !== 2, seats = two ? 2 : b.seats, race = b.how === 'race';
   const dealt = (n) => Array.isArray(h) && h.length === n && h.every((x, i) => lib.player(x) && h.indexOf(x) === i);
   const right = !lib.whole(seats, 2, 4) ? false : b.how === 'deal' ? dealt(seats) : b.how === 'pick' ? lib.player(b.friend) : two ? false : race ? dealt(1) : b.how === 'link' ? dealt(seats) && lib.player(b.link) : false;
-  if (!right) return lib.refuse(e, 400, 'That is not a game.');
+  if (!right || (b.hints !== undefined && !lib.whole(b.hints, -1, 3))) return lib.refuse(e, 400, 'That is not a game.');
   const key = $security.randomString(24);
   let made = null, taken = '';
   $app.runInTransaction((app) => {
@@ -72,7 +81,7 @@ routerAdd('POST', '/api/whos/rooms', (e) => {
     r.set('log', []); r.set('moved', lib.now());
     if (two) { r.set('heads', b.how === 'deal' ? [h[0], h[1]] : [-1, b.friend]); r.set('ends', ['', '']); r.set('at', -1); r.set('link', -1); } else {
       r.set('seats', seats); r.set('heads', b.how === 'pick' ? [] : h); r.set('picks', b.how === 'pick' ? [b.friend] : []); r.set('ends', []); r.set('at', -1);
-      r.set('link', b.how === 'link' ? b.link : -1); r.set('pool', b.how !== 'pick' && lib.whole(b.pool, 0, 14) ? b.pool : -1); r.set('idle', []); r.set('score', [0]);
+      r.set('hints', b.hints || 0); r.set('used', []); r.set('link', b.how === 'link' ? b.link : -1); r.set('pool', b.how !== 'pick' && lib.whole(b.pool, 0, 14) ? b.pool : -1); r.set('idle', []); r.set('score', [0]);
       r.set('cols', [lib.colour([], old && !lib.early(old) ? lib.json(old, 'cols')[was] : was)]); r.set('prev', [was]); r.set('old', old ? old.getString('code') : '');
     }
     app.save(r);
@@ -160,6 +169,15 @@ routerAdd('POST', '/api/whos/rooms/move', (e) => {
       app.save(r); out = [200, lib.table(r, me)]; return;
     }
     if (!lib.ready(r) || ends[me]) return stale();
+    if (b.kind === 'hint') {                                          // it isn't a move: whoever is to ask still is
+      const used = lib.json(r, 'used'), had = used.filter((u) => u[0] === me).length, most = r.getInt('hints'), idle = lib.json(r, 'idle');
+      if (early || most === 0 || b.n !== had) return stale();
+      if (had >= (most < 0 ? lib.HINTS : most)) { out = [409, Object.assign({ error: 'You have no hints left.' }, lib.table(r, me))]; return; }
+      if (b.what !== 'clue' && b.what !== 'team') { out = [400, { error: 'That is not a hint.' }]; return; }
+      r.set('used', used.concat([[me, b.what, log.length]])); idle[me] = 0; r.set('idle', idle);
+      if (race || lib.turn(r) === me) r.set('moved', lib.now());          // somebody else's wait is no shorter for it
+      app.save(r); out = [200, lib.table(r, me)]; return;
+    }
     if (b.kind === 'quit') ends[me] = 'quit';          // at any time, whoever is to ask
     else {
       if (race ? b.n !== own : lib.turn(r) !== me || b.n !== log.length) return stale();
