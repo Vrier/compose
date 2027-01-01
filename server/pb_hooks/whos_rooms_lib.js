@@ -3,6 +3,7 @@
    a VM of its own. */
 const HOURS = 48;                        // a game goes this long after its last move
 const MOST = 100;                        // questions one player can ask in a game
+const HINTS = 60;                        // hints one player can take where there is no limit
 const SKIP = 60;                         // seconds without a move before the others can skip somebody
 const MAX_HELD = 5000;                   // games held at once, so that a flood cannot fill the disk
 const LETTERS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
@@ -63,7 +64,7 @@ function table(r, me) {
     cols: old ? each((i) => i) : json(r, 'cols'), score: old ? each(() => 0) : json(r, 'score'), first: race ? -1 : r.getInt('first'), turn: turn(r),
     heads: each((i) => !on ? -1 : i === me ? heads[i] ^ 10847 : race && !done ? -1 : heads[i]), ends: each((i) => on ? ends[i] : ''),
     asked: each((i) => log.filter((m) => m[0] === i).length), log: race && !done ? log.filter((m) => m[0] === me) : log,
-    link: done && !old ? r.getInt('link') : -1, idle: old ? each(() => 0) : json(r, 'idle'), pool: old ? -1 : r.getInt('pool'), still: Math.max(0, Math.floor((Date.now() - new Date(r.getString('moved').replace(' ', 'T')).getTime()) / 1000)), next: r.getString('next'),
+    link: done && !old ? r.getInt('link') : -1, idle: old ? each(() => 0) : json(r, 'idle'), hints: r.getInt('hints'), used: json(r, 'used'), pool: old ? -1 : r.getInt('pool'), still: Math.max(0, Math.floor((Date.now() - new Date(r.getString('moved').replace(' ', 'T')).getTime()) / 1000)), next: r.getString('next'),
   };
 }
 const see = (r, me, b) => (b.v === 2 ? table(r, me) : view(r, me));
@@ -107,4 +108,4 @@ function tally(app, fields) {
   for (const f of fields) r.set(f, r.getInt(f) + 1);
   app.save(r);
 }
-module.exports = { HOURS, MOST, MAX_HELD, LETTERS, SKIP, whole, player, now, before, json, refuse, room, seat, early, ready, turn, view, table, see, pass, won, begin, colour, tally };
+module.exports = { HOURS, MOST, HINTS, MAX_HELD, LETTERS, SKIP, whole, player, now, before, json, refuse, room, seat, early, ready, turn, view, table, see, pass, won, begin, colour, tally };
