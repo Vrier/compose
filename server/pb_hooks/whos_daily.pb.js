@@ -10,6 +10,9 @@
        `help` (S239) goes with `you` and `found` when the player had looked at who
        the program thought they were, and `hint` (S240) when they had only taken
        hints: those are counted among the others and apart.
+     GET  /api/whos/daily/{day}   how everyone did on one of them (S243), for anyone:
+       { took: { questions: people } }, or { few: true } until ENOUGH people have
+       got there, so that a player is never set against a handful.
      GET  /api/whos/daily   the totals, for the page at /whos/. Only for the
        owner's account, the one that reads the feedback (users.feedback_admin).
        `days` are the rows of the page's own list up to today, as they stand in
@@ -46,10 +49,26 @@ routerAdd('POST', '/api/whos/daily', (e) => {
       r.set(into, took);
       if (aid) add(aid === 'help' ? 'helped' : 'hinted');
     }
+    if ((b.what === 'you' || b.what === 'found') && whole(b.asked, 1, MOST)) {
+      let all = {};
+      try { all = JSON.parse(r.getString('took') || '{}') || {}; } catch (_) { all = {}; }
+      all[b.asked] = (all[b.asked] || 0) + 1;
+      r.set('took', all);
+    }
     app.save(r);
   });
   return e.json(200, { ok: true });
 }, $apis.bodyLimit(1024));
+
+routerAdd('GET', '/api/whos/daily/{day}', (e) => {
+  const ENOUGH = 20, day = Number(e.request.pathValue('day'));
+  if (!(day >= 1 && day <= 20000) || Math.floor(day) !== day) return e.json(404, { error: 'That is not a daily game.' });
+  let took = {}, n = 0;
+  try { took = JSON.parse($app.findFirstRecordByData('whos_daily', 'day', day).getString('took') || '{}') || {}; } catch (_) { took = {}; }
+  for (const k in took) n += took[k];
+  e.response.header().set('Cache-Control', 'no-store');
+  return e.json(200, n < ENOUGH ? { few: true } : { took: took });
+});
 
 routerAdd('GET', '/api/whos/daily', (e) => {
   if (!e.auth || e.auth.collection().name !== 'users') return e.json(401, { error: 'Sign in first.' });
