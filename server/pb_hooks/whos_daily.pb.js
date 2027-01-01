@@ -16,7 +16,9 @@
        its daily.json, so that /whos/ can say who the footballers were. `friends`
        are the totals of the games between friends (S233, S238, whos_friends), and
        `now` is how many of those are waiting for a friend and under way. `asks`
-       are the questions players have suggested (whos_asks.pb.js).
+       are the questions players have suggested (whos_asks.pb.js), and `shared`
+       (S241) how many ordinary games players have shared (whos_games), how many of
+       them in the last week, and how those against the program ended.
    =========================================================================== */
 routerAdd('POST', '/api/whos/daily', (e) => {
   const START = Date.UTC(2026, 11, 28), MOST = 60;
@@ -63,6 +65,8 @@ routerAdd('GET', '/api/whos/daily', (e) => {
     else if (lib.json(r, 'ends').some((x) => !x)) now.going++;
   }
   const asks = $app.findRecordsByFilter('whos_asks', 'done = false', '-times,-last', 200, 0).map((r) => ({ id: r.id, text: r.getString('text'), times: r.getInt('times'), last: r.getString('last') }));
+  const games = (where) => $app.countRecords('whos_games', where), ended = (how) => games($dbx.hashExp({ mode: 'play', result: how }));
+  const shared = { games: $app.countRecords('whos_games'), week: games($dbx.exp('created >= {:t}', { t: new Date(Date.now() - 7 * 864e5).toISOString().replace('T', ' ') })), you: ended('you'), it: ended('it'), quit: ended('quit') };
   let days = [];
   try {
     const page = $os.getenv('WHOS_PAGE') || 'https://www.tstephen.com/whos-on-my-head';
@@ -70,5 +74,5 @@ routerAdd('GET', '/api/whos/daily', (e) => {
     if (got.statusCode === 200 && Array.isArray(got.json.days)) days = got.json.days.slice(0, totals.length ? totals[totals.length - 1].day : 0);
   } catch (_) { /* the totals are worth having without the names */ }
   e.response.header().set('Cache-Control', 'no-store');
-  return e.json(200, { totals: totals, days: days, friends: friends, now: now, asks: asks });
+  return e.json(200, { totals: totals, days: days, friends: friends, now: now, asks: asks, shared: shared });
 });
