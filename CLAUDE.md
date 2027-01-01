@@ -799,6 +799,7 @@ A question the game can't answer can be suggested (S240: `whos_asks.pb.js`, coll
 daily count keeps totals only, and
 the page says so under Daily totals, so nothing about a single game may be added.
 `/whos/` (`server/whos-daily.html`) shows them to the account with `feedback_admin`.
+Its top (`overview`, S241) sums up both kinds of game and how many ordinary ones were shared.
 The names there come from the page's own `daily.json` (`WHOS_PAGE` points a test
 elsewhere).
 

@@ -1342,6 +1342,8 @@ async function main() {
     expect('the owner takes one off the list, and nobody else does', no1 === 401 && yes1 === 200 && left.length === 1, no1 + ' ' + yes1 + ' ' + left.length);
     r = await req('GET', '/api/whos/daily', { token: TA });
     expect('with the games between friends', r.json.friends.length === 1 && r.json.friends[0].made === 10 && r.json.friends[0].more === 3 && r.json.now.going === 6 && r.json.now.waiting === 0, JSON.stringify([r.json.friends, r.json.now]));
+    const sh = r.json.shared;
+    expect('and how many ordinary games were shared, counted only', sh && Object.keys(sh).sort().join() === 'games,it,quit,week,you' && sh.games >= 2 && sh.week === sh.games && sh.it === 1 && sh.you === sh.games - 2 && sh.quit === 0, JSON.stringify(sh));
     await req('PATCH', `/api/collections/users/records/${AID}`, { token: TS, body: { feedback_admin: false } });
     r = await req('GET', '/api/collections/whos_daily/records', { token: TS });
     expect('nothing is kept but the totals', r.json && r.json.items.length === 1 && Object.keys(r.json.items[0]).sort().join() === 'collectionId,collectionName,day,found,found_helped,found_hinted,gave,helped,helps,hinted,hints,id,late,lost,started,wins,won', r.text.slice(0, 300));
