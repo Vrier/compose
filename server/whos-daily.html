@@ -6,17 +6,24 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Who's on my head? totals</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbf8f6,#1f0a11);--card:light-dark(#fff,#34101d);--ink:light-dark(#2f0a17,#e6f2f8);--soft:light-dark(#6b4c56,#b9a3ab);--line:light-dark(#e5d9d9,#552235);--won:light-dark(#1f6f9c,#7fc4ea);--lost:light-dark(#a3324f,#d8607f);--gave:light-dark(#8d8086,#8f7a82);--found:light-dark(#c77d1a,#e3a94f)}
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f6,#1f0a11);--card:light-dark(#fff,#34101d);--ink:light-dark(#2f0a17,#e6f2f8);--soft:light-dark(#6b4c56,#b9a3ab);--line:light-dark(#e5d9d9,#552235);--won:light-dark(#1f6f9c,#7fc4ea);--lost:light-dark(#a3324f,#d8607f);--gave:light-dark(#8d8086,#8f7a82);--found:light-dark(#c77d1a,#e3a94f);--helped:light-dark(#b9d3e2,#34617b);--hinted:light-dark(#6da6c9,#5599c0)}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
-main{max-width:720px;margin:auto;padding:22px 16px 60px}
+main{max-width:860px;margin:auto;padding:22px 16px 60px}
 h1{font-size:26px;line-height:1.15;margin:0 0 4px}section>h2{font-size:21px;margin:30px 0 0}p{margin:6px 0}.soft{color:var(--soft);font-size:14px}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 8px}.tiles div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column-reverse;justify-content:flex-end}.tiles dt{font-size:13px;color:var(--soft)}.tiles dd{margin:0;font-size:25px;font-weight:700;line-height:1.15}
-@media(max-width:520px){.tiles{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}.card h3{font-size:17px;margin:0}.card>p{margin:4px 0 0}
+#top{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}#top .wide{grid-column:1/-1}#top b,.big{font-variant-numeric:tabular-nums}
+.big{font-size:38px;font-weight:700;line-height:1.1;margin:8px 0 0}.big small{font-size:16px;font-weight:400;color:var(--soft)}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:10px 0 0}.four div{display:flex;flex-direction:column-reverse;justify-content:flex-end}.four dt{font-size:14px;line-height:1.3}.four dt small{display:block;color:var(--soft);font-size:13px}.four dd{margin:0;font-size:32px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.rows{list-style:none;margin:10px 0 0;padding:0;display:block;font-size:15px}.rows li{background:none;border:0;border-radius:0;padding:3px 0;display:flex;gap:9px;align-items:baseline}.rows i{flex:none;width:11px;height:11px;border-radius:3px}.rows span{flex:1}.rows b{min-width:2.5ch;text-align:end}.rows em{font-style:normal;color:var(--soft);min-width:5ch;text-align:end}
+.step{margin:10px 0 0;font-size:15px}.step p{display:flex;justify-content:space-between;margin:0 0 3px}.step div{height:10px;border-radius:4px;background:var(--line);overflow:hidden}.step i{display:block;height:100%;background:var(--won)}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;margin-top:12px}.chart p{margin:0 0 2px;font-size:14px}.cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;max-width:calc(var(--n)*64px)}.cols>span{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:92px;font-size:12px;text-align:center;font-variant-numeric:tabular-nums}.cols i{display:block;border-radius:4px 4px 0 0;background:var(--won);min-height:1px}.chart.two .cols i{background:var(--found)}.cols.days>span{height:auto;justify-content:flex-start;color:var(--soft);font-size:12px;line-height:1.25;border-top:1px solid var(--soft);padding-top:3px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;margin:10px 0 0}.facts dt{font-size:13px;color:var(--soft)}.facts dd{margin:0;font-size:16px;overflow-wrap:anywhere}
+@media(max-width:600px){#top{grid-template-columns:minmax(0,1fr)}.four{grid-template-columns:1fr 1fr}.facts,.charts{grid-template-columns:minmax(0,1fr)}}
 .key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:16px 0 8px}.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:6px}
-ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}li{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}li{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
 li h2{font-size:17px;margin:0;line-height:1.3}li .who{margin:0 0 9px}
-.bar{display:flex;gap:2px;height:14px;border-radius:4px;overflow:hidden;background:var(--line)}.bar i{min-width:3px}.won{background:var(--won)}.lost{background:var(--lost)}.gave{background:var(--gave)}.found{background:var(--found)}
+.bar{display:flex;gap:2px;height:14px;border-radius:4px;overflow:hidden;background:var(--line)}.bar i{min-width:3px}.won{background:var(--won)}.lost{background:var(--lost)}.gave{background:var(--gave)}.found{background:var(--found)}.helped{background:var(--helped)}.hinted{background:var(--hinted)}#asks li{display:flex;gap:10px;align-items:center;justify-content:space-between}#asks p{margin:0;flex:1;min-width:0;overflow-wrap:anywhere}#asks small{display:block}a{color:inherit}#asks button{flex:none;width:auto;min-height:44px;padding:8px 16px;margin:0}
 .nums{display:flex;flex-wrap:wrap;gap:2px 16px;margin:8px 0 0;font-size:15px}.nums b{font-variant-numeric:tabular-nums}
 details{margin-top:6px;font-size:14px}summary{cursor:pointer;color:var(--soft);padding:4px 0}table{border-collapse:collapse;margin-top:4px}td,th{text-align:start;padding:3px 18px 3px 0;font-variant-numeric:tabular-nums}
 form{display:grid;gap:10px;max-width:360px;margin-top:18px}label{font-weight:600}input,button{font:inherit;color:inherit;width:100%;min-height:46px;padding:8px 12px;border:1px solid var(--soft);border-radius:7px;background:var(--card);margin-top:3px}button{background:var(--ink);color:var(--bg);font-weight:700;border:0;cursor:pointer}
@@ -25,20 +32,23 @@ form{display:grid;gap:10px;max-width:360px;margin-top:18px}label{font-weight:600
 <body>
 <main>
 <h1>Who's on my head? totals</h1>
-<p class="soft">Totals only: nothing is kept about a single game or about who played it.</p>
+<p class="soft">Daily games and games with friends are kept as totals only, with nothing about a single game or who played it.</p>
 <p id="say" role="status">Loading</p>
 <form id="in" hidden><label>Email<input id="email" type="email" autocomplete="username" required></label><label>Password<input id="word" type="password" autocomplete="current-password" required></label><button>Sign in</button></form>
+<div id="top" hidden></div>
+<section id="suggested" hidden>
+  <h2>Questions players suggest</h2>
+  <p class="soft">The game couldn't answer these. Done takes one off the list.</p>
+  <ol id="asks"></ol>
+</section>
 <section id="all" hidden>
-  <h2>The daily game</h2>
-  <dl class="tiles" id="tiles"></dl>
-  <p class="soft" id="late"></p>
-  <p class="key"><span><i class="won"></i>Won</span><span><i class="found"></i>Lost, then found</span><span><i class="lost"></i>Lost, not found</span><span><i class="gave"></i>Gave up</span></p>
+  <h2>The daily game by day</h2>
+  <p class="soft">Help is looking at who the program thinks you are, and a hint is a clue. A player can have one of either after each question. Both have been counted since 30 December 2026.</p>
+  <p class="key"><span><i class="won"></i>Won</span><span><i class="hinted"></i>Won with a hint</span><span><i class="helped"></i>Won with help</span><span><i class="found"></i>Lost, then found</span><span><i class="lost"></i>Lost, not found</span><span><i class="gave"></i>Gave up</span></p>
   <ol id="days"></ol>
 </section>
 <section id="friends" hidden>
-  <h2>Games with friends</h2>
-  <dl class="tiles" id="friend-tiles"></dl>
-  <p class="soft" id="friend-now"></p>
+  <h2>Games with friends by day</h2>
   <ol id="friend-days"></ol>
 </section>
 </main>
@@ -46,29 +56,52 @@ form{display:grid;gap:10px;max-width:360px;margin-top:18px}label{font-weight:600
 {
 const $ = (id) => document.getElementById(id), esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`), KEY = 'lc2-auth';          // the app's own sign-in, so that whoever is signed in there is signed in here
 const stored = () => { try { const a = JSON.parse(localStorage.getItem(KEY)); return a && a.token ? a : null; } catch { return null; } }, store = (a) => { try { a ? localStorage.setItem(KEY, JSON.stringify(a)) : localStorage.removeItem(KEY); } catch { /* it lasts as long as the page */ } };
-const share = (n, of) => of ? `${Math.round(100 * n / of)}%` : '–', done = (t) => t.won + t.lost + t.gave, later = (t) => Math.min(t.found || 0, t.lost),          // later: the program was first, and the player got there afterwards
+const share = (n, of) => of ? `${Math.round(100 * n / of)}%` : '–', done = (t) => t.won + t.lost + t.gave, later = (t) => Math.min(t.found || 0, t.lost), aid = (t) => Math.min(t.helped || 0, t.won), tip = (t) => Math.min(t.hinted || 0, t.won - aid(t)),          // later: the program was first, and the player got there afterwards
    date = (n) => new Date(2026, 11, 27 + n), long = (n) => date(n).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-const wins = (t) => Object.entries(t.wins || {}).map(([q, n]) => [+q, n]).sort((a, b) => a[0] - b[0]), mean = (ws) => { const n = ws.reduce((s, w) => s + w[1], 0); return n ? (ws.reduce((s, w) => s + w[0] * w[1], 0) / n).toFixed(1) : '–'; };
+const wins = (t, f = 'wins') => Object.entries(t[f] || {}).map(([q, n]) => [+q, n]).sort((a, b) => a[0] - b[0]), mean = (ws) => { const n = ws.reduce((s, w) => s + w[1], 0); return n ? (ws.reduce((s, w) => s + w[0] * w[1], 0) / n).toFixed(1) : '–'; };
 function names(row) { try { const r = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(row), (c) => c.charCodeAt(0)))); return typeof r[5] === 'string' && typeof r[6] === 'string' ? { hidden: r[5], clue: r[6], par: r[4] } : null; } catch { return null; } }
-const tile = ([t, v]) => `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`, plural = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
-function pals(rows, now) {
-  const sum = (f) => rows.reduce((s, t) => s + t[f], 0), made = sum('made'); $('friends').hidden = !rows.length;
-  $('friend-tiles').innerHTML = [['made', made], ['joined by a friend', sum('joined')], ['finished by both', sum('finished')], ['going on now', now.going]].map(tile).join('');
-  $('friend-now').textContent = `${plural(now.waiting, 'game')} waiting for a friend now. Of the ${made} made, the footballers were dealt in ${made - sum('picked')} and picked in ${sum('picked')}. Another game with the same friend: ${sum('again')}. Deleted before anyone joined: ${sum('dropped')}.`;
-  $('friend-days').innerHTML = [...rows].reverse().map((t) => `<li><h2>${esc(new Date(t.day + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }))}</h2><p class="nums"><span><b>${t.made}</b> made</span><span><b>${t.joined}</b> joined</span><span><b>${t.finished}</b> finished</span>${t.again ? `<span><b>${t.again}</b> with the same friend again</span>` : ''}${t.dropped ? `<span><b>${t.dropped}</b> deleted</span>` : ''}</p></li>`).join('');
+const plural = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`, num = (n) => Number(n).toLocaleString('en-GB'), total = (rows, f) => rows.reduce((s, t) => s + (typeof f === 'string' ? t[f] || 0 : f(t)), 0), over = (n) => date(n + 1) <= new Date(), iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const unaided = (t) => t.won - aid(t) - tip(t), FEW = 10;          // a day needs this many finished games to be called the hardest or the easiest
+/* everything at the top: today, each kind of game since it began, the last two weeks, and what stands out */
+function overview({ totals, days, friends, now, asks, shared }) {
+  const today = new Date(), no = Math.round((new Date(today.getFullYear(), today.getMonth(), today.getDate()) - date(0)) / 864e5), day = (n) => totals.find((t) => t.day === n) || {}, pal = (n) => friends.find((t) => t.day === iso(date(n))) || {};
+  const a = day(no), b = day(no - 1), c = pal(no), d = pal(no - 1), ended = (t) => (t.won || 0) + (t.lost || 0) + (t.gave || 0), fig = (label, n, was) => `<div><dt>${label}<small>${num(was)} yesterday</small></dt><dd>${num(n)}</dd></div>`;
+  const parts = [`<div class="card wide"><h3>Today, ${esc(today.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }))}</h3><dl class="four">${fig('daily games started', a.started || 0, b.started || 0)}${fig('daily games finished', ended(a), ended(b))}${fig('friend games made', c.made || 0, d.made || 0)}${fig('friend games joined', c.joined || 0, d.joined || 0)}</dl></div>`];
+
+  const started = total(totals, 'started'), end = total(totals, done), late = total(totals, 'late'), kinds = [['won', 'Won', total(totals, unaided)], ['hinted', 'Won with a hint', total(totals, tip)], ['helped', 'Won with help', total(totals, aid)], ['found', 'Lost, then found', total(totals, later)], ['lost', 'Lost, not found', total(totals, (t) => t.lost - later(t))], ['gave', 'Gave up', total(totals, 'gave')]];
+  parts.push(`<div class="card"><h3>The daily game</h3><p class="big">${num(started)} <small>started</small></p><p class="soft">${num(end)} finished (${share(end, started)})${late ? `, ${num(late)} started after their own day` : ''}</p>` +
+    (end ? `<div class="bar" style="margin-top:10px" role="img" aria-label="How the finished games ended">${kinds.map(([k, , n]) => n ? `<i class="${k}" style="flex:${n}"></i>` : '').join('')}</div><ul class="rows">${kinds.map(([k, label, n]) => `<li><i class="${k}"></i><span>${label}</span><b>${num(n)}</b><em>${share(n, end)}</em></li>`).join('')}</ul><p class="soft">${mean(totals.flatMap((t) => wins(t)))} questions in a win without a hint or help, on average</p>` : '') + '</div>');
+
+  const made = total(friends, 'made'), joined = total(friends, 'joined'), fin = total(friends, 'finished'), picked = total(friends, 'picked'), races = total(friends, 'races'), linked = total(friends, 'linked'), step = (label, n) => `<div class="step"><p><span>${label}</span><span><b>${num(n)}</b> (${share(n, made)})</span></p><div><i style="width:${made ? Math.min(100, 100 * n / made) : 0}%"></i></div></div>`, kind = (label, n) => n ? `<li><span>${label}</span><b>${num(n)}</b><em>${share(n, made)}</em></li>` : '';
+  parts.push(`<div class="card"><h3>Games with friends</h3><p class="big">${num(made)} <small>made</small></p><p class="soft">${num(now.going)} going on now, ${num(now.waiting)} waiting for a friend</p>` +
+    (made ? step('Joined by a friend', joined) + step('Played to the end', fin) + `<ul class="rows">${kind('Footballers dealt', made - picked - races - linked)}${kind('Footballers picked', picked)}${kind('Linked footballers', linked)}${kind('Races to the same footballer', races)}${kind('With three or four players', total(friends, 'more'))}${kind('Another game with the same people', total(friends, 'again'))}${kind('Deleted before they began', total(friends, 'dropped'))}</ul>` : '') + '</div>');
+
+  const from = Math.max(1, no - 13), ns = Array.from({ length: Math.max(0, no - from + 1) }, (_, i) => from + i), foot = `<div class="cols days" style="--n:${ns.length}" aria-hidden="true">${ns.map((n, i) => `<span>${date(n).getDate()}${i === 0 || date(n).getDate() === 1 ? `<br>${date(n).toLocaleDateString('en-GB', { month: 'short' })}` : ''}</span>`).join('')}</div>`, chart = (title, of, extra) => { const v = ns.map(of), top = Math.max(1, ...v); return `<div class="chart ${extra}"><p>${title}</p><div class="cols" style="--n:${ns.length}" role="img" aria-label="${title}: ${ns.map((n, i) => `${date(n).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}, ${v[i]}`).join('; ')}">${v.map((x) => `<span>${num(x)}<i style="height:${Math.round(68 * x / top)}px"></i></span>`).join('')}</div>${foot}</div>`; };
+  if (ns.length > 1) parts.push(`<div class="card wide"><h3>${ns.length === 14 ? 'The last two weeks' : 'Day by day'}</h3><div class="charts">${chart('Daily games started, by the day they belong to', (n) => day(n).started || 0, '')}${chart('Friend games made', (n) => pal(n).made || 0, 'two')}</div></div>`);
+
+  const facts = [], who = (t) => { const w = names(days[t.day - 1]); return `${w ? `${w.hidden}, ` : ''}${date(t.day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} (${share(unaided(t), done(t))} won without a hint or help)`; }, rate = (t) => unaided(t) / done(t), full = totals.filter((t) => over(t.day) && done(t) >= FEW).sort((x, y) => rate(x) - rate(y)), busy = [...totals].sort((x, y) => y.started - x.started)[0], lost = total(totals, 'lost');
+  if (full.length > 1 && rate(full[0]) < rate(full[full.length - 1])) facts.push(['Hardest daily game so far', who(full[0])], ['Easiest daily game so far', who(full[full.length - 1])]);
+  if (busy && totals.length > 1) { const w = over(busy.day) && names(days[busy.day - 1]); facts.push(['Most played daily game', `${w ? `${w.hidden}, ` : `No. ${busy.day}, `}${date(busy.day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} (${num(busy.started)} started)`]); }
+  if (lost) facts.push(['Program first', `In ${num(lost)} daily games. The player went on to get there in ${share(total(totals, later), lost)} of them`]);
+  if (shared && shared.games) { const met = shared.you + shared.it + shared.quit; facts.push(['Ordinary games shared', `${num(shared.games)}, ${num(shared.week)} of them in the last week${met ? `. Against the program, players won ${share(shared.you, met)} and gave up ${share(shared.quit, met)}` : ''}`]); }
+  facts.push(['Questions suggested', asks.length ? `<a href="#suggested">${num(asks.length)} waiting for you</a>` : 'None waiting']);
+  parts.push(`<div class="card wide"><h3>Worth knowing</h3><dl class="facts">${facts.map(([t, v]) => `<div><dt>${t}</dt><dd>${v.startsWith('<a ') ? v : esc(v)}</dd></div>`).join('')}</dl></div>`);
+  $('top').innerHTML = parts.join(''); $('top').hidden = false;
 }
-function draw({ totals, days, friends, now }) {
-  pals(friends || [], now || { waiting: 0, going: 0 });
-  const sum = (f) => totals.reduce((s, t) => s + f(t), 0), ended = sum(done), won = sum((t) => t.won), started = sum((t) => t.started), late = sum((t) => t.late), lost = sum((t) => t.lost), found = sum(later), over = (n) => date(n + 1) <= new Date();
-  $('say').hidden = totals.length > 0; $('say').textContent = 'Nobody has played the daily game yet.'; $('all').hidden = !totals.length;
-  $('tiles').innerHTML = [['started', started], ['finished', ended], ['of finished games won', share(won, ended)], ['questions a win', mean(totals.flatMap(wins))]].map(tile).join('');
-  $('late').textContent = [late && `${late} of the ${started} were started after their own day.`, lost && `The program got there first in ${lost}, and the player went on to get there in ${found} of those.`].filter(Boolean).join(' ');
+function pals(rows) {
+  $('friends').hidden = !rows.length;
+  $('friend-days').innerHTML = [...rows].reverse().map((t) => `<li><h2>${esc(new Date(t.day + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }))}</h2><p class="nums"><span><b>${t.made}</b> made</span><span><b>${t.joined}</b> joined</span><span><b>${t.finished}</b> finished</span>${t.again ? `<span><b>${t.again}</b> with the same people again</span>` : ''}${t.dropped ? `<span><b>${t.dropped}</b> deleted</span>` : ''}${t.more ? `<span><b>${t.more}</b> with three or four</span>` : ''}${t.races ? `<span><b>${t.races}</b> ${t.races === 1 ? 'race' : 'races'}</span>` : ''}${t.linked ? `<span><b>${t.linked}</b> linked</span>` : ''}</p></li>`).join('');
+}
+function draw({ totals, days, friends = [], now = { waiting: 0, going: 0 }, asks = [], shared }) {
+  overview({ totals, days, friends, now, asks, shared }); pals(friends);
+  $('suggested').hidden = !asks.length; $('asks').innerHTML = asks.map((a) => `<li><p>${esc(a.text)}<small class="soft">${a.times === 1 ? 'Once' : `${a.times} times`}, last on ${esc(new Date(a.last + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }))}</small></p><button type="button" data-id="${esc(a.id)}">Done</button></li>`).join('');
+  $('say').hidden = true; $('all').hidden = !totals.length;
   $('days').innerHTML = [...totals].reverse().map((t) => {
-    const w = names(days[t.day - 1]), end = done(t), ws = wins(t), f = later(t), parts = { won: t.won, found: f, lost: t.lost - f, gave: t.gave }, who = !w ? '' : over(t.day) ? `${w.hidden}, with ${w.clue} as the clue` : `${w.clue} is the clue. The answer shows here tomorrow`;
+    const w = names(days[t.day - 1]), end = done(t), ws = wins(t), hs = wins(t, 'helps'), ts = wins(t, 'hints'), h = aid(t), n1 = tip(t), fh = Math.min(t.found_helped || 0, later(t)), f = later(t), parts = { won: t.won - h - n1, hinted: n1, helped: h, found: f, lost: t.lost - f, gave: t.gave }, who = !w ? '' : over(t.day) ? `${w.hidden}, with ${w.clue} as the clue` : `${w.clue} is the clue. The answer shows here tomorrow`;
     return `<li><h2>No. ${t.day}, ${esc(long(t.day))}</h2><p class="who soft">${esc(who)}${w && w.par ? `${esc(who ? '. ' : '')}Par ${esc(w.par)}` : ''}</p>` +
-      `<div class="bar" role="img" aria-label="${t.won} won, ${t.lost} lost, ${f} of them found later, ${t.gave} gave up">${Object.entries(parts).map(([k, n]) => n ? `<i class="${k}" style="flex:${n}"></i>` : '').join('')}</div>` +
-      `<p class="nums"><span><b>${t.started}</b> started</span><span><b>${end}</b> finished</span><span><b>${t.won}</b> won (${share(t.won, end)})</span><span><b>${t.lost}</b> lost${t.lost ? `, <b>${f}</b> found later` : ''}</span><span><b>${t.gave}</b> gave up</span><span><b>${mean(ws)}</b> questions a win</span></p>` +
-      (ws.length ? `<details><summary>Questions in each win</summary><table><tr><th>Questions</th><th>Wins</th></tr>${ws.map(([q, n]) => `<tr><td>${q}</td><td>${n}</td></tr>`).join('')}</table></details>` : '') + '</li>';
+      `<div class="bar" role="img" aria-label="${t.won - h - n1} won, ${n1} won with a hint, ${h} won with help, ${t.lost} lost, ${f} of them found later, ${t.gave} gave up">${Object.entries(parts).map(([k, n]) => n ? `<i class="${k}" style="flex:${n}"></i>` : '').join('')}</div>` +
+      `<p class="nums"><span><b>${t.started}</b> started</span><span><b>${end}</b> finished</span><span><b>${t.won - h - n1}</b> won (${share(t.won - h - n1, end)})</span>${n1 ? `<span><b>${n1}</b> won with a hint (${share(n1, end)})</span>` : ''}${h ? `<span><b>${h}</b> won with help (${share(h, end)})</span>` : ''}<span><b>${t.lost}</b> lost${t.lost ? `, <b>${f}</b> found later${fh ? ` (<b>${fh}</b> with help)` : ''}` : ''}</span><span><b>${t.gave}</b> gave up</span><span><b>${mean(ws)}</b> questions a win</span></p>` +
+      (ws.length || hs.length || ts.length ? `<details><summary>Questions in each win</summary><table><tr><th>Questions</th><th>Wins</th>${ts.length ? '<th>With a hint</th>' : ''}${hs.length ? '<th>With help</th>' : ''}</tr>${[...new Set([...ws, ...hs, ...ts].map(([q]) => q))].sort((a, b) => a - b).map((q) => `<tr><td>${q}</td><td>${(t.wins || {})[q] || 0}</td>${ts.length ? `<td>${t.hints[q] || 0}</td>` : ''}${hs.length ? `<td>${t.helps[q] || 0}</td>` : ''}</tr>`).join('')}</table></details>` : '') + '</li>';
   }).join('');
 }
 async function load() {
@@ -78,6 +111,10 @@ async function load() {
   if (r.status === 200) return draw(await r.json());
   $('say').textContent = r.status === 403 ? 'This account cannot see the totals. Sign in with the one that reads the feedback.' : r.status === 401 ? 'Sign in with your COMPOSE account.' : `The server answered ${r.status}. Try again in a minute.`; $('in').hidden = r.status !== 401 && r.status !== 403;
 }
+$('asks').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-id]'), a = stored(); if (!b || !a) return; b.disabled = true;
+  try { const r = await fetch('/api/whos/asks/done', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: a.token }, body: JSON.stringify({ id: b.dataset.id }) }); if (!r.ok) throw 0; b.closest('li').remove(); const left = $('asks').children.length; $('suggested').hidden = !left; const at = document.querySelector('a[href="#suggested"]'); if (at) { if (left) at.textContent = `${left} waiting for you`; else at.replaceWith('None waiting'); } } catch { b.disabled = false; b.textContent = 'Try again'; }
+});
 $('in').addEventListener('submit', async (e) => {
   e.preventDefault(); $('say').textContent = 'Signing in';
   try {

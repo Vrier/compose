@@ -3703,6 +3703,28 @@ After the example.
     await until(p, () => !document.querySelector('.fe-check') && !!document.querySelector('.fe-page-status.ok'));
     must((await versions())[0].bundle.worksheets[0].content.title === 'Two hobbits, again', 'the second save goes through');
   }],
+  ...['desk', 'phone'].map((size) => ['the totals of Who\'s on my head?, ' + size, size, async ({ p, base }) => {
+    // S241: the owner's page with two weeks of made-up totals: what is at the top, and a suggested question on lines of its own width
+    const day = (n) => { const d = new Date(2026, 11, 27 + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    const no = 16; await p.clock.setFixedTime(new Date(2027, 0, 12, 18));
+    const ns = Array.from({ length: no }, (_, i) => i + 1);
+    const totals = ns.map((n) => ({ day: n, started: 40 + (n * 7) % 30, late: 2, won: 20, lost: 9, gave: 3, found: 4, wins: { 7: 6, 12: 6 + n % 3, 20: 2 - n % 3 }, helped: 2, helps: { 9: 2 }, found_helped: 1, hinted: 4, hints: { 8: 4 }, found_hinted: 0 }));
+    const friends = ns.map((n) => ({ day: day(n), made: 10 + n % 5, picked: 2, again: 1, joined: 7, finished: 5, dropped: 1, more: 1, races: 2, linked: 1 }));
+    const days = ns.map((n) => Buffer.from(JSON.stringify([0, 0, 0, 0, 9, 'Footballer ' + n, 'Clue ' + n])).toString('base64'));
+    const asks = [{ id: 'a', text: 'Have I ever played for a club that has won the European Cup more than twice?', times: 3, last: day(no) }, { id: 'b', text: 'Did I retire before I was thirty?', times: 1, last: day(no) }];
+    await p.route('**/api/whos/daily', (r) => r.fulfill({ json: { totals, days, friends, now: { waiting: 2, going: 3 }, asks, shared: { games: 412, week: 38, you: 200, it: 150, quit: 12 } } }));
+    await p.route('**/api/whos/asks/done', (r) => r.fulfill({ json: { ok: true } }));
+    await p.addInitScript(() => localStorage.setItem('lc2-auth', JSON.stringify({ token: 'x', record: {} })));
+    await p.goto(base + '/whos/'); await seen(p, '#asks li');
+    const top = await p.locator('#top').innerText(), made = friends.reduce((s, f) => s + f.made, 0);
+    must(top.includes(made.toLocaleString('en-GB') + ' made') && top.includes('Joined by a friend') && top.includes('3 going on now, 2 waiting'), 'the games with friends are at the top');
+    must(top.includes((totals[no - 1].started) + '\n') && top.includes('friend games made') && !top.includes('Footballer ' + no), 'today is there, without naming today\'s footballer');
+    const q = await p.locator('#asks p').first().boundingBox(), done = await p.locator('#asks button').first().boundingBox();
+    must(q.width > 180 && q.height < 130 && done.width < 130, 'a suggested question can be read: ' + JSON.stringify([q, done]));
+    await fits(p, 'the totals page');
+    await p.locator('#asks button').first().click(); await until(p, () => document.querySelectorAll('#asks li').length === 1);
+    must((await p.locator('#top').innerText()).includes('1 waiting for you'), 'the count at the top follows the list');
+  }]),
 ];
 
 /* ---- run ------------------------------------------------------------------ */
