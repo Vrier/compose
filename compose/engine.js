@@ -797,6 +797,110 @@
     catch { return false; }
   }
 
+  // ---- equivalence by further laws of logic (S244) -------------------------
+  // equivACη is the sameness of a step: the reduct, up to notation. Two formulas
+  // may have one meaning beyond that, as ¬∃x[φ ∧ ψ] and ∀x[φ → ¬ψ] do, and
+  // equivByLogic says so for the laws below. It changes no term: nothing here is
+  // called by normalize, and no formula it builds is stored or shown.
+  //   the duality of ∀ and ∃, and of ∧ and ∨; double negation; φ → ψ as ¬φ ∨ ψ,
+  //   and so contraposition and exportation; φ ↔ ψ as two conditionals;
+  //   like quantifiers in any order; ∃ out of a conjunction and ∀ out of a
+  //   disjunction; x = a under its quantifier, wherever in the block it stands;
+  //   ∀y[φ ↔ y = a] as φ[a/y] ∧ ∀y[φ → y = a]; a part that is there twice
+  // `true` is always right. `false` says only that these laws do not show it
+  // (∀ over ∧ is not among them, and equivalence is undecidable in general).
+  // Definedness: the connectives are Weak Kleene, and no law here adds or drops
+  // an atom with a condition in it. A quantifier that binds into a condition is
+  // not moved and takes no one-point law, since there accounts of ∃ differ.
+  const LOGIC_BUDGET = 40000;
+  function equivByLogic(a, b) {
+    let fresh = 0, left = LOGIC_BUDGET;
+    const isBin = (e, op) => e.t === 'bin' && e.op === op;
+    const isQ = (e) => e.t === 'quant' && (e.q === '∀' || e.q === '∃');
+    const DUAL = { '∀': '∃', '∃': '∀', '∧': '∨', '∨': '∧', '=': '≠', '≠': '=', '⊤': '⊥', '⊥': '⊤' };
+    const KIDS = ['fn', 'arg', 'l', 'r', 'e', 'body', 'dom', 'cond'];
+    const map = (e, f) => { const o = Object.assign({}, e); KIDS.forEach((k) => { if (o[k] && typeof o[k] === 'object') o[k] = f(o[k]); }); return o; };
+    // ∂(φ) is true where φ is and undefined elsewhere: φ : ⊤
+    const colon = (e) => (e.t === 'partial' ? Def(colon(e.e), Sym('⊤')) : map(e, colon));
+    // the a of x = a, for the variable v
+    const point = (e, v, op) => (!isBin(e, op) ? null : e.l.t === 'sym' && e.l.name === v && !freeVars(e.r).has(v) ? e.r : e.r.t === 'sym' && e.r.name === v && !freeVars(e.l).has(v) ? e.l : null);
+    // negations at the atoms, no conditional, and every ∀ and ∃ with a variable of its own
+    function nnf(e, neg) {
+      if (e.t === 'not') return nnf(e.e, !neg);
+      if (e.t === 'def') return Def(nnf(e.cond, false), nnf(e.e, neg));
+      if (e.t === 'sym' && (e.name === '⊤' || e.name === '⊥')) return neg ? Sym(DUAL[e.name]) : e;
+      if (isBin(e, '∧') || isBin(e, '∨')) return Bin(neg ? DUAL[e.op] : e.op, nnf(e.l, neg), nnf(e.r, neg));
+      if (isBin(e, '→')) return Bin(neg ? '∧' : '∨', nnf(e.l, !neg), nnf(e.r, neg));
+      if (isBin(e, '↔')) return nnf(Bin('∧', Bin('→', e.l, e.r), Bin('→', e.r, e.l)), neg);
+      if (isQ(e)) {
+        let b = e.body, all = e.q === '∀';
+        while (b.t === 'not') { b = b.e; all = !all; }
+        if (all && isBin(b, '↔') && !hasDef(b)) {          // ∀y[φ ↔ y = a], or ∃y¬ of it, which is its negation
+          const left1 = point(b.l, e.v, '='), a1 = left1 || point(b.r, e.v, '='), phi = left1 ? b.r : b.l;
+          if (a1) return nnf(Bin('∧', subst(phi, e.v, a1), Quant('∀', e.v, Bin('→', phi, left1 ? b.l : b.r))), neg !== (e.q === '∃'));
+        }
+        b = e.body;
+        const v = '\u0002' + (fresh++);
+        return Quant(neg ? DUAL[e.q] : e.q, v, nnf(subst(b, e.v, Sym(v)), neg));
+      }
+      if (isBin(e, '=') || isBin(e, '≠')) return Bin(neg ? DUAL[e.op] : e.op, nnf(e.l, false), nnf(e.r, false));
+      const o = map(e, (x) => nnf(x, false));
+      return neg ? Not(o) : o;
+    }
+    const orders = (xs) => (xs.length < 2 ? [xs] : xs.reduce((out, x, i) => out.concat(orders(xs.slice(0, i).concat(xs.slice(i + 1))).map((r) => [x].concat(r))), []));
+    const once = (xs) => xs.filter((x, i) => xs.indexOf(x) === i);
+    // A name for a term that equivalent terms share: bound variables by their
+    // distance, the parts of ∧ and ∨ sorted, and of the orders of a block of like
+    // quantifiers the one that comes first.
+    function key(e, env) {
+      if (--left < 0) throw new Error('too long to compare');
+      if (e.t === 'sym') { const i = env.lastIndexOf(e.name); return i === -1 ? e.name : '#' + (env.length - 1 - i); }
+      if (e.t === 'def' || isQ(e) || isBin(e, '∧') || isBin(e, '∨')) {
+        let base = e; while (base.t === 'def') base = base.e;
+        const q = isQ(base) ? base.q : isBin(base, '∧') ? '∃' : isBin(base, '∨') ? '∀' : '', op = q === '∃' ? '∧' : '∨';
+        const vs = [], parts = [], conds = [];
+        (function open(n, inside) {
+          if (n.t === 'def') { conds.push(n.cond); open(n.e, inside); }
+          else if (q && isQ(n) && n.q === q && !(inside && hasDef(n.body))) { vs.push(n.v); open(n.body, inside); }
+          else if (q && isBin(n, op)) { open(n.l, true); open(n.r, true); }
+          else parts.push(n);
+        })(e, false);
+        if (!parts.some(hasDef) && !conds.some((c) => vs.some((v) => freeVars(c).has(v)))) for (let i = 0; i < parts.length; i++) {
+          const v = vs.find((x) => point(parts[i], x, q === '∃' ? '=' : '≠'));
+          if (v === undefined) continue;
+          const a1 = point(parts[i], v, q === '∃' ? '=' : '≠'), rest = parts.filter((_, k) => k !== i).map((p) => subst(p, v, a1));
+          // what is put in may be a λ, so the block is reduced and read again without v
+          let out = rest.length ? rest.reduce((x, y) => Bin(op, x, y)) : Sym(q === '∃' ? '⊤' : '⊥');
+          vs.filter((x) => x !== v).forEach((x) => { out = Quant(q, x, out); });
+          out = nnf(normalize(out), false);
+          conds.forEach((c) => { out = Def(c, out); });
+          return key(out, env);
+        }
+        const all = conds.reduce(function flat(out, c) { return isBin(c, '∧') ? flat(flat(out, c.l), c.r) : out.concat([c]); }, []);
+        let best = null;
+        (vs.length <= 5 ? orders(vs) : [vs]).forEach((o) => {
+          const inner = env.concat(o), ps = once(parts.map((p) => key(p, inner)).sort()), cs = once(all.map((c) => key(c, inner)).sort());
+          const s = !vs.length && !cs.length && ps.length === 1 ? ps[0] : q + vs.length + '{' + (cs.length ? cs.join(' & ') + ' : ' : '') + ps.join(' ' + (ps.length > 1 ? op : '') + ' ') + '}';
+          if (best === null || s < best) best = s;
+        });
+        return best;
+      }
+      if (e.t === 'lam' || e.t === 'quant') return (e.q || 'λ') + '{' + (e.dom ? key(e.dom, env.concat([e.v])) + ' | ' : '') + key(e.body, env.concat([e.v])) + '}';
+      if (e.t === 'app') return key(e.fn, env) + '(' + key(e.arg, env) + ')';
+      if (e.t === 'bin') {
+        const l = key(e.l, env), r = key(e.r, env), turned = (e.op === '=' || e.op === '≠') && r < l;
+        if (e.op === '⊕') return '(' + flattenOplus(e).map((x) => key(x, env)).sort().join(' ⊕ ') + ')';
+        return '(' + (turned ? r : l) + ' ' + e.op + ' ' + (turned ? l : r) + ')';
+      }
+      if (['not', 'star', 'gsum', 'card'].indexOf(e.t) !== -1) return e.t + '(' + key(e.e, env) + ')';
+      throw new Error('no name for ' + e.t);
+    }
+    try {
+      const name = (t) => key(nnf(etaReduce(normalize(presupposed(colon(normalize(slUnfold(t)))))), false), []);
+      return name(a) === name(b);
+    } catch (e) { return false; }
+  }
+
   // ---- alpha equivalence --------------------------------------------------
   function alphaEqual(a, b, env = []) {
     if (a.t !== b.t) return false;
@@ -1657,7 +1761,7 @@ const LC_API = {
     // the Lambda Calculator reader and its exercises (S91)
     lcToUnicode, lcGreek, lcEscape, lcCurry, redexPaths, nodeAt, betaCaptures, alphaVariantAt,
     toLaTeX, typeToLaTeX,
-    alphaEqual, alphaEqualAC, equiv, prettifyVars, etaReduce, equivACη,
+    alphaEqual, alphaEqualAC, equiv, prettifyVars, etaReduce, equivACη, equivByLogic,
     parseType, typeToHTML, typeToStr, typeEqual, isFun,
     toHTML, toLinkedHTML, toStr,
   };

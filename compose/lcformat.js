@@ -937,7 +937,7 @@
   const permutations = (xs) => (xs.length < 2 ? [xs] : xs.reduce((out, x, i) =>
     out.concat(permutations(xs.slice(0, i).concat(xs.slice(i + 1))).map((r) => [x].concat(r))), []));
   // Check an entry against its key. { ok: true, term, type } when it is
-  // equivalent (α, β, η, and the order of conjuncts and disjuncts) and of the
+  // equivalent (by the laws of a step, or by those of equivByLogic) and of the
   // same type; else { ok: false, why } with why one of
   //   'empty' | 'read' | 'type' (types clash inside it, `error`)
   //   'constants'  right but for the names of its constants (`names`, the key's)
@@ -948,7 +948,9 @@
   function checkEntry(set, entry, src) {
     const rd = readEntry(set, src);
     if (!rd.ok) return { ok: false, why: rd.stage, error: rd.error };
-    const same = (t) => { try { return E.equivACη(E.normalize(t), E.normalize(entry.term)); } catch (ex) { return false; } };
+    // S244: no formula is on the screen to be reduced here, so an entry equivalent to
+    // the key by any law the engine knows is right (no as ∀x[P(x) → ¬Q(x)]).
+    const same = (t) => { try { const x = E.normalize(t), y = E.normalize(entry.term); return E.equivACη(x, y) || E.equivByLogic(x, y); } catch (ex) { return false; } };
     const mine = E.freeVars(rd.term), keys = E.freeVars(entry.term);
     // An undeclared constant takes its type from its use. An η-reduced entry
     // (hobbit for λx.hobbit(x)) does not use it, so the key's use of it counts.
@@ -1053,7 +1055,7 @@
     let first = null, some = null, tries = 0;
     function search(k) {
       if (tries > 512) return null;
-      if (k === altLeaves.length) { tries++; const r = solveOnce(root, set, idxTypes, choice); if (!first) first = r; if (!r[root.id]) return null; if (!want || !want.length || want.some((t) => meetsTarget(r[root.id].term, t) === true)) return r; if (!some) some = r; return null; }
+      if (k === altLeaves.length) { tries++; const r = solveOnce(root, set, idxTypes, choice); if (!first) first = r; if (!r[root.id]) return null; if (!want || !want.length || want.some((t) => reachesTarget(set, r[root.id].term, t) === true)) return r; if (!some) some = r; return null; }
       for (let i = 0; i < altLeaves[k].n; i++) { choice[altLeaves[k].id] = i; const r = search(k + 1); if (r) return r; }
       return null;
     }
@@ -1112,7 +1114,7 @@
     const ops = set && !set.idiom ? shiftersOf(set).filter((s) => allow && allow.shift && allow.shift[s.key]) : [];
     if (!ops.length) return null;
     const idxTypes = indexTypes(set, root), until = Date.now() + (budget || 1500), KEEP = 40;
-    const right = (m) => (want && want.length ? want.some((t) => meetsTarget(m.term, t) === true) : m.type === 't');
+    const right = (m) => (want && want.length ? want.some((t) => reachesTarget(set, m.term, t) === true) : m.type === 't');
     for (let most = 1; most <= 8; most++) {
       const same = (a, b) => a.n === b.n && typeAlphaEqual(a.m.type, b.m.type) && E.alphaEqual(a.m.term, b.m.term);
       const add = (list, x) => { if (list.length < KEEP && !list.some((y) => same(x, y))) list.push(x); };
@@ -1830,11 +1832,13 @@
   }
   // S116: how a student's answer at a node stands to the meaning wanted there.
   // 'ok', 'reduce' (the meaning is right and a β-redex is left in the answer:
-  // carrying out the reduction is the exercise) or 'no'.
+  // carrying out the reduction is the exercise), 'equivalent' (S244: another formula
+  // with the meaning of the one the step gives, ¬∃x[φ ∧ ψ] for ∀x[φ → ¬ψ], which is
+  // sent back too, and told what it is) or 'no'.
   function judgeAnswer(answer, wanted) {
     // S155: an answer may have a presupposition outside an operator, as the engine
     // does, or leave it where the reduction puts it.
-    if (!sameMeaning(answer, wanted)) return 'no';
+    if (!sameMeaning(answer, wanted)) return E.equivByLogic(answer, wanted) ? 'equivalent' : 'no';
     return E.isNormal(answer) ? 'ok' : 'reduce';
   }
   // Does a derived meaning meet a target? true, false, or 'target-error' when
@@ -1856,6 +1860,17 @@
       // regresses this; retiring it requires extending equivACη first.
       return E.toStr(E.prettifyVars(nD.term)) === E.toStr(E.prettifyVars(nT.term));
     } catch (e) { return false; }
+  }
+
+  // S244: does a finished derivation give what a target states? As meetsTarget, and also
+  // where the two are equivalent by further laws: each step was checked when it was taken,
+  // so what is left to ask is the truth conditions. Raising the object of *every hobbit
+  // carried every ring* gives ∀y∀x for the target's ∀x∀y. The aps idiom keeps to
+  // meetsTarget and the forms listed under `equivalents`, since an equivalent formula
+  // there may come of a raising that the book rules out.
+  function reachesTarget(set, term, target) {
+    const met = meetsTarget(term, target);
+    return met !== false || (set && set.idiom) ? met : E.equivByLogic(term, target);
   }
 
   // S115: the types the root of a finished derivation may have, as strings. A
@@ -2600,7 +2615,7 @@
   // Universal module footer (W13f): mirror of engine.js.
   const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, solveShifted, applicable, candidateRules, inferType, expandList, twiceDeclared, refreshVars, SHIFTERS, shiftersOf, shifterOf, readOwnShift, readShiftType, matchType, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, landingSites, applyQR, derivationToLaTeX,
     // the aps idiom (S86)
-    candidateRulesFor, slLeaf, slOrders, slWhyNot, slWords, slIndexed, slFeature, leafText, sameSL, slCategory, slKind, SL_CAT_NAME, SL_CAT_SHORT, SL_RULES, raisableSL, raisedSL, toRaiseSL, landingSitesSL, applyQRSL, islandCrossedSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
+    candidateRulesFor, slLeaf, slOrders, slWhyNot, slWords, slIndexed, slFeature, leafText, sameSL, slCategory, slKind, SL_CAT_NAME, SL_CAT_SHORT, SL_RULES, raisableSL, raisedSL, toRaiseSL, landingSitesSL, applyQRSL, islandCrossedSL, splitTarget, readTarget, meetsTarget, reachesTarget, judgeAnswer, rootTypes, raiseIndex,
     // Lambda Calculator files (S91)
     isLC, parseIn, printIn, traceOf, treeIndexOf: indexOf, isVacuous, indexTypes, indexVar, plainLeaf, typedLeafIssues, leafMeaning, candidateFC, candidateEFA,
     readType, typeAlphaEqual, conversionStep, LBD_MESSAGE, compositionReach, waysOn,

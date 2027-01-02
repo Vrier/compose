@@ -344,5 +344,13 @@
     return lead + 'One of the steps below the root can be done another way.';
   }
 
-  window.ComposeFeedback = { unreadable, tidy, diagnose, typeOf, unmatched, GENERAL };
+  // S244: an answer equivalent to the formula of the step that is another formula
+  function equivalent(step, v) {
+    return 'This formula is equivalent to the one the step gives, and it is written another way. '
+      + (step === 'PA' ? 'Form λ' + v + '.[inner meaning], with the inner meaning as it stands.'
+        : step === 'PM' ? 'Conjoin the two sisters under one variable, each as it stands.'
+        : 'Put each argument in for its variable, and leave the rest of the formula as it stands.');
+  }
+
+  window.ComposeFeedback = { unreadable, equivalent, tidy, diagnose, typeOf, unmatched, GENERAL };
 })();

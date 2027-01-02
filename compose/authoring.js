@@ -593,7 +593,7 @@
     const truth = list.filter((m) => m.type === 't'), least = Math.min.apply(null, list.map(cost));
     // S155: a phrase whose last step is a type shift has a target of the shifted type
     const aims = truth.length ? [] : (o.targets || []).map((t) => F.readTarget(set, t).term).filter(Boolean);
-    const out = (truth.length ? truth : list.filter((m) => cost(m) === least || aims.some((t) => F.meetsTarget(m.term, t) === true))).sort((a, b) => cost(a) - cost(b));
+    const out = (truth.length ? truth : list.filter((m) => cost(m) === least || aims.some((t) => F.reachesTarget(set, m.term, t) === true))).sort((a, b) => cost(a) - cost(b));
     // The type shifts of a noun phrase give a tree many meanings nobody is
     // after: they are `far` when a plainer derivation is there.
     const np = (m) => m.shifts.filter((k) => NP_SHIFTS.indexOf(k) !== -1).length;
@@ -657,7 +657,7 @@
       if (!found.complete) continue;
       (targets || []).forEach((t, at) => {
         const term = F.readTarget(set, t).term;
-        if (term && !found.list.some((m) => F.meetsTarget(m.term, term) === true)) out.push({ at, route, off: !can[route] });
+        if (term && !found.list.some((m) => F.reachesTarget(set, m.term, term) === true)) out.push({ at, route, off: !can[route] });
       });
     }
     return out;
@@ -684,10 +684,11 @@
       out.push(row);
       if (!r.formula) return;
       if (!r.term) { row.issue = { kind: 'unread', level: 'error', msg: 'This meaning cannot be read: ' + String(r.err || '').replace(/\.$/, '') + '.' }; return; }
-      const twin = read.findIndex((o, k) => k < i && o.term && F.meetsTarget(o.term, r.term) === true);
+      const twin = read.findIndex((o, k) => k < i && o.term && (mode === 'any' ? F.meetsTarget(o.term, r.term) : F.reachesTarget(set, o.term, r.term)) === true);
       if (twin !== -1) { row.issue = { kind: 'twice', level: 'warn', msg: 'This is the meaning of target ' + (twin + 1) + ' again.' }; return; }
       if (found && found.list.length) {
         row.met = found.list.findIndex((m) => F.meetsTarget(m.term, r.term) === true);
+        if (row.met === -1) row.met = found.list.findIndex((m) => F.reachesTarget(set, m.term, r.term) === true);   // S244
         if (row.met === -1) {
           let ty = null; try { ty = E.typeToStr(F.inferType(r.term, set.typeEnv)); } catch (e) { /* no type to compare */ }
           const own = E.typeToStr(found.list[0].type);

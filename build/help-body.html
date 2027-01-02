@@ -33,7 +33,8 @@ says how many there are to write. Select the word and type its λ-term in the
 panel under the tree, or type it in the word’s row in the Lexicon tab; both hold
 the same draft. Its type is worked out from what you type, using the types of
 the variables listed beside it. The names of the variables and the order of
-conjuncts make no difference. An accepted entry gives the word its meaning in
+conjuncts make no difference, and an entry that is logically equivalent to the
+one intended is accepted too. An accepted entry gives the word its meaning in
 every tree of the worksheet, and <b>Change</b> in the Lexicon tab rewrites it.
 Resetting one derivation keeps the entries you wrote; <b>Reset all
 derivations</b> removes them.</p>
@@ -277,7 +278,11 @@ normalized, and compared with the target up to renaming of bound variables
 are the same answer. What does matter is that you actually perform the
 β-reduction: an unreduced function–argument application is not accepted as
 the value of the node you are computing, because the reduction is the
-exercise.</p>
+exercise. For the same reason a formula that is logically equivalent to the
+result of the step and written another way, such as
+<code>~Ex[cat(x) &amp; ~grey(x)]</code> for <code>Ax[cat(x) -&gt; grey(x)]</code>,
+is sent back, and you are told that it is equivalent. At the end of a
+derivation such a result is accepted.</p>
 
 <h2 id="feedback">Reading the feedback</h2>
 <p>Choosing an inapplicable rule is refused with the type-theoretic reason,

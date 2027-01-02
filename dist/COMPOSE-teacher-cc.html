@@ -4997,7 +4997,7 @@ window.COMPOSE_LIBRARY = {"families":[{"key":"cc","title":"Coppock & Champollion
 <script>
 /* ===========================================================================
    COMPOSE — the ONE canonical version string (S8/W9).
-   1.6.0 (S124-S237, 2026-12-31): the stable release, and the version of the
+   1.6.0 (S124-S244, 2026-12-31): the stable release, and the version of the
    arXiv paper.
      Library: Coppock & Champollion on the authors' draft of September 2026, to
        chapter 13; Altshuler, Parsons & Schwarzschild for chapters 3 to 5 in the
@@ -5008,7 +5008,8 @@ window.COMPOSE_LIBRARY = {"families":[{"key":"cc","title":"Coppock & Champollion
        and a target with its words, raising on a phone and only to the clauses over
        a phrase, a long sentence shown whole over its tree and in the lists, a gap for each place of a
        predicate, a word with several entries, hints that fold away; LaTeX and
-       x_1 are read in an answer; the rules of Altshuler, Parsons & Schwarzschild
+       x_1 are read in an answer; a formula
+       equivalent to the one of a step is told so, and is right as an entry and at the end; the rules of Altshuler, Parsons & Schwarzschild
        are set out as in their tables.
      Phone: three levels (Home, a worksheet, an exercise), and arrows from one
        exercise to the next.
@@ -5902,6 +5903,110 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { COMPOSE_
     catch { return false; }
   }
 
+  // ---- equivalence by further laws of logic (S244) -------------------------
+  // equivACη is the sameness of a step: the reduct, up to notation. Two formulas
+  // may have one meaning beyond that, as ¬∃x[φ ∧ ψ] and ∀x[φ → ¬ψ] do, and
+  // equivByLogic says so for the laws below. It changes no term: nothing here is
+  // called by normalize, and no formula it builds is stored or shown.
+  //   the duality of ∀ and ∃, and of ∧ and ∨; double negation; φ → ψ as ¬φ ∨ ψ,
+  //   and so contraposition and exportation; φ ↔ ψ as two conditionals;
+  //   like quantifiers in any order; ∃ out of a conjunction and ∀ out of a
+  //   disjunction; x = a under its quantifier, wherever in the block it stands;
+  //   ∀y[φ ↔ y = a] as φ[a/y] ∧ ∀y[φ → y = a]; a part that is there twice
+  // `true` is always right. `false` says only that these laws do not show it
+  // (∀ over ∧ is not among them, and equivalence is undecidable in general).
+  // Definedness: the connectives are Weak Kleene, and no law here adds or drops
+  // an atom with a condition in it. A quantifier that binds into a condition is
+  // not moved and takes no one-point law, since there accounts of ∃ differ.
+  const LOGIC_BUDGET = 40000;
+  function equivByLogic(a, b) {
+    let fresh = 0, left = LOGIC_BUDGET;
+    const isBin = (e, op) => e.t === 'bin' && e.op === op;
+    const isQ = (e) => e.t === 'quant' && (e.q === '∀' || e.q === '∃');
+    const DUAL = { '∀': '∃', '∃': '∀', '∧': '∨', '∨': '∧', '=': '≠', '≠': '=', '⊤': '⊥', '⊥': '⊤' };
+    const KIDS = ['fn', 'arg', 'l', 'r', 'e', 'body', 'dom', 'cond'];
+    const map = (e, f) => { const o = Object.assign({}, e); KIDS.forEach((k) => { if (o[k] && typeof o[k] === 'object') o[k] = f(o[k]); }); return o; };
+    // ∂(φ) is true where φ is and undefined elsewhere: φ : ⊤
+    const colon = (e) => (e.t === 'partial' ? Def(colon(e.e), Sym('⊤')) : map(e, colon));
+    // the a of x = a, for the variable v
+    const point = (e, v, op) => (!isBin(e, op) ? null : e.l.t === 'sym' && e.l.name === v && !freeVars(e.r).has(v) ? e.r : e.r.t === 'sym' && e.r.name === v && !freeVars(e.l).has(v) ? e.l : null);
+    // negations at the atoms, no conditional, and every ∀ and ∃ with a variable of its own
+    function nnf(e, neg) {
+      if (e.t === 'not') return nnf(e.e, !neg);
+      if (e.t === 'def') return Def(nnf(e.cond, false), nnf(e.e, neg));
+      if (e.t === 'sym' && (e.name === '⊤' || e.name === '⊥')) return neg ? Sym(DUAL[e.name]) : e;
+      if (isBin(e, '∧') || isBin(e, '∨')) return Bin(neg ? DUAL[e.op] : e.op, nnf(e.l, neg), nnf(e.r, neg));
+      if (isBin(e, '→')) return Bin(neg ? '∧' : '∨', nnf(e.l, !neg), nnf(e.r, neg));
+      if (isBin(e, '↔')) return nnf(Bin('∧', Bin('→', e.l, e.r), Bin('→', e.r, e.l)), neg);
+      if (isQ(e)) {
+        let b = e.body, all = e.q === '∀';
+        while (b.t === 'not') { b = b.e; all = !all; }
+        if (all && isBin(b, '↔') && !hasDef(b)) {          // ∀y[φ ↔ y = a], or ∃y¬ of it, which is its negation
+          const left1 = point(b.l, e.v, '='), a1 = left1 || point(b.r, e.v, '='), phi = left1 ? b.r : b.l;
+          if (a1) return nnf(Bin('∧', subst(phi, e.v, a1), Quant('∀', e.v, Bin('→', phi, left1 ? b.l : b.r))), neg !== (e.q === '∃'));
+        }
+        b = e.body;
+        const v = '\u0002' + (fresh++);
+        return Quant(neg ? DUAL[e.q] : e.q, v, nnf(subst(b, e.v, Sym(v)), neg));
+      }
+      if (isBin(e, '=') || isBin(e, '≠')) return Bin(neg ? DUAL[e.op] : e.op, nnf(e.l, false), nnf(e.r, false));
+      const o = map(e, (x) => nnf(x, false));
+      return neg ? Not(o) : o;
+    }
+    const orders = (xs) => (xs.length < 2 ? [xs] : xs.reduce((out, x, i) => out.concat(orders(xs.slice(0, i).concat(xs.slice(i + 1))).map((r) => [x].concat(r))), []));
+    const once = (xs) => xs.filter((x, i) => xs.indexOf(x) === i);
+    // A name for a term that equivalent terms share: bound variables by their
+    // distance, the parts of ∧ and ∨ sorted, and of the orders of a block of like
+    // quantifiers the one that comes first.
+    function key(e, env) {
+      if (--left < 0) throw new Error('too long to compare');
+      if (e.t === 'sym') { const i = env.lastIndexOf(e.name); return i === -1 ? e.name : '#' + (env.length - 1 - i); }
+      if (e.t === 'def' || isQ(e) || isBin(e, '∧') || isBin(e, '∨')) {
+        let base = e; while (base.t === 'def') base = base.e;
+        const q = isQ(base) ? base.q : isBin(base, '∧') ? '∃' : isBin(base, '∨') ? '∀' : '', op = q === '∃' ? '∧' : '∨';
+        const vs = [], parts = [], conds = [];
+        (function open(n, inside) {
+          if (n.t === 'def') { conds.push(n.cond); open(n.e, inside); }
+          else if (q && isQ(n) && n.q === q && !(inside && hasDef(n.body))) { vs.push(n.v); open(n.body, inside); }
+          else if (q && isBin(n, op)) { open(n.l, true); open(n.r, true); }
+          else parts.push(n);
+        })(e, false);
+        if (!parts.some(hasDef) && !conds.some((c) => vs.some((v) => freeVars(c).has(v)))) for (let i = 0; i < parts.length; i++) {
+          const v = vs.find((x) => point(parts[i], x, q === '∃' ? '=' : '≠'));
+          if (v === undefined) continue;
+          const a1 = point(parts[i], v, q === '∃' ? '=' : '≠'), rest = parts.filter((_, k) => k !== i).map((p) => subst(p, v, a1));
+          // what is put in may be a λ, so the block is reduced and read again without v
+          let out = rest.length ? rest.reduce((x, y) => Bin(op, x, y)) : Sym(q === '∃' ? '⊤' : '⊥');
+          vs.filter((x) => x !== v).forEach((x) => { out = Quant(q, x, out); });
+          out = nnf(normalize(out), false);
+          conds.forEach((c) => { out = Def(c, out); });
+          return key(out, env);
+        }
+        const all = conds.reduce(function flat(out, c) { return isBin(c, '∧') ? flat(flat(out, c.l), c.r) : out.concat([c]); }, []);
+        let best = null;
+        (vs.length <= 5 ? orders(vs) : [vs]).forEach((o) => {
+          const inner = env.concat(o), ps = once(parts.map((p) => key(p, inner)).sort()), cs = once(all.map((c) => key(c, inner)).sort());
+          const s = !vs.length && !cs.length && ps.length === 1 ? ps[0] : q + vs.length + '{' + (cs.length ? cs.join(' & ') + ' : ' : '') + ps.join(' ' + (ps.length > 1 ? op : '') + ' ') + '}';
+          if (best === null || s < best) best = s;
+        });
+        return best;
+      }
+      if (e.t === 'lam' || e.t === 'quant') return (e.q || 'λ') + '{' + (e.dom ? key(e.dom, env.concat([e.v])) + ' | ' : '') + key(e.body, env.concat([e.v])) + '}';
+      if (e.t === 'app') return key(e.fn, env) + '(' + key(e.arg, env) + ')';
+      if (e.t === 'bin') {
+        const l = key(e.l, env), r = key(e.r, env), turned = (e.op === '=' || e.op === '≠') && r < l;
+        if (e.op === '⊕') return '(' + flattenOplus(e).map((x) => key(x, env)).sort().join(' ⊕ ') + ')';
+        return '(' + (turned ? r : l) + ' ' + e.op + ' ' + (turned ? l : r) + ')';
+      }
+      if (['not', 'star', 'gsum', 'card'].indexOf(e.t) !== -1) return e.t + '(' + key(e.e, env) + ')';
+      throw new Error('no name for ' + e.t);
+    }
+    try {
+      const name = (t) => key(nnf(etaReduce(normalize(presupposed(colon(normalize(slUnfold(t)))))), false), []);
+      return name(a) === name(b);
+    } catch (e) { return false; }
+  }
+
   // ---- alpha equivalence --------------------------------------------------
   function alphaEqual(a, b, env = []) {
     if (a.t !== b.t) return false;
@@ -6762,7 +6867,7 @@ const LC_API = {
     // the Lambda Calculator reader and its exercises (S91)
     lcToUnicode, lcGreek, lcEscape, lcCurry, redexPaths, nodeAt, betaCaptures, alphaVariantAt,
     toLaTeX, typeToLaTeX,
-    alphaEqual, alphaEqualAC, equiv, prettifyVars, etaReduce, equivACη,
+    alphaEqual, alphaEqualAC, equiv, prettifyVars, etaReduce, equivACη, equivByLogic,
     parseType, typeToHTML, typeToStr, typeEqual, isFun,
     toHTML, toLinkedHTML, toStr,
   };
@@ -8390,7 +8495,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   const permutations = (xs) => (xs.length < 2 ? [xs] : xs.reduce((out, x, i) =>
     out.concat(permutations(xs.slice(0, i).concat(xs.slice(i + 1))).map((r) => [x].concat(r))), []));
   // Check an entry against its key. { ok: true, term, type } when it is
-  // equivalent (α, β, η, and the order of conjuncts and disjuncts) and of the
+  // equivalent (by the laws of a step, or by those of equivByLogic) and of the
   // same type; else { ok: false, why } with why one of
   //   'empty' | 'read' | 'type' (types clash inside it, `error`)
   //   'constants'  right but for the names of its constants (`names`, the key's)
@@ -8401,7 +8506,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   function checkEntry(set, entry, src) {
     const rd = readEntry(set, src);
     if (!rd.ok) return { ok: false, why: rd.stage, error: rd.error };
-    const same = (t) => { try { return E.equivACη(E.normalize(t), E.normalize(entry.term)); } catch (ex) { return false; } };
+    // S244: no formula is on the screen to be reduced here, so an entry equivalent to
+    // the key by any law the engine knows is right (no as ∀x[P(x) → ¬Q(x)]).
+    const same = (t) => { try { const x = E.normalize(t), y = E.normalize(entry.term); return E.equivACη(x, y) || E.equivByLogic(x, y); } catch (ex) { return false; } };
     const mine = E.freeVars(rd.term), keys = E.freeVars(entry.term);
     // An undeclared constant takes its type from its use. An η-reduced entry
     // (hobbit for λx.hobbit(x)) does not use it, so the key's use of it counts.
@@ -8506,7 +8613,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     let first = null, some = null, tries = 0;
     function search(k) {
       if (tries > 512) return null;
-      if (k === altLeaves.length) { tries++; const r = solveOnce(root, set, idxTypes, choice); if (!first) first = r; if (!r[root.id]) return null; if (!want || !want.length || want.some((t) => meetsTarget(r[root.id].term, t) === true)) return r; if (!some) some = r; return null; }
+      if (k === altLeaves.length) { tries++; const r = solveOnce(root, set, idxTypes, choice); if (!first) first = r; if (!r[root.id]) return null; if (!want || !want.length || want.some((t) => reachesTarget(set, r[root.id].term, t) === true)) return r; if (!some) some = r; return null; }
       for (let i = 0; i < altLeaves[k].n; i++) { choice[altLeaves[k].id] = i; const r = search(k + 1); if (r) return r; }
       return null;
     }
@@ -8565,7 +8672,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     const ops = set && !set.idiom ? shiftersOf(set).filter((s) => allow && allow.shift && allow.shift[s.key]) : [];
     if (!ops.length) return null;
     const idxTypes = indexTypes(set, root), until = Date.now() + (budget || 1500), KEEP = 40;
-    const right = (m) => (want && want.length ? want.some((t) => meetsTarget(m.term, t) === true) : m.type === 't');
+    const right = (m) => (want && want.length ? want.some((t) => reachesTarget(set, m.term, t) === true) : m.type === 't');
     for (let most = 1; most <= 8; most++) {
       const same = (a, b) => a.n === b.n && typeAlphaEqual(a.m.type, b.m.type) && E.alphaEqual(a.m.term, b.m.term);
       const add = (list, x) => { if (list.length < KEEP && !list.some((y) => same(x, y))) list.push(x); };
@@ -9283,11 +9390,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   }
   // S116: how a student's answer at a node stands to the meaning wanted there.
   // 'ok', 'reduce' (the meaning is right and a β-redex is left in the answer:
-  // carrying out the reduction is the exercise) or 'no'.
+  // carrying out the reduction is the exercise), 'equivalent' (S244: another formula
+  // with the meaning of the one the step gives, ¬∃x[φ ∧ ψ] for ∀x[φ → ¬ψ], which is
+  // sent back too, and told what it is) or 'no'.
   function judgeAnswer(answer, wanted) {
     // S155: an answer may have a presupposition outside an operator, as the engine
     // does, or leave it where the reduction puts it.
-    if (!sameMeaning(answer, wanted)) return 'no';
+    if (!sameMeaning(answer, wanted)) return E.equivByLogic(answer, wanted) ? 'equivalent' : 'no';
     return E.isNormal(answer) ? 'ok' : 'reduce';
   }
   // Does a derived meaning meet a target? true, false, or 'target-error' when
@@ -9309,6 +9418,17 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       // regresses this; retiring it requires extending equivACη first.
       return E.toStr(E.prettifyVars(nD.term)) === E.toStr(E.prettifyVars(nT.term));
     } catch (e) { return false; }
+  }
+
+  // S244: does a finished derivation give what a target states? As meetsTarget, and also
+  // where the two are equivalent by further laws: each step was checked when it was taken,
+  // so what is left to ask is the truth conditions. Raising the object of *every hobbit
+  // carried every ring* gives ∀y∀x for the target's ∀x∀y. The aps idiom keeps to
+  // meetsTarget and the forms listed under `equivalents`, since an equivalent formula
+  // there may come of a raising that the book rules out.
+  function reachesTarget(set, term, target) {
+    const met = meetsTarget(term, target);
+    return met !== false || (set && set.idiom) ? met : E.equivByLogic(term, target);
   }
 
   // S115: the types the root of a finished derivation may have, as strings. A
@@ -10053,7 +10173,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   // Universal module footer (W13f): mirror of engine.js.
   const LCFORMAT_API = { parseFile, parseJSON, parseDSL, rulesToConfig, parseTree, solveTree, solveShifted, applicable, candidateRules, inferType, expandList, twiceDeclared, refreshVars, SHIFTERS, shiftersOf, shifterOf, readOwnShift, readShiftType, matchType, applicableShifts, applyShift, findNodeById, findParentOf, allSNodes, isDominatedBy, landingSites, applyQR, derivationToLaTeX,
     // the aps idiom (S86)
-    candidateRulesFor, slLeaf, slOrders, slWhyNot, slWords, slIndexed, slFeature, leafText, sameSL, slCategory, slKind, SL_CAT_NAME, SL_CAT_SHORT, SL_RULES, raisableSL, raisedSL, toRaiseSL, landingSitesSL, applyQRSL, islandCrossedSL, splitTarget, readTarget, meetsTarget, judgeAnswer, rootTypes, raiseIndex,
+    candidateRulesFor, slLeaf, slOrders, slWhyNot, slWords, slIndexed, slFeature, leafText, sameSL, slCategory, slKind, SL_CAT_NAME, SL_CAT_SHORT, SL_RULES, raisableSL, raisedSL, toRaiseSL, landingSitesSL, applyQRSL, islandCrossedSL, splitTarget, readTarget, meetsTarget, reachesTarget, judgeAnswer, rootTypes, raiseIndex,
     // Lambda Calculator files (S91)
     isLC, parseIn, printIn, traceOf, treeIndexOf: indexOf, isVacuous, indexTypes, indexVar, plainLeaf, typedLeafIssues, leafMeaning, candidateFC, candidateEFA,
     readType, typeAlphaEqual, conversionStep, LBD_MESSAGE, compositionReach, waysOn,
@@ -10941,7 +11061,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     return lead + 'One of the steps below the root can be done another way.';
   }
 
-  window.ComposeFeedback = { unreadable, tidy, diagnose, typeOf, unmatched, GENERAL };
+  // S244: an answer equivalent to the formula of the step that is another formula
+  function equivalent(step, v) {
+    return 'This formula is equivalent to the one the step gives, and it is written another way. '
+      + (step === 'PA' ? 'Form λ' + v + '.[inner meaning], with the inner meaning as it stands.'
+        : step === 'PM' ? 'Conjoin the two sisters under one variable, each as it stands.'
+        : 'Put each argument in for its variable, and leave the rest of the formula as it stands.');
+  }
+
+  window.ComposeFeedback = { unreadable, equivalent, tidy, diagnose, typeOf, unmatched, GENERAL };
 })();
 
 </script>
@@ -11110,7 +11238,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
   //   { kind: 'route', t }           a reading, by neither route on its own
   //   { kind: 'none' }               no reading of this exercise
   function judge(problem, set, found, term, route) {
-    const got = targetsOf(problem).map((x) => F.meetsTarget(term, F.readTarget(set, x).term));
+    const got = targetsOf(problem).map((x) => F.reachesTarget(set, term, F.readTarget(set, x).term));
     const open1 = (t) => !filled(problem, found, t, route);
     const hits = got.map((g, t) => (g === true ? t : -1)).filter((t) => t !== -1);
     if (hits.length) {
@@ -13482,7 +13610,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
     const truth = list.filter((m) => m.type === 't'), least = Math.min.apply(null, list.map(cost));
     // S155: a phrase whose last step is a type shift has a target of the shifted type
     const aims = truth.length ? [] : (o.targets || []).map((t) => F.readTarget(set, t).term).filter(Boolean);
-    const out = (truth.length ? truth : list.filter((m) => cost(m) === least || aims.some((t) => F.meetsTarget(m.term, t) === true))).sort((a, b) => cost(a) - cost(b));
+    const out = (truth.length ? truth : list.filter((m) => cost(m) === least || aims.some((t) => F.reachesTarget(set, m.term, t) === true))).sort((a, b) => cost(a) - cost(b));
     // The type shifts of a noun phrase give a tree many meanings nobody is
     // after: they are `far` when a plainer derivation is there.
     const np = (m) => m.shifts.filter((k) => NP_SHIFTS.indexOf(k) !== -1).length;
@@ -13546,7 +13674,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       if (!found.complete) continue;
       (targets || []).forEach((t, at) => {
         const term = F.readTarget(set, t).term;
-        if (term && !found.list.some((m) => F.meetsTarget(m.term, term) === true)) out.push({ at, route, off: !can[route] });
+        if (term && !found.list.some((m) => F.reachesTarget(set, m.term, term) === true)) out.push({ at, route, off: !can[route] });
       });
     }
     return out;
@@ -13573,10 +13701,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LC_API;
       out.push(row);
       if (!r.formula) return;
       if (!r.term) { row.issue = { kind: 'unread', level: 'error', msg: 'This meaning cannot be read: ' + String(r.err || '').replace(/\.$/, '') + '.' }; return; }
-      const twin = read.findIndex((o, k) => k < i && o.term && F.meetsTarget(o.term, r.term) === true);
+      const twin = read.findIndex((o, k) => k < i && o.term && (mode === 'any' ? F.meetsTarget(o.term, r.term) : F.reachesTarget(set, o.term, r.term)) === true);
       if (twin !== -1) { row.issue = { kind: 'twice', level: 'warn', msg: 'This is the meaning of target ' + (twin + 1) + ' again.' }; return; }
       if (found && found.list.length) {
         row.met = found.list.findIndex((m) => F.meetsTarget(m.term, r.term) === true);
+        if (row.met === -1) row.met = found.list.findIndex((m) => F.reachesTarget(set, m.term, r.term) === true);   // S244
         if (row.met === -1) {
           let ty = null; try { ty = E.typeToStr(F.inferType(r.term, set.typeEnv)); } catch (e) { /* no type to compare */ }
           const own = E.typeToStr(found.list[0].type);
@@ -16301,6 +16430,8 @@ function useLinks({ model, busy, stage, note, announce, notes, onReference, ligh
 }
 const READY_CARD = JSON.stringify({ k: "Ready", t: "Ready to compose", s: "Its daughters have their meanings. Select the node and choose the rule that combines them." });
 const WAITING_CARD = JSON.stringify({ k: "Waiting", t: "Awaiting children", s: "A node takes its meaning from its daughters, and one of them has none yet. Compose from the words up." });
+const FINISHED = "Correct derivation. The meaning matches the target.";
+const FINISHED_OTHER = "Correct derivation. The result is equivalent to the target, and it is written another way.";
 const traceName = (v) => String(v).replace(/\d/g, (d) => "\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089"[d]);
 function entryRefusal(res, entry, set, src) {
   const F = window.LCFormat, word = String(entry.words[0]).replace(/_/g, " ");
@@ -16322,7 +16453,7 @@ function entryRefusal(res, entry, set, src) {
     case "othertype":
       return "This entry has type " + ty(res.type) + ", and \u27E8" + word + "\u27E9 has another type here.";
     default:
-      return "The type is right. The meaning differs from the one intended for \u27E8" + word + "\u27E9.";
+      return "The type is right. This is not yet the entry intended for \u27E8" + word + "\u27E9.";
   }
 }
 function useStudentEntries({ set, storeKey, saved, onSave }) {
@@ -17519,7 +17650,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     return { ...t, label: t.label.replace(/\s*\([^)]*\)\s*$/, "").trim() };
   }
   function matchesTarget(meaning, targetStr) {
-    return meaning ? window.LCFormat.meetsTarget(meaning.term, parseScopeTarget(targetStr).term) : false;
+    return meaning ? window.LCFormat.reachesTarget(set, meaning.term, parseScopeTarget(targetStr).term) : false;
   }
   const hintList = !LC_ASSESSMENT && Array.isArray(problem.hints) && problem.hints.length ? problem.hints : null;
   const [hintStage, setHintStage] = useState(0);
@@ -17625,7 +17756,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       study("done", { verdict: "target" });
       onComplete && onComplete();
     } else if (matched) {
-      setSingleFb({ ok: true });
+      const met = problem.targets.some((t) => window.LCFormat.meetsTarget(rootMeaning.term, parseScopeTarget(t).term) === true);
+      setSingleFb({ ok: true, other: !met });
       study("done", { verdict: "target" });
       onComplete && onComplete();
     } else {
@@ -18214,7 +18346,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       setFb({ kind: "bad", msg: window.ComposeFeedback.unreadable(set, val) + " A quantifier is written [\u2203x: \u2026], and \u2293 can be typed as ^." });
       return;
     }
-    if (!window.LCFormat.sameSL(parsed.ast, target.term) && E.equivAC\u03B7(parsed.ast, target.term)) {
+    if (!window.LCFormat.sameSL(parsed.ast, target.term) && (E.equivAC\u03B7(parsed.ast, target.term) || E.equivByLogic(parsed.ast, target.term))) {
       said("equivalent");
       setFb({ kind: "bad", msg: "That formula is equivalent to the one " + chosen.rule.name + " gives here, and it is written another way. " + chosen.rule.desc });
       return;
@@ -18258,7 +18390,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       return;
     }
     const judged = window.LCFormat.judgeAnswer(parsed.ast, target.term);
-    said(judged === "ok" ? "ok" : judged === "reduce" ? "reduce" : "no", { normal: E.isNormal(parsed.ast) });
+    said(judged, { normal: E.isNormal(parsed.ast) });
     if (judged === "ok") {
       const resolved = { term: E.hasDef(target.term) ? E.presupposed(parsed.ast) : parsed.ast, type: target.type, rule: chosen.rule.abbr };
       resolveNode(node.id, resolved);
@@ -18270,6 +18402,10 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     }
     if (judged === "reduce") {
       setFb({ kind: "bad", msg: "The meaning is right, but a function is still applied to its argument. Put the argument in for the variable (\u03B2-reduction) and write the result." });
+      return;
+    }
+    if (judged === "equivalent") {
+      setFb({ kind: "bad", msg: Fbk.equivalent(step, chosen.isPA ? traceName(indexVar(chosen.idx)) : "") });
       return;
     }
     const found = LC_ASSESSMENT ? null : Fbk.diagnose(set, parsed.ast, target.term, {
@@ -18321,7 +18457,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       if (singleFb.ok && singleFb.targetError) {
         return { kind: "info", text: "Derivation complete, but the target could not be checked. Tell your instructor." };
       }
-      if (singleFb.ok) return { kind: "good", text: "Correct derivation. The meaning matches the target." };
+      if (singleFb.ok) return { kind: "good", text: singleFb.other ? FINISHED_OTHER : FINISHED };
       return { kind: "bad", text: txt(singleFb.msg, "The derivation does not match the target.") };
     }
     if (allDone) return { kind: "good", text: "Derivation complete. The root meaning is computed." };
@@ -18772,7 +18908,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       setLive("The derivation starts again.");
     } }, "Start again"), exNav && /* @__PURE__ */ React.createElement(ExerciseOn, { nav: exNav, quiet: true })),
     allDone && !answerGiven && !hasReadings && !hasSingleTarget && /* @__PURE__ */ React.createElement(Feedback, { kind: "good" }, "Derivation complete. The root meaning is computed.", phone ? "" : " Pick the next exercise on the left."),
-    allDone && hasSingleTarget && singleFb && singleFb.ok && !singleFb.targetError && /* @__PURE__ */ React.createElement(Feedback, { kind: "good" }, "Correct derivation. The meaning matches the target."),
+    allDone && hasSingleTarget && singleFb && singleFb.ok && !singleFb.targetError && /* @__PURE__ */ React.createElement(Feedback, { kind: "good" }, singleFb.other ? FINISHED_OTHER : FINISHED),
     allDone && hasSingleTarget && singleFb && singleFb.ok && singleFb.targetError && /* @__PURE__ */ React.createElement(Feedback, { kind: "warn" }, "Derivation complete, but the target could not be checked. Tell your instructor."),
     allDone && hasSingleTarget && singleFb && !singleFb.ok && /* @__PURE__ */ React.createElement(Feedback, { kind: "bad" }, singleFb.msg),
     allDone && !answerGiven && !selected && !qrPick && rootMeaning && inWords(rootMeaning.term),
