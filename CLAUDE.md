@@ -440,6 +440,16 @@ definedness condition may stand under a connective or outside it, as ∂(φ) or 
 since both notations assume Weak Kleene. A new check of an answer goes through it, or steps
 that are accepted can add up to a target that is missed. `LCFormat.judgeAnswer`
 (S116) sends back an answer that is right and still has a β-redex in it.
+`E.equivByLogic` (engine.js, S244) knows further laws: duality, contraposition, like
+quantifiers exchanged, one-point laws within a block. It is a second question, asked where
+`sameMeaning` says no, and never part of `normalize`, so no formula is rewritten by it. At
+a step it gives the verdict `equivalent`, which is sent back and told what it is; an entry
+the student writes and a finished derivation are right by it (`checkEntry`,
+`LCFormat.reachesTarget`). Compare a finished derivation with a target through
+`reachesTarget`, which leaves the aps idiom to `meetsTarget` and `equivalents`, since an
+equivalent form there may come of a raising out of an island. `true` is always right, `false` is not
+a claim that two formulas differ: say nothing of the kind to a student.
+`test/equivalence.mjs` (in `npm test`) tries what it says in finite models; run it after any change to it.
 `test/grading.mjs` (in `npm test`) finishes every library derivation
 and compares the grader with a second one written there: run it after any change
 to either.
@@ -1199,7 +1209,7 @@ the page fails it.
   a step, so take a position with `still`. `until` asks an async condition again until it
   holds (S219): `waitForFunction` by itself takes the promise for true and goes on at once.
 - WebKit on Linux is not Safari on a phone: that is still checked by hand.
-- The paper on arXiv describes 1.6.0 and quotes `npm run stress` (`scripts/equivalence-stress.mjs`,
+- The paper on arXiv describes 1.6.0 and quotes `npm run stress` (`scripts/equivalence-stress.mjs`, the whole of its Table 6 since S244,
   published worksheets of the default idiom only). It is run by hand and is not one of the suites. (S235)
 - The Accessibility page quotes `scripts/a11y-*.py` with a date and a browser. After a
   change to the derive view run them (`python scripts/a11y-audit.py <address>/cc/`) and

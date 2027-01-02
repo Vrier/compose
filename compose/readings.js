@@ -162,7 +162,7 @@
   //   { kind: 'route', t }           a reading, by neither route on its own
   //   { kind: 'none' }               no reading of this exercise
   function judge(problem, set, found, term, route) {
-    const got = targetsOf(problem).map((x) => F.meetsTarget(term, F.readTarget(set, x).term));
+    const got = targetsOf(problem).map((x) => F.reachesTarget(set, term, F.readTarget(set, x).term));
     const open1 = (t) => !filled(problem, found, t, route);
     const hits = got.map((g, t) => (g === true ? t : -1)).filter((t) => t !== -1);
     if (hits.length) {

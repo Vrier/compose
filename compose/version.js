@@ -1,6 +1,6 @@
 /* ===========================================================================
    COMPOSE — the ONE canonical version string (S8/W9).
-   1.6.0 (S124-S237, 2026-12-31): the stable release, and the version of the
+   1.6.0 (S124-S244, 2026-12-31): the stable release, and the version of the
    arXiv paper.
      Library: Coppock & Champollion on the authors' draft of September 2026, to
        chapter 13; Altshuler, Parsons & Schwarzschild for chapters 3 to 5 in the
@@ -11,7 +11,8 @@
        and a target with its words, raising on a phone and only to the clauses over
        a phrase, a long sentence shown whole over its tree and in the lists, a gap for each place of a
        predicate, a word with several entries, hints that fold away; LaTeX and
-       x_1 are read in an answer; the rules of Altshuler, Parsons & Schwarzschild
+       x_1 are read in an answer; a formula
+       equivalent to the one of a step is told so, and is right as an entry and at the end; the rules of Altshuler, Parsons & Schwarzschild
        are set out as in their tables.
      Phone: three levels (Home, a worksheet, an exercise), and arrows from one
        exercise to the next.

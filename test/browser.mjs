@@ -2121,6 +2121,41 @@ const JOURNEYS = [
     await isSolved(p);
   }],
 
+  // S244: a formula equivalent by a law that a step does not go by: sent back at a step and told what it
+  // is, right as an entry, and right at the end of a derivation
+  ['an equivalent formula, at a step, in an entry and at the end', 'desk', async ({ p, base }) => {
+    const open = async (key, gloss) => { await openSheet(p, base, key); const set = sheet(key), i = set.groups.flatMap((g) => g.problems).findIndex((x) => x.gloss.startsWith(gloss)); await p.locator('.colx-item').nth(i).click(); await p.locator('.colx-item').nth(i).and(p.locator('.on')).waitFor(); return { set, pr: set.groups.flatMap((g) => g.problems)[i] }; };
+    const dock = () => p.locator('.dock').innerText(), write = async (x) => { await p.locator('.dock input').first().fill(x); await p.keyboard.press('Enter'); };
+    const shot = async (name) => { if (process.env.COMPOSE_SHOTS) await p.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, name + '.png') }); };
+    // the object of two universal phrases raised over the subject
+    let { set, pr } = await open('ch9.5-cumulative', 'Every hobbit carried every ring'), t = F.parseTree(pr.tree);
+    const dp = t.children[1].children[1], inDP = (function ids(n) { return [n.id].concat(...(n.children || []).map(ids)); })(dp);
+    for (const s of stepsOf(set, t)) if (inDP.includes(s.id) && s.id !== dp.id) await step(p, s);
+    await still(p, node(dp.id)); await click(p, node(dp.id)); await click(p, card('Function Application')); await seen(p, '.dock input');
+    await write('LY.¬Ex[ring(x) & ¬Y(x)]');
+    await until(p, () => /equivalent to the one the step gives, and it is written another way\. Put each argument/.test((document.querySelector('.answer-says') || {}).innerText || ''));
+    await shot('s244-step');
+    await write('LY.Ax[ring(x) -> Y(x)]'); await seen(p, '.tree-wrap .node-meaning[data-fn="' + dp.id + '"]');
+    await p.locator(node(dp.id)).focus(); await p.keyboard.press('r'); await seen(p, '.qr-site'); await p.locator('.qr-site').first().click(); await until(p, () => !document.querySelector('.qr-site'));
+    t = F.applyQR(t, dp.id, F.landingSites(t, dp.id)[0].id, F.raiseIndex(set, t, dp.id));
+    const done = (id) => p.evaluate((x) => !!document.querySelector('.tree-wrap .node-meaning[data-fn="' + x + '"]'), id);
+    for (const s of stepsOf(set, t)) if (!(await done(s.id))) await step(p, s);
+    await until(p, () => /Correct derivation\. The result is equivalent to the target, and it is written another way\./.test(document.querySelector('.dock').innerText)).catch(async () => { throw new Error('the object over the subject is accepted: ' + await dock()); });
+    await shot('s244-end'); await isSolved(p);
+    // Russell's article with the biconditional, for a key that has existence and uniqueness apart
+    ({ set, pr } = await open('ch8.1-defn', 'The king is wise')); t = F.parseTree(pr.tree);
+    const d = t.children[0].children[0], leaf = d.children && d.children.length ? d.children[0] : d;
+    await click(p, node(leaf.id)); await write('LP.LQ.Ex[P(x) & Q(x)]');
+    await until(p, () => /The type is right\. This is not yet the entry intended for ⟨the Q⟩/.test(document.querySelector('.dock').innerText)).catch(async () => { throw new Error('another entry is refused: ' + await dock()); });
+    await write('LP.LQ.Ex[Ay[P(y) ↔ y=x] & Q(x)]');
+    await until(p, () => /Entry accepted/.test(document.querySelector('.dock').innerText)).catch(async () => { throw new Error('the biconditional is accepted: ' + await dock()); });
+    const own = F.parseJSON(Object.assign(JSON.parse(fs.readFileSync(path.join(EX, 'ch8.1-defn.compose.json'), 'utf8')), {}));
+    Object.assign(own.lex.the_Q, { term: F.parseIn(own, 'LP.LQ.Ex[Ay[P(y) ↔ y=x] & Q(x)]').ast });
+    for (const s of stepsOf(own, t)) await step(p, s);
+    await until(p, () => /Correct derivation\. The result is equivalent/.test(document.querySelector('.dock').innerText)).catch(async () => { throw new Error('and the sentence it gives: ' + await dock()); });
+    await until(p, () => Object.values(JSON.parse(localStorage.getItem('build-hosted-root:lc2-progress') || '{}')).filter(Boolean).length === 2); checks++;
+  }],
+
   ['a large tree on a phone', 'phone', async ({ p, base }) => {
     await openSheet(p, base, 'ch12.6-dere');
     await intoFirst(p);

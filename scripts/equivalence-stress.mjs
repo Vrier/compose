@@ -3,17 +3,18 @@
    the paper on arXiv.
 
    Every target of the published worksheets of the default idiom is changed in
-   nine ways. Five keep its meaning and four change it. Each variant is graded
+   eighteen ways. Five keep its meaning by the laws a step goes by, nine keep it by
+   other laws of logic (S244), and four change it. Each variant is graded
    by three checkers: identity of the printed strings, alpha-equivalence of the
    terms as they stand, and COMPOSE's own (LCFormat.meetsTarget). The last
    columns say what a student is told who types the variant as an answer
-   (LCFormat.judgeAnswer): accepted, sent back to be reduced, or refused, and
-   of the refused ones how many are told what is wrong (ComposeFeedback).
+   (LCFormat.judgeAnswer): accepted, sent back to be reduced, sent back as equivalent
+   and another formula, or refused, and of the refused ones how many are told what is wrong (ComposeFeedback).
 
      node scripts/equivalence-stress.mjs [--json]
 
    It ends with an error if a variant that keeps the meaning is not recognised,
-   or one that changes it is. The worksheets held back from the site (vfh) are
+   or one that changes it is, or one of either kind is called equivalent. The worksheets held back from the site (vfh) are
    left out, and so are those of the aps idiom, whose formulas have a logic of
    their own. No external dependencies.
    =========================================================================== */
@@ -27,7 +28,7 @@ globalThis.window = globalThis;
 for (const f of ['engine.js', 'lcformat.js', 'feedback.js']) vm.runInThisContext(fs.readFileSync(path.join(SRC, f), 'utf8'), { filename: f });
 const E = window.LC, F = window.LCFormat, B = window.ComposeFeedback;
 
-/* ---- the nine changes ------------------------------------------------------ */
+/* ---- the changes ------------------------------------------------------ */
 const PARTS = ['fn', 'arg', 'dom', 'body', 'l', 'r', 'cond', 'e'];
 const COMMUTES = ['∧', '∨', '=', '≠', '↔'];
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -59,20 +60,31 @@ function first(t, test, change) {
   const out = go(t);
   return done ? out : null;
 }
+const bin = (op, l, r) => ({ t: 'bin', op, l, r }), not = (e) => ({ t: 'not', e }), is = (n, x) => n.op === x || n.q === x;
+// φ ∧ φ is no case of the connective changed: with ∨ it means the same
 const VARIANTS = [
   ['Variables renamed', true, (t) => rename(t)],
   ['Operands swapped', true, swapped],
   ['Unreduced beta-redex', true, redex],
   ['Eta-expanded', true, eta],
   ['First three together', true, (t) => { const r = redex(t); return r && rename(swap(r)); }],
+  ['All as not-some-not', 'law', (t) => first(t, (n) => is(n, '∀'), (n) => not({ ...n, q: '∃', body: not(n.body) }))],
+  ['Not-some as all-not', 'law', (t) => first(t, (n) => n.t === 'not' && is(n.e, '∃'), (n) => ({ ...n.e, q: '∀', body: not(n.e.body) }))],
+  ['Not-some-and as all-if', 'law', (t) => first(t, (n) => n.t === 'not' && is(n.e, '∃') && is(n.e.body, '∧'), (n) => ({ ...n.e, q: '∀', body: bin('→', n.e.body.l, not(n.e.body.r)) }))],
+  ['Contraposition', 'law', (t) => first(t, (n) => is(n, '→'), (n) => bin('→', not(n.r), not(n.l)))],
+  ['If as not-or', 'law', (t) => first(t, (n) => is(n, '→'), (n) => bin('∨', not(n.l), n.r))],
+  ['Exportation', 'law', (t) => first(t, (n) => is(n, '→') && is(n.l, '∧'), (n) => bin('→', n.l.l, bin('→', n.l.r, n.r)))],
+  ['Some over a conjunct', 'law', (t) => first(t, (n) => is(n, '∧') && is(n.r, '∃') && !E.freeVars(n.l).has(n.r.v), (n) => ({ ...n.r, body: bin('∧', n.l, n.r.body) }))],
+  ['De Morgan', 'law', (t) => first(t, (n) => n.t === 'not' && is(n.e, '∧'), (n) => bin('∨', not(n.e.l), not(n.e.r)))],
+  ['Like quantifiers', 'law', (t) => first(t, (n) => n.t === 'quant' && n.body.t === 'quant' && n.q === n.body.q && n.q !== 'ι', (n) => ({ ...n.body, body: { ...n, body: n.body.body } }))],
   ['Quantifiers exchanged', false, (t) => first(t, (n) => n.t === 'quant' && '∀∃'.includes(n.q), (n) => ({ ...n, q: n.q === '∀' ? '∃' : '∀' }))],
-  ['Connective changed', false, (t) => first(t, (n) => n.t === 'bin' && '→∧∨'.includes(n.op), (n) => ({ ...n, op: n.op === '∧' ? '∨' : '∧' }))],
+  ['Connective changed', false, (t) => first(t, (n) => n.t === 'bin' && (n.op === '→' || ('∧∨'.includes(n.op) && !E.alphaEqual(n.l, n.r))), (n) => ({ ...n, op: n.op === '∧' ? '∨' : '∧' }))],
   ['Arguments swapped', false, (t) => first(t, (n) => n.t === 'app' && n.fn.t === 'app' && !E.alphaEqual(n.arg, n.fn.arg), (n) => E.App(E.App(n.fn.fn, n.arg), n.fn.arg))],
   ['Negation dropped', false, (t) => first(t, (n) => n.t === 'not', (n) => n.e)],
 ];
 
 /* ---- the library ----------------------------------------------------------- */
-const stats = VARIANTS.map(([name, keeps]) => ({ name, keeps, n: 0, string: 0, alpha: 0, compose: 0, accepted: 0, reduce: 0, refused: 0, named: 0 }));
+const stats = VARIANTS.map(([name, keeps]) => ({ name, keeps, n: 0, string: 0, alpha: 0, compose: 0, accepted: 0, reduce: 0, equivalent: 0, refused: 0, named: 0 }));
 let sheets = 0, targets = 0;
 const wrong = [];
 const EX = path.join(SRC, 'exercises');
@@ -93,8 +105,8 @@ for (const f of fs.readdirSync(EX).filter((x) => x.endsWith('.compose.json') && 
         if (E.toStr(v) === E.toStr(t)) s.string++;
         if (E.alphaEqual(v, t)) s.alpha++;
         if (same) s.compose++;
-        if (told === 'ok') s.accepted++; else if (told === 'reduce') s.reduce++; else { s.refused++; if (B.diagnose(set, v, t, {})) s.named++; }
-        if (same !== keeps || (told !== 'no') !== keeps) wrong.push(f + ': ' + name + ', ' + E.toStr(v) + ' for ' + text);
+        if (told === 'ok') s.accepted++; else if (told === 'reduce') s.reduce++; else if (told === 'equivalent') s.equivalent++; else { s.refused++; if (B.diagnose(set, v, t, {})) s.named++; }
+        if (keeps === 'law' ? told === 'no' : same !== keeps || (told !== 'no') !== keeps || told === 'equivalent') wrong.push(f + ': ' + name + ', ' + E.toStr(v) + ' for ' + text);
       });
     }
   });
@@ -103,12 +115,12 @@ for (const f of fs.readdirSync(EX).filter((x) => x.endsWith('.compose.json') && 
 /* ---- the table ------------------------------------------------------------- */
 if (process.argv.includes('--json')) console.log(JSON.stringify({ sheets, targets, stats, wrong }, null, 1));
 else {
-  const cols = ['n', 'string', 'alpha', 'compose', 'accepted', 'reduce', 'refused', 'named'];
+  const cols = ['n', 'string', 'alpha', 'compose', 'accepted', 'reduce', 'equivalent', 'refused', 'named'];
   const row = (name, xs) => name.padEnd(24) + xs.map((x) => String(x).padStart(10)).join('');
   console.log(targets + ' targets in ' + sheets + ' worksheets\n');
   console.log(row('', cols));
-  for (const keeps of [true, false]) {
-    console.log(keeps ? 'Meaning kept' : 'Meaning changed');
+  for (const keeps of [true, 'law', false]) {
+    console.log(keeps === 'law' ? 'Meaning kept, by laws a step does not go by' : keeps ? 'Meaning kept' : 'Meaning changed');
     const rows = stats.filter((s) => s.keeps === keeps);
     rows.forEach((s) => console.log(row('  ' + s.name, cols.map((c) => s[c]))));
     console.log(row('  Total', cols.map((c) => rows.reduce((a, s) => a + s[c], 0))));
