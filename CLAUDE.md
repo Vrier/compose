@@ -794,6 +794,9 @@ the program thinks they are at any time, and one who did sends `help: true` when
 there (S239), which is counted within `won` and `found` and apart, in `helped`, `helps` and
 `found_helped`; one who only took hints sends `hint: true`, counted the same way in
 `hinted`, `hints` and `found_hinted` (S240); `wins` has the questions of the unaided wins.
+`took` (S243) has the questions of everybody who got there, whoever was first and with hints
+or without, and `GET /api/whos/daily/{day}` gives it to anyone once twenty have: the page
+shows it under a finished daily game.
 A question the game can't answer can be suggested (S240: `whos_asks.pb.js`, collection
 `whos_asks`): the text and how often it came, nothing of who sent it, listed at `/whos/`. The
 daily count keeps totals only, and

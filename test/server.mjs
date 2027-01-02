@@ -1374,11 +1374,20 @@ async function main() {
     expect('and how many ordinary games were shared, counted only', sh && Object.keys(sh).sort().join() === 'games,it,quit,week,you' && sh.games >= 2 && sh.week === sh.games && sh.it === 1 && sh.you === sh.games - 2 && sh.quit === 0, JSON.stringify(sh));
     await req('PATCH', `/api/collections/users/records/${AID}`, { token: TS, body: { feedback_admin: false } });
     r = await req('GET', '/api/collections/whos_daily/records', { token: TS });
-    expect('nothing is kept but the totals', r.json && r.json.items.length === 1 && Object.keys(r.json.items[0]).sort().join() === 'collectionId,collectionName,day,found,found_helped,found_hinted,gave,helped,helps,hinted,hints,id,late,lost,started,wins,won', r.text.slice(0, 300));
+    expect('nothing is kept but the totals', r.json && r.json.items.length === 1 && Object.keys(r.json.items[0]).sort().join() === 'collectionId,collectionName,day,found,found_helped,found_hinted,gave,helped,helps,hinted,hints,id,late,lost,started,took,wins,won', r.text.slice(0, 300));
     r = await req('GET', '/api/collections/whos_daily/records', { token: TA });
     expect('nobody else lists them', r.status === 403, r.status);
     r = await req('GET', '/whos/');
     expect('their page is there, and is not for search engines', r.status === 200 && r.text.includes('Games with friends') && r.text.includes('noindex'), r.status);
+    // how everyone did (S243): for anyone, once there are enough of them
+    expect('every number of questions is counted, whoever was first and with hints or without', JSON.stringify(((await req('GET', '/api/collections/whos_daily/records', { token: TS })).json.items[0] || {}).took) === '{"11":1,"12":1,"15":1,"7":3,"9":1}' || JSON.stringify(((await req('GET', '/api/collections/whos_daily/records', { token: TS })).json.items[0] || {}).took) === '{"7":3,"9":1,"11":1,"12":1,"15":1}', r.text.slice(0, 200));
+    r = await req('GET', '/api/whos/daily/1');
+    expect('a handful of people is not shown', r.status === 200 && r.text.trim() === '{"few":true}', r.text.slice(0, 160));
+    const rec = (await req('GET', '/api/collections/whos_daily/records', { token: TS })).json.items[0];
+    await req('PATCH', '/api/collections/whos_daily/records/' + rec.id, { token: TS, body: { took: { 5: 4, 7: 9, 8: 7 } } });
+    r = await req('GET', '/api/whos/daily/1');
+    expect('twenty are, and nothing but how many took how many', r.status === 200 && Object.keys(r.json).join() === 'took' && r.json.took['7'] === 9 && Object.keys(r.json.took).length === 3, r.text.slice(0, 200));
+    expect('a day nobody has played is empty, and anything else is none', (await req('GET', '/api/whos/daily/3')).json.few === true && (await req('GET', '/api/whos/daily/x')).status === 404 && (await req('GET', '/api/whos/daily/0')).status === 404);
     const many = [];
     for (let i = 0; i < 22; i++) many.push((await add({ day: 1, what: 'it' })).status);
     expect('a flood of them is stopped (429)', many.includes(429), many.join(' '));
