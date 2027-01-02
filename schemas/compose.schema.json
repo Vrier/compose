@@ -464,7 +464,7 @@
           "items": {
             "type": "string"
           },
-          "description": "Further formulas accepted at the end of the derivation. Each has the meaning of one of the targets and another form, which the comparison of formulas does not see. They are not shown and are not readings to find."
+          "description": "Further formulas accepted at the end of the derivation. Each has the meaning of one of the targets and another form, which the comparison of formulas does not see. They are not shown and are not readings to find. The default idiom accepts most such forms without this field; the aps idiom accepts only what is listed."
         },
         "crossesIsland": {
           "type": "boolean",

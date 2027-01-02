@@ -18,27 +18,28 @@
                  editor-drawing, editor-notes                              (root, Ctrl+E)
    =========================================================================== */
 import puppeteer from 'puppeteer';
+import { SITE, SITE_ARGS, asSite } from './capture-site.mjs';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 
 const SCENE = process.argv[2] || 'student';
 const OUT = 'server/guide-assets';
 const PORT = 8196;
-const B = `http://127.0.0.1:${PORT}`;
+const LOCAL = `http://127.0.0.1:${PORT}`, B = SITE;
 const MOBILE = SCENE === 'mobile';
 const TABLET = SCENE === 'tablet';
 
 const srv = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1', '-d', 'server/pb_public']);
 process.on('exit', () => { try { srv.kill(); } catch (e) {} });
 for (let i = 0; i < 40; i++) {
-  try { const r = await fetch(B + '/robots.txt'); if (r.ok) break; } catch (e) {}
+  try { const r = await fetch(LOCAL + '/robots.txt'); if (r.ok) break; } catch (e) {}
   await new Promise((r) => setTimeout(r, 250));
 }
 
 const browser = await puppeteer.launch({
   headless: 'shell',
   executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined,
-  args: ['--no-sandbox'],
+  args: ['--no-sandbox', ...SITE_ARGS],
   defaultViewport: MOBILE
     ? { width: 390, height: 760, deviceScaleFactor: 2 }
     : TABLET
@@ -46,6 +47,7 @@ const browser = await puppeteer.launch({
       : { width: 1440, height: 900, deviceScaleFactor: 1.5 },
 });
 const page = await browser.newPage();
+await asSite(page, LOCAL);
 /* S57: tablet needs the REAL band (lc2-force-layout only collapses to phone/desktop) */
 if (!TABLET) await page.evaluateOnNewDocument((layout) => { try { localStorage.setItem('lc2-force-layout', layout); } catch (e) {} }, MOBILE ? 'mobile' : 'desktop');
 

@@ -92,7 +92,7 @@ for (const file of fs.readdirSync(DIR).filter((f) => /^aps.*\.compose\.json$/.te
           if (LIST) console.log(id + ' | ' + (cross ? cross.from : 'no island') + ' | ' + s);
           ok(cross && !p.crossesIsland, id + ': equivalent to a target, refused, and for no reason given', s);
           const msg = cross ? B.unmatched(set, x.m.term, p.targets, { qr: true }, [], { from: cross.from, phrase: '“it”' }) : '';
-          ok(/raised out of a (relative clause|conjunction), and movement/.test(msg) && !/intended meaning|Another derivation/.test(msg), id + ': the reason', msg);
+          ok(/raised out of a (relative clause|conjunction), and movement/.test(msg) && (cross.from === 'conjunction') === /Coordinate Structure Constraint/.test(msg) && !/intended meaning|Another derivation/.test(msg), id + ': the reason', msg);
         }
         const w = F.slWords(x.m.term, set);
         ok(!!w, id + ': words for ' + s);

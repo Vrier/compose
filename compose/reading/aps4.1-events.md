@@ -14,7 +14,7 @@ events whose agent is Jill (17), and `Patient(Jack)` of those whose patient is J
 acts, and a patient is affected.
 
 Every part is a one-place predicate of events, so the VP is put together by PredCon. *Jill called
-Jack* ⇝ `(Agent(Jill) ⊓ (Called ⊓ Patient(Jack)))` (figure 4.3).
+Jack* ↝ `(Agent(Jill) ⊓ (Called ⊓ Patient(Jack)))` (figure 4.3).
 
 The single argument of *run* is an agent and that of *fall* a patient. The book leaves open whether
 the verb or the syntax decides this.
@@ -30,10 +30,10 @@ an indexed `∃` (figure 4.5).
 IndexedDaughter gives `[∃e: (Agent(Jill) ⊓ (Called ⊓ Patient(Jack)))(e)]` at EP (23), a quantifier with
 no scope. A special rule gives a formula.
 
-**EvExist** (24): $\{∃_u, α\}$ ⇝ $[∃u: Event(u)](α′(u))$. The book keeps it until chapter 5, where the
+**EvExist** (24): $\{∃_u, α\}$ ↝ $[∃u: Event(u)](α′(u))$. The book keeps it until chapter 5, where the
 tense supplies a scope.
 
-*Jill called Jack* ⇝ `[∃e: Event(e)]((Agent(Jill) ⊓ (Called ⊓ Patient(Jack)))(e))` (26): there is an event
+*Jill called Jack* ↝ `[∃e: Event(e)]((Agent(Jill) ⊓ (Called ⊓ Patient(Jack)))(e))` (26): there is an event
 of calling with Jill as its agent and Jack as its patient. By (27) the inner brackets of a repeated `⊓`
 can be left out. The order of its parts makes no difference to the meaning.
 

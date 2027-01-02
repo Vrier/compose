@@ -380,6 +380,9 @@ const WAITING_CARD = JSON.stringify({ k: 'Waiting', t: 'Awaiting children', s: '
 // Both edit one draft, held here, so either can be left for the other.
 // `saved` is { entry key: source } from the work store; an entry that no
 // longer passes (the worksheet changed) goes back to being written.
+// what is said of a finished derivation; the second where its formula is another one (S244)
+const FINISHED = 'Correct derivation. The meaning matches the target.';
+const FINISHED_OTHER = 'Correct derivation. The result is equivalent to the target, and it is written another way.';
 // the variable of a trace (LCFormat.indexVar) as the formulas print it: x₁, w₁
 const traceName = (v) => String(v).replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[d]);
 function entryRefusal(res, entry, set, src) {
@@ -394,7 +397,7 @@ function entryRefusal(res, entry, set, src) {
     case 'unbound': return 'No λ or quantifier binds ' + list(res.names) + '.';
     case 'letters': return 'This is equivalent to the intended entry, but its variables give it type ' + ty(res.type) + '. Choose variables declared with the types the entry needs.';
     case 'othertype': return 'This entry has type ' + ty(res.type) + ', and ⟨' + word + '⟩ has another type here.';
-    default: return 'The type is right. The meaning differs from the one intended for ⟨' + word + '⟩.';
+    default: return 'The type is right. This is not yet the entry intended for ⟨' + word + '⟩.';
   }
 }
 function useStudentEntries({ set, storeKey, saved, onSave }) {
@@ -1628,7 +1631,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
   // matched for progress, but the UI must show a visible warning instead of a
   // green tick.
   function matchesTarget(meaning, targetStr) {
-    return meaning ? window.LCFormat.meetsTarget(meaning.term, parseScopeTarget(targetStr).term) : false;
+    return meaning ? window.LCFormat.reachesTarget(set, meaning.term, parseScopeTarget(targetStr).term) : false;
   }
 
   // S10/W15: staged hints
@@ -1714,7 +1717,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       study('done', { verdict: 'target' });
       onComplete && onComplete();
     } else if (matched) {
-      setSingleFb({ ok: true });
+      const met = problem.targets.some((t) => window.LCFormat.meetsTarget(rootMeaning.term, parseScopeTarget(t).term) === true);
+      setSingleFb({ ok: true, other: !met });   // S244: equivalent to a target, and another formula
       study('done', { verdict: 'target' });
       onComplete && onComplete();
     } else {
@@ -2271,7 +2275,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       return;
     }
     // S197: a formula equivalent to the rule's is told so, and is not the step
-    if (!window.LCFormat.sameSL(parsed.ast, target.term) && E.equivACη(parsed.ast, target.term)) {
+    if (!window.LCFormat.sameSL(parsed.ast, target.term) && (E.equivACη(parsed.ast, target.term) || E.equivByLogic(parsed.ast, target.term))) {
       said('equivalent');
       setFb({ kind: 'bad', msg: 'That formula is equivalent to the one ' + chosen.rule.name + ' gives here, and it is written another way. ' + chosen.rule.desc });
       return;
@@ -2307,7 +2311,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     const said = (verdict, x) => study('answer', { node: studyNode(node), rule: step, input: val, want: printHere(target.term), verdict, x });
     if (!parsed.ok) { said('unreadable'); setFb({ kind: 'bad', msg: Fbk.unreadable(set, src) }); return; }
     const judged = window.LCFormat.judgeAnswer(parsed.ast, target.term);
-    said(judged === 'ok' ? 'ok' : judged === 'reduce' ? 'reduce' : 'no', { normal: E.isNormal(parsed.ast) });
+    said(judged, { normal: E.isNormal(parsed.ast) });
     if (judged === 'ok') {
       // Preserve the student's own variable choices / bare-predicate form
       // S155: and a presupposition stays one, so that the next steps go on as they should
@@ -2321,6 +2325,11 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       setFb({ kind: 'bad', msg: 'The meaning is right, but a function is still applied to its argument. Put the argument in for the variable (β-reduction) and write the result.' });
       return;
     }
+    if (judged === 'equivalent') {
+      // S244: the step is the reduction, so another formula is sent back, and told what it is
+      setFb({ kind: 'bad', msg: Fbk.equivalent(step, chosen.isPA ? traceName(indexVar(chosen.idx)) : '') });
+      return;
+    }
     const found = LC_ASSESSMENT ? null : Fbk.diagnose(set, parsed.ast, target.term, {
       rule: chosen.isPA ? 'PA' : chosen.isPM ? 'PM' : chosen.rule.abbr, raw: chosen.raw, type: target.type, traces: idxTypes,
       sisters: chosen.isPM ? chosen.sisters.map((x) => x.term) : null, inner: chosen.isPA ? chosen.result.inner : null, v: chosen.isPA ? indexVar(chosen.idx) : null });
@@ -2329,11 +2338,12 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
     } else if (chosen.isPA) {
       setFb({ kind: 'bad', msg: 'Not quite. Form λ' + traceName(indexVar(chosen.idx)) + '.[inner meaning], abstracting over the trace variable ' + traceName(indexVar(chosen.idx)) + '.' });
     } else if (!E.isNormal(parsed.ast)) {
-      setFb({ kind: 'bad', msg: 'Not equivalent yet, and a function is still applied to its argument. Check which variable the argument replaces, and reduce it fully.' });
+      setFb({ kind: 'bad', msg: 'This is not yet the formula the step gives, and a function is still applied to its argument. Check which variable the argument replaces, and reduce it fully.' });
     } else if (chosen.isPM) {
       setFb({ kind: 'bad', msg: 'Not quite. Predicate Modification gives λx.[ A(x) ∧ B(x) ]: conjoin the two sisters under one variable.' });
     } else {
-      setFb({ kind: 'bad', msg: 'Not equivalent yet. Check which variable each argument replaces.' });
+      // S237: a refused formula may be logically equivalent, so nothing is said of that
+      setFb({ kind: 'bad', msg: 'This is not yet the formula the step gives. Check which variable each argument replaces.' });
     }
   }
   // S115: a refusal is brought into the dock's view, which on a phone (and more
@@ -2374,7 +2384,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
       if (singleFb.ok && singleFb.targetError) {
         return { kind: 'info', text: 'Derivation complete, but the target could not be checked. Tell your instructor.' };
       }
-      if (singleFb.ok) return { kind: 'good', text: 'Correct derivation. The meaning matches the target.' };
+      if (singleFb.ok) return { kind: 'good', text: singleFb.other ? FINISHED_OTHER : FINISHED };
       return { kind: 'bad', text: txt(singleFb.msg, 'The derivation does not match the target.') };
     }
     if (allDone) return { kind: 'good', text: 'Derivation complete. The root meaning is computed.' };
@@ -2818,7 +2828,7 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
           </div>
         )}
         {allDone && !answerGiven && !hasReadings && !hasSingleTarget && <Feedback kind="good">Derivation complete. The root meaning is computed.{phone ? '' : ' Pick the next exercise on the left.'}</Feedback>}
-        {allDone && hasSingleTarget && singleFb && singleFb.ok && !singleFb.targetError && <Feedback kind="good">Correct derivation. The meaning matches the target.</Feedback>}
+        {allDone && hasSingleTarget && singleFb && singleFb.ok && !singleFb.targetError && <Feedback kind="good">{singleFb.other ? FINISHED_OTHER : FINISHED}</Feedback>}
         {allDone && hasSingleTarget && singleFb && singleFb.ok && singleFb.targetError && <Feedback kind="warn">Derivation complete, but the target could not be checked. Tell your instructor.</Feedback>}
         {allDone && hasSingleTarget && singleFb && !singleFb.ok && <Feedback kind="bad">{singleFb.msg}</Feedback>}
         {allDone && !answerGiven && !selected && !qrPick && rootMeaning && inWords(rootMeaning.term)}
@@ -2995,7 +3005,8 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
                         {rej && <span className="sr-only">Does not apply. </span>}
                         <span data-card={'rule:' + entry.abbr}>{entry.name}</span>{entry.abbr !== entry.name && <> <span className="rc-abbr">{entry.abbr}</span></>}
                       </span>
-                      <span className="rc-desc" id={rej ? reasonId : undefined}><Glossed plain text={rej || entry.desc} sisters={rej && !isIdiom ? sisters : null} /></span>
+                      {!rej && entry.from && <span className="rc-rule"><RuleSchema rule={entry} /></span>}
+                      <span className="rc-desc" id={rej ? reasonId : undefined}><Glossed plain text={rej || (entry.from ? entry.line : entry.desc)} sisters={rej && !isIdiom ? sisters : null} /></span>
                       {autoNN && <span className="rc-auto">Applied automatically: Auto-resolve non-branching is on.</span>}
                     </button>
                   );
@@ -3033,17 +3044,17 @@ function TreeView({ set, problem, meanings, onSetMeanings, onComplete, density, 
             const back = <button className="btn-ghost dock-back" onClick={() => { if (selected.pa) { setSelected(null); } setChosen(null); setFb(null); }}>{pieces && coarse ? 'Other rules' : 'Back'}</button>;
             return (<>
             <div className="dock-label">{chosen.rule.name}: {chosen.idiom ? 'write the translation' : chosen.isPA ? 'enter the λ-abstraction over ' + traceName(indexVar(chosen.idx)) : chosen.isPM ? 'write the modified predicate' : 'apply β-reduction'}</div>
-            <div className="compose-line">
+            {/* S229: as the book sets it out: the rule on a line, and under it each daughter ↝ its translation */}
+            <div className={'compose-line' + (chosen.idiom ? ' sl-line' : '')}>
               {chosen.idiom
-                ? <><span className="lead">daughters →</span>
+                ? <>{chosen.rule.from && <span className="sl-rule"><span data-card={'rule:' + chosen.rule.abbr} {...cardStop} className="sl-rule-card"><RuleSchema rule={chosen.rule} /></span></span>}
                     {realChildren(selected.node).map((c, i) => (
                       <React.Fragment key={c.id}>
-                        {i > 0 && <span className="lead">,</span>}
-                        <span className="lead" style={{ fontStyle: 'italic' }}>{c.word ? <LeafWord set={set} word={c.word} /> : c.label}</span>
-                        {formulaAt(i, getMeaning(c).term)}
+                        <span className="sl-name">{c.word ? <LeafWord set={set} word={c.word} /> : c.label}</span>
+                        <span className="sl-to">↝</span>
+                        <span className="sl-formula">{formulaAt(i, getMeaning(c).term)}</span>
                       </React.Fragment>
-                    ))}
-                    <span className="lead" style={{ marginLeft: 6 }}>{chosen.rule.desc}</span></>
+                    ))}</>
               : chosen.isPM
                 ? <><span className="lead">conjoin the sisters →</span>
                     <span className="pm-sisters">

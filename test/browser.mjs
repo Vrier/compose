@@ -105,6 +105,16 @@ async function step(p, s) {
   if (await count(p, '.dock input')) { await p.locator('.dock input').first().fill(s.answer); await p.keyboard.press('Enter'); }
   await seen(p, '.tree-wrap .node-meaning[data-fn="' + s.id + '"]');
 }
+// S229: the rule stands on a line of its own, as the book prints it, and each daughter
+// under it on a line of hers, the arrows in a column
+async function ruleAndDaughters(p, rule, names) {
+  await seen(p, '.sl-line .sl-rule');
+  const at = await p.evaluate(() => { const box = (e) => e.getBoundingClientRect(), all = (s) => Array.from(document.querySelectorAll('.sl-line ' + s)); return { rule: all('.sl-rule')[0].innerText, below: box(all('.sl-rule')[0]).bottom, names: all('.sl-name').map((e) => e.textContent), arrows: all('.sl-to').map((e) => ({ x: Math.round(box(e).left), y: box(e).top })), over: all('.sl-formula').some((e) => box(e).right > box(e.closest('.sl-line')).right + 1) }; });
+  must(at.rule.trim() === rule, 'the rule as the book prints it: ' + at.rule);
+  must(at.names.join() === names.join(), 'the daughters under it: ' + at.names.join());
+  must(at.arrows.every((a, i) => a.x === at.arrows[0].x && a.y >= at.below - 1 && (!i || a.y > at.arrows[i - 1].y + 10)), 'each on a line of its own, the arrows in a column');
+  must(!at.over, 'and no formula out of the box');
+}
 // S135: on a phone a visit opens Home, and an exercise is two taps in
 async function intoFirst(p) { await seen(p, '.mb-home, .mb-sheet'); if (await count(p, '.mb-home')) await p.locator('.mb-cont').tap(); await seen(p, '.mb-sheet'); await p.locator('.mb-go').first().tap(); await seen(p, '.fpg-node'); }
 const solved = (p) => p.evaluate(() => Object.values(JSON.parse(localStorage.getItem('build-hosted-root:lc2-progress') || '{}')).filter(Boolean).length);
@@ -1241,7 +1251,9 @@ const JOURNEYS = [
     await p.mouse.move(2, 2, { steps: 5 });
     await click(p, '.node-box:has(.node-label:text-is("DP"))');
     must((await p.locator('.rule-card .rc-abbr').count()) === 0, 'a rule is named once');
+    must((await p.locator('.rule-card:has-text("IndexedDaughter") .rc-rule').innerText()) === '{αu, β} ↝ [α′u: β′(u)]', 'the chooser has the rule as the book prints it');
     await click(p, card('IndexedDaughter'));
+    await ruleAndDaughters(p, '{αu, β} ↝ [α′u: β′(u)]', ['everyx', 'giraffe']);
     await p.locator('.dock input').first().fill('[∀x: Giraffe(x)]');
     await p.keyboard.press('Enter');
     await until(p, () => Array.from(document.querySelectorAll('.tree-wrap .ty-cat')).some((x) => x.textContent === 'quantifier'));
@@ -1356,7 +1368,7 @@ const JOURNEYS = [
     const two = await derive('aps3.6-coordination', 'B', 'd2', [['a_y policeman', 0], ['no_x fireman', 0]]);
     must(/Correct derivation/.test(two), 'the missing reading with both phrases raised is accepted: ' + two);
     const out = await derive('aps3.6-coordination', 'B', 'd1', [['no_x fireman', 1], ['a_y policeman', 0]]);
-    must(/“a policeman” has been raised out of a conjunction, and movement out of a conjunction is prohibited/.test(out) && !/intended meaning/.test(out), 'a raising out of a conjunction is named: ' + out);
+    must(/“a policeman” has been raised out of a conjunction, and movement out of a conjunction is prohibited \(the Coordinate Structure Constraint\)/.test(out) && !/intended meaning/.test(out), 'a raising out of a conjunction is named: ' + out);
     must(/both|Both/.test(out), 'a conjunction is marked in the words');
     // a formula equivalent to the rule's, by the meaning of the quantifier
     await openSheet(p, base, 'aps5.1-tense'); await p.locator('.colx-item').nth(1).click();
@@ -1378,6 +1390,7 @@ const JOURNEYS = [
     const piece = async (k) => { await p.locator('.compose-line .pc-tok').nth(k).tap(); await p.locator('.pc-put').tap(); };
     const typed = () => p.locator('.entry input').first().inputValue();
     await click(p, card('Merge')); await seen(p, '.pc-put');
+    await ruleAndDaughters(p, '{α, β} ↝ α′(β′)', ['shey', 'smiled']);
     await piece(0); await piece(1);
     must((await typed()) === 'y(Smiled)', 'the second daughter goes into parentheses: ' + await typed());
     await p.locator('.entry-row .btn-primary, .entry-row button').last().tap();
@@ -2108,6 +2121,41 @@ const JOURNEYS = [
     await isSolved(p);
   }],
 
+  // S244: a formula equivalent by a law that a step does not go by: sent back at a step and told what it
+  // is, right as an entry, and right at the end of a derivation
+  ['an equivalent formula, at a step, in an entry and at the end', 'desk', async ({ p, base }) => {
+    const open = async (key, gloss) => { await openSheet(p, base, key); const set = sheet(key), i = set.groups.flatMap((g) => g.problems).findIndex((x) => x.gloss.startsWith(gloss)); await p.locator('.colx-item').nth(i).click(); await p.locator('.colx-item').nth(i).and(p.locator('.on')).waitFor(); return { set, pr: set.groups.flatMap((g) => g.problems)[i] }; };
+    const dock = () => p.locator('.dock').innerText(), write = async (x) => { await p.locator('.dock input').first().fill(x); await p.keyboard.press('Enter'); };
+    const shot = async (name) => { if (process.env.COMPOSE_SHOTS) await p.screenshot({ path: path.join(process.env.COMPOSE_SHOTS, name + '.png') }); };
+    // the object of two universal phrases raised over the subject
+    let { set, pr } = await open('ch9.5-cumulative', 'Every hobbit carried every ring'), t = F.parseTree(pr.tree);
+    const dp = t.children[1].children[1], inDP = (function ids(n) { return [n.id].concat(...(n.children || []).map(ids)); })(dp);
+    for (const s of stepsOf(set, t)) if (inDP.includes(s.id) && s.id !== dp.id) await step(p, s);
+    await still(p, node(dp.id)); await click(p, node(dp.id)); await click(p, card('Function Application')); await seen(p, '.dock input');
+    await write('LY.¬Ex[ring(x) & ¬Y(x)]');
+    await until(p, () => /equivalent to the one the step gives, and it is written another way\. Put each argument/.test((document.querySelector('.answer-says') || {}).innerText || ''));
+    await shot('s244-step');
+    await write('LY.Ax[ring(x) -> Y(x)]'); await seen(p, '.tree-wrap .node-meaning[data-fn="' + dp.id + '"]');
+    await p.locator(node(dp.id)).focus(); await p.keyboard.press('r'); await seen(p, '.qr-site'); await p.locator('.qr-site').first().click(); await until(p, () => !document.querySelector('.qr-site'));
+    t = F.applyQR(t, dp.id, F.landingSites(t, dp.id)[0].id, F.raiseIndex(set, t, dp.id));
+    const done = (id) => p.evaluate((x) => !!document.querySelector('.tree-wrap .node-meaning[data-fn="' + x + '"]'), id);
+    for (const s of stepsOf(set, t)) if (!(await done(s.id))) await step(p, s);
+    await until(p, () => /Correct derivation\. The result is equivalent to the target, and it is written another way\./.test(document.querySelector('.dock').innerText)).catch(async () => { throw new Error('the object over the subject is accepted: ' + await dock()); });
+    await shot('s244-end'); await isSolved(p);
+    // Russell's article with the biconditional, for a key that has existence and uniqueness apart
+    ({ set, pr } = await open('ch8.1-defn', 'The king is wise')); t = F.parseTree(pr.tree);
+    const d = t.children[0].children[0], leaf = d.children && d.children.length ? d.children[0] : d;
+    await click(p, node(leaf.id)); await write('LP.LQ.Ex[P(x) & Q(x)]');
+    await until(p, () => /The type is right\. This is not yet the entry intended for ⟨the Q⟩/.test(document.querySelector('.dock').innerText)).catch(async () => { throw new Error('another entry is refused: ' + await dock()); });
+    await write('LP.LQ.Ex[Ay[P(y) ↔ y=x] & Q(x)]');
+    await until(p, () => /Entry accepted/.test(document.querySelector('.dock').innerText)).catch(async () => { throw new Error('the biconditional is accepted: ' + await dock()); });
+    const own = F.parseJSON(Object.assign(JSON.parse(fs.readFileSync(path.join(EX, 'ch8.1-defn.compose.json'), 'utf8')), {}));
+    Object.assign(own.lex.the_Q, { term: F.parseIn(own, 'LP.LQ.Ex[Ay[P(y) ↔ y=x] & Q(x)]').ast });
+    for (const s of stepsOf(own, t)) await step(p, s);
+    await until(p, () => /Correct derivation\. The result is equivalent/.test(document.querySelector('.dock').innerText)).catch(async () => { throw new Error('and the sentence it gives: ' + await dock()); });
+    await until(p, () => Object.values(JSON.parse(localStorage.getItem('build-hosted-root:lc2-progress') || '{}')).filter(Boolean).length === 2); checks++;
+  }],
+
   ['a large tree on a phone', 'phone', async ({ p, base }) => {
     await openSheet(p, base, 'ch12.6-dere');
     await intoFirst(p);
@@ -2629,6 +2677,7 @@ const JOURNEYS = [
     await click(p, '.vd-btn:has-text("Assign")');
     await seen(p, '.as-item');
     must(await count(p, '.as-item') >= PUBLISHED.length, 'the whole library is listed: ' + await count(p, '.as-item'));
+    await seen(p, '.as-item.on'); // the ticks come one drawing after the list
     must(await count(p, '.as-item.on') === 1 && (await p.locator('.as-item.on').innerText()).includes(sheet('ch9.1-coord').title), 'the one the class has is ticked in the library, once');
     for (const key of ['hk4-definites', 'ch7.3-relcl']) {
       await p.locator('.as-filter input').fill(key);

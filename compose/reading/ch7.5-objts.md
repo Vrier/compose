@@ -6,7 +6,7 @@ instantiate Hendriks's (1993) Argument Raising schema.
 
 ## 6.6.4 RaiseO: object raising
 
-**RaiseO** (§6.6.4, restated at §7.4.1): if `α` translates as `α′` of type
+**RaiseO** (§6.6.4 for a transitive verb, and in this general form §7.4.1): if `α` translates as `α′` of type
 `⟨e,⟨a,t⟩⟩`, for any type `a`, then `α` also has a translation of type
 `⟨⟨⟨e,t⟩,t⟩,⟨a,t⟩⟩`, namely `λQ . λx . Q(λy . α′(y)(x))`.
 

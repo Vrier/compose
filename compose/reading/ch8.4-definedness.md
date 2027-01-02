@@ -1,6 +1,6 @@
 # Chapter 8 · Presupposition: definedness conditions
 
-Chapter 8 builds a three-valued logic, with T, F, and a third value m for
+Chapter 8 builds a three-valued logic, with T, F, and a third value # for
 presupposition failure, and introduces the ∂ operator for writing definedness
 conditions into lexical entries.
 
@@ -20,7 +20,7 @@ existence, and with an empty restrictor the formula is false.
 
 **∂** (§8.2.2): the partial operator, from Beaver & Krahmer (2001), pronounced
 "presupposing that". Type `⟨t,t⟩`, so it maps a formula to a formula. Syntax: if
-φ is of type t, so is ∂(φ). Semantics: `⟦∂(φ)⟧` is T where `⟦φ⟧` is T, and m
+φ is of type t, so is ∂(φ). Semantics: `⟦∂(φ)⟧` is T where `⟦φ⟧` is T, and #
 otherwise.
 
 **every** (§8.2.2): `λP . λQ . [∂(∃x.P(x)) ∧ ∀x[P(x) → Q(x)]]`. The formula is

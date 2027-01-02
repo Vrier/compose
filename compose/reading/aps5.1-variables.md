@@ -12,7 +12,7 @@ compares them to plural pronouns.
 ## 5.1.3 Two uses of a hidden variable
 
 **A null pronoun beside the tense** (exercise (5.13)). On this alternative the context lexicon gives values to
-individual variables alone. *Past* ⇝ `Past`, now a two-place predicate with a fixed meaning. `Past(t)(e)` says
+individual variables alone. *Past* ↝ `Past`, now a two-place predicate with a fixed meaning. `Past(t)(e)` says
 that *e* occurs before *t*. The silent pronoun *pro* carries an index and translates as a variable, by Pronoun
 (71).
 

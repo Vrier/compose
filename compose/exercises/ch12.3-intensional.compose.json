@@ -135,7 +135,7 @@
     {
       "id": "g1",
       "title": "B. Intensional verb (IFA)",
-      "instructions": "\"Seeks\" takes a property intension ⟨s,⟨e,t⟩⟩. The article is the predicative one of chapter 6, a_pred ↝ λP.P, so \"a map\" has extension ⟨e,t⟩; IFA wraps it as λw0.λz.map(w0,z) before applying \"seeks\". The result, seek(w0,g,λw.λz.map(w,z)), is true even if no map exists in w0 (Quine 1956).",
+      "instructions": "\"Seeks\" takes a property intension ⟨s,⟨e,t⟩⟩. The article is the predicative one of chapter 6, a_pred ↝ λP.P, so \"a map\" has extension ⟨e,t⟩; IFA wraps it as λw0.λz.map(w0,z) before applying \"seeks\". The result, seek(w0,g,λw.λz.map(w,z)), can be true even if no map exists in w0 (Quine 1956).",
       "items": [
         {
           "id": "gandalf-map",

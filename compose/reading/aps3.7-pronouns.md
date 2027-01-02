@@ -13,7 +13,7 @@ pronoun is *bound*. *She* in *She smiled* (68) picks out one individual. It is c
 
 **Pronoun Indexing** (70): a pronoun carries a variable as its index.
 
-**Pronoun** (71): a pronoun with index *u* translates as *u*. $\text{herself}_y$ ⇝ `y` (figure 3.44).
+**Pronoun** (71): a pronoun with index *u* translates as *u*. $\text{herself}_y$ ↝ `y` (figure 3.44).
 
 A quantifier binds the variable if it has the same index and the pronoun is in its scope after
 raising.
@@ -22,8 +22,9 @@ Group A: raise the phrase that has the index of the pronoun. In *No fireman saw 
 the pronoun is inside the restrictor of *a reporter*, so *no fireman* has to stand above that phrase.
 
 Group B: the pronoun is in the second conjunct. *no fireman* raised inside the first does not have it
-in its scope, and the last `y` is free. The second tree breaks the ban on movement out of a
-conjunction (exercise (3.35)) to give the bound reading, which the sentence does not have.
+in its scope, and the last `y` is free. The second tree breaks the Coordinate Structure Constraint,
+the ban on movement out of a conjunction (exercise (3.35)), to give the bound reading, which the
+sentence does not have.
 
 Group C: $\text{she}_x$ has the index of *no child* and is inside the restrictor of *a story*, so *no
 child* has to stand above it. $\text{she}_u$ has an index of its own, and the phrases can be raised in

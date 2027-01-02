@@ -1,6 +1,42 @@
 /* ===========================================================================
    COMPOSE — the ONE canonical version string (S8/W9).
-   1.5.0 (S83-S123, 2026-12-22): the version of the arXiv paper.
+   1.6.0 (S124-S245, 2026-12-31): the stable release, and the version of the
+   arXiv paper.
+     Library: Coppock & Champollion on the authors' draft of September 2026, to
+       chapter 13; Altshuler, Parsons & Schwarzschild for chapters 3 to 5 in the
+       book's own system; six more classic papers; reading notes for every
+       worksheet; 74 worksheets, 809 derivations. The site says that no author or
+       publisher has endorsed the companions.
+     Deriving: a card that explains what is pointed at, a word lit with its entry
+       and a target with its words, raising on a phone and only to the clauses over
+       a phrase, a long sentence shown whole over its tree and in the lists, a gap for each place of a
+       predicate, a word with several entries, hints that fold away; LaTeX and
+       x_1 are read in an answer; a formula
+       equivalent to the one of a step is told so, and is right as an entry and at the end; the rules of Altshuler, Parsons & Schwarzschild
+       are set out as in their tables.
+     Phone: three levels (Home, a worksheet, an exercise), and arrows from one
+       exercise to the next.
+     Lists: textbooks and groups of exercises fold, each book has a colour, and an
+       instructor may give a class one.
+     Authoring: the editor laid out anew, with tabs on a phone and derivations that
+       fold; a worksheet in a link; a check of the whole worksheet,
+       entries brought from another one, type shifts of the author's own, traces
+       with a type, notes for a class; the book bundles can be hosted as they are.
+     Accounts: anyone who teaches can make an instructor account; a password
+       can be changed and an account deleted; a tick belongs to its tree, and two
+       browsers on one account are put together, and work that does not reach the
+       account is sent again; a class can make its accounts and
+       sign in at once; an address is the same with capitals or without; an account
+       holds 50 versions, of a size in all.
+     Site: light or dark as the device has it, a privacy page, a policy for what a
+       page may load, a page for an address with nothing at it, a daily check of
+       the site and its backup; a new version is shown at the next visit, an
+       earlier one can be put back by hand, and the app opens from the browser's
+       copy while the server restarts; one main heading on every page;
+       a picture beside a link to the site; every page in the site's own type;
+       the pictures and videos of the guide and Help are of this version.
+     Checks: twenty-eight suites, and the site in three browser engines.
+   1.5.0 (S83-S123, 2026-12-22).
      Library: a companion to Altshuler, Parsons & Schwarzschild in the book's
        own rules of translation and logic; type mismatches and sentences with
        several readings to find; 50 worksheets, 429 derivations.
@@ -64,7 +100,7 @@
    and (via the vendored copy) by the PocketBase serving hooks. Bump here, in
    package.json and in CITATION.cff (test/schema-check.mjs compares them).
    =========================================================================== */
-const COMPOSE_VERSION = '1.5.0';
+const COMPOSE_VERSION = '1.6.0';
 const COMPOSE_DATE = '2026';
 if (typeof window !== 'undefined') { window.COMPOSE_VERSION = COMPOSE_VERSION; window.COMPOSE_DATE = COMPOSE_DATE; }
 if (typeof module !== 'undefined' && module.exports) module.exports = { COMPOSE_VERSION, COMPOSE_DATE };

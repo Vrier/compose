@@ -17,11 +17,11 @@ With sums in the domain a collective predicate applies to them directly:
 *Maxine, LaVerne, and Patty met* is `meet(mx⊕l⊕p)` (32a), and *Some singers met*
 is `∃x[∗singer(x) ∧ meet(x)]` (32b).
 
-Group A: the noun is entered as a starred predicate, type `⟨e,t⟩` like the
-singular.
+Group A: `-s` is a word of the tree and takes the singular noun by FA. The result is a
+starred predicate, type `⟨e,t⟩` like the singular.
 
-Group D: here `-s` is a word of the tree and takes the singular noun by FA.
-These are (32) and (33b), from Exercise 9. *are* is the identity function.
+Group D: `-s` joins the noun as in group A, and the plural goes into a sentence. These
+are (32) and (33b), from Exercise 9. *are* is the identity function.
 
 ## 9.3.2 Numerals
 
@@ -48,8 +48,8 @@ out that singer, and it serves for the singular too. The proposal is Sharvy's
 Engine note: `theSUPR` is the supremum entry, with `≤` for the book's `⊑`, and
 `theSUM` the sum.
 
-Groups B and C: the supremum entry takes the starred noun and gives an
-individual, type e, which the verb takes by FA.
+Groups B and C: the noun is one word here, entered as a starred predicate. The supremum
+entry takes it and gives an individual, type e, which the verb takes by FA.
 
 Group E: Exercise 11, with `theSUM`. Compare the two results in a model with
 three singers.

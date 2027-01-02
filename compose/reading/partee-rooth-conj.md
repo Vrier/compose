@@ -9,7 +9,7 @@ this reading consulted directly).
 ## 1 Generalised meet
 
 Partee & Rooth generalise ∧ to every "conjoinable type": the types ending in t.
-As Partee (2006, Lecture 14) states their definition:
+Their definition, with ⊓ for the operation:
 
 \begin{derivation}
 at t:        p ⊓ q = p ∧ q

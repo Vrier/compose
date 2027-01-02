@@ -18,8 +18,7 @@ at the evaluation world. Compose by FA, with predicates carrying the world:
 ## 12.2 What to do: intensions
 
 The intension of `α` is `λw . ⟦α⟧^w`; for a sentence this is a proposition, type
-`⟨s,t⟩`. Names are rigid, so `⟦Jan⟧^w` is Jan at every `w`. Temporal dependence
-is set aside.
+`⟨s,t⟩`. Temporal dependence is set aside.
 
 Engine note: H&K's official types build only `⟨s,a⟩`, with no bare `Dₛ`; this
 bundle treats `s` as a type so that worlds can be arguments, and writes the world
@@ -27,6 +26,8 @@ inside the predicate, `loyal(w,x)`. The matrix world prints as `w` and shifted
 worlds as `w'`.
 
 ## 12.3 An intensional semantics
+
+The intensional types are Montague's. Names are rigid, so `⟦Jan⟧^w` is Jan at every `w`.
 
 Following Hintikka, `⟦believe⟧` quantifies over the subject's belief-worlds,
 type `⟨⟨s,t⟩,⟨e,t⟩⟩`: `λp . λx . ∀w'[Dox(w)(x)(w') → p(w')=1]`. The verb takes
@@ -36,8 +37,8 @@ a proposition and the embedded clause is of type `t`, so a new rule is needed.
 a function whose domain contains `λw' . ⟦γ⟧^w'`, then
 `⟦α⟧^w = ⟦β⟧^w(λw' . ⟦γ⟧^w')`.
 
-IFA is a composition rule, with no operator in the tree. H&K's endnote credits a
-rule of Bittner's as an analogue, and Montague for the type system.
+IFA is a composition rule, with no operator in the tree. H&K's endnote cites an
+analogous rule of Bittner's.
 
 Group B: IFA gives the verb the intension of the clause, and the embedded clause is
 evaluated at the belief-worlds `w'`. With *Dick is deceitful*

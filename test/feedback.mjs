@@ -54,7 +54,7 @@ function mistakes(ans, raw, rule) {
 
 /* ---- the library ------------------------------------------------------------ */
 const kinds = {}, silent = {}, sample = {};
-let steps = 0, wrong = 0, named = 0, broken = 0, own = 0, slowest = 0, total = 0, noted = new Set(), typed1 = 0;
+let steps = 0, wrong = 0, named = 0, broken = 0, own = 0, slowest = 0, total = 0, noted = new Set(), typed1 = 0, same = 0;
 for (const f of fs.readdirSync(EX).filter((x) => x.endsWith('.compose.json')).sort()) {
   const set = F.parseFile(fs.readFileSync(path.join(EX, f), 'utf8'), f);
   if (set.idiom) continue;
@@ -90,6 +90,7 @@ for (const f of fs.readdirSync(EX).filter((x) => x.endsWith('.compose.json')).so
       for (const [k, t] of mistakes(ans, m.raw, m.rule)) {
         const typed = E.tryParse(E.toStr(t), set.notation);
         if (!typed.ok || E.equivACη(typed.ast, m.term)) continue;
+        if (F.judgeAnswer(typed.ast, m.term) === 'equivalent') { same++; continue; }   // S244: no mistake, and told what it is
         const t0 = performance.now(), d = B.diagnose(set, typed.ast, m.term, step), ms = performance.now() - t0;
         total += ms; if (ms > slowest) slowest = ms;
         wrong++;

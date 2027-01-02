@@ -17,6 +17,7 @@
    (Run `npm run build:server` first so server/pb_public is current.)
    =========================================================================== */
 import puppeteer from 'puppeteer';
+import { SITE, SITE_ARGS, asSite } from './capture-site.mjs';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -77,10 +78,11 @@ console.log('version:', version.slug);
 const browser = await puppeteer.launch({
   headless: 'shell',
   executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined,
-  args: ['--no-sandbox'],
+  args: ['--no-sandbox', ...SITE_ARGS],
   defaultViewport: { width: 1440, height: 900, deviceScaleFactor: 1.5 },
 });
 const page = await browser.newPage();
+await asSite(page, B);
 await page.evaluateOnNewDocument(() => { try { localStorage.setItem('lc2-force-layout', 'desktop'); } catch (e) {} });
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const shot = async (name) => { await sleep(700); await page.screenshot({ path: `${OUT}/${name}.jpg`, type: 'jpeg', quality: 82 }); console.log('  captured', name); };
@@ -92,7 +94,7 @@ const clickText = async (sel, text) => {
   if (!ok) throw new Error('not found: ' + sel + ' ~ ' + text);
 };
 
-await page.goto(B + '/', { waitUntil: 'networkidle2' });
+await page.goto(SITE + '/', { waitUntil: 'networkidle2' });
 await page.evaluate((a) => localStorage.setItem('lc2-auth', a), JSON.stringify({ token: auth.token, record: auth.record }));
 await page.reload({ waitUntil: 'networkidle2' });
 await sleep(900);
@@ -112,7 +114,7 @@ await clickText('.vd-btn', 'Assign');
 await page.waitForSelector('.as-code', { timeout: 10000 });
 await shot('assign-page');
 
-await page.goto(B + '/v/' + version.slug, { waitUntil: 'networkidle2' });
+await page.goto(SITE + '/v/' + version.slug, { waitUntil: 'networkidle2' });
 await sleep(1500);
 await shot('student-version');
 

@@ -12,8 +12,8 @@ authors:
   - family-names: Stephen
     given-names: Thomas
     affiliation: "Trinity College Dublin"
-version: 1.5.0
-date-released: "2026-12-22"
+version: 1.6.0
+date-released: "2026-12-31"
 license: MIT
 url: "https://compose.tstephen.com"
 repository-code: "https://github.com/Vrier/compose"

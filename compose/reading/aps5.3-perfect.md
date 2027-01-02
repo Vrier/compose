@@ -8,13 +8,13 @@ state that begins when the event is complete.
 A perfect is stative by the tests of §4.5. It is odd in a *what X did was …* sentence and in the progressive,
 (60) and (61), and it is odd with *yesterday* in the present tense.
 
-**Completed** (64): $\text{have}_{[\text{PERF}]}$ ⇝ `Completed`. `Completed(e)(s)` is true if *s* is the state that
-*e* is in once it is complete. *spoken* ⇝ `Speak`, and the meaning of *-en* is part of `Completed`.
+**Completed** (64): $\text{have}_{[\text{PERF}]}$ ↝ `Completed`. `Completed(e)(s)` is true if *s* is the state that
+*e* is in once it is complete. *spoken* ↝ `Speak`, and the meaning of *-en* is part of `Completed`.
 
 The syntax is that of the progressive (figure 5.16). Raise the phrase indexed *s* to TP, then the phrase indexed
 *e* above it.
 
-*Jack has spoken* ⇝ `[∃e: (Agent(Jack) ⊓ Speak)(e)]([∃s: Completed(e)(s)](Pres(s)))` (65). The state holds
+*Jack has spoken* ↝ `[∃e: (Agent(Jack) ⊓ Speak)(e)]([∃s: Completed(e)(s)](Pres(s)))` (65). The state holds
 when the sentence is uttered, and so the speaking is over by then (66).
 
 In a story, *Mr. Butler had spoken to Billy* puts the speaking before the last event mentioned. The state of

@@ -180,7 +180,7 @@
         "sends",
         "send"
       ],
-      "denotation": "Ly.Lz.Lx.send(x,y,z)"
+      "denotation": "Lz.Ly.Lx.send(x,y,z)"
     },
     {
       "words": [
@@ -324,8 +324,8 @@
           "sentence": "Elrond sends some elf to every kingdom.",
           "tree": "[.S [.DP Elrond ] [.VP [.V' [.V sends ] [.DP [.D some ] [.NP elf ] ] ] [.PP [.P to ] [.DP [.D every ] [.NP kingdom ] ] ] ] ]",
           "targets": [
-            "some > every (surface): ∃x[elf(x) ∧ ∀y[kingdom(y) → send(el,x,y)]]",
-            "every > some (inverse): ∀y[kingdom(y) → ∃x[elf(x) ∧ send(el,x,y)]]"
+            "some > every (surface): ∃x[elf(x) ∧ ∀y[kingdom(y) → send(el,y,x)]]",
+            "every > some (inverse): ∀y[kingdom(y) → ∃x[elf(x) ∧ send(el,y,x)]]"
           ],
           "reading": {
             "section": "7.3.2"

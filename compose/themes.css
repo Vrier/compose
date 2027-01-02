@@ -4184,3 +4184,20 @@ button.colx-group.has-on[aria-expanded="false"] .colx-group-title { color: var(-
 .fe-copy-row:hover { background: var(--accent-soft); }
 .fe-copy-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .app.is-mobile .fe-copy-row { min-height: 44px; font-size: 15px; }
+
+/* ---- S229: the rules of Altshuler, Parsons & Schwarzschild as the book prints them ---
+   the rule on a line of its own, and the daughters under it with their arrows in a column */
+.rule-schema { font-size: 1em; font-style: normal; }
+.rule-schema .rs-side, .rule-schema .rs-to { white-space: nowrap; }
+.rule-schema sub { font-size: 0.72em; line-height: 0; }
+.rule-card .rc-rule { font-size: 15px; line-height: 1.45; color: var(--ink); }
+.stage.focus-mode .rule-chooser .rule-card .rc-rule { display: none; }
+.rsv-rule-schema { font-size: 15px; line-height: 1.6; color: var(--ink); }
+.compose-line.sl-line, .stage.phone-stage .dock > .compose-line.sl-line, .stage.phone-stage .dock > .compose-line.sl-line:has(.pc-formula) {
+  display: grid; grid-template-columns: max-content max-content minmax(0, 1fr); align-items: baseline; column-gap: 10px; row-gap: 4px;
+}
+.sl-line .sl-rule { grid-column: 1 / -1; font-size: 15.5px; color: var(--ink-soft); padding-bottom: 6px; margin-bottom: 2px; border-bottom: var(--bw) solid var(--line-soft); }
+.sl-line .sl-rule-card { cursor: help; border-radius: 4px; }
+.sl-line .sl-name { font-size: 15px; font-style: italic; color: var(--muted); }
+.sl-line .sl-to { font-size: 16px; color: var(--muted); }
+.sl-line .sl-formula { min-width: 0; }

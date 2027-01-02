@@ -244,7 +244,7 @@ S159: such a sheet shows categories and no types. Give `TypeBadge` the meaning a
 draw a leaf with `LeafWord`, and read an indexed word with `slIndexed`; `every_x` as it stands
 in the tree is for the engine only. S161: raising in such a sheet goes through `applyQRSL` and
 `toRaiseSL` (lcformat.js), never `applyQR`; the ids are `qradj-n` and `qrv-n`. S165: `slOrders` gives both orders of Merge
-for the filter's step (`rules.wellformednessFilter`), and `slWords` a formula in words, from the entries' `inWords`. S166: `rules.stateIndices` makes EvExist write State. S168: `rules.writeOut` has the student write what Merge, PredCon and Conjunction give; `slWhyNot` explains a wrong answer. Definitions for these sheets are `SL_TERMS` and `CATS` (cards.js).
+for the filter's step (`rules.wellformednessFilter`), and `slWords` a formula in words, from the entries' `inWords`. S166: `rules.stateIndices` makes EvExist write State. S168: `rules.writeOut` has the student write what Merge, PredCon and Conjunction give; `slWhyNot` explains a wrong answer. Definitions for these sheets are `SL_TERMS` and `CATS` (cards.js). S229: a rule of the book is stated once, by `slRule` in lcformat.js: `from` ↝ `to` as the book prints it, drawn by `RuleSchema`, and `line` in words; `desc` is both, for a text that stands alone.
 
 - An SL expression is an ordinary engine term (`engine.js`, "SL" section). The
   quantifier symbols and ⊓ stay primitive in every stored term and are unfolded
@@ -434,8 +434,22 @@ read off the targets, or off the tree where nothing is targeted. Phrases (*the
 cats*, *wizard who drinks*) end in e or ⟨e,t⟩; a clause that still wants a closure
 shift is not done without it. Formulas are compared by `alphaEqual` and
 `alphaEqualAC` (engine.js), which match a variable with its binder in both terms
-(`sameVar`). `LCFormat.judgeAnswer`
+(`sameVar`); ∧, ∨ and ⊕ are read in any order, and =, ≠ and ↔ from either side (S237).
+A step and a target are compared by one function, `sameMeaning` (lcformat.js, S237): a
+definedness condition may stand under a connective or outside it, as ∂(φ) or as φ : ψ,
+since both notations assume Weak Kleene. A new check of an answer goes through it, or steps
+that are accepted can add up to a target that is missed. `LCFormat.judgeAnswer`
 (S116) sends back an answer that is right and still has a β-redex in it.
+`E.equivByLogic` (engine.js, S244) knows further laws: duality, contraposition, like
+quantifiers exchanged, one-point laws within a block. It is a second question, asked where
+`sameMeaning` says no, and never part of `normalize`, so no formula is rewritten by it. At
+a step it gives the verdict `equivalent`, which is sent back and told what it is; an entry
+the student writes and a finished derivation are right by it (`checkEntry`,
+`LCFormat.reachesTarget`). Compare a finished derivation with a target through
+`reachesTarget`, which leaves the aps idiom to `meetsTarget` and `equivalents`, since an
+equivalent form there may come of a raising out of an island. `true` is always right, `false` is not
+a claim that two formulas differ: say nothing of the kind to a student.
+`test/equivalence.mjs` (in `npm test`) tries what it says in finite models; run it after any change to it.
 `test/grading.mjs` (in `npm test`) finishes every library derivation
 and compares the grader with a second one written there: run it after any change
 to either.
@@ -586,6 +600,15 @@ after a choice; nothing else sets the attribute.
 `build/preview.png`, 1200 by 630, is what Slack and the rest show with a link to the site
 (`og:image` in `metaFor`, build/server.mjs). `scripts/capture-preview.mjs <address>` makes it
 again from a derivation it works in the app: run it when the look of the tree changes.
+
+## The pictures and videos of the guide and Help (S226)
+
+`server/guide-assets/` holds them; `scripts/capture-guide.mjs`, `capture-dash.mjs` and
+`capture-walkthroughs.mjs` make them again from a local build with a throwaway database.
+The pages are opened at the site's own address, so that a link or a QR code in a picture is a
+real one, and `scripts/capture-site.mjs` answers every request from the local copy: nothing
+reaches the site. Look at each picture and at frames of each video afterwards, and read its
+caption against it.
 
 ## Releases
 
@@ -1212,6 +1235,8 @@ the page fails it.
   a step, so take a position with `still`. `until` asks an async condition again until it
   holds (S219): `waitForFunction` by itself takes the promise for true and goes on at once.
 - WebKit on Linux is not Safari on a phone: that is still checked by hand.
+- The paper on arXiv describes 1.6.0 and quotes `npm run stress` (`scripts/equivalence-stress.mjs`, the whole of its Table 6 since S244,
+  published worksheets of the default idiom only). It is run by hand and is not one of the suites. (S235)
 - The Accessibility page quotes `scripts/a11y-*.py` with a date and a browser. After a
   change to the derive view run them (`python scripts/a11y-audit.py <address>/cc/`) and
   bring the page up to date.
