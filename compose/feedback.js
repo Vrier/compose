@@ -331,7 +331,7 @@
     }
     if (island) {
       const rel = island.from === 'relative';
-      return 'That is a complete derivation, but ' + island.phrase + ' has been raised out of a ' + (rel ? 'relative clause' : 'conjunction') + ', and movement out of a ' + (rel ? 'relative clause' : 'conjunction') + ' is prohibited. '
+      return 'That is a complete derivation, but ' + island.phrase + ' has been raised out of a ' + (rel ? 'relative clause' : 'conjunction') + ', and movement out of a ' + (rel ? 'relative clause' : 'conjunction') + ' is prohibited' + (rel ? '. ' : ' (the Coordinate Structure Constraint). ')
         + (rel ? 'Adjoin it to a node inside the clause.' : 'Adjoin it to a node inside its own conjunct.');
     }
     if (picked && picked.length) {

@@ -1,6 +1,6 @@
 /* ===========================================================================
    COMPOSE — the ONE canonical version string (S8/W9).
-   1.6.0 (S124-S244, 2026-12-31): the stable release, and the version of the
+   1.6.0 (S124-S245, 2026-12-31): the stable release, and the version of the
    arXiv paper.
      Library: Coppock & Champollion on the authors' draft of September 2026, to
        chapter 13; Altshuler, Parsons & Schwarzschild for chapters 3 to 5 in the

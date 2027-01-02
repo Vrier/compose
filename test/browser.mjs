@@ -1368,7 +1368,7 @@ const JOURNEYS = [
     const two = await derive('aps3.6-coordination', 'B', 'd2', [['a_y policeman', 0], ['no_x fireman', 0]]);
     must(/Correct derivation/.test(two), 'the missing reading with both phrases raised is accepted: ' + two);
     const out = await derive('aps3.6-coordination', 'B', 'd1', [['no_x fireman', 1], ['a_y policeman', 0]]);
-    must(/“a policeman” has been raised out of a conjunction, and movement out of a conjunction is prohibited/.test(out) && !/intended meaning/.test(out), 'a raising out of a conjunction is named: ' + out);
+    must(/“a policeman” has been raised out of a conjunction, and movement out of a conjunction is prohibited \(the Coordinate Structure Constraint\)/.test(out) && !/intended meaning/.test(out), 'a raising out of a conjunction is named: ' + out);
     must(/both|Both/.test(out), 'a conjunction is marked in the words');
     // a formula equivalent to the rule's, by the meaning of the quantifier
     await openSheet(p, base, 'aps5.1-tense'); await p.locator('.colx-item').nth(1).click();
