@@ -23,7 +23,7 @@ asks how the truth conditions of the two are related, and part [G] repeats the q
 ## 5.5 Sentences of the chapter summary
 
 Group C: Conjunction (61) joins two formulas, so each TP is translated on its own. No phrase leaves its conjunct
-(exercise (3.35)). In the second clause raise *a bottle* last.
+(the Coordinate Structure Constraint, exercise (3.35)). In the second clause raise *a bottle* last.
 
 Group D: $\text{himself}_y$ is inside the object, *a book about himself*. The object has a copy of *y* in its
 restrictor, so *no lawyer* has to end above it to bind the pronoun (§3.7.1). *gave* stands in the tree twice, as

@@ -14,8 +14,10 @@ Group A: Conjunction is the last step. In the first tree each conjunct is a NegP
 raise the determiner phrase to the VP of its conjunct.
 
 Movement out of a conjunction is prohibited, as movement out of a relative clause is: *\*Which
-fireman laughed, and a policeman cried?* (exercise (3.35)). QR is a movement, so a quantifier in one
-conjunct has no scope over the other.
+fireman laughed, and a policeman cried?* (exercise (3.35)). The ban is known as the *Coordinate
+Structure Constraint* (Ross 1967). QR is a movement, so a quantifier in one conjunct has no scope over
+the other. In these worksheets a derivation with a phrase raised out of its conjunct is refused, also
+where its translation is equivalent to the one asked for.
 
 Group B: raised inside its conjunct, `[No x: Fireman(x)]` has `Laughed(x)` alone in its scope. Adjoined
 to the highest VP, it has the whole conjunction. There *a policeman* may stay in its conjunct or be
